@@ -567,6 +567,7 @@ Current ceilings (`AllocationBudgetTest`; measured values are in the Javadoc of 
 | Spiders climbing a wall head up to the hero on the ledge and coming down head first, or killed on the wall and their bodies falling to its foot, through spider-climb.tmx (#483, D103) | 8 | 0.1, 1.1 and 1.1 in 3 runs, 0.0 in the full check; 0.5, 0.6 and 0.6 with the measured frames doubled to 2400, so the 1.1 is about 1.3 KB once per run, not per frame (the shared particle textures are built at level load, so kill order does not matter) |
 | Wolves trotting and sniffing, noticing, sprinting, skidding on a turn, winding up with their breath streaks, lunging, biting, recovering, baying under a hero out of reach, or killed in the lunge and leaving a body that twitches, crumbles and burns, with `Level.wolfFx()` and `Level.remainsFx()`, through wolf-test.tmx (#331, D115) | 8 | 0.2, 0.6 and 0.6 in 3 runs before the floor re-check, 0.0 in the one run after it (headless: no sound is played) |
 | Wolves reading a jump, biting in the air, hopping back from a swing and waiting the next one out, with `Level.wolfFx()`, through wolf-long.tmx (#525, D158) | 8 | 0.1 (one run, 2026-11-28; headless: no sound is played) |
+| Wolves bayed under a perched hero, stepping after him, leaping as he comes down, bounced off while gathered and biting where he falls, with `Level.wolfFx()`, through wolf-long.tmx (#525, D165) | 8 | 0.8, 0.8 and 0.2 in 3 runs (2026-11-28; headless: no sound is played) |
 | Wolves coiling and leaping the links of their route after a hero, through wolf-route.tmx (#525, D158) | 8 | 0.1 (one run, 2026-11-28; headless: no sound is played) |
 | Flying beetles flying, noticing, chasing under a platform that blocks their line, committing with specks gathering into them and down their dive lines, diving, bursting or killed in the dive, falling and leaving a body that rocks, crumbles and burns, with `Level.beetleFx()` and `Level.remainsFx()`, through flying-beetle-roof.tmx (#330, D145), with a ledge its route is lifted over (D146) | 8 | 0.1, 0.1 and 0.1 in 3 runs; 0.0 with the ledge (2026-11-27) (headless: no sound is played) |
 | Mosquito swarms flying, their twenty-eight mosquitoes wandering and flickering, tested against the hero, scattered by the sword and gathering, killed by a stone or by fire, their mosquitoes dropping and fading, through mosquito-run.tmx (#645, D151) | 8 | 0.0, 0.0 and 0.0 in 3 runs (2026-11-27; headless: no sound is played) |
@@ -668,8 +669,9 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
 - CI: [`.github/workflows/check.yml`](../.github/workflows/check.yml) runs on every pull request to `main`: a full-history
   checkout (`fetch-depth: 0`, so `origin/main` and the merge-base exist), JDK 17 as in the deploy workflows,
   `./gradlew :core:check`, then `python -m unittest discover -s tools -p 'test_*.py'` (with Pillow, which
-  `test_forest_trap_sprites.py` needs), because `:core:check` runs only the text-style and style-system tool tests. No
-  deploy and no secrets; the two deploy workflows still build the releases on a push to `main`.
+  `test_forest_trap_sprites.py` needs, and numpy, which the contrast and parallax gates need), because `:core:check`
+  runs only the text-style and style-system tool tests. No deploy and no secrets; the two deploy workflows still build
+  the releases on a push to `main`.
 - `tools/check_skills.py` (`validateSkills`): shared skills, [their index](../.agents/skills/README.md) and the Claude
   pointers agree; English only.
 - Both run after `testStyleSystemGates` (their unit tests and the dispatcher's) in `:core:check`, not in the release
