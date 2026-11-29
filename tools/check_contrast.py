@@ -292,7 +292,7 @@ SPRITES = {
     'RedMob:body': ('active', 'enemy/Mobs.png', (144, 128, 48, 32), 1, 'floor', FULL),
     'YellowMob:body': ('active', 'enemy/yellow_mob.png', (144, 128, 48, 32), 1, 'floor', FULL),
     'Boss': ('active', 'enemy/Boss.png', (0, 224, 48, 32), 4, 'floor', FULL),  # every THRONE frame, its rest state (art/objects/enemy/boss.grid)
-    'Player': ('active', 'hero/hero-right.png', (0, 0, 64, 64), 4, 'floor', FULL),  # idle facing right (#343, D79)
+    'Player': ('active', 'hero/hero-right.png', (0, 0, 80, 64), 11, 'floor', FULL),  # idle facing right (#706, D168)
     # #363 (D88): the deadfall draws three parts at rest, each placed by deadfall_parts as the game draws it: the bough on the
     # object, the tied log hauled up on the far side, the taut trip vine on the floor. `-right` keys are the mirrored copies.
     'Deadfall': ('active', 'objects/trap-deadfall-bough.png', (0, 0, 112, 24), 1, 'top', FULL),
@@ -401,9 +401,9 @@ def chroma_p90(sprite, glow=1.0):
     return chroma[max(0, int(CHROMA_PERCENTILE * len(chroma)) - 1)].item()
 
 
-# More frames measured under the same key: the hero faces either way at every placement (#343, D79).
-EXTRA_FRAMES = {'Player': (('hero/hero-left.png', (0, 0, 64, 64), 4),  # idle facing left
-                          ('hero/hero-right.png', (0, 512, 64, 64), 4), ('hero/hero-left.png', (0, 512, 64, 64), 4))}  # carry idle, row 8 since D121 (#343 part 2)
+# More frames measured under the same key: the hero faces either way at every placement (#706, D168).
+EXTRA_FRAMES = {'Player': (('hero/hero-left.png', (0, 0, 80, 64), 11),  # idle facing left
+                          ('hero/hero-right.png', (0, 448, 80, 64), 11), ('hero/hero-left.png', (0, 448, 80, 64), 11))}  # carry idle, row 7
 
 
 BRAMBLE_CLUMP = 16  # the clump frame's width: it is drawn at the root end of the object, not centred on it

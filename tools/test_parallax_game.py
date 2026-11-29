@@ -316,9 +316,10 @@ class MiddleCheckTest(unittest.TestCase):
                 self.assertLessEqual(abs(2 * xs[0] + 128 - 2 * stretch[0] - stretch[1]), 1, 'the most central x comes first')
 
     def test_a_stem_partly_out_of_view_at_a_room_end_is_asked_for(self):
-        passed, report = self.middle('forest-hollow', drop=(('rise-fern', -210),))
+        # the room's own stem stands at x -215 since the 40 px hero (D168): the check asks for it back there
+        passed, report = self.middle('forest-hollow', drop=(('rise-fern', -215),))
         self.assertFalse(passed)
-        self.assertIn('516 px from x 0 without a tall rising piece (limit 480): rise-fern fits at x -210', report)
+        self.assertIn('516 px from x 0 without a tall rising piece (limit 480): rise-fern fits at x -215', report)
 
     def test_a_suggested_piece_passes_the_other_rules_and_each_of_them_can_refuse_it(self):
         scene, groups, pieces = GameCheckTest.scene_groups('forest-1-spider')

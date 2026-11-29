@@ -70,10 +70,11 @@ public final class SpriteSheets {
     public static final Sheet DECOR_CROWN_DROOP_FINE = new Sheet("images/objects/decor-crown-droop-fine.png", 208, 160);
     public static final Sheet DECOR_CROWN_BROAD_FINE = new Sheet("images/objects/decor-crown-broad-fine.png", 224, 128);
     public static final Sheet DECOR_CROWN_ROUND_FINE = new Sheet("images/objects/decor-crown-round-fine.png", 160, 144);
-    // The hero (#343, D79): 64x64 cells, one clip per row; tools/sprite_layouts.py HERO_SHEETS, drawn from art/hero/hero.grid.
-    public static final Sheet HERO_RIGHT = new Sheet("images/hero/hero-right.png", 64, 64);
-    public static final Sheet HERO_LEFT = new Sheet("images/hero/hero-left.png", 64, 64);
-    public static final Sheet HERO_LADDER = new Sheet("images/hero/hero-ladder.png", 64, 64);
+    // The hero (#706, D168): 80x64 cells, one clip per row; tools/sprite_layouts.py HERO_SHEETS, exported by tools/hero_sprites.py
+    // from Hero Knight 2 (CC0, its License.txt beside the sheets). The left sheet is the right one mirrored.
+    public static final Sheet HERO_RIGHT = new Sheet("images/hero/hero-right.png", 80, 64);
+    public static final Sheet HERO_LEFT = new Sheet("images/hero/hero-left.png", 80, 64);
+    public static final Sheet HERO_LADDER = new Sheet("images/hero/hero-ladder.png", 80, 64);
     // The silver thread on death (#341, D81): the 1x2 strand at (0, 0) and the 5x5 glint at (1, 0); tools/silver_thread_sprites.py.
     public static final Sheet SILVER_THREAD = new Sheet("images/objects/silver-thread.png", 6, 5);
 

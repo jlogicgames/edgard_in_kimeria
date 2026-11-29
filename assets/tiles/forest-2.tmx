@@ -836,8 +836,8 @@
   <object id="1552" name="near-canopy-top" gid="3256" x="420" y="8" width="288" height="32"/>
   <object id="1553" name="roots-curtain" gid="3239" x="290" y="288" width="240" height="304"/>
   <object id="1554" name="roots-curtain-top" gid="3251" x="258" y="-8" width="304" height="32"/>
-  <object id="1555" name="rise-fern" gid="3240" x="408" y="352" width="320" height="240"/>
-  <object id="1556" name="rise-fern-foot" gid="3252" x="376" y="384" width="384" height="32"/>
+  <object id="1555" name="rise-fern" gid="3240" x="415" y="352" width="320" height="240"/>
+  <object id="1556" name="rise-fern-foot" gid="3252" x="383" y="384" width="384" height="32"/>
   <object id="1557" name="clump-fern" gid="3231" x="-48" y="352" width="176" height="48"/>
   <object id="1558" name="clump-fern-foot" gid="3245" x="-80" y="384" width="240" height="32"/>
   <object id="1559" name="clump-leaves" gid="3230" x="61" y="342" width="192" height="48"/>
@@ -880,8 +880,8 @@
   <object id="1590" name="rise-reeds-foot" gid="3254" x="-105" y="386" width="160" height="32"/>
   <object id="1591" name="rise-reeds" gid="3242" x="672" y="354" width="96" height="224"/>
   <object id="1592" name="rise-reeds-foot" gid="3254" x="640" y="386" width="160" height="32"/>
-  <object id="1593" name="rise-fern" gid="3240" x="840" y="352" width="320" height="240"/>
-  <object id="1594" name="rise-fern-foot" gid="3252" x="808" y="384" width="384" height="32"/>
+  <object id="1593" name="rise-fern" gid="3240" x="847" y="352" width="320" height="240"/>
+  <object id="1594" name="rise-fern-foot" gid="3252" x="815" y="384" width="384" height="32"/>
   <object id="1595" name="clump-fern" gid="3231" x="-96" y="352" width="176" height="48"/>
   <object id="1596" name="clump-fern-foot" gid="3245" x="-128" y="384" width="240" height="32"/>
   <object id="1597" name="clump-leaves" gid="3230" x="53" y="352" width="192" height="48"/>
@@ -901,14 +901,14 @@
   <object id="1608" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
   <object id="1609" name="near-sprig" gid="3259" x="694" y="112" width="128" height="112"/>
   <object id="1610" name="near-sprig-top" gid="3260" x="662" y="8" width="192" height="32"/>
-  <object id="1611" name="roots-curtain" gid="3239" x="-40" y="288" width="240" height="304"/>
-  <object id="1612" name="roots-curtain-top" gid="3251" x="-72" y="-8" width="304" height="32"/>
+  <object id="1611" name="roots-curtain" gid="3239" x="-115" y="288" width="240" height="304"/>
+  <object id="1612" name="roots-curtain-top" gid="3251" x="-147" y="-8" width="304" height="32"/>
   <object id="1613" name="near-fern" gid="3257" x="336" y="128" width="224" height="128"/>
   <object id="1614" name="near-fern-top" gid="3258" x="304" y="8" width="288" height="32"/>
   <object id="1615" name="rise-fern" gid="3240" x="-244" y="352" width="320" height="240"/>
   <object id="1616" name="rise-fern-foot" gid="3252" x="-276" y="384" width="384" height="32"/>
-  <object id="1617" name="rise-fern" gid="3240" x="685" y="352" width="320" height="240"/>
-  <object id="1618" name="rise-fern-foot" gid="3252" x="653" y="384" width="384" height="32"/>
+  <object id="1617" name="rise-fern" gid="3240" x="694" y="352" width="320" height="240"/>
+  <object id="1618" name="rise-fern-foot" gid="3252" x="662" y="384" width="384" height="32"/>
   <object id="1619" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
   <object id="1620" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
   <object id="1621" name="clump-fern" gid="3231" x="-24" y="344" width="176" height="48"/>
@@ -930,8 +930,8 @@
   <object id="1634" name="near-sprig-top" gid="3260" x="432" y="8" width="192" height="32"/>
   <object id="1635" name="rise-reeds" gid="3242" x="516" y="354" width="96" height="224"/>
   <object id="1636" name="rise-reeds-foot" gid="3254" x="484" y="386" width="160" height="32"/>
-  <object id="1637" name="rise-fern" gid="3240" x="-210" y="352" width="320" height="240"/>
-  <object id="1638" name="rise-fern-foot" gid="3252" x="-242" y="384" width="384" height="32"/>
+  <object id="1637" name="rise-fern" gid="3240" x="-215" y="352" width="320" height="240"/>
+  <object id="1638" name="rise-fern-foot" gid="3252" x="-247" y="384" width="384" height="32"/>
   <object id="1639" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
   <object id="1640" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
   <object id="1641" name="clump-mixed" gid="3233" x="443" y="352" width="208" height="48"/>
@@ -949,10 +949,10 @@
   <object id="1650" name="vine-curtain-top" gid="3250" x="44" y="8" width="352" height="32"/>
   <object id="1651" name="near-sprig" gid="3259" x="464" y="112" width="128" height="112"/>
   <object id="1652" name="near-sprig-top" gid="3260" x="432" y="8" width="192" height="32"/>
-  <object id="1653" name="rise-fern" gid="3240" x="-226" y="352" width="320" height="240"/>
-  <object id="1654" name="rise-fern-foot" gid="3252" x="-258" y="384" width="384" height="32"/>
-  <object id="1655" name="rise-fern" gid="3240" x="889" y="352" width="320" height="240"/>
-  <object id="1656" name="rise-fern-foot" gid="3252" x="857" y="384" width="384" height="32"/>
+  <object id="1653" name="rise-fern" gid="3240" x="-231" y="352" width="320" height="240"/>
+  <object id="1654" name="rise-fern-foot" gid="3252" x="-263" y="384" width="384" height="32"/>
+  <object id="1655" name="rise-fern" gid="3240" x="898" y="352" width="320" height="240"/>
+  <object id="1656" name="rise-fern-foot" gid="3252" x="866" y="384" width="384" height="32"/>
   <object id="1657" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
   <object id="1658" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
   <object id="1659" name="clump-fern" gid="3231" x="160" y="352" width="176" height="48"/>
@@ -966,14 +966,14 @@
   <object id="1664" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
   <object id="1665" name="near-sprig" gid="3259" x="1410" y="112" width="128" height="112"/>
   <object id="1666" name="near-sprig-top" gid="3260" x="1378" y="8" width="192" height="32"/>
-  <object id="1667" name="rise-fern" gid="3240" x="1370" y="352" width="320" height="240"/>
-  <object id="1668" name="rise-fern-foot" gid="3252" x="1338" y="384" width="384" height="32"/>
+  <object id="1667" name="rise-fern" gid="3240" x="1378" y="352" width="320" height="240"/>
+  <object id="1668" name="rise-fern-foot" gid="3252" x="1346" y="384" width="384" height="32"/>
   <object id="1669" name="near-sprig" gid="3259" x="360" y="112" width="128" height="112"/>
   <object id="1670" name="near-sprig-top" gid="3260" x="328" y="8" width="192" height="32"/>
   <object id="1671" name="near-fern" gid="3257" x="768" y="128" width="224" height="128"/>
   <object id="1672" name="near-fern-top" gid="3258" x="736" y="8" width="288" height="32"/>
-  <object id="1673" name="rise-reeds" gid="3242" x="-57" y="354" width="96" height="224"/>
-  <object id="1674" name="rise-reeds-foot" gid="3254" x="-89" y="386" width="160" height="32"/>
+  <object id="1673" name="rise-reeds" gid="3242" x="-58" y="354" width="96" height="224"/>
+  <object id="1674" name="rise-reeds-foot" gid="3254" x="-90" y="386" width="160" height="32"/>
   <object id="1675" name="near-sprig" gid="3259" x="1124" y="112" width="128" height="112"/>
   <object id="1676" name="near-sprig-top" gid="3260" x="1092" y="8" width="192" height="32"/>
   <object id="1677" name="rise-reeds" gid="3242" x="1206" y="354" width="96" height="224"/>

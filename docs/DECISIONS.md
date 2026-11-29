@@ -594,7 +594,9 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D23. One visible carried object, with no separate pocket
 
-- **Status:** Explicitly accepted by the author, 2026-10-23: “Выбираю один слот.”
+- **Status:** Explicitly accepted by the author, 2026-10-23: “Выбираю один слот.” **Amended by
+  [D168](#d168-the-hero-is-hero-knight-2-recoloured-to-edgard-mirrored-for-the-other-facing-706-2026-11-29-amends-d79-d23-d82):**
+  the object is held forward in the free hand (the sword stays in the other), also airborne and during an attack.
 - **Decision:** The hero has exactly **one carryable slot** shared by stones,
   portable torches and other movable puzzle objects. Its object is always visible
   in the animated front hand, in front of the hero. A stone does not occupy a
@@ -1936,7 +1938,10 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 ## D79. The hero is redrawn bigger, with two facings and ladder up and down (playtest F11, F21, #343, 2026-11-16)
 
 - **Status:** Accepted by the author, 2026-11-16 (the Phase A art spec, as recommended); the core set is built, the
-  second set follows (below).
+  second set follows (below). **Superseded in its art by
+  [D168](#d168-the-hero-is-hero-knight-2-recoloured-to-edgard-mirrored-for-the-other-facing-706-2026-11-29-amends-d79-d23-d82)**
+  (Hero Knight 2 recoloured, 80×64 frames drawn at (x − 16, y − 16), a 40 px figure, the left facing mirrored); the box and the
+  ladder's separate clips stay.
 - **Frame and box:** the hero is drawn in **64×64** frames; the 48×48 Entity box (`position`, `size`, spawn and room
   geometry) and the 11×22 hitbox are unchanged, so physics, every route test and the label anchor are untouched.
   The frame is registered with the feet on its last row (63) and the body axis on x 31.5, and drawn at
@@ -2195,7 +2200,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   same CONTINUE case; the call is guarded to the start tale, so closing that line does not replay the twinkle
   (`KimeriaGameDeathTimingTest.closingTheFirstDeathLineDoesNotReplayTheFairysArrival`, which fails without the guard,
   and `closingTheStartTaleStartsTheFairysArrival`).
-- **Idle:** frame centre beside his face, 14 px behind him (on the side away from where he faces), 16 px under his box
+- **Idle:** frame centre beside his face, 26 px behind him (14 before the 40 px hero, D168; on the side away from where he faces), 16 px under his box
   top, with a 1.5 px bob over 1.6 s. World Y grows down, so that is level with his face, never above his head where
   the label is anchored. She follows with exponential smoothing (rate 10 /s).
 - **Selected target** (`Player.interactionFeedbackTarget()` is non-null: Up held, Down not, a target eligible):
@@ -5865,3 +5870,97 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   [#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721)): `forest-glade`'s new layout. The most expensive death
   on its mastered pace, at the second root, is 8.22 s from the entrance (7.23 s before D167); a walk forward that pauses on the
   branch is bitten more often than before without the assist and, past 4 s, with it (the table).
+
+## D168. The hero is Hero Knight 2 recoloured to Edgard, mirrored for the other facing ([#706](https://github.com/jlogicgames/edgard_in_kimeria/issues/706), 2026-11-29, amends D79, D23, D82)
+
+- **Status:** Decided by the author, 2026-11-29: the hand-drawn 40 px set was rejected; the base is
+  [Hero Knight 2 by LuizMelo](https://luizmelo.itch.io/hero-knight-2), recoloured to Edgard, with the clips the game needs
+  added from its parts; the other facing is **mirrored**, as Katana Zero (a main reference) mirrors its characters, and the
+  sword may change hands on a turn. Accepted the same day, after three rounds on the ladder: the recolour (hair with the red
+  headband and a bare torso, not the knight's costume), the trimmed attack trail, the moon rim on top edges only, every built
+  clip, and the ladder with the contrast exception below. Built in #706.
+- **Source and licence:** the pack's sheets and its `License.txt` (CC0: "Can be used in commercial and non-commercial
+  projects", no credit required) are kept unchanged in `art/hero/knight/source/`, and the licence ships beside the sheets in
+  `assets/images/hero/License.txt` (author, 2026-11-29). This is third-party art (#189), here CC0, used as the base: D79's
+  "an original drawing" and the "references only" rule of #706 do not apply to this pack.
+- **Export (exact, no hand edit):** `tools/hero_sprites.py` runs `tools/hero_knight_recolour.py` (the pack's idle, run, jump,
+  fall, attack and take-hit, recoloured region by region: the helmet becomes black hair with the headband over the visor's row
+  and a face under it, a hair tail is painted down the neck; above the belt cloth, tabard, pauldrons and collar become bare
+  skin; below it cloth, tabard and knee pads become blue breeches; leather stays brown, the blade steel) and
+  `tools/hero_knight_clips.py` (the clips the pack does not ship, below), packs `sprite_layouts.HERO_SHEETS` and writes 4-bit
+  indexed PNGs with one 15-colour palette. `tools/test_hero_sprites.py` checks that the shipped sheets are that export, the
+  left sheet the mirror of the right one, the licence beside them and `Player`'s grips and wrists the ones the export records.
+  `art/hero/hero.grid` and its parser are retired.
+- **Frame (amends D79):** **80×64** cells, the feet on the last row, the body axis between columns 39 and 40
+  (`Player.FRAME_PIVOT_X` 40), drawn at **(x − 16, y − 16)** from the 48×48 box, so the frame's bottom is the floor line (world Y
+  grows down). The figure stands **37 to 39 px** tall (rows 25..63): standing, running and carrying poses stay at row 24 or
+  lower (`HeroFrameTest`, was row 33 for the 31 px figure). The pack draws its run 10 px ahead of its idle; the run is moved back
+  10 px so idle to run does not jump. The run's flight frames 1, 2, 5 and 6 lift both feet off the floor (by 8, 2, 4 and 1 px), as
+  the pack draws them; every other grounded frame and every ladder frame stands on the last row.
+- **Mirroring (amends D79):** `hero-left.png` is `hero-right.png` mirrored cell by cell (x → 79 − x), and the ladder's back view
+  serves both facings. `Player` keeps one sheet per facing (no runtime flip); grips and thread wrists are authored facing right
+  and mirrored the same way.
+- **Clips and frame times:**
+
+  | Clip | Frames | Built from | Frame time |
+  | --- | --- | --- | --- |
+  | idle | 11 | the pack's Idle | 0.10 s |
+  | run | 8 | the pack's Run, moved back 10 px | 0.12 s: the planted foot moves 16 px a frame, 16 / 0.12 = 133 px/s against 129 |
+  | jump, fall | 4, 4 | the pack's Jump, Fall (looping) | 0.10 s |
+  | attack | 6 | the pack's Attack, its trail trimmed | 0.7 s / 6 (the swing keeps its 0.7 s) |
+  | hit | 2 | the pack's Take Hit 1 (flash) and 2 (recoil) | 0.10 s (0.2 s) |
+  | disappear | 4 | the attack's raised sword held as a salute, a glint running up the blade | 0.10 s |
+  | carry idle, run, jump, fall | 11, 8, 4, 4 | the plain frames, the free arm erased and drawn again holding forward | as plain |
+  | throw | 3 | the idle with the free arm cocked, released, followed through | 0.10 s |
+  | land | 1 | the attack's last crouch, the sword arm lowered | 0.10 s |
+  | pull | 3 | tug and lift: Take Hit 2 and 3 (the back fist thrown back); land: the land frame | as before |
+  | ladder up, down, hold | 4, 4, 1 | the back view built from the pack's parts (below) | 0.10 s |
+
+  `APPEARING`, unused since D81, and its frames are removed. Death and dash, which the pack ships, are not used.
+- **Carrying (amends D23):** the object is in the **free hand, held forward** (the upper arm hangs by the side, the forearm points
+  forward, the fist ahead of the belly), and the sword stays in the other hand: carry idle, run, jump and fall draw the carry
+  clips; an attack while carrying swings the plain attack with the object in the free fist (frames 0..3) or held to the chest while
+  the lunge hides that hand (4..5); on a ladder it rides on his back. The grips (frame pixels, `Player.CARRY_*_GRIP`,
+  `ATTACK_GRIP`, `LADDER_GRIP`) are the fists the export draws (`grips.json`), pinned by `test_hero_sprites.py` and checked on the
+  pixels by `HeroFrameTest` in both facings. **A throw still starts at D79's hand** (`Player.throwOrigin`, the old grips): the new
+  fist is up to 7 px higher and 6 px further forward, and every thrown-stone route and room was tuned for the old point (with the
+  new one `StoneLessonTest`'s stone missed the stump); the object leaves the drawn fist by at most that much as the throw clip
+  starts, and no throw changes.
+- **Thread pull (amends D81's wrists):** the thread is tied to the **back hand's wrist**: the hand the tug and the lift throw back
+  (frame pixels (22, 36) and (26, 37)) and the lowered sword hand of the landing squat ((35, 52)); mirrored facing left. A death
+  at the start sends the thread straight up from the lift's wrist, the frame shown once it is taut (the tug's is 4 px off it).
+- **Attack trail:** the pack's crescent reached 49 px ahead of the axis, 37 behind and 51 above the floor. It is the same shape
+  scaled by 0.56, ending exactly at the sword box's front (29 px ahead of the axis) and back (19 behind), 28 px above the floor;
+  the crouch of the next frame fills the legs the pack hid under it. The wind-up blade (frames 0..1, up to frame row 3) and the
+  follow-through (frame 5, 37 px behind) leave the box: accepted by the author, the strike (frame 4) does not.
+- **Ladder (back view, the one new drawing):** symmetric about the axis except the sword. One leg, the pack's (attack frame 0's left
+  leg, its boot as wide as the idle's), and its mirror; a step lifts the shin and boot a rung (8 px). Arms at the pack's sizes
+  (upper arm 5 px, bracer 4 px, fist 4×4), the upper arm rising beside the head, the elbow out to the side, the fist on the rail;
+  a high fist (frame row 18) and a low one (26) are a rung apart; every fist stays in the ladder's 16 px (frame columns 32..47).
+  Opposite hand and foot climb together. The sword (the idle's blade, mirrored) lies across the back.
+- **Palette and moon rim (D76, D92):** 15 colours with transparency. The rim lights **top edges only** (as the fairy): the pack
+  draws no ink contour, and the full rim outlined the figure in pale blue; on the hair the top edge takes the steel's shade
+  `9aa6b4` and the hair's sides a dim `5a6383`, so the crown does not read as a cap over the headband. The hair's shade is the
+  ink `0b0814`. Measured at the spawn points (`check_contrast.py`, idle and carry idle, both facings): **0.336** (minimum 0.28);
+  every clip measured the same way passes (fall 0.287 the lowest).
+- **Accepted contrast exception (author, 2026-11-29):** measured on the ladder clips at the six real ladders (feet every 8 px,
+  every steady camera and cloud phase, the ladder's tiles drawn; 78 places), they stay under the active tier at **10 of 78**
+  places, **worst 0.204** (forest-1 ladder x 1536, feet y 96, a cloud behind), all on the top two to four rungs of the three tall
+  ladders (forest-1 x 1536 and x 2288, forest-0 x 1216) where the head and arms stand against the sky, the drifting clouds or the
+  moon. Over the clouds the background's lightness sits between a dark and a pale edge, so no single edge tone wins there; the
+  only measured way to pass was a side rim, which the author ruled out. **The threshold is unchanged** (`ACTIVE_OUTLINE_MIN`
+  0.28) and the exception covers these places only; `check_contrast.py` measures the hero at the spawn points, not on ladders.
+- **The fairy (amends D82):** `FairyGuide.IDLE_SIDE` 14 → **26** px: at 14 to 22 she overlaps the new figure's hair and raised back
+  arm, at 24 she touches the fall frame, at 26 she is 2 px clear in every standing, running, carrying, jumping and falling frame.
+- **The label above the hero:** its anchor is unchanged (`HINT_PLAYER_OFFSET_Y` −6). Its bottom is about frame row 2; standing,
+  running and carrying poses start at row 24 or lower (22 px under it, as D79 asked), and a ladder's high fist reaches row 18
+  (16 px under it, 22 before). D33, D49 and D50 keep their values.
+- **Foreground at the room starts and exits (D108 rule B):** the hero stays clear above the waist at every RoomStart and RoomExit,
+  now for his 40 px figure (`parallax_mock.HERO_H` 31 → 40). That made 16 starts and exits fail, where a piece's tip reached his
+  head; the author chose to move the pieces, not to keep the old band (2026-11-29). In `tools/parallax_game.py` eleven `rise-fern`
+  and `rise-reeds` and one `near-canopy` moved 1 to 10 px sideways, and the `roots-curtain`s of `forest-1-bramble` and
+  `forest-roost` (whose top must stay at 0 or −16) 43 and 75 px left, the least that clears him; every room passes
+  `validateParallax`.
+- **Head room:** since D167 every walkable passage is at least 48 px, so the 37 to 39 px figure is never drawn into a roof
+  (it was 5 to 7 px into the old 32 px roofs); a lift the player stops mid-travel is D167's accepted exception.
+- **Not verified:** see #706's running-game boxes (desktop, web, phone).

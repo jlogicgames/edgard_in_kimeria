@@ -328,7 +328,11 @@ class SnailTest {
         var stone = level.player.carriedObject();
         place(level, 190, true);
         frame(level);   // the stone follows the hero's hands
-        float held = stone.getX();
+        // D168: a throw starts at D79's hand, not at the drawn fist: count the step from there
+        com.badlogic.gdx.math.Vector2 fist = new com.badlogic.gdx.math.Vector2(), origin = new com.badlogic.gdx.math.Vector2();
+        level.player.heldObjectGrip(fist);
+        level.player.throwOrigin(origin);
+        float held = stone.getX() + origin.x - fist.x;
         press(level, Input.Keys.L);
         assertEquals(220 * STEP, stone.getX() - held, .01f, "one step on the release frame, not two and not none");
         float x0 = stone.getX();

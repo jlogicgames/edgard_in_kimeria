@@ -28,18 +28,18 @@ class SilverThreadTest {
     private static final float MID_LANDING_SECONDS = .10f, PAST_LANDING_POSE_SECONDS = .21f, MID_PIT_SECONDS = .12f,
         PIT_POSE_END_SECONDS = .27f;
     private static final float START_X = 32, FLOOR_TOP = 272, FLOOR_LINE = FLOOR_TOP + 48, LOWER_FLOOR = 48;
-    private static final int STRAND_W = 1, STRAND_H = 2, FRAME = 64;
-    /** The landing frame's left wrist facing right, (23, 52) in frame pixels, in box coordinates (minus (8, 16)). */
-    private static final int LAND_WRIST_BOX_X = 15, LAND_WRIST_BOX_Y = 36;
-    /** The frame is drawn at the box minus (8, 16) (D79): box coordinates plus these are frame pixels. */
-    private static final int FRAME_DX = 8, FRAME_DY = 16;
+    private static final int STRAND_W = 1, STRAND_H = 2, FRAME_W = 80, FRAME = 64;
+    /** The landing frame's back wrist facing right, (35, 52) in frame pixels, in box coordinates (minus (16, 16)). */
+    private static final int LAND_WRIST_BOX_X = 19, LAND_WRIST_BOX_Y = 36;
+    /** The frame is drawn at the box minus (16, 16) (D168): box coordinates plus these are frame pixels. */
+    private static final int FRAME_DX = 16, FRAME_DY = 16;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private final List<float[]> strands = new ArrayList<>(), frames = new ArrayList<>();
     private final Batch batch = (Batch) Proxy.newProxyInstance(Batch.class.getClassLoader(), new Class<?>[]{Batch.class}, (p, m, a) -> {
         if (m.getName().equals("draw") && a.length == 5 && a[0] instanceof TextureRegion) {
             float[] rect = {(float) a[1], (float) a[2], (float) a[3], (float) a[4]};
             if (rect[2] == STRAND_W && rect[3] == STRAND_H) strands.add(rect);
-            else if (rect[2] == FRAME) frames.add(rect);
+            else if (rect[2] == FRAME_W) frames.add(rect);
         }
         Class<?> r = m.getReturnType();
         if (r == boolean.class) return Boolean.FALSE;

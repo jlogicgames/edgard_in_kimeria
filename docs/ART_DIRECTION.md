@@ -25,8 +25,8 @@ are that approved baseline; see [artwork review](PORTRAITS.md#author-review).
 The author rejected detailed 256-color item art in gameplay. The original Items.png
 has 6 colors for the first coin frame, 9 for the cooked chicken and 4 for the key (the retired Chicken and Key items, replaced by Bat and Mushroom in D43),
 including transparency; its frames are 16×16 with small occupied silhouettes.
-The hero (D79) uses 64×64 frames with a figure at most 31 px tall (15 colors plus
-transparency over the whole grid). Frame canvas, occupied pixels and a complete
+The hero (D168) uses 80×64 frames with a figure 37 to 39 px tall (15 colors plus
+transparency over the three sheets). Frame canvas, occupied pixels and a complete
 multi-frame sheet are different measurements.
 
 - **Gameplay:** preserve tiny native pixel art, low color counts, black contours,
@@ -76,8 +76,8 @@ and quantizes authored art. The source guard/hook also checks dimensions, indexe
 palette and binary world alpha in the new world/HUD PNG exports, without a Pillow
 build dependency. Renderer checks still have to verify filtering and visual fit.
 
-The two look poses (D79, the idle body with the head turned up or down, `art/hero/hero.grid`) are no longer played (D111); their
-frames stay in the hero sheets unused.
+The two look poses (D79, the idle body with the head turned up or down) are no longer played (D111); since D168 the hero sheets
+hold only the clips the game plays.
 
 ## Group artwork by meaning
 
@@ -150,38 +150,42 @@ These are reference-derived constraints. Unseen characters, environments and new
 still need design work; do not invent the original artist's undocumented intent.
 Maintain the same handling of faces, contours, light and color across the new work.
 
-## The hero (D79, playtest F11 and F21, [#343](https://github.com/jlogicgames/edgard_in_kimeria/issues/343))
+## The hero ([D168](DECISIONS.md#d168-the-hero-is-hero-knight-2-recoloured-to-edgard-mirrored-for-the-other-facing-706-2026-11-29-amends-d79-d23-d82), [#706](https://github.com/jlogicgames/edgard_in_kimeria/issues/706))
 
-Edgard in the world is an original pixel drawing, `art/hero/hero.grid`, exported exactly by
-`tools/hero_sprites.py` to three sheets of 64×64 cells, one clip per row (`tools/sprite_layouts.py HERO_SHEETS`):
-`hero-right.png` and `hero-left.png` (idle 4, run 6, jump 2, fall 2, attack 7, hit 2, appear 4,
-disappear 4; then carry idle 4, carry run 6, throw 3, land 1, pull 3) and `hero-ladder.png` (up 4, down 4, hold 1; a
-back view used by both facings).
+Edgard in the world is [Hero Knight 2 by LuizMelo](https://luizmelo.itch.io/hero-knight-2) (CC0), recoloured to Edgard, with
+the clips the game needs built from its parts. The pack's sheets and its `License.txt` are kept in `art/hero/knight/source/`,
+and the licence ships beside the sheets in `assets/images/hero/`. `tools/hero_sprites.py` exports exactly, by
+`tools/hero_knight_recolour.py` and `tools/hero_knight_clips.py`, three sheets of 80×64 cells, one clip per row
+(`tools/sprite_layouts.py HERO_SHEETS`): `hero-right.png` (idle 11, run 8, jump 4, fall 4, attack 6, hit 2, disappear 4; then
+carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3), `hero-left.png` (the same, mirrored) and
+`hero-ladder.png` (up 4, down 4, hold 1; a back view used by both facings).
 
-- **Identity:** long black hair, a narrow red headband, an angular clean-shaven face, warm ochre skin, bare
-  shoulders; blue breeches, brown boots, a steel blade with a leather grip. No reserved accent hue (gold, ember,
-  violet, lime, magenta). Ink contour `0b0814`, binary alpha, 15 colors plus transparency for all three sheets.
-- **Registration:** feet on row 63, body axis on x 31.5 (the hitbox spans x 26..36, y 42..63). The game draws the
-  frame at (x − 8, y − 16) from the unchanged 48×48 box: world Y grows down, so the frame's bottom row is the
-  floor line. Standing and running poses stay within rows 33..63 (31 px: the lowest gap he walks under is 32 px);
-  nothing in a pose the label shows over rises above row 24.
-- **The sword stays in the right hand.** Facing right it is in front of the body; facing left it is behind him,
-  held in the far hand, and the near left fist is empty. A left frame starts as the mirror of the right one
-  (`frame l.x flip r.x`) and is then redrawn where the sword is; the game never flips the hero at runtime.
-- **Ladder:** climbing up, climbing down (the head turned to look down over the shoulder) and holding still are
-  different clips. Every ladder frame stands on its last row.
-- **Attack:** the blade's reach ends at the sword box (17 px ahead of the body); the drawn swing never promises more
-  reach than the hit has.
-- **Contrast (D76):** active; idle in both facings measures 0.349 worst at the spawn points.
-- **Gates:** `tools/test_hero_sprites.py` (the export is the grid, the palette, every layout frame drawn),
-  `HeroFrameTest` (feet on the last row and on the floor line in play, the 31 px limit, the ladder clips),
-  `check_sprite_art.py` (16-entry indexed PNGs, binary alpha), `check_contrast.py`.
-- **Carry and throw:** the sword is sheathed on his back (the hilt over the far shoulder, the scabbard tip below it)
-  and the object rides in the near fist (D23), so their left-facing frames are true mirrors. **Land** is a squat with
-  the sword lowered in the right hand.
-- **Thread pull ([#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341)):** tug, lift and land. The thread
-  is tied to the **left** wrist in both facings: the far hand facing right, the near one facing left (drawn over the
-  hair). The wrist pixel of each frame is recorded in `Player` and checked by `HeroFrameTest` to be the drawn forearm.
+- **Identity:** long black hair falling down the neck, a red headband, a bare torso in warm skin, brown bracers, belt and boots,
+  blue breeches, a steel blade. The pack's helmet, tabard, armour and knee pads are recoloured region by region (D168). No
+  reserved accent hue (gold, ember, violet, lime, magenta). No ink contour (the pack's style); binary alpha, 15 colours plus
+  transparency for all three sheets.
+- **Registration:** feet on row 63, the body axis between columns 39 and 40 (the 14×28 body spans columns 33..46, rows 36..63).
+  The game draws the frame at (x − 16, y − 16) from the 48×48 box: world Y grows down, so the frame's bottom row is the floor
+  line. Standing, running and carrying poses stay within rows 24..63 (a 40 px figure); the run's flight frames lift both feet.
+- **Facing:** the left sheet is the right one mirrored (x → 79 − x), as Katana Zero mirrors its characters: the sword changes
+  hands on a turn.
+- **Ladder:** climbing up, climbing down (the head turned to look down over the shoulder) and holding still are different clips,
+  built symmetric about the axis from the pack's leg and arm sizes; every fist stays in the ladder's 16 px and every frame stands
+  on its last row.
+- **Attack:** the trail is the pack's crescent scaled to end at the sword box (22 px ahead of the body); the drawn strike never
+  promises more reach than the hit has. The wind-up and the follow-through blade leave the box (accepted).
+- **Contrast (D76):** active; the moon rim on top edges only (D92, D168): 0.336 worst at the spawn points (idle and carry idle,
+  both facings). The ladder clips stay under 0.28 at 10 of 78 real ladder places (worst 0.204, the top rungs of the three tall
+  ladders against the sky, clouds and moon): an exception the author accepted, the threshold unchanged (D168).
+- **Gates:** `tools/test_hero_sprites.py` (the export is the pack recoloured and rebuilt, one palette, every layout frame drawn,
+  the mirror, the licence, the grips in `Player`), `HeroFrameTest` (feet on the last row and on the floor line in play, the 40 px
+  limit, the mirror, the carried object in the free fist in both facings, the ladder clips), `check_sprite_art.py` (16-entry
+  indexed PNGs, binary alpha), `check_contrast.py`.
+- **Carry and throw:** the object is held forward in the **free hand**, the sword in the other (D23 as amended by D168), standing,
+  running, jumping, falling and during an attack; on a ladder it rides on his back. A throw starts where D79's hand was, so no
+  throw changed (D168). **Land** is a squat with the sword lowered.
+- **Thread pull ([#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341)):** tug, lift and land. The thread is tied
+  to the back hand's wrist (D168), recorded per frame in `Player` and checked by `HeroFrameTest` to be the drawn arm.
 
 ## Silver thread on death (D81, #341)
 
@@ -293,7 +297,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
 | Walk and grab cue | pale straw | `e1cfa5` 0.859 | Active | 1 px lit top edge, and a 1 px lit side where a wall is grabbable (the Replaced/Magnet edge). Approved by the author, 2026-11-19. Not the draft's `e0b869`: that is the honey fungus's reserved `e2b25a` (OKLab distance 0.017) |
 | Foreground | dark real colours ([D120](DECISIONS.md#d120-depth-palette-the-near-layers-take-dark-real-colours-the-scenery-turns-bluer-lighter-and-greyer-with-depth-236-2026-11-21), 2026-11-21; was one neutral near-black palette) | leaves: body `061206` 0.17, `020903` 0.13 toward the foot of a standing piece, midribs `1a0d03` 0.17, the near pieces' steps `0f1b0c` 0.21, `192413` 0.24, `252f1c` 0.29 (hue 130 to 150, C 0.024 to 0.036); the wood pieces (`trunk-near`, `roots-curtain`, `rise-trunk`) the same steps in bark (`170d04`, `0d0602`, `201409`, `2a1e10`, `35291b`, hue 62 to 72, keys `A B K L M`, fringe `G H I`); the moon rim a moonlit grey-green: the solid 1 px line `596f65` (0.52) on the edges facing the moon with `324538` (0.37) behind it, dithered with `192b21` (0.27) toward the foot. Before D120: body `030303` 0.097, rim `7d8db0` 0.643, `3c4865` 0.404. The alpha steps of the edge (0.75, 0.50, 0.28, the last dithered) and the lit fringe are unchanged. The foreground reads nearer than the layers by its scale, its local colour (green and brown against the blue layers) and its rim; its body (0.13 to 0.17) is darker than the mid trunks (0.19 at their tops) | Foreground (new, below) | open, lacy shapes: separate stems, fronds, blades and leaves with gaps the play shows through; a few clumps with open ground between them, not a continuous band. No Gaussian blur, except the giant leaves of [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25) (below, "Giant leaves"). The near pieces (`near-*`, [D113](DECISIONS.md#d113-the-foreground-takes-big-near-pieces-drawn-by-hand-236)) add three body steps between the body and the rim: `0f1b0c`, `192413` and `252f1c` (before D120 `0d0e14`, `1a1e2c`, `2a3248`), the turn of a leaf toward the moon; their edges are two or three typed outer steps with dither (`h`, `g`, a dithered `i` away from the moon; `m`, `e`, a dithered `j` toward it), not a dark outline |
 | Ambient lights, by stage | Forest and Swamp: fireflies, the #472 lime `b8f23a` (`Firefly.smallGlow`); Steppe and Castle: pale spirit lights, hue to be chosen with those stages (Steppe [#651](https://github.com/jlogicgames/edgard_in_kimeria/issues/651), Castle [#652](https://github.com/jlogicgames/edgard_in_kimeria/issues/652)) | Forest and Swamp: Active (play layer, #472); spirit lights: Background | The fireflies replace the draft's periwinkle distant lights (author, 2026-11-19, section 6). Spirit lights: tiny, drifting; hue bans in 3 |
-| Hero | D79, unchanged | ink `0b0814` 0.146, hair `241a26` 0.235, skin `e6a86c` 0.777 / `c27a45` 0.645, breeches `2f4a8a` 0.423, headband `c22a24`, rim `c4cfe8` | Active | the moon rim carries the outline (D92) |
+| Hero | D168 | ink and hair shade `0b0814` 0.146, hair `241a26` 0.235, skin `e6a86c` 0.777 / `c27a45` 0.645, breeches `2f4a8a` 0.423, headband `c22a24`, rim `c4cfe8` on top edges, hair rim `9aa6b4` / `5a6383` | Active | the top-edge moon rim carries the outline (D92); ladder exception (D168) |
 | Danger | red | enemy body `86101f` 0.400, eyes and glow `ff6b57` 0.708 | Active | dark body, glowing eyes; never the hero's headband `c22a24` (0.14 apart). Traps may keep their own hue (bark, stone, spore lime). The beetle, the spider and the snail are in this family since 2026-11-20 (section 6, answer 1): dark crimson `86101f` with shade `4a0c22`, `2a0612`, rose lights `9c2050`, `b85a80`, `c87896` (each at least 0.095 from the headband, which is orange-red), `ff6b57` eyes, dusty-rose legs `9a6070`, `b07c8c` (off the hero's copper and tan); their bodies (D101) keep the live palette, ink and moon rim ([D117](DECISIONS.md#d117-a-monster-body-keeps-its-live-palette-ink-and-moon-rim-the-pose-is-the-cue-571-2026-11-21), [#571](https://github.com/jlogicgames/edgard_in_kimeria/issues/571); before, a dusky indigo or a dark dried umber, too dark on the night ground) The red mob and the bat (2026-11-21, redrawn from teal and grey as grids in `art/objects/enemy/`, exported by `tools/enemy_sprites.py`) take their own red so they stay apart from the crimson-and-rose bugs: dark wine `6c0014` with folds `3a0010` and scarlet lights `f80440` (OKLab L 0.62, 0.11 from the headband, 0.25 from `86101f`), `ff6b57` eyes in a shadow face `1a1016`; the red mob adds charcoal trousers `2c2430`/`4a4048`, leather `5c3a2a`/`7a4a30` and a bone whip `b8a898`/`d0c4b8` (its wind-up flares the eyes white), the bat a sooty body `2a1418`/`4c2a30` with scarlet finger bones on wine membranes and pale fangs `f0e0c8`. The boss and the yellow mob (2026-11-21, redrawn from violet and olive as grids in `art/objects/enemy/`, same exporter) take the two corners of the family nobody holds: the boss is blackened iron `1e1c2a`/`38364a`/`646280` under a mulberry tabard and cape `3c1036`/`6e1460` with magenta lights `b03a8c` (OKLab hue -25; the mulberry 0.113 and the magenta 0.077 from the nearest bug or mob colour), bone horns `c8b8a0`, `ff6b57` eyes in the visor and a long-hafted bearded axe in steel `8a92a0` with a crescent edge `dde3ea` and a lit bevel `b8c2d0` on an ash haft `9c7656` (light enough to keep out of the rim); the yellow mob is a hunched charger in oxblood hide `2e1a16`/`5e2218` with rust lights `8e3420`, leather wraps `3a2a24`/`6a5040` and a yellowed bone skull mask `74684a`/`b0a474`/`d4ccaa` with `ff6b57` eyes in sockets `140c14`. Neither shows skin, so copper and tan stay the hero's; the boss's counter wind-up and the yellow mob's death hit flare the eyes white `ffffff` (the boss's normal wind-up keeps them red, so the two attacks read apart) |
 | Mechanisms | active family | the walk cue `e1cfa5` on the part you use (lift top, lever handle), steel or wood body, ink and rim. The lever's knob is the walk cue `e1cfa5` shaded `c4b07e` (was red `e82026`), the sheet has the moon rim: outline 0.439 at its worst, forest-1 (was 0.077 over the near-black play band; 2026-11-20, [#236](https://github.com/jlogicgames/edgard_in_kimeria/issues/236)). The escalator bar (`GreyOff.png`, `GreyOn.png`, 32x8, hand-typed in `art/objects/escalator.grid`, exported by `export_object_sprites.export_escalators` with the moon rim; 2026-11-21, #236): a straw `e1cfa5` top row in both states; stopped, a dull steel body with four bolts and the hub's blade upright in steel `62677a`; running, a dark belt with straw-shade `c4b07e` chevrons that move 1 px per frame the way the bar travels and the hub's blade turning in straw, so even a single frame reads as running at play scale (the author asked for a more noticeable escalator); outline 0.44. The straw row (row 2 of the frame, `Escalator.SURFACE_ROW`) is drawn on the object's top edge, the line a rider stands on, so the sprite starts 2 px above it and the contrast and parallax gates place it there (`TOP_LIFT`; centred in the 16 px footprint, as before 2026-11-28, the hero floated 6 px above the plank); measured there, the outline is 0.346 at its worst (`forest-1`, the lift at x 8384); `EscalatorSurfaceTest`. The falling platform is not a mechanism: since 2026-11-21 it is always the rotten log, a VISIBLE trap ([TRAPS.md](TRAPS.md)) | Active | no reserved accent: gold `ffd23a` is fire and the coin, honey `e2b25a` the fungus traps |
 | Pickups | warm white, violet | halo `ffffff`/`fff4aa` (#345), jar, Mushroom | Active | unchanged: the bob, halo and sparkle cue |
@@ -419,12 +423,12 @@ These are the only limits on the layers.
   walk edge and the hero, even fully (like the full-screen chains of Dead Cells). It never covers what section 3 excludes (next
   rule), at any camera x of the room with the steady camera (camera top 8); while the camera top moves by 0 to 8 px the foreground
   shifts by at most 12.8 px (17.6 px for the near group, that is 9.6 px against the play layer), which the 16 px margin around each excluded rect absorbs. One exception for the hero: at the RoomStart and RoomExit boxes he stays visible above the
-  waist (the top 16 px of his 31 px figure, plus 16 px around), so a respawn and an exit always read. These rules and the cover time
+  waist (the top 25 px of his 40 px figure, plus 16 px around), so a respawn and an exit always read. These rules and the cover time
   are checked at the steady camera (camera top 8), where heights are exact: the hero walks and stands there.
 - **Cover time (extends rule B, author, 2026-11-19, third pass; tightened in its review).** The foreground may cover the hero
   where there is no trap or enemy, but never hides him (near) fully where he stands, and never for more than 0.5 s of walking. Hidden
-  means 85 % or more of his figure (a 14x31 px rect: the body's width, x 17 to 31 of the 48 px box (`Player.BODY_WIDTH`, D166), and the drawn
-  figure's 31 px up from the floor line) lies under foreground pixels of alpha 128 or more (128, not 200: the dark fringe at alpha 192
+  means 85 % or more of his figure (a 14x40 px rect: the body's width, x 17 to 31 of the 48 px box (`Player.BODY_WIDTH`, D166), and the drawn
+  figure's 40 px up from the floor line, D168) lies under foreground pixels of alpha 128 or more (128, not 200: the dark fringe at alpha 192
   hides the dark hero as well as the solid body). The camera is the game's steady camera: the box centre (box x + 24,
   `Player.centerX`) minus half the view, clamped to the room. Two rules, both in `python3 tools/parallax_mock.py --check`:
   - *Standing:* at every box x of his floor route (1 px apart, from the RoomStart box to where he triggers the RoomExit) he is

@@ -12,10 +12,11 @@ of authored art, like the exporters' palette packing, not procedural drawing.
   not shield each other.
 - Light edges (bone, gold, silver) are left alone: they already read. A rim painted by hand in the grid is light too, so
   it is kept, and `rim` is idempotent: softening the rim by hand in the source survives a re-export.
-- Left and right are both lit, so the rim of a mirrored frame is the mirror of the rim (the hero's left facing).
+- Left and right are both lit, so the rim of a mirrored frame is the mirror of the rim.
 
 Library use: `rim(image, cell)` returns a new RGBA image. The exporters call it for the sheets named in their `RIM_SHEETS`
-(`forest_trap_sprites.RIM_SHEETS`, `hero_sprites.RIM_SHEETS`, and every sheet of `enemy_sprites`). CLI, for sheets with no grid source (the remaining inherited enemy
+(`forest_trap_sprites.RIM_SHEETS`, every sheet of `enemy_sprites`, and the hero's through
+`hero_knight_recolour.finish`, on top edges only, D168). CLI, for sheets with no grid source (the remaining inherited enemy
 and lift sheets): `python3 tools/moon_rim.py SHEET.png --cell W H [--pad] [--out OUT.png]` writes an RGBA PNG; `--pad`
 treats a partial last row or column of cells as transparent padding.
 """

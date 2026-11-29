@@ -116,6 +116,11 @@ public final class Carryable extends Entity {
         if (flame != null) positionFlame();
     }
 
+    /** Throws the object from where a hand at (gripX, gripY) holds it, as {@link #followHolder} places it. */
+    public void throwFrom(float gripX, float gripY, boolean right) {
+        release(gripX - HELD_BODY_OFFSET_X, gripY - HELD_BODY_OFFSET_Y, true, right);
+    }
+
     public void followHolder() {
         if (holder == null) return;
         holder.heldObjectGrip(position);

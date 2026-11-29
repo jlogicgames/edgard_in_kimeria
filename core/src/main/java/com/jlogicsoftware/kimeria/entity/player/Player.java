@@ -50,7 +50,7 @@ import java.util.Set;
 
 /** Port of Dart's {@code Player}. */
 public class Player extends Actor<Player.State> implements CollideBody {
-    public enum State {IDLE, RUNNING, JUMPING, FALLING, HIT, ATTACKING, APPEARING, DISAPPEARING, LADDER}
+    public enum State {IDLE, RUNNING, JUMPING, FALLING, HIT, ATTACKING, DISAPPEARING, LADDER}
 
     /**
      * Death and respawn, Katana Zero style, with the silver thread (#341, D81). DYING: the world slows to a crawl so
@@ -84,49 +84,55 @@ public class Player extends Actor<Player.State> implements CollideBody {
     /** Below this vertical speed (px/s) the hero counts as resting on a one-way platform (CollisionUtils' catch-up margin). */
     private static final float HERO_RESTING_SPEED = 20f * PROPORTION;
     /**
-     * The drawn frame (#343, D79): 64x64, feet on its bottom row, body centre on x {@link #FRAME_PIVOT_X}. It is drawn at
-     * {@code (position.x + pivotX() - FRAME_PIVOT_X, position.y + BOX_SIZE - FRAME_SIZE)} = (x - 8, y - 16): world Y grows
-     * down, so the frame's top is 16 px above the box and its bottom is the hitbox bottom, the floor line. The D79 art has
-     * its axis on pixel column 31 (31.5), half a pixel left of the 14 px body's centre; the frame stays on whole pixels
-     * (D166).
+     * The drawn frame (#706, D168): 80x64, feet on its bottom row, the body axis between pixel columns 39 and 40
+     * ({@link #FRAME_PIVOT_X}). It is drawn at {@code (position.x + pivotX() - FRAME_PIVOT_X, position.y + BOX_SIZE -
+     * FRAME_HEIGHT)} = (x - 16, y - 16): world Y grows down, so the frame's top is 16 px above the box and its bottom is the
+     * hitbox bottom, the floor line. The left facing is the right one mirrored about that axis (x -> 79 - x).
      */
-    public static final int FRAME_SIZE = SpriteSheets.HERO_RIGHT.width();
-    public static final float FRAME_PIVOT_X = 32f;
+    public static final int FRAME_WIDTH = SpriteSheets.HERO_RIGHT.width(), FRAME_HEIGHT = SpriteSheets.HERO_RIGHT.height();
+    public static final float FRAME_PIVOT_X = FRAME_WIDTH / 2f;
     private static final float PICKUP_REACH = 4, PLACEMENT_GAP = 2;
     /** From the body's top down to a fireball's: it flies where it flew before D166, 9 to 19 px above the floor. */
     private static final float FIREBALL_SPAWN_OFFSET_Y = BODY_HEIGHT - 19;
     private static final float HINT_PLAYER_OFFSET_Y = -6, HINT_TARGET_OFFSET_Y = 24, HINT_ZONE_HEIGHT_FRACTION = .45f;
     private static final float CAMERA_TARGET_TOLERANCE = .001f;
     private static final float MAX_PHYSICS_FRAME_SECONDS = .05f;
-    private record Clip(State state, int frames, int row, int column, boolean loop) { }
-    /** Rows of hero-right.png and hero-left.png (tools/sprite_layouts.py HERO_CLIPS); ATTACKING, HIT, APPEARING and DISAPPEARING keep their old frame counts, which are gameplay timing. */
+    /** One row of the facing sheets: the state it plays, its frames, its row and first column, its frame time, looping. */
+    private record Clip(State state, int frames, int row, int column, float frameSeconds, boolean loop) { }
+    /** Frame times (D168): the run's fitted to its stride (the planted foot moves 16 px a frame: 16 / 0.12 = 133 px/s). */
+    private static final float STEP_TIME = 0.1f, RUN_FRAME_SECONDS = .12f;
+    /** The attack and the hit keep their gameplay durations (0.7 s, 0.2 s) over their new frame counts. */
+    private static final int ATTACK_FRAMES = 6, HIT_FRAMES = 2;
+    private static final float ATTACK_SECONDS = .7f, HIT_SECONDS = .2f;
+    /** Rows of hero-right.png and hero-left.png (tools/sprite_layouts.py HERO_CLIPS). */
     private static final Clip[] CLIPS = {
-        new Clip(State.IDLE, 4, 0, 0, true), new Clip(State.RUNNING, 6, 1, 0, true),
-        new Clip(State.JUMPING, 2, 2, 0, false), new Clip(State.FALLING, 2, 3, 0, true),
-        new Clip(State.ATTACKING, 7, 4, 0, false),
-        new Clip(State.HIT, 2, 5, 0, false), new Clip(State.APPEARING, 4, 6, 0, false),
-        new Clip(State.DISAPPEARING, 4, 7, 0, true)
+        new Clip(State.IDLE, 11, 0, 0, STEP_TIME, true), new Clip(State.RUNNING, 8, 1, 0, RUN_FRAME_SECONDS, true),
+        new Clip(State.JUMPING, 4, 2, 0, STEP_TIME, true), new Clip(State.FALLING, 4, 3, 0, STEP_TIME, true),
+        new Clip(State.ATTACKING, ATTACK_FRAMES, 4, 0, ATTACK_SECONDS / ATTACK_FRAMES, false),
+        new Clip(State.HIT, HIT_FRAMES, 5, 0, HIT_SECONDS / HIT_FRAMES, false),
+        new Clip(State.DISAPPEARING, 4, 6, 0, STEP_TIME, true)
     };
     /** Rows of hero-ladder.png, a back view used by both facings: climbing up, climbing down, holding still. */
     private static final int LADDER_UP_ROW = 0, LADDER_DOWN_ROW = 1, LADDER_HOLD_ROW = 2, LADDER_CLIMB_FRAMES = 4;
     /**
-     * The second set (#343 part 2): rows of both facing sheets drawn over the state's own clip without changing the state
-     * machine or any timing. Carrying draws the carry clips (the sword on his back) in place of idle and run; a
-     * throw plays its three frames, and a dusty landing (not carrying) its squat, without blocking input.
+     * Rows of both facing sheets drawn over the state's own clip without changing the state machine or any timing.
+     * Carrying draws the carry clips (the object in the free hand, the sword in the other) in place of idle, run, jump and
+     * fall; a throw plays its three frames, and a dusty landing (not carrying) its squat, without blocking input.
      */
-    private static final int CARRY_IDLE_ROW = 8, CARRY_RUN_ROW = 9, THROW_ROW = 10, LAND_ROW = 11, PULL_ROW = 12;
-    private static final int CARRY_IDLE_FRAMES = 4, CARRY_RUN_FRAMES = 6, THROW_FRAMES = 3, LAND_FRAMES = 1;
-    private static final float THROW_SECONDS = THROW_FRAMES * Player.STEP_TIME, LAND_SECONDS = LAND_FRAMES * Player.STEP_TIME, OVERLAY_OFF = -1f;
+    private static final int CARRY_IDLE_ROW = 7, CARRY_RUN_ROW = 8, CARRY_JUMP_ROW = 9, CARRY_FALL_ROW = 10, THROW_ROW = 11,
+        LAND_ROW = 12, PULL_ROW = 13;
+    private static final int CARRY_IDLE_FRAMES = 11, CARRY_RUN_FRAMES = 8, CARRY_AIR_FRAMES = 4, THROW_FRAMES = 3, LAND_FRAMES = 1;
+    private static final float THROW_SECONDS = THROW_FRAMES * STEP_TIME, LAND_SECONDS = LAND_FRAMES * STEP_TIME, OVERLAY_OFF = -1f;
     /**
      * The thread pull for #341: tug, lift and land, drawn in place of everything else while {@link #showPull} holds one.
-     * The thread is tied to the LEFT wrist in both facings (the far hand facing right, the near one facing left).
+     * The thread is tied to the back hand's wrist: the hand the tug and the lift throw back, and the lowered hand of the
+     * landing squat.
      */
     public static final int NO_PULL = -1, PULL_TUG = 0, PULL_LIFT = 1, PULL_LAND = 2, PULL_FRAMES = 3;
-    /** The left wrist per pull frame: the forearm pixel next to the hand, in frame pixels, measured on each facing sheet. */
-    private static final int[][] PULL_WRIST_RIGHT = {{17, 44}, {17, 44}, {23, 52}}, PULL_WRIST_LEFT = {{46, 44}, {46, 44}, {24, 52}};
+    /** The wrist per pull frame, facing right, in frame pixels (tools/hero_knight_clips.py, grips.json); left: mirrored. */
+    private static final int[][] PULL_WRIST_RIGHT = {{22, 36}, {26, 37}, {35, 52}};
     private static final float PIXEL_CENTRE = .5f;
 
-    private static final float STEP_TIME = 0.1f;
     public static final float MOVE_SPEED = 100f * PROPORTION;
     /** Quicksand scales the hero's run and jump speed by this factor. */
     private static final float QUICKSAND_SPEED_FACTOR = 0.1f;
@@ -242,7 +248,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private float deathTimer = 0f;
     /**
      * The thread beat: the room-start anchor; the facing of the pull (away from the start: the pull frames are drawn
-     * yanked backward by the left wrist, #343); the pull's direction along X (+1 toward a start on the right, -1 left,
+     * yanked backward by the back hand's wrist, D168); the pull's direction along X (+1 toward a start on the right, -1 left,
      * 0 straight up); whether the fade was asked; the landing clock; a reused wrist point.
      */
     private final Vector2 threadAnchor = new Vector2(), wristScratch = new Vector2();
@@ -252,14 +258,14 @@ public class Player extends Actor<Player.State> implements CollideBody {
     public String collideWithTriggerId = "";
 
     private final Vector2 startingPosition = new Vector2();
-    /** Facing-left clips, drawn instead of mirroring so the sword stays in the right hand (#343, playtest F11). */
+    /** Facing-left clips: the left sheet, the right one mirrored (D168). */
     private final Map<State, Animation<TextureRegion>> leftAnimations = new EnumMap<>(State.class);
     private Animation<TextureRegion> ladderUp, ladderDown, ladderHold;
     /** One row of both facing sheets. */
     private record Facing(Animation<TextureRegion> right, Animation<TextureRegion> left, int row) {
         Animation<TextureRegion> of(boolean facingRight) { return facingRight ? right : left; }
     }
-    private Facing carryIdle, carryRun, throwClip, landClip, pullClip;
+    private Facing carryIdle, carryRun, carryJump, carryFall, throwClip, landClip, pullClip;
     private float throwTime = OVERLAY_OFF, landTime = OVERLAY_OFF;
     private int pullFrame = NO_PULL;
     /** What {@link #selectDrawn()} chose this frame: no allocation, read by render and the measuring tests. */
@@ -291,15 +297,17 @@ public class Player extends Actor<Player.State> implements CollideBody {
         ladderDown = ladderClip(assets, LADDER_DOWN_ROW, LADDER_CLIMB_FRAMES);
         ladderHold = ladderClip(assets, LADDER_HOLD_ROW, 1);
         putAnimation(State.LADDER, ladderUp, true);
-        carryIdle = facing(assets, CARRY_IDLE_ROW, CARRY_IDLE_FRAMES, true);
-        carryRun = facing(assets, CARRY_RUN_ROW, CARRY_RUN_FRAMES, true);
-        throwClip = facing(assets, THROW_ROW, THROW_FRAMES, false);
-        landClip = facing(assets, LAND_ROW, LAND_FRAMES, false);
-        pullClip = facing(assets, PULL_ROW, PULL_FRAMES, false);
+        carryIdle = facing(assets, CARRY_IDLE_ROW, CARRY_IDLE_FRAMES, STEP_TIME, true);
+        carryRun = facing(assets, CARRY_RUN_ROW, CARRY_RUN_FRAMES, RUN_FRAME_SECONDS, true);
+        carryJump = facing(assets, CARRY_JUMP_ROW, CARRY_AIR_FRAMES, STEP_TIME, true);
+        carryFall = facing(assets, CARRY_FALL_ROW, CARRY_AIR_FRAMES, STEP_TIME, true);
+        throwClip = facing(assets, THROW_ROW, THROW_FRAMES, STEP_TIME, false);
+        landClip = facing(assets, LAND_ROW, LAND_FRAMES, STEP_TIME, false);
+        pullClip = facing(assets, PULL_ROW, PULL_FRAMES, STEP_TIME, false);
     }
 
-    private static Facing facing(Assets assets, int row, int frames, boolean loop) {
-        Clip clip = new Clip(State.IDLE, frames, row, 0, loop);
+    private static Facing facing(Assets assets, int row, int frames, float frameSeconds, boolean loop) {
+        Clip clip = new Clip(State.IDLE, frames, row, 0, frameSeconds, loop);
         Animation<TextureRegion> right = clip(assets, SpriteSheets.HERO_RIGHT, clip), left = clip(assets, SpriteSheets.HERO_LEFT, clip);
         Animation.PlayMode mode = loop ? Animation.PlayMode.LOOP : Animation.PlayMode.NORMAL;
         right.setPlayMode(mode);
@@ -308,13 +316,13 @@ public class Player extends Actor<Player.State> implements CollideBody {
     }
 
     private static Animation<TextureRegion> clip(Assets assets, SpriteSheets.Sheet sheet, Clip clip) {
-        return assets.animation(sheet.path(), clip.frames(), STEP_TIME, FRAME_SIZE, FRAME_SIZE,
-            FRAME_SIZE * clip.column(), FRAME_SIZE * clip.row(), clip.frames());
+        return assets.animation(sheet.path(), clip.frames(), clip.frameSeconds(), FRAME_WIDTH, FRAME_HEIGHT,
+            FRAME_WIDTH * clip.column(), FRAME_HEIGHT * clip.row(), clip.frames());
     }
 
     private static Animation<TextureRegion> ladderClip(Assets assets, int row, int frames) {
         Animation<TextureRegion> animation = assets.animation(SpriteSheets.HERO_LADDER.path(), frames, STEP_TIME,
-            FRAME_SIZE, FRAME_SIZE, 0, FRAME_SIZE * row, frames);
+            FRAME_WIDTH, FRAME_HEIGHT, 0, FRAME_HEIGHT * row, frames);
         animation.setPlayMode(Animation.PlayMode.LOOP);
         return animation;
     }
@@ -676,32 +684,59 @@ public class Player extends Actor<Player.State> implements CollideBody {
         carried = null;
     }
 
-    // The near hand's palm in Entity-box coordinates (frame pixel minus (8, 16)), measured on hero-right.png and
-    // hero-left.png (#343). Facing right the near hand is the sword hand; facing left it is the empty left hand.
-    private static final int[] IDLE_GRIP_RIGHT = {31, 34}, RUN_GRIP_RIGHT = {29, 33}, JUMP_GRIP_RIGHT = {31, 22},
-        FALL_GRIP_RIGHT = {29, 22}, LADDER_GRIP = {28, 20};
-    private static final int[] IDLE_GRIP_LEFT = {16, 34}, RUN_GRIP_LEFT = {32, 33}, JUMP_GRIP_LEFT = {16, 22},
-        FALL_GRIP_LEFT = {17, 22}, ATTACK_GRIP_LEFT = {18, 34};
-    /** The near fist of the carry clips (#343 part 2), the sword on his back. */
-    private static final int[] CARRY_IDLE_GRIP_RIGHT = {32, 32}, CARRY_IDLE_GRIP_LEFT = {15, 32},
-        CARRY_RUN_GRIP_RIGHT = {32, 31}, CARRY_RUN_GRIP_LEFT = {15, 31};
-    private static final int[][] ATTACK_GRIP_RIGHT = {{31, 22}, {31, 14}, {35, 22}, {33, 27}, {32, 32}, {30, 33}, {31, 34}};
+    /**
+     * Where a carried object is held, facing right, in frame pixels (tools/hero_knight_clips.py, grips.json; facing left
+     * the mirror, x -> 79 - x): the free hand's fist (D168). Carrying, idle, run, jump and fall draw the carry clips, whose
+     * fist is held forward; an attack while carrying plays the plain attack, the object in the free hand (frames 0..3) or
+     * held to the chest while the lunge hides that hand (4..5); on a ladder it rides on his back.
+     */
+    private static final int[][] CARRY_IDLE_GRIP = {{54, 40}, {54, 40}, {54, 41}, {54, 41}, {54, 42}, {54, 42}, {54, 42},
+        {54, 41}, {54, 41}, {54, 40}, {54, 40}};
+    private static final int[][] CARRY_RUN_GRIP = {{50, 41}, {50, 40}, {50, 40}, {50, 41}, {50, 42}, {50, 41}, {50, 41}, {50, 42}};
+    private static final int[] CARRY_JUMP_GRIP = {53, 43}, CARRY_FALL_GRIP = {54, 42}, LADDER_GRIP = {40, 40};
+    private static final int[][] ATTACK_GRIP = {{51, 47}, {52, 46}, {53, 44}, {52, 44}, {45, 44}, {45, 44}};
 
-    /** Attachment follows the authored pose of the facing being drawn. */
+    /** Attachment follows the authored pose of the facing being drawn: the fist's pixel, in world coordinates. */
     public void heldObjectGrip(Vector2 out) {
         var animation = animations.get(current);
         int frame = animation == null ? 0 : animation.getKeyFrameIndex(stateTime);
-        int[] grip = carried != null && overlaid() ? (current == State.RUNNING
-            ? (facingRight ? CARRY_RUN_GRIP_RIGHT : CARRY_RUN_GRIP_LEFT)
-            : (facingRight ? CARRY_IDLE_GRIP_RIGHT : CARRY_IDLE_GRIP_LEFT)) : switch (current) {
-            case IDLE -> facingRight ? IDLE_GRIP_RIGHT : IDLE_GRIP_LEFT;
-            case RUNNING -> facingRight ? RUN_GRIP_RIGHT : RUN_GRIP_LEFT;
-            case ATTACKING -> facingRight ? ATTACK_GRIP_RIGHT[frame % ATTACK_GRIP_RIGHT.length]
-                : frame == ATTACK_GRIP_RIGHT.length - 1 ? IDLE_GRIP_LEFT : ATTACK_GRIP_LEFT;
-            case JUMPING -> facingRight ? JUMP_GRIP_RIGHT : JUMP_GRIP_LEFT;
+        int[] grip = switch (current) {
+            case RUNNING -> CARRY_RUN_GRIP[carryRun.right().getKeyFrameIndex(stateTime)];
+            case ATTACKING -> ATTACK_GRIP[frame];
+            case JUMPING -> CARRY_JUMP_GRIP;
+            case FALLING, HIT -> CARRY_FALL_GRIP;
             case LADDER -> LADDER_GRIP;
-            case FALLING, HIT -> facingRight ? FALL_GRIP_RIGHT : FALL_GRIP_LEFT;
-            default -> facingRight ? IDLE_GRIP_RIGHT : IDLE_GRIP_LEFT;
+            default -> CARRY_IDLE_GRIP[carryIdle.right().getKeyFrameIndex(stateTime)];
+        };
+        out.set(frameX() + (facingRight ? grip[0] : FRAME_WIDTH - 1 - grip[0]), frameY() + grip[1]);
+    }
+
+    /**
+     * Where a throw starts: the hand of the D79 figure, in Entity-box coordinates, which every thrown-stone route and room was
+     * tuned for (D166). D168 draws the object in the new figure's free fist ({@link #heldObjectGrip}) but keeps this
+     * gameplay point, so no throw changes; the object leaves the drawn fist by at most 8 px as the throw clip starts.
+     */
+    private static final int[] THROW_IDLE_RIGHT = {32, 32}, THROW_IDLE_LEFT = {15, 32}, THROW_RUN_RIGHT = {32, 31},
+        THROW_RUN_LEFT = {15, 31}, THROW_JUMP_RIGHT = {31, 22}, THROW_JUMP_LEFT = {16, 22}, THROW_FALL_RIGHT = {29, 22},
+        THROW_FALL_LEFT = {17, 22}, THROW_LADDER = {28, 20}, THROW_ATTACK_LEFT = {18, 34}, THROW_ATTACK_LAST_LEFT = {16, 34};
+    private static final int[][] THROW_ATTACK_RIGHT = {{31, 22}, {31, 14}, {35, 22}, {33, 27}, {32, 32}, {30, 33}, {31, 34}};
+    /** The D79 attack's seven frames over its 0.7 s: the throw origin keeps its timing. */
+    private static final float THROW_ATTACK_FRAME_SECONDS = ATTACK_SECONDS / THROW_ATTACK_RIGHT.length;
+    private final Vector2 throwScratch = new Vector2();
+
+    /** The throw's start, in world coordinates (D166's hand, see {@link #THROW_IDLE_RIGHT}). Allocates nothing. */
+    public void throwOrigin(Vector2 out) {
+        int[] grip = switch (current) {
+            case IDLE -> facingRight ? THROW_IDLE_RIGHT : THROW_IDLE_LEFT;
+            case RUNNING -> facingRight ? THROW_RUN_RIGHT : THROW_RUN_LEFT;
+            case ATTACKING -> {
+                int frame = Math.min((int) (stateTime / THROW_ATTACK_FRAME_SECONDS), THROW_ATTACK_RIGHT.length - 1);
+                yield facingRight ? THROW_ATTACK_RIGHT[frame] : frame == THROW_ATTACK_RIGHT.length - 1 ? THROW_ATTACK_LAST_LEFT : THROW_ATTACK_LEFT;
+            }
+            case JUMPING -> facingRight ? THROW_JUMP_RIGHT : THROW_JUMP_LEFT;
+            case LADDER -> THROW_LADDER;
+            case FALLING, HIT -> facingRight ? THROW_FALL_RIGHT : THROW_FALL_LEFT;
+            default -> facingRight ? THROW_IDLE_RIGHT : THROW_IDLE_LEFT;
         };
         out.set(position.x + grip[0], position.y + grip[1]);
     }
@@ -710,17 +745,22 @@ public class Player extends Actor<Player.State> implements CollideBody {
     public float frameX() { return position.x + pivotX() - FRAME_PIVOT_X; }
 
     /** World Y of the drawn frame's top edge (Y grows down): the frame's bottom row lands on the box bottom, the floor line. */
-    public float frameY() { return position.y + size.y - FRAME_SIZE; }
+    public float frameY() { return position.y + size.y - FRAME_HEIGHT; }
 
     /** True in the states the second set draws over: standing, looking and running. */
     private boolean overlaid() {
         return current == State.IDLE || current == State.RUNNING;
     }
 
+    /** True in the airborne states the carry clips draw over while an object is held. */
+    private boolean airborne() {
+        return current == State.JUMPING || current == State.FALLING;
+    }
+
     /**
      * Chooses what is drawn this frame, in priority order: a thread-pull frame (#341), the ladder's up, down or hold
-     * clip, then over standing, looking and running the throw, the carry clips and the landing squat, else the state's
-     * clip in the facing sheet.
+     * clip, then over standing, looking and running the throw, the carry clips and the landing squat, over jumping and
+     * falling the carry clips while an object is held, else the state's clip in the facing sheet.
      */
     private void selectDrawn() {
         drawnTime = stateTime;
@@ -738,6 +778,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
             drawn = clip.of(facingRight); drawnRow = clip.row();
         } else if (overlaid() && landTime != OVERLAY_OFF) {
             drawn = landClip.of(facingRight); drawnRow = LAND_ROW; drawnTime = landTime;
+        } else if (airborne() && carried != null) {
+            Facing clip = current == State.JUMPING ? carryJump : carryFall;
+            drawn = clip.of(facingRight); drawnRow = clip.row();
         } else {
             drawn = facingRight ? animations.get(current) : leftAnimations.get(current);
             Clip clip = clipOf(current);
@@ -772,12 +815,13 @@ public class Player extends Actor<Player.State> implements CollideBody {
     public int pullFrame() { return pullFrame; }
 
     /**
-     * #341: where the thread is tied in pull frame {@code frame} in the current facing: the centre of the left wrist's
+     * #341: where the thread is tied in pull frame {@code frame} in the current facing: the centre of the back wrist's
      * pixel, in world coordinates (Y grows down), written into {@code out} (returned). Allocates nothing.
      */
     public Vector2 pullWrist(int frame, Vector2 out) {
-        int[] wrist = (facingRight ? PULL_WRIST_RIGHT : PULL_WRIST_LEFT)[frame];
-        return out.set(frameX() + wrist[0] + PIXEL_CENTRE, frameY() + wrist[1] + PIXEL_CENTRE);
+        int[] wrist = PULL_WRIST_RIGHT[frame];
+        float x = facingRight ? wrist[0] : FRAME_WIDTH - 1 - wrist[0];
+        return out.set(frameX() + x + PIXEL_CENTRE, frameY() + wrist[1] + PIXEL_CENTRE);
     }
 
     private static Clip clipOf(State state) {
@@ -791,10 +835,10 @@ public class Player extends Actor<Player.State> implements CollideBody {
             return;
         }
         TextureRegion frame = currentFrame();
-        if (frame != null) batch.draw(frame, frameX(), frameY(), FRAME_SIZE, FRAME_SIZE);
+        if (frame != null) batch.draw(frame, frameX(), frameY(), FRAME_WIDTH, FRAME_HEIGHT);
         if (carried != null) carried.renderHeld(batch);
         if (drawsLandingPose()) {
-            // The slack thread hangs from the landing frame's left wrist, on that wrist's side of the body (behind him,
+            // The slack thread hangs from the landing frame's back wrist, on that wrist's side of the body (behind him,
             // facing right), and dissolves while the landing frame is drawn; it never outlives the hand that holds it.
             float poseSeconds = respawnPhase == RespawnPhase.LANDING ? LANDING_POSE_SECONDS : PIT_LANDING_POSE_SECONDS;
             pullWrist(PULL_LAND, wristScratch);
@@ -814,7 +858,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         float pull = Math.max(0f, Math.min(1f, (deathTimer - THREAD_TAUT) / RoomFade.HALF_SECONDS));
         float dx = PULL_DISTANCE * pullDirection * pull, dy = -PULL_RISE * pull; // toward the start; up is -Y
         TextureRegion frame = currentFrame(); // the pull frame showPull holds
-        if (frame != null) batch.draw(frame, frameX() + dx, frameY() + dy, FRAME_SIZE, FRAME_SIZE);
+        if (frame != null) batch.draw(frame, frameX() + dx, frameY() + dy, FRAME_WIDTH, FRAME_HEIGHT);
         pullWrist(pullFrame, wristScratch);
         float drawn = Math.min(1f, (deathTimer - THREAD_DRAW_START) / (THREAD_DRAW_END - THREAD_DRAW_START));
         float length = 1f - (1f - drawn) * (1f - drawn); // ease out: the tip slows as it reaches the start
@@ -927,8 +971,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private void shoot() {
         if (!canFight()) return;
         if (carried != null) {
-            carried.followHolder();
-            carried.release(carried.getX(), carried.getY(), true, facingRight);
+            throwOrigin(throwScratch);
+            carried.throwFrom(throwScratch.x, throwScratch.y, facingRight);
             carried = null;
             throwTime = 0;
         } else if (level.rangedStock.spend()) {
@@ -1254,25 +1298,28 @@ public class Player extends Actor<Player.State> implements CollideBody {
     }
 
     /**
-     * The thread's far end: the left wrist of the landing frame at the room start (facing right, as every respawn
+     * The thread's far end: the back wrist of the landing frame at the room start (facing right, as every respawn
      * faces), where he will land; or straight up out of the view when he dies at the start. The pull frames are drawn
-     * yanked backward by the left wrist, so the pull faces away from the start: a start on the left (smaller X) means
+     * yanked backward by the back wrist, so the pull faces away from the start: a start on the left (smaller X) means
      * facing right. World Y grows down: "up" is a smaller Y.
      */
     private void aimThread() {
         int[] land = PULL_WRIST_RIGHT[PULL_LAND];
-        float toFrameX = pivotX() - FRAME_PIVOT_X, toFrameY = size.y - FRAME_SIZE; // box -> frame, as frameX/frameY
+        float toFrameX = pivotX() - FRAME_PIVOT_X, toFrameY = size.y - FRAME_HEIGHT; // box -> frame, as frameX/frameY
         threadAnchor.set(startingPosition.x + toFrameX + land[0] + PIXEL_CENTRE, startingPosition.y + toFrameY + land[1] + PIXEL_CENTRE);
         boolean startOnRight = threadAnchor.x >= centerX();
         threadFacesRight = !startOnRight;
         pullDirection = startOnRight ? 1f : -1f;
-        int[] tug = (threadFacesRight ? PULL_WRIST_RIGHT : PULL_WRIST_LEFT)[PULL_TUG];
-        float wristX = position.x + toFrameX + tug[0] + PIXEL_CENTRE, wristY = position.y + toFrameY + tug[1] + PIXEL_CENTRE;
+        int[] tug = PULL_WRIST_RIGHT[PULL_TUG];
+        float tugX = threadFacesRight ? tug[0] : FRAME_WIDTH - 1 - tug[0];
+        float wristX = position.x + toFrameX + tugX + PIXEL_CENTRE, wristY = position.y + toFrameY + tug[1] + PIXEL_CENTRE;
         if (Math.abs(threadAnchor.x - wristX) + Math.abs(threadAnchor.y - wristY) < THREAD_NEAR) {
             threadFacesRight = facingRight;
             pullDirection = 0f;
-            tug = (threadFacesRight ? PULL_WRIST_RIGHT : PULL_WRIST_LEFT)[PULL_TUG];
-            threadAnchor.set(position.x + toFrameX + tug[0] + PIXEL_CENTRE, position.y + toFrameY + tug[1] + PIXEL_CENTRE - THREAD_UP);
+            // straight up from the wrist of the lift, the frame drawn once the thread is taut (its wrist is 4 px off the tug's)
+            int[] lift = PULL_WRIST_RIGHT[PULL_LIFT];
+            float liftX = threadFacesRight ? lift[0] : FRAME_WIDTH - 1 - lift[0];
+            threadAnchor.set(position.x + toFrameX + liftX + PIXEL_CENTRE, position.y + toFrameY + lift[1] + PIXEL_CENTRE - THREAD_UP);
         }
     }
 
@@ -1281,7 +1328,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             // Real time: the world is slowed, but the thread beat is a fixed length of it.
             if (game.isGameStarted()) deathTimer += Math.min(Gdx.graphics.getDeltaTime(), MAX_REAL_STEP);
             if (deathTimer >= THREAD_DRAW_START && pullFrame == NO_PULL) {
-                // The thread appears: the hero turns away from the start, held by the left wrist.
+                // The thread appears: the hero turns away from the start, held by the back wrist.
                 facingRight = threadFacesRight;
                 showPull(PULL_TUG);
             }
