@@ -1343,11 +1343,121 @@ def check_branch_roots(path):
     return errors
 
 
+# D167: every walkable passage is at least this high (px): the 28 px body with room to spare, for a 40 px figure (#702).
+MIN_PASSAGE = 48.0
+
+
+def passage_pieces(root):
+    """Every box of a map that can be stood on or walked under, at each place it rests: (object, name, boxes, one_way, static).
+
+    A mechanism rests at its start and at the ends of its travel (an escalator's two ends and its start, a belt's whole span at
+    its height, a vertical lever wall lowered and raised, a ladder's top raised and dropped, a falling platform where it hangs);
+    the places in between are transient and not judged, and neither is a place where the player stops a lift with its lever
+    (the author's exception, D167). Quicksand is no support and no roof. A trap is not solid.
+    """
+    groups = layers(root)
+    out = []
+    for o in groups.get('Collisions', []):
+        if kind(o) != 'QuickSand':
+            way = kind(o) == 'Platform'
+            out.append((o, kind(o) or 'solid', [_rect(o)], way, True))
+    for o in groups.get('SpawnPoints', []):
+        t, (x, y, w, h) = kind(o), _rect(o)
+        if t == 'Escalator':
+            back, forth = (max(0.0, _escalator_tiles(o, k)) * ESCALATOR_TILE for k in ('offNeg', 'offPos'))
+            if prop(o, 'isVertical').lower() == 'true':
+                boxes = [(x, y - back, w, h), (x, y, w, h), (x, y + forth, w, h)]
+            else:
+                boxes = [(x - back, y, w + back + forth, h)]
+            out.append((o, t, boxes, True, False))
+        elif t == 'FallingPlatform':
+            out.append((o, t, [(x, y, w, h)], True, False))
+        elif t == 'Actionable' and prop(o, 'type') == 'Wall':
+            raised = [(x, y - h, w, h)] if prop(o, 'movement') == 'vertical' else []
+            out.append((o, 'lever wall', [(x, y, w, h)] + raised, False, False))
+        elif t == 'Ladder':
+            drop = max(0.0, _escalator_tiles(o, 'dropDistance'))
+            out.append((o, 'ladder top', [(x, y, w, LADDER_TOP_HEIGHT)] + ([(x, y + drop, w, LADDER_TOP_HEIGHT)] if drop else []), True, False))
+    return out
+
+
+LADDER_TOP_HEIGHT = 16.0
+
+
+def _escalator_tiles(o, key):
+    raw = prop(o, key).strip()
+    return float(raw) if NUMBER.fullmatch(raw) else 0.0
+
+
+def _without(spans, left, right):
+    out = []
+    for a, b in spans:
+        if right <= a or left >= b:
+            out.append((a, b))
+            continue
+        if a < left:
+            out.append((a, left))
+        if right < b:
+            out.append((right, b))
+    return out
+
+
+def _centre_in(rect, rx, ry, rw, rh):
+    x, y, w, h = rect
+    return rx <= x + w / 2 < rx + rw and ry <= y + h / 2 < ry + rh
+
+
+def check_passages(path):
+    """D167: no surface has a roof less than MIN_PASSAGE px above it, anywhere the two overlap.
+
+    A surface is the top of a solid block, a one-way platform or a mechanism at rest; a roof is the underside of any of them,
+    and the room's top edge. A box that rests on the surface under it (0 px: a step, a lift at the floor) leaves nothing to
+    walk through; a span a static solid block fills is no passage. A passage is where the two overlap in x. Pieces are
+    compared inside one room only, as the game loads them (RoomLayout.owner: the room holding the object's centre), so
+    pieces of two rooms never meet.
+    """
+    root = ET.parse(path).getroot()
+    apply_layer_offsets(root)
+    rooms = [(r.get('name'), _rect(r)) for r in layers(root).get('Rooms', []) if kind(r) == 'Room']
+    if not rooms:
+        size = [int(root.get(a, 0)) * int(root.get(b, 16)) for a, b in (('width', 'tilewidth'), ('height', 'tileheight'))]
+        rooms = [('level', (0.0, 0.0, float(size[0]), float(size[1])))]
+    pieces = passage_pieces(root)
+    errors = []
+    for name, (rx, ry, rw, rh) in rooms:
+        inside = [p for p in pieces if _centre_in(_rect(p[0]), rx, ry, rw, rh)]
+        ceiling = (None, 'room ceiling', [(rx, ry - 64, rw, 64)], False, True)
+        walls = [box for p in inside if p[4] and not p[3] for box in p[2]]
+        for floor in inside:
+            for roof in inside + [ceiling]:
+                if floor is roof:
+                    continue
+                for fx, fy, fw, _ in floor[2]:
+                    for cx, cy, cw, ch in roof[2]:
+                        gap = fy - (cy + ch)
+                        if not (cy < fy and 0 < gap < MIN_PASSAGE):
+                            continue
+                        left, right = max(fx, cx), min(fx + fw, cx + cw)
+                        if left >= right:
+                            continue
+                        open_spans = [(left, right)]
+                        for wx, wy, ww, wh in walls:
+                            if wy < fy and wy + wh > cy + ch and (wx, wy, ww, wh) not in (floor[2][0], roof[2][0]):
+                                open_spans = _without(open_spans, wx, wx + ww)
+                        for a, b in open_spans:
+                            over = 'the room ceiling' if roof[0] is None else f'{roof[1]} {describe(roof[0])}'
+                            message = (f"{path.name}: room {name}: a passage {gap:g} px high at x {a:g}-{b:g}, on {floor[1]} "
+                                       f"{describe(floor[0])} (top y {fy:g}) under {over}: needs {MIN_PASSAGE:g} (D167)")
+                            if message not in errors:
+                                errors.append(message)
+    return errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('maps', nargs='*', type=Path, help='maps to check (default: assets/tiles/*.tmx)')
     args = parser.parse_args(argv)
-    errors = [e for m in (args.maps or sorted(MAPS.glob('*.tmx'))) for e in check_map(m) + check_branch_roots(m)]
+    errors = [e for m in (args.maps or sorted(MAPS.glob('*.tmx'))) for e in check_map(m) + check_branch_roots(m) + check_passages(m)]
     for e in errors:
         print(e, file=sys.stderr)
     return 1 if errors else 0

@@ -83,8 +83,12 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
     /** It trots this fast (px/s) and stops this long at each end before it turns; the trot frames alternate this often. */
     public static final float PATROL_SPEED = 40, SNIFF_SECONDS = .6f;
     private static final float TROT_FRAME_SECONDS = .2f;
-    /** Sight, ahead only: from its muzzle this far, from its floor line up this high, cut at the first solid at its eye height. */
-    public static final float SIGHT_RANGE = 256, SIGHT_BAND = 48, EYE_HEIGHT = 16;
+    /**
+     * Sight, ahead only: from its muzzle this far, from its floor line up this high, cut at the first solid at its eye height.
+     * The band rose 48 to 80 px with the perches (D167): a one-way platform now stands 64 px over the floor, and a hero on it is
+     * seen with the same 16 px to spare.
+     */
+    public static final float SIGHT_RANGE = 256, SIGHT_BAND = 80, EYE_HEIGHT = 16;
     /** Hearing: a circle around its body's centre, through anything. */
     public static final float HEAR_RADIUS = 64;
     private static final float SIGHT_STEP = 4, SIGHT_PROBE = 4;
@@ -128,8 +132,12 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
      * him at {@link #BAY_STEP_SPEED} px/s (faster than he walks) to keep it, as far as its range allows.
      */
     public static final float BAY_STAND_OFF = 40, BAY_STEP_SPEED = 155;
-    /** His feet this far below where he stood on the perch (a larger Y): he is coming down, and a bayed wolf leaps (D165). */
-    public static final float PERCH_DROP = 2;
+    /**
+     * His feet this far below where he stood on the perch (a larger Y): he is coming down, and a bayed wolf leaps (D165). Off a high
+     * perch it waits until his feet are also within {@link #PERCH_STRIKE} px of its floor (D167): the perches rose from 32 to
+     * 64 px, and it gathers at the height it did before, so that he is on the floor in time to answer the leap.
+     */
+    public static final float PERCH_DROP = 2, PERCH_STRIKE = 30;
     /** Landing read (D158): it runs until its muzzle is this far short of where the hero will land. */
     public static final float READ_STAND_OFF = 36;
     /** The jump bite's box: this far either side of its body's centre, up to {@link #POUNCE_HIGH} above its floor (its low edge is the lunge box's top). */
@@ -524,7 +532,7 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
     private boolean leapsAsHeComesDown() {
         if (!perched || airAnswered || player.isGotHit() || heroStanding() || !movesOn()) return false;
         Rectangle hero = player.hitboxBoundsInto(heroScratch);
-        if (hero.y + hero.height <= perchFeet + PERCH_DROP) return false;
+        if (hero.y + hero.height <= Math.max(perchFeet + PERCH_DROP, route.floorY(heroLeg) - PERCH_STRIKE)) return false;
         startPounce(hero);
         return current == State.POUNCE_COIL;
     }

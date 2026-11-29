@@ -268,7 +268,7 @@ class FirstMeetingPocketTest {
 
     /** The snail sees him on the one-way step (inside its sight, above its firing line): it notices and watches, never spits (D106). */
     @Test void forest1SpiderTheSnail() {
-        Set<String> seen = pocket("forest-1", "forest-1-spider", "snail", Snail.class, 7456, 272, "NOTICE");
+        Set<String> seen = pocket("forest-1", "forest-1-spider", "snail", Snail.class, 7456, 240, "NOTICE");
         for (Snail.State never : new Snail.State[]{Snail.State.WINDUP, Snail.State.SPIT, Snail.State.RELOAD})
             assertFalse(seen.contains(never.name()), "the snail never spits at the hero on the step: it showed " + seen);
         assertTrue(seen.contains(Snail.State.WATCH.name()), "it watches him after the notice: " + seen);
@@ -316,24 +316,24 @@ class FirstMeetingPocketTest {
     @Test void forestHollowTheSwarm() { pocket("forest-2", "forest-hollow", "mosquito-swarm", MosquitoSwarm.class, 5350, MOVES); }
     @Test void forestFissureTheFirstFissure() { pocket("forest-2", "forest-fissure", "clocked-column", EmberFissure.class, 3200, "JET"); }
     /**
-     * On the one-way branch (x 3952-4016, 32 px above the wolf's floor), where the trunk's face does not cut its sight (a platform is not a
+     * On the one-way branch (x 3888-4016, 64 px above the wolf's floor, D167), where the trunk's face does not cut its sight (a platform is not a
      * solid): it notices him, sprints up, stands back, bays and gives up, and he is never committed to or leapt at (D115, D165,
      * #331).
      */
     @Test void forestGladeTheWolf() {
-        Set<String> seen = pocket("forest-2", "forest-glade", "wolf", Wolf.class, 3976, 272, "BAY");
+        Set<String> seen = pocket("forest-2", "forest-glade", "wolf", Wolf.class, 3976, 240, "BAY");
         for (Wolf.State never : new Wolf.State[]{Wolf.State.WINDUP, Wolf.State.LUNGE, Wolf.State.BITE, Wolf.State.POUNCE_COIL, Wolf.State.POUNCE})
-            assertFalse(seen.contains(never.name()), "the wolf never commits to a hero 32 px up: it showed " + seen);
+            assertFalse(seen.contains(never.name()), "the wolf never commits to a hero 64 px up: it showed " + seen);
         for (Wolf.State shown : new Wolf.State[]{Wolf.State.NOTICE, Wolf.State.CHASE, Wolf.State.TROT})
             assertTrue(seen.contains(shown.name()), "the pocket shows the wolf's " + shown + ": " + seen);
     }
 
     /**
-     * The wolf's develop (#525, D158, D165): on the one-way ledge (x 6176-6240, 32 px above the floor), the hero watches it leap the
+     * The wolf's develop (#525, D158, D165): on the one-way ledge (x 6176-6240, 64 px above the floor, D167), the hero watches it leap the
      * step and the trench, notice him, leap down, stand back and bay; it never commits and nothing starts at him.
      */
     @Test void forestRidgeTheWolfLeaps() {
-        Set<String> seen = pocket("forest-2", "forest-ridge", "wolf", Wolf.class, 6208, 272, "LEAP");
+        Set<String> seen = pocket("forest-2", "forest-ridge", "wolf", Wolf.class, 6208, 240, "LEAP");
         for (Wolf.State never : new Wolf.State[]{Wolf.State.WINDUP, Wolf.State.LUNGE, Wolf.State.BITE, Wolf.State.READ, Wolf.State.POUNCE_COIL, Wolf.State.POUNCE})
             assertFalse(seen.contains(never.name()), "a hero standing on the ledge is not attacked: it showed " + seen);
         for (Wolf.State shown : new Wolf.State[]{Wolf.State.LEAP_COIL, Wolf.State.NOTICE, Wolf.State.BAY})

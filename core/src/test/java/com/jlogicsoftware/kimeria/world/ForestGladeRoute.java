@@ -11,12 +11,12 @@ import com.badlogic.gdx.math.Rectangle;
  */
 final class ForestGladeRoute extends WolfPerchRoute {
     /** Hero frame x (the body's left edge is 17 px right of it, D166) of the two ground take-offs: the thorn root, the trunk. */
-    static final float ROOT_JUMP = 3750f, TRUNK_JUMP = 3880f;
+    static final float ROOT_JUMP = 3718f, TRUNK_JUMP = 3816f;
     /** Where the second thorn root (x 4376-4392) is jumped (hero frame x: the body's right edge is 31 px on, 40 px short of the footprint). */
     static final float ROOT2_JUMP = 4306f;
     /** The tops of the trunk and the branch. */
-    static final float BRANCH_TOP = 272f;
-    private static final float BRANCH_FROM = 3952f;
+    static final float BRANCH_TOP = 240f;
+    private static final float BRANCH_FROM = 3888f;
 
     private final boolean jumpsSecondRoot;
     private boolean rootJumped, trunkJumped, root2Jumped;

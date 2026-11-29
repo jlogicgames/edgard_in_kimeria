@@ -8,6 +8,9 @@ import com.jlogicsoftware.kimeria.entity.Hitbox;
 
 /** Port of Dart's {@code utils.dart} {@code checkCollision} plus small AABB helpers. */
 public final class CollisionUtils {
+    /** How far under a resting body's feet a one-way platform's top is still caught, px: a rider stays on a sinking platform. */
+    private static final float PLATFORM_CATCH_UP_MARGIN = 24f;
+
     private CollisionUtils() {
     }
 
@@ -78,7 +81,7 @@ public final class CollisionUtils {
         // from a few pixels above it -- visible as a one-frame camera/sprite
         // jump right on touchdown.
         boolean atRest = Math.abs(actor.velocity().y) < actor.restingSpeed();
-        float catchUpMargin = (block.isPlatform() && atRest) ? 24f : 0f;
+        float catchUpMargin = (block.isPlatform() && atRest && actor.catchesUpToPlatforms()) ? PLATFORM_CATCH_UP_MARGIN : 0f;
 
         return fixedY < blockY + blockHeight
             && playerY + playerHeight + catchUpMargin > blockY

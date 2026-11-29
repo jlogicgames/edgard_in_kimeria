@@ -5755,9 +5755,9 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   tracked in the issue its line names, under [#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)):
   - `forest-0-stone`: a coyote jump off the parked platform's far end still crosses the chasm. The old body could too (321 of
     3416 sampled tries; now 228) (#705, [#714](https://github.com/jlogicgames/edgard_in_kimeria/issues/714)).
-  - A standing jump from a one-way or moving platform under a passage lower than about 52 px snaps back to the platform (the
-    24 px catch-up margin against the 28 px body); [#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704) raises
-    passages to 48 px and meets it.
+  - Resolved by D167 ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704)): a standing jump from a one-way or
+    moving platform under a passage lower than about 52 px snapped back to the platform (the 24 px catch-up margin against the
+    28 px body).
   - `forest-1-escalators`: the lever wall can be passed over the running lift, as before D166: 1,679 of 8,640 sampled lift jumps,
     1,429 with the old body on the old map (#705, [#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715)).
   - `forest-entry`: some take-offs over the second pit can meet Bat 43. Moving its patrol cannot clear them inside the room as it
@@ -5771,3 +5771,97 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
     bitten with it; a trench jump from the mound face can pass over the ridge tuft (#705, [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)).
   - `forest-ridge`'s thorn root 1040 keeps an 80 px left zone (see "Thorn roots" above): a walker there has about 0.01 s to spare
     (#705, [#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719)).
+
+## D167. Every walkable passage is at least 48 px ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704), 2026-11-29, amends D68, D80, D103, D106, D115, D145, D165, D166)
+
+- **Status:** The rule is decided by the author, 2026-11-28 (#702, #704): the 16 px tile stays, every walkable passage is at
+  least **48 px**, one-way platforms rise too (top 64 px above the floor, reachable with the jump of D166), the 640×360 screen
+  and the room height do not change. Built and measured with scripted heroes; not played by the author. The monster and physics
+  changes below follow the author's D166 direction ("change the game, not the rules") and wait for a playtest
+  ([#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721)). **Decided by the author, 2026-11-29**, after the
+  build was reviewed: the lift exception below; the sight and hearing changes stay; `forest-glade` is changed so that the wolf
+  again leaps at a hero climbing back on to the branch; the cards of the eleven rooms are approved (retroactively: the maps
+  were built before them); the figures under "Accepted" are accepted.
+- **What is judged:** wherever two of these overlap in x, one above the other: solid blocks, one-way platforms, moving and
+  falling platforms, branches, lever walls, ladder tops, and the room's top edge; a mechanism at its start and the ends of
+  its travel. The places in between are not judged, and **a lift the player stops mid-travel does not count as a passage**
+  (the author's exception, 2026-11-29): its lever stops it anywhere, so `forest-0-platform`'s lift 57, `forest-1-route`'s
+  lift 50 and `forest-1-lever`'s lift 106 can be left 2 to 46 px over a floor. Pieces are compared inside one room, as the
+  game loads them. A box that rests on the surface under it (0 px: a step, a lift at the floor) leaves nothing to walk under.
+  A moving platform's lower stop rests on the surface or leaves 48 px. Quicksand and traps are not solid.
+- **Gate:** `check_tiled_links.py` (`check_passages`) fails a map with a lower passage;
+  `test_check_tiled_links.PassageHeightTest` pins the rule and the shipped maps (CI tool tests; the style hook on map edits).
+  Recipe: [ROOMS.md](ROOMS.md#walkable-passages-d167).
+- **Measured before** (2026-11-29, every layer, on the maps of D166): 32 px under the guard room's roof block and under 16 other
+  platforms, branches and falling supports; 16 px under the steps of `forest-1-spider` and `forest-1-climb`, the perches of
+  `forest-glade` and `forest-ridge`, a falling log and a lift in `forest-1-escalators`; and the crown of `forest-1-tree`, 32 px
+  under the room's top edge. `forest-0` had none. Every 16 px place was walked under: a one-way platform does not stop a hero
+  walking on the floor beneath it.
+- **Rooms** (cards in [ROOM_CARDS.md](ROOM_CARDS.md), the change table in [ROOMS.md](ROOMS.md#passages-raised-to-48-px-704-d167-2026-11-29)):
+  eleven rooms changed, `forest-1-escalators`, `-spider`, `-climb`, `-guard`, `-tree`, `forest-walls`, `-fissure`, `-glade`,
+  `-roost`, `-ridge` and `-canopy`.
+  - **New skips are closed:** `forest-canopy`'s platform 78 rose 16 px (from the raised platform 76 a jump reached it past the
+    falling platform in 79 of 1,584 scripted tries, none before the change); `forest-1-escalators`' logs moved 16 px left so
+    that the escalator keeps its travel beside the raised last log (a shorter travel made the older skip over the lever wall
+    more frequent). Past that wall without the lever, old map to new: logs 7 to 0 of 1,584, lift 2,804 to 2,506 and escalator
+    1,247 to 1,204 of 9,000 ([#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715) stays open).
+  - `forest-1-climb` has **one step**: a second one over a 64 px step would lie at the block's own height.
+  - `forest-1-tree` has **three** rotten and three sound branches (five and five before) and its crown at y 64: stacked supports
+    need 64 px, and the crown 48 px under the room's top. Its check sweeps 8 subsets of rotten branches (32 before).
+  - `forest-walls` raises the whole climb, the two walls and the Bat 16 px, so every jump inside it keeps its size.
+  - `forest-fissure` raises the branch, the ledge, its beetle and exit 16 px, and the second root's column grows 96 to 112 px.
+- **The load check:** `FallingPlatform.BRANCH_JUMP_RISE` 48 → **64** px (D80: a support may be that much higher than the one the
+  hero jumps from), pinned at 64 and 65 (`TreeClimbTest.theSupportStepBoundaryIsSixtyFourPixels`).
+- **Changed in the game so that the rooms' rules still hold** (each found by a failing room test):
+  - **Wolf sight** (D115) and **snail sight** (D106): the band 48 → **80** px above the floor. With 48 neither saw a hero on a
+    64 px perch, so the wolf never bayed and the spider room's snail pocket showed nothing.
+  - **Flying beetle hearing** (D145): the band under its body 96 → **112** px. Over the raised ledge it flies 16 px higher and
+    no longer heard a hero on the floor, so on the mastered route it did not commit from some start moments.
+  - **Wolf, bite off the perch** (D165): it still needs his feet 2 px below the perch, and now also within **30 px** of its floor
+    (`Wolf.PERCH_STRIKE`). Off a 64 px ledge it gathered while he was still high in the air, and a jump could no longer answer
+    it (D165's rule); it gathers at the height it did off a 32 px perch. A lower perch behaves as before.
+  - **A bumped head on a platform:** a jump from a one-way or moving platform under a roof about 48 px above it (the parked
+    platform of `forest-0-stone`) stopped some 20 px up and the 24 px catch-up margin put the hero back on the platform in one
+    frame (D166, "Known and left"). After a ceiling stops his head the margin is off until he stands again, so he falls back
+    (`LowCeilingJumpTest.aJumpFromAPlatformUnderALowRoofFallsBackInsteadOfSnapping`).
+- **Changed measurements** (scripted heroes, 60 fps; the cards hold the rest):
+
+| Figure | Before | Now |
+| --- | --- | --- |
+| `forest-1-climb`: mastered (no charge) / fireball / worst retry | 11.78 / 8.90 / 7.05 s | **9.87 / 7.47 / 7.97 s** |
+| `forest-1-tree`: rotten column / sound tree / worst fall | 5.68 / 6.67 / +7.17 s | **3.42 / 4.27 / +4.42 s** |
+| `forest-walls`: mastered / late-leap death | 5.52 / 3.73 s | **5.28 / 3.47 s** |
+| `forest-glade`: mastered, assist / slowest start / second-root death | 7.60, 7.33 / 11.75 / 7.23 s | **8.65, 8.42 / 13.73 / 8.22 s** |
+| `forest-glade` walk forward, bitten without the assist: of 41 pauses to 4 s / 40 longer / 121 starts | 28 / 27 / 75 | **37 / 30 / 76** |
+| `forest-glade` the same with the assist | 13 / 4 / 54 | **5 / 17 / 22** |
+| `forest-glade`: hop off the branch's end, bitten at | 4.05 s | **4.2 to 4.5 s** |
+| `forest-ridge`: mastered, assist / slowest start | 8.63, 8.10 / 12.45 s | **8.70, 8.47 / 12.76 s** |
+| `forest-ridge` walk forward, bitten without the assist: of 41 pauses / 121 starts | 22 / 69 | **20 / 88** |
+| `forest-roost`: centres under the ledge no dive reaches | x 4800-4848 | **x 4799-4846** |
+
+- **Changed test scripts and assertions** (each with its reason): the climb script takes one step; `noJumpSkipsAStep` became
+  `noJumpFromTheFloorReachesTheBlock`; the climb lift starts at its top, y 68 (72 before): of the settings tried it is the
+  one that keeps a bite at every pause for both waiting places with no overshoot past the stop. `WolfFloorTest`'s pinned
+  ledge case moved to x 6250 and 18 frames; its sweep that kills the wolf in the air gained the 18-frame jump back beside 24
+  and 60 (with those two alone no glade wolf is killed); on the ridge both sweeps also start the hero on the ledge, beside
+  the floor scripts, because those alone set off only 18 jump bites wherever the ledge stands (the sweep needs more than 20).
+  The glade needs no start on the branch. `ForestGladeRoute` and `ForestGladeTest` follow the moved trunk, branch and root;
+  the hop bite is pinned at 4.33 s (4.05) with the same tolerance. `WallContactTest` named a wall face at x 912 where none
+  had stood since D166; it now presses the second wall and asserts the body is on that face. `LowCeilingJumpTest` and
+  `Forest1CombatTest` use the 48 px roof. `FallingPlatformFloorTest` uses the moved logs; no log now has the step block's
+  edge between its three mounts, so it gained a fourth mount short of log 144 that keeps the floor-beside-the-step case. The
+  wolf's bay allocation scene drops its hero to 28 px (30 before), inside the strike height. `RoomCardsTest`'s list of
+  supports over a floor lost the two removed branches. New:
+  `Forest1CombatTest.noJumpInTheTunnelPassesTheGuardStompsItOrClearsTheCloud`,
+  `Forest2TrapsTest.noJumpSkipsTheFallingPlatformOfTheAscent`, `TreeClimbTest.theSupportStepBoundaryIsSixtyFourPixels` and
+  `theNextRottenBranchSixtyFourPixelsUpIsReachedWellInsideTheWarning`. No gate threshold or test tolerance was raised.
+- **Accepted by the author, 2026-11-29** (no gate fails):
+  - `forest-1-climb`: the worst retry is 7.97 s (7.05 s accepted with D166). Every setting that keeps the bite at every pause
+    gave 7.8 s or more ([#720](https://github.com/jlogicgames/edgard_in_kimeria/issues/720)).
+  - `forest-1-tree`: three branches per tree.
+  - `forest-ridge`: 20 of 41 short pauses on the ledge are bitten (22 before), just under half; walking on without a pause is
+    bitten more often (88 of 121, 69 before; [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)).
+- **For the author to see** (built after those answers; scripted checks only,
+  [#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721)): `forest-glade`'s new layout. The most expensive death
+  on its mastered pace, at the second root, is 8.22 s from the entrance (7.23 s before D167); a walk forward that pauses on the
+  branch is bitten more often than before without the assist and, past 4 s, with it (the table).

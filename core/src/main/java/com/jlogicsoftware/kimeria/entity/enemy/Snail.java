@@ -57,9 +57,10 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
     private static final float CRAWL_FRAME_SECONDS = .25f;
     /**
      * Sight, ahead only: from its front edge this far ahead, from its floor line up to this high, cut at the first solid. The reach
-     * grew with the hero (D166: 176 px x 1.29), so a walker at 129 px/s is still about 59 px off when it spits.
+     * grew with the hero (D166: 176 px x 1.29), so a walker at 129 px/s is still about 59 px off when it spits. The height rose
+     * 48 to 80 px with the one-way platforms (D167), so that a hero on a step 64 px up is still seen, above its line.
      */
-    public static final float SIGHT_RANGE = 227, SIGHT_BAND = 48;
+    public static final float SIGHT_RANGE = 227, SIGHT_BAND = 80;
     /** Aware, it loses the hero after this long out of sight; a hero behind it is followed with a turn after this long. */
     public static final float LOSE_SECONDS = 1.5f, TURN_SECONDS = .4f;
     /** The notice in body language: stalks up, pulled in, up, pulled in (0.5 s, not scaled by the assist). */

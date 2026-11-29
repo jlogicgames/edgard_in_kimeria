@@ -630,6 +630,100 @@ class LadderClearanceTest(unittest.TestCase):
             self.assertEqual([], [e for e in links.check_map(m) if 'D126' in e], m.name)
 
 
+class PassageHeightTest(unittest.TestCase):
+    """D167: every walkable passage is at least MIN_PASSAGE px high."""
+
+    ROOM = '<objectgroup name="Rooms"><object name="a" type="Room" x="0" y="0" width="640" height="368"/></objectgroup>'
+    FLOOR = '<object id="1" x="0" y="304" width="640" height="64"/>'
+
+    def passages(self, collisions='', spawn=''):
+        text = tmx(spawn, self.FLOOR + collisions).replace('</map>', self.ROOM + '</map>')
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'm.tmx'
+            path.write_text(text, encoding='utf-8')
+            return links.check_passages(path)
+
+    @staticmethod
+    def box(y, kind='', id=2, height=16, x=100, extra=''):
+        type_ = f' type="{kind}"' if kind else ''
+        return f'<object id="{id}"{type_} x="{x}" y="{y}" width="32" height="{height}">{extra}</object>'
+
+    @staticmethod
+    def props(**values):
+        return '<properties>' + ''.join(f'<property name="{k}" value="{v}"/>' for k, v in values.items()) + '</properties>'
+
+    def test_a_one_way_platform_leaves_exactly_the_minimum_or_more(self):
+        self.assertEqual([], self.passages(self.box(240, 'Platform')))
+        errors = self.passages(self.box(241, 'Platform'))
+        self.assertEqual(1, len(errors))
+        self.assertIn('47 px high at x 100-132', errors[0])
+        self.assertIn('room a', errors[0])
+
+    def test_a_solid_roof_is_judged_and_a_box_resting_on_the_floor_is_not_a_passage(self):
+        self.assertIn('32 px high', self.passages(self.box(192, height=80))[0])
+        self.assertEqual([], self.passages(self.box(288, 'Platform')), 'a step on the floor leaves nothing to walk under')
+        self.assertEqual([], self.passages(self.box(272, height=32)), 'a block standing on the floor')
+
+    def test_two_platforms_over_each_other_and_the_room_ceiling_are_judged(self):
+        stack = self.box(240, 'Platform') + self.box(192, 'Platform', id=3)
+        self.assertIn('32 px high', self.passages(stack)[0])
+        self.assertEqual([], self.passages(self.box(240, 'Platform') + self.box(176, 'Platform', id=3)))
+        self.assertIn('the room ceiling', self.passages(self.box(47, 'Platform'))[0])
+        self.assertEqual([], self.passages(self.box(48, 'Platform')))
+
+    def test_platforms_side_by_side_make_no_passage(self):
+        self.assertEqual([], self.passages(self.box(240, 'Platform') + self.box(224, 'Platform', id=3, x=132)))
+
+    def test_a_solid_that_fills_the_span_hides_it(self):
+        filled = self.box(256, height=48) + self.box(272, 'Platform', id=3)
+        self.assertEqual([], self.passages(filled))
+
+    def test_quicksand_is_neither_floor_nor_roof(self):
+        self.assertEqual([], self.passages(self.box(272, 'QuickSand')))
+
+    def test_a_lift_is_judged_at_both_ends_of_its_travel_and_where_it_starts(self):
+        lift = lambda y, neg, pos: self.box(y, 'Escalator', extra=self.props(isVertical='true', offNeg=neg, offPos=pos))
+        self.assertEqual([], self.passages(spawn=lift(240, 2, 0)))
+        self.assertEqual([], self.passages(spawn=lift(240, 2, 1.5)), 'its lower end rests on the floor')
+        self.assertIn('16 px high', self.passages(spawn=lift(240, 2, 1))[0])
+        self.assertIn('32 px high', self.passages(spawn=lift(256, 2, 1))[0], 'where it starts')
+
+    def test_a_belt_is_judged_over_its_whole_span(self):
+        belt = self.box(256, 'Escalator', x=300, extra=self.props(offNeg=3, offPos=0))
+        errors = self.passages(spawn=belt)
+        self.assertIn('x 204-332', errors[0])
+
+    def test_falling_platforms_lever_walls_and_ladder_tops_are_judged_where_they_rest(self):
+        self.assertIn('32 px high', self.passages(spawn=self.box(256, 'FallingPlatform'))[0])
+        wall = self.box(240, 'Actionable', height=32, extra=self.props(type='Wall', movement='vertical'))
+        self.assertIn('32 px high', self.passages(spawn=wall)[0], 'a wall standing in the air')
+        door = self.box(272, 'Actionable', height=32, extra=self.props(type='Wall', movement='vertical'))
+        self.assertIn('32 px high', self.passages(spawn=door)[0], 'raised, 32 px over the floor')
+        ladder = self.box(192, 'Ladder', height=64, extra=self.props(dropDistance=64))
+        self.assertIn('32 px high', self.passages(spawn=ladder)[0], 'its top, dropped')
+
+    def test_a_piece_belongs_to_the_room_holding_its_centre_as_the_game_loads_it(self):
+        rooms = self.ROOM.replace('</objectgroup>', '<object name="b" type="Room" x="640" y="0" width="640" height="368"/></objectgroup>')
+
+        def belt(spawn):
+            text = tmx(spawn, self.FLOOR).replace('</map>', rooms + '</map>')
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / 'm.tmx'
+                path.write_text(text, encoding='utf-8')
+                return links.check_passages(path)
+
+        travel = self.props(offNeg=0, offPos=3)
+        errors = belt(self.box(256, 'Escalator', x=620, extra=travel))
+        self.assertEqual(1, len(errors), 'its centre is in room a, though most of its span is past it')
+        self.assertIn('room a', errors[0])
+        self.assertEqual([], belt(self.box(256, 'Escalator', x=630, extra=travel)),
+                         'its centre is in room b: the game never loads it with the floor of room a')
+
+    def test_the_shipped_maps_have_no_low_passage(self):
+        for m in sorted(links.MAPS.glob('*.tmx')):
+            self.assertEqual([], links.check_passages(m), m.name)
+
+
 if __name__ == '__main__':
     unittest.main()
 

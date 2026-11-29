@@ -76,6 +76,34 @@ is decorative and continues across retries. The falling leaves are the exception
 every room change, death and retry, and never start over a trap object's columns (ART_DIRECTION.md, "Falling leaves"). Put it only on a room with trees
 or branches, and check the room's trap warnings with the leaves falling. Rooms may span several screens.
 
+<a id="walkable-passages-d167"></a>
+
+### Walkable passages are at least 48 px (D167)
+
+Every passage is at least **48 px** high ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704),
+[D167](DECISIONS.md#d167-every-walkable-passage-is-at-least-48-px-704-2026-11-29-amends-d68-d80-d103-d106-d115-d145-d165-d166)): room for the
+40 px figure of [#702](https://github.com/jlogicgames/edgard_in_kimeria/issues/702) over the 28 px body.
+
+- **What is judged:** wherever two of these overlap in x, one above the other: solid blocks, one-way platforms, moving
+  platforms, falling platforms and branches, lever walls, ladder tops, and the room's top edge, inside one room (the game
+  loads a room's own objects only). A mechanism is judged at its start and the ends of its travel (a belt over its whole
+  span), a lever wall lowered and raised, a ladder raised and dropped. The places in between are not judged.
+  Quicksand and traps are not solid.
+- **A lift the player stops mid-travel does not count as a passage** (the author's exception, 2026-11-29): its lever stops it
+  anywhere, so the lifts of `forest-0-platform` (57), `forest-1-route` (50) and `forest-1-lever` (106) can be left 2 to
+  46 px over a floor.
+- **A box that rests on the surface under it** (a step on the floor, a lift at its lowest stop) leaves nothing to walk
+  under and is allowed. A moving platform's lower stop either rests on the surface or leaves 48 px.
+- **A one-way platform over the floor** therefore stands with its top at least **64 px** above it (floor y 304: platform y 240
+  or higher on screen). The 77 px jump reaches it; the branch load check allows a support 64 px higher
+  (`FallingPlatform.BRANCH_JUMP_RISE`). A one-way platform also catches feet within its 16 px at the apex, so its reach from
+  below is about 93 px: check that no jump skips a step.
+- **Stacked supports** in one column are at least 64 px apart (48 px of air and the 16 px support).
+- **Monsters see the perch:** the wolf's and the snail's sight bands are 80 px high, 16 px over a 64 px perch.
+- **Gate:** `tools/check_tiled_links.py` (`check_passages`) fails a map with a lower passage and names the two objects;
+  `test_check_tiled_links.PassageHeightTest` pins the rule and the shipped maps in CI, and the style hook runs it on every map
+  edit.
+
 ### Hint zones (#195, D33)
 
 An optional object layer `Hints` holds `Hint` rectangles (each inside one room). Properties:
@@ -1087,6 +1115,55 @@ Times are scripted-hero measurements, not playtests.
   the lever; the escalators room's lever wall can be passed over its two running lifts (measured on the old tree, 1,429 of
   8,640 sampled lift jumps with the 11x22 body, 1,679 now; tracked under [#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705) until its own issue is filed, [#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715)).
 
+## Passages raised to 48 px (#704, D167, 2026-11-29)
+
+Every walkable passage is at least 48 px ([the rule](#walkable-passages-d167)). **Where a room section below, or an older
+table, gives another coordinate or time of these rooms, this section and the room cards ([ROOM_CARDS.md](ROOM_CARDS.md)) are
+current.** Coordinates are map pixels, Y grows downward, floor top y 304; times are scripted-hero measurements, not playtests.
+
+Every low spot on the maps of D166, measured over every layer (solid blocks, one-way platforms, lifts, falling platforms,
+branches, lever walls, ladder tops and the room's top edge, each where it rests); `forest-0` had none. All six 16 px places
+were walked under: a scripted hero walked each of them along the floor without leaving it.
+
+| Room | x | Height | Under | Fix |
+| --- | --- | ---: | --- | --- |
+| `forest-1-escalators` | 96-160 | 32 | falling logs 21, 22 | y 256 to 240, x 96 and 128 to 80 and 112 |
+| `forest-1-escalators` | 160-192 | 16 (walked under) | falling log 23 over step block 4 | y 256 to 224, x 160 to 144 |
+| `forest-1-escalators` | 192-208 | 32 | falling log 24 over step block 4 | y 240 to 224, x 192 to 176 |
+| `forest-1-escalators` | 432-464 | 16 (walked under) | lift 19 at its lowest stop | `offPos` 1 to 1.5: it rests on the floor |
+| `forest-1-spider` | 7440-7472 | 16 (walked under) | step platform 169 | y 272 to 240 |
+| `forest-1-climb` | 8208-8272 | 16 (walked under) | step platform 158 | y 272 to 240 |
+| `forest-1-climb` | 8240-8272 | 32 | solid step 159 over step 158 | step 159 removed |
+| `forest-1-climb` | 8384-8416 | 32 | lift 167 at its lowest stop, over the block | lowest stop y 144 to 128; `y` 80 to 68, `offNeg` 0.25 to 0, `offPos` 2 to 1.875 |
+| `forest-1-guard` | 2304-2560 | 32 | roof block 78 | height 64 to 48 |
+| `forest-1-tree` | 3184-3216 | 32 | rotten branches 85-89 over the floor and each other | 85, 86, 87 at y 240, 176, 112; 88 and 89 removed |
+| `forest-1-tree` | 3280-3312 | 32 | branch 90 | y 256 to 240; 91 to y 176, 92 to y 112; 93 and 94 removed |
+| `forest-1-tree` | 3232-3264 | 32 | the room's top edge over crown 97 | crown 97 y 32 to 64, checkpoint 7 y 0 to 32 |
+| `forest-walls` | 832-864, 904-936 | 32 | branches 232, 235 | the climb, walls 44 and 45 and the Bat 16 px higher |
+| `forest-fissure` | 3312-3376 | 32 | branches 155, 156 | y 256 to 240; ledge 157, wall 158, beetle 159 and exit 150 16 px higher; root 152 `height` 112 |
+| `forest-glade` | 3952-4016 | 16 (walked under) | branch 189 | y 272 to 240; trunk 188 64 px high (32) and at x 3856 (3920); branch x 3888-4016; root 192 x 3776 (3808), `zoneRight` 64; entrance x 3648 (3680) |
+| `forest-roost` | 4800-4864 | 32 | ledge 423 | y 256 to 240; beetle 419 16 px higher |
+| `forest-ridge` | 6176-6240 | 16 (walked under) | ledge 1038 | y 272 to 240 |
+| `forest-canopy` | 1488-1520 | 32 | platform 76 | y 256 to 240; platform 78 y 192 to 176 (see below) |
+
+- **Skips, measured with scripted jumps, old map against new:**
+  - `forest-canopy`: with platform 76 raised, a jump from it landed on platform 78 past the falling platform in 79 of 1,584
+    tries (none before); 78 rose 16 px: none.
+  - `forest-1-escalators`, past the lever wall without the lever: from the logs 7 to 0 of 1,584; from the lift 2,804 to 2,506
+    of 9,000; from the escalator 1,247 to 1,204 of 9,000. The lift and escalator skips are older
+    ([#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715)).
+  - Asserted by their room tests: `forest-1-climb` (no jump from the floor reaches the block), `forest-1-guard` (no jump passes
+    or stomps the guard or clears the cloud), `forest-walls` (no jump from the second branch skips the top one) and
+    `forest-canopy` (the falling platform), each at four frame rates; `forest-fissure` (no jump from the branch clears the
+    second column) at 60 Hz.
+- **`forest-glade`'s trunk and longer branch** (the author's decision of 2026-11-29): with the branch only raised, the wolf no
+  longer leapt at a hero climbing back on to it (none of the 462 floor scripts of `WolfFloorTest`'s sweep; 24 with the trunk
+  and branch as above). The root and the entrance moved left because the root's load check needs its zones clear of solids
+  and of the entrance.
+- **Monster senses and the bay bite** changed with the perches (D167): wolf and snail sight 80 px, flying beetle hearing
+  112 px, the bayed wolf leaps once the hero's feet are within 30 px of its floor.
+- Foreground: `tools/parallax_game.py` rewrote the maps; no list changed and `validateParallax` passes.
+
 ## forest-1 trap placement plan (#260, D58)
 
 Approved by the author on 2026-11-09 and implemented ([D58](DECISIONS.md#d58-forest-1-traps-and-a-second-redmob-three-traps-and-one-enemy-in-the-open-stretch)). Issue:
@@ -1335,6 +1412,8 @@ Room card: [ROOM_CARDS.md](ROOM_CARDS.md#forest-fissure); trap card: [TRAPS.md](
   a retry rebuilds it at its spawn.
 
 ## forest-2 glade room (#331, D115)
+
+As built; since D167 the trunk, branch, first root and entrance stand elsewhere ([the table](#passages-raised-to-48-px-704-d167-2026-11-29), the room card).
 
 `forest-glade`, x 3648-4480 (832 px, 1.3 camera views), floor top y 320, a left wall at x 3648-3664 and a right wall at x 4464-4480
 (down to the floor). It is appended at the map's end (forest-2 grew from 228 to 280 tiles) and listed after
@@ -1590,6 +1669,8 @@ First-learning time (the 60 s hypothesis) was not measured: that needs a person 
 
 
 ## forest-1 guard room (#104, D68)
+
+As built; since D167 the roof block is 48 px thick (64 as built) and the tunnel 48 px high ([the table](#passages-raised-to-48-px-704-d167-2026-11-29)).
 
 Built by [#104](https://github.com/jlogicgames/edgard_in_kimeria/issues/104) (part of [#103](https://github.com/jlogicgames/edgard_in_kimeria/issues/103)) on top of the route room (#187, PR #334): the third room of `forest-1`, appended after `forest-1-route` by the author's decision of 2026-11-15; the level `Checkpoint` moved to its end, and since #349 (D80) it stands on the tree room's crown and this room ends at a `RoomExit` at the same x (the times below are unchanged). Rule, finding and rationale: [D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15). **Author check, not a novice playtest:** the numbers below are from a scripted hero with real keyboard input; the author played the room on desktop on 2026-11-17 and accepted it as it is (see D68). The room was revised twice after review (see "Finding"); the final layout follows the author's request to add a second threat next to the RedMob.
 

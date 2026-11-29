@@ -13,7 +13,7 @@ import java.util.Set;
  * are measured from the room's left edge.
  */
 final class ForestRidgeRoute extends WolfPerchRoute {
-    static final float ROOM_X = 5952, LEDGE_TOP = 272, MOUND_TOP = 288;
+    static final float ROOM_X = 5952, LEDGE_TOP = 240, MOUND_TOP = 288;
     /** The ledge, and the first mound's left edge. */
     static final float LEDGE_LEFT = 6176, LEDGE_RIGHT = 6240, MOUND_LEFT = 6400;
     /** Take-offs: the first root, the ledge, the thorn tuft, the second root. */

@@ -34,8 +34,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * crawled at the sound tree's foot, #327, left it), and a death is only a deadline fall.
  * Ordinary keyboard input drives a scripted hero through the real shipped map; times are author (mastered) measurements, not novice playtests.
  *
- * <p>Y grows downward: the floor top is y 320, the branch tops are y 272, 224, 176, 128 and 80, 48 px apart (a jump rises about 77 px, D166), and the
- * crown's top is y 32.
+ * <p>Y grows downward: the floor top is y 304; the branch tops are y 240, 176 and 112, 64 px apart so that every passage under a branch is 48 px
+ * (D167; a jump rises about 77 px, D166), and the crown's top is y 64.
  * Everything below is a map coordinate (room 4 starts at x 2880).
  */
 class TreeClimbTest {
@@ -43,13 +43,15 @@ class TreeClimbTest {
     private static final float ROOM_X = 2880, ROOM_W = 640, START_X = 2912, FLOOR = 304;
     /** The rotten column (right of trunk 3168) and the sound tree (trunk 3264): left branches x 3232, right ones x 3280. */
     private static final float ROTTEN_X = 3184, SOUND_LEFT_X = 3232, SOUND_RIGHT_X = 3280, BRANCH_W = 32;
-    private static final float[] TOPS = {256, 208, 160, 112, 64};
+    private static final float[] TOPS = {240, 176, 112};
     /** The crown: the sound tree's top branch (left of its trunk), reached from the rotten column's top or the zig-zag's; the checkpoint stands on it. */
-    private static final float CROWN_X = 3232, CROWN = 32, CHECKPOINT_X = 3240;
+    private static final float CROWN_X = 3232, CROWN = 64, CHECKPOINT_X = 3240;
     /** D19: about 20 s for a mastered route. */
     private static final float BUDGET = 20f;
     /** The fast line by the rotten column: the room card's beat time (D105). */
-    static final float FAST_S = 5.68f;
+    static final float FAST_S = 3.42f;
+    /** Measured, pinned: from standing on a rotten branch to standing on the one above it. */
+    private static final float BRANCH_UP_S = .45f;
     private static final int LIMIT = 60 * 40;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -83,7 +85,7 @@ class TreeClimbTest {
     /** One support of a scripted climb: walk or fly to {@code x} (the body's centre), land on {@code top}, then jump on at once. */
     private record Hold(float x, float top) { }
 
-    /** The fast line: under the rotten column, up its five branches without stopping, then up and right onto the crown. */
+    /** The fast line: under the rotten column, up its three branches without stopping, then up and right onto the crown. */
     private static List<Hold> fastLine() {
         List<Hold> holds = new ArrayList<>();
         for (float top : TOPS) holds.add(new Hold(ROTTEN_X + BRANCH_W / 2, top));
@@ -148,7 +150,7 @@ class TreeClimbTest {
 
     // ---- census and geometry ----
 
-    @Test void theRoomIsTwoTreesFiveRottenBranchesSixSoundOnesAndTheCheckpointOnTheCrownAndNothingElse() {
+    @Test void theRoomIsTwoTreesThreeRottenBranchesFourSoundOnesAndTheCheckpointOnTheCrownAndNothingElse() {
         Level level = room();
         assertEquals("forest-1-tree", level.currentRoomName());
         assertEquals(new Rectangle(ROOM_X, 0, ROOM_W, 368), level.currentRoomBounds());
@@ -235,6 +237,7 @@ class TreeClimbTest {
                 "a one-way platform at x " + b.getX() + " lies under the rotten column");
         }
         assertEquals(16f, CROWN_X - (ROTTEN_X + BRANCH_W), 0.01f, "the last hop, from the rotten column's top to the crown, 48 px up");
+        assertEquals(48f, TOPS[TOPS.length - 1] - CROWN, 0.01f);
     }
 
     // ---- routes (mastered, D19) ----
@@ -247,6 +250,19 @@ class TreeClimbTest {
         assertEquals(FAST_S, frames * STEP, 0.1f, "the fast line (D105's beat time), pinned within 0.1 s");
         for (int i = 0; i < 60 * 3; i++) frame(level);
         assertTrue(rotten(level).isEmpty(), "every rotten branch the hero stood on gave way after he left it");
+    }
+
+    /** D167: from one rotten branch to landing on the next, 64 px up, takes well under its warning (docs/TRAPS.md). */
+    @Test void theNextRottenBranchSixtyFourPixelsUpIsReachedWellInsideTheWarning() {
+        Level level = room();
+        List<Hold> holds = fastLine();
+        climb(level, holds, TOPS[0]);
+        for (int i = 1; i < TOPS.length; i++) {
+            float seconds = climb(level, holds.subList(i, holds.size()), TOPS[i]) * STEP;
+            report("up to the branch at y " + TOPS[i], Math.round(seconds / STEP));
+            assertEquals(BRANCH_UP_S, seconds, .1f, "landing to landing, up to y " + TOPS[i]);
+            assertTrue(seconds < TrapWarnings.FALLING_PLATFORM_SECONDS, "inside the warning");
+        }
     }
 
     @Test void theSureLineClimbsTheSoundTreeAndNoSoundBranchEverGivesWay() {
@@ -266,7 +282,7 @@ class TreeClimbTest {
 
     /**
      * The develop (D72): stopping on a rotten branch costs height, not life. For each branch of the column the hero climbs to it, stands still, is
-     * carried down to the floor, then finishes by the sound tree. The worst of the five is the room's fall cost.
+     * carried down to the floor, then finishes by the sound tree. The worst of the three is the room's fall cost.
      */
     @Test void stoppingOnAnyRottenBranchRidesTheHeroToTheFloorAliveAndTheSoundTreeStillReachesTheTop() {
         int fast = climb(room(), fastLine()), worst = 0;
@@ -285,7 +301,7 @@ class TreeClimbTest {
 
     // ---- D26: the exit is reachable from every state supported actions produce ----
 
-    /** Every subset of the rotten column already gone (32 states): the sure line still reaches the top. */
+    /** Every subset of the rotten column already gone (8 states): the sure line still reaches the top. */
     @Test void withAnySubsetOfRottenBranchesGoneTheSoundTreeStillReachesTheTop() {
         for (int mask = 0; mask < 1 << TOPS.length; mask++) {
             Level level = room();
@@ -428,6 +444,20 @@ class TreeClimbTest {
         String problem = FallingPlatform.branchProblem(bridge, c, ROOM, 32, 272, TOP_GOAL);
         assertNotNull(problem);
         assertTrue(problem.contains("D26"), problem);
+    }
+
+    /** D167: a support may be 64 px higher than the one the hero jumps from, a one-way platform over a 48 px passage; 65 px is too far. */
+    @Test void theSupportStepBoundaryIsSixtyFourPixels() {
+        assertEquals(64f, FallingPlatform.BRANCH_JUMP_RISE, 0f);
+        TiledObject branch = object(99, "FallingPlatform", 400, 80, 32, 16, "branch");
+        for (float step : new float[]{64, 65}) {
+            List<TiledObject> c = new ArrayList<>();
+            c.add(object(1, "", 0, 320, 640, 48, null));
+            c.add(object(2, "Platform", 100, 320 - step, 32, 16, "branch"));
+            List<Rectangle> goal = List.of(new Rectangle(100, 320 - step - 32, 16, 32));
+            String problem = FallingPlatform.branchProblem(branch, c, ROOM, 68, 272, goal);
+            assertEquals(step > 64, problem != null, step + " px: " + problem);
+        }
     }
 
     @Test void theShippedMapPassesBothChecksAndAnUnknownSkinOrAStrayMirrorFailsTheLoad() {

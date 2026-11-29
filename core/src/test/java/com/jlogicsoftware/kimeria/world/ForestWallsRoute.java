@@ -7,10 +7,11 @@ import java.util.Set;
 
 /**
  * The mastered route of {@code forest-walls} (#545, D116) with the ordinary controls, one frame at a time and no wall jump: climb the
- * three branches of the tree in front of the first wall (A1 x 832-864 y 256, A2 x 792-824 y 208, A3 x 832-864 y 160), then leap from
- * A3's top branch across the first wall (x 864-880) on to the second wall's top (x 960-976, y 208), where the Bat lies; walk off its
+ * three branches of the tree in front of the first wall (A1 x 832-864 y 240, A2 x 792-824 y 208, A3 x 832-864 y 144; the whole climb
+ * stands 16 px higher since D167, so a branch over the floor leaves a 48 px passage), then leap from
+ * A3's top branch across the first wall (x 864-880) on to the second wall's top (x 960-976, y 192), where the Bat lies; walk off its
  * end on to the YellowMob (a stomp) and on to the RedMob and the exit. A second route climbs out of the gap between the walls by tree B
- * (branch B1 x 904-936 y 256). Shared by {@code ForestWallsTest} and {@code RoomReplayTest}. World Y grows downward; positions are
+ * (branch B1 x 904-936 y 240). Shared by {@code ForestWallsTest} and {@code RoomReplayTest}. World Y grows downward; positions are
  * the body's centre x and its feet y (the body is 14 x 28 px).
  */
 final class ForestWallsRoute {
@@ -19,7 +20,7 @@ final class ForestWallsRoute {
     /** Where he steers to in the air for A1, A2, A3 (body centre x). */
     static final float A1_LAND = 848f, A2_LAND = 808f, A3_LAND = 848f;
     /** The platform tops: A1, A2, A3, wall 2, and B1. */
-    static final float A1_TOP = 256f, A2_TOP = 224f, A3_TOP = 160f, WALL2_TOP = 208f, B1_TOP = 256f;
+    static final float A1_TOP = 240f, A2_TOP = 208f, A3_TOP = 144f, WALL2_TOP = 192f, B1_TOP = 240f;
     private static final float SLACK = 0.5f;
 
     private final boolean fromGap;

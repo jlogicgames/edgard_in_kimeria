@@ -16,17 +16,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The flying beetle's first room, {@code forest-roost} (#330, D145, D146), through the real map and real Level updates with
- * ordinary controls. World Y grows downward: the floor top is y 304, the one-way ledge (x 4800-4864) top y 256, level with the
- * bottom of the beetle's body on its line, which crosses the ledge: the beetle flies over it, 48 px above its top. The thorn
+ * ordinary controls. World Y grows downward: the floor top is y 304, the one-way ledge (x 4800-4864) top y 240 (256 before D167, which raised the beetle's line with it),
+ * level with the bottom of the beetle's body on its line, which crosses the ledge: the beetle flies over it, 48 px above its top. The thorn
  * root stands at x 4612, the falling stone at x 5096, the exit at x 5184. Hero positions are the frame's x unless a test says
  * "centre".
  */
 class ForestRoostTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float FLOOR = 304, LEDGE_TOP = 256, HERO_HEIGHT = 48;
+    private static final float FLOOR = 304, LEDGE_TOP = 240, HERO_HEIGHT = 48;
     private static final float LEDGE_LEFT = 4800, LEDGE_WIDTH = 64, LEDGE_HEIGHT = 16;
-    /** The hero's centres under the ledge that no dive reaches (measured). */
-    private static final float SAFE_LEFT = 4800, SAFE_RIGHT = 4848;
+    /** The hero's centres under the ledge that no dive reaches (measured: 4799 to 4846; the ledge is 16 px higher since D167). */
+    private static final float SAFE_LEFT = 4800, SAFE_RIGHT = 4844;
     /** A hero leaving a blast's reach runs this far from where he stood. */
     private static final float CLEAR_RUN = 90;
     private static final int SECOND = 60;
@@ -155,7 +155,7 @@ class ForestRoostTest {
     }
 
     @Test void theFloorUnderTheLedgeIsSafeAndTheFloorOnEitherSideIsNot() {
-        for (float centre = SAFE_LEFT; centre <= SAFE_RIGHT; centre += 8) {
+        for (float centre = SAFE_LEFT; centre <= SAFE_RIGHT; centre += 4) {
             Set<FlyingBeetle.State> seen = EnumSet.noneOf(FlyingBeetle.State.class);
             assertTrue(survivesAt(centre, FLOOR, 0, seen), "safe under the ledge at centre " + centre);
             assertFalse(seen.contains(FlyingBeetle.State.WINDUP), "never committed to at centre " + centre);

@@ -189,6 +189,47 @@ class Forest2TrapsTest {
         return new Run(maxFrames, false, false, p.position.x);
     }
 
+    // ---- the optional ascent ----
+
+    /**
+     * D167: the platform before the falling one rose to y 240, and the one after it to y 176, so that no jump from the first
+     * (x 1488-1520) lands on the last (x 1648-1680) past the falling platform, at any moment and every frame rate (with the last at
+     * y 192, 79 of 1,584 such jumps did).
+     */
+    @Test void noJumpSkipsTheFallingPlatformOfTheAscent() {
+        int jumps = 0;
+        for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f, .05f})
+            for (float cx = 1482; cx <= 1526; cx += dt == STEP ? 2 : 4)
+                for (float release : new float[]{3f, .3f, .15f})
+                    for (float jumpAt = -.2f; jumpAt <= .14f; jumpAt += .033f) { // below zero: that long after he has left it (coyote)
+                        Level l = level();
+                        l.objects.removeIf(o -> o instanceof Enemy<?>);
+                        l.player.position.set(cx - HeroBody.CENTRE, 240 - HeroBody.FEET);
+                        l.player.velocity.setZero();
+                        l.player.setOnGround(true);
+                        l.player.resetJumpInput();
+                        float left = -1;
+                        boolean jumped = false, onLog = false;
+                        for (float t = 0; t < 2.5f; t += dt) {
+                            held.clear(); pressed.clear();
+                            if (t < release) held.add(Input.Keys.D);
+                            Rectangle was = l.player.hitboxBounds();
+                            if (left < 0 && (was.x >= 1520 || was.y + was.height > 240.5f)) left = t;
+                            boolean go = jumpAt >= 0 ? t >= jumpAt : left >= 0 && t >= left - jumpAt;
+                            if (!jumped && go) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; jumps++; }
+                            l.update(dt);
+                            if (dead(l)) break;
+                            Rectangle me = l.player.hitboxBounds();
+                            float feet = me.y + me.height;
+                            onLog |= l.player.isOnGround() && Math.abs(feet - 224) < 1 && me.x < 1600 && me.x + me.width > 1568;
+                            assertFalse(!onLog && l.player.isOnGround() && Math.abs(feet - 176) < 1 && me.x + me.width > 1648,
+                                "from " + cx + " (release " + release + ", jump " + jumpAt + ", step " + dt + ") to " + me);
+                        }
+                    }
+        held.clear();
+        assertTrue(jumps > 1000, "jumps tried: " + jumps);
+    }
+
     // ---- geometry and census ----
 
     @Test void theStretchHoldsExactlyTheThreeNewTrapsAtTheirAuthoredPlaces() {

@@ -18,13 +18,13 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The room that develops the wolf, {@code forest-ridge} (#525, D158, D165): its route leaps a step and a trench, through the real map
  * and real Level updates with ordinary controls. The room is x 5952-6816; the floor top is y 304, the mounds (x 6400-6448 and
- * 6480-6528) y 288, the ledge (x 6176-6240) y 272.
+ * 6480-6528) y 288, the ledge (x 6176-6240) y 240 (272 before D167).
  */
 class ForestRidgeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 8.63f, ASSIST_MASTERED_S = 8.10f, SLOWEST_START_S = 12.45f;
+    private static final float MASTERED_S = 8.70f, ASSIST_MASTERED_S = 8.47f, SLOWEST_START_S = 12.76f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -97,11 +97,12 @@ class ForestRidgeTest {
     }
 
     /**
-     * A hero who only walks forward and stops on the ledge for 0 to 8 s. Without the assist 22 of the 41 pauses up to 4 s are
-     * bitten, and 19 of the 40 longer ones: after a long wait it has often given up and walked off past him. With the assist none.
+     * A hero who only walks forward and stops on the ledge for 0 to 8 s. Without the assist 20 of the 41 pauses up to 4 s are
+     * bitten (22 before D167 raised the ledge to 64 px), and 19 of the 40 longer ones: after a long wait it has often given up and
+     * walked off past him. With the assist none.
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheLedgeStompsItOnlyInItsRecoveryAndIsMostlySafeAfterALongWait() throws Exception {
-        int[][] pins = {{22, 19, 19, 21}, {0, 41, 0, 40}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{20, 21, 19, 21}, {0, 41, 0, 40}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", ForestRidgeRoute::careless, -1), "assist " + (assist == 1));
@@ -113,7 +114,7 @@ class ForestRidgeTest {
      * a stand on the floor for 0 to 8 s ({@code backWay(0, wait)}).
      */
     @Test void aHeroWhoLeavesTheLedgeByItsBackEndIsBittenAsMeasured() throws Exception {
-        int[][] walks = {{33, 8, 19, 21}, {0, 41, 0, 40}}, stands = {{27, 14, 19, 21}, {0, 41, 0, 40}};
+        int[][] walks = {{32, 9, 18, 22}, {0, 41, 0, 40}}, stands = {{26, 15, 18, 22}, {0, 41, 0, 40}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(walks[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(level, wait, 0), -1),
@@ -136,9 +137,9 @@ class ForestRidgeTest {
         }
     }
 
-    /** The same walk begun at any moment, without a stop: 69 of 121 are bitten without the assist (more than half), none with it. */
+    /** The same walk begun at any moment, without a stop: 88 of 121 are bitten without the assist (69 before D167), none with it. */
     @Test void aHeroWhoDoesNotWaitIsMostlyBittenAndNeverStompsItOutsideItsRecovery() throws Exception {
-        int[][] pins = {{69, 52}, {0, 121}};   // {bitten, out}: without the assist, with it
+        int[][] pins = {{88, 33}, {0, 121}};   // {bitten, out}: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             int bitten = 0, out = 0;
@@ -226,7 +227,7 @@ class ForestRidgeTest {
                 assertEquals(Boolean.TRUE, escapesTheBackEndLeap(ledgeWait, delay, Answer.JUMP), "jumps: wait " + ledgeWait + ", delay " + delay);
             }
         }
-        assertEquals(18, gathers, "as it bays, and the ledge waits from which it gathers");
+        assertEquals(16, gathers, "as it bays, and the ledge waits from which it gathers (18 before D167)");
     }
 
     @Test void aHeroWhoJumpsOnTheLedgeAndLandsBackOnItIsNeverBitten() {
