@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * floor (timed melee) is the required route and needs no charge. Ordinary keyboard input drives a scripted hero through the real shipped map; the times
  * are author (mastered) measurements, not novice playtests. Recipe and finding: docs/ROOMS.md and D68.
  *
- * <p>Y grows downward: the floor top is y 320, the tunnel's ceiling y 288 (32 px up), the roof top y 208 (112 px up). Everything below is a map
+ * <p>Y grows downward: the floor top is y 304, the tunnel's ceiling y 256 (48 px up, D167), the roof top y 192 (112 px up). Everything below is a map
  * coordinate (room 3 starts at x 2112).
  */
 class Forest1CombatTest {

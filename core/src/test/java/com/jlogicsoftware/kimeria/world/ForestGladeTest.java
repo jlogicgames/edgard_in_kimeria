@@ -15,21 +15,21 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The wolf's first room, {@code forest-glade} (#331, D115, D158, D165), through the real map and real Level updates with ordinary controls.
- * World Y grows downward: the floor top is y 304, the trunk (x 3920-3952) and the one-way branch (x 3952-4016) tops y 240 (272 before D167), the
+ * World Y grows downward: the floor top is y 304, the trunk (x 3856-3888) and the one-way branch (x 3888-4016) tops y 240 (272 before D167), the
  * exit (x 4448-4464) stands on the floor against the right wall. The wolf spawns at x 4144 (the right end of its range x 3984-4144) facing left; its
  * muzzle is at x 4143 and the hero stands to its left unless a test says otherwise. Hero positions are the frame's x (the 14 px
  * body starts 17 px right of it, D166).
  */
 class ForestGladeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float FLOOR = 304, BRANCH_TOP = 240, TRUNK_LEFT = 3920, TRUNK_RIGHT = 3952;
+    private static final float FLOOR = 304, BRANCH_TOP = 240, TRUNK_LEFT = 3856, TRUNK_RIGHT = 3888;
     private static final int SECOND = 60;
     /** Measured, pinned within 0.1 s: the death at the second thorn root on the mastered pace (the card's retry cost). */
-    private static final float SECOND_ROOT_DEATH_S = 7.67f;
+    private static final float SECOND_ROOT_DEATH_S = 8.22f;
     /** Measured, pinned: the bite on a hop down in front of the wolf (D158). */
-    private static final float HOP_DEATH_S = 4.05f;
+    private static final float HOP_DEATH_S = 4.33f;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 8.08f, ASSIST_MASTERED_S = 7.85f, SLOWEST_START_S = 13.17f;
+    private static final float MASTERED_S = 8.65f, ASSIST_MASTERED_S = 8.42f, SLOWEST_START_S = 13.74f;
     /** Commit gaps (px, muzzle to the hero's near edge): at the muzzle and at the edge of its box. */
     private static final float AT_MUZZLE = 1, AT_BOX_EDGE = 71;
 
@@ -129,11 +129,11 @@ class ForestGladeTest {
 
     /**
      * A hero who only walks forward and stops on the branch for 0 to 8 s (D165: before it, 17 of the 41 pauses up to 4 s stomped
-     * the wolf for free). Without the assist 35 of those 41 and 28 of the 40 longer ones are bitten; with it 8 and 14 (28, 27, 13
-     * and 4 before D167 raised the branch to 64 px).
+     * the wolf for free). Without the assist 37 of those 41 and 30 of the 40 longer ones are bitten; with it 5 and 17 (28, 27, 13
+     * and 4 before D167 raised the branch to 64 px and moved the trunk).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheBranchStompsItOnlyInItsRecoveryAndIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{35, 6, 28, 12}, {8, 33, 14, 26}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{37, 4, 30, 10}, {5, 36, 17, 23}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-glade", ForestGladeRoute::careless, -1), "assist " + (assist == 1));
@@ -155,12 +155,12 @@ class ForestGladeTest {
     }
 
     @Test void aHeroWhoJumpsOnTheBranchAndLandsBackOnItIsNeverBitten() {
-        WolfRoomRuns.assertAJumpingPerchedHeroIsNeverBitten(h, "forest-glade", 3952, 4016, BRANCH_TOP);
+        WolfRoomRuns.assertAJumpingPerchedHeroIsNeverBitten(h, "forest-glade", TRUNK_RIGHT, 4016, BRANCH_TOP);
     }
 
     /**
-     * A wolf death on a careless pace: a hero who hops down off the trunk or the branch's near end has his jump answered (D158),
-     * lands on the floor in front of the wolf and is bitten at 4.1 s.
+     * A wolf death on a careless pace: a hero who hops down off the branch's end has his jump answered (D158),
+     * lands on the floor in front of the wolf and is bitten at 4.2 to 4.5 s, by where he hopped.
      */
     @Test void aHeroWhoHopsDownInFrontOfTheWolfIsBittenWithinSixSeconds() {
         for (float hopAt : new float[]{3930, 3948, 3960}) {
@@ -324,7 +324,7 @@ class ForestGladeTest {
     }
 
     @Test void theBranchAndTheTrunkTopAreRefugesTheWolfNeverCommitsTo() {
-        float[][] spots = {{3960, BRANCH_TOP}, {3992, BRANCH_TOP}, {4012, BRANCH_TOP}, {(TRUNK_LEFT + TRUNK_RIGHT) / 2, BRANCH_TOP}};
+        float[][] spots = {{3896, BRANCH_TOP}, {3960, BRANCH_TOP}, {3992, BRANCH_TOP}, {4012, BRANCH_TOP}, {(TRUNK_LEFT + TRUNK_RIGHT) / 2, BRANCH_TOP}};
         for (float[] spot : spots) {
             Level level = level();
             level.player.position.set(spot[0] - HeroBody.CENTRE, spot[1] - 48);

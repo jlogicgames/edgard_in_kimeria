@@ -316,7 +316,7 @@ class FirstMeetingPocketTest {
     @Test void forestHollowTheSwarm() { pocket("forest-2", "forest-hollow", "mosquito-swarm", MosquitoSwarm.class, 5350, MOVES); }
     @Test void forestFissureTheFirstFissure() { pocket("forest-2", "forest-fissure", "clocked-column", EmberFissure.class, 3200, "JET"); }
     /**
-     * On the one-way branch (x 3952-4016, 64 px above the wolf's floor, D167), where the trunk's face does not cut its sight (a platform is not a
+     * On the one-way branch (x 3888-4016, 64 px above the wolf's floor, D167), where the trunk's face does not cut its sight (a platform is not a
      * solid): it notices him, sprints up, stands back, bays and gives up, and he is never committed to or leapt at (D115, D165,
      * #331).
      */

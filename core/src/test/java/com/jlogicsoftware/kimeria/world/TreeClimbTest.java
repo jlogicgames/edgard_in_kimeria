@@ -50,6 +50,8 @@ class TreeClimbTest {
     private static final float BUDGET = 20f;
     /** The fast line by the rotten column: the room card's beat time (D105). */
     static final float FAST_S = 3.42f;
+    /** Measured, pinned: from standing on a rotten branch to standing on the one above it. */
+    private static final float BRANCH_UP_S = .45f;
     private static final int LIMIT = 60 * 40;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -248,6 +250,19 @@ class TreeClimbTest {
         assertEquals(FAST_S, frames * STEP, 0.1f, "the fast line (D105's beat time), pinned within 0.1 s");
         for (int i = 0; i < 60 * 3; i++) frame(level);
         assertTrue(rotten(level).isEmpty(), "every rotten branch the hero stood on gave way after he left it");
+    }
+
+    /** D167: from one rotten branch to landing on the next, 64 px up, takes well under its warning (docs/TRAPS.md). */
+    @Test void theNextRottenBranchSixtyFourPixelsUpIsReachedWellInsideTheWarning() {
+        Level level = room();
+        List<Hold> holds = fastLine();
+        climb(level, holds, TOPS[0]);
+        for (int i = 1; i < TOPS.length; i++) {
+            float seconds = climb(level, holds.subList(i, holds.size()), TOPS[i]) * STEP;
+            report("up to the branch at y " + TOPS[i], Math.round(seconds / STEP));
+            assertEquals(BRANCH_UP_S, seconds, .1f, "landing to landing, up to y " + TOPS[i]);
+            assertTrue(seconds < TrapWarnings.FALLING_PLATFORM_SECONDS, "inside the warning");
+        }
     }
 
     @Test void theSureLineClimbsTheSoundTreeAndNoSoundBranchEverGivesWay() {

@@ -32,11 +32,14 @@ class WolfFloorTest {
      */
     private static final int[] BACKS = {18, 24, 30, 54, 60, 66, 72};
     /**
-     * Since D167 (perches 64 px up) his jump back from the floor sets off few jump bites, none in the glade, so the sweeps also
-     * start him on the perch: once it bays he waits {@code HOP_WAITS} frames, then leaves it to either side, walking or jumping.
+     * Since D167 (perches 64 px up) the ridge sweep's jumps back from the floor set off only 18 jump bites, wherever the ledge
+     * stands, so on the ridge it also starts him on the ledge: once it bays he waits {@code HOP_WAITS} frames, then leaves it to
+     * either side, walking or jumping. The glade needs no such start: its branch reaches far enough toward the trunk.
      */
-    private static final float GLADE_PERCH_FROM = 3956, RIDGE_PERCH_FROM = 6180, PERCH_SPAN = 48, PERCH_STEP = 8;
+    private static final float RIDGE_PERCH_FROM = 6180, PERCH_SPAN = 48, PERCH_STEP = 8;
     private static final int[] HOP_WAITS = {0, 12, 30};
+    /** The jumps back of the sweep that kills it; since D167 the glade's jump bites follow the 18-frame one. */
+    private static final int[] KILL_BACKS = {18, 24, 60};
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -170,12 +173,12 @@ class WolfFloorTest {
                 for (int jumpAt = 6; jumpAt <= 18; jumpAt += 12)
                     for (int back : BACKS)
                         if (runsToAJumpBite(new Script(room, x, jumpAt, back))) pounces++;
-            float perch = room.equals("forest-glade") ? GLADE_PERCH_FROM : RIDGE_PERCH_FROM;
-            for (float x = perch; x <= perch + PERCH_SPAN; x += PERCH_STEP)
-                for (int wait : HOP_WAITS)
-                    for (int key : new int[]{Input.Keys.A, Input.Keys.D})
-                        for (boolean jumps : new boolean[]{false, true})
-                            if (runsToAJumpBite(new Script(room, x, wait, key, jumps))) pounces++;
+            if (room.equals("forest-ridge"))
+                for (float x = RIDGE_PERCH_FROM; x <= RIDGE_PERCH_FROM + PERCH_SPAN; x += PERCH_STEP)
+                    for (int wait : HOP_WAITS)
+                        for (int key : new int[]{Input.Keys.A, Input.Keys.D})
+                            for (boolean jumps : new boolean[]{false, true})
+                                if (runsToAJumpBite(new Script(room, x, wait, key, jumps))) pounces++;
             assertTrue(pounces > 20, room + ": the sweep does set off jump bites: " + pounces);
         }
     }
@@ -209,12 +212,12 @@ class WolfFloorTest {
             int killed = 0;
             float from = room.equals("forest-glade") ? GLADE_FROM : RIDGE_FROM;
             for (float x = from; x <= from + SPAN; x += X_STEP / 2)
-                for (int after = 0; after <= 30; after += 6) for (int back : new int[]{24, 60})
+                for (int after = 0; after <= 30; after += 6) for (int back : KILL_BACKS)
                     if (killedInAJumpBite(new Script(room, x, 18, back), after)) killed++;
-            float perch = room.equals("forest-glade") ? GLADE_PERCH_FROM : RIDGE_PERCH_FROM;
-            for (float x = perch; x <= perch + PERCH_SPAN; x += PERCH_STEP / 2)
-                for (int after = 0; after <= 30; after += 6) for (int key : new int[]{Input.Keys.A, Input.Keys.D})
-                    if (killedInAJumpBite(new Script(room, x, 12, key, false), after)) killed++;
+            if (room.equals("forest-ridge"))
+                for (float x = RIDGE_PERCH_FROM; x <= RIDGE_PERCH_FROM + PERCH_SPAN; x += PERCH_STEP / 2)
+                    for (int after = 0; after <= 30; after += 6) for (int key : new int[]{Input.Keys.A, Input.Keys.D})
+                        if (killedInAJumpBite(new Script(room, x, 12, key, false), after)) killed++;
             assertTrue(killed > 20, room + ": bodies were looked at: " + killed);
         }
         for (int leap = 0; leap < 2; leap++)

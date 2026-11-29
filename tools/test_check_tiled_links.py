@@ -702,6 +702,23 @@ class PassageHeightTest(unittest.TestCase):
         ladder = self.box(192, 'Ladder', height=64, extra=self.props(dropDistance=64))
         self.assertIn('32 px high', self.passages(spawn=ladder)[0], 'its top, dropped')
 
+    def test_a_piece_belongs_to_the_room_holding_its_centre_as_the_game_loads_it(self):
+        rooms = self.ROOM.replace('</objectgroup>', '<object name="b" type="Room" x="640" y="0" width="640" height="368"/></objectgroup>')
+
+        def belt(spawn):
+            text = tmx(spawn, self.FLOOR).replace('</map>', rooms + '</map>')
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / 'm.tmx'
+                path.write_text(text, encoding='utf-8')
+                return links.check_passages(path)
+
+        travel = self.props(offNeg=0, offPos=3)
+        errors = belt(self.box(256, 'Escalator', x=620, extra=travel))
+        self.assertEqual(1, len(errors), 'its centre is in room a, though most of its span is past it')
+        self.assertIn('room a', errors[0])
+        self.assertEqual([], belt(self.box(256, 'Escalator', x=630, extra=travel)),
+                         'its centre is in room b: the game never loads it with the floor of room a')
+
     def test_the_shipped_maps_have_no_low_passage(self):
         for m in sorted(links.MAPS.glob('*.tmx')):
             self.assertEqual([], links.check_passages(m), m.name)

@@ -112,6 +112,7 @@ FOREST_2 = {
 # The floor raise (#648) moved every piece standing from the bottom up 16 px with the floor.
 # The 14 px body (D166) stood 85.02 % under `rise-reeds` at one place in every room; the reeds stand 2 px lower (84.8 %). By hand where the moved objects or a
 # pit came under a piece: seven hanging curtains rise 16 px too (top -16), and two of forest-entry's low leaves stay at y 320.
+# forest-glade's entrance moved 32 px left (D167): its left reeds and giant leaf moved 32 px with it.
 NEAR = {
     'forest-1-escalators': (('edge-giant-left', -160, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
                             ('edge-giant-low-c', 376, 288), ('edge-giant-low-d', 576, 272)),
@@ -166,7 +167,7 @@ NEAR = {
                      ('edge-giant-low-b', 191, 304), ('edge-giant-low-a', 0, 304), ('edge-giant-low-a', 438, 304)),
     'forest-fissure': (('edge-giant-left', -128, 48), ('edge-giant-right', 456, 208), ('edge-giant-low-a', -80, 280),
                        ('edge-giant-low-b', 160, 304), ('edge-giant-low-c', 376, 272), ('edge-giant-low-b', 512, 272)),
-    'forest-glade': (('edge-giant-left', -128, 48), ('edge-giant-low-a', -56, 304), ('edge-giant-low-b', 187, 304),
+    'forest-glade': (('edge-giant-left', -160, 48), ('edge-giant-low-a', -56, 304), ('edge-giant-low-b', 187, 304),
                      ('edge-giant-low-c', 455, 288), ('edge-giant-low-d', 722, 304), ('edge-giant-low-a', 48, 304),
                      ('edge-giant-low-a', 326, 304), ('edge-giant-low-a', 812, 304), ('edge-giant-low-d', 992, 272)),
     'forest-roost': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
@@ -251,7 +252,7 @@ MIDDLE = {
     'forest-1-route': (('near-canopy', 448, 0), ('rise-reeds', -57, 130)),
     'forest-1-guard': (('rise-reeds', 408, 130),),
     'forest-entry': (('near-sprig', 464, 0), ('rise-reeds', -40, 130)),
-    'forest-glade': (('near-sprig', 452, 0), ('rise-reeds', -41, 130)),
+    'forest-glade': (('near-sprig', 452, 0), ('rise-reeds', -73, 130)),
     'forest-roost': (('near-fern', 336, 0), ('rise-fern', -244, 112), ('rise-fern', 685, 112)),
     'forest-hollow': (('near-sprig', 464, 0), ('rise-reeds', 516, 130), ('rise-fern', -210, 112)),
     'forest-ridge': (('near-sprig', 464, 0), ('rise-fern', -226, 112), ('rise-fern', 889, 112)),   # no stem over the wolf's mounds

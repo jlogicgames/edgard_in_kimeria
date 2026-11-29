@@ -1352,7 +1352,8 @@ def passage_pieces(root):
 
     A mechanism rests at its start and at the ends of its travel (an escalator's two ends and its start, a belt's whole span at
     its height, a vertical lever wall lowered and raised, a ladder's top raised and dropped, a falling platform where it hangs);
-    the places in between are transient and not judged. Quicksand is no support and no roof. A trap is not solid.
+    the places in between are transient and not judged, and neither is a place where the player stops a lift with its lever
+    (the author's exception, D167). Quicksand is no support and no roof. A trap is not solid.
     """
     groups = layers(root)
     out = []
@@ -1401,12 +1402,19 @@ def _without(spans, left, right):
     return out
 
 
+def _centre_in(rect, rx, ry, rw, rh):
+    x, y, w, h = rect
+    return rx <= x + w / 2 < rx + rw and ry <= y + h / 2 < ry + rh
+
+
 def check_passages(path):
     """D167: no surface has a roof less than MIN_PASSAGE px above it, anywhere the two overlap.
 
     A surface is the top of a solid block, a one-way platform or a mechanism at rest; a roof is the underside of any of them,
     and the room's top edge. A box that rests on the surface under it (0 px: a step, a lift at the floor) leaves nothing to
-    walk through; a span a static solid block fills is no passage. A passage is where the two overlap in x.
+    walk through; a span a static solid block fills is no passage. A passage is where the two overlap in x. Pieces are
+    compared inside one room only, as the game loads them (RoomLayout.owner: the room holding the object's centre), so
+    pieces of two rooms never meet.
     """
     root = ET.parse(path).getroot()
     apply_layer_offsets(root)
@@ -1417,7 +1425,7 @@ def check_passages(path):
     pieces = passage_pieces(root)
     errors = []
     for name, (rx, ry, rw, rh) in rooms:
-        inside = [p for p in pieces if rx <= p[2][0][0] + p[2][0][2] / 2 < rx + rw and ry <= p[2][0][1] + p[2][0][3] / 2 < ry + rh]
+        inside = [p for p in pieces if _centre_in(_rect(p[0]), rx, ry, rw, rh)]
         ceiling = (None, 'room ceiling', [(rx, ry - 64, rw, 64)], False, True)
         walls = [box for p in inside if p[4] and not p[3] for box in p[2]]
         for floor in inside:
