@@ -14,11 +14,11 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The wolf never comes to rest off its floor (#525, D165), through the real maps of both wolf rooms: a jump bite whose arc ends
  * above a one-way perch passes down through it, drawn leaping until it lands, and so does a body killed in the air. World Y grows downward: the floor top is
- * y 304, the ridge's mounds y 288, both perches y 272.
+ * y 304, the ridge's mounds y 288, both perches y 240 (272 before D167).
  */
 class WolfFloorTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float FLOOR = 304, MOUND = 288, PERCH = 272, SLACK = .5f;
+    private static final float FLOOR = 304, MOUND = 288, PERCH = 240, SLACK = .5f;
     private static final int SECOND = 60;
     /** The hero's frame x is his body's left edge less this; his frame's height. */
     private static final float BODY_LEFT = HeroBody.LEFT, HERO_FRAME = 48;
@@ -31,6 +31,12 @@ class WolfFloorTest {
      * ones that since D166 (a faster lunge and hero) set off most of the jump bites (54 to 72).
      */
     private static final int[] BACKS = {18, 24, 30, 54, 60, 66, 72};
+    /**
+     * Since D167 (perches 64 px up) his jump back from the floor sets off few jump bites, none in the glade, so the sweeps also
+     * start him on the perch: once it bays he waits {@code HOP_WAITS} frames, then leaves it to either side, walking or jumping.
+     */
+    private static final float GLADE_PERCH_FROM = 3956, RIDGE_PERCH_FROM = 6180, PERCH_SPAN = 48, PERCH_STEP = 8;
+    private static final int[] HOP_WAITS = {0, 12, 30};
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -47,7 +53,9 @@ class WolfFloorTest {
         final Wolf wolf;
         final int jumpAt, back;
         int frame, windup = -1, recovery = -1, jumped = -1;
-        private boolean released;
+        /** From the perch (D167): the key he leaves it with (0: the floor script), the frame it first bayed, and whether he jumps. */
+        private int hopKey, bayed = -1;
+        private boolean hopJump, released;
         private float lastY;
         private Wolf.State last;
 
@@ -68,15 +76,32 @@ class WolfFloorTest {
          * He stands, jumps {@code jumpAt} frames into its first wind-up, jumps again toward the perch (left) {@code back} frames
          * into its recovery, lets go as it gathers or once he lands, and stands. Then the floor rule is checked.
          */
+        /** He stands on the perch at x and, {@code wait} frames after it first bays, leaves it holding {@code key}. */
+        Script(String room, float x, int wait, int key, boolean jumps) {
+            this(room, x, -1, wait);
+            level.player.position.y = PERCH - HERO_FRAME;
+            hopKey = key;
+            hopJump = jumps;
+        }
+
         void step() {
             h.held.clear(); h.pressed.clear();
-            if (windup >= 0 && frame == windup + jumpAt) jump();
-            if (recovery >= 0 && frame >= recovery + back && !released) {
-                h.held.add(Input.Keys.A);
-                if (jumped < 0) { jumped = frame; jump(); }
+            if (hopKey != 0) {
+                if (bayed >= 0 && frame >= bayed + back && !released) {
+                    h.held.add(hopKey);
+                    if (hopJump && jumped < 0) { jumped = frame; jump(); }
+                }
+            } else {
+                if (windup >= 0 && frame == windup + jumpAt) jump();
+                if (recovery >= 0 && frame >= recovery + back && !released) {
+                    h.held.add(Input.Keys.A);
+                    if (jumped < 0) { jumped = frame; jump(); }
+                }
             }
             level.update(STEP);
             Wolf.State state = wolf.state();
+            if (bayed < 0 && state == Wolf.State.BAY) bayed = frame;
+            released |= hopKey != 0 && bayed >= 0 && frame > bayed + back + 5 && level.player.isOnGround() && !heroOnThePerch();
             if (windup < 0 && state == Wolf.State.WINDUP) windup = frame;
             if (windup >= 0 && recovery < 0 && state == Wolf.State.RECOVER) recovery = frame;
             released |= jumped >= 0 && (state == Wolf.State.POUNCE_COIL || frame > jumped + 5 && level.player.isOnGround());
@@ -114,9 +139,9 @@ class WolfFloorTest {
      * up at him from the ledge, and gives him up.
      */
     @Test void aJumpBiteOverTheLedgeComesDownToTheFloorAndItDoesNotAttackFromTheLedge() {
-        // Before D166 the case came at 22 frames (0.37 s) into the recovery; there it now sets off no jump bite in 20 s, and the
-        // sweep below keeps the early returns (BACKS 18 to 30) under the floor rule.
-        Script s = new Script("forest-ridge", 6220, 18, 72);
+        // Before D166 the case came from x 6220 at 22 frames (0.37 s) into the recovery, with D166 at 72; since D167 (the ledge 64 px
+        // up) it comes from x 6250 at 18. The sweep below keeps the early returns (BACKS 18 to 30) under the floor rule.
+        Script s = new Script("forest-ridge", 6250, 18, 18);
         boolean pounced = false, gaveUp = false;
         int onLedge = 0, falling = 0, landed = 0;
         while (s.frame < SECOND * 20 && !gaveUp) {
@@ -143,17 +168,39 @@ class WolfFloorTest {
             int pounces = 0;
             for (float x = from; x <= from + SPAN; x += X_STEP)
                 for (int jumpAt = 6; jumpAt <= 18; jumpAt += 12)
-                    for (int back : BACKS) {
-                        Script s = new Script(room, x, jumpAt, back);
-                        boolean pounced = false;
-                        while (s.frame < SECOND * 12 && !s.level.player.isGotHit() && !s.level.atRoomExit()) {
-                            s.step();
-                            pounced |= s.wolf.state() == Wolf.State.POUNCE;
-                        }
-                        if (pounced) pounces++;
-                    }
+                    for (int back : BACKS)
+                        if (runsToAJumpBite(new Script(room, x, jumpAt, back))) pounces++;
+            float perch = room.equals("forest-glade") ? GLADE_PERCH_FROM : RIDGE_PERCH_FROM;
+            for (float x = perch; x <= perch + PERCH_SPAN; x += PERCH_STEP)
+                for (int wait : HOP_WAITS)
+                    for (int key : new int[]{Input.Keys.A, Input.Keys.D})
+                        for (boolean jumps : new boolean[]{false, true})
+                            if (runsToAJumpBite(new Script(room, x, wait, key, jumps))) pounces++;
             assertTrue(pounces > 20, room + ": the sweep does set off jump bites: " + pounces);
         }
+    }
+
+    /** Runs the script for 12 s, or until he is hit or leaves; true when the wolf made a jump bite. */
+    private boolean runsToAJumpBite(Script s) {
+        boolean pounced = false;
+        while (s.frame < SECOND * 12 && !s.level.player.isGotHit() && !s.level.atRoomExit()) {
+            s.step();
+            pounced |= s.wolf.state() == Wolf.State.POUNCE;
+        }
+        return pounced;
+    }
+
+    /** Runs the script and kills the wolf {@code after} frames into its first jump bite; true when it died, its body then checked. */
+    private boolean killedInAJumpBite(Script s, int after) {
+        int pounce = -1;
+        while (s.frame < SECOND * 12 && !s.level.player.isGotHit() && !s.wolf.isDefeated()) {
+            s.step();
+            if (pounce < 0 && s.wolf.state() == Wolf.State.POUNCE) pounce = s.frame;
+            if (pounce >= 0 && s.frame == pounce + after) s.wolf.collidedWithActor(true);
+        }
+        if (!s.wolf.isDefeated()) return false;
+        settle(s);
+        return true;
     }
 
     /** Killed at any quarter of its jump bite or after it, or anywhere along a route leap, the body comes down to a floor of its route. */
@@ -162,18 +209,12 @@ class WolfFloorTest {
             int killed = 0;
             float from = room.equals("forest-glade") ? GLADE_FROM : RIDGE_FROM;
             for (float x = from; x <= from + SPAN; x += X_STEP / 2)
-                for (int after = 0; after <= 30; after += 6) for (int back : new int[]{24, 60}) {
-                    Script s = new Script(room, x, 18, back);
-                    int pounce = -1;
-                    while (s.frame < SECOND * 12 && !s.level.player.isGotHit() && !s.wolf.isDefeated()) {
-                        s.step();
-                        if (pounce < 0 && s.wolf.state() == Wolf.State.POUNCE) pounce = s.frame;
-                        if (pounce >= 0 && s.frame == pounce + after) s.wolf.collidedWithActor(true);
-                    }
-                    if (!s.wolf.isDefeated()) continue;
-                    killed++;
-                    settle(s);
-                }
+                for (int after = 0; after <= 30; after += 6) for (int back : new int[]{24, 60})
+                    if (killedInAJumpBite(new Script(room, x, 18, back), after)) killed++;
+            float perch = room.equals("forest-glade") ? GLADE_PERCH_FROM : RIDGE_PERCH_FROM;
+            for (float x = perch; x <= perch + PERCH_SPAN; x += PERCH_STEP / 2)
+                for (int after = 0; after <= 30; after += 6) for (int key : new int[]{Input.Keys.A, Input.Keys.D})
+                    if (killedInAJumpBite(new Script(room, x, 12, key, false), after)) killed++;
             assertTrue(killed > 20, room + ": bodies were looked at: " + killed);
         }
         for (int leap = 0; leap < 2; leap++)

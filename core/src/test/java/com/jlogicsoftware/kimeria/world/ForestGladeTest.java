@@ -15,21 +15,21 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The wolf's first room, {@code forest-glade} (#331, D115, D158, D165), through the real map and real Level updates with ordinary controls.
- * World Y grows downward: the floor top is y 304, the trunk (x 3920-3952) and the one-way branch (x 3952-4016) tops y 272, the
+ * World Y grows downward: the floor top is y 304, the trunk (x 3920-3952) and the one-way branch (x 3952-4016) tops y 240 (272 before D167), the
  * exit (x 4448-4464) stands on the floor against the right wall. The wolf spawns at x 4144 (the right end of its range x 3984-4144) facing left; its
  * muzzle is at x 4143 and the hero stands to its left unless a test says otherwise. Hero positions are the frame's x (the 14 px
  * body starts 17 px right of it, D166).
  */
 class ForestGladeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float FLOOR = 304, BRANCH_TOP = 272, TRUNK_LEFT = 3920, TRUNK_RIGHT = 3952;
+    private static final float FLOOR = 304, BRANCH_TOP = 240, TRUNK_LEFT = 3920, TRUNK_RIGHT = 3952;
     private static final int SECOND = 60;
     /** Measured, pinned within 0.1 s: the death at the second thorn root on the mastered pace (the card's retry cost). */
-    private static final float SECOND_ROOT_DEATH_S = 7.23f;
+    private static final float SECOND_ROOT_DEATH_S = 7.67f;
     /** Measured, pinned: the bite on a hop down in front of the wolf (D158). */
     private static final float HOP_DEATH_S = 4.05f;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 7.60f, ASSIST_MASTERED_S = 7.33f, SLOWEST_START_S = 11.75f;
+    private static final float MASTERED_S = 8.08f, ASSIST_MASTERED_S = 7.85f, SLOWEST_START_S = 13.17f;
     /** Commit gaps (px, muzzle to the hero's near edge): at the muzzle and at the edge of its box. */
     private static final float AT_MUZZLE = 1, AT_BOX_EDGE = 71;
 
@@ -129,10 +129,11 @@ class ForestGladeTest {
 
     /**
      * A hero who only walks forward and stops on the branch for 0 to 8 s (D165: before it, 17 of the 41 pauses up to 4 s stomped
-     * the wolf for free). Without the assist 28 of those 41 and 27 of the 40 longer ones are bitten; with it 13 and 4.
+     * the wolf for free). Without the assist 35 of those 41 and 28 of the 40 longer ones are bitten; with it 8 and 14 (28, 27, 13
+     * and 4 before D167 raised the branch to 64 px).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheBranchStompsItOnlyInItsRecoveryAndIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{28, 13, 27, 13}, {13, 28, 4, 36}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{35, 6, 28, 12}, {8, 33, 14, 26}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-glade", ForestGladeRoute::careless, -1), "assist " + (assist == 1));

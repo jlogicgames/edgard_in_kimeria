@@ -195,6 +195,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     public final Vector2 velocity = new Vector2();
     private boolean onGround = false;
+    /** True from the frame a ceiling stops his head until he stands again (D167). */
+    private boolean headBumped = false;
     private boolean inQuickSand = false;
     private Escalator currentEscalator;
     private Ladder ladder;
@@ -545,7 +547,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     private void stepOffLadder(float surfaceY) {
         position.y = surfaceY - hitbox.height - hitbox.offsetY;
-        onGround = true;
+        setOnGround(true);
         releaseLadder();
     }
 
@@ -1162,6 +1164,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     }
 
     private void playerJump(float dt) {
+        headBumped = false;
         if (game.playSounds()) game.playSound("jump");
         if (ladder != null) {
             // Letting go with a hop: sideways drift comes from the held direction like any airborne jump.
@@ -1205,6 +1208,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (stop > head) {
             position.y = stop - hitbox.offsetY;
             velocity.y = 0;
+            bumpedHead();
         }
     }
 
@@ -1494,6 +1498,17 @@ public class Player extends Actor<Player.State> implements CollideBody {
     @Override
     public void setOnGround(boolean value) {
         onGround = value;
+        if (value) headBumped = false;
+    }
+
+    @Override
+    public void bumpedHead() {
+        headBumped = true;
+    }
+
+    @Override
+    public boolean catchesUpToPlatforms() {
+        return !headBumped;
     }
 
     @Override

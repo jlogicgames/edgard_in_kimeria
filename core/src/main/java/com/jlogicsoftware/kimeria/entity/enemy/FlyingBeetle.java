@@ -58,8 +58,11 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
     private static final float PATROL_BEAT_SECONDS = .08f, CHASE_BEAT_SECONDS = .05f;
     /** The body is drawn this many px lower on the wing-up frame (the hitbox stays). */
     private static final float BOB_PX = 1;
-    /** Hearing: the hero's centre within this many px either side, in a band from the body's top this far down. */
-    public static final float HEAR_RADIUS = 96, HEAR_BAND = 96;
+    /**
+     * Hearing: the hero's centre within this many px either side, in a band from the body's top this far down. The band grew 96 to
+     * 112 px with the platforms (D167): over a ledge 64 px up it flies 16 px higher, and it must still hear a hero on the floor.
+     */
+    public static final float HEAR_RADIUS = 96, HEAR_BAND = 112;
     /** It loses the hero beyond this distance, or after this long out of the band. */
     public static final float LOSE_RADIUS = 144, LOSE_SECONDS = 1f;
     /** It commits with the hero's centre this close either side: no dive lands further from its range end. */

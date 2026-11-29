@@ -198,9 +198,9 @@ class FallingPlatformFloorTest {
 
     private static final float FLOOR1 = 304, STEP1 = 288;
     private static final float[] DX = {-8, 0, 8};
+    // Measured at mount (the logs since D167 at x 80, 112, 144 and 176): 80 and 112 are clear of the step block (x 160-208),
+    // 144 and 176 are over it; mounted 16 px left of log 144 the body is still short of the block.
     private static final float[] ALL_FLOOR = {FLOOR1, FLOOR1, FLOOR1}, ALL_STEP = {STEP1, STEP1, STEP1};
-    // Measured at mount: 96 is clear of the step block; 128 reaches it with the body at +8; 160 is over it; 192 leaves it behind from +0.
-    private static final float[] X128 = {FLOOR1, FLOOR1, STEP1}, X160 = ALL_STEP, X192 = {STEP1, FLOOR1, FLOOR1};
     private static final int RIGHT = Input.Keys.D, LEFT = Input.Keys.A, NONE = 0;
 
     /** One run per mount offset (hero 8 px left of, at, and 8 px right of the platform's left edge). */
@@ -208,15 +208,19 @@ class FallingPlatformFloorTest {
         for (int i = 0; i < DX.length; i++) ride(name + " mounted at +" + DX[i], make, px, py, DX[i], key, floors[i]);
     }
 
-        @Test void forest1_96_Right() { rideAll("forest-1 (96,256)", this::forest1, 96, 256, ALL_FLOOR, RIGHT); }
-    @Test void forest1_96_Left() { rideAll("forest-1 (96,256)", this::forest1, 96, 256, ALL_FLOOR, LEFT); }
-    @Test void forest1_128_Right() { rideAll("forest-1 (128,256)", this::forest1, 128, 256, X128, RIGHT); }
-    @Test void forest1_128_Left() { rideAll("forest-1 (128,256)", this::forest1, 128, 256, X128, LEFT); }
-    @Test void forest1_128_NoInput() { rideAll("forest-1 (128,256)", this::forest1, 128, 256, X128, NONE); }
-    @Test void forest1_160_Right() { rideAll("forest-1 (160,256)", this::forest1, 160, 256, X160, RIGHT); }
-    @Test void forest1_160_Left() { rideAll("forest-1 (160,256)", this::forest1, 160, 256, X160, LEFT); }
-    @Test void forest1_192_Right() { rideAll("forest-1 (192,240)", this::forest1, 192, 240, X192, RIGHT); }
-    @Test void forest1_192_Left() { rideAll("forest-1 (192,240)", this::forest1, 192, 240, X192, LEFT); }
+    @Test void forest1_80_Right() { rideAll("forest-1 (80,240)", this::forest1, 80, 240, ALL_FLOOR, RIGHT); }
+    @Test void forest1_80_Left() { rideAll("forest-1 (80,240)", this::forest1, 80, 240, ALL_FLOOR, LEFT); }
+    @Test void forest1_112_Right() { rideAll("forest-1 (112,240)", this::forest1, 112, 240, ALL_FLOOR, RIGHT); }
+    @Test void forest1_112_Left() { rideAll("forest-1 (112,240)", this::forest1, 112, 240, ALL_FLOOR, LEFT); }
+    @Test void forest1_112_NoInput() { rideAll("forest-1 (112,240)", this::forest1, 112, 240, ALL_FLOOR, NONE); }
+    @Test void forest1_144_Right() { rideAll("forest-1 (144,224)", this::forest1, 144, 224, ALL_STEP, RIGHT); }
+    @Test void forest1_144_Left() { rideAll("forest-1 (144,224)", this::forest1, 144, 224, ALL_STEP, LEFT); }
+    @Test void forest1_176_Right() { rideAll("forest-1 (176,224)", this::forest1, 176, 224, ALL_STEP, RIGHT); }
+    @Test void forest1_176_Left() { rideAll("forest-1 (176,224)", this::forest1, 176, 224, ALL_STEP, LEFT); }
+    /** The log over the step block's left edge, mounted short of it: the floor under him, the block one step to the right. */
+    @Test void forest1_144_ShortOfTheStepEveryKey() {
+        for (int key : new int[]{RIGHT, LEFT, NONE}) ride("forest-1 (144,224) mounted at -16", this::forest1, 144, 224, -16, key, FLOOR1);
+    }
     @Test void forest2_Right() { rideAll("forest-2 (1568,224)", this::forest2, 1568, 224, ALL_FLOOR, RIGHT); }
     @Test void forest2_Left() { rideAll("forest-2 (1568,224)", this::forest2, 1568, 224, ALL_FLOOR, LEFT); }
 

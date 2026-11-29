@@ -15,7 +15,7 @@ final class ForestGladeRoute extends WolfPerchRoute {
     /** Where the second thorn root (x 4376-4392) is jumped (hero frame x: the body's right edge is 31 px on, 40 px short of the footprint). */
     static final float ROOT2_JUMP = 4306f;
     /** The tops of the trunk and the branch. */
-    static final float BRANCH_TOP = 272f;
+    static final float BRANCH_TOP = 240f;
     private static final float BRANCH_FROM = 3952f;
 
     private final boolean jumpsSecondRoot;

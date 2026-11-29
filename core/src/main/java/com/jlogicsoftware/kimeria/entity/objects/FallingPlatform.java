@@ -218,8 +218,8 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
 
     // ---- Tree branches (#349, D80): the two load checks of a rotten branch, mirrored in tools/check_tiled_links.py ----
 
-    /** A support may be at most this much higher than the one the hero jumps from (a jump rises about 77 px, D166; this check stays at its D80 value, the stricter side). */
-    public static final float BRANCH_JUMP_RISE = 48f;
+    /** A support may be at most this much higher than the one the hero jumps from: a one-way platform 64 px above the floor, which leaves a 48 px passage under it (D167), within his 77 px jump (D166). */
+    public static final float BRANCH_JUMP_RISE = 64f;
     /** The widest horizontal gap between two supports that the check lets a jump or a drop cross. */
     public static final float BRANCH_JUMP_GAP = 32f;
     /** How far beside a rotten branch a one-way platform must stay (a hero standing on its end overhangs it). */

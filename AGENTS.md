@@ -94,6 +94,13 @@ first meeting is a safe pocket among known beats (among the first two beats or a
 object within 96 px), recorded under `First meeting` with its `pocket at x N` and pinned by a method of `FirstMeetingPocketTest` (hero
 there, never hit, the element seen acting), never a room of its own. A skill (a branch climb) never acts: its pocket shows the whole first obstacle in view while no lethal object in the room stirs (`skillPocket`, D109). A lesson outside the tutorial needs its own decision. `RoomCardsTest` checks it, and no shipped room is exempt: the rooms that were below it before D105 were all reworked (#500).
 
+## Passages are at least 48 px (D167)
+
+Every walkable passage is at least 48 px high, one-way and moving platforms included: a one-way platform over a floor stands
+64 px up or more, stacked supports 64 px apart, and a moving one rests flush on the surface at its lower stop or leaves 48 px
+(`docs/ROOMS.md`, "Walkable passages are at least 48 px"). `check_tiled_links.py` (`check_passages`) fails a lower one. A
+monster that must see a hero on a perch has an 80 px sight band.
+
 ## Git in this repo
 
 - GitHub account: every write to this repository (push, pull request, issue, comment) is made as **`a-merezany`** and no other

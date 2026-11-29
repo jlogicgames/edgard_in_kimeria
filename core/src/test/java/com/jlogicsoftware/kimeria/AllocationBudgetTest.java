@@ -1509,7 +1509,8 @@ class AllocationBudgetTest {
     private static final int BAY_CYCLE_FRAMES = 360, BAY_SEEN_FRAME = 5, BAY_STEPS = 40, BAY_KILL_FRAME = 340;
     /** wolf-long's floor line and the height of the wolf's body. */
     private static final float BAY_FLOOR = 320, BAY_BODY_HIGH = 18;
-    private static final float BAY_PERCH_AWAY = 120, BAY_PERCH_UP = 40, BAY_DROP_UP = 30, BAY_DROP_VX = 100, BAY_DROP_VY = 60, BAY_STOMP_VY = 200;
+    /** The hero's frame this far above the floor-standing one: on the perch, then dropping within the wolf's 30 px strike height (D167). */
+    private static final float BAY_PERCH_AWAY = 120, BAY_PERCH_UP = 40, BAY_DROP_UP = 28, BAY_DROP_VX = 100, BAY_DROP_VY = 60, BAY_STOMP_VY = 200;
 
     /**
      * Wolves in turn at a perched hero (D165) in the real {@code Level} of wolf-long.tmx: each notices him, comes up and bays, steps

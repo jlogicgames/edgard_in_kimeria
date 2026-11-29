@@ -31,6 +31,19 @@ public interface CollideBody extends GravityBody {
 
     void setCurrentEscalator(Escalator escalator);
 
+    /** Called when a rising body's head is stopped by the underside of a solid. */
+    default void bumpedHead() {
+    }
+
+    /**
+     * False while a body that hit its head is still in the air: the one-way catch-up margin ({@link CollisionUtils}) is for a
+     * rider whose platform sinks from under him. Under a 48 px roof (D167) a jump from a platform stops about 20 px up, at rest,
+     * and the margin put him back on the platform in one frame; he falls back instead.
+     */
+    default boolean catchesUpToPlatforms() {
+        return true;
+    }
+
     /** Called when a falling platform hits the actor while it's already falling (Player only). */
     default void collidedWithFallingPlatform() {
     }
@@ -185,7 +198,10 @@ public interface CollideBody extends GravityBody {
         }
         if (!byTop) {
             position().y = bottomExit;
-            if (vy < 0) velocity().y = 0;
+            if (vy < 0) {
+                velocity().y = 0;
+                bumpedHead();
+            }
             return false;
         }
         position().y = block.getY() - hitbox().height - hitbox().offsetY;

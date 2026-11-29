@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ForestFissureTest {
     private static final float STEP = 1f / 60f;
     private static final int FISSURE_ROOM = 2;
-    private static final float FLOOR = 304f, OFFSET_STEP = 0.05f, CYCLE = 3.5f;
+    private static final float FLOOR = 304f, OFFSET_STEP = 0.05f, CYCLE = 3.5f, BRANCH_COLUMN = 112f;
     private static final int ROUTE_LIMIT_FRAMES = 60 * 30;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -65,7 +65,8 @@ class ForestFissureTest {
         Rectangle column = new Rectangle();
         for (EmberFissure f : fissures) {
             assertEquals(FLOOR, f.floorY(), 0.01f, "each stands on the floor line (the SpawnPoints layer is drawn 16 px up)");
-            assertEquals(EmberFissure.DEFAULT_HEIGHT, f.columnHeight(), 0.01f, "nothing solid cuts either column");
+            // The branch fissure's column is 112 px since D167: the branch and the ledge stand 16 px higher, and it still reaches the ledge.
+            assertEquals(f == branch ? BRANCH_COLUMN : EmberFissure.DEFAULT_HEIGHT, f.columnHeight(), 0.01f, "nothing solid cuts either column");
             assertEquals(EmberFissure.DEFAULT_PERIOD_SECONDS, f.period(), 0.001f);
         }
         branch.columnInto(column);

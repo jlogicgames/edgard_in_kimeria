@@ -15,19 +15,19 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@code forest-walls} after the wall jump (#545, D116), through the real map and real Level updates with ordinary controls: the
  * way over the two walls is the tree in front of the first wall and a leap from its top branch, and the way out of the gap
- * between the walls is the second tree. World Y grows downward: the floor top is y 304, wall 1 (x 864-880) top y 176 (80 px over
- * the first branch, out of its 77 px jump, #705), wall 2 (x 960-976) top y 208. Positions are the body's centre x and feet y.
+ * between the walls is the second tree. World Y grows downward: the floor top is y 304, wall 1 (x 864-880) top y 128 (80 px over
+ * the second branch, out of its 77 px jump, #705; 144 before D167), wall 2 (x 960-976) top y 192. Positions are the body's centre x and feet y.
  */
 class ForestWallsTest {
-    private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, WALL2_TOP = 208, A3_TOP = 160;
+    private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, WALL2_TOP = 192, A3_TOP = 144;
     /** The strip of A3's top (body centre x) from which the leap lands on the second wall's top, measured (the card). */
     private static final float LEAP_FROM_MIN = 826, LEAP_FROM_MAX = 851;
     /** Wall 1: its left face and its top (16 px over the top branch since the D166 review, 32 px under it before). */
-    private static final float WALL1_X = 864, WALL1_TOP = 144;
+    private static final float WALL1_X = 864, WALL1_TOP = 128;
     /** A late take-off from the top branch (body centre x): it overshoots the second wall and lands in the YellowMob's range. */
     private static final float LATE_LEAP = 857;
     /** Pinned: that leap's death for a hero who does not swing (3.90 s with the old wall, from a take-off at x 857 that came down on the bite). */
-    private static final float LATE_LEAP_DEATH_S = 3.73f;
+    private static final float LATE_LEAP_DEATH_S = 3.47f;
     private float redMobAt;
     /** How each mob died in the last drive: its class name to {@code stomp} (the bounce, the hero in the air) or {@code sword}. */
     private final java.util.Map<String, String> killedBy = new java.util.HashMap<>();
@@ -91,8 +91,8 @@ class ForestWallsTest {
         float seconds = drive(new ForestWallsRoute(false), level, out);
         System.out.printf("walls mastered route: %.2f s%n", seconds);
         assertTrue(seconds > 0 && seconds <= 20, "reached the exit alive within D19's 20 s: " + seconds);
-        assertEquals(5.52f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
-        assertEquals(4.62f, redMobAt, .1f, "the RedMob's place (x 1136) is passed this far into the route");
+        assertEquals(5.28f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
+        assertEquals(4.35f, redMobAt, .1f, "the RedMob's place (x 1136) is passed this far into the route");
         assertEquals(java.util.Map.of("YellowMob", "stomp", "RedMob", "stomp"), killedBy, "what kills each mob on the route");
         assertTrue(out[1], "the leap lands on the second wall's top, on the Bat");
     }
@@ -116,8 +116,8 @@ class ForestWallsTest {
         return "none";
     }
 
-    /** Tree A's second branch (A2, x 792-824) and its top since the D166 review (208 before): 80 px under wall 1's top. */
-    private static final float A2_X = 792, A2_TOP = 224;
+    /** Tree A's second branch (A2, x 792-824) and its top: 80 px under wall 1's top (D166 review; the climb rose 16 px with D167). */
+    private static final float A2_X = 792, A2_TOP = 208;
 
     /**
      * D166 review: the top branch is required. From anywhere on the second branch, a standing or running jump at any frame, early or
@@ -167,7 +167,7 @@ class ForestWallsTest {
     }
 
     /**
-     * Since the review of D166 wall 1's top (y 144) stands 16 px over the top branch, so a walker on the branch stops at the wall's
+     * Since the review of D166 wall 1's top (y 128 since D167, 144 before) stands 16 px over the top branch, so a walker on the branch stops at the wall's
      * face (a take-off from there, x 857, is the latest); one who walks off the wall's top drops into the gap (and climbs out by the
      * second tree, below), and the latest leap from the branch overshoots the second wall on to the floor in the YellowMob's range.
      */

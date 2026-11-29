@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest1CombatTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 2112, ROOM_END = 2880, START_X = 2208, FLOOR = 304, DECK = 192, TUNNEL_CEILING = 272;
+    private static final float ROOM_X = 2112, ROOM_END = 2880, START_X = 2208, FLOOR = 304, DECK = 192, TUNNEL_CEILING = 256;
     private static final float LEVER_X = 2240, LADDER_X = 2288, LADDER_CENTRE = 2296, CHECKPOINT_X = 2800, REFILL_X = 2640, SLAB_END = 2704;
     private static final float ROOF_LEFT = 2304, ROOF_RIGHT = 2560;
     /** The guard's art x (its body is x + 6 .. x + 26); it never moves (range 0). The puffball (16 x 16 at x 2375) casts a cloud x 2373-2393. */
@@ -306,8 +306,51 @@ class Forest1CombatTest {
             if (body.x + body.width > ROOF_LEFT && body.x < ROOF_RIGHT)
                 assertTrue(body.y >= TUNNEL_CEILING - 0.01f, "the hero cannot rise above the guard's top inside the tunnel: " + body);
         }
-        assertFalse(theMob.isDefeated(), "no stomp is possible under a 32 px ceiling");
+        assertFalse(theMob.isDefeated(), "no stomp is possible under a 48 px ceiling");
         assertTrue(maxX < GUARD_X + 6, "a jumping hero never gets past the guard: " + maxX);
+    }
+
+    /**
+     * D167: the 48 px passage opens no way over the guard or the cloud. Standing or running jumps from under the roof, at several
+     * moments and at every frame rate the game steps at, never carry a living hero past the guard, never stomp it, and never cross
+     * the cloud while it is out.
+     */
+    @Test void noJumpInTheTunnelPassesTheGuardStompsItOrClearsTheCloud() {
+        int jumps = 0;
+        for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f, .05f}) {
+            for (float cx = ROOF_LEFT + 8; cx <= GUARD_X; cx += 4)
+                for (float jumpAt = 0; jumpAt <= .4f; jumpAt += .05f) {
+                    Level level = room(0);
+                    level.objects.remove(puff(level)); // the guard alone
+                    putHero(level, cx, 256);
+                    settle(level, 1);
+                    boolean jumped = false;
+                    for (float t = 0; t < 1.5f && !dead(level); t += dt) {
+                        held.clear(); held.add(Input.Keys.D);
+                        if (!jumped && t >= jumpAt) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; jumps++; }
+                        level.update(dt); pressed.clear();
+                        assertFalse(theMob.isDefeated(), "stomped from " + cx + " (jump " + jumpAt + ", step " + dt + ")");
+                        if (!dead(level)) assertTrue(level.player.hitboxBounds().x < theMob.hitboxBounds().x + theMob.hitboxBounds().width,
+                            "past the guard from " + cx + " (jump " + jumpAt + ", step " + dt + "): " + level.player.hitboxBounds());
+                    }
+                }
+            for (float cx = CLOUD_LEFT - 40; cx <= CLOUD_LEFT - 8; cx += 4)
+                for (float jumpAt = 0; jumpAt <= .2f; jumpAt += .025f) {
+                    Level level = room(0);
+                    level.objects.remove(theMob); // the cloud alone
+                    while (puff(level).currentPhase() != Puffball.Phase.CLOUD) frame(level);
+                    putHero(level, cx, 256);
+                    boolean jumped = false;
+                    for (float t = 0; t < .7f && !dead(level); t += dt) {
+                        held.clear(); held.add(Input.Keys.D);
+                        if (!jumped && t >= jumpAt) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; jumps++; }
+                        level.update(dt); pressed.clear();
+                    }
+                    assertTrue(dead(level), "crossed the cloud from " + cx + " (jump " + jumpAt + ", step " + dt + "): " + level.player.hitboxBounds());
+                }
+        }
+        held.clear();
+        assertTrue(jumps > 600, "jumps tried: " + jumps);
     }
 
     @Test void theCloudCoversEveryPlaceFromWhichTheSwordReachesTheGuardAndTheTellIsTheShared0Point8SecondSwell() {

@@ -13,8 +13,11 @@ import static org.junit.jupiter.api.Assertions.*;
 /** D121: a wall is solid and nothing more. In the air, pressing into it does not slow the fall and a jump press does nothing. */
 class WallContactTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    /** forest-walls' first wall (x 912-928, top y 192, floor y 304): the hero's body centre just left of its face, feet at y 214. */
-    private static final float BODY_CENTRE_X = 912 - HeroBody.HALF - .5f, FEET_Y = 214;
+    /**
+     * forest-walls' second wall (x 960-976, top y 192, floor y 304): the hero's body centre just left of its face, feet at y 214.
+     * (Until D167 this named a face at x 912, where no wall had stood since D166 moved the walls.)
+     */
+    private static final float WALL_X = 960, BODY_CENTRE_X = WALL_X - HeroBody.HALF - .5f, FEET_Y = 214;
     private static final int FRAMES = 18;
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -39,7 +42,7 @@ class WallContactTest {
             if (f == 4 || f == 9) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); }
             pressing.update(STEP);
             Rectangle body = pressing.player.hitboxBounds();
-            assertTrue(body.x + body.width >= 912 - 0.5f, "the hero is at the wall's face at frame " + f + ": " + body);
+            assertEquals(WALL_X, body.x + body.width, 0.5f, "the hero is at the wall's face at frame " + f + ": " + body);
             assertFalse(pressing.player.isOnGround(), "still falling at frame " + f);
             assertTrue(pressing.player.velocity().y >= 0, "no upward push at frame " + f + ": " + pressing.player.velocity().y);
             assertEquals(free.player.velocity().y, pressing.player.velocity().y, 1e-3f, "the same fall speed at frame " + f);

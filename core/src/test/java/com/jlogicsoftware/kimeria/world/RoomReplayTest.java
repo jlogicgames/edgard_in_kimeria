@@ -198,12 +198,12 @@ class RoomReplayTest {
     private float legHoldArrival = -1;
     private static final float[] ENTRY_JUMPS = {80, 225, 540}, WALLS_JUMPS = {}, ROOST_JUMPS = {4554};
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 5.03f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 6.38f, WALLS_S = 5.52f, FISSURE_S = 8.97f, GLADE_S = 7.60f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.63f, CANOPY_S = 8.20f;
+    static final float TRAPS_S = 5.03f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 6.38f, WALLS_S = 5.28f, FISSURE_S = 8.97f, GLADE_S = 8.08f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.70f, CANOPY_S = 8.20f;
     private static final float PIN_MARGIN = 0.1f;
     /** #327: the fissure room on a collection return, the beetle gone (8.08 s before the exit moved 16 px right). */
     private static final float FISSURE_RETURN_S = 7.88f;
     /** #331: the glade on a collection return, the wolf gone with its body (D101). */
-    private static final float GLADE_RETURN_S = 5.77f;
+    private static final float GLADE_RETURN_S = 5.92f;
     /** #645: the hollow on a collection return, its swarms gone. */
     private static final float HOLLOW_RETURN_S = 4.98f;
     /** #525: the ridge on a collection return, the wolf gone with its body. */

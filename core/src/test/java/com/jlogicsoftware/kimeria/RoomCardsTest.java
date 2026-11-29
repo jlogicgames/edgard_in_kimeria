@@ -907,7 +907,7 @@ class RoomCardsTest {
     @Test void onTheShippedMapsOnlyTheSupportsOverAFloorCarryNoDeath() {
         Map<Integer, Boolean> expected = new HashMap<>();
         expected.put(37, false);                                          // the rotten log over the pit (forest-1-traps)
-        for (int id : new int[]{21, 22, 23, 24, 58, 85, 86, 87, 88, 89}) expected.put(id, true); // the escalator's platforms, the shelf's, the rotten column
+        for (int id : new int[]{21, 22, 23, 24, 58, 85, 86, 87}) expected.put(id, true); // the escalator's platforms, the shelf's, the rotten column
         Set<Integer> seen = new HashSet<>();
         for (Room room : shippedRooms()) for (Placed p : room.placed())
             if (room.name().startsWith("forest-1") && p.key().startsWith("FallingPlatform") && expected.containsKey(p.id())) {
