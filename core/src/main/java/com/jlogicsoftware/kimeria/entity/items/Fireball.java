@@ -34,6 +34,8 @@ public final class Fireball extends Entity {
     private float life = LIFETIME_SECONDS;
     /** Pixels flown since the last trail step. */
     private float trailDistance;
+    /** False until its first update: the step on the frame it is cast (#503), when it also meets a bite's jaws (D166). */
+    private boolean flown;
     public Fireball(Level level, float x, float y, boolean right) {
         super(x, y, BODY_SIZE, BODY_SIZE);
         this.level = level;
@@ -44,6 +46,8 @@ public final class Fireball extends Entity {
         // #503, D93: a ball in flight when the hero can no longer fight is seen and heard going out, like one that burns out.
         if (!level.player.canFight()) { level.fireballFx().fizzle(centerX(), centerY()); level.fireballFizzle(true); removeFromParent(); return; }
         if ((life -= dt) <= 0) { level.fireballFx().fizzle(centerX(), centerY()); level.fireballFizzle(true); removeFromParent(); return; }
+        boolean castFrame = !flown;
+        flown = true;
         int steps = ProjectileStep.count(dt);
         float direction = Math.signum(speed);
         for (int i = 0; i < steps && !removed; i++) {
@@ -61,7 +65,7 @@ public final class Fireball extends Entity {
             for (int o = 0; o < level.objects.size(); o++) if (level.objects.get(o) instanceof Breakable gob
                 && gob.isBreakable() && gob.breakableInto(trapBox).overlaps(bounds)) gob.breakApart(true);
             for (int o = 0; o < level.objects.size(); o++) if (level.objects.get(o) instanceof Enemy<?> enemy
-                && !enemy.isDefeated() && enemy.hitboxOverlaps(bounds)) {
+                && !enemy.isDefeated() && (enemy.hitboxOverlaps(bounds) || castFrame && enemy.strikeOverlaps(bounds))) {
                 // A boss in its orange counter sequence (or abandoned) rejects the hit: the ball still bursts, lightly, as on a
                 // wall or a mob. Read before the hit, since a landed hit itself starts that sequence.
                 boolean heavy = enemy instanceof Boss boss && !boss.rejectsHits() && !boss.isAbandoned();

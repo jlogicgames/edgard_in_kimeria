@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Entity;
@@ -190,7 +191,7 @@ class FirstMeetingPocketTest {
      * the map's object: {@code {reach, clear}}; the band is the cloud (fungus), the swept log (deadfall) or the blast (stump, root).
      */
     private float[] tripAndStandMeasure(Level level, Entity trap, float pocketX) {
-        float bodyLeft = pocketX - 5.5f, bodyRight = pocketX + 5.5f, triggerLeft, triggerRight, bandLeft, bandRight;
+        float bodyLeft = pocketX - HeroBody.HALF, bodyRight = pocketX + HeroBody.HALF, triggerLeft, triggerRight, bandLeft, bandRight;
         if (trap instanceof FalseHoneyFungus f) {
             Rectangle zone = f.triggerZone(), band = f.cloudBounds();
             triggerLeft = zone.x; triggerRight = zone.x + zone.width; bandLeft = band.x; bandRight = band.x + band.width;
@@ -275,11 +276,11 @@ class FirstMeetingPocketTest {
     /** Behind the log (x 3728-3760) inside the RedMob's range: it notices him, runs and is stopped by the log, its whip short of him (D105). */
     @Test void forest1MobTheRedMob() { pocket("forest-1", "forest-1-mob", "redmob", RedMob.class, 3716, "RUN"); }
     /**
-     * On the trip vine (x 5112-5128): he trips it and stands, 54 px short of the swing band (x 5182-5282), and sees the log slip and
+     * On the trip vine (x 5092-5108): he trips it and stands, 75 px short of the swing band (x 5182-5282), and sees the log slip and
      * swing past. Only for a touch trap whose trigger lies outside its lethal band, measured by {@link #tripAndStand} (D88, D105, D109); the
      * stump, the root and the Bomb, whose trigger lies inside their blast, fail it and have no such pocket.
      */
-    @Test void forest1DeadfallTheDeadfall() { tripAndStand("forest-1", "forest-1-deadfall", DeadfallTrap.class, 5120); pocket("forest-1", "forest-1-deadfall", "deadfall", DeadfallTrap.class, 5120, "SWING"); }
+    @Test void forest1DeadfallTheDeadfall() { tripAndStand("forest-1", "forest-1-deadfall", DeadfallTrap.class, 5100); pocket("forest-1", "forest-1-deadfall", "deadfall", DeadfallTrap.class, 5100, "SWING"); }
     /** Between the falling platforms (x 96-224) and the first escalator's patrol (x 256-384): the platform is seen running (D105, D107). */
     @Test void forest1EscalatorsTheEscalator() { pocket("forest-1", "forest-1-escalators", "running-platform", Escalator.class, 240, MOVES); }
     /** Between the entrance and the cloud (x 766-786): the cloud is out at the entry and sinks, then swells (D110, #500); the RedMob (span x 896-1008) is far off and never wakes. */
@@ -293,11 +294,11 @@ class FirstMeetingPocketTest {
     /** Behind the cover (x 112-144) inside the YellowMob's range: it wakes, runs at him and is stopped by the cover (D105). */
     @Test void forestEntryTheYellowMob() { pocket("forest-2", "forest-entry", "yellowmob", YellowMob.class, 100, "RUN"); }
     /** D128: the leg-hold's pocket is on the floor after the stair, in the zone and 16 px clear of the teeth; it rattles, snaps empty and shuts (#561). */
-    @Test void forestEntryTheLegHold() { tripAndStand("forest-2", "forest-entry", LegHold.class, 478); pocket("forest-2", "forest-entry", "leg-hold", LegHold.class, 478, "SNAP"); }
+    @Test void forestEntryTheLegHold() { tripAndStand("forest-2", "forest-entry", LegHold.class, 476); pocket("forest-2", "forest-entry", "leg-hold", LegHold.class, 476, "SNAP"); }
     /** In the trigger zone (from x 1608), 26 px short of the cloud: it swells and bursts in front of him and is spent (D105). */
     @Test void forestCanopyTheFalseFungus() { tripAndStand("forest-2", "forest-canopy", FalseHoneyFungus.class, 1640); pocket("forest-2", "forest-canopy", "false-honey-fungus", FalseHoneyFungus.class, 1640, "BURST"); }
     /** 20 px short of the tip's sweep: the vine is seen swinging at him and back, never reaching (D46). */
-    @Test void forestCanopyTheThornVine() { pocket("forest-2", "forest-canopy", "thorn-vine", ThornVine.class, 1848, "SWING_LEFT"); }
+    @Test void forestCanopyTheThornVine() { pocket("forest-2", "forest-canopy", "thorn-vine", ThornVine.class, 1898, "SWING_LEFT"); }
     /**
      * Under the one-way ledge (x 4800-4864) the beetle's line crosses: it hears him, notices, flies up over the ledge and hangs
      * above him, and cannot commit, because the ledge cuts the line of its dive (D145, D146, #330).
@@ -328,11 +329,11 @@ class FirstMeetingPocketTest {
     }
 
     /**
-     * The wolf's develop (#525, D158, D165): on the one-way ledge (x 6144-6208, 32 px above the floor), the hero watches it leap the
+     * The wolf's develop (#525, D158, D165): on the one-way ledge (x 6176-6240, 32 px above the floor), the hero watches it leap the
      * step and the trench, notice him, leap down, stand back and bay; it never commits and nothing starts at him.
      */
     @Test void forestRidgeTheWolfLeaps() {
-        Set<String> seen = pocket("forest-2", "forest-ridge", "wolf", Wolf.class, 6184, 272, "LEAP");
+        Set<String> seen = pocket("forest-2", "forest-ridge", "wolf", Wolf.class, 6208, 272, "LEAP");
         for (Wolf.State never : new Wolf.State[]{Wolf.State.WINDUP, Wolf.State.LUNGE, Wolf.State.BITE, Wolf.State.READ, Wolf.State.POUNCE_COIL, Wolf.State.POUNCE})
             assertFalse(seen.contains(never.name()), "a hero standing on the ledge is not attacked: it showed " + seen);
         for (Wolf.State shown : new Wolf.State[]{Wolf.State.LEAP_COIL, Wolf.State.NOTICE, Wolf.State.BAY})

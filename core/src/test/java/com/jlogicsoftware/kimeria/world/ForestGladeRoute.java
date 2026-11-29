@@ -10,10 +10,10 @@ import com.badlogic.gdx.math.Rectangle;
  * {@code RoomReplayTest} (D19 time). World Y grows downward.
  */
 final class ForestGladeRoute extends WolfPerchRoute {
-    /** Hero frame x (the body's left edge is 18 px right of it) of the two ground take-offs: the thorn root, the trunk. */
+    /** Hero frame x (the body's left edge is 17 px right of it, D166) of the two ground take-offs: the thorn root, the trunk. */
     static final float ROOT_JUMP = 3750f, TRUNK_JUMP = 3880f;
-    /** Where the second thorn root (x 4360-4376) is jumped (hero frame x: the body's right edge 29 px on is 7 to 63 px short of the column). */
-    static final float ROOT2_JUMP = 4290f;
+    /** Where the second thorn root (x 4376-4392) is jumped (hero frame x: the body's right edge is 31 px on, 40 px short of the footprint). */
+    static final float ROOT2_JUMP = 4306f;
     /** The tops of the trunk and the branch. */
     static final float BRANCH_TOP = 272f;
     private static final float BRANCH_FROM = 3952f;

@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
@@ -18,11 +19,12 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The forest snail (#329, D106), driven headlessly through real Level updates with ordinary keyboard controls.
  *
- * <p>Fixture snail-test.tmx: room 640 wide, floor y 320, hero enters at x 32 (body x 50..61); the snail spawns at x 320 facing
- * left (body x 321..340), offNeg 3 and offPos 4, so its {@code position.x} stays in 272..384; a resting stone at x 96. Facing
- * left at its spawn its mouth is at x 321 and its firing line runs left to x 145, a band at y 311..315 (the gob's core centred
- * 7 px above the floor); its sight runs from x 321 to x 145, from y 272 to the floor. snail-wall.tmx adds a block at x 180..196,
- * y 288..320, which cuts both. The hero's body is 11x22, its right edge at {@code place}'s argument.
+ * <p>Fixture snail-test.tmx: room 768 wide (640 until D166 grew the snail's reach to 227 px), floor y 320, hero enters at x 704
+ * (body x 721..735, clear of both lines); the snail spawns at x 320 facing left (body x 321..340), offNeg 3 and offPos 4, so its
+ * {@code position.x} stays in 272..384; a resting stone at x 96. Facing left at its spawn its mouth is at x 321 and its firing
+ * line runs left to x 94, a band at y 311..315 (the gob's core centred 7 px above the floor); its sight runs from x 321 to x 94,
+ * from y 272 to the floor. snail-wall.tmx adds a block at x 180..196, y 288..320, which cuts both. The hero's body is 14x28 (D166),
+ * its right edge at {@code place}'s argument.
  */
 class SnailTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
@@ -48,7 +50,7 @@ class SnailTest {
 
     /** Stands the hero (body right edge at {@code right}) on the floor, still, facing {@code right ? right : left}. */
     private void place(Level level, float right, boolean facingRight) {
-        level.player.position.set(right - 29, FLOOR - 48);
+        level.player.position.set(right - HeroBody.RIGHT, FLOOR - 48);
         level.player.velocity().setZero();
         level.player.facingRight = facingRight;
         harness.held.clear();
@@ -58,7 +60,7 @@ class SnailTest {
 
     /** Holds the hero with its feet {@code lift} px above the floor, still: a jump's height, frame after frame. */
     private void hold(Level level, float right, float lift) {
-        level.player.position.set(right - 29, FLOOR - 48 - lift);
+        level.player.position.set(right - HeroBody.RIGHT, FLOOR - 48 - lift);
         level.player.velocity().setZero();
     }
 
@@ -177,7 +179,8 @@ class SnailTest {
             assertEquals(FLOOR - Snail.GOB_HEIGHT, s.gobY(), .01f, "at shin height");
             float x = s.gobX();
             frame(level);
-            assertEquals(Snail.GOB_SPEED * STEP, x - s.gobX(), .01f, "straight and level at 120 px/s");
+            assertEquals(Snail.GOB_SPEED * STEP, x - s.gobX(), .01f, "straight and level at 155 px/s");
+            assertTrue(Snail.GOB_SPEED > com.jlogicsoftware.kimeria.entity.player.Player.MOVE_SPEED, "faster than the hero runs: never outrun (D106, D166)");
             until(level, () -> !alive(level), 60);
             assertTrue(harness.sounds.contains("snail_splat"), "it splats on the hero");
             assertFalse(s.gobActive());
@@ -426,7 +429,7 @@ class SnailTest {
         int frames = until(level, () -> s.facingRight, 60);
         assertEquals(Snail.TURN_SECONDS, (frames + 1) * STEP, STEP * 1.5f, "it turns after 0.4 s");
         place(level, FAR_BEHIND);
-        level.player.position.x = 61 - 29;   // far to its left, behind it now and out of its sight
+        level.player.position.x = 61 - HeroBody.RIGHT;   // far to its left, behind it now and out of its sight
         int lost = until(level, () -> s.state() == Snail.State.CRAWL, 180);
         assertEquals(Snail.LOSE_SECONDS, lost * STEP, STEP * 1.5f, "it loses him after 1.5 s");
     }
@@ -451,7 +454,7 @@ class SnailTest {
         Level level = level();
         Snail s = snail(level);
         Rectangle body = s.hitboxBounds();
-        level.player.position.set(body.x + body.width / 2 - 23.5f, body.y - 48 - 20);
+        level.player.position.set(body.x + body.width / 2 - HeroBody.CENTRE, body.y - 48 - 20);
         level.player.velocity().setZero();
         boolean bounced = false;
         for (int f = 0; f < 60 && !s.isDefeated(); f++) { frame(level); bounced |= level.player.velocity.y < 0; }
@@ -543,18 +546,18 @@ class SnailTest {
     }
 
     @Test void aFallingGobThatMeetsAWallSplatsOnTheWall() {
-        Level level = harness.roomOf("snail-drop-wall", 0);   // a block at x 120..136, just past the line's end (x 145)
+        Level level = harness.roomOf("snail-drop-wall", 0);   // a block at x 70..86, just past the line's end (x 94)
         Snail s = snail(level);
         place(level, AHEAD);
         until(level, s::gobActive, 60 * 2);
         while (s.gobActive()) { hold(level, AHEAD, 12); frame(level); }
-        assertEquals(136 + Snail.GOB_CORE / 2, s.gobX(), 3, "it ends on the block's face");
+        assertEquals(86 + Snail.GOB_CORE / 2, s.gobX(), 3, "it ends on the block's face");
         assertTrue(s.gobY() < FLOOR - Snail.GOB_CORE, "in the air, on the wall, not on the floor: " + s.gobY());
     }
 
     @Test void aGobThatFallsOutOfTheRoomStillSplatsSeenAndHeard() {
-        Level level = harness.roomOf("snail-pit", 0);   // a pit x 64..200 just past the line's end: no load check made this one
-        Snail s = new Snail(harness.assets(), harness.game(), 320, FLOOR - 16, 24, 16, 0, 0);
+        Level level = harness.roomOf("snail-pit", 0);   // a pit x 64..200 just past the line's end (x 134): no load check made this one
+        Snail s = new Snail(harness.assets(), harness.game(), 360, FLOOR - 16, 24, 16, 0, 0);
         s.setPlayer(level.player);
         s.setLevel(level);
         level.objects.add(s);

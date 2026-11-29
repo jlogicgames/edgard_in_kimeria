@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * The flying beetle's first room, {@code forest-roost} (#330, D145, D146), through the real map and real Level updates with
  * ordinary controls. World Y grows downward: the floor top is y 304, the one-way ledge (x 4800-4864) top y 256, level with the
  * bottom of the beetle's body on its line, which crosses the ledge: the beetle flies over it, 48 px above its top. The thorn
- * root stands at x 4608, the falling stone at x 5096, the exit at x 5184. Hero positions are the frame's x unless a test says
+ * root stands at x 4612, the falling stone at x 5096, the exit at x 5184. Hero positions are the frame's x unless a test says
  * "centre".
  */
 class ForestRoostTest {
@@ -31,11 +31,11 @@ class ForestRoostTest {
     private static final float CLEAR_RUN = 90;
     private static final int SECOND = 60;
     /** The take-off for the thorn root (the hero's frame x), as in {@code RoomReplayTest.ROOST_JUMPS}. */
-    private static final float ROOT_JUMP = 4550;
+    private static final float ROOT_JUMP = 4554;
     /** Where a hero on the mastered pace who stops walking dies: in the beetle's reach, and under the stone. */
     private static final float STOP_AT_BEETLE = 4870, STOP_AT_STONE = 5076;
     /** Measured, pinned within 0.1 s: the mastered route and the two deaths (the card's times). */
-    private static final float ROUTE_S = 6.43f, BEETLE_DEATH_S = 4.42f, STONE_DEATH_S = 7.0f;
+    private static final float ROUTE_S = 5.17f, BEETLE_DEATH_S = 3.72f, STONE_DEATH_S = 5.95f;
     /** Past one whole patrol to and fro (224 px at 40 px/s each way, 11.2 s), so a start delayed this long meets every phase. */
     private static final int ALL_PHASES = 12 * SECOND;
 
@@ -83,6 +83,16 @@ class ForestRoostTest {
             for (int delay = 5; delay <= ALL_PHASES; delay += 5)
                 assertEquals(ROUTE_S + delay * STEP, run(delay, Float.NaN), .1f, "walked out of every blast, started " + delay + " frames late, assist " + longer);
         }
+    }
+
+    /** #705: at 129 px/s a hero must still be caught by the root he walks into (the zone grew from 64 to 80 px with his speed). */
+    @Test void aWalkerWhoDoesNotJumpTheThornRootIsHit() {
+        Level level = level();
+        h.held.add(Input.Keys.D);
+        for (int f = 0; f < SECOND * 5 && !level.player.isGotHit(); f++) level.update(STEP);
+        assertTrue(level.player.isGotHit(), "walked through the thorn root to " + level.player.position);
+        assertTrue(level.player.position.x < 4684, "hit at the root, not later: " + level.player.position);
+        h.held.clear();
     }
 
     @Test void theBeetleCommitsOnTheMasteredRouteAtEveryPhaseSoItsDiveIsSeen() {

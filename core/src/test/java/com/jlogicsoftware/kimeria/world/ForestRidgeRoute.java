@@ -15,14 +15,14 @@ import java.util.Set;
 final class ForestRidgeRoute extends WolfPerchRoute {
     static final float ROOM_X = 5952, LEDGE_TOP = 272, MOUND_TOP = 288;
     /** The ledge, and the first mound's left edge. */
-    static final float LEDGE_LEFT = 6144, LEDGE_RIGHT = 6208, MOUND_LEFT = 6384;
+    static final float LEDGE_LEFT = 6176, LEDGE_RIGHT = 6240, MOUND_LEFT = 6400;
     /** Take-offs: the first root, the ledge, the thorn tuft, the second root. */
-    private static final float ROOT_JUMP = 54, LEDGE_JUMP = 135, TUFT_JUMP = 590, ROOT2_JUMP = 708;
+    private static final float ROOT_JUMP = 41, LEDGE_JUMP = 133, TUFT_JUMP = 558, ROOT2_JUMP = 697;
     /**
      * The body's front edge, room-relative, from which he jumps up the first mound and out of the trench; each window ends past
      * the face, so a hero who has walked up against it jumps too.
      */
-    private static final float MOUND_FROM = 416, MOUND_TO = 432.5f, TRENCH_FROM = 516, TRENCH_TO = 528.5f;
+    private static final float MOUND_FROM = 432, MOUND_TO = 448.5f, TRENCH_FROM = 516, TRENCH_TO = 528.5f;
 
     private boolean rootJumped, ledgeJumped, tuftJumped, root2Jumped, backing, down;
     /** The back way: frames still to stand on the ledge and then on the floor; {@code floorWait} negative: he goes the front way. */

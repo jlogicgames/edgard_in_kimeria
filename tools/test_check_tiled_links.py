@@ -295,13 +295,13 @@ class FallingTrapLinksTest(unittest.TestCase):
                           f'canopy gid {gid}')
 
     def test_forest_2s_stone_would_float_under_a_canopy_instead_of_its_block(self):
-        """Mutation of the shipped map: the soil block over forest-2's stone (cols 138 to 141, rows 0 to 2) swapped for canopy fails."""
+        """Mutation of the shipped map: the soil block over forest-2's stone (cols 142 to 145, rows 0 to 2) swapped for canopy fails."""
         import re
         text = (links.MAPS / 'forest-2.tmx').read_text(encoding='utf-8')
         match = re.search(r'(<layer [^>]*name="Background"[^>]*>\s*<data encoding="csv">\s*)(.*?)(</data>)', text, re.S)
         rows = [line.rstrip(',').split(',') for line in match.group(2).strip().splitlines()]
         for r in range(3):
-            for c in range(138, 142):
+            for c in range(142, 146):
                 rows[r][c] = '61'
         mutated = text[:match.start(2)] + ',\n'.join(','.join(row) for row in rows) + '\n' + text[match.end(2):]
         import tempfile
@@ -392,7 +392,7 @@ class ExplosiveTrapLinksTest(unittest.TestCase):
 class DeadfallLinksTest(unittest.TestCase):
     """D88: mirror of DeadfallTrap.problem (the bough's size, swing, floor run, free swing and approach, standing places)."""
     FLOOR = '<object id="9" x="0" y="320" width="640" height="48"/>'
-    TRAP = '<object id="3" type="Deadfall" x="288" y="243" width="112" height="24"/>'  # pivot x 336, floor 320
+    TRAP = '<object id="3" type="Deadfall" x="288" y="237" width="112" height="24"/>'  # pivot x 336, floor 320, vine x 196-212
     ROOM = ('<objectgroup name="Rooms"><object name="one" type="Room" x="0" y="0" width="640" height="368"/>'
             '<object name="one" type="RoomStart" x="32" y="272"><point/></object>'
             '<object name="one" type="RoomExit" x="576" y="272" width="32" height="48"/></objectgroup>')
@@ -420,14 +420,14 @@ class DeadfallLinksTest(unittest.TestCase):
         self.assertIn("log's swing", self.deadfall(spawn=wall)[0])
 
     def test_the_entrance_may_not_be_on_the_vine_and_no_standing_place_in_the_band(self):
-        self.assertIn('trip vine under the room entrance', self.deadfall(rooms=self.ROOM.replace('x="32" y="272"', 'x="202" y="272"'))[0])
+        self.assertIn('trip vine under the room entrance', self.deadfall(rooms=self.ROOM.replace('x="32" y="272"', 'x="182" y="272"'))[0])
         self.assertIn('through the room exit', self.deadfall(rooms=self.ROOM.replace('x="576" y="272"', 'x="330" y="272"'))[0])
 
     def test_the_geometry_is_read_from_the_java_class(self):
         self.assertEqual(links.DEADFALL_BOUGH, (112.0, 24.0))
-        self.assertEqual(links.DEADFALL_VINE, (104.0, 120.0, 5.0))
+        self.assertEqual(links.DEADFALL_VINE, (124.0, 140.0, 5.0))
         self.assertEqual(links.DEADFALL_SWEEP_HALF, 68.0)
-        self.assertEqual(links.DEADFALL_BAND, (62.0, 27.0))
+        self.assertEqual(links.DEADFALL_BAND, (62.0, 33.0))
         with self.assertRaises(ValueError):
             links.deadfall_constant('NO_SUCH_CONSTANT')
 
@@ -841,7 +841,7 @@ class MosquitoSwarmLinksTest(unittest.TestCase):
         return check(tmx(swarm, collisions=collisions).replace('<objectgroup name="Spawn', rooms + '<objectgroup name="Spawn', 1))
 
     def test_low_high_and_vertical_lines_pass(self):
-        for swarm in (self.swarm(), self.swarm(y=302), self.swarm(y=278), self.swarm(y=298, neg=3, pos=0, vertical=True)):
+        for swarm in (self.swarm(), self.swarm(y=302), self.swarm(y=272), self.swarm(y=298, neg=3, pos=0, vertical=True)):
             self.assertEqual([], self.run_map(swarm), swarm)
 
     def test_no_free_way_past(self):
@@ -849,7 +849,7 @@ class MosquitoSwarmLinksTest(unittest.TestCase):
         ceiling = self.FLOOR + '<object id="12" x="200" y="220" width="240" height="24"/>'
         self.assertIn('no way past', self.run_map(self.swarm(), collisions=ceiling)[0])
         self.assertEqual([], self.run_map(self.swarm(y=270), collisions=ceiling))
-        self.assertIn('no way past open', self.run_map(self.swarm(y=274, neg=0, pos=0.625, vertical=True))[0])
+        self.assertIn('no way past open', self.run_map(self.swarm(y=268, neg=0, pos=0.625, vertical=True))[0])
 
     def test_numbers_room_solids_standing_places_and_floor(self):
         self.assertIn('offNeg', self.run_map(self.swarm(neg=-1))[0])
@@ -928,3 +928,26 @@ class LegHoldLinksTest(unittest.TestCase):
         for name in ('leghold-test.tmx', 'lance-test.tmx'):
             fixture = Path(__file__).resolve().parents[1] / 'core/src/test/resources/tiles' / name
             self.assertEqual([], check(fixture.read_text(encoding='utf-8')), name)
+
+
+class HeroBodyTest(unittest.TestCase):
+    PLAYER = ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/entity/player/Player.java'
+
+    def test_the_body_mirrors_player_java(self):
+        import re
+        text = self.PLAYER.read_text(encoding='utf-8')
+        box = float(re.search(r'BOX_SIZE = (\d+);', text).group(1))
+        w, h = (float(v) for v in re.search(r'BODY_WIDTH = ([\d.]+)f?, BODY_HEIGHT = ([\d.]+)f?;', text).groups())
+        self.assertEqual(((box - w) / 2, box - h, w, h), links.HERO_BODY)
+
+    def test_the_entrance_is_the_body_in_the_start_box(self):
+        root = links.ET.fromstring(
+            '<map><objectgroup name="Rooms">'
+            '<object id="1" name="r" type="Room" x="0" y="0" width="640" height="360"/>'
+            '<object id="2" name="r" type="RoomStart" x="100" y="200" width="48" height="48"/>'
+            '</objectgroup><objectgroup name="SpawnPoints"/></map>')
+        thing = links.ET.fromstring('<object id="3" x="300" y="300" width="16" height="16"/>')
+        places = links.standing_places(root, [], thing)
+        self.assertEqual([('entrance', (117.0, 220.0, 14.0, 28.0))], places)
+        x, y, w, h = places[0][1]
+        self.assertEqual(248.0, y + h, 'the body stands on the box bottom, the floor line (world Y grows down)')

@@ -90,7 +90,7 @@ Unrelated single-frame world objects keep their own assets. HUD illustrations us
 separate textures and filtering from world sprites; their selected detailed masters,
 including the fireball, live under `art/hud/`.
 
-The lever-driven wall (an `Actionable` Wall with `movement=vertical`: forest-0 x 2096, forest-1 x 480) is a wooden gate,
+The lever-driven wall (an `Actionable` Wall with `movement=vertical`: forest-0 x 2464, forest-1 x 480) is a wooden gate,
 `assets/images/objects/wall-gate.png`, one 48×96 world-sprite frame drawn at the Wall's rect, which follows the collision
 object as it rises. Its source is the hand-typed grid `art/objects/wall-gate.grid`, exported exactly by
 `tools/export_object_sprites.py` (`export_gate_wall`, then the moon rim: `RIM_OBJECTS`). A mechanism, so the active
@@ -423,17 +423,17 @@ These are the only limits on the layers.
   are checked at the steady camera (camera top 8), where heights are exact: the hero walks and stands there.
 - **Cover time (extends rule B, author, 2026-11-19, third pass; tightened in its review).** The foreground may cover the hero
   where there is no trap or enemy, but never hides him (near) fully where he stands, and never for more than 0.5 s of walking. Hidden
-  means 85 % or more of his figure (an 11x31 px rect: the hitbox, `Player` `Hitbox.rect(18, 26, 11, 22)`, x 18 to 29 of the 48 px
-  box, 31 px up from the floor line) lies under foreground pixels of alpha 128 or more (128, not 200: the dark fringe at alpha 192
+  means 85 % or more of his figure (a 14x31 px rect: the body's width, x 17 to 31 of the 48 px box (`Player.BODY_WIDTH`, D166), and the drawn
+  figure's 31 px up from the floor line) lies under foreground pixels of alpha 128 or more (128, not 200: the dark fringe at alpha 192
   hides the dark hero as well as the solid body). The camera is the game's steady camera: the box centre (box x + 24,
   `Player.centerX`) minus half the view, clamped to the room. Two rules, both in `python3 tools/parallax_mock.py --check`:
   - *Standing:* at every box x of his floor route (1 px apart, from the RoomStart box to where he triggers the RoomExit) he is
     never hidden.
-  - *Walking:* walking that route at 100 px/s (`Player.MOVE_SPEED`), on the floor and at a jump's apex (60 px up), the longest
+  - *Walking:* walking that route at 129 px/s (`Player.MOVE_SPEED`), on the floor and at a jump's apex (77 px up), the longest
     hidden run is at most 0.5 s.
 
-  Sideways, the game's camera follows a focus kept in a dead zone 33 px wide (`Player.DEAD_ZONE_WIDTH_FACTOR` 3 x the 11 px hitbox) around
-  the box centre, so while he walks it lags him by up to 16.5 px; replaying the walk with the dead zone and the camera's chase
+  Sideways, the game's camera follows a focus kept in a dead zone 42 px wide (`Player.DEAD_ZONE_WIDTH_FACTOR` 3 x the 14 px body) around
+  the box centre, so while he walks it lags him by up to 21 px (D166; the replay below was run at the old 11 px body); replaying the walk with the dead zone and the camera's chase
   changed the longest hidden run by at most 0.01 s, so the check uses the centred camera. Measured on the mocks after the review
   pass: standing hidden at 0 of 665 box x in the calm room (39 before: by the reeds at x 138 to 159 and the trunk at x 411 to 427)
   and 0 of 1145 in the busy room; walking 0 s on the floor and 0.19 s at the apex in the calm room (0.22 and 0.20 s before), 0 s in
@@ -1000,8 +1000,8 @@ depends on it.
 
   | Map | Trees |
   |---|---|
-  | forest-0 | 264 droop, 976 round fine, 1728 droop m (kept, the falling branch's tree), 3256 broad fine, 3992 droop |
-  | forest-1 | 840 broad fine, 2472 droop, 3000 broad m fine, 3696 droop m, 4608 broad fine, 5292 round (kept), 5984 broad fine (kept), 6424 droop (kept), 7016 round m fine, 7320 droop; crownless kept trunks 3168, 3264 (the climbing tree) and 6588 (the hive's tree) |
+  | forest-0 | 264 droop, 1056 round fine, 1984 droop m (kept, the falling branch's tree), 2760 round and 3480 round m fine (`forest-0-platform`, since #705), 3832 broad fine, 4680 droop |
+  | forest-1 | 840 broad fine, 2472 droop, 3000 broad m fine, 3696 droop m, 4552 broad fine, 5292 round (kept), 5984 broad fine (kept), 6424 droop (kept), 7016 round m fine, 7320 droop; crownless kept trunks 3168, 3264 (the climbing tree) and 6588 (the hive's tree) |
   | forest-2 | 136 round, 864 round fine (kept), 976 broad (kept), 1424 broad m fine, 2000 round m, 3152 broad fine, 3768 droop m, 4320 broad m fine, 4888 round, 5520 droop fine, 6168 broad (`forest-ridge`) |
 
   Rules of the placement: no opaque crown pixel within 12 px of a gameplay object, its travel, patrol or fall column (traps,
@@ -1009,10 +1009,10 @@ depends on it.
   crowns are drawn after the play tiles), the crown inside its room, the decor contrast limits at every camera; dead snags stay
   crownless. **Accepted deviations (author, 2026-11-28):** `forest-1-escalators`, `-climb`, `-route` and `forest-boss` have no
   tree (every spot would cover gameplay or cross the moon past the 0.20 body ceiling), so forest-1 has a 1,632 px stretch without
-  one (840 to 2472); `forest-0-platform` has none either since the build (every fitting crown covered its ceiling block, D162); the climbing tree's two trunks and the hive's trunk stay crownless (a
+  one (840 to 2472); `forest-0-platform` had none until the wider room of D166 (#705) took two, before its first ceiling block and over its ledge; the climbing tree's two trunks and the hive's trunk stay crownless (a
   crown would cover their branches or the hive); a crown edge crosses the moon at some cameras (spider, guard, roost, bramble), as
   the mid trunks do. Some crowns stand behind a foreground curtain (forest-1-tree, forest-entry).
-  Measured (`check_contrast.py`, every camera, mirrored crowns as drawn): outline / body at worst, limits 0.20 / 0.08 to 0.20: `crown-droop` 0.153 / 0.199 (mirrored 0.104 / 0.173), `crown-broad` 0.105 / 0.168, `crown-round` 0.194 / 0.197 (0.158 / 0.195); fine style: `crown-droop-fine` 0.077 / 0.161, `crown-broad-fine` 0.147 / 0.194 (0.138 / 0.182), `crown-round-fine` 0.193 / 0.182 (0.136 / 0.178), `trunk` 0.156 / 0.180, `trunk-knot` 0.184 / 0.179; every trunk kind 0.026 from the terrain colours (minimum 0.02); the crowns' tightest spots are where an edge crosses the moon (forest-1 7320, forest-2 4888).
+  Measured (`check_contrast.py`, every camera, mirrored crowns as drawn): outline / body at worst, limits 0.20 / 0.08 to 0.20: `crown-droop` 0.153 / 0.199 (mirrored 0.104 / 0.173), `crown-broad` 0.105 / 0.168, `crown-round` 0.194 / 0.197 (0.158 / 0.195); fine style: `crown-droop-fine` 0.077 / 0.161, `crown-broad-fine` 0.147 / 0.194 (0.138 / 0.182), `crown-round-fine` 0.192 / 0.186 (0.181 / 0.197, the mirrored one over the ledge of `forest-0-platform`), `trunk` 0.156 / 0.180, `trunk-knot` 0.184 / 0.179; every trunk kind 0.026 from the terrain colours (minimum 0.02); the crowns' tightest spots are where an edge crosses the moon (forest-1 7320, forest-2 4888).
   Gates and tests: `DecorTest` (kinds, opaque frames, every shipped crown hung at y 0 over a trunk of its room with no opaque pixel
   over a gameplay object, mirroring included), `TreeClimbTest`, `SpriteSheetContractsTest`, `test_forest_trap_sprites.py`
   (frames, the cap covered), `check_tiled_links.py` (hanging kinds, branch roots on bark), `check_contrast.py`. Previews:
@@ -1517,7 +1517,7 @@ author's request).** The body and the gob are authored sprites; every effect is 
   light lip, and the foot and neck keep their own colour as their edge. Outline at the 23 RedMob, YellowMob, beetle and
   spider spawns, both facings: 0.302 (`look`) to 0.339 (`draw`), the spider's band (active floor 0.28; without any rim 0.222); over
   forest-1's layers along its range 0.467 after the recolour (0.493 before).
-- **The gob** (8×8, a pale core, a crimson rim (olive before #236), an ink edge, rimmed): 0.298 to 0.504 every 8 px along 176 px
+- **The gob** (8×8, a pale core, a crimson rim (olive before #236), an ink edge, rimmed): 0.298 to 0.504 every 8 px along 176 px (as measured then; since D166 the line is 227 px and `check_contrast.py`, which reads `Snail.GOB_RANGE`, measures the gob's outline at 0.525 at its worst, 2026-11-29)
   of line either side of each spawn; over forest-1's layers along every firing line 0.578 after the recolour (0.582 before). The gate measures a placed snail along its range and the gob along every firing line (`snail_parts`).
 - **Notice:** frames only, no mark and no particles (D100).
 - **Wind-up** (the D7 warning, `DEFAULT_WARNING_SECONDS`): the `draw` frame; a glow swelling at the mouth (`KIND_GLOW`, 1 to 3 px,

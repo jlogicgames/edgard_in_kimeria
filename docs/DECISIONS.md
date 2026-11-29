@@ -5619,3 +5619,155 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Evidence limit:** every number here is from scripted, headless heroes. The judgement of fairness and sound is the author's own
   play in the web build (the verdict above); no novice has played these rooms
   ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
+
+## D166. The hero's body is 14×28 and he runs and jumps in proportion ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705), 2026-11-28, amends D79, D98, D151, D154)
+
+- **Status:** The body spec is decided by the author, 2026-11-28 (#702, #705). On what the new body broke he decided the same
+  day: **rework the rooms** (objects, hint zones and walls move, each room keeps its design), **close the new shortcuts**, and
+  **change the game, not the rules** (longer approaches, a longer wolf lunge, moved vines, more length in dense rooms). Built
+  ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)) and measured with scripted heroes.
+  Also amends D35, D39, D40, D44, D46, D48, D88, D106, D115 and D116, and re-measures D165. The author answered the review's open
+  items on 2026-11-29 (the snail's reach, the wolf's fireball tie, 88 px thorn roots, `forest-walls`, `forest-entry`'s Bat 43).
+- **Decision (author):** the hero becomes 40 px tall, so his body grows to **14×28**, centred in the unchanged 48×48 box with
+  its bottom on the floor line (offset 17, 20). Jump, run speed, sword reach and pickup reach grow **in proportion**
+  (`Player.PROPORTION` 1.29). Read as: every length, speed and acceleration of the hero's own movement is ×1.29, so air time
+  and every timer stay. The 16 px tile, the 640×360 screen, the room height and the monsters' own physics do not change.
+
+| Value | Before | Now |
+| --- | --- | --- |
+| Body (offset, size) | (18, 26), 11×22 | (17, 20), 14×28 |
+| Run | 100 px/s | 129 px/s |
+| Gravity | 588 px/s² (9.8 per 60 Hz step) | 758.5 px/s² (12.642) |
+| Jump launch, stomp bounce | 260 px/s | 335.4 px/s |
+| Standing jump at 60 Hz (rise, air time) | 59.67 px, 0.9 s | 76.97 px, 0.9 s |
+| Fastest fall | 300 px/s | 387 px/s |
+| Ladder jump (0.7 of the launch) | 182 px/s | 234.8 px/s |
+| Landing dust from | 140 px/s (a 16 px drop) | 180.6 px/s (about 21 px) |
+| Coyote time | 0.25 s (ends at 147 px/s) | 0.25 s (189.6 px/s) |
+| "At rest" on a one-way platform | under 20 px/s | under 25.8 px/s (`GravityBody.restingSpeed`) |
+| Sword box past the body (ahead, behind, above) | 17, 9, 14 px | 22, 12, 18 px |
+| Pickup reach | 3 px | 4 px |
+| Camera rise slack (D154) | 24 px | 30.96 px, so a jump from the floor still does not scroll |
+| Camera dead zone (three body widths) | 33 px | 42 px |
+| Wolf "he stands" fall speed | 25 px/s | 32.25 px/s |
+
+- **Not scaled:** ladder climb speed (70 px/s; the author named jump and run), placement gap (2 px), every timer, the fireball's
+  height over the floor (9 to 19 px; its offset from the body's top changed from 3 to 9 px) and thrown objects.
+- **Code that follows the hero:** `FallingTrap.HERO_BODY_*` and `FallingPlatform` read `Player`; the Boss's stomp uses the
+  shared bounce; the wolf predicts his jump with **his** gravity, not its own; a fall longer than a one-way platform is thick
+  (19 px in a 0.05 s frame at the new fall speed, 16 px platforms) still lands on it (`CollideBody.fellThrough`); a jump's
+  launch lift (5.6 px) stops at a low ceiling (`Player.stopAtCeiling`, `LowCeilingJumpTest`): under the 32 px roof of
+  `forest-1-guard` it put the body into the roof and the sideways pass threw the hero past the guard (found in the web build).
+  Only a solid whose underside the lift itself crossed from below counts: a lever `Wall` the body already overlaps (one coming
+  down beside or onto him) is left to the collision pass, so a jump never moves him down through it or sideways (before the
+  review fix such a wall snapped him under its underside and the sideways pass threw him about 650 px; `LowCeilingJumpTest`). The frame is
+  still drawn at (x − 8, y − 16): `FRAME_PIVOT_X` is 32, half a pixel right of the D79 art's axis (31.5), so the art stays on
+  whole pixels. Until the new art ([#706](https://github.com/jlogicgames/edgard_in_kimeria/issues/706)) the figure is drawn
+  smaller than the body and the blade is drawn 5 px short of its reach.
+- **Tool copies:** `check_tiled_links.py` (`HERO_BODY`, offset x, offset y, width, height, pinned to `Player.BODY_*` by
+  `test_check_tiled_links.HeroBodyTest`; until the review its entrance box read the numbers in the wrong order, (x + 14, y + 28,
+  17x20) instead of the body (x + 17, y + 20, 14x28), so the head was never checked; the corrected check finds no map fault),
+  `parallax_mock.py` (figure 14 px wide at +17, 129 px/s, apex 77).
+- **Changed checks and thresholds, with the measured values:**
+  - Swarm load check `UNDER_CLEARANCE` 24 → **30** px (2 px over the body, as before); the `mosquito-high` fixture holds its
+    swarm 30 px up. A jump over an oncoming swarm: window 0.55 → **0.60 s**; jumping after one: 0.41 → **0.51 s**. A hero who
+    stands swinging at it dies **0.88 s** after the blade reaches it (0.68; the blade reaches 5 px farther).
+  - Boss: the safe offset from a rock's shadow 14 → **16** px (15 px is where a 16 px rock and a 14 px body part). Scripted
+    fights 28.18 / 3.78 / 11.18 → **27.12 / 3.37 / 10.90 s**.
+  - Falling branch jump window, frames before impact: 3..48 → **5..49**.
+  - Parallax: `rise-reeds` stand 2 px lower (top 128 → **130**): at 128 one box position in 15 rooms hid 85.02 % of the 14 px
+    figure (limit 85 %, unchanged); at 130 it is 84.8 %.
+  - The leg-hold's first-meeting pocket in `forest-entry` moves from x 478 to **476** (17 px clear of the litter; 15 px at 478).
+  - Kept, by changing the game (review of 9289fd96): `LadderLessonTest` still asks the floor jump to stay more than 40 px under the
+    ladder room's ledge: the ledge rose 16 px (top y 176), so the apex feet (y 227) are 51 px under it (35 px with the first re-tune,
+    52 before D166). `Forest1ClimbTest` keeps the lift's 0.5 px tolerance at its top (measured within it). `WolfFloorTest` sweeps
+    his jump back to the perch 18 to 30 frames into the recovery, as before, and also 54 to 72, where most jump bites now come; the
+    single in-game case moved from 22 to 72 frames, since at 22 it no longer sets off a jump bite in 20 s.
+  - `ForestWallsTest`: the take-offs from the top branch that land on wall 2 are a strip 26 px wide (x 826-851; 27 px, x 882-908,
+    before), so the route's take-off sits 14 px from its low end and **11** px from its high end (12). The two numbers pin the
+    scripted route's place in a measured strip, not a rule; one of them had to give a pixel.
+  - `Forest1RouteTest`, the snail's gob: with the first re-tune a walker was hit with the front of his body 3 px into the snail's
+    frame (body x 1565-1579, frame from x 1576; about 24 px in front of it before D166), so the assert compared centres; since the
+    snail's reach grew to 227 px he is hit 27 px in front of it again and the original front-edge assert is back.
+- **Monsters and traps changed so that their rules still hold:**
+  - **Wolf (D115, D165):** a fireball cast on the frame its jaws arrive also meets the jaws (`Enemy.strikeOverlaps`, only on the
+    ball's cast frame and only while its bite is due), so it wins the tie from every commit gap, 52 of 52 (32 with the first re-tune,
+    40 before D166; #503's rule asks every gap): `WolfTest` sweeps gaps 20 to 71 and keeps the original 70 px case. The lunge 160 → **182** px in the same 0.25 s, so a runner is bitten by 13 px without the assist and
+    missed by 19 px with it (from a 53 px commit gap up). A bayed wolf steps at 120 → **155** px/s, faster than he walks. Its
+    floor probe is strict at both ends (the longer step let the body hang 0.27 px past a floor that had gone).
+  - **Snail (D106):** the gob 120 → **155** px/s, faster than he runs. Its sight and its gob's range 176 → **227** px (×1.29;
+    the author's decision of 2026-11-29), so a walker is again about 59 px off when it spits (8 px with 176) and `Forest1RouteTest`
+    asserts again that the gob hits him in front of the snail, by his body's front edge (body x 1535-1549, the snail from x 1576).
+    The snail's load check then moved two rooms: `forest-1-route`'s `RoomStart` 1344 → **1288** (the line crossed the entrance
+    body) and `forest-1-climb` got a post hanging from the ceiling (x 8160-8176, y 0-192) that the line splats on (the gob fell on
+    the entrance). Fixtures `snail-test`, `snail-wall`, `snail-drop-wall` grew to 768 px with the entrance on the right; `snail-entrance`
+    moved its snail to x 250 and `snail-drop-wall` its block to x 70 so that each still makes its own point.
+  - **Deadfall (D88):** the bough 6 px higher (knots 74 px over the floor, 68), the vine 20 px farther from the knots (124 to 140 px, 104 to 120), headroom
+    96 → 112 px: stopping up to **0.68 s** after the trip is safe and the caught log hangs 14 px over the head.
+  - **Thorn vine (D46):** the placement recipe's floor is **68** px under the anchor (64): the fixture's blind window is 1.35 s,
+    the shipped canopy's 1.30 s (now asserted at least 1.0 s there too).
+  - **Thorn roots:** zone 64 → **80** px wherever a walker at 129 px/s passed before the root rose, then **88** px (the author's
+    decision of 2026-11-29): with 80 a straight walker was over the root's 6 px lethal column from about 0.66 to 0.81 s after entering
+    the zone, against the 0.8 s rise (0.01 s to spare); with 88 he is over it from about 0.72 to 0.88 s, about 0.08 s on each side
+    (0.11 and 0.06 s before D166). `LadderLessonTest.aStraightWalkerMeetsTheRiseWithAMarginOnBothSidesAtEveryFrameRate` asserts at
+    least 0.05 s on each side at 60, 30, 144 and 20 Hz. Roots at 88: `forest-0-ladder` 77, `forest-glade` 192 and 197 (left side),
+    `forest-roost` 418 (its `RoomStart` 4500 → **4488**, so the wider zone stays off the entrance), `forest-hollow` 597. Left at 80:
+    `forest-ridge`'s root 1040 (left side; 88 would reach the entrance body, and moving the root or the entrance broke the wolf's
+    pinned back-end cases) and the tuft 1042 (the author's decision named the roots).
+- **Rooms** (maps `forest-0` to `forest-2`; cards in [ROOM_CARDS.md](ROOM_CARDS.md), re-tune tables in [ROOMS.md](ROOMS.md)):
+  - `forest-0`: five rooms grew (656, 1024, 944, 960, 848 px; traps 800) so that every lesson message is again fully visible
+    about 1 s before its object. The raised ladder drops 176 px (96, D35); the thrown-stone chasm is **112** px (96) and lever
+    65 has the new Tiled property `throwReach` 8 (a floor-edge throw still crosses; D39); the traps pit is **176** px (144, D40).
+  - `forest-0-ladder` (review): the exit ledge rose 16 px (top y 176, 128 px high), the ladder is y 0-128 (still `dropDistance`
+    176) and the exit y 128, so the floor jump stays more than 40 px under the ledge.
+  - `forest-1`: the traps pit 176 px; a solid post (x 4688-4704, y 0-256) hangs from the ceiling between the lever slab and the ladder, so no
+    leap passes the raised ladder (55 px short) and the lever stays 192 px from it (D86's "at most about 200"); the escalators'
+    start and exit moved for the 1.5 s per beat minimum; the climb lift stops 8 px higher, and its steps changed after review (the first a 64 px one-way step at y 272, the second a
+    solid block at y 224), because a jump from the first step reached the block and one from the floor caught the one-way second
+    step (a one-way platform also catches feet within its 16 px at the apex: 93 px of reach), so either step could be skipped
+    (`Forest1ClimbTest.noJumpSkipsAStep`); its worst retry is 7.05 s (6.65 before D166, 9.03 with the first re-tune); a post hangs
+    from the ceiling at x 8160-8176 down to y 192 so that the snail's 227 px gob splats on it (it fell on the entrance body); the route's shelf spider, the hive's
+    ledge spider, the spider room's snail and exit and the guard room's puffball phase moved with the faster walk.
+  - `forest-2`: `forest-walls` and `forest-fissure` close two new skips (walls and branches moved); after review (the author's
+    decision of 2026-11-29) `forest-walls` closes a third: the second branch 233 y 208 → **224** and wall 1 (id 44) top y 176 → **144**
+    (160 px tall), so wall 1's top is 80 px over the second branch and 16 px over the top branch; a jump from the second branch reached
+    wall 1 in 151 of 3,036 sampled take-offs (9 with the old body and map). `ForestWallsTest.noJumpFromTheSecondBranchSkipsTheTopBranch`
+    sweeps standing, running and coyote jumps at 60, 30, 144 and 20 Hz. The leap strip from the top branch is unchanged (x 826-851),
+    the mastered route 5.72 → **5.52** s, a walker on the top branch stops at wall 1's face, and the cheapest death is the latest leap
+    (x 857, at that face) that comes down beside the YellowMob and does not swing: **3.73** s (3.90 s, x 857, with the old wall). The
+    crowns keep at least 18 px from wall 1's top (D162: 12). `forest-entry` lost its
+    platform 122 and gained 24 px; `forest-canopy` grew to 1184 px; `forest-hollow`'s rising swarm flies 6 px higher;
+    `forest-glade` and `forest-ridge` re-tuned for the wolf, the ridge now 3 beats (its tuft and second root count as one).
+  - Mastered times, beat times, pockets, retry costs and the wolf rooms' walk-forward counts are re-measured; the cards hold the
+    old and new values. The D165 tables above are the old body's.
+- **Changed test scripts and assertions** (each with its reason): a stranded hero's take-off window in the stone room (the old
+  script, a jump with the whole body still on the stopped platform's edge, is cut short by the overhang and the 24 px catch-up,
+  [#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704), and puts him back on the platform; every take-off from 8 px
+  of the body over the edge to 12 frames past it reaches the lip); the snail "hit in front" assert in `forest-1-route` compared centres with the first re-tune and is back on the body's front edge
+  since the snail's reach grew (2026-11-29); the route room's bat-hop sweep also jumps the snail's gob (the 227 px gob reaches a
+  hero before a short hop gap does; 30 of 42 gaps clear, at least 30 asked); the route room's ledge sweep removes the spider (a
+  stomp on it reaches the ledge, as it did before); the leap sweep of the lever room ends at the floor landing and its floor
+  bound follows the new apex; the wolf's same-frame fireball tie was shot from a 66 px gap with the first re-tune; since the cast-frame ball meets the jaws it is
+  shot from 70 px again and swept over every commit gap.
+- **Accepted by the author as they are (2026-11-29):** `forest-1-escalators` at 1.56 s per beat (D105 asks 1.5 to 4.0); the
+  worst retry of `forest-1-climb`, 7.05 s (6.65 before D166).
+- **Known and left as they are, for the author** (found while re-tuning or in the review of 9289fd96; no gate fails; each is
+  tracked in the issue its line names, under [#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)):
+  - `forest-0-stone`: a coyote jump off the parked platform's far end still crosses the chasm. The old body could too (321 of
+    3416 sampled tries; now 228) (#705, [#714](https://github.com/jlogicgames/edgard_in_kimeria/issues/714)).
+  - A standing jump from a one-way or moving platform under a passage lower than about 52 px snaps back to the platform (the
+    24 px catch-up margin against the 28 px body); [#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704) raises
+    passages to 48 px and meets it.
+  - `forest-1-escalators`: the lever wall can be passed over the running lift, as before D166: 1,679 of 8,640 sampled lift jumps,
+    1,429 with the old body on the old map (#705, [#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715)).
+  - `forest-entry`: some take-offs over the second pit can meet Bat 43. Moving its patrol cannot clear them inside the room as it
+    is: a take-off over pit 2 lands anywhere from x 608 to about 690 on the 608-720 floor, and the Bat must keep 8 px from the exit
+    (x 704), so a Bat that a walker meets there is always inside some landing; the choice (remove Bat 43, or move pit 2 and the
+    leg-hold) is the author's (#705, [#716](https://github.com/jlogicgames/edgard_in_kimeria/issues/716)).
+  - `forest-canopy`: the whole vine sweep is in view for 1.75 s (2.27); a full period stays in view before the hero reaches it
+    (#705, [#717](https://github.com/jlogicgames/edgard_in_kimeria/issues/717)).
+  - Wolf: a runner who lives through the assisted lunge is struck again after 3.07 s (1.97), only where its range goes on;
+    `forest-ridge`'s walk-forward runs are still mostly bitten without the assist (22 of 41 pauses, 69 of 121 starts) and none is
+    bitten with it; a trench jump from the mound face can pass over the ridge tuft (#705, [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)).
+  - `forest-ridge`'s thorn root 1040 keeps an 80 px left zone (see "Thorn roots" above): a walker there has about 0.01 s to spare
+    (#705, [#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719)).

@@ -96,6 +96,11 @@ there, never hit, the element seen acting), never a room of its own. A skill (a 
 
 ## Git in this repo
 
+- GitHub account: every write to this repository (push, pull request, issue, comment) is made as **`a-merezany`** and no other
+  account. The local `gh` keyring entry may still carry the old name `a-merezhanyi`: pin it per command
+  (`GH_TOKEN=$(gh auth token --user a-merezhanyi) gh ...`) and run `gh auth switch -u a-merezhanyi` before `git push`.
+  Commits are authored by the same person: the repository's local git config sets `user.name` and `user.email` (it is not
+  tracked, so set it again in a fresh clone).
 - Never commit or push without the user's approval in that moment; never commit on `main`.
 - Stage explicit paths, then check `git diff --cached --name-only` before `git commit`.
   Deleted files fail a path-list `git add` and a following `git commit` still runs: stop on

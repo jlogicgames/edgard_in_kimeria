@@ -1,9 +1,11 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
+import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,19 +17,19 @@ import static org.junit.jupiter.api.Assertions.*;
  * The wolf's first room, {@code forest-glade} (#331, D115, D158, D165), through the real map and real Level updates with ordinary controls.
  * World Y grows downward: the floor top is y 304, the trunk (x 3920-3952) and the one-way branch (x 3952-4016) tops y 272, the
  * exit (x 4448-4464) stands on the floor against the right wall. The wolf spawns at x 4144 (the right end of its range x 3984-4144) facing left; its
- * muzzle is at x 4143 and the hero stands to its left unless a test says otherwise. Hero positions are the frame's x (the 11 px
- * body starts 18 px right of it).
+ * muzzle is at x 4143 and the hero stands to its left unless a test says otherwise. Hero positions are the frame's x (the 14 px
+ * body starts 17 px right of it, D166).
  */
 class ForestGladeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float FLOOR = 304, BRANCH_TOP = 272, TRUNK_LEFT = 3920, TRUNK_RIGHT = 3952;
     private static final int SECOND = 60;
     /** Measured, pinned within 0.1 s: the death at the second thorn root on the mastered pace (the card's retry cost). */
-    private static final float SECOND_ROOT_DEATH_S = 8.63f;
+    private static final float SECOND_ROOT_DEATH_S = 7.23f;
     /** Measured, pinned: the bite on a hop down in front of the wolf (D158). */
-    private static final float HOP_DEATH_S = 4.62f;
+    private static final float HOP_DEATH_S = 4.05f;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 9.33f, ASSIST_MASTERED_S = 9.03f, SLOWEST_START_S = 14.2f;
+    private static final float MASTERED_S = 7.60f, ASSIST_MASTERED_S = 7.33f, SLOWEST_START_S = 11.75f;
     /** Commit gaps (px, muzzle to the hero's near edge): at the muzzle and at the edge of its box. */
     private static final float AT_MUZZLE = 1, AT_BOX_EDGE = 71;
 
@@ -63,7 +65,7 @@ class ForestGladeTest {
 
     /** Stands the hero (body right edge at {@code right}) on the floor, still, facing right. */
     private void place(Level level, float right) {
-        level.player.position.set(right - 29, FLOOR - 48);
+        level.player.position.set(right - HeroBody.RIGHT, FLOOR - 48);
         level.player.velocity().setZero();
         level.player.facingRight = true;
         h.held.clear();
@@ -127,10 +129,10 @@ class ForestGladeTest {
 
     /**
      * A hero who only walks forward and stops on the branch for 0 to 8 s (D165: before it, 17 of the 41 pauses up to 4 s stomped
-     * the wolf for free). Without the assist 22 of those 41 and 23 of the 40 longer ones are bitten; with it 7 and 13.
+     * the wolf for free). Without the assist 28 of those 41 and 27 of the 40 longer ones are bitten; with it 13 and 4.
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheBranchStompsItOnlyInItsRecoveryAndIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{22, 19, 23, 17}, {7, 34, 13, 27}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{28, 13, 27, 13}, {13, 28, 4, 36}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-glade", ForestGladeRoute::careless, -1), "assist " + (assist == 1));
@@ -157,7 +159,7 @@ class ForestGladeTest {
 
     /**
      * A wolf death on a careless pace: a hero who hops down off the trunk or the branch's near end has his jump answered (D158),
-     * lands on the floor in front of the wolf and is bitten at 4.6 s.
+     * lands on the floor in front of the wolf and is bitten at 4.1 s.
      */
     @Test void aHeroWhoHopsDownInFrontOfTheWolfIsBittenWithinSixSeconds() {
         for (float hopAt : new float[]{3930, 3948, 3960}) {
@@ -188,7 +190,7 @@ class ForestGladeTest {
             h.held.add(Input.Keys.D);
             level.update(STEP);
             if (!alive(level)) {
-                assertEquals(1.17f, (f + 1) * STEP, .1f, "the first root is the cheapest death of the room");
+                assertEquals(.95f, (f + 1) * STEP, .1f, "the first root is the cheapest death of the room");
                 assertTrue((f + 1) * STEP <= 6f);
                 return;
             }
@@ -238,7 +240,7 @@ class ForestGladeTest {
     }
 
     /**
-     * He runs from the commit, left: without the assist the jaws outreach him by 13 px, with it they miss by 12 px (D115). Past the
+     * He runs from the commit, left: without the assist the jaws outreach him by 13 px, with it they miss by 19 px (D115, D166). Past the
      * wolf's recoil the trunk's foot is 12 to 19 px away: he jumps on to its top, 32 px up and out of reach, and is never bitten.
      */
     private boolean runnerBitten(boolean longer, float gap) throws Exception {
@@ -308,11 +310,23 @@ class ForestGladeTest {
         return false;
     }
 
+    /** The card's D26 claim: the second root stands past the end of its longest lunge from the range end (D166: x 4373). */
+    @Test void theSecondThornRootStandsPastTheEndOfItsLungeFromTheRangeEnd() {
+        Level level = level();
+        Wolf w = wolf(level);
+        w.position.x = w.rangePos();
+        w.facingRight = true;
+        float end = w.jawFrontX() + Wolf.LUNGE_REACH;
+        ThornTrap second = level.objects.stream().filter(ThornTrap.class::isInstance).map(ThornTrap.class::cast)
+            .max((a, b) -> Float.compare(a.getX(), b.getX())).orElseThrow();
+        assertTrue(second.getX() > end, "its footprint (x " + second.getX() + ") lies past x " + end);
+    }
+
     @Test void theBranchAndTheTrunkTopAreRefugesTheWolfNeverCommitsTo() {
         float[][] spots = {{3960, BRANCH_TOP}, {3992, BRANCH_TOP}, {4012, BRANCH_TOP}, {(TRUNK_LEFT + TRUNK_RIGHT) / 2, BRANCH_TOP}};
         for (float[] spot : spots) {
             Level level = level();
-            level.player.position.set(spot[0] - 23.5f, spot[1] - 48);
+            level.player.position.set(spot[0] - HeroBody.CENTRE, spot[1] - 48);
             level.player.velocity().setZero();
             assertFalse(everCommitted(level, SECOND * 12), "a hero standing on top at x " + spot[0] + ", y " + spot[1] + " is out of its reach for a whole patrol");
         }
@@ -320,11 +334,11 @@ class ForestGladeTest {
 
     /** The trunk's face cuts its sight at eye height: a hero on the trunk's top, or on the floor before it, is neither seen nor heard from its patrol. */
     @Test void theTrunkHidesAHeroOnItsTopAndOnTheFloorBeforeItFromTheWolfForAWholePatrol() {
-        float[] bodyRights = {(TRUNK_LEFT + TRUNK_RIGHT) / 2 + 5.5f, TRUNK_LEFT - 6};   // on the trunk's top; on the floor at its left face
+        float[] bodyRights = {(TRUNK_LEFT + TRUNK_RIGHT) / 2 + HeroBody.HALF, TRUNK_LEFT - 6};   // on the trunk's top; on the floor at its left face
         for (int spot = 0; spot < bodyRights.length; spot++) {
             Level level = level();
             Wolf w = wolf(level);
-            if (spot == 0) level.player.position.set(bodyRights[0] - 29, BRANCH_TOP - 48);
+            if (spot == 0) level.player.position.set(bodyRights[0] - HeroBody.RIGHT, BRANCH_TOP - 48);
             else place(level, bodyRights[1]);
             level.player.velocity().setZero();
             for (int f = 0; f < SECOND * 12; f++) {
@@ -337,7 +351,7 @@ class ForestGladeTest {
 
     @Test void theFloorBeyondItsReachIsSafeAndTheFloorInItIsNot() {
         Level safe = level();
-        place(safe, 4264 + 29 - 18 + 2);   // the body's left edge at 4266, past the commit box of the wolf at its range end (x 4263)
+        place(safe, 4264 + HeroBody.W + 2);   // the body's left edge at 4266, past the commit box of the wolf at its range end (x 4263)
         assertFalse(everCommitted(safe, SECOND * 12), "x 4264 and on is out of its reach");
         Level inside = level();
         place(inside, 4160 + 11);
@@ -348,7 +362,7 @@ class ForestGladeTest {
 
     @Test void aHeroWhoWaitsOnTheBranchForTheWolfToGiveUpIsNeverStuckAndItTrotsOnItsPatrol() {
         Level level = level();
-        level.player.position.set(3976 - 23.5f, BRANCH_TOP - 48);
+        level.player.position.set(3976 - HeroBody.CENTRE, BRANCH_TOP - 48);
         level.player.velocity().setZero();
         Wolf w = wolf(level);
         boolean bayed = false, gaveUp = false;

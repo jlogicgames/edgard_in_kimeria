@@ -17,7 +17,7 @@ final class ScriptedAnswers {
     static final float GOB_JUMP_GAP = 24;
     /** Gap from the hero's body to a live snail's at which he swings (the blade reaches from closer than 17 px). */
     static final float SWORD_GAP = 8;
-    /** Take-off distance before a tuft (its measured window is 2 to 61 px). */
+    /** Take-off distance before a tuft (its measured window is 3 to 83 px since D166, 2 to 61 before). */
     static final float TUFT_TAKE_OFF = 30;
 
     private static final Rectangle ME = new Rectangle(), IT = new Rectangle();

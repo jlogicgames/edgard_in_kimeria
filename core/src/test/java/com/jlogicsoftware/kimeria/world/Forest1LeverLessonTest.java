@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Recipe and card: docs/ROOMS.md, docs/ROOM_CARDS.md.
  *
  * <p>Y grows downward: the floor top is y 320; the lift runs between y 304 (bottom) and y 240 (top); the lever ledge A and the exit ledge E both have
- * their top at y 208, 112 px above the floor, which a hop (about 58 px) cannot reach; the lever ledge is a floating slab, so the floor runs beneath it. Everything below is a map coordinate (the room starts at x 4320).
+ * their top at y 208, 112 px above the floor, which a jump (about 77 px, D166) cannot reach; the lever ledge is a floating slab, so the floor runs beneath it. Everything below is a map coordinate (the room starts at x 4320).
  */
 class Forest1LeverLessonTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
@@ -40,9 +40,16 @@ class Forest1LeverLessonTest {
     private static final float LIFT_X = ROOM_X + 96, LIFT_RIGHT = ROOM_X + 128, LIFT_TOP = 224, LIFT_BOTTOM = 288;
     private static final float A_X = ROOM_X + 128, A_END = ROOM_X + 240, TOP = 192;
     private static final float LEVER_X = ROOM_X + 208, LADDER_X = ROOM_X + 416, E_X = ROOM_X + 432, EXIT_X = ROOM_X + 544;
+    /**
+     * The hanging post between the slab and the ladder (D166, #705): solid, from y {@link #POST_TOP} (over a jump's apex off the slab,
+     * 115) down to {@link #POST_BOTTOM} (48 px of passage over the floor). It stops the 14x28 hero's leap towards the raised ladder.
+     */
+    private static final float POST_X = ROOM_X + 368, POST_RIGHT = ROOM_X + 384, POST_TOP = 0, POST_BOTTOM = 256;
+    /** Above this height over the floor the hero has left a floor jump (apex about 77 px, D166) behind; the ledges are 112 px up. */
+    private static final float JUMP_REACH = 87;
     /** The budget for a mastered route (D19, ROOMS.md "Replay budget"): about 20 s. */
     private static final float BUDGET = 20f;
-    /** The scripted rider hops onto the lever ledge once the lift is this high (the ledge is 32 px above its top, a hop is about 58 px). */
+    /** The scripted rider hops onto the lever ledge once the lift is this high (the ledge is 32 px above its top, a jump is about 77 px). */
     private static final float RIDE_JUMP_Y = 230;
     /** The camera shows 640 x 360 world px (KimeriaGame.LOGICAL_W / LOGICAL_H). */
     private static final float VIEW_W = 640, VIEW_H = 360;
@@ -82,7 +89,7 @@ class Forest1LeverLessonTest {
     private boolean onLedge(Level level, float from, float to) {
         return level.player.isOnGround() && Math.abs(feet(level) - TOP) < 2 && centerX(level) >= from && centerX(level) <= to;
     }
-    /** On the lever slab (the body's centre may overhang its ends by a few px: the body is 11 px wide). */
+    /** On the lever slab (the body's centre may overhang its ends by a few px: the body is 14 px wide). */
     private boolean onA(Level level) { return onLedge(level, A_X - 8, A_END + 8); }
     /** On the exit ledge or on the ladder's top rung, which is level with it and part of the way onto it. */
     private boolean onE(Level level) { return onLedge(level, LADDER_X, ROOM_END); }
@@ -334,7 +341,7 @@ class Forest1LeverLessonTest {
                 held.clear(); held.add(Input.Keys.D); held.add(Input.Keys.W);
                 if (i % 30 == 0) jump();
                 frame(level);
-                if (feet(level) < FLOOR - 70 && !level.player.onLadder()) {
+                if ((feet(level) < FLOOR - JUMP_REACH || level.player.isOnGround() && !onFloor(level)) && !level.player.onLadder()) {
                     // standing on a ledge is only fair when it was a sweep position over that ledge; a ledge top is 112 px up
                     fail("hero got above a hop's reach from the floor at x=" + x + ": " + level.player.position);
                 }
@@ -357,6 +364,7 @@ class Forest1LeverLessonTest {
                     frame(level); alive(level);
                     assertFalse(level.player.onLadder(), "got onto the raised ladder from x=" + x);
                     assertFalse(onE(level), "got onto the exit ledge from x=" + x);
+                    if (onFloor(level)) break; // the leap from the slab is over: since D166 a floor jump also rises to the ladder's height (the floor has its own sweep below)
                     if (centerX(level) > A_END && feet(level) <= TOP + 48) closest = Math.min(closest, LADDER_X - centerX(level)); // while up at the ladder's height
                 }
             }
@@ -364,6 +372,70 @@ class Forest1LeverLessonTest {
         System.out.printf(Locale.ROOT, "Forest1LeverLessonTest: the farthest a leaping hero gets from the slab leaves the raised ladder %.1f px away%n", closest);
         assertTrue(closest >= 48, "the farthest a leaping hero gets leaves the ladder at least 48 px away: " + closest);
         assertTrue(LADDER_X - A_END >= 100, "the gap between the lever ledge and the ladder is " + (LADDER_X - A_END));
+    }
+
+    /**
+     * The shortcut sweep (D166, #705): the 14x28 hero holds Up and Right off the slab's end and jumps from the slab or up to 20
+     * frames after walking off it (past the end of coyote time). He never takes hold of the raised ladder or lands on the exit ledge.
+     */
+    @Test void withTheLadderRaisedNoCoyoteLeapOffTheSlabCatchesTheLadderOrTheExitLedge() {
+        float closest = Float.MAX_VALUE;
+        for (float phase = 0; phase < 2.2f; phase += .43f) for (int late = -1; late <= 20; late++) {
+            Level level = room();
+            level.player.position.set(A_END - 40 - 24 + phase, TOP - 48); // the sub-frame phase at which he walks off
+            level.player.velocity.setZero();
+            settle(level, 3);
+            int off = -1;
+            boolean jumped = false;
+            for (int i = 0; i < 150; i++) {
+                held.clear(); held.add(Input.Keys.D); held.add(Input.Keys.W);
+                Rectangle b = level.player.hitboxBounds();
+                if (off < 0 && b.x >= A_END) off = i;
+                if (!jumped && (late < 0 ? b.x + b.width / 2 >= A_END - 12 + phase * 8 : off >= 0 && i == off + late)) { jump(); jumped = true; }
+                frame(level); alive(level);
+                assertFalse(level.player.onLadder(), "caught the raised ladder: phase " + phase + " late " + late);
+                assertFalse(onE(level), "landed on the exit ledge: phase " + phase + " late " + late);
+                if (onFloor(level)) break;
+                if (centerX(level) > A_END && feet(level) <= TOP + 48) closest = Math.min(closest, LADDER_X - centerX(level));
+            }
+        }
+        System.out.printf(Locale.ROOT, "Forest1LeverLessonTest: the farthest coyote leap leaves the raised ladder %.1f px away%n", closest);
+        assertTrue(closest >= 48, "the farthest a coyote leap gets leaves the raised ladder at least 48 px away: " + closest);
+    }
+
+    @Test void theHangingPostLeavesTheFloorWalkAndNoLeapOrLadderJumpLandsOnIt() {
+        Level level = room();
+        assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.getX() == POST_X && b.getY() == POST_TOP && b.getWidth() == POST_RIGHT - POST_X
+            && b.getHeight() == POST_BOTTOM - POST_TOP && !b.isPlatform()), "the post");
+        assertTrue(FLOOR - POST_BOTTOM >= 48, "48 px of passage under it");
+        // Walking under it along the floor, both ways, never stops the hero.
+        for (int key : new int[]{Input.Keys.D, Input.Keys.A}) {
+            float from = key == Input.Keys.D ? POST_X - 48 : POST_RIGHT + 24;
+            level.player.position.set(from - 24, FLOOR - 48);
+            level.player.velocity.setZero();
+            for (int i = 0; i < 60; i++) { held.clear(); held.add(key); frame(level); alive(level); }
+            assertTrue(key == Input.Keys.D ? centerX(level) > POST_RIGHT + 8 : centerX(level) < POST_X - 8, "walked under the post: " + level.player.position);
+        }
+        // Jumps at it from the slab, the exit ledge, the floor and the lowered ladder never end on its top.
+        for (boolean lowered : new boolean[]{false, true}) {
+            level = room();
+            if (lowered) { rideToTheLedge(level); walkToLever(level); operate(level); settle(level, 90); }
+            float[][] starts = {{A_END - 40, TOP}, {A_END - 8, TOP}, {E_X + 8, TOP}, {E_X + 40, TOP}, {POST_X - 24, FLOOR}, {POST_RIGHT + 8, FLOOR},
+                {LADDER_X + 8, TOP + 32}, {LADDER_X + 8, TOP}};
+            for (float[] start : starts) for (int when = 0; when <= 40; when += 2) for (int again : new int[]{12, 30, 1000}) {
+                if (!lowered && start[0] == LADDER_X + 8) continue;
+                level.player.position.set(start[0] - 24, start[1] - 48);
+                level.player.velocity.setZero();
+                int key = start[0] < POST_X ? Input.Keys.D : Input.Keys.A;
+                for (int i = 0; i < 100; i++) {
+                    held.clear(); held.add(key);
+                    if (i == when || i == when + again) jump();
+                    frame(level);
+                    assertFalse(level.player.isOnGround() && Math.abs(feet(level) - POST_TOP) < 4, "stood on the post from " + start[0] + "," + start[1]);
+                    assertTrue(feet(level) > POST_TOP || centerX(level) < POST_X - 8 || centerX(level) > POST_RIGHT + 8, "over the post from " + start[0]);
+                }
+            }
+        }
     }
 
     @Test void withTheLadderRaisedTheFloorBelowItHasNoWayUp() {
@@ -569,7 +641,7 @@ class Forest1LeverLessonTest {
         assertEquals("forest-1-route", level.currentRoomName());
         Rectangle route = level.currentRoomBounds();
         assertEquals(1280, route.x, 0.01f);
-        assertEquals(1344, level.player.position.x, 0.01f, "the route room's RoomStart");
+        assertEquals(1288, level.player.position.x, 0.01f, "the route room's RoomStart");
         Vector2 cam2 = level.player.roomCameraTarget();
         assertTrue(cam2.x >= route.x && cam2.x + VIEW_W <= route.x + route.width, "the camera lies inside the route room: " + cam2);
         settle(level, 60);

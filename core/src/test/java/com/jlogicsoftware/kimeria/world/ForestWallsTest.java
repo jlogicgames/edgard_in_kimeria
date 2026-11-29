@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
@@ -14,13 +15,19 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@code forest-walls} after the wall jump (#545, D116), through the real map and real Level updates with ordinary controls: the
  * way over the two walls is the tree in front of the first wall and a leap from its top branch, and the way out of the gap
- * between the walls is the second tree. World Y grows downward: the floor top is y 304, wall 1 (x 912-928) top y 192, wall 2
- * (x 992-1008) top y 208. Positions are the body's centre x and feet y (the body is 11 x 22 px).
+ * between the walls is the second tree. World Y grows downward: the floor top is y 304, wall 1 (x 864-880) top y 176 (80 px over
+ * the first branch, out of its 77 px jump, #705), wall 2 (x 960-976) top y 208. Positions are the body's centre x and feet y.
  */
 class ForestWallsTest {
     private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, WALL2_TOP = 208, A3_TOP = 160;
     /** The strip of A3's top (body centre x) from which the leap lands on the second wall's top, measured (the card). */
-    private static final float LEAP_FROM_MIN = 882, LEAP_FROM_MAX = 908;
+    private static final float LEAP_FROM_MIN = 826, LEAP_FROM_MAX = 851;
+    /** Wall 1: its left face and its top (16 px over the top branch since the D166 review, 32 px under it before). */
+    private static final float WALL1_X = 864, WALL1_TOP = 144;
+    /** A late take-off from the top branch (body centre x): it overshoots the second wall and lands in the YellowMob's range. */
+    private static final float LATE_LEAP = 857;
+    /** Pinned: that leap's death for a hero who does not swing (3.90 s with the old wall, from a take-off at x 857 that came down on the bite). */
+    private static final float LATE_LEAP_DEATH_S = 3.73f;
     private float redMobAt;
     /** How each mob died in the last drive: its class name to {@code stomp} (the bounce, the hero in the air) or {@code sword}. */
     private final java.util.Map<String, String> killedBy = new java.util.HashMap<>();
@@ -36,7 +43,7 @@ class ForestWallsTest {
 
     /** Stands the hero with the body centre at {@code x} on a surface whose top is {@code top}, still, facing right. */
     private void place(Level level, float x, float top) {
-        level.player.position.set(x - 23.5f, top - 48);
+        level.player.position.set(x - HeroBody.CENTRE, top - 48);
         level.player.velocity().setZero();
         level.player.facingRight = true;
         h.held.clear();
@@ -84,8 +91,8 @@ class ForestWallsTest {
         float seconds = drive(new ForestWallsRoute(false), level, out);
         System.out.printf("walls mastered route: %.2f s%n", seconds);
         assertTrue(seconds > 0 && seconds <= 20, "reached the exit alive within D19's 20 s: " + seconds);
-        assertEquals(5.55f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
-        assertEquals(4.75f, redMobAt, .1f, "the RedMob's place (x 1136) is passed this far into the route");
+        assertEquals(5.52f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
+        assertEquals(4.62f, redMobAt, .1f, "the RedMob's place (x 1136) is passed this far into the route");
         assertEquals(java.util.Map.of("YellowMob", "stomp", "RedMob", "stomp"), killedBy, "what kills each mob on the route");
         assertTrue(out[1], "the leap lands on the second wall's top, on the Bat");
     }
@@ -109,41 +116,102 @@ class ForestWallsTest {
         return "none";
     }
 
-    @Test void theLeapFromTheTopBranchLandsOnTheSecondWallFromA27PxStripOfTheBranch() {
-        for (float x = 876; x <= 912; x++) {
+    /** Tree A's second branch (A2, x 792-824) and its top since the D166 review (208 before): 80 px under wall 1's top. */
+    private static final float A2_X = 792, A2_TOP = 224;
+
+    /**
+     * D166 review: the top branch is required. From anywhere on the second branch, a standing or running jump at any frame, early or
+     * late in the coyote time, with the key held or let go, never lands on wall 1's top or anywhere past it without standing on the
+     * top branch first (wall 1's top is 80 px over the second branch, the jump 77). At every frame rate the game steps at.
+     */
+    @Test void noJumpFromTheSecondBranchSkipsTheTopBranch() {
+        int jumps = 0;
+        for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f, .05f})
+            for (float cx = A2_X - 6; cx <= A2_X + 38; cx += dt == STEP ? 2 : 4)
+                for (float release : new float[]{3f, .3f, .15f})
+                    for (float jumpAt = -.2f; jumpAt <= .14f; jumpAt += .033f) { // below zero: that long after he has left the branch
+                        Level l = level();
+                        l.objects.removeIf(o -> o instanceof Enemy<?>);
+                        place(l, cx, A2_TOP);
+                        float left = -1;
+                        boolean jumped = false, top = false;
+                        for (float t = 0; t < 2.5f; t += dt) {
+                            h.held.clear(); h.pressed.clear();
+                            if (t < release) h.held.add(Input.Keys.D);
+                            Rectangle was = l.player.hitboxBounds();
+                            if (left < 0 && (was.x >= A2_X + 32 || was.y + was.height > A2_TOP + .5f)) left = t;
+                            boolean go = jumpAt >= 0 ? t >= jumpAt : left >= 0 && t >= left - jumpAt;
+                            if (!jumped && go) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); jumped = true; jumps++; }
+                            l.update(dt);
+                            Rectangle me = l.player.hitboxBounds();
+                            float feet = me.y + me.height;
+                            if (l.player.isOnGround() && Math.abs(feet - A3_TOP) < 1 && me.x < 864 && me.x + me.width > 832) top = true;
+                            assertFalse(!top && l.player.isOnGround() && (feet <= WALL1_TOP + 1 && me.x + me.width > WALL1_X || me.x >= WALL1_X + 16),
+                                "from the second branch at " + cx + " (release " + release + ", jump " + jumpAt + ", step " + dt + ") to " + me);
+                            if (l.player.isOnGround() && t > .1f && feet >= FLOOR - 1) break;
+                        }
+                    }
+        assertTrue(jumps > 1000, "jumps tried: " + jumps);
+    }
+
+    @Test void theLeapFromTheTopBranchLandsOnTheSecondWallFromA26PxStripOfTheBranch() {
+        for (float x = 826; x <= 870; x++) {
             String r = leap(x);
             System.out.printf("leap from %.0f: %s%n", x, r);
             boolean onWall2 = r.endsWith("/" + (int) WALL2_TOP);
             assertEquals(x >= LEAP_FROM_MIN && x <= LEAP_FROM_MAX, onWall2, "take-off at " + x + " lands " + r);
         }
-        // The mastered take-off (ForestWallsRoute.LEAP, x 896) is inside the strip, 14 px from its low end and 12 px from its high end.
+        // The mastered take-off (ForestWallsRoute.LEAP, x 840) is inside the strip, 14 px from its low end and 11 px from its high end (12 before D166: the strip lost one take-off pixel, 27 to 26).
         assertEquals(14f, ForestWallsRoute.LEAP - LEAP_FROM_MIN, 0f);
-        assertEquals(12f, LEAP_FROM_MAX - ForestWallsRoute.LEAP, 0f);
+        assertEquals(11f, LEAP_FROM_MAX - ForestWallsRoute.LEAP, 0f);
     }
 
-    @Test void aWalkerOffTheTopBranchDropsOnToTheSecondTreesBranchAndTheLeapOvershootMeetsTheYellowMob() {
+    /**
+     * Since the review of D166 wall 1's top (y 144) stands 16 px over the top branch, so a walker on the branch stops at the wall's
+     * face (a take-off from there, x 857, is the latest); one who walks off the wall's top drops into the gap (and climbs out by the
+     * second tree, below), and the latest leap from the branch overshoots the second wall on to the floor in the YellowMob's range.
+     */
+    @Test void aWalkerOnTheTopBranchStopsAtWallOneAndTheLatestLeapOvershootsToTheYellowMob() {
+        Level onBranch = level();
+        place(onBranch, 850, A3_TOP);
+        for (int f = 0; f < 60; f++) { h.held.clear(); h.held.add(Input.Keys.D); onBranch.update(STEP); }
+        assertEquals(A3_TOP, feet(onBranch), 0.6f, "the walker stays on the branch");
+        assertEquals(WALL1_X - HeroBody.HALF, cx(onBranch), 0.6f, "stopped at wall 1's face");
         Level level = level();
-        place(level, 905, A3_TOP);
+        place(level, WALL1_X + 8, WALL1_TOP);
         for (int f = 0; f < 10; f++) level.update(STEP);
-        for (int f = 0; f < 150; f++) { h.held.clear(); h.held.add(Input.Keys.D); level.update(STEP); if (feet(level) > 184 && level.player.isOnGround()) break; }
-        System.out.printf("walk off A3 at 905: lands x %.1f feet %.1f%n", cx(level), feet(level));
-        assertEquals(256f, feet(level), 0.6f, "on B1, 48 px above the gap's floor");
-        assertTrue(cx(level) >= 944 && cx(level) <= 976, "on B1's span");
-        assertEquals("hit", leap(912), "a leap from the end of the branch overshoots the wall into the YellowMob's range");
+        for (int f = 0; f < 150; f++) { h.held.clear(); h.held.add(Input.Keys.D); level.update(STEP); if (feet(level) > 240 && level.player.isOnGround()) break; }
+        System.out.printf("walk off wall 1: lands x %.1f feet %.1f%n", cx(level), feet(level));
+        assertEquals(FLOOR, feet(level), 0.6f, "on the gap's floor");
+        assertTrue(cx(level) > 880 && cx(level) < 960, "between the walls");
+        String late = leap(LATE_LEAP);
+        assertTrue(late.equals("hit") || late.endsWith("/" + (int) FLOOR) && Float.parseFloat(late.split("/")[0]) >= 1000,
+            "the latest leap overshoots the second wall into the YellowMob's range: " + late);
     }
 
-    @Test void aLateLeapOvershootsTheSecondWallAndIsBittenByTheYellowMobWithinFourSeconds() {
+    /**
+     * The cheapest death: the latest leap overshoots the second wall and lands on the floor in the YellowMob's range; a hero who does
+     * not answer it (no swing, the route's keys only) is bitten. Since the D166 review he lands beside it rather than on its bite
+     * (the latest take-off is now at wall 1's face, x 857).
+     */
+    @Test void aLateLeapOvershootsTheSecondWallAndIsBittenByTheYellowMobUnlessHeSwings() {
         Level level = level();
-        boolean[] out = new boolean[2];
-        float seconds = drive(new ForestWallsRoute(false, 910), level, out);
+        ForestWallsRoute route = new ForestWallsRoute(false, LATE_LEAP);
+        int f = 0;
+        for (; f < 60 * 30 && !level.player.isGotHit(); f++) {
+            h.held.clear(); h.pressed.clear();
+            route.drive(level, h.held, h.pressed);
+            level.update(STEP);
+        }
+        float seconds = f * STEP;
         System.out.printf("late leap death: %.2f s%n", seconds);
-        assertTrue(seconds < 0, "hit by the YellowMob");
-        assertEquals(3.73f, -seconds, .1f, "the card's cheapest death: the climb, the late leap and the bite");
+        assertTrue(level.player.isGotHit(), "hit by the YellowMob");
+        assertEquals(LATE_LEAP_DEATH_S, seconds, .1f, "the card's cheapest death: the climb, the late leap and the bite");
     }
 
     @Test void aHeroWhoDropsIntoTheGapClimbsOutByTheSecondTreeToTheTopOfTheSecondWall() {
         Level level = level();
-        place(level, 950, FLOOR);
+        place(level, 902, FLOOR);
         ForestWallsRoute route = new ForestWallsRoute(true);
         int frames = 0;
         for (int f = 0; f < 60 * 10 && !route.onWall2(); f++) {

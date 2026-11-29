@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
@@ -16,14 +17,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The room that develops the wolf, {@code forest-ridge} (#525, D158, D165): its route leaps a step and a trench, through the real map
- * and real Level updates with ordinary controls. The room is x 5952-6816; the floor top is y 304, the mounds (x 6384-6448 and
- * 6480-6528) y 288, the ledge (x 6144-6208) y 272.
+ * and real Level updates with ordinary controls. The room is x 5952-6816; the floor top is y 304, the mounds (x 6400-6448 and
+ * 6480-6528) y 288, the ledge (x 6176-6240) y 272.
  */
 class ForestRidgeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 10.68f, ASSIST_MASTERED_S = 10.12f, SLOWEST_START_S = 14.7f;
+    private static final float MASTERED_S = 8.63f, ASSIST_MASTERED_S = 8.10f, SLOWEST_START_S = 12.45f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -96,11 +97,11 @@ class ForestRidgeTest {
     }
 
     /**
-     * A hero who only walks forward and stops on the ledge for 0 to 8 s. Without the assist 29 of the 41 pauses up to 4 s are
-     * bitten, but only 2 of the 40 longer ones: it gives up and walks off past him. With the assist 7 and none.
+     * A hero who only walks forward and stops on the ledge for 0 to 8 s. Without the assist 22 of the 41 pauses up to 4 s are
+     * bitten, and 19 of the 40 longer ones: after a long wait it has often given up and walked off past him. With the assist none.
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheLedgeStompsItOnlyInItsRecoveryAndIsMostlySafeAfterALongWait() throws Exception {
-        int[][] pins = {{29, 12, 2, 38}, {7, 34, 0, 40}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{22, 19, 19, 21}, {0, 41, 0, 40}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", ForestRidgeRoute::careless, -1), "assist " + (assist == 1));
@@ -112,7 +113,7 @@ class ForestRidgeTest {
      * a stand on the floor for 0 to 8 s ({@code backWay(0, wait)}).
      */
     @Test void aHeroWhoLeavesTheLedgeByItsBackEndIsBittenAsMeasured() throws Exception {
-        int[][] walks = {{25, 16, 11, 29}, {12, 29, 8, 32}}, stands = {{17, 24, 11, 29}, {12, 29, 8, 32}};
+        int[][] walks = {{33, 8, 19, 21}, {0, 41, 0, 40}}, stands = {{27, 14, 19, 21}, {0, 41, 0, 40}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(walks[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(level, wait, 0), -1),
@@ -124,10 +125,10 @@ class ForestRidgeTest {
 
     /**
      * He waits on the ledge until it bays, leaves by the back end, lets go as he clears it, then walks forward after 0 to 8 s.
-     * Without the assist its leap takes him there in all 81 runs; with it 20 of the 40 waits past 4 s end bitten, none of the 41 before.
+     * Without the assist its leap takes him there in all 81 runs; with it none does.
      */
     @Test void aHeroWhoLeavesTheBackEndAsItBaysAndWaitsOnTheFloorIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{41, 0, 40, 0}, {0, 41, 20, 20}};
+        int[][] pins = {{41, 0, 40, 0}, {0, 41, 0, 40}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(level, 0, wait), 0),
@@ -135,9 +136,9 @@ class ForestRidgeTest {
         }
     }
 
-    /** The same walk begun at any moment, without a stop: 83 of 121 are bitten without the assist (7 in 10), 19 with it. */
+    /** The same walk begun at any moment, without a stop: 69 of 121 are bitten without the assist (more than half), none with it. */
     @Test void aHeroWhoDoesNotWaitIsMostlyBittenAndNeverStompsItOutsideItsRecovery() throws Exception {
-        int[][] pins = {{83, 38}, {19, 102}};   // {bitten, out}: without the assist, with it
+        int[][] pins = {{69, 52}, {0, 121}};   // {bitten, out}: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             int bitten = 0, out = 0;
@@ -152,7 +153,7 @@ class ForestRidgeTest {
     }
 
     /**
-     * He watches until it bays under the ledge, then walks on within a second. Without the assist 585 of 610 such walks over two
+     * He watches until it bays under the ledge, then walks on within a second. Without the assist all 610 such walks over two
      * patrols are bitten; with it, whose wolf does not leap at him, none.
      */
     @Test void aHeroWhoWalksOnAsSoonAsItBaysIsMostlyBitten() throws Exception {
@@ -166,7 +167,7 @@ class ForestRidgeTest {
                     if (!run.out()) bitten++;
                     assertNull(run.killedIn(), "walking forward never kills it");
                 }
-            assertEquals(longer ? 0 : 585, bitten, "assist " + longer);
+            assertEquals(longer ? 0 : 610, bitten, "assist " + longer);
         }
     }
 
@@ -203,9 +204,9 @@ class ForestRidgeTest {
     /** Where the two are when it gathers off the back end (D165): the hero just past the ledge, the wolf whole on the screen. */
     private void assertTheBackEndGather(Level level, Wolf w) {
         Rectangle hero = level.player.hitboxBounds(), body = w.hitboxBounds();
-        assertEquals(6133, hero.x, 1f);
+        assertEquals(6161, hero.x, 1f);
         assertTrue(hero.y + hero.height >= 276 && hero.y + hero.height <= 295, "his feet: " + (hero.y + hero.height));
-        assertEquals(6288, body.x, 1f);
+        assertEquals(6304, body.x, 1f);
         assertTrue(body.x >= h.camera.x && body.x + body.width <= h.camera.x + 640 && body.y >= h.camera.y && body.y + body.height <= h.camera.y + 360,
             "the wolf is on the screen: " + body + " in the view at " + h.camera);
     }
@@ -236,8 +237,8 @@ class ForestRidgeTest {
     /** The retry figures of the card: no jump over the first root, over the tuft, or over the second root. */
     @Test void aHeroWhoMissesAThornJumpIsHitAtTheCardsTimes() {
         assertEquals(.85f, -drive(0f, null), .1f, "the first root, the cheapest death");
-        assertEquals(9.03f, -drive(575f, null), .1f, "the tuft");
-        assertEquals(10.22f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
+        assertEquals(7.47f, -drive(575f, null), .1f, "the tuft");
+        assertEquals(8.18f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
     }
 
     @Test void everyOpenTopOfItsSolidsIsDrawnWithAGroundTopTile() {
@@ -250,7 +251,7 @@ class ForestRidgeTest {
         Wolf w = wolf(level);
         boolean reached = false;
         for (int f = 0; f < SECOND * 20 && !level.player.isGotHit(); f++) {
-            level.player.position.set(ForestRidgeRoute.MOUND_LEFT + 32 - 23.5f, ForestRidgeRoute.MOUND_TOP - 48);
+            level.player.position.set(ForestRidgeRoute.MOUND_LEFT + 32 - HeroBody.CENTRE, ForestRidgeRoute.MOUND_TOP - 48);
             level.player.velocity().setZero();
             level.player.setOnGround(true);
             level.update(STEP);

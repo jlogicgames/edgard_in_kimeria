@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics;
@@ -94,9 +95,9 @@ class PlatformLessonTest {
         pressed.clear();
     }
 
-    private static final float ROOM_X = 2256, PLATFORM_X = 2880, PLATFORM_RIGHT = 2912, BOTTOM = 288, TOP = 160, LEDGE_TOP = 192, LEDGE_X = 2912, ROOM_END = 3056;
-    /** The falling stone (D48): column x 2544-2560, trigger zone x 2512-2560. */
-    private static final float STONE_COLUMN_X = 2544, STONE_ZONE_X = 2512;
+    private static final float ROOM_X = 2624, PLATFORM_X = 3408, PLATFORM_RIGHT = 3440, BOTTOM = 288, TOP = 160, LEDGE_TOP = 192, LEDGE_X = 3440, ROOM_END = 3584;
+    /** The falling stone (D48): column x 2960-2976, trigger zone x 2928-2976. */
+    private static final float STONE_COLUMN_X = 2960, STONE_ZONE_X = 2928;
 
     /** Geometry sweeps teleport the hero into the stone's column and let him stand there; the trap has its own tests. */
     private void withoutTheStone(Level level) { level.objects.removeIf(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::isInstance); }
@@ -388,7 +389,7 @@ class PlatformLessonTest {
         int both = 0;
         for (boolean running : new boolean[]{false, true}) {
             if (platform(level).isRunning() != running) platform(level).performAction();
-            for (float standY : new float[]{256, 256 - 58})
+            for (float standY : new float[]{256, 256 - 77})
                 for (float x = ROOM_X + 24; x <= PLATFORM_X - 8; x += 4) {
                     level.player.position.set(x - 24, standY);
                     settle(level, 2);
@@ -466,7 +467,7 @@ class PlatformLessonTest {
     }
 
     private float bodyLeft(Level level) { return level.player.hitboxBounds().x; }
-    private void placeBodyRight(Level level, float right) { level.player.position.set(right - 11 - 18, 256); settle(level, 2); }
+    private void placeBodyRight(Level level, float right) { level.player.position.set(right - HeroBody.RIGHT, 256); settle(level, 2); }
 
     private Level otherRoom(int index) {
         Level level = new Level(assets, game, new Player(assets, game, 0, 0), "forest-0", Rectangle::new);
@@ -481,7 +482,7 @@ class PlatformLessonTest {
         assertEquals(level.currentRoomBounds().y, stone.bodyBounds().y, .01f, "starts at the room top");
         assertEquals(STONE_COLUMN_X, stone.bodyBounds().x, .01f);
         assertEquals(304, stone.landingBottom(), .01f, "lands on the flat floor");
-        assertTrue(2728 - (stone.bodyBounds().x + 16) >= 128, "well clear of the lever (x 2728), and before it");
+        assertTrue(3200 - (stone.bodyBounds().x + 16) >= 128, "well clear of the lever (x 3200), and before it");
         assertTrue(PLATFORM_X - (stone.bodyBounds().x + 16) >= 96, "and of the platform's boarding spot");
         assertFalse(stone.shadowVisible(), "no shadow before the trigger");
         assertTrue(otherRoom(2).objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::isInstance), "no leak into the wall room");

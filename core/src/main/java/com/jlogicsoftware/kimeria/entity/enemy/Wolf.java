@@ -104,11 +104,11 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
     /** The lunge box: from the muzzle this far ahead, from the floor line up this high. A hero above it is out of its reach. */
     public static final float COMMIT_REACH = 72, COMMIT_HEIGHT = 24;
     /**
-     * The lunge: this far along its floor in this long (a hero who runs from the commit gains {@code 100 * (wind-up + lunge)} px
-     * on it, so without the assist the jaws at {@link #LUNGE_REACH} must outreach {@link #COMMIT_REACH} + 75, and with the assist
-     * {@code COMMIT_REACH + 100} must outreach them: D115).
+     * The lunge: this far along its floor in this long (a hero who runs from the commit gains {@code 129 * (wind-up + lunge)} px
+     * on it, so without the assist the jaws at {@link #LUNGE_REACH} must outreach {@link #COMMIT_REACH} + 97, and with the assist
+     * {@code COMMIT_REACH + 129} must outreach them: D115, D166).
      */
-    public static final float LUNGE_REACH = 160, LUNGE_SECONDS = .25f;
+    public static final float LUNGE_REACH = 182, LUNGE_SECONDS = .25f;
     public static final float LUNGE_SPEED = LUNGE_REACH / LUNGE_SECONDS;
     /** The bite frame holds this long; the recovery that follows is harmless and not scaled by the assist. */
     public static final float BITE_SECONDS = .1f, RECOVER_SECONDS = .5f;
@@ -127,7 +127,7 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
      * Bayed under a perch (D165) it stands with its muzzle this far (px, horizontally) from the hero's near edge and steps after
      * him at {@link #BAY_STEP_SPEED} px/s (faster than he walks) to keep it, as far as its range allows.
      */
-    public static final float BAY_STAND_OFF = 40, BAY_STEP_SPEED = 120;
+    public static final float BAY_STAND_OFF = 40, BAY_STEP_SPEED = 155;
     /** His feet this far below where he stood on the perch (a larger Y): he is coming down, and a bayed wolf leaps (D165). */
     public static final float PERCH_DROP = 2;
     /** Landing read (D158): it runs until its muzzle is this far short of where the hero will land. */
@@ -142,7 +142,7 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
     /** Scales {@code s * (1 - s)} so a leap's arc peaks at {@link #LEAP_LIFT}. */
     private static final float PARABOLA = 4;
     /** A hero whose feet fall no faster than this stands (a walk off a ledge passes it on the second frame). */
-    private static final float STANDING_FALL = 25;
+    private static final float STANDING_FALL = 25 * Player.PROPORTION;
     /** Another leg wins over the one the hero was last on only by this much, so a hero at a link does not make it dither. */
     private static final float LEG_HYSTERESIS = 4;
     private static final float ARC_PER_SECOND = 60, MARK_PER_SECOND = 40, PATH_STEPS = 8;
@@ -187,6 +187,7 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
     private Escalator currentEscalator;
     private float stateClock, frameClock, senseClock, bayClock, coolClock, breathDue, warningTotal, speed, gallopClock, dustDue, flameDue,
         deadClock, twitchClock = TWITCH_SECONDS;
+    private final Rectangle strikeScratch = new Rectangle();
     private boolean trotFrame, cooling, heroNear, moverNear, poofDone, bitePending, bitThisLunge, bayed;
     private int noticeStep, lastGallopFrame;
     // The lunge: from where, to where (the line the wind-up drew), and the jaw box's place last frame, for the sweep.
@@ -268,6 +269,9 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
 
     /** The jaw box in world space, written into {@code out} (returned). */
     public Rectangle jawBoxInto(Rectangle out) { return boundsInto(JAWS, out); }
+
+    /** Its jaws, once they have reached the hero and the bite is due (#503, D166): a ball cast now meets them there. */
+    @Override public boolean strikeOverlaps(Rectangle area) { return bitePending && jawBoxInto(strikeScratch).overlaps(area); }
 
     /** The lunge box that makes it commit, written into {@code out} (returned): from the jaws' back, through the muzzle, ahead. */
     public Rectangle commitBoxInto(Rectangle out) {
@@ -672,7 +676,8 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
     private boolean floorAt(float x) {
         float floor = floorY(), left = x + BODY_X, right = left + BODY_WIDTH;
         for (float column = left; column <= right + FLOOR_PROBE - 1; column += FLOOR_PROBE) {
-            if (!level.spiderFloorAt(boxScratch.set(Math.min(column, right - 1), floor + 1, 1, 1))) return false;
+            // A probe thinner than the float slack, so neither end of the body may hang past the floor's edge, whatever the frame's step.
+            if (!level.spiderFloorAt(boxScratch.set(Math.min(column, right - REACH_SLACK), floor + 1, REACH_SLACK, 1))) return false;
         }
         return true;
     }
@@ -872,7 +877,7 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
      * jaws, never its back, are toward him: for a spot behind it, it springs back to it still facing him.
      */
     private void startPounce(Rectangle hero) {
-        float total = tell(TrapWarnings.WOLF_POUNCE_SECONDS), t = total + POUNCE_SECONDS, g = gravityPerSecond(), floor = floorY();
+        float total = tell(TrapWarnings.WOLF_POUNCE_SECONDS), t = total + POUNCE_SECONDS, g = player.gravityPerSecond(), floor = floorY();
         float x = hero.x + hero.width / 2f + player.velocity.x * t;
         float feet = Math.min(floor, hero.y + hero.height + player.velocity.y * t + g * t * t / SIDES);
         float aim = MathUtils.clamp(feet - hero.height / 2f, floor - POUNCE_HIGH, floor - (FRAME_HEIGHT - JAW_CENTRE_Y));
@@ -932,7 +937,7 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
 
     /** Seconds until feet {@code up} px above a floor, moving at {@code vy} px/s (downward positive), come down to it. */
     private float fallSeconds(float vy, float up) {
-        float g = gravityPerSecond();
+        float g = player.gravityPerSecond(); // his fall, with his gravity (D166)
         return (-vy + (float) Math.sqrt(vy * vy + SIDES * g * up)) / g;
     }
 

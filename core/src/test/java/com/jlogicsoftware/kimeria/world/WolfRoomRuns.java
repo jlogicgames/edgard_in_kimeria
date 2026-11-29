@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
@@ -116,7 +117,7 @@ final class WolfRoomRuns {
         for (float centre = left + 6; centre <= right - 6; centre += 13)
             for (int every = JUMP_SOONEST; every <= JUMP_RAREST; every += JUMP_STEP) {
                 Level level = h.room("forest-2", room);
-                level.player.position.set(centre - 23.5f, top - 48);
+                level.player.position.set(centre - HeroBody.CENTRE, top - 48);
                 level.player.velocity().setZero();
                 for (int f = 0; f < JUMP_WATCH; f++) {
                     h.held.clear(); h.pressed.clear();

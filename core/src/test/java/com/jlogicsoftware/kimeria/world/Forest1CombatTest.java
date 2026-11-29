@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
@@ -42,14 +43,14 @@ class Forest1CombatTest {
     /** The hero waits (patient policies) with his centre at or left of this x, outside the cloud (its left edge is 2373; his body is 11 px wide). */
     private static final float WAIT_CENTRE = 2360;
     /** The puffball's authored phase and cycle (period 4 s: calm 2.2, swell 0.8, cloud 1.0). */
-    private static final float PHASE = 2.52f, CALM_END = 2.2f;
+    private static final float PHASE = 2.82f, CALM_END = 2.2f;
     /** How much calm a patient hero wants left when he steps in: to walk in and swing (melee) or only to cross the cloud's width (a shot guard). */
     private static final float NEED_MELEE = 1.0f, NEED_CROSS = 0.5f;
     private static final float BUDGET = 20f;
     /** Pinned measurements (D68): scripted hero, 60 frames per second. A route may differ from these by at most this much (6 frames). */
     private static final float PIN_MARGIN = 0.1f;
-    private static final float MELEE_S = 6.50f, SHOT_S = 5.82f, ROOF_S = 7.33f;
-    private static final int IMPATIENT_OK = 30;
+    private static final float MELEE_S = 5.22f, SHOT_S = 4.53f, ROOF_S = 6.05f;
+    private static final int IMPATIENT_OK = 31;
     private static final int RUNS = 216;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -97,8 +98,8 @@ class Forest1CombatTest {
     private boolean dead(Level level) { return level.player.isGotHit(); }
     private void alive(Level level) { assertFalse(dead(level), "died at " + level.player.position + " guard " + theMob.getState() + " cloud " + puff(level).currentPhase()); }
     private boolean onFloor(Level level) { return feet(level) > FLOOR - 2 && !level.player.onLadder(); }
-    /** The hero's hitbox centre is 23.5 px right of position.x (hitbox offset 18, width 11). */
-    private void putHero(Level level, float cx, float y) { level.player.position.set(cx - 23.5f, y); level.player.velocity.setZero(); }
+    /** Puts the hero's body centre at {@code cx}. */
+    private void putHero(Level level, float cx, float y) { level.player.position.set(cx - HeroBody.CENTRE, y); level.player.velocity.setZero(); }
     private boolean guardUntouched() { return theMob.getState() == RedMob.State.IDLE && theMob.getX() == GUARD_X; }
 
     /** A live enemy on the hero's row, ahead of him and closer than {@code within} px (body to body). */
@@ -285,7 +286,7 @@ class Forest1CombatTest {
         float guardLeft = theMob.hitboxBounds().x;
         for (int gap = 7; gap <= 17; gap++) {
             Level l = room(0);
-            putHero(l, guardLeft - gap - 5.5f, 256);
+            putHero(l, guardLeft - gap - HeroBody.HALF, 256);
             for (int i = 0; i < 40; i++) { frame(l); assertTrue(!l.player.isGotHit() || puff(l).currentPhase() == Puffball.Phase.CLOUD, "gap " + gap); }
             assertTrue(guardUntouched(), "gap " + gap);
         }
@@ -316,7 +317,7 @@ class Forest1CombatTest {
         // Sword reach: 17 px past the hero's body; whip: 6 px past the guard's. A hero stands at a gap of 7 to 17 px (and fractions between).
         int covered = 0, tried = 0;
         for (float gap = 7; gap <= 17; gap += 0.5f) {
-            Rectangle body = new Rectangle(guard.x - gap - 11, FLOOR - 22, 11, 22);
+            Rectangle body = new Rectangle(guard.x - gap - HeroBody.W, FLOOR - HeroBody.H, HeroBody.W, HeroBody.H);
             tried++;
             if (puff.cloudBounds().overlaps(body)) covered++;
         }
@@ -332,7 +333,7 @@ class Forest1CombatTest {
         for (boolean inCloud : new boolean[]{true, false}) {
             Level l = room(0);
             while ((puff(l).currentPhase() == Puffball.Phase.CLOUD) != inCloud) frame(l);
-            putHero(l, guard.x - 12 - 5.5f, 256);
+            putHero(l, guard.x - 12 - HeroBody.HALF, 256);
             frame(l); frame(l);
             assertEquals(inCloud, dead(l), "standing in the band, cloud out: " + inCloud);
         }
@@ -393,14 +394,14 @@ class Forest1CombatTest {
         System.out.println("forest-1 guard room, a straight run from the room's entry after a delay of 0, 3, .. 90 frames (K kill, x dead): " + row
             + "; the delay-0 run dies at frame " + none.frames + " and takes the same course twice");
         assertFalse(none.alive, "holding Right from the entry and swinging from 16 px walks into the cloud: the first death");
-        assertEquals(FIRST_DEATH_S, none.frames * STEP, PIN_MARGIN, "the card's first walk-in death (D68, #500): frame 82");
+        assertEquals(FIRST_DEATH_S, none.frames * STEP, PIN_MARGIN, "the card's first walk-in death (D68, D166): frame 63");
         assertEquals(none.alive, same.alive, "the retry replays the identical phase");
         assertEquals(FIRST_WORKING_DELAY, firstOk, "the first delay that works: " + row);
         assertEquals(6, lastDead, "every delay up to 6 frames (0.1 s) dies, every one from 9 frames (0.15 s) on works: " + row);
     }
     private static final int FIRST_WORKING_DELAY = 9;
-    /** The first walk-in death of the card, pinned within {@link #PIN_MARGIN} (frame 82 since #500, D110; frame 101 before). */
-    private static final float FIRST_DEATH_S = 1.37f;
+    /** The first walk-in death of the card, pinned within {@link #PIN_MARGIN} (frame 63 since D166, the puffball's phase moved with the faster walk; 82 since #500, 101 before). */
+    private static final float FIRST_DEATH_S = 1.05f;
 
     @Test void theMasteredMeleeNeedsNoChargeAndKillsTheGuardWithoutAHit() {
         Level level = room(0);
@@ -418,7 +419,7 @@ class Forest1CombatTest {
 
     @Test void aMistimedMeleeDiesInTheCloudAndRetryRestoresTheAuthoredRoomAndPhase() {
         Level level = room(0);
-        settle(level, 10);                               // the swell is about to start (cycle time 2.2 s when he reaches the wait spot; the clock starts at phase 2.52, D68)
+        settle(level, 10);                               // the swell is about to start (cycle time 2.2 s when he reaches the wait spot; the clock starts at phase 2.82, D68 and D166)
         putHero(level, 2330, 256);
         floorRoute(level, false);
         assertTrue(dead(level), "an impatient hero who steps into the band while the swell runs out is killed by the cloud");
@@ -634,7 +635,7 @@ class Forest1CombatTest {
                             int initial = stock.count();
                             if (taken) refill(level).collideWithPlayer();
                             settle(level, phase);
-                            float[][] at = {{START_X + 23.5f, 256}, {LADDER_CENTRE, 256}, {2330, 256}, {LADDER_CENTRE, DECK - 48 - 1}, {2450, DECK - 48 - 1}, {2600, DECK - 48 - 1}, {2480, 256}};
+                            float[][] at = {{START_X + HeroBody.CENTRE, 256}, {LADDER_CENTRE, 256}, {2330, 256}, {LADDER_CENTRE, DECK - 48 - 1}, {2450, DECK - 48 - 1}, {2600, DECK - 48 - 1}, {2480, 256}};
                             putHero(level, at[where][0], at[where][1]);
                             settle(level, 2);
                             try { recover(level); } catch (AssertionError e) { throw new AssertionError(ctx + ": " + e.getMessage(), e); }
@@ -759,7 +760,7 @@ class Forest1CombatTest {
     /** Where a hero stands in the tunnel's mouth: his centre, 2.5 px of hitbox short of the tunnel's end (x 2560). */
     private static final float MOUTH_CENTRE = 2550;
     /** Pinned measurements (#327), scripted hero at 60 frames per second, held to {@link #PIN_MARGIN} like the D68 routes. */
-    private static final float BEETLE_FIREBALL_S = 3.65f, BEETLE_LURE_S = 4.53f, BEETLE_DEATH_S = 5.82f;
+    private static final float BEETLE_FIREBALL_S = 3.08f, BEETLE_LURE_S = 3.93f, BEETLE_DEATH_S = 4.92f;
 
     private Beetle beetle(Level level) { return level.objects.stream().filter(Beetle.class::isInstance).map(Beetle.class::cast).findFirst().orElse(null); }
     private float heroRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
@@ -888,7 +889,7 @@ class Forest1CombatTest {
      * The card's retry cost for the beetle: from the room's start (x 2208), the mastered melee (the patient floor route), then a hero who stops
      * beside the beetle the moment it commits and dies in its burst. The time is from the entrance to the death.
      */
-    @Test void aDeathInTheBeetlesBurstAfterTheMasteredMeleeComes5Point82SecondsIn() {
+    @Test void aDeathInTheBeetlesBurstAfterTheMasteredMeleeIsACheapRetry() {
         Level level = room(0);
         Beetle b = beetle(level);
         int frames = 0;

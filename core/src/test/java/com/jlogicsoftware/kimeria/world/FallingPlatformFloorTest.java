@@ -234,11 +234,11 @@ class FallingPlatformFloorTest {
 
     @Test void theRottenLogOverThePitStillCarriesTheHeroDown() {
         Level l = forest1Traps();
-        carriedDown(l, platformAt(l, 1088, 304));
+        carriedDown(l, platformAt(l, 1104, 304));
     }
 
     @Test void theForest0TrapsRoomPlatformOverThePitStillCarriesTheHeroDown() {
         Level l = forest0Traps();
-        carriedDown(l, platformAt(l, 4096, 304));
+        carriedDown(l, platformAt(l, 4808, 304));
     }
 }

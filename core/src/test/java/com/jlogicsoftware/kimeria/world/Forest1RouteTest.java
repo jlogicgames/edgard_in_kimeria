@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
@@ -34,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest1RouteTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 1280, ROOM_END = 2112, START_X = 1344, FLOOR = 304;
+    private static final float ROOM_X = 1280, ROOM_END = 2112, START_X = 1288, FLOOR = 304;
     private static final float LEVER_X = 1440, LADDER_X = 1536, SLAB_X = 1552, SLAB_END = 1632, SLAB_TOP = 192;
     /** The one-shot step (a falling platform, y 168) and the refill pad above it (x 1696-1744, top y 128, refill at x 1712). */
     private static final float STEP_X = 1648, STEP_END = 1680, STEP_TOP = 152, PAD_X = 1696, PAD_END = 1744, PAD_TOP = 112, REFILL_X = 1712;
@@ -46,10 +47,15 @@ class Forest1RouteTest {
     /** The budget for a mastered route (D19, ROOMS.md "Replay budget"): about 20 s. */
     private static final float BUDGET = 20f;
     /** The required route, sword only: the room card's beat time (D105). */
-    static final float REQUIRED_S = 11.02f;
+    static final float REQUIRED_S = 10.72f;
     /** #484: a hero who climbs to the slab and stops in its middle is bitten by its spider this long after the entrance. */
-    private static final float MID_SLAB_DEATH_S = 5.77f;
-    /** The scripted rider hops onto the exit ledge once the lift is this high (the ledge is 32 px above its top, a hop is about 58 px). */
+    private static final float MID_SLAB_DEATH_S = 5.50f;
+    /**
+     * Since D166 a running jump from the slab's end flies over the 32 px step, so the scripted hero takes off from about here
+     * (his body's right edge) and comes down on the step's left half, from where the next running jump comes down on the pad.
+     */
+    private static final float STEP_TAKE_OFF = SLAB_END - 68;
+    /** The scripted rider hops onto the exit ledge once the lift is this high (the ledge is 32 px above its top, a jump is about 77 px). */
     private static final float RIDE_JUMP_Y = 179;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -215,7 +221,7 @@ class Forest1RouteTest {
     }
 
     /**
-     * From the slab: walk right, hop onto the one-shot step at the slab's end and from its end onto the pad, take the refill, walk off the
+     * From the slab: walk right, jump onto the one-shot step past the slab's end and at once on to the pad, take the refill, walk off the
      * pad's right end and drop to the floor. Returns the frames used.
      */
     private int takeTheRefillAndDrop(Level level) {
@@ -225,10 +231,12 @@ class Forest1RouteTest {
             .map(com.jlogicsoftware.kimeria.entity.enemy.Spider.class::cast).findFirst().orElse(null);
         var before = watched == null ? null : watched.state();
         while (!(refillGone(level) && feet(level) > FLOOR - 2)) {
-            held.clear(); held.add(refillGone(level) ? Input.Keys.A : Input.Keys.D); // after the refill the hero leaves the pad on its left side, away from the bat's beat
+            held.clear(); // after the refill the hero leaves the pad on its left side, away from the bat's beat
+            boolean pastIt = centerX(level) > REFILL_X + 8 && feet(level) <= STEP_TOP + 1; // over or beyond it, up by the pad: steer back
+            held.add(refillGone(level) || pastIt ? Input.Keys.A : Input.Keys.D);
             boolean ground = level.player.isOnGround();
-            if (ground && Math.abs(feet(level) - SLAB_TOP) < 2 && bodyRight(level) >= SLAB_END - 1) jump();
-            if (ground && Math.abs(feet(level) - STEP_TOP) < 2 && bodyRight(level) >= STEP_END - 1) jump();
+            if (ground && Math.abs(feet(level) - SLAB_TOP) < 2 && bodyRight(level) >= STEP_TAKE_OFF && !refillGone(level)) jump();
+            if (ground && Math.abs(feet(level) - STEP_TOP) < 2 && !refillGone(level)) jump();
             frame(level); alive(level);
             if (watched != null) {
                 if (watched.state() == com.jlogicsoftware.kimeria.entity.enemy.Spider.State.WINDUP && before != watched.state()) slabWindUps++;
@@ -374,6 +382,7 @@ class Forest1RouteTest {
 
     @Test void withTheLadderRaisedNeitherWalkingNorJumpingNorTheLiftReachesTheRefillLedge() {
         Level level = roomWithoutTheBat();
+        level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Spider.class::isInstance); // the geometry alone, as the pad checks below (#497); a stomp on the dropping spider is not geometry
         for (float x = ROOM_X + 24; x <= ROOM_END - 32; x += 8) {
             level.player.position.set(x - 24, 256);
             for (int i = 0; i < 60 * 2; i++) {
@@ -463,7 +472,7 @@ class Forest1RouteTest {
     }
 
     /** Pinned (scripted, 60 fps, #500): walking straight in is hit by the snail's gob; the bat, met after the snail, kills at about 5 s. */
-    static final float GOB_DEATH_S = 1.85f, BAT_DEATH_S = 5.43f;
+    static final float GOB_DEATH_S = 1.80f, BAT_DEATH_S = 4.80f;
 
     /** The snail's death: a hero who walks straight in along the floor and never jumps or swings is hit by its gob. */
     @Test void walkingStraightInIsHitByTheSnailsGob() {
@@ -475,7 +484,7 @@ class Forest1RouteTest {
             assertTrue(++frames < 60 * 10, "never hit");
         }
         System.out.printf(Locale.ROOT, "forest-1 route room gob death: %.2f s at x %.0f%n", frames * STEP, level.player.hitboxBounds().x);
-        assertTrue(level.player.hitboxBounds().x + 11 < SNAIL_X, "hit in front of the snail");
+        assertTrue(level.player.hitboxBounds().x + HeroBody.W < SNAIL_X, "hit in front of the snail");
         assertEquals(GOB_DEATH_S, frames * STEP, 6 * STEP, "retry cost of the snail");
         level.resetCurrentRoom(player());
         assertFalse(snail(level).isDefeated() || snail(level).gobActive(), "a retry brings it back calm with no gob in the air (D106)");
@@ -702,7 +711,7 @@ class Forest1RouteTest {
         FallingPlatform step = step(level);
         for (int i = 0; i < 60 * 10 && !step.isFalling(); i++) {
             held.clear(); held.add(Input.Keys.D);
-            if (level.player.isOnGround() && Math.abs(feet(level) - SLAB_TOP) < 2 && bodyRight(level) >= SLAB_END - 1) jump();
+            if (level.player.isOnGround() && Math.abs(feet(level) - SLAB_TOP) < 2 && bodyRight(level) >= STEP_TAKE_OFF) jump();
             frame(level); alive(level);
         }
         assertTrue(step.isFalling(), "the hero stood on the step");
@@ -947,7 +956,8 @@ class Forest1RouteTest {
             boolean ok = false, dead = false;
             for (int i = 0; i < 60 * 25 && !dead; i++) {
                 held.clear(); held.add(Input.Keys.D);
-                if (enemyAhead(hop, gap) && hop.player.isOnGround()) jump();
+                // D166: the snail's 227 px gob reaches him before a short gap does, so he jumps the gob too (never a swing).
+                if ((enemyAhead(hop, gap) || ScriptedAnswers.gobClose(hop, snail(hop))) && hop.player.isOnGround()) jump();
                 boolean overLift = centerX(hop) >= LIFT_X + 4;
                 if (!riding(hop) && feet(hop) > 284 && overLift && lift(hop).getY() >= 276) jump();
                 if (riding(hop) && lift(hop).getY() <= RIDE_JUMP_Y && hop.player.isOnGround()) jump();

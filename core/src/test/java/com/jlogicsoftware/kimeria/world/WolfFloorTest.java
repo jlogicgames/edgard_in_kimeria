@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
@@ -20,11 +21,16 @@ class WolfFloorTest {
     private static final float FLOOR = 304, MOUND = 288, PERCH = 272, SLACK = .5f;
     private static final int SECOND = 60;
     /** The hero's frame x is his body's left edge less this; his frame's height. */
-    private static final float BODY_LEFT = 18, HERO_FRAME = 48;
+    private static final float BODY_LEFT = HeroBody.LEFT, HERO_FRAME = 48;
     /** The wolf sheet's recovery and leap frames. */
     private static final int SHAKE_FRAME = 14, LEAP_FRAME = 19;
     /** Each room's sweep starts him standing at these body x, left edge: from its perch to past the near end of it. */
-    private static final float GLADE_FROM = 3960, RIDGE_FROM = 6150, SPAN = 128, X_STEP = 4;
+    private static final float GLADE_FROM = 3960, RIDGE_FROM = 6182, SPAN = 128, X_STEP = 4;
+    /**
+     * His jump back toward the perch, in frames into its recovery: early returns (18 to 30, the sweep before D166) and the late
+     * ones that since D166 (a faster lunge and hero) set off most of the jump bites (54 to 72).
+     */
+    private static final int[] BACKS = {18, 24, 30, 54, 60, 66, 72};
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -103,12 +109,14 @@ class WolfFloorTest {
     }
 
     /**
-     * The case seen in the running game: on the ridge floor at body x 6220 he jumps the first lunge, 0.37 s into its recovery jumps
-     * back left on to the ledge, lets go as it coils and stands there. Its bite passes under him: it lands on the floor, never winds
+     * The case seen in the running game: on the ridge floor at body x 6220 he jumps the first lunge, 1.2 s after its recovery
+     * starts jumps back left on to the ledge, lets go as it coils and stands there. Its bite passes under him: it lands on the floor, never winds
      * up at him from the ledge, and gives him up.
      */
     @Test void aJumpBiteOverTheLedgeComesDownToTheFloorAndItDoesNotAttackFromTheLedge() {
-        Script s = new Script("forest-ridge", 6220, 18, 22);
+        // Before D166 the case came at 22 frames (0.37 s) into the recovery; there it now sets off no jump bite in 20 s, and the
+        // sweep below keeps the early returns (BACKS 18 to 30) under the floor rule.
+        Script s = new Script("forest-ridge", 6220, 18, 72);
         boolean pounced = false, gaveUp = false;
         int onLedge = 0, falling = 0, landed = 0;
         while (s.frame < SECOND * 20 && !gaveUp) {
@@ -135,7 +143,7 @@ class WolfFloorTest {
             int pounces = 0;
             for (float x = from; x <= from + SPAN; x += X_STEP)
                 for (int jumpAt = 6; jumpAt <= 18; jumpAt += 12)
-                    for (int back = 18; back <= 30; back += 6) {
+                    for (int back : BACKS) {
                         Script s = new Script(room, x, jumpAt, back);
                         boolean pounced = false;
                         while (s.frame < SECOND * 12 && !s.level.player.isGotHit() && !s.level.atRoomExit()) {
@@ -153,9 +161,9 @@ class WolfFloorTest {
         for (String room : new String[]{"forest-glade", "forest-ridge"}) {
             int killed = 0;
             float from = room.equals("forest-glade") ? GLADE_FROM : RIDGE_FROM;
-            for (float x = from; x <= from + SPAN; x += X_STEP)
-                for (int after = 0; after <= 30; after += 6) {
-                    Script s = new Script(room, x, 18, 24);
+            for (float x = from; x <= from + SPAN; x += X_STEP / 2)
+                for (int after = 0; after <= 30; after += 6) for (int back : new int[]{24, 60}) {
+                    Script s = new Script(room, x, 18, back);
                     int pounce = -1;
                     while (s.frame < SECOND * 12 && !s.level.player.isGotHit() && !s.wolf.isDefeated()) {
                         s.step();
@@ -170,7 +178,7 @@ class WolfFloorTest {
         }
         for (int leap = 0; leap < 2; leap++)
             for (int after = 0; after < 18; after++) {
-                Script s = new Script("forest-ridge", 6184, -1, SECOND * 60);
+                Script s = new Script("forest-ridge", 6208, -1, SECOND * 60);
                 s.level.player.position.y = PERCH - HERO_FRAME; // watching from the ledge while it comes down its two links
                 int seen = 0, into = -1;
                 while (s.frame < SECOND * 12 && !s.wolf.isDefeated()) {

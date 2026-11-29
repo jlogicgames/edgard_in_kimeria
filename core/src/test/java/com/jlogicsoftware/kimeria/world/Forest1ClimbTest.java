@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
@@ -19,34 +20,38 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * forest-1-climb (#484, D72, D103, the author's Option A; reworked under D105 with the snail, #500, D106): the spider climbs to the
  * hero while he must wait, and a snail on the block top makes him jump. A one-screen room at the map's end (x 8000-8640 since
- * forest-1-spider grew by 480 px), seventh in the Rooms list. A falling stone (column x 8112) over the approach; two one-way steps
- * (x 8176 y 272, x 8240 y 240) lead onto a block (x 8288-8432, top y 208); the exit is on a shelf above it (x 8288-8384, top y 96),
- * reached only by a running lift (x 8384-8416, its top between y 96 and 160, so its underside clears the spider's leap and the
- * snail). The snail patrols the block top (x 8336-8352) left of the lift. The spider lives on the floor right of the block (x
- * 8432-8512), climbs the block's right face (x 8432, 112 px) and comes along its top (x 8352-8432). Its pounce on the top reaches
- * x 8304 at most, so the block's left 16 px are out of its reach. Y grows downward. Scripted hero at 60 frames per second.
+ * forest-1-spider grew by 480 px), seventh in the Rooms list. A falling stone (column x 8112) over the approach; a post hangs from
+ * the ceiling at x 8160-8176 down to y 192 (D166 review: the snail's 227 px gob splats on it instead of falling on the entrance;
+ * the hero walks and jumps under it); two steps (since D166 a 64 px one-way step x 8208-8272 at top y 272 and a solid block step
+ * x 8240-8272 at top y 224; before, one-way steps at y 256 and y 224, either of which the 77 px jump could skip) lead onto a block
+ * (x 8288-8432, top y 192); the exit is on a shelf above it (x 8288-8384, top y 80), reached only by a running lift (x 8384-8416,
+ * its top between y 72 and 144, so its underside clears the spider's leap and the snail; 8 px higher at the top since D166, so that
+ * waiting under it is still punished at every pause). The snail patrols the block top (x 8336-8352) left of the lift. The spider
+ * lives on the floor right of the block (x 8432-8512), climbs the block's right face (x 8432, 112 px) and comes along its top (x
+ * 8352-8432). Its pounce on the top reaches x 8304 at most, so the block's left 16 px are out of its reach. Y grows downward.
+ * Scripted hero at 60 frames per second.
  */
 class Forest1ClimbTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-climb";
     private static final float ROOM_X = 8000, ROOM_END = 8640, START_X = 8032, FACE_X = 8432, BLOCK_X = 8288, BLOCK_TOP = 192, FLOOR = 304;
-    private static final float VIEW_W = 640, SHELF_TOP = 80, LIFT_X = 8384, LIFT_BOTTOM = 144, EXIT_X = 8304, STONE_X = 8112, SNAIL_X = 8336;
+    private static final float VIEW_W = 640, SHELF_TOP = 80, LIFT_X = 8384, LIFT_TOP = 72, LIFT_BOTTOM = 144, EXIT_X = 8304, STONE_X = 8112, SNAIL_X = 8336;
     /** Where the scripted hero waits on the block: under the lift, at the block's left end (out of its reach), and in its reach to bait it. */
     private static final float UNDER_LIFT = 8392, LEFT_END = 8289, BAIT_SPOT = 8320;
     /** Pinned (scripted, 60 fps, pause 0 on the top step). */
-    static final float BAIT_S = 13.33f, FIREBALL_S = 10.77f, NO_SPIDER_S = 10.77f;
-    /** The fireball route at each of {@link #PAUSES}, in frames: a late start on the step can meet the snail and miss a lift. */
-    static final int[] FIREBALL_FRAMES = {645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645,
-        645, 645, 645, 645, 645, 645, 645, 645, 799, 799, 799};
+    static final float BAIT_S = 11.78f, FIREBALL_S = 8.90f, NO_SPIDER_S = 8.90f;
+    /** The fireball route at each of {@link #PAUSES}, in frames: since D166 the hero waits for the same lift at every pause. */
+    static final int[] FIREBALL_FRAMES = {534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534,
+        534, 534, 534, 534, 534, 534, 534, 534, 534, 534, 534};
     /** The deaths, in frames from the entrance, at each of {@link #PAUSES}: waiting under the lift, and walking to it once it holds the block top. */
-    static final int[] UNDER_LIFT_DEATH_FRAMES = {320, 321, 325, 329, 333, 337, 337, 337, 337, 337, 337, 338, 342, 346, 350, 354, 357, 359,
-        361, 363, 366, 369, 373, 377, 381, 385, 388, 390, 392, 395, 398};
-    static final int[] WALK_IN_DEATH_FRAMES = {320, 321, 325, 329, 333, 337, 337, 337, 337, 337, 337, 338, 342, 346, 350, 391, 393, 393,
-        394, 394, 395, 395, 397, 398, 399, 399, 398, 397, 396, 395, 398};
-    /** The latest death over the pauses on the top step: the room's retry cost. */
-    static final float RETRY_COST_S = 6.65f;
+    static final int[] UNDER_LIFT_DEATH_FRAMES = {318, 321, 325, 329, 333, 337, 337, 338, 337, 337, 338, 338, 342, 346, 350, 354, 356, 357,
+        358, 360, 363, 367, 371, 375, 379, 383, 385, 388, 391, 394, 396};
+    static final int[] WALK_IN_DEATH_FRAMES = {318, 321, 325, 329, 333, 337, 337, 338, 337, 337, 338, 338, 342, 346, 350, 354, 356, 357,
+        358, 360, 363, 409, 411, 414, 416, 419, 419, 420, 421, 422, 423};
+    /** The latest death over the pauses on the top step: the room's retry cost (6.65 s before D166; 9.03 s with the first D166 steps). */
+    static final float RETRY_COST_S = 7.05f;
     /** The snail's death (a hero who stands at the block's left end on its line) and the stone's (one who stops under it), pause 0. */
-    static final float GOB_DEATH_S = 4.73f, STONE_DEATH_S = 1.98f;
+    static final float GOB_DEATH_S = 4.63f, STONE_DEATH_S = 1.87f;
     private static final float TOLERANCE = 6 * STEP;
     /** Every pause on the second step from 0 to 2 s, 4 frames apart. */
     private static final int[] PAUSES = java.util.stream.IntStream.rangeClosed(0, 30).map(i -> 4 * i).toArray();
@@ -85,16 +90,19 @@ class Forest1ClimbTest {
             held.clear(); pressed.clear();
             Rectangle me = l.player.hitboxBounds();
             float feet = me.y + me.height;
-            boolean onStep2 = b && !c && l.player.isOnGround() && feet <= 241;
+            boolean onStep2 = b && !c && l.player.isOnGround() && feet <= STEP2_TOP + 1;
             boolean onBlock = c && l.player.isOnGround() && Math.abs(feet - BLOCK_TOP) < 1.5f;
             boolean riding = l.player.currentEscalator() == lift;
             boolean onShelf = l.player.isOnGround() && Math.abs(feet - SHELF_TOP) < 1.5f;
             boolean alive = !s.isDefeated();
-            if (!c) {   // the steps
-                if (!(b && !l.player.isOnGround() && me.x >= 8246)) held.add(Input.Keys.D);
+            if (!c) {   // the steps: on to the long first step, from its left part (out from under the second) up on to the second
+                boolean onStep1 = a && !b && l.player.isOnGround() && Math.abs(feet - STEP1_TOP) < 1.5f;
+                if (onStep1 && me.x > STEP2_X - me.width - 12) held.add(Input.Keys.A);
+                else if (!(a && !b && !l.player.isOnGround() && me.x >= STEP2_X - me.width - 16)
+                    && !(b && !l.player.isOnGround() && me.x >= 8250)) held.add(Input.Keys.D);
                 if (onStep2 && paused < pause) { held.clear(); paused++; }
                 else if (!a && me.x >= 8148) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); a = true; }
-                else if (a && !b && l.player.isOnGround() && feet <= 273 && me.x >= 8194) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); b = true; }
+                else if (onStep1 && held.contains(Input.Keys.D)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); b = true; }
                 else if (onStep2 && me.x >= 8258) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); c = true; }
             } else if (riding || onShelf) {   // ride up, then walk left along the shelf to the exit
                 if (onShelf || lift.getY() <= SHELF_TOP + 1) held.add(Input.Keys.A);
@@ -183,6 +191,79 @@ class Forest1ClimbTest {
         assertEquals("forest-1-route", l.currentRoomName(), "the route room follows");
     }
 
+    /**
+     * The steps since D166: the first, one-way, 32 px over the floor and 80 px under the block top; the second a solid block 80 px
+     * over the floor. A one-way platform also catches feet that come within its 16 px thickness at the apex (the catch-up margin),
+     * so the reach on to one is the 77 px jump plus 16, 93 px: that is why the second step is solid.
+     */
+    private static final float STEP1_X = 8208, STEP1_W = 64, STEP1_TOP = 272, STEP2_X = 8240, STEP2_TOP = 224;
+
+    /**
+     * D166: both steps are required. From anywhere on the first step, a standing or running jump at any frame, early or late in
+     * the coyote time, never lands on the block without standing on the second step first (80 px up, the jump 77); and no jump
+     * from the floor lands on the second step (80 px up, solid). At every frame rate the game steps at.
+     */
+    @Test void noJumpSkipsAStep() {
+        Level probe = room();
+        assertEquals(STEP1_TOP, probe.collisionBlocks.stream().filter(b -> b.isPlatform() && b.getX() == STEP1_X).findFirst().orElseThrow().getY(), 0f);
+        assertEquals(STEP2_TOP, probe.collisionBlocks.stream().filter(b -> !b.isPlatform() && b.getX() == STEP2_X).findFirst().orElseThrow().getY(), 0f);
+        int jumps = 0;
+        for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f, .05f})
+            for (float cx = STEP1_X - 6; cx <= STEP1_X + STEP1_W + 6; cx += dt == STEP ? 2 : 4)
+                for (float keyAt : new float[]{0, .07f, .14f})
+                    for (float jumpAt = -.2f; jumpAt <= .14f; jumpAt += .033f) { // below zero: that long after he has left the step (coyote)
+                        Level l = room();
+                        l.objects.clear();
+                        stand(l, cx, STEP1_TOP);
+                        float left = -1;
+                        boolean jumped = false, onStep2 = false;
+                        for (float t = 0; t < 2.5f; t += dt) {
+                            held.clear(); pressed.clear();
+                            if (t >= keyAt) held.add(Input.Keys.D);
+                            Rectangle was = l.player.hitboxBounds();
+                            if (left < 0 && (was.x >= STEP1_X + STEP1_W || was.x + was.width <= STEP1_X || was.y + was.height > STEP1_TOP + .5f)) left = t;
+                            boolean go = jumpAt >= 0 ? t >= jumpAt : left >= 0 && t >= left - jumpAt;
+                            if (!jumped && go) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; jumps++; }
+                            l.update(dt);
+                            Rectangle me = l.player.hitboxBounds();
+                            float feet = me.y + me.height;
+                            if (l.player.isOnGround() && Math.abs(feet - STEP2_TOP) < 1 && me.x < STEP2_X + 32 && me.x + me.width > STEP2_X) onStep2 = true;
+                            assertFalse(!onStep2 && l.player.isOnGround() && feet <= BLOCK_TOP + 1 && me.x + me.width > BLOCK_X,
+                                "from the first step at " + cx + " (key " + keyAt + ", jump " + jumpAt + ", step " + dt + ") on to the block");
+                            if (l.player.isOnGround() && t > .1f && Math.abs(feet - FLOOR) < 1) break;
+                        }
+                    }
+        assertTrue(jumps > 1000, "jumps tried: " + jumps);
+        for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f, .05f})
+            for (float cx = STEP2_X - 120; cx <= STEP2_X + 40; cx += 4)
+                for (float jumpAt = 0; jumpAt <= .14f; jumpAt += .07f) {
+                    Level l = room();
+                    l.objects.clear();
+                    l.collisionBlocks.removeIf(b -> b.isPlatform() && b.getX() == STEP1_X); // the floor alone under the second step
+                    stand(l, cx, FLOOR);
+                    boolean jumped = false;
+                    for (float t = 0; t < 2f; t += dt) {
+                        held.clear(); pressed.clear();
+                        held.add(Input.Keys.D);
+                        if (!jumped && t >= jumpAt) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; }
+                        l.update(dt);
+                        Rectangle me = l.player.hitboxBounds();
+                        assertFalse(l.player.isOnGround() && me.y + me.height <= STEP2_TOP + 1,
+                            "from the floor at " + cx + " (jump " + jumpAt + ", step " + dt + ") up on to " + me);
+                    }
+                }
+    }
+
+    /** Stands the hero still with his body's centre at {@code cx} on a surface whose top is {@code top}. */
+    private void stand(Level l, float cx, float top) {
+        l.player.position.set(cx - HeroBody.CENTRE, top - HeroBody.FEET);
+        l.player.velocity.setZero();
+        l.player.setOnGround(true);
+        l.player.resetJumpInput();
+        held.clear(); pressed.clear();
+        l.update(STEP);
+    }
+
     /** The lift alone, with the spider out of the way: the exit is reached only by riding it from the block. */
     @Test void theLiftRideReachesTheExitShelf() {
         Run r = run(Plan.NO_SPIDER, 0);
@@ -268,7 +349,7 @@ class Forest1ClimbTest {
         Spider s = spider(l);
         Escalator lift = l.escalators.get(0);
         while (lift.getY() < LIFT_BOTTOM - 1) l.update(STEP);   // the lift at its lowest: put the hero on it
-        l.player.position.set(LIFT_X + 16 - 23.5f, lift.getY() - 48);
+        l.player.position.set(LIFT_X + 16 - HeroBody.CENTRE, lift.getY() - 48);
         l.player.velocity.setZero();
         held.clear(); pressed.clear();
         int frames = 0;
@@ -277,7 +358,7 @@ class Forest1ClimbTest {
         Rectangle body = s.hitboxBounds(), liftBox = new Rectangle();
         assertTrue(body.x + body.width > LIFT_X && body.x < LIFT_X + 32, "it waits under the lift's column: " + body);
         float x = s.position.x, y = s.position.y, lowestUnderside = 0, highestTop = Float.MAX_VALUE;
-        int cycle = (int) Math.ceil(2 * 2 * (LIFT_BOTTOM - SHELF_TOP) / 50f / STEP);   // up and down at 50 px/s, twice
+        int cycle = (int) Math.ceil(2 * 2 * (LIFT_BOTTOM - LIFT_TOP) / 50f / STEP);   // up and down at 50 px/s, twice
         for (int i = 0; i < cycle; i++) {
             l.update(STEP);
             assertSame(lift, l.player.currentEscalator(), "the hero rides throughout");
@@ -292,7 +373,7 @@ class Forest1ClimbTest {
             highestTop = Math.min(highestTop, lift.getY());
             assertFalse(l.player.isGotHit());
         }
-        assertEquals(SHELF_TOP, highestTop, 0.5f, "the lift ran its whole travel: up to the shelf");
+        assertEquals(LIFT_TOP, highestTop, 0.5f, "the lift ran its whole travel: up past the shelf");
         assertEquals(LIFT_BOTTOM + 16, lowestUnderside, 0.5f, "and down to its lowest stop");
         assertTrue(lowestUnderside <= s.hitboxBounds().y, "the lift's lowest underside (y " + lowestUnderside + ") stays above its body (y " + s.hitboxBounds().y + ")");
     }

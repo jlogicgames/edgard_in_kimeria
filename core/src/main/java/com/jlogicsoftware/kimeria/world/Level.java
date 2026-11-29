@@ -1187,6 +1187,7 @@ public class Level implements WorldObject {
                 case "Trigger" -> {
                     Trigger trigger = new Trigger(o.id, o.x, o.y, o.width, o.height, triggerKey(o));
                     trigger.throwActivated = o.propBool("throwActivated", false);
+                    trigger.throwReach = o.propFloat("throwReach", 0);
                     objects.add(trigger);
                     triggers.add(trigger);
                 }
@@ -2007,7 +2008,9 @@ public class Level implements WorldObject {
         for (int i = 0; i < triggers.size(); i++) {
             Trigger trigger = triggers.get(i);
             if (!trigger.throwActivated || trigger.isRemoved()) continue;
-            if (!overlapsBox(bounds, trigger)) continue;
+            float reach = trigger.throwReach;
+            if (!CollisionUtils.aabb(bounds.x, bounds.y, bounds.width, bounds.height, trigger.getX() - reach, trigger.getY(),
+                trigger.getWidth() + 2 * reach, trigger.getHeight())) continue;
             activateTrigger(trigger);
             return true;
         }

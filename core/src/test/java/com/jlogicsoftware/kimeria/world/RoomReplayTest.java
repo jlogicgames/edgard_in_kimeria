@@ -110,23 +110,23 @@ class RoomReplayTest {
         Gdx.input = previousInput; Gdx.files = previousFiles;
     }
 
-    /** #260 (D58), split under #500 (D110): the trap course is the second half of the old one-room course, x 640-1280; 993 leaves the pit lip for the log, 1089 leaves the log. */
+    /** #260 (D58), split under #500 (D110): the trap course is the second half of the old one-room course, x 640-1280; 993 leaves the pit lip for the log, 1105 leaves the log. */
     @Test void singleRoomSecondLevelRequiredRouteFitsTwentySeconds() {
-        assertEquals(TRAPS_S, measure("forest-1-traps", 3, false, 0, new float[]{993, 1089}), PIN_MARGIN, "the card's beat time (D105)");
+        assertEquals(TRAPS_S, measure("forest-1-traps", 3, false, 0, new float[]{993, 1105}), PIN_MARGIN, "the card's beat time (D105)");
     }
     /** #500 (D110): the first half of the old course, x 0-640: 125 and 260 hop the falling platforms and the step block; the lever and the wall are worked by the shared route. */
     @Test void forestOneEscalatorsRoomRequiredRouteFitsTwentySeconds() {
         assertEquals(ESCALATORS_S, measure("forest-1-escalators", 2, false, 0, new float[]{125, 260}), PIN_MARGIN, "the card's beat time (D105)");
     }
-    /** #375, reworked under #500 (D105): the RedMob held behind a log, a falling branch, an exploding stump, then the refill; the route jumps the log (3680) and the stump (4050) and swords the mob. */
+    /** #375, reworked under #500 (D105): the RedMob held behind a log, a falling branch, an exploding stump, then the refill; the route jumps the log (3660), coming down on the mob, and jumps the stump (4050). */
     @Test void forestOneMobRoomRequiredRouteFitsTwentySeconds() {
-        assertEquals(MOB_S, measure("forest-1-mob", 0, false, 0, new float[]{3680, 4050}), PIN_MARGIN, "the card's beat time (D105)");
+        assertEquals(MOB_S, measure("forest-1-mob", 0, false, 0, new float[]{3660, 4050}), PIN_MARGIN, "the card's beat time (D105)");
     }
-    /** D128: the leg-hold is beat 3 and a death at its teeth replays about 4.6 s, well inside D105's 6 s for a first meeting that is not among the first two beats. */
-    @Test void theLegHoldRetryIsAboutFourSeconds() {
+    /** D128: the leg-hold is beat 3 and a death at its teeth replays about 3.3 s, well inside D105's 6 s for a first meeting that is not among the first two beats. */
+    @Test void theLegHoldRetryIsAboutThreeSeconds() {
         legHoldArrival = -1;
         measure("forest-entry", 0, false, 0, ENTRY_JUMPS);
-        assertEquals(4.63f, legHoldArrival, 0.1f, "the card's retry (first reached at " + legHoldArrival + " s)");
+        assertEquals(3.25f, legHoldArrival, 0.1f, "the card's retry (first reached at " + legHoldArrival + " s)");
     }
 
     /**
@@ -184,10 +184,10 @@ class RoomReplayTest {
         assertEquals(CANOPY_S, measure("forest-canopy", 7, false, 0, new float[]{1400, FUNGUS_JUMP}), PIN_MARGIN, "the card's beat time (D105)");
     }
     @Test void forestEntryAllCollectablesFitThirtySeconds() {
-        measure("forest-entry", 0, true, 40, new float[]{80, 140, 300, 535});
+        measure("forest-entry", 0, true, 40, ENTRY_JUMPS);
     }
     @Test void forestCanopyAllCollectablesFitThirtySeconds() {
-        measure("forest-canopy", 7, true, 0, new float[]{1400, 1460, 1555});
+        measure("forest-canopy", 7, true, 0, new float[]{1370, 1460, 1590, 1640});
     }
 
     /** The mastered hero stops this far short of the leg-hold's teeth when they are not shut (D128). */
@@ -196,18 +196,18 @@ class RoomReplayTest {
     private static final float LEGHOLD_FLOOR_BELOW = 284;
     /** Seconds from the room's start at which the mastered route first stands short of the leg-hold's open teeth: the soonest a death at them can replay from (D105's retry), -1 before it. */
     private float legHoldArrival = -1;
-    private static final float[] ENTRY_JUMPS = {80, 225, 345, 535}, WALLS_JUMPS = {}, ROOST_JUMPS = {4550};
+    private static final float[] ENTRY_JUMPS = {80, 225, 540}, WALLS_JUMPS = {}, ROOST_JUMPS = {4554};
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 6.00f, ESCALATORS_S = 5.48f, MOB_S = 6.75f, ENTRY_S = 8.37f, WALLS_S = 5.55f, FISSURE_S = 9.30f, GLADE_S = 9.33f, ROOST_S = 6.43f, HOLLOW_S = 10.08f, RIDGE_S = 10.68f, CANOPY_S = 9.48f;
+    static final float TRAPS_S = 5.03f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 6.38f, WALLS_S = 5.52f, FISSURE_S = 8.97f, GLADE_S = 7.60f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.63f, CANOPY_S = 8.20f;
     private static final float PIN_MARGIN = 0.1f;
     /** #327: the fissure room on a collection return, the beetle gone (8.08 s before the exit moved 16 px right). */
-    private static final float FISSURE_RETURN_S = 8.25f;
+    private static final float FISSURE_RETURN_S = 7.88f;
     /** #331: the glade on a collection return, the wolf gone with its body (D101). */
-    private static final float GLADE_RETURN_S = 7.42f;
+    private static final float GLADE_RETURN_S = 5.77f;
     /** #645: the hollow on a collection return, its swarms gone. */
-    private static final float HOLLOW_RETURN_S = 6.43f;
+    private static final float HOLLOW_RETURN_S = 4.98f;
     /** #525: the ridge on a collection return, the wolf gone with its body. */
-    private static final float RIDGE_RETURN_S = 7.95f;
+    private static final float RIDGE_RETURN_S = 6.10f;
 
 
 
@@ -263,7 +263,7 @@ class RoomReplayTest {
             assertEquals(RIDGE_RETURN_S, ridge, 0.1f, "#525: the collection return walks past the wolf's body (pinned, D68)");
             level.enterNextRoom(player()); held.clear(); pressed.clear(); timeScale = 1;
             // The first trip crosses on the falling platform and the ledge; later trips find the platform collapsed and walk the floor, jumping the fungus.
-            float[] jumps = trip == 0 ? new float[]{1400, 1460, 1555, 1640} : new float[]{1400, 1460, FUNGUS_JUMP, 1640};
+            float[] jumps = trip == 0 ? new float[]{1370, 1460, 1590, 1640} : new float[]{1370, 1460, FUNGUS_JUMP, 1640};
             float canopy = replay(level, "forest-canopy", false, 0, jumps, true);
             within("canopy", canopy, COLLECTION_LIMIT);
             assertTrue(artifacts.items().stream().anyMatch(p -> p.type() == ItemType.MUSHROOM));
@@ -300,7 +300,7 @@ class RoomReplayTest {
         level.enterNextRoom(player());
         secureCombatAndCoins(level);
 
-        float firstPass = replay(level, "forest-canopy", false, 0, new float[]{1400, 1460, 1555});
+        float firstPass = replay(level, "forest-canopy", false, 0, new float[]{1370, 1460, 1555});
         within("firstPass", firstPass, COLLECTION_LIMIT);
         assertFalse(artifacts.items().stream().anyMatch(item -> item.type() == ItemType.MUSHROOM),
             "The first route intentionally misses the Mushroom");
@@ -362,7 +362,7 @@ class RoomReplayTest {
         assertFalse(authoredPlatform.isRemoved());
         assertFalse(authoredPlatform.isFalling(), "A fresh Level restores the authored one-shot support");
         float freshMushroomRoute = replay(freshLevel, "forest-canopy", false, 0,
-            new float[]{1400, 1460, 1555, 1640}, true);
+            new float[]{1370, 1460, 1590, 1640}, true);
         within("freshMushroomRoute", freshMushroomRoute, COLLECTION_LIMIT);
         assertTrue(artifacts.items().stream().anyMatch(item -> item.type() == ItemType.MUSHROOM),
             "The fresh-level full artifact route can still collect the optional Mushroom");
@@ -490,7 +490,7 @@ class RoomReplayTest {
         for (int attempt = 0; attempt < 3; attempt++) {
             held.clear(); pressed.clear(); timeScale = 1;
             if (attempt > 0) level.resetCurrentRoom(player());
-            float seconds = replay(level, "forest-1-mob", false, 0, new float[]{3680, 4050}, true);
+            float seconds = replay(level, "forest-1-mob", false, 0, new float[]{3660, 4050}, true);
             assertEquals(3, level.rangedStock.count());
             assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.items.FireballRefill && !o.isRemoved()));
             within("second-level required route", seconds, REQUIRED_LIMIT);
@@ -561,7 +561,7 @@ class RoomReplayTest {
             if (frame >= delayFrames) {
                 if (collect && route.equals("forest-entry")) {
                     if (phase == 0 && player.position.x <= 8) phase = 1;
-                    if (phase == 1 && player.position.x >= 400) phase = 2;
+                    if (phase == 1 && player.position.x >= 400 && player.isOnGround() && player.position.y + 48 >= 304) phase = 2; // down on the floor past the stair
                     if (phase == 2 && player.position.x <= 330) phase = 3;
                 }
                 if (fissureRoute != null) fissureRoute.drive(level, held, pressed);
@@ -607,16 +607,6 @@ class RoomReplayTest {
                         && !o.isRemoved()).map(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::cast).findFirst().orElse(null);
                     float stop = refill == null ? -1 : refill.getX() - player.hitbox.offsetX;
                     if (refill != null && player.position.x >= stop && player.position.x < stop + 20) {
-                        held.remove(Input.Keys.D);
-                        if (player.isOnGround() && frame - lastJumpFrame > 1) {
-                            held.add(Input.Keys.J); lastJumpFrame = frame;
-                        }
-                    }
-                } else if (artifactsRoute && route.equals("forest-canopy")) {
-                    ItemType target = ItemType.MUSHROOM;
-                    float stop = 1710;
-                    boolean hasTarget = artifacts.items().stream().anyMatch(p -> p.type() == target);
-                    if (!hasTarget && player.position.x >= stop && player.position.x < stop + 20) {
                         held.remove(Input.Keys.D);
                         if (player.isOnGround() && frame - lastJumpFrame > 1) {
                             held.add(Input.Keys.J); lastJumpFrame = frame;

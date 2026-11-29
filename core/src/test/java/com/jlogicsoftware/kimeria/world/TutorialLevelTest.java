@@ -35,8 +35,8 @@ class TutorialLevelTest {
         for (int i = 0; i < lessons.size(); i++) {
             var room = layout.rooms.get(i);
             assertEquals(lessons.get(i), markers.get(i).prop("lesson", ""));
-            // The lever room is 576 px; since D48 each of the next four rooms also holds one trap and its hint lead: ladder 896 px, wall 784, platform 800, stone 736; the traps room stays 720 px (#200).
-            assertEquals(i == 0 ? 576 : i == 1 ? 896 : i == 2 ? 784 : i == 3 ? 800 : i == 4 ? 736 : 720, room.bounds().width, "A short lesson room");
+            // Since D48 the four middle rooms also hold one trap and its hint lead; the faster, bigger hero (D166) needs longer approaches: lever 656 px, ladder 1024, wall 944, platform 960, stone 848, traps 800.
+            assertEquals(i == 0 ? 656 : i == 1 ? 1024 : i == 2 ? 944 : i == 3 ? 960 : i == 4 ? 848 : 800, room.bounds().width, "A short lesson room");
             assertEquals(0, room.bounds().width % 16, "Room edges stay on the tile grid");
             assertTrue(room.bounds().contains(room.entrance().x, room.entrance().y));
             assertEquals(i < lessons.size() - 1, room.exit() != null, "Every room but the last has an exit");
@@ -49,7 +49,7 @@ class TutorialLevelTest {
         RoomLayout layout = new RoomLayout(map);
         var last = layout.rooms.get(layout.rooms.size() - 1).bounds();
         assertEquals(map.widthTiles * 16, last.x + last.width, "The tile layer ends where the last room ends");
-        assertEquals(282, map.widthTiles);
+        assertEquals(327, map.widthTiles);
         for (var o : map.layer("Hints")) assertTrue(o.x + o.width <= map.widthTiles * 16, o.name);
         for (var o : map.layer("Collisions")) assertTrue(o.x + o.width <= map.widthTiles * 16, "collision at " + o.x);
     }
@@ -185,8 +185,9 @@ class TutorialLevelTest {
         assertFalse(stonePlatforms.get(0).propBool("running", true), "and starts stopped");
         assertEquals(304, stonePlatforms.get(0).y, "flush with both lips");
         float lipNear = stonePlatforms.get(0).x, lipFar = lipNear + stonePlatforms.get(0).propFloat("offPos", 0) * 32 + stonePlatforms.get(0).width;
-        assertEquals(stoneLevers.get(0).x, lipFar, "the lever stands at the far lip, where the platform ends");
-        assertEquals(96, stoneLevers.get(0).x - lipNear, "a 96 px chasm");
+        assertEquals(lipFar, stoneLevers.get(0).x, "the lever stands at the far lip, where the platform ends");
+        assertEquals(8, stoneLevers.get(0).propFloat("throwReach", 0), "a thrown stone is caught 8 px in front of it, so a throw from the floor edge still works (D166)");
+        assertEquals(112, stoneLevers.get(0).x - lipNear, "a 112 px chasm: wider than the hero's longest jump under the overhang (D166)");
         var room5 = map.layer("SpawnPoints").stream().filter(o -> !COSMETIC.contains(o.type) && layout.owner(o) == 5).toList();
         assertEquals(3, room5.size(), "the traps room holds only its falling platform, exploding stump and the level-end checkpoint");
         assertEquals(1, room5.stream().filter(o -> "FallingPlatform".equals(o.type)).count(), "exactly one falling platform");
@@ -199,7 +200,7 @@ class TutorialLevelTest {
             long inRoom = map.layer("Collisions").stream().filter(o -> layout.owner(o) == room).count();
             assertEquals(i == 3 ? 6 : i == 1 ? 4 : i == 4 ? 5 : i == 5 ? 4 : i == 0 ? 6 : 3, inRoom, "Room " + i + (i == 3 ? " is a corridor plus its ledge and the two canopy slabs the vines hang from (#550)" : i == 1 ? " is a corridor plus its ledge" : i == 0 ? " is a corridor plus the lift's step and two ledge pieces (D127)" : i == 4 ? " is two floors around a chasm plus the overhang" : i == 5 ? " is two floors around a pit" : " is an empty corridor"));
             var exit = layout.rooms.get(i).exit();
-            if (exit != null) assertEquals(i == 1 || i == 3 ? 192 : 304, exit.y + exit.height, i == 1 || i == 3 ? "Exit stands on the room's ledge" : "Exit stands on the floor line");
+            if (exit != null) assertEquals(i == 1 ? 176 : i == 3 ? 192 : 304, exit.y + exit.height, i == 1 || i == 3 ? "Exit stands on the room's ledge" : "Exit stands on the floor line");
         }
         assertEquals(1, map.layer("SpawnPoints").stream().filter(o -> "Checkpoint".equals(o.type)).count());
         assertEquals(layout.rooms.size() - 1, layout.owner(map.layer("SpawnPoints").stream()

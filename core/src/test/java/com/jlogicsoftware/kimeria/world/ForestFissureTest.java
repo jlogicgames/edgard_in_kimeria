@@ -157,6 +157,42 @@ class ForestFissureTest {
         assertEquals(fresh[1], after.get(1).cycleTime(), 0.001f);
     }
 
+    /**
+     * #705: the 77 px jump must not clear the branch fissure's column. Every take-off along the branch, running right with a full
+     * jump, that ends on the exit ledge has passed through the column, so the ledge is never reached without reading the jet.
+     */
+    @Test void noJumpFromTheBranchReachesTheLedgeWithoutPassingThroughTheSecondColumn() {
+        Rectangle column = new Rectangle();
+        int landed = 0;
+        ForestFissureRoute.fissures(room()).get(1).columnInto(column);
+        // Every take-off that has not yet passed the column: from the branch's left end to the body just short of it.
+        for (float x = 3300f; x <= column.x - 14f; x++) for (int walk = 0; walk <= 40; walk++) {
+            Level level = room();
+            level.player.position.set(x - level.player.hitbox.offsetX, ForestFissureRoute.BRANCH_TOP - 48);
+            level.player.velocity().setZero();
+            settle(level, 2);
+            boolean crossed = false;
+            for (int f = 0; f < 150; f++) {
+                held.clear(); held.add(Input.Keys.D);
+                if (f == walk) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+                else if (f > walk) held.add(Input.Keys.J);
+                frame(level);
+                if (level.player.isGotHit()) break;
+                Rectangle b = level.player.hitboxBounds();
+                crossed |= b.overlaps(column);
+                if (f > walk + 3 && level.player.isOnGround()) {
+                    if (b.y + b.height <= ForestFissureRoute.LEDGE_TOP + 0.5f && b.x + b.width > LEDGE_LIP) {
+                        landed++;
+                        assertTrue(crossed, "from x " + x + " after " + walk + " frames the ledge is reached clear of the column");
+                    }
+                    break;
+                }
+            }
+        }
+        held.clear();
+        assertTrue(landed > 0, "the branch does reach the ledge");
+    }
+
     // -- the beetle on the ledge (#327, D100, D101) --
 
     /** The beetle (24 x 16, map x 3508, offNeg 0, offPos 2): its centre crawls x 3520-3552, so its blast covers at most x 3480-3592. */
@@ -167,8 +203,8 @@ class ForestFissureTest {
      * fireball from the entrance; the death in the burst from the entrance at start offset 0 and at worst over the offsets
      * (seconds from entering, the wait included); the mastered route over the offsets, fastest and slowest.
      */
-    private static final float LURE_S = 9.30f, FIREBALL_S = 8.60f, DEATH_S = 8.35f, DEATH_WORST_S = 11.70f, DEATH_WORST_AFTER_WAIT_S = 8.75f, ROUTE_FASTEST_S = 6.40f,
-        ROUTE_SLOWEST_S = 10.27f;
+    private static final float LURE_S = 8.97f, FIREBALL_S = 8.18f, DEATH_S = 8.25f, DEATH_WORST_S = 11.63f, DEATH_WORST_AFTER_WAIT_S = 8.25f, ROUTE_FASTEST_S = 5.62f,
+        ROUTE_SLOWEST_S = 9.48f;
     private static final float PIN_MARGIN = 0.1f;
 
     private float heroRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }

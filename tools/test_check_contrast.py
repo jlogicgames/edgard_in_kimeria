@@ -392,12 +392,12 @@ class ClassificationTest(unittest.TestCase):
 
 
     # #363 (D88): a bough at (0, BOUGH_Y) with swing=left, and a mirrored one at RIGHT_X (DeadfallTrap's geometry).
-    BOUGH_Y = 243.0
+    BOUGH_Y = 237.0
     RIGHT_X = 400.0
     PIVOT_X = 48.0
     RIGHT_PIVOT_X = 64.0
     FLOOR = 320.0
-    VINE_CENTRE = 110.0
+    VINE_CENTRE = 130.0
     VINE_W = 24.0
     VINE_H = 8.0
     LOG_W = 32.0

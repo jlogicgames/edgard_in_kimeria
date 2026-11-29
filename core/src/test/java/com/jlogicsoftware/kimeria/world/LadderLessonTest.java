@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics;
@@ -95,9 +96,11 @@ class LadderLessonTest {
         pressed.clear();
     }
 
-    private static final float LEDGE_TOP = 192, LADDER_X = 1216, LEDGE_X = 1232;
-    /** The thorn root (D48, first thing in the room, before the lever at 1080): footprint x 896-912, zone 64 px each side. */
-    private static final float ROOT_X = 896, ROOT_RIGHT = 912, ROOT_ZONE_LEFT = 832;
+    /** Enough frames for the ladder to travel its 176 px at 160 px/s (1.1 s, D166). */
+    private static final int LADDER_TRAVEL_FRAMES = 72;
+    private static final float LEDGE_TOP = 176, LADDER_X = 1424, LEDGE_X = 1440;
+    /** The thorn root (D48, first thing in the room, before the lever at 1280): footprint x 1040-1056, zone 88 px each side. */
+    private static final float ROOT_X = 1040, ROOT_RIGHT = 1056, ROOT_ZONE_LEFT = 952;
 
     private ThornTrap root(Level level) {
         return level.objects.stream().filter(ThornTrap.class::isInstance).map(ThornTrap.class::cast).findFirst().orElseThrow();
@@ -213,8 +216,8 @@ class LadderLessonTest {
         assertFalse(lever(level).isUp());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>));
         assertEquals("forest-0-ladder", level.currentRoomName());
-        assertTrue(ladder(level).bottomY() <= 208, "The retracted ladder hangs a full jump above the floor");
-        assertEquals(LEDGE_TOP + 16, ladder(level).bottomY(), "Retracted foot hangs 16 px past the ledge top: this ladder keeps its place and drops 96 px (D144)");
+        assertTrue(ladder(level).bottomY() <= 176, "The retracted ladder hangs above the reach of a jump: the apex body top is 199");
+        assertEquals(LEDGE_TOP - 48, ladder(level).bottomY(), "Retracted foot hangs 48 px above the ledge top: it drops 176 px, out of the 77 px jump's reach (D166) and clear of the moon");
     }
 
     @Test void theLeverToggleLowersAndRaisesTheLadderAndTheLeverShowsIt() {
@@ -222,20 +225,20 @@ class LadderLessonTest {
         walkToLever(level);
         operate(level);
         assertTrue(ladder(level).isLowered()); assertTrue(lever(level).isUp());
-        settle(level, 60);
+        settle(level, LADDER_TRAVEL_FRAMES);
         assertEquals(304, ladder(level).bottomY(), 0.01f, "Lowered, it reaches the floor");
         assertEquals(LEDGE_TOP, ladder(level).topY(), 0.01f, "and its top meets the ledge");
         operate(level);
         assertFalse(ladder(level).isLowered()); assertFalse(lever(level).isUp());
-        settle(level, 60);
-        assertEquals(96, ladder(level).topY(), 0.01f);
+        settle(level, LADDER_TRAVEL_FRAMES);
+        assertEquals(0, ladder(level).topY(), 0.01f);
         operate(level);
         assertTrue(ladder(level).isLowered(), "The lever toggles; it never fires once and locks");
         assertTrue(Math.abs(ladder(level).centerX() - level.player.centerX()) < 320, "The ladder is in view of the lever");
     }
 
     @Test void withTheLadderRetractedNoJumpingReachesTheLedge() {
-        for (float x = 608; x <= LADDER_X + 10; x += 6) {
+        for (float x = 688; x <= LADDER_X + 10; x += 6) {
             Level level = freshRoom();
             withoutTheThorns(level);
             level.player.position.set(x - 24, 256);
@@ -249,6 +252,7 @@ class LadderLessonTest {
                 assertFalse(level.atRoomExit(), "x=" + x);
             }
             assertTrue(minFeet < 304 - 30, "The hero really jumped (feet " + minFeet + ") from x=" + x);
+            // The 77 px jump's apex puts the feet at 227 (D166), 51 px under the ledge's top since it rose 16 px (#705).
             assertTrue(minFeet > LEDGE_TOP + 40, "Jumping cannot clear the ledge from x=" + x + " (feet " + minFeet + ")");
         }
     }
@@ -270,7 +274,7 @@ class LadderLessonTest {
             held.clear(); held.add(Input.Keys.A);
             frame(level);
             assertFalse(level.player.isGotHit(), "died at " + level.player.position);
-            assertTrue(level.player.position.x > 608, "stuck at " + level.player.position);
+            assertTrue(level.player.position.x > 688, "stuck at " + level.player.position);
         }
         held.clear();
         assertTrue(ladder(level).isLowered(), "Walking off the ledge changes nothing");
@@ -282,10 +286,10 @@ class LadderLessonTest {
 
         // Death / room retry: the room is not secured, so it returns to the retracted ladder.
         Level retry = freshRoom();
-        walkToLever(retry); operate(retry); settle(retry, 60);
+        walkToLever(retry); operate(retry); settle(retry, LADDER_TRAVEL_FRAMES);
         retry.resetCurrentRoom(new Player(assets, game, 0, 0));
         assertFalse(ladder(retry).isLowered(), "Retry restores the authored retracted ladder");
-        assertEquals(96, ladder(retry).topY(), 0.01f);
+        assertEquals(0, ladder(retry).topY(), 0.01f);
         assertFalse(lever(retry).isUp());
         solve(retry);
 
@@ -374,9 +378,9 @@ class LadderLessonTest {
         int both = 0;
         for (boolean lowered : new boolean[]{false, true}) {
             if (ladder(level).isLowered() != lowered) ladder(level).performAction();
-            settle(level, 60);
-            for (float standY : new float[]{256, 256 - 58, 160, 160 - 58, 130})
-                for (float x = 600; x <= 1432; x += 4) {
+            settle(level, LADDER_TRAVEL_FRAMES);
+            for (float standY : new float[]{256, 256 - 77, 144, 144 - 77, 130})
+                for (float x = 680; x <= 1640; x += 4) {
                     level.player.position.set(x - 24, standY);
                     settle(level, 2);
                     String zone = level.player.zoneHint(), context = level.player.contextHint();
@@ -416,9 +420,9 @@ class LadderLessonTest {
         int measured = 0;
         for (boolean lowered : new boolean[]{false, true}) {
             if (ladder(level).isLowered() != lowered) ladder(level).performAction();
-            settle(level, 60);
-            for (float standY : new float[]{256, 256 - 58, 160, 160 - 58, 130})
-                for (float x = 600; x <= 1432; x += 4) {
+            settle(level, LADDER_TRAVEL_FRAMES);
+            for (float standY : new float[]{256, 256 - 77, 144, 144 - 77, 130})
+                for (float x = 680; x <= 1640; x += 4) {
                     level.player.position.set(x - 24, standY);
                     settle(level, 2);
                     String zone = level.player.zoneHint(), context = level.player.contextHint();
@@ -447,8 +451,8 @@ class LadderLessonTest {
         Level level = freshRoom();
         withoutTheThorns(level);
         Ladder ladder = ladder(level);
-        for (float standY : new float[]{256, 160, 100}) // floor, ledge, climbing height
-            for (float x = 600; x <= 1432; x += 4) {
+        for (float standY : new float[]{256, 144, 100}) // floor, ledge, climbing height
+            for (float x = 680; x <= 1640; x += 4) {
                 level.player.position.set(x - 24, standY);
                 settle(level, 1);
                 if (level.player.canInteract()) {
@@ -465,12 +469,12 @@ class LadderLessonTest {
         Set<String> messages = new HashSet<>();
         for (int pass = 0; pass < 2; pass++) {
             for (boolean lowered : new boolean[]{false, true}) {
-                for (float x = 608; x < 1448; x += 8) {
+                for (float x = 688; x < 1656; x += 8) {
                     if (ladder(level).isLowered() != lowered) ladder(level).performAction();
-                    settle(level, 60);
+                    settle(level, LADDER_TRAVEL_FRAMES);
                     if (x > LADDER_X && x < LEDGE_X + 8) continue; // inside the ledge block: not a standing position
                     boolean onLedge = x >= LEDGE_X + 8;
-                    level.player.position.set(x - 24, onLedge ? 160 : 256);
+                    level.player.position.set(x - 24, onLedge ? 144 : 256);
                     for (int i = 0; i < 3; i++) frame(level);
                     String hint = level.player.contextHint(), zone = level.player.zoneHint();
                     String where = "x=" + x + " lowered=" + lowered + ": " + hint + " / " + zone;
@@ -528,7 +532,7 @@ class LadderLessonTest {
         frame(level);
     }
 
-    private void placeBodyRight(Level level, float right) { level.player.position.set(right - 11 - 18, 256); settle(level, 2); }
+    private void placeBodyRight(Level level, float right) { level.player.position.set(right - HeroBody.RIGHT, 256); settle(level, 2); }
 
     /** The hero stands with the body's right edge at {@code takeOff}, presses Right + Jump at once and runs on; returns true when alive well past the root. */
     private boolean jumpFrom(float takeOff, boolean waitForTheThornsFirst) {
@@ -564,7 +568,7 @@ class LadderLessonTest {
         Level level = freshRoom();
         ThornTrap root = root(level);
         placeBodyRight(level, ROOT_ZONE_LEFT - 40);
-        settle(level, 60);
+        settle(level, LADDER_TRAVEL_FRAMES);
         assertTrue(root.isDormant(), "far from the root nothing happens");
         assertEquals(0, root.frameIndex());
         placeBodyRight(level, ROOT_ZONE_LEFT + 2);
@@ -591,6 +595,35 @@ class LadderLessonTest {
             assertTrue(jumpFrom(stand, true), "waiting for the thorns to be up, then jumping from " + stand);
     }
 
+    /**
+     * D166 review: the 88 px zone (80 with the first re-tune, 64 before D166) keeps a margin on both sides of the rise. A walker who
+     * holds Right from well before the zone is over the root's lethal column when it rises, at every frame rate the game steps at, and
+     * neither just before (he would be past) nor just after (it would rise in front of him): the rise comes at least 0.05 s after he
+     * enters the column's reach and at least 0.05 s before he leaves it (0.01 s before he left it with the 80 px zone).
+     */
+    @Test void aStraightWalkerMeetsTheRiseWithAMarginOnBothSidesAtEveryFrameRate() {
+        for (float dt : new float[]{1f / 60f, 1f / 30f, 1f / 144f, .05f}) {
+            Level level = freshRoom();
+            ThornTrap root = root(level);
+            placeBodyRight(level, ROOT_ZONE_LEFT - 40);
+            float t = 0, entered = -1, risen = -1, left = -1;
+            for (; t < 4 && !level.player.isGotHit(); t += dt) {
+                held.clear(); pressed.clear(); held.add(Input.Keys.D);
+                level.update(dt);
+                Rectangle body = level.player.hitboxBounds();
+                boolean over = body.x + body.width > ROOT_X + 5 && body.x < ROOT_RIGHT - 5; // the 6 px lethal column, centred
+                if (over && entered < 0) entered = t;
+                if (!over && entered >= 0 && left < 0) left = t;
+                if (risen < 0 && root.isLethal()) risen = t;
+            }
+            assertTrue(level.player.isGotHit(), "hit at step " + dt);
+            assertTrue(entered >= 0 && risen >= 0, "entered " + entered + ", risen " + risen + " at step " + dt);
+            assertTrue(risen - entered >= .05f - dt, "rises after he is over it: " + (risen - entered) + " s at step " + dt);
+            float leaves = entered + (ROOT_RIGHT - 5 - (ROOT_X + 5) + HeroBody.W) / Player.MOVE_SPEED;
+            assertTrue(leaves - risen >= .05f - dt, "and well before he would be past it: " + (leaves - risen) + " s at step " + dt);
+        }
+    }
+
     @Test void walkingStraightIntoTheRootCostsOneVeryCheapRetryAndTheRetryRestoresTheTrap() {
         Level level = freshRoom();
         int frames = 0;
@@ -605,7 +638,7 @@ class LadderLessonTest {
         level.resetCurrentRoom(new Player(assets, game, 0, 0));
         assertTrue(root(level).isDormant(), "retry restores the hidden root");
         assertFalse(ladder(level).isLowered());
-        assertTrue(level.player.position.x < 700, "the hero starts at the entrance");
+        assertTrue(level.player.position.x < 780, "the hero starts at the entrance");
         float seconds = solve(level) * STEP;
         System.out.printf(java.util.Locale.ROOT, "forest-0-ladder retry after the thorn root: %.2f s from the entrance to the exit%n", seconds);
         assertTrue(level.atRoomExit());

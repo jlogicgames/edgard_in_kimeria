@@ -136,10 +136,10 @@ Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:lookalike`
 | Introduces | lever, lever-platform, honey-fungus |
 | Develops | - |
 | Combines | - |
-| Mastered route | about 4.3 s (`LeverLessonTest`); target about 20 s (D19) |
+| Mastered route | about 3.9 s (`LeverLessonTest`); target about 20 s (D19) |
 | First learning | not measured (#135) |
 | Retry cost | none: the room has no hazard |
-| D26 | the exit is reachable with the lift stopped, running or stopped mid-air, or the lever never touched (D34, D127) |
+| D26 | the exit is reachable with the lift stopped, running or stopped mid-air, or the lever never touched (D34, D127). Since D166 a jump reaches the resting lift (64 px over the floor), which gates nothing; the ledge 160 px up still needs the running lift (`LeverLessonTest.theLedgeStillNeedsTheRunningLift`) |
 | Hints | walk (`coach` stick-drag, touch text `HINT_TUTORIAL_WALK_TOUCH`, D139), lever, exit, live controls label (`coach` stick-up, D139) |
 | Status | D72 audit 2026-11-16: keep |
 | Decisions | D33, D34, D63, D127 |
@@ -155,10 +155,10 @@ Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:lookalike`
 | Develops | - |
 | Combines | - |
 | Repeats | lever |
-| Mastered route | 8.82 s (`LadderLessonTest`); target about 20 s |
+| Mastered route | 8.43 s (`LadderLessonTest`; 8.20 s before the ledge rose 16 px after the D166 review); target about 20 s |
 | First learning | not measured (#135) |
 | Retry cost | the thorn root hit comes about 2.6 s in |
-| D26 | toggle ladder; the exit is reachable from every state (D35) |
+| D26 | toggle ladder; the exit is reachable from every state (D35). The raised ladder hangs with its foot 176 px over the floor, out of the 77 px jump's reach (D166); the exit ledge is 128 px high (top y 176), so the floor jump stays 51 px under it (`LadderLessonTest` asks more than 40) |
 | Hints | root, lever, climb, exit |
 | Status | D72 audit 2026-11-16: keep |
 | Decisions | D35, D48 |
@@ -174,9 +174,9 @@ Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:lookalike`
 | Develops | - |
 | Combines | - |
 | Repeats | lever, honey-fungus |
-| Mastered route | 6.48 s (`WallLessonTest`); target about 20 s |
+| Mastered route | 6.27 s (`WallLessonTest`); target about 20 s |
 | First learning | not measured (#135) |
-| Retry cost | the branch is met in the first few seconds; about 6.5 s at worst |
+| Retry cost | the branch is met in the first few seconds; about 6.3 s at worst |
 | D26 | the wall is a toggle; the exit is reachable from every state (D36) |
 | Hints | branch, lever, pass |
 | Status | D72 audit 2026-11-16: keep, watched. The branch carries the novelty; the wall repeats the ladder room's "press, the way opens" and is the fourth lever press in a row. A timing develop is an option if the author wants one. |
@@ -193,9 +193,9 @@ Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:lookalike`
 | Develops | lever-platform: met as the lift of `forest-0-lever` (D127), now the only way up to the exit ledge |
 | Combines | - |
 | Repeats | lever |
-| Mastered route | 11.85 s (`PlatformLessonTest`); target about 20 s |
+| Mastered route | 11.60 s (`PlatformLessonTest`); target about 20 s |
 | First learning | not measured (#135) |
-| Retry cost | the stone is met first; about 12 s at worst |
+| Retry cost | the stone is met first; about 11.6 s at worst |
 | D26 | the platform is a toggle; the exit is reachable from every state (D37) |
 | Hints | stone, lever, ride |
 | Status | D72 audit 2026-11-16: keep |
@@ -212,10 +212,10 @@ Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:lookalike`
 | Develops | - |
 | Combines | - |
 | Repeats | lever-platform |
-| Mastered route | 6.88 s, 8.47 s setting the stump off from afar (`StoneLessonTest`); target about 20 s |
+| Mastered route | 6.73 s, 8.35 s setting the stump off from afar (`StoneLessonTest`); target about 20 s |
 | First learning | not measured (#135) |
-| Retry cost | about 7 s at worst |
-| D26 | the stone comes home when it falls or hits the lever (D39); the stump has a floor bypass (D47) |
+| Retry cost | about 6.7 s at worst |
+| D26 | the stone comes home when it falls or hits the lever (D39); the stump has a floor bypass (D47). The chasm is 112 px, past a coyote jump from the floor; the lever catches a thrown stone 8 px in front of it (`throwReach`, D166). A leap from the far end of the parked platform still crosses without the throw, as it did before D166 ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)) |
 | Hints | throw, stump, exit, across, live controls label (`coach` ranged, D139) |
 | Status | D72 audit 2026-11-16: keep |
 | Decisions | D39, D47, D48 |
@@ -230,10 +230,10 @@ Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:lookalike`
 | Introduces | crumble-support |
 | Develops | touch-explosive: the stump now stands on the walking route and is lit by touch, not by a throw |
 | Combines | - |
-| Mastered route | 6.1 s (`TrapsLessonTest`); target about 20 s |
+| Mastered route | 5.35 s (`TrapsLessonTest`); target about 20 s |
 | First learning | not measured (#135) |
-| Retry cost | about 6 s at worst |
-| D26 | the pit is a retry, never a soft-lock (D40) |
+| Retry cost | about 5.4 s at worst |
+| D26 | the pit is a retry, never a soft-lock (D40). It is 176 px, past any running or coyote jump (D166) |
 | Hints | platform, stump |
 | Status | D72 audit 2026-11-16: keep. The map's `lesson` property is `falling-platform` (was `existing-traps`, renamed in [#377](https://github.com/jlogicgames/edgard_in_kimeria/issues/377)). |
 | Decisions | D40, D47 |
@@ -251,11 +251,11 @@ Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:lookalike`
 | Develops | - |
 | Combines | - |
 | Repeats | falling-branch, touch-explosive |
-| Mastered route | 6.75 s, zero charges: the mob charges into the log, the hero jumps onto the log and swords it, walks on under the branch, jumps the stump, takes the refill (`RoomReplayTest`, `Forest1MobTest`); the same 6.75 s for a hero who never swings (never hit, `Forest1MobTest`); target about 20 s (D19) |
+| Mastered route | 5.23 s, zero charges: the mob charges into the log, the hero jumps the log and comes down on the mob (a stomp), walks on under the branch, jumps the stump, takes the refill (`RoomReplayTest`, `Forest1MobTest`); he never has to swing (never hit, `Forest1MobTest`); stepping onto the log and swording the mob works too; target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | 6.17 s at worst (standing beside the stump when it blows, `Forest1MobTest`); 2.5 to 2.7 s for a hero who stops on the log inside the whip's reach |
+| Retry cost | 4.95 s at worst (standing beside the stump when it blows, `Forest1MobTest`); 2.1 to 2.3 s for a hero who stops on the log inside the whip's reach |
 | Beats | redmob@3776, falling-branch@3984, touch-explosive@4112 |
-| Beat time | 6.75 (`RoomReplayTest`) |
+| Beat time | 5.23 (`RoomReplayTest`) |
 | First meeting | redmob: beat 1, pocket at x 3716, on the floor behind the log inside its range (x 3712-3872), where it notices him, runs at him and is stopped by the log (x 3728-3760), its whip short of him, 112 px from the branch column (`FirstMeetingPocketTest.forest1MobTheRedMob`, acting `RUN`) |
 | D26 | no lever, support or one-shot state; the log is plain geometry the mob cannot climb, so the hero can always step back behind it; the sword or a stomp needs no charge, and the stump is jumped or outrun |
 | Hints | none (forest-1 has none, D33) |
@@ -281,7 +281,7 @@ x    3520 3552     3712 3728-3760 3776    3872     3984     4112   4208 4256    
 
 - RoomStart (3552, 256). RedMob, the old id 11 moved here, at x 3776, y 272, `offNeg` 4, `offPos` 3 tiles (wakes for a
   hero centre in x 3712-3824, span x 3712-3872).
-- New solid log (plain `Collisions`, id 176) x 3728-3760, y 288-304, two tiles wide: the sword reaches 17 px past the body, so
+- New solid log (plain `Collisions`, id 176) x 3728-3760, y 288-304, two tiles wide: the sword reaches 22 px past the body (17 px before D166), so
   across a 16 px stump it would kill the mob from cover and its whip would never be read; across 32 px the hero must step onto
   the log, inside the whip's reach. The mob blocked at the log's right face cannot reach the pocket at x 3716.
 - New `FallingBranch` (id 177) x 3984, y 192 (zone x 3976-4024, y 192-304), 112 px past the mob's span.
@@ -302,29 +302,30 @@ x    3520 3552     3712 3728-3760 3776    3872     3984     4112   4208 4256    
 | Develops | - |
 | Combines | - |
 | Repeats | falling-stone, redmob |
-| Mastered route | 5.85 s jumping the vine (take-offs 2 to 60 px before it, the stone walked under, the mob swung at), 7.15 s tripping it and stopping (7.57 s with the longer-warnings assist) (`DeadfallTrapTest`); target about 20 s (D19) |
+| Mastered route | 4.67 s jumping the vine (take-offs 2 to 60 px before it, the stone walked under, the mob swung at), 5.97 s tripping it and stopping (6.38 s with the longer-warnings assist) (`DeadfallTrapTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | 5.2 s at worst: a hero stopping under the stone is hit 5.18 s after the entrance, one who walks on past the mob without a swing 4.4 s; walking into the swing costs 2.00 s (2.32 s with the assist) (`DeadfallTrapTest`) |
+| Retry cost | 4.35 s at worst: a hero stopping under the stone is hit 4.35 s after the entrance, one who walks on past the mob without a swing 3.4 s; walking into the swing costs 1.62 s (1.92 s with the assist) (`DeadfallTrapTest`) |
 | Beats | deadfall@5184, falling-stone@5392, redmob@5472 |
-| Beat time | 5.85 (`DeadfallTrapTest`) |
-| First meeting | deadfall: beat 1, pocket at x 5120, on the vine (x 5112-5128): the hero trips it and stands, 54 px short of the swing band (x 5182-5282), and sees the log slip and swing past, never hit (`FirstMeetingPocketTest.forest1DeadfallTheDeadfall`, acting `SWING`); a touch trap whose trigger lies outside its lethal band (D88, D105, ROOMS.md "Density and first meetings") |
+| Beat time | 4.67 (`DeadfallTrapTest`) |
+| First meeting | deadfall: beat 1, pocket at x 5100, on the vine (x 5092-5108): the hero trips it and stands, 75 px short of the swing band (x 5182-5282), and sees the log slip and swing past, never hit (`FirstMeetingPocketTest.forest1DeadfallTheDeadfall`, acting `SWING`); a touch trap whose trigger lies outside its lethal band (D88, D105, ROOMS.md "Density and first meetings") |
 | D26 | no support, no one-shot state the route needs: a jump leaves the log tied, a trip leaves it hanging from the snag above head height and the vine cut, and the exit is reachable from both (`DeadfallTrapTest`) |
 | Hints | none (forest-1 has none, D33) |
 | Landmark | the log hauled up and lashed to the bough by the tree trunk |
 | Status | new, [#363](https://github.com/jlogicgames/edgard_in_kimeria/issues/363) (card, art and placement approved by the author 2026-11-17). Reworked under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) for D105 (2026-11-19): the deadfall moved 64 px left (box x 5184-5296, trunk x 5292), a falling stone (id 179, x 5392, zone x 5376-5424) and a RedMob (id 180, x 5472, `offNeg` 3, `offPos` 0) before the exit. The trap is in view from the entrance with the exit (D84) |
 | Decisions | D88, D72, D105 |
 
-Sketch (Y grows downward, floor top y 304; walls x 4960-4976 and 5584-5600; P is the rope knot, x 5232, y 236; since #500 the
-trap is 64 px left of where D88 first placed it, to make room for the stone and the mob):
+Sketch (Y grows downward, floor top y 304; walls x 4960-4976 and 5584-5600; P is the rope knot, x 5232, y 230; since #500 the
+trap is 64 px left of where D88 first placed it, to make room for the stone and the mob; since D166 the bough is 6 px
+higher and the vine 20 px farther from the knots, #705):
 
 ```
-x    4960 4992  5112-5128   5182 --- 5282  5292   5392    5472   5536    5600
+x    4960 4992  5092-5108   5182 --- 5282  5292   5392    5472   5536    5600
      |wall|start  vine       [ swing band ]  trunk   o      M    exit   |wall|
      |    |  @     =      bough====P====log| |      (lip)          [ ]  |    |
 =====+==========================================================+=====  floor y 304
 ```
 
-- RoomStart (4992, 256). Deadfall (the bough, 112 x 24) at (5184, 227), `swing` left: the log is tied on the right
+- RoomStart (4992, 256). Deadfall (the bough, 112 x 24) at (5184, 221), `swing` left: the log is tied on the right
   and swings left, at a hero coming from the entrance. A `Decor:trunk` at x 5292 holds the bough's thick end.
 - `FallingStone` (id 179) x 5392, zone x 5376-5424, y 272-304; `RedMob` (id 180) x 5472, `offNeg` 3, `offPos` 0.
 - RoomExit (5536, 256, 32 x 48).
@@ -340,15 +341,15 @@ x    4960 4992  5112-5128   5182 --- 5282  5292   5392    5472   5536    5600
 | Develops | - |
 | Combines | - |
 | Repeats | crumble-support, lever, lever-wall |
-| Mastered route | 5.48 s to the room exit (`RoomReplayTest`); target about 20 s (D19) |
+| Mastered route | 4.68 s to the room exit (`RoomReplayTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | none: nothing in the room kills (the falling platforms drop the hero onto the floor, D69, D107) |
 | Beats | crumble-support@160, running-platform@304, lever-wall@480 |
-| Beat time | 5.48 (`RoomReplayTest`) |
+| Beat time | 4.68 (`RoomReplayTest`) |
 | First meeting | running-platform: beat 2, pocket at x 240, on the floor between the falling platforms (x 96-224, which drop the hero onto the floor, so D107 does not count them) and the escalator's patrol (x 256-384), the escalator seen running (`FirstMeetingPocketTest.forest1EscalatorsTheEscalator`) |
 | D26 | no support the route needs: the platforms drop the hero onto the floor and the step blocks are hops; the wall's lever is a reversible toggle |
 | Hints | none (forest-1 has none, D33) |
-| Status | split from `forest-1-traps` under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) (batch 3, D110, approved by the author 2026-11-20): the room is x 0-640 of the old course, with a seam wall at x 624 and the exit 16 px wide before it; lever 33 and its overhead escalator 34, a repeat with no role (the escalator ran above the hero's body), were removed. |
+| Status | split from `forest-1-traps` under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) (batch 3, D110, approved by the author 2026-11-20): the room is x 0-640 of the old course, with a seam wall at x 624 and the exit 16 px wide before it; lever 33 and its overhead escalator 34, a repeat with no role (the escalator ran above the hero's body), were removed. D166 ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)): at 129 px/s the room fell to 1.42 s per beat (minimum 1.5), so the route was lengthened inside the room: `RoomStart` 221 x 32 to 0 (the body starts 1 px off the left wall) and `RoomExit` 222 x 608, 16 px wide, to x 614, 10 px wide: 1.56 s per beat. |
 | Decisions | D58, D67, D72, D85, D105, D110 |
 
 ### forest-1-traps
@@ -362,29 +363,29 @@ x    4960 4992  5112-5128   5182 --- 5282  5292   5392    5472   5536    5600
 | Develops | crumble-support: the log crumbles over a lethal pit, not a recoverable drop |
 | Combines | - |
 | Repeats | redmob |
-| Mastered route | 6.00 s to the room exit with no wait at the puffball (`Forest1TrapsTest`, `RoomReplayTest`); target about 20 s (D19) |
+| Mastered route | 5.03 s to the room exit with no wait at the puffball (`Forest1TrapsTest`, `RoomReplayTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | 6.58 s for a death at the log, standing on it until it drops (`Forest1TrapsTest`; 12.73 s before the split) |
-| Beats | puffball@768, redmob@928, crumble-support@1088 |
-| Beat time | 6.00 (`RoomReplayTest`) |
-| First meeting | puffball: beat 1, pocket at x 744, between the entrance and the cloud (x 766-786), 152 px short of the RedMob's span and far from its wake range (x 896-960), the cloud seen out at the entry and sinking (`FirstMeetingPocketTest.forest1TrapsThePuffball`, acting `CLOUD`) |
+| Retry cost | 5.80 s for a death at the log, standing on it until it drops (`Forest1TrapsTest`; 12.73 s before the split) |
+| Beats | puffball@784, redmob@928, crumble-support@1104 |
+| Beat time | 5.03 (`RoomReplayTest`) |
+| First meeting | puffball: beat 1, pocket at x 744, between the entrance and the cloud (x 782-802), 152 px short of the RedMob's span and far from its wake range (x 896-960), the cloud seen out at the entry and sinking (`FirstMeetingPocketTest.forest1TrapsThePuffball`, acting `CLOUD`) |
 | D26 | the pit is the level `Deadline`, a retry; nothing is re-armed (D58) |
 | Hints | none |
-| Status | D72 audit 2026-11-16: change; done by [#375](https://github.com/jlogicgames/edgard_in_kimeria/issues/375) (D85). Split under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) (batch 3, D110, approved by the author 2026-11-20): the escalators became `forest-1-escalators`; the puffball (x 944 to 768, `phase` 0 to 3.4) and the RedMob 38 (x 864 to 928) swapped order so the puffball is met first from a pocket: its cloud is out at the entry, sinks at 0.6 s, the straight walker crosses its column at 0.8 to 1.1 s in the calm and a hero who waits sees the swell at 2.8 s before the next cloud at 3.6 s (`Forest1TrapsTest`); the thorn tuft 35 left (forest-1 keeps one in `forest-1-spider`). |
+| Status | D72 audit 2026-11-16: change; done by [#375](https://github.com/jlogicgames/edgard_in_kimeria/issues/375) (D85). Split under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) (batch 3, D110, approved by the author 2026-11-20): the escalators became `forest-1-escalators`; the puffball (x 944 to 768, `phase` 0 to 3.4) and the RedMob 38 (x 864 to 928) swapped order so the puffball is met first from a pocket: its cloud is out at the entry, sinks at 0.6 s, the straight walker crosses its column at 0.8 to 1.1 s in the calm and a hero who waits sees the swell at 2.8 s before the next cloud at 3.6 s (`Forest1TrapsTest`); the thorn tuft 35 left (forest-1 keeps one in `forest-1-spider`). D166 ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)): the 14x28 hero jumped the 144 px pit without the log, so the pit is 176 px (x 1024-1200), the log moved to x 1104 (80 px of pit before it, 64 after), `RoomExit` 45 is x 1248, 16 px wide (48 px clear of the pit), and the puffball moved 768 to 784 so the faster walker still reaches its column after the cloud has sunk (0.6 s; he is in it 0.73 to 1.00 s, the swell is at 2.8 s). `Forest1TrapsTest.withTheLogGoneNoJumpFromTheLipCrossesThePit` sweeps lip and coyote jumps. |
 | Decisions | D58, D72, D85, D105, D110 |
 
 The course after the split (x 640-1280; each room is exactly one 640 px screen, so the puffball is never in view from the
 escalators and the whole course is in view on entering):
 
 ```
-x  656    768   896-1008    1024-1168       1216
-   start  puff  M38 (span)  pit + log 1088  exit
-          cloud 766-786                      
+x  656    784   896-1008    1024-1200       1248
+   start  puff  M38 (span)  pit + log 1104  exit
+          cloud 782-802
 ```
 
 - Walls x 624-640 (`forest-1-escalators`) and 640-656 (`forest-1-traps`) are drawn and solid; the floor is cut at the seam
   (x 0-640 and 640-1024) so each room owns its floor.
-- The 96 px rule: the puffball's box is 112 px from the RedMob's span and 304 px from the log.
+- The 96 px rule: the puffball's box is 96 px from the RedMob's span and 304 px from the log.
 
 ### forest-1-lever
 
@@ -397,13 +398,13 @@ x  656    768   896-1008    1024-1168       1216
 | Develops | lever: one lever now drives two mechanisms at once, a ladder and a lift, so the player must read both effects, not one |
 | Combines | ladder + running-platform: the lift is the only way up to the lever's ledge and the lowered ladder is the only way on to the exit ledge, so the way forward needs both, one after the other, and the same lever is what changes both |
 | Repeats | lever, ladder, running-platform |
-| Mastered route | 8.43 s (`Forest1LeverLessonTest`); target about 20 s (D19) |
+| Mastered route | 7.45 s (`Forest1LeverLessonTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)); the author played the room on 2026-11-17 (D86) |
 | Retry cost | none: the room has no enemy, trap or pit; a wrong pull costs the pull that undoes it (about 0.1 s) |
 | D26 | the lever is a reversible toggle; the floor runs under the lever ledge, so from the floor the hero either rides the running lift to the lever or, with the ladder down, climbs it to the exit; 312 lever-timing, pull-count and drop runs and every floor start in both lever states reach the exit without Restart Level (`Forest1LeverLessonTest`) |
 | Hints | lever (`HINT_LEVER_BOTH`, #554, D131: one message-only zone over the whole room; the one D33 exception in forest-1) |
 | Landmark | the lift beside the lever, the ladder hanging above the gap, the ledge it will reach |
-| Status | New (#418, D86, after the D84 playtest). D84 check: (1) taught before gating: the combination is met here, with nothing at stake, before the route room gates progress with it; (2) the effects land on screen: the room is one screen wide (640 px = the camera's view), the lift is 80 px and the ladder 192 px from the lever; (3) a stuck player always sees something untried: the lever, the running lift or the hanging ladder; (4) the challenge is only boarding a moving lift. The room is built and tested with a scripted hero; the author played it on 2026-11-17, and no novice has played it yet (#129-#131). |
+| Status | New (#418, D86, after the D84 playtest). D84 check: (1) taught before gating: the combination is met here, with nothing at stake, before the route room gates progress with it; (2) the effects land on screen: the room is one screen wide (640 px = the camera's view), the lift is 80 px and the ladder 192 px from the lever; since D166 a hanging solid post (x 4688-4704, y 0-256, from the ceiling) between the slab and the ladder keeps the 14x28 hero's coyote leap from the slab at least 48 px short of the raised ladder (measured 55 px), with 48 px of floor walk under it ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)); (3) a stuck player always sees something untried: the lever, the running lift or the hanging ladder; (4) the challenge is only boarding a moving lift. The room is built and tested with a scripted hero; the author played it on 2026-11-17, and no novice has played it yet (#129-#131). |
 | Decisions | D84, D86, D67 |
 
 ### forest-1-spider
@@ -417,33 +418,34 @@ x  656    768   896-1008    1024-1168       1216
 | Develops | - |
 | Combines | - |
 | Repeats | falling-stone, proximity-thorn |
-| Mastered route | 11.53 s, zero charges: baiting the spider's pounce, stepping back and striking it in its recovery, then jumping the snail's gob and walking on past the snail in its reload without a swing (it is left alive behind the hero and its next gob falls short of him: pinned, it spat and is alive at the exit), walking on under the stone and jumping the tuft, the same on a retry; 9.80 s with one fireball at the spider from afar; 10.48 s rushing the spider with the sword during its wind-up (`Forest1SpiderTest`); target about 20 s (D19) |
+| Mastered route | 9.57 s, zero charges: baiting the spider's pounce, stepping back and striking it in its recovery, then jumping the snail's gob in flight (since its reach grew to 227 px, 2026-11-29; as it reared with the first re-tune) and walking on past the snail in its reload without a swing (it is left alive behind the hero and its next gob falls short of him: pinned, it spat and is alive at the exit), walking on under the stone and jumping the tuft, the same on a retry; 7.83 s with one fireball at the spider from afar; 8.52 s rushing the spider with the sword during its wind-up (`Forest1SpiderTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | 11.23 s at worst: a hero who answers the spider and the snail and stops in the stone's column is struck 11.23 s after the entrance; walking into the bristled tuft 11.08 s; walking into the gob without a jump 8.18 s; stopping in the spider's reach 2.32 s (`Forest1SpiderTest`) |
+| Retry cost | 9.43 s at worst: a hero who answers the spider and the snail and stops in the stone's column is struck 9.43 s after the entrance; walking into the bristled tuft 9.13 s; walking into the gob without a jump 6.58 s; stopping in the spider's reach 2.05 s (`Forest1SpiderTest`) |
 | Beats | spider@7184, snail@7600, falling-stone@7744, proximity-thorn@7872 |
-| Beat time | 11.53 (`Forest1SpiderTest`) |
-| First meeting | spider: beat 1, retry 2.32 s, pocket at x 7030 (the hero's centre), inside its hearing, where it notices him and chases to its range's end without reaching him, with the snail off screen (the camera ends at x 7520 while the spider is met) (`FirstMeetingPocketTest.forest1SpiderTheSpider`); snail: beat 2, pocket at x 7456 on a one-way step (x 7440-7472, top y 272), inside its sight and above its firing line, where it notices him and watches without spitting (D106), out of the spider's hearing (`FirstMeetingPocketTest.forest1SpiderTheSnail`) |
+| Beat time | 9.57 (`Forest1SpiderTest`) |
+| First meeting | spider: beat 1, retry 2.05 s, pocket at x 7030 (the hero's centre), inside its hearing, where it notices him and chases to its range's end without reaching him, with the snail off screen (the camera ends at x 7520 while the spider is met) (`FirstMeetingPocketTest.forest1SpiderTheSpider`); snail: beat 2, pocket at x 7456 on a one-way step (x 7440-7472, top y 272), inside its sight and above its firing line, where it notices him and watches without spitting (D106), out of the spider's hearing (`FirstMeetingPocketTest.forest1SpiderTheSnail`) |
 | D26 | no lever, no support, no one-shot state; the sword or a stomp answers both monsters, the stone and the tuft need no ammunition, and a retry rebuilds everything calm |
 | Hints | none (no hint for a monster: new monsters are met in play, D100) |
 | Landmark | the snail turning its stalks up at the hero on the log step |
-| Status | new, [#484](https://github.com/jlogicgames/edgard_in_kimeria/issues/484) (cards approved by the author 2026-11-19); reworked under D105 by [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) with the snail (#329) (card approved by the author 2026-11-19): the room grew from 640 to 1120 px so the snail is off screen while the spider is met (one unknown at a time, D72), and `forest-1-climb` moved 480 px right. Built and tested with a scripted hero |
+| Status | new, [#484](https://github.com/jlogicgames/edgard_in_kimeria/issues/484) (cards approved by the author 2026-11-19); reworked under D105 by [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) with the snail (#329) (card approved by the author 2026-11-19): the room grew from 640 to 1120 px so the snail is off screen while the spider is met (one unknown at a time, D72), and `forest-1-climb` moved 480 px right. Built and tested with a scripted hero. D166 ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)): the snail's patrol is one tile shorter and the exit 32 px farther right; at 129 px/s the hero is at its mouth when the gob leaves, so the gob is jumped as the snail rears |
 | Decisions | D72, D100, D101, D102, D105, D106 |
 
 Sketch (Y grows downward, floor top y 304; walls x 6880-6896 and 7984-8000; `^` the one-way step x 7440-7472, top y 272):
 
 ```
-x    6880 6912     7136  7184  7232   7440-7472  7584 7600 7616  7744       7872   7920    8000
-     |wall|start   [ spider range ]     ^step     [ snail range ]  stone      tuft   exit  |wall|
-     |    | @         <  S  >                       <  n  >        (lip)       *     [ ]   |    |
+x    6880 6912     7136  7184  7232   7440-7472  7584 7600        7744       7872     7952  8000
+     |wall|start   [ spider range ]     ^step     [snail]          stone      tuft     exit |wall|
+     |    | @         <  S  >                       < n >          (lip)       *       [ ]  |    |
 =====+==================================================================================+=====  floor y 304
 ```
 
 - `Spider` (id 148) x 7184, y 288, 32 x 16, `offNeg` 3, `offPos` 3: `position.x` 7136-7232, its fang reach x 7089-7303 at most.
 - One-way `Collisions:Platform` (id 169) x 7440-7472, y 272-288, drawn as the plain platform.
-- `Snail` (id 168) x 7600, y 288, `offNeg` 1, `offPos` 1 (range 7584-7616): its lines end on the floor at x 7396-7428 (left)
-  and x 7794-7826 (right), clear of the entrance and the exit; from the step the hero is in its sight and 23 px above its line.
-- `FallingStone` (id 170) column x 7744 (zone x 7728-7776, y 272-304); `ThornTuft` (id 171) x 7872, zone 80.
-- `RoomStart` (id 161) (6912, 256); `RoomExit` (id 162) x 7920-7952, y 256-304. Floor (id 151) x 6880-8000; walls ids 152, 153.
+- `Snail` (id 168) x 7600, y 288, `offNeg` 1, `offPos` 0 (range 7584-7600; `offPos` 1 until D166, so that it faces the faster
+  hero as he comes in and a walker is still hit in front of it): its lines end on the floor clear of the entrance and the exit; from
+  the step the hero is in its sight and 23 px above its line.
+- `FallingStone` (id 170) column x 7744 (zone x 7728-7776, y 272-304); `ThornTuft` (id 171) x 7872, zone 80 (a tuft: the 88 px of 2026-11-29 are for the roots).
+- `RoomStart` (id 161) (6912, 256); `RoomExit` (id 162) x 7952-7984, y 256-304 (x 7920 until D166, so the stone lands before the room ends). Floor (id 151) x 6880-8000; walls ids 152, 153.
 
 ### forest-1-bramble
 
@@ -456,12 +458,12 @@ x    6880 6912     7136  7184  7232   7440-7472  7584 7600 7616  7744       7872
 | Develops | ladder: its top is now a place to wait and watch, and leaving it is timed |
 | Combines | - |
 | Repeats | ladder, proximity-thorn, falling-branch |
-| Mastered route | 9.47 s from a fresh start, the same with the longer-warnings assist; 8.13 to 11.52 s over every start offset (0.05 s steps) for a hero who goes when the lane is open or waits on the ladder for the arm to come back (`Forest1BrambleTest`); target about 20 s (D19) |
+| Mastered route | 9.02 s from a fresh start, the same with the longer-warnings assist; 6.78 to 10.17 s over every start offset (0.05 s steps) for a hero who goes when the lane is open or waits on the ladder for the arm to come back (`Forest1BrambleTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | 5.42 s: a hero who climbs straight out from a fresh start is caught 5.42 s after the entrance and replays the room from its entrance (`Forest1BrambleTest`; 6.70 s before the entrance moved) |
+| Retry cost | 5.15 s: a hero who climbs straight out from a fresh start is caught 5.15 s after the entrance and replays the room from its entrance (`Forest1BrambleTest`; 6.70 s before the entrance moved) |
 | Beats | proximity-thorn@5872, falling-branch@6000, bramble@6160 |
-| Beat time | 9.47 (`Forest1BrambleTest`) |
-| First meeting | bramble: beat 3, retry 5.42 s, pocket at x 6170 at the ladder's foot, where its band never reaches and the arm is seen growing and pulling back, 128 px from the branch column (`FirstMeetingPocketTest.forest1BrambleTheBramble`) |
+| Beat time | 9.02 (`Forest1BrambleTest`) |
+| First meeting | bramble: beat 3, retry 5.15 s, pocket at x 6170 at the ladder's foot, where its band never reaches and the arm is seen growing and pulling back, 128 px from the branch column (`FirstMeetingPocketTest.forest1BrambleTheBramble`) |
 | D26 | no lever, no support, no one-shot state the route needs: the ladder is always down and the arm comes back every 4 s, so waiting on the ladder always gives another window; the band never reaches the floor, so the walk to the ladder is safe; the root is jumped and the branch falls behind a walker (`Forest1BrambleTest`) |
 | Hints | none (forest-1 has none, D33) |
 | Landmark | the thorn arm sweeping over the ladder top under the shelf's end |
@@ -495,37 +497,45 @@ x    5600 5760              5904 5920                    6160     6192 6208 6224
 | Develops | spider: the wall climb. It comes up the block's far face to a hero it cannot reach on the floor (it never strikes from a wall), so a block is no refuge: the hero must meet it on the block top |
 | Combines | spider + running-platform: the running lift is the only way up to the exit, so the hero must wait on the block for it, and the wait is what the climbing spider punishes; snail + spider: both on the block top where the hero waits: its gob must be jumped and moving is what makes the spider's locked pounce miss, while a hero who stands still is the spider's target |
 | Repeats | falling-stone |
-| Mastered route | 13.33 s with no charge (the required route): under the stone on the approach, up the steps, the snail finished on the block top (the gob jumped, then the sword), the spider baited on the block top and struck in its recovery, then the lift, the same on a retry; 10.77 s with one fireball, shot the moment it tops the block's far edge (13.33 s for a pause of 1.87 s or more on the second step, which meets the snail later and misses a lift); both at every pause of 0 to 2 s on the second step (sampled every 4 frames); a shot fired even after its leap has begun still wins (D102's tie rule); the lift ride alone (no spider) is 10.77 s (`Forest1ClimbTest`); target about 20 s (D19) |
+| Mastered route | 11.78 s with no charge (the required route): under the stone on the approach, up the steps, the snail finished on the block top (the gob jumped, then the sword), the spider baited on the block top and struck in its recovery, then the lift, the same on a retry; 8.90 s with one fireball, shot the moment it tops the block's far edge; both at every pause of 0 to 2 s on the second step (sampled every 4 frames); a shot fired even after its leap has begun still wins (D102's tie rule); the lift ride alone (no spider) is 8.90 s (`Forest1ClimbTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | 6.65 s at worst: a hero who finishes the snail, waits at the block's left end, out of the spider's reach, and walks to the lift as it comes down is bitten 5.33 to 6.65 s after the entrance; one who waits under the lift is bitten 5.33 to 6.63 s in; each pinned at every pause of 0 to 2 s on the second step, sampled every 4 frames; standing on the snail's line at the block's left end is hit by the gob 4.73 s in; stopping under the stone 1.98 s in (`Forest1ClimbTest`) |
+| Retry cost | 7.05 s at worst (6.65 s before D166; 9.03 s with the first D166 steps; accepted by the author as it is, 2026-11-29): a hero who finishes the snail, waits at the block's left end, out of the spider's reach, and walks to the lift as it comes down is bitten 5.30 to 7.05 s after the entrance; one who waits under the lift is bitten 5.30 to 6.60 s in; each pinned at every pause of 0 to 2 s on the second step, sampled every 4 frames; standing on the snail's line at the block's left end is hit by the gob 4.63 s in; stopping under the stone 1.87 s in (`Forest1ClimbTest`) |
 | Beats | falling-stone@8112, snail@8344, running-platform@8384, spider@8432 |
-| Beat time | 13.33 (`Forest1ClimbTest`) |
-| D26 | no lever, support or one-shot state: the lift never stops, the steps are static one-way platforms, and the spider's pounce on the block top never reaches the shelf or the exit; the snail's lines never reach the shelf or the exit; the lift's underside stops 19 px above the spider's body, clear of its leap's 6 px arc, and 16 px above the snail's shell, so the lift never touches either (a full-cycle test with the spider waiting under it); a retry rebuilds both calm |
+| Beat time | 11.78 (`Forest1ClimbTest`) |
+| D26 | no lever, support or one-shot state: the lift never stops, the steps are static (the first a one-way platform, the second a solid block, D166), and the spider's pounce on the block top never reaches the shelf or the exit; the snail's lines never reach the shelf or the exit; the lift's underside stops 19 px above the spider's body, clear of its leap's 6 px arc, and 16 px above the snail's shell, so the lift never touches either (a full-cycle test with the spider waiting under it); a retry rebuilds both calm |
 | Hints | none (D100) |
 | Landmark | the snail on the block top under the lift, the spider coming up the far face |
 | Status | new, [#484](https://github.com/jlogicgames/edgard_in_kimeria/issues/484) (cards approved by the author 2026-11-19; the layout reworked to the author's Option A after review, 2026-11-19: the first layout, a ledge climbed beside its face, let the jump onto the ledge stomp the spider as it came over the lip in 1,700 of 1,736 measured runs). Reworked under D105 by [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) with the snail (#329) and a falling stone (card approved by the author 2026-11-19); the mastered route finishes the snail before the spider hears the hero, so the climb is still first seen alone. The whole room is in view from the entrance. Built and tested with a scripted hero |
 | Decisions | D72, D103, D105, D106 |
 
-Sketch (Y grows downward, floor top y 304, block top y 192, shelf top y 80; walls x 8000-8016 and 8624-8640):
+Sketch (Y grows downward, floor top y 304, block top y 192, shelf top y 80; walls x 8000-8016 and 8624-8640; `P` the post that
+hangs from the ceiling at x 8160-8176 down to y 192 since the D166 review):
 
 ```
-x    8000 8032  8112   8176  8240  8288 8336 8384-8416 8432        8512         8640
-     |wall|start  :              [shelf 8288-8384, y 80]   L                    |wall|
-     |    |       :             [ block 8288-8432, y 192 ]|<- face             |    |
-     |    |       :   s2 (240)  [     n                    ]|                   |    |
-     |    | @     o  s1 (272)   [                          ]|  ~~~~S~~~~        |    |
+x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512         8640
+     |wall|start  :    P              [shelf 8288-8384, y 80]   L                    |wall|
+     |    |       :    P             [ block 8288-8432, y 192 ]|<- face             |    |
+     |    |       :          s2#(224)[     n                    ]|                   |    |
+     |    | @     o         s1==(272)[                          ]|  ~~~~S~~~~        |    |
 =====+=========================+==========================+===================+=====  floor y 304
 ```
 
 - `FallingStone` (id 172) column x 8112 (zone x 8096-8144, y 272-304), over the approach before the first step.
+- Hanging post (collision id 1184, D166 review) x 8160-8176, y 0-192, drawn as the lever room's post (tiles 29 and its foot 63):
+  the snail's left line (227 px since D166, it reached x 8110 and its gob fell on the entrance body) splats on its face at x 8176.
+  It leaves 112 px of floor walk under it and a jump from the floor under it keeps the head 7 px below it (the apex body top is
+  y 199); it stands 32 px left of the first step, clear of the jumps on to it.
 - `Snail` (id 173) on the block top x 8336, y 176, `offNeg` 0, `offPos` 1 (range 8336-8352), left of the lift: its left line runs
-  off the block's left edge and its gob falls onto the floor at x 8088-8104, past the entrance body; its right line lands at x
-  8606-8620.
+  off the block's left edge to the post (x 8176), where its gob splats; its right line splats on the right wall (x 8624).
 - `Spider` (id 149) polyline from (8512, 304): `0,0 -80,0 -80,-112 -160,-112`: the floor right of the block (x 8432-8512), up its
   right face (x 8432, 112 px, the block on its left) and along its top (x 8352-8432). Its pounce on the top reaches x 8304 at
   most, so the block's left 16 px are out of its reach; a hero there is out of its hearing too, and it waits on the face.
-- `Escalator` (id 167) x 8384-8416, vertical, running, its top between y 80 and 144 (its underside at most y 160). Block (id 157)
-  x 8288-8432, y 192-304; shelf (id 166) x 8288-8384, y 80-112. One-way `Platform` steps (ids 158, 159) x 8176 y 256 and x 8240 y 240.
+- `Escalator` (id 167) x 8384-8416, vertical, running, its top between y 72 and 144 (`offNeg` 0.25 since D166, #705, so a hero
+  waiting under it is still bitten at every pause; its underside at most y 160; at x 8384 it is clear of the moon, which is fixed on
+  screen at x 432-528 of the room's one camera: `check_contrast.py`). Block (id 157) x 8288-8432, y 192-304; shelf (id 166)
+  x 8288-8384, y 80-112. Steps (D166, #705): one-way `Platform` 158 x 8208-8272, top y 272 (32 px over the floor, 80 under the
+  block top), and a solid block 159 x 8240-8272, top y 224 (80 px over the floor), so that a 77 px jump skips neither (before:
+  one-way steps x 8176 y 256 and x 8240 y 224).
 - `RoomStart` (id 164) (8032, 256); `RoomExit` (id 165) x 8304-8336, y 48-80 on the shelf.
 
 ### forest-1-route
@@ -539,16 +549,16 @@ x    8000 8032  8112   8176  8240  8288 8336 8384-8416 8432        8512         
 | Develops | crumble-support: a one-shot step whose loss closes the optional refill until Restart Level; fireball-refill: the bat gives a reason to spend a charge, so the refill is worth something; spider: it drops from above on its thread at a hero under the slab's lip, so stepping back along the floor is no longer the answer: never stop under a lip, or step aside and strike it as it hangs |
 | Combines | ladder + running-platform: one lever lowers the ladder and stops the lift, so the two routes exclude each other (first taught by forest-1-lever, D86, so here it is a choice) |
 | Repeats | lever, snail |
-| Mastered route | 11.02 s required: the snail first (its gob jumped, then the sword), then the drop, the bat and the lift; 18.45 s with the optional refill (the lever pulled in passing, the snail finished while the ladder comes down) (`Forest1RouteTest`); the walker sets off the spider's drop and is past the column when it falls, and the detour walks across its slab without stopping; target about 20 s |
+| Mastered route | 10.72 s required: the snail first (its gob jumped, then the sword), then the drop, the bat and the lift; 16.63 s with the optional refill (the lever pulled in passing, the snail finished while the ladder comes down) (`Forest1RouteTest`); the walker sets off the spider's drop and is past the column when it falls, and the detour walks across its slab without stopping; target about 20 s |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | up to about 11 s (a death at the lift replays the room); a hero who walks straight in is hit by the gob 1.85 s after the entrance; one who stops under the slab's lip is bitten 3.40 s in (`Forest1ShelfSpiderTest`); one who answers the snail and walks into the bat is hit 5.43 s in; one who climbs to the slab on the optional detour and stops in its middle 5.77 s in (`Forest1RouteTest`) |
+| Retry cost | up to about 11 s (a death at the lift replays the room); a hero who walks straight in is hit by the gob 1.80 s after the entrance, 27 px in front of the snail (its 227 px reach, 2026-11-29; the entrance moved from x 1344 to 1288 so that the longer line stays off it); one who stops under the slab's lip is bitten 3.28 s in (`Forest1ShelfSpiderTest`); one who answers the snail and walks into the bat is hit 4.80 s in; one who climbs to the slab on the optional detour and stops in its middle 5.50 s in (`Forest1RouteTest`) |
 | Beats | snail@1576, spider@1632, bat-enemy@1856, running-platform@1936 |
-| Beat time | 11.02 (`Forest1RouteTest`) |
-| First meeting | bat-enemy: beat 3, retry 5.43 s, pocket at x 1760, past the known spider's drop column and 96 px short of the bat's patrol, where it is seen flying, with the snail behind it unable to fire to its right (the stump) (`FirstMeetingPocketTest.forest1RouteTheBat`) |
+| Beat time | 10.72 (`Forest1RouteTest`) |
+| First meeting | bat-enemy: beat 3, retry 4.80 s, pocket at x 1760, past the known spider's drop column and 96 px short of the bat's patrol, where it is seen flying, with the snail behind it unable to fire to its right (the stump) (`FirstMeetingPocketTest.forest1RouteTheBat`) |
 | Optional | the fireball refill on the pad over the one-shot step |
 | D26 | every state reached by supported actions reaches the exit without Restart Level (D67); the snail and its stump never block the lift, the ladder's foot or the exit: the stump is a 16 px hop, and the snail, finished or passed, never fires to the right of it; the spider never blocks the lift or the exit: its slab is on the optional ladder route only, its thread lands 298 px short of the lift, and a retry rebuilds it calm on its slab. The detour meets it (`Forest1RouteTest`'s teleporting pad checks remove the spider, the bat and the snail, as they are about geometry, #497): it holds at the slab's end while the hero climbs (its leap may leave the slab's range only over authored floor, and a ladder's top step is not floor to it, so its bite cannot reach the ladder's top and it does not wind up, #497), and a hero who walks on along the slab makes it wind up and is past when it lands (asserted: at least one wind-up, never a bite); the drop off the pad's left end then stomps it, with and without the assist (it was left on its slab without it), at every skitter phase (`Forest1RouteTest`) |
 | Hints | none (no hint for a monster, D100) |
-| Status | D72 audit 2026-11-16: keep. Since #418 (D86) the two-mechanism lever is taught in forest-1-lever first, so this room uses it as a choice, not as a new rule. [#484](https://github.com/jlogicgames/edgard_in_kimeria/issues/484) (cards approved by the author 2026-11-19): the silk drop's first room. `Spider` (id 150), a polyline from (1632, 304): `0,0 0,-112 -80,-112`, a 112 px thread from the slab's right lip (it hangs at x 1638, drop box x 1635-1643) and the slab (x 1552-1632, top y 192); it starts at the lip. The drop is on the mandatory floor 218 px before the bat's beat; a walker sets it off and is past the column when it falls, so the first drop is seen and heard missing behind him, at every skitter phase with and without the assist (`Forest1ShelfSpiderTest`). Reworked under D105 by [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) with the snail (#329) (card approved by the author 2026-11-19): `Snail` (id 174) x 1576, y 288, no patrol (it holds still facing the entrance), under the slab right of the lowered ladder's foot; its line ends on the floor at x 1388, clear of the entrance body; a solid 16 x 16 stump (id 175, x 1600-1616, y 288-304) ends its line and its sight to the right, so it never fires at the drop column, the bat's pocket or a hero who passed it, and the drop column keeps floor 16 px past it on each side (x 1619-1659, D103). The snail is met and answered before the drop, which is still seen alone. The bat stays the room's only new element. Built and tested with a scripted hero |
+| Status | D72 audit 2026-11-16: keep. Since #418 (D86) the two-mechanism lever is taught in forest-1-lever first, so this room uses it as a choice, not as a new rule. [#484](https://github.com/jlogicgames/edgard_in_kimeria/issues/484) (cards approved by the author 2026-11-19): the silk drop's first room. `Spider` (id 150), a polyline from (1632, 304): `0,0 0,-112 -80,-112`, a 112 px thread from the slab's right lip (it hangs at x 1638, drop box x 1635-1643) and the slab (x 1552-1632, top y 192); it starts at the lip. The drop is on the mandatory floor 218 px before the bat's beat; a walker sets it off and is past the column when it falls, so the first drop is seen and heard missing behind him, at every skitter phase with and without the assist (`Forest1ShelfSpiderTest`). Reworked under D105 by [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) with the snail (#329) (card approved by the author 2026-11-19): `Snail` (id 174) x 1576, y 288, no patrol (it holds still facing the entrance), under the slab right of the lowered ladder's foot; its line ends on the floor at x 1388, clear of the entrance body; a solid 16 x 16 stump (id 175, x 1600-1616, y 288-304) ends its line and its sight to the right, so it never fires at the drop column, the bat's pocket or a hero who passed it, and the drop column keeps floor 16 px past it on each side (x 1619-1659, D103). The snail is met and answered before the drop, which is still seen alone. The bat stays the room's only new element. Built and tested with a scripted hero. D166 ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)): the spider's slab leg is 56 px, not 80 (polyline `0,0 0,-112 -56,-112`, its left end at x 1574), so it is back at the lip before a walker at 129 px/s reaches the drop column; the one-shot step is now reached by a running jump from about 68 px short of the slab's end and the pad by a running jump from the step's left half (a held jump from the slab's end flies over the step). Known and unchanged from before D166: a stomp on the hanging spider bounces the hero onto the slab without the lever |
 | Decisions | D67, D86, D103, D105, D106 |
 
 ### forest-1-guard
@@ -562,12 +572,12 @@ x    8000 8032  8112   8176  8240  8288 8336 8384-8416 8432        8512         
 | Develops | redmob: a guard in a 32 px tunnel that cannot be jumped or stomped, so it must be beaten or avoided by the roof |
 | Combines | redmob + puffball: the cloud covers every place the sword reaches from, so the melee needs the calm; ladder + fireball-refill: the lever-lowered ladder leads to a roof route that pays one charge |
 | Repeats | lever |
-| Mastered route | 6.50 s timed melee, 5.82 s with a fireball, 7.33 s by the roof (7.40 s before D126 moved the lever 16 px left), the other two and the roof each 0.3 s shorter than before #500 (the start, the lever and the puffball's clock moved together, D68), none changed by the beetle: the floor routes run past it and it bursts behind the hero, and the roof run drops past it without triggering it and reaches the exit alive (`Forest1CombatTest`); from the tunnel's mouth to the exit, 3.65 s killing the beetle with a fireball, 4.53 s luring it (step out, step back into the tunnel, let it burst); target about 20 s |
+| Mastered route | 5.22 s timed melee, 4.53 s with a fireball, 6.05 s by the roof (6.50, 5.82 and 7.33 s before D166, when the puffball's `phase` moved 2.52 to 2.82 so the faster walk meets the cloud at the same point of its cycle), none changed by the beetle: the floor routes run past it and it bursts behind the hero, and the roof run drops past it without triggering it and reaches the exit alive (`Forest1CombatTest`); from the tunnel's mouth to the exit, 3.08 s killing the beetle with a fireball, 3.93 s luring it (step out, step back into the tunnel, let it burst); target about 20 s |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)); a straight run from the entrance dies once by design (D68) |
-| Retry cost | about 1.4 s for the first walk-in death (the cloud); 5.82 s for a death in the beetle's burst: the mastered melee from the entrance (x 2208), then a stop beside the beetle when it commits (`Forest1CombatTest`) |
+| Retry cost | about 1.05 s for the first walk-in death (the cloud); 4.92 s for a death in the beetle's burst: the mastered melee from the entrance (x 2208), then a stop beside the beetle when it commits (`Forest1CombatTest`) |
 | Beats | puffball@2375, redmob@2394, beetle@2632 |
-| Beat time | 6.50 (`Forest1CombatTest`) |
-| First meeting | beetle: beat 3, retry 5.82 s (Forest1CombatTest), pocket at x 2550, in the tunnel's mouth under the roof, where it hears him, notices, chases and waits at its range end facing him, never committing, its blast (x 2572 on) short of the tunnel, 158 px past the guard (`FirstMeetingPocketTest.forest1GuardTheBeetle`, acting `NOTICE`) |
+| Beat time | 5.22 (`Forest1CombatTest`) |
+| First meeting | beetle: beat 3, retry 4.92 s (Forest1CombatTest), pocket at x 2550, in the tunnel's mouth under the roof, where it hears him, notices, chases and waits at its range end facing him, never committing, its blast (x 2572 on) short of the tunnel, 158 px past the guard (`FirstMeetingPocketTest.forest1GuardTheBeetle`, acting `NOTICE`) |
 | Optional | the roof route and its refill |
 | D26 | the floor route needs no support; the roof is optional (D68); the beetle never blocks the exit: its blast (x 2572-2716 at most) reaches neither the tunnel (it ends at x 2560), nor the roof's drop (x 2704 on; its trigger ends at x 2696), nor the exit (x 2800), and a hero with no charge passes it by luring or by running on |
 | Hints | none (no hint for the beetle: new monsters are met in play, D100) |
@@ -586,17 +596,17 @@ x    8000 8032  8112   8176  8240  8288 8336 8384-8416 8432        8512         
 | Develops | - |
 | Combines | hanging-hive + ladder: the second hive's band covers the whole ladder to the exit ledge, so the climb must start right after a curtain and fit its window; hanging-hive + spider: the curtain pushes the hero off the ladder onto a strip the spider cannot reach, and only there can he bait it |
 | Repeats | ladder, carry-throw, spider |
-| Mastered route | 8.85 s from a fresh start (8.58 to 14.22 s over start offsets of 0 to 9 s in 0.1 s steps, with and without the longer-warnings assist) for a hero who waits outside each band while it is in the air or about to be, starts the climb right after a curtain, then baits the spider's pounce, steps back and strikes it in its recovery (`Forest1HiveTest`); target about 20 s (D19) |
+| Mastered route | 8.32 s from a fresh start (7.40 to 13.38 s over start offsets of 0 to 9 s in 0.1 s steps, with and without the longer-warnings assist) for a hero who waits outside each band while it is in the air or about to be, starts the climb right after a curtain, then baits the spider's pounce, steps back and strikes it in its recovery (`Forest1HiveTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | 7.5 s at most: the hives 3.1 to 7.5 s after the entrance (12 deaths under the floor hive, 33 under the ladder hive in 45 start offsets), the spider 6.25 s for a hero who walks on along the ledge without baiting it (`Forest1HiveTest`) |
+| Retry cost | 6.8 s at most: the hives 2.4 to 6.8 s after the entrance (13 deaths under the floor hive, 32 under the ladder hive in 45 start offsets), the spider 6.08 s for a hero who walks on along the ledge without baiting it (`Forest1HiveTest`) |
 | Beats | hanging-hive@6440, hanging-hive@6604, spider@6752 |
-| Beat time | 8.85 (`Forest1HiveTest`) |
+| Beat time | 8.32 (`Forest1HiveTest`) |
 | First meeting | hanging-hive: beat 1, pocket at x 6420, just short of the floor hive's band, where its curtain is seen falling, 140 px from the ladder hive and 316 px from the spider (`FirstMeetingPocketTest.forest1HiveTheFloorHive`) |
-| Optional | knock the floor hive down: with the stone by the entrance by a jump-throw (28 of 28 tested throw points, body right edge x 6330 to 6438), or with a fireball near the top of a jump (10 of 13 tested jump timings, one charge); after that the floor pass is free. The ladder hive hangs out of reach of both |
-| D26 | no lever, support or one-shot state on the route: both hives are passed by timing alone, from every start offset, and the spider's reach (x 6697-6823) never covers the ladder, the ladder hive's band or the exit; a hero on the strip x 6624-6697 is outside it; the sword answers it with no charge; a knock-down only removes a danger, and a retry rebuilds everything calm (`Forest1HiveTest`) |
+| Optional | knock the floor hive down: with the stone by the entrance by a jump-throw (23 of 28 tested throw points, body right edge x 6330 to 6438), or with a fireball in a jump (6 of 13 tested jump timings, one charge); after that the floor pass is free. The ladder hive hangs out of reach of both |
+| D26 | no lever, support or one-shot state on the route: both hives are passed by timing alone, from every start offset, and the spider's reach (x 6705-6823) never covers the ladder, the ladder hive's band or the exit; a hero on the strip x 6624-6705 is outside it; the sword answers it with no charge; a knock-down only removes a danger, and a retry rebuilds everything calm (`Forest1HiveTest`) |
 | Hints | none (forest-1 has none, D33; no spider hint, D100) |
 | Landmark | the ladder with the hive hanging over it, its curtain running down the rungs |
-| Status | Reworked under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) for D105 (2026-11-19): a spider (id 183) on the exit ledge, x 6736, y 176, `offNeg` 0, `offPos` 1 (range x 6736-6784, pounce reach x 6697-6823: the load check keeps it 9 px short of the exit, x 6832). Originally: new, [#365](https://github.com/jlogicgames/edgard_in_kimeria/issues/365) (card, art, sound and placement approved by the author 2026-11-17). D84 check: the room is one screen, so both hives are in view and raining from the entrance; the floor hive is met first, alone, over open floor (the ladder is known); the danger falls where it is drawn; the waiting places (beside each band, the ladder's foot) are obvious; the ladder hive's sounds play only while it is in view. Built and tested with a scripted hero; played by the author 2026-11-17, approved |
+| Status | Reworked under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) for D105 (2026-11-19): a spider (id 183) on the exit ledge (the load check keeps its reach 9 px short of the exit, x 6832); since D166 ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)) it stands at x 6752, `offNeg` 0.5 (range x 6744-6784, was 6736-6784), so a hero who walks on at 129 px/s is bitten again from a fresh start. Originally: new, [#365](https://github.com/jlogicgames/edgard_in_kimeria/issues/365) (card, art, sound and placement approved by the author 2026-11-17). D84 check: the room is one screen, so both hives are in view and raining from the entrance; the floor hive is met first, alone, over open floor (the ladder is known); the danger falls where it is drawn; the waiting places (beside each band, the ladder's foot) are obvious; the ladder hive's sounds play only while it is in view. Built and tested with a scripted hero; played by the author 2026-11-17, approved |
 | Decisions | D90, D72, D102, D105 |
 
 Sketch (Y grows downward, floor top y 304, ledge top y 192; walls x 6240-6256 and 6864-6880):
@@ -614,8 +624,8 @@ x    6240 6272  6336        6424 6440-6464         6588 6604-6628 6624          
   phase 2 (out of step with the first); its bough meets a `Decor:trunk` (id 140) at x 6588.
 - Static `Ladder` (id 137) x 6608-6624, y 192-304, no lever, against the ledge (id 144, x 6624-6864, y 192-304).
 - `Stone` (id 138) x 6336, y 292. `RoomStart` (id 133) (6272, 256); `RoomExit` (id 134) x 6832-6864, y 144-192, on the ledge.
-- `Spider` (id 183) x 6736, y 176, 32 x 16, on the ledge (floor top y 192), `offNeg` 0, `offPos` 1: the strip x 6624-6697 between the
-  ladder hive's band (x 6612-6620) and its reach is the safe place to bait it from.
+- `Spider` (id 183) x 6752, y 176, 32 x 16, on the ledge (floor top y 192), `offNeg` 0.5, `offPos` 0: the strip x 6624-6705 between
+  the ladder hive's band (x 6612-6620) and its reach is the safe place to bait it from.
 
 ### forest-1-tree
 
@@ -627,9 +637,9 @@ x    6240 6272  6336        6424 6440-6464         6588 6604-6628 6624          
 | Introduces | branch-climb, coin |
 | Develops | crumble-support: on a climb a broken branch costs height, not life, and the escape is upward (the next branch), not across, and the rotten column falls behind the climber, so a stop rides him down to the floor |
 | Combines | - |
-| Mastered route | 4.95 s by the rotten column, 6.23 s by the sound tree (`TreeClimbTest`); target about 20 s |
+| Mastered route | 5.68 s by the rotten column, 6.67 s by the sound tree (`TreeClimbTest`; the 77 px jump hangs longer on each 48 px step, D166); target about 20 s |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | none: nothing in the room kills; the most expensive mistake (stopping on the top rotten branch, riding it down, then the sound tree) finishes in 11.05 s, 6.10 s more than the fast line (`TreeClimbTest`) |
+| Retry cost | none: nothing in the room kills; the most expensive mistake (stopping on the top rotten branch, riding it down, then the sound tree) finishes in 12.85 s, 7.17 s more than the fast line (`TreeClimbTest`) |
 | D26 | the sound tree reaches the crown with any rotten branch gone (load check `FallingPlatform.branchProblem`, swept over all 32 states in `TreeClimbTest`); nothing lethal is placed in the room (`TreeClimbTest`) |
 | Optional | one coin on the floor at x 3040 (id 145), 128 px from the entrance and left of the first trunk, off the climb: the level's first coin, a pure first sighting (forest-1 has no healer, so it feeds no recipe; the healer counts only the forest's own coins) |
 | Hints | none |
@@ -650,24 +660,24 @@ x    6240 6272  6336        6424 6440-6464         6588 6604-6628 6624          
 | Develops | - |
 | Combines | - |
 | Repeats | bat-enemy, coin |
-| Mastered route | 8.37 s required (jump the cover onto the YellowMob, the stomp, up the stair past Bat 41, down to the floor, stand short of the leg-hold until it snaps empty and walk over it shut, over pit 2, the second Bat at the exit), 12.02 s all coins (the route waits on the ground while Bat 41 is within 40 px, which the coins at x 336 and 368 under and beside its column need) and 7.00 s on a collection return (`RoomReplayTest`, three identical attempts); target about 20 s, coins about 30 s |
+| Mastered route | 6.38 s required (jump the cover onto the YellowMob, the stomp, up the stair past Bat 41, off the end of platform 9 down to the floor, stand short of the leg-hold until it snaps empty and walk over it shut, over pit 2, the second Bat at the exit), 10.52 s all coins (the route waits on the ground while Bat 41 is within 40 px, which the coins at x 336 and 368 under and beside its column need) and 5.82 s on a collection return (`RoomReplayTest`, three identical attempts); target about 20 s, coins about 30 s |
 | First learning | not measured (#135) |
-| Retry cost | the whole room, about 8.4 s (the required route, 8.37 s, `RoomReplayTest`), for a death at the second Bat at its end or a fall into pit 2; the leg-hold, beat 3, about 4.6 s (the stair's landing, the soonest the hero can touch its teeth) |
+| Retry cost | the whole room, about 6.4 s (the required route, 6.38 s, `RoomReplayTest`), for a death at the second Bat at its end or a fall into pit 2; the leg-hold, beat 3, about 3.3 s (the floor under the stair's end, the soonest the hero can touch its teeth) |
 | Beats | yellowmob@192, bat-enemy@352, leg-hold@496, bat-enemy@672 |
-| Beat time | 8.37 (`RoomReplayTest`) |
-| First meeting | yellowmob: beat 1, pocket at x 100, on the floor behind the 32 px cover (x 112-144) inside its range (hero centre x 96-192): it wakes, runs at him and is stopped by the cover, 112 px from Bat 41's column (x 352). Both Bats are known (met since forest-1-route) and in view from the pocket (the room is barely wider than a screen), neither can reach it (`FirstMeetingPocketTest.forestEntryTheYellowMob`, acting `RUN`); leg-hold: beat 3, retry 4.6 s, pocket at x 478, on the floor where the stair's jump lands, inside the trap's 24 px zone (from x 476) and 16.5 px clear of its litter (the body's edge to x 500): the cue (two tooth tips, sinew wraps, a peg and its cord) is in view, then the leaves shiver, burst and the jaws spring up to 14 px and snap empty, shut and settle back, and the cycle repeats while he stands there, and he is never caught. Bat 41 is 128 px away and Bat 43 (from x 656) 128 px from the jaws (`FirstMeetingPocketTest.forestEntryTheLegHold`, acting `SNAP`) |
-| Optional | three coins (x 32, 336, 368; the first coin was met in `forest-1-tree`, #417); the coins at x 336 (floor) and x 368 (platform 3) lie under and beside Bat 41's column, so taking them means waiting under the Bat (all coins 12.02 s since D128, `RoomReplayTest`); the Bat ingredient that stood on the ledge at x 416-480 moved to `forest-walls` (#417) |
-| D26 | no one-shot support or object: the leg-hold re-arms after its shut window and never blocks, it is crossed shut or jumped; the coins near Bat 41 cost a wait under the Bat but no coin is required; a fall into a pit (the level's Deadline, y 384) is a retry into the room, never a soft-lock; the required route crosses the pits by the stair and by a 48 px jump (`RoomReplayTest`, which fails if the route falls) |
+| Beat time | 6.38 (`RoomReplayTest`) |
+| First meeting | yellowmob: beat 1, pocket at x 100, on the floor behind the 32 px cover (x 112-144) inside its range (hero centre x 96-192): it wakes, runs at him and is stopped by the cover, 112 px from Bat 41's column (x 352). Both Bats are known (met since forest-1-route) and in view from the pocket (the room is barely wider than a screen), neither can reach it (`FirstMeetingPocketTest.forestEntryTheYellowMob`, acting `RUN`); leg-hold: beat 3, retry 3.3 s, pocket at x 476, on the floor short of which a hero who walks off the stair lands, inside the trap's 24 px zone (from x 476) and 17 px clear of its litter (the 14 px body's edge to x 500, D166): the cue (two tooth tips, sinew wraps, a peg and its cord) is in view, then the leaves shiver, burst and the jaws spring up to 14 px and snap empty, shut and settle back, and the cycle repeats while he stands there, and he is never caught. Bat 41 is 128 px away and Bat 43 (from x 656) 128 px from the jaws (`FirstMeetingPocketTest.forestEntryTheLegHold`, acting `SNAP`) |
+| Optional | three coins (x 32, 336, 368; the first coin was met in `forest-1-tree`, #417); the coins at x 336 (floor) and x 368 (platform 3) lie under and beside Bat 41's column, so taking them means waiting under the Bat (all coins 10.52 s, `RoomReplayTest`); the Bat ingredient that stood on the ledge at x 416-480 moved to `forest-walls` (#417) |
+| D26 | no one-shot support or object: the leg-hold re-arms after its shut window and never blocks, it is crossed shut or jumped; the coins near Bat 41 cost a wait under the Bat but no coin is required; a fall into a pit (the level's Deadline, y 384) is a retry into the room, never a soft-lock; the required route crosses the pits by the stair and by a jump over pit 2 from its edge (`RoomReplayTest`, which fails if the route falls) |
 | Hints | none (the D24 controls zone is removed by #376: forest-0 teaches the controls) |
 | Landmark | the stair of three platforms (x 240-400) over the first pit, climbing to the coin at its top |
-| Status | D72 audit 2026-11-16: change, done by [#376](https://github.com/jlogicgames/edgard_in_kimeria/issues/376): the practice stone, carryable torch, practice light and ladder (objects 116-119, 123, 124) are removed and the room is split at x 736. Reworked under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) for D105 (batch 4, 2026-11-20): the step became a 32 px cover (x 112-144), the mob came down behind it, Bat 41 moved 80 px right, the twig moved to the pit lip. D116 (playtest 2, F27, [#561](https://github.com/jlogicgames/edgard_in_kimeria/issues/561), approved by the author 2026-11-21): the Bomb (id 54) became a leg-hold (D128); Bat 43 moved from x 512 to x 672, `offNeg` 1 (patrol x 656-688, `RoomReplayTest.theExitIsReachedSafelyPastBat43AtEveryBatPhase` passes at every start offset) for the 96 px clearance of the leg-hold's first meeting and a clear pit-2 landing. The approved proposal put the leg-hold on the ledge; the ledge is not on the required route (the route walks the floor under it), so it stands on the floor at x 496-528, which is where the stair's jump lands |
-| Decisions | D72, D96, D105, D128 |
+| Status | D72 audit 2026-11-16: change, done by [#376](https://github.com/jlogicgames/edgard_in_kimeria/issues/376): the practice stone, carryable torch, practice light and ladder (objects 116-119, 123, 124) are removed and the room is split at x 736. Reworked under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) for D105 (batch 4, 2026-11-20): the step became a 32 px cover (x 112-144), the mob came down behind it, Bat 41 moved 80 px right, the twig moved to the pit lip. D116 (playtest 2, F27, [#561](https://github.com/jlogicgames/edgard_in_kimeria/issues/561), approved by the author 2026-11-21): the Bomb (id 54) became a leg-hold (D128); Bat 43 moved from x 512 to x 672, `offNeg` 1 (patrol x 656-688, `RoomReplayTest.theExitIsReachedSafelyPastBat43AtEveryBatPhase` passes at every start offset) for the 96 px clearance of the leg-hold's first meeting and a clear pit-2 landing. The approved proposal put the leg-hold on the ledge; the ledge is not on the required route (the route walks the floor under it), so it stands on the floor at x 496-528. Re-tuned for the 14x28 hero (#705, D166): the one-way ledge (id 122, x 416-480, empty since #417) is removed, because the new jump flew from it over the leg-hold and pit 2; the entrance moved from x 64 to x 40 for length. A take-off over pit 2 from frame x 515-535 can meet Bat 43 at some of its phases; from its edge (540-545) or before the trap (495-510) it never does (swept every 0.1 s of start delay through 4 s) |
+| Decisions | D72, D96, D105, D128, D166 |
 
 Quicksand leaves the Forest ([#486](https://github.com/jlogicgames/edgard_in_kimeria/issues/486)). Each former pool becomes a
 plain pit, as in `forest-0`: the floor block stops and restarts (x 0-240, x 320-560, x 608-736) and the level's `Deadline`
 (id 125, y 384) kills a fall. Pit 1 is x 240-320 (80 px) under the stair; pit 2 is x 560-608 (48 px) (since D128 the second Bat patrols
-past it, x 656-688, and the leg-hold stands before it). A hero's run jump covers about 86 px, so pit 1 leaves 17 px of margin and pit 2 49 px
-(the hitbox is 11 px wide). The first YellowMob chases only while the hero's centre is within x 96-192 (since #500), so its hitbox ends
+past it, x 656-688, and the leg-hold stands before it). A hero's run jump covers about 116 px (D166), so pit 1 leaves about 35 px of margin
+and pit 2 about 67 px. The first YellowMob chases only while the hero's centre is within x 96-192 (since #500), so its hitbox ends
 never travels right of its spawn (`offPos` 0), so its hitbox (x 198-218 at rest) ends at x 218, 22 px short of pit 1's edge (x 240). The YellowMob and the coins keep their places; Bat 43 (patrol x 656-688) and the leg-hold are described above (D128). No new element: a pit is plain `Collisions` plus the `Deadline`, both outside the registry.
 
 Split detail ([#376](https://github.com/jlogicgames/edgard_in_kimeria/issues/376); history, the Bomb was removed by D128). The free floor between the
@@ -690,41 +700,42 @@ own floor.
 | Develops | branch-climb: the climb is no longer the goal (the crown of `forest-1-tree`) but the run-up for a leap: from the top branch a run jump crosses the first wall and lands on the second wall's 16 px top |
 | Combines | - |
 | Repeats | yellowmob, redmob |
-| Mastered route | 5.55 s required (climb the three branches, leap on to the second wall and take the Bat, walk off on to the YellowMob and the RedMob: two stomps), 5.43 s on a collection return with its mobs already beaten, Bat included (`RoomReplayTest`, three identical attempts; `ForestWallsTest` asserts the route and the Bat); target about 20 s |
+| Mastered route | 5.52 s required (5.72 s before the D166 review lowered the second branch; climb the three branches, leap on to the second wall and take the Bat, walk off on to the YellowMob and the RedMob: two stomps), 5.50 s on a collection return with its mobs already beaten, Bat included (`RoomReplayTest`, three identical attempts; `ForestWallsTest` asserts the route and the Bat); target about 20 s |
 | First learning | not measured (#135) |
-| Retry cost | the whole room, at most 5.55 s (the required route; the RedMob is reached 4.75 s in, `ForestWallsTest`); the cheapest death is a late leap (take-off from x 909 on) that overshoots the second wall into the YellowMob's range: 3.73 s from the entrance, 2.3 s of climbing and 1.3 s from the take-off to the bite (`ForestWallsTest.aLateLeapOvershootsTheSecondWallAndIsBittenByTheYellowMobWithinFourSeconds`) |
-| Beats | branch-climb@880, yellowmob@1040, redmob@1136 |
-| Beat time | 5.55 (`RoomReplayTest`) |
+| Retry cost | the whole room, at most 5.52 s (the required route; the RedMob is reached about 4.62 s in, `ForestWallsTest`); the cheapest death is the latest leap (x 857, at wall 1's face) that overshoots the second wall on to the floor beside the YellowMob, for a hero who does not swing: 3.73 s from the entrance (`ForestWallsTest.aLateLeapOvershootsTheSecondWallAndIsBittenByTheYellowMobUnlessHeSwings`; 3.90 s with the old wall); a swing there kills it |
+| Beats | branch-climb@832, yellowmob@1016, redmob@1136 |
+| Beat time | 5.52 (`RoomReplayTest`) |
 | First meeting | none: `branch-climb` was introduced in `forest-1-tree`, the yellowmob in `forest-entry` and the redmob in `forest-1`; the ingredient is a pickup, never a beat. The wall-jump pocket (`FirstMeetingPocketTest.forestWallsTheWallJump`) is removed, not replaced, and the wall jump itself is gone (D121) |
-| Optional | the Bat ingredient (id 94, x 992, y 208 in the map: the SpawnPoints layer is drawn 16 px up, so the item's bottom edge is the wall's top edge y 208) on top of the second wall (`RoomReplayTest.theBatRestsOnTopOfTheSecondWall`), unchanged: the mastered leap lands on it, 27 px of the top branch's take-offs do (x 882-908), the second tree reaches it from the gap; moved here from `forest-entry` by #417 |
-| D26 | no one-shot object: the branches are sound one-way platforms and never break; the floor is gapless (no pit). Every fall lands on the floor or a branch: a hero who drops left of the first wall climbs tree A again, one who walks off the top branch lands on branch B1 in the gap (x 975, `ForestWallsTest`), one who drops into the gap climbs out by B1 to the second wall's top in 1.27 s (`ForestWallsTest.aHeroWhoDropsIntoTheGapClimbsOutByTheSecondTreeToTheTopOfTheSecondWall`); a hero who overshoots the second wall lands in the YellowMob's range and is retried. The Bat stays reachable from every state until taken; the RedMob's range (x 1104-1216) does not meet the YellowMob's (x 1040-1056) |
+| Optional | the Bat ingredient (id 94, x 960, y 208 in the map: the SpawnPoints layer is drawn 16 px up, so the item's bottom edge is the wall's top edge y 208) on top of the second wall (`RoomReplayTest.theBatRestsOnTopOfTheSecondWall`): the mastered leap lands on it, as do the 26 px of the top branch's take-offs (x 826-851), and the second tree reaches it from the gap; moved here from `forest-entry` by #417 |
+| D26 | no one-shot object: the branches are sound one-way platforms and never break; the floor is gapless (no pit). Every fall lands on the floor or a branch: a hero who drops left of the first wall climbs tree A again, one who walks right on the top branch stops at wall 1's face (its top is 16 px higher since the D166 review), one who walks off wall 1's top lands on the gap's floor (x 953, `ForestWallsTest`), one who drops into the gap climbs out by B1 to the second wall's top in 1.57 s (`ForestWallsTest.aHeroWhoDropsIntoTheGapClimbsOutByTheSecondTreeToTheTopOfTheSecondWall`); a hero who overshoots the second wall lands among the mobs and is retried or beats them. The Bat stays reachable from every state until taken; the RedMob's range (x 1104-1216) does not meet the YellowMob's (x 1016-1032) |
 | Hints | none (forest-2 has none, D33) |
 | Landmark | the tree in front of the two walls, and the leap from its top on to the Bat |
-| Status | redesigned, [#545](https://github.com/jlogicgames/edgard_in_kimeria/issues/545) (card approved by the author 2026-11-21: branches, a second tree with one branch in the gap, the stomp as the mastered answer, role `variation`, no crowns, the shipped branch and trunk sprites), after D116 removed the wall jump ([#546](https://github.com/jlogicgames/edgard_in_kimeria/issues/546)). Earlier: new room from the D72 split of `forest-entry`, [#376](https://github.com/jlogicgames/edgard_in_kimeria/issues/376); took the Bat from `forest-entry`, [#417](https://github.com/jlogicgames/edgard_in_kimeria/issues/417); the YellowMob moved to the second wall's foot under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) (batch 4). D84 check: the whole room is in view from the entrance; the tree and its branches are the only thing to try in front of the wall; every mistake is a slower way, never a death except the overshoot into the YellowMob. Built and tested with a scripted hero (`ForestWallsTest`: the route, the leap strip, the walker, the late leap, the gap) |
-| Decisions | D72, D80, D96, D105, D116 |
+| Status | redesigned, [#545](https://github.com/jlogicgames/edgard_in_kimeria/issues/545) (card approved by the author 2026-11-21: branches, a second tree with one branch in the gap, the stomp as the mastered answer, role `variation`, no crowns, the shipped branch and trunk sprites), after D116 removed the wall jump ([#546](https://github.com/jlogicgames/edgard_in_kimeria/issues/546)). Earlier: new room from the D72 split of `forest-entry`, [#376](https://github.com/jlogicgames/edgard_in_kimeria/issues/376); took the Bat from `forest-entry`, [#417](https://github.com/jlogicgames/edgard_in_kimeria/issues/417); the YellowMob moved to the second wall's foot under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) (batch 4). D84 check: the whole room is in view from the entrance; the tree and its branches are the only thing to try in front of the wall; every mistake is a slower way, never a death except the overshoot into the YellowMob. Built and tested with a scripted hero (`ForestWallsTest`: the route, the leap strip, the walker, the late leap, the gap). Re-tuned for the 14x28 hero (#705, D166): the 77 px jump reached the first wall from branch A1, so the wall rose to 80 px over A1 (top y 176) and the whole climb moved left. A steered jump from A2 can still reach the first wall and skip the top branch, as it could before |
+| Decisions | D72, D80, D96, D105, D116, D166 |
 
-Sketch (Y grows downward, floor top y 304; one character is 16 px, column 0 is x 736; `T` trunks, `=` branches, `W` the two walls, `B` the Bat, `Y` YellowMob, `R` RedMob, `E` the exit, `@` the entrance):
+Sketch (Y grows downward, floor top y 304; one character is 16 px, column 0 is x 736, positions rounded to a column; `T` trunks,
+`=` branches, `W` the two walls, `B` the Bat, `Y` YellowMob, `R` RedMob, `E` the exit, `@` the entrance):
 
 ```
        0000000000111111111122222222223333
        0123456789012345678901234567890123
-y 144  |       T      T                 |
-y 160  |       T==    T                 |    A3 x 880-912
-y 176  |       T      T                 |
-y 192  |       T  W   TB                |    wall 1 top y 192; the Bat on wall 2
-y 208  |     ==T  W   TW                |    A2 x 832-864 (mirror); wall 2 top y 208
-y 224  |       T  W   TW                |
-y 240  |       T  W   TW                |
-y 256  |       T==W ==TW             EE |    A1 x 880-912; B1 x 944-976 (mirror)
-y 272  |@      T  W   TW  YY    RR   EE |
-y 288  |@      T  W   TW  YY    RR   EE |
+y 144  |    T  W   T                    |    wall 1 top y 144 (176 before the D166 review)
+y 160  |    T==W   T                    |    A3 x 832-864
+y 176  |    T  W   T                    |
+y 192  |    T  W   T B                  |    the Bat on wall 2
+y 208  |    T  W   T W                  |    wall 2 top y 208
+y 224  |  ==T  W   T W                  |    A2 x 792-824 (mirror), y 224 (208 before the D166 review)
+y 240  |    T  W   T W                  |
+y 256  |    T==W ==T W                EE|    A1 x 832-864; B1 x 904-936 (mirror)
+y 272  |@   T  W   T W  YY      RR    EE|
+y 288  |@   T  W   T W  YY      RR    EE|
 y 304  ==================================
 ```
 
-- Walls (ids 44, 45) x 912-928 y 192-304 and x 992-1008 y 208-304, the Bat (id 94), both mobs, the bushes, the entrance and the exit are unchanged.
-- Tree A: `Decor` trunk (id 230) x 864 and `Collisions:Platform` branches `skin=branch` A1 (id 232) x 880-912 y 256, A2 (id 233, `mirror`) x 832-864 y 208, A3 (id 234) x 880-912 y 160: three 48 px steps. Tree B: trunk (id 231) x 976 and B1 (id 235, `mirror`) x 944-976 y 256, 48 px above the gap's floor and 48 px below the second wall's top. The trunks are map y 32 (the SpawnPoints layer is drawn 16 px up), 288 tall, as in `forest-1-tree`.
-- The leap, measured by the body's centre x at the take-off from A3 (`ForestWallsTest.theLeapFromTheTopBranchLandsOnTheSecondWallFromA27PxStripOfTheBranch`): 882 to 908 lands on the second wall's top (centre x 987-1013), 881 and less meets its face, 909 and more overshoots it into the YellowMob. The mastered take-off is x 896.
-- A walker off the end of A3 lands on B1 (centre x 975, feet y 256), not on the first wall's top: the 96 px fall takes about 0.57 s and carries him about 57 px, far past the 16 px wall.
+- Walls (ids 44, 45) x 864-880 y 144-304 (y 176-304 before the D166 review) and x 960-976 y 208-304, drawn in the Background tiles; the Bat (id 94) on wall 2; the YellowMob (id 16) x 1016, `offPos` 1; the RedMob, the entrance (752) and the exit (id 147, x 1232-1264, against the right wall: a stomp bounce off the RedMob carries the hero past x 1216).
+- Tree A: `Decor` trunk (id 230) x 824 and `Collisions:Platform` branches `skin=branch` A1 (id 232) x 832-864 y 256, A2 (id 233, `mirror`) x 792-824 y 224, A3 (id 234) x 832-864 y 160: steps of 32 and 64 px (48 and 48 until the D166 review, when a jump from A2 reached wall 1's top, then 32 px up, in 151 of 3,036 sampled take-offs; now wall 1's top is 80 px over A2, out of the 77 px jump, `ForestWallsTest.noJumpFromTheSecondBranchSkipsTheTopBranch`). The crowns (ids 1281, 1282) keep at least 18 px from wall 1's top. Tree B: trunk (id 231) x 936 and B1 (id 235, `mirror`) x 904-936 y 256, 48 px above the gap's floor and 48 px below the second wall's top. The trunks are map y 32 (the SpawnPoints layer is drawn 16 px up), 288 tall, as in `forest-1-tree`.
+- The leap, measured by the body's centre x at the take-off from A3 (`ForestWallsTest.theLeapFromTheTopBranchLandsOnTheSecondWallFromA26PxStripOfTheBranch`): 826 (the branch's left end) to 851 lands on the second wall's top (centre x 957-982); from further right it overshoots the wall among the mobs. The mastered take-off is x 840.
+- A walker on A3 stops at wall 1's face; a hero on wall 1's top who walks off it lands on the gap's floor (centre x 953) and climbs out by B1.
 
 ### forest-fissure
 
@@ -737,30 +748,30 @@ y 304  ==================================
 | Develops | - |
 | Combines | - |
 | Repeats | beetle |
-| Mastered route | 9.30 s from the entrance by the lure, the answer that needs no charge (`RoomReplayTest`, three identical attempts; `ForestFissureTest`), 8.60 s with one fireball from the ledge's lip, 8.25 s on every collection return (the beetle stays gone; `RoomReplayTest`); 6.40 to 10.27 s over start offsets of 0 to 3.5 s (0.05 s steps), with and without the longer-warnings assist, for a hero who waits short of each column until a jet ends and lures the beetle (`ForestFissureTest`); target about 20 s (D19) |
+| Mastered route | 8.97 s from the entrance by the lure, the answer that needs no charge (`RoomReplayTest`, three identical attempts; `ForestFissureTest`), 8.18 s with one fireball from the ledge's lip, 7.88 s on every collection return (the beetle stays gone; `RoomReplayTest`); 5.62 to 9.48 s over start offsets of 0 to 3.5 s (0.05 s steps), with and without the longer-warnings assist, for a hero who waits short of each column until a jet ends and lures the beetle (`ForestFissureTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the most expensive death is a stop beside the beetle when it commits, after the mastered climb: 8.35 s from the entrance at start offset 0, and 8.75 s at worst over start offsets of 0 to 3.5 s counted from the end of the wait (the old card's basis and that of the offset times above; 11.70 s from entering with the wait included) (`ForestFissureTest`); a careless walker dies at the floor fissure at 23 of 71 start offsets, at most 3.5 s after entering |
-| Beats | clocked-column@3232, clocked-column@3360, beetle@3508 |
-| Beat time | 9.30 (`RoomReplayTest`) |
-| First meeting | clocked-column: beat 1, pocket at x 3200, just short of the first column on open floor, where it is seen lancing, 112 px from the second (`FirstMeetingPocketTest.forestFissureTheFirstFissure`) |
-| D26 | no lever, support or one-shot state on the route: both fissures are passed by timing alone from every start offset (`ForestFissureTest`), and the clock restarts with the room. The beetle never blocks the exit: its blast (x 3480-3592 at most, y 176-208) reaches neither the ledge's lip (x 3424-3480), nor the branch below it (a hero on it has his top at y 234), nor the exit (x 3600); it needs no charge: the lure, or walking straight past it, which reaches the exit at every crawl phase with and without the assist (it bursts behind him). A retry rebuilds it at its spawn |
+| Retry cost | the most expensive death is a stop beside the beetle when it commits, after the mastered climb: 8.25 s from the entrance at start offset 0, and 8.25 s at worst over start offsets of 0 to 3.5 s counted from the end of the wait (the old card's basis and that of the offset times above; 11.63 s from entering with the wait included) (`ForestFissureTest`); a careless walker dies at the floor fissure at 23 of 71 start offsets, at most 3.5 s after entering |
+| Beats | clocked-column@3224, clocked-column@3344, beetle@3508 |
+| Beat time | 8.97 (`RoomReplayTest`) |
+| First meeting | clocked-column: beat 1, pocket at x 3200, just short of the first column on open floor, where it is seen lancing, 104 px from the second (`FirstMeetingPocketTest.forestFissureTheFirstFissure`) |
+| D26 | no lever, support or one-shot state on the route: both fissures are passed by timing alone from every start offset (`ForestFissureTest`), and the clock restarts with the room. The beetle never blocks the exit: its blast (x 3480-3592 at most, y 176-208) reaches neither the ledge's lip (x 3424-3480), nor the branch below it (a hero on it has his top at y 228), nor the exit (x 3600); it needs no charge: the lure, or walking straight past it, which reaches the exit at every crawl phase with and without the assist (it bursts behind him). A retry rebuilds it at its spawn |
 | Hints | none (forest-2 has none, D33; no hint for the beetle: new monsters are met in play, D100) |
 | Landmark | the root lancing up through the branch, seen across the screen from the entrance |
-| Status | new, [#366](https://github.com/jlogicgames/edgard_in_kimeria/issues/366) (card, art, sound and placement approved by the author 2026-11-17). D84 check: one screen, so both fissures are in view and jetting from the entrance; the first is met alone on open floor; the danger is lethal exactly where drawn; the waiting places (either side of each column, the floor under the branch) are obvious; the sounds play only while a fissure is in view. The author played the room and heard `fissure_rumble` and `ember_jet` in play on 2026-11-18 ([#463](https://github.com/jlogicgames/edgard_in_kimeria/issues/463)). [#327](https://github.com/jlogicgames/edgard_in_kimeria/issues/327) (card approved by the author 2026-11-18): the beetle's third room and forest-2's only one. It crawls the exit ledge, in view from the entrance, and hears the hero only once he is on the ledge (never on the floor or the branch). The approved card counted it as a develop ("walking into it kills: the exit is 1 s away"); measured, a hero who keeps walking always clears the blast (80 px in the 0.8 s wind-up, its whole width), as in forest-1, so the card records it as a repeat. Built and tested with a scripted hero. D116 (playtest 2, F28, [#562](https://github.com/jlogicgames/edgard_in_kimeria/issues/562), approved by the author 2026-11-21): both `EmberFissure` objects (ids 151, 152) became `LanceRoot` (D129), with the same clock, phases, column and beats; the ember fissure returns as a Swamp geyser |
-| Decisions | D91, D129, D72, D100, D101 |
+| Status | new, [#366](https://github.com/jlogicgames/edgard_in_kimeria/issues/366) (card, art, sound and placement approved by the author 2026-11-17). D84 check: one screen, so both fissures are in view and jetting from the entrance; the first is met alone on open floor; the danger is lethal exactly where drawn; the waiting places (either side of each column, the floor under the branch) are obvious; the sounds play only while a fissure is in view. The author played the room and heard `fissure_rumble` and `ember_jet` in play on 2026-11-18 ([#463](https://github.com/jlogicgames/edgard_in_kimeria/issues/463)). [#327](https://github.com/jlogicgames/edgard_in_kimeria/issues/327) (card approved by the author 2026-11-18): the beetle's third room and forest-2's only one. It crawls the exit ledge, in view from the entrance, and hears the hero only once he is on the ledge (never on the floor or the branch). The approved card counted it as a develop ("walking into it kills: the exit is 1 s away"); measured, a hero who keeps walking always clears the blast (80 px in the 0.8 s wind-up, its whole width), as in forest-1, so the card records it as a repeat. Built and tested with a scripted hero. Re-tuned for the 14x28 hero (#705, D166): the branch and the second root moved 16 px left, because a jump from the branch could clear the second column onto the ledge (`ForestFissureTest.noJumpFromTheBranchReachesTheLedgeWithoutPassingThroughTheSecondColumn`). D116 (playtest 2, F28, [#562](https://github.com/jlogicgames/edgard_in_kimeria/issues/562), approved by the author 2026-11-21): both `EmberFissure` objects (ids 151, 152) became `LanceRoot` (D129), with the same clock, phases, column and beats; the ember fissure returns as a Swamp geyser |
+| Decisions | D91, D129, D72, D100, D101, D166 |
 
 Sketch (Y grows downward, floor top y 304, ledge top y 208; walls x 3008-3024 and 3632-3648):
 
 ```
-x    3008 3040        3232-48           3328    3360-76 3392  3424      3508-3564          3600-3632 3648
-     |wall|start        A              [ branch 3328-3392 ]   [ ledge 3424-3648, y 208 ]  b  >>  E |wall|
+x    3008 3040       3224-40           3312    3344-60 3376   3424      3508-3564          3600-3632 3648
+     |wall|start        A              [ branch 3312-3376 ]   [ ledge 3424-3648, y 208 ]  b  >>  E |wall|
      |    | @           |||                      |||B         |                               |
 =====+===================================================================================+========  floor y 304
 ```
 
-- `LanceRoot` A (id 151, an `EmberFissure` until D129) x 3232, y 316 in the map (the SpawnPoints layer is drawn 16 px up: top y 300, 4 px above the
+- `LanceRoot` A (id 151, an `EmberFissure` until D129) x 3224 (3232 before #705), y 316 in the map (the SpawnPoints layer is drawn 16 px up: top y 300, 4 px above the
   floor line), period 3.5 s, jet 1.0 s, height 96, phase 0.
-- One-way `Collisions:Platform` branch (ids 155, 156) x 3328-3392, y 256; `LanceRoot` B (id 152) x 3360, y 316, phase
+- One-way `Collisions:Platform` branch (ids 155, 156) x 3312-3376, y 256; `LanceRoot` B (id 152) x 3344, y 316, phase
   1.75 (half a period out of step with A): its column passes through the branch (embers pass one-way platforms).
 - Ledge (id 157) x 3424-3648, y 208-304, tiled with the ground-edge tiles; `RoomStart` (id 149) (3040, 256); `RoomExit`
   (id 150) x 3600-3632, y 160-208, on the ledge against the wall (moved 16 px right by #327, from x 3584).
@@ -779,18 +790,18 @@ x    3008 3040        3232-48           3328    3360-76 3392  3424      3508-356
 | Develops | - |
 | Combines | - |
 | Repeats | proximity-thorn |
-| Mastered route | 9.33 s from the entrance (`RoomReplayTest`, three identical attempts; `ForestGladeTest` asserts it, 9.03 s with the assist, and that it passes from every start moment over 12 s with and without it): jump the thorn root, jump on to the trunk, wait on the branch until the wolf bays, step off the branch's end, stop in the air as it leaps, strike it with the sword while it recovers (with the assist it does not leap: strike as its lunge comes), run to the second thorn root and jump it, walk to the exit; no ammunition; 7.42 s on every collection return (the wolf stays gone with its body, D101, pinned in `RoomReplayTest`); target about 20 s (D19) |
+| Mastered route | 7.60 s from the entrance (`RoomReplayTest`, three identical attempts; `ForestGladeTest` asserts it, 7.33 s with the assist, and that it passes from every start moment over 12 s with and without it): jump the thorn root, jump on to the trunk, wait on the branch until the wolf bays, step off the branch's end, stop in the air as it leaps, strike it with the sword while it recovers (with the assist it does not leap: strike as its lunge comes), run to the second thorn root and jump it, walk to the exit; no ammunition; 5.77 s on every collection return (the wolf stays gone with its body, D101, pinned in `RoomReplayTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the most expensive death on the mastered pace is the second thorn root after the wolf: hit at 8.63 s from the entrance for a hero who walks straight into it after the mastered route (`ForestGladeTest.aHeroWhoWalksStraightIntoTheSecondThornRootAfterTheWolfIsHit`), the whole room replayed. D105's 6 s limit is for a first meeting that is not among the first two beats: the wolf is beat 2 and the root is a known element, so neither is held to it, and 8.63 s is under the 15 s at which D105 asks for a split. A hop down off the trunk or the branch's near end in front of the wolf is bitten at 4.62 s (hops at x 3930 to 3960, `ForestGladeTest.aHeroWhoHopsDownInFrontOfTheWolfIsBittenWithinSixSeconds`). A walk forward without the dodge, without the assist ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)): of 41 pauses of 0 to 4 s on the branch 22 are bitten and 19 get out past the live wolf (7 and 34 with the assist), none stomps it; of the 40 longer pauses, up to the 8 s cap of the sweep, 23 are bitten and 17 get out (13 and 27 with the assist); every walk on within 0.9 s of the bay is bitten (`ForestGladeTest`). The first thorn root at the soonest 1.17 s (a hero who walks straight on) |
-| Beats | proximity-thorn@3808, wolf@4144, proximity-thorn@4360 |
-| Beat time | 9.33 (`RoomReplayTest`) |
+| Retry cost | the most expensive death on the mastered pace is the second thorn root after the wolf: hit at 7.23 s from the entrance for a hero who walks straight into it after the mastered route (`ForestGladeTest.aHeroWhoWalksStraightIntoTheSecondThornRootAfterTheWolfIsHit`), the whole room replayed. D105's 6 s limit is for a first meeting that is not among the first two beats: the wolf is beat 2 and the root is a known element, so neither is held to it, and 7.23 s is under the 15 s at which D105 asks for a split. A hop down off the trunk or the branch's near end in front of the wolf is bitten at 4.05 s (hops at x 3930 to 3960, `ForestGladeTest.aHeroWhoHopsDownInFrontOfTheWolfIsBittenWithinSixSeconds`). A walk forward without the dodge, without the assist ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)): of 41 pauses of 0 to 4 s on the branch 28 are bitten and 13 get out past the live wolf (13 and 28 with the assist), none stomps it; of the 40 longer pauses, up to the 8 s cap of the sweep, 27 are bitten and 13 get out (4 and 36 with the assist); of 121 start moments without a pause 75 are bitten and 46 get out (54 and 67 with the assist); every walk on within 0.9 s of the bay is bitten (`ForestGladeTest`). The first thorn root at the soonest 0.95 s (a hero who walks straight on) |
+| Beats | proximity-thorn@3808, wolf@4144, proximity-thorn@4376 |
+| Beat time | 7.60 (`RoomReplayTest`) |
 | First meeting | wolf: beat 2, pocket at x 3976, standing on the one-way branch (top y 272, 32 px above the wolf's floor), which does not cut its sight as the trunk's face does: it notices him, sprints up, stands back and bays, gives up and trots on its patrol, and he is never committed to or leapt at while he stands or jumps on the branch (a hero more than 24 px up is out of its reach). The thorn root (x 3808-3824) is 160 px from the wolf's span (x 3984-4192), 152 px from the pocket (`FirstMeetingPocketTest.forestGladeTheWolf`, raised pocket at y 272, acting `BAY`) |
 | Optional | none |
-| D26 | the exit is always reachable: the wolf can never hold a place. It bays for at most 1.5 s of holding still, gives up and does not notice that hero again until he has been out of its sight for 1.0 s. The answers on its floor (a jump over the lunge, a swing while it recovers or as it lunges, a stomp while it recovers, running with the assist; D165) work and the trunk top and the branch are refuges for a hero who stays on them. The floor from x 4264 on is out of its reach, and the second thorn root (x 4360) and the exit (x 4448) stand on it. The first root (x 3808) is off the wolf's floor because the trunk stands between them, the second lies beyond x 4351, the end of its reach. Both stay up in their own columns and are jumped (`ForestGladeTest`) |
+| D26 | the exit is always reachable: the wolf can never hold a place. It bays for at most 1.5 s of holding still, gives up and does not notice that hero again until he has been out of its sight for 1.0 s. The answers on its floor (a jump over the lunge, a swing while it recovers or as it lunges, a stomp while it recovers, running with the assist; D165) work and the trunk top and the branch are refuges for a hero who stays on them. The floor from x 4264 on is out of its reach, and the second thorn root (x 4376) and the exit (x 4448) stand on it. The first root (x 3808) is off the wolf's floor because the trunk stands between them, the second lies beyond x 4373, the end of its longest lunge (`ForestGladeTest.theSecondThornRootStandsPastTheEndOfItsLungeFromTheRangeEnd`). Both stay up in their own columns and are jumped (`ForestGladeTest`) |
 | Hints | none (forest-2 has none, D33; new monsters are met in play, D100) |
 | Landmark | the fallen trunk with its branch over the wolf's run, and the wolf baying past its end |
-| Status | new, [#331](https://github.com/jlogicgames/edgard_in_kimeria/issues/331) (card approved by the author 2026-11-21: a new room, fourth in forest-2, the stomp from the branch as the mastered answer, the wall jump as the third beat, replaced on 2026-11-21 by a second thorn root after D116 removed the wall jump, #545 #546). D84 check: one screen and a third; the wolf is in view from the branch, the danger is what the wolf card draws (the breath line, the crouch), the waiting places (the branch, the trunk top) are obvious, nothing hides the wolf from a hero on the branch. Built and tested with a scripted hero (`ForestGladeTest`: the route, the walk forward, the jumping perch, the hop bite, the root, a jump from every commit gap with and without the assist, a runner with and without it, a swing, the refuges and the reach, a wait for the give-up). The mastered answer became the dodge and the sword on 2026-11-28 (D165); played by the author 2026-11-28 in the web build: much better, fair and audible, kept as it is ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)); the bare soil under the exit found in that play is fixed. The rule that the wolf never rests off its floor came after that build and was not played by the author; desktop was checked only by the agent's scripted harness |
-| Decisions | D72, D100, D105, D115, D158, D165 |
+| Status | Re-tuned for the 14x28 hero afterwards (#705, D166: lunge 182 px, thorn zones 80, the second root 16 px farther; scripted checks only). new, [#331](https://github.com/jlogicgames/edgard_in_kimeria/issues/331) (card approved by the author 2026-11-21: a new room, fourth in forest-2, the stomp from the branch as the mastered answer, the wall jump as the third beat, replaced on 2026-11-21 by a second thorn root after D116 removed the wall jump, #545 #546). D84 check: one screen and a third; the wolf is in view from the branch, the danger is what the wolf card draws (the breath line, the crouch), the waiting places (the branch, the trunk top) are obvious, nothing hides the wolf from a hero on the branch. Built and tested with a scripted hero (`ForestGladeTest`: the route, the walk forward, the jumping perch, the hop bite, the root, a jump from every commit gap with and without the assist, a runner with and without it, a swing, the refuges and the reach, a wait for the give-up). The mastered answer became the dodge and the sword on 2026-11-28 (D165); played by the author 2026-11-28 in the web build: much better, fair and audible, kept as it is ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)); the bare soil under the exit found in that play is fixed. The rule that the wolf never rests off its floor came after that build and was not played by the author; desktop was checked only by the agent's scripted harness |
+| Decisions | D72, D100, D105, D115, D158, D165, D166 |
 
 Sketch (Y grows downward, floor top y 304, trunk and branch tops y 272; one character is 16 px, column 0 is x 3648; the sky above y 256 is empty):
 
@@ -799,17 +810,17 @@ col   0         1         2         3         4         5
       0123456789012345678901234567890123456789012345678901
 y 256 |                                                 E|
 y 272 |                TT====                           E|
-y 288 |  @      ^      TT  <ww       <ww          ^     E|
+y 288 |  @      ^      TT  <ww       <ww           ^    E|
 y 304 ====================================================
 ```
 
-- `RoomStart` (id 195) (3680, 256): the hero's body x 3698-3709, 18 px outside the wolf's sense box (x 3727-4447).
-- `ThornRoot` (id 192) x 3808, y 296 in the map (the SpawnPoints layer is drawn 16 px up: top y 280, standing on the floor line), `zone` 64.
+- `RoomStart` (id 195) (3680, 256): the hero's body x 3697-3711, 16 px outside the wolf's sense box (x 3727-4447).
+- `ThornRoot` (id 192) x 3808, y 296 in the map (the SpawnPoints layer is drawn 16 px up: top y 280, standing on the floor line), `zone` 88 (64 until D166: a walker at 129 px/s passed it unhurt; 80 with the first re-tune, 0.01 s of margin).
 - Left wall `Wall` (id 186) x 3648-3664; floor (id 187) x 3648-4480, y 304-368 (one gapless block, the wolf's range must have none under it).
 - Trunk (untyped solid, id 188) x 3920-3952, y 272-304: its right face cuts the wolf's sight at the eye height of 16 px and the lunge stops against it; its top is a refuge 32 px up, out of the sight band's reach on the left, so a hero on it is not seen.
 - One-way `Platform` branch (id 189, no skin: it is not a branch-climb beat) x 3952-4016, y 272: flush with the trunk top, so he walks out on to it. A platform is not a solid for sight, so a hero on it is seen from the wolf's floor.
-- `Wolf` (id 193) x 4144, y 296 in the map (48x24: top y 280, floor line y 304), `offNeg` 10, `offPos` 0: its body trots x 3984-4144, the minimum range of 160 px; sight x 3727-4447, its lunge box at the range end x 4184-4263.
-- Second `ThornRoot` (id 197) x 4360, y 296 in the map, `zone` 64: its column x 4360-4376 and its trigger zone x 4296-4440 lie past the wolf's reach (x 4351 at most), 168 px from its span (x 3984-4192).
+- `Wolf` (id 193) x 4144, y 296 in the map (48x24: top y 280, floor line y 304), `offNeg` 10, `offPos` 0: its body trots x 3984-4144, the minimum range of 160 px (a load check); sight x 3727-4447, its lunge box at the range end x 4184-4263.
+- Second `ThornRoot` (id 197) x 4376 (4360 until D166), y 296 in the map, `zoneLeft` 88 (80 with the first D166 re-tune), `zoneRight` 64: its column x 4376-4392 lies past the end of the wolf's longest lunge (x 4373 with the 182 px lunge), 184 px from its span (x 3984-4192); its trigger zone (x 4296-4456) begins past the floor the wolf commits to (x 4264).
 - Right wall `Wall` (id 191) x 4464-4480, y 0-304; `RoomExit` (id 196) x 4448-4464, y 256-304, on the floor against the wall: 16 px wide so it lies outside the wolf's sense box (x 3727-4447). `Room` (id 194), `leaves` 10.
 
 ### forest-roost
@@ -823,18 +834,18 @@ y 304 ====================================================
 | Develops | - |
 | Combines | - |
 | Repeats | proximity-thorn, falling-stone |
-| Mastered route | 6.43 s from the entrance (`RoomReplayTest`, three identical attempts, `ForestRoostTest` asserts it with and without the assist and with starts delayed through a whole patrol): jump the thorn root and walk on: the beetle notices him, comes after him, draws its dive and bursts behind him, then walk past the falling stone to the exit; 6.43 s on a collection return too (the route never meets the beetle, `RoomReplayTest`); target about 20 s (D19) |
+| Mastered route | 5.17 s from the entrance (5.07 s before the review's 88 px root zone moved the entrance 12 px left) (`RoomReplayTest`, three identical attempts, `ForestRoostTest` asserts it with and without the assist and with starts delayed through a whole patrol): jump the thorn root and walk on: the beetle notices him, comes after him, draws its dive and bursts behind him, then walk past the falling stone to the exit; 5.07 s on a collection return too (the route never meets the beetle, `RoomReplayTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the most expensive death on the mastered pace is under the falling stone, 7.0 s from the entrance for a hero who stops there, the beetle's burst 4.42 s for one who stops in its reach (`ForestRoostTest.stoppingUnderTheBeetleOrTheStoneDiesAtTheCardsTimes`). The beetle is beat 2, so its first meeting has no retry limit |
-| Beats | proximity-thorn@4608, flying-beetle@4950, falling-stone@5096 |
-| Beat time | 6.43 (`RoomReplayTest`) |
-| First meeting | flying-beetle: beat 2, pocket at x 4824, on the floor under the one-way ledge (x 4800-4864, top y 256, 48 px up) the beetle's line crosses: it hears him, notices, flies up over the ledge and hangs above him, and cannot commit because the ledge cuts the line of its dive. A hero whose centre is at x 4800 to 4848 is never committed to, beside the ledge on either side he is. The thorn root (x 4608-4624) is 200 px from the pocket (`FirstMeetingPocketTest.forestRoostTheFlyingBeetle`, acting `NOTICE`) |
+| Retry cost | the whole room: the most expensive death on the mastered pace is under the falling stone, 5.95 s from the entrance for a hero who stops there, the beetle's burst 3.72 s for one who stops in its reach (`ForestRoostTest.stoppingUnderTheBeetleOrTheStoneDiesAtTheCardsTimes`). The beetle is beat 2, so its first meeting has no retry limit |
+| Beats | proximity-thorn@4612, flying-beetle@4950, falling-stone@5096 |
+| Beat time | 5.17 (`RoomReplayTest`) |
+| First meeting | flying-beetle: beat 2, pocket at x 4824, on the floor under the one-way ledge (x 4800-4864, top y 256, 48 px up) the beetle's line crosses: it hears him, notices, flies up over the ledge and hangs above him, and cannot commit because the ledge cuts the line of its dive. A hero whose centre is at x 4800 to 4848 is never committed to, beside the ledge on either side he is. The thorn root (x 4612-4628) is 196 px from the pocket (`FirstMeetingPocketTest.forestRoostTheFlyingBeetle`, acting `NOTICE`) |
 | Optional | the ledge: a hero on it is dived at from above and can leave the blast's reach either way (`ForestRoostTest`). Killing the beetle with a thrown or cast shot takes a jump (D145) and is never needed |
 | D26 | the exit is always reachable: nothing on the route is one-shot but the stone, which closes nothing, the ledge is not needed for the exit, and the beetle can never hold a place (running on always leaves its blast's reach) |
 | Hints | none (forest-2 has none, D33; new monsters are met in play, D100) |
 | Landmark | the low ledge the beetle flies over |
-| Status | new, [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330) (card approved by the author 2026-11-26: a new room, fifth in forest-2). D84 check: the beetle is in view from the entrance, what it does is shown before it acts (the gathering and the line), the answer on the floor is to keep running. Built and tested with a scripted hero (`ForestRoostTest`, `FirstMeetingPocketTest`, `RoomReplayTest`) |
-| Decisions | D72, D100, D105, D145, D146, D147, D148 |
+| Status | new, [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330) (card approved by the author 2026-11-26: a new room, fifth in forest-2). D84 check: the beetle is in view from the entrance, what it does is shown before it acts (the gathering and the line), the answer on the floor is to keep running. Built and tested with a scripted hero (`ForestRoostTest`, `FirstMeetingPocketTest`, `RoomReplayTest`). Re-tuned for the 14x28 hero (#705, D166): the thorn root's zone grew from 64 to 80 px, so a hero who walks into it at 129 px/s is still hit; the root moved 4 px right (x 4612) and the entrance 12 px left (x 4500), because the wider zone may not cover the entrance and the root stays 96 px from the beetle's line |
+| Decisions | D72, D100, D105, D145, D146, D147, D148, D166 |
 
 Sketch (Y grows downward, floor top y 304, ledge top y 256; one character is 16 px, column 0 is x 4480; `@` the entrance, `^` the thorn root, `====` the ledge, `<..ww` the beetle on its line, `.<<<<<<.` its way over the ledge, `####` the soil overhang with the stone's lip `v` under it, some rows left out, `E` the exit):
 
@@ -852,10 +863,10 @@ y 288 |  @     ^                                   E |
 y 304 ================================================
 ```
 
-- `Room` (id 425, `leaves` 10), `RoomStart` (id 426) (4512, 256), `RoomExit` (id 427) x 5184-5200, y 256-304, on the floor against the right wall.
+- `Room` (id 425, `leaves` 10), `RoomStart` (id 426) (4488, 256; 4500 until the root's zone grew to 88 px, which reached the entrance body), `RoomExit` (id 427) x 5184-5200, y 256-304, on the floor against the right wall.
 - Left wall `Wall` (id 421) x 4480-4496; floor (id 422) x 4480-5216, y 304-368, gapless; right wall `Wall` (id 424) x 5200-5216, y 0-304.
 - One-way `Platform` ledge (id 423, no skin: it is not a branch-climb beat) x 4800-4864, y 256.
-- `ThornRoot` (id 418) x 4608, y 296 in the map (the SpawnPoints layer is drawn 16 px up: top y 280, standing on the floor line), `zone` 64.
+- `ThornRoot` (id 418) x 4612, y 296 in the map (the SpawnPoints layer is drawn 16 px up: top y 280, standing on the floor line), `zone` 88 (80 with the first D166 re-tune, 64 before).
 - `FlyingBeetle` (id 419) x 4950, y 240 in the map (40x32: top y 224, the body's bottom y 256, 48 px above the floor), `offNeg` 14, `offPos` 0: its frame flies x 4726-4990, rising to a body bottom of y 208 over the ledge.
 - `FallingStone` (id 420) x 5096, y 16 in the map (top y 0), trigger zone x 5080-5112, y 272-304 (`zoneX` 5080, `zoneY` 272, 32x32), `lipTop` 96: it hangs under a drawn soil overhang x 5072-5136, y 0-96 (Background tiles, no collision). On the default line it showed only half at the screen's top edge beside the fireball icons (seen in the web build, D71), and at `lipTop` 48 the drifting cloud lay behind it once the camera scrolled (D146).
 
@@ -870,18 +881,18 @@ y 304 ================================================
 | Develops | - |
 | Combines | - |
 | Repeats | proximity-thorn |
-| Mastered route | 10.08 s from the entrance (`RoomReplayTest`, three identical attempts), with no charge and the stone left lying: wait short of the low swarm until it comes, jump it, jump the thorn root, wait for the second swarm to rise and walk under it; 6.43 to 13.35 s over every start delay through 12 s, the same with and without the longer-warnings assist (`ForestHollowTest`); 6.43 s on a collection return, the swarms gone if killed (`RoomReplayTest`); target about 20 s (D19) |
+| Mastered route | 9.08 s from the entrance (`RoomReplayTest`, three identical attempts), with no charge and the stone left lying: wait short of the low swarm until it comes, jump it, jump the thorn root, wait for the second swarm to rise and walk under it; 4.98 to 11.65 s over every start delay through 12 s, the same with and without the longer-warnings assist (`ForestHollowTest`); 4.98 s on a collection return, the swarms gone if killed (`RoomReplayTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room, at most about 14 s: walking blind into the low swarm costs 1.80 s, into the thorn root 3.73 s; walking blind under the rising swarm kills at 51 of 145 start moments, the soonest after 6.00 s (`ForestHollowTest`) |
+| Retry cost | the whole room, at most about 12 s: walking blind into the low swarm costs 1.28 s, into the thorn root 2.93 s; walking blind under the rising swarm kills at 51 of 145 start moments, the soonest after 4.63 s (`ForestHollowTest`) |
 | Beats | mosquito-swarm@5440, proximity-thorn@5632, mosquito-swarm@5876 |
-| Beat time | 10.08 (`RoomReplayTest`) |
+| Beat time | 9.08 (`RoomReplayTest`) |
 | First meeting | mosquito-swarm: beat 1, pocket at x 5350, on open floor 40 px short of the swarm's sweep (x 5396), the stone beside him: the swarm flies to and fro in front of him and cannot reach him, and the second swarm is out of the camera's view (`FirstMeetingPocketTest.forestHollowTheSwarm`) |
 | Optional | kill a swarm with the stone in the pocket (21 of 32 throws sampled over its period reach the low one) or with a fireball (every sampled cast); a missed stone can be picked up again |
 | D26 | the exit is always reachable: nothing in the room is one-shot, both swarms have a free way past at every phase (checked at load and swept in `ForestHollowTest`), no ammunition or stone is needed |
 | Hints | none (forest-2 has none, D33; new monsters are met in play, D100) |
 | Landmark | the cloud rising and sinking before the exit |
-| Status | new, [#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645) (card and room approved by the author 2026-11-27). The jump over the low swarm in the room: taken standing 18 px short of its line it clears from 162 of the 384 frames of the swarm's period, 36 px short from 78 (it turns at the ends of its 80 px line). D84 check: the first swarm is in view from the entrance; its danger lies inside what is drawn; the stone lies where he first watches it. Built and tested with a scripted hero; checked in the game and accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
-| Decisions | D72, D100, D105, D151 |
+| Status | new, [#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645) (card and room approved by the author 2026-11-27). The jump over the low swarm in the room: taken standing 18 px short of its line it clears from 271 of the 384 frames of the swarm's period, 36 px short from 184 (it turns at the ends of its 80 px line). D84 check: the first swarm is in view from the entrance; its danger lies inside what is drawn; the stone lies where he first watches it. Built and tested with a scripted hero; checked in the game and accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)). Re-tuned for the 14x28 hero afterwards (#705, D166): the rising swarm flies 6 px higher (the same share of its period is open under the 30 px clearance, 51 of 145 blind starts die as before) and the thorn zone grew from 64 to 80 px |
+| Decisions | D72, D100, D105, D151, D166 |
 
 Sketch (Y grows downward, floor top y 304; one character is 16 px, column 0 is x 5216; `@` the entrance, `o` the stone, `m` a swarm on its line, `^` the thorn root, `E` the exit):
 
@@ -899,8 +910,8 @@ y 304 ===============================================
 - `Room` (`leaves` 10), `RoomStart` (5248, 256), `RoomExit` x 5920-5936, y 256-304, on the floor against the right wall.
 - Walls x 5216-5232 and x 5936-5952, y 0-304; floor x 5216-5952, y 304-368, gapless.
 - `MosquitoSwarm` (id 596) x 5408, y 298 in the map (the SpawnPoints layer is drawn 16 px up: top y 282, its bottom 4 px over the floor), `offPos` 5: it flies x 5408-5488.
-- `ThornRoot` (id 597) x 5632, y 296 in the map, `zone` 64.
-- `MosquitoSwarm` (id 598) x 5872, y 298 in the map, `isVertical`, `offNeg` 3: its bottom 4 to 52 px over the floor.
+- `ThornRoot` (id 597) x 5632, y 296 in the map, `zone` 88 (80 with the first D166 re-tune, 64 before).
+- `MosquitoSwarm` (id 598) x 5872, y 292 in the map, `isVertical`, `offNeg` 3: its bottom 10 to 58 px over the floor.
 - `Stone` (id 599) x 5316, y 308 in the map (resting on the floor).
 
 ### forest-ridge
@@ -914,18 +925,18 @@ y 304 ===============================================
 | Develops | wolf |
 | Combines | - |
 | Repeats | proximity-thorn |
-| Mastered route | 10.68 s from the entrance (`RoomReplayTest`, three identical attempts; `ForestRidgeTest` asserts it, 10.12 s with the assist, and that it passes from every start moment over 12 s with and without it, in at most 14.65 s): jump the thorn root, jump on to the ledge, wait there until the wolf bays, step off its far end, stop in the air as it leaps, strike it with the sword while it recovers (with the assist it does not leap: strike as its lunge comes), jump up the first mound and out of the trench, jump the tuft and the second root, walk to the exit; no ammunition; 7.95 s on every collection return (the wolf stays gone with its body, D101, pinned in `RoomReplayTest`); target about 20 s (D19). A faster, unsafe line exists: the same take-offs without the wait get past the live wolf in at most 8 s from 38 of 121 start moments and are bitten from the other 83 (`ForestRidgeTest`; [D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)) |
+| Mastered route | 8.63 s from the entrance (`RoomReplayTest`, three identical attempts; `ForestRidgeTest` asserts it, 8.10 s with the assist, and that it passes from every start moment over 12 s with and without it, in at most 12.42 s): jump the thorn root, jump on to the ledge, wait there until the wolf bays, step off its far end, stop in the air as it leaps, strike it with the sword while it recovers (with the assist it does not leap: strike as its lunge comes), jump up the first mound and out of the trench, jump the tuft and the second root, walk to the exit; no ammunition; 6.10 s on every collection return (the wolf stays gone with its body, D101, pinned in `RoomReplayTest`); target about 20 s (D19). A faster, unsafe line exists: the same take-offs without the wait get past the live wolf in at most 8 s from 52 of 121 start moments and are bitten from the other 69 (`ForestRidgeTest`; [D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: walking into the second thorn root after the mastered route started at once is a death at 10.22 s (the tuft 9.03 s, the first root 0.85 s; `ForestRidgeTest.aHeroWhoMissesAThornJumpIsHitAtTheCardsTimes`); on the slowest start moment the route itself runs 14.65 s, so no death on it replays as much as the 15 s at which D105 asks for a split. A walk forward without the dodge, without the assist: of 41 pauses of 0 to 4 s on the ledge 29 are bitten and 12 get out (7 and 34 with the assist); of 121 start moments without a pause 83 are bitten and 38 get out (19 and 102 with it); of 610 walks on 0 to 0.9 s after the bay 585 are bitten (none with it); none stomps it outside its recovery. Longer waits are mostly safe, which the author accepted (D165): of the 40 pauses of 4.1 to 8 s (the sweep's cap) 2 are bitten and 38 get out (none and 40 with the assist). Off the ledge's back end: forward at once after a wait of 0 to 4 s 25 of 41 are bitten, after 4.1 to 8 s 11 of 40 (12 and 8 with the assist); off at once and a floor wait first, 17 and 11 (12 and 8); off as it bays, letting go as he clears the ledge, every one of the 81 floor waits ends bitten (with the assist none up to 4 s, 20 of 40 past it); without the assist its leap there is escaped by walking on away from it or jumping within 0.25 s of its tell, not by staying put (`ForestRidgeTest`) |
-| Beats | proximity-thorn@6064, wolf@6520, proximity-thorn@6600, proximity-thorn@6720 |
-| Beat time | 10.68 (`RoomReplayTest`) |
-| First meeting | wolf: beat 2, pocket at x 6184, standing on the one-way ledge (top y 272, 32 px above the wolf's lower floor, 16 px above its mounds): from there the wolf is seen leaping its route, noticing him, coming down, standing back and baying, and it neither commits nor starts a move at a hero who stays on the ledge, standing or jumping (`FirstMeetingPocketTest.forestRidgeTheWolfLeaps`, `ForestRidgeTest.aHeroWhoJumpsOnTheLedgeAndLandsBackOnItIsNeverBitten`); the first thorn root is 104 px from the pocket |
+| Retry cost | the whole room: walking into the second thorn root after the mastered route started at once is a death at 8.18 s (the tuft 7.47 s, the first root 0.83 s; `ForestRidgeTest.aHeroWhoMissesAThornJumpIsHitAtTheCardsTimes`); on the slowest start moment the route itself runs 12.42 s, so no death on it replays as much as the 15 s at which D105 asks for a split. A walk forward without the dodge, without the assist: of 41 pauses of 0 to 4 s on the ledge 22 are bitten and 19 get out (none bitten with the assist); of 121 start moments without a pause 69 are bitten and 52 get out (none with it); all 610 walks on 0 to 0.9 s after the bay are bitten (none with it); none stomps it outside its recovery. Longer waits are about half safe (D165 measured them mostly safe, which the author accepted): of the 40 pauses of 4.1 to 8 s (the sweep's cap) 19 are bitten and 21 get out (all 40 with the assist). Off the ledge's back end: forward at once after a wait of 0 to 4 s 33 of 41 are bitten, after 4.1 to 8 s 19 of 40; off at once and a floor wait first, 27 and 19; off as it bays, letting go as he clears the ledge, every one of the 81 floor waits ends bitten; with the assist none of these back-end walks is bitten. Without the assist its leap there is escaped by walking on away from it or jumping within 0.25 s of its tell, not by staying put (`ForestRidgeTest`) |
+| Beats | proximity-thorn@6080, wolf@6520, proximity-thorn@6608 |
+| Beat time | 8.63 (`RoomReplayTest`) |
+| First meeting | wolf: beat 2, pocket at x 6208, standing on the one-way ledge (top y 272, 32 px above the wolf's lower floor, 16 px above its mounds): from there the wolf is seen leaping its route, noticing him, coming down, standing back and baying, and it neither commits nor starts a move at a hero who stays on the ledge, standing or jumping (`FirstMeetingPocketTest.forestRidgeTheWolfLeaps`, `ForestRidgeTest.aHeroWhoJumpsOnTheLedgeAndLandsBackOnItIsNeverBitten`); the first thorn root is 112 px from the pocket |
 | Optional | none |
 | D26 | the exit is always reachable: nothing in the room is one-shot, the wolf gives up after at most 1.5 s of holding still at its bay, the mastered answer needs no ammunition, and a retry rebuilds everything calm |
 | Hints | none (forest-2 has none, D33; new monsters are met in play, D100) |
 | Landmark | the two mounds with the trench between them, and the wolf leaping down them toward the ledge |
-| Status | new, [#525](https://github.com/jlogicgames/edgard_in_kimeria/issues/525) (card and the develop approved by the author 2026-11-28: one new room for the route leap, the reactions on every wolf). Built and tested with a scripted hero. A mound is no refuge: a hero who stays on one is leapt to and bitten (`ForestRidgeTest.aHeroWhoStopsOnAMoundIsReachedAndBitten`). Reworked on 2026-11-28 so that a walk forward meets the wolf ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)): the ledge, the mounds, the route, the entrance and the thorns moved, and the mastered answer is the dodge and the sword. Then played by the author 2026-11-28 in the web build: much better, fair and audible, kept as it is ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)); long waits on the ledge being mostly safe is accepted, and the remark that beating it with a jump is still not hard is noted with no change asked. The rule that the wolf never rests off its floor came after that build and was not played by the author; desktop was checked only by the agent's scripted harness |
-| Decisions | D72, D100, D105, D115, D158, D165 |
+| Status | Re-tuned for the 14x28 hero afterwards (#705, D166): lunge 182 px; the ledge 32 px right, the lower leg 16 px shorter, the first mound 48 px long, the roots' zones widened; the tuft and the second root now lie 96 px apart, so D105 counts them as one beat; checked with scripted heroes only, not played. new, [#525](https://github.com/jlogicgames/edgard_in_kimeria/issues/525) (card and the develop approved by the author 2026-11-28: one new room for the route leap, the reactions on every wolf). Built and tested with a scripted hero. A mound is no refuge: a hero who stays on one is leapt to and bitten (`ForestRidgeTest.aHeroWhoStopsOnAMoundIsReachedAndBitten`). Reworked on 2026-11-28 so that a walk forward meets the wolf ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)): the ledge, the mounds, the route, the entrance and the thorns moved, and the mastered answer is the dodge and the sword. Then played by the author 2026-11-28 in the web build: much better, fair and audible, kept as it is ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)); long waits on the ledge being mostly safe is accepted, and the remark that beating it with a jump is still not hard is noted with no change asked. The rule that the wolf never rests off its floor came after that build and was not played by the author; desktop was checked only by the agent's scripted harness |
+| Decisions | D72, D100, D105, D115, D158, D165, D166 |
 
 Sketch (Y grows downward, floor top y 304, mound tops and the ledge as listed below; one character is 16 px, column 0 is x 5952; `@` the entrance, `^` a thorn, `w` the wolf's start, `#` a mound, `=` the ledge (top y 272), `E` the exit):
 
@@ -934,40 +945,40 @@ col   0         1         2         3         4         5
       012345678901234567890123456789012345678901234567890123
 y 240 |                                                    |
 y 256 |                                                    |
-y 272 |           ====                  w                 E|
-y 288 |@     ^                   ####  ###    ^       ^   E|
+y 272 |              ====                 w                E|
+y 288 |@       ^                   ###  ###     ^      ^   E|
 y 304 ======================================================
 ```
 
 - `Room` (id 1044, `leaves` none), `RoomStart` (id 1045) (5968, 256), `RoomExit` (id 1046) x 6784-6800, y 256-304, on the floor against the right wall: past the wolf's sight from its right mound.
 - Left wall `Wall` (id 1034) x 5952-5968; floor (id 1035) x 5952-6816, y 304-368, gapless; right wall (id 1039) x 6800-6816, y 0-304.
-- Mounds (untyped solids, ids 1036, 1037) x 6384-6448 and 6480-6528, y 288-304: the trench between them is 32 px wide.
-- One-way ledge `Platform` (id 1038) x 6144-6208, y 272: in the wolf's sight band from its lower floor, more than its lunge box above it. It ends 80 px short of the lower floor leg (x 6288), so a hero stepping off lands in front of the bayed wolf (D165; D158 had it at x 6224-6288, y 256).
-- `Wolf` (id 1041) a polyline at x 6520, y 304 in the map (floor line y 288), points `0,0 -40,0 -72,0 -136,0 -136,16 -232,16`: three legs, x 6288-6384 on the floor, 6384-6448 and 6480-6520 on the mounds; drawn from the right, so it starts on the right mound facing left. Its load checks (`Wolf.routeProblem`) pass: the entrance body 28 px outside its sight, the exit 1 px past it.
-- `ThornRoot` (id 1040) x 6064 and (id 1043) x 6720, y 296 in the map, `zone` 64; `ThornTuft` (id 1042) x 6600, y 304 in the map, `zone` 64.
+- Mounds (untyped solids, ids 1036, 1037) x 6400-6448 and 6480-6528, y 288-304: the trench between them is 32 px wide.
+- One-way ledge `Platform` (id 1038) x 6176-6240, y 272: in the wolf's sight band from its lower floor, more than its lunge box above it. It ends 64 px short of the lower floor leg (x 6304), so a hero stepping off lands in front of the bayed wolf (D165; D158 had it at x 6224-6288, y 256).
+- `Wolf` (id 1041) a polyline at x 6520, y 304 in the map (floor line y 288), points `0,0 -40,0 -72,0 -120,0 -120,16 -216,16`: three legs, x 6304-6400 on the floor, 6400-6448 and 6480-6520 on the mounds; drawn from the right, so it starts on the right mound facing left. Its load checks (`Wolf.routeProblem`) pass: the entrance outside its sight, the exit 1 px past it.
+- `ThornRoot` (id 1040) x 6080, `zoneLeft` 80 (not 88: the entrance body ends at x 5999, so 88 would cover it; #705, [#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719)), `zoneRight` 64, and (id 1043) x 6720, `zoneLeft` 144, `zoneRight` 64, y 296 in the map; `ThornTuft` (id 1042) x 6608, y 304 in the map, `zone` 80. The second root's long zone reaches back over the tuft so that it is already rising when a hero comes down from any take-off at the tuft: with a shorter one a hero who jumped the tuft and not the root walked past before it rose. A hero who clears the trench with a jump taken at the mound's face can pass over the tuft.
 
 ### forest-canopy
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 8 of 9 |
+| Level | forest-2, play order 3, room 8 of 9 (x 1280-2464, 1184 px) |
 | Role | approach |
 | Purpose | The forest's trap families one at a time before the boss. |
 | Introduces | thorn-vine, false-honey-fungus |
 | Develops | touch-explosive: the exploding root, with fireballs now in hand, makes the from-afar choice cost ammunition; crumble-support: the falling platform holds an optional ascent that a bad landing spends; honey-fungus: its lethal look-alike twin |
 | Combines | - |
 | Repeats | redmob, falling-stone, coin, ingredient |
-| Mastered route | 9.48 s (`Forest2TrapsTest`, `RoomReplayTest`), unchanged with Bat 65 gone; target about 20 s |
+| Mastered route | 8.20 s (`Forest2TrapsTest`, `RoomReplayTest`); target about 20 s |
 | First learning | not measured (#135) |
-| Retry cost | about 9.5 s for a death at the falling stone; a death at the vine 5.93 s at the soonest (a walker held 36 frames at the entrance, `Forest2TrapsTest.theCheapestDeathAtTheVineOnTheMasteredPaceIsPinned`): the mastered pace, held up to 35 frames, passes |
-| Beats | redmob@1472, false-honey-fungus@1672, thorn-vine@1896, touch-explosive@2064, falling-stone@2224 |
-| Beat time | 9.48 (`RoomReplayTest`) |
-| First meeting | false-honey-fungus: beat 2, pocket at x 1640, inside its trigger zone (from x 1608) and 26 px short of its cloud (x 1672-1696): it swells and bursts in front of him and is spent, a trip-and-stand pocket (D109), 136 px from the RedMob's span (`FirstMeetingPocketTest.forestCanopyTheFalseFungus`, acting `BURST`); thorn-vine: beat 3, retry 5.93 s (measured, hero hit, at most 6 s), pocket at x 1848, 20 px short of the tip's sweep, 144 px from the root: the vine is seen swinging toward him and back (`FirstMeetingPocketTest.forestCanopyTheThornVine`, acting `SWING_LEFT`) |
+| Retry cost | about 8.2 s for a death at the falling stone; a death at the vine 5.73 s at the soonest (a walker held 37 frames at the entrance, `Forest2TrapsTest.theCheapestDeathAtTheVineOnTheMasteredPaceIsPinned`): the mastered pace, held up to 36 frames, passes |
+| Beats | redmob@1472, false-honey-fungus@1672, thorn-vine@1946, touch-explosive@2128, falling-stone@2288 |
+| Beat time | 8.20 (`RoomReplayTest`) |
+| First meeting | false-honey-fungus: beat 2, pocket at x 1640, inside its trigger zone (from x 1608) and 26 px short of its cloud (x 1672-1696): it swells and bursts in front of him and is spent, a trip-and-stand pocket (D109), 136 px from the RedMob's span (`FirstMeetingPocketTest.forestCanopyTheFalseFungus`, acting `BURST`); thorn-vine: beat 3, retry 5.73 s (measured, hero hit, at most 6 s), pocket at x 1898, 9 px short of the tip's sweep, 230 px from the exploding root: the vine is seen swinging toward him and back (`FirstMeetingPocketTest.forestCanopyTheThornVine`, acting `SWING_LEFT`) |
 | Optional | coins and the Mushroom on the ascent over the falling platform |
 | D26 | the spent platform closes only the optional ascent; the exit stays reachable |
 | Hints | none |
-| Status | D72 audit 2026-11-16: keep. Reworked under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) for D105 (batch 4, 2026-11-20): Bat 65 (x 1760) left the room, so the false honey fungus has its pocket and the vine is beat 3 instead of 4; the vine's `phase` went from 0 to 2.77 s so its cheapest death is 5.93 s, inside D105's 6 s (it was 6.45 s); the mastered route is unchanged at 9.48 s and the room left the first-meeting list |
-| Decisions | D59, D63, D105, D109 |
+| Status | D72 audit 2026-11-16: keep. Reworked under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) for D105 (batch 4, 2026-11-20): Bat 65 (x 1760) left the room, so the false honey fungus has its pocket and the vine is beat 3 instead of 4; the vine's `phase` went from 0 to 2.77 s so its cheapest death is 5.93 s, inside D105's 6 s (it was 6.45 s); the mastered route was unchanged at 9.48 s and the room left the first-meeting list. Re-tuned for the 14x28 hero (#705, D166): the room grew 64 px (vine 1896 to 1946, root 2064 to 2128, stone 2224 to 2288, exit 2320 to 2384), the entrance moved from x 1344 to 1296, the vine hangs 4 px higher (floor 68 px under its anchor) with `phase` 0.6 s. The vine is in view 4.55 s before the mastered hero reaches it; its whole sweep 1.75 s (2.27 s before), which is all the 640 px camera allows at 129 px/s |
+| Decisions | D59, D63, D105, D109, D166 |
 
 ### forest-boss
 
@@ -979,9 +990,9 @@ y 304 ======================================================
 | Introduces | boss |
 | Develops | - |
 | Combines | - |
-| Mastered route | 28.18 s unempowered with no charges, 3.78 s with the elixir (`BossFightRouteTest`: a scripted hero with real input, from the arrival at the entrance to the boss's defeat; 11.18 s with six fireballs, resupplied by the test). A player's timed fights are not recorded (BOSS.md, PRE_RELEASE_TODO.md "Boss combat, teaching and replay time"), [#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384) |
+| Mastered route | 27.12 s unempowered with no charges, 3.37 s with the elixir (`BossFightRouteTest`: a scripted hero with real input, from the arrival at the entrance to the boss's defeat; 10.90 s with six fireballs, resupplied by the test). A player's timed fights are not recorded (BOSS.md, PRE_RELEASE_TODO.md "Boss combat, teaching and replay time"), [#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384) |
 | First learning | not measured (#135) |
-| Retry cost | the whole fight, from the chamber entrance with the boss on its throne (28.18 s scripted, unempowered) |
+| Retry cost | the whole fight, from the chamber entrance with the boss on its throne (27.12 s scripted, unempowered) |
 | Status | D72 audit 2026-11-16: keep. 2026-11-28: the boss gained three attacks and poise (#625, D157) |
 | Decisions | BOSS.md, D157 |
 

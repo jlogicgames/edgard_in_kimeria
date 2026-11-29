@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
@@ -28,6 +29,11 @@ class WolfTest {
     private static final float FLOOR = 320, LEFT_END = 544, RIGHT_END = 736, SPAWN = 640;
     /** Gaps (px, muzzle to the hero's near edge): inside the lunge box; at its edge. */
     private static final float IN_BOX = 70, AT_BOX_EDGE = 71;
+    /**
+     * The commit gaps (px, muzzle to the hero's near edge) the fireball tie is swept over: every whole gap from which it commits on
+     * the spot, 20 to 71 (52 gaps). Since D166 the cast-frame ball also meets the jaws (#503), so it wins at every one.
+     */
+    private static final int TIE_FROM = 20, TIE_TO = 71;
     private static final int SECOND = 60;
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -48,7 +54,7 @@ class WolfTest {
 
     /** Stands the hero (body right edge at {@code right}) on the floor, still, facing right. */
     private void place(Level level, float right) {
-        level.player.position.set(right - 29, FLOOR - 48);
+        level.player.position.set(right - HeroBody.RIGHT, FLOOR - 48);
         level.player.velocity().setZero();
         level.player.facingRight = true;
         harness.held.clear();
@@ -131,14 +137,14 @@ class WolfTest {
         Level level = level();
         Wolf w = wolf(level);
         float behind = w.position.x + 23 + Wolf.HEAR_RADIUS + 20;   // centre 20 px outside the circle, behind it
-        place(level, behind + 5.5f);
+        place(level, behind + HeroBody.HALF);
         settle(level, 30);
         assertEquals(Wolf.State.TROT, w.state(), "a hero behind it, beyond its hearing, is not noticed");
         assertTrue(harness.sounds.isEmpty());
 
         Level heard = level();
         Wolf h = wolf(heard);
-        place(heard, h.position.x + 23 + Wolf.HEAR_RADIUS - 4 + 5.5f);   // centre 4 px inside the circle, behind it
+        place(heard, h.position.x + 23 + Wolf.HEAR_RADIUS - 4 + HeroBody.HALF);   // centre 4 px inside the circle, behind it
         frame(heard);
         assertEquals(Wolf.State.NOTICE, h.state(), "a hero within 64 px is heard, whichever side he is on");
         assertTrue(h.facingRight, "it turns to face him");
@@ -245,7 +251,7 @@ class WolfTest {
         }
     }
 
-    @Test void theLungeIsOneHundredSixtyPixelsInAQuarterSecondAlongTheLockedLineAndTheBiteIsSeenAndHeardHitOrMiss() {
+    @Test void theLungeIsOneHundredEightyTwoPixelsInAQuarterSecondAlongTheLockedLineAndTheBiteIsSeenAndHeardHitOrMiss() {
         Level level = level();
         Wolf w = committed(level, IN_BOX);
         float from = w.position.x;
@@ -255,7 +261,7 @@ class WolfTest {
         level.player.position.set(900, FLOOR - 48);
         int frames = until(level, () -> w.state() == Wolf.State.BITE, SECOND);
         assertEquals(Wolf.LUNGE_SECONDS, frames * STEP, STEP * 1.5f, "the lunge takes 0.25 s");
-        assertEquals(Wolf.LUNGE_REACH, from - w.position.x, .5f, "it covers 160 px, left, along the line the wind-up drew");
+        assertEquals(Wolf.LUNGE_REACH, from - w.position.x, .5f, "it covers 182 px, left, along the line the wind-up drew");
         assertEquals(FLOOR, w.floorY(), .01f, "low over its floor");
         assertTrue(harness.sounds.contains("wolf_bite"), "heard hit or miss (D93)");
         assertTrue(level.wolfFx().soft().count() > 0, "and seen: dust and two jaw glints");
@@ -300,6 +306,12 @@ class WolfTest {
         return false;
     }
 
+    /** D115, D165, D166: its sprint and its bayed step are faster than the hero runs. */
+    @Test void itSprintsAndStepsAtItsBayFasterThanTheHeroRuns() {
+        assertTrue(Wolf.CHASE_SPEED > com.jlogicsoftware.kimeria.entity.player.Player.MOVE_SPEED);
+        assertTrue(Wolf.BAY_STEP_SPEED > com.jlogicsoftware.kimeria.entity.player.Player.MOVE_SPEED);
+    }
+
     @Test void aHeroWhoRunsFromTheCommitIsBittenWithoutTheAssistAndMissedWithIt() throws Exception {
         assertTrue(runnerIsBitten(false, AT_BOX_EDGE), "outrunning is not an answer: it commits at 72 px and the jaws outreach him");
         assertFalse(runnerIsBitten(true, AT_BOX_EDGE), "with the 0.75 s warning, running works again");
@@ -316,10 +328,10 @@ class WolfTest {
         }
     }
 
-    /** A long range (wolf-long.tmx: x 480..896) so a runner stays inside it: the wolf spawns at x 800 facing left. */
+    /** A long range (wolf-run.tmx: x 544..1216) so a runner stays inside it: the wolf spawns at x 1120 facing left. */
     @Test void aRunnerWhoSurvivesTheLungeThroughTheAssistIsStruckAgainAfterTheRecovery() throws Exception {
         setLonger(true);
-        Level level = harness.roomOf("wolf-long", 0);
+        Level level = harness.roomOf("wolf-run", 0);
         Wolf w = wolf(level);
         place(level, w.jawFrontX() - AT_BOX_EDGE);
         until(level, () -> w.state() == Wolf.State.WINDUP, SECOND * 3);
@@ -331,7 +343,7 @@ class WolfTest {
         for (; w.state() != Wolf.State.LUNGE && sinceLunge < SECOND * 6; sinceLunge++) frame(level);
         assertEquals(Wolf.State.LUNGE, w.state(), "it struck again while he was still running");
         float seconds = Wolf.LUNGE_SECONDS + Wolf.BITE_SECONDS + sinceLunge * STEP;
-        assertEquals(2.0f, seconds, .4f, "the second lunge begins about 2 s after the first began: the 0.5 s recovery leaves him 72 px ahead, it closes the last px and winds up 0.75 s");
+        assertEquals(3.07f, seconds, .4f, "the second lunge begins about 3 s after the first began: the 0.5 s recovery leaves him about 96 px ahead, it closes on him at 31 px/s and winds up 0.75 s");
     }
 
     // ---- recovery ---------------------------------------------------------------------------------------------------------
@@ -387,7 +399,7 @@ class WolfTest {
 
     @Test void aJumpTimedUpToHalfASecondAfterTheCommitClearsTheJaws() throws Exception {
         int edge = clearingWindow(false, AT_BOX_EDGE)[1], muzzle = clearingWindow(false, 1)[1];
-        // On paper (D115): the jaws reach a hero G px away G/640 s into the lunge and pass him 18 px later; the feet stay above the
+        // On paper (D115, D166): the jaws reach a hero G px away G/728 s into the lunge and pass him 21 px later; the feet stay above the
         // jaws (15 px) from 0.064 s to 0.84 s after take-off: the latest take-off is 0.55 s after the commit at 71 px, 0.44 s at the muzzle.
         assertEquals(.55f, edge * STEP, .08f, "at the edge of its box the latest clearing take-off is about 0.55 s after the commit: " + edge);
         assertEquals(.44f, muzzle * STEP, .08f, "at its muzzle it is about 0.44 s: " + muzzle);
@@ -447,10 +459,10 @@ class WolfTest {
         assertFalse(w.isDefeated());
     }
 
-    /** The frame on which the jaws reach a hero standing 70 px away, counted from the commit. */
-    private int biteFrame() {
+    /** The frame on which the jaws reach a hero standing {@code gap} px away, counted from the commit. */
+    private int biteFrame(float gap) {
         Level level = level();
-        Wolf w = committed(level, IN_BOX);
+        Wolf w = committed(level, gap);
         Rectangle jaws = new Rectangle();
         for (int f = 1; f < SECOND * 2; f++) {
             frame(level);
@@ -461,20 +473,29 @@ class WolfTest {
                 return f;
             }
         }
-        fail("the jaws never reached the hero");
+        fail("the jaws never reached the hero from " + gap);
         return -1;
     }
 
     /** A fireball cast on the frame the jaws arrive flies its first step on that frame, so it wins the tie (#503). */
     @Test void aFireballCastOnTheFrameTheJawsArriveWinsTheSameFrameTie() {
-        int due = biteFrame();
+        fireballTie(70);
+    }
+
+    /** ...from every gap it commits at (D166: before, the ball missed its body behind the jaws at 20 of 52 gaps). */
+    @Test void theFireballWinsTheTieFromEveryCommitGap() {
+        for (int gap = TIE_FROM; gap <= TIE_TO; gap++) fireballTie(gap);
+    }
+
+    private void fireballTie(float gap) {
+        int due = biteFrame(gap);
         Level level = level();
-        Wolf w = committed(level, IN_BOX);
+        Wolf w = committed(level, gap);
         for (int f = 1; f < due; f++) frame(level);
         press(level, Input.Keys.L);
-        assertTrue(w.isDefeated(), "the ball's first step lands on its cast frame, before the bite");
+        assertTrue(w.isDefeated(), "the ball's first step lands on its cast frame, before the bite, from " + gap);
         settle(level, 30);
-        assertTrue(alive(level), "the fireball wins the same-frame tie");
+        assertTrue(alive(level), "the fireball wins the same-frame tie from " + gap);
         assertTrue(w.isRemains(), "a quiet kill: the body stays (D101)");
     }
 
@@ -514,7 +535,7 @@ class WolfTest {
         Level level = level();
         Wolf w = inState(level, Wolf.State.RECOVER);
         harness.held.clear();
-        level.player.position.set(w.centreX() - 5.5f - 18, 222);   // feet 32 px above its body's top, falling onto it
+        level.player.position.set(w.centreX() - HeroBody.CENTRE, 222);   // feet 32 px above its body's top, falling onto it
         level.player.velocity().setZero();
         boolean bounced = false;
         for (int f = 0; f < SECOND && !w.isDefeated(); f++) frame(level);
@@ -604,7 +625,7 @@ class WolfTest {
 
     /** The hero stands on the 32 px ledge (a one-way platform at y 288, x 448..512), his body centred at x 480. */
     private void onLedge(Level level) {
-        level.player.position.set(480 - 5.5f - 18, 288 - 48);
+        level.player.position.set(480 - HeroBody.CENTRE, 288 - 48);
         level.player.velocity().setZero();
         level.player.facingRight = true;
         harness.held.clear();
@@ -669,7 +690,7 @@ class WolfTest {
         float lowest = 0;
         boolean lunged = false;
         for (int f = 0; f < SECOND * 6; f++) {
-            level.player.position.set(851 - 29, FLOOR - 48);
+            level.player.position.set(851 - HeroBody.RIGHT, FLOOR - 48);
             level.player.velocity().setZero();
             frame(level);
             lowest = Math.max(lowest, w.position.y);
@@ -686,7 +707,7 @@ class WolfTest {
         Wolf w = wolf(level);
         boolean lunged = false;
         for (int f = 0; f < SECOND * 6; f++) {
-            level.player.position.set(831 - 29, FLOOR - 48);   // his body x 820..831, just past the wall
+            level.player.position.set(831 - HeroBody.RIGHT, FLOOR - 48);   // his body x 820..831, just past the wall
             level.player.velocity().setZero();
             frame(level);
             if (w.state() == Wolf.State.WINDUP) assertEquals(760, w.lungeTargetX(), 2.1f, "its line ends against the wall");
@@ -760,7 +781,7 @@ class WolfTest {
         w.facingRight = true;
         place(level, 797);   // the hero's body x 786..797 on the left block, ahead of the muzzle (783): in its lunge box
         until(level, () -> w.state() == Wolf.State.WINDUP, SECOND * 3);
-        assertEquals(RIGHT_END + Wolf.LUNGE_REACH, w.lungeTargetX(), .01f, "traced over both blocks: the whole 160 px");
+        assertEquals(RIGHT_END + Wolf.LUNGE_REACH, w.lungeTargetX(), .01f, "traced over both blocks: the whole 182 px");
         CollisionBlockHolder.deactivateFrom(level, 800);
         harness.sounds.clear();
         until(level, () -> w.state() == Wolf.State.BITE, SECOND * 2);

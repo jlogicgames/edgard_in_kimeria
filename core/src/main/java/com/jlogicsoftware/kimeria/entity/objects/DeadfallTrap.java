@@ -38,7 +38,7 @@ import java.util.function.Supplier;
  * <p>Geometry (world Y grows downward). The Tiled object is the bough's own {@value #BOUGH_WIDTH}x{@value #BOUGH_HEIGHT}
  * rectangle; {@code swing=left} (default) swings the log towards -x, at a hero coming from the left, {@code swing=right}
  * mirrors everything. The pivot P is between the two rope knots, {@value #PIVOT_Y} px below the object's top; the floor
- * line is {@value #FLOOR_BELOW_PIVOT} px below P, so the log's lowest centre is 12 px over the floor. The vine lies
+ * line is {@value #FLOOR_BELOW_PIVOT} px below P, so the log's lowest centre is 18 px over the floor. The vine lies
  * {@value #VINE_NEAR} to {@value #VINE_FAR} px from P on the hero's side.
  *
  * <p>Timers tick in {@link #update(float)} only, so pause stops them. The hero is seen only while
@@ -57,11 +57,11 @@ public class DeadfallTrap extends Entity {
     public static final float BOUGH_WIDTH = 112, BOUGH_HEIGHT = 24;
     /** The pivot in the bough sprite: between the knots at x 40 and 55 (centres 40.5, 55.5), at the bough's underside. */
     public static final float PIVOT_X = 48, PIVOT_Y = 9;
-    public static final float ROPE_LENGTH = 56, FLOOR_BELOW_PIVOT = 68;
+    public static final float ROPE_LENGTH = 56, FLOOR_BELOW_PIVOT = 74;
     public static final float TIED_DEGREES = 80, SNAG_DEGREES = -78, SWING_SECONDS = 0.5f;
     public static final float LOG_WIDTH = 24, LOG_HEIGHT = 10;
     /** The trip vine's box, measured from P towards the hero's side, and its height over the floor. */
-    public static final float VINE_NEAR = 104, VINE_FAR = 120, VINE_WIDTH = VINE_FAR - VINE_NEAR, VINE_HEIGHT = 5;
+    public static final float VINE_NEAR = 124, VINE_FAR = 140, VINE_WIDTH = VINE_FAR - VINE_NEAR, VINE_HEIGHT = 5;
     /** The snag's tip: this far from P on the hero's side and this far below it; the caught log's centre hangs below it. */
     public static final float SNAG_REACH = 40, SNAG_BELOW = 8, CAUGHT_BELOW_SNAG = 19;
     /** After the catch the log eases from its swing's end pose to its hanging pose under the snag (looks only: it is harmless). */
@@ -69,13 +69,13 @@ public class DeadfallTrap extends Entity {
     /** Strain: the log shifts this many px every {@link #SHIVER_STEP_SECONDS} (looks only). */
     public static final float SHIVER_STEP_SECONDS = 0.1f, SHIVER_PX = 1;
     /** Load-check reach: floor and headroom from this far before the vine's far end to this far past P. */
-    public static final float APPROACH_FLOOR = 64, FAR_FLOOR = 56, HEADROOM = 96;
+    public static final float APPROACH_FLOOR = 64, FAR_FLOOR = 56, HEADROOM = 112;
     /** The swept area: the log's centre reaches {@value #ROPE_LENGTH} px either side of P, plus half the log. */
     private static final float SWEEP_HALF_WIDTH = ROPE_LENGTH + LOG_WIDTH / 2f;
-    /** Where the log can be at body height: its box below this far over the floor (the hero is 22 px tall, plus half a log). */
-    private static final float BAND_ABOVE_FLOOR = 27, BAND_HALF_WIDTH = 62;
+    /** Where the log can be at body height: its box below this far over the floor (the hero is 28 px tall, D166, plus half a log). */
+    private static final float BAND_ABOVE_FLOOR = 33, BAND_HALF_WIDTH = 62;
     private static final float ROPE_HALF_SPAN = 7.5f, EYE_ABOVE_CENTRE = 5;
-    private static final float FRAME_CENTRE_X = 16, FRAME_CENTRE_Y = 10, VINE_SPRITE_CENTRE = 110, VINE_SPRITE_DROP = 8;
+    private static final float FRAME_CENTRE_X = 16, FRAME_CENTRE_Y = 10, VINE_SPRITE_CENTRE = 130, VINE_SPRITE_DROP = 8;
     private static final float SIZE_TOLERANCE = 0.5f, FLOOR_TOLERANCE = 0.5f, HALF = 0.5f;
     public static final int FRAME_TIED = 0, FRAME_STRAIN = 1, FRAME_SLIP = 2, FRAME_SWING = 3, FRAME_CAUGHT = 4;
     private static final int LOG_FRAMES = 5, VINE_TAUT = 0, VINE_TUGGED = 1, VINE_CUT = 2, VINE_FRAMES = 3, SHIVER_FRAMES = 2;
