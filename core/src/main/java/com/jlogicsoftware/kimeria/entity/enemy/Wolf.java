@@ -1210,7 +1210,8 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
 
     // ---- drawing -------------------------------------------------------------------------------------------------------
 
-    int frameIndex() {
+    /** The frame of its sheet that it is drawn with now. */
+    public int frameIndex() {
         return switch (current) {
             case TROT -> trotFrame ? TROT2 : TROT1;
             case SNIFF -> TROT1;
@@ -1219,10 +1220,10 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
             case SKID -> SKID_FRAME;
             case WINDUP -> CROUCH;
             case LUNGE -> LUNGE_FRAME;
-            // In the air after a jump bite it keeps the leap's shape (the shut-jawed bite loses its outline against the sky, D76); the
-            // glints and the sound show the bite.
-            case BITE -> floorY() < route.floorY(leg) - LANDING_TOLERANCE ? LEAP_FRAME : BITE_FRAME;
-            case RECOVER -> SHAKE;
+            // In the air after a jump bite it keeps the leap's shape until it lands (the shut-jawed bite loses its outline against
+            // the sky, D76, and the standing shake would stand on nothing, D165); the glints and the sound show the bite.
+            case BITE -> inTheAir() ? LEAP_FRAME : BITE_FRAME;
+            case RECOVER -> inTheAir() ? LEAP_FRAME : SHAKE;
             case BAY -> !bayStepping ? BAY_FRAME : trotFrame ? TROT2 : TROT1;
             case READ -> speed > STOPPED_SPEED ? SKID_FRAME : READ_FRAME;
             case POUNCE_COIL, FLINCH, LEAP_COIL -> COIL_FRAME;
@@ -1232,6 +1233,8 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
             case DEAD, BURN -> DEAD_FRAME;
         };
     }
+
+    private boolean inTheAir() { return floorY() < route.floorY(leg) - LANDING_TOLERANCE; }
 
     /** How far the body has faded from the active {@code dead} frame into the body sheet: 0 at the kill, 1 once settled. */
     public float bodyFade() {
