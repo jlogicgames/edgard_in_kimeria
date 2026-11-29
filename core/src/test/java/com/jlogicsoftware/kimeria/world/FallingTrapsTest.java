@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Position-triggered falling traps (D45, #232) in the fixture {@code falling-traps-test}: one room 640 px wide,
- * floor top y 320, the hero 14 px wide x 28 tall running at 129 px/s (D164). The branch hangs at x 160-192, y 224-240
+ * floor top y 320, the hero 14 px wide x 28 tall running at 129 px/s (D166). The branch hangs at x 160-192, y 224-240
  * (zone x 144-192), the stone starts flush with the room top at x 400-416 (zone x 352-416).
  * Recipe: docs/ROOMS.md "Falling traps".
  */
@@ -660,7 +660,7 @@ class FallingTrapsTest {
         assertFalse(survivesJumpPressedBefore(1000));
     }
 
-    private static final int EXPECTED_JUMP_WINDOW_LO = 5, EXPECTED_JUMP_WINDOW_HI = 49; // D164 (3 to 48 before)
+    private static final int EXPECTED_JUMP_WINDOW_LO = 5, EXPECTED_JUMP_WINDOW_HI = 49; // D166 (3 to 48 before)
 
     // ---- Load-time validation of every room (D45) ----
 

@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * crawled at the sound tree's foot, #327, left it), and a death is only a deadline fall.
  * Ordinary keyboard input drives a scripted hero through the real shipped map; times are author (mastered) measurements, not novice playtests.
  *
- * <p>Y grows downward: the floor top is y 320, the branch tops are y 272, 224, 176, 128 and 80, 48 px apart (a jump rises about 58 px), and the
+ * <p>Y grows downward: the floor top is y 320, the branch tops are y 272, 224, 176, 128 and 80, 48 px apart (a jump rises about 77 px, D166), and the
  * crown's top is y 32.
  * Everything below is a map coordinate (room 4 starts at x 2880).
  */
@@ -49,7 +49,7 @@ class TreeClimbTest {
     /** D19: about 20 s for a mastered route. */
     private static final float BUDGET = 20f;
     /** The fast line by the rotten column: the room card's beat time (D105). */
-    static final float FAST_S = 4.95f;
+    static final float FAST_S = 5.68f;
     private static final int LIMIT = 60 * 40;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();

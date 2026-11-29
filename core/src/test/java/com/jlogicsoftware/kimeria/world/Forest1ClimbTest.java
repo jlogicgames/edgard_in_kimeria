@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * hero while he must wait, and a snail on the block top makes him jump. A one-screen room at the map's end (x 8000-8640 since
  * forest-1-spider grew by 480 px), seventh in the Rooms list. A falling stone (column x 8112) over the approach; two one-way steps
  * (x 8176 y 272, x 8240 y 240) lead onto a block (x 8288-8432, top y 208); the exit is on a shelf above it (x 8288-8384, top y 96),
- * reached only by a running lift (x 8384-8416, its top between y 96 and 160, so its underside clears the spider's leap and the
- * snail). The snail patrols the block top (x 8336-8352) left of the lift. The spider lives on the floor right of the block (x
+ * reached only by a running lift (x 8384-8416, its top between y 72 and 144, so its underside clears the spider's leap and the
+ * snail; 8 px higher at the top since D166, so that waiting under it is still punished at every pause). The snail patrols the block top (x 8336-8352) left of the lift. The spider lives on the floor right of the block (x
  * 8432-8512), climbs the block's right face (x 8432, 112 px) and comes along its top (x 8352-8432). Its pounce on the top reaches
  * x 8304 at most, so the block's left 16 px are out of its reach. Y grows downward. Scripted hero at 60 frames per second.
  */
@@ -31,23 +31,23 @@ class Forest1ClimbTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-climb";
     private static final float ROOM_X = 8000, ROOM_END = 8640, START_X = 8032, FACE_X = 8432, BLOCK_X = 8288, BLOCK_TOP = 192, FLOOR = 304;
-    private static final float VIEW_W = 640, SHELF_TOP = 80, LIFT_X = 8384, LIFT_BOTTOM = 144, EXIT_X = 8304, STONE_X = 8112, SNAIL_X = 8336;
+    private static final float VIEW_W = 640, SHELF_TOP = 80, LIFT_X = 8384, LIFT_TOP = 72, LIFT_BOTTOM = 144, EXIT_X = 8304, STONE_X = 8112, SNAIL_X = 8336;
     /** Where the scripted hero waits on the block: under the lift, at the block's left end (out of its reach), and in its reach to bait it. */
     private static final float UNDER_LIFT = 8392, LEFT_END = 8289, BAIT_SPOT = 8320;
     /** Pinned (scripted, 60 fps, pause 0 on the top step). */
-    static final float BAIT_S = 13.33f, FIREBALL_S = 10.77f, NO_SPIDER_S = 10.77f;
-    /** The fireball route at each of {@link #PAUSES}, in frames: a late start on the step can meet the snail and miss a lift. */
-    static final int[] FIREBALL_FRAMES = {645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645, 645,
-        645, 645, 645, 645, 645, 645, 645, 645, 799, 799, 799};
+    static final float BAIT_S = 11.78f, FIREBALL_S = 8.88f, NO_SPIDER_S = 8.88f;
+    /** The fireball route at each of {@link #PAUSES}, in frames: since D166 the hero waits for the same lift at every pause. */
+    static final int[] FIREBALL_FRAMES = {533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533,
+        533, 533, 533, 533, 533, 533, 533, 533, 533, 533, 533};
     /** The deaths, in frames from the entrance, at each of {@link #PAUSES}: waiting under the lift, and walking to it once it holds the block top. */
-    static final int[] UNDER_LIFT_DEATH_FRAMES = {320, 321, 325, 329, 333, 337, 337, 337, 337, 337, 337, 338, 342, 346, 350, 354, 357, 359,
-        361, 363, 366, 369, 373, 377, 381, 385, 388, 390, 392, 395, 398};
-    static final int[] WALK_IN_DEATH_FRAMES = {320, 321, 325, 329, 333, 337, 337, 337, 337, 337, 337, 338, 342, 346, 350, 391, 393, 393,
-        394, 394, 395, 395, 397, 398, 399, 399, 398, 397, 396, 395, 398};
+    static final int[] UNDER_LIFT_DEATH_FRAMES = {320, 324, 328, 332, 336, 337, 338, 338, 338, 337, 339, 343, 347, 351, 355, 357, 357, 358,
+        360, 363, 366, 370, 374, 378, 382, 385, 388, 390, 393, 396, 400};
+    static final int[] WALK_IN_DEATH_FRAMES = {320, 324, 328, 332, 336, 337, 338, 338, 338, 337, 339, 343, 347, 351, 355, 357, 357, 358,
+        360, 363, 542, 542, 542, 542, 542, 542, 542, 542, 542, 542, 542};
     /** The latest death over the pauses on the top step: the room's retry cost. */
-    static final float RETRY_COST_S = 6.65f;
+    static final float RETRY_COST_S = 9.03f;
     /** The snail's death (a hero who stands at the block's left end on its line) and the stone's (one who stops under it), pause 0. */
-    static final float GOB_DEATH_S = 4.73f, STONE_DEATH_S = 1.98f;
+    static final float GOB_DEATH_S = 4.72f, STONE_DEATH_S = 1.87f;
     private static final float TOLERANCE = 6 * STEP;
     /** Every pause on the second step from 0 to 2 s, 4 frames apart. */
     private static final int[] PAUSES = java.util.stream.IntStream.rangeClosed(0, 30).map(i -> 4 * i).toArray();
@@ -278,7 +278,7 @@ class Forest1ClimbTest {
         Rectangle body = s.hitboxBounds(), liftBox = new Rectangle();
         assertTrue(body.x + body.width > LIFT_X && body.x < LIFT_X + 32, "it waits under the lift's column: " + body);
         float x = s.position.x, y = s.position.y, lowestUnderside = 0, highestTop = Float.MAX_VALUE;
-        int cycle = (int) Math.ceil(2 * 2 * (LIFT_BOTTOM - SHELF_TOP) / 50f / STEP);   // up and down at 50 px/s, twice
+        int cycle = (int) Math.ceil(2 * 2 * (LIFT_BOTTOM - LIFT_TOP) / 50f / STEP);   // up and down at 50 px/s, twice
         for (int i = 0; i < cycle; i++) {
             l.update(STEP);
             assertSame(lift, l.player.currentEscalator(), "the hero rides throughout");
@@ -293,7 +293,7 @@ class Forest1ClimbTest {
             highestTop = Math.min(highestTop, lift.getY());
             assertFalse(l.player.isGotHit());
         }
-        assertEquals(SHELF_TOP, highestTop, 0.5f, "the lift ran its whole travel: up to the shelf");
+        assertEquals(LIFT_TOP, highestTop, 1f, "the lift ran its whole travel: up past the shelf");
         assertEquals(LIFT_BOTTOM + 16, lowestUnderside, 0.5f, "and down to its lowest stop");
         assertTrue(lowestUnderside <= s.hitboxBounds().y, "the lift's lowest underside (y " + lowestUnderside + ") stays above its body (y " + s.hitboxBounds().y + ")");
     }

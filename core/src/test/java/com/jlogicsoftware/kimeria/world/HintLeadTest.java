@@ -151,7 +151,7 @@ class HintLeadTest {
             Rectangle b = level.player.hitboxBounds();
             float r = b.x + b.width;
             held.clear(); held.add(Input.Keys.D);
-            if (level.player.isOnGround() && r >= 896 - 32 && r < 896 - 8) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+            if (level.player.isOnGround() && r >= 1040 - 32 && r < 1040 - 8) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
         };
     }
 
@@ -175,7 +175,7 @@ class HintLeadTest {
             .map(com.jlogicsoftware.kimeria.entity.items.Wall.class::cast).findFirst().orElseThrow().performAction();
         Lead lead = walk(level, Msg.HINT_WALL_PASS.t(Language.ENGLISH), 1.0f, () -> {
             Rectangle b = level.player.hitboxBounds();
-            return b.x + b.width >= 2096 - 2;
+            return b.x + b.width >= 2464 - 2;
         });
         assertTrue(lead.fullBefore >= .9f, "Wall message fully visible for at least 1 s before the body reaches the wall: " + lead.fullBefore);
         assertTrue(lead.longestGapAfter <= .7f, "and it stays up while the hero passes under the wall: " + lead.longestGapAfter);
@@ -200,7 +200,7 @@ class HintLeadTest {
         Level level = room(3);
         Lead lead = walk(level, Msg.HINT_PLATFORM_RIDE.t(Language.ENGLISH), 1.0f, () -> {
             Rectangle b = level.player.hitboxBounds();
-            return b.x + b.width >= 2880 - 2;
+            return b.x + b.width >= 3408 - 2;
         });
         assertTrue(lead.fullBefore >= .9f, "Platform message fully visible for at least 1 s before the body reaches the platform: " + lead.fullBefore);
         assertTrue(lead.longestGapAfter <= .7f, "and it stays up while the hero jumps on: " + lead.longestGapAfter);
@@ -211,7 +211,7 @@ class HintLeadTest {
         return () -> {
             Rectangle b = level.player.hitboxBounds();
             float r = b.x + b.width;
-            boolean jump = level.player.isOnGround() && ((r >= 4030 && r < 4040) || (r >= 4126 && r < 4146));
+            boolean jump = level.player.isOnGround() && ((r >= 4718 && r < 4728) || (r >= 4838 && r < 4858));
             held.clear(); held.add(Input.Keys.D);
             if (jump) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
         };
@@ -222,7 +222,7 @@ class HintLeadTest {
         Level level = room(5);
         Lead lead = walk(level, Msg.HINT_TRAP_PLATFORM.t(Language.ENGLISH), 0.5f, () -> {
             Rectangle b = level.player.hitboxBounds();
-            return b.x + b.width >= 4032;
+            return b.x + b.width >= 4720;
         }, trapsDriver(level));
         assertTrue(lead.fullBefore >= .9f, "Platform message fully visible for at least 1 s before the pit: " + lead.fullBefore);
     }
@@ -232,7 +232,7 @@ class HintLeadTest {
         Level level = room(5);
         Lead lead = walk(level, Msg.HINT_TRAP_STUMP.t(Language.ENGLISH), 1.5f, () -> {
             Rectangle b = level.player.hitboxBounds();
-            return b.x + b.width >= 4352 + 3;
+            return b.x + b.width >= 5072 + 3;
         }, trapsDriver(level));
         assertTrue(lead.fullBefore >= .9f, "Bomb message fully visible for at least 1 s before the bomb is touched: " + lead.fullBefore);
         assertTrue(lead.longestGapAfter <= .7f, "and it stays up while the hero runs clear: " + lead.longestGapAfter);
@@ -285,8 +285,8 @@ class HintLeadTest {
 
     /** #235 review: the trap's own text is still the one on the zone while the hero crosses the trap's whole column, so the next text never swaps in mid-crossing. */
     @Test void eachTrapHintStaysTheZoneTextAcrossTheTrapsWholeColumn() {
-        Object[][] cases = {{1, Msg.HINT_LADDER_ROOT, 832f, 912f}, {2, Msg.HINT_WALL_BRANCH, 1728f, 1776f},
-            {3, Msg.HINT_PLATFORM_STONE, 2512f, 2560f}, {4, Msg.HINT_STONE_STUMP, 3488f, 3504f}};
+        Object[][] cases = {{1, Msg.HINT_LADDER_ROOT, 960f, 1056f}, {2, Msg.HINT_WALL_BRANCH, 1984f, 2032f},
+            {3, Msg.HINT_PLATFORM_STONE, 2928f, 2976f}, {4, Msg.HINT_STONE_STUMP, 4112f, 4128f}};
         for (Object[] c : cases) {
             Level level = room((Integer) c[0]);
             for (float x = (Float) c[2]; x <= (Float) c[3]; x += 4) {

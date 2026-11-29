@@ -27,7 +27,7 @@ class Forest1ShelfSpiderTest {
     /** The drop box: 8 px of fang column under the thread (D103). */
     private static final float BOX_LEFT = 1635, BOX_RIGHT = 1643;
     /** Pinned (scripted, 60 fps): a hero who stops under the lip is bitten this long after the entrance; the room's other deaths are Forest1RouteTest's. */
-    static final float DEATH_S = 3.40f;
+    static final float DEATH_S = 3.53f;
     private static final float TOLERANCE = 6 * STEP;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -58,7 +58,7 @@ class Forest1ShelfSpiderTest {
         Spider.Route r = s.route();
         assertEquals(1, r.legs(), "one floor, the slab: no wall here (one new ability per room, D103)");
         assertEquals(SLAB_TOP, r.line(0), 0.01f);
-        assertEquals(SLAB_X - 2, r.lo(0), 0.01f);
+        assertEquals(SLAB_X + 22, r.lo(0), 0.01f); // the slab leg is 56 px (80 until D166), so it is back at the lip before the faster walker
         assertEquals(LIP_X - 22, r.hi(0), 0.01f);
         assertTrue(r.hasThread(0) && !r.hasThread(1), "the thread is at the route's start");
         assertEquals(THREAD_X, r.threadX(0), 0.01f);

@@ -346,7 +346,7 @@ class MosquitoSwarmTest {
         tap(level, Input.Keys.K);
         until(level, () -> harness.sounds.contains("mosquito_scatter"), 3);   // the blade reaches it
         int frames = until(level, () -> !alive(level), 60);
-        assertEquals(.88f, frames * STEP, .06f);   // D164: the blade reaches 22 px ahead (0.68 s with 17)
+        assertEquals(.88f, frames * STEP, .06f);   // D166: the blade reaches 22 px ahead (0.68 s with 17)
         assertFalse(s.isDefeated());
     }
 

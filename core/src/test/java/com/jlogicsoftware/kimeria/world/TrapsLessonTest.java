@@ -96,8 +96,8 @@ class TrapsLessonTest {
         pressed.clear();
     }
 
-    private static final float ROOM_X = 3792, LIP = 4032, PIT_END = 4176, PLAT_X = 4096, PLAT_END = 4128, ROOM_RIGHT = 4512;
-    private static final float STUMP_X = 4352, BLAST_LEFT = 4328, BLAST_RIGHT = 4392, CHECKPOINT_X = 4464;
+    private static final float ROOM_X = 4432, LIP = 4720, PIT_END = 4896, PLAT_X = 4808, PLAT_END = 4840, ROOM_RIGHT = 5232;
+    private static final float STUMP_X = 5072, BLAST_LEFT = 5048, BLAST_RIGHT = 5112, CHECKPOINT_X = 5184;
     private static final float WARNING = TrapWarnings.FALLING_PLATFORM_SECONDS, FUSE = TrapWarnings.DEFAULT_WARNING_SECONDS;
 
     /** A level whose hero stands in the traps room (index 5) at its safe entrance. */
@@ -183,8 +183,8 @@ class TrapsLessonTest {
         Rectangle pit = new Rectangle(LIP + 1, 304, PIT_END - LIP - 2, 48);
         for (var block : level.collisionBlocks) if (!block.isEscalator())
             assertFalse(pit.overlaps(new Rectangle(block.getX(), block.getY(), block.getWidth(), block.getHeight())), "a floor in the pit");
-        assertEquals(720, level.currentRoomBounds().width, "the room is 720 px");
-        assertEquals(ROOM_X + 720, ROOM_RIGHT);
+        assertEquals(800, level.currentRoomBounds().width, "the room is 800 px");
+        assertEquals(ROOM_X + 800, ROOM_RIGHT);
     }
 
     @Test void theMasteredRouteWalksThroughTheLitStumpAndReachesTheEndWithoutAHit() {
@@ -267,7 +267,25 @@ class TrapsLessonTest {
                 step(level, true, level.player.isOnGround() && bodyRight(level) >= LIP - 1);
                 if (bodyLeft(level) >= PIT_END && level.player.isOnGround()) crossed = true;
             }
-            assertFalse(crossed, "crossed the 144 px pit by a jump alone from x=" + x);
+            assertFalse(crossed, "crossed the 176 px pit by a jump alone from x=" + x);
+        }
+    }
+
+    /**
+     * D166: the longest jump runs off the lip and jumps late, inside the coyote time. With the platform gone, no jump frame, early or
+     * late, from any run-up carries the hero over the pit: the log route is required.
+     */
+    @Test void noRunningOrCoyoteJumpCrossesThePitWithoutThePlatform() {
+        for (float x = LIP - 60; x <= LIP; x += 4) {
+            for (int jumpFrame = 0; jumpFrame <= 48; jumpFrame++) {
+                Level level = freshRoom();
+                level.fallingPlatforms.clear();
+                place(level, x);
+                for (int i = 0; i < 60 * 3 && alive(level); i++) {
+                    step(level, true, i == jumpFrame);
+                    assertFalse(level.player.isOnGround() && bodyRight(level) > PIT_END, "crossed from x=" + x + " jumping at frame " + jumpFrame);
+                }
+            }
         }
     }
 

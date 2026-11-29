@@ -277,7 +277,7 @@ class BossSpecialsTest {
         assertEquals(3, attacks().rocksLaunched());
         float last = attacks().rockBounds(2).x + 8;
         assertEquals(2740, last, .01f, "the hero has not moved: all three share a column");
-        place(last - 16, FLOOR); // the 16 px rock and the 14 px body clear each other from 15 px (D164)
+        place(last - 16, FLOOR); // the 16 px rock and the 14 px body clear each other from 15 px (D166)
         framesWhile(boss::isSpecial, 300);
         assertFalse(hit());
     }

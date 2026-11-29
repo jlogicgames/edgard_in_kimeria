@@ -43,7 +43,7 @@ class OneWayPlatformTest {
         assertEquals(-80f, body.velocity.x);
     }
 
-    /** D164: a fall longer than the platform is thick (19 px against 16 at the hero's top speed in a 0.05 s frame) still lands. */
+    /** D166: a fall longer than the platform is thick (19 px against 16 at the hero's top speed in a 0.05 s frame) still lands. */
     @Test
     void aFallLongerThanThePlatformIsThickStillLandsOnIt() {
         var platform = CollisionBlock.platform(240, 272, 32, 16);

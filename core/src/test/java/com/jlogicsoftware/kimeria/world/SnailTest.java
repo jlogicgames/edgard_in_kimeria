@@ -178,7 +178,8 @@ class SnailTest {
             assertEquals(FLOOR - Snail.GOB_HEIGHT, s.gobY(), .01f, "at shin height");
             float x = s.gobX();
             frame(level);
-            assertEquals(Snail.GOB_SPEED * STEP, x - s.gobX(), .01f, "straight and level at 120 px/s");
+            assertEquals(Snail.GOB_SPEED * STEP, x - s.gobX(), .01f, "straight and level at 155 px/s");
+            assertTrue(Snail.GOB_SPEED > com.jlogicsoftware.kimeria.entity.player.Player.MOVE_SPEED, "faster than the hero runs: never outrun (D106, D166)");
             until(level, () -> !alive(level), 60);
             assertTrue(harness.sounds.contains("snail_splat"), "it splats on the hero");
             assertFalse(s.gobActive());

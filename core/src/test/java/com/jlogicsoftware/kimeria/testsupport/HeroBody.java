@@ -3,7 +3,7 @@ package com.jlogicsoftware.kimeria.testsupport;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 
 /**
- * Where the hero's body is inside his 48x48 box (D164), for tests that place him by an edge or build a body rectangle. All of
+ * Where the hero's body is inside his 48x48 box (D166), for tests that place him by an edge or build a body rectangle. All of
  * it is read from {@link Player}, so a test keeps no copy of the numbers. World Y grows downward.
  */
 public final class HeroBody {

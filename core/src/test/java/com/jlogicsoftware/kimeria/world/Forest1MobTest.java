@@ -43,7 +43,7 @@ class Forest1MobTest {
     private RedMob mob(Level l) { return l.objects.stream().filter(RedMob.class::isInstance).map(RedMob.class::cast).findFirst().orElse(null); }
     private FireballRefill refill(Level l) { return l.objects.stream().filter(FireballRefill.class::isInstance).map(FireballRefill.class::cast).findFirst().orElse(null); }
     /** Take-off x (hero frame position) for the log (x 3728-3760) and for the stump (x 4112); the mastered route jumps both (D105). */
-    private static final float[] JUMPS = {3680, 4050};
+    private static final float[] JUMPS = {3660, 4050};
     private int nextJump;
     private void jumpAt(Level l) {
         if (nextJump < JUMPS.length && l.player.position.x >= JUMPS[nextJump] && l.player.isOnGround()) { held.add(Input.Keys.J); nextJump++; }
@@ -60,15 +60,15 @@ class Forest1MobTest {
         }
         return -1;
     }
-    /** The card's retry costs: standing on the log inside the whip's reach (2.5 to 2.7 s), and standing beside the stump when it blows (6.17 s). */
+    /** The card's retry costs: standing on the log inside the whip's reach (2.1 to 2.3 s), and standing beside the stump when it blows (4.95 s). */
     @Test void theRetryCostsTheCardStates() {
-        assertEquals(2.65f, standAt(3730), 0.1f, "on the log, inside the whip");
-        assertEquals(2.47f, standAt(3745), 0.1f, "on the log, nearer the mob");
-        assertEquals(6.17f, standAt(4100), 0.1f, "beside the stump when it blows");
+        assertEquals(2.25f, standAt(3730), 0.1f, "on the log, inside the whip");
+        assertEquals(2.07f, standAt(3745), 0.1f, "on the log, nearer the mob");
+        assertEquals(4.95f, standAt(4100), 0.1f, "beside the stump when it blows");
         assertEquals(-1f, standAt(3700), 0.0f, "short of the log nothing reaches him");
     }
-    /** The card's "same 6.75 s for a hero who never swings": he jumps the log and the stump and is never hit. */
-    @Test void aHeroWhoNeverSwingsStillReachesTheExitIn675Seconds() {
+    /** The card's "same 5.23 s for a hero who never swings": he jumps the log and the stump and is never hit. */
+    @Test void aHeroWhoNeverSwingsStillReachesTheExitInTheMasteredTime() {
         Level l = room(0);
         nextJump = 0;
         int f = 0;
@@ -80,7 +80,23 @@ class Forest1MobTest {
             assertFalse(l.player.isGotHit(), "never hit at " + f * STEP + " s");
         }
         assertTrue(l.atRoomExit());
-        assertEquals(6.75f, f * STEP, 0.1f);
+        assertEquals(5.23f, f * STEP, 0.1f);
+    }
+    /** The log is cover only (#375): from any spot on the floor short of it the sword stops short of the mob held at its far face, so the hero must go over it. */
+    @Test void fromTheFloorShortOfTheLogTheSwordNeverReachesTheMob() {
+        for (float stopX = 3640; stopX <= 3694; stopX += 2) {
+            Level l = room(0);
+            for (int f = 0; f < 60 * 8; f++) {
+                held.clear(); pressed.clear();
+                if (l.player.position.x < stopX) held.add(Input.Keys.D);
+                else if (f % 30 == 0) pressed.add(Input.Keys.K);
+                l.update(STEP);
+            }
+            Rectangle me = l.player.hitboxBounds();
+            assertTrue(me.x + me.width <= 3728, "short of the log at " + stopX);
+            assertFalse(l.player.isGotHit(), "the whip does not reach him at " + stopX);
+            assertFalse(mob(l).isDefeated(), "the sword reached the mob from cover at " + stopX);
+        }
     }
     private float centerX(Level l) { Rectangle b = l.player.hitboxBounds(); return b.x + b.width / 2; }
 

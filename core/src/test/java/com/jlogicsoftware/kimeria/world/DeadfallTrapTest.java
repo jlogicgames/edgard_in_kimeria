@@ -25,13 +25,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The trip-line deadfall (#363, D88) and its teaching room {@code forest-1-deadfall} (room 2 of forest-1, x 4960-5600).
- * World Y grows downward: the floor's top is y 320, the rope knot P is at (5232, 252), 68 px above it; the log swings
- * left, at a hero coming from the entrance; the trip vine's box is x 5112-5128, y 315-320.
+ * World Y grows downward: the floor's top is y 304, the rope knot P is at (5232, 230), 74 px above it; the log swings
+ * left, at a hero coming from the entrance; the trip vine's box is x 5092-5108, y 299-304.
  */
 class DeadfallTrapTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float ROOM_X = 4960, ROOM_END = 5600, START_X = 4992, EXIT_X = 5536, FLOOR = 304;
-    private static final float P_X = 5232, P_Y = 236, VINE_LEFT = 5112, VINE_RIGHT = 5128;
+    private static final float P_X = 5232, P_Y = 230, VINE_LEFT = 5092, VINE_RIGHT = 5108;
     /** Player hitbox offset and size (Player.hitbox): body left = position.x + 18, body bottom = position.y + 48. */
     private static final float BODY_OFFSET_X = HeroBody.LEFT, BODY_W = HeroBody.W, BODY_H = HeroBody.H, BODY_BOTTOM = 48, VIEW_W = 640;
     private static final float HEAD = FLOOR - BODY_H;
@@ -93,7 +93,7 @@ class DeadfallTrapTest {
         assertEquals(DeadfallTrap.Phase.TIED, t.phase());
         assertEquals(P_X, t.pivotX(), 0.01f);
         assertEquals(P_Y, t.pivotY(), 0.01f);
-        assertEquals(FLOOR, t.floor(), 0.01f, "the floor line is 68 px under the knots");
+        assertEquals(FLOOR, t.floor(), 0.01f, "the floor line is 74 px under the knots");
         assertEquals(new Rectangle(VINE_LEFT, FLOOR - 5, 16, 5), t.vineBox());
         assertEquals(-1f, t.toward(), "swing=left: the log comes at a hero from the entrance");
         l.enterNextRoom(player());
@@ -244,7 +244,7 @@ class DeadfallTrapTest {
     }
 
     /** The mastered route, jumping the vine, from the entrance to the exit: the room card's beat time (D105). */
-    static final float MASTERED_S = 5.85f;
+    static final float MASTERED_S = 4.67f;
 
     @Test void jumpingTheVineFiresNothingAndReachesTheExitFromAWideTakeOffWindow() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
@@ -279,15 +279,15 @@ class DeadfallTrapTest {
         return -1;
     }
 
-    /** The card's retry costs: standing under the stone is 5.18 s, walking on past the mob without a swing 4.4 s, walking into the swing 2.00 s. */
+    /** The card's retry costs: standing under the stone is 4.35 s, walking on past the mob without a swing 3.43 s, walking into the swing 1.62 s. */
     @Test void theRetryCostsTheCardStates() throws Exception {
-        assertEquals(5.18f, swordlessDeath(5380), 0.1f, "standing under the stone");
-        assertEquals(4.42f, swordlessDeath(Float.MAX_VALUE), 0.1f, "walking on past the mob without a swing");
+        assertEquals(4.35f, swordlessDeath(5380), 0.1f, "standing under the stone");
+        assertEquals(3.43f, swordlessDeath(Float.MAX_VALUE), 0.1f, "walking on past the mob without a swing");
         Level l = room();
         int f = 0;
         while (alive(l) && !l.atRoomExit() && f++ < 60 * 20) step(l, true, false);
         assertFalse(alive(l));
-        assertEquals(2.00f, f * STEP, 0.1f, "walking into the swing");
+        assertEquals(1.62f, f * STEP, 0.1f, "walking into the swing");
     }
 
     @Test void aWalkerWhoTripsTheVineAndKeepsGoingIsHitWithEitherWarning() throws Exception {
@@ -299,7 +299,7 @@ class DeadfallTrapTest {
             assertFalse(alive(l), "walking straight through is a hit, longer=" + longer);
             assertEquals(DeadfallTrap.Phase.SWING, trap(l).phase(), "the swinging log is what hit him");
             assertTrue(trap(l).swingTime() > 0.15f && trap(l).swingTime() < 0.35f, "hit in the body-height window: " + trap(l).swingTime());
-            assertEquals(longer ? 2.32f : 2.00f, f * STEP, 0.1f, "the card's walk-in death, longer=" + longer);
+            assertEquals(longer ? 1.92f : 1.62f, f * STEP, 0.1f, "the card's walk-in death, longer=" + longer);
             System.out.printf(java.util.Locale.ROOT, "deadfall walk-in death %.2f s after the entrance, %.2f s into the swing (longer=%s)%n",
                 f * STEP, trap(l).swingTime(), longer);
         }
@@ -330,7 +330,7 @@ class DeadfallTrapTest {
                 assertEquals(DeadfallTrap.Phase.CAUGHT, trap(l).phase());
                 if (react == 0) {
                     System.out.printf(java.util.Locale.ROOT, "deadfall trip-and-stop route %.2f s (longer=%s)%n", frames * STEP, longer);
-                    assertEquals(longer ? 7.57f : 7.15f, frames * STEP, 0.1f, "the card's trip-and-stop route, longer=" + longer);
+                    assertEquals(longer ? 6.37f : 5.97f, frames * STEP, 0.1f, "the card's trip-and-stop route, longer=" + longer);
                 }
             }
         }
@@ -358,7 +358,7 @@ class DeadfallTrapTest {
         DeadfallTrap t = new DeadfallTrap(h.assets(), h.game().trapWarnings(), x, y, true, () -> null, () -> { }, quiet());
         float p = x + DeadfallTrap.BOUGH_WIDTH - DeadfallTrap.PIVOT_X;
         assertEquals(p, t.pivotX(), 0f);
-        assertEquals(new Rectangle(p + 104, t.floor() - 5, 16, 5), t.vineBox());
+        assertEquals(new Rectangle(p + DeadfallTrap.VINE_NEAR, t.floor() - 5, 16, 5), t.vineBox());
         Rectangle tied = t.logBoxAt(DeadfallTrap.TIED_DEGREES, new Rectangle());
         assertTrue(tied.x + tied.width < p, "tied on the left, the far side for a hero coming from the right");
         assertEquals(p + DeadfallTrap.SNAG_REACH, t.snagX(), 0f);
@@ -401,7 +401,7 @@ class DeadfallTrapTest {
     }
 
     @Test void theLoadCheckRefusesABadSizeSwingFloorObstacleOrStandingPlace() {
-        TiledObject ok = obj("Deadfall", 288, 243, 112, 24); // P.x 336, floor 320
+        TiledObject ok = obj("Deadfall", 288, 237, 112, 24); // P.x 336, floor 320; the vine is x 196-212
         List<TiledObject> floor = new ArrayList<>(List.of(obj("", 0, 320, 640, 48)));
         Map<String, Rectangle> standing = new LinkedHashMap<>();
         standing.put("entrance", new Rectangle(50, 298, BODY_W, BODY_H));
@@ -421,7 +421,7 @@ class DeadfallTrapTest {
         List<TiledObject> low = new ArrayList<>(floor); low.add(obj("", 180, 240, 48, 16));
         assertTrue(problem(ok, low, standing).contains("free height"), "a low ceiling over the vine");
         Map<String, Rectangle> onVine = new LinkedHashMap<>(standing);
-        onVine.put("entrance", new Rectangle(220, 298, BODY_W, BODY_H));
+        onVine.put("entrance", new Rectangle(200, 292, BODY_W, BODY_H));
         assertTrue(problem(ok, floor, onVine).contains("trip vine under the room entrance"));
         Map<String, Rectangle> exitInBand = new LinkedHashMap<>(standing);
         exitInBand.put("exit", new Rectangle(330, 272, 32, 48));

@@ -139,7 +139,7 @@ class Forest1BrambleTest {
     }
 
     /** The mastered route from a fresh start: the room card's beat time (D105). */
-    static final float MASTERED_S = 9.47f;
+    static final float MASTERED_S = 9.02f;
 
     @Test void theMasteredRouteAndItsTimes() {
         float plain = solve(room()) * STEP;
@@ -167,7 +167,7 @@ class Forest1BrambleTest {
     }
 
     /** The retry cost on the card: a blind climb from a fresh start is caught this long after the entrance. */
-    static final float BLIND_CLIMB_DEATH_S = 5.42f;
+    static final float BLIND_CLIMB_DEATH_S = 5.15f;
 
     @Test void aDeathAtTheLadderTopRetriesTheRoomFromItsEntrance() {
         Level level = room();

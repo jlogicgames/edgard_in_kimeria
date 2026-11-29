@@ -77,8 +77,8 @@ class ForestHollowTest {
         assertEquals(new Vector2(5408, 282), swarms.get(0).position, "its bottom 4 px over the floor");
         assertEquals(5488, swarms.get(0).rangePos(), 0);
         assertTrue(swarms.get(1).isVertical);
-        assertEquals(234, swarms.get(1).rangeNeg(), 0, "its bottom 52 px up");
-        assertEquals(282, swarms.get(1).rangePos(), 0, "and 4 px up");
+        assertEquals(228, swarms.get(1).rangeNeg(), 0, "its bottom 58 px up");
+        assertEquals(276, swarms.get(1).rangePos(), 0, "and 10 px up");
         assertEquals(new Vector2(5248, 256), level.player.position);
     }
 
@@ -93,8 +93,8 @@ class ForestHollowTest {
                 longest = Math.max(longest, seconds);
             }
             System.out.printf(java.util.Locale.ROOT, "HOLLOW route over start delays (assist %b): %.2f to %.2f s%n", longer, shortest, longest);
-            assertEquals(6.43f, shortest, .1f, "the shortest start");
-            assertEquals(13.35f, longest, .1f, "the longest wait");
+            assertEquals(4.98f, shortest, .1f, "the shortest start");
+            assertEquals(11.65f, longest, .1f, "the longest wait");
         }
         setLonger(false);
     }
@@ -125,8 +125,8 @@ class ForestHollowTest {
     @Test void theJumpOverTheLowSwarmHasAWideWindowCloseToItsLine() {
         int near = takeOffFrames(5390), farther = takeOffFrames(5372);
         System.out.printf("HOLLOW take-off frames of %d: %d at 18 px short of the line, %d at 36 px%n", LOW_PERIOD, near, farther);
-        assertEquals(162, near, 8);
-        assertEquals(78, farther, 8);
+        assertEquals(271, near, 8);
+        assertEquals(184, farther, 8);
     }
 
     /** The camera at the first meeting's pocket does not show the second swarm: one new thing at a time (D105). */
@@ -213,8 +213,8 @@ class ForestHollowTest {
         float low = blindWalk(false);
         float thorn = blindWalk(true);
         System.out.printf(java.util.Locale.ROOT, "HOLLOW deaths: low swarm %.2f s, thorn root %.2f s%n", low, thorn);
-        assertEquals(1.80f, low, .1f);
-        assertEquals(3.73f, thorn, .1f);
+        assertEquals(1.28f, low, .1f);
+        assertEquals(2.93f, thorn, .1f);
     }
 
     /**

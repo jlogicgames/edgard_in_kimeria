@@ -41,6 +41,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class LeverLessonTest {
     private static final float STEP = 1f / 60f;
+    /** The lever room's two-piece ledge (D127). */
+    private static final float LEDGE_TOP = 144;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
     private TouchControls touch;
@@ -206,7 +208,7 @@ class LeverLessonTest {
         Set<String> messages = new HashSet<>();
         for (int pass = 0; pass < 2; pass++) {
             for (boolean lit : new boolean[]{false, true}) {
-                for (float x = 24; x < 544; x += 8) {
+                for (float x = 24; x < 624; x += 8) {
                     if (lift(level).isRunning() != lit) level.activateTrigger(level.triggers.get(0));
                     level.player.position.set(x, 272);
                     for (int i = 0; i < 3; i++) frame(level);
@@ -284,7 +286,7 @@ class LeverLessonTest {
         HintGeometry geometry = new HintGeometry();
         Vector2 zoneAnchor = new Vector2(), contextAnchor = new Vector2();
         int both = 0;
-        for (float x = 24; x < 544; x += 4) for (float y : new float[]{272, 272 - 77}) { // floor, top of a jump
+        for (float x = 24; x < 624; x += 4) for (float y : new float[]{272, 272 - 77}) { // floor, top of a jump
             level.player.position.set(x, y);
             for (int i = 0; i < 3; i++) frame(level);
             String zone = level.player.zoneHint(), context = level.player.contextHint();
@@ -326,6 +328,29 @@ class LeverLessonTest {
         assertTrue(level.player.contextHint().startsWith("W: "), "Up alone, no chord (D126): " + level.player.contextHint());
         operate(level);
         assertTrue(level.player.contextHint().contains(Msg.TURN_OFF.t(Language.ENGLISH)), level.player.contextHint());
+    }
+
+    /**
+     * D166: the 77 px jump now reaches the resting lift (64 px over the floor), which skips nothing (it gates no exit). The ledge
+     * over it, 160 px up, still needs the lever: with the lift at rest no run, jump or coyote jump from the floor, the step or the
+     * lift stands on it.
+     */
+    @Test void theLedgeStillNeedsTheRunningLift() {
+        boolean reachedTheLift = false;
+        for (float x = 360; x <= 636; x += 6) for (int key : new int[]{Input.Keys.D, Input.Keys.A}) for (int every : new int[]{9, 23, 37, 51}) {
+            Level level = freshLevel();
+            level.player.position.set(x - 24, 256);
+            for (int i = 0; i < 60 * 4; i++) {
+                held.clear(); held.add(key);
+                if (i % every == 0) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+                frame(level);
+                float feet = level.player.hitboxBounds().y + level.player.hitboxBounds().height;
+                reachedTheLift |= level.player.currentEscalator() == lift(level);
+                assertFalse(level.player.isOnGround() && feet <= LEDGE_TOP + 1,
+                    "stood on the ledge without the lever, from x=" + x + " at " + level.player.position);
+            }
+        }
+        assertTrue(reachedTheLift, "the sweep does stand on the resting lift");
     }
 
     @Test void masteredRouteTimeIsMeasured() {

@@ -102,8 +102,8 @@ COVER_ALPHA = 24
 # The game's camera follows a focus kept within a dead zone (Player.DEAD_ZONE_WIDTH_FACTOR 3 x the 14 px hitbox = 42 px)
 # around the box centre, so it lags his centre by up to 21 px while he walks; the check uses the centred camera, and
 # replaying the walk with the dead zone and the camera's chase changed the longest hidden run by at most 0.01 s.
-MOVE_SPEED = 129                        # px/s, Player.MOVE_SPEED (D164)
-HERO_FIGURE_W = 14                      # the hitbox width (Player.BODY_WIDTH, D164); the figure is HERO_H tall
+MOVE_SPEED = 129                        # px/s, Player.MOVE_SPEED (D166)
+HERO_FIGURE_W = 14                      # the hitbox width (Player.BODY_WIDTH, D166); the figure is HERO_H tall
 HERO_FIGURE_DX = 17                     # the figure's left edge, px right of the box x (the hitbox offsetX)
 HERO_CAMERA_DX = 24                     # the camera follows the box centre (Player.centerX: box x + 48 / 2)
 HIDDEN_ALPHA = 128

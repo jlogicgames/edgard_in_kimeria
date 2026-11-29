@@ -186,7 +186,7 @@ class SpiderTest {
         Level level = level();
         Spider s = committed(level);
         harness.held.add(Input.Keys.A);
-        settle(level, 60 * 2);   // at 129 px/s, 258 px: still on the fixture's floor (D164)
+        settle(level, 60 * 2);   // at 129 px/s, 258 px: still on the fixture's floor (D166)
         harness.held.clear();
         assertTrue(alive(level));
         assertNotEquals(Spider.State.WINDUP, s.state());

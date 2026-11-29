@@ -270,7 +270,7 @@ class FlyingBeetleTest {
         Level level = level();
         FlyingBeetle b = committed(level);
         until(level, () -> b.state() == FlyingBeetle.State.DIVE, LONG_LIMIT);
-        level.collisionBlocks.add(CollisionBlock.platform(180, 280, 140, 8)); // over the standing hero's head (292, D164)
+        level.collisionBlocks.add(CollisionBlock.platform(180, 280, 140, 8)); // over the standing hero's head (292, D166)
         float[] lowest = {0};
         until(level, () -> { if (!b.isRemoved()) lowest[0] = Math.max(lowest[0], b.centreY()); return b.isRemoved(); }, 60);
         assertTrue(lowest[0] < 280, "it never passes through: " + lowest[0]);

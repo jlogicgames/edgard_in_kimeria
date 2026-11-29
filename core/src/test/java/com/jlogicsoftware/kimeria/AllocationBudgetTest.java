@@ -1506,6 +1506,67 @@ class AllocationBudgetTest {
         assertWithinBudget("wolf landing read, jump bite, jump back and held lunge", WOLF_CEILING, bytes);
     }
 
+    private static final int BAY_CYCLE_FRAMES = 360, BAY_SEEN_FRAME = 5, BAY_STEPS = 40, BAY_KILL_FRAME = 340;
+    /** wolf-long's floor line and the height of the wolf's body. */
+    private static final float BAY_FLOOR = 320, BAY_BODY_HIGH = 18;
+    private static final float BAY_PERCH_AWAY = 120, BAY_PERCH_UP = 40, BAY_DROP_UP = 30, BAY_DROP_VX = 100, BAY_DROP_VY = 60, BAY_STOMP_VY = 200;
+
+    /**
+     * Wolves in turn at a perched hero (D165) in the real {@code Level} of wolf-long.tmx: each notices him, comes up and bays, steps
+     * after him as he moves along his perch, leaps at him as he comes down, is bounced off while it gathers (it locks the spot of
+     * his fall) and bites, then is killed at frame {@value #BAY_KILL_FRAME}. The hero's pose is set by hand. Update, render and
+     * {@code wolfFx} every frame.
+     */
+    @Test void wolfBayAndItsBiteThroughTheRealLevel() throws Exception {
+        Level level = harness.roomOf("wolf-long", 0);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        int cycles = (AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES) / BAY_CYCLE_FRAMES + 1;
+        Wolf[] wolves = new Wolf[cycles];
+        for (int k = 0; k < cycles; k++) {
+            wolves[k] = new Wolf(harness.assets(), harness.game(), 800, WOLF_Y, WOLF_W, WOLF_H, 20, 6);
+            wolves[k].setPlayer(level.player);
+            wolves[k].setLevel(level);
+        }
+        var previousFeet = com.jlogicsoftware.kimeria.entity.player.Player.class.getDeclaredField("previousFeetY");
+        previousFeet.setAccessible(true);
+        // Set once, outside the measured frames (reflection allocates): the hero is never updated here, so a drop on to the wolf's back counts as a stomp.
+        previousFeet.setFloat(level.player, BAY_FLOOR - BAY_BODY_HIGH - 1);
+        boolean[] seen = new boolean[Wolf.State.values().length], bounced = new boolean[cycles];
+        int[] bayed = new int[1], coil = new int[1], longestCoil = new int[1], stepped = new int[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int k = i / BAY_CYCLE_FRAMES, f = i % BAY_CYCLE_FRAMES;
+            Wolf wolf = wolves[k];
+            var hero = level.player;
+            if (f == 0) { bayed[0] = 0; coil[0] = 0; hero.position.set(WOLF_HERO_FAR_X, HERO_Y); hero.velocity().setZero(); hero.setOnGround(true); }
+            if (f == BAY_SEEN_FRAME) hero.position.set(wolf.centreX() - BAY_PERCH_AWAY - 23.5f, HERO_Y - BAY_PERCH_UP);
+            Wolf.State st = wolf.state();
+            if (st == Wolf.State.BAY && bayed[0] < BAY_STEPS) { hero.position.x += 1; bayed[0]++; }       // along his perch: it steps back
+            else if (st == Wolf.State.BAY && bayed[0] == BAY_STEPS) {                                       // he comes down off it
+                hero.position.y = HERO_Y - BAY_DROP_UP; hero.velocity().set(BAY_DROP_VX, BAY_DROP_VY); hero.setOnGround(false); bayed[0]++;
+            } else if (st == Wolf.State.POUNCE_COIL && !bounced[k]) {                                       // and bounces off its back
+                bounced[k] = true;
+                hero.position.set(wolf.centreX() - 23.5f, BAY_FLOOR - BAY_BODY_HIGH - 1 - 48);
+                hero.velocity().set(BAY_DROP_VX, BAY_STOMP_VY);
+                wolf.collidedWithActor(false);
+            } else if (st == Wolf.State.POUNCE) { hero.position.set(WOLF_HERO_FAR_X, HERO_Y); hero.velocity().setZero(); hero.setOnGround(true); }
+            if (f == BAY_KILL_FRAME) wolf.collidedWithActor(true);
+            if (!wolf.isRemoved()) {
+                float was = wolf.position.x;
+                wolf.update(STEP); wolf.render(batch); seen[wolf.state().ordinal()] = true;
+                if (wolf.state() == Wolf.State.BAY && wolf.position.x != was) stepped[0]++;
+                coil[0] = wolf.state() == Wolf.State.POUNCE_COIL ? coil[0] + 1 : 0;
+                longestCoil[0] = Math.max(longestCoil[0], coil[0]);
+            }
+            level.wolfFx().update(STEP);
+            level.wolfFx().render(batch);
+        });
+        for (Wolf.State state : new Wolf.State[]{Wolf.State.BAY, Wolf.State.POUNCE_COIL, Wolf.State.POUNCE, Wolf.State.BITE})
+            assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
+        assertTrue(stepped[0] > 0, "it must step after him while bayed");
+        assertTrue(longestCoil[0] * STEP > com.jlogicsoftware.kimeria.TrapWarnings.WOLF_POUNCE_SECONDS * 1.5f, "the bounce must lock the spot of his fall");
+        assertWithinBudget("wolf bay, steps, bite off the perch and its re-aim", WOLF_CEILING, bytes);
+    }
+
     private static final int LEAP_CYCLE_FRAMES = 300;
     private static final float LEAP_HERO_X = 650;
 
@@ -1797,7 +1858,7 @@ class AllocationBudgetTest {
         assertEquals(3, vines.size());
         boolean[] swayed = new boolean[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % BURST_CYCLE_FRAMES == 0) for (int v = 0; v < vines.size(); v++) vines.get(v).shake(2552, 1f);
+            if (i % BURST_CYCLE_FRAMES == 0) for (int v = 0; v < vines.size(); v++) vines.get(v).shake(2968, 1f);
             for (int v = 0; v < vines.size(); v++) { vines.get(v).update(STEP); vines.get(v).render(batch); }
             swayed[0] |= vines.get(0).swaying();
         });
@@ -2264,16 +2325,11 @@ class AllocationBudgetTest {
     /**
      * A whole menu frame (#464, {@code menuFrame}): measured 0.0 to 1.0 B/frame per screen in 3 runs (2026-11-27); the same scene on the
      * code before #464 measured 872 (loading) to 20,464 (About) B/frame. The same 8 B ceiling as the other isolated paths.
-     * One window in some runs on GraalVM CE 25 reads 15.5 to 17.6 B/frame on the About rules page (D159, 2026-11-28: 2 of
-     * 10 isolated runs, 2 of 6 class runs): in the JFR recording looked at, one burst under 1 ms (238 Strings and their byte arrays,
-     * 19,224 B) attributed to a line of the compiled frame lambda that only does integer arithmetic; {@code -Xint} measured
-     * 0.0 on every screen. Hence the median of {@value #MENU_WINDOWS} windows: a per-frame allocation shows in all of them.
      */
     static final double MENU_FRAME_CEILING = 8;
-    private static final int MENU_WINDOWS = 3;
     /** The menu scene's cursor: down the middle of the screen over every button row, a new row each frame. */
     private static final int MENU_CURSOR_X = 320, MENU_CURSOR_TOP = 40, MENU_CURSOR_STEP = 41, MENU_CURSOR_STEPS = 7;
-    private static final float THROW_X = 3328, THROW_Y = 300, THROW_VX = 220, THROW_VY = -110;
+    private static final float THROW_X = 3904, THROW_Y = 300, THROW_VX = 220, THROW_VY = -110;
     private static final int STONE_ROOM = 4, THROW_CYCLES = 30;
     private static final float REACH_SCAN = 40, REACH_SCAN_STEP = 2;
     /** The throw's extra over the same room with no throw, B/frame (#505): pick up, throw, fly, first step on the release frame. Measured 3.5 B/frame (median of 9 paired windows, 100 cycles, all threw; 2026-11-20); 16 leaves headroom for JIT variation, as for the fireball cast. The 3.5 B includes the harness's own {@code snapshot()} record (the scene's proof that it threw); the cost inside {@code stepNewThrows} (an index loop and a flag test) is the same with or without a throw, so it cancels in the pair and is guarded by {@code HOT_METHODS}. */
@@ -2935,18 +2991,15 @@ class AllocationBudgetTest {
                 Menu shown = menu;
                 String name = "menu frame " + screen[0] + (rules ? ", the rules page" : "");
                 hovers[0] = 0;
-                AllocationProbe.Frame frame = i -> {
+                double bytes = AllocationProbe.bytesPerFrame(i -> {
                     cursor.y = MENU_CURSOR_TOP + (i % MENU_CURSOR_STEPS) * MENU_CURSOR_STEP;
                     if (shown != null) shown.moveSelection(1);
                     overlay.beginFrame();
                     game.renderOverlay(batch, true);
                     overlay.topRight("60 FPS", 630, 4);
                     overlay.flushText(batch);
-                };
-                double[] bytes = new double[MENU_WINDOWS];
-                for (int w = 0; w < bytes.length; w++) bytes[w] = AllocationProbe.bytesPerFrame(frame);
-                java.util.Arrays.sort(bytes);
-                assertWithinBudget(name, MENU_FRAME_CEILING, bytes[bytes.length / 2]);
+                });
+                assertWithinBudget(name, MENU_FRAME_CEILING, bytes);
                 // The web start screen has one button and no hover blip; loading has no buttons.
                 if (shown != null && !screen[0].equals("WEB_START")) assertTrue(hovers[0] > 0, name + ": the cursor never reached a button");
                 assertEquals(cursor.y, viewport.unproject(unprojected.set(cursor.getX(), cursor.getY())).y, 0.5f, name + ": cursor mapping");

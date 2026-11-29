@@ -33,9 +33,9 @@ class HoneyFungusTest {
     private static final float HALF_PIXEL = .5f, TINY = .1f, GLOW_EPS = 1e-4f, MAX_GLOW_STEP = 0.01f;
     private static final int SETTLE_FRAMES = 3, SECONDS_FRAMES = 60, LONG_WAIT_FRAMES = 60 * 6;
     /** forest-0 (room 0 and room 2) and forest-2 (forest-canopy, room 6 since #645) as built: footprint x, zone sides. */
-    private static final float LEVER_X = 150, LEVER_ZONE = 40, WALL_X = 1804, WALL_ZONE_LEFT = 24, WALL_ZONE_RIGHT = 48, CANOPY_X = 1672;
+    private static final float LEVER_X = 150, LEVER_ZONE = 40, WALL_X = 2060, WALL_ZONE_LEFT = 24, WALL_ZONE_RIGHT = 48, CANOPY_X = 1672;
     /** The nearest other hazards in forest-canopy, from the map: the RedMob at 1472 patrols to 1472 + 16 + 48; the vine at 1896 (Bat 65 left the room under #500, D105). */
-    private static final float BRANCH_ZONE_RIGHT = 1776, CANOPY_MOB_PATROL_RIGHT = 1536, CANOPY_VINE_X = 1896;
+    private static final float BRANCH_ZONE_RIGHT = 2032, CANOPY_MOB_PATROL_RIGHT = 1536, CANOPY_VINE_X = 1896;
     private static final float CANOPY_START_RIGHT = 1625, CANOPY_PASSED_LEFT = 1705, NO_JUMP_GAP = -1000;
     private static final int CANOPY_ROOM = 7; // after entry, walls, fissure, glade, roost, hollow and ridge (#366, #331, #330, #645, #525)
     private static final float CANOPY_ENTRANCE_X = 1344;

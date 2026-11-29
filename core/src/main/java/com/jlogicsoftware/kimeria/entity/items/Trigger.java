@@ -8,6 +8,8 @@ public class Trigger extends Entity {
     public final int id;
     /** Tiled property {@code throwActivated}: a thrown carryable that touches this trigger operates it (D39). */
     public boolean throwActivated;
+    /** Tiled property {@code throwReach}: px past each side of this trigger where a thrown carryable already hits it (D166). The hand's zone is unchanged. */
+    public float throwReach;
 
     public Trigger(float x, float y, float w, float h, String targetId) {
         this(0, x, y, w, h, targetId);

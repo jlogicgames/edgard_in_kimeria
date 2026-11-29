@@ -89,7 +89,7 @@ class Forest1HiveTest {
     // -- the route --
 
     /** The card's retry cost for the spider: a hero who walks on along the ledge without baiting it is bitten this long after the entrance. */
-    static final float SPIDER_DEATH_S = 6.25f;
+    static final float SPIDER_DEATH_S = 6.08f;
     private boolean blindOnLedge;
     private float diedAt;
 
@@ -143,7 +143,7 @@ class Forest1HiveTest {
     }
 
     /** The mastered route from a fresh start: the room card's beat time (D105). */
-    static final float MASTERED_S = 8.85f;
+    static final float MASTERED_S = 8.32f;
 
     @Test void theMasteredRouteIsMeasuredAndEveryStartOffsetReachesTheExitWithAndWithoutTheAssist() throws Exception {
         float first = route(room(), 0f);

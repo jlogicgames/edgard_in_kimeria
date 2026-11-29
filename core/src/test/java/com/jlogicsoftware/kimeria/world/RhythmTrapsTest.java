@@ -362,7 +362,7 @@ class RhythmTrapsTest {
         assertEquals(-amplitude, v.angleAt(3.375f), 1e-5f);
         assertEquals(v.angleAt(0.7f), v.angleAt(5.2f), 1e-5f, "period 4.5 s");
         assertEquals(742f, v.anchorX(), 0f, "hung from the top centre");
-        assertEquals(256f, v.anchorY(), 0f);
+        assertEquals(252f, v.anchorY(), 0f);
         assertEquals(40f, v.length(), 0f);
     }
 

@@ -57,7 +57,7 @@ class HitboxBoundsTest {
         assertEquals(body.x - 8f, p.boundsOf(whip).x);
     }
 
-    /** The player's sword (5..53 beside a 17..31 body, D164): same reach in front whichever way it faces. */
+    /** The player's sword (5..53 beside a 17..31 body, D166): same reach in front whichever way it faces. */
     @Test
     void anOffCentreBodyStillGetsEqualReachBothWays() {
         Probe p = new Probe();

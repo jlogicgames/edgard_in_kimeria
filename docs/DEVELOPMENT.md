@@ -277,7 +277,7 @@ row-flipping (which assumes the same Y-up convention) and keep tile/object coord
 identical to the source file.
 
 The hero's body is 14x28 at offset (17, 20) in his 48x48 box, bottom on the floor line; its size, run speed, gravity and jump
-are constants of `Player` ([D164](DECISIONS.md#d164-the-heros-body-is-1428-and-he-runs-and-jumps-in-proportion-705-2026-11-28-amends-d79-d98-d151-d154)), mirrored by `tools/check_tiled_links.py` and `tools/parallax_mock.py`. The monsters keep `GravityBody`'s values.
+are constants of `Player` ([D166](DECISIONS.md#d166-the-heros-body-is-1428-and-he-runs-and-jumps-in-proportion-705-2026-11-28-amends-d79-d98-d151-d154)), mirrored by `tools/check_tiled_links.py` and `tools/parallax_mock.py`. The monsters keep `GravityBody`'s values.
 
 The follow camera (`Player.updateCameraPosition`) is clamped to the current room. Sideways its focus has a dead zone three hitbox
 widths (42 px) wide. Vertically the focus has slack upward only, and the camera eases to it (`VerticalCameraFollow`, [D154](DECISIONS.md#d154-the-camera-eases-up-and-down-with-slack-above-the-hero-678-2026-11-27-amends-d24-d111)).
@@ -396,6 +396,11 @@ parts that shape the code:
   that bypasses the loading screen, and the save only changes on level completion.
 - **Continue vs Resume:** `UiState.PAUSED` and the pause menu's *Resume* continue the live run;
   *Continue* on the main menu loads a saved run into a fresh `StartData`.
+- **Leaving the game (D164):** `KimeriaGame.pause()`/`resume()` are the backends' calls, not the pause key. `pause()` opens the
+  pause menu only over a running level and `updatePlay` holds one that becomes ready meanwhile. The LWJGL3 backend calls them
+  when the window is minimized and, set in `Lwjgl3Launcher`, when it loses focus; the TeaVM backend calls them for a hidden
+  page, and `WebLauncher` adds window `blur`. The focus-loss half is off in debug mode. A minimized desktop window keeps calling
+  `render()`, so nothing may rely on frames stopping.
 
 ## Assets
 
@@ -519,7 +524,10 @@ enforce it, for different reasons, and neither replaces the other:
   measured values in the constant's Javadoc. The test fails, never skips, if the JVM cannot report per-thread allocation
   (`theProbeCanReadAllocatedBytes`). It sees every allocation on a path it runs (iterators, boxing, varargs, library internals) and
   nothing on a path it does not run. It is HotSpot only: escape analysis removes some allocations that a browser build would still pay,
-  and it says nothing about TeaVM, GC pauses or frame time.
+  and it says nothing about TeaVM, GC pauses or frame time. Before the warm-up the probe interns the string literals of the frame's
+  top-level class (`testsupport/StringLiterals`): HotSpot creates a method's missing literals on the thread that queues its
+  optimizing compile, which would otherwise be charged to whichever window that falls in
+  ([D161](DECISIONS.md#d161-the-allocation-probe-interns-the-test-classs-string-literals-first-464-2026-11-28-replaces-d159)).
 - **`tools/check_allocations.py`** (static; `./gradlew validateAllocations`, a dependency of `:core:check`, the desktop jar and the web
   release build; the same command runs in `.codex/hooks.json` as a PostToolUse and a Stop hook with `--hook`). It checks **changed
   lines** against `--base` (`auto` by default: the merge-base with `origin/main` when it exists, else HEAD; `HEAD` with `--hook`;
@@ -562,6 +570,7 @@ Current ceilings (`AllocationBudgetTest`; measured values are in the Javadoc of 
 | Spiders climbing a wall head up to the hero on the ledge and coming down head first, or killed on the wall and their bodies falling to its foot, through spider-climb.tmx (#483, D103) | 8 | 0.1, 1.1 and 1.1 in 3 runs, 0.0 in the full check; 0.5, 0.6 and 0.6 with the measured frames doubled to 2400, so the 1.1 is about 1.3 KB once per run, not per frame (the shared particle textures are built at level load, so kill order does not matter) |
 | Wolves trotting and sniffing, noticing, sprinting, skidding on a turn, winding up with their breath streaks, lunging, biting, recovering, baying under a hero out of reach, or killed in the lunge and leaving a body that twitches, crumbles and burns, with `Level.wolfFx()` and `Level.remainsFx()`, through wolf-test.tmx (#331, D115) | 8 | 0.2, 0.6 and 0.6 in 3 runs before the floor re-check, 0.0 in the one run after it (headless: no sound is played) |
 | Wolves reading a jump, biting in the air, hopping back from a swing and waiting the next one out, with `Level.wolfFx()`, through wolf-long.tmx (#525, D158) | 8 | 0.1 (one run, 2026-11-28; headless: no sound is played) |
+| Wolves bayed under a perched hero, stepping after him, leaping as he comes down, bounced off while gathered and biting where he falls, with `Level.wolfFx()`, through wolf-long.tmx (#525, D165) | 8 | 0.8, 0.8 and 0.2 in 3 runs (2026-11-28; headless: no sound is played) |
 | Wolves coiling and leaping the links of their route after a hero, through wolf-route.tmx (#525, D158) | 8 | 0.1 (one run, 2026-11-28; headless: no sound is played) |
 | Flying beetles flying, noticing, chasing under a platform that blocks their line, committing with specks gathering into them and down their dive lines, diving, bursting or killed in the dive, falling and leaving a body that rocks, crumbles and burns, with `Level.beetleFx()` and `Level.remainsFx()`, through flying-beetle-roof.tmx (#330, D145), with a ledge its route is lifted over (D146) | 8 | 0.1, 0.1 and 0.1 in 3 runs; 0.0 with the ledge (2026-11-27) (headless: no sound is played) |
 | Mosquito swarms flying, their twenty-eight mosquitoes wandering and flickering, tested against the hero, scattered by the sword and gathering, killed by a stone or by fire, their mosquitoes dropping and fading, through mosquito-run.tmx (#645, D151) | 8 | 0.0, 0.0 and 0.0 in 3 runs (2026-11-27; headless: no sound is played) |
@@ -663,8 +672,9 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
 - CI: [`.github/workflows/check.yml`](../.github/workflows/check.yml) runs on every pull request to `main`: a full-history
   checkout (`fetch-depth: 0`, so `origin/main` and the merge-base exist), JDK 17 as in the deploy workflows,
   `./gradlew :core:check`, then `python -m unittest discover -s tools -p 'test_*.py'` (with Pillow, which
-  `test_forest_trap_sprites.py` needs), because `:core:check` runs only the text-style and style-system tool tests. No
-  deploy and no secrets; the two deploy workflows still build the releases on a push to `main`.
+  `test_forest_trap_sprites.py` needs, and numpy, which the contrast and parallax gates need), because `:core:check`
+  runs only the text-style and style-system tool tests. No deploy and no secrets; the two deploy workflows still build
+  the releases on a push to `main`.
 - `tools/check_skills.py` (`validateSkills`): shared skills, [their index](../.agents/skills/README.md) and the Claude
   pointers agree; English only.
 - Both run after `testStyleSystemGates` (their unit tests and the dispatcher's) in `:core:check`, not in the release

@@ -143,7 +143,7 @@ public interface CollideBody extends GravityBody {
 
     /**
      * True when this step carried a falling body's feet from above a one-way platform's top to at or below its bottom: a fall
-     * longer than the platform is thick (the hero at his top speed in a long frame, D164) still lands on it.
+     * longer than the platform is thick (the hero at his top speed in a long frame, D166) still lands on it.
      */
     default boolean fellThrough(CollisionBlock block, float dt) {
         float vy = velocity().y;

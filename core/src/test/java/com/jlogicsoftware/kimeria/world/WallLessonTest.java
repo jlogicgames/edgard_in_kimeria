@@ -103,9 +103,9 @@ class WallLessonTest {
         pressed.clear();
     }
 
-    private static final float WALL_X = 2096, WALL_RIGHT = 2144, ROOM_X = 1472;
-    /** The falling branch (D48): column x 1744-1776, trigger zone x 1728-1776. */
-    private static final float BRANCH_X = 1744, BRANCH_RIGHT = 1776, BRANCH_ZONE_X = 1728;
+    private static final float WALL_X = 2464, WALL_RIGHT = 2512, ROOM_X = 1680;
+    /** The falling branch (D48): column x 2000-2032, trigger zone x 1984-2032. */
+    private static final float BRANCH_X = 2000, BRANCH_RIGHT = 2032, BRANCH_ZONE_X = 1984;
 
     private FallingBranch branch(Level level) {
         return level.objects.stream().filter(FallingBranch.class::isInstance).map(FallingBranch.class::cast).findFirst().orElseThrow();
@@ -247,7 +247,7 @@ class WallLessonTest {
         for (boolean raised : new boolean[]{false, true}) {
             if (wall(level).isRaised() != raised) wall(level).performAction();
             settle(level, 120);
-            for (float x = ROOM_X + 40; x <= ROOM_X + 744; x += 4) {
+            for (float x = ROOM_X + 40; x <= ROOM_X + 904; x += 4) {
                 level.player.position.set(x - 24, 256);
                 settle(level, 1);
                 if (level.player.canInteract())
@@ -328,7 +328,7 @@ class WallLessonTest {
             if (wall(level).isRaised() != raised) wall(level).performAction();
             settle(level, 120);
             for (float standY : new float[]{256, 256 - 77})
-                for (float x = ROOM_X + 24; x <= ROOM_X + 754; x += 4) {
+                for (float x = ROOM_X + 24; x <= ROOM_X + 914; x += 4) {
                     if (!raised && x > WALL_X && x < WALL_RIGHT + 24) continue;
                     level.player.position.set(x - 24, standY);
                     settle(level, 2);
@@ -351,7 +351,7 @@ class WallLessonTest {
         Set<String> messages = new HashSet<>();
         for (int pass = 0; pass < 2; pass++) {
             for (boolean raised : new boolean[]{false, true}) {
-                for (float x = ROOM_X + 24; x < ROOM_X + 768; x += 8) {
+                for (float x = ROOM_X + 24; x < ROOM_X + 928; x += 8) {
                     if (wall(level).isRaised() != raised) wall(level).performAction();
                     settle(level, 120);
                     if (!raised && x > WALL_X - 24 && x < WALL_RIGHT + 24) continue; // inside the lowered wall

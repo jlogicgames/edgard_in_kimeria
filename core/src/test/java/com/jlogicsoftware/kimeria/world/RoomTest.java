@@ -241,13 +241,13 @@ class RoomTest {
         level.enterNextRoom(player()); // forest-fissure -> forest-glade (#331)
         assertEquals(new Vector2(3680, 256), level.player.position, "forest-glade entrance (#331)");
         level.enterNextRoom(player()); // forest-glade -> forest-roost (#330)
-        assertEquals(new Vector2(4512, 256), level.player.position, "forest-roost entrance (#330)");
+        assertEquals(new Vector2(4500, 256), level.player.position, "forest-roost entrance (#330)");
         level.enterNextRoom(player()); // forest-roost -> forest-hollow (#645)
         assertEquals(new Vector2(5248, 256), level.player.position, "forest-hollow entrance (#645)");
         level.enterNextRoom(player()); // forest-hollow -> forest-ridge (#525)
-        assertEquals(new Vector2(5984, 256), level.player.position, "forest-ridge entrance (#525)");
+        assertEquals(new Vector2(5968, 256), level.player.position, "forest-ridge entrance (#525)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(1344, 256), level.player.position);
+        assertEquals(new Vector2(1296, 256), level.player.position);
         var secondCoin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).findFirst().orElseThrow();
         secondCoin.collideWithPlayer();
         level.resetCurrentRoom(player());
@@ -263,7 +263,7 @@ class RoomTest {
         assertEquals(new Vector2(1500, 256), level.player.position);
         assertEquals(1280, level.currentRoomBounds().x);
         level.resetCurrentRoom(player());
-        assertEquals(new Vector2(1344, 256), level.player.position);
+        assertEquals(new Vector2(1296, 256), level.player.position);
         assertEquals(Player.State.IDLE, level.player.getState());
         assertEquals(1280, level.player.roomCameraTarget().x);
     }
@@ -692,7 +692,7 @@ class RoomTest {
         assertEquals(6, level.forestCoinsSecured());
         for (int trip = 0; trip < 3; trip++) {
             level.returnForCollection(player());
-            assertEquals(new Vector2(64, 256), level.player.position);
+            assertEquals(new Vector2(40, 256), level.player.position);
             assertEquals(6, coins.get());
             assertFalse(level.objects.contains(killed));
             if (trip == 0) {

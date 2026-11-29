@@ -28,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1SpiderTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-spider";
-    private static final float ROOM_X = 6880, ROOM_END = 8000, START_X = 6912, SPIDER_X = 7184, EXIT_X = 7920, VIEW_W = 640;
-    private static final float SNAIL_X = 7600, SNAIL_LEFT = 7584, SNAIL_RIGHT = 7616, STEP_X = 7440, STEP_TOP = 288, STONE_X = 7744, TUFT_X = 7872;
+    private static final float ROOM_X = 6880, ROOM_END = 8000, START_X = 6912, SPIDER_X = 7184, EXIT_X = 7952, VIEW_W = 640;
+    private static final float SNAIL_X = 7600, SNAIL_LEFT = 7584, SNAIL_RIGHT = 7600, STEP_X = 7440, STEP_TOP = 288, STONE_X = 7744, TUFT_X = 7872;
     private static final float RANGE_LEFT = 7136, RANGE_RIGHT = 7232;
     /** Gap from the hero's body to the spider's at which the scripted hero swings once (the blade reaches it from closer than 17 px). */
     private static final float SWORD_GAP = 8;
@@ -37,7 +37,7 @@ class Forest1SpiderTest {
      * Pinned (scripted, 60 fps): the bait-and-punish route, a fireball at the spider from afar, rushing it with the sword (each then
      * answering the snail, the stone and the tuft on foot), and the deaths: the spider's bite, the gob, the stone, the tuft.
      */
-    static final float BAIT_S = 11.53f, FIREBALL_S = 9.80f, RUSH_S = 10.48f, DEATH_S = 2.32f, GOB_DEATH_S = 8.18f, STONE_DEATH_S = 11.23f, TUFT_DEATH_S = 11.08f;
+    static final float BAIT_S = 9.57f, FIREBALL_S = 7.83f, RUSH_S = 8.52f, DEATH_S = 2.05f, GOB_DEATH_S = 6.77f, STONE_DEATH_S = 9.43f, TUFT_DEATH_S = 9.13f;
     private static final float TOLERANCE = 6 * STEP;
     private static final boolean DEBUG = false;
 
@@ -117,8 +117,8 @@ class Forest1SpiderTest {
 
     /**
      * On to the exit past the snail, the stone and the tuft, answering each on foot (the spider is dead or never met): the mastered
-     * route jumps the snail's gob and walks on past the snail in its reload, without a swing; it is left alive behind him, and its
-     * next gob falls short of him. Pinned: the snail spat at him, never hit him, and is alive at the exit.
+     * route jumps the snail's gob as it rears (D166: a walker is at its mouth when it spits) and walks on past the snail in its
+     * reload, without a swing; it is left alive behind him, and its next gob falls short of him. Pinned: the snail spat at him, never hit him, and is alive at the exit.
      */
     static int onToTheExit(Level l, Set<Integer> held, Set<Integer> pressed, int f) {
         Snail n = snail(l);
@@ -290,7 +290,7 @@ class Forest1SpiderTest {
     /** One frame of the mastered walk on past the snail: right, jumping a close gob (and the tuft, when given); no swing. */
     private static void walkOn(Level l, Snail n, ThornTrap tuft, Set<Integer> held, Set<Integer> pressed) {
         held.add(Input.Keys.D);
-        if (ScriptedAnswers.gobClose(l, n) || ScriptedAnswers.tuftAhead(l, tuft)) ScriptedAnswers.jump(held, pressed);
+        if (ScriptedAnswers.rearingAhead(l, n) || ScriptedAnswers.gobClose(l, n) || ScriptedAnswers.tuftAhead(l, tuft)) ScriptedAnswers.jump(held, pressed);
     }
 
     /** The spider by bait and strike only, leaving the hero just past it. */

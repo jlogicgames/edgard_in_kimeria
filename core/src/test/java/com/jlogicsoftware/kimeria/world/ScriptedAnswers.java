@@ -17,6 +17,12 @@ final class ScriptedAnswers {
     static final float GOB_JUMP_GAP = 24;
     /** Gap from the hero's body to a live snail's at which he swings (the blade reaches from closer than 17 px). */
     static final float SWORD_GAP = 8;
+    /**
+     * Gap from the hero's body to a rearing snail's at which he jumps it. Since D166 a walker at 129 px/s who is seen at the edge of
+     * its sight (176 px) is at its mouth when it spits (0.5 s notice and 0.8 s wind-up are 168 px), so the gob is jumped as the
+     * snail rears, not in flight (any moment of the last 0.7 s of the wind-up clears it, measured in forest-1-spider).
+     */
+    static final float REARING_GAP = 48;
     /** Take-off distance before a tuft (its measured window is 2 to 61 px). */
     static final float TUFT_TAKE_OFF = 30;
 
@@ -44,6 +50,14 @@ final class ScriptedAnswers {
         float gob = s.gobX(), half = Snail.GOB_CORE / 2;
         float gap = gob < me.x ? me.x - (gob + half) : gob - half - (me.x + me.width);
         return gap <= GOB_JUMP_GAP && s.gobY() > me.y && s.gobY() < me.y + me.height;
+    }
+
+    /** True when a live snail is winding up at the grounded hero, {@link #REARING_GAP} px or less ahead of him on his right. */
+    static boolean rearingAhead(Level l, Snail s) {
+        if (s == null || s.state() != Snail.State.WINDUP || s.facingRight || !l.player.isOnGround()) return false;
+        Rectangle me = l.player.hitboxBoundsInto(ME), it = s.hitboxBoundsInto(IT);
+        float gap = it.x - (me.x + me.width);
+        return gap >= -4 && gap <= REARING_GAP && it.y < me.y + me.height && it.y + it.height > me.y;
     }
 
     /** True when a live snail is just ahead of the grounded hero, inside the sword's reach. */

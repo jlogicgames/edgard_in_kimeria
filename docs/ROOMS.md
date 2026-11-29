@@ -83,7 +83,7 @@ An optional object layer `Hints` holds `Hint` rectangles (each inside one room).
 `controls` (bool, enables the pickup/lever/ladder instructions of D24), and two optional touch properties (D139, [#496](https://github.com/jlogicgames/edgard_in_kimeria/issues/496)): `touchMessage` (a `Msg` name that replaces `message` while the touch tutorial guides the player, see `TouchControls.touchGuided()`; only with a `message`) and `coach` (`stick-drag`, `stick-up` or `ranged`: arms a step of the touch tutorial `ui.TouchCoach` while the hero is in the zone; a `Hint` may carry only a `coach`). Neither is a new object type or an element of the room cards. The message text follows the plain voice and the
 limits of [TEXT_STYLE.md](TEXT_STYLE.md) (D74); a hint is never a trap's at-rest cue (D71). The hero's body centre
 inside the zone shows the hint; the `message` and the live `controls` label are separate channels drawn together, neither hiding the other (D33, #211); nothing is stored, so it repeats on every retry and return. No
-layer means no hints. `forest-0` (`assets/tiles/forest-0.tmx`) has six rooms (lever room 576 px; since #235/D48 the ladder room 896 px, wall room 784 px, platform room 800 px and stone room 736 px, each with one trap; traps room 720 px since #200) named
+layer means no hints. `forest-0` (`assets/tiles/forest-0.tmx`) has six rooms (lever room 656 px; the ladder room 1024 px, wall room 944 px, platform room 960 px and stone room 848 px, each with one trap since #235/D48; traps room 800 px; lengths since D166, #705) named
 `forest-0-lever`, `-ladder`, `-wall`, `-platform`, `-stone`, `-traps` (room property `lesson`);
 each starts as a floor strip and two side walls (all six rooms now have their lessons, see the recipe below). Lessons add their objects, collisions and zones.
 
@@ -93,23 +93,23 @@ each starts as a floor strip and two side walls (all six rooms now have their le
 
 The lever room is the sample. Later lessons (#196–#200; all five are built) copy it:
 
-1. **Room.** Fill the existing `forest-0-<lesson>` room (the lever room is 576 px, the ladder room 896 px, the wall room 784 px, the platform room 800 px, the stone room 736 px and the traps room 720 px; about 500–720 px suits one object, a trap and its hint leads add 140–210 px (D48); every extra empty stretch is walking time with nothing to learn; floor strip y=320, side walls, RoomStart,
-   RoomExit; no enemies, and hazards only in the traps lesson (D40), where the last room ends at the level's `Checkpoint` instead of a RoomExit). Add only that lesson's objects/collisions. One new element per room, except the four middle rooms of `forest-0`, which also hold one forest trap each after the lever (author decision D42, [D48](DECISIONS.md#d48-traps-in-the-tutorial-rooms-one-new-trap-per-lesson-room)): put the trap first (entrance, trap, lever, object): its hint covers the whole crossing, the next text starts beyond the trap's column, each text has at least about 160 px from its zone start to what it warns about (~0.9 s of full text, `HintLeadTest`), and the lesson's object stays within 316 px of the lever's reach (the lesson tests assert one screen), which only the trap-first order allows.
+1. **Room.** Fill the existing `forest-0-<lesson>` room (the lever room is 656 px, the ladder room 1024 px, the wall room 944 px, the platform room 960 px, the stone room 848 px and the traps room 800 px; about 650–800 px suits one object, a trap and its hint leads add 190–270 px (D48, D166); every extra empty stretch is walking time with nothing to learn; floor strip y=320, side walls, RoomStart,
+   RoomExit; no enemies, and hazards only in the traps lesson (D40), where the last room ends at the level's `Checkpoint` instead of a RoomExit). Add only that lesson's objects/collisions. One new element per room, except the four middle rooms of `forest-0`, which also hold one forest trap each after the lever (author decision D42, [D48](DECISIONS.md#d48-traps-in-the-tutorial-rooms-one-new-trap-per-lesson-room)): put the trap first (entrance, trap, lever, object): its hint covers the whole crossing, the next text starts beyond the trap's column, each text has at least about 216 px from its zone start to what it warns about (~1 s of full text at 129 px/s, `HintLeadTest`), and the lesson's object stays within 316 px of the lever's reach (the lesson tests assert one screen), which only the trap-first order allows.
    **Ceiling:** do not author one. `Level` closes every room from above with an invisible 64 px slab whose underside is the
    room's top edge (y=0), which was first made so the side walls could not be wall-jumped over the top ([D38](DECISIONS.md#d38-every-room-has-an-invisible-ceiling), #215); walls cannot be grabbed since [D121](DECISIONS.md#d121-the-wall-jump-is-removed-walls-are-solid-and-cannot-be-grabbed-546-2026-11-21), and the slab stays as a guard (it still closes the room from above).
    Keep the side walls and any ledge walls inside the room (`RoomCeilingTest` checks every room of forest-0, forest-1 and forest-2).
 2. **Object + link.** Put the mechanism in `SpawnPoints` as type `Actionable` with property `type` = `Torch` or
    `Wall` (`check_tiled_links.py` rejects anything else; a moving platform is instead a SpawnPoints `Escalator` with `isVertical`, `offNeg`/`offPos` in 32 px units and `running`=false, linked the same way; a Torch starts dark with `Intensity` = 0, lit with a
-   positive value; a Trigger that a *thrown* carryable should operate, not the hero's Up, gets the bool property `throwActivated` = true, see [D39](DECISIONS.md#d39-the-tutorial-thrown-stone-lesson-rule), and must stand where the hero cannot overlap it; a Stone with the bool `respawn` = true returns to where it was authored when it falls out of the room or hits such a lever). Add a `Trigger` with property `target` (type *object*) = the mechanism's id. Names are written by
+   positive value; a Trigger that a *thrown* carryable should operate, not the hero's Up, gets the bool property `throwActivated` = true, see [D39](DECISIONS.md#d39-the-tutorial-thrown-stone-lesson-rule), and must stand where the hero cannot overlap it; its optional float `throwReach` (px, D166) lets a thrown carryable hit it that far past either side, while the hero's hand still needs the zone itself; a Stone with the bool `respawn` = true returns to where it was authored when it falls out of the room or hits such a lever). Add a `Trigger` with property `target` (type *object*) = the mechanism's id. Names are written by
    the Tiled extension `tools/tiled-extensions/link-names.js` as `Torch [40] ← 41` (own id, then the id of each
    trigger pointing at it) and `Lever [41 → 40]` (own id, then its target); do not hand-craft other formats. Both
    objects stay in the room, the effect is visible within one screen of the trigger, and `nextobjectid` is
    advanced. Stand mechanisms on the floor like the lever (torch y = 288 for a 16 px object over the y=304 floor)
    unless the lesson needs height. Run `python3 tools/check_tiled_links.py`.
 3. **Hint zones** (layer `Hints`, full room height 0–368, inside the room). Horizontally, a room's usable range is
-   between its side walls (x 16–560 for the 576 px lever room; add the room's x offset for later rooms).
+   between its side walls (x 16–640 for the 656 px lever room; add the room's x offset for later rooms).
    One `controls` zone over that whole range gives the live "W: Turn on - Lever" label (D126) near the lever; and
-   `message` zones tile the range so every standing position belongs to a hint zone (the text appears after the 0.35 s dwell, not instantly; the first message of a room needs the dwell plus a 0.45 s fade-in, so about 0.8 s). **Place each lesson zone so a continuous walk gives its message about 1 s fully visible before the object is in reach** (`HintLeadTest`; at 100 px/s that is roughly 180 px between the zone start, or the room start for the first message, and the object's reach, so lengthen the approach rather than the rest of the room), because the text needs the dwell and fade-in to be readable, and the HUD keeps it up for 2.5 s after the hero leaves and at least 0.7 s before another message replaces it (D33); a zone that starts at the object is read only after the hero has passed it. **Message zones are position-only:
+   `message` zones tile the range so every standing position belongs to a hint zone (the text appears after the 0.35 s dwell, not instantly; the first message of a room needs the dwell plus a 0.45 s fade-in, so about 0.8 s). **Place each lesson zone so a continuous walk gives its message about 1 s fully visible before the object is in reach** (`HintLeadTest`; at 129 px/s (D166) that is about 216 px between the zone start and the object's reach, or about 225 px from the hero's start to the first thing the room's first message warns about, so lengthen the approach rather than the rest of the room), because the text needs the dwell and fade-in to be readable, and the HUD keeps it up for 2.5 s after the hero leaves and at least 0.7 s before another message replaces it (D33); a zone that starts at the object is read only after the hero has passed it. **Message zones are position-only:
    they know nothing about object state or whether the player already acted, so every lesson text must be true in every
    state** (lever off, on, never touched). Do not write "the torch is dark" or "works both ways" on a position-only
    zone; say what the object does ("Use the lever to light the torch or put it out") and where the exit is, in the one formula of
@@ -123,7 +123,7 @@ The lever room is the sample. Later lessons (#196–#200; all five are built) co
    operate it, assert the linked effect; assert the exit (`level.atRoomExit()`) is reached from every state
    (off, on, after `resetCurrentRoom`, new `Level` for Restart Level); assert the exact zone message (`zoneHint()`) at every standing x with the object in each state and after
    retry, and that the live label (`contextHint()`) shows beside it, never instead of it (#211); update `TutorialLevelTest` if new object types appear; measure the mastered route.
-6. **Record.** Mastered time (target about 20 s per room is a hypothesis; lever room is about 4.3 s after #209; after D48 ladder room about 8.8 s, wall room about 6.5 s, platform room about 11.9 s, stone room about 6.9 s (8.5 s setting the stump off from afar), traps room about 6.1 s) labelled an
+6. **Record.** Mastered time (target about 20 s per room is a hypothesis; since D166 lever room about 3.9 s, ladder room about 8.2 s, wall room about 6.3 s, platform room about 11.6 s, stone room about 6.7 s (8.4 s setting the stump off from afar), traps room about 5.4 s) labelled an
    *author check, not a novice playtest* (external playtests: [PLAYTEST_1.md](PLAYTEST_1.md), later rounds #135, #140), plus findings and what was not verified.
 7. **Checklist:** `./gradlew :core:test --rerun-tasks`, `validateLocalization`, `validateNamedParameters`,
    `validateSpriteArt`, `python3 tools/test_*.py`, `check_tiled_links.py`, then look at the room in the game
@@ -134,12 +134,12 @@ The lever room is the sample. Later lessons (#196–#200; all five are built) co
 Authoring recipe for `FallingBranch` and `FallingStone` (rule: [D45](DECISIONS.md#d45-falling-traps-the-position-triggered-branch-and-stone)); placed in `forest-0` by #235 (D48): one branch in the wall room, one stone in the platform room.
 
 - **Objects (SpawnPoints):** the object rectangle is the hanging position and the lethal footprint (branch 32x16, stone 16x16). Properties `zoneX`, `zoneY`, `zoneWidth`, `zoneHeight` (absolute world px, inside the same room), stone only `skin` (default `forest`) and `lipTop` (#360, optional, absolute world px: the top edge of the 24×8 loose-overhang lip, the stone's at-rest cue; without it the lip hangs at the stone's start lowered to the camera's top edge while the hero stands on the floor, y 8 in a 368 px room). Set `lipTop` where that line falls on scenery the lip does not read against, e.g. under a block over the stone (`forest-2` uses 48); it must stay on screen with the hero on the floor, not above the stone's start, above the landing floor, and hang from something: the default line, or directly under a solid block or a drawn background tile row over the stone's column (with open air in the row below), D45's rule for the stone's own start; the stone still starts and falls from its own y. A falling trap reads no other property: a misspelled key (`liptop`) fails the load. `tools/check_tiled_links.py` checks them.
-- **Trigger zone vs lethal column:** the lethal column is the object's x-range from the object down to the floor. **Load checks (Java and `check_tiled_links.py`):** the zone must overlap the column's x-range and the 28 px above the floor (the hero's body, D164), must not arm the trap at the room entrance while the hero stands in the column, and a stone must start at the room top or under a solid block; no lever-raised `Wall`, `Escalator` or `FallingPlatform` may stand in the fall. Start the zone **up to 16 px before the column** and let it cover the first part of it ("under the foliage"): a hero who keeps walking is clear of the column about 0.2 s before the branch starts to fall (the tested fixture: zone x 144-192, column x 160-192, hero 11 px wide at 100 px/s; with the assist 0.6 s). A zone that starts further before the column makes the pass tighter (at 32 px the margin is only about 0.05 s) because the hero has farther to run after the trigger. The zone's top may start at the object's height and must reach the floor, because the hero's body box (22 px tall on the floor) has to overlap it.
+- **Trigger zone vs lethal column:** the lethal column is the object's x-range from the object down to the floor. **Load checks (Java and `check_tiled_links.py`):** the zone must overlap the column's x-range and the 28 px above the floor (the hero's body, D166), must not arm the trap at the room entrance while the hero stands in the column, and a stone must start at the room top or under a solid block; no lever-raised `Wall`, `Escalator` or `FallingPlatform` may stand in the fall. Start the zone **up to 16 px before the column** and let it cover the first part of it ("under the foliage"): a hero who keeps walking is clear of the column about 0.2 s before the branch starts to fall (the tested fixture: zone x 144-192, column x 160-192, hero 11 px wide at 100 px/s; with the assist 0.6 s). A zone that starts further before the column makes the pass tighter (at 32 px the margin is only about 0.05 s) because the hero has farther to run after the trigger. The zone's top may start at the object's height and must reach the floor, because the hero's body box (22 px tall on the floor) has to overlap it.
 - **Minimum margin:** keep `warning - time to clear the column` at 0.15 s or more at the base value (tested: `theBranchHasMarginForANaturalWalkNotJustAnOptimalOne`). Flight time is on top of that, at least 0.3 s (the loader refuses a drop under about 41 px). Do not place a trap where the only way out of the column is blocked (a wall, a pit) within 0.8 s.
-- **Branch placement:** hang the bottom of the branch at least 24 px above the floor, but for readability 48 px or more (a standing hero's body is 28 px tall, D164); there must be a tree it grows from so the branch reads as part of it: a `Decor:trunk` behind the branch's root, topped by a `Decor:crown` hung from the room top (forest-0-wall, #421). A resting branch does not block or hurt.
+- **Branch placement:** hang the bottom of the branch at least 24 px above the floor, but for readability 48 px or more (a standing hero's body is 28 px tall, D166); there must be a tree it grows from so the branch reads as part of it: a `Decor:trunk` behind the branch's root, topped by a `Decor:crown` hung from the room top (forest-0-wall, #421). A resting branch does not block or hurt.
 - **Stone placement:** the stone starts **inside** the room, at its top edge or lower (the D38 slab above the room is solid and a stone there would not load: "outside rooms"). Show a hollow, ledge or foliage in the tiles above its column so the fall has a source. The shadow appears on the first solid below the stone's x-range, so keep that floor flat under the whole column. A drop from the room top of about 300 px takes about 0.8 s; shorter drops are harsher, so lengthen the zone lead rather than the warning.
 - **Required routes (D26):** a route may pass a falling trap by walking on or by a running jump at any point of the zone; do not make a required passage that needs standing in the column. At the branch a jump in place also works if it is timed so the hero is airborne above the landed branch at impact (Jump pressed 3 to 48 frames, 0.05-0.8 s, before the impact); never rely on that window for a required route, only on walking on. The trap is single-shot: retry, Restart Level and room re-entry re-arm it.
-- **Hint zone advice (used by #235, D48 found about 160 px enough):** a message zone that starts at least 160-200 px before the trap's own zone (so about 1 s of the text is visible before the trigger, see `HintLeadTest`) and says what to do, not where: for the branch "the branch falls soon after you walk under it - run on", for the stone "a shadow on the ground shows where a stone will fall". No hint text is added by #232.
+- **Hint zone advice (used by #235; about 216 px at the 129 px/s of D166):** a message zone that starts at least 216-230 px before the trap's own zone (so about 1 s of the text is visible before the trigger, see `HintLeadTest`) and says what to do, not where: for the branch "the branch falls soon after you walk under it - run on", for the stone "a shadow on the ground shows where a stone will fall". No hint text is added by #232.
 - **Pause and retry:** timers tick only in `Level.update`; death rebuilds the room, so the trap is armed again with the hero at the entrance.
 - **`FallingPlatform` over a floor (#355, [D69](DECISIONS.md#d69-a-collapsing-fallingplatform-never-carries-a-body-into-the-floor-under-it-355-2026-11-16)):** a collapsing platform keeps falling as scenery, but it never carries a body into a solid block beneath it: the hero is released onto the floor line (feet at the floor top) when the platform sinks below it, with no sideways shove whichever direction is held. Over a pit he is carried down with it as before. Authoring a platform over a floor is therefore safe: nothing to configure or validate.
 
@@ -151,7 +151,7 @@ Authoring recipe for `ExplosiveStump` (16x16) and `ExplosiveRoot` (16x24), which
 - **The bypass rule (every explosive, checked at load by Java and by `check_tiled_links.py`):** keep the **jump envelope clear**: floor under the trap and 64 px either side, 96 px of free height over all of that (no roof, ledge, wall, ladder, escalator or falling platform in it, counting their travel), nothing solid in the trap's own column, all of it inside the room. That lets a hero with **no ammunition** jump over it, so it is never a one-tile corridor or the only way. The load also fails when the 64x64 blast square leaves the room or covers the room entrance, exit or a checkpoint (a hit from afar can light it while the hero waits there): keep the entrance, exit and checkpoint **at least one blast radius (32 px) plus the hero's body clear of the centre**, and for a checkpoint ideally the 64 px that `forest-0-traps` leaves.
 - **Choice rule (author, D42/D47):** on a required path an explosive offers *pay with ammunition from a distance (fireball, or a thrown stone for free)* or *the riskier bypass (jump over it)*; the required route never needs ammunition (D26). The validator guarantees the bypass; the author guarantees the player can see both answers. If you also want a higher ledge route, add it as an extra: the validator does not trace routes, so it never replaces the floor bypass.
 - **Fairness numbers to keep:** the blast square reaches 32 px either side of the centre, so a hero 33 px or more from the centre (body edge) is safe; the warning leaves time to step out of it (a hero who walks on through a lit stump is clear when it goes off: tested in the forest-0 room). A hit from afar gives the full warning, so a hero standing within 32 px of the centre must still step away.
-- **Hint advice for #235:** a position-only zone that starts at least 200 px before the trap and says the rule of the trap (not its state), e.g. "A touched stump smokes, then explodes. Jump it or run clear" (`HINT_TRAP_STUMP`, D97 formula). Where the lesson teaches the choice (the stone room in the tutorial plan), add a second sentence that a thrown stone or a fireball sets it off from afar, in all five languages, at most two lines at 200 px. Do not say "the stump is dark/lit"; zones know nothing about the trap's state.
+- **Hint advice for #235:** a position-only zone that starts at least 216 px before the trap and says the rule of the trap (not its state), e.g. "A touched stump smokes, then explodes. Jump it or run clear" (`HINT_TRAP_STUMP`, D97 formula). Where the lesson teaches the choice (the stone room in the tutorial plan), add a second sentence that a thrown stone or a fireball sets it off from afar, in all five languages, at most two lines at 200 px. Do not say "the stump is dark/lit"; zones know nothing about the trap's state.
 - **Tests to copy:** `ExplosiveTrapsTest` (headless, fixtures `explosive-test.tmx`, `explosive-shield.tmx` and the `explosive-bad-*` maps: `corridor`, `pit`, `pillar`, `entrance`) and `TrapsLessonTest` for a real room. The `Bomb` type is separate (D51), has its own sprite (`trap-bomb`, D60) and shader blast, and still loads (`forest-2.tmx` has one) but is not used for new rooms.
 
 ## Transition and retry
@@ -441,7 +441,7 @@ until the jaws snap empty, then walks over them shut: **8.37 s** required (6.83 
 at 2.09 s per beat, 12.02 s all coins. The leg-hold is beat 3, reached at about 4.6 s (pinned by `RoomReplayTest.theLegHoldRetryIsAboutFourSeconds`) (the retry of a death at its teeth); its pocket is pinned by
 `FirstMeetingPocketTest.forestEntryTheLegHold`. The `Bomb` is gone from the map; its two gameplay tests run on `bomb-test.tmx`.
 `forest-fissure`: both `EmberFissure` objects (ids 151, 152) became `LanceRoot` with the same properties, so every number of the room is unchanged
-(`ForestFissureTest`, `RoomReplayTest` 9.30 s). Cards: [ROOM_CARDS.md](ROOM_CARDS.md), [TRAPS.md](TRAPS.md).
+(`ForestFissureTest`, `RoomReplayTest` 9.30 s at the time; #705 re-measured it). Cards: [ROOM_CARDS.md](ROOM_CARDS.md), [TRAPS.md](TRAPS.md).
 
 ## forest-entry split (#376, D72)
 
@@ -514,13 +514,13 @@ coins. The `forest-1` trap course has no collectables, so it needs no separate d
 
 | Level / room | Width | Required route | All room coins | Result |
 | --- | ---: | ---: | ---: | --- |
-| `forest-1` / `forest-1-mob` (room 1 since #375, D85, 2026-11-17) | 800 px | 6.75 s, log jumped, mob by sword, stump jumped (6.97 s before the #500 rework) | None (one fireball refill) | Within 20 s |
+| `forest-1` / `forest-1-mob` (room 1 since #375, D85, 2026-11-17) | 800 px | 5.23 s since D166, log jumped onto the mob, stump jumped (6.75 s before D166) | None (one fireball refill) | Within 20 s |
 | `forest-1` / unmarked room (the old 1280 px trap course, 12.27 s since the D58 traps, split by #500, D110) | 1280 px | 11.58 s (historical) | None | Within 20 s |
-| `forest-1` / `forest-1-escalators` (room 3 since #500, D110) | 640 px | 5.48 s | None | Within 20 s |
-| `forest-1` / `forest-1-traps` (room 4 since #500, D110) | 640 px | 6.00 s | None | Within 20 s |
-| `forest-1` / `forest-1-lever` (room 3 since #418, D86, 2026-11-17) | 640 px | 8.43 s (ride, pull, drop, climb) | None | Within 20 s |
-| `forest-1` / `forest-1-route` (room 4 since #418; #187, D67, 2026-11-15) | 832 px | 11.02 s, bat by sword (18.32 s with the refill detour) | None (one fireball refill) | Within 20 s |
-| `forest-1` / `forest-1-guard` (room 5 since #418; #104, D68, 2026-11-15) | 768 px | 6.50 s timed melee (the floor); fireball 5.82 s; roof 7.40 s (6.83, 6.15 and 7.67 s before #500 batch 3) | None (one optional fireball refill on the roof) | Within 20 s |
+| `forest-1` / `forest-1-escalators` (room 3 since #500, D110) | 640 px | 4.68 s (5.48 s before D166) | None | Within 20 s |
+| `forest-1` / `forest-1-traps` (room 4 since #500, D110) | 640 px | 5.03 s (6.00 s before D166) | None | Within 20 s |
+| `forest-1` / `forest-1-lever` (room 3 since #418, D86, 2026-11-17) | 640 px | 7.48 s since D166 (8.43 s before; ride, pull, drop, climb) | None | Within 20 s |
+| `forest-1` / `forest-1-route` (room 4 since #418; #187, D67, 2026-11-15) | 832 px | 10.72 s since D166, bat by sword (16.90 s with the refill detour) | None (one fireball refill) | Within 20 s |
+| `forest-1` / `forest-1-guard` (room 5 since #418; #104, D68, 2026-11-15) | 768 px | 5.22 s timed melee (the floor); fireball 4.53 s; roof 6.05 s since D166 (6.50, 5.82 and 7.33 s before) | None (one optional fireball refill on the roof) | Within 20 s |
 | `forest-3` (now `forest-2`) / `forest-entry` | 1280 px | 17.60 s | 20.27 s | Within 20 / 30 s |
 | `forest-3` (now `forest-2`) / `forest-canopy` | 672 px | 5.17 s | 5.47 s | Within 20 / 30 s |
 
@@ -645,9 +645,9 @@ never to hide a trap behind a rhythm that is only passable by luck.
 plus 0.8 s of calm); the load fails otherwise. The hero crosses the 38 px column in about 0.38 s.
 Never put two puffballs closer than a crossing apart on one line unless their phases leave a
 common safe window; test any chain with the walker harness in `RhythmTrapsTest`. `ThornVine`:
-floor 64 px below the object's top edge; the vine must hang clear of the room's walls and
+floor 68 px below the object's top edge (64 px for the 22 px body, D166); the vine must hang clear of the room's walls and
 ceiling (swept area is `length + 4` px each way from the anchor, the load fails if it leaves the room).
-With that recipe the safe window is about 1.2 s per swing and the crossing needs about 0.8 s, so a
+With that recipe a blind walk's safe window is 1.35 s of each 4.5 s in the fixture (`RhythmTrapsTest`, at least 1.0 s), so a
 careful hero waits at the edge, watches the swing lift the tip, and runs under.
 
 `HangingHive`: `period >= curtain + depth / 240 + 1.2 + 0.8`, where depth is the band from the mouth to the solid (at least 32 px); the load fails otherwise. Over open floor the pass takes about 0.2 s; over a ladder the climb must fit between the last stinger leaving the foot and the next head reaching the top (2.94 s for a 112 px ladder, a 182 px band and a 4.5 s period, as in `forest-1-hive`; measure any new layout with the climber in `HangingHiveTest`). From the floor a stone reaches the body only by a jump-throw; a fireball only from a standing place level with it.
@@ -703,11 +703,12 @@ layer offset that this text already includes in the visible position).
 | x | What appears | Role |
 | ---: | --- | --- |
 | 752 | Start, beside the room wall (x 736-752) | Safe entrance |
-| 832-912 | Tree A (trunk x 864; branches A1 x 880-912 y 272, A2 x 832-864 y 224, A3 x 880-912 y 176) | Branch climb, a develop: the top branch is the take-off for the leap (#545, D116) |
-| 912, 992 | Two tall walls, no longer grabbable | Plain geometry; the leap from A3 crosses the first and lands on the second (take-off x 882-908), the Bat on its top |
-| 944-992 | Tree B in the gap (trunk x 976, branch B1 x 944-976 y 272) | The way out of the gap, and a second way to the second wall's top |
-| 1040 | YellowMob (id 16), zone x 1040–1056 (moved from x 832 by #500) | Stomp repeated, at the foot of the second wall, read from above |
-| 1136 | RedMob (id 60), zone 1104–1216 (`offNeg` 2 since #500), just before the exit | Sword or stomp (the mastered route stomps it, #545); first met in `forest-1` |
+| 792-864 | Tree A (trunk x 824; branches A1 x 832-864 y 256, A2 x 792-824 y 208, A3 x 832-864 y 160) | Branch climb, a develop: the top branch is the take-off for the leap (#545, D116) |
+| 864, 960 | Two tall walls (the first 80 px over A1, out of its 77 px jump, #705) | Plain geometry; the leap from A3 crosses the first and lands on the second (take-off x 826-851), the Bat on its top |
+| 904-952 | Tree B in the gap (trunk x 936, branch B1 x 904-936 y 256) | The way out of the gap, and a second way to the second wall's top |
+| 1016 | YellowMob (id 16), range x 1016-1032 | Stomp repeated, at the foot of the second wall, read from above |
+| 1136 | RedMob (id 60), range 1104-1216 | Sword or stomp (the mastered route stomps it, #545); first met in `forest-1` |
+| 1232-1264 | RoomExit | |
 
 Foreground (#545): the room's `roots-curtain` moved from x 20 to x 290 in `tools/parallax_game.py` (`FOREST_2`). At x 20 it hung over branches A1 and A2 (room x 96-176) and `parallax_mock.py --check --game` failed rule B ("covers Platform"); at x 290 it covers nothing. The installer also renumbers every foreground object id after the map's highest object id (198-229 became 236-267): its output must equal the map byte for byte (`test_parallax_game`), and no test or doc names those ids.
 
@@ -720,13 +721,15 @@ the blast square (about 624–688) and a running escape of about 64 px overlap n
 
 | x | What appears | Role |
 | ---: | --- | --- |
-| 1344 | Start | Safe entrance |
+| 1296 | Start (1344 before #705) | Safe entrance |
 | 1440–1488 | One-tile step; RedMob (id 68), zone 1408–1488 | Sword again, now beside terrain |
 | 1488 | Optional one-way platform | Start of the optional climb |
 | 1568 | **FallingPlatform** (id 115, was a fixed platform) holding coin 87 | **Falling platform, alone**: 1 s warning (1.5 s with Assist). Ground is 80 px below; isolated from bombs and nearby walking enemies at spawn; a bad landing can spend the optional ascent |
 | 1648–1728 | One-way platform and the Mushroom | Optional reward |
-| 1760 | (Bat 65 removed by #500, D105) | |
-| 1872 | RoomExit | |
+| 1946 | Thorn vine (1896 before #705) | Rhythm |
+| 2128 | Exploding root | Touch |
+| 2288 | Falling stone | Position |
+| 2384 | RoomExit (the room ends at x 2464) | |
 
 The collapse is one-way and remains secured after room exit or healer return. A player
 who lets it fall before reaching the upper route may lose the optional Mushroom/coin ascent
@@ -802,10 +805,10 @@ These timings were rechecked on the teaching layout during the merge review on
 | Level / room | Required route | All room coins |
 | --- | ---: | ---: |
 | `forest-1` / unmarked (the old trap course; 12.27 s since D58, split by #500, D110) | 11.58 s (historical) | No coins |
-| `forest-1` / `forest-1-escalators`, `forest-1-traps` (#500, D110) | 5.48 s, 6.00 s | No coins |
-| `forest-1` / `forest-1-lever` (room 3, #418) | 8.43 s | No coins |
-| `forest-1` / `forest-1-route` (room 4 since #418, #187) | 11.02 s | No coins (refill detour: whole room 18.32 s) |
-| `forest-1` / `forest-1-guard` (room 5 since #418, #104) | 6.50 s (timed melee; roof 7.40 s with the refill; 6.83 and 7.67 s before #500 batch 3) | No coins |
+| `forest-1` / `forest-1-escalators`, `forest-1-traps` (#500, D110) | 4.68 s, 5.03 s (D166) | No coins |
+| `forest-1` / `forest-1-lever` (room 3, #418) | 7.48 s (D166) | No coins |
+| `forest-1` / `forest-1-route` (room 4 since #418, #187) | 10.72 s (D166) | No coins (refill detour: whole room 16.90 s) |
+| `forest-1` / `forest-1-guard` (room 5 since #418, #104) | 5.22 s (timed melee; roof 6.05 s with the refill; D166) | No coins |
 | `forest-3` (now `forest-2`) / `forest-entry` | 16.27 s | 20.00 s |
 | `forest-3` (now `forest-2`) / `forest-canopy` | 5.00 s | 5.00 s |
 
@@ -824,7 +827,7 @@ Authoring recipe for the thorn root and the thorn tuft ([D44](DECISIONS.md#d44-p
 - **Objects:** type `ThornRoot` (footprint 16×24) or `ThornTuft` (16×16) in `SpawnPoints`. `x`/`y`/size is the footprint; **y + height is the floor**. Optional float properties: `zone` (px each side, default 80), `zoneLeft`, `zoneRight` (override a side; 0 = one-sided). There is no warning-time property: the warning is always the shared D7 value (0.8 s / 1.2 s assist).
 - **Placement:** the jump envelope (footprint plus `max(zone, 64)` px each side, 96 px up) lies inside the room, has floor under all of it, and is free of every solid thing (blocks, one-way platforms, falling platforms, walls, ladders and escalators with their travel); zone not over the room entrance; each used zone side at least 64 px; zone values plain non-negative decimals. A map that breaks these does not load (error names the object) and `python3 tools/check_tiled_links.py` flags the same except the entrance.
 - **Open floor only:** never in a one-tile corridor, under an overhang or in front of a wall the hero must jump: the hero has to be able to jump over an armed trap. Leave landing floor behind it: a root jump covers about 60 px.
-- **Zone sizes:** the default 80 px makes a walker (100 px/s) cross the zone in ~0.97 s, longer than the 0.8 s warning, so walking straight in is hit and the warning is what teaches the jump. A shorter zone (say 32) lets a quick walker run through before it rises; use it deliberately. Do not place two traps whose zones overlap if the second should be a surprise: the first one's rise is the lesson.
+- **Zone sizes:** the default 80 px brings a walker (129 px/s, D166) to a root's column as it rises (he is out of it about 0.81 s after entering the zone; the warning is 0.8 s), so walking straight in is hit, by a small margin, and the warning is what teaches the jump. A hero who comes down from a jump inside the zone can be past before it rises: where that must not happen, lengthen the zone back over the take-off (`forest-ridge`, 144 px). A shorter zone (say 32) lets a quick walker run through before it rises; use it deliberately. Do not place two traps whose zones overlap if the second should be a surprise: the first one's rise is the lesson.
 - **Jump window:** body right edge 7 to 63 px before the root, 2 to 61 before the tuft; mastered jump-over about 30 px before.
 - **Hint zones (for #235):** start the message zone at the trap's zone edge or earlier (about 208 px before the trap gives a continuous walker ~1 s of reading), say what the trap does ("it rises when you come close; jump over it"), keep it true in every state (dormant, warning, up), no key names, at most two lines. Hint text is not added by #231.
 - **Reset:** Retry, Restart Level and re-entering the room all rebuild it hidden/calm. A trap that is up stays up for the rest of the attempt.
@@ -1014,7 +1017,10 @@ ladder 1040–1200, exit 1200–1520, controls 784–1520. The four later rooms 
 `forest-0.tmx` SHA-256 before #235 (superseded): `5e9eca8c5d97148efa55877187053ca7bc7f9e339bdebb2d7be8c977fd007475`. Mastered route (headless author check, `TrapsLessonTest`, not a novice playtest): traps room about 6.1 s (re-measured 6.12 s walking through the lit stump and 6.12 s jumping over it). Not yet played through by the author after #233 (the acceptance note below is for the previous revision).
 
 `forest-0.tmx` update (#235, 2026-11-06, revised after review, [D48](DECISIONS.md#d48-traps-in-the-tutorial-rooms-one-new-trap-per-lesson-room)): one trap in each of four rooms, the trap first in the three rooms with a lever; 238 -> 282 tile columns. Ladder room 704 -> 896 px: `ThornRoot` (id 77) x=896, y=296 (`zone` 64), lever x 1080 (was 824), ladder x 1216 (was 1024), ledge collision id 47 x 1232, exit x 1376; zones root `HINT_LADDER_ROOT` (id 81) 592-912, lever 912-1072, climb 1072-1232, exit 1232-1456, controls 592-1456. Wall room (x 1472) 640 -> 784 px: `FallingBranch` (id 78) x=1744, y=240, zone x 1728 y 240 48x80; lever x 1944, wall x 2096, exit x 2192; zones branch `HINT_WALL_BRANCH` (id 82) 1488-1776, lever 1776-1934, pass 1934-2240, controls 1488-2240. Platform room (x 2256) 640 -> 800 px: `FallingStone` (id 79) x=2544, y=0, zone x 2512 y 16 48x304 (skin default `forest`); lever x 2728, platform x 2880; zones stone `HINT_PLATFORM_STONE` (id 83) 2272-2560, lever 2560-2718, ride 2718-3040, controls 2272-3040. Stone room (x 3056) 528 -> 736 px: `ExplosiveStump` (id 80, "Stone Room Stump") x=3488, y=304; stone (id 63) x=3328; chasm, platform, lever, exit and overhang (collision id 70, x 3568) 208 px right of before (lip 3616, far lip 3712); zones throw 3072-3322, stump `HINT_STONE_STUMP` (id 84) 3322-3576, platform 3576-3712, far side 3712-3776, controls 3072-3776. Traps room now x 3792-4512, `Checkpoint` x=4464; `nextobjectid` 85. Measured mastered routes (headless author checks, not novice playtests): ladder 8.82 s, wall 6.48 s, platform 11.85 s, stone 6.88 s (8.47 s when the stump is set off from afar), traps 6.1 s.
-Current `forest-0.tmx` SHA-256: `e25f4e98f947dba000c7ff485364e23ddc1521824351e85522c3da18f092fe57`. Not played through by the author yet (the acceptance note below is for the revision before #233 and #235).
+`forest-0.tmx` SHA-256 before #705 (superseded): `e25f4e98f947dba000c7ff485364e23ddc1521824351e85522c3da18f092fe57`.
+
+`forest-0.tmx` update (#705, [D166](DECISIONS.md#d166-the-heros-body-is-1428-and-he-runs-and-jumps-in-proportion-705-2026-11-28-amends-d79-d98-d151-d154), the 14x28 hero): 282 -> 327 tile columns; room x and widths: lever 0 (576 -> 656), ladder 656 (896 -> 1024), wall 1680 (784 -> 944), platform 2624 (800 -> 960), stone 3584 (736 -> 848), traps 4432 (720 -> 800). Lever room: lever x 456 (was 376), lift x 512, step x 480, ledge x 552-616, exit x 592; torch zone 160-520. Ladder room: thorn root x 1040 with `zone` 80 (was 64: a walker at 129 px/s passed a 64 px zone unhurt), lever x 1280, ladder x 1424 hanging at y 16 with `dropDistance` 176 (foot 176 px over the floor, was 96; the 77 px jump reached it, and at y 64 its outline against the moon fell to 0.14), ledge x 1440-1664, exit x 1584. Wall room: branch x 2000 (zone x 1984), fungus x 2060, lever x 2256, wall x 2464, exit x 2560. Platform room: stone x 2960 (zone x 2928), overhang blocks x 2864 and 3008 with the vines at x 2866, 3012 and 3050, lever x 3200, lift x 3408, ledge x 3440-3568, exit x 3520, and two new trees (trunks x 2760 and 3480). Stone room: stone x 3904, stump x 4112, near lip x 4240, a 112 px chasm (was 96) to x 4352, platform `offPos` 2.5, lever x 4352 with `throwReach` 8, overhang x 4192-4368, exit x 4376. Traps room: pit x 4720-4896 (176 px, was 144), log x 4808, stump x 5072, `Checkpoint` x 5184. Every trap and lever hint zone ends 8 px past its trap column. Measured mastered routes (headless author checks, not novice playtests): lever 3.92 s, ladder 8.20 s, wall 6.27 s, platform 11.60 s, stone 6.73 s (8.35 s with the stump set off from afar), traps 5.35 s. Not played through by the author.
+Current `forest-0.tmx` SHA-256: `131a821bb20d5a9504754cee68725354d59d38ac513dc054857050dc9008c309`. Not played through by the author yet (the acceptance note below is for the revision before #233 and #235).
 
 #### Author acceptance of forest-0 (2026-11-05)
 
@@ -1046,6 +1052,36 @@ and Down both grab the rungs and the first-room hint shows separate lines for bo
 The upper span and bottom accept
 Up; the top surface accepts Down. This behavior change has not been included in route timing or
 automated/physical play checks yet. See [D28](DECISIONS.md#d28-vertical-ladders).
+
+## forest-1 re-tuned for the 14x28 hero (#705, D166, 2026-11-28)
+
+The hero's body is 14x28, he runs 129 px/s and his jump rises 77 px (D166). The forest-1 rooms were re-tuned to keep each
+room's design; **where a room section below, or an older table, gives another coordinate or time, this section and the room
+cards ([ROOM_CARDS.md](ROOM_CARDS.md)) are current.** Coordinates are the shipped map's (Y grows downward, floor top y 304).
+Times are scripted-hero measurements, not playtests.
+
+| Room | What changed on the map | Why | Beat time (before) |
+| --- | --- | --- | --- |
+| `forest-1-mob` | nothing (the script takes the log from 20 px earlier and comes down on the mob) | - | 5.23 s (6.75) |
+| `forest-1-deadfall` | bough 115 y 227 to 221; in `DeadfallTrap` the knots 74 px over the floor (68), the vine 124-140 px from them (104-120), headroom 112 (96) | a stop after the trip was safe only 0.50 s (0.65 asked), the caught log was too low over the head | 4.67 s (5.85); stop safe 0.68 s |
+| `forest-1-escalators` | `RoomStart` 221 x 32 to 0; `RoomExit` 222 x 608, 16 wide, to x 614, 10 wide | 1.42 s per beat (D105 asks 1.5) | 4.68 s (5.48) |
+| `forest-1-traps` | pit 144 to 176 px (x 1024-1200); log 37 x 1088 to 1104; `RoomExit` 45 to x 1248, 16 wide; puffball 36 x 768 to 784 | the pit was jumped without the log; the walker met the cloud as it sank | 5.03 s (6.00) |
+| `forest-1-lever` | one new solid, collision 12: a hanging post x 4688-4704, y 0-256 (from the ceiling, rows 0-15 of the play tiles), between the lever slab and the ladder; the room's tree and crown (ids 888, 889) 56 px left, clear of it; slab, lever, ladder and exit ledge unchanged | a coyote leap off the slab came 16 px from the raised ladder; it now stays 55 px short (48 asked). The post leaves 48 px of floor walk under it, reaches the ceiling so that it does not read as floating (seen in the web build), and no crown pixel lies on it; the ladder stays 192 px from the lever | 7.45 s (7.48; the room test measures it, 8.43 when built) |
+| `forest-1-spider` | snail 168 `offPos` 1 to 0; `RoomExit` 162 x 7920 to 7952 | a walker met the snail facing away; the stone landed after the exit | 9.57 s (11.53) |
+| `forest-1-bramble` | nothing | - | 9.02 s (9.47) |
+| `forest-1-climb` | lift 167 `offNeg` 0 to 0.25 (top y 72) | a hero waiting under the lift escaped at four pauses | 11.78 s (13.33) |
+| `forest-1-route` | shelf spider 150 slab leg 80 to 56 px | the walker passed the drop column before the spider was back at the lip | 10.72 s (11.02) |
+| `forest-1-guard` | puffball 77 `phase` 2.52 to 2.82 | the faster walk meets the cloud at the same cycle point as before (D68) | 5.22 s (6.50) |
+| `forest-1-hive` | ledge spider 183 x 6736 `offPos` 1 to x 6752 `offNeg` 0.5 | a hero walking on was no longer bitten | 8.32 s (8.85) |
+| `forest-1-tree` | nothing | each 48 px hop hangs longer | 5.68 s (4.95) |
+
+- Foreground (`tools/parallax_game.py`): the escalators' left giant leaf x -128 to -160, the traps' low fern y 296 to 304, the
+  spider room's rising fern x 1272 to 1304 and right giant leaf x 1568 to 1600 (each
+  covered a moved object).
+- The gob of a snail leaves at a walker's mouth (its 176 px sight is 1.3 s of his walk), so the scripted hero jumps it as the
+  snail rears.
+- Known, unchanged from before D166: a stomp on the route room's hanging spider bounces the hero onto the ladder slab without
+  the lever; the escalators room's lever wall can be passed over its two running lifts.
 
 ## forest-1 trap placement plan (#260, D58)
 
@@ -1126,10 +1162,13 @@ trap card: [TRAPS.md](TRAPS.md#trip-line-deadfall-deadfall).
   x 5182-5282. A `Decor:trunk` at x 5292 holds the bough's thick end.
 - Since #500 (D105) the room also holds a `FallingStone` (id 179, x 5392) and a `RedMob` (id 180, x 5472, `offNeg` 3); the tied
   log, the vine and the exit are all on screen from the entrance (D84).
-- Measured (`DeadfallTrapTest`): jumping the vine from 2 to 60 px before it fires nothing and reaches the exit in 5.85 s (the stone
-  walked under, the mob swung at); tripping it and stopping within 0.68 s is safe with either warning (7.15 s to the exit, 7.57 s
-  with the assist); a hero who walks straight in is hit 2.00 s after the entrance (2.32 s with the assist), 0.27 s (0.18 s) into
-  the swing. (5.17 s, 6.47 s and 2.65 s before #500.)
+- Since D166 ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705), the 14x28 hero at 129 px/s), in the shipped
+  map's coordinates (floor top y 304): the bough is 6 px higher (y 227 to 221, knots P (5232, 230), 74 px over the floor, so the
+  log passes at the new head height as it did at the old one) and the trip vine 20 px farther from the knots (x 5092-5108).
+- Measured (`DeadfallTrapTest`): jumping the vine from 2 to 60 px before it fires nothing and reaches the exit in 4.67 s (the stone
+  walked under, the mob swung at); tripping it and stopping within 0.68 s is safe with either warning (5.97 s to the exit, 6.38 s
+  with the assist); a hero who walks straight in is hit 1.62 s after the entrance (1.92 s with the assist), 0.25 s (0.17 s) into
+  the swing. (5.85, 7.15, 7.57, 2.00 and 2.32 s before D166.)
 - D26: no support and no one-shot state the route needs; the spent log hangs above head height and the cut vine is
   scenery, so the exit stays reachable from every state.
 
@@ -1241,6 +1280,22 @@ played between the guard room and the tree room. Room card: [ROOM_CARDS.md](ROOM
 - D26: no lever, support or one-shot state; both hives come back every period, so waiting outside a band always gives
   another window.
 
+## forest-2 re-tuned for the 14x28 hero (#705, D166)
+
+The room cards hold the current positions and times; the room sections below keep their original measurements as history where
+they differ. Scripted heroes, no playtest.
+
+| Room | Change | Why | Required route |
+| --- | --- | --- | --- |
+| `forest-entry` | one-way ledge 122 removed; entrance x 64 to 40 | the new jump flew from the ledge over the leg-hold and pit 2; length | 8.37 to 6.38 s (1.60 s per beat) |
+| `forest-walls` | climb moved left, first wall x 912 y 192 to x 864 y 176, second x 992 to 960, YellowMob 1040 to 1016, exit 1216 to 1232 | branch A1 reached the first wall | 5.55 to 5.72 s |
+| `forest-fissure` | branch and root B 16 px left, root A 8 px left | a branch jump cleared the second column | 9.30 to 8.97 s |
+| `forest-glade` | both thorn roots zone 64 to 80; the second root x 4360 to 4376 (`zoneRight` 64); the wolf's lunge 160 to 182 px and bay step 120 to 155 px/s (`Wolf`) | a walker passed a root; a runner was no longer bitten without the assist; the longer lunge reached the second root's old place (x 4373) | 9.33 to 7.60 s (2.53 s per beat) |
+| `forest-roost` | thorn root x 4608 to 4612, zone 64 to 80, entrance 4512 to 4500 | a walker passed the root | 6.43 to 5.07 s |
+| `forest-hollow` | thorn zone 64 to 80, rising swarm 6 px higher | a walker passed the root; 30 px swarm clearance | 10.08 to 9.08 s |
+| `forest-ridge` | ledge x 6144 to 6176; lower floor leg x 6288-6384 to 6304-6400; first mound x 6384-6448 to 6400-6448; first root x 6064 to 6080 (`zoneLeft` 80, `zoneRight` 64); tuft x 6600 to 6608 (zone 80); second root `zoneLeft` 144, `zoneRight` 64; the wolf's lunge and bay step as above | walkers passed the thorns, also after the tuft jump; most walk-forward runs must be bitten without the assist (D165); walking on from the ledge's back end must still escape the leap, clear of the first root | 10.68 to 8.63 s (2.88 s per beat: the tuft and the second root, 96 px apart, are one beat) |
+| `forest-canopy` | 64 px longer; vine, root, stone and exit moved right, entrance 1344 to 1296, vine 4 px higher, `phase` 2.77 to 0.6 | density, the vine in view for a period, its safe window | 9.48 to 8.20 s (1.64 s per beat) |
+
 ## forest-2 fissure room (#366, D91)
 
 `forest-fissure`, x 3008-3648 (640 px, one camera view), floor top y 320, walls at x 3008-3024 and 3632-3648 (the right
@@ -1291,20 +1346,25 @@ pit. Room card: [ROOM_CARDS.md](ROOM_CARDS.md#forest-glade); monster card: [GAME
 - **The pocket:** the one-way branch. A solid block's face cuts the wolf's sight at eye height, a platform does not, so the
   hero on the branch is seen from its floor, 32 px up, out of its 24 px lunge box. The trunk hides a hero on its top and on the
   floor before it (`ForestGladeTest.theTrunkHidesAHeroOnItsTopAndOnTheFloorBeforeItFromTheWolfForAWholePatrol`).
-- **Recipe (the mastered route):** jump the thorn root, jump on to the trunk, walk out on the branch and wait until the wolf bays
-  under it, then walk to the branch's end and step off on to its back (a stomp, with the bounce), then run to the second thorn root (x 4360) and jump it, and walk to the exit.
-  Without the wait the stomp still lands when the wolf is under the branch's end, as a hurrying hero reaches it
-  (`ForestGladeTest.aHeroWhoHurriesOverTheBranchStompsItAsItSprintsUnderHim`).
+- **Recipe (the mastered route, D165):** jump the thorn root, jump on to the trunk, walk out on the branch and wait until the wolf
+  bays, standing back past the branch's end; step off the end, stop in the air as it leaps, strike it with the sword while it
+  recovers (with the longer-warnings assist it does not leap: swing as its lunge comes), then run to the second thorn root
+  (x 4360), jump it, and walk to the exit (`ForestGladeRoute`).
 - Answers on its floor (`ForestGladeTest`): a jump a quarter second after the commit clears the lunge from every commit gap of 1 to 72 px
   with and without the assist; a hero who stays put is bitten; a runner is bitten without the assist and missed with it, and then
-  climbs the trunk, a refuge; a swing 0.2 s after the commit kills it; the branch, the trunk top and the floor from x 4264
-  on are never committed to.
-- Measured (`RoomReplayTest`, `ForestGladeTest`, 2026-11-21, scripted hero): the mastered route 8.85 s (three identical attempts,
-  with and without the assist; 2.95 s per beat), 7.42 s on a collection return with the wolf gone (pinned in `RoomReplayTest`); the most
-  expensive death is the second thorn root after the wolf, 8.15 s from the entrance (the whole room replayed; D105's 6 s limit is for a first meeting that is not
-  among the first two beats, which the wolf, beat 2, is not, and 8.15 s is under D105's 15 s split rule); the wolf's own bite on the mastered pace is a hop down
-  in front of it, 4.27 s; the first thorn root kills a hero who walks straight on at 1.17 s. Contrast of the placed wolf over its range (`check_contrast.py`): live frames, outline 0.411 to 0.542 (floor 0.28), body
-  (decor) 0.152 to 0.197 (ceiling 0.20). Evidence limit: a scripted hero, no novice playtest ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
+  climbs the trunk, a refuge; a swing at its wind-up makes it hop back, and the next one kills it as it recovers; the branch, the
+  trunk top and the floor from x 4264 on are never committed to.
+- Measured (`RoomReplayTest`, `ForestGladeTest`, 2026-11-28, scripted hero): the mastered route 9.33 s (three identical attempts;
+  3.11 s per beat), 9.03 s with the assist, safe from every start moment over 12 s, 7.42 s on a collection return with the wolf gone;
+  the most expensive death on that pace is the second thorn root, 8.63 s from the entrance (D105's 6 s limit is for a first meeting
+  that is not among the first two beats, which the wolf, beat 2, is not, and 8.63 s is under D105's 15 s split rule); a hop down in
+  front of the wolf is bitten at 4.62 s; the first thorn root kills a hero who walks straight on at 1.17 s. A walk forward without
+  the dodge: [D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28).
+  Contrast of the placed wolf over its range (`check_contrast.py`, measured 2026-11-21): live frames, outline 0.411 to 0.542
+  (floor 0.28), body (decor) 0.152 to 0.197 (ceiling 0.20). The numbers are a scripted hero's. The room was
+  played by the author 2026-11-28 in the web build: much better, fair and audible, kept as it is ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)); the bare soil under its exit found in that play (x 4400-4464) is fixed. The wolf's rule of never resting off its floor came
+  after that build and was not played; desktop was checked only by the agent's scripted harness. No novice playtest
+  ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
 - D26: no lever, support or one-shot state on the route; the wolf gives up after 1.5 s of bay and cannot hold a place; a retry rebuilds
   it calm at its spawn.
 
@@ -1362,7 +1422,7 @@ Object positions are on the room card.
 - D26: no lever, support or one-shot object on the route; both swarms are passed by timing; the stone and charges are optional;
   a retry rebuilds both swarms at their spawns.
 
-## forest-2 ridge room (#525, D158)
+## forest-2 ridge room (#525, D158, D165)
 
 `forest-ridge`, x 5952-6816 (864 px), floor top y 304, side walls at x 5952-5968 and x 6800-6816 (down to the floor). It is
 appended at the map's end (forest-2 grew from 372 to 426 tiles) and listed after `forest-hollow` in `Rooms`, so it is played
@@ -1370,18 +1430,26 @@ between the hollow and the canopy. The `Deadline` is unchanged: the room has no 
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-ridge); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#wolf-develop-card-built-d158-525).
 Object positions are on the room card.
 
-- **The route:** the wolf is a polyline over three floor legs, the floor and two 64 px mounds 16 px high with a 32 px trench
-  between them (a step leap and a gap leap). The trench is shallow, so a hero in it is safe from a bite and climbs out.
-- **The pocket:** a one-way ledge at y 256 above the lower leg. From the floor below the first mound's face the wolf cannot see
-  over it, so the hero reaches the ledge unseen; from the mounds it can.
-- **Recipe (the mastered route):** jump the thorn root (take-off at frame x 86 from the room's left), jump on to the ledge (x 215),
-  wait until the wolf bays, walk off the ledge on to it, jump up the first mound and out of the trench, jump the tuft (x 566) and the
-  second root (x 684) (`ForestRidgeRoute`).
+- **The route:** the wolf is a polyline over three floor legs, the floor and two mounds 16 px high (64 px and 48 px wide) with a
+  32 px trench between them (a gap leap and a step leap). It starts on the right mound facing the hero and comes down toward him.
+  The trench is shallow, so a hero in it is safe from a bite and climbs out.
+- **The pocket:** a one-way ledge at x 6144-6208, y 272, 32 px above the floor leg. The wolf sees a hero on it (a platform does not
+  cut its sight), cannot reach him there, and bays 40 px back.
+- **Why a walk forward meets it (D165):** the wolf starts on the right mound and patrols toward the entrance, and the 176 px of
+  floor from the ledge to the first mound is flat, with no jump of the room on it, so its lunge and its leap off the perch have
+  room there; the two mounds, the tuft and the second root lie beyond.
+- **Recipe (the mastered route, D165):** jump the thorn root (take-off at frame x 54 from the room's left), jump on to the ledge
+  (x 135), wait until the wolf bays, step off its far end, stop in the air as it leaps, strike it with the sword while it recovers
+  (with the longer-warnings assist, as its lunge comes), jump up the first mound and out of the trench, jump the tuft (x 590) and
+  the second root (x 708) (`ForestRidgeRoute`).
 - Foreground: `tools/parallax_game.py` (`forest-ridge` entries): few low pieces and no stem between the mounds and the exit,
-  because they would cover the wolf's route or a thorn (rule B).
+  because they would cover the wolf's route or a thorn (rule B). The left edge leaf and fern moved 16 px left with the entrance.
 - Measured (`RoomReplayTest`, `ForestRidgeTest`, `FirstMeetingPocketTest`, 2026-11-28, scripted hero, forest-2.tmx SHA-256
-  `27a42bd8a2284b5e919fff9e56932cd34bfbcd208f00e74d3eba29efb13cabb7`): the mastered route 12.55 s (3.14 s per beat), safe from every start moment over 12 s, with and without the assist,
-  7.78 s on a collection return. Evidence limit: a scripted hero, no novice playtest
+  `805a6d48b7aa5f57a7015763cfbe1ba8e3e4420aedeb32ce8361824d5c65414c`): the mastered route 10.68 s (2.67 s per beat), 10.12 s with the assist, safe from every start moment over 12 s with and
+  without it (8.88 to 14.65 s), 7.95 s on a collection return. A walk forward without the dodge: the numbers on the room card.
+  The numbers are a scripted hero's. The room was played by the author 2026-11-28 in the web build: much better, fair and audible, kept as it is ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)); long waits are accepted, and that beating the wolf with a jump is still
+  not hard is noted with no change asked. The wolf's rule of never resting off its floor came after that build and was not played;
+  desktop was checked only by the agent's scripted harness. No novice playtest
   ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
 - D26: no lever, support or one-shot object on the route; a retry rebuilds the wolf calm at its start.
 
@@ -1425,7 +1493,7 @@ The whole room is on screen from the entrance: a lift moving beside a ledge with
 - The lever is a reversible toggle, in reach only standing on the slab; never from the floor, the lift, the ladder or the exit ledge (swept over every x and four heights in both lever states), so no support is taken from under the hero.
 - The slab is floating, so the floor runs from the entrance to the exit ledge's face. From the floor the hero is never shut in: with the ladder raised the lift is running and is boarded from any floor x (the lift stays within the boarding reach, so no stopped state exists with the ladder raised), with the ladder lowered the ladder reaches the floor. The first version had a slab solid down to the floor: the sweep found a hero who dropped left of it after a pull, with the lift stopped out of reach and the lever on the slab, with no way back (a soft-lock). The floating slab removes it.
 - Every state reached by supported actions (the hero waits 0 to 2.5 s on the slab in 26 steps so that the pull stops the lift at different heights, then pulls 1 to 4 times, then stays, drops to the right or drops to the left): 312 runs, and every floor position in both lever states, reach the exit with ordinary keys and no Restart Level.
-- The raised ladder and the exit ledge are out of reach from the slab, with every kind of key spam (a leaping hero gets at best 68 px short of the ladder) and from the floor.
+- The raised ladder and the exit ledge are out of reach from the slab, with every kind of key spam (a leaping hero gets at best 55 px short of the ladder: since D166 a hanging post, x 4688-4704, stops the leap) and from the floor.
 - State boundary: death and room retry restore the authored state (ladder raised, lift running from its top, lever down, hero at x 4352, the room's RoomStart). The room is secured when the hero leaves it, like the others.
 
 ### Measured (scripted hero, real input; author check, not a novice playtest)
@@ -1540,7 +1608,7 @@ y320        ================================================   floor; end walls 
 | Slab (roof) | collision (id 73) | 2304 | 208 | 400 x 16 | plain collision, one piece | the roof route: up from the ladder, 112 px above the floor, over the tunnel, ends at x 2704 |
 | Roof block | collision (id 78) | 2304 | 224 | 256 x 64 | plain collision | closes the tunnel from above: ceiling y 288, so the opening is 32 px high (x 2304-2560): no hop over the guard, no stomp |
 | Puffball | `Puffball` (id 77) | 2375 | 304 | 16 x 16 | `period` 4, `cloud` 1, `phase` 2.52 (2.2 before #500, D110) | the second threat: swell 0.8 s then a 1 s cloud every 4 s (calm 2.2 s); cloud x 2373-2393, y 298-318, over every place from which the sword reaches the guard |
-| Guard | `RedMob` (id 69) | 2394 | 288 | 48 x 32 | `offNeg` 0, `offPos` 0 | in the tunnel on the floor; never moves; faces left; strikes only within 6 px of its body (x 2400-2420); the sword reaches it from a gap of up to 17 px |
+| Guard | `RedMob` (id 69) | 2394 | 288 | 48 x 32 | `offNeg` 0, `offPos` 0 | in the tunnel on the floor; never moves; faces left; strikes only within 6 px of its body (x 2400-2420); the sword reaches it from a gap of up to 22 px (D166; 17 before) |
 | Refill | `FireballRefill` (id 76) | 2640 | 192 | 16 x 16 | none | one charge (D27) on the roof's far part; not a coin |
 | Beetle | `Beetle` (id 146, #327) | 2632 | 304 | 24 x 16 | `offNeg` 2, `offPos` 2 | the beetle's first room (D100): its centre crawls x 2612-2676 on the floor past the tunnel, in view from the entrance; its blast covers x 2572-2716 at most, so it never reaches the tunnel (a shelter), the roof's drop (its trigger ends at x 2696) or the exit |
 | Room 3 exit | `RoomExit` (id 82), room `forest-1-guard` | 2800 | 272 | 16 x 48 | none | on the floor, 96 px past the slab's end, 48 px from the right wall; where the level `Checkpoint` (id 7) stood until #349 moved it to the tree room (same x: same times) |

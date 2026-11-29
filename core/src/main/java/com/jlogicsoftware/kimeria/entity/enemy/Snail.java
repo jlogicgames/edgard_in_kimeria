@@ -74,7 +74,7 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
     private static final float SWALLOW_SECONDS = .4f;
 
     /** The gob: its core's centre flies this high above the floor line, this fast, this far before it drops. */
-    public static final float GOB_HEIGHT = 7f, GOB_SPEED = 120, GOB_RANGE = 176f;
+    public static final float GOB_HEIGHT = 7f, GOB_SPEED = 155, GOB_RANGE = 176f;
     /** The lethal core, inside the drawn gob (D10); the firing line is this band, the core's height. */
     public static final float GOB_CORE = 4f;
     /** The drawn gob is an 8x8 cell centred on the core; its two wobble frames alternate this often. */

@@ -15,13 +15,13 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@code forest-walls} after the wall jump (#545, D116), through the real map and real Level updates with ordinary controls: the
  * way over the two walls is the tree in front of the first wall and a leap from its top branch, and the way out of the gap
- * between the walls is the second tree. World Y grows downward: the floor top is y 304, wall 1 (x 912-928) top y 192, wall 2
- * (x 992-1008) top y 208. Positions are the body's centre x and feet y (the body is 11 x 22 px).
+ * between the walls is the second tree. World Y grows downward: the floor top is y 304, wall 1 (x 864-880) top y 176 (80 px over
+ * the first branch, out of its 77 px jump, #705), wall 2 (x 960-976) top y 208. Positions are the body's centre x and feet y.
  */
 class ForestWallsTest {
     private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, WALL2_TOP = 208, A3_TOP = 160;
     /** The strip of A3's top (body centre x) from which the leap lands on the second wall's top, measured (the card). */
-    private static final float LEAP_FROM_MIN = 882, LEAP_FROM_MAX = 908;
+    private static final float LEAP_FROM_MIN = 826, LEAP_FROM_MAX = 851;
     private float redMobAt;
     /** How each mob died in the last drive: its class name to {@code stomp} (the bounce, the hero in the air) or {@code sword}. */
     private final java.util.Map<String, String> killedBy = new java.util.HashMap<>();
@@ -85,7 +85,7 @@ class ForestWallsTest {
         float seconds = drive(new ForestWallsRoute(false), level, out);
         System.out.printf("walls mastered route: %.2f s%n", seconds);
         assertTrue(seconds > 0 && seconds <= 20, "reached the exit alive within D19's 20 s: " + seconds);
-        assertEquals(5.55f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
+        assertEquals(5.72f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
         assertEquals(4.75f, redMobAt, .1f, "the RedMob's place (x 1136) is passed this far into the route");
         assertEquals(java.util.Map.of("YellowMob", "stomp", "RedMob", "stomp"), killedBy, "what kills each mob on the route");
         assertTrue(out[1], "the leap lands on the second wall's top, on the Bat");
@@ -110,41 +110,41 @@ class ForestWallsTest {
         return "none";
     }
 
-    @Test void theLeapFromTheTopBranchLandsOnTheSecondWallFromA27PxStripOfTheBranch() {
-        for (float x = 876; x <= 912; x++) {
+    @Test void theLeapFromTheTopBranchLandsOnTheSecondWallFromA26PxStripOfTheBranch() {
+        for (float x = 826; x <= 870; x++) {
             String r = leap(x);
             System.out.printf("leap from %.0f: %s%n", x, r);
             boolean onWall2 = r.endsWith("/" + (int) WALL2_TOP);
             assertEquals(x >= LEAP_FROM_MIN && x <= LEAP_FROM_MAX, onWall2, "take-off at " + x + " lands " + r);
         }
-        // The mastered take-off (ForestWallsRoute.LEAP, x 896) is inside the strip, 14 px from its low end and 12 px from its high end.
+        // The mastered take-off (ForestWallsRoute.LEAP, x 840) is inside the strip, 14 px from its low end and 11 px from its high end. from its high end.
         assertEquals(14f, ForestWallsRoute.LEAP - LEAP_FROM_MIN, 0f);
-        assertEquals(12f, LEAP_FROM_MAX - ForestWallsRoute.LEAP, 0f);
+        assertEquals(11f, LEAP_FROM_MAX - ForestWallsRoute.LEAP, 0f);
     }
 
     @Test void aWalkerOffTheTopBranchDropsOnToTheSecondTreesBranchAndTheLeapOvershootMeetsTheYellowMob() {
         Level level = level();
-        place(level, 905, A3_TOP);
+        place(level, 857, A3_TOP);
         for (int f = 0; f < 10; f++) level.update(STEP);
-        for (int f = 0; f < 150; f++) { h.held.clear(); h.held.add(Input.Keys.D); level.update(STEP); if (feet(level) > 184 && level.player.isOnGround()) break; }
-        System.out.printf("walk off A3 at 905: lands x %.1f feet %.1f%n", cx(level), feet(level));
+        for (int f = 0; f < 150; f++) { h.held.clear(); h.held.add(Input.Keys.D); level.update(STEP); if (feet(level) > 240 && level.player.isOnGround()) break; }
+        System.out.printf("walk off A3 at 857: lands x %.1f feet %.1f%n", cx(level), feet(level));
         assertEquals(256f, feet(level), 0.6f, "on B1, 48 px above the gap's floor");
-        assertTrue(cx(level) >= 944 && cx(level) <= 976, "on B1's span");
-        assertEquals("hit", leap(912), "a leap from the end of the branch overshoots the wall into the YellowMob's range");
+        assertTrue(cx(level) >= 897 && cx(level) <= 943, "on B1's span");
+        assertEquals("hit", leap(864), "a leap from the end of the branch overshoots the wall into the YellowMob's range");
     }
 
     @Test void aLateLeapOvershootsTheSecondWallAndIsBittenByTheYellowMobWithinFourSeconds() {
         Level level = level();
         boolean[] out = new boolean[2];
-        float seconds = drive(new ForestWallsRoute(false, 910), level, out);
+        float seconds = drive(new ForestWallsRoute(false, 857), level, out);
         System.out.printf("late leap death: %.2f s%n", seconds);
         assertTrue(seconds < 0, "hit by the YellowMob");
-        assertEquals(3.73f, -seconds, .1f, "the card's cheapest death: the climb, the late leap and the bite");
+        assertEquals(3.90f, -seconds, .1f, "the card's cheapest death: the climb, the late leap and the bite");
     }
 
     @Test void aHeroWhoDropsIntoTheGapClimbsOutByTheSecondTreeToTheTopOfTheSecondWall() {
         Level level = level();
-        place(level, 950, FLOOR);
+        place(level, 902, FLOOR);
         ForestWallsRoute route = new ForestWallsRoute(true);
         int frames = 0;
         for (int f = 0; f < 60 * 10 && !route.onWall2(); f++) {

@@ -48,10 +48,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1TrapsTest {
     private static final float STEP = 1f / 60f;
     /** Pinned measurements (D105, #500): scripted hero, 60 frames per second, within 0.1 s. */
-    private static final float PIN_MARGIN = 0.1f, COURSE_S = 6.00f, RETRY_AT_LOG_S = 6.58f;
+    private static final float PIN_MARGIN = 0.1f, COURSE_S = 5.03f, RETRY_AT_LOG_S = 5.80f;
     // Authored geometry (docs/ROOMS.md, "forest-1 trap placement plan").
-    static final float START_X = 656, MOB_X = 928, PUFF_X = 768, LIP = 1024, PIT_END = 1168, LOG_X = 1088, LOG_END = 1120;
-    static final float CHECKPOINT_X = 1216; // x of the room exit (the old checkpoint spot, D67)
+    static final float START_X = 656, MOB_X = 928, PUFF_X = 784, LIP = 1024, PIT_END = 1200, LOG_X = 1104, LOG_END = 1136;
+    static final float CHECKPOINT_X = 1248; // x of the room exit (16 px wide; 32 px more pit since D166, #705)
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
     private TrapWarnings warnings = new TrapWarnings();
@@ -162,7 +162,7 @@ class Forest1TrapsTest {
         return false;
     }
 
-    /** Safe to start across the cloud: calm now and enough calm left to clear the 31 px column at 100 px/s. */
+    /** Safe to start across the cloud: calm now and enough calm left to clear the 24 px column with a wide margin. */
     private boolean puffClear(Level l) {
         Puffball p = puff(l);
         return p.currentPhase() == Puffball.Phase.CALM && p.cycleTime() + 0.6f < p.period() - p.cloudSeconds() - p.swellSeconds();
@@ -176,8 +176,8 @@ class Forest1TrapsTest {
             held.clear(); pressed.clear();
             float r = bodyRight(l);
             boolean right = true, doJump = false;
-            // Wait in front of the cloud column (x 764-788; body right <= 762) until the calm is long enough.
-            if (plan.waitForPuff && r > 752 && r <= 762 && !puffClear(l)) { right = false; plan.waitedFrames++; }
+            // Wait in front of the cloud column (x 780-804; body right <= 778) until the calm is long enough.
+            if (plan.waitForPuff && r > 768 && r <= 778 && !puffClear(l)) { right = false; plan.waitedFrames++; }
             if (plan.crossLog) {
                 if (r >= LIP - 2 && r < LIP + 8 && p.isOnGround() && f - lastJump > 1) doJump = true;
                 if (r >= LOG_END - 2 && r < LOG_END + 18 && p.isOnGround() && f - lastJump > 1) {
@@ -237,7 +237,7 @@ class Forest1TrapsTest {
         assertEquals(1, l.triggers.size(), "one lever");
         assertEquals(1, l.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Actionable.class::isInstance).count(), "and the wall it opens");
         assertEquals(0, l.objects.stream().filter(o -> o instanceof Puffball || o instanceof RedMob || o instanceof ThornTrap).count(), "nothing that kills");
-        assertEquals(32, l.player.position.x, .01f);
+        assertEquals(0, l.player.position.x, .01f);
         assertEquals(256, l.player.position.y, .01f);
     }
 
@@ -262,7 +262,7 @@ class Forest1TrapsTest {
         Rectangle mobWorst = mobReach(l);
         Rectangle cloud = new Rectangle(puff(l).getX() + puff(l).getWidth() / 2f - 12, 272, 24, 32);
         Rectangle pit = new Rectangle(LIP, 284, PIT_END - LIP, 80);
-        Rectangle checkpoint = new Rectangle(CHECKPOINT_X, 256, 32, 48); // the RoomExit
+        Rectangle checkpoint = new Rectangle(CHECKPOINT_X, 256, 16, 48); // the RoomExit
         Rectangle[] areas = {cloud, mobWorst, pit};
         for (int i = 0; i < areas.length; i++) for (int j = i + 1; j < areas.length; j++)
             assertFalse(areas[i].overlaps(areas[j]), "areas " + i + " and " + j + " overlap: " + areas[i] + " " + areas[j]);
@@ -352,7 +352,7 @@ class Forest1TrapsTest {
         int ok = 0;
         for (int gap = 8; gap <= 90; gap += 2) {
             Level s = level();
-            place(s, 806);
+            place(s, 824); // just past the cloud column
             RedMob m2 = newMob(s);
             for (int i = 0; i < 60 * 4 && !m2.isDefeated() && !dead(s); i++) {
                 held.clear(); pressed.clear();
@@ -475,6 +475,33 @@ class Forest1TrapsTest {
             retry(l); rememberLog(l);
             assertFalse(log(l).isFalling());
             assertTrue(alive(l));
+        }
+    }
+
+    /**
+     * The shortcut sweep (D166, #705): with the log gone nothing carries the 14x28 hero over the pit. Running right he jumps from
+     * the near lip, or walks off it and jumps 0 to 20 frames later (past the end of coyote time); every attempt ends in the pit.
+     * The 144 px pit of #500 was crossed this way (a coyote jump), so the pit is 176 px now.
+     */
+    @Test void withTheLogGoneNoJumpFromTheLipCrossesThePit() {
+        float lipGone = LIP; // the body's left edge here has left the floor
+        for (float takeoff = LIP - 12; takeoff <= LIP + 14; takeoff += 2) for (int late = -1; late <= 20; late++) {
+            Level l = level();
+            l.fallingPlatforms.clear();
+            place(l, LIP - 40);
+            int off = -1;
+            boolean jumped = false;
+            for (int f = 0; f < 60 * 5 && !dead(l); f++) {
+                held.clear(); pressed.clear();
+                held.add(Input.Keys.D);
+                if (off < 0 && bodyLeft(l) >= lipGone) off = f;
+                boolean go = !jumped && (late < 0 ? bodyRight(l) >= takeoff : off >= 0 && f == off + late);
+                if (go) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; }
+                frame(l);
+                assertFalse(l.player.isOnGround() && bodyRight(l) > PIT_END, "landed beyond the pit: takeoff " + takeoff + " late " + late
+                    + " at body left " + bodyLeft(l));
+            }
+            assertTrue(dead(l), "the pit takes him: takeoff " + takeoff + " late " + late);
         }
     }
 

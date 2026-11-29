@@ -33,7 +33,7 @@ SKINS = ('', 'log', 'branch')
 PLATFORM_SKINS = ('', 'branch')  # StaticPlatform.Skin (#349, D80)
 VINE_HALF_WIDTH = 4.0
 PUFFBALL_CLOUD, PUFFBALL_INSET = 24.0, 2.0
-HERO_BOX = (14.0, 28.0, 17.0, 20.0)  # Player hitbox (D164): width, height, offset x, offset y
+HERO_BOX = (14.0, 28.0, 17.0, 20.0)  # Player hitbox (D166): width, height, offset x, offset y
 
 
 def rhythm_number(o, key, default, errors):

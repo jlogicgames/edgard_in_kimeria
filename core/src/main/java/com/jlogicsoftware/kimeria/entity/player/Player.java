@@ -17,6 +17,8 @@ import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.Breakable;
 import com.jlogicsoftware.kimeria.entity.enemy.Remains;
 import com.jlogicsoftware.kimeria.entity.environment.Checkpoint;
+import com.jlogicsoftware.kimeria.physics.CollisionUtils;
+import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.items.Bomb;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
@@ -63,13 +65,13 @@ public class Player extends Actor<Player.State> implements CollideBody {
     /** The Entity box: position and size, the spawn and room geometry and every hitbox are measured in it (D79). */
     private static final int BOX_SIZE = 48;
     /**
-     * The body (D164, #705): 14x28, centred in the box, its bottom on the box bottom, the floor line (world Y grows down).
+     * The body (D166, #705): 14x28, centred in the box, its bottom on the box bottom, the floor line (world Y grows down).
      * The only copy in Java: the load checks read it from here, and the Python tools mirror it.
      */
     public static final float BODY_WIDTH = 14, BODY_HEIGHT = 28;
     public static final float BODY_OFFSET_X = (BOX_SIZE - BODY_WIDTH) / 2, BODY_OFFSET_Y = BOX_SIZE - BODY_HEIGHT;
     /**
-     * D164: the hero grew in proportion. Every length, speed and acceleration of his own movement is its value before #705
+     * D166: the hero grew in proportion. Every length, speed and acceleration of his own movement is its value before #705
      * times this, so each time (air time, coyote) stays and each distance (jump rise and length, reach) grows with him.
      */
     public static final float PROPORTION = 1.29f;
@@ -86,12 +88,12 @@ public class Player extends Actor<Player.State> implements CollideBody {
      * {@code (position.x + pivotX() - FRAME_PIVOT_X, position.y + BOX_SIZE - FRAME_SIZE)} = (x - 8, y - 16): world Y grows
      * down, so the frame's top is 16 px above the box and its bottom is the hitbox bottom, the floor line. The D79 art has
      * its axis on pixel column 31 (31.5), half a pixel left of the 14 px body's centre; the frame stays on whole pixels
-     * (D164).
+     * (D166).
      */
     public static final int FRAME_SIZE = SpriteSheets.HERO_RIGHT.width();
     public static final float FRAME_PIVOT_X = 32f;
     private static final float PICKUP_REACH = 4, PLACEMENT_GAP = 2;
-    /** From the body's top down to a fireball's: it flies where it flew before D164, 9 to 19 px above the floor. */
+    /** From the body's top down to a fireball's: it flies where it flew before D166, 9 to 19 px above the floor. */
     private static final float FIREBALL_SPAWN_OFFSET_Y = BODY_HEIGHT - 19;
     private static final float HINT_PLAYER_OFFSET_Y = -6, HINT_TARGET_OFFSET_Y = 24, HINT_ZONE_HEIGHT_FRACTION = .45f;
     private static final float CAMERA_TARGET_TOLERANCE = .001f;
@@ -130,7 +132,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private static final float QUICKSAND_SPEED_FACTOR = 0.1f;
     /**
      * Downward speed (px/s, the hero's gravity adds 758.5 px/s²) at which touching the floor counts as a landing that kicks up
-     * dust: 180.6 is about 0.24 s of falling, a drop of about 21 px (D164; 140 and 16 px before it). Walking off a ledge keeps
+     * dust: 180.6 is about 0.24 s of falling, a drop of about 21 px (D166; 140 and 16 px before it). Walking off a ledge keeps
      * the coyote flag until the speed passes 189.6, so a few pixels never puff. Nothing slows a fall (D121), so touching a wall
      * in the air changes nothing here.
      */
@@ -222,7 +224,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private int swingNumber;
     private final Rectangle attackHitbox = new Rectangle(), remainsScratch = new Rectangle(), swordProbe = new Rectangle();
     /**
-     * The sword's reach, authored for the right-facing sprite (D164): 22 px past the body in front, 12 px behind it and
+     * The sword's reach, authored for the right-facing sprite (D166): 22 px past the body in front, 12 px behind it and
      * 18 px above it, down to the floor line. The D79 art's blade still ends 17 px ahead of the old body until #706.
      */
     private static final float SWORD_AHEAD = 22, SWORD_BEHIND = 12, SWORD_ABOVE = 18;
@@ -1173,8 +1175,25 @@ public class Player extends Actor<Player.State> implements CollideBody {
             if (inQuickSand) velocity.y *= QUICKSAND_SPEED_FACTOR;
         }
         // The launch frame's own lift, as designed at 60 Hz: one reference step at launch speed, whatever the frame time (D98).
-        if (dt > 0) position.y += velocity.y * REFERENCE_STEP;
+        if (dt > 0) {
+            position.y += velocity.y * REFERENCE_STEP;
+            if (level != null) stopAtCeiling();
+        }
         onGround = false;
+    }
+
+    /**
+     * The head stops at a ceiling the launch lift ran into (D166: a 32 px passage leaves the 28 px body 4 px, less than the
+     * 5.6 px lift). Left inside the block, the sideways pass that follows would throw the hero out at one of its ends. World Y
+     * grows downward, so the ceiling's underside is its larger Y.
+     */
+    private void stopAtCeiling() {
+        for (int i = 0; i < level.collisionBlocks.size(); i++) {
+            CollisionBlock block = level.collisionBlocks.get(i);
+            if (!block.isActive() || block.isPlatform() || block.isQuickSand() || !CollisionUtils.checkCollision(this, block)) continue;
+            position.y = block.getY() + block.getHeight() - hitbox.offsetY;
+            velocity.y = 0;
+        }
     }
 
     private void tryJump(float dt) {
@@ -1413,7 +1432,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     }
 
     private boolean overlapsEntity(com.jlogicsoftware.kimeria.entity.Entity other) {
-        return com.jlogicsoftware.kimeria.physics.CollisionUtils.overlaps(this, other);
+        return CollisionUtils.overlaps(this, other);
     }
 
     @Override
@@ -1421,7 +1440,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         die(true);
     }
 
-    // -- The hero's own physics (D164) --
+    // -- The hero's own physics (D166) --
 
     @Override
     public float gravityAcceleration() {
