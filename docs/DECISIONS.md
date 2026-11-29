@@ -5931,7 +5931,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   at the start sends the thread straight up from the lift's wrist, the frame shown once it is taut (the tug's is 4 px off it).
 - **Attack trail:** the pack's crescent reached 49 px ahead of the axis, 37 behind and 51 above the floor. It is the same shape
   scaled by 0.56, ending exactly at the sword box's front (29 px ahead of the axis) and back (19 behind), 28 px above the floor;
-  the crouch of the next frame fills the legs the pack hid under it. The wind-up blade (frames 0..1, up to frame row 3) and the
+  the crouch of the next frame fills the legs the pack hid under it, and the trail is drawn in front of them (he swings on the
+  near side, so the trail covers his legs, as the pack draws it; author, 2026-11-29) and behind the rest of him. The wind-up blade (frames 0..1, up to frame row 3) and the
   follow-through (frame 5, 37 px behind) leave the box: accepted by the author, the strike (frame 4) does not.
 - **Ladder (back view, the one new drawing):** symmetric about the axis except the sword. One leg, the pack's (attack frame 0's left
   leg, its boot as wide as the idle's), and its mirror; a step lifts the shin and boot a rung (8 px). Arms at the pack's sizes

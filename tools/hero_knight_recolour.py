@@ -177,8 +177,11 @@ def trim_crescent(pix, legs):
         raise SystemExit('trimmed crescent rises over the sword box')
     out = {p: c for p, c in pix.items() if p not in trail}
     # the pack draws no legs under its crescent: the crouch of the next frame (same head height) fills them in
+    pasted = set()
     for p, c in legs.items():
-        out.setdefault(p, c)
+        if p not in out:
+            out[p] = c
+            pasted.add(p)
     new = set()
     sub = SUBSAMPLES
     for ty in range(int(cy + scale * (top - cy)) - 1, new_bottom + 1):
@@ -189,7 +192,8 @@ def trim_crescent(pix, legs):
                     ox = cx + (tx + (sx + HALF) / sub - cx) / scale
                     oy = cy + (ty + (sy + HALF) / sub - cy) / scale
                     hits += (int(ox), int(oy)) in trail
-            if hits * 2 >= sub * sub and (tx, ty) not in out:
+            # the trail is in front of the legs, as the pack draws it (author, 2026-11-29), and behind the rest of him
+            if hits * 2 >= sub * sub and ((tx, ty) not in out or (tx, ty) in pasted):
                 out[(tx, ty)] = BLADE
                 new.add((tx, ty))
     return out, new
