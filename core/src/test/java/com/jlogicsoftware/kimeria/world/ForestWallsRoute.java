@@ -19,7 +19,7 @@ final class ForestWallsRoute {
     /** Where he steers to in the air for A1, A2, A3 (body centre x). */
     static final float A1_LAND = 848f, A2_LAND = 808f, A3_LAND = 848f;
     /** The platform tops: A1, A2, A3, wall 2, and B1. */
-    static final float A1_TOP = 256f, A2_TOP = 208f, A3_TOP = 160f, WALL2_TOP = 208f, B1_TOP = 256f;
+    static final float A1_TOP = 256f, A2_TOP = 224f, A3_TOP = 160f, WALL2_TOP = 208f, B1_TOP = 256f;
     private static final float SLACK = 0.5f;
 
     private final boolean fromGap;

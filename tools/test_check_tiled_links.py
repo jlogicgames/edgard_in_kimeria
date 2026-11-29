@@ -928,3 +928,26 @@ class LegHoldLinksTest(unittest.TestCase):
         for name in ('leghold-test.tmx', 'lance-test.tmx'):
             fixture = Path(__file__).resolve().parents[1] / 'core/src/test/resources/tiles' / name
             self.assertEqual([], check(fixture.read_text(encoding='utf-8')), name)
+
+
+class HeroBodyTest(unittest.TestCase):
+    PLAYER = ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/entity/player/Player.java'
+
+    def test_the_body_mirrors_player_java(self):
+        import re
+        text = self.PLAYER.read_text(encoding='utf-8')
+        box = float(re.search(r'BOX_SIZE = (\d+);', text).group(1))
+        w, h = (float(v) for v in re.search(r'BODY_WIDTH = ([\d.]+)f?, BODY_HEIGHT = ([\d.]+)f?;', text).groups())
+        self.assertEqual(((box - w) / 2, box - h, w, h), links.HERO_BODY)
+
+    def test_the_entrance_is_the_body_in_the_start_box(self):
+        root = links.ET.fromstring(
+            '<map><objectgroup name="Rooms">'
+            '<object id="1" name="r" type="Room" x="0" y="0" width="640" height="360"/>'
+            '<object id="2" name="r" type="RoomStart" x="100" y="200" width="48" height="48"/>'
+            '</objectgroup><objectgroup name="SpawnPoints"/></map>')
+        thing = links.ET.fromstring('<object id="3" x="300" y="300" width="16" height="16"/>')
+        places = links.standing_places(root, [], thing)
+        self.assertEqual([('entrance', (117.0, 220.0, 14.0, 28.0))], places)
+        x, y, w, h = places[0][1]
+        self.assertEqual(248.0, y + h, 'the body stands on the box bottom, the floor line (world Y grows down)')

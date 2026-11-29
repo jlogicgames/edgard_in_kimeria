@@ -33,7 +33,14 @@ SKINS = ('', 'log', 'branch')
 PLATFORM_SKINS = ('', 'branch')  # StaticPlatform.Skin (#349, D80)
 VINE_HALF_WIDTH = 4.0
 PUFFBALL_CLOUD, PUFFBALL_INSET = 24.0, 2.0
-HERO_BOX = (14.0, 28.0, 17.0, 20.0)  # Player hitbox (D166): width, height, offset x, offset y
+# Player hitbox in its 48x48 box (D166): offset x, offset y, width, height. Mirrors Player.BODY_* (pinned by
+# test_check_tiled_links.HeroBodyTest) and is the one copy every check below reads.
+HERO_BODY = (17.0, 20.0, 14.0, 28.0)
+
+
+def hero_body_at(x, y):
+    """The hero's body when his 48x48 box stands at (x, y), as Level.standingPlaces builds the entrance."""
+    return (x + HERO_BODY[0], y + HERO_BODY[1], HERO_BODY[2], HERO_BODY[3])
 
 
 def rhythm_number(o, key, default, errors):
@@ -174,7 +181,7 @@ def standing_places(root, spawn, o):
     if owner is None:
         start = next((p for p in spawn if kind(p) == 'Player'), None)
         if start is not None:
-            places.append(('entrance', (box(start)[0] + HERO_BOX[0], box(start)[1] + HERO_BOX[1], HERO_BOX[2], HERO_BOX[3])))
+            places.append(('entrance', hero_body_at(box(start)[0], box(start)[1])))
         bounds = None
     else:
         bounds = box(owner)
@@ -182,7 +189,7 @@ def standing_places(root, spawn, o):
             if m.get('name') != owner.get('name'):
                 continue
             if kind(m) == 'RoomStart':
-                places.append(('entrance', (box(m)[0] + HERO_BOX[0], box(m)[1] + HERO_BOX[1], HERO_BOX[2], HERO_BOX[3])))
+                places.append(('entrance', hero_body_at(box(m)[0], box(m)[1])))
             elif kind(m) == 'RoomExit':
                 places.append(('exit', box(m)))
     for c in spawn:
@@ -273,7 +280,7 @@ def hive_problems(root, spawn, o):
     if room is not None and not (room[0] <= left and left + HIVE_BAND <= room[0] + room[2] and room[1] <= mouth
                                  and floor <= room[1] + room[3]):
         return ["its danger area leaves the room"]
-    return [f"its danger area covers the room {name}" for name, area in hive_standing(root, spawn, o) if overlaps(column, area)]
+    return [f"its danger area covers the room {name}" for name, area in standing_places(root, spawn, o) if overlaps(column, area)]
 
 
 def fissure_problems(root, spawn, o):
@@ -331,7 +338,7 @@ def fissure_problems(root, spawn, o):
     if room is not None and not (room[0] <= left and left + FISSURE_JET_WIDTH <= room[0] + room[2]
                                  and room[1] <= column[1] and floor <= room[1] + room[3]):
         return ["its danger area leaves the room"]
-    return [f"its danger area covers the room {name}" for name, area in hive_standing(root, spawn, o) if overlaps(column, area)]
+    return [f"its danger area covers the room {name}" for name, area in standing_places(root, spawn, o) if overlaps(column, area)]
 
 
 def leghold_problems(root, spawn, o):
@@ -373,18 +380,7 @@ def leghold_problems(root, spawn, o):
     if room is not None and not (room[0] <= arch[0] and arch[0] + arch[2] <= room[0] + room[2]
                                  and room[1] <= arch[1] and floor <= room[1] + room[3]):
         return ["its danger area leaves the room"]
-    return [f"its danger area covers the room {name}" for name, area in hive_standing(root, spawn, o) if overlaps(arch, area)]
-
-
-def hive_standing(root, spawn, o):
-    """standing_places with the hero body box as Level uses it (HERO_BODY)."""
-    out = []
-    for name, area in standing_places(root, spawn, o):
-        if name == 'entrance':
-            ex, ey = area[0] - HERO_BOX[0], area[1] - HERO_BOX[1]
-            area = (ex + HERO_BODY[0], ey + HERO_BODY[1], HERO_BODY[2], HERO_BODY[3])
-        out.append((name, area))
-    return out
+    return [f"its danger area covers the room {name}" for name, area in standing_places(root, spawn, o) if overlaps(arch, area)]
 
 
 def props_of(o):
@@ -898,7 +894,6 @@ def check_ladder_clearance(spawn):
 # FallingBranch / FallingStone (D45, #232): mirrors core/.../world/FallingTrapLayout.java for maps.
 FALLING_ZONE = ('zoneX', 'zoneY', 'zoneWidth', 'zoneHeight')
 FALLING_JAVA = ROOT / 'core' / 'src' / 'main' / 'java' / 'com' / 'jlogicsoftware' / 'kimeria' / 'entity' / 'objects' / 'FallingStone.java'
-HERO_BODY = (HERO_BOX[2], HERO_BOX[3], HERO_BOX[0], HERO_BOX[1])  # the same, as offset x, offset y, width, height
 GRAVITY, MIN_FLIGHT = 900.0, 0.3  # FallingTrap.GRAVITY / MIN_FLIGHT_SECONDS
 LIP_TOP = 'lipTop'  # FallingTrapLayout.LIP_TOP (#360): the world y of the stone lip's top edge
 FALLING_PROPERTIES = (*FALLING_ZONE, 'skin', LIP_TOP)  # FallingTrapLayout.PROPERTIES: any other key fails (a misspelling)
@@ -1189,7 +1184,7 @@ def check_falling_traps(root, groups):
         if zone[1] + zone[3] <= landing - HERO_BODY[3] or zone[1] >= landing:
             errors.append(f"{label}: zone must overlap the hero's body standing on the floor, or a walking hero can never trigger it")
         sx, sy = starts.get(name, (0.0, 0.0))
-        hero = (sx + HERO_BODY[0], sy + HERO_BODY[1], HERO_BODY[2], HERO_BODY[3])
+        hero = hero_body_at(sx, sy)
         if _overlap(hero, zone) and _x_overlap(hero, body):
             errors.append(f"{label}: the room entrance starts the hero inside the zone and the lethal column")
         if stone:
@@ -1284,7 +1279,7 @@ def check_branches(root, spawn, collisions):
     for o in (o for o in spawn if kind(o) == 'FallingPlatform' and prop(o, 'skin') == 'branch'):
         room = thorn_room(root, o)
         places = standing_places(root, spawn, o)
-        entrance = next(((b[0] - HERO_BOX[0], b[1] - HERO_BOX[1]) for name, b in places if name == 'entrance'), None)
+        entrance = next(((b[0] - HERO_BODY[0], b[1] - HERO_BODY[1]) for name, b in places if name == 'entrance'), None)
         goals = [b for name, b in places if name in ('exit', 'checkpoint')]
         if room is None or entrance is None:
             errors.append(f"FallingPlatform {describe(o)}: a rotten branch needs a room with an entrance"); continue

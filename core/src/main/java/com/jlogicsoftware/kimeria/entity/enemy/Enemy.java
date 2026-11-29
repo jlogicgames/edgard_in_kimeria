@@ -140,6 +140,13 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
     /** A fireball or a thrown torch reaches this enemy. Like any ranged hit, unless it burns differently (the mosquito swarm). */
     public void hitByFire() { collidedWithActor(true); }
 
+    /**
+     * True when this enemy's striking part (a wolf's jaws arriving in a bite) lies in {@code area}. A fireball on the frame it is
+     * cast also hits there (#503, D166): the bite that would land next frame meets the ball at point blank, so the ball wins the
+     * tie at every distance the jaws arrive from. Most enemies strike with their body and return false.
+     */
+    public boolean strikeOverlaps(com.badlogic.gdx.math.Rectangle area) { return false; }
+
     /** False for an enemy the blade passes through (the mosquito swarm): it reacts apart from the others and never takes the swing. */
     public boolean stopsSword() { return true; }
 

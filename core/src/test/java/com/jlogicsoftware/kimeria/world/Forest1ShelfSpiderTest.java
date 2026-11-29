@@ -27,7 +27,7 @@ class Forest1ShelfSpiderTest {
     /** The drop box: 8 px of fang column under the thread (D103). */
     private static final float BOX_LEFT = 1635, BOX_RIGHT = 1643;
     /** Pinned (scripted, 60 fps): a hero who stops under the lip is bitten this long after the entrance; the room's other deaths are Forest1RouteTest's. */
-    static final float DEATH_S = 3.53f;
+    static final float DEATH_S = 3.28f;
     private static final float TOLERANCE = 6 * STEP;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();

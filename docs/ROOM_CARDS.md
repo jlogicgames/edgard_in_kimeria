@@ -155,10 +155,10 @@ Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:lookalike`
 | Develops | - |
 | Combines | - |
 | Repeats | lever |
-| Mastered route | 8.20 s (`LadderLessonTest`); target about 20 s |
+| Mastered route | 8.43 s (`LadderLessonTest`; 8.20 s before the ledge rose 16 px after the D166 review); target about 20 s |
 | First learning | not measured (#135) |
 | Retry cost | the thorn root hit comes about 2.6 s in |
-| D26 | toggle ladder; the exit is reachable from every state (D35). The raised ladder hangs with its foot 176 px over the floor, out of the 77 px jump's reach (D166) |
+| D26 | toggle ladder; the exit is reachable from every state (D35). The raised ladder hangs with its foot 176 px over the floor, out of the 77 px jump's reach (D166); the exit ledge is 128 px high (top y 176), so the floor jump stays 51 px under it (`LadderLessonTest` asks more than 40) |
 | Hints | root, lever, climb, exit |
 | Status | D72 audit 2026-11-16: keep |
 | Decisions | D35, D48 |
@@ -418,9 +418,9 @@ x  656    784   896-1008    1024-1200       1248
 | Develops | - |
 | Combines | - |
 | Repeats | falling-stone, proximity-thorn |
-| Mastered route | 9.57 s, zero charges: baiting the spider's pounce, stepping back and striking it in its recovery, then jumping the snail's gob as it rears (any moment of the last 0.7 s of its wind-up) and walking on past the snail in its reload without a swing (it is left alive behind the hero and its next gob falls short of him: pinned, it spat and is alive at the exit), walking on under the stone and jumping the tuft, the same on a retry; 7.83 s with one fireball at the spider from afar; 8.52 s rushing the spider with the sword during its wind-up (`Forest1SpiderTest`); target about 20 s (D19) |
+| Mastered route | 9.57 s, zero charges: baiting the spider's pounce, stepping back and striking it in its recovery, then jumping the snail's gob in flight (since its reach grew to 227 px, 2026-11-29; as it reared with the first re-tune) and walking on past the snail in its reload without a swing (it is left alive behind the hero and its next gob falls short of him: pinned, it spat and is alive at the exit), walking on under the stone and jumping the tuft, the same on a retry; 7.83 s with one fireball at the spider from afar; 8.52 s rushing the spider with the sword during its wind-up (`Forest1SpiderTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | 9.43 s at worst: a hero who answers the spider and the snail and stops in the stone's column is struck 9.43 s after the entrance; walking into the bristled tuft 9.13 s; walking into the gob without a jump 6.77 s; stopping in the spider's reach 2.05 s (`Forest1SpiderTest`) |
+| Retry cost | 9.43 s at worst: a hero who answers the spider and the snail and stops in the stone's column is struck 9.43 s after the entrance; walking into the bristled tuft 9.13 s; walking into the gob without a jump 6.58 s; stopping in the spider's reach 2.05 s (`Forest1SpiderTest`) |
 | Beats | spider@7184, snail@7600, falling-stone@7744, proximity-thorn@7872 |
 | Beat time | 9.57 (`Forest1SpiderTest`) |
 | First meeting | spider: beat 1, retry 2.05 s, pocket at x 7030 (the hero's centre), inside its hearing, where it notices him and chases to its range's end without reaching him, with the snail off screen (the camera ends at x 7520 while the spider is met) (`FirstMeetingPocketTest.forest1SpiderTheSpider`); snail: beat 2, pocket at x 7456 on a one-way step (x 7440-7472, top y 272), inside its sight and above its firing line, where it notices him and watches without spitting (D106), out of the spider's hearing (`FirstMeetingPocketTest.forest1SpiderTheSnail`) |
@@ -444,7 +444,7 @@ x    6880 6912     7136  7184  7232   7440-7472  7584 7600        7744       787
 - `Snail` (id 168) x 7600, y 288, `offNeg` 1, `offPos` 0 (range 7584-7600; `offPos` 1 until D166, so that it faces the faster
   hero as he comes in and a walker is still hit in front of it): its lines end on the floor clear of the entrance and the exit; from
   the step the hero is in its sight and 23 px above its line.
-- `FallingStone` (id 170) column x 7744 (zone x 7728-7776, y 272-304); `ThornTuft` (id 171) x 7872, zone 80.
+- `FallingStone` (id 170) column x 7744 (zone x 7728-7776, y 272-304); `ThornTuft` (id 171) x 7872, zone 80 (a tuft: the 88 px of 2026-11-29 are for the roots).
 - `RoomStart` (id 161) (6912, 256); `RoomExit` (id 162) x 7952-7984, y 256-304 (x 7920 until D166, so the stone lands before the room ends). Floor (id 151) x 6880-8000; walls ids 152, 153.
 
 ### forest-1-bramble
@@ -497,38 +497,45 @@ x    5600 5760              5904 5920                    6160     6192 6208 6224
 | Develops | spider: the wall climb. It comes up the block's far face to a hero it cannot reach on the floor (it never strikes from a wall), so a block is no refuge: the hero must meet it on the block top |
 | Combines | spider + running-platform: the running lift is the only way up to the exit, so the hero must wait on the block for it, and the wait is what the climbing spider punishes; snail + spider: both on the block top where the hero waits: its gob must be jumped and moving is what makes the spider's locked pounce miss, while a hero who stands still is the spider's target |
 | Repeats | falling-stone |
-| Mastered route | 11.78 s with no charge (the required route): under the stone on the approach, up the steps, the snail finished on the block top (the gob jumped, then the sword), the spider baited on the block top and struck in its recovery, then the lift, the same on a retry; 8.88 s with one fireball, shot the moment it tops the block's far edge; both at every pause of 0 to 2 s on the second step (sampled every 4 frames); a shot fired even after its leap has begun still wins (D102's tie rule); the lift ride alone (no spider) is 8.88 s (`Forest1ClimbTest`); target about 20 s (D19) |
+| Mastered route | 11.78 s with no charge (the required route): under the stone on the approach, up the steps, the snail finished on the block top (the gob jumped, then the sword), the spider baited on the block top and struck in its recovery, then the lift, the same on a retry; 8.90 s with one fireball, shot the moment it tops the block's far edge; both at every pause of 0 to 2 s on the second step (sampled every 4 frames); a shot fired even after its leap has begun still wins (D102's tie rule); the lift ride alone (no spider) is 8.90 s (`Forest1ClimbTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | 9.03 s at worst: a hero who finishes the snail, waits at the block's left end, out of the spider's reach, and walks to the lift as it comes down is bitten 5.33 to 9.03 s after the entrance; one who waits under the lift is bitten 5.33 to 6.67 s in; each pinned at every pause of 0 to 2 s on the second step, sampled every 4 frames; standing on the snail's line at the block's left end is hit by the gob 4.72 s in; stopping under the stone 1.87 s in (`Forest1ClimbTest`) |
+| Retry cost | 7.05 s at worst (6.65 s before D166; 9.03 s with the first D166 steps; accepted by the author as it is, 2026-11-29): a hero who finishes the snail, waits at the block's left end, out of the spider's reach, and walks to the lift as it comes down is bitten 5.30 to 7.05 s after the entrance; one who waits under the lift is bitten 5.30 to 6.60 s in; each pinned at every pause of 0 to 2 s on the second step, sampled every 4 frames; standing on the snail's line at the block's left end is hit by the gob 4.63 s in; stopping under the stone 1.87 s in (`Forest1ClimbTest`) |
 | Beats | falling-stone@8112, snail@8344, running-platform@8384, spider@8432 |
 | Beat time | 11.78 (`Forest1ClimbTest`) |
-| D26 | no lever, support or one-shot state: the lift never stops, the steps are static one-way platforms, and the spider's pounce on the block top never reaches the shelf or the exit; the snail's lines never reach the shelf or the exit; the lift's underside stops 19 px above the spider's body, clear of its leap's 6 px arc, and 16 px above the snail's shell, so the lift never touches either (a full-cycle test with the spider waiting under it); a retry rebuilds both calm |
+| D26 | no lever, support or one-shot state: the lift never stops, the steps are static (the first a one-way platform, the second a solid block, D166), and the spider's pounce on the block top never reaches the shelf or the exit; the snail's lines never reach the shelf or the exit; the lift's underside stops 19 px above the spider's body, clear of its leap's 6 px arc, and 16 px above the snail's shell, so the lift never touches either (a full-cycle test with the spider waiting under it); a retry rebuilds both calm |
 | Hints | none (D100) |
 | Landmark | the snail on the block top under the lift, the spider coming up the far face |
 | Status | new, [#484](https://github.com/jlogicgames/edgard_in_kimeria/issues/484) (cards approved by the author 2026-11-19; the layout reworked to the author's Option A after review, 2026-11-19: the first layout, a ledge climbed beside its face, let the jump onto the ledge stomp the spider as it came over the lip in 1,700 of 1,736 measured runs). Reworked under D105 by [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) with the snail (#329) and a falling stone (card approved by the author 2026-11-19); the mastered route finishes the snail before the spider hears the hero, so the climb is still first seen alone. The whole room is in view from the entrance. Built and tested with a scripted hero |
 | Decisions | D72, D103, D105, D106 |
 
-Sketch (Y grows downward, floor top y 304, block top y 192, shelf top y 80; walls x 8000-8016 and 8624-8640):
+Sketch (Y grows downward, floor top y 304, block top y 192, shelf top y 80; walls x 8000-8016 and 8624-8640; `P` the post that
+hangs from the ceiling at x 8160-8176 down to y 192 since the D166 review):
 
 ```
-x    8000 8032  8112   8176  8240  8288 8336 8384-8416 8432        8512         8640
-     |wall|start  :              [shelf 8288-8384, y 80]   L                    |wall|
-     |    |       :             [ block 8288-8432, y 192 ]|<- face             |    |
-     |    |       :   s2 (240)  [     n                    ]|                   |    |
-     |    | @     o  s1 (272)   [                          ]|  ~~~~S~~~~        |    |
+x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512         8640
+     |wall|start  :    P              [shelf 8288-8384, y 80]   L                    |wall|
+     |    |       :    P             [ block 8288-8432, y 192 ]|<- face             |    |
+     |    |       :          s2#(224)[     n                    ]|                   |    |
+     |    | @     o         s1==(272)[                          ]|  ~~~~S~~~~        |    |
 =====+=========================+==========================+===================+=====  floor y 304
 ```
 
 - `FallingStone` (id 172) column x 8112 (zone x 8096-8144, y 272-304), over the approach before the first step.
+- Hanging post (collision id 1184, D166 review) x 8160-8176, y 0-192, drawn as the lever room's post (tiles 29 and its foot 63):
+  the snail's left line (227 px since D166, it reached x 8110 and its gob fell on the entrance body) splats on its face at x 8176.
+  It leaves 112 px of floor walk under it and a jump from the floor under it keeps the head 7 px below it (the apex body top is
+  y 199); it stands 32 px left of the first step, clear of the jumps on to it.
 - `Snail` (id 173) on the block top x 8336, y 176, `offNeg` 0, `offPos` 1 (range 8336-8352), left of the lift: its left line runs
-  off the block's left edge and its gob falls onto the floor at x 8088-8104, past the entrance body; its right line lands at x
-  8606-8620.
+  off the block's left edge to the post (x 8176), where its gob splats; its right line splats on the right wall (x 8624).
 - `Spider` (id 149) polyline from (8512, 304): `0,0 -80,0 -80,-112 -160,-112`: the floor right of the block (x 8432-8512), up its
   right face (x 8432, 112 px, the block on its left) and along its top (x 8352-8432). Its pounce on the top reaches x 8304 at
   most, so the block's left 16 px are out of its reach; a hero there is out of its hearing too, and it waits on the face.
 - `Escalator` (id 167) x 8384-8416, vertical, running, its top between y 72 and 144 (`offNeg` 0.25 since D166, #705, so a hero
-  waiting under it is still bitten at every pause; its underside at most y 160). Block (id 157)
-  x 8288-8432, y 192-304; shelf (id 166) x 8288-8384, y 80-112. One-way `Platform` steps (ids 158, 159) x 8176 y 256 and x 8240 y 240.
+  waiting under it is still bitten at every pause; its underside at most y 160; at x 8384 it is clear of the moon, which is fixed on
+  screen at x 432-528 of the room's one camera: `check_contrast.py`). Block (id 157) x 8288-8432, y 192-304; shelf (id 166)
+  x 8288-8384, y 80-112. Steps (D166, #705): one-way `Platform` 158 x 8208-8272, top y 272 (32 px over the floor, 80 under the
+  block top), and a solid block 159 x 8240-8272, top y 224 (80 px over the floor), so that a 77 px jump skips neither (before:
+  one-way steps x 8176 y 256 and x 8240 y 224).
 - `RoomStart` (id 164) (8032, 256); `RoomExit` (id 165) x 8304-8336, y 48-80 on the shelf.
 
 ### forest-1-route
@@ -542,9 +549,9 @@ x    8000 8032  8112   8176  8240  8288 8336 8384-8416 8432        8512         
 | Develops | crumble-support: a one-shot step whose loss closes the optional refill until Restart Level; fireball-refill: the bat gives a reason to spend a charge, so the refill is worth something; spider: it drops from above on its thread at a hero under the slab's lip, so stepping back along the floor is no longer the answer: never stop under a lip, or step aside and strike it as it hangs |
 | Combines | ladder + running-platform: one lever lowers the ladder and stops the lift, so the two routes exclude each other (first taught by forest-1-lever, D86, so here it is a choice) |
 | Repeats | lever, snail |
-| Mastered route | 10.72 s required: the snail first (its gob jumped, then the sword), then the drop, the bat and the lift; 16.90 s with the optional refill (the lever pulled in passing, the snail finished while the ladder comes down) (`Forest1RouteTest`); the walker sets off the spider's drop and is past the column when it falls, and the detour walks across its slab without stopping; target about 20 s |
+| Mastered route | 10.72 s required: the snail first (its gob jumped, then the sword), then the drop, the bat and the lift; 16.63 s with the optional refill (the lever pulled in passing, the snail finished while the ladder comes down) (`Forest1RouteTest`); the walker sets off the spider's drop and is past the column when it falls, and the detour walks across its slab without stopping; target about 20 s |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | up to about 11 s (a death at the lift replays the room); a hero who walks straight in is hit by the gob 1.60 s after the entrance; one who stops under the slab's lip is bitten 3.53 s in (`Forest1ShelfSpiderTest`); one who answers the snail and walks into the bat is hit 4.80 s in; one who climbs to the slab on the optional detour and stops in its middle 5.33 s in (`Forest1RouteTest`) |
+| Retry cost | up to about 11 s (a death at the lift replays the room); a hero who walks straight in is hit by the gob 1.80 s after the entrance, 27 px in front of the snail (its 227 px reach, 2026-11-29; the entrance moved from x 1344 to 1288 so that the longer line stays off it); one who stops under the slab's lip is bitten 3.28 s in (`Forest1ShelfSpiderTest`); one who answers the snail and walks into the bat is hit 4.80 s in; one who climbs to the slab on the optional detour and stops in its middle 5.50 s in (`Forest1RouteTest`) |
 | Beats | snail@1576, spider@1632, bat-enemy@1856, running-platform@1936 |
 | Beat time | 10.72 (`Forest1RouteTest`) |
 | First meeting | bat-enemy: beat 3, retry 4.80 s, pocket at x 1760, past the known spider's drop column and 96 px short of the bat's patrol, where it is seen flying, with the snail behind it unable to fire to its right (the stump) (`FirstMeetingPocketTest.forest1RouteTheBat`) |
@@ -693,14 +700,14 @@ own floor.
 | Develops | branch-climb: the climb is no longer the goal (the crown of `forest-1-tree`) but the run-up for a leap: from the top branch a run jump crosses the first wall and lands on the second wall's 16 px top |
 | Combines | - |
 | Repeats | yellowmob, redmob |
-| Mastered route | 5.72 s required (climb the three branches, leap on to the second wall and take the Bat, walk off on to the YellowMob and the RedMob: two stomps), 5.50 s on a collection return with its mobs already beaten, Bat included (`RoomReplayTest`, three identical attempts; `ForestWallsTest` asserts the route and the Bat); target about 20 s |
+| Mastered route | 5.52 s required (5.72 s before the D166 review lowered the second branch; climb the three branches, leap on to the second wall and take the Bat, walk off on to the YellowMob and the RedMob: two stomps), 5.50 s on a collection return with its mobs already beaten, Bat included (`RoomReplayTest`, three identical attempts; `ForestWallsTest` asserts the route and the Bat); target about 20 s |
 | First learning | not measured (#135) |
-| Retry cost | the whole room, at most 5.72 s (the required route; the RedMob is reached about 4.75 s in, `ForestWallsTest`); the cheapest death is a late leap that overshoots the second wall into the YellowMob: 3.90 s from the entrance for a take-off at x 857 (`ForestWallsTest.aLateLeapOvershootsTheSecondWallAndIsBittenByTheYellowMobWithinFourSeconds`); other late take-offs can end in a stomp or a sword kill |
+| Retry cost | the whole room, at most 5.52 s (the required route; the RedMob is reached about 4.62 s in, `ForestWallsTest`); the cheapest death is the latest leap (x 857, at wall 1's face) that overshoots the second wall on to the floor beside the YellowMob, for a hero who does not swing: 3.73 s from the entrance (`ForestWallsTest.aLateLeapOvershootsTheSecondWallAndIsBittenByTheYellowMobUnlessHeSwings`; 3.90 s with the old wall); a swing there kills it |
 | Beats | branch-climb@832, yellowmob@1016, redmob@1136 |
-| Beat time | 5.72 (`RoomReplayTest`) |
+| Beat time | 5.52 (`RoomReplayTest`) |
 | First meeting | none: `branch-climb` was introduced in `forest-1-tree`, the yellowmob in `forest-entry` and the redmob in `forest-1`; the ingredient is a pickup, never a beat. The wall-jump pocket (`FirstMeetingPocketTest.forestWallsTheWallJump`) is removed, not replaced, and the wall jump itself is gone (D121) |
 | Optional | the Bat ingredient (id 94, x 960, y 208 in the map: the SpawnPoints layer is drawn 16 px up, so the item's bottom edge is the wall's top edge y 208) on top of the second wall (`RoomReplayTest.theBatRestsOnTopOfTheSecondWall`): the mastered leap lands on it, as do the 26 px of the top branch's take-offs (x 826-851), and the second tree reaches it from the gap; moved here from `forest-entry` by #417 |
-| D26 | no one-shot object: the branches are sound one-way platforms and never break; the floor is gapless (no pit). Every fall lands on the floor or a branch: a hero who drops left of the first wall climbs tree A again, one who walks off the top branch lands on branch B1 in the gap (x 934, `ForestWallsTest`), one who drops into the gap climbs out by B1 to the second wall's top in 1.57 s (`ForestWallsTest.aHeroWhoDropsIntoTheGapClimbsOutByTheSecondTreeToTheTopOfTheSecondWall`); a hero who overshoots the second wall lands among the mobs and is retried or beats them. The Bat stays reachable from every state until taken; the RedMob's range (x 1104-1216) does not meet the YellowMob's (x 1016-1032) |
+| D26 | no one-shot object: the branches are sound one-way platforms and never break; the floor is gapless (no pit). Every fall lands on the floor or a branch: a hero who drops left of the first wall climbs tree A again, one who walks right on the top branch stops at wall 1's face (its top is 16 px higher since the D166 review), one who walks off wall 1's top lands on the gap's floor (x 953, `ForestWallsTest`), one who drops into the gap climbs out by B1 to the second wall's top in 1.57 s (`ForestWallsTest.aHeroWhoDropsIntoTheGapClimbsOutByTheSecondTreeToTheTopOfTheSecondWall`); a hero who overshoots the second wall lands among the mobs and is retried or beats them. The Bat stays reachable from every state until taken; the RedMob's range (x 1104-1216) does not meet the YellowMob's (x 1016-1032) |
 | Hints | none (forest-2 has none, D33) |
 | Landmark | the tree in front of the two walls, and the leap from its top on to the Bat |
 | Status | redesigned, [#545](https://github.com/jlogicgames/edgard_in_kimeria/issues/545) (card approved by the author 2026-11-21: branches, a second tree with one branch in the gap, the stomp as the mastered answer, role `variation`, no crowns, the shipped branch and trunk sprites), after D116 removed the wall jump ([#546](https://github.com/jlogicgames/edgard_in_kimeria/issues/546)). Earlier: new room from the D72 split of `forest-entry`, [#376](https://github.com/jlogicgames/edgard_in_kimeria/issues/376); took the Bat from `forest-entry`, [#417](https://github.com/jlogicgames/edgard_in_kimeria/issues/417); the YellowMob moved to the second wall's foot under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) (batch 4). D84 check: the whole room is in view from the entrance; the tree and its branches are the only thing to try in front of the wall; every mistake is a slower way, never a death except the overshoot into the YellowMob. Built and tested with a scripted hero (`ForestWallsTest`: the route, the leap strip, the walker, the late leap, the gap). Re-tuned for the 14x28 hero (#705, D166): the 77 px jump reached the first wall from branch A1, so the wall rose to 80 px over A1 (top y 176) and the whole climb moved left. A steered jump from A2 can still reach the first wall and skip the top branch, as it could before |
@@ -712,12 +719,12 @@ Sketch (Y grows downward, floor top y 304; one character is 16 px, column 0 is x
 ```
        0000000000111111111122222222223333
        0123456789012345678901234567890123
-y 144  |    T      T                    |
-y 160  |    T==    T                    |    A3 x 832-864
-y 176  |    T  W   T                    |    wall 1 top y 176
+y 144  |    T  W   T                    |    wall 1 top y 144 (176 before the D166 review)
+y 160  |    T==W   T                    |    A3 x 832-864
+y 176  |    T  W   T                    |
 y 192  |    T  W   T B                  |    the Bat on wall 2
-y 208  |  ==T  W   T W                  |    A2 x 792-824 (mirror); wall 2 top y 208
-y 224  |    T  W   T W                  |
+y 208  |    T  W   T W                  |    wall 2 top y 208
+y 224  |  ==T  W   T W                  |    A2 x 792-824 (mirror), y 224 (208 before the D166 review)
 y 240  |    T  W   T W                  |
 y 256  |    T==W ==T W                EE|    A1 x 832-864; B1 x 904-936 (mirror)
 y 272  |@   T  W   T W  YY      RR    EE|
@@ -725,10 +732,10 @@ y 288  |@   T  W   T W  YY      RR    EE|
 y 304  ==================================
 ```
 
-- Walls (ids 44, 45) x 864-880 y 176-304 and x 960-976 y 208-304, drawn in the Background tiles; the Bat (id 94) on wall 2; the YellowMob (id 16) x 1016, `offPos` 1; the RedMob, the entrance (752) and the exit (id 147, x 1232-1264, against the right wall: a stomp bounce off the RedMob carries the hero past x 1216).
-- Tree A: `Decor` trunk (id 230) x 824 and `Collisions:Platform` branches `skin=branch` A1 (id 232) x 832-864 y 256, A2 (id 233, `mirror`) x 792-824 y 208, A3 (id 234) x 832-864 y 160: three 48 px steps. Tree B: trunk (id 231) x 936 and B1 (id 235, `mirror`) x 904-936 y 256, 48 px above the gap's floor and 48 px below the second wall's top. The trunks are map y 32 (the SpawnPoints layer is drawn 16 px up), 288 tall, as in `forest-1-tree`.
+- Walls (ids 44, 45) x 864-880 y 144-304 (y 176-304 before the D166 review) and x 960-976 y 208-304, drawn in the Background tiles; the Bat (id 94) on wall 2; the YellowMob (id 16) x 1016, `offPos` 1; the RedMob, the entrance (752) and the exit (id 147, x 1232-1264, against the right wall: a stomp bounce off the RedMob carries the hero past x 1216).
+- Tree A: `Decor` trunk (id 230) x 824 and `Collisions:Platform` branches `skin=branch` A1 (id 232) x 832-864 y 256, A2 (id 233, `mirror`) x 792-824 y 224, A3 (id 234) x 832-864 y 160: steps of 32 and 64 px (48 and 48 until the D166 review, when a jump from A2 reached wall 1's top, then 32 px up, in 151 of 3,036 sampled take-offs; now wall 1's top is 80 px over A2, out of the 77 px jump, `ForestWallsTest.noJumpFromTheSecondBranchSkipsTheTopBranch`). The crowns (ids 1281, 1282) keep at least 18 px from wall 1's top. Tree B: trunk (id 231) x 936 and B1 (id 235, `mirror`) x 904-936 y 256, 48 px above the gap's floor and 48 px below the second wall's top. The trunks are map y 32 (the SpawnPoints layer is drawn 16 px up), 288 tall, as in `forest-1-tree`.
 - The leap, measured by the body's centre x at the take-off from A3 (`ForestWallsTest.theLeapFromTheTopBranchLandsOnTheSecondWallFromA26PxStripOfTheBranch`): 826 (the branch's left end) to 851 lands on the second wall's top (centre x 957-982); from further right it overshoots the wall among the mobs. The mastered take-off is x 840.
-- A walker off the end of A3 lands on B1 (centre x 934, feet y 256), not on the first wall's top: the 96 px fall takes about 0.50 s and carries him about 65 px, past the 16 px wall.
+- A walker on A3 stops at wall 1's face; a hero on wall 1's top who walks off it lands on the gap's floor (centre x 953) and climbs out by B1.
 
 ### forest-fissure
 
@@ -808,12 +815,12 @@ y 304 ====================================================
 ```
 
 - `RoomStart` (id 195) (3680, 256): the hero's body x 3697-3711, 16 px outside the wolf's sense box (x 3727-4447).
-- `ThornRoot` (id 192) x 3808, y 296 in the map (the SpawnPoints layer is drawn 16 px up: top y 280, standing on the floor line), `zone` 80 (64 until D166: a walker at 129 px/s passed it unhurt).
+- `ThornRoot` (id 192) x 3808, y 296 in the map (the SpawnPoints layer is drawn 16 px up: top y 280, standing on the floor line), `zone` 88 (64 until D166: a walker at 129 px/s passed it unhurt; 80 with the first re-tune, 0.01 s of margin).
 - Left wall `Wall` (id 186) x 3648-3664; floor (id 187) x 3648-4480, y 304-368 (one gapless block, the wolf's range must have none under it).
 - Trunk (untyped solid, id 188) x 3920-3952, y 272-304: its right face cuts the wolf's sight at the eye height of 16 px and the lunge stops against it; its top is a refuge 32 px up, out of the sight band's reach on the left, so a hero on it is not seen.
 - One-way `Platform` branch (id 189, no skin: it is not a branch-climb beat) x 3952-4016, y 272: flush with the trunk top, so he walks out on to it. A platform is not a solid for sight, so a hero on it is seen from the wolf's floor.
 - `Wolf` (id 193) x 4144, y 296 in the map (48x24: top y 280, floor line y 304), `offNeg` 10, `offPos` 0: its body trots x 3984-4144, the minimum range of 160 px (a load check); sight x 3727-4447, its lunge box at the range end x 4184-4263.
-- Second `ThornRoot` (id 197) x 4376 (4360 until D166), y 296 in the map, `zoneLeft` 80, `zoneRight` 64: its column x 4376-4392 lies past the end of the wolf's longest lunge (x 4373 with the 182 px lunge), 184 px from its span (x 3984-4192); its trigger zone (x 4296-4456) begins past the floor the wolf commits to (x 4264).
+- Second `ThornRoot` (id 197) x 4376 (4360 until D166), y 296 in the map, `zoneLeft` 88 (80 with the first D166 re-tune), `zoneRight` 64: its column x 4376-4392 lies past the end of the wolf's longest lunge (x 4373 with the 182 px lunge), 184 px from its span (x 3984-4192); its trigger zone (x 4296-4456) begins past the floor the wolf commits to (x 4264).
 - Right wall `Wall` (id 191) x 4464-4480, y 0-304; `RoomExit` (id 196) x 4448-4464, y 256-304, on the floor against the wall: 16 px wide so it lies outside the wolf's sense box (x 3727-4447). `Room` (id 194), `leaves` 10.
 
 ### forest-roost
@@ -827,11 +834,11 @@ y 304 ====================================================
 | Develops | - |
 | Combines | - |
 | Repeats | proximity-thorn, falling-stone |
-| Mastered route | 5.07 s from the entrance (`RoomReplayTest`, three identical attempts, `ForestRoostTest` asserts it with and without the assist and with starts delayed through a whole patrol): jump the thorn root and walk on: the beetle notices him, comes after him, draws its dive and bursts behind him, then walk past the falling stone to the exit; 5.07 s on a collection return too (the route never meets the beetle, `RoomReplayTest`); target about 20 s (D19) |
+| Mastered route | 5.17 s from the entrance (5.07 s before the review's 88 px root zone moved the entrance 12 px left) (`RoomReplayTest`, three identical attempts, `ForestRoostTest` asserts it with and without the assist and with starts delayed through a whole patrol): jump the thorn root and walk on: the beetle notices him, comes after him, draws its dive and bursts behind him, then walk past the falling stone to the exit; 5.07 s on a collection return too (the route never meets the beetle, `RoomReplayTest`); target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room: the most expensive death on the mastered pace is under the falling stone, 5.85 s from the entrance for a hero who stops there, the beetle's burst 3.72 s for one who stops in its reach (`ForestRoostTest.stoppingUnderTheBeetleOrTheStoneDiesAtTheCardsTimes`). The beetle is beat 2, so its first meeting has no retry limit |
+| Retry cost | the whole room: the most expensive death on the mastered pace is under the falling stone, 5.95 s from the entrance for a hero who stops there, the beetle's burst 3.72 s for one who stops in its reach (`ForestRoostTest.stoppingUnderTheBeetleOrTheStoneDiesAtTheCardsTimes`). The beetle is beat 2, so its first meeting has no retry limit |
 | Beats | proximity-thorn@4612, flying-beetle@4950, falling-stone@5096 |
-| Beat time | 5.07 (`RoomReplayTest`) |
+| Beat time | 5.17 (`RoomReplayTest`) |
 | First meeting | flying-beetle: beat 2, pocket at x 4824, on the floor under the one-way ledge (x 4800-4864, top y 256, 48 px up) the beetle's line crosses: it hears him, notices, flies up over the ledge and hangs above him, and cannot commit because the ledge cuts the line of its dive. A hero whose centre is at x 4800 to 4848 is never committed to, beside the ledge on either side he is. The thorn root (x 4612-4628) is 196 px from the pocket (`FirstMeetingPocketTest.forestRoostTheFlyingBeetle`, acting `NOTICE`) |
 | Optional | the ledge: a hero on it is dived at from above and can leave the blast's reach either way (`ForestRoostTest`). Killing the beetle with a thrown or cast shot takes a jump (D145) and is never needed |
 | D26 | the exit is always reachable: nothing on the route is one-shot but the stone, which closes nothing, the ledge is not needed for the exit, and the beetle can never hold a place (running on always leaves its blast's reach) |
@@ -856,10 +863,10 @@ y 288 |  @     ^                                   E |
 y 304 ================================================
 ```
 
-- `Room` (id 425, `leaves` 10), `RoomStart` (id 426) (4500, 256), `RoomExit` (id 427) x 5184-5200, y 256-304, on the floor against the right wall.
+- `Room` (id 425, `leaves` 10), `RoomStart` (id 426) (4488, 256; 4500 until the root's zone grew to 88 px, which reached the entrance body), `RoomExit` (id 427) x 5184-5200, y 256-304, on the floor against the right wall.
 - Left wall `Wall` (id 421) x 4480-4496; floor (id 422) x 4480-5216, y 304-368, gapless; right wall `Wall` (id 424) x 5200-5216, y 0-304.
 - One-way `Platform` ledge (id 423, no skin: it is not a branch-climb beat) x 4800-4864, y 256.
-- `ThornRoot` (id 418) x 4612, y 296 in the map (the SpawnPoints layer is drawn 16 px up: top y 280, standing on the floor line), `zone` 80.
+- `ThornRoot` (id 418) x 4612, y 296 in the map (the SpawnPoints layer is drawn 16 px up: top y 280, standing on the floor line), `zone` 88 (80 with the first D166 re-tune, 64 before).
 - `FlyingBeetle` (id 419) x 4950, y 240 in the map (40x32: top y 224, the body's bottom y 256, 48 px above the floor), `offNeg` 14, `offPos` 0: its frame flies x 4726-4990, rising to a body bottom of y 208 over the ledge.
 - `FallingStone` (id 420) x 5096, y 16 in the map (top y 0), trigger zone x 5080-5112, y 272-304 (`zoneX` 5080, `zoneY` 272, 32x32), `lipTop` 96: it hangs under a drawn soil overhang x 5072-5136, y 0-96 (Background tiles, no collision). On the default line it showed only half at the screen's top edge beside the fireball icons (seen in the web build, D71), and at `lipTop` 48 the drifting cloud lay behind it once the camera scrolled (D146).
 
@@ -903,7 +910,7 @@ y 304 ===============================================
 - `Room` (`leaves` 10), `RoomStart` (5248, 256), `RoomExit` x 5920-5936, y 256-304, on the floor against the right wall.
 - Walls x 5216-5232 and x 5936-5952, y 0-304; floor x 5216-5952, y 304-368, gapless.
 - `MosquitoSwarm` (id 596) x 5408, y 298 in the map (the SpawnPoints layer is drawn 16 px up: top y 282, its bottom 4 px over the floor), `offPos` 5: it flies x 5408-5488.
-- `ThornRoot` (id 597) x 5632, y 296 in the map, `zone` 80.
+- `ThornRoot` (id 597) x 5632, y 296 in the map, `zone` 88 (80 with the first D166 re-tune, 64 before).
 - `MosquitoSwarm` (id 598) x 5872, y 292 in the map, `isVertical`, `offNeg` 3: its bottom 10 to 58 px over the floor.
 - `Stone` (id 599) x 5316, y 308 in the map (resting on the floor).
 
@@ -948,7 +955,7 @@ y 304 ======================================================
 - Mounds (untyped solids, ids 1036, 1037) x 6400-6448 and 6480-6528, y 288-304: the trench between them is 32 px wide.
 - One-way ledge `Platform` (id 1038) x 6176-6240, y 272: in the wolf's sight band from its lower floor, more than its lunge box above it. It ends 64 px short of the lower floor leg (x 6304), so a hero stepping off lands in front of the bayed wolf (D165; D158 had it at x 6224-6288, y 256).
 - `Wolf` (id 1041) a polyline at x 6520, y 304 in the map (floor line y 288), points `0,0 -40,0 -72,0 -120,0 -120,16 -216,16`: three legs, x 6304-6400 on the floor, 6400-6448 and 6480-6520 on the mounds; drawn from the right, so it starts on the right mound facing left. Its load checks (`Wolf.routeProblem`) pass: the entrance outside its sight, the exit 1 px past it.
-- `ThornRoot` (id 1040) x 6080, `zoneLeft` 80, `zoneRight` 64, and (id 1043) x 6720, `zoneLeft` 144, `zoneRight` 64, y 296 in the map; `ThornTuft` (id 1042) x 6608, y 304 in the map, `zone` 80. The second root's long zone reaches back over the tuft so that it is already rising when a hero comes down from any take-off at the tuft: with a shorter one a hero who jumped the tuft and not the root walked past before it rose. A hero who clears the trench with a jump taken at the mound's face can pass over the tuft.
+- `ThornRoot` (id 1040) x 6080, `zoneLeft` 80 (not 88: the entrance body ends at x 5999, so 88 would cover it; #705, [#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719)), `zoneRight` 64, and (id 1043) x 6720, `zoneLeft` 144, `zoneRight` 64, y 296 in the map; `ThornTuft` (id 1042) x 6608, y 304 in the map, `zone` 80. The second root's long zone reaches back over the tuft so that it is already rising when a hero comes down from any take-off at the tuft: with a shorter one a hero who jumped the tuft and not the root walked past before it rose. A hero who clears the trench with a jump taken at the mound's face can pass over the tuft.
 
 ### forest-canopy
 

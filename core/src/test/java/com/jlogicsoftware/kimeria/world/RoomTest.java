@@ -241,7 +241,7 @@ class RoomTest {
         level.enterNextRoom(player()); // forest-fissure -> forest-glade (#331)
         assertEquals(new Vector2(3680, 256), level.player.position, "forest-glade entrance (#331)");
         level.enterNextRoom(player()); // forest-glade -> forest-roost (#330)
-        assertEquals(new Vector2(4500, 256), level.player.position, "forest-roost entrance (#330)");
+        assertEquals(new Vector2(4488, 256), level.player.position, "forest-roost entrance (#330)");
         level.enterNextRoom(player()); // forest-roost -> forest-hollow (#645)
         assertEquals(new Vector2(5248, 256), level.player.position, "forest-hollow entrance (#645)");
         level.enterNextRoom(player()); // forest-hollow -> forest-ridge (#525)

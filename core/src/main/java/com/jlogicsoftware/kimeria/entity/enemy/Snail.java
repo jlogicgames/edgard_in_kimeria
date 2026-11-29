@@ -55,8 +55,11 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
     /** It crawls this slowly (px/s), the slowest thing in the game, and stops this long at each end before it turns. */
     public static final float PATROL_SPEED = 12, PAUSE_SECONDS = .8f;
     private static final float CRAWL_FRAME_SECONDS = .25f;
-    /** Sight, ahead only: from its front edge this far ahead, from its floor line up to this high, cut at the first solid. */
-    public static final float SIGHT_RANGE = 176, SIGHT_BAND = 48;
+    /**
+     * Sight, ahead only: from its front edge this far ahead, from its floor line up to this high, cut at the first solid. The reach
+     * grew with the hero (D166: 176 px x 1.29), so a walker at 129 px/s is still about 59 px off when it spits.
+     */
+    public static final float SIGHT_RANGE = 227, SIGHT_BAND = 48;
     /** Aware, it loses the hero after this long out of sight; a hero behind it is followed with a turn after this long. */
     public static final float LOSE_SECONDS = 1.5f, TURN_SECONDS = .4f;
     /** The notice in body language: stalks up, pulled in, up, pulled in (0.5 s, not scaled by the assist). */
@@ -73,8 +76,8 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
     /** While it reloads, the rest and blink frames alternate this often: a slow swallow. */
     private static final float SWALLOW_SECONDS = .4f;
 
-    /** The gob: its core's centre flies this high above the floor line, this fast, this far before it drops. */
-    public static final float GOB_HEIGHT = 7f, GOB_SPEED = 155, GOB_RANGE = 176f;
+    /** The gob: its core's centre flies this high above the floor line, this fast, this far before it drops (D166: as far as it sees). */
+    public static final float GOB_HEIGHT = 7f, GOB_SPEED = 155, GOB_RANGE = 227f;
     /** The lethal core, inside the drawn gob (D10); the firing line is this band, the core's height. */
     public static final float GOB_CORE = 4f;
     /** The drawn gob is an 8x8 cell centred on the core; its two wobble frames alternate this often. */

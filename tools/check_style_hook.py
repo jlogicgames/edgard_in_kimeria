@@ -42,7 +42,8 @@ GATES = (
     ('map links', lambda p: is_map(p) or p == 'tools/check_tiled_links.py', ['tools/check_tiled_links.py']),
     ('doc gaps', lambda p: p.startswith('docs/') and p.endswith('.md'), ['tools/check_doc_gaps.py', '--only', PATHS]),
     ('skills', lambda p: p.startswith(('.agents/skills/', '.claude/skills/')), ['tools/check_skills.py']),
-    # About 2.5 s: it draws every placed sprite over each map's background colour and tile layer (D76, D92).
+    # About 40 s: it composites every placed sprite and the scenery layers behind it (D76, D92, D108). Both hook
+    # configs give this dispatcher 120 s: a hook that times out reports no failure.
     ('contrast', lambda p: p.startswith('assets/images/') or is_map(p) or p == 'tools/check_contrast.py',
      ['tools/check_contrast.py']),
 )

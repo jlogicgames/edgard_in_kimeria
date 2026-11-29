@@ -641,7 +641,7 @@ class Forest1LeverLessonTest {
         assertEquals("forest-1-route", level.currentRoomName());
         Rectangle route = level.currentRoomBounds();
         assertEquals(1280, route.x, 0.01f);
-        assertEquals(1344, level.player.position.x, 0.01f, "the route room's RoomStart");
+        assertEquals(1288, level.player.position.x, 0.01f, "the route room's RoomStart");
         Vector2 cam2 = level.player.roomCameraTarget();
         assertTrue(cam2.x >= route.x && cam2.x + VIEW_W <= route.x + route.width, "the camera lies inside the route room: " + cam2);
         settle(level, 60);

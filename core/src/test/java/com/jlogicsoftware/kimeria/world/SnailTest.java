@@ -19,11 +19,12 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The forest snail (#329, D106), driven headlessly through real Level updates with ordinary keyboard controls.
  *
- * <p>Fixture snail-test.tmx: room 640 wide, floor y 320, hero enters at x 32 (body x 50..61); the snail spawns at x 320 facing
- * left (body x 321..340), offNeg 3 and offPos 4, so its {@code position.x} stays in 272..384; a resting stone at x 96. Facing
- * left at its spawn its mouth is at x 321 and its firing line runs left to x 145, a band at y 311..315 (the gob's core centred
- * 7 px above the floor); its sight runs from x 321 to x 145, from y 272 to the floor. snail-wall.tmx adds a block at x 180..196,
- * y 288..320, which cuts both. The hero's body is 11x22, its right edge at {@code place}'s argument.
+ * <p>Fixture snail-test.tmx: room 768 wide (640 until D166 grew the snail's reach to 227 px), floor y 320, hero enters at x 704
+ * (body x 721..735, clear of both lines); the snail spawns at x 320 facing left (body x 321..340), offNeg 3 and offPos 4, so its
+ * {@code position.x} stays in 272..384; a resting stone at x 96. Facing left at its spawn its mouth is at x 321 and its firing
+ * line runs left to x 94, a band at y 311..315 (the gob's core centred 7 px above the floor); its sight runs from x 321 to x 94,
+ * from y 272 to the floor. snail-wall.tmx adds a block at x 180..196, y 288..320, which cuts both. The hero's body is 14x28 (D166),
+ * its right edge at {@code place}'s argument.
  */
 class SnailTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
@@ -545,18 +546,18 @@ class SnailTest {
     }
 
     @Test void aFallingGobThatMeetsAWallSplatsOnTheWall() {
-        Level level = harness.roomOf("snail-drop-wall", 0);   // a block at x 120..136, just past the line's end (x 145)
+        Level level = harness.roomOf("snail-drop-wall", 0);   // a block at x 70..86, just past the line's end (x 94)
         Snail s = snail(level);
         place(level, AHEAD);
         until(level, s::gobActive, 60 * 2);
         while (s.gobActive()) { hold(level, AHEAD, 12); frame(level); }
-        assertEquals(136 + Snail.GOB_CORE / 2, s.gobX(), 3, "it ends on the block's face");
+        assertEquals(86 + Snail.GOB_CORE / 2, s.gobX(), 3, "it ends on the block's face");
         assertTrue(s.gobY() < FLOOR - Snail.GOB_CORE, "in the air, on the wall, not on the floor: " + s.gobY());
     }
 
     @Test void aGobThatFallsOutOfTheRoomStillSplatsSeenAndHeard() {
-        Level level = harness.roomOf("snail-pit", 0);   // a pit x 64..200 just past the line's end: no load check made this one
-        Snail s = new Snail(harness.assets(), harness.game(), 320, FLOOR - 16, 24, 16, 0, 0);
+        Level level = harness.roomOf("snail-pit", 0);   // a pit x 64..200 just past the line's end (x 134): no load check made this one
+        Snail s = new Snail(harness.assets(), harness.game(), 360, FLOOR - 16, 24, 16, 0, 0);
         s.setPlayer(level.player);
         s.setLevel(level);
         level.objects.add(s);

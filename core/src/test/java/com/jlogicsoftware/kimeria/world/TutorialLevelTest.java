@@ -200,7 +200,7 @@ class TutorialLevelTest {
             long inRoom = map.layer("Collisions").stream().filter(o -> layout.owner(o) == room).count();
             assertEquals(i == 3 ? 6 : i == 1 ? 4 : i == 4 ? 5 : i == 5 ? 4 : i == 0 ? 6 : 3, inRoom, "Room " + i + (i == 3 ? " is a corridor plus its ledge and the two canopy slabs the vines hang from (#550)" : i == 1 ? " is a corridor plus its ledge" : i == 0 ? " is a corridor plus the lift's step and two ledge pieces (D127)" : i == 4 ? " is two floors around a chasm plus the overhang" : i == 5 ? " is two floors around a pit" : " is an empty corridor"));
             var exit = layout.rooms.get(i).exit();
-            if (exit != null) assertEquals(i == 1 || i == 3 ? 192 : 304, exit.y + exit.height, i == 1 || i == 3 ? "Exit stands on the room's ledge" : "Exit stands on the floor line");
+            if (exit != null) assertEquals(i == 1 ? 176 : i == 3 ? 192 : 304, exit.y + exit.height, i == 1 || i == 3 ? "Exit stands on the room's ledge" : "Exit stands on the floor line");
         }
         assertEquals(1, map.layer("SpawnPoints").stream().filter(o -> "Checkpoint".equals(o.type)).count());
         assertEquals(layout.rooms.size() - 1, layout.owner(map.layer("SpawnPoints").stream()

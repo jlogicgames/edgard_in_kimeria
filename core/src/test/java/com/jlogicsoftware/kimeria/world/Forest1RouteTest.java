@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
@@ -34,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest1RouteTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 1280, ROOM_END = 2112, START_X = 1344, FLOOR = 304;
+    private static final float ROOM_X = 1280, ROOM_END = 2112, START_X = 1288, FLOOR = 304;
     private static final float LEVER_X = 1440, LADDER_X = 1536, SLAB_X = 1552, SLAB_END = 1632, SLAB_TOP = 192;
     /** The one-shot step (a falling platform, y 168) and the refill pad above it (x 1696-1744, top y 128, refill at x 1712). */
     private static final float STEP_X = 1648, STEP_END = 1680, STEP_TOP = 152, PAD_X = 1696, PAD_END = 1744, PAD_TOP = 112, REFILL_X = 1712;
@@ -48,7 +49,7 @@ class Forest1RouteTest {
     /** The required route, sword only: the room card's beat time (D105). */
     static final float REQUIRED_S = 10.72f;
     /** #484: a hero who climbs to the slab and stops in its middle is bitten by its spider this long after the entrance. */
-    private static final float MID_SLAB_DEATH_S = 5.33f;
+    private static final float MID_SLAB_DEATH_S = 5.50f;
     /**
      * Since D166 a running jump from the slab's end flies over the 32 px step, so the scripted hero takes off from about here
      * (his body's right edge) and comes down on the step's left half, from where the next running jump comes down on the pad.
@@ -471,7 +472,7 @@ class Forest1RouteTest {
     }
 
     /** Pinned (scripted, 60 fps, #500): walking straight in is hit by the snail's gob; the bat, met after the snail, kills at about 5 s. */
-    static final float GOB_DEATH_S = 1.60f, BAT_DEATH_S = 4.80f;
+    static final float GOB_DEATH_S = 1.80f, BAT_DEATH_S = 4.80f;
 
     /** The snail's death: a hero who walks straight in along the floor and never jumps or swings is hit by its gob. */
     @Test void walkingStraightInIsHitByTheSnailsGob() {
@@ -483,8 +484,7 @@ class Forest1RouteTest {
             assertTrue(++frames < 60 * 10, "never hit");
         }
         System.out.printf(Locale.ROOT, "forest-1 route room gob death: %.2f s at x %.0f%n", frames * STEP, level.player.hitboxBounds().x);
-        // D166: at 129 px/s a walker is at its mouth when it spits (its sight, 176 px, is the 1.3 s of notice and wind-up), so the front of his body is a few px into it.
-        assertTrue(centerX(level) < snail(level).hitboxBounds().x, "hit in front of the snail");
+        assertTrue(level.player.hitboxBounds().x + HeroBody.W < SNAIL_X, "hit in front of the snail");
         assertEquals(GOB_DEATH_S, frames * STEP, 6 * STEP, "retry cost of the snail");
         level.resetCurrentRoom(player());
         assertFalse(snail(level).isDefeated() || snail(level).gobActive(), "a retry brings it back calm with no gob in the air (D106)");
@@ -956,7 +956,8 @@ class Forest1RouteTest {
             boolean ok = false, dead = false;
             for (int i = 0; i < 60 * 25 && !dead; i++) {
                 held.clear(); held.add(Input.Keys.D);
-                if (enemyAhead(hop, gap) && hop.player.isOnGround()) jump();
+                // D166: the snail's 227 px gob reaches him before a short gap does, so he jumps the gob too (never a swing).
+                if ((enemyAhead(hop, gap) || ScriptedAnswers.gobClose(hop, snail(hop))) && hop.player.isOnGround()) jump();
                 boolean overLift = centerX(hop) >= LIFT_X + 4;
                 if (!riding(hop) && feet(hop) > 284 && overLift && lift(hop).getY() >= 276) jump();
                 if (riding(hop) && lift(hop).getY() <= RIDE_JUMP_Y && hop.player.isOnGround()) jump();

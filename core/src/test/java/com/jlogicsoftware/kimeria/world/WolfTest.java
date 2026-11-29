@@ -30,11 +30,10 @@ class WolfTest {
     /** Gaps (px, muzzle to the hero's near edge): inside the lunge box; at its edge. */
     private static final float IN_BOX = 70, AT_BOX_EDGE = 71;
     /**
-     * The gap the fireball tie is shot from. The ball's first step reaches the wolf's body, 7 px behind its jaws, only when the
-     * jaws have gone at least about 4 px into the hero on the frame they arrive: that depends on the gap against the lunge's 12 px
-     * step (at 160 px it was the same, with other gaps).
+     * The commit gaps (px, muzzle to the hero's near edge) the fireball tie is swept over: every whole gap from which it commits on
+     * the spot, 20 to 71 (52 gaps). Since D166 the cast-frame ball also meets the jaws (#503), so it wins at every one.
      */
-    private static final float TIE_GAP = 66;
+    private static final int TIE_FROM = 20, TIE_TO = 71;
     private static final int SECOND = 60;
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -460,10 +459,10 @@ class WolfTest {
         assertFalse(w.isDefeated());
     }
 
-    /** The frame on which the jaws reach a hero standing {@link #TIE_GAP} px away, counted from the commit. */
-    private int biteFrame() {
+    /** The frame on which the jaws reach a hero standing {@code gap} px away, counted from the commit. */
+    private int biteFrame(float gap) {
         Level level = level();
-        Wolf w = committed(level, TIE_GAP);
+        Wolf w = committed(level, gap);
         Rectangle jaws = new Rectangle();
         for (int f = 1; f < SECOND * 2; f++) {
             frame(level);
@@ -474,20 +473,29 @@ class WolfTest {
                 return f;
             }
         }
-        fail("the jaws never reached the hero");
+        fail("the jaws never reached the hero from " + gap);
         return -1;
     }
 
     /** A fireball cast on the frame the jaws arrive flies its first step on that frame, so it wins the tie (#503). */
     @Test void aFireballCastOnTheFrameTheJawsArriveWinsTheSameFrameTie() {
-        int due = biteFrame();
+        fireballTie(70);
+    }
+
+    /** ...from every gap it commits at (D166: before, the ball missed its body behind the jaws at 20 of 52 gaps). */
+    @Test void theFireballWinsTheTieFromEveryCommitGap() {
+        for (int gap = TIE_FROM; gap <= TIE_TO; gap++) fireballTie(gap);
+    }
+
+    private void fireballTie(float gap) {
+        int due = biteFrame(gap);
         Level level = level();
-        Wolf w = committed(level, TIE_GAP);
+        Wolf w = committed(level, gap);
         for (int f = 1; f < due; f++) frame(level);
         press(level, Input.Keys.L);
-        assertTrue(w.isDefeated(), "the ball's first step lands on its cast frame, before the bite");
+        assertTrue(w.isDefeated(), "the ball's first step lands on its cast frame, before the bite, from " + gap);
         settle(level, 30);
-        assertTrue(alive(level), "the fireball wins the same-frame tie");
+        assertTrue(alive(level), "the fireball wins the same-frame tie from " + gap);
         assertTrue(w.isRemains(), "a quiet kill: the body stays (D101)");
     }
 

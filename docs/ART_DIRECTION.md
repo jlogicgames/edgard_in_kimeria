@@ -1517,7 +1517,7 @@ author's request).** The body and the gob are authored sprites; every effect is 
   light lip, and the foot and neck keep their own colour as their edge. Outline at the 23 RedMob, YellowMob, beetle and
   spider spawns, both facings: 0.302 (`look`) to 0.339 (`draw`), the spider's band (active floor 0.28; without any rim 0.222); over
   forest-1's layers along its range 0.467 after the recolour (0.493 before).
-- **The gob** (8×8, a pale core, a crimson rim (olive before #236), an ink edge, rimmed): 0.298 to 0.504 every 8 px along 176 px
+- **The gob** (8×8, a pale core, a crimson rim (olive before #236), an ink edge, rimmed): 0.298 to 0.504 every 8 px along 176 px (as measured then; since D166 the line is 227 px and `check_contrast.py`, which reads `Snail.GOB_RANGE`, measures the gob's outline at 0.525 at its worst, 2026-11-29)
   of line either side of each spawn; over forest-1's layers along every firing line 0.578 after the recolour (0.582 before). The gate measures a placed snail along its range and the gob along every firing line (`snail_parts`).
 - **Notice:** frames only, no mark and no particles (D100).
 - **Wind-up** (the D7 warning, `DEFAULT_WARNING_SECONDS`): the `draw` frame; a glow swelling at the mouth (`KIND_GLOW`, 1 to 3 px,
@@ -1565,9 +1565,10 @@ not game art); the exporter's contact sheets are `monster-wolf-preview.png` and 
   head and muzzle raised after a jumping hero, jaws shut), `coil` (haunches dropped, chest and head up: the jump bite's and the
   leap's tell, and the flinch), `leap` (the lunge's stretched body tipped up toward the jaws: the jump bite and the leap). A
   bite in the air keeps the `leap` frame: the shut-jawed `bite` measured outline 0.258 against the sky 64 px up (active floor
-  0.28). `check_contrast.py` measures the wolf along its range or legs, and `leap` and `shake` off the floor (`Wolf` 0.331,
-  `Wolf:leap` 0.308, `Wolf:shake` 0.308 at worst over the shipped maps). Effects: pale 2 px marks where a read jump will land, 1
-  px glints along a jump bite's arc, two jaw glints for a bite in the air.
+  0.28), and so does the fall after it: until it lands the recovery keeps `leap`, as the standing `shake` stood on nothing
+  (author, 2026-11-29). `check_contrast.py` measures the wolf along its range or legs, and `leap` off the floor (`Wolf` 0.331,
+  `Wolf:leap` 0.308 at worst over the shipped maps). Effects: pale 2 px marks where a read jump will land, 1 px glints along a
+  jump bite's arc, two jaw glints for a bite in the air.
 - **Palette** (11 colours, 12 with the rim; the danger family, #236): ink `0b0814`; pelt `2a0612`, `4a0c22`, `86101f`; rose lights
   `9c2050`, `b85a80`, `c87896`; legs `9a6070`, `b07c8c`; eyes `ff6b57`; fangs `e8e0cc`. A grey or brown wolf would sink into the blue
   night forest or read as decor.

@@ -35,7 +35,7 @@ class ForestRoostTest {
     /** Where a hero on the mastered pace who stops walking dies: in the beetle's reach, and under the stone. */
     private static final float STOP_AT_BEETLE = 4870, STOP_AT_STONE = 5076;
     /** Measured, pinned within 0.1 s: the mastered route and the two deaths (the card's times). */
-    private static final float ROUTE_S = 5.07f, BEETLE_DEATH_S = 3.72f, STONE_DEATH_S = 5.85f;
+    private static final float ROUTE_S = 5.17f, BEETLE_DEATH_S = 3.72f, STONE_DEATH_S = 5.95f;
     /** Past one whole patrol to and fro (224 px at 40 px/s each way, 11.2 s), so a start delayed this long meets every phase. */
     private static final int ALL_PHASES = 12 * SECOND;
 

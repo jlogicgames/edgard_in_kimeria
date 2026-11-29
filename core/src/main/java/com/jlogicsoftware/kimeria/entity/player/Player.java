@@ -1176,8 +1176,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
         }
         // The launch frame's own lift, as designed at 60 Hz: one reference step at launch speed, whatever the frame time (D98).
         if (dt > 0) {
+            float headBefore = position.y + hitbox.offsetY;
             position.y += velocity.y * REFERENCE_STEP;
-            if (level != null) stopAtCeiling();
+            if (level != null) stopAtCeiling(headBefore);
         }
         onGround = false;
     }
@@ -1185,13 +1186,24 @@ public class Player extends Actor<Player.State> implements CollideBody {
     /**
      * The head stops at a ceiling the launch lift ran into (D166: a 32 px passage leaves the 28 px body 4 px, less than the
      * 5.6 px lift). Left inside the block, the sideways pass that follows would throw the hero out at one of its ends. World Y
-     * grows downward, so the ceiling's underside is its larger Y.
+     * grows downward, so the ceiling's underside is its larger Y. Only a block the lift itself entered from below counts: its
+     * underside lies between the head before the lift ({@code headBefore}) and after it. A solid the body already overlapped
+     * (a lever wall coming down beside or onto him) is left to the ordinary collision pass, so a jump never moves him down
+     * through it or sideways.
      */
-    private void stopAtCeiling() {
+    /** A head flush under a ceiling may sit a rounding error inside it: that ceiling still counts as one the lift ran into. */
+    private static final float CEILING_SLACK = .01f;
+
+    private void stopAtCeiling(float headBefore) {
+        float head = position.y + hitbox.offsetY, stop = head;
         for (int i = 0; i < level.collisionBlocks.size(); i++) {
             CollisionBlock block = level.collisionBlocks.get(i);
             if (!block.isActive() || block.isPlatform() || block.isQuickSand() || !CollisionUtils.checkCollision(this, block)) continue;
-            position.y = block.getY() + block.getHeight() - hitbox.offsetY;
+            float underside = block.getY() + block.getHeight();
+            if (underside > head && underside <= headBefore + CEILING_SLACK && underside > stop) stop = underside;
+        }
+        if (stop > head) {
+            position.y = stop - hitbox.offsetY;
             velocity.y = 0;
         }
     }
