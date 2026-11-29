@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The wolf never comes to rest off its floor (#525, D165), through the real maps of both wolf rooms: a jump bite whose arc ends
- * above a one-way perch passes down through it, and so does a body killed in the air. World Y grows downward: the floor top is
+ * above a one-way perch passes down through it, drawn leaping until it lands, and so does a body killed in the air. World Y grows downward: the floor top is
  * y 304, the ridge's mounds y 288, both perches y 272.
  */
 class WolfFloorTest {
@@ -21,6 +21,8 @@ class WolfFloorTest {
     private static final int SECOND = 60;
     /** The hero's frame x is his body's left edge less this; his frame's height. */
     private static final float BODY_LEFT = 18, HERO_FRAME = 48;
+    /** The wolf sheet's recovery and leap frames. */
+    private static final int SHAKE_FRAME = 14, LEAP_FRAME = 19;
     /** Each room's sweep starts him standing at these body x, left edge: from its perch to past the near end of it. */
     private static final float GLADE_FROM = 3960, RIDGE_FROM = 6150, SPAN = 128, X_STEP = 4;
 
@@ -108,15 +110,23 @@ class WolfFloorTest {
     @Test void aJumpBiteOverTheLedgeComesDownToTheFloorAndItDoesNotAttackFromTheLedge() {
         Script s = new Script("forest-ridge", 6220, 18, 22);
         boolean pounced = false, gaveUp = false;
-        int onLedge = 0;
+        int onLedge = 0, falling = 0, landed = 0;
         while (s.frame < SECOND * 20 && !gaveUp) {
             s.step();
             assertFalse(s.level.player.isGotHit(), "never bitten: frame " + s.frame);
             pounced |= s.wolf.state() == Wolf.State.POUNCE;
             if (s.heroOnThePerch()) onLedge++;
+            if (s.wolf.state() == Wolf.State.RECOVER) {
+                boolean inTheAir = s.wolf.floorY() < FLOOR - 2;
+                assertEquals(inTheAir ? LEAP_FRAME : SHAKE_FRAME, s.wolf.frameIndex(),
+                    "recovering, feet at " + s.wolf.floorY() + ", frame " + s.frame);
+                if (inTheAir) falling++;
+                else landed++;
+            }
             gaveUp = pounced && s.wolf.state() == Wolf.State.TROT;
         }
         assertTrue(pounced && onLedge > SECOND && gaveUp, "it leapt, he stood on the ledge and it gave him up: " + pounced + " " + onLedge + " " + gaveUp);
+        assertTrue(falling > 0 && landed > 0, "it recovered both while falling and on the floor: " + falling + " " + landed);
     }
 
     @Test void inBothRoomsItNeverRestsAnywhereButItsFloorAfterJumpBitesOffAndOntoThePerch() {

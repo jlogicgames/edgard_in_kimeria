@@ -5520,6 +5520,11 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   over that one and still above it, else on the lower. `WolfFloorTest` holds both rooms to it after jump bites off and on to the
   perches, after kills in a jump bite and in both leaps down the ridge; all three of its tests fail without the change. The pinned
   counts and times did not change.
+- **It falls in the leap's shape** (author, 2026-11-29, on frames of the running game). After the bite it showed the recovery's
+  standing `shake` frame for about 0.3 s in the air above the perch, standing on nothing. Until it lands it now keeps `leap`; the
+  `shake` frame, its head turned away, comes with the landing. The rules did not change: it is recovering from the bite on, so a
+  stomp or the sword kills it in the fall too. `check_contrast.py` no longer measures `shake` off the floor, where it is not drawn
+  any more; the same places are measured with `leap`. Pinned by `WolfFloorTest`.
 - **A bay does not lose a perch.** While it bays a hero on a perch, the 1.5 s senses clock does not run (he may be out of its
   sight and hearing there). The 1.5 s of holding still at the bay still ends it, so D26 holds.
 - **The side is chosen at each notice.** The side of him it stands back on is forgotten when it notices or gives up.

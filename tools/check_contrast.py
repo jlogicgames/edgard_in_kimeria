@@ -284,8 +284,7 @@ SPRITES = {
     # #331 (D115): every frame of the wolf, and its body (D101); measured over its range in forest-glade (#331): live frames
     # outline 0.411 to 0.542; its body, active since D117, 0.460 at worst (2026-11-27, #594).
     'Wolf': ('active', 'objects/monster-wolf.png', (0, 0, 48, 24), 20, 'floor', FULL),
-    'Wolf:leap': ('active', 'objects/monster-wolf.png', (912, 0, 48, 24), 1, 'floor', FULL),   # #525: the frames drawn off the floor
-    'Wolf:shake': ('active', 'objects/monster-wolf.png', (672, 0, 48, 24), 1, 'floor', FULL),
+    'Wolf:leap': ('active', 'objects/monster-wolf.png', (912, 0, 48, 24), 1, 'floor', FULL),   # #525: the frame drawn off the floor
     'Wolf:body': ('active', 'objects/monster-wolf-body.png', (0, 0, 48, 24), 1, 'floor', FULL),
     # #478 (D101, D117): the bodies of the three inherited monsters, cells of their own sheets, measured by BODY_SWEEP: the
     # bat's cell (4, 4), and the last death frame (row 4, column 3) of each mob.
@@ -1553,8 +1552,8 @@ def wolf_legs(x, y, props, polyline):
 
 
 def wolf_parts(x, y, props, polyline):
-    """(key, left, top, w, h) for every place a live wolf is drawn: every frame along each leg on its floor; its leap frame and,
-    falling, its shake frame as high as its jump bite flies from a leg (D158); and its leap frame along the arc between two legs."""
+    """(key, left, top, w, h) for every place a live wolf is drawn: every frame along each leg on its floor; its leap frame as high
+    as its jump bite flies from a leg, which it keeps while it falls (D158, D165); and its leap frame along the arc between two legs."""
     legs = wolf_legs(x, y, props, polyline)
     jaw_rise = WOLF_POUNCE_HIGH - WOLF_FRAME_HEIGHT / 2   # the body's rise when the jaws reach the pounce box's top
     for lo, hi, line in legs:
@@ -1562,8 +1561,7 @@ def wolf_parts(x, y, props, polyline):
             top = line - WOLF_FRAME_HEIGHT
             yield 'Wolf', left, top, WOLF_FRAME_WIDTH, WOLF_FRAME_HEIGHT
             for up in (jaw_rise / 2, jaw_rise):
-                for key in ('Wolf:leap', 'Wolf:shake'):
-                    yield key, left, top - up, WOLF_FRAME_WIDTH, WOLF_FRAME_HEIGHT
+                yield 'Wolf:leap', left, top - up, WOLF_FRAME_WIDTH, WOLF_FRAME_HEIGHT
     for (_, low_x, low_line), (high_x, _, high_line) in zip(legs, legs[1:]):
         for from_x, from_line, to_x, to_line in ((low_x, low_line, high_x, high_line), (high_x, high_line, low_x, low_line)):
             for i in range(1, WOLF_LEAP_SAMPLES):
