@@ -12,6 +12,14 @@ This pack - Hero Knight 2 Asset Pack is Creative Commons Zero (CC-0).
 Can be used in commercial and non-commercial projects.
 ```
 
+## Root Imp (colingx's own terms)
+
+The forest boss's treant look takes [Root Imp - Animated 2D Enemy Asset by colingx](https://colingx.itch.io/root-imp-animated-enemy)
+as its base (#699). The pack has no named licence; the "LICENSE" section of its page, read on 2026-11-30, allows use in personal and
+commercial games and editing the artwork to fit the project. It does not allow reselling, redistributing or sharing the source
+assets, or using them to train generative AI, so the original files are not kept in this repository. Credit is not required; it is
+given here with thanks.
+
 ## pixelfx (MIT) and Sprite Fusion (MIT)
 
 The room-exit portal (`PortalFx`, #552), the room-change ripple (`RoomRippleFx`, #553) and the soft pickup and fairy lights (`SoftGlowFx`,
