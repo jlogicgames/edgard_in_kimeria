@@ -5992,7 +5992,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Status:** The timing is decided by the author, 2026-11-30, playing the build with the new hero: the wind-up is plainly
   seen, yet an enemy died from its first frame. The wind-up takes 0.2 s ("seen, and the hero does not feel unresponsive"),
   the blade hurts only after it, and the whole swing takes about 0.5 s ("fast and arcade-like"). Everything under "What follows"
-  is a consequence measured when it was built; none of it is a separate decision of the author's.
+  is a consequence measured when it was built. Told of them the same day, the author accepted them: a harder game and changed
+  timings are fine (the game was very easy before), the protection from contact stays, and no monster change is asked for.
 - **Clip (amends D168):** the six attack frames are no longer equally long. The four wind-up frames take 0.05 s each (0.2 s),
   the strike with its trail and the follow-through 0.15 s each (0.3 s): `Player.ATTACK_WINDUP_SECONDS`, `ATTACK_SECONDS`. The
   swing was 0.7 s in six equal frames, the first four about 0.47 s. No sheet changed.
@@ -6016,14 +6017,17 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
     nothing, so its strike lands (before, a swing begun in protection stayed spent: it still does if its blade came out in it).
     The scripted sword fight takes 29.20 s (27.12 s before) with a hero who presses while the boss is still on its way and
     steps back from a sweep; with the elixir 3.65 s (3.37 s); six fireballs 10.90 s, unchanged (`BossFightRouteTest`).
-  - **Wolf, the largest change in play, open for the author:** **without the longer-warnings assist the sword no longer meets
-    its lunge.** A press in the wind-up is a swing at its wind-up (the jump back, D158) and a press during the lunge leaves the
-    blade winding up when the jaws arrive: of presses 0 to 80 frames after a commit, those 29 to 35 frames after it (0.48 to
-    0.58 s) killed before, none does now (measured on `main` and on this change, at gaps 71 and 45 px). A blocked hop is still met.
+  - **Wolf, the largest change in play:** **without the longer-warnings assist the sword no longer meets the lunge of a wolf
+    that committed 15 px or more from the hero.** A press in the wind-up is a swing at its wind-up (the jump back, D158) and a
+    press during the lunge leaves the blade winding up when the jaws arrive: at every whole gap from 15 to 71 px, no press 0 to
+    80 frames after the commit kills it; those 29 to 35 frames after it (0.48 to 0.58 s) killed before at 71 px (29 to 33 at
+    45 px, measured on `main`). Committed within 14 px, the blade already covers it, so it does not hop back, and a press in the
+    first 0.3 s still kills (frames 0 to 18; 0 to 19 at 13 and 14 px). A blocked hop is still met.
     With the assist the window for a kill on the lunge narrows from 0.17-0.85 s after the commit to 0.35-0.65 s (gap 71 px).
-    What remains without the assist: jump the lunge, then strike or stomp the recovery, or shoot. The 0.5 s recovery takes the
-    hit inside it only if pressed within its first 0.3 s; pressed later the blade comes out in the next wind-up, which it still
-    kills (a stomp's rule, D165, is untouched). A held lunge (D158) now waits 0.5 s. No wolf rule or time was changed.
+    What remains without the assist from farther off: jump the lunge, then strike or stomp the recovery, or shoot. The 0.5 s
+    recovery takes the hit inside it only if pressed within its first 0.3 s; pressed later the blade comes out in the next
+    wind-up, which it still kills (a stomp's rule, D165, is untouched). A held lunge (D158) now waits 0.5 s. No wolf rule or
+    time was changed.
   - **Snail and spider up close:** the press must come 0.2 s before the gob or the fangs arrive.
   - **Mosquito swarm (amends D151):** its scatter keeps its 0.7 s, which is no longer the swing's length: a second swing can
     meet it still apart and blows it on from where it is, as the code already did. Its contact still kills during a swing.

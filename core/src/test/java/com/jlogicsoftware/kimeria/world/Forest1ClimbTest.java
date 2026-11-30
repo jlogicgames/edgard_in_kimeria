@@ -24,9 +24,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * the ceiling at x 8160-8176 down to y 192 (D166 review: the snail's 227 px gob splats on it instead of falling on the entrance;
  * the hero walks and jumps under it); one step (since D167 a 64 px one-way step x 8208-8272 at top y 240, a 48 px passage under it,
  * which leaves no room for the second step D166 had at y 224) leads onto a block (x 8288-8432, top y 192); the exit is on a shelf
- * above it (x 8288-8384, top y 80), reached only by a running lift (x 8384-8416, its top between y 68 and 128, starting at the top, 64 px
- * over the block at its lowest since D167 (y 144 before), so its underside clears the spider's leap and the snail; 4 px higher at
- * the top with D167 (68; 72 since D166), so that waiting under it is still punished at every pause). The snail patrols the block top (x 8336-8352) left of the lift. The spider
+ * above it (x 8288-8384, top y 80), reached only by a running lift (x 8384-8416, its top between y 63 and 128, starting at y 88 on the
+ * way down since D169; 68 to 128 from the top with D167, 72 to 144 with D166). At its lowest its top is 64 px over the block and
+ * its underside 48 px, clear of the spider's leap and the snail; waiting under it is punished at every pause. The snail patrols the block top (x 8336-8352) left of the lift. The spider
  * lives on the floor right of the block (x 8432-8512), climbs the block's right face (x 8432, 112 px) and comes along its top (x
  * 8352-8432). Its pounce on the top reaches x 8304 at most, so the block's left 16 px are out of its reach. Y grows downward.
  * Scripted hero at 60 frames per second.

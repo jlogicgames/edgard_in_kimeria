@@ -442,7 +442,7 @@ class WolfTest {
         Level level = level();
         Wolf w = committed(level, AT_BOX_EDGE);
         settle(level, 24);
-        press(level, Input.Keys.K);   // 0.4 s after the commit: the swing (0.7 s) is live when the jaws arrive
+        press(level, Input.Keys.K);   // 0.4 s after the commit: the blade, out 0.2 to 0.5 s after the press, is live when the jaws arrive
         settle(level, SECOND * 2);
         assertTrue(alive(level));
         assertTrue(w.isDefeated());

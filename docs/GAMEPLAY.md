@@ -284,7 +284,8 @@ line its lunge will cover (half a second, three quarters with the longer-warning
 in a quarter of a second, low over the floor, and bites, with a heavy clack heard hit or miss. Only the jaws kill. It cannot be
 outrun without the assist: a jump, timed within about half a second of its crouch, carries Edgard over the jaws (its jaws are low and the
 rooms it lives in have headroom to jump); a fireball or a stone kills it as it comes (the sword does only with the
-longer-warnings assist, since its blade comes out 0.2 s after the press); and anything more than a block
+longer-warnings assist or against a wolf that crouched right in front of him, since its blade comes out 0.2 s after the
+press); and anything more than a block
 and a half up is out of its reach: it runs to the nearest point it can reach (under such a perch it stands back from him), bays (a
 double bark), gives up after a second and a half of holding still and trots on, and will not notice him again until he has been
 out of its sight for a second. After a bite it shakes its head
