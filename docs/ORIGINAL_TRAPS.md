@@ -386,7 +386,7 @@ slopes), non-lethal burnable bramble (all traps are lethal), and the camouflaged
   - [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239): environment effects
     (see ART_DIRECTION.md).
   - [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240): enemy wind-up and
-    noticing (see GAME_DESIGN.md).
+    noticing (see GAME_DESIGN.md). **Done** 2026-11-30 (D171, D173).
 
 ## Later trap and mechanism ideas (author, 2026-11-05)
 

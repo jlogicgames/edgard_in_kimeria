@@ -1785,7 +1785,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **New skill:** `kimeria-sound`, the order of work of SOUND_DIRECTION.md.
 - **Why:** the audits each left a working system written in parallel; without one entry point and one workflow the
   next feature picks one system and misses the others.
-- **Not verified:** principle 4's gaps, found by the audit of [D93](#d93-principle-4-measured-a-hazards-own-act-is-seen-and-heard-hit-or-miss-388-2026-11-17), are [#443](https://github.com/jlogicgames/edgard_in_kimeria/issues/443) to [#448](https://github.com/jlogicgames/edgard_in_kimeria/issues/448) (#443 and #447 are delivered, see D93) and, for enemies, [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240); whether the Codex import overwrites
+- **Not verified:** principle 4's gaps, found by the audit of [D93](#d93-principle-4-measured-a-hazards-own-act-is-seen-and-heard-hit-or-miss-388-2026-11-17), are [#443](https://github.com/jlogicgames/edgard_in_kimeria/issues/443) to [#448](https://github.com/jlogicgames/edgard_in_kimeria/issues/448) (#443 and #447 are delivered, see D93; enemies were delivered by D171 and D173); whether the Codex import overwrites
   an existing `.agents/skills` folder of the same name (its code was read only as strings; `check_skills.py` fails if a
   shared skill turns into a pointer); Codex reading the `hookSpecificOutput` reminder (Claude Code's format). All three
   are checked in [#389](https://github.com/jlogicgames/edgard_in_kimeria/issues/389).
@@ -2883,9 +2883,9 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   the hive, the thorn root and tuft ([#446](https://github.com/jlogicgames/edgard_in_kimeria/issues/446): `thorn_spring`, accepted by the author 2026-11-28, [#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)), the exploding stump and root and the bomb; none needed for the thorn vine (D46) and for a pit's warning (static
   geometry, D3). Gaps, one issue each: the falling branch's landing [#443](https://github.com/jlogicgames/edgard_in_kimeria/issues/443) (delivered: `branch_impact`, [D155](#d155-the-falling-branch-lands-with-chips-leaves-dust-and-a-rustle-and-no-shake-443-2026-11-28)); the falling platform and its log and
   branch skins [#444](https://github.com/jlogicgames/edgard_in_kimeria/issues/444) (delivered: `platform_crack` and splinters; accepted by the author 2026-11-28, [#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)); the puffball and the honey fungi [#445](https://github.com/jlogicgames/edgard_in_kimeria/issues/445) (delivered: `spore_puff`, and `puffball_burst` for the puffball since D125; accepted by the author 2026-11-28, [#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)); the thorn root and tuft [#446](https://github.com/jlogicgames/edgard_in_kimeria/issues/446) (done); the RedMob's and
-  the boss's strikes [#447](https://github.com/jlogicgames/edgard_in_kimeria/issues/447) (delivered: `whip_crack`, `boss_sweep` and `boss_sweep_counter` play once per strike, hit or miss; accepted by the author 2026-11-28, [#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)); whether blasts shake [#448](https://github.com/jlogicgames/edgard_in_kimeria/issues/448) (decided: [D156](#d156-every-blast-the-hero-survives-shakes-the-camera-at-any-distance-448-2026-11-28-amends-d93-d136)). Enemy warnings (notice beats; the wind-ups under the assist are
-  decided, [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)) are
-  [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240). The table: STYLE_SYSTEM.md, "Known gaps"; the trap cards' "Art and sound" rows in TRAPS.md.
+  the boss's strikes [#447](https://github.com/jlogicgames/edgard_in_kimeria/issues/447) (delivered: `whip_crack`, `boss_sweep` and `boss_sweep_counter` play once per strike, hit or miss; accepted by the author 2026-11-28, [#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)); whether blasts shake [#448](https://github.com/jlogicgames/edgard_in_kimeria/issues/448) (decided: [D156](#d156-every-blast-the-hero-survives-shakes-the-camera-at-any-distance-448-2026-11-28-amends-d93-d136)). Enemy warnings (the wind-ups under the assist,
+  [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170); the notice beats, D173) are delivered.
+  The table: STYLE_SYSTEM.md, "Known gaps"; the trap cards' "Art and sound" rows in TRAPS.md.
 - **Gate:** `TrapCatalogTest.everyTrapCardStatesTheConsequenceOfItsAct` (`:core:test`): the card of every catalogue trap
   holds exactly one `Consequence (D93):` statement, and it is one of three forms: sound names in backticks, each a file in
   `assets/audio` listed in `Assets.SOUND_EFFECTS`; `none yet (#NNN)`; or `intentionally none (Dxx)`. Its rules are shown to
@@ -6179,9 +6179,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   strike and recovery lengths, the poses and sounds, the single sampling at the warning's start, a poised hit that does
   not rescale the sweep, a counter that kills on its first frame and is heard once, a silent abandoned warning, and a
   hero who gets away with real input). No existing test was changed or weakened.
-- **Not verified:** whether the longer wind-ups are visibly and audibly longer in the running game, on desktop and web
-  (the open running-game box of [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)), their feel, and a
-  human fight with the assist.
+- **Checked:** by the author in the running game, 2026-11-30: they reported that they had seen everything and it was fine
+  (the platform was not stated; a timed fight with the assist is not recorded).
 
 ## D172. The halved warnings are built, and several answers stop working ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), 2026-11-30, amends D7, D11, D102, D115, D157, D169)
 
@@ -6191,9 +6190,9 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   halved values stay. **`forest-entry` (decided 2026-11-30, relayed by the same session):** it was left under D105's 1.5 s
   per beat; asked how to resolve that, the author chose to fix the room and keep the rule, and its entrance moved 6 px left
   (below). After that move the author was asked whether `forest-entry` was
-  fine and replied that all is good (2026-11-30, desktop, relayed by the same session). **Still open
-  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)):** the web build was not checked; no verdict on the
-  new sounds one by one is recorded; nothing says which rooms or which assist setting were played.
+  fine and replied that all is good (2026-11-30, desktop, relayed by the same session). Later the same day, with the
+  running-game checks of this change and of D173 listed as open, they reported that they had seen everything and it was fine;
+  the new and shortened sounds are accepted on that reply (it did not name the platform or go sound by sound).
   Also amends D44, D45, D47, D100, D145, D158 and D165, noted
   at each.
 - **Values:** the table of D170. The assist multiplier is 2 (`TrapWarnings.duration`). The RedMob's whip and the boss's
@@ -6202,13 +6201,12 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   so they are never lengthened.
 - **Wind-up sounds:** each `_long` file is now the former default recipe (byte-identical to the former default file);
   each default is a new voice of half the length (seeds 6809 beetle, 7506 flying beetle, 7010 snail, 6911 spider, 7317
-  wolf, 7907 boss blow). Not auditioned ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)).
+  wolf, 7907 boss blow). Accepted by the author, 2026-11-30 (see Status).
 - **Fixed-length warning sounds** were shortened to end before the lethal event: `deadfall_creak`, `leghold_rattle`
   (five ticks of 25 ms, which keeps its level), `fissure_rumble` and `root_creak` 0.30 s, `hive_buzz` 0.35 s
   (`root_creak` also warns the boss's roots, 0.35 s). Kept: `boss_call` (0.6 s against the rocks' 0.5 s warning: when it
   ends the first rock has fallen only a few pixels of its 0.65 s fall; arithmetic, not measured), `bramble_rustle`
-  (0.36 s), `spore_puff` (0.30 s) and `platform_crack` (0.38 s, platform warning 0.5 s). Not auditioned
-  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)).
+  (0.36 s), `spore_puff` (0.30 s) and `platform_crack` (0.38 s, platform warning 0.5 s). Accepted by the author, 2026-11-30 (see Status).
 - **Cyclic traps:** the lethal phase keeps its time in the cycle, the warning starts later and the calm grows. Their
   load rules use the assisted warning, now 0.8 s, so the shortest allowed periods are 0.4 s shorter (puffball: cloud +
   1.6 s; bramble: 3.35 s at the default hold; ember fissure and lance root: jet + 1.6 s; hive: curtain + fall + 1.6 s).
@@ -6319,8 +6317,8 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 
 ## D173. Walking monsters are their own warning; the Forest mobs walk their ground and notice the hero ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240), 2026-11-30, amends D58, D100)
 
-- **Status:** Decided by the author, 2026-11-30 (the rules, then the mob card), and built the same day. Automated tests only:
-  not checked in the running game, desktop or web, and the new frames and sounds are not accepted ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)).
+- **Status:** Decided by the author, 2026-11-30 (the rules, then the mob card), and built the same day. The author checked it in the
+  running game on 2026-11-30 and reported that they had seen everything and it was fine (the platform was not stated).
 - **Decision:**
   - **A constant patrol is its own warning.** A monster that only walks or flies its route and never reacts to the hero
     (the Bat, the mosquito swarm of D151, and future monsters of this kind) has no notice beat and no wind-up. D100's

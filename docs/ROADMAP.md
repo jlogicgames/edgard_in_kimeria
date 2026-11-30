@@ -155,7 +155,7 @@ layers (built and accepted 2026-11-24, D108; the middle of long rooms filled, [#
 pressure plate, [#238](https://github.com/jlogicgames/edgard_in_kimeria/issues/238) arrow trap
 for world 2 and later, [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239)
 environment effects, [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240) enemy
-wind-up; see ART_DIRECTION.md, GAME_DESIGN.md and D42. Also #224 (impaled-death sprite), #225 (decompose the
+wind-up (done 2026-11-30, D171, D173); see ART_DIRECTION.md, GAME_DESIGN.md and D42. Also #224 (impaled-death sprite), #225 (decompose the
 screens) and #229 (Bat and Mushroom). The first external playtest is done ([PLAYTEST_1.md](PLAYTEST_1.md)). #104 may
 also use an existing enemy. [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)
 tracks third-party artwork inventory, schematic replacement and original redraws.
@@ -303,7 +303,7 @@ next experiment. Four stage names/icons alone do not complete the mechanics MVP.
   - [x] [#344](https://github.com/jlogicgames/edgard_in_kimeria/issues/344) contrast tiers (D76, gate `validateContrast`),
     which principle 1 and D71's VISIBLE lean on.
   - [x] [#388](https://github.com/jlogicgames/edgard_in_kimeria/issues/388) audit every hazard against principle 4 (warn
-    before, consequence after): D93; one fix issue per gap, #443 to #448, enemies in #240.
+    before, consequence after): D93; one fix issue per gap, #443 to #448, enemies in #240 (done, D171, D173).
   - [ ] [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368) and
     [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369) in-game and native-speaker checks of the playtest
     changes.

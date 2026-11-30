@@ -67,7 +67,7 @@ column 1 (blow).
 | Counter escape allowance | 1.35 s from interruption before damage starts; 1.925 s with the assist |
 | Death presentation | 0.8 s, then automatic exit at 129 px/s (D166) |
 | Completed attack shake | 0.18 s; at most 1.25 world pixels, decaying |
-| Wind-up sound (D173) | `boss_sweep_windup` as the normal sweep's wind-up starts, `boss_sweep_windup_long` with the assist; not heard yet ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)) |
+| Wind-up sound (D173) | `boss_sweep_windup` as the normal sweep's wind-up starts, `boss_sweep_windup_long` with the assist; accepted by the author in the running game, 2026-11-30 |
 | Strike sounds (#447, D93) | `boss_sweep` at the start of the normal sweep's damaging frame (0.3111 s, 0.4667 s with the assist), `boss_sweep_counter` at the start of the counter strike; one cue per strike, hit or miss; none when the wind-up is cancelled or after `abandonAttack` |
 
 The original balance used a 20 s mastered-room target. After considering 40 s in

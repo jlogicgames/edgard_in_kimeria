@@ -48,19 +48,19 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `handover.wav` | synth, voice (D132, #541) | 0.12 s | -13.9 / -19.4 | each checklist item reaches the healer on the paid screen (`HealerDialogueView.takeSound`, three times) | checked in the running game by the author, 2026-11-24 ([#541](https://github.com/jlogicgames/edgard_in_kimeria/issues/541)) |
 | `elixir.wav` | synth, voice (D132, #541) | 0.58 s | -11.7 / -19.0 | the elixir reaches Edgard on the paid screen; also once at open with instant text | checked in the running game by the author, 2026-11-24 ([#541](https://github.com/jlogicgames/edgard_in_kimeria/issues/541)) |
 | `thread.wav` | synth, voice (#341) | 0.22 s | -12.9 / -19.0 | the silver thread goes taut on death (`Player.handleRespawnPhase`, at 0.7 volume) | not heard yet ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)) |
-| `deadfall_creak.wav` | synth, voice (#363) | 0.30 s | -8.1 / -18.5 | the trip-line deadfall's vine is tripped: the warning (`Level`, the `DeadfallTrap` listener) | 0.60 s version approved by the author 2026-11-17; new length not heard yet ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)) |
+| `deadfall_creak.wav` | synth, voice (#363) | 0.30 s | -8.1 / -18.5 | the trip-line deadfall's vine is tripped: the warning (`Level`, the `DeadfallTrap` listener) | 0.60 s version approved by the author 2026-11-17; new length accepted by the author 2026-11-30 (D172) |
 | `deadfall_knock.wav` | synth, voice (#363) | 0.18 s | -5.1 / -17.0 | the deadfall's ropes hit the snag: the consequence, with bark chips (`Level`, the `DeadfallTrap` listener) | auditioned by the author 2026-11-17, approved |
 | `bramble_rustle.wav` | synth, noise snaps + whispered bed (#364) | 0.36 s | -9.0 / -27.3 | a bramble's warning starts, only while the bramble is in the camera view (`Level.brambleInView`, the `Bramble` cue) | auditioned by the author 2026-11-17, approved |
 | `bramble_lash.wav` | synth, swept noise (#364) | 0.16 s | -9.1 / -21.0 | a bramble's arm starts to grow, same rule | auditioned by the author 2026-11-17, approved |
 | `thorn_spring.wav` | synth, thump + chopped rasp (#446) | 0.22 s | -9.0 / -26.0 | the thorn root and the thorn tuft turn lethal, once (`ThornTrap.onSpring`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
-| `fissure_rumble.wav` | synth, voice (#366) | 0.30 s | -9.5 / -19.4 | an ember fissure's warning starts, only while the fissure or its column is in the camera view (`Level.fissureInView`, the `EmberFissure` warning listener) | 0.60 s version heard by the author in play 2026-11-18 ([#463](https://github.com/jlogicgames/edgard_in_kimeria/issues/463)); new length not heard yet ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)) |
+| `fissure_rumble.wav` | synth, voice (#366) | 0.30 s | -9.5 / -19.4 | an ember fissure's warning starts, only while the fissure or its column is in the camera view (`Level.fissureInView`, the `EmberFissure` warning listener) | 0.60 s version heard by the author in play 2026-11-18 ([#463](https://github.com/jlogicgames/edgard_in_kimeria/issues/463)); new length accepted by the author 2026-11-30 (D172) |
 | `ember_jet.wav` | synth, swept noise + crackle (#366) | 0.80 s | -9.2 / -23.0 | an ember fissure's jet starts, same rule: the consequence (D93) | heard by the author in play 2026-11-18 ([#463](https://github.com/jlogicgames/edgard_in_kimeria/issues/463)) |
 | `fireball_fizzle.wav` | synth, swept noise + crackle (#397) | 0.35 s | -9.0 / -25.1 | the hero's fireball goes out on terrain, and at 0.6 volume when it burns out (`Level.fireballFizzle`) | approved by the author 2026-11-18 |
 | `whip_crack.wav` | synth, swept noise + driven crack (#447) | 0.16 s | -3.1 / -18.0 | the RedMob's whip starts its strike frame, hit or miss (D93, `RedMob`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `boss_sweep.wav` | synth, swept noise (#447) | 0.30 s | -7.1 / -18.0 | the boss's normal sweep starts its active frame, hit or miss (`Boss`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `boss_sweep_counter.wav` | synth, swept noise + thud (#447) | 0.40 s | -5.7 / -18.0 | the boss's counter sweep starts, hit or miss; accepted as its own sound, apart from `boss_sweep` | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `boss_call.wav` | synth, voice (#625) | 0.60 s | -8.1 / -18.0 | the boss calls its falling rocks (`BossAttacks`) | accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)) |
-| `boss_blow_charge.wav`, `boss_blow_charge_long.wav` | synth, voice + hiss (#625) | 0.45 / 0.90 s | -3.9 / -19.4, -4.4 / -19.4 | the boss winds up its blow, the long one with the assist (`BossAttacks`) | the long one is the 0.90 s sound accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)); the 0.45 s one not heard yet ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)) |
+| `boss_blow_charge.wav`, `boss_blow_charge_long.wav` | synth, voice + hiss (#625) | 0.45 / 0.90 s | -3.9 / -19.4, -4.4 / -19.4 | the boss winds up its blow, the long one with the assist (`BossAttacks`) | the long one is the 0.90 s sound accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)); the 0.45 s one accepted 2026-11-30 (D172) |
 | `boss_blow.wav` | synth, swept noise + thud (#625) | 0.45 s | -3.7 / -17.0 | the boss's blow goes off, hit or miss (`BossAttacks`) | accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)) |
 | `spore_puff.wav` | synth, noise + muffled thump (#445) | 0.30 s | -9.0 / -27.1 | a honey fungus bursts, the same for the harmless and the false one (`Level`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `puffball_burst.wav` | synth, jet noise + rough thump and wheeze (#558) | 0.45 s | -11.2 / -21.5 | the puffball's cloud starts, only while it is in the camera view (`Level.puffballInView`), once per cloud (`Level.puffballSound`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
@@ -188,7 +188,7 @@ dull wooden "dok", a closed /o/ falling to /u/ (150 -> 95 Hz), 4 ms attack, 50 m
 (`DEADFALL_KNOCK_VOICE`). 0.18 s, RMS -17.0 dBFS, peak -5.1 dBFS, centroid 372 Hz. Both are in the voice set's RMS table.
 The swing itself has no sound (the moving log is the signal) and the trap has no idle sound (it is visible). Every other
 file regenerated byte-identical. Previews: `art/audio/previews/deadfall_creak.png`, `deadfall_knock.png`. Auditioned by the
-author 2026-11-17, with the trap: approved; the shortened creak is not heard yet ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)).
+author 2026-11-17, with the trap: approved; the shortened creak accepted 2026-11-30 (D172).
 
 ### Hanging hive (#365, seeds 6501-6504, D90)
 
@@ -197,7 +197,7 @@ all generated and auditioned by the author 2026-11-17, approved; every other
 file regenerated byte-identical. Previews in `art/audio/previews/`.
 
 - `hive_buzz` (warning, at the start of each shake): `render_voice` with a nasal /i/ to /e/, 150 -> 190 Hz, full roughness and a
-  fast 24 Hz, 6 % vibrato for the flutter, 3 kHz low-pass (`HIVE_BUZZ_VOICE`). 0.35 s (0.70 s before D170, so it ends before the 0.4 s release; new length not heard yet ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617))), RMS -19.4 dBFS, peak -11.4 (the quiet end of the voice
+  fast 24 Hz, 6 % vibrato for the flutter, 3 kHz low-pass (`HIVE_BUZZ_VOICE`). 0.35 s (0.70 s before D170, so it ends before the 0.4 s release; new length accepted by the author 2026-11-30 (D172)), RMS -19.4 dBFS, peak -11.4 (the quiet end of the voice
   set, so it does not mask another warning), centroid 386 Hz.
 - `stinger_rain` (release): 70 band-passed noise darts (3.2 kHz, 14 ms, 4 ms swell) spread evenly over 1.0 s, 5 kHz low-pass.
   RMS -28.0 dBFS (between the voice set and `grit_fall`; the sparse darts make it peak-limited near -27.5), peak -10.7,
@@ -211,11 +211,11 @@ Four sounds, generated; every existing file regenerated byte-identical. Wood and
 `explosion` or the fissure's roar. Previews in `art/audio/previews/`. **Checked in the running game by the author, 2026-11-24** ([#561](https://github.com/jlogicgames/edgard_in_kimeria/issues/561) and [#562](https://github.com/jlogicgames/edgard_in_kimeria/issues/562)).
 
 - `leghold_rattle` (warning, at the start of each warning): five dry wooden ticks 55 ms apart (about 18 Hz, 25 ms each; ten of 20 ms before D170), band-passed from 1500 Hz down to 900 Hz centre, swelling;
-  0.30 s (it ends before the base 0.4 s snap; new length not heard yet ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617))), peak -9.9 dBFS, RMS -27.0 (the level of bramble_rustle, the set's other dry warning).
+  0.30 s (it ends before the base 0.4 s snap; new length accepted by the author 2026-11-30 (D172)), peak -9.9 dBFS, RMS -27.0 (the level of bramble_rustle, the set's other dry warning).
 - `leghold_snap` (the snap, the consequence): one "KLAK": a noise crack (2.6 kHz, 30 ms, after 4 ms) over a dull 220 Hz wooden "tok" with a 90 ms decay.
   0.25 s, RMS -22.0, peak -9.6, centroid 230 Hz.
 - `root_creak` (warning): `render_voice` with a low /o/ to /u/ groan, 65 -> 95 Hz, full roughness, a slow 7 Hz, 12 % vibrato, an 85 ms swell, 1.2 kHz
-  low-pass (`ROOT_CREAK_VOICE`): lower and slower than `fissure_rumble`. 0.30 s (0.70 s before D170; it ends before the lance root's 0.4 s and the boss roots' 0.35 s; new length not heard yet ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617))), RMS -19.4 (the quiet end of the voice set), peak -8.6, centroid 360 Hz.
+  low-pass (`ROOT_CREAK_VOICE`): lower and slower than `fissure_rumble`. 0.30 s (0.70 s before D170; it ends before the lance root's 0.4 s and the boss roots' 0.35 s; new length accepted by the author 2026-11-30 (D172)), RMS -19.4 (the quiet end of the voice set), peak -8.6, centroid 360 Hz.
 - `root_thrust` (the thrust, the consequence): noise through a band-pass climbing 400 -> 2400 Hz in 0.22 s ("fwoo"), then a woody 170 Hz "THOK" knock; 0.35 s,
   RMS -21.6, peak -9.0, centroid 380 Hz.
 
@@ -227,7 +227,7 @@ generated; every other file regenerated byte-identical. Previews in `art/audio/p
 
 - `fissure_rumble` (warning, at the start of each warning): `render_voice` with a low, gruff /uh/ to /u/, 85 -> 110 Hz, full
   roughness from the start and a slow 11 Hz, 10 % vibrato for the bubbling, a 75 ms swell, 1.4 kHz low-pass
-  (`FISSURE_RUMBLE_VOICE`). 0.30 s, fixed (0.60 s before D170; it ends before the base 0.4 s jet; the assist does not stretch it; new length not heard yet ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617))), RMS -19.4 dBFS
+  (`FISSURE_RUMBLE_VOICE`). 0.30 s, fixed (0.60 s before D170; it ends before the base 0.4 s jet; the assist does not stretch it; new length accepted by the author 2026-11-30 (D172)), RMS -19.4 dBFS
   (the quiet end of the voice set, with `hive_buzz`), peak -9.5, centroid 450 Hz: darker than `hive_buzz` and
   `bramble_rustle`, so the warnings stay apart.
 - `ember_jet` (the jet, the consequence): noise through a band-pass whose centre climbs 700 -> 1800 Hz with the flame
@@ -252,7 +252,7 @@ Four voice-synth sounds for the beetle, generated; heard and approved by the aut
 - `beetle_notice` (0.22 s, RMS -19.0 dBFS): the beetle's own call when it notices the hero (D100: no shared alert sound):
   two dry mandible clicks (8 ms band-passed noise around 3.8 kHz) and a short rising chirp, `render_voice` 300 -> 560 Hz,
   /e/ to /i/. Centroid 476 Hz.
-- `beetle_windup` (0.40 s, seed 6809, not heard yet: [#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)) and `beetle_windup_long` (0.80 s, the longer-warnings assist: the former default, seed 6803), RMS -19.4 dBFS: a rising buzzing
+- `beetle_windup` (0.40 s, seed 6809, accepted 2026-11-30, D172) and `beetle_windup_long` (0.80 s, the longer-warnings assist: the former default, seed 6803), RMS -19.4 dBFS: a rising buzzing
   whine, `render_voice` 110 -> 330 Hz, /uh/ to /i/, rough from the start with a 16 Hz flutter, lower and rougher than
   `hive_buzz` so the two warnings never sound alike; one dry tick per blink of the beetle (the period shrinks from 0.2 to
   0.05 s as `Beetle` draws it) and a short breath in over the last 70 ms. A one-shot like the other warnings: it plays to
@@ -271,7 +271,7 @@ wind-up are noise-led (hiss and ticks over a whispered or fried voice), so they 
 - `spider_notice` (0.26 s, RMS -19.0 dBFS): the spider's own call (D100: no shared alert sound): four fang ticks climbing from
   2.6 to 4.1 kHz, then a breathy "tss" (noise around 4.8 kHz) over a whispered, fried /i/ (`render_voice` 230 -> 200 Hz).
   Centroid 978 Hz.
-- `spider_windup` (0.25 s, seed 6911, not heard yet: [#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)) and `spider_windup_long` (0.50 s, the longer-warnings assist: the former default, seed 6903), RMS -19.4 dBFS: a hiss whose band climbs
+- `spider_windup` (0.25 s, seed 6911, accepted 2026-11-30, D172) and `spider_windup_long` (0.50 s, the longer-warnings assist: the former default, seed 6903), RMS -19.4 dBFS: a hiss whose band climbs
   from 1.4 to 3.4 kHz (it tightens) over a low fried growl (`render_voice` 85 -> 130 Hz, /uh/ to /e/), a fang rattle that speeds up
   from a 0.09 s to a 0.03 s period, and a sharp breath in over the last 60 ms. A one-shot like the other warnings: it plays to its
   end even when the spider is killed during it.
@@ -305,7 +305,7 @@ clicks or `hive_buzz`. Constants: `SNAIL_*` in `tools/audio/generate_sounds.py`;
 
 - `snail_notice` (0.30 s, RMS -19.0 dBFS): its own call (D100): a 12 ms lip-pop around 650 Hz, then a nasal /u/ hum rising
   150 to 235 Hz with a slight vibrato, darkened to 1.5 kHz: a wet "mm?". Centroid 321 Hz.
-- `snail_windup` (0.40 s, seed 7010, not heard yet: [#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)) and `snail_windup_long` (0.80 s, the longer-warnings assist: the former default, seed 7003), RMS -19.4 dBFS: a slow wet inhale: a
+- `snail_windup` (0.40 s, seed 7010, accepted 2026-11-30, D172) and `snail_windup_long` (0.80 s, the longer-warnings assist: the former default, seed 7003), RMS -19.4 dBFS: a slow wet inhale: a
   low rough /o/ to /u/ groan (70 to 120 Hz) under noise through a band-pass rising 450 to 1100 Hz (the throat filling), both
   chopped by a bubbling tremolo that speeds up from 14 to 30 Hz, closing off over the last 70 ms (the held catch). A one-shot: it
   plays to its end even when the snail is killed during it.
@@ -333,7 +333,7 @@ snout, the roughness and the breath through the nose do. Constants: `WOLF_*` in 
 - `wolf_notice` (0.22 s, RMS -19.0 dBFS, centroid 914 Hz): its own call (D100: no shared alert sound), one sharp dog-like bark: a 35 ms
   yip rising 300 to 380 Hz, then a rough bark falling 380 to 250 Hz through the snout, and a breath huffed out through the nose
   (noise around 2.2 kHz) after it.
-- `wolf_windup` (0.25 s, seed 7317, not heard yet: [#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)) and `wolf_windup_long` (0.50 s, the longer-warnings assist: the former default, seed 7303), RMS -19.4 dBFS, centroid 1078 and 984 Hz: a rising
+- `wolf_windup` (0.25 s, seed 7317, accepted 2026-11-30, D172) and `wolf_windup_long` (0.50 s, the longer-warnings assist: the former default, seed 7303), RMS -19.4 dBFS, centroid 1078 and 984 Hz: a rising
   snarl: a fully rough growl climbing 240 to 330 Hz through the bared snout, chopped into growl pulses that quicken from 28 to 40 a
   second, under a hiss through the teeth (2.4 to 4.2 kHz) that grows as the square of the time, closing on a 60 ms held catch.
   Exactly the bite warning (0.25 and 0.5 s), so the sound ends with the lunge. A one-shot: it plays to its end even when the wolf is killed during it.
@@ -370,7 +370,7 @@ into the air, higher and fluttering.
 
 - `flying_beetle_notice` (0.28 s, RMS -19.0 dBFS): its own call (D100): a high double chirr, two short rough buzzes with a 34 Hz
   flutter, `render_voice` 520 -> 640 Hz on /i/, then 640 -> 820 Hz, /e/ to /i/, 0.15 s apart.
-- `flying_beetle_windup` (0.40 s, seed 7506, not heard yet: [#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)) and `flying_beetle_windup_long` (0.80 s, the assist: the former default, seed 7503), RMS -19.4 dBFS: a wing drone climbing
+- `flying_beetle_windup` (0.40 s, seed 7506, accepted 2026-11-30, D172) and `flying_beetle_windup_long` (0.80 s, the assist: the former default, seed 7503), RMS -19.4 dBFS: a wing drone climbing
   170 -> 520 Hz, /u/ to /e/, beaten once per blink (the period shrinks from 0.2 to 0.05 s as the monster blinks). A one-shot.
 - `flying_beetle_dive` (0.25 s, RMS -21.0 dBFS, an environment level): as it leaves its line: a sine falling 1700 -> 620 Hz over
   a rush of air (noise swept 3.6 -> 1.2 kHz).
@@ -506,7 +506,7 @@ land with `stone_impact` (look-alikes share a sound, D93). All sit inside the vo
 
 - `boss_call` (0.60 s): a rough roar rising 82 -> 150 Hz from /u/ to a strained /a/: the rocks' wind-up. Kept at 0.60 s though the
   rocks' warning is 0.5 s since D170: when it ends the first rock has fallen only a few pixels of its 0.65 s fall.
-- `boss_blow_charge` (0.45 s, seed 7907, not heard yet: [#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617); `_long` 0.90 s, the former default, seed 7902): a growl climbing 58 -> 130 Hz, chopped by pulses that quicken from 9 to 26 Hz,
+- `boss_blow_charge` (0.45 s, seed 7907, accepted 2026-11-30, D172; `_long` 0.90 s, the former default, seed 7902): a growl climbing 58 -> 130 Hz, chopped by pulses that quicken from 9 to 26 Hz,
   under a hiss that grows to the end; exactly the blow's warning.
 - `boss_blow` (0.45 s): driven noise falling 2600 -> 250 Hz over a low thud.
 
@@ -517,7 +517,7 @@ land with `stone_impact` (look-alikes share a sound, D93). All sit inside the vo
 
 ### The mobs' notice, the whip and sweep wind-ups (#240, seeds 7111-7117, D173)
 
-Not heard yet ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)). All at the voice set's level.
+Accepted by the author in the running game, 2026-11-30. All at the voice set's level.
 
 - `red_mob_notice` (0.28 s, -19.0 dBFS RMS, seeds 7111, 7112): a sharp hiss through the teeth (band noise at 4.2 kHz, 0.12 s),
   then a short strained "ha" falling 330 to 290 Hz.
