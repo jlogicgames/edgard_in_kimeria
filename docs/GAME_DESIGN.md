@@ -646,9 +646,10 @@ Requests, not accepted rules. Numbers (speeds, ranges, cooldowns) are chosen whe
 built and then recorded in `DECISIONS.md`. Every monster follows the warning rule of
 [D7](DECISIONS.md#d7-traps-are-deterministic-puzzle-elements) and the readability request
 [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240): a visible reaction before
-the attack, so the player can run away or act first. The mosquito swarm has no attack and no reaction: its drawn cloud in
-motion is the whole warning
-([D151](DECISIONS.md#d151-the-forest-mosquito-swarm-it-flies-like-the-bat-the-sword-only-scatters-it-and-a-stomp-kills-the-hero-645-240)).
+the attack, so the player can run away or act first. A monster that never reacts to the hero and only walks or flies its
+route (the bat, the mosquito swarm) needs neither: its constant patrol is the warning
+([D173](DECISIONS.md#d173-walking-monsters-are-their-own-warning-the-forest-mobs-walk-their-ground-and-notice-the-hero-240-2026-11-30-amends-d58-d100),
+[D151](DECISIONS.md#d151-the-forest-mosquito-swarm-it-flies-like-the-bat-the-sword-only-scatters-it-and-a-stomp-kills-the-hero-645-240)).
 
 All ground monsters patrol back and forth along their own path, and switch to the reaction
 below when the hero enters their awareness area (the hearing range).
@@ -1093,6 +1094,52 @@ jumped, and the second swarm is still off screen. A fireball works too; the rout
 (scripted hero, after #705; 10.08 s with the 22 px body). The author checked the room in the game and accepted it before the
 re-tune (2026-11-28, #645). Card, sketch and measured times:
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-hollow).
+
+### Mob card: the RedMob and the YellowMob (built, [D173](DECISIONS.md#d173-walking-monsters-are-their-own-warning-the-forest-mobs-walk-their-ground-and-notice-the-hero-240-2026-11-30-amends-d58-d100), [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240))
+
+Approved by the author and built, 2026-11-30. Automated tests only: not yet checked in the running game ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)).
+
+Before this card both mobs stood idle until the hero entered their range, then ran at him at once. Now **a calm mob lives on
+its ground like a person: it walks, stands, looks back, walks again**. Seeing the hero it **notices him in its own body
+language**, then does what it did before: the RedMob closes and whips, the YellowMob charges. The question each asks stays
+the same; the player now also reads where the mob is going before it is alerted.
+
+The author's decisions of 2026-11-30: the walk-and-stand rhythm that looks random and repeats exactly; notice from both
+sides, in the zone and at the mob's height, as today; the YellowMob notices, then runs, with no separate wind-up; a RedMob
+whose whip already reaches the hero winds up at once; the walk is the run frames slowed; the tunnel guard, the ranges and the
+rooms stay as they are. The author approved the rest of this card with them. The hero's numbers are those of D166 and D169 (run 129 px/s,
+hitbox 14×28).
+
+| Item | Built | Why |
+| --- | --- | --- |
+| Size, boxes, contact | unchanged: 48×32 frames, body `rect(6, 4, 20, 28)`, hurtbox `rect(10, 6, 14, 26)`, the RedMob's whip box `rect(26, 4, 6, 28)`; touching the hurtbox kills in every living state, the walk and the notice included | only the behaviour changes (D5, D10) |
+| Ground | the authored range (Tiled `offNeg`/`offPos`): the walk keeps the mob's position inside it, as every patrol does. A solid face or the edge of its floor ends a walk early; it never walks off or into a wall. A range of 0 means it never walks (the `forest-1` guard); object 16 keeps its one tile | the author controls where it can be (D7, D26); the spans on the room cards already assume this |
+| Walk | **30 px/s** (hero 129, wolf's trot 40, beetle 24) with the run frames slowed in the same ratio, so the feet keep pace with the ground: frame time 0.1 s to about **0.27 s** (RedMob), 0.05 s to about **0.13 s** (YellowMob) | slow enough to read as calm at a glance; no new walk art (the author's choice) |
+| Rhythm | a fixed cycle of **8 beats** per mob, each a walk of **0.6 to 2.2 s** and then a stand of **0.5 to 1.8 s** (the idle frames). Each beat's lengths, its walking direction and whether the mob **looks back** halfway through the stand are worked out once at spawn from the Tiled object id and the beat number, into fixed arrays. At an end of its ground it turns and walks the rest of the beat the other way. No random generator, no allocation per frame | looks irregular, differs between mobs, and is the same after every death and retry (D7); the player can learn it |
+| Notice trigger | as today: the hero's hitbox centre inside the range and the hitbox overlapping the mob's own height, either side. **Added:** a walking mob also notices a hero at its height whose hitbox comes within **16 px** of its body | detection as today (the author); the added reach keeps a calm walk from running into a standing hero unnoticed (a patrol's far end can lie just outside the range) |
+| Notice beat (D100) | **body language, no mark**: it stops, turns to the hero and plays two new frames, `notice1`, `notice2`, `notice1`, `notice2` (0.15, 0.1, 0.15, 0.1 s): **0.5 s**, **not scaled by the assist**. RedMob: `notice1` it straightens, hood thrust toward the hero; `notice2` it snaps the lash taut between its hands. No raised whip and no white eyes, which stay the wind-up's own. YellowMob: `notice1` it throws its mask up; `notice2` it drops its horns forward and stamps | D100's shared pattern; each pose differs from every walk, run and attack frame |
+| Notice call | its own voice, once at the start of the notice: `red_mob_notice`, a sharp hiss ending in a short "ha"; `yellow_mob_notice`, a hoarse "hroh" | D100: no shared alert sound |
+| Chase | unchanged: **80 px/s** toward the hero while he is in range and at its height | slower than the hero, so running away works |
+| Losing the hero | out of range or height: it **stays alert** for **1.0 s**, standing and facing him. Back within that time, it runs at once with no new notice. After it, the mob is calm again: it stands for the rest of its next beat's pause, walks back inside its ground if the chase left it outside, and goes on with its rhythm | a jump over the mob does not freeze it or repeat its call; the beetle forgets after the same 1.0 s |
+| RedMob's whip | unchanged: it starts as soon as the whip box reaches the hero, **from any state** (calm, noticing, alert, chasing), and cuts a notice short. Wind-up `TrapWarnings` **0.4 s, 0.6 s with the assist** (D171), strike 0.2 s, recovery 0.2 s; afterwards it chases at once if the hero is in range, else it is alert | the wind-up is the warning; the tunnel guard and its room stay as they are |
+| Wind-up sound (new) | `whip_windup` (0.4 s) and `whip_windup_long` (0.6 s, with the assist), a creak of the lash drawn back; `whip_crack` unchanged | heard before the strike, as the beetle, spider, snail and wolf are |
+| YellowMob's attack | none of its own: after the notice it runs, and its touch kills | the notice is the pause that lets the hero get away (the author) |
+| Sword, stomp, fireball, stone, torch | unchanged: each kills it in any state and leaves its body (D101) | no change to the answers |
+| Assist | only the whip's wind-up (D171). The walk, the rhythm, the notice and the 1.0 s are not scaled | notices and movement are never scaled |
+| Rollback (D3, D6) | a death, a retry or a revisit brings a living mob back calm at its spawn, facing left, at the first beat; killed, it stays gone with its body in a passed room. **Change:** today a revisited mob stands where it was left | the same rhythm every time, and as the other monsters |
+
+**Rooms.** Geometry unchanged. The room tests of all seven rooms with a mob were run: one changed. In `forest-1-mob` the
+straight walker who never swings was hit with the rhythm of the object id, so the author gave that mob another one: the
+Tiled property `rhythm` (here 9) replaces the object id as the seed. With it the 5.23 s route passes again without a swing;
+a probe of start delays 0 to 10 s in 0.1 s steps passed 98 of 101 without a swing (a one-off measurement, 2026-11-30).
+Standing on the middle of the log is no longer a death: the walking mob is under that jump and is stomped
+([ROOM_CARDS.md](ROOM_CARDS.md#forest-1-mob)).
+
+Code: `entity/enemy/WalkingMob.java` (the walk, the notice, the chase and the alert), `RedMob.java`, `YellowMob.java`; the
+notice frames are in `art/objects/enemy/red-mob.grid` and `yellow-mob.grid` (sheet cells (0, 3) and (1, 3)). Tests:
+`MobWalkTest`, `RedMobWhipSoundTest`, `EnemyWindupAssistTest`, `Forest1MobTest`,
+`AllocationBudgetTest.walkingMobsThroughTheRealLevel` (2.5 B/frame measured, ceiling 8). The new frames and the four sounds
+need the author's eye and ear in the running game.
 
 ## Rooms, dangers and skill development
 

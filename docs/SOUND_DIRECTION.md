@@ -515,11 +515,28 @@ land with `stone_impact` (look-alikes share a sound, D93). All sit inside the vo
 `BOSS_BLOW_*` in `tools/audio/generate_sounds.py`; previews `art/audio/previews/boss_call.png`, `boss_blow_charge.png`,
 `boss_blow_charge_long.png`, `boss_blow.png`.
 
+### The mobs' notice, the whip and sweep wind-ups (#240, seeds 7111-7117, D173)
+
+Not heard yet ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)). All at the voice set's level.
+
+- `red_mob_notice` (0.28 s, -19.0 dBFS RMS, seeds 7111, 7112): a sharp hiss through the teeth (band noise at 4.2 kHz, 0.12 s),
+  then a short strained "ha" falling 330 to 290 Hz.
+- `yellow_mob_notice` (0.30 s, -19.0, seed 7113): a hoarse "hroh", fully rough, 150 to 105 Hz through /o/ to /u/, dark.
+- `whip_windup` (0.40 s) and `whip_windup_long` (0.60 s, the longer-warnings assist), -19.4, seeds 7114 and 7115: the leather
+  lash drawn back, a rough creak climbing to 190 Hz that ends where `whip_crack` begins.
+- `boss_sweep_windup` (0.311 s) and `boss_sweep_windup_long` (0.467 s, the assist), -19.4, seeds 7116 and 7117: the boss
+  draws the axe back with a low, rough grunt climbing to 118 Hz; played as the normal sweep's wind-up starts. The counter's
+  warning keeps its look and has no new sound. Heard in `forest-boss` ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)).
+
+Where to hear them: `forest-1-mob` (the red mob's call as you come up to the log, the creak when its whip reaches you) and
+`forest-entry` in `forest-2` (the yellow mob's call). Previews: `art/audio/previews/`. Constants: `RED_NOTICE_*`,
+`YELLOW_NOTICE_VOICE`, `WHIP_WINDUP_VOICES`, `BOSS_SWEEP_WINDUP_VOICES` in `tools/audio/generate_sounds.py`.
+
 ### RedMob whip and boss sweeps (#447, seeds 7101-7104, D93)
 
 The consequence of three strikes that were silent (hazard audit #388, principle 4): the sound is heard where the strike lands,
-hit or miss, once per strike, at the start of its active frame, and never after the boss is abandoned. The wind-up side stays in
-[#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240). All three sit at -18.0 dBFS RMS, inside the voice set.
+hit or miss, once per strike, at the start of its active frame, and never after the boss is abandoned. The wind-up cues of the whip and the sweep came with D173 (above).
+All three sit at -18.0 dBFS RMS, inside the voice set.
 
 - `whip_crack` (0.16 s): a 34 ms rising swish (noise swept 1.5 -> 4.5 kHz, the lash cutting the air), then the crack: a 1.5 ms
   attack of band-passed noise around 3.6 kHz, driven hard, with a 22 ms decay. Centroid about 4.3 kHz, the brightest sound in the set.

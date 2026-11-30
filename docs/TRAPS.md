@@ -130,7 +130,7 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `Escalator` | mechanism | Moving platform; solid, never lethal. Straw top; running, straw chevrons move along its dark belt and the hub's blade turns, stopped it is plain steel (`art/objects/escalator.grid`, #236). |
 | `Decor` | scenery | Scenery, including the static look-alike mushrooms (#299); no hitbox. |
 | `HangingVine` | scenery | The harmless vine that sways when a stone lands; no hitbox (not `ThornVine`). |
-| `Bat` | enemy | Enemy: telegraphs are enemy wind-ups (#240), not trap cards. |
+| `Bat` | enemy | Enemy: it never reacts to the hero, so its constant patrol is its warning (D173), not a trap card. |
 | `RedMob` | enemy | Enemy, as above. |
 | `YellowMob` | enemy | Enemy, as above. |
 | `Beetle` | enemy | Enemy (D100): its burst's warning is the shared `TrapWarnings` wind-up on its own body, recorded in D100 and the beetle card of GAME_DESIGN.md, not a trap card. |

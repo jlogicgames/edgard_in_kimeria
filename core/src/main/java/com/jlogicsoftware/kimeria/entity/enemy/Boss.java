@@ -48,6 +48,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     private static final float ROCKS_POSE_X = 0, ROCKS_POSE_Y = 64, ROOTS_POSE_X = 144, ROOTS_POSE_Y = 192,
         BLOW_POSE_X = 48, BLOW_POSE_Y = 192;
     private static final String NORMAL_SOUND = "boss_sweep", COUNTER_SOUND = "boss_sweep_counter";
+    private static final String WINDUP_SOUND = "boss_sweep_windup", WINDUP_LONG_SOUND = "boss_sweep_windup_long";
     private final Level level;
     private int energy = MAX_ENERGY;
     private final BossFeedback feedback = new BossFeedback();
@@ -133,6 +134,8 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         float base = baseWarning();
         TrapWarnings warnings = game.trapWarnings();
         warning = warnings != null ? warnings.unhalvedDuration(base) : base;
+        // The sweep's wind-up is heard as it starts (D93, #240), the long cue with the assist.
+        if (state == State.NORMAL && game.playSounds()) game.playSound(warning > NORMAL_WINDUP ? WINDUP_LONG_SOUND : WINDUP_SOUND);
     }
 
     /** The base length of the current state's assisted warning; 0 for a state without one. */

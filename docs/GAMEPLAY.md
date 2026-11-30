@@ -196,6 +196,13 @@ The forest wolf too (below): landing on it kills it only while it recovers, othe
 
 ## Forest beetle
 
+**The mobs** (D173). Calm, a red mob and a yellow mob walk their ground at a stroll, stand, sometimes look back, and walk
+again, in a rhythm that looks random and repeats exactly after a death. One that sees the hero (in its ground at its height,
+or just ahead of it as it walks) stops, shows it in its body for half a second and calls, then runs at him; losing him, it
+stands alert for a second. The red mob winds up its whip, with a creak, as soon as the whip would reach him; the yellow mob
+has no strike of its own, its touch kills. The guard of the forest-1 tunnel never walks. Authoring: `offNeg`/`offPos` are
+its ground; the optional property `rhythm` picks another rhythm than the object id's.
+
 A green-bronze beetle about half Edgard's height (D100, #327) crawls to and fro along its own stretch of floor and
 never leaves it. Touching it is harmless. When Edgard comes within about six tiles on its level it hears him: it stops,
 raises its head, wiggles its antennae and hops (half a second, with a dry double click), then scuttles at him, slower than

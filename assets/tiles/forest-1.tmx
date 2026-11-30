@@ -259,6 +259,7 @@
    <properties>
     <property name="offNeg" type="float" value="4"/>
     <property name="offPos" type="float" value="3"/>
+    <property name="rhythm" type="int" value="9"/>
    </properties>
   </object>
   <object id="15" name="Lever [15 → 14]" type="Trigger" x="272" y="288" width="16" height="16">

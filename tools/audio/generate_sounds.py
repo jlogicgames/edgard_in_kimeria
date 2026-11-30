@@ -2199,6 +2199,84 @@ def platform_crack() -> list[float]:
     return finish_rms([math.tanh(CRACK_DRIVE * v / peak) for v in out], CRACK_RMS_DB, CRACK_PEAK_DB)
 
 
+
+# ---------------------------------------------------------------- the Forest mobs' notice and whip wind-up (#240, D173)
+# Each mob calls in its own voice when it notices the hero (D100); the whip's wind-up is heard before the crack (D93).
+# red_mob_notice: a sharp hiss through the teeth, then a short, high, strained "ha".
+RED_NOTICE_DURATION = 0.28
+RED_NOTICE_HISS_SEED = 7111
+RED_NOTICE_HISS_LEN = 0.12
+RED_NOTICE_HISS_BAND = (4200.0, 2200.0)  # centre, bandwidth, Hz
+RED_NOTICE_HISS_GAIN = 0.55
+RED_NOTICE_VOICE = Voice(7112, 0.14, (330.0, 290.0), FORMANTS_AA, FORMANTS_A, -19.0, asp_len=0.030, asp_level=0.9,
+                         attack=0.006, tau=0.070, release=0.020, jitter=0.05, rough=0.35, rough_start=0.3, lowpass=3800.0)
+RED_NOTICE_VOICE_START = 0.12
+RED_NOTICE_RMS_DB = -19.0
+# yellow_mob_notice: a hoarse "hroh" from behind the mask: a low, fully rough voice falling through /o/ to /u/.
+YELLOW_NOTICE_VOICE = Voice(7113, 0.30, (150.0, 105.0), FORMANTS_O, FORMANTS_U, -19.0, asp_len=0.060, asp_level=1.0,
+                            attack=0.018, tau=0.140, release=0.035, jitter=0.09, rough=0.85, rough_start=0.0, lowpass=2100.0)
+# whip_windup, whip_windup_long: the leather lash drawn back: a thin creak whose pitch and grain climb to a held catch,
+# exactly the whip's wind-up, 0.4 s and 0.6 s with the assist, so it ends where whip_crack begins.
+WHIP_WINDUP_VOICES = {0.4: Voice(7114, 0.4, (95.0, 190.0), FORMANTS_E, FORMANTS_I, -19.4, asp_len=0.020, asp_level=0.25,
+                                 attack=0.200, tau=1.0, release=0.025, jitter=0.16, rough=0.9, rough_start=0.0,
+                                 lowpass=3000.0),
+                      0.6: Voice(7115, 0.6, (85.0, 190.0), FORMANTS_E, FORMANTS_I, -19.4, asp_len=0.020, asp_level=0.25,
+                                 attack=0.300, tau=1.0, release=0.025, jitter=0.16, rough=0.9, rough_start=0.0,
+                                 lowpass=3000.0)}
+WHIP_WINDUP_RMS_DB = -19.4
+
+
+# boss_sweep_windup, boss_sweep_windup_long (#240): the boss draws the axe back: a low strained grunt through iron, climbing,
+# exactly the sweep's wind-up, 0.311 s and 0.467 s with the assist, so it ends where boss_sweep begins.
+BOSS_SWEEP_WINDUP_VOICES = {0.311: Voice(7116, 0.311, (62.0, 118.0), FORMANTS_UH, FORMANTS_O, -19.4, asp_len=0.040,
+                                         asp_level=0.5, attack=0.160, tau=1.0, release=0.025, jitter=0.07, rough=0.8,
+                                         rough_start=0.0, lowpass=1500.0),
+                            0.467: Voice(7117, 0.467, (55.0, 118.0), FORMANTS_UH, FORMANTS_O, -19.4, asp_len=0.040,
+                                         asp_level=0.5, attack=0.240, tau=1.0, release=0.025, jitter=0.07, rough=0.8,
+                                         rough_start=0.0, lowpass=1500.0)}
+
+
+def _boss_sweep_windup(seconds: float) -> list[float]:
+    voice = BOSS_SWEEP_WINDUP_VOICES[seconds]
+    return finish_rms(render_voice(voice), voice.rms_db)
+
+
+def boss_sweep_windup() -> list[float]:
+    return _boss_sweep_windup(0.311)
+
+
+def boss_sweep_windup_long() -> list[float]:
+    return _boss_sweep_windup(0.467)
+
+
+def red_mob_notice() -> list[float]:
+    rng = random.Random(RED_NOTICE_HISS_SEED)
+    out = [0.0] * n_samples(RED_NOTICE_DURATION)
+    n = n_samples(RED_NOTICE_HISS_LEN)
+    hiss = bandpass(noise(rng, n), RED_NOTICE_HISS_BAND[0], RED_NOTICE_HISS_BAND[1])
+    peak = max(abs(v) for v in hiss) or 1.0
+    for i, v in enumerate(hiss):
+        out[i] += RED_NOTICE_HISS_GAIN * v / peak * math.sin(math.pi * i / n)
+    _add_at(out, n_samples(RED_NOTICE_VOICE_START), render_voice(RED_NOTICE_VOICE), 1.0)
+    return finish_rms(out, RED_NOTICE_RMS_DB)
+
+
+def yellow_mob_notice() -> list[float]:
+    return finish_rms(render_voice(YELLOW_NOTICE_VOICE), YELLOW_NOTICE_VOICE.rms_db)
+
+
+def _whip_windup(seconds: float) -> list[float]:
+    return finish_rms(render_voice(WHIP_WINDUP_VOICES[seconds]), WHIP_WINDUP_RMS_DB)
+
+
+def whip_windup() -> list[float]:
+    return _whip_windup(0.4)
+
+
+def whip_windup_long() -> list[float]:
+    return _whip_windup(0.6)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -2219,6 +2297,9 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "spider_drop.wav": spider_drop, "spider_reel.wav": spider_reel, "spider_snap.wav": spider_snap,
                "snail_notice.wav": snail_notice, "snail_windup.wav": snail_windup, "snail_windup_long.wav": snail_windup_long,
                "snail_spit.wav": snail_spit, "snail_splat.wav": snail_splat,
+               "red_mob_notice.wav": red_mob_notice, "yellow_mob_notice.wav": yellow_mob_notice,
+               "whip_windup.wav": whip_windup, "whip_windup_long.wav": whip_windup_long,
+               "boss_sweep_windup.wav": boss_sweep_windup, "boss_sweep_windup_long.wav": boss_sweep_windup_long,
                "whip_crack.wav": whip_crack, "boss_sweep.wav": boss_sweep, "boss_sweep_counter.wav": boss_sweep_counter,
                "boss_call.wav": boss_call, "boss_blow_charge.wav": boss_blow_charge,
                "boss_blow_charge_long.wav": boss_blow_charge_long, "boss_blow.wav": boss_blow,

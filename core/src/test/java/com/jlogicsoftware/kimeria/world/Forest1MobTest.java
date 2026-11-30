@@ -60,10 +60,14 @@ class Forest1MobTest {
         }
         return -1;
     }
-    /** The card's retry costs: standing on the log inside the whip's reach (2.1 to 2.3 s), and standing beside the stump when it blows (4.95 s). */
+    /**
+     * The card's retry costs: standing on the near end of the log inside the whip's reach (2.08 s), and standing beside the stump
+     * when it blows. Since D173 the walking mob is under the jump on to the middle of the log and is stomped (a death there at
+     * 2.07 s before).
+     */
     @Test void theRetryCostsTheCardStates() {
-        assertEquals(2.25f, standAt(3730), 0.1f, "on the log, inside the whip");
-        assertEquals(2.07f, standAt(3745), 0.1f, "on the log, nearer the mob");
+        assertEquals(2.08f, standAt(3730), 0.1f, "on the log, inside the whip");
+        assertEquals(-1f, standAt(3745), 0.0f, "on the middle of the log: he comes down on the mob");
         assertEquals(4.53f, standAt(4100), 0.1f, "beside the stump when it blows");
         assertEquals(-1f, standAt(3700), 0.0f, "short of the log nothing reaches him");
     }
@@ -81,6 +85,7 @@ class Forest1MobTest {
         }
         assertTrue(l.atRoomExit());
         assertEquals(5.23f, f * STEP, 0.1f);
+        assertTrue(mob(l) == null || mob(l).isDefeated(), "he came down on the mob");
     }
     /** The log is cover only (#375): from any spot on the floor short of it the sword stops short of the mob held at its far face, so the hero must go over it. */
     @Test void fromTheFloorShortOfTheLogTheSwordNeverReachesTheMob() {

@@ -129,7 +129,7 @@ class Forest1TrapsTest {
     private RedMob mob;
     private RedMob newMob(Level l) { return mob; }
     private void rememberMob(Level l) {
-        mob = l.objects.stream().filter(RedMob.class::isInstance).map(RedMob.class::cast).filter(m -> m.getX() == MOB_X).findFirst().orElseThrow();
+        mob = l.objects.stream().filter(RedMob.class::isInstance).map(RedMob.class::cast).filter(m -> m.spawnX() == MOB_X).findFirst().orElseThrow();
     }
 
     private float bodyRight(Level l) { Rectangle b = l.player.hitboxBounds(); return b.x + b.width; }

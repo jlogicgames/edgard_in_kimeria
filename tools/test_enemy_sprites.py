@@ -15,10 +15,10 @@ COLORS_AND_FRAMES = slice(1, None)  # parse() returns (size, colours, frames)
 FRAMES = 2
 # The cells each entity reads (RedMob.java, Bat.java through Assets.animation: four frames a row, a fifth on the next row).
 READ_CELLS = {
-    'red-mob': {(c, r) for r in (1, 2, 4, 5) for c in range(4)},
+    'red-mob': {(c, r) for r in (1, 2, 4, 5) for c in range(4)} | {(0, 3), (1, 3)},  # (0, 3)-(1, 3): the notice (D173)
     'bat': {(c, r) for r in (0, 2) for c in range(4)} | {(0, 1), (0, 3)} | {(c, 4) for c in range(5)},  # (4, 4): the bat's body (D101)
     'boss': {(c, r) for r in range(1, 8) for c in range(4)},  # Boss.java: rows 1 to 7; row 0 (an unused walk), 8 and 9 never
-    'yellow-mob': {(c, r) for r in (1, 4, 5) for c in range(4)},
+    'yellow-mob': {(c, r) for r in (1, 4, 5) for c in range(4)} | {(0, 3), (1, 3)},
 }
 ENEMY_JAVA = ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy'
 FLOOR_ROW = 31
@@ -31,7 +31,7 @@ BOSS_COUNTER_WINDUPS = ('warn1', 'warn2')  # the counter's tell: the eyes flare 
 BOSS_NORMAL_WINDUPS = ('raise', 'cock')
 BOSS_CHEST_ROW = 17  # mid-chest: the normal wind-up holds the axe head below this row (at the hip), the counter above it
 BOSS_MARGIN = 2  # the body hitbox is at most this many pixels wider than the drawn body on either side ("slightly")
-YELLOW_LIVE = ('idle1', 'idle2', 'idle3', 'idle4', 'run1', 'run2', 'run3', 'run4')
+YELLOW_LIVE = ('idle1', 'idle2', 'idle3', 'idle4', 'run1', 'run2', 'run3', 'run4', 'notice1', 'notice2')
 
 
 def java_box(java, name):
@@ -96,7 +96,7 @@ class EnemySpritesTest(unittest.TestCase):
         image = enemies.sheet_image('red-mob')
         strike = cell(image, size, *cells['strike'][0])
         self.assertTrue(strike.getpixel(LASH_TIP)[ALPHA], 'the lash tip at x 31, inside the attack box x 26..32')
-        for frame in ('idle1', 'run1', 'windup1', 'windup2'):
+        for frame in ('idle1', 'run1', 'windup1', 'windup2', 'notice1', 'notice2'):
             art = cell(image, size, *cells[frame][0])
             self.assertFalse(any(art.getpixel((x, y))[ALPHA] for x in range(REACH_CLEAR_LEFT, size[0]) for y in range(size[1])), frame)
 

@@ -127,7 +127,10 @@ row. When it acts it is seen and heard, hit or miss; the hero's death beat does 
 
 A monster that reacts to the hero notices in its own body language (a stop and a reaction drawn in its frames, about 0.5 s,
 not scaled by the assist) and a short call in its own voice: no mark over its head, no shared alert sound. Its lethal
-wind-up takes its length from `TrapWarnings`. New monsters are met in play: no teaching room, no hint text; their first room is a dense room with a pocket around the monster's whole reach (D105). Design the
+wind-up takes its length from `TrapWarnings`. A monster that only walks or flies its route and never reacts to the hero
+(the bat, the mosquito swarm) needs no notice and no wind-up: its constant patrol is the warning (D173). A calm walk that
+looks random is a fixed rhythm per monster, never rolled (D173, the mob card).
+New monsters are met in play: no teaching room, no hint text; their first room is a dense room with a pocket around the monster's whole reach (D105). Design the
 monster's card in `docs/GAME_DESIGN.md` ("Forest monster ideas") first; the beetle, the spider (D102) and the snail (D106) are
 the templates (`Beetle`, `BeetleFx`; `Spider`, `SpiderFx`; `Snail`, `SnailFx`). A ranged monster owns its projectile, one per
 monster with no allocation, and every weapon breaks it and flies on (`Breakable`, the snail's gob). A monster that leaves its floor (the spider's walls and silk thread, D103) moves

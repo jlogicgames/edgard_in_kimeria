@@ -35,6 +35,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
 import com.jlogicsoftware.kimeria.entity.enemy.YellowMob;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
+import com.jlogicsoftware.kimeria.entity.enemy.WalkingMob;
 import com.jlogicsoftware.kimeria.entity.enemy.FallenEnemy;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
@@ -142,6 +143,9 @@ class AllocationBudgetTest {
      * room at rest (the RedMob asleep, the refill), update + render. Ceiling = highest run + about 10 %.
      */
     static final double FOREST_1_MOB_CEILING = 620;
+    /** The two mobs on their own (#240, D173), as the other monsters' ceiling. */
+    static final double WALKING_MOB_CEILING = 8;
+    private static final int MOB_CYCLE_FRAMES = 240, MOB_NEAR_FRAMES = 60;
     /** Measured 1,162.1 to 1,162.2 B/frame (guard asleep, 3 isolated runs and the full class) and 849.7 to 1,017.8 B/frame (guard awake: JIT-dependent, always below the asleep scene) (#104, D68, 2026-11-15; the guard's attack adds nothing measurable): the forest-1 guard room (a lever, a raised ladder, the tunnel with its guard and spore puffball, the roof, the refill), update + render. Ceiling = highest run + about 10 %. Since #327 the room holds a beetle past the tunnel: 544.5 B/frame in 3 isolated runs (2026-11-18), the beetle crawling (the hero at the entrance is out of its hearing); its other states are {@link #beetleThroughTheRealLevel}. */
     static final double FOREST_1_GUARD_CEILING = 1280;
     /**
@@ -1071,6 +1075,32 @@ class AllocationBudgetTest {
     private static final int BODY_CYCLE_FRAMES = 130, BODY_KILL_FRAME = 20, BODY_PUSH_FRAME = 90, BODY_FINISH_FRAME = 108, BODY_MONSTERS = 3;
     /** Where the three monsters of #478 start (the bat in the air over the floor), and the hero beside the place their bodies come to lie. */
     private static final float BODY_X_PLACE = 400, BAT_Y_PLACE = 240, MOB_Y_PLACE = 288, HERO_BESIDE_OFFSET = HeroBody.RIGHT - 2;
+
+    /** The Forest mobs alive (#240, D173): walking and standing, noticing a hero who steps in, running and staying alert. */
+    @Test void walkingMobsThroughTheRealLevel() {
+        Level level = harness.roomOf("bat-test", 0);
+        level.objects.clear();
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);   // the hero finishes appearing
+        RedMob red = new RedMob(harness.assets(), harness.game(), BODY_X_PLACE, MOB_Y_PLACE, 48, 32, 2, 2);
+        YellowMob yellow = new YellowMob(harness.assets(), harness.game(), BODY_X_PLACE, MOB_Y_PLACE, 48, 32, 2, 2);
+        for (FallenEnemy<?> mob : new FallenEnemy<?>[]{red, yellow}) {
+            mob.setPlayer(level.player);
+            mob.setLevel(level);
+        }
+        java.util.EnumSet<WalkingMob.Mood> seen = java.util.EnumSet.noneOf(WalkingMob.Mood.class);
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            // Far away for most of the cycle, then in the range but out of the whip's reach, then away again.
+            boolean near = i % MOB_CYCLE_FRAMES < MOB_NEAR_FRAMES;
+            level.player.position.set(near ? BODY_X_PLACE - HERO_BESIDE_OFFSET : HERO_FAR_X, HERO_Y);
+            red.update(STEP);
+            yellow.update(STEP);
+            red.render(batch);
+            yellow.render(batch);
+            seen.add(yellow.mood());
+        });
+        assertEquals(java.util.EnumSet.allOf(WalkingMob.Mood.class), seen, "every mood ran");
+        assertWithinBudget("walking mobs", WALKING_MOB_CEILING, bytes);
+    }
 
     /**
      * The three inherited monsters in turn through the real {@code Level} of bat-test.tmx (#478, D101): the bat, the red mob and

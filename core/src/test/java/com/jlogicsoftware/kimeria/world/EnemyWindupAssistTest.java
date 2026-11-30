@@ -73,10 +73,11 @@ class EnemyWindupAssistTest {
         mob = level.objects.stream().filter(RedMob.class::isInstance).map(RedMob.class::cast).findFirst().orElseThrow();
     }
 
-    /** Puts the hero's body on the whip's box. */
+    /** Puts the hero's body on the whip's box from its far side, whichever way the mob faces, clear of the mob's own body. */
     private void inWhip() {
         Rectangle whip = mob.attackBounds(), hero = level.player.hitboxBoundsInto(new Rectangle());
-        level.player.position.add(whip.x - hero.x, whip.y - hero.y);
+        float x = mob.facingRight ? whip.x : whip.x + whip.width - hero.width;
+        level.player.position.add(x - hero.x, whip.y - hero.y);
         level.player.velocity.setZero();
     }
 
@@ -223,6 +224,19 @@ class EnemyWindupAssistTest {
     }
 
     private void park() { level.player.position.x = boss.getX() - 150; }
+
+    @Test void theSweepsWindUpIsHeardAsItStartsTheLongCueWithTheAssist() {
+        h.playSounds = true;
+        for (boolean assisted : new boolean[]{false, true}) {
+            assist(assisted);
+            bossRoom();
+            h.sounds.clear();
+            startSweep();
+            assertEquals(assisted ? 0 : 1, cues("boss_sweep_windup"), "assist " + assisted);
+            assertEquals(assisted ? 1 : 0, cues("boss_sweep_windup_long"), "assist " + assisted);
+            assertEquals(0, cues("boss_sweep"), "the strike is not heard yet");
+        }
+    }
 
     private void bossFrame(float dt) { boss.update(dt); boss.resolveCombat(); }
 

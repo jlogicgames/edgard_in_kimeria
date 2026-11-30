@@ -27,7 +27,8 @@ class RedMobWhipSoundTest {
     /** Puts the hero's hitbox on the whip's box (what the strike reaches), or just above it, from the mob's own geometry. */
     private void heroAt(Level l, RedMob m, boolean inReach) {
         Rectangle whip = m.attackBounds(), hero = l.player.hitboxBoundsInto(new Rectangle());
-        l.player.position.add(whip.x - hero.x, (inReach ? whip.y : whip.y - hero.height - whip.height) - hero.y);
+        float x = m.facingRight ? whip.x : whip.x + whip.width - hero.width; // from the whip's far side, clear of the mob
+        l.player.position.add(x - hero.x, (inReach ? whip.y : whip.y - hero.height - whip.height) - hero.y);
         l.player.velocity.y = 0;
     }
 
