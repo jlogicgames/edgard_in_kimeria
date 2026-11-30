@@ -4,7 +4,8 @@ Permanent record of how the game's sound effects are made and why. Read it befor
 
 **Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
 [D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
-decided, not yet built):** warnings are halved. The wind-up sounds are regenerated to the new lengths
+decided, not yet built):** warnings are halved
+(except the RedMob's whip and the boss's sweep and counter warning, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)). The wind-up sounds are regenerated to the new lengths
 (`beetle_windup`, `flying_beetle_windup`, `snail_windup` 0.4 / 0.8 s; `spider_windup`, `wolf_windup` 0.25 / 0.5 s;
 `boss_blow_charge` 0.45 / 0.9 s), and `deadfall_creak`, `leghold_rattle`, `fissure_rumble`, `hive_buzz` and
 `root_creak`, which outlast the new default warning, are shortened or kept with a recorded reason. The entries below
@@ -538,7 +539,7 @@ hit or miss, once per strike, at the start of its active frame, and never after 
 `forest-1-mob` (the whip: stand in reach, jump away during the wind-up, the crack still sounds) and `forest-boss` in
 `forest-2` (a normal sweep missing you; hit the boss mid-swing to bring on the counter, step out of it).
 
-**Why two sweep sounds:** the counter is the rare, uninterruptible strike the player was warned about for 1.15 s and it
+**Why two sweep sounds:** the counter is the rare, uninterruptible strike the player was warned about for 1.15 s (1.725 s with the assist) and it
 reaches a taller box; the extra thud lets the player hear which sweep it was without looking.
 Constants: `WHIP_*`, `BOSS_SWEEP_*`, `BOSS_COUNTER_*` in `tools/audio/generate_sounds.py`. Previews:
 `art/audio/previews/whip_crack.png`, `boss_sweep.png`, `boss_sweep_counter.png`.

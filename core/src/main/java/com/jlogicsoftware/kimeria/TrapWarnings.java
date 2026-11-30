@@ -3,7 +3,8 @@ package com.jlogicsoftware.kimeria;
 /**
  * One source of truth for timed trap warnings (D7/D11). Every trap passes its
  * base warning through {@link #duration(float)} when the warning starts.
- * Movement, cooldowns and lethal contact without a timed warning are not scaled.
+ * Movement, cooldowns and lethal contact without a timed warning are not scaled. A monster's lethal wind-up passes
+ * its own base length through it too (the boss's sweep and counter warning and the RedMob's whip, D171).
  */
 public final class TrapWarnings {
     public static final float FALLING_PLATFORM_SECONDS = 1f;

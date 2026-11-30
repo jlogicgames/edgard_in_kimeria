@@ -6,7 +6,7 @@ See the [documentation index](README.md) for development and design records.
 **Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
 [D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
 decided, not yet built):** trap warnings and monster wind-ups are halved, and today's values become the
-longer-warnings assist. The seconds quoted below describe the current build.
+longer-warnings assist (except the RedMob's whip and the boss's sweep and counter warning, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)). The seconds quoted below describe the current build.
 
 ## Project background and current scope
 

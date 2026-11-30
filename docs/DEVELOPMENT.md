@@ -175,8 +175,11 @@ prompts. `RangedStock` owns run/level ammunition; `Level` snapshots room stock.
 - [x] HUD, main menu, About, Options, pause menu
 - [x] Continue / New Game with overwrite confirmation and automatic level-only saves
       on desktop and web; finishing the last level shows the ending, then clears the run save
-- [x] Options → Accessibility → Longer trap warnings: an independent, persisted toggle (off by default)
-      giving falling platforms a 1.5 s warning instead of 1 s, with no penalties
+- [x] Options → Accessibility → Longer warnings: an independent, persisted toggle (off by default), with no
+      penalties. It makes every timed warning taken from `TrapWarnings.duration` 1.5 times longer, sampled when the warning
+      starts: the traps' (a falling platform 1.5 s instead of 1 s) and the monsters' lethal wind-ups (both beetles, the
+      snail, the spider's and the wolf's bite, the RedMob's whip, the boss's specials, sweep and counter warning, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)).
+      Movement and cooldowns are not scaled. It also turns off the wolf's answers to jumps and swings (D158, D165)
 - [x] Options → Accessibility → Screen shake (D62): a persisted On/Off toggle, on by default; on the web the default
       follows `prefers-reduced-motion: reduce` until the player chooses. Off silences every camera shake,
       the boss shake included.
@@ -187,7 +190,7 @@ prompts. `RangedStock` owns run/level ammunition; `Level` snapshots room stock.
 - [x] Keyboard, mouse and gamepad menu navigation
 - [x] English/Ukrainian/Polish/German/Belarusian localization, switchable from Options and remembered across launches
 - [x] Shared local settings for language, display mode, sound, music, left-handed controls and
-      trap-warning assist; missing or invalid values use defaults (English on first launch, regardless
+      longer-warnings assist; missing or invalid values use defaults (English on first launch, regardless
       of system locale). Settings use desktop preferences / browser local storage and keep
       level-only saves in the same file without overwriting them.
 - [x] Desktop build starts fullscreen; Options has a Display toggle to opt into a windowed

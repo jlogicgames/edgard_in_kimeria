@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
+import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.BossFeedback;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
@@ -21,14 +22,21 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     /** Blue channel of the orange tint drawn over the counter sequence (red stays 1, green pulses). */
     private static final float COUNTER_TINT_BLUE = .15f;
     public static final float NORMAL_FRAME = .35f / ATTACK_SPEED, NORMAL_DURATION = NORMAL_FRAME * 4;
+    /** The sweep's two wind-up poses. With {@link #WARNING_DURATION} the warnings the assist lengthens (D171). */
+    public static final float NORMAL_WINDUP = NORMAL_FRAME * 2;
+    /** Where the sweep's damaging frame ends, on its base timeline. */
+    private static final float NORMAL_STRIKE_END = NORMAL_FRAME * 3;
     public static final float HURT_DURATION = .2f, WARNING_DURATION = 1.15f;
     public static final float COUNTER_DURATION = .3f / ATTACK_SPEED, RECOVERY_DURATION = .3f, DEATH_DURATION = .8f;
     /** A special attack is ready this long after the boss wakes and after the last special ended (#625, D157). */
     public static final float SPECIAL_COOLDOWN = 3f;
     /** The ready special by the hero's place: a blow at most this far (body centres), rocks beyond {@link #ROCKS_DISTANCE}. */
     public static final float BLOW_DISTANCE = 48f, ROCKS_DISTANCE = 160f;
-    /** Poise of the sweep: from the crouch pose to the end of the damaging frame a landed hit does not interrupt it. */
-    public static final float POISE_FROM = NORMAL_FRAME, POISE_TO = NORMAL_FRAME * 3;
+    /**
+     * Poise of the sweep: from the crouch pose to the end of the damaging frame a landed hit does not interrupt it. Times of the
+     * sweep's base timeline: with the assist the wind-up poses, and so this window, are stretched (D171).
+     */
+    public static final float POISE_FROM = NORMAL_FRAME, POISE_TO = NORMAL_STRIKE_END;
     /** The hero's feet this far above the floor line, or more, is "on a platform". */
     private static final float FLOOR_SLACK = 1f;
     private static final float HALF = .5f;
@@ -44,6 +52,8 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     private int energy = MAX_ENERGY;
     private final BossFeedback feedback = new BossFeedback();
     private float elapsed;
+    /** The sweep's wind-up or the counter warning under way, sampled once at its start (D7): longer with the assist. */
+    private float warning;
     private boolean awakened, completedStrike, abandoned, strikeHeard;
     private boolean quickSand;
     private final BossAttacks attacks;
@@ -111,7 +121,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     /** True during a special attack, its whole wind-up included. */
     public boolean isSpecial() { return current == State.ROCKS || current == State.ROOTS || current == State.BLOW; }
     /** True while a landed hit takes its energy but cannot interrupt: a special attack, or the committed part of the sweep. */
-    public boolean isPoised() { return isSpecial() || (current == State.NORMAL && elapsed >= POISE_FROM && elapsed < POISE_TO); }
+    public boolean isPoised() { return isSpecial() || (current == State.NORMAL && attackTime() >= POISE_FROM && attackTime() < POISE_TO); }
     /** True while a hit changes nothing: the orange sequence, and a poised attack that has already taken its one hit. */
     public boolean rejectsHits() { return isCounterSequence() || (isPoised() && poiseSpent); }
 
@@ -120,6 +130,24 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         elapsed = stateTime = 0;
         strikeHeard = poiseSpent = false;
         velocity.x = 0;
+        float base = baseWarning();
+        TrapWarnings warnings = game.trapWarnings();
+        warning = warnings != null ? warnings.duration(base) : base;
+    }
+
+    /** The base length of the current state's assisted warning; 0 for a state without one. */
+    private float baseWarning() {
+        return current == State.NORMAL ? NORMAL_WINDUP : current == State.WARNING ? WARNING_DURATION : 0;
+    }
+
+    /**
+     * {@link #elapsed} on the state's base timeline: a sampled warning is spread evenly over its base length (drawn poses,
+     * poise, strike and sound follow it), and what comes after runs second for second. Without a warning, {@code elapsed}.
+     */
+    private float attackTime() {
+        float base = baseWarning();
+        if (base == 0) return elapsed;
+        return elapsed < warning ? elapsed / (warning / base) : elapsed - (warning - base);
     }
 
     /**
@@ -205,15 +233,20 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
                 }
             }
             case NORMAL -> {
-                if (elapsed >= NORMAL_FRAME * 2) sweepSound(NORMAL_SOUND);
-                if (elapsed >= NORMAL_DURATION) {
+                if (attackTime() >= NORMAL_WINDUP) sweepSound(NORMAL_SOUND);
+                if (attackTime() >= NORMAL_DURATION) {
                     // Commit only in resolveCombat, after this frame's sword hit can cancel it.
                     completedStrike = true;
                 }
             }
             case HURT -> { if (elapsed >= HURT_DURATION) change(State.WARNING); }
-            case WARNING -> { if (elapsed >= WARNING_DURATION) change(State.COUNTER); }
-            case COUNTER -> { sweepSound(COUNTER_SOUND); if (elapsed >= COUNTER_DURATION) completedStrike = true; }
+            case WARNING -> {
+                if (attackTime() >= WARNING_DURATION) {
+                    change(State.COUNTER);
+                    sweepSound(COUNTER_SOUND); // harmful from this frame: a kill in resolveCombat abandons the boss before the next
+                }
+            }
+            case COUNTER -> { if (elapsed >= COUNTER_DURATION) completedStrike = true; }
             case RECOVERY, COUNTER_RECOVERY -> { if (elapsed >= RECOVERY_DURATION) change(State.WALK); }
             case ROCKS, ROOTS, BLOW -> {
                 if (!attacks.holdsBoss()) {
@@ -230,7 +263,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         position.x = Math.max(room.x - hitbox.offsetX,
             Math.min(room.x + room.width - hitbox.offsetX - hitbox.width, position.x));
         if (current == State.WALK) tickAnimation(dt);
-        else stateTime = elapsed;
+        else stateTime = attackTime();
     }
 
     @Override public void updateEnemy(float dt) { update(dt); }
@@ -357,8 +390,8 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         return boundsInto(isCounterSequence() ? COUNTER_BOX : NORMAL_BOX, out);
     }
     @Override public boolean isAttackActive() {
-        return !abandoned && !isDefeated() && ((current == State.NORMAL && elapsed >= NORMAL_FRAME * 2
-            && elapsed < NORMAL_FRAME * 3) || (current == State.COUNTER && elapsed < COUNTER_DURATION));
+        return !abandoned && !isDefeated() && ((current == State.NORMAL && attackTime() >= NORMAL_WINDUP
+            && attackTime() < NORMAL_STRIKE_END) || (current == State.COUNTER && elapsed < COUNTER_DURATION));
     }
     @Override protected void setDefeated() { change(State.DEAD); }
 

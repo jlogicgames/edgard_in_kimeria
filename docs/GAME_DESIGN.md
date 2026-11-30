@@ -680,11 +680,11 @@ The forest boss and the YellowMob were redrawn the same way on 2026-11-21 (colou
 section 1, Danger), with the same frames, timing and boxes. The boss is a horned warlord in blackened iron and a mulberry tabard
 with a long-hafted bearded axe (crescent edge with a lit bevel, a beard hooking down, the eye round the haft, a back spike).
 His axe has two attacks that read apart. The normal attack, which starts when the hero touches `NORMAL_BOX`, is low and level: he draws
-the axe back to his hip, crouches with it behind his heel (0.31 s, the eyes stay red), then sweeps it at knee height through
+the axe back to his hip, crouches with it behind his heel (0.31 s, 0.47 s with the longer-warnings assist; the eyes stay red), then sweeps it at knee height through
 `NORMAL_BOX`; the hero steps out of reach or hits him before the crouch, which interrupts it (D157). The counter, which follows every landed
-sword or fireball hit, is high and overhead: during its invulnerable, orange 1.15 s warning he raises the axe straight up over
+sword or fireball hit, is high and overhead: during its invulnerable, orange 1.15 s warning (1.725 s with the assist, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)) he raises the axe straight up over
 his horns, then lets it hang down his back with the eyes white, then chops down in front through `COUNTER_BOX`, chest to
-knee height; the hero jumps and retreats out of reach before it lands (1.35 s after the hit) and strikes back during the recovery. At rest
+knee height; the hero jumps and retreats out of reach before it lands (1.35 s after the hit, 1.925 s with the assist) and strikes back during the recovery. At rest
 he sits on the ground, one knee up, the axe standing beside him, and he dies to ash. The YellowMob is a hunched,
 skull-masked charger in oxblood hide with a yellowed bone mask; its idle frames now stand on the floor line (they hung 4 px
 above it), and it falls face down with the whole mask, horns along the ground. Both bodies lie a pixel inside their body hitboxes on every live frame, the YellowMob's drawing covers every row and

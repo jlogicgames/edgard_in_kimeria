@@ -1163,7 +1163,7 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
   toggles the item keeps that choice whatever the browser says. When off, the manager returns a zero offset
   for **every** shake, including the existing boss feedback, and vines ignore shake events. New
   `Msg.SCREEN_SHAKE` in `Msg.java` and the five bundles `en`, `uk`, `be`, `de`, `pl`. The menu is the existing
-  `Menu`, so keyboard, gamepad and touch reach it exactly as they reach "Longer trap warnings". Dust, grit and
+  `Menu`, so keyboard, gamepad and touch reach it exactly as they reach "Longer warnings". Dust, grit and
   decor stay on: they are small and local and move no screen area.
 - **Reading the browser preference (researched, section 5a).** See section 5a.
 - **Purely cosmetic.** Effect state advances only in `Level.update(dt)` and is cleared with
@@ -1303,7 +1303,8 @@ The author approved the plan with these answers:
 
 **Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
 [D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
-decided, not yet built):** trap warnings and monster wind-ups are halved, and today's values become the assist. The
+decided, not yet built):** trap warnings and monster wind-ups are halved, and today's values become the assist
+(except the RedMob's whip and the boss's sweep and counter warning, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)). The
 wind-up timings and the particle-pool measurements of the traps and monsters in this section were made with the
 current values.
 

@@ -10,7 +10,8 @@ this plan is the starting point and needs a new decision and new issues. Every n
 **Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
 [D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
 decided, not yet built):** the author revisited the warning times (2026-11-24): the default is halved, today's values
-become the assist and its multiplier goes from 1.5 to 2. This plan has still not been run; the values in it are those
+become the assist and its multiplier goes from 1.5 to 2
+(except the RedMob's whip and the boss's sweep and counter warning, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)). This plan has still not been run; the values in it are those
 of its date.
 
 Sources: `TrapWarnings` (`core/src/main/java/com/jlogicsoftware/kimeria/TrapWarnings.java`),
@@ -48,7 +49,7 @@ Questions the sessions must answer (each maps to a decision rule in section 5):
    default get through?
 4. **Q4. Are difficulty tiers wanted?** The author's candidate tiers are nightmare 0.125 s,
    default 0.25 s, easy 0.5 s. Today there is no difficulty setting, only the boolean assist
-   "Longer trap warnings" (D11, multiplier 1.5). Do players at 0.125 s have a good time or a bad
+   "Longer warnings" (labelled "Longer trap warnings" at the plan's date; D11, multiplier 1.5). Do players at 0.125 s have a good time or a bad
    one; would a player choose it deliberately?
 5. **Q5. Does one value fit all families, or are per-family values needed?** (#300 says per-family
    values may be better than one number.)
@@ -80,7 +81,8 @@ constant each class passes to `TrapWarnings.duration`.
 
 (`Bomb` at x 656 in `forest-2.tmx` is in `forest-entry`; `forest-2` also holds the boss room.)
 
-Enemy wind-ups (`RedMob` 0.4 s) are not scaled by the assist and are out of scope (the `forest-1` guard room, #104, pairs a RedMob with a spore puffball: the puffball's swell is the same shared warning, see its row above).
+Enemy wind-ups (`RedMob` 0.4 s; 0.6 s with the assist since
+[D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)) are out of scope (the `forest-1` guard room, #104, pairs a RedMob with a spore puffball: the puffball's swell is the same shared warning, see its row above).
 
 ### 2.2 Smallest set that covers every timed family
 
