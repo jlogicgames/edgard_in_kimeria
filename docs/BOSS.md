@@ -60,7 +60,8 @@ column 1 (blow).
 | Fireball damage with or without elixir / hits required | 2 / 6 landed fireballs |
 | Pursuit speed | 65 px/s; the player runs at 129 px/s (D166) |
 | Wake threshold | 160 px horizontal body-centre distance, with vertical body overlap |
-| Normal duration | approximately 0.6222 s; unchanged hero is 0.7 s |
+| Normal duration | approximately 0.6222 s |
+| Hero's swing ([D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)) | 0.5 s; the blade hurts from 0.2 s |
 | Normal wind-up / damaging / recovery art | 0–0.3111 / 0.3111–0.4667 / 0.4667–0.6222 s |
 | Recovery before pursuit | 0.3 s |
 | Special attack ready (D157) | 3.0 s after the wake and after the last special ended |
@@ -91,9 +92,9 @@ Boxes below are in the right-facing 48 × 32 sprite, mirrored around the body ce
 
 The boss starts a normal attack when its future axe box overlaps the hero. Facing and
 position stay locked through normal attack, recoil, warning and counter; there is no
-tracking lunge. Retreating and jumping are both available after sword recovery. At the
-latest possible beginning-of-swing interruption the remaining 0.7 s hero lock still leaves
-about 0.65 s before the counter can damage. The orange HURT, WARNING, COUNTER and
+tracking lunge. Retreating and jumping are both available after sword recovery. A hit that
+interrupts leaves at most 0.3 s of the hero's swing (the blade is out only from 0.2 s of its
+0.5 s), so at least 1.05 s remain before the counter can damage. The orange HURT, WARNING, COUNTER and
 COUNTER_RECOVERY states are invulnerable to sword and fireball damage. Rejected hits do
 not change energy, feedback, state or timer. After counter recovery, the boss becomes
 vulnerable again and each new ordinary attack can be interrupted.
@@ -104,6 +105,12 @@ reach-boundary gap: the hero's sword can hit during WALK just before the boss st
 normal attack. Previously that hit was counted only as damage; the following frame began
 an uncancellable normal strike inside the already-counted player swing. Counter recovery
 is a separate state and remains protected until it finishes, avoiding recursive counters.
+
+Since [D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)
+the sword touches the boss only after its wind-up, so the hero presses 0.2 s ahead of the hit. To interrupt a sweep he must
+press about 0.05 s or more before it begins (from a little farther than the axe reaches, while the boss still walks); pressed in
+its first 0.11 s the hit lands in the poise and the axe still comes; pressed later, the axe lands while the blade is still
+winding up. A swing still winding up when a protection ends has touched nothing, so its strike counts.
 
 Sword swings and landed fireballs reduce energy. A sword swing can hit this boss once;
 each fireball removes exactly 2 energy, including with the elixir active. Six landed
@@ -185,7 +192,7 @@ with the assist. The boss stands still and keeps facing the way it did until the
 - Specials: the whole attack, wind-up included.
 - A hit landed in a poise window takes its energy and shows its blood and sound, but causes no recoil and no counter. Only
   **one** such hit counts per attack; later ones are rejected like hits on the orange boss. The attack goes on, so a swing
-  (0.7 s lock) made into it leaves the hero inside it. A lethal hit still wins and cancels every attack.
+  (0.5 s lock, D169) made into it leaves the hero inside it. A lethal hit still wins and cancels every attack.
 
 ### Where no special reaches (D59)
 
@@ -210,9 +217,10 @@ orange counter, the death reset and the victory walk.
 root's sheets through `EmberFissure.Column`. Allocation: 0.0 B/frame in 3 runs
 (`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest`.
 
-A scripted hero with real input only, who reads every tell, wins from the arrival at the entrance in **27.12 s** on the
-sword alone, **3.37 s** with the elixir and **10.90 s** with six fireballs (ammunition resupplied by the test); one who
-only walks in and swings dies. These are machine times, not a player's: timed fights are
+A scripted hero with real input only, who reads every tell, wins from the arrival at the entrance in **29.20 s** on the
+sword alone, **3.65 s** with the elixir (27.12 and 3.37 s before D169, whose blade is out 0.2 s after the press: he now
+presses while the boss is still on its way and steps back from a sweep) and **10.90 s** with six fireballs (ammunition
+resupplied by the test); one who only walks in and swings dies. These are machine times, not a player's: timed fights are
 [#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384).
 
 **Web run, 2026-11-28** (release build, the served `forest-2` reordered to start in the boss room, frames stepped by script):
@@ -411,7 +419,7 @@ sprays 32 blood droplets (48 empowered) through `Level.blood` into `effects.Kime
 gravity, red streaks and brief floor splashes. It lasts up to 0.9 s, survives lethal hits
 and is cleared with the room on a retry. The system draws with the cached white
 quad like other procedural effects, so no new image or particle texture is required. Its capacity is 96 drops
-(`Level.BLOOD_CAPACITY`); the measured peak is one empowered spray, 48 (`KimeriaBloodSystemCapacityTest`); with sword-kill sprays (12 each, one kill per 0.7 s swing) beside it the measured peak is 72 and the capacity stays 96 (D65).
+(`Level.BLOOD_CAPACITY`); the measured peak is one empowered spray, 48 (`KimeriaBloodSystemCapacityTest`); with sword-kill sprays (12 each, one kill per 0.5 s swing, D169) beside it the measured peak is 72 and the capacity stays 96 (D65).
 
 At the time, all **104 core tests** passed, and desktop/web builds succeeded. Regression
 checks covered blocking held movement from both sides without damage, safe stomp and close

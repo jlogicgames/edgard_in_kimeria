@@ -24,9 +24,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * the ceiling at x 8160-8176 down to y 192 (D166 review: the snail's 227 px gob splats on it instead of falling on the entrance;
  * the hero walks and jumps under it); one step (since D167 a 64 px one-way step x 8208-8272 at top y 240, a 48 px passage under it,
  * which leaves no room for the second step D166 had at y 224) leads onto a block (x 8288-8432, top y 192); the exit is on a shelf
- * above it (x 8288-8384, top y 80), reached only by a running lift (x 8384-8416, its top between y 68 and 128, starting at the top, 64 px
- * over the block at its lowest since D167 (y 144 before), so its underside clears the spider's leap and the snail; 4 px higher at
- * the top with D167 (68; 72 since D166), so that waiting under it is still punished at every pause). The snail patrols the block top (x 8336-8352) left of the lift. The spider
+ * above it (x 8288-8384, top y 80), reached only by a running lift (x 8384-8416, its top between y 63 and 128, starting at y 88 on the
+ * way down since D169; 68 to 128 from the top with D167, 72 to 144 with D166). At its lowest its top is 64 px over the block and
+ * its underside 48 px, clear of the spider's leap and the snail; waiting under it is punished at every pause. The snail patrols the block top (x 8336-8352) left of the lift. The spider
  * lives on the floor right of the block (x 8432-8512), climbs the block's right face (x 8432, 112 px) and comes along its top (x
  * 8352-8432). Its pounce on the top reaches x 8304 at most, so the block's left 16 px are out of its reach. Y grows downward.
  * Scripted hero at 60 frames per second.
@@ -35,21 +35,21 @@ class Forest1ClimbTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-climb";
     private static final float ROOM_X = 8000, ROOM_END = 8640, START_X = 8032, FACE_X = 8432, BLOCK_X = 8288, BLOCK_TOP = 192, FLOOR = 304;
-    private static final float VIEW_W = 640, SHELF_TOP = 80, LIFT_X = 8384, LIFT_TOP = 68, LIFT_BOTTOM = 128, EXIT_X = 8304, STONE_X = 8112, SNAIL_X = 8336;
+    private static final float VIEW_W = 640, SHELF_TOP = 80, LIFT_X = 8384, LIFT_TOP = 63, LIFT_BOTTOM = 128, EXIT_X = 8304, STONE_X = 8112, SNAIL_X = 8336;
     /** Where the scripted hero waits on the block: under the lift, at the block's left end (out of its reach), and in its reach to bait it. */
     private static final float UNDER_LIFT = 8392, LEFT_END = 8289, BAIT_SPOT = 8320;
     /** Pinned (scripted, 60 fps, pause 0 on the step). */
-    static final float BAIT_S = 9.87f, FIREBALL_S = 7.47f, NO_SPIDER_S = 7.47f;
+    static final float BAIT_S = 10.07f, FIREBALL_S = 7.47f, NO_SPIDER_S = 7.47f;
     /** The fireball route at each of {@link #PAUSES}, in frames: since D166 the hero waits for the same lift at every pause. */
     static final int[] FIREBALL_FRAMES = {448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448,
         448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448};
     /** The deaths, in frames from the entrance, at each of {@link #PAUSES}: waiting under the lift, and walking to it once it holds the block top. */
     static final int[] UNDER_LIFT_DEATH_FRAMES = {294, 295, 296, 298, 302, 306, 310, 314, 315, 316, 316, 317, 318, 319, 323, 327, 331, 335, 337, 338, 339,
-        337, 337, 338, 342, 346, 350, 354, 356, 356, 357};
-    static final int[] WALK_IN_DEATH_FRAMES = {294, 295, 296, 298, 302, 306, 310, 314, 315, 316, 316, 317, 318, 319, 323, 327, 331, 335, 337, 338, 339,
-        337, 337, 338, 478, 477, 476, 476, 476, 477, 477};
-    /** The latest death over the pauses on the step: the room's retry cost (6.65 s before D166, 7.05 s with it; D167: one step). */
-    static final float RETRY_COST_S = 7.97f;
+        339, 340, 341, 345, 349, 353, 357, 358, 358, 358};
+    static final int[] WALK_IN_DEATH_FRAMES = {294, 295, 296, 298, 302, 306, 310, 314, 315, 316, 316, 317, 318, 319, 323, 327, 331, 335, 367, 479, 479,
+        479, 479, 479, 478, 477, 476, 476, 476, 477, 477};
+    /** The latest death over the pauses on the step: the room's retry cost (6.65 s before D166, 7.05 s with it, 7.97 s with D167). */
+    static final float RETRY_COST_S = 7.98f;
     /** The snail's death (a hero who stands at the block's left end on its line) and the stone's (one who stops under it), pause 0. */
     static final float GOB_DEATH_S = 4.63f, STONE_DEATH_S = 1.87f;
     private static final float TOLERANCE = 6 * STEP;

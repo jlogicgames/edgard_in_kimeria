@@ -287,6 +287,8 @@ only in the menu backdrop.
 
 ## D10. Hitbox and collision conventions
 
+*Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the hero's sword is dangerous only after its 0.2 s wind-up.*
+
 - **Status:** Accepted
 - **Decision:** Every actor follows the same rules, so a new enemy or item cannot reintroduce
   the "dies from nowhere / teleports at a wall" class of bug (#44).
@@ -380,6 +382,8 @@ only in the menu backdrop.
 - **Tracked in:** #58
 
 ## D13. Forest boss (#82/#83)
+
+*Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the swing takes 0.5 s and hits only after 0.2 s.*
 
 *Amended by [D157](#d157-the-forest-boss-gains-rocks-roots-a-blow-and-poise-625-amends-d13-2026-11-28) (2026-11-28): three
 special attacks also kill, and a landed hit no longer interrupts the committed part of the sweep or a special.*
@@ -3251,6 +3255,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D102. The forest spider: it hears, notices, and pounces at where the hero stood; make it miss, then strike (#328, #240, #398)
 
+*Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the sword wins a same-frame tie only with a blade that is already out.*
+
 - **To be amended by
   [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
   ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the bite wind-up
@@ -4974,6 +4980,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D151. The forest mosquito swarm: it flies like the bat, the sword only scatters it and a stomp kills the hero (#645, #240)
 
+*Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the swarm scatters on the strike; its 0.7 s is no longer the swing's length.*
+
 - **Status:** Accepted (author, 2026-11-25 for the movement, the deadly contact and stomp, the harmless sword, the two
   kills and the free ways past; 2026-11-27 for the rest, approving the card with every recommendation). **Amended
   2026-11-27 after the author's playtests:** the mosquitoes are dots of 1 or 2 px that all fly freely, half as fast as
@@ -5685,10 +5693,13 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   `forest-1-guard` it put the body into the roof and the sideways pass threw the hero past the guard (found in the web build).
   Only a solid whose underside the lift itself crossed from below counts: a lever `Wall` the body already overlaps (one coming
   down beside or onto him) is left to the collision pass, so a jump never moves him down through it or sideways (before the
-  review fix such a wall snapped him under its underside and the sideways pass threw him about 650 px; `LowCeilingJumpTest`). The frame is
-  still drawn at (x − 8, y − 16): `FRAME_PIVOT_X` is 32, half a pixel right of the D79 art's axis (31.5), so the art stays on
-  whole pixels. Until the new art ([#706](https://github.com/jlogicgames/edgard_in_kimeria/issues/706)) the figure is drawn
-  smaller than the body and the blade is drawn 5 px short of its reach.
+  review fix such a wall snapped him under its underside and the sideways pass threw him about 650 px; `LowCeilingJumpTest`). With
+  the D79 art, until the new art ([#706](https://github.com/jlogicgames/edgard_in_kimeria/issues/706)), the frame stayed drawn at
+  (x − 8, y − 16) (`FRAME_PIVOT_X` 32, half a pixel right of that art's axis, 31.5, so the art stayed on whole pixels), the figure
+  was drawn smaller than the body and the blade 5 px short of its reach.
+  [D168](#d168-the-hero-is-hero-knight-2-recoloured-to-edgard-mirrored-for-the-other-facing-706-2026-11-29-amends-d79-d23-d82)
+  resolved all three: the frame is drawn at (x − 16, y − 16) (pivot 40), the standing figure is 39 px tall over the 28 px body,
+  and the strike's trail ends at the sword box, 22 px ahead of the body.
 - **Tool copies:** `check_tiled_links.py` (`HERO_BODY`, offset x, offset y, width, height, pinned to `Player.BODY_*` by
   `test_check_tiled_links.HeroBodyTest`; until the review its entrance box read the numbers in the wrong order, (x + 14, y + 28,
   17x20) instead of the body (x + 17, y + 20, 14x28), so the head was never checked; the corrected check finds no map fault),
@@ -5893,6 +5904,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D168. The hero is Hero Knight 2 recoloured to Edgard, mirrored for the other facing ([#706](https://github.com/jlogicgames/edgard_in_kimeria/issues/706), 2026-11-29, amends D79, D23, D82)
 
+*Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the attack clip is 0.5 s, four wind-up frames in 0.2 s, then two of 0.15 s.*
+
 - **Status:** Decided by the author, 2026-11-29: the hand-drawn 40 px set was rejected; the base is
   [Hero Knight 2 by LuizMelo](https://luizmelo.itch.io/hero-knight-2), recoloured to Edgard, with the clips the game needs
   added from its parts; the other facing is **mirrored**, as Katana Zero (a main reference) mirrors its characters, and the
@@ -5993,6 +6006,86 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Head room:** since D167 every walkable passage is at least 48 px, so the 37 to 39 px figure is never drawn into a roof
   (it was 5 to 7 px into the old 32 px roofs); a lift the player stops mid-travel is D167's accepted exception.
 - **Not verified:** see #706's running-game boxes (desktop, web, phone).
+
+## D169. The sword hurts only after a 0.2 s wind-up, in a 0.5 s swing ([#729](https://github.com/jlogicgames/edgard_in_kimeria/issues/729), 2026-11-30, amends D10, D13, D102, D151, D168)
+
+- **Status:** The timing is decided by the author, 2026-11-30, playing the build with the new hero: the wind-up is plainly
+  seen, yet an enemy died from its first frame. The wind-up takes 0.2 s ("seen, and the hero does not feel unresponsive"),
+  the blade hurts only after it, and the whole swing takes about 0.5 s ("fast and arcade-like"). Everything under "What follows"
+  is a consequence measured when it was built. Told of them the same day, the author accepted them: a harder game and changed
+  timings are fine (the game was very easy before), the protection from contact stays, and no monster change is asked for to
+  go with them (D170's halved warnings are a separate decision).
+- **Clip (amends D168):** the six attack frames are no longer equally long. The four wind-up frames take 0.05 s each (0.2 s),
+  the strike with its trail and the follow-through 0.15 s each (0.3 s): `Player.ATTACK_WINDUP_SECONDS`, `ATTACK_SECONDS`. The
+  swing was 0.7 s in six equal frames, the first four about 0.47 s. No sheet changed.
+- **The blade (amends D10 for the sword):** it harms and touches nothing in the wind-up: no enemy, no boss, no body, no gob,
+  and the mosquito swarm does not scatter (`Player.isBladeLive`). It is live from the strike frame to the swing's end. One
+  clock picks the drawn frame and says whether the blade is live, 0 on the frame the swing starts, so the first update that
+  can hit is the one that draws the strike: the 13th after the press at 60 frames per second (`SwordTimingTest`, at 30, 60,
+  120 and 144 frames per second). A swing is still registered once per target, and only a live overlap registers it.
+- **Kept as it was:** the sword's box; the hero stands still while swinging; other monsters' contact does not hurt him while
+  he swings, **the wind-up included** (the boss and the swarm excepted, as before), so this protection now lasts 0.5 s; every
+  monster's and the boss's timing and rules; fireballs and throws. `Player.swordReaches`, which only the wolf asks, still
+  answers for the sword's box during the whole swing, so the wolf's jump back and held lunge are decided as before.
+- **What follows (each is the old rule meeting a blade that comes out later):**
+  - **A same-frame tie (D102)** is won by a blade that comes out on the frame the bite arrives. A swing pressed on that frame
+    is bitten (`SpiderTest`).
+  - **Forest boss (amends D13, D157):** the poise window (0.1556 to 0.4667 s of the sweep) and the axe (from 0.3111 s) are
+    unchanged. A swing pressed after the sweep has begun can no longer interrupt it: to land in the open first pose it must be
+    pressed about 0.05 s or more before the sweep. Pressed in the sweep's first 0.11 s it lands in the poise and the axe still
+    comes; later, the axe lands before the blade is out. A hit that interrupts now leaves at most 0.3 s of the swing, so at least
+    1.05 s before the counter hurts (0.65 s before). A swing still winding up when the counter's protection ends has touched
+    nothing, so its strike lands (before, a swing begun in protection stayed spent: it still does if its blade came out in it).
+    The scripted sword fight takes 29.20 s (27.12 s before) with a hero who presses while the boss is still on its way and
+    steps back from a sweep; with the elixir 3.65 s (3.37 s); six fireballs 10.90 s, unchanged (`BossFightRouteTest`).
+  - **Wolf, the largest change in play:** **without the longer-warnings assist the sword no longer meets the lunge of a wolf
+    that committed 15 px or more from the hero.** A press in the wind-up is a swing at its wind-up (the jump back, D158) and a
+    press during the lunge leaves the blade winding up when the jaws arrive: at every whole gap from 15 to 71 px, no press 0 to
+    80 frames after the commit kills it; those 29 to 35 frames after it (0.48 to 0.58 s) killed before at 71 px (29 to 33 at
+    45 px, measured on `main`). Committed within 14 px, the blade already covers it, so it does not hop back, and a press in the
+    first 0.3 s still kills (frames 0 to 18; 0 to 19 at 13 and 14 px). A blocked hop is still met.
+    With the assist the window for a kill on the lunge narrows from 0.17-0.85 s after the commit to 0.35-0.65 s (gap 71 px).
+    What remains without the assist from farther off: jump the lunge, then strike or stomp the recovery, or shoot. The 0.5 s
+    recovery takes the hit inside it only if pressed within its first 0.3 s; pressed later the blade comes out in the next
+    wind-up, which it still kills (a stomp's rule, D165, is untouched). A held lunge (D158) now waits 0.5 s. No wolf rule or
+    time was changed.
+  - **Snail and spider up close:** the press must come 0.2 s before the gob or the fangs arrive.
+  - **Mosquito swarm (amends D151):** its scatter keeps its 0.7 s, which is no longer the swing's length: a second swing can
+    meet it still apart and blows it on from where it is, as the code already did. Its contact still kills during a swing.
+- **Rooms:** `forest-1-climb`'s lift was re-tuned: with the snail finished 0.2 s sooner, a hero waiting under the lift, or
+  walking to it, got away at 3 of the 31 sampled pauses. It now starts at y 88 and runs y 63 to 128 (y 68, 68 to 128 before;
+  `offNeg` 0.78125, `offPos` 1.25): both deaths hold at every pause again, riding times are unchanged (7.47 s), the worst retry
+  is 7.98 s (7.97 s), and the bait-and-strike route takes 10.07 s (9.87 s). Of the settings measured with the 48 px passage at
+  the lowest stop kept, it is the one found with the lift's travel ending on whole steps and the bait route nearest the old.
+- **`forest-1-deadfall`:** the shorter swing left its mastered route at 4.48 s for three beats, 1.49 s each, under D105's
+  1.5 s, so `RoomExit` 122 moved 8 px right (x 5536 to 5544): 4.55 s, 1.52 s per beat.
+- **Mastered times** (scripted, 60 frames per second; the shorter swing lets the hero go sooner): `forest-1-deadfall` 4.67 to
+  4.55 s (with the exit moved), `forest-1-traps` 5.03 to 4.85 s, `forest-1-spider` 9.57 to 9.38 s, `forest-1-guard` 5.22 to 5.03 s, `forest-1-hive`
+  8.32 to 8.13 s, `forest-glade` 8.65 to 8.47 s, `forest-ridge` 8.70 to 8.52 s, `forest-1-climb` as above. Every room keeps
+  D105's band. In the guard room an impatient melee now succeeds from 33 of 60 start phases (31 before).
+- **Changed test scripts (no rule or threshold loosened):** the scripted hero presses earlier where he must: at a snail met
+  walking on and at a recovering wolf from 16 px (8 and 10 px before: from there the gob hit him with the assist, and the blade
+  landed after the wolf's recovery); after rushing `forest-1-spider`'s spider he stands 26 frames (0.43 s) before walking on
+  past the snail (0 to 24 frames walk him into it, 26 to 72 pass); the boss script as above. Tests that pressed the sword and
+  looked one frame later now look on the strike. `HeroFrameTest`'s count of attacking frames while carrying was "more than 60"
+  (82 measured) and is now exactly 58, both 0.5 s swings in full. `KimeriaBloodSystemCapacityTest` kills on every 0.5 s swing
+  (0.7 s before); the peak is still 72 of 96.
+- **Allocation:** `AllocationBudgetTest.heroSwingingThroughTheRealLevel` (new) measures 1.9 B/frame more than the same scene
+  with the sword at rest (3 runs, 2026-11-30; ceiling 8 B), the scripted keyboard's own allocations for a press included.
+- **Checked in the running game (an agent, 2026-11-30, desktop and the web release build, scripted keys, one captured image per
+  frame, a scratch copy of the maps with the room start moved):** by a mob and by the boss, the wind-up frames are drawn and
+  nothing changes on the target (no blood, no lost energy, no hurt look) until the frame that first draws the trail; on desktop
+  that is the 13th frame at 60 frames per second and the swing is over after 30.
+- **Warnings measured with:** every time, window and pause above was measured with the warnings in the build, the "current
+  build" column of [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
+  (default / assist: traps, beetles and snail 0.8 / 1.2 s; spider and wolf bite 0.5 / 0.75 s; falling platform 1.0 / 1.5 s;
+  boss rocks 1.0 / 1.5, roots 0.7 / 1.05, blow 0.9 / 1.35 s; the wolf's read, jump bite and jump back 0.25, 0.25 and 0.1 s).
+  D170 is not yet built ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)). Which of the figures above move
+  with the halved values was not measured: they are to be re-measured with them, the wolf's windows, the boss fight times, the
+  spider rush stand, the `forest-1-climb` lift and the room times first ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)).
+  The swing's own 0.2 s and 0.5 s are not warnings and stay.
+- **Not verified:** whether the swing feels quick, and a human fight with the boss or the wolf at the new timing; the swarm, a
+  gob and a body in the running game (tests only); the phone.
 
 ## D170. Trap and monster warnings are halved, today's values become the assist ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), 2026-11-30, amends D7, D11, D102, D115, D157)
 

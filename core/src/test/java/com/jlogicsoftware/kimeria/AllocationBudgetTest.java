@@ -1249,6 +1249,52 @@ class AllocationBudgetTest {
         assertWithinBudget("mosquito swarm flight, scatter, gather and death", MOSQUITO_SWARM_CEILING, bytes);
     }
 
+    private static final int SWORD_CYCLE_FRAMES = 60;
+    /** The hero's body middle this far left of the still swarm's box: the blade reaches it, its contact does not reach him. */
+    private static final float SWORD_STAND_BACK = HeroBody.HALF + 17;
+    /**
+     * Measured 1.9, 1.9 and 1.9 B/frame of difference in 3 runs (2026-11-30, #729, D169; the 8 B ceiling of the other isolated
+     * effects): a swing's clock, its drawn frame and the live blade's passes over the level, against the same scene with the
+     * sword at rest (416.1 and 418.0 B/frame, both mostly the scripted keyboard's proxy). The difference also holds what that
+     * keyboard allocates for a press, so it is an upper bound for the swing's own code.
+     */
+    static final double SWORD_SWING_CEILING = 8;
+
+    /**
+     * The hero swinging through the real {@code Level} of mosquito-still.tmx (#729, D169), a swing every
+     * {@value #SWORD_CYCLE_FRAMES} frames: wind-up, the live blade scattering the swarm, follow-through; his own
+     * {@code update} and {@code render} every frame. The number is the swinging scene less the same scene without a press.
+     */
+    @Test void heroSwingingThroughTheRealLevel() {
+        double rest = swordScene(false);
+        double swinging = swordScene(true);
+        System.out.printf("ALLOCATION sword scene at rest %.1f B/frame, swinging %.1f B/frame%n", rest, swinging);
+        assertWithinBudget("hero swinging: wind-up, live blade, follow-through", SWORD_SWING_CEILING, swinging - rest);
+    }
+
+    private double swordScene(boolean swing) {
+        Level level = harness.roomOf("mosquito-still", 0);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        level.player.position.set(SWARM_X - SWORD_STAND_BACK - HeroBody.CENTRE, level.player.position.y);
+        level.player.facingRight = true;
+        for (int i = 0; i < 3; i++) level.update(STEP);
+        int[] live = new int[1], windup = new int[1];
+        Integer key = com.badlogic.gdx.Input.Keys.K;
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            harness.held.clear(); harness.pressed.clear();
+            if (swing && i % SWORD_CYCLE_FRAMES == 0) { harness.held.add(key); harness.pressed.add(key); }
+            level.player.update(STEP);
+            level.player.render(batch);
+            if (level.player.isBladeLive()) live[0]++;
+            else if (level.player.isSwinging()) windup[0]++;
+        });
+        harness.held.clear(); harness.pressed.clear();
+        assertFalse(level.player.isGotHit(), "the hero stands clear");
+        if (swing) assertTrue(live[0] > 0 && windup[0] > 0, "both parts of the swing must be measured: " + windup[0] + ", " + live[0]);
+        else assertTrue(live[0] + windup[0] == 0, "the sword at rest");
+        return bytes;
+    }
+
     private static final int SPIDER_CYCLE_FRAMES = 150, SPIDER_HEARD_FRAME = 5, SPIDER_ESCAPE_FRAME = 50, SPIDER_KILL_FRAME = 110;
     private static final int SPIDER_PUSH_FRAME = 125, SPIDER_FINISH_FRAME = 140, SPIDER_KINDS = 4, SPIDER_BURNT = 3;
     private static final float SPIDER_LEFT_END = 256, SPIDER_Y = 304, SPIDER_W = 32, SPIDER_H = 16, SPIDER_RANGE_TILES = 8;

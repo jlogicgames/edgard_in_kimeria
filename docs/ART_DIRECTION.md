@@ -172,8 +172,11 @@ carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3)
 - **Ladder:** climbing up, climbing down (the head turned to look down over the shoulder) and holding still are different clips,
   built symmetric about the axis from the pack's leg and arm sizes; every fist stays in the ladder's 16 px and every frame stands
   on its last row.
-- **Attack:** the trail is the pack's crescent scaled to end at the sword box (22 px ahead of the body); the drawn strike never
-  promises more reach than the hit has. The wind-up and the follow-through blade leave the box (accepted).
+- **Attack:** six frames in 0.5 s: the four wind-up frames 0.05 s each (0.2 s), the strike with its trail 0.15 s and the
+  follow-through 0.15 s. The blade hurts only from the strike frame, so what is drawn as a wind-up harms nothing
+  ([D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)).
+  The trail is the pack's crescent scaled to end at the sword box (22 px ahead of the body); the drawn strike never promises
+  more reach than the hit has. The wind-up and the follow-through blade leave the box (accepted).
 - **Contrast (D76):** active; the moon rim on top edges only (D92, D168): 0.336 worst at the spawn points (idle and carry idle,
   both facings). The ladder clips stay under 0.28 at 10 of 78 real ladder places (worst 0.204, the top rungs of the three tall
   ladders against the sky, clouds and moon): an exception the author accepted, the threshold unchanged (D168).

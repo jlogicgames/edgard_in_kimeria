@@ -49,8 +49,8 @@ class Forest1CombatTest {
     private static final float BUDGET = 20f;
     /** Pinned measurements (D68): scripted hero, 60 frames per second. A route may differ from these by at most this much (6 frames). */
     private static final float PIN_MARGIN = 0.1f;
-    private static final float MELEE_S = 5.22f, SHOT_S = 4.53f, ROOF_S = 6.05f;
-    private static final int IMPATIENT_OK = 31;
+    private static final float MELEE_S = 5.03f, SHOT_S = 4.53f, ROOF_S = 6.05f;
+    private static final int IMPATIENT_OK = 33;
     private static final int RUNS = 216;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -411,7 +411,7 @@ class Forest1CombatTest {
         System.out.printf(Locale.ROOT, "forest-1 guard room, melee from 30 px before the cloud, started 0, 4, .. 236 frames after the room began (K kill, x dead): %s%n"
             + "  impatient: %d of %d succeed, %.2f s on average when they do; patient (waits for 1.0 s of calm): %d of %d, %.2f s on average%n",
             window, impatientOk, tried, impatientFrames / (double) Math.max(1, impatientOk) * STEP, patientOk, tried, patientFrames / (double) Math.max(1, patientOk) * STEP);
-        assertEquals(IMPATIENT_OK, impatientOk, "the melee must come while 0.5 s or more of calm are left: " + window);
+        assertEquals(IMPATIENT_OK, impatientOk, "the impatient melees that succeed (33 of 60 phases since D169's shorter swing, 31 before): " + window);
         assertEquals(tried, patientOk, "a hero who waits for the calm always succeeds");
     }
 
@@ -803,7 +803,7 @@ class Forest1CombatTest {
     /** Where a hero stands in the tunnel's mouth: his centre, 2.5 px of hitbox short of the tunnel's end (x 2560). */
     private static final float MOUTH_CENTRE = 2550;
     /** Pinned measurements (#327), scripted hero at 60 frames per second, held to {@link #PIN_MARGIN} like the D68 routes. */
-    private static final float BEETLE_FIREBALL_S = 3.08f, BEETLE_LURE_S = 3.93f, BEETLE_DEATH_S = 4.92f;
+    private static final float BEETLE_FIREBALL_S = 3.08f, BEETLE_LURE_S = 3.93f, BEETLE_DEATH_S = 4.70f;
 
     private Beetle beetle(Level level) { return level.objects.stream().filter(Beetle.class::isInstance).map(Beetle.class::cast).findFirst().orElse(null); }
     private float heroRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }

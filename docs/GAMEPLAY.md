@@ -64,6 +64,13 @@ Edgard's body is 14×28 px. He runs at 129 px/s, a standing jump lifts his feet 
 reaches 22 px ahead of him and he picks things up from 4 px
 ([D166](DECISIONS.md#d166-the-heros-body-is-1428-and-he-runs-and-jumps-in-proportion-705-2026-11-28-amends-d79-d98-d151-d154)).
 
+A sword swing takes 0.5 s: 0.2 s of wind-up, in which the blade harms and touches nothing, then 0.3 s of strike and
+follow-through, in which it cuts what it reaches
+([D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)).
+Edgard stands still for the whole swing, and while he swings the touch of an ordinary monster does not hurt him, in the
+wind-up too (the forest boss and the mosquito swarm are the exceptions); a bite, a whip, a gob, a burst or a trap does. So
+swing a moment before the enemy is on you.
+
 Removed (2026-11-20, [D111](DECISIONS.md#d111-look-up-and-down-are-removed-the-camera-no-longer-pans-for-a-look-d25-d29-superseded-513)): there is no standing look. Holding Up or Down while standing still does
 nothing by itself; Up and Down keep every other use (ladders, Up picks up and uses, Down puts down, the touch stick, menus). The
 camera follows the hero and the room clamp only: sideways with a dead zone, up and down with a slack above the hero and an
@@ -233,8 +240,8 @@ locks onto the spot where he stands and crouches, forelegs up and fangs open, wh
 to that spot (0.5 s, 0.75 s with the longer-warnings assist). Then it leaps there in a quarter of a second and bites, with a
 snap that is heard whether it hits or not, and lies flat for 0.6 s to recover, harmless. A step back out of the spot makes
 it miss; running away always works. Every weapon kills it at any moment, the leap included: a fireball, a thrown stone or
-torch, landing on it, or the sword, which bleeds it lightly like any monster. The sword must be swinging when it arrives or
-reach it before it leaps; after a miss, its recovery is a free strike. A kill that lands on the same frame as its bite wins.
+torch, landing on it, or the sword, which bleeds it lightly like any monster. The blade must be out when it arrives (press a
+moment before) or reach it before it leaps; after a miss, its recovery is a free strike. A kill that lands on the same frame as its bite wins.
 There is no hint about it: it is met in play. A wall or a crate in its way stops its leap. Authoring: `Spider` (32×16) in `SpawnPoints` with `offNeg`/`offPos` like
 the mobs, checked at load (its pounce box at every point of its range must keep clear of the room's entrance, exit and
 checkpoints).
@@ -281,7 +288,9 @@ of floor. Within four and a half tiles of its muzzle it stops where it is and cr
 line its lunge will cover (half a second, three quarters with the longer-warnings assist), then lunges ten tiles along that line
 in a quarter of a second, low over the floor, and bites, with a heavy clack heard hit or miss. Only the jaws kill. It cannot be
 outrun without the assist: a jump, timed within about half a second of its crouch, carries Edgard over the jaws (its jaws are low and the
-rooms it lives in have headroom to jump); the sword, a fireball or a stone kills it as it comes; and anything more than a block
+rooms it lives in have headroom to jump); a fireball or a stone kills it as it comes (the sword does only with the
+longer-warnings assist or against a wolf that crouched right in front of him, since its blade comes out 0.2 s after the
+press); and anything more than a block
 and a half up is out of its reach: it runs to the nearest point it can reach (under such a perch it stands back from him), bays (a
 double bark), gives up after a second and a half of holding still and trots on, and will not notice him again until he has been
 out of its sight for a second. After a bite it shakes its head

@@ -48,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1TrapsTest {
     private static final float STEP = 1f / 60f;
     /** Pinned measurements (D105, #500): scripted hero, 60 frames per second, within 0.1 s. */
-    private static final float PIN_MARGIN = 0.1f, COURSE_S = 5.03f, RETRY_AT_LOG_S = 5.80f;
+    private static final float PIN_MARGIN = 0.1f, COURSE_S = 4.85f, RETRY_AT_LOG_S = 5.62f;
     // Authored geometry (docs/ROOMS.md, "forest-1 trap placement plan").
     static final float START_X = 656, MOB_X = 928, PUFF_X = 784, LIP = 1024, PIT_END = 1200, LOG_X = 1104, LOG_END = 1136;
     static final float CHECKPOINT_X = 1248; // x of the room exit (16 px wide; 32 px more pit since D166, #705)

@@ -101,14 +101,25 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private record Clip(State state, int frames, int row, int column, float frameSeconds, boolean loop) { }
     /** Frame times (D168): the run's fitted to its stride (the planted foot moves 16 px a frame: 16 / 0.12 = 133 px/s). */
     private static final float STEP_TIME = 0.1f, RUN_FRAME_SECONDS = .12f;
-    /** The attack and the hit keep their gameplay durations (0.7 s, 0.2 s) over their new frame counts. */
-    private static final int ATTACK_FRAMES = 6, HIT_FRAMES = 2;
-    private static final float ATTACK_SECONDS = .7f, HIT_SECONDS = .2f;
+    private static final int ATTACK_FRAMES = 6, ATTACK_WINDUP_FRAMES = 4, HIT_FRAMES = 2;
+    /**
+     * The swing (#729, D169): the sheet's four wind-up frames in {@link #ATTACK_WINDUP_SECONDS}, in which the blade harms and
+     * touches nothing, then the strike with its trail and the follow-through, the blade live, to {@link #ATTACK_SECONDS}.
+     */
+    public static final float ATTACK_WINDUP_SECONDS = .2f, ATTACK_SECONDS = .5f;
+    private static final float WINDUP_FRAME_SECONDS = ATTACK_WINDUP_SECONDS / ATTACK_WINDUP_FRAMES,
+        STRIKE_FRAME_SECONDS = (ATTACK_SECONDS - ATTACK_WINDUP_SECONDS) / (ATTACK_FRAMES - ATTACK_WINDUP_FRAMES);
+    /** The rounding slack of summed frame times, s: twelve steps of 1/60 s are the 0.2 s wind-up. */
+    private static final float SWING_TIME_SLACK = 1e-4f;
+    /** Halfway through an animation frame, away from both of its edges. */
+    private static final float FRAME_MIDDLE = .5f;
+    private static final float HIT_SECONDS = .2f;
     /** Rows of hero-right.png and hero-left.png (tools/sprite_layouts.py HERO_CLIPS). */
     private static final Clip[] CLIPS = {
         new Clip(State.IDLE, 11, 0, 0, STEP_TIME, true), new Clip(State.RUNNING, 8, 1, 0, RUN_FRAME_SECONDS, true),
         new Clip(State.JUMPING, 4, 2, 0, STEP_TIME, true), new Clip(State.FALLING, 4, 3, 0, STEP_TIME, true),
-        new Clip(State.ATTACKING, ATTACK_FRAMES, 4, 0, ATTACK_SECONDS / ATTACK_FRAMES, false),
+        // The attack's frames are not equally long: attackFrame() picks one by the swing's clock, not by this frame time.
+        new Clip(State.ATTACKING, ATTACK_FRAMES, 4, 0, WINDUP_FRAME_SECONDS, false),
         new Clip(State.HIT, HIT_FRAMES, 5, 0, HIT_SECONDS / HIT_FRAMES, false),
         new Clip(State.DISAPPEARING, 4, 6, 0, STEP_TIME, true)
     };
@@ -233,7 +244,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private final Rectangle attackHitbox = new Rectangle(), remainsScratch = new Rectangle(), swordProbe = new Rectangle();
     /**
      * The sword's reach, authored for the right-facing sprite (D166): 22 px past the body in front, 12 px behind it and
-     * 18 px above it, down to the floor line. The D79 art's blade still ends 17 px ahead of the old body until #706.
+     * 18 px above it, down to the floor line. The strike frame's trail ends at this reach ahead (D168).
      */
     private static final float SWORD_AHEAD = 22, SWORD_BEHIND = 12, SWORD_ABOVE = 18;
     private static final Hitbox SWORD_HITBOX = Hitbox.rect(BODY_OFFSET_X - SWORD_BEHIND, BODY_OFFSET_Y - SWORD_ABOVE,
@@ -354,11 +365,27 @@ public class Player extends Actor<Player.State> implements CollideBody {
     /** The number of the swing in progress, or of the last one. */
     public int swingNumber() { return swingNumber; }
 
-    /** True while a swing is in progress: the blade is live for the whole of it. */
+    /** True while a swing is in progress, its wind-up included. */
     public boolean isSwinging() { return isAttacking; }
 
-    /** True when the live blade, where the hero stands and faces now, touches {@code body}: no swing, no reach. */
+    /** True from the end of the wind-up to the end of the swing: only then does the blade harm or touch anything (D169). */
+    public boolean isBladeLive() { return isAttacking && attackFrame() >= ATTACK_WINDUP_FRAMES; }
+
+    /**
+     * True when the swing's reach, where the hero stands and faces now, covers {@code body}, in the wind-up as in the strike:
+     * what the blade will cut if nothing moves. No swing, no reach.
+     */
     public boolean swordReaches(Rectangle body) { return isAttacking && boundsInto(SWORD_HITBOX, swordProbe).overlaps(body); }
+
+    /** The attack clip's frame at the swing's clock: the one drawn, and the one that says whether the blade is live. */
+    private int attackFrame() {
+        float t = attackElapsed + SWING_TIME_SLACK;
+        if (t < ATTACK_WINDUP_SECONDS) return (int) (t / WINDUP_FRAME_SECONDS);
+        return Math.min(ATTACK_FRAMES - 1, ATTACK_WINDUP_FRAMES + (int) ((t - ATTACK_WINDUP_SECONDS) / STRIKE_FRAME_SECONDS));
+    }
+
+    /** The time inside the evenly timed attack animation that shows {@link #attackFrame()}: the middle of that frame. */
+    private float attackAnimationTime() { return (attackFrame() + FRAME_MIDDLE) * WINDUP_FRAME_SECONDS; }
 
     public boolean canFight() { return respawnPhase == RespawnPhase.NONE && !isReachedCheckpoint && !victoryWalk; }
 
@@ -702,7 +729,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     /** Attachment follows the authored pose of the facing being drawn: the fist's pixel, in world coordinates. */
     public void heldObjectGrip(Vector2 out) {
         var animation = animations.get(current);
-        int frame = animation == null ? 0 : animation.getKeyFrameIndex(stateTime);
+        int frame = animation == null ? 0 : animation.getKeyFrameIndex(current == State.ATTACKING ? attackAnimationTime() : stateTime);
         int[] grip = switch (current) {
             case RUNNING -> CARRY_RUN_GRIP[carryRun.right().getKeyFrameIndex(stateTime)];
             case ATTACKING -> ATTACK_GRIP[frame];
@@ -789,6 +816,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             drawn = facingRight ? animations.get(current) : leftAnimations.get(current);
             Clip clip = clipOf(current);
             drawnRow = clip.row(); drawnColumn = clip.column();
+            if (current == State.ATTACKING) drawnTime = attackAnimationTime();
         }
     }
 
@@ -1401,6 +1429,10 @@ public class Player extends Actor<Player.State> implements CollideBody {
         checkpointTimer = 3f;
     }
 
+    /**
+     * Advances the swing's clock (0 on the frame it starts), ends the swing, and once the wind-up is over lets the live blade
+     * act on what it covers. Nothing in the wind-up is harmed, cut, crumbled or counted as met by the blade (D169).
+     */
     private void checkAttackCollisions(float dt) {
         if (!isAttacking) return;
 
@@ -1413,17 +1445,17 @@ public class Player extends Actor<Player.State> implements CollideBody {
             swingNumber++;
             bossesHit.clear();
             swordKills.clear();
+        } else {
+            attackElapsed += dt;
         }
-        boundsInto(SWORD_HITBOX, attackHitbox);
-
-        attackElapsed += dt;
-        var anim = animations.get(State.ATTACKING);
-        if (attackElapsed >= anim.getAnimationDuration()) {
+        if (attackElapsed + SWING_TIME_SLACK >= ATTACK_SECONDS) {
             isAttacking = false;
             attackHitboxAdded = false;
             resumeMovementAfterAttack();
             return;
         }
+        if (!isBladeLive()) return;
+        boundsInto(SWORD_HITBOX, attackHitbox);
 
         // D106: the live blade cuts every gob it touches first, in a pass of its own, so a hit on an enemy (which ends the loop
         // below) never leaves a gob uncut that frame: the blade wins a tie with a gob every frame.

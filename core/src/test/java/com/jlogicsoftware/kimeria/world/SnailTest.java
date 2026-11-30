@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class SnailTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
+    /** The frames of the sword's wind-up (#729, D169): a swing started on one frame strikes this many frames later. */
+    private static final int WINDUP_FRAMES = Math.round(Player.ATTACK_WINDUP_SECONDS / STEP);
     private static final float FLOOR = 320, LEFT_END = 272, RIGHT_END = 384, MOUTH = 321;
     /** Hero body right edges: ahead in its line; behind it; far behind, out of its sight either way. */
     private static final float AHEAD = 250, BEHIND = 420, FAR_BEHIND = 600;
@@ -209,7 +212,7 @@ class SnailTest {
         Snail s = spat(level);
         place(level, AHEAD, true);
         harness.sounds.clear();
-        until(level, () -> s.gobX() < AHEAD + 30, 60);
+        until(level, () -> s.gobX() < AHEAD + 30 + Snail.GOB_SPEED * Player.ATTACK_WINDUP_SECONDS, 60);
         press(level, Input.Keys.K);
         settle(level, 60);
         assertTrue(alive(level), "the sword cut it");
@@ -516,9 +519,10 @@ class SnailTest {
         Spider spider = dummySpider(level, 248);   // its body x 250..269, in the sword's box (the hero's front at 250, 17 px on)
         Snail s = spat(level);
         place(level, AHEAD, true);
-        until(level, () -> s.gobX() <= 262, 60);   // the gob is in the sword's box, not yet on the hero
+        // The gob will be in the sword's box when the blade goes live, not yet on the hero.
+        until(level, () -> s.gobX() <= 262 + Snail.GOB_SPEED * Player.ATTACK_WINDUP_SECONDS, 60);
         press(level, Input.Keys.K);
-        until(level, spider::isDefeated, 10);
+        until(level, spider::isDefeated, WINDUP_FRAMES + 10);
         assertFalse(s.gobActive(), "the gob was cut on the frame the spider was hit");
         settle(level, 30);
         assertTrue(alive(level));
