@@ -760,12 +760,14 @@ public class Level implements WorldObject {
 
     /** Advances only the effects of a room change while the rest of the world is held: the portal and the ripple, and, in a leave, the moment the hero is gone. */
     public void updateRoomChange(float dt) {
-        if (leaving) {
-            leaveClock += dt;
-            if (leaveClock >= RoomRippleFx.LEAVE_HOLD_SECONDS / 2f) heroLeft = true;
-        }
+        if (leaving) advanceLeaving(dt);
         portal.update(dt);
         roomRipple.update(dt);
+    }
+
+    private void advanceLeaving(float dt) {
+        leaveClock += dt;
+        if (leaveClock >= RoomRippleFx.LEAVE_HOLD_SECONDS / 2f) heroLeft = true;
     }
 
     private void placePlayer() {
@@ -2090,18 +2092,7 @@ public class Level implements WorldObject {
             dt = Math.min(dt, .05f);
             updateWorld(dt);
             finishUpdate(dt);
-            if (!completionSent) player.settleVictory(dt);
-            if (boss.deathFinished() && !completionSent) {
-                player.advanceVictoryWalk(dt);
-                // A room narrower than the screen is centred: walk beyond the VIEW edge too.
-                float right = currentRoomBounds().x + Math.max(currentRoomBounds().width,
-                    (currentRoomBounds().width + game.logicalResolution().x) / 2f);
-                if (player.getX() > right + player.getWidth()) {
-                    completionSent = true;
-                    keepPickups();
-                    game.loadNextLevel();
-                }
-            }
+            updateVictoryExit(dt);
             return;
         }
         updateWorld(dt);
@@ -2113,6 +2104,24 @@ public class Level implements WorldObject {
         if (boss != null) boss.resolveCombat();
 
         finishUpdate(dt);
+    }
+
+    private void updateVictoryExit(float dt) {
+        if (completionSent) return;
+        if (leaving) {
+            advanceLeaving(dt);
+            if (leaveClock >= RoomRippleFx.LEAVE_HOLD_SECONDS) {
+                completionSent = true;
+                keepPickups();
+                game.loadNextLevel();
+            }
+            return;
+        }
+        player.settleVictory(dt);
+        if (boss.deathFinished() && player.advanceVictoryWalk(dt, portal.centreX())) {
+            beginLeaving();
+            if (game.playSounds()) game.playSound("disappear");
+        }
     }
 
     /**

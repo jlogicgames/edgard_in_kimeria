@@ -244,14 +244,14 @@ The removed `bossEnergyMultiplier` must not be restored or combined with this mu
 
 Boss death immediately stops control and damaging interactions. At the end of the 0.8 s
 death animation, remove the boss from the room objects and stop drawing it. Keep only its
-completion state so the hero begins and finishes the protected victory walk. The camera stays fixed; the hero walks beyond the
-right viewport edge (also when the room is narrower than the viewport). Terrain, traps,
-input, contact and falling cannot block or kill this scripted walk. A hero whose kill landed
-in mid-air first comes down, through any one-way platform, to the floor at the room's right end,
-where the amber level-end portal stands (#605). The author asked on 2026-11-26 for the walk to end in that portal instead of
-leaving the room; that change is not yet built ([#658](https://github.com/jlogicgames/edgard_in_kimeria/issues/658)). Completion
-is latched before calling the existing `loadNextLevel`, which retains the existing level-only
-save format. Checkpoint contact and F5 are blocked throughout a map containing a boss,
+completion state so the hero begins and finishes the protected victory walk. The camera stays fixed.
+The hero comes down to the exit floor through any one-way platform, then reaches the centre of the
+amber portal from either side. Terrain, traps, input, contact and falling cannot block or kill this
+scripted walk. On reaching the portal floor and centre, the hero stops and the standard leave ripple
+and level-exit sound play. The hero vanishes halfway through the 0.20 s ripple hold. After the hold,
+completion is latched before calling the existing `loadNextLevel`, which opens the post-boss healer
+dialogue and retains the level-only save format. Checkpoint contact and F5 are blocked throughout
+a map containing a boss,
 including before entering its chamber. The separate F4 developer level-skip remains a
 deliberate debug tool.
 
@@ -401,7 +401,8 @@ During boss death and the protected hero exit, the entire active room now contin
 normal update/cleanup pass: fireflies, torch fire, moving platforms,
 enemies and hazards. Queued visual effects still spawn and finish. The hero uses the same
 scripted movement and remains protected from damage and terrain. Pause still stops updates;
-completion/save is still latched exactly once after the hero leaves the viewport.
+completion/save was latched exactly once after the hero left the viewport. The portal now ends
+the walk under D123 (#658).
 
 The victory regression exercises real fireflies, a burning torch and a detonating bomb, verifies
 movement during the exit and pause behavior, and checks that the living world cannot kill

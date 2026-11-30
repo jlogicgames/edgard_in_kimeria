@@ -35,7 +35,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `hit.wav` | inherited | 0.08 s | -10.8 / -15.7 | the hero dies (`Player.die`, every cause including a fall into a pit) | 1 |
 | `bounce.wav` | synth, voice ("heh!") | 0.20 s | -11.9 / -17.5 | **three uses:** stomp or sword kill of an enemy (`Enemy`), stomp on a boss and a boss's hurt reaction (`Boss`) | 1 |
 | `collect.wav` | inherited | 0.35 s | 0.0 / -13.5 | every pickup (`Collectable`: coins, items; `FireballRefill`) | 1 |
-| `disappear.wav` | inherited | 0.57 s | -5.0 / -14.3 | reaching a checkpoint (`Player.reachedCheckpoint`) | 1 |
+| `disappear.wav` | inherited | 0.57 s | -5.0 / -14.3 | reaching a checkpoint (`Player.reachedCheckpoint`) or entering the portal after defeating the boss (`Level.updateVictoryExit`, #658) | 1 |
 | `dust_puff.wav` | synth, noise | 0.10 s | -14.0 / -31.9 | jump scuff, and the landing at 0.6 volume (`Player`) | 1 |
 | `boss_hit.wav` | inherited | 0.08 s | -15.7 / -30.9 | the boss takes a hit (`Boss`) | 2 |
 | `boss_restore.wav` | inherited | 0.25 s | -19.5 / -26.2 | the boss's energy is restored on a retry (`Boss.showRestoration`) | 2 |

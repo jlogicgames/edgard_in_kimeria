@@ -36,6 +36,7 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.Proxy;
 import java.util.HashSet;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -388,7 +389,15 @@ class BossCombatTest {
         for (int i = 0; i < 30; i++) world.update(REAL_STEP);
         assertFalse(world.victoryExitComplete(), "Death presentation must finish first");
         assertTrue(running.isGameStarted());
-        for (int i = 0; i < 550; i++) world.update(REAL_STEP);
+        for (int i = 0; i < 550 && world.roomRipple().distortion() == null; i++) world.update(REAL_STEP);
+        assertNotNull(world.roomRipple().distortion(), "The portal leave starts before the dialogue");
+        assertTrue(running.isGameStarted());
+        assertFalse(world.heroLeft());
+        for (int i = 0; i < 10 && !world.heroLeft(); i++) world.update(REAL_STEP);
+        assertTrue(world.heroLeft());
+        assertFalse(world.victoryExitComplete(), "The guide waits until the full leave hold has played");
+        assertTrue(running.isGameStarted());
+        for (int i = 0; i < 10; i++) world.update(REAL_STEP);
         assertTrue(world.victoryExitComplete());
         var healerField = KimeriaGame.class.getDeclaredField("healer"); healerField.setAccessible(true);
         var dialogue = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
@@ -1038,7 +1047,7 @@ class BossCombatTest {
         assertEquals(0, resets);
     }
 
-    /** #605: a kill that lands while the hero is airborne still ends on the floor: he comes down, and the portal stands where he walks out. */
+    /** A kill that lands while the hero is airborne still ends at the portal centre on the floor (#605, #658). */
     @Test void aKillInMidAirBringsTheHeroDownOntoTheFloorOfTheLevelEndPortal() {
         encounter();
         outsideSwing();
@@ -1059,8 +1068,14 @@ class BossCombatTest {
         assertTrue(level.player.position.y > airborne, "the hero comes down during the boss's death");
         frames(40);
         Rectangle body = level.player.hitboxBounds();
-        assertEquals(floor, body.y + body.height, .5f, "he walks out on the floor");
-        assertTrue(level.player.getX() > x, "and the victory walk still leaves");
+        assertEquals(floor, body.y + body.height, .5f, "he walks on the floor");
+        assertTrue(level.player.getX() > x, "the victory walk approaches the portal");
+        for (int i = 0; i < 500 && !level.victoryExitComplete(); i++) {
+            frames(1);
+            assertTrue(heroBodyCentre() <= level.portal().centreX(), "the walk must not overshoot the portal");
+        }
+        assertVictoryAtPortal();
+        assertEquals(1, completions);
     }
 
     /** #605: a kill from one of the chamber's one-way platforms comes down through it to the same floor. */
@@ -1105,9 +1120,59 @@ class BossCombatTest {
         level.player.debugTriggerCheckpoint(); assertEquals(0, completions);
         frames(500);
         assertEquals(1, completions); assertEquals(0, resets);
-        assertFalse(level.player.isGotHit()); assertTrue(level.player.getX() > 2496);
+        assertFalse(level.player.isGotHit());
+        assertVictoryAtPortal();
         frames(100); assertEquals(1, completions);
     }
+    @Test void victoryFromTheRightTurnsAtThePortalAndLeavesThere() {
+        encounter();
+        artifacts.drinkBossElixir("forest-2");
+        boss.collidedWithActor(true);
+        outsideSwing(); vulnerableAgain();
+        Rectangle room = level.currentRoomBounds();
+        float portalX = room.x + room.width - 28; // 16 px margin plus half of the 24 px portal
+        Rectangle body = level.player.hitboxBounds();
+        level.player.position.x += portalX + 4 - (body.x + body.width / 2f);
+        assertFalse(level.blocksObject(level.player.hitboxBounds(), false), "start clear of the right wall");
+        level.player.facingRight = true;
+        soundsEnabled = true;
+        boss.collidedWithActor(true);
+        assertTrue(boss.isDefeated());
+
+        for (int i = 0; i < 80 && level.roomRipple().distortion() == null; i++) {
+            frames(1);
+            assertTrue(heroBodyCentre() >= portalX, "the walk must not overshoot the portal");
+            assertFalse(level.blocksObject(level.player.hitboxBounds(), false), "stay clear of the right wall");
+        }
+        assertFalse(level.player.facingRight);
+        assertEquals(portalX, heroBodyCentre(), 0f);
+        assertNotNull(level.roomRipple().distortion());
+        assertEquals(0, completions);
+        assertEquals(1, Collections.frequency(playedSounds, "disappear"));
+
+        pressed.add(Input.Keys.ESCAPE);
+        frames(1);
+        assertFalse(level.heroLeft());
+        assertEquals(0, completions);
+        frames(5);
+        assertFalse(level.heroLeft(), "pause did not advance the leave clock");
+        frames(20);
+        assertVictoryAtPortal();
+        assertEquals(1, completions);
+        assertEquals(1, Collections.frequency(playedSounds, "disappear"));
+    }
+
+    private float heroBodyCentre() {
+        Rectangle body = level.player.hitboxBounds();
+        return body.x + body.width / 2f;
+    }
+
+    private void assertVictoryAtPortal() {
+        assertEquals(level.portal().centreX(), heroBodyCentre(), 0f);
+        assertTrue(level.heroLeft());
+        assertTrue(level.victoryExitComplete());
+    }
+
     private int empoweredDrops() {
         int empowered = 0;
         for (int i = 0; i < level.bloodParticles().count(); i++) if (level.bloodParticles().empowered(i)) empowered++;
