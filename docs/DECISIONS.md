@@ -349,14 +349,16 @@ only in the menu backdrop.
 - **To be amended by
   [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
   ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the longer-warnings
-  assist multiplies by 2 instead of 1.5.
+  assist multiplies by 2 instead of 1.5, except for the three enemy
+  wind-ups of [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170),
+  which keep 1.5.
 - **Status:** Accepted
 - **Decision:**
   - Settings have an **Assist** section of independent toggles, as in Dead Cells and Celeste,
     not a single "easy mode".
   - Assist never shames or penalises: no "you are playing on easy" labels, no locked endings,
     no reduced rewards.
-  - The first option is **longer trap warnings** (D7), under Options → Assist: an independent
+  - The first option is **longer trap warnings** (D7; labelled "Longer warnings" since D171), under Options → Assist: an independent
     On/Off toggle, off by default, multiplying timed warnings by 1.5. It is saved in the same
     player preferences as the other settings and restored at startup. Other options (game speed,
     wider jump windows, skipping a room, invulnerability) are candidates only, each to be decided on its
@@ -382,6 +384,8 @@ only in the menu backdrop.
 - **Tracked in:** #58
 
 ## D13. Forest boss (#82/#83)
+
+*Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): the longer-warnings assist lengthens the sweep's wind-up and the counter warning.*
 
 *Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the swing takes 0.5 s and hits only after 0.2 s.*
 
@@ -1382,6 +1386,8 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D58. forest-1 traps and a second RedMob: three traps and one enemy in the open stretch
 
+*Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): the RedMob's whip wind-up follows the longer-warnings assist, 0.6 s instead of 0.4 s.*
+
 - **Status:** Implemented by [#260](https://github.com/jlogicgames/edgard_in_kimeria/issues/260), 2026-11-09, from the placement plan the author approved in ROOMS.md ("forest-1 trap placement plan"). Automated tests only: nobody has played the stretch, and the tuft, puffball and log art has not been seen on this map in the running game (the issue stays open for that check).
 - **Author's choices (2026-11-09):** three traps (not four); the full-route retry cost is accepted and `forest-1` is **not** split into rooms (still true for the trap course; D67 later appended a separate route room after it); the first trap is the **thorn tuft** (not the learned root); the **rotten log goes last**; **no exploding root** and no fireball choice in this level; and, changing the plan's recommendation, **an enemy is added in the trap stretch** so the level alternates things instead of keeping the RedMob alone.
 - **Decision:** in the 620 px of empty floor between the wall (x 480-528) and the checkpoint (x 1216), one thing at a time, left to right (Y grows downward, floor top y 320): `ThornTuft` at x 696, y 304 (zone 80, trigger x 616-792; id 35); the second `RedMob` at x 864, y 288, `offNeg`/`offPos` 2 tiles (hero centre x 832-896, worst reach of body and whip x 816-912; id 38); `Puffball` at x 944, y 304 (`period` 4, `cloud` 1, `phase` 0; cloud x 940-964 with margin; id 36); a 144 px pit at x 1024-1168 with a `FallingPlatform` `skin=log` at x 1088, y 320 (id 37). The floor collision rectangle (id 3) is split (x 0-1024, new id 39 x 1168-1280), the three floor tile rows lose columns 64-72, with edge tiles at columns 63 and 73. `nextobjectid` 40. No hints (forest-1 has none, D33).
@@ -1548,6 +1554,8 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 
 ## D68. forest-1 grows a guard room: a RedMob in a low tunnel under a spore cloud, and a roof route with a refill (#104, 2026-11-15)
+
+*Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): the guard's whip wind-up follows the longer-warnings assist.*
 
 - **Status:** Implemented by [#104](https://github.com/jlogicgames/edgard_in_kimeria/issues/104) (part of [#103](https://github.com/jlogicgames/edgard_in_kimeria/issues/103)); stacks on D67 (#187, PR #334). Revised twice after review (see "Finding"). Automated tests, then the author's play-through of 2026-11-17: the author played the whole game on desktop, confirmed that everything is clearly visible and accepted the room as it is, without a separate answer to the questions below. There is still no novice playtest (#129-#131).
 - **Placement (author decision, 2026-11-15):** `forest-1` gets a third room, `forest-1-guard` (x 2112-2880, 768 px), appended after `forest-1-route`. Room 2's checkpoint became a `RoomExit` (2048, 112, 48 x 32, the old checkpoint's x, so room 2's measured times did not move) and the level `Checkpoint` (id 7) moved to the end of room 3, on the floor at (2800, 288). `forest-1.tmx` is 180 x 23 tiles (2880 x 368 px); the level-wide `Deadline` was widened from 3872 to 4640 px so that it still spans the map. The threat is a RedMob, the enemy already met in room 1 (D58). No hints, no hazards beyond the one trap, no new art, no production code change.
@@ -2872,7 +2880,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   the hive, the thorn root and tuft ([#446](https://github.com/jlogicgames/edgard_in_kimeria/issues/446): `thorn_spring`, accepted by the author 2026-11-28, [#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)), the exploding stump and root and the bomb; none needed for the thorn vine (D46) and for a pit's warning (static
   geometry, D3). Gaps, one issue each: the falling branch's landing [#443](https://github.com/jlogicgames/edgard_in_kimeria/issues/443) (delivered: `branch_impact`, [D155](#d155-the-falling-branch-lands-with-chips-leaves-dust-and-a-rustle-and-no-shake-443-2026-11-28)); the falling platform and its log and
   branch skins [#444](https://github.com/jlogicgames/edgard_in_kimeria/issues/444) (delivered: `platform_crack` and splinters; accepted by the author 2026-11-28, [#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)); the puffball and the honey fungi [#445](https://github.com/jlogicgames/edgard_in_kimeria/issues/445) (delivered: `spore_puff`, and `puffball_burst` for the puffball since D125; accepted by the author 2026-11-28, [#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)); the thorn root and tuft [#446](https://github.com/jlogicgames/edgard_in_kimeria/issues/446) (done); the RedMob's and
-  the boss's strikes [#447](https://github.com/jlogicgames/edgard_in_kimeria/issues/447) (delivered: `whip_crack`, `boss_sweep` and `boss_sweep_counter` play once per strike, hit or miss; accepted by the author 2026-11-28, [#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)); whether blasts shake [#448](https://github.com/jlogicgames/edgard_in_kimeria/issues/448) (decided: [D156](#d156-every-blast-the-hero-survives-shakes-the-camera-at-any-distance-448-2026-11-28-amends-d93-d136)). Enemy warnings (notice beats, wind-ups under the assist) are
+  the boss's strikes [#447](https://github.com/jlogicgames/edgard_in_kimeria/issues/447) (delivered: `whip_crack`, `boss_sweep` and `boss_sweep_counter` play once per strike, hit or miss; accepted by the author 2026-11-28, [#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)); whether blasts shake [#448](https://github.com/jlogicgames/edgard_in_kimeria/issues/448) (decided: [D156](#d156-every-blast-the-hero-survives-shakes-the-camera-at-any-distance-448-2026-11-28-amends-d93-d136)). Enemy warnings (notice beats; the wind-ups under the assist are
+  decided, [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)) are
   [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240). The table: STYLE_SYSTEM.md, "Known gaps"; the trap cards' "Art and sound" rows in TRAPS.md.
 - **Gate:** `TrapCatalogTest.everyTrapCardStatesTheConsequenceOfItsAct` (`:core:test`): the card of every catalogue trap
   holds exactly one `Consequence (D93):` statement, and it is one of three forms: sound names in backticks, each a file in
@@ -5233,6 +5242,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D157. The forest boss gains rocks, roots, a blow and poise (#625, amends D13, 2026-11-28)
 
+*Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): with the longer-warnings assist the sweep's wind-up, and so its poise window, and the counter warning are longer.*
+
 - **To be amended by
   [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
   ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the boss's warnings
@@ -6009,6 +6020,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D169. The sword hurts only after a 0.2 s wind-up, in a 0.5 s swing ([#729](https://github.com/jlogicgames/edgard_in_kimeria/issues/729), 2026-11-30, amends D10, D13, D102, D151, D168)
 
+*Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): the sweep and counter times below are the default ones; the assist lengthens them.*
+
 - **Status:** The timing is decided by the author, 2026-11-30, playing the build with the new hero: the wind-up is plainly
   seen, yet an enemy died from its first frame. The wind-up takes 0.2 s ("seen, and the hero does not feel unresponsive"),
   the blade hurts only after it, and the whole swing takes about 0.5 s ("fast and arcade-like"). Everything under "What follows"
@@ -6092,9 +6105,9 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Status:** Decided by the author, 2026-11-24 (the halving, monsters included) and 2026-11-30 (the wolf's tells);
   not yet built ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)). Until that lands, the values of
   D7, D11, D102, D115 and D157 are the ones in the build.
-- **Decision:** every warning that the assist lengthens is halved, and today's default becomes the assist value, so
-  the "Longer trap warnings" multiplier goes from 1.5 to 2. This covers trap warnings and monsters' lethal wind-ups.
-  The default of 0.4 s is to be tuned in play, possibly lower.
+- **Decision:** every warning in the table below is halved, and today's default becomes the assist value, so for them
+  the "Longer warnings" multiplier goes from 1.5 to 2. This covers trap warnings and monsters' lethal wind-ups,
+  with the exceptions below. The default of 0.4 s is to be tuned in play, possibly lower.
 
 | `TrapWarnings` constant | Current build: default / assist | Decided: default / assist |
 | --- | --- | --- |
@@ -6108,6 +6121,56 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Exception:** the wolf's `WOLF_READ_SECONDS` 0.25 s, `WOLF_POUNCE_SECONDS` 0.25 s and `WOLF_FLINCH_SECONDS` 0.1 s
   stay unchanged. The assist turns those moves off instead of lengthening them (D158). `WOLF_LEAP_SECONDS` is movement
   and is not scaled, as before.
+- **Exception (the author, 2026-11-30):** the RedMob's whip, the boss's sweep wind-up and the boss's counter warning are
+  not halved: they keep their base 0.4, 0.311 and 1.15 s and the 1.5 assist multiplier when the warnings of the table
+  move to 2
+  ([D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)).
 - **Why:** the author's review (2026-11-24): the warning before a trap acts is too long (#300 had already noted that
   shorter was the direction).
 - **Tracked in:** [#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)
+
+## D171. The RedMob's whip and the boss's sweep and counter warning follow the longer-warnings assist ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240), 2026-11-30, amends D13, D58, D68, D157, D169, D170)
+
+- **Status:** Decided by the author, 2026-11-30, and built. Automated tests only (`EnemyWindupAssistTest`); not checked in
+  the running game ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)).
+- **Decision:** three enemy wind-ups take their length from `TrapWarnings`, 1.5 times longer with the assist. Their base
+  lengths are unchanged.
+
+| Wind-up | Default | Assist | Unchanged after it |
+| --- | --- | --- | --- |
+| `RedMob` whip (`WINDUP_TIME`) | 0.4 s | 0.6 s | strike 0.2 s, recovery 0.2 s |
+| Boss sweep (`Boss.NORMAL_WINDUP`) | 0.311 s | 0.467 s | strike 0.156 s, recovery pose 0.156 s, recovery 0.3 s |
+| Boss counter warning (`Boss.WARNING_DURATION`) | 1.15 s | 1.725 s | recoil 0.2 s before it; strike 0.133 s, recovery 0.3 s |
+
+- **Sampled once (D7)**, when the wind-up starts: a setting change, a repeated contact or a rejected hit does not rescale
+  a running warning.
+- **Frames and sounds:** the wind-up poses are stretched evenly (each of the two takes half), and the strike frame,
+  `whip_crack`, `boss_sweep` and `boss_sweep_counter` follow the new strike time. The whip's drawn frame now comes from the
+  attack's own clock, so the strike frame is drawn on the update that first harms; before, it was drawn one update early.
+  `boss_sweep_counter` now plays on the update that starts the counter: before, a counter that killed on its first frame
+  was silent, against D93.
+- **The sweep's poise (D157) moves with the poses:** it still starts at the second (crouch) pose and ends with the damaging
+  frame, so 0.1556-0.4667 s by default and 0.2333-0.6222 s with the assist. It is longer with the assist by half the added
+  wind-up, 0.078 s. In D169's terms (arithmetic from these times, not measured in play), with the assist a swing pressed up
+  to about 0.03 s into the sweep still lands in the open first pose, and one pressed up to about 0.27 s lands in the poise
+  before the axe (default: about 0.05 s before the sweep, and 0.11 s into it).
+- **Counter:** damage starts 1.925 s after an interruption with the assist (1.35 s by default).
+- **Not scaled:** damaging frames, recovery, the boss's recoil, movement and cooldowns. The notice rules of D100 are not
+  touched.
+- **Strings (approved by the author, 2026-11-30):** the option reads "Longer warnings" and the About rules end
+  "Accessibility extends warnings.", since the assist covers monsters too; all five catalogs changed, the keys did not.
+  The uk, be, de and pl texts are not yet reviewed by native speakers
+  ([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)).
+- **Replaces:** "enemy wind-ups are not scaled by the longer-warnings assist" (D58; D68's "unchanged, not scaled").
+- **Excluded from the halving (the author, 2026-11-30; amends
+  [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)):**
+  these three keep their base lengths and the 1.5 assist multiplier when the other warnings move to 2
+  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), not yet built). Today one multiplier serves all
+  warnings, so that change must keep 1.5 for these three.
+- **Tests:** new `EnemyWindupAssistTest` (each wind-up with and without the assist at 30, 60 and 120 updates a second, the
+  strike and recovery lengths, the poses and sounds, the single sampling at the warning's start, a poised hit that does
+  not rescale the sweep, a counter that kills on its first frame and is heard once, a silent abandoned warning, and a
+  hero who gets away with real input). No existing test was changed or weakened.
+- **Not verified:** whether the longer wind-ups are visibly and audibly longer in the running game, on desktop and web
+  (the open running-game box of [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)), their feel, and a
+  human fight with the assist.

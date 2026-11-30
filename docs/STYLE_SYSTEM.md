@@ -134,8 +134,7 @@ The full list with links: [.agents/skills/README.md](../.agents/skills/README.md
 
 Each has an open issue whose checklist includes updating this page.
 
-- Enemy warnings: the YellowMob and the bat have no notice or wind-up beat, and the RedMob's and the boss's wind-ups
-  ignore the assist ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)).
+- Enemy warnings: the YellowMob and the bat have no notice or wind-up beat ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)).
 - The playtest changes are not yet checked in the running game: sizes, trap read distance, impact feedback, and that no
   effect hides a neighbouring warning ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
 - The uk, pl, de and be glossary forms are not yet reviewed by native speakers

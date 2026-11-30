@@ -9,7 +9,9 @@ until the planned gameplay mechanics have been added and are tracked only in
 [D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
 decided, not yet built):** the special warnings go from rocks 1.0 s, roots 0.7 s and blow 0.9 s to 0.5 s, 0.35 s and
 0.45 s; today's values become the assist (multiplier 2 instead of 1.5). The values below describe the current build.
-The orange counter warning (1.15 s) is not a `TrapWarnings` value and does not change.
+The sweep's wind-up (0.311 s) and the orange counter warning (1.15 s) follow the assist since
+[D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)
+and are excluded from the halving: they keep these base lengths and the 1.5 multiplier.
 
 Current MVP order: `forest-1` (seven rooms: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-2`
 is the **last** level. After the boss's death, automatic exit and the healer guide dialogue, the
@@ -43,7 +45,7 @@ The author's **7th row** is row 6 here (normal); **3rd row** is row 2 (counter).
 
 There is no separate getting-up animation, dedicated counter charge, or aftermath pose.
 Wake switches throne → walk. After the recoil/white reaction and the existing bounce cue,
-the counter shows both preparation poses from row 2 (0.575 s each), then both strike poses
+the counter shows both preparation poses from row 2 (0.575 s each, 0.8625 s with the assist), then both strike poses
 (approximately 0.0667 s each), then holds its extended-axe final pose during recovery (0.3 s). Orange colour
 remains throughout this uninterruptible sequence; the warning pulses. Normal attacks keep
 row 6 and ordinary recovery returns to row 5. The two attack sequences never share frames.
@@ -60,19 +62,19 @@ column 1 (blow).
 | Fireball damage with or without elixir / hits required | 2 / 6 landed fireballs |
 | Pursuit speed | 65 px/s; the player runs at 129 px/s (D166) |
 | Wake threshold | 160 px horizontal body-centre distance, with vertical body overlap |
-| Normal duration | approximately 0.6222 s |
+| Normal duration | approximately 0.6222 s (0.7778 s with the assist, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)) |
 | Hero's swing ([D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)) | 0.5 s; the blade hurts from 0.2 s |
-| Normal wind-up / damaging / recovery art | 0–0.3111 / 0.3111–0.4667 / 0.4667–0.6222 s |
+| Normal wind-up / damaging / recovery art | 0–0.3111 / 0.3111–0.4667 / 0.4667–0.6222 s; with the assist 0–0.4667 / 0.4667–0.6222 / 0.6222–0.7778 s (each wind-up pose half of it) |
 | Recovery before pursuit | 0.3 s |
 | Special attack ready (D157) | 3.0 s after the wake and after the last special ended |
 | Choice of the special | rocks: hero on a platform or more than 160 px away; blow: at most 48 px; roots: between |
-| Poise (a hit lands once, no interruption) | sweep 0.1556-0.4667 s; every special, wind-up included |
+| Poise (a hit lands once, no interruption) | sweep 0.1556-0.4667 s (0.2333-0.6222 s with the assist); every special, wind-up included |
 | Special warnings (`TrapWarnings`, 1.5x with the assist) | rocks 1.0 s each; roots 0.7 s; blow 0.9 s |
-| After interruption: recoil → warning → counter → recovery | 0.2 → 1.15 → 0.1333 → 0.3 s |
-| Counter escape allowance | 1.35 s from interruption before damage starts |
+| After interruption: recoil → warning → counter → recovery | 0.2 → 1.15 (1.725 with the assist) → 0.1333 → 0.3 s |
+| Counter escape allowance | 1.35 s from interruption before damage starts; 1.925 s with the assist |
 | Death presentation | 0.8 s, then automatic exit at 129 px/s (D166) |
 | Completed attack shake | 0.18 s; at most 1.25 world pixels, decaying |
-| Strike sounds (#447, D93) | `boss_sweep` at the start of the normal sweep's damaging frame (0.3111 s), `boss_sweep_counter` at the start of the counter strike; one cue per strike, hit or miss; none when the wind-up is cancelled or after `abandonAttack` |
+| Strike sounds (#447, D93) | `boss_sweep` at the start of the normal sweep's damaging frame (0.3111 s, 0.4667 s with the assist), `boss_sweep_counter` at the start of the counter strike; one cue per strike, hit or miss; none when the wind-up is cancelled or after `abandonAttack` |
 
 The original balance used a 20 s mastered-room target. After considering 40 s in
 D18, the author selected about 20 s mastered / 60 s first learning as an ordinary-room
@@ -94,7 +96,7 @@ The boss starts a normal attack when its future axe box overlaps the hero. Facin
 position stay locked through normal attack, recoil, warning and counter; there is no
 tracking lunge. Retreating and jumping are both available after sword recovery. A hit that
 interrupts leaves at most 0.3 s of the hero's swing (the blade is out only from 0.2 s of its
-0.5 s), so at least 1.05 s remain before the counter can damage. The orange HURT, WARNING, COUNTER and
+0.5 s), so at least 1.05 s remain before the counter can damage (1.625 s with the assist). The orange HURT, WARNING, COUNTER and
 COUNTER_RECOVERY states are invulnerable to sword and fireball damage. Rejected hits do
 not change energy, feedback, state or timer. After counter recovery, the boss becomes
 vulnerable again and each new ordinary attack can be interrupted.
@@ -110,7 +112,10 @@ Since [D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05
 the sword touches the boss only after its wind-up, so the hero presses 0.2 s ahead of the hit. To interrupt a sweep he must
 press about 0.05 s or more before it begins (from a little farther than the axe reaches, while the boss still walks); pressed in
 its first 0.11 s the hit lands in the poise and the axe still comes; pressed later, the axe lands while the blade is still
-winding up. A swing still winding up when a protection ends has touched nothing, so its strike counts.
+winding up. With the assist
+([D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)) the same
+limits are about 0.03 s and 0.27 s after the sweep begins. A swing still winding up when a protection ends has touched
+nothing, so its strike counts.
 
 Sword swings and landed fireballs reduce energy. A sword swing can hit this boss once;
 each fireball removes exactly 2 energy, including with the elixir active. Six landed
@@ -187,8 +192,9 @@ with the assist. The boss stands still and keeps facing the way it did until the
 
 ### Poise: when a hit does not interrupt
 
-- Sweep: from the crouch pose to the end of the damaging frame, **0.1556 to 0.4667 s** of the attack. The first pose and the
-  recovery after the strike stay interruptible, as do walking and idle.
+- Sweep: from the crouch pose to the end of the damaging frame, **0.1556 to 0.4667 s** of the attack (0.2333 to 0.6222 s
+  with the assist, which stretches the two wind-up poses evenly). The first pose and the recovery after the strike stay
+  interruptible, as do walking and idle.
 - Specials: the whole attack, wind-up included.
 - A hit landed in a poise window takes its energy and shows its blood and sound, but causes no recoil and no counter. Only
   **one** such hit counts per attack; later ones are rejected like hits on the orange boss. The attack goes on, so a swing

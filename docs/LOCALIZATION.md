@@ -101,8 +101,8 @@ the render loop.
 | `CLIMB`, `CLIMB_DOWN` | Ladder hint verbs inside a map `controls` hint zone (D33), shown after the Up/Down input: take hold and climb up, or step onto a ladder from its top edge. |
 | `ABOUT_RULES`, `ABOUT_RULES_CARRY` | One-hit death, unlimited room retries, provisional pickup rollback and retained secured pickups; one carried object, the sword stays usable, a throw costs no fireball. |
 | `SOUND_LABEL`, `MUSIC_LABEL` | The two Options audio switches (D141, #494), shown as `<label>: On/Off`: sound effects, and the menu and story tracks. Label register (TEXT_STYLE.md): a noun. The de, pl, uk and be texts are drafts. |
-| `ASSIST` | The Options entry and the title of the accessibility menu (renamed from Assist, #533, D116); it holds the longer trap warnings, screen shake and instant text. Glossary row: TEXT_STYLE.md, section 4. |
-| `LONGER_TRAP_WARNINGS` | The assist option extends trap warnings; it does not grant invulnerability. |
+| `ASSIST` | The Options entry and the title of the accessibility menu (renamed from Assist, #533, D116); it holds the longer warnings, screen shake and instant text. Glossary row: TEXT_STYLE.md, section 4. |
+| `LONGER_TRAP_WARNINGS` | The assist option extends the warnings of traps and monsters (D171), so the text names neither; it does not grant invulnerability. The key keeps its older name. The de, pl, uk and be texts are drafts. |
 | `INSTANT_TEXT` | The assist option that shows dialogue lines whole instead of letter by letter (#342); shown as `<label>: On/Off` in the 440 px Accessibility menu, checked in `LocalizationLayoutTest`. Label register (TEXT_STYLE.md): noun phrase, no hint text. The de, pl, uk and be texts are drafts. |
 | `SCREEN_SHAKE` | The assist option for camera shake (boss feedback and the lever-driven wall); shown as `<label>: On/Off` in the 440 px Accessibility menu (D62), checked in `LocalizationLayoutTest`. The de, pl, uk and be texts are drafts. |
 

@@ -12,7 +12,8 @@ author acceptance must not be read as evidence for a later map layout.
 
 **Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
 [D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
-decided, not yet built):** trap and monster warnings are halved, and today's values become the longer-warnings assist.
+decided, not yet built):** trap and monster warnings are halved, and today's values become the longer-warnings assist
+(except the RedMob's whip and the boss's sweep and counter warning, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)).
 The warning lengths and measured times below describe the current build.
 
 The Forest levels are the tutorial `forest-0`, then `forest-1`, then the boss level `forest-2`
@@ -1234,7 +1235,7 @@ Floor: the `Collisions` rectangle id 3 is x 0-1024, the new id 39 is x 1168-1280
 
 ### The enemy (author change to the plan)
 
-The author asked for an enemy in the trap stretch instead of keeping the RedMob alone. Only the **RedMob** is both implemented and already met in forest-1 (the first RedMob at x 192-512), so the new one is a second **RedMob** (YellowMob and Bat are not in forest-0 or forest-1). Telegraph (D7): the raised arm of the whip, 0.4 s of wind-up before a 0.2 s strike; enemy wind-ups are not scaled by the longer-warnings assist (that setting is `TrapWarnings`, traps only). Beaten by a sword hit or a stomp; **no ammunition** (D26); the route is blocked by it at floor level, so it is faced, not bypassed. It wakes only when the hero's centre is in its small range (x 832-896), so a hero waiting for the puffball is never chased. It sits **between** the tuft zone (ends x 792, 24 px clear of the mob's worst reach at x 816) and the puffball cloud (starts x 940, 28 px clear of reach at x 912), so the player faces one thing at a time; `Forest1TrapsTest` asserts those clearances and that the mob stays inside its reach. Expected cost: about 1 s (a sword hit or a stomp on the walk); a death at it replays about 8 s.
+The author asked for an enemy in the trap stretch instead of keeping the RedMob alone. Only the **RedMob** is both implemented and already met in forest-1 (the first RedMob at x 192-512), so the new one is a second **RedMob** (YellowMob and Bat are not in forest-0 or forest-1). Telegraph (D7): the raised arm of the whip, 0.4 s of wind-up before a 0.2 s strike; 0.6 s of wind-up with the longer-warnings assist ([D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)). Beaten by a sword hit or a stomp; **no ammunition** (D26); the route is blocked by it at floor level, so it is faced, not bypassed. It wakes only when the hero's centre is in its small range (x 832-896), so a hero waiting for the puffball is never chased. It sits **between** the tuft zone (ends x 792, 24 px clear of the mob's worst reach at x 816) and the puffball cloud (starts x 940, 28 px clear of reach at x 912), so the player faces one thing at a time; `Forest1TrapsTest` asserts those clearances and that the mob stays inside its reach. Expected cost: about 1 s (a sword hit or a stomp on the walk); a death at it replays about 8 s.
 
 ### Per trap
 

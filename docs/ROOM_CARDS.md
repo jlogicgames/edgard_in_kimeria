@@ -29,7 +29,8 @@ cannot judge (whether a develop really changes the answer) is the reviewer's and
 
 **Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
 [D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
-decided, not yet built):** trap and monster warnings are halved. The times, beat times, retry costs and pockets in the
+decided, not yet built):** trap and monster warnings are halved
+(except the RedMob's whip and the boss's sweep and counter warning, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)). The times, beat times, retry costs and pockets in the
 cards are measured with the current warnings and are re-measured when the change is built.
 
 ## Card format

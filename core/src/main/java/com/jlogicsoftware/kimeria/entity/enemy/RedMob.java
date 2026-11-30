@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
+import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 
 /** Port of Dart's {@code RedMob}: like {@link YellowMob} but attacks in melee range instead of just charging. */
@@ -17,7 +18,8 @@ public class RedMob extends FallenEnemy<RedMob.State> {
     /** The body's crumble chips, its live palette (D117): wine tunic, scarlet lights, its folds and the bone whip. */
     private static final float[][] CHIPS = {{.424f, 0, .078f}, {.973f, .016f, .251f}, {.227f, 0, .063f}, {.722f, .659f, .596f}};
     // The attack animation has 4 frames of STEP_TIME * 2 each: two wind-up frames (raised arm),
-    // one strike frame (whip out) and one recovery frame. Only the strike frame is dangerous.
+    // one strike frame (whip out) and one recovery frame. Only the strike frame is dangerous. The times below are the
+    // attack's base timeline: the longer-warnings assist plays the wind-up slower, the rest keeps its length (D171).
     private static final float ATTACK_FRAME_TIME = STEP_TIME * 2;
     private static final float WINDUP_TIME = ATTACK_FRAME_TIME * 2;
     private static final float ATTACK_TIME = ATTACK_FRAME_TIME * 4;
@@ -27,6 +29,8 @@ public class RedMob extends FallenEnemy<RedMob.State> {
     private float targetDirection = -1;
     private boolean isAttacking = false, whipHeard;
     private float attackElapsed = 0f;
+    /** The wind-up of the attack under way, sampled once at its start (D7): longer with the assist. */
+    private float windup = WINDUP_TIME;
 
     public RedMob(Assets assets, GameContext game, float x, float y, float w, float h,
                   float offNeg, float offPos) {
@@ -53,7 +57,7 @@ public class RedMob extends FallenEnemy<RedMob.State> {
     public void updateEnemy(float dt) {
         if (isAttacking) {
             attackElapsed += dt;
-            if (attackElapsed >= ATTACK_TIME) {
+            if (attackTime() >= ATTACK_TIME) {
                 isAttacking = false;
                 setState(State.IDLE);
             }
@@ -98,7 +102,20 @@ public class RedMob extends FallenEnemy<RedMob.State> {
 
     @Override
     public boolean isAttackActive() {
-        return isAttacking && attackElapsed >= WINDUP_TIME && attackElapsed < WINDUP_TIME + ATTACK_FRAME_TIME;
+        float t = attackTime();
+        return isAttacking && t >= WINDUP_TIME && t < WINDUP_TIME + ATTACK_FRAME_TIME;
+    }
+
+    /** The attack's place on its base timeline: the sampled wind-up is spread evenly over the base one, then second for second. */
+    private float attackTime() {
+        return attackElapsed < windup ? attackElapsed / (windup / WINDUP_TIME) : attackElapsed - (windup - WINDUP_TIME);
+    }
+
+    /** The whip's frames follow the attack's own clock, so a longer wind-up is drawn longer and the strike frame is the harmful one. */
+    @Override
+    protected void tickAnimation(float dt) {
+        if (isAttacking) stateTime = attackTime();
+        else super.tickAnimation(dt);
     }
 
     private void updateState() {
@@ -112,6 +129,8 @@ public class RedMob extends FallenEnemy<RedMob.State> {
         if (isAttacking || player.isGotHit()) return;
         isAttacking = true;
         attackElapsed = 0f;
+        TrapWarnings warnings = game.trapWarnings();
+        windup = warnings != null ? warnings.duration(WINDUP_TIME) : WINDUP_TIME;
         whipHeard = false;
         setState(State.ATTACK);
     }

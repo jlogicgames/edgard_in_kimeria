@@ -111,7 +111,7 @@ For the existing forest boss preserve, unless the request revises the design:
   sequence is invulnerable to sword and fireball damage; rejected hits produce no
   landed-hit feedback or timer changes. Register a rejected sword overlap for that
   swing, and consume a contacting fireball once.
-- **Poise (D157):** from the sweep's crouch to the end of its strike (0.1556-0.4667 s)
+- **Poise (D157):** from the sweep's crouch to the end of its strike (0.1556-0.4667 s; 0.2333-0.6222 s with the assist, D171)
   and through every special (rocks, roots, blow) a hit takes its energy but causes no
   recoil or counter; one such hit per attack, later ones are rejected
   (`Boss.rejectsHits`). Do not "fix" it into an interruption.
