@@ -137,6 +137,21 @@ class KimeriaGamePauseOnLeaveTest {
     /** The level is ready, as {@code render()} does it when the loading delay runs out. */
     private void finishLoading() throws Exception { call("loadLevel"); call("beginLevelPlay"); }
 
+    @Test void everyLevelStartsOnTheHeroWithoutAPan() throws Exception {
+        for (int i = 0; i < KimeriaGame.levelNames().size(); i++) {
+            load(i, false);
+            ((Vector2) get("cameraTarget")).set(-4000, -4000); // previous level or menu
+            finishLoading();
+            Vector2 expected = player().roomCameraTarget();
+            for (int frame = 0; frame < 30; frame++) {
+                assertEquals(expected.x, ((Vector2) get("cameraTarget")).x, 0.01f, "level " + i + " frame " + frame);
+                assertEquals(expected.y, ((Vector2) get("cameraTarget")).y, 0.01f, "level " + i + " frame " + frame);
+                assertFalse((boolean) get("cameraPanning"));
+                frame();
+            }
+        }
+    }
+
     private void startPlaying() throws Exception {
         load(LEVEL, false);
         finishLoading();
