@@ -154,9 +154,17 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
         if (anim == null) return;
         TextureRegion frame = anim.getKeyFrame(stateTime);
         float drawY = position.y - SURFACE_ROW;
-        float w = facingRight ? size.x : -size.x;
-        float x = facingRight ? position.x : position.x + size.x;
-        batch.draw(frame, x, drawY, w, VISUAL_HEIGHT);
+        // The 64 px tutorial platform repeats the 32 px frame, keeping its pixels square.
+        if (size.x == TILE_SIZE * 2) {
+            float w = facingRight ? TILE_SIZE : -TILE_SIZE;
+            float x = facingRight ? position.x : position.x + size.x;
+            batch.draw(frame, x, drawY, w, VISUAL_HEIGHT);
+            batch.draw(frame, x + w, drawY, w, VISUAL_HEIGHT);
+        } else {
+            float w = facingRight ? size.x : -size.x;
+            float x = facingRight ? position.x : position.x + size.x;
+            batch.draw(frame, x, drawY, w, VISUAL_HEIGHT);
+        }
     }
 
     @Override

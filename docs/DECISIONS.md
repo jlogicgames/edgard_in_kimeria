@@ -1112,6 +1112,8 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 - **Length:** 528 px (was 1280): entrance, the stone 224 px from it (lead for its hint), the near lip 64 px beyond the stone, the 96 px chasm, 80 px of far floor with the exit. The last room and the `Checkpoint` moved 752 px left. Mastered route about 4.8 s.
 - **Not verified:** no novice playtest (#129-#131); the visuals (overhang and chasm tile art, the lever sprite at the far lip, the stone's flight and its return) were seen only in the author's desktop and web play-through of 2026-11-05, with no remarks; route, throw window, jump limits, miss, retry and hint coverage are measured headlessly (`StoneLessonTest`).
 
+- **Update ([#714](https://github.com/jlogicgames/edgard_in_kimeria/issues/714)):** the stone room has a 112 px chasm and a 64 px platform parked on the near floor. The stone uses the same 220/110 px/s throw as other carryables and visibly reaches the far lever. The lever's `throwReach` stays 8 px. The current geometry and scripted measurements are in [ROOMS.md](ROOMS.md).
+
 ## D40. The tutorial traps lesson rule
 
 - **Status:** Accepted, 2026-11-05 ([#200](https://github.com/jlogicgames/edgard_in_kimeria/issues/200)); sixth and last lesson room of D33, after D34-D39.
@@ -5813,8 +5815,6 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   worst retry of `forest-1-climb`, 7.05 s (6.65 before D166).
 - **Known and left as they are, for the author** (found while re-tuning or in the review of 9289fd96; no gate fails; each is
   tracked in the issue its line names, under [#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)):
-  - `forest-0-stone`: a coyote jump off the parked platform's far end still crosses the chasm. The old body could too (321 of
-    3416 sampled tries; now 228) (#705, [#714](https://github.com/jlogicgames/edgard_in_kimeria/issues/714)).
   - Resolved by D167 ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704)): a standing jump from a one-way or
     moving platform under a passage lower than about 52 px snapped back to the platform (the 24 px catch-up margin against the
     28 px body).

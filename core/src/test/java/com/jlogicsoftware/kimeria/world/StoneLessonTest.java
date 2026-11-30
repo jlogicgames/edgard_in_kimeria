@@ -97,12 +97,12 @@ class StoneLessonTest {
         pressed.clear();
     }
 
-    private static final float ROOM_X = 3584, LIP = 4240, FAR = 4352, PLATFORM_END = 4320, ROOM_RIGHT = 4432;
-    /** The exploding stump (D48): x 4112-4128 on the near floor; its blast square is x 4088-4152. */
-    private static final float STUMP_X = 4112, THROW_ZONE_END = 3898, STUMP_ZONE_END = 4200;
+    private static final float ROOM_X = 3584, LIP = 4224, FAR = 4336, PLATFORM_END = 4272, ROOM_RIGHT = 4432;
+    /** The exploding stump (D48): x 4107-4123 on the near floor; its blast square is x 4083-4147. */
+    private static final float STUMP_X = 4107, THROW_ZONE_END = 3898, STUMP_ZONE_END = 4184;
     private static final float STONE_X = 3904, STONE_Y = 292;
     /** The route throws with the body's right edge here, standing on the parked platform. */
-    private static final float THROW_FROM = 4268;
+    private static final float THROW_FROM = 4224;
 
     /** A level whose hero stands in the stone room (index 4) at its safe entrance. */
     private Level freshRoom() {
@@ -246,6 +246,11 @@ class StoneLessonTest {
     /** Stands on the running platform until it touches the far lip, then walks off. */
     private int rideAcross(Level level) {
         int frames = 0;
+        while (level.player.currentEscalator() != platform(level)) {
+            held.clear(); held.add(Input.Keys.D); frame(level);
+            assertTrue(alive(level), "died while boarding at " + level.player.position);
+            assertTrue(++frames < 60 * 10, "could not board the platform");
+        }
         while (platform(level).getX() < PLATFORM_END - 1) {
             held.clear(); frame(level);
             assertTrue(alive(level), "died while riding at " + level.player.position);
@@ -303,7 +308,7 @@ class StoneLessonTest {
         assertEquals(1, level.escalators.size());
         assertFalse(platform(level).isVertical, "The platform crosses the chasm sideways");
         assertFalse(platform(level).isRunning(), "and starts stopped");
-        assertEquals(LIP, platform(level).getX(), .01f);
+        assertEquals(LIP - 64, platform(level).getX(), .01f);
         assertEquals(304, platform(level).getY(), .01f);
         assertTrue(level.ladders.isEmpty()); assertTrue(level.fallingPlatforms.isEmpty());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>));
@@ -317,8 +322,8 @@ class StoneLessonTest {
     }
 
     @Test void theLeverIsOutOfWalkingReachAndNeitherJumpingNorTheParkedOrStoppedPlatformCrossesTheChasm() {
-        for (float stop : new float[]{LIP, LIP + 16, LIP + 32, LIP + 48, LIP + 64, PLATFORM_END}) {
-            for (float x = LIP - 52; x <= (stop == LIP ? LIP + 32 - 4 : LIP + 4); x += 6) {
+        for (float stop : new float[]{LIP - 64, LIP - 48, LIP - 32, LIP - 16, LIP, LIP + 16, PLATFORM_END}) {
+            for (float x = LIP - 52; x <= (stop == LIP - 64 ? LIP - 4 : LIP + 4); x += 6) {
                 Level level = freshRoom();
                 parkPlatformAt(level, stop, false);
                 level.player.position.set(x - HeroBody.LEFT, 256);
@@ -338,12 +343,12 @@ class StoneLessonTest {
 
     /**
      * D166: the longest jump runs off the near lip and jumps late, inside the coyote time. With the platform out of the way, no jump
-     * frame from any run-up carries the hero over the chasm, at any frame rate the game steps at. (A leap from the end of the parked
-     * platform is a separate, older way over: #705.)
+     * frame from any run-up carries the hero over the chasm, at any frame rate the game steps at.
      */
     @Test void noRunningOrCoyoteJumpFromTheNearFloorCrossesTheChasm() {
         for (float step : new float[]{STEP, 1f / 30f, 1f / 144f, .05f}) for (float x = LIP - 80; x <= LIP; x += 4) {
             for (float jumpAt = 0; jumpAt <= 1f; jumpAt += step) {
+                held.clear(); pressed.clear();
                 Level level = freshRoom();
                 level.escalators.clear();
                 place(level, x);
@@ -359,6 +364,30 @@ class StoneLessonTest {
         }
     }
 
+    @Test void noCoyoteJumpFromTheParkedPlatformReachesTheFarBank() {
+        for (float step : new float[]{.05f, 1f / 30f, STEP, 1f / 144f})
+            for (float start = LIP - 64; start <= LIP; start += 8)
+                for (float jumpAt = 0; jumpAt <= 1.2f; jumpAt += step) {
+                    // The parked platform is entirely inside the floor at the same height: a hero on it is supported
+                    // by the floor, so every take-off at its exposed right edge is a floor take-off.
+                    held.clear(); pressed.clear();
+                    Level level = freshRoom(); place(level, start);
+                    assertFalse(platform(level).isRunning());
+                    assertEquals(LIP, platform(level).getX() + platform(level).getWidth(), .01f);
+                    assertEquals(304, platform(level).getY(), .01f);
+                    assertTrue(level.player.isOnGround(), "start must be supported");
+                    assertNull(level.player.currentEscalator(), "the floor supports the hero over the parked platform");
+                    boolean jumped = false;
+                    for (float t = 0; t < 2.5f && alive(level); t += step) {
+                        held.clear(); held.add(Input.Keys.D);
+                        if (!jumped && t >= jumpAt) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; }
+                        level.update(step); pressed.clear();
+                        assertFalse(level.player.isOnGround() && bodyLeft(level) >= FAR && level.player.hitboxBounds().y + level.player.hitboxBounds().height <= 304.01f,
+                            "crossed from " + start + " at " + jumpAt + " step " + step);
+                    }
+                }
+    }
+
     /** The take-off window of a stranded hero (D166): from this much of his body still over the platform... */
     private static final float EDGE_OVERLAP = 8;
     /** ...to this many frames after the body has left it (inside the 0.25 s coyote time). */
@@ -370,18 +399,23 @@ class StoneLessonTest {
      * (the one-way catch-up puts him back on the platform, #705), and he stands there to try again.
      */
     @Test void aHeroStrandedOnAStoppedPlatformAlwaysReachesTheNearerLipByJumping() {
-        for (float stop = LIP; stop <= PLATFORM_END; stop += 8) for (float onPlatform : new float[]{stop + 2, stop + 32 - HeroBody.W}) {
-            boolean right = (FAR - (stop + 32)) < (stop - LIP);
+        for (float stop = LIP - 64; stop <= PLATFORM_END; stop += 8) for (float onPlatform : new float[]{stop + 2, stop + 64 - HeroBody.W}) {
+            boolean right = (FAR - (stop + 64)) < (stop - LIP);
             for (int leap = -(int) (EDGE_OVERLAP / (Player.MOVE_SPEED * STEP)); leap <= LATEST_LEAP_FRAMES; leap++) {
+                held.clear(); pressed.clear();
                 Level level = freshRoom();
                 parkPlatformAt(level, stop, false);
                 level.player.position.set(onPlatform - HeroBody.LEFT, 256);
                 settle(level, 20);
-                if (!alive(level)) continue;
+                boolean overGap = onPlatform >= LIP && onPlatform + HeroBody.W <= FAR;
+                if (overGap) {
+                    assertTrue(alive(level), "unsupported start at " + onPlatform + " platform " + stop);
+                    assertSame(platform(level), level.player.currentEscalator(), "not on the stopped platform at " + onPlatform);
+                } else if (!alive(level)) continue;
                 int left = -1;
                 boolean jumped = false;
                 for (int i = 0; i < 60 * 3 && alive(level); i++) {
-                    float overlap = right ? stop + 32 - bodyLeft(level) : bodyRight(level) - stop;
+                    float overlap = right ? stop + 64 - bodyLeft(level) : bodyRight(level) - stop;
                     if (left < 0 && overlap <= 0) left = i;
                     boolean now = !jumped && (leap < 0 ? overlap <= -leap * Player.MOVE_SPEED * STEP : left >= 0 && i >= left + leap);
                     held.clear(); held.add(right ? Input.Keys.D : Input.Keys.A);
@@ -422,7 +456,7 @@ class StoneLessonTest {
         assertFalse(hits.contains("."), "contiguous window: " + log);
     }
 
-    /** The 112 px chasm (D166): the lever's throw reach keeps the floor-edge throw working at every frame rate the game steps at. */
+    /** The 112 px chasm (#714): the lever's throw reach keeps the floor-edge throw working at every frame rate the game steps at. */
     @Test void aThrowFromTheFloorEdgeReachesTheLeverAtEveryFrameRate() {
         for (float step : new float[]{.05f, 1f / 30f, STEP, 1f / 120f, 1f / 144f}) {
             Level level = freshRoom();
@@ -431,6 +465,21 @@ class StoneLessonTest {
             for (float t = 0; t < 2f && !lever(level).isUp(); t += step) level.update(step);
             assertTrue(lever(level).isUp(), "step " + step);
         }
+    }
+
+    @Test void floorEdgeThrowVisiblyReachesTheLeverBeforeItReturnsHome() {
+        Level level = freshRoom();
+        giveStoneAt(level, LIP);
+        float step = 1f / 144f;
+        held.clear(); held.add(Input.Keys.L); pressed.add(Input.Keys.L);
+        level.update(step); pressed.clear(); held.clear();
+        float lastRight = stone(level).getX() + stone(level).getWidth();
+        for (float time = 0; time < 2 && !lever(level).isUp(); time += step) {
+            lastRight = stone(level).getX() + stone(level).getWidth();
+            level.update(step);
+        }
+        assertTrue(lever(level).isUp(), "floor-edge throw reaches the lever");
+        assertTrue(lastRight >= FAR - 12, "stone was still " + (FAR - lastRight) + " px from the lever");
     }
 
     /** The reach is the thrown object's only: the hero's hand still needs the lever itself. */
@@ -487,7 +536,7 @@ class StoneLessonTest {
         held.clear();
         assertTrue(level.player.position.y > 256 + 20 || level.touchesDeadline(level.player.hitboxBounds()), "fell into the chasm");
         level.resetCurrentRoom(new Player(assets, game, 0, 0));
-        assertFalse(platform(level).isRunning()); assertEquals(LIP, platform(level).getX(), .01f);
+        assertFalse(platform(level).isRunning()); assertEquals(LIP - 64, platform(level).getX(), .01f);
         assertFalse(lever(level).isUp());
         assertTrue(atHome(level)); assertTrue(stone(level).available());
         assertNull(level.player.carriedObject());
@@ -568,7 +617,7 @@ class StoneLessonTest {
         throwNow(level); waitForPlatform(level, true);
         assertTrue(atHome(level) || stone(level).available());
         settle(level, 70);                                           // the platform is out over the chasm
-        assertTrue(platform(level).getX() > LIP + 8, "platform left the hero behind: " + platform(level).getX());
+        assertTrue(platform(level).getX() + 64 > LIP + 8, "platform left the hero behind: " + platform(level).getX());
         for (int round = 0; round < 3; round++) {
             // walk back to the stone and take it again
             fetchStone(level);
@@ -585,10 +634,10 @@ class StoneLessonTest {
             fetchStone(level); walkRightTo(level, () -> bodyRight(level) >= LIP - 2); throwNow(level); waitForPlatform(level, true);
         }
         int f = 0;
-        while (platform(level).getX() > LIP + 1) { held.clear(); frame(level); assertTrue(++f < 60 * 10); }
+        while (platform(level).getX() + 64 > LIP + 1) { held.clear(); frame(level); assertTrue(++f < 60 * 10); }
         walkRightTo(level, () -> bodyRight(level) >= LIP + 14);
         // Anyone boarding late moves to the platform's far end while it crosses, so that stepping off at the far lip is one step.
-        walkRightTo(level, () -> bodyRight(level) >= platform(level).getX() + 30);
+        walkRightTo(level, () -> bodyRight(level) >= platform(level).getX() + 62);
         rideAcross(level); walkToExit(level);
         assertTrue(level.atRoomExit());
     }
@@ -629,7 +678,7 @@ class StoneLessonTest {
         solve(level);
         level.resetCurrentRoom(new Player(assets, game, 0, 0));
         assertFalse(platform(level).isRunning()); assertFalse(lever(level).isUp());
-        assertEquals(LIP, platform(level).getX(), .01f);
+        assertEquals(LIP - 64, platform(level).getX(), .01f);
         assertTrue(atHome(level)); assertNull(level.player.carriedObject());
         solve(level);
 
@@ -654,7 +703,7 @@ class StoneLessonTest {
         // Carry it across the chasm to the exit (platform started by the set-up), then cross: the next room has no stone and an empty hand.
         Level level = freshRoom();
         walkToStone(level); upAction(level);
-        walkRightTo(level, () -> bodyRight(level) >= LIP + 20);
+        walkRightTo(level, () -> bodyRight(level) >= LIP - 2);
         platform(level).performAction();
         rideAcross(level); walkToExit(level);
         assertSame(stone(level), level.player.carriedObject(), "still in hand at the exit");
@@ -664,7 +713,7 @@ class StoneLessonTest {
         assertTrue(level.objects.stream().noneMatch(Carryable.class::isInstance), "no stone in the next room");
         Level other = freshRoom();
         walkToStone(other); upAction(other);
-        walkRightTo(other, () -> bodyRight(other) >= LIP + 20); platform(other).performAction(); rideAcross(other); walkToExit(other);
+        walkRightTo(other, () -> bodyRight(other) >= LIP - 2); platform(other).performAction(); rideAcross(other); walkToExit(other);
         other.enterNextRoom(new Player(assets, game, 0, 0));
         assertNull(other.player.carriedObject());
         assertTrue(other.objects.stream().noneMatch(Carryable.class::isInstance));
@@ -1022,7 +1071,7 @@ class StoneLessonTest {
                 frames += walkRightTo(level, () -> bodyRight(level) >= STUMP_X - 70);
                 frames += throwNow(level);
                 int waited = 0;
-                while (!stump(level).isSpent()) { held.clear(); frame(level); waited++; }
+                while (!stump(level).isSpent()) { held.clear(); frame(level); assertTrue(++waited < 180, "stump was not spent after the throw"); }
                 frames += waited;
                 frames += walkToStone(level) + upAction(level);
             } else {
