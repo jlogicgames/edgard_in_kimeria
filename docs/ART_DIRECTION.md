@@ -1301,12 +1301,9 @@ The author approved the plan with these answers:
 
 ## Effects from pixelfx (plan, 2026-11-16, [#396](https://github.com/jlogicgames/edgard_in_kimeria/issues/396))
 
-**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
-[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
-decided, not yet built):** trap warnings and monster wind-ups are halved, and today's values become the assist
-(except the RedMob's whip and the boss's sweep and counter warning, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)). The
-wind-up timings and the particle-pool measurements of the traps and monsters in this section were made with the
-current values.
+The wind-up timings and particle-pool measurements of the traps and monsters in this section date from before the
+warnings were halved ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)) unless they say otherwise; the pools and their current peaks are in the
+effect classes (`SpiderFx` is 64 and 112 since then, peaks 50 and 84).
 
 A plan agreed with the author; the built effects are listed below. [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) is a library of
 244 procedural pixel art effects (MIT; the notice file is `THIRD_PARTY_NOTICES.md`, started by the portal, D123: add every new effect to it).
@@ -1482,8 +1479,8 @@ needs only: nothing was copied or exported.
   0.184 and body 0.110 to 0.174 over the flat `2c3f66`, outline 0.474 and body to 0.459 over forest-1's layers. The pose differs from its closest live frame (`recover`)
   in 48.3 % of the silhouette (`RemainsTest`, floor 25 %). It rocks about the bottom of its belly (`RemainsSwing`); its crumble chips
   are the body's umbers `270b00`, `2a1103`, `2f1202` and `341b0c` (`SpiderFx.SPIDER_CHIPS`; plums, and plum and leg tans before #236).
-- **Cost:** `SpiderFx` pools of 64 and 104 from measured peaks of 50 and 83 (`SpiderFxTest`: three spiders winding up at the assist's
-  0.75 s, leaping and biting while three others die); 0.0 B/frame through the real level.
+- **Cost:** `SpiderFx` pools of 64 and 112 (104 before D172) from measured peaks of 50 and 84 (`SpiderFxTest`: three spiders winding up at the assist's
+  0.5 s, leaping and biting while three others die); 0.0 B/frame through the real level.
 
 **Forest spider on walls and on its thread (#483, D103; the card approved by the author 2026-11-19, the wall poses drawn at the
 author's request rather than turned).** Previews: `build/spider-capture/` (not shipped).

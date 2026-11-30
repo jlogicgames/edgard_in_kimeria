@@ -675,7 +675,7 @@ class SpiderTest {
             Spider s = spider(level);
             placeOn(level, UNDER, FLOOR);
             until(level, () -> s.state() == Spider.State.SET, 60 * 3);
-            float expected = TrapWarnings.BITE_WARNING_SECONDS * (longer ? 1.5f : 1f);
+            float expected = TrapWarnings.BITE_WARNING_SECONDS * (longer ? 2f : 1f);
             assertEquals(expected, s.warningTotal(), 1e-4f, "the shared bite warning (D7)");
             assertTrue(harness.sounds.contains(longer ? "spider_windup_long" : "spider_windup"));
             assertEquals(THREAD_X - 15, s.position.x, 0, "hanging on its thread at the lip");

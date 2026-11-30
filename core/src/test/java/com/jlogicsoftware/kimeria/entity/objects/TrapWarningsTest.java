@@ -22,17 +22,23 @@ class TrapWarningsTest {
     }
 
     /**
-     * The one place the literal warning values are pinned. They are placeholders to be tuned after playtests, so
-     * changing them is a deliberate decision recorded in docs/DECISIONS.md (D7, #300): edit this test with the constant.
+     * The one place the literal warning values are pinned. They are to be tuned in play, so changing them is a deliberate
+     * decision recorded in docs/DECISIONS.md (D7, #300, D170): edit this test with the constant.
      * Every other test derives its expectation from {@link TrapWarnings} or testsupport.ExpectedWarnings.
      */
     @Test
     void theSharedWarningValuesArePinnedHere() {
-        assertEquals(0.8f, TrapWarnings.DEFAULT_WARNING_SECONDS, 0f);
-        assertEquals(1f, TrapWarnings.FALLING_PLATFORM_SECONDS, 0f);
-        assertEquals(0.5f, TrapWarnings.BITE_WARNING_SECONDS, 0f);
-        assertEquals(1.5f, TrapWarnings.longestDuration(1f), 0f, "assist multiplier");
-        assertEquals(1.2f, TrapWarnings.longestDuration(TrapWarnings.DEFAULT_WARNING_SECONDS), 1e-6f);
+        assertEquals(0.4f, TrapWarnings.DEFAULT_WARNING_SECONDS, 0f);
+        assertEquals(0.5f, TrapWarnings.FALLING_PLATFORM_SECONDS, 0f);
+        assertEquals(0.25f, TrapWarnings.BITE_WARNING_SECONDS, 0f);
+        assertEquals(0.5f, TrapWarnings.BOSS_ROCKS_WARNING_SECONDS, 0f);
+        assertEquals(0.35f, TrapWarnings.BOSS_ROOTS_WARNING_SECONDS, 0f);
+        assertEquals(0.45f, TrapWarnings.BOSS_BLOW_WARNING_SECONDS, 0f);
+        assertEquals(0.25f, TrapWarnings.WOLF_READ_SECONDS, 0f, "the wolf's tells were not halved (D170)");
+        assertEquals(0.25f, TrapWarnings.WOLF_POUNCE_SECONDS, 0f);
+        assertEquals(0.1f, TrapWarnings.WOLF_FLINCH_SECONDS, 0f);
+        assertEquals(2f, TrapWarnings.longestDuration(1f), 0f, "assist multiplier");
+        assertEquals(0.8f, TrapWarnings.longestDuration(TrapWarnings.DEFAULT_WARNING_SECONDS), 1e-6f);
     }
 
     @Test
@@ -40,7 +46,7 @@ class TrapWarningsTest {
         TrapWarnings warnings = new TrapWarnings();
         warnings.load(new Settings(preferences()));
         assertFalse(warnings.longer());
-        assertEquals(1f, warnings.duration(TrapWarnings.FALLING_PLATFORM_SECONDS));
+        assertEquals(0.5f, warnings.duration(TrapWarnings.FALLING_PLATFORM_SECONDS));
     }
 
     @Test
@@ -54,8 +60,8 @@ class TrapWarningsTest {
         TrapWarnings relaunched = new TrapWarnings();
         relaunched.load(new Settings(preferences()));
         assertTrue(relaunched.longer());
-        assertEquals(1.5f, relaunched.duration(1f));
-        assertEquals(3f, relaunched.duration(2f));
+        assertEquals(2f, relaunched.duration(1f));
+        assertEquals(4f, relaunched.duration(2f));
         relaunched.toggle(new Settings(preferences()));
 
         TrapWarnings afterDisable = new TrapWarnings();
@@ -72,8 +78,8 @@ class TrapWarningsTest {
         warnings.toggle(new Settings(preferences()));
         FallingPlatform assisted = platform(warnings);
         assisted.collideWithActor();
-        normal.update(1f);
-        assisted.update(1f);
+        normal.update(0.5f);
+        assisted.update(0.5f);
         assisted.collideWithActor();
         normal.update(0.25f);
         assisted.update(0.25f);

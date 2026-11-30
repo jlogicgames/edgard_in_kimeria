@@ -52,7 +52,7 @@ class LanceRootTest {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
             LanceRoot root = new LanceRoot(h.assets(), 100, FLOOR - EmberFissure.FLOOR_OFFSET, h.game().trapWarnings(), 3.5f, 0f, 1f, 96f);
-            assertEquals(longer ? 1.2f : 0.8f, root.warningSeconds(), 1e-5f);
+            assertEquals(longer ? 0.8f : 0.4f, root.warningSeconds(), 1e-5f);
         }
     }
 

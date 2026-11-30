@@ -24,7 +24,7 @@ class ForestRidgeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 8.52f, ASSIST_MASTERED_S = 8.28f, SLOWEST_START_S = 12.57f;
+    private static final float MASTERED_S = 8.52f, ASSIST_MASTERED_S = 8.03f, SLOWEST_START_S = 12.57f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -97,12 +97,12 @@ class ForestRidgeTest {
     }
 
     /**
-     * A hero who only walks forward and stops on the ledge for 0 to 8 s. Without the assist 20 of the 41 pauses up to 4 s are
-     * bitten (22 before D167 raised the ledge to 64 px), and 19 of the 40 longer ones: after a long wait it has often given up and
-     * walked off past him. With the assist none.
+     * A hero who only walks forward and stops on the ledge for 0 to 8 s. Without the assist 22 of the 41 pauses up to 4 s are
+     * bitten, and 21 of the 40 longer ones: after a long wait it has often given up and walked off past him. With the assist 3 and
+     * 19 (none before D170, accepted by the author on 2026-11-30; 20 and 19 without it before D170).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheLedgeStompsItOnlyInItsRecoveryAndIsMostlySafeAfterALongWait() throws Exception {
-        int[][] pins = {{20, 21, 19, 21}, {0, 41, 0, 40}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{22, 19, 21, 19}, {3, 38, 19, 21}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", ForestRidgeRoute::careless, -1), "assist " + (assist == 1));
@@ -114,7 +114,7 @@ class ForestRidgeTest {
      * a stand on the floor for 0 to 8 s ({@code backWay(0, wait)}).
      */
     @Test void aHeroWhoLeavesTheLedgeByItsBackEndIsBittenAsMeasured() throws Exception {
-        int[][] walks = {{32, 9, 18, 22}, {0, 41, 0, 40}}, stands = {{26, 15, 18, 22}, {0, 41, 0, 40}};
+        int[][] walks = {{32, 9, 20, 20}, {26, 15, 18, 22}}, stands = {{26, 15, 20, 20}, {26, 15, 18, 22}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(walks[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(level, wait, 0), -1),
@@ -126,10 +126,11 @@ class ForestRidgeTest {
 
     /**
      * He waits on the ledge until it bays, leaves by the back end, lets go as he clears it, then walks forward after 0 to 8 s.
-     * Without the assist its leap takes him there in all 81 runs; with it none does.
+     * Without the assist its leap takes him there in all 81 runs. With it 44 are bitten since D170 (accepted by the author on
+     * 2026-11-30; none before it: its bite now arrives after the 0.5 s wind-up of before D170).
      */
     @Test void aHeroWhoLeavesTheBackEndAsItBaysAndWaitsOnTheFloorIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{41, 0, 40, 0}, {0, 41, 0, 40}};
+        int[][] pins = {{41, 0, 40, 0}, {23, 18, 21, 19}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(level, 0, wait), 0),
@@ -137,9 +138,12 @@ class ForestRidgeTest {
         }
     }
 
-    /** The same walk begun at any moment, without a stop: 88 of 121 are bitten without the assist (69 before D167), none with it. */
+    /**
+     * The same walk begun at any moment, without a stop: 96 of 121 are bitten without the assist and 30 with it since D170
+     * (88 and none before it; 69 before D167).
+     */
     @Test void aHeroWhoDoesNotWaitIsMostlyBittenAndNeverStompsItOutsideItsRecovery() throws Exception {
-        int[][] pins = {{88, 33}, {0, 121}};   // {bitten, out}: without the assist, with it
+        int[][] pins = {{96, 25}, {30, 91}};   // {bitten, out}: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             int bitten = 0, out = 0;
@@ -237,8 +241,8 @@ class ForestRidgeTest {
 
     /** The retry figures of the card: no jump over the first root, over the tuft, or over the second root. */
     @Test void aHeroWhoMissesAThornJumpIsHitAtTheCardsTimes() {
-        assertEquals(.85f, -drive(0f, null), .1f, "the first root, the cheapest death");
-        assertEquals(7.35f, -drive(575f, null), .1f, "the tuft");
+        assertEquals(.70f, -drive(0f, null), .1f, "the first root, the cheapest death");
+        assertEquals(7.18f, -drive(575f, null), .1f, "the tuft");
         assertEquals(8.07f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
     }
 

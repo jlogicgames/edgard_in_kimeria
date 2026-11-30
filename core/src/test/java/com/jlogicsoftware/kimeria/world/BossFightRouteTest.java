@@ -181,5 +181,5 @@ class BossFightRouteTest {
         assertTrue(boss.energy() > 0);
     }
 
-    private static final float UNEMPOWERED_SECONDS = 29.20f, ELIXIR_SECONDS = 3.65f, FIREBALL_SECONDS = 10.90f;
+    private static final float UNEMPOWERED_SECONDS = 26.87f, ELIXIR_SECONDS = 3.65f, FIREBALL_SECONDS = 10.55f;
 }

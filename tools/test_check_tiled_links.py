@@ -76,7 +76,7 @@ class TiledLinksTest(unittest.TestCase):
         def prop_obj(kind_, name, value, id=1):
             return (f'<object id="{id}" type="{kind_}" x="1" y="2"><properties>'
                     f'<property name="{name}" value="{value}"/></properties></object>')
-        self.assertIn('minimum calm', check(tmx(prop_obj('Puffball', 'period', 2.9)))[0])
+        self.assertIn('minimum calm', check(tmx(prop_obj('Puffball', 'period', 2.5)))[0])
         self.assertIn('not a number', check(tmx(prop_obj('Puffball', 'phase', 'soon')))[0])
         self.assertIn('below the minimum', check(tmx(prop_obj('ThornVine', 'period', 3)))[0])
         self.assertIn('amplitude', check(tmx(prop_obj('ThornVine', 'amplitude', 75)))[0])
@@ -858,9 +858,9 @@ class HangingHiveLinksTest(unittest.TestCase):
         self.assertIn('minimum is 32', self.run_map(self.hive(y=280))[0])
 
     def test_period_leaves_calm_at_the_floor(self):
-        # band 94 px: 1.0 + 0.392 + 1.2 + 0.8 = 3.39 s at least
-        self.assertEqual([], self.run_map(self.hive(props='<property name="period" value="3.4"/>')))
-        self.assertIn('shorter than curtain', self.run_map(self.hive(props='<property name="period" value="3.3"/>'))[0])
+        # band 94 px: 1.0 + 0.392 + 0.8 + 0.8 = 2.99 s at least
+        self.assertEqual([], self.run_map(self.hive(props='<property name="period" value="3.0"/>')))
+        self.assertIn('shorter than curtain', self.run_map(self.hive(props='<property name="period" value="2.9"/>'))[0])
 
     def test_band_stops_on_the_first_solid_and_never_covers_a_standing_place(self):
         ledge = self.FLOOR + '<object id="10" x="280" y="260" width="40" height="16"/>'
@@ -891,8 +891,8 @@ class EmberFissureLinksTest(unittest.TestCase):
         self.assertIn("unknown property 'perod'", self.run_map(self.fissure(props='<property name="perod" value="4"/>'))[0])
         self.assertIn('not a number', self.run_map(self.fissure(props='<property name="period" value="3,5"/>'))[0])
         self.assertIn('must be 16x12', self.run_map(self.fissure(w=24))[0])
-        self.assertEqual([], self.run_map(self.fissure(props='<property name="period" value="3.0"/>')))  # 1.0 + 1.2 + 0.8
-        self.assertIn('shorter than jet', self.run_map(self.fissure(props='<property name="period" value="2.9"/>'))[0])
+        self.assertEqual([], self.run_map(self.fissure(props='<property name="period" value="2.6"/>')))  # 1.0 + 0.8 + 0.8
+        self.assertIn('shorter than jet', self.run_map(self.fissure(props='<property name="period" value="2.5"/>'))[0])
         self.assertIn('jet 0.5', self.run_map(self.fissure(props='<property name="jet" value="0.5"/>'))[0])
         self.assertIn('multiple of 16', self.run_map(self.fissure(props='<property name="height" value="100"/>'))[0])
 

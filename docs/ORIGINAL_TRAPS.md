@@ -20,11 +20,6 @@ rules (for example lives) are history, not requirements.
 trap card template, the visibility audit of every trap and one card per trap. This document stays the evidence of
 the original and the history of the forest set.
 
-**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
-[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
-decided, not yet built):** the shared trap warning goes from 0.8 s to 0.4 s, 0.8 s with the longer-warnings assist.
-The values quoted below describe the current build.
-
 ## Sources and how to read this document
 
 - **Screenshots (S1-S15):** 15 DOSBox stills supplied by the author, stored in
@@ -312,7 +307,7 @@ knowledge of modern retro-styled platformers; I did not look anything up.
 | Hidden trap vs D7 | **Every killing trap shows a telegraph** before it can kill, with a warning time from the shared source. Hidden-trigger traps stay deterministic but get a visible cue. **Now the rule [D71](DECISIONS.md#d71-traps-are-visible-before-they-fire-2026-11-16) (2026-11-16): visible at rest by default; see [TRAPS.md](TRAPS.md).** | D7 and D5 (instant death only when understandable). Modern "trap" rooms in this genre are readable on second look; unmarked traps are accepted only as learn-by-dying, which D26 rules out. |
 | Falling branch | **Author-confirmed 2026-11-05:** position trigger + **visible tell + short delay**, then the branch falls with a real flight time. While it falls the player can **jump or run away**; both answers work. | The author's wording; it meets D7 and keeps the original's jump answer. |
 | Rising stake | **Author-confirmed 2026-11-05:** it is **animated**: when the player gets close the stake's tip **pokes out and wobbles a little** (the readable warning), then it rises and **stays up until the retry**. Placement (assumed): on open floor so it can be jumped, never in a required one-tile corridor. | Matches the falling platform's "spent until the retry" (D7/D40). |
-| Root and stump explosions | **Implemented in D47 (#233).** **Author-confirmed 2026-11-05: the existing bomb behaviour is OK**: touch lights a fuse (shared 0.8 s warning, 1.2 s with assist) then one 64 x 64 blast. The root and stump sprites (cracks, smoke, glow, blast, charred remains) exist and are used by the new traps. | The existing bomb is the tested, fair version of the original's touch-explosion. |
+| Root and stump explosions | **Implemented in D47 (#233).** **Author-confirmed 2026-11-05: the existing bomb behaviour is OK**: touch lights a fuse (shared 0.4 s warning, 0.8 s with assist; 0.8 and 1.2 s before D170) then one 64 x 64 blast. The root and stump sprites (cracks, smoke, glow, blast, charred remains) exist and are used by the new traps. | The existing bomb is the tested, fair version of the original's touch-explosion. |
 | Camouflaged root | **Author rejected keeping it as is (2026-11-05).** The root's colour clearly differs from the grass and bush on the screenshots, so it was not truly hidden. D42 replaces it with the bristling thorn tuft. | Evidence from the stills (S6, S7) and the author's decision. |
 | Owl (S13) and veined bush | **Decor, no hazard. Author-confirmed 2026-11-05.** | The bush also appears on S14, which has no traps. Much other decor will need drawing later (follow-up). |
 | Bat and mushroom | **Author decision 2026-11-05:** they stay **optional ingredients** and **replace the current Chicken and Key** in the remake, as in the original. Each may be guarded by one trap. | Ticket [#229](https://github.com/jlogicgames/edgard_in_kimeria/issues/229). D16 already makes ingredients optional. |
@@ -432,7 +427,7 @@ player has to read the difference:
 - **Trigger.** The hero's approach, as for the other proximity traps: the hero entering the mushroom's zone
   starts it (the family of the thorn tuft, D42).
 - **Telegraph (D7).** Applies to both: after the trigger the cap swells for the shared warning
-  (`TrapWarnings`; 0.8 s, 1.2 s with the longer-warnings assist; accepted after the first external playtest,
+  (`TrapWarnings`; 0.4 s, 0.8 s with the longer-warnings assist since D170; before it 0.8 s, accepted after the first external playtest,
   see the D7 update and D66) and then bursts. Both mushrooms swell
   the same way, so the puzzle is whether the burst kills. Only the warning scales with the assist, never movement
   or cooldowns.

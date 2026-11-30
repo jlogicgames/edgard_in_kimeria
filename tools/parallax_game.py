@@ -254,7 +254,7 @@ MIDDLE = {
     'forest-1-spider': (('vine-curtain', 500, -16), ('near-sprig', 888, 0)),
     'forest-1-route': (('near-canopy', 448, 0), ('rise-reeds', -58, 130)),
     'forest-1-guard': (('rise-reeds', 408, 130),),
-    'forest-entry': (('near-sprig', 464, 0), ('rise-reeds', -40, 130)),
+    'forest-entry': (('near-sprig', 464, 0), ('rise-reeds', -41, 130)),
     'forest-glade': (('near-sprig', 452, 0), ('rise-reeds', -73, 130)),
     'forest-roost': (('near-fern', 336, 0), ('rise-fern', -244, 112), ('rise-fern', 694, 112)),
     'forest-hollow': (('near-sprig', 464, 0), ('rise-reeds', 516, 130), ('rise-fern', -215, 112)),

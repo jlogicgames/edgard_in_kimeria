@@ -40,18 +40,28 @@ class Forest1ClimbTest {
     private static final float UNDER_LIFT = 8392, LEFT_END = 8289, BAIT_SPOT = 8320;
     /** Pinned (scripted, 60 fps, pause 0 on the step). */
     static final float BAIT_S = 10.07f, FIREBALL_S = 7.47f, NO_SPIDER_S = 7.47f;
-    /** The fireball route at each of {@link #PAUSES}, in frames: since D166 the hero waits for the same lift at every pause. */
-    static final int[] FIREBALL_FRAMES = {448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448,
-        448, 448, 448, 448, 448, 448, 448, 448, 448, 448, 448};
-    /** The deaths, in frames from the entrance, at each of {@link #PAUSES}: waiting under the lift, and walking to it once it holds the block top. */
-    static final int[] UNDER_LIFT_DEATH_FRAMES = {294, 295, 296, 298, 302, 306, 310, 314, 315, 316, 316, 317, 318, 319, 323, 327, 331, 335, 337, 338, 339,
-        339, 340, 341, 345, 349, 353, 357, 358, 358, 358};
-    static final int[] WALK_IN_DEATH_FRAMES = {294, 295, 296, 298, 302, 306, 310, 314, 315, 316, 316, 317, 318, 319, 323, 327, 331, 335, 367, 479, 479,
-        479, 479, 479, 478, 477, 476, 476, 476, 477, 477};
-    /** The latest death over the pauses on the step: the room's retry cost (6.65 s before D166, 7.05 s with it, 7.97 s with D167). */
-    static final float RETRY_COST_S = 7.98f;
+    /**
+     * The pause on the step (frames) from which the snail's gob meets him as he lands on the block (D170, D172; accepted by the
+     * author on 2026-11-30): 13 of the 31 {@link #PAUSES}. None before it, and none with the assist.
+     */
+    private static final int FIRST_GOB_PAUSE = 72;
+    /** Later pauses (140 to 208 frames, the snail turned away again) from which every surviving plan still reaches the exit. */
+    private static final int[] LATER_SAFE_PAUSES = java.util.stream.IntStream.rangeClosed(35, 52).map(i -> 4 * i).toArray();
+    /** The gob's death on landing, in frames from the entrance, at each pause from {@link #FIRST_GOB_PAUSE}, the same for every plan. */
+    private static final int[] GOB_ON_LANDING_FRAMES = {239, 239, 242, 246, 251, 254, 259, 262, 266, 271, 274, 278, 283};
+    /** The fireball route's frames at each pause before {@link #FIRST_GOB_PAUSE}: since D166 he waits for the same lift. */
+    private static final int FIREBALL_ROUTE_FRAMES = 448;
+    /**
+     * The deaths, in frames from the entrance, at each of {@link #PAUSES}, waiting under the lift or walking to it: the spider's
+     * bite before {@link #FIRST_GOB_PAUSE} (294 to 358, and up to 479 walking, before D170), the gob on landing from it.
+     */
+    static final int[] UNDER_LIFT_DEATH_FRAMES = {279, 280, 281, 283, 287, 291, 295, 299, 300, 301, 301, 302, 303, 304, 308, 312, 316, 320,
+        239, 239, 242, 246, 251, 254, 259, 262, 266, 271, 274, 278, 283};
+    static final int[] WALK_IN_DEATH_FRAMES = UNDER_LIFT_DEATH_FRAMES;
+    /** The latest death over the pauses on the step: the room's retry cost (7.98 s before D170, 7.97 s with D167, 6.65 s before D166). */
+    static final float RETRY_COST_S = 5.33f;
     /** The snail's death (a hero who stands at the block's left end on its line) and the stone's (one who stops under it), pause 0. */
-    static final float GOB_DEATH_S = 4.63f, STONE_DEATH_S = 1.87f;
+    static final float GOB_DEATH_S = 4.22f, STONE_DEATH_S = 1.45f;
     private static final float TOLERANCE = 6 * STEP;
     /** Every pause on the step from 0 to 2 s, 4 frames apart. */
     private static final int[] PAUSES = java.util.stream.IntStream.rangeClosed(0, 30).map(i -> 4 * i).toArray();
@@ -63,6 +73,21 @@ class Forest1ClimbTest {
     @AfterEach void restoreGlobals() { h.restoreGlobals(); }
 
     private Level room() { return h.room("forest-1", ROOM); }
+
+    private void setLonger(boolean longer) {
+        try {
+            var field = com.jlogicsoftware.kimeria.TrapWarnings.class.getDeclaredField("longer");
+            field.setAccessible(true);
+            field.setBoolean(h.game().trapWarnings(), longer);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+
+    /** From {@link #FIRST_GOB_PAUSE} he is hit by the gob as he lands on the block, whatever he meant to do there. */
+    private static void assertGobOnLanding(Run r, int pause) {
+        assertTrue(r.bitten(), "pause " + pause + ": " + r.why());
+        assertEquals("bitten in NOTICE, snail CRAWL", r.why(), "the gob, not the spider, at pause " + pause);
+        assertEquals(GOB_ON_LANDING_FRAMES[(pause - FIRST_GOB_PAUSE) / 4], r.frames(), "pause " + pause);
+    }
     private static Spider spider(Level l) { return Forest1SpiderTest.spider(l); }
     private static boolean onTopOfTheBlock(Spider s) { return !s.onWall() && s.position.y < BLOCK_TOP; }
 
@@ -246,6 +271,8 @@ class Forest1ClimbTest {
         for (int i = 0; i < PAUSES.length; i++) {
             Run r = run(Plan.UNDER_LIFT, PAUSES[i]);
             assertTrue(r.bitten(), "pause " + PAUSES[i] + ": " + r.why());
+            if (PAUSES[i] < FIRST_GOB_PAUSE) assertTrue(r.why().startsWith("bitten in LEAP"), "the spider's pounce at pause " + PAUSES[i] + ": " + r.why());
+            else assertGobOnLanding(r, PAUSES[i]);
             frames[i] = r.frames();
         }
         System.out.println("climb under-lift deaths: " + java.util.Arrays.toString(frames));
@@ -275,32 +302,58 @@ class Forest1ClimbTest {
     @Test void baitItsPounceStepBackAndStrikeThenRideTheLift() {
         for (int pause : PAUSES) {
             Run r = run(Plan.BAIT, pause);
+            if (pause >= FIRST_GOB_PAUSE) { assertGobOnLanding(r, pause); continue; }
             assertFalse(r.bitten(), "pause " + pause + ": " + r.why());
             assertTrue(r.spiderDead(), "struck in its recovery");
             assertEquals(BAIT_S, r.seconds(), TOLERANCE, "pause " + pause);
         }
+        for (int pause : LATER_SAFE_PAUSES) {
+            Run r = run(Plan.BAIT, pause);
+            assertFalse(r.bitten(), "a later pause is safe again, " + pause + ": " + r.why());
+            assertTrue(r.spiderDead());
+        }
         assertEquals(run(Plan.BAIT, 0).frames(), run(Plan.BAIT, 0).frames(), "a retry plays the same (D7)");
+    }
+
+    /** With the assist (the warnings of before D170) the bait route still lives at every one of the pauses. */
+    @Test void withTheAssistTheBaitRouteLivesAtEveryPause() {
+        setLonger(true);
+        for (int pause : PAUSES) {
+            Run r = run(Plan.BAIT, pause);
+            assertFalse(r.bitten(), "pause " + pause + ": " + r.why());
+            assertEquals(BAIT_S, r.seconds(), TOLERANCE, "pause " + pause);
+        }
+        setLonger(false);
     }
 
     /** Survival with one charge: shoot it the moment it tops the block's far edge, then ride. */
     @Test void aShotAsItTopsTheBlockKillsItThenRideTheLift() {
-        int[] frames = new int[PAUSES.length];
-        for (int i = 0; i < PAUSES.length; i++) {
-            Run r = run(Plan.FIREBALL, PAUSES[i]);
-            assertFalse(r.bitten(), "pause " + PAUSES[i] + ": " + r.why());
+        for (int pause : PAUSES) {
+            Run r = run(Plan.FIREBALL, pause);
+            if (pause >= FIRST_GOB_PAUSE) { assertGobOnLanding(r, pause); continue; }
+            assertFalse(r.bitten(), "pause " + pause + ": " + r.why());
             assertTrue(r.spiderDead());
-            frames[i] = r.frames();
+            assertEquals(FIREBALL_ROUTE_FRAMES, r.frames(), "pause " + pause);
         }
-        System.out.println("climb fireball: " + java.util.Arrays.toString(frames));
-        assertEquals(FIREBALL_S, frames[0] * STEP, TOLERANCE, "pause 0");
-        assertArrayEquals(FIREBALL_FRAMES, frames);
+        for (int pause : LATER_SAFE_PAUSES) {
+            Run r = run(Plan.FIREBALL, pause);
+            assertFalse(r.bitten(), "a later pause is safe again, " + pause + ": " + r.why());
+            assertTrue(r.spiderDead());
+        }
+        assertEquals(FIREBALL_S, run(Plan.FIREBALL, 0).seconds(), TOLERANCE, "pause 0");
     }
 
     /** A shot is never too late while it is on the block top: fired once its leap has begun, it still kills it before the bite (D102's tie rule). */
     @Test void evenAShotFiredDuringItsLeapWins() {
         for (int pause : PAUSES) {
             Run r = run(Plan.LATE_SHOT, pause);
+            if (pause >= FIRST_GOB_PAUSE) { assertGobOnLanding(r, pause); continue; }
             assertFalse(r.bitten(), "pause " + pause + ": " + r.why());
+            assertTrue(r.spiderDead());
+        }
+        for (int pause : LATER_SAFE_PAUSES) {
+            Run r = run(Plan.LATE_SHOT, pause);
+            assertFalse(r.bitten(), "a later pause is safe again, " + pause + ": " + r.why());
             assertTrue(r.spiderDead());
         }
     }

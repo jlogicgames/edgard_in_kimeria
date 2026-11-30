@@ -692,7 +692,7 @@ class RoomTest {
         assertEquals(6, level.forestCoinsSecured());
         for (int trip = 0; trip < 3; trip++) {
             level.returnForCollection(player());
-            assertEquals(new Vector2(40, 256), level.player.position);
+            assertEquals(new Vector2(34, 256), level.player.position);
             assertEquals(6, coins.get());
             assertFalse(level.objects.contains(killed));
             if (trip == 0) {

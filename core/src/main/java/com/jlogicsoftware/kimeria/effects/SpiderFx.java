@@ -20,11 +20,11 @@ import com.badlogic.gdx.math.RandomXS128;
  */
 public final class SpiderFx {
     /**
-     * Measured peaks (SpiderFxTest: three spiders winding up 0.1 s apart at the assist's 0.75 s warning, leaping and biting,
+     * Measured peaks (SpiderFxTest: three spiders winding up 0.1 s apart at the assist's 0.5 s warning, leaping and biting,
      * while three others die, 40 seeds, 30/60/144 fps): 50 soft, 83 hard; with at least 25 % headroom. A full pool only drops
      * the oldest.
      */
-    public static final int SOFT_CAPACITY = 64, HARD_CAPACITY = 104;
+    public static final int SOFT_CAPACITY = 64, HARD_CAPACITY = 112;
     private static final long HARD_SEED_MIX = 0x9E3779B97F4A7C15L;
 
     private static final float WHITE = 1f;

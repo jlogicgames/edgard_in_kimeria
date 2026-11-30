@@ -41,6 +41,9 @@ class WolfFloorTest {
     /** The jumps back of the sweep that kills it; since D167 the glade's jump bites follow the 18-frame one. */
     private static final int[] KILL_BACKS = {18, 24, 60};
 
+    /** His first jump, in frames after the commit, inside the 15-frame wind-up (6 and 18 before D170 halved it). */
+    private static final int[] FIRST_JUMPS = {3, 6};
+
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }
@@ -143,8 +146,9 @@ class WolfFloorTest {
      */
     @Test void aJumpBiteOverTheLedgeComesDownToTheFloorAndItDoesNotAttackFromTheLedge() {
         // Before D166 the case came from x 6220 at 22 frames (0.37 s) into the recovery, with D166 at 72; since D167 (the ledge 64 px
-        // up) it comes from x 6250 at 18. The sweep below keeps the early returns (BACKS 18 to 30) under the floor rule.
-        Script s = new Script("forest-ridge", 6250, 18, 18);
+        // up) it comes from x 6250 at 18. The sweep below keeps the early returns (BACKS 18 to 30) under the floor rule. Since
+        // D170 his first jump is 6 frames after the commit, not 18: the halved wind-up is over after 15.
+        Script s = new Script("forest-ridge", 6250, 6, 18);
         boolean pounced = false, gaveUp = false;
         int onLedge = 0, falling = 0, landed = 0;
         while (s.frame < SECOND * 20 && !gaveUp) {
@@ -170,7 +174,7 @@ class WolfFloorTest {
             float from = room.equals("forest-glade") ? GLADE_FROM : RIDGE_FROM;
             int pounces = 0;
             for (float x = from; x <= from + SPAN; x += X_STEP)
-                for (int jumpAt = 6; jumpAt <= 18; jumpAt += 12)
+                for (int jumpAt : FIRST_JUMPS)
                     for (int back : BACKS)
                         if (runsToAJumpBite(new Script(room, x, jumpAt, back))) pounces++;
             if (room.equals("forest-ridge"))
@@ -213,7 +217,7 @@ class WolfFloorTest {
             float from = room.equals("forest-glade") ? GLADE_FROM : RIDGE_FROM;
             for (float x = from; x <= from + SPAN; x += X_STEP / 2)
                 for (int after = 0; after <= 30; after += 6) for (int back : KILL_BACKS)
-                    if (killedInAJumpBite(new Script(room, x, 18, back), after)) killed++;
+                    if (killedInAJumpBite(new Script(room, x, FIRST_JUMPS[1], back), after)) killed++;
             if (room.equals("forest-ridge"))
                 for (float x = RIDGE_PERCH_FROM; x <= RIDGE_PERCH_FROM + PERCH_SPAN; x += PERCH_STEP / 2)
                     for (int after = 0; after <= 30; after += 6) for (int key : new int[]{Input.Keys.A, Input.Keys.D})

@@ -166,7 +166,7 @@ class EmberFissureTest {
             setLonger(longer);
             EmberFissure f = lone(3.5f, 0f);
             float expected = warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS);
-            assertEquals(longer ? 1.2f : 0.8f, f.warningSeconds(), EPS);
+            assertEquals(longer ? 0.8f : 0.4f, f.warningSeconds(), EPS);
             float warningStart = 3.5f - 1f - expected;
             assertEquals(EmberFissure.Phase.CALM, f.phaseAt(warningStart - 0.01f));
             assertEquals(EmberFissure.Phase.WARNING, f.phaseAt(warningStart + 0.01f));
@@ -212,9 +212,9 @@ class EmberFissureTest {
         boolean burned = false;
         for (int i = 0; i < 36; i++) { f.update(STEP); burned |= f.jetActive(); }
         assertFalse(burned, "no unannounced jet");
-        EmberFissure g = lone(3.5f, 2.0f); // the room starts 0.3 s into a warning
+        EmberFissure g = lone(3.5f, 2.4f); // the room starts 0.3 s into a warning
         assertEquals(EmberFissure.Phase.CALM, g.currentPhase());
-        advance(g, 3.5f - 2.0f + 1.7f + 0.05f);
+        advance(g, 3.5f - 2.4f + 2.1f + 0.05f);
         assertEquals(EmberFissure.Phase.WARNING, g.currentPhase(), "the next cycle warns in full");
     }
 
@@ -388,8 +388,8 @@ class EmberFissureTest {
 
     @Test void theAuthoringRulesNameTheProblem() {
         assertNull(EmberFissure.validate(3.5f, 0f, 1f, 96f));
-        assertNull(EmberFissure.validate(3.0f, 0f, 1f, 96f), "period = jet + 1.2 + 0.8 exactly");
-        assertTrue(EmberFissure.validate(2.9f, 0f, 1f, 96f).contains("shorter than jet"));
+        assertNull(EmberFissure.validate(2.6f, 0f, 1f, 96f), "period = jet + 0.8 + 0.8");
+        assertTrue(EmberFissure.validate(2.5f, 0f, 1f, 96f).contains("shorter than jet"));
         assertTrue(EmberFissure.validate(3.5f, 0f, 0.5f, 96f).contains("jet 0.5"));
         assertTrue(EmberFissure.validate(3.5f, 0f, 1f, 100f).contains("multiple of 16"));
         assertTrue(EmberFissure.validate(3.5f, 0f, 1f, 144f).contains("multiple of 16"));

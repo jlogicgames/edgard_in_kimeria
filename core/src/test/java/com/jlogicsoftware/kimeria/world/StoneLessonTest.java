@@ -142,10 +142,30 @@ class StoneLessonTest {
         platform(level).restore(new Escalator.Snapshot(x, 304, 1, true, running ? Escalator.State.RUN : Escalator.State.IDLE, true, 0, false));
     }
 
+    /**
+     * Since D170 (accepted by the author on 2026-11-30) walking through the stump is a death without the assist, so a scripted walk
+     * jumps a whole stump from this far before it, on either side: it stays unlit.
+     */
+    private static final float STUMP_JUMP_FROM = 22, STUMP_JUMP_TO = 14;
+
+    private void jumpTheStump(Level level, boolean right) {
+        if (!level.player.isOnGround() || level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap t
+            && t.isIntact())) return;
+        float gap = right ? STUMP_X - bodyRight(level) : bodyLeft(level) - (STUMP_X + 16);
+        if (gap <= STUMP_JUMP_FROM && gap > STUMP_JUMP_TO) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+    }
+
+    private void setLonger(boolean longer) throws Exception {
+        var field = TrapWarnings.class.getDeclaredField("longer");
+        field.setAccessible(true);
+        field.setBoolean(warnings, longer);
+    }
+
     private int walkRightTo(Level level, java.util.function.BooleanSupplier arrived) {
         int frames = 0;
         while (!arrived.getAsBoolean()) {
             held.clear(); held.add(Input.Keys.D);
+            jumpTheStump(level, true);
             frame(level);
             assertTrue(alive(level), "died at " + level.player.position);
             assertTrue(++frames < 60 * 30, "never arrived, hero at " + level.player.position);
@@ -158,6 +178,7 @@ class StoneLessonTest {
         int frames = 0;
         while (!arrived.getAsBoolean()) {
             held.clear(); held.add(Input.Keys.A);
+            jumpTheStump(level, false);
             frame(level);
             assertTrue(alive(level), "died at " + level.player.position);
             assertTrue(++frames < 60 * 30, "never arrived, hero at " + level.player.position);
@@ -213,6 +234,7 @@ class StoneLessonTest {
         int frames = 0;
         while (!level.atRoomExit()) {
             held.clear(); held.add(Input.Keys.D);
+            jumpTheStump(level, true);
             frame(level);
             assertTrue(alive(level), "died at " + level.player.position);
             assertTrue(++frames < 60 * 30, "exit unreachable from " + level.player.position);
@@ -852,25 +874,65 @@ class StoneLessonTest {
         assertFalse(level.player.isGotHit());
     }
 
-    @Test void walkingOnThroughTheLitStumpAndJumpingOverItBothFinishTheLessonWithoutAHit() {
-        for (boolean jump : new boolean[]{false, true}) {
+    @Test void jumpingTheStumpFinishesTheLesson() {
+        Level level = freshRoomWithStump();
+        walkToStone(level); upAction(level);
+        int frames = 0;
+        while (bodyLeft(level) < STUMP_X + 16 + 40) {
+            boolean j = level.player.isOnGround() && bodyRight(level) >= STUMP_X - 36 && bodyRight(level) < STUMP_X - 20;
+            step(level, true, j);
+            assertTrue(alive(level), "died at " + level.player.position);
+            assertTrue(++frames < 60 * 20);
+        }
+        assertEquals(IDLE, stump(level).phase(), "a jump leaves it untouched");
+        goAndThrow(level);
+        waitForPlatform(level, true);
+        rideAcross(level);
+        walkToExit(level);
+        assertTrue(level.atRoomExit() && alive(level));
+    }
+
+    /** D170: the walk through the lit stump, an answer before it, is a death with the default fuse; the assist keeps it. */
+    @Test void walkingThroughTheLitStumpIsADeathWithoutTheAssistAndPassesWithIt() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
             Level level = freshRoomWithStump();
             walkToStone(level); upAction(level);
             int frames = 0;
-            while (bodyLeft(level) < STUMP_X + 16 + 40) {
-                boolean j = jump && level.player.isOnGround() && bodyRight(level) >= STUMP_X - 36 && bodyRight(level) < STUMP_X - 20;
-                step(level, true, j);
-                assertTrue(alive(level), "jump=" + jump + " died at " + level.player.position);
-                assertTrue(++frames < 60 * 20);
-            }
-            assertEquals(jump, stump(level).phase() == IDLE, "a jump leaves it untouched, a walk lights it");
-            frames += goAndThrow(level);
-            frames += waitForPlatform(level, true);
-            frames += rideAcross(level);
-            frames += walkToExit(level);
+            while (alive(level) && bodyLeft(level) < STUMP_X + 16 + 40) { step(level, true, false); assertTrue(++frames < 60 * 20); }
+            for (int i = 0; i < 60 && alive(level); i++) step(level, false, false);
+            assertEquals(longer, alive(level), "assist " + longer);
+            if (!longer) continue;
+            assertNotEquals(IDLE, stump(level).phase(), "the walk lit it");
+            goAndThrow(level);
+            waitForPlatform(level, true);
+            rideAcross(level);
+            walkToExit(level);
             assertTrue(level.atRoomExit() && alive(level));
         }
+        setLonger(false);
     }
+
+    /**
+     * D170: turning back from the stump he has just touched lives for the first 3 frames after the touch and no later; with the assist
+     * it still lives 10 frames after it (measured 2026-11-30).
+     */
+    @Test void turningBackFromTheLitStumpWorksOnlyJustAfterTheTouchWithoutTheAssist() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            for (int delay : longer ? new int[]{0, TURN_BACK_FRAMES + 1, 10} : new int[]{0, 1, 2, TURN_BACK_FRAMES, TURN_BACK_FRAMES + 1, 10, 30}) {
+                Level level = freshRoomWithStump();
+                place(level, STUMP_X - 60);
+                int frames = 0;
+                while (stump(level).isIntact()) { step(level, true, false); assertTrue(++frames < 60 * 5); }
+                for (int i = 0; i < delay; i++) step(level, true, false);
+                for (int i = 0; i < 90 && alive(level); i++) { held.clear(); held.add(Input.Keys.A); frame(level); }
+                assertEquals(longer || delay <= TURN_BACK_FRAMES, alive(level), "turned back " + delay + " frames after the touch, assist " + longer);
+            }
+        }
+        setLonger(false);
+    }
+    private static final int TURN_BACK_FRAMES = 3;
 
     @Test void withNoAmmunitionAtAllTheHeroJumpsTheStumpFromAnyPointOfTheTakeOffWindowAndNeverLightsIt() {
         int ok = 0, tried = 0;
@@ -949,9 +1011,11 @@ class StoneLessonTest {
     }
 
     @Test void masteredRoutesWithTheStumpAreMeasured() {
-        // Walk through the lit stump, jump over it, and set it off from afar with the stone then wait for the blast.
+        // Walk through the lit stump (alive only with the assist since D170), jump over it, and set it off from afar with the stone
+        // then wait for the blast.
         float[] seconds = new float[3];
         for (int variant = 0; variant < 3; variant++) {
+            try { setLonger(variant == 0); } catch (Exception e) { throw new AssertionError(e); }
             Level level = freshRoomWithStump();
             int frames = walkToStone(level) + upAction(level);
             if (variant == 2) {
@@ -965,13 +1029,15 @@ class StoneLessonTest {
                 while (bodyLeft(level) < STUMP_X + 16 + 40) {
                     boolean j = variant == 1 && level.player.isOnGround() && bodyRight(level) >= STUMP_X - 36 && bodyRight(level) < STUMP_X - 20;
                     step(level, true, j); frames++;
+                    assertTrue(frames < 60 * 30, "variant " + variant + " never passes the stump, hero at " + level.player.position);
                 }
             }
             frames += goAndThrow(level) + waitForPlatform(level, true) + rideAcross(level) + walkToExit(level);
             assertTrue(level.atRoomExit() && alive(level));
             seconds[variant] = frames * STEP;
         }
-        System.out.printf(java.util.Locale.ROOT, "forest-0-stone mastered routes with the stump: walk through %.2f s, jump over %.2f s, set off from afar and wait %.2f s%n", seconds[0], seconds[1], seconds[2]);
+        try { setLonger(false); } catch (Exception e) { throw new AssertionError(e); }
+        System.out.printf(java.util.Locale.ROOT, "forest-0-stone mastered routes with the stump: walk through (assist) %.2f s, jump over %.2f s, set off from afar and wait %.2f s%n", seconds[0], seconds[1], seconds[2]);
         for (float t : seconds) assertTrue(t < 30, "Author check, not a novice playtest: " + t);
     }
 }

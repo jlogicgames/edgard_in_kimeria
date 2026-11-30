@@ -204,8 +204,8 @@ class ForestFissureTest {
      * fireball from the entrance; the death in the burst from the entrance at start offset 0 and at worst over the offsets
      * (seconds from entering, the wait included); the mastered route over the offsets, fastest and slowest.
      */
-    private static final float LURE_S = 8.97f, FIREBALL_S = 8.18f, DEATH_S = 8.25f, DEATH_WORST_S = 11.63f, DEATH_WORST_AFTER_WAIT_S = 8.25f, ROUTE_FASTEST_S = 5.62f,
-        ROUTE_SLOWEST_S = 9.48f;
+    private static final float LURE_S = 8.55f, FIREBALL_S = 8.18f, DEATH_S = 7.83f, DEATH_WORST_S = 11.22f, DEATH_WORST_AFTER_WAIT_S = 7.83f, ROUTE_FASTEST_S = 5.20f,
+        ROUTE_SLOWEST_S = 9.08f;
     private static final float PIN_MARGIN = 0.1f;
 
     private float heroRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
@@ -366,16 +366,20 @@ class ForestFissureTest {
     }
 
     /**
-     * Walking straight at it and on is safe, as in forest-1: once it commits he walks 80 px in the 0.8 s wind-up, the blast's
-     * whole width, so it bursts behind him; only a stop beside it kills. One full crawl cycle (32 px each way at 24 px/s,
-     * 2.67 s) in 0.1 s steps, with and without the assist.
+     * Walking straight at it and on: with the assist (the wind-up of before D170) it is safe at every crawl phase, as in forest-1:
+     * once it commits he walks the blast's 80 px in the 0.8 s wind-up, so it bursts behind him. Since D170 (accepted by the author
+     * on 2026-11-30) the default 0.4 s wind-up catches him at most phases; the lure and the fireball are the answers (above). One
+     * full crawl cycle (32 px each way at 24 px/s, 2.67 s) in 0.1 s steps; {@code x} a death, {@code o} out alive.
      */
-    @Test void walkingStraightPastItReachesTheExitAtEveryCrawlPhase() throws Exception {
+    @Test void walkingStraightPastItDiesAtMostCrawlPhasesAndAlwaysPassesWithTheAssist() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
-            for (float wait = 0f; wait < 2.7f; wait += 0.1f) assertTrue(walkFromTheLip(wait), "longer=" + longer + " wait " + wait + ": died");
+            StringBuilder phases = new StringBuilder();
+            for (float wait = 0f; wait < 2.7f; wait += 0.1f) phases.append(walkFromTheLip(wait) ? 'o' : 'x');
+            assertEquals(longer ? "o".repeat(phases.length()) : WALK_PAST_PHASES, phases.toString(), "assist " + longer);
         }
     }
+    private static final String WALK_PAST_PHASES = "ooxxxxxxxxxxxxxxxxxxxxxxxxoo";
 
     @Test void aRetryRebuildsTheBeetleAtItsSpawn() {
         Level level = room();

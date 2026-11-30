@@ -33,16 +33,18 @@ class Forest1SpiderTest {
     private static final float RANGE_LEFT = 7136, RANGE_RIGHT = 7232;
     /** Gap from the hero's body to the spider's at which the scripted hero swings once (the blade reaches it from closer than 17 px). */
     private static final float SWORD_GAP = 8;
+    private static final int RUSH_SWING_GAP = 30;
     /**
      * Pinned (scripted, 60 fps): the bait-and-punish route, a fireball at the spider from afar, rushing it with the sword (each then
      * answering the snail, the stone and the tuft on foot), and the deaths: the spider's bite, the gob, the stone, the tuft.
      */
-    static final float BAIT_S = 9.38f, FIREBALL_S = 7.83f, RUSH_S = 8.48f, DEATH_S = 2.05f, GOB_DEATH_S = 6.42f, STONE_DEATH_S = 9.25f, TUFT_DEATH_S = 8.95f;
+    static final float BAIT_S = 9.13f, FIREBALL_S = 7.83f, RUSH_S = 8.33f, ASSIST_RUSH_S = 8.48f, DEATH_S = 1.80f, GOB_DEATH_S = 5.95f, STONE_DEATH_S = 8.58f, TUFT_DEATH_S = 8.55f;
     private static final float TOLERANCE = 6 * STEP;
     /**
      * Frames the rushing hero stands after his strike before he walks on (D169): the swing is over 0.2 s sooner than before, and a
      * hero who walks on at once meets the snail winding up and walks into it. Measured 2026-11-30: 0 to 24 frames are hit, every
-     * wait from 26 frames (0.43 s) to 72 reaches the exit.
+     * wait from 26 frames (0.43 s) to 72 reaches the exit. Since D170 only the assisted close press stands so: pressed from
+     * {@value #RUSH_SWING_GAP} px without the assist he walks on at once (every wait of 0 to 80 frames lives, measured).
      */
     private static final int RUSH_BEAT_FRAMES = 26;
     private static final boolean DEBUG = false;
@@ -195,11 +197,35 @@ class Forest1SpiderTest {
     }
 
     /**
-     * Its range ends where the hero comes in, so a pounce at a hero walking on lands on him: walking past is no answer here, as it
-     * is for the beetle. Rushing in with the sword during the wind-up is (D102: 31 px of the 48 to cover in 0.5 s).
+     * Its range ends where the hero comes in, so a pounce at a hero walking on lands on him: walking past is no answer here. Rushing
+     * in with the sword during the wind-up is, and since D170 (accepted by the author on 2026-11-30) he must press with it still
+     * {@value #RUSH_SWING_GAP} px away (26 to 58 px win, measured): the blade is out 0.2 s after the press and the wind-up lasts 0.25 s.
      */
-    @Test void rushingInWithTheSwordDuringTheWindUpWins() {
+    @Test void rushingInWithTheSwordDuringTheWindUpWinsWhenPressedFromFarEnough() {
         Level l = room();
+        int f = rush(l, RUSH_SWING_GAP);
+        assertTrue(f > 0, "the spider was struck and he was never bitten");
+        f = onToTheExit(l, held, pressed, f);
+        System.out.printf(java.util.Locale.ROOT, "forest-1-spider rush route: %.2f s%n", f * STEP);
+        assertEquals(RUSH_S, f * STEP, TOLERANCE);
+    }
+
+    /** The press of before D170, from under {@value #SWORD_GAP} px, is now a bite; with the assist it still wins, after the same stand. */
+    @Test void aRushPressedFromUpCloseIsABiteWithoutTheAssist() throws Exception {
+        assertTrue(rush(room(), SWORD_GAP) < 0, "pressed up close, the fangs arrive before the blade is out");
+        var field = com.jlogicsoftware.kimeria.TrapWarnings.class.getDeclaredField("longer");
+        field.setAccessible(true);
+        field.setBoolean(h.game().trapWarnings(), true);
+        Level l = room();
+        int f = rush(l, SWORD_GAP);
+        assertTrue(f > 0, "with the assist the close press still wins");
+        for (int i = 0; i < RUSH_BEAT_FRAMES; i++) { held.clear(); pressed.clear(); l.update(STEP); f++; }
+        assertEquals(ASSIST_RUSH_S, onToTheExit(l, held, pressed, f) * STEP, TOLERANCE);
+        field.setBoolean(h.game().trapWarnings(), false);
+    }
+
+    /** Walks in and presses the sword once the committed spider is closer than {@code gap}: the frames to its death, or -1 for a bite. */
+    private int rush(Level l, float gap) {
         Spider s = spider(l);
         int f = 0;
         boolean swung = false;
@@ -207,15 +233,17 @@ class Forest1SpiderTest {
             assertTrue(++f < 60 * 30, "never struck: " + s.state());
             held.clear(); pressed.clear();
             held.add(Input.Keys.D);
-            if (!swung && s.isCommitted() && inSwordReach(l, s)) { pressed.add(Input.Keys.K); swung = true; }
+            if (!swung && s.isCommitted() && withinGap(l, s, gap)) { pressed.add(Input.Keys.K); swung = true; }
             l.update(STEP);
-            assertFalse(l.player.isGotHit(), "bitten in " + s.state());
+            if (l.player.isGotHit()) return -1;
         }
-        for (int i = 0; i < RUSH_BEAT_FRAMES; i++) { held.clear(); pressed.clear(); l.update(STEP); f++; }
-        f = onToTheExit(l, held, pressed, f);
-        System.out.printf(java.util.Locale.ROOT, "forest-1-spider rush route: %.2f s%n", f * STEP);
         assertTrue(swung, "struck during its wind-up");
-        assertEquals(RUSH_S, f * STEP, TOLERANCE);
+        return f;
+    }
+
+    private static boolean withinGap(Level l, Spider s, float gap) {
+        Rectangle e = s.hitboxBounds(), me = l.player.hitboxBounds();
+        return e.x >= me.x && e.x - (me.x + me.width) < gap;
     }
 
     /** The spider's retry cost: a hero who walks in and stops when it commits is bitten; the room resets it calm at its spawn. */

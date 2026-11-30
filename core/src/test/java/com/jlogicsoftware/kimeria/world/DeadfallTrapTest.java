@@ -132,7 +132,7 @@ class DeadfallTrapTest {
             DeadfallTrap t = trap(l);
             assertEquals(DeadfallTrap.Phase.WARNING, t.phase());
             assertEquals(ExpectedWarnings.standard(longer), t.warningTotal(), 1e-6f, "the shared value, longer=" + longer);
-            assertEquals(TrapWarnings.DEFAULT_WARNING_SECONDS * (longer ? 1.5f : 1f), t.warningTotal(), 1e-6f);
+            assertEquals(TrapWarnings.DEFAULT_WARNING_SECONDS * (longer ? 2f : 1f), t.warningTotal(), 1e-6f);
             int frames = 0;
             while (t.phase() == DeadfallTrap.Phase.WARNING && frames++ < 60 * 5) {
                 assertEquals(frames * STEP < t.warningTotal() / 2f ? DeadfallTrap.FRAME_STRAIN : DeadfallTrap.FRAME_SLIP, t.logFrame(), 1,
@@ -281,13 +281,13 @@ class DeadfallTrapTest {
 
     /** The card's retry costs: standing under the stone is 4.35 s, walking on past the mob without a swing 3.43 s, walking into the swing 1.62 s. */
     @Test void theRetryCostsTheCardStates() throws Exception {
-        assertEquals(4.35f, swordlessDeath(5380), 0.1f, "standing under the stone");
+        assertEquals(3.93f, swordlessDeath(5380), 0.1f, "standing under the stone");
         assertEquals(3.43f, swordlessDeath(Float.MAX_VALUE), 0.1f, "walking on past the mob without a swing");
         Level l = room();
         int f = 0;
         while (alive(l) && !l.atRoomExit() && f++ < 60 * 20) step(l, true, false);
         assertFalse(alive(l));
-        assertEquals(1.62f, f * STEP, 0.1f, "walking into the swing");
+        assertEquals(1.30f, f * STEP, 0.1f, "walking into the swing");
     }
 
     @Test void aWalkerWhoTripsTheVineAndKeepsGoingIsHitWithEitherWarning() throws Exception {
@@ -299,7 +299,7 @@ class DeadfallTrapTest {
             assertFalse(alive(l), "walking straight through is a hit, longer=" + longer);
             assertEquals(DeadfallTrap.Phase.SWING, trap(l).phase(), "the swinging log is what hit him");
             assertTrue(trap(l).swingTime() > 0.15f && trap(l).swingTime() < 0.35f, "hit in the body-height window: " + trap(l).swingTime());
-            assertEquals(longer ? 1.92f : 1.62f, f * STEP, 0.1f, "the card's walk-in death, longer=" + longer);
+            assertEquals(longer ? 1.62f : 1.30f, f * STEP, 0.1f, "the card's walk-in death, longer=" + longer);
             System.out.printf(java.util.Locale.ROOT, "deadfall walk-in death %.2f s after the entrance, %.2f s into the swing (longer=%s)%n",
                 f * STEP, trap(l).swingTime(), longer);
         }
@@ -330,7 +330,7 @@ class DeadfallTrapTest {
                 assertEquals(DeadfallTrap.Phase.CAUGHT, trap(l).phase());
                 if (react == 0) {
                     System.out.printf(java.util.Locale.ROOT, "deadfall trip-and-stop route %.2f s (longer=%s)%n", frames * STEP, longer);
-                    assertEquals(longer ? 6.27f : 5.85f, frames * STEP, 0.1f, "the card's trip-and-stop route, longer=" + longer);
+                    assertEquals(longer ? 5.85f : 5.45f, frames * STEP, 0.1f, "the card's trip-and-stop route, longer=" + longer);
                 }
             }
         }

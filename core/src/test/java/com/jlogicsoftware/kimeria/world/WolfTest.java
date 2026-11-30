@@ -239,7 +239,7 @@ class WolfTest {
             Level level = level();
             Wolf w = committed(level, IN_BOX);
             assertEquals(ExpectedWarnings.bite(longer), w.warningTotal(), 1e-6f);
-            assertEquals(longer ? .75f : .5f, w.warningTotal(), 1e-6f);
+            assertEquals(longer ? .5f : .25f, w.warningTotal(), 1e-6f);
             assertTrue(harness.sounds.contains(longer ? "wolf_windup_long" : "wolf_windup"), harness.sounds.toString());
             assertFalse(w.facingRight, "it faces the hero");
             float from = w.position.x;
@@ -312,10 +312,14 @@ class WolfTest {
         assertTrue(Wolf.BAY_STEP_SPEED > com.jlogicsoftware.kimeria.entity.player.Player.MOVE_SPEED);
     }
 
-    @Test void aHeroWhoRunsFromTheCommitIsBittenWithoutTheAssistAndMissedWithIt() throws Exception {
-        assertTrue(runnerIsBitten(false, AT_BOX_EDGE), "outrunning is not an answer: it commits at 72 px and the jaws outreach him");
-        assertFalse(runnerIsBitten(true, AT_BOX_EDGE), "with the 0.75 s warning, running works again");
-        assertTrue(runnerIsBitten(false, 40), "nearer is no safer without the assist");
+    /**
+     * Outrunning is no answer: it commits at 72 px and the jaws outreach him. Since D170 (accepted by the author on 2026-11-30) that
+     * holds with the assist too, whose 0.5 s wind-up is the one of before D170; the 0.75 s assist let a runner escape (D115).
+     */
+    @Test void aHeroWhoRunsFromTheCommitIsBittenWithAndWithoutTheAssist() throws Exception {
+        for (boolean longer : new boolean[]{false, true})
+            for (float gap : new float[]{1, 40, AT_BOX_EDGE})
+                assertTrue(runnerIsBitten(longer, gap), "outrunning is not an answer (gap " + gap + ", assist " + longer + ")");
     }
 
     @Test void aHeroWhoStandsStillIsBittenWhateverTheAssist() throws Exception {
@@ -328,22 +332,30 @@ class WolfTest {
         }
     }
 
-    /** A long range (wolf-run.tmx: x 544..1216) so a runner stays inside it: the wolf spawns at x 1120 facing left. */
-    @Test void aRunnerWhoSurvivesTheLungeThroughTheAssistIsStruckAgainAfterTheRecovery() throws Exception {
-        setLonger(true);
-        Level level = harness.roomOf("wolf-run", 0);
-        Wolf w = wolf(level);
-        place(level, w.jawFrontX() - AT_BOX_EDGE);
-        until(level, () -> w.state() == Wolf.State.WINDUP, SECOND * 3);
-        harness.held.add(Input.Keys.A);   // from the commit on, he runs
-        until(level, () -> w.state() == Wolf.State.LUNGE, SECOND * 2);
-        int sinceLunge = 0;
-        until(level, () -> w.state() == Wolf.State.RECOVER, SECOND * 2);
-        assertTrue(alive(level), "the first lunge missed him");
-        for (; w.state() != Wolf.State.LUNGE && sinceLunge < SECOND * 6; sinceLunge++) frame(level);
-        assertEquals(Wolf.State.LUNGE, w.state(), "it struck again while he was still running");
-        float seconds = Wolf.LUNGE_SECONDS + Wolf.BITE_SECONDS + sinceLunge * STEP;
-        assertEquals(3.07f, seconds, .4f, "the second lunge begins about 3 s after the first began: the 0.5 s recovery leaves him about 96 px ahead, it closes on him at 31 px/s and winds up 0.75 s");
+    /**
+     * A long range (wolf-run.tmx: x 544..1216) so a runner stays inside it: the wolf spawns at x 1120 facing left. He jumps the
+     * first lunge and runs on: it recovers, chases and strikes again, 1.12 s after the first lunge began (1.37 s with the assist;
+     * measured 2026-11-30; a runner the assist saved was struck again after about 3 s before D170).
+     */
+    @Test void aHeroWhoJumpsTheLungeAndRunsIsStruckAgainAfterTheRecovery() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            Level level = harness.roomOf("wolf-run", 0);
+            Wolf w = wolf(level);
+            place(level, w.jawFrontX() - AT_BOX_EDGE);
+            until(level, () -> w.state() == Wolf.State.WINDUP, SECOND * 3);
+            harness.held.add(Input.Keys.A);   // from the commit on, he runs
+            harness.held.add(Input.Keys.J); harness.pressed.add(Input.Keys.J);
+            frame(level);
+            harness.held.remove(Input.Keys.J);
+            until(level, () -> w.state() == Wolf.State.LUNGE, SECOND * 2);
+            int sinceLunge = until(level, () -> w.state() == Wolf.State.RECOVER, SECOND * 2);
+            assertTrue(alive(level), "the first lunge missed him, assist " + longer);
+            for (; w.state() != Wolf.State.LUNGE && sinceLunge < SECOND * 6; sinceLunge++) frame(level);
+            assertEquals(Wolf.State.LUNGE, w.state(), "it struck again while he was still running");
+            assertEquals(longer ? 1.37f : 1.12f, sinceLunge * STEP, .05f, "from the first lunge to the second, assist " + longer);
+        }
+        setLonger(false);
     }
 
     // ---- recovery ---------------------------------------------------------------------------------------------------------
@@ -397,20 +409,21 @@ class WolfTest {
         return new int[]{first, last};
     }
 
-    @Test void aJumpTimedUpToHalfASecondAfterTheCommitClearsTheJaws() throws Exception {
+    @Test void aJumpTimedUpToAThirdOfASecondAfterTheCommitClearsTheJaws() throws Exception {
         int edge = clearingWindow(false, AT_BOX_EDGE)[1], muzzle = clearingWindow(false, 1)[1];
-        // On paper (D115, D166): the jaws reach a hero G px away G/728 s into the lunge and pass him 21 px later; the feet stay above the
-        // jaws (15 px) from 0.064 s to 0.84 s after take-off: the latest take-off is 0.55 s after the commit at 71 px, 0.44 s at the muzzle.
-        assertEquals(.55f, edge * STEP, .08f, "at the edge of its box the latest clearing take-off is about 0.55 s after the commit: " + edge);
-        assertEquals(.44f, muzzle * STEP, .08f, "at its muzzle it is about 0.44 s: " + muzzle);
+        // Measured since D170 (accepted by the author on 2026-11-30), a quarter second sooner than with the 0.5 s wind-up: the latest
+        // take-off is 0.30 s after the commit at 71 px and 0.22 s at the muzzle (0.55 and 0.44 s before).
+        assertEquals(.30f, edge * STEP, .02f, "at the edge of its box the latest clearing take-off: " + edge);
+        assertEquals(.22f, muzzle * STEP, .02f, "at its muzzle: " + muzzle);
         assertEquals(0, clearingWindow(false, AT_BOX_EDGE)[0], "a jump at the commit itself is still in the air when the jaws pass");
         assertFalse(jumpClears(false, AT_BOX_EDGE, edge + 2), "a late jump is bitten");
     }
 
-    @Test void withTheAssistTheWindowOpensAndClosesAQuarterSecondLater() throws Exception {
+    @Test void withTheAssistTheWindowClosesAQuarterSecondLater() throws Exception {
         int[] plain = clearingWindow(false, AT_BOX_EDGE), longer = clearingWindow(true, AT_BOX_EDGE);
         assertEquals(.25f, (longer[1] - plain[1]) * STEP, STEP * 2, "the longer warning adds its quarter second to the latest take-off");
-        assertTrue(longer[0] > 0, "and a jump made at the very commit has landed before the jaws arrive: the jump is timed, not spammed");
+        // With the 0.75 s assist of before D170 a jump at the commit had landed before the jaws arrived; with 0.5 s it clears them.
+        assertEquals(0, longer[0], "a jump at the commit itself clears the jaws with the assist too");
     }
 
     /** With the longer-warnings assist the jump is not answered (D158), and as before it never commits to a hero in the air. */
@@ -436,17 +449,23 @@ class WolfTest {
 
     // ---- the sword, a fireball and a stone ---------------------------------------------------------------------------------
 
-    /** With the assist there is no jump back (D158): a swing begun in the wind-up is live when the jaws arrive. */
+    /**
+     * With the assist there is no jump back (D158): a swing begun in the wind-up is live when the jaws arrive. From the box edge the
+     * presses that kill it lie 5 to 23 frames after the commit (measured since D170; 0.35 to 0.65 s with the 0.75 s assist before).
+     */
     @Test void withTheAssistASwingLiveWhenTheJawsArriveKillsItAndTheHeroLives() throws Exception {
         setLonger(true);
-        Level level = level();
-        Wolf w = committed(level, AT_BOX_EDGE);
-        settle(level, 24);
-        press(level, Input.Keys.K);   // 0.4 s after the commit: the blade, out 0.2 to 0.5 s after the press, is live when the jaws arrive
-        settle(level, SECOND * 2);
-        assertTrue(alive(level));
-        assertTrue(w.isDefeated());
-        assertTrue(w.isRemains(), "and the swing that killed it leaves its body (D101)");
+        for (int press : new int[]{3, 4, 5, 14, 23, 24, 25}) {
+            Level level = level();
+            Wolf w = committed(level, AT_BOX_EDGE);
+            settle(level, press);
+            press(level, Input.Keys.K);   // the blade, out 0.2 to 0.5 s after the press, must be live when the jaws arrive
+            settle(level, SECOND * 2);
+            boolean inWindow = press >= 5 && press <= 23;
+            assertEquals(inWindow, alive(level) && w.isDefeated(), "a press " + press + " frames after the commit");
+            if (inWindow) assertTrue(w.isRemains(), "and the swing that killed it leaves its body (D101)");
+        }
+        setLonger(false);
     }
 
     @Test void aSwingStartedTooEarlyEndsBeforeTheJawsAndIsABite() {

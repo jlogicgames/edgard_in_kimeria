@@ -176,9 +176,10 @@ prompts. `RangedStock` owns run/level ammunition; `Level` snapshots room stock.
 - [x] Continue / New Game with overwrite confirmation and automatic level-only saves
       on desktop and web; finishing the last level shows the ending, then clears the run save
 - [x] Options → Accessibility → Longer warnings: an independent, persisted toggle (off by default), with no
-      penalties. It makes every timed warning taken from `TrapWarnings.duration` 1.5 times longer, sampled when the warning
-      starts: the traps' (a falling platform 1.5 s instead of 1 s) and the monsters' lethal wind-ups (both beetles, the
-      snail, the spider's and the wolf's bite, the RedMob's whip, the boss's specials, sweep and counter warning, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)).
+      penalties. It makes every timed warning taken from `TrapWarnings.duration` twice as long, sampled when the warning
+      starts: the traps' (a falling platform 1 s instead of 0.5 s) and the monsters' lethal wind-ups (both beetles, the
+      snail, the spider's and the wolf's bite, the boss's specials). The RedMob's whip and the boss's sweep and counter
+      warning (`TrapWarnings.unhalvedDuration`) are 1.5 times longer with it ([D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170), [D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)).
       Movement and cooldowns are not scaled. It also turns off the wolf's answers to jumps and swings (D158, D165)
 - [x] Options → Accessibility → Screen shake (D62): a persisted On/Off toggle, on by default; on the web the default
       follows `prefers-reduced-motion: reduce` until the player chooses. Off silences every camera shake,

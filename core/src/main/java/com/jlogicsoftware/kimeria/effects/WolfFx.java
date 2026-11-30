@@ -21,8 +21,8 @@ import com.badlogic.gdx.math.RandomXS128;
  */
 public final class WolfFx {
     /**
-     * Measured peaks (WolfFxTest: three wolves braking and winding up 0.1 s apart at the assist's 0.75 s warning, then biting, while
-     * three others die, 40 seeds, 30/60/144 fps): 50 soft, 55 hard; with at least 25 % headroom. A full pool only drops the oldest.
+     * Measured peaks (WolfFxTest: three wolves braking and winding up 0.1 s apart at the assist's 0.5 s warning, then biting, while
+     * three others die, 40 seeds, 30/60/144 fps): 50 soft, 56 hard; with at least 25 % headroom. A full pool only drops the oldest.
      */
     public static final int SOFT_CAPACITY = 64, HARD_CAPACITY = 72;
     private static final long HARD_SEED_MIX = 0xC2B2AE3D27D4EB4FL;

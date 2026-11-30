@@ -719,18 +719,25 @@ class WolfDevelopTest {
         assertEquals(3, w.swingsMet());
     }
 
-    /** wolf-wall.tmx: a solid at x 800..816 stands behind a wolf that faces left at x 750: there is no room to hop back. */
+    /**
+     * wolf-wall.tmx: a solid at x 800..816 stands behind a wolf that faces left at x 750: there is no room to hop back. Since D170
+     * (accepted by the author on 2026-11-30) the blade meets the lunge only when pressed 0 to 7 frames after the commit; a press at
+     * 20, an answer with the 0.5 s wind-up, is a bite.
+     */
     @Test void aBlockedHopIsNotStartedSoTheBladeMeetsTheLunge() {
-        Level level = harness.roomOf("wolf-wall", 0);
-        Wolf w = wolf(level);
-        w.position.x = 750;
-        stand(level, w.jawFrontX() - 65, FLOOR);
-        until(level, () -> w.state() == Wolf.State.WINDUP, SECOND * 3);
-        settle(level, 20);
-        press(level, Input.Keys.K);
-        for (int f = 0; f < SECOND; f++) { frame(level); assertNotEquals(Wolf.State.FLINCH, w.state()); }
-        assertEquals(0, w.swingsMet());
-        assertTrue(w.isDefeated(), "the blade was live when the jaws came");
+        for (int press : new int[]{0, 4, 7, 8, 20}) {
+            Level level = harness.roomOf("wolf-wall", 0);
+            Wolf w = wolf(level);
+            w.position.x = 750;
+            stand(level, w.jawFrontX() - 65, FLOOR);
+            until(level, () -> w.state() == Wolf.State.WINDUP, SECOND * 3);
+            settle(level, press);
+            press(level, Input.Keys.K);
+            for (int f = 0; f < SECOND; f++) { frame(level); assertNotEquals(Wolf.State.FLINCH, w.state()); }
+            assertEquals(0, w.swingsMet());
+            assertEquals(press <= 7, w.isDefeated(), "pressed " + press + " frames after the commit: the blade was live when the jaws came");
+            assertEquals(press > 7, level.player.isGotHit(), "pressed " + press + " frames after the commit");
+        }
     }
 
     @Test void aSwingFacingAwayIsNotMet() {

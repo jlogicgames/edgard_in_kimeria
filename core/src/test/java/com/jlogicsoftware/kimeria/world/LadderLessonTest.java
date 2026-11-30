@@ -599,10 +599,17 @@ class LadderLessonTest {
      * D166 review: the 88 px zone (80 with the first re-tune, 64 before D166) keeps a margin on both sides of the rise. A walker who
      * holds Right from well before the zone is over the root's lethal column when it rises, at every frame rate the game steps at, and
      * neither just before (he would be past) nor just after (it would rise in front of him): the rise comes at least 0.05 s after he
-     * enters the column's reach and at least 0.05 s before he leaves it (0.01 s before he left it with the 80 px zone).
+     * enters the column's reach and at least 0.05 s before he leaves it (0.01 s before he left it with the 80 px zone). Since D170
+     * (accepted by the author on 2026-11-30) that holds with the assist; with the default 0.4 s warning the thorns are up about
+     * 0.3 s before he reaches the column, and he walks into them.
      */
-    @Test void aStraightWalkerMeetsTheRiseWithAMarginOnBothSidesAtEveryFrameRate() {
-        for (float dt : new float[]{1f / 60f, 1f / 30f, 1f / 144f, .05f}) {
+    @Test void aStraightWalkerIsHitAtEveryFrameRateOnRaisedThornsByDefaultAndByTheRiseWithTheAssist() throws Exception {
+        float[] steps = {1f / 60f, 1f / 30f, 1f / 144f, .05f};
+        for (boolean longer : new boolean[]{false, true}) for (int rate = 0; rate < steps.length; rate++) {
+            float dt = steps[rate];
+            var assist = TrapWarnings.class.getDeclaredField("longer");
+            assist.setAccessible(true);
+            assist.setBoolean(warnings, longer);
             Level level = freshRoom();
             ThornTrap root = root(level);
             placeBodyRight(level, ROOT_ZONE_LEFT - 40);
@@ -618,11 +625,21 @@ class LadderLessonTest {
             }
             assertTrue(level.player.isGotHit(), "hit at step " + dt);
             assertTrue(entered >= 0 && risen >= 0, "entered " + entered + ", risen " + risen + " at step " + dt);
+            if (!longer) {
+                assertEquals(RAISED_BEFORE_HIM[rate], entered - risen, .02f, "the thorns are up before he reaches them, at step " + dt);
+                continue;
+            }
             assertTrue(risen - entered >= .05f - dt, "rises after he is over it: " + (risen - entered) + " s at step " + dt);
             float leaves = entered + (ROOT_RIGHT - 5 - (ROOT_X + 5) + HeroBody.W) / Player.MOVE_SPEED;
             assertTrue(leaves - risen >= .05f - dt, "and well before he would be past it: " + (leaves - risen) + " s at step " + dt);
         }
+        var assist = TrapWarnings.class.getDeclaredField("longer");
+        assist.setAccessible(true);
+        assist.setBoolean(warnings, false);
     }
+
+    /** Seconds from the rise to the walker reaching the column, by default, at each step of the test above (measured 2026-11-30). */
+    private static final float[] RAISED_BEFORE_HIM = {0.317f, 0.300f, 0.319f, 0.300f};
 
     @Test void walkingStraightIntoTheRootCostsOneVeryCheapRetryAndTheRetryRestoresTheTrap() {
         Level level = freshRoom();

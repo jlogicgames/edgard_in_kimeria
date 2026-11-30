@@ -3,11 +3,6 @@
 Detailed controls, current game scope, room flow and optional collectibles.
 See the [documentation index](README.md) for development and design records.
 
-**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
-[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
-decided, not yet built):** trap warnings and monster wind-ups are halved, and today's values become the
-longer-warnings assist (except the RedMob's whip and the boss's sweep and counter warning, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)). The seconds quoted below describe the current build.
-
 ## Project background and current scope
 
 **[Play in your browser](https://jlogicgames.github.io/edgard_in_kimeria/)** — the
@@ -158,7 +153,7 @@ Death resets only the active room; previous rooms' collections remain kept.
 
 Two look-alike mushrooms (D63, #295): a tuft of three small caps on the floor, 24x16 px. Both glow the same
 gentle way while idle: one fixed frame whose brightness (not hue) breathes smoothly every 2.5 s. When Edgard's body enters a mushroom's zone (its width plus 64 px each side, from 32 px above it to the floor),
-it swells for the shared trap warning (0.8 s, 1.2 s with the longer-warnings assist; the value comes from `TrapWarnings`)
+it swells for the shared trap warning (0.4 s, 0.8 s with the longer-warnings assist; the value comes from `TrapWarnings`)
 and bursts once; afterwards it stays deflated for the rest of the room. Leaving the zone does not stop the swell.
 The **honey fungus** (honey-brown caps, **rings** on the stems) is harmless: its burst is a puff of golden spores.
 The **false honey fungus** (yellow to orange caps with a green tinge, no rings) is poisonous: its burst is a spray of
@@ -205,7 +200,7 @@ A green-bronze beetle about half Edgard's height (D100, #327) crawls to and fro 
 never leaves it. Touching it is harmless. When Edgard comes within about six tiles on its level it hears him: it stops,
 raises its head, wiggles its antennae and hops (half a second, with a dry double click), then scuttles at him, slower than
 he runs. When it reaches his feet it commits where it stands: it shakes, blinks brighter and brighter, turns white and
-bursts after the shared trap warning (0.8 s, 1.2 s with the longer-warnings assist), whatever he does. Pale specks drawn in
+bursts after the shared trap warning (0.4 s, 0.8 s with the longer-warnings assist), whatever he does. Pale specks drawn in
 from the edge of the burst show how far it reaches: a low half dome off the ground, five tiles across and two high in the
 middle, and only what the dome covers is caught. Outside it, or above it in a jump, Edgard is safe. A fireball or a thrown stone kills it at any moment, even while it winds up: it flips onto
 its back under a pale puff instead of bursting, and its body stays. The sword, or landing on it before it commits, makes
@@ -219,7 +214,7 @@ A crimson beetle in flight, its two wing covers lifted over long clear wings (D1
 head, rising over a ledge or a low rock in its way and sinking behind it. Touching it is harmless. It hears him below, up to six tiles to either side: it claps its wing covers and drops, opens
 them and tips its head down (half a second, with a high double chirr), then follows along its line, slower than he runs. Once it
 is within three tiles over him with a clear way down, it hangs where it is, shaking and blinking, while pale specks gather into it
-from all round and others run down a line to the spot where he stands (0.8 s, 1.2 s with the longer-warnings assist). Then it
+from all round and others run down a line to the spot where he stands (0.4 s, 0.8 s with the longer-warnings assist). Then it
 dives along that line in a quarter of a second and bursts in a half dome off the ground, and only what the dome
 covers is caught: five tiles across and two high in the middle. Run out of it, jump
 as it bursts, or stand under a ledge, which it cannot dive through. A fireball or a thrown stone or torch kills it at any
@@ -237,7 +232,7 @@ and fro along its own stretch of floor, stop and go, and never leaves it. Touchi
 about nine tiles of it, above, below or level, through rock or not, it feels him (D103): it rises on its legs and drums the ground twice with a raised foreleg (half a
 second, with a dry chittering hiss), then runs at him, slower than he runs. Once he is within three tiles of its front it
 locks onto the spot where he stands and crouches, forelegs up and fangs open, while pale glints of silk run along the floor
-to that spot (0.5 s, 0.75 s with the longer-warnings assist). Then it leaps there in a quarter of a second and bites, with a
+to that spot (0.25 s, 0.5 s with the longer-warnings assist). Then it leaps there in a quarter of a second and bites, with a
 snap that is heard whether it hits or not, and lies flat for 0.6 s to recover, harmless. A step back out of the spot makes
 it miss; running away always works. Every weapon kills it at any moment, the leap included: a fireball, a thrown stone or
 torch, landing on it, or the sword, which bleeds it lightly like any monster. The blade must be out when it arrives (press a
@@ -249,7 +244,7 @@ checkpoints).
 **Climbing and the silk drop (D103, #483).** A spider may own a longer route: floors, the walls between them and a silk
 thread hanging from the lip of a ledge. It climbs walls slower than it runs, belly to the face, and never strikes from one; a
 spider chasing Edgard comes down to the floor to pounce. At the lip of its ledge it waits over the edge. When Edgard walks
-under it, it hangs head down over the lip while glints run down the column below it (the same 0.5 s, 0.75 s with the assist),
+under it, it hangs head down over the lip while glints run down the column below it (the same 0.25 s, 0.5 s with the assist),
 then drops on its thread in a fraction of a second, bites at the thread's end just above the floor (heard hit or miss), hangs
 there harmless for 0.6 s and climbs back up, still harmless. One step aside makes it miss. Every weapon kills it on a wall or
 on its thread; its body falls to the floor below, and its thread snaps and fades. Authoring: a `Spider` polyline in
@@ -267,7 +262,7 @@ A chestnut snail with a coiled shell and two eye stalks (D106, #329), about half
 its own stretch of floor, stops at each end and turns. Touching it is harmless. It only looks ahead: Edgard behind it, or
 behind a block or a crate, is not seen. When he comes into its view, up to eleven tiles in front of it, its stalks shoot up and
 pull in twice (half a second, with a wet "mm?"), and it holds still, facing him; it never chases. If he is on its line, at
-shin height, it rears back, its throat swells and pale specks are drawn in along that line to its mouth (0.8 s, 1.2 s with
+shin height, it rears back, its throat swells and pale specks are drawn in along that line to its mouth (0.4 s, 0.8 s with
 the longer-warnings assist); then it spits one gob that flies straight and level, faster than Edgard runs. A jump clears it,
 the sword cuts it, and a fireball, a thrown stone or a torch breaks it and flies on. Otherwise it splats on him, on the first
 wall, or on the floor just past its eleven tiles, with a wet slap heard hit or miss. Then it reloads for 2.4 s, harmless:
@@ -285,9 +280,10 @@ end and turns. Touching it is harmless. It sees far ahead (sixteen tiles, a band
 wall or crate at its eye height) and hears close by (four tiles, through anything). When it notices him it stops, pricks its ears,
 bristles and scrapes a paw (half a second, with a sharp bark), then sprints at him, faster than he runs, keeping to its own stretch
 of floor. Within four and a half tiles of its muzzle it stops where it is and crouches, its breath streaks drawn along the whole
-line its lunge will cover (half a second, three quarters with the longer-warnings assist), then lunges ten tiles along that line
+line its lunge will cover (a quarter of a second, half a second with the longer-warnings assist), then lunges ten tiles along that line
 in a quarter of a second, low over the floor, and bites, with a heavy clack heard hit or miss. Only the jaws kill. It cannot be
-outrun without the assist: a jump, timed within about half a second of its crouch, carries Edgard over the jaws (its jaws are low and the
+outrun, with the longer-warnings assist either ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)):
+a jump, timed within about a quarter of a second of its crouch (half a second with the assist), carries Edgard over the jaws (its jaws are low and the
 rooms it lives in have headroom to jump); a fireball or a stone kills it as it comes (the sword does only with the
 longer-warnings assist or against a wolf that crouched right in front of him, since its blade comes out 0.2 s after the
 press); and anything more than a block

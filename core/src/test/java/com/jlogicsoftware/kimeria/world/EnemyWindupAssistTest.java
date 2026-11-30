@@ -21,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * #240, D171: the RedMob's whip wind-up, the boss's sweep wind-up and its counter warning are 1.5 times longer with the
- * longer-warnings assist, sampled once when they start; the strike and what follows keep their lengths.
+ * longer-warnings assist, sampled once when they start; the strike and what follows keep their lengths. D170 (#617)
+ * halved the other warnings and doubles them with the assist; these three were excluded and keep 1.5.
  */
 class EnemyWindupAssistTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
@@ -54,6 +55,16 @@ class EnemyWindupAssistTest {
     private int cues(String name) { return Collections.frequency(h.sounds, name); }
 
     private void step(float dt) { level.update(dt); h.pressed.clear(); }
+
+    // ---------------------------------------------------------------- the multipliers
+
+    @Test void theseThreeKeepTheirOneAndAHalfAssistWhileTheHalvedWarningsDouble() {
+        for (boolean assisted : new boolean[]{false, true}) {
+            assist(assisted);
+            assertEquals(assisted ? 1.5f : 1f, h.game().trapWarnings().unhalvedDuration(1f), 0f, "the three of D171, assist " + assisted);
+            assertEquals(assisted ? 2f : 1f, h.game().trapWarnings().duration(1f), 0f, "a halved warning (D170), assist " + assisted);
+        }
+    }
 
     // ---------------------------------------------------------------- the whip
 
@@ -329,7 +340,7 @@ class EnemyWindupAssistTest {
     /** Runs the warning out with the hero out of reach but for its last frames, which he spends in the counter's box. */
     private void counterThatHitsOnItsFirstFrame() {
         interrupt();
-        float warning = h.game().trapWarnings().duration(Boss.WARNING_DURATION), seconds = 0;
+        float warning = h.game().trapWarnings().unhalvedDuration(Boss.WARNING_DURATION), seconds = 0;
         while (boss.getState() != Boss.State.WARNING) { park(); step(STEP); }
         while (boss.getState() == Boss.State.WARNING) {
             if (seconds < warning - 3 * STEP) park(); else atTheAxe();

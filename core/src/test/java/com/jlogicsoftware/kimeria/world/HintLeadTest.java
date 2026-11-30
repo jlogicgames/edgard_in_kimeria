@@ -48,6 +48,7 @@ class HintLeadTest {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
         @Override public BitmapFont font(int size) { return null; }
     };
+    private boolean immortal;
     private final GameContext game = (GameContext) Proxy.newProxyInstance(
         GameContext.class.getClassLoader(), new Class<?>[]{GameContext.class}, (proxy, method, args) -> switch (method.getName()) {
             case "logicalResolution" -> new Vector2(640, 360);
@@ -56,6 +57,7 @@ class HintLeadTest {
             case "touch" -> touch;
             case "language" -> Language.ENGLISH;
             case "isGameStarted" -> true;
+            case "invulnerable" -> immortal;
             case "artifacts" -> artifacts;
             default -> method.getReturnType() == boolean.class ? false : method.getReturnType() == int.class ? 0 : null;
         });
@@ -285,6 +287,7 @@ class HintLeadTest {
 
     /** #235 review: the trap's own text is still the one on the zone while the hero crosses the trap's whole column, so the next text never swaps in mid-crossing. */
     @Test void eachTrapHintStaysTheZoneTextAcrossTheTrapsWholeColumn() {
+        immortal = true; // the zone's text is the subject: the stepped hero must not die in the column (the thorns rise sooner, D170)
         Object[][] cases = {{1, Msg.HINT_LADDER_ROOT, 960f, 1056f}, {2, Msg.HINT_WALL_BRANCH, 1984f, 2032f},
             {3, Msg.HINT_PLATFORM_STONE, 2928f, 2976f}, {4, Msg.HINT_STONE_STUMP, 4112f, 4128f}};
         for (Object[] c : cases) {

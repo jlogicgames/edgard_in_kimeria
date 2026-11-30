@@ -349,15 +349,25 @@ class FallingTrapsTest {
         }
     }
 
-    @Test void theBranchHasMarginForANaturalWalkNotJustAnOptimalOne() {
-        // Walking right from the zone edge, the hero's body is clear of the column this long before it falls.
-        Level l = level();
-        place(l, ZONE_BRANCH_LEFT - HeroBody.W + 1);
-        int clearAt = 0;
-        while (bodyLeft(l) < BRANCH_RIGHT) { run(l, true, false); clearAt++; }
-        float margin = TrapWarnings.DEFAULT_WARNING_SECONDS - clearAt * STEP;
-        assertTrue(margin >= 0.15f, "margin before the fall starts: " + margin);
+    /**
+     * A natural walk from the zone edge is never hit. Before D170 (accepted by the author on 2026-11-30) it was clear of the column
+     * 0.32 s before the branch started to fall; with the default 0.4 s warning it leaves it 0.08 s after the fall has started and
+     * is saved by the flight time. With the assist it is clear 0.32 s ahead, as before.
+     */
+    @Test void aNaturalWalkIsNeverHitAndClearsTheColumnJustAsTheBranchFallsByDefault() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            Level l = level();
+            place(l, ZONE_BRANCH_LEFT - HeroBody.W + 1);
+            int clearAt = 0;
+            while (bodyLeft(l) < BRANCH_RIGHT) { run(l, true, false); clearAt++; }
+            float margin = ExpectedWarnings.standard(longer) - clearAt * STEP;
+            assertEquals(longer ? ASSIST_BRANCH_MARGIN : BRANCH_MARGIN, margin, STEP, "from clear of the column to the fall, assist " + longer);
+            for (int i = 0; i < 180; i++) { run(l, true, false); assertFalse(dead(l), "hit, assist " + longer); }
+        }
+        setLonger(false);
     }
+    private static final float BRANCH_MARGIN = -0.083f, ASSIST_BRANCH_MARGIN = 0.317f;
 
     /** #347: every stone landing kicks up dust, chips and fading debris, all on or above the floor line (Y grows downward), and a small shake. */
     @Test void aLandingStoneThrowsDustChipsAndDebrisOnTheFloorLine() {
@@ -649,7 +659,7 @@ class FallingTrapsTest {
             setLonger(longer);
             int[] w = jumpWindow();
             assertEquals(EXPECTED_JUMP_WINDOW_LO, w[0], "longer=" + longer);
-            assertEquals(EXPECTED_JUMP_WINDOW_HI, w[1], "longer=" + longer);
+            assertEquals(longer ? EXPECTED_JUMP_WINDOW_HI_ASSISTED : EXPECTED_JUMP_WINDOW_HI, w[1], "longer=" + longer);
             assertFalse(survivesJumpPressedBefore(w[0] - 1), "too late: still below the landed branch's top at impact");
             assertFalse(survivesJumpPressedBefore(w[1] + 1), "too early: back on the ground under the falling branch");
         }
@@ -660,7 +670,8 @@ class FallingTrapsTest {
         assertFalse(survivesJumpPressedBefore(1000));
     }
 
-    private static final int EXPECTED_JUMP_WINDOW_LO = 5, EXPECTED_JUMP_WINDOW_HI = 49; // D166 (3 to 48 before)
+    private static final int EXPECTED_JUMP_WINDOW_LO = 5, EXPECTED_JUMP_WINDOW_HI = 46,
+        EXPECTED_JUMP_WINDOW_HI_ASSISTED = 49; // D166 (3 to 48 before); D170: the shorter default warning closes the window 3 frames sooner
 
     // ---- Load-time validation of every room (D45) ----
 

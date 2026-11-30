@@ -27,9 +27,9 @@ class ForestGladeTest {
     /** Measured, pinned within 0.1 s: the death at the second thorn root on the mastered pace (the card's retry cost). */
     private static final float SECOND_ROOT_DEATH_S = 8.03f;
     /** Measured, pinned: the bite on a hop down in front of the wolf (D158). */
-    private static final float HOP_DEATH_S = 4.33f;
+    private static final float HOP_DEATH_S = 4.03f;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 8.47f, ASSIST_MASTERED_S = 8.23f, SLOWEST_START_S = 13.56f;
+    private static final float MASTERED_S = 8.47f, ASSIST_MASTERED_S = 7.98f, SLOWEST_START_S = 13.56f;
     /** Commit gaps (px, muzzle to the hero's near edge): at the muzzle and at the edge of its box. */
     private static final float AT_MUZZLE = 1, AT_BOX_EDGE = 71;
 
@@ -133,7 +133,7 @@ class ForestGladeTest {
      * and 4 before D167 raised the branch to 64 px and moved the trunk).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheBranchStompsItOnlyInItsRecoveryAndIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{37, 4, 30, 10}, {5, 36, 17, 23}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{37, 4, 35, 5}, {15, 26, 23, 17}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-glade", ForestGladeRoute::careless, -1), "assist " + (assist == 1));
@@ -191,7 +191,7 @@ class ForestGladeTest {
             h.held.add(Input.Keys.D);
             level.update(STEP);
             if (!alive(level)) {
-                assertEquals(.95f, (f + 1) * STEP, .1f, "the first root is the cheapest death of the room");
+                assertEquals(.82f, (f + 1) * STEP, .1f, "the first root is the cheapest death of the room");
                 assertTrue((f + 1) * STEP <= 6f);
                 return;
             }
@@ -227,11 +227,17 @@ class ForestGladeTest {
         return alive(level);
     }
 
-    @Test void aJumpAQuarterSecondAfterTheCommitClearsTheLungeFromEveryCommitGapWithAndWithoutTheAssist() throws Exception {
-        int takeoff = SECOND / 4;
+    /**
+     * Since D170 (accepted by the author on 2026-11-30) the jump that clears every commit gap comes 0.2 s after the commit; a quarter
+     * second, an answer before it, is too late at the muzzle without the assist.
+     */
+    @Test void aJumpAFifthOfASecondAfterTheCommitClearsTheLungeFromEveryCommitGapWithAndWithoutTheAssist() throws Exception {
+        int takeoff = SECOND / 5;
         for (boolean longer : new boolean[]{false, true})
             for (float gap = AT_MUZZLE; gap <= AT_BOX_EDGE + 1; gap += 1)
                 assertTrue(jumpClears(longer, gap, takeoff), "the jump clears the lunge from a gap of " + gap + " px (assist " + longer + ")");
+        assertFalse(jumpClears(false, AT_MUZZLE, SECOND / 4), "a quarter second after the commit is late at the muzzle");
+        assertTrue(jumpClears(true, AT_MUZZLE, SECOND / 4), "not with the assist");
     }
 
     @Test void standingStillOrJumpingNeverIsBittenWhateverTheAssist() throws Exception {
@@ -241,8 +247,9 @@ class ForestGladeTest {
     }
 
     /**
-     * He runs from the commit, left: without the assist the jaws outreach him by 13 px, with it they miss by 19 px (D115, D166). Past the
-     * wolf's recoil the trunk's foot is 12 to 19 px away: he jumps on to its top, 32 px up and out of reach, and is never bitten.
+     * He runs from the commit, left, for the trunk (its foot 12 to 19 px past the wolf's recoil) to jump on to its top. Without the
+     * assist the jaws outreach him by 13 px (D115, D166); since D170 they catch him with the assist too, which until then let him
+     * reach the trunk.
      */
     private boolean runnerBitten(boolean longer, float gap) throws Exception {
         setLonger(longer);
@@ -263,23 +270,46 @@ class ForestGladeTest {
         return false;
     }
 
-    @Test void aRunnerIsBittenWithoutTheAssistAndMissedWithItThenClimbsTheTrunkOutOfReach() throws Exception {
+    /** The trunk's top stays a refuge: a hero standing on it, at the branch's height, is never bitten, with or without the assist. */
+    @Test void aHeroStandingOnTheTrunkTopIsNeverBitten() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            Level level = level();
+            float top = BRANCH_TOP;
+            level.player.position.set((TRUNK_LEFT + TRUNK_RIGHT) / 2 - HeroBody.CENTRE, top - 48);
+            level.player.velocity().setZero();
+            h.held.clear();
+            for (int f = 0; f < SECOND * 30; f++) {
+                frame(level);
+                assertTrue(alive(level), "bitten on the trunk at frame " + f + ", assist " + longer);
+            }
+            Rectangle b = level.player.hitboxBounds();
+            assertEquals(top, b.y + b.height, 1f, "he stayed on its top");
+        }
+    }
+
+    @Test void aRunnerIsBittenBeforeTheTrunkWithAndWithoutTheAssist() throws Exception {
         assertTrue(runnerBitten(false, AT_BOX_EDGE), "outrunning is not an answer without the assist");
-        assertFalse(runnerBitten(true, AT_BOX_EDGE), "with the 0.75 s warning, running works again, and the trunk is a refuge");
+        assertTrue(runnerBitten(true, AT_BOX_EDGE), "nor, since D170, with it");
     }
 
     private void swing(Level level) { h.held.add(Input.Keys.K); h.pressed.add(Input.Keys.K); frame(level); h.held.remove(Input.Keys.K); }
 
-    /** With the assist there is no jump back (D158): a swing begun in the wind-up is still live when the jaws arrive. */
+    /**
+     * With the assist there is no jump back (D158): a swing begun in the wind-up is still live when the jaws arrive. Since D170
+     * (accepted by the author on 2026-11-30) it is pressed a quarter second after the commit; half a second, the press of before it,
+     * is a bite.
+     */
     @Test void withTheAssistASwingAsItComesKillsItAndNothingBitesHim() throws Exception {
         setLonger(true);
-        Level level = level();
-        Wolf w = committed(level, AT_BOX_EDGE - 1);
-        for (int f = 0; f < SECOND / 2; f++) frame(level);
-        swing(level);
-        for (int f = 0; f < SECOND * 2; f++) frame(level);
-        assertTrue(alive(level), "the sword was live when the jaws arrived");
-        assertTrue(w.isDefeated(), "it died to the sword");
+        for (int press : new int[]{SECOND / 4, SECOND / 2}) {
+            Level level = level();
+            Wolf w = committed(level, AT_BOX_EDGE - 1);
+            for (int f = 0; f < press; f++) frame(level);
+            swing(level);
+            for (int f = 0; f < SECOND * 2; f++) frame(level);
+            assertEquals(press == SECOND / 4, alive(level) && w.isDefeated(), "pressed " + press + " frames after the commit");
+        }
     }
 
     /** Without it, a swing at the wind-up makes it hop back; he steps in while it recovers and the next swing kills it. */
