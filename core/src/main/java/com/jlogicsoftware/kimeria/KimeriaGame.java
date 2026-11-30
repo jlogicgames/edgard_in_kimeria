@@ -656,6 +656,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         roomStartCoins = coinsCollected;
         Rectangle visible = new Rectangle();
         level = new Level(assets, this, player, LEVEL_NAMES.get(currentLevelIndex), () -> visibleWorldRect(visible), rangedStock);
+        // Spawning starts the respawn pan; a new level must instead open on its hero immediately.
+        cameraTarget.set(player.roomCameraTarget());
+        cameraPanning = false;
     }
 
     /** Hands the freshly built level to the player, after the one-time tutorial tale when it is due. */
