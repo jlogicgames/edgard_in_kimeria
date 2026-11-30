@@ -691,7 +691,7 @@ class WolfDevelopTest {
             assertEquals(Wolf.State.RECOVER, w.state(), "there is time to step in from " + gap);
             settle(level, 6);   // a tenth of a second to see it and strike
             press(level, Input.Keys.K);
-            settle(level, 3);
+            settle(level, Math.round(Player.ATTACK_WINDUP_SECONDS / STEP) + 3);
             assertTrue(w.isDefeated(), "gap " + gap);
             assertTrue(alive(level));
         }

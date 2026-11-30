@@ -25,6 +25,12 @@ class BossFightRouteTest {
     private static final float HERO_CENTRE = HeroBody.CENTRE, HERO_HALF = HeroBody.HALF, BOSS_CENTRE = 16, BOSS_HALF = 9;
     /** Body centres: the sword reaches at this distance; the counter and the blow are escaped beyond these. */
     private static final float SWORD_REACH = 35.5f, COUNTER_ESCAPE = 44f, BLOW_ESCAPE = 40 + HERO_HALF + 3;
+    /**
+     * The blade is out only after the wind-up (D169), so against a walking boss the hero swings while it is still on its way, from
+     * as far as it closes in during the wind-up; nearer than {@link #TOO_LATE} its sweep would be poised by the time the blade came
+     * out (the axe starts from 31 px and is poised 0.1556 s later), and he steps back instead.
+     */
+    private static final float WALK_REACH = SWORD_REACH + Boss.SPEED * Player.ATTACK_WINDUP_SECONDS, TOO_LATE = 35f;
     private static final float SHOT_DISTANCE = 70;
     /** A hero this close to the wall behind them stands and shoots. */
     private static final float CORNER = 24;
@@ -99,8 +105,9 @@ class BossFightRouteTest {
 
     private void swordAt(float distance, float toward) {
         if (boss.isPoised()) { walk(-toward); return; }
-        boolean facing = level.player.facingRight == toward > 0;
-        if (distance > SWORD_REACH) { walk(toward); return; }
+        boolean facing = level.player.facingRight == toward > 0, walking = boss.getState() == Boss.State.WALK;
+        if (boss.getState() == Boss.State.NORMAL || walking && distance < TOO_LATE) { walk(distance > COUNTER_ESCAPE ? 0 : -toward); return; }
+        if (distance > (walking ? WALK_REACH : SWORD_REACH)) { walk(toward); return; }
         if (!facing) { walk(toward); return; }
         walk(0);
         harness.pressed.add(Input.Keys.K);
@@ -174,5 +181,5 @@ class BossFightRouteTest {
         assertTrue(boss.energy() > 0);
     }
 
-    private static final float UNEMPOWERED_SECONDS = 27.12f, ELIXIR_SECONDS = 3.37f, FIREBALL_SECONDS = 10.90f;
+    private static final float UNEMPOWERED_SECONDS = 29.20f, ELIXIR_SECONDS = 3.65f, FIREBALL_SECONDS = 10.90f;
 }

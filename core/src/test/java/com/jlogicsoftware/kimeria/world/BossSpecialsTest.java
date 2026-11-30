@@ -425,14 +425,31 @@ class BossSpecialsTest {
         assertEquals(Boss.State.HURT, boss.getState(), "the recovery after the strike can be interrupted");
     }
 
+    /** The frames of the wind-up (#729, D169): a swing started on one frame strikes this many frames later. */
+    private static final int WINDUP_FRAMES = Math.round(Player.ATTACK_WINDUP_SECONDS / STEP);
+
+    /** A swing started as the sweep begins lands in the poise, before the axe: the energy goes, the sweep goes on and hits. */
     @Test void swingingIntoTheCommittedSweepCostsAHit() {
         startSweep();
-        framesWhile(() -> sweepElapsed() < Boss.POISE_FROM, 20);
         harness.pressed.add(Input.Keys.K);
+        frames(WINDUP_FRAMES);
+        assertEquals(12, boss.energy(), "nothing in the wind-up");
+        assertFalse(hit());
         frames(1);
+        assertTrue(boss.isPoised(), "at " + sweepElapsed());
         assertEquals(11, boss.energy());
         assertEquals(Boss.State.NORMAL, boss.getState());
         framesWhile(() -> !hit(), 20);
+    }
+
+    /** D169: swung once the sweep is committed, the axe lands while the blade is still winding up. */
+    @Test void aSwingStartedInTheCommittedSweepIsStruckDownBeforeItsBladeIsOut() {
+        startSweep();
+        framesWhile(() -> sweepElapsed() < Boss.POISE_FROM, 20);
+        harness.pressed.add(Input.Keys.K);
+        framesWhile(() -> !hit(), WINDUP_FRAMES);
+        frames(30);
+        assertEquals(12, boss.energy());
     }
 
     @Test void everySpecialTakesOneHitAndGoesOn() {
@@ -466,10 +483,9 @@ class BossSpecialsTest {
 
     @Test void aLethalSwingIntoTheCommittedSweepWins() {
         startSweep();
-        framesWhile(() -> sweepElapsed() < Boss.POISE_FROM, 20);
         energy(1);
         harness.pressed.add(Input.Keys.K);
-        frames(1);
+        frames(1 + WINDUP_FRAMES);
         assertTrue(boss.isDefeated());
         frames(30);
         assertFalse(hit());

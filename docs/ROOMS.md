@@ -1081,6 +1081,27 @@ The upper span and bottom accept
 Up; the top surface accepts Down. This behavior change has not been included in route timing or
 automated/physical play checks yet. See [D28](DECISIONS.md#d28-vertical-ladders).
 
+### Re-timed under D169: the 0.5 s swing that hurts from 0.2 s (#729)
+
+The blade is out 0.2 s after the press and the swing takes 0.5 s
+([D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)).
+**Where a section or table below gives an older time for a route that uses the sword, this table and the room cards
+([ROOM_CARDS.md](ROOM_CARDS.md)) are current.** Two map changes: `forest-1-climb`'s lift and `forest-1-deadfall`'s exit. Scripted-hero measurements, not
+playtests.
+
+| Room | What changed | Beat time (before) | Other measured times (before) |
+| --- | --- | --- | --- |
+| `forest-1-deadfall` | `RoomExit` 122 x 5536 to 5544: the shorter swing left 4.48 s, 1.49 s per beat (D105 asks 1.5) | 4.55 s (4.67) | trip and stop 5.85 s, 6.27 with the assist (5.97, 6.38) |
+| `forest-1-traps` | nothing | 4.85 s (5.03) | death at the log 5.62 s (5.80) |
+| `forest-1-spider` | nothing | 9.38 s (9.57) | rush 8.48 s with a 0.43 s stand before the snail (8.52); deaths: stone 9.25, tuft 8.95, gob 6.42 s (9.43, 9.13, 6.58) |
+| `forest-1-climb` | lift 167: starts at y 88, runs y 63 to 128 (68, 68 to 128) | 10.07 s (9.87) | fireball and lift-only 7.47 s (same); worst retry 7.98 s (7.97) |
+| `forest-1-guard` | nothing | 5.03 s (5.22) | beetle-burst death 4.70 s (4.92); impatient melee 33 of 60 start phases, 4.10 s on average, patient 5.10 s (31, 4.28, 5.29) |
+| `forest-1-hive` | nothing | 8.13 s (8.32) | start offsets 7.22 to 13.20 s (7.40 to 13.38) |
+| `forest-entry` (forest-2) | nothing | 6.38 s, the card's required route (same) | all coins 10.33 s (10.52) |
+| `forest-glade` | nothing | 8.47 s (8.65) | assist 8.23 s (8.42); second-root death 8.03 s (8.22); slowest start 13.55 s |
+| `forest-ridge` | nothing | 8.52 s (8.70) | assist 8.28 s (8.47); deaths: tuft 7.35, second root 8.07 s (7.47, 8.18); slowest start 12.57 s (12.76) |
+| `forest-boss` | nothing | 29.20 s on the sword (27.12) | elixir 3.65 s (3.37); six fireballs 10.90 s (same) |
+
 ## forest-1 re-tuned for the 14x28 hero (#705, D166, 2026-11-28)
 
 The hero's body is 14x28, he runs 129 px/s and his jump rises 77 px (D166). The forest-1 rooms were re-tuned to keep each

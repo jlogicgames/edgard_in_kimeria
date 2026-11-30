@@ -30,6 +30,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class BeetleTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
+    /** The frames of the sword's wind-up (#729, D169): a swing started on one frame strikes this many frames later. */
+    private static final int WINDUP_FRAMES = Math.round(Player.ATTACK_WINDUP_SECONDS / STEP);
     private static final float FLOOR = 320, LEFT_END = 256, RIGHT_END = 384, SPAWN_X = 320, LEFT_END_CENTRE = 268;
     /** Hero body right edges: just inside the trigger (249) at the left end, and just outside it but inside the sword's reach. */
     private static final float TOUCHING = 250, SWORD_RANGE = 242, HEARD = 247;
@@ -219,6 +221,7 @@ class BeetleTest {
             assertFalse(b.isRemoved(), "waiting at its range end");
             level.player.position.y -= up;
             harness.held.add(Input.Keys.K); harness.pressed.add(Input.Keys.K); frame(level); harness.held.clear();
+            settle(level, WINDUP_FRAMES);
             assertTrue(b.isRemoved(), "the tip of the sword reaches it (from left " + fromLeft + ", " + up + " px up)");
             assertFalse(alive(level), "and its dome reaches the hero (from left " + fromLeft + ", " + up + " px up)");
         }
@@ -307,6 +310,7 @@ class BeetleTest {
         place(level, SWORD_RANGE);
         until(level, () -> b.position.x <= LEFT_END + .01f && b.getState() == Beetle.State.CHASE, 60 * 5);
         harness.held.add(Input.Keys.K); harness.pressed.add(Input.Keys.K); frame(level); harness.held.clear();
+        settle(level, WINDUP_FRAMES);
         assertTrue(b.isRemoved(), "burst on the hit");
         for (int f = 0; f < 45; f++) {
             assertNull(beetle(level), "no beetle and no body, frame " + f);
@@ -536,7 +540,7 @@ class BeetleTest {
         level.objects.add(live);   // after the body in the list: a body that shielded would be met first
         place(level, body.x - 3);
         harness.held.add(Input.Keys.K); harness.pressed.add(Input.Keys.K); frame(level); harness.held.clear();
-        settle(level, 5);
+        settle(level, WINDUP_FRAMES + 5);
         assertTrue(live.isRemoved(), "the swing goes on past the body and bursts the live beetle (D100, D101)");
         assertTrue(dead.isRemoved(), "and crumbles the body on its way");
     }

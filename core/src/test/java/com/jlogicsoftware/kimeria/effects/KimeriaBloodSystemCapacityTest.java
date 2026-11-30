@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.effects;
 
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.world.Level;
 import org.junit.jupiter.api.Test;
 
@@ -41,8 +42,8 @@ class KimeriaBloodSystemCapacityTest {
         assertTrue(peak * 2 <= LEVEL_CAPACITY, "peak " + peak + " leaves less than 100% headroom in " + LEVEL_CAPACITY);
     }
 
-    /** The sword animation (7 frames of 0.1 s) must end before the next swing starts, and one swing kills at most one monster (the hit loop breaks at the first enemy). */
-    private static final float SWING_SECONDS = .7f;
+    /** A swing (D169) ends before the next one starts, and one swing kills at most one monster (the hit loop breaks at the first enemy). */
+    private static final float SWING_SECONDS = Player.ATTACK_SECONDS;
     /** A kill on the first frame of every swing, with the boss hit as often as it can be: the busiest realistic fight (#319). */
     @Test void bossSprayPlusSwordKillsStayBelowCapacityWithoutEvictingDrops() {
         int peak = 0;
@@ -62,7 +63,7 @@ class KimeriaBloodSystemCapacityTest {
         }
         System.out.println("BLOOD PEAK WITH MOB KILLS: " + peak + " (capacity " + LEVEL_CAPACITY + ")");
         assertTrue(peak <= KimeriaBloodSystem.EMPOWERED_DROPLETS + 2 * KimeriaBloodSystem.LIGHT_DROPLETS,
-            "a drop lives .9 s, a swing .7 s: at most two light sprays are alive beside the boss spray");
+            "a drop lives .9 s, a swing .5 s: at most two light sprays are alive beside the boss spray");
         assertTrue(peak < LEVEL_CAPACITY, "the pool never fills, so no boss drop is evicted");
     }
 

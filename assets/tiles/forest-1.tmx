@@ -531,11 +531,11 @@
   <object id="149" name="Climb Spider" type="Spider" x="8512" y="304">
    <polyline points="0,0 -80,0 -80,-112 -160,-112"/>
   </object>
-  <object id="167" name="Climb Lift" type="Escalator" x="8384" y="68" width="32" height="16">
+  <object id="167" name="Climb Lift" type="Escalator" x="8384" y="88" width="32" height="16">
    <properties>
     <property name="isVertical" type="bool" value="true"/>
-    <property name="offNeg" type="float" value="0"/>
-    <property name="offPos" type="float" value="1.875"/>
+    <property name="offNeg" type="float" value="0.78125"/>
+    <property name="offPos" type="float" value="1.25"/>
    </properties>
   </object>
   <object id="150" name="Shelf Spider" type="Spider" x="1632" y="304">
@@ -764,7 +764,7 @@
   <object id="121" name="forest-1-deadfall" type="RoomStart" x="4992" y="256">
    <point/>
   </object>
-  <object id="122" name="forest-1-deadfall" type="RoomExit" x="5536" y="256" width="32" height="48"/>
+  <object id="122" name="forest-1-deadfall" type="RoomExit" x="5544" y="256" width="32" height="48"/>
   <object id="220" name="forest-1-escalators" type="Room" x="0" y="0" width="640" height="368"/>
   <object id="221" name="forest-1-escalators" type="RoomStart" x="0" y="256">
    <point/>

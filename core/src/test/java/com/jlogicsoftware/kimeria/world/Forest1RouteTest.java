@@ -126,7 +126,7 @@ class Forest1RouteTest {
         boolean swinging = false;
         while (s != null && !s.isDefeated()) {
             held.clear();
-            swinging = ScriptedAnswers.finish(level, s, swinging, held, pressed);
+            swinging = ScriptedAnswers.finish(level, s, ScriptedAnswers.WALK_SWING_GAP, swinging, held, pressed);
             frame(level); alive(level);
             assertTrue(++frames < 60 * 20, "the snail was never finished: " + s.state() + " at " + level.player.position);
         }

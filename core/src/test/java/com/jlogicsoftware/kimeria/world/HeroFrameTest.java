@@ -212,7 +212,8 @@ class HeroFrameTest {
         }
         assertSame(level.objects.stream().filter(Carryable.class::isInstance).findFirst().orElseThrow(), hero.carriedObject(), "still carried");
         assertTrue(carryAir > 20, "carry jump and fall drawn: " + carryAir);
-        assertTrue(attacking > 60, "swung while carrying: " + attacking);
+        // Each swing is drawn on every frame of its 0.5 s (D169); the loop starts after the press frame.
+        assertEquals(2 * (Math.round(Player.ATTACK_SECONDS * 60) - 1), attacking, "swung while carrying");
         assertTrue(gripped > 200, "grips checked: " + gripped);
     }
 

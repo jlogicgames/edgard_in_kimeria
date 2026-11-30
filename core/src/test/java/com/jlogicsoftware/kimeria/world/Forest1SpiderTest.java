@@ -37,8 +37,14 @@ class Forest1SpiderTest {
      * Pinned (scripted, 60 fps): the bait-and-punish route, a fireball at the spider from afar, rushing it with the sword (each then
      * answering the snail, the stone and the tuft on foot), and the deaths: the spider's bite, the gob, the stone, the tuft.
      */
-    static final float BAIT_S = 9.57f, FIREBALL_S = 7.83f, RUSH_S = 8.52f, DEATH_S = 2.05f, GOB_DEATH_S = 6.58f, STONE_DEATH_S = 9.43f, TUFT_DEATH_S = 9.13f;
+    static final float BAIT_S = 9.38f, FIREBALL_S = 7.83f, RUSH_S = 8.48f, DEATH_S = 2.05f, GOB_DEATH_S = 6.42f, STONE_DEATH_S = 9.25f, TUFT_DEATH_S = 8.95f;
     private static final float TOLERANCE = 6 * STEP;
+    /**
+     * Frames the rushing hero stands after his strike before he walks on (D169): the swing is over 0.2 s sooner than before, and a
+     * hero who walks on at once meets the snail winding up and walks into it. Measured 2026-11-30: 0 to 24 frames are hit, every
+     * wait from 26 frames (0.43 s) to 72 reaches the exit.
+     */
+    private static final int RUSH_BEAT_FRAMES = 26;
     private static final boolean DEBUG = false;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -205,6 +211,7 @@ class Forest1SpiderTest {
             l.update(STEP);
             assertFalse(l.player.isGotHit(), "bitten in " + s.state());
         }
+        for (int i = 0; i < RUSH_BEAT_FRAMES; i++) { held.clear(); pressed.clear(); l.update(STEP); f++; }
         f = onToTheExit(l, held, pressed, f);
         System.out.printf(java.util.Locale.ROOT, "forest-1-spider rush route: %.2f s%n", f * STEP);
         assertTrue(swung, "struck during its wind-up");

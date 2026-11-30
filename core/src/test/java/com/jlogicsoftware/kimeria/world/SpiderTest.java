@@ -28,6 +28,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class SpiderTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
+    /** The frames of the sword's wind-up (#729, D169): a swing started on one frame strikes this many frames later. */
+    private static final int WINDUP_FRAMES = Math.round(Player.ATTACK_WINDUP_SECONDS / STEP);
     private static final float FLOOR = 320, LEFT_END = 256, RIGHT_END = 384, SPAWN_X = 320;
     /** Hero body right edges: inside the pounce box of the spider at its spawn; heard but out of reach; far, unheard. */
     private static final float NEAR = 300, HEARD = 230, FAR = 150;
@@ -211,7 +213,7 @@ class SpiderTest {
         settle(level, 6);
         harness.held.clear();
         press(level, Input.Keys.K);
-        settle(level, 10);
+        settle(level, WINDUP_FRAMES + 1);
         assertTrue(s.isDefeated(), "in reach before the leap");
         assertTrue(alive(level));
     }
@@ -249,16 +251,29 @@ class SpiderTest {
         return -1;
     }
 
-    @Test void aSwingStartedOnTheFrameTheFangsArriveWinsThroughTheRealUpdate() {
+    /** D102's tie, from the blade's first live frame since D169: it comes out on the very frame the fangs reach the hero. */
+    @Test void aBladeThatComesOutOnTheFrameTheFangsArriveWinsThroughTheRealUpdate() {
         int due = biteFrame();
         Level level = level();
         Spider s = committed(level);
-        for (int f = 1; f < due; f++) frame(level);
-        press(level, Input.Keys.K);   // the swing starts on the very frame the fangs reach the hero (Level.update, no shortcut)
+        for (int f = 1; f < due - WINDUP_FRAMES; f++) frame(level);
+        press(level, Input.Keys.K);   // a wind-up before the fangs reach the hero (Level.update, no shortcut)
         settle(level, 30);
         assertTrue(alive(level), "the blade wins the same-frame tie (D102)");
         assertTrue(s.isDefeated());
         assertTrue(s.isRemains(), "and the swing that killed it leaves its body");
+    }
+
+    /** D169: a swing still winding up when the fangs arrive protects nothing from them. */
+    @Test void aSwingStartedOnTheFrameTheFangsArriveIsBittenBeforeItsBladeIsOut() {
+        int due = biteFrame();
+        Level level = level();
+        Spider s = committed(level);
+        for (int f = 1; f < due; f++) frame(level);
+        press(level, Input.Keys.K);
+        settle(level, 30);
+        assertFalse(alive(level));
+        assertFalse(s.isDefeated());
     }
 
     /** #503: a fireball cast on the frame the fangs arrive flies its first step on that frame, so it wins the tie like the sword. */

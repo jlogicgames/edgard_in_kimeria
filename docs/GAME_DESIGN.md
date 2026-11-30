@@ -712,7 +712,9 @@ stands. It is the template for the flying beetle ([#330](https://github.com/jlog
 and for the notice beat of every monster that reacts to the hero ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)). Like
 every new monster it is met in play, with no teaching room and no hint text. Numbers are the built values (D100); the hero's are
 measured from the code before D166 (run 100 px/s, hitbox 11×22, drawn at most 31 px tall, jump feet rise about 60 px at 588 px/s²,
-sword box 17 px beyond the hitbox front, active for the whole 0.7 s swing).
+sword box 17 px beyond the hitbox front, active for the whole 0.7 s swing; since
+[D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)
+the swing is 0.5 s and the blade hurts from 0.2 s).
 
 | Item | Proposal | Why |
 | --- | --- | --- |
@@ -749,7 +751,9 @@ from further than the sword reaches, then lies flat and harmless while it recove
 leap with the blade at the right moment. It is the first monster whose melee answer is a matter of timing, and it is not the
 RedMob (a whip at contact range, lethal contact, no notice). Like every new monster it is met in play, with no teaching room
 and no hint text. Numbers are the built values (D102); the hero's are measured from the code before D166 (run 100 px/s, hitbox 11×22,
-sword box 17 px past the hitbox front and live for the whole 0.7 s swing, the hero stopped while swinging).
+sword box 17 px past the hitbox front and live for the whole 0.7 s swing, the hero stopped while swinging; since
+[D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)
+the swing is 0.5 s and the blade is out from 0.2 s).
 
 | Item | Built | Why |
 | --- | --- | --- |
@@ -764,7 +768,7 @@ sword box 17 px past the hitbox front and live for the whole 0.7 s swing, the he
 | Leap and bite | a **0.25 s** low leap (a 6 px arc; the body moves) to the locked spot, a silk line left in the air, `spider_leap`; then the `bite` frame for 0.1 s with two fang glints and floor dust, `spider_bite`, hit or miss (D93). The fang box (inside the drawn head and fangs) is lethal during the leap and the bite, swept every frame. A solid in the way (a wall, a crate, a block) stops the leap and, when the fangs reach him, it bites against it (otherwise it holds); a bite due on the bite's last frame lands before the recovery | the act is seen and heard, hit or miss; nothing leaps through a wall |
 | Recovery | **0.6 s** in the `recover` frame, flattened and harmless, not scaled by the assist; then the chase again, and a full new wind-up for each pounce | the punish window: the reward for making it miss |
 | Fireball, stone, torch | kill it in any state, the leap included; it leaves its body (D101); no blood (D99) | the safe answer costs a charge or a stone |
-| Sword | kills it in any state, with the light spray of D65, and leaves the body. A trade only by timing: rushing during the wind-up works for a hero who goes at once (31 px of 48 in 0.5 s); a swing that is live when it arrives meets it; a swing that ends before it lands, or none, is a bite; after a miss the recovery is a free kill | timed melee, the spider's new decision |
+| Sword | kills it in any state, with the light spray of D65, and leaves the body. A trade only by timing: rushing during the wind-up works for a hero who goes at once (31 px of 48 in 0.5 s); a blade that is out when it arrives meets it (it comes out 0.2 s after the press, D169); a swing that ends before it lands, one still winding up, or none, is a bite; after a miss the recovery is a free kill | timed melee, the spider's new decision |
 | Stomp | kills it in any state with the normal bounce, and leaves the body; jumping over a leap and landing on the recovering spider is its natural use | a low, flat creature is stompable |
 | Same frame | a bite that reaches the hero lands at the start of the spider's next frame, so a killing hit on the same frame wins | as the boss rule: an interruption wins a tie |
 | Body (D101) | `dead`: on its back, round belly down, eight legs curled up. The active frame holds 0.3 s, then cross-fades over 0.6 s into `monster-spider-body.png` (the live palette, ink and rim, D117); rocks like the beetle's (`RemainsSwing`), for any actor passing; the sword or a stomp crumble it into crimson and rose chips, a fireball or a thrown torch burns it and flies on; a stone flies through it (D119); the swing that killed it does not crumble it | the pose tells it from a live spider (48.3 % of the silhouette differs from its closest live frame) |
@@ -799,7 +803,9 @@ do you cross?** Wait behind cover for its shot, jump or cut the gob, and walk in
 while it crawls the other way. Once you reach it, it is harmless. Like every new monster it is met in play, with no teaching
 room and no hint text. Numbers are the built values (D106; the gob's speed D166); the hero's are measured from the code (run
 129 px/s, hitbox 14×28, feet rise about 77 px in a jump, about 0.9 s in the air; sword box 22 px past the hitbox front, live for
-the whole 0.7 s swing, the hero stopped while swinging).
+the whole 0.7 s swing, the hero stopped while swinging; since
+[D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)
+the swing is 0.5 s and the blade is out from 0.2 s).
 
 | Item | Built | Why |
 | --- | --- | --- |
@@ -813,7 +819,7 @@ the whole 0.7 s swing, the hero stopped while swinging).
 | Wind-up (D7 warning) | `TrapWarnings.duration(DEFAULT_WARNING_SECONDS)`, sampled once: **0.8 s, 1.2 s with the assist**, facing locked. Seen: `draw` (reared, throat swollen), a glow swelling at the mouth, pale specks drawn in along the line from its far end. Heard: `snail_windup` (`_long`), a wet gurgling inhale | the warning shows where the shot goes and how far; the gob's flight adds up to 1.14 s on top |
 | Spit and gob (D71, D93) | `spit` 0.15 s, `snail_spit` ("ptoo"); the gob flies straight and level at **155 px/s** (120 before D166, raised with the hero's run), an authored 8×8 sprite that sheds drips; its **4×4 core** kills, swept every frame, the hit landing on the snail's next frame. It splats on the hero, on the first solid face, or after 227 px (176 before D166) drops to the floor and splats there; droplets and a fading smear, `snail_splat`, hit or miss; no puddle. It passes through one-way platforms, monsters (the spider too), bodies and pickups; one gob per snail | seen in flight, heard when fired and when it ends; faster than the hero runs, so it is jumped, cut or put behind cover, never outrun |
 | Reload | **2.4 s** from the spit, harmless, not scaled by the assist (`rest`/`blink`, a slow swallow); then a full new wind-up | from the end of its 227 px line past its body the hero crosses in about 2.0 s at 129 px/s, inside the reload (1.36 s from 176 px before D166); one shot every 3.2 s, the D105 cadence |
-| Sword | kills it in any state, with the light spray of D65, and leaves the body; a live sword box that touches the gob cuts it (the blade wins a same-frame tie) | melee is safe once you are there; a cut costs the hero the 0.7 s swing |
+| Sword | kills it in any state, with the light spray of D65, and leaves the body; a live sword box that touches the gob cuts it (the blade wins a same-frame tie) | melee is safe once you are there; a cut costs the hero the 0.5 s swing, and the press comes 0.2 s before the gob (D169) |
 | Fireball, stone, torch | kill it in any state and leave the body (no blood, D99); against the gob each destroys it (fire with a puff of steam) and **flies on, unspent**; a weapon breaks the gob's drawn 8×6, so the chest-high fireball meets it | the right tool never costs a charge on a gob |
 | Stomp | the normal D10 stomp on the shell, with the bounce; it leaves the body | a low creature is stompable |
 | Killed mid-act | during the wind-up it fires nothing (the gob pops on its lips, seen and heard); a gob already in the air flies on | what the player has read still holds |
@@ -843,7 +849,9 @@ meet it with a live sword, a fireball or a stone. Like every new monster it is m
 text. Numbers are the built values (D115; the author approved the card on 2026-11-21 with every recommendation, and the
 lunge at 160 px in 0.25 s on 2026-11-21; since D166 it is **182 px**, see the running row). The hero's are measured from the code
 (D166: run 129 px/s, hitbox 14×28; a jump lifts the feet about 77 px and keeps them above 15 px for about 0.79 s, from 0.05 s
-after take-off; sword box 22 px past the hitbox front, live for the whole 0.7 s swing, the hero stopped while swinging).
+after take-off; sword box 22 px past the hitbox front, live for the whole 0.7 s swing, the hero stopped while swinging; since
+[D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)
+the swing is 0.5 s and the blade is out from 0.2 s).
 
 | Item | Built | Why |
 | --- | --- | --- |
@@ -862,7 +870,7 @@ after take-off; sword box 22 px past the hitbox front, live for the whole 0.7 s 
 | Running away | it commits when the gap closes to 72 px and stops where it is. A hero who runs from the commit gains 129 px/s through the wind-up and the lunge, so his hitbox's near edge is 72 + 97 = 169 px from the muzzle when the jaws end at 182: **bitten** by 13 px. With the assist (0.75 s) he is at 201: **missed by 19 px**. Measured (`WolfTest`): bitten at every commit gap from 40 to 72 px without the assist; with it, missed from a 53 px gap up. A hero who survives a lunge by running (assist only) is struck again about 3 s after it began: the 0.5 s recovery leaves him about 96 px ahead, it closes on him at 31 px/s and winds up for 0.75 s (measured 3.07 s; 1.97 s before D166, when he ran 100 px/s), as long as its range goes on that far. The reach is 182 px (D166, the author's figure; 160 before, approved 2026-11-21) because a hero who keeps running gains 32 px during the 0.25 s lunge: at 182 he is bitten by 13 px without the assist and missed by 19 px with it | outrunning is not an answer without the assist |
 | Standing, stepping back | a hero who stands is bitten whatever the assist; one who steps back is the runner above | hesitation is punished: only a jump, a swing or a shot works without the assist |
 | Jumping | the jaws reach a hero G px from the muzzle G/728 s into the lunge and pass him 21 px later; the feet stay above the jaws (15 px) from 0.05 s to 0.84 s after take-off, so a take-off up to **0.55 s** after the commit clears them at the edge of its box (71 px) and up to **0.47 s** at its muzzle; with the assist up to **0.82 s** and **0.73 s**, and at the box edge a jump made at the very commit has then landed before the jaws arrive (the first clearing take-off is 0.05 s after it): the jump is timed, not spammed (measured, `WolfTest`). A hero more than 24 px up is never committed to: a jump during its sprint is answered by the landing read or the jump bite (D158); with the assist it runs underneath, and it stops under him (it skids only if he lands behind it) | the answer that always works against the lunge, and the wolf's lesson |
-| Sword | kills it in any state, with the light spray of D65, and leaves its body. Its body reaches the sword box (22 px past the hero's hitbox) about 0.6 s after the commit, as the jaws arrive: a swing started anywhere from just before the commit to about 0.6 s after it is live then (`WolfTest` pins one started 0.2 s after). A swing started early, while it is still noticing or sprinting in, ends before the lunge: a bite. After a jumped lunge, the 0.5 s recovery is a kill from behind for a hero who turns and swings at once (its haunches end about 15 px away) | timed melee, harder than the spider's because the punish window is shorter and needs a turn first |
+| Sword | kills it in any state, with the light spray of D65, and leaves its body. Its body reaches the sword box (22 px past the hero's hitbox) about 0.6 s after the commit, as the jaws arrive, and the blade comes out 0.2 s after the press (D169). **With the assist** a press 0.35 to 0.65 s after a commit at the box edge kills it (measured 2026-11-30, 19 frames; 0.17 to 0.85 s before D169). **Without it** no press after the commit meets the lunge any more: one in the wind-up is a swing at its wind-up (the jump back, D158) and a later blade comes out after the bite (a press 0.48 to 0.58 s after the commit killed before D169); a blocked hop is still met (`WolfDevelopTest`). A swing started early, while it is still noticing or sprinting in, ends before the lunge: a bite. After a jumped lunge, the 0.5 s recovery is a kill from behind for a hero who turns and presses within its first 0.3 s (its haunches end about 15 px away); pressed later, the blade comes out in the next wind-up | timed melee, harder than the spider's because the punish window is shorter and needs a turn first |
 | Stomp | **D165:** kills it only while it recovers, with the normal bounce, and leaves its body; otherwise the hero bounces off it | the reward for having dodged |
 | Fireball, stone, torch | kill it in any state, the lunge included, and leave its body; no blood (D99). A hit on the frame the jaws arrive wins the tie: a stone thrown then lands it; a fireball cast then lands it too: on its cast frame the ball also meets the jaws (D166, the author's decision of 2026-11-29), so it wins from every commit gap, 52 of 52 from 20 to 71 px (32 with the first re-tune and 40 before D166, when it had to reach the body behind the jaws) | the safe answer costs a charge or a carried stone, and the hero must stand and face it to aim |
 | Killed mid-act | killed during the wind-up it never lunges; killed in the lunge the body slides on to the lunge's end over the floor | what the player read still holds |
@@ -912,7 +920,7 @@ lunge stopping at a gap and at a wall, every weapon in every state, both same-fr
 
 The wolf lost to one habit: jump over it and come down on it. The develop gives it one deterministic answer per habit, never a roll
 (D7). Approved by the author 2026-11-28. Hero numbers from the code (D166): jump 335.4 px/s under 758.5 px/s², 0.88 s in the air,
-apex 77 px, feet more than 24 px up from 0.08 s to 0.80 s; run 129 px/s with full steering in the air; sword live 0.7 s, 22 px past
+apex 77 px, feet more than 24 px up from 0.08 s to 0.80 s; run 129 px/s with full steering in the air; sword live 0.7 s (since D169 a 0.5 s swing, out from 0.2 s), 22 px past
 the hitbox, the hero stopped.
 
 **Stomp rule ([D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28)).** Landing on it **kills only while it recovers**: after its lunge or jump bite, or after its jump back,
@@ -1030,8 +1038,8 @@ The movement, the deadly contact and stomp, the harmless sword, the two kills an
 decisions of 2026-11-25; the author approved the rest of this card, with every recommendation, on 2026-11-27. Numbers are the
 built values (D151). The hero's are computed from the code before D166: run 100 px/s, hitbox 11×22, jump launch 260 px/s under 588 px/s² (feet rise 57.5 px,
 0.88 s in the air); the sword box runs from the floor to 36 px above it, 17 px past the hitbox front, grounded only, live
-for the whole 0.7 s swing; a fireball flies level, 9 to 19 px above the feet it was cast from; a stone thrown standing
-covers about 100 px and rises to 34 px.
+for the whole 0.7 s swing (since D169 a 0.5 s swing, out from 0.2 s); a fireball flies level, 9 to 19 px above the feet it was
+cast from; a stone thrown standing covers about 100 px and rises to 34 px.
 
 | Item | Built | Why |
 | --- | --- | --- |
@@ -1040,8 +1048,8 @@ covers about 100 px and rises to 34 px.
 | Movement | a straight line, horizontal or vertical, **25 px/s** (half the `Bat`'s 50: the author's playtest) to and fro inside Tiled `offNeg`/`offPos`; it never reacts to the hero | the author's decision; fixed motion gives the same crossing on every retry (D7) |
 | Contact | **lethal on any side**, also during a swing (other monsters' contact is ignored while the hero swings). The death lands on the swarm's next frame, so a fireball or stone released on that frame wins the tie (#503, #505) | the sword must not protect |
 | Stomp | **kills the hero**; no bounce | the author's decision; the exception to D4 |
-| Sword | **never kills.** A swing that reaches the core scatters the swarm once: the mosquitoes are blown away from the hero. The near edge stays where it was, the far edge goes **12 px** further (the cloud 34×18, its core 30×14): out in 0.1 s, held 0.2 s, gathered in 0.4 s, **0.7 s** in all, the length of the swing | the blow is seen to land and to do nothing. The swing never pushes the cloud into the hero, and never moves it out of his way |
-| Lethal while scattered | **yes, the stretched core.** The flight along the line goes on unchanged. A hero who stands swinging at an oncoming swarm is touched about 0.88 s after the blade first reaches it (D166), and dies | a harmless scattered cloud would make the sword a way through, so a third answer the author did not ask for. The scatter does not shield a monster behind it: the same swing still reaches it |
+| Sword | **never kills.** A swing that reaches the core scatters the swarm once: the mosquitoes are blown away from the hero. The near edge stays where it was, the far edge goes **12 px** further (the cloud 34×18, its core 30×14): out in 0.1 s, held 0.2 s, gathered in 0.4 s, **0.7 s** in all (the swing's length until D169; it is 0.5 s now, so a second swing can meet it still apart) | the blow is seen to land and to do nothing. The swing never pushes the cloud into the hero, and never moves it out of his way |
+| Lethal while scattered | **yes, the stretched core.** The flight along the line goes on unchanged. A hero who stands swinging at an oncoming swarm is touched about 0.90 s after the blade first reaches it (D169; 0.88 s with D166), and dies | a harmless scattered cloud would make the sword a way through, so a third answer the author did not ask for. The scatter does not shield a monster behind it: the same swing still reaches it |
 | Fireball | **kills the whole swarm at once**; the ball is spent in its burst, as on any live monster | one rule for live monsters (bodies and gobs let shots fly on) |
 | Thrown stone | **kills the whole swarm at once**; the stone stops there and drops, to be picked up again (D39) | the free ranged kill; the same rule as on any live monster |
 | Thrown torch | **kills it, as a fireball does** (added to the author's stone and fireball with the card's approval) | it is fire, and it kills every other monster |

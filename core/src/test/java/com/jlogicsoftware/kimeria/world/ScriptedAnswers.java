@@ -17,6 +17,13 @@ final class ScriptedAnswers {
     static final float GOB_JUMP_GAP = 24;
     /** Gap from the hero's body to a live snail's at which he swings (the blade reaches from closer than 17 px). */
     static final float SWORD_GAP = 8;
+    /**
+     * Gap at which a hero walking on starts his swing at a snail: since D169 the blade is out only 0.2 s after the press, so he
+     * presses earlier than {@link #SWORD_GAP}. At 8 and 12 px the gob he meets in the wind-up hits him in forest-1-route with the
+     * assist; at 16 and 20 px he passes at every start (measured 2026-11-30). The route room's own finishing blow
+     * ({@code Forest1RouteTest}) starts from the same gap.
+     */
+    static final float WALK_SWING_GAP = 16;
     /** Take-off distance before a tuft (its measured window is 3 to 83 px since D166, 2 to 61 before). */
     static final float TUFT_TAKE_OFF = 30;
 
@@ -46,11 +53,11 @@ final class ScriptedAnswers {
         return gap <= GOB_JUMP_GAP && s.gobY() > me.y && s.gobY() < me.y + me.height;
     }
 
-    /** True when a live snail is just ahead of the grounded hero, inside the sword's reach. */
+    /** True when a live snail is just ahead of the grounded hero, at most {@link #WALK_SWING_GAP} from him. */
     static boolean snailInReach(Level l, Snail s) {
         if (s == null || s.isDefeated() || !l.player.isOnGround()) return false;
         Rectangle me = l.player.hitboxBoundsInto(ME), it = s.hitboxBoundsInto(IT);
-        return it.x >= me.x && it.x - (me.x + me.width) < SWORD_GAP && it.y < me.y + me.height && it.y + it.height > me.y;
+        return it.x >= me.x && it.x - (me.x + me.width) < WALK_SWING_GAP && it.y < me.y + me.height && it.y + it.height > me.y;
     }
 
     /** True when the tuft is {@link #TUFT_TAKE_OFF} px or closer ahead of the grounded hero. */
@@ -66,12 +73,17 @@ final class ScriptedAnswers {
      * facing it inside the sword's reach, swing (once per swing: {@code swinging} holds the last frame's decision). Returns whether it swings.
      */
     static boolean finish(Level l, Snail s, boolean swinging, Set<Integer> held, Set<Integer> pressed) {
+        return finish(l, s, SWORD_GAP, swinging, held, pressed);
+    }
+
+    /** {@link #finish} swinging from {@code swingGap} px. */
+    static boolean finish(Level l, Snail s, float swingGap, boolean swinging, Set<Integer> held, Set<Integer> pressed) {
         Rectangle me = l.player.hitboxBoundsInto(ME), it = s.hitboxBoundsInto(IT);
         boolean left = it.x + it.width / 2 < me.x + me.width / 2;
         float gap = left ? me.x - (it.x + it.width) : it.x - (me.x + me.width);
         if (gobClose(l, s)) { held.add(left ? Input.Keys.A : Input.Keys.D); jump(held, pressed); return false; }
         boolean facing = l.player.facingRight != left;
-        boolean swing = l.player.isOnGround() && facing && gap < SWORD_GAP;
+        boolean swing = l.player.isOnGround() && facing && gap < swingGap;
         if (!swing) held.add(left ? Input.Keys.A : Input.Keys.D);
         else if (!swinging) pressed.add(Input.Keys.K);
         return swing;

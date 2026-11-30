@@ -24,7 +24,7 @@ class ForestRidgeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 8.70f, ASSIST_MASTERED_S = 8.47f, SLOWEST_START_S = 12.76f;
+    private static final float MASTERED_S = 8.52f, ASSIST_MASTERED_S = 8.28f, SLOWEST_START_S = 12.57f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -238,8 +238,8 @@ class ForestRidgeTest {
     /** The retry figures of the card: no jump over the first root, over the tuft, or over the second root. */
     @Test void aHeroWhoMissesAThornJumpIsHitAtTheCardsTimes() {
         assertEquals(.85f, -drive(0f, null), .1f, "the first root, the cheapest death");
-        assertEquals(7.47f, -drive(575f, null), .1f, "the tuft");
-        assertEquals(8.18f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
+        assertEquals(7.35f, -drive(575f, null), .1f, "the tuft");
+        assertEquals(8.07f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
     }
 
     @Test void everyOpenTopOfItsSolidsIsDrawnWithAGroundTopTile() {

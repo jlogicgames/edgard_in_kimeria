@@ -25,11 +25,11 @@ class ForestGladeTest {
     private static final float FLOOR = 304, BRANCH_TOP = 240, TRUNK_LEFT = 3856, TRUNK_RIGHT = 3888;
     private static final int SECOND = 60;
     /** Measured, pinned within 0.1 s: the death at the second thorn root on the mastered pace (the card's retry cost). */
-    private static final float SECOND_ROOT_DEATH_S = 8.22f;
+    private static final float SECOND_ROOT_DEATH_S = 8.03f;
     /** Measured, pinned: the bite on a hop down in front of the wolf (D158). */
     private static final float HOP_DEATH_S = 4.33f;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 8.65f, ASSIST_MASTERED_S = 8.42f, SLOWEST_START_S = 13.74f;
+    private static final float MASTERED_S = 8.47f, ASSIST_MASTERED_S = 8.23f, SLOWEST_START_S = 13.56f;
     /** Commit gaps (px, muzzle to the hero's near edge): at the muzzle and at the edge of its box. */
     private static final float AT_MUZZLE = 1, AT_BOX_EDGE = 71;
 
@@ -294,7 +294,7 @@ class ForestGladeTest {
         until(level, () -> level.player.hitboxBounds().x + level.player.hitboxBounds().width >= front - 8, SECOND * 2);
         h.held.clear();
         swing(level);
-        for (int f = 0; f < 3; f++) frame(level);
+        for (int f = 0; f < Math.round(com.jlogicsoftware.kimeria.entity.player.Player.ATTACK_WINDUP_SECONDS / STEP) + 3; f++) frame(level);
         assertTrue(w.isDefeated(), "it died to the second swing");
         assertTrue(alive(level));
     }

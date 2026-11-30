@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class DeadfallTrapTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 4960, ROOM_END = 5600, START_X = 4992, EXIT_X = 5536, FLOOR = 304;
+    private static final float ROOM_X = 4960, ROOM_END = 5600, START_X = 4992, EXIT_X = 5544, FLOOR = 304;
     private static final float P_X = 5232, P_Y = 230, VINE_LEFT = 5092, VINE_RIGHT = 5108;
     /** Player hitbox offset and size (Player.hitbox): body left = position.x + 18, body bottom = position.y + 48. */
     private static final float BODY_OFFSET_X = HeroBody.LEFT, BODY_W = HeroBody.W, BODY_H = HeroBody.H, BODY_BOTTOM = 48, VIEW_W = 640;
@@ -244,7 +244,7 @@ class DeadfallTrapTest {
     }
 
     /** The mastered route, jumping the vine, from the entrance to the exit: the room card's beat time (D105). */
-    static final float MASTERED_S = 4.67f;
+    static final float MASTERED_S = 4.55f;
 
     @Test void jumpingTheVineFiresNothingAndReachesTheExitFromAWideTakeOffWindow() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
@@ -330,7 +330,7 @@ class DeadfallTrapTest {
                 assertEquals(DeadfallTrap.Phase.CAUGHT, trap(l).phase());
                 if (react == 0) {
                     System.out.printf(java.util.Locale.ROOT, "deadfall trip-and-stop route %.2f s (longer=%s)%n", frames * STEP, longer);
-                    assertEquals(longer ? 6.37f : 5.97f, frames * STEP, 0.1f, "the card's trip-and-stop route, longer=" + longer);
+                    assertEquals(longer ? 6.27f : 5.85f, frames * STEP, 0.1f, "the card's trip-and-stop route, longer=" + longer);
                 }
             }
         }

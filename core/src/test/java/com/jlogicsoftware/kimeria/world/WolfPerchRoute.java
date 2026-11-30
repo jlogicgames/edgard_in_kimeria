@@ -14,9 +14,13 @@ import java.util.Set;
  * making the room's jumps and stopping on the perch for {@code pause} frames: never the route.
  */
 abstract class WolfPerchRoute {
-    /** He strikes a recovering wolf from this near (px, body edge to body edge: the blade reaches 17 px past his). */
-    private static final float STRIKE_GAP = 10;
-    /** A wind-up with this much of it left is struck now: the 0.7 s swing is then live when the jaws arrive. */
+    /**
+     * He strikes a recovering wolf from this near (px, body edge to body edge: the blade reaches 22 px past his). Since D169 the
+     * blade is out 0.2 s after the press, so he presses from 16 px: from 10 or 13 px it came out after the 0.5 s recovery, in the
+     * next wind-up (measured 2026-11-30, both wolf rooms; from 16 to 21 px it lands in the recovery).
+     */
+    private static final float STRIKE_GAP = 16;
+    /** A wind-up with this much of it left is struck now: the blade, out from 0.2 s to 0.5 s of the swing, is then live when the jaws arrive. */
     private static final float STRIKE_AT_SECONDS = .35f;
     /** Both rooms' floor under the perch (a larger Y than the perch's top). */
     static final float FLOOR = 304, GROUND_SLACK = .5f;

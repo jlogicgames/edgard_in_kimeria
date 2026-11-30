@@ -147,7 +147,20 @@ class BossCombatTest {
         inSwordRange(); frames(2);
         assertEquals(Boss.State.NORMAL, boss.getState());
     }
-    private void sword() { pressed.add(Input.Keys.K); frames(1); }
+    /** The frames of the wind-up at the test's step (#729, D169): the swing started on one frame strikes this many frames later. */
+    private static final int WINDUP_FRAMES = Math.round(Player.ATTACK_WINDUP_SECONDS / REAL_STEP);
+    /**
+     * Swings clear of the boss and runs that swing's wind-up but its last {@code left} frames, so the blade goes live on the
+     * frame after those: {@link #strike()}, or another {@code left} frames of the test's own set-up and then {@code strike()}.
+     */
+    private void windUp(int left) { outsideSwing(); pressed.add(Input.Keys.K); frames(WINDUP_FRAMES - left); }
+    /** Brings the blade, out of its wind-up, into sword range: it acts on this frame. */
+    private void strike() {
+        inSwordRange(); frames(1);
+        assertTrue(level.player.isBladeLive(), "the swing is past its wind-up");
+    }
+    /** A swing begun before the sweep that lands in its first, interruptible pose: the boss recoils into its counter. */
+    private void interrupt() { windUp(2); startNormal(); strike(); }
     /** Restarts the special attacks' cooldown, for a test about the sweep and the counter alone. */
     private void holdSpecials() {
         try {
@@ -435,7 +448,7 @@ class BossCombatTest {
         soundsEnabled = true;
         encounter();
         assertFalse(playedSounds.contains("boss_restore"), "Entering a fresh room is not a retry");
-        startNormal(); sword();
+        interrupt();
         assertEquals(1, playedSounds.stream().filter("boss_hit"::equals).count());
         assertEquals(32, level.bloodParticles().count(), "one ordinary hit sprays one 32-drop burst");
         assertEquals(1f, boss.feedback().lostSegmentAlpha(11));
@@ -519,7 +532,7 @@ class BossCombatTest {
     }
 
     @Test void aSwordSwingDealsOneHitAndNormalAndElixirNeedTwelveOrTwoSwings() {
-        encounter(); inSwordRange(); sword();
+        encounter(); windUp(0); strike();
         assertEquals(11, boss.energy()); frames(35);
         assertEquals(11, boss.energy(), "Overlap frames cannot repeat a sword hit");
         outsideSwing(); frames(90);
@@ -657,7 +670,7 @@ class BossCombatTest {
     }
 
     @Test void protectedFireballDuringActiveCounterDoesNotCancelItsAxeHit() {
-        encounter(); startNormal(); sword(); outsideSwing(); frames(20);
+        encounter(); interrupt(); outsideSwing(); frames(20);
         assertEquals(Boss.State.WARNING, boss.getState());
         frames(63);
         assertEquals(Boss.State.COUNTER, boss.getState());
@@ -675,7 +688,7 @@ class BossCombatTest {
     }
 
     @Test void fireballHitDuringProtectedCounterIsConsumedWithoutDamageOrTimerReset() {
-        encounter(); startNormal(); sword(); outsideSwing(); frames(20);
+        encounter(); interrupt(); outsideSwing(); frames(20);
         assertEquals(Boss.State.WARNING, boss.getState());
         fireball(true);
         assertEquals(11, boss.energy());
@@ -683,17 +696,18 @@ class BossCombatTest {
     }
 
     @Test void hitAndRetreatCanInterruptAgainWhenTheNextHitArrivesDuringApproach() {
-        encounter(); startNormal(); sword();
+        encounter(); interrupt();
         assertEquals(Boss.State.HURT, boss.getState());
         outsideSwing(); frames(125);
         assertEquals(Boss.State.WALK, boss.getState());
         // The sword reaches slightly farther than the boss's attack trigger. The hit lands
         // during WALK; on the following frame the old AI starts NORMAL inside the same
         // already-counted player swing, so no second collision can cancel that strike.
+        windUp(0);
         level.player.position.set(boss.getX() - 38, 256);
         level.player.facingRight = true;
         level.player.setOnGround(true);
-        sword();
+        frames(1);
         assertEquals(10, boss.energy());
         assertEquals(Boss.State.HURT, boss.getState(), "A later ordinary hit must not be ignored during approach");
         assertFalse(boss.isAttackActive());
@@ -703,8 +717,10 @@ class BossCombatTest {
     /** Since D157 the strike itself is poised ({@code BossSpecialsTest}): the first pose and the end of the sweep stay open. */
     @Test void interruptionOnWindupAndCompletionFrameCancelsOldDamageAndShake() {
         for (int delay : new int[]{0, (int) Math.ceil(Boss.NORMAL_DURATION / REAL_STEP) - 1}) {
-            encounter(); startNormal(); outsideSwing(); frames(delay);
-            inSwordRange(); sword();
+            encounter();
+            if (delay < WINDUP_FRAMES) { windUp(2); startNormal(); outsideSwing(); frames(delay); }
+            else { startNormal(); outsideSwing(); frames(delay - WINDUP_FRAMES); windUp(0); }
+            strike();
             assertEquals(Boss.State.HURT, boss.getState(), "Delay=" + delay);
             assertFalse(level.player.isGotHit()); assertFalse(boss.isAttackActive());
             outsideSwing(); frames(65);
@@ -715,7 +731,7 @@ class BossCombatTest {
     }
 
     @Test void counterRejectsHitsUntilRecoveryEndsThenAcceptsANewHit() {
-        encounter(); startNormal(); sword(); outsideSwing(); frames(20);
+        encounter(); interrupt(); outsideSwing(); frames(20);
         assertEquals(Boss.State.WARNING, boss.getState());
         boss.collidedWithActor(true); assertEquals(11, boss.energy());
         assertEquals(Boss.State.WARNING, boss.getState());
@@ -771,71 +787,101 @@ class BossCombatTest {
     }
 
     @Test void swordSwingOverlappingLastCounterRecoveryFramesStaysConsumedAfterProtectionEnds() throws Exception {
-        encounter(); startNormal(); sword();
+        encounter(); interrupt();
         assertEquals(11, boss.energy());
         outsideSwing();
-        for (int frame = 0; frame < 180 && boss.getState() != Boss.State.COUNTER_RECOVERY; frame++) frames(1);
+        // The wind-up runs through the counter strike, so the blade goes live a few frames before protection ends (D169).
+        untilState(Boss.State.COUNTER);
+        windUp(0);
         assertEquals(Boss.State.COUNTER_RECOVERY, boss.getState());
-        var elapsedField = Boss.class.getDeclaredField("elapsed"); elapsedField.setAccessible(true);
-        float elapsed = elapsedField.getFloat(boss);
-        int framesBeforeEnd = Math.max(1, (int) Math.ceil((Boss.RECOVERY_DURATION - elapsed) / REAL_STEP) - 8);
-        frames(framesBeforeEnd);
+        strike();
         assertEquals(Boss.State.COUNTER_RECOVERY, boss.getState());
-        inSwordRange(); sword();
-        assertEquals(Player.State.ATTACKING, level.player.getState(), "The fresh swing must actually start");
         assertTrue(playerAttackHitbox().overlaps(boss.hitboxBounds()), "The active sword box overlaps while protected");
         assertEquals(11, boss.energy(), "This fresh swing is registered while the boss is protected");
         for (int frame = 0; frame < 30 && boss.isCounterSequence(); frame++) frames(1);
         assertEquals(Boss.State.WALK, boss.getState());
         assertEquals(Player.State.ATTACKING, level.player.getState(), "The same swing remains active after protection ends");
+        assertTrue(level.player.isBladeLive());
         assertTrue(playerAttackHitbox().overlaps(boss.hitboxBounds()), "The same sword box still overlaps on the first vulnerable frames");
         assertEquals(11, boss.energy(), "The same active swing cannot become a delayed hit on the first vulnerable frame");
         outsideSwing(); frames(45);
         assertEquals(11, boss.energy(), "The rejected swing remains consumed through its active duration");
-        inSwordRange(); sword();
+        windUp(0); strike();
         assertEquals(10, boss.energy(), "A subsequent fresh swing is accepted");
     }
 
+    /** D169: a swing still in its wind-up when protection ends has touched nothing, so its strike lands. */
+    @Test void aSwingStillWindingUpWhenProtectionEndsLandsOnItsStrike() {
+        encounter(); interrupt(); outsideSwing();
+        untilState(Boss.State.COUNTER_RECOVERY);
+        frames(Math.round(Boss.RECOVERY_DURATION / REAL_STEP) - WINDUP_FRAMES / 2);
+        assertEquals(Boss.State.COUNTER_RECOVERY, boss.getState());
+        inSwordRange(); pressed.add(Input.Keys.K);
+        for (int frame = 0; frame < WINDUP_FRAMES; frame++) {
+            frames(1); inSwordRange();
+            assertEquals(11, boss.energy(), "nothing in the wind-up, frame " + frame);
+        }
+        assertFalse(boss.isCounterSequence(), "protection ended inside the wind-up");
+        strike();
+        assertEquals(10, boss.energy());
+    }
+
+    /** D169: the boss takes nothing from a swing before its strike, 0.2 s after the press. */
+    @Test void aSwingTakesNoEnergyBeforeItsStrike() {
+        encounter();
+        inSwordRange(); pressed.add(Input.Keys.K);
+        for (int frame = 0; frame < WINDUP_FRAMES; frame++) {
+            inSwordRange(); frames(1);
+            assertEquals(12, boss.energy(), "nothing in the wind-up, frame " + frame);
+            assertEquals(0, level.bloodParticles().count());
+        }
+        strike();
+        assertEquals(11, boss.energy());
+    }
+
     @Test void everyLaterNormalAttackCanBeInterruptedAfterTheCounterHasRecovered() {
-        encounter(); startNormal();
+        encounter(); windUp(2); startNormal();
         for (int round = 0; round < 3; round++) {
             assertEquals(Boss.State.NORMAL, boss.getState());
-            sword();
+            strike();
             assertEquals(Boss.State.HURT, boss.getState(), "Interruption round " + round);
             assertEquals(11 - round, boss.energy());
             outsideSwing(); frames(125);
             assertEquals(Boss.State.WALK, boss.getState());
             assertFalse(boss.isCounterSequence());
             holdSpecials(); // D157: three rounds outlast the special cooldown, and a ready blow would come before the sweep
-            inSwordRange(); frames(2);
+            windUp(2); inSwordRange(); frames(2);
         }
         assertFalse(level.player.isGotHit());
     }
 
     @Test void hitsDuringCounterRecoveryDoNotQueueAnotherCounter() {
-        encounter(); startNormal(); sword(); outsideSwing(); frames(102);
+        encounter(); interrupt(); outsideSwing(); frames(102);
         assertEquals(Boss.State.COUNTER_RECOVERY, boss.getState());
         boss.collidedWithActor(true);
         assertEquals(11, boss.energy());
         assertEquals(Boss.State.COUNTER_RECOVERY, boss.getState());
         frames(22);
         assertEquals(Boss.State.WALK, boss.getState());
-        inSwordRange(); frames(2); sword();
+        windUp(2); inSwordRange(); frames(2); strike();
         assertEquals(Boss.State.HURT, boss.getState());
     }
 
     @Test void ordinaryRecoveryCanBeInterruptedInsteadOfStartingAnUncancelledStrikeInTheSameSwing() {
         encounter(); startNormal(); outsideSwing(); untilState(Boss.State.RECOVERY);
         assertEquals(Boss.State.RECOVERY, boss.getState());
-        inSwordRange(); sword();
+        windUp(0);
+        assertEquals(Boss.State.RECOVERY, boss.getState());
+        strike();
         assertEquals(Boss.State.HURT, boss.getState());
         assertFalse(boss.isAttackActive());
     }
 
     @Test void jumpAwayAfterFullSwordRecoveryEscapesCounterAtThirtySixtyAndOneTwentyFps() {
         for (int fps : new int[]{30, 60, 120}) {
-            encounter(); startNormal(); inSwordRange(); sword();
-            // Finish the entire existing 0.7-second attack before asking for a jump.
+            encounter(); interrupt();
+            // The swing is over 0.3 s after its strike (D169); the hero still waits 43 frames, as before it, which only
+            // leaves the counter less time to be escaped in.
             frames(43);
             assertFalse(level.player.isGotHit());
             held.add(Input.Keys.J); held.add(Input.Keys.A);
@@ -856,7 +902,8 @@ class BossCombatTest {
         assertTrue(level.player.velocity.y < 0); assertEquals(12, boss.energy());
         assertFalse(level.player.isGotHit());
         level.player.position.set(boss.getX() - 9, 256);
-        level.player.setOnGround(true); sword();
+        level.player.velocity.setZero(); // the bounce above must not carry him off during the wind-up
+        level.player.setOnGround(true); pressed.add(Input.Keys.K); frames(1 + WINDUP_FRAMES);
         assertFalse(level.player.isGotHit());
         assertFalse(boss.hitboxOverlaps(level.player.hitboxBounds()));
         assertEquals(11, boss.energy());
@@ -903,7 +950,7 @@ class BossCombatTest {
         assertEquals(1, sweeps("boss_sweep"));
 
         playedSounds.clear();
-        encounter(); startNormal(); sword(); outsideSwing();
+        encounter(); interrupt(); outsideSwing();
         assertEquals(0, sweeps("boss_sweep"), "a cancelled normal sweep never struck");
         untilState(Boss.State.COUNTER);
         frames(1);
@@ -932,7 +979,7 @@ class BossCombatTest {
         assertEquals(1, sweeps("boss_sweep"), "a landed normal sweep is heard once");
 
         playedSounds.clear();
-        encounter(); startNormal(); sword(); outsideSwing();
+        encounter(); interrupt(); outsideSwing();
         untilState(Boss.State.COUNTER);
         for (int f = 0; f < 30 && !level.player.isGotHit(); f++) { intoAxe(); frames(1); }
         assertTrue(level.player.isGotHit(), "the counter landed");
@@ -1040,7 +1087,7 @@ class BossCombatTest {
 
     @Test void vulnerableLethalHitAfterCounterRecoveryCompletesOnce() {
         encounter(); artifacts.drinkBossElixir("forest-2");
-        startNormal(); sword(); outsideSwing(); frames(83);
+        interrupt(); outsideSwing(); frames(83);
         assertEquals(Boss.State.COUNTER, boss.getState());
         assertEquals(2, boss.energy());
         outsideSwing(); vulnerableAgain(); inSwordRange(); boss.collidedWithActor(true);

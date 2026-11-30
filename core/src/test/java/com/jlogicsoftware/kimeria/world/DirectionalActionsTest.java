@@ -663,7 +663,9 @@ class DirectionalActionsTest {
         level.player.facingRight = side < 0;
         level.player.setOnGround(true);
     }
-    private void swing() { pressed.add(action()); held.add(action()); frames(1); held.remove(action()); }
+    private static final int WINDUP_FRAMES = Math.round(Player.ATTACK_WINDUP_SECONDS / REAL_STEP);
+    /** A swing run to its strike (D169): the press, then the wind-up, after which the blade has acted. */
+    private void swing() { pressed.add(action()); held.add(action()); frames(1); held.remove(action()); frames(WINDUP_FRAMES); }
 
     @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(ints = {-1, 1})
     void aSwordKillSpraysOneLightBurstAwayFromTheHeroAndOnlyOnce(int side) {

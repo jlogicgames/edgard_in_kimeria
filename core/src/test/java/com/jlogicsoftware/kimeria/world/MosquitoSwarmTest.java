@@ -251,6 +251,8 @@ class MosquitoSwarmTest {
         assertFalse(harness.sounds.contains("bounce"));
     }
 
+    /** The frames of the sword's wind-up (#729, D169): a swing started on one frame strikes this many frames later. */
+    private static final int WINDUP_FRAMES = Math.round(Player.ATTACK_WINDUP_SECONDS / STEP);
     /** The hero stands with the blade just reaching the still swarm's near edge. */
     private MosquitoSwarm swingAt(Level level, boolean fromLeft) {
         float middle = fromLeft ? SPAWN_X - SWORD_REACH + 5 : SPAWN_X + MosquitoSwarm.WIDTH + SWORD_REACH - 5;
@@ -259,6 +261,7 @@ class MosquitoSwarmTest {
         settle(level, 3);
         level.player.facingRight = fromLeft;
         tap(level, Input.Keys.K);
+        settle(level, WINDUP_FRAMES);   // to the strike (D169)
         return swarm(level);
     }
 
@@ -334,7 +337,7 @@ class MosquitoSwarmTest {
         assertTrue(snail.isRemains(), "its body is left by the swing that made it");
     }
 
-    /** The card: swinging at an oncoming swarm and standing, the hero dies about 0.68 s after the blade first reaches it. */
+    /** The card: swinging at an oncoming swarm and standing, the hero dies about 0.90 s after the blade first reaches it. */
     @Test void swingingAtAnOncomingSwarmAndStandingKills() {
         Level level = level("mosquito-test");
         MosquitoSwarm s = swarm(level);
@@ -342,11 +345,13 @@ class MosquitoSwarmTest {
         float middle = 245;
         place(level, middle);
         settle(level, 3);
-        until(level, () -> s.position.x + MosquitoSwarm.CORE_INSET <= middle + SWORD_REACH + .5f, 60 * 6);
+        // Pressed a wind-up early, so the swarm is at the blade's tip when the blade comes out (D169).
+        float onTheWay = MosquitoSwarm.SPEED * Player.ATTACK_WINDUP_SECONDS;
+        until(level, () -> s.position.x + MosquitoSwarm.CORE_INSET <= middle + SWORD_REACH + .5f + onTheWay, 60 * 6);
         tap(level, Input.Keys.K);
-        until(level, () -> harness.sounds.contains("mosquito_scatter"), 3);   // the blade reaches it
+        until(level, () -> harness.sounds.contains("mosquito_scatter"), WINDUP_FRAMES + 3);   // the blade reaches it
         int frames = until(level, () -> !alive(level), 60);
-        assertEquals(.88f, frames * STEP, .06f);   // D166: the blade reaches 22 px ahead (0.68 s with 17)
+        assertEquals(.90f, frames * STEP, .06f);   // D166: the blade reaches 22 px ahead (0.68 s with 17)
         assertFalse(s.isDefeated());
     }
 
