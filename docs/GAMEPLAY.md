@@ -3,6 +3,11 @@
 Detailed controls, current game scope, room flow and optional collectibles.
 See the [documentation index](README.md) for development and design records.
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** trap warnings and monster wind-ups are halved, and today's values become the
+longer-warnings assist. The seconds quoted below describe the current build.
+
 ## Project background and current scope
 
 **[Play in your browser](https://jlogicgames.github.io/edgard_in_kimeria/)** — the

@@ -1301,6 +1301,12 @@ The author approved the plan with these answers:
 
 ## Effects from pixelfx (plan, 2026-11-16, [#396](https://github.com/jlogicgames/edgard_in_kimeria/issues/396))
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** trap warnings and monster wind-ups are halved, and today's values become the assist. The
+wind-up timings and the particle-pool measurements of the traps and monsters in this section were made with the
+current values.
+
 A plan agreed with the author; the built effects are listed below. [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) is a library of
 244 procedural pixel art effects (MIT; the notice file is `THIRD_PARTY_NOTICES.md`, started by the portal, D123: add every new effect to it).
 

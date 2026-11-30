@@ -10,6 +10,11 @@ the earlier test-version acceptance. Its automated route checks pass, but the ne
 spacing still needs the targeted human readability check recorded below. Earlier
 author acceptance must not be read as evidence for a later map layout.
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** trap and monster warnings are halved, and today's values become the longer-warnings assist.
+The warning lengths and measured times below describe the current build.
+
 The Forest levels are the tutorial `forest-0`, then `forest-1`, then the boss level `forest-2`
 (intended Forest order: `forest-0` → `forest-1` → `forest-2`, [D32](DECISIONS.md#d32-forest-level-order-and-identity)). A level is one TMX map
 containing an ordered chain of rooms. `forest-2` has nine

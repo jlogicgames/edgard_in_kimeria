@@ -7,6 +7,12 @@ tooling issues #306, #307 and #308 were closed as not needed. If warning times a
 this plan is the starting point and needs a new decision and new issues. Every number marked
 *candidate* or *proposed* below is still only a candidate.
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** the author revisited the warning times (2026-11-24): the default is halved, today's values
+become the assist and its multiplier goes from 1.5 to 2. This plan has still not been run; the values in it are those
+of its date.
+
 Sources: `TrapWarnings` (`core/src/main/java/com/jlogicsoftware/kimeria/TrapWarnings.java`),
 [D3](DECISIONS.md#d3-death-resets-the-current-room-and-respawn-is-instant),
 [D5](DECISIONS.md#d5-hits-must-be-fair), [D7](DECISIONS.md#d7-traps-are-deterministic-puzzle-elements)

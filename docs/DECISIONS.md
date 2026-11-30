@@ -175,6 +175,10 @@ only in the menu backdrop.
 
 ## D7. Traps are deterministic puzzle elements
 
+- **To be amended by
+  [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
+  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the default warning
+  goes from 0.8 s to 0.4 s and the falling platform's from 1.0 s to 0.5 s; today's values become the assist.
 - **Status:** Accepted
 - **Decision:** Bombs are the first of many planned traps. Each first-visit retry starts from the same
   trap state and warns before killing. On a healer revisit, retain the secured trap state,
@@ -342,6 +346,10 @@ only in the menu backdrop.
 
 ## D11. Assist mode, a deliberate exception to D1
 
+- **To be amended by
+  [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
+  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the longer-warnings
+  assist multiplies by 2 instead of 1.5.
 - **Status:** Accepted
 - **Decision:**
   - Settings have an **Assist** section of independent toggles, as in Dead Cells and Celeste,
@@ -3249,6 +3257,10 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 *Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the sword wins a same-frame tie only with a blade that is already out.*
 
+- **To be amended by
+  [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
+  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the bite wind-up
+  goes from 0.5 s to 0.25 s, 0.5 s with the assist.
 - **Status:** Accepted (author, 2026-11-19: the card, the eight recommendations, the art with eight legs and the five sounds).
 - **Placement revised by [D105](#d105-rooms-are-dense-one-beat-about-every-3-s-and-a-first-meeting-gets-a-safe-pocket-not-a-room-of-its-own-499) (#499), done by [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) (2026-11-19):** the three spider rooms were reworked with the snail (D106): `forest-1-spider` grew to 1120 px and meets the spider, then the snail, then a falling stone and a thorn tuft; `forest-1-climb` adds a stone and a snail on the block top; `forest-1-route` a snail under the slab (D105, "Reworked under #500"). The spider's rules are unchanged.
 - **Decision:**
@@ -3977,6 +3989,10 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D115. The forest wolf: it sees far, outruns the hero and lunges along a line; jump it, then strike (#331, #240, #398)
 
+- **To be amended by
+  [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
+  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the wolf's bite
+  wind-up goes from 0.5 s to 0.25 s, 0.5 s with the assist.
 - **Amended by [D158](#d158-the-forest-wolf-answers-the-heros-habits-and-leaps-on-a-route-525-amends-d115-d4-2026-11-28):** the stomp stopped killing it in every state, it answers jumps and
   swings, and it leaps on a route.
 - **Amended by [D165](#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28):** a stomp kills it only in its recovery, and it bays standing back from a perch and
@@ -5217,6 +5233,10 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D157. The forest boss gains rocks, roots, a blow and poise (#625, amends D13, 2026-11-28)
 
+- **To be amended by
+  [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
+  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the boss's warnings
+  go to rocks 0.5 s, roots 0.35 s and blow 0.45 s; today's values become the assist.
 - **Status:** Card approved by the author, 2026-11-28 (numbers, choice by place, poise, existing frames). Built. Checked by
   automated tests, by an agent's screenshots of the web build (BOSS.md, "Web run") and by the author in the running game,
   who accepted it on 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)).
@@ -5993,7 +6013,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   seen, yet an enemy died from its first frame. The wind-up takes 0.2 s ("seen, and the hero does not feel unresponsive"),
   the blade hurts only after it, and the whole swing takes about 0.5 s ("fast and arcade-like"). Everything under "What follows"
   is a consequence measured when it was built. Told of them the same day, the author accepted them: a harder game and changed
-  timings are fine (the game was very easy before), the protection from contact stays, and no monster change is asked for.
+  timings are fine (the game was very easy before), the protection from contact stays, and no monster change is asked for to
+  go with them (D170's halved warnings are a separate decision).
 - **Clip (amends D168):** the six attack frames are no longer equally long. The four wind-up frames take 0.05 s each (0.2 s),
   the strike with its trail and the follow-through 0.15 s each (0.3 s): `Player.ATTACK_WINDUP_SECONDS`, `ATTACK_SECONDS`. The
   swing was 0.7 s in six equal frames, the first four about 0.47 s. No sheet changed.
@@ -6055,5 +6076,38 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   frame, a scratch copy of the maps with the room start moved):** by a mob and by the boss, the wind-up frames are drawn and
   nothing changes on the target (no blood, no lost energy, no hurt look) until the frame that first draws the trail; on desktop
   that is the 13th frame at 60 frames per second and the swing is over after 30.
+- **Warnings measured with:** every time, window and pause above was measured with the warnings in the build, the "current
+  build" column of [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
+  (default / assist: traps, beetles and snail 0.8 / 1.2 s; spider and wolf bite 0.5 / 0.75 s; falling platform 1.0 / 1.5 s;
+  boss rocks 1.0 / 1.5, roots 0.7 / 1.05, blow 0.9 / 1.35 s; the wolf's read, jump bite and jump back 0.25, 0.25 and 0.1 s).
+  D170 is not yet built ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)). Which of the figures above move
+  with the halved values was not measured: they are to be re-measured with them, the wolf's windows, the boss fight times, the
+  spider rush stand, the `forest-1-climb` lift and the room times first ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)).
+  The swing's own 0.2 s and 0.5 s are not warnings and stay.
 - **Not verified:** whether the swing feels quick, and a human fight with the boss or the wolf at the new timing; the swarm, a
   gob and a body in the running game (tests only); the phone.
+
+## D170. Trap and monster warnings are halved, today's values become the assist ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), 2026-11-30, amends D7, D11, D102, D115, D157)
+
+- **Status:** Decided by the author, 2026-11-24 (the halving, monsters included) and 2026-11-30 (the wolf's tells);
+  not yet built ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)). Until that lands, the values of
+  D7, D11, D102, D115 and D157 are the ones in the build.
+- **Decision:** every warning that the assist lengthens is halved, and today's default becomes the assist value, so
+  the "Longer trap warnings" multiplier goes from 1.5 to 2. This covers trap warnings and monsters' lethal wind-ups.
+  The default of 0.4 s is to be tuned in play, possibly lower.
+
+| `TrapWarnings` constant | Current build: default / assist | Decided: default / assist |
+| --- | --- | --- |
+| `DEFAULT_WARNING_SECONDS` (traps, beetle, flying beetle, snail) | 0.8 / 1.2 s | 0.4 / 0.8 s |
+| `BITE_WARNING_SECONDS` (spider, wolf) | 0.5 / 0.75 s | 0.25 / 0.5 s |
+| `FALLING_PLATFORM_SECONDS` | 1.0 / 1.5 s | 0.5 / 1.0 s |
+| `BOSS_ROCKS_WARNING_SECONDS` | 1.0 / 1.5 s | 0.5 / 1.0 s |
+| `BOSS_ROOTS_WARNING_SECONDS` | 0.7 / 1.05 s | 0.35 / 0.7 s |
+| `BOSS_BLOW_WARNING_SECONDS` | 0.9 / 1.35 s | 0.45 / 0.9 s |
+
+- **Exception:** the wolf's `WOLF_READ_SECONDS` 0.25 s, `WOLF_POUNCE_SECONDS` 0.25 s and `WOLF_FLINCH_SECONDS` 0.1 s
+  stay unchanged. The assist turns those moves off instead of lengthening them (D158). `WOLF_LEAP_SECONDS` is movement
+  and is not scaled, as before.
+- **Why:** the author's review (2026-11-24): the warning before a trap acts is too long (#300 had already noted that
+  shorter was the direction).
+- **Tracked in:** [#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)
