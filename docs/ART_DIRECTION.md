@@ -1719,6 +1719,11 @@ with no recolour, tint or halo; its pose, not its palette, tells it from a live 
 as active at every spot where it can lie (`BODY_SWEEP`; a solid stops the pounce and the lunge, so no spot is inside or past a
 wall, #594): outline at least 0.28, worst 0.331 (the flying beetle); the spider 0.374 (the 0.284 measured before #594 was a spot
 inside a block).
+**The mobs' notice and walk (D173).** Two frames each in sheet cells (0, 3) and (1, 3): the red mob straightens, its hood
+thrust forward and its eyes tall, then holds the lash taut level between its hands (no raised whip, no white eyes, which are
+the wind-up's); the yellow mob throws its skull mask back with the jaw dropped, then drops its horns, rears its shoulders and
+stamps. The calm walk is the run slowed to 30 px/s in the same ratio. Not yet seen in the running game ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)).
+
 The bat, the red mob and the yellow mob keep their bodies in their own sheets, not in a body strip: the bat's `dead` frame (lying
 on its side, one wing flat, floor on row 14) and each mob's last death frame (`down`, on row 31); worst outlines 0.538, 0.508 and
 0.487 (2026-11-27, facing right; a one-off check of the mirrored mobs gave 0.518 and 0.474).

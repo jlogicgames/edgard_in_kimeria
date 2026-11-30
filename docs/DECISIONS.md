@@ -3045,7 +3045,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 ## D100. The forest beetle: a kamikaze that hears, commits and bursts; monsters notice in body language and are met in play (#327, #240, #398)
 
 - **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** walking past a committed beetle is a death in most phases without the assist; get clear early, jump, lure or shoot.
-- **Status:** Accepted (author, 2026-11-18). *Amended by [D149](#d149-the-ground-beetles-burst-kills-in-the-dome-it-is-seen-in-618-amends-d100-d136): the burst kills in the half ellipse inscribed in the 80×32 box, and the wind-up specks are born on its rim.*
+- **Status:** Accepted (author, 2026-11-18). *Amended by [D149](#d149-the-ground-beetles-burst-kills-in-the-dome-it-is-seen-in-618-amends-d100-d136): the burst kills in the half ellipse inscribed in the 80×32 box, and the wind-up specks are born on its rim.* *Amended by [D173](#d173-walking-monsters-are-their-own-warning-the-forest-mobs-walk-their-ground-and-notice-the-hero-240-2026-11-30-amends-d58-d100): a monster that only walks or flies its route and never reacts needs no notice and no wind-up.*
 - **Decision:**
   - **Body.** One strip of ten 24×16 frames (`crawl1`, `crawl2`, `look`, `wiggle`, `crouch`, `air`, `brace`, `bright`,
     `white`, `dead`), 15 colours with the moon rim; drawn about 14 px tall, half the hero; a dark green-bronze shell, no
@@ -6316,3 +6316,33 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
   return 5.40 to 5.45 s, leg-hold first reached at 3.30 s (`RoomReplayTest`); the first-meeting pockets did not move.
   Shortening the exit from the left did not lengthen the route, which enters it from above.
 - **Replaces:** the warning values of D7, D11, D102, D115 and D157.
+
+## D173. Walking monsters are their own warning; the Forest mobs walk their ground and notice the hero ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240), 2026-11-30, amends D58, D100)
+
+- **Status:** Decided by the author, 2026-11-30 (the rules, then the mob card), and built the same day. Automated tests only:
+  not checked in the running game, desktop or web, and the new frames and sounds are not accepted ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)).
+- **Decision:**
+  - **A constant patrol is its own warning.** A monster that only walks or flies its route and never reacts to the hero
+    (the Bat, the mosquito swarm of D151, and future monsters of this kind) has no notice beat and no wind-up. D100's
+    notice stays the rule for every monster that reacts to the hero.
+  - **The RedMob and the YellowMob react**, so they notice: 0.5 s of their own body language and a call, from both sides,
+    inside their range and at their height. The YellowMob then runs, with no separate wind-up. A RedMob whose whip already
+    reaches the hero winds up at once.
+  - **Calm, they live on their ground:** they walk, stand and look back in a rhythm that looks random, is fixed for each
+    mob and repeats exactly after a death or a retry (D7). The walk is the run frames slowed.
+  - **The boss needs no separate notice beat:** getting up from the throne is enough.
+  - **Unchanged:** the tunnel guard of D68, the authored ranges and the maps' geometry.
+- **Wind-up sounds:** the RedMob's whip (`whip_windup`, `_long`) and the boss's normal sweep (`boss_sweep_windup`, `_long`)
+  are heard as they start (D93; left to #240 by #447).
+  - Numbers and the full behaviour: [GAME_DESIGN.md](GAME_DESIGN.md), "Mob card".
+- **One room changed (the author, 2026-11-30: another rhythm, over keeping it):** in `forest-1-mob` a hero who ran straight
+  in and never swung was hit at 1.93 s with the rhythm of object 11 (63 of 101 start delays passed, route 5.73 s). Object 11
+  now has the Tiled property `rhythm` 9: the route is 5.23 s again, never hit, 98 of 101 delays pass (probes, not kept as
+  tests).
+- **Changed tests, old and new:** `Forest1MobTest` retry on the log at x 3730 2.25 to 2.08 s; at x 3745 a death at 2.07 s
+  to no death (the hero comes down on the walking mob and stomps it); the never-swinging route now also pins that stomp.
+  `EnemyWindupAssistTest` and `RedMobWhipSoundTest` put the hero in the whip from its far side whichever way the mob faces
+  (the mob now faces left from its first frame, and the old placement overlapped its body); `Forest1TrapsTest` names its mob
+  by its spawn, since it has walked by the time it is looked for. No tolerance was widened.
+- **Rejected:** true randomness; new walk frames; a notice before a whip that already reaches; a notice beat for the boss.
+- **Tracked in:** [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)

@@ -36,7 +36,8 @@ The author's **7th row** is row 6 here (normal); **3rd row** is row 2 (counter).
 | 8–9 | Empty | Never sampled |
 
 There is no separate getting-up animation, dedicated counter charge, or aftermath pose.
-Wake switches throne → walk. After the recoil/white reaction and the existing bounce cue,
+Wake switches throne → walk; that is the boss's whole notice, with no separate beat
+([D173](DECISIONS.md#d173-walking-monsters-are-their-own-warning-the-forest-mobs-walk-their-ground-and-notice-the-hero-240-2026-11-30-amends-d58-d100)). After the recoil/white reaction and the existing bounce cue,
 the counter shows both preparation poses from row 2 (0.575 s each, 0.8625 s with the assist), then both strike poses
 (approximately 0.0667 s each), then holds its extended-axe final pose during recovery (0.3 s). Orange colour
 remains throughout this uninterruptible sequence; the warning pulses. Normal attacks keep
@@ -66,6 +67,7 @@ column 1 (blow).
 | Counter escape allowance | 1.35 s from interruption before damage starts; 1.925 s with the assist |
 | Death presentation | 0.8 s, then automatic exit at 129 px/s (D166) |
 | Completed attack shake | 0.18 s; at most 1.25 world pixels, decaying |
+| Wind-up sound (D173) | `boss_sweep_windup` as the normal sweep's wind-up starts, `boss_sweep_windup_long` with the assist; not heard yet ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)) |
 | Strike sounds (#447, D93) | `boss_sweep` at the start of the normal sweep's damaging frame (0.3111 s, 0.4667 s with the assist), `boss_sweep_counter` at the start of the counter strike; one cue per strike, hit or miss; none when the wind-up is cancelled or after `abandonAttack` |
 
 The original balance used a 20 s mastered-room target. After considering 40 s in

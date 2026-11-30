@@ -251,14 +251,14 @@ Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:lookalike`
 | --- | --- |
 | Level | forest-1, play order 2, room 1 of 12 (800 px, x 3520-4320: placed after the tree room on the map, first in the `Rooms` list, which sets the play order) |
 | Role | variation |
-| Purpose | The first enemy: it sees you and charges, but a fallen log holds it; step up on the log and read its raised arm, then sword or stomp it (or run on past it); a loose branch and an exploding stump on the way to the refill, which gives a spent charge back. |
+| Purpose | The first enemy: it walks its ground, notices you in half a second and charges, but a fallen log holds it; step up on the log and read its raised arm, then sword or stomp it (or run on past it); a loose branch and an exploding stump on the way to the refill, which gives a spent charge back. |
 | Introduces | redmob, fireball-refill |
 | Develops | - |
 | Combines | - |
 | Repeats | falling-branch, touch-explosive |
-| Mastered route | 5.23 s, zero charges: the mob charges into the log, the hero jumps the log and comes down on the mob (a stomp), walks on under the branch, jumps the stump, takes the refill (`RoomReplayTest`, `Forest1MobTest`); he never has to swing (never hit, `Forest1MobTest`); stepping onto the log and swording the mob works too; target about 20 s (D19) |
+| Mastered route | 5.23 s, zero charges: the hero runs in, jumps the log and comes down on the walking mob (a stomp; its rhythm is the property `rhythm` 9, D173), walks on under the branch, jumps the stump, takes the refill (`RoomReplayTest`, `Forest1MobTest`); he never has to swing (never hit, `Forest1MobTest`); stepping onto the log and swording the mob works too; target about 20 s (D19) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | 4.53 s at worst (standing beside the stump when it blows, `Forest1MobTest`); 2.1 to 2.3 s for a hero who stops on the log inside the whip's reach |
+| Retry cost | 4.53 s at worst (standing beside the stump when it blows, `Forest1MobTest`); 2.08 s for a hero who stops on the near end of the log inside the whip's reach (further on he comes down on the mob) |
 | Beats | redmob@3776, falling-branch@3984, touch-explosive@4112 |
 | Beat time | 5.23 (`RoomReplayTest`) |
 | First meeting | redmob: beat 1, pocket at x 3716, on the floor behind the log inside its range (x 3712-3872), where it notices him, runs at him and is stopped by the log (x 3728-3760), its whip short of him, 112 px from the branch column (`FirstMeetingPocketTest.forest1MobTheRedMob`, acting `RUN`) |
@@ -285,7 +285,7 @@ x    3520 3552     3712 3728-3760 3776    3872     3984     4112   4208 4256    
 ```
 
 - RoomStart (3552, 256). RedMob, the old id 11 moved here, at x 3776, y 272, `offNeg` 4, `offPos` 3 tiles (wakes for a
-  hero centre in x 3712-3824, span x 3712-3872).
+  hero centre in x 3712-3824, span x 3712-3872; the calm walk stays in that span, property `rhythm` 9, D173).
 - New solid log (plain `Collisions`, id 176) x 3728-3760, y 288-304, two tiles wide: the sword reaches 22 px past the body (17 px before D166), so
   across a 16 px stump it would kill the mob from cover and its whip would never be read; across 32 px the hero must step onto
   the log, inside the whip's reach. The mob blocked at the log's right face cannot reach the pocket at x 3716.

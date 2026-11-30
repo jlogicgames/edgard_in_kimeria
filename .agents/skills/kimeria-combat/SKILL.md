@@ -25,6 +25,10 @@ Implementation is under `core/src/main/java/com/jlogicsoftware/kimeria/`:
 
 ## A new monster (D100)
 
+A monster that only walks or flies its route and never reacts to the hero (the bat, the mosquito swarm) needs no notice
+and no wind-up: its constant patrol is the warning (D173). One that reacts follows the rules below; a calm walk that looks
+random is a fixed rhythm per monster, worked out at spawn, never rolled (D173, the mob card).
+
 Card first in [game design](../../../docs/GAME_DESIGN.md) ("Forest monster ideas"; the beetle card and the spider card are the
 templates: a burst on the spot, D100, a locked pounce with a recovery, D102, and a ranged spit with a reload, D106), approved by
 the author. The notice is body

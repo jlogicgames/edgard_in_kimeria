@@ -1145,6 +1145,7 @@ public class Level implements WorldObject {
                 case "YellowMob" -> {
                     YellowMob mob = new YellowMob(assets, game, o.x, o.y, o.width, o.height,
                         o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
+                    mob.setRhythmSeed((int) o.propFloat("rhythm", o.id)); // D173
                     mob.setPlayer(player);
                     mob.setLevel(this);
                     objects.add(mob);
@@ -1158,6 +1159,7 @@ public class Level implements WorldObject {
                 case "RedMob" -> {
                     RedMob mob = new RedMob(assets, game, o.x, o.y, o.width, o.height,
                         o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
+                    mob.setRhythmSeed((int) o.propFloat("rhythm", o.id)); // D173
                     mob.setPlayer(player);
                     mob.setLevel(this);
                     objects.add(mob);
