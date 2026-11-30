@@ -56,8 +56,12 @@ public final class FairyGuide {
     static final float SELF_RADIUS = 4f;
     private static final long SELF_SEED = 0xFA1121L;
     static final int MARKS = 12;
-    /** Idle: frame centre beside his face, on the side away from where he faces, bobbing. */
-    static final float IDLE_SIDE = 14, IDLE_DROP = 16, BOB = 1.5f, BOB_PERIOD = 1.6f;
+    /**
+     * Idle: frame centre beside his face, on the side away from where he faces, bobbing. IDLE_SIDE keeps her 2 px clear of
+     * the 40 px hero's hair and raised back arm in every standing, running, carrying, jumping and falling frame (D168:
+     * 24 px touches the fall frame).
+     */
+    static final float IDLE_SIDE = 26, IDLE_DROP = 16, BOB = 1.5f, BOB_PERIOD = 1.6f;
     /** Smoothing rates (1/s): following the hero, flying to a target. Within ARRIVED px she points or idles. */
     static final float FOLLOW_RATE = 10, FLY_RATE = 14, ARRIVED = 2, FLYING = 6;
     /** The wand tip in a right-pointing frame (the left frames are flipped): 2 px off the target's upper corner. */

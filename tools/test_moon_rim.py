@@ -122,7 +122,6 @@ class RimTest(unittest.TestCase):
 
 class ExporterFlagTest(unittest.TestCase):
     def test_the_night_change_rims_every_hero_sheet_and_only_known_trap_sheets(self):
-        self.assertEqual(hero.RIM_SHEETS, frozenset(hero.HERO_SHEETS))
         # Known sheets: the traps and the Forest monsters (#327), whose layouts the exporter names `monster:<name>`, and the
         # sheets with a rim style of their own (the fairy, #236).
         known = set(traps.FOREST_TRAP_SHEETS) | {traps.MONSTER_PREFIX + n for n in traps.MONSTER_SHEETS} | set(traps.RIM_STYLE)
@@ -155,21 +154,24 @@ class ExporterFlagTest(unittest.TestCase):
         self.assertEqual(out.getpixel((LEFT, MIDDLE)), INK)
         self.assertEqual(out.getpixel((RIGHT, MIDDLE)), INK)
 
-    def test_a_flagged_hero_sheet_is_rimmed_frame_by_frame(self):
-        with mock.patch.object(hero, 'RIM_SHEETS', frozenset()):
-            plain = hero.sheet_images()
-        sheet = next(iter(plain))
-        with mock.patch.object(hero, 'RIM_SHEETS', frozenset({sheet})):
-            rimmed = hero.sheet_images()
-        cell = (hero.N, hero.N)
-        self.assertEqual(rimmed[sheet].tobytes(), moon_rim.rim(plain[sheet], cell).tobytes())
+    def test_every_hero_sheet_is_rimmed_from_above_only(self):
+        # D168: the hero's rim (hero_knight_recolour.finish) lights edges facing up: every rim pixel has nothing above it.
+        images, _ = hero.sheet_images()
+        for name, sheet in images.items():
+            with self.subTest(sheet=name):
+                px = sheet.load()
+                rim = [(x, y) for y in range(sheet.height) for x in range(sheet.width) if px[x, y][:moon_rim.ALPHA] == moon_rim.RIM and px[x, y][moon_rim.ALPHA]]
+                self.assertTrue(rim, 'no moon rim')
+                for x, y in rim:
+                    self.assertTrue(y % hero.HERO_FRAME_HEIGHT == 0 or px[x, y - 1][moon_rim.ALPHA] == 0, f'rim at {x},{y} under a pixel')
 
-    def test_the_hero_palette_has_the_rim_slot_and_a_full_one_is_refused(self):
-        colours, _ = hero.parse()
-        master = next(iter(hero.sheet_images().values()))
-        hero.indexed(master, {**colours, 'moon rim': moon_rim.RIM})  # the hair highlight was merged to make room
+    def test_the_hero_palette_refuses_a_sixteenth_colour(self):
+        images, _ = hero.sheet_images()
+        hero.palette(images)
+        crowded = dict(images)
+        crowded['extra'] = Image.new('RGBA', (1, 1), EXTRA + (hero.OPAQUE_ALPHA,))
         with self.assertRaises(ValueError):
-            hero.indexed(master, {**colours, 'moon rim': moon_rim.RIM, 'one too many': EXTRA})
+            hero.palette(crowded)
 
 
 if __name__ == '__main__':

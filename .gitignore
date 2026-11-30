@@ -6,3 +6,4 @@ build/
 bin/
 __pycache__/
 *.tiled-session
+art/hero/knight/out/

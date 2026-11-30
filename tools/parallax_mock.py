@@ -31,9 +31,9 @@ origin (`parallaxoriginx`), so it shows the foreground correctly only for one ro
 The check reads the room's objects from its map (everything the active tier of `check_contrast.SPRITES` draws, the patrol range
 of a red mob, the travel of a lift, the route of a spider and the parts the game draws for the hive, the deadfall and the fissure)
 and fails (exit 1) when a foreground pixel with alpha > 24 lies over any of them on screen (plus 16 px, none under what stands on the
-floor) at any camera x of the room (every 4 px, steady camera), or over the hero's figure above the waist (31 to 15 px above the floor of the box,
+floor) at any camera x of the room (every 4 px, steady camera), or over the hero's figure above the waist (40 to 15 px above the floor of the box,
 plus 16 px) in the RoomStart and RoomExit boxes. Elsewhere the foreground may cover the hero and the walk edge, even fully (rule B,
-author 2026-11-19), but never hide him where he stands nor for long (cover time, third pass and its review): his 14x31 px figure
+author 2026-11-19), but never hide him where he stands nor for long (cover time, third pass and its review): his 14x40 px figure
 counts as hidden when 85 % or more of it lies under foreground pixels of alpha 128 or more; standing at any x of his route from the
 start to the exit, with the game's steady camera, he is never hidden, and walking that route at 129 px/s (on the floor and at a
 jump's apex) he is hidden at most 0.5 s in a row; the check prints the hidden standing spots and the longest run of each mock. Hints are drawn by the HUD after the world, so the foreground never covers them and the check ignores them.
@@ -77,7 +77,7 @@ PAD_COLUMNS = 24                        # the play layer is padded (its last col
 ROOM_X = 0                              # left edge of the room in a mock: the mock's play layer starts at the room's left edge
 VIEW = (640, 360)
 WAIST = 15
-HERO_H = 31                             # the hero's figure, from the floor line up
+HERO_H = 40                             # the hero's figure, from the floor line up (D166, D168: a 40 px figure)
 HERO_W = 40                             # the hero stands this far left of a RoomExit box's x when he triggers it (preview and check agree)
 HERO_BOX = (48, 48)                     # a RoomStart box (the Player spawn box)
 WOLF_HEIGHT = 24                        # Wolf.FRAME_HEIGHT: a routed wolf (D158) stands this tall on each floor line of its polyline

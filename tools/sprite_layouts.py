@@ -202,17 +202,18 @@ BOSS_HUD_FILL_GAP_MIN = 0.2
 ARMS_FRAME_SIZE = (24, 36)
 ARMS_FRAMES = ('dark', 'ember', 'glow', 'kindle', 'lit', 'flare')
 ARMS_IMAGE_SIZE = (ARMS_FRAME_SIZE[0] * len(ARMS_FRAMES), ARMS_FRAME_SIZE[1])
-# The hero (#343, D79): hand-drawn grids in art/hero/hero.grid -> three sheets of 64x64 cells, one clip per row.
-# Facing sheets share one layout; the sword stays in Edgard's right hand, so the left sheet is drawn, not flipped at runtime.
-HERO_FRAME_SIZE = 64
-HERO_CLIPS = (('idle', 4), ('run', 6), ('jump', 2), ('fall', 2), ('attack', 7),
-              ('hit', 2), ('appear', 4), ('disappear', 4),
-              # the second set (#343 part 2): drawn over the states by Player; pull is #341's tug, lift, land
-              ('carry_idle', 4), ('carry_run', 6), ('throw', 3), ('land', 1), ('pull', 3))
+# The hero (#706, D168): Hero Knight 2 (CC0) recoloured to Edgard and its missing clips built from its parts
+# (tools/hero_sprites.py) -> three sheets of 80x64 cells, one clip per row, feet on the last row, the body axis between
+# columns 39 and 40. The left sheet is the exact mirror of the right one (Katana Zero style: the sword changes hands).
+HERO_FRAME_WIDTH, HERO_FRAME_HEIGHT = 80, 64
+HERO_CLIPS = (('idle', 11), ('run', 8), ('jump', 4), ('fall', 4), ('attack', 6), ('hit', 2), ('disappear', 4),
+              # drawn over the states by Player: carrying (the object in the free hand), the throw, the landing squat, and
+              # #341's thread pull (tug, lift, land)
+              ('carry_idle', 11), ('carry_run', 8), ('carry_jump', 4), ('carry_fall', 4), ('throw', 3), ('land', 1),
+              ('pull', 3))
 HERO_LADDER_CLIPS = (('up', 4), ('down', 4), ('hold', 1))  # back view, used by both facings
 HERO_SHEETS = {'right': HERO_CLIPS, 'left': HERO_CLIPS, 'ladder': HERO_LADDER_CLIPS}
-HERO_FRAME_PREFIX = {'right': 'r', 'left': 'l', 'ladder': 'ladder'}  # frame names in the grid: r.idle1, l.run3, ladder.up2
-HERO_IMAGES = {name: (HERO_FRAME_SIZE * max(count for _, count in clips), HERO_FRAME_SIZE * len(clips))
+HERO_IMAGES = {name: (HERO_FRAME_WIDTH * max(count for _, count in clips), HERO_FRAME_HEIGHT * len(clips))
                for name, clips in HERO_SHEETS.items()}
 # The intro book (#536, D133): hand-drawn grids in art/ui/intro-book composed (placed, tiled, nine-patched, mirrored: no drawing)
 # by tools/intro_book_sprites.py into two opaque indexed images: the whole book on black, and the two leaves side by side

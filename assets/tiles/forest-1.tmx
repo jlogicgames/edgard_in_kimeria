@@ -928,8 +928,8 @@
   <object id="1266" name="near-sprig-top" gid="3260" x="856" y="8" width="192" height="32"/>
   <object id="1267" name="rise-reeds" gid="3242" x="144" y="354" width="96" height="224"/>
   <object id="1268" name="rise-reeds-foot" gid="3254" x="112" y="386" width="160" height="32"/>
-  <object id="1269" name="rise-fern" gid="3240" x="1304" y="352" width="320" height="240"/>
-  <object id="1270" name="rise-fern-foot" gid="3252" x="1272" y="384" width="384" height="32"/>
+  <object id="1269" name="rise-fern" gid="3240" x="1308" y="352" width="320" height="240"/>
+  <object id="1270" name="rise-fern-foot" gid="3252" x="1276" y="384" width="384" height="32"/>
   <object id="1271" name="clump-fern" gid="3231" x="-96" y="352" width="176" height="48"/>
   <object id="1272" name="clump-fern-foot" gid="3245" x="-128" y="384" width="240" height="32"/>
   <object id="1273" name="clump-leaves" gid="3230" x="53" y="342" width="192" height="48"/>
@@ -947,8 +947,8 @@
   <object id="1282" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
   <object id="1283" name="near-canopy" gid="3255" x="540" y="112" width="224" height="112"/>
   <object id="1284" name="near-canopy-top" gid="3256" x="508" y="8" width="288" height="32"/>
-  <object id="1285" name="roots-curtain" gid="3239" x="72" y="288" width="240" height="304"/>
-  <object id="1286" name="roots-curtain-top" gid="3251" x="40" y="-8" width="304" height="32"/>
+  <object id="1285" name="roots-curtain" gid="3239" x="29" y="288" width="240" height="304"/>
+  <object id="1286" name="roots-curtain-top" gid="3251" x="-3" y="-8" width="304" height="32"/>
   <object id="1287" name="rise-reeds" gid="3242" x="72" y="354" width="96" height="224"/>
   <object id="1288" name="rise-reeds-foot" gid="3254" x="40" y="386" width="160" height="32"/>
   <object id="1289" name="clump-fern" gid="3231" x="-48" y="352" width="176" height="48"/>
@@ -979,12 +979,12 @@
   <properties><property name="roomx" type="float" value="1280"/></properties>
   <object id="1309" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
   <object id="1310" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
-  <object id="1311" name="near-canopy" gid="3255" x="848" y="112" width="224" height="112"/>
-  <object id="1312" name="near-canopy-top" gid="3256" x="816" y="8" width="288" height="32"/>
+  <object id="1311" name="near-canopy" gid="3255" x="858" y="112" width="224" height="112"/>
+  <object id="1312" name="near-canopy-top" gid="3256" x="826" y="8" width="288" height="32"/>
   <object id="1313" name="near-canopy" gid="3255" x="448" y="112" width="224" height="112"/>
   <object id="1314" name="near-canopy-top" gid="3256" x="416" y="8" width="288" height="32"/>
-  <object id="1315" name="rise-reeds" gid="3242" x="-57" y="354" width="96" height="224"/>
-  <object id="1316" name="rise-reeds-foot" gid="3254" x="-89" y="386" width="160" height="32"/>
+  <object id="1315" name="rise-reeds" gid="3242" x="-58" y="354" width="96" height="224"/>
+  <object id="1316" name="rise-reeds-foot" gid="3254" x="-90" y="386" width="160" height="32"/>
   <object id="1317" name="rise-fern" gid="3240" x="816" y="352" width="320" height="240"/>
   <object id="1318" name="rise-fern-foot" gid="3252" x="784" y="384" width="384" height="32"/>
   <object id="1319" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
@@ -1006,8 +1006,8 @@
   <object id="1332" name="rise-reeds-foot" gid="3254" x="376" y="386" width="160" height="32"/>
   <object id="1333" name="rise-reeds" gid="3242" x="0" y="354" width="96" height="224"/>
   <object id="1334" name="rise-reeds-foot" gid="3254" x="-32" y="386" width="160" height="32"/>
-  <object id="1335" name="rise-fern" gid="3240" x="696" y="352" width="320" height="240"/>
-  <object id="1336" name="rise-fern-foot" gid="3252" x="664" y="384" width="384" height="32"/>
+  <object id="1335" name="rise-fern" gid="3240" x="697" y="352" width="320" height="240"/>
+  <object id="1336" name="rise-fern-foot" gid="3252" x="665" y="384" width="384" height="32"/>
   <object id="1337" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
   <object id="1338" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
   <object id="1339" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>

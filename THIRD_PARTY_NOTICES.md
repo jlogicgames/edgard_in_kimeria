@@ -1,5 +1,17 @@
 # Third-party notices
 
+## Hero Knight 2 (CC0)
+
+Edgard, the hero, is [Hero Knight 2 by LuizMelo](https://luizmelo.itch.io/hero-knight-2), recoloured to Edgard and completed with
+the clips this game needs (D168, #706). The pack's sheets and its licence are kept unchanged in `art/hero/knight/source/`, and the
+licence ships beside the game's sheets in `assets/images/hero/License.txt`. The pack is CC0; no credit is required, it is given here
+because the hero is built on it. Its licence in full:
+
+```
+This pack - Hero Knight 2 Asset Pack is Creative Commons Zero (CC-0).
+Can be used in commercial and non-commercial projects.
+```
+
 ## pixelfx (MIT) and Sprite Fusion (MIT)
 
 The room-exit portal (`PortalFx`, #552), the room-change ripple (`RoomRippleFx`, #553) and the soft pickup and fairy lights (`SoftGlowFx`,

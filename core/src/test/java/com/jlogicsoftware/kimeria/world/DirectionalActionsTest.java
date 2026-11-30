@@ -372,17 +372,18 @@ class DirectionalActionsTest {
             && c.kind == com.jlogicsoftware.kimeria.entity.items.Carryable.Kind.STONE);
         pickup(); frames(1);
         var torch = level.player.carriedObject();
-        // Carrying draws the carry clips (#343 part 2, D79): the near fist, measured on the carry idle frame.
-        assertEquals(32, torch.getX() + 5 - level.player.getX(), .001);
-        assertTrue(torch.getY() + 8 - level.player.getY() >= 32);
-        assertTrue(torch.getY() + 8 - level.player.getY() <= 35);
+        // Carrying draws the carry clips (D168): the free fist held forward, frame pixel (54, 40..42) facing right, in box
+        // coordinates (the frame is drawn at the box minus (16, 16)).
+        assertEquals(38, torch.getX() + 5 - level.player.getX(), .001);
+        assertTrue(torch.getY() + 8 - level.player.getY() >= 24);
+        assertTrue(torch.getY() + 8 - level.player.getY() <= 26);
         level.player.facingRight = false;
         torch.followHolder();
-        assertEquals(15, torch.getX() + 5 - level.player.getX(), .001);
-        tap(Input.Keys.J); // The jump frame's near fist is raised, far above the waist (facing left: the empty left fist, #343 D79).
+        assertEquals(9, torch.getX() + 5 - level.player.getX(), .001); // the mirror: frame pixel 79 - 54
+        tap(Input.Keys.J); // carry jump: the free fist at frame pixel (53, 43), mirrored facing left (D168)
         assertEquals(Player.State.JUMPING, level.player.getState());
-        assertEquals(16, torch.getX() + 5 - level.player.getX(), .001);
-        assertEquals(22, torch.getY() + 8 - level.player.getY(), .001);
+        assertEquals(10, torch.getX() + 5 - level.player.getX(), .001);
+        assertEquals(27, torch.getY() + 8 - level.player.getY(), .001);
         // It is omitted from the world pass; Player.render owns its foreground pass.
         var batch = (com.badlogic.gdx.graphics.g2d.Batch) Proxy.newProxyInstance(
             com.badlogic.gdx.graphics.g2d.Batch.class.getClassLoader(),

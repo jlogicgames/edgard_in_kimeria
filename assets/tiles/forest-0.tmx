@@ -806,8 +806,8 @@
   <object id="446" name="near-sprig-top" gid="3260" x="208" y="8" width="192" height="32"/>
   <object id="447" name="near-fern" gid="3257" x="557" y="128" width="224" height="128"/>
   <object id="448" name="near-fern-top" gid="3258" x="525" y="8" width="288" height="32"/>
-  <object id="449" name="rise-fern" gid="3240" x="1044" y="352" width="320" height="240"/>
-  <object id="450" name="rise-fern-foot" gid="3252" x="1012" y="384" width="384" height="32"/>
+  <object id="449" name="rise-fern" gid="3240" x="1048" y="352" width="320" height="240"/>
+  <object id="450" name="rise-fern-foot" gid="3252" x="1016" y="384" width="384" height="32"/>
   <object id="451" name="rise-reeds" gid="3242" x="168" y="354" width="96" height="224"/>
   <object id="452" name="rise-reeds-foot" gid="3254" x="136" y="386" width="160" height="32"/>
   <object id="453" name="rise-reeds" gid="3242" x="499" y="354" width="96" height="224"/>
