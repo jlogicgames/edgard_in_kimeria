@@ -382,7 +382,7 @@ means a smaller Y.
 | --- | --- |
 | Family | touch |
 | Visibility (D71) | VISIBLE |
-| At rest | frame `tied`: a dark bark log (24×10) hauled up on the far side and lashed to the bough with a pale cord, its two ropes slack under it, the log's underside at F-59 (31 px over the hero's head); a pale, bone-coloured trip vine (`efe6c4`) stretched taut between two dark pegs across the floor, 16 px wide and 4 px high, at P.x-140 to P.x-124. No scenery is a horizontal log hung on ropes, and no scenery is pale at ankle height on a floor. A bare snag sticks down from the bough on the near side, its tip at P.x-40, 8 px under the bough: where the log will end |
+| At rest | frame `tied`: a dark bark log (24×10) hauled up on the far side and lashed to the bough with a pale cord, its two ropes slack under it, the log's underside at F-59 (31 px over the head of the D79 figure; about 20 px over the 39 px figure of D168); a pale, bone-coloured trip vine (`efe6c4`) stretched taut between two dark pegs across the floor, 16 px wide and 4 px high, at P.x-140 to P.x-124. No scenery is a horizontal log hung on ropes, and no scenery is pale at ankle height on a floor. A bare snag sticks down from the bough on the near side, its tip at P.x-40, 8 px under the bough: where the log will end |
 | At-rest cue | none needed: the log, the ropes and the vine are all drawn at rest |
 | Reads from | ~320 px: the tied log and the vine enter the screen together |
 | Trigger | the hero body box (14×28) overlaps the vine's box (x P.x-140 to P.x-124, y F-5 to F); a hero in the air above F-5 clears it. Either walking direction trips it. Nothing else trips it (no stone, no fireball): the answer is the hero's own feet |

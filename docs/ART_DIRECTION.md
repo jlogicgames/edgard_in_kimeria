@@ -183,7 +183,7 @@ carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3)
   indexed PNGs, binary alpha), `check_contrast.py`.
 - **Carry and throw:** the object is held forward in the **free hand**, the sword in the other (D23 as amended by D168), standing,
   running, jumping, falling and during an attack; on a ladder it rides on his back. A throw starts where D79's hand was, so no
-  throw changed (D168). **Land** is a squat with the sword lowered.
+  throw changed, except during an attack, where it starts at the drawn fist (D168). **Land** is a squat with the sword lowered.
 - **Thread pull ([#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341)):** tug, lift and land. The thread is tied
   to the back hand's wrist (D168), recorded per frame in `Player` and checked by `HeroFrameTest` to be the drawn arm.
 

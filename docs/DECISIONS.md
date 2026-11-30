@@ -5922,10 +5922,13 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   clips; an attack while carrying swings the plain attack with the object in the free fist (frames 0..3) or held to the chest while
   the lunge hides that hand (4..5); on a ladder it rides on his back. The grips (frame pixels, `Player.CARRY_*_GRIP`,
   `ATTACK_GRIP`, `LADDER_GRIP`) are the fists the export draws (`grips.json`), pinned by `test_hero_sprites.py` and checked on the
-  pixels by `HeroFrameTest` in both facings. **A throw still starts at D79's hand** (`Player.throwOrigin`, the old grips): the new
-  fist is up to 7 px higher and 6 px further forward, and every thrown-stone route and room was tuned for the old point (with the
-  new one `StoneLessonTest`'s stone missed the stump); the object leaves the drawn fist by at most that much as the throw clip
-  starts, and no throw changes.
+  pixels by `HeroFrameTest` in both facings; hit, it is in the fist he throws back (`HIT_GRIP`), and in the level-end salute in
+  the free fist (both were left at a grip with no fist under it before). **A throw still starts at D79's hand**
+  (`Player.throwOrigin`, the old grips): every thrown-stone route and room was tuned for that point (with the drawn fist
+  `StoneLessonTest`'s stone missed the stump), so no throw changes, and the object leaves the drawn fist as the throw clip starts
+  by up to 9 px across and 8 px up or down (in box px, drawn fist minus throw point: idle (+6, −6..−8), run (+2, −5..−7), jump
+  (+6, +5), fall (+9, +4) facing right, the mirror facing left). **During an attack** the throw starts at the drawn fist (author,
+  2026-11-29): D79's raised sword hand was up to 17 px above it in the first 0.2 s.
 - **Thread pull (amends D81's wrists):** the thread is tied to the **back hand's wrist**: the hand the tug and the lift throw back
   (frame pixels (22, 36) and (26, 37)) and the lowered sword hand of the landing squat ((35, 52)); mirrored facing left. A death
   at the start sends the thread straight up from the lift's wrist, the frame shown once it is taut (the tug's is 4 px off it).
@@ -5952,16 +5955,21 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   only measured way to pass was a side rim, which the author ruled out. **The threshold is unchanged** (`ACTIVE_OUTLINE_MIN`
   0.28) and the exception covers these places only; `check_contrast.py` measures the hero at the spawn points, not on ladders.
 - **The fairy (amends D82):** `FairyGuide.IDLE_SIDE` 14 → **26** px: at 14 to 22 she overlaps the new figure's hair and raised back
-  arm, at 24 she touches the fall frame, at 26 she is 2 px clear in every standing, running, carrying, jumping and falling frame.
+  arm, at 24 she touches the fall frame, at 26 she is 2 px clear in every standing, running, carrying, jumping and falling frame
+  (pinned by `test_hero_sprites.FairyClearanceTest`).
+- **Changed test thresholds:** `HeroFrameTest`'s walk-and-swing script asked for more than 250 grounded frames measured; it now
+  asks for more than **180** and measures **193**: the run's flight frames, half of its 8, have both feet off the floor and are no
+  longer measured, so fewer frames count; the feet of every counted frame are still checked on the floor line.
 - **The label above the hero:** its anchor is unchanged (`HINT_PLAYER_OFFSET_Y` −6). Its bottom is about frame row 2; standing,
   running and carrying poses start at row 24 or lower (22 px under it, as D79 asked), and a ladder's high fist reaches row 18
   (16 px under it, 22 before). D33, D49 and D50 keep their values.
 - **Foreground at the room starts and exits (D108 rule B):** the hero stays clear above the waist at every RoomStart and RoomExit,
   now for his 40 px figure (`parallax_mock.HERO_H` 31 → 40). That made 16 starts and exits fail, where a piece's tip reached his
-  head; the author chose to move the pieces, not to keep the old band (2026-11-29). In `tools/parallax_game.py` eleven `rise-fern`
-  and `rise-reeds` and one `near-canopy` moved 1 to 10 px sideways, and the `roots-curtain`s of `forest-1-bramble` and
+  head; the author chose to move the pieces, not to keep the old band (2026-11-29). In `tools/parallax_game.py` ten `rise-fern`,
+  two `rise-reeds` and one `near-canopy` moved 1 to 10 px sideways, and the `roots-curtain`s of `forest-1-bramble` and
   `forest-roost` (whose top must stay at 0 or −16) 43 and 75 px left, the least that clears him; every room passes
-  `validateParallax`.
+  `validateParallax`. The figure's width in that rule stays the body's 14 px (author, 2026-11-29), though the drawn figure
+  above the waist spans 32 px with the sword.
 - **Head room:** since D167 every walkable passage is at least 48 px, so the 37 to 39 px figure is never drawn into a roof
   (it was 5 to 7 px into the old 32 px roofs); a lift the player stops mid-travel is D167's accepted exception.
 - **Not verified:** see #706's running-game boxes (desktop, web, phone).

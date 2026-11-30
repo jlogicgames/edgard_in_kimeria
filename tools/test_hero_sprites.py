@@ -70,5 +70,67 @@ class HeroSpritesTest(unittest.TestCase):
             self.assertEqual(1, len({tuple(g['grip']) for g in self.grips[clip]}), f'{clip}: one grip for every frame')
 
 
+FAIRY = hero.ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/ui/FairyGuide.java'
+FAIRY_SHEET = hero.ROOT / 'assets/images/objects/fairy-body.png'
+FAIRY_FRAME = 16            # FairyGuide.FRAME
+FAIRY_IDLE_FRAMES = 4       # FairyGuide.IDLE_FRAMES, from the sheet's first column
+FAIRY_CLEAR = 2             # px of night between her and him in every row (D168)
+BOX_TOP = 16                # the box's top in frame rows: the frame is drawn 16 px above it
+# The rows the fairy idles beside: idle, run, jump, fall and their carry clips, facing right (the left sheet is the mirror).
+FAIRY_ROWS = ('idle', 'run', 'jump', 'fall', 'carry_idle', 'carry_run', 'carry_jump', 'carry_fall')
+
+
+def java_float(path, name):
+    match = re.search(rf'\b{name} = (-?[\d.]+)f?', path.read_text(encoding='utf-8'))
+    if not match:
+        raise AssertionError(f'{name} not found in {path.name}')
+    return float(match.group(1))
+
+
+def opaque(image):
+    px = image.load()
+    return {(x, y) for x in range(image.width) for y in range(image.height) if px[x, y][hero.ALPHA]}
+
+
+class FairyClearanceTest(unittest.TestCase):
+    def test_the_idle_fairy_stays_clear_of_the_hero(self):
+        """D168: at IDLE_SIDE from his centre, IDLE_DROP under his box top, with her bob, every idle frame of hers keeps
+        FAIRY_CLEAR px of night to every pose she idles beside (24 touched the fall frame, 14 to 22 overlapped him)."""
+        side, drop, bob = (java_float(FAIRY, n) for n in ('IDLE_SIDE', 'IDLE_DROP', 'BOB'))
+        sheet = Image.open(FAIRY_SHEET).convert('RGBA')
+        fairies = [opaque(sheet.crop((n * FAIRY_FRAME, 0, (n + 1) * FAIRY_FRAME, FAIRY_FRAME))) for n in range(FAIRY_IDLE_FRAMES)]
+        right = Image.open(hero.ROOT / 'assets/images/hero/hero-right.png').convert('RGBA')
+        rows = {clip: (row, count) for row, (clip, count) in enumerate(HERO_SHEETS['right'])}
+        worst = None
+        for clip in FAIRY_ROWS:
+            row, count = rows[clip]
+            for n in range(count):
+                figure = opaque(right.crop((n * HERO_FRAME_WIDTH, row * HERO_FRAME_HEIGHT,
+                                            (n + 1) * HERO_FRAME_WIDTH, (row + 1) * HERO_FRAME_HEIGHT)))
+                columns = {}
+                for x, y in figure:
+                    columns.setdefault(y, []).append(x)
+                for lift in (-bob, 0, bob):
+                    left = round(HERO_FRAME_WIDTH / 2 - side - FAIRY_FRAME / 2)
+                    top = round(BOX_TOP + drop + lift - FAIRY_FRAME / 2)
+                    for fairy in fairies:
+                        for fx, fy in fairy:
+                            x, y = fx + left, fy + top
+                            gap = min((abs(hx - x) - 1 for hx in columns.get(y, ())), default=None)
+                            if gap is not None and (worst is None or gap < worst[0]):
+                                worst = (gap, clip, n)
+        self.assertIsNotNone(worst)
+        gap, clip, frame = worst
+        self.assertGreaterEqual(gap, FAIRY_CLEAR, f'the fairy comes within {gap} px of {clip} frame {frame}')
+
+    def test_the_hit_grip_is_the_drawn_back_fist(self):
+        (x, y), = java_pairs('HIT_GRIP')
+        right = Image.open(hero.ROOT / 'assets/images/hero/hero-right.png').convert('RGBA')
+        row = [clip for clip, _ in HERO_SHEETS['right']].index('hit')
+        for n in range(dict(HERO_SHEETS['right'])['hit']):
+            pixel = right.getpixel((n * HERO_FRAME_WIDTH + x, row * HERO_FRAME_HEIGHT + y))
+            self.assertEqual(OPAQUE_ALPHA, pixel[hero.ALPHA], f'hit {n}')
+
+
 if __name__ == '__main__':
     unittest.main()

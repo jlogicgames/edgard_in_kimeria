@@ -688,12 +688,15 @@ public class Player extends Actor<Player.State> implements CollideBody {
      * Where a carried object is held, facing right, in frame pixels (tools/hero_knight_clips.py, grips.json; facing left
      * the mirror, x -> 79 - x): the free hand's fist (D168). Carrying, idle, run, jump and fall draw the carry clips, whose
      * fist is held forward; an attack while carrying plays the plain attack, the object in the free hand (frames 0..3) or
-     * held to the chest while the lunge hides that hand (4..5); on a ladder it rides on his back.
+     * held to the chest while the lunge hides that hand (4..5); hit, it is in the fist he throws back; in the level-end salute,
+     * in the free fist; on a ladder it rides on his back.
      */
     private static final int[][] CARRY_IDLE_GRIP = {{54, 40}, {54, 40}, {54, 41}, {54, 41}, {54, 42}, {54, 42}, {54, 42},
         {54, 41}, {54, 41}, {54, 40}, {54, 40}};
     private static final int[][] CARRY_RUN_GRIP = {{50, 41}, {50, 40}, {50, 40}, {50, 41}, {50, 42}, {50, 41}, {50, 41}, {50, 42}};
     private static final int[] CARRY_JUMP_GRIP = {53, 43}, CARRY_FALL_GRIP = {54, 42}, LADDER_GRIP = {40, 40};
+    /** The hit's back fist, thrown back in the flash and the recoil (frames 0 and 1); the salute's free fist is the attack's first. */
+    private static final int[] HIT_GRIP = {24, 37};
     private static final int[][] ATTACK_GRIP = {{51, 47}, {52, 46}, {53, 44}, {52, 44}, {45, 44}, {45, 44}};
 
     /** Attachment follows the authored pose of the facing being drawn: the fist's pixel, in world coordinates. */
@@ -704,7 +707,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
             case RUNNING -> CARRY_RUN_GRIP[carryRun.right().getKeyFrameIndex(stateTime)];
             case ATTACKING -> ATTACK_GRIP[frame];
             case JUMPING -> CARRY_JUMP_GRIP;
-            case FALLING, HIT -> CARRY_FALL_GRIP;
+            case FALLING -> CARRY_FALL_GRIP;
+            case HIT -> HIT_GRIP;
+            case DISAPPEARING -> ATTACK_GRIP[0];
             case LADDER -> LADDER_GRIP;
             default -> CARRY_IDLE_GRIP[carryIdle.right().getKeyFrameIndex(stateTime)];
         };
@@ -714,25 +719,24 @@ public class Player extends Actor<Player.State> implements CollideBody {
     /**
      * Where a throw starts: the hand of the D79 figure, in Entity-box coordinates, which every thrown-stone route and room was
      * tuned for (D166). D168 draws the object in the new figure's free fist ({@link #heldObjectGrip}) but keeps this
-     * gameplay point, so no throw changes; the object leaves the drawn fist by at most 8 px as the throw clip starts.
+     * gameplay point, so no throw changes; the object leaves the drawn fist by up to 9 px across and 8 px up or down (the
+     * fall facing right is the farthest) as the throw clip starts. During an attack the throw starts at the drawn fist
+     * (author, 2026-11-29): D79's raised sword hand was up to 17 px above it.
      */
     private static final int[] THROW_IDLE_RIGHT = {32, 32}, THROW_IDLE_LEFT = {15, 32}, THROW_RUN_RIGHT = {32, 31},
         THROW_RUN_LEFT = {15, 31}, THROW_JUMP_RIGHT = {31, 22}, THROW_JUMP_LEFT = {16, 22}, THROW_FALL_RIGHT = {29, 22},
-        THROW_FALL_LEFT = {17, 22}, THROW_LADDER = {28, 20}, THROW_ATTACK_LEFT = {18, 34}, THROW_ATTACK_LAST_LEFT = {16, 34};
-    private static final int[][] THROW_ATTACK_RIGHT = {{31, 22}, {31, 14}, {35, 22}, {33, 27}, {32, 32}, {30, 33}, {31, 34}};
-    /** The D79 attack's seven frames over its 0.7 s: the throw origin keeps its timing. */
-    private static final float THROW_ATTACK_FRAME_SECONDS = ATTACK_SECONDS / THROW_ATTACK_RIGHT.length;
+        THROW_FALL_LEFT = {17, 22}, THROW_LADDER = {28, 20};
     private final Vector2 throwScratch = new Vector2();
 
     /** The throw's start, in world coordinates (D166's hand, see {@link #THROW_IDLE_RIGHT}). Allocates nothing. */
     public void throwOrigin(Vector2 out) {
+        if (current == State.ATTACKING) {
+            heldObjectGrip(out);
+            return;
+        }
         int[] grip = switch (current) {
             case IDLE -> facingRight ? THROW_IDLE_RIGHT : THROW_IDLE_LEFT;
             case RUNNING -> facingRight ? THROW_RUN_RIGHT : THROW_RUN_LEFT;
-            case ATTACKING -> {
-                int frame = Math.min((int) (stateTime / THROW_ATTACK_FRAME_SECONDS), THROW_ATTACK_RIGHT.length - 1);
-                yield facingRight ? THROW_ATTACK_RIGHT[frame] : frame == THROW_ATTACK_RIGHT.length - 1 ? THROW_ATTACK_LAST_LEFT : THROW_ATTACK_LEFT;
-            }
             case JUMPING -> facingRight ? THROW_JUMP_RIGHT : THROW_JUMP_LEFT;
             case LADDER -> THROW_LADDER;
             case FALLING, HIT -> facingRight ? THROW_FALL_RIGHT : THROW_FALL_LEFT;
