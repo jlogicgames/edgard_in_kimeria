@@ -407,7 +407,7 @@ Lethal damage always cancels combat. The player can jump away after sword recove
 Each completed attack produces one mild, room-bounded visual shake, even on a miss.
 Death resets the boss to full energy and throne at the boss-room entrance, retaining the elixir.
 Boss defeat freezes hero control, shows death, then walks the hero safely through terrain
-off the right edge. The world keeps updating throughout: fireflies, fire, platforms and hazards
+to the level-end portal (D123, #658). The world keeps updating throughout: fireflies, fire, platforms and hazards
 continue moving, while the scripted hero is protected from damage. Pause still freezes it. Only then does the existing level completion/save path run, exactly once.
 Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md](BOSS.md).
 
@@ -4332,6 +4332,10 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Measured:** `AllocationBudgetTest`: the portal 0.0, 0.0, 0.0 B/frame (3 runs), the room-change ripple 0.0, 0.0, 0.0 (one `RippleEffect` reused by `RoomRippleFx`, restarted at each leave and enter; 3.2 to 3.5 while each change created its own), ceilings 8; the
   forest rooms with their portal still pass their own ceilings unchanged. Pool peaks (`PortalFxTest`, 30 to 144 fps): 184 of 256 motes and 27 of 48 lights.
 - **Level end (#605, 2026-11-24, extends D123):** playtest 3 found no marker for the end of a level. The same `PortalFx` takes a second, deep amber ramp (`7a3a10 b8611c e8892e ffc277 fff0d6`, redder than the honey `e2b25a` and the gold `ffd23a`; slow swirl, no flicker) and is placed on the final `Checkpoint` of a level without a boss (forest-0, forest-1) and, in the boss level, at the right end of the boss room on the floor there once the boss is dead (`Level.placeVictoryPortal`). The portal is cosmetic and `Checkpoint` is unchanged; still light only and behind the hero. A kill that lands in mid-air first left the portal and the walk at the height of the jump (found 2026-11-25: 50 px above the floor), so the hero now comes down to that floor, through any one-way platform, before and during the victory walk (`Player.settleVictory`). Tests: `PortalFxTest`, `PortalPerExitTest`, `BossCombatTest`. The author approved the amber colour on 2026-11-25.
+- **Boss exit ([#658](https://github.com/jlogicgames/edgard_in_kimeria/issues/658), author decision 2026-11-26):**
+  the victory walk ends at the centre of the amber portal. The hero approaches from either side and
+  reaches the exit floor before entering. The standard leave ripple plays with the level-exit sound,
+  and the hero vanishes halfway through the 0.20 s hold. The post-boss healer dialogue opens after the hold.
 - **Level end, accepted as built (author, 2026-11-25, #605):** forest-1's final `Checkpoint` is at y 0 on the tree's crown, so the oval reaches 4 px above the room: its top is cut off
   by the screen edge and the top branch covers part of it. The author chose to leave it there. The author also accepted the running-game check on web frames of forest-0 and forest-1;
   it rests on that acceptance alone: no run with a new player and no desktop run is recorded, and the boss level's portal was not captured.

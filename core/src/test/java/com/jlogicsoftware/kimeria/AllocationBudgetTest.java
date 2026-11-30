@@ -1864,6 +1864,39 @@ class AllocationBudgetTest {
         assertWithinBudget("room change ripple and portal", ROOM_CHANGE_CEILING, bytes);
     }
 
+    /** Repeats the real walk into the portal through disappearance, rewinding before the one-off dialogue load. */
+    @Test void bossVictoryWalkAndLeave() throws Exception {
+        Level level = bossRoom();
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        Boss boss = level.boss();
+        var energy = Boss.class.getDeclaredField("energy");
+        energy.setAccessible(true);
+        energy.setInt(boss, 2);
+        boss.hitByFireball();
+        assertTrue(boss.isDefeated());
+        for (int i = 0; i < 50; i++) level.update(STEP);
+        assertTrue(boss.deathFinished());
+        Gdx.input = new MockInput(); // The harness proxy allocates an argument array on each pause poll.
+
+        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle body = level.player.hitboxBounds();
+        float start = level.player.position.x + level.portal().centreX() - (body.x + body.width / 2f) - 4;
+        boolean[] observed = new boolean[2];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (i % 10 == 0) {
+                level.cancelLeaving();
+                level.player.position.x = start;
+            }
+            level.update(STEP);
+            level.render(batch, view);
+            observed[0] |= level.roomRipple().distortion() != null;
+            observed[1] |= level.heroLeft();
+        });
+        assertTrue(observed[0] && observed[1], "the measured path starts the ripple and hides the hero");
+        assertFalse(level.victoryExitComplete());
+        assertWithinBudget("boss victory walk and leave", ROOM_CHANGE_CEILING, bytes);
+    }
+
     /** The leaves of a Forest room (#473) through the real {@code Level}: the room's ten leaves come from its map, so the scenario is the game's own. */
     @Test void fallingLeavesThroughTheRealLevel() {
         Level whole = harness.roomOf("forest-1", LEAF_ROOM);

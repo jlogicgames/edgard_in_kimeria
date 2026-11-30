@@ -396,7 +396,6 @@ public class Player extends Actor<Player.State> implements CollideBody {
         velocity.setZero();
         collideWithTriggerId = "";
         resetJumpInput();
-        facingRight = true;
         victoryFloor = feetY();
         setState(State.IDLE);
     }
@@ -417,11 +416,19 @@ public class Player extends Actor<Player.State> implements CollideBody {
         setState(velocity.y > 0 ? State.FALLING : State.IDLE);
     }
 
-    /** Scripted exit ignores terrain, hazards and camera chasing. */
-    public void advanceVictoryWalk(float dt) {
-        setState(velocity.y > 0 ? State.FALLING : State.RUNNING);
-        position.x += MOVE_SPEED * dt;
+    /** Walk towards the portal's centre without overshooting it. Enter only once the hero's feet reach its floor. */
+    public boolean advanceVictoryWalk(float dt, float portalX) {
+        float target = portalX - pivotX();
+        float x = position.x;
+        if (x != target) {
+            facingRight = x < target;
+            float step = MOVE_SPEED * dt;
+            position.x = facingRight ? Math.min(x + step, target) : Math.max(x - step, target);
+        }
+        boolean arrived = position.x == target && feetY() >= victoryFloor;
+        setState(velocity.y > 0 ? State.FALLING : arrived ? State.IDLE : State.RUNNING);
         tickAnimation(dt);
+        return arrived;
     }
 
     public boolean victoryPausePressed() { return pausePressed(); }

@@ -1410,7 +1410,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     @Override
     public void playSound(String name, float volumeScale) {
         if (!playSounds) return;
-        Sound sound = assets.sound("audio/" + name + ".wav");
+        // The scripted portal leave plays this preloaded cue from its update.
+        Sound sound = assets.sound("disappear".equals(name) ? "audio/disappear.wav" : "audio/" + name + ".wav");
         if (debugMode && firstPlayLogged.add(name)) {
             long start = System.nanoTime();
             long id = sound.play(soundVolume * volumeScale);
