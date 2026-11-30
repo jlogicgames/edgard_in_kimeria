@@ -80,6 +80,21 @@ class EscalatorSurfaceTest {
         }
     }
 
+    @Test void aWidePlankRepeatsTheFrameWithoutStretchingInBothDirections() {
+        Escalator lift = new Escalator(harness.assets(), 320, 224, 64, 16, false, 0, 1, "", true);
+        for (int i = 0; i < RIDE_FRAMES; i++) {
+            lift.update(STEP);
+            batch.record(2); lift.render(batch);
+            assertEquals(2, batch.drawnCount());
+            float firstWidth = batch.drawnWidth(0);
+            assertEquals(32, Math.abs(firstWidth), 0f);
+            assertEquals(firstWidth, batch.drawnWidth(1), 0f);
+            assertEquals(batch.drawnX(0) + firstWidth, batch.drawnX(1), 0f);
+            assertEquals(lift.getY(), batch.drawnY(0) + Escalator.SURFACE_ROW, 0f);
+            assertEquals(lift.getY(), batch.drawnY(1) + Escalator.SURFACE_ROW, 0f);
+        }
+    }
+
     @Test void theRidersFeetStandOnTheDrawnPlankOfTheHorizontalLift() {
         ride(false);
     }

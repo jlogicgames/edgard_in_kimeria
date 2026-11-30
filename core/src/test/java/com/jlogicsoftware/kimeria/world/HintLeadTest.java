@@ -289,7 +289,7 @@ class HintLeadTest {
     @Test void eachTrapHintStaysTheZoneTextAcrossTheTrapsWholeColumn() {
         immortal = true; // the zone's text is the subject: the stepped hero must not die in the column (the thorns rise sooner, D170)
         Object[][] cases = {{1, Msg.HINT_LADDER_ROOT, 960f, 1056f}, {2, Msg.HINT_WALL_BRANCH, 1984f, 2032f},
-            {3, Msg.HINT_PLATFORM_STONE, 2928f, 2976f}, {4, Msg.HINT_STONE_STUMP, 4112f, 4128f}};
+            {3, Msg.HINT_PLATFORM_STONE, 2928f, 2976f}, {4, Msg.HINT_STONE_STUMP, 4107f, 4123f}};
         for (Object[] c : cases) {
             Level level = room((Integer) c[0]);
             for (float x = (Float) c[2]; x <= (Float) c[3]; x += 4) {

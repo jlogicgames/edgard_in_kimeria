@@ -184,7 +184,8 @@ class TutorialLevelTest {
         assertFalse(stonePlatforms.get(0).propBool("isVertical", true), "it crosses the chasm sideways");
         assertFalse(stonePlatforms.get(0).propBool("running", true), "and starts stopped");
         assertEquals(304, stonePlatforms.get(0).y, "flush with both lips");
-        float lipNear = stonePlatforms.get(0).x, lipFar = lipNear + stonePlatforms.get(0).propFloat("offPos", 0) * 32 + stonePlatforms.get(0).width;
+        var nearFloor = map.layer("Collisions").stream().filter(o -> o.id == 28).findFirst().orElseThrow();
+        float lipNear = nearFloor.x + nearFloor.width, lipFar = stonePlatforms.get(0).x + stonePlatforms.get(0).propFloat("offPos", 0) * 32 + stonePlatforms.get(0).width;
         assertEquals(lipFar, stoneLevers.get(0).x, "the lever stands at the far lip, where the platform ends");
         assertEquals(8, stoneLevers.get(0).propFloat("throwReach", 0), "a thrown stone is caught 8 px in front of it, so a throw from the floor edge still works (D166)");
         assertEquals(112, stoneLevers.get(0).x - lipNear, "a 112 px chasm: wider than the hero's longest jump under the overhang (D166)");
