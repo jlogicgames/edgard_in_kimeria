@@ -71,7 +71,7 @@ class BombTest {
         toggleAssist(); // Changing the setting cannot shorten an already active warning.
         bomb.update(WARNING * 1.01f);
         assertTrue(blasts.isEmpty());
-        bomb.update(WARNING * 0.5f); // No repeated contact: the bomb still detonates after the assisted warning.
+        bomb.update(TrapWarnings.longestDuration(WARNING) - WARNING); // No repeated contact: it still detonates after the assisted warning.
         assertEquals(1, blasts.size());
         Bomb normal = bomb();
         normal.collideWithPlayer();

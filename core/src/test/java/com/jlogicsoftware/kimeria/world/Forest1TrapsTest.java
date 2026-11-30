@@ -48,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1TrapsTest {
     private static final float STEP = 1f / 60f;
     /** Pinned measurements (D105, #500): scripted hero, 60 frames per second, within 0.1 s. */
-    private static final float PIN_MARGIN = 0.1f, COURSE_S = 4.85f, RETRY_AT_LOG_S = 5.62f;
+    private static final float PIN_MARGIN = 0.1f, COURSE_S = 4.85f, RETRY_AT_LOG_S = 5.10f;
     // Authored geometry (docs/ROOMS.md, "forest-1 trap placement plan").
     static final float START_X = 656, MOB_X = 928, PUFF_X = 784, LIP = 1024, PIT_END = 1200, LOG_X = 1104, LOG_END = 1136;
     static final float CHECKPOINT_X = 1248; // x of the room exit (16 px wide; 32 px more pit since D166, #705)
@@ -411,7 +411,7 @@ class Forest1TrapsTest {
 
     /**
      * The puffball's first sight (#500, D110; D84: no gotcha): its clock starts at the room's entry at phase 3.4, so the cloud is out at the
-     * entry, sinks at 0.6 s, the mastered walker crosses its column in the calm (0.8 to 1.2 s), and a hero who dawdles meets the swell at 2.8 s
+     * entry, sinks at 0.6 s, the mastered walker crosses its column in the calm (0.8 to 1.2 s), and a hero who dawdles meets the swell at 3.2 s
      * (the tell) before the next cloud at 3.6 s.
      */
     @Test void thePuffballIsOutAtTheEntrySinksBeforeTheWalkerArrivesAndSwellsBeforeItsNextCloud() {
@@ -427,7 +427,7 @@ class Forest1TrapsTest {
             if (swelled >= 0 && clouded < 0 && p.currentPhase() == Puffball.Phase.CLOUD) clouded = t;
         }
         assertEquals(0.6f, sank, 3 * STEP, "the cloud sinks at 0.6 s");
-        assertEquals(2.8f, swelled, 3 * STEP, "the tell comes at 2.8 s");
+        assertEquals(3.2f, swelled, 3 * STEP, "the tell comes at 3.2 s");
         assertEquals(3.6f, clouded, 3 * STEP, "the next cloud at 3.6 s");
         Level walk = level();
         Puffball q = puff(walk);

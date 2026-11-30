@@ -1044,7 +1044,7 @@ class BossCombatTest {
         outsideSwing();
         for (int hit = 0; hit < 5; hit++) { vulnerableAgain(); fireball(true); }
         vulnerableAgain();
-        outsideSwing(); frames(30);
+        holdSpecials(); outsideSwing(); frames(30); // the drop is the subject: no special attack in the set-up (D170's come sooner)
         float floor = level.player.previousFeetY();
         held.add(Input.Keys.J); pressed.add(Input.Keys.J);
         frames(15);
@@ -1069,7 +1069,7 @@ class BossCombatTest {
         outsideSwing();
         for (int hit = 0; hit < 5; hit++) { vulnerableAgain(); fireball(true); }
         vulnerableAgain();
-        outsideSwing(); frames(30);
+        holdSpecials(); outsideSwing(); frames(30);
         float floor = level.player.previousFeetY();
         Rectangle body = level.player.hitboxBounds();
         level.player.position.x += 2704 - (body.x + body.width / 2);

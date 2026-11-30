@@ -280,10 +280,10 @@ THREAD_VOICE = Voice(2701, 0.22, (560.0, 520.0), FORMANTS_I, FORMANTS_I, -19.0, 
 
 # ---------------------------------------------------------------- trip-line deadfall (#363, D88)
 # The warning, at the trip: a strained rope-and-wood creak, a very low voice in constant vocal fry (a creak is fry) that
-# rises slowly from /e/ to a strained /a/. 0.6 s, so it ends before the base 0.8 s warning releases the log and never
+# rises slowly from /e/ to a strained /a/. 0.3 s, so it ends before the base 0.4 s warning releases the log and never
 # masks the swing; it is not stretched by the longer-warnings assist.
-DEADFALL_CREAK_VOICE = Voice(3701, 0.60, (72.0, 112.0), FORMANTS_E, FORMANTS_AA, -18.5, asp_len=0.020, asp_level=0.3,
-                             attack=0.050, tau=0.60, release=0.090, jitter=0.12, rough=1.0, rough_start=0.0, lowpass=2200.0)
+DEADFALL_CREAK_VOICE = Voice(3701, 0.30, (72.0, 112.0), FORMANTS_E, FORMANTS_AA, -18.5, asp_len=0.020, asp_level=0.3,
+                             attack=0.025, tau=0.30, release=0.045, jitter=0.12, rough=1.0, rough_start=0.0, lowpass=2200.0)
 # The consequence, when the ropes hit the snag: a short, dull wooden "dok", a closed /o/ falling to /u/, dark and quick.
 DEADFALL_KNOCK_VOICE = Voice(3801, 0.18, (150.0, 95.0), FORMANTS_O, FORMANTS_U, -17.0, asp_len=0.008, asp_level=0.3,
                              attack=0.004, tau=0.050, release=0.030, jitter=0.04, rough=0.3, rough_start=0.3, lowpass=1400.0)
@@ -633,9 +633,10 @@ def bramble_lash() -> list[float]:
                       BRAMBLE_LASH_RMS_DB, BRAMBLE_LASH_PEAK_DB)
 # ---------------------------------------------------------------- hanging hive (#365, D90)
 # Warning (hive_buzz): a nasal, fluttering "nnzzz" rising a little over the D7 shake; plays once at the start of each warning,
-# at the quiet end of the voice set (-19.4, like the menu click) so it does not mask another warning. The flutter is a fast vibrato, the buzz the roughness.
-HIVE_BUZZ_VOICE = Voice(6501, 0.70, (150.0, 190.0), FORMANTS_I, FORMANTS_E, -19.4, asp_len=0.030, asp_level=0.4,
-                        attack=0.060, tau=0.500, release=0.080, jitter=0.05, rough=0.8, rough_start=0.0,
+# 0.35 s so it ends before the base 0.4 s release (fixed length), at the quiet end of the voice set (-19.4, like the menu
+# click) so it does not mask another warning. The flutter is a fast vibrato, the buzz the roughness.
+HIVE_BUZZ_VOICE = Voice(6501, 0.35, (150.0, 190.0), FORMANTS_I, FORMANTS_E, -19.4, asp_len=0.030, asp_level=0.4,
+                        attack=0.030, tau=0.250, release=0.040, jitter=0.05, rough=0.8, rough_start=0.0,
                         vibrato=(24.0, 0.06), lowpass=3000.0)
 # Consequence (stinger_rain): a dry, even "tsk-tsk-tsk" patter for the 1 s curtain; grains like grit_fall's, but evenly
 # spread, brighter and a little louder.
@@ -709,11 +710,11 @@ def hive_fall() -> list[float]:
 
 
 # ---------------------------------------------------------------- ember fissure (#366, D91)
-# Warning (fissure_rumble): a low, bubbling throat "hrrrm-bl-bl" swelling under the D7 glow; 0.6 s so it ends before the
-# base 0.8 s jet, fixed length. Rough and darker than hive_buzz and bramble_rustle so the warnings never mask each other;
+# Warning (fissure_rumble): a low, bubbling throat "hrrrm-bl-bl" swelling under the D7 glow; 0.3 s so it ends before the
+# base 0.4 s jet, fixed length. Rough and darker than hive_buzz and bramble_rustle so the warnings never mask each other;
 # the slow vibrato is the bubbling. Quiet end of the voice set.
-FISSURE_RUMBLE_VOICE = Voice(6601, 0.60, (85.0, 110.0), FORMANTS_UH, FORMANTS_U, -19.4, asp_len=0.040, asp_level=0.3,
-                             attack=0.150, tau=0.600, release=0.100, jitter=0.08, rough=1.0, rough_start=0.0,
+FISSURE_RUMBLE_VOICE = Voice(6601, 0.30, (85.0, 110.0), FORMANTS_UH, FORMANTS_U, -19.4, asp_len=0.040, asp_level=0.3,
+                             attack=0.075, tau=0.300, release=0.050, jitter=0.08, rough=1.0, rough_start=0.0,
                              vibrato=(11.0, 0.10), lowpass=1400.0)
 # Consequence (ember_jet): a breathy roaring "FFSHHHH" at the jet's start: noise through a band-pass whose centre climbs
 # with the flame, a fast swell and a decay over the hold, with dry crackle ticks on top; not a voice (fire, like the
@@ -805,15 +806,15 @@ BEETLE_CHIRP_VOICE = Voice(6802, 0.13, (300.0, 560.0), FORMANTS_E, FORMANTS_I, -
                            attack=0.008, tau=0.070, release=0.020, jitter=0.03, rough=0.3, rough_start=0.5, lowpass=3600.0)
 BEETLE_CHIRP_START = 0.085                # s, the chirp follows the clicks
 BEETLE_NOTICE_RMS_DB = -19.0
-# Wind-up (beetle_windup 0.8 s, beetle_windup_long 1.2 s with the assist): a rising buzzing whine whose ticks quicken with
+# Wind-up (beetle_windup 0.4 s, beetle_windup_long 0.8 s with the assist): a rising buzzing whine whose ticks quicken with
 # the blink (0.2 s down to 0.05 s, as Beetle draws it), ending in a short intake before the pop. A voice like hive_buzz,
 # lower and rougher at the start, so the two warnings never sound alike. Played once, as long as the wind-up, so it never
 # wraps; it runs to its end even if the beetle is killed in the wind-up (D100).
-BEETLE_WINDUP_VOICES = {0.8: Voice(6803, 0.80, (110.0, 330.0), FORMANTS_UH, FORMANTS_I, -19.4, asp_len=0.020, asp_level=0.3,
-                                   attack=0.120, tau=3.0, release=0.030, jitter=0.06, rough=0.7, rough_start=0.0,
+BEETLE_WINDUP_VOICES = {0.4: Voice(6809, 0.40, (110.0, 330.0), FORMANTS_UH, FORMANTS_I, -19.4, asp_len=0.020, asp_level=0.3,
+                                   attack=0.060, tau=1.5, release=0.030, jitter=0.06, rough=0.7, rough_start=0.0,
                                    vibrato=(16.0, 0.08), lowpass=2800.0),
-                        1.2: Voice(6804, 1.20, (110.0, 330.0), FORMANTS_UH, FORMANTS_I, -19.4, asp_len=0.020, asp_level=0.3,
-                                   attack=0.150, tau=4.5, release=0.030, jitter=0.06, rough=0.7, rough_start=0.0,
+                        0.8: Voice(6803, 0.80, (110.0, 330.0), FORMANTS_UH, FORMANTS_I, -19.4, asp_len=0.020, asp_level=0.3,
+                                   attack=0.120, tau=3.0, release=0.030, jitter=0.06, rough=0.7, rough_start=0.0,
                                    vibrato=(16.0, 0.08), lowpass=2800.0)}
 BEETLE_BLINK = (0.2, 0.05)                # s, blink period at the start and at the end of the wind-up
 BEETLE_TICK_LEN = 0.006
@@ -887,11 +888,11 @@ def _beetle_windup(seconds: float) -> list[float]:
 
 
 def beetle_windup() -> list[float]:
-    return _beetle_windup(0.8)
+    return _beetle_windup(0.4)
 
 
 def beetle_windup_long() -> list[float]:
-    return _beetle_windup(1.2)
+    return _beetle_windup(0.8)
 
 
 def beetle_pop() -> list[float]:
@@ -1002,16 +1003,16 @@ SPIDER_WHISPER_VOICE = Voice(6902, 0.15, (230.0, 200.0), FORMANTS_I, FORMANTS_I,
                              attack=0.015, tau=0.06, release=0.020, jitter=0.08, rough=1.0, rough_start=0.0, lowpass=3400.0)
 SPIDER_WHISPER_GAIN = 0.45
 SPIDER_NOTICE_RMS_DB = -19.0
-# Wind-up (spider_windup 0.5 s, spider_windup_long 0.75 s with the assist): noise-led, so it never sounds like the
+# Wind-up (spider_windup 0.25 s, spider_windup_long 0.5 s with the assist): noise-led, so it never sounds like the
 # beetle's voiced whine or hive_buzz: a hiss that tightens (its band climbs) over a low fried growl, a fang rattle that
 # speeds up, and a sharp breath in over the last 60 ms. Played once, as long as the wind-up; it runs to its end even if
 # the spider is killed in the wind-up.
-SPIDER_WINDUP_VOICES = {0.5: Voice(6903, 0.50, (85.0, 130.0), FORMANTS_UH, FORMANTS_E, -19.4, asp_len=0.020, asp_level=0.3,
+SPIDER_WINDUP_VOICES = {0.25: Voice(6911, 0.25, (85.0, 130.0), FORMANTS_UH, FORMANTS_E, -19.4, asp_len=0.020, asp_level=0.3,
+                                    attack=0.030, tau=1.5, release=0.020, jitter=0.10, rough=1.0, rough_start=0.0,
+                                    lowpass=1800.0),
+                        0.5: Voice(6903, 0.50, (85.0, 130.0), FORMANTS_UH, FORMANTS_E, -19.4, asp_len=0.020, asp_level=0.3,
                                    attack=0.060, tau=3.0, release=0.020, jitter=0.10, rough=1.0, rough_start=0.0,
-                                   lowpass=1800.0),
-                        0.75: Voice(6904, 0.75, (85.0, 130.0), FORMANTS_UH, FORMANTS_E, -19.4, asp_len=0.020, asp_level=0.3,
-                                    attack=0.080, tau=4.5, release=0.020, jitter=0.10, rough=1.0, rough_start=0.0,
-                                    lowpass=1800.0)}
+                                   lowpass=1800.0)}
 SPIDER_WINDUP_HISS = (1400.0, 3400.0)             # Hz, band-pass centre from start to end: tightening
 SPIDER_WINDUP_HISS_BW = 1600.0
 SPIDER_WINDUP_HISS_GAIN = 0.9                     # relative to the growl's peak
@@ -1129,11 +1130,11 @@ def _spider_windup(seconds: float) -> list[float]:
 
 
 def spider_windup() -> list[float]:
-    return _spider_windup(0.5)
+    return _spider_windup(0.25)
 
 
 def spider_windup_long() -> list[float]:
-    return _spider_windup(0.75)
+    return _spider_windup(0.5)
 
 
 def spider_leap() -> list[float]:
@@ -1210,11 +1211,11 @@ SNAIL_HUM_GAIN = 1.0
 SNAIL_NOTICE_RMS_DB = -19.0
 # Wind-up (snail_windup, snail_windup_long): a slow wet inhale that gurgles and swells as the throat fills, rising in pitch
 # with a bubbly tremolo, and ends on a short held catch. A one-shot: once started it plays to its end.
-SNAIL_WINDUP_VOICES = {0.8: Voice(7003, 0.80, (70.0, 120.0), FORMANTS_O, FORMANTS_U, -19.4, asp_len=0.030, asp_level=0.4,
-                                  attack=0.25, tau=2.0, release=0.050, jitter=0.06, rough=0.5, rough_start=0.1,
+SNAIL_WINDUP_VOICES = {0.4: Voice(7010, 0.40, (70.0, 120.0), FORMANTS_O, FORMANTS_U, -19.4, asp_len=0.030, asp_level=0.4,
+                                  attack=0.125, tau=1.0, release=0.050, jitter=0.06, rough=0.5, rough_start=0.1,
                                   vibrato=(6.0, 0.04), lowpass=1400.0),
-                       1.2: Voice(7004, 1.20, (70.0, 120.0), FORMANTS_O, FORMANTS_U, -19.4, asp_len=0.030, asp_level=0.4,
-                                  attack=0.35, tau=3.0, release=0.050, jitter=0.06, rough=0.5, rough_start=0.1,
+                       0.8: Voice(7003, 0.80, (70.0, 120.0), FORMANTS_O, FORMANTS_U, -19.4, asp_len=0.030, asp_level=0.4,
+                                  attack=0.25, tau=2.0, release=0.050, jitter=0.06, rough=0.5, rough_start=0.1,
                                   vibrato=(6.0, 0.04), lowpass=1400.0)}
 SNAIL_GURGLE_BAND = (450.0, 1100.0)               # Hz, band-pass centre from start to end: the throat filling
 SNAIL_GURGLE_BW = 500.0
@@ -1282,11 +1283,11 @@ def _snail_windup(seconds: float) -> list[float]:
 
 
 def snail_windup() -> list[float]:
-    return _snail_windup(0.8)
+    return _snail_windup(0.4)
 
 
 def snail_windup_long() -> list[float]:
-    return _snail_windup(1.2)
+    return _snail_windup(0.8)
 
 
 def snail_spit() -> list[float]:
@@ -1338,13 +1339,13 @@ WOLF_HUFF_GAIN = 0.35
 WOLF_NOTICE_RMS_DB = -19.0
 # Wind-up (wolf_windup, wolf_windup_long): a rising snarl: a fully rough growl climbing 240 to 330 Hz through the closed
 # snout, chopped into growl pulses that quicken, under a hiss through bared teeth that grows faster than the growl, ending on a
-# held catch. Exactly the bite warning, 0.5 s and 0.75 s, so it ends with the lunge. A one-shot: it plays to its end.
-WOLF_WINDUP_VOICES = {0.5: Voice(7303, 0.50, (240.0, 330.0), WOLF_SNOUT_GROWL, WOLF_SNOUT_GROWL, -19.4, asp_len=0.020,
+# held catch. Exactly the bite warning, 0.25 s and 0.5 s, so it ends with the lunge. A one-shot: it plays to its end.
+WOLF_WINDUP_VOICES = {0.25: Voice(7317, 0.25, (240.0, 330.0), WOLF_SNOUT_GROWL, WOLF_SNOUT_GROWL, -19.4, asp_len=0.020,
+                                  asp_level=0.3, attack=0.150, tau=1.0, release=0.020, jitter=0.12, rough=1.0, rough_start=0.0,
+                                  lowpass=2600.0),
+                      0.5: Voice(7303, 0.50, (240.0, 330.0), WOLF_SNOUT_GROWL, WOLF_SNOUT_GROWL, -19.4, asp_len=0.020,
                                  asp_level=0.3, attack=0.30, tau=2.0, release=0.020, jitter=0.12, rough=1.0, rough_start=0.0,
-                                 lowpass=2600.0),
-                      0.75: Voice(7304, 0.75, (240.0, 330.0), WOLF_SNOUT_GROWL, WOLF_SNOUT_GROWL, -19.4, asp_len=0.020,
-                                  asp_level=0.3, attack=0.45, tau=3.0, release=0.020, jitter=0.12, rough=1.0, rough_start=0.0,
-                                  lowpass=2600.0)}
+                                 lowpass=2600.0)}
 WOLF_GROWL_PULSE = (28.0, 40.0)                  # Hz, the growl's pulse rate from start to end
 WOLF_GROWL_PULSE_DEPTH = 0.6
 WOLF_HISS_BAND = (2400.0, 4200.0)                # Hz, band-pass centre from start to end: the teeth baring
@@ -1466,11 +1467,11 @@ def _wolf_windup(seconds: float) -> list[float]:
 
 
 def wolf_windup() -> list[float]:
-    return _wolf_windup(0.5)
+    return _wolf_windup(0.25)
 
 
 def wolf_windup_long() -> list[float]:
-    return _wolf_windup(0.75)
+    return _wolf_windup(0.5)
 
 
 def wolf_lunge() -> list[float]:
@@ -1654,12 +1655,12 @@ def boss_sweep_counter() -> list[float]:
 BOSS_CALL_VOICE = Voice(7901, 0.60, (82.0, 150.0), FORMANTS_U, FORMANTS_AA, -18.0, asp_len=0.030, asp_level=0.5,
                         attack=0.12, tau=0.45, release=0.080, jitter=0.07, rough=0.8, rough_start=0.0, lowpass=2200.0)
 BOSS_CALL_RMS_DB = -18.0
-BOSS_CHARGE_VOICES = {0.9: Voice(7902, 0.90, (58.0, 130.0), FORMANTS_O, FORMANTS_AA, -19.4, asp_len=0.030, asp_level=0.3,
+BOSS_CHARGE_VOICES = {0.45: Voice(7907, 0.45, (58.0, 130.0), FORMANTS_O, FORMANTS_AA, -19.4, asp_len=0.030, asp_level=0.3,
+                                  attack=0.280, tau=2.0, release=0.020, jitter=0.08, rough=0.7, rough_start=0.0,
+                                  lowpass=2000.0),
+                      0.9: Voice(7902, 0.90, (58.0, 130.0), FORMANTS_O, FORMANTS_AA, -19.4, asp_len=0.030, asp_level=0.3,
                                  attack=0.55, tau=4.0, release=0.020, jitter=0.08, rough=0.7, rough_start=0.0,
-                                 lowpass=2000.0),
-                      1.35: Voice(7903, 1.35, (58.0, 130.0), FORMANTS_O, FORMANTS_AA, -19.4, asp_len=0.030, asp_level=0.3,
-                                  attack=0.80, tau=6.0, release=0.020, jitter=0.08, rough=0.7, rough_start=0.0,
-                                  lowpass=2000.0)}
+                                 lowpass=2000.0)}
 BOSS_CHARGE_PULSE = (9.0, 26.0)              # Hz, the pulse rate from start to end
 BOSS_CHARGE_PULSE_DEPTH = 0.65
 BOSS_CHARGE_HISS_SEED = 7904
@@ -1702,11 +1703,11 @@ def _boss_charge(duration: float) -> list[float]:
 
 
 def boss_blow_charge() -> list[float]:
-    return _boss_charge(0.9)
+    return _boss_charge(0.45)
 
 
 def boss_blow_charge_long() -> list[float]:
-    return _boss_charge(1.35)
+    return _boss_charge(0.9)
 
 
 def boss_blow() -> list[float]:
@@ -1834,14 +1835,14 @@ def thorn_spring() -> list[float]:
 
 # ---------------------------------------------------------------- leg-hold trap and lance root (#561, #562, D129)
 # Seeds 7401 to 7404. Wood and soil, never metal or fire, so none of them sounds like the stump's explosion or the fissure's roar.
-# Warning (leghold_rattle): a dry, chattering "t-t-t-t-t" of ten wooden ticks at about 18 Hz that swell and rise a little,
-# 0.6 s so it ends before the base 0.8 s snap; a background level, as bramble_rustle, so it never masks another warning.
+# Warning (leghold_rattle): a dry, chattering "t-t-t-t-t" of five wooden ticks at about 18 Hz that swell and rise a little,
+# 0.3 s so it ends before the base 0.4 s snap; a background level, as bramble_rustle, so it never masks another warning.
 LEGHOLD_RATTLE_SEED = 7401
-LEGHOLD_RATTLE_DURATION = 0.60
-LEGHOLD_RATTLE_TICKS = 10
+LEGHOLD_RATTLE_DURATION = 0.30
+LEGHOLD_RATTLE_TICKS = 5
 LEGHOLD_RATTLE_FIRST = 0.02          # s, the first tick
 LEGHOLD_RATTLE_GAP = 0.055           # s between ticks (about 18 Hz)
-LEGHOLD_RATTLE_TICK_LEN = 0.02
+LEGHOLD_RATTLE_TICK_LEN = 0.025      # s; 25 ms keeps the -27 dBFS level with five ticks (20 ms ticks were peak-limited under it)
 LEGHOLD_RATTLE_BAND = (1500.0, 2200.0, 900.0, 1400.0)   # centre and bandwidth of the first and of the last tick, Hz
 LEGHOLD_RATTLE_GAIN = (0.6, 1.0)    # the ticks swell
 LEGHOLD_RATTLE_RMS_DB = -27.0       # bramble_rustle's background level, the other dry warning of the set
@@ -1858,10 +1859,11 @@ LEGHOLD_SNAP_CRACK_GAIN = 0.7        # relative to the body's peak
 LEGHOLD_SNAP_RMS_DB = -22.0
 LEGHOLD_SNAP_PEAK_DB = -9.0           # the environment cap
 LEGHOLD_SNAP_CRACK_DELAY = 0.004      # s, the body rises first: no click at the start
-# Warning (root_creak): a low groan "oooorr" over crackling soil, 0.7 s so it ends before the base 0.8 s thrust; lower and slower
+# Warning (root_creak): a low groan "oooorr" over crackling soil, 0.3 s so it ends before the base 0.4 s thrust of the lance
+# root and the 0.35 s one of the boss's roots; lower and slower
 # than fissure_rumble (a different vibrato and vowel), quiet end of the voice set.
-ROOT_CREAK_VOICE = Voice(7403, 0.70, (65.0, 95.0), FORMANTS_O, FORMANTS_U, -19.4, asp_len=0.040, asp_level=0.3,
-                         attack=0.200, tau=0.600, release=0.100, jitter=0.10, rough=1.0, rough_start=0.0,
+ROOT_CREAK_VOICE = Voice(7403, 0.30, (65.0, 95.0), FORMANTS_O, FORMANTS_U, -19.4, asp_len=0.040, asp_level=0.3,
+                         attack=0.085, tau=0.260, release=0.045, jitter=0.10, rough=1.0, rough_start=0.0,
                          vibrato=(7.0, 0.12), lowpass=1200.0)
 # Consequence (root_thrust): a fast rising "fwoo" (noise through a band-pass climbing 400 -> 2400 Hz) ending in a woody "THOK" at 170 Hz.
 ROOT_THRUST_SEED = 7404
@@ -1959,13 +1961,13 @@ FLYING_NOTICE_VOICES = (Voice(7501, 0.11, (520.0, 640.0), FORMANTS_I, FORMANTS_I
                               vibrato=(34.0, 0.16), lowpass=4200.0))
 FLYING_NOTICE_SECOND = 0.15               # s, the second chirr
 FLYING_NOTICE_RMS_DB = -19.0
-# Wind-up (flying_beetle_windup 0.8 s, _long 1.2 s with the assist): a wing drone that climbs and is beaten faster and faster,
+# Wind-up (flying_beetle_windup 0.4 s, _long 0.8 s with the assist): a wing drone that climbs and is beaten faster and faster,
 # with the blink (0.2 s down to 0.05 s, as the monster draws it). A one-shot, as long as the wind-up.
-FLYING_WINDUP_VOICES = {0.8: Voice(7503, 0.80, (170.0, 520.0), FORMANTS_U, FORMANTS_E, -19.4, asp_len=0.020, asp_level=0.2,
-                                   attack=0.100, tau=3.0, release=0.030, jitter=0.04, rough=0.5, rough_start=0.0,
+FLYING_WINDUP_VOICES = {0.4: Voice(7506, 0.40, (170.0, 520.0), FORMANTS_U, FORMANTS_E, -19.4, asp_len=0.020, asp_level=0.2,
+                                   attack=0.050, tau=1.5, release=0.030, jitter=0.04, rough=0.5, rough_start=0.0,
                                    vibrato=(27.0, 0.12), lowpass=3400.0),
-                        1.2: Voice(7504, 1.20, (170.0, 520.0), FORMANTS_U, FORMANTS_E, -19.4, asp_len=0.020, asp_level=0.2,
-                                   attack=0.130, tau=4.5, release=0.030, jitter=0.04, rough=0.5, rough_start=0.0,
+                        0.8: Voice(7503, 0.80, (170.0, 520.0), FORMANTS_U, FORMANTS_E, -19.4, asp_len=0.020, asp_level=0.2,
+                                   attack=0.100, tau=3.0, release=0.030, jitter=0.04, rough=0.5, rough_start=0.0,
                                    vibrato=(27.0, 0.12), lowpass=3400.0)}
 FLYING_BEAT_DEPTH = 0.65                  # how far each wing beat dips the drone
 FLYING_WINDUP_RMS_DB = -19.4
@@ -2004,11 +2006,11 @@ def _flying_beetle_windup(seconds: float) -> list[float]:
 
 
 def flying_beetle_windup() -> list[float]:
-    return _flying_beetle_windup(0.8)
+    return _flying_beetle_windup(0.4)
 
 
 def flying_beetle_windup_long() -> list[float]:
-    return _flying_beetle_windup(1.2)
+    return _flying_beetle_windup(0.8)
 
 
 def flying_beetle_dive() -> list[float]:

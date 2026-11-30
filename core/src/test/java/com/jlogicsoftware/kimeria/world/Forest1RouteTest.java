@@ -48,8 +48,13 @@ class Forest1RouteTest {
     private static final float BUDGET = 20f;
     /** The required route, sword only: the room card's beat time (D105). */
     static final float REQUIRED_S = 10.72f;
-    /** #484: a hero who climbs to the slab and stops in its middle is bitten by its spider this long after the entrance. */
-    private static final float MID_SLAB_DEATH_S = 5.50f;
+    /**
+     * #484: the death on the detour, from the entrance. Since D170 (accepted by the author on 2026-11-30) a hero walking on along the
+     * slab is bitten before its middle; with the assist, as before D170, he gets there and is bitten once he stops.
+     */
+    private static final float SLAB_WALK_DEATH_S = 3.57f, ASSIST_MID_SLAB_DEATH_S = 5.50f;
+    /** D170: a hero walking on along the slab lives by stepping back this long from each wind-up (9 frames or more do; measured). */
+    private static final int SLAB_STEP_BACK_FRAMES = 12;
     /**
      * Since D166 a running jump from the slab's end flies over the 32 px step, so the scripted hero takes off from about here
      * (his body's right edge) and comes down on the step's left half, from where the next running jump comes down on the pad.
@@ -273,9 +278,10 @@ class Forest1RouteTest {
     private int recover(Level level) {
         int frames = 0;
         if (level.player.onLadder() || feet(level) < FLOOR - 2) {
-            // On the ledge (or its ladder): walk right off the end of the slab.
+            // On the ledge (or its ladder): walk back left off the slab, over the ladder's side. Since D170 walking on to the
+            // right along the slab is bitten without the assist (walkingOnAlongTheSlab..., below).
             while (feet(level) < FLOOR - 2 || level.player.onLadder()) {
-                held.clear(); held.add(level.player.onLadder() ? Input.Keys.S : centerX(level) > PAD_X ? Input.Keys.A : Input.Keys.D);
+                held.clear(); held.add(level.player.onLadder() ? Input.Keys.S : Input.Keys.A);
                 frame(level); alive(level);
                 assertTrue(++frames < 60 * 20, "cannot leave the ledge from " + level.player.position);
             }
@@ -472,7 +478,7 @@ class Forest1RouteTest {
     }
 
     /** Pinned (scripted, 60 fps, #500): walking straight in is hit by the snail's gob; the bat, met after the snail, kills at about 5 s. */
-    static final float GOB_DEATH_S = 1.80f, BAT_DEATH_S = 4.80f;
+    static final float GOB_DEATH_S = 1.58f, BAT_DEATH_S = 4.80f;
 
     /** The snail's death: a hero who walks straight in along the floor and never jumps or swings is hit by its gob. */
     @Test void walkingStraightInIsHitByTheSnailsGob() {
@@ -575,9 +581,21 @@ class Forest1RouteTest {
             Level level = room();
             walkToLever(level); operate(level);
             walkToLadder(level); climb(level);
-            // Walk off the slab's right end (toTheRight) or back over the ladder's side (left): both drops land on the floor.
-            for (int i = 0; i < 60 * 6 && (feet(level) < FLOOR - 2 || level.player.onLadder()); i++) {
-                held.clear(); held.add(toTheRight ? Input.Keys.D : Input.Keys.A);
+            // Walk off the slab's right end (toTheRight), stepping back from each wind-up, or back over the ladder's side (left):
+            // both drops land on the floor.
+            var watched = spider(level);
+            var before = watched.state();
+            int back = 0;
+            for (int i = 0; i < 60 * 12 && (feet(level) < FLOOR - 2 || level.player.onLadder()); i++) {
+                held.clear();
+                var state = watched.state();
+                if (toTheRight && state == com.jlogicsoftware.kimeria.entity.enemy.Spider.State.WINDUP && before != state) back = SLAB_STEP_BACK_FRAMES;
+                before = state;
+                boolean striking = state == com.jlogicsoftware.kimeria.entity.enemy.Spider.State.WINDUP
+                    || state == com.jlogicsoftware.kimeria.entity.enemy.Spider.State.LEAP || state == com.jlogicsoftware.kimeria.entity.enemy.Spider.State.BITE;
+                if (back > 0) { held.add(Input.Keys.A); back--; }
+                else if (!toTheRight) held.add(Input.Keys.A);
+                else if (!striking) held.add(Input.Keys.D);
                 frame(level); alive(level);
             }
             held.clear(); settle(level, 30);
@@ -750,6 +768,12 @@ class Forest1RouteTest {
         assertTrue(step.isRemoved(), "a one-shot: nothing brings it back");
     }
 
+    private void setLonger(boolean longer) throws Exception {
+        var field = com.jlogicsoftware.kimeria.TrapWarnings.class.getDeclaredField("longer");
+        field.setAccessible(true);
+        field.setBoolean(h.game().trapWarnings(), longer);
+    }
+
     private com.jlogicsoftware.kimeria.entity.enemy.Spider spider(Level level) {
         return level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Spider.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.enemy.Spider.class::cast).findFirst().orElseThrow();
@@ -799,19 +823,26 @@ class Forest1RouteTest {
      * and it holds rather than leaping at him. A hero who walks on to the slab's middle and
      * stops there is bitten; pinned from the room's entrance.
      */
-    @Test void theLadderTopIsSafeAndStoppingMidSlabIsBitten() {
+    @Test void theLadderTopIsSafeAndWalkingOnAlongTheSlabIsBitten() throws Exception {
         Level level = room();
         walkToLever(level); operate(level); walkToLadder(level); climb(level);
         settle(level, 60 * 5);
         alive(level);
-        level = room();
-        int frames = walkToLeverPastTheSnail(level) + operate(level) + finishTheSnail(level) + walkToLadder(level) + climb(level);
-        while (centerX(level) < (SLAB_X + SLAB_END) / 2) { held.clear(); held.add(Input.Keys.D); frame(level); alive(level); frames++; }
-        while (!level.player.isGotHit()) {
-            held.clear(); frame(level);
-            assertTrue(++frames < 60 * 30, "never bitten mid-slab");
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            level = room();
+            int frames = walkToLeverPastTheSnail(level) + operate(level) + finishTheSnail(level) + walkToLadder(level) + climb(level);
+            float middle = (SLAB_X + SLAB_END) / 2;
+            while (centerX(level) < middle && !level.player.isGotHit()) { held.clear(); held.add(Input.Keys.D); frame(level); frames++; }
+            assertEquals(!longer, level.player.isGotHit(), "walking on is bitten short of the middle without the assist, never with it");
+            if (!longer) assertTrue(centerX(level) < middle, "bitten before the middle, at " + centerX(level));
+            while (!level.player.isGotHit()) {
+                held.clear(); frame(level);
+                assertTrue(++frames < 60 * 30, "never bitten mid-slab");
+            }
+            assertEquals(longer ? ASSIST_MID_SLAB_DEATH_S : SLAB_WALK_DEATH_S, frames * STEP, 6 * STEP, "the detour's retry cost (#484), assist " + longer);
         }
-        assertEquals(MID_SLAB_DEATH_S, frames * STEP, 6 * STEP, "the detour's retry cost (#484)");
+        setLonger(false);
     }
 
     @Test void withTheStepIntactTheSlabReachesThePadAndWithItGoneNothingDoes() {

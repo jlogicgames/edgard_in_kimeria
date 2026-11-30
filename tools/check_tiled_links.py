@@ -25,7 +25,6 @@ BLAST_SIZE = 64.0
 FUNGI = ('HoneyFungus', 'FalseHoneyFungus')
 FUNGUS_ZONE_ABOVE, FUNGUS_MIN_HARMLESS_ZONE, FUNGUS_CLEARANCE, FUNGUS_CLOUD = 32.0, 24.0, 48.0, 24.0
 # Rhythmic forest traps (D46). Mirrors Puffball.validate / ThornVine.validate / FallingPlatform.Skin in Java.
-PUFFBALL_SWELL_ASSISTED = 0.8 * 1.5  # TrapWarnings.DEFAULT_WARNING_SECONDS with the longer-warnings assist
 PUFFBALL_MIN_CALM = 0.8
 VINE_MIN_PERIOD, VINE_AMPLITUDE = 3.5, (35.0, 60.0)
 
@@ -216,9 +215,9 @@ def check_rhythm_traps(root, spawn):
             period, cloud = rhythm_number(o, 'period', 4.0, errors), rhythm_number(o, 'cloud', 1.0, errors)
             phase = rhythm_number(o, 'phase', 0.0, errors)
             if period is not None and cloud is not None and (
-                    cloud <= 0 or period < cloud + PUFFBALL_SWELL_ASSISTED + PUFFBALL_MIN_CALM):
+                    cloud <= 0 or period < cloud + TRAP_WARNING_ASSISTED + PUFFBALL_MIN_CALM):
                 errors.append(f"Puffball {describe(o)}: period {period} must be at least cloud {cloud} + assisted swell "
-                              f"{PUFFBALL_SWELL_ASSISTED} + minimum calm {PUFFBALL_MIN_CALM}")
+                              f"{TRAP_WARNING_ASSISTED} + minimum calm {PUFFBALL_MIN_CALM}")
             elif None not in (period, cloud, phase):
                 errors.extend(f"Puffball {describe(o)}: its danger area covers the room {name}"
                               for name, area in standing_places(root, spawn, o) if puffball_ever_lethal(o, area))

@@ -73,7 +73,7 @@ class BrambleTest {
             float warning = ExpectedWarnings.standard(on);
             assertEquals(warning, b.warningSeconds(), 1e-6f, "the warning is the shared one");
             float retract = 4f - Bramble.RETRACT_SECONDS, hold = retract - 1f, grow = hold - Bramble.GROW_SECONDS, warn = grow - warning;
-            assertEquals(on ? 1.05f : 1.45f, warn, 1e-5f, "rest");
+            assertEquals(on ? 1.45f : 1.85f, warn, 1e-5f, "rest");
             assertEquals(2.25f, grow, 1e-5f, "rest plus warning, the open window, is the same with the assist");
             float e = 0.001f;
             assertEquals(Bramble.Phase.REST, b.phaseAt(warn - e));
@@ -206,9 +206,9 @@ class BrambleTest {
     }
 
     @Test void theRuleNeedsRestWithTheAssistedWarning() {
-        assertEquals(3.75f, Bramble.minimumPeriod(1f), 1e-5f);
-        assertNull(Bramble.validate(64, 24, 3.75f, 1f));
-        assertNotNull(Bramble.validate(64, 24, 3.7f, 1f));
+        assertEquals(3.35f, Bramble.minimumPeriod(1f), 1e-5f);
+        assertNull(Bramble.validate(64, 24, 3.35f, 1f));
+        assertNotNull(Bramble.validate(64, 24, 3.3f, 1f));
         assertNotNull(Bramble.validate(64, 24, 4f, 1.6f));
         assertNotNull(Bramble.validate(112, 24, 4f, 1f));
         assertNotNull(Bramble.validate(64, 16, 4f, 1f));
@@ -301,6 +301,6 @@ class BrambleTest {
     }
 
     @Test void theWarningIsTheSharedConstant() {
-        assertEquals(0.8f, TrapWarnings.DEFAULT_WARNING_SECONDS, 0f);
+        assertEquals(0.4f, TrapWarnings.DEFAULT_WARNING_SECONDS, 0f);
     }
 }

@@ -160,7 +160,10 @@ class TrapsLessonTest {
         return frames;
     }
 
-    /** The whole taught route, walking through the stump after its fuse is lit, from a standing start. */
+    /**
+     * The whole taught route from a standing start: the pit, then the stump, jumped ({@code true}, the answer since D170) or walked
+     * through with its fuse lit (a death without the assist since D170).
+     */
     private int solve(Level level, boolean jumpTheStump) {
         int frames = crossPit(level);
         frames += walkTo(level, () -> atEnd(level), jumpTheStump);
@@ -187,15 +190,27 @@ class TrapsLessonTest {
         assertEquals(ROOM_X + 800, ROOM_RIGHT);
     }
 
-    @Test void theMasteredRouteWalksThroughTheLitStumpAndReachesTheEndWithoutAHit() {
+    @Test void theMasteredRouteJumpsTheStumpAndReachesTheEndWithoutAHit() {
         Level level = freshRoom();
-        int frames = solve(level, false);
-        assertTrue(stumpGone(level), "the stump was set off and went off behind the hero");
+        int frames = solve(level, true);
+        assertEquals(ExplosiveTrap.Phase.IDLE, stump(level).phase(), "the jump leaves it untouched");
         assertTrue(atEnd(level));
         float seconds = frames * STEP;
-        System.out.printf(java.util.Locale.ROOT, "traps room mastered route (walk through the stump): %.2f s, ends at x=%.0f%n", seconds, level.player.position.x);
-        assertTrue(seconds < 12f, "A short room: " + seconds);
+        System.out.printf(java.util.Locale.ROOT, "traps room mastered route (jump the stump): %.2f s, ends at x=%.0f%n", seconds, level.player.position.x);
+        assertEquals(JUMP_ROUTE_S, seconds, .1f);
         assertTrue(level.fallingPlatforms.isEmpty() || platform(level).isFalling(), "the platform was used");
+    }
+    private static final float JUMP_ROUTE_S = 5.35f;
+
+    /** D170 (accepted by the author on 2026-11-30): walking through the lit stump is a death with the default fuse. */
+    @Test void walkingThroughTheLitStumpIsADeathWithoutTheAssist() {
+        Level level = freshRoom();
+        crossPit(level);
+        int frames = 0;
+        while (alive(level) && !atEnd(level)) { step(level, true, false); assertTrue(++frames < 60 * 30); }
+        assertFalse(alive(level), "caught by the blast");
+        assertTrue(stumpGone(level));
+        assertTrue(bodyRight(level) > BLAST_LEFT && bodyLeft(level) < BLAST_RIGHT, "hit inside the blast square: " + level.player.position);
     }
 
     @Test void jumpingOverTheStumpAlsoPassesAndNeverLightsIt() {
@@ -253,7 +268,7 @@ class TrapsLessonTest {
         assertEquals(PLAT_X, platform(level).getX(), .01f); assertEquals(304, platform(level).getY(), .01f);
         assertFalse(stumpGone(level));
         assertTrue(alive(level));
-        solve(level, false); // and the retried room is passable
+        solve(level, true); // and the retried room is passable
     }
 
     @Test void theGapIsTooWideToJumpWithoutThePlatformAndEachHalfIsJumpable() {
@@ -305,7 +320,7 @@ class TrapsLessonTest {
         assertFalse(alive(level), "the stranded hero retries by dropping into the pit");
         retry(level);
         assertEquals(1, level.fallingPlatforms.size());
-        solve(level, false);
+        solve(level, true);
         // Restart Level: a new Level is the authored room again.
         Level fresh = freshRoom();
         assertEquals(1, fresh.fallingPlatforms.size());
@@ -326,17 +341,25 @@ class TrapsLessonTest {
         assertTrue(alive(level));
     }
 
-    @Test void retreatingFromTheLitStumpOrStandingBackAvoidsTheBlast() {
-        for (boolean forward : new boolean[]{false, true}) {
+    @Test void retreatingFromTheLitStumpAtOnceAvoidsTheBlast() {
+        Level level = freshRoom();
+        place(level, STUMP_X + 6);
+        for (int i = 0; i < 60 * 3 && alive(level); i++) { held.clear(); if (i < 40) held.add(Input.Keys.A); frame(level); }
+        assertTrue(alive(level), "cleared the blast square, at " + level.player.position);
+        assertTrue(stumpGone(level));
+    }
+
+    /** D170: walking on from on top of the lit stump no longer clears the square; with the assist it does. */
+    @Test void walkingOnFromTheLitStumpIsADeathWithoutTheAssist() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
             Level level = freshRoom();
             place(level, STUMP_X + 6);
-            for (int i = 0; i < 60 * 3 && alive(level); i++) {
-                held.clear(); if (i < 40) held.add(forward ? Input.Keys.D : Input.Keys.A); frame(level);
-            }
-            assertTrue(alive(level), "forward=" + forward + " cleared the blast square, at " + level.player.position);
+            for (int i = 0; i < 60 * 3 && alive(level); i++) { held.clear(); if (i < 40) held.add(Input.Keys.D); frame(level); }
+            assertEquals(longer, alive(level), "assist " + longer + " at " + level.player.position);
             assertTrue(stumpGone(level));
-            held.clear();
         }
+        setLonger(false);
     }
 
     @Test void afterTheStumpWentOffTheEndIsStillReachableAndTheRoomIsNeverASoftLock() {
@@ -345,7 +368,7 @@ class TrapsLessonTest {
         held.clear();
         settle(level, 10);
         place(level, STUMP_X + 4);
-        for (int i = 0; i < 60 * 2; i++) step(level, true, false);
+        for (int i = 0; i < 60 * 2; i++) { held.clear(); if (i < 40) held.add(Input.Keys.A); frame(level); } // back out, then wait it off
         assertTrue(alive(level));
         assertTrue(stumpGone(level));
         walkTo(level, () -> atEnd(level), false);

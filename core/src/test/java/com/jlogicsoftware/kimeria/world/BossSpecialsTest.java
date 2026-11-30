@@ -203,9 +203,9 @@ class BossSpecialsTest {
             seconds[i] = framesWhile(boss::isSpecial, 300) * STEP;
             assertEquals(Boss.State.RECOVERY, boss.getState());
         }
-        assertEquals(2.55f, seconds[0], 3 * STEP);
-        assertEquals(1.3f, seconds[1], 3 * STEP);
-        assertEquals(0.9f, seconds[2], 3 * STEP);
+        assertEquals(2.05f, seconds[0], 3 * STEP);
+        assertEquals(0.95f, seconds[1], 3 * STEP);
+        assertEquals(0.45f, seconds[2], 3 * STEP);
     }
 
     @Test void everyAttackIsHeardAtItsWindUpAndWhenItActsHitOrMiss() {
@@ -520,7 +520,7 @@ class BossSpecialsTest {
         framesWhile(() -> !hit(), 120);
         float biting = attacks().rootTop();
         float highest = biting;
-        for (int i = 0; i < 60; i++) {
+        for (int i = 0; i < 61; i++) { // the column and its spent frame last 1.0 s after the bite: 60 frames and the one that ends it
             frames(1);
             highest = Math.min(highest, attacks().rootTop());
         }

@@ -61,7 +61,7 @@ class LegHoldTest {
             t.update(STEP);
             assertEquals(LegHold.Phase.WARNING, t.phase());
             assertEquals(h.game().trapWarnings().duration(TrapWarnings.DEFAULT_WARNING_SECONDS), t.warningTotal(), 1e-5f);
-            assertEquals(longer ? 1.2f : 0.8f, t.warningTotal(), 1e-5f);
+            assertEquals(longer ? 0.8f : 0.4f, t.warningTotal(), 1e-5f);
             assertEquals(t.warningTotal(), secondsToSnap(t), STEP * 2f, "the snap comes when the warning ends");
         }
     }
@@ -71,10 +71,10 @@ class LegHoldTest {
         heroInZone();
         t.update(STEP);
         heroFar();
-        advance(t, 0.5f);
+        advance(t, 0.25f);
         assertEquals(LegHold.Phase.WARNING, t.phase());
-        advance(t, 0.4f);
-        assertEquals(LegHold.Phase.SNAP, t.phase(), "the 0.8 s warning is not cancelled by leaving");
+        advance(t, 0.2f);
+        assertEquals(LegHold.Phase.SNAP, t.phase(), "the 0.4 s warning is not cancelled by leaving");
     }
 
     @Test void nothingHappensWhileTheHeroIsOutsideTheZone() {

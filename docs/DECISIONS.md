@@ -175,10 +175,10 @@ only in the menu backdrop.
 
 ## D7. Traps are deterministic puzzle elements
 
-- **To be amended by
+- **Amended by
   [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
-  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the default warning
-  goes from 0.8 s to 0.4 s and the falling platform's from 1.0 s to 0.5 s; today's values become the assist.
+  (built, [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)):** the default warning
+  went from 0.8 s to 0.4 s and the falling platform's from 1.0 s to 0.5 s; the former values are now the assist.
 - **Status:** Accepted
 - **Decision:** Bombs are the first of many planned traps. Each first-visit retry starts from the same
   trap state and warns before killing. On a healer revisit, retain the secured trap state,
@@ -346,9 +346,9 @@ only in the menu backdrop.
 
 ## D11. Assist mode, a deliberate exception to D1
 
-- **To be amended by
+- **Amended by
   [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
-  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the longer-warnings
+  (built, [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)):** the longer-warnings
   assist multiplies by 2 instead of 1.5, except for the three enemy
   wind-ups of [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170),
   which keep 1.5.
@@ -1188,6 +1188,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D44. Proximity traps: thorn root and bristling thorn tuft
 
+- **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** with the halved warning a straight walker is hit on an 80 px zone with the assist too, and in `forest-0-ladder` the thorns are up before he reaches them; the jump answers.
 - **Status:** Implemented, 2026-11-05 ([#231](https://github.com/jlogicgames/edgard_in_kimeria/issues/231)); the proximity family of [D42](#d42-forest-trap-set-explosive-trap-choice-and-tutorial-plan). **Not placed in any shipped level**: the tutorial integration is #235. Tested in test-resource maps only (`thorn-*.tmx`, `ProximityTrapsTest`).
 - **Decision:** two Tiled object types in `SpawnPoints`, both one class (`ThornTrap`): `ThornRoot` (the stake, sprite `TRAP_THORN_ROOT`, 16×24) and `ThornTuft` (`TRAP_THORN_TUFT`, 16×16). The object rectangle is the footprint; its bottom edge is the floor. Both sit quiet and **harmless** until the hero's body hitbox overlaps the **trigger zone**, then run one fixed sequence and stay lethal until the room is rebuilt.
 - **Zone:** the footprint widened by `zone` px on each side (default **80**; optional `zoneLeft` / `zoneRight` override a side, 0 makes it one-sided; each **used** side must be at least **64 px**), from 32 px above the footprint down to the floor. A hero standing beside the trap outside the zone is safe forever. The zone is checked against the same body box that dies (11×22), so what triggers is what kills.
@@ -1202,6 +1203,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D45. Falling traps: the position-triggered branch and stone
 
+- **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** a walker through the branch zone is still not hit but no longer clears the column before the fall starts; the 0.15 s margin no longer holds.
 - **Status:** Implemented, 2026-11-05 ([#232](https://github.com/jlogicgames/edgard_in_kimeria/issues/232)); realises the "position" family of [D42](#d42-forest-trap-set-explosive-trap-choice-and-tutorial-plan). Not placed in any shipped level yet (the tutorial integration is #235).
 - **Common rule (`FallingTrap`):** a trap is **armed** until the hero's body box overlaps its authored **trigger zone**; then a **warning** of `TrapWarnings.DEFAULT_WARNING_SECONDS` (0.8 s, 1.2 s with the longer-warnings assist; the zone stays "used" even if the hero leaves) shows the telegraph; then the body **falls straight down** with constant acceleration 900 px/s² from rest (`FallingTrap.GRAVITY`; an 80 px drop takes 0.42 s, a 304 px drop 0.82 s) to the top of the first solid below it; **it kills on contact** (the usual instant death and room retry, with the death slow motion showing the cause; exact rule per trap below). Death goes through the hero's `collidedWithActor(false)` and `die()`, **the same entry and guards as the bomb blast** (already hit, victory walk, debug invulnerability); the falling platform never kills, it only drops, so there is no other kill path to align with. The bomb's blast also kills after a checkpoint was reached, as these do; after impact it is **spent: harmless, non-solid scenery** until the room is rebuilt. **Single-shot:** a spent trap never re-arms by itself. Retry, Restart Level and re-entering the room rebuild the room from the map, so they re-arm it (traps are not part of the room-visit snapshot, so a spent trap is armed again whenever its room is entered again, e.g. the healer-return). Timers advance only inside `Level.update`, so pause stops them (read from the code; as D40, not covered by a headless test).
 - **Landing and fairness limits (`FallingTrapLayout.validate`, run for **every** trap of **every** room when the `Level` is constructed, so a bad trap in room 5 fails the load, never mid-play; the object is named; `tools/check_tiled_links.py` mirrors all of it):** it must start inside its room (never in the D38 ceiling slab: above the room is "outside rooms"); have a solid below it in the same room (`Collisions` layer, not `QuickSand`; one-way `Platform` blocks count); a flight time of at least `FallingTrap.MIN_FLIGHT_SECONDS` = 0.3 s (a drop of at least about 41 px); the zone properties are parsed from the raw strings and must be finite positive-size numbers (the shared `propFloat` would silently read garbage as 0), inside the room; the zone must overlap the trap's x-range (the lethal column) and the hero's body standing on the floor (22 px above the landing top), otherwise a walking hero can never trigger it; the room entrance must not put the hero inside both the zone and the column; a **stone must start at the room top or directly under a solid block** (never pop into view mid-air); and no `Actionable` (e.g. a lever-raised `Wall`), `Escalator` or `FallingPlatform` may stand in the fall column, because the landing could not be fixed. `FallingTrap.HERO_BODY_*` mirrors the `Player` hitbox and a test pins it.
@@ -1230,6 +1232,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 ## D47. Explosive traps replace the bomb: exploding stump and exploding root
 
+- **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** walking on through a lit stump or root is a death without the assist; jumping it is the answer, turning back only at once.
 - **Status:** Implemented by [#233](https://github.com/jlogicgames/edgard_in_kimeria/issues/233) from [D42](#d42-forest-trap-set-explosive-trap-choice-and-tutorial-plan). The only shipped placement is the replacement of the bomb in the `forest-0-traps` room ([D40](#d40-the-tutorial-traps-lesson-rule)); the other tutorial rooms are #235. Automated tests only; nobody has seen the new sprites animate in the running game.
 - **Author decisions (2026-11-05):** the stump and the root **replace** the glass-bottle bomb; they explode on **touch** (the original's behaviour); **every explosive on a required path offers a choice**: pay by detonating it from a distance with a fireball or a thrown stone, or take a riskier bypass; the required route never needs ammunition ([D26](#d26-observe-plan-before-committing)), so the bypass is mandatory; all traps are lethal.
 - **Tiled objects (layer `SpawnPoints`):** `ExplosiveStump` (16x16, sheet `TRAP_STUMP`) and `ExplosiveRoot` (16x24, `TRAP_ROOT`). No properties. The object rectangle is the sprite footprint; the **trigger box** is the same inner box as the old bomb's activation hitbox, 10x13 inside the 16x16 frame (3 px in per side, 2 px down from the top, scaled with the object: the root's is 10x19.5), so the empty corners of the art do not trigger it and touching and jumping behave exactly as with the bomb; author it standing on the floor (stump y = floor - 16, root y = floor - 24). Class `ExplosiveTrap`.
@@ -3041,6 +3044,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D100. The forest beetle: a kamikaze that hears, commits and bursts; monsters notice in body language and are met in play (#327, #240, #398)
 
+- **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** walking past a committed beetle is a death in most phases without the assist; get clear early, jump, lure or shoot.
 - **Status:** Accepted (author, 2026-11-18). *Amended by [D149](#d149-the-ground-beetles-burst-kills-in-the-dome-it-is-seen-in-618-amends-d100-d136): the burst kills in the half ellipse inscribed in the 80×32 box, and the wind-up specks are born on its rim.*
 - **Decision:**
   - **Body.** One strip of ten 24×16 frames (`crawl1`, `crawl2`, `look`, `wiggle`, `crouch`, `air`, `brace`, `bright`,
@@ -3264,12 +3268,13 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D102. The forest spider: it hears, notices, and pounces at where the hero stood; make it miss, then strike (#328, #240, #398)
 
+- **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** rushing the spider needs an earlier press in `forest-1-spider`, and walking on along the `forest-1-route` slab is bitten.
 *Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the sword wins a same-frame tie only with a blade that is already out.*
 
-- **To be amended by
+- **Amended by
   [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
-  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the bite wind-up
-  goes from 0.5 s to 0.25 s, 0.5 s with the assist.
+  (built, [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)):** the bite wind-up
+  went from 0.5 s to 0.25 s, 0.5 s with the assist.
 - **Status:** Accepted (author, 2026-11-19: the card, the eight recommendations, the art with eight legs and the five sounds).
 - **Placement revised by [D105](#d105-rooms-are-dense-one-beat-about-every-3-s-and-a-first-meeting-gets-a-safe-pocket-not-a-room-of-its-own-499) (#499), done by [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) (2026-11-19):** the three spider rooms were reworked with the snail (D106): `forest-1-spider` grew to 1120 px and meets the spider, then the snail, then a falling stone and a thorn tuft; `forest-1-climb` adds a stone and a snail on the block top; `forest-1-route` a snail under the slab (D105, "Reworked under #500"). The spider's rules are unchanged.
 - **Decision:**
@@ -3998,10 +4003,11 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D115. The forest wolf: it sees far, outruns the hero and lunges along a line; jump it, then strike (#331, #240, #398)
 
-- **To be amended by
+- **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** running from the lunge escapes at no commit gap, with the assist too (the 0.75 s assist that let a runner escape is now 0.5 s); the jump window closes at 0.30 s.
+- **Amended by
   [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
-  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the wolf's bite
-  wind-up goes from 0.5 s to 0.25 s, 0.5 s with the assist.
+  (built, [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)):** the wolf's bite
+  wind-up went from 0.5 s to 0.25 s, 0.5 s with the assist.
 - **Amended by [D158](#d158-the-forest-wolf-answers-the-heros-habits-and-leaps-on-a-route-525-amends-d115-d4-2026-11-28):** the stomp stopped killing it in every state, it answers jumps and
   swings, and it leaps on a route.
 - **Amended by [D165](#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28):** a stomp kills it only in its recovery, and it bays standing back from a perch and
@@ -4804,6 +4810,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D145. The forest flying beetle: it hovers, hears, draws its dive and bursts on the spot where the hero stood (#330, #240, #398)
 
+- **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** the run from the flying beetle must start within 0.28 s of the commit (0.70 s with the assist).
 - **Status:** Accepted (author, 2026-11-26: the card as proposed). Built; the author approved the redrawn sprites and the room, `forest-roost`,
   on 2026-11-26 and played the monster, its sounds and its timing by 2026-11-27 ([#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)).
 - **Amended** by [D146](#d146-the-flying-beetle-flies-over-what-stands-in-its-line-330-amends-d145) (2026-11-27): the beetle flies over what stands in its line, dive depth is
@@ -5244,10 +5251,10 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 *Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): with the longer-warnings assist the sweep's wind-up, and so its poise window, and the counter warning are longer.*
 
-- **To be amended by
+- **Amended by
   [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
-  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), decided, not yet built):** the boss's warnings
-  go to rocks 0.5 s, roots 0.35 s and blow 0.45 s; today's values become the assist.
+  (built, [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)):** the boss's warnings
+  went to rocks 0.5 s, roots 0.35 s and blow 0.45 s; the former values are now the assist.
 - **Status:** Card approved by the author, 2026-11-28 (numbers, choice by place, poise, existing frames). Built. Checked by
   automated tests, by an agent's screenshots of the web build (BOSS.md, "Web run") and by the author in the running game,
   who accepted it on 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)).
@@ -5279,6 +5286,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D158. The forest wolf answers the hero's habits and leaps on a route (#525, amends D115, D4, 2026-11-28)
 
+- **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** the assist (wind-up 0.5 s) no longer lets a runner escape.
 - **Amended by [D165](#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28):** the stomp rule below ("committed or bayed") is replaced by "only in its recovery"; a bayed
   wolf no longer starts nothing; the glade's and the ridge's mastered routes and times are D165's.
 - **Status:** Decided by the author, 2026-11-25 (the moves: deterministic answers, never a coin) and 2026-11-28 (the card approved;
@@ -5509,6 +5517,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D165. The wolf is not stomped for free: a stomp only in its recovery, and a bite off the perch (#525, amends D158, D115, 2026-11-28)
 
+- **Amended by [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (2026-11-30):** with the assist, leaving the `forest-ridge` ledge is no longer always safe.
 - **Status:** Decided by the author, 2026-11-28, after playing D158: "platforms in wolf rooms are placed so that the player almost
   always, just walking forward, kills the wolf with a jump from above, without noticing the wolf is dangerous at all." Built
   ([#525](https://github.com/jlogicgames/edgard_in_kimeria/issues/525)) and played by the author (below). Card:
@@ -6089,27 +6098,23 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   frame, a scratch copy of the maps with the room start moved):** by a mob and by the boss, the wind-up frames are drawn and
   nothing changes on the target (no blood, no lost energy, no hurt look) until the frame that first draws the trail; on desktop
   that is the 13th frame at 60 frames per second and the swing is over after 30.
-- **Warnings measured with:** every time, window and pause above was measured with the warnings in the build, the "current
-  build" column of [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)
-  (default / assist: traps, beetles and snail 0.8 / 1.2 s; spider and wolf bite 0.5 / 0.75 s; falling platform 1.0 / 1.5 s;
-  boss rocks 1.0 / 1.5, roots 0.7 / 1.05, blow 0.9 / 1.35 s; the wolf's read, jump bite and jump back 0.25, 0.25 and 0.1 s).
-  D170 is not yet built ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)). Which of the figures above move
-  with the halved values was not measured: they are to be re-measured with them, the wolf's windows, the boss fight times, the
-  spider rush stand, the `forest-1-climb` lift and the room times first ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)).
-  The swing's own 0.2 s and 0.5 s are not warnings and stay.
+- **Warnings measured with:** every time, window and pause above was measured with the warnings before D170 (default /
+  assist: traps, beetles and snail 0.8 / 1.2 s; spider and wolf bite 0.5 / 0.75 s; falling platform 1.0 / 1.5 s; boss
+  rocks 1.0 / 1.5, roots 0.7 / 1.05, blow 0.9 / 1.35 s; the wolf's read, jump bite and jump back 0.25, 0.25 and 0.1 s).
+  The figures with the halved warnings are in [D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169). The swing's own 0.2 s and 0.5 s are not warnings
+  and stay.
 - **Not verified:** whether the swing feels quick, and a human fight with the boss or the wolf at the new timing; the swarm, a
   gob and a body in the running game (tests only); the phone.
 
 ## D170. Trap and monster warnings are halved, today's values become the assist ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), 2026-11-30, amends D7, D11, D102, D115, D157)
 
-- **Status:** Decided by the author, 2026-11-24 (the halving, monsters included) and 2026-11-30 (the wolf's tells);
-  not yet built ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)). Until that lands, the values of
-  D7, D11, D102, D115 and D157 are the ones in the build.
+- **Status:** Decided by the author, 2026-11-24 (the halving, monsters included) and 2026-11-30 (the wolf's tells).
+  Built 2026-11-30 ([D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)), which lists the answers that changed, accepted by the author on 2026-11-30.
 - **Decision:** every warning in the table below is halved, and today's default becomes the assist value, so for them
   the "Longer warnings" multiplier goes from 1.5 to 2. This covers trap warnings and monsters' lethal wind-ups,
   with the exceptions below. The default of 0.4 s is to be tuned in play, possibly lower.
 
-| `TrapWarnings` constant | Current build: default / assist | Decided: default / assist |
+| `TrapWarnings` constant | Before: default / assist | Now: default / assist |
 | --- | --- | --- |
 | `DEFAULT_WARNING_SECONDS` (traps, beetle, flying beetle, snail) | 0.8 / 1.2 s | 0.4 / 0.8 s |
 | `BITE_WARNING_SECONDS` (spider, wolf) | 0.5 / 0.75 s | 0.25 / 0.5 s |
@@ -6165,8 +6170,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Excluded from the halving (the author, 2026-11-30; amends
   [D170](#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157)):**
   these three keep their base lengths and the 1.5 assist multiplier when the other warnings move to 2
-  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), not yet built). Today one multiplier serves all
-  warnings, so that change must keep 1.5 for these three.
+  ([D172](#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169), built: they pass through `TrapWarnings.unhalvedDuration`).
 - **Tests:** new `EnemyWindupAssistTest` (each wind-up with and without the assist at 30, 60 and 120 updates a second, the
   strike and recovery lengths, the poses and sounds, the single sampling at the warning's start, a poised hit that does
   not rescale the sweep, a counter that kills on its first frame and is heard once, a silent abandoned warning, and a
@@ -6174,3 +6178,137 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Not verified:** whether the longer wind-ups are visibly and audibly longer in the running game, on desktop and web
   (the open running-game box of [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)), their feel, and a
   human fight with the assist.
+
+## D172. The halved warnings are built, and several answers stop working ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617), 2026-11-30, amends D7, D11, D102, D115, D157, D169)
+
+- **Status:** Built, and the changed answers **accepted by the author on 2026-11-30**: shown the list of broken answers and
+  asked per item whether to keep it, lengthen the warning or change the room, the author played the desktop build of this
+  change (`./gradlew lwjgl3:run`) and replied that they like everything (relayed by the coordinating agent session). The
+  halved values stay. **`forest-entry` (decided 2026-11-30, relayed by the same session):** it was left under D105's 1.5 s
+  per beat; asked how to resolve that, the author chose to fix the room and keep the rule, and its entrance moved 6 px left
+  (below). After that move the author was asked whether `forest-entry` was
+  fine and replied that all is good (2026-11-30, desktop, relayed by the same session). **Still open
+  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)):** the web build was not checked; no verdict on the
+  new sounds one by one is recorded; nothing says which rooms or which assist setting were played.
+  Also amends D44, D45, D47, D100, D145, D158 and D165, noted
+  at each.
+- **Values:** the table of D170. The assist multiplier is 2 (`TrapWarnings.duration`). The RedMob's whip and the boss's
+  sweep and counter warning go through `TrapWarnings.unhalvedDuration` and keep 1.5
+  ([D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170), `EnemyWindupAssistTest`). The wolf's tells are unchanged: the assist turns those moves off,
+  so they are never lengthened.
+- **Wind-up sounds:** each `_long` file is now the former default recipe (byte-identical to the former default file);
+  each default is a new voice of half the length (seeds 6809 beetle, 7506 flying beetle, 7010 snail, 6911 spider, 7317
+  wolf, 7907 boss blow). Not auditioned ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)).
+- **Fixed-length warning sounds** were shortened to end before the lethal event: `deadfall_creak`, `leghold_rattle`
+  (five ticks of 25 ms, which keeps its level), `fissure_rumble` and `root_creak` 0.30 s, `hive_buzz` 0.35 s
+  (`root_creak` also warns the boss's roots, 0.35 s). Kept: `boss_call` (0.6 s against the rocks' 0.5 s warning: when it
+  ends the first rock has fallen only a few pixels of its 0.65 s fall; arithmetic, not measured), `bramble_rustle`
+  (0.36 s), `spore_puff` (0.30 s) and `platform_crack` (0.38 s, platform warning 0.5 s). Not auditioned
+  ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)).
+- **Cyclic traps:** the lethal phase keeps its time in the cycle, the warning starts later and the calm grows. Their
+  load rules use the assisted warning, now 0.8 s, so the shortest allowed periods are 0.4 s shorter (puffball: cloud +
+  1.6 s; bramble: 3.35 s at the default hold; ember fissure and lance root: jet + 1.6 s; hive: curtain + fall + 1.6 s).
+  No map was changed for these rules. The boundary tests and the fixture `bramble-bad-period-test` (period 3.5 to 3.1 s) moved with them.
+- **Particles:** `SpiderFx` hard pool 104 to 112: its measured peak rose from 83 to 84 and the 25 % headroom rule
+  (`SpiderFxTest`, unchanged) asks 105. `BeetleFx` 69 / 319 (flying 69 / 341) and `WolfFx` 50 / 56 stay inside their pools.
+
+### Answers that changed (accepted by the author, 2026-11-30)
+
+Default warnings unless said; "assist" is the new assisted value, which is the former default. Frames are at 60 a second.
+Every room and trap still has a way through without ammunition, pinned by the tests named.
+
+| What the player does | Before | Now | What still works | Tests |
+| --- | --- | --- | --- | --- |
+| Walks on through a lit stump or exploding root (`forest-0-stone`, `forest-0-traps`, `forest-canopy`) | passes | dies (passes with the assist) | a jump from every sampled take-off; turning back 0 to 3 frames after the touch (still at 10 frames with the assist) | `StoneLessonTest`, `TrapsLessonTest`, `Forest2TrapsTest`, `RoomReplayTest`, `DirectionalActionsTest` |
+| Walks straight into a thorn root (`forest-0-ladder`, the 80 px fixture) | the rise comes 0.08 to 0.10 s after he is over it; the assist walks through 80 px | thorns up 0.30 to 0.32 s before he gets there; hit with the assist too | the jump (89 take-off pixels, 95 with the assist) | `LadderLessonTest`, `ProximityTrapsTest` |
+| Walks through a falling branch's zone | clear 0.32 s before the fall | clear 0.08 s after it starts; not hit | walking on; the jump | `FallingTrapsTest` |
+| Walks past a ground beetle (`forest-fissure`, `forest-1-guard`) | passes | dies at 24 of 28 crawl phases; the guard room's floor route dies | the lure, a fireball, and in the guard room a jump 0 to 19 frames after the commit | `ForestFissureTest`, `Forest1CombatTest` |
+| Outruns the flying beetle | half a second to spare | must start within 17 frames of the commit (42 with the assist) | running in time, the jump, a roof | `FlyingBeetleTest` |
+| Rushes the `forest-1-spider` spider with the sword | press from under 8 px | that press is a bite | a press with it 26 to 58 px away (7 to 38 with the assist) | `Forest1SpiderTest` |
+| Walks on along the `forest-1-route` slab under the pounce | it misses | bitten before the middle | stepping back 9 frames or more at each wind-up, an early jump, leaving over the ladder's side | `Forest1RouteTest` |
+| Waits on the `forest-1-climb` step, then jumps to the block | safe at every pause of 0 to 2 s | from 1.2 s the snail's gob hits him as he lands (13 of 31 pauses; none with the assist) | pauses to 1.13 s, and again from 2.33 to 3.47 s | `Forest1ClimbTest` |
+| Jumps the wolf's lunge | take-off to 0.44 s (muzzle), 0.55 s (71 px) | to 0.22 s and 0.30 s | the jump in that window | `WolfTest`, `ForestGladeTest` |
+| Runs from the wolf's commit | escapes with the assist | bitten at every gap, with the assist too | the jump, then running (it strikes again 1.12 s later), the perch | `WolfTest`, `ForestGladeTest` |
+| Meets the lunge with the sword | see the D169 figures below | blocked hop: press 0 to 7 frames after the commit | the windows below; a shot or a stone | `WolfTest`, `ForestGladeTest`, `WolfDevelopTest` |
+| Leaves the `forest-ridge` ledge with the assist | never bitten | bitten in 3 of 41 pauses walking forward, 26 of 41 off the back end, 23 of 41 off it as the wolf bays, 30 of 121 starts without a wait | the mastered route, with and without the assist | `ForestRidgeTest` |
+| `forest-entry` as a whole | 6.38 s, 1.60 s per beat | 6.02 s, 1.505 s per beat, with the entrance moved (5.97 s and 1.49 before the move, not accepted) | the route | `RoomReplayTest`, `RoomCardsTest` |
+
+### Changed assertions and thresholds
+
+Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assist.
+
+| Test | What it pins | Old | New |
+| --- | --- | --- | --- |
+| `TrapWarningsTest`, `BrambleTest`, `EmberFissureTest`, `HangingHiveTest`, `LanceRootTest`, `LegHoldTest`, `DeadfallTrapTest`, `SpiderTest`, `WolfTest` | warning literals, d / a | 0.8 / 1.2, platform 1.0 / 1.5, bite 0.5 / 0.75 | 0.4 / 0.8, 0.5 / 1.0, 0.25 / 0.5 |
+| `TrapWarningsTest`, `EnemyWindupAssistTest` | assist multiplier | 1.5 for all | 2; 1.5 for the three of D171 |
+| `BombTest` | second update of the assisted bomb | half a default warning | the rest of the assisted one |
+| `LegHoldTest`, `EmberFissureTest` | sample times inside a warning | 0.5 + 0.4; phase 2.0 | 0.25 + 0.2; phase 2.4 |
+| `BrambleTest` | rest d / a; shortest period | 1.45 / 1.05; 3.75 | 1.85 / 1.45; 3.35 |
+| `EmberFissureTest`, `HangingHiveTest`, `test_check_tiled_links` | shortest periods refused / allowed | fissure 2.9 / 3.0, hive 3.3 / 3.4, puffball 2.9, fixture bramble 3.5 | 2.5 / 2.6, 2.9 / 3.0, 2.5, 3.1 |
+| `test_generate_sounds` | length bounds of the 17 regenerated sounds | around the former lengths (+-0.1 or +-0.05) | around the new ones (+-0.05) |
+| `BossSpecialsTest` | busy: rocks, roots, blow; frames after a root bite | 2.55, 1.3, 0.9; 60 | 2.05, 0.95, 0.45; 61 (rounding at 1.0 s) |
+| `BossFightRouteTest` | sword fight; six fireballs | 29.20; 10.90 | 26.87; 10.55 |
+| `Forest1CombatTest` | puffball calm / swell; beetle lure; beetle death | 2.2 / 0.8; 3.93; 4.70 | 2.6 / 0.4; 3.52; 4.28 |
+| `Forest1CombatTest` | floor routes past the beetle | run on | jump 8 frames after the commit; running on dies (d), 0 to 19 frames live |
+| `Forest1TrapsTest` | retry at the log; swell tell | 5.62; 2.8 | 5.10; 3.2 |
+| `DeadfallTrapTest` | stone death; walk-in d / a; trip-and-stop d / a | 4.35; 1.62 / 1.92; 5.85 / 6.27 | 3.93; 1.30 / 1.62; 5.45 / 5.85 |
+| `Forest1MobTest` | stump death | 4.95 | 4.53 |
+| `Forest1HiveTest` | mastered; spider death | 8.13; 6.08 | 7.88; 5.87 |
+| `Forest1SpiderTest` | bait; rush; spider, gob, stone, tuft deaths | 9.38; 8.48; 2.05, 6.42, 9.25, 8.95 | 9.13; 8.33 from 30 px (assist 8.48 from 8 px); 1.80, 5.95, 8.58, 8.55 |
+| `Forest1RouteTest` | gob death; detour death | 1.80; 5.50 stopped mid-slab | 1.58; 3.57 walking on (assist 5.50 stopped) |
+| `Forest1RouteTest` | way off the slab in the D26 sweeps | walk right off its end | left over the ladder's side; right with 12-frame step-backs |
+| `Forest1ClimbTest` | under-lift deaths, frames | 294 to 358, all the spider's | 279 to 320 the spider's, 239 to 283 the gob's from pause 72 |
+| `Forest1ClimbTest` | walk-in deaths, frames; retry cost; gob; stone | 294 to 479; 7.98; 4.63; 1.87 | as under the lift; 5.33; 4.22; 1.45 |
+| `Forest1ClimbTest` | bait, shot, late shot | safe at all 31 pauses | safe below pause 72 and at 140 to 208; gob from 72 to 120; assist bait safe at all 31 |
+| `RoomReplayTest` | `forest-entry`, `forest-fissure` beats | 6.38, 8.97 | 6.02 (5.97 before the entrance moved), 8.55 |
+| `RoomTest` | `forest-entry` entrance on a collection return | (40, 256) | (34, 256) |
+| `RoomReplayTest` | canopy take-offs | none at the root | one at x 2066 (route still 8.20) |
+| `StoneLessonTest`, `TrapsLessonTest`, `Forest2TrapsTest`, `DirectionalActionsTest` | the walk through the stump or root | survives | dies (d), survives (a); the routes jump it (traps room 5.35, stone room 6.73) |
+| `StoneLessonTest`, `TrapsLessonTest` | turning back; walking on from on top | not pinned; survives | lives to 3 frames after the touch; dies (d) |
+| `LadderLessonTest` | rise against the walker | at least 0.05 after he is over it | d: 0.317, 0.300, 0.319, 0.300 before (+-0.02) at 60, 30, 144, 20 fps; a: the old assertion |
+| `ProximityTrapsTest` | assisted walk through 80 px | survives | dies; the waiting jump passes d and a |
+| `FallingTrapsTest` | margin before the fall; jump window's end | at least 0.15; 49 | d -0.083, a 0.317 (+-1 frame), never hit; d 46, a 49 |
+| `ForestFissureTest` | lure; death; worst from entering / after the wait; fastest; slowest | 8.97; 8.25; 11.63 / 8.25; 5.62; 9.48 | 8.55; 7.83; 11.22 / 7.83; 5.20; 9.08 |
+| `ForestFissureTest` | walk past the beetle, 28 phases | all pass, d and a | d `ooxxxxxxxxxxxxxxxxxxxxxxxxoo`, a all pass |
+| `FlyingBeetleTest` | latest run start | at least 30 frames | d 17, a 42 |
+| `ForestGladeTest` | assisted mastered; hop death; first root | 8.23; 4.33; 0.95 | 7.98; 4.03; 0.82 |
+| `ForestGladeTest` | branch pauses {bitten, out} d; a | {37,4,30,10}; {5,36,17,23} | {37,4,35,5}; {15,26,23,17} |
+| `ForestGladeTest` | jump after the commit; runner with the assist; assisted swing | 15 frames clears all gaps; escapes to the trunk; pressed at 30 | 12 frames; bitten (the trunk's top stays safe, newly pinned); pressed at 15, a bite at 30 |
+| `ForestRidgeTest` | assisted mastered; first root; tuft | 8.28; 0.85; 7.35 | 8.03; 0.70; 7.18 |
+| `ForestRidgeTest` | ledge pauses d; a | {20,21,19,21}; {0,41,0,40} | {22,19,21,19}; {3,38,19,21} |
+| `ForestRidgeTest` | back end walks / stands d; a | {32,9,18,22} / {26,15,18,22}; {0,41,0,40} | {32,9,20,20} / {26,15,20,20}; {26,15,18,22} |
+| `ForestRidgeTest` | back end as it bays a; no wait d; a | {0,41,0,40}; {88,33}; {0,121} | {23,18,21,19}; {96,25}; {30,91} |
+| `ForestHollowTest`, `ForestRoostTest` | thorn death; beetle and stone deaths | 2.93; 3.72, 5.95 | 2.80; 3.35, 5.53 |
+| `WolfTest` | runner with the assist; latest take-off 71 px / muzzle | missed; 0.55 / 0.44 (+-0.08) | bitten; 0.30 / 0.22 (+-0.02) |
+| `WolfTest` | first assisted take-off | later than the commit | at the commit |
+| `WolfTest` | second lunge at a runner | 3.07 (+-0.4), assist, never jumped | after a jumped lunge: 1.12 d, 1.37 a (+-0.05) |
+| `WolfTest` | assisted swing at the box edge | a press at 24 frames kills | 5 to 23 kill; 3, 4, 24, 25 do not |
+| `WolfDevelopTest` | blocked hop | a press at 20 frames kills | 0 to 7 kill; 8 and 20 are bitten |
+
+### Re-measured
+
+- **D169's sword figures.** Wolf without the assist: a press kills only from a commit within 14 px, 0 to 3 frames after it
+  (to 4 at 13 and 14 px; to 18 or 19 before); from 15 to 71 px no press 0 to 80 frames after the commit kills it, as
+  before. With the assist every gap from 1 to 71 px has a window of 19 or 20 frames, from 0 to 18 at 1 px to 5 to 23 at
+  71 px (0.08 to 0.38 s; 0.35 to 0.65 s before). Spider up close: a press 0 to 13 frames after the commit wins (1 to 28
+  with the assist). Snail: a press survives 12 to 38 frames after the wind-up starts (37 to 63 with the assist): the 0.2 s
+  lead is unchanged. Boss: the sweep and the counter are not halved, so the interrupt window is unchanged; the scripted
+  sword fight takes 26.87 s (29.20 s), the elixir fight 3.65 s (unchanged), six fireballs 10.55 s (10.90 s). Not
+  re-measured: the `forest-1-climb` lift (not re-tuned). The spider rush's 26-frame stand is now only the assisted
+  press's; pressed from 30 px without the assist he walks on at once.
+- **Rooms** (mastered, zero charges unless said): `forest-1-spider` 9.38 to 9.13 s, `forest-1-hive` 8.13 to 7.88 s,
+  `forest-entry` 6.38 to 5.97 s (6.02 s with the entrance moved, below), `forest-fissure` 8.97 to 8.55 s, `forest-glade` with the assist 8.23 to 7.98 s,
+  `forest-ridge` with the assist 8.28 to 8.03 s. Retry costs and counts are in [ROOM_CARDS.md](ROOM_CARDS.md). Every
+  first-meeting pocket still holds (`FirstMeetingPocketTest`, unchanged).
+- **Test scripts changed to reach the same scene:** `WolfFloorTest` first jumps 6 and 18 to 3 and 6 frames after the commit (the same floor rules and counts);
+  `AllocationBudgetTest` spider and flying beetle frame schedules (same ceilings); the boss kill-drop tests hold the
+  special attacks off; `HintLeadTest`'s stepped hero cannot die; the flying beetle's speck test samples its whole
+  wind-up and no longer the burst; one root-column test runs 61 frames, not 60 (a rounding boundary at 1.0 s);
+  `StoneLessonTest`'s walk has a frame limit (without it the suite hung once the walk became fatal) and its scripted walks
+  jump a whole stump from 14 to 22 px.
+- **`forest-entry`'s entrance** (`forest-2.tmx`: `RoomStart` 89 and `Player` spawn 3) moved from x 40 to x 34, and the
+  foreground reed stem at the left edge (`rise-reeds` 1539 and its foot) 1 px left, to x -41, to keep parallax rule B at the
+  new start. D105's 1.5 s floor and every other room are unchanged. Required route 5.97 to 6.02 s, all coins 9.92 to 9.90 s, collection
+  return 5.40 to 5.45 s, leg-hold first reached at 3.30 s (`RoomReplayTest`); the first-meeting pockets did not move.
+  Shortening the exit from the left did not lengthen the route, which enters it from above.
+- **Replaces:** the warning values of D7, D11, D102, D115 and D157.

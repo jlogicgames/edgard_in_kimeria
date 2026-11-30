@@ -1485,7 +1485,8 @@ class DirectionalActionsTest {
                 assertFalse(level.atRoomExit(), "The stone room's exit is across a chasm: walking right alone does not reach it");
                 level.enterNextRoom(player()); frames(2); // The route itself is covered by StoneLessonTest.
             } else if (room == 5) {
-                // Walking right alone drops into the pit; the route itself (jumps, bomb) is covered by TrapsLessonTest.
+                // Walking right alone drops into the pit; the route itself (jumps, stump) is covered by TrapsLessonTest. Since D170 the
+                // stump is jumped too: walking through it lit is a death.
                 assertFalse(level.atRoomExit(), "The last room has no exit, only the level's Checkpoint");
                 level.resetCurrentRoom(player()); frames(2);
                 int jumpBudget = 60 * 40;
@@ -1493,7 +1494,9 @@ class DirectionalActionsTest {
                     var body = level.player.hitboxBounds();
                     float r = body.x + body.width;
                     held.clear(); held.add(Input.Keys.D);
-                    if (level.player.isOnGround() && ((r >= 4718 && r < 4728) || (r >= 4838 && r < 4858))) { held.add(jump()); pressed.add(jump()); }
+                    if (level.player.isOnGround() && ((r >= 4718 && r < 4728) || (r >= 4838 && r < 4858) || (r >= 5050 && r < 5058))) {
+                        held.add(jump()); pressed.add(jump());
+                    }
                     frames(1);
                 }
                 held.clear();

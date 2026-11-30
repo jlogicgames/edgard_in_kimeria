@@ -130,7 +130,7 @@ public class RedMob extends FallenEnemy<RedMob.State> {
         isAttacking = true;
         attackElapsed = 0f;
         TrapWarnings warnings = game.trapWarnings();
-        windup = warnings != null ? warnings.duration(WINDUP_TIME) : WINDUP_TIME;
+        windup = warnings != null ? warnings.unhalvedDuration(WINDUP_TIME) : WINDUP_TIME;
         whipHeard = false;
         setState(State.ATTACK);
     }

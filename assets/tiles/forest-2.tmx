@@ -257,7 +257,7 @@
 </data>
  </layer>
  <objectgroup id="2" name="SpawnPoints" offsetx="0" offsety="-16">
-  <object id="3" name="Player" type="Player" x="40" y="272" width="48.8845" height="48.8845"/>
+  <object id="3" name="Player" type="Player" x="34" y="272" width="48.8845" height="48.8845"/>
   <object id="16" name="YellowMob" type="YellowMob" x="1016" y="288" width="48" height="32">
    <properties>
     <property name="offNeg" type="float" value="0"/>
@@ -739,7 +739,7 @@
      <property name="leaves" type="int" value="10"/>
     </properties>
    </object>
-  <object id="89" name="forest-entry" type="RoomStart" x="40" y="256">
+  <object id="89" name="forest-entry" type="RoomStart" x="34" y="256">
    <point/>
   </object>
   <object id="90" name="forest-entry" type="RoomExit" x="704" y="256" width="16" height="48"/>
@@ -817,8 +817,8 @@
   <object id="1536" name="vine-curtain-top" gid="3250" x="44" y="-8" width="352" height="32"/>
   <object id="1537" name="near-sprig" gid="3259" x="464" y="112" width="128" height="112"/>
   <object id="1538" name="near-sprig-top" gid="3260" x="432" y="8" width="192" height="32"/>
-  <object id="1539" name="rise-reeds" gid="3242" x="-40" y="354" width="96" height="224"/>
-  <object id="1540" name="rise-reeds-foot" gid="3254" x="-72" y="386" width="160" height="32"/>
+  <object id="1539" name="rise-reeds" gid="3242" x="-41" y="354" width="96" height="224"/>
+  <object id="1540" name="rise-reeds-foot" gid="3254" x="-73" y="386" width="160" height="32"/>
   <object id="1541" name="rise-fern" gid="3240" x="696" y="352" width="320" height="240"/>
   <object id="1542" name="rise-fern-foot" gid="3252" x="664" y="384" width="384" height="32"/>
   <object id="1543" name="clump-fern" gid="3231" x="-96" y="352" width="176" height="48"/>

@@ -64,7 +64,7 @@ class Forest1MobTest {
     @Test void theRetryCostsTheCardStates() {
         assertEquals(2.25f, standAt(3730), 0.1f, "on the log, inside the whip");
         assertEquals(2.07f, standAt(3745), 0.1f, "on the log, nearer the mob");
-        assertEquals(4.95f, standAt(4100), 0.1f, "beside the stump when it blows");
+        assertEquals(4.53f, standAt(4100), 0.1f, "beside the stump when it blows");
         assertEquals(-1f, standAt(3700), 0.0f, "short of the log nothing reaches him");
     }
     /** The card's "same 5.23 s for a hero who never swings": he jumps the log and the stump and is never hit. */

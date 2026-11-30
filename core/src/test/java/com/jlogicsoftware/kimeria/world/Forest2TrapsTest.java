@@ -308,10 +308,18 @@ class Forest2TrapsTest {
         assertTrue(s <= 20f, "D3 budget");
     }
 
-    @Test void walkingThroughTheLitRootIsAlsoSurvived() {
-        float s = routeSeconds(false, false);
-        System.out.printf(java.util.Locale.ROOT, "forest-canopy walking through the root: %.2f s%n", s);
+    /** D170 (accepted by the author on 2026-11-30): the walk through the lit root is a death without the assist, and passes with it. */
+    @Test void walkingThroughTheLitRootIsADeathWithoutTheAssistAndPassesWithIt() {
+        float s = routeSeconds(true, false);
+        System.out.printf(java.util.Locale.ROOT, "forest-canopy walking through the root (assist): %.2f s%n", s);
         assertTrue(s <= 20f);
+        setLonger(false);
+        Level l = level();
+        Plan plan = new Plan(); plan.jumpRoot = false;
+        Run r = run(l, plan, 60 * 30, Float.MAX_VALUE);
+        assertTrue(r.died(), "caught at x=" + r.x());
+        Rectangle body = l.player.hitboxBounds();
+        assertTrue(root(l).blastBox().overlaps(body), "in the root's blast square: " + body);
     }
 
     @Test void theWholeRouteStillPassesWithTheLongerWarningsAssist() {
@@ -436,19 +444,20 @@ class Forest2TrapsTest {
     }
 
     // Measured (every pixel, both warnings): a running jump whose takeoff has the body edge 5 to 57 px before the root leaves it
-    // unlit; earlier lands on it, later touches it, and neither kills a hero who keeps moving. The test uses 8 to 56 px.
+    // unlit; earlier lands on it, later touches it. Since D170 a hero who walks on after lighting it is caught without the assist.
+    // The test uses 8 to 56 px.
 
-    @Test void aWalkerThroughTheLitRootIsClearWhenItGoesOff() {
+    @Test void aWalkerThroughTheLitRootIsCaughtByTheDefaultFuseAndClearWithTheAssist() {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
             Level l = level();
             place(l, ROOT_X - 100);
             Plan plan = new Plan(); plan.jumpRoot = false;
             Run r = run(l, plan, 60 * 8, ROOT_X + 140);
-            assertFalse(r.died(), "longer=" + longer);
+            assertEquals(!longer, r.died(), "longer=" + longer);
             for (int i = 0; i < 90; i++) frame(l);
-            assertTrue(root(l).isSpent(), "it lit and went off behind the hero");
-            assertFalse(dead(l));
+            assertTrue(root(l).isSpent(), "it lit and went off");
+            assertEquals(!longer, dead(l));
         }
     }
 

@@ -132,7 +132,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         velocity.x = 0;
         float base = baseWarning();
         TrapWarnings warnings = game.trapWarnings();
-        warning = warnings != null ? warnings.duration(base) : base;
+        warning = warnings != null ? warnings.unhalvedDuration(base) : base;
     }
 
     /** The base length of the current state's assisted warning; 0 for a state without one. */

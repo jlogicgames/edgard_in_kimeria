@@ -26,9 +26,9 @@ import com.badlogic.gdx.math.RandomXS128;
  */
 public final class BeetleFx {
     /**
-     * Measured peaks (BeetleFxTest: three beetles winding up 0.1 s apart at the assist's 1.2 s warning and bursting while three
-     * others die, 40 seeds, 30/60/144 fps): 69 soft, 318 hard since the burst of #559 (the halo, embers and chips; 67 and 192 before); three
-     * flying beetles, with their dive lines (#330, D145): 69 soft and 347 hard. At least
+     * Measured peaks (BeetleFxTest: three beetles winding up 0.1 s apart at the assist's 0.8 s warning and bursting while three
+     * others die, 40 seeds, 30/60/144 fps): 69 soft, 319 hard since the burst of #559 (the halo, embers and chips; 67 and 192 before); three
+     * flying beetles, with their dive lines (#330, D145): 69 soft and 341 hard. At least
      * 25 % headroom (108 and 296 while the bodies' crumble and burn lived here; they are {@link RemainsFx} since #328). A full pool only drops the oldest.
      */
     public static final int SOFT_CAPACITY = 92, HARD_CAPACITY = 440;

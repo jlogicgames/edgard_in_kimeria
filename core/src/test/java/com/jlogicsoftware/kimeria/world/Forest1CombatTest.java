@@ -62,6 +62,12 @@ class Forest1CombatTest {
     @BeforeEach void setUp() { h.setUp(); }
     @AfterEach void restoreGlobals() { h.restoreGlobals(); }
 
+    private void setLonger(boolean longer) throws Exception {
+        var field = com.jlogicsoftware.kimeria.TrapWarnings.class.getDeclaredField("longer");
+        field.setAccessible(true);
+        field.setBoolean(h.game().trapWarnings(), longer);
+    }
+
     private Player player() { return new Player(h.assets(), h.game(), 0, 0); }
 
     /** The whole level from a restart, standing at the guard room's entrance with {@code charges} fireballs. */
@@ -132,6 +138,19 @@ class Forest1CombatTest {
     private boolean calmFor(Level level, float need) { return puff(level).cycleTime() <= CALM_END - need; }
 
     /**
+     * Since D170 (accepted by the author on 2026-11-30) running on past the beetle dies in its burst without the assist: the scripted
+     * hero jumps this many frames after it commits (0 to 19 frames live, measured). {@code beetleJumpFrame} negative: he runs on.
+     */
+    private static final int BEETLE_JUMP_FRAME = 8, LAST_LIVING_BEETLE_JUMP = 19;
+    private int beetleJumpFrame = BEETLE_JUMP_FRAME, committedFrames;
+
+    private void answerBeetle(Level level) {
+        Beetle b = beetle(level);
+        if (b == null || !b.isCommitted()) { committedFrames = 0; return; }
+        if (committedFrames++ == beetleJumpFrame) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+    }
+
+    /**
      * The floor route with ordinary keys. A patient hero stops short of the cloud (his centre at or left of {@value #WAIT_CENTRE}) until the calm is
      * long enough ({@code need}), then walks in; with the guard alive he swings once from within 16 px of it; he never stops inside the cloud's width
      * except to swing. An impatient hero does not wait. Ends at the room exit or at his death (the caller checks).
@@ -148,6 +167,7 @@ class Forest1CombatTest {
             boolean melee = enemyAhead(level, 16);
             if (melee && !actionWasDown) pressed.add(Input.Keys.K);
             actionWasDown = melee;
+            answerBeetle(level);
             frame(level);
             assertTrue(++frames < 60 * 40, "the room exit was not reached from " + level.player.position);
         }
@@ -169,6 +189,7 @@ class Forest1CombatTest {
             boolean up = !theMob.isDefeated();
             boolean atWait = centerX(level) >= WAIT_CENTRE && centerX(level) <= WAIT_CENTRE + 4;
             if (atWait && (up || !calmFor(level, NEED_CROSS))) held.clear();
+            answerBeetle(level);
             frame(level); frames++;
             assertTrue(frames < 60 * 40, "shot route stuck at " + level.player.position);
         }
@@ -353,7 +374,7 @@ class Forest1CombatTest {
         assertTrue(jumps > 600, "jumps tried: " + jumps);
     }
 
-    @Test void theCloudCoversEveryPlaceFromWhichTheSwordReachesTheGuardAndTheTellIsTheShared0Point8SecondSwell() {
+    @Test void theCloudCoversEveryPlaceFromWhichTheSwordReachesTheGuardAndTheTellIsTheShared0Point4SecondSwell() {
         Level level = room(0);
         Puffball puff = puff(level);
         Rectangle guard = theMob.hitboxBounds();
@@ -370,8 +391,8 @@ class Forest1CombatTest {
             switch (puff.currentPhase()) { case CALM -> calm++; case SWELL -> swell++; case CLOUD -> cloud++; }
             frame(level);
         }
-        assertEquals(2.2f, calm * STEP, 0.05f);
-        assertEquals(0.8f, swell * STEP, 0.05f);
+        assertEquals(2.6f, calm * STEP, 0.05f);
+        assertEquals(0.4f, swell * STEP, 0.05f);
         assertEquals(1.0f, cloud * STEP, 0.05f);
         for (boolean inCloud : new boolean[]{true, false}) {
             Level l = room(0);
@@ -803,7 +824,7 @@ class Forest1CombatTest {
     /** Where a hero stands in the tunnel's mouth: his centre, 2.5 px of hitbox short of the tunnel's end (x 2560). */
     private static final float MOUTH_CENTRE = 2550;
     /** Pinned measurements (#327), scripted hero at 60 frames per second, held to {@link #PIN_MARGIN} like the D68 routes. */
-    private static final float BEETLE_FIREBALL_S = 3.08f, BEETLE_LURE_S = 3.93f, BEETLE_DEATH_S = 4.70f;
+    private static final float BEETLE_FIREBALL_S = 3.08f, BEETLE_LURE_S = 3.52f, BEETLE_DEATH_S = 4.28f;
 
     private Beetle beetle(Level level) { return level.objects.stream().filter(Beetle.class::isInstance).map(Beetle.class::cast).findFirst().orElse(null); }
     private float heroRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
@@ -916,16 +937,36 @@ class Forest1CombatTest {
         assertEquals(BEETLE_LURE_S, frames * STEP, PIN_MARGIN);
     }
 
-    @Test void theMasteredFloorRoutesRunPastTheBeetleAndItBurstsBehindTheHero() {
+    @Test void theMasteredFloorRoutesJumpTheBeetleAndItBurstsBehindTheHero() {
         for (boolean shot : new boolean[]{false, true}) {
             Level level = room(shot ? 1 : 0);
             Beetle b = beetle(level);
             if (shot) shotRoute(level, 2290); else meleeRoute(level);
             assertTrue(won(level));
             alive(level);
-            assertTrue(b.isRemoved() || b.isCommitted(), "running on, he triggered it and left it to burst behind him (shot " + shot + "): " + b.state());
+            assertTrue(b.isRemoved() || b.isCommitted(), "jumping on, he triggered it and left it to burst behind him (shot " + shot + "): " + b.state());
             System.out.printf(Locale.ROOT, "forest-1 guard room, floor route (shot %s): the beetle %s by the exit%n", shot, b.isRemoved() ? "has burst behind him" : "is winding up");
         }
+    }
+
+    /** D170: past it on foot is a death without the assist; a jump from 0 to 19 frames after it commits gets him by, a later one does not. */
+    @Test void runningPastTheBeetleIsADeathWithoutTheAssistAndAJumpInTimeAnswersIt() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            beetleJumpFrame = -1;
+            Level level = room(0);
+            floorRoute(level, true);
+            assertEquals(!longer, dead(level), "running on, assist " + longer);
+            assertEquals(longer, won(level), "running on, assist " + longer);
+        }
+        setLonger(false);
+        for (int jump = 0; jump <= LAST_LIVING_BEETLE_JUMP + 4; jump++) {
+            beetleJumpFrame = jump;
+            Level level = room(0);
+            floorRoute(level, true);
+            assertEquals(jump <= LAST_LIVING_BEETLE_JUMP, won(level), "a jump " + jump + " frames after the commit");
+        }
+        beetleJumpFrame = BEETLE_JUMP_FRAME;
     }
 
     /**

@@ -2,24 +2,28 @@ package com.jlogicsoftware.kimeria;
 
 /**
  * One source of truth for timed trap warnings (D7/D11). Every trap passes its
- * base warning through {@link #duration(float)} when the warning starts.
- * Movement, cooldowns and lethal contact without a timed warning are not scaled. A monster's lethal wind-up passes
- * its own base length through it too (the boss's sweep and counter warning and the RedMob's whip, D171).
+ * base warning through {@link #duration(float)} when the warning starts, and so does a monster's lethal wind-up taken
+ * from the constants here. The boss's sweep and counter warning and the RedMob's whip keep their own, never halved base
+ * lengths and pass them through {@link #unhalvedDuration(float)} (D170, D171).
+ * Movement, cooldowns and lethal contact without a timed warning are not scaled.
  */
 public final class TrapWarnings {
-    public static final float FALLING_PLATFORM_SECONDS = 1f;
+    public static final float FALLING_PLATFORM_SECONDS = 0.5f;
     /** Default warning before a trap's lethal event; reusable by new traps. */
-    public static final float DEFAULT_WARNING_SECONDS = 0.8f;
+    public static final float DEFAULT_WARNING_SECONDS = 0.4f;
     /** The forest spider's bite wind-up (D102): shorter than the default, since its target is locked and the dodge is one step. */
-    public static final float BITE_WARNING_SECONDS = 0.5f;
+    public static final float BITE_WARNING_SECONDS = 0.25f;
     /** The forest boss's special attacks (#625, D157): the warning of each falling rock, of the roots and of the blow. */
-    public static final float BOSS_ROCKS_WARNING_SECONDS = 1f, BOSS_ROOTS_WARNING_SECONDS = 0.7f, BOSS_BLOW_WARNING_SECONDS = 0.9f;
+    public static final float BOSS_ROCKS_WARNING_SECONDS = 0.5f, BOSS_ROOTS_WARNING_SECONDS = 0.35f, BOSS_BLOW_WARNING_SECONDS = 0.45f;
     /**
      * The forest wolf's other tells (D158): reading a jump, gathering a jump bite, coiling away from a swing. The assist turns
      * those moves off instead of lengthening them; the coil before a leap on its route is movement, never scaled.
      */
     public static final float WOLF_READ_SECONDS = 0.25f, WOLF_POUNCE_SECONDS = 0.25f, WOLF_FLINCH_SECONDS = 0.1f, WOLF_LEAP_SECONDS = 0.3f;
-    private static final float ASSIST_MULTIPLIER = 1.5f;
+    /** The assist doubles the warnings above: their defaults were halved, so with it they last as long as before (D170). */
+    private static final float ASSIST_MULTIPLIER = 2f;
+    /** The assist's multiplier for the three enemy wind-ups D170 left at their full base lengths (D171). */
+    private static final float UNHALVED_ASSIST_MULTIPLIER = 1.5f;
     private boolean longer = Settings.DEFAULT_LONGER_TRAP_WARNINGS;
 
     public void load(Settings settings) {
@@ -38,6 +42,11 @@ public final class TrapWarnings {
 
     public float duration(float baseSeconds) {
         return baseSeconds * (longer ? ASSIST_MULTIPLIER : 1f);
+    }
+
+    /** A wind-up D170 did not halve (the RedMob's whip, the boss's sweep and counter warning, D171), as it lasts now. */
+    public float unhalvedDuration(float baseSeconds) {
+        return baseSeconds * (longer ? UNHALVED_ASSIST_MULTIPLIER : 1f);
     }
 
     /** The longest the assist can make a warning, for authoring checks that must hold with it on. */

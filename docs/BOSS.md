@@ -5,14 +5,6 @@ test version by author decision. Remaining release acceptance checks are deferre
 until the planned gameplay mechanics have been added and are tracked only in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md). Deferral does not mean those checks passed.
 
-**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
-[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
-decided, not yet built):** the special warnings go from rocks 1.0 s, roots 0.7 s and blow 0.9 s to 0.5 s, 0.35 s and
-0.45 s; today's values become the assist (multiplier 2 instead of 1.5). The values below describe the current build.
-The sweep's wind-up (0.311 s) and the orange counter warning (1.15 s) follow the assist since
-[D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)
-and are excluded from the halving: they keep these base lengths and the 1.5 multiplier.
-
 Current MVP order: `forest-1` (seven rooms: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-2`
 is the **last** level. After the boss's death, automatic exit and the healer guide dialogue, the
 ending returns to the menu and clears progress; the campaign no longer wraps. The intended
@@ -69,7 +61,7 @@ column 1 (blow).
 | Special attack ready (D157) | 3.0 s after the wake and after the last special ended |
 | Choice of the special | rocks: hero on a platform or more than 160 px away; blow: at most 48 px; roots: between |
 | Poise (a hit lands once, no interruption) | sweep 0.1556-0.4667 s (0.2333-0.6222 s with the assist); every special, wind-up included |
-| Special warnings (`TrapWarnings`, 1.5x with the assist) | rocks 1.0 s each; roots 0.7 s; blow 0.9 s |
+| Special warnings (`TrapWarnings`, twice as long with the assist, [D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)) | rocks 0.5 s each; roots 0.35 s; blow 0.45 s |
 | After interruption: recoil → warning → counter → recovery | 0.2 → 1.15 (1.725 with the assist) → 0.1333 → 0.3 s |
 | Counter escape allowance | 1.35 s from interruption before damage starts; 1.925 s with the assist |
 | Death presentation | 0.8 s, then automatic exit at 129 px/s (D166) |
@@ -172,17 +164,17 @@ sword nor the walk-in answers everything. These are the first values; the author
 
 ### The three attacks
 
-Warnings are new constants of `TrapWarnings`, each its own length, sampled once when the attack starts, 1.5 times longer
-with the assist. The boss stands still and keeps facing the way it did until the attack ends, then has the ordinary 0.3 s recovery.
+Warnings are new constants of `TrapWarnings`, each its own length, sampled once when the attack starts, twice as long
+with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169); the sweep and the counter warning keep their lengths and 1.5, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)). The boss stands still and keeps facing the way it did until the attack ends, then has the ordinary 0.3 s recovery.
 
 | | Rocks | Roots | Blow |
 | --- | --- | --- | --- |
-| Wind-up | 1.0 s per rock: the Forest stone's ground shadow grows small, medium, large | 0.7 s: five root burls on the floor, lips lifting, the tip showing, soil hops | 0.9 s: pale specks born on the dome's rim are drawn in to the boss |
+| Wind-up | 0.5 s per rock: the Forest stone's ground shadow grows small, medium, large | 0.35 s: five root burls on the floor, lips lifting, the tip showing, soil hops | 0.45 s: pale specks born on the dome's rim are drawn in to the boss |
 | Boss pose (existing frames) | axe straight up over the horns (counter warning frames, **not** tinted orange) | axe planted in the ground | low crouch, the axe behind the heel |
 | Shape | 3 rocks, 16x16, a new one every 0.45 s, each over the hero's centre at the moment its shadow appears | 5 columns, 8 px wide and 48 px tall, at the hero's centre at the start of the wind-up and 32 and 64 px to both sides (24 px gaps) | the half ellipse in an 80x32 box on the boss's floor line, round its body centre (as the beetle's, D149) |
 | Lethal | the rock while it falls and at impact; from the ceiling to the floor (0.65 s), through one-way platforms, as the Forest stone | exactly the drawn column: up in 0.1 s, held, down in 0.2 s, 0.6 s in all | one instant, at the end of the wind-up |
 | Safe answer | keep moving: 16 px off the shadow (D166); a platform is no shelter | stand in a gap (10 px to spare), beyond the outer roots, or on a platform (64 px up) | be more than 40 px out, or over 32 px up |
-| Boss is busy | 2.55 s (3.05 s assisted) | 1.3 s (1.65 s) | 0.9 s (1.35 s) |
+| Boss is busy | 2.05 s (2.55 s assisted) | 0.95 s (1.3 s) | 0.45 s (0.9 s) |
 | Afterwards (seen, D93) | a cracked rock for 0.5 s, then gone; grit | the roots sink, bark chips fall | flash, halo to the rim, flung chips in yellow-green `b8bc00`, shake |
 | Wind-up sound / act sound | `boss_call` / `stone_impact` at each landing | `root_creak` / `root_thrust` (look-alikes share a sound, D93) | `boss_blow_charge` (`boss_blow_charge_long` with the assist) / `boss_blow` |
 
@@ -223,9 +215,10 @@ orange counter, the death reset and the victory walk.
 root's sheets through `EmberFissure.Column`. Allocation: 0.0 B/frame in 3 runs
 (`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest`.
 
-A scripted hero with real input only, who reads every tell, wins from the arrival at the entrance in **29.20 s** on the
-sword alone, **3.65 s** with the elixir (27.12 and 3.37 s before D169, whose blade is out 0.2 s after the press: he now
-presses while the boss is still on its way and steps back from a sweep) and **10.90 s** with six fireballs (ammunition
+A scripted hero with real input only, who reads every tell, wins from the arrival at the entrance in **26.87 s** on the
+sword alone, **3.65 s** with the elixir (29.20 and 3.65 s before D172's shorter special warnings; 27.12 and 3.37 s before
+D169, whose blade is out 0.2 s after the press: he now presses while the boss is still on its way and steps back from a
+sweep) and **10.55 s** with six fireballs (ammunition
 resupplied by the test); one who only walks in and swings dies. These are machine times, not a player's: timed fights are
 [#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384).
 

@@ -492,14 +492,22 @@ class ProximityTrapsTest {
         assertTrue(jumpPasses(level, 293, 299, 30), "wait for the stake to be fully up, then jump it");
     }
 
-    @Test void walkingStraightThroughWithoutJumpingIsHitNormallyButSurvivedWithTheAssist() throws Exception {
+    /**
+     * On the default 80 px zone crossing takes about 0.97 s, longer than the warning with or without the assist (0.4 and 0.8 s), so a
+     * straight walk is hit either way and the answer is the jump. Before D170 (accepted by the author on 2026-11-30) the assisted
+     * 1.2 s let him walk through.
+     */
+    @Test void walkingStraightThroughWithoutJumpingIsHitWithAndWithoutTheAssistAndAJumpAfterTheRisePasses() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
             Level level = fresh();
             int frames = 0;
             while (alive(level) && bodyLeft(level) < 330 && frames++ < 60 * 10) step(level, true, false);
-            assertEquals(longer, alive(level),
-                "default zone 80: crossing takes ~0.97 s, longer than 0.8 s but shorter than 1.2 s; longer=" + longer);
+            assertFalse(alive(level), "hit, longer=" + longer);
+            Level again = fresh();
+            place(again, ROOT_X - 40);
+            settle(again, 60 * 2);
+            assertTrue(jumpPasses(again, 293, 299, 30), "wait for the stake to be fully up, then jump it, longer=" + longer);
         }
         setLonger(false);
     }

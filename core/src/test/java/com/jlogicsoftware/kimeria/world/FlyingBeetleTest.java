@@ -234,17 +234,26 @@ class FlyingBeetleTest {
         setLonger(false);
     }
 
-    @Test void theRunHasHalfASecondToSpare() {
-        // Escape: from the locked spot the hero must run 45.5 px (half the blast's width and half his body); he still escapes when he
-        // starts half a second after the commit.
-        Level level = level();
-        FlyingBeetle b = committed(level);
-        settle(level, 30);
-        harness.held.add(Input.Keys.A);
-        until(level, b::isRemoved, LONG_LIMIT);
-        harness.held.clear();
-        assertTrue(alive(level));
+    @Test void theRunMustStartWithinAQuarterSecondOfTheCommitAndTheAssistGivesMore() throws Exception {
+        // Escape: from the locked spot the hero must run 45.5 px (half the blast's width and half his body). Since D170 (accepted by
+        // the author on 2026-11-30) he escapes when he starts up to 17 frames (0.28 s) after the commit, 42 with the assist
+        // (measured); before it, half a second to spare was pinned without the assist.
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            int latest = longer ? ASSIST_LATEST_RUN_FRAME : LATEST_RUN_FRAME;
+            for (int start : new int[]{0, latest, latest + 1}) {
+                Level level = level();
+                FlyingBeetle b = committed(level);
+                settle(level, start);
+                harness.held.add(Input.Keys.A);
+                until(level, b::isRemoved, LONG_LIMIT);
+                harness.held.clear();
+                assertEquals(start <= latest, alive(level), "running from " + start + " frames after the commit, assist " + longer);
+            }
+        }
+        setLonger(false);
     }
+    private static final int LATEST_RUN_FRAME = 17, ASSIST_LATEST_RUN_FRAME = 42;
 
     @Test void aJumpTimedToTheBurstSurvives() {
         Level level = level();
@@ -637,9 +646,10 @@ class FlyingBeetleTest {
         FlyingBeetle b = committed(level);
         float fromX = b.centreX(), fromY = b.centreY(), toX = b.targetX(), toY = b.targetY();
         KimeriaParticleSystem specks = level.beetleFx().hard();
-        int onLine = 0, round = 0;
-        for (int f = 0; f < 40; f++) {
+        int onLine = 0, round = 0, frames = 0;
+        while (b.state() == FlyingBeetle.State.WINDUP && ++frames < LONG_LIMIT) { // the whole wind-up, whatever its length
             frame(level);
+            if (b.state() != FlyingBeetle.State.WINDUP) break;
             for (int i = 0; i < specks.count(); i++) {
                 float x = specks.x(i), y = specks.y(i);
                 float fromMiddle = (float) Math.hypot(x - fromX, y - fromY);

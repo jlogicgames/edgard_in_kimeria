@@ -151,7 +151,7 @@ class HangingHiveTest {
             setLonger(longer);
             HangingHive h = lone(4f, 0f, 232f, FLOOR);
             float warning = warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS);
-            assertEquals(longer ? 1.2f : 0.8f, warning, EPS);
+            assertEquals(longer ? 0.8f : 0.4f, warning, EPS);
             assertEquals(warning, h.warningSeconds(), EPS);
             assertEquals(HangingHive.Phase.CALM, h.phaseAt(3f - warning - 0.01f));
             assertEquals(HangingHive.Phase.WARNING, h.phaseAt(3f - warning + 0.01f));
@@ -472,7 +472,7 @@ class HangingHiveTest {
 
     @Test void theAuthoringRulesNameTheProblem() {
         assertNull(HangingHive.validate(4f, 1f, 0f, 62f));
-        assertTrue(HangingHive.validate(3.3f, 1f, 0f, 94f).contains("shorter than curtain"));
+        assertTrue(HangingHive.validate(2.9f, 1f, 0f, 94f).contains("shorter than curtain"));
         assertTrue(HangingHive.validate(4f, 1f, 0f, 20f).contains("minimum is 32"));
         assertTrue(HangingHive.validate(4f, 0f, 0f, 62f).contains("curtain must be positive"));
         assertTrue(HangingHive.validate(Float.NaN, 1f, 0f, 62f).contains("finite"));

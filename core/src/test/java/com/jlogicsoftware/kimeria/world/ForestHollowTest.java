@@ -214,7 +214,7 @@ class ForestHollowTest {
         float thorn = blindWalk(true);
         System.out.printf(java.util.Locale.ROOT, "HOLLOW deaths: low swarm %.2f s, thorn root %.2f s%n", low, thorn);
         assertEquals(1.28f, low, .1f);
-        assertEquals(2.93f, thorn, .1f);
+        assertEquals(2.80f, thorn, .1f);
     }
 
     /**

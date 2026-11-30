@@ -339,7 +339,7 @@ class AllocationBudgetTest {
     private static final int FUNGUS_CYCLES = 10, FUNGUS_CYCLE_FRAMES = 150, FUNGUS_ENTER_FRAME = 40, FUNGUS_SPACING = 200, FUNGUS_FAR_X = 5000;
     private static final float FUNGUS_FLOOR = 320, FUNGUS_WIDTH = 24, FUNGUS_HEIGHT = 16, FUNGUS_ZONE = 64, TRAP_TILE = 16, ROOT_HEIGHT = 24;
     private static final float HERO_WIDTH = HeroBody.W, HERO_HEIGHT = HeroBody.H;
-    /** #361: the hero walks under a new branch every 90 frames (a 0.8 s warning, then about 0.3 s of fall); 17 cover warm-up and measure. */
+    /** #361: the hero walks under a new branch every 90 frames (a 0.4 s warning, then about 0.3 s of fall); 17 cover warm-up and measure. */
     private static final int BRANCH_CYCLES = 17, BRANCH_CYCLE_FRAMES = 90;
     private static final float BRANCH_Y = 240, BRANCH_WIDTH = 32, BRANCH_HEIGHT = 16;
     /** Measured 0.0 to 0.1 B/frame in 7 of 8 runs and 6.0 in one (#361; 736.6 before the branch cached its four frames and the fall reused its two contact boxes). */
@@ -1140,8 +1140,8 @@ class AllocationBudgetTest {
         assertWithinBudget("bat, red mob and yellow mob death and body", INHERITED_BODIES_CEILING, bytes);
     }
 
-    private static final int FLYING_CYCLE_FRAMES = 200, FLYING_HEARD_FRAME = 5, FLYING_OUT_FRAME = 90, FLYING_ESCAPE_FRAME = 120,
-        FLYING_KILL_FRAME = 145;
+    private static final int FLYING_CYCLE_FRAMES = 200, FLYING_HEARD_FRAME = 5, FLYING_OUT_FRAME = 90, FLYING_ESCAPE_FRAME = 96,
+        FLYING_KILL_FRAME = 121;
     private static final int FLYING_PUSH_FRAME = 175, FLYING_FINISH_FRAME = 190, FLYING_MIN_CHASE_FRAMES = 40;
     /** Built 48 px along its line, so it travels in the chase: x 300, 3 tiles back and 5 on. */
     private static final float FLYING_X = 300, FLYING_Y = 248, FLYING_W = 40, FLYING_H = 32, FLYING_BACK_TILES = 3, FLYING_ON_TILES = 5;
@@ -1295,7 +1295,9 @@ class AllocationBudgetTest {
         return bytes;
     }
 
-    private static final int SPIDER_CYCLE_FRAMES = 150, SPIDER_HEARD_FRAME = 5, SPIDER_ESCAPE_FRAME = 50, SPIDER_KILL_FRAME = 110;
+    private static final int SPIDER_CYCLE_FRAMES = 150, SPIDER_HEARD_FRAME = 5, SPIDER_ESCAPE_FRAME = 42, SPIDER_KILL_FRAME = 110;
+    /** When a spider left alive winds up again (D170: inside the cycle since the bite wind-up was halved), the hero gets away. */
+    private static final int SPIDER_AWAY_FRAME = 115;
     private static final int SPIDER_PUSH_FRAME = 125, SPIDER_FINISH_FRAME = 140, SPIDER_KINDS = 4, SPIDER_BURNT = 3;
     private static final float SPIDER_LEFT_END = 256, SPIDER_Y = 304, SPIDER_W = 32, SPIDER_H = 16, SPIDER_RANGE_TILES = 8;
     /** Hero positions (x of the 64 px frame): in its hearing and pounce box; clear of the locked bite; beside the body. */
@@ -1305,7 +1307,7 @@ class AllocationBudgetTest {
      * Spiders in turn through the real {@code Level} of spider-test.tmx (#328, D102): each skitters a few frames, hears the hero,
      * notices (0.5 s), chases and commits at once with the hero in its pounce box, winds up with its silk; the hero steps clear
      * of the locked bite at frame {@value #SPIDER_ESCAPE_FRAME}, so the leap and the bite miss and it recovers, then chases and
-     * winds up again; odd spiders are killed at frame {@value #SPIDER_KILL_FRAME} as a fireball would and leave their body
+     * winds up again (an even one at a hero who gets away at frame {@value #SPIDER_AWAY_FRAME}); odd spiders are killed at frame {@value #SPIDER_KILL_FRAME} as a fireball would and leave their body
      * (D101): the hero walks up to it at frame {@value #SPIDER_PUSH_FRAME} (it rocks), and at frame {@value #SPIDER_FINISH_FRAME}
      * it crumbles or, one spider in four, burns. {@code update} and {@code render} of the spider, {@code Level.spiderFx()} and
      * {@code Level.remainsFx()} every frame. Spiders are built before the probe.
@@ -1329,6 +1331,7 @@ class AllocationBudgetTest {
             if (f == 0) level.player.position.set(HERO_FAR_X, HERO_Y);
             if (f == SPIDER_HEARD_FRAME) level.player.position.set(HERO_POUNCED_X, HERO_Y);
             if (f == SPIDER_ESCAPE_FRAME) level.player.position.set(HERO_STEPPED_X, HERO_Y);
+            if (f == SPIDER_AWAY_FRAME && k % 2 == 0) level.player.position.set(HERO_FAR_X, HERO_Y);
             if (f == SPIDER_KILL_FRAME && k % 2 == 1) s.collidedWithActor(true);
             if (f == SPIDER_PUSH_FRAME && k % 2 == 1) level.player.position.set(HERO_BESIDE_SPIDER_X, HERO_Y);
             if (f == SPIDER_FINISH_FRAME && k % 2 == 1) { if (k % SPIDER_KINDS == SPIDER_BURNT) s.burnUp(); else s.crumble(); }
@@ -2326,7 +2329,7 @@ class AllocationBudgetTest {
     static final double THORN_SPRING_CEILING = 8;
     /** Deadfalls tripped in turn (#363, deadfallTripAndSwing): measured 0.0 B/frame in 3 isolated runs and 0.6 in the full :core:check (2026-11-17). The vine and log boxes are scratch rectangles and the frames are cached; the same 8 B ceiling as the other isolated trap paths. */
     static final double DEADFALL_CEILING = 8;
-    /** A trip every 100 frames: 0.8 s of warning and 0.5 s of swing are 78 frames, then the catch. 16 cycles cover warm-up and measure. */
+    /** A trip every 100 frames: 0.4 s of warning and 0.5 s of swing are 54 frames, then the catch. 16 cycles cover warm-up and measure. */
     private static final int DEADFALL_CYCLES = 16, DEADFALL_CYCLE_FRAMES = 100;
     private static final float DEADFALL_SPACING = 400;
     /** Hanging hives (#365, hangingHivesCycleAndOneIsKnockedDown): measured 0.1 to 0.9 B/frame in 3 isolated runs and 0.0 to 0.1 in 2 full-suite runs (2026-11-17); the same 8 B ceiling as the other isolated paths. */
