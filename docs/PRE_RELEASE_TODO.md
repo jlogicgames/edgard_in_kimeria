@@ -90,6 +90,11 @@ Sources: [rooms](ROOMS.md), [healer state policy](HEALER.md).
 
 - [ ] Bomb timing, readability, lethal area and cleanup:
 
+  **Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+  [D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+  decided, not yet built):** the warning becomes 0.4 s, 0.8 s with Assist; run this check with the values of the build
+  under test.
+
   With Assist off, touch a bomb in `forest-2`: contact must be safe, the sprite must
   alternate warm tint and normal art for 0.8 s, then explode once. Repeat with
   Assist on (1.2 s). Check readability against the forest background at normal

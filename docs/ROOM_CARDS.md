@@ -27,6 +27,11 @@ time must be asserted (`assertEquals`) as a float literal in the route test the 
 in `forest-0` or the test's fixed list, a `boss` with the boss, a `rest` or `reward` with nothing lethal. What the test
 cannot judge (whether a develop really changes the answer) is the reviewer's and the author's job.
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** trap and monster warnings are halved. The times, beat times, retry costs and pockets in the
+cards are measured with the current warnings and are re-measured when the change is built.
+
 ## Card format
 
 A card is a `### <room>` heading (the room's `Room` name; a map without a `Rooms` layer uses the map name) followed

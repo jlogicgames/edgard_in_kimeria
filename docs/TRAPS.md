@@ -86,6 +86,13 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 
 ### Traps
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** the default trap warning goes from 0.8 s to 0.4 s and the falling platform's from 1.0 s to
+0.5 s; today's values become the longer-warnings assist (multiplier 2 instead of 1.5). The catalogue and the cards
+below describe the current build. In the cyclic traps the lethal phase keeps its time in the cycle: the warning starts
+later.
+
 <!-- trap-catalogue:start -->
 | Type | Family | Visibility | At-rest cue | Warning | Taught in | Decision |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -2,6 +2,14 @@
 
 Permanent record of how the game's sound effects are made and why. Read it before adding or changing a sound.
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** warnings are halved. The wind-up sounds are regenerated to the new lengths
+(`beetle_windup`, `flying_beetle_windup`, `snail_windup` 0.4 / 0.8 s; `spider_windup`, `wolf_windup` 0.25 / 0.5 s;
+`boss_blow_charge` 0.45 / 0.9 s), and `deadfall_creak`, `leghold_rattle`, `fissure_rumble`, `hive_buzz` and
+`root_creak`, which outlast the new default warning, are shortened or kept with a recorded reason. The entries below
+describe the current sounds.
+
 ## Aesthetic decision (author, 2026-11-12)
 
 Sounds are deliberately crude and lo-fi, in the character of 90s formant / speech synthesizers: rough, buzzy,
