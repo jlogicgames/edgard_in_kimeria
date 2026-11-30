@@ -716,7 +716,7 @@ A kamikaze, after the Broforce suicide mook: it never bites, it hears the hero, 
 stands. It is the template for the flying beetle ([#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330))
 and for the notice beat of every monster that reacts to the hero ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)). Like
 every new monster it is met in play, with no teaching room and no hint text. Numbers are the built values (D100); the hero's are
-measured from the code before D166 (run 100 px/s, hitbox 11×22, drawn at most 31 px tall, jump feet rise about 60 px at 588 px/s²,
+measured from the code before D166 (re-measure: [#732](https://github.com/jlogicgames/edgard_in_kimeria/issues/732); run 100 px/s, hitbox 11×22, drawn at most 31 px tall, jump feet rise about 60 px at 588 px/s²,
 sword box 17 px beyond the hitbox front, active for the whole 0.7 s swing; since
 [D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)
 the swing is 0.5 s and the blade hurts from 0.2 s).
@@ -760,7 +760,7 @@ The beetle teaches "never melee it, get clear"; the spider teaches the opposite.
 from further than the sword reaches, then lies flat and harmless while it recovers: make it miss, then strike, or meet its
 leap with the blade at the right moment. It is the first monster whose melee answer is a matter of timing, and it is not the
 RedMob (a whip at contact range, lethal contact, no notice). Like every new monster it is met in play, with no teaching room
-and no hint text. Numbers are the built values (D102); the hero's are measured from the code before D166 (run 100 px/s, hitbox 11×22,
+and no hint text. Numbers are the built values (D102); the hero's are measured from the code before D166 (re-measure: [#732](https://github.com/jlogicgames/edgard_in_kimeria/issues/732); run 100 px/s, hitbox 11×22,
 sword box 17 px past the hitbox front and live for the whole 0.7 s swing, the hero stopped while swinging; since
 [D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)
 the swing is 0.5 s and the blade is out from 0.2 s).
@@ -818,7 +818,7 @@ do you cross?** Wait behind cover for its shot, jump or cut the gob, and walk in
 while it crawls the other way. Once you reach it, it is harmless. Like every new monster it is met in play, with no teaching
 room and no hint text. Numbers are the built values (D106; the gob's speed D166); the hero's are measured from the code (run
 129 px/s, hitbox 14×28, feet rise about 77 px in a jump, about 0.9 s in the air; sword box 22 px past the hitbox front, live for
-the whole 0.7 s swing, the hero stopped while swinging; since
+the whole 0.7 s swing (what depends on it is re-measured under [#732](https://github.com/jlogicgames/edgard_in_kimeria/issues/732)), the hero stopped while swinging; since
 [D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)
 the swing is 0.5 s and the blade is out from 0.2 s).
 
@@ -1017,7 +1017,7 @@ monster that brings its blast down from the air. It hovers over the floor, hears
 a line to the spot where the hero stood, dives along it and bursts there. Get away from where its line points, put a roof between you,
 or jump and shoot it. Like every new monster it is met in play, with no teaching room and no hint text.
 
-The author approved the card on 2026-11-26. Numbers are the built values (D145); the hero's are computed from the code before D166: run 100 px/s, hitbox 11×22 (head 22 px
+The author approved the card on 2026-11-26. Numbers are the built values (D145); the hero's are computed from the code before D166 (re-measure: [#732](https://github.com/jlogicgames/edgard_in_kimeria/issues/732)): run 100 px/s, hitbox 11×22 (head 22 px
 above the floor), jump launch 260 px/s under 588 px/s² (feet rise 57.5 px, 0.88 s in the air); the sword box runs from the
 floor to **36 px** above it, 17 px past the hitbox front, grounded only; a fireball flies level, **9 to 19 px** above the feet it
 was cast from; a stone thrown standing leaves 12 to 24 px above the floor and its top peaks at **34 px**.
@@ -1066,7 +1066,7 @@ play, with no teaching room and no hint text.
 
 The movement, the deadly contact and stomp, the harmless sword, the two kills and the free ways past are the author's
 decisions of 2026-11-25; the author approved the rest of this card, with every recommendation, on 2026-11-27. Numbers are the
-built values (D151). The hero's are computed from the code before D166: run 100 px/s, hitbox 11×22, jump launch 260 px/s under 588 px/s² (feet rise 57.5 px,
+built values (D151). The hero's are computed from the code before D166 (re-measure: [#732](https://github.com/jlogicgames/edgard_in_kimeria/issues/732)): run 100 px/s, hitbox 11×22, jump launch 260 px/s under 588 px/s² (feet rise 57.5 px,
 0.88 s in the air); the sword box runs from the floor to 36 px above it, 17 px past the hitbox front, grounded only, live
 for the whole 0.7 s swing (since D169 a 0.5 s swing, out from 0.2 s); a fireball flies level, 9 to 19 px above the feet it was
 cast from; a stone thrown standing covers about 100 px and rises to 34 px.

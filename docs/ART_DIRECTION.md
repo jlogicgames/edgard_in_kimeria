@@ -340,7 +340,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   `mock.tmx` over the first room of forest-1, renders previews at cameras 0, 320 and 640 and checks the
   foreground (section 3); `--room calm` does the same for the calm room (`mock-calm.tmx`, terrain sketch, `preview-calm-{a,b,c}.png`
   at cameras 0, 80 and 160 and 2x copies), and `--check` checks both mocks. `--room calm` also writes `preview-calm-walk.gif` (start to exit at
-  100 px/s, steady camera, run cycle), 70 ms a frame (14.3 frames/s) at 2x nearest with one global 127-colour palette (under 5 MB).
+  the hero's run speed, `MOVE_SPEED`, 129 px/s since D166, steady camera, run cycle), 70 ms a frame (14.3 frames/s) at 2x nearest with one global 127-colour palette (under 5 MB).
   The look frames (`-up`, `-down`) and `preview-calm-look.gif` went with the look up/down (D111).
 - **Code (built 2026-11-19, forest-1).** The game does not use libGDX's `TmxMapLoader` or `OrthogonalTiledMapRenderer`; `tiled/TiledMapData`
   keeps the scenery apart: a tile layer is scenery when it has a `parallaxx` or `parallaxy` attribute or the layer property `scenery=true`
@@ -448,8 +448,8 @@ These are the only limits on the layers.
   in the hero's band). A gap shows him only where it is 5 px or wider, since the fringe 2 px out from a piece still counts; so the
   reeds are four 2 to 3 px blades about 10 px apart down to the ground, and the trunk is an old hollow trunk whose bark shell is
   5 px on each side of an arched opening through the hero's band. While the camera follows, a piece of factor f passes the hero
-  at f x 100 px/s, so a higher factor shortens the cover; where the camera is clamped at a room end the piece stands still and he
-  passes it at 100 px/s whatever the factor. Factor measured (third pass, calm mock room, floor and apex, alpha 200): 1.6 gives
+  at f times his run speed (129 px/s since D166), so a higher factor shortens the cover; where the camera is clamped at a room end the piece stands still and he
+  passes it at his run speed whatever the factor. Factor measured (third pass, at the 100 px/s run before D166, calm mock room, floor and apex, alpha 200): 1.6 gives
   0.17 and 0.16 s, 1.8 0.17 and 0.14 s, 2.0 0.17 and 0.13 s; the busy mock room 0 s at all three. The longest cover was at a
   clamped camera (the reeds by the start), which a factor cannot shorten, while 1.8 and 2.0 narrow the clear runs a tall piece
   needs (calm room: 230 px at x 464 to 205 and 180 px; the 41 px reed run closes at 2.0), so the factor stays 1.6.

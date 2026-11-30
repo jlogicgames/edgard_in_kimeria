@@ -1708,7 +1708,7 @@ y96-208     ...........A....................................   the raised ladder
 y192        .................................R..............   the refill on the slab (x 2640)
 y208        ............sssssssssssssssssssssssss...........   the slab, x 2304-2704; above the tunnel it is the roof
 y224-288    ............################....................   the roof block, x 2304-2560
-y288-320    ................P.G.............................   the tunnel (32 px high): puffball P (x 2375), guard G (body 2400-2420)
+y288-320    ................P.G.............................   the tunnel (32 px high as built, 48 since D167): puffball P (x 2375), guard G (body 2400-2420)
 y272-320    ...........................................X....   the room exit on the floor (x 2800; the checkpoint until #349)
 y304        ....@..l........................................   entrance 2208, lever 2256
 y320        ================================================   floor; end walls at x 2112 and 2864
@@ -1721,7 +1721,7 @@ y320        ================================================   floor; end walls 
 | Lever | `Trigger` `Bridge` (id 63) | 2240 | 304 | 16 x 16 | none (legacy name link) | pulled with Up, only on the floor; reach x 2230.5-2265.5 (x 2256 before D126, which keeps the hand-operated lever 32 px from the ladder at x 2288; x 2224 before #500, D110) |
 | Ladder | `Ladder` `Bridge` (id 64) | 2288 | 96 | 16 x 112 | `dropDistance` 112 | starts raised, foot 112 px above the floor; lowered y 208-320; leads to the roof |
 | Slab (roof) | collision (id 73) | 2304 | 208 | 400 x 16 | plain collision, one piece | the roof route: up from the ladder, 112 px above the floor, over the tunnel, ends at x 2704 |
-| Roof block | collision (id 78) | 2304 | 224 | 256 x 64 | plain collision | closes the tunnel from above: ceiling y 288, so the opening is 32 px high (x 2304-2560): no hop over the guard, no stomp |
+| Roof block | collision (id 78) | 2304 | 224 | 256 x 64 (256 x 48 since D167) | plain collision | closes the tunnel from above: as built the ceiling is y 288 and the opening 32 px high, since D167 the opening is 48 px (x 2304-2560): no hop over the guard, no stomp |
 | Puffball | `Puffball` (id 77) | 2375 | 304 | 16 x 16 | `period` 4, `cloud` 1, `phase` 2.52 (2.2 before #500, D110) | the second threat: swell 0.8 s then a 1 s cloud every 4 s (calm 2.2 s); cloud x 2373-2393, y 298-318, over every place from which the sword reaches the guard |
 | Guard | `RedMob` (id 69) | 2394 | 288 | 48 x 32 | `offNeg` 0, `offPos` 0 | in the tunnel on the floor; never moves; faces left; strikes only within 6 px of its body (x 2400-2420); the sword reaches it from a gap of up to 22 px (D166; 17 before) |
 | Refill | `FireballRefill` (id 76) | 2640 | 192 | 16 x 16 | none | one charge (D27) on the roof's far part; not a coin |
