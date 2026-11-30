@@ -20,6 +20,11 @@ rules (for example lives) are history, not requirements.
 trap card template, the visibility audit of every trap and one card per trap. This document stays the evidence of
 the original and the history of the forest set.
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** the shared trap warning goes from 0.8 s to 0.4 s, 0.8 s with the longer-warnings assist.
+The values quoted below describe the current build.
+
 ## Sources and how to read this document
 
 - **Screenshots (S1-S15):** 15 DOSBox stills supplied by the author, stored in

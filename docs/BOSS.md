@@ -5,6 +5,12 @@ test version by author decision. Remaining release acceptance checks are deferre
 until the planned gameplay mechanics have been added and are tracked only in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md). Deferral does not mean those checks passed.
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** the special warnings go from rocks 1.0 s, roots 0.7 s and blow 0.9 s to 0.5 s, 0.35 s and
+0.45 s; today's values become the assist (multiplier 2 instead of 1.5). The values below describe the current build.
+The orange counter warning (1.15 s) is not a `TrapWarnings` value and does not change.
+
 Current MVP order: `forest-1` (seven rooms: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-2`
 is the **last** level. After the boss's death, automatic exit and the healer guide dialogue, the
 ending returns to the menu and clears progress; the campaign no longer wraps. The intended

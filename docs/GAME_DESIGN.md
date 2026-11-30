@@ -707,6 +707,11 @@ wolf, the Bat, the RedMob and the YellowMob; the mosquito swarm and the boss lea
 
 ### Beetle card (built, [D100](DECISIONS.md#d100-the-forest-beetle-a-kamikaze-that-hears-commits-and-bursts-monsters-notice-in-body-language-and-are-met-in-play-327-240-398), [#327](https://github.com/jlogicgames/edgard_in_kimeria/issues/327))
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** the wind-up goes from 0.8 s to 0.4 s, 0.8 s with the assist. The card below describes the
+current build.
+
 A kamikaze, after the Broforce suicide mook: it never bites, it hears the hero, runs up, commits and bursts where it
 stands. It is the template for the flying beetle ([#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330))
 and for the notice beat of every monster that reacts to the hero ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)). Like
@@ -743,6 +748,11 @@ past the tunnel (it crawled at the sound tree's foot in `forest-1-tree` until th
 the exit ledge of `forest-fissure` ([ROOM_CARDS.md](ROOM_CARDS.md#forest-fissure), approved by the author 2026-11-18).
 
 ### Spider card (built, [D102](DECISIONS.md#d102-the-forest-spider-it-hears-notices-and-pounces-at-where-the-hero-stood-make-it-miss-then-strike-328-240-398), [#328](https://github.com/jlogicgames/edgard_in_kimeria/issues/328); climbing and the silk drop, [D103](DECISIONS.md#d103-the-forest-spider-climbs-and-drops-a-route-of-floors-walls-and-a-silk-thread-two-strikes-one-tell-483-328), [#483](https://github.com/jlogicgames/edgard_in_kimeria/issues/483))
+
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** the bite wind-up goes from 0.5 s to 0.25 s, 0.5 s with the assist. The card below describes
+the current build.
 
 The beetle teaches "never melee it, get clear"; the spider teaches the opposite. It pounces at the spot where the hero stood,
 from further than the sword reaches, then lies flat and harmless while it recovers: make it miss, then strike, or meet its
@@ -793,6 +803,11 @@ floor). The climb and the drop are develops of the one element `spider` (D103).
 
 ### Snail card (built, [D106](DECISIONS.md#d106-the-forest-snail-it-looks-ahead-holds-a-line-and-spits-a-slow-gob-cross-its-ground-in-the-reload-329-240-398), [#329](https://github.com/jlogicgames/edgard_in_kimeria/issues/329))
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** the wind-up goes from 0.8 s to 0.4 s, 0.8 s with the assist. The card below describes the
+current build.
+
 The beetle says "get clear", the spider says "make it miss, then strike". The snail is the first monster that hurts from a
 distance and the first that only looks ahead. It holds a stretch of open floor with a slow spit, and its question is new: **when
 do you cross?** Wait behind cover for its shot, jump or cut the gob, and walk in during its long reload; or come from behind
@@ -833,6 +848,11 @@ Code: `entity/enemy/Snail.java`, `entity/enemy/Breakable.java`; tests: `SnailTes
 `AllocationBudgetTest.snailThroughTheRealLevel`. Placement: with the spider rooms' rework under D105 ([#499](https://github.com/jlogicgames/edgard_in_kimeria/issues/499)).
 
 ### Wolf card (built, [D115](DECISIONS.md#d115-the-forest-wolf-it-sees-far-outruns-the-hero-and-lunges-along-a-line-jump-it-then-strike-331-240-398), [#331](https://github.com/jlogicgames/edgard_in_kimeria/issues/331))
+
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** the bite wind-up goes from 0.5 s to 0.25 s, 0.5 s with the assist. Timings and distances
+derived from the wind-up are re-measured with it. The card below describes the current build.
 
 The beetle says "get clear", the spider "make it miss, then strike", the snail "cross in the reload". Every one of them loses a
 foot race, so walking away always answers them. **The wolf is the first monster you cannot outrun**, and the author asked for it
@@ -910,6 +930,11 @@ lunge stopping at a gap and at a wall, every weapon in every state, both same-fr
 
 ### Wolf develop card (built, [D158](DECISIONS.md#d158-the-forest-wolf-answers-the-heros-habits-and-leaps-on-a-route-525-amends-d115-d4-2026-11-28), [#525](https://github.com/jlogicgames/edgard_in_kimeria/issues/525))
 
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** the bite wind-up is halved, but the tells of this card (read 0.25 s, jump bite 0.25 s, jump
+back 0.10 s) stay unchanged. The card below describes the current build.
+
 The wolf lost to one habit: jump over it and come down on it. The develop gives it one deterministic answer per habit, never a roll
 (D7). Approved by the author 2026-11-28. Hero numbers from the code (D166): jump 335.4 px/s under 758.5 px/s², 0.88 s in the air,
 apex 77 px, feet more than 24 px up from 0.08 s to 0.80 s; run 129 px/s with full steering in the air; sword live 0.7 s, 22 px past
@@ -973,6 +998,11 @@ not part of the verdict; on desktop it was checked only by the agent's scripted 
 `AllocationBudgetTest`, `check_contrast.py` (the wolf along its legs, its leap and fall off the floor).
 
 ### Flying beetle card (built, [D145](DECISIONS.md#d145-the-forest-flying-beetle-it-hovers-hears-draws-its-dive-and-bursts-on-the-spot-where-the-hero-stood-330-240-398), [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330))
+
+**Pending change ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617),
+[D170](DECISIONS.md#d170-trap-and-monster-warnings-are-halved-todays-values-become-the-assist-617-2026-11-30-amends-d7-d11-d102-d115-d157);
+decided, not yet built):** the wind-up goes from 0.8 s to 0.4 s, 0.8 s with the assist. Times derived from it are
+re-measured with it. The card below describes the current build.
 
 The ground beetle says "get clear of where it **is**". The flying beetle says "get clear of where it **will be**": the first
 monster that brings its blast down from the air. It hovers over the floor, hears the hero below, hangs still while it draws
