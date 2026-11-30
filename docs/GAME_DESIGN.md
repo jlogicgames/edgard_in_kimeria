@@ -638,7 +638,7 @@ Requests, not accepted rules.
   notices the player as in Broforce. This follows the warning rule of D7 and relates to
   [#138](https://github.com/jlogicgames/edgard_in_kimeria/issues/138) (bosses) and
   [#104](https://github.com/jlogicgames/edgard_in_kimeria/issues/104) (forest mechanic with an
-  enemy or hazard).
+  enemy or hazard). **Done** (D171, D173, 2026-11-30).
 
 ## Forest monster ideas (author requests, 2026-11-13)
 
@@ -1097,7 +1097,7 @@ re-tune (2026-11-28, #645). Card, sketch and measured times:
 
 ### Mob card: the RedMob and the YellowMob (built, [D173](DECISIONS.md#d173-walking-monsters-are-their-own-warning-the-forest-mobs-walk-their-ground-and-notice-the-hero-240-2026-11-30-amends-d58-d100), [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240))
 
-Approved by the author and built, 2026-11-30. Automated tests only: not yet checked in the running game ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)).
+Approved by the author, built and checked by the author in the running game, 2026-11-30.
 
 Before this card both mobs stood idle until the hero entered their range, then ran at him at once. Now **a calm mob lives on
 its ground like a person: it walks, stands, looks back, walks again**. Seeing the hero it **notices him in its own body
@@ -1138,8 +1138,8 @@ Standing on the middle of the log is no longer a death: the walking mob is under
 Code: `entity/enemy/WalkingMob.java` (the walk, the notice, the chase and the alert), `RedMob.java`, `YellowMob.java`; the
 notice frames are in `art/objects/enemy/red-mob.grid` and `yellow-mob.grid` (sheet cells (0, 3) and (1, 3)). Tests:
 `MobWalkTest`, `RedMobWhipSoundTest`, `EnemyWindupAssistTest`, `Forest1MobTest`,
-`AllocationBudgetTest.walkingMobsThroughTheRealLevel` (2.5 B/frame measured, ceiling 8). The new frames and the four sounds
-need the author's eye and ear in the running game.
+`AllocationBudgetTest.walkingMobsThroughTheRealLevel` (2.5 B/frame measured, ceiling 8). The author accepted the new frames
+and sounds with that check.
 
 ## Rooms, dangers and skill development
 

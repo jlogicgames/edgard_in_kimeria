@@ -397,6 +397,9 @@ earlier in the level. Times are the zero-charge mastered routes of the room test
 | `forest-1-hive` | hanging-hive@6440, hanging-hive@6604, spider@6752 | 8.85 s | 2.95 | a ledge `Spider` (id 183, x 6736, y 192, `offNeg` 0, `offPos` 1); its reach x 6697-6823 stays 9 px short of the exit, the strip x 6624-6697 is the bait place |
 | `forest-1-tree` | none: a `reward` room | 4.95 s (fast line) | - | the beetle (id 147) left; nothing lethal; the level still ends on the crown (D80) |
 
+- Since D173 (2026-11-30) the mobs walk their ground and notice the hero before they run. The RedMob of `forest-1-mob` has the
+  property `rhythm` 9, which keeps the room's 5.23 s route (the table above keeps the times of #500;
+  current ones: [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-mob)).
 - First meetings pinned in `FirstMeetingPocketTest`: `forest1MobTheRedMob` (x 3716, behind the log, acting `RUN`),
   `forest1DeadfallTheDeadfall` (x 5120 on the vine, acting `SWING`), `forest1TrapsTheEscalator` (x 240; renamed `forest1EscalatorsTheEscalator` by batch 3; the falling platforms
   beside it no longer count, D107), `forest1BrambleTheBramble` (x 6170, now beat 3 with a 5.42 s retry) and
