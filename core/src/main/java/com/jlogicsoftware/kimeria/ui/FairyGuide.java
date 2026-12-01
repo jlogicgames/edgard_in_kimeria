@@ -86,6 +86,7 @@ public final class FairyGuide {
     private final Array<Entity> cue = new Array<>(false, PASSIVE_CAPACITY);
     private final Vector2 edge = new Vector2();
     private Supplier<Rectangle> viewSource;
+    private Solids solids;
     private float changedLeft, cueLeft;
     private boolean cueSizing;
     /** The off-screen mechanism she is flying to the edge for, or null; how long she has twinkled at it and how long the hop has lasted (D87 update (#434)). */
@@ -114,6 +115,12 @@ public final class FairyGuide {
         for (int i = 0; i < MARKS; i++) marks[i] = new SoftGlowFx(SoftGlowFx.FAIRY_TARGET, SELF_SEED + 1 + i);
         for (int i = 0; i < GLINT_FRAMES; i++) glint[i] = assets.region(GLINT_SHEET, i * GLINT_SIZE, 0, GLINT_SIZE, GLINT_SIZE);
     }
+
+    /** Whether solid ground or a wall covers the square of half side {@code half} centred on (x, y); the level answers it for the current room. */
+    public interface Solids { boolean blocked(float x, float y, float half); }
+
+    /** Lets her keep clear of walls beside the hero (#728); without it she ignores the walls. */
+    public void setSolids(Solids solids) { this.solids = solids; }
 
     /** The camera's visible world rect (top left, Y down); without it, or with an empty one, no mechanism counts as off screen. */
     public void setView(Supplier<Rectangle> view) { viewSource = view; }
@@ -359,8 +366,11 @@ public final class FairyGuide {
     private void setMode(Mode next) { mode = next; modeTime = 0; }
 
     private void idlePoint(Player hero) {
-        goalX = hero.centerX() + (hero.facingRight ? -IDLE_SIDE : IDLE_SIDE);
+        float side = hero.facingRight ? -IDLE_SIDE : IDLE_SIDE;
         goalY = hero.getY() + IDLE_DROP + BOB * MathUtils.sin(MathUtils.PI2 * time / BOB_PERIOD);
+        goalX = hero.centerX() + side;
+        // A wall on her side (the hero at a room's start, close to its wall, turned towards the room): she keeps to his other shoulder (#728).
+        if (solids != null && solids.blocked(goalX, goalY, FRAME / 2f) && !solids.blocked(hero.centerX() - side, goalY, FRAME / 2f)) goalX = hero.centerX() - side;
     }
 
     /** Beside the target on the side away from the hero, the wand tip just off its upper corner. */
