@@ -15,6 +15,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -27,6 +28,7 @@ class KimeriaGameLongFrameTest {
     /** The hero's box: its body centre and its feet, from the top left corner. */
     private static final float BODY_CENTRE_X = HeroBody.CENTRE, FEET = 48f;
     private static final float SETTLE_SECONDS = 1.5f, RIDE_SECONDS = 1f, TOLERANCE = 3f;
+    private static final int BOARD_FRAMES = 60 * 3;
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private KimeriaGame game;
@@ -47,13 +49,13 @@ class KimeriaGameLongFrameTest {
     void aLongFrameLeavesTheRiderOnTheLift(String room, float seconds) throws Exception {
         enter(room);
         Escalator lift = liftInRoom();
-        level.player.position.set(lift.getX() + lift.getWidth() / 2f - BODY_CENTRE_X, lift.getY() - FEET);
-        level.player.velocity.setZero();
+        standOn(lift);
         run(SETTLE_SECONDS);
-        Rectangle track = Escalator.travel(lift.getX(), lift.getY(), lift.getWidth(), lift.getHeight(), lift.isVertical,
-            lift.isVertical ? 4 : 0, lift.isVertical ? 0 : 2);
+        Rectangle track = track(lift);
         lift.performAction();
+        board(lift);
         run(RIDE_SECONDS);
+        assertSame(lift, level.player.currentEscalator(), "he rides the lift");
         float across = level.player.position.x - lift.getX(), x = lift.getX(), y = lift.getY();
 
         frame(seconds);
@@ -68,6 +70,36 @@ class KimeriaGameLongFrameTest {
         assertTrue(lift.getX() >= track.x - slack && lift.getX() + lift.getWidth() <= track.x + track.width + slack
             && lift.getY() >= track.y - slack && lift.getY() + lift.getHeight() <= track.y + track.height + slack,
             "the lift left its track " + track + ": " + lift.getX() + ", " + lift.getY());
+    }
+
+    /** The lift's whole authored travel, from its own range (the rooms differ: the stone room's platform goes 3.5 tiles). */
+    private static Rectangle track(Escalator lift) throws Exception {
+        float neg = range(lift, "rangeNeg"), pos = range(lift, "rangePos");
+        return lift.isVertical ? new Rectangle(lift.getX(), neg, lift.getWidth(), pos - neg + lift.getHeight())
+            : new Rectangle(neg, lift.getY(), pos - neg + lift.getWidth(), lift.getHeight());
+    }
+
+    private static float range(Escalator lift, String name) throws Exception {
+        Field field = Escalator.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.getFloat(lift);
+    }
+
+    private void standOn(Escalator lift) {
+        level.player.position.set(lift.getX() + lift.getWidth() / 2f - BODY_CENTRE_X, lift.getY() - FEET);
+        level.player.velocity.setZero();
+    }
+
+    /**
+     * Stands the hero on the started lift until it carries him. The stone room's platform parks flush in the near floor (#741), and
+     * there the floor, not the lift, holds him ({@code StoneLessonTest}): he boards it once it is out over the chasm, as a player does.
+     */
+    private void board(Escalator lift) throws Exception {
+        for (int i = 0; level.player.currentEscalator() != lift; i++) {
+            assertTrue(i < BOARD_FRAMES, "the started lift never carried him: lift at " + lift.getX() + ", " + lift.getY());
+            standOn(lift);
+            frame(FRAME);
+        }
     }
 
     private void enter(String room) throws Exception {
