@@ -2232,6 +2232,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Idle:** frame centre beside his face, 26 px behind him (14 before the 40 px hero, D168; on the side away from where he faces), 16 px under his box
   top, with a 1.5 px bob over 1.6 s. World Y grows down, so that is level with his face, never above his head where
   the label is anchored. She follows with exponential smoothing (rate 10 /s).
+  Where a solid block (a wall) covers that side (the hero at a room's start close to its wall, turned to the room: `forest-1-escalators`
+  and `forest-1-traps` put her into theirs), she keeps to his other shoulder (`FairyGuide.Solids`, `FairyClearanceTest`, [#728](https://github.com/jlogicgames/edgard_in_kimeria/issues/728)).
 - **Selected target** (`Player.interactionFeedbackTarget()` is non-null: Up held, Down not, a target eligible):
   - **On the frame of selection,** before she moves, an aqua glow is drawn additively behind the target at full
     strength (the target box grown by 6 px, a nine-slice of `fairy-glow.png`). Four fairy-dust glints are drawn on top

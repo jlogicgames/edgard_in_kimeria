@@ -770,6 +770,17 @@ public class Level implements WorldObject {
         portal.placeLevelEnd(x, floor - VICTORY_PORTAL_HEIGHT, VICTORY_PORTAL_WIDTH, VICTORY_PORTAL_HEIGHT);
     }
 
+    /** True when a solid block of the room (not a one-way platform, not quicksand) overlaps the square of half side {@code half} round (x, y): the fairy's wall clearance (#728). Index loop, no allocation. */
+    private boolean solidWithin(float x, float y, float half) {
+        for (int i = 0; i < collisionBlocks.size(); i++) {
+            CollisionBlock block = collisionBlocks.get(i);
+            if (!block.isActive() || block.isPlatform() || block.isQuickSand()) continue;
+            if (block.getX() < x + half && block.getX() + block.getWidth() > x - half
+                && block.getY() < y + half && block.getY() + block.getHeight() > y - half) return true;
+        }
+        return false;
+    }
+
     /** The top of the highest solid block under the span {@code x} to {@code x + width} at or below {@code from} (larger Y is lower); {@code from} if there is none. */
     private float floorBelow(float x, float width, float from) {
         float floor = Float.MAX_VALUE;
@@ -874,6 +885,7 @@ public class Level implements WorldObject {
         fairy = new FairyGuide(assets);
         ParticleTextures.prepare(); // the shared particle textures, once at load, never on the first frame that draws one (#483)
         fairy.setView(visibleWorldRect);
+        fairy.setSolids(this::solidWithin);
         this.visibleWorldRect = visibleWorldRect;
         this.player = player;
         this.name = levelName;
