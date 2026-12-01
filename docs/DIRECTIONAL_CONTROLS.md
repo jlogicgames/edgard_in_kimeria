@@ -52,6 +52,11 @@ again. Interaction never happens on a ladder.
 press only when it is more than about 60 degrees from horizontal (tan 60 = 1.732), so a diagonal climb or a run with a
 little lean never picks anything up. The touch Action button always shows the sword pictogram (D138).
 
+**Leaving a ladder with a stick** ([D179](DECISIONS.md#d179-on-a-ladder-an-analog-stick-lets-go-only-when-it-points-sideways-750-2026-12-01-amends-d28)).
+On a ladder the touch stick and the gamepad stick let go only when past the horizontal dead zone and within 30 degrees of
+horizontal. A steeper lean keeps the grip, without moving or turning the hero. The touch angle follows the finger, also past
+the stick's rim. Keyboard and D-pad Left/Right let go as they always did.
+
 **Ladder overlap.** A stone or torch lying in a ladder's reach: a fresh Up picks it up first, the next fresh Up
 climbs. Down while carrying puts the object down on the floor; at a ladder top Down descends with the object (the
 ladder wins).
@@ -330,7 +335,7 @@ Rules and rationale: [D28](DECISIONS.md#d28-vertical-ladders). Implemented 2026-
 | Grounded on the upper span or at the bottom | Up takes hold; Down does nothing | Sword as usual | As usual | As usual |
 | Grounded on an intermediate platform at least one third down the ladder | Up or Down takes hold (climb); hint shows separate `Up: Climb` and `Down: Climb down` lines | Sword as usual | As usual | As usual |
 | On the top surface | Down takes hold (descend); Up does nothing | Sword as usual | As usual | As usual |
-| Attached | Up/Down climb at 70 px/s; Left/Right releases the ladder and moves normally; both ends step off | Does not swing; no pick up/put down | Throws a held object or spends a fireball; keeps the grip | Lets go with a 0.7× hop |
+| Attached | Up/Down climb at 70 px/s; Left/Right (a stick only within 30 degrees of horizontal, D179) releases the ladder and moves normally; both ends step off | Does not swing; no pick up/put down | Throws a held object or spends a fireball; keeps the grip | Lets go with a 0.7× hop |
 | Fresh Up/Down, anywhere off a ladder | An interaction (D126): Up picks up or uses, Down places a held object; a spent press does not climb | Sword as usual | As usual | As usual |
 
 The direction pressed for an interaction stays spent until it is released, so one press can
@@ -353,6 +358,6 @@ controller, a physical multitouch phone (**Cancelled, D61**), and novice compreh
 the moving sprite, so reaching its top leaves Edgard standing there. A grounded midpoint
 platform at least one third down the ladder accepts both vertical directions and shows separate `Up: Climb` and `Down: Climb down`
 lines; the upper span and bottom accept Up, while the top surface accepts Down. Left/Right
-releases the ladder, and the climbing animation advances only during vertical movement.
+(for a stick, D179) releases the ladder, and the climbing animation advances only during vertical movement.
 These follow-up changes were not exercised by
 the automated or physical-device checks recorded above.

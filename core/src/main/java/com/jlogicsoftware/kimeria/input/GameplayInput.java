@@ -13,9 +13,14 @@ public final class GameplayInput {
     private final boolean[] downWasHeld = {true, true, true};
     private final boolean[] actions = new boolean[DEVICES], ranges = new boolean[DEVICES]; // reused: no per-frame allocation
     private final boolean[] ups = new boolean[DEVICES], downs = new boolean[DEVICES];
+    /** tan 30 degrees: an analog stick within this of horizontal points sideways (D179). */
+    private static final float SIDEWAYS_TAN = 0.577f;
     private boolean layout;
     private Device device = Device.KEYBOARD;
     private boolean up, down, actionHeld, rangedHeld, action, ranged, upPress, downPress, nonTouchMove;
+
+    /** True when an analog stick at (x, y) points clearly sideways: the only way a stick lets go of a ladder (D179). */
+    public static boolean pointsSideways(float x, float y) { return Math.abs(y) <= SIDEWAYS_TAN * Math.abs(x); }
 
     public void reset() {
         java.util.Arrays.fill(actionWasHeld, true);

@@ -220,6 +220,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private float ladderRegrabTimer = 0f;
     /** Up/Down that joined an Action press belongs to that action until released: it cannot grab or climb a ladder. */
     private boolean spentUp, spentDown;
+    /** A side key, the D-pad or a clearly sideways stick this frame: what lets go of a ladder (D179). */
+    private boolean sidewaysPush;
 
     public float horizontalMovement = 0f;
     private final JumpBuffer jumpBuffer = new JumpBuffer();
@@ -475,7 +477,10 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (!game.isGameStarted()) return;
         boolean wasOnLadder = ladder != null;
         // A queued jump goes first: it lets go with a hop and the held direction then drives it away.
-        if (ladder != null && horizontalMovement != 0 && !jumpBuffer.pending()) releaseLadder();
+        if (ladder != null && !jumpBuffer.pending()) {
+            if (sidewaysPush && horizontalMovement != 0) releaseLadder();
+            else horizontalMovement = 0; // a lean that keeps the grip neither moves nor turns the hero (D179)
+        }
         updateLadderCooldown(dt);
         tryGrabLadder();
 
@@ -683,6 +688,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             if (left || padX < 0) horizontalMovement -= 1;
             if (right || padX > 0) horizontalMovement += 1;
         }
+        sidewaysPush = left || right || gamepad.sideways() + touch.sideways() != 0;
 
         jumpBuffer.update(Gdx.graphics.getDeltaTime(), keys.jumpHeld(), gamepad.jumpHeld(), touch.jumpHeld());
 

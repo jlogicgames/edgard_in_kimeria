@@ -41,6 +41,8 @@ public class GamepadInput {
     private boolean anyButtonEdge;
 
     private float horizontal;
+    /** {@link #horizontal} from the D-pad, or from a stick that points clearly sideways, else 0: what lets go of a ladder (D179). */
+    private float sideways;
     private boolean gameplayUp, gameplayDown, actionHeld, shootHeld;
     private boolean jumpHeld;
     // A also confirms menu buttons; a press that a menu consumed must not
@@ -139,10 +141,13 @@ public class GamepadInput {
         if (leftHanded) {
             float moveX = c == null ? 0f : safeAxis(c, m.axisRightX);
             horizontal = Math.abs(moveX) > AXIS_DEADZONE ? Math.signum(moveX) : 0f;
+            sideways = GameplayInput.pointsSideways(moveX, moveY) ? horizontal : 0f;
         } else {
             horizontal = (dpadLeft ? -1f : 0f) + (dpadRight ? 1f : 0f);
+            sideways = horizontal;
             if (horizontal == 0f && Math.abs(axisX) > AXIS_DEADZONE) {
                 horizontal = Math.signum(axisX);
+                sideways = GameplayInput.pointsSideways(axisX, axisY) ? horizontal : 0f;
             }
         }
         if (!jumpButton) jumpSuppressed = false;
@@ -203,6 +208,11 @@ public class GamepadInput {
 
     public float horizontal() {
         return horizontal;
+    }
+
+    /** -1, 0 or 1: the horizontal of the D-pad or of a clearly sideways stick, which also lets go of a ladder (D179). */
+    public float sideways() {
+        return sideways;
     }
 
     public boolean jumpHeld() {
