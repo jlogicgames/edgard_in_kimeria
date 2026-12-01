@@ -127,6 +127,7 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `Trigger` | mechanism | An invisible switch area for mechanisms; it never hurts. |
 | `Actionable` | mechanism | Levers, walls and other linked mechanisms; solid, never lethal. |
 | `Ladder` | mechanism | Climbable support. |
+| `BossLift` | mechanism | The forest boss's floating earth platforms (D174): one-way supports the boss lifts 32 px and lets down; never lethal. |
 | `Escalator` | mechanism | Moving platform; solid, never lethal. Straw top; running, straw chevrons move along its dark belt and the hub's blade turns, stopped it is plain steel (`art/objects/escalator.grid`, #236). |
 | `Decor` | scenery | Scenery, including the static look-alike mushrooms (#299); no hitbox. |
 | `HangingVine` | scenery | The harmless vine that sways when a stone lands; no hitbox (not `ThornVine`). |

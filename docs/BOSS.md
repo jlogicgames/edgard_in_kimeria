@@ -12,38 +12,37 @@ order is `forest-0` → `forest-1` → `forest-2` (boss) ([D32](DECISIONS.md#d32
 Historical wrap references in the validation notes below describe earlier builds.
 
 `forest-boss` is the authored third forest room (448 × 368, entrance 2640,256, hero feet on the 304 floor line (#572; raised from 320 by D144); the room was moved +448 px by #261/D59, nothing inside it changed).
-The author-owned Boss object is at (2912,288); the `SpawnPoints` group offset (-16) loads it at y 272, so the
-boss's feet are on y=304 from the first frame; its render frame is 48 × 32 regardless of the map marker's 32 × 32.
-No authored map geometry was replaced for this implementation. Boss.png was redrawn on 2026-11-21 (#236) as a hand-typed
-grid, `art/objects/enemy/boss.grid`, exported by `tools/enemy_sprites.py`, with the same layout, frame counts, timing and
-boxes; `tools/test_enemy_sprites.py` measures each frame against the boxes (D10).
+The author-owned Boss object is at (2912,288); the `SpawnPoints` group offset (-16) loads it at y 272, and the boss's
+96 × 96 frame stands with its body centred on the marker and its feet on y=304 from the first frame. Since 2026-12-01 the boss
+is an ancient treant ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157),
+#699), seeded once by `tools/treant_seed.py` from colingx's Root Imp (the author's local copy; no pack file in the repository)
+into the hand-editable grid `art/objects/enemy/boss.grid`, exported by `tools/enemy_sprites.py`;
+`tools/test_enemy_sprites.py` measures each frame against the boxes (D10). The four platforms of the room are `BossLift`
+objects (below).
 
 ## Sheet inspection
 
-Boss.png is 192 × 320: four 48 × 32 frames per row, indexed from zero below.
-The author's **7th row** is row 6 here (normal); **3rd row** is row 2 (counter).
+Boss.png is 768 × 960: eight 96 × 96 frames per row, indexed from zero below.
 
 | Row | Art | Use |
 | --- | --- | --- |
-| 0 | Empty since the 2026-11-21 redraw (was an unused walk without the axe) | Never sampled |
-| 1 | Walking, the axe upright in the back fist | Ground pursuit, 0.1 s/frame |
-| 2 | Overhead: the axe straight up over the horns, then hanging down his back (eyes white), the chop starting with the axe coming over his head, the chop landed low in front | Counter: columns 0–1 warning, 2–3 strike, 3 recovery |
-| 3 | Recoil alternating with its white silhouette | Interruption reaction, 0.05 s/frame |
-| 4 | Stagger, knees, face down, ash | Death, 0.2 s/frame |
-| 5 | Standing, the axe upright in the back fist | Idle and ordinary recovery |
-| 6 | Low and level: the axe drawn back to the hip, then behind the heel in a crouch (eyes stay red), the sweep at the knees, the blade in the ground | Normal melee, approximately 0.1556 s/frame |
-| 7 | Sitting on the ground, one knee up, the axe standing beside him, the eyes smouldering | Initial state, 0.2 s/frame |
-| 8–9 | Empty | Never sampled |
+| 0 | The husk standing, one eye hollow smouldering dark, then lighter (4 cells, 3 drawn) | Throne, 0.2 s/frame |
+| 1 | Walk (8) | Ground pursuit, 0.1 s/frame |
+| 2 | Idle, the core breathing (8) | Idle and ordinary recovery |
+| 3 | Crouched low twice, the low swing with its flat trail at the knees, the follow-through | Normal sweep, about 0.1556 s/frame |
+| 4 | The arm drawn back twice (the eyes white; the game tints them orange), the crescent's upper part, the full crescent | Counter: columns 0–1 warning, 2–3 strike, 3 recovery |
+| 5 | Recoil (the core reddens) alternating with its white silhouette | Interruption reaction, 0.05 s/frame |
+| 6 | The glow going out, the husk standing (6) | Death, 0.133 s/frame |
+| 7 | Rocks: two stamps (0–1); roots: the arm twigs into the soil (2–3); blow: the core flaring to white (4–6) | The specials |
+| 8 | Rearing up, the arm twigs raised (6) | The platform lift |
+| 9 | Empty, kept for #713's summon (three frames) | Never sampled yet |
 
-There is no separate getting-up animation, dedicated counter charge, or aftermath pose.
 Wake switches throne → walk; that is the boss's whole notice, with no separate beat
 ([D173](DECISIONS.md#d173-walking-monsters-are-their-own-warning-the-forest-mobs-walk-their-ground-and-notice-the-hero-240-2026-11-30-amends-d58-d100)). After the recoil/white reaction and the existing bounce cue,
-the counter shows both preparation poses from row 2 (0.575 s each, 0.8625 s with the assist), then both strike poses
-(approximately 0.0667 s each), then holds its extended-axe final pose during recovery (0.3 s). Orange colour
+the counter shows both preparation poses (0.575 s each, 0.8625 s with the assist), then both strike poses
+(approximately 0.0667 s each), then holds the full crescent during recovery (0.3 s). Orange colour
 remains throughout this uninterruptible sequence; the warning pulses. Normal attacks keep
-row 6 and ordinary recovery returns to row 5. The two attack sequences never share frames.
-The special attacks (below) each hold one of these frames: row 2 column 0 (rocks), row 6 column 3 (roots) and row 6
-column 1 (blow).
+row 3 and ordinary recovery returns to row 2. The two attack sequences never share frames.
 
 ## Balance values
 
@@ -54,15 +53,17 @@ column 1 (blow).
 | Consumed elixir sword damage / hits required | 10 / 2 distinct swings |
 | Fireball damage with or without elixir / hits required | 2 / 6 landed fireballs |
 | Pursuit speed | 65 px/s; the player runs at 129 px/s (D166) |
+| Size (D174) | 96 × 96 frames; the figure 45 × 77 px with its antlers; the body 24 × 46 |
 | Wake threshold | 160 px horizontal body-centre distance, with vertical body overlap |
 | Normal duration | approximately 0.6222 s (0.7778 s with the assist, [D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)) |
 | Hero's swing ([D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)) | 0.5 s; the blade hurts from 0.2 s |
 | Normal wind-up / damaging / recovery art | 0–0.3111 / 0.3111–0.4667 / 0.4667–0.6222 s; with the assist 0–0.4667 / 0.4667–0.6222 / 0.6222–0.7778 s (each wind-up pose half of it) |
 | Recovery before pursuit | 0.3 s |
 | Special attack ready (D157) | 3.0 s after the wake and after the last special ended |
-| Choice of the special | rocks: hero on a platform or more than 160 px away; blow: at most 48 px; roots: between |
+| Choice of the special | the lift first, when ready and the hero is on the floor (D174); else rocks: hero on a platform or more than 160 px away; blow: at most 56 px; roots: between; none while the hero is in the air or swinging |
+| Platform lift (D174) | ready 10 s after the wake and after the platforms are back down; wind-up 0.6 s (1.2 s with the assist); rise 32 px in 0.5 s, hold 6 s, descent 0.5 s |
 | Poise (a hit lands once, no interruption) | sweep 0.1556-0.4667 s (0.2333-0.6222 s with the assist); every special, wind-up included |
-| Special warnings (`TrapWarnings`, twice as long with the assist, [D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)) | rocks 0.5 s each; roots 0.35 s; blow 0.45 s |
+| Special warnings (`TrapWarnings`, twice as long with the assist, [D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169)) | rocks 0.5 s each; roots 0.35 s; blow 0.45 s; lift 0.6 s |
 | After interruption: recoil → warning → counter → recovery | 0.2 → 1.15 (1.725 with the assist) → 0.1333 → 0.3 s |
 | Counter escape allowance | 1.35 s from interruption before damage starts; 1.925 s with the assist |
 | Death presentation | 0.8 s, then automatic exit at 129 px/s (D166) |
@@ -78,15 +79,15 @@ The author has played the full route by hand and accepted it for the test versio
 (2026-10-20), but no fight time was recorded, so the earlier target acceptance rests
 on that judgment, not on a measurement. The 10x rule multiplies damage, not fight duration.
 
-Boxes below are in the right-facing 48 × 32 sprite, mirrored around the body centre:
+Boxes below are in the right-facing 96 × 96 sprite, mirrored around the body centre (D174):
 
 | Box | x, y, width, height |
 | --- | --- |
-| Generous sword/stomp/terrain body | 7, 4, 18, 28 |
-| Normal lower axe sweep | 24, 22, 16, 8 |
-| Counter axe sweep | 24, 12, 16, 15 |
+| Sword/stomp/terrain body (the trunk; the antlers and arm twigs lie outside) | 25, 50, 24, 46 |
+| Normal sweep: the flat trail at the knees, 15 px past the body | 48, 84, 17, 10 |
+| Counter: the tall crescent, 28 px past the body and over the head | 25, 37, 52, 59 |
 
-The boss starts a normal attack when its future axe box overlaps the hero. Facing and
+The boss starts a normal attack when its future sweep box overlaps the hero. Facing and
 position stay locked through normal attack, recoil, warning and counter; there is no
 tracking lunge. Retreating and jumping are both available after sword recovery. A hit that
 interrupts leaves at most 0.3 s of the hero's swing (the blade is out only from 0.2 s of its
@@ -104,8 +105,8 @@ is a separate state and remains protected until it finishes, avoiding recursive 
 
 Since [D169](DECISIONS.md#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168)
 the sword touches the boss only after its wind-up, so the hero presses 0.2 s ahead of the hit. To interrupt a sweep he must
-press about 0.05 s or more before it begins (from a little farther than the axe reaches, while the boss still walks); pressed in
-its first 0.11 s the hit lands in the poise and the axe still comes; pressed later, the axe lands while the blade is still
+press about 0.05 s or more before it begins (from a little farther than the sweep reaches, while the boss still walks); pressed in
+its first 0.11 s the hit lands in the poise and the sweep still comes; pressed later, the sweep lands while the blade is still
 winding up. With the assist
 ([D171](DECISIONS.md#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170)) the same
 limits are about 0.03 s and 0.27 s after the sweep begins. A swing still winding up when a protection ends has touched
@@ -116,7 +117,7 @@ each fireball removes exactly 2 energy, including with the elixir active. Six la
 fireballs defeat a full-energy boss when ammunition is available. The elixir strengthens
 physical sword strikes only. Top contact snaps the player's feet onto the boss top and
 bounces at the hero's jump speed, 335.4 px/s (D166), without damaging either actor. The solid body blocks side and underside passage without contact damage, including while swinging.
-Only the active axe strike and the three special attacks ([below](#special-attacks-and-poise-625-d157)) kill the hero.
+Only the active sweep or counter and the special attacks ([below](#special-attacks-and-poise-625-d157)) kill the hero.
 Ordinary mobs and the hero's animation, input and movement timing retain their rules.
 
 Sword damage resolves after the player's movement. Fireball damage resolves when its
@@ -146,7 +147,7 @@ uninterrupting hit, existing frames as poses) and is built ([D157](DECISIONS.md#
 Checked by automated tests and by an agent in the web release build (scripted keys, screenshots; below). The author checked
 the fight in the running game the same day and accepted it ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)).
 
-The boss keeps its walk, axe sweep and orange counter. It has three special attacks and a poise window, so neither the
+The boss keeps its walk, sweep and orange counter. It has three special attacks and a poise window, so neither the
 sword nor the walk-in answers everything. These are the first values; the author accepted them unchanged.
 
 ### Which attack comes (deterministic, D7)
@@ -172,7 +173,7 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 | | Rocks | Roots | Blow |
 | --- | --- | --- | --- |
 | Wind-up | 0.5 s per rock: the Forest stone's ground shadow grows small, medium, large | 0.35 s: five root burls on the floor, lips lifting, the tip showing, soil hops | 0.45 s: pale specks born on the dome's rim are drawn in to the boss |
-| Boss pose (existing frames) | axe straight up over the horns (counter warning frames, **not** tinted orange) | axe planted in the ground | low crouch, the axe behind the heel |
+| Boss pose (drawn since D174; before, held frames of the old boss) | two stamps a rock | the arm twigs plunged into the soil | the core flaring to white |
 | Shape | 3 rocks, 16x16, a new one every 0.45 s, each over the hero's centre at the moment its shadow appears | 5 columns, 8 px wide and 48 px tall, at the hero's centre at the start of the wind-up and 32 and 64 px to both sides (24 px gaps) | the half ellipse in an 80x32 box on the boss's floor line, round its body centre (as the beetle's, D149) |
 | Lethal | the rock while it falls and at impact; from the ceiling to the floor (0.65 s), through one-way platforms, as the Forest stone | exactly the drawn column: up in 0.1 s, held, down in 0.2 s, 0.6 s in all | one instant, at the end of the wind-up |
 | Safe answer | keep moving: 16 px off the shadow (D166); a platform is no shelter | stand in a gap (10 px to spare), beyond the outer roots, or on a platform (64 px up) | be more than 40 px out, or over 32 px up |
@@ -198,7 +199,7 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 
 - The entrance (x 2640-2688, the hero's spawn frame) and the exit (x 2968-2992, where the portal opens): rocks are aimed at the
   nearest place beside them, a root over them is left out, and a blow whose dome would touch them does not start. A hero
-  standing there faces the axe alone.
+  standing there faces the sweep and the counter alone.
 - A respawned hero meets a sleeping boss on its throne. After a hero's death the attack under way plays on, harmless, so
   what killed him stays seen (a root bites with its first pixel, then rises), and no new rock is thrown; the boss's defeat
   removes every attack.
@@ -217,7 +218,8 @@ orange counter, the death reset and the victory walk.
 root's sheets through `EmberFissure.Column`. Allocation: 0.0 B/frame in 3 runs
 (`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest`.
 
-A scripted hero with real input only, who reads every tell, wins from the arrival at the entrance in **26.87 s** on the
+Since D174 (the treant, its reach and the lift) the same scripted hero wins in **30.48 s** on the sword alone and meets the
+lift on the way; the elixir (3.65 s) and the fireballs (10.55 s) are unchanged. Before D174: **26.87 s** on the
 sword alone, **3.65 s** with the elixir (29.20 and 3.65 s before D172's shorter special warnings; 27.12 and 3.37 s before
 D169, whose blade is out 0.2 s after the press: he now presses while the boss is still on its way and steps back from a
 sweep) and **10.55 s** with six fireballs (ammunition
@@ -231,6 +233,157 @@ defect, fixed here: a root froze 1-2 px high when it killed. The rocks' ground s
 this room's dark floor. That run did not cover how the sounds are heard, the feel, fairness for a person or the desktop build.
 
 **Author's check, 2026-11-28:** the author checked the fight in the running game and accepted it; no number changed ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)).
+
+## The treant, its attack frames and the platform lift (#699, card)
+
+**Status — 2026-12-01:** card for [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699), decided by the
+author the same day (every recommended answer: size C, the boss's own hue, the lift on its own clock) and built
+([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157));
+the frames were accepted as the base. Choice 3: the author accepts the risk of keeping the derived sheet in this public
+repository (2026-12-01, D174). Still open: the check in the running game. Where the build differs from the first draft of this card, the card says so: the sweep's box is shorter (15 px
+past the body, so the sword still outreaches it), the counter's box also covers the arc over the head, and a special waits for
+the hero's swing to end. The decision will be D174; the beetle
+summon of [#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713) builds on this card as D175.
+
+The forest boss becomes an ancient treant built on colingx's Root Imp (pixel version, 128 x 128 frames): dark bark, big
+antler branches, a glowing core and eyes. Its fight keeps D157's structure (walk, sweep, orange counter, rocks, roots,
+blow, poise) and gains a fourth special, the platform lift.
+
+### Size (Choice 1)
+
+Measured on the pack's idle frame: antlers y 26-62, head 62-88, chest 88-108, legs 108-123; the body without antlers is
+about 30 x 61 px, the whole figure 56 x 97. Today's body box is 18 x 28 and the hero's 14 x 28. Three scales, as the player
+meets them (the hero clears up to about 72 px with a jump, D166):
+
+| | A: 1:1 | C: 0.8 (recommended) | B: 0.66 |
+| --- | --- | --- | --- |
+| Whole figure with antlers | 56 x 97 (about 3x today's boss) | 45 x 77 | 37 x 64 (about 2x today's figure) |
+| Body box (antlers and arm twigs outside) | 30 x 60 | 24 x 48 | 20 x 40 |
+| Jump over the standing boss | barely: about 50 px of flight above its head for 44 px to cross | easily: about 66 px for 38 | easily: about 77 px for 34 |
+| Under the low platforms (48 px clear) | the head and chest pass through the platform | the head just fits; only the antlers pass behind the platform | fits; the antlers pass behind |
+| Pixels | the pack's own pixels, only hardened and reduced | resampled, then cleaned by hand | resampled, then cleaned by hand |
+
+The recommended C keeps a body close to twice today's (48 against 28 px tall) and still lets the hero jump over it and
+stomp it (D4 unchanged), and its body fits under the low platforms. With A the hero can hardly get past the boss without a
+platform, so the lift would shut him on one side; harder, and the body would visibly cut through the low platforms.
+
+Frames for C: **96 x 96**, facing right (the pack faces left and is mirrored), feet on row 95, the trunk in columns 25-48.
+Body box `rect(25, 50, 24, 46)`, measured from the finished frames by `tools/test_enemy_sprites.py` (D10), as today. The antlers are in no box: a sword through the antlers does not hit, a
+stomp lands on the head.
+
+### Colour (Choice 2)
+
+The pack's bark is the decor trunks' brown and its core is near the spore lime. Two ways:
+
+- **Recommended: the boss's own hue.** Bark darkened and pulled toward wine-umber, so it stays apart from the decor bark
+  (`4a2e1c`/`8a5a30`/`c08a4c`) and keeps the moon rim (D92); core and eyes in the yellow-green `b8bc00` family that the blow
+  already uses (D157, 0.09 from the spore and firefly limes). The blow then reads as the core's own light. Recorded as the
+  boss's own hue in the danger family table (docs/ART_DIRECTION.md), measured by `validateContrast`.
+- **Alternative: the red danger family.** Crimson-black bark and `ff6b57` core and eyes like the other monsters. Loses the
+  pack's look; the pack's red "hurt" core then means nothing.
+
+Either way the orange counter tint stays over the whole sprite and is checked against the core colour.
+
+### Poses: which clip plays what
+
+| State | Frames | Source |
+| --- | --- | --- |
+| Throne (dormant) | 4 (3 drawn) | the death clip's last frame, the standing husk, one eye hollow smouldering dark and then lighter yellow-green; wake switches straight to the walk (D173, unchanged) |
+| Walk | 8 at 0.1 s | pack walk, frames 1-8 |
+| Idle, recovery | 8 at 0.1 s | pack idle |
+| Normal sweep | 4 (wind-up 2, strike, recovery) | crouched low (pack jump frames 2-3), then a low swing with a **new** flat trail at the knees (on pack attack frame 8), then the follow-through (attack 9) |
+| Counter (orange) | warning 2, strike 2, recovery 1 | pack attack: the arm drawn back (frames 3-5), then the tall crescent (frames 6-7) |
+| Recoil | 3, alternating with the white silhouette | pack hit (the core reddens) |
+| Death | 6 at about 0.133 s (0.8 s) | pack death frames 2-7: the glow goes out, the husk stays standing, then crumbles into 14 bark chips (`BossFx.bark`) as the boss is removed |
+| Rocks | 2, one stamp per rock | pack jump's landing (frames 10-11): each stamp shakes a rock loose |
+| Roots | 2 | pack jump frame 12 (low, arm twigs spread), then the same with the arm twigs pushed 3 px into the soil |
+| Blow | 3 | idle with the core flaring one, two and three steps up to white, the eyes white on the last |
+| Lift | 6 | pack jump frames 4-9: reared up with the arm twigs raised, through the wind-up and while the platforms rise |
+| Summon (for #713) | 3, own row | the row is reserved empty here; #713 draws it after this lands (branches rising, raised, the core flaring; from the pack's hit frame 2 or an antler shake, untinted) |
+
+50 drawn frames on a sheet of 8 columns and 10 rows, 768 x 960 (the tenth row empty for #713). Lit from above only (D168's rule for the hero): the antlers and arm twigs are one pixel thick, so a three-sided moon rim would paint them pale from end to end. The sweep and the counter never share frames;
+the low sweep is still jumped over and the tall crescent is not, which keeps their answers apart (jump over the sweep, back
+off from the counter).
+
+### Weapon
+
+The treant has no axe. The sweep is a low swing of its branch arm; the counter is the pack's tall crescent. Boxes, in
+the 96 x 96 frame, measured from the drawn trails: sweep `rect(48, 84, 17, 10)` (low, jumped over as today, 15 px past the
+body as the axe reached, so the sword's 22 px still outreach it), counter `rect(25, 37, 52, 59)` (chest to feet and over the
+head, 28 px past the body: back off, as today). The sounds `boss_sweep`, `boss_sweep_counter` and
+the two wind-up cues are re-voiced from an axe whoosh to a creaking branch swish (`kimeria-sound`); every doc line that
+names the axe is rewritten.
+
+### The derived sheet in a public repository (Choice 3)
+
+The pack page allows editing and use in commercial games and forbids sharing the source assets. Whether a reduced,
+retouched sheet may sit in this public repository is not said. No original file is committed, attached or linked; colingx
+is credited in `THIRD_PARTY_NOTICES.md` with the terms as read. Options: ask colingx in writing and merge only after a yes;
+or the author accepts the risk now and D174 records it. Conversion: a one-shot seed script reads the local pack (path as
+an argument, never in the repository) and writes the hand-editable grid `art/objects/enemy/boss.grid`; from then on the
+grid is the source and `tools/enemy_sprites.py` exports `Boss.png`, as today.
+
+### What the size changes
+
+- Throne: the boss stays at x 2912, its feet on y 304; its antlers stand behind platform 103 (wake distance 160 px unchanged,
+  measured from the bigger body's centre).
+- Blow dome: from 80 x 32 to 96 x 40 round the body centre, so it still reaches 36 px beyond the body; answer "more than 48 px
+  out or over 40 px up". `BossArena`'s room between the spans grows to 96 px (it has 280).
+- Choice distances: blow at most 56 px (was 48, +8 for the wider body), rocks beyond 160 px, unchanged.
+- Entrance and exit spans (D59), victory walk and portal: unchanged; the load check uses the new boxes.
+- The Tiled marker stays 32 x 32; the code places the 96 x 96 frame with the feet on the floor.
+
+### The platform lift (fourth special)
+
+**What the player sees:** the treant crouches, groans and rears up with its arm twigs raised; the four platforms grind up
+32 px with a rumble, falling grit from the room top and a screen shake. For six seconds they hang out of reach (low ones 96,
+high ones 128 px over the floor; a jump reaches about 72), while the boss fights on below. Then they grind back down, with
+the same rumble and grit.
+
+- **When (D7, Choice 4):** recommended: the lift is ready 10 s after the wake and 10 s after the platforms are back down. A
+  ready lift starts, before the other specials, when the hero is on the floor (it takes the platforms away from him). It
+  never starts while they are up. The lift runs on its own clock and is not counted in the special cycle; #713's beetle
+  summon (every third ready special, D175) keeps its place, and when both are due the lift comes first and the summon stays
+  due. No special, the lift included, starts while a summoned beetle is alive (D175); the summon may start while the
+  platforms are up. Alternative: the lift as one more slot in that cycle (place, place, summon, lift).
+- **Wind-up:** 0.6 s, a new `TrapWarnings.BOSS_LIFT`, twice as long with the assist (D172). Wind-up sound a deep groan
+  (`boss_lift_call`, new); act sounds `wall_rumble` for exactly each move and `grit_fall`, as the wall door (#239).
+- **Timing:** rise 0.5 s, held 6.0 s, descent 0.5 s. The boss is busy for the wind-up and the rise (1.1 s, 1.7 s assisted),
+  then recovers 0.3 s and fights on. The special clock (3 s) runs again from the end of the rise.
+- **Poise:** the whole wind-up and rise, like every special: one hit lands, no recoil, no counter.
+- **A hero on a platform as it rises** (he jumped on during the wind-up) is carried up; he can drop down any time. A hero
+  up there is what calls the rocks (D157), so a raised platform is no hideout.
+- **A stomp bounce off the boss's head (48 + 72 px)** reaches a raised platform. Recommended: allow it, a skilled answer.
+- **Safe answers from the floor while they are up:** sweep: jump over or back off; counter: back off; rocks: keep moving
+  (16 px off the shadow); roots: stand in a gap or beyond the outer roots (the platform answer is gone); blow: more than 48 px
+  out. Every attack keeps a floor answer.
+- **Effects:** `ScreenShake.LEVER_AMPLITUDE_PX` for each move (off with the option, D62); `EnvironmentFx.ceilingGrit`
+  extended to one wide burst over the arena, x 2576-2992 (today it runs one narrow burst at a time).
+- **Reset:** the hero's death puts the platforms back at rest at once with the room reset; a pause, a death or a room change
+  stops the looping rumble. At the boss's defeat raised platforms come down with the normal descent; the victory walk
+  already drops through one-way platforms.
+- **Map:** the four `Platform` objects (ids 100-103) become moving one-way platforms (the `Escalator` lift, vertical, driven
+  by the boss instead of a lever) drawn as objects; their picture is removed from the `Background` layer. Gates:
+  `check_tiled_links.py` (passages stay at least 48 px, D167), `validateParallax`, `RoomCardsTest`.
+
+### Checked so far (2026-12-01)
+
+Automated: `BossLiftTest` (12 cases: the choice, the wind-up with and without the assist, rise, hold and descent with the
+rumble, grit sound and shake, a hero carried up, a raised platform out of a jump's reach, the reset and the defeat),
+`BossCombatTest`, `BossSpecialsTest`, `BossFightRouteTest`, `BossFxTest`, `AllocationBudgetTest` (the lift path included),
+`tools/test_enemy_sprites.py`, and every gate of `:core:check`.
+
+**Web run, 2026-12-01** (release build, the served `forest-2` reordered to start in the boss room, frames stepped by script,
+the scripted sword route's keys replayed): the treant on its throne and the four platforms drawn as objects; the recoil
+flash, the orange counter warning and the crescent, and the roots were seen. The replay drifted from the headless route
+after about 6 s and the hero died, so the lift, the rocks and the blow were not seen in the browser, and no sound was heard.
+Desktop was not run by an agent. Both are left to the author's check in the running game.
+
+### Open on the card
+
+The author's check in the running game (desktop and web: the size, every
+attack's animation, the lift seen and heard, the fight harder but fair) and the audition of the three re-voiced and new
+sounds, tracked on [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699).
 
 ## Retry, elixir and completion
 
@@ -414,7 +567,7 @@ the scripted hero. The completion-frame interruption check follows the new attac
 
 Body contact no longer kills. Horizontal overlap is resolved on the hero's arrival side;
 terrain is respected when the boss crowds the hero against a wall. Falling onto the head
-still bounces, and jumping into the underside is blocked. Active axe strikes remain lethal.
+still bounces, and jumping into the underside is blocked. Active sweep and counter strikes remain lethal.
 
 The impact-star image and its render/timer code were deleted. Each landed sword hit now
 sprays 32 blood droplets (48 empowered) through `Level.blood` into `effects.KimeriaBloodSystem`, directed away from the attacker, with
