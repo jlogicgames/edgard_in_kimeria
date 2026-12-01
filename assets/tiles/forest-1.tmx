@@ -857,6 +857,7 @@
  <objectgroup id="26" name="Hints">
   <object id="292" name="forest-1-lever-both" type="Hint" x="4320" y="0" width="640" height="368">
    <properties>
+    <property name="textY" type="float" value="112"/>
     <property name="message" value="HINT_LEVER_BOTH"/>
    </properties>
   </object>

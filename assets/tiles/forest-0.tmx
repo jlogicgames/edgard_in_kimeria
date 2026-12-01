@@ -652,11 +652,13 @@
   </object>
   <object id="49" name="forest-0-ladder-climb" type="Hint" x="1272" y="0" width="168" height="368">
    <properties>
+    <property name="textY" type="float" value="112"/>
     <property name="message" value="HINT_LADDER_CLIMB"/>
    </properties>
   </object>
   <object id="50" name="forest-0-ladder-exit" type="Hint" x="1440" y="0" width="224" height="368">
    <properties>
+    <property name="textY" type="float" value="112"/>
     <property name="message" value="HINT_LADDER_EXIT"/>
    </properties>
   </object>
@@ -677,6 +679,7 @@
   </object>
   <object id="55" name="forest-0-wall-pass" type="Hint" x="2246" y="0" width="362" height="368">
    <properties>
+    <property name="textY" type="float" value="112"/>
     <property name="message" value="HINT_WALL_PASS"/>
    </properties>
   </object>
@@ -697,6 +700,7 @@
   </object>
   <object id="60" name="forest-0-platform-ride" type="Hint" x="3190" y="0" width="378" height="368">
    <properties>
+    <property name="textY" type="float" value="112"/>
     <property name="message" value="HINT_PLATFORM_RIDE"/>
    </properties>
   </object>
@@ -707,6 +711,7 @@
   </object>
   <object id="66" name="forest-0-stone-throw" type="Hint" x="3600" y="0" width="298" height="368">
    <properties>
+    <property name="textY" type="float" value="112"/>
     <property name="message" value="HINT_STONE_THROW"/>
    </properties>
   </object>

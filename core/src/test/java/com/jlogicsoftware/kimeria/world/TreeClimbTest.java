@@ -253,7 +253,7 @@ class TreeClimbTest {
     }
 
     /**
-     * D167, D181: from one rotten branch to landing on the next, 64 px up. The jump rises about 77 px and lands from the apex, 13 px
+     * D167, D182: from one rotten branch to landing on the next, 64 px up. The jump rises about 77 px and lands from the apex, 13 px
      * above the step, so the hop takes 0.63 s: the 24 px catch-up margin used to pull him down at the apex and made it 0.45 s (#725).
      * It is longer than the 0.5 s warning, which only matters if he misses: the branch he left is gone when he falls back.
      */

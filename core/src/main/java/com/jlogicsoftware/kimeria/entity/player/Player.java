@@ -1153,7 +1153,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     public void zoneHintPosition(Vector2 out) {
         var zone = level == null ? null : level.messageHint();
         if (zone == null) return;
-        out.set(zone.bounds().x + zone.bounds().width / 2, zone.bounds().y + zone.bounds().height * HINT_ZONE_HEIGHT_FRACTION);
+        out.set(zone.bounds().x + zone.bounds().width / 2, zone.anchorY(HINT_ZONE_HEIGHT_FRACTION));
     }
 
     /** The vertical input the current device uses for Up and/or Down. */

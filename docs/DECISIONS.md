@@ -4296,6 +4296,9 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   off 200 px up) for forest-1-mob, where a full trunk crossed the moon disc at the room's first camera (decor body 0.211, over the 0.20
   ceiling); new trunks: a snag at forest-1 x 3968 and a trunk at x 5984 under a crown; forest-0's trunk and crown moved 8 px left (x 1728,
   1688). Collars on `trap-perch`, `trap-hive` (rest to bare) and `trap-deadfall-bough` (its end grain removed); `RIM_KEEP` `J` for them.
+- **Changed test:** `DirectionalActionsTest.everyForestZeroMessageAnchorIsFortyFivePercentDownItsZone` still pins 45 % for every
+  zone without `textY`; a zone with `textY` is pinned to it instead, and it must lie between 96 px and the 45 % line (the
+  "never at the top" and 40 % of the screen checks apply to the default anchor only). No other threshold moved.
 - **Gate:** `tools/check_tiled_links.py` `check_branch_roots` (`BranchRootLinksTest`, shipped maps included; the root columns and the
   trunk's bark columns are typed in the tool from the grids).
 - **Measured (2026-11-21, `check_contrast.py`):** passes, no threshold changed. Root over bark: 3 to 9 px for all 21 branch objects (was
@@ -5825,7 +5828,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   worst retry of `forest-1-climb`, 7.05 s (6.65 before D166).
 - **Known and left as they are, for the author** (found while re-tuning or in the review of 9289fd96; no gate fails; each is
   tracked in the issue its line names, under [#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)):
-  - Resolved by D181 ([#725](https://github.com/jlogicgames/edgard_in_kimeria/issues/725)): the same margin also pulled a hero
+  - Resolved by D182 ([#725](https://github.com/jlogicgames/edgard_in_kimeria/issues/725)): the same margin also pulled a hero
     down onto a platform below the apex of any jump.
   - Resolved by D167 ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704)): a standing jump from a one-way or
     moving platform under a passage lower than about 52 px snapped back to the platform (the 24 px catch-up margin against the
@@ -5847,7 +5850,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
     frames at the entrance passes (unchanged); cheapest death at the vine 5.00 s (5.73). `Forest2TrapsTest` now measures the
     drawn sweep (the tip at full amplitude), asks it whole in view from the first frame and for at least one period, and pins
     3.85 s (1.75). Other changed test pins: the vine's x, period and death time, the walker's start (66 px short of the vine),
-    the pocket in `FirstMeetingPocketTest` (x 1898 to 1802). Scripted measurements; the author has not played it.
+    the pocket in `FirstMeetingPocketTest` (x 1898 to 1802). Scripted measurements; the author played the room on 2026-12-01 (#721) and asked for nothing.
   - Wolf: a runner who lives through the assisted lunge is struck again after 3.07 s (1.97), only where its range goes on;
     `forest-ridge`'s walk-forward runs are still mostly bitten without the assist (22 of 41 pauses, 69 of 121 starts) and none is
     bitten with it; a trench jump from the mound face can pass over the ridge tuft (#705, [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)).
@@ -5856,9 +5859,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 - **Status:** The rule is decided by the author, 2026-11-28 (#702, #704): the 16 px tile stays, every walkable passage is at
   least **48 px**, one-way platforms rise too (top 64 px above the floor, reachable with the jump of D166), the 640×360 screen
-  and the room height do not change. Built and measured with scripted heroes; not played by the author. The monster and physics
-  changes below follow the author's D166 direction ("change the game, not the rules") and wait for a playtest
-  ([#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721)). **Decided by the author, 2026-11-29**, after the
+  and the room height do not change. Built and measured with scripted heroes, then played by the author on 2026-12-01 (see below). The monster and physics
+  changes below follow the author's D166 direction ("change the game, not the rules"); their playtest is [#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721). **Decided by the author, 2026-11-29**, after the
   build was reviewed: the lift exception below; the sight and hearing changes stay; `forest-glade` is changed so that the wolf
   again leaps at a hero climbing back on to the branch; the cards of the eleven rooms are approved (retroactively: the maps
   were built before them); the figures under "Accepted" are accepted.
@@ -5941,8 +5943,10 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   - `forest-1-tree`: three branches per tree.
   - `forest-ridge`: 20 of 41 short pauses on the ledge are bitten (22 before), just under half; walking on without a pause is
     bitten more often (88 of 121, 69 before; [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)).
-- **For the author to see** (built after those answers; scripted checks only,
-  [#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721)): `forest-glade`'s new layout. The most expensive death
+- **Played by the author, 2026-12-01** ([#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721)): the author played all eleven reworked rooms and found nothing to
+  change: the wolf's and snail's sight, the beetle's hearing, the wolf's bite off the perch and the raised supports stay as
+  built. The author's word; the platform and a phone were not named. Before that play the open point was
+  `forest-glade`'s new layout. The most expensive death
   on its mastered pace, at the second root, is 8.22 s from the entrance (7.23 s before D167); a walk forward that pauses on the
   branch is bitten more often than before without the assist and, past 4 s, with it (the table).
 
@@ -6704,7 +6708,27 @@ points above are met where the text does not say, and what was added:
 - **Rejected:** moving pit 2 and the leg-hold left (by estimate it needs more room than the leg-hold's pocket leaves);
   keeping the Bat.
 
-## D181. The catch-up margin is for a hero who stands, not one at a jump's apex ([#725](https://github.com/jlogicgames/edgard_in_kimeria/issues/725), 2026-12-01, amends D166, D167)
+## D181. A zone message can name its own height, so it hides no ledge, wall or lever ([#726](https://github.com/jlogicgames/edgard_in_kimeria/issues/726), 2026-12-01, amends D33)
+
+- **Status:** Implemented; the author's choice between moving the zones and changing the anchor rule was left to the agent
+  in the issue. Desktop, web and phone checks of the running game are still open on the issue.
+- **Found:** the zone message hangs 45 % down its zone (y 165.6 in a 368 px room), two lines to about y 210. In
+  `forest-0-ladder` (ledge at y 176), `forest-0-wall` (the wall's top at y 208), `forest-0-platform` (ledge at y 192) and
+  `forest-1-lever` (lever trigger at y 176, ledges at y 192) that band lay over the object the message teaches.
+- **Why not move or shrink the zones:** a zone must hold the hero at every standing place in the room, floor to ceiling
+  (`LadderLessonTest`, `WallLessonTest`, `PlatformLessonTest`, `Forest1LeverLessonTest`); a shorter one fails them, and the
+  loader refuses a zone that leaves its room.
+- **Decision:** a `Hint` object takes an optional float property `textY`, the world y of the message's top. Without it the
+  anchor is unchanged (45 %). `textY` is 112 on `forest-0-ladder-climb`, `-ladder-exit`, `-wall-pass`, `-platform-ride`,
+  `-stone-throw` and `forest-1-lever-both`: two lines end at about y 160, 16 px over the lowest ledge. Text, zones' bounds,
+  dwell, linger, the 24 px gap and both font tiers are untouched.
+- **Gate:** `tools/check_tiled_links.py` (`check_hint_text`) measures a 400 x 48 px box from each message's anchor against
+  levers, wall switches, ledges and platforms whose top is at y 96 or lower; before the change it found 8 overlaps, after
+  it none.
+- **Not covered:** a ladder or a pillar that runs to the ceiling (the ladder of `forest-0-ladder`, the stump of
+  `forest-0-stone`) cannot be cleared by lifting the text; it needs the text moved sideways or narrowed, which is not decided.
+
+## D182. The catch-up margin is for a hero who stands, not one at a jump's apex ([#725](https://github.com/jlogicgames/edgard_in_kimeria/issues/725), 2026-12-01, amends D166, D167)
 
 - **Cause:** `CollisionUtils` adds a 24 px margin to the one-way platform test when the body's vertical speed is under 20 px/s,
   for a rider whose platform sinks away. A jump's apex has a speed under 20 px/s for a frame or two as well, so a platform whose top
