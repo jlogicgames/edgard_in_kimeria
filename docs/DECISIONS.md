@@ -6457,3 +6457,36 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
   0.318, snail 0.441 to 0.331, spider 0.364 to 0.350, yellow mob 0.654 to 0.346, red mob 0.392 after. The bat and the flying
   beetle are 0.001 over the floor: a new, darker background behind them will fail the gate.
 - **Test:** `test_moon_rim.py` fails a monster sheet whose exporter rim lies under a pixel.
+
+## D177. Dead branches and fallen trunks on the far trunks; mushrooms and sticks on the forest floor (2026-12-01, amends D108, D120)
+
+- **Status:** Decided by the author, 2026-12-01: the far trunks after two rounds on mock-ups (no visible seam at a branch's
+  root, the fallen trunks lit from above), then "build it in". The floor decor was asked for the same day and built to these
+  rules. On 2026-12-01 the author looked at the result in the game and liked it (the platform was not stated;
+  [#745](https://github.com/jlogicgames/edgard_in_kimeria/issues/745)).
+- **Why:** the straight trunks of the mid layer read as plain posts, and the floor showed only a few bushes and fungi.
+- **Decision:**
+  - **Mid layer:** dead boughs, twigs and broken stubs grow from the trunks, and two fallen trunks lean on standing ones. A
+    branch's root wears the bark of its trunk (the lit side on the right, the shadow side on the left), so no seam shows.
+    Everything is lit from the moon, up and to the right; the leaf clusters stay in front, and no added bark takes a leaf key
+    inside a `leaves` box, so the wind glints only on leaves (the baked spots did not change).
+  - **Floor decor:** four mushrooms and four sticks, each also mirrored, one still frame each, in the scenery tile layer
+    `floor-decor` (factor 1): behind the play tiles, every object and the hero, so none can cover a trap.
+  - **Never read as a danger:** decor tier (D76), no contour and no moon rim (every trap and pickup has one), no red, violet,
+    lime or honey; no tuft of three caps (the honey fungus family and its look-alike). Mushrooms keep 64 px from the fungi and
+    the healer's mushroom, sticks 64 px from the root traps, every piece 16 px from any other gameplay object near its floor,
+    and none lies under anything that falls.
+  - **Only against the dark:** no piece stands on a floor above y 224, where the lit sky or the moon is behind it.
+  - **Placement is a rule, not a list:** `tools/floor_decor.py` lays one typed pattern along every static floor and skips the
+    places that are not free; a changed room gets its decor at the next `python3 tools/parallax_game.py`.
+- **Art:** shapes adapted from [Forest Tileset by Arcade Island](https://arcadeisland.itch.io/forest) (the author's choice),
+  recoloured to the layer and decor palettes and relit; terms and credit in
+  [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). The pack's own files are not kept in the repository: the grids
+  `art/parallax/forest/mid.grid` and `floor.grid` are the sources from now on.
+- **Measured** (`check_contrast.py`, every placement at every camera): floor decor outline at most 0.195, body 0.083 to
+  0.198 (limits 0.20, and 0.08 to 0.20); every other sprite stays inside its tier. No limit changed.
+- **Gates:** `validateContrast` (now also every floor piece), `validateParallax`, `validateWindSpots`, `validateSpriteArt`,
+  `tools/test_floor_decor.py`, `tools/test_parallax_game.py` (the maps match the installer).
+- **Rejected:** the pack's red and violet mushroom colours (danger and pickup colours); floor decor as `Decor` objects (about
+  three hundred hand-placed objects for still pictures).
+- **Tracked in:** [#745](https://github.com/jlogicgames/edgard_in_kimeria/issues/745)

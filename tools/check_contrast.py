@@ -21,6 +21,8 @@ the coin has no light, NO_HALO):
 - active (hero, traps, enemies, collectables, mechanisms): outline >= ACTIVE_OUTLINE_MIN;
 - decor (`Decor` kinds, `HangingVine`): outline <= DECOR_OUTLINE_MAX, DECOR_BODY_MIN <= body <= DECOR_BODY_MAX,
   chroma <= DECOR_CHROMA_MAX. D108: there is no absolute ink floor; decor is measured relative to the composited background.
+- floor decor (D177, the mushrooms and sticks of the `floor-decor` layer): the decor limits, every placed piece over what
+  is drawn behind it;
 - trunk kinds (D130, the `Decor` kinds drawn behind the play tiles: trunk, snag): their mean OKLab distance from the nearest
   terrain colour (every colour of the terrain sheet but its decor-tier props) is at least TRUNK_SOIL_MIN, so a tree never reads
   as a pillar of ground.
@@ -29,6 +31,7 @@ an unknown type fails, so a new sprite cannot skip the check. Tile-layer scenery
 third-party props (#189) that the terrain sheet still carries at their old tile ids; the report is made for the maps that draw that
 sheet and skips the others.
 """
+import copy
 import functools
 import math
 import re
@@ -38,6 +41,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops
+import parallax_sprites as sprites
 from check_tiled_links import decor_trunk_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1823,6 +1827,61 @@ def measure_placement(scene, root, key, x, y, w, h, halos):
     return rows
 
 
+FLOOR_LAYER = 'floor-decor'   # D177: the mushrooms and sticks on the floors, a scenery tile layer, held to the decor tier
+FLOOR_TSX = 'parallax/forest-floor.tsx'
+FLOOR_SHEET = 'assets/images/parallax/forest-floor.png'
+FLOOR_PREFIX = 'Floor:'
+
+
+def floor_placements(root):
+    """{(piece, x, y)} of every piece of the map's floor-decor layer, in world px (any one of its tiles places it)."""
+    tileset = next((e for e in root.findall('tileset') if e.get('source') == FLOOR_TSX), None)
+    layer = next((e for e in root.findall('layer') if e.get('name') == FLOOR_LAYER), None)
+    if tileset is None or layer is None:
+        return set()
+    spots, _ = sprites.layout('forest/floor')
+    first, columns, width = int(tileset.get('firstgid')), sprites.SHEET_COLUMNS, int(layer.get('width'))
+    cells = {row * columns + column: (piece, column - left, row - top) for piece, (left, top, wide, high) in spots.items()
+             for column in range(left, left + wide) for row in range(top, top + high)}
+    gids = [int(v) for v in layer.find('data').text.replace('\n', '').split(',') if v.strip()]
+    placed = set()
+    for index, gid in enumerate(gids):
+        if gid:
+            piece, dx, dy = cells[gid - first]
+            placed.add((piece, (index % width - dx) * TILE, (index // width - dy) * TILE))
+    return placed
+
+
+def check_floor(scenes, roots):
+    """Errors and {key: results} of the floor decor: every placed piece over what the game draws behind it (its own layer left
+    out), at every steady camera, inside the decor tier. A piece and its mirrored twin share a key."""
+    sheet = Image.open(ROOT / FLOOR_SHEET).convert('RGBA')
+    spots, _ = sprites.layout('forest/floor')
+    images = {piece: sheet.crop((x * TILE, y * TILE, (x + w) * TILE, (y + h) * TILE)) for piece, (x, y, w, h) in spots.items()}
+    results = {}
+    for name, root in roots.items():
+        under = copy.copy(scenes[name])
+        under.layers = [layer for layer in under.layers if layer.name != FLOOR_LAYER]
+        for piece, x, y in sorted(floor_placements(root)):
+            image = images[piece]
+            box = (x - 1, y - 1, x + image.width + 1, y + image.height + 1)
+            for cam, ox, oy, window in under.windows(box, x, y, image.width):
+                outline, body = measure(image, window, x - ox, y - oy)
+                results.setdefault(FLOOR_PREFIX + piece.removesuffix('-m'), []).append((name, x, outline, body, cam))
+    errors = []
+    for key, rows in sorted(results.items()):
+        high = max(rows, key=lambda r: r[ROW_OUTLINE])
+        if high[ROW_OUTLINE] > DECOR_OUTLINE_MAX:
+            errors.append(f'{key} (decor): outline {high[ROW_OUTLINE]:.3f} > {DECOR_OUTLINE_MAX} at {at(high)}')
+        low, top = min(r[ROW_BODY] for r in rows), max(r[ROW_BODY] for r in rows)
+        if low < DECOR_BODY_MIN or top > DECOR_BODY_MAX:
+            errors.append(f'{key} (decor): body {low:.3f}..{top:.3f} outside {DECOR_BODY_MIN}..{DECOR_BODY_MAX}')
+        chroma = chroma_p90(images[key.removeprefix(FLOOR_PREFIX)])
+        if chroma > DECOR_CHROMA_MAX:
+            errors.append(f'{key} (decor): chroma {chroma:.3f} > {DECOR_CHROMA_MAX}')
+    return errors, results
+
+
 def run():
     errors = []
     roots = map_roots()
@@ -1851,6 +1910,9 @@ def run():
         results[name] = [('sweep', 0, outline, 0.0, None)]
     trunk_errors, _ = check_trunk_soil()
     errors.extend(trunk_errors)
+    floor_errors, floor = check_floor(scenes, roots)
+    errors.extend(floor_errors)
+    results.update(floor)
     return results, errors, tile_report(roots)
 
 
@@ -1858,7 +1920,7 @@ def main():
     results, errors, (tiles, skipped) = run()
     print(f'{"sprite":24} {"tier":7} {"outline min":>11} {"outline max":>11} {"body max":>8}')
     for key, rows in results.items():
-        tier = SPRITES[key][0] if key in SPRITES else 'active'  # the fairy rows (#338) are active
+        tier = 'decor' if key.startswith(FLOOR_PREFIX) else SPRITES[key][0] if key in SPRITES else 'active'  # the fairy rows (#338) are active
         print(f'{key:24} {tier:7} {min(r[ROW_OUTLINE] for r in rows):11.3f} {max(r[ROW_OUTLINE] for r in rows):11.3f} '
               f'{max(r[ROW_BODY] for r in rows):8.3f}')
     for key, distance in check_trunk_soil()[1].items():

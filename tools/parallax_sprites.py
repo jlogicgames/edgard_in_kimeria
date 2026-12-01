@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Parallax tilesets (D108): hand-authored pixel grids -> tileset PNGs and Tiled `.tsx` files.
 
-`art/parallax/<set>/<tileset>.grid` is one tileset (`forest`: sky, far, grove, mid and the foreground fg (pixel
+`art/parallax/<set>/<tileset>.grid` is one tileset (`forest`: sky, far, grove, mid, the floor decor (D177) and the foreground fg (pixel
 defocus, exported as a Tiled collection of images: every piece a sub-rectangle of one packed sheet, so the game binds one texture, placed as tile objects); `shared`: stars, moon and clouds, used by every world): pieces (modular stamps) of
 whole 16 px tiles, one character per pixel (the drawing itself, like an artist's file). This module only parses, packs the
 pieces into a sheet and writes files; it contains no drawing logic and no ImageDraw/putpixel calls. Soft edges (the
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PARALLAX = ROOT / 'art/parallax'
 DIR = PARALLAX / 'forest'
 TILESETS = ('forest/sky', 'forest/far', 'forest/grove', 'forest/mid', 'forest/fg', 'shared/stars',
-            'shared/moon', 'shared/clouds')
+            'shared/moon', 'shared/clouds', 'forest/floor')
 SHEET_COLUMNS = 16
 COLLECTIONS = ('forest/fg',)   # tilesets exported as a Tiled collection of images over ONE packed sheet (a sub-rectangle per piece), placed as tile objects
 COLLECTION_COLUMNS = 56        # tiles across the packed sheet of a collection: its pieces are wider than SHEET_COLUMNS

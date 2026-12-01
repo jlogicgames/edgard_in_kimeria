@@ -18,7 +18,7 @@ Draw art with [kimeria-art-direction](../kimeria-art-direction/SKILL.md); move g
 | --- | --- | --- | --- |
 | 1 | sky, stars, moon, clouds (clouds also drift) | 0 | scenery tile layers |
 | 2 | far, grove, mid | 0.15, 0.25, 0.4 | scenery tile layers |
-| 3 | `play-above`, `play-below` | 1 | scenery tile layers, no collision |
+| 3 | `floor-decor` (still mushrooms and sticks, D177), `play-above`, `play-below` | 1 | scenery tile layers, no collision |
 | 4 | play layer, objects, hero | 1 | the one tile layer that is not scenery, and the object groups |
 | 5 | `foreground-<room>`: sharp pieces | 1.6 | object group per room |
 | 6 | `foreground-near-<room>`: giant blurred leaves | 2.2 | object group per room, after 5 |
@@ -65,7 +65,9 @@ equals its horizontal one. World Y grows downward.
    middle (D153), spread evenly and varied from its neighbours; look at them, since the gate judges cover and spacing, not
    whether a piece reads well. A new hanging or rising variant joins `HANGING` or `RISING` in `parallax_mock.py` and needs the
    author's approval (kimeria-art-direction); draw one only when the existing pieces read as a repeat.
-3. **Install:** `python3 tools/parallax_game.py`.
+3. **Install:** `python3 tools/parallax_game.py`. It also lays the floor decor (D177) by the rule in `tools/floor_decor.py`:
+   pieces in `art/parallax/forest/floor.grid`, the pattern and the distances in the module; `validateContrast` holds every placed
+   piece to the decor tier and `tools/test_floor_decor.py` the distances. Run it after any change to a room's objects or floors.
 4. **Check:** `python3 tools/parallax_mock.py --check --game` (`validateParallax`: rule B, cover time, the giant-leaf rules,
    the middle of long rooms, bleed, in every room with a foreground). A failing room is fixed by moving the piece or the object, never by widening a limit.
 5. **Colours changed:** `python3 tools/check_contrast.py` (`validateContrast`). It composites the scenery and play layers
