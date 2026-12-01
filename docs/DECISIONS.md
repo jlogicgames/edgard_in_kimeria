@@ -5830,10 +5830,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
     28 px body).
   - `forest-1-escalators`: the lever wall can be passed over the running lift, as before D166: 1,679 of 8,640 sampled lift jumps,
     1,429 with the old body on the old map (#705, [#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715)).
-  - `forest-entry`: some take-offs over the second pit can meet Bat 43. Moving its patrol cannot clear them inside the room as it
-    is: a take-off over pit 2 lands anywhere from x 608 to about 690 on the 608-720 floor, and the Bat must keep 8 px from the exit
-    (x 704), so a Bat that a walker meets there is always inside some landing; the choice (remove Bat 43, or move pit 2 and the
-    leg-hold) is the author's (#705, [#716](https://github.com/jlogicgames/edgard_in_kimeria/issues/716)).
+  - Resolved by D180 ([#716](https://github.com/jlogicgames/edgard_in_kimeria/issues/716)): some take-offs over the second pit
+    of `forest-entry` could meet Bat 43; the Bat is removed.
   - Resolved by the author's decision "move and speed up" (2026-12-01,
     [#717](https://github.com/jlogicgames/edgard_in_kimeria/issues/717), amends D46's shipped vine and D59): the
     `forest-canopy` vine was not on screen from the entrance. Its drawn tip entered the view 2.35 s before a hero who does not
@@ -6683,3 +6681,22 @@ points above are met where the text does not say, and what was added:
 - **No hysteresis:** letting go is a single event, so there is no state that could chatter.
 - **Rejected:** a wider horizontal dead zone (still a strip that a far finger leaves, and it dulls walking).
 - **Tests:** `DirectionalActionsTest` (both sides of the angle, touch and gamepad, both handedness, the `forest-1-hive` ladder).
+
+## D180. `forest-entry` loses its second Bat: no jump over pit 2 can meet a monster ([#716](https://github.com/jlogicgames/edgard_in_kimeria/issues/716), 2026-12-01, amends D105, D128, D166)
+
+- **Status:** Decided by the author, 2026-12-01. Not yet judged in play ([#716](https://github.com/jlogicgames/edgard_in_kimeria/issues/716)).
+- **Why:** the author asked on 2026-11-29 that no take-off over pit 2 meet Bat 43. Moving its patrol cannot do that inside the
+  room (D166). With the leg-hold removed from a scripted sweep, floor take-offs from x 513 to 536 hit it at some phases.
+- **Decision:** Bat 43 (id 43) is removed from `forest-2.tmx`. After pit 2 the way to the exit is free.
+- **Tried first:** the author first chose a longer room. Maps widened by 80 to 160 px moved every later room against the
+  parallax background: each width failed the contrast gate (trunks, crowns, a Bat and a flying beetle) and the foreground
+  gate in `forest-entry`. Nothing of it was kept.
+- **Measured:** the mastered route 6.02 to **5.45 s**; three beats (`yellowmob@192, bat-enemy@352, leg-hold@496`), 1.82 s per
+  beat (D105: 1.5 to 4.0); all coins 12.97 to 12.40 s; collection return 5.45 s, unchanged. The card said 9.90 s for all
+  coins; the map with the Bat measured 12.97 s on the same day, so that figure was out of date.
+- **Changed test:** `theExitIsReachedSafelyPastBat43AtEveryBatPhase` is replaced by
+  `RoomReplayTest.noMonsterReachesTheSecondPitOrTheFloorBehindIt` (no monster of the room comes past x 496 in 40 s); the
+  beat-time pin `ENTRY_S` follows the measurement, with the same 0.1 s margin. `RoomTest`'s collection-return case now keeps
+  Bat 41 and defeats the YellowMob (it kept the removed Bat before) and counts one monster after the room is reset, not two.
+- **Rejected:** moving pit 2 and the leg-hold left (by estimate it needs more room than the leg-hold's pocket leaves);
+  keeping the Bat.

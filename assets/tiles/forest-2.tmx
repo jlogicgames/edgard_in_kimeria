@@ -306,13 +306,6 @@
     <property name="offPos" type="float" value="5"/>
    </properties>
   </object>
-  <object id="43" name="Bat" type="Bat" x="672" y="288" width="16" height="16">
-   <properties>
-    <property name="isVertical" type="bool" value="false"/>
-    <property name="offNeg" type="float" value="1"/>
-    <property name="offPos" type="float" value="0"/>
-   </properties>
-  </object>
   <object id="50" name="YellowMob" type="YellowMob" x="192" y="288" width="48" height="32">
    <properties>
     <property name="offNeg" type="float" value="6"/>
