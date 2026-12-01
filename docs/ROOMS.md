@@ -1176,8 +1176,12 @@ Times are scripted-hero measurements, not playtests.
   walker and is jumped in flight again (the rearing answer is gone from the scripts); `forest-1-route`'s entrance moved from x 1344
   to 1288 and `forest-1-climb` got a hanging post (x 8160-8176, y 0-192) so that the longer gob never reaches an entrance.
 - Known, unchanged from before D166: a stomp on the route room's hanging spider bounces the hero onto the ladder slab without
-  the lever; the escalators room's lever wall can be passed over its two running lifts (measured on the old tree, 1,429 of
-  8,640 sampled lift jumps with the 11x22 body, 1,679 now; tracked under [#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705) until its own issue is filed, [#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715)).
+  the lever.
+- Closed ([#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715), 2026-12-01): the escalators room's lever wall
+  could be passed over its running lift (1,429 of 8,640 sampled lift jumps with the 11x22 body, 1,679 with the 14x28 one). A
+  hanging root (collision id 1474, x 480-496, y 0-224, laid by the installer,
+  [#727](https://github.com/jlogicgames/edgard_in_kimeria/issues/727)) now stands on the wall's near edge from the ceiling into
+  its top; the raised wall slides up in front of it, and the root's foot below the wall leaves an 80 px passage (96 before).
 
 ## Passages raised to 48 px (#704, D167, 2026-11-29)
 
@@ -1214,8 +1218,8 @@ were walked under: a scripted hero walked each of them along the floor without l
   - `forest-canopy`: with platform 76 raised, a jump from it landed on platform 78 past the falling platform in 79 of 1,584
     tries (none before); 78 rose 16 px: none.
   - `forest-1-escalators`, past the lever wall without the lever: from the logs 7 to 0 of 1,584; from the lift 2,804 to 2,506
-    of 9,000; from the escalator 1,247 to 1,204 of 9,000. The lift and escalator skips are older
-    ([#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715)).
+    of 9,000; from the escalator 1,247 to 1,204 of 9,000. The lift and escalator skips were older; the hanging root of
+    [#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715) closed them.
   - Asserted by their room tests: `forest-1-climb` (no jump from the floor reaches the block), `forest-1-guard` (no jump passes
     or stomps the guard or clears the cloud), `forest-walls` (no jump from the second branch skips the top one) and
     `forest-canopy` (the falling platform), each at four frame rates; `forest-fissure` (no jump from the branch clears the

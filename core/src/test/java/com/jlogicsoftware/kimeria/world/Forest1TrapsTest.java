@@ -52,6 +52,7 @@ class Forest1TrapsTest {
     // Authored geometry (docs/ROOMS.md, "forest-1 trap placement plan").
     static final float START_X = 656, MOB_X = 928, PUFF_X = 784, LIP = 1024, PIT_END = 1200, LOG_X = 1104, LOG_END = 1136;
     static final float CHECKPOINT_X = 1248; // x of the room exit (16 px wide; 32 px more pit since D166, #705)
+    private static final float WALL_X = 480; // the escalator room's lever wall (id 14)
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
     private TrapWarnings warnings = new TrapWarnings();
@@ -239,6 +240,47 @@ class Forest1TrapsTest {
         assertEquals(0, l.objects.stream().filter(o -> o instanceof Puffball || o instanceof RedMob || o instanceof ThornTrap).count(), "nothing that kills");
         assertEquals(0, l.player.position.x, .01f);
         assertEquals(256, l.player.position.y, .01f);
+    }
+
+    /**
+     * #715: the lever wall cannot be jumped. A root hangs from the ceiling into the wall's top, so from either running
+     * escalator, at every phase of its run, no jump to the right takes the body past the wall's near face while it is down.
+     */
+    @Test void noJumpFromARunningEscalatorPassesTheLoweredWall() {
+        for (float step : new float[]{1f / 144f, STEP, 1f / 30f, 1f / 20f})
+            for (boolean vertical : new boolean[]{true, false}) sweepJumps(vertical, step);
+    }
+
+    private void sweepJumps(boolean vertical, float step) {
+        Level l = new Level(assets, game, player(), "forest-1", Rectangle::new, emptyStock());
+        l.enterNextRoom(player());
+        l.enterNextRoom(player()); // forest-1-escalators
+        int tries = 0;
+        float cycle = vertical ? 4.5f : 7.7f; // seconds there and back, rounded up
+        for (float phase = 0; phase < cycle; phase += 5 * STEP)
+            for (float spot = 0; spot <= 1; spot += .25f)
+                for (float release : new float[]{.25f, .5f, 3f}) {
+                    held.clear(); pressed.clear();
+                    l.resetCurrentRoom(player());
+                    var ride = l.escalators.stream().filter(e -> e.isVertical == vertical).findFirst().orElseThrow();
+                    l.player.position.set(0, 256);
+                    for (float t = 0; t < phase; t += step) { l.update(step); pressed.clear(); }
+                    // The body's left edge from half over the platform's left end to half over its right end.
+                    l.player.position.set(ride.getX() - HeroBody.CENTRE + spot * ride.getWidth(), ride.getY() - HeroBody.FEET);
+                    l.player.velocity.setZero();
+                    for (int i = 0; i < 3; i++) { l.update(step); pressed.clear(); }
+                    if (l.player.currentEscalator() != ride) continue; // an end of the platform may slip from under him
+                    tries++;
+                    pressed.add(Input.Keys.J);
+                    for (float t = 0; t < 2f; t += step) {
+                        held.clear(); held.add(Input.Keys.J);
+                        if (t < release) held.add(Input.Keys.D);
+                        l.update(step); pressed.clear();
+                        assertTrue(bodyRight(l) <= WALL_X + .01f, "past the lowered wall from the " + (vertical ? "lift" : "escalator")
+                            + " at phase " + phase + ", spot " + spot + ", release " + release + ", step " + step + ": " + l.player.position);
+                    }
+                }
+        assertTrue(tries > 300, "the sweep jumps from the platform: " + tries);
     }
 
     /** The course's own walls (#500): the seam walls at x 624 and 640 and the floor from x 640 stand where the card and the drawn seam say. */
