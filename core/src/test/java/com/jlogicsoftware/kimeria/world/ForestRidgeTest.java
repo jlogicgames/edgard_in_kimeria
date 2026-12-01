@@ -26,7 +26,7 @@ class ForestRidgeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 8.47f, ASSIST_MASTERED_S = 7.98f, SLOWEST_START_S = 12.67f;
+    private static final float MASTERED_S = 8.47f, ASSIST_MASTERED_S = 7.80f, SLOWEST_START_S = 12.67f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -105,7 +105,7 @@ class ForestRidgeTest {
      * D170).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheLedgeStompsItOnlyInItsRecoveryAndIsMostlySafeAfterALongWait() throws Exception {
-        int[][] pins = {{22, 19, 21, 19}, {3, 38, 18, 22}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{23, 18, 19, 21}, {3, 38, 18, 22}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", ForestRidgeRoute::careless, -1), "assist " + (assist == 1));
@@ -117,7 +117,7 @@ class ForestRidgeTest {
      * a stand on the floor for 0 to 8 s ({@code backWay(0, wait)}).
      */
     @Test void aHeroWhoLeavesTheLedgeByItsBackEndIsBittenAsMeasured() throws Exception {
-        int[][] walks = {{32, 9, 20, 20}, {26, 15, 18, 22}}, stands = {{26, 15, 20, 20}, {26, 15, 18, 22}};
+        int[][] walks = {{32, 9, 20, 20}, {27, 14, 16, 24}}, stands = {{26, 15, 20, 20}, {27, 14, 17, 23}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(walks[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(level, wait, 0), -1),
@@ -133,7 +133,7 @@ class ForestRidgeTest {
      * 2026-11-30; none before it: its bite now arrives after the 0.5 s wind-up of before D170).
      */
     @Test void aHeroWhoLeavesTheBackEndAsItBaysAndWaitsOnTheFloorIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{41, 0, 40, 0}, {23, 18, 21, 19}};
+        int[][] pins = {{41, 0, 40, 0}, {21, 20, 22, 18}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(level, 0, wait), 0),
@@ -146,7 +146,7 @@ class ForestRidgeTest {
      * moved the entrance; 88 and none before D170; 69 before D167).
      */
     @Test void aHeroWhoDoesNotWaitIsMostlyBittenAndNeverStompsItOutsideItsRecovery() throws Exception {
-        int[][] pins = {{92, 29}, {30, 91}};   // {bitten, out}: without the assist, with it
+        int[][] pins = {{87, 34}, {30, 91}};   // {bitten, out}: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             int bitten = 0, out = 0;

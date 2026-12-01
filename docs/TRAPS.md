@@ -365,7 +365,7 @@ Consequence (D93): `explosion`, as the stump. Decision D47, D59.
 | Telegraph (D7) | the platform shakes; the log and the branch show crumble1 (the split opens), then crumble2 (it snaps), each for half the warning |
 | Warning | `TrapWarnings.FALLING_PLATFORM_SECONDS`: 0.5 s / 1.0 s |
 | Lethal part | none of its own: the fall leaves the hero over a pit or the `Deadline`; over a solid floor the platform sinks into it and the hero is left standing on the floor line (D69). A rotten branch never stands over a pit or above a one-way platform (D80), so its fall only costs height |
-| Counter | keep moving, jump off before the fall; on a tree, jump up to the next branch (64 px up, landing to landing, takes about 0.45 s of the 0.5 s: `TreeClimbTest.theNextRottenBranchSixtyFourPixelsUpIsReachedWellInsideTheWarning`, D167) or take the sound tree |
+| Counter | keep moving, jump off before the fall; on a tree, jump up to the next branch (64 px up, landing to landing, takes 0.63 s, a little over the 0.5 s warning, since D181 (0.45 s before it): `TreeClimbTest.theNextRottenBranchSixtyFourPixelsUpIsReachedWellInsideTheWarning`, D167) or take the sound tree |
 | Reset | saved room state (D7) on a healer revisit, otherwise room rebuild; a fallen branch stays fallen until then, so it is never the only way up (D26, D80) |
 | Taught in | `forest-0-traps` (D40); the branch skin is first met in `forest-1-tree`, on the lowest branch of its rotten column, whose fall lands on the floor 64 px down |
 | Load checks | `FallingPlatform.Skin.fromMap` (unknown skin fails); branch: `FallingPlatform.branchProblem` (no one-way platform under its fall, D69; the room's goal reachable with every rotten branch gone, D26), mirrored in `check_tiled_links.py` |

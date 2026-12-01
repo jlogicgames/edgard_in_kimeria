@@ -27,7 +27,7 @@ class ForestWallsTest {
     /** A late take-off from the top branch (body centre x): it overshoots the second wall and lands in the YellowMob's range. */
     private static final float LATE_LEAP = 857;
     /** Pinned: that leap's death for a hero who does not swing (3.90 s with the old wall, from a take-off at x 857 that came down on the bite). */
-    private static final float LATE_LEAP_DEATH_S = 3.47f;
+    private static final float LATE_LEAP_DEATH_S = 3.83f;
     private float redMobAt;
     /** How each mob died in the last drive: its class name to {@code stomp} (the bounce, the hero in the air) or {@code sword}. */
     private final java.util.Map<String, String> killedBy = new java.util.HashMap<>();
@@ -91,8 +91,8 @@ class ForestWallsTest {
         float seconds = drive(new ForestWallsRoute(false), level, out);
         System.out.printf("walls mastered route: %.2f s%n", seconds);
         assertTrue(seconds > 0 && seconds <= 20, "reached the exit alive within D19's 20 s: " + seconds);
-        assertEquals(5.28f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
-        assertEquals(4.35f, redMobAt, .1f, "the RedMob's place (x 1136) is passed this far into the route");
+        assertEquals(5.65f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
+        assertEquals(4.72f, redMobAt, .1f, "the RedMob's place (x 1136) is passed this far into the route");
         assertEquals(java.util.Map.of("YellowMob", "stomp", "RedMob", "stomp"), killedBy, "what kills each mob on the route");
         assertTrue(out[1], "the leap lands on the second wall's top, on the Bat");
     }

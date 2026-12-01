@@ -5825,6 +5825,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   worst retry of `forest-1-climb`, 7.05 s (6.65 before D166).
 - **Known and left as they are, for the author** (found while re-tuning or in the review of 9289fd96; no gate fails; each is
   tracked in the issue its line names, under [#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)):
+  - Resolved by D181 ([#725](https://github.com/jlogicgames/edgard_in_kimeria/issues/725)): the same margin also pulled a hero
+    down onto a platform below the apex of any jump.
   - Resolved by D167 ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704)): a standing jump from a one-way or
     moving platform under a passage lower than about 52 px snapped back to the platform (the 24 px catch-up margin against the
     28 px body).
@@ -6701,3 +6703,24 @@ points above are met where the text does not say, and what was added:
   Bat 41 and defeats the YellowMob (it kept the removed Bat before) and counts one monster after the room is reset, not two.
 - **Rejected:** moving pit 2 and the leg-hold left (by estimate it needs more room than the leg-hold's pocket leaves);
   keeping the Bat.
+
+## D181. The catch-up margin is for a hero who stands, not one at a jump's apex ([#725](https://github.com/jlogicgames/edgard_in_kimeria/issues/725), 2026-12-01, amends D166, D167)
+
+- **Cause:** `CollisionUtils` adds a 24 px margin to the one-way platform test when the body's vertical speed is under 20 px/s,
+  for a rider whose platform sinks away. A jump's apex has a speed under 20 px/s for a frame or two as well, so a platform whose top
+  lay up to 24 px below the hero's feet pulled him down onto it in one frame (seen in `forest-walls`, `forest-1-escalators` and
+  `forest-1-climb`). D167 had switched the margin off only after a bumped head.
+- **Rule:** `Player.catchesUpToPlatforms()` is true only while he is on the ground (and has not bumped his head since): a body in the
+  air never gets the margin. A rider keeps `onGround` every frame, so the sinking platform, the lifts and a step off a ledge behave as
+  before; a landing from a fall (speed over 20 px/s) never had it. Reach upward is unchanged (the margin only ever pulled down).
+  `LowCeilingJumpTest.aJumpTurnsAtItsApexWithoutSnappingOntoAPlatformBelow` pins it at 60, 30 and 144 Hz; the lift scenes of
+  `EscalatorSurfaceTest` and `AllocationBudgetTest` now start the hero standing, as a rider is.
+- **Measured consequence (accepted by the author, 2026-12-01):** the snap was a free shortcut, so routes that land from an apex are
+  slower, none by more than 0.6 s, none beyond D105 or D19: `forest-walls` 5.28 → **5.65 s** (late-leap death 3.47 → 3.83 s, the
+  RedMob reached at 4.72 s, was 4.35); `forest-1-tree` rotten column 3.42 → **3.97 s**, each 64 px hop 0.45 → **0.63 s**;
+  `forest-ridge` with the assist 7.98 → **7.80 s** (faster). The ridge sweeps move by a few runs of 121 or 81 (`ForestRidgeTest`: without the
+  assist 87 bitten of 121 for a walk with no stop, was 92; 23/18/19/21 on a walk with pauses, was 22/19/21/19; with it 21/20/22/18 after a
+  leave-and-wait, was 23/18/21/19; 27/14/16/24 and 27/14/17/23 on the back-end walks, was 26/15/18/22).
+- **A rule relaxed, for the author's eye:** the 64 px hop between rotten branches no longer fits inside the 0.5 s warning (0.63 s). It
+  only matters to a hero who misses and falls back, who finds the branch he left gone; a hero who lands always had the next branch
+  fresh, and every branch he left still falls behind him (`TreeClimbTest`). The test now allows 0.7 s; `docs/TRAPS.md` says 0.63 s.
