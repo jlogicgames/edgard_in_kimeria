@@ -385,6 +385,87 @@ The author's check in the running game (desktop and web: the size, every
 attack's animation, the lift seen and heard, the fight harder but fair) and the audition of the three re-voiced and new
 sounds, tracked on [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699).
 
+## Beetle summon (#713, card approved)
+
+**Status — 2026-12-01:** the card was approved by the author; not built yet
+([#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)): the code comes after #699 is merged.
+It builds on the treant and the platform lift of [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699): the
+boss pose, its place in the choice beside the lift and the heights near the raised platforms are fixed once that card is.
+The decision will be D175.
+
+The boss calls three flying beetles (D145) that hunt the hero and dive at the spot where the hero stands, one at a time.
+The hero has met the beetle in `forest-roost`: the answer is the same, get clear of the drawn line.
+
+### Number and choice
+
+| Item | Value |
+| --- | --- |
+| Beetles per summon | 3, which is also the cap; fixed storage, built at level load |
+| When (D7) | every **third** ready special is the summon, wherever the hero stands; the two before it are chosen by place as today. No chance. The platform lift is not counted: [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)'s card proposes its own clock for it, the lift going first when both are due and the summon staying due (that card is not approved) |
+| Next summon | the special clock stands still while a summoned beetle is alive, so no special and no new summon starts until all three are gone; it then runs its 3 s from zero |
+
+With a special ready every 3 s, the first summon comes after about 10 to 12 s of fighting. The elixir fight (two swings)
+normally ends before it.
+
+### Wind-up
+
+- A new `TrapWarnings.BOSS_SUMMON_WARNING_SECONDS`: **0.5 s**, 1.0 s with the assist, sampled once.
+- The boss stands, raises its branches and its core flares (three frames on a sheet row #699's card reserves, drawn in #713 after the treant lands). Heard: its own rising
+  call. Seen: specks gather at the places the beetles will come out of.
+- Poise through the whole wind-up, as every special: one hit lands without interrupting it, and a lethal hit cancels it.
+- After the wind-up the beetles come out, the boss has the ordinary 0.3 s recovery and goes back to walking and sweeping.
+
+### Entry, flight and behaviour
+
+- **Entry (D103):** three fixed places high in the arena (left of centre, centre, right of centre, under the ceiling and
+  above the platforms at their highest), worked out by `BossArena` from the room and checked at load: inside the room and
+  the view, clear of solids and platforms, off the protected spans. A beetle never appears on the hero. Each arrival has
+  a burst of specks and its own sound, one per summon.
+- **Flight:** each flies from its place, at the chase speed (70 px/s) or faster on the way in, to a point whose body
+  bottom is **56 px** over the surface under the hero: above the standing hero and the standing sword (46 px), within a
+  jumping shot, and within the met beetle's 64 px dive. It passes in front of one-way platforms (D175 amends D146 for
+  summoned beetles only).
+- **Same as the met beetle:** the 0.5 s notice in body language (on arriving), the commit within 48 px with a clear
+  straight line (a platform overhead stops it: shelter), the locked spot, the 0.4 s wind-up (0.8 s assisted), the 0.25 s
+  dive, the burst and its shape, harmless contact, the sword and stomp bursting it, the quiet kills.
+- **Different:** it hears the hero anywhere in the arena and never loses interest, so every one ends in a dive, a sword
+  burst or a quiet kill.
+
+### Fairness
+
+- **One dive at a time:** a beetle commits only when no other summoned beetle is winding up or diving and **1.0 s** has
+  passed since the last burst or kill. The first to commit is the first in entry order that can.
+- **One threat at a time with the boss:** a beetle commits only while the boss walks, stands or recovers; never during a
+  sweep, a counter or a special. While a beetle is committed (0.65 s) the boss stands and starts no sweep. A sword hit on
+  the standing boss still starts the counter, which cannot hurt until after the dive has ended.
+- **Safe answers:** run 47 px from the end of the line either way, jump over the blast as it lands, or stand under a
+  platform.
+- **Sword only:** nothing has to be killed. Every summoned beetle ends itself by diving, so the hero baits each dive and
+  walks out of it. A sword hit on one still bursts it and catches the hero.
+- **A burst hurts only the hero**, never the boss.
+
+### Arena (D59)
+
+A beetle does not commit when its burst, anywhere from the start of the line to its end, would overlap the entrance or exit
+span; a hero standing there is safe from beetles, the same refuge as from the other specials. A respawned hero meets a
+sleeping boss and no beetles.
+
+### Overlaps
+
+- One swing that reaches a beetle and the boss: the burst kills the hero first, so the boss takes no hit (the rule for a
+  hero already killed).
+- One fireball that reaches both: the beetle takes it, the ball is spent, the boss is untouched.
+- A quietly killed beetle leaves its body (D101): harmless, crumbled or burnt as always. A body still lying when the next
+  summon starts crumbles then, since its storage is reused.
+
+### Reset
+
+| Moment | What the beetles do |
+| --- | --- |
+| Hero dies | a dive under way finishes and is seen, harmless; the others hover and commit no more |
+| Retry | the room is rebuilt: no beetles, no bodies, the cycle starts again |
+| Boss defeated | every live beetle drops out of the air in a puff and is gone, no burst; lying bodies stay |
+
 ## Retry, elixir and completion
 
 Death rebuilds the boss at full energy and throne, respawning the hero at 2640,256 with
