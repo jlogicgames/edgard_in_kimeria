@@ -137,10 +137,15 @@ class BossCombatTest {
         assertEquals(state, boss.getState(), "Boss failed to reach " + state);
     }
 
-    private void outsideSwing() { level.player.position.set(boss.getX() - 90, 256); }
-    // Facing left boss: body at x+7..25, mirrored weapon x-8..8. Sword hits from safe spacing.
+    /**
+     * Where the boss's frame would start if its body lay 7 px in, as in the 48 px frame these distances were written for: the
+     * treant's 96 px frame (D174) holds its body 25 px in, and its sweep reaches as far past the body as the axe did.
+     */
+    private float frameX() { return boss.hitboxBounds().x - 7; }
+    private void outsideSwing() { level.player.position.set(frameX() - 90, 256); }
+    // Facing left boss: body at frameX()+7..31, mirrored sweep frameX()-9..8. Sword hits from safe spacing.
     private void inSwordRange() {
-        level.player.position.set(boss.getX() - 36, 256);
+        level.player.position.set(frameX() - 36, 256);
         level.player.facingRight = true;
         level.player.setOnGround(true);
     }
@@ -407,12 +412,13 @@ class BossCombatTest {
         assertSame(dialogue, healerField.get(running), "The completed exit sends only one callback");
     }
 
-    @Test void normalUsesSeventhArtRowAndEveryCounterPoseUsesThirdRow() throws Exception {
+    /** The treant's sheet (D174): the sweep on the fourth row (one-based), the whole counter sequence on the fifth. */
+    @Test void normalUsesTheSweepRowAndEveryCounterPoseUsesTheCounterRow() throws Exception {
         Map<TextureRegion, Integer> rows = new IdentityHashMap<>();
         Assets tagged = new Assets() {
             @Override public TextureRegion region(String path, float x, float y, float w, float h) {
                 TextureRegion region = new TextureRegion();
-                rows.put(region, (int) y / 32 + 1); return region;
+                rows.put(region, (int) y / Boss.FRAME + 1); return region;
             }
         };
         Boss actor = new Boss(tagged, game, null, 0, 0, null);
@@ -420,10 +426,10 @@ class BossCombatTest {
         Map<?, ?> animations = (Map<?, ?>) field.get(actor);
         Animation<?> normal = (Animation<?>) animations.get(Boss.State.NORMAL);
         assertEquals(1.4f / 2.25f, normal.getAnimationDuration(), .00001f);
-        for (Object frame : normal.getKeyFrames()) assertEquals(7, rows.get(frame));
+        for (Object frame : normal.getKeyFrames()) assertEquals(4, rows.get(frame));
         for (Boss.State state : new Boss.State[]{Boss.State.WARNING, Boss.State.COUNTER, Boss.State.COUNTER_RECOVERY}) {
             Animation<?> animation = (Animation<?>) animations.get(state);
-            for (Object frame : animation.getKeyFrames()) assertEquals(3, rows.get(frame));
+            for (Object frame : animation.getKeyFrames()) assertEquals(5, rows.get(frame));
         }
         Animation<?> counter = (Animation<?>) animations.get(Boss.State.COUNTER);
         assertEquals(.3f / 2.25f, counter.getAnimationDuration(), .00001f);
@@ -517,7 +523,7 @@ class BossCombatTest {
 
     @Test void throneWakeAndPursuitNeverReseatAndRetryRestoresFullBossWithElixir() {
         encounter();
-        level.player.position.x = boss.getX() + 16 - HeroBody.CENTRE - Boss.WAKE_DISTANCE - 1;
+        level.player.position.x = boss.hitboxBounds().x + boss.hitbox.width / 2 - HeroBody.CENTRE - Boss.WAKE_DISTANCE - 1;
         frames(1); assertFalse(boss.awakened());
         level.player.position.x += 3;
         frames(2); assertTrue(boss.awakened());
@@ -713,7 +719,7 @@ class BossCombatTest {
         // during WALK; on the following frame the old AI starts NORMAL inside the same
         // already-counted player swing, so no second collision can cancel that strike.
         windUp(0);
-        level.player.position.set(boss.getX() - 38, 256);
+        level.player.position.set(frameX() - 38, 256);
         level.player.facingRight = true;
         level.player.setOnGround(true);
         frames(1);
@@ -758,7 +764,7 @@ class BossCombatTest {
             encounter();
             boss.facingRight = heroOnRight;
             level.player.facingRight = !heroOnRight;
-            level.player.position.x = boss.getX() + (heroOnRight ? 120 : -120);
+            level.player.position.x = frameX() + (heroOnRight ? 120 : -120);
             boss.collidedWithActor(true);
             assertEquals(heroOnRight, boss.facingRight, "The initial hit locks the selected boss facing");
             assertEquals(11, boss.energy());
@@ -905,12 +911,12 @@ class BossCombatTest {
 
     @Test void stompBouncesAndBodyBlocksWithoutDamageEvenWhileSwinging() {
         encounter();
-        level.player.position.set(boss.getX() - 10, boss.hitboxBounds().y - 48 - 1);
+        level.player.position.set(frameX() - 10, boss.hitboxBounds().y - 48 - 1);
         level.player.velocity.y = 150;
         frames(1);
         assertTrue(level.player.velocity.y < 0); assertEquals(12, boss.energy());
         assertFalse(level.player.isGotHit());
-        level.player.position.set(boss.getX() - 9, 256);
+        level.player.position.set(frameX() - 9, 256);
         level.player.velocity.setZero(); // the bounce above must not carry him off during the wind-up
         level.player.setOnGround(true); pressed.add(Input.Keys.K); frames(1 + WINDUP_FRAMES);
         assertFalse(level.player.isGotHit());

@@ -179,7 +179,7 @@ depth; the sky, the moon and the gameplay objects keep theirs. The giant `edge-g
 export, nothing else is blurred), lie in the faster group `foreground-near-<room>` (2.2), stay clear of open pits and never hide more
 than 35 % of a sharp piece (50 % at a room's first or last camera); the HUD is drawn over every layer, so it needs no clearance. Draw code stays
 allocation free (`AllocationBudgetTest`). Status: accepted by the author, 2026-11-24 ([#236](https://github.com/jlogicgames/edgard_in_kimeria/issues/236)).
-The floors carry still mushrooms and sticks (D174) in the scenery layer `floor-decor`, placed by the rule in
+The floors carry still mushrooms and sticks (D176) in the scenery layer `floor-decor`, placed by the rule in
 `tools/floor_decor.py` (clear of every trap, far from the family it resembles, decor tier, no rim): never edit the layer by
 hand; after a room changes run the installer, and `validateContrast` measures every piece.
 Every forest room has a foreground, and a long one (736 px or wider) is not left empty in the middle (D153): no stretch over 320 px

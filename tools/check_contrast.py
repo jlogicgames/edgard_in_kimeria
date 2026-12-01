@@ -21,7 +21,7 @@ the coin has no light, NO_HALO):
 - active (hero, traps, enemies, collectables, mechanisms): outline >= ACTIVE_OUTLINE_MIN;
 - decor (`Decor` kinds, `HangingVine`): outline <= DECOR_OUTLINE_MAX, DECOR_BODY_MIN <= body <= DECOR_BODY_MAX,
   chroma <= DECOR_CHROMA_MAX. D108: there is no absolute ink floor; decor is measured relative to the composited background.
-- floor decor (D174, the mushrooms and sticks of the `floor-decor` layer): the decor limits, every placed piece over what
+- floor decor (D176, the mushrooms and sticks of the `floor-decor` layer): the decor limits, every placed piece over what
   is drawn behind it;
 - trunk kinds (D130, the `Decor` kinds drawn behind the play tiles: trunk, snag): their mean OKLab distance from the nearest
   terrain colour (every colour of the terrain sheet but its decor-tier props) is at least TRUNK_SOIL_MIN, so a tree never reads
@@ -247,6 +247,8 @@ SPRITES = {
     'FallingPlatform:branch': ('active', 'objects/trap-rotten-perch.png', (0, 0, 32, 16), 1, 'top', FULL),
     'FallingPlatform:branch-left': ('active', 'objects/trap-rotten-perch.png', (96, 0, 32, 16), 1, 'top', FULL),
     'Escalator': ('active', 'objects/GreyOff.png', (0, 0, 32, 8), 1, 'top', FULL),
+    # #699 (D174): the boss's lifted platforms draw the forest tileset's floating earth island (tiles 102-103), as painted before.
+    'BossLift': ('active', 'Tileset/ForestTerrain.png', (16, 80, 32, 16), 1, 'top', FULL),
     'Ladder': ('active', 'objects/ladder.png', (0, 0, 16, 16), 1, 'top', FULL),
     'Trigger': ('active', 'objects/lever.png', (0, 0, 16, 16), 2, 'floor', FULL),  # every Trigger draws a Lever: up, and down once pulled
     'Collectable:Coin': ('active', 'objects/coin.png', (0, 0, 16, 16), 2, 'floor', FULL),  # the face and the edge-on turn (#350)
@@ -1779,7 +1781,7 @@ def measure_placement(scene, root, key, x, y, w, h, halos):
     return rows
 
 
-FLOOR_LAYER = 'floor-decor'   # D174: the mushrooms and sticks on the floors, a scenery tile layer, held to the decor tier
+FLOOR_LAYER = 'floor-decor'   # D176: the mushrooms and sticks on the floors, a scenery tile layer, held to the decor tier
 FLOOR_TSX = 'parallax/forest-floor.tsx'
 FLOOR_SHEET = 'assets/images/parallax/forest-floor.png'
 FLOOR_PREFIX = 'Floor:'

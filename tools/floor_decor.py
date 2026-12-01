@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where the floor decor of the forest stands (D174): the `floor-decor` tile layer of every forest map.
+"""Where the floor decor of the forest stands (D176): the `floor-decor` tile layer of every forest map.
 
 The pieces (mushrooms and sticks, art/parallax/forest/floor.grid) are static scenery: one frame, drawn with the factor-1
 scenery behind the play tiles, every object and the hero, so they can never cover a trap. This module decides their places from

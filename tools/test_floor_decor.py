@@ -1,4 +1,4 @@
-"""Behavioural checks for the floor decor of the forest (tools/floor_decor.py, D174)."""
+"""Behavioural checks for the floor decor of the forest (tools/floor_decor.py, D176)."""
 import sys
 import unittest
 from pathlib import Path

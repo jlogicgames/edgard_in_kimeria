@@ -8,13 +8,14 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.BossFeedback;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
+import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.world.Level;
 
 /** Forest boss. Damage is resolved by Level AFTER the player's sword and movement. */
 public final class Boss extends Enemy<Boss.State> implements CollideBody {
-    public enum State { THRONE, WALK, IDLE, NORMAL, HURT, WARNING, COUNTER, COUNTER_RECOVERY, RECOVERY, DEAD, ROCKS, ROOTS, BLOW }
+    public enum State { THRONE, WALK, IDLE, NORMAL, HURT, WARNING, COUNTER, COUNTER_RECOVERY, RECOVERY, DEAD, ROCKS, ROOTS, BLOW, LIFT }
     public static final int MAX_ENERGY = 12;
     private static final int FIREBALL_DAMAGE = 2;
     public static final float SPEED = 65f, WAKE_DISTANCE = 160f;
@@ -31,7 +32,12 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     /** A special attack is ready this long after the boss wakes and after the last special ended (#625, D157). */
     public static final float SPECIAL_COOLDOWN = 3f;
     /** The ready special by the hero's place: a blow at most this far (body centres), rocks beyond {@link #ROCKS_DISTANCE}. */
-    public static final float BLOW_DISTANCE = 48f, ROCKS_DISTANCE = 160f;
+    public static final float BLOW_DISTANCE = 56f, ROCKS_DISTANCE = 160f;
+    /**
+     * The platform lift (#699, D174): ready this long after the wake and after the platforms are back down (and, as every
+     * special, {@link #SPECIAL_COOLDOWN} after the last special); the platforms then stay up {@link #LIFT_HOLD} s.
+     */
+    public static final float LIFT_COOLDOWN = 10f, LIFT_HOLD = 6f;
     /**
      * Poise of the sweep: from the crouch pose to the end of the damaging frame a landed hit does not interrupt it. Times of the
      * sweep's base timeline: with the assist the wind-up poses, and so this window, are stretched (D171).
@@ -41,14 +47,35 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     private static final float FLOOR_SLACK = 1f;
     private static final float HALF = .5f;
     private static final float BLOOD_IMPACT_Y_FRACTION = .45f;
-    private static final Hitbox NORMAL_BOX = Hitbox.rect(24, 22, 16, 8);
-    private static final Hitbox COUNTER_BOX = Hitbox.rect(24, 12, 16, 15);
-    /** A one-frame pose: its frame time and size, and its place on the sheet (rows 2 and 6, docs/BOSS.md). */
-    private static final float POSE_SECONDS = 1f, POSE_WIDTH = 48, POSE_HEIGHT = 32;
-    private static final float ROCKS_POSE_X = 0, ROCKS_POSE_Y = 64, ROOTS_POSE_X = 144, ROOTS_POSE_Y = 192,
-        BLOW_POSE_X = 48, BLOW_POSE_Y = 192;
+    /** The treant's frames (#699, D174): 96 x 96, eight a row on Boss.png (docs/BOSS.md, "Sheet inspection"). */
+    public static final int FRAME = 96;
+    private static final int SHEET_COLUMNS = 8;
+    private static final String SHEET = "images/enemy/Boss.png";
+    /** The body (the trunk from the head to the feet; the antlers and arm twigs lie outside it): x 25..48, y 50..95. */
+    private static final Hitbox BODY_BOX = Hitbox.rect(25, 50, 24, 46);
+    /**
+     * The sweep's flat trail at the knees, x 49..64, y 86..91 of the sweep frame (boss.grid): 15 px past the body, as the axe
+     * reached, so the hero's sword (22 px) still outreaches it and a press before the sweep can interrupt it.
+     */
+    private static final Hitbox NORMAL_BOX = Hitbox.rect(48, 84, 17, 10);
+    /**
+     * The counter's tall crescent, x 25..76, y 37..95 of both counter frames (boss.grid): in front of the body and over its
+     * head, where the arc passes (a hero bouncing on the head is caught); never behind the body.
+     */
+    private static final Hitbox COUNTER_BOX = Hitbox.rect(25, 37, 52, 59);
+    /** The Tiled marker is 32 x 32: the body stands centred on it, the feet on its bottom edge. */
+    private static final float MARKER_SIZE = 32;
+    private static final int THRONE_ROW = 0, WALK_ROW = 1, IDLE_ROW = 2, NORMAL_ROW = 3, COUNTER_ROW = 4, HURT_ROW = 5,
+        DEAD_ROW = 6, SPECIALS_ROW = 7, LIFT_ROW = 8;
+    private static final int THRONE_FRAMES = 4, WALK_FRAMES = 8, IDLE_FRAMES = 8, NORMAL_FRAMES = 4, HURT_FRAMES = 4,
+        DEAD_FRAMES = 6, ROCKS_FRAMES = 2, ROOTS_FRAMES = 2, BLOW_FRAMES = 3, LIFT_FRAMES = 6, WARNING_FRAMES = 2, COUNTER_FRAMES = 2;
+    private static final int COUNTER_COLUMN = 2, ROOTS_COLUMN = 2, BLOW_COLUMN = 4;
+    /** Bark chips the husk crumbles into when the dead boss is removed (#699). */
+    private static final int HUSK_CHIPS = 14;
+    private static final float THRONE_FRAME = .2f, WALK_FRAME = .1f, IDLE_FRAME = .1f, HURT_FRAME = .05f;
     private static final String NORMAL_SOUND = "boss_sweep", COUNTER_SOUND = "boss_sweep_counter";
     private static final String WINDUP_SOUND = "boss_sweep_windup", WINDUP_LONG_SOUND = "boss_sweep_windup_long";
+    private static final String LIFT_SOUND = "boss_lift_call";
     private final Level level;
     private int energy = MAX_ENERGY;
     private final BossFeedback feedback = new BossFeedback();
@@ -62,39 +89,48 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     private float specialClock;
     /** The one hit a poise window lets through has landed on this attack. */
     private boolean poiseSpent;
+    /** Fight seconds the platforms have lain at rest since the wake, and seconds they have stood at full height. */
+    private float liftClock, liftHeld;
+    /** The lift's wind-up sampled at its start (D7), and whether the platforms have been sent up. */
+    private float liftWarning;
+    private boolean liftSent;
+    /** Specials chosen by the hero's place since the wake (rocks, roots, blow; the lift is not counted): #713's cycle. */
+    private int placeSpecials;
     private Escalator escalator;
 
     /** @param arena where the special attacks may reach ({@link Level#bossArena}) */
     public Boss(Assets assets, GameContext game, Level level, float x, float y, BossArena arena) {
-        super(assets, game, "Boss", x, y, 48, 32, 0, 0, State.class);
+        super(assets, game, "Boss", x + MARKER_SIZE * HALF - (BODY_BOX.offsetX + BODY_BOX.width * HALF),
+            y + MARKER_SIZE - FRAME, FRAME, FRAME, 0, 0, State.class);
         this.level = level;
         attacks = arena != null ? new BossAttacks(assets, game, level, arena) : null;
-        // The body is drawn within x 8..24, y 5..32 of every live frame (boss.grid), a pixel inside this box (D10); the axe
-        // fills NORMAL_BOX on the sweep and COUNTER_BOX on both counter frames (tools/test_enemy_sprites.py).
-        hitbox = Hitbox.rect(7, 4, 18, 28);
-        putAnimation(State.THRONE, spriteAnimation(4, .2f, 48, 32, 0, 224), true);
-        putAnimation(State.WALK, spriteAnimation(4, .1f, 48, 32, 0, 32), true);
-        putAnimation(State.IDLE, spriteAnimation(4, .1f, 48, 32, 0, 160), true);
-        putAnimation(State.NORMAL, spriteAnimation(4, NORMAL_FRAME, 48, 32, 0, 192), false);
-        putAnimation(State.HURT, spriteAnimation(4, .05f, 48, 32, 0, 96), false);
-        // Show the WHOLE third sheet row (one-based): its two distinct preparation poses during
-        // the warning, then both sweep poses and the extended-axe recovery. No idle loop.
-        putAnimation(State.WARNING, spriteAnimation(2, WARNING_DURATION / 2, 48, 32, 0, 64), false);
-        putAnimation(State.COUNTER, assets.animation("images/enemy/Boss.png", 2, COUNTER_DURATION / 2, 48, 32, 96, 64, 2), false);
-        putAnimation(State.COUNTER_RECOVERY, assets.animation("images/enemy/Boss.png", 1, RECOVERY_DURATION, 48, 32, 144, 64, 1), false);
-        putAnimation(State.RECOVERY, spriteAnimation(4, .1f, 48, 32, 0, 160), true);
-        putAnimation(State.DEAD, spriteAnimation(4, .2f, 48, 32, 0, 128), false);
-        // The special attacks hold one existing pose each (#625): the axe over the horns (untinted, unlike the counter), the
-        // axe in the ground, the low crouch.
-        putAnimation(State.ROCKS, pose(ROCKS_POSE_X, ROCKS_POSE_Y), false);
-        putAnimation(State.ROOTS, pose(ROOTS_POSE_X, ROOTS_POSE_Y), false);
-        putAnimation(State.BLOW, pose(BLOW_POSE_X, BLOW_POSE_Y), false);
+        // The trunk is drawn in BODY_BOX on every live frame; the trails fill NORMAL_BOX on the sweep and COUNTER_BOX on both
+        // counter frames, and lie nowhere else outside the body (tools/test_enemy_sprites.py, D10).
+        hitbox = BODY_BOX;
+        putAnimation(State.THRONE, row(THRONE_FRAMES, THRONE_FRAME, 0, THRONE_ROW), true);
+        putAnimation(State.WALK, row(WALK_FRAMES, WALK_FRAME, 0, WALK_ROW), true);
+        putAnimation(State.IDLE, row(IDLE_FRAMES, IDLE_FRAME, 0, IDLE_ROW), true);
+        putAnimation(State.NORMAL, row(NORMAL_FRAMES, NORMAL_FRAME, 0, NORMAL_ROW), false);
+        putAnimation(State.HURT, row(HURT_FRAMES, HURT_FRAME, 0, HURT_ROW), false);
+        // The counter row: the two warning poses (the arm drawn back, the eyes white), then the two crescent poses, the
+        // last held through COUNTER_RECOVERY.
+        putAnimation(State.WARNING, row(WARNING_FRAMES, WARNING_DURATION / WARNING_FRAMES, 0, COUNTER_ROW), false);
+        putAnimation(State.COUNTER, row(COUNTER_FRAMES, COUNTER_DURATION / COUNTER_FRAMES, COUNTER_COLUMN, COUNTER_ROW), false);
+        putAnimation(State.COUNTER_RECOVERY, row(1, RECOVERY_DURATION, COUNTER_COLUMN + 1, COUNTER_ROW), false);
+        putAnimation(State.RECOVERY, row(IDLE_FRAMES, IDLE_FRAME, 0, IDLE_ROW), true);
+        putAnimation(State.DEAD, row(DEAD_FRAMES, DEATH_DURATION / DEAD_FRAMES, 0, DEAD_ROW), false);
+        // The specials (#699): two stamps a rock, the arm twigs into the soil, the core flaring; the lift rears up.
+        putAnimation(State.ROCKS, row(ROCKS_FRAMES, BossAttacks.ROCK_INTERVAL / ROCKS_FRAMES, 0, SPECIALS_ROW), true);
+        putAnimation(State.ROOTS, row(ROOTS_FRAMES, TrapWarnings.BOSS_ROOTS_WARNING_SECONDS, ROOTS_COLUMN, SPECIALS_ROW), false);
+        putAnimation(State.BLOW, row(BLOW_FRAMES, TrapWarnings.BOSS_BLOW_WARNING_SECONDS / BLOW_FRAMES, BLOW_COLUMN, SPECIALS_ROW), false);
+        putAnimation(State.LIFT, row(LIFT_FRAMES, (TrapWarnings.BOSS_LIFT_WARNING_SECONDS + BossLift.MOVE_SECONDS) / LIFT_FRAMES, 0, LIFT_ROW), false);
         facingRight = false;
         change(State.THRONE);
     }
 
-    private com.badlogic.gdx.graphics.g2d.Animation<com.badlogic.gdx.graphics.g2d.TextureRegion> pose(float x, float y) {
-        return assets.animation("images/enemy/Boss.png", 1, POSE_SECONDS, POSE_WIDTH, POSE_HEIGHT, x, y, 1);
+    /** {@code count} frames of one sheet row from {@code column} on. */
+    private com.badlogic.gdx.graphics.g2d.Animation<com.badlogic.gdx.graphics.g2d.TextureRegion> row(int count, float seconds, int column, int row) {
+        return assets.animation(SHEET, count, seconds, FRAME, FRAME, column * FRAME, row * FRAME, SHEET_COLUMNS);
     }
 
     /** One cue per sweep, at the start of its active frame, hit or miss (D93, #447); never after an abandon. */
@@ -120,7 +156,13 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     public BossAttacks attacks() { return attacks; }
     public boolean specialReady() { return attacks != null && specialClock >= SPECIAL_COOLDOWN; }
     /** True during a special attack, its whole wind-up included. */
-    public boolean isSpecial() { return current == State.ROCKS || current == State.ROOTS || current == State.BLOW; }
+    public boolean isSpecial() {
+        return current == State.ROCKS || current == State.ROOTS || current == State.BLOW || current == State.LIFT;
+    }
+    /** True once the lift's own clock has run (the shared special clock is checked apart). */
+    public boolean liftReady() { return liftClock >= LIFT_COOLDOWN; }
+    /** Specials chosen by the hero's place since the wake, for #713's every-third summon and tests; the lift is not one. */
+    public int placeSpecials() { return placeSpecials; }
     /** True while a landed hit takes its energy but cannot interrupt: a special attack, or the committed part of the sweep. */
     public boolean isPoised() { return isSpecial() || (current == State.NORMAL && attackTime() >= POISE_FROM && attackTime() < POISE_TO); }
     /** True while a hit changes nothing: the orange sequence, and a poised attack that has already taken its one hit. */
@@ -154,19 +196,34 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     }
 
     /**
-     * Starts the ready special chosen by where the hero stands (D7, no chance): rocks when on a platform or far, the blow
-     * when close, else the roots. False, the boss fighting on and the special staying ready, while the hero is in the air or
-     * the chosen attack cannot be placed off the protected spans.
+     * Starts the ready special chosen by where the hero stands (D7, no chance): the lift first when its clock has run and the
+     * hero is on the floor (D174), else rocks when on a platform or far, the blow when close, else the roots. False, the boss
+     * fighting on and the special staying ready, while the hero is in the air or swinging or the chosen attack cannot be placed
+     * off the protected spans.
      */
     private boolean startSpecial() {
-        if (!specialReady() || !player.isOnGround()) return false;
+        // A jump delays the choice until the landing, and a swing until it ends (D174): a hero locked in his 0.5 s swing could
+        // not leave a special that started under it.
+        if (!specialReady() || !player.isOnGround() || player.isSwinging()) return false;
         Rectangle me = hitboxBoundsInto(bodyScratch), hero = player.hitboxBoundsInto(otherScratch);
         float heroX = hero.x + hero.width * HALF, bossX = me.x + me.width * HALF, distance = Math.abs(heroX - bossX);
         boolean onPlatform = hero.y + hero.height < attacks.arena().floor() - FLOOR_SLACK;
+        // The lift comes first, on its own clock, when the hero stands on the floor: it takes the platforms from him (D174).
+        if (!onPlatform && liftReady() && level.bossLiftsAtRest()) {
+            attacks.clear();
+            change(State.LIFT);
+            liftClock = 0;
+            liftSent = false;
+            TrapWarnings warnings = game.trapWarnings();
+            liftWarning = warnings != null ? warnings.duration(TrapWarnings.BOSS_LIFT_WARNING_SECONDS) : TrapWarnings.BOSS_LIFT_WARNING_SECONDS;
+            if (game.playSounds()) game.playSound(LIFT_SOUND);
+            return true;
+        }
         State state = onPlatform || distance > ROCKS_DISTANCE ? State.ROCKS : distance <= BLOW_DISTANCE ? State.BLOW : State.ROOTS;
         BossAttacks.Kind kind = state == State.ROCKS ? BossAttacks.Kind.ROCKS
             : state == State.BLOW ? BossAttacks.Kind.BLOW : BossAttacks.Kind.ROOTS;
         if (!attacks.start(kind, heroX, bossX)) return false;
+        placeSpecials++;
         change(state);
         return true;
     }
@@ -209,11 +266,17 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         elapsed += dt;
         if (isDefeated()) {
             stateTime = elapsed;
-            if (deathFinished()) removeFromParent();
+            if (deathFinished()) {
+                // The husk crumbles into bark chips as it goes (D174), the roots' chips over the whole body.
+                Rectangle body = hitboxBoundsInto(bodyScratch);
+                level.bossFx().bark(body.x + body.width * HALF, body.y + body.height, body.height, body.width, HUSK_CHIPS);
+                removeFromParent();
+            }
             return;
         }
         if (!player.canFight()) { if (player.isGotHit()) abandonAttack(); return; }
         if (awakened && !isSpecial()) specialClock += dt;
+        if (awakened) updateLiftClocks(dt);
         updateAttacks(dt);
         switch (current) {
             case THRONE -> {
@@ -257,6 +320,16 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
                     change(State.RECOVERY);
                 }
             }
+            case LIFT -> {
+                if (!liftSent && elapsed >= liftWarning) {
+                    liftSent = true;
+                    level.raiseBossLifts();
+                }
+                if (elapsed >= liftWarning + BossLift.MOVE_SECONDS) {
+                    specialClock = 0;
+                    change(State.RECOVERY);
+                }
+            }
             default -> { }
         }
         checkHorizontalCollisions(level);
@@ -267,6 +340,17 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             Math.min(room.x + room.width - hitbox.offsetX - hitbox.width, position.x));
         if (current == State.WALK) tickAnimation(dt);
         else stateTime = attackTime();
+    }
+
+    /** The lift's clocks: its readiness runs while the platforms lie at rest; once fully up they hold, then come down. */
+    private void updateLiftClocks(float dt) {
+        if (level.bossLiftsAtRest()) { liftClock += dt; liftHeld = 0; return; }
+        if (!level.bossLiftsFullyRaised()) return;
+        liftHeld += dt;
+        if (liftHeld >= LIFT_HOLD) {
+            liftHeld = 0;
+            level.lowerBossLifts();
+        }
     }
 
     @Override public void updateEnemy(float dt) { update(dt); }
@@ -314,6 +398,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             completedStrike = false;
             if (attacks != null) attacks.clear();
             change(State.DEAD);
+            level.lowerBossLifts(); // raised platforms come down with their descent (D174)
             level.bossDefeated();
         } else if (poised) {
             awakened = true; // the attack goes on: no recoil, no counter, its pending strike stands

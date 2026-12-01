@@ -157,16 +157,21 @@ ENEMY_SHEETS = {
     'bat': ('Bat', (16, 16), (80, 80), {
         'up': ((0, 0), (0, 2)), 'mid': ((1, 0), (1, 2)), 'level': ((2, 0), (0, 1), (2, 2), (0, 3)), 'down': ((3, 0), (3, 2)),
         'flash': ((0, 4),), 'fold': ((1, 4),), 'tumble': ((2, 4),), 'drop': ((3, 4),), 'dead': ((4, 4),)}),
-    # Boss (docs/BOSS.md, "Sheet inspection"): WALK row 1, WARNING (2, 0)-(2, 1), COUNTER (2, 2)-(2, 3) with (2, 3) held through
-    # COUNTER_RECOVERY, HURT row 3, DEAD row 4, IDLE and RECOVERY row 5, NORMAL row 6, THRONE row 7. Rows 0, 8 and 9 are never read.
-    'boss': ('Boss', (48, 32), (192, 320), {
-        'idle1': ((0, 5),), 'idle2': ((1, 5),), 'idle3': ((2, 5),), 'idle4': ((3, 5),),
-        'walk1': ((0, 1),), 'walk2': ((1, 1),), 'walk3': ((2, 1),), 'walk4': ((3, 1),),
-        'raise': ((0, 6),), 'cock': ((1, 6),), 'sweep': ((2, 6),), 'follow': ((3, 6),),
-        'warn1': ((0, 2),), 'warn2': ((1, 2),), 'counter1': ((2, 2),), 'counter2': ((3, 2),),
-        'recoil': ((0, 3), (2, 3)), 'flash': ((1, 3), (3, 3)),
-        'throne1': ((0, 7),), 'throne2': ((1, 7),), 'throne3': ((2, 7),), 'throne4': ((3, 7),),
-        'stagger': ((0, 4),), 'kneel': ((1, 4),), 'fall': ((2, 4),), 'ash': ((3, 4),)}),
+    # Boss, the treant (docs/BOSS.md, "Sheet inspection", #699, D174): 96x96 frames, eight a row. THRONE row 0, WALK row 1,
+    # IDLE and RECOVERY row 2, NORMAL row 3, WARNING (0, 4)-(1, 4), COUNTER (2, 4)-(3, 4) with (3, 4) held through
+    # COUNTER_RECOVERY, HURT row 5, DEAD row 6 (0-5), ROCKS (0, 7)-(1, 7), ROOTS (2, 7)-(3, 7), BLOW (4, 7)-(6, 7), LIFT row 8
+    # (0-5). Row 9 is kept empty for #713's summon (three frames); no other cell is read.
+    'boss': ('Boss', (96, 96), (768, 960), {
+        'throne1': ((0, 0),), 'throne2': ((1, 0), (3, 0)), 'throne3': ((2, 0),),
+        **{f'walk{i}': ((i - 1, 1),) for i in range(1, 9)},
+        **{f'idle{i}': ((i - 1, 2),) for i in range(1, 9)},
+        'raise': ((0, 3),), 'cock': ((1, 3),), 'sweep': ((2, 3),), 'follow': ((3, 3),),
+        'warn1': ((0, 4),), 'warn2': ((1, 4),), 'counter1': ((2, 4),), 'counter2': ((3, 4),),
+        'recoil1': ((0, 5),), 'flash1': ((1, 5),), 'recoil2': ((2, 5),), 'flash2': ((3, 5),),
+        **{f'death{i}': ((i - 1, 6),) for i in range(1, 7)},
+        'rocks1': ((0, 7),), 'rocks2': ((1, 7),), 'roots1': ((2, 7),), 'roots2': ((3, 7),),
+        'blow1': ((4, 7),), 'blow2': ((5, 7),), 'blow3': ((6, 7),),
+        **{f'lift{i}': ((i - 1, 8),) for i in range(1, 7)}}),
     # YellowMob: IDLE row 5, RUN row 1 (WALK slows it), NOTICE (0, 3)-(1, 3), HIT row 4; the other cells are never read.
     'yellow-mob': ('yellow_mob', (48, 32), (192, 320), {
         'idle1': ((0, 5),), 'idle2': ((1, 5),), 'idle3': ((2, 5),), 'idle4': ((3, 5),),
