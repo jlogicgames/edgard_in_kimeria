@@ -34,6 +34,29 @@ class InstalledMapTest(unittest.TestCase):
                 text = (game.TILES / f'{name}.tmx').read_text(encoding='utf-8')
                 self.assertEqual(text, game.build(text, name), 'run python3 tools/parallax_game.py: the map differs from the sketch pieces')
 
+    def test_every_hanging_root_is_drawn_over_its_collision(self):
+        """#727: a solid column over open air is a root from the room top to its foot, with its upper roots in `play-above`."""
+        text = (game.TILES / 'forest-1.tmx').read_text(encoding='utf-8')
+        _, rows = game.background_rows(text)
+        roots = game.hanging_roots(text)
+        self.assertEqual([(4688 // pm.TILE, 16), (8160 // pm.TILE, 12)], sorted(roots), 'forest-1-lever and forest-1-climb')
+        above = [int(v) for v in ET.fromstring(text).find("layer[@name='play-above']/data").text.replace('\n', '').split(',')]
+        for c, height in roots:
+            with self.subTest(column=c):
+                for r, crown in enumerate(game.ROOT_CROWN):
+                    self.assertEqual(list(crown), rows[r][c - 1:c + 2])
+                self.assertEqual([pm.ROOT_ABOVE[gid] for gid in game.ROOT_CROWN[0]], above[c - 1:c + 2])
+                body = set(game.ROOT_BODY) | set(game.ROOT_JOINT.values())
+                self.assertTrue(all(rows[r][c] in body for r in range(len(game.ROOT_CROWN), height - 1)))
+                self.assertEqual(game.ROOT_FOOT, rows[height - 1][c])
+                self.assertEqual(0, rows[height][c], 'nothing hangs below the collision')
+
+    def test_a_root_that_would_break_its_twist_is_refused(self):
+        rows = [[0] * 3 for _ in range(16)]
+        for height in (2, 11):
+            with self.subTest(height=height), self.assertRaises(ValueError):
+                game.lay_roots(rows, [(1, height)])
+
     def test_every_room_of_every_forest_map_has_a_foreground(self):
         for name in game.MAPS:
             root = ET.parse(game.TILES / f'{name}.tmx').getroot()

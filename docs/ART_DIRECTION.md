@@ -796,6 +796,17 @@ Recorded here; sections 1 to 5 carry them. Nothing is still open except what the
     few; let them now and then reach floor level, and the other layer of leaves and ferns may also rarely rise to floor level: more
     variety, but traps must not be covered."
 
+### The hanging root ([#727](https://github.com/jlogicgames/edgard_in_kimeria/issues/727), the author's choice, 2026-12-01)
+
+A solid column that hangs from the room top over open air is drawn as a **twisted root**, never as a plain column: the plain one
+(`forest-1-lever`, `forest-1-climb`) read as a trunk floating over the floor. It splits into three upper roots that leave by the
+top of the screen (they carry on into `play-above`), its body twists with the dark furrows running diagonally, a few knots and
+rootlets grow beside it, and it ends in a frayed tip. The body is exactly the collision's 16 px and ends at its foot; the knots
+and rootlets lie in the empty cells beside it and are not solid. Terrain colours only, lit on the right, the moon's side.
+
+In the map it is a collision block named `Hanging Root`, one tile wide, from the room top, an even number of tiles high;
+`tools/parallax_game.py` lays its tiles (`terrain.grid`, `Hanging root`) into the `Background` layer. Never lay them by hand.
+
 ## Environment effects (author checklist, 2026-11-05, [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239))
 
 A checklist of ideas, not implemented rules:

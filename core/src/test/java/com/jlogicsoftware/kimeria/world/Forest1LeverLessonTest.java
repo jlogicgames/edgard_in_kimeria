@@ -41,10 +41,10 @@ class Forest1LeverLessonTest {
     private static final float A_X = ROOM_X + 128, A_END = ROOM_X + 240, TOP = 192;
     private static final float LEVER_X = ROOM_X + 208, LADDER_X = ROOM_X + 416, E_X = ROOM_X + 432, EXIT_X = ROOM_X + 544;
     /**
-     * The hanging post between the slab and the ladder (D166, #705): solid, from y {@link #POST_TOP} (over a jump's apex off the slab,
-     * 115) down to {@link #POST_BOTTOM} (48 px of passage over the floor). It stops the 14x28 hero's leap towards the raised ladder.
+     * The hanging root between the slab and the ladder (D166, #705): solid, from y {@link #HANG_TOP} (over a jump's apex off the slab,
+     * 115) down to {@link #HANG_BOTTOM} (48 px of passage over the floor). It stops the 14x28 hero's leap towards the raised ladder.
      */
-    private static final float POST_X = ROOM_X + 368, POST_RIGHT = ROOM_X + 384, POST_TOP = 0, POST_BOTTOM = 256;
+    private static final float HANG_X = ROOM_X + 368, HANG_RIGHT = ROOM_X + 384, HANG_TOP = 0, HANG_BOTTOM = 256;
     /** Above this height over the floor the hero has left a floor jump (apex about 77 px, D166) behind; the ledges are 112 px up. */
     private static final float JUMP_REACH = 87;
     /** The budget for a mastered route (D19, ROOMS.md "Replay budget"): about 20 s. */
@@ -403,36 +403,36 @@ class Forest1LeverLessonTest {
         assertTrue(closest >= 48, "the farthest a coyote leap gets leaves the raised ladder at least 48 px away: " + closest);
     }
 
-    @Test void theHangingPostLeavesTheFloorWalkAndNoLeapOrLadderJumpLandsOnIt() {
+    @Test void theHangingRootLeavesTheFloorWalkAndNoLeapOrLadderJumpLandsOnIt() {
         Level level = room();
-        assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.getX() == POST_X && b.getY() == POST_TOP && b.getWidth() == POST_RIGHT - POST_X
-            && b.getHeight() == POST_BOTTOM - POST_TOP && !b.isPlatform()), "the post");
-        assertTrue(FLOOR - POST_BOTTOM >= 48, "48 px of passage under it");
+        assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.getX() == HANG_X && b.getY() == HANG_TOP && b.getWidth() == HANG_RIGHT - HANG_X
+            && b.getHeight() == HANG_BOTTOM - HANG_TOP && !b.isPlatform()), "the root");
+        assertTrue(FLOOR - HANG_BOTTOM >= 48, "48 px of passage under it");
         // Walking under it along the floor, both ways, never stops the hero.
         for (int key : new int[]{Input.Keys.D, Input.Keys.A}) {
-            float from = key == Input.Keys.D ? POST_X - 48 : POST_RIGHT + 24;
+            float from = key == Input.Keys.D ? HANG_X - 48 : HANG_RIGHT + 24;
             level.player.position.set(from - 24, FLOOR - 48);
             level.player.velocity.setZero();
             for (int i = 0; i < 60; i++) { held.clear(); held.add(key); frame(level); alive(level); }
-            assertTrue(key == Input.Keys.D ? centerX(level) > POST_RIGHT + 8 : centerX(level) < POST_X - 8, "walked under the post: " + level.player.position);
+            assertTrue(key == Input.Keys.D ? centerX(level) > HANG_RIGHT + 8 : centerX(level) < HANG_X - 8, "walked under the root: " + level.player.position);
         }
         // Jumps at it from the slab, the exit ledge, the floor and the lowered ladder never end on its top.
         for (boolean lowered : new boolean[]{false, true}) {
             level = room();
             if (lowered) { rideToTheLedge(level); walkToLever(level); operate(level); settle(level, 90); }
-            float[][] starts = {{A_END - 40, TOP}, {A_END - 8, TOP}, {E_X + 8, TOP}, {E_X + 40, TOP}, {POST_X - 24, FLOOR}, {POST_RIGHT + 8, FLOOR},
+            float[][] starts = {{A_END - 40, TOP}, {A_END - 8, TOP}, {E_X + 8, TOP}, {E_X + 40, TOP}, {HANG_X - 24, FLOOR}, {HANG_RIGHT + 8, FLOOR},
                 {LADDER_X + 8, TOP + 32}, {LADDER_X + 8, TOP}};
             for (float[] start : starts) for (int when = 0; when <= 40; when += 2) for (int again : new int[]{12, 30, 1000}) {
                 if (!lowered && start[0] == LADDER_X + 8) continue;
                 level.player.position.set(start[0] - 24, start[1] - 48);
                 level.player.velocity.setZero();
-                int key = start[0] < POST_X ? Input.Keys.D : Input.Keys.A;
+                int key = start[0] < HANG_X ? Input.Keys.D : Input.Keys.A;
                 for (int i = 0; i < 100; i++) {
                     held.clear(); held.add(key);
                     if (i == when || i == when + again) jump();
                     frame(level);
-                    assertFalse(level.player.isOnGround() && Math.abs(feet(level) - POST_TOP) < 4, "stood on the post from " + start[0] + "," + start[1]);
-                    assertTrue(feet(level) > POST_TOP || centerX(level) < POST_X - 8 || centerX(level) > POST_RIGHT + 8, "over the post from " + start[0]);
+                    assertFalse(level.player.isOnGround() && Math.abs(feet(level) - HANG_TOP) < 4, "stood on the root from " + start[0] + "," + start[1]);
+                    assertTrue(feet(level) > HANG_TOP || centerX(level) < HANG_X - 8 || centerX(level) > HANG_RIGHT + 8, "over the root from " + start[0]);
                 }
             }
         }

@@ -55,6 +55,15 @@ KIND.update({gid: 1 for gid in BODY_VARIANTS + FACES[0] + FACES[1] + (INNER_UL, 
 KIND.update({gid: 1 for gid in ROCK_RIGHT + ROCK_LEFT + ROCK_FOOT})
 KIND[PILLAR_TOP] = 0
 ROPE = (79, 99, 105, 119, 139)                    # the rope column and its bracket (third-party layout, drawn over the room-edge walls)
+# The hanging root (#727, terrain.grid `Hanging root`): the look of every solid collision block named HANGING_ROOT, one tile wide
+# from the room top. Body rows alternate a / b from row 2; a side piece (knot or rootlet, not solid) sits on an `a` row, which then
+# is the `a` body open on that side. ROOT_SIDES: row -> (column offset, side piece).
+HANGING_ROOT = 'Hanging Root'
+ROOT_CROWN = ((106, 107, 108), (126, 127, 128))   # rows 0 and 1, from the column left of the root to the column right of it
+ROOT_BODY = (124, 125)                            # the a and b body rows
+ROOT_JOINT = {-1: 129, 1: 109}                    # the a body open on the left, on the right
+ROOT_FOOT = 118
+ROOT_SIDES = {4: (-1, 30), 6: (1, 31), 8: (-1, 32), 10: (1, 104), 12: (-1, 30)}   # knot, knot, rootlet, rootlet, knot
 TERRAIN_TSX_TEXT = ('<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1.10" tiledversion="1.11.2" name="ForestTerrain" '
                     'tilewidth="16" tileheight="16" tilecount="140" columns="20">\n'
                     ' <image source="../images/Tileset/ForestTerrain.png" width="320" height="112"/>\n</tileset>\n')
@@ -404,6 +413,31 @@ def solid_cells(text):
     return frozenset(cells)
 
 
+def hanging_roots(text):
+    """(column, rows) of every hanging root: the solid blocks named HANGING_ROOT."""
+    import xml.etree.ElementTree as ET
+    return [(int(float(o.get('x'))) // pm.TILE, int(float(o.get('height'))) // pm.TILE)
+            for o in ET.fromstring(text).iter('object') if o.get('name') == HANGING_ROOT]
+
+
+def lay_roots(rows, roots):
+    """The play rows with each root's tiles over its column and its side pieces beside it. The body must end on an `a` row, which
+    the foot continues, so a root has an even number of rows, at least 4."""
+    rows = [list(r) for r in rows]
+    for c, height in roots:
+        if height % 2 or height < len(ROOT_CROWN) + len(ROOT_BODY):
+            raise ValueError(f'{HANGING_ROOT} at column {c}: {height} rows, needs an even number of at least 4')
+        for r, crown in enumerate(ROOT_CROWN):
+            rows[r][c - 1:c + 2] = crown
+        for r in range(len(ROOT_CROWN), height - 1):
+            side, piece = ROOT_SIDES.get(r, (0, 0))
+            rows[r][c] = ROOT_JOINT[side] if side else ROOT_BODY[r % 2]
+            if side:
+                rows[r][c + side] = piece
+        rows[height - 1][c] = ROOT_FOOT
+    return rows
+
+
 def edge_columns(text):
     """{column: +1 or -1} for the first (+1, the room lies to its right) and last (-1) column of every Room of the map: the end walls, drawn as rock."""
     import xml.etree.ElementTree as ET
@@ -431,7 +465,7 @@ def build(text, map_name='forest-1'):
         info[key] = (first, spots, sprites.blank_ids(key))
         sets.append(f' <tileset firstgid="{first}" source="parallax/{label(key)}.tsx"/>\n')
         first += count
-    rows = retile(rows, solid_cells(text), edge_columns(text))
+    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text)), hanging_roots(text))
     bled = pm.play_bleed(rows, FOREST_FIRST_GID)    # the Background's buried bottom row and the deep soil rows below
     rows[pm.ROWS - 1] = bled[pm.ROWS - 1]
     layers = []
