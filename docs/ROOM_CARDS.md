@@ -996,11 +996,11 @@ y 304 ======================================================
 | Role | boss |
 | Purpose | The Forest boss. |
 | Introduces | boss |
-| Develops | - |
+| Develops | flying-beetle: summoned by the boss, it has no line to read, it follows the hero and dives one at a time, so the platforms are the shelter |
 | Combines | - |
-| Mastered route | 30.48 s unempowered with no charges, 3.65 s with the elixir (26.87 s before D174's treant, its reach and its platform lift, which the sword fight now meets; 29.20 and 3.65 s before D172; 27.12 and 3.37 s before D169) (`BossFightRouteTest`: a scripted hero with real input, from the arrival at the entrance to the boss's defeat; 10.55 s with six fireballs, resupplied by the test). A player's timed fights are not recorded (BOSS.md, PRE_RELEASE_TODO.md "Boss combat, teaching and replay time"), [#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384) |
+| Mastered route | 29.32 s unempowered with no charges, 3.65 s with the elixir (30.48 s before D175's beetle summon, which the sword fight now meets; 26.87 s before D174's treant, its reach and its platform lift, which the sword fight now meets; 29.20 and 3.65 s before D172; 27.12 and 3.37 s before D169) (`BossFightRouteTest`: a scripted hero with real input, from the arrival at the entrance to the boss's defeat; 10.55 s with six fireballs, resupplied by the test). A player's timed fights are not recorded (BOSS.md, PRE_RELEASE_TODO.md "Boss combat, teaching and replay time"), [#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384) |
 | First learning | not measured (#135) |
-| Retry cost | the whole fight, from the chamber entrance with the boss on its throne (30.48 s scripted, unempowered) |
-| Status | D72 audit 2026-11-16: keep. 2026-11-28: the boss gained three attacks and poise (#625, D157). 2026-12-01: the boss became a treant at twice the size with a fourth attack, the platform lift; the four platforms are `BossLift` objects (#699, D174) |
-| Decisions | BOSS.md, D157, D174 |
+| Retry cost | the whole fight, from the chamber entrance with the boss on its throne (29.32 s scripted, unempowered) |
+| Status | D72 audit 2026-11-16: keep. 2026-11-28: the boss gained three attacks and poise (#625, D157). 2026-12-01: the boss became a treant at twice the size with a fourth attack, the platform lift; the four platforms are `BossLift` objects (#699, D174). 2026-12-01: every third special is a summon of three flying beetles (#713, D175) |
+| Decisions | BOSS.md, D157, D174, D175 |
 

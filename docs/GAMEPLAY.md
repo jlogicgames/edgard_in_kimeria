@@ -131,6 +131,13 @@ Interrupting a normal strike triggers a flashing, uninterruptible counterattack:
 Once the boss has crouched for its sweep a hit no longer interrupts it. Every few seconds it also calls falling rocks (keep
 moving), drives roots out of the floor (stand between them) or winds up a blow round itself (get clear), chosen by where
 the hero stands ([D157](DECISIONS.md#d157-the-forest-boss-gains-rocks-roots-a-blow-and-poise-625-amends-d13-2026-11-28)).
+Now and then, when Edgard stands on the floor, it rears up and lifts the four platforms 32 px, out of a jump's reach, for
+six seconds with a rumble, falling grit and a screen shake; every attack still has an answer from the floor
+([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157)).
+After two of the rocks, roots or blow, the next special is a call: three flying beetles come out under the ceiling, hover over Edgard and dive at him
+one at a time; run out of the line, jump the burst, stand under a platform, or shoot one down
+([D175](DECISIONS.md#d175-the-forest-boss-summons-three-flying-beetles-713-2026-12-01-amends-d157-d145-d146)). No other
+special starts until all three are gone.
 Victory plays the boss death and an automatic hero exit, then the healer dialogue,
 before completing/saving the level.
 The boss HUD uses twelve replaceable PNG segments, blood particles/impact sounds, and a short

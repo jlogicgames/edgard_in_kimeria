@@ -152,6 +152,7 @@ class BossFightRouteTest {
         assertTrue(seen.contains(Boss.State.ROCKS) || seen.contains(Boss.State.ROOTS) || seen.contains(Boss.State.BLOW),
             "the fight meets a special: " + seen);
         assertTrue(seen.contains(Boss.State.LIFT), "the sword fight lasts past the lift's 10 s and meets it (D174): " + seen);
+        assertTrue(seen.contains(Boss.State.SUMMON), "and the third special, the beetle summon (D175): " + seen);
         assertEquals(UNEMPOWERED_SECONDS, seconds, .1f);
     }
 
@@ -186,6 +187,9 @@ class BossFightRouteTest {
         assertTrue(boss.energy() > 0);
     }
 
-    /** Measured (D174, the treant with its lift): the sword alone was 26.87 s before the lift and the bigger reach. */
-    private static final float UNEMPOWERED_SECONDS = 30.48f, ELIXIR_SECONDS = 3.65f, FIREBALL_SECONDS = 10.55f;
+    /**
+     * Measured (D175, with the beetle summon): the sword alone was 30.48 s with the treant and its lift (D174) and 26.87 s
+     * before them.
+     */
+    private static final float UNEMPOWERED_SECONDS = 29.32f, ELIXIR_SECONDS = 3.65f, FIREBALL_SECONDS = 10.55f;
 }

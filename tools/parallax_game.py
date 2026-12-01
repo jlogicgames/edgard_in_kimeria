@@ -11,7 +11,7 @@ What it does, idempotently (a second run changes nothing):
 - retiles each map's play layer (`retile`: no seam where two rooms' floors meet, no rope over the room-edge walls, block faces, D114);
 - writes into each forest map the map-wide scenery layers (sky, stars, moon, clouds, far, grove, mid, each as wide as its
   parallax factor needs: the camera reaches x = map width - 640, a layer of factor f is seen up to f * that + 640), `floor-decor`
-  (the still mushrooms and sticks on the floors, placed by `floor_decor.py`, D176), `play-above` (1 row,
+  (the still mushrooms and sticks on the floors, placed by `floor_decor.py`, D177), `play-above` (1 row,
   `offsety` -16) and `play-below` (the deep soil, 1 row, `offsety` = the room height; the bleed is what the camera top's 0 to 8 px range and the shake need, D111), turns the Background's bottom ground row into its
   buried variant, and adds one `foreground-<room>` object group per room (tile objects relative to the room, `roomx` its x in the map).
   Layers with a `parallaxx`/`parallaxy` attribute or the property `scenery` are scenery to the game parser (it keeps them out of the
@@ -450,7 +450,7 @@ def build(text, map_name='forest-1'):
         attrs = (f' parallaxx="{px}" parallaxy="{py}"' if px else ' parallaxx="0" parallaxy="0"') + (f' offsety="{offset_y}"' if offset_y else '')
         layer(name, width, grid.rows, attrs, ''.join(f'<property name="{k}" type="float" value="{v}"/>' for k, v in props.items()))
     scenery = '<property name="scenery" type="bool" value="true"/>'
-    first_floor, floor_spots, floor_blank = info['forest/floor']   # mushrooms and sticks on the floors (D176)
+    first_floor, floor_spots, floor_blank = info['forest/floor']   # mushrooms and sticks on the floors (D177)
     layer('floor-decor', map_columns, floor_decor.layer_grid(text, rows, first_floor, floor_spots, floor_blank,
                                                              sprites.SHEET_COLUMNS, len(rows)), props=scenery)
     layer('play-above', map_columns, pm.play_above(rows), f' offsety="{-pm.PLAY_ABOVE * pm.TILE}"', scenery)

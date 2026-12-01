@@ -2,8 +2,9 @@
 """The moon rim (D92, #430): the night-time contour of an active sprite.
 
 On the night background (`2c3f66`) a dark contour no longer separates a sprite from the sky. The rim repaints an authored
-sprite's **existing** dark contour pixels on the lit sides (up, left and right) in the pale moon colour `c4cfe8`; contour
-pixels facing down keep their ink, so the underside still reads on the ground. It adds no pixel and moves none: the
+sprite's **existing** dark contour pixels on the lit sides in the pale moon colour `c4cfe8`: up, left and right by default,
+up only for the hero (D168), the fairy and every monster (D176). The other contour pixels keep their ink, so the underside
+still reads on the ground. It adds no pixel and moves none: the
 silhouette, the hitbox and every shape stay as drawn, only the colour of some outermost pixels changes. It is a recolour
 of authored art, like the exporters' palette packing, not procedural drawing.
 
@@ -12,12 +13,11 @@ of authored art, like the exporters' palette packing, not procedural drawing.
   not shield each other.
 - Light edges (bone, gold, silver) are left alone: they already read. A rim painted by hand in the grid is light too, so
   it is kept, and `rim` is idempotent: softening the rim by hand in the source survives a re-export.
-- Left and right are both lit, so the rim of a mirrored frame is the mirror of the rim.
+- With the default sides left and right are both lit, so the rim of a mirrored frame is the mirror of the rim.
 
 Library use: `rim(image, cell)` returns a new RGBA image. The exporters call it for the sheets named in their `RIM_SHEETS`
 (`forest_trap_sprites.RIM_SHEETS`, every sheet of `enemy_sprites`, and the hero's through
-`hero_knight_recolour.finish`, on top edges only, D168). CLI, for sheets with no grid source (the remaining inherited enemy
-and lift sheets): `python3 tools/moon_rim.py SHEET.png --cell W H [--pad] [--out OUT.png]` writes an RGBA PNG; `--pad`
+`hero_knight_recolour.finish`). CLI, for a sheet with no grid source: `python3 tools/moon_rim.py SHEET.png --cell W H [--pad] [--out OUT.png]` writes an RGBA PNG; `--pad`
 treats a partial last row or column of cells as transparent padding.
 """
 import argparse

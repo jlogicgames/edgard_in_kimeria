@@ -160,7 +160,7 @@ ENEMY_SHEETS = {
     # Boss, the treant (docs/BOSS.md, "Sheet inspection", #699, D174): 96x96 frames, eight a row. THRONE row 0, WALK row 1,
     # IDLE and RECOVERY row 2, NORMAL row 3, WARNING (0, 4)-(1, 4), COUNTER (2, 4)-(3, 4) with (3, 4) held through
     # COUNTER_RECOVERY, HURT row 5, DEAD row 6 (0-5), ROCKS (0, 7)-(1, 7), ROOTS (2, 7)-(3, 7), BLOW (4, 7)-(6, 7), LIFT row 8
-    # (0-5). Row 9 is kept empty for #713's summon (three frames); no other cell is read.
+    # (0-5), SUMMON row 9 (0-2, #713); no other cell is read.
     'boss': ('Boss', (96, 96), (768, 960), {
         'throne1': ((0, 0),), 'throne2': ((1, 0), (3, 0)), 'throne3': ((2, 0),),
         **{f'walk{i}': ((i - 1, 1),) for i in range(1, 9)},
@@ -171,7 +171,8 @@ ENEMY_SHEETS = {
         **{f'death{i}': ((i - 1, 6),) for i in range(1, 7)},
         'rocks1': ((0, 7),), 'rocks2': ((1, 7),), 'roots1': ((2, 7),), 'roots2': ((3, 7),),
         'blow1': ((4, 7),), 'blow2': ((5, 7),), 'blow3': ((6, 7),),
-        **{f'lift{i}': ((i - 1, 8),) for i in range(1, 7)}}),
+        **{f'lift{i}': ((i - 1, 8),) for i in range(1, 7)},
+        'summon1': ((0, 9),), 'summon2': ((1, 9),), 'summon3': ((2, 9),)}),
     # YellowMob: IDLE row 5, RUN row 1 (WALK slows it), NOTICE (0, 3)-(1, 3), HIT row 4; the other cells are never read.
     'yellow-mob': ('yellow_mob', (48, 32), (192, 320), {
         'idle1': ((0, 5),), 'idle2': ((1, 5),), 'idle3': ((2, 5),), 'idle4': ((3, 5),),

@@ -21,7 +21,7 @@ the coin has no light, NO_HALO):
 - active (hero, traps, enemies, collectables, mechanisms): outline >= ACTIVE_OUTLINE_MIN;
 - decor (`Decor` kinds, `HangingVine`): outline <= DECOR_OUTLINE_MAX, DECOR_BODY_MIN <= body <= DECOR_BODY_MAX,
   chroma <= DECOR_CHROMA_MAX. D108: there is no absolute ink floor; decor is measured relative to the composited background.
-- floor decor (D176, the mushrooms and sticks of the `floor-decor` layer): the decor limits, every placed piece over what
+- floor decor (D177, the mushrooms and sticks of the `floor-decor` layer): the decor limits, every placed piece over what
   is drawn behind it;
 - trunk kinds (D130, the `Decor` kinds drawn behind the play tiles: trunk, snag): their mean OKLab distance from the nearest
   terrain colour (every colour of the terrain sheet but its decor-tier props) is at least TRUNK_SOIL_MIN, so a tree never reads
@@ -549,6 +549,14 @@ def spider_parts(root, x, y, text):
 # The flying beetle (#330, D145), as FlyingBeetle draws it: along its flight line, and where its dives end, on the floor
 # within its commit reach past either end of the line.
 FLYING_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/FlyingBeetle.java'
+BOSS_ARENA_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/BossArena.java'
+BOSS_LIFT_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/BossLift.java'
+BOSS_SUMMON_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/BossSummon.java'
+BOSS_FEET_BELOW_MARKER = 32  # Level.BOSS_FEET_BELOW_MARKER
+HERO_FRAME_WIDTH = 48  # the Player's frame
+HERO_BODY_WIDTH = 14  # its body box
+PORTAL_WIDTH = 24  # Level.VICTORY_PORTAL_WIDTH
+PORTAL_MARGIN = 16  # Level.VICTORY_PORTAL_MARGIN
 FLYING_FRAME = (40, 32)
 FLYING_STEP = 16        # px between measured positions
 
@@ -585,6 +593,41 @@ def flying_beetle_parts(root, x, y, props):
         floor = drop(boxes, left + middle, left + middle + 1, route(min(max(left, low), high)))
         if floor is not None and floor <= deepest:
             yield 'FlyingBeetle', left, floor - fh, fw, fh
+
+
+def summoned_beetle_parts(root, y):
+    """(key, left, top, w, h) of the boss's summoned beetles (#713, D175) where they hang: over the arena floor from wall to
+    wall and over each lifted platform, at rest and raised, wherever a hero on it draws them, and at the three places they come
+    out of. As for a placed beetle (its route and its dive ends), the flight between those places is not measured."""
+    fw, fh = FLYING_FRAME
+    floor = y + BOSS_FEET_BELOW_MARKER
+    boss = next(o for o in root.iter('object') if o.get('type') == 'Boss')
+    room_x, _, room_w, _ = room_of(root, float(boss.get('x')), float(boss.get('y')))
+    middle = java_number(FLYING_JAVA, 'BODY_X') + java_number(FLYING_JAVA, 'BODY_WIDTH') / 2
+    bottom = java_number(FLYING_JAVA, 'BODY_Y') + java_number(FLYING_JAVA, 'BODY_HEIGHT')
+    height = java_number(FLYING_JAVA, 'SUMMON_HEIGHT')
+    rise = java_number(BOSS_LIFT_JAVA, 'RISE_PX')
+    beside = java_number(BOSS_SUMMON_JAVA, 'HOVER_SPACING') + HERO_BODY_WIDTH / 2
+    lifts = [(float(o.get('x')), float(o.get('y')) + float(g.get('offsety', '0')), float(o.get('width')))
+             for g in root.findall('objectgroup') for o in g.findall('object') if o.get('type') == 'BossLift']
+    # (surface, leftmost and rightmost frame left over it)
+    spans = [(floor, room_x, room_x + room_w - fw)]
+    for x, rest, width in lifts:
+        spans.extend((surface, x - beside - middle, x + width + beside - middle) for surface in (rest, rest - rise))
+    for surface, low, high in spans:
+        for left in _steps_every(max(low, room_x), min(high, room_x + room_w - fw), FLYING_STEP):
+            yield 'FlyingBeetle', left, surface - height - bottom, fw, fh
+    ceiling = max(float(c.get('y')) + float(c.get('height')) for c in root.find("objectgroup[@name='Collisions']")
+                  if room_x <= float(c.get('x')) < room_x + room_w
+                  and float(c.get('y')) + float(c.get('height')) < min(rest for _, rest, _ in lifts) - rise)
+    top = ceiling + java_number(BOSS_ARENA_JAVA, 'ENTRY_BELOW_CEILING') - java_number(FLYING_JAVA, 'BODY_Y')
+    start = next(o for o in root.iter('object') if o.get('type') == 'RoomStart'
+                 and room_x <= float(o.get('x')) < room_x + room_w)
+    # BossArena.middle: between the hero's spawn frame at the entrance and the exit portal's place (Level.bossArena).
+    clear_middle = (float(start.get('x')) + HERO_FRAME_WIDTH + room_x + room_w - PORTAL_WIDTH - PORTAL_MARGIN) / 2
+    spacing = java_number(BOSS_ARENA_JAVA, 'ENTRY_SPACING')
+    for step in (-spacing, 0, spacing):
+        yield 'FlyingBeetle', clear_middle + step - middle, top, fw, fh
 
 
 # The mosquito swarm (#645, D151), as MosquitoSwarm draws it gathered: its mosquitoes at their home places, along its line.
@@ -1077,6 +1120,9 @@ def placements(errors, roots=None):
                     for part in flying_beetle_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y, props):
                         yield (name, *part)
                     continue
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Boss':
+                    for part in summoned_beetle_parts(root, float(obj.get('y')) + offset_y):
+                        yield (name, *part)
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Wolf':
                     polyline = obj.find('polyline')
                     for part in wolf_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, props,
@@ -1781,7 +1827,7 @@ def measure_placement(scene, root, key, x, y, w, h, halos):
     return rows
 
 
-FLOOR_LAYER = 'floor-decor'   # D176: the mushrooms and sticks on the floors, a scenery tile layer, held to the decor tier
+FLOOR_LAYER = 'floor-decor'   # D177: the mushrooms and sticks on the floors, a scenery tile layer, held to the decor tier
 FLOOR_TSX = 'parallax/forest-floor.tsx'
 FLOOR_SHEET = 'assets/images/parallax/forest-floor.png'
 FLOOR_PREFIX = 'Floor:'

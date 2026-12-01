@@ -1717,6 +1717,33 @@ BOSS_LIFT_VOICE = Voice(7908, 0.60, (52.0, 80.0), FORMANTS_O, FORMANTS_AA, -18.0
 BOSS_LIFT_RMS_DB = -18.0
 
 
+# boss_summon_call (#713, D175): the treant calling its beetles, a hollow groan that climbs high and starts to flutter like
+# wings, /u/ -> /i/, 90 -> 260 Hz, exactly the summon's 0.5 s warning. Seed 7909. boss_summon_arrive: one for all three as
+# they come out of the air, three short high chirrs close on each other, the beetle's own voice. Seeds 7910 to 7912.
+BOSS_SUMMON_VOICE = Voice(7909, 0.50, (90.0, 260.0), FORMANTS_U, FORMANTS_I, -18.0, asp_len=0.030, asp_level=0.4,
+                          attack=0.20, tau=1.2, release=0.040, jitter=0.05, rough=0.6, rough_start=0.0,
+                          vibrato=(23.0, 0.10), lowpass=2800.0)
+BOSS_SUMMON_RMS_DB = -18.0
+BOSS_ARRIVE_VOICES = tuple(Voice(7910 + i, 0.09, (hz, hz * 1.2), FORMANTS_E, FORMANTS_I, -19.4, asp_len=0.012,
+                                 asp_level=0.4, attack=0.012, tau=0.060, release=0.025, jitter=0.04, rough=0.5,
+                                 rough_start=0.0, vibrato=(34.0, 0.16), lowpass=4200.0)
+                           for i, hz in enumerate((540.0, 660.0, 600.0)))
+BOSS_ARRIVE_GAP = 0.07                       # s from one chirr's start to the next's
+BOSS_ARRIVE_RMS_DB = -19.4
+
+
+def boss_summon_call() -> list[float]:
+    return finish_rms(render_voice(BOSS_SUMMON_VOICE), BOSS_SUMMON_RMS_DB)
+
+
+def boss_summon_arrive() -> list[float]:
+    chirrs = [render_voice(v) for v in BOSS_ARRIVE_VOICES]
+    out = [0.0] * (n_samples(BOSS_ARRIVE_GAP * (len(chirrs) - 1)) + len(chirrs[-1]))
+    for i, chirr in enumerate(chirrs):
+        _add_at(out, n_samples(BOSS_ARRIVE_GAP * i), chirr, 1.0)
+    return finish_rms(out, BOSS_ARRIVE_RMS_DB)
+
+
 def boss_call() -> list[float]:
     return finish_rms(render_voice(BOSS_CALL_VOICE), BOSS_CALL_RMS_DB)
 
@@ -2343,6 +2370,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "whip_crack.wav": whip_crack, "boss_sweep.wav": boss_sweep, "boss_sweep_counter.wav": boss_sweep_counter,
                "boss_call.wav": boss_call, "boss_lift_call.wav": boss_lift_call, "boss_blow_charge.wav": boss_blow_charge,
                "boss_blow_charge_long.wav": boss_blow_charge_long, "boss_blow.wav": boss_blow,
+               "boss_summon_call.wav": boss_summon_call, "boss_summon_arrive.wav": boss_summon_arrive,
                "spore_puff.wav": spore_puff, "puffball_burst.wav": puffball_burst,
                "wolf_notice.wav": wolf_notice, "wolf_windup.wav": wolf_windup, "wolf_windup_long.wav": wolf_windup_long,
                "wolf_lunge.wav": wolf_lunge, "wolf_bite.wav": wolf_bite, "wolf_bay.wav": wolf_bay, "wolf_run.wav": wolf_run,

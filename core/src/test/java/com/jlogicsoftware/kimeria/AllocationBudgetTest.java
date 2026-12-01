@@ -33,6 +33,7 @@ import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
+import com.jlogicsoftware.kimeria.entity.enemy.BossSummon;
 import com.jlogicsoftware.kimeria.entity.enemy.YellowMob;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.WalkingMob;
@@ -277,6 +278,8 @@ class AllocationBudgetTest {
         clock.setAccessible(true);
         awakened.setAccessible(true);
         change.setAccessible(true);
+        var sinceSummon = Boss.class.getDeclaredField("placeSinceSummon");
+        sinceSummon.setAccessible(true);
         awakened.setBoolean(boss, true);
         boolean[] seen = new boolean[Boss.State.values().length];
         int[] peak = new int[1];
@@ -288,6 +291,7 @@ class AllocationBudgetTest {
                 try {
                     change.invoke(boss, Boss.State.WALK);
                     clock.setFloat(boss, Boss.SPECIAL_COOLDOWN);
+                    sinceSummon.setInt(boss, 0); // the summon has its own scenario
                     liftClock.setFloat(boss, lift ? Boss.LIFT_COOLDOWN : 0);
                 } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
                 for (int i = 0; i < level.bossLifts().size(); i++) level.bossLifts().get(i).settle();
@@ -320,6 +324,71 @@ class AllocationBudgetTest {
             assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
         assertTrue(peak[0] > 0, "the specials must throw particles");
         assertWithinBudget("boss rocks, roots, blow and lift", BOSS_SPECIALS_CEILING, bytes - rearmBytes);
+    }
+
+    /** Measured TODO_MEASURE (2026-12-01, #713, D175; the same 8 B ceiling as the monsters; the harness does not play sounds): see {@link #bossSummonThroughTheRealLevel}. */
+    static final double BOSS_SUMMON_CEILING = 8;
+    private static final int SUMMON_CYCLE_FRAMES = 480, SUMMON_KILL_FRAME = 90;
+    private static final float SUMMON_HERO_X = 2796;
+
+    /**
+     * The boss's beetle summon through the real {@code Level} (#713): every {@value #SUMMON_CYCLE_FRAMES} frames the summon is
+     * made due; it winds up, the three come out into the level's objects, fly in, notice, hover and dive in turn, one killed at
+     * frame {@value #SUMMON_KILL_FRAME} so a body lies and crumbles at the next summon. Update, combat and render of the boss
+     * and its beetles with {@code Level.beetleFx()} and {@code Level.remainsFx()} every frame.
+     */
+    @Test void bossSummonThroughTheRealLevel() throws Exception {
+        harness.invulnerable = true;
+        Level level = bossRoom();
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);   // the hero finishes appearing
+        Boss boss = level.boss();
+        var clock = Boss.class.getDeclaredField("specialClock");
+        var since = Boss.class.getDeclaredField("placeSinceSummon");
+        var awakened = Boss.class.getDeclaredField("awakened");
+        var change = Boss.class.getDeclaredMethod("change", Boss.State.class);
+        clock.setAccessible(true);
+        since.setAccessible(true);
+        awakened.setAccessible(true);
+        change.setAccessible(true);
+        awakened.setBoolean(boss, true);
+        boolean[] seen = new boolean[FlyingBeetle.State.values().length];
+        Runnable rearm = () -> {
+            try {
+                change.invoke(boss, Boss.State.WALK);
+                clock.setFloat(boss, Boss.SPECIAL_COOLDOWN);
+                since.setInt(boss, Boss.PLACE_SPECIALS_PER_SUMMON);
+            } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+            level.player.position.set(SUMMON_HERO_X, BOSS_HERO_Y);
+            level.player.setOnGround(true);
+        };
+        double rearmBytes = AllocationProbe.bytesPerFrame(i -> {
+            if (i % SUMMON_CYCLE_FRAMES == 0) rearm.run();
+        });
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int f = i % SUMMON_CYCLE_FRAMES;
+            if (f == 0) rearm.run();
+            if (f < SUMMON_KILL_FRAME) boss.position.x = BOSS_PLACE_X + 60;
+            if (f == SUMMON_KILL_FRAME) boss.summon().beetle(0).collidedWithActor(true);
+            for (int b = 0; b < BossSummon.BEETLES; b++) {
+                FlyingBeetle beetle = boss.summon().beetle(b);
+                if (beetle.isLiveSummon() || beetle.isRemains()) {
+                    beetle.update(STEP);
+                    beetle.render(batch);
+                    seen[beetle.getState().ordinal()] = true;
+                }
+            }
+            boss.update(STEP);
+            boss.resolveCombat();
+            boss.render(batch);
+            level.beetleFx().update(STEP);
+            level.beetleFx().render(batch);
+            level.remainsFx().update(STEP);
+            level.remainsFx().render(batch);
+        });
+        for (FlyingBeetle.State state : new FlyingBeetle.State[]{FlyingBeetle.State.ARRIVE, FlyingBeetle.State.NOTICE,
+            FlyingBeetle.State.CHASE, FlyingBeetle.State.WINDUP, FlyingBeetle.State.DIVE, FlyingBeetle.State.DEAD})
+            assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
+        assertWithinBudget("boss beetle summon, hover, dive, death and body", BOSS_SUMMON_CEILING, bytes - rearmBytes);
     }
 
     /** Escapes the deliberate allocation of {@link #theProbeCanReadAllocatedBytes()} so escape analysis keeps it. */
@@ -1239,7 +1308,9 @@ class AllocationBudgetTest {
             level.remainsFx().render(batch);
             peak[0] = Math.max(peak[0], level.beetleFx().soft().count() + level.beetleFx().hard().count());
         });
-        for (FlyingBeetle.State state : FlyingBeetle.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
+        for (FlyingBeetle.State state : FlyingBeetle.State.values())
+            if (state != FlyingBeetle.State.ARRIVE) // only a summoned one flies in: bossSummonThroughTheRealLevel
+                assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
         assertTrue(chased[0] >= (cycles - 1) * FLYING_MIN_CHASE_FRAMES, "the chase must be measured: " + chased[0] + " frames");
         assertTrue(bodies[0] > 0, "odd ones must leave a body");
         assertTrue(peak[0] > 0, "they must actually throw particles");

@@ -10,12 +10,13 @@ import com.jlogicsoftware.kimeria.effects.BossFeedback;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.world.Level;
 
 /** Forest boss. Damage is resolved by Level AFTER the player's sword and movement. */
 public final class Boss extends Enemy<Boss.State> implements CollideBody {
-    public enum State { THRONE, WALK, IDLE, NORMAL, HURT, WARNING, COUNTER, COUNTER_RECOVERY, RECOVERY, DEAD, ROCKS, ROOTS, BLOW, LIFT }
+    public enum State { THRONE, WALK, IDLE, NORMAL, HURT, WARNING, COUNTER, COUNTER_RECOVERY, RECOVERY, DEAD, ROCKS, ROOTS, BLOW, LIFT, SUMMON }
     public static final int MAX_ENERGY = 12;
     private static final int FIREBALL_DAMAGE = 2;
     public static final float SPEED = 65f, WAKE_DISTANCE = 160f;
@@ -38,6 +39,8 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
      * special, {@link #SPECIAL_COOLDOWN} after the last special); the platforms then stay up {@link #LIFT_HOLD} s.
      */
     public static final float LIFT_COOLDOWN = 10f, LIFT_HOLD = 6f;
+    /** After this many specials chosen by the hero's place the next ready one is the beetle summon (#713, D175). */
+    public static final int PLACE_SPECIALS_PER_SUMMON = 2;
     /**
      * Poise of the sweep: from the crouch pose to the end of the damaging frame a landed hit does not interrupt it. Times of the
      * sweep's base timeline: with the assist the wind-up poses, and so this window, are stretched (D171).
@@ -66,9 +69,9 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     /** The Tiled marker is 32 x 32: the body stands centred on it, the feet on its bottom edge. */
     private static final float MARKER_SIZE = 32;
     private static final int THRONE_ROW = 0, WALK_ROW = 1, IDLE_ROW = 2, NORMAL_ROW = 3, COUNTER_ROW = 4, HURT_ROW = 5,
-        DEAD_ROW = 6, SPECIALS_ROW = 7, LIFT_ROW = 8;
+        DEAD_ROW = 6, SPECIALS_ROW = 7, LIFT_ROW = 8, SUMMON_ROW = 9;
     private static final int THRONE_FRAMES = 4, WALK_FRAMES = 8, IDLE_FRAMES = 8, NORMAL_FRAMES = 4, HURT_FRAMES = 4,
-        DEAD_FRAMES = 6, ROCKS_FRAMES = 2, ROOTS_FRAMES = 2, BLOW_FRAMES = 3, LIFT_FRAMES = 6, WARNING_FRAMES = 2, COUNTER_FRAMES = 2;
+        DEAD_FRAMES = 6, ROCKS_FRAMES = 2, ROOTS_FRAMES = 2, BLOW_FRAMES = 3, LIFT_FRAMES = 6, SUMMON_FRAMES = 3, WARNING_FRAMES = 2, COUNTER_FRAMES = 2;
     private static final int COUNTER_COLUMN = 2, ROOTS_COLUMN = 2, BLOW_COLUMN = 4;
     /** Bark chips the husk crumbles into when the dead boss is removed (#699). */
     private static final int HUSK_CHIPS = 14;
@@ -94,8 +97,12 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     /** The lift's wind-up sampled at its start (D7), and whether the platforms have been sent up. */
     private float liftWarning;
     private boolean liftSent;
-    /** Specials chosen by the hero's place since the wake (rocks, roots, blow; the lift is not counted): #713's cycle. */
+    /** Specials chosen by the hero's place since the wake (rocks, roots, blow; the lift is not counted). */
     private int placeSpecials;
+    /** Of those, the ones since the last summon; and the summon's wind-up sampled at its start (D7). */
+    private int placeSinceSummon;
+    private float summonWarning;
+    private final BossSummon summon;
     private Escalator escalator;
 
     /** @param arena where the special attacks may reach ({@link Level#bossArena}) */
@@ -104,6 +111,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             y + MARKER_SIZE - FRAME, FRAME, FRAME, 0, 0, State.class);
         this.level = level;
         attacks = arena != null ? new BossAttacks(assets, game, level, arena) : null;
+        summon = arena != null ? new BossSummon(assets, game, level, arena, this) : null;
         // The trunk is drawn in BODY_BOX on every live frame; the trails fill NORMAL_BOX on the sweep and COUNTER_BOX on both
         // counter frames, and lie nowhere else outside the body (tools/test_enemy_sprites.py, D10).
         hitbox = BODY_BOX;
@@ -124,6 +132,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         putAnimation(State.ROOTS, row(ROOTS_FRAMES, TrapWarnings.BOSS_ROOTS_WARNING_SECONDS, ROOTS_COLUMN, SPECIALS_ROW), false);
         putAnimation(State.BLOW, row(BLOW_FRAMES, TrapWarnings.BOSS_BLOW_WARNING_SECONDS / BLOW_FRAMES, BLOW_COLUMN, SPECIALS_ROW), false);
         putAnimation(State.LIFT, row(LIFT_FRAMES, (TrapWarnings.BOSS_LIFT_WARNING_SECONDS + BossLift.MOVE_SECONDS) / LIFT_FRAMES, 0, LIFT_ROW), false);
+        putAnimation(State.SUMMON, row(SUMMON_FRAMES, TrapWarnings.BOSS_SUMMON_WARNING_SECONDS / SUMMON_FRAMES, 0, SUMMON_ROW), false);
         facingRight = false;
         change(State.THRONE);
     }
@@ -138,6 +147,19 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         if (strikeHeard) return;
         strikeHeard = true;
         if (game.playSounds()) game.playSound(name);
+    }
+
+    @Override public void setPlayer(Player player) {
+        super.setPlayer(player);
+        if (summon != null) summon.setPlayer(player);
+    }
+
+    /** The beetle summon, for tests; null for a boss built without an arena. */
+    public BossSummon summon() { return summon; }
+    /** True while a summoned beetle may start a dive: the boss walks, stands or recovers, and the fight is on (D175). */
+    boolean leavesTheDive() {
+        return !abandoned && !isDefeated() && player.canFight()
+            && (current == State.WALK || current == State.IDLE || current == State.RECOVERY);
     }
 
     public int energy() { return energy; }
@@ -157,11 +179,12 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     public boolean specialReady() { return attacks != null && specialClock >= SPECIAL_COOLDOWN; }
     /** True during a special attack, its whole wind-up included. */
     public boolean isSpecial() {
-        return current == State.ROCKS || current == State.ROOTS || current == State.BLOW || current == State.LIFT;
+        return current == State.ROCKS || current == State.ROOTS || current == State.BLOW || current == State.LIFT
+            || current == State.SUMMON;
     }
     /** True once the lift's own clock has run (the shared special clock is checked apart). */
     public boolean liftReady() { return liftClock >= LIFT_COOLDOWN; }
-    /** Specials chosen by the hero's place since the wake, for #713's every-third summon and tests; the lift is not one. */
+    /** Specials chosen by the hero's place since the wake, for tests; the lift and the summon are not counted. */
     public int placeSpecials() { return placeSpecials; }
     /** True while a landed hit takes its energy but cannot interrupt: a special attack, or the committed part of the sweep. */
     public boolean isPoised() { return isSpecial() || (current == State.NORMAL && attackTime() >= POISE_FROM && attackTime() < POISE_TO); }
@@ -197,14 +220,15 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
 
     /**
      * Starts the ready special chosen by where the hero stands (D7, no chance): the lift first when its clock has run and the
-     * hero is on the floor (D174), else rocks when on a platform or far, the blow when close, else the roots. False, the boss
-     * fighting on and the special staying ready, while the hero is in the air or swinging or the chosen attack cannot be placed
-     * off the protected spans.
+     * hero is on the floor (D174), else the beetle summon after two specials chosen by place (D175), else rocks when on a
+     * platform or far, the blow when close, else the roots. False, the boss fighting on and the special staying ready, while
+     * the hero is in the air or swinging or the chosen attack cannot be placed off the protected spans; and no special at all
+     * while a summoned beetle is alive.
      */
     private boolean startSpecial() {
         // A jump delays the choice until the landing, and a swing until it ends (D174): a hero locked in his 0.5 s swing could
         // not leave a special that started under it.
-        if (!specialReady() || !player.isOnGround() || player.isSwinging()) return false;
+        if (!specialReady() || !player.isOnGround() || player.isSwinging() || summon.anyAlive()) return false;
         Rectangle me = hitboxBoundsInto(bodyScratch), hero = player.hitboxBoundsInto(otherScratch);
         float heroX = hero.x + hero.width * HALF, bossX = me.x + me.width * HALF, distance = Math.abs(heroX - bossX);
         boolean onPlatform = hero.y + hero.height < attacks.arena().floor() - FLOOR_SLACK;
@@ -219,11 +243,21 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             if (game.playSounds()) game.playSound(LIFT_SOUND);
             return true;
         }
+        if (placeSinceSummon >= PLACE_SPECIALS_PER_SUMMON) {
+            attacks.clear();
+            change(State.SUMMON);
+            TrapWarnings warnings = game.trapWarnings();
+            summonWarning = warnings != null ? warnings.duration(TrapWarnings.BOSS_SUMMON_WARNING_SECONDS)
+                : TrapWarnings.BOSS_SUMMON_WARNING_SECONDS;
+            summon.call();
+            return true;
+        }
         State state = onPlatform || distance > ROCKS_DISTANCE ? State.ROCKS : distance <= BLOW_DISTANCE ? State.BLOW : State.ROOTS;
         BossAttacks.Kind kind = state == State.ROCKS ? BossAttacks.Kind.ROCKS
             : state == State.BLOW ? BossAttacks.Kind.BLOW : BossAttacks.Kind.ROOTS;
         if (!attacks.start(kind, heroX, bossX)) return false;
         placeSpecials++;
+        placeSinceSummon++;
         change(state);
         return true;
     }
@@ -275,7 +309,9 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             return;
         }
         if (!player.canFight()) { if (player.isGotHit()) abandonAttack(); return; }
-        if (awakened && !isSpecial()) specialClock += dt;
+        if (summon != null) summon.update(dt);
+        // The special clock stands still while a summoned beetle is alive (D175).
+        if (awakened && !isSpecial() && (summon == null || !summon.anyAlive())) specialClock += dt;
         if (awakened) updateLiftClocks(dt);
         updateAttacks(dt);
         switch (current) {
@@ -290,6 +326,8 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             }
             case WALK, IDLE -> {
                 facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
+                // While a summoned beetle winds up or dives, the boss stands and starts no sweep (D175).
+                if (summon != null && summon.committed()) { setState(State.IDLE); break; }
                 if (startSpecial()) break;
                 if (attackTouchesPlayer()) change(State.NORMAL);
                 else {
@@ -330,6 +368,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
                     change(State.RECOVERY);
                 }
             }
+            case SUMMON -> summon.gather(dt, summonWarning); // the beetles come out in resolveCombat, after the sword
             default -> { }
         }
         checkHorizontalCollisions(level);
@@ -399,6 +438,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             if (attacks != null) attacks.clear();
             change(State.DEAD);
             level.lowerBossLifts(); // raised platforms come down with their descent (D174)
+            if (summon != null) summon.dismiss();
             level.bossDefeated();
         } else if (poised) {
             awakened = true; // the attack goes on: no recoil, no counter, its pending strike stands
@@ -446,11 +486,24 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         if (isAttackActive() && attackTouchesPlayer()) player.collidedWithActor(false);
         if (player.canFight()) resolveSpecial();
         if (!player.canFight()) { abandonAttack(); return; }
+        releaseSummon();
         if (completedStrike) {
             completedStrike = false;
             level.shakeAfterBossAttack();
             change(current == State.COUNTER ? State.COUNTER_RECOVERY : State.RECOVERY);
         }
+    }
+
+    /**
+     * The summon's wind-up has ended and this frame's sword hit did not kill the boss: the beetles come out, as soon as the
+     * hero is in none of their places.
+     */
+    private void releaseSummon() {
+        if (current != State.SUMMON || elapsed < summonWarning || !summon.placesClear(player.hitboxBoundsInto(otherScratch))) return;
+        summon.release();
+        placeSinceSummon = 0;
+        specialClock = 0;
+        change(State.RECOVERY);
     }
 
     /** The special attacks' harm, after the frame's sword hit, so a lethal one wins. A blow that misses shakes the screen. */
@@ -495,6 +548,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         }
         super.render(batch);
         batch.setColor(beforeR, beforeG, beforeB, beforeA);
+        if (summon != null) summon.render(batch);
         if (attacks != null) attacks.renderOver(batch);
     }
 

@@ -13,6 +13,7 @@ How art fits the rest of the game's style (readable before lethal, a hazard warn
 (D76 and the "Contrast tiers" section of ART_DIRECTION.md; gate `python3 tools/check_contrast.py`, `validateContrast`).
 Open levels are at night (`2c3f66`, D92): measure over it, and where an ink contour falls under the floor give the sheet
 the moon rim through its exporter flag (`tools/moon_rim.py`), never by hand; keep a trap's ink cue out of it (`RIM_KEEP`);
+the hero and every monster take it on top edges only (D168, D176), with a typed glint lower down only where the gate needs one;
 decor and the foreground take the depth palette instead (D120: a neutral dark palette with real hues, leaf green, bark brown,
 moss; never near black, never grey or slate; a trunk kind keeps 0.02 from the terrain colours, D130, so a tree never reads as ground),
 and the scenery layers turn bluer, lighter and greyer with depth;

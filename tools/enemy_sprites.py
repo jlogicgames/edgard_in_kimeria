@@ -3,7 +3,7 @@
 
 Each `art/objects/enemy/<name>.grid` is a hand-authored drawing in the grid format of `forest_trap_sprites` (one character
 per pixel, `frame <name>` blocks). This module parses it, places every frame in the cells `sprite_layouts.ENEMY_SHEETS`
-names (the cells the entity's animations read), gives the sheet the moon rim (D92, `moon_rim`, cell by cell) and writes
+names (the cells the entity's animations read), gives the sheet the moon rim on top edges (D92, D176, `moon_rim`, cell by cell) and writes
 `assets/images/enemy/<sheet>.png` with an exact palette. It contains no drawing logic.
 
 Usage: `python3 tools/enemy_sprites.py [name ...]` exports the named sheets (default all); `--check` exports nothing and
@@ -22,10 +22,6 @@ ASSET_DIR = ROOT / 'assets/images/enemy'
 RGBA_CHANNELS = 4
 CHECK_FLAG = '--check'
 RESERVED_ENTRIES = 2  # palette entries that are not grid colours: transparency and the moon rim
-# Sheets lit from above only (D174): the treant's antlers and arm twigs are one pixel thick, so every pixel of them is
-# contour, and a rim on three sides would paint them pale from end to end; lit from above (as the hero, D168) the bark keeps
-# its ink and only the top edges and tips catch the moon.
-UP_LIT = {'boss'}
 
 
 def frame_image(size, colors, rows):
@@ -38,7 +34,7 @@ def frame_image(size, colors, rows):
 
 
 def sheet_image(name):
-    """The RGBA sheet for `name`, every frame in its cells, with the moon rim."""
+    """The RGBA sheet for `name`, every frame in its cells, with the moon rim on top edges."""
     _, frame_size, sheet_size, cells = ENEMY_SHEETS[name]
     size, colors, frames = parse(GRID_DIR / f'{name}.grid')
     if size != frame_size or [f for f, _ in frames] != list(cells):
@@ -52,7 +48,7 @@ def sheet_image(name):
         image = frame_image(size, colors, rows)
         for column, row in cells[frame]:
             sheet.paste(image, (column * size[0], row * size[1]))
-    return moon_rim.rim(sheet, size, sides=moon_rim.UP_SIDE if name in UP_LIT else moon_rim.LIT_SIDES)
+    return moon_rim.rim(sheet, size, sides=moon_rim.UP_SIDE)  # D176: monsters are lit from above, as the hero
 
 
 def export(name):

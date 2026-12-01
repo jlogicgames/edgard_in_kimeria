@@ -316,7 +316,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
 | Far ridge | 0.15 | two rows of small spruces, valley mist | one seamless 512 px strip (four pieces in order) | back | layer `far`, `parallaxx` and `parallaxy` 0.15; `offsety` -16 (raised with the floor, D144), a repeated last row still runs 16 px past the room bottom (bleed, D111) |
 | Grove | 0.25 | nearer spruces, mist at their foot | one seamless 768 px strip (three pieces in order) | back | layer `grove`, `parallaxx` and `parallaxy` 0.25, `offsety` -16 (D144); 16 px of bleed past the room bottom (D111) |
 | Mid forest | 0.4 | trunks, branches, leaf masses, undergrowth | one seamless 1024 px strip (four full-height pieces in order) | back | layer `mid`, `parallaxx` and `parallaxy` 0.4, `offsety` -32: the strip starts 32 px over the room top (drawn, not mirrored: each canopy mass the room top cut closes in its own lumpy crown, a lone trunk carries on along its slope), so its grass stands on the floor line (D144), and runs 16 px past the bottom (D111) |
-| Floor decor ([D176](DECISIONS.md#d176-dead-branches-and-fallen-trunks-on-the-far-trunks-mushrooms-and-sticks-on-the-forest-floor-2026-12-01-amends-d108-d120)) | 1.0 | still mushrooms and sticks standing on the floors | `forest-floor`, 16 pieces (8 and their mirrored twins); "Floor decor" below | back (behind the play tiles) | layer `floor-decor`, `scenery=true`, no collision |
+| Floor decor ([D177](DECISIONS.md#d177-dead-branches-and-fallen-trunks-on-the-far-trunks-mushrooms-and-sticks-on-the-forest-floor-2026-12-01-amends-d108-d120)) | 1.0 | still mushrooms and sticks standing on the floors | `forest-floor`, 16 pieces (8 and their mirrored twins); "Floor decor" below | back (behind the play tiles) | layer `floor-decor`, `scenery=true`, no collision |
 | Play | 1.0 | terrain (`forest-terrain`), decor, traps, enemies, hero | floor line y 304 over a 64 px soil band (D144); one row (16 px) of deep soil past the room bottom (`deep-1` in the terrain sketch, `deep-3` under a pit, near black) and the decor layer `play-above` (1 row, `offsety` -16) carrying ropes and walls on over the room top | world | existing layers, plus `play-above` (no collision) |
 | Foreground | 1.6 (kept, third pass: see the cover-time rule in section 3); the giant leaves' own near group 2.2 ([D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25)) | few big, readable shapes, not a band (Hollow Knight, Dead Cells): a vine curtain (a sagging bough, vines with big pointed leaves) and a root curtain (roots of very different lengths, the deepest almost to the floor) hanging from the top, leaves and a bough in the top-left corner; big leaves, fern fronds and grass in a few low clumps on the floor line and a tuft; the tips of two tall leaves at the room end. Since D113 most rooms take near pieces from the top edge (author 2026-11-20 and 2026-11-21: right in front of the camera, big and dark, not small bushes): `near-canopy` (224x112, a leaf mass with gaps: broad tilted leaves, small turned ones, some seen edge-on, the back ones a tone lighter), `near-fern` (224x128, four fern fronds from a leafy clump above the frame) and `near-sprig` (128x112, a twig with a few leaves); rooms with a falling or thrown stone take no canopy (gated since D153), one earlier curtain or the reeds stay beside them. They are drawn by hand in `art/parallax/forest/near/`: the typed glyphs (`leaf-broad.txt`, `leaf-small.txt`, `leaf-edge.txt`, `pinna.txt`, `rachis.txt`) and placement lists (`canopy.spec`, `fern.spec`, `sprig.spec`, every position and size typed); `python3 art/parallax/forest/near/stamp.py canopy.spec fern.spec sprig.spec` copies them into rows (the later in front, the back leaves through a palette swap) and the result replaces everything after the near-pieces comment at the end of `fg.grid`. `stamp.py` only copies typed characters and slices the bleed pieces; it draws no shape, adds no noise and applies no filter (the author accepted this copy-only stamp on 2026-11-21). Tall pieces rising from the screen bottom (`rise-fern`, `rise-trunk`, `rise-reeds`, up to two thirds of the view, sprites unchanged in size) go only where no camera carries their stems over an excluded rect (none in the busy mock room; two clear runs in the calm mock room); they are open (lace) and thinnest where they cross the hero's band | modular pieces placed by hand as tile objects, `forest-fg` is a collection of images over one packed sheet, a sub-rectangle per piece (pixel defocus) | front | objectgroup `foreground` of tile objects per room, `parallaxx` and `parallaxy` 1.6, formula in Offset; every standing piece has a `-foot` under it and every hanging piece a `-top` over it (bleed) |
 
@@ -326,12 +326,12 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   in a fine-clump style, `-fine`, about half the trees each), its leaves
   down to y 119 to 156. The mid layer's 1024 px repeat is left as it is. Kinds, sizes, palette, the placement table and the
   accepted gaps: "Trees and crowns" in "Active decor objects" below.
-- **Dead branches and fallen trunks in the mid layer ([D176](DECISIONS.md#d176-dead-branches-and-fallen-trunks-on-the-far-trunks-mushrooms-and-sticks-on-the-forest-floor-2026-12-01-amends-d108-d120), author 2026-12-01).** The straight mid trunks read as posts, so
+- **Dead branches and fallen trunks in the mid layer ([D177](DECISIONS.md#d177-dead-branches-and-fallen-trunks-on-the-far-trunks-mushrooms-and-sticks-on-the-forest-floor-2026-12-01-amends-d108-d120), author 2026-12-01).** The straight mid trunks read as posts, so
   boughs, twigs and broken stubs grow from them, and two fallen trunks (a thick barked one and a thin mossy one) lean across the
   strip. In the mid layer's own keys: a root wears its trunk's bark, so no seam shows; a fallen trunk is lit along its upper side,
   toward the moon; leaf clusters lie in front, and bark added inside a `leaves` box uses keys the wind never glints on. Shapes
   adapted from the [Arcade Island forest pack](../THIRD_PARTY_NOTICES.md); `mid.grid` is their source now.
-- **Floor decor ([D176](DECISIONS.md#d176-dead-branches-and-fallen-trunks-on-the-far-trunks-mushrooms-and-sticks-on-the-forest-floor-2026-12-01-amends-d108-d120)).** `art/parallax/forest/floor.grid`: `shroom-toad`, `shroom-cluster`, `shroom-tall`,
+- **Floor decor ([D177](DECISIONS.md#d177-dead-branches-and-fallen-trunks-on-the-far-trunks-mushrooms-and-sticks-on-the-forest-floor-2026-12-01-amends-d108-d120)).** `art/parallax/forest/floor.grid`: `shroom-toad`, `shroom-cluster`, `shroom-tall`,
   `shroom-pair` (6 to 22 px high) and `twig-curl`, `twig-low`, `twig-long`, `twig-snag` (15 to 31 px), each with a mirrored `-m`
   twin. Still, one frame. Decor tier with real dark hues (russet, ochre, slate-teal and bark brown), no contour, no moon rim, no
   red, violet, lime or honey, and no tuft of three caps, so none reads as a trap, its look-alike or a pickup. Placed by rule
@@ -673,7 +673,8 @@ In the play band (ground and trunk feet) every bright part clears the D76 floor 
 ground and a trunk), the breeches and the enemy body separate by value too; the lit lip carries the terrain's outline. The ink and the hair sink into the dark, so **every active outline comes from the rim, the cue,
 the glow or a bright body**, as D92 already requires at night. The night sky helps high play: against the mist wisps every listed colour but
 the ink, the hair, the enemy body (0.185, fourth pass: the mist is lighter) and the terrain body (0.131) clears 0.20, and against the sky top only the enemy body, the breeches and the terrain body fall under 0.20.
-**D92's rim rule is final (author, 2026-11-26):** no further measurement of high play is asked for and `RIM_SHEETS` is unchanged; the
+**D92's rim rule is final (author, 2026-11-26),** except that monsters are lit from above only since
+[D176](DECISIONS.md#d176-monsters-take-the-moon-rim-on-top-edges-only-2026-12-01-amends-d92-d101-d117): no further measurement of high play is asked for and `RIM_SHEETS` is unchanged; the
 positions listed as not covered below are accepted unmeasured.
 
 What `tools/check_contrast.py` (`validateContrast`) measures over the real layers today (recorded 2026-11-26):
@@ -702,7 +703,7 @@ What `tools/check_contrast.py` (`validateContrast`) measures over the real layer
 - **D76, moon and clouds:** the Background tier rule "no louder than decor" is superseded for the moon, the cloud edges and the stars: the
   moon (0.985) is the brightest thing in the frame and the cloud edge (0.93) and stars (0.88) are brighter than decor by design.
 - **D92 rim:** D92 lights a sprite's up, left and right edges; this card's rim faces the moon (up and right) on clouds and on the foreground.
-  D92's rule wins for sprites, and is final (author, 2026-11-26; section 4).
+  D92's rule wins for sprites, and is final (author, 2026-11-26; section 4); monsters take its top side only (D176).
 - **D101 bodies and `RemainsFx`:** the chip colours (`SHELL_CHIPS`, `SPIDER_CHIPS`, `SNAIL_CHIPS`, `WOLF_CHIPS`, and the `CHIPS`
   of `Bat`, `RedMob` and `YellowMob`) take the live monsters'
   colours with the bodies ([D117](DECISIONS.md#d117-a-monster-body-keeps-its-live-palette-ink-and-moon-rim-the-pose-is-the-cue-571-2026-11-21), [#571](https://github.com/jlogicgames/edgard_in_kimeria/issues/571)).
@@ -1598,7 +1599,7 @@ not game art); the exporter's contact sheets are `monster-wolf-preview.png` and 
   `9c2050`, `b85a80`, `c87896`; legs `9a6070`, `b07c8c`; eyes `ff6b57`; fangs `e8e0cc`. A grey or brown wolf would sink into the blue
   night forest or read as decor.
 - **Loudness.** With the full moon rim (up, left, right) the 38 px body measured outline 0.52 to 0.74, far louder than the other
-  danger-family monsters. It is rimmed from above only (`RIM_STYLE`, as the fairy: its back and head take the rim, its sides and legs
+  danger-family monsters. It is rimmed from above only (as the fairy, and since D176 every monster: its back and head take the rim, its sides and legs
   keep their ink): outline at the 15 RedMob, YellowMob, beetle, spider and snail spawns of the three maps, both facings, every steady
   camera: 0.315 (`alert`) to 0.367 (`shake`) for the live poses at worst, 0.388 (`bay`) and 0.425 (`dead`) (active floor 0.28; the
   spider 0.300 to 0.331, the snail 0.302 to 0.339). Placed in `forest-glade` (#331) and measured over its range by `check_contrast.py`:
@@ -1757,7 +1758,9 @@ whose outline does not reach 0.28 on its level's background carries the moon rim
 OKLab L 0.50 that face up, left or right become `c4cfe8`; those facing down keep their ink. Nothing is added or moved. The
 exporters apply it (`tools/moon_rim.py`; `RIM_SHEETS`, `RIM_OBJECTS`, the CLI for the inherited sheets), never a hand
 painting pixel by pixel; it is idempotent, so a rim softened by hand in the grid where it reads like a sticker survives a
-re-export, and the gate keeps the softening honest. A trap's ink cue on a lit edge is kept (`RIM_KEEP`, the falling
+re-export, and the gate keeps the softening honest. **Monsters and their bodies are lit from above only**
+([D176](DECISIONS.md#d176-monsters-take-the-moon-rim-on-top-edges-only-2026-12-01-amends-d92-d101-d117), as the hero): only edges with nothing above them take the rim; a glint lower down is typed in the grid, and only
+where the sprite would fall under 0.28 (the bat's lower wing tips, the flying beetle's dive). A trap's ink cue on a lit edge is kept (`RIM_KEEP`, the falling
 platform's crack). It costs one palette entry (the hero's hair highlight was merged into the hair for it). Glowing sprites
 keep the rim over the floor at their dimmest glow (the honey fungi breathe from 0.80). Which sheets have it, and every
 measured value: D92.

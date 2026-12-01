@@ -22,7 +22,7 @@ given here with thanks.
 
 ## Forest Tileset by Arcade Island (the author's own terms)
 
-The dead branches and fallen trunks of the forest's mid layer and the mushrooms and sticks on its floors (D176) are adapted from
+The dead branches and fallen trunks of the forest's mid layer and the mushrooms and sticks on its floors (D177) are adapted from
 [Forest Tileset by Arcade Island](https://arcadeisland.itch.io/forest) (andres.notebook): shapes cut from the pack, recoloured to
 this game's night palettes and relit. The pack has no named licence; its page, read on 2026-12-01, allows use in commercial
 projects and using and modifying the assets as the project needs, and does not allow reselling the assets individually or

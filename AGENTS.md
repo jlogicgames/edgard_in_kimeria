@@ -146,7 +146,8 @@ A routed wolf leaps only steps of 16 px and gaps of 48 px, checked at load, and 
 ## Monster bodies (D101)
 
 A monster killed without bursting leaves its body (`Remains`; the mosquito swarm leaves none, D151): its pose must differ from every live frame (the readability
-rule, not the palette), and it keeps its live palette, ink and moon rim (D117): no recolour, tint or halo, measured as active. It is harmless, blocks nothing and counts
+rule, not the palette), and it keeps its live palette, ink and moon rim (D117): no recolour, tint or halo, measured as active.
+Monsters and bodies take the moon rim on top edges only (D176, as the hero): never a pale outline round the figure. It is harmless, blocks nothing and counts
 as defeated; it rocks (and decor bushes sway) when any actor passes, not only the hero; only the sword and a stomp (with the normal
 bounce) crumble it and a fireball or a thrown torch burns it (both fly on, never stopped or spent), while a stone and every other thrown object fly straight through it (D119). A burst or blast leaves nothing; a reset or a passed room leaves no
 body; the swing that kills a monster does not crumble its body. Crumble and burn go through the shared `RemainsFx`. Add every
@@ -179,7 +180,7 @@ depth; the sky, the moon and the gameplay objects keep theirs. The giant `edge-g
 export, nothing else is blurred), lie in the faster group `foreground-near-<room>` (2.2), stay clear of open pits and never hide more
 than 35 % of a sharp piece (50 % at a room's first or last camera); the HUD is drawn over every layer, so it needs no clearance. Draw code stays
 allocation free (`AllocationBudgetTest`). Status: accepted by the author, 2026-11-24 ([#236](https://github.com/jlogicgames/edgard_in_kimeria/issues/236)).
-The floors carry still mushrooms and sticks (D176) in the scenery layer `floor-decor`, placed by the rule in
+The floors carry still mushrooms and sticks (D177) in the scenery layer `floor-decor`, placed by the rule in
 `tools/floor_decor.py` (clear of every trap, far from the family it resembles, decor tier, no rim): never edit the layer by
 hand; after a room changes run the installer, and `validateContrast` measures every piece.
 Every forest room has a foreground, and a long one (736 px or wider) is not left empty in the middle (D153): no stretch over 320 px

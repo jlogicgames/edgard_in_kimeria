@@ -51,6 +51,9 @@ public final class BeetleFx {
     private static final float DOME_LIFT = 2, DOME_CHIP_LOW = 8, DOME_CHIP_HIGH = 28, DOME_STEAM_LOW = 8;
     // The dive line's specks (D145): born on the first part of the line, flying on to its end.
     private static final float LINE_START_SHARE = .6f, LINE_LIFE_MIN = .22f, LINE_LIFE_MAX = .3f, LINE_JITTER = 1;
+    /** The specks of a summoned beetle's arrival (D175). */
+    private static final int ARRIVE_SPECKS = 16;
+    private static final float ARRIVE_SIZE = 3;
     /** An oval burst keeps its particles this far inside the blast's upper and lower edges. */
     private static final float AIR_INSET = 2;
 
@@ -193,6 +196,22 @@ public final class BeetleFx {
             float risen = Math.min(up + range(steamRandom, STEAM_RISE_MIN, STEAM_RISE_MAX), top);
             soft.spawn(KimeriaParticleSystem.KIND_SMOKE, x, floorY - up, x, floorY - risen,
                 range(steamRandom, STEAM_LIFE_MIN, STEAM_LIFE_MAX), range(steamRandom, STEAM_SIZE_MIN, STEAM_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
+        }
+    }
+
+    /**
+     * A summoned beetle comes out of the air (#713, D175): specks thrown out from its place's middle to the ring the wind-up
+     * gathered them from.
+     */
+    public void arrive(float centreX, float centreY) {
+        RandomXS128 random = hard.random();
+        for (int i = 0; i < ARRIVE_SPECKS; i++) {
+            float angle = MathUtils.PI2 * (i + random.nextFloat()) / ARRIVE_SPECKS;
+            float radius = range(random, GATHER_RADIUS_MIN, GATHER_RADIUS_MAX);
+            float[] c = (i & 1) == 0 ? WHITE_RGB : PALE;
+            hard.spawn(KimeriaParticleSystem.KIND_FLAME, centreX, centreY, centreX + MathUtils.cos(angle) * radius,
+                centreY + MathUtils.sin(angle) * radius, range(random, SPECK_LIFE_MIN, SPECK_LIFE_MAX), ARRIVE_SIZE,
+                c[RED], c[GREEN], c[BLUE]);
         }
     }
 

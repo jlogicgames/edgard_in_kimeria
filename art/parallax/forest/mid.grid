@@ -2,7 +2,7 @@
 # A piece is <wtiles> x <htiles> tiles; its rows are wtiles*tile characters wide.
 # mid-a, b, c, d in this order form one seamless 1024 px strip (full height). Trunks, branches and fallen trunks may cross the
 # moon as dark silhouettes (docs/ART_DIRECTION.md, "Forest look and parallax layers").
-# The dead boughs, twigs, stubs and the two fallen trunks (D176) are shapes adapted from "Forest Tileset" by Arcade Island
+# The dead boughs, twigs, stubs and the two fallen trunks (D177) are shapes adapted from "Forest Tileset" by Arcade Island
 # (https://arcadeisland.itch.io/forest; THIRD_PARTY_NOTICES.md), recoloured to this palette and lit from the moon.
 # `leaves` boxes (#593): the side leaf clusters the camera shows, one box per cluster, for the wind's glints
 # (tools/wind_spots.py reads them; they draw nothing). Trunks, undergrowth and the canopy above the screen stay outside.
