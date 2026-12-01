@@ -1604,7 +1604,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     @Override
     public boolean catchesUpToPlatforms() {
-        return !headBumped;
+        return onGround && !headBumped;
     }
 
     @Override

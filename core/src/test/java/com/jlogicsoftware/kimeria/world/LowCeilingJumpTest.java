@@ -104,6 +104,43 @@ class LowCeilingJumpTest {
         }
     }
 
+    /**
+     * #725: at the apex of a jump the vertical speed is near zero, which the catch-up margin read as "resting": a one-way
+     * platform whose top lay up to 24 px below the apex pulled the hero down onto it in one frame. He falls to it instead.
+     */
+    @Test void aJumpTurnsAtItsApexWithoutSnappingOntoAPlatformBelow() {
+        for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f}) {
+            for (float lift = 40; lift <= 62; lift += 2) {
+                Level level = h.room("forest-1", "forest-1-guard");
+                level.objects.clear();
+                Player hero = level.player;
+                float left = OPEN_CENTRE - 48;
+                level.collisionBlocks.add(0, CollisionBlock.platform(left, FLOOR - lift, 96, 16));
+                hero.position.set(OPEN_CENTRE - HeroBody.CENTRE, FLOOR - HeroBody.FEET);
+                hero.velocity.setZero();
+                hero.resetJumpInput();
+                h.held.clear();
+                h.pressed.clear();
+                for (int f = 0; f < 3; f++) level.update(dt);
+                h.held.add(Input.Keys.J);
+                h.pressed.add(Input.Keys.J);
+                level.update(dt);
+                h.held.clear();
+                h.pressed.clear();
+                float last = hero.hitboxBounds().y;
+                for (float t = 0; t < 1.5f; t += dt) {
+                    float fallSpeed = hero.velocity.y;
+                    level.update(dt);
+                    float y = hero.hitboxBounds().y;
+                    // He may drop no more than his own speed carries him in the frame (the landing frame included); the snap was up to 24 px at once.
+                    float free = Math.max(0f, fallSpeed + hero.gravityPerSecond() * dt) * dt;
+                    assertTrue(y - last <= free + 1.5f, "step " + dt + ", platform " + lift + " px up: dropped " + (y - last) + " px in one frame");
+                    last = y;
+                }
+            }
+        }
+    }
+
     /** Open floor left of the roof, where the guard room's floor runs at y 304 with nothing overhead. */
     private static final float OPEN_CENTRE = 2240;
 

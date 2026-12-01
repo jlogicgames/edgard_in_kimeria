@@ -724,6 +724,7 @@ class AllocationBudgetTest {
         Rectangle view = new Rectangle(level.currentRoomBounds());
         var lift = level.escalators.get(0);
         level.player.position.set(lift.getX() + lift.getWidth() / 2 - HeroBody.CENTRE, lift.getY() - 48); // centred: clear of the exit ledge beside it
+        level.player.setOnGround(true); // standing on it (the catch-up margin is for a hero who stood, #725)
         for (int i = 0; i < 5; i++) level.update(STEP);
         org.junit.jupiter.api.Assertions.assertSame(lift, level.player.currentEscalator(), "the scene must have the hero riding");
         double bytes = AllocationProbe.bytesPerFrame(i -> {

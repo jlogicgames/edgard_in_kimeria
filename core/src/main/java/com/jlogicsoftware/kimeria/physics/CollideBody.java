@@ -36,8 +36,8 @@ public interface CollideBody extends GravityBody {
     }
 
     /**
-     * False while a body that hit its head is still in the air: the one-way catch-up margin ({@link CollisionUtils}) is for a
-     * rider whose platform sinks from under him. Under a 48 px roof (D167) a jump from a platform stops about 20 px up, at rest,
+     * False while a body is in the air (a jump's apex has a speed near zero too, #725) or hit its head and has not stood again:
+     * the one-way catch-up margin ({@link CollisionUtils}) is for a rider whose platform sinks from under him. Under a 48 px roof (D167) a jump from a platform stops about 20 px up, at rest,
      * and the margin put him back on the platform in one frame; he falls back instead.
      */
     default boolean catchesUpToPlatforms() {
