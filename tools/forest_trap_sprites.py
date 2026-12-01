@@ -54,12 +54,10 @@ RIM_KEEP = {'fairy:glint': 'K', 'perch': '1234567', 'hive': '123467', 'deadfall-
 # white `f2fff4` (already in her palette, so no new entry), and only from above, so her sides and underside keep the ink:
 # half light, half dark reads both on the near-black play band (lifted by her own glow) and over the moon and the clouds.
 FAIRY_RIM = (0xf2, 0xff, 0xf4)
-# The wolf (#331, D115) is lit from above only: its long back and head take the rim, its sides keep their ink. A full rim on a
-# 38 px body measured outline 0.52 to 0.74, far louder than the other danger-family monsters (0.30 to 0.34); from above only
-# it measures 0.32 to 0.37 at the monster spawns (2026-11-21), the family's loudness.
-# A monster's body (D101) keeps its live sheet's palette and rim (D117, #571), so the wolf's body is lit from above too.
-RIM_STYLE = {'fairy:body': (FAIRY_RIM, moon_rim.UP_SIDE), 'fairy:glint': (FAIRY_RIM, moon_rim.UP_SIDE), 'monster:wolf': (moon_rim.RIM, moon_rim.UP_SIDE),
-             'monster:wolf-body': (moon_rim.RIM, moon_rim.UP_SIDE)}
+# Monsters and their bodies (D101, D117) are lit from above only, as the hero (D176): the back, head and limbs take the rim
+# where nothing is above them, the sides and underside keep their ink. A full rim (up, left, right) outlines a figure in pale
+# blue, against the moon's direction.
+RIM_STYLE = {'fairy:body': (FAIRY_RIM, moon_rim.UP_SIDE), 'fairy:glint': (FAIRY_RIM, moon_rim.UP_SIDE)}
 BACKGROUNDS = ((0x0c, 0x0a, 0x1e), (0x3a, 0x12, 0x4e), (0x16, 0x3c, 0x44))  # night, canopy, trunk
 
 
@@ -136,7 +134,8 @@ def sheet_image(name):
         chars = RIM_KEEP.get(name, '')
         keep = {(index * size[0] + x, y) for index, (_, rows) in enumerate(frames) for y, row in enumerate(rows)
                 for x, char in enumerate(row) if char in chars}
-        colour, sides = RIM_STYLE.get(name, (moon_rim.RIM, moon_rim.LIT_SIDES))
+        sides = moon_rim.UP_SIDE if name.startswith(MONSTER_PREFIX) else moon_rim.LIT_SIDES
+        colour, sides = RIM_STYLE.get(name, (moon_rim.RIM, sides))
         return moon_rim.rim(image, size, colour=colour, keep=keep, sides=sides), len(colors)
     return image, len(colors) - 1
 

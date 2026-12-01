@@ -9,9 +9,11 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_contrast as gate  # noqa: E402
+import enemy_sprites as enemies  # noqa: E402
 import forest_trap_sprites as traps  # noqa: E402
 import hero_sprites as hero  # noqa: E402
 import moon_rim  # noqa: E402
+from sprite_layouts import ENEMY_SHEETS  # noqa: E402
 
 INK = (0x0b, 0x08, 0x14, 255)
 BONE = (0xef, 0xe6, 0xc4, 255)
@@ -153,6 +155,23 @@ class ExporterFlagTest(unittest.TestCase):
         self.assertEqual(out.getpixel((MIDDLE, TOP)), RIM)
         self.assertEqual(out.getpixel((LEFT, MIDDLE)), INK)
         self.assertEqual(out.getpixel((RIGHT, MIDDLE)), INK)
+
+    def test_every_monster_sheet_is_rimmed_from_above_only(self):
+        # D176: monsters and their bodies take the exporter's rim on edges facing up, never on their sides or underneath.
+        monsters = sorted(n for n in traps.RIM_SHEETS if n.startswith(traps.MONSTER_PREFIX))
+        self.assertTrue(monsters)
+        cases = [(n, lambda n=n: traps.sheet_image(n)[0], cell_of(n)) for n in monsters]
+        cases += [(n, lambda n=n: enemies.sheet_image(n), ENEMY_SHEETS[n][1]) for n in ENEMY_SHEETS]
+        for name, export, (_, height) in cases:
+            with self.subTest(sheet=name):
+                with mock.patch.object(moon_rim, 'rim', lambda image, *args, **kwargs: image):
+                    plain = export().load()
+                sheet = export()
+                px = sheet.load()
+                rimmed = [(x, y) for y in range(sheet.height) for x in range(sheet.width) if px[x, y] != plain[x, y]]
+                self.assertTrue(rimmed, 'no moon rim')
+                for x, y in rimmed:
+                    self.assertTrue(y % height == 0 or plain[x, y - 1][moon_rim.ALPHA] == 0, f'rim at {x},{y} under a pixel')
 
     def test_every_hero_sheet_is_rimmed_from_above_only(self):
         # D168: the hero's rim (hero_knight_recolour.finish) lights edges facing up: every rim pixel has nothing above it.

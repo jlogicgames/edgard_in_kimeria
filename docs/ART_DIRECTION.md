@@ -659,7 +659,8 @@ In the play band (ground and trunk feet) every bright part clears the D76 floor 
 ground and a trunk), the breeches and the enemy body separate by value too; the lit lip carries the terrain's outline. The ink and the hair sink into the dark, so **every active outline comes from the rim, the cue,
 the glow or a bright body**, as D92 already requires at night. The night sky helps high play: against the mist wisps every listed colour but
 the ink, the hair, the enemy body (0.185, fourth pass: the mist is lighter) and the terrain body (0.131) clears 0.20, and against the sky top only the enemy body, the breeches and the terrain body fall under 0.20.
-**D92's rim rule is final (author, 2026-11-26):** no further measurement of high play is asked for and `RIM_SHEETS` is unchanged; the
+**D92's rim rule is final (author, 2026-11-26),** except that monsters are lit from above only since
+[D176](DECISIONS.md#d176-monsters-take-the-moon-rim-on-top-edges-only-2026-12-01-amends-d92-d101-d117): no further measurement of high play is asked for and `RIM_SHEETS` is unchanged; the
 positions listed as not covered below are accepted unmeasured.
 
 What `tools/check_contrast.py` (`validateContrast`) measures over the real layers today (recorded 2026-11-26):
@@ -688,7 +689,7 @@ What `tools/check_contrast.py` (`validateContrast`) measures over the real layer
 - **D76, moon and clouds:** the Background tier rule "no louder than decor" is superseded for the moon, the cloud edges and the stars: the
   moon (0.985) is the brightest thing in the frame and the cloud edge (0.93) and stars (0.88) are brighter than decor by design.
 - **D92 rim:** D92 lights a sprite's up, left and right edges; this card's rim faces the moon (up and right) on clouds and on the foreground.
-  D92's rule wins for sprites, and is final (author, 2026-11-26; section 4).
+  D92's rule wins for sprites, and is final (author, 2026-11-26; section 4); monsters take its top side only (D176).
 - **D101 bodies and `RemainsFx`:** the chip colours (`SHELL_CHIPS`, `SPIDER_CHIPS`, `SNAIL_CHIPS`, `WOLF_CHIPS`, and the `CHIPS`
   of `Bat`, `RedMob` and `YellowMob`) take the live monsters'
   colours with the bodies ([D117](DECISIONS.md#d117-a-monster-body-keeps-its-live-palette-ink-and-moon-rim-the-pose-is-the-cue-571-2026-11-21), [#571](https://github.com/jlogicgames/edgard_in_kimeria/issues/571)).
@@ -1584,7 +1585,7 @@ not game art); the exporter's contact sheets are `monster-wolf-preview.png` and 
   `9c2050`, `b85a80`, `c87896`; legs `9a6070`, `b07c8c`; eyes `ff6b57`; fangs `e8e0cc`. A grey or brown wolf would sink into the blue
   night forest or read as decor.
 - **Loudness.** With the full moon rim (up, left, right) the 38 px body measured outline 0.52 to 0.74, far louder than the other
-  danger-family monsters. It is rimmed from above only (`RIM_STYLE`, as the fairy: its back and head take the rim, its sides and legs
+  danger-family monsters. It is rimmed from above only (as the fairy, and since D176 every monster: its back and head take the rim, its sides and legs
   keep their ink): outline at the 15 RedMob, YellowMob, beetle, spider and snail spawns of the three maps, both facings, every steady
   camera: 0.315 (`alert`) to 0.367 (`shake`) for the live poses at worst, 0.388 (`bay`) and 0.425 (`dead`) (active floor 0.28; the
   spider 0.300 to 0.331, the snail 0.302 to 0.339). Placed in `forest-glade` (#331) and measured over its range by `check_contrast.py`:
@@ -1743,7 +1744,9 @@ whose outline does not reach 0.28 on its level's background carries the moon rim
 OKLab L 0.50 that face up, left or right become `c4cfe8`; those facing down keep their ink. Nothing is added or moved. The
 exporters apply it (`tools/moon_rim.py`; `RIM_SHEETS`, `RIM_OBJECTS`, the CLI for the inherited sheets), never a hand
 painting pixel by pixel; it is idempotent, so a rim softened by hand in the grid where it reads like a sticker survives a
-re-export, and the gate keeps the softening honest. A trap's ink cue on a lit edge is kept (`RIM_KEEP`, the falling
+re-export, and the gate keeps the softening honest. **Monsters and their bodies are lit from above only**
+([D176](DECISIONS.md#d176-monsters-take-the-moon-rim-on-top-edges-only-2026-12-01-amends-d92-d101-d117), as the hero): only edges with nothing above them take the rim; a glint lower down is typed in the grid, and only
+where the sprite would fall under 0.28 (the bat's lower wing tips, the flying beetle's dive). A trap's ink cue on a lit edge is kept (`RIM_KEEP`, the falling
 platform's crack). It costs one palette entry (the hero's hair highlight was merged into the hair for it). Glowing sprites
 keep the rim over the floor at their dimmest glow (the honey fungi breathe from 0.80). Which sheets have it, and every
 measured value: D92.
