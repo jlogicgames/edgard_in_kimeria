@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * forest-1-climb (#484, D72, D103, the author's Option A; reworked under D105 with the snail, #500, D106): the spider climbs to the
  * hero while he must wait, and a snail on the block top makes him jump. A one-screen room at the map's end (x 8000-8640 since
- * forest-1-spider grew by 480 px), seventh in the Rooms list. A falling stone (column x 8112) over the approach; a post hangs from
+ * forest-1-spider grew by 480 px), seventh in the Rooms list. A falling stone (column x 8112) over the approach; a root hangs from
  * the ceiling at x 8160-8176 down to y 192 (D166 review: the snail's 227 px gob splats on it instead of falling on the entrance;
  * the hero walks and jumps under it); one step (since D167 a 64 px one-way step x 8208-8272 at top y 240, a 48 px passage under it,
  * which leaves no room for the second step D166 had at y 224) leads onto a block (x 8288-8432, top y 192); the exit is on a shelf

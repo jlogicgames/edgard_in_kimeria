@@ -1383,7 +1383,7 @@ placement (historical); the rooms now are:
   (unchanged), the `Snail` (id 168) x 7600, `offNeg`/`offPos` 1, a one-way `Platform` step (id 169) x 7440-7472 at y 288 (its
   pocket: in its sight, above its line), a `FallingStone` (id 170) x 7744 (zone x 7728-7776), a `ThornTuft` (id 171) x 7872;
   the exit at x 7920. 11.53 s, 2.88 s per beat; retry 11.23 s (`Forest1SpiderTest`). The snail is out of view while the spider is met.
-- **`forest-1-climb`** (since the D166 review a post also hangs from the ceiling at x 8160-8176 down to y 192, where the snail's 227 px gob splats; see the room card), x 8000-8640: a `FallingStone` (id 172) x 8112 (zone x 8096-8144) over the approach and a `Snail` (id 173)
+- **`forest-1-climb`** (since the D166 review a root (a plain post until [#727](https://github.com/jlogicgames/edgard_in_kimeria/issues/727)) also hangs from the ceiling at x 8160-8176 down to y 192, where the snail's 227 px gob splats; see the room card), x 8000-8640: a `FallingStone` (id 172) x 8112 (zone x 8096-8144) over the approach and a `Snail` (id 173)
   on the block top x 8336, `offNeg` 0, `offPos` 1. 13.33 s, 3.33 s per beat; retry 6.65 s (`Forest1ClimbTest`).
 - **`forest-1-route`**: a `Snail` (id 174) x 1576, y 304, with no patrol, under the slab, and a solid 16 x 16 stump (id 175, one
   tile) at x 1600-1616 that ends its line and sight to the right. 11.02 s, 2.76 s per beat; the bat, now beat 3, kills 5.43 s in
@@ -1633,7 +1633,7 @@ The whole room is on screen from the entrance: a lift moving beside a ledge with
 - The lever is a reversible toggle, in reach only standing on the slab; never from the floor, the lift, the ladder or the exit ledge (swept over every x and four heights in both lever states), so no support is taken from under the hero.
 - The slab is floating, so the floor runs from the entrance to the exit ledge's face. From the floor the hero is never shut in: with the ladder raised the lift is running and is boarded from any floor x (the lift stays within the boarding reach, so no stopped state exists with the ladder raised), with the ladder lowered the ladder reaches the floor. The first version had a slab solid down to the floor: the sweep found a hero who dropped left of it after a pull, with the lift stopped out of reach and the lever on the slab, with no way back (a soft-lock). The floating slab removes it.
 - Every state reached by supported actions (the hero waits 0 to 2.5 s on the slab in 26 steps so that the pull stops the lift at different heights, then pulls 1 to 4 times, then stays, drops to the right or drops to the left): 312 runs, and every floor position in both lever states, reach the exit with ordinary keys and no Restart Level.
-- The raised ladder and the exit ledge are out of reach from the slab, with every kind of key spam (a leaping hero gets at best 55 px short of the ladder: since D166 a hanging post, x 4688-4704, stops the leap) and from the floor.
+- The raised ladder and the exit ledge are out of reach from the slab, with every kind of key spam (a leaping hero gets at best 55 px short of the ladder: since D166 a hanging root, x 4688-4704, stops the leap) and from the floor.
 - State boundary: death and room retry restore the authored state (ladder raised, lift running from its top, lever down, hero at x 4352, the room's RoomStart). The room is secured when the hero leaves it, like the others.
 
 ### Measured (scripted hero, real input; author check, not a novice playtest)

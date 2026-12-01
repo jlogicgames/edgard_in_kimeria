@@ -409,7 +409,7 @@ x  656    784   896-1008    1024-1200       1248
 | D26 | the lever is a reversible toggle; the floor runs under the lever ledge, so from the floor the hero either rides the running lift to the lever or, with the ladder down, climbs it to the exit; 312 lever-timing, pull-count and drop runs and every floor start in both lever states reach the exit without Restart Level (`Forest1LeverLessonTest`) |
 | Hints | lever (`HINT_LEVER_BOTH`, #554, D131: one message-only zone over the whole room; the one D33 exception in forest-1) |
 | Landmark | the lift beside the lever, the ladder hanging above the gap, the ledge it will reach |
-| Status | New (#418, D86, after the D84 playtest). D84 check: (1) taught before gating: the combination is met here, with nothing at stake, before the route room gates progress with it; (2) the effects land on screen: the room is one screen wide (640 px = the camera's view), the lift is 80 px and the ladder 192 px from the lever; since D166 a hanging solid post (x 4688-4704, y 0-256, from the ceiling) between the slab and the ladder keeps the 14x28 hero's coyote leap from the slab at least 48 px short of the raised ladder (measured 55 px), with 48 px of floor walk under it ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)); (3) a stuck player always sees something untried: the lever, the running lift or the hanging ladder; (4) the challenge is only boarding a moving lift. The room is built and tested with a scripted hero; the author played it on 2026-11-17, and no novice has played it yet (#129-#131). |
+| Status | New (#418, D86, after the D84 playtest). D84 check: (1) taught before gating: the combination is met here, with nothing at stake, before the route room gates progress with it; (2) the effects land on screen: the room is one screen wide (640 px = the camera's view), the lift is 80 px and the ladder 192 px from the lever; since D166 a hanging solid root (x 4688-4704, y 0-256, from the ceiling; drawn as a root since [#727](https://github.com/jlogicgames/edgard_in_kimeria/issues/727)) between the slab and the ladder keeps the 14x28 hero's coyote leap from the slab at least 48 px short of the raised ladder (measured 55 px), with 48 px of floor walk under it ([#705](https://github.com/jlogicgames/edgard_in_kimeria/issues/705)); (3) a stuck player always sees something untried: the lever, the running lift or the hanging ladder; (4) the challenge is only boarding a moving lift. The room is built and tested with a scripted hero; the author played it on 2026-11-17, and no novice has played it yet (#129-#131). |
 | Decisions | D84, D86, D67 |
 
 ### forest-1-spider
@@ -513,7 +513,7 @@ x    5600 5760              5904 5920                    6160     6192 6208 6224
 | Status | new, [#484](https://github.com/jlogicgames/edgard_in_kimeria/issues/484) (cards approved by the author 2026-11-19; the layout reworked to the author's Option A after review, 2026-11-19: the first layout, a ledge climbed beside its face, let the jump onto the ledge stomp the spider as it came over the lip in 1,700 of 1,736 measured runs). Reworked under D105 by [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) with the snail (#329) and a falling stone (card approved by the author 2026-11-19); the mastered route finishes the snail before the spider hears the hero, so the climb is still first seen alone. The whole room is in view from the entrance. Built and tested with a scripted hero. Passages 48 px ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704), D167): the step rose to y 240 and the second, solid step (y 224, which would lie on it) is gone: a jump from the floor cannot reach the block (112 px up), one from the step climbs it (48 px). The lift's lowest stop rose to y 128 (48 px over the block, 32 before) and it starts at its top, y 68 (72 before): of the settings measured it keeps the bite at every pause for both waiting places. Card approved by the author 2026-11-29, after the build. The 7.97 s worst retry accepted by the author the same day. D169 ([#729](https://github.com/jlogicgames/edgard_in_kimeria/issues/729)): with the swing 0.2 s shorter the hero waiting under the lift, or walking to it, got away at 3 of the 31 pauses on the D167 lift, so it now starts at y 88 and runs y 63 to 128 (`offNeg` 0.78125, `offPos` 1.25): both bites hold at every pause again. Not yet seen by the author. |
 | Decisions | D72, D103, D105, D106, D167 |
 
-Sketch (Y grows downward, floor top y 304, step top y 240, block top y 192, shelf top y 80; walls x 8000-8016 and 8624-8640; `P` the post that
+Sketch (Y grows downward, floor top y 304, step top y 240, block top y 192, shelf top y 80; walls x 8000-8016 and 8624-8640; `P` the root that
 hangs from the ceiling at x 8160-8176 down to y 192 since the D166 review):
 
 ```
@@ -526,12 +526,13 @@ x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512      
 ```
 
 - `FallingStone` (id 172) column x 8112 (zone x 8096-8144, y 272-304), over the approach before the first step.
-- Hanging post (collision id 1184, D166 review) x 8160-8176, y 0-192, drawn as the lever room's post (tiles 29 and its foot 63):
+- Hanging root (collision id 1184, named `Hanging Root`, D166 review) x 8160-8176, y 0-192, drawn as the lever room's root
+  ([ART_DIRECTION.md](ART_DIRECTION.md), "The hanging root"):
   the snail's left line (227 px since D166, it reached x 8110 and its gob fell on the entrance body) splats on its face at x 8176.
   It leaves 112 px of floor walk under it and a jump from the floor under it keeps the head 7 px below it (the apex body top is
   y 199); it stands 32 px left of the step, clear of the jumps on to it.
 - `Snail` (id 173) on the block top x 8336, y 176, `offNeg` 0, `offPos` 1 (range 8336-8352), left of the lift: its left line runs
-  off the block's left edge to the post (x 8176), where its gob splats; its right line splats on the right wall (x 8624).
+  off the block's left edge to the root (x 8176), where its gob splats; its right line splats on the right wall (x 8624).
 - `Spider` (id 149) polyline from (8512, 304): `0,0 -80,0 -80,-112 -160,-112`: the floor right of the block (x 8432-8512), up its
   right face (x 8432, 112 px, the block on its left) and along its top (x 8352-8432). Its pounce on the top reaches x 8304 at
   most, so the block's left 16 px are out of its reach; a hero there is out of its hearing too, and it waits on the face.
