@@ -5845,7 +5845,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
     frames at the entrance passes (unchanged); cheapest death at the vine 5.00 s (5.73). `Forest2TrapsTest` now measures the
     drawn sweep (the tip at full amplitude), asks it whole in view from the first frame and for at least one period, and pins
     3.85 s (1.75). Other changed test pins: the vine's x, period and death time, the walker's start (66 px short of the vine),
-    the pocket in `FirstMeetingPocketTest` (x 1898 to 1802). Scripted measurements; the author has not played it.
+    the pocket in `FirstMeetingPocketTest` (x 1898 to 1802). Scripted measurements; the author played the room on 2026-12-01 (#721) and asked for nothing.
   - Wolf: a runner who lives through the assisted lunge is struck again after 3.07 s (1.97), only where its range goes on;
     `forest-ridge`'s walk-forward runs are still mostly bitten without the assist (22 of 41 pauses, 69 of 121 starts) and none is
     bitten with it; a trench jump from the mound face can pass over the ridge tuft (#705, [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)).
@@ -5854,9 +5854,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 - **Status:** The rule is decided by the author, 2026-11-28 (#702, #704): the 16 px tile stays, every walkable passage is at
   least **48 px**, one-way platforms rise too (top 64 px above the floor, reachable with the jump of D166), the 640×360 screen
-  and the room height do not change. Built and measured with scripted heroes; not played by the author. The monster and physics
-  changes below follow the author's D166 direction ("change the game, not the rules") and wait for a playtest
-  ([#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721)). **Decided by the author, 2026-11-29**, after the
+  and the room height do not change. Built and measured with scripted heroes, then played by the author on 2026-12-01 (see below). The monster and physics
+  changes below follow the author's D166 direction ("change the game, not the rules"); their playtest is [#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721). **Decided by the author, 2026-11-29**, after the
   build was reviewed: the lift exception below; the sight and hearing changes stay; `forest-glade` is changed so that the wolf
   again leaps at a hero climbing back on to the branch; the cards of the eleven rooms are approved (retroactively: the maps
   were built before them); the figures under "Accepted" are accepted.
@@ -5939,8 +5938,10 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   - `forest-1-tree`: three branches per tree.
   - `forest-ridge`: 20 of 41 short pauses on the ledge are bitten (22 before), just under half; walking on without a pause is
     bitten more often (88 of 121, 69 before; [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)).
-- **For the author to see** (built after those answers; scripted checks only,
-  [#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721)): `forest-glade`'s new layout. The most expensive death
+- **Played by the author, 2026-12-01** ([#721](https://github.com/jlogicgames/edgard_in_kimeria/issues/721)): the author played all eleven reworked rooms and found nothing to
+  change: the wolf's and snail's sight, the beetle's hearing, the wolf's bite off the perch and the raised supports stay as
+  built. The author's word; the platform and a phone were not named. Before that play the open point was
+  `forest-glade`'s new layout. The most expensive death
   on its mastered pace, at the second root, is 8.22 s from the entrance (7.23 s before D167); a walk forward that pauses on the
   branch is bitten more often than before without the assist and, past 4 s, with it (the table).
 
