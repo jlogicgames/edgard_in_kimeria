@@ -298,7 +298,7 @@ class FirstMeetingPocketTest {
     /** In the trigger zone (from x 1608), 26 px short of the cloud: it swells and bursts in front of him and is spent (D105). */
     @Test void forestCanopyTheFalseFungus() { tripAndStand("forest-2", "forest-canopy", FalseHoneyFungus.class, 1640); pocket("forest-2", "forest-canopy", "false-honey-fungus", FalseHoneyFungus.class, 1640, "BURST"); }
     /** 20 px short of the tip's sweep: the vine is seen swinging at him and back, never reaching (D46). */
-    @Test void forestCanopyTheThornVine() { pocket("forest-2", "forest-canopy", "thorn-vine", ThornVine.class, 1898, "SWING_LEFT"); }
+    @Test void forestCanopyTheThornVine() { pocket("forest-2", "forest-canopy", "thorn-vine", ThornVine.class, 1802, "SWING_LEFT"); }
     /**
      * Under the one-way ledge (x 4800-4864) the beetle's line crosses: it hears him, notices, flies up over the ledge and hangs
      * above him, and cannot commit, because the ledge cuts the line of its dive (D145, D146, #330).
