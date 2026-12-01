@@ -20,6 +20,15 @@ commercial games and editing the artwork to fit the project. It does not allow r
 assets, or using them to train generative AI, so the original files are not kept in this repository. Credit is not required; it is
 given here with thanks.
 
+## Forest Tileset by Arcade Island (the author's own terms)
+
+The dead branches and fallen trunks of the forest's mid layer and the mushrooms and sticks on its floors (D174) are adapted from
+[Forest Tileset by Arcade Island](https://arcadeisland.itch.io/forest) (andres.notebook): shapes cut from the pack, recoloured to
+this game's night palettes and relit. The pack has no named licence; its page, read on 2026-12-01, allows use in commercial
+projects and using and modifying the assets as the project needs, and does not allow reselling the assets individually or
+redistributing them as one's own creation. The original files are not kept in this repository. Credit is not required; it is
+given here with thanks.
+
 ## pixelfx (MIT) and Sprite Fusion (MIT)
 
 The room-exit portal (`PortalFx`, #552), the room-change ripple (`RoomRippleFx`, #553) and the soft pickup and fairy lights (`SoftGlowFx`,

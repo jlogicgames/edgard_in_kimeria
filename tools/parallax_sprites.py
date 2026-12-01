@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PARALLAX = ROOT / 'art/parallax'
 DIR = PARALLAX / 'forest'
 TILESETS = ('forest/sky', 'forest/far', 'forest/grove', 'forest/mid', 'forest/fg', 'shared/stars',
-            'shared/moon', 'shared/clouds')
+            'shared/moon', 'shared/clouds', 'forest/floor')
 SHEET_COLUMNS = 16
 COLLECTIONS = ('forest/fg',)   # tilesets exported as a Tiled collection of images over ONE packed sheet (a sub-rectangle per piece), placed as tile objects
 COLLECTION_COLUMNS = 56        # tiles across the packed sheet of a collection: its pieces are wider than SHEET_COLUMNS

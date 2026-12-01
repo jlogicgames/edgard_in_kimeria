@@ -24,6 +24,7 @@ import shutil
 import sys
 from types import SimpleNamespace
 from pathlib import Path
+import floor_decor
 import parallax_mock as pm
 import parallax_sprites as sprites
 
@@ -56,7 +57,7 @@ ROPE = (79, 99, 105, 119, 139)                    # the rope column and its brac
 TERRAIN_TSX_TEXT = ('<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1.10" tiledversion="1.11.2" name="ForestTerrain" '
                     'tilewidth="16" tileheight="16" tilecount="140" columns="20">\n'
                     ' <image source="../images/Tileset/ForestTerrain.png" width="320" height="112"/>\n</tileset>\n')
-SCENERY = ('sky', 'stars', 'moon', 'clouds', 'far', 'grove', 'mid', 'play-above', 'play-below')
+SCENERY = ('sky', 'stars', 'moon', 'clouds', 'far', 'grove', 'mid', 'floor-decor', 'play-above', 'play-below')
 EDGE_COLUMNS = 2                                  # spare columns past what a layer's factor needs (the camera is fractional)
 # The foreground of every room (#236, D113): room name -> pieces (piece, x, top y), x relative to the room. The near pieces (`near-*`,
 # drawn by hand in art/parallax/forest/near/) frame the view from the top edge: a big top mass in the start corner (the canopy and the
@@ -448,6 +449,9 @@ def build(text, map_name='forest-1'):
         attrs = (f' parallaxx="{px}" parallaxy="{py}"' if px else ' parallaxx="0" parallaxy="0"') + (f' offsety="{offset_y}"' if offset_y else '')
         layer(name, width, grid.rows, attrs, ''.join(f'<property name="{k}" type="float" value="{v}"/>' for k, v in props.items()))
     scenery = '<property name="scenery" type="bool" value="true"/>'
+    first_floor, floor_spots, floor_blank = info['forest/floor']   # mushrooms and sticks on the floors (D174)
+    layer('floor-decor', map_columns, floor_decor.layer_grid(text, rows, first_floor, floor_spots, floor_blank,
+                                                             sprites.SHEET_COLUMNS, len(rows)), props=scenery)
     layer('play-above', map_columns, pm.play_above(rows), f' offsety="{-pm.PLAY_ABOVE * pm.TILE}"', scenery)
     layer('play-below', map_columns, bled[pm.ROWS:], f' offsety="{pm.ROOM_H}"', scenery)
     text = text[:match.start(2)] + pm.csv(rows) + '\n' + text[match.end(2):]
