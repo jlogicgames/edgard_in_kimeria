@@ -96,6 +96,63 @@ bytecode to JavaScript via [TeaVM](https://teavm.org/) — see `web/build.gradle
 `web/src/main/java/.../WebLauncher.java`. `.github/workflows/deploy-web.yml` builds and
 deploys the release output to GitHub Pages on every push to `main`.)
 
+### Android app
+
+The `android` module ([D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61), [#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)) wraps `core` and
+`assets/` in a libGDX `AndroidApplication` (`android/src/main/java/.../AndroidLauncher.java`): package
+`com.jlogicsoftware.kimeria` (a debug build adds `.debug`), Android 8.0 (API 26) and newer, target 36, no permission,
+one APK for every processor type.
+
+The module is **opt-in**: `settings.gradle.kts` includes it only with the Gradle property `-PwithAndroid` (or
+`withAndroid=true` in your own `~/.gradle/gradle.properties`). Without it no build, CI's included, fetches the Android
+Gradle plugin or needs an SDK, and asking for an `:android:` task fails with that hint. It needs, besides what the other
+builds need:
+
+- an Android SDK with platform 36 and build tools 36.0.0, named by `sdk.dir=` in an untracked `local.properties` or by
+  `ANDROID_HOME`; opted in without one, the build fails and says so. Gradle may download a missing SDK package whose
+  licence was accepted; `-Pandroid.builder.sdkDownload=false` forbids it;
+- a JDK 17 or newer that is **not GraalVM**: the Android plugin's `jlink` step fails on GraalVM 25 (`Module
+  jdk.internal.vm.ci not found`). Temurin 25 builds it; set `JAVA_HOME` if another JDK is the default.
+
+```sh
+./gradlew :android:assembleDebug -PwithAndroid     # android/build/outputs/apk/debug/android-debug.apk
+adb install -r android/build/outputs/apk/debug/android-debug.apk
+adb shell am start -n com.jlogicsoftware.kimeria.debug/com.jlogicsoftware.kimeria.android.AndroidLauncher
+```
+
+A debug build is signed with the local Android debug key, shows the FPS counter and installs beside a release build. It
+installs over an earlier debug build only when both were signed with the same machine's debug key. `versionName` is dated
+(`0.0.0-yyyy-mm-dd`, today by default) and `versionCode` is `yyyymmddNN`, derived from it;
+`-PandroidVersionName=0.0.0-2026-12-01.2` sets the second build of that day. A release build runs the same gates as the web
+release. There is no release signing and no release workflow yet
+([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)), so `assembleRelease` gives an unsigned APK that does
+not install.
+
+In the app: immersive full screen in landscape (either way up), the picture and the touch controls inside the display
+cutout's safe insets (`DisplayControl.safeInset*`, `ui.TouchLayout`, `ui.PlayfieldViewport`), the screen kept on, no
+Options "Display" item, system Back acting as Esc (`input.SystemBack`) and never closing the app, and the same
+preferences names and keys as the other builds. During a level the launcher keeps the system's edge swipe off the stick
+and the three buttons (`ui.TouchControls.edgeAreas`, `DisplayControl.setTouchAreas`,
+[`setSystemGestureExclusionRects`](https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav)):
+from the window edge to the far side of each control. Android counts at most 200 dp of an edge's height, except while the
+navigation bar is hidden stickily, as here
+([`View.setSystemGestureExclusionRects`](https://developer.android.com/reference/android/view/View#setSystemGestureExclusionRects(java.util.List%3Candroid.graphics.Rect%3E))); while a swipe has the bars showing, the limit may apply again. The swipe works
+elsewhere on the edge and on every other screen. The app asks for one window (`resizeableActivity="false"`); on a large
+screen (smallest width 600 dp or more) Android 12 and newer
+[allow split screen anyway, in a compatibility mode](https://developer.android.com/develop/ui/views/layout/support-multi-window-mode),
+and a manufacturer may change that. Android 16 ignores such limits there only for apps that are not games, and this one is
+declared a game. `core` code runs on Android 8: Java library desugaring covers newer Java
+methods such as `Stream.toList`, not every API, so check a newer JDK call against API 26 before using it. Textures built
+from a `Pixmap` must be managed (`effects.KeptPixmapTexture`) or they are lost with the graphics context.
+
+Checked on 2026-12-01 on an API 36 emulator with 16 KB pages (Pixel 9 image, run headless and without sound output): full
+screen, the cutout on either side, Home and return, the notification shade, Back (key and gesture), a touch level, Exit and
+relaunch, options and the level save across a restart, and the excluded edge areas (listed by `dumpsys window`; a scripted
+swipe over the stick or the buttons did not pause the level, one elsewhere on the edge did). Not yet checked: Android 8
+(API 26), a real phone (a thumb on the controls included), a tablet or other large screen, split screen, a physical
+gamepad, sound by ear and a lost graphics context on a device
+([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
+
 ### Live editing (`./gradlew runDev`)
 
 Development only. Leave `runDev` running and edit code, images, levels or shaders: the game in
@@ -238,7 +295,7 @@ prompts. `RangedStock` owns run/level ammunition; `Level` snapshots room stock.
   while paused, on the frozen gameplay or healer-dialogue screen (`screen_effects.frag`, drawn from an offscreen
   `FrameBuffer` that is only rendered while paused or while a ripple is live, so normal play
   is unchanged). The HUD and pause menu draw afterwards, unaffected.
-- **Mobile browsers** (**Implemented and supported: D61 cancelled only the native mobile version, and a problem found on the browser version on a touch screen is real work ([D137](DECISIONS.md#d137-text-has-a-minimum-size-on-the-screen-and-the-d61-scope-is-clarified-491-2026-11-24)).** Author iPhone play-through, 2026-11-05; fixes in D53 to D57, [#226](https://github.com/jlogicgames/edgard_in_kimeria/issues/226), closed 2026-11-07; the author confirmed portrait and landscape layout, sharpness, the light touch controls, the wake lock and the pause button on a real iPhone in Safari. The standing Android Chrome, tablet and mid-range-phone frame-rate check campaign is **Cancelled (D61): will not be implemented** (was tracked in [#277](https://github.com/jlogicgames/edgard_in_kimeria/issues/277)); a check an issue asks for is not part of it. The Android Chrome text, pictogram and tutorial boxes of [#491](https://github.com/jlogicgames/edgard_in_kimeria/issues/491), [#492](https://github.com/jlogicgames/edgard_in_kimeria/issues/492) and [#496](https://github.com/jlogicgames/edgard_in_kimeria/issues/496) were ticked by the author on 2026-11-25 without a recorded real-phone capture; the evidence recorded is an Android emulator run (Pixel 9 AVD, Chrome 133, portrait and landscape, 2026-11-25), and the notes are in D137, D138 and D139):
+- **Mobile browsers** (**Implemented and supported: D61 cancelled only the native mobile version (its Android part is amended by [D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61), see [Android app](#android-app)), and a problem found on the browser version on a touch screen is real work ([D137](DECISIONS.md#d137-text-has-a-minimum-size-on-the-screen-and-the-d61-scope-is-clarified-491-2026-11-24)).** Author iPhone play-through, 2026-11-05; fixes in D53 to D57, [#226](https://github.com/jlogicgames/edgard_in_kimeria/issues/226), closed 2026-11-07; the author confirmed portrait and landscape layout, sharpness, the light touch controls, the wake lock and the pause button on a real iPhone in Safari. The standing Android Chrome, tablet and mid-range-phone frame-rate check campaign is **Cancelled (D61): will not be implemented** (was tracked in [#277](https://github.com/jlogicgames/edgard_in_kimeria/issues/277)); a check an issue asks for is not part of it. The Android Chrome text, pictogram and tutorial boxes of [#491](https://github.com/jlogicgames/edgard_in_kimeria/issues/491), [#492](https://github.com/jlogicgames/edgard_in_kimeria/issues/492) and [#496](https://github.com/jlogicgames/edgard_in_kimeria/issues/496) were ticked by the author on 2026-11-25 without a recorded real-phone capture; the evidence recorded is an Android emulator run (Pixel 9 AVD, Chrome 133, portrait and landscape, 2026-11-25), and the notes are in D137, D138 and D139):
   in portrait the picture is pinned to the top and the stick and buttons sit in the strip below it
   (`ui.TouchLayout`), with a large rotate prompt above the controls (a pictogram of a phone that turns to landscape and back, and the text in a 30 px font, D140, in menus, the story, dialogues and play; `ui.RotatePrompt` places it clear of the controls, the touch tutorial's hand and ring and the pause button, and on a short strip drops the pictogram and then, in play, the text); in landscape on a window wider than 16:9 the stick is in the left bar
   and the buttons in the right bar beside the picture (D54); on every touch landscape window the picture shrinks to leave bars of at least 104 units so nothing covers it (D56); the canvas is backed with physical pixels (`usePhysicalPixels`, width x `devicePixelRatio`, D57) so pixel art and text stay crisp on 2x/3x phones; the page uses the visible viewport (`100dvh`), no scroll or
@@ -251,7 +308,8 @@ prompts. `RangedStock` owns run/level ammunition; `Level` snapshots room stock.
   Chrome and desktop browsers do have the Fullscreen API and get a "Display" item in Options. The wake
   lock needs iOS 16.4 or newer; before that the screen still auto-locks.
 - **Fullscreen:** desktop windows via Options (LWJGL), browsers that have the Fullscreen API via
-  `DisplayControl` (web launcher). There is no native mobile app, so no native mobile fullscreen ([D61](DECISIONS.md#d61-no-native-mobile-version-release-is-desktop-and-web), [#266](https://github.com/jlogicgames/edgard_in_kimeria/issues/266)).
+  `DisplayControl` (web launcher). The [Android app](#android-app) is always full screen and offers no Display item
+  ([D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61)). There is no iOS app ([D61](DECISIONS.md#d61-no-native-mobile-version-the-release-is-desktop-and-web)).
 - **Menus are hand-drawn immediate-mode UI**, not Scene2D, to avoid pulling in a full
   Scene2D skin for a handful of simple screens. A menu frame allocates nothing ([#464](https://github.com/jlogicgames/edgard_in_kimeria/issues/464)):
   `ui.Overlay` lays a string out the first time it is shown and keeps the `GlyphLayout` (the body and hint ones are dropped
@@ -389,13 +447,13 @@ parts that shape the code:
   by default). Confirming clears the old save before the story intro; no new save exists
   until the first level is completed. Cancelling leaves progress untouched.
 - **Persistence uses each platform’s libGDX `Preferences` backend** and flushes every write:
-  desktop preferences are stored on disk, web preferences in browser local storage.
+  desktop preferences are stored on disk, web preferences in browser local storage, Android preferences in the app's
+  shared preferences.
   `Settings` loads one snapshot, exposes typed option keys and flushes each changed setting
   through one write path. A failed settings read uses defaults; failed settings writes keep
   the choice for the current session and report the storage error. The desktop launcher uses
-  the same helper with `Lwjgl3Preferences` before libGDX starts. There is no native mobile
-  module and none is planned (D61, [#266](https://github.com/jlogicgames/edgard_in_kimeria/issues/266)): phones and tablets use the web backend (browser
-  local storage) through the mobile browser.
+  the same helper with `Lwjgl3Preferences` before libGDX starts. A phone's browser version uses browser local
+  storage; the Android app has its own preferences, with the same names and keys, and shares no save with the browser.
 - **Death does not touch the save.** It resets the current room in memory (see D3), with a fast path
   that bypasses the loading screen, and the save only changes on level completion.
 - **Continue vs Resume:** `UiState.PAUSED` and the pause menu's *Resume* continue the live run;
@@ -404,7 +462,8 @@ parts that shape the code:
   pause menu only over a running level and `updatePlay` holds one that becomes ready meanwhile. The LWJGL3 backend calls them
   when the window is minimized and, set in `Lwjgl3Launcher`, when it loses focus; the TeaVM backend calls them for a hidden
   page, and `WebLauncher` adds window `blur`. The focus-loss half is off in debug mode. A minimized desktop window keeps calling
-  `render()`, so nothing may rely on frames stopping.
+  `render()`, so nothing may rely on frames stopping. The Android backend calls them when the activity pauses and resumes, and
+  `AndroidLauncher` also on every change of window focus, in debug builds too.
 
 ## Assets
 

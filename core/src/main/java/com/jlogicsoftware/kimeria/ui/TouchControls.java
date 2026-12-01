@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.TimeUtils;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.DisplayControl;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.input.GameplayInput;
 import com.jlogicsoftware.kimeria.localization.Language;
@@ -106,6 +107,9 @@ public class TouchControls {
     private static final float CHEVRON_NEAR = 52, CHEVRON_FAR = 64, GHOST_ALPHA = 0.6f, RING_SCALE_MIN = 1.2f, RING_SCALE_MAX = 1.5f;
     /** Libgdx's rotation of the right-pointing chevron that makes it point up in the Y-down controls space. */
     private static final float CHEVRON_UP_DEGREES = -90f;
+
+    /** The rectangles {@link #edgeAreas} writes: the stick and the three buttons. */
+    public static final int EDGE_AREAS = 4;
 
     private enum Control { NONE, STICK, JUMP, SHOOT, ACTION, PAUSE }
 
@@ -374,6 +378,35 @@ public class TouchControls {
         if (!available) return;
         drawButton(batch, skipIcon, skipDown, SKIP_X, SKIP_Y, SKIP_RADIUS, skipHeld);
         batch.setColor(Color.WHITE);
+    }
+
+    /**
+     * Where a finger meant for the stick or a button beside the picture can meet a window edge (D178): one rectangle each,
+     * from the nearer edge to the far side of the control's touch circle, as {@link DisplayControl#setTouchAreas} takes them.
+     *
+     * @param out room for {@link #EDGE_AREAS} rectangles
+     * @return how many were written: 0 when the controls are not beside the picture
+     */
+    public int edgeAreas(int[] out) {
+        if (!available || !sideBars()) return 0;
+        place();
+        float button = BUTTON_RADIUS * BUTTON_HIT_SCALE;
+        int at = edgeArea(out, 0, stickX, stickY, stickGrab);
+        at = edgeArea(out, at, jumpX, jumpY, button);
+        at = edgeArea(out, at, shootX, shootY, button);
+        edgeArea(out, at, actionX, actionY, button);
+        return EDGE_AREAS;
+    }
+
+    /** Writes the rectangle of the circle at (cx, cy) in controls units into {@code out} from {@code at}; returns the next index. */
+    private int edgeArea(int[] out, int at, float cx, float cy, float r) {
+        TouchLayout.ControlsViewport space = layout.controlsViewport();
+        boolean leftEdge = cx < spaceWidth / 2f;
+        out[at++] = leftEdge ? 0 : (int) Math.floor(space.windowX(cx - r));
+        out[at++] = (int) Math.floor(space.windowY(cy - r));
+        out[at++] = leftEdge ? (int) Math.ceil(space.windowX(cx + r)) : layout.windowWidth();
+        out[at++] = (int) Math.ceil(space.windowY(cy + r));
+        return at;
     }
 
     /** Mirrors a right-handed layout X across the screen in left-handed mode. */

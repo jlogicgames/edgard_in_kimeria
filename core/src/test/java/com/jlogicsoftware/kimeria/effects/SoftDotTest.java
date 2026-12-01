@@ -21,8 +21,12 @@ class SoftDotTest {
         GdxNativesLoader.load();
         // Texture upload is stubbed, as in ShadersTest.
         Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(),
-            new Class<?>[]{Application.class}, (proxy, method, args) ->
-                method.getName().equals("getType") ? Application.ApplicationType.HeadlessDesktop : null);
+            new Class<?>[]{Application.class}, (proxy, method, args) -> switch (method.getName()) {
+                case "getType" -> Application.ApplicationType.HeadlessDesktop;
+                case "hashCode" -> System.identityHashCode(proxy); // libGDX keys its managed textures by the application
+                case "equals" -> proxy == args[0];
+                default -> null;
+            });
         Gdx.graphics = (Graphics) Proxy.newProxyInstance(Graphics.class.getClassLoader(),
             new Class<?>[]{Graphics.class}, (proxy, method, args) ->
                 method.getReturnType() == boolean.class ? false : null);

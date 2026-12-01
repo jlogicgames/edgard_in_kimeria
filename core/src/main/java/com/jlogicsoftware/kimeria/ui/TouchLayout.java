@@ -26,6 +26,9 @@ import com.badlogic.gdx.utils.viewport.Viewport;
  * full fit, which is why no smaller-picture fallback is needed; {@link #pictureScale()} is the scale the game view must
  * be capped to ({@link PlayfieldViewport#setMaxScale}).
  *
+ * <p>A display cutout (D178, {@link #setSafeInsets}) takes its edge off the window first: every layout is made in the
+ * remaining safe rectangle.
+ *
  * <p>Pure arithmetic, no GL: {@link #update} takes pixel sizes, {@link ControlsViewport#unproject} is plain
  * math, so it can be tested without a window. Screen Y here is top-down (input) except where a method says GL.
  */
@@ -44,14 +47,24 @@ public final class TouchLayout {
     private float sideBar, sideTop, pictureScale;
     private int screenWidth, screenHeight, gameScreenHeight;
     private float pixelRatio = 1f;
+    private int insetLeft, insetTop, insetRight, insetBottom;
 
     public TouchLayout(float gameWidth, float gameHeight) {
         this.gameWidth = gameWidth;
         this.gameHeight = gameHeight;
     }
 
+    /** Window pixels at each edge that the next {@link #update} keeps out of (a display cutout, D178). Default 0. */
+    public void setSafeInsets(int left, int top, int right, int bottom) {
+        insetLeft = left;
+        insetTop = top;
+        insetRight = right;
+        insetBottom = bottom;
+    }
+
     /** @param touch whether the device has a touch screen; without one the layout is always the plain fit */
-    public void update(int width, int height, boolean touch) {
+    public void update(int windowWidth, int windowHeight, boolean touch) {
+        int width = Math.max(0, windowWidth - insetLeft - insetRight), height = Math.max(0, windowHeight - insetTop - insetBottom);
         screenWidth = width;
         screenHeight = height;
         gameScreenHeight = Math.round(width * gameHeight / gameWidth);
@@ -61,14 +74,15 @@ public final class TouchLayout {
         sideBar = 0;
         sideTop = 0;
         pictureScale = 0;
-        if (portrait) { controls.layout(width, free); controls.top(gameScreenHeight); return; }
+        if (portrait) { controls.layout(insetLeft, insetBottom, width, free); controls.origin(insetLeft, insetTop + gameScreenHeight); return; }
         if (touch && width > 0 && height > 0) {
             float ppu = Math.min(height / gameHeight, width / (gameWidth + 2 * REQUIRED_BAR));
             sideBars = true;
             pictureScale = ppu;
             sideBar = (width / ppu - gameWidth) / 2f;
             sideTop = (height / ppu - gameHeight) / 2f;
-            controls.layoutSide(width, height, ppu, height / ppu);
+            controls.layoutSide(insetLeft, insetBottom, width, height, ppu, height / ppu);
+            controls.origin(insetLeft, insetTop);
         }
     }
 
@@ -89,6 +103,9 @@ public final class TouchLayout {
             : Math.min(screenWidth / gameWidth, screenHeight / gameHeight);
         return perUnit / pixelRatio;
     }
+
+    /** The whole window's width in pixels, the safe insets included. */
+    int windowWidth() { return screenWidth + insetLeft + insetRight; }
 
     /** True when the stick and buttons go into the left and right bars beside the picture (landscape). */
     public boolean sideBars() { return sideBars; }
@@ -124,37 +141,44 @@ public final class TouchLayout {
     /** The strip below the picture, mapped to {@code SPACE_WIDTH} x {@link #spaceHeight()} Y-down units. */
     public static final class ControlsViewport extends Viewport {
         private float pixelsPerUnit = 1f;
-        private int stripTop;
+        private int stripLeft, stripTop;
 
         ControlsViewport() {
             setCamera(new OrthographicCamera());
         }
 
-        void layout(int width, int stripHeight) {
+        void layout(int left, int bottom, int width, int stripHeight) {
             pixelsPerUnit = width / SPACE_WIDTH;
-            stripTop = 0;
             setWorldSize(SPACE_WIDTH, stripHeight / pixelsPerUnit);
-            // GL screen Y is bottom-up: the strip is the bottom of the window.
-            setScreenBounds(0, 0, width, stripHeight);
+            // GL screen Y is bottom-up: the strip is the bottom of the safe rectangle.
+            setScreenBounds(left, bottom, width, stripHeight);
             ((OrthographicCamera) getCamera()).setToOrtho(true, SPACE_WIDTH, stripHeight / pixelsPerUnit);
         }
 
-        /** The whole window at the picture's scale, X from the window's left edge, Y from its top (side bars). */
-        void layoutSide(int width, int height, float ppu, float unitsHigh) {
+        /** The whole safe rectangle at the picture's scale, X from its left edge, Y from its top (side bars). */
+        void layoutSide(int left, int bottom, int width, int height, float ppu, float unitsHigh) {
             pixelsPerUnit = ppu;
-            stripTop = 0;
             setWorldSize(width / ppu, unitsHigh);
-            setScreenBounds(0, 0, width, height);
+            setScreenBounds(left, bottom, width, height);
             ((OrthographicCamera) getCamera()).setToOrtho(true, width / ppu, unitsHigh);
         }
 
-        /** Tells the strip where it starts, in top-down screen pixels, for {@link #unproject}. */
-        void top(int topDownY) { stripTop = topDownY; }
+        /** Tells the space where it starts, in top-down screen pixels, for {@link #unproject}. */
+        void origin(int left, int topDownY) {
+            stripLeft = left;
+            stripTop = topDownY;
+        }
+
+        /** The window pixel column of a controls-space X. */
+        float windowX(float x) { return stripLeft + x * pixelsPerUnit; }
+
+        /** The window pixel row, top-down, of a controls-space Y. */
+        float windowY(float y) { return stripTop + y * pixelsPerUnit; }
 
         /** Top-down screen pixels in, controls-space units out. Does not need {@code Gdx.graphics}. */
         @Override
         public Vector2 unproject(Vector2 screenCoords) {
-            screenCoords.set(screenCoords.x / pixelsPerUnit, (screenCoords.y - stripTop) / pixelsPerUnit);
+            screenCoords.set((screenCoords.x - stripLeft) / pixelsPerUnit, (screenCoords.y - stripTop) / pixelsPerUnit);
             return screenCoords;
         }
     }

@@ -29,7 +29,7 @@ Forest, Swamp, Steppe and Fortress; see the [game design](docs/GAME_DESIGN.md) a
 ## Technology
 
 Written in **Java** using **[libGDX](https://libgdx.com/)**. Runs on desktop
-(Windows, macOS and Linux) and in the browser. Ported from the project's Flutter/Flame
+(Windows, macOS and Linux), in the browser and, as an app for testers, on Android 8.0 or newer. Ported from the project's Flutter/Flame
 version, with the Rust/Bevy version as an additional reference.
 
 ## Run locally
@@ -43,6 +43,9 @@ through the wrapper; no separate installation is needed.
 ```
 
 On Windows, use `gradlew.bat` instead of `./gradlew`.
+
+With an Android SDK (platform 36) and a JDK that is not GraalVM, `./gradlew :android:assembleDebug -PwithAndroid` builds
+a debug APK at `android/build/outputs/apk/debug/android-debug.apk`; see [Android app](docs/DEVELOPMENT.md#android-app).
 
 Local desktop (`run`/`runDev`) and browser development targets show FPS at the
 far right and reserve space for it in the HUD. `buildDesktop` and `buildWeb`

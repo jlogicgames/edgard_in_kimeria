@@ -1,0 +1,318 @@
+package com.jlogicsoftware.kimeria;
+
+import com.badlogic.gdx.Application;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.backends.headless.HeadlessPreferences;
+import com.badlogic.gdx.controllers.Controller;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.input.GamepadInput;
+import com.jlogicsoftware.kimeria.input.SystemBack;
+import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.ui.ControlsView;
+import com.jlogicsoftware.kimeria.ui.FontSizes;
+import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
+import com.jlogicsoftware.kimeria.ui.IntroScreen;
+import com.jlogicsoftware.kimeria.ui.KimeriaArms;
+import com.jlogicsoftware.kimeria.ui.Menu;
+import com.jlogicsoftware.kimeria.ui.Overlay;
+import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
+import com.jlogicsoftware.kimeria.ui.TouchControls;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Android's system Back (D178) on the real KimeriaGame: libGDX reports it as a press of {@code Keys.BACK}, it does what
+ * Esc does on every screen, one press acts once (a held key, a pad whose B also arrives as Back), and it never closes
+ * the app. A frame here runs the updates in the order {@code render()} runs them.
+ */
+class KimeriaGameBackTest {
+    /** forest-1: no tutorial tale opens on a run there. */
+    private static final int LEVEL = 1;
+    private static final int SETTLE_FRAMES = 60;
+    private static final float STEP = HeadlessLevelHarness.STEP;
+    /** One update longer than any fade, reveal or input lock of the story screens. */
+    private static final float LONG_ENOUGH = 30f;
+    /** Frames after the pad's B is released until a Back is its own press again (a quarter of a second, and one more). */
+    private static final int PAD_WINDOW_FRAMES = 16;
+
+    /** Where one Back leads from each screen. Every UiState must be listed: a new one needs a decision. */
+    private static final Map<String, String> AFTER_BACK = new LinkedHashMap<>();
+    static {
+        AFTER_BACK.put("WEB_START", "WEB_START"); // a browser screen: Back does nothing there, as Esc
+        AFTER_BACK.put("MAIN_MENU", "MAIN_MENU"); // only moves the selection to Exit
+        AFTER_BACK.put("CONFIRM_NEW_GAME", "MAIN_MENU");
+        AFTER_BACK.put("INTRO", "INTRO"); // skipped: the story fades out
+        AFTER_BACK.put("ENDING", "ENDING");
+        AFTER_BACK.put("ABOUT", "MAIN_MENU");
+        AFTER_BACK.put("OPTIONS", "MAIN_MENU");
+        AFTER_BACK.put("CONTROLS", "OPTIONS");
+        AFTER_BACK.put("ASSIST", "OPTIONS");
+        AFTER_BACK.put("LOADING", "LOADING");
+        AFTER_BACK.put("PLAYING", "PAUSED");
+        AFTER_BACK.put("HEALER", "PAUSED");
+        AFTER_BACK.put("PAUSED", "PLAYING");
+    }
+
+    @TempDir Path directory;
+    private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
+    private boolean padEdge, padHeld;
+    private int exits;
+    private KimeriaGame game;
+    private Overlay overlay;
+    private Batch batch;
+
+    private Object get(String name) throws Exception { Field f = KimeriaGame.class.getDeclaredField(name); f.setAccessible(true); return f.get(game); }
+    private void set(String name, Object value) throws Exception { Field f = KimeriaGame.class.getDeclaredField(name); f.setAccessible(true); f.set(game, value); }
+    private Object call(String name, Class<?>[] types, Object... args) throws Exception {
+        Method m = KimeriaGame.class.getDeclaredMethod(name, types); m.setAccessible(true); return m.invoke(game, args);
+    }
+    private void call(String name) throws Exception { call(name, new Class<?>[0]); }
+    private String state() throws Exception { return String.valueOf(get("uiState")); }
+    private Menu menu(String name) throws Exception { return (Menu) get(name); }
+
+    private void setState(String name) throws Exception {
+        Field f = KimeriaGame.class.getDeclaredField("uiState");
+        f.setAccessible(true);
+        for (Object value : f.getType().getEnumConstants()) if (value.toString().equals(name)) f.set(game, value);
+        assertEquals(name, state());
+    }
+
+    @BeforeEach void setUp() throws Exception {
+        harness.setUp();
+        Application headless = Gdx.app;
+        Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class}, (p, m, args) -> switch (m.getName()) {
+            case "exit" -> { exits++; yield null; }
+            case "hashCode" -> System.identityHashCode(p);
+            case "equals" -> p == args[0];
+            default -> m.invoke(headless, args);
+        });
+        harness.font = new MetricsFont(FontSizes.BUTTON);
+        game = new KimeriaGame(true);
+        Assets assets = harness.assets();
+        OrthographicCamera camera = new OrthographicCamera();
+        camera.setToOrtho(true, 640, 360);
+        PlayfieldViewport viewport = new PlayfieldViewport(640, 360, camera) {
+            @Override public Vector2 unproject(Vector2 v) { return v; }
+        };
+        overlay = new Overlay(assets, 640, 360, new KimeriaArms(assets));
+        set("assets", assets);
+        set("uiViewport", viewport);
+        set("touchControls", new TouchControls(assets, game, viewport, 640, 360, false));
+        set("overlay", overlay);
+        set("healerView", new HealerDialogueView(assets));
+        set("controlsView", new ControlsView(assets, overlay));
+        set("arms", new KimeriaArms(assets));
+        set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class<?>[]{Music.class}, (p, m, args) -> null));
+        set("gamepad", new GamepadInput() {
+            @Override protected Controller controller() { return null; }
+            @Override public boolean back() { return padEdge; }
+            @Override public boolean backHeld() { return padHeld; }
+        });
+        set("playSounds", false);
+        set("savedProgress", new SavedProgress(new HeadlessPreferences(new FileHandle(directory.resolve("save.xml").toFile())), KimeriaGame.levelNames().size()));
+        call("buildMenus");
+        batch = (Batch) Proxy.newProxyInstance(Batch.class.getClassLoader(), new Class<?>[]{Batch.class},
+            (p, m, args) -> {
+                if (m.getReturnType() == boolean.class) return false;
+                if (m.getReturnType() == int.class) return 0;
+                if (m.getReturnType() == float.class) return 0f;
+                return null;
+            });
+    }
+
+    @AfterEach void restore() { harness.restoreGlobals(); }
+
+    private void load(int levelIndex, boolean newRun) throws Exception {
+        Class<?> data = Class.forName(KimeriaGame.class.getName() + "$StartData");
+        Constructor<?> make = data.getDeclaredConstructor(int.class, int.class, boolean.class); make.setAccessible(true);
+        call("startGame", new Class<?>[]{data}, make.newInstance(levelIndex, 0, newRun));
+    }
+
+    private void finishLoading() throws Exception { call("loadLevel"); call("beginLevelPlay"); }
+
+    /** The updates of {@code render()}, in its order; the world and the story are not drawn. */
+    private void frame() throws Exception {
+        GamepadInput pad = (GamepadInput) get("gamepad");
+        ((SystemBack) get("systemBack")).update(STEP, pad.backHeld());
+        Object atStart = get("uiState");
+        String start = atStart.toString();
+        if (start.equals("INTRO") || start.equals("ENDING")) call("updateStory", new Class<?>[]{float.class}, STEP);
+        if (start.equals("HEALER")) call("updateHealer", new Class<?>[]{float.class}, STEP);
+        call("updatePlay", new Class<?>[]{float.class, atStart.getClass(), boolean.class}, STEP, atStart,
+            start.equals("PLAYING") || start.equals("PAUSED"));
+        String now = state();
+        if (!now.equals("PLAYING") && !now.equals("HEALER") && !now.equals("INTRO") && !now.equals("ENDING")) {
+            overlay.beginFrame();
+            game.renderOverlay(batch, atStart.equals(get("uiState")));
+        }
+        harness.pressed.clear();
+        padEdge = false;
+    }
+
+    private void frames(int count) throws Exception { for (int i = 0; i < count; i++) frame(); }
+
+    /** One press of Back as libGDX reports the key below API 33: just pressed for a frame, then held. */
+    private void pressKey(int key) throws Exception {
+        harness.held.add(key);
+        harness.pressed.add(key);
+        frame();
+    }
+
+    /** Brings the game to the named screen the way a player gets there. */
+    private void reach(String screen) throws Exception {
+        harness.held.clear();
+        switch (screen) {
+            case "INTRO" -> { call("newGame"); settleStory(); }
+            case "ENDING" -> {
+                set("currentLevelIndex", KimeriaGame.levelNames().size() - 1);
+                game.loadNextLevel();
+                settleStory();
+            }
+            case "LOADING" -> load(LEVEL, false);
+            case "PLAYING" -> { load(LEVEL, false); finishLoading(); frames(SETTLE_FRAMES); }
+            case "HEALER" -> { load(KimeriaGame.levelNames().indexOf("forest-0"), true); finishLoading(); frame(); }
+            case "PAUSED" -> { reach("PLAYING"); game.togglePause(); frame(); }
+            default -> { setState(screen); frame(); }
+        }
+        assertEquals(screen, state());
+    }
+
+    private void settleStory() throws Exception {
+        for (int i = 0; i < 3; i++) call("updateStory", new Class<?>[]{float.class}, LONG_ENOUGH);
+    }
+
+    /** What a screen shows: its state, the chosen row of the main menu and whether a story is leaving. */
+    private String outcome() throws Exception {
+        IntroScreen story = (IntroScreen) get("intro");
+        return state() + " row " + menu("mainMenu").selected + (story == null ? "" : " " + story.state() + " leaf " + story.pageIndex());
+    }
+
+    /** A fresh game on the main menu, then one press of {@code key} on the named screen. */
+    private String press(String screen, int key) throws Exception {
+        call("exitToMainMenu");
+        set("intro", null);
+        reach(screen);
+        pressKey(key);
+        return outcome();
+    }
+
+    @Test void backDoesWhatEscDoesOnEveryScreen() throws Exception {
+        Field f = KimeriaGame.class.getDeclaredField("uiState");
+        assertEquals(f.getType().getEnumConstants().length, AFTER_BACK.size(), "every UiState needs an expectation");
+        for (Map.Entry<String, String> screen : AFTER_BACK.entrySet()) {
+            String escape = press(screen.getKey(), Input.Keys.ESCAPE);
+            String back = press(screen.getKey(), Input.Keys.BACK);
+            assertEquals(escape, back, "Back and Esc from " + screen.getKey());
+            assertEquals(screen.getValue(), state(), "Back from " + screen.getKey());
+            if (screen.getKey().equals("INTRO") || screen.getKey().equals("ENDING"))
+                assertEquals(IntroScreen.State.FADE_OUT, ((IntroScreen) get("intro")).state(), screen.getKey() + " is skipped");
+        }
+        assertEquals(0, exits, "Back never closes the app");
+    }
+
+    /** From API 33 libGDX hands over the system callback as a press with no key held and no release. */
+    @Test void backFromTheSystemCallbackIsJustPressedAndNeverHeld() throws Exception {
+        for (Map.Entry<String, String> screen : AFTER_BACK.entrySet()) {
+            call("exitToMainMenu");
+            set("intro", null);
+            reach(screen.getKey());
+            harness.pressed.add(Input.Keys.BACK);
+            assertFalse(Gdx.input.isKeyPressed(Input.Keys.BACK));
+            frame();
+            assertEquals(screen.getValue(), state(), "Back from " + screen.getKey());
+            if (screen.getKey().equals("INTRO") || screen.getKey().equals("ENDING")) {
+                assertEquals(IntroScreen.State.FADE_OUT, ((IntroScreen) get("intro")).state(), screen.getKey() + " is skipped");
+            } else if (!screen.getKey().equals("LOADING")) {
+                frames(SETTLE_FRAMES);
+                assertEquals(screen.getValue(), state(), "one press from " + screen.getKey());
+            }
+        }
+        assertEquals(0, exits);
+    }
+
+    @Test void aHeldBackActsOnce() throws Exception {
+        for (Map.Entry<String, String> screen : AFTER_BACK.entrySet()) {
+            if (screen.getKey().equals("INTRO") || screen.getKey().equals("ENDING") || screen.getKey().equals("LOADING")) continue;
+            press(screen.getKey(), Input.Keys.BACK);
+            frames(SETTLE_FRAMES);
+            assertEquals(screen.getValue(), state(), "held from " + screen.getKey());
+        }
+        assertEquals(0, exits);
+    }
+
+    @Test void onTheMainMenuBackSelectsExitAndNeverChoosesIt() throws Exception {
+        Menu main = menu("mainMenu");
+        for (int press = 0; press < 3; press++) {
+            reach("MAIN_MENU");
+            pressKey(Input.Keys.BACK);
+            assertEquals("MAIN_MENU", state());
+            assertEquals(main.items.size() - 1, main.selected, "Exit is the last row");
+        }
+        assertEquals(0, exits);
+        harness.held.clear();
+        pressKey(Input.Keys.ENTER);
+        assertEquals(1, exits, "Exit stays: confirming it closes the app");
+    }
+
+    @Test void backResumesAPausedHealerSceneWithoutPausingItAgain() throws Exception {
+        press("HEALER", Input.Keys.BACK);
+        assertEquals("PAUSED", state());
+        harness.held.clear();
+        frame();
+        pressKey(Input.Keys.BACK);
+        frames(SETTLE_FRAMES);
+        assertEquals("HEALER", state());
+    }
+
+    @Test void aPadWhoseBAlsoArrivesAsBackActsOnce() throws Exception {
+        reach("CONTROLS");
+        padEdge = padHeld = true;
+        pressKey(Input.Keys.BACK); // the same frame
+        assertEquals("OPTIONS", state(), "one step, not two");
+        harness.held.clear();
+        pressKey(Input.Keys.BACK); // a later frame, B still down
+        assertEquals("OPTIONS", state());
+        padHeld = false;
+        harness.held.clear();
+        pressKey(Input.Keys.BACK); // right after the release
+        assertEquals("OPTIONS", state());
+        harness.held.clear();
+        frames(PAD_WINDOW_FRAMES);
+        pressKey(Input.Keys.BACK);
+        assertEquals("MAIN_MENU", state(), "a later Back is a new press");
+    }
+
+    @Test void inALevelThePadsBStaysTheSwordWhenItAlsoArrivesAsBack() throws Exception {
+        reach("PLAYING");
+        padEdge = padHeld = true;
+        pressKey(Input.Keys.BACK);
+        frames(5);
+        assertEquals("PLAYING", state());
+    }
+
+    @Test void theBackThatBringsThePlayerBackDoesNothing() throws Exception {
+        reach("PAUSED");
+        game.pause();
+        game.resume();
+        pressKey(Input.Keys.BACK);
+        assertEquals("PAUSED", state());
+    }
+}

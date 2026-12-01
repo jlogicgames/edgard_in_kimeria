@@ -7,7 +7,8 @@ description: Project rules for libGDX code in Edgard in Kimeria that the generic
 
 Use with the vendored `libgdx-*` skills (see [SOURCE.md](../SOURCE.md)); where they disagree with this
 file or with [AGENTS.md](../../../AGENTS.md), this file and AGENTS.md win. This file only points to the
-docs, it does not repeat them. libGDX is 1.14.2; targets are desktop and web (TeaVM), no native mobile (D61).
+docs, it does not repeat them. libGDX is 1.14.2; targets are desktop, web (TeaVM) and an Android app (D178,
+API 26 and newer); no iOS (D61).
 
 ## Coordinates
 
@@ -55,6 +56,13 @@ docs, it does not repeat them. libGDX is 1.14.2; targets are desktop and web (Te
 - Every change to `core` that touches rendering, assets or libGDX utilities needs `./gradlew buildWeb`
   and a browser load of the changed scene before it is called done. Desktop-only runs do not show TeaVM
   failures.
+
+## Android app (D178)
+
+- `core` also runs on Android 8: a newer JDK method needs a check against API 26 (library desugaring covers some, such as
+  `Stream.toList`, not all). A texture built from a `Pixmap` must be managed (`effects.KeptPixmapTexture`), or a lost
+  graphics context blanks it; a static GL cache gets a `forget()` called from `KimeriaGame.create`.
+- Build with `./gradlew :android:assembleDebug -PwithAndroid`; the module is opt-in ([DEVELOPMENT.md](../../../docs/DEVELOPMENT.md#android-app)).
 
 ## Sounds
 
