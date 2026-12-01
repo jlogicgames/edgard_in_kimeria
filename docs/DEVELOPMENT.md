@@ -124,9 +124,7 @@ A debug build is signed with the local Android debug key, shows the FPS counter 
 installs over an earlier debug build only when both were signed with the same machine's debug key. `versionName` is dated
 (`0.0.0-yyyy-mm-dd`, today by default) and `versionCode` is `yyyymmddNN`, derived from it;
 `-PandroidVersionName=0.0.0-2026-12-01.2` sets the second build of that day. A release build runs the same gates as the web
-release. There is no release signing and no release workflow yet
-([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)), so `assembleRelease` gives an unsigned APK that does
-not install.
+release and needs the release key (below): without it `assembleRelease` fails and names what is missing.
 
 In the app: immersive full screen in landscape (either way up), the picture and the touch controls inside the display
 cutout's safe insets (`DisplayControl.safeInset*`, `ui.TouchLayout`, `ui.PlayfieldViewport`), the screen kept on, no
@@ -152,6 +150,37 @@ swipe over the stick or the buttons did not pause the level, one elsewhere on th
 (API 26), a real phone (a thumb on the controls included), a tablet or other large screen, split screen, a physical
 gamepad, sound by ear and a lost graphics context on a device
 ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
+
+#### Releasing the Android app
+
+A tester build is a signed APK on a GitHub pre-release ([D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61), "Releases").
+
+1. **Once:** the author runs `GH_TOKEN=$(gh auth token --user a-merezhanyi) tools/android_release_key.sh` in a terminal (it
+   needs admin rights on the repository). It makes `~/.kimeria/kimeria-release.p12` (never overwritten), asks for a password,
+   sets the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`,
+   and prints the key's SHA-256 fingerprint (lowercase hex, no colons, as in the release notes). If it fails after making the
+   key, delete the file and run it again: before the first release that is always safe, the secrets are overwritten. Back up the file and the password outside GitHub: without them no release installs
+   over an earlier one.
+2. **Each release:** tag a commit of `main` and push the tag, with today's date (`.2`, `.3` for a later one the same day):
+   `git tag android-v0.0.0-2026-12-01 <commit> && git push origin android-v0.0.0-2026-12-01`. The date must be real and no
+   later than tomorrow UTC, and the tag must sort after every earlier `android-v*` tag.
+3. **The workflow** (`.github/workflows/release-android.yml`) checks the tag, the date, the order against the other tags, that
+   the commit is on `main` and that the secrets exist (all before the build tools are set up), builds `:android:assembleRelease` with the gates, verifies the signature, and publishes
+   `edgard-in-kimeria-<version>.apk` and its `.sha256` as a pre-release whose notes give both checksums and the signing
+   certificate's SHA-256. If the release of that tag already exists (a rerun), it adds the files to it instead.
+4. **A tester** downloads the APK on the phone, allows installing from unknown sources for the app that opens it, and opens it
+   (or runs `adb install -r edgard-in-kimeria-<version>.apk`). A later release installs over it and keeps the save.
+
+A signed APK on your own machine, with a key of your own (a throwaway one is enough to try the build). The keystore path
+must be absolute. Every task that compiles the release variant (`build`, `check`, lint, the release unit tests) needs the key,
+by design: a release APK is never unsigned or debug-signed.
+
+```sh
+export ANDROID_KEYSTORE_FILE=/absolute/path/key.p12 ANDROID_KEYSTORE_PASSWORD=... ANDROID_KEY_ALIAS=... ANDROID_KEY_PASSWORD=...
+./gradlew :android:assembleRelease -PwithAndroid   # android/build/outputs/apk/release/android-release.apk
+APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+"$APKSIGNER" verify --print-certs android/build/outputs/apk/release/android-release.apk
+```
 
 ### Live editing (`./gradlew runDev`)
 
