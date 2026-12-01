@@ -1,0 +1,143 @@
+name: Release Android APK
+
+# D178: a pushed tag android-v0.0.0-yyyy-mm-dd (optionally .N, N 2 to 99) on a commit of main builds the signed APK and
+# publishes it as a pre-release (testers only until the public release). The key comes from repository secrets.
+
+on:
+  push:
+    tags: ["android-v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the tag
+        run: |
+          python3 - <<'PY'
+          import datetime, os, re, subprocess, sys
+
+          PATTERN = re.compile(r"android-v0\.0\.0-(\d{4})-(\d{2})-(\d{2})(?:\.([2-9]|[1-9]\d))?")
+
+          def fail(message):
+              print(f"::error::{message}")
+              sys.exit(1)
+
+          def version_code(tag):  # yyyymmddNN, as android/build.gradle.kts derives it
+              year, month, day, number = PATTERN.fullmatch(tag).groups()
+              return int(f"{year}{month}{day}{int(number or 1):02d}")
+
+          tag = os.environ["TAG"]
+          match = PATTERN.fullmatch(tag)
+          if not match:
+              fail(f"Tag '{tag}' must be android-v0.0.0-yyyy-mm-dd, optionally followed by .2 to .99")
+          try:
+              date = datetime.date(*(int(g) for g in match.groups()[:3]))
+          except ValueError:
+              fail(f"Tag '{tag}' has no such calendar date")
+          latest = datetime.datetime.now(datetime.timezone.utc).date() + datetime.timedelta(days=1)
+          if date > latest:
+              fail(f"Tag '{tag}' is dated {date}, later than tomorrow UTC ({latest})")
+          code = version_code(tag)
+          for other in subprocess.check_output(["git", "tag", "-l", "android-v*"], text=True).split():
+              if other != tag and PATTERN.fullmatch(other) and version_code(other) >= code:
+                  fail(f"Tag '{tag}' (versionCode {code}) is not newer than '{other}' ({version_code(other)}): "
+                       "every release must install over the last")
+          PY
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag '$TAG' is on commit $GITHUB_SHA, which is not on main. Tag a commit of main."
+            exit 1
+          fi
+          echo "VERSION=${TAG#android-v}" >> "$GITHUB_ENV"
+      - name: Check the signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Repository secrets missing or empty:$missing. Run tools/android_release_key.sh (docs/DEVELOPMENT.md, Android app)."
+            exit 1
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The release build runs the gates (preReleaseBuild); the same pins as check.yml.
+      - run: python -m pip install "Pillow==12.3.0" "numpy==2.5.1"
+      - name: Install the Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+      - name: Build the signed APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+          ./gradlew :android:assembleRelease -PwithAndroid "-PandroidVersionName=$VERSION"
+      - name: Verify the signature and write the checksum
+        run: |
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          APK="android/build/outputs/apk/release/android-release.apk"
+          "$APKSIGNER" verify --print-certs "$APK" | tee "$RUNNER_TEMP/certs.txt"
+          CERT_SHA256=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt")
+          if [ -z "$CERT_SHA256" ]; then
+            echo "::error::apksigner printed no signer certificate"
+            exit 1
+          fi
+          OUT="edgard-in-kimeria-$VERSION.apk"
+          cp "$APK" "$OUT"
+          sha256sum "$OUT" > "$OUT.sha256"
+          {
+            echo "OUT=$OUT"
+            echo "CERT_SHA256=$CERT_SHA256"
+            echo "APK_SHA256=$(cut -d' ' -f1 "$OUT.sha256")"
+          } >> "$GITHUB_ENV"
+      - name: Publish the pre-release
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          Android app $VERSION, for testers (pre-release).
+
+          - APK SHA-256: \`$APK_SHA256\`
+          - Signing certificate SHA-256: \`$CERT_SHA256\`
+
+          Install: download the APK, allow installing from unknown sources for the app that opens it, then open it. Or
+          from a computer: \`adb install -r $OUT\`. Android 8.0 or newer.
+          NOTES
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT" "$OUT.sha256" --clobber
+          else
+            gh release create "$TAG" "$OUT" "$OUT.sha256" --prerelease --verify-tag \
+              --title "Android $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+      - name: Delete the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"

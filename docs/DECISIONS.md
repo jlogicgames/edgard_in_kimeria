@@ -6520,8 +6520,8 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 ## D178. Android: a registered, signed APK from GitHub Releases, outside Google Play ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623), 2026-12-01, amends D61)
 
 - **Status:** Accepted by the author, 2026-12-01. The points under "Decided" are the author's own; the author accepted
-  "Registration", "The app" and "Releases" the same day. The app is built ("Built" below). Registration, the release
-  workflow and the check on a real phone are not done yet
+  "Registration", "The app" and "Releases" the same day. The app and the release workflow are built ("Built" below).
+  The key is not made and no release is tagged yet, and registration and the check on a real phone are not done
   ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
 - **Why:** the author changed D61 on 2026-11-25: the game gets a native Android version that anyone can download and install
   by hand.
@@ -6627,6 +6627,26 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
   `ANDROID_KEY_PASSWORD`. The workflow fails when one is absent; it never publishes an unsigned or debug-signed APK. Tester
   builds are signed with the same key, so each one, and the public release after them, installs over the last and keeps the
   save. Losing the key means players must uninstall before updating, and the package name's registration depends on it.
+- **Built (2026-12-01):** `.github/workflows/release-android.yml` runs on a pushed tag `android-v*` and nothing else.
+  - It fails, before any SDK or Python setup, unless the tag is `android-v0.0.0-yyyy-mm-dd` (optionally `.2` to `.99`) with a
+    real calendar date no later than tomorrow UTC, its `versionCode` is greater than that of every other `android-v*` tag
+    (so each release installs over the last), and the tagged commit is on `main`. The build checks the date too. Pushing the
+    tag again for a release that already exists adds the files to it (`gh release upload --clobber`) instead of failing.
+  - It fails, naming them, when one of the four secrets is empty. Locally the same holds: `:android:assembleRelease` fails
+    when `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` or `ANDROID_KEY_PASSWORD` is missing, so
+    no unsigned or debug-signed release APK is made. By design every task that compiles the release variant (`build`,
+    `check`, lint, the release unit tests) needs the key too, and `ANDROID_KEYSTORE_FILE` must be an absolute path.
+  - It builds with the gates of a release, checks the signature with `apksigner`, and attaches `edgard-in-kimeria-<version>.apk`
+    and its `.sha256` to a GitHub Release marked **pre-release** (testers only until the public release). The notes give the
+    version, the APK's SHA-256, the signing certificate's SHA-256 and how to install. The keystore is deleted from the
+    runner at the end, whatever happened.
+  - The key is made once by the author with `tools/android_release_key.sh` (PKCS12, RSA 4096, alias `kimeria`, 100 years,
+    owner `CN=Edgard in Kimeria, O=jlogicsoftware`, no personal data): it never overwrites a key, takes the password at a
+    prompt, sets the four secrets (`ANDROID_KEY_PASSWORD` equals the store password, as PKCS12 needs) and prints the
+    fingerprint to register, in the form of the release notes (apksigner's lowercase hex, no colons; keytool's own output is
+    normalised). Steps: [DEVELOPMENT.md](DEVELOPMENT.md#releasing-the-android-app).
+  - The public release will drop the pre-release flag; that change is made when it is decided
+    ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
 - **Tracked in:** [#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)
 
 ### Built (2026-12-01)
@@ -6668,6 +6688,8 @@ points above are met where the text does not say, and what was added:
   follows from the name (`-PandroidVersionCode=`, if also given, must match it).
 - **Seen on the emulator, no rule added:** flipping the phone to the other landscape takes the window's focus for a moment,
   so it pauses a running level.
+- **Release workflow:** see "Releases" above. Not yet run against the real key: the first tag is its first run
+  ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
 - **Left at Android's default, not decided:** automatic backup is on (`allowBackup` is not set), so the system may restore
   the save and the options after a reinstall; to be settled before the first public release
   ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).

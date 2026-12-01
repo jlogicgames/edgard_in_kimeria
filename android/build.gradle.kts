@@ -1,3 +1,4 @@
+import java.io.File
 import java.time.LocalDate
 
 plugins {
@@ -17,6 +18,11 @@ val appVersionCode: Int = run {
     val match = datedName.matchEntire(appVersionName)
         ?: throw GradleException("androidVersionName must be 0.0.0-yyyy-mm-dd, optionally with .2 to .99: $appVersionName")
     val (year, month, day, number) = match.destructured
+    try {
+        LocalDate.of(year.toInt(), month.toInt(), day.toInt())
+    } catch (e: java.time.DateTimeException) {
+        throw GradleException("androidVersionName has no such date as $year-$month-$day: $appVersionName", e)
+    }
     val derived = "$year$month$day${number.ifEmpty { "1" }.padStart(2, '0')}".toInt()
     val given = providers.gradleProperty("androidVersionCode").orNull ?: return@run derived
     if (given != derived.toString()) {
@@ -24,6 +30,11 @@ val appVersionCode: Int = run {
     }
     derived
 }
+
+// D178: the release key comes from the environment (the release workflow's secrets), never from a file in the repository.
+val signingVariables = listOf("ANDROID_KEYSTORE_FILE", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD")
+val signingValues = signingVariables.associateWith { providers.environmentVariable(it).orNull?.takeIf(String::isNotEmpty) }
+val missingSigning = signingValues.filterValues { it == null }.keys
 
 android {
     namespace = "com.jlogicsoftware.kimeria.android"
@@ -39,6 +50,17 @@ android {
         versionName = appVersionName
     }
 
+    signingConfigs {
+        create("release") {
+            if (missingSigning.isEmpty()) {
+                storeFile = File(signingValues.getValue("ANDROID_KEYSTORE_FILE")!!)
+                storePassword = signingValues["ANDROID_KEYSTORE_PASSWORD"]
+                keyAlias = signingValues["ANDROID_KEY_ALIAS"]
+                keyPassword = signingValues["ANDROID_KEY_PASSWORD"]
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Installs beside the release build.
@@ -46,6 +68,7 @@ android {
         }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -143,8 +166,25 @@ androidComponents {
     }
 }
 
+// A release APK is signed with the release key or not built at all: never unsigned, never signed with the debug key.
+fun checkReleaseSigning() {
+    if (missingSigning.isNotEmpty()) {
+        throw GradleException("A release build needs the release key; these environment variables are missing or empty: " +
+            missingSigning.joinToString(", ") + ". See docs/DEVELOPMENT.md, \"Releasing the Android app\" (D178).")
+    }
+    val keystore = signingValues.getValue("ANDROID_KEYSTORE_FILE")!!
+    if (!File(keystore).isAbsolute) throw GradleException("ANDROID_KEYSTORE_FILE must be an absolute path: $keystore")
+    if (!File(keystore).isFile) throw GradleException("ANDROID_KEYSTORE_FILE is not a file: $keystore")
+}
+val requireReleaseSigning = tasks.register("requireReleaseSigning") { doFirst { checkReleaseSigning() } }
+// Also checked as soon as the task graph is known, so a missing key fails before the gates run, not after them.
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.path == ":android:requireReleaseSigning" }) checkReleaseSigning()
+}
+
 // A release APK ships only what passes the gates that guard the other release builds.
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(requireReleaseSigning)
     dependsOn(":validateSpriteArt", ":validateAllocations", ":validateTextStyle", ":validateContrast", ":validateParallax",
         ":validateWindSpots", ":validateNamedParameters", ":lwjgl3:validateLocalization")
 }
