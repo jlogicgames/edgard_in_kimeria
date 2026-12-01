@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.BossArena;
 import com.jlogicsoftware.kimeria.entity.enemy.BossSummon;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
 import com.jlogicsoftware.kimeria.entity.items.Fireball;
+import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import org.junit.jupiter.api.AfterEach;
@@ -398,6 +399,64 @@ class BossSummonTest {
         assertEquals(energy, boss.energy());
         assertEquals(FlyingBeetle.State.DEAD, target.state());
         assertFalse(target.isLiveSummon());
+    }
+
+    /** Drops the hero on a beetle's back, six px over it. */
+    private void dropOnto(FlyingBeetle target) {
+        Rectangle body = target.hitboxBounds();
+        level.player.position.set(body.x + body.width / 2 - HERO_CENTRE, body.y - HERO_FEET - 6);
+        level.player.velocity.setZero();
+        level.player.setOnGround(false);
+    }
+
+    @Test void aStompBurstsOneThatHasNotCommittedAndCatchesTheHero() {
+        harness.invulnerable = false;
+        summoned(OPEN_X);
+        frames(seconds(1));
+        FlyingBeetle target = beetle(0);
+        assertFalse(target.isCommitted());
+        harness.sounds.clear();
+        dropOnto(target);
+        for (int frame = 0; frame < seconds(1) && !target.isRemoved(); frame++) { holdBoss(); frames(1); }
+        assertTrue(target.isRemoved());
+        assertFalse(target.isRemains(), "a burst leaves nothing");
+        assertTrue(harness.sounds.contains("beetle_pop"));
+        assertFalse(level.player.canFight(), "landing on it is melee too");
+    }
+
+    @Test void aStompOnACommittedOneBouncesTheHeroOff() {
+        harness.invulnerable = false;
+        summoned(OPEN_X);
+        FlyingBeetle diver = firstCommit(OPEN_X);
+        assertNotNull(diver);
+        dropOnto(diver);
+        for (int frame = 0; frame < seconds(.5f) && level.player.velocity.y >= 0; frame++) { holdBoss(); frames(1); }
+        assertTrue(level.player.velocity.y < 0, "bounced");
+        assertTrue(diver.isCommitted());
+        assertTrue(diver.isLiveSummon());
+        assertTrue(level.player.canFight());
+    }
+
+    @Test void aThrownTorchKillsOneQuietlyHoveringOrCommittedAndItLeavesItsBody() {
+        for (boolean committed : new boolean[]{false, true}) {
+            summoned(OPEN_X);
+            frames(seconds(1));
+            FlyingBeetle target = committed ? firstCommit(OPEN_X) : beetle(0);
+            assertNotNull(target);
+            assertEquals(committed, target.isCommitted());
+            Rectangle body = target.hitboxBounds();
+            Carryable torch = new Carryable(level, 9001, Carryable.Kind.TORCH, body.x, body.y);
+            level.objects.add(torch);
+            harness.sounds.clear();
+            torch.release(body.x - 2, body.y + 2, true, true);
+            holdBoss();
+            frames(1);
+            assertEquals(FlyingBeetle.State.DEAD, target.state(), "committed " + committed);
+            assertFalse(target.isLiveSummon());
+            assertFalse(harness.sounds.contains("beetle_pop"), "no burst");
+            for (int frame = 0; frame < seconds(1.5f); frame++) { place(SHELTER_X, FLOOR); holdBoss(); frames(1); }
+            assertTrue(target.isRemains(), "its body stays (D101), committed " + committed);
+        }
     }
 
     @Test void aBodyStillLyingCrumblesAtTheNextSummonAndTheBeetleComesOutAgain() {

@@ -240,7 +240,8 @@ this room's dark floor. That run did not cover how the sounds are heard, the fee
 author the same day (every recommended answer: size C, the boss's own hue, the lift on its own clock) and built
 ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157));
 the frames were accepted as the base. Choice 3: the author accepts the risk of keeping the derived sheet in this public
-repository (2026-12-01, D174). Still open: the check in the running game. Where the build differs from the first draft of this card, the card says so: the sweep's box is shorter (15 px
+repository (2026-12-01, D174). Checked in the running game and accepted by the author, 2026-12-01 ("Author's check" below).
+Where the build differs from the first draft of this card, the card says so: the sweep's box is shorter (15 px
 past the body, so the sword still outreaches it), the counter's box also covers the arc over the head, and a special waits for
 the hero's swing to end. The beetle summon of
 [#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713) builds on this card (D175).
@@ -378,21 +379,21 @@ floor answer with the platforms up),
 the scripted sword route's keys replayed): the treant on its throne and the four platforms drawn as objects; the recoil
 flash, the orange counter warning and the crescent, and the roots were seen. The replay drifted from the headless route
 after about 6 s and the hero died, so the lift, the rocks and the blow were not seen in the browser, and no sound was heard.
-Desktop was not run by an agent. Both are left to the author's check in the running game.
+Desktop was not run by an agent.
 
-### Open on the card
+### Author's check
 
-The author's check in the running game (desktop and web: the size, every
-attack's animation, the lift seen and heard, the fight harder but fair) and the audition of the three re-voiced and new
-sounds, tracked on [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699).
+**2026-12-01:** the author completed the game in full, checked it and accepted it: the size and the frames, the attack
+animations, the lift seen and heard, the fight and the three re-voiced and new sounds; no number changed (the platform,
+desktop or web, was not stated; [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)).
 
 ## Beetle summon (#713, built)
 
 **Status — 2026-12-01:** the card was approved by the author and built the same day, after #699 was merged
 ([D175](DECISIONS.md#d175-the-forest-boss-summons-three-flying-beetles-713-2026-12-01-amends-d157-d145-d146),
-[#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)). Checked by automated tests. Still open on
-[#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713): the check in the running game (desktop and web), the
-audition of the two sounds and the author's acceptance of the summon frames.
+[#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)). Checked by automated tests. On 2026-12-01 the
+author completed the game in full and accepted it, the two sounds and the summon frames included; no number changed (the
+platform, desktop or web, was not stated).
 
 The boss calls three flying beetles (D145) that hunt the hero and dive at the spot where the hero stands, one at a time.
 The hero has met the beetle in `forest-roost`: the answer is the same, get clear of the drawn line.

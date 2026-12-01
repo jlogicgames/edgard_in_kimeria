@@ -6349,8 +6349,8 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 
 - **Status:** The card (docs/BOSS.md, "The treant, its attack frames and the platform lift") was decided by the author on
   2026-12-01, who took every recommended answer: size C, the boss's own hue, the lift on its own clock. The frames were shown
-  to the author the same day and accepted as the base for the code. Built the same day. Still open: the author's check in the
-  running game and the audition of the sounds.
+  to the author the same day and accepted as the base for the code. Built the same day. On 2026-12-01 the author completed
+  the game in full and accepted the frames, the animations, the lift, the fight and the sounds (the platform was not stated).
 - **Decision:**
   - **The look.** The boss is an ancient treant built on colingx's Root Imp (pixel version, credited in
     `THIRD_PARTY_NOTICES.md`, #189), reduced to 0.8 and to the project palette by `tools/treant_seed.py` from the author's
@@ -6401,9 +6401,9 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 ## D175. The forest boss summons three flying beetles ([#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713), 2026-12-01, amends D157, D145, D146)
 
 - **Status:** The card (docs/BOSS.md, "Beetle summon") was approved by the author on 2026-12-01 and built the same day, after
-  D174 was merged. Checked by automated tests. Still open: the check in the running game (desktop and web), the audition of
-  the two sounds and the author's acceptance of the summon frames
-  ([#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)).
+  D174 was merged. Checked by automated tests. On 2026-12-01 the author completed the game in full and accepted the summon,
+  its two sounds and its frames (the platform was not stated;
+  [#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)).
 - **Decision (the author, 2026-12-01):** the summon is every **third** ready special, whatever the hero's place; **three**
   beetles; they come out of the air **under the ceiling**; **one threat at a time**: a beetle dives only while the boss walks,
   stands or recovers, and the boss starts no sweep during a dive.
