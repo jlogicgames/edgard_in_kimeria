@@ -1001,7 +1001,7 @@ floor between the ledge and the first mound is where a walk forward meets it (D1
 branch). Both rooms' mastered route (D165): wait on the perch until it bays, step off, stop in the air as it leaps, strike it as it
 recovers. **Played by the author 2026-11-28** in the web build, both rooms: much better, fair and audible, to be kept as it is; long
 waits on the ridge ledge are accepted; noted, with no change asked, that beating it with a jump is still not hard. The walks that
-still pass it unharmed are measured in D165 (for the 14x28 hero, D166 and the 182 px lunge: [ROOM_CARDS.md](ROOM_CARDS.md#forest-ridge); not played since). The build played predates the rule that it never rests off its floor, so that rule was
+still pass it unharmed are measured in D165 (for the 14x28 hero, D166 and the 182 px lunge: [ROOM_CARDS.md](ROOM_CARDS.md#forest-ridge); played by the author 2026-12-01, #721). The build played predates the rule that it never rests off its floor, so that rule was
 not part of the verdict; on desktop it was checked only by the agent's scripted harness. Sounds (seeds 7312 to 7316, [SOUND_DIRECTION.md](SOUND_DIRECTION.md)). Code: `entity/enemy/Wolf.java` (`Wolf.Route`),
 `effects/WolfFx.java`; tests: `WolfDevelopTest`, `WolfFloorTest`, `ForestRidgeTest`, `ForestGladeTest`, `FirstMeetingPocketTest.forestRidgeTheWolfLeaps`,
 `AllocationBudgetTest`, `check_contrast.py` (the wolf along its legs, its leap and fall off the floor).
