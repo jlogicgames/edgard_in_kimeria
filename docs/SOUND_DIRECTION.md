@@ -535,7 +535,7 @@ Accepted by the author in the running game, 2026-11-30. All at the voice set's l
 - `whip_windup` (0.40 s) and `whip_windup_long` (0.60 s, the longer-warnings assist), -19.4, seeds 7114 and 7115: the leather
   lash drawn back, a rough creak climbing to 190 Hz that ends where `whip_crack` begins.
 - `boss_sweep_windup` (0.311 s) and `boss_sweep_windup_long` (0.467 s, the assist), -19.4, seeds 7116 and 7117: the boss
-  draws the axe back with a low, rough grunt climbing to 118 Hz; played as the normal sweep's wind-up starts. The counter's
+  draws its branch arm back (the warlord's axe until D174) with a low, rough grunt climbing to 118 Hz; played as the normal sweep's wind-up starts. The counter's
   warning keeps its look and has no new sound. Heard in `forest-boss` ([#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)).
 
 Where to hear them: `forest-1-mob` (the red mob's call as you come up to the log, the creak when its whip reaches you) and

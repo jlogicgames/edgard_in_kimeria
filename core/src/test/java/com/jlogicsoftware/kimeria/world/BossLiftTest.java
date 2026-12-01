@@ -6,6 +6,7 @@ import com.badlogic.gdx.files.FileHandle;
 import com.jlogicsoftware.kimeria.Settings;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
+import com.jlogicsoftware.kimeria.entity.enemy.BossAttacks;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
@@ -93,6 +94,116 @@ class BossLiftTest {
 
     private void assertTops(float rise) {
         for (int i = 0; i < REST_TOPS.length; i++) assertEquals(REST_TOPS[i] - rise, lift(i).getY(), .01f, "platform " + i);
+    }
+
+    // ---------------------------------------------------------------- the floor answers with the platforms up (#699)
+
+    /** A woken boss on {@code bossX} and the hero on the floor at {@code heroX}, the four platforms standing fully raised. */
+    private void raised(float bossX, float heroX) {
+        harness.invulnerable = true;
+        fight(bossX, heroX);
+        level.raiseBossLifts();
+        for (int frame = 0; frame < seconds(BossLift.MOVE_SECONDS) + 2; frame++) {
+            change(Boss.State.WALK);
+            boss.position.x = bossX - BOSS_CENTRE;
+            place(heroX, FLOOR);
+            frames(1);
+        }
+        assertTrue(level.bossLiftsFullyRaised());
+        change(Boss.State.WALK);
+        boss.position.x = bossX - BOSS_CENTRE;
+        place(heroX, FLOOR);
+        harness.invulnerable = false;
+    }
+
+    private void change(Boss.State state) {
+        try {
+            var method = Boss.class.getDeclaredMethod("change", Boss.State.class);
+            method.setAccessible(true);
+            method.invoke(boss, state);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+
+    /** The special chosen for a hero at {@code heroX} while the platforms are up. */
+    private void special(Boss.State expected, float bossX, float heroX) {
+        raised(bossX, heroX);
+        clock("specialClock", Boss.SPECIAL_COOLDOWN);
+        frames(1);
+        assertEquals(expected, boss.getState());
+    }
+
+    /** Runs the attack under way to its end, the platforms still up; true when the hero was never hit. */
+    private boolean survives(java.util.function.BooleanSupplier under) {
+        for (int frame = 0; frame < 300 && under.getAsBoolean() && !level.player.isGotHit(); frame++) frames(1);
+        assertTrue(level.bossLiftsFullyRaised(), "the answer was tried with the platforms up");
+        harness.held.clear();
+        return !level.player.isGotHit();
+    }
+
+    /** The sweep starting at a hero just inside its box, on his left. */
+    private void sweepAt(float bossX) {
+        raised(bossX, bossX - HeroBody.RIGHT);
+        frames(1);
+        assertEquals(Boss.State.NORMAL, boss.getState());
+    }
+
+    private boolean sweeping() { return boss.getState() == Boss.State.NORMAL; }
+
+    @Test void raisedTheSweepIsJumpedOverOrBackedOffFrom() {
+        sweepAt(2860);
+        assertFalse(survives(this::sweeping), "a hero who stands is cut");
+        sweepAt(2860);
+        harness.pressed.add(Input.Keys.J);
+        harness.held.add(Input.Keys.J);
+        assertTrue(survives(this::sweeping), "jumped over");
+        sweepAt(2860);
+        harness.held.add(Input.Keys.A);
+        assertTrue(survives(this::sweeping), "backed off");
+    }
+
+    /** A hit in the sweep's first pose starts the counter; the hero stays where he struck from, or backs off. */
+    private boolean counter(boolean backOff) {
+        sweepAt(2860);
+        boss.collidedWithActor(true);
+        assertEquals(Boss.State.HURT, boss.getState());
+        if (backOff) harness.held.add(Input.Keys.A);
+        return survives(boss::isCounterSequence);
+    }
+
+    @Test void raisedTheCounterIsBackedOffFrom() {
+        assertFalse(counter(false), "a hero who stays is struck");
+        assertTrue(counter(true));
+    }
+
+    @Test void raisedTheRocksAreAnsweredByMovingSixteenPixelsOffTheShadow() {
+        special(Boss.State.ROCKS, 2920, 2740);
+        assertFalse(survives(boss::isSpecial), "a hero who stands is hit");
+        special(Boss.State.ROCKS, 2920, 2740);
+        harness.held.add(Input.Keys.A);
+        assertTrue(survives(boss::isSpecial), "keeps moving");
+        special(Boss.State.ROCKS, 2920, 2740);
+        frames(2 * Math.round(BossAttacks.ROCK_INTERVAL / STEP) + 2);
+        place(boss.attacks().rockBounds(2).x + BossAttacks.ROCK_SIZE / 2 - 16, FLOOR);
+        assertTrue(survives(boss::isSpecial), "16 px off the last shadow");
+    }
+
+    @Test void raisedTheRootsAreAnsweredInAGapOrBeyondTheOuterRoots() {
+        special(Boss.State.ROOTS, 2880, 2780);
+        assertFalse(survives(boss::isSpecial), "a hero who stands is bitten");
+        for (float safe : new float[]{2780 - 16, 2780 + 16, 2780 - 80}) {
+            special(Boss.State.ROOTS, 2880, 2780);
+            place(safe, FLOOR);
+            assertTrue(survives(boss::isSpecial), "x " + safe);
+        }
+    }
+
+    @Test void raisedTheBlowIsAnsweredMoreThanFortyEightPixelsOut() {
+        float bossX = 2860, reach = BossAttacks.BLOW_WIDTH / 2;
+        special(Boss.State.BLOW, bossX, bossX - 40);
+        assertFalse(survives(boss::isSpecial), "a hero inside the dome is caught");
+        special(Boss.State.BLOW, bossX, bossX - 40);
+        place(bossX - reach - HeroBody.HALF - 1, FLOOR);
+        assertTrue(survives(boss::isSpecial), "his body 1 px beyond the 48 px");
     }
 
     @Test void theRoomHasFourLiftsAtTheOldPlatformsPlaces() {

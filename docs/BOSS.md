@@ -242,8 +242,8 @@ author the same day (every recommended answer: size C, the boss's own hue, the l
 the frames were accepted as the base. Choice 3: the author accepts the risk of keeping the derived sheet in this public
 repository (2026-12-01, D174). Still open: the check in the running game. Where the build differs from the first draft of this card, the card says so: the sweep's box is shorter (15 px
 past the body, so the sword still outreaches it), the counter's box also covers the arc over the head, and a special waits for
-the hero's swing to end. The decision will be D174; the beetle
-summon of [#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713) builds on this card as D175.
+the hero's swing to end. The beetle summon of
+[#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713) builds on this card (D175).
 
 The forest boss becomes an ancient treant built on colingx's Root Imp (pixel version, 128 x 128 frames): dark bark, big
 antler branches, a glowing core and eyes. Its fight keeps D157's structure (walk, sweep, orange counter, rocks, roots,
@@ -368,8 +368,9 @@ the same rumble and grit.
 
 ### Checked so far (2026-12-01)
 
-Automated: `BossLiftTest` (12 cases: the choice, the wind-up with and without the assist, rise, hold and descent with the
-rumble, grit sound and shake, a hero carried up, a raised platform out of a jump's reach, the reset and the defeat),
+Automated: `BossLiftTest` (the choice, the wind-up with and without the assist, rise, hold and descent with the
+rumble, grit sound and shake, a hero carried up, a raised platform out of a jump's reach, the reset, the defeat and every
+floor answer with the platforms up),
 `BossCombatTest`, `BossSpecialsTest`, `BossFightRouteTest`, `BossFxTest`, `AllocationBudgetTest` (the lift path included),
 `tools/test_enemy_sprites.py`, and every gate of `:core:check`.
 
