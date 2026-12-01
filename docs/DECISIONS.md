@@ -5777,9 +5777,15 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
     the zone, against the 0.8 s rise (0.01 s to spare); with 88 he is over it from about 0.72 to 0.88 s, about 0.08 s on each side
     (0.11 and 0.06 s before D166). `LadderLessonTest.aStraightWalkerMeetsTheRiseWithAMarginOnBothSidesAtEveryFrameRate` asserts at
     least 0.05 s on each side at 60, 30, 144 and 20 Hz. Roots at 88: `forest-0-ladder` 77, `forest-glade` 192 and 197 (left side),
-    `forest-roost` 418 (its `RoomStart` 4500 → **4488**, so the wider zone stays off the entrance), `forest-hollow` 597. Left at 80:
-    `forest-ridge`'s root 1040 (left side; 88 would reach the entrance body, and moving the root or the entrance broke the wolf's
-    pinned back-end cases) and the tuft 1042 (the author's decision named the roots).
+    `forest-roost` 418 (its `RoomStart` 4500 → **4488**, so the wider zone stays off the entrance), `forest-hollow` 597. `forest-ridge`'s root
+    1040 (left side) followed on 2026-12-01 ([#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719), the author's
+    decision): its `RoomStart` 5968 → **5961**, so that the zone (from x 5992) stays off the entrance body. Left at 80: the tuft
+    1042 (the author's decision named the roots). Moving that root instead broke the escape from the wolf's back-end leap from
+    2 px on, and a 16 px entrance move had changed the wolf's cases; the 7 px move changes only these measured pins
+    (`ForestRidgeTest`, `RoomReplayTest`, old → new): walkers without a pause bitten 96 → 92 of 121; ledge waits of 4.1 to 8 s
+    with the assist bitten 19 → 18 of 40; the mastered route 8.52 → 8.47 s (assist 8.03 → 7.98), its slowest start 12.57 →
+    12.67 s, the collection return 6.10 → 6.05 s; deaths on the first root, tuft and second root 0.70, 7.18, 8.07 → 0.75, 7.13,
+    8.02 s. `ForestRidgeTest.aStraightWalkerFromTheEntranceMeetsTheFirstRootsRiseWithAMarginOnBothSides` pins the margin.
 - **Rooms** (maps `forest-0` to `forest-2`; cards in [ROOM_CARDS.md](ROOM_CARDS.md), re-tune tables in [ROOMS.md](ROOMS.md)):
   - `forest-0`: five rooms grew (656, 1024, 944, 960, 848 px; traps 800) so that every lesson message is again fully visible
     about 1 s before its object. The raised ladder drops 176 px (96, D35); the thrown-stone chasm is **112** px (96) and lever
@@ -5844,8 +5850,6 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   - Wolf: a runner who lives through the assisted lunge is struck again after 3.07 s (1.97), only where its range goes on;
     `forest-ridge`'s walk-forward runs are still mostly bitten without the assist (22 of 41 pauses, 69 of 121 starts) and none is
     bitten with it; a trench jump from the mound face can pass over the ridge tuft (#705, [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)).
-  - `forest-ridge`'s thorn root 1040 keeps an 80 px left zone (see "Thorn roots" above): a walker there has about 0.01 s to spare
-    (#705, [#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719)).
 
 ## D167. Every walkable passage is at least 48 px ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704), 2026-11-29, amends D68, D80, D103, D106, D115, D145, D165, D166)
 

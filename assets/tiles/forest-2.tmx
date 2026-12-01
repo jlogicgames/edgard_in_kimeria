@@ -567,7 +567,7 @@
   <object id="599" name="Stone" type="Stone" x="5316" y="308" width="12" height="12"/>
   <object id="1040" name="Thorn Root" type="ThornRoot" x="6080" y="296" width="16" height="24">
    <properties>
-    <property name="zoneLeft" type="float" value="80"/>
+    <property name="zoneLeft" type="float" value="88"/>
     <property name="zoneRight" type="float" value="64"/>
    </properties>
   </object>
@@ -814,7 +814,7 @@
   </object>
   <object id="607" name="forest-hollow" type="RoomExit" x="5920" y="256" width="16" height="48"/>
   <object id="1044" name="forest-ridge" type="Room" x="5952" y="0" width="864" height="368"/>
-  <object id="1045" name="forest-ridge" type="RoomStart" x="5968" y="256">
+  <object id="1045" name="forest-ridge" type="RoomStart" x="5961" y="256">
    <point/>
   </object>
   <object id="1046" name="forest-ridge" type="RoomExit" x="6784" y="256" width="16" height="48"/>

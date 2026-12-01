@@ -5,6 +5,8 @@ import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
+import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,7 +26,7 @@ class ForestRidgeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 8.52f, ASSIST_MASTERED_S = 8.03f, SLOWEST_START_S = 12.57f;
+    private static final float MASTERED_S = 8.47f, ASSIST_MASTERED_S = 7.98f, SLOWEST_START_S = 12.67f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -99,10 +101,11 @@ class ForestRidgeTest {
     /**
      * A hero who only walks forward and stops on the ledge for 0 to 8 s. Without the assist 22 of the 41 pauses up to 4 s are
      * bitten, and 21 of the 40 longer ones: after a long wait it has often given up and walked off past him. With the assist 3 and
-     * 19 (none before D170, accepted by the author on 2026-11-30; 20 and 19 without it before D170).
+     * 18 (19 before #719 moved the entrance; none before D170, accepted by the author on 2026-11-30; 20 and 19 without it before
+     * D170).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheLedgeStompsItOnlyInItsRecoveryAndIsMostlySafeAfterALongWait() throws Exception {
-        int[][] pins = {{22, 19, 21, 19}, {3, 38, 19, 21}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{22, 19, 21, 19}, {3, 38, 18, 22}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", ForestRidgeRoute::careless, -1), "assist " + (assist == 1));
@@ -139,11 +142,11 @@ class ForestRidgeTest {
     }
 
     /**
-     * The same walk begun at any moment, without a stop: 96 of 121 are bitten without the assist and 30 with it since D170
-     * (88 and none before it; 69 before D167).
+     * The same walk begun at any moment, without a stop: 92 of 121 are bitten without the assist and 30 with it (96 before #719
+     * moved the entrance; 88 and none before D170; 69 before D167).
      */
     @Test void aHeroWhoDoesNotWaitIsMostlyBittenAndNeverStompsItOutsideItsRecovery() throws Exception {
-        int[][] pins = {{96, 25}, {30, 91}};   // {bitten, out}: without the assist, with it
+        int[][] pins = {{92, 29}, {30, 91}};   // {bitten, out}: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             int bitten = 0, out = 0;
@@ -241,9 +244,41 @@ class ForestRidgeTest {
 
     /** The retry figures of the card: no jump over the first root, over the tuft, or over the second root. */
     @Test void aHeroWhoMissesAThornJumpIsHitAtTheCardsTimes() {
-        assertEquals(.70f, -drive(0f, null), .1f, "the first root, the cheapest death");
-        assertEquals(7.18f, -drive(575f, null), .1f, "the tuft");
-        assertEquals(8.07f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
+        assertEquals(.75f, -drive(0f, null), .1f, "the first root, the cheapest death");
+        assertEquals(7.13f, -drive(575f, null), .1f, "the tuft");
+        assertEquals(8.02f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
+    }
+
+    /**
+     * #719: the first root takes the 88 px zone of the other roots, so with the longer-warnings assist a hero who holds Right from
+     * the entrance is over the root's 6 px lethal column when it rises, at least 0.05 s after he enters the column's reach and at
+     * least 0.05 s before he leaves it, at every frame rate (0.01 s with the former 80 px zone).
+     */
+    @Test void aStraightWalkerFromTheEntranceMeetsTheFirstRootsRiseWithAMarginOnBothSides() throws Exception {
+        setLonger(true);
+        for (float dt : new float[]{1f / 60f, 1f / 30f, 1f / 144f, .05f}) {
+            Level level = level();
+            ThornTrap root = firstRoot(level);
+            float columnLeft = root.position.x + 5, columnRight = root.position.x + root.size.x - 5;
+            float t = 0, entered = -1, risen = -1;
+            for (; t < 4 && !level.player.isGotHit(); t += dt) {
+                h.held.clear(); h.pressed.clear(); h.held.add(Input.Keys.D);
+                level.update(dt);
+                Rectangle body = level.player.hitboxBounds();
+                if (entered < 0 && body.x + body.width > columnLeft && body.x < columnRight) entered = t;
+                if (risen < 0 && root.isLethal()) risen = t;
+            }
+            assertTrue(level.player.isGotHit(), "hit at step " + dt);
+            assertTrue(entered >= 0 && risen >= 0, "entered " + entered + ", risen " + risen + " at step " + dt);
+            assertTrue(risen - entered >= .05f - dt, "rises after he is over it: " + (risen - entered) + " s at step " + dt);
+            float leaves = entered + (columnRight - columnLeft + HeroBody.W) / Player.MOVE_SPEED;
+            assertTrue(leaves - risen >= .05f - dt, "and well before he would be past it: " + (leaves - risen) + " s at step " + dt);
+        }
+    }
+
+    private static ThornTrap firstRoot(Level level) {
+        for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof ThornTrap root) return root;
+        throw new AssertionError("no thorn root");
     }
 
     @Test void everyOpenTopOfItsSolidsIsDrawnWithAGroundTopTile() {
