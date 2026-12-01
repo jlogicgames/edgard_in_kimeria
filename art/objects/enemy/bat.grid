@@ -5,7 +5,8 @@
 # (D101, #478), lying on its side on the floor, one wing spread flat, eyes shut, drawn whole (not mirrored), resting on row 14, the floor line of the
 # bat's body hitbox.
 # Danger family, its own red: a sooty body f with ff6b57 eyes and pale fangs, dark wine membranes d/m (the red mob's shade,
-# off the beetle's 86101f) crossed by scarlet finger bones f80440. The moon rim (D92) lights the ink contour on export.
+# off the beetle's 86101f) crossed by scarlet finger bones f80440. The moon rim (D92) lights the top edges
+# of the ink contour on export (D176); M is the same moonlight typed by hand on the lower wing tips of `mid`, a rare glint below.
 size 16 16
 color k 0b0814
 color f 2a1418
@@ -16,6 +17,7 @@ color R f80440
 color e ff6b57
 color t f0e0c8
 color W ffffff
+color M c4cfe8
 frame up mirror
 ........
 ........
@@ -43,7 +45,7 @@ kRk..kFk
 kmRRkkff
 kdmmRkef
 .kdmmkfF
-.k.kdktf
+.M.kdktf
 ....kkff
 ......kf
 ......k.

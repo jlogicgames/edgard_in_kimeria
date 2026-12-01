@@ -6397,3 +6397,20 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 - **Rejected:** the pack at 1:1 (a body that cuts through the low platforms and can hardly be jumped); the red danger family
   (it loses the pack's look); the lift as one more slot of the special cycle.
 - **Tracked in:** [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)
+
+## D176. Monsters take the moon rim on top edges only (2026-12-01, amends D92, D101, D117)
+
+- **Status:** Accepted (author, 2026-12-01, from screenshots of the red mob, the bat and the yellow mob): "the moon rim is all
+  around them; it should be on top only, and below only rarely, as on the hero". Built the same day.
+- **Context:** D92 lights a sprite's up, left and right contour. On a monster this drew a pale outline round the whole figure,
+  against the moon's direction. The hero (D168), the fairy, the wolf (D115) and the treant (D174) were already lit from above.
+- **Decision:** every monster sheet and monster body takes the exporter's rim on edges with nothing above them
+  (`moon_rim.UP_SIDE`): every sheet of `tools/enemy_sprites.py` and every `monster:` sheet of `tools/forest_trap_sprites.py`.
+  Sides and underside keep their ink. Traps, objects and pickups keep D92's three sides.
+- **Glints below, typed in the grid:** two sprites fell under the active floor with the top rim alone: the bat 0.276 (its
+  `mid` frame) and the flying beetle 0.279 (`dive`). The bat's two lower wing tips in `mid` are `c4cfe8`; two belly pixels of
+  the beetle's `dive` take the leg rose `9a6070`. The floor stays 0.28 and no other frame was touched.
+- **Contrast (D76), worst outline, before to after:** bat 0.505 to 0.281, flying beetle 0.339 to 0.281, beetle 0.422 to
+  0.318, snail 0.441 to 0.331, spider 0.364 to 0.350, yellow mob 0.654 to 0.346, red mob 0.392 after. The bat and the flying
+  beetle are 0.001 over the floor: a new, darker background behind them will fail the gate.
+- **Test:** `test_moon_rim.py` fails a monster sheet whose exporter rim lies under a pixel.
