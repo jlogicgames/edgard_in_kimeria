@@ -18,9 +18,9 @@ READ_CELLS = {
     'red-mob': {(c, r) for r in (1, 2, 4, 5) for c in range(4)} | {(0, 3), (1, 3)},  # (0, 3)-(1, 3): the notice (D173)
     'bat': {(c, r) for r in (0, 2) for c in range(4)} | {(0, 1), (0, 3)} | {(c, 4) for c in range(5)},  # (4, 4): the bat's body (D101)
     # Boss.java, the treant (D174): throne row 0 (4), walk and idle rows 1-2 (8 each), sweep, counter, recoil rows 3-5 (4 each),
-    # death row 6 (6), rocks, roots and blow row 7 (7), lift row 8 (6); row 9 is kept empty for #713's summon.
+    # death row 6 (6), rocks, roots and blow row 7 (7), lift row 8 (6), summon row 9 (3).
     'boss': ({(c, r) for r in (0, 3, 4, 5) for c in range(4)} | {(c, r) for r in (1, 2) for c in range(8)}
-             | {(c, 6) for c in range(6)} | {(c, 7) for c in range(7)} | {(c, 8) for c in range(6)}),
+             | {(c, 6) for c in range(6)} | {(c, 7) for c in range(7)} | {(c, 8) for c in range(6)} | {(c, 9) for c in range(3)}),
     'yellow-mob': {(c, r) for r in (1, 4, 5) for c in range(4)} | {(0, 3), (1, 3)},
 }
 ENEMY_JAVA = ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy'
@@ -36,7 +36,7 @@ BOSS_FLOOR_ROW = 95
 BOSS_LIVE = (tuple(f'throne{i}' for i in range(1, 4)) + tuple(f'walk{i}' for i in range(1, 9))
              + tuple(f'idle{i}' for i in range(1, 9)) + ('raise', 'cock', 'sweep', 'follow', 'warn1', 'warn2', 'counter1',
              'counter2', 'recoil1', 'recoil2', 'rocks1', 'rocks2', 'roots1', 'roots2', 'blow1', 'blow2', 'blow3')
-             + tuple(f'lift{i}' for i in range(1, 7)))
+             + tuple(f'lift{i}' for i in range(1, 7)) + ('summon1', 'summon2', 'summon3'))
 BOSS_ACTIVE = {'sweep': 'NORMAL_BOX', 'counter1': 'COUNTER_BOX', 'counter2': 'COUNTER_BOX'}  # Boss.isAttackActive frames
 BOSS_COUNTER_WINDUPS = ('warn1', 'warn2')  # the counter's tell: the eyes flare white (the normal attack's stay in the core's colour)
 BOSS_NORMAL_WINDUPS = ('raise', 'cock')

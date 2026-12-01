@@ -681,11 +681,12 @@ crumble under the sword or a stomp and burn under a fireball or a thrown torch, 
 #699; built on colingx's Root Imp): about twice the old boss's size, dark wine-umber bark under big antler branches, a glowing
 yellow-green core and eyes. It sweeps a branch arm low at the knees (jump it or step back), counters with a tall crescent
 (back off), stamps the rocks down, plunges its arm twigs into the soil for the roots, flares its core for the blow, and rears up
-to lift the room's platforms 32 px out of reach for 6 s. The paragraph below describes the warlord it replaced; its timings,
-answers and box tests still hold for the treant (docs/BOSS.md).
+to lift the room's platforms 32 px out of reach for 6 s. The paragraph below is kept as the record of the warlord it
+replaced: the sweep's and the counter's timings and answers still hold for the treant, the art, the axe, the boxes and the
+reach do not ([BOSS.md](BOSS.md), "The treant, its attack frames and the platform lift").
 
 The forest boss and the YellowMob were redrawn the same way on 2026-11-21 (colours: [ART_DIRECTION.md](ART_DIRECTION.md),
-section 1, Danger), with the same frames, timing and boxes. The boss is a horned warlord in blackened iron and a mulberry tabard
+section 1, Danger), with the same frames, timing and boxes. The boss was then a horned warlord in blackened iron and a mulberry tabard
 with a long-hafted bearded axe (crescent edge with a lit bevel, a beard hooking down, the eye round the haft, a back spike).
 His axe has two attacks that read apart. The normal attack, which starts when the hero touches `NORMAL_BOX`, is low and level: he draws
 the axe back to his hip, crouches with it behind his heel (0.31 s, 0.47 s with the longer-warnings assist; the eyes stay red), then sweeps it at knee height through
@@ -696,15 +697,19 @@ knee height; the hero jumps and retreats out of reach before it lands (1.35 s af
 he sits on the ground, one knee up, the axe standing beside him, and he dies to ash. The YellowMob is a hunched,
 skull-masked charger in oxblood hide with a yellowed bone mask; its idle frames now stand on the floor line (they hung 4 px
 above it), and it falls face down with the whole mask, horns along the ground. Both bodies lie a pixel inside their body hitboxes on every live frame, the YellowMob's drawing covers every row and
-column of its hurtbox, and the boss's axe reaches each edge of its attack box on the active frames and leaves the body box on no
-other frame that hurts (D10, `tools/test_enemy_sprites.py`). Grids: `art/objects/enemy/boss.grid`, `art/objects/enemy/yellow-mob.grid`.
+column of its hurtbox, and the warlord's axe reached each edge of its attack box on the active frames and left the body box on no
+other frame that hurt (D10; the treant's trails are measured the same way, `tools/test_enemy_sprites.py`). Grids: `art/objects/enemy/boss.grid`, `art/objects/enemy/yellow-mob.grid`.
 A killed YellowMob stays face down on that last frame as its body (D101): it twitches, crumbles and burns like the red mob's.
 The boss leaves none.
 
 **The boss's fight ([D157](DECISIONS.md#d157-the-forest-boss-gains-rocks-roots-a-blow-and-poise-625-amends-d13-2026-11-28), amends
-D13).** Besides the sweep and the counter the boss has three attacks built on Forest elements the player already knows:
-falling rocks, roots from the ground and a blow round itself. Where the hero stands decides which one comes, never chance,
-and a hit cannot interrupt the committed sweep or any of the three. Card and numbers: [BOSS.md](BOSS.md#special-attacks-and-poise-625-d157).
+D13).** Besides the sweep and the counter the boss has five special attacks. Three are built on Forest elements the player
+already knows: falling rocks, roots from the ground and a blow round itself; where the hero stands decides which of the
+three comes. The platform lift ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157))
+runs on its own clock and takes the platforms from a hero on the floor; every third special chosen otherwise is the beetle
+summon ([D175](DECISIONS.md#d175-the-forest-boss-summons-three-flying-beetles-713-2026-12-01-amends-d157-d145-d146)). Never
+chance, and a hit cannot interrupt the committed sweep or any special. Cards and numbers:
+[BOSS.md](BOSS.md#special-attacks-and-poise-625-d157).
 
 Their warning, attack and death effects (the beetle's built, D100, the spider's, D102, the snail's, D106, and the flying beetle's, D145; the wolf's, D115, built and placed in `forest-glade`, #331) are listed in [#398](https://github.com/jlogicgames/edgard_in_kimeria/issues/398).
 A monster killed without bursting leaves its body, in a pose that differs from the living monster; the body rocks when
@@ -1041,6 +1046,12 @@ the dive line, the half dome and the burst in the air); the sounds are its notic
 Code: `entity/enemy/FlyingBeetle.java`, `Level.surfaceUnder`; tests: `FlyingBeetleTest`, `BeetleFxTest`, `RemainsTest`,
 `AllocationBudgetTest.flyingBeetleThroughTheRealLevel`. The gate measures a placed one along its route and at its dive ends, and its
 body wherever it can fall (`check_contrast.py`).
+
+**Summoned by the boss ([D175](DECISIONS.md#d175-the-forest-boss-summons-three-flying-beetles-713-2026-12-01-amends-d157-d145-d146),
+[#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)).** In `forest-boss` three of them have no authored line:
+they fly in from under the ceiling, pass in front of one-way platforms, hear the hero anywhere, hover 56 px over the surface
+under him, never lose interest and dive one at a time. Notice, wind-up, dive, burst, body and weapons are this card's.
+The full rules: [BOSS.md](BOSS.md), "Beetle summon".
 
 **Placement (built, [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)).** `forest-roost`, forest-2's fifth room,
 between `forest-glade` and `forest-canopy`, among known beats as the wolf's room was: a thorn root, the beetle, a falling stone.

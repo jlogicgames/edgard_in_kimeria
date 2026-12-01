@@ -17,8 +17,14 @@ public final class BossArena {
     private static final float CLEAR_HEIGHT = BossAttacks.ROOT_HEIGHT;
     /** A ceiling is stored as its left, right and bottom edges. */
     private static final int CEILING_STRIDE = 3, CEILING_RIGHT = 1, CEILING_BOTTOM = 2;
+    /** The three places the summoned beetles come out of (#713, D175): this far apart round the middle of the clear ground. */
+    private static final float ENTRY_SPACING = 72;
+    /** A place's body starts this far under the ceiling: room for the sprite above the body. */
+    private static final float ENTRY_BELOW_CEILING = 20;
 
     private final float floor, left, right, entranceLeft, entranceRight, exitLeft, exitRight, roomTop;
+    /** The highest the camera shows of the room: the summon's places lie under it and under the ceiling. */
+    private float viewTop;
     /** Every solid above the clear band, as (left, right, bottom) triples. */
     private final FloatArray ceilings = new FloatArray();
 
@@ -122,6 +128,49 @@ public final class BossArena {
     private float nearer(float wanted, float best, float candidate, float halfWidth) {
         if (!clear(candidate, halfWidth)) return best;
         return Float.isNaN(best) || Math.abs(candidate - wanted) < Math.abs(best - wanted) ? candidate : best;
+    }
+
+    /** True when the columns from {@code from} to {@code to} overlap neither protected span (D59). */
+    public boolean offSpans(float from, float to) {
+        return (to <= entranceLeft || from >= entranceRight) && (to <= exitLeft || from >= exitRight);
+    }
+
+    /** Sets the highest y the camera shows in this room, once, at load. */
+    public void seenFrom(float cameraTop) { viewTop = cameraTop; }
+
+    /** The middle of the body in entry place {@code i} (0 left of centre, 1 centre, 2 right of centre). */
+    public float entryCentreX(int i) { return middle() + (i - BossSummon.BEETLES / 2) * ENTRY_SPACING; }
+
+    /** The height of the three places' middles: under the ceiling, or under the view's top where that is lower. */
+    public float entryCentreY() {
+        float top = ceilingOver(entryCentreX(0) - FlyingBeetle.BODY_WIDTH * HALF,
+            entryCentreX(BossSummon.BEETLES - 1) + FlyingBeetle.BODY_WIDTH * HALF);
+        return Math.max(top, viewTop) + ENTRY_BELOW_CEILING + FlyingBeetle.BODY_HEIGHT * HALF;
+    }
+
+    /** The box of the beetle's body in entry place {@code i}, written into {@code out} (returned). */
+    public Rectangle entryBoundsInto(int i, Rectangle out) {
+        return out.set(entryCentreX(i) - FlyingBeetle.BODY_WIDTH * HALF, entryCentreY() - FlyingBeetle.BODY_HEIGHT * HALF,
+            FlyingBeetle.BODY_WIDTH, FlyingBeetle.BODY_HEIGHT);
+    }
+
+    /**
+     * Checks the entry places at load: each inside the room and the camera's view, off the protected spans, clear of everything
+     * in {@code blockers} (solids, platforms, and the whole travel of what moves) and above every platform in
+     * {@code platforms} where it is highest. Null when they are fine, else what is wrong.
+     */
+    public String entryProblem(Rectangle room, Iterable<Rectangle> blockers, Iterable<Rectangle> platforms) {
+        Rectangle place = new Rectangle();
+        for (int i = 0; i < BossSummon.BEETLES; i++) {
+            entryBoundsInto(i, place);
+            if (!room.contains(place) || place.y - FlyingBeetle.BODY_Y < viewTop) return "has summon place " + i + " out of the view";
+            if (!clear(entryCentreX(i), FlyingBeetle.BODY_WIDTH * HALF)) return "has summon place " + i + " on a protected span";
+            for (Rectangle blocker : blockers)
+                if (blocker.overlaps(place)) return "has something solid or moving in summon place " + i;
+            for (Rectangle platform : platforms)
+                if (platform.y < place.y + place.height) return "has a platform above summon place " + i;
+        }
+        return null;
     }
 
     /** The middle of the clear ground, for tests. */

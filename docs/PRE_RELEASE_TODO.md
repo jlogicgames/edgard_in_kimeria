@@ -152,7 +152,7 @@ for the test version.
 
 - [ ] Observe the throne before approaching. Approach just inside/outside 160 px, retreat,
    and confirm the boss never re-seats until retry.
-- [ ] Hit during the wind-up, axe strike and completion boundary. Confirm orange warning,
+- [ ] Hit during the wind-up, sweep strike and completion boundary. Confirm orange warning,
    no old strike damage/shake, and one energy loss per swing. Jump away once sword recovery
    ends; repeat near both walls and under the four authored platforms. Test a deliberately
    late reaction to distinguish a fair death from an unavoidable one.
@@ -160,7 +160,7 @@ for the test version.
    cannot restart or cancel the sequence. Confirm a contacting fireball is consumed.
    Complete/miss attacks, pause during shake, resume, die, retry and transition: no residual
    shake or delayed damage.
-- [ ] Land on the head while falling, including near an axe strike. Confirm bounce with no
+- [ ] Land on the head while falling, including near a sweep or counter strike. Confirm bounce with no
    energy loss or player death. Test side contact both idle and swinging.
 - [ ] Complete without artifacts, then with #84's consumed elixir.
    Check 12 versus 2 sword hits and six landed fireballs both with and without the elixir.
