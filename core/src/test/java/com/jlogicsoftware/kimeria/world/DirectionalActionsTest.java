@@ -1521,6 +1521,12 @@ class DirectionalActionsTest {
             frames(2);
             if (level.player.zoneHint().isEmpty()) continue;
             level.player.zoneHintPosition(anchor);
+            if (!Float.isNaN(zone.textY())) { // D181 (#726): a zone that names its own height, 96 px down at least (never at the top).
+                assertEquals(zone.textY(), anchor.y, .001, "textY of the zone at x=" + zone.bounds().x);
+                assertTrue(zone.textY() >= 96 && zone.textY() <= .45f * zone.bounds().height, "textY between 96 px and the 45% line at x=" + zone.bounds().x);
+                checked++;
+                continue;
+            }
             float down = (anchor.y - zone.bounds().y) / zone.bounds().height;
             assertEquals(.45f, down, .001, "45% down the zone at x=" + zone.bounds().x);
             // A one-screen room (640x360, camera on the room) shows the anchor at least ~40% down the screen.

@@ -867,7 +867,34 @@ def check_map(path):
     errors += check_hanging_vines(root, spawn, collisions)
     errors += check_branches(root, spawn, collisions)
     errors += check_ladder_clearance(spawn)
+    errors += check_hint_text(groups)
     return [f"{path.name}: {e}" for e in errors]
+
+
+# #726: a zone message is drawn from its anchor (45 % down the zone, or the zone's own `textY`) and hides nothing the hero must
+# read. Mirrors Hud.ZONE_WIDTH (400 px, centred on the zone) and two lines of the larger font tier (D137), 48 px.
+HINT_TEXT_WIDTH, HINT_TEXT_HEIGHT, HINT_ANCHOR_FRACTION, HINT_POST_WIDTH, HINT_CLEARABLE_TOP = 400.0, 48.0, 0.45, 16.0, 96.0
+
+
+def check_hint_text(groups):
+    """Every message zone's text box clears the gameplay objects and the ledges, walls and platforms around it. Room-edge
+    walls and 16 px posts (the hanging roots) carry no lesson and are not read; the floor lies below every text. Only objects
+    whose top lies at or below HINT_CLEARABLE_TOP are measured: those are cleared by lifting the text (`textY`). A ladder or a
+    pillar that reaches the room's ceiling cannot be cleared that way (it needs the text moved sideways: author's decision, #726)."""
+    spawn, collisions = groups.get('SpawnPoints', []), groups.get('Collisions', [])
+    things = [(o, _rect(o)) for o in spawn if kind(o) in MECHANISMS or kind(o) == 'Trigger']
+    things += [(o, _rect(o)) for o in collisions
+               if kind(o) in ('', 'Platform') and _num(o, 'width') > HINT_POST_WIDTH and _num(o, 'y') < 256]
+    things = [(o, r) for o, r in things if r[1] >= HINT_CLEARABLE_TOP]
+    errors = []
+    for zone in groups.get('Hints', []):
+        if not prop(zone, 'message'):
+            continue
+        top = float(prop(zone, 'textY') or _num(zone, 'y') + _num(zone, 'height') * HINT_ANCHOR_FRACTION)
+        text = (_num(zone, 'x') + _num(zone, 'width') / 2 - HINT_TEXT_WIDTH / 2, top, HINT_TEXT_WIDTH, HINT_TEXT_HEIGHT)
+        errors += [f"Hint {describe(zone)}: its message covers {kind(o) or 'solid'} {describe(o)}; set the zone's textY above it (#726)"
+                   for o, r in things if _overlap(text, r)]
+    return errors
 
 
 # D126: Up picks up, uses and climbs, so nothing the hero operates by hand stands near a ladder. Mirrors

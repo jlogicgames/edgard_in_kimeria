@@ -240,8 +240,15 @@ public class Level implements WorldObject {
      * <p>{@code touchMessage} (a {@link Msg} name, optional) replaces {@code message} while the player is guided by touch
      * ({@code TouchControls.touchGuided}, D139); {@code coach} (optional) names the touch tutorial step this zone arms
      * ({@link TouchCoach.Step}, D139). Both default to null.
+     *
+     * <p>{@code textY} (float, optional, the Tiled property of the same name) is the world y of the message's top edge; without it the
+     * message hangs 45 % down the zone (D33). A zone keeps covering the whole room height so every standing place is inside it, so
+     * a message that would hide a ledge, wall or lever takes its own {@code textY} above the object (D181, #726).
      */
-    public record HintZone(String id, Rectangle bounds, Msg message, boolean controls, Msg touchMessage, TouchCoach.Step coach) { }
+    public record HintZone(String id, Rectangle bounds, Msg message, boolean controls, Msg touchMessage, TouchCoach.Step coach, float textY) {
+        /** The world y of the message's top edge: the authored {@code textY}, or 45 % down the zone (D33) when none is set (#726). */
+        public float anchorY(float defaultFraction) { return Float.isNaN(textY) ? bounds.y + bounds.height * defaultFraction : textY; }
+    }
     private final List<HintZone> hintZones = new ArrayList<>();
     public List<HintZone> hintZones() { return List.copyOf(hintZones); }
 
@@ -295,7 +302,8 @@ public class Level implements WorldObject {
                 throw new IllegalArgumentException("Hint touchMessage needs a message to replace: " + describe(o));
             Msg msg = message.isEmpty() ? null : Msg.valueOf(message); // A mistyped key fails loudly.
             Msg touchMsg = touchMessage.isEmpty() ? null : Msg.valueOf(touchMessage);
-            hintZones.add(new HintZone(o.name, zone, msg, controls, touchMsg, coach.isEmpty() ? null : TouchCoach.Step.parse(coach)));
+            hintZones.add(new HintZone(o.name, zone, msg, controls, touchMsg, coach.isEmpty() ? null : TouchCoach.Step.parse(coach),
+                o.properties.containsKey("textY") ? o.propFloat("textY", Float.NaN) : Float.NaN));
         }
     }
 
