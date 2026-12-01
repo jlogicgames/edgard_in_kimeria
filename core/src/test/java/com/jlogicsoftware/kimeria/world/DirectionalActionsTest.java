@@ -1314,6 +1314,135 @@ class DirectionalActionsTest {
         java.util.Arrays.fill(fingers, false); frames(1);
     }
 
+    /** The finger lands on the stick's centre and is dragged by (dx, dy): dx is toward the screen's middle side of that stick, negative dy up. */
+    private void drag(int dx, int dy) {
+        if (!fingers[0]) { finger(0, mirrored(80), 280); frames(1); }
+        finger(0, mirrored(80 + dx), 280 + dy);
+    }
+
+    private void liftFingers() { java.util.Arrays.fill(fingers, false); frames(1); }
+
+    /** Runs the held input until the hero leaves the ladder, centred on the rungs all the way, and returns where the feet are. */
+    private float climbToTheEnd() {
+        for (int i = 0; i < 200 && level.player.onLadder(); i++) {
+            assertEquals(LADDER_X, bodyCentre(), .01, "still on the rungs");
+            frames(1);
+        }
+        assertFalse(level.player.onLadder(), "reached the end");
+        return feet();
+    }
+
+    /**
+     * D179 (#750): on a ladder an analog stick lets go only within 30 degrees of horizontal. Each lean here is past the horizontal
+     * dead zone (13.2 units) and steeper than that; the last two put the finger past the stick's rim, where the knob stops.
+     */
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void aLeaningTouchStickClimbsBothWaysWithoutLettingGo(boolean left) {
+        int[][] leans = {{20, 40}, {-20, 40}, {30, 40}, {40, 25}, {-40, 25}, {14, 14}, {30, 100}, {70, 60}};
+        for (int[] lean : leans) {
+            String at = "lean " + lean[0] + ", " + lean[1];
+            ladderScene(left); standAt(LADDER_X - 6, FLOOR_Y);
+            drag(lean[0], -lean[1]); frames(2);
+            assertTrue(level.player.onLadder(), at + ": takes hold and keeps it");
+            assertEquals(LEDGE_Y, climbToTheEnd(), .05, at + ": climbs to the ledge");
+            liftFingers();
+            ladderScene(left); standAt(LADDER_X, LEDGE_Y);
+            drag(lean[0], lean[1]); frames(2);
+            assertTrue(level.player.onLadder(), at + ": takes hold from the top");
+            assertEquals(FLOOR_Y, climbToTheEnd(), .05, at + ": climbs down to the floor");
+            liftFingers();
+        }
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void aSidewaysTouchStickStillLetsGoOfTheLadder(boolean left) {
+        // Up, level and down within 30 degrees of horizontal; (100, 44) is past the rim, where clipping each axis would read 45 degrees.
+        int[][] pushes = {{40, -21}, {44, 0}, {-40, -21}, {40, 21}, {100, -44}, {20, 0}};
+        for (int[] push : pushes) {
+            String at = "push " + push[0] + ", " + push[1];
+            ladderScene(left); standAt(LADDER_X - 6, FLOOR_Y);
+            drag(0, -44); frames(20);
+            assertTrue(level.player.onLadder());
+            drag(push[0], push[1]); frames(1);
+            assertFalse(level.player.onLadder(), at + ": lets go");
+            liftFingers();
+        }
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void aPadStickKeepsTheGripWhileSteeperThanThirtyDegreesAndLetsGoBelow(boolean left) {
+        int x = left ? mapping.axisRightX : mapping.axisLeftX, y = left ? mapping.axisRightY : mapping.axisLeftY;
+        float[][] leans = {{.6f, .8f}, {-.6f, .8f}, {.8f, .55f}};
+        for (float[] lean : leans) {
+            ladderScene(left); standAt(LADDER_X - 6, FLOOR_Y);
+            axes[x] = lean[0]; axes[y] = -lean[1]; frames(2);
+            assertTrue(level.player.onLadder(), "lean " + lean[0] + ", " + lean[1]);
+            assertEquals(LEDGE_Y, climbToTheEnd(), .05);
+            axes[x] = axes[y] = 0; frames(1);
+        }
+        float[][] pushes = {{.9f, -.45f}, {-.9f, -.45f}, {.9f, .45f}, {1f, 0f}};
+        for (float[] push : pushes) {
+            ladderScene(left); standAt(LADDER_X - 6, FLOOR_Y);
+            axes[y] = -1; frames(20);
+            assertTrue(level.player.onLadder());
+            axes[x] = push[0]; axes[y] = push[1]; frames(1);
+            assertFalse(level.player.onLadder(), "push " + push[0] + ", " + push[1]);
+            axes[x] = axes[y] = 0; frames(1);
+        }
+    }
+
+    @org.junit.jupiter.api.Test void theDpadStillLetsGoWhileTheStickIsHeldUp() {
+        ladderScene(false); standAt(LADDER_X - 6, FLOOR_Y);
+        axes[mapping.axisLeftY] = -1; frames(20);
+        assertTrue(level.player.onLadder());
+        buttons[mapping.buttonDpadRight] = true; frames(1);
+        assertFalse(level.player.onLadder());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void aKeyboardSideKeyStillLetsGoWhileUpIsHeld(boolean left) {
+        ladderScene(left); standAt(LADDER_X - 6, FLOOR_Y);
+        held.add(up()); frames(20);
+        assertTrue(level.player.onLadder());
+        held.add(left ? Input.Keys.RIGHT : Input.Keys.D); frames(1);
+        assertFalse(level.player.onLadder());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void aJumpFromALeaningStickStillLeavesTheLadderThatWay(boolean left) {
+        ladderScene(left); standAt(LADDER_X - 6, FLOOR_Y);
+        drag(20, -40); frames(10); // low on the ladder, so the hop cannot reach the ledge above
+        assertTrue(level.player.onLadder());
+        tap(jump());
+        assertFalse(level.player.onLadder());
+        assertTrue(level.player.velocity.y < 0, "Jumping off hops upward");
+        frames(10);
+        float away = (bodyCentre() - LADDER_X) * (left ? -1 : 1);
+        assertTrue(away > 4, "The leaning stick carries the hero off that way: " + away);
+        liftFingers();
+    }
+
+    /** #750: the ladder under the second hive of forest-1, the room a thumb could not pass; the hives are removed, only the climb is measured. */
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void aLeaningStickClimbsTheHiveRoomLadderToItsLedge(boolean left) {
+        leftHanded = left;
+        level = new Level(assets, game, player(), "forest-1", Rectangle::new);
+        while (!"forest-1-hive".equals(level.currentRoomName())) {
+            assertTrue(level.hasNextRoom(), "forest-1 has the hive room");
+            level.enterNextRoom(player());
+        }
+        level.objects.removeIf(com.jlogicsoftware.kimeria.entity.objects.HangingHive.class::isInstance);
+        var ladder = level.ladders.get(level.ladders.size() - 1);
+        for (var candidate : level.ladders) if (level.currentRoomBounds().contains(candidate.centerX(), candidate.topY())) ladder = candidate;
+        standAt(ladder.centerX(), ladder.bottomY());
+        drag(24, -40); frames(2); // about 31 degrees off vertical: the old rule let go at 17
+        assertTrue(level.player.onLadder());
+        for (int i = 0; i < 200 && level.player.onLadder(); i++) frames(1);
+        assertFalse(level.player.onLadder());
+        assertEquals(ladder.topY(), feet(), .05, "stepped off onto the exit ledge");
+        liftFingers();
+    }
+
     /** D126: hand-operated objects (a Trigger, a Stone) may not stand within 32 px of a ladder; a thrown-only trigger may. */
     @Test void aHandOperatedObjectNearALadderIsRejectedAtLoadButAThrowActivatedTriggerIsNot() {
         var trigger = assertThrows(IllegalArgumentException.class, () -> new Level(assets, game, player(), "ladder-near-trigger", Rectangle::new));

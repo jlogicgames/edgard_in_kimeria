@@ -811,6 +811,9 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 ## D28. Vertical ladders
 
 - **Status:** Accepted and implemented for the Mechanics MVP, 2026-10-25 ([#99](https://github.com/jlogicgames/edgard_in_kimeria/issues/99)).
+- **Amended by [D179](#d179-on-a-ladder-an-analog-stick-lets-go-only-when-it-points-sideways-750-2026-12-01-amends-d28)
+  ([#750](https://github.com/jlogicgames/edgard_in_kimeria/issues/750)):** an analog stick releases the ladder only when it
+  points clearly sideways.
 - **Decision:** A ladder is an authored `Ladder` rectangle, one 16 px frame wide and a whole
   number of 16 px frames tall. Its top edge is a one-way support where the hero can stand;
   its bottom edge is where the hero steps off. The ladder passes through any one-way platform
@@ -6490,3 +6493,20 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 - **Rejected:** the pack's red and violet mushroom colours (danger and pickup colours); floor decor as `Decor` objects (about
   three hundred hand-placed objects for still pictures).
 - **Tracked in:** [#745](https://github.com/jlogicgames/edgard_in_kimeria/issues/745)
+
+## D179. On a ladder an analog stick lets go only when it points sideways ([#750](https://github.com/jlogicgames/edgard_in_kimeria/issues/750), 2026-12-01, amends D28)
+
+- **Status:** Accepted by the author, 2026-12-01 (let go only on a clear sideways lean). The 30 degree figure is the build's
+  choice, the mirror of the 60 degree interaction rule of [D126](#d126-up-and-down-interact-no-two-button-chords-548-2026-11-22);
+  not yet judged on a phone ([#750](https://github.com/jlogicgames/edgard_in_kimeria/issues/750)).
+- **Why:** on a phone the two-hive room could not be passed (author, 2026-12-01). Any stick past the horizontal dead zone
+  (13.2 units) let go of a ladder, so a climb survived only about 17 degrees either side of straight up, less beyond the rim.
+- **Decision:** while attached, the touch stick and the gamepad's analog stick let go only when they are past the horizontal
+  dead zone **and** within 30 degrees of horizontal. Any steeper lean keeps the grip: the hero stays on the rungs, neither
+  moves sideways nor turns, and climbs when the vertical is past its dead zone. The touch angle is read from the finger, not
+  from the knob clipped at the rim. Keyboard and D-pad Left/Right let go as before.
+- **Unchanged:** a jump off still takes the held direction, so a leaning stick carries the hero that way; a ladder is taken
+  as before; a stick still leaning at either end of the ladder walks him that way; the interaction angle (D126).
+- **No hysteresis:** letting go is a single event, so there is no state that could chatter.
+- **Rejected:** a wider horizontal dead zone (still a strip that a far finger leaves, and it dulls walking).
+- **Tests:** `DirectionalActionsTest` (both sides of the angle, touch and gamepad, both handedness, the `forest-1-hive` ladder).

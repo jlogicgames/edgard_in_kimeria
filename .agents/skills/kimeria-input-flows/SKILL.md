@@ -42,6 +42,8 @@ a consumer. A menu mapping and a gameplay mapping may intentionally differ.
   does not climb until the key is released and pressed again; at a ladder top Down descends (the
   ladder wins over put-down). Hand-operated objects stay 32 px from ladder zones (`Level`,
   `check_tiled_links.py`).
+  On a ladder a stick lets go only within 30 degrees of horizontal (D179, `GameplayInput.pointsSideways`, each device's
+  `sideways()`); side keys and the D-pad let go as before.
   Ranged throws the held object or spends one fireball when empty-handed.
   Follow [directional controls](../../../docs/DIRECTIONAL_CONTROLS.md). Standing Up/Down alone does nothing unless a target is in reach (the look was removed, D111).
   Action, Ranged, horizontal movement, jump and climbing keep their own inputs. Preserve release suppression at UI boundaries.

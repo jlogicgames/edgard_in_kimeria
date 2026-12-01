@@ -16,6 +16,7 @@ import com.badlogic.gdx.utils.TimeUtils;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
+import com.jlogicsoftware.kimeria.input.GameplayInput;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 
@@ -142,6 +143,8 @@ public class TouchControls {
     private final Vector2 touch = new Vector2();
 
     private float horizontal, vertical;
+    /** {@link #horizontal} while the stick points clearly sideways, else 0: what lets go of a ladder (D179). */
+    private float sideways;
     /** Stick up/down past {@link #INTERACT_ANGLE_TAN}: the vertical that may also interact (D126). */
     private float steepVertical;
     private boolean jumpHeld, shootHeld, actionHeld;
@@ -270,6 +273,8 @@ public class TouchControls {
         }
         boolean stick = false, jump = false, shoot = false, action = false, pause = false;
         float dx = 0, dy = 0;
+        // The finger's own offset: the knob's, clipped per axis at the rim, would flatten the angle of a far finger (D179).
+        float reachX = 0, reachY = 0;
         place();
 
         if (available) {
@@ -297,8 +302,10 @@ public class TouchControls {
                 switch (claimed[p]) {
                     case STICK -> {
                         stick = true;
-                        dx = Math.max(-STICK_RADIUS, Math.min(STICK_RADIUS, controlsTouch.x - stickX));
-                        dy = Math.max(-STICK_RADIUS, Math.min(STICK_RADIUS, controlsTouch.y - stickY));
+                        reachX = controlsTouch.x - stickX;
+                        reachY = controlsTouch.y - stickY;
+                        dx = Math.max(-STICK_RADIUS, Math.min(STICK_RADIUS, reachX));
+                        dy = Math.max(-STICK_RADIUS, Math.min(STICK_RADIUS, reachY));
                     }
                     case JUMP -> jump = true;
                     case SHOOT -> shoot = true;
@@ -311,6 +318,7 @@ public class TouchControls {
 
         float axis = stick ? dx / STICK_RADIUS : 0f;
         horizontal = Math.abs(axis) > STICK_DEADZONE ? Math.signum(axis) : 0f;
+        sideways = GameplayInput.pointsSideways(reachX, reachY) ? horizontal : 0f;
         vertical = stick && Math.abs(dy / STICK_RADIUS) > STICK_DEADZONE ? Math.signum(dy) : 0;
         float steepTan = steepVertical == vertical ? INTERACT_RELEASE_TAN : INTERACT_ANGLE_TAN;
         steepVertical = vertical != 0 && Math.abs(dy) >= steepTan * Math.abs(dx) ? vertical : 0f;
@@ -397,6 +405,9 @@ public class TouchControls {
     public float horizontal() {
         return horizontal;
     }
+
+    /** -1, 0 or 1: the horizontal of a stick that points clearly sideways, which also lets go of a ladder (D179). */
+    public float sideways() { return sideways; }
 
     public boolean upHeld() { return vertical < 0; }
     /** Up steeply enough to count as an interaction press (about 60 degrees); climbing uses {@link #upHeld()}. */

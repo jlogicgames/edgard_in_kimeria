@@ -32,7 +32,9 @@ the smaller Tiled object ID breaks equal-distance ties across both types. While
 carrying, Up remains available for mechanisms. **Down** (a fresh press) puts down
 the held object and does nothing with an empty hand. Up and Down still climb ladders
 on hold, and a press spent on an interaction does not also climb. On the touch stick
-a vertical counts as an interaction only past about 60 degrees. Ranged
+a vertical counts as an interaction only past about 60 degrees. On a ladder, Left/Right lets go; the touch and gamepad
+sticks do so only within 30 degrees of horizontal, so a leaning climb keeps the grip
+([D179](DECISIONS.md#d179-on-a-ladder-an-analog-stick-lets-go-only-when-it-points-sideways-750-2026-12-01-amends-d28)). Ranged
 throws the held object without spending ammunition; with an empty hand it spends one
 fireball, if available.
 
