@@ -57,8 +57,9 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `ember_jet.wav` | synth, swept noise + crackle (#366) | 0.80 s | -9.2 / -23.0 | an ember fissure's jet starts, same rule: the consequence (D93) | heard by the author in play 2026-11-18 ([#463](https://github.com/jlogicgames/edgard_in_kimeria/issues/463)) |
 | `fireball_fizzle.wav` | synth, swept noise + crackle (#397) | 0.35 s | -9.0 / -25.1 | the hero's fireball goes out on terrain, and at 0.6 volume when it burns out (`Level.fireballFizzle`) | approved by the author 2026-11-18 |
 | `whip_crack.wav` | synth, swept noise + driven crack (#447) | 0.16 s | -3.1 / -18.0 | the RedMob's whip starts its strike frame, hit or miss (D93, `RedMob`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
-| `boss_sweep.wav` | synth, swept noise (#447) | 0.30 s | -7.1 / -18.0 | the boss's normal sweep starts its active frame, hit or miss (`Boss`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
-| `boss_sweep_counter.wav` | synth, swept noise + thud (#447) | 0.40 s | -5.7 / -18.0 | the boss's counter sweep starts, hit or miss; accepted as its own sound, apart from `boss_sweep` | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
+| `boss_sweep.wav` | synth, swept noise + leaves + creak (#447, #699) | 0.30 s | -6.2 / -18.0 | the boss's normal sweep starts its active frame, hit or miss (`Boss`) | the axe version accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)); the branch version (D174) waits for the author's audition ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)) |
+| `boss_sweep_counter.wav` | synth, swept noise + leaves + creak + thud (#447, #699) | 0.40 s | -5.5 / -18.0 | the boss's counter sweep starts, hit or miss; accepted as its own sound, apart from `boss_sweep` | the axe version accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)); the branch version (D174) waits for the author's audition ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)) |
+| `boss_lift_call.wav` | synth, voice (#699) | 0.60 s | -4.3 / -18.0 | the boss rears up to lift its platforms (`Boss`, D174) | waits for the author's audition ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)) |
 | `boss_call.wav` | synth, voice (#625) | 0.60 s | -8.1 / -18.0 | the boss calls its falling rocks (`BossAttacks`) | accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)) |
 | `boss_blow_charge.wav`, `boss_blow_charge_long.wav` | synth, voice + hiss (#625) | 0.45 / 0.90 s | -3.9 / -19.4, -4.4 / -19.4 | the boss winds up its blow, the long one with the assist (`BossAttacks`) | the long one is the 0.90 s sound accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)); the 0.45 s one accepted 2026-11-30 (D172) |
 | `boss_blow.wav` | synth, swept noise + thud (#625) | 0.45 s | -3.7 / -17.0 | the boss's blow goes off, hit or miss (`BossAttacks`) | accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)) |
@@ -509,6 +510,9 @@ land with `stone_impact` (look-alikes share a sound, D93). All sit inside the vo
 - `boss_blow_charge` (0.45 s, seed 7907, accepted 2026-11-30, D172; `_long` 0.90 s, the former default, seed 7902): a growl climbing 58 -> 130 Hz, chopped by pulses that quicken from 9 to 26 Hz,
   under a hiss that grows to the end; exactly the blow's warning.
 - `boss_blow` (0.45 s): driven noise falling 2600 -> 250 Hz over a low thud.
+- `boss_lift_call` (0.60 s, seed 7908, #699, D174): the treant heaving its platforms up, a deep strained groan /o/ -> /a/,
+  52 -> 80 Hz, full roughness, exactly the lift's warning. The platforms' move itself is the wall door's `wall_rumble` and
+  `grit_fall` (look-alikes share a sound, D93).
 
 **Audition** ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)): the author accepted them on 2026-11-28, after a check in the running game (the charge at its former lengths). Where they play:
 `forest-boss` in `forest-2`, stand far for the call, close for the blow. Constants: `BOSS_CALL_*`, `BOSS_CHARGE_*`,
@@ -540,9 +544,12 @@ All three sit at -18.0 dBFS RMS, inside the voice set.
 
 - `whip_crack` (0.16 s): a 34 ms rising swish (noise swept 1.5 -> 4.5 kHz, the lash cutting the air), then the crack: a 1.5 ms
   attack of band-passed noise around 3.6 kHz, driven hard, with a 22 ms decay. Centroid about 4.3 kHz, the brightest sound in the set.
-- `boss_sweep` (0.30 s): a heavy axe whoosh, noise through a wide band-pass sweeping 450 -> 1800 Hz, swelling over 85 ms, driven.
-- `boss_sweep_counter` (0.40 s): the same whoosh lower and longer (300 -> 1200 Hz), then a dull /u/ thud (`render_voice`, 110 -> 62 Hz)
-  at 0.17 s for the axe's weight. Centroid 723 Hz against the normal sweep's 1862 Hz.
+- `boss_sweep` (0.30 s): the treant's branch arm swung low (re-voiced from the axe whoosh, D174): noise through a wide band-pass sweeping
+  450 -> 1800 Hz, swelling over 85 ms, driven; the leaves of its arm twigs rustle over it (noise around 3.2 kHz fluttering at 38 Hz,
+  0.32 of the whoosh's peak) and the limb creaks as it starts (a rough /o/ to /u/ groan, 70 -> 92 Hz, 0.12 s). Seeds 7120 and 7122.
+- `boss_sweep_counter` (0.40 s): the same swing lower and longer (300 -> 1200 Hz) with its leaves and a lower creak (60 -> 84 Hz, seeds
+  7121 and 7123), then a dull /u/ thud (`render_voice`, 110 -> 62 Hz) at 0.17 s for the limb's weight. Centroid 661 Hz against the
+  normal sweep's 1851 Hz.
 
 **Audition** ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)): the author accepted all three on 2026-11-28, so the counter keeps its own sound. Where they play:
 `forest-1-mob` (the whip: stand in reach, jump away during the wind-up, the crack still sounds) and `forest-boss` in

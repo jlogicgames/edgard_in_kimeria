@@ -677,6 +677,13 @@ one wing spread flat and its eyes shut; over a pit nothing stays. It is small, s
 low heap in its hood and tunic and stays so; it is big, so it twitches (1 px for 0.3 s) instead of rocking. Both are harmless,
 crumble under the sword or a stomp and burn under a fireball or a thrown torch, like every body.
 
+**Since 2026-12-01 the forest boss is an ancient treant** ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157),
+#699; built on colingx's Root Imp): about twice the old boss's size, dark wine-umber bark under big antler branches, a glowing
+yellow-green core and eyes. It sweeps a branch arm low at the knees (jump it or step back), counters with a tall crescent
+(back off), stamps the rocks down, plunges its arm twigs into the soil for the roots, flares its core for the blow, and rears up
+to lift the room's platforms 32 px out of reach for 6 s. The paragraph below describes the warlord it replaced; its timings,
+answers and box tests still hold for the treant (docs/BOSS.md).
+
 The forest boss and the YellowMob were redrawn the same way on 2026-11-21 (colours: [ART_DIRECTION.md](ART_DIRECTION.md),
 section 1, Danger), with the same frames, timing and boxes. The boss is a horned warlord in blackened iron and a mulberry tabard
 with a long-hafted bearded axe (crescent edge with a lit bevel, a beard hooking down, the eye round the haft, a back spike).

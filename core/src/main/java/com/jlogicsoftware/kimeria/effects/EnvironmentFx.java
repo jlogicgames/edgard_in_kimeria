@@ -86,7 +86,8 @@ public final class EnvironmentFx {
     /** The rotten branch's dead grey wood, pale top and splinter (`7a6e6c`, `b8ad9c`, `efe6c4`). */
     private static final float[] BRANCH_SPLINTER_COLORS = {.478f, .431f, .424f, .722f, .678f, .612f, .937f, .902f, .769f};
 
-    private static final float GRIT_EXTRA_SPREAD_PX = 24, GRIT_MAX_FALL_PX = 64;
+    public static final float GRIT_EXTRA_SPREAD_PX = 24;
+    private static final float GRIT_MAX_FALL_PX = 64;
     private static final float GRIT_SPEED_MIN = 70, GRIT_SPEED_MAX = 110;
     private static final float GRIT_LIFE_MIN = .5f, GRIT_LIFE_MAX = .9f;
     private static final float GRIT_SIZE_MIN = 1, GRIT_SIZE_MAX = 2;
@@ -96,7 +97,7 @@ public final class EnvironmentFx {
     private final ScreenShake shake;
     private final KimeriaParticleSystem dust, grit;
     private float gritX, gritHalfWidth, gritY, gritElapsed;
-    private int gritEmitted = GRIT_PER_BURST;
+    private int gritEmitted = GRIT_PER_BURST, gritCount = GRIT_PER_BURST;
 
     /** @param shakeEnabled false while the player's Screen shake option is off */
     public EnvironmentFx(BooleanSupplier shakeEnabled) { this(shakeEnabled, TimeUtils.nanoTime()); }
@@ -276,6 +277,15 @@ public final class EnvironmentFx {
      * ({@code roomTop}), spread over the wall's width plus 24 px each side. A burst already running is replaced.
      */
     public void ceilingGrit(float wallCenterX, float wallWidth, float roomTop) {
+        ceilingGrit(wallCenterX, wallWidth, roomTop, GRIT_PER_BURST);
+    }
+
+    /**
+     * A grit burst of {@code count} particles (at most {@value #GRIT_CAPACITY}) over the same time: the boss's lift drops one
+     * wide burst over its whole arena (#699, D174), since one burst runs at a time.
+     */
+    public void ceilingGrit(float wallCenterX, float wallWidth, float roomTop, int count) {
+        gritCount = Math.min(count, GRIT_CAPACITY);
         gritX = wallCenterX;
         gritHalfWidth = wallWidth / 2f + GRIT_EXTRA_SPREAD_PX;
         gritY = roomTop;
@@ -286,7 +296,7 @@ public final class EnvironmentFx {
 
     /** Emits the grit that is due at {@code gritElapsed}: an even rate, the first particle at once. */
     private void emitGrit() {
-        int due = Math.min(GRIT_PER_BURST, (int) (gritElapsed / GRIT_EMIT_SECONDS * GRIT_PER_BURST) + 1);
+        int due = Math.min(gritCount, (int) (gritElapsed / GRIT_EMIT_SECONDS * gritCount) + 1);
         RandomXS128 random = grit.random();
         while (gritEmitted < due) {
             gritEmitted++;
@@ -301,7 +311,7 @@ public final class EnvironmentFx {
 
     public void update(float dt) {
         shake.update(dt);
-        if (gritEmitted < GRIT_PER_BURST) { gritElapsed += dt; emitGrit(); }
+        if (gritEmitted < gritCount) { gritElapsed += dt; emitGrit(); }
         dust.update(dt);
         grit.update(dt);
     }
@@ -317,6 +327,6 @@ public final class EnvironmentFx {
         shake.clear();
         dust.clear();
         grit.clear();
-        gritEmitted = GRIT_PER_BURST;
+        gritEmitted = gritCount;
     }
 }

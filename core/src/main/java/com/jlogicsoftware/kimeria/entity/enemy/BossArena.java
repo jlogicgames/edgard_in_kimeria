@@ -2,7 +2,6 @@ package com.jlogicsoftware.kimeria.entity.enemy;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.FloatArray;
-import com.jlogicsoftware.kimeria.effects.BeetleFx;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 /**
@@ -68,8 +67,8 @@ public final class BossArena {
         }
         if (covered < right - TOLERANCE)
             throw new IllegalArgumentException("Boss arena: no flat solid floor at y " + floor + " from x " + covered + " to " + right);
-        if (arena.exitLeft - arena.entranceRight < BeetleFx.BLAST_WIDTH)
-            throw new IllegalArgumentException("Boss arena: less than " + (int) BeetleFx.BLAST_WIDTH + " px between the entrance and the exit");
+        if (arena.exitLeft - arena.entranceRight < BossAttacks.BLOW_WIDTH)
+            throw new IllegalArgumentException("Boss arena: less than " + (int) BossAttacks.BLOW_WIDTH + " px between the entrance and the exit");
         for (TiledObject c : collisions)
             if (solid(c) && overlaps(c, room.x, roomRight) && c.y + c.height <= floor - CLEAR_HEIGHT && c.y + c.height > room.y) {
                 arena.ceilings.add(c.x);

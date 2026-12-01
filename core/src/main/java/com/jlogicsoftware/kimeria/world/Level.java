@@ -68,6 +68,7 @@ import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.FallingBranch;
+import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.LethalHazard;
@@ -121,6 +122,9 @@ public class Level implements WorldObject {
 
     public final List<CollisionBlock> collisionBlocks = new ArrayList<>();
     public final List<Escalator> escalators = new ArrayList<>();
+    /** The forest boss's lifted platforms (#699, D174), also in {@link #escalators} so they carry riders. */
+    private final List<BossLift> bossLifts = new ArrayList<>();
+    private final List<BossLift> bossLiftsView = java.util.Collections.unmodifiableList(bossLifts);
     public final List<Trigger> triggers = new ArrayList<>();
     public final List<Ladder> ladders = new ArrayList<>();
     public final List<FallingPlatform> fallingPlatforms = new ArrayList<>();
@@ -669,7 +673,7 @@ public class Level implements WorldObject {
         else rangedStock.restore(roomStartAmmo);
         revisiting = revisit;
         game.artifacts().resetRoom();
-        objects.clear(); decor.clear(); vines.clear(); collisionBlocks.clear(); escalators.clear(); triggers.clear(); ladders.clear();
+        objects.clear(); decor.clear(); vines.clear(); collisionBlocks.clear(); escalators.clear(); bossLifts.clear(); triggers.clear(); ladders.clear();
         fallingPlatforms.clear(); staticPlatforms.clear();
         pendingSpawns.clear(); pendingPickups.clear(); blood.clear(); fireballFx.clear(); pickupSparks.clear(); beetleFx.clear(); spiderFx.clear(); snailFx.clear(); wolfFx.clear(); remainsFx.clear(); bossFx.clear();
         startLeaves();
@@ -1211,6 +1215,11 @@ public class Level implements WorldObject {
                         o.propBool("isVertical", false), o.propFloat("offNeg", 0), o.propFloat("offPos", 0), mechanismKey(o), o.propBool("running", true));
                     escalators.add(escalator);
                     registerRoomStateOwner(o.id, escalator);
+                }
+                case "BossLift" -> {
+                    BossLift lift = new BossLift(assets, o.x, o.y, o.width, o.height);
+                    escalators.add(lift);
+                    bossLifts.add(lift);
                 }
                 case "FallingPlatform" -> {
                     FallingPlatform platform = new FallingPlatform(assets, o.x, o.y, o.width, o.height, this::queueSpawn, game.trapWarnings(),
@@ -2069,6 +2078,53 @@ public class Level implements WorldObject {
                 rumbleSeconds = wall.moveDurationSeconds();
                 game.playSound(GRIT_FALL_SOUND);
             }
+        }
+    }
+
+    /**
+     * The forest boss lifts its platforms (#699, D174): each starts to rise, and the move is seen and heard as the wall door's
+     * (#239): the screen shakes for the move time, grit falls from the room top over the whole arena, the rumble loops for
+     * exactly the move and the falling grit plays. The shake obeys the Screen shake option; grit and sounds do not.
+     */
+    public void raiseBossLifts() {
+        boolean moved = false;
+        for (int i = 0; i < bossLifts.size(); i++) moved |= bossLifts.get(i).raise();
+        if (moved) bossLiftMove();
+    }
+
+    /** The platforms come down again, with the same effects; nothing happens when none is up. */
+    public void lowerBossLifts() {
+        boolean moved = false;
+        for (int i = 0; i < bossLifts.size(); i++) moved |= bossLifts.get(i).lower();
+        if (moved) bossLiftMove();
+    }
+
+    /** True when the room has boss lifts and every one lies at rest. */
+    public boolean bossLiftsAtRest() {
+        if (bossLifts.isEmpty()) return false;
+        for (int i = 0; i < bossLifts.size(); i++) if (!bossLifts.get(i).isAtRest()) return false;
+        return true;
+    }
+
+    /** True when the room has boss lifts and every one stands at its full height. */
+    public boolean bossLiftsFullyRaised() {
+        if (bossLifts.isEmpty()) return false;
+        for (int i = 0; i < bossLifts.size(); i++) if (!bossLifts.get(i).isFullyRaised()) return false;
+        return true;
+    }
+
+    /** The boss lifts of the room, for tests. */
+    public List<BossLift> bossLifts() { return bossLiftsView; }
+
+    private void bossLiftMove() {
+        Rectangle room = currentRoomBounds();
+        fx.shake().start(ScreenShake.LEVER_AMPLITUDE_PX, BossLift.MOVE_SECONDS);
+        fx.ceilingGrit(room.x + room.width / 2f, room.width - 2 * EnvironmentFx.GRIT_EXTRA_SPREAD_PX, room.y, EnvironmentFx.GRIT_CAPACITY);
+        if (game.playSounds()) {
+            game.loopSound(WALL_RUMBLE_SOUND);
+            rumbling = true;
+            rumbleSeconds = BossLift.MOVE_SECONDS;
+            game.playSound(GRIT_FALL_SOUND);
         }
     }
 

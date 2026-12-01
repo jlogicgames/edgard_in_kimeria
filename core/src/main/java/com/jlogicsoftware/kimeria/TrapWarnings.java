@@ -15,6 +15,8 @@ public final class TrapWarnings {
     public static final float BITE_WARNING_SECONDS = 0.25f;
     /** The forest boss's special attacks (#625, D157): the warning of each falling rock, of the roots and of the blow. */
     public static final float BOSS_ROCKS_WARNING_SECONDS = 0.5f, BOSS_ROOTS_WARNING_SECONDS = 0.35f, BOSS_BLOW_WARNING_SECONDS = 0.45f;
+    /** The forest boss's platform lift (#699, D174): the treant rears up this long before the platforms start to rise. */
+    public static final float BOSS_LIFT_WARNING_SECONDS = 0.6f;
     /**
      * The forest wolf's other tells (D158): reading a jump, gathering a jump bite, coiling away from a swing. The assist turns
      * those moves off instead of lengthening them; the coil before a leap on its route is movement, never scaled.

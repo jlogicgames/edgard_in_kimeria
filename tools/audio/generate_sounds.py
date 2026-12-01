@@ -1578,7 +1578,9 @@ WHIP_CRACK_TAU = 0.022
 WHIP_CRACK_DRIVE = 3.0
 WHIP_RMS_DB = -18.0
 WHIP_PEAK_DB = -3.0
-# boss_sweep: a heavy axe whoosh, noise through a low wide band-pass rising 450 -> 1800 Hz, swelling to the strike, driven.
+# boss_sweep: the treant's branch arm swung low (#699, D174, re-voiced from the axe whoosh): the whoosh of a heavy limb, noise
+# through a low wide band-pass rising 450 -> 1800 Hz, swelling to the strike, driven; over it the leaves of the arm twigs
+# rustle (high noise fluttering at 38 Hz) and the limb creaks as it starts (a short rough /o/ groan).
 BOSS_SWEEP_SEED = 7102
 BOSS_SWEEP_DURATION = 0.30
 BOSS_SWEEP_SWEEP = (450.0, 1800.0)
@@ -1588,7 +1590,8 @@ BOSS_SWEEP_TAU = 0.11
 BOSS_SWEEP_DRIVE = 2.5
 BOSS_SWEEP_RMS_DB = -18.0
 BOSS_SWEEP_PEAK_DB = -3.0
-# boss_sweep_counter: the same whoosh, lower and longer (300 -> 1200 Hz, 0.40 s), then a dull /u/ thud of the axe's weight.
+# boss_sweep_counter: the same swing, lower and longer (300 -> 1200 Hz, 0.40 s), its leaves and creak, then a dull /u/ thud of
+# the limb's weight landing.
 BOSS_COUNTER_SEED = 7103
 BOSS_COUNTER_DURATION = 0.40
 BOSS_COUNTER_SWEEP = (300.0, 1200.0)
@@ -1601,6 +1604,17 @@ BOSS_COUNTER_THUD_VOICE = Voice(7104, 0.16, (110.0, 62.0), FORMANTS_U, FORMANTS_
 BOSS_COUNTER_THUD_START = 0.17   # s
 BOSS_COUNTER_THUD_GAIN = 1.1     # relative to the whoosh's peak
 BOSS_COUNTER_RMS_DB = -18.0
+# The branch: leaves of the arm twigs and the creak of the limb, laid over both swings (seeds 7120-7123).
+BRANCH_RUSTLE_BAND = (3200.0, 2400.0)     # Hz, band-pass centre and width of the leaves
+BRANCH_RUSTLE_FLUTTER = 38.0              # Hz, the leaves' flutter
+BRANCH_RUSTLE_DEPTH = 0.7
+BRANCH_RUSTLE_GAIN = 0.32                 # relative to the whoosh's peak
+BRANCH_CREAK_GAIN = 0.55                  # relative to the whoosh's peak
+BRANCH_SWEEP_RUSTLE_SEED, BRANCH_COUNTER_RUSTLE_SEED = 7120, 7121
+BRANCH_SWEEP_CREAK = Voice(7122, 0.12, (70.0, 92.0), FORMANTS_O, FORMANTS_U, -18.0, asp_len=0.006, asp_level=0.3,
+                           attack=0.010, tau=0.08, release=0.030, jitter=0.12, rough=1.0, rough_start=0.0, lowpass=1500.0)
+BRANCH_COUNTER_CREAK = Voice(7123, 0.16, (60.0, 84.0), FORMANTS_O, FORMANTS_U, -18.0, asp_len=0.006, asp_level=0.3,
+                             attack=0.012, tau=0.10, release=0.030, jitter=0.12, rough=1.0, rough_start=0.0, lowpass=1400.0)
 
 
 def whip_crack() -> list[float]:
@@ -1633,15 +1647,32 @@ def _axe_whoosh(seed, duration, sweep, bw, attack, tau, drive) -> list[float]:
     return [math.tanh(drive * v / peak) * e for v, e in zip(swept, env)]
 
 
+def _branch(x: list[float], rustle_seed: int, creak: Voice, attack: float, tau: float) -> list[float]:
+    """The whoosh `x` with the arm twigs' leaves rustling over it and the limb's creak at its start (D174)."""
+    n = len(x)
+    peak = max(abs(v) for v in x) or 1.0
+    centre, width = BRANCH_RUSTLE_BAND
+    leaves = bandpass(noise(random.Random(rustle_seed), n), centre, width)
+    lp = max(abs(v) for v in leaves) or 1.0
+    env = envelope(n, attack, tau)
+    for i in range(n):
+        flutter = 1.0 - BRANCH_RUSTLE_DEPTH * (0.5 + 0.5 * math.cos(2.0 * math.pi * BRANCH_RUSTLE_FLUTTER * i / SAMPLE_RATE))
+        x[i] += BRANCH_RUSTLE_GAIN * peak * leaves[i] / lp * env[i] * flutter
+    _add_at(x, 0, render_voice(creak), BRANCH_CREAK_GAIN * peak)
+    return x
+
+
 def boss_sweep() -> list[float]:
     x = _axe_whoosh(BOSS_SWEEP_SEED, BOSS_SWEEP_DURATION, BOSS_SWEEP_SWEEP, BOSS_SWEEP_BW, BOSS_SWEEP_ATTACK,
                     BOSS_SWEEP_TAU, BOSS_SWEEP_DRIVE)
+    x = _branch(x, BRANCH_SWEEP_RUSTLE_SEED, BRANCH_SWEEP_CREAK, BOSS_SWEEP_ATTACK, BOSS_SWEEP_TAU)
     return finish_rms(x, BOSS_SWEEP_RMS_DB, BOSS_SWEEP_PEAK_DB)
 
 
 def boss_sweep_counter() -> list[float]:
     x = _axe_whoosh(BOSS_COUNTER_SEED, BOSS_COUNTER_DURATION, BOSS_COUNTER_SWEEP, BOSS_COUNTER_BW, BOSS_COUNTER_ATTACK,
                     BOSS_COUNTER_TAU, BOSS_COUNTER_DRIVE)
+    x = _branch(x, BRANCH_COUNTER_RUSTLE_SEED, BRANCH_COUNTER_CREAK, BOSS_COUNTER_ATTACK, BOSS_COUNTER_TAU)
     peak = max(abs(v) for v in x) or 1.0
     _add_at(x, n_samples(BOSS_COUNTER_THUD_START), render_voice(BOSS_COUNTER_THUD_VOICE), BOSS_COUNTER_THUD_GAIN * peak)
     return finish_rms(x, BOSS_COUNTER_RMS_DB, BOSS_SWEEP_PEAK_DB)
@@ -1679,6 +1710,11 @@ BOSS_BLOW_THUD_VOICE = Voice(7906, 0.28, (95.0, 45.0), FORMANTS_UH, FORMANTS_U, 
                              attack=0.014, tau=0.20, release=0.050, jitter=0.06, rough=0.8, rough_start=0.0, lowpass=900.0)
 BOSS_BLOW_THUD_GAIN = 0.9                    # relative to the burst's peak
 BOSS_BLOW_RMS_DB = -17.0
+# boss_lift_call (#699, D174): the treant heaving the platforms up, a deep strained groan that sinks and then lifts,
+# /o/ -> /u/ -> strained /a/, 52 -> 80 Hz, full roughness, exactly the lift's 0.6 s warning. Seed 7908.
+BOSS_LIFT_VOICE = Voice(7908, 0.60, (52.0, 80.0), FORMANTS_O, FORMANTS_AA, -18.0, asp_len=0.040, asp_level=0.4,
+                        attack=0.18, tau=0.60, release=0.060, jitter=0.10, rough=1.0, rough_start=0.0, lowpass=1600.0)
+BOSS_LIFT_RMS_DB = -18.0
 
 
 def boss_call() -> list[float]:
@@ -1700,6 +1736,10 @@ def _boss_charge(duration: float) -> list[float]:
     hp = max(abs(v) for v in hiss) or 1.0
     out = [g + BOSS_CHARGE_HISS_GAIN * peak * h / hp * (i / (n - 1)) ** 2 for i, (g, h) in enumerate(zip(growl, hiss))]
     return finish_rms(out, BOSS_CHARGE_RMS_DB)
+
+
+def boss_lift_call() -> list[float]:
+    return finish_rms(render_voice(BOSS_LIFT_VOICE), BOSS_LIFT_RMS_DB)
 
 
 def boss_blow_charge() -> list[float]:
@@ -2301,7 +2341,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "whip_windup.wav": whip_windup, "whip_windup_long.wav": whip_windup_long,
                "boss_sweep_windup.wav": boss_sweep_windup, "boss_sweep_windup_long.wav": boss_sweep_windup_long,
                "whip_crack.wav": whip_crack, "boss_sweep.wav": boss_sweep, "boss_sweep_counter.wav": boss_sweep_counter,
-               "boss_call.wav": boss_call, "boss_blow_charge.wav": boss_blow_charge,
+               "boss_call.wav": boss_call, "boss_lift_call.wav": boss_lift_call, "boss_blow_charge.wav": boss_blow_charge,
                "boss_blow_charge_long.wav": boss_blow_charge_long, "boss_blow.wav": boss_blow,
                "spore_puff.wav": spore_puff, "puffball_burst.wav": puffball_burst,
                "wolf_notice.wav": wolf_notice, "wolf_windup.wav": wolf_windup, "wolf_windup_long.wav": wolf_windup_long,

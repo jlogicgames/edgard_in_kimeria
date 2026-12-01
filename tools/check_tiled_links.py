@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 MAPS = ROOT / 'assets' / 'tiles'
 MECHANISMS = ('Actionable', 'Escalator', 'Ladder')
+BOSS_LIFT_RISE = 32.0  # BossLift.RISE_PX: how far the forest boss lifts its platforms (#699, D174)
 ACTIONABLE_KINDS = ('Torch', 'Wall')
 # Proximity traps (D44): mirror ThornTrap.problem for what a map can say; the game also checks the hero entrance.
 THORNS = ('ThornRoot', 'ThornTuft')
@@ -435,6 +436,8 @@ def swept(o):
     t = kind(o)
     if t == 'FallingPlatform':
         return [x, y, w, h]
+    if t == 'BossLift':
+        return [x, y - BOSS_LIFT_RISE, w, h + BOSS_LIFT_RISE]
     if t == 'Ladder':
         return [x, y, w, h + max(0.0, lenient('dropDistance'))]
     if t == 'Escalator':
@@ -1371,6 +1374,8 @@ def passage_pieces(root):
             out.append((o, t, boxes, True, False))
         elif t == 'FallingPlatform':
             out.append((o, t, [(x, y, w, h)], True, False))
+        elif t == 'BossLift':  # the forest boss lifts it BOSS_LIFT_RISE px and lets it down (D174): both stops are surfaces
+            out.append((o, t, [(x, y, w, h), (x, y - BOSS_LIFT_RISE, w, h)], True, False))
         elif t == 'Actionable' and prop(o, 'type') == 'Wall':
             raised = [(x, y - h, w, h)] if prop(o, 'movement') == 'vertical' else []
             out.append((o, 'lever wall', [(x, y, w, h)] + raised, False, False))

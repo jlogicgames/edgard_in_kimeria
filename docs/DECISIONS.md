@@ -6344,3 +6344,56 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
   by its spawn, since it has walked by the time it is looked for. No tolerance was widened.
 - **Rejected:** true randomness; new walk frames; a notice before a whip that already reaches; a notice beat for the boss.
 - **Tracked in:** [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240)
+
+## D174. The forest boss becomes an ancient treant at twice the size, with drawn attacks and a platform lift ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699), 2026-12-01, amends D4, D13, D157)
+
+- **Status:** The card (docs/BOSS.md, "The treant, its attack frames and the platform lift") was decided by the author on
+  2026-12-01, who took every recommended answer: size C, the boss's own hue, the lift on its own clock. The frames were shown
+  to the author the same day and accepted as the base for the code. Built the same day. Still open: the author's check in the
+  running game and the audition of the sounds.
+- **Decision:**
+  - **The look.** The boss is an ancient treant built on colingx's Root Imp (pixel version, credited in
+    `THIRD_PARTY_NOTICES.md`, #189), reduced to 0.8 and to the project palette by `tools/treant_seed.py` from the author's
+    local copy, then kept as the hand-editable grid `art/objects/enemy/boss.grid`. No pack file is committed, attached or
+    linked. 96 x 96 frames facing right, the feet on row 95; the figure is 45 x 77 px with its antlers, its body box
+    `rect(25, 50, 24, 46)` (today's was 18 x 28). The antlers and arm twigs are in no box.
+  - **Colour: the boss's own hue.** Bark in wine-umber (`1e0e12` to `965238`), apart from the decor trunks' orange-brown;
+    the core and the eyes in the blow's yellow-green (`4e5200`, `8a8e00`, `b8bc00`, `e6ea7a`, D157). The hurt core turns
+    the danger family's reds. Lit by the moon from above only (as the hero, D168): its twigs are one pixel thick, so a rim on
+    three sides painted them pale from end to end.
+  - **Drawn attacks** (replaces D157's held poses): the sweep crouches low and swings a flat trail at the knees; the counter
+    draws the arm back (the eyes white) and swings the pack's tall crescent; the rocks are two stamps a rock; the roots plunge
+    the arm twigs into the soil; the blow flares the core to white; the lift rears up. The throne is the husk of the death
+    clip, one eye smouldering; the death ends as that husk. A row of the sheet is kept empty for #713's summon (D175).
+  - **Reach (D13).** The sweep reaches 15 px past the body, as the axe did, so the hero's sword (22 px) still outreaches it.
+    The counter's crescent reaches 28 px past the body (the axe 15) and over the head: a hero bouncing on the head during the
+    counter is caught. The counter warning and the escape allowance are unchanged (1.35 s).
+  - **The stomp (D4)** is unchanged: the body is 46 px high, under a jump's 72 px, and the hero still jumps over it.
+  - **The blow** kills in its own dome, 96 x 40 (the beetle's 80 x 32 before), 36 px past the body's side; it is chosen with the hero at
+    most 56 px (was 48). The arena must hold 96 px between the protected spans.
+  - **The platform lift, a fourth special.** The four platforms of the boss room (ids 100-103) are now `BossLift` objects in
+    `SpawnPoints`, drawn from the same tiles as before. Ready 10 s after the wake and 10 s after the platforms are back down,
+    and 3 s after the last special as every special, it comes first when the hero stands on the floor; never while they are
+    up. Wind-up 0.6 s (`TrapWarnings.BOSS_LIFT_WARNING_SECONDS`, twice with the assist), `boss_lift_call`; then the
+    platforms rise 32 px in 0.5 s, hold 6 s and come down in 0.5 s; each move shakes the screen (`LEVER_AMPLITUDE_PX`, off
+    with the option, D62), drops one wide burst of ceiling grit over the room and plays `wall_rumble` for the move and
+    `grit_fall`, as the wall door (#239). The boss fights on while they are up; the lift is poised (one hit, no counter). A
+    hero standing on a platform is carried up. Raised, the low platforms are 96 px over the floor and out of a jump's reach.
+    A death resets them with the room; the boss's defeat lets raised ones down.
+  - **A special waits for a swing to end**, as it waits for a landing: a hero locked in his 0.5 s swing (D169) could not leave
+    a blow chosen under it, and the bigger dome made that the scripted hero's death.
+  - **Sounds.** `boss_sweep` and `boss_sweep_counter` are re-voiced from an axe whoosh to a branch: the same whoosh with the
+    leaves of the arm twigs rustling and the limb creaking (seeds 7120-7123); `boss_lift_call` is new (seed 7908).
+- **The derived sheet in a public repository:** the author accepts the risk (2026-12-01). The pack's terms allow editing for a
+  game and forbid sharing the source assets; they do not say whether a reduced, retouched sheet may be public. The reduced,
+  recoloured grid and `Boss.png` stay in this repository; no original pack file is committed, attached or linked, and the
+  seeder needs the author's local copy. If colingx objects, the sheet is withdrawn.
+- **Changed tests:** `BossCombatTest` places the hero against the body instead of the frame (the body is 25 px into the 96
+  px frame, it was 7 into the 48 px one); its sheet-row test reads the new rows. `BossSpecialsTest`: the blow's reach 40 to
+  48 px and its top 32 to 40 px, the protected spans 39 to 47 px. `BossFxTest` measures the new dome. `BossFightRouteTest`:
+  the scripted hero's distances grow with the body and the reach (sword 35.5 to 38.5, counter escape 44 to 60, blow escape
+  by 8, too late 35 to 39) and the sword fight now meets the lift: 26.87 to 30.48 s (elixir 3.65 s, fireballs 10.55 s
+  unchanged). No tolerance was widened. `tools/test_enemy_sprites.py` measures the new boxes on the new frames.
+- **Rejected:** the pack at 1:1 (a body that cuts through the low platforms and can hardly be jumped); the red danger family
+  (it loses the pack's look); the lift as one more slot of the special cycle.
+- **Tracked in:** [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)

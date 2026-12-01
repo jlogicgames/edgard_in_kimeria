@@ -3,11 +3,12 @@ package com.jlogicsoftware.kimeria.effects;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
+import com.jlogicsoftware.kimeria.entity.enemy.BossAttacks;
 
 /**
  * The particles of the forest boss's special attacks (#625, D157): the blow's wind-up specks and its burst, and the soil and
- * bark of its roots. One per {@code Level}, like {@link BeetleFx}. The blow kills in the beetle's dome (D149), the half ellipse
- * in a {@value BeetleFx#BLAST_WIDTH}x{@value BeetleFx#BLAST_HEIGHT} box on the boss's floor line: its specks are born on that
+ * bark of its roots. One per {@code Level}, like {@link BeetleFx}. The blow kills in its dome (D174), the half ellipse
+ * in a {@value BossAttacks#BLOW_WIDTH}x{@value BossAttacks#BLOW_HEIGHT} box on the boss's floor line: its specks are born on that
  * rim and drawn in, and every particle of its burst is born and ends inside it. The burst is a white flash and one hue, the
  * yellow-green {@code b8bc00} (at least 0.09 in OKLab from the spore and firefly limes, and farther from every other reserved
  * hue). Cosmetic: nothing reads it back. World Y grows downward: a rising particle ends at a smaller Y.
@@ -25,7 +26,7 @@ public final class BossFx {
     /** The blow's one hue, {@code b8bc00}. */
     public static final float BLOW_R = .722f, BLOW_G = .737f, BLOW_B = 0f;
     private static final float[] PALE = {.847f, .839f, .910f};
-    private static final float RADIUS_X = BeetleFx.BLAST_WIDTH * HALF, RADIUS_Y = BeetleFx.BLAST_HEIGHT;
+    private static final float RADIUS_X = BossAttacks.BLOW_WIDTH * HALF, RADIUS_Y = BossAttacks.BLOW_HEIGHT;
     /** Clamped particles end this far inside the dome's rim (D5). */
     private static final float SHAPE_INSET = 2;
 

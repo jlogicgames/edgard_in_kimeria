@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** The forest boss's particles (#625, D157): the pools hold the measured peaks, and the blow stays inside the dome that kills. */
 class BossFxTest {
-    private static final float RADIUS_X = BeetleFx.BLAST_WIDTH / 2, RADIUS_Y = BeetleFx.BLAST_HEIGHT;
+    private static final float RADIUS_X = BossAttacks.BLOW_WIDTH / 2, RADIUS_Y = BossAttacks.BLOW_HEIGHT;
     private static final float FLOOR = 304, CENTRE = 2860, MIDDLE = FLOOR - 14;
     private static final int SEEDS = 40;
 

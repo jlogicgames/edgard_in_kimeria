@@ -7,7 +7,6 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
-import com.jlogicsoftware.kimeria.effects.BeetleFx;
 import com.jlogicsoftware.kimeria.effects.BossFx;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
@@ -24,7 +23,8 @@ import com.jlogicsoftware.kimeria.world.Level;
  * lands.</li>
  * <li><b>Roots:</b> {@value #ROOTS} lance-root columns, {@value #ROOT_SPACING} px apart round the hero's centre at the start;
  * the lethal part is exactly the drawn column.</li>
- * <li><b>Blow:</b> specks are drawn in from the rim of the beetle's dome (D149), then it kills there for one instant.</li>
+ * <li><b>Blow:</b> specks are drawn in from the rim of its dome ({@value #BLOW_WIDTH} x {@value #BLOW_HEIGHT}, D174), then it
+ * kills there for one instant.</li>
  * </ul>
  * No lethal area overlaps the arena's protected spans ({@link BossArena}). Fixed storage: nothing is allocated after the
  * constructor. The clocks advance only in {@link #update}, so pause freezes them. World Y grows downward.
@@ -35,6 +35,11 @@ public final class BossAttacks {
     public static final int ROCKS = 3, ROOTS = 5;
     public static final float ROCK_INTERVAL = .45f, ROCK_SIZE = 16, ROCK_SPENT_SECONDS = .5f;
     public static final float ROOT_SPACING = 32, ROOT_HEIGHT = 48, ROOT_JET_SECONDS = .6f;
+    /**
+     * The blow's dome (#699, D174): a half ellipse this wide and high on the boss's floor line, round its body centre; grown
+     * from the beetle's 80 x 32 (D149) with the treant's wider body, so it still reaches 36 px past the body's side.
+     */
+    public static final float BLOW_WIDTH = 96, BLOW_HEIGHT = 40;
     /** The blow's wind-up specks per second at its start and at its end, as the beetle's. */
     private static final float SPECKS_START = 50, SPECKS_END = 150;
     private static final float HALF = .5f;
@@ -106,7 +111,7 @@ public final class BossAttacks {
      * false, with nothing started, when no part of it can be placed off the protected spans.
      */
     public boolean start(Kind wanted, float heroX, float bossX) {
-        if (wanted == Kind.BLOW && !arena.clear(bossX, BeetleFx.BLAST_WIDTH * HALF)) return false;
+        if (wanted == Kind.BLOW && !arena.clear(bossX, BLOW_WIDTH * HALF)) return false;
         if (wanted == Kind.ROOTS && !anyRootStands(heroX)) return false;
         if (wanted == Kind.ROCKS && Float.isNaN(arena.nearestClear(heroX, ROCK_HALF))) return false;
         clear();
@@ -249,7 +254,20 @@ public final class BossAttacks {
         kind = Kind.NONE;
         level.bossFx().burst(bossX, arena.floor());
         play(BLOW_ACT_SOUND);
-        return Beetle.reaches(heroBody, bossX, arena.floor());
+        return blowReaches(heroBody, bossX, arena.floor());
+    }
+
+    /**
+     * Whether the blow's dome round {@code centreX} on {@code floorY} reaches {@code body}: the half ellipse
+     * {@value #BLOW_WIDTH} px wide and {@value #BLOW_HEIGHT} px high it is seen in; nothing under the floor line, and touching
+     * the edge is not reaching. No allocation.
+     */
+    public static boolean blowReaches(Rectangle body, float centreX, float floorY) {
+        float lowest = Math.min(body.y + body.height, floorY);
+        if (body.y >= lowest) return false;
+        float across = (Math.max(body.x, Math.min(centreX, body.x + body.width)) - centreX) / (BLOW_WIDTH * HALF);
+        float up = (Math.max(body.y, Math.min(floorY, lowest)) - floorY) / BLOW_HEIGHT;
+        return across * across + up * up < 1;
     }
 
     /**
