@@ -5828,8 +5828,9 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   - Resolved by D167 ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704)): a standing jump from a one-way or
     moving platform under a passage lower than about 52 px snapped back to the platform (the 24 px catch-up margin against the
     28 px body).
-  - `forest-1-escalators`: the lever wall can be passed over the running lift, as before D166: 1,679 of 8,640 sampled lift jumps,
-    1,429 with the old body on the old map (#705, [#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715)).
+  - Resolved ([#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715), 2026-12-01): `forest-1-escalators`'
+    lever wall could be passed over the running lift, as before D166 (1,679 of 8,640 sampled lift jumps, 1,429 with the old
+    body on the old map). A root now hangs from the ceiling into the wall's top.
   - Resolved by D180 ([#716](https://github.com/jlogicgames/edgard_in_kimeria/issues/716)): some take-offs over the second pit
     of `forest-entry` could meet Bat 43; the Bat is removed.
   - Resolved by the author's decision "move and speed up" (2026-12-01,
@@ -5881,7 +5882,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
     falling platform in 79 of 1,584 scripted tries, none before the change); `forest-1-escalators`' logs moved 16 px left so
     that the escalator keeps its travel beside the raised last log (a shorter travel made the older skip over the lever wall
     more frequent). Past that wall without the lever, old map to new: logs 7 to 0 of 1,584, lift 2,804 to 2,506 and escalator
-    1,247 to 1,204 of 9,000 ([#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715) stays open).
+    1,247 to 1,204 of 9,000 (closed since by [#715](https://github.com/jlogicgames/edgard_in_kimeria/issues/715)'s hanging root).
   - `forest-1-climb` has **one step**: a second one over a 64 px step would lie at the block's own height.
   - `forest-1-tree` has **three** rotten and three sound branches (five and five before) and its crown at y 64: stacked supports
     need 64 px, and the crown 48 px under the room's top. Its check sweeps 8 subsets of rotten branches (32 before).

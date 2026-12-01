@@ -39,7 +39,8 @@ class InstalledMapTest(unittest.TestCase):
         text = (game.TILES / 'forest-1.tmx').read_text(encoding='utf-8')
         _, rows = game.background_rows(text)
         roots = game.hanging_roots(text)
-        self.assertEqual([(4688 // pm.TILE, 16), (8160 // pm.TILE, 12)], sorted(roots), 'forest-1-lever and forest-1-climb')
+        self.assertEqual([(480 // pm.TILE, 14), (4688 // pm.TILE, 16), (8160 // pm.TILE, 12)], sorted(roots),
+                         'forest-1-escalators, forest-1-lever and forest-1-climb')
         above = [int(v) for v in ET.fromstring(text).find("layer[@name='play-above']/data").text.replace('\n', '').split(',')]
         for c, height in roots:
             with self.subTest(column=c):
