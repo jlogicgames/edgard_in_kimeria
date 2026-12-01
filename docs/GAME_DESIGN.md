@@ -1042,6 +1042,12 @@ Code: `entity/enemy/FlyingBeetle.java`, `Level.surfaceUnder`; tests: `FlyingBeet
 `AllocationBudgetTest.flyingBeetleThroughTheRealLevel`. The gate measures a placed one along its route and at its dive ends, and its
 body wherever it can fall (`check_contrast.py`).
 
+**Summoned by the boss ([D175](DECISIONS.md#d175-the-forest-boss-summons-three-flying-beetles-713-2026-12-01-amends-d157-d145-d146),
+[#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)).** In `forest-boss` three of them have no authored line:
+they fly in from under the ceiling, pass in front of one-way platforms, hear the hero anywhere, hover 56 px over the surface
+under him, never lose interest and dive one at a time. Notice, wind-up, dive, burst, body and weapons are this card's.
+The full rules: [BOSS.md](BOSS.md), "Beetle summon".
+
 **Placement (built, [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)).** `forest-roost`, forest-2's fifth room,
 between `forest-glade` and `forest-canopy`, among known beats as the wolf's room was: a thorn root, the beetle, a falling stone.
 A one-way ledge stands across the beetle's line: it flies over it and sinks behind it (D146). The first meeting's pocket is

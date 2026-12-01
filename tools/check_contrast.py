@@ -545,6 +545,14 @@ def spider_parts(root, x, y, text):
 # The flying beetle (#330, D145), as FlyingBeetle draws it: along its flight line, and where its dives end, on the floor
 # within its commit reach past either end of the line.
 FLYING_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/FlyingBeetle.java'
+BOSS_ARENA_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/BossArena.java'
+BOSS_LIFT_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/BossLift.java'
+BOSS_SUMMON_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/BossSummon.java'
+BOSS_FEET_BELOW_MARKER = 32  # Level.BOSS_FEET_BELOW_MARKER
+HERO_FRAME_WIDTH = 48  # the Player's frame
+HERO_BODY_WIDTH = 14  # its body box
+PORTAL_WIDTH = 24  # Level.VICTORY_PORTAL_WIDTH
+PORTAL_MARGIN = 16  # Level.VICTORY_PORTAL_MARGIN
 FLYING_FRAME = (40, 32)
 FLYING_STEP = 16        # px between measured positions
 
@@ -581,6 +589,41 @@ def flying_beetle_parts(root, x, y, props):
         floor = drop(boxes, left + middle, left + middle + 1, route(min(max(left, low), high)))
         if floor is not None and floor <= deepest:
             yield 'FlyingBeetle', left, floor - fh, fw, fh
+
+
+def summoned_beetle_parts(root, y):
+    """(key, left, top, w, h) of the boss's summoned beetles (#713, D175) where they hang: over the arena floor from wall to
+    wall and over each lifted platform, at rest and raised, wherever a hero on it draws them, and at the three places they come
+    out of. As for a placed beetle (its route and its dive ends), the flight between those places is not measured."""
+    fw, fh = FLYING_FRAME
+    floor = y + BOSS_FEET_BELOW_MARKER
+    boss = next(o for o in root.iter('object') if o.get('type') == 'Boss')
+    room_x, _, room_w, _ = room_of(root, float(boss.get('x')), float(boss.get('y')))
+    middle = java_number(FLYING_JAVA, 'BODY_X') + java_number(FLYING_JAVA, 'BODY_WIDTH') / 2
+    bottom = java_number(FLYING_JAVA, 'BODY_Y') + java_number(FLYING_JAVA, 'BODY_HEIGHT')
+    height = java_number(FLYING_JAVA, 'SUMMON_HEIGHT')
+    rise = java_number(BOSS_LIFT_JAVA, 'RISE_PX')
+    beside = java_number(BOSS_SUMMON_JAVA, 'HOVER_SPACING') + HERO_BODY_WIDTH / 2
+    lifts = [(float(o.get('x')), float(o.get('y')) + float(g.get('offsety', '0')), float(o.get('width')))
+             for g in root.findall('objectgroup') for o in g.findall('object') if o.get('type') == 'BossLift']
+    # (surface, leftmost and rightmost frame left over it)
+    spans = [(floor, room_x, room_x + room_w - fw)]
+    for x, rest, width in lifts:
+        spans.extend((surface, x - beside - middle, x + width + beside - middle) for surface in (rest, rest - rise))
+    for surface, low, high in spans:
+        for left in _steps_every(max(low, room_x), min(high, room_x + room_w - fw), FLYING_STEP):
+            yield 'FlyingBeetle', left, surface - height - bottom, fw, fh
+    ceiling = max(float(c.get('y')) + float(c.get('height')) for c in root.find("objectgroup[@name='Collisions']")
+                  if room_x <= float(c.get('x')) < room_x + room_w
+                  and float(c.get('y')) + float(c.get('height')) < min(rest for _, rest, _ in lifts) - rise)
+    top = ceiling + java_number(BOSS_ARENA_JAVA, 'ENTRY_BELOW_CEILING') - java_number(FLYING_JAVA, 'BODY_Y')
+    start = next(o for o in root.iter('object') if o.get('type') == 'RoomStart'
+                 and room_x <= float(o.get('x')) < room_x + room_w)
+    # BossArena.middle: between the hero's spawn frame at the entrance and the exit portal's place (Level.bossArena).
+    clear_middle = (float(start.get('x')) + HERO_FRAME_WIDTH + room_x + room_w - PORTAL_WIDTH - PORTAL_MARGIN) / 2
+    spacing = java_number(BOSS_ARENA_JAVA, 'ENTRY_SPACING')
+    for step in (-spacing, 0, spacing):
+        yield 'FlyingBeetle', clear_middle + step - middle, top, fw, fh
 
 
 # The mosquito swarm (#645, D151), as MosquitoSwarm draws it gathered: its mosquitoes at their home places, along its line.
@@ -1073,6 +1116,9 @@ def placements(errors, roots=None):
                     for part in flying_beetle_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y, props):
                         yield (name, *part)
                     continue
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Boss':
+                    for part in summoned_beetle_parts(root, float(obj.get('y')) + offset_y):
+                        yield (name, *part)
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Wolf':
                     polyline = obj.find('polyline')
                     for part in wolf_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, props,

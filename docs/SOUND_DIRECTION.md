@@ -60,6 +60,8 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `boss_sweep.wav` | synth, swept noise + leaves + creak (#447, #699) | 0.30 s | -6.2 / -18.0 | the boss's normal sweep starts its active frame, hit or miss (`Boss`) | the axe version accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)); the branch version (D174) waits for the author's audition ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)) |
 | `boss_sweep_counter.wav` | synth, swept noise + leaves + creak + thud (#447, #699) | 0.40 s | -5.5 / -18.0 | the boss's counter sweep starts, hit or miss; accepted as its own sound, apart from `boss_sweep` | the axe version accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)); the branch version (D174) waits for the author's audition ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)) |
 | `boss_lift_call.wav` | synth, voice (#699) | 0.60 s | -4.3 / -18.0 | the boss rears up to lift its platforms (`Boss`, D174) | waits for the author's audition ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)) |
+| `boss_summon_call.wav` | synth, voice (#713) | 0.50 s | -12.7 / -18.0 | the boss calls its flying beetles (`BossSummon`, D175) | waits for the author's audition ([#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)) |
+| `boss_summon_arrive.wav` | synth, voice (#713) | 0.23 s | -13.1 / -19.4 | the three summoned beetles come out of the air, once for all three (`BossSummon`) | waits for the author's audition ([#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)) |
 | `boss_call.wav` | synth, voice (#625) | 0.60 s | -8.1 / -18.0 | the boss calls its falling rocks (`BossAttacks`) | accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)) |
 | `boss_blow_charge.wav`, `boss_blow_charge_long.wav` | synth, voice + hiss (#625) | 0.45 / 0.90 s | -3.9 / -19.4, -4.4 / -19.4 | the boss winds up its blow, the long one with the assist (`BossAttacks`) | the long one is the 0.90 s sound accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)); the 0.45 s one accepted 2026-11-30 (D172) |
 | `boss_blow.wav` | synth, swept noise + thud (#625) | 0.45 s | -3.7 / -17.0 | the boss's blow goes off, hit or miss (`BossAttacks`) | accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)) |
@@ -513,6 +515,10 @@ land with `stone_impact` (look-alikes share a sound, D93). All sit inside the vo
 - `boss_lift_call` (0.60 s, seed 7908, #699, D174): the treant heaving its platforms up, a deep strained groan /o/ -> /a/,
   52 -> 80 Hz, full roughness, exactly the lift's warning. The platforms' move itself is the wall door's `wall_rumble` and
   `grit_fall` (look-alikes share a sound, D93).
+
+- `boss_summon_call` (0.50 s, seed 7909, #713, D175): a hollow groan climbing 90 -> 260 Hz from /u/ to /i/ that starts to
+  flutter like wings, exactly the summon's warning.
+- `boss_summon_arrive` (0.23 s, seeds 7910-7912): three short high chirrs 0.07 s apart, the flying beetle's own voice.
 
 **Audition** ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)): the author accepted them on 2026-11-28, after a check in the running game (the charge at its former lengths). Where they play:
 `forest-boss` in `forest-2`, stand far for the call, close for the blow. Constants: `BOSS_CALL_*`, `BOSS_CHARGE_*`,

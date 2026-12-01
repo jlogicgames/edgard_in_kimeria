@@ -710,8 +710,36 @@ public class Level implements WorldObject {
     private BossArena bossArena(TiledObject o, int owner) {
         RoomLayout.Room room = roomLayout.rooms.get(owner);
         Rectangle bounds = room.bounds();
-        return BossArena.of(bounds, o.y + BOSS_FEET_BELOW_MARKER, room.entrance().x, player.size.x,
+        BossArena arena = BossArena.of(bounds, o.y + BOSS_FEET_BELOW_MARKER, room.entrance().x, player.size.x,
             victoryPortalX(bounds), VICTORY_PORTAL_WIDTH, map.layer("Collisions"));
+        arena.seenFrom(FallingTrapLayout.floorCameraTop(bounds, game.logicalResolution().y));
+        return arena;
+    }
+
+    /** The boss's arena (D157) and the places its beetles come out of (D175), checked at load. */
+    private void validateBoss(TiledObject o, int owner) {
+        BossArena arena = bossArena(o, owner);
+        Rectangle room = roomLayout.rooms.get(owner).bounds();
+        List<Rectangle> blockers = monsterFloors(), platforms = new ArrayList<>();
+        for (TiledObject c : map.layer("Collisions"))
+            if ("Platform".equals(c.type) && room.contains(c.x, c.y)) platforms.add(new Rectangle(c.x, c.y, c.width, c.height));
+        for (TiledObject lift : map.layer("SpawnPoints"))
+            if ("BossLift".equals(lift.type) && roomLayout.owner(lift) == owner) {
+                // The lift's whole travel blocks a place, and it is highest when raised.
+                blockers.add(new Rectangle(lift.x, lift.y - BossLift.RISE_PX, lift.width, lift.height + BossLift.RISE_PX));
+                platforms.add(new Rectangle(lift.x, lift.y - BossLift.RISE_PX, lift.width, lift.height));
+            }
+        String problem = arena.entryProblem(room, blockers, platforms);
+        if (problem != null) throw new IllegalArgumentException(o.type + " " + describe(o) + " " + problem);
+    }
+
+    /**
+     * Puts a summoned beetle into the room just before its boss, so a sword or a fireball that reaches both meets it first
+     * (D175). Called outside every pass over {@link #objects}; the instance is reused, so a stale entry goes first.
+     */
+    public void addSummoned(FlyingBeetle beetle, Boss owner) {
+        objects.remove(beetle);
+        objects.add(objects.indexOf(owner), beetle);
     }
 
     private static float victoryPortalX(Rectangle room) { return room.x + room.width - VICTORY_PORTAL_WIDTH - VICTORY_PORTAL_MARGIN; }
@@ -866,7 +894,7 @@ public class Level implements WorldObject {
             if ("EmberFissure".equals(o.type) || "LanceRoot".equals(o.type)) checkedFissures.put(o.id, fissureFor(o, owner)); // D91, D129: every room, at load.
             if ("LegHold".equals(o.type)) legHoldFor(o, owner); // D128: every room, at load.
             if ("Beetle".equals(o.type)) validateBeetle(o, owner); // D100: every room, at load.
-            if ("Boss".equals(o.type)) bossArena(o, owner); // D157: every room, at load.
+            if ("Boss".equals(o.type)) validateBoss(o, owner); // D157, D175: every room, at load.
             if ("Spider".equals(o.type)) validateSpider(o, owner); // D102: every room, at load.
             if ("Snail".equals(o.type)) validateSnail(o, owner); // D106: every room, at load.
             if ("Wolf".equals(o.type)) validateWolf(o, owner); // D115: every room, at load.

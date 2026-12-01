@@ -299,9 +299,9 @@ Either way the orange counter tint stays over the whole sprite and is checked ag
 | Roots | 2 | pack jump frame 12 (low, arm twigs spread), then the same with the arm twigs pushed 3 px into the soil |
 | Blow | 3 | idle with the core flaring one, two and three steps up to white, the eyes white on the last |
 | Lift | 6 | pack jump frames 4-9: reared up with the arm twigs raised, through the wind-up and while the platforms rise |
-| Summon (for #713) | 3, own row | the row is reserved empty here; #713 draws it after this lands (branches rising, raised, the core flaring; from the pack's hit frame 2 or an antler shake, untinted) |
+| Summon (#713, D175) | 3, own row (9) | derived from the idle frame: branches rising, raised, the core flaring pale |
 
-50 drawn frames on a sheet of 8 columns and 10 rows, 768 x 960 (the tenth row empty for #713). Lit from above only (D168's rule for the hero): the antlers and arm twigs are one pixel thick, so a three-sided moon rim would paint them pale from end to end. The sweep and the counter never share frames;
+53 drawn frames on a sheet of 8 columns and 10 rows, 768 x 960 (the tenth row is #713's summon). Lit from above only (D168's rule for the hero): the antlers and arm twigs are one pixel thick, so a three-sided moon rim would paint them pale from end to end. The sweep and the counter never share frames;
 the low sweep is still jumped over and the tall crescent is not, which keeps their answers apart (jump over the sweep, back
 off from the counter).
 
@@ -385,13 +385,13 @@ The author's check in the running game (desktop and web: the size, every
 attack's animation, the lift seen and heard, the fight harder but fair) and the audition of the three re-voiced and new
 sounds, tracked on [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699).
 
-## Beetle summon (#713, card approved)
+## Beetle summon (#713, built)
 
-**Status — 2026-12-01:** the card was approved by the author; not built yet
-([#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)): the code comes after #699 is merged.
-It builds on the treant and the platform lift of [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699): the
-boss pose, its place in the choice beside the lift and the heights near the raised platforms are fixed once that card is.
-The decision will be D175.
+**Status — 2026-12-01:** the card was approved by the author and built the same day, after #699 was merged
+([D175](DECISIONS.md#d175-the-forest-boss-summons-three-flying-beetles-713-2026-12-01-amends-d157-d145-d146),
+[#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)). Checked by automated tests. Still open on
+[#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713): the check in the running game (desktop and web), the
+audition of the two sounds and the author's acceptance of the summon frames.
 
 The boss calls three flying beetles (D145) that hunt the hero and dive at the spot where the hero stands, one at a time.
 The hero has met the beetle in `forest-roost`: the answer is the same, get clear of the drawn line.
@@ -401,7 +401,7 @@ The hero has met the beetle in `forest-roost`: the answer is the same, get clear
 | Item | Value |
 | --- | --- |
 | Beetles per summon | 3, which is also the cap; fixed storage, built at level load |
-| When (D7) | every **third** ready special is the summon, wherever the hero stands; the two before it are chosen by place as today. No chance. The platform lift is not counted: [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)'s card proposes its own clock for it, the lift going first when both are due and the summon staying due (that card is not approved) |
+| When (D7) | every **third** ready special is the summon, wherever the hero stands; the two before it are chosen by place as today. No chance. The platform lift is not counted: it runs on its own clock (D174), goes first when both are due, and the summon stays due |
 | Next summon | the special clock stands still while a summoned beetle is alive, so no special and no new summon starts until all three are gone; it then runs its 3 s from zero |
 
 With a special ready every 3 s, the first summon comes after about 10 to 12 s of fighting. The elixir fight (two swings)
@@ -409,24 +409,26 @@ normally ends before it.
 
 ### Wind-up
 
-- A new `TrapWarnings.BOSS_SUMMON_WARNING_SECONDS`: **0.5 s**, 1.0 s with the assist, sampled once.
-- The boss stands, raises its branches and its core flares (three frames on a sheet row #699's card reserves, drawn in #713 after the treant lands). Heard: its own rising
+- `TrapWarnings.BOSS_SUMMON_WARNING_SECONDS`: **0.5 s**, 1.0 s with the assist, sampled once.
+- The boss stands, raises its branches and its core flares (three frames, sheet row 9: derived from the idle frame in `boss.grid`, the arm twigs swung up, the head and antlers
+  reared, then the core and eyes pale). Heard: `boss_summon_call`, its own rising
   call. Seen: specks gather at the places the beetles will come out of.
 - Poise through the whole wind-up, as every special: one hit lands without interrupting it, and a lethal hit cancels it.
-- After the wind-up the beetles come out, the boss has the ordinary 0.3 s recovery and goes back to walking and sweeping.
+- After the wind-up the beetles come out (after that frame's sword hit; later by the moment it takes the hero to leave a
+  place he is in), the boss has the ordinary 0.3 s recovery and goes back to walking and sweeping.
 
 ### Entry, flight and behaviour
 
 - **Entry (D103):** three fixed places high in the arena (left of centre, centre, right of centre, under the ceiling and
   above the platforms at their highest), worked out by `BossArena` from the room and checked at load: inside the room and
   the view, clear of solids and platforms, off the protected spans. A beetle never appears on the hero. Each arrival has
-  a burst of specks and its own sound, one per summon.
-- **Flight:** each flies from its place, at the chase speed (70 px/s) or faster on the way in, to a point whose body
-  bottom is **56 px** over the surface under the hero: above the standing hero and the standing sword (46 px), within a
+  a burst of specks, and the summon one sound (`boss_summon_arrive`).
+- **Flight:** each flies from its place at 160 px/s to a point whose body bottom is **56 px** over the surface under the
+  hero, the three 32 px apart (left, over him, right), and then follows at the chase speed (70 px/s): above the standing hero and the standing sword (46 px), within a
   jumping shot, and within the met beetle's 64 px dive. It passes in front of one-way platforms (D175 amends D146 for
   summoned beetles only).
 - **Same as the met beetle:** the 0.5 s notice in body language (on arriving), the commit within 48 px with a clear
-  straight line (a platform overhead stops it: shelter), the locked spot, the 0.4 s wind-up (0.8 s assisted), the 0.25 s
+  straight line (a platform anywhere over the hero's head stops it: shelter), the locked spot, the 0.4 s wind-up (0.8 s assisted), the 0.25 s
   dive, the burst and its shape, harmless contact, the sword and stomp bursting it, the quiet kills.
 - **Different:** it hears the hero anywhere in the arena and never loses interest, so every one ends in a dive, a sword
   burst or a quiet kill.
@@ -465,6 +467,14 @@ sleeping boss and no beetles.
 | Hero dies | a dive under way finishes and is seen, harmless; the others hover and commit no more |
 | Retry | the room is rebuilt: no beetles, no bodies, the cycle starts again |
 | Boss defeated | every live beetle drops out of the air in a puff and is gone, no burst; lying bodies stay |
+
+### Code, tests and measured times
+
+`Boss` chooses and holds the summon (`State.SUMMON`); `BossSummon` owns the three beetles (made with the boss, reused) and
+the fairness rules; `FlyingBeetle` gains the summoned mode (`ARRIVE`, the hover); `BossArena` holds the three places and
+their load check. Tests: `BossSummonTest`, `BossFightRouteTest` (the sword fight meets the summon and takes **29.32 s**),
+`AllocationBudgetTest.bossSummonThroughTheRealLevel` (0.1 to 2.9 B/frame in 3 runs, ceiling 8). `check_contrast.py`
+measures the summoned beetles where they hang and where they come out (D175).
 
 ## Retry, elixir and completion
 

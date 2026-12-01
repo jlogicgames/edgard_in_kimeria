@@ -6398,6 +6398,49 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
   (it loses the pack's look); the lift as one more slot of the special cycle.
 - **Tracked in:** [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699)
 
+## D175. The forest boss summons three flying beetles ([#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713), 2026-12-01, amends D157, D145, D146)
+
+- **Status:** The card (docs/BOSS.md, "Beetle summon") was approved by the author on 2026-12-01 and built the same day, after
+  D174 was merged. Checked by automated tests. Still open: the check in the running game (desktop and web), the audition of
+  the two sounds and the author's acceptance of the summon frames
+  ([#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)).
+- **Decision (the author, 2026-12-01):** the summon is every **third** ready special, whatever the hero's place; **three**
+  beetles; they come out of the air **under the ceiling**; **one threat at a time**: a beetle dives only while the boss walks,
+  stands or recovers, and the boss starts no sweep during a dive.
+- **As built:**
+  - **Choice (amends D157).** After two specials chosen by place the next ready one is the summon. The platform lift is not
+    counted and goes first when both are due. No special, the lift included, starts while a summoned beetle is alive, and
+    the special clock stands still; it then runs its 3 s from zero.
+  - **Wind-up** `TrapWarnings.BOSS_SUMMON_WARNING_SECONDS` 0.5 s (1.0 assisted), poised: three drawn frames (sheet row 9),
+    `boss_summon_call`, specks gathering at the three places. The beetles come out after the sword of that frame, so a
+    lethal hit cancels them, and wait while the hero is in one of the places.
+  - **Beetles:** `FlyingBeetle` with a `BossSummon` owner, made with the boss and reused: nothing is allocated in play. They
+    fly in at 160 px/s, give the met beetle's notice, then hover with the body's bottom 56 px over the surface under the hero,
+    32 px apart (left, over him, right), following at 70 px/s; they hear him anywhere and never lose interest.
+  - **They pass in front of one-way platforms (amends D145 and D146 for summoned beetles only);** a platform anywhere over
+    the hero's head is shelter, and the dive line stays stopped by anything solid, one-way or moving.
+  - **Fairness:** one dive at a time, 1.0 s after the last burst or kill; no commit when the burst anywhere along the line
+    would reach the entrance or exit span (D59).
+  - **Weapons** act as on the met beetle. The beetle stands before the boss in the room's objects, so a swing that reaches
+    both bursts it (the hero dies, the boss takes no hit) and a fireball is spent on it.
+  - **Ends:** after a death a dive under way finishes harmless; a retry has none; the boss's defeat drops the live ones in a
+    puff; a body still lying crumbles at the next summon.
+  - **Load check** (`BossArena.entryProblem`): each place inside the room and the view, clear of solids, platforms and the
+    lifts' travel, above every platform, off the protected spans.
+- **Contrast (the author, 2026-12-01):** `check_contrast.py` measures a summoned beetle where it hangs (over the floor and
+  over each platform, at rest and raised, wherever a hero there draws it) and at its three entry places; the flight between
+  them is not measured, as for a placed beetle's flight into its dive ends. All of them pass. After D176 took the rim off the
+  monsters' sides, a sweep of the whole arena width at every hover height found 0.272 and 0.279 (limit 0.28) against the
+  moon, 16 to 72 px right of the farthest place a beetle hangs at that height: it can only pass there for a moment, flying to
+  a hero who jumps on to a raised high platform from the right. Rejected: changing the flight to avoid the spot, and
+  brightening the beetle.
+- **Changed tests:** `BossFightRouteTest`'s sword time 30.48 to **29.32 s** (the third special is now the summon; elixir
+  3.65 s and fireballs 10.55 s unchanged). `AllocationBudgetTest`: the specials' scenario holds the summon counter at zero,
+  the met beetle's skips the new `ARRIVE` state, and the summon has its own scenario. No tolerance was widened.
+- **Rejected:** beetles that dive together (no safe answer on the floor); entry from the walls (the protected spans lie
+  there); beetles that must be killed (the sword cannot reach them).
+- **Tracked in:** [#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713)
+
 ## D176. Monsters take the moon rim on top edges only (2026-12-01, amends D92, D101, D117)
 
 - **Status:** Accepted (author, 2026-12-01, from screenshots of the red mob, the bat and the yellow mob): "the moon rim is all

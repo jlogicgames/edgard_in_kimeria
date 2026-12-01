@@ -39,12 +39,15 @@ import java.util.Map;
  * <p>World Y grows downward: the body's bottom edge is the larger y, and a dive adds to y.
  */
 public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBody, Remains {
-    /** {@code DIVE}: diving along the drawn line; {@code DEAD}: killed, the body falling or lying (D101); {@code BURN}: it burns. */
-    public enum State { PATROL, NOTICE, CHASE, WINDUP, DIVE, DEAD, BURN }
+    /**
+     * {@code ARRIVE}: a summoned one flying in (D175); {@code DIVE}: diving along the drawn line; {@code DEAD}: killed, the body
+     * falling or lying (D101); {@code BURN}: it burns.
+     */
+    public enum State { PATROL, ARRIVE, NOTICE, CHASE, WINDUP, DIVE, DEAD, BURN }
 
     public static final float FRAME_WIDTH = 40, FRAME_HEIGHT = 32;
     /** The body hitbox in the 40x32 frame: thorax, belly, head and legs (x 10..31, y 17..31); wings, covers and antennae lie outside it (D10). */
-    private static final float BODY_X = 10, BODY_Y = 17, BODY_WIDTH = 22, BODY_HEIGHT = 15;
+    static final float BODY_X = 10, BODY_Y = 17, BODY_WIDTH = 22, BODY_HEIGHT = 15;
     /** Left and right: the mirror spans twice the pivot, a reach counts on both sides, the shake alternates. */
     private static final int SIDES = 2;
     private static final float HALF = .5f;
@@ -79,6 +82,13 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
      */
     public static final float CLIMB_HEIGHT = 48, MAX_CLIMB = 96;
     private static final Rectangle[] NOTHING = new Rectangle[0];
+    /**
+     * A summoned one (D175): it hovers with its body's bottom this far over the surface under the hero (over his head and his
+     * standing sword, within a jumping shot and within {@link #MAX_HEIGHT} of its dive), and flies in this fast.
+     */
+    public static final float SUMMON_HEIGHT = 56, ARRIVE_SPEED = 160;
+    /** It has arrived within this many px of its hover point. */
+    private static final float ARRIVED_WITHIN = 1;
     /**
      * The line to the target is tested in steps this long: the dive with a square this wide, the commit with a wider one that
      * covers every square the dive can test, so a committed dive never stops short on a corner.
@@ -169,6 +179,79 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
     }
 
     public void setLevel(Level level) { this.level = level; }
+
+    /** The boss's summon this one belongs to (#713, D175), and how far beside the hero it hovers; null for a placed beetle. */
+    private BossSummon summon;
+    private float hoverOffset, hoverX, hoverY;
+    /** A summoned one is in play from its release until it is gone; its storage waits otherwise. */
+    private boolean released;
+
+    void join(BossSummon owner, float offset) {
+        summon = owner;
+        hoverOffset = offset;
+    }
+
+    public boolean isSummoned() { return summon != null; }
+    /** A summoned beetle in play and alive: not a body, not burning, not gone. */
+    public boolean isLiveSummon() { return released && !isRemoved() && current != State.DEAD && current != State.BURN; }
+
+    /**
+     * Comes out of its entry place, its middle at ({@code centreX}, {@code centreY}), as new, and flies to its hover point by
+     * the hero as he stands now.
+     */
+    void arrive(float centreX, float centreY) {
+        released = true;
+        removed = pendingRemoval = false;
+        position.set(centreX - BODY_X - BODY_WIDTH * HALF, centreY - BODY_Y - BODY_HEIGHT * HALF);
+        velocity.setZero();
+        setOnGround(false);
+        currentEscalator = null;
+        swing.reset();
+        deadClock = 0;
+        poofDone = heroNear = moverNear = false;
+        enter(State.ARRIVE);
+        aimHover();
+        facingRight = hoverX > position.x;
+    }
+
+    /** The boss is beaten: a live summoned one drops out of the air in a puff and is gone, without a burst. */
+    void vanish() {
+        if (!isLiveSummon()) return;
+        poof();
+        if (game.playSounds()) game.playSound(Beetle.DEATH_SOUND);
+        pendingRemoval = true;
+        removeFromParent();
+    }
+
+    /**
+     * Where a summoned one wants to be, as {@code position}: its body's bottom {@link #SUMMON_HEIGHT} over the surface under the
+     * hero (the arena floor over nothing), beside his middle by its own offset and between the walls.
+     */
+    private void aimHover() {
+        Rectangle hero = player.hitboxBoundsInto(heroScratch);
+        float heroX = hero.x + hero.width * HALF, heroFeet = hero.y + hero.height;
+        float surface = level.surfaceUnder(heroX, heroFeet - STANDING_TOLERANCE, summon.floor());
+        if (Float.isNaN(surface)) surface = summon.floor();
+        hoverX = summon.withinWalls(heroX + hoverOffset, BODY_WIDTH * HALF) - BODY_X - BODY_WIDTH * HALF;
+        hoverY = surface - SUMMON_HEIGHT - BODY_Y - BODY_HEIGHT;
+    }
+
+    /** One step toward the hover point at {@code speed} on each axis; it passes in front of one-way platforms (D175). */
+    private void flyToHover(float dt, float speed) {
+        float stepX = MathUtils.clamp(hoverX - position.x, -speed * dt, speed * dt);
+        if (dt > 0) velocity.x = stepX / dt;
+        position.x += stepX;
+        position.y += MathUtils.clamp(hoverY - position.y, -speed * dt, speed * dt);
+    }
+
+    private void flyIn(float dt) {
+        beatWings(dt, CHASE_BEAT_SECONDS);
+        flyToHover(dt, ARRIVE_SPEED);
+        if (Math.abs(hoverX - position.x) > ARRIVED_WITHIN || Math.abs(hoverY - position.y) > ARRIVED_WITHIN) return;
+        facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
+        enter(State.NOTICE);
+        if (game.playSounds()) game.playSound(NOTICE_SOUND);
+    }
 
     /** Picks what it will fly over out of the room's static solids and one-way platforms, and takes its place on that route. */
     public void flyOver(List<Rectangle> floors) {
@@ -310,6 +393,7 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
         stateClock += dt;
         velocity.x = 0;
         switch (current) {
+            case ARRIVE -> flyIn(dt);
             case PATROL -> patrol(dt);
             case NOTICE -> notice();
             case CHASE -> chase(dt);
@@ -347,7 +431,18 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
         if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
     }
 
+    /** A summoned one hears the hero anywhere in the arena and never loses interest; after his death it only hovers. */
+    private void hunt(float dt) {
+        beatWings(dt, CHASE_BEAT_SECONDS);
+        if (!heroPresent() || !player.canFight()) return;
+        facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
+        if (tryCommit()) return;
+        aimHover();
+        flyToHover(dt, CHASE_SPEED);
+    }
+
     private void chase(float dt) {
+        if (summon != null) { hunt(dt); return; }
         if (!heroPresent() || lostHero(dt)) { enter(State.PATROL); return; }
         facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
         if (tryCommit()) return;
@@ -395,8 +490,12 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
         float heroX = hero.x + hero.width * HALF, heroFeet = hero.y + hero.height;
         float cx = centreX(), cy = centreY(), bottom = floorY();
         if (Math.abs(heroX - cx) > COMMIT_REACH) return false;
-        float surface = level.surfaceUnder(heroX, heroFeet - STANDING_TOLERANCE, bottomAt(spawnY) + MAX_HEIGHT);
+        // A summoned one has no level line: its dive goes down at most as far from where it hangs.
+        float line = summon != null ? bottom : bottomAt(spawnY);
+        float surface = level.surfaceUnder(heroX, heroFeet - STANDING_TOLERANCE, line + MAX_HEIGHT);
         if (Float.isNaN(surface) || surface < bottom) return false;
+        if (summon != null && (summon.sheltered(heroX, hero.y)
+            || !summon.mayCommit(this, cx, heroX, BeetleFx.BLAST_WIDTH * HALF))) return false;
         float endY = surface - BeetleFx.BODY_CENTRE_ABOVE_FLOOR;
         if (clearShare(cx, cy, heroX, endY, COMMIT_PROBE) < 1) return false;
         enter(State.WINDUP);
@@ -464,7 +563,9 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
     private void burst(boolean heroOnIt) {
         if (isDefeated()) return;
         float cx = centreX(), cy = centreY(), floor = burstFloor(cx, cy);
-        if (player != null && (heroOnIt || reaches(player.hitboxBoundsInto(heroScratch), cx, cy, floor))) player.collidedWithActor(false);
+        if (summon != null) summon.quietFromNow();
+        // A summoned one finishing its dive after the hero fell is seen and harmless (D175).
+        if (player != null && (summon == null || player.canFight()) && (heroOnIt || reaches(player.hitboxBoundsInto(heroScratch), cx, cy, floor))) player.collidedWithActor(false);
         if (level != null) level.beetleFx().burstAt(cx, cy, floor);
         if (game.playSounds()) game.playSound(Beetle.POP_SOUND);
         if (level != null) level.shakeAfterBlast(ScreenShake.BURST_AMPLITUDE_PX, ScreenShake.BURST_SECONDS);
@@ -495,6 +596,7 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
 
     /** Killed quietly: it turns over and falls, to lie as a body (D101); the poof follows a moment later ({@link #POOF_DELAY}). */
     private void die() {
+        if (summon != null) summon.quietFromNow();
         clearSides();
         enter(State.DEAD);
         pendingRemoval = true;
@@ -631,7 +733,7 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
     /** The frame index drawn now. */
     int frameIndex() {
         return switch (current) {
-            case PATROL, CHASE -> WINGBEAT[beat];
+            case PATROL, ARRIVE, CHASE -> WINGBEAT[beat];
             case NOTICE -> NOTICE_FRAMES[noticeStep];
             case WINDUP -> warningTotal - stateClock <= WHITE_SECONDS ? WHITE : brightFrame ? BRIGHT : BRACE;
             case DIVE -> DIVE_FRAME;
@@ -645,7 +747,7 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
     /** How far the drawn sprite sits below its place: the claps of the notice, the bob of the wingbeat. */
     private float drawnDrop(int index) {
         if (index == CLAP) return CLAP_DROP;
-        return index == FLY1 && (current == State.PATROL || current == State.CHASE) ? BOB_PX : 0;
+        return index == FLY1 && (current == State.PATROL || current == State.ARRIVE || current == State.CHASE) ? BOB_PX : 0;
     }
 
     /** How far the body has faded from the active {@code dead} frame into the body sheet: 0 at the kill, 1 once settled. */
@@ -657,6 +759,11 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
     @Override
     public void render(Batch batch) {
         if (current == State.DEAD || current == State.BURN) { renderBody(batch); return; }
+        if (summon == null) draw(batch); // a live summoned one is drawn by its boss, in front of the treant
+    }
+
+    /** The live monster. */
+    void draw(Batch batch) {
         int index = frameIndex();
         float dx = current == State.WINDUP ? ((int) (stateClock / SHAKE_STEP) % SIDES == 0 ? SHAKE_PX : -SHAKE_PX) : 0;
         TextureRegion frame = frames[index];
