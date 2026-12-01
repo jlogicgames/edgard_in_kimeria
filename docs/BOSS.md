@@ -35,7 +35,7 @@ Boss.png is 768 × 960: eight 96 × 96 frames per row, indexed from zero below.
 | 6 | The glow going out, the husk standing (6) | Death, 0.133 s/frame |
 | 7 | Rocks: two stamps (0–1); roots: the arm twigs into the soil (2–3); blow: the core flaring to white (4–6) | The specials |
 | 8 | Rearing up, the arm twigs raised (6) | The platform lift |
-| 9 | Empty, kept for #713's summon (three frames) | Never sampled yet |
+| 9 | Summon: the branches rising, raised, the core flaring pale (3) | The beetle summon's wind-up (D175) |
 
 Wake switches throne → walk; that is the boss's whole notice, with no separate beat
 ([D173](DECISIONS.md#d173-walking-monsters-are-their-own-warning-the-forest-mobs-walk-their-ground-and-notice-the-hero-240-2026-11-30-amends-d58-d100)). After the recoil/white reaction and the existing bounce cue,
