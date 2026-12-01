@@ -201,6 +201,9 @@ public class GamepadInput {
         return pauseEdge;
     }
 
+    /** The B button as it is now held, in both hand modes: {@link SystemBack} drops a system Back that is this button. */
+    public boolean backHeld() { return prevBack; }
+
     public boolean upHeld() { return gameplayUp; }
     public boolean downHeld() { return gameplayDown; }
     public boolean actionHeld() { return actionHeld; }

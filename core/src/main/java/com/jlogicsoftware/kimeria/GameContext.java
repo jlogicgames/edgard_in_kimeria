@@ -104,6 +104,9 @@ public interface GameContext {
 
     void togglePause();
 
+    /** True on the frame Android's system Back goes down (D178); it acts as Esc. A context without that button never reports it. */
+    default boolean systemBackPressed() { return false; }
+
     void setNormalTime();
 
     /** Sets the world's time scale (1 = normal); the death slow-motion uses it. */

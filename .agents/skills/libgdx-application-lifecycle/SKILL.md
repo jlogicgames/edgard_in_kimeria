@@ -7,7 +7,7 @@ description: Use when writing a libGDX ApplicationListener or ApplicationAdapter
 
 Reference for ApplicationListener, ApplicationAdapter, lifecycle method order, frame-independent updates, resource disposal, and platform-specific pause/resume behavior.
 
-> **Project note (local edit).** libGDX 1.14.2; targets are desktop (LWJGL3) and web (TeaVM). The Android and iOS columns and paragraphs below do not apply: no native mobile version will be made (D61). The TeaVM backend's `pause()`/`resume()`/`dispose()` behaviour is not described by this skill and was not verified; check the gdx-teavm sources before relying on it. `KimeriaGame extends ApplicationAdapter`; its game-level pause is named `togglePause()` on purpose, because `pause()` is the lifecycle callback fired on minimise. Textures, sounds and fonts are owned and disposed by `Assets`.
+> **Project note (local edit).** libGDX 1.14.2; targets are desktop (LWJGL3), web (TeaVM) and an Android app (D178). The iOS column and paragraphs below do not apply (D61). On Android the app also calls `pause()`/`resume()` on window focus changes, handles every configuration change itself and keeps `Pixmap` textures managed. The TeaVM backend's `pause()`/`resume()`/`dispose()` behaviour is not described by this skill and was not verified; check the gdx-teavm sources before relying on it. `KimeriaGame extends ApplicationAdapter`; its game-level pause is named `togglePause()` on purpose, because `pause()` is the lifecycle callback fired on minimise. Textures, sounds and fonts are owned and disposed by `Assets`.
 
 ## ApplicationListener Interface
 

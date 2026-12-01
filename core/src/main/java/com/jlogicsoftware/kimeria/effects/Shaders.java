@@ -67,8 +67,7 @@ public final class Shaders {
             Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
             pm.setColor(Color.WHITE);
             pm.fill();
-            whitePixel = new Texture(pm);
-            pm.dispose();
+            whitePixel = new KeptPixmapTexture(pm);
         }
         TextureRegion region = new TextureRegion(whitePixel);
         // TextureRegion insets a 1x1 region to UV 0.25..0.75 to prevent atlas
@@ -81,6 +80,14 @@ public final class Shaders {
         region.setV2(0f);
         whiteQuad = region;
         return region;
+    }
+
+    /** Drops the cached programs and the white pixel without touching the graphics context: for a context that no longer exists (D178). */
+    public static void forget() {
+        whiteQuad = null;
+        whitePixel = null;
+        cache.clear();
+        failed.clear();
     }
 
     public static void dispose() {

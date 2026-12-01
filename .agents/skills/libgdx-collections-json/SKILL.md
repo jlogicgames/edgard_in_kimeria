@@ -7,7 +7,7 @@ description: Use when writing libGDX Java/Kotlin code involving collections (Arr
 
 Quick reference for `com.badlogic.gdx.utils.*` — libGDX's GC-friendly collections, object pooling, JSON serialization, and utility classes. These replace `java.util.*` equivalents to reduce garbage collection pressure, especially on Android.
 
-> **Project note (local edit).** libGDX 1.14.2 on desktop and on the web through TeaVM (not GWT, not Android). `DefaultPool`, `PoolManager`, and the deprecation of `Pools` and `ReflectionPool` were checked against the 1.14.2 sources. Existing project code still uses `java.util` collections outside hot paths; the rule for `update`/`render` is in the `kimeria-libgdx-rules` skill. The project does not use `Json`, `I18NBundle`, `Timer` or `AsyncExecutor` today (localisation and level data are its own code). Version tags such as "since 1.13.5" below are upstream's; the sources do not record them.
+> **Project note (local edit).** libGDX 1.14.2 on desktop, on the web through TeaVM (not GWT) and on Android (D178). `DefaultPool`, `PoolManager`, and the deprecation of `Pools` and `ReflectionPool` were checked against the 1.14.2 sources. Existing project code still uses `java.util` collections outside hot paths; the rule for `update`/`render` is in the `kimeria-libgdx-rules` skill. The project does not use `Json`, `I18NBundle`, `Timer` or `AsyncExecutor` today (localisation and level data are its own code). Version tags such as "since 1.13.5" below are upstream's; the sources do not record them.
 
 ## Array\<T\> — ArrayList Replacement
 

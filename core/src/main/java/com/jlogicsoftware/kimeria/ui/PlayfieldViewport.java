@@ -5,11 +5,13 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 
 /**
  * A {@link FitViewport} that can sit at the top of the window instead of in the middle, so a portrait
- * phone gets the picture on top and the touch controls in the strip below it ({@link TouchLayout}).
+ * phone gets the picture on top and the touch controls in the strip below it ({@link TouchLayout}). It stays inside the
+ * safe insets of a display cutout (D178).
  */
 public class PlayfieldViewport extends FitViewport {
     private boolean topAligned;
     private float maxScale;
+    private int insetLeft, insetTop, insetRight, insetBottom;
 
     public PlayfieldViewport(float worldWidth, float worldHeight, Camera camera) {
         super(worldWidth, worldHeight, camera);
@@ -20,8 +22,17 @@ public class PlayfieldViewport extends FitViewport {
     /** Caps the picture to this many pixels per unit, centred in the window (side-bar touch layout); 0 = fill the window. */
     public void setMaxScale(float maxScale) { this.maxScale = maxScale; }
 
+    /** Window pixels at each edge the picture keeps out of; all 0 (the default) uses the whole window. */
+    public void setSafeInsets(int left, int top, int right, int bottom) {
+        insetLeft = left;
+        insetTop = top;
+        insetRight = right;
+        insetBottom = bottom;
+    }
+
     @Override
-    public void update(int screenWidth, int screenHeight, boolean centerCamera) {
+    public void update(int windowWidth, int windowHeight, boolean centerCamera) {
+        int screenWidth = windowWidth - insetLeft - insetRight, screenHeight = windowHeight - insetTop - insetBottom;
         super.update(screenWidth, screenHeight, centerCamera);
         if (maxScale > 0 && getScreenWidth() > Math.round(getWorldWidth() * maxScale)) {
             int w = Math.round(getWorldWidth() * maxScale), h = Math.round(getWorldHeight() * maxScale);
@@ -31,6 +42,10 @@ public class PlayfieldViewport extends FitViewport {
         if (topAligned) {
             // GL screen Y is bottom-up, so the top of the window is height minus the picture.
             setScreenY(screenHeight - getScreenHeight());
+            apply(centerCamera);
+        }
+        if (insetLeft != 0 || insetBottom != 0) {
+            setScreenPosition(getScreenX() + insetLeft, getScreenY() + insetBottom);
             apply(centerCamera);
         }
     }

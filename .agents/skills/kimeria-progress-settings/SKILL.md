@@ -84,5 +84,6 @@ For startup/storage changes, relaunch the affected desktop/browser build and
 verify the selected setting or Continue behavior through the actual backend.
 Use isolated test preferences or a separate browser profile for destructive
 save/reset cases; preserve the user's normal game progress. Browser storage is
-local to that browser/origin; no cloud sync or mobile module is implemented.
+local to that browser/origin and the game implements no cloud sync. The Android app (D178) keeps the same names and keys in
+its shared preferences; check them there too (`adb shell run-as com.jlogicsoftware.kimeria.debug`).
 Report actual backend checks separately from unit-test results.

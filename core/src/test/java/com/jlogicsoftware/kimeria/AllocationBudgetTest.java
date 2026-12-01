@@ -62,6 +62,7 @@ import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
+import com.jlogicsoftware.kimeria.ui.TouchLayout;
 import com.jlogicsoftware.kimeria.ui.TouchGlyph;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.ui.Hud;
@@ -117,6 +118,8 @@ class AllocationBudgetTest {
     // Step 1 (cached regions) and step 2 (Torch on KimeriaParticleSystem) lowered the ceilings; earlier values are in the comments. The remaining room cost is the harness and level/entity code (plan, section 12).
     /** Measured 0.1 B/frame in 3 runs (step 1: 149.4 to 151.3; step 0: 190.9 to 195.1): step 2 put the torch on the allocation-free KimeriaParticleSystem. */
     static final double TORCH_CEILING = 8;
+    /** Measured 0.0 B/frame (2026-12-01, #623): the touch areas (D178, {@link #touchAreasFrame}); the same 8 B ceiling as the other isolated paths. */
+    static final double TOUCH_AREAS_CEILING = 8;
     /** Measured 0.0 B/frame in 3 runs, a 32-drop spray every 60 frames with spawn, update and render (step 1: 32.8, step 0: 97.6 for the old {@code BloodBurst}); step 3 put blood on the allocation-free KimeriaBloodSystem. */
     static final double BLOOD_SPRAY_CEILING = 8;
     /** Measured 0.0 B/frame in 3 runs, a 48-drop empowered spray every 60 frames (old {@code BloodBurst}: 2,928 B constructor, about 49 B/frame over the cycle, read from the plan's section 1). */
@@ -3124,6 +3127,29 @@ class AllocationBudgetTest {
      * frame. The first frame of a screen lays its text out (an event, in the warm-up). The fog and the fireflies are not in
      * the number: {@link #menuBackdropUpdate} measures the fireflies' update; the fog needs a GPU shader.
      */
+    /** D178: what a running level's touch areas cost a frame on a host that takes them (the Android app), nothing changing. */
+    @Test void touchAreasFrame() throws Exception {
+        int[] reports = {0};
+        DisplayControl host = new DisplayControl() {
+            @Override public boolean available() { return false; }
+            @Override public boolean active() { return true; }
+            @Override public void toggle() { }
+            @Override public void setTouchAreas(int[] rects, int count) { reports[0]++; }
+        };
+        KimeriaGame game = new KimeriaGame(true, false, host);
+        TouchControls controls = new TouchControls(harness.assets(), game, null, 640, 360, true);
+        TouchLayout layout = new TouchLayout(640, 360);
+        layout.update(2424, 1080, true);
+        controls.setLayout(layout);
+        set(game, "touchControls", controls);
+        Field state = KimeriaGame.class.getDeclaredField("uiState");
+        state.setAccessible(true);
+        for (Object value : state.getType().getEnumConstants()) if (value.toString().equals("PLAYING")) state.set(game, value);
+        double bytes = AllocationProbe.bytesPerFrame(i -> game.updateTouchAreas());
+        assertWithinBudget("touch areas", TOUCH_AREAS_CEILING, bytes);
+        assertEquals(1, reports[0], "the host hears of the areas once");
+    }
+
     @Test void menuFrame() throws Exception {
         MenuCursor cursor = new MenuCursor();
         Gdx.input = cursor;
@@ -3132,7 +3158,12 @@ class AllocationBudgetTest {
             @Override public int getHeight() { return 360; }
         };
         Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
-            (proxy, method, args) -> method.getName().equals("getType") ? Application.ApplicationType.Desktop : null);
+            (proxy, method, args) -> switch (method.getName()) {
+                case "getType" -> Application.ApplicationType.Desktop;
+                case "hashCode" -> System.identityHashCode(proxy); // libGDX keys its managed textures by the application
+                case "equals" -> proxy == args[0];
+                default -> null;
+            });
         KimeriaGame game = new KimeriaGame();
         Assets assets = new Assets() {
             private final IntMap<BitmapFont> fonts = new IntMap<>();

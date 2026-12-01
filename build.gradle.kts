@@ -5,10 +5,12 @@ allprojects {
     repositories {
         mavenCentral()
         maven("https://s01.oss.sonatype.org")
+        google()
     }
 }
 
-subprojects {
+// The Android app applies the Android Gradle plugin instead, which cannot be combined with java-library.
+configure(subprojects.filter { it.name != "android" }) {
     apply(plugin = "java-library")
 
     configure<JavaPluginExtension> {

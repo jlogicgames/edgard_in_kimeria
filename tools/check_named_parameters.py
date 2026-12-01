@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 NON_CODE = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 NUMBER = re.compile(r'(?<![\w.])(?:0[xX][\da-fA-F_]+|(?:\d[\d_]*(?:\.[\d_]*)?|\.[\d_]+)(?:[eE][+-]?\d+)?)[fFdDlL]?(?![\w.])')
 CONSTANT = re.compile(r'\b(?:static\s+final|final\s+static|final)\s+[\w.<>,?\[\]]+\s+[A-Z][A-Z_\d]*\s*=[^;]*;')
-SOURCE_PATHS = ('core/src/main/java', 'lwjgl3/src/main/java', 'lwjgl3/src/dev/java', 'web/src/main/java', 'tools', 'art')
+SOURCE_PATHS = ('core/src/main/java', 'lwjgl3/src/main/java', 'lwjgl3/src/dev/java', 'web/src/main/java', 'android/src/main/java',
+                'tools', 'art')
 ART_PREFIX = 'art/'  # every script there generates artwork, with or without an imaging library
 
 

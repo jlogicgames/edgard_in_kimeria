@@ -32,7 +32,7 @@ TeaVM, Y-down world, what the project does and does not use). Beyond that:
   TeaVM and not used.
 - `libgdx-2d-rendering`: note that regions are pre-flipped by `Assets` (comment at `region.flip`); the y-sort
   example marked Y-up only; the note records that `KimeriaGame` uses `glClearColor`/`glClear` on purpose.
-- `libgdx-application-lifecycle`: only the project note (Android/iOS columns not applicable, D61; TeaVM
+- `libgdx-application-lifecycle`: only the project note (iOS column not applicable, D61; the Android app, D178; TeaVM
   lifecycle not covered; `togglePause()` naming).
 - `libgdx-camera-viewport`: project note (Y-down, `PlayfieldViewport`); the `setToOrtho(yDown)` text states
   this project uses `yDown = true`.

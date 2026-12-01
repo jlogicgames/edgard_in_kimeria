@@ -30,6 +30,9 @@ a consumer. A menu mapping and a gameplay mapping may intentionally differ.
 
 ## Preserve action and transition semantics
 
+- Android's system Back is Esc (D178): wherever `Keys.ESCAPE` is read, `GameContext.systemBackPressed()`
+  (`input.SystemBack`, which drops a Back that is the pad's own B) counts too, and it never closes the app.
+  `KimeriaGameBackTest` lists every `UiState`, so a new screen needs its Back rule.
 - Movement is held; jump requires a fresh press with a short buffer and coyote
   time. Holding through landing never auto-jumps. Preserve reset/suppression when
   starting or resuming gameplay rather than clearing input on every frame.

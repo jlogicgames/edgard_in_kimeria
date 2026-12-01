@@ -13,7 +13,8 @@ Superseded artwork and intermediate UI captures have been removed.
 ## Author-reported device checks (2026-10-27)
 
 Keyboard was checked in both handedness layouts; gamepad was checked only in the
-default layout. Touch has not been checked (there is no native phone build and none is planned, D61).
+default layout. Touch has not been checked (no native phone build existed then, D61; [D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61) since adds an Android
+app).
 Still to check: mirrored gamepad, both touch layouts on a phone (**Cancelled, D61**), and any other
 unverified criteria in #101. Older device-coverage notes reflect their dates.
 

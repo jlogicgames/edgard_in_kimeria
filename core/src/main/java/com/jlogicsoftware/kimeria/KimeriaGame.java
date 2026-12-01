@@ -30,6 +30,7 @@ import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.IntroInput;
+import com.jlogicsoftware.kimeria.input.SystemBack;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.FpsLabel;
@@ -130,7 +131,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     public KimeriaGame(boolean platformTouch, boolean debugMode) { this(platformTouch, debugMode, null); }
 
-    /** @param pageFullscreen the browser's page fullscreen where it exists (Android Chrome, not iPhone Safari); null elsewhere */
+    /** @param pageFullscreen the host's screen: the browser's page fullscreen (Android Chrome, not iPhone Safari) or the Android app's density and cutout; null on the desktop */
     public KimeriaGame(boolean platformTouch, boolean debugMode, DisplayControl pageFullscreen) {
         this(platformTouch, debugMode, pageFullscreen, false);
     }
@@ -156,6 +157,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private Overlay overlay;
     private MenuBackdrop menuBackdrop;
     private final GamepadInput gamepad = new GamepadInput();
+    private final SystemBack systemBack = new SystemBack();
+    /** The host's cutout insets the screen is laid out for, in backbuffer pixels (D178). */
+    private int insetLeft, insetTop, insetRight, insetBottom;
+    /** The control rectangles of this frame, those the host was last given, and how many that were (D178). */
+    private final int[] touchAreas = new int[TouchControls.EDGE_AREAS * DisplayControl.RECT_VALUES],
+        givenTouchAreas = new int[TouchControls.EDGE_AREAS * DisplayControl.RECT_VALUES];
+    private int givenTouchAreaCount;
 
     /** Everything needed to begin a run; Continue fills this from saved progress. */
     private record StartData(int levelIndex, int coins, boolean newRun) {
@@ -302,6 +310,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         introMusic = Gdx.audio.newMusic(Gdx.files.internal("audio/intro.wav"));
         introMusic.setLooping(true);
         introMusic.setVolume(0f);
+        forgetLostGraphics();
         Shaders.whiteQuad();
 
         settings = Settings.load(() -> Gdx.app.getPreferences(Settings.PREFS_NAME));
@@ -319,6 +328,16 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // resize() may have run before the touch controls existed, so lay out once more now that they do.
         applyLayout(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         // No player or level yet: they are built by startGame() once the player picks what to play.
+    }
+
+    /**
+     * An Android activity can be built again in the same process: what an earlier one cached is lost with its graphics
+     * context (D178). The desktop and the web create the game once, so their cached objects are live and stay.
+     */
+    static void forgetLostGraphics() {
+        if (Gdx.app.getType() != Application.ApplicationType.Android) return;
+        Shaders.forget();
+        SoftDot.forget();
     }
 
     private boolean isWeb() {
@@ -792,19 +811,37 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void applyLayout(int width, int height) {
         // Portrait phones: picture pinned to the top, the strip below it belongs to the touch controls (#226).
         touchLayout.setPixelRatio(pageFullscreen != null ? pageFullscreen.pixelRatio() : 1f);
+        readSafeInsets();
+        touchLayout.setSafeInsets(insetLeft, insetTop, insetRight, insetBottom);
         touchLayout.update(width, height, touchControls != null && touchControls.isAvailable());
         // D137 (#491): text takes its large tier whenever the picture is shown smaller than it was drawn for, phone or not.
         if (assets != null) assets.setLargeText(FontSizes.large(touchLayout.cssPerUnit()));
         for (Viewport v : new Viewport[]{viewport, uiViewport}) {
             ((PlayfieldViewport) v).setTopAligned(touchLayout.portrait());
             ((PlayfieldViewport) v).setMaxScale(touchLayout.pictureScale());
+            ((PlayfieldViewport) v).setSafeInsets(insetLeft, insetTop, insetRight, insetBottom);
             v.update(width, height, false);
         }
+    }
+
+    /** Takes the host's cutout insets (D178); true when one differs from what the screen is laid out for. */
+    private boolean readSafeInsets() {
+        if (pageFullscreen == null) return false;
+        int left = pageFullscreen.safeInsetLeft(), top = pageFullscreen.safeInsetTop();
+        int right = pageFullscreen.safeInsetRight(), bottom = pageFullscreen.safeInsetBottom();
+        if (left == insetLeft && top == insetTop && right == insetRight && bottom == insetBottom) return false;
+        insetLeft = left;
+        insetTop = top;
+        insetRight = right;
+        insetBottom = bottom;
+        return true;
     }
 
     @Override
     public void render() {
         updateAudioKeepAlive();
+        // Turning a phone to the other landscape moves the cutout without resizing the window.
+        if (readSafeInsets()) applyLayout(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         // Cleared before applying: the mode switch may re-enter render() on desktop.
         if (pendingFullscreenToggle) {
             pendingFullscreenToggle = false;
@@ -812,6 +849,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         float dt = Gdx.graphics.getDeltaTime();
         gamepad.update(leftHanded);
+        systemBack.update(dt, gamepad.backHeld());
         UiState stateAtFrameStart = uiState;
         touchControls.update(stateAtFrameStart == UiState.PLAYING, stateAtFrameStart == UiState.PLAYING || stateAtFrameStart == UiState.HEALER);
         if (stateAtFrameStart != UiState.PLAYING && gamepad.confirm()) {
@@ -933,6 +971,24 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // Overlay text is queued in a Y-up pass; the fade must cover it after that pass.
         if (storyScreenActive()) overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, intro.alpha());
         batch.end();
+        updateTouchAreas(); // after every change of screen this frame
+    }
+
+    /**
+     * Gives the host the rectangles of the controls of a running level, and none on any other screen, when they change: with
+     * the layout, the hand, the cutout or the screen shown (D178).
+     */
+    void updateTouchAreas() {
+        if (pageFullscreen == null) return;
+        int count = uiState == UiState.PLAYING ? touchControls.edgeAreas(touchAreas) : 0;
+        boolean changed = count != givenTouchAreaCount;
+        for (int i = 0; i < count * DisplayControl.RECT_VALUES; i++) {
+            changed |= touchAreas[i] != givenTouchAreas[i];
+            givenTouchAreas[i] = touchAreas[i];
+        }
+        if (!changed) return;
+        givenTouchAreaCount = count;
+        pageFullscreen.setTouchAreas(givenTouchAreas, count);
     }
 
     /**
@@ -954,7 +1010,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (levelVisible && level != null && gameStarted && stateAtFrameStart != UiState.HEALER) {
             if (deathFade.dark()) {
                 // After black the rebuilt room waits, as in a room transition, while the hero lands.
-                if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || gamepad.pausePressed() || touchControls.pausePressed()) togglePause();
+                if (escapePressed() || gamepad.pausePressed() || touchControls.pausePressed()) togglePause();
                 else {
                     player.advanceLanding(dt);
                     deathFade.update(dt, rebuildUnderBlack);
@@ -964,7 +1020,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 level.update(dt * timeScale);
                 if (gameStarted) deathFade.update(dt, rebuildUnderBlack);
             } else if (roomFade.active()) {
-                if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || gamepad.pausePressed() || touchControls.pausePressed()) togglePause();
+                if (escapePressed() || gamepad.pausePressed() || touchControls.pausePressed()) togglePause();
                 else {
                     level.updateRoomChange(dt); // the portal and the ripple play while the rest of the world is held (#553)
                     roomFade.update(dt, this::enterNextRoom);
@@ -997,7 +1053,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void updateHealer(float dt) {
         boolean fresh = dialogueInput.skipPressed(Gdx.input);
         if (justReturned) return; // the press that brought the player back answers nothing; its keys count as held (D164)
-        if (dialogueInput.keyPressed(Input.Keys.ESCAPE) || touchControls.pausePressed()) {
+        if (dialogueInput.keyPressed(Input.Keys.ESCAPE) || systemBackPressed() || touchControls.pausePressed()) {
             pausedHealer = true;
             uiState = UiState.PAUSED;
             return;
@@ -1221,7 +1277,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             || gamepad.menuDown();
         boolean confirm = Gdx.input.isKeyJustPressed(Input.Keys.ENTER) || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)
             || gamepad.confirm();
-        boolean back = Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || gamepad.back()
+        boolean back = escapePressed() || gamepad.back()
             || (uiState == UiState.PAUSED && gamepad.pausePressed());
         if (webStart) {
             // Only mouse/touch/keyboard count as a user gesture for browser autoplay rules; a
@@ -1591,6 +1647,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         gameStarted = !gameStarted;
         uiState = gameStarted ? UiState.PLAYING : UiState.PAUSED;
     }
+
+    @Override
+    public boolean systemBackPressed() { return systemBack.pressed(Gdx.input); }
+
+    /** A fresh Esc, or Android's system Back, which acts as Esc (D178). */
+    private boolean escapePressed() { return Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || systemBackPressed(); }
 
     @Override
     public void setNormalTime() {

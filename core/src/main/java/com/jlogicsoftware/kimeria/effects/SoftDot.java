@@ -56,10 +56,17 @@ public final class SoftDot {
                 pixmap.drawPixel(x, y);
             }
         }
-        Texture t = new Texture(pixmap);
+        Texture t = new KeptPixmapTexture(pixmap);
         t.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        pixmap.dispose();
         return t;
+    }
+
+    /** Drops the textures without touching the graphics context: for a context that no longer exists (D178). */
+    public static void forget() {
+        region = null;
+        glowRegion = null;
+        texture = null;
+        glowTexture = null;
     }
 
     public static void dispose() {

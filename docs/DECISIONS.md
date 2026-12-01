@@ -1434,6 +1434,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 ## D61. No native mobile version: the release is desktop and web
 
 - **Status:** Decided by the author on 2026-11-10 ([#266](https://github.com/jlogicgames/edgard_in_kimeria/issues/266)). Documentation only; no code changed.
+- **Amended for Android by [D178](#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61) (author, 2026-11-25, [#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)):** a native Android version is made, as an APK outside Google Play. Everything this entry says against a *native Android* module, its preferences backend and its touch and fullscreen work no longer holds. The iOS part, the App Store and Google Play releases and the standing device-check campaign stay cancelled.
 - **Decision:** there will be no native mobile version: no libGDX Android or iOS module and no App Store or Google Play release. The release targets are the desktop build (LWJGL) and the web build.
 - **Why:** the focus group said they are not interested in a mobile version (author, 2026-11-10).
 - **What stays as it is:** the mobile-browser support already merged under [#226](https://github.com/jlogicgames/edgard_in_kimeria/issues/226) (touch controls and pause button, portrait strip, side bars in landscape, physical-pixel canvas, screen wake lock; D52 to D57) stays in the code with its tests; the author played it on an iPhone and accepted it. Desktop-only fullscreen (Options, LWJGL) and the browser Display item where the Fullscreen API exists stay as they are. Persistence uses the existing backends only: desktop preferences on disk and browser local storage.
@@ -6493,6 +6494,163 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 - **Rejected:** the pack's red and violet mushroom colours (danger and pickup colours); floor decor as `Decor` objects (about
   three hundred hand-placed objects for still pictures).
 - **Tracked in:** [#745](https://github.com/jlogicgames/edgard_in_kimeria/issues/745)
+
+## D178. Android: a registered, signed APK from GitHub Releases, outside Google Play ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623), 2026-12-01, amends D61)
+
+- **Status:** Accepted by the author, 2026-12-01. The points under "Decided" are the author's own; the author accepted
+  "Registration", "The app" and "Releases" the same day. The app is built ("Built" below). Registration, the release
+  workflow and the check on a real phone are not done yet
+  ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
+- **Why:** the author changed D61 on 2026-11-25: the game gets a native Android version that anyone can download and install
+  by hand.
+
+### Decided
+
+- **No Google Play** (author, 2026-11-25): no Play Console account, store listing, AAB or store review. The iOS part of D61
+  stays cancelled, and so does the standing device-check campaign
+  ([#277](https://github.com/jlogicgames/edgard_in_kimeria/issues/277)). The real-phone check that #623 asks for is not part
+  of that campaign.
+- **Full screen from the first frame** (author, 2026-11-25): no status or navigation bar over the picture, without the player
+  asking.
+- **Landscape only** (author, 2026-11-25): the portrait strip and the rotate prompt
+  ([D53](#d53-mobile-browser-portrait-strip-rotate-hint-fullscreen-wake-lock-home-screen-app),
+  [D140](#d140-the-portrait-strip-shows-a-large-rotate-the-phone-prompt-493-2026-11-25)) are not used in the app. The browser
+  version keeps them.
+- **Distribution in GitHub Releases** (author, 2026-11-25).
+- **Until the release the Android version is for testers only** (author, 2026-12-01): people who know how to install an
+  APK by hand. Nobody else is expected to use it before then.
+- **Minimum Android 8.0, API 26** (author, 2026-11-25).
+- **The signing key is a repository secret** (author, 2026-11-25). The author keeps a backup of it outside GitHub.
+- **The app is registered for Google's developer verification** (author, 2026-12-01), **as a business with a Polish NIP**
+  (author, 2026-12-01).
+- **The registration is in the Android Developer Console, not in Play Console** (author, 2026-12-01). A Play Console
+  account can register apps distributed outside Google Play too
+  ([FAQ](https://developer.android.com/developer-verification/guides/faq), read 2026-12-01) and was considered; the
+  Android Developer Console is for distribution only outside the store.
+- **Android versions are dated: `versionName` `0.0.0-yyyy-mm-dd`, `versionCode` `yyyymmddNN`** (author, 2026-12-01).
+- **The business website for the registration is [jlogicsoftware.com](https://jlogicsoftware.com)** (author, 2026-12-01).
+
+### Registration
+
+- **What changes without it:** certified Android devices (Android 8 and newer) are to accept an unregistered app only through
+  ADB or Google's "advanced flow" (developer mode, a restart, a one-day wait once). Enforcement started on 2026-09-30 for
+  participating stores in Brazil, Indonesia, Singapore and Thailand; Google's FAQ (updated 2026-07-15) says it does not
+  yet cover an APK installed directly, and the global rollout is announced for 2027
+  ([developer verification](https://developer.android.com/developer-verification),
+  [FAQ](https://developer.android.com/developer-verification/guides/faq); read 2026-12-01, tracked in
+  [#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
+- **Account:** a *full distribution* account in the Android Developer Console, of the organization type. It needs:
+  - a D-U-N-S number from Dun & Bradstreet (mandatory; free; up to 30 days, so it is requested first);
+  - the registration extract: from CEIDG for a sole proprietorship, from KRS for a company (a NIP certificate is not on
+    Google's list of documents for Poland), and a government photo ID of the authorized representative;
+  - the organization's website (jlogicsoftware.com), verified in Google Search Console;
+  - a contact email address and phone number confirmed by one-time codes, and a 25 USD fee.
+
+  Sources, read 2026-12-01: [account types](https://support.google.com/android-developer-console/answer/16641046),
+  [required information](https://support.google.com/android-developer-console/answer/16640818),
+  [documents for Poland](https://support.google.com/android-developer-console/answer/16501669?co=GENIE.CountryCode%3DPL),
+  [full distribution](https://developer.android.com/developer-verification/guides/full-distribution). No page names a sole
+  proprietorship; that it qualifies is read from the CEIDG extract being accepted for organizations.
+- **Rejected:** the free *limited distribution* account. It allows 50 authorized devices at a time, each added by the
+  developer in the console, and the APK is for anyone
+  ([limited accounts](https://support.google.com/android-developer-console/answer/17131204)).
+- **Who does it:** the author, personally; no account data, tax number or identity document goes into the repository or
+  through an agent.
+- **What is registered:** the package name and the SHA-256 fingerprint of the release key. The console asks to prove the key
+  by signing an APK that carries a snippet it provides (documented for a package name already in use).
+- **When:** before the first public release, so that download already installs after the global rollout. Tester builds do
+  not wait for it: their testers install them by hand, and where Google's check applies, through ADB or the advanced flow.
+  The D-U-N-S number is requested early enough for its 30 days.
+
+### The app
+
+- **Module:** `android` (libGDX `AndroidApplication`) next to `core`, `lwjgl3` and `web`, sharing `core` and `assets/`, with
+  `gdx-controllers-android`. The root build applies `java-library` to every subproject today, so `android` is excluded
+  from that and `google()` is added to the repositories. `local.properties` is ignored by git.
+- **Identity:** package name `com.jlogicsoftware.kimeria`, label "Edgard in Kimeria", icon made from the web app's 512 px
+  icon. The package name cannot change after registration and the first release. A debug build adds the suffix `.debug`, so
+  it installs beside the release.
+- **SDK levels:** `minSdk` 26, `compileSdk` and `targetSdk` 36 (Android 15 refuses to install a target below 24). No
+  permission is requested, internet access included.
+- **Full screen:** immersive sticky mode, set at launch and again when the window regains focus; an edge swipe shows the
+  bars for a moment. `screenOrientation="sensorLandscape"` and `appCategory="game"`: Android 16 ignores orientation limits
+  on large screens, and games are exempt.
+- **Display cutout:** a target of 35 or higher draws under the cutout whatever mode the app asks for, so the layout keeps
+  the picture and the touch controls inside the safe insets. What lies under the cutout is empty margin.
+- **Screen density:** the launcher passes a `DisplayControl` with `available()` false and `pixelRatio()` equal to the screen
+  density. The "Display" item stays hidden, and the text size rule
+  ([D137](#d137-text-has-a-minimum-size-on-the-screen-and-the-d61-scope-is-clarified-491-2026-11-24)) and the pause
+  button's finger-sized hit circle work as in the browser. Without it the ratio would be 1.
+- **System Back** (button or gesture) does what Esc does: it pauses a level or a healer scene, skips the intro and goes one
+  screen back in the menus; on the main menu it only moves the selection to Exit. It never closes the app by itself. Android
+  16 with this target no longer sends the Back key, so the app registers the new back callback on API 33 and newer and
+  catches the key below it. One press acts once, also from a gamepad whose B arrives as Back too.
+- **Persistence:** libGDX Preferences under the same name and keys (`Settings`, `SavedProgress`): options and the level-only
+  save survive a restart and an update signed with the same key.
+- **Leaving and returning:** [D164](#d164-leaving-the-game-pauses-a-running-level-2026-11-28) applies unchanged. The screen
+  stays on while the game is in front. Textures built at run time from a `Pixmap` (`effects.Shaders`, `effects.SoftDot`)
+  are not restored by libGDX after a lost graphics context, so a return to the app must rebuild them.
+- **Other:** the Exit item stays; debug mode is off in a release build; screen shake is on by default, as on the desktop.
+
+### Releases
+
+- **Version:** `versionName` is `0.0.0-yyyy-mm-dd`, the release date; a second release on the same day adds `.2`, the next
+  `.3`. This is valid [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html): the date is a pre-release identifier, so the
+  zero-padded dates sort in time order and the `.2` sorts after the plain date. Android compares only `versionCode`, which
+  is `yyyymmddNN` (`NN` is 01 for the first release of the day, then 02), below Google's ceiling of 2100000000, so every
+  later release installs over an earlier one.
+- **Trigger:** a pushed tag `android-v<versionName>`, for example `android-v0.0.0-2026-12-01`.
+- **Artifact:** one APK for all processor types, `edgard-in-kimeria-<version>.apk`, attached to the GitHub Release of the tag.
+- **Signing:** the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
+  `ANDROID_KEY_PASSWORD`. The workflow fails when one is absent; it never publishes an unsigned or debug-signed APK. Tester
+  builds are signed with the same key, so each one, and the public release after them, installs over the last and keeps the
+  save. Losing the key means players must uninstall before updating, and the package name's registration depends on it.
+- **Tracked in:** [#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)
+
+### Built (2026-12-01)
+
+The `android` module builds a debug APK from `core` and `assets/` ([DEVELOPMENT.md](DEVELOPMENT.md#android-app)). How the
+points above are met where the text does not say, and what was added:
+
+- **Module and tools:** Android Gradle plugin 9.5.3 with Gradle 9.7.1 and build tools 36.0.0 (the plugin's
+  [compatibility table](https://developer.android.com/build/releases/gradle-plugin) asks for Gradle 9.6 or newer).
+  `settings.gradle.kts` includes the module only on request (`-PwithAndroid`: `./gradlew :android:assembleDebug
+  -PwithAndroid`), because CI runners have an SDK and the desktop, web and check workflows must not depend on the Android
+  plugin; asked for without an SDK, the build fails and says so. The plugin's `jlink` step fails on GraalVM 25, so the APK is built with another JDK (Temurin).
+- **Java library desugaring** is on (`desugar_jdk_libs`): `core` calls `Stream.toList`, which Android has only from 14.
+- **No permission:** the one `androidx.core` declares for itself is removed from the manifest.
+- **System Back:** libGDX registers the system's callback (API 33 and newer) when the launcher catches `Keys.BACK`, and
+  reports Back as that key on every version; `core` reads it as Esc (`input.SystemBack`, `GameContext.systemBackPressed`).
+  A Back that comes while the pad's B is down, or within 0.25 s after, is that press of B. A hardware keyboard's Esc is
+  caught too, or Android would send it again as Back. The launcher also sets an empty input processor: without one the
+  Android backend never reports a key as just pressed, Back included (found on the emulator).
+- **Cutout:** the launcher passes the insets through `DisplayControl`; the game reads them every frame, because turning the
+  phone to the other landscape moves the cutout without resizing the window.
+- **Leaving:** losing window focus pauses too (the notification shade, another app beside the game), as D164 has it on the
+  desktop and the web.
+- **Back swipe and the controls:** during a level the system's edge gestures are excluded over the stick and the three
+  buttons, from the window edge, so a thumb there never pauses play
+  ([gesture navigation](https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav)). The
+  200 dp per edge limit does not apply while the navigation bar is hidden stickily
+  ([`View.setSystemGestureExclusionRects`](https://developer.android.com/reference/android/view/View#setSystemGestureExclusionRects(java.util.List%3Candroid.graphics.Rect%3E))).
+- **One window:** `resizeableActivity="false"`, so there is no split screen or free-form window and the portrait layout
+  does not appear. On large screens (smallest width 600 dp or more) Android 12 and newer allow split screen anyway, in a
+  compatibility mode
+  ([multi-window](https://developer.android.com/develop/ui/views/layout/support-multi-window-mode), read 2026-12-01).
+- **Lost graphics context:** instead of rebuilding on return, the textures made from a `Pixmap` keep it and are managed
+  (`effects.KeptPixmapTexture`), so libGDX uploads them again with the others. On Android, a game built again in the same
+  process drops the cached textures and shaders of the old one; the desktop and the web keep theirs. The activity handles every configuration change itself and has one
+  instance.
+- **Debug mode** is on in a debug build, as in the other development builds, and off in a release build.
+- **Version:** a build is dated today, first of the day, unless `-PandroidVersionName=` says otherwise; `versionCode`
+  follows from the name (`-PandroidVersionCode=`, if also given, must match it).
+- **Seen on the emulator, no rule added:** flipping the phone to the other landscape takes the window's focus for a moment,
+  so it pauses a running level.
+- **Left at Android's default, not decided:** automatic backup is on (`allowBackup` is not set), so the system may restore
+  the save and the options after a reinstall; to be settled before the first public release
+  ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
+- **Checked on 2026-12-01** on an API 36 emulator with 16 KB pages, the excluded edge areas included; Android 8, a real
+  phone (a thumb on the controls included), a large screen and sound by ear are not checked yet ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
 
 ## D179. On a ladder an analog stick lets go only when it points sideways ([#750](https://github.com/jlogicgames/edgard_in_kimeria/issues/750), 2026-12-01, amends D28)
 
