@@ -316,7 +316,7 @@ Consequence (D93): `explosion`, as the stump. Decision D47, D59.
 | --- | --- |
 | Family | rhythm |
 | Visibility (D71) | VISIBLE |
-| At rest | always swinging: `amplitude * sin(2 pi (elapsed + phase) / period)`; it hangs from a bough: the optional map property `tether` (px, default 0, look only) draws a fixed stem from the pivot up to the bough above it (forest-2 id 127: 12 px up to the dirt block, which stands on a trunk, D122); the box, pivot and swing are unchanged. Hung so the floor is 68 px below the object's top edge (64 px for the 22 px body, D166): a blind walk's safe window is 1.35 s of each 4.5 s in the fixture and 1.30 s in `forest-canopy` |
+| At rest | always swinging: `amplitude * sin(2 pi (elapsed + phase) / period)`; it hangs from a bough: the optional map property `tether` (px, default 0, look only) draws a fixed stem from the pivot up to the bough above it (forest-2 id 127: 12 px up to the dirt block, which stands on a trunk, D122); the box, pivot and swing are unchanged. Hung so the floor is 68 px below the object's top edge (64 px for the 22 px body, D166): a blind walk's safe window is 1.35 s of each 4.5 s in the fixture and 1.00 s of each 3.7 s in `forest-canopy` ([#717](https://github.com/jlogicgames/edgard_in_kimeria/issues/717)) |
 | At-rest cue | none needed |
 | Reads from | ~320 px |
 | Trigger | the level clock |
@@ -325,7 +325,7 @@ Consequence (D93): `explosion`, as the stump. Decision D47, D59.
 | Lethal part | the vine's lower half, 8 px wide |
 | Counter | time the pass |
 | Reset | clock restart on room rebuild |
-| Taught in | `forest-canopy` (`forest-2`), seen swinging from afar |
+| Taught in | `forest-canopy` (`forest-2`), seen swinging from the room entrance |
 | Load checks | `Level.requireSafeSetting`, period 3.5 s or more, amplitude 35-60° |
 | Tests | `RhythmTrapsTest`, `Forest2TrapsTest` |
 | Art and sound | `trap-vine` frame `hang`, rotated; a dim olive lit edge `4a4a18` on its left, active tier, outline 0.350 (#594). Consequence (D93): intentionally none (D46: it never acts, it swings; the motion is the warning) |

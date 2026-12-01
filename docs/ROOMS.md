@@ -781,7 +781,7 @@ the blast square (about 624–688) and a running escape of about 64 px overlap n
 | 1488 | Optional one-way platform | Start of the optional climb |
 | 1568 | **FallingPlatform** (id 115, was a fixed platform) holding coin 87 | **Falling platform, alone**: 1 s warning (1.5 s with Assist). Ground is 80 px below; isolated from bombs and nearby walking enemies at spawn; a bad landing can spend the optional ascent |
 | 1648–1728 | One-way platform and the Mushroom | Optional reward |
-| 1946 | Thorn vine (1896 before #705) | Rhythm |
+| 1850 | Thorn vine (1896 before #705, 1946 before #717) | Rhythm |
 | 2128 | Exploding root | Touch |
 | 2288 | Falling stone | Position |
 | 2384 | RoomExit (the room ends at x 2464) | |
@@ -1426,6 +1426,11 @@ they differ. Scripted heroes, no playtest.
 | `forest-hollow` | thorn zone 64 to 80 (88 after review), rising swarm 6 px higher | a walker passed the root; 30 px swarm clearance | 10.08 to 9.08 s |
 | `forest-ridge` | ledge x 6144 to 6176; lower floor leg x 6288-6384 to 6304-6400; first mound x 6384-6448 to 6400-6448; first root x 6064 to 6080 (`zoneLeft` 80, `zoneRight` 64); tuft x 6600 to 6608 (zone 80); second root `zoneLeft` 144, `zoneRight` 64; the wolf's lunge and bay step as above | walkers passed the thorns, also after the tuft jump; most walk-forward runs must be bitten without the assist (D165); walking on from the ledge's back end must still escape the leap, clear of the first root | 10.68 to 8.63 s (2.88 s per beat: the tuft and the second root, 96 px apart, are one beat) |
 | `forest-canopy` | 64 px longer; vine, root, stone and exit moved right, entrance 1344 to 1296, vine 4 px higher, `phase` 2.77 to 0.6 | density, the vine in view for a period, its safe window | 9.48 to 8.20 s (1.64 s per beat) |
+
+Later change ([#717](https://github.com/jlogicgames/edgard_in_kimeria/issues/717), 2026-12-01,
+[D166](DECISIONS.md#d166-the-heros-body-is-1428-and-he-runs-and-jumps-in-proportion-705-2026-11-28-amends-d79-d98-d151-d154)):
+the `forest-canopy` vine, its dirt block and snag moved 96 px left (vine x 1850), `period` 3.7 s, `phase` 0.2, so that the
+whole sweep is in view from the entrance. Required route unchanged at 8.20 s.
 
 ## forest-2 fissure room (#366, D91)
 

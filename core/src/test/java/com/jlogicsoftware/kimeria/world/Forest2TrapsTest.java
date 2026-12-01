@@ -49,7 +49,8 @@ class Forest2TrapsTest {
     // Authored geometry (docs/ROOMS.md, "forest-2 trap placement plan").
     /** The false honey fungus (D63) stands at x 1672: the mastered hero takes off here (body right edge 22 px short of its cloud) and clears it. */
     static final float FUNGUS_JUMP_X = 1619;
-    static final float VINE_X = 1946, ROOT_X = 2128, STONE_X = 2288, EXIT_X = 2384, ENTRANCE_X = 1296;
+    static final float VINE_X = 1850, ROOT_X = 2128, STONE_X = 2288, EXIT_X = 2384, ENTRANCE_X = 1296;
+    static final float VINE_PERIOD = 3.7f;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
     private TrapWarnings warnings = new TrapWarnings();
@@ -177,7 +178,9 @@ class Forest2TrapsTest {
                 float reachX = v.anchorX() - (v.length() + 4);
                 var camera = p.roomCameraTarget();
                 var size = game.logicalResolution();
-                Rectangle view = new Rectangle(camera.x, camera.y, size.x, size.y), sweep = new Rectangle(v.anchorX() - (v.length() + 4), v.anchorY(), 2 * (v.length() + 4), v.length());
+                // The swept area of what is drawn and kills: the tip's reach at full amplitude, not a box as wide as the vine is long (#717).
+                float tip = v.length() * (float) Math.sin(Math.toRadians(ThornVine.DEFAULT_AMPLITUDE_DEGREES)) + ThornVine.LETHAL_HALF_WIDTH;
+                Rectangle view = new Rectangle(camera.x, camera.y, size.x, size.y), sweep = new Rectangle(v.anchorX() - tip, v.anchorY(), 2 * tip, v.length());
                 if (plan.seenFrame < 0 && view.overlaps(sweep)) plan.seenFrame = f;
                 if (plan.fullFrame < 0 && view.contains(sweep)) plan.fullFrame = f;
                 if (plan.seenFrame >= 0) { plan.minAngle = Math.min(plan.minAngle, v.angle()); plan.maxAngle = Math.max(plan.maxAngle, v.angle()); }
@@ -238,7 +241,7 @@ class Forest2TrapsTest {
         assertEquals(VINE_X, vine(l).getX(), .01f);
         assertEquals(236, vine(l).anchorY(), .01f, "the top edge is the anchor (y grows downward)");
         assertEquals(304, vine(l).anchorY() + 68, .01f, "the floor is 68 px below the anchor, the D46 recipe for the 28 px body (#705)");
-        assertEquals(ThornVine.DEFAULT_PERIOD_SECONDS, vine(l).period(), .001f);
+        assertEquals(VINE_PERIOD, vine(l).period(), .001f, "faster than the default, so one swing fits the view time from the entrance (#717)");
         assertEquals(1, l.objects.stream().filter(ExplosiveTrap.class::isInstance).count());
         assertEquals(ExplosiveTrap.Kind.ROOT, root(l).kind());
         assertEquals(ROOT_X, root(l).getX(), .01f);
@@ -329,7 +332,7 @@ class Forest2TrapsTest {
     }
 
     @Test void theMasteredRouteArrivesAtTheVineWithSlackAndABlindWalkerThatIsHalfASecondLateIsKilled() {
-        // Measured with the walker held at the entrance first (1 frame steps, vine phase 0.6 s since #705): 0 to 36 frames (0.6 s) late passes, 37 frames start to die.
+        // Measured with the walker held at the entrance first (1 frame steps, vine period 3.7 s, phase 0.2 s since #717): 0 to 36 frames (0.6 s) late passes, 37 frames start to die.
         for (int delay : new int[]{0, 18, 35}) {
             Level l = level(); Plan p = new Plan(); p.delayFrames = delay;
             assertTrue(run(l, p, 60 * 40, Float.MAX_VALUE).exited(), "delay " + delay);
@@ -358,7 +361,8 @@ class Forest2TrapsTest {
     }
     /**
      * #500 (D105, D84): the vine is seen acting before the mastered hero can reach it: from the frame any part of its sweep lies in the camera
-     * view to the frame the hero's body reaches its swept area, it is in view for at least one full period and swings both ways to
+     * view to the frame the hero's body reaches its swept area, it is in view for at least one full period, as a whole sweep from the
+     * entrance (#717), and swings both ways to
      * (nearly) its full amplitude, so a first-timer sees it swing before he can be hit.
      */
     @Test void theVineIsSeenSwingingForAFullPeriodBeforeTheMasteredHeroCanReachIt() {
@@ -370,12 +374,14 @@ class Forest2TrapsTest {
         assertTrue(seconds >= vine(l).period(), "in view for at least one period (" + vine(l).period() + " s): " + seconds);
         float whole = (p.reachFrame - p.fullFrame) * STEP;
         System.out.printf(java.util.Locale.ROOT, "forest-canopy vine's whole sweep in view %.2f s before reach%n", whole);
-        assertEquals(WHOLE_SWEEP_SEEN_S, whole, 0.1f, "measured: the whole sweep is in view for part of a period, not a full one (reported, not loosened)");
+        assertEquals(0, p.fullFrame, "the whole sweep is in view from the room entrance");
+        assertTrue(whole >= vine(l).period(), "the whole sweep in view for at least one period: " + whole);
+        assertEquals(WHOLE_SWEEP_SEEN_S, whole, 0.1f, "the measured view time of the whole sweep");
         assertTrue(p.minAngle < -0.9f * amplitude && p.maxAngle > 0.9f * amplitude, "seen swinging both ways: " + p.minAngle + " / " + p.maxAngle);
     }
 
-    /** How long the vine's whole sweep is in the camera view before the mastered hero reaches it (the first part of it is in view for 4.5 s; at 129 px/s the 640 px camera allows no more, #705). */
-    static final float WHOLE_SWEEP_SEEN_S = 1.75f;
+    /** How long the vine's whole sweep is in the camera view before the mastered hero reaches it: from the entrance, a full period (#717). */
+    static final float WHOLE_SWEEP_SEEN_S = 3.85f;
 
     /**
      * The card's retry figures (ROOM_CARDS.md, `forest-canopy`: the thorn vine's first meeting and the retry cost) are the pinned death time,
@@ -394,8 +400,8 @@ class Forest2TrapsTest {
         assertEquals(VINE_DEATH_S, Float.parseFloat(m2.group(1)), 0.1f, "Retry cost");
     }
 
-    /** The measured time of the cheapest death at the vine, in seconds (phase 0.6 s, #705): at most D105's 6 s for a first meeting met as beat 3. */
-    static final float VINE_DEATH_S = 5.73f;
+    /** The measured time of the cheapest death at the vine, in seconds (period 3.7 s, phase 0.2 s, #717): at most D105's 6 s for a first meeting met as beat 3. */
+    static final float VINE_DEATH_S = 5.00f;
 
     // ---- T1: the vine ----
 
@@ -405,21 +411,21 @@ class Forest2TrapsTest {
         int frames = 0;
         while (!dead(l) && frames < 60 * 10) { held.clear(); frame(l); frames++; }
         assertTrue(dead(l), "standing in the swept column dies when the vine hangs low");
-        assertTrue(frames < 60 * (ThornVine.DEFAULT_PERIOD_SECONDS + 0.1f));
+        assertTrue(frames < 60 * (vine(l).period() + 0.1f));
     }
 
     @Test void aWalkerAtEveryStartOffsetEitherPassesTheVineOrDiesAndBothHappen() {
         int passed = 0, killed = 0, run = 0, longest = 0;
         for (int offset = 0; offset < 60 * 9; offset += 3) {
             Level l = level();
-            place(l, 1880);
+            place(l, VINE_X - 66);
             // Pass time at the start with the hero standing clear, then walk straight through (no jump, no wait).
             for (int i = 0; i < offset; i++) { held.clear(); frame(l); }
             Plan plan = new Plan(); plan.jumpRoot = false;
             Run r = run(l, plan, 60 * 6, VINE_X + 100);
             run = r.died() ? 0 : run + 1;
             longest = Math.max(longest, run);
-            if (offset < 60 * 4.5f) { if (r.died()) killed++; else passed++; }
+            if (offset < 60 * vine(l).period()) { if (r.died()) killed++; else passed++; }
         }
         System.out.printf(java.util.Locale.ROOT, "forest-canopy vine: longest blind-walk safe window %.2f s%n", longest * 3 * STEP);
         assertTrue(longest * 3 * STEP >= 1.0f, "a safe start window of at least 1 s per swing on the shipped vine (D46): " + longest * 3 * STEP);

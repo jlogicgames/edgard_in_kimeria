@@ -5828,8 +5828,19 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
     is: a take-off over pit 2 lands anywhere from x 608 to about 690 on the 608-720 floor, and the Bat must keep 8 px from the exit
     (x 704), so a Bat that a walker meets there is always inside some landing; the choice (remove Bat 43, or move pit 2 and the
     leg-hold) is the author's (#705, [#716](https://github.com/jlogicgames/edgard_in_kimeria/issues/716)).
-  - `forest-canopy`: the whole vine sweep is in view for 1.75 s (2.27); a full period stays in view before the hero reaches it
-    (#705, [#717](https://github.com/jlogicgames/edgard_in_kimeria/issues/717)).
+  - Resolved by the author's decision "move and speed up" (2026-12-01,
+    [#717](https://github.com/jlogicgames/edgard_in_kimeria/issues/717), amends D46's shipped vine and D59): the
+    `forest-canopy` vine was not on screen from the entrance. Its drawn tip entered the view 2.35 s before a hero who does not
+    stop reached it, about half of its 4.5 s period; the test measured a box as wide as the vine is long, 6 px of which showed
+    from the entrance, and so reported 4.55 s. The vine moved x 1946 to 1850 with its dirt block (columns 120-123 to 114-117)
+    and the snag that carries it (x 1904 to 1808); `period` 4.5 to **3.7** s, `phase` 0.6 to 0.2. The whole sweep is in view
+    from the entrance, **3.85 s** before the mastered hero reaches it, a full period. 3.5 s was offered and chosen first, but
+    the blind walker's safe window fell to 0.95 s, under the 1 s that `Forest2TrapsTest` asks; the build takes 3.7 s (window
+    1.00 s, 1.30 before) and the 1 s limit is unchanged. Measured: mastered route 8.20 s (unchanged); a walker held 0 to 36
+    frames at the entrance passes (unchanged); cheapest death at the vine 5.00 s (5.73). `Forest2TrapsTest` now measures the
+    drawn sweep (the tip at full amplitude), asks it whole in view from the first frame and for at least one period, and pins
+    3.85 s (1.75). Other changed test pins: the vine's x, period and death time, the walker's start (66 px short of the vine),
+    the pocket in `FirstMeetingPocketTest` (x 1898 to 1802). Scripted measurements; the author has not played it.
   - Wolf: a runner who lives through the assisted lunge is struck again after 3.07 s (1.97), only where its range goes on;
     `forest-ridge`'s walk-forward runs are still mostly bitten without the assist (22 of 41 pauses, 69 of 121 starts) and none is
     bitten with it; a trench jump from the mound face can pass over the ridge tuft (#705, [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)).
