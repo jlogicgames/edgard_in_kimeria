@@ -119,7 +119,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | snail | `Snail` | crosses a snail's line during its reload, jumps or cuts its gob, comes up behind it or hides behind cover, or shoots it (D106) | monster |
 | spider | `Spider` | steps out of a spider's locked pounce and strikes it while it recovers, meets its leap with the sword, or shoots it (D102); a spider on a route (a polyline) also climbs walls and drops on its thread (D103): each of those is a **develop** of `spider`, one per room, listed under Develops by the room that first shows it: the climb in `forest-1-climb`, the drop in `forest-1-route` (#484) | monster |
 | wolf | `Wolf` | jumps a wolf's low lunge, timed on its drawn line; strikes it in its recovery (as it comes only with the longer-warnings assist, where its jump back is blocked, or when it committed within 14 px, D169); goes up out of its reach and watches it bay; or shoots it (D115); it cannot be outrun without the longer-warnings assist. Every wolf also reads a jump, bites in the air and hops back from a swing at its wind-up, and a stomp kills it only while it recovers; bayed, it stands back from a perch and bites a hero coming down off it (D158, D165). A wolf on a route (a polyline) leaps steps and trenches: a **develop** of `wolf`, listed under Develops by `forest-ridge` (#525) | monster |
-| boss | `Boss` | fights the stage boss | monster |
+| boss | `Boss`, `BossLift` | fights the stage boss; its platforms (`BossLift`, D174) are the boss's own, lifted out of reach and let down by its lift attack | monster |
 | fireball-refill | `FireballRefill` | picks up a ranged-attack charge | pickup |
 | coin | `Collectable:Coin` | collects coins, often off the required route | pickup |
 | ingredient | `Collectable:Bat`, `Collectable:Mushroom` | collects a healer ingredient | pickup |
@@ -998,9 +998,9 @@ y 304 ======================================================
 | Introduces | boss |
 | Develops | - |
 | Combines | - |
-| Mastered route | 26.87 s unempowered with no charges, 3.65 s with the elixir (29.20 and 3.65 s before D172; 27.12 and 3.37 s before D169) (`BossFightRouteTest`: a scripted hero with real input, from the arrival at the entrance to the boss's defeat; 10.90 s with six fireballs, resupplied by the test). A player's timed fights are not recorded (BOSS.md, PRE_RELEASE_TODO.md "Boss combat, teaching and replay time"), [#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384) |
+| Mastered route | 30.48 s unempowered with no charges, 3.65 s with the elixir (26.87 s before D174's treant, its reach and its platform lift, which the sword fight now meets; 29.20 and 3.65 s before D172; 27.12 and 3.37 s before D169) (`BossFightRouteTest`: a scripted hero with real input, from the arrival at the entrance to the boss's defeat; 10.55 s with six fireballs, resupplied by the test). A player's timed fights are not recorded (BOSS.md, PRE_RELEASE_TODO.md "Boss combat, teaching and replay time"), [#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384) |
 | First learning | not measured (#135) |
-| Retry cost | the whole fight, from the chamber entrance with the boss on its throne (26.87 s scripted, unempowered) |
-| Status | D72 audit 2026-11-16: keep. 2026-11-28: the boss gained three attacks and poise (#625, D157) |
-| Decisions | BOSS.md, D157 |
+| Retry cost | the whole fight, from the chamber entrance with the boss on its throne (30.48 s scripted, unempowered) |
+| Status | D72 audit 2026-11-16: keep. 2026-11-28: the boss gained three attacks and poise (#625, D157). 2026-12-01: the boss became a treant at twice the size with a fourth attack, the platform lift; the four platforms are `BossLift` objects (#699, D174) |
+| Decisions | BOSS.md, D157, D174 |
 

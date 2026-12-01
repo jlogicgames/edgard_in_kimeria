@@ -68,6 +68,20 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
         setState(running ? State.RUN : State.IDLE);
     }
 
+    /**
+     * A platform moved by another object, never on its own (the forest boss's lift, {@link BossLift}, D174): it carries riders
+     * as every escalator does and draws nothing here; the subclass moves and draws it.
+     */
+    protected Escalator(float x, float y, float w, float h) {
+        super(x, y, w, h, State.class);
+        isVertical = true;
+        offNeg = offPos = 0;
+        moveSpeed = 0;
+        targetId = "";
+        rangeNeg = rangePos = y;
+        current = State.IDLE;
+    }
+
     /** The whole area an escalator authored at these bounds passes through, for load-time checks (D145). */
     public static Rectangle travel(float x, float y, float w, float h, boolean vertical, float offNeg, float offPos) {
         float back = offNeg * TILE_SIZE, length = back + offPos * TILE_SIZE;

@@ -251,10 +251,13 @@ class AllocationBudgetTest {
 
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-11-28, #625, D157; the same 8 B ceiling as the monsters; the harness does not play sounds): see {@link #bossSpecialsThroughTheRealLevel}. */
     static final double BOSS_SPECIALS_CEILING = 8;
-    private static final int BOSS_CYCLE_FRAMES = 240, BOSS_KINDS = 3;
-    /** The boss's body centre and the hero's, per kind of special, so that rocks, roots and the blow come in turn. */
-    private static final float BOSS_PLACE_X = 2884, BOSS_HERO_Y = 256;
-    private static final float[] BOSS_HERO_X = {2650, 2770, 2830};
+    private static final int BOSS_CYCLE_FRAMES = 240, BOSS_KINDS = 4;
+    /**
+     * The boss's frame and the hero's, per kind of special, so that rocks, roots, the blow and the platform lift come in turn;
+     * the treant's body centre (37 px into its frame, D174) stays at x 2900, where the old boss's stood.
+     */
+    private static final float BOSS_PLACE_X = 2863, BOSS_HERO_Y = 256;
+    private static final float[] BOSS_HERO_X = {2650, 2770, 2830, 2770};
 
     /**
      * The boss's three special attacks in turn through the real {@code Level} (#625): every {@value #BOSS_CYCLE_FRAMES} frames
@@ -267,6 +270,8 @@ class AllocationBudgetTest {
         for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);   // the hero finishes appearing
         Boss boss = level.boss();
         var clock = Boss.class.getDeclaredField("specialClock");
+        var liftClock = Boss.class.getDeclaredField("liftClock");
+        liftClock.setAccessible(true);
         var awakened = Boss.class.getDeclaredField("awakened");
         var change = Boss.class.getDeclaredMethod("change", Boss.State.class);
         clock.setAccessible(true);
@@ -278,11 +283,14 @@ class AllocationBudgetTest {
         Runnable[] rearm = new Runnable[BOSS_KINDS];
         for (int k = 0; k < BOSS_KINDS; k++) {
             float heroX = BOSS_HERO_X[k];
+            boolean lift = k == BOSS_KINDS - 1;
             rearm[k] = () -> {
                 try {
                     change.invoke(boss, Boss.State.WALK);
                     clock.setFloat(boss, Boss.SPECIAL_COOLDOWN);
+                    liftClock.setFloat(boss, lift ? Boss.LIFT_COOLDOWN : 0);
                 } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+                for (int i = 0; i < level.bossLifts().size(); i++) level.bossLifts().get(i).settle();
                 boss.position.x = BOSS_PLACE_X;
                 level.player.position.set(heroX, BOSS_HERO_Y);
                 level.player.setOnGround(true);
@@ -297,6 +305,10 @@ class AllocationBudgetTest {
             boss.update(STEP);
             boss.resolveCombat();
             boss.render(batch);
+            for (int l = 0; l < level.bossLifts().size(); l++) {
+                level.bossLifts().get(l).update(STEP);
+                level.bossLifts().get(l).render(batch);
+            }
             level.bossFx().update(STEP);
             level.bossFx().render(batch);
             level.fx().update(STEP);
@@ -304,10 +316,10 @@ class AllocationBudgetTest {
             seen[boss.getState().ordinal()] = true;
             peak[0] = Math.max(peak[0], level.bossFx().hard().count());
         });
-        for (Boss.State state : new Boss.State[]{Boss.State.ROCKS, Boss.State.ROOTS, Boss.State.BLOW})
+        for (Boss.State state : new Boss.State[]{Boss.State.ROCKS, Boss.State.ROOTS, Boss.State.BLOW, Boss.State.LIFT})
             assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
         assertTrue(peak[0] > 0, "the specials must throw particles");
-        assertWithinBudget("boss rocks, roots and blow", BOSS_SPECIALS_CEILING, bytes - rearmBytes);
+        assertWithinBudget("boss rocks, roots, blow and lift", BOSS_SPECIALS_CEILING, bytes - rearmBytes);
     }
 
     /** Escapes the deliberate allocation of {@link #theProbeCanReadAllocatedBytes()} so escape analysis keeps it. */

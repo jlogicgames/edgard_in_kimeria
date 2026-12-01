@@ -33,7 +33,7 @@ class BossSpecialsTest {
     /** The hero's body: 11x22, its centre this far right of the frame's left edge and its feet this far under the top. */
     private static final float HERO_CENTRE = HeroBody.CENTRE, HERO_FEET = 48, HERO_HALF = HeroBody.HALF;
     /** The boss's body centre, right of its frame's left edge. */
-    private static final float BOSS_CENTRE = 16;
+    private static final float BOSS_CENTRE = 37; // the treant's body centre in its frame (D174)
     /** The centre of the lower left platform, x 2688-2720 at y 240. */
     private static final float LOW_PLATFORM_X = 2704;
 
@@ -358,13 +358,13 @@ class BossSpecialsTest {
     @Test void theBlowKillsInItsDomeAndNowhereElse() {
         blowEnds(2860 - 30, FLOOR);
         assertTrue(hit());
-        blowEnds(2860 - 40 - HERO_HALF + 1, FLOOR);
-        assertTrue(hit(), "along the floor it reaches 40 px");
-        blowEnds(2860 - 40 - HERO_HALF - 1, FLOOR);
+        blowEnds(2860 - 48 - HERO_HALF + 1, FLOOR);
+        assertTrue(hit(), "along the floor it reaches 48 px (the 96 x 40 dome, D174)");
+        blowEnds(2860 - 48 - HERO_HALF - 1, FLOOR);
         assertFalse(hit());
-        blowEnds(2860 - 20, FLOOR - 34);
+        blowEnds(2860 - 20, FLOOR - 42);
         assertFalse(hit(), "a hero over its top is passed");
-        blowEnds(2860 - 40, FLOOR - 24);
+        blowEnds(2860 - 48, FLOOR - 30);
         assertFalse(hit(), "the box's upper corner is outside the dome");
     }
 
@@ -615,13 +615,13 @@ class BossSpecialsTest {
     }
 
     @Test void noBlowStartsOverAProtectedSpanAndTheSpecialStaysReady() {
-        for (float bossX : new float[]{2688 + 39, 2968 - 39}) {
+        for (float bossX : new float[]{2688 + 47, 2968 - 47}) {  // the dome is 96 px wide (D174)
             float heroX = bossX < 2800 ? bossX + 30 : bossX - 30;
             assertNotEquals(Boss.State.BLOW, chosen(bossX, heroX, FLOOR), "boss at " + bossX);
             assertTrue(boss.specialReady());
         }
-        assertEquals(Boss.State.BLOW, chosen(2688 + 40, 2688 + 70, FLOOR));
-        assertEquals(Boss.State.BLOW, chosen(2968 - 40, 2968 - 70, FLOOR));
+        assertEquals(Boss.State.BLOW, chosen(2688 + 48, 2688 + 78, FLOOR));
+        assertEquals(Boss.State.BLOW, chosen(2968 - 48, 2968 - 78, FLOOR));
     }
 
     @Test void aBadArenaFailsTheLoad() {

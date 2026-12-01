@@ -22,15 +22,19 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class BossFightRouteTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float HERO_CENTRE = HeroBody.CENTRE, HERO_HALF = HeroBody.HALF, BOSS_CENTRE = 16, BOSS_HALF = 9;
-    /** Body centres: the sword reaches at this distance; the counter and the blow are escaped beyond these. */
-    private static final float SWORD_REACH = 35.5f, COUNTER_ESCAPE = 44f, BLOW_ESCAPE = 40 + HERO_HALF + 3;
+    private static final float HERO_CENTRE = HeroBody.CENTRE, HERO_HALF = HeroBody.HALF, BOSS_CENTRE = 37, BOSS_HALF = 12; // the treant's body, x 25..48 of its frame (D174)
+    /**
+     * Body centres: the sword reaches at this distance; the counter and the blow are escaped beyond these. Each grew by what the
+     * treant's body and reach added (D174): the half body 9 -> 12 px, the counter's crescent 28 px past the body (the axe 15),
+     * the blow's dome 96 px wide (80).
+     */
+    private static final float SWORD_REACH = 38.5f, COUNTER_ESCAPE = 60f, BLOW_ESCAPE = 48 + HERO_HALF + 3;
     /**
      * The blade is out only after the wind-up (D169), so against a walking boss the hero swings while it is still on its way, from
      * as far as it closes in during the wind-up; nearer than {@link #TOO_LATE} its sweep would be poised by the time the blade came
-     * out (the axe starts from 31 px and is poised 0.1556 s later), and he steps back instead.
+     * out (the sweep starts from 35 px and is poised 0.1556 s later), and he steps back instead.
      */
-    private static final float WALK_REACH = SWORD_REACH + Boss.SPEED * Player.ATTACK_WINDUP_SECONDS, TOO_LATE = 35f;
+    private static final float WALK_REACH = SWORD_REACH + Boss.SPEED * Player.ATTACK_WINDUP_SECONDS, TOO_LATE = 39f;
     private static final float SHOT_DISTANCE = 70;
     /** A hero this close to the wall behind them stands and shoots. */
     private static final float CORNER = 24;
@@ -147,6 +151,7 @@ class BossFightRouteTest {
         float seconds = fight(Weapon.SWORD, false);
         assertTrue(seen.contains(Boss.State.ROCKS) || seen.contains(Boss.State.ROOTS) || seen.contains(Boss.State.BLOW),
             "the fight meets a special: " + seen);
+        assertTrue(seen.contains(Boss.State.LIFT), "the sword fight lasts past the lift's 10 s and meets it (D174): " + seen);
         assertEquals(UNEMPOWERED_SECONDS, seconds, .1f);
     }
 
@@ -181,5 +186,6 @@ class BossFightRouteTest {
         assertTrue(boss.energy() > 0);
     }
 
-    private static final float UNEMPOWERED_SECONDS = 26.87f, ELIXIR_SECONDS = 3.65f, FIREBALL_SECONDS = 10.55f;
+    /** Measured (D174, the treant with its lift): the sword alone was 26.87 s before the lift and the bigger reach. */
+    private static final float UNEMPOWERED_SECONDS = 30.48f, ELIXIR_SECONDS = 3.65f, FIREBALL_SECONDS = 10.55f;
 }
