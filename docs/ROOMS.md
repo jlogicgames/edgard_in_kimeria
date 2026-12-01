@@ -487,6 +487,20 @@ The leg-hold is first reached at 3.30 s. Moving only the exit's left side (x 704
 the mastered hero reaches the exit from above, against the wall, so its fall into the exit sets the time. Not yet played in
 the running game since the move ([#617](https://github.com/jlogicgames/edgard_in_kimeria/issues/617)).
 
+## forest-entry second Bat removed (#716, D180)
+
+On 2026-12-01 the author chose to remove Bat 43 (id 43, x 672) from `forest-2.tmx`, so that no jump over pit 2 can meet a
+monster ([D180](DECISIONS.md#d180-forest-entry-loses-its-second-bat-no-jump-over-pit-2-can-meet-a-monster-716-2026-12-01-amends-d105-d128-d166)).
+Nothing else in the map changed. Real input, hazards on, three identical attempts each (`RoomReplayTest`):
+
+| Route | With Bat 43 | Without it |
+| --- | ---: | ---: |
+| required (beat time) | 6.02 s, 4 beats (1.505 s per beat) | 5.45 s, 3 beats (1.82 s per beat) |
+| all coins | 12.97 s | 12.40 s |
+| collection return | 5.45 s | 5.45 s |
+
+Evidence limit: scripted routes only.
+
 ## Leg-hold and lance root: the two replacements (#561, #562, D128, D129)
 
 `forest-entry`: the Bomb (id 54) became a `LegHold` (same id 54) on the floor at x 496-528, where the stair's jump lands (the ledge x 416-480

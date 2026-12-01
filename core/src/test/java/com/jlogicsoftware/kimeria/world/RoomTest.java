@@ -673,9 +673,10 @@ class RoomTest {
         Level level = forest();
         var enemies = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance)
             .map(o -> (com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>) o).toList();
-        var killed = enemies.get(0);
+        // D180: the room holds one Bat and the YellowMob. The Bat survives (it keeps the place it is moved to); the mob is defeated.
+        var surviving = enemies.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Bat.class::isInstance).findFirst().orElseThrow();
+        var killed = enemies.stream().filter(e -> e != surviving).findFirst().orElseThrow();
         killed.collidedWithActor(true); // Secure a real defeat before its death animation ends.
-        var surviving = enemies.get(1);
         surviving.position.x += 8;
         float survivorX = surviving.getX();
         collect(level, ItemType.COIN); // Deliberately miss Bat. (The forest no longer holds a Bomb, D128: its secured state is tested on bomb-rooms-test.)
@@ -701,7 +702,7 @@ class RoomTest {
             }
             assertFalse(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN));
             level.resetCurrentRoom(player()); // Old coins and kills are secured; nothing here is provisional.
-            assertEquals(2, level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance).count());
+            assertEquals(1, level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance).count());
             level.enterNextRoom(player()); // forest-walls holds the Bat (#417)
             collect(level, ItemType.BAT);
             assertEquals(1, artifacts.items().size());

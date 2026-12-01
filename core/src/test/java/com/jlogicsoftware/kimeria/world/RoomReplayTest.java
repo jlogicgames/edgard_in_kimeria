@@ -135,28 +135,19 @@ class RoomReplayTest {
     }
 
     /**
-     * D128: Bat 43 patrols x 656-688 after the pit-2 landing, 16 px short of the exit. Its whole patrol stays clear of the exit, and the
-     * mastered route, started late by 0 to 4 s (0.2 s steps) so it meets the Bat at every point of its patrol, is never hit at the landing
-     * or on the way to the exit and reaches it ({@code replay} fails on a hit and when the exit is not reached).
+     * D180 (#716): no jump over pit 2 (x 560-608) can meet a monster. Bat 43 is gone, and over 40 s no monster of the room comes as far
+     * as the last beat's side of the room: all of them stay short of x 496, where the leg-hold and then the pit begin.
      */
-    @Test void theExitIsReachedSafelyPastBat43AtEveryBatPhase() {
+    @Test void noMonsterReachesTheSecondPitOrTheFloorBehindIt() {
         Level level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        Rectangle exit = level.roomLayout.rooms.get(0).exit();
-        var bat = level.objects.stream().filter(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Bat).map(o -> (com.jlogicsoftware.kimeria.entity.enemy.Bat) o)
-            .max(java.util.Comparator.comparingDouble(b -> b.hitboxBounds().x)).orElseThrow();
-        assertEquals(672f, bat.getX(), 0.5f, "Bat 43");
+        var room = level.roomLayout.rooms.get(0).bounds();
         for (int frame = 0; frame < 60 * 40; frame++) {
             level.update(REAL_STEP);
-            Rectangle b = bat.hitboxBounds();
-            assertTrue(b.x + b.width <= exit.x - 8f, "the Bat's patrol reaches x " + (b.x + b.width) + ", the exit starts at " + exit.x);
-            assertTrue(b.x >= 656f - 1f, "and it never patrols short of x 656 (its patrol is x 656-688)");
+            for (var object : level.objects) if (object instanceof Enemy<?> enemy) {
+                Rectangle b = enemy.hitboxBounds();
+                if (b.x < room.x + room.width) assertTrue(b.x + b.width <= 496f, enemy.getClass().getSimpleName() + " reaches x " + (b.x + b.width));
+            }
         }
-        StringBuilder deaths = new StringBuilder();
-        for (int delay = 0; delay <= 240; delay += 12) {
-            try { measure("forest-entry", 0, false, delay, ENTRY_JUMPS); }
-            catch (AssertionError e) { deaths.append(delay / 60f).append(" s: ").append(e.getMessage()).append('\n'); }
-        }
-        assertEquals("", deaths.toString(), "the mastered route, started late, died at the pit-2 landing or before the exit");
     }
 
     @Test void forestEntryRequiredRouteFitsTwentySeconds() {
@@ -203,7 +194,7 @@ class RoomReplayTest {
     private float legHoldArrival = -1;
     private static final float[] ENTRY_JUMPS = {80, 225, 540}, WALLS_JUMPS = {}, ROOST_JUMPS = {4554};
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 6.02f, WALLS_S = 5.28f, FISSURE_S = 8.55f, GLADE_S = 8.47f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.52f, CANOPY_S = 8.20f;
+    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 5.28f, FISSURE_S = 8.55f, GLADE_S = 8.47f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.52f, CANOPY_S = 8.20f;
     private static final float PIN_MARGIN = 0.1f;
     /** #327: the fissure room on a collection return, the beetle gone (8.08 s before the exit moved 16 px right). */
     private static final float FISSURE_RETURN_S = 7.88f;
