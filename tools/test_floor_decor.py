@@ -73,6 +73,14 @@ class PlacementTest(unittest.TestCase):
             rows[FLOOR - 1][column] = 1
         self.assertEqual(decor.places(room_map(), rows, SIZES), [])
 
+    def test_a_bare_tree_keeps_an_empty_column_either_side(self):
+        rows = empty_rows()
+        rows[FLOOR - 1][30] = min(decor.TREE_TILES)
+        placed = decor.places(room_map(), rows, SIZES)
+        self.assertGreater(len(placed), 16)
+        for piece, column, _ in placed:
+            self.assertFalse(column <= 31 and column + SIZES[piece][0] > 29, f'{piece} at column {column} leans on the tree')
+
 
 class ShippedMapsTest(unittest.TestCase):
     def test_every_forest_room_floor_decor_obeys_the_rules(self):

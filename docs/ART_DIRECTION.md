@@ -337,7 +337,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   red, violet, lime or honey, and no tuft of three caps, so none reads as a trap, its look-alike or a pickup. Placed by rule
   (`tools/floor_decor.py`): one typed pattern along every static floor from y 224 down, 16 px clear of gameplay objects near the
   floor and of anything that falls, 64 px between mushrooms and fungi (and the healer's mushroom) and between sticks and root
-  traps, never over a trunk or bush. About one piece per 70 px of floor. Measured over every camera: outline at most 0.195, body
+  traps, never over a trunk or bush and never in the column beside a bare tile tree. About one piece per 70 px of floor. Measured over every camera: outline at most 0.195, body
   0.083 to 0.198.
 - **Shared sky objects (author, 2026-11-19).** One moon and one set of clouds serve every world (Forest, Swamp, Steppe, Castle); in the
   Castle they are seen through the windows. The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
@@ -728,6 +728,18 @@ What `tools/check_contrast.py` (`validateContrast`) measures over the real layer
   Since [D120](DECISIONS.md#d120-depth-palette-the-near-layers-take-dark-real-colours-the-scenery-turns-bluer-lighter-and-greyer-with-depth-236-2026-11-21) their colours are in the depth palette: the violet contour `222034` is bark `2d2621`, the tufts moss
   `222c1d / 2c3627 / 38412f`; measured outline 0.199 (the wide tuft, the tile bush), 0.164 (dead trees), both inside the decor ceilings. With #607 (2026-11-27) the
   wide tuft left the sheet, and the report now measures the small one (gid 138, `forest-2`): outline 0.185, body 0.148.
+  The bare trees are made of the gids 91, 92, 95, 96, 110 to 113, 115 to 117, 131 to 133, 135 and 136 (`TREE_TILES` in `tools/floor_decor.py`):
+  two forked trees 3 tiles wide and 3 tall (91, 92 / 110 to 112 / 131, 132, and 95, 96 / 115 to 117 / 135, 136) and a single twig 2 tiles
+  tall (113 over 133). They stand in the `forest-2` boss room (columns 169 to 180) and, since 2026-12-02, on the floor of the other rooms
+  that have a free place: 27 trees in the three forest maps, one or two a room, plain `Background` tiles with their foot on a floor row.
+  A tree keeps 32 px from every gameplay object, counting a patrolling monster's whole route, a mover's travel and a ladder's whole drop
+  column (the ladder's top to the floor), and 48 px from a room's start, exit and edges; it stands at least one floor column inside the
+  ends of its floor, clear of trunks and bushes, with four empty rows over it (no ceiling block, hanging root or hanging decor within
+  16 px of it), and two trees of one room are at least 160 px apart, measured edge to edge. A new tree never shares a shape with the tree
+  next to it when that one is within 1400 px. The floor decor keeps one empty column from every tree (`floor_decor.py`, `TREE_TILES`). Trees go in before
+  `tools/parallax_game.py` runs. Three rooms have no tree because nothing keeps those distances: `forest-2` walls, `forest-2` fissure and
+  `forest-1` escalators; `forest-1` traps and `forest-2` entry keep the single twig they had (`forest-1` traps column 76, `forest-2`
+  entry column 14), and `forest-2` canopy now holds its twig (column 92) and a forked tree.
   The sheet's village sign (tile ids 29, 30, 49, 50) is removed with its three placements in forest-2
   ([#595](https://github.com/jlogicgames/edgard_in_kimeria/issues/595), 2026-11-25): it came from the first mock images, the game has no
   village, and its lettering could not be read over the depth palette.
