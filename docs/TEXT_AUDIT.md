@@ -91,11 +91,12 @@ again after each collection return. Lines are chosen by state (`HealerDialogue` 
 | `HEALER_INGREDIENTS` | Healer | Missing Bat or Mushroom, coins complete | Tale (the list is gone since #371; tale-voice pass #538, D134) |
 | `HEALER_PAYMENT` | Healer | Ingredients complete, coins missing | Tale (#538, D134: "my price") |
 | `HEALER_BOTH` | Healer | Both missing | Tale (the list is gone since #371; tale-voice pass #538, D134) |
-| `HEALER_OFFER` | Healer | Something missing, before the choice | Tale since #371; #538 (D134): "where this forest begins", "no road leads back" |
+| `HEALER_OFFER` | Healer | Something missing, before the choice | Tale since #371; #538 (D134): "where this forest begins"; #763 (D183): "the road back is hard to open" |
 | `HEALER_READY` | Healer | Everything collected | Tale since #371 ("ten times harder", the guardian); #538 (D134): "All is gathered" |
 | `HEALER_PAID` | Healer | After Pay | Tale since #371 (no narration of the player); #538 (D134): "my price is paid and my elixir runs in your veins" |
 | `HEALER_LOCK` | Healer | After Pay | Tale since #371; #538 (D134): the silver thread named in full, the elixir stays "until the guardian falls" |
 | `HEALER_RETURN`, `HEALER_BREW`, `HEALER_FIGHT` | Choice buttons | Choice step | Label, imperative |
+| `HEALER_RETRY_GO_BACK`, `HEALER_RETRY_FIGHT_ON` | Choice buttons of the offer after repeated boss deaths (#763, D183) | Choice step | Label, imperative |
 | `BAT`, `MUSHROOM`, `FOREST_COINS_COUNT`, `PAID` | Checklist beside the portraits | Every pre-boss meeting | Label |
 | `COINS` | **Unused**: no code read it (the checklist uses `FOREST_COINS_COUNT`). **Deleted (#374)** from `Msg` and all five catalogs | Never | Label |
 
@@ -173,6 +174,7 @@ pulling Edgard back (D81, [#341](https://github.com/jlogicgames/edgard_in_kimeri
 | Key | Trigger | Voice |
 | --- | --- | --- |
 | `HEALER_FIRST_DEATH` | The first death of a New Game run, once, saved when it opens (D81); dialogue screen, one line | Healer, tale |
+| `HEALER_RETRY_WEAK`, `HEALER_RETRY_GATHER` | The 10th death in the boss fight without the elixir, then every 15, 20, 25, ... deaths after each refusal (#763, D183); dialogue screen, two lines then two choices | Healer, tale |
 
 ### 1.10 Ending (once per finished run)
 
@@ -254,7 +256,7 @@ item may stay in this document as an untracked gap once committed: each needs it
 | --- | --- | --- | --- |
 | G1 | Fairies are named three times (torch, far-off fairy, blessing) and never seen. **Resolved (#338, D82):** the fairy is the healer's third gift (`HEALER_TALE_FAIRY`), visible in play; the torch and stone images no longer name a fairy, and the blessing names "your fairy". | `HEALER_TALE_FAIRIES`, `HEALER_TALE_LIFT`, `HEALER_TALE_BLESSING` | [#338](https://github.com/jlogicgames/edgard_in_kimeria/issues/338) |
 | G2 | The fireball has no origin (no F function). The healer's "won't affect magical items" points at an unnamed magic. | `FIREBALL`, `HEALER_GREETING`, `HEALER_PAID` | [#340](https://github.com/jlogicgames/edgard_in_kimeria/issues/340), done: `HEALER_TALE_FIREGIFT` and one `INTRO_LEAF_*` sentence (merged after this audit) |
-| G3 | One action, four names: EN "Fireball" and "Ranged" (`SHOOT`, removed with the touch prefixes in D138), pad "ranged" in About, "throw/fireball" in About; uk/pl/de/be call it "Fire" (Вогонь, Ogień, Feuer, Агонь) but be `FIREBALL_STOCK_FULL` says "fireballs" (вогненных шароў). | `FIREBALL`, `SHOOT`, `ABOUT_*`, `FIREBALL_STOCK_FULL` | [#340](https://github.com/jlogicgames/edgard_in_kimeria/issues/340) kept the labels; reconciled in [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369) |
+| G3 | One action, four names: EN "Fireball" and "Ranged" (`SHOOT`, removed with the touch prefixes in D138), pad "ranged" in About, "throw/fireball" in About; uk/pl/de/be call it "Fire" (Вогонь, Ogień, Feuer, Агонь) but be `FIREBALL_STOCK_FULL` said "fireballs" (вогненных шароў). **Resolved (#369, 2026-12-02):** the native-speaker review accepted the labels and the be line now says "Запас агню поўны" (glossary "Агонь"); its allowlist entry is removed. | `FIREBALL`, `SHOOT`, `ABOUT_*`, `FIREBALL_STOCK_FULL` | [#340](https://github.com/jlogicgames/edgard_in_kimeria/issues/340) kept the labels; resolved in [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369) |
 | G4 | The thread is only words; death shows nothing. | `HEALER_TALE_THREAD`, `INTRO_LEAF_*` | [#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341) |
 | G5 | `HEALER_TALE_WITCH`'s "berry that bursts" was written for the bomb; D40 replaced the bomb with an exploding stump. The image no longer matches the room. **Resolved (#370):** "stumps that burst". | `HEALER_TALE_WITCH` | [#370](https://github.com/jlogicgames/edgard_in_kimeria/issues/370) (tutorial tales rewrite) |
 | G6 | `forest-0` teaches five traps (thorn root, falling branch, falling stone, falling platform, stump); the witch line names two. **Resolved (#370):** the line names all five in three groups (rise, fall, burst). | `HEALER_TALE_WITCH` | [#370](https://github.com/jlogicgames/edgard_in_kimeria/issues/370) |
@@ -271,7 +273,7 @@ item may stay in this document as an untracked gap once committed: each needs it
 | G17 | Three "exit ahead" zone messages worded differently; two trap messages run to two sentences and over 70 EN chars. **Resolved (#373, D97):** one formula (the cue, then what to do), one exit wording, every message at most 59 EN chars. | `HINT_*_EXIT`, `HINT_STONE_ACROSS`, `HINT_TRAP_PLATFORM`, `HINT_PLATFORM_STONE`, `HINT_STONE_STUMP` | [#373](https://github.com/jlogicgames/edgard_in_kimeria/issues/373) (hint rewrite within D49/D50) |
 | G18 | `COINS` is in all five catalogs and read by no code. **Resolved (#374):** the key is deleted from `Msg` and all five catalogs, with its allowlist entry. | `COINS` | [#374](https://github.com/jlogicgames/edgard_in_kimeria/issues/374) |
 | G19 | The opening is long (790 to 877 chars) for one screen. #336 made it static (one page, the player turns it), so it can be read at the player's pace; a rule of three paragraphs per page or a word budget would keep it shorter. **Ending (#372):** two paragraphs and THE END, 265 EN characters of text, within the per-page budget; the opening was cut into six book leaves of at most 300 EN characters, then into twelve of at most 200 at the title's 30 px ([#615](https://github.com/jlogicgames/edgard_in_kimeria/issues/615); [#535](https://github.com/jlogicgames/edgard_in_kimeria/issues/535), [D133](DECISIONS.md#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24)). | `INTRO_LEAF_*` | [#336](https://github.com/jlogicgames/edgard_in_kimeria/issues/336) for layout; text in [#372](https://github.com/jlogicgames/edgard_in_kimeria/issues/372) |
-| G20 | The apostrophe in L'Kardina: STORY.md writes the Ukrainian form with a typographic ’ (Л’Кардина); all catalogs use ASCII '. Fix one form per language in the glossary. | `INTRO_LEAF_*` | [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369); glossary row "Villain" |
+| G20 | The apostrophe in L'Kardina: STORY.md writes the Ukrainian form with a typographic ’ (Л’Кардина); all catalogs use ASCII '. Fix one form per language in the glossary. **Resolved (#369, 2026-12-02):** the author, a native speaker, accepted the catalogs as they are. | `INTRO_LEAF_*` | [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369); glossary row "Villain" |
 
 ## 4. Draft style system (not approved)
 
@@ -366,7 +368,7 @@ go in a Python tool with its own test, data in one JSON file.
 
 | Check | Rule | Would flag today |
 | --- | --- | --- |
-| T1 glossary consistency | If the EN string contains a concept's EN stem, each translation contains that concept's stem in its language | pl `HEALER_TALE_WITCH`, pl `HEALER_TALE_BLESSING` (czarownica); be `FIREBALL_STOCK_FULL` (вогненных шароў vs Агонь) |
+| T1 glossary consistency | If the EN string contains a concept's EN stem, each translation contains that concept's stem in its language | pl `HEALER_TALE_WITCH`, pl `HEALER_TALE_BLESSING` (czarownica); be `FIREBALL_STOCK_FULL` (вогненных шароў vs Агонь; fixed by #369) |
 | T2 tale register | Tale-voice keys (`INTRO_LEAF_*`, `ENDING_STORY`, spoken `HEALER_*`, `EDGARD_*`) contain no control or jargon word (word-boundary stems in five languages, extending the list in `HealerDialogueTest`) | `HEALER_READY` (boss), `HEALER_PAID` (boss, damage), `HEALER_LOCK` (retries, boss), `HEALER_INGREDIENTS` and `HEALER_BOTH` (list), in all five languages where the word appears: 24 hits in the dry run (all rewritten by #371) (a naive substring check also hit "Listen" in `INTRO_LEAF_*`, so T2 must match word stems at word boundaries) |
 | T3 zone message budget | EN `HINT_*` at most 60 characters and at most two sentences | `HINT_STONE_THROW` 65, `HINT_TRAP_STUMP` 64, `HINT_TRAP_PLATFORM` 73, `HINT_PLATFORM_STONE` 75, `HINT_STONE_STUMP` 77 (all rewritten within 60 by #373) |
 | T4 no key names in zone messages | No binding token (J, K, L, W, A, S, D, Z, X, C, Esc, Tab, Enter, Space) followed by `+` or `:` or standing as a key list | none (the naive single-letter check falsely flags the English article "A" four times; the tool must match the binding pattern, not any capital letter) |
@@ -389,7 +391,7 @@ rewrite (or with an explicit, argued allowlist entry per remaining hit, removed 
 2. EN rewrite, in story order (opening, tutorial tales, zone messages, pre-boss, victory, ending),
    after #338/#340/#341 settle the fairy, fire and thread facts; author approval per scene.
 3. Translations uk/pl/de/be with the glossary; allowlist emptied; LOCALIZATION_VALIDATION.md
-   updated; native-speaker review stays a separate, explicit "not verified" item.
+   updated; native-speaker review stays a separate, explicit "not verified" item (done 2026-12-02, #369).
 
 ## 5. Where accepted pieces would live
 
@@ -413,5 +415,5 @@ rewrite (or with an explicit, argued allowlist entry per remaining hit, removed 
 | [#372](https://github.com/jlogicgames/edgard_in_kimeria/issues/372) | Ending in the healer's voice within the MVP decision of STORY.md | G8, G9, G10, G15, G19 (done) |
 | [#373](https://github.com/jlogicgames/edgard_in_kimeria/issues/373) | Zone message rewrite: one "exit ahead" form, trap lines within 60 EN chars | G17 (done, D97) |
 | [#374](https://github.com/jlogicgames/edgard_in_kimeria/issues/374) | Remove or use the unused `COINS` key | G18 (done: deleted) |
-| [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369) | Native-speaker review of uk/pl/de/be, glossary forms (including the fire's name from #340; Polish "czarownica" was fixed by #370) | G3, G14, G20 |
+| [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369) | Native-speaker review of uk/pl/de/be, glossary forms (including the fire's name from #340; Polish "czarownica" was fixed by #370) | G3, G14, G20 (done: accepted by the author, a native speaker, 2026-12-02) |
 | [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368) | In-game visual checks | Look of rewritten texts in the running game |

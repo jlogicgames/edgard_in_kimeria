@@ -55,6 +55,9 @@ Preserve these distinctions unless the request changes them:
   must reference the replacement hero and discard support references to old
   platforms before binding to the rebuilt traversal graph (`Enemy.revisit`).
   Inactive rooms do not advance simulation.
+- The healer's offer after repeated deaths in the boss fight (D183, #763) is the one return that rebuilds mutable room state as
+  authored (`Level.returnAfterBossRetryOffer`): it lifts the fight lock and keeps only secured loot and killed monsters. The
+  death counter (`world.BossRetryOffers`) is run state of the `Level`, never saved.
 - Restart Level restores level-entry currency/inventory and rebuilds the level.
   It is not the operation used for collection return or room death.
 - Spent inventory is distinct from collection identity: payment must not respawn

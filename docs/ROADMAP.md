@@ -22,8 +22,8 @@ English, Ukrainian, Polish, German and Belarusian are implemented in the current
 build by [#85](https://github.com/jlogicgames/edgard_in_kimeria/issues/85), merged in
 [PR #150](https://github.com/jlogicgames/edgard_in_kimeria/pull/150). Catalog/font
 validation and editing instructions are in [LOCALIZATION.md](LOCALIZATION.md).
-This is the language baseline for future text; native-speaker review and final
-campaign/device acceptance remain release work.
+This is the language baseline for future text; the native-speaker review of uk, pl, de and be was accepted by the author on 2026-12-02
+([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)); final campaign/device acceptance remains release work.
 
 **Two different meanings of MVP:**
 
@@ -124,7 +124,7 @@ headless author check, then the author's desktop and web play-through of 2026-11
 **Traps room (#200) is built** (`forest-0-traps`, 720 px, the last room: a pit bridged by one falling platform, then a contact bomb (since #233 an exploding stump of the same geometry, see [D47](DECISIONS.md#d47-explosive-traps-replace-the-bomb-exploding-stump-and-exploding-root)), each with its D7 warning; mistakes cost one cheap room retry; mastered route about 6.1 s,
 headless author check, then the author's desktop and web play-through of 2026-11-05; not a novice playtest): see [D40](DECISIONS.md#d40-the-tutorial-traps-lesson-rule). **The forest-0 lesson sequence (lever, ladder, wall, platform, stone, traps) is complete.**
 **Explosive traps (#233) are implemented** (exploding stump and root replace the glass-bottle bomb: touch or a fireball / thrown stone from afar lights them, shared D7 warning, one 64x64 blast, a mandatory floor bypass checked at load; the only shipped placement is the stump in the traps room; the separate `Bomb` in `forest-2` has its own redrawn sprite and keeps the shader blast, [D60](DECISIONS.md#d60-the-bomb-gets-its-own-redrawn-sprite); automated tests only): see [D47](DECISIONS.md#d47-explosive-traps-replace-the-bomb-exploding-stump-and-exploding-root).
-**Healer tales (#220)** open and close the tutorial in fairy-tale language (start of a new game, end before forest-1): see [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial). Both tales (start and farewell) were played by the author on 2026-11-05 with no remarks; the de, pl, uk and be translations are not native-reviewed.
+**Healer tales (#220)** open and close the tutorial in fairy-tale language (start of a new game, end before forest-1): see [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial). Both tales (start and farewell) were played by the author on 2026-11-05 with no remarks; the de, pl, uk and be translations were accepted by the author, a native speaker, on 2026-12-02 (#369).
 
 **Author acceptance of the forest-0 tutorial (2026-11-05):** Adam Konter (project author) played the whole tutorial on desktop (keyboard only) and also checked the web build. All six rooms, both healer dialogues (start tale and farewell) and the transition into forest-1 were checked, with no remarks (OK). Not checked in that session: gamepad, touch controls, native-speaker quality of the de/pl/uk/be translations (the author reported a desktop keyboard and gamepad check in both layouts on 2026-11-06, without naming a build or rooms; see [#101](https://github.com/jlogicgames/edgard_in_kimeria/issues/101) above). Still not done: touch in both layouts, native-speaker translation check, novice playtests (#129–#131). Mastered route times above are headless author checks and are unchanged. Record: [ROOMS.md](ROOMS.md#author-acceptance-of-forest-0-2026-11-05).
 
@@ -294,7 +294,7 @@ next experiment. Four stage names/icons alone do not complete the mechanics MVP.
   - [ ] EN rewrite in story order (opening, tutorial tales, zone messages, pre-boss, victory, ending) after #338, #340
     and #341 settle the fairy, fire and thread facts; author approval per scene (#370, #371, #372, #373, #374).
   - [ ] Translations uk/pl/de/be with the glossary; allowlist emptied; LOCALIZATION_VALIDATION.md updated;
-    native-speaker review stays a separate, explicit "not verified" item (#369).
+    native-speaker review stays a separate item (#369; accepted by the author, a native speaker, 2026-12-02).
 - [x] [#386](https://github.com/jlogicgames/edgard_in_kimeria/issues/386) One style system from the playtest audits
   ([D75](DECISIONS.md#d75-one-style-system-the-design-language-card-first-rules-land-complete-386-2026-11-16)):
   [STYLE_SYSTEM.md](STYLE_SYSTEM.md) is the entry point; new gates `TrapTeachingRoomTest`, `check_doc_gaps.py`,
@@ -304,9 +304,8 @@ next experiment. Four stage names/icons alone do not complete the mechanics MVP.
     which principle 1 and D71's VISIBLE lean on.
   - [x] [#388](https://github.com/jlogicgames/edgard_in_kimeria/issues/388) audit every hazard against principle 4 (warn
     before, consequence after): D93; one fix issue per gap, #443 to #448, enemies in #240 (done, D171, D173).
-  - [ ] [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368) and
-    [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369) in-game and native-speaker checks of the playtest
-    changes.
+  - [ ] [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368) in-game checks of the playtest changes (the
+    native-speaker check, [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369), was accepted by the author on 2026-12-02).
 - [ ] [#132](https://github.com/jlogicgames/edgard_in_kimeria/issues/132) Revise the level and content scope from results. Related existing tasks:
   [#73](https://github.com/jlogicgames/edgard_in_kimeria/issues/73)
   and [#75](https://github.com/jlogicgames/edgard_in_kimeria/issues/75).
@@ -369,7 +368,7 @@ Temporary assets and balance may still require refinement.
   [PLAYTEST_WARNING_TIMES.md](PLAYTEST_WARNING_TIMES.md)). Playtest presentation and readability
   fixes: #335-#352 ([PLAYTEST_1.md](PLAYTEST_1.md)).
 - [ ] [#143](https://github.com/jlogicgames/edgard_in_kimeria/issues/143) Complete final campaign text and review all five supported languages
-  (EN/UK/PL/DE/BE), including native-speaker review of the new translations and final
+  (EN/UK/PL/DE/BE), including the native-speaker review of the new translations (accepted by the author, 2026-12-02, #369) and final
   device/layout checks. The catalog/font infrastructure from
   [#85](https://github.com/jlogicgames/edgard_in_kimeria/issues/85) is already merged;
   its completion does not complete this release pass.

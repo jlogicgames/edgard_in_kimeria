@@ -701,7 +701,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /**
      * Rebuilds only the active room without reloading the map: at a frame boundary after a pit, or at the black of
      * the death fade after the thread's pull, where the camera snaps to the start instead of panning (#341, D81).
-     * The first death of a run then opens the healer's line.
+     * The first death of a run then opens the healer's line; so does the death that brings the offer to go back after
+     * repeated deaths in the boss fight (#763), when the first-death line is not due.
      */
     private void rebuildRoom(boolean underBlack) {
         flights.clear();
@@ -721,6 +722,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             firstDeathTold = true; // consumed on opening, like the tales
             if (savedProgress != null) savedProgress.setFirstDeathTold(true);
             openScriptedHealer(HealerDialogue.firstDeath());
+        } else if (level.takeBossRetryOffer()) {
+            openScriptedHealer(HealerDialogue.bossRetry()); // #763, D183: the same black, the same silver thread
         }
     }
 
@@ -769,6 +772,31 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 gameStarted = true;
                 uiState = UiState.PLAYING;
             }
+            case GATHER -> {
+                if (healer == null || healer.kind() != HealerDialogue.Kind.BOSS_RETRY) return;
+                // #763, D183: the fight lock is lifted and the level is rebuilt as authored, loot and kills kept. The room was
+                // rebuilt under the black of the death fade (or after a pit, with none); the hero lands in the first room alike.
+                player = new Player(assets, this, 0, 0);
+                level.returnAfterBossRetryOffer(player);
+                roomStartCoins = coinsCollected;
+                timeScale = 1;
+                if (deathFade.dark()) player.arriveUnderThread(); else player.arriveAfterReset();
+                cameraTarget.set(player.roomCameraTarget());
+                cameraPanning = false;
+                healer = null;
+                gamepad.suppressJumpUntilRelease();
+                gameStarted = true;
+                uiState = UiState.PLAYING;
+            }
+            case FIGHT_ON -> {
+                if (healer == null || healer.kind() != HealerDialogue.Kind.BOSS_RETRY) return;
+                level.refuseBossRetryOffer();
+                healer = null;
+                player.resetJumpInput();
+                gamepad.suppressJumpUntilRelease();
+                gameStarted = true;
+                uiState = UiState.PLAYING;
+            }
             case BREW -> { if (level.brewElixir()) { roomStartCoins = coinsCollected; openHealer(true, false); } }
             case CONTINUE -> {
                 if (healer == null) return;
@@ -785,6 +813,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                         uiState = UiState.PLAYING;
                     }
                     case PRE_BOSS -> { }
+                    case BOSS_RETRY -> { } // its choices are GATHER and FIGHT_ON, never CONTINUE
                 }
             }
             case FIGHT -> {

@@ -6,7 +6,11 @@ import java.util.List;
 
 /** Dialogue timeline; input edges and rendering are supplied by the host. */
 public final class HealerDialogue {
-    public enum Choice { RETURN, BREW, FIGHT, CONTINUE }
+    public enum Choice {
+        RETURN, BREW, FIGHT, CONTINUE,
+        /** After repeated deaths in the boss fight (#763): back to the forest to gather what is missing; or stay in the fight. */
+        GATHER, FIGHT_ON
+    }
     /** The screen's opening (D78): the frame unfolds and the thread draws in; letters start after it, gameplay waits as before. */
     public static final float OPEN_SECONDS = 0.3f;
     /** The line that ties the silver thread (#495) draws it from Edgard's wrist to the healer over this long. */
@@ -14,7 +18,8 @@ public final class HealerDialogue {
     private static final float LETTERS_PER_SECOND = 38f;
     // Constant lists: the view asks for the choices every frame.
     private static final List<Choice> NO_CHOICES = List.of(), FIGHT_ONLY = List.of(Choice.FIGHT),
-        RETURN_OR_FIGHT = List.of(Choice.RETURN, Choice.FIGHT);
+        RETURN_OR_FIGHT = List.of(Choice.RETURN, Choice.FIGHT),
+        GATHER_OR_FIGHT_ON = List.of(Choice.GATHER, Choice.FIGHT_ON);
     private final List<Msg> lines;
     private final boolean eligible, paid;
     /** The index of the line that ties the thread (the start tale only), or -1: the thread is there from the opening. */
@@ -30,8 +35,8 @@ public final class HealerDialogue {
     /** Scripted scenes (no checklist, no choices) finish with {@link Choice#CONTINUE}. */
     private final Kind kind;
 
-    /** Which conversation this is; the scripted ones are never offered choices. */
-    public enum Kind { PRE_BOSS, VICTORY, TUTORIAL_START, TUTORIAL_END, FIRST_DEATH }
+    /** Which conversation this is; the scripted ones carry no checklist and end in {@link Choice#CONTINUE}, except {@code BOSS_RETRY}, which ends in a choice. */
+    public enum Kind { PRE_BOSS, VICTORY, TUTORIAL_START, TUTORIAL_END, FIRST_DEATH, BOSS_RETRY }
 
     private HealerDialogue(Kind kind, List<Msg> lines) {
         eligible = paid = false;
@@ -63,9 +68,17 @@ public final class HealerDialogue {
         return new HealerDialogue(Kind.FIRST_DEATH, List.of(Msg.HEALER_FIRST_DEATH));
     }
 
+    /**
+     * The healer's offer after repeated deaths in the boss fight without the elixir (#763, D183): two healer lines, then the same
+     * two-choice navigation as the pre-boss meeting ({@link Choice#GATHER} or {@link Choice#FIGHT_ON}).
+     */
+    public static HealerDialogue bossRetry() {
+        return new HealerDialogue(Kind.BOSS_RETRY, List.of(Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER));
+    }
+
     public boolean postVictory() { return postVictory; }
     public Kind kind() { return kind; }
-    /** True for every conversation that is a fixed script ending in CONTINUE. */
+    /** True for every conversation that is a fixed script with no checklist (they end in CONTINUE; the boss-retry offer ends in a choice). */
     public boolean scripted() { return kind != Kind.PRE_BOSS; }
     /** The recipe checklist belongs to the pre-boss meeting only. */
     public boolean showsChecklist() { return !scripted(); }
@@ -136,6 +149,7 @@ public final class HealerDialogue {
     public int selected() { return selected; }
     public void select(int index) { if (index >= 0 && index < choices().size()) selected = index; }
     public List<Choice> choices() {
+        if (kind == Kind.BOSS_RETRY) return GATHER_OR_FIGHT_ON;
         if (scripted()) return NO_CHOICES;
         if (paid) return FIGHT_ONLY;
         return eligible ? NO_CHOICES : RETURN_OR_FIGHT;
@@ -160,6 +174,7 @@ public final class HealerDialogue {
         int length = completeText(language).length();
         if (!instantText && characters < length) { characters = length; return null; }
         if (line + 1 < lines.size()) { line++; characters = 0; lineTime = 0; }
+        else if (kind == Kind.BOSS_RETRY) choosing = true;
         else if (scripted()) { finished = true; return Choice.CONTINUE; }
         else if (eligible && !paid) return Choice.BREW;
         else choosing = true;

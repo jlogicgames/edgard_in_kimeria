@@ -22,6 +22,8 @@
         "HEALER_RETURN",
         "HEALER_BREW",
         "HEALER_FIGHT",
+        "HEALER_RETRY_GO_BACK",
+        "HEALER_RETRY_FIGHT_ON",
         "HEALER_HINT"
       ]
     },
@@ -834,14 +836,5 @@
     ],
     "catalogClass": "core/src/main/java/com/jlogicsoftware/kimeria/localization/Msg.java"
   },
-  "allowlist": [
-    {
-      "check": "T1",
-      "key": "FIREBALL_STOCK_FULL",
-      "lang": "be",
-      "term": "fire",
-      "issue": "#369",
-      "reason": "#340 (landed, closed) kept the fire's labels; the Belarusian label still says 'вогненных шароў', not the glossary 'Агонь'. Reconciled in the native-speaker review."
-    }
-  ]
+  "allowlist": []
 }

@@ -133,7 +133,7 @@ class LocalizationLayoutTest {
                     assertTrue(lines(zone, message.t(language), Hud.ZONE_WIDTH) <= 2, prefix + message);
                 // Spoken healer/player lines are measured against the actual two-thirds regions
                 // and frame-derived height in HealerDialogueTest, including every typed dialogue key.
-                for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_FIGHT})
+                for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_FIGHT, Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON})
                     assertTrue(new GlyphLayout(dialogue, message.t(language)).width <= 512, prefix + message);
                 // D138 (#492): the touch buttons carry pictograms, so the only touch text is the portrait strip's rotate prompt (D140, #493):
                 // at most two lines in the strip's 360 units minus the side margins, at the prompt's own large size.
@@ -215,7 +215,7 @@ class LocalizationLayoutTest {
                 assertTrue(rowsBottom <= choices - 4, "three rows stay above the choices: " + rowsBottom);
             }
             System.out.printf("LAYOUT widest checklist row over five languages: %.1f px of %.1f beside the icon%n", widestRow, column - HealerDialogueView.ROW_ICON - HealerDialogueView.ROW_GAP);
-            for (Language language : Language.values()) for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_FIGHT})
+            for (Language language : Language.values()) for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_FIGHT, Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON})
                 assertTrue(new GlyphLayout(dialogue, message.t(language)).width <= column - markers,
                     language.code() + " " + message + " in the " + column + " px choice button");
         } finally { Gdx.files = previous; }

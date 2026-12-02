@@ -536,6 +536,8 @@ public final class HealerDialogueView {
             case RETURN -> Msg.HEALER_RETURN;
             case BREW -> Msg.HEALER_BREW;
             case FIGHT -> Msg.HEALER_FIGHT;
+            case GATHER -> Msg.HEALER_RETRY_GO_BACK;
+            case FIGHT_ON -> Msg.HEALER_RETRY_FIGHT_ON;
             case CONTINUE -> throw new IllegalStateException("Continuation has no choice button");
         };
     }

@@ -256,6 +256,60 @@ class HealerDialogueTest {
         }
     }
 
+    /** #763, D183: two healer lines, then the two choices of the pre-boss meeting's navigation; no checklist, no CONTINUE. */
+    @Test void theBossRetryOfferIsTwoHealerLinesThenGatherOrFightOnWithTheSameNavigation() {
+        for (Language language : Language.values()) {
+            HealerDialogue offer = HealerDialogue.bossRetry();
+            assertEquals(HealerDialogue.Kind.BOSS_RETRY, offer.kind());
+            assertFalse(offer.showsChecklist());
+            assertTrue(offer.choices().size() == 2, "the choices are known from the start, the view builds them once");
+            assertEquals(java.util.List.of(HealerDialogue.Choice.GATHER, HealerDialogue.Choice.FIGHT_ON), offer.choices());
+            offer.update(HealerDialogue.OPEN_SECONDS);
+            for (Msg line : java.util.List.of(Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER)) {
+                assertEquals(line.t(language), offer.completeText(language));
+                assertFalse(offer.edgardSpeaking());
+                assertNull(offer.interact(language, true, 0, true, 0), "the first press reveals the line");
+                assertFalse(offer.choosing());
+                assertNull(offer.interact(language, true, 0, true, 0), "the next press advances; it never also picks a choice");
+            }
+            assertTrue(offer.choosing(), "after the last line the choices open");
+            assertNull(offer.interact(language, true, 0, false, -1), "a fresh advance press picks nothing once the choices are open");
+            assertEquals(0, offer.selected());
+            assertNull(offer.interact(language, true, 1, true, -1), "navigation wins over confirmation, even with the mirrored action held");
+            assertEquals(HealerDialogue.Choice.FIGHT_ON, offer.choices().get(offer.selected()));
+            assertEquals(HealerDialogue.Choice.FIGHT_ON, offer.interact(language, false, 0, true, -1));
+            assertEquals(HealerDialogue.Choice.GATHER, offer.interact(language, false, 0, false, 0), "a tap picks the first choice");
+            assertNull(offer.interact(language, false, 0, false, -1), "holding picks nothing");
+            assertTrue(offer.scripted(), "no checklist, so the level-exit guard treats it as a scene");
+        }
+    }
+
+    /** #763: the offer's two lines and two labels fit their places in every language at both text tiers; each line takes at most three of the four lines. */
+    @Test void theBossRetryTextFitsEveryLanguageAtBothSizes() {
+        for (int size : new int[]{FontSizes.DIALOGUE, FontSizes.DIALOGUE_LARGE}) {
+            var font = dialogueFont(size);
+            for (Language language : Language.values()) for (Msg line : new Msg[]{Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER}) {
+                int lines = assertLineFits(font, line.t(language), language, line);
+                assertTrue(lines <= 3, () -> language + " " + line + " takes " + lines + " lines at " + size + " px, D142 says at most three");
+            }
+            for (Language language : Language.values()) for (Msg label : new Msg[]{Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON})
+                assertTrue(new GlyphLayout(font, label.t(language)).width <= 512, language + " " + label + " is one short button label");
+            font.dispose();
+        }
+        for (Language language : Language.values()) for (Msg line : new Msg[]{Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER})
+            assertTrue(line.t(language).length() <= 152, language + " " + line + " stays within the tale limit of 152 characters");
+    }
+
+    @Test void theBossRetryTextKeepsTheTaleRegisterWithoutNamingControlsOrMechanics() throws java.io.IOException {
+        for (Language language : Language.values()) {
+            var groups = registerGroups(language);
+            String text = Msg.HEALER_RETRY_WEAK.t(language) + " " + Msg.HEALER_RETRY_GATHER.t(language);
+            assertFalse(text.isBlank(), language + " has the offer's two lines");
+            for (var group : groups.entrySet()) for (var pattern : group.getValue())
+                assertFalse(pattern.matcher(text).find(), language + " names " + group.getKey() + ": " + pattern);
+        }
+    }
+
     @Test void navigationCannotConfirmEvenWhenMirroredGamepadActionIsSimultaneous() {
         HealerDialogue dialogue = new HealerDialogue(false, true, true, false, false);
         dialogue.update(HealerDialogue.OPEN_SECONDS); // the screen is open (D78); input before that is ignored
@@ -586,7 +640,7 @@ class HealerDialogueTest {
 
     private static boolean isSpokenDialogueLine(Msg message) {
         if (message == Msg.HEALER_RETURN || message == Msg.HEALER_BREW || message == Msg.HEALER_FIGHT
-            || message == Msg.HEALER_HINT) return false;
+            || message == Msg.HEALER_RETRY_GO_BACK || message == Msg.HEALER_RETRY_FIGHT_ON || message == Msg.HEALER_HINT) return false;
         return message.name().startsWith("HEALER_") || message.name().startsWith("EDGARD_");
     }
 

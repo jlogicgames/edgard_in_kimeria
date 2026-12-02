@@ -78,7 +78,7 @@ class TextMinimumSizeTest {
         final Hud hud;
         final ControlsView controls;
         final HealerDialogueView dialogue;
-        final HealerDialogue preBoss = new HealerDialogue(false, false, false, false, false), tale = HealerDialogue.tutorialStart();
+        final HealerDialogue preBoss = new HealerDialogue(false, false, false, false, false), tale = HealerDialogue.tutorialStart(), retry = HealerDialogue.bossRetry();
         final Level level = harness.roomOf("forest-1", 3);
         final ArtifactInventory inventory = new ArtifactInventory();
 
@@ -89,11 +89,12 @@ class TextMinimumSizeTest {
             dialogue = new HealerDialogueView(assets);
             preBoss.setInstantText(true);
             tale.setInstantText(true);
+            retry.setInstantText(true);
         }
 
         /** Both dialogues opened (their frame, thread and box whole), then one drawn frame. */
         void frame() {
-            for (HealerDialogue talk : new HealerDialogue[]{preBoss, tale}) for (int i = 0; i < 40; i++) talk.update(1f / 60f);
+            for (HealerDialogue talk : new HealerDialogue[]{preBoss, tale, retry}) for (int i = 0; i < 40; i++) talk.update(1f / 60f);
             draw();
         }
 
@@ -102,7 +103,7 @@ class TextMinimumSizeTest {
             overlay.beginFrame();
             hud.render(batch, null, false, null, "60 FPS");
             controls.draw(batch, ControlsView.Mode.KEYBOARD, Language.ENGLISH, false);
-            for (HealerDialogue talk : new HealerDialogue[]{preBoss, tale}) dialogue.render(batch, overlay, talk, Language.ENGLISH, level, inventory);
+            for (HealerDialogue talk : new HealerDialogue[]{preBoss, tale, retry}) dialogue.render(batch, overlay, talk, Language.ENGLISH, level, inventory);
             overlay.flushText(batch);
         }
     }

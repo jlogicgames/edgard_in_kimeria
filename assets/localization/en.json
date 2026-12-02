@@ -58,7 +58,7 @@
   "HEALER_PAYMENT": "The bat wing and the mushroom are here, but not my price. I take every coin of this forest; the coins of other lands are worth nothing to me.",
   "HEALER_BOTH": "My pot stands hungry and my price is not yet met. The elixir asks a bat wing, a mushroom and every coin of this forest.",
   "HEALER_READY": "All is gathered: the bat wing, the mushroom and every coin of this forest. Drink my elixir, and your sword will strike the guardian ten times harder.",
-  "HEALER_OFFER": "I can send you back to where this forest begins, to seek what you missed. Or face the guardian without my elixir; once you meet him, no road leads back.",
+  "HEALER_OFFER": "I can send you back to where this forest begins, to seek what you missed. Or face the guardian without my elixir; once you meet him, the road back is hard to open.",
   "HEALER_PAID": "Edgard, my price is paid and my elixir runs in your veins. Your sword strikes the guardian ten times harder now, but my fire burns no hotter.",
   "HEALER_LOCK": "Should the night swallow you, I will draw the silver thread, and my elixir will stay in you until the guardian falls. Go on.",
   "HEALER_RETURN": "Return to the forest entrance",
@@ -148,5 +148,9 @@
   "EDGARD_TALE_READY": "Forgive my haste, healer. Am I ready for the road, then?",
   "HEALER_TALE_HEROES": "Ready as the heroes of old tales, who were afraid and went on all the same. A true warrior needs no more than that.",
   "HEALER_TALE_BLESSING": "Take my blessing: walk lightly, look keenly, and trust no path that seems too kind, for the witch smiles sweetest. May your fairy light your road. Go on.",
-  "HEALER_FIRST_DEATH": "Edgard, the night swallowed you, so I drew the silver thread, and you rise again at the path's edge. Go on."
+  "HEALER_FIRST_DEATH": "Edgard, the night swallowed you, so I drew the silver thread, and you rise again at the path's edge. Go on.",
+  "HEALER_RETRY_WEAK": "Edgard, the guardian is strong, and you are still weak. But my elixir will even the scales.",
+  "HEALER_RETRY_GATHER": "Go back and gather what is still missing, and I will brew it. The forest will lie as you first found it.",
+  "HEALER_RETRY_GO_BACK": "Go back and gather",
+  "HEALER_RETRY_FIGHT_ON": "Fight on"
 }

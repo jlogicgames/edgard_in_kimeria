@@ -37,6 +37,10 @@ Do not invent destinations, quests or character history; distinguish proposed wo
 from author-approved story. Wording follows [text style](../../../docs/TEXT_STYLE.md) (tale voice, glossary);
 use the kimeria-game-text skill for any string change.
 Post-victory dialogue has no recipe checklist, payment or fight/return choices.
+The one scripted scene that ends in a choice is the boss-retry offer (`Kind.BOSS_RETRY`, D183, #763: two healer lines, then
+`Choice.GATHER` or `Choice.FIGHT_ON`, navigated like the pre-boss choices). It opens from `KimeriaGame.rebuildRoom` when
+`Level.takeBossRetryOffer()` says the death count is due; a new such scene needs its choices added to `HealerDialogue.choices()`
+and its labels to `HealerDialogueView.choiceLabel`.
 
 The pre-boss first/repeat meeting flag belongs to the live `Level`. Read and mark it only
 when the game opens a genuine unpaid healer meeting; `prepareHealer()` also runs for

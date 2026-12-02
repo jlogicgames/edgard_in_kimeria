@@ -779,6 +779,9 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 - **Implementation status:** The design rule applies to the whole campaign.
   Runtime retention is tracked in #158; acceptance for each campaign map is
   verified separately.
+- **Amended by [D183](#d183-after-repeated-deaths-in-the-boss-fight-without-the-elixir-the-healer-offers-the-way-back-763-2026-12-02-amends-d26)
+  (#763):** the one return the healer offers after repeated deaths in the boss fight rebuilds every room's mutable world as authored
+  (secured loot and killed monsters stay); every other return and death keeps the rule above.
 - **Details:** [Campaign design](GAME_DESIGN.md#observe-plan-and-commit-d26),
   [room-authoring contract](ROOMS.md#puzzle-platformer-authoring-contract-d26),
   [state boundaries](HEALER.md#state-policy), [#158](https://github.com/jlogicgames/edgard_in_kimeria/issues/158).
@@ -6772,3 +6775,54 @@ points above are met where the text does not say, and what was added:
 - **A rule relaxed, for the author's eye:** the 64 px hop between rotten branches no longer fits inside the 0.5 s warning (0.63 s). It
   only matters to a hero who misses and falls back, who finds the branch he left gone; a hero who lands always had the next branch
   fresh, and every branch he left still falls behind him (`TreeClimbTest`). The test now allows 0.7 s; `docs/TRAPS.md` says 0.63 s.
+
+## D183. After repeated deaths in the boss fight without the elixir the healer offers the way back ([#763](https://github.com/jlogicgames/edgard_in_kimeria/issues/763), 2026-12-02, amends D26)
+
+- **Cause:** choosing "fight without the elixir" commits the encounter (`Level.commitBossEncounter`, `fightCommitted`): the pre-boss
+  healer and every way back are gone until the guardian falls. A player who cannot beat him without the elixir could only restart the
+  whole game or the level (author, 2026-12-02: "in the boss room a player can die without limit").
+- **Count:** deaths in the committed fight while the elixir is not drunk (`Level.playerDied`, in the boss room only; a hit and a pit
+  alike). Deaths on the way to the boss are ordinary retries and never counted; deaths with the elixir are never counted.
+  `world.BossRetryOffers` holds the count and the schedule; it is run state of the `Level`, never saved (no `SavedProgress` change).
+- **Offer:** the death that reaches the count opens the healer where the first-death line opens (D81): at the black of the death fade
+  after the room is rebuilt (on the rebuild frame after a pit), through `HealerDialogue.Kind.BOSS_RETRY`. Two healer lines
+  (`HEALER_RETRY_WEAK`: the guardian is strong, Edgard weak, but the elixir will even the scales; `HEALER_RETRY_GATHER`: go back and
+  gather what is missing, he will brew it, the forest will lie as Edgard first found it) and two choices (`HEALER_RETRY_GO_BACK` "Go back
+  and gather", `HEALER_RETRY_FIGHT_ON` "Fight on") with exactly the navigation of the pre-boss choices (fresh press, navigation wins over
+  confirmation, a tap picks, held input suppressed, Esc pauses). EN text approved by the author in chat, 2026-12-02; uk, pl, de and be
+  follow the tale voice (the two buttons are labels, listed beside `HEALER_RETURN`, `HEALER_BREW`, `HEALER_FIGHT`).
+- **Schedule:** the first offer after the 10th death. "Fight on" keeps the lock; the next offer comes after 15 more deaths counted from
+  the refusal, then 20, then 25, +5 each time, never stopping (`BossRetryOffers.deathsForNextOffer`).
+- **Acceptance (amends D26 for this one return only):** `Level.returnAfterBossRetryOffer` lifts the fight lock (`fightCommitted =
+  false`) and returns Edgard to the first room like `returnForCollection` (a fresh hero, camera relocated, no save written), but first
+  rebuilds every room's mutable world as authored: each secured `Visit` keeps only its set of defeated monsters; its surviving-enemy
+  objects, trap snapshots and mutable-object snapshots (falling and vanished platforms, moving platforms, doors and walls, levers' torches,
+  ladders, explosive traps, carried objects) are dropped, so the rooms spawn as the map describes them. Kept: the loot already secured
+  (collected coin and ingredient identities stay collected, the coin count, the inventory, spent ingredients are not paid twice, fireball
+  stock and refill identities) and the monsters already killed. The boss and its room reset as on any retry. A collapsed platform 115 no
+  longer hides Mushroom 95 after this return; every other return (the pre-boss healer's) still keeps the world as played (D26).
+- **After it:** Edgard walks forward through the usual pre-boss healer meeting (a returning visit); fighting again without the elixir
+  starts the count and the schedule again from 10. The counter and schedule also start again on brewing the elixir, on Restart Level, on
+  New Game and on leaving the run or the level (a new `Level`).
+- **`HEALER_OFFER` reworded (on the author's instruction, 2026-12-02):** its last clause said "once you meet him, no road leads back",
+  which this offer contradicts. It now reads "once you meet him, the road back is hard to open" (not an absolute "no road"), in all five
+  catalogs. The longer wording first tried ("... unless the night takes you many times over") took four lines in uk, pl, de and be
+  (German 3.4 lines wide against the 2.84 the three-line rule allows at 20 px), so it was cut rather than the D142 test relaxed: the
+  clause is short, and the German first sentence ends "was dir entging" (it was "was du übersehen hast", same meaning). Every language
+  takes at most three lines at both text tiers (`HealerDialogueTest`, `LocalizationLayoutTest`, `TextMinimumSizeTest`; no test or
+  threshold changed, the four-line pins are as before). `HEALER_RETRY_WEAK` now opens with Edgard's name ("Edgard, the guardian is
+  strong, and you are still weak. ..."), as `HEALER_FIRST_DEATH` does: the healer addresses Edgard by name at the start of a scene
+  (`docs/TEXT_STYLE.md`). The button label "Go back and gather" is unchanged.
+- **Not changed:** the elixir (it is still brewed only before the fight, D81 keeps it through retries), the first-death line, the saved
+  progress.
+- **Update (2026-12-02, #369):** the author, a native speaker of uk, pl, de and be, accepted the uk, pl, de and be catalogs; #369 (native-speaker
+  review) closes. The "native review pending" notes in the present-tense docs and the one allowlist entry tied to it are removed; the
+  Belarusian `FIREBALL_STOCK_FULL` moved to the glossary form ("Запас агню поўны"), which the gate then required. The reworded
+  `HEALER_OFFER` clause and the name-first `HEALER_RETRY_WEAK` were made on the author's instruction the same day. Older records above
+  stay as written.
+- **Tests:** `BossRetryOfferTest` (the schedule 10, then 15, 20, 25 from each refusal; no counting with the elixir or before the commit;
+  reset on acceptance; the lock lifted; the collapsed platform restored while secured coins, the Bat and a killed monster stay; a door, a
+  lift and a surviving monster back as authored), `KimeriaGameDeathTimingTest` (the real game loop: death 10 opens the offer under the
+  black, "Fight on" and the 15 more, "Go back and gather", the walk to the healer again, Restart Level), `HealerDialogueTest`,
+  `HealerDialogueViewTest`, `LocalizationLayoutTest`, `TextMinimumSizeTest`. The check in the running game (ten deaths, the offer, the
+  refusal, fifteen more, the return with the loot kept; desktop, web and touch) is open in #763.
