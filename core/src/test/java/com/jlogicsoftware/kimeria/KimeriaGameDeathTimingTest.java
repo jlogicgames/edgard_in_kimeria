@@ -7,6 +7,7 @@ import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.files.FileHandle;
 import com.jlogicsoftware.kimeria.effects.RoomRippleFx;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.ui.FairyGuide;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
@@ -319,5 +320,238 @@ class KimeriaGameDeathTimingTest {
         assertEquals(HealerDialogue.Kind.FIRST_DEATH, healer().kind());
         answerHealer();
         assertFalse(fairyTwinkles(SETTLE_SECONDS), "no twinkle after the first-death line, through the landing and after");
+    }
+
+    // ---- #763, D183: the healer's offer to send Edgard back after deaths in the boss fight without the elixir ----
+
+    private Level level() throws Exception { return (Level) get("level"); }
+
+    private void choose(HealerDialogue.Choice choice) throws Exception {
+        Method choose = KimeriaGame.class.getDeclaredMethod("chooseHealer", HealerDialogue.Choice.class); choose.setAccessible(true);
+        choose.invoke(game, choice);
+    }
+
+    /** Walks a New-Game-free run on forest-2 to the pre-boss healer, then fights: the fight is committed and the boss room is entered. */
+    private void enterTheFight() throws Exception {
+        build(HZ); start(BOSS_LEVEL, false);
+        Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
+        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        assertEquals(HealerDialogue.Kind.PRE_BOSS, healer().kind());
+        choose(HealerDialogue.Choice.FIGHT); // the fight is committed
+        for (int f = 0; f < MAX_SECONDS * HZ && level().boss() == null; f++) frame();
+        assertNotNull(level().boss(), "the boss room is entered under the fade");
+        RoomFade fade = (RoomFade) get("roomFade");
+        for (int f = 0; f < MAX_SECONDS * HZ && fade.active(); f++) frame();
+    }
+
+    /** Frames until the fade of the last death is over and the hero has the room (the boss has hardly stirred). */
+    private void waitForTheFadeIn() throws Exception {
+        RoomFade fade = (RoomFade) get("deathFade");
+        for (int f = 0; f < MAX_SECONDS * HZ && (fade.active() || healer() != null); f++) frame();
+    }
+
+    /** One death in the boss room (a hit, or a pit when {@code hit} is false), run to the rebuilt room; returns the dialogue it opened, or null. */
+    private HealerDialogue dieInTheBossRoom(boolean hit) throws Exception {
+        Player dying = player();
+        die(hit);
+        for (int f = 0; f < MAX_SECONDS * 2 * HZ && player() == dying; f++) frame();
+        assertNotSame(dying, player(), "the room was rebuilt");
+        HealerDialogue opened = healer();
+        if (opened == null) waitForTheFadeIn();
+        return opened;
+    }
+
+    /** Dies until the fight's counter reads {@code deaths} (the boss may add one of its own; the counter is the truth). */
+    private void dieUntil(int deaths) throws Exception {
+        for (int guard = 0; guard < 4 * deaths && level().bossRetryOffers().deaths() < deaths; guard++)
+            assertNull(dieInTheBossRoom(guard % 2 == 0), "no offer before death " + deaths);
+        assertEquals(deaths, level().bossRetryOffers().deaths());
+    }
+
+    private void readTheOffer() throws Exception {
+        HealerDialogue offer = healer();
+        assertEquals(HealerDialogue.Kind.BOSS_RETRY, offer.kind());
+        assertEquals("HEALER", state());
+        offer.setInstantText(true);
+        offer.update(HealerDialogue.OPEN_SECONDS);
+        assertNull(offer.advance(Language.ENGLISH));
+        assertNull(offer.advance(Language.ENGLISH));
+        assertTrue(offer.choosing());
+        assertEquals(java.util.List.of(HealerDialogue.Choice.GATHER, HealerDialogue.Choice.FIGHT_ON), offer.choices());
+    }
+
+    @Test void theTenthDeathInTheFightOpensTheOfferAfterTheFadeAndFightOnKeepsTheLock() throws Exception {
+        enterTheFight();
+        Level level = level();
+        dieUntil(9);
+        assertNull(healer(), "nine deaths: nothing yet");
+        HealerDialogue offer = dieInTheBossRoom(true);
+        assertNotNull(offer, "the tenth death opens the healer, at the black of the death fade");
+        readTheOffer();
+        assertTrue(((RoomFade) get("deathFade")).dark(), "opened under the black, as the first-death line is");
+        choose(HealerDialogue.Choice.FIGHT_ON);
+        assertEquals("PLAYING", state());
+        assertNull(healer());
+        assertEquals(1, level.bossRetryOffers().refusals());
+        assertNotNull(level().boss(), "he stays in the boss room");
+        waitForTheFadeIn();
+        dieUntil(14);
+        assertNull(healer(), "14 of the 15 after the refusal");
+        assertNotNull(dieInTheBossRoom(false), "the 15th after the refusal, a pit this time, opens it again");
+        readTheOffer();
+    }
+
+    @Test void acceptingSendsEdgardToTheFirstRoomWithTheLockLiftedAndTheCountStartsAgain() throws Exception {
+        enterTheFight();
+        dieUntil(9);
+        assertNotNull(dieInTheBossRoom(true));
+        readTheOffer();
+        Player before = player();
+        choose(HealerDialogue.Choice.GATHER);
+        assertNotSame(before, player(), "a fresh hero in the first room");
+        assertEquals("PLAYING", state());
+        assertNull(healer());
+        assertNull(level().boss(), "the boss room is left");
+        assertEquals(34f, player().position.x, 1f, "the first entrance");
+        assertEquals(0, level().bossRetryOffers().deaths());
+        assertEquals(0, level().bossRetryOffers().refusals());
+        waitForTheFadeIn();
+        frames(HZ);
+        // The usual pre-boss meeting is ahead again, and a hero who fights without the elixir starts the count again from 10.
+        Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
+        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        assertEquals(HealerDialogue.Kind.PRE_BOSS, healer().kind(), "the fight lock is lifted: the healer is met again");
+        choose(HealerDialogue.Choice.FIGHT);
+        for (int f = 0; f < MAX_SECONDS * HZ && level().boss() == null; f++) frame();
+        RoomFade fade = (RoomFade) get("roomFade");
+        for (int f = 0; f < MAX_SECONDS * HZ && fade.active(); f++) frame();
+        dieUntil(9);
+        assertNull(healer());
+        assertNotNull(dieInTheBossRoom(true), "again at the tenth");
+        readTheOffer();
+    }
+
+    @Test void deathsWithTheElixirDrunkNeverCountAndRestartLevelStartsTheCountAgain() throws Exception {
+        enterTheFight();
+        ((ArtifactInventory) get("artifacts")).drinkBossElixir("forest-2");
+        for (int death = 0; death < 12; death++) assertNull(dieInTheBossRoom(death % 2 == 0));
+        assertEquals(0, level().bossRetryOffers().deaths(), "the elixir is drunk");
+        ((ArtifactInventory) get("artifacts")).endBossElixir("forest-2");
+        dieUntil(3);
+        call("restartLevel"); call("loadLevel"); call("beginLevelPlay");
+        assertEquals(0, level().bossRetryOffers().deaths(), "Restart Level starts a new level and a new count");
+        assertEquals(0, level().bossRetryOffers().refusals());
+    }
+
+    private int coins() throws Exception { return (int) get("coinsCollected"); }
+
+    private void updateHealer() throws Exception {
+        Method update = KimeriaGame.class.getDeclaredMethod("updateHealer", float.class); update.setAccessible(true);
+        update.invoke(game, step);
+    }
+
+    @Test void acceptingAfterAPitDeathSendsEdgardToTheFirstRoomWithNoBlackFade() throws Exception {
+        enterTheFight();
+        dieUntil(9);
+        assertNotNull(dieInTheBossRoom(false), "the tenth death is a pit: the offer opens at the frame boundary");
+        readTheOffer();
+        assertFalse(((RoomFade) get("deathFade")).dark(), "a pit has no black fade: the hero arrives after a reset");
+        Player before = player();
+        choose(HealerDialogue.Choice.GATHER);
+        assertNotSame(before, player());
+        assertEquals("PLAYING", state());
+        assertNull(healer());
+        assertNull(level().boss(), "the boss room is left");
+        assertEquals(34f, player().position.x, 1f, "the first entrance");
+        assertFalse(((RoomFade) get("deathFade")).dark());
+        frames(HZ);
+        Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
+        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        assertEquals(HealerDialogue.Kind.PRE_BOSS, healer().kind(), "the fight lock is lifted: the healer is met again");
+    }
+
+    @Test void aDeathInTheFirstRoomAfterAcceptingKeepsTheCoinsAndDoesNotRollBackToTheBossRoomValue() throws Exception {
+        build(HZ); start(BOSS_LEVEL, false);
+        set("coinsCollected", 7); set("roomStartCoins", 7); // secured loot before the boss
+        Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
+        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        assertEquals(HealerDialogue.Kind.PRE_BOSS, healer().kind());
+        choose(HealerDialogue.Choice.FIGHT);
+        for (int f = 0; f < MAX_SECONDS * HZ && level().boss() == null; f++) frame();
+        RoomFade fade = (RoomFade) get("roomFade");
+        for (int f = 0; f < MAX_SECONDS * HZ && fade.active(); f++) frame();
+        assertEquals(7, coins());
+        set("coinsCollected", 11); // picked up in the boss room, not secured
+        dieUntil(9);
+        assertNotNull(dieInTheBossRoom(true));
+        readTheOffer();
+        assertEquals(7, coins(), "the unsecured boss-room pickups rolled back with the death");
+        choose(HealerDialogue.Choice.GATHER);
+        assertEquals(7, coins(), "the loot kept is the secured loot");
+        assertEquals(7, (int) get("roomStartCoins"), "the first room starts from it");
+        waitForTheFadeIn();
+        set("coinsCollected", 9); // two coins picked up in the first room
+        Player dying = player();
+        die(true);
+        for (int f = 0; f < MAX_SECONDS * 2 * HZ && player() == dying; f++) frame();
+        assertNotSame(dying, player(), "the first room was rebuilt");
+        assertEquals(7, coins(), "back to the value at the room's start, not the boss-room value and not the level start");
+        assertEquals(7, (int) get("roomStartCoins"));
+    }
+
+    @Test void restartLevelWhileTheOfferIsOpenLeavesACleanLevelAndANewCount() throws Exception {
+        enterTheFight();
+        dieUntil(9);
+        assertNotNull(dieInTheBossRoom(true));
+        readTheOffer();
+        call("restartLevel");
+        assertNull(healer(), "the offer is gone with the old level");
+        assertEquals("LOADING", state());
+        assertFalse((boolean) get("pausedHealer"));
+        call("loadLevel"); call("beginLevelPlay");
+        assertEquals("PLAYING", state());
+        assertNull(level().boss(), "the level starts at its first room, the fight lock is not carried over");
+        assertEquals(0, level().bossRetryOffers().deaths());
+        assertEquals(0, level().bossRetryOffers().refusals());
+        frames(HZ);
+        assertNull(healer());
+    }
+
+    @Test void pausingOverTheOfferAndRestartingLevelFromThePauseMenuLeavesACleanState() throws Exception {
+        enterTheFight();
+        dieUntil(9);
+        assertNotNull(dieInTheBossRoom(true));
+        readTheOffer();
+        harness.pressed.add(Input.Keys.ESCAPE);
+        updateHealer();
+        harness.pressed.clear();
+        assertEquals("PAUSED", state());
+        assertTrue((boolean) get("pausedHealer"));
+        call("restartLevel");
+        assertNull(healer());
+        assertFalse((boolean) get("pausedHealer"));
+        call("loadLevel"); call("beginLevelPlay");
+        assertEquals("PLAYING", state());
+        assertNull(level().boss());
+        assertEquals(0, level().bossRetryOffers().deaths());
+        assertEquals(0, level().bossRetryOffers().refusals());
+    }
+
+    @Test void pausingOverTheOfferAndResumingBringsTheSameOfferBack() throws Exception {
+        enterTheFight();
+        dieUntil(9);
+        assertNotNull(dieInTheBossRoom(true));
+        readTheOffer();
+        HealerDialogue offer = healer();
+        int deaths = level().bossRetryOffers().deaths(), refusals = level().bossRetryOffers().refusals();
+        harness.pressed.add(Input.Keys.ESCAPE);
+        updateHealer();
+        harness.pressed.clear();
+        assertEquals("PAUSED", state());
+        call("resumeGame");
+        assertEquals("HEALER", state());
+        assertSame(offer, healer(), "the offer waits as it was");
+        assertEquals(deaths, level().bossRetryOffers().deaths(), "the count was not touched by the pause");
+        assertEquals(refusals, level().bossRetryOffers().refusals());
     }
 }

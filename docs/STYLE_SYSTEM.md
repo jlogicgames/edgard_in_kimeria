@@ -136,8 +136,6 @@ Each has an open issue whose checklist includes updating this page.
 
 - The playtest changes are not yet checked in the running game: sizes, trap read distance, impact feedback, and that no
   effect hides a neighbouring warning ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
-- The uk, pl, de and be glossary forms are not yet reviewed by native speakers
-  ([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)).
 - The Codex side of the hooks and of the Claude skill import is not yet checked in Codex itself ([#389](https://github.com/jlogicgames/edgard_in_kimeria/issues/389)).
 - First-learning times (D19's 60 s) are not measured on any room
   ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).

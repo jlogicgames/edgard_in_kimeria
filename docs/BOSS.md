@@ -486,7 +486,13 @@ rollback. The healer consumes Bat, Mushroom and all unique forest coins after ve
 then calls `drinkBossElixir("forest-2")`; no automatic artifact activation occurs.
 [HEALER.md](HEALER.md) describes the implemented dialogue and collection-return policy.
 The encounter locks on choosing the fight: no return or onward passage until boss defeat,
-and no repeated bargain on retry. The effect applies only to this boss and ends immediately
+and no repeated bargain on retry, with one way out ([D183](DECISIONS.md#d183-after-repeated-deaths-in-the-boss-fight-without-the-elixir-the-healer-offers-the-way-back-763-2026-12-02-amends-d26),
+#763): while the elixir is not drunk, deaths in the boss room are counted, and after the 10th the healer opens at the black of
+the death fade and offers to send Edgard back to gather what is missing ("Go back and gather") or to fight on. After a refusal the next
+offer comes after 15 more deaths counted from the refusal, then 20, 25 and so on, never stopping. Accepting lifts the lock, resets the
+guardian and the level's mutable world to authored (keeping the loot already secured and the monsters already killed) and returns
+Edgard to the first room; the count restarts from 10 if he fights again without the elixir. The count is run state only, never saved.
+The effect applies only to this boss and ends immediately
 on its defeat; Restart Level, next level, New Game, Continue and exit also clear it.
 The removed `bossEnergyMultiplier` must not be restored or combined with this multiplier.
 

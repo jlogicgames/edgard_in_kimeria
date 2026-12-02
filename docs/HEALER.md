@@ -33,7 +33,7 @@ forest-0 tales.
 Localization expanded to EN/UK/PL/DE/BE in #85 / PR #150 on 2026-10-21. Text lives
 in the [UTF-8 catalogs](LOCALIZATION.md); dated EN/UK checks below retain their
 original scope. See [localization validation](LOCALIZATION_VALIDATION.md) for the
-five-language rendering/storage checks and remaining native-speaker/device review.
+five-language rendering/storage checks and the remaining device review (the native-speaker review of uk, pl, de and be was accepted by the author on 2026-12-02, [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)).
 
 ## Narrative boundary
 
@@ -117,9 +117,22 @@ state is written to the level-only save.
   cancelling the old attack shake. Normal hits, misses, body contact and stomps do not
   receive this empowered feedback. Existing completed boss-attack shakes remain unchanged.
 - Choosing the fight commits the encounter. Until this boss is defeated, neither return
-  to the healer/collection route nor progression to the next level is available. Death
-  retries this boss at full energy with the elixir still active; dialogue does not repeat.
+  to the healer/collection route nor progression to the next level is available, except through the offer below. Death
+  retries this boss at full energy with the elixir still active; the pre-boss dialogue does not repeat.
   Boss defeat ends the elixir immediately. It never transfers to another level/boss.
+- **The offer after repeated deaths ([D183](DECISIONS.md#d183-after-repeated-deaths-in-the-boss-fight-without-the-elixir-the-healer-offers-the-way-back-763-2026-12-02-amends-d26), #763).**
+  Deaths in the committed boss fight while the elixir is not drunk are counted (`world.BossRetryOffers`, owned by the live `Level`). After
+  the 10th the healer opens where the first-death line opens (the black of the death fade, after the room is rebuilt; after a pit, on the
+  rebuild frame) with `HealerDialogue.Kind.BOSS_RETRY`: `HEALER_RETRY_WEAK`, `HEALER_RETRY_GATHER`, then the choices
+  `HEALER_RETRY_GO_BACK` ("Go back and gather", `Choice.GATHER`) and `HEALER_RETRY_FIGHT_ON` ("Fight on", `Choice.FIGHT_ON`), navigated
+  exactly like the pre-boss choices. No checklist, no payment. "Fight on" keeps the lock and the next offer comes after 15 more deaths
+  counted from the refusal, then 20, 25 and so on (+5 each time), never stopping. "Go back and gather" calls
+  `Level.returnAfterBossRetryOffer`: the lock is lifted, Edgard returns to the first entrance like a collection return, and the
+  level's mutable world is rebuilt as authored (platforms, traps, levers, doors, carried objects, surviving monsters) while the secured
+  loot (coins, ingredients, the coin count, fireball stock and refills) and the killed monsters stay as they are. He then walks forward
+  to the usual pre-boss meeting (a returning visit); fighting again without the elixir restarts the count from 10. Deaths with the
+  elixir drunk are never counted. The count and the schedule are run state: they restart on acceptance, on brewing, on Restart Level,
+  New Game and on leaving the run or level, and are never written to the save.
 - Restart Level restores the level-entry inventory/currency and rebuilds the entire level.
   New Game, Continue, leaving the live run and level transition clear the effect. Continue
   still restores only the saved level, with no mid-level inventory or encounter persistence.
@@ -129,7 +142,9 @@ state is written to the level-only save.
 Leaving a room secures its pickups, enemy defeats and trap state. Healer entry and return
 also secure the current room idempotently. Return teleports to the first entrance with a
 fresh idle hero and camera relocation; it does not invoke Restart Level or write a save.
-Rooms are then traversed forward again. No free backward-room navigation is added.
+Rooms are then traversed forward again. No free backward-room navigation is added. The one return that rebuilds the world is the
+offer after repeated boss deaths (D183, above): it lifts the encounter lock and restores the mutable state of every room to authored,
+keeping only secured loot and killed monsters; the table below describes the ordinary collection return.
 
 | Content | Collection return / re-entry | Death in the active room |
 | --- | --- | --- |
@@ -148,7 +163,8 @@ Rooms are then traversed forward again. No free backward-room navigation is adde
 
 Falling platforms use the same one-snapshot-per-room rule as other mutable owners. A
 collapsed platform 115 can make optional Mushroom 95 unreachable until Restart Level; this is
-an accepted consequence of preserving the level as played. The mandatory canopy exit and
+an accepted consequence of preserving the level as played (the return after repeated boss deaths, D183, is the exception:
+it restores the platform). The mandatory canopy exit and
 boss route must stay passable even when that optional route support is spent. Death restores
 the latest secured platform state; first visits begin from authored state. A warning-phase
 restore creates a fresh transient torch and never replays old particles. Other mutable room
@@ -257,13 +273,13 @@ through refusal into choices, and Esc pause followed by Resume. The dialogue rem
 without clipping, and Resume preserved the fully revealed line. The browser run did not cover
 the other four catalogs, paid acknowledgement or post-victory guide; those presentation states
 are covered by the five-language desktop captures and baked-font checks above. This is not a
-native-speaker wording review; existing browser observations remain in
+native-speaker wording review (done later by the author for the final catalogs, 2026-12-02, #369); existing browser observations remain in
 [localization validation](LOCALIZATION_VALIDATION.md).
 
 For #157, the updated desktop renderer displayed the returning greeting, recipe reminder and
 current-inventory line in all five catalogs at 1280×720. The text stayed within each speaker's
 two-thirds region, with portraits, speaker highlights and continuation prompt in their expected
-positions. This presentation check does not replace native-speaker review.
+positions. This presentation check is separate from the wording review of uk, pl, de and be (done 2026-12-02, #369).
 
 The #157 TeaVM browser smoke covered English in IAB Chromium. A fresh game showed the original
 first-meeting introduction; returning with no items showed the new greeting, missing-both

@@ -119,6 +119,9 @@ public final class ArtifactInventory {
     /** Called by the healer bargain (#84) after payment and immediate consumption. Run-only. */
     public void drinkBossElixir(String level) { elixirLevel = level; }
 
+    /** True while the elixir drunk for {@code level}'s boss is in effect (#763: deaths with it never count toward the healer's offer). */
+    public boolean bossElixirActive(String level) { return level.equals(elixirLevel); }
+
     /** Artifacts alone never grant combat bonuses. Room retries leave consumption intact. */
     public float bossWeaponDamageMultiplier(String level) {
         return level.equals(elixirLevel) ? 10f : 1f;

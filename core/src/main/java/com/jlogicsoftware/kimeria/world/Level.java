@@ -347,6 +347,8 @@ public class Level implements WorldObject {
 
     private Boss boss;
     private int retryBossEnergy = -1;
+    /** Deaths in the boss fight without the elixir and when the healer offers the way back (#763); run state of this level. */
+    private final BossRetryOffers retryOffers = new BossRetryOffers();
 
     public Boss boss() { return boss; }
 
@@ -524,8 +526,19 @@ public class Level implements WorldObject {
         if (boss != null) {
             retryBossEnergy = boss.energy();
             boss.abandonAttack();
+            // #763, D183: a death in the committed fight without the elixir counts toward the healer's offer to send him back.
+            if (fightCommitted && !victory && !game.artifacts().bossElixirActive(name)) retryOffers.recordDeath();
         }
     }
+
+    /** True once, after the death that brought the healer's offer due (#763): the game opens it as the room is rebuilt. */
+    public boolean takeBossRetryOffer() { return retryOffers.takeDue(); }
+
+    /** "Fight on" (#763): the hero stays in the fight and the next offer comes after more deaths, counted from now. */
+    public void refuseBossRetryOffer() { retryOffers.refuse(); }
+
+    /** The death counter and the offer schedule of this fight, for tests and the debug overlay. */
+    public BossRetryOffers bossRetryOffers() { return retryOffers; }
 
     public void bossDefeated() {
         clearCameraEffects();
@@ -1025,6 +1038,7 @@ public class Level implements WorldObject {
         if (!game.artifacts().consumeIngredients(name)) return false;
         game.spendCoins(authoredCoins.size());
         brewed = true;
+        retryOffers.reset(); // the elixir is drunk: no counting, no offers (#763)
         return true;
     }
     public void commitBossEncounter() {
@@ -1035,6 +1049,21 @@ public class Level implements WorldObject {
     public void returnForCollection(Player nextPlayer) {
         if (!healerAhead()) throw new IllegalStateException("Collection return unavailable");
         prepareHealer();
+        currentRoom = 0;
+        activateRoom(nextPlayer, true);
+    }
+
+    /**
+     * The healer's offer after repeated deaths in the boss fight, accepted (#763, D183): the fight lock is lifted and the hero
+     * goes back to the first room like {@link #returnForCollection}, but every room's mutable world is rebuilt as authored
+     * (platforms, traps, levers, doors, carried objects, surviving monsters), keeping only the loot already secured and the
+     * monsters already killed. The boss and its room reset as on any retry. The death counter and the schedule start again.
+     */
+    public void returnAfterBossRetryOffer(Player nextPlayer) {
+        if (!fightCommitted || boss == null) throw new IllegalStateException("No committed boss fight to leave");
+        fightCommitted = false;
+        retryOffers.reset();
+        visits.replaceAll((room, visit) -> new Visit(Map.of(), visit.defeated(), Map.of(), Map.of()));
         currentRoom = 0;
         activateRoom(nextPlayer, true);
     }

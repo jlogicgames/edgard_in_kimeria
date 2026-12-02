@@ -58,7 +58,7 @@
   "HEALER_PAYMENT": "Fledermausflügel und Pilz sind da, doch mein Preis fehlt. Ich nehme jede Münze dieses Waldes; Münzen aus anderen Ländern sind mir nichts wert.",
   "HEALER_BOTH": "Mein Kessel steht hungrig, und mein Preis ist noch nicht gezahlt. Das Elixier verlangt einen Fledermausflügel, einen Pilz und jede Münze dieses Waldes.",
   "HEALER_READY": "Alles ist beisammen: der Fledermausflügel, der Pilz und jede Münze dieses Waldes. Trink mein Elixier, und dein Schwert trifft den Wächter zehnmal härter.",
-  "HEALER_OFFER": "Ich kann dich dorthin zurückschicken, wo dieser Wald beginnt, damit du suchst, was du übersehen hast. Oder tritt dem Wächter ohne mein Elixier entgegen; triffst du ihn, führt kein Weg zurück.",
+  "HEALER_OFFER": "Ich kann dich dorthin zurückschicken, wo dieser Wald beginnt, damit du suchst, was dir entging. Oder tritt dem Wächter ohne mein Elixier entgegen; triffst du ihn, ist der Rückweg schwer zu öffnen.",
   "HEALER_PAID": "Edgard, mein Preis ist gezahlt, und mein Elixier fließt in deinen Adern. Dein Schwert trifft den Wächter nun zehnmal härter, doch mein Feuer brennt nicht heißer.",
   "HEALER_LOCK": "Verschlingt dich die Nacht, ziehe ich am silbernen Faden, und mein Elixier bleibt bei dir, bis der Wächter fällt. Geh weiter.",
   "HEALER_RETURN": "Zum Waldeingang zurück",
@@ -148,5 +148,9 @@
   "EDGARD_TALE_READY": "Verzeih meine Eile, Heiler. Bin ich also bereit für den Weg?",
   "HEALER_TALE_HEROES": "Bereit wie die Helden der alten Märchen, die sich fürchteten und dennoch weitergingen. Mehr braucht kein wahrer Krieger.",
   "HEALER_TALE_BLESSING": "Nimm meinen Segen: geh leichten Schrittes, sieh mit scharfem Auge und traue keinem Pfad, der zu freundlich scheint, denn die Hexe lächelt am süßesten. Möge deine Fee deinen Weg erhellen. Geh weiter.",
-  "HEALER_FIRST_DEATH": "Edgard, die Nacht hat dich verschlungen, also zog ich am silbernen Faden, und du stehst am Rand des Pfades wieder auf. Geh weiter."
+  "HEALER_FIRST_DEATH": "Edgard, die Nacht hat dich verschlungen, also zog ich am silbernen Faden, und du stehst am Rand des Pfades wieder auf. Geh weiter.",
+  "HEALER_RETRY_WEAK": "Edgard, der Wächter ist stark, und du bist noch schwach. Doch mein Elixier gleicht die Waagschalen aus.",
+  "HEALER_RETRY_GATHER": "Geh zurück und sammle, was noch fehlt, und ich braue es. Der Wald wird daliegen, wie du ihn zuerst fandest.",
+  "HEALER_RETRY_GO_BACK": "Zurück und sammeln",
+  "HEALER_RETRY_FIGHT_ON": "Weiterkämpfen"
 }

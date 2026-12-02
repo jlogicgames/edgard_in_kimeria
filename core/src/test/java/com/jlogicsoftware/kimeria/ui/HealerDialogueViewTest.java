@@ -102,6 +102,29 @@ class HealerDialogueViewTest {
         assertTrue(edgardSpoke && healerSpoke, "both sides were the speaker");
     }
 
+    /** #763: the boss-retry offer draws its two lines and then its two choices in every language and both tiers, with no checklist; a tap lands on either button. */
+    @Test void theBossRetryOfferDrawsItsLinesAndTwoChoices() {
+        for (boolean largeTier : new boolean[]{false, true}) {
+            large = largeTier;
+            generation++;
+            for (Language language : Language.values()) {
+                HealerDialogue offer = HealerDialogue.bossRetry();
+                offer.setInstantText(true);
+                offer.update(HealerDialogue.OPEN_SECONDS);
+                frame(offer, language);
+                assertTrue(view.lineBlock().getVertexCount(0) > 0, language + ": the first line is drawn");
+                offer.advance(language);
+                frame(offer, language);
+                offer.advance(language);
+                assertTrue(offer.choosing());
+                frame(offer, language);
+                assertEquals(0, view.choiceAt(new com.badlogic.gdx.math.Vector2(HealerDialogueView.MIDDLE_X + 4, HealerDialogueView.CHOICE_Y + 4), 2));
+                assertEquals(1, view.choiceAt(new com.badlogic.gdx.math.Vector2(HealerDialogueView.MIDDLE_X + 4,
+                    HealerDialogueView.CHOICE_Y + HealerDialogueView.CHOICE_STEP + 4), 2), language + ": the second button");
+            }
+        }
+    }
+
     /** The highlight alone names the speaker: the view asks for no pointer art. */
     @Test void nothingPointsAtTheSpeaker() {
         HealerDialogue tale = HealerDialogue.tutorialStart();
@@ -125,7 +148,7 @@ class HealerDialogueViewTest {
             generation++;
             for (Language language : Language.values()) {
                 for (HealerDialogue dialogue : new HealerDialogue[]{HealerDialogue.tutorialStart(), HealerDialogue.tutorialEnd(),
-                    HealerDialogue.firstDeath(), HealerDialogue.afterVictory(), new HealerDialogue(false, false, false, false, false),
+                    HealerDialogue.firstDeath(), HealerDialogue.bossRetry(), HealerDialogue.afterVictory(), new HealerDialogue(false, false, false, false, false),
                     new HealerDialogue(true, true, true, true, false), new HealerDialogue(false, false, false, false, true)}) {
                     dialogue.setInstantText(true);
                     dialogue.update(HealerDialogue.OPEN_SECONDS);

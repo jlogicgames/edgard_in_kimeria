@@ -58,7 +58,7 @@
   "HEALER_PAYMENT": "Skrzydło nietoperza i grzyb są tutaj, lecz mojej ceny brak. Biorę każdą monetę z tego lasu; monety z innych krain na nic mi się nie zdadzą.",
   "HEALER_BOTH": "Mój kocioł stoi głodny, a moja cena nie jest jeszcze zapłacona. Eliksir żąda skrzydła nietoperza, grzyba i każdej monety z tego lasu.",
   "HEALER_READY": "Wszystko zebrane: skrzydło nietoperza, grzyb i każda moneta z tego lasu. Wypij mój eliksir, a twój miecz uderzy strażnika dziesięć razy mocniej.",
-  "HEALER_OFFER": "Mogę odesłać cię tam, gdzie ten las się zaczyna, byś szukał tego, co przegapiłeś. Albo stań przed strażnikiem bez mojego eliksiru; gdy go spotkasz, droga wstecz zamknięta.",
+  "HEALER_OFFER": "Mogę odesłać cię tam, gdzie ten las się zaczyna, byś szukał tego, co przegapiłeś. Albo stań przed strażnikiem bez mojego eliksiru; gdy go spotkasz, drogę wstecz trudno otworzyć.",
   "HEALER_PAID": "Edgardzie, cena zapłacona, a mój eliksir płynie w twoich żyłach. Twój miecz uderza teraz strażnika dziesięć razy mocniej, lecz mój ogień nie pali goręcej.",
   "HEALER_LOCK": "Jeśli noc cię pochłonie, pociągnę za srebrną nić, a mój eliksir zostanie z tobą, aż padnie strażnik. Ruszaj.",
   "HEALER_RETURN": "Wróć na początek lasu",
@@ -148,5 +148,9 @@
   "EDGARD_TALE_READY": "Wybacz mój pośpiech, znachorze. Czy jestem więc gotów na drogę?",
   "HEALER_TALE_HEROES": "Gotów jak bohaterowie dawnych baśni, którzy się bali i mimo to szli dalej. Prawdziwy wojownik nie potrzebuje więcej.",
   "HEALER_TALE_BLESSING": "Przyjmij moje błogosławieństwo: stąpaj lekko, patrz bystro i nie ufaj żadnej ścieżce, która wydaje się zbyt łaskawa, bo wiedźma uśmiecha się najsłodziej. Niech twoja wróżka oświetla ci drogę. Ruszaj.",
-  "HEALER_FIRST_DEATH": "Edgardzie, noc cię pochłonęła, więc pociągnąłem za srebrną nić, a ty znów powstajesz na skraju ścieżki. Ruszaj."
+  "HEALER_FIRST_DEATH": "Edgardzie, noc cię pochłonęła, więc pociągnąłem za srebrną nić, a ty znów powstajesz na skraju ścieżki. Ruszaj.",
+  "HEALER_RETRY_WEAK": "Edgardzie, strażnik jest silny, a ty wciąż słaby. Ale mój eliksir wyrówna szale wagi.",
+  "HEALER_RETRY_GATHER": "Wróć i zbierz to, czego jeszcze brakuje, a ja go uwarzę. Las będzie leżał tak, jak go zastałeś za pierwszym razem.",
+  "HEALER_RETRY_GO_BACK": "Wróć i zbierz",
+  "HEALER_RETRY_FIGHT_ON": "Walcz dalej"
 }

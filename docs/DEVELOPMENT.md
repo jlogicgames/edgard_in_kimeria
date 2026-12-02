@@ -302,6 +302,9 @@ prompts. `RangedStock` owns run/level ammunition; `Level` snapshots room stock.
       `Msg.INTRO_LEAF_1` to `INTRO_LEAF_12` when revising the healer-narrated account of Kimeria and L'Kardina.
 - [x] Optional forest healer: dialogue in all five supported languages, recipe checklist, paid elixir and
       repeated collection returns; D26 requires retained world state and passable mandatory routes (runtime work tracked in #158; see [authoring contract](ROOMS.md#puzzle-platformer-authoring-contract-d26))
+      After repeated deaths in the boss fight without the elixir the healer offers to send Edgard back to gather (D183, #763: the
+      10th death, then 15, 20, 25 ... after each refusal; accepting lifts the fight lock and rebuilds the level's mutable world as
+      authored, keeping the secured loot and the killed monsters; run state, never saved)
 - [x] Dev hotkeys (F1–F6, see [Controls](GAMEPLAY.md#controls))
 - [x] Chromatic-aberration glitch post-process — applied to the frozen gameplay or dialogue screen while paused
       (the pause menu and HUD stay crisp); see Deviations below

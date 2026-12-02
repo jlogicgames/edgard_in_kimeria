@@ -193,8 +193,9 @@ Sources: [healer](HEALER.md), [post-boss guide](POST_BOSS_VALIDATION.md), [story
 
 - [ ] Read the introduction, every refusal/offer/payment line and choices in EN/UK/PL/DE/BE.
   Review portrait readability on the target devices and the healer's voice as the recurring guide.
-- [ ] Have native speakers review Polish, German and Belarusian wording, control terminology,
+- [x] Have native speakers review Polish, German and Belarusian wording, control terminology,
   names and the healer's voice. Technical catalog/font checks do not approve prose quality.
+  Done 2026-12-02 ([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)): accepted by the author, a native speaker of uk, pl, de and be.
 - [ ] Use a physical controller and touch device, in both handedness modes (the touch-device part is **Cancelled (D61)**). Hold inputs into
   entry, reveal, choices and Resume; navigate without confirming; pause during typing.
 - [ ] Miss pickups, return repeatedly, collect more, die before/after a room exit and compare
