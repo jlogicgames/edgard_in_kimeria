@@ -146,10 +146,11 @@ from a `Pixmap` must be managed (`effects.KeptPixmapTexture`) or they are lost w
 Checked on 2026-12-01 on an API 36 emulator with 16 KB pages (Pixel 9 image, run headless and without sound output): full
 screen, the cutout on either side, Home and return, the notification shade, Back (key and gesture), a touch level, Exit and
 relaunch, options and the level save across a restart, and the excluded edge areas (listed by `dumpsys window`; a scripted
-swipe over the stick or the buttons did not pause the level, one elsewhere on the edge did). Not yet checked: Android 8
-(API 26), a real phone (a thumb on the controls included), a tablet or other large screen, split screen, a physical
-gamepad, sound by ear and a lost graphics context on a device
-([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
+swipe over the stick or the buttons did not pause the level, one elsewhere on the edge did). The first tester release (`android-v0.0.0-2026-12-01`) was then
+downloaded and checked on a real Pixel 3a XL (Android 12). Not yet checked: Android 8
+(API 26), a tablet or other large screen, split screen, a physical
+gamepad and a lost graphics context on a device (sound was heard on a debug build on the Pixel 3a XL, 2026-12-01)
+([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
 
 #### Releasing the Android app
 

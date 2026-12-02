@@ -32,6 +32,14 @@ Written in **Java** using **[libGDX](https://libgdx.com/)**. Runs on desktop
 (Windows, macOS and Linux), in the browser and, as an app for testers, on Android 8.0 or newer. Ported from the project's Flutter/Flame
 version, with the Rust/Bevy version as an additional reference.
 
+## Android (for testers)
+
+A signed APK for Android 8.0 or newer is on the [Releases page](https://github.com/jlogicgames/edgard_in_kimeria/releases)
+(tags starting `android-v`, files `edgard-in-kimeria-<version>.apk`). It is a pre-release for testers only: download it on the
+phone and install it by hand (allow installing from unknown sources for the app that opens it, or run
+`adb install -r edgard-in-kimeria-<version>.apk`). It is not on Google Play. Steps for releasing:
+[Android app](docs/DEVELOPMENT.md#releasing-the-android-app).
+
 ## Run locally
 
 Install a **JDK 17 or newer**, then run from the repository root. Gradle is included

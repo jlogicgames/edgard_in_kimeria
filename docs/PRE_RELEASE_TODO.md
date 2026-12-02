@@ -34,6 +34,7 @@ Sources: [MVP](MVP.md#validation), [post-boss validation](POST_BOSS_VALIDATION.m
 [skill audit limits](SKILL_VALIDATION.md#limits-and-cleanup), [healer](HEALER.md).
 
 - [-] **Cancelled (D61): will not be implemented.** (original text kept below)
+  *Android:* the app of [D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61) has its own phone check ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623), Pixel 3a XL, Android 12: full screen, rotation, intro, a room, pause, restart, saved progress); it did not itemise this item or the four after it (handedness layouts, bar sizes, sharpness and frame rate, control art, mobile-browser layout), so they stay cancelled.
   Play on a real touchscreen with simultaneous movement/jump/attack touches, in both
   handedness layouts. Check mirrored drawing and hit areas, separate dialogue choices,
   reveal/advance and pause/Resume. Mouse clicks do not establish multitouch behavior.

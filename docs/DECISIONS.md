@@ -6521,8 +6521,9 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 
 - **Status:** Accepted by the author, 2026-12-01. The points under "Decided" are the author's own; the author accepted
   "Registration", "The app" and "Releases" the same day. The app and the release workflow are built ("Built" below).
-  The key is not made and no release is tagged yet, and registration and the check on a real phone are not done
-  ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
+  The key is made and the first tester pre-release, `android-v0.0.0-2026-12-01`, is published and was checked on a real
+  phone (a Pixel 3a XL, Android 12); the registration is not done
+  ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
 - **Why:** the author changed D61 on 2026-11-25: the game gets a native Android version that anyone can download and install
   by hand.
 
@@ -6560,7 +6561,7 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
   yet cover an APK installed directly, and the global rollout is announced for 2027
   ([developer verification](https://developer.android.com/developer-verification),
   [FAQ](https://developer.android.com/developer-verification/guides/faq); read 2026-12-01, tracked in
-  [#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
+  [#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
 - **Account:** a *full distribution* account in the Android Developer Console, of the organization type. It needs:
   - a D-U-N-S number from Dun & Bradstreet (mandatory; free; up to 30 days, so it is requested first);
   - the registration extract: from CEIDG for a sole proprietorship, from KRS for a company (a NIP certificate is not on
@@ -6646,8 +6647,8 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
     fingerprint to register, in the form of the release notes (apksigner's lowercase hex, no colons; keytool's own output is
     normalised). Steps: [DEVELOPMENT.md](DEVELOPMENT.md#releasing-the-android-app).
   - The public release will drop the pre-release flag; that change is made when it is decided
-    ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
-- **Tracked in:** [#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)
+    ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
+- **Tracked in:** [#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623) (built), [#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765) (open items)
 
 ### Built (2026-12-01)
 
@@ -6688,13 +6689,14 @@ points above are met where the text does not say, and what was added:
   follows from the name (`-PandroidVersionCode=`, if also given, must match it).
 - **Seen on the emulator, no rule added:** flipping the phone to the other landscape takes the window's focus for a moment,
   so it pauses a running level.
-- **Release workflow:** see "Releases" above. Not yet run against the real key: the first tag is its first run
+- **Release workflow:** see "Releases" above. Its first run, with the real key, published
+  [`android-v0.0.0-2026-12-01`](https://github.com/jlogicgames/edgard_in_kimeria/releases/tag/android-v0.0.0-2026-12-01)
   ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
 - **Left at Android's default, not decided:** automatic backup is on (`allowBackup` is not set), so the system may restore
   the save and the options after a reinstall; to be settled before the first public release
-  ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
-- **Checked on 2026-12-01** on an API 36 emulator with 16 KB pages, the excluded edge areas included; Android 8, a real
-  phone (a thumb on the controls included), a large screen and sound by ear are not checked yet ([#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)).
+  ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
+- **Checked on 2026-12-01** on an API 36 emulator with 16 KB pages, the excluded edge areas included, and on a real Pixel 3a XL
+  (Android 12) with the downloaded tester APK; Android 8, a large screen and a gamepad are not checked yet ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
 
 ## D179. On a ladder an analog stick lets go only when it points sideways ([#750](https://github.com/jlogicgames/edgard_in_kimeria/issues/750), 2026-12-01, amends D28)
 
