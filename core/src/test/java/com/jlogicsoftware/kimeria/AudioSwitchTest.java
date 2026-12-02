@@ -43,8 +43,8 @@ class AudioSwitchTest {
     private KimeriaGame game;
     /** Every Sound call that makes noise ({@code play}, {@code loop}) and every {@code stop}, in order. */
     private final List<String> effects = new ArrayList<>(), effectStops = new ArrayList<>();
-    private final List<String> menuTrack = new ArrayList<>(), storyTrack = new ArrayList<>();
-    private float menuVolume, storyVolume;
+    private final List<String> menuTrack = new ArrayList<>(), storyTrack = new ArrayList<>(), fanfareTrack = new ArrayList<>();
+    private float menuVolume, storyVolume, fanfareVolume;
 
     private Object get(String name) throws Exception { Field f = KimeriaGame.class.getDeclaredField(name); f.setAccessible(true); return f.get(game); }
     private void set(String name, Object value) throws Exception { Field f = KimeriaGame.class.getDeclaredField(name); f.setAccessible(true); f.set(game, value); }
@@ -59,7 +59,7 @@ class AudioSwitchTest {
     private Music music(List<String> calls, boolean story) {
         return (Music) Proxy.newProxyInstance(Music.class.getClassLoader(), new Class<?>[]{Music.class}, (p, m, a) -> {
             switch (m.getName()) {
-                case "setVolume" -> { if (story) storyVolume = (float) a[0]; else menuVolume = (float) a[0]; }
+                case "setVolume" -> { if (calls == fanfareTrack) fanfareVolume = (float) a[0]; else if (story) storyVolume = (float) a[0]; else menuVolume = (float) a[0]; }
                 case "play", "stop" -> calls.add(m.getName());
             }
             return null;
@@ -89,6 +89,7 @@ class AudioSwitchTest {
         set("assets", harness.assets());
         set("menuMusic", music(menuTrack, false));
         set("introMusic", music(storyTrack, true));
+        set("fanfareMusic", music(fanfareTrack, false));
         Settings settings = new Settings(preferences());
         set("settings", settings);
         set("savedProgress", new SavedProgress(settings.preferences(), KimeriaGame.levelNames().size()));
@@ -187,6 +188,26 @@ class AudioSwitchTest {
         assertEquals(0f, storyVolume);
         call("updateIntroMusic");
         assertEquals(List.of("play", "stop"), storyTrack);
+    }
+
+    /** The exit fanfare (the checkpoint's salute) is a music track: Sound off leaves it, Music off silences it at once and after a relaunch. */
+    @Test void theExitFanfareFollowsTheMusicSwitchOnly() throws Exception {
+        press(Msg.SOUND_LABEL); // effects off: the fanfare still plays
+        game.playFanfare();
+        assertEquals(List.of("stop", "play"), fanfareTrack, "a fresh start of the track");
+        assertTrue(fanfareVolume > 0f);
+        assertEquals(List.of(), effects, "never a Sound");
+        press(Msg.MUSIC_LABEL); // a fanfare in the air ends at once
+        assertEquals(List.of("stop", "play", "stop"), fanfareTrack);
+        game.playFanfare();
+        assertEquals(List.of("stop", "play", "stop"), fanfareTrack, "nothing starts while Music is off");
+        build(); // relaunch: the choice was saved
+        fanfareTrack.clear();
+        game.playFanfare();
+        assertEquals(List.of(), fanfareTrack, "still silent after a relaunch");
+        press(Msg.MUSIC_LABEL);
+        game.playFanfare();
+        assertEquals(List.of("stop", "play"), fanfareTrack, "back on at once");
     }
 
     /**

@@ -33,6 +33,8 @@ class RoomTest {
     };
     private final AtomicInteger coins = new AtomicInteger();
     private final ArtifactInventory artifacts = new ArtifactInventory();
+    private final java.util.List<String> sounds = new java.util.ArrayList<>();
+    private int fanfares;
     private final GameContext game = (GameContext) Proxy.newProxyInstance(GameContext.class.getClassLoader(),
         new Class<?>[]{GameContext.class}, (proxy, method, args) -> switch (method.getName()) {
             case "logicalResolution" -> new Vector2(640, 360);
@@ -41,6 +43,9 @@ class RoomTest {
             case "artifacts" -> artifacts;
             case "spendCoins" -> { coins.addAndGet(-(int) args[0]); yield null; }
             case "addCoin" -> { coins.incrementAndGet(); yield null; }
+            case "playSounds" -> true;
+            case "playSound" -> { sounds.add((String) args[0]); yield null; }
+            case "playFanfare" -> { fanfares++; yield null; }
             default -> method.getReturnType() == boolean.class ? false : null;
         });
 
@@ -391,6 +396,17 @@ class RoomTest {
         level.recordPickup(100);
         level.player.debugTriggerCheckpoint();
         assertTrue(level.keptPickups().contains(100));
+    }
+
+    /** The raised-sword salute at a level's end plays the exit fanfare, one music track, and no longer the "disappear" voice. */
+    @Test void aCheckpointSaluteStartsTheFanfareOnceAndNoSoundEffect() {
+        map("forest-1"); // a level with no boss: its end is a checkpoint
+        Level level = new Level(assets, game, player(), "forest-1", Rectangle::new);
+        level.player.debugTriggerCheckpoint();
+        level.player.debugTriggerCheckpoint(); // already saluting: no second fanfare
+        assertEquals(Player.State.DISAPPEARING, level.player.getState());
+        assertEquals(1, fanfares);
+        assertFalse(sounds.contains("disappear"), sounds.toString());
     }
 
     @Test void fadeFreezesAtBlackAndSwitchesOnceEvenAfterLongFrame() {

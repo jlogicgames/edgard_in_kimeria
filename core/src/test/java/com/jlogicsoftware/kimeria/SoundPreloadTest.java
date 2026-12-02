@@ -38,6 +38,7 @@ class SoundPreloadTest {
             }
         }
         used.remove("intro"); // streamed Music, not a Sound
+        used.remove("exit_fanfare"); // streamed Music too: the checkpoint salute (`generate_music.py`)
         assertTrue(used.size() >= 10, used.toString());
         for (String name : used) assertTrue(listed.contains(name), name + " is played but not in Assets.SOUND_EFFECTS");
     }

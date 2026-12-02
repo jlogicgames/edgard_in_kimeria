@@ -68,6 +68,12 @@ public interface GameContext {
     /** Stops the loop started by {@link #loopSound} for {@code name}; does nothing when none runs. */
     void stopSound(String name);
 
+    /**
+     * Plays the exit fanfare (the hero's raised-sword salute at a level's end, 3 s): a streamed music track, so the Options
+     * "Music" switch governs it and the "Sound" switch does not. The default plays nothing.
+     */
+    default void playFanfare() { }
+
     boolean isGameStarted();
 
     void setGameStarted(boolean started);

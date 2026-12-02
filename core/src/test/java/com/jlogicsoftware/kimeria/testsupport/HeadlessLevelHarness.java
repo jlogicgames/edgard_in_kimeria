@@ -70,6 +70,8 @@ public final class HeadlessLevelHarness {
     public boolean playSounds;
     /** Every name passed to {@code GameContext.playSound}, in order. */
     public final java.util.List<String> sounds = new java.util.ArrayList<>();
+    /** How many times {@code GameContext.playFanfare} was called: the exit fanfare, a music track, not a sound name. */
+    public int fanfares;
     /** The names looping now: added by {@code GameContext.loopSound}, taken out by {@code stopSound}. */
     public final Set<String> loops = new HashSet<>();
     /** The last camera position the game was given, by {@code moveCameraTo} or {@code panCameraTo}. */
@@ -94,6 +96,7 @@ public final class HeadlessLevelHarness {
             case "playSounds" -> playSounds;
             case "invulnerable" -> invulnerable;
             case "playSound" -> { sounds.add((String) args[0]); yield null; }
+            case "playFanfare" -> { fanfares++; yield null; }
             case "loopSound" -> { loops.add((String) args[0]); yield null; }
             case "stopSound" -> { loops.remove((String) args[0]); yield null; }
             default -> method.getReturnType() == boolean.class ? false : method.getReturnType() == int.class ? 0 : null;

@@ -1437,7 +1437,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (level.hasBossEncounter()) return;
         level.keepPickups();
         isReachedCheckpoint = true;
-        if (game.playSounds()) game.playSound("disappear");
+        game.playFanfare(); // the salute has its own music, no longer the "disappear" voice
         setState(State.DISAPPEARING);
         checkpointTimer = 3f;
     }
