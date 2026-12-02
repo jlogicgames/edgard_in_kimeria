@@ -263,6 +263,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private Music introMusic;
     private boolean introMusicPlaying;
 
+    /** The exit fanfare (3 s, once per checkpoint): a third music track, read through the Music switch like the other two. */
+    private Music fanfareMusic;
     private Music menuMusic;
     private float musicVolume = 0f;
     private float musicVolumeTarget = 0f;
@@ -310,6 +312,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         introMusic = Gdx.audio.newMusic(Gdx.files.internal("audio/intro.wav"));
         introMusic.setLooping(true);
         introMusic.setVolume(0f);
+        fanfareMusic = Gdx.audio.newMusic(Gdx.files.internal("audio/exit_fanfare.wav"));
+        fanfareMusic.setLooping(false);
+        fanfareMusic.setVolume(0f);
         forgetLostGraphics();
         Shaders.whiteQuad();
 
@@ -479,6 +484,16 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void toggleMusic() {
         playMusic = !playMusic;
         settings.set(Settings.MUSIC, playMusic);
+        if (!playMusic) fanfareMusic.stop(); // a fanfare in the air ends at once, as the other tracks do
+    }
+
+    /** The exit fanfare (the checkpoint's raised-sword salute): music, so it plays only while the Music switch is on. */
+    @Override
+    public void playFanfare() {
+        if (!playMusic) return;
+        fanfareMusic.stop();
+        fanfareMusic.setVolume(soundVolume);
+        fanfareMusic.play();
     }
 
     /** Flips left-handed mode and remembers the choice; touch layout and key bindings read it live. */
@@ -1427,6 +1442,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         shapeRenderer.dispose();
         menuMusic.dispose();
         introMusic.dispose();
+        fanfareMusic.dispose();
         if (sceneBuffer != null) sceneBuffer.dispose();
         Shaders.dispose();
         SoftDot.dispose();
