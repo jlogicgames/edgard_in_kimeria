@@ -1365,8 +1365,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             overlay.buttons(batch, menu, cx, y, mouse, clicked, confirm, back, onHover, onActivate);
         }
 
-        overlay.hint(Msg.MENU_HINT.t(language), cx, LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN);
+        if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) overlay.hint(Msg.MENU_HINT.t(language), cx, LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN);
     }
+
+    /**
+     * The menus' key list names keys, so a touch-only device (touch available, no pad) draws nothing there (#767). The band it
+     * would fill stays empty: no button moves.
+     */
+    static boolean menuHintShown(boolean touch, boolean padConnected) { return !touch || padConnected; }
 
     /** Top of the Options list: centred in the band between the title and the menu hint. */
     static float optionsButtonsY(Menu menu) {
