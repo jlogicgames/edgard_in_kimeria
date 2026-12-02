@@ -9,7 +9,8 @@ distance from everything the player must read:
 - CLEAR px from any gameplay object near that floor, or anywhere over it when the object falls from above;
 - FAMILY_CLEAR px from the traps a piece could be taken for: mushrooms from the fungi and the healer's mushroom, sticks from
   the root traps;
-- not over a trunk or a bush (they are drawn in front and would cut it).
+- not over a trunk or a bush (they are drawn in front and would cut it);
+- one empty column from every bare tree of the play layer (TREE_TILES), so no mushroom or stick leans on a tree's foot.
 It copies tile ids only; tools/parallax_game.py writes the layer into the maps.
 """
 import xml.etree.ElementTree as ET
@@ -30,6 +31,8 @@ UNREAD = frozenset(('Decor', 'HangingVine', 'Room', 'Hint', 'Deadline'))     # s
 FUNGI = frozenset(('HoneyFungus', 'FalseHoneyFungus', 'Puffball'))
 ROOTS = frozenset(('ThornRoot', 'LanceRoot', 'ExplosiveRoot', 'ExplosiveStump', 'ThornTuft', 'ThornVine', 'LegHold', 'Bramble'))
 FUNGUS_GIDS = frozenset((127, 128, 129))   # the honey fungus drawn by play-layer tiles
+TREE_TILES = frozenset((91, 92, 95, 96, 110, 111, 112, 113, 115, 116, 117, 131, 132, 133, 135, 136))   # gids of the bare tile trees (D177 scenery, ART_DIRECTION)
+TREE_HEIGHT = 3       # rows a bare tree stands tall
 STANDING_DECOR = frozenset(('trunk', 'trunk-knot', 'snag', 'bush', 'lookalike'))
 
 
@@ -102,6 +105,9 @@ class Map:
             for c in range(column, column + wide):
                 if self.rows[r][c] or self._solid_at(c * TILE, r * TILE):
                     return False
+        if any(self.rows[r][c] in TREE_TILES for r in range(max(0, row - TREE_HEIGHT), row) for c in (column - 1, column + wide)
+               if 0 <= c < len(self.rows[r])):
+            return False
         return all(not self._too_near(piece, kind, box, left, right, top, floor) for kind, box in self.objects)
 
     @staticmethod
