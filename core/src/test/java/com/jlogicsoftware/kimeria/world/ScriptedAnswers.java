@@ -15,7 +15,7 @@ import java.util.Set;
 final class ScriptedAnswers {
     /** Gap from the gob's core to the hero's body at which he jumps it (closing at up to 220 px/s, a jump clears the line in 0.04 s). */
     static final float GOB_JUMP_GAP = 24;
-    /** Gap from the hero's body to a live snail's at which he swings (the blade reaches from closer than 17 px). */
+    /** Gap from the hero's body to a live snail's at which he swings (the blade reaches from closer than 22 px). */
     static final float SWORD_GAP = 8;
     /**
      * Gap at which a hero walking on starts his swing at a snail: since D169 the blade is out only 0.2 s after the press, so he

@@ -240,7 +240,7 @@ reach it up there; if it meets the blade as it comes down, or he lands on it bef
 once it has committed bounces him off. It never dives over a pit. There is no hint about it: it is met in play, in
 `forest-roost`, forest-2's fifth room, first from under a low ledge it flies over
 ([#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)). Authoring: `FlyingBeetle` (40×32) in `SpawnPoints` with `offNeg`/`offPos`, checked at load
-(its route clear, its line 40 to 64 px over the surfaces under it, and no burst or dive over the room's entrance, exit or checkpoints).
+(its route clear, its line 46 to 64 px over the surfaces under it, and no burst or dive over the room's entrance, exit or checkpoints).
 
 ## Forest spider
 

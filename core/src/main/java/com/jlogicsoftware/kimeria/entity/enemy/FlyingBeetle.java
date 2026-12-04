@@ -72,10 +72,10 @@ public class FlyingBeetle extends Enemy<FlyingBeetle.State> implements CollideBo
     public static final float COMMIT_REACH = 48;
     /**
      * The flight line: the body's bottom this far above every surface under the range, at least (a standing hero walks under
-     * it and his sword cannot reach it) and at most (a jumping shot can). A dive goes down at most this far under the level
-     * line, also when it starts higher, over something the line crosses (D146).
+     * it and his sword cannot reach it: the sword box is 46 px tall since D166, #732) and at most (a jumping shot can). A dive
+     * goes down at most this far under the level line, also when it starts higher, over something the line crosses (D146).
      */
-    public static final float MIN_HEIGHT = 40, MAX_HEIGHT = 64;
+    public static final float MIN_HEIGHT = 46, MAX_HEIGHT = 64;
     /**
      * Over a solid or a one-way platform in its way (D146) the body's bottom stays this far above the top; it rises at most
      * {@link #MAX_CLIMB} px from its line, so anything taller bars the line.

@@ -4916,6 +4916,15 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   and the hero clears it at every start delay, 5 frames at a time through 12 s; under the ledge a hero's centre at x 4800 to
   4848 is never committed to; beside it and on it he is dived at and can leave the box either way. Contrast along the route:
   live outline 0.319 to 0.827, body 0.331 to 0.514. Allocation with a route over a ledge: 0.0 B/frame (ceiling 8).
+- **Amended (author, 2026-12-04, [#732](https://github.com/jlogicgames/edgard_in_kimeria/issues/732)):** the lowest line the load
+  check allows rises from 40 to **46 px** (`FlyingBeetle.MIN_HEIGHT`), so the line is 46 to 64 px. Since D166 the standing sword
+  box is 46 px tall and reached a body flying 40 to 45 px up (a scripted swing burst it and killed the swinging hero), which
+  broke the rule that a standing hero's sword cannot reach it. No shipped room changes (`forest-roost` flies 64 px up). The
+  test fixtures `flying-beetle-*.tmx` that flew 40 px up moved 6 px higher (y 248 to 242, a body bottom 46 px up) and the
+  constants of `FlyingBeetleTest` with them; `theStandingSwordCannotReachItOnItsLine` passed without swinging (the swing
+  starts only on the ground) and now settles first and asserts the swing began. Re-measured at 46 px (scripted, 60 Hz): a jumping
+  fireball kills when cast with the feet 30 to 50 px up (12 cast frames), a jumping stone or torch with the feet 6 to 35 px up
+  (12), and the dive is down at fireball height for 7 frames and at stone height for 12. No tolerance was raised.
 
 ## D147. The flying beetle gathers its blast round itself and bursts up off the ground (#330, amends D145)
 
