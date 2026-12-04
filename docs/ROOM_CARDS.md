@@ -110,7 +110,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | honey-fungus | `HoneyFungus` | sees a harmless mushroom swell and burst | harmless |
 | false-honey-fungus | `FalseHoneyFungus` | tells the lethal twin apart and jumps or waits out its cloud | hazard |
 | deadfall | `Deadfall` | jumps a trip vine, or trips it, stops and lets the log swing past | hazard |
-| quicksand | `Collisions:QuickSand` | keeps moving across sinking ground; no Forest room uses it (moved to the Swamp, planned under [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105), [#486](https://github.com/jlogicgames/edgard_in_kimeria/issues/486)); the engine support stays | hazard |
+| quicksand | `Collisions:QuickSand` | keeps moving across sinking ground; no Forest room uses it (moved to the Swamp, planned under [#105](https://github.com/jlogicgames/edgard_in_kimeria/issues/105), [#782](https://github.com/jlogicgames/edgard_in_kimeria/issues/782)); the engine support stays | hazard |
 | redmob | `RedMob` | beats a walking enemy with a visible whip wind-up (sword or stomp) | monster |
 | yellowmob | `YellowMob` | stomps a walking enemy | monster |
 | bat-enemy | `Bat` | passes or beats a flying enemy | monster |
