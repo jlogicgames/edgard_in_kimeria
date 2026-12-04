@@ -12,8 +12,7 @@ Paths below are relative to the repository root.
 
 Reuse `ui/HealerDialogue.java` and `ui/HealerDialogueView.java`: one storybook screen (D78,
 [art direction, "Dialogue screen"](../../../docs/ART_DIRECTION.md)) serves every conversation: two portrait
-windows facing each other, the silver thread between them once tied (none in the start tale before
-`HEALER_TALE_THREAD`, #495: `HealerDialogue.threadTied`, `HealerThreadTest`), both portraits still, the speaker lit and the
+windows facing each other, the silver thread between them once tied (it is tied on the `HEALER_FIRST_DEATH` line, or on `HEALER_TALE_THREAD_BOSS` in the first pre-boss meeting of a player who has not died; none in any conversation before the first death is told, the whole thread in every one after, #495, D188: `HealerDialogue.threadTied`, `HealerThreadTest`), both portraits still, the speaker lit and the
 listener dimmed (the highlight alone names the speaker: no bob, no pointer, D142, `HealerDialogueViewTest`), names centred in their
 plates by their visible glyphs, one text box of four lines in which a line stops at the other speaker's picture (402 px,
 D142; a new line takes at most three, `HealerDialogueTest` pins the longer ones). Frame art is grids in

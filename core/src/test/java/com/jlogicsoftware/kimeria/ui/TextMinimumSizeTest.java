@@ -78,7 +78,7 @@ class TextMinimumSizeTest {
         final Hud hud;
         final ControlsView controls;
         final HealerDialogueView dialogue;
-        final HealerDialogue preBoss = new HealerDialogue(false, false, false, false, false), tale = HealerDialogue.tutorialStart(), retry = HealerDialogue.bossRetry();
+        final HealerDialogue preBoss = new HealerDialogue(false, false, false, false, false, false, true), tale = HealerDialogue.taleFairy(true), retry = HealerDialogue.bossRetry(true);
         final Level level = harness.roomOf("forest-1", 3);
         final ArtifactInventory inventory = new ArtifactInventory();
 

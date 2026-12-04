@@ -48,7 +48,7 @@ class HealerFlightsTest {
         List<ArtifactInventory.Pickup> before = List.copyOf(inventory.items());
         Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
         HealerDialogueView view = new HealerDialogueView(harness.assets());
-        HealerDialogue paid = new HealerDialogue(false, false, false, false, true);
+        HealerDialogue paid = new HealerDialogue(false, false, false, false, true, false, true);
         List<String> sounds = new ArrayList<>();
         int peak = 0;
         for (int i = 0; i < 60 * 4; i++) {
@@ -66,7 +66,7 @@ class HealerFlightsTest {
         Level level = harness.roomOf("forest-1", 3);
         Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
         HealerDialogueView view = new HealerDialogueView(harness.assets());
-        HealerDialogue paid = new HealerDialogue(false, false, false, false, true);
+        HealerDialogue paid = new HealerDialogue(false, false, false, false, true, false, true);
         List<String> sounds = new ArrayList<>();
         for (int i = 0; i < 6; i++) frame(view, overlay, batch, paid, level, new ArtifactInventory(), true, sounds);
         for (int slot = 0; slot < HealerDialogueView.ROWS; slot++)
@@ -78,7 +78,7 @@ class HealerFlightsTest {
         Level level = harness.roomOf("forest-1", 3);
         Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
         HealerDialogueView view = new HealerDialogueView(harness.assets());
-        HealerDialogue paid = new HealerDialogue(false, false, false, false, true);
+        HealerDialogue paid = new HealerDialogue(false, false, false, false, true, false, true);
         paid.setInstantText(true);
         List<String> sounds = new ArrayList<>();
         for (int i = 0; i < 60 * 4; i++) {
@@ -92,7 +92,7 @@ class HealerFlightsTest {
         Level level = harness.roomOf("forest-1", 3);
         Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
         HealerDialogueView view = new HealerDialogueView(harness.assets());
-        HealerDialogue paid = new HealerDialogue(false, false, false, false, true);
+        HealerDialogue paid = new HealerDialogue(false, false, false, false, true, false, true);
         List<String> sounds = new ArrayList<>();
         for (int i = 0; i < 40; i++) frame(view, overlay, batch, paid, level, new ArtifactInventory(), true, sounds); // 0.67 s: the bat is airborne
         float progress = view.flights().progress(0);
@@ -108,17 +108,16 @@ class HealerFlightsTest {
         HealerDialogueView view = new HealerDialogueView(harness.assets());
         List<String> sounds = new ArrayList<>();
         // One view, three dialogues in a row: a tale at the fairy's line, a paid screen mid-flight, a plain pre-boss stop.
-        HealerDialogue tale = HealerDialogue.tutorialStart();
+        HealerDialogue tale = HealerDialogue.taleFairy(true);
         tale.setInstantText(true);
-        while (tale.currentLine() != Msg.HEALER_TALE_FAIRY) tale.advance(Language.ENGLISH);
         for (int i = 0; i < 30; i++) frame(view, overlay, batch, tale, level, inventory, true, sounds);
         assertTrue(view.fairyShown());
-        HealerDialogue paid = new HealerDialogue(false, false, false, false, true);
+        HealerDialogue paid = new HealerDialogue(false, false, false, false, true, false, true);
         frame(view, overlay, batch, paid, level, inventory, false, sounds); // the first frame of the next dialogue: drawn, not yet updated
         assertFalse(view.fairyShown(), "the fairy of the tale is gone on the very first frame of the next dialogue");
         assertEquals(4, view.flights().count(), "and the paid screen shows its own flights, not leftovers");
         for (int i = 0; i < 40; i++) frame(view, overlay, batch, paid, level, inventory, true, sounds); // the bat is in the air
-        HealerDialogue stop = new HealerDialogue(false, true, false, false, false);
+        HealerDialogue stop = new HealerDialogue(false, true, false, false, false, false, true);
         frame(view, overlay, batch, stop, level, inventory, false, sounds);
         assertEquals(0, view.flights().count(), "no icon or elixir of the paid screen crosses into the next dialogue");
         for (int slot = 0; slot < HealerDialogueView.ROWS; slot++) assertFalse(view.flights().waiting(slot));
@@ -130,15 +129,29 @@ class HealerFlightsTest {
         assertTrue(HealerDialogueView.PAID_TEXT_X + HealerDialogueView.PAID_TEXT_W <= HealerDialogueView.MIDDLE_X + HealerDialogueView.MIDDLE_W, "and stays in the column");
     }
 
-    @Test void theFairyAppearsOnTheLineThatGivesHerAndStaysForTheRestOfTheTale() {
-        HealerDialogue tale = HealerDialogue.tutorialStart();
-        tale.setInstantText(true);
-        while (tale.currentLine() != Msg.HEALER_TALE_FAIRIES) tale.advance(Language.ENGLISH);
-        assertFalse(HealerDialogueView.fairyLine(tale), "the handles line is not hers");
-        tale.advance(Language.ENGLISH);
-        while (tale.currentLine() != Msg.HEALER_TALE_FAIRY) tale.advance(Language.ENGLISH);
-        assertTrue(HealerDialogueView.fairyLine(tale));
-        assertFalse(HealerDialogueView.fairyLine(new HealerDialogue(false, false, false, false, false)), "only the start tale");
+    @Test void theFairysFirstDrawnFrameIsTheStartOfHerTwinkleNotAFrameIntoIt() {
+        Level level = harness.roomOf("forest-1", 3);
+        Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
+        HealerDialogueView view = new HealerDialogueView(harness.assets());
+        HealerDialogue tale = HealerDialogue.taleFairy(false); // her line is line 0: it runs while the screen is still opening
+        List<String> sounds = new ArrayList<>();
+        int first = -1;
+        for (int i = 0; i < 60 * 3 && first < 0; i++) {
+            frame(view, overlay, batch, tale, level, new ArtifactInventory(), true, sounds);
+            if (view.fairyDrawnAt() >= 0f) first = i;
+        }
+        assertTrue(first >= 0, "she is drawn");
+        assertTrue(view.fairyDrawnAt() <= 2 * STEP, "the first drawn frame is at her line time ~0, not " + view.fairyDrawnAt() + " s in");
+        assertEquals(FairyGuide.APPEAR_FIRST, HealerDialogueView.fairyFrame(view.fairyDrawnAt()), "and it is a twinkle frame");
+        assertTrue(tale.openProgress() >= 1f, "drawn only once the screen is open");
+    }
+
+    @Test void theFairyAppearsOnTheFairyPieceAndNowhereElse() {
+        assertTrue(HealerDialogueView.fairyLine(HealerDialogue.taleFairy(false)));
+        assertTrue(HealerDialogueView.fairyLine(HealerDialogue.taleFairy(true)));
+        for (HealerDialogue other : new HealerDialogue[]{HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.firstDeath(),
+            HealerDialogue.tutorialEnd(true), new HealerDialogue(false, false, false, false, false, false, true)})
+            assertFalse(HealerDialogueView.fairyLine(other), "only the fairy piece (#773): " + other.kind());
     }
 
     @Test void theFairyFliesAcrossTheEmptyColumnAndNeverCrossesTheThread() {

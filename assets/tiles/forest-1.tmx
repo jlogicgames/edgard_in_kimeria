@@ -801,7 +801,11 @@
    <point/>
   </object>
   <object id="222" name="forest-1-escalators" type="RoomExit" x="614" y="256" width="10" height="48"/>
-  <object id="43" name="forest-1-traps" type="Room" x="640" y="0" width="640" height="368"/>
+  <object id="43" name="forest-1-traps" type="Room" x="640" y="0" width="640" height="368">
+   <properties>
+    <property name="tale" value="witch"/>
+   </properties>
+  </object>
   <object id="44" name="forest-1-traps" type="RoomStart" x="656" y="256">
    <point/>
   </object>
@@ -826,7 +830,11 @@
    <point/>
   </object>
   <object id="165" name="forest-1-climb" type="RoomExit" x="8304" y="48" width="32" height="32"/>
-  <object id="46" name="forest-1-route" type="Room" x="1280" y="0" width="832" height="368"/>
+  <object id="46" name="forest-1-route" type="Room" x="1280" y="0" width="832" height="368">
+   <properties>
+    <property name="tale" value="fire"/>
+   </properties>
+  </object>
   <object id="47" name="forest-1-route" type="RoomStart" x="1288" y="256">
    <point/>
   </object>

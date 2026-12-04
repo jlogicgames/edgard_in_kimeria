@@ -80,7 +80,7 @@ packaged in releases; no retained screenshot artifact is claimed.
 **Native-speaker review: done (2026-12-02, [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)).** The author, a native
 speaker of Ukrainian, Polish, German and Belarusian, accepted the uk, pl, de and be catalogs on 2026-12-02. The remarks below keep the
 metrics of the strings that were drafts until then; the review is no longer open. What stays open is the device review.
-The #228 silver-thread strings (`HEALER_TALE_THREAD` and the added sentence in the old `INTRO_STORY`, which [D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41) has since cut from the opening) were
+The #228 silver-thread strings (`HEALER_TALE_THREAD`, removed by #773 and told since by `HEALER_FIRST_DEATH`, and the added sentence in the old `INTRO_STORY`, which [D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41) has since cut from the opening) were
 machine-quality drafts in all four non-English catalogs (UK and BE
 included). Metrics: the new line wraps to 3 lines / 37 px in all five languages (limit 72 px).
 The #340 fire-gift strings (`HEALER_TALE_FIREGIFT` and the added sentence in the old `INTRO_STORY`) were
@@ -90,9 +90,9 @@ region, limit 72 px): 4 lines in all five languages, widest line EN 363, UK 365,
 (about 66 px high by font metrics; `HealerDialogueTest` asserts the 72 px limit). The added sentence of the old `INTRO_STORY`
 only lengthened the opening text; the opening is now six leaves ([D133](DECISIONS.md#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24)), measured in `IntroPagesTest`.
 The #338 fairy strings (`HEALER_TALE_FAIRY`, and the fairy words changed in `HEALER_TALE_FAIRIES`,
-`HEALER_TALE_LIFT` and `HEALER_TALE_BLESSING`) were machine-quality drafts in uk, pl, de and be, accepted in the same
+`HEALER_TALE_LIFT` (both removed by #773) and `HEALER_TALE_BLESSING`) were machine-quality drafts in uk, pl, de and be, accepted in the same
 review ([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)). `HealerDialogueTest` fits every line in the D78 text box in all five languages.
-The #370 tutorial-tale rewrite (`HEALER_TALE_ROAD`, `HEALER_TALE_FAIRIES`, `HEALER_TALE_LIFT`, `HEALER_TALE_WITCH`,
+The #370 tutorial-tale rewrite (`HEALER_TALE_ROAD`, `HEALER_TALE_FAIRIES`, `HEALER_TALE_LIFT` (these three removed by #773), `HEALER_TALE_WITCH`,
 `EDGARD_TALE_READY`, `HEALER_TALE_BLESSING`) was likewise a machine-quality draft in uk, pl, de and be, accepted in that review.
 The #239 `SCREEN_SHAKE` label (Options -> Accessibility, "Screen shake") was likewise a machine-quality draft in
 uk, be, de and pl, accepted in that review; "<label>: Off" fits the 440 px Accessibility menu in all five

@@ -46,7 +46,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * call them (minimized, focus lost, tab hidden), with {@code updatePlay} and {@code renderOverlay} as the frames after.
  */
 class KimeriaGamePauseOnLeaveTest {
-    /** forest-1: no tutorial tale opens on a run there. */
+    /** forest-1: no piece opens in its first rooms (the witch and the fire open on entering rooms 4 and 9, #773). */
     private static final int LEVEL = 1;
     private static final int SETTLE_FRAMES = 60, AWAY_FRAMES = 240, MAX_FRAMES = 600;
     private static final float STEP = HeadlessLevelHarness.STEP;
@@ -419,7 +419,8 @@ class KimeriaGamePauseOnLeaveTest {
         update.invoke(game, STEP);
         press(Input.Keys.ENTER);
         update.invoke(game, STEP);
-        assertNotEquals(line, healer.currentLine(), "a new press advances");
+        assertEquals("PLAYING", state(), "a new press answers it: the fairy piece is one line (#773), so it closes");
+        assertNull(get("healer"));
     }
 
     @Test void thePressThatBringsThePlayerBackNeitherTurnsNorSkipsTheStory() throws Exception {
