@@ -1461,7 +1461,7 @@ public class Level implements WorldObject {
 
     /**
      * FallingBranch / FallingStone (D45, #232). Properties: {@code zoneX, zoneY, zoneWidth, zoneHeight} (the
-     * trigger zone, absolute world px, required, inside this room); stone only: {@code skin} (default forest) and {@code lipTop} (#360, optional).
+     * trigger zone, absolute world px, required, inside this room); stone only: {@code skin} (default forest). A stone's y is where its lip hangs (#792); {@code lipTop} was removed.
      * The object's own rectangle is the hanging position and the lethal footprint; it falls to the first solid
      * (Collisions layer, not QuickSand) below it. Traps are rebuilt with every room activation, so retry,
      * Restart Level and room re-entry all re-arm them.

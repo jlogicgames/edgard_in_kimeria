@@ -619,6 +619,30 @@ class FallingTrapsTest {
         assertEquals(1, text.split("type=\"FallingStone\"", -1).length - 1, "D48: one stone");
     }
 
+    /** #792: a falling stone leaves from where its trap is drawn. Every stone of every shipped forest map: its lip's top is its start y. */
+    @Test void everyShippedStoneStartsAtItsLipTop() {
+        float view = 360, camera, object;
+        int stones = 0;
+        for (String map : new String[]{"forest-0", "forest-1", "forest-2"}) {
+            Level l = load(map);
+            while (true) {
+                for (var o : l.objects) {
+                    if (!(o instanceof FallingStone s)) continue;
+                    stones++;
+                    camera = FallingTrapLayout.floorCameraTop(l.currentRoomBounds(), view);
+                    object = s.bodyBounds().y;
+                    String where = map + " " + l.currentRoomName() + " stone at y " + object;
+                    assertEquals(Math.max(object, camera), s.lipBounds().y, 0f, where + ": the lip's top is the start y, lowered into view");
+                    if (object >= camera) assertEquals(object, s.lipBounds().y, 0f, where + ": the stone starts exactly at its lip's top");
+                    else assertTrue(s.lipBounds().y - object < 8 + 1e-3f, where + ": only the off-screen band (rooms are 8 px taller than the view) is hidden");
+                }
+                if (!l.hasNextRoom()) break;
+                l.enterNextRoom(new Player(assets, game, 0, 0));
+            }
+        }
+        assertEquals(6, stones, "forest-0 one, forest-1 three, forest-2 two");
+    }
+
     // ---- Jump rule for the branch (D45): lethal at impact for anyone overlapping the landed box; in the fall only
     // a hero standing on the ground is hurt, so a hero airborne above the landed branch at impact survives. ----
 
@@ -688,8 +712,9 @@ class FallingTrapsTest {
         assertTrue(loadError("falling-bad-zoneapart-test").contains("lethal column"), "zone not under the trap");
         assertTrue(loadError("falling-bad-entrance-test").contains("entrance"), "armed at the room start with the hero in the column");
         assertTrue(loadError("falling-bad-midair-test").contains("mid-air"), "stone below the room top");
-        assertTrue(loadError("falling-bad-lip-test").contains("off screen"), "#360: a lipTop above the camera's top edge with the hero on the floor");
-        assertTrue(loadError("falling-bad-lipfloat-test").contains("floats"), "#360: a lipTop in an open column, under nothing");
+        assertTrue(loadError("falling-bad-lip-test").contains("lipTop was removed (#792)"), "#792: a map still carrying lipTop is refused");
+        assertTrue(loadError("falling-bad-lipfloat-test").contains("mid-air"), "#792: a stone starting in open air, under nothing, floats");
+        assertTrue(loadError("falling-bad-tallroom-test").contains("above its lip"), "#792: a stone at the top of a room taller than the view would fall from out of view, away from its lip");
         assertTrue(loadError("falling-bad-liptypo-test").contains("unknown property 'liptop'"), "#360: a misspelled key is refused, not ignored");
         assertTrue(loadError("falling-bad-wall-test").contains("Actionable"), "lever-raised wall in the fall");
     }

@@ -475,11 +475,12 @@ class PlatformLessonTest {
         return level;
     }
 
-    @Test void theStoneHangsAtTheRoomTopBeforeTheLeverClearOfItAndOfThePlatformAndBoardingSpot() {
+    @Test void theStoneHangsAtItsLipBeforeTheLeverClearOfItAndOfThePlatformAndBoardingSpot() {
         Level level = freshRoom();
         var stone = stone(level);
         assertEquals(1, level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.FallingTrap.class::isInstance).count());
-        assertEquals(level.currentRoomBounds().y, stone.bodyBounds().y, .01f, "starts at the room top");
+        assertEquals(level.currentRoomBounds().y + 128, stone.bodyBounds().y, .01f, "starts at its lip's top, 128 px under the room top (#792)");
+        assertEquals(stone.lipBounds().y, stone.bodyBounds().y, .01f, "where its lip is drawn");
         assertEquals(STONE_COLUMN_X, stone.bodyBounds().x, .01f);
         assertEquals(304, stone.landingBottom(), .01f, "lands on the flat floor");
         assertTrue(3200 - (stone.bodyBounds().x + 16) >= 128, "well clear of the lever (x 3200), and before it");

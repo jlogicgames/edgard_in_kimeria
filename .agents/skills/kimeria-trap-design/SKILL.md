@@ -37,6 +37,8 @@ effect with [kimeria-particles](../kimeria-particles/SKILL.md) and a sound with 
 `entity/objects/`; the warning only through `game.trapWarnings().duration(...)`, sampled once at the trigger; the
 hero is seen only while `Player.canLeaveRoom()`; a placement validator run for every room at load in `Level`,
 mirrored in `tools/check_tiled_links.py`; reset by the room rebuild.
+A trap acts from where it is drawn (D194): its object position is where its at-rest cue hangs and where it acts from, with no second
+height property for the picture; the falling stone's y is its lip's top (`lipTop` is removed).
 
 ## 5. Register
 
