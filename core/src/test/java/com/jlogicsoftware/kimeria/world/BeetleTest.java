@@ -160,6 +160,28 @@ class BeetleTest {
         assertFalse(blast.overlaps(level.player.hitboxBounds()));
     }
 
+    /**
+     * #732: the escape on foot. The hero stands 18 px (near edge) from its middle when it commits and needs 22 px of run to leave
+     * the 40 px dome, 0.17 s at 129 px/s. He survives when he starts up to 12 frames (0.20 s) after the commit, 37 with the assist
+     * (measured, the figures of the beetle card).
+     */
+    @Test void theRunMustStartWithinTwelveFramesOfTheCommitAndTheAssistGivesMore() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            int latest = longer ? 37 : 12;
+            for (int start : new int[]{0, latest, latest + 1}) {
+                Level level = level();
+                Beetle b = committed(level);
+                settle(level, start);
+                harness.held.add(Input.Keys.A);
+                until(level, b::isRemoved, 120);
+                harness.held.clear();
+                assertEquals(start <= latest, alive(level), "running from " + start + " frames after the commit, assist " + longer);
+            }
+        }
+        setLonger(false);
+    }
+
     @Test void jumpingOverTheBurstSurvives() {
         Level level = level();
         Beetle b = committed(level);
@@ -204,18 +226,18 @@ class BeetleTest {
     }
 
     /**
-     * D100, D149: melee stays punished with no special case. The sword reaches the beetle from at most 28 px off its middle,
-     * well inside the dome: at the very tip of its reach, from either side, from a step up to the beetle's body height and from
+     * D100, D149: melee stays punished with no special case. The sword reaches the beetle from at most 33 px off its middle (11 px
+     * of body and the 22 px of blade, D166), well inside the dome: at the very tip of its reach, from either side, from a step up to the beetle's body height and from
      * as far below as the old box caught, the swinging hero dies.
      */
     @Test void theSwordAtTheTipOfItsReachStillCatchesItsHero() {
-        float bodyLeft = LEFT_END_CENTRE - 11, bodyRight = LEFT_END_CENTRE + 11, reach = 17, inside = .1f;
+        float bodyLeft = LEFT_END_CENTRE - 11, bodyRight = LEFT_END_CENTRE + 11, reach = 22, inside = .1f;
         for (boolean fromLeft : new boolean[]{true, false}) for (float up : new float[]{0, 7, 13.9f, -10, -21.9f}) {
             Level level = level();
             Beetle b = beetle(level);
             place(level, HEARD);
             until(level, () -> b.position.x <= LEFT_END + .01f && b.getState() == Beetle.State.CHASE, 60 * 5);
-            place(level, fromLeft ? bodyLeft - reach + inside : bodyRight + reach - inside + 11);
+            place(level, fromLeft ? bodyLeft - reach + inside : bodyRight + reach - inside + HeroBody.W);
             level.player.facingRight = fromLeft;
             settle(level, 2);
             assertFalse(b.isRemoved(), "waiting at its range end");

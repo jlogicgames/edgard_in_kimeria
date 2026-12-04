@@ -23,8 +23,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The forest flying beetle (#330, D145), driven headlessly through real Level updates with ordinary keyboard controls.
  *
- * <p>Fixture flying-beetle-test.tmx: room 640 wide, floor y 320, hero enters at x 32; the monster's 40x32 frame is at (316, 248)
- * with offNeg 4 and offPos 4, so its body (22x15) flies with its bottom at 280, 40 px over the floor, its middle at y 272.5,
+ * <p>Fixture flying-beetle-test.tmx: room 640 wide, floor y 320, hero enters at x 32; the monster's 40x32 frame is at (316, 242)
+ * with offNeg 4 and offPos 4, so its body (22x15) flies with its bottom at 274, 46 px over the floor (the lowest line the load
+ * check allows, #732: the standing sword reaches 46 px), its middle at y 266.5,
  * and its middle x between 273 (left end) and 401 (right end), 337 at the spawn; a resting stone at x 96.
  * flying-beetle-roof.tmx adds a one-way platform beside the left end at the flight's height (x 198..262, y 272..288);
  * flying-beetle-pit.tmx has no floor from x 176 to 320. Each other
@@ -32,8 +33,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class FlyingBeetleTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float FLOOR = 320, LEFT_END = 252, RIGHT_END = 380, SPAWN_X = 316, SPAWN_Y = 248;
-    private static final float BODY_BOTTOM = 280;
+    private static final float FLOOR = 320, LEFT_END = 252, RIGHT_END = 380, SPAWN_X = 316, SPAWN_Y = 242;
+    private static final float BODY_BOTTOM = 274;
     /** Hero middles: under the left end's commit reach, and heard there but out of it. */
     private static final float UNDER = 230, HEARD_ONLY = 180, SHOOTER = 205;
     /** The hero's body middle from its entity position, and the entity's feet below it. */
@@ -118,7 +119,7 @@ class FlyingBeetleTest {
         }
         assertEquals(LEFT_END, min, .01f, "reaches its left end");
         assertEquals(RIGHT_END, max, .01f, "reaches its right end");
-        assertEquals(BODY_BOTTOM, b.floorY(), .001f, "40 px over the floor");
+        assertEquals(BODY_BOTTOM, b.floorY(), .001f, "46 px over the floor");
         assertTrue(harness.sounds.isEmpty(), "a calm one is silent");
     }
 
@@ -235,7 +236,7 @@ class FlyingBeetleTest {
     }
 
     @Test void theRunMustStartWithinAQuarterSecondOfTheCommitAndTheAssistGivesMore() throws Exception {
-        // Escape: from the locked spot the hero must run 45.5 px (half the blast's width and half his body). Since D170 (accepted by
+        // Escape: from the locked spot the hero must run 47 px (half the blast's width and half his 14 px body). Since D170 (accepted by
         // the author on 2026-11-30) he escapes when he starts up to 17 frames (0.28 s) after the commit, 42 with the assist
         // (measured); before it, half a second to spare was pinned without the assist.
         for (boolean longer : new boolean[]{false, true}) {
@@ -458,13 +459,21 @@ class FlyingBeetleTest {
         assertFalse(b.isRemains());
     }
 
+    /**
+     * The standing sword box is 46 px tall since D166 (#732), so the lowest line the load check allows, a body bottom 46 px up,
+     * is out of its reach. The hero settles first: a swing starts only on the ground, and the swing is asserted to have begun.
+     */
     @Test void theStandingSwordCannotReachItOnItsLine() {
         Level level = level();
         FlyingBeetle b = beetle(level);
         place(level, b.centreX() - 20);
+        settle(level, 3);
         tap(level, Input.Keys.K);
-        settle(level, 35);
-        assertFalse(b.isDefeated(), "36 px of sword under a body 40 px up");
+        assertTrue(level.player.isSwinging(), "the swing began");
+        for (int f = 0; f < 35; f++) {
+            frame(level);
+            assertFalse(b.isDefeated(), "46 px of sword under a body 46 px up, frame " + f);
+        }
         assertTrue(alive(level));
     }
 
@@ -734,7 +743,7 @@ class FlyingBeetleTest {
     private static final float FAR_FROM_BURST = 360;
 
     /** flying-beetle-climb.tmx: a one-way ledge across a line 10 tiles long to the left; the line's body bottom is y 280. */
-    private static final float LEDGE_LEFT = 308, LEDGE_TOP = 272, LEDGE_WIDTH = 64, LINE_BOTTOM = 280;
+    private static final float LEDGE_LEFT = 308, LEDGE_TOP = 272, LEDGE_WIDTH = 64, LINE_BOTTOM = 274;
     private static final float OVER_LEDGE = LEDGE_TOP - FlyingBeetle.CLIMB_HEIGHT;
     private static final float BESIDE_LEDGE = 280, ON_LEDGE = 340;
 
@@ -808,7 +817,7 @@ class FlyingBeetleTest {
     }
 
     @Test void theLoadChecksRejectABadPlacement() {
-        assertRejected("flying-beetle-low", "flies less than 40 px");
+        assertRejected("flying-beetle-low", "flies less than 46 px");
         assertRejected("flying-beetle-high", "flies more than 64 px");
         assertRejected("flying-beetle-blocked", "on its flight line");
         assertRejected("flying-beetle-entrance", "can dive on the room entrance");
@@ -821,7 +830,7 @@ class FlyingBeetleTest {
     /** Moving objects count over everything they pass through, not only where they are authored. */
     @Test void theLoadChecksFollowWhatMoves() {
         assertRejected("flying-beetle-lift", "on its flight line");
-        assertRejected("flying-beetle-falling", "flies less than 40 px");
+        assertRejected("flying-beetle-falling", "flies less than 46 px");
     }
 
     /** A dive locks on the surface under the hero, which need not be the highest one at that spot. */

@@ -31,7 +31,7 @@ class Forest1SpiderTest {
     private static final float ROOM_X = 6880, ROOM_END = 8000, START_X = 6912, SPIDER_X = 7184, EXIT_X = 7952, VIEW_W = 640;
     private static final float SNAIL_X = 7600, SNAIL_LEFT = 7584, SNAIL_RIGHT = 7600, STEP_X = 7440, STEP_TOP = 288, STONE_X = 7744, TUFT_X = 7872;
     private static final float RANGE_LEFT = 7136, RANGE_RIGHT = 7232;
-    /** Gap from the hero's body to the spider's at which the scripted hero swings once (the blade reaches it from closer than 17 px). */
+    /** Gap from the hero's body to the spider's at which the scripted hero swings once (the blade reaches it from closer than 22 px). */
     private static final float SWORD_GAP = 8;
     private static final int RUSH_SWING_GAP = 30;
     /**
@@ -199,7 +199,7 @@ class Forest1SpiderTest {
     /**
      * Its range ends where the hero comes in, so a pounce at a hero walking on lands on him: walking past is no answer here. Rushing
      * in with the sword during the wind-up is, and since D170 (accepted by the author on 2026-11-30) he must press with it still
-     * {@value #RUSH_SWING_GAP} px away (26 to 58 px win, measured): the blade is out 0.2 s after the press and the wind-up lasts 0.25 s.
+     * {@value #RUSH_SWING_GAP} px away (26 to 45 px win, measured under #732: the spider commits 43 to 46 px away): the blade is out 0.2 s after the press and the wind-up lasts 0.25 s.
      */
     @Test void rushingInWithTheSwordDuringTheWindUpWinsWhenPressedFromFarEnough() {
         Level l = room();
