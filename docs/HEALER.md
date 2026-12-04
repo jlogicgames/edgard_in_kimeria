@@ -400,6 +400,8 @@ used the thing for many rooms, so they name it as a gift he already knows, not a
 pre-boss meeting does), so none can open during a fall or a swing. `tale` is not an element and needs no registry row
 ([ROOM_CARDS.md](ROOM_CARDS.md)). The fairy piece keeps the slot of the old start tale in `beginLevelPlay`.
 A piece keeps the room fade and resumes it when the piece closes (the room is already built); the pre-boss meeting is unlike it and cancels the fade.
+
+**The book, not the healer, at the silent seam ([D192](DECISIONS.md#d192-the-book-returns-at-the-seams-between-regions-one-spread-each-776-2026-12-04-amends-d186-d41), [#776](https://github.com/jlogicgames/edgard_in_kimeria/issues/776)).** The healer speaks at three beats (the farewell after `forest-0`, the meeting before the guardian, the victory) and no more are added between levels: the one level seam with no healer scene, `forest-1` to `forest-2`, gets the book's two-leaf spread about the forest guardian instead ([STORY.md](STORY.md#the-book-at-the-seams--accepted-2026-12-04-776-d192)). The healer is the voice for the moments between him and Edgard; the book is the voice for a place and its guardian. The spread runs after the exit and before the next level loads, so it never stacks on a healer scene, and it adds no healer line, key or choice.
 **Saves, a change from the issue:** the witch and the fire are told in `forest-1`, where Continue lands, so a told set held only in run
 state would repeat them after Continue. They are saved like the first-death line (D81): written at once when the piece opens
 (the `Settings` keys `witch-tale-told` and `fire-tale-told`), New Game writes them false, a save without

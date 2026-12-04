@@ -137,6 +137,22 @@ class SavedProgressTest {
         assertEquals("forest-1", levels.get(new SavedProgress(prefs, levels.size()).nextLevelIndex()));
     }
 
+    /** #776: the book's chapter spread at the forest seam is saved like the tales: absent counts as told, written at once, cleared by New Game. */
+    @Test
+    void theForestChapterSpreadCountsAsToldWithoutItsKeyAndSurvivesARelaunchOnceWritten() {
+        SavedProgress progress = new SavedProgress(preferences(), 3);
+        assertTrue(progress.forestChapterTold(), "a save from before the spread: told");
+        progress.setForestChapterTold(false);
+        SavedProgress relaunched = new SavedProgress(preferences(), 3);
+        assertFalse(relaunched.forestChapterTold(), "written at once, no level save needed");
+        assertFalse(relaunched.exists(), "the flag is no level save");
+        relaunched.setForestChapterTold(true);
+        assertTrue(new SavedProgress(preferences(), 3).forestChapterTold());
+        relaunched.clear();
+        assertFalse(preferences().contains(Settings.KEY_FOREST_CHAPTER_TOLD));
+        assertTrue(new SavedProgress(preferences(), 3).forestChapterTold(), "cleared: absent counts as told until a New Game writes false");
+    }
+
     /** #773: the witch and fire pieces are saved like the first-death line: absent or malformed counts as told, written at once, cleared by New Game. */
     @Test
     void theWitchAndFireTalesCountAsToldWithoutTheKeysAndSurviveARelaunchOnceWritten() {

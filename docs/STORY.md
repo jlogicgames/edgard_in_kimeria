@@ -296,3 +296,18 @@ texts above are the record of the start tale; since D188 the pieces run once per
 room retry or Restart Level; the opening plays once per New Game. Wording rules, tests and
 measured sizes: [D41 note](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial) and
 [localization validation](LOCALIZATION_VALIDATION.md).
+
+## The book at the seams — accepted 2026-12-04 ([#776](https://github.com/jlogicgames/edgard_in_kimeria/issues/776), [D192](DECISIONS.md#d192-the-book-returns-at-the-seams-between-regions-one-spread-each-776-2026-12-04-amends-d186-d41))
+
+**Accepted by the author, 2026-12-04 (card and English texts).** The book of the opening comes back at story beats, one spread each. The book is the narrator's voice for a place and its guardian (the chapter page of a region); the healer is the voice for the moments between him and Edgard. So a seam that has a healer scene (the tutorial farewell after `forest-0`, the meeting before the guardian and the victory in `forest-2`) stays a dialogue: a spread after a dialogue would stack two texts, which the playtest feedback asked to avoid ([PLAYTEST_3.md](PLAYTEST_3.md), F2, F3). The one silent seam gets the spread.
+
+| Beat | Opens | What it tells | Leaves | Key | Text (EN source) |
+| --- | --- | --- | --- | --- | --- |
+| The forest guardian | After the exit of `forest-1`, before `forest-2` loads; once per New Game | The wood grows old and the night thick, and a guardian keeps the road; Edgard walks on | 2 (one spread) | `CHAPTER_FOREST_LEAF_1` | "Deeper in, the wood grew old, and the night grew thick. There a guardian kept the road." |
+| | | | | `CHAPTER_FOREST_LEAF_2` | "Edgard walked on, and the old wood held its breath." |
+
+No new lore: the guardian keeps the road (`HEALER_GREETING`) and the wood breathes again when he has fallen (`HEALER_VICTORY`); who the guardian was and what the witch took from the forest are not told, and need the author's explicit approval before any page tells them. Tale voice (D74), narration in the past tense, no mechanic names. The leaves are one paragraph each, at the story's 24 px, under the limits of TEXT_STYLE.md section 3.
+
+**Behaviour.** The spread opens on the exit, after the level save is written and before the next level loads, on the same book as the opening; it is skippable like the opening (Escape, Back, Start, the touch button) and skipping still loads the next level. It is told once per New Game: the flag (`forest-chapter-told`) is written false by a New Game and true the moment the spread opens, so Continue, Restart Level, a death retry and a collection return never repeat it, and a save from before it counts as told. Each told spread is added to "The tale so far" ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775)), which reads the same keys.
+
+**Later seams.** Every later region seam (Swamp, Steppe, Fortress) gets one chapter spread by the same rule, written when that region is built: its card and text come to the author first. Tracked in [#776](https://github.com/jlogicgames/edgard_in_kimeria/issues/776), which stays open for them; when a region lands, this table gets its row and the issue's box is ticked.
