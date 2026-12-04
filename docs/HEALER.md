@@ -367,11 +367,13 @@ Each piece opens at most once per New Game run (consumed on opening) and is neve
 Checkpoint callbacks. The farewell and the fairy piece are run state, nothing saved: Continue never lands in `forest-0`, and legacy saves
 skip it. The witch and the fire pieces are saved (below). Wording was approved by the author, 2026-12-04, and the pieces follow the card
 below; see [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial) for the farewell and the rules that stay, and D188 for
-the texts, the rules and what is not verified.
+the texts, the rules, what was played and what was not.
+
+**Played (author, 2026-12-04, desktop):** the author played the build on desktop from New Game through every room up to the boss, and the fairy piece, the witch piece, the fire piece, the thread on the first death and the farewell were all fine. He then played the first pre-boss meeting, where the healer ties the thread for a player who has not died (`HEALER_TALE_THREAD_BOSS`), and it was fine too. The web build and touch were not played.
 
 **Playtest 3 (2026-12-04, [PLAYTEST_3.md](PLAYTEST_3.md)):** the author decided to cut the start tale into pieces of one or two screens told where each subject is first used, so play starts at once. Built in two halves: the opening ([#772](https://github.com/jlogicgames/edgard_in_kimeria/issues/772), [D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41)): the book before `forest-0` is four leaves and no longer tells the three gifts; and the pieces below ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), D188), which are where the spark, the fairy and the thread are told.
 
-### Short tales: the card ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), approved by the author, 2026-12-04; Built)
+### Short tales: the card ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), approved by the author, 2026-12-04; Built and played on desktop)
 
 The nine-line start tale became three short pieces told in play, plus the thread told on the first death. A screen is one healer line (at most
 three lines of text, D142); each piece is one screen. Author rules, 2026-12-04: **a piece never interrupts an action, so it opens only on a
