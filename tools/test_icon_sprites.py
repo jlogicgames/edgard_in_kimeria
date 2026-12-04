@@ -1,4 +1,4 @@
-"""The app icon (#785, D186): every platform's icon is made from the one source, the shield with the sun."""
+"""The app icon (#785, D187): every platform's icon is made from the one source, the shield with the sun."""
 import json
 import math
 import re

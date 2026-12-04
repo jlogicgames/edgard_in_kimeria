@@ -25,7 +25,7 @@ needs memorizing. `packageDesktop` uses the
 integration to produce a native, self-contained build: `.exe`/`.msi` on Windows,
 `.app`/`.dmg` on macOS, `.deb`/`.rpm` on Linux — no local Java install needed to play it.
 jpackage can only target the OS it runs on, so `.github/workflows/deploy-desktop.yml`
-builds all three on a Windows/macOS/Linux matrix. The app icon (the Kimeria shield with the sun, [D186](DECISIONS.md#d186-the-app-icon-is-the-kimeria-shield-with-the-sun-on-every-platform-785-2026-12-04-amends-d53)) is exported for every platform by `python3 tools/icon_sprites.py` from `art/icon/icon.grid` and the arms; never edit an exported icon by hand (`validateIcons` fails it). The web build uses the
+builds all three on a Windows/macOS/Linux matrix. The app icon (the Kimeria shield with the sun, [D187](DECISIONS.md#d187-the-app-icon-is-the-kimeria-shield-with-the-sun-on-every-platform-785-2026-12-04-amends-d53)) is exported for every platform by `python3 tools/icon_sprites.py` from `art/icon/icon.grid` and the arms; never edit an exported icon by hand (`validateIcons` fails it). The web build uses the
 [gdx-teavm](https://github.com/xpenatan/gdx-teavm) backend, which compiles ordinary JVM
 bytecode to JavaScript via [TeaVM](https://teavm.org/) — see `web/build.gradle.kts` and
 `web/src/main/java/.../WebLauncher.java`. `.github/workflows/deploy-web.yml` builds and
@@ -231,7 +231,7 @@ Two different causes produce this same crash:
       the top of a 304 px page area). The layouts are cached per paragraph (`Overlay.bodyBlock`); `AllocationBudgetTest.pagedIntro`
       measures 0.0 B/frame. Paging by touch is single-finger (a tap while another finger is held turns no page). On touch devices an icon-only skip button (top right, D77) leaves the story and never also turns a page; the Ukrainian opening pages on the web were accepted by the author after playtest 2 raised nothing (2026-11-21, [PLAYTEST_2.md](PLAYTEST_2.md)); the ending page, de and be, and desktop: [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
       `assets/audio/intro.wav` is an original synthesized placeholder; replace it and
-      `Msg.INTRO_LEAF_1` to `INTRO_LEAF_12` when revising the healer-narrated account of Kimeria and L'Kardina.
+      `Msg.INTRO_LEAF_1` to `INTRO_LEAF_4` when revising the healer-narrated account of Kimeria and L'Kardina.
 - [x] Optional forest healer: dialogue in all five supported languages, recipe checklist, paid elixir and
       repeated collection returns; D26 requires retained world state and passable mandatory routes (runtime work tracked in #158; see [authoring contract](ROOMS.md#puzzle-platformer-authoring-contract-d26))
       After repeated deaths in the boss fight without the elixir the healer offers to send Edgard back to gather (D183, #763: the

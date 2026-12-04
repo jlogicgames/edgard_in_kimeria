@@ -77,7 +77,7 @@ project(":web").tasks.matching { it.name == "gdx_teavm_web_js_release_build" }.c
 
 val validateIcons = tasks.register<Exec>("validateIcons") {
     group = "verification"
-    description = "Checks that every platform's app icon is made from the one source, the shield with the sun (D186)."
+    description = "Checks that every platform's app icon is made from the one source, the shield with the sun (D187)."
     workingDir = rootDir
     commandLine(if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3", "tools/icon_sprites.py", "--check")
 }

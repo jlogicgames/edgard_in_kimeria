@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The app icon (#785, D186): one source, every platform's icon exported from it.
+"""The app icon (#785, D187): one source, every platform's icon exported from it.
 
 The picture is the Kimeria shield with the sun. Its sources are the hand-drawn 16 px mark in `art/icon/icon.grid` and the arms' own
 shield (the rows of `art/heraldry/kimeria-arms.png` under the crown); every icon is a whole-number nearest-neighbour scale of one of them,

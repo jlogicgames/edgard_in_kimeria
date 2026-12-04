@@ -211,7 +211,7 @@ BOSS_HUD_FILL_GAP_MIN = 0.2
 ARMS_FRAME_SIZE = (24, 36)
 ARMS_FRAMES = ('dark', 'ember', 'glow', 'kindle', 'lit', 'flare')
 ARMS_IMAGE_SIZE = (ARMS_FRAME_SIZE[0] * len(ARMS_FRAMES), ARMS_FRAME_SIZE[1])
-# The app icon (#785, D186): the Kimeria shield with the sun on every platform. Sources: the hand-drawn 16 px mark in
+# The app icon (#785, D187): the Kimeria shield with the sun on every platform. Sources: the hand-drawn 16 px mark in
 # art/icon/icon.grid (frame `small`) and the arms' own shield, the rows of art/heraldry/kimeria-arms.png from ICON_SHIELD_TOP down
 # (the crown left off). tools/icon_sprites.py exports every icon as a whole-number nearest scale of one of the two.
 ICON_SMALL_SIZE = 16

@@ -131,7 +131,7 @@ runtime {
         appVersion = "1.0.0"
 
         val os = org.gradle.internal.os.OperatingSystem.current()
-        // The shield with the sun (D186), each in the format its installer takes; tools/icon_sprites.py writes all three.
+        // The shield with the sun (D187), each in the format its installer takes; tools/icon_sprites.py writes all three.
         val packagingIcon = when {
             os.isWindows -> "kimeria.ico"
             os.isMacOsX -> "kimeria.icns"
@@ -157,7 +157,7 @@ val desktopLaunchArgs: List<String> = buildList {
     // macOS needs -XstartOnFirstThread for LWJGL3/GLFW to create a window.
     if (System.getProperty("os.name").lowercase().contains("mac")) {
         add("-XstartOnFirstThread")
-        // The dock shows the shield with the sun in a run from source too (D186); a packaged .app has its .icns.
+        // The dock shows the shield with the sun in a run from source too (D187); a packaged .app has its .icns.
         add("-Xdock:icon=${rootProject.file("lwjgl3/packaging/kimeria.png").absolutePath}")
 
         // On some very new macOS builds, LWJGL's bundled GLFW native fails
