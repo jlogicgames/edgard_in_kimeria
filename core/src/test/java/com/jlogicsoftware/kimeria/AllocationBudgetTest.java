@@ -57,6 +57,8 @@ import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.FpsLabel;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
+import com.jlogicsoftware.kimeria.ui.IntroBook;
+import com.jlogicsoftware.kimeria.ui.IntroPages;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Overlay;
@@ -2458,6 +2460,9 @@ class AllocationBudgetTest {
     // #303: the per-frame sites outside the particle code. Measured in 3 runs each: every scenario is 0.0 to 1.6 B/frame (the FPS label 1.6, the hint 0.9, the outlines 0.1 to 0.7), so the ceiling is the same 8 B as the particle scenarios.
     /** Measured 0.0 B/frame in 3 runs, instant text off and on (#336): the held turn button, reveal, turn fade, cue and flush of a 50-page-plus story, instant text off and on. */
     static final double PAGED_INTRO_CEILING = 8;
+    /** The tale so far (#775, D189): the pause menu's reader turning through many spreads, text fade, arrows and the skip button, instant text off and on. Measured 0.0 to 0.1 B/frame in 3 runs (2026-12-04), after subtracting the harness input proxy (120 B/frame). */
+    static final double TALE_READER_CEILING = 8;
+    static final int TALE_SPREAD_COPIES = 30, TALE_TURN_FRAMES = 20;
     /** The dialogue screen (D78, #337): measured in the tale (instant text off and on) and the pre-boss cases; see healerDialogueScreen. */
     static final double DIALOGUE_SCREEN_CEILING = 8;
     static final int DIALOGUE_SELECT_FRAMES = 60;
@@ -2934,6 +2939,49 @@ class AllocationBudgetTest {
             IntroScreen intro = IntroScreen.openBook(leaves, overlay, harness.assets(), 640, instant);
             assertEquals(leaves.length, intro.pages().pageCount(), "one page per leaf");
             measurePagedStory("intro book", overlay, intro, instant);
+        }
+    }
+
+    /** The tale so far (#775, D189): a reader of many spreads (the opening's, repeated), turned forward and back, drawn with its arrows and the skip button. */
+    @Test void taleReader() {
+        harness.font = new MetricsFont(FontSizes.STORY);
+        for (boolean instant : new boolean[]{false, true}) {
+            Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
+            int spreads = TALE_SPREAD_COPIES * com.jlogicsoftware.kimeria.ui.TaleSpreads.count();
+            int[] registry = new int[spreads];
+            IntroPages[] pages = new IntroPages[spreads];
+            com.badlogic.gdx.graphics.g2d.BitmapFontCache[][] blocks = new com.badlogic.gdx.graphics.g2d.BitmapFontCache[spreads][];
+            for (int s = 0; s < spreads; s++) {
+                registry[s] = s % com.jlogicsoftware.kimeria.ui.TaleSpreads.count();
+                pages[s] = IntroPages.ofLeaves(com.jlogicsoftware.kimeria.ui.TaleSpreads.leaves(registry[s], com.jlogicsoftware.kimeria.localization.Language.ENGLISH),
+                    p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
+                blocks[s] = new com.badlogic.gdx.graphics.g2d.BitmapFontCache[pages[s].paragraphCount()];
+                for (int j = 0; j < blocks[s].length; j++)
+                    blocks[s][j] = overlay.storyBlock(pages[s].paragraph(j), IntroBook.columnLeft(pages[s].pageOf(j)), pages[s].top(j), IntroBook.COLUMN_WIDTH);
+            }
+            com.jlogicsoftware.kimeria.ui.TaleReader reader = new com.jlogicsoftware.kimeria.ui.TaleReader(registry, pages, blocks, instant,
+                new IntroBook(harness.assets()), harness.assets().region(IntroScreen.CUE_ART, 0, 0, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE));
+            double harnessInput = AllocationProbe.bytesPerFrame(i -> {
+                for (int pointer = 0; pointer < TOUCH_POINTERS; pointer++) com.badlogic.gdx.Gdx.input.isTouched(pointer);
+            });
+            TouchControls touch = new TouchControls(harness.assets(), harness.game(), new Viewport() { }, 640, 360, true);
+            int[] turned = new int[1], backwards = new int[1];
+            double bytes = AllocationProbe.bytesPerFrame(i -> {
+                touch.updateSkip();
+                touch.renderSkipButton(batch);
+                reader.update(STEP);
+                if (i % TALE_TURN_FRAMES == 0) {
+                    boolean back = i / TALE_TURN_FRAMES % 4 == 3;
+                    if (back ? reader.previous() : reader.next()) { turned[0]++; if (back) backwards[0]++; }
+                }
+                overlay.beginFrame();
+                reader.render(batch, overlay);
+                overlay.flushText(batch);
+            });
+            assertTrue(turned[0] > 10 && backwards[0] > 2, "the reader must keep turning both ways during the measurement: " + turned[0] + " / " + backwards[0]);
+            System.out.printf("ALLOCATION tale reader, instant text %s: %.1f B/frame in all, %.1f of it the harness's input proxy, %d turns%n",
+                instant ? "on" : "off", bytes, harnessInput, turned[0]);
+            assertWithinBudget("tale reader, instant text " + (instant ? "on" : "off") + ", without the harness input proxy", TALE_READER_CEILING, Math.max(0, bytes - harnessInput));
         }
     }
 

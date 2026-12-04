@@ -64,6 +64,8 @@ breaks only, so wording is never changed to fit. **Since [D133](DECISIONS.md#d13
 
 Not in the book any more: that a neighbouring land banished the witch, the three gifts (thread, spark, fairy) and the line about cunning traps. These are told as short pieces in play ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773)); they are existing facts, never new lore.
 
+**The tale so far ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775), [D189](DECISIONS.md#d189-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)):** the pause menu keeps the spreads the player has been told ("Tale so far") and shows them again on the same open book, in order and in the current language, one spread at a time; nothing that has not been told is shown. The opening's two spreads are the first two entries of its registry (`ui/TaleSpreads`), and a spread counts as told when its left leaf has appeared, so a player who skipped the opening early re-reads only what they saw. A short piece of the healer or a spread at the book's seams, once it is built ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), [#776](https://github.com/jlogicgames/edgard_in_kimeria/issues/776)), is one more entry there and appears in the reader the moment it is told. The reader adds no lore and no words of its own.
+
 The original also describes a spell tablet broken into four pieces, four regions, and a
 seven-component remedy. Preserve these in [Original DOS references](ORIGINAL_DOS.md).
 For the expanded campaign, the author has now selected Forest → Swamp → Steppe →

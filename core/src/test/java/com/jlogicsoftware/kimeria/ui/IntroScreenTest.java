@@ -16,6 +16,27 @@ class IntroScreenTest {
         return intro;
     }
 
+    /** #775: the opening unlocks a spread of the tale the moment its first leaf has started, never earlier. */
+    @Test void reachedPagesCountsTheLeavesStartedSoFar() {
+        IntroScreen intro = book(false);
+        assertEquals(1, intro.reachedPages(), "the first leaf started at the end of the fade-in");
+        revealWhole(intro);
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        assertEquals(2, intro.reachedPages(), "the right leaf of the spread");
+        revealWhole(intro);
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        assertEquals(2, intro.reachedPages(), "the turn is under way: the next spread's leaf has not started");
+        intro.update(IntroScreen.PAGE_TURN_SECONDS + IntroScreen.FLIP_SECONDS);
+        assertEquals(3, intro.reachedPages());
+        IntroScreen fading = new IntroScreen(STORY, IntroPages.split(STORY, p -> 100f), null, false, 640f, null);
+        assertEquals(0, fading.reachedPages(), "nothing has been told while the story fades in");
+        fading.skip();
+        fading.update(30f);
+        assertEquals(0, fading.reachedPages(), "an early skip tells nothing");
+    }
+
     private static void waitOutTheLock(IntroScreen intro) { intro.update(IntroScreen.INPUT_LOCK_SECONDS); }
 
     @Test void skipHintDefaultsToNoneAndHoldsTheChosenMode() {

@@ -22,6 +22,7 @@ import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Menu;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
+import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,6 +70,7 @@ class KimeriaGameBackTest {
         AFTER_BACK.put("PLAYING", "PAUSED");
         AFTER_BACK.put("HEALER", "PAUSED");
         AFTER_BACK.put("PAUSED", "PLAYING");
+        AFTER_BACK.put("TALE", "PAUSED"); // leaves the reader; the pause menu stays
     }
 
     @TempDir Path directory;
@@ -156,10 +158,11 @@ class KimeriaGameBackTest {
         String start = atStart.toString();
         if (start.equals("INTRO") || start.equals("ENDING")) call("updateStory", new Class<?>[]{float.class}, STEP);
         if (start.equals("HEALER")) call("updateHealer", new Class<?>[]{float.class}, STEP);
+        if (start.equals("TALE")) call("updateTale", new Class<?>[]{float.class}, STEP);
         call("updatePlay", new Class<?>[]{float.class, atStart.getClass(), boolean.class}, STEP, atStart,
             start.equals("PLAYING") || start.equals("PAUSED"));
         String now = state();
-        if (!now.equals("PLAYING") && !now.equals("HEALER") && !now.equals("INTRO") && !now.equals("ENDING")) {
+        if (!now.equals("PLAYING") && !now.equals("HEALER") && !now.equals("INTRO") && !now.equals("ENDING") && !now.equals("TALE")) {
             overlay.beginFrame();
             game.renderOverlay(batch, atStart.equals(get("uiState")));
         }
@@ -190,6 +193,7 @@ class KimeriaGameBackTest {
             case "PLAYING" -> { load(LEVEL, false); finishLoading(); frames(SETTLE_FRAMES); }
             case "HEALER" -> { load(KimeriaGame.levelNames().indexOf("forest-0"), true); finishLoading(); frame(); }
             case "PAUSED" -> { reach("PLAYING"); game.togglePause(); frame(); }
+            case "TALE" -> { reach("PAUSED"); harness.held.clear(); set("taleMask", TaleSpreads.ALL_MASK); call("openTale"); frame(); }
             default -> { setState(screen); frame(); }
         }
         assertEquals(screen, state());

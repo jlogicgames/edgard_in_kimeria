@@ -88,6 +88,7 @@ in the English source is named in each translation (T1).
 | Lever in the tale | old handle | руків'я | rękojeść | Griff | ручка | 'lever' in spoken lines |
 | platform (lever-driven, moving: the platform a lever starts and stops, D127) | platform | платформа | platforma | Plattform | платформа | "lift", "winda", "Aufzug", "підйомник", "пад'ёмнік" (the #589 lift wording, reverted). Falling supports (`FallingPlatform`, the cracked platform of `HINT_TRAP_PLATFORM`) share the English word; no row names them apart, so this row does not decide them |
 | Accessibility menu (Options entry and title, #533, D116) | Accessibility | Доступність | Dostępność | Barrierefreiheit | Даступнасць | "Assist", "Допомога", "Ułatwienia", "Spielhilfen", "Дапамога" (the old label) |
+| Tale reader (pause menu label, #775, D189) | Tale so far | Казка досі | Dotychczasowa opowieść | Bisherige Geschichte | Казка дагэтуль | "Story so far", "History", "Chronicle", "Lore" (the book is the healer's tale, not a log or a codex). Not in `tools/text_style.json`: the tale word has several forms in the tale-voice keys (pl "bajka", de "Märchen"), so a stem check would flag them; this row is documentation and the `LocalizationLayoutTest` fit check |
 
 The other ingredient and coin labels (`MUSHROOM`, `FOREST_COINS_COUNT`) keep their catalog forms; a later
 change to them updates this table. The key `BAT` keeps its name; only its text became "Bat wing" (#345).
