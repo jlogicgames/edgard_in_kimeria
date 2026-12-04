@@ -1,70 +1,5 @@
 # Development and implementation
 
-## Dev FPS fix and GH Pages release audit — 2026-10-23
-
-`runDev` loads the game through DevHost rather than Lwjgl3Launcher. DevHost now
-explicitly calls the `(platformTouch=false, debugMode=true)` constructor on startup
-and hot restart. Previously the no-argument constructor silently selected release
-mode despite the `[dev]` title. Stop/restart `runDev` once after this host update;
-F7 reloads only the hosted game. An isolated real desktop window showed FPS at
-[startup](references/run-dev-fps-start.png) and after a structural-source
-[hot restart](references/run-dev-fps-hot-restart.png). The user's running dev process
-was left intact; the isolated test sources/probe were removed after verification.
-
-The published GH Pages workflow and successful
-[run 39802877036](https://github.com/jlogicgames/edgard_in_kimeria/actions/runs/39802877036)
-confirm `buildWeb`, the named release compile/build tasks, and the upload directory
-`web/build/dist/js/release/webapp`. At the time, gdx-teavm 1.6.2 defaulted to
-`BALANCED` optimization and `debugInformation=false`; the release target enabled
-obfuscation only, F1–F6 were polled in release mode, and copied assets included
-editor and host metadata. Minification alone did not remove debug functionality or
-prove maximum performance.
-
-### [Issue #153 release contract](https://github.com/jlogicgames/edgard_in_kimeria/issues/153) — 2026-10-24
-
-The named `release` target now explicitly selects TeaVM's strongest supported
-`AGGRESSIVE` optimization, retains obfuscation, and disables debug information and
-source maps. Its effective compile-task values are checked before compilation.
-The release entry point is `WebLauncher`; development uses a separate launcher.
-`KimeriaGame` ignores F1–F6 unless it was constructed in debug mode, which remains
-enabled for desktop `run`/`runDev` and the browser development target.
-
-`./gradlew clean buildWeb` clears prior build output and verifies the exact
-directory uploaded by Pages. The release build removes generated servlet
-metadata, Tiled project/session files, `.DS_Store`, and the authored boss-art
-README. Runtime TMX/TSX maps, all five localization catalogs, fonts, audio,
-shaders, images, and the bundled Howler MIT notice remain present. The checker
-rejects source maps, TeaVM debug sidecars, Java source/classes, editor metadata,
-OS metadata, server/dev payloads, missing runtime sentinels, or a missing Howler
-license notice. To recheck an existing build directly, run
-`python3 tools/check_web_release_artifact.py`; it always validates the repository's
-fixed Pages upload directory.
-
-The clean BALANCED baseline was built from current `main` before these changes; the
-clean AGGRESSIVE artifact uses the same main base after the release and debug-mode
-changes. Sizes below sum individual files; gzip uses level 9 per file with
-deterministic timestamps. The before/after size difference includes those code and
-artifact-cleanup changes, so it does not isolate optimization-level impact.
-
-| Build | Files | Raw total | Per-file gzip total | `app.js` raw / gzip |
-| --- | ---: | ---: | ---: | ---: |
-| BALANCED baseline | 80 | 3,870,521 B | 2,782,747 B | 672,177 / 235,771 B |
-| AGGRESSIVE release | 76 | 4,284,018 B | 2,866,193 B | 1,089,746 / 321,210 B |
-
-The final local Pages artifact was opened in the Codex in-app Chromium browser and
-reached the title screen, main menu, and forest gameplay with terrain and HUD assets
-loaded. FPS was not shown; F1, F4 and F6 did not reveal debug drawing or skip rooms.
-A reliable audio playback check and comparable browser load/frame-time measurement
-were not captured because performance instrumentation could not attach to the active
-browser profile. No measurement is inferred from bundle size. Repeat an audio and
-performance check after deployment; the deployed Pages site has not been tested by
-this change.
-
-Automated validation: `./gradlew clean buildWeb`,
-`./gradlew :core:test --tests '*BossCombatTest'`, and
-`python3 tools/test_web_release_artifact.py` pass. The separate desktop DevHost FPS
-constructor fix remains outside issue #153.
-
 Builds, live editing, troubleshooting, feature parity and implementation details.
 See [gameplay reference](GAMEPLAY.md) for controls and detailed game rules, or the
 [documentation index](README.md) for design and validation records.
@@ -130,7 +65,7 @@ In the app: immersive full screen in landscape (either way up), the picture and 
 cutout's safe insets (`DisplayControl.safeInset*`, `ui.TouchLayout`, `ui.PlayfieldViewport`), the screen kept on, no
 Options "Display" item, system Back acting as Esc (`input.SystemBack`) and never closing the app, and the same
 preferences names and keys as the other builds. During a level the launcher keeps the system's edge swipe off the stick
-and the three buttons (`ui.TouchControls.edgeAreas`, `DisplayControl.setTouchAreas`,
+and the three buttons, Jump, Action and Ranged (`ui.TouchControls.edgeAreas`, `DisplayControl.setTouchAreas`,
 [`setSystemGestureExclusionRects`](https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav)):
 from the window edge to the far side of each control. Android counts at most 200 dp of an edge's height, except while the
 navigation bar is hidden stickily, as here
@@ -234,10 +169,6 @@ Two different causes produce this same crash:
    The `run` task auto-detects `/opt/homebrew/lib/libglfw.dylib` (or the Intel Homebrew
    path) and passes `-Dorg.lwjgl.glfw.libname=...` when present.
 
-`input.GameplayInput` owns per-device action/ranged fresh presses and active-device
-prompts. `RangedStock` owns run/level ammunition; `Level` snapshots room stock.
-`Carryable` and `Fireball` provide real handlers behind the directional dispatcher.
-
 ## Feature parity
 
 - [x] Player movement, jump, gravity, coyote time, quicksand slowdown (the wall clamber/jump was removed, D121)
@@ -249,7 +180,7 @@ prompts. `RangedStock` owns run/level ammunition; `Level` snapshots room stock.
       Bomb (explosion, kills player)
 - [x] Falling platform — warning torch, delay, drop; carries the player down without
       losing contact
-- [x] Falling branch and falling stone (#232, D45) — zone-triggered, shared D7 warning, lethal while falling; not yet in a shipped level
+- [x] Falling branch and falling stone (#232, D45) — zone-triggered, shared D7 warning, lethal while falling; placed in `forest-0`, `forest-1` and `forest-2`
 - [x] Decor bush (#239 step 4) — cosmetic `Decor` object (`kind` = `bush`), brushes when the hero walks past; no collision; see [ART_DIRECTION.md](ART_DIRECTION.md) section 4
 - [x] Trees (#635, D162) — `Decor` trunks (`trunk`, `trunk-knot`, behind the play tiles) under big crowns hung from the room top (`crown-droop`, `crown-broad`, `crown-round`), about one per screen in the forest maps; see [ART_DIRECTION.md](ART_DIRECTION.md), "Trees and crowns"
 - [x] Hanging vine (#239 step 5) — cosmetic `HangingVine` object (no properties), sways when a falling stone lands within 160 px (off with the Screen shake option); needs a falling stone in its room (`tools/check_tiled_links.py`); see [ART_DIRECTION.md](ART_DIRECTION.md) section 4
@@ -306,9 +237,30 @@ prompts. `RangedStock` owns run/level ammunition; `Level` snapshots room stock.
       After repeated deaths in the boss fight without the elixir the healer offers to send Edgard back to gather (D183, #763: the
       10th death, then 15, 20, 25 ... after each refusal; accepting lifts the fight lock and rebuilds the level's mutable world as
       authored, keeping the secured loot and the killed monsters; run state, never saved)
-- [x] Dev hotkeys (F1–F6, see [Controls](GAMEPLAY.md#controls))
+- [x] Dev hotkeys: F1–F6 in debug mode (see [Controls](GAMEPLAY.md#controls)) and, under `./gradlew runDev` only, **F7** (hot restart,
+      [Live editing](#live-editing-gradlew-rundev)); a release build ignores all of them
 - [x] Chromatic-aberration glitch post-process — applied to the frozen gameplay or dialogue screen while paused
       (the pause menu and HUD stay crisp); see Deviations below
+
+## Known gaps
+
+The Feature parity list above is a list of what works, not a promise that nothing is missing. Every open gap in this document is
+here with its issue; when an issue closes, the same change removes the line here and the note where it is described.
+
+- **Android app checks:** Android 8 (API 26), a tablet or other large screen, split screen, a physical gamepad and a lost
+  graphics context on a device are not yet checked ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765), see [Android app](#android-app)). The text on the app was
+  unreadable for a third outside player and the font is being replaced ([#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771)); F-Droid as an extra channel, starting
+  with the choice of a licence, is [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774).
+- **Playtest changes seen only in the running game:** the ending page, German and Belarusian text on screen, and the desktop
+  build ([#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368)).
+- **Released web build:** audio playback and load and frame times on the deployed Pages site are not measured
+  ([#265](https://github.com/jlogicgames/edgard_in_kimeria/issues/265), see [Audit records](#audit-records)).
+- **Batch flushes on the web build** are not measured; the per-level texture atlas work covers them ([#284](https://github.com/jlogicgames/edgard_in_kimeria/issues/284), see "Why a
+  custom system and not `ParticleEffect`").
+- **Third-party assets:** `main_menu.mp3` is the one sound still from the Flame/Rust versions, and every other third-party visual
+  is to be replaced with original art ([#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189), see "Original synthesized sound effects").
+- **Tablet fragments:** the F3 ripple stays reserved for the tablet-fragment pickup ([#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136), see Deviations).
+- **`packageDesktop` Gradle deprecation** from `org.beryx.runtime` needs a plugin fix upstream ([#267](https://github.com/jlogicgames/edgard_in_kimeria/issues/267)).
 
 ## Deviations from the source projects
 
@@ -437,7 +389,11 @@ Package layout:
 - `localization.*` — typed `Msg` keys, five UTF-8 catalogs, English fallback and strict
   validation; see [localization](LOCALIZATION.md)
 - `input.GamepadInput` — generic Xbox-style controller mapping via `gdx-controllers`
-- `ui.TouchControls` — two-axis on-screen stick, Jump / Ranged / Action buttons (the Action and Ranged ones carry a pictogram per state, `ui.TouchGlyph`, D138; the first rooms of `forest-0` show a touch tutorial, `ui.TouchCoach`, D139) and a top-centre pause button (D52); in portrait they move into the strip under the picture, in any touch landscape window into the side bars (`ui.TouchLayout`, `ui.PlayfieldViewport`, D53, D54); their art is the light high-contrast set in `assets/images/HUD/touch/`, authored as grids in `art/hud/touch/` and exported with `tools/touch_control_sprites.py` (D55)
+- `input.GameplayInput` — per-device action and ranged fresh presses and the active-device prompts; behind it `RangedStock`
+  (root package) owns run and level ammunition, and `Level` snapshots the room's stock;
+  `entity.items.Carryable` and `entity.items.Fireball` are the real handlers behind the directional dispatcher
+  ([DIRECTIONAL_CONTROLS.md](DIRECTIONAL_CONTROLS.md))
+- `ui.TouchControls` — two-axis on-screen stick and the three buttons, **Jump**, **Action** and **Ranged** (the one place they are named here; [GAMEPLAY.md](GAMEPLAY.md#controls) has the bindings) (the Action and Ranged ones carry a pictogram per state, `ui.TouchGlyph`, D138; the first rooms of `forest-0` show a touch tutorial, `ui.TouchCoach`, D139) and a top-centre pause button (D52); in portrait they move into the strip under the picture, in any touch landscape window into the side bars (`ui.TouchLayout`, `ui.PlayfieldViewport`, D53, D54); their art is the light high-contrast set in `assets/images/HUD/touch/`, authored as grids in `art/hud/touch/` and exported with `tools/touch_control_sprites.py` (D55)
 - `KimeriaGame` — the whole game and its menu states in one place
 - `lwjgl3/src/dev` — `runDev`'s launcher, compiler, watcher and reloader (`DevHost`); a source
   set of its own that no release build includes, see "Live editing" above
@@ -570,7 +526,7 @@ backend instead of its `sun.misc.Unsafe` one. Two cases remain, both outside our
   harmless; the jar's manifest already carries `Enable-Native-Access`.
 - **`packageDesktop`** prints one Gradle deprecation ("Invocation of Task.project at
   execution time") from `org.beryx.runtime` 2.0.1, its latest release. It needs a plugin
-  fix upstream.
+  fix upstream ([#267](https://github.com/jlogicgames/edgard_in_kimeria/issues/267)).
 
 ## Sprite artwork guard
 
@@ -807,3 +763,73 @@ it is for; each `kimeria-*` skill has a Claude Code pointer of the same name in 
   [`kimeria-particles`](../.agents/skills/kimeria-particles/SKILL.md) (which class to use, the recipe to own and render an emitter, how to
   add a kind, the tests and guards). The `Kimeria` prefix on the two classes (renamed 2026-11-12, no behaviour change) exists so that
   nobody mixes them with libGDX's 3D `ParticleSystem`.
+
+## Audit records
+
+Dated records of two audits of the development and release setup. They are history, not the current contract: the Building
+and running section above and the release workflow are.
+
+#### Dev FPS fix and GH Pages release audit — 2026-10-23
+
+`runDev` loads the game through DevHost rather than Lwjgl3Launcher. DevHost now
+explicitly calls the `(platformTouch=false, debugMode=true)` constructor on startup
+and hot restart. Previously the no-argument constructor silently selected release
+mode despite the `[dev]` title. Stop/restart `runDev` once after this host update;
+F7 reloads only the hosted game. An isolated real desktop window showed FPS at
+[startup](references/run-dev-fps-start.png) and after a structural-source
+[hot restart](references/run-dev-fps-hot-restart.png). The user's running dev process
+was left intact; the isolated test sources/probe were removed after verification.
+
+The published GH Pages workflow and successful
+[run 39802877036](https://github.com/jlogicgames/edgard_in_kimeria/actions/runs/39802877036)
+confirm `buildWeb`, the named release compile/build tasks, and the upload directory
+`web/build/dist/js/release/webapp`. At the time, gdx-teavm 1.6.2 defaulted to
+`BALANCED` optimization and `debugInformation=false`; the release target enabled
+obfuscation only, F1–F6 were polled in release mode, and copied assets included
+editor and host metadata. Minification alone did not remove debug functionality or
+prove maximum performance.
+
+#### [Issue #153 release contract](https://github.com/jlogicgames/edgard_in_kimeria/issues/153) — 2026-10-24
+
+The named `release` target now explicitly selects TeaVM's strongest supported
+`AGGRESSIVE` optimization, retains obfuscation, and disables debug information and
+source maps. Its effective compile-task values are checked before compilation.
+The release entry point is `WebLauncher`; development uses a separate launcher.
+`KimeriaGame` ignores F1–F6 unless it was constructed in debug mode, which remains
+enabled for desktop `run`/`runDev` and the browser development target.
+
+`./gradlew clean buildWeb` clears prior build output and verifies the exact
+directory uploaded by Pages. The release build removes generated servlet
+metadata, Tiled project/session files, `.DS_Store`, and the authored boss-art
+README. Runtime TMX/TSX maps, all five localization catalogs, fonts, audio,
+shaders, images, and the bundled Howler MIT notice remain present. The checker
+rejects source maps, TeaVM debug sidecars, Java source/classes, editor metadata,
+OS metadata, server/dev payloads, missing runtime sentinels, or a missing Howler
+license notice. To recheck an existing build directly, run
+`python3 tools/check_web_release_artifact.py`; it always validates the repository's
+fixed Pages upload directory.
+
+The clean BALANCED baseline was built from current `main` before these changes; the
+clean AGGRESSIVE artifact uses the same main base after the release and debug-mode
+changes. Sizes below sum individual files; gzip uses level 9 per file with
+deterministic timestamps. The before/after size difference includes those code and
+artifact-cleanup changes, so it does not isolate optimization-level impact.
+
+| Build | Files | Raw total | Per-file gzip total | `app.js` raw / gzip |
+| --- | ---: | ---: | ---: | ---: |
+| BALANCED baseline | 80 | 3,870,521 B | 2,782,747 B | 672,177 / 235,771 B |
+| AGGRESSIVE release | 76 | 4,284,018 B | 2,866,193 B | 1,089,746 / 321,210 B |
+
+The final local Pages artifact was opened in the Codex in-app Chromium browser and
+reached the title screen, main menu, and forest gameplay with terrain and HUD assets
+loaded. FPS was not shown; F1, F4 and F6 did not reveal debug drawing or skip rooms.
+A reliable audio playback check and comparable browser load/frame-time measurement
+were not captured because performance instrumentation could not attach to the active
+browser profile. No measurement is inferred from bundle size. Repeat an audio and
+performance check after deployment; the deployed Pages site has not been tested by
+this change ([#265](https://github.com/jlogicgames/edgard_in_kimeria/issues/265)).
+
+Automated validation: `./gradlew clean buildWeb`,
+`./gradlew :core:test --tests '*BossCombatTest'`, and
+`python3 tools/test_web_release_artifact.py` pass. The separate desktop DevHost FPS
+constructor fix remains outside issue #153.
