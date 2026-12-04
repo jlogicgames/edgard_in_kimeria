@@ -8,7 +8,6 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.localization.Language;
-import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
 import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
@@ -17,20 +16,21 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * D137 (#491): no text is drawn below the minimum on-screen size on a small picture. The picture's scale comes from the real
+ * D137 (#491), redone by D185 (#771): no text is drawn below the minimum on-screen glyph on a small picture. The picture's scale comes from the real
  * {@link TouchLayout} at the three reference touch windows (CSS pixels, device pixel ratio 3 as on a phone), the fonts the views
- * ask for come from the real views, and every size they ask for, times that scale, must reach {@link FontSizes#MIN_CSS_PX}.
+ * ask for come from the real views, and every size they ask for, times that scale, must reach the floors {@link FontSizes#MIN_CAP_CSS_PX} (capital
+ * height) and {@link FontSizes#MIN_STROKE_CSS_PX} (stroke width). Both are measured on the glyph, not on the em box (the old 11 CSS px counted the
+ * face's empty margin), and {@link #theFloorsAreTheBakedGlyphsOwnMeasure} reads them off the baked file.
  *
  * <p>Measured apart: the portrait strip's rotate prompt ({@link FontSizes#ROTATE_PROMPT}, D140, #493), the only text of {@code TouchControls} since the
  * buttons show pictograms (D138, #492). It is drawn in the strip's own units, not the picture's, so {@link #theRotatePromptIsLargeInTheStripAtEveryPortraitWindow}
- * measures it there. The screens built here may ask for the same baked size (the title's, 30), which is why the test below also measures it at the picture's
+ * measures it there. The screens built here may ask for the same baked size (the title's, 24), which is why the test below also measures it at the picture's
  * scale; it is the prompt's own scale that counts for the prompt.
  */
 class TextMinimumSizeTest {
@@ -108,11 +108,11 @@ class TextMinimumSizeTest {
         }
     }
 
-    /** The sizes every screen asks for on a window at its tier: the three tiered roles and the five that do not change. */
-    private static Set<Integer> expectedSizes(boolean large) {
+    /** The sizes every screen asks for: the text size of the face and its double. */
+    private static Set<Integer> expectedSizes() {
         Set<Integer> sizes = new TreeSet<>();
-        for (int size : new int[]{FontSizes.label(large), FontSizes.body(large), FontSizes.dialogue(large),
-            FontSizes.BUTTON, FontSizes.TITLE, FontSizes.STORY, FontSizes.ZONE, FontSizes.COUNT}) sizes.add(size);
+        for (int size : new int[]{FontSizes.LABEL, FontSizes.BODY, FontSizes.DIALOGUE, FontSizes.BUTTON, FontSizes.TITLE, FontSizes.STORY,
+            FontSizes.ZONE, FontSizes.COUNT}) sizes.add(size);
         return sizes;
     }
 
@@ -134,21 +134,20 @@ class TextMinimumSizeTest {
     private void assertMinimum(Window window) {
         float css = cssPerUnit(window);
         assertTrue(css >= FontSizes.MIN_RULE_FROM_CSS_PER_UNIT - 1e-4f, window.name() + " is inside the rule's range: " + css);
-        boolean large = FontSizes.large(css);
         RecordingAssets assets = new RecordingAssets();
-        assets.setLargeText(large);
         new Screens(assets).frame();
-        assertEquals(expectedSizes(large), assets.sizes, window.name() + ": the screens ask for these fonts and no others");
+        assertEquals(expectedSizes(), assets.sizes, window.name() + ": the screens ask for these fonts and no others");
         for (int size : assets.sizes)
-            assertTrue(FontSizes.meetsMinimum(size, css), window.name() + ": " + size + " px text is " + FontSizes.onScreen(size, css)
-                + " CSS px at " + css + " per unit, below " + FontSizes.MIN_CSS_PX);
+            assertTrue(FontSizes.meetsMinimum(size, css), window.name() + ": " + size + " px text has a capital of " + FontSizes.capOnScreen(size, css)
+                + " CSS px and strokes of " + FontSizes.strokeOnScreen(size, css) + " at " + css + " per unit, below "
+                + FontSizes.MIN_CAP_CSS_PX + " and " + FontSizes.MIN_STROKE_CSS_PX);
     }
 
     /**
      * D140 (#493): the prompt is drawn in the strip's units, as wide as the window in 360 units, so its on-screen size is the baked size times the window
-     * width over 360. The minimum of D137 holds (it was 13.9 CSS px at 13 baked, now 30 or more), and the prompt is large: at least twice the minimum
-     * and at least the title's size on a 640 px picture, so it cannot be missed. The width is that of the narrowest portrait window the strip exists in
-     * (the strip is as wide as the window, so the prompt never gets smaller than the 30 px it is baked at, to whole CSS pixels).
+     * width over 360. The floors of D185 hold, and the prompt is large: its capital is at least twice the floor and at least the title's size on a 640 px
+     * picture, so it cannot be missed. The width is that of the narrowest portrait window the strip exists in (the strip is as wide as the window, so
+     * the prompt never gets smaller than the 24 px it is baked at).
      */
     @Test void theRotatePromptIsLargeInTheStripAtEveryPortraitWindow() {
         for (Window window : new Window[]{REFERENCE[0], OTHERS[0], new Window("360x800 phone", 360, 800, 3, true), new Window("412x915 phone", 412, 915, 3, true)}) {
@@ -156,92 +155,69 @@ class TextMinimumSizeTest {
             layout.setPixelRatio(window.ratio());
             layout.update(window.width() * window.ratio(), window.height() * window.ratio(), true);
             assertTrue(layout.portrait(), window.name());
-            float css = FontSizes.ROTATE_PROMPT * window.width() / TouchLayout.SPACE_WIDTH;
-            assertTrue(Math.round(css) >= FontSizes.MIN_CSS_PX, window.name() + ": the rotate prompt is " + css + " CSS px");
-            assertTrue(css >= 2 * FontSizes.MIN_CSS_PX, window.name() + ": the rotate prompt is large: " + css + " CSS px");
-            assertTrue(css >= FontSizes.TITLE * 0.99f, window.name() + ": at least the title's size on a 640 px picture: " + css);
+            float css = window.width() / TouchLayout.SPACE_WIDTH;
+            assertTrue(FontSizes.meetsMinimum(FontSizes.ROTATE_PROMPT, css), window.name() + ": the rotate prompt's glyph is under the floors");
+            assertTrue(FontSizes.capOnScreen(FontSizes.ROTATE_PROMPT, css) >= 2 * FontSizes.MIN_CAP_CSS_PX, window.name() + ": the rotate prompt is large: capital "
+                + FontSizes.capOnScreen(FontSizes.ROTATE_PROMPT, css) + " CSS px");
+            assertTrue(FontSizes.ROTATE_PROMPT * css >= FontSizes.TITLE * 0.99f, window.name() + ": at least the title's size on a 640 px picture: " + FontSizes.ROTATE_PROMPT * css);
         }
     }
 
-    /** The measurement table of D137 (before: the nominal sizes; after: what is drawn), printed for the record. */
-    @Test void printTheOnScreenSizesBeforeAndAfter() {
+    /** The measurement D185 records, printed: the glyph the face gives at each reference window, and what QuestSquare gave there. */
+    @Test void printTheOnScreenGlyphsBeforeAndAfter() {
         for (Window window : REFERENCE) {
             float css = cssPerUnit(window);
-            boolean large = FontSizes.large(css);
-            System.out.printf("TEXT %s scale %.3f: label %d->%d = %.1f->%.1f, body %d->%d = %.1f->%.1f, dialogue %d->%d = %.1f->%.1f CSS px%n", window.name(), css,
-                FontSizes.LABEL, FontSizes.label(large), FontSizes.LABEL * css, FontSizes.label(large) * css,
-                FontSizes.BODY, FontSizes.body(large), FontSizes.BODY * css, FontSizes.body(large) * css,
-                FontSizes.DIALOGUE, FontSizes.dialogue(large), FontSizes.DIALOGUE * css, FontSizes.dialogue(large) * css);
+            System.out.printf("TEXT %s scale %.3f: capital %.1f CSS px (QuestSquare 18: %.1f), stroke %.2f (QuestSquare: %.2f)%n", window.name(), css,
+                FontSizes.capOnScreen(FontSizes.TEXT, css), QUEST_SQUARE_18_CAP * css, FontSizes.strokeOnScreen(FontSizes.TEXT, css), QUEST_SQUARE_STROKE * css);
         }
     }
 
-    /** The test would catch a regression: at the old nominal 16 px sizes the portrait window is below the minimum. */
-    @Test void theNominalSizesWouldFailOnThePortraitPhone() {
+    /** QuestSquare 18, the body size of a small picture before D185: capital 8 px, strokes 1 px (measured in #771). */
+    private static final int QUEST_SQUARE_18_CAP = 8, QUEST_SQUARE_STROKE = 1;
+
+    /** The new rule would have caught the report: QuestSquare's 18 px body is under both floors on the portrait phone, and D137's em box passed it. */
+    @Test void theOldFaceWouldFailOnThePortraitPhone() {
         float css = cssPerUnit(REFERENCE[0]);
-        assertFalse(FontSizes.meetsMinimum(FontSizes.BODY, css), "16 px body: " + FontSizes.BODY * css);
-        assertFalse(FontSizes.meetsMinimum(FontSizes.LABEL, css));
-        assertTrue(FontSizes.meetsMinimum(FontSizes.DIALOGUE, css), "18 px dialogue is 10.97 CSS px, 11 rounded: the large tier is for readability, not the floor");
-        assertTrue(FontSizes.large(css));
-        assertFalse(FontSizes.large(cssPerUnit(OTHERS[3])), "a 640x360 desktop window keeps the nominal sizes");
-        assertFalse(FontSizes.large(cssPerUnit(OTHERS[4])));
+        assertTrue(18 * css >= 10.9f, "the old em box rule: 18 px text is " + 18 * css + " CSS px, which passed 11 rounded");
+        assertTrue(QUEST_SQUARE_18_CAP * css < FontSizes.MIN_CAP_CSS_PX, "capital " + QUEST_SQUARE_18_CAP * css);
+        assertTrue(QUEST_SQUARE_STROKE * css < FontSizes.MIN_STROKE_CSS_PX, "stroke " + QUEST_SQUARE_STROKE * css);
+        assertTrue(FontSizes.meetsMinimum(FontSizes.TEXT, css), "the new face passes at the same scale");
     }
 
-    /** The rule is stated down to a 0.6 scale; at exactly that scale every size still rounds to the minimum. */
+    /** The rule is stated down to a 0.6 scale; at exactly that scale the text size reaches both floors, and below it it does not. */
     @Test void theRuleHoldsAtItsStatedLimit() {
-        for (int size : expectedSizes(true)) assertTrue(FontSizes.meetsMinimum(size, FontSizes.MIN_RULE_FROM_CSS_PER_UNIT), size + " px");
-        assertFalse(FontSizes.meetsMinimum(FontSizes.BODY_LARGE, 0.55f), "below the limit the 18 px body is under the minimum: the rule says where it stops");
+        for (int size : expectedSizes()) assertTrue(FontSizes.meetsMinimum(size, FontSizes.MIN_RULE_FROM_CSS_PER_UNIT), size + " px");
+        assertFalse(FontSizes.meetsMinimum(FontSizes.TEXT, 0.55f), "below the limit the text is under the floors: the rule says where it stops");
     }
 
-    /** A window that crosses the scale limit changes the fonts of views that are already built, without rebuilding them. */
-    @Test void aTierChangeReachesTheViewsThatAreAlreadyBuilt() {
-        RecordingAssets assets = new RecordingAssets();
-        Screens screens = new Screens(assets);
-        screens.frame();
-        assertEquals(expectedSizes(false), assets.sizes);
-        float nominalHeight = screens.overlay.bodyHeight(Msg.ABOUT_RULES.t(Language.ENGLISH), 580f);
-        assets.sizes.clear();
-        assets.setLargeText(true);
-        screens.frame();
-        assertTrue(assets.sizes.containsAll(List.of(FontSizes.body(true), FontSizes.label(true), FontSizes.dialogue(true))), "the views fetched the large fonts: " + assets.sizes);
-        for (int size : assets.sizes) assertTrue(size == FontSizes.body(true) || size == FontSizes.label(true) || size == FontSizes.dialogue(true),
-            "only the tiered roles are fetched again: " + size);
-        assertTrue(screens.overlay.bodyHeight(Msg.ABOUT_RULES.t(Language.ENGLISH), 580f) > nominalHeight, "body text lays out larger");
-        assets.sizes.clear();
-        assets.setLargeText(false);
-        screens.frame();
-        assertTrue(assets.sizes.containsAll(List.of(FontSizes.body(false), FontSizes.label(false), FontSizes.dialogue(false))), "and back: " + assets.sizes);
-        assertEquals(nominalHeight, screens.overlay.bodyHeight(Msg.ABOUT_RULES.t(Language.ENGLISH), 580f), 0f);
+    /**
+     * The floors are the baked glyph's own measure: the capital H of KimeriaChip-12 is {@link FontSizes#CAP_HEIGHT} rows tall and its stem
+     * {@link FontSizes#STROKE_WIDTH} columns wide, and the 24 px bake is exactly twice that (whole pixels on the grid).
+     */
+    @Test void theFloorsAreTheBakedGlyphsOwnMeasure() throws Exception {
+        for (int size : new int[]{FontSizes.TEXT, FontSizes.LARGE}) {
+            String path = "fonts/generated/KimeriaChip-" + size + ".fnt";
+            BitmapFont.BitmapFontData data = new BitmapFont.BitmapFontData(new com.badlogic.gdx.backends.headless.HeadlessFiles().internal(path), false);
+            BitmapFont.Glyph h = data.getGlyph('H');
+            int scale = size / FontSizes.TEXT;
+            assertEquals(FontSizes.CAP_HEIGHT * scale, h.height, "capital H height at " + size);
+            java.awt.image.BufferedImage page = javax.imageio.ImageIO.read(new com.badlogic.gdx.backends.headless.HeadlessFiles().internal(data.imagePaths[0]).read());
+            int y = h.srcY + scale, run = 0; // a row inside the top serif-free part of the letter: the first ink run is the left stem
+            while (run < h.width && (page.getRGB(h.srcX + run, y) >>> 24) != 0) run++;
+            assertEquals(FontSizes.STROKE_WIDTH * scale, run, "stem width of H at " + size);
+        }
     }
 
     /** #491: the menu hint keeps a margin from the bottom edge (its baseline was 6 units above it, 3.7 CSS px on a 390 px phone). */
     @Test void theMenuHintKeepsAMarginFromTheBottomEdge() {
-        for (boolean large : new boolean[]{false, true}) {
-            float textHeight = new MetricsFont(FontSizes.label(large)).getCapHeight();
-            float top = Overlay.hintTop(360f - Overlay.HINT_BOTTOM_MARGIN, textHeight, 360f);
-            float baseline = top + textHeight;
-            assertTrue(360f - baseline >= Overlay.HINT_BOTTOM_MARGIN - 1e-3f, "baseline " + baseline + " leaves " + (360f - baseline) + " units");
-            assertEquals(Overlay.HINT_BOTTOM_MARGIN, 360f - baseline, 1e-3f, "a request at the old position is lifted to the margin");
-        }
+        float textHeight = new MetricsFont(FontSizes.LABEL).getCapHeight();
+        float top = Overlay.hintTop(360f - Overlay.HINT_BOTTOM_MARGIN, textHeight, 360f);
+        float baseline = top + textHeight;
+        assertTrue(360f - baseline >= Overlay.HINT_BOTTOM_MARGIN - 1e-3f, "baseline " + baseline + " leaves " + (360f - baseline) + " units");
+        assertEquals(Overlay.HINT_BOTTOM_MARGIN, 360f - baseline, 1e-3f, "a request at the old position is lifted to the margin");
         assertTrue(Overlay.HINT_BOTTOM_MARGIN >= 12f);
         float onPhone = Overlay.HINT_BOTTOM_MARGIN * cssPerUnit(REFERENCE[0]);
         assertTrue(onPhone >= 7f, "at least 7 CSS px on the 390 px phone: " + onPhone);
         assertEquals(100f, Overlay.hintTop(100f, 10f, 360f), 0f, "a hint that is already high enough stays where it was asked");
-    }
-
-    /**
-     * AGENTS.md, no allocation per frame: a frame at the large tier costs what a frame at the nominal tier does (the tier is an int
-     * compared per view per frame; the rebuild is an event at the change). Windows of the two tiers alternate and the median
-     * difference is taken, as the other budget tests do, so a JIT change in one window does not count.
-     */
-    @Test void aFrameAtTheLargeTierAllocatesNoMoreThanAFrameAtTheNominalOne() {
-        RecordingAssets assets = new RecordingAssets();
-        Screens screens = new Screens(assets);
-        screens.frame();
-        double nominal = com.jlogicsoftware.kimeria.testsupport.AllocationProbe.bytesPerFrame(i -> screens.draw());
-        double difference = com.jlogicsoftware.kimeria.testsupport.AllocationProbe.medianPairedDifference(9, 300,
-            () -> { assets.setLargeText(true); screens.draw(); }, i -> screens.draw(),
-            () -> { assets.setLargeText(false); screens.draw(); }, i -> screens.draw());
-        System.out.printf("TEXT frame allocation: nominal %.1f B/frame, large minus nominal %.2f B/frame%n", nominal, difference);
-        assertTrue(difference <= 1.0, "the large tier adds " + difference + " B/frame");
     }
 }

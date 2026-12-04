@@ -858,8 +858,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         readSafeInsets();
         touchLayout.setSafeInsets(insetLeft, insetTop, insetRight, insetBottom);
         touchLayout.update(width, height, touchControls != null && touchControls.isAvailable());
-        // D137 (#491): text takes its large tier whenever the picture is shown smaller than it was drawn for, phone or not.
-        if (assets != null) assets.setLargeText(FontSizes.large(touchLayout.cssPerUnit()));
         for (Viewport v : new Viewport[]{viewport, uiViewport}) {
             ((PlayfieldViewport) v).setTopAligned(touchLayout.portrait());
             ((PlayfieldViewport) v).setMaxScale(touchLayout.pictureScale());

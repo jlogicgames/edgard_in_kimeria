@@ -222,11 +222,11 @@ class AudioSwitchTest {
         assertEquals(7, menu.visibleCount());
         float top = KimeriaGame.optionsButtonsY(menu), bottom = top + Overlay.buttonsHeight(menu);
         BitmapFont title = new MetricsFont(FontSizes.TITLE);
-        for (Language language : Language.values()) for (boolean large : new boolean[]{false, true}) {
-            String where = language.code() + (large ? " large" : "");
+        for (Language language : Language.values()) {
+            String where = language.code();
             GlyphLayout heading = new GlyphLayout(title, Msg.OPTIONS.t(language));
             assertTrue(KimeriaGame.OPTIONS_TITLE_Y + heading.height <= top - Overlay.SELECTED_FRAME, where + " title " + heading.height);
-            BitmapFont hint = new MetricsFont(FontSizes.label(large));
+            BitmapFont hint = new MetricsFont(FontSizes.LABEL);
             GlyphLayout line = new GlyphLayout(hint, Msg.MENU_HINT.t(language), com.badlogic.gdx.graphics.Color.WHITE, 608,
                 com.badlogic.gdx.utils.Align.center, true);
             float hintTop = Overlay.hintTop(360 - Overlay.HINT_BOTTOM_MARGIN, line.height, 360);

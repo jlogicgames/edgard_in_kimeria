@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LocalizationLayoutTest {
     private static class MetricsFont extends BitmapFont {
         MetricsFont(int size) {
-            super(new BitmapFontData(new HeadlessFiles().internal("fonts/generated/QuestSquare-" + size + ".fnt"), false),
+            super(new BitmapFontData(new HeadlessFiles().internal("fonts/generated/KimeriaChip-" + size + ".fnt"), false),
                 new TextureRegion(), true);
         }
         @Override protected void load(BitmapFontData data) { /* Metrics require no texture UVs. */ }
@@ -78,12 +78,12 @@ class LocalizationLayoutTest {
         Gdx.files = new HeadlessFiles();
         GdxNativesLoader.load();
         try {
-            for (boolean large : new boolean[]{false, true}) {
-                BitmapFont label = new MetricsFont(FontSizes.label(large));
+            BitmapFont label = new MetricsFont(FontSizes.LABEL);
+            {
                 for (Language language : Language.values()) {
                     String text = Msg.BOSS.t(language);
                     float width = new GlyphLayout(label, text).width;
-                    assertTrue(width <= BossHud.ELIXIR_OFFSET, (large ? "large " : "") + language.code() + " boss label \"" + text + "\" is " + width + " px; the elixir icon starts at " + BossHud.ELIXIR_OFFSET + " px");
+                    assertTrue(width <= BossHud.ELIXIR_OFFSET, language.code() + " boss label \"" + text + "\" is " + width + " px; the elixir icon starts at " + BossHud.ELIXIR_OFFSET + " px");
                 }
             }
         } finally {
@@ -91,27 +91,21 @@ class LocalizationLayoutTest {
         }
     }
 
-    /** Both text tiers (D137): the nominal sizes and the large ones a small picture uses must fit every box in five languages. */
+    /** D185: the one face's sizes must fit every box in five languages. */
     @Test void localizedTextFitsActualMenusDialogueHelpAndTouchBounds() {
-        textFitsAtTier(false);
-        textFitsAtTier(true);
-    }
-
-    private void textFitsAtTier(boolean large) {
         var previous = Gdx.files;
         Gdx.files = new HeadlessFiles();
         GdxNativesLoader.load();
         try {
-            BitmapFont body = new MetricsFont(FontSizes.body(large)), dialogue = new MetricsFont(FontSizes.dialogue(large)), button = new MetricsFont(FontSizes.BUTTON),
-                hint = new MetricsFont(FontSizes.label(large)), rotate = new MetricsFont(FontSizes.ROTATE_PROMPT), title = new MetricsFont(FontSizes.TITLE),
-                zone = new MetricsFont(FontSizes.ZONE), context = new MetricsFont(FontSizes.label(large));
+            BitmapFont body = new MetricsFont(FontSizes.BODY), dialogue = new MetricsFont(FontSizes.DIALOGUE), button = new MetricsFont(FontSizes.BUTTON),
+                hint = new MetricsFont(FontSizes.LABEL), rotate = new MetricsFont(FontSizes.ROTATE_PROMPT), title = new MetricsFont(FontSizes.TITLE),
+                zone = new MetricsFont(FontSizes.ZONE), context = new MetricsFont(FontSizes.LABEL);
             Assets assets = new Assets() {
                 @Override public BitmapFont font(int size) { return new MetricsFont(size); }
             };
-            assets.setLargeText(large);
             Overlay overlay = new Overlay(assets, 640, 360, null);
             for (Language language : Language.values()) {
-                String prefix = (large ? "large " : "") + language.code() + " ";
+                String prefix = language.code() + " ";
                 for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.ASSIST, Msg.ABOUT, Msg.PAUSE_MENU, Msg.LOADING})
                     assertTrue(new GlyphLayout(title, message.t(language)).width <= 608, prefix + message);
                 for (Msg message : new Msg[]{Msg.PLAY, Msg.CONTINUE, Msg.NEW_GAME, Msg.CONFIRM, Msg.CANCEL,
@@ -147,7 +141,7 @@ class LocalizationLayoutTest {
                 // Controls screen (D135), body font as drawn: hand headers in one 162 px line, the touch preview's button
                 // labels in 96 px and its stick label in 80 px; rows and cells are measured in ControlsViewTest.
                 for (Msg message : new Msg[]{Msg.RIGHT_HAND, Msg.LEFT_HAND})
-                    assertTrue(lines(body, message.t(language), large ? ControlsView.HEADER_W_LARGE : ControlsView.HEADER_W) <= 1, prefix + message);
+                    assertTrue(lines(body, message.t(language), ControlsView.HEADER_W) <= 1, prefix + message);
                 for (Msg message : new Msg[]{Msg.ATTACK, Msg.FIREBALL, Msg.JUMP})
                     assertTrue(lines(body, message.t(language), ControlsView.BUTTON_LABEL_W) <= 1, prefix + message);
                 assertTrue(lines(body, Msg.STICK.t(language), ControlsView.STICK_LABEL_W) <= 1, prefix + "stick label");
@@ -178,16 +172,11 @@ class LocalizationLayoutTest {
      * first choice, and every choice label with its two markers fits the middle column, in every language and state.
      */
     @Test void ingredientChecklistAndChoiceButtonsFitAtTheDialogueSize() {
-        ingredientChecklistAndChoicesFit(false);
-        ingredientChecklistAndChoicesFit(true);
-    }
-
-    private void ingredientChecklistAndChoicesFit(boolean large) {
         var previous = Gdx.files;
         Gdx.files = new HeadlessFiles();
         GdxNativesLoader.load();
         try {
-            BitmapFont dialogue = new MetricsFont(FontSizes.dialogue(large));
+            BitmapFont dialogue = new MetricsFont(FontSizes.DIALOGUE);
             var view = new HealerDialogueView(new Assets() {
                 @Override public TextureRegion region(String path, com.badlogic.gdx.graphics.Texture.TextureFilter filter) { return new TextureRegion(); }
             });
@@ -228,16 +217,12 @@ class LocalizationLayoutTest {
      * the head, camera 0 and 8 px down. The placed label must clear the message by the gap as rectangles.
      */
     @Test void zoneMessageAndTheWidestContextualLabelNeverOverlapInAnyLanguageOrDevice() {
-        labelsNeverOverlap(false);
-        labelsNeverOverlap(true); // the label above the hero is 20 px on a small picture (D137)
-    }
 
-    private void labelsNeverOverlap(boolean large) {
         var previous = Gdx.files;
         Gdx.files = new HeadlessFiles();
         GdxNativesLoader.load();
         try {
-            BitmapFont zone = new MetricsFont(FontSizes.ZONE), contextFont = new MetricsFont(FontSizes.label(large));
+            BitmapFont zone = new MetricsFont(FontSizes.ZONE), contextFont = new MetricsFont(FontSizes.LABEL);
             float cap = contextFont.getCapHeight(), zoneCap = zone.getCapHeight(), zoneWorldY = 368 * .3f;
             for (Language language : Language.values()) {
                 String up = Msg.UP.t(language), down = Msg.DOWN.t(language);

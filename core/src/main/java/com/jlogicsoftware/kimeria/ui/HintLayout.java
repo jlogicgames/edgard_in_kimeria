@@ -19,6 +19,14 @@ public final class HintLayout {
      */
     public static final float GAP = 24;
     public static final float SIDE_MARGIN = 8, BOTTOM_MARGIN = 40, TOP_MARGIN = 52;
+    /**
+     * D185: the zone message's anchor is lifted by this much. A line is drawn with its top at the anchor and hangs one capital below it, so the 24 px
+     * face (capital 20) reaches 10 px lower than the 20 px one (capital 10) did, and the contextual label, kept {@link #GAP} under the message,
+     * sits 10 px lower with it: it crossed a hero hanging under the message by 10 where the ladder lesson's bound is 8 (and was 8 before D185).
+     * Lifting by the 10 makes the message grow upward only: its bottom edge, which the label follows, stays where it was, so every placement
+     * measured against the label, the hero and the ledges keeps its old value.
+     */
+    public static final float ZONE_LIFT = 10;
 
     private HintLayout() { }
 

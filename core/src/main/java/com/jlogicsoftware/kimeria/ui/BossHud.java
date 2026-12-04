@@ -24,9 +24,7 @@ public final class BossHud {
     private static final float ELIXIR_RISE = 2;
     private final TextureRegion frame, filled, empty, elixir;
     private final Assets assets;
-    /** The label font of the current text tier (D137); refreshed by {@link #syncFonts} when {@link Assets#textGeneration()} moves. */
-    private BitmapFont font;
-    private int fontsGeneration = -1;
+    private final BitmapFont font;
     private final GameContext game;
     private final Matrix4 textProjection;
     /** The batch's projection while the label uses {@link #textProjection}; a field so no frame copies a matrix. */
@@ -43,15 +41,7 @@ public final class BossHud {
         filled = assets.region(ART + "segment-filled.png", 0, 0, SEGMENT_WIDTH, SEGMENT_HEIGHT);
         empty = assets.region(ART + "segment-empty.png", 0, 0, SEGMENT_WIDTH, SEGMENT_HEIGHT);
         elixir = assets.region(ART + "elixir.png", 0, 0, (int) ELIXIR_SIZE, (int) ELIXIR_SIZE);
-        syncFonts();
-    }
-
-    /** Takes the label font of the current text tier (D137); an int compare unless the tier changed. */
-    private void syncFonts() {
-        int generation = assets.textGeneration();
-        if (generation == fontsGeneration) return;
-        fontsGeneration = generation;
-        font = assets.font(FontSizes.label(assets.largeText()));
+        font = assets.font(FontSizes.LABEL);
     }
 
     private static void glow(Batch batch, TextureRegion art, float x, float y, float width, float height) {
@@ -64,7 +54,6 @@ public final class BossHud {
 
     public void render(Batch batch, Boss boss, boolean empowered) {
         if (boss == null) return;
-        syncFonts();
         Color tint = batch.getColor();
         float beforeR = tint.r, beforeG = tint.g, beforeB = tint.b, beforeA = tint.a;
         float x = (logicalWidth - FRAME_WIDTH) / 2f;

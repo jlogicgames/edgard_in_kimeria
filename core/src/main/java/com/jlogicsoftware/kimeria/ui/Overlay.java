@@ -75,9 +75,8 @@ public class Overlay {
 
     private final Assets assets;
     private final BitmapFont titleFont;
-    /** The body and label fonts follow the text tier (D137): refreshed by {@link #syncFonts} when {@link Assets#textGeneration()} moves. */
-    private BitmapFont bodyFont, hintFont;
-    private int fontsGeneration = -1;
+    /** The body text and the label text (the menu hint, the top-right counter), one size (D185). */
+    private final BitmapFont bodyFont, hintFont;
     private final BitmapFont buttonFont;
     /** The story font of the intro book (D133) and its dark ink on the parchment leaves. */
     private final BitmapFont storyFont;
@@ -94,7 +93,7 @@ public class Overlay {
     private final FloatArray textPositions = new FloatArray(2 * TEXT_QUEUE_CAPACITY);
     /** Kept one-line layouts by string, per font; white, as {@code BitmapFont.draw} takes the colour baked into a layout. */
     private final ObjectMap<String, GlyphLayout> titleLayouts = new ObjectMap<>(), buttonLayouts = new ObjectMap<>();
-    /** Kept wrapped, centred layouts by string; dropped when the text tier changes the two fonts. */
+    /** Kept wrapped, centred layouts by string. */
     private final ObjectMap<String, Wrapped> bodyLayouts = new ObjectMap<>(), hintLayouts = new ObjectMap<>();
     /** The one layout of {@link #topRight}, laid out again only when its string or the font changes. */
     private final GlyphLayout topRightLayout = new GlyphLayout();
@@ -122,7 +121,8 @@ public class Overlay {
         titleFont = assets.font(FontSizes.TITLE);
         buttonFont = assets.font(FontSizes.BUTTON);
         storyFont = assets.font(FontSizes.STORY);
-        syncFonts();
+        bodyFont = assets.font(FontSizes.BODY);
+        hintFont = assets.font(FontSizes.LABEL);
         this.arms = arms;
         this.logicalHeight = logicalHeight;
 
@@ -130,19 +130,6 @@ public class Overlay {
         textCamera.setToOrtho(false, logicalWidth, logicalHeight); // standard Y-up
         textCamera.update();
         textProjection = textCamera.combined.cpy();
-    }
-
-    /** Takes the body and label fonts of the current text tier (D137); an int compare unless the tier changed, so it is called freely. */
-    private void syncFonts() {
-        int generation = assets.textGeneration();
-        if (generation == fontsGeneration) return;
-        fontsGeneration = generation;
-        boolean large = assets.largeText();
-        bodyFont = assets.font(FontSizes.body(large));
-        hintFont = assets.font(FontSizes.label(large));
-        bodyLayouts.clear();
-        hintLayouts.clear();
-        topRightText = null;
     }
 
     /** A wrapped layout with what it was laid out for, so a caller asking for another width or colour gets a new one. */
@@ -188,7 +175,6 @@ public class Overlay {
 
     /** Call once before any other method each frame the overlay is drawn. */
     public void beginFrame() {
-        syncFonts();
         clearText();
         blockQueue.clear();
         blockGlyphs.clear();
@@ -242,7 +228,6 @@ public class Overlay {
     }
 
     public void body(String text, float centerX, float yFromTop, float wrapWidth, Color color) {
-        syncFonts();
         queueText(bodyFont, wrapped(bodyLayouts, bodyFont, text, color, wrapWidth), centerX - wrapWidth / 2f, yFromTop);
     }
 
@@ -252,7 +237,6 @@ public class Overlay {
      * {@code yFromTop} is the top of the first line, as for {@link #body}. Draw it with {@link #queueBlock}.
      */
     public BitmapFontCache bodyBlock(String text, float centerX, float yFromTop, float wrapWidth) {
-        syncFonts();
         GlyphLayout layout = new GlyphLayout(bodyFont, text, Color.WHITE, wrapWidth, Align.center, true);
         BitmapFontCache block = new BitmapFontCache(bodyFont, bodyFont.usesIntegerPositions());
         block.setText(layout, centerX - wrapWidth / 2f, toTextY(yFromTop));
@@ -265,7 +249,6 @@ public class Overlay {
      * wrap box and {@code yFromTop} the top of the first line (the Controls table, D135).
      */
     public BitmapFontCache textBlock(String text, float leftX, float yFromTop, float wrapWidth, int align, Color color) {
-        syncFonts();
         GlyphLayout layout = new GlyphLayout(bodyFont, text, color, wrapWidth, align, true);
         BitmapFontCache block = new BitmapFontCache(bodyFont, bodyFont.usesIntegerPositions());
         block.setText(layout, leftX, toTextY(yFromTop));
@@ -274,7 +257,6 @@ public class Overlay {
 
     /** Number of lines {@code text} wraps to at {@code wrapWidth} in the body font, for layout math. */
     public int bodyLines(String text, float wrapWidth) {
-        syncFonts();
         return new GlyphLayout(bodyFont, text, Color.WHITE, wrapWidth, Align.left, true).runs.size;
     }
 
@@ -301,7 +283,6 @@ public class Overlay {
      * {@link #queueBlock(BitmapFontCache, float)} (the intro's skip hint, D118). {@code yFromTop} is the top of the line.
      */
     public BitmapFontCache hintBlock(String text, float rightX, float yFromTop) {
-        syncFonts();
         GlyphLayout layout = new GlyphLayout(hintFont, text, HINT_GREY, 0f, Align.right, false);
         BitmapFontCache block = new BitmapFontCache(hintFont, hintFont.usesIntegerPositions());
         block.setText(layout, rightX, toTextY(yFromTop));
@@ -326,12 +307,10 @@ public class Overlay {
 
     /** Height (px) that {@code text} will wrap to at {@code wrapWidth} in the body font, for layout math. */
     public float bodyHeight(String text, float wrapWidth) {
-        syncFonts();
         return wrapped(bodyLayouts, bodyFont, text, Color.WHITE, wrapWidth).height;
     }
 
     public void hint(String text, float centerX, float yFromTop) {
-        syncFonts();
         float width = centerX * 2f - HINT_SIDE_ROOM;
         GlyphLayout layout = wrapped(hintLayouts, hintFont, text, Color.WHITE, width);
         queueText(hintFont, layout, centerX - width / 2f, hintTop(yFromTop, layout.height, logicalHeight));
@@ -347,7 +326,6 @@ public class Overlay {
      * all calls share one layout.
      */
     public void topRight(String text, float rightX, float yFromTop) {
-        syncFonts();
         if (!text.equals(topRightText)) {
             topRightText = text;
             topRightLayout.setText(hintFont, text, Color.WHITE, 0f, Align.left, false);

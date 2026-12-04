@@ -24,8 +24,8 @@ public final class ControlsView {
     public enum Mode { KEYBOARD, GAMEPAD, TOUCH }
 
     public static final float TOP = 52f, MAX_BOTTOM = 228f;
-    public static final float LABEL_X = 40f, LABEL_W = 200f;
-    public static final float RIGHT_X = 250f, LEFT_X = 430f, COLUMN_W = 170f, CELL_PAD = 8f, LINE_H = 18f, HEADER_H = 24f;
+    public static final float LABEL_X = 40f, LABEL_W = 112f;
+    public static final float RIGHT_X = 168f, LEFT_X = 384f, COLUMN_W = 208f, CELL_PAD = 8f, LINE_H = 18f, HEADER_H = 24f;
     private static final String ART = "images/HUD/touch/";
     /** The touch preview: two mini screens, the stick and the three buttons placed inside each (mirrored for the left hand). */
     public static final float PHONE_H = 112f, HINT_W = 560f, STICK_LABEL_W = 80f;
@@ -39,16 +39,10 @@ public final class ControlsView {
     /** Source size of the touch art cut for the preview (the same files {@code TouchControls} cuts). */
     private static final int BASE_ART = TouchControls.BUTTON_ART_SIZE, KNOB_ART = (int) TouchControls.KNOB_SIZE;
     /** Text width of a table cell: the column minus the padding each side. */
-    public static final float CELL_W = 154f;
+    public static final float CELL_W = COLUMN_W - 2f * CELL_PAD;
     /** Wrap width of a hand header (the column minus one pad). */
-    public static final float HEADER_W = 162f;
+    public static final float HEADER_W = COLUMN_W - CELL_PAD;
     private static final float BORDER = 1f, BORDER_BOTH = 2f, PANEL_TOP_PAD = 4f;
-    /**
-     * D137 (#491): the table's columns with the large 18 px body (a small picture): the wider hand cells keep "Left stick / D-pad up" on one
-     * line in uk, pl, de and be (179 px of 182), so the eight rows still end above the buttons. Same order as the nominal constants above.
-     */
-    public static final float LABEL_X_LARGE = 16f, LABEL_W_LARGE = 176f, RIGHT_X_LARGE = 208f, LEFT_X_LARGE = 414f, COLUMN_W_LARGE = 198f,
-        CELL_W_LARGE = COLUMN_W_LARGE - 2f * CELL_PAD, HEADER_W_LARGE = COLUMN_W_LARGE - CELL_PAD;
     /** Longest text cell or label, in lines, the table accepts ({@code ControlsViewTest}). */
     public static final int MAX_CELL_LINES = 2;
 
@@ -67,11 +61,7 @@ public final class ControlsView {
     private Mode builtMode;
     private Language builtLanguage;
     private boolean builtLeft, built;
-    /** The text tier (D137) the blocks were laid out for; a change lays them out again. */
-    private int builtTextGeneration;
     private float tableBottom;
-    /** The columns for the current text tier, set by {@link #fit}. */
-    private float labelX = LABEL_X, labelW = LABEL_W, rightX = RIGHT_X, leftX = LEFT_X, columnW = COLUMN_W, cellW = CELL_W, headerW = HEADER_W;
 
     public ControlsView(Assets assets, Overlay overlay) {
         this.assets = assets;
@@ -83,24 +73,12 @@ public final class ControlsView {
         buttons[JUMP_BUTTON] = assets.region(ART + "jump.png", 0, 0, BASE_ART, BASE_ART);
     }
 
-    /** Takes the columns of the current text tier (D137); plain assignments, so it costs nothing per frame. */
-    private void fit() {
-        boolean large = assets.largeText();
-        labelX = large ? LABEL_X_LARGE : LABEL_X;
-        labelW = large ? LABEL_W_LARGE : LABEL_W;
-        rightX = large ? RIGHT_X_LARGE : RIGHT_X;
-        leftX = large ? LEFT_X_LARGE : LEFT_X;
-        columnW = large ? COLUMN_W_LARGE : COLUMN_W;
-        cellW = large ? CELL_W_LARGE : CELL_W;
-        headerW = large ? HEADER_W_LARGE : HEADER_W;
-    }
+    /** The width of a hand cell, of a row's label and of a hand header, for the tests that measure them. */
+    public float cellWidth() { return CELL_W; }
 
-    /** The width of a hand cell and of a row's label in the current text tier, for the tests that measure them. */
-    public float cellWidth() { fit(); return cellW; }
+    public float labelWidth() { return LABEL_W; }
 
-    public float labelWidth() { fit(); return labelW; }
-
-    public float headerWidth() { fit(); return headerW; }
+    public float headerWidth() { return HEADER_W; }
 
     /** Touch first, then a connected pad, else the keyboard (the intro's skip hint picks its device the same way, D118). */
     public static Mode modeFor(boolean touch, boolean padConnected) {
@@ -135,33 +113,31 @@ public final class ControlsView {
 
     /** Bottom edge of the table in screen pixels for the rows' wrapped height; a test keeps it at or above {@link #MAX_BOTTOM}. */
     public float tableBottom(Mode mode, Language l) {
-        fit();
         float y = TOP + HEADER_H;
         for (String[] row : rows(mode, l)) y += rowLines(row) * LINE_H;
         return y;
     }
 
     private int rowLines(String[] row) {
-        int lines = Math.max(1, overlay.bodyLines(row[LABEL_COLUMN], labelW));
-        lines = Math.max(lines, overlay.bodyLines(row[RIGHT_COLUMN], cellW));
-        return Math.max(lines, overlay.bodyLines(row[LEFT_COLUMN], cellW));
+        int lines = Math.max(1, overlay.bodyLines(row[LABEL_COLUMN], LABEL_W));
+        lines = Math.max(lines, overlay.bodyLines(row[RIGHT_COLUMN], CELL_W));
+        return Math.max(lines, overlay.bodyLines(row[LEFT_COLUMN], CELL_W));
     }
 
     private void rebuild(Mode mode, Language l, boolean left) {
-        fit();
         blocks.clear();
         Color rightColor = left ? DIM : ACTIVE, leftColor = left ? ACTIVE : DIM;
-        blocks.add(overlay.textBlock(Msg.RIGHT_HAND.t(l), rightX, TOP, headerW, Align.left, left ? DIM : GOLD));
-        blocks.add(overlay.textBlock(Msg.LEFT_HAND.t(l), leftX, TOP, headerW, Align.left, left ? GOLD : DIM));
+        blocks.add(overlay.textBlock(Msg.RIGHT_HAND.t(l), RIGHT_X, TOP, HEADER_W, Align.left, left ? DIM : GOLD));
+        blocks.add(overlay.textBlock(Msg.LEFT_HAND.t(l), LEFT_X, TOP, HEADER_W, Align.left, left ? GOLD : DIM));
         if (mode == Mode.TOUCH) {
             buildTouch(l, left);
             return;
         }
         float y = TOP + HEADER_H;
         for (String[] row : rows(mode, l)) {
-            blocks.add(overlay.textBlock(row[LABEL_COLUMN], labelX, y, labelW, Align.left, LABEL));
-            blocks.add(overlay.textBlock(row[RIGHT_COLUMN], rightX, y, cellW, Align.left, rightColor));
-            blocks.add(overlay.textBlock(row[LEFT_COLUMN], leftX, y, cellW, Align.left, leftColor));
+            blocks.add(overlay.textBlock(row[LABEL_COLUMN], LABEL_X, y, LABEL_W, Align.left, LABEL));
+            blocks.add(overlay.textBlock(row[RIGHT_COLUMN], RIGHT_X, y, CELL_W, Align.left, rightColor));
+            blocks.add(overlay.textBlock(row[LEFT_COLUMN], LEFT_X, y, CELL_W, Align.left, leftColor));
             y += rowLines(row) * LINE_H;
         }
         tableBottom = y;
@@ -189,24 +165,23 @@ public final class ControlsView {
     public float bottom() { return tableBottom; }
 
     public void draw(Batch batch, Mode mode, Language language, boolean leftHanded) {
-        if (!built || mode != builtMode || language != builtLanguage || leftHanded != builtLeft || assets.textGeneration() != builtTextGeneration) {
+        if (!built || mode != builtMode || language != builtLanguage || leftHanded != builtLeft) {
             rebuild(mode, language, leftHanded);
             built = true;
-            builtTextGeneration = assets.textGeneration();
             builtMode = mode;
             builtLanguage = language;
             builtLeft = leftHanded;
         }
         if (mode == Mode.TOUCH) drawPhones(batch, leftHanded);
         else {
-            panel(batch, rightX - CELL_PAD, !leftHanded, tableBottom);
-            panel(batch, leftX - CELL_PAD, leftHanded, tableBottom);
+            panel(batch, RIGHT_X - CELL_PAD, !leftHanded, tableBottom);
+            panel(batch, LEFT_X - CELL_PAD, leftHanded, tableBottom);
         }
         for (int i = 0; i < blocks.size; i++) overlay.queueBlock(blocks.get(i), 1f);
     }
 
     private void panel(Batch batch, float x, boolean active, float bottom) {
-        quad(batch, x, TOP - PANEL_TOP_PAD, columnW, bottom - TOP + PANEL_TOP_PAD, active ? GOLD : DIM_BORDER, active ? LIT_FILL : DIM_FILL);
+        quad(batch, x, TOP - PANEL_TOP_PAD, COLUMN_W, bottom - TOP + PANEL_TOP_PAD, active ? GOLD : DIM_BORDER, active ? LIT_FILL : DIM_FILL);
     }
 
     private static void quad(Batch batch, float x, float y, float w, float h, Color border, Color fill) {

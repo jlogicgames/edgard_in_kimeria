@@ -11,7 +11,7 @@ import com.badlogic.gdx.tools.bmfont.BitmapFontWriter;
 import com.jlogicsoftware.kimeria.localization.FontCharacters;
 
 /**
- * Dev-only tool, not shipped with the game: bakes {@code fonts/QuestSquare.ttf}
+ * Dev-only tool, not shipped with the game: bakes {@code fonts/LioraChip10x12_261101.ttf}
  * to plain bitmap font files (one {@code .fnt} + {@code .png} pair per size)
  * under {@code assets/fonts/generated/}, at every size the game actually
  * uses (see {@link #SIZES} -- keep in sync with the {@code assets.font(...)}
@@ -29,7 +29,11 @@ import com.jlogicsoftware.kimeria.localization.FontCharacters;
  */
 public class FontBaker extends ApplicationAdapter {
     private static final int[] SIZES = FontCharacters.SIZES;
+    /** D185 (#771): Liora Chip 10x12 (OFL-1.1, Reserved Font Name "Liora"), so its baked files are named KimeriaChip. */
+    static final String SOURCE = "fonts/LioraChip10x12_261101.ttf";
     private static final int PAGE_SIZE = 512;
+    /** Line height at 12 px, in pixels; scaled with the size. */
+    private static final int LINE_NUMERATOR = 15;
     private String characters;
 
     public static void main(String[] args) {
@@ -52,8 +56,8 @@ public class FontBaker extends ApplicationAdapter {
     }
 
     private void bake(int size) {
-        String name = "QuestSquare-" + size;
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/QuestSquare.ttf"));
+        String name = "KimeriaChip-" + size;
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(SOURCE));
         PixmapPacker packer = new PixmapPacker(PAGE_SIZE, PAGE_SIZE, Pixmap.Format.RGBA8888, 2, false);
 
         FreeTypeFontGenerator.FreeTypeFontParameter param = new FreeTypeFontGenerator.FreeTypeFontParameter();
@@ -63,6 +67,9 @@ public class FontBaker extends ApplicationAdapter {
         param.packer = packer;
 
         FreeTypeFontGenerator.FreeTypeBitmapFontData data = generator.generateData(param);
+        // The face's own line is 16 px at 12 (ascent and descent with room for accents and ogoneks); 15 is the least that keeps a line's
+        // lowest descender (to 14 + 1) clear of the next line's accent (from 1): 1.25 of the size, 30 at 24 (D185).
+        data.lineHeight = size * LINE_NUMERATOR / 12f;
 
         String[] pageRefs = BitmapFontWriter.writePixmaps(packer.getPages(), Gdx.files.local("fonts/generated"), name);
         BitmapFontWriter.writeFont(data, pageRefs, Gdx.files.local("fonts/generated/" + name + ".fnt"),

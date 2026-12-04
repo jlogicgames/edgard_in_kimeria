@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class IntroSkipHintTest {
     private static class MetricsFont extends BitmapFont {
         MetricsFont(int size) {
-            super(new BitmapFontData(new HeadlessFiles().internal("fonts/generated/QuestSquare-" + size + ".fnt"), false), new TextureRegion(), true);
+            super(new BitmapFontData(new HeadlessFiles().internal("fonts/generated/KimeriaChip-" + size + ".fnt"), false), new TextureRegion(), true);
         }
         @Override protected void load(BitmapFontData data) { }
     }

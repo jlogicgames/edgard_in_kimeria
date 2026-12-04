@@ -284,9 +284,9 @@ class HealerDialogueTest {
         }
     }
 
-    /** #763: the offer's two lines and two labels fit their places in every language at both text tiers; each line takes at most three of the four lines. */
-    @Test void theBossRetryTextFitsEveryLanguageAtBothSizes() {
-        for (int size : new int[]{FontSizes.DIALOGUE, FontSizes.DIALOGUE_LARGE}) {
+    /** #763: the offer's two lines and two labels fit their places in every language ; each line takes at most three of the four lines. */
+    @Test void theBossRetryTextFitsEveryLanguage() {
+        for (int size : new int[]{FontSizes.DIALOGUE}) {
             var font = dialogueFont(size);
             for (Language language : Language.values()) for (Msg line : new Msg[]{Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER}) {
                 int lines = assertLineFits(font, line.t(language), language, line);
@@ -419,16 +419,17 @@ class HealerDialogueTest {
     }
 
     /**
-     * D78, D142: every spoken line, in all five languages, fits the text box's four lines at the 18 px baked font, 402 px wide.
+     * D78, D142: every spoken line, in all five languages, fits the text box's four lines at the 12 px baked font (15 px a line), 402 px wide.
      * The lines that fill all four are pinned (measured 2026-11-25), so no other line can grow into the fourth line unseen.
      */
     @Test void everyLocalizedLineFitsTheTextBox() {
         assertEquals(556f, HealerDialogueView.TEXT_W, .001f);
         assertEquals(402f, HealerDialogueView.LINE_W, .001f);
-        assertEquals(4 * 18f, HealerDialogueView.TEXT_H, .001f);
+        assertEquals(4 * 15f, HealerDialogueView.TEXT_H, .001f);
         var font = dialogueFont(FontSizes.DIALOGUE);
+        // Measured 2026-12-04 with Liora Chip 12 (D185): the two BLESSING lines of uk and be joined the six QuestSquare 18 had.
         assertEquals(Set.of("en HEALER_TALE_FIREGIFT", "uk HEALER_TALE_FIREGIFT", "pl HEALER_TALE_FIREGIFT",
-            "de HEALER_TALE_FIREGIFT", "be HEALER_TALE_FIREGIFT", "de HEALER_TALE_THREAD"), fourLineCases(font));
+            "de HEALER_TALE_FIREGIFT", "be HEALER_TALE_FIREGIFT", "de HEALER_TALE_THREAD", "uk HEALER_TALE_BLESSING", "be HEALER_TALE_BLESSING"), fourLineCases(font));
         font.dispose();
     }
 
@@ -448,14 +449,14 @@ class HealerDialogueTest {
 
     /**
      * D134 (#538), D142: the fourteen pre-boss, checklist and victory lines of the tale-voice pass take at most three of the
-     * text box's four lines in every language at both text tiers, 402 px wide (two lines in the 556 px of before D142).
+     * text box's four lines in every language , 402 px wide (two lines in the 556 px of before D142).
      */
     @Test void theTalePassLinesLeaveALineSpareInEveryLanguage() {
         Msg[] passLines = {Msg.HEALER_GREETING, Msg.EDGARD_REPLY, Msg.HEALER_RETURN_GREETING, Msg.HEALER_RETURN_CHECK,
             Msg.HEALER_INGREDIENTS, Msg.HEALER_BOTH, Msg.HEALER_PAYMENT, Msg.HEALER_READY, Msg.HEALER_OFFER, Msg.HEALER_PAID,
             Msg.HEALER_LOCK, Msg.HEALER_VICTORY, Msg.EDGARD_DARKNESS, Msg.HEALER_GUIDE};
         assertEquals(14, passLines.length);
-        for (int size : new int[]{FontSizes.DIALOGUE, FontSizes.DIALOGUE_LARGE}) {
+        for (int size : new int[]{FontSizes.DIALOGUE}) {
             var font = dialogueFont(size);
             for (Language language : Language.values()) {
                 for (Msg message : passLines) {
@@ -469,10 +470,10 @@ class HealerDialogueTest {
 
     /**
      * D81 (#341): the healer's first-death line takes exactly two of the text box's four lines in every language, at the
-     * 18 px baked font, 402 px wide (D142), right-aligned as the healer's lines are. Measured 2026-11-25: two in all five.
+     * 12 px baked font, 402 px wide (D142), right-aligned as the healer's lines are. Measured 2026-11-25: two in all five.
      */
     @Test void theFirstDeathLineTakesTwoOfTheFourLinesInEveryLanguage() {
-        var fontData = new BitmapFont.BitmapFontData(Gdx.files.internal("fonts/generated/QuestSquare-" + FontSizes.DIALOGUE + ".fnt"), false);
+        var fontData = new BitmapFont.BitmapFontData(Gdx.files.internal("fonts/generated/KimeriaChip-" + FontSizes.DIALOGUE + ".fnt"), false);
         var font = new BitmapFont(fontData, new TextureRegion(new MetricsTexture()), false);
         assertEquals(4, HealerDialogueView.TEXT_LINES);
         for (Language language : Language.values()) {
@@ -483,33 +484,8 @@ class HealerDialogueTest {
     }
 
     private static BitmapFont dialogueFont(int size) {
-        var fontData = new BitmapFont.BitmapFontData(Gdx.files.internal("fonts/generated/QuestSquare-" + size + ".fnt"), false);
+        var fontData = new BitmapFont.BitmapFontData(Gdx.files.internal("fonts/generated/KimeriaChip-" + size + ".fnt"), false);
         return new BitmapFont(fontData, new TextureRegion(new MetricsTexture()), false);
-    }
-
-    /**
-     * D137 (#491), D142: on a small picture the dialogue is the 20 px baked font. Every spoken line in five languages fits the
-     * four lines, 402 px wide (the ones that fill all four are pinned, measured 2026-11-25), and four lines of 20 px (80) sit
-     * inside the taller box ({@code BOX_H_LARGE} 90, ink to y 313 of 316).
-     */
-    @Test void atTheLargeSizeEveryLocalizedLineStillFitsTheTextBox() {
-        assertEquals(4 * 20f, HealerDialogueView.TEXT_H_LARGE, .001f);
-        var font = dialogueFont(FontSizes.DIALOGUE_LARGE);
-        assertEquals(Set.of("en HEALER_TALE_FIREGIFT", "uk HEALER_TALE_FIREGIFT", "pl HEALER_TALE_FIREGIFT",
-            "de HEALER_TALE_FIREGIFT", "be HEALER_TALE_FIREGIFT", "de HEALER_TALE_THREAD", "uk HEALER_TALE_BLESSING",
-            "pl HEALER_TALE_BLESSING", "de HEALER_TALE_BLESSING", "be HEALER_TALE_BLESSING"), fourLineCases(font));
-        assertTrue(HealerDialogueView.TEXT_Y + HealerDialogueView.TEXT_H_LARGE <= HealerDialogueView.BOX_Y + HealerDialogueView.BOX_H_LARGE - 2f, "four 20 px lines inside the ink");
-        assertTrue(HealerDialogueView.HINT_Y_LARGE + FontSizes.DIALOGUE_LARGE <= HealerDialogueView.SCREEN_H - 6f, "the prompt clears the page border");
-        assertTrue(HealerDialogueView.BOX_Y + HealerDialogueView.BOX_H_LARGE + HealerDialogueView.BOX_BAND_OUT < HealerDialogueView.HINT_Y_LARGE, "the prompt sits under the box");
-        font.dispose();
-    }
-
-    /** D81 at the large size: the first-death line still takes two of the four lines in every language (measured 2026-11-24). */
-    @Test void atTheLargeSizeTheFirstDeathLineStillTakesTwoLines() {
-        var font = dialogueFont(FontSizes.DIALOGUE_LARGE);
-        for (Language language : Language.values())
-            assertEquals(2, assertLineFits(font, Msg.HEALER_FIRST_DEATH.t(language), language, Msg.HEALER_FIRST_DEATH), language + " HEALER_FIRST_DEATH");
-        font.dispose();
     }
 
     /**
@@ -518,7 +494,7 @@ class HealerDialogueTest {
      * real line, so it never grows in play; a glyph that is not in the text fails loudly instead of hiding the rest.
      */
     @Test void theGlyphMapCoversEveryLineAndFailsLoudly() {
-        var fontData = new BitmapFont.BitmapFontData(Gdx.files.internal("fonts/generated/QuestSquare-" + FontSizes.DIALOGUE + ".fnt"), false);
+        var fontData = new BitmapFont.BitmapFontData(Gdx.files.internal("fonts/generated/KimeriaChip-" + FontSizes.DIALOGUE + ".fnt"), false);
         var font = new BitmapFont(fontData, new TextureRegion(new MetricsTexture()), false);
         com.badlogic.gdx.utils.IntArray map = new com.badlogic.gdx.utils.IntArray();
         int longestGlyphs = 0, longestLetters = 0;

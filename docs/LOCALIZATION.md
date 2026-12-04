@@ -114,8 +114,8 @@ See [directional controls](DIRECTIONAL_CONTROLS.md) for exact bindings and test 
 
 ## Glyph coverage and uppercase
 
-All localized rendering currently goes through `Assets.font(size)` and the baked
-**QuestSquare** fonts at **13, 15, 20 and 30 px**, including menu/body/hint fonts,
+All localized rendering goes through `Assets.font(size)` and the one baked face,
+**Liora Chip 10x12** (`KimeriaChip-12` and `KimeriaChip-24`, D185), including menu/body/hint fonts,
 HUD, boss HUD and touch controls. FreeType is used only by offline tooling, never
 by the shipped desktop or browser game.
 
@@ -126,16 +126,15 @@ ASCII for counters/controls/selection markers, the full Belarusian alphabet
 translation happens not to use one. Intentional new static UI symbols must be
 included here or expressed through a message catalog.
 
-Both bundled TTFs lack uppercase **ẞ**. German uppercase text intentionally uses
-**SS**: `FontCharacters.uppercase("Straße")` gives `STRASSE`. Normal text retains
+The bundled TTF has an uppercase **ẞ** glyph, but German uppercase text intentionally uses
+**SS** (the catalogs' convention, unchanged by the font swap): `FontCharacters.uppercase("Straße")` gives `STRASSE`. Normal text retains
 **ß**. Use that helper if introducing uppercase UI transformations; never call
 locale-dependent uppercase directly on localized text. Literal `ẞ` in a catalog
 is rejected by source-font coverage until a suitable glyph is supplied.
 
-`QuestSquare.ttf` covers the required Polish/German/Belarusian characters.
-`NanoPlus.ttf` is bundled but is not used to render localized text; it lacks
-Belarusian `Ё`, `І`, `ў` and must not replace QuestSquare without supplying those
-glyphs or a complete fallback. The existing Y-up text rendering path is retained.
+`LioraChip10x12_261101.ttf` covers the required Polish/German/Belarusian characters, and
+draws the Cyrillic д, г, р as Cyrillic (D185). Quest Square and Nano Plus are gone
+(Nano Plus lacked Belarusian `Ё`, `І`, `ў`, which is why D70 had refused it). The existing Y-up text rendering path is retained.
 
 The gate checks the TTF's actual character map and every required glyph in each
 shipped `.fnt`, not merely a replacement character returned by a renderer. It
