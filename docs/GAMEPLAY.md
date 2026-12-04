@@ -75,7 +75,8 @@ ease, so a jump from the floor does not scroll ([D154](DECISIONS.md#d154-the-cam
 
 **Esc/Start** pauses. Menus: arrows/Tab navigate, Enter/Space/A confirm, Esc/B back;
 Esc/B/Start resumes the pause menu. Debug keys F1 colliders, F2 invulnerability,
-F3 effects, F4 next level, F5 checkpoint, F6 next room remain unchanged.
+F3 effects, F4 next level, F5 checkpoint, F6 next room remain unchanged (debug mode only). Under `./gradlew runDev`
+alone, F7 restarts the hosted game ([Live editing](DEVELOPMENT.md#live-editing-gradlew-rundev)); it is not a game key.
 
 The Forest entrance has a stone, portable torch and a linked light to try the new
 controls. The entire first Forest room is the teaching room: contextual pickup,
