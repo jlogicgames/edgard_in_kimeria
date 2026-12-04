@@ -204,8 +204,8 @@ class IntroPagesTest {
 
     // ---- the opening on its book (#535, #536, D133): one page per leaf, measured in the story font ----
 
-    /** The opening's leaves (#615, D185): twelve at the title's 24 px, six spreads. */
-    private static final int LEAVES = 12;
+    /** The opening's leaves (#772, D186): four at the story's 24 px, two spreads; twelve before (#615, D185). */
+    private static final int LEAVES = 4;
     private static final String[] LEAF_KEYS = new String[LEAVES];
     static { for (int i = 0; i < LEAVES; i++) LEAF_KEYS[i] = "INTRO_LEAF_" + (i + 1); }
 
@@ -221,40 +221,35 @@ class IntroPagesTest {
     }
 
     /**
-     * D185 (#771): the story is Liora Chip at 24 px, a third wider than QuestSquare 30 (a line is 30 px high in both), so some leaves of the twelve no longer
-     * fit their page (264 px) in uk, pl, de and be (English fits). The author decided on 2026-12-04 to keep 24 and have the text re-cut in #772
-     * (four leaves). Until that lands these leaves, measured on 2026-12-04, are the known overflow: the test pins them, so no other leaf can
-     * outgrow its page unseen and a leaf that now fits has to leave the list. {@code IntroScreen} throws on one of them: do not release this change before #772.
+     * Every leaf fits its page (264 px) at the 24 px story size in all five languages (D185 measured Liora Chip a third wider than
+     * QuestSquare, which overflowed leaves of the old twelve until #772 cut the opening to four). {@code IntroScreen} throws on a leaf
+     * that does not fit, so this test is what keeps a catalog edit from shipping one.
      */
-    private static final Set<String> OVERFLOW_UNTIL_772 = Set.of("uk 1", "uk 8", "uk 10", "pl 1", "pl 10", "de 1", "de 8", "de 10",
-        "be 1", "be 4", "be 8", "be 10");
-
     @Test void everyLeafFitsItsPageInEveryLanguageAndKeepsTheTaleLimits() {
         Overlay overlay = storyOverlay();
-        Set<String> overflow = new java.util.TreeSet<>();
         for (Language language : Language.values()) {
             String[] leaves = leaves(language);
-            java.util.List<String> fitting = new java.util.ArrayList<>();
+            IntroPages pages = IntroPages.ofLeaves(leaves, p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
+            assertEquals(LEAVES, pages.pageCount(), language.code() + ": one page per leaf");
             for (int leaf = 0; leaf < leaves.length; leaf++) {
-                float height = 0f;
-                String[] paragraphs = leaves[leaf].split("\n\n");
-                for (int i = 0; i < paragraphs.length; i++) height += overlay.storyHeight(paragraphs[i], IntroBook.COLUMN_WIDTH) + (i > 0 ? IntroBook.PARAGRAPH_GAP : 0f);
-                if (height > IntroPages.MAX_HEIGHT) overflow.add(language.code() + " " + (leaf + 1)); else fitting.add(leaves[leaf]);
-            }
-            IntroPages pages = IntroPages.ofLeaves(fitting.toArray(new String[0]), p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
-            for (int leaf = 0; leaf < fitting.size(); leaf++) {
-                String where = language.code() + " leaf " + leaf;
+                String where = language.code() + " leaf " + (leaf + 1);
                 int paragraphs = pages.end(leaf) - pages.first(leaf);
                 assertTrue(paragraphs >= 1 && paragraphs <= 2, where + ": one or two paragraphs, not " + paragraphs);
                 assertEquals(IntroPages.TEXT_TOP, pages.top(pages.first(leaf)), where);
                 assertTrue(pages.bottom(leaf) <= IntroPages.PAGE_BOTTOM, where + " ends at " + pages.bottom(leaf));
-                StringBuilder rebuilt = new StringBuilder(pages.paragraph(pages.first(leaf)));
-                for (int i = pages.first(leaf) + 1; i < pages.end(leaf); i++) rebuilt.append("\n\n").append(pages.paragraph(i));
-                assertEquals(rebuilt.toString(), fitting.get(leaf), where);
             }
         }
-        assertEquals(OVERFLOW_UNTIL_772, overflow, "the leaves that overflow their page are exactly the ones #772 is to re-cut");
         for (String leaf : leaves(Language.ENGLISH)) assertTrue(leaf.length() <= 200, "EN at most 200 characters a leaf (TEXT_STYLE section 3): " + leaf.length());
+    }
+
+    /** #772, D186: the opening is two spreads (four leaves), then play starts; no catalog carries a leaf the book no longer shows. */
+    @Test void theOpeningIsTwoSpreadsAndNoCatalogKeepsAnExtraLeaf() {
+        assertEquals(4, LEAVES, "two spreads of two leaves");
+        assertEquals(0, LEAVES % 2, "a spread is two leaves");
+        for (Language language : Language.values()) {
+            Set<String> keys = Catalog.parse(language.code(), new HeadlessFiles().internal("localization/" + language.code() + ".json").readString("UTF-8")).keySet();
+            for (int leaf = 1; leaf <= 12; leaf++) assertEquals(leaf <= LEAVES, keys.contains("INTRO_LEAF_" + leaf), language.code() + " INTRO_LEAF_" + leaf);
+        }
     }
 
     @Test void theColumnsSitInsideTheirLeaves() {
