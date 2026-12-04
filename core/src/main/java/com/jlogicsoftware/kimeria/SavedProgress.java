@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria;
 
 import com.badlogic.gdx.Preferences;
+import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 
 /** Level-only progress using the platform's Preferences backend. */
 public final class SavedProgress {
@@ -41,6 +42,7 @@ public final class SavedProgress {
         return nextLevel;
     }
 
+    /** Saves the next level and leaves the told spreads as they are ({@link #taleMask}). */
     public void save(int nextLevelIndex) {
         if (nextLevelIndex < 0 || nextLevelIndex >= levelCount) {
             throw new IllegalArgumentException("Invalid next level");
@@ -53,12 +55,38 @@ public final class SavedProgress {
         nextLevel = nextLevelIndex;
     }
 
+    /**
+     * The level save with the spreads of the tale the run has told (#775, D191): a bitmask over the {@link TaleSpreads} registry,
+     * written in one flush with the level so Continue shows exactly what the save knew.
+     */
+    public void save(int nextLevelIndex, int taleMask) {
+        if (nextLevelIndex < 0 || nextLevelIndex >= levelCount) {
+            throw new IllegalArgumentException("Invalid next level");
+        }
+        if (preferences != null) preferences.putInteger(Settings.KEY_TALE_UNLOCKED, taleMask & TaleSpreads.ALL_MASK);
+        save(nextLevelIndex);
+    }
+
+    /**
+     * The spreads the saved run has told. Unknown bits (a spread a later build knew) are dropped; an absent key (a save from before
+     * the reader existed) or a malformed value is the opening only, which every such run has been told.
+     */
+    public int taleMask() {
+        if (preferences == null || !preferences.contains(Settings.KEY_TALE_UNLOCKED)) return TaleSpreads.OPENING_MASK;
+        try {
+            return preferences.getInteger(Settings.KEY_TALE_UNLOCKED) & TaleSpreads.ALL_MASK;
+        } catch (ClassCastException | NumberFormatException ignored) {
+            return TaleSpreads.OPENING_MASK;
+        }
+    }
+
     /** New Game removes the old run; no new save exists until a level is completed. */
     public void clear() {
         if (preferences != null) {
             preferences.remove(Settings.KEY_NEXT_LEVEL);
             preferences.remove(Settings.KEY_LEVEL_ORDER);
             preferences.remove(Settings.KEY_FIRST_DEATH_TOLD);
+            preferences.remove(Settings.KEY_TALE_UNLOCKED);
             preferences.remove(Settings.KEY_WITCH_TALE_TOLD);
             preferences.remove(Settings.KEY_FIRE_TALE_TOLD);
             preferences.remove(Settings.KEY_FOREST_CHAPTER_TOLD);

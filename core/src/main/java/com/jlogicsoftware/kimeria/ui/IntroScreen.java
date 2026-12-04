@@ -60,7 +60,7 @@ public final class IntroScreen {
     public static final float ARMS_LIT_AT = ARMS_DARK_HOLD_SECONDS + LIGHT_FRAME_ENDS[LIGHT_FRAME_ENDS.length - 1];
     public static final float TEXT_START_AT = ARMS_LIT_AT + TEXT_BEAT_SECONDS;
 
-    private static final String CUE_ART = "images/HUD/touch/cue.png";
+    public static final String CUE_ART = "images/HUD/touch/cue.png";
     private final String text;
     private final IntroPages pages;
     private final BitmapFontCache[] blocks;
@@ -79,7 +79,7 @@ public final class IntroScreen {
     private final int lightParagraph, lightPage;
     private State state = State.FADE_IN;
     private Phase phase = Phase.REVEAL;
-    private int page;
+    private int page, reached;
     private float phaseTime, lock, cueTime;
     private float visibility;
     private float fadeOutStart;
@@ -260,6 +260,7 @@ public final class IntroScreen {
 
     private void startPage(int index) {
         page = index;
+        reached = Math.max(reached, index + 1);
         phaseTime = 0f;
         lock = INPUT_LOCK_SECONDS;
         phase = Phase.REVEAL;
@@ -322,11 +323,13 @@ public final class IntroScreen {
 
     /** The cue sprite, pulsing: the page is complete and waits for the button (no words, so no catalog string). */
     private void drawCue(Batch batch) {
-        float alpha = CUE_ALPHA_BASE + CUE_ALPHA_SWING * MathUtils.sin(cueTime * CUE_PULSE_SPEED);
-        batch.setColor(1f, 1f, 1f, alpha);
+        batch.setColor(1f, 1f, 1f, cueAlpha(cueTime));
         batch.draw(cue, cueCenterX - CUE_SIZE / 2f, CUE_TOP, CUE_SIZE, CUE_SIZE);
         batch.setColor(Color.WHITE);
     }
+
+    /** The pulse of a page cue {@code time} seconds after it appeared; the tale reader's arrows pulse the same way (#775). */
+    static float cueAlpha(float time) { return CUE_ALPHA_BASE + CUE_ALPHA_SWING * MathUtils.sin(time * CUE_PULSE_SPEED); }
 
     /** Horizontal centre of the page-turn cue: the same centre the text blocks use. */
     public float cueCenterX() { return cueCenterX; }
@@ -335,6 +338,11 @@ public final class IntroScreen {
     /** Index of the paragraph that lights the sun (see {@link #lightParagraph(IntroPages)}). */
     public int lightParagraph() { return lightParagraph; }
     public int pageIndex() { return page; }
+    /**
+     * How many pages have started so far: the highest started page plus one (zero while the story fades in). The opening's spreads
+     * unlock from it (#775): a page seen is told, one the player skipped past before it appeared is not.
+     */
+    public int reachedPages() { return reached; }
     public Phase phase() { return phase; }
     /** True while a press would do nothing because of the input lock. */
     public boolean locked() { return lock > 0f; }

@@ -1,0 +1,514 @@
+package com.jlogicsoftware.kimeria;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.backends.headless.HeadlessPreferences;
+import com.badlogic.gdx.controllers.Controller;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.input.GamepadInput;
+import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.ui.FontSizes;
+import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
+import com.jlogicsoftware.kimeria.ui.IntroScreen;
+import com.jlogicsoftware.kimeria.ui.KimeriaArms;
+import com.jlogicsoftware.kimeria.ui.Menu;
+import com.jlogicsoftware.kimeria.ui.Overlay;
+import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
+import com.jlogicsoftware.kimeria.ui.TaleReader;
+import com.jlogicsoftware.kimeria.ui.TaleSpreads;
+import com.jlogicsoftware.kimeria.ui.TouchControls;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * The tale so far (#775, D191) on the real KimeriaGame: the pause menu's item, the reader opened over the paused level and left
+ * again, what is told when (the opening, the save, New Game, Continue), and its input: fresh presses only, the skip button, the
+ * halves of the picture, the return from leaving (D164). A frame runs the updates in the order {@code render()} runs them.
+ */
+class KimeriaGameTaleTest {
+    /** forest-1: no tutorial tale opens on a run there. */
+    private static final int LEVEL = 1;
+    private static final int SETTLE_FRAMES = 60;
+    private static final float STEP = HeadlessLevelHarness.STEP;
+    /** One update longer than any fade, reveal or input lock of the story. */
+    private static final float LONG_ENOUGH = 30f;
+    /** The pause menu's rows, in order. */
+    private static final int RESUME_ROW = 0, RESTART_ROW = 1, TALE_ROW = 2, EXIT_ROW = 3;
+    private static final float LEFT_HALF_X = 100f, RIGHT_HALF_X = 500f, MIDDLE_Y = 200f;
+
+    @TempDir Path directory;
+    private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
+    private final Vector2 cursor = new Vector2();
+    private boolean touching, justTouched, padLeft, padRight, padConfirm, padBack, padStart;
+    private KimeriaGame game;
+    private Overlay overlay;
+    private Batch batch;
+    private HeadlessPreferences prefs;
+    private SavedProgress progress;
+
+    private Object get(String name) throws Exception { Field f = KimeriaGame.class.getDeclaredField(name); f.setAccessible(true); return f.get(game); }
+    private void set(String name, Object value) throws Exception { Field f = KimeriaGame.class.getDeclaredField(name); f.setAccessible(true); f.set(game, value); }
+    private Object call(String name, Class<?>[] types, Object... args) throws Exception {
+        Method m = KimeriaGame.class.getDeclaredMethod(name, types); m.setAccessible(true); return m.invoke(game, args);
+    }
+    private void call(String name) throws Exception { call(name, new Class<?>[0]); }
+    private Player player() throws Exception { return (Player) get("player"); }
+    private Menu pauseMenu() throws Exception { return (Menu) get("pauseMenu"); }
+    private String state() throws Exception { return String.valueOf(get("uiState")); }
+    private boolean running() throws Exception { return (boolean) get("gameStarted"); }
+    private int mask() throws Exception { return (int) get("taleMask"); }
+    private TaleReader tale() throws Exception { return (TaleReader) get("tale"); }
+
+    @BeforeEach void setUp() throws Exception {
+        harness.setUp();
+        Input scripted = Gdx.input;
+        Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (p, m, args) -> switch (m.getName()) {
+            case "getX" -> (int) cursor.x;
+            case "getY" -> (int) cursor.y;
+            case "justTouched" -> justTouched;
+            case "isTouched" -> touching && (args == null || (int) args[0] == 0);
+            default -> m.invoke(scripted, args);
+        });
+        harness.font = new MetricsFont(FontSizes.BUTTON);
+        game = new KimeriaGame();
+        Assets assets = harness.assets();
+        OrthographicCamera camera = new OrthographicCamera();
+        camera.setToOrtho(true, 640, 360);
+        PlayfieldViewport viewport = new PlayfieldViewport(640, 360, camera) {
+            @Override public Vector2 unproject(Vector2 v) { return v; }
+        };
+        overlay = new Overlay(assets, 640, 360, new KimeriaArms(assets));
+        set("assets", assets);
+        set("uiViewport", viewport);
+        set("touchControls", new TouchControls(assets, game, viewport, 640, 360, true)); // a touch device: the skip button exists
+        set("overlay", overlay);
+        set("healerView", new HealerDialogueView(assets));
+        set("arms", new KimeriaArms(assets));
+        set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class<?>[]{Music.class}, (p, m, args) -> null));
+        set("gamepad", new GamepadInput() {
+            @Override protected Controller controller() { return null; }
+            @Override public boolean menuLeft() { return padLeft; }
+            @Override public boolean menuRight() { return padRight; }
+            @Override public boolean confirm() { return padConfirm; }
+            @Override public boolean back() { return padBack; }
+            @Override public boolean pausePressed() { return padStart; }
+        });
+        set("playSounds", false);
+        prefs = new HeadlessPreferences(new FileHandle(directory.resolve("save.xml").toFile()));
+        progress = new SavedProgress(prefs, KimeriaGame.levelNames().size());
+        set("savedProgress", progress);
+        call("buildMenus");
+        batch = (Batch) Proxy.newProxyInstance(Batch.class.getClassLoader(), new Class<?>[]{Batch.class},
+            (p, m, args) -> {
+                if (m.getReturnType() == boolean.class) return false;
+                if (m.getReturnType() == int.class) return 0;
+                if (m.getReturnType() == float.class) return 0f;
+                return null;
+            });
+    }
+
+    @AfterEach void restore() { harness.restoreGlobals(); }
+
+    private void load(int levelIndex, boolean newRun) throws Exception {
+        Class<?> data = Class.forName(KimeriaGame.class.getName() + "$StartData");
+        Constructor<?> make = data.getDeclaredConstructor(int.class, int.class, boolean.class); make.setAccessible(true);
+        call("startGame", new Class<?>[]{data}, make.newInstance(levelIndex, 0, newRun));
+    }
+
+    private void finishLoading() throws Exception { call("loadLevel"); call("beginLevelPlay"); }
+
+    private void startPlaying() throws Exception {
+        load(LEVEL, false);
+        finishLoading();
+        frames(SETTLE_FRAMES);
+        assertEquals("PLAYING", state());
+    }
+
+    /** The updates of {@code render()}, in its order, then the overlay; the story is not drawn. */
+    private void frame() throws Exception {
+        Object atStart = get("uiState");
+        String start = atStart.toString();
+        if (start.equals("TALE")) call("updateTale", new Class<?>[]{float.class}, STEP);
+        if (start.equals("INTRO")) call("updateStory", new Class<?>[]{float.class}, STEP);
+        call("updatePlay", new Class<?>[]{float.class, atStart.getClass(), boolean.class}, STEP, atStart, start.equals("PLAYING") || start.equals("PAUSED"));
+        String now = state();
+        if (!now.equals("PLAYING") && !now.equals("INTRO")) {
+            overlay.beginFrame();
+            game.renderOverlay(batch, atStart.equals(get("uiState")));
+        } else set("justReturned", false);
+        harness.pressed.clear();
+        justTouched = padLeft = padRight = padConfirm = padBack = padStart = false;
+    }
+
+    private void frames(int count) throws Exception { for (int i = 0; i < count; i++) frame(); }
+
+    /** A key that goes down: held and just pressed for the frame it is read in. */
+    private void press(int key) throws Exception { harness.held.add(key); harness.pressed.add(key); frame(); }
+    private void release(int key) throws Exception { harness.held.remove(key); frame(); }
+    /** A whole tap: pressed in one frame, released the next. */
+    private void tap(int key) throws Exception { press(key); release(key); }
+
+    private void touchAt(float x, float y) throws Exception {
+        cursor.set(x, y);
+        touching = justTouched = true;
+        frame();
+        touching = false;
+        frame();
+    }
+
+    /** The pause menu opened over a running level with the opening's spreads told, the reader not yet open. */
+    private void pauseWithTale(int told) throws Exception {
+        startPlaying();
+        set("taleMask", told);
+        game.togglePause();
+        frame();
+        assertEquals("PAUSED", state());
+    }
+
+    /** Chooses the "Tale so far" row of the pause menu with a real Enter and lets the key go. */
+    private void openFromMenu() throws Exception {
+        pauseMenu().selected = TALE_ROW;
+        press(Input.Keys.ENTER);
+        harness.held.remove(Input.Keys.ENTER);
+        assertEquals("TALE", state());
+    }
+
+    // ---- the menu item ----
+
+    @Test void theItemIsHiddenUntilASpreadIsToldAndSitsBetweenRestartAndExit() throws Exception {
+        startPlaying();
+        Menu menu = pauseMenu();
+        assertEquals(0, mask());
+        assertEquals(3, menu.visibleCount(), "Resume, Restart Level, Exit to Menu");
+        assertFalse(menu.items.get(TALE_ROW).visible.getAsBoolean());
+        set("taleMask", TaleSpreads.OPENING_MASK);
+        assertEquals(4, menu.visibleCount());
+        assertEquals("Tale so far", menu.items.get(TALE_ROW).label.get());
+        assertEquals("Restart Level", menu.items.get(RESTART_ROW).label.get());
+        assertEquals("Exit to Menu", menu.items.get(EXIT_ROW).label.get());
+        set("taleMask", 0);
+        game.togglePause();
+        menu.selected = RESTART_ROW;
+        menu.moveSelection(1);
+        assertEquals(EXIT_ROW, menu.selected, "the keyboard skips a hidden row");
+    }
+
+    @Test void chooseTheItemReadLeaveAndTheGameIsStillPausedOnTheSameRow() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        float x = player().position.x, y = player().position.y;
+        openFromMenu();
+        assertNotNull(tale());
+        assertEquals(2, tale().spreadCount());
+        assertFalse(running(), "the level stays paused behind the reader");
+        frames(SETTLE_FRAMES);
+        assertEquals("TALE", state(), "nothing leaves by itself, and the held Enter that chose the row does nothing");
+        assertEquals(0, tale().spread(), "the press that chose the row does not turn a spread either");
+        assertEquals(x, player().position.x);
+        assertEquals(y, player().position.y, "not even gravity ran: the level is untouched");
+        press(Input.Keys.ESCAPE);
+        assertEquals("PAUSED", state(), "back to the pause menu, not into the level");
+        assertEquals(TALE_ROW, pauseMenu().selected, "the same item is selected");
+        assertFalse(running());
+        assertNull(tale(), "the blocks are let go");
+        harness.held.clear();
+        frames(SETTLE_FRAMES);
+        assertEquals("PAUSED", state(), "the Esc that left did not also resume");
+        pauseMenu().selected = RESUME_ROW;
+        tap(Input.Keys.ENTER);
+        assertEquals("PLAYING", state());
+        assertTrue(running());
+    }
+
+    @Test void restartAndExitStillWorkAfterVisitingTheReader() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        openFromMenu();
+        press(Input.Keys.ESCAPE);
+        harness.held.clear();
+        frame();
+        pauseMenu().selected = RESTART_ROW;
+        tap(Input.Keys.ENTER);
+        assertEquals("LOADING", state(), "Restart Level");
+        assertEquals(TaleSpreads.OPENING_MASK, mask(), "a restart does not forget what was told");
+        finishLoading();
+        frames(SETTLE_FRAMES);
+        game.togglePause();
+        frame();
+        openFromMenu();
+        press(Input.Keys.BACK);
+        harness.held.clear();
+        frame();
+        pauseMenu().selected = EXIT_ROW;
+        tap(Input.Keys.ENTER);
+        assertEquals("MAIN_MENU", state(), "Exit to Menu");
+        assertNull(tale());
+    }
+
+    @Test void theReaderShowsOnlyWhatWasToldAndAFirstSpreadAloneHasNowhereToGo() throws Exception {
+        pauseWithTale(0b10);
+        openFromMenu();
+        assertEquals(1, tale().spreadCount());
+        assertEquals(1, tale().registryIndex(0));
+        tap(Input.Keys.RIGHT);
+        tap(Input.Keys.LEFT);
+        assertEquals("TALE", state(), "neither turns the only spread into a way out");
+        assertEquals(0, tale().spread());
+    }
+
+    // ---- what is told, saved and restored ----
+
+    @Test void theOpeningTellsASpreadAsItsFirstLeafAppears() throws Exception {
+        set("taleMask", TaleSpreads.ALL_MASK);
+        call("newGame");
+        assertEquals(0, mask(), "New Game starts the tale over");
+        Method story = KimeriaGame.class.getDeclaredMethod("updateStory", float.class); story.setAccessible(true);
+        IntroScreen intro = (IntroScreen) get("intro");
+        story.invoke(game, 0.5f);
+        assertEquals(0, mask(), "nothing is told while the book fades in");
+        story.invoke(game, LONG_ENOUGH);
+        assertEquals(0b01, mask(), "the first spread, as its left leaf appears");
+        story.invoke(game, LONG_ENOUGH); story.invoke(game, LONG_ENOUGH); // the page is whole and its input lock has run out
+        harness.held.add(Input.Keys.K); harness.pressed.add(Input.Keys.K);
+        story.invoke(game, 0f);
+        assertEquals(1, intro.pageIndex(), "the right leaf of the first spread");
+        assertEquals(0b01, mask(), "still the first spread");
+        harness.held.clear(); harness.pressed.clear();
+        story.invoke(game, LONG_ENOUGH); story.invoke(game, LONG_ENOUGH);
+        harness.held.add(Input.Keys.K); harness.pressed.add(Input.Keys.K);
+        story.invoke(game, 0f);
+        harness.held.clear(); harness.pressed.clear();
+        assertEquals(0b01, mask(), "the spread is turning: the next one has not appeared");
+        story.invoke(game, LONG_ENOUGH);
+        assertEquals(TaleSpreads.OPENING_MASK, mask(), "the second spread as its left leaf appears");
+    }
+
+    @Test void skippingTheOpeningEarlyTellsOnlyWhatWasReached() throws Exception {
+        call("newGame");
+        Method story = KimeriaGame.class.getDeclaredMethod("updateStory", float.class); story.setAccessible(true);
+        story.invoke(game, LONG_ENOUGH);
+        assertEquals(0b01, mask());
+        harness.held.add(Input.Keys.ESCAPE); harness.pressed.add(Input.Keys.ESCAPE);
+        story.invoke(game, 0f);
+        assertEquals(IntroScreen.State.FADE_OUT, ((IntroScreen) get("intro")).state());
+        harness.held.clear(); harness.pressed.clear();
+        story.invoke(game, LONG_ENOUGH);
+        assertEquals("LOADING", state());
+        assertEquals(0b01, mask(), "the second spread was never shown, so it is never offered");
+    }
+
+    @Test void skippingTheOpeningBeforeItAppearsTellsNothing() throws Exception {
+        call("newGame");
+        Method story = KimeriaGame.class.getDeclaredMethod("updateStory", float.class); story.setAccessible(true);
+        story.invoke(game, 0.1f);
+        harness.held.add(Input.Keys.ESCAPE); harness.pressed.add(Input.Keys.ESCAPE);
+        story.invoke(game, 0f);
+        harness.held.clear(); harness.pressed.clear();
+        story.invoke(game, LONG_ENOUGH);
+        assertEquals("LOADING", state());
+        assertEquals(0, mask());
+        finishLoading();
+        frames(SETTLE_FRAMES);
+        game.togglePause();
+        frame();
+        assertFalse(pauseMenu().items.get(TALE_ROW).visible.getAsBoolean(), "no item with nothing to read");
+    }
+
+    @Test void continueShowsExactlyWhatTheSaveKnewNotWhatWasToldAfterIt() throws Exception {
+        progress.save(1, 0b01);
+        set("taleMask", TaleSpreads.OPENING_MASK); // told in memory after the last save
+        call("exitToMainMenu");
+        call("continueGame");
+        assertEquals(0b01, mask(), "the save's spreads only");
+        assertEquals("LOADING", state());
+    }
+
+    @Test void continueFromALegacySaveShowsTheOpening() throws Exception {
+        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1);
+        prefs.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
+        prefs.flush();
+        progress.reload();
+        set("taleMask", 0);
+        call("continueGame");
+        assertEquals(TaleSpreads.OPENING_MASK, mask());
+    }
+
+    @Test void newGameOverASaveClearsItsToldSpreadsAndTheEndingDoes() throws Exception {
+        progress.save(1, TaleSpreads.ALL_MASK);
+        assertTrue(progress.exists());
+        call("newGame");
+        assertEquals(0, mask());
+        assertFalse(progress.exists());
+        assertFalse(prefs.contains(Settings.KEY_TALE_UNLOCKED));
+        progress.save(1, TaleSpreads.ALL_MASK);
+        set("taleMask", TaleSpreads.ALL_MASK);
+        set("currentLevelIndex", KimeriaGame.levelNames().size() - 1);
+        game.loadNextLevel();
+        assertEquals("ENDING", state());
+        Method story = KimeriaGame.class.getDeclaredMethod("updateStory", float.class); story.setAccessible(true);
+        story.invoke(game, LONG_ENOUGH);
+        harness.held.add(Input.Keys.ESCAPE); harness.pressed.add(Input.Keys.ESCAPE);
+        story.invoke(game, 0f);
+        harness.held.clear(); harness.pressed.clear();
+        story.invoke(game, LONG_ENOUGH);
+        assertEquals("MAIN_MENU", state());
+        assertEquals(0, mask());
+        assertFalse(prefs.contains(Settings.KEY_TALE_UNLOCKED));
+    }
+
+    // ---- input ----
+
+    @Test void aButtonHeldWhenTheReaderOpensDoesNothingUntilItIsPressedAgain() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        pauseMenu().selected = TALE_ROW;
+        press(Input.Keys.ENTER); // the press that chose the row stays down
+        assertEquals("TALE", state());
+        frames(5);
+        assertEquals(0, tale().spread(), "held, not a new press");
+        release(Input.Keys.ENTER);
+        tap(Input.Keys.ENTER);
+        assertEquals(1, tale().spread(), "released, then pressed: a fresh press turns");
+    }
+
+    @Test void freshPressesTurnForwardAndBackAndNextAtTheEndDoesNotLeave() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        openFromMenu();
+        release(Input.Keys.ENTER);
+        tap(Input.Keys.RIGHT);
+        assertEquals(1, tale().spread());
+        tap(Input.Keys.RIGHT);
+        tap(Input.Keys.ENTER);
+        tap(Input.Keys.SPACE);
+        assertEquals(1, tale().spread(), "the last spread stays");
+        assertEquals("TALE", state(), "and next there never leaves");
+        tap(Input.Keys.LEFT);
+        assertEquals(0, tale().spread());
+        tap(Input.Keys.LEFT);
+        assertEquals(0, tale().spread());
+        tap(Input.Keys.SPACE);
+        assertEquals(1, tale().spread(), "Space and Enter go forward too");
+        padLeft = true; frame();
+        assertEquals(0, tale().spread(), "the pad's left");
+        padRight = true; frame();
+        assertEquals(1, tale().spread(), "the pad's right");
+        padLeft = true; frame();
+        padConfirm = true; frame();
+        assertEquals(1, tale().spread(), "the pad's confirm");
+        assertEquals("TALE", state());
+    }
+
+    @Test void theHalvesOfThePictureTurnTheSpread() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        openFromMenu();
+        harness.held.clear();
+        frame();
+        touchAt(RIGHT_HALF_X, MIDDLE_Y);
+        assertEquals(1, tale().spread(), "a tap on the right half goes on");
+        touchAt(RIGHT_HALF_X, MIDDLE_Y);
+        assertEquals(1, tale().spread(), "and stops at the last");
+        touchAt(LEFT_HALF_X, MIDDLE_Y);
+        assertEquals(0, tale().spread(), "a tap on the left half goes back");
+        touchAt(LEFT_HALF_X, MIDDLE_Y);
+        assertEquals(0, tale().spread());
+        assertEquals("TALE", state());
+    }
+
+    /** Opens the reader on the opening's spreads with every key up, then lets one way of leaving act. */
+    private void leaveBy(Runnable how) throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        openFromMenu();
+        harness.held.clear();
+        frame();
+        how.run();
+        assertEquals("PAUSED", state());
+        assertEquals(TALE_ROW, pauseMenu().selected);
+        assertFalse(running());
+        harness.held.clear();
+        frames(SETTLE_FRAMES);
+        assertEquals("PAUSED", state(), "one press leaves once and does not also resume");
+    }
+
+    private Runnable key(int key) { return () -> { try { press(key); } catch (Exception e) { throw new IllegalStateException(e); } }; }
+
+    @Test void escapeLeaves() throws Exception { leaveBy(key(Input.Keys.ESCAPE)); }
+    @Test void androidBackLeaves() throws Exception { leaveBy(key(Input.Keys.BACK)); }
+    @Test void thePadsBackLeaves() throws Exception { leaveBy(() -> { padBack = true; try { frame(); } catch (Exception e) { throw new IllegalStateException(e); } }); }
+    @Test void thePadsStartLeaves() throws Exception { leaveBy(() -> { padStart = true; try { frame(); } catch (Exception e) { throw new IllegalStateException(e); } }); }
+
+    @Test void theSkipButtonLeavesAndTheSameTapNeverAlsoTurnsASpread() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        openFromMenu();
+        harness.held.clear();
+        frame();
+        TaleReader reader = tale();
+        touchAt(TouchControls.SKIP_X, TouchControls.SKIP_Y); // inside the right half of the picture too
+        assertEquals("PAUSED", state());
+        assertEquals(0, reader.spread(), "leaving, not turning");
+        assertEquals(TALE_ROW, pauseMenu().selected);
+    }
+
+    @Test void thePressThatBringsThePlayerBackNeitherTurnsNorLeavesAndNothingAnswersWhileAway() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        openFromMenu();
+        harness.held.clear();
+        frame();
+        game.pause();
+        assertEquals("TALE", state(), "the reader is a plain screen: leaving the window keeps it open");
+        assertFalse(running());
+        frame();
+        for (int key : new int[]{Input.Keys.RIGHT, Input.Keys.ESCAPE}) {
+            press(key);
+            release(key);
+            assertEquals("TALE", state(), "while away " + Input.Keys.toString(key));
+            assertEquals(0, tale().spread());
+        }
+        padRight = true; frame();
+        padBack = true; frame();
+        assertEquals("TALE", state());
+        assertEquals(0, tale().spread(), "a pad read in the background answers nothing");
+        game.resume();
+        press(Input.Keys.RIGHT); // the return frame
+        assertEquals("TALE", state());
+        assertEquals(0, tale().spread(), "the press that brought the player back turns nothing");
+        release(Input.Keys.RIGHT);
+        game.pause();
+        game.resume();
+        press(Input.Keys.ESCAPE);
+        assertEquals("TALE", state(), "nor leaves");
+        release(Input.Keys.ESCAPE);
+        tap(Input.Keys.RIGHT);
+        assertEquals(1, tale().spread(), "the next press is an ordinary one");
+        tap(Input.Keys.ESCAPE);
+        assertEquals("PAUSED", state());
+    }
+
+    @Test void nothingInTheReaderReachesTheLevelAndLeavingTheWindowThereBreaksNothing() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        openFromMenu();
+        harness.held.clear();
+        float x = player().position.x, y = player().position.y;
+        for (int key : new int[]{Input.Keys.SPACE, Input.Keys.J, Input.Keys.K, Input.Keys.D, Input.Keys.UP, Input.Keys.DOWN}) tap(key);
+        padConfirm = true; frame();
+        assertEquals("TALE", state());
+        assertEquals(x, player().position.x);
+        assertEquals(y, player().position.y);
+        assertFalse(player().isSwinging());
+        assertDoesNotThrow(() -> { game.pause(); frames(SETTLE_FRAMES); game.resume(); frames(SETTLE_FRAMES); game.pause(); game.pause(); game.resume(); frame(); });
+        assertEquals("TALE", state(), "a reader open when the player leaves is open when they come back");
+        assertFalse(running());
+    }
+}

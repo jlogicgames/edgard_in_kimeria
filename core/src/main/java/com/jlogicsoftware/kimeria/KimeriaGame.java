@@ -44,6 +44,8 @@ import com.jlogicsoftware.kimeria.localization.Localization;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.ui.Hud;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
+import com.jlogicsoftware.kimeria.ui.TaleReader;
+import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import com.jlogicsoftware.kimeria.ui.TouchGlyph;
@@ -77,7 +79,7 @@ import java.util.Set;
  * flipping signs throughout.
  */
 public class KimeriaGame extends ApplicationAdapter implements GameContext {
-    private enum UiState {WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, INTRO, ENDING, ABOUT, OPTIONS, CONTROLS, ASSIST, LOADING, PLAYING, HEALER, PAUSED}
+    private enum UiState {WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, INTRO, ENDING, ABOUT, OPTIONS, CONTROLS, ASSIST, LOADING, PLAYING, HEALER, PAUSED, TALE}
 
     private static final float LOGICAL_W = 640f, LOGICAL_H = 360f;
     /** Controls screen (D135): title, then {@link ControlsView} from y 52 to 228, then the two buttons. */
@@ -273,6 +275,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final IntroInput dialogueInput = new IntroInput();
     private boolean pausedHealer;
     private IntroScreen intro;
+    /**
+     * The tale so far (#775, D191): the spreads of {@link TaleSpreads} this run has been told, a bitmask. The opening adds its spreads
+     * as their leaves appear ({@link #updateStory}); the level save writes it, Continue loads what the save knew, New Game and the
+     * ending clear it. {@link #tale} is the pause menu's reader while {@link UiState#TALE} shows.
+     */
+    private int taleMask;
+    private TaleReader tale;
     /** The Kimeria arms whose sun lights up on the ending page (#416, D95) and that mark the selected menu button (#415); cut once at load. */
     private KimeriaArms arms;
     private final IntroInput introInput = new IntroInput();
@@ -454,6 +463,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         pauseMenu = new Menu(() -> Msg.PAUSE_MENU.t(language), null, List.of(
             new MenuItem(() -> Msg.RESUME.t(language), this::resumeGame),
             new MenuItem(() -> Msg.RESTART_LEVEL.t(language), this::restartLevel),
+            new MenuItem(() -> Msg.TALE_SO_FAR.t(language), this::openTale, () -> taleMask != 0),
             new MenuItem(() -> Msg.EXIT_TO_MENU.t(language), this::exitToMainMenu)
         ), this::resumeGame);
     }
@@ -544,6 +554,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     private void resumeGame() {
+        if (pauseMenu != null) pauseMenu.selected = 0; // the next pause opens on Resume, even after a visit to the reader
         if (player != null) player.resetJumpInput();
         if (pausedHealer) {
             pausedHealer = false;
@@ -583,6 +594,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         healer = null;
         tutorialIntroPending = tutorialOutroShown = chapterSeam = false;
         pausedHealer = false;
+        tale = null;
         artifacts.clear();
         rangedStock.reset();
         roomFade.cancel();
@@ -603,7 +615,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     private void continueGame() {
-        if (savedProgress.exists()) startGame(new StartData(savedProgress.nextLevelIndex(), 0, false));
+        if (!savedProgress.exists()) return;
+        taleMask = savedProgress.taleMask(); // exactly what the save knew: spreads told after the last save are not carried over
+        startGame(new StartData(savedProgress.nextLevelIndex(), 0, false));
     }
 
     private void requestNewGame() {
@@ -617,6 +631,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     private void newGame() {
         savedProgress.clear();
+        taleMask = 0; // the opening tells it again, spread by spread
         startStory(IntroScreen.openBook(introLeaves(), overlay, assets, LOGICAL_W, instantText()), UiState.INTRO);
     }
 
@@ -627,9 +642,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         startStory(IntroScreen.open(message.t(language), overlay, assets, LOGICAL_W, instantText(), state == UiState.ENDING ? arms : null), state);
     }
 
-    /** The four leaves of the opening on its book, two spreads (#772, D186; twelve before it: #535, #536, #615, D133), in the player's language. */
+    /** The leaves of the opening on its book, two spreads (#772, D186; twelve before it: #535, #536, #615, D133), in the player's language: the first spreads of {@link TaleSpreads}. */
     private String[] introLeaves() {
-        return new String[] {Msg.INTRO_LEAF_1.t(language), Msg.INTRO_LEAF_2.t(language), Msg.INTRO_LEAF_3.t(language), Msg.INTRO_LEAF_4.t(language)};
+        return TaleSpreads.openingLeaves(language);
     }
 
     private void startStory(IntroScreen screen, UiState state) {
@@ -654,17 +669,58 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         // Let the menu track fade to silence before starting the story's envelope.
         if (musicVolume <= 0f || intro.state() == IntroScreen.State.FADE_OUT) intro.update(dt);
+        if (uiState == UiState.INTRO) taleMask |= TaleSpreads.openingMask(intro.reachedPages()); // a spread is told once its first leaf has appeared (#775)
         updateIntroMusic();
         if (intro.done()) {
             intro = null;
             if (uiState == UiState.ENDING) {
                 savedProgress.clear();
+                taleMask = 0;
                 backToMainMenu();
             } else if (chapterSeam) { // the spread read or skipped: the next level was waiting behind it (#776)
                 chapterSeam = false;
                 startLoadingLevel();
             } else startGame(StartData.newGame());
         }
+    }
+
+    /**
+     * The pause menu's "Tale so far" (#775, D191): the book of the spreads this run has been told, over black. The level stays as it
+     * was and the game stays paused; leaving comes back to the pause menu on the same row.
+     */
+    private void openTale() {
+        tale = TaleReader.open(taleMask, language, overlay, assets, instantText());
+        introInput.reset(Gdx.input); // the press that chose the row neither turns a spread nor leaves
+        uiState = UiState.TALE;
+    }
+
+    /** One frame of the reader: fresh presses only, as the story screens read them (D77, D164). */
+    private void updateTale(float dt) {
+        introInput.skipPressed(Gdx.input);
+        touchControls.updateSkip(); // a tap on the skip button leaves; it never also turns a spread
+        // Nothing answers while the player is away or on the frame that brought them back (D164): a pad is read in the background on desktop.
+        if (!justReturned && !away) {
+            if (touchControls.skipPressed() || introInput.keyPressed(Input.Keys.ESCAPE) || introInput.keyPressed(Input.Keys.BACK) || gamepad.back() || gamepad.pausePressed()) {
+                leaveTale();
+                return;
+            }
+            boolean previous = introInput.keyPressed(Input.Keys.LEFT) || gamepad.menuLeft();
+            boolean next = introInput.keyPressed(Input.Keys.RIGHT) || introInput.keyPressed(Input.Keys.ENTER) || introInput.keyPressed(Input.Keys.SPACE)
+                || gamepad.menuRight() || gamepad.confirm();
+            if (introInput.touchPressed()) { // the left half of the picture turns back, the right half on; the strip under it does nothing
+                Vector2 tap = mouseLogical();
+                if (tap.y >= 0f && tap.y <= LOGICAL_H) { if (tap.x < LOGICAL_W / 2f) previous = true; else next = true; }
+            }
+            if (previous) tale.previous();
+            else if (next) tale.next();
+        }
+        tale.update(dt);
+    }
+
+    private void leaveTale() {
+        tale = null;
+        overlay.restPointer(mouseLogical()); // a click used in the reader must not move the pause menu's row on return
+        uiState = UiState.PAUSED; // the pause menu is as it was: the row stays on "Tale so far", the level untouched
     }
 
     /** Builds the player and level from {@code data}, behind the loading screen. */
@@ -964,6 +1020,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
 
         if (storyScreenActive() && uiState == stateAtFrameStart) updateStory(dt);
+        if (uiState == UiState.TALE && stateAtFrameStart == UiState.TALE) updateTale(dt);
 
         if (uiState == UiState.HEALER && stateAtFrameStart == UiState.HEALER) updateHealer(dt);
 
@@ -973,8 +1030,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // behind them, matching the Rust version, not a live view of the
         // level loading behind the scenes.
         boolean levelVisible = uiState == UiState.PLAYING || (uiState == UiState.PAUSED && !pausedHealer);
-        boolean menuBackdropActive = !levelVisible && !storyScreenActive() && uiState != UiState.HEALER
-            && !(uiState == UiState.PAUSED && pausedHealer);
+        boolean menuBackdropActive = menuBackdropActive(levelVisible);
         // Stay silent until the start screen has been dismissed: the click that dismisses it is
         // what lets the browser start the music. Loading is the start of a run, so fade it out.
         boolean musicWanted = menuBackdropActive && uiState != UiState.WEB_START && uiState != UiState.LOADING;
@@ -983,8 +1039,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
         // A victory exit can open dialogue inside Level.update on this frame.
         levelVisible = uiState == UiState.PLAYING || (uiState == UiState.PAUSED && !pausedHealer);
-        menuBackdropActive = !levelVisible && !storyScreenActive() && uiState != UiState.HEALER
-            && !(uiState == UiState.PAUSED && pausedHealer);
+        menuBackdropActive = menuBackdropActive(levelVisible);
         menuBackdrop.update(dt);
         updateMenuMusic(dt, musicWanted);
         handleDevHotkeys();
@@ -992,8 +1047,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // Development hotkeys can replace the player and clear the level here.
         // Re-evaluate presentation ownership before rendering this same frame.
         levelVisible = uiState == UiState.PLAYING || (uiState == UiState.PAUSED && !pausedHealer);
-        menuBackdropActive = !levelVisible && !storyScreenActive() && uiState != UiState.HEALER
-            && !(uiState == UiState.PAUSED && pausedHealer);
+        menuBackdropActive = menuBackdropActive(levelVisible);
 
         float shakeX = 0, shakeY = 0;
         if (level != null) {
@@ -1006,7 +1060,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
         // The menu backdrop is a dark scene so the fog and fireflies stand out; gameplay shows the level's background (D92).
         float[] clear;
-        if (storyScreenActive() || uiState == UiState.HEALER || pausedHealer) {
+        if (storyScreenActive() || uiState == UiState.TALE || uiState == UiState.HEALER || pausedHealer) {
             clear = BLACK_CLEAR;
         } else if (menuBackdropActive) {
             clear = BACKDROP_CLEAR;
@@ -1044,7 +1098,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // HUD + overlays draw in fixed logical screen space (not affected by world camera).
         batch.setProjectionMatrix(screenCamera.combined);
         batch.begin();
-        String fpsText = debugMode && !roomFade.active() && !storyScreenActive()
+        String fpsText = debugMode && !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE
             && uiState != UiState.HEALER && !pausedHealer ? fpsLabel.text(Gdx.graphics.getFramesPerSecond()) : "";
         if (levelVisible) {
             hud.render(batch, level != null ? level.boss() : null,
@@ -1066,7 +1120,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         overlay.flushText(batch);
         // The healer panel is opaque, so its pause button is drawn on top of it (the world HUD draws its own).
         if (uiState == UiState.HEALER) touchControls.renderPauseButton(batch);
-        if (storyScreenActive()) touchControls.renderSkipButton(batch);
+        if (storyScreenActive() || uiState == UiState.TALE) touchControls.renderSkipButton(batch);
         // Overlay text is queued in a Y-up pass; the fade must cover it after that pass.
         if (storyScreenActive()) overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, intro.alpha());
         batch.end();
@@ -1137,6 +1191,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 }
             }
         }
+    }
+
+    /** The fog and fireflies show behind the menus only: never over a level, a story, a conversation or the reader of the tale. */
+    private boolean menuBackdropActive(boolean levelVisible) {
+        return !levelVisible && !storyScreenActive() && uiState != UiState.HEALER && uiState != UiState.TALE
+            && !(uiState == UiState.PAUSED && pausedHealer);
     }
 
     /** Render only: the paused background must not poll input or advance its text. */
@@ -1361,6 +1421,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             intro.render(batch, overlay);
             return;
         }
+        if (uiState == UiState.TALE) {
+            tale.render(batch, overlay);
+            return;
+        }
         Vector2 mouse = mouseLogical();
         boolean clicked = Gdx.input.justTouched();
         // Only up/down (and Tab/Shift+Tab) move through these vertical button
@@ -1404,7 +1468,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             case CONTROLS -> controlsMenu;
             case ASSIST -> assistMenu;
             case PAUSED -> pauseMenu;
-            case INTRO, ENDING, LOADING, PLAYING, HEALER -> null;
+            case INTRO, ENDING, LOADING, PLAYING, HEALER, TALE -> null;
         };
         if (uiState == UiState.LOADING) {
             overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, MENU_TINT_ALPHA);
@@ -1686,7 +1750,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         String finished = LEVEL_NAMES.get(currentLevelIndex);
         currentLevelIndex++;
-        savedProgress.save(currentLevelIndex);
+        savedProgress.save(currentLevelIndex, taleMask);
         // The outgoing hero may still be in the protected boss exit or checkpoint animation.
         player = new Player(assets, this, 0, 0);
         if (FOREST_CHAPTER_SEAM.equals(finished) && !forestChapterTold) {

@@ -4,6 +4,7 @@ import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -135,6 +136,83 @@ class SavedProgressTest {
         assertEquals("forest-2", levels.get(progress.nextLevelIndex()));
         prefs.putInteger(Settings.KEY_NEXT_LEVEL, 0);
         assertEquals("forest-1", levels.get(new SavedProgress(prefs, levels.size()).nextLevelIndex()));
+    }
+
+    // ---- the tale so far (#775, D191): the told spreads travel with the level save ----
+
+    @Test
+    void theToldSpreadsAreSavedWithTheLevelRestoredAndClearedByNewGame() {
+        SavedProgress progress = new SavedProgress(preferences(), 3);
+        progress.save(1, TaleSpreads.OPENING_MASK);
+        SavedProgress relaunched = new SavedProgress(preferences(), 3);
+        assertEquals(1, relaunched.nextLevelIndex());
+        assertEquals(TaleSpreads.OPENING_MASK, relaunched.taleMask());
+        progress.save(2, 0b1);
+        assertEquals(0b1, new SavedProgress(preferences(), 3).taleMask(), "the next save replaces the mask");
+        progress.clear();
+        assertFalse(preferences().contains(Settings.KEY_TALE_UNLOCKED), "New Game and the ending clear it with the run");
+        assertFalse(preferences().contains(Settings.KEY_NEXT_LEVEL));
+    }
+
+    @Test
+    void aLegacySaveWithoutTheKeyShowsTheOpeningOnly() {
+        Preferences prefs = preferences();
+        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1);
+        prefs.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
+        prefs.flush();
+        assertEquals(TaleSpreads.OPENING_MASK, new SavedProgress(prefs, 3).taleMask());
+        assertEquals(TaleSpreads.OPENING_MASK, new SavedProgress(null, 3).taleMask(), "no backend at all");
+    }
+
+    @Test
+    void aMalformedValueFallsBackToTheOpeningAndUnknownHighBitsAreDropped() {
+        Preferences prefs = preferences();
+        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1);
+        prefs.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
+        prefs.putString(Settings.KEY_TALE_UNLOCKED, "broken");
+        assertEquals(TaleSpreads.OPENING_MASK, new SavedProgress(prefs, 3).taleMask());
+        prefs.putBoolean(Settings.KEY_TALE_UNLOCKED, true);
+        assertEquals(TaleSpreads.OPENING_MASK, new SavedProgress(prefs, 3).taleMask(), "a boolean is not a mask");
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, -1);
+        assertEquals(TaleSpreads.ALL_MASK, new SavedProgress(prefs, 3).taleMask(), "every bit set keeps only the spreads there are");
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 0b1 | (1 << 20));
+        assertEquals(0b1, new SavedProgress(prefs, 3).taleMask(), "a bit of a later build's spread is dropped");
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 0);
+        assertEquals(0, new SavedProgress(prefs, 3).taleMask(), "a stored empty mask is empty, not the opening");
+    }
+
+    @Test
+    void theLevelOnlySaveLeavesTheToldSpreadsAlone() {
+        Preferences prefs = preferences();
+        SavedProgress progress = new SavedProgress(prefs, 3);
+        progress.save(1);
+        assertFalse(prefs.contains(Settings.KEY_TALE_UNLOCKED), "save(int) never writes the key");
+        progress.save(1, 0b10);
+        progress.save(2);
+        assertEquals(0b10, new SavedProgress(preferences(), 3).taleMask(), "and never changes it");
+        assertThrows(IllegalArgumentException.class, () -> progress.save(3, 0b1));
+        assertEquals(0b10, new SavedProgress(preferences(), 3).taleMask(), "a refused save writes nothing");
+    }
+
+    @Test
+    void levelCompletionWritesTheTaleMaskOfTheRun() throws Exception {
+        SavedProgress progress = new SavedProgress(preferences(), 2);
+        KimeriaGame game = new KimeriaGame();
+        Field assets = KimeriaGame.class.getDeclaredField("assets");
+        assets.setAccessible(true);
+        assets.set(game, new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
+        });
+        Field save = KimeriaGame.class.getDeclaredField("savedProgress");
+        save.setAccessible(true);
+        save.set(game, progress);
+        Field mask = KimeriaGame.class.getDeclaredField("taleMask");
+        mask.setAccessible(true);
+        mask.setInt(game, 0b1);
+        game.loadNextLevel();
+        SavedProgress after = new SavedProgress(preferences(), 2);
+        assertEquals(1, after.nextLevelIndex());
+        assertEquals(0b1, after.taleMask(), "exactly the spreads told when the level was completed");
     }
 
     /** #776: the book's chapter spread at the forest seam is saved like the tales: absent counts as told, written at once, cleared by New Game. */

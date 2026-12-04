@@ -29,6 +29,11 @@ public final class Settings {
      */
     public static final String KEY_FIRST_DEATH_TOLD = "first-death-told";
     /**
+     * The spreads of the tale the run has told, a bitmask over the {@code ui.TaleSpreads} registry (#775, D191), written with the level
+     * save. Absent (a save from before the reader existed) means the opening only.
+     */
+    public static final String KEY_TALE_UNLOCKED = "tale-unlocked";
+    /**
      * Whether the healer's witch and fire tales (#773), told on entering rooms of forest-1, were shown in the current run: false
      * is written when a New Game starts and true when the piece opens. Absent (a save from before the tales) counts as told.
      */

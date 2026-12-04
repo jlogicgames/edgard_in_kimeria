@@ -70,6 +70,7 @@ the render loop.
 
 | Keys | Meaning to preserve |
 | --- | --- |
+| `TALE_SO_FAR` | The pause menu's item that opens the book of the spreads the run has been told (#775, [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)). A Label of three words at most with the glossary's tale word ("Tale so far", "Казка дотепер", "Dotychczasowa opowieść", "Bisherige Geschichte", "Казка дагэтуль"); it must fit the pause button in every language (`LocalizationLayoutTest`). The reader has no other string. |
 | `CONTINUE` / `RESUME` | Load the saved level / unpause the current game. Keep the distinction. |
 | `NEW_GAME_CONFIRMATION` | Starting over replaces the saved run; Cancel preserves it. |
 | `HEALER`, `HEALER_*` | The healer is an old man, the recurring narrator/guide. Preserve the agreed story; do not introduce quests or places. |

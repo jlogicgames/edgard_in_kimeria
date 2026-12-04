@@ -613,11 +613,13 @@ timer. It supersedes the intermediate 40 seconds; preserve historical measuremen
 with their original conditions. First learning has a separate roughly 60-second
 hypothesis, including observation and attempts.
 
+**The pause menu ([D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)):** Resume, Restart Level, Tale so far, Exit to Menu. "Tale so far" appears once the player has been told a spread of the book and opens it again over black, one spread at a time (Left and Right, the pad's sides, a tap on the left or right half; Esc, Back, Start or the skip button leaves). Leaving returns to the pause menu on the same row, with the level paused as it was. It shows only what the run has been told, so it never gives away a later part of the story.
+
 Current persistence is documented in
 [D8](DECISIONS.md#d8-main-menu-has-continue-and-new-game) and
 [DEVELOPMENT.md](DEVELOPMENT.md#game-state-progress-and-saves).
 It does not save inventory or elixir. Besides the level, it saves three narrative flags: whether this
-run's healer has said the first-death line (D81) and the witch and fire pieces (D188). Stage → level → room hierarchy alone does
+run's healer has said the first-death line (D81) and the witch and fire pieces (D188), and which spreads of the tale the run has been told (the bitmask behind "Tale so far", [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)). Stage → level → room hierarchy alone does
 not require mid-level saves or saving only at stage boundaries.
 
 **Open for the campaign:** persistent tablet progress and how Continue restores

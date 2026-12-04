@@ -407,6 +407,7 @@ state would repeat them after Continue. They are saved like the first-death line
 (the `Settings` keys `witch-tale-told` and `fire-tale-told`), New Game writes them false, a save without
 the key counts as told (legacy saves), so `SavedProgress` gains two flags. The fairy piece stays run state (Continue never lands in
 `forest-0`); Restart Level replays rooms but never repeats a piece already told.
+**Told pieces and the reader ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775), [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)):** the pause menu's "Tale so far" shows again every spread of the book the run has been told. The healer's pieces of [#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773) (D188) are dialogue screens and are not registered in the reader (`ui/TaleSpreads`) when this was built; whether a told piece becomes a short page there is open and tracked in [#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775) (its reader box). The healer's dialogue screen itself is unchanged, and the reader is never opened from a conversation: it opens from the pause menu, also while a conversation is paused behind it.
 
 ## First-death line (#341, D81, D188)
 

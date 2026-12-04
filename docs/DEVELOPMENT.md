@@ -426,7 +426,8 @@ parts that shape the code:
   producing a `StartData`: `New Game` uses `StartData.newGame()`, `Continue` uses the saved one.
 - **Saved progress** lives in the same libGDX `Preferences` file as settings
   (`Settings.PREFS_NAME`), under `Settings.KEY_NEXT_LEVEL`, managed by `SavedProgress`: the next level index and nothing else
-  (coins are temporary, see D8). The save is written automatically when a level is completed (no manual save), never mid-level
+  (coins are temporary, see D8), plus the told spreads of the tale as a bitmask over `ui.TaleSpreads` under `Settings.KEY_TALE_UNLOCKED`
+  (#775, D191; written in the same flush by `save(index, taleMask)`, cleared with the run, a legacy save shows the opening). The save is written automatically when a level is completed (no manual save), never mid-level
   (the last level shows the ending; completing its scroll deletes the run save), and read once when the main menu is built or shown. "A save exists" is a single predicate that the main
   menu uses to decide whether to show `Continue`.
 - **The main menu hides `Continue` until a save exists.** `MenuItem` has an optional visibility predicate

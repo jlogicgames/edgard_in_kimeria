@@ -53,13 +53,13 @@ class KimeriaGamePauseOnLeaveTest {
     /** One update longer than any fade, reveal or input lock of the dialogue and story screens. */
     private static final float LONG_ENOUGH = 30f;
     /** The pause menu's rows, in order. */
-    private static final int RESUME_ROW = 0, RESTART_ROW = 1, EXIT_ROW = 2;
+    private static final int RESUME_ROW = 0, RESTART_ROW = 1, EXIT_ROW = 3;
 
     /** What each screen becomes when the player leaves. Every UiState must be listed: a new one needs a decision. */
     private static final Map<String, String> AFTER_LEAVING = new LinkedHashMap<>();
     static {
         for (String unchanged : new String[]{"WEB_START", "MAIN_MENU", "CONFIRM_NEW_GAME", "INTRO", "ENDING", "ABOUT", "OPTIONS",
-            "CONTROLS", "ASSIST", "LOADING", "HEALER", "PAUSED"}) AFTER_LEAVING.put(unchanged, unchanged);
+            "CONTROLS", "ASSIST", "LOADING", "HEALER", "PAUSED", "TALE"}) AFTER_LEAVING.put(unchanged, unchanged);
         AFTER_LEAVING.put("PLAYING", "PAUSED");
     }
 
