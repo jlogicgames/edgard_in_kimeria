@@ -151,6 +151,7 @@ downloaded and checked on a real Pixel 3a XL (Android 12). Not yet checked: Andr
 (API 26), a tablet or other large screen, split screen, a physical
 gamepad and a lost graphics context on a device (sound was heard on a debug build on the Pixel 3a XL, 2026-12-01)
 ([#765](https://github.com/jlogicgames/edgard_in_kimeria/issues/765)).
+A third outside player on the app (2026-12-04, [PLAYTEST_3.md](PLAYTEST_3.md)) could not read the text; the font is replaced in [#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771). F-Droid as an extra channel, starting with the choice of a licence, is [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774).
 
 #### Releasing the Android app
 

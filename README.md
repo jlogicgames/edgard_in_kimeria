@@ -95,3 +95,10 @@ See the [documentation index](docs/README.md) for the
 [full controls and gameplay rules](docs/GAMEPLAY.md),
 [build instructions and technical details](docs/DEVELOPMENT.md),
 [story](docs/STORY.md), [original DOS references](docs/ORIGINAL_DOS.md) and [pre-release checklist](docs/PRE_RELEASE_TODO.md).
+
+## Licence
+
+The source code of this repository is licensed under the **Apache License 2.0** (see [`LICENSE`](LICENSE)). The licence covers the source code and the author's own original works. It
+does **not** cover third-party material, which stays under its creators' terms and is not licensed by this repository; see
+[Licence scope in THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#licence-scope) for what is excluded. The licence of the author's own
+art, music and sound is not stated yet ([#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774)).
