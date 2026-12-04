@@ -271,7 +271,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private Music introMusic;
     private boolean introMusicPlaying;
 
-    /** The exit fanfare (3 s, once per checkpoint): a third music track, read through the Music switch like the other two. */
+    /** The exit fanfare (3 s, once per checkpoint): a one-shot cue played as a streamed track, read through the Sound switch (D189, #793). */
     private Music fanfareMusic;
     private Music menuMusic;
     private float musicVolume = 0f;
@@ -485,20 +485,25 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void toggleSound() {
         playSounds = !playSounds;
         settings.set(Settings.SOUND, playSounds);
-        if (!playSounds) while (!loops.isEmpty()) stopSound(loops.keySet().iterator().next());
+        if (!playSounds) {
+            while (!loops.isEmpty()) stopSound(loops.keySet().iterator().next());
+            fanfareMusic.stop(); // a fanfare in the air ends at once, as the loops do
+        }
     }
 
     /** Switches the music and remembers the choice (#494); the next {@link #updateMenuMusic} stops or starts the track. */
     private void toggleMusic() {
         playMusic = !playMusic;
         settings.set(Settings.MUSIC, playMusic);
-        if (!playMusic) fanfareMusic.stop(); // a fanfare in the air ends at once, as the other tracks do
     }
 
-    /** The exit fanfare (the checkpoint's raised-sword salute): music, so it plays only while the Music switch is on. */
+    /**
+     * The exit fanfare (the checkpoint's raised-sword salute): a one-shot cue of the event like the voice effect it replaced, so
+     * it plays while the Sound switch is on and Music does not govern it (D189, #793).
+     */
     @Override
     public void playFanfare() {
-        if (!playMusic) return;
+        if (!playSounds) return;
         fanfareMusic.stop();
         fanfareMusic.setVolume(soundVolume);
         fanfareMusic.play();
