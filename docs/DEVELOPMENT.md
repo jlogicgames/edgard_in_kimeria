@@ -260,7 +260,8 @@ here with its issue; when an issue closes, the same change removes the line here
 - **Third-party assets:** `main_menu.mp3` is the one sound still from the Flame/Rust versions, and every other third-party visual
   is to be replaced with original art ([#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189), see "Original synthesized sound effects").
 - **Tablet fragments:** the F3 ripple stays reserved for the tablet-fragment pickup ([#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136), see Deviations).
-- **`packageDesktop` Gradle deprecation** from `org.beryx.runtime` needs a plugin fix upstream ([#267](https://github.com/jlogicgames/edgard_in_kimeria/issues/267)).
+- **`packageDesktop` Gradle deprecation** from `org.beryx.runtime`: no fixed release exists; it blocks the move to Gradle 10 until a
+  plugin fix or the `Exec` fallback lands ([#267](https://github.com/jlogicgames/edgard_in_kimeria/issues/267), see "Known JVM / Gradle startup warnings").
 
 ## Deviations from the source projects
 
@@ -525,8 +526,17 @@ backend instead of its `sun.misc.Unsafe` one. Two cases remain, both outside our
   LWJGL's multi-release FFM classes, so the backend can't be switched there. The warning is
   harmless; the jar's manifest already carries `Enable-Native-Access`.
 - **`packageDesktop`** prints one Gradle deprecation ("Invocation of Task.project at
-  execution time") from `org.beryx.runtime` 2.0.1, its latest release. It needs a plugin
-  fix upstream ([#267](https://github.com/jlogicgames/edgard_in_kimeria/issues/267)).
+  execution time", from `jpackageImage`) from `org.beryx.runtime` 2.0.1. Checked 2026-12-04:
+  2.0.1 (2025-11-06) is still the latest release and upstream has no commit since, so there is
+  nothing to upgrade to. The plugin reads `Project` inside its task actions
+  (`JPackageImageTask`, `JPackageImageTaskImpl`), so no setting in our scripts silences it.
+  Gradle's message says it becomes an error in **Gradle 10**; the wrapper is pinned to 9.7.1, so
+  nothing breaks until that upgrade. The build must not move to Gradle 10 before one of these
+  lands: a fixed plugin release, or the fallback of replacing the plugin's `jpackage` step with
+  `Exec` tasks that call the JDK's `jlink` and `jpackage` directly with the arguments already
+  in the `runtime {}` block (`org.panteleyev.jpackageplugin`, 2.1.0, is the one maintained
+  wrapper found, not yet tried). Either is verified on all three OSes through
+  `deploy-desktop.yml` ([#267](https://github.com/jlogicgames/edgard_in_kimeria/issues/267)).
 
 ## Sprite artwork guard
 
