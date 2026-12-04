@@ -5,14 +5,15 @@ import java.util.function.Function;
 
 /** Single charset contract for the font baker and shipped-font validation. */
 public final class FontCharacters {
-    public static final int[] SIZES = {16, 18, 20, 30};
+    /** D185: the sizes baked from Liora Chip 10x12, whole multiples of its 12 px grid, files named {@code KimeriaChip-<size>}. */
+    public static final int[] SIZES = {12, 24};
     // Retain the complete alphabets even when a current translation does not use every letter.
     private static final String ALPHABETS = "ąćęłńóśźżĄĆĘŁŃÓŚŹŻäöüÄÖÜß"
         + "АБВГДЕЁЖЗІЙКЛМНОПРСТУЎФХЦЧШЫЬЭЮЯабвгдеёжзійклмнопрстуўфхцчшыьэюя";
 
     private FontCharacters() { }
 
-    /** Neither bundled TTF has capital sharp S. Uppercase German uses SS intentionally. */
+    /** The bundled TTF has a capital sharp S (ẞ), but uppercase German uses SS intentionally (the convention of the catalogs, D70). */
     public static String uppercase(String text) {
         return text.replace("ẞ", "SS").replace("ß", "ss").toUpperCase(Locale.ROOT);
     }

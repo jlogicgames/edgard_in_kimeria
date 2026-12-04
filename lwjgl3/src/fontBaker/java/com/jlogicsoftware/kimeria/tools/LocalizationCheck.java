@@ -47,19 +47,25 @@ public final class LocalizationCheck {
     }
 
     static void sourceGlyphs(String characters) {
-        FreeTypeFontGenerator font = new FreeTypeFontGenerator(Gdx.files.internal("fonts/QuestSquare.ttf"));
+        String source = FontBaker.SOURCE;
+        FreeTypeFontGenerator font = new FreeTypeFontGenerator(Gdx.files.internal(source));
         try {
             List<String> errors = new ArrayList<>();
             for (int i = 0; i < characters.length(); i++) if (!font.hasGlyph(characters.charAt(i)))
-                errors.add("QuestSquare.ttf: missing " + describe(characters.charAt(i)) + " " + context(characters.charAt(i)));
+                errors.add(source + ": missing " + describe(characters.charAt(i)) + " " + context(characters.charAt(i)));
             require(errors);
         } finally { font.dispose(); }
     }
 
     static void bitmapGlyphs(String characters) {
         List<String> errors = new ArrayList<>();
-        for (int size : FontCharacters.SIZES) {
-            String path = "fonts/generated/QuestSquare-" + size + ".fnt";
+        for (int size : FontCharacters.SIZES) bitmapGlyphs(characters, "KimeriaChip", size, errors);
+        require(errors);
+    }
+
+    private static void bitmapGlyphs(String characters, String face, int size, List<String> errors) {
+        {
+            String path = "fonts/generated/" + face + "-" + size + ".fnt";
             BitmapFont.BitmapFontData data = new BitmapFont.BitmapFontData(Gdx.files.internal(path), false);
             List<Pixmap> pages = new ArrayList<>();
             try {
@@ -83,7 +89,6 @@ public final class LocalizationCheck {
                 }
             } finally { pages.forEach(Pixmap::dispose); }
         }
-        require(errors);
     }
 
     private static String describe(char c) { return "'" + c + "' U+" + String.format("%04X", (int) c); }

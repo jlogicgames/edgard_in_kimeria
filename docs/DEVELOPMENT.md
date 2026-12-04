@@ -460,8 +460,8 @@ parts that shape the code:
 
 Images, audio and the original Tiled maps come from the Flame project's `assets/`.
 `forest-2` has since been extended to three rooms in the same tileset.
-Fonts (`NanoPlus.ttf`, `QuestSquare.ttf`) and `main_menu.mp3` are pulled
-from the Rust version, which has them and the Flame baseline doesn't (libGDX's WAV decoder
+`main_menu.mp3` is pulled
+from the Rust version, which has it and the Flame baseline doesn't (libGDX's WAV decoder
 rejects `WAVE_FORMAT_EXTENSIBLE`; every sound effect is now generated as plain PCM, see
 "Original synthesized sound effects"). The GLSL shaders under `assets/shaders/*.frag` are ported from the
 Flame project's Flutter `FragmentProgram` shaders (already GLSL, just wrapped in Flutter's

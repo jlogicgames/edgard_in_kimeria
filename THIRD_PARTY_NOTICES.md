@@ -31,24 +31,23 @@ This pack - Hero Knight 2 Asset Pack is Creative Commons Zero (CC-0).
 Can be used in commercial and non-commercial projects.
 ```
 
-## Fonts: Quest Square and Nano Plus (CC0)
+## Liora Chip 10x12 (SIL Open Font License 1.1): the font of all text
 
-All game text is set in [Quest Square](https://fontpixel.com/en/fonts/quest-square/) by SpicyGame (`assets/fonts/QuestSquare.ttf`, baked
-to `assets/fonts/generated/`); [Nano Plus](https://fontpixel.com/en/fonts/nano-plus/), by the same author, is kept in
-`assets/fonts/NanoPlus.ttf` and is not used for text. The licence field of both pages, read on 2026-12-04, is CC0 1.0 Universal
-(public domain dedication, commercial use allowed); credit is not required and is given here with thanks. These notes were added
-by the playtest 3 triage ([#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771), which also replaces the font); a
-replacement face gets its own entry.
+All game text is set in [Liora Chip 10x12](https://fontpixel.com/en/fonts/liora-chip-10x12/) by Liora Chen
+([LioraChen09/LioraChip10x12](https://github.com/LioraChen09/LioraChip10x12)), chosen by the author on 2026-12-04 to replace Quest Square and
+Nano Plus ([#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771)). The release read is `LioraChip10x12_261101.ttf`, kept unmodified in
+`assets/fonts/` with the licence text beside it (`assets/fonts/LioraChip10x12-OFL.md`); the game draws the bitmap files baked from it at 12 and 24 px,
+`assets/fonts/generated/KimeriaChip-12` and `-24` (`./gradlew lwjgl3:bakeFonts`).
 
-## Liora Chip 10x12 (SIL Open Font License 1.1), chosen for all text
+Copyright (c) 2026, Liora Chen (<https://github.com/LioraChen09>), with Reserved Font Name "Liora".
+Copyright (c) 2026, The x8y12pxDenkiChip Project Authors (<https://github.com/hicchicc/x8y12pxDenkiChip>).
+Licensed under the SIL Open Font License, Version 1.1 (<https://openfontlicense.org>). The OFL lets the font be embedded in an application and
+bundled, forbids selling it by itself, and says a modified version, a format conversion included, must not use the Reserved Font Name: the baked
+files are named KimeriaChip for that reason, and the licence text and the copyright lines ship with the font. The baker sets only the line height
+(15 px at 12) and keeps every glyph as drawn.
 
-The author chose [Liora Chip 10x12](https://fontpixel.com/en/fonts/liora-chip-10x12/) by Liora Chen
-([LioraChen09/LioraChip10x12](https://github.com/LioraChen09/LioraChip10x12)) as the one font of the whole game, 2026-12-04; the swap
-from Quest Square is [#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771) and the font is not in the build yet. Copyright (c) 2026, Liora Chen, with Reserved Font Name "Liora";
-Copyright (c) 2026, The x8y12pxDenkiChip Project Authors (<https://github.com/hicchicc/x8y12pxDenkiChip>). Licensed under the SIL Open
-Font License, Version 1.1 (<https://openfontlicense.org>). The OFL lets the font be embedded in an application and bundled, forbids selling
-it by itself, and says a modified version, a format conversion included, must not use the Reserved Font Name: the baked game font files
-get another name, and the licence text and these copyright lines ship with the font ([#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771)).
+The earlier fonts, [Quest Square](https://fontpixel.com/en/fonts/quest-square/) and [Nano Plus](https://fontpixel.com/en/fonts/nano-plus/) by
+SpicyGame (CC0 1.0 Universal, read on 2026-12-04), are no longer in the build; their files were removed with the swap.
 
 ## Root Imp (colingx's own terms)
 

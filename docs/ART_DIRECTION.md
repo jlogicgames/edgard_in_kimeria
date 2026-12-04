@@ -1849,6 +1849,13 @@ near-black contour and measures 0.51 in both frames. Over forest-1's layered nea
 went to the walk-cue straw and the sheet got the moon rim (2026-11-20, [#236](https://github.com/jlogicgames/edgard_in_kimeria/issues/236)): 0.439. It was the one active sprite under the floor: 0.25 in front of the rubble tiles
 at forest-2 x 128 (up frame), 0.27 for the pulled frame. How it looks in the running game: [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
 
+## Typeface (D185, playtest 3 F1, [#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771))
+
+One face for all text: Liora Chip 10x12 (OFL-1.1), baked at 12 and 24 px (whole multiples of its 12 px grid; never another size, it would blur the pixels).
+Capital 10 px, x-height 8, strokes 2 px, a line of 15 px at 12 (30 at 24). 12 is the working size; 24 is for the title, the story, the zone message
+and the rotate prompt. The hierarchy comes from colour, frames and these two sizes, not from a third size. Nothing is blurred, tinted or outlined in
+the font itself; the moon rim and shadows of D117 do not apply to text. The licence and the Reserved Font Name rule: THIRD_PARTY_NOTICES.md.
+
 ## Story book (D133, playtest F5/F6, #535, #536)
 
 The opening is read on an open book ([D133](DECISIONS.md#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24)); the ending stays on black with the arms (D95). The look is the dialogue screen's

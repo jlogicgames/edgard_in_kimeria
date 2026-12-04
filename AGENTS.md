@@ -161,13 +161,16 @@ Write EN first and get the author's approval before translating; then all five c
 change. `python3 tools/check_text_style.py` (also `./gradlew validateTextStyle`, part of `:core:check`)
 and `./gradlew :core:test` must pass. Never add an allowlist entry for new text: fix the text.
 
-## Text has a minimum size on the screen (D137)
+## Text has a minimum size on the screen (D185)
 
-The picture shrinks on a phone (0.61 CSS px per unit in portrait), so text is sized from the picture's scale, never from the
-device: below 1 CSS px per unit the label and body take their 18 px fonts and the dialogue its 20 px one (`ui.FontSizes`,
-`Assets.setLargeText`, `TouchLayout.cssPerUnit`), at least 11 CSS px on a 390 px portrait phone. A view that keeps a font or laid-out
-text compares `Assets.textGeneration()` and rebuilds when it moves; a new text box must fit both tiers (`LocalizationLayoutTest`
-runs both) and `TextMinimumSizeTest` must stay green. The touch buttons carry pictograms, not text (D138, `ui.TouchGlyph`); the portrait rotate hint is the one touch text left, measured in its own strip.
+All text is one face, Liora Chip 10x12 baked as `KimeriaChip` at 12 and 24 px, the whole multiples of its pixel grid (`ui.FontSizes`;
+12 for labels, body, dialogue, buttons, the label above the hero; 24 for the title, the story, the zone message and the rotate prompt).
+There is no larger tier on a small picture: the minimum is measured on the glyph, never on the em box, never from the device. The capital
+is at least 6 CSS px and the stroke at least 1.2 CSS px at every picture scale down to 0.6 (`FontSizes.MIN_CAP_CSS_PX`,
+`MIN_STROKE_CSS_PX`; a 390 px portrait phone is 0.609), and `TextMinimumSizeTest` reads both off the baked file. A new text box must fit
+in five languages at these sizes (`LocalizationLayoutTest`). The touch buttons carry pictograms, not text (D138, `ui.TouchGlyph`); the
+portrait rotate hint is the one touch text left, measured in its own strip. A new face goes through the OFL rules in
+THIRD_PARTY_NOTICES.md (the baked files do not carry a Reserved Font Name).
 
 ## Parallax layers (D108)
 

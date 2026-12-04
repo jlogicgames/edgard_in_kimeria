@@ -7,34 +7,29 @@ import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** D70 (#335): every size the views use is baked, no baked size is unused, and the floor is not lowered silently. */
+/** D70 (#335), D185 (#771): every size the views use is baked, no baked size is unused, and the face's own grid is kept. */
 class FontSizesTest {
     private static final int[] USED = {FontSizes.LABEL, FontSizes.BODY, FontSizes.DIALOGUE, FontSizes.ROTATE_PROMPT,
-        FontSizes.ZONE, FontSizes.BUTTON, FontSizes.COUNT, FontSizes.TITLE, FontSizes.STORY,
-        FontSizes.LABEL_LARGE, FontSizes.BODY_LARGE, FontSizes.DIALOGUE_LARGE};
+        FontSizes.ZONE, FontSizes.BUTTON, FontSizes.COUNT, FontSizes.TITLE, FontSizes.STORY};
 
     @Test void everyUsedSizeIsBakedAndEveryBakedSizeIsUsed() {
         for (int size : USED) assertTrue(Arrays.stream(FontCharacters.SIZES).anyMatch(s -> s == size), "not baked: " + size);
         for (int size : FontCharacters.SIZES) assertTrue(Arrays.stream(USED).anyMatch(s -> s == size), "baked but unused: " + size);
     }
 
-    /** D140: the rotate prompt was the one size under 16 (13 px); it is a large size now, so no baked size is under 16. */
-    @Test void readableTextIsAtLeastSixteen() {
-        assertTrue(FontSizes.LABEL >= 16 && FontSizes.BODY >= 16 && FontSizes.DIALOGUE >= 18);
-        for (int size : USED) assertTrue(size >= 16, "size " + size);
-        for (int size : FontCharacters.SIZES) assertTrue(size >= 16, "baked size " + size);
-        assertTrue(FontSizes.ROTATE_PROMPT >= FontSizes.TITLE, "the prompt is as large as the title: it has to be impossible to miss");
+    /** D185: only whole multiples of the face's 12 px grid are baked, so no size blurs the pixels; there is no tier above them. */
+    @Test void everyBakedSizeIsAWholeMultipleOfTheFacesGrid() {
+        assertEquals(FontSizes.TEXT, FontSizes.LABEL);
+        assertEquals(FontSizes.TEXT, FontSizes.BODY);
+        assertEquals(FontSizes.TEXT, FontSizes.DIALOGUE);
+        for (int size : FontCharacters.SIZES) assertEquals(0, size % FontSizes.TEXT, "baked size " + size);
+        assertEquals(2 * FontSizes.TEXT, FontSizes.LARGE);
     }
 
-    /** D137: the large tier of a role is never smaller than its nominal size and no larger than the biggest the layouts hold (20). */
-    @Test void theLargeTierGrowsEachSmallRoleWithinWhatTheLayoutsHold() {
-        assertTrue(FontSizes.LABEL_LARGE >= FontSizes.LABEL && FontSizes.BODY_LARGE >= FontSizes.BODY && FontSizes.DIALOGUE_LARGE >= FontSizes.DIALOGUE);
-        for (int size : new int[]{FontSizes.LABEL_LARGE, FontSizes.BODY_LARGE, FontSizes.DIALOGUE_LARGE}) assertTrue(size <= FontSizes.ZONE, "no larger than the zone size: " + size);
-        assertEquals(FontSizes.LABEL, FontSizes.label(false));
-        assertEquals(FontSizes.LABEL_LARGE, FontSizes.label(true));
-        assertEquals(FontSizes.BODY, FontSizes.body(false));
-        assertEquals(FontSizes.BODY_LARGE, FontSizes.body(true));
-        assertEquals(FontSizes.DIALOGUE, FontSizes.dialogue(false));
-        assertEquals(FontSizes.DIALOGUE_LARGE, FontSizes.dialogue(true));
+    /** The author's decisions of 2026-12-04: the zone message is twice the other text, and the prompt is as large as the title. */
+    @Test void theZoneMessageAndTheTitleAreTwiceTheText() {
+        assertEquals(2 * FontSizes.TEXT, FontSizes.ZONE);
+                assertEquals(FontSizes.TITLE, FontSizes.STORY);
+        assertTrue(FontSizes.ROTATE_PROMPT >= FontSizes.TITLE, "the prompt is as large as the title: it has to be impossible to miss");
     }
 }

@@ -19,14 +19,14 @@ public final class HintGeometry {
 
     private static class MetricsFont extends BitmapFont {
         MetricsFont(int size) {
-            super(new BitmapFontData(new HeadlessFiles().internal("fonts/generated/QuestSquare-" + size + ".fnt"), false), new TextureRegion(), true);
+            super(new BitmapFontData(new HeadlessFiles().internal("fonts/generated/KimeriaChip-" + size + ".fnt"), false), new TextureRegion(), true);
         }
         @Override protected void load(BitmapFontData data) { /* Metrics require no texture UVs. */ }
     }
 
     private final BitmapFont zoneFont = new MetricsFont(FontSizes.ZONE);
-    /** The label above the hero in both text tiers (D137): the nominal 16 px and the 18 px of a small picture. */
-    private final BitmapFont[] contextFonts = {new MetricsFont(FontSizes.label(false)), new MetricsFont(FontSizes.label(true))};
+    /** The label above the hero, at the text size (D185). */
+    private final BitmapFont contextFont = new MetricsFont(FontSizes.LABEL);
 
     public float zoneHeight(String text) { return new GlyphLayout(zoneFont, text, Color.WHITE, Hud.ZONE_WIDTH, Align.center, true).height; }
 
@@ -34,50 +34,43 @@ public final class HintGeometry {
 
     public float screenY(Vector2 worldAnchor, float cameraY) { return SCREEN_H - (worldAnchor.y - cameraY); }
 
+    /** The zone message's anchor on the screen, lifted as the HUD lifts it (D185). */
+    private float zoneScreenY(Vector2 zoneAnchor, float cameraY) { return screenY(zoneAnchor, cameraY) + HintLayout.ZONE_LIFT; }
+
     /** Top edge of the zone message at its anchor. */
     public float zoneTop(Vector2 zoneAnchor, String zone, float cameraY) {
-        return HintLayout.top(screenY(zoneAnchor, cameraY), zoneHeight(zone), zoneFont.getCapHeight(), SCREEN_H);
+        return HintLayout.top(zoneScreenY(zoneAnchor, cameraY), zoneHeight(zone), zoneFont.getCapHeight(), SCREEN_H);
     }
 
     private float contextTop(BitmapFont font, Vector2 contextAnchor, String context, boolean zonePresent, Vector2 zoneAnchor, String zone, float cameraY) {
         return HintLayout.contextTop(screenY(contextAnchor, cameraY), contextHeight(font, context), zonePresent,
-            zonePresent ? screenY(zoneAnchor, cameraY) : 0, zonePresent ? zoneHeight(zone) : 0,
+            zonePresent ? zoneScreenY(zoneAnchor, cameraY) : 0, zonePresent ? zoneHeight(zone) : 0,
             font.getCapHeight(), zoneFont.getCapHeight(), SCREEN_H);
     }
 
     /**
-     * Clear space between the zone message's bottom and the contextual label's top (negative: they overlap), the smaller of the two
-     * text tiers: a test that needs this at least {@link HintLayout#GAP} holds in both.
+     * Clear space between the zone message's bottom and the contextual label's top (negative: they overlap); a test that needs this at
+     * least {@link HintLayout#GAP} holds.
      */
     public float gap(Vector2 contextAnchor, String context, Vector2 zoneAnchor, String zone, float cameraY) {
-        float worst = Float.POSITIVE_INFINITY;
-        for (BitmapFont font : contextFonts) {
-            float zoneBottom = zoneTop(zoneAnchor, zone, cameraY) - zoneHeight(zone);
-            worst = Math.min(worst, zoneBottom - contextTop(font, contextAnchor, context, true, zoneAnchor, zone, cameraY));
-        }
-        return worst;
+        float zoneBottom = zoneTop(zoneAnchor, zone, cameraY) - zoneHeight(zone);
+        return zoneBottom - contextTop(contextFont, contextAnchor, context, true, zoneAnchor, zone, cameraY);
     }
 
-    /** {@link #heroOverlap} with no zone message on screen: the label at its own anchor; the larger overlap of the two text tiers. */
+    /** {@link #heroOverlap} with no zone message on screen: the label at its own anchor. */
     public float heroOverlapAlone(Vector2 contextAnchor, String context, float cameraY,
                                   float heroLeft, float heroRight, float heroTop, float heroBottom) {
-        float worst = Float.NEGATIVE_INFINITY;
-        for (BitmapFont font : contextFonts)
-            worst = Math.max(worst, overlap(font, contextAnchor, context, false, contextAnchor, "", cameraY, heroLeft, heroRight, heroTop, heroBottom));
-        return worst;
+        return overlap(contextFont, contextAnchor, context, false, contextAnchor, "", cameraY, heroLeft, heroRight, heroTop, heroBottom);
     }
 
     /**
      * Vertical overlap in px (positive: crossing) between the contextual label as the HUD places it, with a zone
      * message present, and the hero's hitbox ({@code heroTop}/{@code heroBottom} in world y, Y-down), horizontally
-     * only when the label's text overlaps the hero's {@code heroLeft..heroRight} in world x. The larger overlap of the two text tiers.
+     * only when the label's text overlaps the hero's {@code heroLeft..heroRight} in world x.
      */
     public float heroOverlap(Vector2 contextAnchor, String context, Vector2 zoneAnchor, String zone, float cameraY,
                              float heroLeft, float heroRight, float heroTop, float heroBottom) {
-        float worst = Float.NEGATIVE_INFINITY;
-        for (BitmapFont font : contextFonts)
-            worst = Math.max(worst, overlap(font, contextAnchor, context, true, zoneAnchor, zone, cameraY, heroLeft, heroRight, heroTop, heroBottom));
-        return worst;
+        return overlap(contextFont, contextAnchor, context, true, zoneAnchor, zone, cameraY, heroLeft, heroRight, heroTop, heroBottom);
     }
 
     private float overlap(BitmapFont font, Vector2 contextAnchor, String context, boolean zonePresent, Vector2 zoneAnchor, String zone, float cameraY,

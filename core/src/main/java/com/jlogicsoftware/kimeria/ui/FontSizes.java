@@ -1,78 +1,70 @@
 package com.jlogicsoftware.kimeria.ui;
 
 /**
- * D70 (#335), D137 (#491): every baked font size the views use, in one place. Each value must be in {@code FontCharacters.SIZES}
- * (checked by {@code FontSizesTest}); change both together and run {@code ./gradlew lwjgl3:bakeFonts}.
+ * D70 (#335), D137 (#491), D185 (#771): every baked font size the views use, in one place. All text is one face, Liora Chip 10x12,
+ * baked as {@code KimeriaChip} at its own 12 px pixel grid and at 24, the whole multiple (a size between would blur the grid). Each value
+ * must be in {@code FontCharacters.SIZES} (checked by {@code FontSizesTest}); change both together and run {@code ./gradlew lwjgl3:bakeFonts}.
  *
- * <p>Two tiers (D137). The nominal sizes below are what the layouts were drawn for at one CSS pixel per picture unit or more.
- * When the picture is shown smaller than that ({@link #large}: a phone, a small window) the three small roles, the label,
- * the body and the dialogue, take the larger baked size of the same role ({@link #label}, {@link #body}, {@link #dialogue}); the
- * other roles already are as large as their layouts allow. The tier is chosen from the picture's scale alone, never from the
- * device (a phone cannot be told from a tablet or a touch laptop).
+ * <p>There is one size per role and no larger tier on a small picture (D185 removes D137's two tiers: the face cannot grow by a step
+ * smaller than its own size). What a small picture gets is the glyph floor below, measured on the capital height and the stroke width.
+ * The hierarchy the three QuestSquare sizes drew is made by colour, frames and the 24 px roles.
  */
 public final class FontSizes {
-    /** Labels and hints: hero label, FPS counter, menu hint, boss label. */
-    public static final int LABEL = 16;
+    /** The face's own size: capital H 10 px, x-height 8 px, strokes 2 px wide (measured on the baked file by {@code TextMinimumSizeTest}). */
+    public static final int TEXT = 12;
+    /**
+     * The line height the baker sets at {@link #TEXT} and at {@link #LARGE}: 15 and 30, a quarter more than the size. The face's own is 16 and 32
+     * (room for the ogonek and the accents above a capital); 15 is the least that keeps the lowest descender (to 15 from the line's top) off the
+     * next line's highest accent (from 1).
+     */
+    public static final int TEXT_LINE = 15, LARGE_LINE = 30;
+    /** Twice {@link #TEXT}: the title, the story, the zone message and the rotate prompt. */
+    public static final int LARGE = 24;
+    /** The FPS counter, the menu hint, the boss label and the label above the hero. */
+    public static final int LABEL = TEXT;
     /** Paragraph text: About, rules, menu body, story pages. */
-    public static final int BODY = 16;
-    /** Dialogue lines, choice buttons, checklist, speaker names (the box fits four lines of it). */
-    public static final int DIALOGUE = 18;
+    public static final int BODY = TEXT;
+    /** Dialogue lines, choice buttons, checklist, speaker names. */
+    public static final int DIALOGUE = TEXT;
+    /** The portrait strip's "rotate the phone" prompt (D140, #493), the one text left in the touch controls (D138, #492), drawn in the strip's own units. */
+    public static final int ROTATE_PROMPT = LARGE;
+    /** Menu buttons and the coin count. */
+    public static final int BUTTON = TEXT, COUNT = TEXT;
     /**
-     * The large tier of {@link #LABEL}: the hero label and the menu hint still fit their boxes in five languages. 20 would put the
-     * label's last line 3 px nearer a hero hanging under a zone message (the ladder lesson's measured bound of 8 px became 8.4);
-     * 18 is 1 px nearer and stays inside it.
+     * The map-authored zone message (D50) is twice the other text (author, 2026-12-04: "the hints in the game twice as big"). The label above the
+     * hero (D33) stays {@link #LABEL}: it stacks up to three lines beside the hero, and at 24 px two lines cross the hero's head (measured in
+     * {@code LadderLessonTest}, 4 to 20 px), so it takes the text size.
      */
-    public static final int LABEL_LARGE = 18;
-    /** The large tier of {@link #BODY}: 18 is the most the About page (134 px of 140) and the Controls table hold. */
-    public static final int BODY_LARGE = 18;
-    /** The large tier of {@link #DIALOGUE}: four lines of it fill the text box, which grows to {@link HealerDialogueView#BOX_H_LARGE}. */
-    public static final int DIALOGUE_LARGE = 20;
-    /**
-     * The portrait strip's "rotate the phone" prompt (D140, #493), the one text left in the touch controls (D138, #492: the buttons show pictograms).
-     * It is the title's baked size and is drawn in the strip's own units, 360 per window width: 1.08 CSS px per unit on a 390 px phone, so 32.5 CSS px
-     * there, and 30 at the narrowest window the strip exists in, far over {@link #MIN_CSS_PX}. Two lines in all five languages.
-     */
-    public static final int ROTATE_PROMPT = 30;
-    /** Map-authored zone message (D50), menu buttons, coin count. */
-    public static final int ZONE = 20, BUTTON = 20, COUNT = 20;
-    public static final int TITLE = 30;
-    /**
-     * The story on the book's leaves (D133, #615): the title's size, an already baked one, so no rebake. Its strokes are two pixels
-     * wide, which the parchment shows; the 20 px face (one pixel strokes) faded into it. Twelve leaves carry the tale at this size.
-     */
-    public static final int STORY = 30;
+    public static final int ZONE = LARGE;
+    public static final int TITLE = LARGE;
+    /** The story on the book's leaves (D133, #615): strokes two pixels wide on the parchment, at twice the face's size. */
+    public static final int STORY = LARGE;
 
+    /** The capital height and the stroke width of the {@link #TEXT} size, in picture units (read off the baked file by {@code TextMinimumSizeTest}). */
+    public static final int CAP_HEIGHT = 10, STROKE_WIDTH = 2;
     /**
-     * D137: the picture is drawn below this many CSS pixels per picture unit, and the large tier is used. 1 is the scale the layouts
-     * were authored at (a 640x360 window); below it nominal text is under its designed size on the screen.
+     * D185: the minimum on-screen glyph, in CSS pixels, for all text but the rotate prompt (measured by its own strip scale): the capital height
+     * of baked text at {@code cssPerUnit} CSS pixels per picture unit, and its stroke width, at every window whose picture is at least
+     * {@link #MIN_RULE_FROM_CSS_PER_UNIT} wide per unit. 6 and 1.2 are what the face gives at that scale, 0.6 (a 384 px wide portrait window; the
+     * 390 px phone is 0.609): 10 x 0.6 and 2 x 0.6. They replace D137's 11 CSS pixel em box, which counted the face's empty margin: QuestSquare 18
+     * passed it at 10.97 on the portrait phone with a capital of 4.9 CSS px and strokes of 0.6. In landscape on a phone (0.92 to 1.0) the capital is
+     * 9.2 to 10 and the stroke 1.8 to 2.0 (QuestSquare: 8 and 1). Nothing here is lowered: the old rule measured something else.
      */
-    public static final float LARGE_BELOW_CSS_PER_UNIT = 1f;
-    /**
-     * D137: the minimum on-screen text size, in CSS pixels (the baked size times the picture's CSS pixels per unit), for all text but
-     * the rotate prompt (which is measured by its own strip scale, {@code TextMinimumSizeTest}), at every window whose picture is at least {@link #MIN_RULE_FROM_CSS_PER_UNIT} wide per unit.
-     * 11 is the smallest text size of iOS (HIG) and of Material 3 (Label Small, 11 sp); the About page and the Controls table cap the
-     * body at 18, which on a 390 px portrait phone is 10.97.
-     */
-    public static final float MIN_CSS_PX = 11f;
-    /** D137: the rule is tested down to this picture scale, a 384 px wide portrait window (the 390 px phone is 0.609). */
+    public static final float MIN_CAP_CSS_PX = 6f, MIN_STROKE_CSS_PX = 1.2f;
+    /** D185: the rule is tested down to this picture scale, a 384 px wide portrait window (the 390 px phone is 0.609). */
     public static final float MIN_RULE_FROM_CSS_PER_UNIT = 0.6f;
+    private static final float EPSILON = 1e-3f;
 
     private FontSizes() { }
 
-    /** Whether the picture, drawn at {@code cssPerUnit} CSS pixels per picture unit, is small enough for the large tier. */
-    public static boolean large(float cssPerUnit) { return cssPerUnit < LARGE_BELOW_CSS_PER_UNIT; }
+    /** The capital height of {@code baked}-px text on the screen, in CSS pixels, when the picture is drawn at {@code cssPerUnit}. */
+    public static float capOnScreen(int baked, float cssPerUnit) { return baked * CAP_HEIGHT / (float) TEXT * cssPerUnit; }
 
-    public static int label(boolean large) { return large ? LABEL_LARGE : LABEL; }
+    /** The stroke width of {@code baked}-px text on the screen, in CSS pixels. */
+    public static float strokeOnScreen(int baked, float cssPerUnit) { return baked * STROKE_WIDTH / (float) TEXT * cssPerUnit; }
 
-    public static int body(boolean large) { return large ? BODY_LARGE : BODY; }
-
-    public static int dialogue(boolean large) { return large ? DIALOGUE_LARGE : DIALOGUE; }
-
-    /** The size of {@code baked}-px text on the screen, in CSS pixels, when the picture is drawn at {@code cssPerUnit}. */
-    public static float onScreen(int baked, float cssPerUnit) { return baked * cssPerUnit; }
-
-    /** Whether {@code baked}-px text meets {@link #MIN_CSS_PX} at {@code cssPerUnit}, to the nearest whole CSS pixel (a browser's own minimum font size is whole pixels too). */
+    /** Whether {@code baked}-px text meets both glyph floors at {@code cssPerUnit}. */
     public static boolean meetsMinimum(int baked, float cssPerUnit) {
-        return Math.round(onScreen(baked, cssPerUnit)) >= MIN_CSS_PX;
+        return capOnScreen(baked, cssPerUnit) >= MIN_CAP_CSS_PX - EPSILON && strokeOnScreen(baked, cssPerUnit) >= MIN_STROKE_CSS_PX - EPSILON;
     }
 }

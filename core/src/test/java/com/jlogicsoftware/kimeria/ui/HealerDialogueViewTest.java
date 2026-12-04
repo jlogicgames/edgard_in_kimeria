@@ -36,8 +36,6 @@ class HealerDialogueViewTest {
     private final NoopBatch batch = new NoopBatch();
     private final TextureRegion edgard = canvas(), healer = canvas();
     private final List<String> paths = new ArrayList<>();
-    private boolean large;
-    private int generation;
     private Level level;
     private Overlay overlay;
     private HealerDialogueView view;
@@ -46,16 +44,14 @@ class HealerDialogueViewTest {
         harness.setUp();
         harness.font = new MetricsFont(FontSizes.DIALOGUE);
         level = harness.roomOf("forest-1", 3);
-        BitmapFont small = new MetricsFont(FontSizes.dialogue(false)), big = new MetricsFont(FontSizes.dialogue(true));
+        BitmapFont font = new MetricsFont(FontSizes.DIALOGUE);
         Assets assets = new Assets() {
             @Override public TextureRegion region(String path, float x, float y, float w, float h) { paths.add(path); return new TextureRegion(); }
             @Override public TextureRegion region(String path, Texture.TextureFilter filter) {
                 paths.add(path);
                 return path.endsWith("portraits/edgard.png") ? edgard : path.endsWith("portraits/healer.png") ? healer : new TextureRegion();
             }
-            @Override public BitmapFont font(int size) { return size == FontSizes.dialogue(true) ? big : small; }
-            @Override public boolean largeText() { return large; }
-            @Override public int textGeneration() { return generation; }
+            @Override public BitmapFont font(int size) { return font; }
         };
         overlay = new Overlay(harness.assets(), 640, 360, null);
         view = new HealerDialogueView(assets);
@@ -102,26 +98,22 @@ class HealerDialogueViewTest {
         assertTrue(edgardSpoke && healerSpoke, "both sides were the speaker");
     }
 
-    /** #763: the boss-retry offer draws its two lines and then its two choices in every language and both tiers, with no checklist; a tap lands on either button. */
+    /** #763: the boss-retry offer draws its two lines and then its two choices in every language, with no checklist; a tap lands on either button. */
     @Test void theBossRetryOfferDrawsItsLinesAndTwoChoices() {
-        for (boolean largeTier : new boolean[]{false, true}) {
-            large = largeTier;
-            generation++;
-            for (Language language : Language.values()) {
-                HealerDialogue offer = HealerDialogue.bossRetry();
-                offer.setInstantText(true);
-                offer.update(HealerDialogue.OPEN_SECONDS);
-                frame(offer, language);
-                assertTrue(view.lineBlock().getVertexCount(0) > 0, language + ": the first line is drawn");
-                offer.advance(language);
-                frame(offer, language);
-                offer.advance(language);
-                assertTrue(offer.choosing());
-                frame(offer, language);
-                assertEquals(0, view.choiceAt(new com.badlogic.gdx.math.Vector2(HealerDialogueView.MIDDLE_X + 4, HealerDialogueView.CHOICE_Y + 4), 2));
-                assertEquals(1, view.choiceAt(new com.badlogic.gdx.math.Vector2(HealerDialogueView.MIDDLE_X + 4,
-                    HealerDialogueView.CHOICE_Y + HealerDialogueView.CHOICE_STEP + 4), 2), language + ": the second button");
-            }
+        for (Language language : Language.values()) {
+            HealerDialogue offer = HealerDialogue.bossRetry();
+            offer.setInstantText(true);
+            offer.update(HealerDialogue.OPEN_SECONDS);
+            frame(offer, language);
+            assertTrue(view.lineBlock().getVertexCount(0) > 0, language + ": the first line is drawn");
+            offer.advance(language);
+            frame(offer, language);
+            offer.advance(language);
+            assertTrue(offer.choosing());
+            frame(offer, language);
+            assertEquals(0, view.choiceAt(new com.badlogic.gdx.math.Vector2(HealerDialogueView.MIDDLE_X + 4, HealerDialogueView.CHOICE_Y + 4), 2));
+            assertEquals(1, view.choiceAt(new com.badlogic.gdx.math.Vector2(HealerDialogueView.MIDDLE_X + 4,
+                HealerDialogueView.CHOICE_Y + HealerDialogueView.CHOICE_STEP + 4), 2), language + ": the second button");
         }
     }
 
@@ -143,69 +135,61 @@ class HealerDialogueViewTest {
         float edgardWindowRight = HealerDialogueView.EDGARD_WINDOW_X + HealerDialogueView.WINDOW;
         assertEquals(HealerDialogueView.HEALER_WINDOW_X - left, right - edgardWindowRight, "the two sides mirror each other");
         boolean edgardWrapped = false, healerWrapped = false;
-        for (boolean largeTier : new boolean[]{false, true}) {
-            large = largeTier;
-            generation++;
-            for (Language language : Language.values()) {
-                for (HealerDialogue dialogue : new HealerDialogue[]{HealerDialogue.tutorialStart(), HealerDialogue.tutorialEnd(),
-                    HealerDialogue.firstDeath(), HealerDialogue.bossRetry(), HealerDialogue.afterVictory(), new HealerDialogue(false, false, false, false, false),
-                    new HealerDialogue(true, true, true, true, false), new HealerDialogue(false, false, false, false, true)}) {
-                    dialogue.setInstantText(true);
-                    dialogue.update(HealerDialogue.OPEN_SECONDS);
-                    Msg shown = null;
-                    while (dialogue.currentLine() != shown) {
-                        shown = dialogue.currentLine();
-                        frame(dialogue, language);
-                        boolean speaks = dialogue.edgardSpeaking();
-                        float from = speaks ? left : edgardWindowRight, to = speaks ? HealerDialogueView.HEALER_WINDOW_X : right;
-                        float[] vertices = view.lineBlock().getVertices(0);
-                        int count = view.lineBlock().getVertexCount(0);
-                        float first = Float.MAX_VALUE, last = -Float.MAX_VALUE, highest = -Float.MAX_VALUE, lowest = Float.MAX_VALUE;
-                        for (int i = 0; i < count; i += VERTEX_FLOATS) {
-                            first = Math.min(first, vertices[i]);
-                            last = Math.max(last, vertices[i]);
-                            highest = Math.max(highest, vertices[i + VERTEX_Y]);
-                            lowest = Math.min(lowest, vertices[i + VERTEX_Y]);
-                        }
-                        String what = language + " " + shown + ", large " + largeTier + ": " + first + " to " + last;
-                        assertTrue(first >= from - 1f && last <= to + 1f, what + ", allowed " + from + " to " + to);
-                        if (speaks) assertTrue(first <= from + 2f, what + ": Edgard's line starts at the left");
-                        else assertTrue(last >= to - 2f, what + ": the healer's line ends at the right");
-                        if (highest - lowest > FontSizes.dialogue(largeTier)) { if (speaks) edgardWrapped = true; else healerWrapped = true; }
-                        dialogue.advance(language);
+        for (Language language : Language.values()) {
+            for (HealerDialogue dialogue : new HealerDialogue[]{HealerDialogue.tutorialStart(), HealerDialogue.tutorialEnd(),
+                HealerDialogue.firstDeath(), HealerDialogue.bossRetry(), HealerDialogue.afterVictory(), new HealerDialogue(false, false, false, false, false),
+                new HealerDialogue(true, true, true, true, false), new HealerDialogue(false, false, false, false, true)}) {
+                dialogue.setInstantText(true);
+                dialogue.update(HealerDialogue.OPEN_SECONDS);
+                Msg shown = null;
+                while (dialogue.currentLine() != shown) {
+                    shown = dialogue.currentLine();
+                    frame(dialogue, language);
+                    boolean speaks = dialogue.edgardSpeaking();
+                    float from = speaks ? left : edgardWindowRight, to = speaks ? HealerDialogueView.HEALER_WINDOW_X : right;
+                    float[] vertices = view.lineBlock().getVertices(0);
+                    int count = view.lineBlock().getVertexCount(0);
+                    float first = Float.MAX_VALUE, last = -Float.MAX_VALUE, highest = -Float.MAX_VALUE, lowest = Float.MAX_VALUE;
+                    for (int i = 0; i < count; i += VERTEX_FLOATS) {
+                        first = Math.min(first, vertices[i]);
+                        last = Math.max(last, vertices[i]);
+                        highest = Math.max(highest, vertices[i + VERTEX_Y]);
+                        lowest = Math.min(lowest, vertices[i + VERTEX_Y]);
                     }
+                    String what = language + " " + shown + ": " + first + " to " + last;
+                    assertTrue(first >= from - 1f && last <= to + 1f, what + ", allowed " + from + " to " + to);
+                    if (speaks) assertTrue(first <= from + 2f, what + ": Edgard's line starts at the left");
+                    else assertTrue(last >= to - 2f, what + ": the healer's line ends at the right");
+                    if (highest - lowest > FontSizes.DIALOGUE) { if (speaks) edgardWrapped = true; else healerWrapped = true; }
+                    dialogue.advance(language);
                 }
             }
         }
         assertTrue(edgardWrapped && healerWrapped, "both sides had a line long enough to wrap");
     }
 
-    /** Every name, in every language and both text tiers: as much plate above its highest pixel as below its lowest (within 1 px). */
+    /** Every name, in every language and as much plate above its highest pixel as below its lowest (within 1 px). */
     @Test void everyNameSitsInTheMiddleOfItsPlate() {
         HealerDialogue tale = HealerDialogue.tutorialStart();
         tale.update(HealerDialogue.OPEN_SECONDS);
-        for (boolean largeTier : new boolean[]{false, true}) {
-            large = largeTier;
-            generation++;
-            for (Language language : Language.values()) {
-                frame(tale, language);
-                for (boolean edgardName : new boolean[]{true, false}) {
-                    String what = language + (edgardName ? " Edgard" : " healer") + ", large " + largeTier;
-                    BitmapFontCache block = view.nameBlock(edgardName);
-                    float[] vertices = block.getVertices(0);
-                    int count = block.getVertexCount(0);
-                    assertTrue(count > 0, what + ": the name has glyphs");
-                    float highest = Float.MAX_VALUE, lowest = -Float.MAX_VALUE; // Y down, from the screen's top
-                    for (int i = 0; i < count; i += VERTEX_FLOATS) {
-                        float fromTop = HealerDialogueView.SCREEN_H - vertices[i + VERTEX_Y];
-                        highest = Math.min(highest, fromTop);
-                        lowest = Math.max(lowest, fromTop);
-                    }
-                    float above = highest - HealerDialogueView.PLATE_Y;
-                    float below = HealerDialogueView.PLATE_Y + HealerDialogueView.PLATE_H - lowest;
-                    assertTrue(above >= 1f && below >= 1f, what + " inside the rules: " + above + " above, " + below + " below");
-                    assertTrue(Math.abs(above - below) <= 1f, what + " centred: " + above + " above, " + below + " below");
+        for (Language language : Language.values()) {
+            frame(tale, language);
+            for (boolean edgardName : new boolean[]{true, false}) {
+                String what = language + (edgardName ? " Edgard" : " healer");
+                BitmapFontCache block = view.nameBlock(edgardName);
+                float[] vertices = block.getVertices(0);
+                int count = block.getVertexCount(0);
+                assertTrue(count > 0, what + ": the name has glyphs");
+                float highest = Float.MAX_VALUE, lowest = -Float.MAX_VALUE; // Y down, from the screen's top
+                for (int i = 0; i < count; i += VERTEX_FLOATS) {
+                    float fromTop = HealerDialogueView.SCREEN_H - vertices[i + VERTEX_Y];
+                    highest = Math.min(highest, fromTop);
+                    lowest = Math.max(lowest, fromTop);
                 }
+                float above = highest - HealerDialogueView.PLATE_Y;
+                float below = HealerDialogueView.PLATE_Y + HealerDialogueView.PLATE_H - lowest;
+                assertTrue(above >= 1f && below >= 1f, what + " inside the rules: " + above + " above, " + below + " below");
+                assertTrue(Math.abs(above - below) <= 1f, what + " centred: " + above + " above, " + below + " below");
             }
         }
     }

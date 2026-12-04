@@ -30,10 +30,11 @@ public class Hud {
     private static final float FPS_STOCK_GAP = 12, ICON_TEXT_GAP = 8, INVENTORY_GAP = 8, INVENTORY_SECTION_GAP = 16;
     private static final String FPS_WIDTH_SAMPLE = "999 FPS";
     /**
-     * #254 (D50): the zone message is 20 px, 400 px wide; the label above the hero 200 px wide (D49 had 39/608
-     * and 20/300); sizes come from {@link FontSizes} (D70: label 16). Public so the layout tests measure what is drawn.
+     * #254 (D50), D185: the zone message is 24 px, 560 px wide (400 at 20 px: the doubled text needs the width to stay within two lines in
+     * five languages); the label above the hero 200 px wide (D49 had 39/608 and 20/300); sizes come from {@link FontSizes}. Public so the
+     * layout tests measure what is drawn.
      */
-    public static final float ZONE_WIDTH = 400, CONTEXT_WIDTH = 200;
+    public static final float ZONE_WIDTH = 560, CONTEXT_WIDTH = 200;
     private static final float TEXT_SHADOW_OFFSET = 1;
     private static final float ICON_X = 10, ICON_Y = 10, ICON_SIZE = 32;
     private static final float FIREBALL_GAP = 4, EMPTY_FIREBALL_BRIGHTNESS = 0.25f;
@@ -44,10 +45,9 @@ public class Hud {
     private final TextureRegion fireballIcon;
     private final Map<ItemType, TextureRegion> artifactIcons = new EnumMap<>(ItemType.class);
     private final Assets assets;
-    private final BitmapFont font, zoneFont;
-    /** The FPS counter and the label above the hero take the text tier's label font (D137); refreshed when {@link Assets#textGeneration()} moves. */
-    private BitmapFont hintFont, contextFont;
-    private int fontsGeneration = -1;
+    private final BitmapFont font;
+    /** The zone message is twice the size of other text (D185); the label above the hero and the FPS counter take the label size. */
+    private final BitmapFont zoneFont, contextFont, hintFont;
     private final Matrix4 textProjection;
     private final float logicalWidth, logicalHeight;
     private final Vector2 hintPosition = new Vector2();
@@ -79,22 +79,13 @@ public class Hud {
         }
         this.font = assets.font(FontSizes.COUNT);
         this.zoneFont = assets.font(FontSizes.ZONE);
-        syncFonts();
+        this.hintFont = this.contextFont = assets.font(FontSizes.LABEL);
 
         OrthographicCamera textCamera = new OrthographicCamera();
         textCamera.setToOrtho(false, logicalWidth, logicalHeight);
         textCamera.update();
         textProjection = textCamera.combined.cpy();
         bossHud = new BossHud(assets, game, textProjection, logicalWidth, logicalHeight);
-    }
-
-    /** Takes the label font of the current text tier (D137); an int compare unless the tier changed. The FPS width sample is measured again with it. */
-    private void syncFonts() {
-        int generation = assets.textGeneration();
-        if (generation == fontsGeneration) return;
-        fontsGeneration = generation;
-        hintFont = contextFont = assets.font(FontSizes.label(assets.largeText()));
-        fpsSampleWidth = Float.NaN;
     }
 
     /**
@@ -114,7 +105,6 @@ public class Hud {
     }
 
     public void render(Batch batch, Boss boss, boolean empowered, Player player, String fpsText) {
-        syncFonts();
         batch.draw(coinIcon, ICON_X, ICON_Y, ICON_SIZE, ICON_SIZE);
         float rightEdge = logicalWidth - ICON_X;
         if (!fpsText.isEmpty()) {
@@ -167,7 +157,6 @@ public class Hud {
      * hides, replaces or resets the other; {@link HintLayout} keeps them apart.
      */
     public void renderInteractionHint(Batch batch, Player player, OrthographicCamera camera, float dt) {
-        syncFonts();
         if (hintOwner != player) { hintTransition.clear(); zoneTransition.clear(); hintOwner = player; }
         if (!player.canFight()) { // Death, checkpoint and victory end a lingering tutorial message.
             hintTransition.clear(); zoneTransition.clear();
@@ -190,12 +179,12 @@ public class Hud {
             boolean held = !zoneTransition.text().isEmpty();
             measureLayout.setText(zoneFont, held ? zoneTransition.text() : zone, hintColor, ZONE_WIDTH, Align.center, true);
             zoneHeight = measureLayout.height;
-            zoneAnchorY = place(held ? zoneTransition.anchor() : zonePosition, zoneHeight, zoneFont, ZONE_WIDTH, camera, zonePlace);
+            zoneAnchorY = place(held ? zoneTransition.anchor() : zonePosition, zoneHeight, zoneFont, ZONE_WIDTH, camera, zonePlace, HintLayout.ZONE_LIFT);
         }
         if (contextShown) {
             measureLayout.setText(contextFont, hintTransition.text(), hintColor, CONTEXT_WIDTH, Align.center, true);
             float height = measureLayout.height;
-            float anchorY = place(hintTransition.anchor(), height, contextFont, CONTEXT_WIDTH, camera, contextPlace);
+            float anchorY = place(hintTransition.anchor(), height, contextFont, CONTEXT_WIDTH, camera, contextPlace, 0f);
             contextPlace.y = HintLayout.contextTop(anchorY, height, zonePresent, zoneAnchorY, zoneHeight,
                 contextFont.getCapHeight(), zoneFont.getCapHeight(), logicalHeight);
         }
@@ -208,9 +197,10 @@ public class Hud {
     }
 
     /** Sets the label's left x and top edge at its world anchor; returns the anchor's screen y. */
-    private float place(Vector2 anchor, float height, BitmapFont font, float width, OrthographicCamera camera, Vector2 out) {
+    private float place(Vector2 anchor, float height, BitmapFont font, float width, OrthographicCamera camera, Vector2 out, float lift) {
         hintScreen.set(anchor.x, anchor.y, 0);
         camera.project(hintScreen, 0, 0, logicalWidth, logicalHeight);
+        hintScreen.y += lift;
         out.set(Math.max(HintLayout.SIDE_MARGIN, Math.min(logicalWidth - width - HintLayout.SIDE_MARGIN, hintScreen.x - width / 2)),
             HintLayout.top(hintScreen.y, height, font.getCapHeight(), logicalHeight));
         return hintScreen.y;

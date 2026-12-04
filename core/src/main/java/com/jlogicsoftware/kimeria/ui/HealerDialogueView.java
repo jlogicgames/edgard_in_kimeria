@@ -41,7 +41,7 @@ public final class HealerDialogueView {
     /** The crest sits on the window's top edge, centred on the 176 px window (79 px from its left). */
     static final float CREST_W = 17f, CREST_H = 7f, CREST_Y = WINDOW_Y - 6f, CREST_OFFSET = 79f;
     static final float PLATE_W = 128f, PLATE_H = 22f, PLATE_Y = 192f, PLATE_INSET = 6f;
-    /** The text box (its ink inside the band): 556 px between its margins, four lines of the 18 px dialogue font. */
+    /** The text box (its ink inside the band): 556 px between its margins, four lines of the 12 px dialogue font (15 px a line). */
     static final float BOX_X = 24f, BOX_Y = 226f, BOX_W = 592f, BOX_H = 86f, BOX_BAND_OUT = 4f, BOX_INSET = 10f;
     static final float TEXT_X = BOX_X + 18f, TEXT_W = BOX_W - 36f, TEXT_Y = BOX_Y + 7f;
     static final int TEXT_LINES = 4;
@@ -50,14 +50,9 @@ public final class HealerDialogueView {
      * healer's window, the healer's ends at the right margin and wraps at Edgard's window. Mirrored, so both are 402 px wide.
      */
     static final float LINE_W = HEALER_WINDOW_X - TEXT_X, HEALER_LINE_X = EDGARD_WINDOW_X + WINDOW;
-    static final float TEXT_H = TEXT_LINES * FontSizes.DIALOGUE;
-    /**
-     * D137 (#491): the large text tier draws the dialogue at 20 px, so four lines are 80 px, not 72, and the box grows by the 4 px
-     * more it needs (ink 7 + 80 + 2 = 89, drawn 90); the prompt under it moves down with it and still clears the page border.
-     */
-    static final float BOX_H_LARGE = 90f, TEXT_H_LARGE = TEXT_LINES * FontSizes.DIALOGUE_LARGE;
+    static final float TEXT_H = TEXT_LINES * FontSizes.TEXT_LINE;
     static final float HINT_GAP = BOX_BAND_OUT + 4f;
-    static final float HINT_Y = BOX_Y + BOX_H + HINT_GAP, HINT_Y_LARGE = BOX_Y + BOX_H_LARGE + HINT_GAP;
+    static final float HINT_Y = BOX_Y + BOX_H + HINT_GAP;
     static final float PAGE_INSET = 10f;
     /** The middle column between the windows: the checklist and the choices of the pre-boss stop. */
     public static final float MIDDLE_X = EDGARD_WINDOW_X + WINDOW + 8f, MIDDLE_W = HEALER_WINDOW_X - MIDDLE_X - 8f;
@@ -123,9 +118,6 @@ public final class HealerDialogueView {
     private Patch windowLit, windowDim, plateLit, plateDim, box, page, choiceIdle, choiceSelected;
     private TextureRegion crestLit, crestDim, thread, glint;
     private BitmapFont font;
-    /** The text tier (D137) the font and the blocks were built for, and the box and prompt geometry that goes with it. */
-    private int fontGeneration = -1;
-    private float boxH = BOX_H, hintY = HINT_Y;
     // D132: the flights of this screen (created with the art, on the first render).
     private FlightFx flights;
     private SoftGlowFx fairyLight, elixirLight;
@@ -188,7 +180,6 @@ public final class HealerDialogueView {
     public void render(Batch batch, Overlay overlay, HealerDialogue dialogue, Language lang,
                        Level level, ArtifactInventory inventory) {
         load();
-        syncText();
         if (dialogue != flightsFor) beginDialogue(dialogue); // update runs only while a dialogue is live: a new one must not draw the last one's fairy or icons for its first frame
         boolean edgardSpeaking = dialogue.edgardSpeaking();
         float open = Math.min(1f, dialogue.openProgress());
@@ -215,8 +206,8 @@ public final class HealerDialogueView {
         }
 
         float boxOpen = Math.min(1f, open / BOX_OPEN);
-        float drawnH = Math.max(BOX_INSET * 2f, (boxH + BOX_BAND_OUT * 2f) * boxOpen);
-        float boxY = BOX_Y - BOX_BAND_OUT + (boxH + BOX_BAND_OUT * 2f - drawnH) / 2f;
+        float drawnH = Math.max(BOX_INSET * 2f, (BOX_H + BOX_BAND_OUT * 2f) * boxOpen);
+        float boxY = BOX_Y - BOX_BAND_OUT + (BOX_H + BOX_BAND_OUT * 2f - drawnH) / 2f;
         box.draw(batch, BOX_X - BOX_BAND_OUT, boxY, BOX_W + BOX_BAND_OUT * 2f, drawnH);
 
         if (open < 1f) return; // text, choices and the checklist come once the frame is whole
@@ -411,7 +402,7 @@ public final class HealerDialogueView {
             name(healerName, overlay, Msg.HEALER.t(lang), HEALER_WINDOW_X + (WINDOW - PLATE_W) / 2f, HEALER_GREEN);
             String hint = Msg.HEALER_HINT.t(lang);
             layout.setText(font, hint, HINT, TEXT_W, Align.right, false);
-            hintBlock.setText(layout, TEXT_X, overlay.textY(hintY));
+            hintBlock.setText(layout, TEXT_X, overlay.textY(HINT_Y));
             List<HealerDialogue.Choice> choices = dialogue.choices();
             for (int i = 0; i < choices.size(); i++) {
                 String label = choiceLabel(choices.get(i)).t(lang);
@@ -598,19 +589,9 @@ public final class HealerDialogueView {
         syncText();
     }
 
-    /**
-     * Takes the dialogue font of the current text tier (D137) and builds the text blocks for it; a no-op while the tier is the one
-     * they were built for. A tier change (a window resized across the scale limit, a tablet turned) empties the block memory, so the
-     * next {@link #rebuildBlocks} lays every line, name, choice and the checklist out again. An event, never per frame.
-     */
+    /** Takes the dialogue font and builds the text blocks for it, once, with the art. */
     private void syncText() {
-        int generation = assets.textGeneration();
-        if (generation == fontGeneration) return;
-        fontGeneration = generation;
-        boolean large = assets.largeText();
-        font = assets.font(FontSizes.dialogue(large));
-        boxH = large ? BOX_H_LARGE : BOX_H;
-        hintY = large ? HINT_Y_LARGE : HINT_Y;
+        font = assets.font(FontSizes.DIALOGUE);
         blockLanguage = null; blockDialogue = null; blockChecklist = null; blockLine = null;
         choicesSelected = -1; namesLit = -1;
         boolean integer = font.usesIntegerPositions();
