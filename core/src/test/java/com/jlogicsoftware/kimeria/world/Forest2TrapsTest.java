@@ -47,9 +47,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest2TrapsTest {
     private static final float STEP = 1f / 60f;
     // Authored geometry (docs/ROOMS.md, "forest-2 trap placement plan").
-    /** The false honey fungus (D63) stands at x 1672: the mastered hero takes off here (body right edge 22 px short of its cloud) and clears it. */
-    static final float FUNGUS_JUMP_X = 1619;
-    static final float VINE_X = 1850, ROOT_X = 2128, STONE_X = 2288, EXIT_X = 2384, ENTRANCE_X = 1296;
+    /** The false honey fungus (D63) stands at x 1688: the mastered hero takes off here (body right edge 22 px short of its cloud) and clears it. */
+    static final float FUNGUS_JUMP_X = 1635;
+    static final float VINE_X = 1866, ROOT_X = 2144, STONE_X = 2304, EXIT_X = 2400, ENTRANCE_X = 1312;
     static final float VINE_PERIOD = 3.7f;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
@@ -141,7 +141,7 @@ class Forest2TrapsTest {
         return false;
     }
 
-    /** What the scripted hero does; the canopy's old part (RedMob at 1472) is the same for all. */
+    /** What the scripted hero does; the canopy's old part (RedMob at 1488) is the same for all. */
     private static final class Plan {
         /** Frames the vine first lay wholly in the camera view, and the hero first came within its reach (-1 until then); filled by the run. */
         int seenFrame = -1, fullFrame = -1, reachFrame = -1;
@@ -157,12 +157,12 @@ class Forest2TrapsTest {
     private Run run(Level l, Plan plan, int maxFrames, float stopRight) {
         Player p = l.player;
         int lastJump = -2;
-        boolean jumpedStep = p.position.x > 1500, jumpedFungus = p.position.x > FUNGUS_JUMP_X, actionWasDown = false, wasMechanism = false;
+        boolean jumpedStep = p.position.x > 1516, jumpedFungus = p.position.x > FUNGUS_JUMP_X, actionWasDown = false, wasMechanism = false;
         for (int f = 0; f < maxFrames; f++) {
             held.clear(); pressed.clear();
             float r = bodyRight(l);
             boolean doJump = false, right = r < stopRight && f >= plan.delayFrames;
-            if (!jumpedStep && p.position.x >= 1400 && p.isOnGround()) { doJump = true; jumpedStep = true; }
+            if (!jumpedStep && p.position.x >= 1416 && p.isOnGround()) { doJump = true; jumpedStep = true; }
             if (!jumpedFungus && p.position.x >= FUNGUS_JUMP_X && p.isOnGround()) { doJump = true; jumpedFungus = true; }
             if (plan.jumpRoot && r >= plan.rootJumpRight && r < plan.rootJumpRight + 6 && p.isOnGround() && f - lastJump > 1) doJump = true;
             if (right) held.add(Input.Keys.D);
@@ -196,13 +196,13 @@ class Forest2TrapsTest {
 
     /**
      * D167: the platform before the falling one rose to y 240, and the one after it to y 176, so that no jump from the first
-     * (x 1488-1520) lands on the last (x 1648-1680) past the falling platform, at any moment and every frame rate (with the last at
+     * (x 1504-1536) lands on the last (x 1664-1696) past the falling platform, at any moment and every frame rate (with the last at
      * y 192, 79 of 1,584 such jumps did).
      */
     @Test void noJumpSkipsTheFallingPlatformOfTheAscent() {
         int jumps = 0;
         for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f, .05f})
-            for (float cx = 1482; cx <= 1526; cx += dt == STEP ? 2 : 4)
+            for (float cx = 1498; cx <= 1542; cx += dt == STEP ? 2 : 4)
                 for (float release : new float[]{3f, .3f, .15f})
                     for (float jumpAt = -.2f; jumpAt <= .14f; jumpAt += .033f) { // below zero: that long after he has left it (coyote)
                         Level l = level();
@@ -217,15 +217,15 @@ class Forest2TrapsTest {
                             held.clear(); pressed.clear();
                             if (t < release) held.add(Input.Keys.D);
                             Rectangle was = l.player.hitboxBounds();
-                            if (left < 0 && (was.x >= 1520 || was.y + was.height > 240.5f)) left = t;
+                            if (left < 0 && (was.x >= 1536 || was.y + was.height > 240.5f)) left = t;
                             boolean go = jumpAt >= 0 ? t >= jumpAt : left >= 0 && t >= left - jumpAt;
                             if (!jumped && go) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; jumps++; }
                             l.update(dt);
                             if (dead(l)) break;
                             Rectangle me = l.player.hitboxBounds();
                             float feet = me.y + me.height;
-                            onLog |= l.player.isOnGround() && Math.abs(feet - 224) < 1 && me.x < 1600 && me.x + me.width > 1568;
-                            assertFalse(!onLog && l.player.isOnGround() && Math.abs(feet - 176) < 1 && me.x + me.width > 1648,
+                            onLog |= l.player.isOnGround() && Math.abs(feet - 224) < 1 && me.x < 1616 && me.x + me.width > 1584;
+                            assertFalse(!onLog && l.player.isOnGround() && Math.abs(feet - 176) < 1 && me.x + me.width > 1664,
                                 "from " + cx + " (release " + release + ", jump " + jumpAt + ", step " + dt + ") to " + me);
                         }
                     }
@@ -256,7 +256,7 @@ class Forest2TrapsTest {
         assertTrue(text.contains("<object id=\"54\" name=\"Leg-hold\" type=\"LegHold\" x=\"496\" y=\"304\""), "the leg-hold on the entry room's floor");
         assertEquals(0, l.objects.stream().filter(FallingTrap.class::isInstance).filter(o -> !(o instanceof FallingStone)).count());
         Rectangle room = l.currentRoomBounds();
-        assertEquals(1280, room.x); assertEquals(1184, room.width, "the canopy grew by 448 px, then 64 px (#705)");
+        assertEquals(1296, room.x); assertEquals(1184, room.width, "the canopy grew by 448 px, then 64 px (#705); it moved 16 px right with the longer walls room (#794)");
     }
 
     @Test void nothingSharesAnEnvelopeOrATelegraphAndEveryGapIsAtLeast48Px() {
@@ -272,7 +272,7 @@ class Forest2TrapsTest {
         assertTrue(EXIT_X - (blast.x + blast.width) >= 48, "root blast square to the RoomExit");
         assertTrue(blast.x - ENTRANCE_X >= 48);
         // #500 (D105): Bat 65 left the room, so no enemy stands or patrols between the RedMob's span and the exit.
-        for (var o : l.objects) if (o instanceof Enemy<?> e && e.getX() > 1540)
+        for (var o : l.objects) if (o instanceof Enemy<?> e && e.getX() > 1556)
             fail("no enemy stands past the RedMob's span: " + e.getClass().getSimpleName() + " at x " + e.getX());
     }
 

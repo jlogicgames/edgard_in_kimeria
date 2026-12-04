@@ -221,8 +221,8 @@ class FallingPlatformFloorTest {
     @Test void forest1_144_ShortOfTheStepEveryKey() {
         for (int key : new int[]{RIGHT, LEFT, NONE}) ride("forest-1 (144,224) mounted at -16", this::forest1, 144, 224, -16, key, FLOOR1);
     }
-    @Test void forest2_Right() { rideAll("forest-2 (1568,224)", this::forest2, 1568, 224, ALL_FLOOR, RIGHT); }
-    @Test void forest2_Left() { rideAll("forest-2 (1568,224)", this::forest2, 1568, 224, ALL_FLOOR, LEFT); }
+    @Test void forest2_Right() { rideAll("forest-2 (1584,224)", this::forest2, 1584, 224, ALL_FLOOR, RIGHT); }
+    @Test void forest2_Left() { rideAll("forest-2 (1584,224)", this::forest2, 1584, 224, ALL_FLOOR, LEFT); }
 
     /** Over a pit nothing solid is beneath: the hero is carried with the platform exactly as before, until he leaves the room. */
     private void carriedDown(Level l, FallingPlatform p) {

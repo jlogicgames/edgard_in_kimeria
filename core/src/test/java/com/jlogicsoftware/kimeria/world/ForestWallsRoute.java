@@ -7,18 +7,18 @@ import java.util.Set;
 
 /**
  * The mastered route of {@code forest-walls} (#545, D116) with the ordinary controls, one frame at a time and no wall jump: climb the
- * three branches of the tree in front of the first wall (A1 x 832-864 y 240, A2 x 792-824 y 208, A3 x 832-864 y 144; the whole climb
+ * three branches of the tree in front of the first wall (A1 x 848-880 y 240, A2 x 800-832 y 208, A3 x 848-880 y 144; the whole climb
  * stands 16 px higher since D167, so a branch over the floor leaves a 48 px passage), then leap from
- * A3's top branch across the first wall (x 864-880) on to the second wall's top (x 960-976, y 192), where the Bat lies; walk off its
+ * A3's top branch across the first wall (x 880-896) on to the second wall's top (x 976-992, y 192), where the Bat lies; walk off its
  * end on to the YellowMob (a stomp) and on to the RedMob and the exit. A second route climbs out of the gap between the walls by tree B
- * (branch B1 x 904-936 y 240). Shared by {@code ForestWallsTest} and {@code RoomReplayTest}. World Y grows downward; positions are
+ * (branch B1 x 920-952 y 240). Shared by {@code ForestWallsTest} and {@code RoomReplayTest}. World Y grows downward; positions are
  * the body's centre x and its feet y (the body is 14 x 28 px).
  */
 final class ForestWallsRoute {
     /** Where the hero leaves the floor for A1, A1 for A2, A2 for A3 (body centre x), and where the leap leaves A3. */
-    static final float FLOOR_JUMP = 797f, A1_JUMP = 836f, A2_JUMP = 818f, LEAP = 840f;
+    static final float FLOOR_JUMP = 813f, A1_JUMP = 852f, A2_JUMP = 826f, LEAP = 856f;
     /** Where he steers to in the air for A1, A2, A3 (body centre x). */
-    static final float A1_LAND = 848f, A2_LAND = 808f, A3_LAND = 848f;
+    static final float A1_LAND = 864f, A2_LAND = 816f, A3_LAND = 864f;
     /** The platform tops: A1, A2, A3, wall 2, and B1. */
     static final float A1_TOP = 240f, A2_TOP = 208f, A3_TOP = 144f, WALL2_TOP = 192f, B1_TOP = 240f;
     private static final float SLACK = 0.5f;
@@ -31,7 +31,7 @@ final class ForestWallsRoute {
     /** {@code fromGap}: the hero stands in the gap between the walls and climbs out by tree B instead. */
     ForestWallsRoute(boolean fromGap) { this(fromGap, LEAP); }
 
-    /** {@code leap}: where the leap leaves A3 (body centre x): a late one (above x 851) overshoots the second wall. */
+    /** {@code leap}: where the leap leaves A3 (body centre x): a late one (above x 867) overshoots the second wall. */
     ForestWallsRoute(boolean fromGap, float leap) { this.fromGap = fromGap; this.leap = leap; step = fromGap ? 10 : 0; }
 
     int step() { return step; }
@@ -49,11 +49,11 @@ final class ForestWallsRoute {
             case 1 -> go(held, pressed, ground, cx, feet, A1_JUMP, A2_LAND, A2_TOP, false);
             case 2 -> go(held, pressed, ground, cx, feet, A2_JUMP, A3_LAND, A3_TOP, false);
             case 3 -> go(held, pressed, ground, cx, feet, leap, Float.NaN, WALL2_TOP, true);
-            case 10 -> go(held, pressed, ground, cx, feet, 896f, 920f, B1_TOP, false);
-            case 11 -> go(held, pressed, ground, cx, feet, 932f, 968f, WALL2_TOP, false);
+            case 10 -> go(held, pressed, ground, cx, feet, 912f, 936f, B1_TOP, false);
+            case 11 -> go(held, pressed, ground, cx, feet, 948f, 984f, WALL2_TOP, false);
             default -> held.add(Input.Keys.D);
         }
-        if (step == 3 && airborne && feet <= WALL2_TOP + SLACK && ground && cx >= 954 && cx <= 983) step = 4;
+        if (step == 3 && airborne && feet <= WALL2_TOP + SLACK && ground && cx >= 970 && cx <= 999) step = 4;
         if (step == 11 && airborne && ground && Math.abs(feet - WALL2_TOP) <= SLACK) step = 4;
     }
 

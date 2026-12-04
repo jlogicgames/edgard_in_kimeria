@@ -74,7 +74,7 @@ class RoomTest {
         level.rangedStock.restore(1);
         level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
         var first = refill(level);
-        assertEquals(1696, first.getX());
+        assertEquals(1712, first.getX());
         assertEquals(112, first.getY(), "SpawnPoints layer offset applies to the refill too");
         first.collideWithPlayer(); first.collideWithPlayer();
         assertEquals(2, level.rangedStock.count(), "One authored refill grants exactly one charge");
@@ -278,7 +278,7 @@ class RoomTest {
         level.enterNextRoom(player()); // forest-hollow -> forest-ridge (#525)
         assertEquals(new Vector2(5961, 256), level.player.position, "forest-ridge entrance (#525; 7 px left since #719)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(1296, 256), level.player.position);
+        assertEquals(new Vector2(1312, 256), level.player.position);
         var secondCoin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).findFirst().orElseThrow();
         secondCoin.collideWithPlayer();
         level.resetCurrentRoom(player());
@@ -290,13 +290,13 @@ class RoomTest {
     }
     @Test void hotReloadInSecondRoomKeepsPositionAndCorrectRespawnEntrance() {
         Level level = forest();
-        level.reloadAt(new Vector2(1500, 256));
-        assertEquals(new Vector2(1500, 256), level.player.position);
-        assertEquals(1280, level.currentRoomBounds().x);
+        level.reloadAt(new Vector2(1516, 256));
+        assertEquals(new Vector2(1516, 256), level.player.position);
+        assertEquals(1296, level.currentRoomBounds().x);
         level.resetCurrentRoom(player());
-        assertEquals(new Vector2(1296, 256), level.player.position);
+        assertEquals(new Vector2(1312, 256), level.player.position);
         assertEquals(Player.State.IDLE, level.player.getState());
-        assertEquals(1280, level.player.roomCameraTarget().x);
+        assertEquals(1296, level.player.roomCameraTarget().x);
     }
 
     private Collectable artifact(Level level, ItemType type) {
