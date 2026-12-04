@@ -61,6 +61,7 @@ public final class SavedProgress {
             preferences.remove(Settings.KEY_FIRST_DEATH_TOLD);
             preferences.remove(Settings.KEY_WITCH_TALE_TOLD);
             preferences.remove(Settings.KEY_FIRE_TALE_TOLD);
+            preferences.remove(Settings.KEY_FOREST_CHAPTER_TOLD);
             preferences.flush();
         }
         nextLevel = -1;
@@ -99,6 +100,12 @@ public final class SavedProgress {
     public void setWitchTaleTold(boolean told) { put(Settings.KEY_WITCH_TALE_TOLD, told); }
 
     public void setFireTaleTold(boolean told) { put(Settings.KEY_FIRE_TALE_TOLD, told); }
+
+    /** Whether the book's spread about the forest guardian (#776) was shown in this run; absent or malformed counts as told. */
+    public boolean forestChapterTold() { return told(Settings.KEY_FOREST_CHAPTER_TOLD); }
+
+    /** Written at once, false when a New Game starts and true when the spread opens, so Continue never repeats it. */
+    public void setForestChapterTold(boolean told) { put(Settings.KEY_FOREST_CHAPTER_TOLD, told); }
 
     private boolean told(String key) {
         if (preferences == null || !preferences.contains(key)) return true;

@@ -230,13 +230,81 @@ class CampaignFlowTest {
         startNewGameOnTutorial(); finishScripted(); game.loadNextLevel(); finishScripted();
         call("loadLevel"); // forest-1 loads headless since its sky went (#430)
         assertEquals("forest-1", ((Level) get("level")).name);
-        game.loadNextLevel();
-        assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex")); assertNull(get("healer"));
+        game.loadNextLevel(); // #776: the book's spread about the forest guardian comes first, with no healer
+        assertEquals("INTRO", state()); assertEquals(2, get("currentLevelIndex")); assertNull(get("healer"));
+        finishStory(); assertEquals("LOADING", state());
         call("loadLevel"); // forest-2, the boss level: its own scenes are unchanged
         assertEquals("forest-2", ((Level) get("level")).name);
         game.loadNextLevel();
         assertNotEquals("HEALER", state());
         assertNull(get("healer"));
+    }
+
+    /** A New Game run that has finished forest-0 and sits in forest-1, loaded and playing. */
+    private void startNewGameOnForestOne() throws Exception {
+        startNewGameOnTutorial(); finishScripted(); game.loadNextLevel(); finishScripted();
+        call("loadLevel"); call("beginLevelPlay");
+        assertEquals("forest-1", ((Level) get("level")).name);
+    }
+
+    @Test void theChapterSpreadOpensAtTheForestSeamBeforeTheBossLevelLoadsAndIsSavedAtOnce() throws Exception {
+        startNewGameOnForestOne();
+        assertFalse(progress.forestChapterTold(), "a New Game run has not heard it yet");
+        game.loadNextLevel();
+        assertEquals("INTRO", state()); assertNull(get("level"), "the level that ended is released behind the book");
+        assertEquals(2, get("currentLevelIndex")); assertEquals(2, progress.nextLevelIndex(), "the level save is written when the exit is reached");
+        assertTrue(progress.forestChapterTold(), "saved the moment it opens, so Continue never repeats it");
+        Language language = (Language) get("language");
+        assertEquals(String.join("\n\n", Msg.CHAPTER_FOREST_LEAF_1.t(language), Msg.CHAPTER_FOREST_LEAF_2.t(language)), ((IntroScreen) get("intro")).text());
+        assertEquals(2, ((IntroScreen) get("intro")).pages().pageCount(), "two leaves: one spread");
+        finishStory();
+        assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex"));
+        call("loadLevel");
+        assertEquals("forest-2", ((Level) get("level")).name);
+    }
+
+    @Test void theChapterSpreadCanBeSkippedAndTheNextLevelStillLoads() throws Exception {
+        startNewGameOnForestOne();
+        game.loadNextLevel();
+        IntroScreen story = (IntroScreen) get("intro");
+        update(2); update(IntroScreen.INPUT_LOCK_SECONDS + .01f); press(Input.Keys.ESCAPE);
+        assertEquals(IntroScreen.State.FADE_OUT, story.state(), "Escape, Back, Start and the touch button leave it like the opening");
+        update(2);
+        assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex"));
+        assertTrue(progress.forestChapterTold());
+    }
+
+    @Test void theChapterSpreadNeverOpensOnARetryRestartLevelContinueOrALegacySave() throws Exception {
+        startNewGameOnForestOne();
+        game.resetRoom(); // a death retry rebuilds the room and opens nothing
+        assertEquals("PLAYING", state());
+        call("restartLevel"); call("loadLevel"); call("beginLevelPlay");
+        assertEquals("PLAYING", state()); assertFalse(progress.forestChapterTold(), "retries and Restart Level neither open nor use up the spread");
+        game.loadNextLevel(); assertEquals("INTRO", state()); finishStory();
+        // The run goes on: Continue lands in forest-2 (index 2) and finishing forest-1 again, by Continue from index 1, repeats nothing.
+        progress.save(1); call("continueGame");
+        assertEquals(1, get("currentLevelIndex")); call("loadLevel"); call("beginLevelPlay");
+        game.loadNextLevel();
+        assertEquals("LOADING", state(), "already told in this run: Continue never repeats the spread");
+        // A save written before the spread existed carries no key: told.
+        HeadlessPreferences legacy = new HeadlessPreferences(new FileHandle(directory.resolve("legacy-chapter.xml").toFile()));
+        legacy.putInteger(Settings.KEY_NEXT_LEVEL, 1); legacy.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER); legacy.flush();
+        set("savedProgress", new SavedProgress(legacy, 3)); call("continueGame");
+        call("loadLevel"); call("beginLevelPlay");
+        game.loadNextLevel();
+        assertEquals("LOADING", state(), "a legacy save counts as told");
+        // A New Game starts the run again and the spread is due once more.
+        set("savedProgress", progress); call("newGame"); finishStory();
+        assertFalse(progress.forestChapterTold());
+    }
+
+    @Test void theForestSeamIsTheOnlySeamWithASpreadAndTheBossLevelEndsOnTheHealerAndTheEnding() throws Exception {
+        startNewGameOnTutorial(); finishScripted(); game.loadNextLevel();
+        assertEquals("HEALER", state(), "forest-0 to forest-1 stays the healer's farewell: no second text stacked on it");
+        finishScripted(); assertEquals("LOADING", state(), "no spread after the farewell");
+        assertFalse(progress.forestChapterTold());
+        assertEquals("forest-1", ((List<?>) get("LEVEL_NAMES")).get(1));
+        assertEquals("forest-1", get("FOREST_CHAPTER_SEAM"));
     }
 
     @Test void scriptedDialoguesAreSkippablePressByPressWithAtMostTwoPressesPerLine() throws Exception {
@@ -265,9 +333,11 @@ class CampaignFlowTest {
         assertEquals(1, new SavedProgress(prefs, 3).nextLevelIndex());
         call("loadLevel");
         assertEquals("forest-1", ((Level) get("level")).name);
-        game.loadNextLevel();
-        assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex"));
+        game.loadNextLevel(); // #776: the chapter spread, saved already, then the boss level
+        assertEquals("INTRO", state()); assertEquals(2, get("currentLevelIndex"));
         assertEquals(2, new SavedProgress(prefs, 3).nextLevelIndex());
+        finishStory();
+        assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex"));
         call("loadLevel");
         Level boss = (Level) get("level");
         assertEquals("forest-2", boss.name); assertTrue(boss.hasBossEncounter()); assertTrue(boss.hasNextRoom());

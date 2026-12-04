@@ -242,6 +242,23 @@ class IntroPagesTest {
         for (String leaf : leaves(Language.ENGLISH)) assertTrue(leaf.length() <= 200, "EN at most 200 characters a leaf (TEXT_STYLE section 3): " + leaf.length());
     }
 
+    /** #776, D192: the book's chapter spread about the forest guardian is one spread, two leaves, each fitting its page in every language. */
+    @Test void theChapterSpreadIsTwoLeavesThatFitInEveryLanguageAndKeepTheTaleLimits() {
+        Overlay overlay = storyOverlay();
+        String[] keys = {"CHAPTER_FOREST_LEAF_1", "CHAPTER_FOREST_LEAF_2"};
+        for (Language language : Language.values()) {
+            String[] leaves = {story(keys[0], language), story(keys[1], language)};
+            IntroPages pages = IntroPages.ofLeaves(leaves, p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
+            assertEquals(2, pages.pageCount(), language.code() + ": one spread, one page per leaf");
+            for (int leaf = 0; leaf < 2; leaf++) {
+                String where = language.code() + " chapter leaf " + (leaf + 1);
+                assertEquals(1, pages.end(leaf) - pages.first(leaf), where + ": one paragraph a leaf");
+                assertTrue(pages.bottom(leaf) <= IntroPages.PAGE_BOTTOM, where + " ends at " + pages.bottom(leaf));
+            }
+        }
+        for (String key : keys) assertTrue(story(key, Language.ENGLISH).length() <= 200, "EN at most 200 characters a leaf (TEXT_STYLE section 3): " + key);
+    }
+
     /** #772, D186: the opening is two spreads (four leaves), then play starts; no catalog carries a leaf the book no longer shows. */
     @Test void theOpeningIsTwoSpreadsAndNoCatalogKeepsAnExtraLeaf() {
         assertEquals(4, LEAVES, "two spreads of two leaves");

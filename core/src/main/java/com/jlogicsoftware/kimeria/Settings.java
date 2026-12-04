@@ -33,6 +33,11 @@ public final class Settings {
      * is written when a New Game starts and true when the piece opens. Absent (a save from before the tales) counts as told.
      */
     public static final String KEY_WITCH_TALE_TOLD = "witch-tale-told", KEY_FIRE_TALE_TOLD = "fire-tale-told";
+    /**
+     * Whether the book's chapter spread at the forest-1 to forest-2 seam (#776) was shown in the current run: false is written when
+     * a New Game starts and true when the spread opens. Absent (a save from before the spread) counts as told.
+     */
+    public static final String KEY_FOREST_CHAPTER_TOLD = "forest-chapter-told";
     public static final String KEY_FULLSCREEN = "fullscreen";
     public static final boolean DEFAULT_FULLSCREEN = true;
 
