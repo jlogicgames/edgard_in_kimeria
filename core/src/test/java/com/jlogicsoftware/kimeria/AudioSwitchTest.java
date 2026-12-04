@@ -190,22 +190,22 @@ class AudioSwitchTest {
         assertEquals(List.of("play", "stop"), storyTrack);
     }
 
-    /** The exit fanfare (the checkpoint's salute) is a music track: Sound off leaves it, Music off silences it at once and after a relaunch. */
-    @Test void theExitFanfareFollowsTheMusicSwitchOnly() throws Exception {
-        press(Msg.SOUND_LABEL); // effects off: the fanfare still plays
+    /** The exit fanfare (the checkpoint's salute) is a one-shot cue: Music off leaves it, Sound off silences it at once and after a relaunch (D189, #793). */
+    @Test void theExitFanfareFollowsTheSoundSwitchOnly() throws Exception {
+        press(Msg.MUSIC_LABEL); // music off: the fanfare still plays, as it did for the player who reported #793
         game.playFanfare();
         assertEquals(List.of("stop", "play"), fanfareTrack, "a fresh start of the track");
-        assertTrue(fanfareVolume > 0f);
-        assertEquals(List.of(), effects, "never a Sound");
-        press(Msg.MUSIC_LABEL); // a fanfare in the air ends at once
+        assertEquals(1f, fanfareVolume, "at the sound volume");
+        assertEquals(List.of(), effects, "a track, never a Sound");
+        press(Msg.SOUND_LABEL); // a fanfare in the air ends at once
         assertEquals(List.of("stop", "play", "stop"), fanfareTrack);
         game.playFanfare();
-        assertEquals(List.of("stop", "play", "stop"), fanfareTrack, "nothing starts while Music is off");
+        assertEquals(List.of("stop", "play", "stop"), fanfareTrack, "nothing starts while Sound is off");
         build(); // relaunch: the choice was saved
         fanfareTrack.clear();
         game.playFanfare();
         assertEquals(List.of(), fanfareTrack, "still silent after a relaunch");
-        press(Msg.MUSIC_LABEL);
+        press(Msg.SOUND_LABEL);
         game.playFanfare();
         assertEquals(List.of("stop", "play"), fanfareTrack, "back on at once");
     }
