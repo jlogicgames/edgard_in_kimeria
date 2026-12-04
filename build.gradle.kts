@@ -75,6 +75,16 @@ project(":core").tasks.named("check") { dependsOn(validateSpriteArt) }
 project(":lwjgl3").tasks.matching { it.name == "jar" }.configureEach { dependsOn(validateSpriteArt) }
 project(":web").tasks.matching { it.name == "gdx_teavm_web_js_release_build" }.configureEach { dependsOn(validateSpriteArt) }
 
+val validateIcons = tasks.register<Exec>("validateIcons") {
+    group = "verification"
+    description = "Checks that every platform's app icon is made from the one source, the shield with the sun (D186)."
+    workingDir = rootDir
+    commandLine(if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3", "tools/icon_sprites.py", "--check")
+}
+project(":core").tasks.named("check") { dependsOn(validateIcons) }
+project(":lwjgl3").tasks.matching { it.name == "jar" }.configureEach { dependsOn(validateIcons) }
+project(":web").tasks.matching { it.name == "gdx_teavm_web_js_release_build" }.configureEach { dependsOn(validateIcons) }
+
 val validateNamedParameters = tasks.register<Exec>("validateNamedParameters") {
     group = "verification"
     description = "Rejects unnamed tuning and geometry literals in changed production code."

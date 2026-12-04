@@ -25,7 +25,7 @@ needs memorizing. `packageDesktop` uses the
 integration to produce a native, self-contained build: `.exe`/`.msi` on Windows,
 `.app`/`.dmg` on macOS, `.deb`/`.rpm` on Linux — no local Java install needed to play it.
 jpackage can only target the OS it runs on, so `.github/workflows/deploy-desktop.yml`
-builds all three on a Windows/macOS/Linux matrix. The web build uses the
+builds all three on a Windows/macOS/Linux matrix. The app icon (the Kimeria shield with the sun, [D186](DECISIONS.md#d186-the-app-icon-is-the-kimeria-shield-with-the-sun-on-every-platform-785-2026-12-04-amends-d53)) is exported for every platform by `python3 tools/icon_sprites.py` from `art/icon/icon.grid` and the arms; never edit an exported icon by hand (`validateIcons` fails it). The web build uses the
 [gdx-teavm](https://github.com/xpenatan/gdx-teavm) backend, which compiles ordinary JVM
 bytecode to JavaScript via [TeaVM](https://teavm.org/) — see `web/build.gradle.kts` and
 `web/src/main/java/.../WebLauncher.java`. `.github/workflows/deploy-web.yml` builds and

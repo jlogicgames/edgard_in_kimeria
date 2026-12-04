@@ -2,7 +2,7 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background" />
     <foreground>
-        <!-- The picture fills the 72 of 108 units a launcher shows, which keeps the hero inside the round mask. -->
+        <!-- The picture fills the 72 of 108 units a launcher shows, which keeps the shield inside the round mask. -->
         <inset android:drawable="@drawable/ic_launcher_art" android:inset="16.7%" />
     </foreground>
 </adaptive-icon>

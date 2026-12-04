@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.lwjgl3;
 
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Preferences;
@@ -10,6 +11,9 @@ public class Lwjgl3Launcher {
     public static void main(String[] args) {
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Edgard in Kimeria");
+        // The shield with the sun (D186): the sizes the window, the taskbar and the Alt-Tab list pick from. macOS has no window icon here:
+        // its dock shows the .app's .icns, or -Xdock:icon in a run from source.
+        config.setWindowIcon(Files.FileType.Classpath, "icons/icon-16.png", "icons/icon-32.png", "icons/icon-64.png", "icons/icon-128.png", "icons/icon-256.png");
         config.useVsync(true);
         config.setForegroundFPS(60);
         // Fullscreen unless the player opted out in Options. The choice is read straight
