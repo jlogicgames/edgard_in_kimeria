@@ -5857,9 +5857,14 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
     drawn sweep (the tip at full amplitude), asks it whole in view from the first frame and for at least one period, and pins
     3.85 s (1.75). Other changed test pins: the vine's x, period and death time, the walker's start (66 px short of the vine),
     the pocket in `FirstMeetingPocketTest` (x 1898 to 1802). Scripted measurements; the author played the room on 2026-12-01 (#721) and asked for nothing.
-  - Wolf: a runner who lives through the assisted lunge is struck again after 3.07 s (1.97), only where its range goes on;
-    `forest-ridge`'s walk-forward runs are still mostly bitten without the assist (22 of 41 pauses, 69 of 121 starts) and none is
-    bitten with it; a trench jump from the mound face can pass over the ridge tuft (#705, [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)).
+  - Resolved by the author's decision "accept as built" (2026-12-04, [#718](https://github.com/jlogicgames/edgard_in_kimeria/issues/718)),
+    no code or map changed, so D158 and D165 stand: (1) a runner who lives through the assisted lunge is struck again after
+    3.07 s (1.97), only where the wolf's range goes on: the longer second wait is the proportional result of the hero's speed
+    (D166) and the re-strike stays a fixed rule with a drawn tell (D158); (2) `forest-ridge`'s walk-forward runs are still mostly
+    bitten without the assist and none with it (20 of 41 pauses and 88 of 121 starts after D167; accepted on 2026-11-29, see
+    below); (3) a trench jump from the mound face can pass over the ridge tuft, and the tuft stays where it is: the second
+    root's long zone reaches back over it, the two are one beat (D105), so that line still ends at a thorn the hero must jump.
+    `WolfTest` and `ForestRidgeTest` pins are unchanged.
 
 ## D167. Every walkable passage is at least 48 px ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704), 2026-11-29, amends D68, D80, D103, D106, D115, D145, D165, D166)
 
