@@ -268,7 +268,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private boolean pausedHealer;
     private IntroScreen intro;
     /**
-     * The tale so far (#775, D189): the spreads of {@link TaleSpreads} this run has been told, a bitmask. The opening adds its spreads
+     * The tale so far (#775, D191): the spreads of {@link TaleSpreads} this run has been told, a bitmask. The opening adds its spreads
      * as their leaves appear ({@link #updateStory}); the level save writes it, Continue loads what the save knew, New Game and the
      * ending clear it. {@link #tale} is the pause menu's reader while {@link UiState#TALE} shows.
      */
@@ -674,7 +674,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /**
-     * The pause menu's "Tale so far" (#775, D189): the book of the spreads this run has been told, over black. The level stays as it
+     * The pause menu's "Tale so far" (#775, D191): the book of the spreads this run has been told, over black. The level stays as it
      * was and the game stays paused; leaving comes back to the pause menu on the same row.
      */
     private void openTale() {

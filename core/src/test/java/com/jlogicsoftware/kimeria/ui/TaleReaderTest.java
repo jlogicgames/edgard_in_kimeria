@@ -21,7 +21,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The tale so far (#775, D189): the registry of spreads, the reader built from a mask of the ones told, its navigation and fade,
+ * The tale so far (#775, D191): the registry of spreads, the reader built from a mask of the ones told, its navigation and fade,
  * and every spread fitting its book page in all five languages.
  */
 class TaleReaderTest {

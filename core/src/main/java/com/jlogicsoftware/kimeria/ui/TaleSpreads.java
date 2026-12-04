@@ -4,7 +4,7 @@ import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
- * The tale so far (#775, D189): the one ordered list of every spread of the book the player can be told, the opening's two
+ * The tale so far (#775, D191): the one ordered list of every spread of the book the player can be told, the opening's two
  * spreads today. A spread is one or two leaves (each a catalog key of the tale voice), shown on the open book of the pause menu's
  * reader ({@link TaleReader}). The opening is cut from this list ({@link #openingLeaves}), so there is one source for what the
  * book says.

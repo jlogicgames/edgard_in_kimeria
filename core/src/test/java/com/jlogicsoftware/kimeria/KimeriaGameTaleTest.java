@@ -37,7 +37,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The tale so far (#775, D189) on the real KimeriaGame: the pause menu's item, the reader opened over the paused level and left
+ * The tale so far (#775, D191) on the real KimeriaGame: the pause menu's item, the reader opened over the paused level and left
  * again, what is told when (the opening, the save, New Game, Continue), and its input: fresh presses only, the skip button, the
  * halves of the picture, the return from leaving (D164). A frame runs the updates in the order {@code render()} runs them.
  */

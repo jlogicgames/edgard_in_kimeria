@@ -8,7 +8,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.localization.Language;
 
 /**
- * The tale so far (#775, D189): the pause menu's reader. It shows the spreads a run has been told ({@link TaleSpreads}), one open
+ * The tale so far (#775, D191): the pause menu's reader. It shows the spreads a run has been told ({@link TaleSpreads}), one open
  * spread at a time, in book order, on the same book and with the same leaf layout as the opening ({@link IntroBook},
  * {@link IntroPages#ofLeaves}, the story font), so a page looks as it did when it was told. Nothing unseen is ever on a page:
  * the page list is built once, on open, from the mask alone.

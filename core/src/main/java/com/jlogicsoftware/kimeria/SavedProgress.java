@@ -56,7 +56,7 @@ public final class SavedProgress {
     }
 
     /**
-     * The level save with the spreads of the tale the run has told (#775, D189): a bitmask over the {@link TaleSpreads} registry,
+     * The level save with the spreads of the tale the run has told (#775, D191): a bitmask over the {@link TaleSpreads} registry,
      * written in one flush with the level so Continue shows exactly what the save knew.
      */
     public void save(int nextLevelIndex, int taleMask) {

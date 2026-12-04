@@ -138,7 +138,7 @@ class SavedProgressTest {
         assertEquals("forest-1", levels.get(new SavedProgress(prefs, levels.size()).nextLevelIndex()));
     }
 
-    // ---- the tale so far (#775, D189): the told spreads travel with the level save ----
+    // ---- the tale so far (#775, D191): the told spreads travel with the level save ----
 
     @Test
     void theToldSpreadsAreSavedWithTheLevelRestoredAndClearedByNewGame() {

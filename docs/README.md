@@ -13,6 +13,7 @@ different scopes; a design decision is not evidence that a feature is implemente
 | [First external playtest](PLAYTEST_1.md) | Feedback of the first external playtest (2026-11-15), its analysis, the author's decisions and the follow-up issues #335-#352. |
 | [Second external playtest](PLAYTEST_2.md) | Feedback of the second external playtest (2026-11-21), its analysis, the author's decisions and the follow-up issues #531-#562 (umbrella #563). |
 | [Third external playtest](PLAYTEST_3.md) | Feedback of the third external playtest (2026-12-04, Android app), its analysis, the author's decisions and the follow-up issues #771-#777. |
+| [Fourth external playtest](PLAYTEST_4.md) | Feedback of a fourth round (2026-12-04, web build of 2026-12-03, Ukrainian): the dialogue's wording, controls and thread glint, and the leg-hold trap's look; its analysis and the open issues #796-#800. |
 | [Gameplay reference](GAMEPLAY.md) | How the current test build plays: controls, room flow, artifacts and the forest elixir. Start here when playing or checking existing behavior. |
 | [Two-level MVP](MVP.md) | The accepted existing test-version scope, campaign order, ending and save compatibility. Distinct from the upcoming mechanics MVP in the roadmap and from the full campaign. |
 | [Design decisions](DECISIONS.md) | Accepted campaign decisions and rationale, including D26's observe-plan-commit rule, death, retries, input, hitboxes and saves. Accepted entries may describe planned behavior; consult implementation documents for status. |

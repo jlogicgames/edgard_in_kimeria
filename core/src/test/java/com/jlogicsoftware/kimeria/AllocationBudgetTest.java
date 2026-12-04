@@ -2457,7 +2457,7 @@ class AllocationBudgetTest {
     // #303: the per-frame sites outside the particle code. Measured in 3 runs each: every scenario is 0.0 to 1.6 B/frame (the FPS label 1.6, the hint 0.9, the outlines 0.1 to 0.7), so the ceiling is the same 8 B as the particle scenarios.
     /** Measured 0.0 B/frame in 3 runs, instant text off and on (#336): the held turn button, reveal, turn fade, cue and flush of a 50-page-plus story, instant text off and on. */
     static final double PAGED_INTRO_CEILING = 8;
-    /** The tale so far (#775, D189): the pause menu's reader turning through many spreads, text fade, arrows and the skip button, instant text off and on. Measured 0.0 to 0.1 B/frame in 3 runs (2026-12-04), after subtracting the harness input proxy (120 B/frame). */
+    /** The tale so far (#775, D191): the pause menu's reader turning through many spreads, text fade, arrows and the skip button, instant text off and on. Measured 0.0 to 0.1 B/frame in 3 runs (2026-12-04), after subtracting the harness input proxy (120 B/frame). */
     static final double TALE_READER_CEILING = 8;
     static final int TALE_SPREAD_COPIES = 30, TALE_TURN_FRAMES = 20;
     /** The dialogue screen (D78, #337): measured in the tale (instant text off and on) and the pre-boss cases; see healerDialogueScreen. */
@@ -2934,7 +2934,7 @@ class AllocationBudgetTest {
         }
     }
 
-    /** The tale so far (#775, D189): a reader of many spreads (the opening's, repeated), turned forward and back, drawn with its arrows and the skip button. */
+    /** The tale so far (#775, D191): a reader of many spreads (the opening's, repeated), turned forward and back, drawn with its arrows and the skip button. */
     @Test void taleReader() {
         harness.font = new MetricsFont(FontSizes.STORY);
         for (boolean instant : new boolean[]{false, true}) {
