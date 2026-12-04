@@ -20,7 +20,12 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The silver thread of the dialogue screen (#495): none before the healer ties it, drawn in on that line, then there for good. */
+/**
+ * The silver thread of the dialogue screen (#495, #773, D188): the first-death line ties it, drawn in on that line (so does the extra line
+ * of the first pre-boss meeting of a player who has not died, {@code HEALER_TALE_THREAD_BOSS}); no other conversation
+ * (the short pieces, the farewell, the pre-boss meeting, the victory scene, the boss-retry offer) shows it until that line has been told,
+ * and each shows the whole thread from its opening after (author's decision, 2026-12-04).
+ */
 class HealerThreadTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int RECORDED = 256;
@@ -46,68 +51,106 @@ class HealerThreadTest {
     }
     @AfterEach void tearDown() { SoftDot.dispose(); Shaders.dispose(); harness.restoreGlobals(); }
 
-    private static HealerDialogue taleAt(Msg line) {
-        HealerDialogue tale = HealerDialogue.tutorialStart();
-        tale.update(HealerDialogue.OPEN_SECONDS);
-        tale.setInstantText(true);
-        while (tale.currentLine() != line) tale.advance(Language.ENGLISH);
-        tale.setInstantText(false);
-        return tale;
+    /** Every conversation but the first-death line, built before that line has been told (a player who has not died yet): no thread. */
+    private static List<HealerDialogue> beforeTheFirstDeath() {
+        return List.of(HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false), HealerDialogue.tutorialEnd(false),
+            HealerDialogue.afterVictory(false), HealerDialogue.bossRetry(false),
+            new HealerDialogue(false, false, false, false, false, true, false), new HealerDialogue(false, false, false, false, true, false, false));
     }
 
+    /** The first pre-boss meetings of a player who has not died: the healer ties the thread on the extra line after Edgard's reply (#773, D188). */
+    private static List<HealerDialogue> firstMeetingsOfAPlayerWhoNeverDied() {
+        return List.of(new HealerDialogue(false, false, false, false, false, false, false), new HealerDialogue(true, true, true, true, false, false, false));
+    }
+
+    /** The conversations that show the whole thread from the opening once the first death was told. */
     private static List<HealerDialogue> laterConversations() {
-        return List.of(HealerDialogue.tutorialEnd(), HealerDialogue.firstDeath(), HealerDialogue.afterVictory(),
-            new HealerDialogue(false, false, false, false, false), new HealerDialogue(false, false, false, false, false, true),
-            new HealerDialogue(true, true, true, true, false), new HealerDialogue(false, false, false, false, true));
+        return List.of(HealerDialogue.taleFairy(true), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.tutorialEnd(true),
+            HealerDialogue.afterVictory(true), HealerDialogue.bossRetry(true),
+            new HealerDialogue(false, false, false, false, false, false, true), new HealerDialogue(false, false, false, false, false, true, true),
+            new HealerDialogue(true, true, true, true, false, false, true), new HealerDialogue(false, false, false, false, true, false, true));
     }
 
-    @Test void theStartTaleHasNoThreadBeforeTheLineThatTiesIt() {
-        for (boolean instant : new boolean[]{false, true}) {
-            HealerDialogue tale = HealerDialogue.tutorialStart();
-            tale.setInstantText(instant);
-            tale.update(HealerDialogue.OPEN_SECONDS);
-            int lines = 0;
-            while (tale.currentLine() != Msg.HEALER_TALE_THREAD) {
-                tale.update(10f); // however long a line stays up
-                assertEquals(0f, tale.threadTied(), "instant text " + instant + ": " + tale.currentLine());
-                tale.advance(Language.ENGLISH);
-                lines++;
+    @Test void noConversationHasAThreadBeforeTheFirstDeathWasTold() {
+        for (boolean instant : new boolean[]{false, true}) for (HealerDialogue scene : beforeTheFirstDeath()) {
+            scene.setInstantText(instant);
+            scene.update(HealerDialogue.OPEN_SECONDS);
+            for (int press = 0; press < 20; press++) {
+                scene.update(10f); // however long a line stays up
+                assertEquals(0f, scene.threadTied(), "instant text " + instant + ": " + scene.kind() + " " + scene.currentLine());
+                scene.advance(Language.ENGLISH);
             }
-            assertEquals(5, lines, "the thread is tied on the sixth line");
         }
     }
 
-    @Test void theTyingLineDrawsTheThreadInAndEveryLaterLineKeepsIt() {
-        HealerDialogue tale = taleAt(Msg.HEALER_TALE_THREAD);
+    @Test void theFirstMeetingOfAPlayerWhoNeverDiedTiesTheThreadOnItsThirdLine() {
+        for (boolean instant : new boolean[]{false, true}) for (HealerDialogue meeting : firstMeetingsOfAPlayerWhoNeverDied()) {
+            assertTrue(meeting.tiesThread());
+            meeting.setInstantText(instant);
+            meeting.update(HealerDialogue.OPEN_SECONDS);
+            for (int line = 0; line < 2; line++) {
+                Msg shown = meeting.currentLine();
+                meeting.update(10f);
+                assertEquals(0f, meeting.threadTied(), "line " + line + " " + shown + ": no thread before the healer ties it");
+                for (int press = 0; press < 2 && meeting.currentLine() == shown; press++) meeting.advance(Language.ENGLISH); // reveal, then next
+            }
+            assertEquals(Msg.HEALER_TALE_THREAD_BOSS, meeting.currentLine(), "after the greeting and Edgard's reply");
+            assertFalse(meeting.edgardSpeaking());
+            assertEquals(instant ? 1f : 0f, meeting.threadTied(), "the tying starts on the line's first frame");
+            if (!instant) {
+                meeting.update(HealerDialogue.THREAD_TIE_SECONDS / 2f);
+                assertEquals(.5f, meeting.threadTied(), .001f, "drawn in over THREAD_TIE_SECONDS, as on the first-death line");
+                meeting.update(HealerDialogue.THREAD_TIE_SECONDS);
+            }
+            assertEquals(1f, meeting.threadTied());
+            meeting.advance(Language.ENGLISH);
+            meeting.advance(Language.ENGLISH);
+            assertNotEquals(Msg.HEALER_TALE_THREAD_BOSS, meeting.currentLine());
+            assertEquals(1f, meeting.threadTied(), "whole for the rest of the meeting");
+        }
+    }
+
+    @Test void onlyTheFirstMeetingOfAPlayerWhoNeverDiedHasTheLine() {
+        for (boolean told : new boolean[]{false, true}) for (boolean paid : new boolean[]{false, true}) for (boolean returning : new boolean[]{false, true}) {
+            HealerDialogue meeting = new HealerDialogue(true, true, true, false, paid, returning, told);
+            boolean expected = !told && !paid && !returning;
+            assertEquals(expected, meeting.tiesThread(), "told " + told + " paid " + paid + " returning " + returning);
+            meeting.setInstantText(true);
+            boolean seen = false;
+            for (int press = 0; press < 8; press++) { seen |= meeting.currentLine() == Msg.HEALER_TALE_THREAD_BOSS; meeting.advance(Language.ENGLISH); }
+            assertEquals(expected, seen, "told " + told + " paid " + paid + " returning " + returning);
+        }
+    }
+
+    @Test void theFirstDeathLineIsTheOneThatTiesTheThread() {
+        for (boolean instant : new boolean[]{false, true}) {
+            HealerDialogue line = HealerDialogue.firstDeath();
+            line.setInstantText(instant);
+            line.update(HealerDialogue.OPEN_SECONDS);
+            assertEquals(Msg.HEALER_FIRST_DEATH, line.currentLine());
+            assertEquals(instant ? 1f : 0f, line.threadTied(), "instant text " + instant + ": the tying starts on the line, line 0");
+        }
+    }
+
+    @Test void theTyingLineDrawsTheThreadInOverItsTimeAndKeepsItWhole() {
+        HealerDialogue tale = HealerDialogue.firstDeath();
+        tale.update(HealerDialogue.OPEN_SECONDS);
         assertEquals(0f, tale.threadTied(), "the line's first frame: nothing yet");
         tale.update(HealerDialogue.THREAD_TIE_SECONDS / 4f);
         assertEquals(.25f, tale.threadTied(), .001f);
         tale.advance(Language.ENGLISH); // the first press only shows the whole line: the draw-in goes on
-        assertEquals(Msg.HEALER_TALE_THREAD, tale.currentLine());
+        assertEquals(Msg.HEALER_FIRST_DEATH, tale.currentLine());
         assertEquals(.25f, tale.threadTied(), .001f);
         tale.update(HealerDialogue.THREAD_TIE_SECONDS / 4f);
         assertEquals(.5f, tale.threadTied(), .001f);
         tale.update(HealerDialogue.THREAD_TIE_SECONDS);
         assertEquals(1f, tale.threadTied());
-        tale.setInstantText(true);
-        while (tale.currentLine() != Msg.EDGARD_TALE_UNDERSTOOD) {
-            tale.advance(Language.ENGLISH);
-            assertEquals(1f, tale.threadTied(), "tied for good: " + tale.currentLine());
-        }
-    }
-
-    @Test void leavingTheTyingLineEarlyLeavesTheThreadWhole() {
-        HealerDialogue tale = taleAt(Msg.HEALER_TALE_THREAD);
-        tale.update(.1f);
-        tale.advance(Language.ENGLISH); // reveals
-        tale.advance(Language.ENGLISH); // leaves
-        assertEquals(Msg.HEALER_TALE_FIREGIFT, tale.currentLine());
-        assertEquals(1f, tale.threadTied());
-        assertEquals(0f, tale.glintTime(), "and its glint sets off with the line");
+        tale.update(10f);
+        assertEquals(1f, tale.threadTied(), "tied for good");
     }
 
     @Test void instantTextTiesTheThreadOnTheLinesFirstFrame() {
-        HealerDialogue tale = taleAt(Msg.HEALER_TALE_THREAD);
+        HealerDialogue tale = HealerDialogue.firstDeath();
         tale.setInstantText(true);
         assertEquals(1f, tale.threadTied(), "no motion with instant text");
         assertEquals(0f, tale.glintTime());
@@ -146,21 +189,37 @@ class HealerThreadTest {
         return new Drawn(whole, batch.croppedCount() > 0 ? batch.lastCroppedWidth() : 0f, glintX);
     }
 
-    @Test void theScreenShowsNeitherThreadNorGlintBeforeTheThreadIsTied() {
-        HealerDialogue tale = HealerDialogue.tutorialStart();
-        while (tale.currentLine() != Msg.HEALER_TALE_THREAD) {
-            for (int i = 0; i < 90; i++) {
-                tale.update(STEP);
-                assertTrue(frame(tale).nothing(), tale.currentLine() + " frame " + i);
+    @Test void theScreenShowsNeitherThreadNorGlintBeforeTheFirstDeathWasTold() {
+        for (HealerDialogue scene : beforeTheFirstDeath()) {
+            for (int line = 0; line < 4; line++) {
+                for (int i = 0; i < 90; i++) {
+                    scene.update(STEP);
+                    assertTrue(frame(scene).nothing(), scene.kind() + " " + scene.currentLine() + " frame " + i);
+                }
+                scene.advance(Language.ENGLISH); // reveals the line if it is still typing
+                if (scene.fullyRevealed(Language.ENGLISH)) scene.advance(Language.ENGLISH);
             }
-            tale.advance(Language.ENGLISH); // reveals the line if it is still typing
-            if (tale.fullyRevealed(Language.ENGLISH)) tale.advance(Language.ENGLISH);
         }
-        assertTrue(frame(tale).nothing(), "the tying line's first frame");
+    }
+
+    @Test void theFirstMeetingScreenDrawsNoThreadUntilItsThirdLineThenDrawsItInAndKeepsIt() {
+        HealerDialogue meeting = firstMeetingsOfAPlayerWhoNeverDied().get(0);
+        for (int line = 0; line < 2; line++) {
+            for (int i = 0; i < 90; i++) { meeting.update(STEP); assertTrue(frame(meeting).nothing(), "line " + line + " frame " + i); }
+            meeting.advance(Language.ENGLISH);
+            if (meeting.fullyRevealed(Language.ENGLISH)) meeting.advance(Language.ENGLISH);
+        }
+        assertEquals(Msg.HEALER_TALE_THREAD_BOSS, meeting.currentLine());
+        meeting.update(STEP);
+        Drawn drawing = frame(meeting);
+        assertTrue(!drawing.whole() && drawing.part() > 0f, "drawing in on the line");
+        meeting.update(HealerDialogue.THREAD_TIE_SECONDS);
+        assertTrue(frame(meeting).whole(), "whole once tied");
     }
 
     @Test void theThreadDrawsInFromEdgardWithTheGlintOnItsEndThenTheGlintRunsFromTheHealerToEdgard() {
-        HealerDialogue tale = taleAt(Msg.HEALER_TALE_THREAD);
+        HealerDialogue tale = HealerDialogue.firstDeath();
+        tale.update(HealerDialogue.OPEN_SECONDS);
         int tying = Math.round(HealerDialogue.THREAD_TIE_SECONDS / STEP);
         float width = 0f, glintX = -1f;
         for (int i = 0; i < tying - 2; i++) {
@@ -192,7 +251,7 @@ class HealerThreadTest {
             Drawn drawn = frame(dialogue);
             assertTrue(drawn.whole() && !Float.isNaN(drawn.glintX()), dialogue.kind().name());
         }
-        HealerDialogue opening = HealerDialogue.tutorialEnd();
+        HealerDialogue opening = HealerDialogue.tutorialEnd(true);
         opening.update(HealerDialogue.OPEN_SECONDS * .66f);
         Drawn drawn = frame(opening);
         assertTrue(drawn.part() > 0f && !drawn.whole() && Float.isNaN(drawn.glintX()), "it still draws in with the opening, without a glint");

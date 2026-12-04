@@ -149,7 +149,7 @@ public final class HealerDialogueView {
     private boolean hasBat, hasMushroom, allCoins;
     private int coinsSecured, coinsTotal;
     /**
-     * Starting room of the glyph map: above the longest line in the catalogs (de HEALER_TALE_FIREGIFT, 257 characters;
+     * Starting room of the glyph map: above the longest line in the catalogs (199 characters since #773, pl HEALER_TALE_BLESSING and HEALER_TALE_THREAD_BOSS, de HEALER_FIRST_DEATH; 257 before the short tales;
      * {@code HealerDialogueTest} pins it), so it never grows in practice; a longer line grows it when the line changes.
      */
     static final int LINE_GLYPHS = 320;
@@ -260,6 +260,7 @@ public final class HealerDialogueView {
             batch.draw(glint, Math.round(HEALER_CENTRE_X - GLINT / 2f), Math.round(HEALER_CENTRE_Y - GLINT / 2f), GLINT, GLINT);
         if (fairyStart >= 0f) {
             float lt = dialogue.instantText() ? FAIRY_APPEAR + FAIRY_FLIGHT : dialogue.time() - fairyStart;
+            fairyDrawn = lt;
             fairyPosition(lt, fairyPoint);
             fairyLight.place(fairyPoint.x, fairyPoint.y, FAIRY_GLOW_RADIUS, FAIRY_GLOW_RADIUS);
             fairyLight.render(batch, 1f);
@@ -271,6 +272,7 @@ public final class HealerDialogueView {
     }
 
     private final Vector2 fairyPoint = new Vector2();
+    private float fairyDrawn = -1f;
 
     /** Where the fairy's centre is {@code lt} seconds into her line: waiting at the healer's, flying (eased, bowed up), then hovering with a bob. */
     static void fairyPosition(float lt, Vector2 out) {
@@ -299,14 +301,14 @@ public final class HealerDialogueView {
 
     /** The line that gives the fairy (D132; the tester's quoted line is about the handles, this one introduces her). */
     static boolean fairyLine(HealerDialogue dialogue) {
-        return dialogue.kind() == HealerDialogue.Kind.TUTORIAL_START && dialogue.currentLine() == Msg.HEALER_TALE_FAIRY;
+        return dialogue.kind() == HealerDialogue.Kind.TALE_FAIRY && dialogue.currentLine() == Msg.HEALER_TALE_FAIRY;
     }
 
     /**
      * Advances this screen's flights and light by {@code dt}; called by the host once a frame while the dialogue runs (never while
      * paused), after {@link HealerDialogue#update}. Cosmetic: nothing here reads or changes the inventory, the coins or the dialogue.
      * The paid screen's hand-over and the elixir start when it is first seen (after the settled payment, not before); the fairy
-     * starts on her line and stays for the rest of the dialogue.
+     * starts on her line, once the screen is open (so her whole twinkle is seen), and stays for the rest of the dialogue.
      */
     public void update(float dt, HealerDialogue dialogue) {
         if (flights == null) return; // the art is fetched by the first render
@@ -321,7 +323,7 @@ public final class HealerDialogueView {
             elixirLight.place(EDGARD_CENTRE_X, EDGARD_CENTRE_Y, ELIXIR_GLOW_RADIUS, ELIXIR_GLOW_RADIUS);
             elixirLight.update(step);
         }
-        if (fairyStart < 0f && fairyLine(dialogue)) fairyStart = dialogue.time();
+        if (fairyStart < 0f && fairyLine(dialogue) && dialogue.openProgress() >= 1f) fairyStart = dialogue.time(); // render draws nothing of her while the screen opens: her twinkle starts on the first frame it can be seen
         if (fairyStart >= 0f) fairyLight.update(step);
     }
 
@@ -332,6 +334,9 @@ public final class HealerDialogueView {
 
     /** Whether the fairy is on screen, for tests. */
     public boolean fairyShown() { return fairyStart >= 0f; }
+
+    /** Her line time at the last frame she was drawn, or -1 if she has not been drawn yet; for tests. */
+    float fairyDrawnAt() { return fairyDrawn; }
 
     /** The sound a flight just earned (an arrival), once; null when none. The host plays it. */
     public String takeSound() {
@@ -345,7 +350,7 @@ public final class HealerDialogueView {
         flights.clear();
         elixirLight.clear(); fairyLight.clear();
         Arrays.fill(handoverSlot, -1);
-        elixirSlot = -1; fairyStart = -1f; elixirGlow = 0f; arrivalGlint = 0f;
+        elixirSlot = -1; fairyStart = -1f; fairyDrawn = -1f; elixirGlow = 0f; arrivalGlint = 0f;
         if (!dialogue.paid() || !dialogue.showsChecklist()) return;
         if (dialogue.instantText()) { pendingSound = ELIXIR_SOUND; return; } // no motion with instant text; the state is the same
         float now = dialogue.time();

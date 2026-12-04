@@ -581,9 +581,12 @@ open). It is never played by gameplay code and does not count as a sound effect 
 
 A level's end (the checkpoint, `Player.reachedCheckpoint`): the hero holds the raised sword as a salute for 3 s (the `disappear`
 clip of D79), and a short heroic fanfare plays over it, in the manner of the DOS adventure era, instead of the voice effect that
-played before. It is **music, not an effect**: a streamed `Music` track (`KimeriaGame.playFanfare`, through `GameContext`), so the
-Music switch governs it and Sound does not; Music off plays nothing at the checkpoint, and switching Music off ends a running
-fanfare at once. The portal's `disappear` after the boss is unchanged.
+played before. It is a **one-shot cue of the event**, like the voice effect it replaced, played as a streamed `Music` track
+(`KimeriaGame.playFanfare`, through `GameContext`) because a 3 s tune is better streamed than preloaded. The **Sound switch governs
+it** and Music does not ([D189](DECISIONS.md#d189-the-exit-fanfare-follows-the-sound-switch-not-music-793-2026-12-04-amends-d141), #793):
+Sound off plays nothing at the checkpoint, and switching Sound off ends a running fanfare at once. (It was first built under the
+Music switch; a player who had turned the menu and story music off, as the author did, then heard nothing at a level's end.)
+The portal's `disappear` after the boss is unchanged.
 
 - **The tune (original, nothing sampled or quoted):** a rising I - IV - V - I in C major of triplet runs (`FANFARE_LEAD`): G4 C5 E5
   and a held G5 over C; A4 C5 F5 and a held A5 over F; B4 D5 G5 over G; home on a high C6 with the full chord. Every melody
@@ -597,10 +600,10 @@ fanfare at once. The portal's `disappear` after the boss is unchanged.
   `generate_sounds.py` and `test_generate_sounds.py` do not carry it and `SoundPreloadTest` lists it with `intro` as streamed music.
 - **Gates:** `python3 -m unittest tools.test_generate_music` (deterministic bytes, the shipped file equals the generator, 2.9 to 3.0 s,
   the level, a quiet start and a faded end, the pickup climbs G4 C5 E5, the last chord is C major with no semitone clash);
-  `AudioSwitchTest` (follows Music only), `RoomTest` (a checkpoint plays it once and no sound effect). Preview:
+  `AudioSwitchTest` (follows Sound only), `RoomTest` (a checkpoint plays it once and no sound effect). Preview:
   `art/audio/previews/exit_fanfare.png`.
 - **Regenerate:** `python3 tools/audio/generate_music.py`.
-- **Status:** generated and gated; the author has not auditioned it in the game (the agent cannot hear it). What to hear: finish the
+- **Status:** generated and gated; the author auditioned it when it shipped (#770), then reported it silent with Music off ([#793](https://github.com/jlogicgames/edgard_in_kimeria/issues/793)): fixed by D189, to be heard again in the game on desktop, web and a phone under #793 (the agent cannot hear it). What to hear: finish the
   first level and stand at the checkpoint: the fanfare should rise and land on the last chord as the salute ends.
 
 ## The Sound and Music switches ([D141](DECISIONS.md#d141-options-has-a-sound-switch-and-a-music-switch-494-2026-11-25), #494)
@@ -609,10 +612,10 @@ Options has two independent switches, both on by default and saved in the player
 
 | Switch | Silences | Where it is read |
 | --- | --- | --- |
-| **Sound** | every `.wav` effect played as a libGDX `Sound`: one-shots, loops (`wall_rumble`), the menu hover and click, the desktop keep-alive loop | `KimeriaGame.playSounds()` and the play methods behind it |
-| **Music** | the streamed `Music` tracks: `main_menu.mp3`, the story track `intro.wav` and the exit fanfare `exit_fanfare.wav` | `updateMenuMusic`, `updateIntroMusic`, `playFanfare` |
+| **Sound** | every `.wav` effect played as a libGDX `Sound`: one-shots, loops (`wall_rumble`), the menu hover and click, the desktop keep-alive loop, and the exit fanfare `exit_fanfare.wav` (a one-shot cue played as a stream, D189) | `KimeriaGame.playSounds()` and the play methods behind it, `playFanfare` |
+| **Music** | the looping streamed tracks: `main_menu.mp3` and the story track `intro.wav` | `updateMenuMusic`, `updateIntroMusic` |
 
-Switching applies at once: Sound off also ends the running loops, Music off stops the track with no fade. A one-shot already
+Switching applies at once: Sound off also ends the running loops and a fanfare in the air, Music off stops the track with no fade. A one-shot already
 playing (the click of the press that switched Sound off) ends by itself. A new effect goes through `KimeriaGame.playSound`
 or `loopSound`; a new music track reads the Music switch.
 

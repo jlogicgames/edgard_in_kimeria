@@ -500,8 +500,8 @@ Full stock retains the pickup and shows a local hint; the HUD uses three icons
 with missing charges darkened. Validate campaign supply and prices on real levels.
 
 **Story origin (#340):** the fireball is a spark of the healer's own fire, given with the
-silver thread; every refill found on the road is the same fire. The start tale says it is not
-endless, which matches the scarcity above ([STORY.md](STORY.md)).
+silver thread; every refill found on the road is the same fire. The fire piece, told on entering
+`forest-1-route` (D188), says it is not endless, which matches the scarcity above ([STORY.md](STORY.md)).
 
 Required routes must remain possible without consumable ranged attacks. The player
 chooses where to spend an advantage; empty ammunition must not block progress.
@@ -589,7 +589,8 @@ continuing after closing the application have different recovery boundaries.
 | Event | Rule |
 | --- | --- |
 | Death in a room | Restore its retry state, including ranged stock. Roll back this attempt's pickups; retain earlier secured progress. The silver thread pulls Edgard back to the room entrance under a death fade ([D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)). |
-| First death of a New Game run | The healer's one line on the dialogue screen (`HEALER_FIRST_DEATH`, D81). A flag is saved when it opens, so Continue never repeats it; New Game clears it; never on a later death, Restart Level or a collection return. |
+| First death of a New Game run | The healer's line that ties the silver thread, on the dialogue screen (`HEALER_FIRST_DEATH`, D81, D188). A flag is saved when it opens, so Continue never repeats it; New Game clears it; never on a later death, Restart Level or a collection return. A player who has not died by the first pre-boss meeting is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, D188), which sets the same flag. |
+| Entering `forest-1-traps` or `forest-1-route` | The healer's one-line piece on the witch's traps or the fire gift, once per New Game, only on the room change (`tale` property, D188); a flag each is saved when it opens, like the first-death flag. |
 | Successful room exit | Secure results; remaining stock becomes the next room's starting stock. A room transition is not a persistent save. |
 | Level completion | Automatically save the next level. |
 | Continue after closing the game | Start the saved level from its beginning. Currently only the level index is saved. |
@@ -617,8 +618,8 @@ hypothesis, including observation and attempts.
 Current persistence is documented in
 [D8](DECISIONS.md#d8-main-menu-has-continue-and-new-game) and
 [DEVELOPMENT.md](DEVELOPMENT.md#game-state-progress-and-saves).
-It does not save inventory or elixir. Besides the level, it saves one narrative flag: whether this
-run's healer has said the first-death line (D81), and which spreads of the tale the run has been told (the bitmask behind "Tale so far", [D189](DECISIONS.md#d189-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)). Stage → level → room hierarchy alone does
+It does not save inventory or elixir. Besides the level, it saves three narrative flags: whether this
+run's healer has said the first-death line (D81) and the witch and fire pieces (D188), and which spreads of the tale the run has been told (the bitmask behind "Tale so far", [D189](DECISIONS.md#d189-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)). Stage → level → room hierarchy alone does
 not require mid-level saves or saving only at stage boundaries.
 
 **Open for the campaign:** persistent tablet progress and how Continue restores

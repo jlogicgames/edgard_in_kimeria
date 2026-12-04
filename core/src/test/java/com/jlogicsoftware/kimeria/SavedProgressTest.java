@@ -214,4 +214,26 @@ class SavedProgressTest {
         assertEquals(1, after.nextLevelIndex());
         assertEquals(0b1, after.taleMask(), "exactly the spreads told when the level was completed");
     }
+
+    /** #773: the witch and fire pieces are saved like the first-death line: absent or malformed counts as told, written at once, cleared by New Game. */
+    @Test
+    void theWitchAndFireTalesCountAsToldWithoutTheKeysAndSurviveARelaunchOnceWritten() {
+        Preferences prefs = preferences();
+        SavedProgress progress = new SavedProgress(prefs, 3);
+        assertTrue(progress.witchTaleTold(), "a save from before the tales: told");
+        assertTrue(progress.fireTaleTold());
+        progress.setWitchTaleTold(false);
+        progress.setFireTaleTold(false);
+        SavedProgress relaunched = new SavedProgress(preferences(), 3);
+        assertFalse(relaunched.witchTaleTold(), "written at once, no level save needed");
+        assertFalse(relaunched.fireTaleTold());
+        assertFalse(relaunched.exists(), "the flags are no level save");
+        relaunched.setWitchTaleTold(true);
+        assertTrue(new SavedProgress(preferences(), 3).witchTaleTold());
+        assertFalse(new SavedProgress(preferences(), 3).fireTaleTold(), "each piece has its own key");
+        relaunched.clear();
+        assertFalse(preferences().contains(Settings.KEY_WITCH_TALE_TOLD));
+        assertFalse(preferences().contains(Settings.KEY_FIRE_TALE_TOLD));
+        assertTrue(new SavedProgress(preferences(), 3).fireTaleTold(), "cleared: absent counts as told until a New Game writes false");
+    }
 }

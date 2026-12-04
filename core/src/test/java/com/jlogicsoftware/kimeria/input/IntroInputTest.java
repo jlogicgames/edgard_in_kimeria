@@ -65,7 +65,7 @@ class IntroInputTest {
     @Test void aHeldConfirmKeyAdvancesInstantDialogueOneLineNotMany() {
         IntroInput dialogueInput = new IntroInput();
         com.jlogicsoftware.kimeria.localization.Language language = com.jlogicsoftware.kimeria.localization.Language.ENGLISH;
-        var dialogue = com.jlogicsoftware.kimeria.ui.HealerDialogue.tutorialStart();
+        var dialogue = com.jlogicsoftware.kimeria.ui.HealerDialogue.tutorialEnd(true);
         dialogue.setInstantText(true);
         dialogueInput.reset(input);
         down[Input.Keys.ENTER] = true;
@@ -75,13 +75,13 @@ class IntroInputTest {
             if (dialogueInput.skipPressed(input) && dialogueInput.keyPressed(Input.Keys.ENTER)) { dialogue.advance(language); advanced++; }
         }
         assertEquals(1, advanced);
-        assertEquals(com.jlogicsoftware.kimeria.localization.Msg.EDGARD_TALE_NO_TIME.t(language), dialogue.completeText(language));
+        assertEquals(com.jlogicsoftware.kimeria.localization.Msg.EDGARD_TALE_READY.t(language), dialogue.completeText(language));
         down[Input.Keys.ENTER] = false; justPressed[Input.Keys.ENTER] = false;
         dialogueInput.skipPressed(input);
         down[Input.Keys.ENTER] = true; justPressed[Input.Keys.ENTER] = true; // released and pressed again: one more line
         assertTrue(dialogueInput.skipPressed(input) && dialogueInput.keyPressed(Input.Keys.ENTER));
         dialogue.advance(language);
-        assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_TALE_FAIRIES.t(language), dialogue.completeText(language));
+        assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_TALE_HEROES.t(language), dialogue.completeText(language));
     }
 
     @Test void dialogueConfirmationEdgesIgnoreHeldGameplayButtonsAndResumeInput() {

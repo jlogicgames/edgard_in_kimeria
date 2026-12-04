@@ -87,6 +87,8 @@ public final class SavedProgress {
             preferences.remove(Settings.KEY_LEVEL_ORDER);
             preferences.remove(Settings.KEY_FIRST_DEATH_TOLD);
             preferences.remove(Settings.KEY_TALE_UNLOCKED);
+            preferences.remove(Settings.KEY_WITCH_TALE_TOLD);
+            preferences.remove(Settings.KEY_FIRE_TALE_TOLD);
             preferences.flush();
         }
         nextLevel = -1;
@@ -112,6 +114,32 @@ public final class SavedProgress {
     public void setFirstDeathTold(boolean told) {
         if (preferences == null) return;
         preferences.putBoolean(Settings.KEY_FIRST_DEATH_TOLD, told);
+        preferences.flush();
+    }
+
+    /** Whether the witch's piece (#773) was told in this run; absent or malformed counts as told, like {@link #firstDeathTold}. */
+    public boolean witchTaleTold() { return told(Settings.KEY_WITCH_TALE_TOLD); }
+
+    /** Whether the fire piece (#773) was told in this run; absent or malformed counts as told. */
+    public boolean fireTaleTold() { return told(Settings.KEY_FIRE_TALE_TOLD); }
+
+    /** Written at once, false when a New Game starts and true when the piece opens, as {@link #setFirstDeathTold}. */
+    public void setWitchTaleTold(boolean told) { put(Settings.KEY_WITCH_TALE_TOLD, told); }
+
+    public void setFireTaleTold(boolean told) { put(Settings.KEY_FIRE_TALE_TOLD, told); }
+
+    private boolean told(String key) {
+        if (preferences == null || !preferences.contains(key)) return true;
+        try {
+            return preferences.getBoolean(key, true);
+        } catch (ClassCastException ignored) {
+            return true;
+        }
+    }
+
+    private void put(String key, boolean told) {
+        if (preferences == null) return;
+        preferences.putBoolean(key, told);
         preferences.flush();
     }
 }

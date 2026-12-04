@@ -218,7 +218,7 @@ Two different causes produce this same crash:
       Window size and position are not persisted.
 - [x] Main-menu music with fade in/out, button click/hover sounds, gameplay SFX
 - [x] Options → Sound and Music (D141, #494): two persisted On/Off switches, on by default. Sound silences every effect,
-      loops included; Music silences the menu and story tracks ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)).
+      loops and the exit fanfare included (D189, #793); Music silences the menu and story tracks ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)).
 - [x] NES-style story intro on every new game (#336, playtest F2): static pages in all five supported languages,
       black fades and a separate placeholder music loop. The text is cut into pages of whole paragraphs at load
       (`IntroPages`, measured with the body font; a paragraph taller than a page fails loudly instead of overflowing).

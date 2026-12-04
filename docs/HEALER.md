@@ -15,20 +15,19 @@ left and the healer right, joined by the silver thread once the healer has tied 
 [frame art](ART_DIRECTION.md#dialogue-screen-d78-playtest-f3f10-337). The speaker's window, crest, plate
 and portrait are lit and the listener's are dimmed; both portraits stand still and nothing else marks the speaker
 ([D142](DECISIONS.md#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25)). A glint runs along the thread from the
-speaker to the listener as each line starts. In the forest-0 start tale there is no thread until the line that
-explains it (`HEALER_TALE_THREAD`), which draws it from Edgard's wrist to the healer; every later conversation
-has it from the opening ([#495](https://github.com/jlogicgames/edgard_in_kimeria/issues/495)). All five supported languages use the shared baked pixel font.
+speaker to the listener as each line starts. Until the first-death line is told no dialogue shows the thread (the short pieces, the farewell, the pre-boss meeting, the victory scene, the boss-retry offer): that line (`HEALER_FIRST_DEATH`) ties it, drawing it from Edgard's wrist to the healer, or, for a player who has not died by then, the extra line of the first pre-boss meeting (`HEALER_TALE_THREAD_BOSS`, after Edgard's reply); every later conversation
+has it from the opening (author's decision, 2026-12-04; [#495](https://github.com/jlogicgames/edgard_in_kimeria/issues/495), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)). All five supported languages use the shared baked pixel font.
 Edgard's name and dialogue are white, with his lines aligned left; the healer's are green, aligned right.
 Every line is shown in one text box under the windows, four lines tall. A line stops short of the other speaker's picture:
 Edgard's starts at the box's left margin and wraps at the healer's window, the healer's ends at the right margin and wraps at
 Edgard's window, 402 px wide either way ([D142](DECISIONS.md#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25)). Every current line fits the four lines in all five languages (the longest
-ones fill them, `HealerDialogueTest` pins which); the first-death line ([#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341)) takes two. At
+ones fill them, `HealerDialogueTest` pins which); the first-death line ([#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341)) and the pre-boss thread line each take three since D188. At
 the pre-boss stop the recipe checklist and the choices sit in the column between the windows. The screen
-opens in 0.3 s (the windows unfold, the box opens, a tied thread draws in) before the first letter.
+opens in 0.3 s (the windows unfold, the box opens, a thread already tied draws in) before the first letter.
 Complete-line layout stays fixed while letters reveal. A right-aligned, translated `Next >` prompt appears
 below the box only after the line is fully revealed; it hides during typing and when choices are displayed.
 This applies to first and repeat meetings, brewing/payment lines, the post-victory guide scene and the
-forest-0 tales.
+tales and the first-death line.
 
 Localization expanded to EN/UK/PL/DE/BE in #85 / PR #150 on 2026-10-21. Text lives
 in the [UTF-8 catalogs](LOCALIZATION.md); dated EN/UK checks below retain their
@@ -73,7 +72,7 @@ The checklist names Bat, Mushroom and current-forest unique coins, with `[+]`/`[
 and a collected/total count; since D132 (#540) each row has the item's HUD icon beside it (20 px, dimmed to a quarter brightness when the item is missing), rows 21 px apart from y 16. Refusal text distinguishes missing ingredients, insufficient
 payment and both. If the recipe is incomplete, offer return or an unempowered fight;
 return is the initial selection. On the first meeting, both recipe branches start with the
-healer's account of the guardian blocking the path and Edgard's question. If the full recipe is secured, the healer then
+healer's account of the guardian blocking the path and Edgard's question. **The thread line (#773, D188, author-approved 2026-12-04):** if the player has not died yet (`firstDeathTold` false), the first meeting adds one healer line, `HEALER_TALE_THREAD_BOSS`, right after Edgard's question and before the ingredient, payment or ready line (line index 2; the meeting has one line more in every variant): "Before you go in, Edgard, let me tie a silver thread about your wrist, and I will hold the other end. If the night swallows you, I will draw it, and you will rise again at the path's edge." The thread draws in on that line over `HealerDialogue.THREAD_TIE_SECONDS`, exactly as on the first-death line, and is whole for the rest of the meeting and every later scene (paid, victory, boss retry). Opening the meeting with the line marks the first death as told and saves it at once (`SavedProgress.setFirstDeathTold`), so a later death in the boss fight opens no first-death line. Return meetings, a player who already died, and the paid scene do not get the line (`HealerDialogue.tiesThread`; `HealerDialogueTest`, `HealerThreadTest`, `KimeriaGameDeathTimingTest`). Three lines of the text box in all five languages. If the full recipe is secured, the healer then
 acknowledges that everything is available and announces brewing, without a refusal/return offer. Advancing that announcement
 consumes the recipe and drinks the elixir automatically; there is no redundant payment choice,
 return or unempowered fight option on this branch. Selected buttons use the same two edge
@@ -106,7 +105,7 @@ state is written to the level-only save.
   prior-level currency cannot replace a missing forest coin. Empty authored coin sets never
   qualify. Each pickup identity is counted once, including after repeated visits/deaths.
 - Consume Bat, Mushroom and exactly this forest's coin total once; keep prior-level currency.
-  Remove the two inventory icons, immediately drink the elixir and acknowledge payment. The state is settled before the paid screen opens; D132 (#541) only adds the picture: the three checklist icons, waiting in a column left of the "Paid" message, take off in turn and fly to the healer's portrait (0.5, 0.7, 0.9 s, 0.6 s each, a `handover` sound at each arrival), then the elixir flies from the healer to Edgard (1.7 s, 0.8 s, a soft green light, an `elixir` sound). Nothing waits for it, the pause freezes it, and with instant text there is no flight (one `elixir` sound). On the start tale's fairy line (`HEALER_TALE_FAIRY`) the fairy twinkles in by the healer's portrait, flies to Edgard's and hovers beside his head until the tale closes (D132, #539).
+  Remove the two inventory icons, immediately drink the elixir and acknowledge payment. The state is settled before the paid screen opens; D132 (#541) only adds the picture: the three checklist icons, waiting in a column left of the "Paid" message, take off in turn and fly to the healer's portrait (0.5, 0.7, 0.9 s, 0.6 s each, a `handover` sound at each arrival), then the elixir flies from the healer to Edgard (1.7 s, 0.8 s, a soft green light, an `elixir` sound). Nothing waits for it, the pause freezes it, and with instant text there is no flight (one `elixir` sound). On the fairy piece (`HEALER_TALE_FAIRY`, the start of `forest-0`) the fairy twinkles in by the healer's portrait, flies to Edgard's and hovers beside his head until the tale closes (D132, #539).
   Spent artifact identities and the unique coin completion record remain separate from
   remaining inventory/currency. No duplicate brewing or new persistent save fields exist.
 - The elixir strengthens physical sword strikes tenfold against this boss only; starting/max
@@ -353,37 +352,75 @@ victory-walk lock. See [post-boss validation](POST_BOSS_VALIDATION.md) for autom
 desktop and browser evidence. Deferred device and release checks are tracked in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md).
 
-## Tutorial tales (#220, D41)
+## Tutorial tales (#220, D41; cut into pieces by #773, D188)
 
-The same dialogue system opens twice around `forest-0`, in fairy-tale language and with no
-named controls: a nine-line **start tale** (the sixth line, `HEALER_TALE_THREAD`, is the silver-thread explanation of Edgard's returns, #228; the seventh, `HEALER_TALE_FIREGIFT`, gives the fire as the healer's second gift, #340; the eighth, `HEALER_TALE_FAIRY`, gives the fairy helper as the third, #338, D82; the last line is Edgard's: he understood and is in a hurry) on a New Game run's first entry into the level,
-and a four-line **farewell** when the last room's `Checkpoint` is reached (praise, "you are
-ready" and a parting blessing), after which forest-1 loads as before. They are scripted
-(`HealerDialogue.Kind.TUTORIAL_START` / `TUTORIAL_END`): no checklist, no choices, one
-`CONTINUE`. Reveal/advance, the dialogue screen (D78), `Next >` and Esc pause are the
-ones described above; the game is in the HEALER state, so no level timer advances.
+The same dialogue system opens in fairy-tale language and with no named controls. Since
+[D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)
+([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773)) the nine-line start tale of D41 is gone: three **short tales** of
+one healer line each are told in play (the fairy, the witch's traps, the fire gift), the silver thread is told on the first death, and the
+four-line **farewell** is unchanged: when the last room's `Checkpoint` of `forest-0` is reached (praise, "you are ready" and a parting
+blessing), after which forest-1 loads as before. They are scripted (`HealerDialogue.Kind.TALE_FAIRY`, `TALE_WITCH`, `TALE_FIRE`,
+`TUTORIAL_END`, and `FIRST_DEATH` below): no checklist, no choices, one `CONTINUE`. Reveal/advance, the dialogue screen (D78), `Next >`
+and Esc pause are the ones described above; the game is in the HEALER state, so no level timer advances.
 
-Each opens at most once per run (consumed on opening) and is never repeated by death,
-retry, Restart Level or repeated Checkpoint callbacks. Nothing is saved: a save only exists
-after a level is completed, so Continue never lands in forest-0 and legacy saves skip it.
-Wording is a proposal for author review; see [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial)
-for texts, rules and what is not verified.
+Each piece opens at most once per New Game run (consumed on opening) and is never repeated by death, retry, Restart Level or repeated
+Checkpoint callbacks. The farewell and the fairy piece are run state, nothing saved: Continue never lands in `forest-0`, and legacy saves
+skip it. The witch and the fire pieces are saved (below). Wording was approved by the author, 2026-12-04, and the pieces follow the card
+below; see [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial) for the farewell and the rules that stay, and D188 for
+the texts, the rules, what was played and what was not.
 
-**Playtest 3 (2026-12-04, [PLAYTEST_3.md](PLAYTEST_3.md)):** the author decided to cut the start tale into pieces of one or two screens told where each subject is first used, so play starts at once; the split is a proposal until the author approves its card in [#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), and the sections above describe the build until it lands. The opening half is built ([#772](https://github.com/jlogicgames/edgard_in_kimeria/issues/772), [D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41)): the book before `forest-0` is four leaves and no longer tells the three gifts, so the start tale and the first-death line are where the thread, the spark and the fairy are first told.
+**Played (author, 2026-12-04, desktop):** the author played the build on desktop from New Game through every room up to the boss, and the fairy piece, the witch piece, the fire piece, the thread on the first death and the farewell were all fine. He then played the first pre-boss meeting, where the healer ties the thread for a player who has not died (`HEALER_TALE_THREAD_BOSS`), and it was fine too. The web build and touch were not played.
 
-**Told pieces are re-readable ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775), [D189](DECISIONS.md#d189-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)):** the pause menu's "Tale so far" shows again every spread of the book the run has been told; when the start tale is cut into pieces ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773)), each piece registers in `ui/TaleSpreads` as a short entry the moment it is told, and a player can read the whole tale again from the pause menu. The healer's dialogue screen itself is unchanged, and the reader is never opened from a conversation: it opens from the pause menu, also while a conversation is paused behind it.
+**Playtest 3 (2026-12-04, [PLAYTEST_3.md](PLAYTEST_3.md)):** the author decided to cut the start tale into pieces of one or two screens told where each subject is first used, so play starts at once. Built in two halves: the opening ([#772](https://github.com/jlogicgames/edgard_in_kimeria/issues/772), [D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41)): the book before `forest-0` is four leaves and no longer tells the three gifts; and the pieces below ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), D188), which are where the spark, the fairy and the thread are told.
 
-## First-death line (#341, D81)
+### Short tales: the card ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), approved by the author, 2026-12-04; Built and played on desktop)
+
+The nine-line start tale became three short pieces told in play, plus the thread told on the first death. A screen is one healer line (at most
+three lines of text, D142); each piece is one screen. Author rules, 2026-12-04: **a piece never interrupts an action, so it opens only on a
+change between rooms** (or at the black of the first death), never inside a room; **`forest-0`, the tutorial, holds only the
+fairy**: the witch and the fire are told later, in `forest-1`; the pieces are spread out; the number of deaths does not matter.
+Each piece opens once per New Game and the game is paused while it is open (`UiState.HEALER`). The English texts below were approved by the
+author with the card; the uk, pl, de and be texts are in the catalogs.
+
+| # | Piece (kind, key) | Opens | EN text (approved) |
+| --- | --- | --- | --- |
+| 1 | **The fairy** (`TALE_FAIRY`, `HEALER_TALE_FAIRY`) | At the start of `forest-0`, before the first room is played (where the start tale opened). The first lever is the first thing the player meets, so the third gift is told at once; she arrives with her twinkle as the piece closes (D82, unchanged). | "Listen, Edgard. I give you a fairy, one of the little lights the night could not put out. Reach for a thing, and she flies to it and lights it. Go on." |
+| - | **Farewell** (`TUTORIAL_END`) | End of `forest-0`, unchanged (author: fine as it is) | 4 lines; Edgard's line `EDGARD_TALE_READY` is reworded to "The kingdom still waits, healer. Am I ready for the road, then?" (author-approved 2026-12-04), since "Forgive my haste" answered the removed `EDGARD_TALE_NO_TIME` |
+| 2 | **The witch's traps** (`TALE_WITCH`, `HEALER_TALE_WITCH`) | On the change from `forest-1-escalators` (room 3) into `forest-1-traps` (room 4 of 12), the trap course (Tiled property `tale=witch` on that `Room` object). Three rooms of `forest-1` played, the thorns, the branch and the stump long since met; told whether or not he has died. | "Edgard, you know the wicked witch's gifts by now: thorns that rise, branches that fall, stumps that burst. Her wood is full of them. Keep quick feet. Go on." |
+| 3 | **The fire gift** (`TALE_FIRE`, `HEALER_TALE_FIREGIFT`) | On the change from `forest-1-climb` (room 8) into `forest-1-route` (room 9 of 12; `tale=fire` on that `Room` object): five rooms after the witch, and after the first refill (room 1) and the first ranged monsters (room 6). | "Edgard, the spark that leaps from your hand is my own fire. The sparks you find on the road are the same, but it is not endless. Spend it as you would your last bread." |
+| 4 | **The thread** (`FIRST_DEATH`, `HEALER_FIRST_DEATH`; or `HEALER_TALE_THREAD_BOSS` in the first pre-boss meeting) | The first death of a New Game run, at the black of the death fade (D81, the order unchanged); for a player who has not died by the boss, the first pre-boss meeting ties it instead (author-approved 2026-12-04), once, whichever comes first. | "I tied a silver thread about your wrist, Edgard, and I hold the other end. The night swallowed you, so I drew it, and you rise again at the path's edge. Go on." (3 lines in all five languages, pinned by `HealerDialogueTest`; was 2) |
+
+One screen before play (nine lines before), then nothing until the witch piece. Removed with the start tale: `HEALER_TALE_ROAD`,
+`EDGARD_TALE_NO_TIME`, `EDGARD_TALE_UNDERSTOOD`, `HEALER_TALE_FAIRIES`, `HEALER_TALE_LIFT` and `HEALER_TALE_THREAD` (the last is merged into
+`HEALER_FIRST_DEATH`); the handles, the lift and the stone are taught by the rooms' own hints and play. Pieces 2 and 3 are told after he has
+used the thing for many rooms, so they name it as a gift he already knows, not as a warning of what is coming.
+
+**As built:** the Tiled property `tale` on the `Room` object that is entered (`forest-1.tmx`: `witch` on `forest-1-traps`, `fire` on
+`forest-1-route`) names the piece, and it opens only on a room change (`KimeriaGame.enterNextRoom`, under the black or the ripple, as the
+pre-boss meeting does), so none can open during a fall or a swing. `tale` is not an element and needs no registry row
+([ROOM_CARDS.md](ROOM_CARDS.md)). The fairy piece keeps the slot of the old start tale in `beginLevelPlay`.
+A piece keeps the room fade and resumes it when the piece closes (the room is already built); the pre-boss meeting is unlike it and cancels the fade.
+**Saves, a change from the issue:** the witch and the fire are told in `forest-1`, where Continue lands, so a told set held only in run
+state would repeat them after Continue. They are saved like the first-death line (D81): written at once when the piece opens
+(the `Settings` keys `witch-tale-told` and `fire-tale-told`), New Game writes them false, a save without
+the key counts as told (legacy saves), so `SavedProgress` gains two flags. The fairy piece stays run state (Continue never lands in
+`forest-0`); Restart Level replays rooms but never repeats a piece already told.
+**Told pieces and the reader ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775), [D189](DECISIONS.md#d189-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)):** the pause menu's "Tale so far" shows again every spread of the book the run has been told. The healer's pieces of [#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773) (D188) are dialogue screens and are not registered in the reader (`ui/TaleSpreads`) when this was built; whether a told piece becomes a short page there is open and tracked in [#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775) (its reader box). The healer's dialogue screen itself is unchanged, and the reader is never opened from a conversation: it opens from the pause menu, also while a conversation is paused behind it.
+
+## First-death line (#341, D81, D188)
 
 The same screen opens once per New Game run after Edgard's first death, with one healer line,
-`HEALER_FIRST_DEATH` ("Edgard, the night swallowed you, so I drew the silver thread, and you rise again at
-the path's edge. Go on."). It is scripted like the tales (`HealerDialogue.Kind.FIRST_DEATH`: no checklist,
-no choices, one `CONTINUE`) and opens at the black of the death fade, after the room is rebuilt (after a
-pit, on the rebuild frame); `Next >` returns to play and the fade-in continues. It is consumed on opening.
-Unlike the tales it is saved at once (`Settings.KEY_FIRST_DEATH_TOLD`), because a death can come after
-Continue: New Game writes it false, the line writes it true, a save without the key counts as told. Never on
-a later death, Restart Level or a collection return, which is not a death. Rule and measurements:
-[D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16).
+`HEALER_FIRST_DEATH` ("I tied a silver thread about your wrist, Edgard, and I hold the other end. The night swallowed you, so I drew
+it, and you rise again at the path's edge. Go on."). Since D188 it is the line that ties the thread: the start tale no longer
+explains it, so this line carries the whole image (`HEALER_TALE_THREAD` is merged into it and removed), and the dialogue screen shows no
+thread until it is told, in any conversation; it draws in on this line (`HealerDialogue.THREAD_TIE_SECONDS`) and stays in every later conversation. It
+is scripted like the tales (`HealerDialogue.Kind.FIRST_DEATH`: no checklist, no choices, one `CONTINUE`) and opens at the black of the death
+fade, after the room is rebuilt (after a pit, on the rebuild frame); `Next >` returns to play and the fade-in continues. It is consumed on
+opening. Unlike the fairy piece it is saved at once (`Settings.KEY_FIRST_DEATH_TOLD`), because a death can come after Continue: New Game
+writes it false, the line writes it true, a save without the key counts as told. Never on a later death, Restart Level or a collection
+return, which is not a death. A player who reaches the first pre-boss meeting without dying is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, see "Dialogue and choices"), which also marks it told, so a death in the boss fight does not open this line. It takes three lines of the text box in all five languages (two before D188). Rule and measurements:
+[D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16) and
+[D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82).
 
 ## Ingredient rename (D43, #229)
 

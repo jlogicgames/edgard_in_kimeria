@@ -57,6 +57,7 @@ import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.ValueLabel;
 import com.jlogicsoftware.kimeria.world.Level;
 import com.jlogicsoftware.kimeria.world.RoomFade;
+import com.jlogicsoftware.kimeria.world.RoomLayout;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -179,7 +180,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /**
      * One-shot tutorial dialogues (D41). Run state only, never saved: a save exists only after a
      * level is completed, so Continue never re-enters forest-0 and nothing needs persisting.
-     * The start tale is pending only for a New Game run; each is consumed the moment it opens, so
+     * The fairy piece (#773) is pending only for a New Game run; each is consumed the moment it opens, so
      * death, Restart Level and retries never repeat it.
      */
     private boolean tutorialIntroPending, tutorialOutroShown;
@@ -189,6 +190,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * a save without the key counts as told. Never on a later death, Restart Level or a collection return.
      */
     private boolean firstDeathTold = true;
+    /**
+     * The healer's witch and fire pieces (#773), told on entering a room of forest-1 whose {@code Room} object names them
+     * ({@code tale}): once per New Game run. Saved the moment each opens like the first-death line
+     * ({@link SavedProgress#setWitchTaleTold}), because Continue lands in forest-1; New Game clears them and a save without
+     * the keys counts as told. Never on a death rebuild, a collection return, Restart Level or a re-entry once told.
+     */
+    private boolean witchTaleTold = true, fireTaleTold = true;
 
     private SavedProgress savedProgress;
     private UiState uiState;
@@ -272,7 +280,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private Music introMusic;
     private boolean introMusicPlaying;
 
-    /** The exit fanfare (3 s, once per checkpoint): a third music track, read through the Music switch like the other two. */
+    /** The exit fanfare (3 s, once per checkpoint): a one-shot cue played as a streamed track, read through the Sound switch (D189, #793). */
     private Music fanfareMusic;
     private Music menuMusic;
     private float musicVolume = 0f;
@@ -487,20 +495,25 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void toggleSound() {
         playSounds = !playSounds;
         settings.set(Settings.SOUND, playSounds);
-        if (!playSounds) while (!loops.isEmpty()) stopSound(loops.keySet().iterator().next());
+        if (!playSounds) {
+            while (!loops.isEmpty()) stopSound(loops.keySet().iterator().next());
+            fanfareMusic.stop(); // a fanfare in the air ends at once, as the loops do
+        }
     }
 
     /** Switches the music and remembers the choice (#494); the next {@link #updateMenuMusic} stops or starts the track. */
     private void toggleMusic() {
         playMusic = !playMusic;
         settings.set(Settings.MUSIC, playMusic);
-        if (!playMusic) fanfareMusic.stop(); // a fanfare in the air ends at once, as the other tracks do
     }
 
-    /** The exit fanfare (the checkpoint's raised-sword salute): music, so it plays only while the Music switch is on. */
+    /**
+     * The exit fanfare (the checkpoint's raised-sword salute): a one-shot cue of the event like the voice effect it replaced, so
+     * it plays while the Sound switch is on and Music does not govern it (D189, #793).
+     */
     @Override
     public void playFanfare() {
-        if (!playMusic) return;
+        if (!playSounds) return;
         fanfareMusic.stop();
         fanfareMusic.setVolume(soundVolume);
         fanfareMusic.play();
@@ -706,8 +719,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         currentLevelIndex = Math.floorMod(data.levelIndex(), LEVEL_NAMES.size());
         tutorialIntroPending = data.newRun() && TUTORIAL_LEVEL.equals(LEVEL_NAMES.get(currentLevelIndex));
         tutorialOutroShown = false;
-        if (data.newRun() && savedProgress != null) savedProgress.setFirstDeathTold(false);
+        if (data.newRun() && savedProgress != null) {
+            savedProgress.setFirstDeathTold(false);
+            savedProgress.setWitchTaleTold(false);
+            savedProgress.setFireTaleTold(false);
+        }
         firstDeathTold = savedProgress != null ? savedProgress.firstDeathTold() : !data.newRun();
+        witchTaleTold = savedProgress != null ? savedProgress.witchTaleTold() : !data.newRun();
+        fireTaleTold = savedProgress != null ? savedProgress.fireTaleTold() : !data.newRun();
         coinsCollected = data.coins();
         player = new Player(assets, this, 0, 0);
         startLoadingLevel();
@@ -748,13 +767,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         cameraPanning = false;
     }
 
-    /** Hands the freshly built level to the player, after the one-time tutorial tale when it is due. */
+    /** Hands the freshly built level to the player, after the one-time fairy piece when it is due (#773). */
     private void beginLevelPlay() {
         gameStarted = true;
         uiState = UiState.PLAYING;
         if (tutorialIntroPending && TUTORIAL_LEVEL.equals(level.name)) {
             tutorialIntroPending = false;
-            openScriptedHealer(HealerDialogue.tutorialStart());
+            openScriptedHealer(HealerDialogue.taleFairy(firstDeathTold));
         }
     }
 
@@ -791,7 +810,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             if (savedProgress != null) savedProgress.setFirstDeathTold(true);
             openScriptedHealer(HealerDialogue.firstDeath());
         } else if (level.takeBossRetryOffer()) {
-            openScriptedHealer(HealerDialogue.bossRetry()); // #763, D183: the same black, the same silver thread
+            openScriptedHealer(HealerDialogue.bossRetry(firstDeathTold)); // #763, D183: the same black; the thread only once the first death was told (D188)
         }
     }
 
@@ -813,13 +832,36 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         cameraTarget.set(player.roomCameraTarget());
         cameraPanning = false;
         gamepad.suppressJumpUntilRelease();
+        openRoomTale();
+    }
+
+    /**
+     * Opens the short tale (#773) the room just entered names, if it was not told yet: only here, under the black of a room
+     * change after the room is built, never inside a room. The room fade stays as it is and resumes when the piece closes.
+     */
+    private void openRoomTale() {
+        String tale = level.currentRoomTale(); // a stored string: nothing is built
+        if (tale.isEmpty()) return;
+        if (RoomLayout.TALE_WITCH.equals(tale) && !witchTaleTold) {
+            witchTaleTold = true; // consumed on opening
+            if (savedProgress != null) savedProgress.setWitchTaleTold(true);
+            openScriptedHealer(HealerDialogue.taleWitch(firstDeathTold));
+        } else if (RoomLayout.TALE_FIRE.equals(tale) && !fireTaleTold) {
+            fireTaleTold = true;
+            if (savedProgress != null) savedProgress.setFireTaleTold(true);
+            openScriptedHealer(HealerDialogue.taleFire(firstDeathTold));
+        }
     }
 
     private void openHealer(boolean paid, boolean returning) {
         healer = new HealerDialogue(artifacts.hasIngredient(level.name, ItemType.BAT),
             artifacts.hasIngredient(level.name, ItemType.MUSHROOM),
             level.forestCoinTotal() > 0 && level.forestCoinsSecured() == level.forestCoinTotal(),
-            level.canBrew(), paid, returning);
+            level.canBrew(), paid, returning, firstDeathTold);
+        if (healer.tiesThread()) { // the first meeting of a player who has not died ties the thread: the first death is told (D188, #773)
+            firstDeathTold = true; // consumed on opening, so a death in the boss fight opens no first-death line
+            if (savedProgress != null) savedProgress.setFirstDeathTold(true);
+        }
         healer.setInstantText(instantText); // before the first render, not one frame later
         dialogueInput.reset(Gdx.input);
         gameStarted = false;
@@ -870,10 +912,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 if (healer == null) return;
                 switch (healer.kind()) {
                     case VICTORY, TUTORIAL_END -> completeLevel();
-                    case TUTORIAL_START, FIRST_DEATH -> {
-                        // The healer's gift arrives at his shoulder with a twinkle once, as the start tale closes (D82);
-                        // closing the first-death line leaves her as she is.
-                        if (healer.kind() == HealerDialogue.Kind.TUTORIAL_START) level.fairy().arrive();
+                    case TALE_FAIRY, TALE_WITCH, TALE_FIRE, FIRST_DEATH -> {
+                        // The healer's gift arrives at his shoulder with a twinkle once, as the fairy piece closes (D82);
+                        // closing any other piece leaves her as she is.
+                        if (healer.kind() == HealerDialogue.Kind.TALE_FAIRY) level.fairy().arrive();
                         healer = null;
                         player.resetJumpInput();
                         gamepad.suppressJumpUntilRelease();
@@ -1670,12 +1712,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (uiState == UiState.ENDING) return;
         if (healer != null && healer.scripted()) return;
         if (level != null && level.hasBossEncounter() && level.victoryExitComplete()) {
-            openScriptedHealer(HealerDialogue.afterVictory());
+            openScriptedHealer(HealerDialogue.afterVictory(firstDeathTold));
             return;
         }
         if (level != null && TUTORIAL_LEVEL.equals(level.name) && !tutorialOutroShown) {
             tutorialOutroShown = true;
-            openScriptedHealer(HealerDialogue.tutorialEnd());
+            openScriptedHealer(HealerDialogue.tutorialEnd(firstDeathTold));
             return;
         }
         completeLevel();

@@ -83,7 +83,7 @@ class HealerDialogueViewTest {
     @Test void thePortraitsStandStill() {
         float opening = HealerDialogueView.WINDOW - HealerDialogueView.BAND * 2f;
         assertEquals(opening, HealerDialogueView.PORTRAIT, "the portrait fills the opening: no air for a bob");
-        HealerDialogue tale = HealerDialogue.tutorialStart();
+        HealerDialogue tale = HealerDialogue.tutorialEnd(true); // healer, Edgard, healer, healer
         tale.update(HealerDialogue.OPEN_SECONDS);
         float top = HealerDialogueView.WINDOW_Y + HealerDialogueView.BAND;
         boolean edgardSpoke = false, healerSpoke = false;
@@ -101,7 +101,7 @@ class HealerDialogueViewTest {
     /** #763: the boss-retry offer draws its two lines and then its two choices in every language, with no checklist; a tap lands on either button. */
     @Test void theBossRetryOfferDrawsItsLinesAndTwoChoices() {
         for (Language language : Language.values()) {
-            HealerDialogue offer = HealerDialogue.bossRetry();
+            HealerDialogue offer = HealerDialogue.bossRetry(true);
             offer.setInstantText(true);
             offer.update(HealerDialogue.OPEN_SECONDS);
             frame(offer, language);
@@ -119,7 +119,7 @@ class HealerDialogueViewTest {
 
     /** The highlight alone names the speaker: the view asks for no pointer art. */
     @Test void nothingPointsAtTheSpeaker() {
-        HealerDialogue tale = HealerDialogue.tutorialStart();
+        HealerDialogue tale = HealerDialogue.taleFairy(true);
         tale.update(HealerDialogue.OPEN_SECONDS);
         frame(tale, Language.ENGLISH);
         assertTrue(paths.stream().anyMatch(p -> p.endsWith("dialogue-plate.png")), "the frame art was loaded: " + paths);
@@ -136,9 +136,9 @@ class HealerDialogueViewTest {
         assertEquals(HealerDialogueView.HEALER_WINDOW_X - left, right - edgardWindowRight, "the two sides mirror each other");
         boolean edgardWrapped = false, healerWrapped = false;
         for (Language language : Language.values()) {
-            for (HealerDialogue dialogue : new HealerDialogue[]{HealerDialogue.tutorialStart(), HealerDialogue.tutorialEnd(),
-                HealerDialogue.firstDeath(), HealerDialogue.bossRetry(), HealerDialogue.afterVictory(), new HealerDialogue(false, false, false, false, false),
-                new HealerDialogue(true, true, true, true, false), new HealerDialogue(false, false, false, false, true)}) {
+            for (HealerDialogue dialogue : new HealerDialogue[]{HealerDialogue.taleFairy(true), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(true), HealerDialogue.tutorialEnd(true),
+                HealerDialogue.firstDeath(), HealerDialogue.bossRetry(true), HealerDialogue.afterVictory(true), new HealerDialogue(false, false, false, false, false, false, true),
+                new HealerDialogue(true, true, true, true, false, false, true), new HealerDialogue(false, false, false, false, true, false, true)}) {
                 dialogue.setInstantText(true);
                 dialogue.update(HealerDialogue.OPEN_SECONDS);
                 Msg shown = null;
@@ -170,7 +170,7 @@ class HealerDialogueViewTest {
 
     /** Every name, in every language and as much plate above its highest pixel as below its lowest (within 1 px). */
     @Test void everyNameSitsInTheMiddleOfItsPlate() {
-        HealerDialogue tale = HealerDialogue.tutorialStart();
+        HealerDialogue tale = HealerDialogue.taleFairy(true);
         tale.update(HealerDialogue.OPEN_SECONDS);
         for (Language language : Language.values()) {
             frame(tale, language);

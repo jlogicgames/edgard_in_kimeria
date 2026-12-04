@@ -12,14 +12,17 @@ import java.util.Set;
 /** Ordered, non-overlapping rooms. Coordinates include Tiled layer offsets. */
 public final class RoomLayout {
     /** {@code leaves}: how many leaves drift down in the room (the {@code leaves} property of its {@code Room} marker, 0 = none, #473). */
-    public record Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves) {
-        public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit) { this(id, bounds, entrance, exit, 0); }
+    public record Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves, String tale) {
+        public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves) { this(id, bounds, entrance, exit, leaves, ""); }
+        public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit) { this(id, bounds, entrance, exit, 0, ""); }
     }
+    /** The healer's short tales a room may open on entering (#773): the value of its {@code tale} property. */
+    public static final String TALE_WITCH = "witch", TALE_FIRE = "fire";
     public final List<Room> rooms;
     public RoomLayout(TiledMapData map) {
         List<TiledObject> markers = map.layer("Rooms");
         List<Room> result = new ArrayList<>();
-        Set<String> ids = new HashSet<>();
+        Set<String> ids = new HashSet<>(), tales = new HashSet<>();
         for (TiledObject marker : markers) {
             if (!Set.of("Room", "RoomStart", "RoomExit").contains(marker.type))
                 throw new IllegalArgumentException("Unknown room marker: " + marker.type);
@@ -32,13 +35,18 @@ public final class RoomLayout {
                 throw new IllegalArgumentException("Invalid room bounds: " + marker.name);
             for (Room room : result) if (room.bounds.overlaps(bounds))
                 throw new IllegalArgumentException("Overlapping rooms: " + marker.name);
+            String tale = tale(marker);
+            if (!tale.isEmpty() && result.isEmpty())
+                throw new IllegalArgumentException("The first room cannot open on a tale (it plays before the level starts): " + marker.name);
+            if (!tale.isEmpty() && !tales.add(tale))
+                throw new IllegalArgumentException("Tale '" + tale + "' is on two rooms, second is " + marker.name);
             TiledObject start = matching(markers, "RoomStart", marker.name, true);
             TiledObject exit = matching(markers, "RoomExit", marker.name, false);
             if (!bounds.contains(start.x, start.y) || (exit != null
                 && (exit.width <= 0 || exit.height <= 0 || !bounds.contains(rect(exit)))))
                 throw new IllegalArgumentException("Entrance/exit outside room: " + marker.name);
             result.add(new Room(marker.name, bounds, new Vector2(start.x, start.y), exit == null ? null : rect(exit),
-                Math.max(0, (int) marker.propFloat("leaves", 0))));
+                Math.max(0, (int) marker.propFloat("leaves", 0)), tale));
         }
         if (result.isEmpty()) {
             if (!markers.isEmpty()) throw new IllegalArgumentException("Room markers without rooms");
@@ -54,6 +62,12 @@ public final class RoomLayout {
             }
         }
         rooms = List.copyOf(result);
+    }
+    private static String tale(TiledObject marker) {
+        String tale = marker.prop("tale", "");
+        if (!tale.isEmpty() && !TALE_WITCH.equals(tale) && !TALE_FIRE.equals(tale))
+            throw new IllegalArgumentException("Unknown tale '" + tale + "' on room " + marker.name);
+        return tale;
     }
     public int owner(TiledObject object) {
         float x = object.x + object.width / 2, y = object.y + object.height / 2;
