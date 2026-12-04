@@ -1159,6 +1159,8 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 - **Update (2026-12-04, playtest 3, [#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), [D184](#d184-third-external-playtest-findings-and-direction-771-774-2026-12-04)):** the author decided to cut the start tale into pieces of one or two screens told where each subject is first used, so play starts at once; "before the first jump" above is revised by [D188](#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82) (built): the nine-line start tale is gone, replaced by three one-line pieces told in play (the fairy at the start of `forest-0`, the witch and the fire in `forest-1`); the farewell and the rest of this entry (pause, skip, input, the farewell's rules) stand. The "Saves: no new field" bullet holds for the fairy piece and the farewell only; the witch and fire pieces are saved.
 
 - **Update (2026-12-04, [#772](https://github.com/jlogicgames/edgard_in_kimeria/issues/772), [D186](#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41)):** the "everything before play" order is shortened: the book before `forest-0` is now two spreads, and play follows at once. The nine-line start tale before the first jump was unchanged by this update; cutting it into pieces told in play is [#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), built in [D188](#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82).
+- **Update (2026-12-04, playtest 4, [D190](#d190-fourth-external-playtest-findings-and-open-decisions-796-to-800-2026-12-04), open):** a tester on the web build of 2026-12-03 found that Esc skips the opening book but only pauses a conversation, and that every key advances with no way back; the author has not decided ([#798](https://github.com/jlogicgames/edgard_in_kimeria/issues/798) Esc, [#797](https://github.com/jlogicgames/edgard_in_kimeria/issues/797) Back). The rules above stand until then.
+
 
 ## D42. Forest trap set, explosive-trap choice and tutorial plan
 
@@ -1972,6 +1974,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Update (author review, [#616](https://github.com/jlogicgames/edgard_in_kimeria/issues/616), 2026-11-24, [D142](#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25)):** supersedes the 1 px speaker bob, the gilt notch, the 158 px portrait size and the
   listener's (0.55, 0.58, 0.70) multiplier above: the portraits are still and fill the 160 px opening, no pointer, a darker
   listener. A spoken line is 402 px wide, not 556, and may fill all four lines.
+- **Update (2026-12-04, playtest 4, [D190](#d190-fourth-external-playtest-findings-and-open-decisions-796-to-800-2026-12-04), open):** the author saw the glint run on every line but on a hand-over only at first, and thinks it should not; proposal: only on a hand-over and on tying the thread ([#800](https://github.com/jlogicgames/edgard_in_kimeria/issues/800), open). The #495 update above stands until then.
+
 
 ## D79. The hero is redrawn bigger, with two facings and ladder up and down (playtest F11, F21, #343, 2026-11-16)
 
@@ -4501,6 +4505,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Allocation (`AllocationBudgetTest.legHoldsRattleAndSnap`, four leg-holds cycling, 3 isolated runs):** 0.0, 0.0 and 0.0 B/frame against the ceiling 8, unchanged.
 - **Contrast (`validateContrast`):** `LegHold` 0.412 at worst at the placed trap over the night, with the moon rim (the litter's lit edge), and the cue's two bone tooth tips on their own 0.608 and 0.601 (`LegHold:tip`, `LegHold:tip2`). It was 0.537 for the earlier open-jaw art and 0.077 without the rim.
 - **Checked in the running game** by the author, 2026-11-24 ([#561](https://github.com/jlogicgames/edgard_in_kimeria/issues/561)): the look, the feel and the sounds on a real output. **Not done:** the Fortress placement of the Bomb ([#116](https://github.com/jlogicgames/edgard_in_kimeria/issues/116)).
+- **Update (2026-12-04, playtest 4, [D190](#d190-fourth-external-playtest-findings-and-open-decisions-796-to-800-2026-12-04), open):** a tester did not recognise the resting look as a trap (screenshot, `forest-2`); the author has not decided whether the look changes ([#799](https://github.com/jlogicgames/edgard_in_kimeria/issues/799), proposal: keep it disguised, make the shape read as a leg-hold). The disguised look stands until then.
+
 
 ## D129. The lance root replaces the forest's ember fissure ([#562](https://github.com/jlogicgames/edgard_in_kimeria/issues/562), 2026-11-22)
 
@@ -6920,6 +6926,8 @@ points above are met where the text does not say, and what was added:
 - **Played (author, 2026-12-04, desktop):** the author played the build on desktop from New Game through every room up to the boss and found everything fine: the fairy piece at the start of `forest-0`, the witch piece entering `forest-1-traps`, the fire piece entering `forest-1-route`, the thread on the first death, and the farewell; then he reached the pre-boss meeting, where the healer ties the thread for a player who has not died (`HEALER_TALE_THREAD_BOSS`), and that was fine too.
 - **Not played:** the web build and touch. Nothing else in this change is claimed beyond the automated tests and the desktop run above. Issue #773 was closed on the author's instruction (2026-12-04), which accepts this scope.
 - **Closes:** the "proposal" and "until #773 lands" notes in HEALER.md, PLAYTEST_3.md (F2, F3) and the D41 and D81 updates.
+- **Update (2026-12-04, playtest 4, [D190](#d190-fourth-external-playtest-findings-and-open-decisions-796-to-800-2026-12-04), open):** the witch piece says "gifts" and a tester wanted the traps named plainly ([#796](https://github.com/jlogicgames/edgard_in_kimeria/issues/796), open, needs the author's wording and a TEXT_STYLE decision); `HEALER_TALE_WITCH` is unchanged until then.
+
 
 ## D189. The exit fanfare follows the Sound switch, not Music ([#793](https://github.com/jlogicgames/edgard_in_kimeria/issues/793), 2026-12-04, amends D141)
 
@@ -6928,3 +6936,17 @@ points above are met where the text does not say, and what was added:
 - **Rule:** the fanfare is a one-shot cue of the event, not background music: it plays while Sound is on, whatever Music says, and switching Sound off ends one in the air. It stays a streamed `Music` track in code; only the switch it reads changed. The Music switch now governs only the looping tracks (the menu and the story).
 - **Amends D141:** the table of what each switch silences moves `exit_fanfare` from Music to Sound.
 - **Test:** `AudioSwitchTest.theExitFanfareFollowsTheSoundSwitchOnly` replaces the Music-only test; no threshold changed.
+
+## D190. Fourth external playtest: findings and open decisions ([#796](https://github.com/jlogicgames/edgard_in_kimeria/issues/796) to [#800](https://github.com/jlogicgames/edgard_in_kimeria/issues/800), 2026-12-04)
+
+- **Status:** Recorded; **no decision yet** except that F1 was already done. Each issue holds a proposal and waits for the author's choice. Record and analysis: [PLAYTEST_4.md](PLAYTEST_4.md).
+- **Playtest:** "tester 1" of a new round, the web build of 2026-12-03 in Ukrainian (before #772 and #773 landed), four written remarks on the opening and the dialogue; the author added two of their own (the leg-hold trap on a screenshot, the thread's spark) on the same build. The device was not recorded.
+- **F1, the word "handle" does not read as a lever:** already done. #773 (D188) removed `HEALER_TALE_FAIRIES` and `HEALER_TALE_LIFT`; no catalog says "руків'я" now and the rooms' hints say "lever". No issue.
+- **F2, name the witch's traps plainly ([#796](https://github.com/jlogicgames/edgard_in_kimeria/issues/796)):** the tale says "gifts" by the tale-voice rule of TEXT_STYLE.md. Options: the word "traps" with a recorded exception, the plain meaning added next to "gifts", or another story word. Open.
+- **F3, a Back action for the dialogue ([#797](https://github.com/jlogicgames/edgard_in_kimeria/issues/797)):** every key advances, so the key, the button and the touch gesture, and whether the other keys keep advancing, are open.
+- **F4, Esc in the dialogue ([#798](https://github.com/jlogicgames/edgard_in_kimeria/issues/798)):** Esc skips the opening but pauses a conversation (D41). Options: Esc skips and the pause moves; Esc pauses and a visible skip is added; no change. Open.
+- **F5, the leg-hold trap does not read as a trap ([#799](https://github.com/jlogicgames/edgard_in_kimeria/issues/799)):** D128's disguised look stays the starting point; the proposal is a resting picture that reads as a leg-hold (a chain and ring, jaw arcs at the rim, or thinner litter), the card first. The open-jaw look is a fallback the author already rejected. Open.
+- **F6, the thread's spark runs on every line ([#800](https://github.com/jlogicgames/edgard_in_kimeria/issues/800)):** the glint of the #495 update in D78 has one meaning on a hand-over (D132) and another on a line. Proposed: only on a hand-over and on tying the thread. Open.
+- **Verified:** nothing ticked. The report contradicts the ticked box of #561 ("reads as a forest snare"), which stays as ticked and links #799.
+- **Not changed:** no threshold or tolerance, no test, no catalog; no asset.
+- **Maintenance:** when an issue lands, it gets its own D-number and the matching row of PLAYTEST_4.md and the update line under the decision it changes (D41, D78, D128, D188) are revised.
