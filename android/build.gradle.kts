@@ -134,7 +134,7 @@ abstract class StageAssets : DefaultTask() {
     }
 }
 
-/** The launcher icon's picture is the web app's 512 px icon, copied here so the repository holds it once. */
+/** The launcher icon's picture is the web app's 512 px icon (the shield with the sun, D187), copied here so the repository holds it once. */
 abstract class StageIcon : DefaultTask() {
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val icon: RegularFileProperty
     @get:OutputDirectory abstract val outputDir: DirectoryProperty

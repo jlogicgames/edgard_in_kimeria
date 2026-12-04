@@ -1,0 +1,28 @@
+# The app icon (#785, D187): the Kimeria shield with the sun, the arms of art/heraldry/kimeria-arms.png without the crown.
+# Frame `small` is the 16x16 mark of the favicon, the one size where the arms' 24x28 shield does not fit. Every larger icon is
+# a whole-number scale of the arms' shield itself (tools/icon_sprites.py), so only this size is drawn here.
+# Colours are the arms' own: A ink, B gold, D dark gold, E lit blue, F night blue, G sun highlight.
+size 16 16
+color A 0b0814
+color B ffd23a
+color D c08a1a
+color E 2e4a9e
+color F 1f2f6e
+color G fff6c0
+frame small
+AAAAAAAAAAAAAAAA
+ABBBBBBBBBBBBBBA
+ABEFFFFFFFFFFFBA
+ABEFFFFBBFFFFFBA
+ABEFFBFBBFBFFFBA
+ABEFFFBBBBFFFFBA
+ABEFBBBGBBBBFFBA
+ABEFBBBBBBBBFFBA
+ABEFFFBBBDFFFFBA
+ABEFFBFBBFBFFFBA
+ABEFFFFBBFFFFFBA
+.ABEFFFFFFFFFBA.
+..ABEFFFFFFFBA..
+...ABEFFFFFBA...
+....ABBFFBBA....
+.....AABBAA.....

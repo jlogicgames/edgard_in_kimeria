@@ -211,6 +211,24 @@ BOSS_HUD_FILL_GAP_MIN = 0.2
 ARMS_FRAME_SIZE = (24, 36)
 ARMS_FRAMES = ('dark', 'ember', 'glow', 'kindle', 'lit', 'flare')
 ARMS_IMAGE_SIZE = (ARMS_FRAME_SIZE[0] * len(ARMS_FRAMES), ARMS_FRAME_SIZE[1])
+# The app icon (#785, D187): the Kimeria shield with the sun on every platform. Sources: the hand-drawn 16 px mark in
+# art/icon/icon.grid (frame `small`) and the arms' own shield, the rows of art/heraldry/kimeria-arms.png from ICON_SHIELD_TOP down
+# (the crown left off). tools/icon_sprites.py exports every icon as a whole-number nearest scale of one of the two.
+ICON_SMALL_SIZE = 16
+ICON_SHIELD_TOP = 8
+# canvas side -> (source, whole-number scale): `small` is the 16 px mark, `shield` the arms' shield. Transparent canvases: favicon, window icons and installers.
+ICON_RENDERS = {16: ('small', 1), 32: ('shield', 1), 64: ('shield', 2), 128: ('shield', 4), 256: ('shield', 8),
+                512: ('shield', 16), 1024: ('shield', 32)}
+# The square tiles (the web icons and the Android launcher art): the dark square the launcher background also has, with the
+# shield small enough for Android's round mask (ICON_SAFE_DIAMETER of ICON_ART_DIAMETER of the art stays visible).
+ICON_BACKGROUND = (0x14, 0x14, 0x18)
+ICON_TILES = {'icon-512.png': (512, 12), 'apple-touch-icon.png': (180, 5)}
+ICON_ART_DIAMETER, ICON_SAFE_DIAMETER = 72, 66
+ICON_FAVICON_SIZES = (16, 32)
+ICON_WINDOW_SIZES = (16, 32, 64, 128, 256)
+ICON_ICO_SIZES = (16, 32, 64, 128, 256)
+ICON_ICNS_TYPES = {16: b'icp4', 32: b'icp5', 64: b'icp6', 128: b'ic07', 256: b'ic08', 512: b'ic09', 1024: b'ic10'}
+ICON_PACKAGING_PNG_SIZE = 512
 # The hero (#706, D168): Hero Knight 2 (CC0) recoloured to Edgard and its missing clips built from its parts
 # (tools/hero_sprites.py) -> three sheets of 80x64 cells, one clip per row, feet on the last row, the body axis between
 # columns 39 and 40. The left sheet is the exact mirror of the right one (Katana Zero style: the sword changes hands).
