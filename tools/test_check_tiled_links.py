@@ -274,25 +274,32 @@ class FallingTrapLinksTest(unittest.TestCase):
         self.assertIn('lethal column', ' '.join(check(fmap(falling('FallingBranch', 'zoneX=96 zoneY=224 zoneWidth=48 zoneHeight=96')))))
         self.assertIn('mid-air', check(fmap(falling('FallingStone', STONE_ZONE, box='x="400" y="32" width="16" height="16"')))[0])
 
-    def test_the_stone_lip_must_be_on_screen_and_above_the_floor(self):
-        # The fixture level is 368 px tall and the view 360: with the hero on the floor the camera's top edge is y 8 (#360).
-        lip = lambda v: f'<property name="lipTop" value="{v}"/>'
-        self.assertEqual([], check(fmap(falling('FallingStone', STONE_ZONE, lip(8), STONE_BOX))))
-        self.assertEqual([], check(with_tiles(fmap(falling('FallingStone', STONE_ZONE, lip(48), STONE_BOX)), row=2, column=25)))
-        self.assertIn('off screen', check(fmap(falling('FallingStone', STONE_ZONE, lip(4), STONE_BOX)))[0])
-        self.assertIn('below the floor', check(fmap(falling('FallingStone', STONE_ZONE, lip(316), STONE_BOX)))[0])
-
-    def test_the_stone_lip_hangs_from_the_default_line_or_something_drawn(self):
-        lip = lambda v: f'<property name="lipTop" value="{v}"/>'
-        self.assertIn('floats', check(fmap(falling('FallingStone', STONE_ZONE, lip(200), STONE_BOX)))[0])
-        self.assertIn('floats', check(fmap(falling('FallingStone', STONE_ZONE, lip(48), STONE_BOX)))[0], 'no tile over the column')
-        self.assertIn('floats', check(with_tiles(fmap(falling('FallingStone', STONE_ZONE, lip(32), STONE_BOX)), row=2, column=25))[0],
+    def test_the_stone_leaves_from_its_lip_at_the_room_top_or_under_a_drawn_row(self):
+        """#792: the stone's y is the lip's top; at the room top it is lowered to the camera (the fixture level is 368 px, the view 360)."""
+        box = lambda y: f'x="400" y="{y}" width="16" height="16"'
+        self.assertEqual([], check(fmap(falling('FallingStone', STONE_ZONE, box=STONE_BOX))))
+        self.assertEqual([], check(with_tiles(fmap(falling('FallingStone', STONE_ZONE, box=box(48))), row=2, column=25)),
+                         'directly under a drawn tile row, no collision')
+        self.assertEqual([], check(fmap(falling('FallingStone', STONE_ZONE, box=box(48)), collisions='<object id="7" x="0" y="320" width="640" height="48"/>'
+                                         '<object id="8" x="384" y="0" width="64" height="48"/>')), 'directly under a solid block')
+        self.assertIn('mid-air', check(fmap(falling('FallingStone', STONE_ZONE, box=box(48))))[0], 'under nothing')
+        self.assertIn('mid-air', check(with_tiles(fmap(falling('FallingStone', STONE_ZONE, box=box(32))), row=2, column=25))[0],
                       'inside the drawn row, not under it')
-        self.assertIn('floats', check(with_tiles(fmap(falling('FallingStone', STONE_ZONE, lip(48), STONE_BOX)), row=2, column=30))[0],
+        self.assertIn('mid-air', check(with_tiles(fmap(falling('FallingStone', STONE_ZONE, box=box(48))), row=2, column=30))[0],
                       'a tile row beside the column')
         for gid in sorted(links.CANOPY_GIDS):   # D112: the canopy clump is foliage for the vines, not a row a stone hangs from
-            self.assertIn('floats', check(with_tiles(fmap(falling('FallingStone', STONE_ZONE, lip(48), STONE_BOX)), row=2, column=25, gid=gid))[0],
+            self.assertIn('mid-air', check(with_tiles(fmap(falling('FallingStone', STONE_ZONE, box=box(48))), row=2, column=25, gid=gid))[0],
                           f'canopy gid {gid}')
+
+    def test_a_stone_at_the_top_of_a_tall_room_would_fall_from_out_of_view_and_is_refused(self):
+        """#792: in a room taller than view + 8 the camera's top edge lies below the room top; a stone there starts out of view, away from its lip."""
+        tall = fmap(falling('FallingStone', STONE_ZONE, box=STONE_BOX), collisions='<object id="7" x="0" y="480" width="640" height="48"/>')
+        tall = tall.replace('height="23"', 'height="33"').replace('y="272" width="48" height="48"', 'y="432" width="48" height="48"')
+        self.assertTrue(any('above its lip' in e for e in check(tall)), check(tall))
+
+    def test_a_stone_still_carrying_lip_top_is_refused(self):
+        lip = '<property name="lipTop" value="48"/>'
+        self.assertIn('removed (#792)', check(fmap(falling('FallingStone', STONE_ZONE, lip, STONE_BOX)))[0])
 
     def test_forest_2s_stone_would_float_under_a_canopy_instead_of_its_block(self):
         """Mutation of the shipped map: the soil block over forest-2's stone (cols 142 to 145, rows 0 to 2) swapped for canopy fails."""
@@ -308,16 +315,14 @@ class FallingTrapLinksTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'forest-2.tmx'
             path.write_text(mutated, encoding='utf-8')
-            self.assertTrue(any('floats' in e for e in links.check_map(path)))
+            self.assertTrue(any('mid-air' in e for e in links.check_map(path)))
         self.assertEqual([], links.check_map(links.MAPS / 'forest-2.tmx'))
 
     def test_a_misspelled_falling_trap_property_is_refused(self):
-        lip = lambda v: f'<property name="lipTop" value="{v}"/>'
         errors = check(fmap(falling('FallingStone', STONE_ZONE, '<property name="liptop" value="48"/>', STONE_BOX)))
         self.assertIn("unknown property liptop", errors[0])
         self.assertIn('unknown property', check(fmap(falling('FallingBranch', extra='<property name="zonex" value="1"/>')))[0])
-        self.assertIn('not a number', check(fmap(falling('FallingStone', STONE_ZONE, lip('high'), STONE_BOX)))[0])
-        self.assertIn('FallingStone only', check(fmap(falling('FallingBranch', extra=lip(240))))[0])
+        self.assertIn('removed (#792)', check(fmap(falling('FallingBranch', extra='<property name="lipTop" value="240"/>')))[0])
 
     def test_skin_names_are_read_from_the_java_class(self):
         self.assertEqual(('forest',), links.falling_stone_skins())

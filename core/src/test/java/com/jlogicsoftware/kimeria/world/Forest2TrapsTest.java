@@ -248,7 +248,8 @@ class Forest2TrapsTest {
         assertEquals(304, root(l).getY() + root(l).getHeight(), .01f, "stands on the floor top");
         assertEquals(1, l.objects.stream().filter(FallingStone.class::isInstance).count());
         assertEquals(STONE_X, stone(l).getX(), .01f);
-        assertEquals(0, stone(l).bodyBounds().y, .01f, "starts flush with the room top");
+        assertEquals(48, stone(l).bodyBounds().y, .01f, "starts at its lip's top, under the dirt block (#792)");
+        assertEquals(stone(l).lipBounds().y, stone(l).bodyBounds().y, .01f, "where its lip is drawn");
         assertEquals(304, stone(l).landingBottom(), .01f);
         assertTrue(l.objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.items.Bomb.class::isInstance), "no Bomb shares the canopy");
         String text = Gdx.files.internal("tiles/forest-2.tmx").readString();
@@ -496,7 +497,7 @@ class Forest2TrapsTest {
             int frames = 0;
             while (!dead(k) && frames < 60 * 4) { held.clear(); frame(k); frames++; }
             assertTrue(dead(k), "standing under the shadow dies, longer=" + longer);
-            assertEquals(ExpectedWarnings.standard(longer) + FallingTrap.flightSeconds(304), frames * STEP, 0.15f);
+            assertEquals(ExpectedWarnings.standard(longer) + FallingTrap.flightSeconds(304 - 48), frames * STEP, 0.15f); // #792: the stone starts 48 px lower, at its lip
         }
     }
 

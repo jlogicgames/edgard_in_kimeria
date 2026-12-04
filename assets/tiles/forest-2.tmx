@@ -397,9 +397,8 @@
    </properties>
   </object>
   <object id="128" name="Exploding Root" type="ExplosiveRoot" x="2144" y="296" width="16" height="24"/>
-  <object id="129" name="Falling Stone" type="FallingStone" x="2304" y="16" width="16" height="16">
+  <object id="129" name="Falling Stone" type="FallingStone" x="2304" y="64" width="16" height="16">
    <properties>
-    <property name="lipTop" type="float" value="48"/>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
     <property name="zoneX" type="float" value="2288"/>
@@ -530,9 +529,8 @@
     <property name="offPos" type="float" value="0"/>
    </properties>
   </object>
-  <object id="420" name="Falling Stone" type="FallingStone" x="5096" y="16" width="16" height="16">
+  <object id="420" name="Falling Stone" type="FallingStone" x="5096" y="112" width="16" height="16">
    <properties>
-    <property name="lipTop" type="float" value="96"/>
     <property name="zoneHeight" type="float" value="32"/>
     <property name="zoneWidth" type="float" value="32"/>
     <property name="zoneX" type="float" value="5080"/>
@@ -996,8 +994,8 @@
   <object id="1672" name="near-fern-top" gid="3258" x="736" y="8" width="288" height="32"/>
   <object id="1673" name="rise-reeds" gid="3242" x="-58" y="354" width="96" height="224"/>
   <object id="1674" name="rise-reeds-foot" gid="3254" x="-90" y="386" width="160" height="32"/>
-  <object id="1675" name="near-sprig" gid="3259" x="1124" y="112" width="128" height="112"/>
-  <object id="1676" name="near-sprig-top" gid="3260" x="1092" y="8" width="192" height="32"/>
+  <object id="1675" name="near-sprig" gid="3259" x="1120" y="112" width="128" height="112"/>
+  <object id="1676" name="near-sprig-top" gid="3260" x="1088" y="8" width="192" height="32"/>
   <object id="1677" name="rise-reeds" gid="3242" x="1206" y="354" width="96" height="224"/>
   <object id="1678" name="rise-reeds-foot" gid="3254" x="1174" y="386" width="160" height="32"/>
   <object id="1679" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>

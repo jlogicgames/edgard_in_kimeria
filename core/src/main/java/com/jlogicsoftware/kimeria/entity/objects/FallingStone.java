@@ -69,14 +69,15 @@ public class FallingStone extends FallingTrap {
     private final TextureRegion[] lipFrames = new TextureRegion[LIP_FRAMES];
     private final KimeriaParticleSystem grit;
     /**
-     * The lip's top (world Y grows downward), from {@code FallingTrapLayout}: the map's {@code lipTop} property, else the stone's
-     * start lowered to the camera's top edge while the hero stands on the floor (rooms 8 px taller than the view hide their top rows).
+     * The lip's top (world Y grows downward), from {@code FallingTrapLayout}: the stone's own start y (#792: the stone leaves from where its
+     * lip is drawn), lowered to the camera's top edge while the hero stands on the floor when it starts in the off-screen band (rooms 8 px
+     * taller than the view hide their top rows).
      */
     private final float lipTop;
     private float trickleClock;
     private int trickleEmitted, trickles;
 
-    /** @param lipTop the world y of the lip's top edge (validated on screen by {@code FallingTrapLayout}) */
+    /** @param lipTop the world y of the lip's top edge (the stone's start y, lowered into view by {@code FallingTrapLayout}) */
     public FallingStone(Assets assets, Skin skin, Rectangle body, Rectangle zone, float landingBottom, float lipTop,
                         TrapWarnings warnings, Supplier<Rectangle> hero, BooleanSupplier heroGrounded, Runnable kill) {
         super(body, zone, landingBottom, warnings, hero, heroGrounded, kill);

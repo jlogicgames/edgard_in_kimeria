@@ -189,8 +189,8 @@ TOP_LIFT = {'Escalator': java_int(ESCALATOR_JAVA, 'SURFACE_ROW')}
 
 # key -> (tier, sheet, frame (x, y, w, h), frame count to check, anchor, glow levels). Anchor 'floor': the frame's
 # bottom on the object's bottom edge; 'top': the frame's top on the object's top edge (world Y grows downward); 'view': as
-# 'top', but at the object's `lipTop` property if set, else no higher than the camera's top edge while the hero stands on the floor
-# (FallingStone's lip, #360: FallingTrapLayout.floorCameraTop).
+# 'top', but no higher than the camera's top edge while the hero stands on the floor (FallingStone's lip, #360, #792: the stone's own y,
+# FallingTrapLayout.floorCameraTop).
 SPRITES = {
     'Decor:bush': ('decor', 'objects/decor-bush.png', (0, 0, 32, 24), 4, 'floor', FULL),  # brush frames are seen too (D64)
     'Decor:lookalike': ('decor', 'objects/decor-lookalike.png', (0, 0, 24, 16), 1, 'floor', FULL),
@@ -1179,13 +1179,7 @@ def floor_camera_top(root, x, y):
 
 
 def lip_top(root, x, y):
-    """Where FallingTrapLayout puts a stone's lip: its `lipTop` property (absolute world px), else its top lowered on screen."""
-    for group in root.findall('objectgroup'):
-        for obj in group.findall('object'):
-            if obj.get('type') == 'FallingStone' and float(obj.get('x')) == x:
-                for prop in obj.findall('properties/property'):
-                    if prop.get('name') == 'lipTop':
-                        return float(prop.get('value'))
+    """Where FallingTrapLayout puts a stone's lip (#792): the stone's own y, lowered to the camera's top edge when it starts above it."""
     return max(y, floor_camera_top(root, x, y))
 
 

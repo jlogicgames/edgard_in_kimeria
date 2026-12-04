@@ -122,6 +122,8 @@ A trap is visible before it fires (D71). Write its card in `docs/TRAPS.md` befor
 trap needs an always-drawn at-rest cue and a teaching room. `TrapCatalogTest` fails a spawned type with no catalogue
 row. When it acts it is seen and heard, hit or miss; the hero's death beat does not count (D93). Procedure: the
 `kimeria-trap-design` skill (`.agents/skills/`).
+A trap acts from where it is drawn (D194): the falling stone's `y` is its lip's top and it drops from there; there is no `lipTop`.
+Gate: `FallingTrapLayout.validate` and `check_tiled_links.py`.
 
 ## Monsters (D100)
 

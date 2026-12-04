@@ -71,6 +71,10 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
 - `HangingVine` (SpawnPoints, 8x40, no properties) is cosmetic scenery that sways when a falling stone lands within 160 px:
   place it with `y` = the room's top (add 16 in forest-2's offset SpawnPoints layer) and a `FallingStone` in the same room
   within reach; `tools/check_tiled_links.py` rejects a vine that hangs from nothing or that no stone can move. A map without a stone gets no vine.
+- `FallingStone`: its `y` is its lip's top and the stone appears and drops from there (D194, #792; no `lipTop`, a map that carries it fails
+  the load; add 16 in forest-2's offset layer for the world y). It hangs from the room top, directly under a solid block or directly
+  under a drawn tile row over its column, and its lip ends above the landing floor; `FallingTrapLayout.validate` and
+  `tools/check_tiled_links.py` check it.
 - `HoneyFungus` (harmless) and `FalseHoneyFungus` (lethal spore cloud) (SpawnPoints, 24x16, `y = floor - 16`, add 16 in forest-2's offset
   layer; optional `zone` / `zoneLeft` / `zoneRight` in px, default 64, at least 64 for the lethal one and 24 for the harmless one, 0 leaves a
   side unused) swell for the shared `TrapWarnings` duration when the hero enters the zone, then burst once and are spent (D63). Both need the
