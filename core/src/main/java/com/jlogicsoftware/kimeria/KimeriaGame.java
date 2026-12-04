@@ -103,6 +103,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** Black tint drawn over the menu backdrop on every menu screen (start, main, submenus). */
     private static final float MENU_TINT_ALPHA = 0.2f;
     private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2");
+    /** The level whose exit opens the book's chapter spread about the forest guardian before the next level loads (#776, D192). */
+    private static final String FOREST_CHAPTER_SEAM = "forest-1";
     /** Play order of the shipped levels; read by {@code RoomCardsTest} (D72). */
     static List<String> levelNames() { return LEVEL_NAMES; }
     private static final float MUSIC_FADE_IN = 2f, MUSIC_FADE_OUT = 1f;
@@ -197,6 +199,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * the keys counts as told. Never on a death rebuild, a collection return, Restart Level or a re-entry once told.
      */
     private boolean witchTaleTold = true, fireTaleTold = true;
+    /**
+     * The book's chapter spread at the forest-1 to forest-2 seam (#776, D192): once per New Game run, saved the moment it opens
+     * ({@link SavedProgress#setForestChapterTold}) so Continue never repeats it; a save without the key counts as told.
+     * {@link #chapterSeam} is true while the book on screen is that spread and the next level waits behind it.
+     */
+    private boolean forestChapterTold = true, chapterSeam;
 
     private SavedProgress savedProgress;
     private UiState uiState;
@@ -584,7 +592,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void releaseGame() {
         flights.clear();
         healer = null;
-        tutorialIntroPending = tutorialOutroShown = false;
+        tutorialIntroPending = tutorialOutroShown = chapterSeam = false;
         pausedHealer = false;
         tale = null;
         artifacts.clear();
@@ -669,6 +677,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 savedProgress.clear();
                 taleMask = 0;
                 backToMainMenu();
+            } else if (chapterSeam) { // the spread read or skipped: the next level was waiting behind it (#776)
+                chapterSeam = false;
+                startLoadingLevel();
             } else startGame(StartData.newGame());
         }
     }
@@ -723,10 +734,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             savedProgress.setFirstDeathTold(false);
             savedProgress.setWitchTaleTold(false);
             savedProgress.setFireTaleTold(false);
+            savedProgress.setForestChapterTold(false);
         }
         firstDeathTold = savedProgress != null ? savedProgress.firstDeathTold() : !data.newRun();
         witchTaleTold = savedProgress != null ? savedProgress.witchTaleTold() : !data.newRun();
         fireTaleTold = savedProgress != null ? savedProgress.fireTaleTold() : !data.newRun();
+        forestChapterTold = savedProgress != null ? savedProgress.forestChapterTold() : !data.newRun();
         coinsCollected = data.coins();
         player = new Player(assets, this, 0, 0);
         startLoadingLevel();
@@ -739,6 +752,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     private void startLoadingLevel() {
+        releaseLevelState();
+        levelLoadDelay = 1f; // mirrors the original's Future.delayed(1s) before (re)loading a level
+        uiState = UiState.LOADING;
+    }
+
+    /** Lets go of the level that ends and everything that belongs to it, before the loading screen or a story shows. */
+    private void releaseLevelState() {
         flights.clear();
         healer = null;
         pausedHealer = false;
@@ -751,8 +771,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         roomFade.cancel();
         deathFade.cancel();
         cameraPanning = false;
-        levelLoadDelay = 1f; // mirrors the original's Future.delayed(1s) before (re)loading a level
-        uiState = UiState.LOADING;
     }
 
     private void loadLevel() {
@@ -1730,11 +1748,25 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             openStory(Msg.ENDING_STORY, UiState.ENDING);
             return;
         }
+        String finished = LEVEL_NAMES.get(currentLevelIndex);
         currentLevelIndex++;
         savedProgress.save(currentLevelIndex, taleMask);
         // The outgoing hero may still be in the protected boss exit or checkpoint animation.
         player = new Player(assets, this, 0, 0);
+        if (FOREST_CHAPTER_SEAM.equals(finished) && !forestChapterTold) {
+            forestChapterTold = true; // consumed on opening
+            savedProgress.setForestChapterTold(true);
+            releaseLevelState();
+            chapterSeam = true;
+            startStory(IntroScreen.openBook(forestChapterLeaves(), overlay, assets, LOGICAL_W, instantText()), UiState.INTRO);
+            return;
+        }
         startLoadingLevel();
+    }
+
+    /** The book's one spread about the forest guardian (#776, D192), two leaves, in the player's language. */
+    private String[] forestChapterLeaves() {
+        return new String[] {Msg.CHAPTER_FOREST_LEAF_1.t(language), Msg.CHAPTER_FOREST_LEAF_2.t(language)};
     }
 
     @Override
