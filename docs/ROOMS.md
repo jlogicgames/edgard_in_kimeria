@@ -18,7 +18,7 @@ moved for density (#617, D172)" below).
 The Forest levels are the tutorial `forest-0`, then `forest-1`, then the boss level `forest-2`
 (intended Forest order: `forest-0` → `forest-1` → `forest-2`, [D32](DECISIONS.md#d32-forest-level-order-and-identity)). A level is one TMX map
 containing an ordered chain of rooms. `forest-2` has nine
-rooms in play order: `forest-entry` (736 px), `forest-walls` (544 px, split off it by #376), `forest-fissure` (640 px, the
+rooms in play order: `forest-entry` (736 px), `forest-walls` (560 px, split off it by #376; 16 px longer since #794), `forest-fissure` (640 px, the
 ember fissure's teaching room, #366, appended at the map's end, see "forest-2 fissure room" below), `forest-glade` (832 px, the forest wolf's first room, #331, appended at the map's end after it, see "forest-2 glade room" below), `forest-roost` (736 px, the forest flying beetle's first room, #330, appended at the map's end after it, see "forest-2 roost room" below), `forest-hollow` (736 px, the mosquito swarm's first room, #645, appended at the map's end after it, see "forest-2 hollow room" below), `forest-ridge` (864 px, the wolf on its route, #525, appended at the map's end after it, see "forest-2 ridge room" below), `forest-canopy`
 (1120 px, with an ascending optional coin route) and the authored 448 px boss chamber. The canopy RoomExit
 leads into forest-boss. Boss death and the automatic victory walk lead to the post-boss healer dialogue (#86);
@@ -767,17 +767,17 @@ layer offset that this text already includes in the visible position).
 | 656 | **Bomb** (id 54) | **Bomb**: flat ground 48 px past the second pit, 0.4 s warning (0.8 s with Assist), 64 px blast (x 632-696) |
 | 704–736 | RoomExit (x 704-720), room wall (x 720-736) | End of the room |
 
-### `forest-2` / `forest-walls` (x 736-1280, since #376)
+### `forest-2` / `forest-walls` (x 736-1296, since #376; 16 px longer since #794, D193)
 
 | x | What appears | Role |
 | ---: | --- | --- |
 | 752 | Start, beside the room wall (x 736-752) | Safe entrance |
-| 792-864 | Tree A (trunk x 824; branches A1 x 832-864 y 256, A2 x 792-824 y 208, A3 x 832-864 y 160) | Branch climb, a develop: the top branch is the take-off for the leap (#545, D116) |
-| 864, 960 | Two tall walls (the first 80 px over A1, out of its 77 px jump, #705) | Plain geometry; the leap from A3 crosses the first and lands on the second (take-off x 826-851), the Bat on its top |
-| 904-952 | Tree B in the gap (trunk x 936, branch B1 x 904-936 y 256) | The way out of the gap, and a second way to the second wall's top |
-| 1016 | YellowMob (id 16), range x 1016-1032 | Stomp repeated, at the foot of the second wall, read from above |
-| 1136 | RedMob (id 60), range 1104-1216 | Sword or stomp (the mastered route stomps it, #545); first met in `forest-1` |
-| 1232-1264 | RoomExit | |
+| 800-880 | Tree A (trunk x 832; branches A1 x 848-880 y 240, A2 x 800-832 y 208, A3 x 848-880 y 144; A1 and A3 grow from the trunk's edge, D122) | Branch climb, a develop: the top branch is the take-off for the leap (#545, D116) |
+| 880, 976 | Two tall walls (the first 80 px over A2, out of its 77 px jump, #705) | Plain geometry; the leap from A3 crosses the first and lands on the second (take-off x 842-867), the Bat on its top |
+| 920-968 | Tree B in the gap (trunk x 952, branch B1 x 920-952 y 240) | The way out of the gap, and a second way to the second wall's top |
+| 1032 | YellowMob (id 16), range x 1032-1048 | Stomp repeated, at the foot of the second wall, read from above |
+| 1152 | RedMob (id 60), range 1120-1232 | Sword or stomp (the mastered route stomps it, #545); first met in `forest-1` |
+| 1248-1280 | RoomExit | |
 
 Foreground (#545): the room's `roots-curtain` moved from x 20 to x 290 in `tools/parallax_game.py` (`FOREST_2`). At x 20 it hung over branches A1 and A2 (room x 96-176) and `parallax_mock.py --check --game` failed rule B ("covers Platform"); at x 290 it covers nothing. The installer also renumbers every foreground object id after the map's highest object id (198-229 became 236-267): its output must equal the map byte for byte (`test_parallax_game`), and no test or doc names those ids.
 
