@@ -369,6 +369,8 @@ after a level is completed, so Continue never lands in forest-0 and legacy saves
 Wording is a proposal for author review; see [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial)
 for texts, rules and what is not verified.
 
+**Playtest 3 (2026-12-04, [PLAYTEST_3.md](PLAYTEST_3.md)):** the author decided to cut the start tale into pieces of one or two screens told where each subject is first used, so play starts at once; the split is a proposal until the author approves its card in [#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), and the sections above describe the build until it lands.
+
 ## First-death line (#341, D81)
 
 The same screen opens once per New Game run after Edgard's first death, with one healer line,
