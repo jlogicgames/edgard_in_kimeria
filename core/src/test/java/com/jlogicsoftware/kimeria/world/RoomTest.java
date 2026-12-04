@@ -173,6 +173,32 @@ class RoomTest {
         var boss = map.layer("SpawnPoints").stream().filter(o -> "Boss".equals(o.type)).findFirst().orElseThrow();
         assertEquals(8, layout.owner(boss));
     }
+    /** #773: the healer's witch and fire pieces open on entering the rooms whose {@code Room} object carries {@code tale}; no other room does. */
+    @Test void onlyTheTrapCourseAndTheRouteRoomOfForestOneNameATale() {
+        RoomLayout layout = new RoomLayout(map("forest-1"));
+        for (RoomLayout.Room room : layout.rooms) {
+            String expected = room.id().equals("forest-1-traps") ? RoomLayout.TALE_WITCH : room.id().equals("forest-1-route") ? RoomLayout.TALE_FIRE : "";
+            assertEquals(expected, room.tale(), room.id());
+        }
+        assertEquals(3, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-traps"), "room 4 of 12 (0-based 3)");
+        assertEquals(8, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-route"), "room 9 of 12 (0-based 8)");
+        for (String level : List.of("forest-0", "forest-2")) for (RoomLayout.Room room : new RoomLayout(map(level)).rooms)
+            assertEquals("", room.tale(), level + " " + room.id() + ": only forest-1 tells in rooms");
+    }
+    @Test void anUnknownTaleNameFailsAtLoad() {
+        TiledMapData map = map("forest-1");
+        map.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).findFirst().orElseThrow().properties.put("tale", "dragon");
+        assertThrows(IllegalArgumentException.class, () -> new RoomLayout(map));
+    }
+    @Test void aTaleOnTheFirstRoomOrOnTwoRoomsFailsAtLoad() {
+        TiledMapData first = map("forest-1");
+        first.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).findFirst().orElseThrow().properties.put("tale", "witch");
+        assertThrows(IllegalArgumentException.class, () -> new RoomLayout(first), "room 0 plays no entry piece: the fairy starts it");
+        TiledMapData twice = map("forest-1");
+        twice.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).filter(o -> o.name.equals("forest-1-route")).findFirst().orElseThrow()
+            .properties.put("tale", "witch"); // the traps room already says witch
+        assertThrows(IllegalArgumentException.class, () -> new RoomLayout(twice), "one tale, one room");
+    }
     @Test void malformedRoomsFailInsteadOfSilentlyBecomingWholeLevel() {
         TiledMapData map = map("forest-2");
         var markers = map.objectGroups.get("Rooms");

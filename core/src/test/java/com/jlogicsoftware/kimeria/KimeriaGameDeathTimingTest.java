@@ -10,6 +10,7 @@ import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.ui.FairyGuide;
+import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
@@ -42,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class KimeriaGameDeathTimingTest {
     private static final int HZ = 60, FAST_HZ = 144;
     private static final int HIT_CONTROL_FRAMES = 58, PIT_CONTROL_FRAMES = 25, BEFORE_HIT_CONTROL_FRAMES = 67;
-    /** forest-1: no tutorial tale opens on a new run there, so the first death is the first dialogue. */
+    /** forest-1: no piece opens in its first rooms (the witch and the fire open on entering rooms 4 and 9, #773), so the first death is the first dialogue. */
     private static final int LEVEL = 1;
     /** forest-2: its pre-boss healer offers the collection return. */
     private static final int BOSS_LEVEL = KimeriaGame.levelNames().indexOf("forest-2");
@@ -217,12 +218,21 @@ class KimeriaGameDeathTimingTest {
         assertNotNull(dieAndRebuild(true), "the first real death still opens it");
     }
 
-    @Test void aCollectionReturnIsNotADeathAndLeavesTheLineUntold() throws Exception {
+    /**
+     * #773, D188: a player who has not died is told about the thread in the first pre-boss meeting, on the extra line after Edgard's
+     * reply; opening the meeting marks the first death as told and saves it at once. A collection return is not a death and has no
+     * such line; a later death, in the boss fight or anywhere, opens no first-death line, as the thread is already tied.
+     */
+    @Test void theFirstBossMeetingTiesTheThreadSoNoFirstDeathLineFollowsAReturnOrADeath() throws Exception {
         build(HZ); start(BOSS_LEVEL, true);
+        assertFalse(progress.firstDeathTold(), "New Game clears it");
         Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
         for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
         assertNotNull(healer(), "the pre-boss healer meeting opened");
         assertEquals(HealerDialogue.Kind.PRE_BOSS, healer().kind());
+        assertTrue(healer().tiesThread(), "a player who has not died hears the thread line in the first meeting");
+        assertTrue(progress.firstDeathTold(), "written when the meeting opens");
+        assertTrue((boolean) get("firstDeathTold"));
         Method choose = KimeriaGame.class.getDeclaredMethod("chooseHealer", HealerDialogue.Choice.class); choose.setAccessible(true);
         Player before = player();
         choose.invoke(game, HealerDialogue.Choice.RETURN);
@@ -230,10 +240,19 @@ class KimeriaGameDeathTimingTest {
         assertEquals("PLAYING", state());
         frames(Math.round(SETTLE_SECONDS / step));
         assertNull(healer(), "a collection return opens no first-death line");
-        assertFalse(progress.firstDeathTold(), "and does not use it up");
-        HealerDialogue first = dieAndRebuild(true);
-        assertNotNull(first, "the first real death after it still opens the line");
-        assertEquals(HealerDialogue.Kind.FIRST_DEATH, first.kind());
+        assertNull(dieAndRebuild(true), "nor does a later death: the thread is already tied");
+        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        assertNotNull(healer(), "the return meeting");
+        assertFalse(healer().tiesThread(), "a return meeting has no thread line");
+    }
+
+    @Test void aPlayerWhoDiedEarlierHearsNoThreadLineInTheFirstBossMeeting() throws Exception {
+        build(HZ); start(BOSS_LEVEL, false); // told already
+        Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
+        for (int room = 0; room < MAX_ROOMS && healer() == null; room++) enter.invoke(game);
+        assertNotNull(healer());
+        assertFalse(healer().tiesThread());
+        assertNotEquals(Msg.HEALER_TALE_THREAD_BOSS, healer().currentLine());
     }
 
     @Test void continueNeverRepeatsItAndADeathlessSaveStillHearsItOnce() throws Exception {
@@ -297,20 +316,20 @@ class KimeriaGameDeathTimingTest {
         return twinkled;
     }
 
-    /** D82: the fairy arrives once, with the start tale. A New Game on forest-0 opens the tale; closing it starts her twinkle. */
-    @Test void closingTheStartTaleStartsTheFairysArrival() throws Exception {
+    /** D82: the fairy arrives once, with the fairy piece (#773). A New Game on forest-0 opens it; closing it starts her twinkle. */
+    @Test void closingTheFairyPieceStartsTheFairysArrival() throws Exception {
         build(HZ);
         Class<?> data = Class.forName(KimeriaGame.class.getName() + "$StartData");
         Constructor<?> make = data.getDeclaredConstructor(int.class, int.class, boolean.class); make.setAccessible(true);
         Method startGame = KimeriaGame.class.getDeclaredMethod("startGame", data); startGame.setAccessible(true);
         startGame.invoke(game, make.newInstance(KimeriaGame.levelNames().indexOf("forest-0"), 0, true));
         call("loadLevel"); call("beginLevelPlay");
-        assertEquals(HealerDialogue.Kind.TUTORIAL_START, healer().kind());
+        assertEquals(HealerDialogue.Kind.TALE_FAIRY, healer().kind());
         answerHealer();
-        assertTrue(fairyTwinkles(SETTLE_SECONDS), "closing the start tale plays her arrival twinkle");
+        assertTrue(fairyTwinkles(SETTLE_SECONDS), "closing the fairy piece plays her arrival twinkle");
     }
 
-    /** D82 with D81: the first-death line shares the start tale's CONTINUE path, but closing it does not replay her arrival. */
+    /** D82 with D81: the first-death line shares the fairy piece's CONTINUE path, but closing it does not replay her arrival. */
     @Test void closingTheFirstDeathLineDoesNotReplayTheFairysArrival() throws Exception {
         build(HZ); start(true);
         Player dying = player();
@@ -320,6 +339,158 @@ class KimeriaGameDeathTimingTest {
         assertEquals(HealerDialogue.Kind.FIRST_DEATH, healer().kind());
         answerHealer();
         assertFalse(fairyTwinkles(SETTLE_SECONDS), "no twinkle after the first-death line, through the landing and after");
+    }
+
+    // ---- #773: the short tales ----
+
+    private static final String TRAPS = "forest-1-traps", ROUTE = "forest-1-route", ESCALATORS = "forest-1-escalators";
+
+    private void enterRoom() throws Exception {
+        Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
+        enter.invoke(game);
+    }
+
+    /**
+     * Enters rooms one at a time (as the room fade does at its black) until {@code room} is entered; returns the pieces that opened on
+     * the way as {@code kind@room}, each closed at once. A piece that opens must find the game paused and the room just built.
+     */
+    private java.util.List<String> walkTo(String room) throws Exception {
+        java.util.List<String> opened = new java.util.ArrayList<>();
+        for (int guard = 0; guard < 20 && !level().currentRoomName().equals(room); guard++) {
+            enterRoom();
+            if (healer() != null) {
+                opened.add(healer().kind() + "@" + level().currentRoomName());
+                assertEquals("HEALER", state());
+                assertFalse(game.isGameStarted(), "the game is paused while a piece is open");
+                answerHealer();
+            }
+        }
+        assertEquals(room, level().currentRoomName());
+        return opened;
+    }
+
+    @Test void theWitchOpensOnEnteringTheTrapCourseAndTheFireOnEnteringTheRouteRoomEachOnceAndSavedAtOnce() throws Exception {
+        build(HZ); start(true);
+        assertFalse(progress.witchTaleTold(), "New Game clears both");
+        assertFalse(progress.fireTaleTold());
+        assertEquals(java.util.List.of(), walkTo(ESCALATORS), "nothing opens in rooms 1 to 3");
+        assertEquals(java.util.List.of("TALE_WITCH@" + TRAPS), walkTo(TRAPS));
+        assertTrue(progress.witchTaleTold(), "written when the piece opens");
+        assertFalse(progress.fireTaleTold());
+        assertFalse(fairyTwinkles(SETTLE_SECONDS), "closing the witch piece plays no fairy twinkle");
+        assertEquals(java.util.List.of("TALE_FIRE@" + ROUTE), walkTo(ROUTE), "the lever, spider, bramble and climb rooms in between open nothing");
+        assertTrue(progress.fireTaleTold());
+        assertFalse(progress.firstDeathTold(), "a piece does not use up the first-death line");
+    }
+
+    @Test void neitherPieceIsToldAgainAfterADeathRestartLevelOrAnotherEntry() throws Exception {
+        build(HZ); start(true);
+        walkTo(ROUTE); // both told on the way
+        HealerDialogue first = dieAndRebuild(true);
+        assertEquals(HealerDialogue.Kind.FIRST_DEATH, first.kind(), "the death rebuild opens the first-death line, never a piece");
+        assertNull(dieAndRebuild(true), "nor a piece on a later death");
+        call("restartLevel"); call("loadLevel"); call("beginLevelPlay");
+        assertEquals("PLAYING", state());
+        assertEquals(java.util.List.of(), walkTo(ROUTE), "Restart Level replays the rooms and tells nothing told");
+        assertEquals(java.util.List.of(), walkTo(ROUTE));
+        build(HZ); start(false); // closed and Continue
+        assertEquals(java.util.List.of(), walkTo(ROUTE), "Continue never repeats a piece the run has told");
+    }
+
+    @Test void restartLevelBeforeAPieceWasToldStillTellsItWhenTheRoomIsEnteredAgain() throws Exception {
+        build(HZ); start(true);
+        walkTo(ESCALATORS);
+        call("restartLevel"); call("loadLevel"); call("beginLevelPlay");
+        assertFalse(progress.witchTaleTold(), "Restart Level is not a telling");
+        assertEquals(java.util.List.of("TALE_WITCH@" + TRAPS), walkTo(TRAPS));
+    }
+
+    @Test void continueTellsOnlyWhatTheSaveHasNotToldAndALegacySaveTellsNothing() throws Exception {
+        build(HZ);
+        progress.save(LEVEL); // no keys: a save from before the tales
+        assertTrue(progress.witchTaleTold() && progress.fireTaleTold());
+        start(false);
+        assertEquals(java.util.List.of(), walkTo(ROUTE), "a legacy save counts as told");
+
+        build(HZ);
+        progress.setWitchTaleTold(true); progress.setFireTaleTold(true);
+        start(false);
+        assertEquals(java.util.List.of(), walkTo(ROUTE), "Continue into forest-1 with both saved told opens neither");
+
+        build(HZ);
+        progress.setWitchTaleTold(true); progress.setFireTaleTold(false); // closed after the witch, before the fire
+        start(false);
+        assertEquals(java.util.List.of("TALE_FIRE@" + ROUTE), walkTo(ROUTE), "only the fire is left");
+        build(HZ); start(false);
+        assertEquals(java.util.List.of(), walkTo(ROUTE), "and it was saved the moment it opened");
+    }
+
+    @Test void aNewGameAfterAContinueTellsBothAgain() throws Exception {
+        build(HZ); start(true);
+        walkTo(ROUTE);
+        build(HZ); start(true); // New Game: a new run
+        assertEquals(java.util.List.of("TALE_WITCH@" + TRAPS, "TALE_FIRE@" + ROUTE), walkTo(ROUTE));
+    }
+
+    /** No piece opens inside a room: only at the black of a room change, after the new room is built, never in the frames of play. */
+    @Test void aPieceOpensAtTheBlackOfTheRoomChangeAndNeverInsideARoom() throws Exception {
+        build(HZ); start(true);
+        walkTo(ESCALATORS);
+        frames(10 * HZ); // a long time in the room with both pieces untold, hero standing
+        assertNull(healer(), "nothing opens inside a room");
+        assertEquals("PLAYING", state());
+        Level level = level();
+        RoomFade fade = (RoomFade) get("roomFade");
+        Player leaver = player();
+        leaver.position.set(level.portal().centreX() - leaver.size.x / 2, level.portal().centreY() - leaver.size.y / 2);
+        harness.held.add(Input.Keys.RIGHT); harness.held.add(Input.Keys.D);
+        int opened = -1;
+        for (int f = 0; f < MAX_SECONDS * HZ && opened < 0; f++) {
+            frame();
+            if (healer() != null) opened = f;
+            else assertEquals(ESCALATORS, level.currentRoomName(), "still the old room until the switch");
+        }
+        harness.held.clear();
+        assertTrue(opened > 0, "the piece opened on the room change");
+        assertEquals(HealerDialogue.Kind.TALE_WITCH, healer().kind());
+        assertEquals(TRAPS, level.currentRoomName(), "after the room is built");
+        assertTrue(fade.dark(), "under the black of the room fade");
+        assertNotSame(leaver, player(), "with the hero of the new room");
+        assertEquals("HEALER", state());
+        assertFalse(game.isGameStarted());
+        assertEquals(0f, healer().threadTied(), "no thread yet: the first death has not been told");
+        answerHealer();
+        assertTrue(game.isGameStarted());
+        for (int f = 0; f < MAX_SECONDS * HZ && fade.active(); f++) frame();
+        assertFalse(fade.active(), "the fade resumes and ends after the piece");
+        Player hero = player();
+        float startX = hero.position.x;
+        harness.held.add(Input.Keys.RIGHT); harness.held.add(Input.Keys.D);
+        frames(HZ);
+        harness.held.clear();
+        assertTrue(hero.position.x > startX, "control is back");
+        assertNull(healer());
+    }
+
+    @Test void theFairyPieceOpensOnceAtTheStartOfANewGameAndNothingElseOpensBeforeTheFirstJump() throws Exception {
+        build(HZ);
+        Class<?> data = Class.forName(KimeriaGame.class.getName() + "$StartData");
+        Constructor<?> make = data.getDeclaredConstructor(int.class, int.class, boolean.class); make.setAccessible(true);
+        Method startGame = KimeriaGame.class.getDeclaredMethod("startGame", data); startGame.setAccessible(true);
+        startGame.invoke(game, make.newInstance(KimeriaGame.levelNames().indexOf("forest-0"), 0, true));
+        call("loadLevel"); call("beginLevelPlay");
+        assertEquals("HEALER", state());
+        assertEquals(HealerDialogue.Kind.TALE_FAIRY, healer().kind());
+        assertEquals(0f, healer().threadTied(), "the thread is tied by the first death, so none yet");
+        assertFalse(progress.witchTaleTold(), "the witch and the fire wait for forest-1");
+        answerHealer();
+        frames(3 * HZ);
+        assertNull(healer(), "nothing else opens");
+        harness.held.add(Input.Keys.SPACE); harness.held.add(Input.Keys.W); harness.held.add(Input.Keys.UP);
+        frames(HZ / 2); // the first jump
+        harness.held.clear();
+        assertNull(healer(), "nor with the first jump");
+        assertEquals("PLAYING", state());
     }
 
     // ---- #763, D183: the healer's offer to send Edgard back after deaths in the boss fight without the elixir ----

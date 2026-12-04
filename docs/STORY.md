@@ -160,11 +160,11 @@ thread and the spark of his fire, is a fairy of the wood: one of the little ligh
 maid with dragonfly wings whose skirt glows like a firefly's lantern. In Propp's terms she is the magical helper the
 donor gives. She has no name (names stay undecided, above).
 
-- **Shown, not only told:** she arrives at Edgard's shoulder with a twinkle when the forest-0 start tale ends, and
+- **Shown, not only told:** she arrives at Edgard's shoulder with a twinkle when the fairy piece at the start of forest-0 closes (D188), and
   stays with him in every level. When he reaches for a thing his hand can wake or take, her light falls on it at
   once, and she flies to it and points; when what a lever wakes lies beyond the edge of his sight, she flies to that edge and twinkles toward it ([D87](DECISIONS.md#d87-the-fairy-points-at-a-linked-mechanism-that-is-off-screen-and-the-pulled-levers-mechanisms-stay-marked-419-2026-11-17)). She fights nothing and carries nothing.
 - **Approved texts (EN source, 2026-11-16, variant V1 of the Phase A proposal):**
-  - New healer line `HEALER_TALE_FAIRY`, after `HEALER_TALE_FIREGIFT` (start tale, 9 lines): "And my last gift,
+  - New healer line `HEALER_TALE_FAIRY`, after `HEALER_TALE_FIREGIFT` (start tale, 9 lines; since D188 the line is the fairy piece, shortened, with the text in the table "Where the gifts are told" below): "And my last gift,
     Edgard: a fairy, one of the little lights the night could not put out. When you reach for a thing, she flies to it
     and lights it."
   - `HEALER_TALE_FAIRIES`: "a sleeping fairy wakes the torch with a touch" became "a sleeping torch wakes at a touch"
@@ -175,6 +175,26 @@ donor gives. She has no name (names stay undecided, above).
   - The other images in those lines (ladder, wall, golden boat, "Do not be afraid to ask") were rewritten by
     [#370](https://github.com/jlogicgames/edgard_in_kimeria/issues/370) ("The tutorial tales in tale voice", below).
 
+
+## Where the gifts are told — accepted 2026-12-04 ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82))
+
+**Accepted by the author, 2026-12-04 (card and English texts).** The facts of the three gifts are unchanged; what changed is where each is told. The nine-line start tale
+is gone, and the healer tells one gift at a time, in one line, at the moment it is used (never in the middle of an action: a piece opens only on a change between rooms).
+The opening book no longer tells them (D186). Only the healer is the donor here; no new lore.
+
+| Gift | Told | Key | Approved text (EN source) |
+| --- | --- | --- | --- |
+| The fairy (third gift) | At the start of `forest-0`, before the first room | `HEALER_TALE_FAIRY` | "Listen, Edgard. I give you a fairy, one of the little lights the night could not put out. Reach for a thing, and she flies to it and lights it. Go on." |
+| The spark of fire (second gift) | On entering `forest-1-route` (room 9 of 12) | `HEALER_TALE_FIREGIFT` | "Edgard, the spark that leaps from your hand is my own fire. The sparks you find on the road are the same, but it is not endless. Spend it as you would your last bread." |
+| The silver thread (first gift) | On Edgard's first death of a run | `HEALER_FIRST_DEATH` | "I tied a silver thread about your wrist, Edgard, and I hold the other end. The night swallowed you, so I drew it, and you rise again at the path's edge. Go on." |
+| The silver thread (first gift), if he has not died by the boss | In the first pre-boss meeting, right after Edgard's question (once: it ties the thread, so no first-death line follows) | `HEALER_TALE_THREAD_BOSS` | "Before you go in, Edgard, let me tie a silver thread about your wrist, and I will hold the other end. If the night swallows you, I will draw it, and you will rise again at the path's edge." |
+| The witch's gifts (what the wood holds) | On entering `forest-1-traps` (room 4 of 12) | `HEALER_TALE_WITCH` | "Edgard, you know the wicked witch's gifts by now: thorns that rise, branches that fall, stumps that burst. Her wood is full of them. Keep quick feet. Go on." |
+
+The spark is told to a hero who has used it for many rooms, so it speaks of it as his own; the thread keeps its fact (tied about the wrist, the healer holds the other end, he rises
+at the path's edge) and is told by the first death, as D81 settled. The fairy keeps her facts (one of the little lights the night could not put out, she flies to what he reaches for and
+lights it). Removed with the start tale: the handles, the boat of the air and the stone lines (`HEALER_TALE_FAIRIES`, `_LIFT`, `_ROAD`, `HEALER_TALE_THREAD`, and Edgard's two answers
+`EDGARD_TALE_NO_TIME` and `EDGARD_TALE_UNDERSTOOD`); the farewell (`HEALER_TALE_PRAISE`, `EDGARD_TALE_READY`, `HEALER_TALE_HEROES`, `HEALER_TALE_BLESSING`) is unchanged except that Edgard's line is reworded ("The kingdom still waits, healer. Am I ready for the road, then?", author-approved 2026-12-04), since "Forgive my haste" answered the removed `EDGARD_TALE_NO_TIME`. The texts of the
+sections below are the record of the start tale as it was before D188; the keys the table names are the shipped ones.
 
 ## The tutorial tales in tale voice — accepted 2026-11-17 ([#370](https://github.com/jlogicgames/edgard_in_kimeria/issues/370))
 
@@ -192,7 +212,7 @@ falls, what bursts) stand before the healer's three gifts (thread, spark, fairy)
 - `HEALER_TALE_WITCH`: "Beware the wicked witch's gifts: thorns that rise, branches, stones and bridges that fall, and stumps
   that burst. Answer her riddles with quick feet." (all five forest-0 traps; the berry written for the bomb is now the stump)
 - `EDGARD_TALE_READY`: "Forgive my haste, healer. Am I ready for the road, then?" (Edgard takes back his haste, so the
-  donor's test is passed in words too)
+  donor's test is passed in words too; reworded by #773 to "The kingdom still waits, healer. Am I ready for the road, then?")
 - `HEALER_TALE_BLESSING`: "Take my blessing: walk lightly, look keenly, and trust no path that seems too kind, for the witch
   smiles sweetest. May your fairy light your road. Go on."
 - Unchanged: `EDGARD_TALE_NO_TIME`, `EDGARD_TALE_UNDERSTOOD`, `HEALER_TALE_PRAISE`, `HEALER_TALE_HEROES`, and the lines
@@ -236,7 +256,7 @@ undecided.
 
 Approved texts (EN source; the five catalogs hold the translations):
 
-- **Forest-0 start tale, one new healer line** after the witch line, key `HEALER_TALE_THREAD`:
+- **Forest-0 start tale, one new healer line** after the witch line, key `HEALER_TALE_THREAD` (the record of 2026-11-10; D188 removed the key and merged the image into `HEALER_FIRST_DEATH`):
   "Edgard, I tied a silver thread about your wrist, and I hold the other end. When the
   night swallows you, I draw the thread, and you will rise again at the path's edge."
 - **Opening narration**, one sentence in the paragraph where he meets the healer (`INTRO_STORY`, then `INTRO_LEAF_9` under [D133](DECISIONS.md#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24); cut from the book by [D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41), the thread is now told in the healer's own scenes):
@@ -262,7 +282,7 @@ line on the first death and a visible thread pull on every death are now wanted,
   pit shows only the landing with the slack thread.
 - **First death of a New Game run, one healer line**, key `HEALER_FIRST_DEATH`, author-approved:
   "Edgard, the night swallowed you, so I drew the silver thread, and you rise again at the path's edge. Go on."
-  It keeps the start tale's promise in the healer's own words; it is shown once per run, saved when it opens,
+  Since D188 (2026-12-04) the line carries the whole image of the thread (the text is in "Where the gifts are told" above); it is shown once per run, saved when it opens,
   so Continue never repeats it, and never on a later death, Restart Level or a collection return.
 - The thread stays narrative: the one saved "told" flag is not a checkpoint, healing or persistence mechanic.
 
@@ -272,7 +292,7 @@ the fireball becomes the healer's second gift, given with the thread
 tale become a visible fairy helper ([#338](https://github.com/jlogicgames/edgard_in_kimeria/issues/338), done: "The fairy helper" above);
 all story texts are audited against the magic-tale structure first
 ([#339](https://github.com/jlogicgames/edgard_in_kimeria/issues/339)). Until those land, the
-texts above are the shipped ones. The start tale runs once per New Game run and is never repeated by death,
+texts above are the record of the start tale; since D188 the pieces run once per New Game run and are never repeated by death,
 room retry or Restart Level; the opening plays once per New Game. Wording rules, tests and
 measured sizes: [D41 note](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial) and
 [localization validation](LOCALIZATION_VALIDATION.md).

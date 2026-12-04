@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.ui;
 
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Dialogue timeline; input edges and rendering are supplied by the host. */
@@ -22,8 +23,16 @@ public final class HealerDialogue {
         GATHER_OR_FIGHT_ON = List.of(Choice.GATHER, Choice.FIGHT_ON);
     private final List<Msg> lines;
     private final boolean eligible, paid;
-    /** The index of the line that ties the thread (the start tale only), or -1: the thread is there from the opening. */
+    /** The index of the line that ties the thread (the first-death line), {@link #NO_THREAD} when none is tied here, or -1: the thread is there from the opening (the first death was told earlier). */
     private final int threadLine;
+    /** A {@code threadLine} past every line: the silver thread is not drawn at all (the first death has not been told yet, #773). */
+    private static final int NO_THREAD = Integer.MAX_VALUE;
+    /** The index of {@link Msg#HEALER_TALE_THREAD_BOSS} in a pre-boss meeting: after the greeting and Edgard's reply. */
+    private static final int THREAD_BOSS_LINE = 2;
+    /** The most lines a pre-boss meeting has: greeting, reply, the thread, the ingredient or payment line, the offer. */
+    private static final int LONGEST_MEETING = 5;
+    /** Set by the pre-boss constructor when this meeting carries {@link Msg#HEALER_TALE_THREAD_BOSS}. */
+    private final boolean tiesThread;
     private int line, selected;
     private float characters;
     /** Seconds since the dialogue opened (capped at the opening) and since the current line's letters began; paused time does not count. */
@@ -36,46 +45,65 @@ public final class HealerDialogue {
     private final Kind kind;
 
     /** Which conversation this is; the scripted ones carry no checklist and end in {@link Choice#CONTINUE}, except {@code BOSS_RETRY}, which ends in a choice. */
-    public enum Kind { PRE_BOSS, VICTORY, TUTORIAL_START, TUTORIAL_END, FIRST_DEATH, BOSS_RETRY }
+    public enum Kind { PRE_BOSS, VICTORY, TALE_FAIRY, TALE_WITCH, TALE_FIRE, TUTORIAL_END, FIRST_DEATH, BOSS_RETRY }
 
-    private HealerDialogue(Kind kind, List<Msg> lines) {
+    /**
+     * @param threadLine the line that ties the silver thread, {@link #NO_THREAD} for a scene told before the first death
+     *                   (no thread yet), or -1 for a scene with the thread already whole
+     */
+    private HealerDialogue(Kind kind, List<Msg> lines, int threadLine) {
         eligible = paid = false;
         this.kind = kind;
         postVictory = kind == Kind.VICTORY;
         this.lines = lines;
-        threadLine = lines.indexOf(Msg.HEALER_TALE_THREAD);
+        this.threadLine = threadLine;
+        tiesThread = false;
     }
 
-    public static HealerDialogue afterVictory() {
-        return new HealerDialogue(Kind.VICTORY, List.of(Msg.HEALER_VICTORY, Msg.EDGARD_DARKNESS, Msg.HEALER_GUIDE));
+    /** A scripted scene that is not the first-death line: no thread before the first death was told, the whole thread after. */
+    private static HealerDialogue told(Kind kind, Msg line, boolean firstDeathTold) {
+        return new HealerDialogue(kind, List.of(line), firstDeathTold ? -1 : NO_THREAD);
     }
 
-    /** The fairy-tale preview of the forest-0 lessons (D41). */
-    public static HealerDialogue tutorialStart() {
-        return new HealerDialogue(Kind.TUTORIAL_START, List.of(Msg.HEALER_TALE_ROAD, Msg.EDGARD_TALE_NO_TIME,
-            Msg.HEALER_TALE_FAIRIES, Msg.HEALER_TALE_LIFT, Msg.HEALER_TALE_WITCH,
-            Msg.HEALER_TALE_THREAD, Msg.HEALER_TALE_FIREGIFT, Msg.HEALER_TALE_FAIRY, Msg.EDGARD_TALE_UNDERSTOOD));
+    /** The scene after the boss; the thread is drawn only if the first death has been told (a player who never died sees none, D188). */
+    public static HealerDialogue afterVictory(boolean firstDeathTold) {
+        return new HealerDialogue(Kind.VICTORY, List.of(Msg.HEALER_VICTORY, Msg.EDGARD_DARKNESS, Msg.HEALER_GUIDE), firstDeathTold ? -1 : NO_THREAD);
     }
 
-    /** The praise and parting blessing at the end of forest-0 (D41). */
-    public static HealerDialogue tutorialEnd() {
+    /**
+     * The first short tale (#773), told at the start of forest-0: the fairy. {@code firstDeathTold} says whether the silver
+     * thread is already tied (it is not at a New Game start, so none is drawn).
+     */
+    public static HealerDialogue taleFairy(boolean firstDeathTold) { return told(Kind.TALE_FAIRY, Msg.HEALER_TALE_FAIRY, firstDeathTold); }
+
+    /** The witch's gifts, told on entering the trap course of forest-1 (#773). */
+    public static HealerDialogue taleWitch(boolean firstDeathTold) { return told(Kind.TALE_WITCH, Msg.HEALER_TALE_WITCH, firstDeathTold); }
+
+    /** The healer's own fire, told on entering the route room of forest-1 (#773). */
+    public static HealerDialogue taleFire(boolean firstDeathTold) { return told(Kind.TALE_FIRE, Msg.HEALER_TALE_FIREGIFT, firstDeathTold); }
+
+    /** The praise and parting blessing at the end of forest-0 (D41); the thread is drawn only if the first death has been told. */
+    public static HealerDialogue tutorialEnd(boolean firstDeathTold) {
         return new HealerDialogue(Kind.TUTORIAL_END, List.of(Msg.HEALER_TALE_PRAISE, Msg.EDGARD_TALE_READY,
-            Msg.HEALER_TALE_HEROES, Msg.HEALER_TALE_BLESSING));
+            Msg.HEALER_TALE_HEROES, Msg.HEALER_TALE_BLESSING), firstDeathTold ? -1 : NO_THREAD);
     }
 
     /** The healer's one line after the first death of a New Game run: he drew the silver thread (#341, D81). */
     public static HealerDialogue firstDeath() {
-        return new HealerDialogue(Kind.FIRST_DEATH, List.of(Msg.HEALER_FIRST_DEATH));
+        return new HealerDialogue(Kind.FIRST_DEATH, List.of(Msg.HEALER_FIRST_DEATH), 0); // this line ties the thread (#773)
     }
 
     /**
      * The healer's offer after repeated deaths in the boss fight without the elixir (#763, D183): two healer lines, then the same
-     * two-choice navigation as the pre-boss meeting ({@link Choice#GATHER} or {@link Choice#FIGHT_ON}).
+     * two-choice navigation as the pre-boss meeting ({@link Choice#GATHER} or {@link Choice#FIGHT_ON}). The thread is drawn
+     * only if the first death has been told.
      */
-    public static HealerDialogue bossRetry() {
-        return new HealerDialogue(Kind.BOSS_RETRY, List.of(Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER));
+    public static HealerDialogue bossRetry(boolean firstDeathTold) {
+        return new HealerDialogue(Kind.BOSS_RETRY, List.of(Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER), firstDeathTold ? -1 : NO_THREAD);
     }
 
+    /** True for a pre-boss meeting that ties the thread on its own extra line: the host then marks the first death as told (saved at once). */
+    public boolean tiesThread() { return tiesThread; }
     public boolean postVictory() { return postVictory; }
     public Kind kind() { return kind; }
     /** True for every conversation that is a fixed script with no checklist (they end in CONTINUE; the boss-retry offer ends in a choice). */
@@ -83,23 +111,36 @@ public final class HealerDialogue {
     /** The recipe checklist belongs to the pre-boss meeting only. */
     public boolean showsChecklist() { return !scripted(); }
 
-    public HealerDialogue(boolean bat, boolean mushroom, boolean allCoins, boolean eligible, boolean paid) {
-        this(bat, mushroom, allCoins, eligible, paid, false);
-    }
-
-    public HealerDialogue(boolean bat, boolean mushroom, boolean allCoins, boolean eligible, boolean paid, boolean returning) {
+    /**
+     * The pre-boss meeting. Until the first death was told the thread is not drawn; in the first meeting of a player who has
+     * not died ({@code !firstDeathTold}, not {@code returning}, not {@code paid}) the healer ties it on an extra line after
+     * Edgard's reply ({@link Msg#HEALER_TALE_THREAD_BOSS}, {@link #tiesThread}), and the thread is whole after it (#773, D188).
+     */
+    public HealerDialogue(boolean bat, boolean mushroom, boolean allCoins, boolean eligible, boolean paid, boolean returning, boolean firstDeathTold) {
         postVictory = false;
         kind = Kind.PRE_BOSS;
         this.eligible = eligible;
         this.paid = paid;
         Msg greeting = returning ? Msg.HEALER_RETURN_GREETING : Msg.HEALER_GREETING;
         Msg response = returning ? Msg.HEALER_RETURN_CHECK : Msg.EDGARD_REPLY;
-        if (paid) lines = List.of(Msg.HEALER_PAID, Msg.HEALER_LOCK);
-        else if (eligible) lines = List.of(greeting, response, Msg.HEALER_READY);
-        else lines = List.of(greeting, response,
-            !bat || !mushroom ? (allCoins ? Msg.HEALER_INGREDIENTS : Msg.HEALER_BOTH) : !allCoins ? Msg.HEALER_PAYMENT : Msg.HEALER_READY,
-            Msg.HEALER_OFFER);
-        threadLine = -1; // met after the tale: the thread is already tied
+        tiesThread = !firstDeathTold && !paid && !returning;
+        ArrayList<Msg> told = new ArrayList<>(LONGEST_MEETING);
+        if (paid) {
+            told.add(Msg.HEALER_PAID);
+            told.add(Msg.HEALER_LOCK);
+        } else {
+            told.add(greeting);
+            told.add(response);
+            if (tiesThread) told.add(Msg.HEALER_TALE_THREAD_BOSS); // the thread draws in on it (THREAD_BOSS_LINE)
+            if (eligible) told.add(Msg.HEALER_READY);
+            else {
+                told.add(!bat || !mushroom ? (allCoins ? Msg.HEALER_INGREDIENTS : Msg.HEALER_BOTH) : !allCoins ? Msg.HEALER_PAYMENT : Msg.HEALER_READY);
+                told.add(Msg.HEALER_OFFER);
+            }
+        }
+        lines = List.copyOf(told);
+        // No dialogue shows the thread before it is tied (D188, #773): here on the extra line, else at the first-death line.
+        threadLine = tiesThread ? THREAD_BOSS_LINE : firstDeathTold ? -1 : NO_THREAD;
     }
 
     public void update(float dt) {
@@ -118,9 +159,9 @@ public final class HealerDialogue {
     /** Seconds the current line has been on screen after the opening. */
     public float lineTime() { return lineTime; }
     /**
-     * How much of the silver thread is tied, 0 to 1 from Edgard's wrist (#495): in the start tale there is none before
-     * {@code HEALER_TALE_THREAD}, that line draws it over {@link #THREAD_TIE_SECONDS} (at once with instant text) and it
-     * stays; every other conversation has it whole.
+     * How much of the silver thread is tied, 0 to 1 from Edgard's wrist (#495, #773): the first-death line draws it over
+     * {@link #THREAD_TIE_SECONDS} (at once with instant text), and so does the thread line of the first pre-boss meeting; every other conversation has none until that line has
+     * been told and the whole thread after.
      */
     public float threadTied() {
         if (line > threadLine) return 1f;

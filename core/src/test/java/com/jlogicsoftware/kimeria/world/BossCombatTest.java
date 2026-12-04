@@ -1290,8 +1290,8 @@ class BossCombatTest {
         for (int scene = 0; scene < 3; scene++) {
             boolean choices = scene == 1;
             KimeriaGame running = new KimeriaGame();
-            var dialogue = scene == 2 ? com.jlogicsoftware.kimeria.ui.HealerDialogue.afterVictory()
-                : new com.jlogicsoftware.kimeria.ui.HealerDialogue(false, false, false, false, false);
+            var dialogue = scene == 2 ? com.jlogicsoftware.kimeria.ui.HealerDialogue.afterVictory(true)
+                : new com.jlogicsoftware.kimeria.ui.HealerDialogue(false, false, false, false, false, false, true);
             if (choices) {
                 for (int i = 0; i < 8; i++) dialogue.advance(com.jlogicsoftware.kimeria.localization.Language.ENGLISH);
                 dialogue.select(1);

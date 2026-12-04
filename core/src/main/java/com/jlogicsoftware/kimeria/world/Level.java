@@ -576,6 +576,8 @@ public class Level implements WorldObject {
 
     public Rectangle currentRoomBounds() { return roomLayout.rooms.get(currentRoom).bounds(); }
     public String currentRoomName() { return roomLayout.rooms.get(currentRoom).id(); }
+    /** The healer's short tale the current room opens on entering (#773: {@code "witch"}, {@code "fire"}), or an empty string; a stored value, nothing is built. */
+    public String currentRoomTale() { return roomLayout.rooms.get(currentRoom).tale(); }
 
     /** Finds the nearest clear, supported location for a room-owned carryable. */
     public Rectangle findSafeCarryablePlacement(float carryableSize) {

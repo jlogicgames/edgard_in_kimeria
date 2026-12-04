@@ -1911,10 +1911,7 @@ class AllocationBudgetTest {
         ArtifactInventory inventory = new ArtifactInventory();
         Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
         HealerDialogueView view = new HealerDialogueView(harness.assets());
-        HealerDialogue tale = HealerDialogue.tutorialStart();
-        tale.setInstantText(true);
-        while (tale.currentLine() != Msg.HEALER_TALE_FAIRY) tale.advance(Language.ENGLISH);
-        tale.setInstantText(false);
+        HealerDialogue tale = HealerDialogue.taleFairy(true);
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             tale.update(STEP);
             view.update(STEP, tale);
@@ -1936,7 +1933,7 @@ class AllocationBudgetTest {
         HealerDialogue[] paid = {null};
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % PAID_CYCLE_FRAMES == 0) paid[0] = new HealerDialogue(false, false, false, false, true);
+            if (i % PAID_CYCLE_FRAMES == 0) paid[0] = new HealerDialogue(false, false, false, false, true, false, true);
             paid[0].update(STEP);
             view.update(STEP, paid[0]);
             overlay.beginFrame();
@@ -2763,7 +2760,7 @@ class AllocationBudgetTest {
      */
     @Test void healerDialogueReveal() {
         for (boolean instant : new boolean[]{false, true}) {
-            HealerDialogue dialogue = HealerDialogue.tutorialStart();
+            HealerDialogue dialogue = HealerDialogue.tutorialEnd(false);
             dialogue.setInstantText(instant);
             int[] sum = new int[1];
             double bytes = AllocationProbe.bytesPerFrame(i -> {
@@ -2776,7 +2773,7 @@ class AllocationBudgetTest {
     }
 
     /**
-     * The silver thread being tied (#495): the start tale's thread line, with the frames' time step shortened so the whole
+     * The silver thread being tied (#495, #773): the first-death line, which ties it, with the frames' time step shortened so the whole
      * warm-up and measured window stay in the draw-in (the cropped thread and the glint on its end).
      */
     @Test void healerDialogueThreadTying() {
@@ -2785,11 +2782,8 @@ class AllocationBudgetTest {
         ArtifactInventory inventory = new ArtifactInventory();
         Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
         HealerDialogueView view = new HealerDialogueView(harness.assets());
-        HealerDialogue tale = HealerDialogue.tutorialStart();
+        HealerDialogue tale = HealerDialogue.firstDeath();
         tale.update(HealerDialogue.OPEN_SECONDS);
-        tale.setInstantText(true);
-        while (tale.currentLine() != Msg.HEALER_TALE_THREAD) tale.advance(Language.ENGLISH);
-        tale.setInstantText(false);
         float step = HealerDialogue.THREAD_TIE_SECONDS / (2f * (AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES));
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             tale.update(step);
@@ -2805,7 +2799,7 @@ class AllocationBudgetTest {
     /**
      * The dialogue screen (D78, #337) frame after frame through a no-op batch with the real 18 px font metrics:
      * {@code HealerDialogue.update}, {@code HealerDialogueView.render} and {@code Overlay.flushText}. The tale case runs
-     * the longest line (the fire gift) from its first letter to whole, with the glint and the
+     * a short piece (the fire gift) from its first letter to whole, with the glint and the
      * continue prompt, instant text off and on; the pre-boss case shows the checklist and both choices with the selection
      * moving every {@value #DIALOGUE_SELECT_FRAMES} frames. A new line rebuilds its text block, an event measured apart.
      */
@@ -2816,9 +2810,7 @@ class AllocationBudgetTest {
         for (boolean instant : new boolean[]{false, true}) {
             Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
             HealerDialogueView view = new HealerDialogueView(harness.assets());
-            HealerDialogue tale = HealerDialogue.tutorialStart();
-            tale.setInstantText(true);
-            while (tale.currentLine() != Msg.HEALER_TALE_FIREGIFT) tale.advance(Language.ENGLISH);
+            HealerDialogue tale = HealerDialogue.taleFire(true);
             tale.setInstantText(instant);
             double bytes = AllocationProbe.bytesPerFrame(i -> {
                 tale.update(STEP);
@@ -2832,7 +2824,7 @@ class AllocationBudgetTest {
         }
         Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
         HealerDialogueView view = new HealerDialogueView(harness.assets());
-        HealerDialogue stop = new HealerDialogue(false, true, false, false, false);
+        HealerDialogue stop = new HealerDialogue(false, true, false, false, false, false, true);
         stop.setInstantText(true);
         for (int i = 0; i < 10 && !stop.choosing(); i++) stop.advance(Language.ENGLISH);
         assertTrue(stop.choosing() && stop.choices().size() == 2, "the stop must offer its two choices");
@@ -2846,11 +2838,11 @@ class AllocationBudgetTest {
         System.out.printf("ALLOCATION dialogue screen, pre-boss checklist and choices: %.1f B/frame%n", bytes);
         assertWithinBudget("dialogue screen, pre-boss checklist and choices", DIALOGUE_SCREEN_CEILING, bytes);
         // The event: one line change (a new text block). Printed for the record, not a frame cost.
-        HealerDialogue[] lines = {HealerDialogue.tutorialStart()};
+        HealerDialogue[] lines = {HealerDialogue.tutorialEnd(true)};
         lines[0].setInstantText(true);
         double perChange = AllocationProbe.bytesPerFrame(i -> {
             if (lines[0].advance(Language.ENGLISH) == HealerDialogue.Choice.CONTINUE) {
-                lines[0] = HealerDialogue.tutorialStart();
+                lines[0] = HealerDialogue.tutorialEnd(true);
                 lines[0].setInstantText(true);
             }
             overlay.beginFrame();

@@ -165,7 +165,7 @@ class CampaignFlowTest {
     @Test void newGameOpensTheStartTaleOnceAndFinishingItReturnsControl() throws Exception {
         startNewGameOnTutorial();
         assertEquals("HEALER", state()); assertFalse(game.isGameStarted());
-        assertEquals(HealerDialogue.Kind.TUTORIAL_START, healer().kind());
+        assertEquals(HealerDialogue.Kind.TALE_FAIRY, healer().kind());
         finishScripted();
         assertNull(get("healer")); assertEquals("PLAYING", state()); assertTrue(game.isGameStarted());
         assertFalse((boolean) get("tutorialIntroPending"));
@@ -240,11 +240,12 @@ class CampaignFlowTest {
     }
 
     @Test void scriptedDialoguesAreSkippablePressByPressWithAtMostTwoPressesPerLine() throws Exception {
-        for (HealerDialogue dialogue : List.of(HealerDialogue.tutorialStart(), HealerDialogue.tutorialEnd())) {
+        for (HealerDialogue dialogue : List.of(HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false),
+            HealerDialogue.firstDeath(), HealerDialogue.tutorialEnd(false))) {
             int presses = 0; HealerDialogue.Choice result = null;
             while (result == null && presses < 40) { result = dialogue.advance(Language.ENGLISH); presses++; }
             assertEquals(HealerDialogue.Choice.CONTINUE, result);
-            int lines = dialogue.kind() == HealerDialogue.Kind.TUTORIAL_START ? 9 : 4; // #228 thread line (6 to 7), #340 fire-gift line (7 to 8), #338 fairy line (8 to 9): at most 18 presses
+            int lines = dialogue.kind() == HealerDialogue.Kind.TUTORIAL_END ? 4 : 1; // #773: a short piece is one line, the farewell four
             assertTrue(presses <= 2 * lines, "skippable in at most two presses per line: " + presses);
         }
     }

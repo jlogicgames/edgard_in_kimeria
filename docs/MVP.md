@@ -26,8 +26,8 @@ or full-set reward in this MVP.
 ## Complete game loop
 
 1. New Game plays the existing healer-narrated opening.
-   A short healer tale then opens `forest-0` and another closes it before `forest-1`
-   (run state only, nothing saved; [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial)).
+   A one-line healer tale about the fairy opens `forest-0` and a four-line farewell closes it before `forest-1`
+   (run state only, nothing saved; [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)); two more one-line pieces open in `forest-1` (saved like the first-death flag).
 2. Level 0, `forest-0`: the tutorial skeleton (D33); then level 1, `forest-1`, the trap
    course followed by the route room and the guard room (three rooms, #187/D67 and #104/D68). Completing a level saves the next index and loads it with a fresh hero.
 3. Final level, `forest-2`: forest entry → canopy → pre-boss healer → forest boss.
