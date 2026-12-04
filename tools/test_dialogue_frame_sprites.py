@@ -246,9 +246,9 @@ class DialogueFrameTest(unittest.TestCase):
     def test_the_text_box_band_reads_the_same_on_all_four_sides(self):
         page, ink = pixel('page', 0, FILL), pixel('box', 0, FILL)
         out = at('BOX_BAND_OUT')
-        for height in (at('BOX_H'), at('BOX_H_LARGE')):  # both text tiers (D137)
-            box = nine_patch(frame('box', 0), at('BOX_W') + out * 2, height + out * 2, at('BOX_INSET')).convert('RGB')
-            self.assert_even(visible_band(box, at('BOX_INSET'), ink, page), BOX_BAND_MIN, f'text box {height} high')
+        height = at('BOX_H')  # the one box height: the second text tier (D137) is gone since D185
+        box = nine_patch(frame('box', 0), at('BOX_W') + out * 2, height + out * 2, at('BOX_INSET')).convert('RGB')
+        self.assert_even(visible_band(box, at('BOX_INSET'), ink, page), BOX_BAND_MIN, f'text box {height} high')
 
     def test_the_dimmed_name_still_reads_on_its_plate(self):
         plate = pixel('plate', DIM, PLATE_FILL)
