@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class WallContactTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     /**
-     * forest-walls' second wall (x 960-976, top y 192, floor y 304): the hero's body centre just left of its face, feet at y 214.
+     * forest-walls' second wall (x 976-992, top y 192, floor y 304): the hero's body centre just left of its face, feet at y 214.
      * (Until D167 this named a face at x 912, where no wall had stood since D166 moved the walls.)
      */
-    private static final float WALL_X = 960, BODY_CENTRE_X = WALL_X - HeroBody.HALF - .5f, FEET_Y = 214;
+    private static final float WALL_X = 976, BODY_CENTRE_X = WALL_X - HeroBody.HALF - .5f, FEET_Y = 214;
     private static final int FRAMES = 18;
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 

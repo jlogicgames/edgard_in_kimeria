@@ -236,7 +236,7 @@ class BossCombatTest {
             });
             assertFalse(fade.active());
         }
-        assertEquals(1280, level.currentRoomBounds().x);
+        assertEquals(1296, level.currentRoomBounds().x);
         assertNull(level.boss(), "Healer opens before entering the boss room");
         assertFalse(running.isGameStarted());
         var state = KimeriaGame.class.getDeclaredField("uiState"); state.setAccessible(true);
