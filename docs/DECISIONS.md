@@ -3515,7 +3515,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Status:** Accepted (author, 2026-11-19: the `forest-entry` card without sand, with a plain pit where each pool stood).
 - **Decision:** the Forest has no quicksand pit, no quicksand tiles in use and no quicksand teaching. Quicksand is a Swamp
   mechanic by theme (`docs/GAME_DESIGN.md` stage table); its rules, tiles, sprites, sound and teaching room are designed with
-  the Swamp (#105, #399, #486 Part 2).
+  the Swamp (#105, #399, #782).
 - **Forest change:** in `forest-entry` the two pools (x 240-320 and x 560-608) became plain pits, as in `forest-0` (the floor block stops and restarts; the level's `Deadline` kills a fall). The room introduces only
   `yellowmob`; the Bomb now develops against the second pit (a 24 px pocket, x 608-632, at its edge, between the pit and the
   blast) instead of against sand.
