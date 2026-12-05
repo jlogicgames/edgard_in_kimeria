@@ -1913,7 +1913,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   window, crest and plate are lit and the portrait lifts 1 px for half of every 1.2 s; the listener's window, crest and
   plate are at half brightness (the two brightest gilts capped lower, see Contrast) and the portrait is multiplied by (0.55, 0.58, 0.70). A gilt notch on the text box points at
   the speaker; Edgard's text stays white and left-aligned, the healer's green and right-aligned. A glint runs along the
-  thread from the speaker to the listener as each line starts (0.8 s).
+  thread from the speaker to the listener as each line starts (0.8 s). *(Superseded: the #495 update below made it 1.4 s, then [D195](#d195-the-thread-glints-only-when-something-passes-800-amends-d78-d132-2026-12-05) removed the per-line glint.)*
 - **Text box:** one box, 556 px of text, four lines of the 18 px dialogue font (D70). Every spoken line in all five
   languages fits in three (the longest, de `HEALER_TALE_FIREGIFT`, 1459 px), so one line stays spare for the
   first-death line. `HealerDialogueTest` holds both; the old two-thirds speaker regions (D41) are gone.
@@ -1955,7 +1955,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Update (playtest, [#495](https://github.com/jlogicgames/edgard_in_kimeria/issues/495), author decision 2026-11-19; supersedes "joined by the silver thread" for the start tale and the 0.8 s glint):** the thread appears
   only when the healer explains it, and stays from then on. The start tale has none before `HEALER_TALE_THREAD`; that
   line draws it from Edgard's wrist to the healer over 1.2 s (`HealerDialogue.THREAD_TIE_SECONDS`), the glint on its
-  leading end, then the speaker-to-listener glint runs. Every later conversation has it from the opening. Instant text
+  leading end, then the speaker-to-listener glint runs *(removed by D195, #800)*. Every later conversation has it from the opening. Instant text
   shows it whole on that line's first frame (no motion, as D132's flights). Nothing is saved: the tale plays once per run
   and every other conversation comes after it. The glint is 13 px for 1.4 s (was 5 px for 0.8 s): 7.9 CSS px on a
   390 px portrait phone (was 3.0); D132's arrival flash uses the same sprite and grew with it.
