@@ -312,4 +312,49 @@ class SavedProgressTest {
         prefs.putInteger(Settings.KEY_PAGES_READ, -1);
         assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "bits past the six pages are dropped");
     }
+
+    /** D204: the side-trip mark is one key, "level:side", valid only for the saved next level; no other value is read as a side room. */
+    @Test
+    void theSideTripMarkIsReadOnlyForTheSavedNextLevelAndEveryOtherValueIsNone() {
+        Preferences prefs = preferences();
+        SavedProgress progress = new SavedProgress(prefs, 3);
+        progress.setSideTrip(1, "cellar");
+        assertEquals("", progress.sideTrip(), "no save: there is nothing to continue");
+        progress.save(1);
+        progress.setSideTrip(1, "cellar");
+        assertEquals("cellar", progress.sideTrip());
+        assertEquals("cellar", new SavedProgress(preferences(), 3).sideTrip(), "it survives a relaunch");
+        progress.setSideTrip(2, "cellar");
+        assertEquals("", progress.sideTrip(), "a mark of another level is stale");
+        for (String broken : new String[]{"cellar", ":cellar", "1:", "x:cellar", ""}) {
+            prefs.putString(Settings.KEY_SIDE_TRIP, broken);
+            assertEquals("", progress.sideTrip(), "'" + broken + "' is none");
+        }
+        prefs.putInteger(Settings.KEY_SIDE_TRIP, 4);
+        assertEquals("", progress.sideTrip(), "a value of the wrong type is none");
+    }
+
+    /** D204: a finished level, a New Game and an explicit clear all drop the mark, and a save from before it (no key) loads as always. */
+    @Test
+    void theSideTripMarkIsDroppedByASaveAClearAndAnExplicitClearAndAnOldSaveHasNone() {
+        Preferences prefs = preferences();
+        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1);
+        prefs.flush();
+        SavedProgress old = new SavedProgress(preferences(), 3);
+        assertTrue(old.exists());
+        assertEquals("", old.sideTrip(), "an old save has no side trip");
+        SavedProgress progress = new SavedProgress(prefs, 3);
+        progress.save(1);
+        progress.setSideTrip(1, "cellar");
+        progress.clearSideTrip();
+        assertFalse(prefs.contains(Settings.KEY_SIDE_TRIP));
+        assertEquals(1, progress.nextLevelIndex(), "clearing the mark keeps the save");
+        progress.setSideTrip(1, "cellar");
+        progress.save(2);
+        assertEquals("", progress.sideTrip(), "the next level begins outside every side room");
+        progress.setSideTrip(2, "cellar");
+        progress.clear();
+        assertFalse(prefs.contains(Settings.KEY_SIDE_TRIP), "New Game drops it");
+        progress.clearSideTrip(); // nothing to drop: no error
+    }
 }

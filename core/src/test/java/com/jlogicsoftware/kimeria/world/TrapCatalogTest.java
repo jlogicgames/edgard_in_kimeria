@@ -34,6 +34,11 @@ public class TrapCatalogTest {
     static final Set<String> VISIBILITY = Set.of("VISIBLE", "DISGUISED", "HIDDEN");
     static final Set<String> FAMILIES = Set.of("proximity", "position", "touch", "rhythm", "crumble");
     public static final List<String> TRAP_COLUMNS = List.of("Type", "Family", "Visibility", "At-rest cue", "Warning", "Taught in", "Decision");
+    /**
+     * Catalogue types placed in a map's {@code Rooms} layer, not spawned by {@code Level} (D204): the stale-row test cannot ask the spawn switch for them, so
+     * {@link #roomsLayerProblems} asks the shipped maps instead.
+     */
+    static final Set<String> ROOMS_LAYER_TYPES = Set.of("DecoyPortal");
     static final List<String> NON_TRAP_COLUMNS = List.of("Type", "Category", "Why it is not a trap");
     private static final Pattern PENDING = Pattern.compile("pending #\\d+");
     private static final Pattern CASE = Pattern.compile("case\\s+((?:\"[A-Za-z0-9]+\"\\s*,?\\s*)+)->");
@@ -197,6 +202,50 @@ public class TrapCatalogTest {
         assertTrue(consequenceProblems(consequenceDoc(twice), FIXTURE_SOUNDS).stream().anyMatch(p -> p.contains("more than one")));
     }
 
+    /**
+     * D204: a shipped map that places a Rooms-layer catalogue type (the decoy portal) needs its row, and a row needs a map that places it. {@code placed} is the set of
+     * Rooms-layer catalogue types the shipped maps place.
+     */
+    static List<String> roomsLayerProblems(Set<String> placed, String trapsDoc) {
+        Map<String, List<String>> traps = table(trapsDoc, "trap-catalogue");
+        List<String> out = new ArrayList<>();
+        for (String type : ROOMS_LAYER_TYPES) {
+            if (placed.contains(type) && !traps.containsKey(type))
+                out.add(type + ": a shipped map places it, but docs/TRAPS.md has no catalogue row (write the row with the first room that ships it, D204)");
+            if (!placed.contains(type) && traps.containsKey(type))
+                out.add(type + ": catalogue row, but no shipped map places this type (stale row)");
+        }
+        return out;
+    }
+
+    /** The Rooms-layer catalogue types that the tiles of {@code assets/tiles} place. */
+    static Set<String> placedRoomsLayerTypes() throws IOException {
+        Set<String> placed = new LinkedHashSet<>();
+        try (var files = Files.list(repositoryRoot().resolve("assets/tiles"))) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".tmx")).toList()) {
+                String text = Files.readString(file, StandardCharsets.UTF_8);
+                for (String type : ROOMS_LAYER_TYPES) if (text.contains("type=\"" + type + "\"")) placed.add(type);
+            }
+        }
+        return placed;
+    }
+
+    @Test
+    void aShippedDecoyPortalHasACatalogueRowAndARowHasAShippedDecoyPortal() throws IOException {
+        List<String> problems = roomsLayerProblems(placedRoomsLayerTypes(), read(TRAPS));
+        assertTrue(problems.isEmpty(), "docs/TRAPS.md and the shipped maps disagree (D204):\n  " + String.join("\n  ", problems));
+    }
+
+    @Test
+    void aMapThatPlacesADecoyWithNoRowFailsAndTheRowAloneIsStale() {
+        String decoyRow = "| `DecoyPortal` | position | VISIBLE | none needed | none | pending #855 | D204 |\n";
+        String headings = HEADINGS + "\n### Decoy portal (`DecoyPortal`)\n";
+        assertTrue(roomsLayerProblems(Set.of("DecoyPortal"), doc(ROOT_OK + TUFT_OK, PLAYER)).stream().anyMatch(p -> p.contains("DecoyPortal") && p.contains("no catalogue row")));
+        assertEquals(List.of(), roomsLayerProblems(Set.of("DecoyPortal"), doc(ROOT_OK + TUFT_OK + decoyRow, PLAYER, headings)));
+        assertTrue(roomsLayerProblems(Set.of(), doc(ROOT_OK + TUFT_OK + decoyRow, PLAYER, headings)).stream().anyMatch(p -> p.contains("stale row")));
+        assertEquals(List.of(), problems(LEVEL_FIXTURE, doc(ROOT_OK + TUFT_OK + decoyRow, PLAYER, headings)), "Level never spawns it, and that is no stale row");
+    }
+
     // ---- the gate ----------------------------------------------------------------------------------------------------
 
     static List<String> problems(String levelSource, String trapsDoc) {
@@ -208,7 +257,7 @@ public class TrapCatalogTest {
             if (!traps.containsKey(type) && !nonTraps.containsKey(type))
                 out.add(type + ": spawned by Level but has no row in docs/TRAPS.md (write its trap card, or list it as a non-trap type)");
         for (String type : traps.keySet()) {
-            if (!spawned.contains(type)) out.add(type + ": catalogue row, but Level does not spawn this type (stale row)");
+            if (!spawned.contains(type) && !ROOMS_LAYER_TYPES.contains(type)) out.add(type + ": catalogue row, but Level does not spawn this type (stale row)");
             if (nonTraps.containsKey(type)) out.add(type + ": listed in both tables");
         }
         for (String type : nonTraps.keySet())

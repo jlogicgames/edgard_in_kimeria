@@ -1511,6 +1511,72 @@ class LegHoldLinksTest(unittest.TestCase):
             self.assertEqual([], check(fixture.read_text(encoding='utf-8')), name)
 
 
+def decoy_map(rooms_extra='', spawn='', side_width=640, start='<object name="side" type="DecoyStart" x="400" y="208"><point/></object>'):
+    """A long room with a decoy on a ledge and a side room below it (D204), as core/src/test/resources/tiles/decoy-test.tmx has them."""
+    rooms = ('<objectgroup name="Rooms">'
+             '<object name="long" type="Room" x="0" y="0" width="960" height="368"/>'
+             '<object name="long" type="RoomStart" x="64" y="272"><point/></object>'
+             '<object name="long" type="RoomExit" x="880" y="272" width="32" height="48"/>'
+             '<object name="after" type="Room" x="960" y="0" width="640" height="368"/>'
+             '<object name="after" type="RoomStart" x="992" y="272"><point/></object>'
+             f'<object name="side" type="SideRoom" x="0" y="368" width="{side_width}" height="368"/>'
+             '<object name="side" type="RoomStart" x="64" y="640"><point/></object>'
+             '<object name="side" type="RoomExit" x="544" y="640" width="32" height="48"/>'
+             '<object name="side" type="DecoyPortal" x="480" y="208" width="32" height="48"/>'
+             + start + rooms_extra + '</objectgroup>')
+    return ('<?xml version="1.0"?><map width="100" height="46" tilewidth="16" tileheight="16">' + rooms
+            + '<objectgroup name="SpawnPoints">' + spawn + '</objectgroup><objectgroup name="Collisions"></objectgroup></map>')
+
+
+class DecoyLinksTest(unittest.TestCase):
+    """D204 (#854): the decoy portal's markers, mirrored from RoomLayout, and what only a map can show."""
+
+    def test_a_consistent_decoy_passes(self):
+        self.assertEqual([], check(decoy_map()))
+
+    def test_the_shipped_fixture_passes(self):
+        self.assertEqual([], links.check_map(ROOT / 'core/src/test/resources/tiles/decoy-test.tmx'))
+
+    def test_a_side_room_without_a_decoy_start_fails(self):
+        errors = check(decoy_map(start=''))
+        self.assertTrue(any("expects exactly one DecoyStart" in e for e in errors), errors)
+
+    def test_a_marker_that_names_no_side_room_fails(self):
+        errors = check(decoy_map('<object name="nowhere" type="DecoyPortal" x="480" y="208" width="32" height="48"/>'))
+        self.assertTrue(any("names no SideRoom" in e for e in errors), errors)
+
+    def test_the_hero_must_stand_clear_of_the_decoy_at_its_start(self):
+        errors = check(decoy_map(start='<object name="side" type="DecoyStart" x="470" y="208"><point/></object>'))
+        self.assertTrue(any("would send him back at once" in e for e in errors), errors)
+        self.assertEqual([], check(decoy_map(start='<object name="side" type="DecoyStart" x="420" y="208"><point/></object>')),
+                         "the body 24 px or more from the decoy is clear")
+
+    def test_nothing_lethal_stands_within_96_px_of_the_start(self):
+        near = '<object id="5" name="spikes" type="ThornRoot" x="440" y="304" width="16" height="24"/>'
+        errors = [e for e in check(decoy_map(spawn=near)) if "DecoyStart" in e]
+        self.assertTrue(any("ThornRoot" in e for e in errors), errors)
+        far = '<object id="5" name="spikes" type="ThornRoot" x="800" y="304" width="16" height="24"/>'
+        self.assertEqual([], [e for e in check(decoy_map(spawn=far)) if "DecoyStart" in e])
+
+    def test_a_side_room_is_one_screen(self):
+        errors = check(decoy_map(side_width=700))
+        self.assertTrue(any("one screen" in e for e in errors), errors)
+
+    def test_a_decoy_outside_every_long_room_fails(self):
+        text = decoy_map().replace('x="480" y="208" width="32" height="48"', 'x="480" y="500" width="32" height="48"')
+        errors = check(text)
+        self.assertTrue(any("inside one long room" in e for e in errors), errors)
+
+    def test_a_long_room_holds_one_decoy(self):
+        second = ('<object name="two" type="SideRoom" x="640" y="368" width="320" height="368"/>'
+                  '<object name="two" type="RoomStart" x="672" y="640"><point/></object>'
+                  '<object name="two" type="RoomExit" x="896" y="640" width="32" height="48"/>'
+                  '<object name="two" type="DecoyPortal" x="240" y="208" width="32" height="48"/>'
+                  '<object name="two" type="DecoyStart" x="160" y="208"><point/></object>')
+        errors = check(decoy_map(second))
+        self.assertTrue(any("already holds the decoy" in e for e in errors), errors)
+
+
 class HeroBodyTest(unittest.TestCase):
     PLAYER = ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/entity/player/Player.java'
 

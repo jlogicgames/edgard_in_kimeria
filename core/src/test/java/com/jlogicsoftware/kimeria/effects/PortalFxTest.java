@@ -78,4 +78,52 @@ class PortalFxTest {
         p.clear();
         assertTrue(!p.levelEnd());
     }
+
+    /** D204 (#854): only a decoy has the red halo; its pools peak under the headroom at every frame rate, stay round the oval, and are red. */
+    @Test void onlyADecoyHasAHaloAndItsPoolsNeverFill() {
+        PortalFx plain = new PortalFx();
+        plain.place(500, 300, 32, 48);
+        for (int i = 0; i < 240; i++) plain.update(STEP);
+        assertEquals(0, plain.halo().count() + plain.sparks().count(), "the room's own portal and the level end have no halo");
+        PortalFx amber = new PortalFx();
+        amber.placeLevelEnd(500, 300, 16, 32);
+        for (int i = 0; i < 240; i++) amber.update(STEP);
+        assertEquals(0, amber.halo().count() + amber.sparks().count());
+        for (float dt : new float[]{1f / 30, 1f / 60, 1f / 144}) {
+            PortalFx p = new PortalFx();
+            p.placeDecoy(500, 300, 32, 48);
+            assertTrue(p.decoy());
+            int halo = 0, sparks = 0;
+            for (float t = 0; t < 12; t += dt) {
+                p.update(dt);
+                halo = Math.max(halo, p.halo().count()); sparks = Math.max(sparks, p.sparks().count());
+                for (int i = 0; i < p.halo().count(); i++) {
+                    float u = (p.halo().x(i) - 516) / (p.radiusX() * 1.6f), v = (p.halo().y(i) - 324) / (p.radiusY() * 1.6f);
+                    assertTrue(u * u + v * v <= 1.001f, "a halo dot is within 1.6 ovals of the portal");
+                    assertTrue(p.halo().red(i) >= p.halo().green(i) && p.halo().red(i) > p.halo().blue(i), "a crimson dot: red above blue");
+                }
+                for (int i = 0; i < p.sparks().count(); i++)
+                    assertTrue(p.sparks().red(i) > p.sparks().blue(i) && p.sparks().red(i) > p.sparks().green(i), "a crimson spark");
+            }
+            System.out.println("PEAK decoy halo " + halo + " sparks " + sparks + " dt " + dt);
+            assertTrue(halo > 0 && sparks > 0, "the halo shows");
+            assertTrue(halo <= PortalFx.HALO_CAPACITY * HEADROOM, "halo peak " + halo + " at dt " + dt);
+            assertTrue(sparks <= PortalFx.SPARK_CAPACITY * HEADROOM, "spark peak " + sparks + " at dt " + dt);
+        }
+    }
+
+    @Test void theHaloRunsTheSameEveryTimeAndClearAndReplaceRemoveIt() {
+        PortalFx a = new PortalFx(), b = new PortalFx();
+        a.placeDecoy(0, 0, 32, 48); b.placeDecoy(0, 0, 32, 48);
+        for (int i = 0; i < 200; i++) { a.update(STEP); b.update(STEP); }
+        assertEquals(a.halo().count(), b.halo().count());
+        for (int i = 0; i < a.halo().count(); i++) assertEquals(a.halo().x(i), b.halo().x(i), 0f);
+        for (int i = 0; i < a.sparks().count(); i++) assertEquals(a.sparks().y(i), b.sparks().y(i), 0f);
+        a.clear();
+        assertEquals(0, a.halo().count() + a.sparks().count());
+        assertFalse(a.decoy());
+        b.place(0, 0, 32, 48);
+        assertFalse(b.decoy());
+        assertEquals(0, b.halo().count() + b.sparks().count(), "a portal placed over a decoy drops its halo");
+    }
 }

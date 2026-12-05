@@ -15,6 +15,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 MAPS = ROOT / 'assets' / 'tiles'
 MECHANISMS = ('Actionable', 'Escalator', 'Ladder')
+# A room marker: a long room or, with the decoy portal (D204, #854), a side room; both own the objects inside them.
+ROOM_KINDS = ('Room', 'SideRoom')
 BOSS_LIFT_RISE = 32.0  # BossLift.RISE_PX: how far the forest boss lifts its platforms (#699, D174)
 ACTIONABLE_KINDS = ('Torch', 'Wall')
 # Proximity traps (D44): mirror ThornTrap.problem for what a map can say; the game also checks the hero entrance.
@@ -170,7 +172,7 @@ def check_bramble(root, spawn, o):
 
 def standing_places(root, spawn, o):
     """Where the hero must be able to stand in the room owning o: entrance body, exit and checkpoints."""
-    rooms = [r for r in layers(root).get('Rooms', []) if kind(r) == 'Room']
+    rooms = [r for r in layers(root).get('Rooms', []) if kind(r) in ROOM_KINDS]
     cx, cy = box(o)[0] + box(o)[2] / 2, box(o)[1] + box(o)[3] / 2
     places = []
     owner = None
@@ -787,7 +789,7 @@ def thorn_room(root, o):
     """The (x, y, w, h) of the room holding the object's centre, or the whole map, or None when the map has no size."""
     cx, cy = float(o.get('x', 0)) + float(o.get('width', 0)) / 2, float(o.get('y', 0)) + float(o.get('height', 0)) / 2
     for r in layers(root).get('Rooms', []):
-        if kind(r) == 'Room':
+        if kind(r) in ROOM_KINDS:
             rx, ry, rw, rh = box(r)
             if rx <= cx < rx + rw and ry <= cy < ry + rh:
                 return [rx, ry, rw, rh]
@@ -867,6 +869,7 @@ def check_map(path):
             errors.append(f"Trigger {describe(trigger)}: no 'target' set and {len(solid)} mechanisms share its name "
                           "(set the 'target' property, or give it exactly one same-named mechanism)")
     errors += check_falling_traps(root, groups)
+    errors += check_decoys(root, groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
     errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, path.stem,
@@ -1480,7 +1483,7 @@ def check_falling_traps(root, groups):
     if not traps:
         return []
     markers = groups.get('Rooms', [])
-    rooms = [(m.get('name'), _rect(m)) for m in markers if kind(m) == 'Room']
+    rooms = [(m.get('name'), _rect(m)) for m in markers if kind(m) in ROOM_KINDS]
     starts = {m.get('name'): (_num(m, 'x'), _num(m, 'y')) for m in markers if kind(m) == 'RoomStart'}
     if not rooms:
         tw, th = int(root.get('tilewidth', 16)), int(root.get('tileheight', 16))
@@ -1769,7 +1772,7 @@ def check_passages(path):
     """
     root = ET.parse(path).getroot()
     apply_layer_offsets(root)
-    rooms = [(r.get('name'), _rect(r)) for r in layers(root).get('Rooms', []) if kind(r) == 'Room']
+    rooms = [(r.get('name'), _rect(r)) for r in layers(root).get('Rooms', []) if kind(r) in ROOM_KINDS]
     if not rooms:
         size = [int(root.get(a, 0)) * int(root.get(b, 16)) for a, b in (('width', 'tilewidth'), ('height', 'tileheight'))]
         rooms = [('level', (0.0, 0.0, float(size[0]), float(size[1])))]
@@ -1801,6 +1804,80 @@ def check_passages(path):
                                        f"{describe(floor[0])} (top y {fy:g}) under {over}: needs {MIN_PASSAGE:g} (D167)")
                             if message not in errors:
                                 errors.append(message)
+    return errors
+
+
+# The decoy portal (D204, #854): mirrors RoomLayout (the markers and their names) and adds what only a map can show. The hero stands at DecoyStart on return
+# and on Continue, so his body there is clear of the decoy by DECOY_START_CLEAR (or the decoy would send him back at once), and no lethal object stands within
+# DECOY_LETHAL_CLEAR of him; the side room is one screen (the camera's 640 px, so the whole room, its portal back included, is in view from its start).
+DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_VIEW_WIDTH = 24.0, 96.0, 640.0
+LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
+    'Deadfall', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
+    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Wolf', 'Boss'))
+
+
+def _gap(a, b):
+    """The distance between two (x, y, w, h) boxes: 0 when they touch or overlap."""
+    dx = max(a[0] - (b[0] + b[2]), b[0] - (a[0] + a[2]), 0.0)
+    dy = max(a[1] - (b[1] + b[3]), b[1] - (a[1] + a[3]), 0.0)
+    return math.hypot(dx, dy)
+
+
+def check_decoys(root, groups):
+    """Every SideRoom has a RoomStart, a RoomExit, one DecoyPortal and one DecoyStart of its name; the decoy and its start lie in one long room."""
+    markers = groups.get('Rooms', [])
+    sides = [m for m in markers if kind(m) == 'SideRoom']
+    decoy_markers = [m for m in markers if kind(m) in ('DecoyPortal', 'DecoyStart')]
+    if not sides and not decoy_markers:
+        return []
+    longs = [(m.get('name'), _rect(m)) for m in markers if kind(m) == 'Room']
+    names = [m.get('name') for m in markers if kind(m) in ('Room', 'SideRoom')]
+    spawn = groups.get('SpawnPoints', [])
+    errors = []
+    side_names = {m.get('name') for m in sides}
+    for d in decoy_markers:
+        if d.get('name') not in side_names:
+            errors.append(f"{kind(d)} {describe(d)} names no SideRoom")
+    holders = {}
+    for side in sides:
+        name = side.get('name')
+        where = f"SideRoom '{name}'"
+        if not name or names.count(name) != 1:
+            errors.append(f"{where}: needs a name no other room has")
+            continue
+        sx, sy, sw, sh = _rect(side)
+        mine = {k: [m for m in markers if kind(m) == k and m.get('name') == name] for k in ('RoomStart', 'RoomExit', 'DecoyPortal', 'DecoyStart')}
+        for k, found in mine.items():
+            if len(found) != 1:
+                errors.append(f"{where}: expects exactly one {k} of its name, found {len(found)}")
+        if any(len(found) != 1 for found in mine.values()):
+            continue
+        if sw > SIDE_ROOM_VIEW_WIDTH:
+            errors.append(f"{where}: is {sw:g} px wide, a side room is one screen ({SIDE_ROOM_VIEW_WIDTH:g} px at most)")
+        start, exit_, decoy, decoy_start = (mine[k][0] for k in ('RoomStart', 'RoomExit', 'DecoyPortal', 'DecoyStart'))
+        if not (sx <= _num(start, 'x') <= sx + sw and sy <= _num(start, 'y') <= sy + sh):
+            errors.append(f"{where}: its RoomStart lies outside it")
+        ex, ey, ew, eh = _rect(exit_)
+        if ew <= 0 or eh <= 0 or not (sx <= ex and sy <= ey and ex + ew <= sx + sw and ey + eh <= sy + sh):
+            errors.append(f"{where}: its RoomExit (the portal back) lies outside it or has no size")
+        dx, dy, dw, dh = _rect(decoy)
+        holder = next(((n, r) for n, r in longs if r[0] <= dx and r[1] <= dy and dx + dw <= r[0] + r[2] and dy + dh <= r[1] + r[3]), None)
+        if dw <= 0 or dh <= 0 or holder is None:
+            errors.append(f"{where}: its DecoyPortal must have a size and lie inside one long room")
+            continue
+        if holder[0] in holders:
+            errors.append(f"{where}: room '{holder[0]}' already holds the decoy of '{holders[holder[0]]}'")
+        holders[holder[0]] = name
+        px, py = _num(decoy_start, 'x'), _num(decoy_start, 'y')
+        if not (holder[1][0] <= px <= holder[1][0] + holder[1][2] and holder[1][1] <= py <= holder[1][1] + holder[1][3]):
+            errors.append(f"{where}: its DecoyStart lies outside the long room '{holder[0]}' of its decoy")
+            continue
+        body = hero_body_at(px, py)
+        if _gap(body, _rect(decoy)) < DECOY_START_CLEAR:
+            errors.append(f"{where}: the hero at its DecoyStart stands {_gap(body, _rect(decoy)):g} px from the decoy, less than {DECOY_START_CLEAR:g}: it would send him back at once")
+        for o in spawn:
+            if kind(o) in LETHAL_KINDS and _gap(body, _rect(o)) < DECOY_LETHAL_CLEAR:
+                errors.append(f"{where}: {kind(o)} {describe(o)} lies within {DECOY_LETHAL_CLEAR:g} px of its DecoyStart (the hero lands there on return and on Continue)")
     return errors
 
 

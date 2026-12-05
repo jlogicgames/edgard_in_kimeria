@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map width="100" height="46" tilewidth="16" tileheight="16">
+ <!-- BAD FIXTURE (the decoy lies in no long room): the same map with one fault. Test fixture for the decoy portal (D204, #854): a long room "long" with a decoy on a one-way ledge above the floor route (the real exit is at its far end),
+      a last room "after", and the one-screen side room "side" below them with its own portal back. The long room holds a lever and a torch (state that a side trip
+      keeps), a Mushroom (a provisional pickup); the side room a Bat and a fireball refill (pickups the return secures). -->
+ <objectgroup name="Rooms">
+  <object name="long" type="Room" x="0" y="0" width="960" height="368"/>
+  <object name="long" type="RoomStart" x="64" y="272"><point/></object>
+  <object name="long" type="RoomExit" x="880" y="272" width="32" height="48"/>
+  <object name="after" type="Room" x="960" y="0" width="640" height="368"/>
+  <object name="after" type="RoomStart" x="992" y="272"><point/></object>
+  <object name="side" type="SideRoom" x="0" y="368" width="640" height="368"/>
+  <object name="side" type="RoomStart" x="64" y="640"><point/></object>
+  <object name="side" type="RoomExit" x="544" y="640" width="32" height="48"/>
+  <object name="side" type="DecoyPortal" x="480" y="400" width="32" height="48"/>
+  <object name="side" type="DecoyStart" x="400" y="208"><point/></object>
+ </objectgroup>
+ <objectgroup name="SpawnPoints">
+  <object id="3" name="Player" type="Player" x="64" y="272" width="48" height="48"/>
+  <object id="10" name="Mushroom" type="Collectable" x="300" y="304" width="16" height="16"/>
+  <object id="11" name="lamp" type="Trigger" x="200" y="304" width="16" height="16"/>
+  <object id="12" name="lamp" type="Actionable" x="220" y="256" width="12" height="12">
+   <properties>
+    <property name="Intensity" type="int" value="0"/>
+    <property name="type" value="Torch"/>
+   </properties>
+  </object>
+  <object id="20" name="Bat" type="Collectable" x="200" y="672" width="16" height="16"/>
+  <object id="21" name="Refill" type="FireballRefill" x="300" y="656" width="16" height="16"/>
+  <object id="90" name="Deadline" type="Deadline" x="-1000" y="720" width="4000" height="16"/>
+ </objectgroup>
+ <objectgroup name="Collisions">
+  <object id="30" name="Wall" type="Wall" x="0" y="0" width="16" height="320"/>
+  <object id="31" x="0" y="320" width="960" height="48"/>
+  <object id="32" name="Wall" type="Wall" x="944" y="0" width="16" height="320"/>
+  <object id="33" type="Platform" x="384" y="256" width="192" height="16"/>
+  <object id="34" name="Wall" type="Wall" x="960" y="0" width="16" height="320"/>
+  <object id="35" x="960" y="320" width="640" height="48"/>
+  <object id="36" name="Wall" type="Wall" x="1584" y="0" width="16" height="320"/>
+  <object id="40" name="Wall" type="Wall" x="0" y="368" width="16" height="320"/>
+  <object id="41" x="0" y="688" width="640" height="48"/>
+  <object id="42" name="Wall" type="Wall" x="624" y="368" width="16" height="320"/>
+ </objectgroup>
+</map>
