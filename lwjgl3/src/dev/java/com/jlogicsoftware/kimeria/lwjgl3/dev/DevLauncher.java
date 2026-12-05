@@ -3,7 +3,10 @@ package com.jlogicsoftware.kimeria.lwjgl3.dev;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 
+import com.jlogicsoftware.kimeria.lwjgl3.MacDockIcon;
+
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
@@ -36,6 +39,11 @@ public final class DevLauncher {
 
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Edgard in Kimeria [dev]");
+        // The Dock shows the shield with the sun here too (D187, #820); the dev classpath has no resources of the game, so read the file.
+        if (MacDockIcon.needed()) {
+            byte[] png = Files.readAllBytes(root.resolve("lwjgl3/src/main/resources").resolve(MacDockIcon.RESOURCE));
+            config.setWindowListener(MacDockIcon.whenWindowCreated(png));
+        }
         config.useVsync(true);
         config.setForegroundFPS(60);
         // Windowed regardless of the player's fullscreen preference: the editor must stay in reach.
