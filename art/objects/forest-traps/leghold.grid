@@ -1,7 +1,11 @@
-# Leg-hold trap (#561, D128), native 32x16, bottom row on the floor line. DISGUISED (D71): a leg-hold lies on the ground under leaves.
-# open (at rest): a 5 px mound of leaf litter, columns 4-27 (the lethal span, x + 4 to x + 28), over the flat jaws; the always-drawn cue is two bone tooth tips, a sinew wrap at
-# each end of the litter and a peg with its cord. rattle1/rattle2 (the D7 warning, 0.1 s each): the leaves shiver. snap: the leaves burst and the
-# jaws spring up to 14 px. shut: the folded jaws, harmless. rearm: the leaves settle back and the cue (tips, wraps, peg and cord) stays.
+# Leg-hold trap (#561, D128, #799), native 32x16, bottom row on the floor line. DISGUISED (D71): a leg-hold lies on the ground under leaves.
+# open (at rest): a 4 px mound of leaf litter, columns 4-27 (the lethal span, x + 4 to x + 28), over the jaws; two steel jaw arcs `i` stand out of
+# it, each a low curve (3 px tall over the leaves, its ends dipping into them) with three bone teeth on it, so the picture reads as two toothed
+# jaws half hidden in leaves (the author's decision on #799: keep it disguised, show the jaw arcs at the rim of the litter). The cue that never
+# changes: the bone tooth tips (the middle one of each arc stands on a bone base), a sinew wrap at each end of the litter, a peg with its cord.
+# Nothing rises over row 10 (6 px, the lethal box of 24x6). rattle1/rattle2 (the D7 warning, 0.1 s each): the leaves shiver and the arcs jump 1 px.
+# snap: the leaves burst and the jaws spring up to 14 px. shut: the folded jaws, harmless. rearm: the leaves settle back and the arcs, teeth,
+# wraps, peg and cord stay.
 size 32 16
 color k 0b0814
 color b 4a2e1c
@@ -14,6 +18,7 @@ color L 5b4a22
 color l 7b6a30
 color d 33301a
 color g 4a5a22
+color i 6d7390
 frame open
 ................................
 ................................
@@ -25,10 +30,10 @@ frame open
 ...............................b
 ..............................Tb
 .............................T.b
-..........t..........t......T..b
-....cC...dTddddddddddTd...CcT..b
-....cCdLgLldgLldLgLldgLldLCc...b
-....cCdglglLLdLdglglLLdLdgCc...b
+........t.t.t......t.t.t....T..b
+....cC..iiTii......iiTii..CcT..b
+....cCdigLldgildLgildgLliLCc...b
+....cCiglglLLdidgiglLLdLdiCc...b
 ....cCdLgdLgdLgdLgdLgdLgdLCc...b
 ....cCdllLLggLddllLLggLddlCc...b
 frame rattle1
@@ -41,10 +46,10 @@ frame rattle1
 ...............................B
 ...............................b
 ..............................Tb
-..........t.l........t.......T.b
-..........T........l.T......T..b
-....cC...d.dd.dd.dd.dd.d..CcT..b
-....cC.Lg.ld.Ll.Lg.ld.Ll.LCc...b
+........t.t.t......t.t.t.....T.b
+........iiTii......iiTii....T..b
+....cC.i.....i....i.....i.CcT..b
+....cCiLg.ld.Li.Li.ld.Ll.iCc...b
 ....cCdg.gl.Ld.dg.gl.Ld.dgCc...b
 ....cCd.gd.gd.gd.gd.gd.gd.Cc...b
 ....cC.ll.Lg.Ld.ll.Lg.Ld.lCcL..b
@@ -58,11 +63,11 @@ frame rattle2
 ...............................B
 ...............................b
 ..............................Tb
-.......d................d....T.b
-..........t....d.....t......T..b
-....cC....T..........T....CcT..b
-....cC..L.lg.Ld.LL.lg.....Cc...b
-....cCdl.gL.LL.dl.gL.Ld.dlCc...b
+.............................T.b
+.......t.t.t........t.t.t...T..b
+....cC.iiTii........iiTii.CcT..b
+....cCi.L.lgiLd.LL.ig....iCc...b
+....cidl.gL.Li.dl.iL.Ld.dlic...b
 ...LcCL.gL.gL.gL.gL.gL.gL.Cc...b
 ....cC.lL.Lg.Ld.lL.Lg.Ld.lCc...b
 frame snap
@@ -109,10 +114,10 @@ frame rearm
 ...............................B
 ...............................b
 ..............................Tb
-................L............T.b
-............l.......l.......T..b
-..........t..........t......T..b
-..........T..........T......T..b
-....cC...gl.Ld.dg.gl.Ld...Cc...b
+.............................T.b
+........t.t.t......t.t.t....T..b
+........iiTii......iiTii....T..b
+.......i.....i....i.....i...T..b
+....cCi..gl.Ldidgigl.Ld..iCc...b
 ....cCd.gd.gd.gd.gd.gd.gd.Cc...b
 ....cC.ll.Lg.Ld.ll.Lg.Ld.lCcL..b
