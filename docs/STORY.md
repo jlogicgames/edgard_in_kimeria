@@ -212,7 +212,7 @@ falls, what bursts) stand before the healer's three gifts (thread, spark, fairy)
 - `HEALER_TALE_LIFT`: "Another sets a boat of the air sailing up to the high ledge. What your hand cannot reach, a stone sent
   like a wish can wake." (platform and stone rooms; "Do not be afraid to ask" is gone, nobody can be asked)
 - `HEALER_TALE_WITCH`: "Beware the wicked witch's gifts: thorns that rise, branches, stones and bridges that fall, and stumps
-  that burst. Answer her riddles with quick feet." (all five forest-0 traps; the berry written for the bomb is now the stump)
+  that burst. Answer her riddles with quick feet." (the text of the start tale before D188; the shipped text names her traps, see the table above and #796) (all five forest-0 traps; the berry written for the bomb is now the stump)
 - `EDGARD_TALE_READY`: "Forgive my haste, healer. Am I ready for the road, then?" (Edgard takes back his haste, so the
   donor's test is passed in words too; reworded by #773 to "The kingdom still waits, healer. Am I ready for the road, then?")
 - `HEALER_TALE_BLESSING`: "Take my blessing: walk lightly, look keenly, and trust no path that seems too kind, for the witch
