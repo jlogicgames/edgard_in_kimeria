@@ -2725,7 +2725,7 @@ class AllocationBudgetTest {
         assertWithinBudget("Hud.render", HUD_CEILING, bytes);
     }
 
-    /** The HUD with a coin count, two ingredients and the lore pages' slot with its count (#777, D194): the same frame as {@link #hudCoinCountAndFps} plus the page. */
+    /** The HUD with a coin count, two ingredients and the lore pages' slot with its count (#777, D199): the same frame as {@link #hudCoinCountAndFps} plus the page. */
     @Test void hudWithTheLorePageSlot() {
         Hud hud = hudWithMetricsFont();
         Level level = bossRoom();

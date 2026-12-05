@@ -282,7 +282,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      */
     private int taleMask;
     /**
-     * The lore pages (#777, D194) whose spread the run has opened in the reader, a bitmask (bit {@code n - 1} is page {@code n}); the pages
+     * The lore pages (#777, D199) whose spread the run has opened in the reader, a bitmask (bit {@code n - 1} is page {@code n}); the pages
      * held are {@link ArtifactInventory#pagesMask}, so a page held and not read here carries the "new" mark on the pause menu's row. Run
      * state, saved with the level ({@link SavedProgress#pagesRead}), cleared by New Game and the ending.
      */
@@ -708,13 +708,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /**
      * Every spread the run holds now, as a mask over {@link TaleSpreads}: the spreads told ({@link #taleMask}) and the lore pages held
-     * (#777, D194), secured or provisional, so a page lost with its room leaves the book with it. Allocation free.
+     * (#777, D199), secured or provisional, so a page lost with its room leaves the book with it. Allocation free.
      */
     private int toldMask() {
         return taleMask | TaleSpreads.spreadsOfPages(artifacts.pagesMask());
     }
 
-    /** True while a page is held that the reader has not shown (the "new page" mark on the pause menu's row, #777, D194). */
+    /** True while a page is held that the reader has not shown (the "new page" mark on the pause menu's row, #777, D199). */
     private boolean unreadPage() {
         return (artifacts.pagesMask() & ~pagesRead) != 0;
     }

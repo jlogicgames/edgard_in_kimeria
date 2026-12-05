@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map width="120" height="23" tilewidth="16" tileheight="16">
- <!-- LorePagesTest (#777, D194): the map of lore-pages-test.tmx with page 3 (id 60) missing its property `page`, which must fail the load. The shipped forest maps place their pages one room at a time. -->
+ <!-- LorePagesTest (#777, D199): the map of lore-pages-test.tmx with page 3 (id 60) missing its property `page`, which must fail the load. The shipped forest maps place their pages one room at a time. -->
  <properties>
   <property name="healerBeforeBoss" type="bool" value="true"/>
  </properties>

@@ -14,7 +14,7 @@ import com.jlogicsoftware.kimeria.entity.Entity;
 /**
  * Animated coins and artifacts, sharing the pickup sound, the spark burst and ring (Level.pickupSparks) and the pickup cue (#345, playtest F19): a 2 px bob, a
  * warm-white halo pulsing with it and a sparkle, so a pickup never reads as an enemy (enemies have none of it). The
- * coin has no halo ({@link #hasHalo}); the lore page (#777, D194) has it, like the ingredients.
+ * coin has no halo ({@link #hasHalo}); the lore page (#777, D199) has it, like the ingredients.
  */
 public class Collectable extends Entity {
     private static final int GLOW_SEED_X = 31;

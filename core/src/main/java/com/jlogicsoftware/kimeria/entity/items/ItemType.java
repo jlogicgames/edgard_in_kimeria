@@ -5,7 +5,7 @@ import java.util.Locale;
 /**
  * Collectables. Each is a two-frame 32x16 strip in images/objects: the coin, which carries the sun of
  * the Kimeria arms (#350), and the healer ingredients (Bat, Mushroom, #229), whose frames are also
- * redrawn at 128px in images/HUD as the inventory icons. The lore page (#777, D194) is a strip of the same size: it is no
+ * redrawn at 128px in images/HUD as the inventory icons. The lore page (#777, D199) is a strip of the same size: it is no
  * ingredient and no coin, so it counts toward neither the healer's recipe nor the coin total; the pages a run holds are
  * {@code ArtifactInventory#pagesMask}.
  */
@@ -22,7 +22,7 @@ public enum ItemType {
         this.spriteY = spriteY;
     }
 
-    /** The pages of the tale a run can find, ids 1 to {@link #PAGE_COUNT} (the Tiled property {@code page}, D194). */
+    /** The pages of the tale a run can find, ids 1 to {@link #PAGE_COUNT} (the Tiled property {@code page}, D199). */
     public static final int PAGE_COUNT = 6;
 
     /** Name of the sound the pickup plays (a file in assets/audio, listed in {@code Assets.SOUND_EFFECTS}). */
@@ -30,7 +30,7 @@ public enum ItemType {
         return this == PAGE ? PAGE_SOUND : "collect";
     }
 
-    /** The paper rustle of a lore page (#777, D194), preloaded in {@code Assets.SOUND_EFFECTS}. */
+    /** The paper rustle of a lore page (#777, D199), preloaded in {@code Assets.SOUND_EFFECTS}. */
     private static final String PAGE_SOUND = "page";
 
     /** Base name of the HUD icon under images/HUD (ingredients only). */

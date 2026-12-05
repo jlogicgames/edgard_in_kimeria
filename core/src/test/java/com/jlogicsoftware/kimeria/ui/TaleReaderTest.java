@@ -79,7 +79,7 @@ class TaleReaderTest {
     }
 
     @Test void theLorePagesFollowTheOpeningOneSpreadEach() {
-        assertEquals(TaleSpreads.PAGE_FIRST + TaleSpreads.PAGE_COUNT, TaleSpreads.count(), "the opening, then the six pages (#777, D194)");
+        assertEquals(TaleSpreads.PAGE_FIRST + TaleSpreads.PAGE_COUNT, TaleSpreads.count(), "the opening, then the six pages (#777, D199)");
         for (int page = 1; page <= TaleSpreads.PAGE_COUNT; page++) {
             int spread = TaleSpreads.PAGE_FIRST + page - 1;
             assertEquals(1, TaleSpreads.leafCount(spread), "a page is one leaf");

@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The lore page (#777, D194) through the real Level: the pickup path of the ingredients (D26, D132), no ingredient and no coin.
+ * The lore page (#777, D199) through the real Level: the pickup path of the ingredients (D26, D132), no ingredient and no coin.
  * Fixture {@code tiles/lore-pages-test.tmx}: page 3 in the first room, page 1 in the hall, then a boss room.
  */
 class LorePagesTest {

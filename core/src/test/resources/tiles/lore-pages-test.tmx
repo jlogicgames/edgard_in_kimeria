@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map width="120" height="23" tilewidth="16" tileheight="16">
- <!-- LorePagesTest (#777, D194): a first room with the lore page 3 (id 60, x 656) and a coin, a hall with page 1 (id 61, x 1456), and a boss
+ <!-- LorePagesTest (#777, D199): a first room with the lore page 3 (id 60, x 656) and a coin, a hall with page 1 (id 61, x 1456), and a boss
       room so the healer return works (as bomb-rooms-test.tmx). The shipped forest maps place their pages one room at a time. -->
  <properties>
   <property name="healerBeforeBoss" type="bool" value="true"/>

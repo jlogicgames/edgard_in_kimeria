@@ -1972,9 +1972,9 @@ Lengthen the canopy by 448 px; three traps; both new families (vine and root); n
 
 `forest-0-lever` no longer lights a torch: the lever (id 41, x 376) starts and stops a lift (`Escalator` id 40, x 432, y 256, 32 x 16, vertical, `offNeg` 3, at rest until pulled), a one-way step (id 142, x 400, y 304) and a two-piece ledge (ids 143, 144, x 472-536, y 160) let the curious ride it. The lift's deck bottom is y 272 at rest, so no lift state touches the floor route: the exit stays ungated (D26, D34 amended). The recipe above still holds with `Escalator` as the mechanism: a platform lever is a plain `Trigger` with `target`; the tutorial recipe's "`Actionable` `Torch` or `Wall`" is the list of `Actionable` types only. Hints: `HINT_LEVER_TORCH` ("Use the lever to start the lift or stop it") and `HINT_LEVER_EXIT` keep their key names. Hand-operated objects stay 32 px from ladder zones in every room (D126, `check_ladder_clearance`); `forest-1-guard`'s lever moved from x 2256 to x 2240 for it.
 
-## Lore pages (D194)
+## Lore pages (D199)
 
-A lore page ([D194](DECISIONS.md#d194-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132), [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) is an optional pickup placed by one rule. The reward is seen from the floor and only the cost is hidden (D71).
+A lore page ([D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132), [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) is an optional pickup placed by one rule. The reward is seen from the floor and only the cost is hidden (D71).
 
 - **Seen or found.** The page may be in view from the floor (a reward seen, only the cost hidden, D71) or out of view and found by looking: the author's choice of 2026-12-04 is that seeing it from below is not required. Either way the chain to it is fair, and when the page is out of view the first step of the chain is still plainly visible.
 - **A short chain of known moves.** One to three jumps or one tree climb, using only what the forest has already taught (jump, ladder, one-way branch, branch climb); no new skill and no jump that only a mastered hero makes. Every passage of the chain is 48 px or more (D167).

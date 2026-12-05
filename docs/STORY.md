@@ -314,7 +314,7 @@ No new lore: the guardian keeps the road (`HEALER_GREETING`) and the wood breath
 
 **Later seams.** Every later region seam (Swamp, Steppe, Fortress) gets one chapter spread by the same rule, written when that region is built: its card and text come to the author first. Tracked in [#776](https://github.com/jlogicgames/edgard_in_kimeria/issues/776), which stays open for them; when a region lands, this table gets its row and the issue's box is ticked.
 
-## Lore pages (D194, #777)
+## Lore pages (D199, #777)
 
 **Approved by the author in English, 2026-12-04, including the wording of page 1; translated into the five catalogs and built, 2026-12-05.** Six pages, each one paragraph in the tale voice, spoken by the healer, shown as a spread of "The tale so far" ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775)). By the author's decision of 2026-12-04 a page only deepens the opening: every sentence below restates a fact already in this document, so no new lore is introduced. The rooms were checked against each map when built; a room with no fair ledge is swapped, never forced (page 5 moved, below) ([ROOMS.md](ROOMS.md#lore-pages-d194)). The pages are told in the order of the tale, and the player may find them in any order.
 

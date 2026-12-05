@@ -68,7 +68,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `spore_puff.wav` | synth, noise + muffled thump (#445) | 0.30 s | -9.0 / -27.1 | a honey fungus bursts, the same for the harmless and the false one (`Level`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `puffball_burst.wav` | synth, jet noise + rough thump and wheeze (#558) | 0.45 s | -11.2 / -21.5 | the puffball's cloud starts, only while it is in the camera view (`Level.puffballInView`), once per cloud (`Level.puffballSound`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `platform_crack.wav` | synth, noise: snaps, grinding and crackle, no voice (#444) | 0.38 s | -10.1 / -21.0 | a falling platform, rotten log or rotten branch gives way, once, as it starts to drop (`Level.platformGaveWay`) | second version, accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)) |
-| `page.wav` | synth, noise: crinkle grains and dry ticks, no voice (#777) | 0.26 s | -10.1 / -24.0 | the hero picks up a lore page (`Collectable`, D194), once | first version, not yet heard by the author ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) |
+| `page.wav` | synth, noise: crinkle grains and dry ticks, no voice (#777) | 0.26 s | -10.1 / -24.0 | the hero picks up a lore page (`Collectable`, D199), once | first version, not yet heard by the author ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing (`MosquitoSwarm.hitBySword`) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
@@ -443,7 +443,7 @@ preview: `art/audio/previews/platform_crack.png`. The generated sounds that exis
   crackles of 3 to 8 ms around 2.4 kHz that thin out until about 0.36 s. A tanh drive lowers the crest factor.
 - Where it plays: once, in the frame the 0.5 s (1.0 s) warning ends, hit or miss; the landing and the warning stay silent.
 
-### Page rustle (#777, seed 8101, D194)
+### Page rustle (#777, seed 8101, D199)
 
 One noise-synth sound for picking up a lore page: paper has no voice, so the exception to the voice-synth style is deliberate, as
 for `platform_crack`. The coin and the ingredients keep their `collect` voice; the page is its own small sound. Constants: `PAGE_*`

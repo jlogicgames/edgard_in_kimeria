@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Run-only artifacts. Pending pickups are visible, but only room exits secure them. Lore pages (#777, D194) live in the same
+ * Run-only artifacts. Pending pickups are visible, but only room exits secure them. Lore pages (#777, D199) live in the same
  * pending and kept sets, so they follow the same rules as the ingredients (lost with the room on a death before a checkpoint, kept
  * at a checkpoint or a level change, back to the level's start on Restart Level), but they are no ingredient: {@link #items()}
  * leaves them out and no recipe counts them. The page a pickup carries is its id, 1 to {@link ItemType#PAGE_COUNT}.
@@ -69,7 +69,7 @@ public final class ArtifactInventory {
         if (!contains(level, objectId)) pending.putIfAbsent(id, new Pickup(level, objectId, type));
     }
 
-    /** A lore page found at {@code objectId} of {@code level} (#777, D194): provisional until a room exit secures it, like {@link #collect}. */
+    /** A lore page found at {@code objectId} of {@code level} (#777, D199): provisional until a room exit secures it, like {@link #collect}. */
     public void collectPage(String level, int objectId, int page) {
         if (page < 1 || page > ItemType.PAGE_COUNT) throw new IllegalArgumentException("Lore page ids are 1 to " + ItemType.PAGE_COUNT + ": " + page);
         Id id = new Id(level, objectId);

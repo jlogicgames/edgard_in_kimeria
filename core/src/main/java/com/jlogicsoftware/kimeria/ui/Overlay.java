@@ -65,7 +65,7 @@ public class Overlay {
     private static final float HINT_SIDE_ROOM = 32f;
     /** Padding of the widest label inside its button, both sides together. */
     private static final float LABEL_PADDING = 48f;
-    /** The "new" mark of a row (#777, D194): the lore page's authored 16 px frame, drawn natively, its right edge 4 px in from the button's, inside the 24 px of label padding. */
+    /** The "new" mark of a row (#777, D199): the lore page's authored 16 px frame, drawn natively, its right edge 4 px in from the button's, inside the 24 px of label padding. */
     static final int NEW_MARK_SIZE = 16;
     static final float NEW_MARK_INSET = 4f;
     private com.badlogic.gdx.graphics.g2d.TextureRegion newMark;
@@ -462,7 +462,7 @@ public class Overlay {
             if (selected) drawSelectionArms(batch, bx, by, buttonW, buttonH);
 
             buttonLabel(menu.items.get(i).label.get(), bx, by, buttonW, buttonH);
-            if (menu.items.get(i).mark.getAsBoolean()) { // the row's "new" mark (#777, D194): the authored lore page, drawn natively at 16 px inside the label's padding; a picture, never text
+            if (menu.items.get(i).mark.getAsBoolean()) { // the row's "new" mark (#777, D199): the authored lore page, drawn natively at 16 px inside the label's padding; a picture, never text
                 if (newMark == null) newMark = assets.region(com.jlogicsoftware.kimeria.entity.items.ItemType.PAGE.sheet, 0, 0, NEW_MARK_SIZE, NEW_MARK_SIZE);
                 batch.draw(newMark, Math.round(bx + buttonW - NEW_MARK_INSET - NEW_MARK_SIZE), Math.round(by + (buttonH - NEW_MARK_SIZE) / 2f), NEW_MARK_SIZE, NEW_MARK_SIZE);
             }

@@ -53,7 +53,7 @@ def export_levers():
 
 
 def export_page():
-    # The lore page (#777, D194) is hand-drawn in art/objects/page.grid: two registered 16x16 frames (a, b) in one strip, like the
+    # The lore page (#777, D199) is hand-drawn in art/objects/page.grid: two registered 16x16 frames (a, b) in one strip, like the
     # other collectables. The moon rim is typed into the grid (top edges only), so the export is exact: one palette entry per colour.
     size, colors, frames = grids.parse(ROOT / 'art/objects/page.grid')
     if size != (ITEM_FRAME_SIZE, ITEM_FRAME_SIZE) or tuple(name for name, _ in frames) != ('a', 'b'):

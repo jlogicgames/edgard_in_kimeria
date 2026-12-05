@@ -150,7 +150,7 @@ class CollectableTest {
     }
 
     @Test void healerIngredientsAreBatAndMushroomOnTheirOwnTwoFrameSheets() {
-        assertEquals(java.util.List.of(ItemType.COIN, ItemType.BAT, ItemType.MUSHROOM, ItemType.PAGE), java.util.List.of(ItemType.values()), "the lore page (#777, D194) is the fourth collectable");
+        assertEquals(java.util.List.of(ItemType.COIN, ItemType.BAT, ItemType.MUSHROOM, ItemType.PAGE), java.util.List.of(ItemType.values()), "the lore page (#777, D199) is the fourth collectable");
         assertEquals(ItemType.MUSHROOM, ItemType.fromMapName("Mushroom"));
         assertEquals("images/objects/coin.png", ItemType.COIN.sheet);
         assertEquals("images/objects/bat.png", ItemType.BAT.sheet);

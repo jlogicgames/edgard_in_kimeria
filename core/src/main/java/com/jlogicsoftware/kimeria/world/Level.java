@@ -1923,7 +1923,7 @@ public class Level implements WorldObject {
     }
 
     private void spawnCollectable(TiledObject o, ItemType type) {
-        // A lore page (#777, D194) names which page of the tale it is: the int property "page", 1 to 6; a missing or bad one fails the load.
+        // A lore page (#777, D199) names which page of the tale it is: the int property "page", 1 to 6; a missing or bad one fails the load.
         int page = type == ItemType.PAGE ? (int) o.propFloat("page", 0) : 0;
         if (type == ItemType.PAGE && (page < 1 || page > ItemType.PAGE_COUNT))
             throw new IllegalArgumentException("Page " + describe(o) + " needs the property page, 1 to " + ItemType.PAGE_COUNT);

@@ -67,7 +67,7 @@ public class Hud {
     private float fpsSampleWidth = Float.NaN;
     /** The coin count as text, rebuilt only when the count changes (the text and its layout are an event, not a frame). */
     private int shownCoins = -1;
-    /** The lore page's HUD slot (#777, D194): its world frame at 2x and the count of pages held, cut and laid out only when first needed or changed. */
+    /** The lore page's HUD slot (#777, D199): its world frame at 2x and the count of pages held, cut and laid out only when first needed or changed. */
     private TextureRegion pageIcon;
     private int shownPages = -1;
 
@@ -102,7 +102,7 @@ public class Hud {
         if (type == ItemType.COIN) { out.set(ICON_X + half, ICON_Y + half); return true; }
         var pickups = game.artifacts().items();
         float first = ICON_X + ICON_SIZE + ICON_TEXT_GAP + coinLayout.width + INVENTORY_SECTION_GAP;
-        if (type == ItemType.PAGE) { // the page's slot follows the ingredients (#777, D194)
+        if (type == ItemType.PAGE) { // the page's slot follows the ingredients (#777, D199)
             if (game.artifacts().pagesMask() == 0) return false;
             out.set(first + pickups.size() * (ICON_SIZE + INVENTORY_GAP) + half, ICON_Y + half);
             return true;

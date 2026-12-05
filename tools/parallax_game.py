@@ -127,9 +127,9 @@ FOREST_2 = {
 # The 40 px hero (D168, #706): the pieces whose tips reached his head at a RoomStart or RoomExit moved 1 to 10 px sideways
 # (rise-fern, rise-reeds, near-canopy); the roots-curtains of forest-1-bramble and forest-roost (whose top must stay at 0 or -16)
 # moved 43 and 75 px left, the least that clears him.
-# The lore-page chains (#777, D194) stand in the left 100 px of forest-1-deadfall, -spider and -hive: their giant left leaf moved from -128 to -205,
+# The lore-page chains (#777, D199) stand in the left 100 px of forest-1-deadfall, -spider and -hive: their giant left leaf moved from -128 to -205,
 # and the spider room's roots-curtain 96 to 164 and its reeds 144 to 172, so that no piece covers a step or a page (rule B).
-# The lore-page step of forest-canopy (#777, D194) stands at room x 24 to 56 (the page over it at 24 to 40): its reeds moved from -58 to -75 for the same reason.
+# The lore-page step of forest-canopy (#777, D199) stands at room x 24 to 56 (the page over it at 24 to 40): its reeds moved from -58 to -75 for the same reason.
 NEAR = {
     'forest-1-escalators': (('edge-giant-left', -160, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
                             ('edge-giant-low-c', 376, 288), ('edge-giant-low-d', 576, 272)),

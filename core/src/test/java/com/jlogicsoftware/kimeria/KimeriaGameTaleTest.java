@@ -513,7 +513,7 @@ class KimeriaGameTaleTest {
         assertFalse(running());
     }
 
-    // ---- the lore pages (#777, D194) ----
+    // ---- the lore pages (#777, D199) ----
 
     private ArtifactInventory artifacts() throws Exception { return (ArtifactInventory) get("artifacts"); }
     private int pagesRead() throws Exception { return (int) get("pagesRead"); }

@@ -2344,7 +2344,7 @@ def whip_windup_long() -> list[float]:
     return _whip_windup(0.6)
 
 
-# ---------------------------------------------------------------- lore page (#777, D194)
+# ---------------------------------------------------------------- lore page (#777, D199)
 # page: a sheet of parchment unrolled and rolled up again in a hand, the pickup of a lore page. No voice: paper has none. A
 # crinkling bed (noise in a wide band whose loudness jumps from grain to grain, so it has no pitch) swells twice, the unrolling
 # and the settling, under a sprinkle of dry ticks. Quiet, ambient tier: it is a small reward, not an alarm (the coin's voice is

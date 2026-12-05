@@ -68,7 +68,7 @@ public final class SavedProgress {
     }
 
     /**
-     * The level save as above, and the lore pages whose spread the run has read (#777, D194): a bitmask, bit {@code n - 1} is page
+     * The level save as above, and the lore pages whose spread the run has read (#777, D199): a bitmask, bit {@code n - 1} is page
      * {@code n}, written in the same flush ({@link #pagesRead}). The pages the run holds are bits of {@code taleMask} itself
      * ({@link TaleSpreads#PAGES_MASK}).
      */

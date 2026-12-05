@@ -341,7 +341,7 @@ class MiddleCheckTest(unittest.TestCase):
 
     def test_a_stem_partly_out_of_view_at_a_room_end_is_asked_for(self):
         # forest-ridge's own stem stands at x -231 since the 40 px hero (D168): the check asks for a stem back at the room's end
-        # (forest-hollow's, at x -215, left its end when its lore-page plank came into that corner, #777, D194)
+        # (forest-hollow's, at x -215, left its end when its lore-page plank came into that corner, #777, D199)
         passed, report = self.middle('forest-ridge', drop=(('rise-fern', -231),))
         self.assertFalse(passed)
         self.assertIn('898 px from x 0 without a tall rising piece (limit 480): rise-reeds fits at x -58', report)

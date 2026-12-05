@@ -5,7 +5,7 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
  * The tale so far (#775, D191): the one ordered list of every spread of the book the player can be told, the opening's two
- * spreads and the six lore pages (#777, D194). A spread is one or two leaves (each a catalog key of the tale voice), shown on the open book of the pause menu's
+ * spreads and the six lore pages (#777, D199). A spread is one or two leaves (each a catalog key of the tale voice), shown on the open book of the pause menu's
  * reader ({@link TaleReader}). The opening is cut from this list ({@link #openingLeaves}), so there is one source for what the
  * book says.
  * <p>What a run has been told is an {@code int} bitmask over this list (bit {@code i} is spread {@code i}); it is run state,
@@ -25,7 +25,7 @@ public final class TaleSpreads {
     /** How many spreads the opening has: they come first in {@link #SPREADS}. */
     private static final int OPENING_SPREADS = 2;
     /**
-     * The six lore pages (#777, D194) follow the opening, one spread of one leaf each: page {@code n} is spread {@code PAGE_FIRST + n - 1},
+     * The six lore pages (#777, D199) follow the opening, one spread of one leaf each: page {@code n} is spread {@code PAGE_FIRST + n - 1},
      * so the book reads them in the order of the tale whatever order they were found in.
      */
     public static final int PAGE_FIRST = OPENING_SPREADS, PAGE_COUNT = 6;

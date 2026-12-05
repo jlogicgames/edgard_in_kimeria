@@ -34,7 +34,7 @@ public final class Settings {
      */
     public static final String KEY_TALE_UNLOCKED = "tale-unlocked";
     /**
-     * The lore pages (#777, D194) whose spread the player has opened in the reader, a bitmask (bit {@code n - 1} is page {@code n}),
+     * The lore pages (#777, D199) whose spread the player has opened in the reader, a bitmask (bit {@code n - 1} is page {@code n}),
      * written with the level save so the "new page" mark does not come back after Continue. Absent means none read.
      */
     public static final String KEY_PAGES_READ = "pages-read";
