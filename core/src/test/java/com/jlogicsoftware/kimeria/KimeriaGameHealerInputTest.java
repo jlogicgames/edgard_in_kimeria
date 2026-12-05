@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.controllers.Controller;
+import com.badlogic.gdx.controllers.ControllerMapping;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -49,7 +50,8 @@ class KimeriaGameHealerInputTest {
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private final Vector2 cursor = new Vector2();
-    private boolean touching, justTouched, padBack, padStart;
+    private boolean touching, justTouched, padBack, padStart, startHeld;
+    private StubPad pad;
     private KimeriaGame game;
     private Overlay overlay;
     private Batch batch;
@@ -90,13 +92,12 @@ class KimeriaGameHealerInputTest {
         set("healerView", new HealerDialogueView(assets));
         set("arms", new KimeriaArms(assets));
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class<?>[]{Music.class}, (p, m, args) -> null));
+        // The real GamepadInput on a stub controller: a press of B or Start raises every signal a real one does (its own edge, "any button",
+        // and, in right-handed play, B as the Action button that confirms a choice), and the edges come from its own update().
+        ControllerMapping mapping = new ControllerMapping(0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15) { };
+        pad = new StubPad(mapping);
         set("gamepad", new GamepadInput() {
-            @Override protected Controller controller() { return null; }
-            // A real B raises all three signals: Back, "any button" and, in right-handed play, the Action button that confirms a choice.
-            @Override public boolean back() { return padBack; }
-            @Override public boolean anyButtonPressed() { return padBack; }
-            @Override public boolean actionPressed() { return padBack; }
-            @Override public boolean pausePressed() { return padStart; }
+            @Override protected Controller controller() { return pad; }
         });
         set("playSounds", false);
         set("instantText", true); // the lines show whole: a press advances at once
@@ -125,8 +126,9 @@ class KimeriaGameHealerInputTest {
 
     /** The updates of {@code render()}, in its order. */
     private void frame() throws Exception {
-        GamepadInput pad = (GamepadInput) get("gamepad");
-        ((SystemBack) get("systemBack")).update(STEP, pad.backHeld());
+        GamepadInput gamepad = (GamepadInput) get("gamepad");
+        gamepad.update(false);
+        ((SystemBack) get("systemBack")).update(STEP, gamepad.backHeld());
         Object atStart = get("uiState");
         String start = atStart.toString();
         if (start.equals("HEALER")) call("updateHealer", new Class<?>[]{float.class}, STEP);
@@ -144,6 +146,9 @@ class KimeriaGameHealerInputTest {
     private void press(int key) throws Exception { harness.held.add(key); harness.pressed.add(key); frame(); }
     private void release(int key) throws Exception { harness.held.remove(key); frame(); }
     private void tap(int key) throws Exception { press(key); release(key); }
+
+    /** A press of the pad's B: down for a frame, then up, so the next press is an edge of its own. */
+    private void padB() throws Exception { padBack = true; frame(); frame(); }
 
     private void touchAt(float x, float y) throws Exception {
         cursor.set(x, y);
@@ -185,14 +190,11 @@ class KimeriaGameHealerInputTest {
 
     @Test void thePadsBStepsBackThroughTheSamePathAndDoesNotAlsoAdvance() throws Exception {
         open(farewell(), 2);
-        padBack = true;
-        frame();
+        padB();
         assertLine(Msg.EDGARD_TALE_READY, "B goes back one line, not back and forward");
-        padBack = true;
-        frame();
+        padB();
         assertLine(Msg.HEALER_TALE_PRAISE, "once more");
-        padBack = true;
-        frame();
+        padB();
         assertLine(Msg.HEALER_TALE_PRAISE, "nothing before the first line");
         assertEquals("HEALER", state(), "B is not a pause");
     }
@@ -238,8 +240,7 @@ class KimeriaGameHealerInputTest {
         assertTrue(healer().choosing());
         int selected = healer().selected();
         tap(Input.Keys.BACKSPACE);
-        padBack = true;
-        frame();
+        padB();
         touchAt(LEFT_X, BOX_Y);
         assertTrue(healer().choosing(), "the choice is still open");
         assertEquals(selected, healer().selected());
@@ -329,5 +330,52 @@ class KimeriaGameHealerInputTest {
         for (int i = 0; i < 8 && !healer().choosing(); i++) tap(Input.Keys.SPACE);
         assertTrue(healer().choosing());
         startPauses();
+    }
+
+    @Test void aHeldStartPausesOnceAndNeverAdvancesOrResumesByItself() throws Exception {
+        open(farewell(), 1);
+        Msg line = healer().currentLine();
+        startHeld = true; // the press is an edge once; the hold goes on for many frames, through the pause menu
+        frames(SETTLE_FRAMES);
+        assertEquals("PAUSED", state(), "paused by the edge");
+        assertEquals(line, healer().currentLine(), "the Start that paused did not also advance, and the hold did not either");
+        startHeld = false;
+        frames(2);
+        assertEquals("PAUSED", state(), "releasing it does not resume");
+        startHeld = true;
+        frame(); // a fresh press closes the menu
+        assertEquals("HEALER", state());
+        assertEquals(line, healer().currentLine());
+        frames(SETTLE_FRAMES);
+        assertEquals("HEALER", state(), "still held: no second pause from the hold");
+        assertEquals(line, healer().currentLine());
+        startHeld = false;
+    }
+
+    /** A pad as a plain class: {@code padBack} and {@code padStart} are down for the frame they are set in, {@code startHeld} stays down. */
+    private final class StubPad implements Controller {
+        private final ControllerMapping mapping;
+        StubPad(ControllerMapping mapping) { this.mapping = mapping; }
+        @Override public boolean getButton(int buttonCode) {
+            return buttonCode == mapping.buttonB ? padBack : buttonCode == mapping.buttonStart && (padStart || startHeld);
+        }
+        @Override public float getAxis(int axisCode) { return 0; }
+        @Override public String getName() { return "stub"; }
+        @Override public String getUniqueId() { return "stub"; }
+        @Override public int getMinButtonIndex() { return 0; }
+        @Override public int getMaxButtonIndex() { return 15; }
+        @Override public int getAxisCount() { return 4; }
+        @Override public boolean isConnected() { return true; }
+        @Override public boolean canVibrate() { return false; }
+        @Override public boolean isVibrating() { return false; }
+        @Override public void startVibration(int duration, float strength) { }
+        @Override public void cancelVibration() { }
+        @Override public boolean supportsPlayerIndex() { return false; }
+        @Override public int getPlayerIndex() { return 0; }
+        @Override public void setPlayerIndex(int index) { }
+        @Override public ControllerMapping getMapping() { return mapping; }
+        @Override public com.badlogic.gdx.controllers.ControllerPowerLevel getPowerLevel() { return null; }
+        @Override public void addListener(com.badlogic.gdx.controllers.ControllerListener listener) { }
+        @Override public void removeListener(com.badlogic.gdx.controllers.ControllerListener listener) { }
     }
 }
