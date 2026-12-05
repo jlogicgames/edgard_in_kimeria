@@ -34,6 +34,12 @@ public interface GameContext {
     boolean interactAvailable();
 
     /** The pictogram on the touch Action button (#492, D138): always the sword. */
+    /**
+     * The hero went into a side room through a decoy portal (D205) or came back out of it: {@code side} is the side room's name, or the empty string once he is back.
+     * The game keeps it in the level save so that Continue can land beside the decoy. The default keeps nothing.
+     */
+    default void sideTripChanged(String side) { }
+
     default TouchGlyph actionGlyph() { return TouchGlyph.SWORD; }
     /** The pictogram on the touch Ranged button (#492, D138): throw, fireball or empty. */
     default TouchGlyph rangedGlyph() { return TouchGlyph.FIREBALL; }

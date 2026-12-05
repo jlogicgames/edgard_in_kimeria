@@ -74,6 +74,8 @@ public final class HeadlessLevelHarness {
     public int fanfares;
     /** The names looping now: added by {@code GameContext.loopSound}, taken out by {@code stopSound}. */
     public final Set<String> loops = new HashSet<>();
+    /** Every call of {@code GameContext.sideTripChanged} (D205), in order: the side room's name going in, the empty string coming out. */
+    public final java.util.List<String> sideTrips = new java.util.ArrayList<>();
     /** The last camera position the game was given, by {@code moveCameraTo} or {@code panCameraTo}. */
     public final Vector2 camera = new Vector2();
     /** Returned by {@code GameContext.isCameraPanning}: off unless a test turns it on. */
@@ -97,6 +99,7 @@ public final class HeadlessLevelHarness {
             case "invulnerable" -> invulnerable;
             case "playSound" -> { sounds.add((String) args[0]); yield null; }
             case "playFanfare" -> { fanfares++; yield null; }
+            case "sideTripChanged" -> { sideTrips.add((String) args[0]); yield null; }
             case "loopSound" -> { loops.add((String) args[0]); yield null; }
             case "stopSound" -> { loops.remove((String) args[0]); yield null; }
             default -> method.getReturnType() == boolean.class ? false : method.getReturnType() == int.class ? 0 : null;

@@ -56,6 +56,7 @@ public final class ArtifactInventory {
         elixirLevel = null;
         invalidate();
         pending.clear();
+        shelved.clear();
         levelStart.clear();
         levelStart.putAll(kept);
         spent.clear();
@@ -114,11 +115,32 @@ public final class ArtifactInventory {
 
     public void resetRoom() { invalidate(); pending.clear(); }
 
+    private final Map<Id, Pickup> shelved = new LinkedHashMap<>();
+
+    /**
+     * A side trip (D205): sets the provisional pickups aside so the side room starts with none of the long room's, and {@link #unshelve} brings them back, still
+     * provisional, when the hero returns. Nothing is secured or lost by the trip itself.
+     */
+    public void shelve() {
+        invalidate();
+        shelved.clear();
+        shelved.putAll(pending);
+        pending.clear();
+    }
+
+    /** The long room's provisional pickups back, after the side room's own were secured (or rolled back by a death there). */
+    public void unshelve() {
+        invalidate();
+        for (Map.Entry<Id, Pickup> e : shelved.entrySet()) if (!kept.containsKey(e.getKey())) pending.putIfAbsent(e.getKey(), e.getValue());
+        shelved.clear();
+    }
+
     public void restartLevel() {
         elixirLevel = null;
         invalidate();
         spent.clear();
         pending.clear();
+        shelved.clear();
         kept.clear();
         kept.putAll(levelStart);
     }
@@ -129,6 +151,7 @@ public final class ArtifactInventory {
         spent.clear();
         kept.clear();
         pending.clear();
+        shelved.clear();
         levelStart.clear();
         restoredPages = 0;
         invalidate();

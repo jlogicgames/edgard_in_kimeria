@@ -2435,6 +2435,25 @@ def page() -> list[float]:
     return finish_rms(lowpass([math.tanh(PAGE_DRIVE * v / peak) for v in out], PAGE_LOWPASS_HZ), PAGE_RMS_DB, PAGE_PEAK_DB)
 
 
+# ---------------------------------------------------------------- decoy portal (#854, D205)
+# decoy_enter: the hero steps into the red-ringed portal. A low, hollow, falling "oo-uh" that closes to a gruff /uh/ and goes rough at the end:
+# darker and lower than anything the hero says, so a player who has just walked into the decoy hears that the way back is not the way on.
+# decoy_return: the hero steps out of the side room through its own portal, a short rising /o/ to /i/, "oh-ee": relief, lighter than the entry.
+# Both in the hero voice set's recipe (render_voice), levels by RMS in the set's spread. The author has not heard them yet (#854).
+DECOY_ENTER_VOICE = Voice(8201, 0.50, (190.0, 82.0), FORMANTS_U, FORMANTS_UH, -18.0, asp_len=0.040, asp_level=0.5, attack=0.060,
+                          tau=0.280, release=0.080, jitter=0.05, rough=0.6, rough_start=0.3, lowpass=1800.0)
+DECOY_RETURN_VOICE = Voice(8301, 0.30, (200.0, 330.0), FORMANTS_O, FORMANTS_I, -18.5, asp_len=0.020, asp_level=0.4, attack=0.020,
+                           tau=0.140, release=0.030, jitter=0.02, lowpass=3000.0)
+
+
+def decoy_enter() -> list[float]:
+    return finish_rms(render_voice(DECOY_ENTER_VOICE), DECOY_ENTER_VOICE.rms_db)
+
+
+def decoy_return() -> list[float]:
+    return finish_rms(render_voice(DECOY_RETURN_VOICE), DECOY_RETURN_VOICE.rms_db)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -2471,7 +2490,8 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "flying_beetle_notice.wav": flying_beetle_notice, "flying_beetle_windup.wav": flying_beetle_windup,
                "flying_beetle_windup_long.wav": flying_beetle_windup_long, "flying_beetle_dive.wav": flying_beetle_dive,
                "mosquito_scatter.wav": mosquito_scatter, "mosquito_die.wav": mosquito_die,
-               "platform_crack.wav": platform_crack, "page.wav": page}
+               "platform_crack.wav": platform_crack, "page.wav": page,
+               "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return}
 
 
 def generate(out_dir: Path) -> list[Path]:

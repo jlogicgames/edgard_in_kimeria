@@ -591,6 +591,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (TUTORIAL_LEVEL.equals(LEVEL_NAMES.get(currentLevelIndex))) tutorialOutroShown = false;
         coinsCollected = levelStartCoins;
         pauseMenu.selected = 0; // so the next pause does not open on Restart Level
+        if (savedProgress != null) savedProgress.clearSideTrip(); // the level starts over outside every side room (D205)
+        continueSide = "";
         player = new Player(assets, this, 0, 0);
         startLoadingLevel();
     }
@@ -632,7 +634,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         int saved = savedProgress.taleMask(); // exactly what the save knew: spreads told after the last save are not carried over
         taleMask = (saved & ~TaleSpreads.PAGES_MASK) | chapterBits(); // a chapter told is read off its flag, which is written at once (D200)
         pagesRead = savedProgress.pagesRead();
+        String side = savedProgress.sideTrip(); // D205: the save left off in a side room, so the level opens beside its decoy
         startGame(new StartData(savedProgress.nextLevelIndex(), 0, false));
+        continueSide = side;
         artifacts.restorePages(TaleSpreads.pagesOf(saved)); // the pages of the levels already done, secured (startGame emptied the inventory)
     }
 
@@ -777,6 +781,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /** Builds the player and level from {@code data}, behind the loading screen. */
     private void startGame(StartData data) {
+        continueSide = ""; // only a Continue (below) opens a level in a side trip's long room (D205)
         artifacts.clear();
         rangedStock.reset();
         currentLevelIndex = Math.floorMod(data.levelIndex(), LEVEL_NAMES.size());
@@ -832,6 +837,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         roomStartCoins = coinsCollected;
         Rectangle visible = new Rectangle();
         level = new Level(assets, this, player, LEVEL_NAMES.get(currentLevelIndex), () -> visibleWorldRect(visible), rangedStock);
+        if (!continueSide.isEmpty()) level.startAtDecoy(continueSide, player); // false when the map lost that side room: the level simply starts at its first room
+        continueSide = "";
+        if (savedProgress != null) savedProgress.clearSideTrip(); // the hero is in the long room now; a mark left over would send a later Continue there again
         // Spawning starts the respawn pan; a new level must instead open on its hero immediately.
         cameraTarget.set(player.roomCameraTarget());
         cameraPanning = false;
@@ -884,6 +892,16 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
     }
 
+    /** The side room of a Continue that landed in one, until the level that opens takes it (D205). */
+    private String continueSide = "";
+    /** The long room's coin start and the coins at the side room's door while the hero is in a side room (D205): a retry there restores the side room's own, the return keeps what it won. */
+    private int tripLongStartCoins, tripSideEntryCoins;
+
+    @Override public void sideTripChanged(String side) {
+        if (savedProgress == null) return;
+        if (side.isEmpty()) savedProgress.clearSideTrip(); else savedProgress.setSideTrip(currentLevelIndex, side);
+    }
+
     private void enterNextRoom() {
         flights.clear();
         if (level.healerAhead()) {
@@ -894,7 +912,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             openHealer(false, level.beginPreBossHealerMeeting());
             return;
         }
-        roomStartCoins = coinsCollected;
+        if (level.decoyLeaving()) { // into a side room: its retries restore the coins held at its door
+            tripLongStartCoins = roomStartCoins;
+            tripSideEntryCoins = coinsCollected;
+            roomStartCoins = coinsCollected;
+        } else if (level.inSideRoom()) { // back out: what the side room won is kept, and the long room's own retry start moves with it
+            roomStartCoins = tripLongStartCoins + (coinsCollected - tripSideEntryCoins);
+        } else roomStartCoins = coinsCollected;
         timeScale = 1f;
         player = new Player(assets, this, 0, 0);
         level.enterNextRoom(player);
@@ -1234,7 +1258,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 level.update(dt * timeScale);
                 flights.update(dt); // real time, not the assist's time scale; a paused game never reaches this line
                 if (gameStarted) advanceCameraPan(dt);
-                if (gameStarted && !roomResetPending && level.atRoomExit()) {
+                if (gameStarted && !roomResetPending && level.atDoor()) {
                     player.resetJumpInput();
                     level.clearCameraEffects();
                     level.beginLeaving();

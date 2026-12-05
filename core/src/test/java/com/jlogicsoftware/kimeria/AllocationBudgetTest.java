@@ -253,6 +253,10 @@ class AllocationBudgetTest {
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-11-22, #553, D123; 3.2 to 3.5 while each change still created its own {@code RippleEffect}, which {@code RoomRippleFx} now reuses): the ripple of a room change, a leave and an enter every 60 frames, its rings, motes and screen ripple, update and render every frame. */
     static final double ROOM_CHANGE_CEILING = 8;
     private static final int PORTAL_ROOM = 6;
+    /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-05, #854, D205; the same 8 B ceiling as the portal): the decoy portal's red halo (up to 96 dots) and sparks (up to 96), update and render every frame, in the decoy fixture's long room. */
+    static final double DECOY_PORTAL_CEILING = 8;
+    /** Measured 0.6, 0.5 and 0.6 B/frame in 3 runs (2026-12-05, #854, D205; the room change's 0.5 is the baseline, the same 8 B ceiling): the side trip's per-frame cost, a red leave at the decoy every 60 frames with the red entry ripple 30 frames later, the whole room and both portals drawn each frame; the room switch itself is a load-time event, not measured. */
+    static final double SIDE_TRIP_CEILING = 8;
 
     /** Measured 0.0 B/frame in 3 runs (#303: the projection copy is a held {@code Matrix4}; before: 96.0 from {@code getProjectionMatrix().cpy()}, step 4: 160.0 with two {@code Color} copies). */
     static final double BOSS_HUD_CEILING = 8;
@@ -2030,6 +2034,40 @@ class AllocationBudgetTest {
         });
         assertTrue(level.portal().placed() && peak[0] > 0 && peak[1] > 0, "the portal must be live in this scenario");
         assertWithinBudget("forest-1 bramble room with its portal", PORTAL_CEILING, bytes);
+    }
+
+    /** The decoy portal (D205, #854): its halo and sparks spawn, update and draw every frame, placed on the fixture map's own decoy by the real {@code Level}; the real exit's portal beside it is violet and has none. */
+    @Test void decoyPortalHaloThroughTheRealLevel() {
+        Level level = harness.roomOf("decoy-test", 0);
+        Rectangle view = new Rectangle(level.currentRoomBounds());
+        int[] peak = new int[2];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            level.updateRoomChange(STEP); level.render(batch, view);
+            peak[0] = Math.max(peak[0], level.decoyPortal().halo().count());
+            peak[1] = Math.max(peak[1], level.decoyPortal().sparks().count());
+        });
+        assertTrue(level.decoyPortal().decoy() && peak[0] > 0 && peak[1] > 0, "the halo must be live in this scenario");
+        assertEquals(0, level.portal().halo().count(), "and the real exit has none");
+        assertWithinBudget("decoy fixture room with its red halo", DECOY_PORTAL_CEILING, bytes);
+    }
+
+    /** The side trip (D205, #854) through the real {@code Level}: every 60 frames the hero leaves through the decoy (the red ripple and its sound call), 30 frames later the red entry ripple plays; the halo and the room are drawn each frame. */
+    @Test void sideTripEffectsThroughTheRealLevel() {
+        Level level = harness.roomOf("decoy-test", 0);
+        Rectangle view = new Rectangle(level.currentRoomBounds());
+        Rectangle decoy = level.roomLayout.decoyIn(0).rect();
+        level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+        int[] peak = new int[2];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (i % BURST_CYCLE_FRAMES == 0) { level.cancelLeaving(); level.beginLeaving(); }
+            if (i % BURST_CYCLE_FRAMES == BURST_CYCLE_FRAMES / 2) level.roomRipple().enter(100, 200, true);
+            level.updateRoomChange(STEP); level.render(batch, view);
+            peak[0] = Math.max(peak[0], level.roomRipple().ringCount());
+            peak[1] = Math.max(peak[1], level.roomRipple().motes().count());
+        });
+        assertTrue(level.decoyLeaving() && level.roomRipple().red(), "the red leave must be the one measured");
+        assertTrue(peak[0] > 0 && peak[1] > 0, "the ripple must act in this scenario");
+        assertWithinBudget("side trip ripple and decoy halo", SIDE_TRIP_CEILING, bytes);
     }
 
     /** The room change (#553) through the real {@code Level}: every 60 frames the hero leaves, 30 frames later the next room's ripple plays (the room switch itself is a load-time event, not measured); the portal and the whole room are drawn each frame. The two {@code RippleEffect}s a change creates are an event cost and are counted. */

@@ -48,6 +48,7 @@ public final class SavedProgress {
             throw new IllegalArgumentException("Invalid next level");
         }
         if (preferences != null) {
+            preferences.remove(Settings.KEY_SIDE_TRIP); // a new level begins outside every side room (D205)
             preferences.putInteger(Settings.KEY_NEXT_LEVEL, nextLevelIndex);
             preferences.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
             preferences.flush();
@@ -103,10 +104,41 @@ public final class SavedProgress {
         }
     }
 
+    /** Marks that the hero is in the side room {@code side} of level {@code levelIndex} (D205); written at once. */
+    public void setSideTrip(int levelIndex, String side) {
+        if (preferences == null) return;
+        preferences.putString(Settings.KEY_SIDE_TRIP, levelIndex + ":" + side);
+        preferences.flush();
+    }
+
+    /** The hero is no longer in a side room (D205). */
+    public void clearSideTrip() {
+        if (preferences == null || !preferences.contains(Settings.KEY_SIDE_TRIP)) return;
+        preferences.remove(Settings.KEY_SIDE_TRIP);
+        preferences.flush();
+    }
+
+    /**
+     * The side room the saved run left off in, for the saved next level, or the empty string: an absent, malformed or other-level value is none, so an older save and a stale
+     * mark both simply continue at the level's start (D205).
+     */
+    public String sideTrip() {
+        if (preferences == null || !exists() || !preferences.contains(Settings.KEY_SIDE_TRIP)) return "";
+        try {
+            String value = preferences.getString(Settings.KEY_SIDE_TRIP);
+            int colon = value.indexOf(':');
+            if (colon <= 0 || colon == value.length() - 1) return "";
+            return Integer.parseInt(value.substring(0, colon)) == nextLevel ? value.substring(colon + 1) : "";
+        } catch (ClassCastException | NumberFormatException ignored) {
+            return "";
+        }
+    }
+
     /** New Game removes the old run; no new save exists until a level is completed. */
     public void clear() {
         if (preferences != null) {
             preferences.remove(Settings.KEY_NEXT_LEVEL);
+            preferences.remove(Settings.KEY_SIDE_TRIP);
             preferences.remove(Settings.KEY_LEVEL_ORDER);
             preferences.remove(Settings.KEY_FIRST_DEATH_TOLD);
             preferences.remove(Settings.KEY_TALE_UNLOCKED);

@@ -61,6 +61,7 @@ by a two-column table. Keys, in this order:
 | Overload reason | when over a cap | why more than two introductions, or fewer than 1.5 s per beat (D105), and the issue that resolves it |
 | Status | no | the D72 audit verdict and follow-up |
 | Decisions | no | the D-numbers the room implements |
+| Side of | no | **Approved in outline by the author, 2026-12-05 ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), [#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)).** `<long room id>`: this room is the one-screen side room that the `DecoyPortal` of that long room leads to; it is not in the linear room list. It exempts this card, and only this card, from D72 and D105 (below). The long room keeps both |
 
 Lesson rooms (`Role` = `lesson`) follow D33-D40 and D48 (one lesson element, plus at most one trap) instead of the
 two-introduction cap and the density of D105. Outside `forest-0` a lesson room holds no lethal element (a `hazard` or
@@ -68,6 +69,18 @@ two-introduction cap and the density of D105. Outside `forest-0` a lesson room h
 combination with nothing at stake (D84). `boss` rooms are outside the density too (D19 measures them apart), only when
 they hold the boss; `rest` and `reward` rooms, the calm beat after danger (#352), are exempt from its minimum only
 with nothing lethal in them, at most one per level.
+
+**Side rooms ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)).**
+A card with `Side of` is the side room of a decoy portal ([TRAPS.md](TRAPS.md#decoy-portal-decoyportal)), kept out of the linear list. The key is a
+per-room property that `RoomCardsTest` honours, never a loosened threshold. For such a card `RoomCardsTest` stops asking for `Introduces`, `Develops` or
+`Combines` (D72: they may be `-`, and the two-introduction cap does not apply) and for `Beats`, `Beat time`, `First meeting` and the pace bounds (D105: no minimum of
+beats or distinct elements, no 1.5 s or 4.0 s per beat, no first-meeting pocket). What the exemption carries: D72 and D105 keep an early room new and busy and
+pace a learner; a late gauntlet of known monsters carries neither (the author, 2026-12-05). What stays checked: the room has a card, every required field
+(`Level`, `Role`, `Purpose`, `Retry cost` and `Mastered route`, the measured escape, not a time budget: D173), every element id known, every Tiled type in the registry, and an
+element met here for the first time is still announced by the card; the card and the map agree on which rooms are side rooms (a card with `Side of` is the room a
+`DecoyPortal` leads to, `Side of` names the long room that holds it, and that room has a card); a side room never carries `Role` `lesson` or `boss`; the check is
+`RoomCardsTest.aSideRoomCardIsExemptFromNoveltyAndDensityAndNothingElse` and its two siblings, on synthetic cards, since no shipped room is a side room yet. D105 keeps binding the long rooms (the decoy is a `Rooms`-layer marker, so it is no
+element of the long room and adds no beat).
 
 ## Element registry
 
@@ -126,10 +139,11 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | ingredient | `Collectable:Bat`, `Collectable:Mushroom` | collects a healer ingredient | pickup |
 | lore-page | `Collectable:Page` | walks a short ledge chain to a rolled page that opens a spread of The tale so far | pickup |
 | branch-climb | `Geometry:branch` (skill) | climbs a tree by jumping up through one-way branches (`Collisions:Platform` with `skin=branch`, D80) | skill |
+| decoy-portal | `DecoyPortal` | sees a violet portal ringed in red beside the real exit, and walks on past it, or takes it knowing it leads to a side room that is hard to leave and has a prize; it is a choice, never on the required route, so it adds no beat. Added with [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123); its first shipped room is [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855) | harmless |
 
 Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:flowers` (D202), `Decor:flower-one`, `Decor:flower-tall`, `Decor:flower-two` (D202), `Decor:lookalike`, `Decor:trunk`, `Decor:trunk-knot`, `Decor:snag` (D122), `Decor:crown-droop`, `Decor:crown-broad`, `Decor:crown-round`, `Decor:crown-droop-fine`, `Decor:crown-broad-fine`, `Decor:crown-round-fine` (D162), `HangingVine`, `Torch`
 (decorative), `Checkpoint`, `Player`, `Deadline`, `Collisions:Wall` (solid room walls, never grabbed since D121), `Collisions:Platform`
-(one-way platforms), plain `Collisions`, the `Rooms` markers and `Hints` (a `Hint`'s `coach` property, D139, arms a step of the touch tutorial; it is not an element and needs no registry row).
+(one-way platforms), plain `Collisions`, the `Rooms` markers (`Room`, `RoomStart`, `RoomExit` and, with D205, `SideRoom` and `DecoyStart`) and `Hints` (a `Hint`'s `coach` property, D139, arms a step of the touch tutorial; it is not an element and needs no registry row).
 The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire` on `forest-1-route`, [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)) names a healer piece that opens on entering the room (one line, paused, once per New Game; [HEALER.md](HEALER.md#short-tales-the-card-773-approved-by-the-author-2026-12-04-built)); it is not an element, adds no beat and needs no registry row. The cards keep it out of Beats and Beat time: the piece is paused time, not play time.
 
 ## forest-0 (tutorial, play order 1)

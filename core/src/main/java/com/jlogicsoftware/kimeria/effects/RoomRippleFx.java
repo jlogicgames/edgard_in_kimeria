@@ -37,6 +37,8 @@ public final class RoomRippleFx {
     private static final float MOTE_SIZE = 2, MOTE_REACH = 24, LEAVE_LIFE_MIN = .22f, LEAVE_LIFE_MAX = .36f, ENTER_LIFE_MIN = .3f, ENTER_LIFE_MAX = .5f;
     private static final float LEAVE_FROM = 1.6f, ENTER_TO = 1.4f, SWEEP = .3f;
     private static final float[] MOTE_COLOR = {.776f, .518f, 1f, .925f, .784f, 1f, 1f, 1f, 1f};
+    /** The decoy's red ripple (D205): the ring intensity of the halo's crimson, and its motes (bright, pale, near white of the crimson ramp). */
+    private static final float[] RED_RING_COLOR = {3.23f, .72f, .80f}, RED_MOTE_COLOR = {.95f, .20f, .22f, 1f, .42f, .38f, 1f, .78f, .70f};
     private static final int STRIDE = 3, GREEN = 1, BLUE = 2, COLOURS = 3;
 
     private final RingPool rings = new RingPool(RING_CAPACITY, RING_COLOR);
@@ -50,8 +52,12 @@ public final class RoomRippleFx {
     /** An entering ripple was asked for and the hero is not drawn yet: where, how long ago, and whether the ripple has started. */
     private float arriveX, arriveY, arriveClock;
     private boolean arriving, started;
+    /** The decoy's red look for the ripple being played or asked for (D205): rings and motes in the halo's crimson. */
+    private boolean red, arriveRed;
 
     public KimeriaParticleSystem motes() { return motes; }
+    /** True when the ripple last begun is the decoy's red one (D205). */
+    public boolean red() { return red; }
     public int ringCount() { return rings.count(); }
 
     /** The screen distortion of the live ripple, or null; {@code KimeriaGame} applies it through {@code screen_effects.frag}. */
@@ -61,21 +67,31 @@ public final class RoomRippleFx {
     public boolean heroUnseen() { return arriving; }
 
     /** The hero vanishes at ({@code px}, {@code py}), his centre: rings spread and motes are pulled in. */
-    public void leave(float px, float py) {
+    public void leave(float px, float py) { leave(px, py, false); }
+
+    /** As {@link #leave(float, float)}; {@code red} gives it the decoy's crimson rings and motes (D205). */
+    public void leave(float px, float py, boolean red) {
         arriving = false;
-        begin(px, py, true);
+        begin(px, py, true, red);
     }
 
     /** The hero appears at ({@code px}, {@code py}) in the new room: after {@link #ENTER_DELAY_SECONDS} rings spread and motes fly out. */
-    public void enter(float px, float py) {
+    public void enter(float px, float py) { enter(px, py, false); }
+
+    /** As {@link #enter(float, float)}; {@code red} gives it the decoy's crimson (D205): the arrival in a side room. */
+    public void enter(float px, float py, boolean red) {
+        arriveRed = red;
         arriveX = px; arriveY = py;
         arriveClock = 0;
         arriving = true;
         started = false;
     }
 
-    private void begin(float px, float py, boolean inward) {
+    private void begin(float px, float py, boolean inward, boolean tinted) {
         x = px; y = py;
+        red = tinted;
+        rings.setColor(tinted ? RED_RING_COLOR : RING_COLOR);
+        float[] colours = tinted ? RED_MOTE_COLOR : MOTE_COLOR;
         distortion.restart(px, py);
         distorting = true;
         for (int k = 0; k < RINGS; k++) wait[k] = k * RING_STAGGER;
@@ -85,7 +101,7 @@ public final class RoomRippleFx {
                 : ENTER_LIFE_MIN + motes.random().nextFloat() * (ENTER_LIFE_MAX - ENTER_LIFE_MIN);
             int c = motes.random().nextInt(COLOURS) * STRIDE;
             motes.spawnOrbit(px, py, MOTE_REACH, MOTE_REACH, turn, inward ? SWEEP : -SWEEP, inward ? LEAVE_FROM : 0, inward ? 0 : ENTER_TO, life, MOTE_SIZE,
-                MOTE_COLOR[c], MOTE_COLOR[c + GREEN], MOTE_COLOR[c + BLUE]);
+                colours[c], colours[c + GREEN], colours[c + BLUE]);
         }
     }
 
@@ -93,7 +109,7 @@ public final class RoomRippleFx {
         arriveClock += dt;
         if (!started && arriveClock >= ENTER_DELAY_SECONDS) {
             started = true;
-            begin(arriveX, arriveY, false);
+            begin(arriveX, arriveY, false, arriveRed);
         }
         if (arriveClock >= ENTER_DELAY_SECONDS + REVEAL_SECONDS) arriving = false;
     }
@@ -127,5 +143,6 @@ public final class RoomRippleFx {
         queued = false;
         distorting = false;
         arriving = false;
+        red = arriveRed = false;
     }
 }
