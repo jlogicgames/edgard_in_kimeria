@@ -26,7 +26,8 @@
         "HEALER_FIGHT",
         "HEALER_RETRY_GO_BACK",
         "HEALER_RETRY_FIGHT_ON",
-        "HEALER_HINT"
+        "HEALER_HINT",
+        "HEALER_HINT_BACK"
       ]
     },
     "hint": {
@@ -733,6 +734,38 @@
           "фей",
           "фею",
           "фее"
+        ]
+      }
+    },
+    {
+      "concept": "trap",
+      "caseSensitive": [
+        "de"
+      ],
+      "forms": {
+        "en": "trap",
+        "uk": "пастка",
+        "pl": "pułapka",
+        "de": "Falle",
+        "be": "пастка"
+      },
+      "stems": {
+        "en": [
+          "trap"
+        ],
+        "uk": [
+          "пастк",
+          "пасток"
+        ],
+        "pl": [
+          "pułap"
+        ],
+        "de": [
+          "Falle"
+        ],
+        "be": [
+          "пастк",
+          "пастак"
         ]
       }
     },

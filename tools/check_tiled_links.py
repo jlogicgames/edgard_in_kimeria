@@ -924,8 +924,9 @@ def check_ladder_clearance(spawn):
 FALLING_ZONE = ('zoneX', 'zoneY', 'zoneWidth', 'zoneHeight')
 FALLING_JAVA = ROOT / 'core' / 'src' / 'main' / 'java' / 'com' / 'jlogicsoftware' / 'kimeria' / 'entity' / 'objects' / 'FallingStone.java'
 GRAVITY, MIN_FLIGHT = 900.0, 0.3  # FallingTrap.GRAVITY / MIN_FLIGHT_SECONDS
-LIP_TOP = 'lipTop'  # FallingTrapLayout.LIP_TOP (#360): the world y of the stone lip's top edge
-FALLING_PROPERTIES = (*FALLING_ZONE, 'skin', LIP_TOP)  # FallingTrapLayout.PROPERTIES: any other key fails (a misspelling)
+LIP_TOP = 'lipTop'  # FallingTrapLayout.LIP_TOP: removed (#792), the stone's y is where its lip hangs; a map carrying it fails
+MAX_START_ABOVE_LIP = 8.0  # FallingTrapLayout.MAX_START_ABOVE_LIP (#792): the off-screen band of a room 8 px taller than the view
+FALLING_PROPERTIES = (*FALLING_ZONE, 'skin')  # FallingTrapLayout.PROPERTIES: any other key fails (a misspelling)
 GAME_JAVA = ROOT / 'core' / 'src' / 'main' / 'java' / 'com' / 'jlogicsoftware' / 'kimeria' / 'KimeriaGame.java'
 
 
@@ -976,6 +977,11 @@ def under_tiles(top, body, root):
 def floor_camera_top(room, view):
     """FallingTrapLayout.floorCameraTop: the camera's top edge while the hero stands on the floor of the room."""
     return room[1] + (room[3] - view) / 2 if room[3] <= view else room[1] + room[3] - view
+
+
+def stone_lip_top(body, room):
+    """FallingTrapLayout: the lip's top is the stone's y, lowered to the camera's top edge when it starts in the off-screen band."""
+    return max(body[1], floor_camera_top(room, view_height()))
 
 
 def falling_stone_skins():
@@ -1167,6 +1173,8 @@ def check_falling_traps(root, groups):
     for o in traps:
         label = f"{kind(o)} {describe(o)}"
         stone = kind(o) == 'FallingStone'
+        if any(p.get('name') == LIP_TOP for p in o.findall('properties/property')):
+            errors.append(f"{label}: {LIP_TOP} was removed (#792): the stone's y is where its lip hangs"); continue
         unknown = sorted(p.get('name') for p in o.findall('properties/property') if p.get('name') not in FALLING_PROPERTIES)
         if unknown:
             errors.append(f"{label}: unknown propert{'y' if len(unknown) == 1 else 'ies'} {', '.join(unknown)} "
@@ -1217,31 +1225,15 @@ def check_falling_traps(root, groups):
         if _overlap(hero, zone) and _x_overlap(hero, body):
             errors.append(f"{label}: the room entrance starts the hero inside the zone and the lethal column")
         if stone:
+            # The stone leaves from where its trap is drawn (#792): its y is the lip's top (FallingTrapLayout.validate).
             under = any(_num(c, 'y') + _num(c, 'height') == body[1] and _x_overlap(_rect(c), body) and kind(c) != 'Platform'
                         for c in same_room)
-            if body[1] != room[1] and not under:
-                errors.append(f"{label}: a stone must start at the room top or directly under a solid block, or it pops into view in mid-air")
-        raw_lip = prop(o, LIP_TOP).strip()
-        if raw_lip and not stone:
-            errors.append(f"{label}: {LIP_TOP} applies to a FallingStone only")
-        elif raw_lip:
-            try:
-                lip = float(raw_lip)
-            except ValueError:
-                errors.append(f"{label}: property {LIP_TOP} '{raw_lip}' is not a number"); continue
-            visible = floor_camera_top(room, view_height())
-            if not math.isfinite(lip):
-                errors.append(f"{label}: property {LIP_TOP} '{raw_lip}' is not a finite number")
-            elif lip < visible:
-                errors.append(f"{label}: {LIP_TOP} {lip:g} is above the camera's top edge (y {visible:g}) while the hero stands on the floor: the cue would be off screen")
-            elif lip < body[1]:
-                errors.append(f"{label}: {LIP_TOP} {lip:g} is above the stone's start (y {body[1]:g})")
-            elif lip + stone_lip_height() > landing:
-                errors.append(f"{label}: {LIP_TOP} {lip:g} puts the lip below the floor it lands on (y {landing:g})")
-            elif lip != max(body[1], visible) and not under_tiles(lip, body, root) and not any(
-                    _num(c, 'y') + _num(c, 'height') == lip and _x_overlap(_rect(c), body) and kind(c) != 'Platform' for c in same_room):
-                errors.append(f"{label}: {LIP_TOP} {lip:g} floats in the column: put it on the default line (y {max(body[1], visible):g}) "
-                              f"or directly under a solid block or a drawn tile row over the stone")
+            if body[1] != room[1] and not under and not under_tiles(body[1], body, root):
+                errors.append(f"{label}: a stone must start at the room top, directly under a solid block or under a drawn tile row, or it pops into view in mid-air")
+            elif stone_lip_top(body, room) - body[1] > MAX_START_ABOVE_LIP:
+                errors.append(f"{label}: starts {stone_lip_top(body, room) - body[1]:g} px above its lip (y {stone_lip_top(body, room):g}): the stone would fall out of view, not from its lip; start it at the lip")
+            elif stone_lip_top(body, room) + stone_lip_height() > landing:
+                errors.append(f"{label}: the lip (y {stone_lip_top(body, room):g}) reaches below the floor it lands on (y {landing:g})")
     return errors
 
 

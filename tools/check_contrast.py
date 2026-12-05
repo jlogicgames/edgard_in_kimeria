@@ -189,8 +189,8 @@ TOP_LIFT = {'Escalator': java_int(ESCALATOR_JAVA, 'SURFACE_ROW')}
 
 # key -> (tier, sheet, frame (x, y, w, h), frame count to check, anchor, glow levels). Anchor 'floor': the frame's
 # bottom on the object's bottom edge; 'top': the frame's top on the object's top edge (world Y grows downward); 'view': as
-# 'top', but at the object's `lipTop` property if set, else no higher than the camera's top edge while the hero stands on the floor
-# (FallingStone's lip, #360: FallingTrapLayout.floorCameraTop).
+# 'top', but no higher than the camera's top edge while the hero stands on the floor (FallingStone's lip, #360, #792: the stone's own y,
+# FallingTrapLayout.floorCameraTop).
 SPRITES = {
     'Decor:bush': ('decor', 'objects/decor-bush.png', (0, 0, 32, 24), 4, 'floor', FULL),  # brush frames are seen too (D64)
     'Decor:lookalike': ('decor', 'objects/decor-lookalike.png', (0, 0, 24, 16), 1, 'floor', FULL),
@@ -232,7 +232,7 @@ SPRITES = {
     'LanceRoot:tip': ('active', 'objects/trap-lance-shaft.png', (16, 0, 8, 8), 2, 'top', FULL),
     # #561 (D128): every frame of the leg-hold (open, rattle1, rattle2, snap, shut, rearm), bottom on the object's bottom edge.
     'LegHold': ('active', 'objects/trap-leghold.png', (0, 0, 32, 16), 6, 'floor', FULL),
-    # D128: the leg-hold's cue on its own: each bone tooth tip with the litter's top row under it (rows 6-11 of columns 9-11 and 20-22) in the rest frame, placed at the object's top + 6.
+    # D128, D197: the leg-hold's cue on its own: each bone tooth tip with the top row of its jaw arc under it (rows 6-11 of columns 9-11 and 20-22) in the rest frame, placed at the object's top + 6.
     'LegHold:tip': ('active', 'objects/trap-leghold.png', (9, 6, 3, 6), 1, 'top', FULL),
     'LegHold:tip2': ('active', 'objects/trap-leghold.png', (20, 6, 3, 6), 1, 'top', FULL),
     'HangingHive:fallen': ('active', 'objects/trap-hive.png', (144, 0, 24, 32), 1, 'top', FULL),
@@ -818,7 +818,7 @@ FISSURE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/Emb
 
 
 LEGHOLD_FRAME = (32, 16)         # LegHold.WIDTH, LegHold.HEIGHT: the sprite's frame, drawn at the object
-LEGHOLD_TIP_BOX = (3, 6)         # width and height of the crop of one bone tooth tip with the litter's top row under it
+LEGHOLD_TIP_BOX = (3, 6)         # width and height of the crop of one bone tooth tip with the top row of its jaw arc under it
 LEGHOLD_TIPS = (('LegHold:tip', 9, 6), ('LegHold:tip2', 20, 6))   # key, column and row of each tip's crop in the frame
 
 
@@ -1180,13 +1180,7 @@ def floor_camera_top(root, x, y):
 
 
 def lip_top(root, x, y):
-    """Where FallingTrapLayout puts a stone's lip: its `lipTop` property (absolute world px), else its top lowered on screen."""
-    for group in root.findall('objectgroup'):
-        for obj in group.findall('object'):
-            if obj.get('type') == 'FallingStone' and float(obj.get('x')) == x:
-                for prop in obj.findall('properties/property'):
-                    if prop.get('name') == 'lipTop':
-                        return float(prop.get('value'))
+    """Where FallingTrapLayout puts a stone's lip (#792): the stone's own y, lowered to the camera's top edge when it starts above it."""
     return max(y, floor_camera_top(root, x, y))
 
 

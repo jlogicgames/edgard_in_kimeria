@@ -6,8 +6,8 @@
  </objectgroup>
  <objectgroup name="SpawnPoints">
   <object id="1" type="Player" x="32" y="272" width="48" height="48"/>
-  <object id="10" name="FallingStone" type="FallingStone" x="400" y="0" width="16" height="16">
-   <properties><property name="zoneX" value="352"/><property name="zoneY" value="16"/><property name="zoneWidth" value="64"/><property name="zoneHeight" value="304"/><property name="lipTop" value="200"/></properties>
+  <object id="10" name="FallingStone" type="FallingStone" x="400" y="200" width="16" height="16">
+   <properties><property name="zoneX" value="352"/><property name="zoneY" value="16"/><property name="zoneWidth" value="64"/><property name="zoneHeight" value="304"/></properties>
   </object>
   <object id="9" name="Deadline" type="Deadline" x="-1000" y="368" width="2640" height="16"/>
  </objectgroup>

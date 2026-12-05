@@ -132,13 +132,16 @@ class RoomCeilingTest {
         highestPointReached(roomOf("forest-0", 3), false, 60 * 20, 112);
     }
 
-    /** D48: the platform room's falling stone starts flush with the room top, inside the room and under the D38 slab. */
+    private static final float PLATFORM_STONE_OFFSET = 112;
+
+    /** D48, #792: the platform room's falling stone starts where its lip hangs (y 128, under the soil block), inside the room and below the D38 slab. */
     @Test void theFallingStoneOfThePlatformRoomStartsInsideTheRoomUnderTheSlab() {
         Level level = roomOf("forest-0", 3);
         Rectangle room = level.currentRoomBounds();
         var stone = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::cast).findFirst().orElseThrow();
-        assertEquals(room.y, stone.bodyBounds().y, 0.01f, "flush with the room top");
+        assertEquals(room.y + PLATFORM_STONE_OFFSET, stone.bodyBounds().y, 0.01f, "at its lip's top, 112 px under the room top (#792, raised a tile)");
+        assertEquals(stone.lipBounds().y, stone.bodyBounds().y, 0.01f, "the stone leaves from where its lip is drawn (#792)");
         assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.getY() + b.getHeight() == room.y
             && b.getX() <= stone.bodyBounds().x && b.getX() + b.getWidth() >= stone.bodyBounds().x + stone.bodyBounds().width), "the slab lies over it");
         assertTrue(stone.bodyBounds().x >= room.x && stone.bodyBounds().x + stone.bodyBounds().width <= room.x + room.width);
@@ -146,12 +149,12 @@ class RoomCeilingTest {
 
     /**
      * #360 (D71): the stone's lip must be on screen while the hero stands on the floor. Rooms are 8 px taller than the view and the
-     * camera then shows the bottom of the room: forest-0 hangs it at y 128, a third of the view down (#550, under a soil block under the canopy), forest-canopy hangs it under the dirt block over
-     * the stone with {@code lipTop} 48, forest-roost (#330, D146) under a deeper one at 96, where no cloud lies behind it. Checked against the hero's own camera target,
+     * camera then shows the bottom of the room: forest-0 hangs it at y 112, under a soil block under the canopy (#550; raised a tile, 2026-12-05), forest-canopy hangs it under the dirt block over
+     * the stone with its lip at y 48, forest-roost (#330, D146) under a deeper one at 96, where no cloud lies behind it. Checked against the hero's own camera target,
      * standing on the floor, in every room with a stone here.
      */
     @Test void theStoneLipIsInsideTheCameraViewWhileTheHeroStandsOnTheFloor() {
-        String[][] rooms = {{"forest-0", "3", "128"}, {"forest-2", "4", "96"}, {"forest-2", "7", "48"}};
+        String[][] rooms = {{"forest-0", "3", "112"}, {"forest-2", "4", "96"}, {"forest-2", "7", "48"}};
         for (String[] r : rooms) {
             Level level = roomOf(r[0], Integer.parseInt(r[1]));
             var stone = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::isInstance)
@@ -165,7 +168,7 @@ class RoomCeilingTest {
             Rectangle lip = stone.lipBounds();
             String where = r[0] + " lip " + lip + " view " + view;
             assertEquals(Float.parseFloat(r[2]), lip.y, 0.01f, where + ": the lip's top");
-            assertEquals(0, stone.bodyBounds().y, 0.01f, where + ": the stone still starts at the room top (timing unchanged)");
+            assertEquals(lip.y, stone.bodyBounds().y, 0.01f, where + ": the stone starts at its lip's top (#792)");
             assertTrue(lip.y >= view.y && lip.y + lip.height <= view.y + view.height, where + ": vertically on screen");
             assertTrue(lip.x >= view.x && lip.x + lip.width <= view.x + view.width, where + ": horizontally on screen");
             assertEquals(com.jlogicsoftware.kimeria.entity.objects.FallingStone.LIP_LOOSE, stone.lipFrame(), where);

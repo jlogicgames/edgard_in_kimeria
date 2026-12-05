@@ -14,13 +14,15 @@ import com.jlogicsoftware.kimeria.tiled.TiledObject;
  * tools/check_tiled_links.py mirrors these rules for maps.
  */
 final class FallingTrapLayout {
-    /** A validated trap: where it hangs, its trigger zone, the y its bottom lands on; a stone also the top of its lip (#360). */
+    /** A validated trap: where it hangs, its trigger zone, the y its bottom lands on; a stone also the top of its lip (#360, #792). */
     record Spec(Rectangle body, Rectangle zone, float landing, boolean stone, FallingStone.Skin skin, float lipTop) { }
 
-    /** Optional stone property (#360): the world y of the lip's top edge (absolute px, Y grows downward). */
+    /** Removed stone property (#360, #792): the stone's own y is where its lip hangs; a map that still carries it fails the load. */
     static final String LIP_TOP = "lipTop";
+    /** The most a stone may start above its lip (#792): the off-screen band of a room 8 px taller than the view; beyond it the stone would not leave from the lip. */
+    static final float MAX_START_ABOVE_LIP = 8f;
     /** Every property a falling trap reads; any other key (a misspelling such as {@code liptop}) fails the load. */
-    static final java.util.Set<String> PROPERTIES = java.util.Set.of("zoneX", "zoneY", "zoneWidth", "zoneHeight", "skin", LIP_TOP);
+    static final java.util.Set<String> PROPERTIES = java.util.Set.of("zoneX", "zoneY", "zoneWidth", "zoneHeight", "skin");
 
     /**
      * The camera's top edge while the hero stands on the floor of {@code room}: {@code Player.cameraTarget} clamps it to the room's
@@ -85,6 +87,7 @@ final class FallingTrapLayout {
     /** @param viewHeight the camera's height in world px (the stone's lip must be on screen while the hero stands on the floor) */
     static Spec validate(TiledObject o, RoomLayout layout, int roomIndex, TiledMapData map, float viewHeight) {
         boolean stone = "FallingStone".equals(o.type);
+        if (o.properties.containsKey(LIP_TOP)) throw bad(o, LIP_TOP + " was removed (#792): the stone's y is where its lip hangs");
         for (String key : o.properties.keySet())
             if (!PROPERTIES.contains(key)) throw bad(o, "unknown property '" + key + "' (a falling trap reads " + new java.util.TreeSet<>(PROPERTIES) + ")");
         RoomLayout.Room roomData = layout.rooms.get(roomIndex);
@@ -132,32 +135,17 @@ final class FallingTrapLayout {
             roomData.entrance().y + FallingTrap.HERO_BODY_OFFSET_Y, FallingTrap.HERO_BODY_WIDTH, FallingTrap.HERO_BODY_HEIGHT);
         if (hero.overlaps(zone) && xOverlap(hero.x, hero.width, body.x, body.width))
             throw bad(o, "the room entrance starts the hero inside the zone and the lethal column");
-        if (stone) {
-            boolean atTop = body.y == room.y;
-            boolean underSolid = false;
-            for (TiledObject c : map.layer("Collisions")) {
-                if (layout.owner(c) != roomIndex || "QuickSand".equals(c.type) || "Platform".equals(c.type)) continue;
-                if (c.y + c.height == body.y && xOverlap(c.x, c.width, body.x, body.width)) underSolid = true;
-            }
-            if (!atTop && !underSolid)
-                throw bad(o, "a stone must start at the room top or directly under a solid block, or it pops into view in mid-air");
-        }
         float lipTop = Float.NaN;
-        if (!stone && o.properties.containsKey(LIP_TOP)) throw bad(o, LIP_TOP + " applies to a FallingStone only");
         if (stone) {
-            float visible = floorCameraTop(room, viewHeight);
-            if (!o.properties.containsKey(LIP_TOP)) lipTop = Math.max(body.y, visible);
-            else {
-                lipTop = number(o, LIP_TOP);
-                if (lipTop < visible)
-                    throw bad(o, LIP_TOP + " " + lipTop + " is above the camera's top edge (y " + visible + ") while the hero stands on the floor: the cue would be off screen");
-                if (lipTop < body.y) throw bad(o, LIP_TOP + " " + lipTop + " is above the stone's start (y " + body.y + ")");
-                if (lipTop + skin.lip().height() > landing) throw bad(o, LIP_TOP + " " + lipTop + " puts the lip below the floor it lands on (y " + landing + ")");
-                // D45's rule for the stone's own start, for its lip: on the default line, or hanging from something solid.
-                if (lipTop != Math.max(body.y, visible) && !underCollision(lipTop, body, layout, roomIndex, map) && !underTiles(lipTop, body, map))
-                    throw bad(o, LIP_TOP + " " + lipTop + " floats in the column: put it on the default line (y " + Math.max(body.y, visible)
-                        + ") or directly under a solid block or a drawn tile row over the stone");
-            }
+            // The stone leaves from where its trap is drawn (#792): its y is the lip's top, so it hangs from the room top (the
+            // off-screen band, the lip then drawn at the camera's top edge), from a solid block or from a drawn tile row over it.
+            if (body.y != room.y && !underCollision(body.y, body, layout, roomIndex, map) && !underTiles(body.y, body, map))
+                throw bad(o, "a stone must start at the room top, directly under a solid block or under a drawn tile row, or it pops into view in mid-air");
+            lipTop = Math.max(body.y, floorCameraTop(room, viewHeight));
+            if (lipTop - body.y > MAX_START_ABOVE_LIP)
+                throw bad(o, "starts " + (lipTop - body.y) + " px above its lip (y " + lipTop + "): the stone would fall out of view, not from its lip; start it at the lip");
+            if (lipTop + skin.lip().height() > landing)
+                throw bad(o, "the lip (y " + lipTop + ", " + skin.lip().height() + " px) reaches below the floor it lands on (y " + landing + ")");
         }
         return new Spec(body, zone, landing, stone, skin, lipTop);
     }

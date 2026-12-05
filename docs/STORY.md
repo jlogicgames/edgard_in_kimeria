@@ -190,7 +190,7 @@ The opening book no longer tells them (D186). Only the healer is the donor here;
 | The spark of fire (second gift) | On entering `forest-1-route` (room 9 of 12) | `HEALER_TALE_FIREGIFT` | "Edgard, the spark that leaps from your hand is my own fire. The sparks you find on the road are the same, but it is not endless. Spend it as you would your last bread." |
 | The silver thread (first gift) | On Edgard's first death of a run | `HEALER_FIRST_DEATH` | "I tied a silver thread about your wrist, Edgard, and I hold the other end. The night swallowed you, so I drew it, and you rise again at the path's edge. Go on." |
 | The silver thread (first gift), if he has not died by the boss | In the first pre-boss meeting, right after Edgard's question (once: it ties the thread, so no first-death line follows) | `HEALER_TALE_THREAD_BOSS` | "Before you go in, Edgard, let me tie a silver thread about your wrist, and I will hold the other end. If the night swallows you, I will draw it, and you will rise again at the path's edge." |
-| The witch's gifts (what the wood holds) | On entering `forest-1-traps` (room 4 of 12) | `HEALER_TALE_WITCH` | "Edgard, you know the wicked witch's gifts by now: thorns that rise, branches that fall, stumps that burst. Her wood is full of them. Keep quick feet. Go on." |
+| The witch's traps (what the wood holds) | On entering `forest-1-traps` (room 4 of 12) | `HEALER_TALE_WITCH` | "Edgard, beware the wicked witch's traps: thorns that rise, branches that fall, stumps that burst. Her wood is full of them. Keep quick feet. Go on." |
 
 The spark is told to a hero who has used it for many rooms, so it speaks of it as his own; the thread keeps its fact (tied about the wrist, the healer holds the other end, he rises
 at the path's edge) and is told by the first death, as D81 settled. The fairy keeps her facts (one of the little lights the night could not put out, she flies to what he reaches for and
@@ -212,7 +212,7 @@ falls, what bursts) stand before the healer's three gifts (thread, spark, fairy)
 - `HEALER_TALE_LIFT`: "Another sets a boat of the air sailing up to the high ledge. What your hand cannot reach, a stone sent
   like a wish can wake." (platform and stone rooms; "Do not be afraid to ask" is gone, nobody can be asked)
 - `HEALER_TALE_WITCH`: "Beware the wicked witch's gifts: thorns that rise, branches, stones and bridges that fall, and stumps
-  that burst. Answer her riddles with quick feet." (all five forest-0 traps; the berry written for the bomb is now the stump)
+  that burst. Answer her riddles with quick feet." (the text of the start tale before D188; the shipped text names her traps, see the table above and #796) (all five forest-0 traps; the berry written for the bomb is now the stump)
 - `EDGARD_TALE_READY`: "Forgive my haste, healer. Am I ready for the road, then?" (Edgard takes back his haste, so the
   donor's test is passed in words too; reworded by #773 to "The kingdom still waits, healer. Am I ready for the road, then?")
 - `HEALER_TALE_BLESSING`: "Take my blessing: walk lightly, look keenly, and trust no path that seems too kind, for the witch
@@ -312,7 +312,7 @@ No new lore: the guardian keeps the road (`HEALER_GREETING`) and the wood breath
 
 **Behaviour.** The spread opens on the exit, after the level save is written and before the next level loads, on the same book as the opening; it is skippable like the opening (Escape, Back, Start, the touch button) and skipping still loads the next level. It is told once per New Game: the flag (`forest-chapter-told`) is written false by a New Game and true the moment the spread opens, so Continue, Restart Level, a death retry and a collection return never repeat it, and a save from before it counts as told. Each told spread is added to "The tale so far" ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775)), which reads the same keys.
 
-**Later seams.** Every later region seam (Swamp, Steppe, Fortress) gets one chapter spread by the same rule, written when that region is built: its card and text come to the author first. Tracked in [#776](https://github.com/jlogicgames/edgard_in_kimeria/issues/776), which stays open for them; when a region lands, this table gets its row and the issue's box is ticked.
+**Later seams.** Every later region seam (Swamp, Steppe, Fortress) gets one chapter spread by the same rule, written when that region is built: its card and text come to the author first. Tracked in [#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805), which also registers the forest spread in "The tale so far" (`TaleSpreads`); when a region lands, this table gets its row and the issue's boxes for that seam are ticked.
 
 ## Lore pages (D199, #777)
 

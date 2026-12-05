@@ -91,6 +91,20 @@ class TextStyleGateTest(unittest.TestCase):
         found, _ = findings(DATA, cats, ('label(Msg.USED); // DEAD_TOO in a comment is no Msg read', 'value="MAPPED"'))
         self.assertEqual({'DEAD', 'DEAD_TOO'}, {f[1] for f in found if f[0] == 'T5'})
 
+    def test_case_sensitive_stem_names_the_noun_not_the_like_spelled_verb(self):
+        # German: the noun "Falle(n)" must not be satisfied by the verb "fallen" / "gefallen" in the same line.
+        data = copy.deepcopy(DATA)
+        data['languages'] = ['en', 'de']
+        data['glossary'] = [{'concept': 'trap', 'caseSensitive': ['de'], 'forms': {'en': 'trap', 'de': 'Falle'},
+                             'stems': {'en': ['trap'], 'de': ['Falle']}}]
+        en = {'HEALER_WITCH': "Beware the witch's traps: branches that fall."}
+        old = {'HEALER_WITCH': 'Du kennst die Gaben der Hexe: Äste, die fallen.'}  # "gifts" text, no noun
+        new = {'HEALER_WITCH': 'Hüte dich vor den Fallen der Hexe: Äste, die fallen.'}
+        found, _ = findings(data, {'en': en, 'de': old}, ('Msg.HEALER_WITCH', ''), doc='trap, Falle')
+        self.assertIn(('T1', 'HEALER_WITCH', 'de', 'trap'), found)
+        found, _ = findings(data, {'en': en, 'de': new}, ('Msg.HEALER_WITCH', ''), doc='trap, Falle')
+        self.assertEqual([], found)
+
     def test_every_glossary_form_is_documented(self):
         found, _ = findings(DATA, catalogs({}, {}), doc='witch only')
         self.assertEqual([('T6', 'witch', 'uk', 'doc')], found)

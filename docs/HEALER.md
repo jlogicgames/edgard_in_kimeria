@@ -14,8 +14,10 @@ left and the healer right, joined by the silver thread once the healer has tied 
 [portrait assets and replacement instructions](PORTRAITS.md) and the
 [frame art](ART_DIRECTION.md#dialogue-screen-d78-playtest-f3f10-337). The speaker's window, crest, plate
 and portrait are lit and the listener's are dimmed; both portraits stand still and nothing else marks the speaker
-([D142](DECISIONS.md#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25)). A glint runs along the thread from the
-speaker to the listener as each line starts. Until the first-death line is told no dialogue shows the thread (the short pieces, the farewell, the pre-boss meeting, the victory scene, the boss-retry offer): that line (`HEALER_FIRST_DEATH`) ties it, drawing it from Edgard's wrist to the healer, or, for a player who has not died by then, the extra line of the first pre-boss meeting (`HEALER_TALE_THREAD_BOSS`, after Edgard's reply); every later conversation
+([D142](DECISIONS.md#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25)). The thread carries light only when
+something passes between the two: a glint rides its end while the healer's line ties it, and the hand-overs have their own
+flights ([D132](DECISIONS.md#d132-things-fly-to-where-they-go-one-flight-helper-for-the-pickup-the-hand-over-the-elixir-and-the-fairy-539-540-541-557-2026-11-24)); a plain line has no glint, since the lit portrait already shows the speaker
+([#800](https://github.com/jlogicgames/edgard_in_kimeria/issues/800), [D195](DECISIONS.md#d195-the-thread-glints-only-when-something-passes-800-amends-d78-d132-2026-12-05)). Until the first-death line is told no dialogue shows the thread (the short pieces, the farewell, the pre-boss meeting, the victory scene, the boss-retry offer): that line (`HEALER_FIRST_DEATH`) ties it, drawing it from Edgard's wrist to the healer, or, for a player who has not died by then, the extra line of the first pre-boss meeting (`HEALER_TALE_THREAD_BOSS`, after Edgard's reply); every later conversation
 has it from the opening (author's decision, 2026-12-04; [#495](https://github.com/jlogicgames/edgard_in_kimeria/issues/495), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)). All five supported languages use the shared baked pixel font.
 Edgard's name and dialogue are white, with his lines aligned left; the healer's are green, aligned right.
 Every line is shown in one text box under the windows, four lines tall. A line stops short of the other speaker's picture:
@@ -25,7 +27,7 @@ ones fill them, `HealerDialogueTest` pins which); the first-death line ([#341](h
 the pre-boss stop the recipe checklist and the choices sit in the column between the windows. The screen
 opens in 0.3 s (the windows unfold, the box opens, a thread already tied draws in) before the first letter.
 Complete-line layout stays fixed while letters reveal. A right-aligned, translated `Next >` prompt appears
-below the box only after the line is fully revealed; it hides during typing and when choices are displayed.
+below the box only after the line is fully revealed; it hides during typing and when choices are displayed (`< Back` on its left, below).
 This applies to first and repeat meetings, brewing/payment lines, the post-victory guide scene and the
 tales and the first-death line.
 
@@ -62,7 +64,20 @@ key repeats are ignored. Opening choices never confirms a choice with the same e
 At choices, arrows/WASD or controller stick/D-pad move the selection. Enter/Space or the
 active gameplay action keys confirm; controller A and gameplay action buttons confirm.
 Navigation takes priority over confirmation, including the mirrored D-pad mappings.
-Touch/mouse selects a choice directly. Only Esc opens pause during the dialogue;
+Back takes priority over confirmation: the pad's B, which is also an action button, never chooses at a choice (D196).
+Touch/mouse selects a choice directly. **Back** (#797, D196) shows the previous line of the same
+conversation: Backspace, the controller's B, or a tap on the left third of the text box (and of the hint row under it).
+Every other key, button and tap keeps advancing exactly as above, the arrows and WASD included.
+The line returned to is whole at once (no typing again, the thread not tied again, no hand-over flight replayed;
+a line already read is not typed again when going forward either). A Back press never also advances. It is spent without
+effect on the first line, while the screen opens, at the choices (it never chooses) and once the conversation is finished.
+The `< Back` hint (`HEALER_HINT_BACK`) shows on the left of the `Next >` row from the second line. All three inputs
+feed `HealerDialogue.back()`; the press that opens the dialogue and the one that returns from the pause answer nothing (D164).
+**Esc stays the pause key and nothing skips a conversation** (#798, D196): the opening book skips on Esc because it is
+a story page, while a conversation is read line by line (one or two lines per tale since D188) and holds choices and hand-overs
+that a skip would have to step over. Esc, the system Back, the controller's Start (D198) and the touch pause button open the pause menu in a tale,
+at a choice and after a Resume alike (`KimeriaGameHealerInputTest`); the pause press never also advances. Start closes the pause menu again,
+as it does in play. Only these open pause during the dialogue;
 Resume returns to the same line/choice with held inputs suppressed. Pausing freezes typing.
 Leaving the window does not pause the dialogue, which already waits for a press; the first frame back answers nothing (D164).
 The pause glitch processes the frozen dialogue (portraits, current text and choices); the
@@ -386,7 +401,7 @@ author with the card; the uk, pl, de and be texts are in the catalogs.
 | --- | --- | --- | --- |
 | 1 | **The fairy** (`TALE_FAIRY`, `HEALER_TALE_FAIRY`) | At the start of `forest-0`, before the first room is played (where the start tale opened). The first lever is the first thing the player meets, so the third gift is told at once; she arrives with her twinkle as the piece closes (D82, unchanged). | "Listen, Edgard. I give you a fairy, one of the little lights the night could not put out. Reach for a thing, and she flies to it and lights it. Go on." |
 | - | **Farewell** (`TUTORIAL_END`) | End of `forest-0`, unchanged (author: fine as it is) | 4 lines; Edgard's line `EDGARD_TALE_READY` is reworded to "The kingdom still waits, healer. Am I ready for the road, then?" (author-approved 2026-12-04), since "Forgive my haste" answered the removed `EDGARD_TALE_NO_TIME` |
-| 2 | **The witch's traps** (`TALE_WITCH`, `HEALER_TALE_WITCH`) | On the change from `forest-1-escalators` (room 3) into `forest-1-traps` (room 4 of 12), the trap course (Tiled property `tale=witch` on that `Room` object). Three rooms of `forest-1` played, the thorns, the branch and the stump long since met; told whether or not he has died. | "Edgard, you know the wicked witch's gifts by now: thorns that rise, branches that fall, stumps that burst. Her wood is full of them. Keep quick feet. Go on." |
+| 2 | **The witch's traps** (`TALE_WITCH`, `HEALER_TALE_WITCH`) | On the change from `forest-1-escalators` (room 3) into `forest-1-traps` (room 4 of 12), the trap course (Tiled property `tale=witch` on that `Room` object). Three rooms of `forest-1` played, the thorns, the branch and the stump long since met; told whether or not he has died. | "Edgard, beware the wicked witch's traps: thorns that rise, branches that fall, stumps that burst. Her wood is full of them. Keep quick feet. Go on." |
 | 3 | **The fire gift** (`TALE_FIRE`, `HEALER_TALE_FIREGIFT`) | On the change from `forest-1-climb` (room 8) into `forest-1-route` (room 9 of 12; `tale=fire` on that `Room` object): five rooms after the witch, and after the first refill (room 1) and the first ranged monsters (room 6). | "Edgard, the spark that leaps from your hand is my own fire. The sparks you find on the road are the same, but it is not endless. Spend it as you would your last bread." |
 | 4 | **The thread** (`FIRST_DEATH`, `HEALER_FIRST_DEATH`; or `HEALER_TALE_THREAD_BOSS` in the first pre-boss meeting) | The first death of a New Game run, at the black of the death fade (D81, the order unchanged); for a player who has not died by the boss, the first pre-boss meeting ties it instead (author-approved 2026-12-04), once, whichever comes first. | "I tied a silver thread about your wrist, Edgard, and I hold the other end. The night swallowed you, so I drew it, and you rise again at the path's edge. Go on." (3 lines in all five languages, pinned by `HealerDialogueTest`; was 2) |
 

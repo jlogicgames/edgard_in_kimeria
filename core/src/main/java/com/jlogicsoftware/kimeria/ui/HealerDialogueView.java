@@ -54,6 +54,8 @@ public final class HealerDialogueView {
     static final float HINT_GAP = BOX_BAND_OUT + 4f;
     static final float HINT_Y = BOX_Y + BOX_H + HINT_GAP;
     static final float PAGE_INSET = 10f;
+    /** The left third of the text box answers a tap with "back" (#797). */
+    static final float BACK_ZONE_W = BOX_W / 3f;
     /** The middle column between the windows: the checklist and the choices of the pre-boss stop. */
     public static final float MIDDLE_X = EDGARD_WINDOW_X + WINDOW + 8f, MIDDLE_W = HEALER_WINDOW_X - MIDDLE_X - 8f;
     public static final float CHECKLIST_Y = 16f, CHOICE_Y = 84f, MARKER_INSET = 8f;
@@ -69,8 +71,8 @@ public final class HealerDialogueView {
     /** The thread art's top-left, and the curve of its span (art/ui/dialogue/thread.grid is drawn on the same curve). */
     static final float THREAD_X = 178f, THREAD_Y = 154f, THREAD_W = 284f, THREAD_H = 32f;
     static final float THREAD_X0 = 196f, THREAD_Y0 = 168f, THREAD_X1 = 444f, THREAD_Y1 = 164f, THREAD_SAG = 16f;
-    /** The glint (#495, was 5 px for 0.8 s): 13 units are 7.9 CSS px on a 390 px portrait phone, and it takes 1.4 s to cross. */
-    static final float GLINT = 13f, GLINT_SECONDS = 1.4f;
+    /** The glint (#495, was 5 px): 13 units are 7.9 CSS px on a 390 px portrait phone. It shows only when something passes (#800, D195): the tying and the hand-overs. */
+    static final float GLINT = 13f;
     /**
      * #541 (D132): on the paid screen the three icons wait at their rows and take off at these dialogue times (bat, mushroom, one coin
      * for the coins), each flying {@code HANDOVER_SECONDS} to the healer's portrait; the elixir follows from the healer to Edgard.
@@ -133,7 +135,7 @@ public final class HealerDialogueView {
     private final float[] rowWidth = new float[ROWS];
     private BitmapFontCache[] rowBlocks;
     private final GlyphLayout layout = new GlyphLayout();
-    private BitmapFontCache lineBlock, edgardName, healerName, checklistBlock, hintBlock, markerLeft, markerRight;
+    private BitmapFontCache lineBlock, edgardName, healerName, checklistBlock, hintBlock, backHintBlock, markerLeft, markerRight;
     private final BitmapFontCache[] choiceBlocks = new BitmapFontCache[MAX_CHOICES];
     private final float[] choiceTextY = new float[MAX_CHOICES];
     private Language blockLanguage;
@@ -171,6 +173,13 @@ public final class HealerDialogueView {
         return -1;
     }
 
+    /** True for a point on the left part of the text box and of the hint row under it (#797): a tap there steps back a line; the rest advances. */
+    public boolean backAt(Vector2 p) { return inBackZone(p.x, p.y); }
+
+    static boolean inBackZone(float x, float y) {
+        return x >= BOX_X && x < BOX_X + BACK_ZONE_W && y >= BOX_Y && y < HINT_Y + FontSizes.TEXT_LINE;
+    }
+
     /** The thread's centre line at screen x on its span (the glint rides it). */
     static float threadY(float x) {
         float t = (x - THREAD_X0) / (THREAD_X1 - THREAD_X0);
@@ -202,7 +211,7 @@ public final class HealerDialogueView {
             float plateOffset = (WINDOW - PLATE_W) / 2f;
             (edgardSpeaking ? plateLit : plateDim).draw(batch, EDGARD_WINDOW_X + plateOffset, PLATE_Y, PLATE_W, PLATE_H);
             (edgardSpeaking ? plateDim : plateLit).draw(batch, HEALER_WINDOW_X + plateOffset, PLATE_Y, PLATE_W, PLATE_H);
-            thread(batch, open, dialogue, edgardSpeaking);
+            thread(batch, open, dialogue);
         }
 
         float boxOpen = Math.min(1f, open / BOX_OPEN);
@@ -245,6 +254,7 @@ public final class HealerDialogueView {
             overlay.queueBlock(markerRight, 1f);
         } else if (dialogue.fullyRevealed(lang)) {
             overlay.queueBlock(hintBlock, 1f);
+            if (dialogue.canGoBack()) overlay.queueBlock(backHintBlock, 1f); // #797: the way back, mirrored on the left of the same row
         }
         renderFlights(batch, dialogue);
     }
@@ -364,9 +374,10 @@ public final class HealerDialogueView {
 
     /**
      * The silver thread, as far as the opening and the tale have drawn it (#495). While the healer's line ties it, the glint
-     * rides its leading end from Edgard's wrist; once it is whole, the glint runs from the speaker to the listener.
+     * rides its leading end from Edgard's wrist; once it is whole it carries no light: a plain line has no glint (#800, D195,
+     * the speaker is shown by the lit portrait), and the hand-overs are the flights of {@link #renderFlights}.
      */
-    private void thread(Batch batch, float open, HealerDialogue dialogue, boolean edgardSpeaking) {
+    private void thread(Batch batch, float open, HealerDialogue dialogue) {
         float opening = Math.max(0f, Math.min(1f, (open - THREAD_START) / (1f - THREAD_START)));
         float drawn = Math.min(opening, dialogue.threadTied());
         if (drawn <= 0f) return;
@@ -378,10 +389,6 @@ public final class HealerDialogueView {
             return;
         }
         batch.draw(thread, THREAD_X, THREAD_Y, THREAD_W, THREAD_H);
-        float run = dialogue.glintTime() / GLINT_SECONDS;
-        if (run < 0f || run >= 1f) return;
-        float t = edgardSpeaking ? run : 1f - run; // from the speaker to the listener
-        glint(batch, THREAD_X0 + (THREAD_X1 - THREAD_X0) * t);
     }
 
     /** The glint centred on the thread at screen x, on whole pixels. */
@@ -408,6 +415,8 @@ public final class HealerDialogueView {
             String hint = Msg.HEALER_HINT.t(lang);
             layout.setText(font, hint, HINT, TEXT_W, Align.right, false);
             hintBlock.setText(layout, TEXT_X, overlay.textY(HINT_Y));
+            layout.setText(font, Msg.HEALER_HINT_BACK.t(lang), HINT, TEXT_W, Align.left, false);
+            backHintBlock.setText(layout, TEXT_X, overlay.textY(HINT_Y));
             List<HealerDialogue.Choice> choices = dialogue.choices();
             for (int i = 0; i < choices.size(); i++) {
                 String label = choiceLabel(choices.get(i)).t(lang);
@@ -607,6 +616,7 @@ public final class HealerDialogueView {
         rowBlocks = new BitmapFontCache[ROWS];
         for (int i = 0; i < ROWS; i++) rowBlocks[i] = new BitmapFontCache(font, integer);
         hintBlock = new BitmapFontCache(font, integer);
+        backHintBlock = new BitmapFontCache(font, integer);
         markerLeft = new BitmapFontCache(font, integer);
         markerRight = new BitmapFontCache(font, integer);
         for (int i = 0; i < MAX_CHOICES; i++) choiceBlocks[i] = new BitmapFontCache(font, integer);
