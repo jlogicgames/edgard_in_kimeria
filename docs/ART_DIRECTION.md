@@ -722,13 +722,13 @@ What `tools/check_contrast.py` (`validateContrast`) measures over the real layer
   ruin at the entry keeps its dome shoulders (`ruin-cap-l`, `ruin-cap-r`) and slopes down to the floor in two flank tiles
   (`ruin-flank-a` over `ruin-flank-b`, one column out every two rows), with three joint tiles where two slopes meet (`ruin-joint`,
   `ruin-top-a` over `ruin-top-b`). Same palette, no collision changed.
-- **Third-party tile scenery (#189):** `forest-terrain` and the new layers replace `Tileset.png`, deleted with D112. Its props (the bare
-  trees, the floor tufts, recoloured dark moss `3a5a50`/`2a443f`/`4c7064` because the ochre was the honey fungus's reserved hue) are
-  copied pixel for pixel into the terrain sheet at their old tile ids (`prop-<id>` in `terrain.grid`) and stay reported, not gated, until
-  they are redrawn ([#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)).
-  Since [D120](DECISIONS.md#d120-depth-palette-the-near-layers-take-dark-real-colours-the-scenery-turns-bluer-lighter-and-greyer-with-depth-236-2026-11-21) their colours are in the depth palette: the violet contour `222034` is bark `2d2621`, the tufts moss
-  `222c1d / 2c3627 / 38412f`; measured outline 0.199 (the wide tuft, the tile bush), 0.164 (dead trees), both inside the decor ceilings. With #607 (2026-11-27) the
-  wide tuft left the sheet, and the report now measures the small one (gid 138, `forest-2`): outline 0.185, body 0.148.
+- **Tile scenery props, redrawn (#831, part of #189):** `forest-terrain` and the new layers replace `Tileset.png`, deleted with D112. Its
+  props (the bare trees and the floor tuft) were first copied pixel for pixel into the terrain sheet at their old tile ids (`prop-<id>` in
+  `terrain.grid`); they were redrawn by hand on 2026-12-05 at the same ids, so no map changed, and the source (MOMONGA's pack) is recorded
+  in `THIRD_PARTY_NOTICES.md`. They stay reported, not gated, as tile scenery.
+  Their colours are in the depth palette ([D120](DECISIONS.md#d120-depth-palette-the-near-layers-take-dark-real-colours-the-scenery-turns-bluer-lighter-and-greyer-with-depth-236-2026-11-21)): the trees in bark `2d2621`, the tuft in moss
+  `222c1d / 2c3627 / 38412f`; measured outline 0.134 (dead trees) and 0.103 (the tuft, gid 138, `forest-2`), body 0.157 and 0.147, both inside the decor
+  ceilings (outline at most 0.20).
   The bare trees are made of the gids 91, 92, 95, 96, 110 to 113, 115 to 117, 131 to 133, 135 and 136 (`TREE_TILES` in `tools/floor_decor.py`):
   two forked trees 3 tiles wide and 3 tall (91, 92 / 110 to 112 / 131, 132, and 95, 96 / 115 to 117 / 135, 136) and a single twig 2 tiles
   tall (113 over 133). They stand in the `forest-2` boss room (columns 169 to 180) and, since 2026-12-02, on the floor of the other rooms
@@ -961,7 +961,7 @@ depends on it.
   with sprites may flush the batch a few extra times. Measuring that belongs to the atlas work,
   [#284](https://github.com/jlogicgames/edgard_in_kimeria/issues/284); #239 adds no atlas.
 
-#### 4. Active decor objects (`decor-bush` only)
+#### 4. Active decor objects (`decor-bush` and `decor-flowers`)
 
 - **Object.** Tiled type `Decor` in `SpawnPoints`, a rectangle placed by hand, with a string property
   `kind` (`bush`) and an optional boolean `mirror`. One `Decor` class draws one animated
@@ -980,13 +980,40 @@ depends on it.
 | `decor-bush` | 32×24 | idle, brush1, brush2, settle | Depth palette ([D120](DECISIONS.md#d120-depth-palette-the-near-layers-take-dark-real-colours-the-scenery-turns-bluer-lighter-and-greyer-with-depth-236-2026-11-21), 2026-11-21): dark leaf green in the same tone order and lightness (hue 145, C 0.03), contour `071307`, twigs `0f1b0f / 182619`, leaves `152215 / 172417 / 1e2b1e`, foot row `1d2a1d`; outline 0.120 to 0.135. Before, forest (D108, 2026-11-20): dark slate in tone order, contour `0a1016`, twigs `14181c / 1e2227`, leaves `191f25 / 1b2127 / 22282f`, a lighter foot row `21272e` where it meets the floor's lit top. Before, decor tier (D76, 2026-11-16): muted grey-green leaves `597059 / 677d62 / 758b6a`, dull olive highlights `858358 / 676547`, contour `4d6151` (its own darker green, no ink). Was violet `3b2a5c / 7a5ab0` with ink `0b0814`, which read like the pickups (F15). |
 
   `kind` accepts `bush` here; the class is written so that a new kind is one sheet and one table entry (`lookalike` was added by #299, below).
-- **Later kinds.** The other kinds (shrub 16×16, flowers 16×16, fern 24×24 and a mushroom) are **not built
-  in #239**. They belong to the redo of all default sprites and tiles, issue
-  [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189) ("Replace third-party artwork with
-  original assets"). Their palette notes carry over: shrub in the same leaf and olive family with a smaller
-  silhouette; flowers with bone `efe6c4` petals and ember `ffd23a` centres on leaf-green stems, away from
-  magenta (tuft) and lime (spores); fern in the leaf family with drooping fronds. A decor mushroom needs a
-  look that cannot be read as the healer's Mushroom pickup (D43) or the puffball trap (built as the static pale look-alike tuft, #299, below).
+- **Other kinds.** The planned shrub, fern and decor mushroom are dropped ([#833](https://github.com/jlogicgames/edgard_in_kimeria/issues/833),
+  [D202](DECISIONS.md#d202-flowers-a-bright-harmless-decoy-decor-kind-833-2026-12-05-amends-d76)): the foreground and scenery layers already
+  carry ferns, grass and reeds (D108), the floor decor carries mushrooms and sticks (D177), and a shrub would be a small bush. The one kind
+  built beyond the bush and the look-alike is the flowers, below.
+- **Flowers (`decor-flowers`, D202, #833).** A harmless decoy: a clump of three flowers, 24×16 (the honey fungus tuft's footprint), four
+  frames (`idle`, `brush1`, `brush2`, `settle`) in `assets/images/objects/decor-flowers.png`, source `art/objects/decor/flowers.grid`, preview
+  `docs/references/forest-traps/decor-flowers-preview.png`. It is an **active** `Decor` kind like the bush: it plays its brush-past frames
+  when the hero walks through it (the sway is 1 to 2 px: three blossoms share 24 px), with the bush's rules (D64: restart only when finished,
+  lean with the hero, timing from position and `dt`); the body inset is per kind (the bush keeps 3/2/6, the flowers 0/0/0, measured on the
+  art). It **never glows or pulses** at rest: the honey fungi glow (D63), the flowers keep still, and that stillness is what tells them
+  apart up close. Look: round open blossoms with petals and a centre on thin leaf-green stems with small leaves, in the honey and bone of
+  the honey fungus (`e2b25a`, `c08a4c`, `efe6c4`, `a89c78`; centre `4a2e1c`; greens `5aa466`, `78c284`, `3f7d4a`; ink `0b0814`, moon rim
+  `c4cfe8` painted by hand on the top edges, D176; 11 opaque entries). No cap, ring or gills, so the shape is never the tuft's. Forbidden
+  colours: lime and sulphur (the false fungus and its spores), violet and magenta (pickups, tuft), red (danger), ember `ffd23a` and coin
+  yellow (reserved for the coin and the pickups). **Loudness:** outline measured in the active tier (at least 0.28) on purpose: it must
+  read as bright as a honey fungus for a moment, so it cannot live in the decor tier (D76). Measured: 0.316 on a flat night background
+  (the honey fungus 0.462), 0.431 to 0.446 at the three real placements (`validateContrast`). It is quieter than the fungus because it has
+  no ink-and-rim cage: a full outline round three 9 to 11 px blossoms made them read as caps.
+  **Placement (rare, like the honey fungi: three in the forest).** One per forest map, at most two per map (`FLOWERS_MAX_PER_MAP`); 64 px
+  from a honey fungus (and its zone), the false honey fungus, the puffball and the healer's Mushroom pickup, so the real-or-false puzzle of
+  D63 is never muddied; 48 px from every lethal area (route, patrol, zone, blast square), so doubting a flower never costs a life; not over a
+  trap, pickup or mechanism; right of the first harmless honey fungus in a map that has one (the doubt comes after the lesson). Built:
+  `forest-0-platform` x 3296 (on the route between the lever at 3200 and the lift at 3408; the fungi stand at 150 and 2060), `forest-1-tree`
+  x 3344 (the calm reward room, 2144 px of floor on its left; `forest-1` has no honey fungus), `forest-entry` (`forest-2`) x 680 (72 px from the
+  pit's edge, 56 px of floor to the room wall, touching the exit box that starts at 704, so the hero walks through it on the way out); floor 304,
+  drawn at `y 288` (file `y 304` in `forest-2`, layer offset -16). Measured outline: 0.431, 0.447 and 0.357. Earlier picks failed on their merits:
+  `forest-0-lever` x 376 (foreground rule B covers it at some camera), `forest-1-spider` x 7400 (inside the snail's firing line and the spider's
+  hearing) and `forest-entry` x 616 (8 px from a lethal pit, where a short jump lands). The check `check_flowers_decor` in `tools/check_tiled_links.py`
+  (`FlowersDecorLinksTest`) knows the pits (solid floor for 48 px either side), the reach of the snail, wolf, spider, beetle and boss (read from
+  their constants, clipped to the monster's room) and the play order of the rooms.
+  **One exemption:** "not on a hint zone" is not applied in `forest-0` (`FLOWERS_HINT_EXEMPT_MAPS`): its message zones tile every standing place,
+  and a flower in a hint zone is harmless (a hint is text, not a trap). Every other map keeps the rule.
+  Draw order is the decor's (behind the hero and every object), so a flower never hides a trap. The floor decor keeps off it
+  (`STANDING_DECOR` in `tools/floor_decor.py`).
 - **Draw order and independence.** `Level.render` draws decor right after `renderBackground` and
   before platforms, objects and the hero, so decor is always behind the hero and behind every trap, hint
   and pickup, and can never hide one. The class reads only its own rectangle and the hero box; it never
@@ -1329,8 +1356,8 @@ The author approved the plan with these answers:
   sway** in #239. A slow idle sway for forest trees was deferred to the parallax work; the author decided against it
   on 2026-11-25, and wind is to be shown as gusts of light through the crowns instead
   ([#593](https://github.com/jlogicgames/edgard_in_kimeria/issues/593)).
-- **Decor kinds.** One kind for now, `decor-bush`. The other kinds (shrub, flowers, fern, mushroom) go to
-  [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189) (section 4, "Later kinds").
+- **Decor kinds.** The bush (#239), the look-alike (#299) and the flowers (D202). The shrub, fern and decor mushroom were dropped
+  ([#833](https://github.com/jlogicgames/edgard_in_kimeria/issues/833), section 4, "Other kinds").
 - **`SCREEN_SHAKE` default.** Desktop on. Web: follows `prefers-reduced-motion: reduce` (off), else on. A saved
   choice always wins (sections 5 and 5a).
 - **Sound.** Yes for the dust, the lever rumble and the falling grit (section 5b). The files were generated and
@@ -1746,7 +1773,7 @@ sprite belongs to one of three tiers. It is measured against what the game draws
 | Tier | Belongs | Check (OKLab, worst placement) | Drawing language |
 |---|---|---|---|
 | Active | hero, traps and their at-rest cues (D71), enemies and their bodies (D101, [D117](DECISIONS.md#d117-a-monster-body-keeps-its-live-palette-ink-and-moon-rim-the-pose-is-the-cue-571-2026-11-21)), collectables, mechanisms, terrain | outline at least 0.28 | ink contour `0b0814` (or the sheet's own near-black); the accent hues are reserved here |
-| Decor | `Decor` kinds, `HangingVine`, later shrubs, flowers, ferns (#189) | outline at most 0.20, body 0.08 to 0.20, p90 chroma at most 0.10, no ink pixel; a trunk kind (trunk, snag) at least 0.02 from the terrain colours (D130) | contour in its own darker hue, no ink, no accent hue, no idle animation (it may react to the hero or the world) |
+| Decor | `Decor` kinds (except the flowers, which are measured in the active tier on purpose, D202), `HangingVine` | outline at most 0.20, body 0.08 to 0.20, p90 chroma at most 0.10, no ink pixel; a trunk kind (trunk, snag) at least 0.02 from the terrain colours (D130) | contour in its own darker hue, no ink, no accent hue, no idle animation (it may react to the hero or the world) |
 | Background | the level's flat `background` colour (D92), tile scenery, and the parallax layers with the sky, stars, moon and clouds (D108) | no louder than decor; the moon, the cloud edges and the stars are brighter by design (D108) | desaturated; moves only as the layers allow (parallax, clouds, ambient lights) |
 
 - **Outline** is the mean lightness difference between each silhouette pixel and the background pixel just outside it.
@@ -1840,7 +1867,7 @@ Measured 2026-11-16 (outline, worst placement; `python3 tools/check_contrast.py`
 | Active: mechanisms | lever 0.47 (both frames; was 0.25 to 0.32, below the floor in front of the forest-2 rubble), ladder 0.43, vertical wall 0.42, carried torch 0.39, platform 0.37, lift 0.44 (the escalator's straw top, 2026-11-21, #236; was 0.37), stone 0.30 |
 | Active: enemies and hero | hero 0.35 (D79, both facings; the old 48 px hero was 0.46), RedMob 0.32, Boss 0.30, Bat 0.29, YellowMob 0.28 (2026-11-21, on the forest layers with the moon rim: hero 0.56, the redrawn RedMob 0.70 over its four idle frames with body 0.45, below the hero's 0.56, and the redrawn Bat 0.59 over its four flap frames; the redrawn Boss 0.72 over its four THRONE frames with body 0.47 and the redrawn YellowMob 0.56 over its four IDLE frames with body 0.45, both bodies below the hero's 0.56) |
 | Decor (after the recolour) | bush 0.12 to 0.18 (was 0.31 to 0.39), look-alike 0.16 (was 0.45), hanging vine 0.06 to 0.16 (was 0.47 to 0.57) |
-| Background (tile layer) | rocks 0.29, dead trees 0.37: louder than the ceiling (the village sign, 0.37, is gone, [#595](https://github.com/jlogicgames/edgard_in_kimeria/issues/595); the tile bushes, 0.36, are gone, [#607](https://github.com/jlogicgames/edgard_in_kimeria/issues/607)). This is third-party art, reported and not gated until it is replaced ([#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)). |
+| Background (tile layer) | the props (dead trees outline 0.134, tuft 0.103) are inside the decor ceiling since the redraw ([#831](https://github.com/jlogicgames/edgard_in_kimeria/issues/831); the village sign, 0.37, is gone, [#595](https://github.com/jlogicgames/edgard_in_kimeria/issues/595); the tile bushes, 0.36, are gone, [#607](https://github.com/jlogicgames/edgard_in_kimeria/issues/607)). Reported, not gated. |
 
 The decor recolour changed only the palette lines of `art/objects/decor/{bush,lookalike,vine}.grid`; the drawings, frames
 and the D64 brush trigger are unchanged. The lever (then the author's wall-mounted 3/4 drawing, `art/objects/lever-pixel.png`) gained a 1 px
@@ -2051,7 +2078,7 @@ full arms.
 | Ending ([#416](https://github.com/jlogicgames/edgard_in_kimeria/issues/416), [D95](DECISIONS.md#d95-the-sun-on-the-kimeria-arms-lights-up-on-the-ending-page-416-2026-11-17)) | the full arms at 3x above the ending's text; the sun is dark while the page appears and lights with the paragraph that brings the light back | UI art, full colour, Nearest; no dark arms on the opening |
 | App icon ([#785](https://github.com/jlogicgames/edgard_in_kimeria/issues/785), [D187](DECISIONS.md#d187-the-app-icon-is-the-kimeria-shield-with-the-sun-on-every-platform-785-2026-12-04-amends-d53)) | the shield without the crown: the arms' own 24×28 pixels at a whole-number scale on every size from 32 px up, and a hand-drawn 16×16 shield with a plain eight-ray sun for the favicon (`art/icon/icon.grid`). Exported by `tools/icon_sprites.py` to the web icons, the Android launcher art (dark square `#141418`, inside the round mask's safe zone), the desktop window icons and the `.ico`, `.icns` and `.png` of the installers | outside the game: UI art, full colour, Nearest, no tier; gate `validateIcons` |
 | Menu selection marker ([#415](https://github.com/jlogicgames/edgard_in_kimeria/issues/415)) | the full arms at native 24×36 (scale 1), one on each side of the selected button of every menu, 6 px outside its 3 px gold frame and centred on its row; they replace the old `>` `<` brackets and move with the selection (keyboard, gamepad, mouse hover, touch). Button width is capped at 558 px (`Overlay.MAX_BUTTONS_W`) so both stay 8 px inside the screen in every language (`CampaignFlowTest`). Frame `lit` of the strip below through `ui/KimeriaArms` (`Overlay.drawSelectionArms`). Allocation: the selection arms 0.0 B/frame (`AllocationBudgetTest.menuSelectionArms`), the whole menu frame under 8 B (`AllocationBudgetTest.menuFrame`, [#464](https://github.com/jlogicgames/edgard_in_kimeria/issues/464)). Drawn only beside the selected button (`MenuSelectionArmsRenderTest`) | UI, full colour, nearest filter |
-| Web loading screen ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824), after [#822](https://github.com/jlogicgames/edgard_in_kimeria/issues/822); design **pending author approval**, tracked in #824) | the full arms painted as a detailed illustration, not a scaled pixel sprite: a 256x384 picture of the shield, crown and sun, no bar and no text. The shield and crown are drawn at full colour and the sun starts dark (as on the ending page, D95); progress 0 to 1 lights the disc gold over the first 15 %, the eight rays clockwise from the top over 15 % to 85 %, and spreads a warm glow over the last 15 %. An unlit part smoulders as a faint ember (up to 16 % alpha) that runs round the sun every 2.8 s. The lit amount follows the real queue at most 1.6 per second (`LoadingArms.FILL_SPEED`), so a cached reload shows at least about 0.625 s. Behind it a dark-navy sky gradient, lighter at the upper right, and 34 faint twinkling stars (both the implementer's addition, pending approval). Layout: 72 % of the height or 80 % of the width. File `assets/images/ui/loading-arms.png` (480x384 indexed PNG8, 20,446 bytes: the dim arms on the left, the lit glow, disc and eight rays as pieces on the right with 2 px transparent gutters, each piece drawn over its exact box, no half-texel inset; registered in the `check_sprite_art.py` contracts); master `art/loading/loading-arms-master.png` (1024x1536, transparent); generator `tools/loading_arms.py` (deterministic, run `python3 -I tools/loading_arms.py`; it prints the piece table that `ui/LoadingArms` copies); drawn by `ui/LoadingScene` (sky, stars and `ui/LoadingArms`) from `KimeriaPreloader` in the web module; `tools/test_loading_arms.py` is run by hand and not part of a gate yet ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)). Provenance: a numerical render, see [PORTRAITS.md, "Loading screen arms"](PORTRAITS.md#loading-screen-arms-824) | UI illustration, full colour, **linear filter** (as the dialogue portraits, not Nearest); no tier |
+| Web loading screen ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824), after [#822](https://github.com/jlogicgames/edgard_in_kimeria/issues/822); design decided by the author, 2026-12-05: the sun lit ray by ray, the sky and stars kept, a 2x atlas, the art a script render accepted as an exception, [D201](DECISIONS.md#d201-the-loading-arms-are-a-script-render-the-one-procedural-art-exception-and-their-atlas-is-2x-824-2026-12-05-excepts-d21-and-principle-6-of-the-style-system)) | the full arms painted as a detailed illustration, not a scaled pixel sprite: a 256x384 picture of the shield, crown and sun, no bar and no text. The shield and crown are drawn at full colour and the sun starts dark (as on the ending page, D95); progress 0 to 1 lights the disc gold over the first 15 %, the eight rays clockwise from the top over 15 % to 85 %, and spreads a warm glow over the last 15 %. An unlit part smoulders as a faint ember (up to 16 % alpha) that runs round the sun every 2.8 s. The lit amount follows the real queue at most 1.6 per second (`KimeriaPreloader.FILL_SPEED`, private, in the web module), so a cached reload shows at least about 0.625 s, then the fully lit sun is held for `LoadingArms.HOLD_SECONDS` (0.5 s, a short pause the author asked for and accepted on 2026-12-05, [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)) before the hand-off to the game. Behind it a dark-navy sky gradient, lighter at the upper right, and 34 faint twinkling stars (both kept by the author, 2026-12-05). Layout: 72 % of the height or 80 % of the width. File `assets/images/ui/loading-arms.png` (960x768 indexed PNG8 at 2 texels to an art pixel, 46,878 bytes: the dim arms 512x768 texels on the left, the lit glow, disc and eight rays as pieces on the right with 2-texel transparent gutters, each piece drawn over its exact box, no half-texel inset; the layout stays the 256x384 picture above; registered in the `check_sprite_art.py` contracts); master `art/loading/loading-arms-master.png` (1024x1536, transparent); generator `tools/loading_arms.py` (deterministic, run `python3 -I tools/loading_arms.py`; it prints the piece table that `ui/LoadingArms` copies); drawn by `ui/LoadingScene` (sky, stars and `ui/LoadingArms`) from `KimeriaPreloader` in the web module; `tools/test_loading_arms.py` is run by hand and not part of a gate (the author accepted that when [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824) closed; wiring it in is a new issue). Provenance: a numerical render, the one argued exception to the rule that tools never paint art ([D201](DECISIONS.md#d201-the-loading-arms-are-a-script-render-the-one-procedural-art-exception-and-their-atlas-is-2x-824-2026-12-05-excepts-d21-and-principle-6-of-the-style-system)), see [PORTRAITS.md, "Loading screen arms"](PORTRAITS.md#loading-screen-arms-824) | UI illustration, full colour, **linear filter** (as the dialogue portraits, not Nearest); no tier |
 
 The ending's frames are one strip, `art/ui/arms/arms.grid` → `tools/arms_sprites.py` → `assets/images/ui/kimeria-arms.png`
 (six 24×36 frames: dark, ember, glow, kindle, lit, flare; 10 colours, binary alpha). Frame `lit` is the reference drawing

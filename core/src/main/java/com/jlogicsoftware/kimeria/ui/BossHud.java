@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Matrix4;
 import com.jlogicsoftware.kimeria.Assets;
@@ -14,11 +15,12 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 /** Replaceable PNG art; all sprite sizes and layout measurements live together below. */
 public final class BossHud {
     private static final String ART = "images/ui/boss/";
-    private static final int FRAME_WIDTH = 224, FRAME_HEIGHT = 26;
+    public static final int FRAME_WIDTH = 224;
+    private static final int FRAME_HEIGHT = 26;
     private static final int SEGMENT_WIDTH = 14, SEGMENT_HEIGHT = 16, SEGMENT_GAP = 3;
     private static final int INSET_X = 12, INSET_Y = 5;
     private static final float TOP = 50, LABEL_TOP = 32, ELIXIR_SIZE = 16;
-    /** Left edge of the elixir icon, from the frame's left edge; it sits on the label's row, so the label must end before it. */
+    /** Left edge of the elixir icon, from the frame's left edge; it sits on the label's row, so the centred label must end before it. */
     public static final int ELIXIR_OFFSET = FRAME_WIDTH - 48;
     /** How far the elixir icon sits above the label row (Y-down: subtracted from LABEL_TOP, so it is drawn higher). */
     private static final float ELIXIR_RISE = 2;
@@ -30,6 +32,10 @@ public final class BossHud {
     /** The batch's projection while the label uses {@link #textProjection}; a field so no frame copies a matrix. */
     private final Matrix4 previousProjection = new Matrix4();
     private final float logicalWidth, logicalHeight;
+    /** The label is centred over the frame; its width is measured again only when the text changes (a language switch), never per frame. */
+    private final GlyphLayout labelLayout = new GlyphLayout();
+    private String labelText;
+    private float labelWidth;
 
     public BossHud(Assets assets, GameContext game, Matrix4 textProjection, float width, float height) {
         this.assets = assets;
@@ -90,7 +96,13 @@ public final class BossHud {
         float fontR = fontTint.r, fontG = fontTint.g, fontB = fontTint.b, fontA = fontTint.a;
         batch.setProjectionMatrix(textProjection);
         font.setColor(Color.WHITE);
-        font.draw(batch, Msg.BOSS.t(game.language()), x, logicalHeight - LABEL_TOP);
+        String label = Msg.BOSS.t(game.language());
+        if (!label.equals(labelText)) {
+            labelText = label;
+            labelLayout.setText(font, label);
+            labelWidth = labelLayout.width;
+        }
+        font.draw(batch, label, Math.round(x + (FRAME_WIDTH - labelWidth) / 2f), logicalHeight - LABEL_TOP);
         if (empowered) font.draw(batch, "x10", x + FRAME_WIDTH - 28, logicalHeight - LABEL_TOP);
         font.setColor(fontR, fontG, fontB, fontA);
         batch.setProjectionMatrix(previousProjection);

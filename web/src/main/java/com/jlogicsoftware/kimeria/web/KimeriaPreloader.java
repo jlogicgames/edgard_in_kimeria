@@ -23,16 +23,18 @@ import com.jlogicsoftware.kimeria.ui.LoadingScene;
  *
  * <p>It follows the stock {@code WebPreloadApplicationListener} step by step (load the logo, then
  * {@code assetLoader.preload}, then watch the queue and call {@code setPreloadReady()}), because that is the contract the
- * backend expects. The logo is the one small illustration {@code images/ui/loading-arms.png} (about 20 KB), requested first so
+ * backend expects. The logo is the one small illustration {@code images/ui/loading-arms.png} (about 47 KB at 2x), requested first so
  * the screen appears at once on a slow line; {@link LoadingArms} draws it (the shield dim, the sun lit to the progress, an
  * ember in whatever is still dark) with linear filtering, because it is a painted picture and not pixel art. {@link LoadingScene}
  * draws the whole picture (the sky, the slowly twinkling stars, the arms); this class only owns the batch, the textures and the
- * asset queue. There is no text on purpose (nothing to localise, D185 never comes into play) and no separate bar: the sun is the
+ * asset queue. When the sun is fully lit it is held for {@link LoadingArms#HOLD_SECONDS} before {@code setPreloadReady()}
+ * (none if the art failed to load). There is no text on purpose (nothing to localise, D185 never comes into play) and no separate bar: the sun is the
  * progress.
  *
  * <p>The screen uses the game's own Y-down projection. {@code LoadingScene.draw}, which is everything drawn, allocates nothing
  * ({@code AllocationBudgetTest.loadingScene} holds its number). What is not measured is the rest of {@code render}: the
- * backend's own asset queue calls and the screen clear, which need a browser.
+ * backend's own asset queue calls and the screen clear, which need a browser, and the hold's wiring ({@link LoadingArms#advanceHold} and
+ * {@link LoadingArms#holdOver}, static float arithmetic on a field, and the {@code held} and {@code shown} updates).
  */
 final class KimeriaPreloader extends ApplicationAdapter {
     /** The sun lights this fast at most (fraction of the whole per second), so a cached reload is not a flash and a slow one is not a jump. */
@@ -46,7 +48,7 @@ final class KimeriaPreloader extends ApplicationAdapter {
     private int queued;
     /** Files in the queue when the asset list arrived; -1 until then. */
     private int assetsCount = -1;
-    private float shown, time;
+    private float shown, time, held = LoadingArms.HOLD_NOT_STARTED;
     private boolean done;
 
     @Override
@@ -110,7 +112,10 @@ final class KimeriaPreloader extends ApplicationAdapter {
         }
         shown = Math.min(target, shown + FILL_SPEED * delta);
         if (batch != null) scene.draw(batch, Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), shown, time);
-        if (!done && queued == 0 && assetsCount >= 0 && shown >= 1f && !assetLoader.isDownloading()) {
+        // The fully lit sun is held for a moment (LoadingArms.HOLD_SECONDS); with no art there is no sun, so no hold.
+        if (scene != null) held = LoadingArms.advanceHold(held, shown, delta);
+        boolean holdOver = scene == null || LoadingArms.holdOver(held);
+        if (!done && queued == 0 && assetsCount >= 0 && shown >= 1f && holdOver && !assetLoader.isDownloading()) {
             done = true;
             application.setPreloadReady();
         }

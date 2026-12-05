@@ -4,7 +4,9 @@
 UI geometry, debug colliders, dynamic VFX and blank GPU storage are different
 categories: they describe interface/measurements/time-varying effects, not an
 object's authored appearance. Permissions are per method AND primitive kind;
-no entity, directory or whole source file is excluded.
+no entity, directory or whole source file is excluded. The one exception to "tools never paint art" is a script named in
+ART_SCRIPT_EXCEPTIONS (D201): a numpy pixel-grid render needs its own entry and its own decision. The detection is a tripwire for the
+common grid idioms, not a proof that a script paints nothing; review catches the rest.
 """
 from pathlib import Path
 import argparse
@@ -19,6 +21,7 @@ from sprite_layouts import (ENEMY_IMAGES, WORLD_IMAGES, OPAQUE_WORLD_IMAGES, HER
     PARALLAX_SOFT_SHEETS, PARALLAX_MAX_SIDE)
 
 ROOT = Path(__file__).resolve().parents[1]
+MIN_REASON_CHARS = 200  # an exception's reason is an argument, not a label
 EXPORT_DIRS = ('tools', 'art')  # offline art sources: they may copy and resize authored artwork, never paint it
 BASE = 'core/src/main/java/com/jlogicsoftware/kimeria/'
 RULES = {
@@ -84,6 +87,29 @@ ALLOWED = {
     ('ui/Overlay.java', 'buttons', 'quad'): 'menu focus/button geometry',
     ('ui/ControlsView.java', 'quad', 'quad'): 'Controls screen hand-panel and phone-frame geometry: menu chrome behind text, the same category as Overlay.panel (the stick and buttons inside use the authored touch art)',
 }
+# A script that turns a numpy coordinate grid into pixels computes a picture from formulae: procedural art, even though it never calls
+# ImageDraw or putpixel, so the ban above would pass it by the letter. Every such script is listed here by exact path with the
+# decision that allows it, and nothing else may be (D201). A second one needs its own decision and its own entry. What an entry must
+# say: what the picture carries, what is lost by not painting it by hand, which files it writes, and that the web build is the only
+# one that ships them. `native_excluded` names the asset paths the desktop and Android builds must leave out.
+# The check below is a tripwire for the common grid idioms (numpy grid constructors, the `np.arange(n)[None, :]` broadcast grid, a
+# per-pixel write computed from loop counters), not a proof that a script paints nothing: review catches the rest (D201).
+GRID_CONSTRUCTORS = frozenset({'meshgrid', 'mgrid', 'ogrid', 'indices', 'fromfunction'})
+RANGE_CONSTRUCTORS = frozenset({'arange', 'linspace'})
+PICTURE_LIBRARIES = ('PIL', 'imageio', 'cv2', 'skimage')
+ART_SCRIPT_EXCEPTIONS = {
+    'tools/loading_arms.py': {
+        'decision': 'D201',
+        'outputs': ('art/loading/loading-arms-master.png', 'assets/images/ui/loading-arms.png'),
+        'native_excluded': ('images/ui/loading-arms.png',),
+        'reason': "Carries only the web build's loading screen (#824): a one-off UI illustration shown before the game, not a world object, "
+                  "sprite, HUD icon or anything the player acts with. The script is deterministic (alpha mask exact, colours "
+                  "within its own mean and max bounds, `tools/test_loading_arms.py`) and the repository keeps the generator and the "
+                  "master, so the picture can be redone with an imagegen master (only the piece table in `ui.LoadingArms` and its test change). Lost: hand-drawn "
+                  "nuance and recorded prompts; the look can drift from the portraits (the author accepted that, 2026-12-05)",
+    },
+}
+NATIVE_BUILD_FILES = ('core/build.gradle.kts', 'lwjgl3/build.gradle.kts', 'android/build.gradle.kts')
 NON_CODE = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 METHOD = re.compile(r'\b(?:public|private|protected)\s+(?:(?:static|final|synchronized|abstract)\s+)*(?:[\w<>?\[\],.]+\s+)?(\w+)\s*\([^;{}]*\)\s*(?:throws\s+[\w.,\s]+)?\{')
 
@@ -132,6 +158,145 @@ def python_art_violations(path, source):
             issues.append(f'{path}:{node.lineno}: ImageDraw paints new artwork; use imagegen/source artwork')
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == 'putpixel':
             issues.append(f'{path}:{node.lineno}: pixel painting is not an authored sprite export')
+    return issues
+
+
+def imports_root(tree, name):
+    return any(isinstance(n, ast.Import) and any(a.name.split('.')[0] == name for a in n.names)
+               or isinstance(n, ast.ImportFrom) and (n.module or '').split('.')[0] == name for n in ast.walk(tree))
+
+
+def numpy_aliases(tree):
+    """The names that stand for numpy in a script: (module aliases, {local name: member name} for `from numpy import ...`)."""
+    modules, members = set(), {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.update((a.asname or a.name).split('.')[0] for a in node.names if a.name.split('.')[0] == 'numpy')
+        elif isinstance(node, ast.ImportFrom) and (node.module or '').split('.')[0] == 'numpy':
+            members.update((a.asname or a.name, a.name) for a in node.names)
+    return modules, members
+
+
+def numpy_member(node, aliases):
+    """The numpy member a node names (`np.meshgrid`, or `meshgrid` after `from numpy import meshgrid`), else None. A variable or an
+    attribute of some other object that happens to be called `indices` is not numpy's."""
+    modules, members = aliases
+    if isinstance(node, ast.Name):
+        return members.get(node.id)
+    if isinstance(node, ast.Attribute):
+        root = node.value
+        while isinstance(root, ast.Attribute):
+            root = root.value
+        return node.attr if isinstance(root, ast.Name) and root.id in modules else None
+    return None
+
+
+def builds_numeric_grid(tree):
+    """A numpy grid constructor, or a numpy range broadcast into a grid (`np.arange(n)[None, :]`, `np.linspace(...)[:, None]`)."""
+    aliases = numpy_aliases(tree)
+    for node in ast.walk(tree):
+        if numpy_member(node, aliases) in GRID_CONSTRUCTORS:
+            return True
+        if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Call) and numpy_member(node.value.func, aliases) in RANGE_CONSTRUCTORS:
+            axes = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+            if any(isinstance(a, ast.Constant) and a.value is None or numpy_member(a, aliases) == 'newaxis' for a in axes):
+                return True
+    return False
+
+
+def is_range_loop(node):
+    """`for x in range(...)` or `for x in np.arange(...)`: a loop counter, not an iteration over authored data (`enumerate(rows)`)."""
+    if not (isinstance(node, ast.For) and isinstance(node.target, ast.Name) and isinstance(node.iter, ast.Call)):
+        return False
+    func = node.iter.func
+    return isinstance(func, ast.Name) and func.id in ('range', 'arange') or isinstance(func, ast.Attribute) and func.attr == 'arange'
+
+
+def uses_name(node, names):
+    """True when a name from `names` occurs in the expression outside any subscript index (`src[x, y]` reads, it does not compute)."""
+    if isinstance(node, ast.Name):
+        return node.id in names
+    if isinstance(node, ast.Subscript):
+        return uses_name(node.value, names)
+    return any(uses_name(child, names) for child in ast.iter_child_nodes(node))
+
+
+def paints_pixels_from_coordinates(tree):
+    """A pixel-access object (`px = im.load()`) written as `px[x, y] = value` inside range loops, with `value` computed from the
+    counters. A copy (`px[x, y] = src[x, y]`) or an authored character grid read with `enumerate` is an export, not a render."""
+    loaded = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call)
+              and isinstance(n.value.func, ast.Attribute) and n.value.func.attr == 'load' for t in n.targets if isinstance(t, ast.Name)}
+    counters = {n.target.id for n in ast.walk(tree) if is_range_loop(n)}
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.Assign, ast.AugAssign)):
+            continue
+        for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
+            if (isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name) and target.value.id in loaded
+                    and isinstance(target.slice, ast.Tuple) and uses_name(target.slice, counters) and uses_name(node.value, counters)):
+                return True
+    return False
+
+
+def is_procedural_render(source, filename='<source>'):
+    """True for a script that computes a picture from formulae: with a picture library (PIL, imageio, cv2, skimage), either numpy
+    builds a coordinate grid (`meshgrid`, `mgrid`, `np.indices`, an `np.arange(n)[None, :]` broadcast...) or pixels are written from
+    loop counters. A tripwire for the common idioms, not a proof; review catches the rest (D201)."""
+    tree = ast.parse(source, filename=filename)
+    if not any(imports_root(tree, library) for library in PICTURE_LIBRARIES):
+        return False
+    return imports_root(tree, 'numpy') and builds_numeric_grid(tree) or paints_pixels_from_coordinates(tree)
+
+
+def procedural_script_violations(path, source, allowed=None):
+    """A procedural render that is not in the exception registry is rejected; a listed one passes."""
+    allowed = ART_SCRIPT_EXCEPTIONS if allowed is None else allowed
+    if path in allowed or not is_procedural_render(source, path):
+        return []
+    return [f'{path}: computes a picture from a pixel grid or from loop counters (numpy, PIL and kin); art is imagegen/authored, never painted by a script. '
+            f'A script of this kind needs its own decision in docs/DECISIONS.md and an entry in ART_SCRIPT_EXCEPTIONS (D201)']
+
+
+GRADLE_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/')
+EXCLUDE_CALL = re.compile(r'\bexclude\s*\(([^)]*)\)')
+
+
+def code_without_comments(text):
+    """Gradle source with `//` and `/* */` comments removed; string literals stay (a glob such as "**/*.png" is not a comment)."""
+    return GRADLE_TOKEN.sub(lambda m: m[0] if m[0][0] in '"\'' else ' ', text)
+
+
+def build_excludes(code, asset):
+    """True when `asset` is a string literal argument of an `exclude(...)` or `resources.exclude(...)` call in comment-free code."""
+    return any(f'"{asset}"' in call[1] for call in EXCLUDE_CALL.finditer(code))
+
+
+def exception_registry_issues(root, registry=None):
+    """The registry stays true: each entry names a live script that is still procedural, its decision and reason, the outputs it
+    writes, and the native builds that leave the asset out."""
+    registry = ART_SCRIPT_EXCEPTIONS if registry is None else registry
+    issues = []
+    for path, entry in sorted(registry.items()):
+        script = root / path
+        if not script.is_file():
+            issues.append(f'{path}: listed in ART_SCRIPT_EXCEPTIONS but missing; remove the entry')
+            continue
+        source = script.read_text(encoding='utf-8')
+        if not is_procedural_render(source, path):
+            issues.append(f'{path}: listed in ART_SCRIPT_EXCEPTIONS but no longer a procedural render; remove the entry')
+        if not entry.get('decision') or len(entry.get('reason', '')) < MIN_REASON_CHARS:
+            issues.append(f'{path}: an exception names its decision and says what the picture carries and what is lost')
+        for output in entry['outputs']:
+            if not (root / output).is_file():
+                issues.append(f'{path}: its output {output} is missing; run the script')
+            elif Path(output).name not in source:
+                issues.append(f'{path}: does not write {output}; the entry and the script disagree')
+        for asset in entry.get('native_excluded', ()):
+            for build in NATIVE_BUILD_FILES:
+                if not (root / build).is_file():
+                    issues.append(f'{build}: missing; it must leave {asset} out of the native build (the {path} picture is web only)')
+                elif not build_excludes(code_without_comments((root / build).read_text(encoding='utf-8')), asset):
+                    issues.append(f'{build}: must leave {asset} out of the native build with an exclude(...) call '
+                                  f'(the {path} picture is web only)')
     return issues
 
 
@@ -245,13 +410,16 @@ def check(root):
         issues.extend(violations(path.relative_to(directory).as_posix(), path.read_text(encoding='utf-8')))
     for name in EXPORT_DIRS:
         for path in sorted((root / name).rglob('*.py')):
-            issues.extend(python_art_violations(path.relative_to(root).as_posix(), path.read_text(encoding='utf-8')))
+            relative, source = path.relative_to(root).as_posix(), path.read_text(encoding='utf-8')
+            issues.extend(python_art_violations(relative, source))
+            issues.extend(procedural_script_violations(relative, source))
         for path in sorted((root / name).rglob('*.java')):
             code = code_only(path.read_text(encoding='utf-8'))
             for match in re.finditer(r'\.\s*(?:fillRect|fillOval|fillPolygon|drawLine|drawOval|drawPolygon|setRGB)\s*\(', code):
                 issues.append(f'{path.relative_to(root).as_posix()}:{code.count(chr(10), 0, match.start()) + 1}: shape painting is not an authored sprite export')
     if (root / 'assets').is_dir():
         issues.extend(image_contracts(root))
+        issues.extend(exception_registry_issues(root))
     return issues
 
 

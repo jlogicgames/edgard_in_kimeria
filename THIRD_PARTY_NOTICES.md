@@ -68,6 +68,23 @@ author chose to redraw instead of asking the creator (#830): every adapted piece
 twigs, stubs and the two fallen trunks of `mid.grid`) was drawn from scratch with new silhouettes, so nothing derived from the pack
 remains in the repository. Credit is not required; the pack is named here with thanks for the first shapes.
 
+## Metrovania Style 2D platformer barbarian character assets by MOMONGA (former source, redrawn)
+
+The retired third-party `Tileset.png` (deleted with D112, #236) came from the "Update File.zip" of MOMONGA's
+[Metrovania Style 2D platformer barbarian character assets](https://momongaa.itch.io/metrovania-style-2d-platform-game-asset)
+(source given by the author, 2026-12-05; the archive itself has not been opened to confirm the tile pixels). What was taken from it:
+the bare trees and a small grass tuft, copied pixel for pixel, recoloured, into `art/terrain/forest/terrain.grid` as the pieces
+`prop-90` to `prop-137` (tile ids 90 to 137 of the terrain sheet), which the forest maps still place. They were redrawn by hand for
+this game on 2026-12-05 ([#831](https://github.com/jlogicgames/edgard_in_kimeria/issues/831), part of
+[#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)); `assets/images/Tileset/ForestTerrain.png` no longer carries
+a pixel of the pack in those tiles. The notice stays because git history still holds the old sheet.
+
+The pack's page, read on 2026-12-05, states two licences that disagree. Its metadata field says Creative Commons Zero v1.0. The
+author's own text allows free and commercial use and modification, forbids reselling or redistributing the assets on their own and
+forbids their use in AI creations; credit is not required. The stricter reading was followed: the pack's own files are not kept in
+this repository, and the redraw removes the pack's pixels from the shipped game. Credit is not required; it is given here with
+thanks.
+
 ## pixelfx (MIT) and Sprite Fusion (MIT)
 
 The room-exit portal (`PortalFx`, #552), the room-change ripple (`RoomRippleFx`, #553) and the soft pickup and fairy lights (`SoftGlowFx`,

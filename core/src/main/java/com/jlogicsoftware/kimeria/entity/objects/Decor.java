@@ -15,6 +15,9 @@ import java.util.Locale;
  * through it. No collision, not saved, never read by gameplay; {@code Level} draws it behind everything but the
  * background. Tiled type {@code Decor}, properties {@code kind} (see {@link #KINDS}) and optional boolean {@code mirror}.
  * <p>
+ * Two kinds brush: the bush (D64) and the flowers (#833, D202), a harmless bright decoy that is rare on purpose. The flowers
+ * never glow or pulse at rest (frame 0 without a hero); only a brush moves them, and each kind has its own body insets.
+ * <p>
  * A {@code still} kind (#299) has one frame, ignores {@link #notice} and {@link #update}, and so never moves.
  * <p>
  * Frame 0 is the rest pose; frames 1.. play at {@link #FPS} and the object returns to frame 0. It restarts only when
@@ -31,8 +34,15 @@ public final class Decor extends Entity {
     /**
      * The visible body of the bush inside its 32x24 frame (opaque pixels of every frame: x 3..30, y 6..24, measured on
      * {@code decor-bush.png}). The brush starts only when the hero's body box overlaps this body, not the whole rectangle.
+     * The other brushing kind, the flowers, has its own insets ({@link #FLOWERS_INSET_LEFT} and the like); a kind's body is its own.
      */
     public static final float BODY_INSET_LEFT = 3f, BODY_INSET_RIGHT = 2f, BODY_INSET_TOP = 6f;
+    /**
+     * The visible body of the flowers inside their 24x16 frame (#833): the opaque pixels of the four frames together cover
+     * x 0..24 and y 0..16 (measured on {@code decor-flowers.png}: the clump's heads and stems lean over the whole frame), so
+     * every inset is 0 and the brush starts when the hero's body box overlaps the frame itself.
+     */
+    public static final float FLOWERS_INSET_LEFT = 0f, FLOWERS_INSET_RIGHT = 0f, FLOWERS_INSET_TOP = 0f;
     /** Horizontal hero speed (px/s) below which the hero counts as standing. */
     public static final float MIN_SPEED = 1f;
     /**
@@ -43,7 +53,13 @@ public final class Decor extends Entity {
      * that {@code hangs} (a crown, #421, #635) is attached by its top edge, not its bottom; read only by tools/check_tiled_links.py.
      * A kind drawn {@code behindTiles} (the trunk, D122) is drawn before the play tiles, so a tree passes behind a ledge.
      */
-    private record Kind(SpriteSheets.Sheet sheet, int frames, boolean brushes, boolean still, boolean hangs, boolean behindTiles) { }
+    private record Kind(SpriteSheets.Sheet sheet, int frames, boolean brushes, boolean still, boolean hangs, boolean behindTiles,
+                        float insetLeft, float insetRight, float insetTop) {
+        /** A kind that does not brush needs no body: its insets are never read. */
+        Kind(SpriteSheets.Sheet sheet, int frames, boolean brushes, boolean still, boolean hangs, boolean behindTiles) {
+            this(sheet, frames, brushes, still, hangs, behindTiles, 0f, 0f, 0f);
+        }
+    }
 
     /**
      * One entry per kind: a new kind is one sheet and one table entry. The names and the {@code still} and {@code hangs} flags
@@ -51,7 +67,12 @@ public final class Decor extends Entity {
      * stands every kind on a solid except a hanging one, which it hangs from the room's top or a solid's underside.
      */
     private static final java.util.Map<String, Kind> KINDS = java.util.Map.ofEntries(
-        java.util.Map.entry("bush", new Kind(SpriteSheets.DECOR_BUSH, FRAMES, true, false, false, false)),
+        java.util.Map.entry("bush", new Kind(SpriteSheets.DECOR_BUSH, FRAMES, true, false, false, false,
+            BODY_INSET_LEFT, BODY_INSET_RIGHT, BODY_INSET_TOP)),
+        // #833 (D202): the harmless flower decoy, bright and rare. It brushes like the bush (D64) but is not still: it never glows or
+        // pulses at rest. Its body is its whole 24x16 frame.
+        java.util.Map.entry("flowers", new Kind(SpriteSheets.DECOR_FLOWERS, FRAMES, true, false, false, false,
+            FLOWERS_INSET_LEFT, FLOWERS_INSET_RIGHT, FLOWERS_INSET_TOP)),
         java.util.Map.entry("lookalike", new Kind(SpriteSheets.DECOR_LOOKALIKE, 1, false, true, false, false)),
         // #349 (D80): the trunk behind tree branches. No brush, and not `still`, which means a look-alike mushroom. D122: every
         // branch grows from one, and it is drawn behind the play tiles (a ledge in front of it hides it).
@@ -81,6 +102,7 @@ public final class Decor extends Entity {
     private final String kind;
     private final SpriteSheets.Sheet sheet;
     private final boolean still, brushes, behindTiles;
+    private final float insetLeft, insetRight, insetTop;
     private final TextureRegion[] frames;
     private final boolean mirror;
     private boolean playing, leanLeft;
@@ -95,6 +117,9 @@ public final class Decor extends Entity {
         still = k.still();
         brushes = k.brushes();
         behindTiles = k.behindTiles();
+        insetLeft = k.insetLeft();
+        insetRight = k.insetRight();
+        insetTop = k.insetTop();
         frames = new TextureRegion[k.frames()];
         for (int i = 0; i < frames.length; i++) frames[i] = sheet.frame(assets, i, 0);
         this.mirror = mirror;
@@ -110,15 +135,16 @@ public final class Decor extends Entity {
     }
 
     /**
-     * Starts the brush when the hero's body box overlaps the bush's visible body (the rectangle inset by
-     * {@link #BODY_INSET_LEFT}, {@link #BODY_INSET_RIGHT} and {@link #BODY_INSET_TOP}; the bottom is the floor) and the
+     * Starts the brush when the hero's body box overlaps the kind's visible body (the rectangle inset by the kind's own left,
+     * right and top insets, {@link #BODY_INSET_LEFT} and the like for the bush, {@link #FLOWERS_INSET_LEFT} and the like for the
+     * flowers; the bottom is the floor) and the
      * hero moves horizontally ({@code heroVelocityX}, px/s); the sprite leans the way the hero is heading. Touching
      * edges do not count. Does nothing while playing.
      */
     public void notice(Rectangle heroBody, float heroVelocityX) {
         if (!brushes || playing || Math.abs(heroVelocityX) < MIN_SPEED) return;
-        if (heroBody.x >= position.x + size.x - BODY_INSET_RIGHT || heroBody.x + heroBody.width <= position.x + BODY_INSET_LEFT
-            || heroBody.y >= position.y + size.y || heroBody.y + heroBody.height <= position.y + BODY_INSET_TOP) return;
+        if (heroBody.x >= position.x + size.x - insetRight || heroBody.x + heroBody.width <= position.x + insetLeft
+            || heroBody.y >= position.y + size.y || heroBody.y + heroBody.height <= position.y + insetTop) return;
         playing = true;
         elapsed = 0f;
         leanLeft = heroVelocityX < 0;
@@ -133,7 +159,7 @@ public final class Decor extends Entity {
     public boolean behindTiles() { return behindTiles; }
     /** True when the frame is drawn flipped left to right (the map's {@code mirror}). */
     public boolean mirror() { return mirror; }
-    /** True for a kind that plays its brush-past frames when the hero walks through it (the bush, D64). */
+    /** True for a kind that plays its brush-past frames when the hero walks through it (the bush, D64, and the flowers, #833). */
     public boolean brushes() { return brushes; }
     /** The frame drawn now: 0 at rest, then 1..frames-1 while playing. */
     public int frameIndex() { return playing ? Math.min(1 + (int) (elapsed * FPS), frames.length - 1) : 0; }
