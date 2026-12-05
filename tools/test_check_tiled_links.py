@@ -521,8 +521,8 @@ class DecorLinksTest(unittest.TestCase):
 
     def test_the_kinds_are_read_from_the_java_table(self):
         # trunk: #349 (D80), snag: D122, the second trunk and the three crowns: #635 (D162; they replaced #421's crown)
-        # flowers: #833 (D202), the harmless flower decoy: brushes like the bush, never still
-        self.assertEqual({'bush', 'flowers', 'lookalike', 'trunk', 'trunk-knot', 'snag', 'crown-droop', 'crown-broad', 'crown-round',
+        # flowers: #833 (D202), the harmless flower decoy: brushes like the bush, never still; flower-one, flower-tall, flower-two: #840
+        self.assertEqual({'bush', 'flowers', 'flower-one', 'flower-tall', 'flower-two', 'lookalike', 'trunk', 'trunk-knot', 'snag', 'crown-droop', 'crown-broad', 'crown-round',
                           'crown-droop-fine', 'crown-broad-fine', 'crown-round-fine'}, set(links.decor_kinds()))
         self.assertEqual(('lookalike',), links.decor_still_kinds())  # the flowers are not still
         self.assertEqual({'crown-droop', 'crown-broad', 'crown-round', 'crown-droop-fine', 'crown-broad-fine', 'crown-round-fine'},
@@ -847,8 +847,15 @@ class FlowersDecorLinksTest(unittest.TestCase):
     FLOOR = '<object id="9" x="0" y="320" width="2000" height="48"/>'
     BOX = 'x="800" y="304" width="24" height="16"'  # 24x16 standing on the floor at y 320
 
-    def flowers(self, box=BOX, id_=7):
-        return decor('flowers', box).replace('id="7"', f'id="{id_}"')
+    SIZES = {'flowers': (24, 16), 'flower-one': (12, 16), 'flower-tall': (12, 24), 'flower-two': (16, 16)}  # the sheets' sizes (#840)
+
+    def flowers(self, box=BOX, id_=7, kind_='flowers'):
+        return decor(kind_, box).replace('id="7"', f'id="{id_}"')
+
+    def one(self, kind_, x, id_=7):
+        """A flower of `kind_` at x, standing on the floor at y 320 with its own width and height."""
+        w, h = self.SIZES[kind_]
+        return self.flowers(f'x="{x}" y="{320 - h}" width="{w}" height="{h}"', id_, kind_)
 
     def trap(self, kind_, x, y=304, w=24, h=16, extra='', id_=20):
         return f'<object id="{id_}" name="T" type="{kind_}" x="{x}" y="{y}" width="{w}" height="{h}"><properties>{extra}</properties></object>'
@@ -865,10 +872,56 @@ class FlowersDecorLinksTest(unittest.TestCase):
             self.flowers('x="800" y="296" width="24" height="16"'))))
         self.assertNotIn('flowers', links.decor_still_kinds())
 
-    def test_more_than_two_flowers_are_named(self):
-        make = lambda n: ''.join(self.flowers(f'x="{800 + 100 * i}" y="304" width="24" height="16"', 50 + i) for i in range(n))
-        self.assertEqual([], self.run_map(make(2)))
-        self.assertTrue(any('at most 2 per map' in e for e in self.run_map(make(3))))
+    def test_more_than_eight_flowers_are_named(self):
+        kinds = sorted(self.SIZES)
+        make = lambda n: ''.join(self.one(kinds[i % 4], 200 + 150 * i, 50 + i) for i in range(n))
+        self.assertEqual(8, links.FLOWERS_MAX_PER_MAP)  # about six a map (6x the first three, D202 update)
+        self.assertEqual([], self.run_map(make(8)))
+        self.assertTrue(any('at most 8 per map' in e for e in self.run_map(make(9))))
+
+    def test_the_four_flower_kinds_are_all_held_to_the_rules(self):
+        self.assertEqual({'flowers', 'flower-one', 'flower-tall', 'flower-two'}, set(links.FLOWER_KINDS))
+        self.assertTrue(links.FLOWER_KINDS <= set(links.decor_kinds()))
+        for kind_, (w, h) in self.SIZES.items():
+            with self.subTest(kind_):
+                self.assertEqual([], self.run_map(self.one(kind_, 800)))                       # on the floor, nothing near
+                self.assertNotIn(kind_, links.decor_still_kinds())
+                # not on the floor: named like any decor
+                floating = self.flowers(f'x="800" y="{318 - h}" width="{w}" height="{h}"', kind_=kind_)
+                self.assertTrue(any('not on the top of a solid block' in e for e in self.run_map(floating)))
+                # a honey fungus 64 px away: the zone is the fungus's own 24 px plus its zone; named at 63 px, clear at 64 px
+                for gap, named in ((63, True), (64, False)):
+                    fungus_x = 800 - gap - 24 - 64  # the fungus's zone (default 64 px each side) ends `gap` px left of the flower
+                    errors = self.run_map(self.one(kind_, 800) + self.trap('HoneyFungus', fungus_x))
+                    self.assertEqual(named, any('within 64 px of the zone of HoneyFungus' in e for e in errors), (gap, errors))
+                # a lethal area (a thorn root, zone 24 each side) 48 px from the flower's own right edge: clear at 48, named at 47
+                for gap, named in ((48, False), (47, True)):
+                    root_x = 800 + w + gap + 24
+                    errors = self.run_map(self.one(kind_, 800) + self.trap('ThornRoot', root_x, w=16, extra='<property name="zone" value="24"/>', id_=21))
+                    self.assertEqual(named, any('of the lethal area of ThornRoot' in e for e in errors), (gap, errors))
+                # the floor must run 48 px either side of the flower's own width: a block 752..(800 + w + 48) holds it exactly
+                block = lambda left, right: f'<object id="9" x="{left}" y="320" width="{right - left}" height="48"/>'
+                exact = block(752, 800 + w + 48)
+                self.assertEqual([], [e for e in self.run_map(self.one(kind_, 800), floor=exact) if 'must stand on solid floor' in e])
+                for tight in (block(753, 800 + w + 48), block(752, 800 + w + 47)):  # one pixel short on the left, on the right
+                    self.assertTrue(any('must stand on solid floor' in e for e in self.run_map(self.one(kind_, 800), floor=tight)), tight)
+                # a fungus to the right of it: the flower comes before the first harmless honey fungus
+                fungus = self.trap('HoneyFungus', 1000, extra='<property name="zone" value="24"/>', id_=22)
+                self.assertTrue(any('before the first harmless HoneyFungus' in e for e in self.run_map(self.one(kind_, 800) + fungus)))
+
+    def test_flowers_keep_32_px_from_each_other_edge_to_edge(self):
+        self.assertEqual(32.0, links.FLOWERS_APART)
+        for a, b in (('flowers', 'flower-tall'), ('flower-one', 'flower-two'), ('flower-two', 'flower-one')):
+            with self.subTest((a, b)):
+                wa = self.SIZES[a][0]
+                self.assertEqual([], self.run_map(self.one(a, 800) + self.one(b, 800 + wa + 32, 8)))  # exactly 32 px apart
+                errors = self.run_map(self.one(a, 800) + self.one(b, 800 + wa + 31, 8))
+                self.assertTrue(any('within 32 px of the flowers' in e for e in errors), errors)
+                self.assertTrue(any('within 32 px of the flowers' in e for e in self.run_map(self.one(a, 800) + self.one(b, 800 + wa - 4, 8))))  # overlapping
+        # a taller flower over a shorter one still counts by its own rectangle, and a flower on another floor 200 px higher is far
+        high = '<object id="9" x="0" y="320" width="2000" height="48"/><object id="11" x="0" y="120" width="2000" height="16"/>'
+        up = self.flowers('x="800" y="104" width="12" height="16"', 8, 'flower-one')
+        self.assertEqual([], [e for e in self.run_map(self.one('flowers', 800) + up, floor=high) if 'within 32 px of the flowers' in e])
 
     def test_flowers_near_an_active_mushroom_or_the_healers_mushroom_are_named(self):
         # A honey fungus at x 700 (24 wide, default zone 64): its zone ends at 788; 64 px more reaches 852, over the flowers at 800.
@@ -892,13 +945,13 @@ class FlowersDecorLinksTest(unittest.TestCase):
     def test_flowers_within_48_px_of_a_lethal_area_are_named(self):
         # a thorn root at x 900 (16 wide) with zone 24 each side: its area is 876..940, 52 px from the flowers' right edge at 824
         root = lambda x: self.trap('ThornRoot', x, y=296, w=16, h=24, extra='<property name="zone" value="64"/>')
-        self.assertEqual([], [e for e in self.run_map(self.flowers() + root(940)) if 'lethal' in e])  # area 876..1020: 52 px away
+        self.assertEqual([], [e for e in self.run_map(self.flowers() + root(940)) if 'lethal' in e])  # area 876..1020: 52 px away (a jump is tested below)
         errors = self.run_map(self.flowers() + root(930))  # area 866..1010: 42 px away
         self.assertTrue(any('within 48 px of the lethal area of ThornRoot' in e for e in errors), errors)
         # a patrolling monster counts along its whole patrol (offNeg tiles to the left)
         mob = lambda x, neg: self.trap('RedMob', x, y=272, w=48, h=32, extra=f'<property name="offNeg" value="{neg}"/>')
         self.assertTrue(any('RedMob' in e for e in self.run_map(self.flowers() + mob(900, 3))))   # patrol 852..948: 28 px away
-        self.assertEqual([], [e for e in self.run_map(self.flowers() + mob(900, 0)) if 'RedMob' in e])  # at rest 900: 76 px away
+        self.assertEqual([], [e for e in self.run_map(self.flowers() + mob(960, 0)) if 'RedMob' in e])  # at rest 960: 136 px away, clear of a jump too
         # a falling trap counts by its drop zone
         stone = self.trap('FallingStone', 850, y=0, w=16, h=16, extra='<property name="zoneX" value="840"/><property name="zoneY" value="288"/>'
                           '<property name="zoneWidth" value="48"/><property name="zoneHeight" value="32"/>')
@@ -967,6 +1020,149 @@ class FlowersDecorLinksTest(unittest.TestCase):
     def test_a_walking_mob_has_no_reach_beyond_its_patrol_and_the_gap(self):
         self.assertIsNone(links.monster_reach(ET.fromstring('<object id="1" type="RedMob" x="0" y="0" width="48" height="32"/>')))
 
+    def test_a_flower_is_not_in_the_travel_area_of_anything_that_moves(self):
+        # Level.movingAreas: a ladder's drop, an escalator's range, a vertical wall's raised stop and travel box, a falling platform's fall
+        flower = self.one('flower-one', 800)  # x 800..812, y 304..320
+        ladder = lambda x: self.trap('Ladder', x, y=100, w=16, h=128, extra='<property name="dropDistance" value="112"/>', id_=21)
+        wall = lambda x: self.trap('Actionable', x, y=336, w=16, h=64, extra='<property name="type" value="Wall"/><property name="movement" value="vertical"/>', id_=22)
+        belt = lambda x: self.trap('Escalator', x, y=240, w=32, h=16, extra='<property name="isVertical" value="true"/><property name="offNeg" value="2"/><property name="offPos" value="2"/>', id_=23)
+        falls = lambda x: self.trap('FallingPlatform', x, y=100, w=32, h=16, id_=24)
+        # (builder, x just clear of the 16 px margin, x one pixel inside it): the margin is FLOWERS_MOVING_GAP on each side of the area
+        cases = {'Ladder': (ladder, 812 + 16, 812 + 15), 'Actionable': (wall, 812 + 16, 812 + 15),
+                 'Escalator': (belt, 812 + 16, 812 + 15),  # a vertical belt: its range runs from 2 tiles above to 2 tiles below, down to y 320
+                 'FallingPlatform': (falls, 812 + 16, 812 + 15)}
+        self.assertEqual(16.0, links.FLOWERS_MOVING_GAP)
+        for name, (build, clear, inside) in cases.items():
+            with self.subTest(name):
+                self.assertEqual([], [e for e in self.run_map(flower + build(clear + 0)) if 'travel area' in e], 'clear')
+                errors = self.run_map(flower + build(inside))
+                self.assertTrue(any('travel area of ' + name in e for e in errors), errors)
+        # a horizontal belt's range runs to the left of its x as well (offNeg tiles of 32 px), here along the flower's own floor level
+        along = self.trap('Escalator', 900, y=304, w=32, h=16, extra='<property name="offNeg" value="3"/><property name="offPos" value="0"/>', id_=27)
+        self.assertTrue(any('travel area of Escalator' in e for e in self.run_map(flower + along)))
+        along_far = self.trap('Escalator', 940, y=304, w=32, h=16, extra='<property name="offNeg" value="3"/><property name="offPos" value="0"/>', id_=27)
+        self.assertEqual([], [e for e in self.run_map(flower + along_far) if 'travel area' in e])  # range 844..: 32 px clear
+        self.assertTrue(any('travel area of Actionable' in e for e in self.run_map(flower + self.trap('Actionable', 790, y=368, w=16, h=64, id_=25,
+            extra='<property name="type" value="Wall"/><property name="movement" value="vertical"/>'))))  # lowered at y 368, raised stop y 304..368
+        # a wall that does not move vertically has no travel area
+        still = self.trap('Actionable', 812 + 16, y=240, w=16, h=64, extra='<property name="type" value="Wall"/><property name="movement" value="horizontal"/>', id_=26)
+        self.assertEqual([], [e for e in self.run_map(flower + still) if 'travel area' in e])
+
+    def test_flowers_keep_48_px_from_checkpoints_room_entrances_and_room_exits(self):
+        self.assertEqual(48.0, links.FLOWERS_STANDING_GAP)
+        flower = self.one('flower-one', 800)  # x 800..812
+        gate = lambda errors: [e for e in errors if ' px of the checkpoint' in e or ' px of the room e' in e]
+        # a checkpoint (a spawn object): 48 px away passes, 47 fails, on either side
+        post = lambda x: self.trap('Checkpoint', x, y=288, w=24, h=32, id_=21)
+        self.assertEqual([], gate(self.run_map(flower + post(812 + 48))))
+        self.assertTrue(any('px of the checkpoint' in e for e in self.run_map(flower + post(812 + 47))))
+        self.assertEqual([], gate(self.run_map(flower + post(800 - 48 - 24))))
+        self.assertTrue(any('px of the checkpoint' in e for e in self.run_map(flower + post(800 - 47 - 24))))
+        # a room's entrance is the hero's start body (box x + 17 .. +31, y + 20 .. +48), not the RoomStart point
+        start = lambda x: f'<object id="30" name="r" type="RoomStart" x="{x}" y="256" width="0" height="0"/>'
+        self.assertEqual([], gate(self.run_map(flower, rooms=start(812 + 48 - 17))))
+        self.assertTrue(any('room entrance' in e for e in self.run_map(flower, rooms=start(812 + 47 - 17))))
+        self.assertEqual([], gate(self.run_map(flower, rooms=start(800 - 48 - 31))))
+        self.assertTrue(any('room entrance' in e for e in self.run_map(flower, rooms=start(800 - 47 - 31))))
+        # a room's exit box
+        leave = lambda x: f'<object id="31" name="r" type="RoomExit" x="{x}" y="256" width="24" height="48"/>'
+        self.assertEqual([], gate(self.run_map(flower, rooms=leave(812 + 48))))
+        self.assertTrue(any('room exit' in e for e in self.run_map(flower, rooms=leave(812 + 47))))
+        self.assertTrue(any('room exit' in e for e in self.run_map(flower, rooms=leave(800 - 47 - 24))))
+        # the old forest-2 clump ended exactly where the exit began: no gap at all
+        self.assertTrue(any('room exit' in e for e in self.run_map(self.one('flowers', 680), rooms=f'<object id="32" name="r" type="RoomExit" x="704" y="256" width="16" height="48"/>')))
+
+    def test_flowers_keep_16_px_from_every_other_gameplay_object(self):
+        self.assertEqual(16.0, links.FLOWERS_OBJECT_GAP)
+        flower = self.one('flower-one', 800)  # x 800..812
+        for name in ('Trigger', 'Checkpoint', 'Ladder'):
+            with self.subTest(name):
+                other = lambda x: self.trap(name, x, y=288, w=16, h=32, id_=21)
+                near = lambda errors: [e for e in errors if f'px of {name}' in e]
+                self.assertEqual([], near(self.run_map(flower + other(812 + 16))))
+                self.assertTrue(near(self.run_map(flower + other(812 + 15))))
+                self.assertTrue(near(self.run_map(flower + other(800 - 15 - 16))))
+                self.assertEqual([], near(self.run_map(flower + other(800 - 16 - 16))))
+
+    def test_flowers_keep_64_px_from_every_pickup(self):
+        self.assertEqual(64.0, links.FLOWERS_PICKUP_GAP)
+        flower = self.one('flower-one', 800)
+        for name in ('Collectable', 'Stone', 'FireballRefill'):
+            with self.subTest(name):
+                item = lambda x: self.trap(name, x, y=288, w=16, h=16, id_=21)
+                self.assertEqual([], [e for e in self.run_map(flower + item(812 + 64)) if 'pickup' in e])
+                self.assertTrue(any('of the pickup ' + name in e for e in self.run_map(flower + item(812 + 63))))
+                self.assertTrue(any('of the pickup ' + name in e for e in self.run_map(flower + item(800 - 63 - 16))))
+
+    def test_flowers_keep_16_px_from_other_floor_decor_and_never_overlap_it(self):
+        self.assertEqual(16.0, links.FLOWERS_DECOR_GAP)
+        flower = self.one('flower-tall', 800)  # x 800..812
+        for kind_, w, h in (('bush', 32, 24), ('trunk', 28, 288)):
+            with self.subTest(kind_):
+                other = lambda x: decor(kind_, f'x="{x}" y="{320 - h}" width="{w}" height="{h}"').replace('id="7"', 'id="40"')
+                self.assertEqual([], [e for e in self.run_map(flower + other(812 + 16)) if 'decor' in e.lower() and 'flowers' in e])
+                self.assertTrue(any('within 16 px of the decor' in e for e in self.run_map(flower + other(812 + 15))))
+                self.assertTrue(any('within 16 px of the decor' in e for e in self.run_map(flower + other(800 - 15 - w))))
+                self.assertTrue(any('overlap the decor' in e for e in self.run_map(flower + other(808))))  # a bush or trunk across it
+        # a flower is not held to this rule by another flower (they keep FLOWERS_APART from each other instead)
+        self.assertEqual([], [e for e in self.run_map(flower + self.one('flower-two', 812 + 32, 8)) if 'the decor' in e])
+
+    def test_two_flowers_of_one_kind_never_meet_back_to_back_in_play_or_x_order(self):
+        two_flowers = lambda a, b: self.one(a, 300, 7) + self.one(b, 700, 8)
+        same = [e for e in self.run_map(two_flowers('flower-one', 'flower-one')) if 'back to back' in e]
+        self.assertTrue(same, 'two of one kind next to each other are named')
+        self.assertEqual([], [e for e in self.run_map(two_flowers('flower-one', 'flower-two')) if 'back to back' in e])
+        # the rooms layer sets the play order: left (x 0..1000) is played after right (1000..2000), so x 300 follows x 1100
+        right = '<object id="40" name="right" type="Room" x="1000" y="0" width="1000" height="368"/>'
+        left = '<object id="41" name="left" type="Room" x="0" y="0" width="1000" height="368"/>'
+        three = self.one('flower-one', 300, 7) + self.one('flower-two', 1100, 8) + self.one('flower-one', 1500, 9)
+        # x order: one, two, one (fine); play order (right first): two, one (x 1500), one (x 300): a pair of one kind
+        errors = self.run_map(three, rooms=right + left)
+        self.assertTrue(any('back to back' in e for e in errors), errors)
+        self.assertEqual([], [e for e in self.run_map(three, rooms=left + right) if 'back to back' in e])  # play order = x order: one, two, one
+
+    def test_a_flower_is_not_within_one_running_jump_of_a_lethal_area(self):
+        # the reach is read from Player.java, never a literal here: JUMP_SPEED, GRAVITY_PER_STEP, MOVE_SPEED and the body width
+        self.assertAlmostEqual(114.1, links.JUMP_LENGTH, delta=0.1)
+        self.assertAlmostEqual(74.2, links.JUMP_RISE, delta=0.1)
+        self.assertAlmostEqual(links.JUMP_LENGTH + links.HERO_BODY[2], links.FLOWERS_JUMP_REACH)
+        reach = links.FLOWERS_JUMP_REACH  # 128.08
+        flower = self.flowers()  # x 800..824, floor y 320
+        # a thorn root (16 wide, zone 64 each side, so its area is x-64 .. x+80), 48 px clear of the flower but inside a jump
+        root = lambda x: self.trap('ThornRoot', x, y=296, w=16, h=24, extra='<property name="zone" value="64"/>', id_=21)
+        jump = lambda errors: [e for e in errors if 'running jump' in e]
+        self.assertTrue(jump(self.run_map(flower + root(960))))  # area 896..1040: 72 px away, one jump lands on it
+        self.assertTrue(jump(self.run_map(flower + root(1016))))  # area left 952 < 824 + 128.08
+        self.assertEqual([], jump(self.run_map(flower + root(1017))))  # area left 953 > 952.08: clear
+        self.assertTrue(jump(self.run_map(flower + root(592))))  # to the left: area right 672 > 800 - 128.08
+        self.assertEqual([], jump(self.run_map(flower + root(591))))  # 671 < 671.92
+        # a jump needs floor to land on: with the floor ending at 900 a danger area beyond it is no landing place
+        short = '<object id="9" x="0" y="320" width="900" height="48"/>'
+        self.assertEqual([], jump(self.run_map(flower + root(1000), floor=short)))
+        self.assertTrue(jump(self.run_map(flower + root(960), floor=short)))  # area 896..: floor under 896..900
+        # high up it is out of the arc: a bat flying 220 px over the floor is not met by a hero who jumps (rise 74 px + body 28 px)
+        bat = lambda y: self.trap('Bat', 900, y=y, w=24, h=16, id_=22)
+        self.assertEqual([], jump(self.run_map(flower + bat(80))))
+        self.assertTrue(jump(self.run_map(flower + bat(230))))  # 320 - 102 = 218: the band's top
+        # only the same room: the same root across a room boundary is another room's danger
+        mine = '<object id="40" name="a" type="Room" x="0" y="0" width="900" height="368"/>'
+        other = '<object id="41" name="b" type="Room" x="900" y="0" width="1100" height="368"/>'
+        self.assertEqual([], jump(self.run_map(flower + root(1000), rooms=mine + other)))
+        self.assertTrue(jump(self.run_map(flower + root(1000), rooms=other.replace('x="900"', 'x="0"').replace('width="1100"', 'width="2000"'))))
+
+    def test_a_swarms_scatter_reach_counts_as_its_lethal_area(self):
+        # MosquitoSwarm.problem sweeps SCATTER_REACH (12 px) beyond the cloud on either side after a sword swing
+        self.assertEqual(12.0, links.SWARM_REACH)
+        flower = self.flowers()  # right edge 824: the 48 px margin ends at 872
+        swarm = lambda x: self.trap('MosquitoSwarm', x, y=228, w=22, h=66, id_=21)
+        self.assertEqual([], [e for e in self.run_map(flower + swarm(884)) if 'within 48 px of the lethal area of MosquitoSwarm' in e])  # area from 872
+        self.assertTrue(any('within 48 px of the lethal area of MosquitoSwarm' in e for e in self.run_map(flower + swarm(883))))  # without the reach 883 > 872 would pass
+        self.assertEqual(links.lethal_area(ET.fromstring(swarm(900))), (888.0, 228.0, 46.0, 66.0))
+
+    def test_a_falling_stones_column_counts_as_its_lethal_area_for_the_jump(self):
+        stone = self.trap('FallingStone', 900, y=0, w=16, h=16, id_=21)  # drops from y 0 to the floor at 320 in a 16 px column
+        self.assertTrue(any('running jump' in e or 'lethal area of FallingStone' in e for e in self.run_map(self.flowers() + stone)))
+
     def test_flowers_must_come_after_the_first_harmless_honey_fungus(self):
         fungus = lambda x: self.trap('HoneyFungus', x, extra='<property name="zone" value="24"/>')
         self.assertEqual([], self.run_map(self.flowers() + fungus(300)))  # a fungus well to the left: the flowers come after it
@@ -1010,16 +1206,20 @@ class FlowersDecorLinksTest(unittest.TestCase):
     def test_a_bush_is_not_held_to_the_flowers_rules(self):
         self.assertEqual([], self.run_map(decor(box='x="800" y="296" width="32" height="24"') + self.trap('ThornRoot', 830, y=296, w=16, h=24)))
 
-    def test_the_shipped_maps_hold_exactly_three_flowers_one_per_map(self):
+    def test_the_shipped_maps_hold_eight_flowers_of_four_kinds_and_pass_every_flower_rule(self):
+        sizes = FlowersDecorLinksTest.SIZES
         found = {}
         for name in ('forest-0', 'forest-1', 'forest-2'):
             root = ET.parse(links.MAPS / f'{name}.tmx').getroot()
-            found[name] = [o for o in root.iter('object') if o.get('type') == 'Decor' and links.prop(o, 'kind') == 'flowers']
+            found[name] = [o for o in root.iter('object') if o.get('type') == 'Decor' and links.prop(o, 'kind') in links.FLOWER_KINDS]
             self.assertEqual([], links.check_map(links.MAPS / f'{name}.tmx'))
-        self.assertEqual({'forest-0': 1, 'forest-1': 1, 'forest-2': 1}, {name: len(objs) for name, objs in found.items()})
+        self.assertEqual({'forest-0': 5, 'forest-1': 3, 'forest-2': 0}, {name: len(objs) for name, objs in found.items()})
+        self.assertTrue(all(len(objs) <= links.FLOWERS_MAX_PER_MAP for objs in found.values()))
+        kinds = {links.prop(o, 'kind') for objs in found.values() for o in objs}
+        self.assertEqual(set(links.FLOWER_KINDS), kinds)  # all four kinds are met in the shipped forest
         for objs in found.values():
             for o in objs:
-                self.assertEqual(('24', '16'), (o.get('width'), o.get('height')))
+                self.assertEqual(sizes[links.prop(o, 'kind')], (int(o.get('width')), int(o.get('height'))), links.describe(o))
 
 
 class HangingHiveLinksTest(unittest.TestCase):

@@ -196,6 +196,10 @@ SPRITES = {
     # #833 (D202): the flower decoy is a deliberate look-alike of an active mushroom (bright, honey and bone), so it is measured in the
     # active tier on purpose (outline >= ACTIVE_OUTLINE_MIN), not the decor tier a bush is in; all four frames, as the brush shows them.
     'Decor:flowers': ('active', 'objects/decor-flowers.png', (0, 0, 24, 16), 4, 'floor', FULL),
+    # #840 (D202 update): the three single-flower kinds, measured exactly like the clump (active tier, all four frames).
+    'Decor:flower-one': ('active', 'objects/decor-flower-one.png', (0, 0, 12, 16), 4, 'floor', FULL),
+    'Decor:flower-tall': ('active', 'objects/decor-flower-tall.png', (0, 0, 12, 24), 4, 'floor', FULL),
+    'Decor:flower-two': ('active', 'objects/decor-flower-two.png', (0, 0, 16, 16), 4, 'floor', FULL),
     'Decor:lookalike': ('decor', 'objects/decor-lookalike.png', (0, 0, 24, 16), 1, 'floor', FULL),
     'HangingVine': ('decor', 'objects/decor-vine.png', (0, 0, 8, 40), 1, 'top', FULL),
     'Decor:trunk': ('decor', 'objects/decor-trunk.png', (0, 0, 28, 288), 1, 'floor', FULL),  # #349: behind the branches
