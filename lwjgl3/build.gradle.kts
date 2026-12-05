@@ -157,8 +157,8 @@ val desktopLaunchArgs: List<String> = buildList {
     // macOS needs -XstartOnFirstThread for LWJGL3/GLFW to create a window.
     if (System.getProperty("os.name").lowercase().contains("mac")) {
         add("-XstartOnFirstThread")
-        // The dock shows the shield with the sun in a run from source too (D187); a packaged .app has its .icns.
-        add("-Xdock:icon=${rootProject.file("lwjgl3/packaging/kimeria.png").absolutePath}")
+        // No -Xdock:icon: with it the Dock still showed the generic "exec" tile (measured, #820; it is an AWT option and the game loads no AWT).
+        // MacDockIcon sets the shield with the sun (D187) on NSApplication itself; a packaged .app has its .icns.
 
         // On some very new macOS builds, LWJGL's bundled GLFW native fails
         // to enumerate monitors (glfwGetPrimaryMonitor() returns NULL,
@@ -197,6 +197,8 @@ val devRuntimeOnly: Configuration = configurations.getByName("devRuntimeOnly")
 dependencies {
     devImplementation("com.badlogicgames.gdx:gdx:$gdxVersion")
     devImplementation("com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion")
+    // Only the launcher's MacDockIcon from main (#820), never the game or its resources.
+    devImplementation(files(sourceSets["main"].output.classesDirs))
     // Not :core -- DevHost loads core itself, from freshly compiled classes, in a throwaway
     // class loader. Only what core needs from its parent loader goes here.
     devRuntimeOnly("com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop")

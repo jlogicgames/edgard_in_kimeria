@@ -618,7 +618,7 @@ The portal's `disappear` after the boss is unchanged.
   `AudioSwitchTest` (follows Sound only), `RoomTest` (a checkpoint plays it once and no sound effect). Preview:
   `art/audio/previews/exit_fanfare.png`.
 - **Regenerate:** `python3 tools/audio/generate_music.py`.
-- **Status:** generated and gated; the author auditioned it when it shipped (#770), then reported it silent with Music off ([#793](https://github.com/jlogicgames/edgard_in_kimeria/issues/793)): fixed by D189, to be heard again in the game on desktop, web and a phone under #793 (the agent cannot hear it). What to hear: finish the
+- **Status:** generated and gated; the author auditioned it when it shipped (#770), then reported it silent with Music off ([#793](https://github.com/jlogicgames/edgard_in_kimeria/issues/793)): fixed by D189 and heard again by the author in the game on desktop, web and a phone, 2026-12-05 (#793). What to hear: finish the
   first level and stand at the checkpoint: the fanfare should rise and land on the last chord as the salute ends.
 
 ## The Sound and Music switches ([D141](DECISIONS.md#d141-options-has-a-sound-switch-and-a-music-switch-494-2026-11-25), #494)

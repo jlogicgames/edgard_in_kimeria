@@ -12,7 +12,8 @@ public class Lwjgl3Launcher {
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Edgard in Kimeria");
         // The shield with the sun (D187): the sizes the window, the taskbar and the Alt-Tab list pick from. macOS has no window icon here:
-        // its dock shows the .app's .icns, or -Xdock:icon in a run from source.
+        // its Dock shows the .app's .icns, and a bare process (run from source, the jar) gets it from MacDockIcon (#820).
+        config.setWindowListener(MacDockIcon.whenWindowCreated());
         config.setWindowIcon(Files.FileType.Classpath, "icons/icon-16.png", "icons/icon-32.png", "icons/icon-64.png", "icons/icon-128.png", "icons/icon-256.png");
         config.useVsync(true);
         config.setForegroundFPS(60);
