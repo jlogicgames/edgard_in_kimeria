@@ -9,10 +9,17 @@ import com.badlogic.gdx.math.MathUtils;
 /**
  * The arms of Kimeria on the web loading screen (#824): a detailed illustration in the finish of the dialogue portraits,
  * drawn dim with a put-out sun, and lit ray by ray as the files arrive. The art is {@code assets/images/ui/loading-arms.png},
- * rendered by {@code tools/loading_arms.py}: the dim arms on the left, and on the right the lit pieces that go over it (the
- * sun's warm glow on the field, the lit disc and the eight rays, each cut to its own box). Progress 0 to 1 lights the disc
+ * rendered by {@code tools/loading_arms.py} (the one procedural art script the repository allows, D201): the dim arms on the left,
+ * and on the right the lit pieces that go over it (the sun's warm glow on the field, the lit disc and the eight rays, each cut to
+ * its own box). Progress 0 to 1 lights the disc
  * first, then the rays one after another from the top clockwise, then the glow once the last ray is lit; an unlit part smoulders in a faint ember that
  * runs round the sun, so a stalled load still moves and the number of rays still to come shows.
+ *
+ * <p>Two units: the <em>art pixel</em> is the logical size of the picture ({@link #WIDTH} by {@link #HEIGHT}, 256x384, what the
+ * loading screen lays out and what {@code scale} counts), and the <em>texel</em> is a pixel of the atlas, {@link #TEXELS} (2) to an art
+ * pixel, so the atlas has twice the detail of the layout. {@link #PIECES}, {@link #GUTTER}, {@link #ATLAS_WIDTH} and
+ * {@link #ATLAS_HEIGHT} are in texels; {@link #WIDTH}, {@link #HEIGHT} and the {@code left}, {@code top}, {@code scale} of {@link #draw} are
+ * in art pixels.
  *
  * <p>The atlas is drawn with linear filtering (a smooth illustration, as the portraits). A piece is cut from the atlas along
  * its own tight box, soft rim included, and drawn over exactly that box; every piece keeps a transparent gutter of
@@ -23,31 +30,40 @@ import com.badlogic.gdx.math.MathUtils;
  */
 public final class LoadingArms {
     public static final String ART = "images/ui/loading-arms.png";
-    /** The arms picture and the whole atlas, in art pixels. */
-    public static final int WIDTH = 256, HEIGHT = 384, ATLAS_WIDTH = 480, ATLAS_HEIGHT = 384;
+    /** The arms picture in art pixels (the logical layout), and how many atlas texels make one art pixel ({@code EXPORT} in the script). */
+    public static final int WIDTH = 256, HEIGHT = 384, TEXELS = 2;
+    /** The whole atlas, in texels. */
+    public static final int ATLAS_WIDTH = 960, ATLAS_HEIGHT = 768;
     /** The lit pieces, in drawing order: the glow, the disc, then the eight rays clockwise from the top. */
     public static final int GLOW = 0, DISC = 1, FIRST_RAY = 2, RAY_COUNT = 8, PIECE_COUNT = FIRST_RAY + RAY_COUNT;
-    /** Columns of a {@link #PIECES} row: the box in the atlas, then where it lies in the arms picture. */
+    /** Columns of a {@link #PIECES} row: the box in the atlas, then where it lies in the arms picture (both in texels of the 2x picture). */
     static final int SRC_X = 0, SRC_Y = 1, SRC_W = 2, SRC_H = 3, DST_X = 4, DST_Y = 5;
-    /** Printed by {@code tools/loading_arms.py}; {@code LoadingArmsTest} reads the PNG against it. */
+    /** In texels, printed by {@code tools/loading_arms.py}; {@code LoadingArmsTest} reads the PNG against it. */
     static final int[][] PIECES = {
-        {258, 2, 190, 186, 33, 114},  // glow
-        {258, 190, 78, 78, 89, 164},  // disc
-        {338, 190, 20, 48, 118, 116},  // ray0
-        {360, 190, 29, 29, 153, 149},  // ray1
-        {391, 190, 48, 20, 167, 193},  // ray2
-        {441, 190, 29, 29, 153, 228},  // ray3
-        {258, 270, 20, 48, 118, 242},  // ray4
-        {280, 270, 29, 29, 74, 228},  // ray5
-        {311, 270, 48, 20, 41, 193},  // ray6
-        {361, 270, 29, 29, 74, 149},  // ray7
+        {514, 2, 378, 371, 67, 228},  // glow
+        {514, 375, 154, 154, 179, 329},  // disc
+        {670, 375, 38, 94, 237, 233},  // ray0
+        {710, 375, 56, 56, 307, 299},  // ray1
+        {768, 375, 94, 38, 335, 387},  // ray2
+        {864, 375, 56, 56, 307, 457},  // ray3
+        {514, 531, 38, 94, 237, 485},  // ray4
+        {554, 531, 56, 56, 149, 457},  // ray5
+        {612, 531, 94, 38, 83, 387},  // ray6
+        {708, 531, 56, 56, 149, 299},  // ray7
     };
 
     /** The disc lights over the first part of the progress, the rays share the middle, and the glow comes in over the last part. */
     public static final float DISC_SHARE = 0.15f, GLOW_FROM = 0.85f;
     /** An unlit part smoulders up to this strength; the ember takes this long to go round the sun. */
     public static final float EMBER_ALPHA = 0.16f, EMBER_PERIOD = 2.8f;
-    /** The transparent margin round every lit piece in the atlas, in texels ({@code PIECE_PAD} in {@code tools/loading_arms.py}). */
+    /**
+     * How long the fully lit sun is held before the hand-off to the game, in seconds. The author asked for "a short pause"
+     * (2026-12-05); the length is the implementer's choice and open to change in #824.
+     */
+    public static final float HOLD_SECONDS = 0.5f;
+    /** The value of {@link #advanceHold} while the sun is not yet fully lit. */
+    public static final float HOLD_NOT_STARTED = -1f;
+    /** The transparent margin round every lit piece in the atlas, in texels of the 2x atlas ({@code PIECE_PAD} in {@code tools/loading_arms.py}). */
     static final int GUTTER = 2;
     /** A piece fainter than this is not drawn. */
     private static final float MIN_ALPHA = 0.004f;
@@ -66,7 +82,7 @@ public final class LoadingArms {
     public static LoadingArms of(Texture atlas) {
         atlas.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         TextureRegion[] built = new TextureRegion[PIECE_COUNT + 1];
-        built[0] = cut(atlas, 0, 0, WIDTH, HEIGHT);
+        built[0] = cut(atlas, 0, 0, WIDTH * TEXELS, HEIGHT * TEXELS);
         for (int p = 0; p < PIECE_COUNT; p++) {
             int[] row = PIECES[p];
             built[p + 1] = cut(atlas, row[SRC_X], row[SRC_Y], row[SRC_W], row[SRC_H]);
@@ -101,6 +117,21 @@ public final class LoadingArms {
         return EMBER_ALPHA * (HALF - HALF * MathUtils.cos(MathUtils.PI2 * (time / EMBER_PERIOD - (float) index / (RAY_COUNT + 1))));
     }
 
+    /**
+     * The hold's clock after one frame of {@code delta} seconds, given the {@code held} time so far and the lit {@code progress}.
+     * It stays {@link #HOLD_NOT_STARTED} until the progress reaches 1; the frame that gets there starts it at 0 and every later
+     * frame adds its whole delta, so a long frame cannot skip the hold (it is over once {@code held >= HOLD_SECONDS}).
+     */
+    public static float advanceHold(float held, float progress, float delta) {
+        if (progress < 1f) return HOLD_NOT_STARTED;
+        return held < 0f ? 0f : held + delta;
+    }
+
+    /** True once the fully lit sun has been held for {@link #HOLD_SECONDS}. */
+    public static boolean holdOver(float held) {
+        return held >= HOLD_SECONDS;
+    }
+
     private static float smooth(float t) {
         float c = MathUtils.clamp(t, 0f, 1f);
         return c * c * (SMOOTH_A - 2f * c);
@@ -108,7 +139,8 @@ public final class LoadingArms {
 
     /**
      * Draws the arms with the sun lit to {@code progress}, the picture's top-left at ({@code left}, {@code top}) and
-     * {@code scale} screen pixels to an art pixel; {@code time} (seconds) moves the ember of what is still dark.
+     * {@code scale} screen pixels to an art pixel (not to a texel: the picture covers {@link #WIDTH} * {@code scale} by
+     * {@link #HEIGHT} * {@code scale} whatever the atlas resolution); {@code time} (seconds) moves the ember of what is still dark.
      */
     public void draw(Batch batch, float left, float top, float scale, float progress, float time) {
         float saved = batch.getPackedColor();
@@ -127,7 +159,8 @@ public final class LoadingArms {
     private void piece(Batch batch, int piece, float left, float top, float scale, float alpha) {
         if (alpha < MIN_ALPHA) return;
         int[] row = PIECES[piece];
+        float texel = scale / TEXELS;
         batch.setColor(1f, 1f, 1f, alpha);
-        batch.draw(regions[piece + 1], left + row[DST_X] * scale, top + row[DST_Y] * scale, row[SRC_W] * scale, row[SRC_H] * scale);
+        batch.draw(regions[piece + 1], left + row[DST_X] * texel, top + row[DST_Y] * texel, row[SRC_W] * texel, row[SRC_H] * texel);
     }
 }

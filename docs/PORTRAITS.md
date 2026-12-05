@@ -70,31 +70,40 @@ continuation prompts use the existing dialogue model; the layout is D78's.
 
 The web loading screen ([#822](https://github.com/jlogicgames/edgard_in_kimeria/issues/822), `KimeriaPreloader`) draws the arms of
 Kimeria as a detailed illustration in the portraits' finish (smooth, linear filter, light from the moon at the upper right) instead of the 24x36 pixel
-sprite. The composition and progress form are in [ART_DIRECTION.md, "Kingdom arms"](ART_DIRECTION.md#kingdom-arms-350-playtest-f12); the design is
-**pending author approval** ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)).
+sprite. The composition and progress form are in [ART_DIRECTION.md, "Kingdom arms"](ART_DIRECTION.md#kingdom-arms-350-playtest-f12); the design
+and the script render are decided by the author, 2026-12-05 ([D201](DECISIONS.md#d201-the-loading-arms-are-a-script-render-the-one-procedural-art-exception-and-their-atlas-is-2x-824-2026-12-05-excepts-d21-and-principle-6-of-the-style-system)).
+The hand-off to the game waits for the fully lit sun to be held for `LoadingArms.HOLD_SECONDS` (0.5 s, so a cached reload shows about 0.625 s of light plus the hold; the length is open to change in [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)).
 
 | Piece | Path | Notes |
 | --- | --- | --- |
-| Detailed master | `art/loading/loading-arms-master.png` | 1024x1536, transparent, 382,865 bytes |
-| Runtime atlas | `assets/images/ui/loading-arms.png` | 480x384 PNG8 (palette 256), 20,446 bytes: the dim arms 256x384 on the left, then the lit glow, disc and eight rays as pieces with 2 px transparent gutters |
+| Detailed master | `art/loading/loading-arms-master.png` | 1024x1536 (4 samples to a logical pixel), transparent, 382,235 bytes |
+| Runtime atlas | `assets/images/ui/loading-arms.png` | 960x768 PNG8 (palette 256), 46,878 bytes, 2x (2 texels to a logical pixel): the dim arms 512x768 texels on the left, then the lit glow, disc and eight rays as pieces with 2-texel transparent gutters; the picture is still laid out as 256x384 art pixels |
 | Generator | `tools/loading_arms.py` | deterministic; writes both files |
-| Test | `tools/test_loading_arms.py`, `LoadingArmsTest` | the atlas is the decoded RGBA against a fresh unquantized render: the alpha==0 mask must match exactly, mean abs difference at most 0.8 (`VERIFY_MEAN`) and max at most 56 (`VERIFY_MAX`; measured 0.226 and 25); the master is the decoded RGBA, at most 2 channel steps and mean at most 0.02 (measured 0 and 0); the Java piece table equals the script table exactly. A changed colour constant fails the mask or reaches a max of 240 to 255. The Java test reads the PNG against the piece table and asserts every piece is tight and keeps the 2 px transparent gutter |
+| Test | `tools/test_loading_arms.py`, `LoadingArmsTest` | the atlas is the decoded RGBA against a fresh unquantized render: the alpha==0 mask must match exactly, mean abs difference at most 0.8 (`VERIFY_MEAN`) and max at most 56 (`VERIFY_MAX`; measured 0.178 and 33 at 2x, 0.226 and 25 at 1x); the master is the decoded RGBA, at most 2 channel steps and mean at most 0.02 (measured 0 and 0); the Java piece table equals the script table exactly. A changed colour constant fails the mask or reaches a max of 240 to 255. The Java test reads the PNG against the piece table and asserts every piece is tight and keeps the 2-texel transparent gutter; the atlas is at most 50 KB (it was 32 KB at 1x, D201) |
 
-Each lit piece (disc, eight rays) is cut along its tight box and drawn over exactly that box; the 2 px fully transparent gutter around it
-(`LoadingArms.GUTTER`, equal to `PIECE_PAD` in the script) keeps linear filtering from bleeding a neighbour in, with no half-texel inset.
-`assets/images/ui/loading-arms.png` is registered in the `tools/check_sprite_art.py` contracts (480x384, `LOADING_ARMS_IMAGE_SIZE`; indexed, at most
-256 palette entries; soft alpha allowed; a transparent tRNS entry required), with no exemption. `tools/test_loading_arms.py` is run by hand and is
+Each lit piece (disc, eight rays) is cut along its tight box and drawn over exactly that box; the 2-texel fully transparent gutter around it
+(`LoadingArms.GUTTER`, equal to `PIECE_PAD` in the script; the packer keeps it from the atlas edge too) keeps linear filtering from bleeding a neighbour in, with no half-texel inset.
+Two units: the logical picture is 256x384 art pixels (`CANVAS_W`, `CANVAS_H`; `LoadingArms.WIDTH`, `HEIGHT`; what `LoadingScene` lays out) and the atlas
+holds `EXPORT` = `LoadingArms.TEXELS` = 2 texels to each, so the piece table, the gutter and the atlas size are in texels. The master (`SS` = 4 samples
+to an art pixel) is reduced by exactly 2 to make the atlas.
+`assets/images/ui/loading-arms.png` is registered in the `tools/check_sprite_art.py` contracts (960x768, `LOADING_ARMS_IMAGE_SIZE`; indexed, at most
+256 palette entries; soft alpha allowed; a transparent tRNS entry required); the art itself is the one script render the gate lists by name (below). `tools/test_loading_arms.py` is run by hand and is
 not part of any Gradle task or CI gate yet ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824) tracks wiring it in; the checklist includes updating this document).
 
 Regenerate from the repository root with `python3 -I tools/loading_arms.py`. It rewrites the master and the atlas, and prints the `PIECES` table
-(`{x, y, w, h, dx, dy}` rows) that `core/.../ui/LoadingArms.java` copies; paste it there when the layout changes.
+(`{x, y, w, h, dx, dy}` rows, in texels) that `core/.../ui/LoadingArms.java` copies; paste it there when the layout changes.
 
-**Provenance: a numerical render, not ImageGen output.** The master is computed by the script (distance fields, bevel lighting, supersampling)
-from the arms' geometry; it is not derived from the portrait masters or the arms reference by an image model. The art rule of
-`kimeria-art-direction` is that tools may copy, resize and quantize authored art but never paint it; `tools/check_sprite_art.py` blocks only
-`ImageDraw` and `putpixel`, so the script passes the letter of the gate. Whether this render is accepted as an argued exception (a D-number
-and a gate permission that names what it carries) or treated as a sketch and redone from an ImageGen master built on the portrait masters and
-the arms reference is an open author decision, tracked in [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824) (that issue's checklist includes "update docs/PORTRAITS.md").
+**Provenance: a numerical render, an argued exception to "tools never paint" ([D201](DECISIONS.md#d201-the-loading-arms-are-a-script-render-the-one-procedural-art-exception-and-their-atlas-is-2x-824-2026-12-05-excepts-d21-and-principle-6-of-the-style-system), author, 2026-12-05).** The master is computed by the script
+(distance fields, bevel lighting, supersampling) from the arms' geometry; it is not derived from the portrait masters or the arms reference by an
+image model, so there is no `generation-prompts.md` for it. The art rule of `kimeria-art-direction` is that tools may copy, resize and quantize
+authored art but never paint it; this script is the single exception, because what the picture **carries** is a one-off UI illustration shown only
+by the web build before the game, not a world object, sprite, HUD icon or anything the player acts with. It is deterministic, and the repository holds
+the generator and the master, so the picture can be redone or replaced by an imagegen master later (only the piece table in `ui.LoadingArms`, and the test that pins it, changes with a new picture). **Lost:** hand-drawn
+nuance and recorded prompts, and the look can drift from the portraits' hand-drawn finish (gradients are stepped by the 256-entry, no-dither palette,
+visible zoomed in the jewels and the glow). The exception covers `tools/loading_arms.py` and its two outputs only; a second procedural script needs its
+own decision; the picture stays out of the desktop and Android builds. The gate: `tools/check_sprite_art.py` fails a script that imports a picture library and builds a numpy pixel grid (or writes pixels from loop counters) and
+is not in `ART_SCRIPT_EXCEPTIONS`, and checks that entry is true (`tools/test_sprite_art_guard.py`). It is a tripwire for the common grid idioms, not a proof
+that a script paints nothing; review catches the rest.
 The art is loaded with linear filtering by `KimeriaPreloader`, the same policy as the portraits (separate path from the Nearest arms strip).
 
 ## Provenance and style continuity

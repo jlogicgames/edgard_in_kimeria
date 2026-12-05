@@ -124,7 +124,10 @@ sprite, and calling an object an "effect" does not change the category.
 Run `python3 tools/check_sprite_art.py` (or `./gradlew validateSpriteArt`). The
 project's PostToolUse/Stop hook and release-build gate reject primitive object-art
 sources, including newly named helpers, and validates the new world/HUD PNG contracts. Art sources in `tools/` and
-`art/` may copy and resize authored artwork, never paint it (`ImageDraw`, `putpixel`, Java shape painting). Do not weaken the gate to make an item pass;
+`art/` may copy and resize authored artwork, never paint it (`ImageDraw`, `putpixel`, Java shape painting, or a numpy pixel-grid render). The one
+argued exception is `tools/loading_arms.py` and its two outputs (D201: the web loading screen's one-off UI illustration, not a world object, sprite or
+HUD icon; deterministic, regenerable, replaceable by an imagegen master: only the piece table in `ui.LoadingArms` and its test change; lost: hand-drawn nuance and prompts), named in
+`ART_SCRIPT_EXCEPTIONS` of `tools/check_sprite_art.py`; a second procedural script needs its own decision and entry (the gate is a tripwire for the common grid idioms, not a proof; review catches the rest). Do not weaken the gate to make an item pass;
 replace the item drawing with artwork. New legitimate UI/VFX permissions must name
 the exact method and primitive kind and explain what non-art state they carry.
 

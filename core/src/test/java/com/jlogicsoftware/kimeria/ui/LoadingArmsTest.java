@@ -20,14 +20,18 @@ import static org.junit.jupiter.api.Assertions.*;
  * (see docs/ART_DIRECTION.md, "Kingdom arms"); this pins what a wrong re-export or a stale table would break.
  */
 class LoadingArmsTest {
-    /** The loader's art is requested first, so it stays small: the file is about 20 KB, 32 KB is the line. */
-    private static final int MAX_BYTES = 32 * 1024;
+    /** The loader's art is requested first, so it stays small: the 2x file (D201) is 46,878 bytes, 50 KB is the line (it was 20 KB and 32 KB at 1x). */
+    private static final int MAX_BYTES = 50 * 1024;
     private static final int PALETTE_MAX = 256;
     private static final int OPAQUE = 255, RED_OVER_BLUE_MIN = 40, DARK_DISC_MAX = 70, LIT_DISC_MIN = 120;
-    /** The sun's centre in the arms picture (tools/loading_arms.py, SUN_CX and SUN_CY). */
-    private static final int SUN_X = 128, SUN_Y = 203;
-    /** A field pixel over the top ray, and a point on the top ray's axis, in the arms picture. */
-    private static final int FIELD_X = 128, FIELD_Y = 150;
+    /** The sun's centre in the arms picture, in texels (tools/loading_arms.py, SUN_CX and SUN_CY, logical 128 and 203, times {@link LoadingArms#TEXELS}). */
+    private static final int SUN_X = 128 * LoadingArms.TEXELS, SUN_Y = 203 * LoadingArms.TEXELS;
+    /** A field texel over the top ray, in the arms picture (logical 128, 150). */
+    private static final int FIELD_X = 128 * LoadingArms.TEXELS, FIELD_Y = 150 * LoadingArms.TEXELS;
+    /** The arms picture in texels. */
+    private static final int PICTURE_W = LoadingArms.WIDTH * LoadingArms.TEXELS, PICTURE_H = LoadingArms.HEIGHT * LoadingArms.TEXELS;
+    /** The clear margin a piece needs round it, in texels, so linear filtering reads nothing but transparent texels past its box (at least the 2 of the 1x atlas). */
+    private static final int GUTTER_MIN = 2, MARGIN_LIMIT = 8;
     private static final float ALMOST = 1e-4f;
 
     private static byte[] file() throws IOException {
@@ -43,6 +47,26 @@ class LoadingArmsTest {
 
     private static int alpha(BufferedImage image, int x, int y) { return image.getRGB(x, y) >>> 24; }
 
+    /**
+     * The widest margin (at most {@link #MARGIN_LIMIT}) round the box so that every texel within it, outside the box, is transparent and lies inside
+     * the atlas: what the linear filter can read past a piece, measured from the atlas itself (no arms, no neighbour).
+     */
+    private static int clearMargin(BufferedImage image, int x, int y, int w, int h) {
+        int margin = 0;
+        while (margin < MARGIN_LIMIT) {
+            int m = margin + 1;
+            if (x - m < 0 || y - m < 0 || x + w + m > image.getWidth() || y + h + m > image.getHeight()) break;
+            boolean clear = true;
+            for (int j = y - m; j < y + h + m && clear; j++) for (int i = x - m; i < x + w + m; i++) {
+                boolean inside = i >= x && i < x + w && j >= y && j < y + h;
+                if (!inside && alpha(image, i, j) != 0) { clear = false; break; }
+            }
+            if (!clear) break;
+            margin = m;
+        }
+        return margin;
+    }
+
     private static int luminance(BufferedImage image, int x, int y) {
         int rgb = image.getRGB(x, y);
         return (((rgb >> 16) & OPAQUE) * 3 + ((rgb >> 8) & OPAQUE) * 6 + (rgb & OPAQUE)) / 10;
@@ -53,6 +77,8 @@ class LoadingArmsTest {
         BufferedImage image = atlas();
         assertEquals(LoadingArms.ATLAS_WIDTH, image.getWidth());
         assertEquals(LoadingArms.ATLAS_HEIGHT, image.getHeight());
+        assertEquals(2, LoadingArms.TEXELS, "the atlas is 2x (author, 2026-12-05)");
+        assertTrue(LoadingArms.ATLAS_HEIGHT >= PICTURE_H && LoadingArms.ATLAS_WIDTH > PICTURE_W, "the dim arms fit on the left of the atlas");
         IndexColorModel palette = assertInstanceOf(IndexColorModel.class, image.getColorModel(), "an indexed PNG");
         assertTrue(palette.getMapSize() <= PALETTE_MAX);
         assertTrue(palette.hasAlpha());
@@ -64,8 +90,8 @@ class LoadingArmsTest {
     @Test void theDimArmsSitOnTheLeftAndAreTransparentAroundTheShield() throws IOException {
         BufferedImage image = atlas();
         assertEquals(0, alpha(image, 0, 0), "corner");
-        assertEquals(0, alpha(image, LoadingArms.WIDTH - 1, LoadingArms.HEIGHT - 1), "corner");
-        assertEquals(0, alpha(image, 0, LoadingArms.HEIGHT / 2), "left of the shield");
+        assertEquals(0, alpha(image, PICTURE_W - 1, PICTURE_H - 1), "corner");
+        assertEquals(0, alpha(image, 0, PICTURE_H / 2), "left of the shield");
         assertEquals(OPAQUE, alpha(image, FIELD_X, FIELD_Y), "the field");
         assertEquals(OPAQUE, alpha(image, SUN_X, SUN_Y), "the put-out disc");
         assertTrue(luminance(image, SUN_X, SUN_Y) < DARK_DISC_MAX, "the sun is out in the dim arms");
@@ -79,21 +105,17 @@ class LoadingArmsTest {
         for (int p = 0; p < LoadingArms.PIECE_COUNT; p++) {
             int[] r = LoadingArms.PIECES[p];
             int x = r[LoadingArms.SRC_X], y = r[LoadingArms.SRC_Y], w = r[LoadingArms.SRC_W], h = r[LoadingArms.SRC_H];
-            assertTrue(x > LoadingArms.WIDTH && x + w <= LoadingArms.ATLAS_WIDTH && y > 0 && y + h <= LoadingArms.ATLAS_HEIGHT, "piece " + p + " is on the right");
+            assertTrue(x > PICTURE_W && x + w <= LoadingArms.ATLAS_WIDTH && y > 0 && y + h <= LoadingArms.ATLAS_HEIGHT, "piece " + p + " is on the right");
             int dx = r[LoadingArms.DST_X], dy = r[LoadingArms.DST_Y];
-            assertTrue(dx >= 0 && dy >= 0 && dx + w <= LoadingArms.WIDTH && dy + h <= LoadingArms.HEIGHT, "piece " + p + " lands inside the picture");
+            assertTrue(dx >= 0 && dy >= 0 && dx + w <= PICTURE_W && dy + h <= PICTURE_H, "piece " + p + " lands inside the picture");
             boolean top = false, bottom = false, left = false, right = false;
             for (int i = 0; i < w; i++) { top |= alpha(image, x + i, y) > 0; bottom |= alpha(image, x + i, y + h - 1) > 0; }
             for (int j = 0; j < h; j++) { left |= alpha(image, x, y + j) > 0; right |= alpha(image, x + w - 1, y + j) > 0; }
             assertTrue(top && bottom && left && right, "piece " + p + " is cut tight: every side of its box holds a visible pixel");
             // The piece is drawn over exactly its box, so the linear filter reads the texels just outside it: they must all be clear.
-            int g = LoadingArms.GUTTER;
-            assertTrue(x - g >= 0 && y - g >= 0 && x + w + g <= LoadingArms.ATLAS_WIDTH && y + h + g <= LoadingArms.ATLAS_HEIGHT,
-                "piece " + p + " and its gutter lie inside the atlas");
-            for (int j = y - g; j < y + h + g; j++) for (int i = x - g; i < x + w + g; i++) {
-                boolean inside = i >= x && i < x + w && j >= y && j < y + h;
-                if (!inside) assertEquals(0, alpha(image, i, j), "piece " + p + " has a clear gutter at " + i + "," + j + ": no arms or neighbour for the filter to read");
-            }
+            int margin = clearMargin(image, x, y, w, h);
+            assertTrue(margin >= GUTTER_MIN, "piece " + p + ": measured from the atlas, the clear gutter is " + margin + " texels, at least " + GUTTER_MIN);
+            assertTrue(margin >= LoadingArms.GUTTER, "piece " + p + ": the clear gutter (" + margin + ") reaches the declared GUTTER (" + LoadingArms.GUTTER + ")");
         }
     }
 
@@ -187,6 +209,28 @@ class LoadingArmsTest {
         }
     }
 
+    @Test void thePiecesLandWhereTheTexelTableSaysAtTheSameOnScreenSizeAsBeforeTheAtlasWasDoubled() {
+        TextureRegion[] regions = new TextureRegion[LoadingArms.PIECE_COUNT + 1];
+        LoadingArms arms = stubArms(regions);
+        NoopBatch batch = new NoopBatch();
+        batch.record(LoadingArms.PIECE_COUNT + 1);
+        float scale = 3f, left = 10f, top = 20f;
+        arms.draw(batch, left, top, scale, 1f, 0f);
+        // The whole picture is WIDTH x HEIGHT art pixels at `scale`, whatever the atlas resolution.
+        assertEquals(LoadingArms.WIDTH * scale, batch.drawnWidth(0));
+        assertEquals(LoadingArms.HEIGHT * scale, batch.drawnHeight(0));
+        for (int p = 0; p < LoadingArms.PIECE_COUNT; p++) {
+            int[] r = LoadingArms.PIECES[p];
+            // Drawn after the arms: the glow, the eight rays, the disc last.
+            int i = p == LoadingArms.GLOW ? 1 : p == LoadingArms.DISC ? LoadingArms.PIECE_COUNT : p;
+            assertSame(regions[1 + p], batch.drawnRegion(i));
+            assertEquals(left + r[LoadingArms.DST_X] * scale / LoadingArms.TEXELS, batch.drawnX(i), 1e-3f, "piece " + p + " x");
+            assertEquals(top + r[LoadingArms.DST_Y] * scale / LoadingArms.TEXELS, batch.drawnY(i), 1e-3f, "piece " + p + " y");
+            assertEquals(r[LoadingArms.SRC_W] * scale / LoadingArms.TEXELS, batch.drawnWidth(i), 1e-3f, "piece " + p + " width");
+            assertEquals(r[LoadingArms.SRC_H] * scale / LoadingArms.TEXELS, batch.drawnHeight(i), 1e-3f, "piece " + p + " height");
+        }
+    }
+
     @Test void anUnlitFrameDrawsOnlyTheDimArmsAndTheFaintEmber() {
         TextureRegion[] regions = new TextureRegion[LoadingArms.PIECE_COUNT + 1];
         LoadingArms arms = stubArms(regions);
@@ -196,5 +240,46 @@ class LoadingArmsTest {
         assertSame(regions[0], batch.drawnRegion(0));
         for (int i = 1; i < batch.drawnCount(); i++) assertNotSame(regions[1 + LoadingArms.GLOW], batch.drawnRegion(i), "no glow before the end");
         assertTrue(batch.drawnCount() < LoadingArms.PIECE_COUNT + 1, "at least one part is dark at this instant of the ember");
+    }
+
+    @Test void theHoldDoesNotStartBeforeTheSunIsFullyLit() {
+        float held = LoadingArms.HOLD_NOT_STARTED;
+        for (float progress : new float[] {0f, 0.5f, 0.999f}) {
+            held = LoadingArms.advanceHold(held, progress, 1f);
+            assertEquals(LoadingArms.HOLD_NOT_STARTED, held);
+            assertFalse(LoadingArms.holdOver(held));
+        }
+        assertEquals(0f, LoadingArms.advanceHold(held, 1f, 1f), "the frame that reaches 1 starts the clock at 0");
+    }
+
+    @Test void theHoldLastsExactlyHoldSecondsOfFrameTime() {
+        float dt = 1f / 64f, held = LoadingArms.HOLD_NOT_STARTED, elapsed = 0f;
+        held = LoadingArms.advanceHold(held, 1f, dt);
+        while (!LoadingArms.holdOver(held)) {
+            held = LoadingArms.advanceHold(held, 1f, dt);
+            elapsed += dt;
+        }
+        assertEquals(LoadingArms.HOLD_SECONDS, elapsed, 1e-4f);
+        assertEquals(0.5f, LoadingArms.HOLD_SECONDS);
+    }
+
+    @Test void aLongFrameDoesNotSkipTheHoldAndACachedReloadShowsLightPlusHold() {
+        float held = LoadingArms.advanceHold(LoadingArms.HOLD_NOT_STARTED, 1f, 5f);
+        assertFalse(LoadingArms.holdOver(held), "a 5 s frame at the moment of full light starts the hold, it does not pass it");
+        assertTrue(LoadingArms.holdOver(LoadingArms.advanceHold(held, 1f, 5f)));
+        // Cached reload: the queue is done at once, the light climbs at FILL_SPEED (1.6 per second) then the hold: about 0.625 s + 0.5 s.
+        float dt = 1f / 60f, shown = 0f, time = 0f;
+        held = LoadingArms.HOLD_NOT_STARTED;
+        while (!LoadingArms.holdOver(held)) {
+            time += dt;
+            shown = Math.min(1f, shown + 1.6f * dt);
+            held = LoadingArms.advanceHold(held, shown, dt);
+        }
+        assertTrue(time >= 0.625f + LoadingArms.HOLD_SECONDS, "total " + time);
+        assertTrue(time < 0.625f + LoadingArms.HOLD_SECONDS + 3 * dt, "total " + time);
+    }
+
+    @Test void theHoldRestartsIfTheLightFalls() {
+        assertEquals(LoadingArms.HOLD_NOT_STARTED, LoadingArms.advanceHold(0.3f, 0.9f, 0.1f));
     }
 }
