@@ -70,7 +70,7 @@ the bare trees and a small grass tuft, copied pixel for pixel, recoloured, into 
 `prop-90` to `prop-137` (tile ids 90 to 137 of the terrain sheet), which the forest maps still place. They were redrawn by hand for
 this game on 2026-12-05 ([#831](https://github.com/jlogicgames/edgard_in_kimeria/issues/831), part of
 [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)); `assets/images/Tileset/ForestTerrain.png` no longer carries
-a pixel of the pack in those tiles. The notice stays because git history still holds the old sheet.
+a pixel of the pack in those tiles. The notice stays because git history still holds the old sheet. The pack's old `Items.png` and `Player.png` were also used: the hero sheet was retired in D79, the coin redrawn (#350), and the elixir cell is still in the build as `assets/images/ui/boss/elixir.png` until [#847](https://github.com/jlogicgames/edgard_in_kimeria/issues/847) redraws it ([docs/ASSET_INVENTORY.md](docs/ASSET_INVENTORY.md)).
 
 The pack's page, read on 2026-12-05, states two licences that disagree. Its metadata field says Creative Commons Zero v1.0. The
 author's own text allows free and commercial use and modification, forbids reselling or redistributing the assets on their own and
