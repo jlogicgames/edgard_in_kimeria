@@ -119,7 +119,7 @@ abstract class UnpackNatives : DefaultTask() {
     }
 }
 
-/** The game's assets as the web build ships them: everything in ../assets but editor files. */
+/** The game's assets as the web build ships them: everything in ../assets but editor files and web-only art. */
 abstract class StageAssets : DefaultTask() {
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val source: DirectoryProperty
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
@@ -129,7 +129,8 @@ abstract class StageAssets : DefaultTask() {
         files.sync {
             from(source)
             into(outputDir)
-            exclude("**/.DS_Store", "**/*.tiled-session", "**/*.tiled-project", "images/ui/boss/README.md")
+            // images/ui/loading-arms.png is the web build's loading screen (#824); the app has none.
+            exclude("**/.DS_Store", "**/*.tiled-session", "**/*.tiled-project", "images/ui/boss/README.md", "images/ui/loading-arms.png")
         }
     }
 }

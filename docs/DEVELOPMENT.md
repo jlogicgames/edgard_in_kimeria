@@ -478,8 +478,8 @@ The arms are at 72 % of the height or 80 % of the width, whichever is smaller. T
 clockwise, then a glow); the lit amount follows the queue at most 1.6 per second (`FILL_SPEED`), so a cached reload still shows at least about 0.625 s
 of light. The art, its master, the generator and the open design decisions are in
 [ART_DIRECTION.md, "Kingdom arms"](ART_DIRECTION.md#kingdom-arms-350-playtest-f12) and [PORTRAITS.md, "Loading screen arms"](PORTRAITS.md#loading-screen-arms-824);
-the design is pending the author's approval ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)). The 20 KB atlas is part of every build (desktop and Android as well as web) and the
-web preload fetches it twice (as the logo, then in the asset queue); both are tracked in [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824). Checked in headless Chromium at 1280x720 and
+the design is pending the author's approval ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)). The 20 KB atlas is web-only: the desktop jar (`core` and `lwjgl3` resource excludes) and the Android app (`StageAssets` in `android/build.gradle.kts`) leave it out,
+while the web build ships it from `assets/`. The web preload still fetches it twice (as the logo, then in the asset queue), tracked in [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824). Checked in headless Chromium at 1280x720 and
 390x844 portrait with a per-asset delay; a real phone and a real throttled network are not measured yet ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)). Each lit piece is drawn over its exact box with a 2 px
 transparent gutter (`LoadingArms.GUTTER`, equal to `PIECE_PAD` in `tools/loading_arms.py`); `tools/test_loading_arms.py` is run by hand and is not wired into any Gradle task or CI gate yet ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824); its checklist includes updating this section).
 
