@@ -1151,6 +1151,57 @@ class FlowersDecorLinksTest(unittest.TestCase):
         self.assertEqual([], jump(self.run_map(flower + root(1000), rooms=mine + other)))
         self.assertTrue(jump(self.run_map(flower + root(1000), rooms=other.replace('x="900"', 'x="0"').replace('width="1100"', 'width="2000"'))))
 
+    def test_a_flower_is_not_within_one_running_jump_of_a_monsters_strike_reach(self):
+        # #842: the spit and the lunge are inside the jump's landing zone too, not only the 48 px rule's margin
+        self.assertEqual({'Snail', 'Wolf'}, set(links.MONSTER_STRIKE))
+        flower = self.flowers()  # x 800..824, floor y 320: the jump lands up to 671.92 to the left and 952.08 to the right
+        strike = lambda errors: [e for e in errors if 'strike reach (spit or lunge)' in e]
+        snail_reach = links.java_constant(links.ENEMY_JAVA / 'Snail.java', 'GOB_RANGE')  # 227 px each side of the patrol (24 px wide)
+        snail = lambda right_edge: self.trap('Snail', right_edge - 24 - snail_reach, y=304, w=24, h=16, id_=21)  # the spit's right end at `right_edge`
+        errors = self.run_map(flower + snail(700))  # the spit ends 100 px left of the flower: past the 48 px rule, inside one jump
+        self.assertEqual([], [e for e in errors if 'within 48 px' in e], errors)
+        self.assertTrue(strike(errors), errors)
+        self.assertTrue(strike(self.run_map(flower + snail(672))))  # 672 > 671.92: a jump to the left still lands in it
+        self.assertEqual([], strike(self.run_map(flower + snail(671))))  # clear
+        wolf_reach = links.java_constant(links.ENEMY_JAVA / 'Wolf.java', 'LUNGE_REACH')
+        wolf = lambda right_edge: self.trap('Wolf', right_edge - 32 - wolf_reach, y=288, w=32, h=32, id_=22)
+        self.assertTrue(strike(self.run_map(flower + wolf(700))), self.run_map(flower + wolf(700)))
+        self.assertEqual([], strike(self.run_map(flower + wolf(660))))
+        # a monster that only notices, never strikes beyond its patrol, adds nothing to the jump rule: the spider's hearing circle
+        spider = self.trap('Spider', 900 + 144, y=288, w=32, h=32, id_=23)
+        self.assertEqual([], strike(self.run_map(flower + spider)))
+        self.assertIsNone(links.monster_strike(ET.fromstring(spider)))
+        # the strike band lies along the monster's floor: on a floor 200 px higher the same snail is out of the jump
+        high = '<object id="9" x="0" y="320" width="2000" height="48"/><object id="12" x="600" y="104" width="400" height="16"/>'
+        up = self.run_map(self.flowers('x="800" y="88" width="24" height="16"') + snail(700), floor=high)
+        self.assertEqual([], strike(up), up)
+        # the monster's own room closes its reach, as it closes the jump
+        mine = '<object id="40" name="a" type="Room" x="0" y="0" width="1500" height="368"/>'
+        wall_room = '<object id="40" name="a" type="Room" x="0" y="0" width="600" height="368"/><object id="41" name="b" type="Room" x="600" y="0" width="1400" height="368"/>'
+        self.assertTrue(strike(self.run_map(flower + snail(700), rooms=mine)))
+        self.assertEqual([], strike(self.run_map(flower + snail(700), rooms=wall_room)))
+
+    def test_a_jump_that_clears_a_step_and_lands_off_the_ledge_is_named(self):
+        # #842: a low block (a step) does not stop the hero, only a wall he cannot get over does; past it the floor must go on
+        flower = self.flowers()  # x 800..824, floor y 320, the jump lands up to 952.08
+        pitfall = lambda errors: [e for e in errors if 'solid floor for one running jump' in e]
+        ledge = '<object id="9" x="0" y="320" width="900" height="48"/>'  # the ledge ends at 900, 76 px right of the flower
+        lower = '<object id="10" x="900" y="480" width="1100" height="48"/>'  # the floor below, with a trap on it (never needed: the drop is the fault)
+        step = lambda height: f'<object id="11" x="880" y="{320 - height}" width="20" height="{height + 48}"/>'  # a block standing on the ledge's end
+        self.assertEqual([], pitfall(self.run_map(flower, floor=ledge + lower + step(80))))  # 80 > rise 74.15: a wall, the jump ends there
+        errors = self.run_map(flower, floor=ledge + lower + step(48))  # 48 < rise: the hero clears it and lands off the ledge
+        self.assertTrue(any('on the right' in e for e in pitfall(errors)), errors)
+        errors = self.run_map(flower, floor=ledge + lower + step(16))
+        self.assertTrue(any('on the right' in e for e in pitfall(errors)), errors)
+        # floor that goes on beyond the step is a landing place: nothing to name
+        beyond = '<object id="9" x="0" y="320" width="2000" height="48"/>'
+        self.assertEqual([], pitfall(self.run_map(flower, floor=beyond + step(48))))
+        # a step to the left of the flower is cleared the same way
+        left_ledge = '<object id="9" x="740" y="320" width="1260" height="48"/>'
+        left_step = '<object id="11" x="740" y="272" width="20" height="96"/>'
+        errors = self.run_map(flower, floor=left_ledge + left_step + '<object id="10" x="0" y="480" width="740" height="48"/>')
+        self.assertTrue(any('on the left' in e for e in pitfall(errors)), errors)
+
     def test_the_48_px_rule_sees_the_whole_map_not_only_the_flowers_room(self):
         # HEAD (#837) checked every lethal object of the map; only the jump is closed by a room wall
         flower = self.flowers()  # x 800..824: the 48 px margin ends at 872

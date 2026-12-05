@@ -1229,15 +1229,26 @@ def _grown(area, gap):
     return (area[0] - gap, area[1] - gap, area[2] + 2 * gap, area[3] + 2 * gap)
 
 
+MONSTER_STRIKE = {'Snail': ('GOB_RANGE',), 'Wolf': ('LUNGE_REACH',)}  # the part of MONSTER_REACH that hurts a hero who is there (#842): the spit and the lunge, not the noticing
+
+
 def monster_reach(o, rooms=()):
     """The area a monster senses or shoots into beyond its patrol, or None for a kind without one (MONSTER_REACH): its lethal area
     widened by the largest of its reach constants, as a band along the floor for a sight line or on all sides for hearing. It never
     leaves the monster's room (`rooms`, the `Room` objects of the map): the walls close it, the spider hears only in its room
     (Spider.HEAR_RADIUS) and the boss wakes only in its arena."""
     row = MONSTER_REACH.get(kind(o))
-    if row is None:
-        return None
-    file, names, band_name = row
+    return None if row is None else _monster_area(o, rooms, row[0], row[1], row[2])
+
+
+def monster_strike(o, rooms=()):
+    """The area where a monster strikes beyond its patrol (MONSTER_STRIKE: the snail's spit range, the wolf's lunge), as `monster_reach`
+    shapes it, or None for a kind that only notices, flies or walks its route. A hero who lands in it is hit (#842)."""
+    names = MONSTER_STRIKE.get(kind(o))
+    return None if names is None else _monster_area(o, rooms, MONSTER_REACH[kind(o)][0], names, MONSTER_REACH[kind(o)][2])
+
+
+def _monster_area(o, rooms, file, names, band_name):
     reach = max(java_constant(ENEMY_JAVA / file, n) for n in names)
     x, y, w, h = lethal_area(o)
     if band_name is None:
@@ -1285,20 +1296,25 @@ def _same_room(rooms, a, b):
 
 def _jump_floor_problem(collisions, box_):
     """None when solid floor of the flower's own level runs FLOWERS_JUMP_REACH px from each of its edges (a hero who jumps it from its
-    edge lands on floor), or the side and the x where it ends. The run stops short at a solid wall in the hero's lane (a one-way platform
-    is no wall, quicksand is no floor): the jump ends at the wall."""
+    edge lands on floor), or the side and the x where it ends. The run stops short at a wall the hero cannot get over (a block whose top is
+    at least JUMP_RISE above the floor; a one-way platform is no wall, quicksand is no floor): the jump ends at the wall. A lower block
+    (a step) does not stop the jump: the hero clears it, so its span counts as covered and the floor must go on beyond it, or the jump
+    clears the step and lands off the ledge (#842)."""
     floor = box_[1] + box_[3]
-    walls = [_rect(c) for c in collisions if kind(c) not in ('QuickSand', 'Platform') and _num(c, 'y') < floor < _num(c, 'y') + _num(c, 'height') + HERO_BODY[3]]
+    lane = [c for c in collisions if kind(c) not in ('QuickSand', 'Platform') and _num(c, 'y') < floor - FLOOR_TOLERANCE < _num(c, 'y') + _num(c, 'height') + HERO_BODY[3]]
+    walls = [_rect(c) for c in lane if _num(c, 'y') <= floor - JUMP_RISE]
+    steps = [ET.Element('object', {'x': str(_num(c, 'x')), 'y': str(floor), 'width': str(_num(c, 'width')), 'height': '1'}) for c in lane if _num(c, 'y') > floor - JUMP_RISE]
+    ground = list(collisions) + steps
     for side, edge in (('left', box_[0]), ('right', box_[0] + box_[2])):
         if side == 'right':
             stops = [w[0] for w in walls if w[0] >= edge]
             end = min([edge + FLOWERS_JUMP_REACH] + stops)
-            if not floor_covers(collisions, floor, edge, end):
+            if not floor_covers(ground, floor, edge, end):
                 return side, end
         else:
             stops = [w[0] + w[2] for w in walls if w[0] + w[2] <= edge]
             end = max([edge - FLOWERS_JUMP_REACH] + stops)
-            if not floor_covers(collisions, floor, end, edge):
+            if not floor_covers(ground, floor, end, edge):
                 return side, end
     return None
 
@@ -1395,9 +1411,12 @@ def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=(), m
         for t in lethal:  # the 48 px rule sees the whole map; only the jump needs the same room (a wall closes the jump)
             if any(_overlaps(_grown(box_, FLOWERS_LETHAL_GAP), a) for a in areas[id(t)]):
                 errors.append(f"{label}: flowers lie within {FLOWERS_LETHAL_GAP:g} px of the lethal area of {kind(t)} {describe(t)}")
-            elif _same_room(rooms, o, t) and any(_overlaps(jump, a) and _floor_under(collisions, box_[1] + box_[3], max(jump[0], a[0]), min(jump[0] + jump[2], a[0] + a[2]))
-                     for a in areas[id(t)]):
-                errors.append(f"{label}: flowers lie within one running jump ({FLOWERS_JUMP_REACH:.0f} px) of the danger area of {kind(t)} {describe(t)}")
+            elif _same_room(rooms, o, t):
+                strike = monster_strike(t, rooms)  # a landing inside the spit line or the lunge is hit too (#842)
+                for a, what in [(a, 'danger area') for a in areas[id(t)]] + ([(strike, 'strike reach (spit or lunge)')] if strike else []):
+                    if _overlaps(jump, a) and _floor_under(collisions, box_[1] + box_[3], max(jump[0], a[0]), min(jump[0] + jump[2], a[0] + a[2])):
+                        errors.append(f"{label}: flowers lie within one running jump ({FLOWERS_JUMP_REACH:.0f} px) of the {what} of {kind(t)} {describe(t)}")
+                        break
         for t in (t for t in lethal if monster_reach(t, rooms) and _overlaps(_grown(box_, FLOWERS_LETHAL_GAP), monster_reach(t, rooms))):
             errors.append(f"{label}: flowers lie within {FLOWERS_LETHAL_GAP:g} px of the reach (sight, spit or hearing) of {kind(t)} {describe(t)}")
         if first is not None and (_room_index(rooms, o), box_[0]) < (_room_index(rooms, first), _num(first, 'x') + _num(first, 'width')):
