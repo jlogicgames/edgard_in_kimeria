@@ -15,8 +15,7 @@ Historical wrap references in the validation notes below describe earlier builds
 The author-owned Boss object is at (2912,288); the `SpawnPoints` group offset (-16) loads it at y 272, and the boss's
 96 × 96 frame stands with its body centred on the marker and its feet on y=304 from the first frame. Since 2026-12-01 the boss
 is an ancient treant ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157),
-#699), seeded once by `tools/treant_seed.py` from colingx's Root Imp (the author's local copy; no pack file in the repository)
-into the hand-editable grid `art/objects/enemy/boss.grid`, exported by `tools/enemy_sprites.py`;
+#699), drawn as the original hand-editable grid `art/objects/enemy/boss.grid` (redrawn from scratch in 2026-12, [D201](DECISIONS.md#d201-the-forest-boss-is-redrawn-from-scratch-829-2026-12-05-supersedes-d174-choice-3)), exported by `tools/enemy_sprites.py`;
 `tools/test_enemy_sprites.py` measures each frame against the boxes (D10). The four platforms of the room are `BossLift`
 objects (below).
 
@@ -28,14 +27,14 @@ Boss.png is 768 × 960: eight 96 × 96 frames per row, indexed from zero below.
 | --- | --- | --- |
 | 0 | The husk standing, one eye hollow smouldering dark, then lighter (4 cells, 3 drawn) | Throne, 0.2 s/frame |
 | 1 | Walk (8) | Ground pursuit, 0.1 s/frame |
-| 2 | Idle, the core breathing (8) | Idle and ordinary recovery |
+| 2 | Idle, the mouth breathing (8) | Idle and ordinary recovery |
 | 3 | Crouched low twice, the low swing with its flat trail at the knees, the follow-through | Normal sweep, about 0.1556 s/frame |
 | 4 | The arm drawn back twice (the eyes white; the game tints them orange), the crescent's upper part, the full crescent | Counter: columns 0–1 warning, 2–3 strike, 3 recovery |
-| 5 | Recoil (the core reddens) alternating with its white silhouette | Interruption reaction, 0.05 s/frame |
+| 5 | Recoil (the mouth reddens) alternating with its white silhouette | Interruption reaction, 0.05 s/frame |
 | 6 | The glow going out, the husk standing (6) | Death, 0.133 s/frame |
-| 7 | Rocks: two stamps (0–1); roots: the arm twigs into the soil (2–3); blow: the core flaring to white (4–6) | The specials |
+| 7 | Rocks: two stamps (0–1); roots: the arm twigs into the soil (2–3); blow: the mouth flaring to white (4–6) | The specials |
 | 8 | Rearing up, the arm twigs raised (6) | The platform lift |
-| 9 | Summon: the branches rising, raised, the core flaring pale (3) | The beetle summon's wind-up (D175) |
+| 9 | Summon: the arms and antlers rising, raised, the mouth and eyes flaring pale (3) | The beetle summon's wind-up (D175) |
 
 Wake switches throne → walk; that is the boss's whole notice, with no separate beat
 ([D173](DECISIONS.md#d173-walking-monsters-are-their-own-warning-the-forest-mobs-walk-their-ground-and-notice-the-hero-240-2026-11-30-amends-d58-d100)). After the recoil/white reaction and the existing bounce cue,
@@ -239,21 +238,22 @@ this room's dark floor. That run did not cover how the sounds are heard, the fee
 **Status — 2026-12-01:** card for [#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699), decided by the
 author the same day (every recommended answer: size C, the boss's own hue, the lift on its own clock) and built
 ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157));
-the frames were accepted as the base. Choice 3: the author accepts the risk of keeping the derived sheet in this public
-repository (2026-12-01, D174). Checked in the running game and accepted by the author, 2026-12-01 ("Author's check" below).
+the frames were accepted as the base. Choice 3 (keeping a sheet derived from a third-party pack in this public repository,
+accepted 2026-12-01) is superseded: the author decided on 2026-12-05 to redraw the boss from scratch (D201, #829). Checked in the running game and accepted by the author, 2026-12-01 ("Author's check" below).
 Where the build differs from the first draft of this card, the card says so: the sweep's box is shorter (15 px
 past the body, so the sword still outreaches it), the counter's box also covers the arc over the head, and a special waits for
 the hero's swing to end. The beetle summon of
 [#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713) builds on this card (D175).
 
-The forest boss becomes an ancient treant built on colingx's Root Imp (pixel version, 128 x 128 frames): dark bark, big
-antler branches, a glowing core and eyes. Its fight keeps D157's structure (walk, sweep, orange counter, rocks, roots,
+The forest boss becomes an ancient treant: dark bark, big antler branches, glowing eyes and a burning mouth. (The first sheet was
+seeded from a third-party pack; since #829 / D201 every frame is original, and the measurements and the pose table below
+describe the figure, not that pack.) Its fight keeps D157's structure (walk, sweep, orange counter, rocks, roots,
 blow, poise) and gains a fourth special, the platform lift.
 
 ### Size (Choice 1)
 
-Measured on the pack's idle frame: antlers y 26-62, head 62-88, chest 88-108, legs 108-123; the body without antlers is
-about 30 x 61 px, the whole figure 56 x 97. Today's body box is 18 x 28 and the hero's 14 x 28. Three scales, as the player
+Measured on the first sheet's idle frame (a figure with antlers y 26-62, head 62-88, chest 88-108, legs 108-123): the body without
+antlers was about 30 x 61 px, the whole figure 56 x 97. Today's body box is 18 x 28 and the hero's 14 x 28. Three scales, as the player
 meets them (the hero clears up to about 72 px with a jump, D166):
 
 | | A: 1:1 | C: 0.8 (recommended) | B: 0.66 |
@@ -262,26 +262,26 @@ meets them (the hero clears up to about 72 px with a jump, D166):
 | Body box (antlers and arm twigs outside) | 30 x 60 | 24 x 48 | 20 x 40 |
 | Jump over the standing boss | barely: about 50 px of flight above its head for 44 px to cross | easily: about 66 px for 38 | easily: about 77 px for 34 |
 | Under the low platforms (48 px clear) | the head and chest pass through the platform | the head just fits; only the antlers pass behind the platform | fits; the antlers pass behind |
-| Pixels | the pack's own pixels, only hardened and reduced | resampled, then cleaned by hand | resampled, then cleaned by hand |
+| Pixels | (the first sheet's) | scale 0.8 of that figure | scale 0.66 of that figure |
 
 The recommended C keeps a body close to twice today's (48 against 28 px tall) and still lets the hero jump over it and
 stomp it (D4 unchanged), and its body fits under the low platforms. With A the hero can hardly get past the boss without a
 platform, so the lift would shut him on one side; harder, and the body would visibly cut through the low platforms.
 
-Frames for C: **96 x 96**, facing right (the pack faces left and is mirrored), feet on row 95, the trunk in columns 25-48.
+Frames for C: **96 x 96**, facing right, feet on row 95, the trunk in columns 25-48.
 Body box `rect(25, 50, 24, 46)`, measured from the finished frames by `tools/test_enemy_sprites.py` (D10), as today. The antlers are in no box: a sword through the antlers does not hit, a
 stomp lands on the head.
 
 ### Colour (Choice 2)
 
-The pack's bark is the decor trunks' brown and its core is near the spore lime. Two ways:
+The first sheet's bark was the decor trunks' brown and its core near the spore lime. Two ways:
 
 - **Recommended: the boss's own hue.** Bark darkened and pulled toward wine-umber, so it stays apart from the decor bark
   (`4a2e1c`/`8a5a30`/`c08a4c`) and keeps the moon rim (D92); core and eyes in the yellow-green `b8bc00` family that the blow
   already uses (D157, 0.09 from the spore and firefly limes). The blow then reads as the core's own light. Recorded as the
   boss's own hue in the danger family table (docs/ART_DIRECTION.md), measured by `validateContrast`.
 - **Alternative: the red danger family.** Crimson-black bark and `ff6b57` core and eyes like the other monsters. Loses the
-  pack's look; the pack's red "hurt" core then means nothing.
+  the first sheet's look; its red "hurt" core then means nothing.
 
 Either way the orange counter tint stays over the whole sprite and is checked against the core colour.
 
@@ -290,17 +290,17 @@ Either way the orange counter tint stays over the whole sprite and is checked ag
 | State | Frames | Source |
 | --- | --- | --- |
 | Throne (dormant) | 4 (3 drawn) | the death clip's last frame, the standing husk, one eye hollow smouldering dark and then lighter yellow-green; wake switches straight to the walk (D173, unchanged) |
-| Walk | 8 at 0.1 s | pack walk, frames 1-8 |
-| Idle, recovery | 8 at 0.1 s | pack idle |
-| Normal sweep | 4 (wind-up 2, strike, recovery) | crouched low (pack jump frames 2-3), then a low swing with a **new** flat trail at the knees (on pack attack frame 8), then the follow-through (attack 9) |
-| Counter (orange) | warning 2, strike 2, recovery 1 | pack attack: the arm drawn back (frames 3-5), then the tall crescent (frames 6-7) |
-| Recoil | 3, alternating with the white silhouette | pack hit (the core reddens) |
-| Death | 6 at about 0.133 s (0.8 s) | pack death frames 2-7: the glow goes out, the husk stays standing, then crumbles into 14 bark chips (`BossFx.bark`) as the boss is removed |
-| Rocks | 2, one stamp per rock | pack jump's landing (frames 10-11): each stamp shakes a rock loose |
-| Roots | 2 | pack jump frame 12 (low, arm twigs spread), then the same with the arm twigs pushed 3 px into the soil |
-| Blow | 3 | idle with the core flaring one, two and three steps up to white, the eyes white on the last |
-| Lift | 6 | pack jump frames 4-9: reared up with the arm twigs raised, through the wind-up and while the platforms rise |
-| Summon (#713, D175) | 3, own row (9) | derived from the idle frame: branches rising, raised, the core flaring pale |
+| Walk | 8 at 0.1 s | a contact-and-pass cycle, the arms against the legs |
+| Idle, recovery | 8 at 0.1 s | the mouth breathing, the head rising a pixel |
+| Normal sweep | 4 (wind-up 2, strike, recovery) | a crouch with the arm raised, the arm tucked low, a low swing with a flat trail at the knees (drawn 48 px long, three times the attack box: it starts as a thin tail low behind the legs, rises unbroken past the body (part of every trunk row stays bare, as the sprite test wants) and swells along the arm to the claws; only the last 16 px lie in the attack box and hurt, the rest is the swing's tail, which the sprite test allows behind the box's left edge), then the follow-through |
+| Counter (orange) | warning 2, strike 2, recovery 1 | the arm raised overhead with white eyes, then the tall crescent |
+| Recoil | 3, alternating with the white silhouette | thrown back, the mouth reddening |
+| Death | 6 at about 0.133 s (0.8 s) | the glow going out, the husk stays standing, then crumbles into 14 bark chips (`BossFx.bark`) as the boss is removed |
+| Rocks | 2, one stamp per rock | a heave with the arms up, then a slam: each stamp shakes a rock loose |
+| Roots | 2 | low with the arms spread, then the arm twigs pushed 3 px into the soil |
+| Blow | 3 | the stance with the mouth flaring one, two and three steps up to white, the eyes white on the last |
+| Lift | 6 | a crouch, then reared up with the arms raised, through the wind-up and while the platforms rise |
+| Summon (#713, D175) | 3, own row (9) | the arms and antlers rising, raised, the mouth flaring pale |
 
 53 drawn frames on a sheet of 8 columns and 10 rows, 768 x 960 (the tenth row is #713's summon). Lit from above only (D168's rule for the hero): the antlers and arm twigs are one pixel thick, so a three-sided moon rim would paint them pale from end to end. The sweep and the counter never share frames;
 the low sweep is still jumped over and the tall crescent is not, which keeps their answers apart (jump over the sweep, back
@@ -308,21 +308,28 @@ off from the counter).
 
 ### Weapon
 
-The treant has no axe. The sweep is a low swing of its branch arm; the counter is the pack's tall crescent. Boxes, in
+The treant has no axe. The sweep is a low swing of its branch arm; the counter is a tall crescent. Boxes, in
 the 96 x 96 frame, measured from the drawn trails: sweep `rect(48, 84, 17, 10)` (low, jumped over as today, 15 px past the
 body as the axe reached, so the sword's 22 px still outreach it), counter `rect(25, 37, 52, 59)` (chest to feet and over the
 head, 28 px past the body: back off, as today). The sounds `boss_sweep`, `boss_sweep_counter` and
 the two wind-up cues are re-voiced from an axe whoosh to a creaking branch swish (`kimeria-sound`); every doc line that
 names the axe is rewritten.
 
-### The derived sheet in a public repository (Choice 3)
+### The sheet is original (Choice 3, superseded by D201, #829)
 
-The pack page allows editing and use in commercial games and forbids sharing the source assets. Whether a reduced,
-retouched sheet may sit in this public repository is not said. No original file is committed, attached or linked; colingx
-is credited in `THIRD_PARTY_NOTICES.md` with the terms as read. Options: ask colingx in writing and merge only after a yes;
-or the author accepts the risk now and D174 records it. Conversion: a one-shot seed script reads the local pack (path as
-an argument, never in the repository) and writes the hand-editable grid `art/objects/enemy/boss.grid`; from then on the
-grid is the source and `tools/enemy_sprites.py` exports `Boss.png`, as today.
+The first sheet was seeded from a third-party pack and could not go under the open licence of #774. On 2026-12-05 the author
+decided to redraw it. `art/objects/enemy/boss.grid` is now drawn from scratch, frame by frame: a hunched bark giant, a face worn
+into the trunk (a sloping brow, two glowing eyes, a nose ridge), two bough antlers on the crown (one tall with four tines, one
+shorter with a broken tine), a heavy near arm and a far arm that end in three one-pixel claw twigs, two root legs, and a burning,
+burning mouth (yellow-green, from a slit to a gape) in the lower face, its only glow besides the eyes (the author rejected an orb, a
+hole in the belly and stripes on the belly; the near arm hangs from a shoulder under the torso, its elbow behind, never from the chin). Sheet layout, frame
+size, frame names and counts, the body box, the trail boxes and every timing are unchanged, so no Java changed. Motion plan per
+clip: walk, a contact-and-pass cycle with the arms swinging against the legs and the antlers lagging; idle, the mouth breathing
+with the head rising a pixel; sweep, a crouch with the arm raised and then tucked low, a flat swing along the floor and a
+follow-through; counter, the arm raised overhead with white eyes, then a tall crescent; recoil, thrown back with the mouth red;
+death, the glow going out until the husk stands; rocks, a heave with the arms up and a slam; roots, the arms driven low into the
+soil; blow, the mouth flaring to white; lift, a crouch and a rise with both arms up; summon, the arms and antlers reared and the maw
+and eyes pale yellow.
 
 ### What the size changes
 
@@ -412,7 +419,7 @@ normally ends before it.
 ### Wind-up
 
 - `TrapWarnings.BOSS_SUMMON_WARNING_SECONDS`: **0.5 s**, 1.0 s with the assist, sampled once.
-- The boss stands, raises its branches and its core flares (three frames, sheet row 9: derived from the idle frame in `boss.grid`, the arm twigs swung up, the head and antlers
+- The boss stands, raises its branches and its core flares (three frames, sheet row 9: drawn in `boss.grid`: the arms swung up, the head and antlers
   reared, then the core and eyes pale). Heard: `boss_summon_call`, its own rising
   call. Seen: specks gather at the places the beetles will come out of.
 - Poise through the whole wind-up, as every special: one hit lands without interrupting it, and a lethal hit cancels it.

@@ -7,12 +7,15 @@ no way to exclude a file, so the scope is stated here: **third-party material is
 creators' terms, listed below, and nothing in `LICENSE` grants a right to it.
 
 Excluded because they are derived from third-party art whose creators allow use in this game but do not allow redistributing the
-art itself ("Root Imp" and "Forest Tileset by Arcade Island", sections below). They may be used as part of this game and may not be
+art itself ("Forest Tileset by Arcade Island", section below). They may be used as part of this game and may not be
 extracted, redistributed or sold on their own:
 
-- `art/objects/enemy/boss.grid`, `assets/images/enemy/Boss.png` (from Root Imp)
 - `art/parallax/forest/mid.grid`, `art/parallax/forest/floor.grid`, their exports under `art/parallax/forest/out/` and
   `assets/images/parallax/forest-mid.png`, `assets/images/parallax/forest-floor.png` (from Forest Tileset)
+
+The forest boss (`art/objects/enemy/boss.grid`, `assets/images/enemy/Boss.png`) was once on this list; it was redrawn from scratch in
+2026-12 ([#829](https://github.com/jlogicgames/edgard_in_kimeria/issues/829), D201) and is the author's own original work, so the pack it
+was first seeded from is no longer used and no longer credited.
 
 The list is the start of the licence audit of [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774), which also decides whether the creators are asked for permission, the art is
 redrawn ([#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)) or the F-Droid anti-feature for non-free assets is accepted. Material under a free licence (Hero Knight 2, CC0; the
@@ -48,14 +51,6 @@ files are named KimeriaChip for that reason, and the licence text and the copyri
 
 The earlier fonts, [Quest Square](https://fontpixel.com/en/fonts/quest-square/) and [Nano Plus](https://fontpixel.com/en/fonts/nano-plus/) by
 SpicyGame (CC0 1.0 Universal, read on 2026-12-04), are no longer in the build; their files were removed with the swap.
-
-## Root Imp (colingx's own terms)
-
-The forest boss's treant look takes [Root Imp - Animated 2D Enemy Asset by colingx](https://colingx.itch.io/root-imp-animated-enemy)
-as its base (#699). The pack has no named licence; the "LICENSE" section of its page, read on 2026-11-30, allows use in personal and
-commercial games and editing the artwork to fit the project. It does not allow reselling, redistributing or sharing the source
-assets, or using them to train generative AI, so the original files are not kept in this repository. Credit is not required; it is
-given here with thanks.
 
 ## Forest Tileset by Arcade Island (the author's own terms)
 
