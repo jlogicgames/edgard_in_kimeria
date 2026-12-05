@@ -29,7 +29,7 @@ import com.jlogicsoftware.kimeria.world.Level;
  * drawn in from the rim of its zone, an ellipse {@value #STOMP_BLAST_WIDTH} x {@value #STOMP_BLAST_HEIGHT} round the body centre;
  * {@link Boss} sets it off ({@link #detonateStomp}) when the hero falls onto the head.</li>
  * </ul>
- * No lethal area overlaps the arena's protected spans ({@link BossArena}). Fixed storage: nothing is allocated after the
+ * No lethal area overlaps the arena's protected spans ({@link BossArena}), except the head-stomp blast's (D204): it is only ever set off at the hero over the boss's head. Fixed storage: nothing is allocated after the
  * constructor. The clocks advance only in {@link #update}, so pause freezes them. World Y grows downward.
  */
 public final class BossAttacks {
@@ -45,27 +45,18 @@ public final class BossAttacks {
     public static final float BLOW_WIDTH = 96, BLOW_HEIGHT = 40;
     /**
      * The head-stomp blast's zone (D204): an ellipse {@value #STOMP_BLAST_WIDTH} px wide and reaching {@value #STOMP_BLAST_HEIGHT} px
-     * up and down from the boss's body centre, cut off at the floor line. It reaches a hero standing on the head and a good way
+     * up and down from the boss's body centre, cut off at the floor line and the arena's walls but not at its protected spans (D59, a narrow
+     * exception: the blast fires only at the one hero over the boss's head, so no hero beside it is ever a victim). It reaches a hero standing on the head and a good way
      * round it; the hero is only ever in it when he has come down on the head (the boss's trigger), so it is the blast's seen
      * and killing size, not a second way to be caught.
      */
     public static final float STOMP_BLAST_WIDTH = 160, STOMP_BLAST_HEIGHT = 72;
-    /**
-     * The zone is cut off at the arena's protected spans and walls ({@link BossArena#blastStretch}), so it lies on a span only
-     * under the boss's trunk (this far to either side of its centre): the blast goes off wherever the boss stands, because the
-     * hero on its head chose the fight (D59, narrow exception), and a hero beside the boss on a span is never in it.
-     */
-    public static final float STOMP_BLAST_TRUNK_HALF = 12;
-    /** The narrowest the blast's drawing is, so an explosion cut to the trunk's columns still has a body (the killing stretch is not widened). */
-    public static final float STOMP_LOOK_MIN = 40;
     /** The hero's feet this far over the head, falling and over the body, set the blast off. */
     public static final float STOMP_BLAST_BAND = 8;
     /** The tell's specks per second at its start and at its end of {@link TrapWarnings#BOSS_STOMP_BLAST_WARNING_SECONDS}. */
     private static final float STOMP_SPECKS_START = 60, STOMP_SPECKS_END = 180;
     /** The blow's wind-up specks per second at its start and at its end, as the beetle's. */
     private static final float SPECKS_START = 50, SPECKS_END = 150;
-    /** The left and right end of a clear stretch of ground. */
-    private static final int STRETCH_ENDS = 2;
     private static final float HALF = .5f;
     private static final float ROCK_HALF = ROCK_SIZE * HALF, ROOT_HALF = EmberFissure.JET_WIDTH * HALF;
     /** The root's lips, where its soil hops from: this far over the floor line. */
@@ -103,8 +94,6 @@ public final class BossAttacks {
     /** The hero fell: what is under way finishes its motion, and no further rock is thrown. */
     private boolean settling;
     private final Rectangle scratch = new Rectangle();
-    /** The stretch the head-stomp zone kills along, and the one its explosion is drawn in (never narrower than {@link #STOMP_LOOK_MIN}, inside the walls): left and right ends. */
-    private final float[] stretch = new float[STRETCH_ENDS], look = new float[STRETCH_ENDS];
 
     public BossAttacks(Assets assets, GameContext game, Level level, BossArena arena) {
         this.game = game;
@@ -265,27 +254,9 @@ public final class BossAttacks {
 
     /** The head-stomp tell: specks drawn in from the zone's rim, quickening over the tell's own length (one bounce's flight, two with the assist). */
     private void updateStompTell(float dt, float bossX, float bossY) {
-        cutZone(bossX);
         float ramp = Math.min(1f, clock / warning);
         speckDue += (STOMP_SPECKS_START + (STOMP_SPECKS_END - STOMP_SPECKS_START) * ramp) * dt;
-        while (speckDue >= 1) { speckDue -= 1; level.bossFx().stompSpeck(bossX, bossY, arena.floor(), look[0], look[1]); }
-    }
-
-    /**
-     * Works out where the head-stomp zone kills ({@code stretch}) and where it is drawn ({@code look}): the same, widened to at
-     * least {@value #STOMP_LOOK_MIN} px about its middle when the zone is as narrow as a trunk on a span, and kept inside the
-     * walls. The drawing may spill a few px past the trunk; nothing there kills.
-     */
-    private void cutZone(float bossX) {
-        arena.blastStretch(bossX, STOMP_BLAST_TRUNK_HALF, stretch);
-        if (stretch[1] - stretch[0] >= STOMP_LOOK_MIN) {
-            look[0] = Math.max(arena.left(), stretch[0]);
-            look[1] = Math.min(arena.right(), stretch[1]);
-            return;
-        }
-        float middle = (stretch[0] + stretch[1]) * HALF;
-        look[0] = Math.max(arena.left(), Math.min(middle - STOMP_LOOK_MIN * HALF, arena.right() - STOMP_LOOK_MIN));
-        look[1] = look[0] + STOMP_LOOK_MIN;
+        while (speckDue >= 1) { speckDue -= 1; level.bossFx().stompSpeck(bossX, bossY, arena.floor(), arena.left(), arena.right()); }
     }
 
     /** True when a falling or landing rock, or a root's column, touches {@code heroBody} this frame. */
@@ -333,16 +304,15 @@ public final class BossAttacks {
      */
     public boolean detonateStomp(float bossX, float bossY, Rectangle heroBody) {
         kind = Kind.NONE;
-        cutZone(bossX);
-        level.bossFx().stompBlast(bossX, bossY, arena.floor(), look[0], look[1]);
+        level.bossFx().stompBlast(bossX, bossY, arena.floor(), arena.left(), arena.right());
         play(STOMP_BLAST_SOUND);
-        return stompBlastReaches(heroBody, bossX, bossY, arena.floor(), stretch[0], stretch[1]);
+        return stompBlastReaches(heroBody, bossX, bossY, arena.floor(), arena.left(), arena.right());
     }
 
     /**
      * Whether the head-stomp blast's zone round ({@code centreX}, {@code centreY}) reaches {@code body}: the ellipse
      * {@value #STOMP_BLAST_WIDTH} px wide and {@value #STOMP_BLAST_HEIGHT} px high each way from the centre, nothing under
-     * {@code floorY}, nothing outside the clear stretch from {@code from} to {@code to}, and touching the edge is not reaching. No
+     * {@code floorY}, nothing outside the ground from {@code from} to {@code to} (the arena's walls), and touching the edge is not reaching. No
      * allocation.
      */
     public static boolean stompBlastReaches(Rectangle body, float centreX, float centreY, float floorY, float from, float to) {

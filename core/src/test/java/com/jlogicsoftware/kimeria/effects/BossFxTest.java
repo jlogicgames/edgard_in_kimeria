@@ -156,7 +156,7 @@ class BossFxTest {
     @Test void everyParticleOfTheStompBlastStaysInsideTheZoneOverTheFloorAndOnlyUsesTheReservedColours() {
         for (long seed = 1; seed <= SEEDS; seed++)
             for (float[] ground : new float[][]{{GROUND_FROM, GROUND_TO}, {CENTRE - 20, CENTRE + 20}, {CENTRE - 60, 3500},
-                {CENTRE - 12, CENTRE + 28}, {CENTRE - 28, CENTRE + 12}}) {
+                {CENTRE - 150, CENTRE + 12}, {CENTRE - 12, CENTRE + 150}}) {
                 BossFx fx = new BossFx(seed);
                 fx.stompBlast(CENTRE, BODY_CENTRE_Y, FLOOR, ground[0], ground[1]);
                 for (int frame = 0; frame < 90; frame++) {
@@ -187,7 +187,7 @@ class BossFxTest {
     @Test void everySoftBlobOfTheStompBlastLiesInsideTheZonesBoxWhileItIsSeenAndKeepsToTheReservedColours() {
         for (long seed = 1; seed <= SEEDS; seed++)
             for (float[] ground : new float[][]{{GROUND_FROM, GROUND_TO}, {CENTRE - 20, CENTRE + 20}, {CENTRE - 60, 3500},
-                {CENTRE - 12, CENTRE + 28}, {CENTRE - 28, CENTRE + 12}}) {
+                {CENTRE - 150, CENTRE + 12}, {CENTRE - 12, CENTRE + 150}}) {
                 BossFx fx = new BossFx(seed);
                 fx.stompBlast(CENTRE, BODY_CENTRE_Y, FLOOR, ground[0], ground[1]);
                 for (int frame = 0; frame < 90; frame++) {

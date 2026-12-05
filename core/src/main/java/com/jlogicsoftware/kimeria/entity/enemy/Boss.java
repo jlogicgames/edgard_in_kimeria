@@ -594,8 +594,8 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
      * {@value BossAttacks#STOMP_BLAST_BAND} px of the head's top (or a frame's fall past it) and over the body sets it off, round
      * the body centre. A hero who is not over the body at that moment is not blasted: the tell goes on, the boss standing still,
      * until he stands on something (a landing ends the run) or the sword or the limit takes it back. It goes off wherever the boss
-     * stands, a protected span included: the zone is cut off there so it kills the hero on the head and no one beside the body
-     * (D59, narrow exception).
+     * stands, a protected span included: its zone ignores the span cut because it fires only at the hero over the body (D59, narrow
+     * exception).
      */
     private void resolveStompBlast() {
         if (!stompBlastArmed()) return;

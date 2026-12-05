@@ -34,9 +34,9 @@ class BossStompBlastTest {
     private static final float BODY_HEIGHT = 46, HEAD = FLOOR - BODY_HEIGHT, BODY_HALF = 12, BOSS_CENTRE = 37;
     /**
      * The arena's clear ground is 2688 to 2968 (the entrance's frame ends at 2688, the exit's place starts at 2968): a boss at
-     * {@code MIDDLE} has all of the blast's zone on it. The four lifts at rest (x 2688, 2752, 2832 and 2896, 32 wide) are platforms the
+     * {@code MIDDLE} has all of the blast's zone on clear ground (the zone is not cut at the spans, D204). The four lifts at rest (x 2688, 2752, 2832 and 2896, 32 wide) are platforms the
      * hero can land on; {@code EDGE} is the gap right of the last one, where he can steer right onto open floor, and 12 px from the
-     * exit's span, so its zone is cut off there.
+     * exit's span.
      */
     private static final float MIDDLE = 2880, EDGE = 2948, EXIT_SPAN = 2968;
     private static final float HERO_CENTRE = HeroBody.CENTRE, HERO_FEET = HeroBody.FEET;
@@ -337,31 +337,19 @@ class BossStompBlastTest {
         assertFalse(BossAttacks.stompBlastReaches(hero(cx + 80 - 1 + HeroBody.HALF + 2, cy - 40), cx, cy, FLOOR, from, to), "the corner is outside an ellipse");
     }
 
-    @Test void theZoneIsCutOffAtAProtectedSpanAndLiesOnOneOnlyUnderTheTrunk() {
-        float cx = 2700, cy = HEAD + BODY_HEIGHT / 2f, from = 2688, to = 2968;
-        assertTrue(BossAttacks.stompBlastReaches(hero(cx + 40, FLOOR), cx, cy, FLOOR, from, to));
-        assertTrue(BossAttacks.stompBlastReaches(hero(cx - 8, FLOOR), cx, cy, FLOOR, from, to), "the part of him on clear ground");
-        assertFalse(BossAttacks.stompBlastReaches(hero(2688 - HeroBody.HALF - .5f, FLOOR), cx, cy, FLOOR, from, to), "all of him on the span");
+    /** The zone is cut off at the floor line and the arena's walls only: a span does not cut it (D59, the narrow exception of D204). */
+    @Test void theZoneIsCutOffAtTheWallsAndNotAtTheSpans() {
         BossArena arena = attacksOfAFreshFight().arena();
-        float[] stretch = new float[2];
-        arena.blastStretch(2700, BODY_HALF, stretch);
-        assertEquals(2688, stretch[0], .01f);
-        assertEquals(2968, stretch[1], .01f);
-        arena.blastStretch(2688 + 6, BODY_HALF, stretch);
-        assertEquals(2688 + 6 - BODY_HALF, stretch[0], .01f, "the trunk's own columns, over the span's edge, and the ground to the right");
-        assertEquals(2968, stretch[1], .01f);
-        arena.blastStretch(2968 - 6, BODY_HALF, stretch);
-        assertEquals(2688, stretch[0], .01f);
-        assertEquals(2968 - 6 + BODY_HALF, stretch[1], .01f);
-        arena.blastStretch(2660, BODY_HALF, stretch);
-        assertEquals(2660 - BODY_HALF, stretch[0], .01f, "a trunk inside the span has no ground of its own: its columns");
-        assertEquals(2660 + BODY_HALF, stretch[1], .01f);
-        arena.blastStretch(2980, BODY_HALF, stretch);
-        assertEquals(2980 - BODY_HALF, stretch[0], .01f);
-        assertEquals(2980 + BODY_HALF, stretch[1], .01f);
-        arena.blastStretch(2610, BODY_HALF, stretch);
-        assertEquals(arena.left(), stretch[0], .01f, "the ground left of the entrance");
-        assertEquals(arena.entranceLeft(), stretch[1], .01f);
+        float cy = HEAD + BODY_HEIGHT / 2f, from = arena.left(), to = arena.right();
+        assertEquals(ROOM_LEFT, from, .01f);
+        assertEquals(ROOM_RIGHT, to, .01f);
+        for (float cx : new float[]{2664, 2700, 2880, 2960, 2980}) {
+            assertTrue(BossAttacks.stompBlastReaches(hero(cx, HEAD), cx, cy, FLOOR, from, to), "on the head, " + cx);
+            assertTrue(BossAttacks.stompBlastReaches(hero(cx + 60, FLOOR), cx, cy, FLOOR, from, to) == cx + 60 - HeroBody.HALF < to,
+                "along the floor to the side, up to the wall, " + cx);
+        }
+        assertTrue(BossAttacks.stompBlastReaches(hero(2688 - HeroBody.HALF - .5f, FLOOR), 2700, cy, FLOOR, from, to), "the span does not cut it");
+        assertFalse(BossAttacks.stompBlastReaches(hero(to + HeroBody.HALF + .5f, FLOOR), 2980, cy, FLOOR, from, to), "nothing past the wall");
     }
 
     private BossAttacks attacksOfAFreshFight() {
@@ -369,7 +357,7 @@ class BossStompBlastTest {
         return attacks();
     }
 
-    @Test void theBlastNearASpanFliesNoParticleOntoIt() {
+    @Test void theBlastNearASpanFliesOverItAndStopsAtTheWall() {
         harness.invulnerable = true;
         fight(EDGE);
         stompsTo(3);
@@ -378,7 +366,7 @@ class BossStompBlastTest {
         while (boss.isStompTell()) {
             for (int i = 0; i < level.bossFx().hard().count(); i++) {
                 specks = true;
-                assertTrue(level.bossFx().hard().x(i) <= EXIT_SPAN + .01f, "speck on the exit span: " + level.bossFx().hard().x(i));
+                assertTrue(level.bossFx().hard().x(i) <= ROOM_RIGHT + .01f, "speck past the wall: " + level.bossFx().hard().x(i));
             }
             frames(1);
         }
@@ -387,11 +375,11 @@ class BossStompBlastTest {
         for (int frame = 0; frame < 40; frame++) {
             for (int i = 0; i < level.bossFx().hard().count(); i++) {
                 widest = Math.max(widest, level.bossFx().hard().x(i));
-                assertTrue(level.bossFx().hard().x(i) <= EXIT_SPAN + .01f, "particle on the exit span: " + level.bossFx().hard().x(i));
+                assertTrue(level.bossFx().hard().x(i) <= ROOM_RIGHT + .01f, "particle past the wall: " + level.bossFx().hard().x(i));
             }
             frames(1);
         }
-        assertTrue(widest > EXIT_SPAN - 4, "the burst reaches the span's edge: " + widest);
+        assertTrue(widest > EXIT_SPAN + 8, "the burst flies over the span (D59, the narrow exception of D204): " + widest);
     }
 
     /** The boss stands on the entrance's frame, the exit's place or against the wall: the hero on its head is answered all the same (#851). */
@@ -399,7 +387,7 @@ class BossStompBlastTest {
     /**
      * The arena's walls are x 2576 on the left and 2992 on the right (the wall block that holds the exit's place): the boss's body,
      * 24 wide, stands against the right wall at 2980, so there the wall and the exit's span are one and the boss is on the span.
-     * Left of the entrance's frame (2640) is a 64 px stretch of clear ground, the narrowest the blast ever has without a span.
+     * Left of the entrance's frame (2640) is 64 px of ground beside the left wall.
      */
     private static final float ROOM_LEFT = 2576, ROOM_RIGHT = 2992;
 
@@ -441,23 +429,26 @@ class BossStompBlastTest {
         theTellComesAndTheBlastKillsAt(EXIT_SPAN - 6);
     }
 
-    /** Nobody who stands beside the body on a span is in the blast, however it was set off: only the hero on the head and clear ground are. */
-    @Test void aHeroBesideTheBossOnASpanIsNotReached() {
-        BossAttacks attacks = attacksOfAFreshFight();
-        float cy = HEAD + BODY_HEIGHT / 2f, side = BODY_HALF + HeroBody.HALF;
-        for (float at : new float[]{ON_ENTRANCE, ON_EXIT, 2672, 2976}) {
-            boolean entrance = at < MIDDLE;
-            assertFalse(attacks.detonateStomp(at, cy, hero(at - side, FLOOR)), "beside the body, left, " + at);
-            assertFalse(attacks.detonateStomp(at, cy, hero(at + side, FLOOR)), "beside the body, right, " + at);
-            assertFalse(attacks.detonateStomp(at, cy, hero(at + (entrance ? 2 : -2) * side, FLOOR)), "a body's width away, " + at);
-            assertTrue(attacks.detonateStomp(at, cy, hero(at, HEAD)), "on the head, " + at);
-            assertTrue(attacks.detonateStomp(at + 8, cy, hero(at + 8 - BODY_HALF - HeroBody.HALF + 1, HEAD - BossAttacks.STOMP_BLAST_BAND)),
-                "on the head's edge, " + at);
+    /**
+     * The blast only fires at a hero who falls over the body's columns, so one who is beside the boss on a span, or falls beside it, is
+     * never blasted: the zone ignores the span cut because it has no other victim (D59, the narrow exception).
+     */
+    @Test void aHeroBesideTheBossOnASpanIsNeverBlasted() {
+        harness.playSounds = true;
+        for (float at : new float[]{ON_ENTRANCE, ON_EXIT}) {
+            harness.invulnerable = false;
+            fight(at, at > MIDDLE ? at - 100 : at + 100);
+            stompsTo(3);
+            assertEquals(Boss.State.STOMP_TELL, boss.getState());
+            float side = at > MIDDLE ? -(BODY_HALF + HeroBody.HALF + 3) : BODY_HALF + HeroBody.HALF + 3;
+            airborne(at + side, 30); // falls beside the body, never over its columns
+            for (int f = 0; f < 40 && !level.player.isOnGround(); f++) {
+                frames(1);
+                assertFalse(hit(), "he is not blasted beside the boss, " + at);
+            }
+            assertEquals(0, count("boss_stomp_blast"), "nothing went off, " + at);
+            harness.sounds.clear();
         }
-        // Half on the span, the other half on the ground: the ground side is clear ground, the span side is not.
-        float at = 2688 + 6;
-        assertFalse(attacks.detonateStomp(at, cy, hero(at - side, FLOOR)), "on the span beside the body");
-        assertTrue(attacks.detonateStomp(at, cy, hero(at + side + 10, FLOOR)), "on clear ground beside it");
     }
 
     /** Holds {@code key} from {@code start} frames after the tell began until he lands; true when he survives, the boss at {@code at}. */
@@ -516,7 +507,7 @@ class BossStompBlastTest {
             fight(at, at > MIDDLE ? at - 100 : at + 100);
             stompsTo(3);
             assertEquals(Boss.State.STOMP_TELL, boss.getState(), "" + at);
-            float widest = 0, dots = 0;
+            float widest = 0, dots = 0, reach = 0;
             int specks = 0;
             for (int f = 0; f < 400 && boss.isStompTell(); f++) {
                 seenInTheRoom(at);
@@ -529,10 +520,12 @@ class BossStompBlastTest {
                 float[] seen = seenInTheRoom(at);
                 widest = Math.max(widest, seen[0]);
                 dots = Math.max(dots, seen[1]);
+                for (int i = 0; i < level.bossFx().hard().count(); i++) reach = Math.max(reach, Math.abs(level.bossFx().hard().x(i) - at));
                 frames(1);
             }
-            assertTrue(dots > 100, at + ": the burst is an explosion, " + dots + " dots");
-            assertTrue(widest >= 30, at + ": the flash is not a dot: " + widest);
+            assertTrue(dots > 150, at + ": the burst is an explosion, " + dots + " dots");
+            assertTrue(widest >= 80, at + ": the flash is the normal size, " + widest);
+            assertTrue(reach >= 60 || at > MIDDLE, at + ": the burst spreads across the room as on open floor, " + reach);
         }
     }
 
@@ -692,7 +685,6 @@ class BossStompBlastTest {
         assertEquals(96f, BossAttacks.BLOW_WIDTH, "the ordinary blow's dome is as it was (D174)");
         assertEquals(40f, BossAttacks.BLOW_HEIGHT);
         assertTrue(BossAttacks.STOMP_BLAST_WIDTH >= 1.5f * BossAttacks.BLOW_WIDTH);
-        assertEquals(BODY_HALF, BossAttacks.STOMP_BLAST_TRUNK_HALF, "the trunk's half width (Boss.BODY_BOX is 24 wide)");
         assertEquals(BODY_HEIGHT / 2f, FLOOR - HEAD - BODY_HEIGHT / 2f, "the body centre is half the body's height over the floor");
     }
 }
