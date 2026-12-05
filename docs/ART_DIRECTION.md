@@ -2088,7 +2088,7 @@ decoration. It is native pixel art in the boss's own materials, hand-drawn in `a
 - **Elixir icon** (`elixir.png`, 16 x 16, [#847](https://github.com/jlogicgames/edgard_in_kimeria/issues/847)): hand-drawn in `art/ui/boss/elixir.grid` (it replaced a pixel copy of the old `Items.png` potion):
   a tall straight-sided phial, light from the upper right, 12 opaque colours, binary alpha: ink `0b0814`, bone stopper and lit right wall (`d8cab0`, `8e8068`), blackened-iron collar and base
   (`1e1c2a`, `44425c`, `9a98ba`) with a mulberry gem (`6e1460`, `b03a8c`) in the collar, green liquid (`14502a`, `2a9a46`, `62d870`) and a glint (`d4ffd8`). It has no ember and no red, so it never
-  reads as a health segment or the fireball icon. Drawn, not yet accepted by the author; judged in the running game under #847.
+  reads as a health segment or the fireball icon. The green liquid stays (author, 2026-12-05): it matches the green glow of the healer screen. The look as a whole is drawn, not yet accepted by the author; judged in the running game under #847.
 - **Segments** (`segment-filled.png`, `segment-empty.png`, 14 x 16): a faceted ruby (`c41a3a`, `e02a4c`, glint `ffd2d6`) in an iron-dark setting, light from the top
   left; the empty one is the same silhouette as a hollow socket with a ghost of the facets and a lit lower lip, so the fill hides it exactly. Red stays
   health; nothing here is the orange of the fireball icon, so the two counters never read as one. A lost segment's glow and the restore glow are code
