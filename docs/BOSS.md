@@ -223,8 +223,8 @@ lift on the way; the elixir (3.65 s) and the fireballs (10.55 s) are unchanged. 
 sword alone, **3.65 s** with the elixir (29.20 and 3.65 s before D172's shorter special warnings; 27.12 and 3.37 s before
 D169, whose blade is out 0.2 s after the press: he now presses while the boss is still on its way and steps back from a
 sweep) and **10.55 s** with six fireballs (ammunition
-resupplied by the test); one who only walks in and swings dies. These are machine times, not a player's: timed fights are
-[#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384).
+resupplied by the test); one who only walks in and swings dies. These are machine times, not a player's; timing mastered player runs was dropped by the author, 2026-12-05
+([#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384), closed as not planned).
 
 **Web run, 2026-11-28** (release build, the served `forest-2` reordered to start in the boss room, frames stepped by script):
 the root burls and then the columns, the blow's specks on the dome's rim, its flash and its yellow-green halo, and the

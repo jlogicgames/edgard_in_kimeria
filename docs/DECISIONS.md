@@ -5323,7 +5323,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Unchanged:** energy 12, elixir and fireball damage, the stomp bounce (D4), the orange counter, the death reset.
 - **Retry-cost check:** a death replays the whole fight from the entrance. The scripted reading hero needs 28.18 s
   unempowered, 3.78 s with the elixir, 11.18 s with six fireballs (`BossFightRouteTest`). A player's mastered times are not
-  recorded ([#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384)).
+  timed: dropped by the author, 2026-12-05 ([#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384), closed as not planned).
 - **Test changes, stated plainly (no tolerance relaxed):** `BossCombatTest`'s interruption test no longer interrupts on the
   strike frame (that frame is now poised and tested in `BossSpecialsTest`) and is renamed
   `interruptionOnWindupAndCompletionFrameCancelsOldDamageAndShake`; `everyLaterNormalAttackCanBeInterrupted...` restarts the
