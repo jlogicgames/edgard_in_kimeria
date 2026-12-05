@@ -5299,6 +5299,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D157. The forest boss gains rocks, roots, a blow and poise (#625, amends D13, 2026-11-28)
 
+*Amended by [D204](#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174) (2026-12-05): three head stomps in a row, then a blast; the `BossFx` pools are 8 and 416.*
+
 *Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): with the longer-warnings assist the sweep's wind-up, and so its poise window, and the counter warning are longer.*
 
 - **Amended by
@@ -7135,3 +7137,36 @@ points above are met where the text does not say, and what was added:
 - **Doc changes:** [BOSS.md](BOSS.md) (the treant card, its poses, "The sheet is original"), [ART_DIRECTION.md](ART_DIRECTION.md)
   (the boss colour row), [GAME_DESIGN.md](GAME_DESIGN.md), `THIRD_PARTY_NOTICES.md`.
 
+## D204. The forest boss answers a fourth head stomp with a blast (2026-12-05, amends D13, D157, D174)
+
+- **Status:** Accepted, 2026-12-05. The author approved the rule in chat; built the same day and checked by the automated tests
+  with the real hero physics. The look and the sound in the running game are the author's to judge.
+- **Why:** the hero could bounce on the treant's head for ever. The stomp bounce (D4) never hurt the boss and no attack of the boss
+  fired at a hero in the air (the specials wait for a landing, D174), so a hero who never came down never fought.
+- **Decided** (full card: [BOSS.md](BOSS.md#the-head-stomp-blast-d204)):
+  - **Counter:** the boss counts head stomps in a row while it walks, stands, recovers or tells. It resets when the hero stands on
+    anything but the boss, when a sword hit or a fireball lands on the boss, when the boss begins any sweep, special, counter or
+    hurt, when it is defeated, when the hero dies, and on a retry (a new boss).
+  - **Tell:** after the third stomp the boss stands still for the third bounce's whole flight (0.85 s, measured: 51 frames) in the
+    blow's pose, with specks drawn in from the zone's rim and `boss_blow_charge`. It is a state of its own (`STOMP_TELL`), not
+    poised: a landed hit takes it back.
+  - **Blast:** on the fall that would be the fourth stomp, when the hero is falling with his feet within 8 px over the head (or at most
+    24 px under it) and over the body's columns, the boss sets off a blast round its body centre instead of letting the stomp bounce
+    happen. The zone is an ellipse 160 px wide and 72 px up and down from the body centre, cut off at the floor, the walls and the
+    protected spans (D59); lethal; the boss then recovers 0.3 s and its special clock restarts. No chance (D7).
+  - **Safe answers:** steer away during the third bounce (0.15 s of steering is enough; he can start as late as 0.72 s into the tell),
+    land elsewhere, hit the boss with the sword, or stop at three stomps. A boss whose trunk stands on a protected span never tells:
+    the hero is bounced as before and the count starts again.
+  - **The assist (D170, D171):** the tell is `TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS` (0.85 s) and the assist doubles it: it
+    starts after the second stomp and lasts two bounces, with `boss_blow_charge_long`.
+  - **Look and sound:** two to three times the blow's burst in the same palette (white, `b8bc00`, the lance root's bark colours; no new
+    hue, D157, D174): a 140 px flash, a ring of white dots, 64 halo dots, 100 spray, 30 chips, 24 bark and soil flung up; every
+    particle inside the zone (the readability rule). Shake 4 px for 0.35 s (the blow's 1.25 px, 0.18 s), none when the hero dies.
+    New sound `boss_stomp_blast` (0.85 s, generated, never sampled). The ordinary blow keeps its look, dome and sounds.
+- **Amends:** D13 and D174 (the stomp bounce is now three in a row, then the blast, where D4 left it unlimited on the boss), D157 (the
+  `BossFx` pools went from 8 and 160 to 8 and 416 for peaks of 2 and 325).
+- **Gates and measures:** `BossStompBlastTest` (26 tests: each reset, the tell, the trigger height, the zone, the escape measured with
+  the real `Player`, the assist, the spans, defeated and abandoned), `BossFxTest` (peaks, containment, colours),
+  `AllocationBudgetTest.bossStompBlastThroughTheRealLevel` (0.2 B/frame in 3 runs, ceiling 8; the hero's own update allocates about
+  400 B/frame in the harness, so the scenario steps his fall itself), `test_generate_sounds.py` (`boss_stomp_blast.wav`: 0.85 s,
+  -18.1 dBFS RMS, peak -3.0), `SoundPreloadTest`. No test tolerance changed and no existing test was edited.

@@ -113,6 +113,21 @@ public final class BossArena {
     }
 
     /**
+     * The stretch of clear ground that holds a body {@code halfWidth} px to either side of {@code centre} (D204): between the walls
+     * and the protected spans on either side of it. Writes its left and right ends into {@code out[0]} and {@code out[1]}; false,
+     * with {@code out} unchanged, when the body would stand on a span or outside the walls. No allocation.
+     */
+    public boolean clearStretch(float centre, float halfWidth, float[] out) {
+        if (!clear(centre, halfWidth)) return false;
+        float from = left, to = right;
+        if (centre <= entranceLeft) to = Math.min(to, entranceLeft); else from = Math.max(from, entranceRight);
+        if (centre <= exitLeft) to = Math.min(to, exitLeft); else from = Math.max(from, exitRight);
+        out[0] = from;
+        out[1] = to;
+        return true;
+    }
+
+    /**
      * The clear centre nearest to {@code wanted} for something {@code halfWidth} px to either side of it: inside the walls
      * and beside a protected span it would overlap. {@link Float#NaN} when there is none.
      */

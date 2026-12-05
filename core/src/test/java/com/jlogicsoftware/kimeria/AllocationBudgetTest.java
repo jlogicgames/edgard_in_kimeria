@@ -333,6 +333,68 @@ class AllocationBudgetTest {
         assertWithinBudget("boss rocks, roots, blow and lift", BOSS_SPECIALS_CEILING, bytes - rearmBytes);
     }
 
+    /** Measured 0.2, 0.2 and 0.2 B/frame in 3 runs (2026-12-05, D204; the same 8 B ceiling as the other boss attacks; the harness does not play sounds): see {@link #bossStompBlastThroughTheRealLevel}. */
+    static final double BOSS_STOMP_BLAST_CEILING = 8;
+    private static final int STOMP_CYCLE_FRAMES = 300;
+    /** Mid-arena, off the lifts at rest (x 2896 on), with all of the blast's zone on clear ground. */
+    private static final float STOMP_BOSS_CENTRE = 2880;
+
+    /**
+     * The boss's head-stomp blast through the real {@code Level} (D204): every {@value #STOMP_CYCLE_FRAMES} frames the boss is put back
+     * and the hero dropped over its head; he stomps it three times, the boss tells (specks drawn in from the zone's rim) and on the
+     * fall after the third stomp it goes off (flash, ring, spray, chips and debris, the shake), the hero invulnerable so the cycle
+     * repeats. The boss's update, combat and render and the hero's fall, with {@code Level.bossFx()} and the level's grit every frame.
+     */
+    @Test void bossStompBlastThroughTheRealLevel() throws Exception {
+        harness.invulnerable = true;
+        Level level = bossRoom();
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);   // the hero finishes appearing
+        Boss boss = level.boss();
+        var clock = Boss.class.getDeclaredField("specialClock");
+        var awakened = Boss.class.getDeclaredField("awakened");
+        var change = Boss.class.getDeclaredMethod("change", Boss.State.class);
+        var previousFeet = com.jlogicsoftware.kimeria.entity.player.Player.class.getDeclaredField("previousFeetY");
+        clock.setAccessible(true);
+        awakened.setAccessible(true);
+        change.setAccessible(true);
+        previousFeet.setAccessible(true);
+        awakened.setBoolean(boss, true);
+        boolean[] seen = new boolean[Boss.State.values().length];
+        int[] peak = new int[1];
+        Runnable rearm = () -> {
+            try {
+                change.invoke(boss, Boss.State.WALK);
+                clock.setFloat(boss, 0); // no special comes in the middle of the series
+            } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+            boss.position.x = STOMP_BOSS_CENTRE - 37;   // the body centre is 37 px into the frame (D174)
+            level.player.position.set(STOMP_BOSS_CENTRE - HeroBody.CENTRE, 258 - 60 - HeroBody.FEET); // 60 px over the head's top (y 258)
+            level.player.velocity.setZero();
+            level.player.setOnGround(false);
+        };
+        double rearmBytes = AllocationProbe.bytesPerFrame(i -> { if (i % STOMP_CYCLE_FRAMES == 0) rearm.run(); });
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (i % STOMP_CYCLE_FRAMES == 0) rearm.run();
+            boss.update(STEP);
+            // The hero's own update allocates about 400 B/frame in the harness, on its own (measured apart from the boss), so his fall is
+            // stepped here with the shared gravity and the boss's contact is called as Player.update calls it.
+            try { previousFeet.setFloat(level.player, level.player.position.y + HeroBody.FEET); } catch (IllegalAccessException e) { throw new AssertionError(e); }
+            level.player.applyGravity(STEP);
+            boss.collidedWithActor(false);
+            boss.resolveCombat();
+            boss.render(batch);
+            level.bossFx().update(STEP);
+            level.bossFx().render(batch);
+            level.fx().update(STEP);
+            level.fx().render(batch);
+            seen[boss.getState().ordinal()] = true;
+            peak[0] = Math.max(peak[0], level.bossFx().hard().count());
+        });
+        assertTrue(seen[Boss.State.STOMP_TELL.ordinal()], "the scenario must reach the tell");
+        assertTrue(seen[Boss.State.RECOVERY.ordinal()], "and the blast, after which the boss recovers");
+        assertTrue(peak[0] > 250, "the burst must throw its particles: " + peak[0]);
+        assertWithinBudget("boss head-stomp tell and blast", BOSS_STOMP_BLAST_CEILING, bytes - rearmBytes);
+    }
+
     /** Measured TODO_MEASURE (2026-12-01, #713, D175; the same 8 B ceiling as the monsters; the harness does not play sounds): see {@link #bossSummonThroughTheRealLevel}. */
     static final double BOSS_SUMMON_CEILING = 8;
     private static final int SUMMON_CYCLE_FRAMES = 480, SUMMON_KILL_FRAME = 90;

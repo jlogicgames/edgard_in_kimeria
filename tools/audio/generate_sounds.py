@@ -1785,6 +1785,47 @@ def boss_blow() -> list[float]:
     return finish_rms(x, BOSS_BLOW_RMS_DB, BOSS_SWEEP_PEAK_DB)
 
 
+# boss_stomp_blast (D204): the treant's head-stomp blast going off, hit or miss. Lower, longer and heavier than boss_blow: a
+# driven burst of air that falls 1900 -> 90 Hz, a deep thud and a second, slower boom under it, and a low rumble that carries the
+# tail. Crude and lo-fi like the rest, never sampled. Seeds 7913 to 7916.
+BOSS_STOMP_BLAST_SEED = 7913
+BOSS_STOMP_BLAST_DURATION = 0.85
+BOSS_STOMP_BLAST_SWEEP = (1900.0, 90.0)      # Hz, the burst falls further than the blow's 2600 -> 250
+BOSS_STOMP_BLAST_BW = 1100.0
+BOSS_STOMP_BLAST_ATTACK = 0.010
+BOSS_STOMP_BLAST_TAU = 0.34
+BOSS_STOMP_BLAST_DRIVE = 5.0
+BOSS_STOMP_BLAST_THUD_VOICE = Voice(7914, 0.60, (80.0, 30.0), FORMANTS_UH, FORMANTS_U, -18.0, asp_len=0.012, asp_level=0.3,
+                                    attack=0.012, tau=0.30, release=0.080, jitter=0.07, rough=0.9, rough_start=0.0,
+                                    lowpass=700.0)
+BOSS_STOMP_BLAST_THUD_GAIN = 0.9             # relative to the burst's peak
+BOSS_STOMP_BLAST_BOOM_VOICE = Voice(7915, 0.70, (46.0, 26.0), FORMANTS_U, FORMANTS_U, -18.0, asp_len=0.010, asp_level=0.2,
+                                    attack=0.060, tau=0.40, release=0.120, jitter=0.05, rough=0.6, rough_start=0.0,
+                                    lowpass=450.0)
+BOSS_STOMP_BLAST_BOOM_START = 0.07           # s, after the thud
+BOSS_STOMP_BLAST_BOOM_GAIN = 1.2
+BOSS_STOMP_BLAST_RUMBLE_SEED = 7916
+BOSS_STOMP_BLAST_RUMBLE_LOWPASS = 260.0      # Hz
+BOSS_STOMP_BLAST_RUMBLE_GAIN = 1.2
+BOSS_STOMP_BLAST_RUMBLE_TAU = 0.45
+BOSS_STOMP_BLAST_RMS_DB = -18.0
+
+
+def boss_stomp_blast() -> list[float]:
+    x = _axe_whoosh(BOSS_STOMP_BLAST_SEED, BOSS_STOMP_BLAST_DURATION, BOSS_STOMP_BLAST_SWEEP, BOSS_STOMP_BLAST_BW,
+                    BOSS_STOMP_BLAST_ATTACK, BOSS_STOMP_BLAST_TAU, BOSS_STOMP_BLAST_DRIVE)
+    peak = max(abs(v) for v in x) or 1.0
+    _add_at(x, 0, render_voice(BOSS_STOMP_BLAST_THUD_VOICE), BOSS_STOMP_BLAST_THUD_GAIN * peak)
+    _add_at(x, n_samples(BOSS_STOMP_BLAST_BOOM_START), render_voice(BOSS_STOMP_BLAST_BOOM_VOICE), BOSS_STOMP_BLAST_BOOM_GAIN * peak)
+    n = len(x)
+    rumble = lowpass(noise(random.Random(BOSS_STOMP_BLAST_RUMBLE_SEED), n), BOSS_STOMP_BLAST_RUMBLE_LOWPASS)
+    rp = max(abs(v) for v in rumble) or 1.0
+    env = envelope(n, BOSS_STOMP_BLAST_ATTACK, BOSS_STOMP_BLAST_RUMBLE_TAU)
+    for i in range(n):
+        x[i] += BOSS_STOMP_BLAST_RUMBLE_GAIN * peak * rumble[i] / rp * env[i]
+    return finish_rms(x, BOSS_STOMP_BLAST_RMS_DB, BOSS_SWEEP_PEAK_DB)
+
+
 # Spore puff (spore_puff): the puffball's release and both honey fungi's burst (#445). One sound for all three: the harmless and the
 # false fungus must not be told apart by ear (D63). A soft "fwuff": a muffled thump of the cap giving way under a breath of
 # airy noise that brightens as the cloud spreads. Quieter and longer than dust_puff, so it never reads as the hero's landing.
@@ -2420,6 +2461,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "whip_crack.wav": whip_crack, "boss_sweep.wav": boss_sweep, "boss_sweep_counter.wav": boss_sweep_counter,
                "boss_call.wav": boss_call, "boss_lift_call.wav": boss_lift_call, "boss_blow_charge.wav": boss_blow_charge,
                "boss_blow_charge_long.wav": boss_blow_charge_long, "boss_blow.wav": boss_blow,
+               "boss_stomp_blast.wav": boss_stomp_blast,
                "boss_summon_call.wav": boss_summon_call, "boss_summon_arrive.wav": boss_summon_arrive,
                "spore_puff.wav": spore_puff, "puffball_burst.wav": puffball_burst,
                "wolf_notice.wav": wolf_notice, "wolf_windup.wav": wolf_windup, "wolf_windup_long.wav": wolf_windup_long,

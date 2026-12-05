@@ -207,13 +207,13 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 
 ### Unchanged
 
-Energy 12, the elixir path (2 swings), the fireball damage (2 energy), the stomp bounce (D4), the harmless solid body, the
+Energy 12, the elixir path (2 swings), the fireball damage (2 energy), the stomp bounce (D4; three in a row, then the head-stomp blast, D204), the harmless solid body, the
 orange counter, the death reset and the victory walk.
 
 ### Code, tests and measured times
 
 `Boss` chooses and holds the special; `BossAttacks` runs it (fixed storage), `BossArena` is the load check and
-`effects.BossFx` (one per `Level`, pools 8 and 160, measured peaks 2 and 123) its particles. The roots draw the lance
+`effects.BossFx` (one per `Level`, pools 8 and 416, measured peaks 2 and 325 since D204) its particles. The roots draw the lance
 root's sheets through `EmberFissure.Column`. Allocation: 0.0 B/frame in 3 runs
 (`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest`.
 
@@ -232,6 +232,86 @@ defect, fixed here: a root froze 1-2 px high when it killed. The rocks' ground s
 this room's dark floor. That run did not cover how the sounds are heard, the feel, fairness for a person or the desktop build.
 
 **Author's check, 2026-11-28:** the author checked the fight in the running game and accepted it; no number changed ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)).
+
+## The head-stomp blast (D204)
+
+**Status — 2026-12-05:** approved by the author in chat and built ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)).
+Checked by automated tests (`BossStompBlastTest`, `BossFxTest`, `AllocationBudgetTest.bossStompBlastThroughTheRealLevel`) with the
+real hero physics. The look and the sound in the running game are the author's to judge.
+
+**Why:** the hero could bounce on the treant's head for ever (the stomp bounce, D4, never hurt it and no attack fired while he was
+in the air), so a hero who never came down never fought. Now the head answers a run of stomps. It is not a special attack: it
+has its own state, `STOMP_TELL`, no poise and no place in the choice by the hero's place.
+
+### The rule (deterministic, D7)
+
+- **Counted:** a stomp on the head while the boss walks, stands, recovers or tells (the bounce itself is unchanged, D4). A
+  stomp while it does anything else, or while it sleeps, is not counted.
+- **Reset to zero** by: the hero standing on anything but the boss (the floor, a platform, a lift); a sword hit or a fireball that
+  lands on the boss; the boss beginning any sweep, special, counter or hurt (any state but walking, standing, recovering and
+  the tell); its defeat; a hero's death; a retry or room reset (a new boss).
+- **Tell:** after the **third** stomp the boss tells for the whole of the third bounce's flight. It stands still in the blow's pose
+  (the core flaring to white), pale and white specks are drawn in from the zone's rim, and `boss_blow_charge` plays. It is
+  not poised: a landed hit takes the tell back and the boss goes into its ordinary hurt and counter.
+- **Trigger:** on the fall that would be the fourth stomp, when the hero is falling, his feet are within **8 px** over the head's
+  top (or at most 24 px under it, a frame's fall at the slowest frame rate) and his body overlaps the body's columns, the boss sets
+  the blast off instead of bouncing him. A hero who is not over the body then is not blasted: the tell goes on, the boss
+  standing still, until he stands on something, a hit takes it back or 3 s have gone.
+- **After:** the boss recovers 0.3 s like the other specials and its special clock restarts at zero.
+- **The assist (D170, D171):** the tell's base length is `TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS` (0.85 s, one bounce's
+  flight); the assist doubles it, and the tell then starts after the **second** stomp, so it is shown for two bounces (1.7 s) and
+  `boss_blow_charge_long` plays. The third stomp then bounces as usual and the blast still goes off on the fall after it.
+
+### The zone (the numbers)
+
+- **Lethal:** the ellipse round the body centre, **160 px wide and 72 px up and down** from it (the body centre stands 23 px over
+  the floor line), cut off at the floor line and at the arena's walls and protected spans. It reaches a hero over the head from
+  his feet 8 px over it to a frame under it, at any place the trigger can fire from (`BossStompBlastTest` scans them), and
+  stands 80 px out along the floor. Touching its edge is not reaching. The ordinary blow's dome (96 x 40 on the floor line) is
+  unchanged.
+- **Protected spans (D59):** the zone is cut off where a span or a wall begins, so it never lies on one, and the tell does
+  not start (the hero is bounced as before and the count starts again) when the trunk (12 px to either side of the body
+  centre) is not on clear ground. In the arena that is the boss standing on the entrance's frame (x 2640-2688) or the exit's
+  place (x 2968-2992): a hero who pogoes there is not blasted.
+- **Measured with the real hero** (60 fps, `Player` constants: bounce 335 px/s up, run 129 px/s): a bounce from the head to the
+  same height lasts **0.85 s (51 frames)**, and the head's body is 24 px wide against the hero's 14, so he must move 19 px
+  (0.15 s) to leave its columns. The least steering that was enough was 8 frames (0.13 s) and the latest he could start was
+  frame 43 of 51 (0.72 s into the tell): **about 0.7 s of reading time** out of the 0.85 s.
+
+### Safe answers
+
+- Steer away during the third bounce (and land beside the boss, which ends the run).
+- Land anywhere else: the floor or a platform (the run ends; the boss walks and fights as before).
+- Hit it with the sword before the fall (the hit lands, the run ends, the boss recoils into its counter).
+- Stop at three stomps: nothing happens before the third, and the tell can be walked away from.
+
+### Look and sound (2 to 3 times the blow's burst, the same palette)
+
+| | Blow (unchanged) | Head-stomp blast |
+| --- | --- | --- |
+| Flash and core (white, on the floor line) | 56 px, 0.12 s; 28 px, 0.07 s | **140 px**, 0.14 s; **76 px**, 0.09 s |
+| Halo of dots to the upper rim (`b8bc00`) | 32, 4 px | **64**, 4 px, 0.22 s |
+| Shockwave ring (white dots from 30 % of the radii out to the whole rim, floor-cut) | none | **40**, 3 px, 0.30 s |
+| Spray (`b8bc00`) | 30 | **100**, 1 to 3 px, 0.24 to 0.42 s |
+| Chips | 10 (`b8bc00`) | **30**, 2 to 3 px, alternately white and `b8bc00`, 0.4 to 0.6 s |
+| Bark and soil debris (the lance root's three colours) | none | **24**, 2 px, flung up from the body at least 24 px, 0.5 to 0.7 s |
+| Shake | 1.25 px, 0.18 s | **4 px, 0.35 s** (`ScreenShake.STOMP_BLAST_*`; none when the hero dies, off with the option, D62) |
+| Tell | specks 50 to 150 per s from the dome's rim | specks **60 to 180 per s** from the zone's rim, then holding the rate |
+
+- No new hue (D157, D174): yellow-green, white and the lance root's bark colours. Every particle is born and ends inside the zone, over
+  the floor line and on clear ground (`BossFxTest`); near a span the flash shrinks with the cut zone.
+- `BossFx` pools: 8 soft and 416 hard, peaks 2 and 325 (40 seeds at 30, 60 and 144 fps, both warning lengths), 28 % headroom.
+- **Sound:** the tell is the blow's own `boss_blow_charge` (`_long` with the assist); the blast is **`boss_stomp_blast`**, 0.85 s,
+  lower, longer and heavier than `boss_blow`: a driven burst falling 1900 to 90 Hz, a deep thud, a slower boom under it and a low
+  rumble (seeds 7913-7916, [SOUND_DIRECTION.md](SOUND_DIRECTION.md)). It plays hit or miss (D93).
+
+### Code, tests and measured times
+
+`Boss` counts the stomps, owns the state and the trigger (`resolveStompBlast`); `BossAttacks` (`Kind.STOMP_BLAST`) holds the
+tell and the zone (`stompBlastReaches`), `BossArena.clearStretch` the cut, `BossFx.stompSpeck` and `stompBlast` the particles.
+Allocation: 0.2 B/frame in 3 runs (`AllocationBudgetTest.bossStompBlastThroughTheRealLevel`; the hero's own update allocates in the
+harness, so that scenario steps his fall with the shared gravity). `BossFightRouteTest` times are unchanged: the scripted routes
+never stomp the head three times in a row.
 
 ## The treant, its attack frames and the platform lift (#699, card)
 

@@ -25,12 +25,15 @@ import com.jlogicsoftware.kimeria.world.Level;
  * the lethal part is exactly the drawn column.</li>
  * <li><b>Blow:</b> specks are drawn in from the rim of its dome ({@value #BLOW_WIDTH} x {@value #BLOW_HEIGHT}, D174), then it
  * kills there for one instant.</li>
+ * <li><b>Head-stomp blast</b> (D204): the tell of the boss's answer to a run of head stomps, not one of its specials. Its specks are
+ * drawn in from the rim of its zone, an ellipse {@value #STOMP_BLAST_WIDTH} x {@value #STOMP_BLAST_HEIGHT} round the body centre;
+ * {@link Boss} sets it off ({@link #detonateStomp}) when the hero falls onto the head.</li>
  * </ul>
  * No lethal area overlaps the arena's protected spans ({@link BossArena}). Fixed storage: nothing is allocated after the
  * constructor. The clocks advance only in {@link #update}, so pause freezes them. World Y grows downward.
  */
 public final class BossAttacks {
-    public enum Kind { NONE, ROCKS, ROOTS, BLOW }
+    public enum Kind { NONE, ROCKS, ROOTS, BLOW, STOMP_BLAST }
 
     public static final int ROCKS = 3, ROOTS = 5;
     public static final float ROCK_INTERVAL = .45f, ROCK_SIZE = 16, ROCK_SPENT_SECONDS = .5f;
@@ -40,8 +43,26 @@ public final class BossAttacks {
      * from the beetle's 80 x 32 (D149) with the treant's wider body, so it still reaches 36 px past the body's side.
      */
     public static final float BLOW_WIDTH = 96, BLOW_HEIGHT = 40;
+    /**
+     * The head-stomp blast's zone (D204): an ellipse {@value #STOMP_BLAST_WIDTH} px wide and reaching {@value #STOMP_BLAST_HEIGHT} px
+     * up and down from the boss's body centre, cut off at the floor line. It reaches a hero standing on the head and a good way
+     * round it; the hero is only ever in it when he has come down on the head (the boss's trigger), so it is the blast's seen
+     * and killing size, not a second way to be caught.
+     */
+    public static final float STOMP_BLAST_WIDTH = 160, STOMP_BLAST_HEIGHT = 72;
+    /**
+     * The zone is cut off at the arena's protected spans and walls ({@link BossArena#clearStretch}), so it never lies on one; the
+     * blast is only set when the boss's trunk (this far to either side of its centre) is on clear ground, else the hero pogoes on.
+     */
+    public static final float STOMP_BLAST_TRUNK_HALF = 12;
+    /** The hero's feet this far over the head, falling and over the body, set the blast off. */
+    public static final float STOMP_BLAST_BAND = 8;
+    /** The tell's specks per second at its start and at its end of {@link TrapWarnings#BOSS_STOMP_BLAST_WARNING_SECONDS}. */
+    private static final float STOMP_SPECKS_START = 60, STOMP_SPECKS_END = 180;
     /** The blow's wind-up specks per second at its start and at its end, as the beetle's. */
     private static final float SPECKS_START = 50, SPECKS_END = 150;
+    /** The left and right end of a clear stretch of ground. */
+    private static final int STRETCH_ENDS = 2;
     private static final float HALF = .5f;
     private static final float ROCK_HALF = ROCK_SIZE * HALF, ROOT_HALF = EmberFissure.JET_WIDTH * HALF;
     /** The root's lips, where its soil hops from: this far over the floor line. */
@@ -49,7 +70,7 @@ public final class BossAttacks {
     private static final int SHADOW_FRAMES = 3, STONE_FRAMES = 2, STONE_WHOLE = 0, STONE_CRACKED = 1;
     private static final String ROCKS_SOUND = "boss_call", ROCK_IMPACT_SOUND = "stone_impact", ROOTS_SOUND = "root_creak",
         ROOTS_ACT_SOUND = "root_thrust", BLOW_SOUND = "boss_blow_charge", BLOW_LONG_SOUND = "boss_blow_charge_long",
-        BLOW_ACT_SOUND = "boss_blow";
+        BLOW_ACT_SOUND = "boss_blow", STOMP_BLAST_SOUND = "boss_stomp_blast";
 
     private final GameContext game;
     private final Level level;
@@ -79,6 +100,8 @@ public final class BossAttacks {
     /** The hero fell: what is under way finishes its motion, and no further rock is thrown. */
     private boolean settling;
     private final Rectangle scratch = new Rectangle();
+    /** The clear stretch of ground the head-stomp zone is cut off at: its left and right ends. */
+    private final float[] stretch = new float[STRETCH_ENDS];
 
     public BossAttacks(Assets assets, GameContext game, Level level, BossArena arena) {
         this.game = game;
@@ -103,6 +126,7 @@ public final class BossAttacks {
             case ROCKS -> launched < ROCKS || !rockLanded[ROCKS - 1];
             case ROOTS -> clock < warning + ROOT_JET_SECONDS;
             case BLOW -> clock < warning;
+            case STOMP_BLAST -> true;
         };
     }
 
@@ -112,6 +136,7 @@ public final class BossAttacks {
      */
     public boolean start(Kind wanted, float heroX, float bossX) {
         if (wanted == Kind.BLOW && !arena.clear(bossX, BLOW_WIDTH * HALF)) return false;
+        if (wanted == Kind.STOMP_BLAST && !arena.clear(bossX, STOMP_BLAST_TRUNK_HALF)) return false;
         if (wanted == Kind.ROOTS && !anyRootStands(heroX)) return false;
         if (wanted == Kind.ROCKS && Float.isNaN(arena.nearestClear(heroX, ROCK_HALF))) return false;
         clear();
@@ -134,6 +159,10 @@ public final class BossAttacks {
             case BLOW -> {
                 warning = warningFor(TrapWarnings.BOSS_BLOW_WARNING_SECONDS);
                 play(warning > TrapWarnings.BOSS_BLOW_WARNING_SECONDS ? BLOW_LONG_SOUND : BLOW_SOUND);
+            }
+            case STOMP_BLAST -> {
+                warning = warningFor(TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS);
+                play(warning > TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS ? BLOW_LONG_SOUND : BLOW_SOUND);
             }
             case NONE -> { }
         }
@@ -169,6 +198,7 @@ public final class BossAttacks {
             case ROCKS -> updateRocks(dt, heroX);
             case ROOTS -> updateRoots(dt);
             case BLOW -> updateBlow(dt, bossX, bossY);
+            case STOMP_BLAST -> updateStompTell(dt, bossX, bossY);
             case NONE -> { }
         }
     }
@@ -231,6 +261,14 @@ public final class BossAttacks {
         while (speckDue >= 1) { speckDue -= 1; level.bossFx().speck(bossX, bossY, arena.floor()); }
     }
 
+    /** The head-stomp tell: specks drawn in from the zone's rim, quickening over the tell's own length (one bounce's flight, two with the assist). */
+    private void updateStompTell(float dt, float bossX, float bossY) {
+        if (!arena.clearStretch(bossX, STOMP_BLAST_TRUNK_HALF, stretch)) return;
+        float ramp = Math.min(1f, clock / warning);
+        speckDue += (STOMP_SPECKS_START + (STOMP_SPECKS_END - STOMP_SPECKS_START) * ramp) * dt;
+        while (speckDue >= 1) { speckDue -= 1; level.bossFx().stompSpeck(bossX, bossY, arena.floor(), stretch[0], stretch[1]); }
+    }
+
     /** True when a falling or landing rock, or a root's column, touches {@code heroBody} this frame. */
     public boolean strikes(Rectangle heroBody) {
         if (kind == Kind.ROCKS) {
@@ -267,6 +305,32 @@ public final class BossAttacks {
         if (body.y >= lowest) return false;
         float across = (Math.max(body.x, Math.min(centreX, body.x + body.width)) - centreX) / (BLOW_WIDTH * HALF);
         float up = (Math.max(body.y, Math.min(floorY, lowest)) - floorY) / BLOW_HEIGHT;
+        return across * across + up * up < 1;
+    }
+
+    /**
+     * The head-stomp blast goes off round the body centre ({@code bossX}, {@code bossY}), hit or miss; true when {@code heroBody}
+     * is in its zone. Ends the tell.
+     */
+    public boolean detonateStomp(float bossX, float bossY, Rectangle heroBody) {
+        kind = Kind.NONE;
+        if (!arena.clearStretch(bossX, STOMP_BLAST_TRUNK_HALF, stretch)) return false;
+        level.bossFx().stompBlast(bossX, bossY, arena.floor(), stretch[0], stretch[1]);
+        play(STOMP_BLAST_SOUND);
+        return stompBlastReaches(heroBody, bossX, bossY, arena.floor(), stretch[0], stretch[1]);
+    }
+
+    /**
+     * Whether the head-stomp blast's zone round ({@code centreX}, {@code centreY}) reaches {@code body}: the ellipse
+     * {@value #STOMP_BLAST_WIDTH} px wide and {@value #STOMP_BLAST_HEIGHT} px high each way from the centre, nothing under
+     * {@code floorY}, nothing outside the clear stretch from {@code from} to {@code to}, and touching the edge is not reaching. No
+     * allocation.
+     */
+    public static boolean stompBlastReaches(Rectangle body, float centreX, float centreY, float floorY, float from, float to) {
+        float lowest = Math.min(body.y + body.height, floorY), left = Math.max(body.x, from), right = Math.min(body.x + body.width, to);
+        if (body.y >= lowest || left >= right) return false;
+        float across = (Math.max(left, Math.min(centreX, right)) - centreX) / (STOMP_BLAST_WIDTH * HALF);
+        float up = (Math.max(body.y, Math.min(centreY, lowest)) - centreY) / STOMP_BLAST_HEIGHT;
         return across * across + up * up < 1;
     }
 
