@@ -28,7 +28,7 @@ the coin has no light, NO_HALO):
   as a pillar of ground.
 Every object type in SpawnPoints and Collisions must be classified here as a sprite or as drawing nothing of its own;
 an unknown type fails, so a new sprite cannot skip the check. Tile-layer scenery is reported, not gated: it is the
-third-party props (#189) that the terrain sheet still carries at their old tile ids; the report is made for the maps that draw that
+props (bare trees, tuft; redrawn in #831, part of #189) that the terrain sheet carries at their tile ids; the report is made for the maps that draw that
 sheet and skips the others.
 """
 import copy
@@ -78,7 +78,7 @@ HEX_ARGB = 8  # digits of #AARRGGBB
 HEX_PAIR = 2  # digits per channel
 HEX_BASE = 16
 OPAQUE_HEX = 'ff'
-TILESET = 'assets/images/Tileset/ForestTerrain.png'   # the play sheet whose third-party props TILE_SCENERY's tile ids index (#189)
+TILESET = 'assets/images/Tileset/ForestTerrain.png'   # the play sheet whose props TILE_SCENERY's tile ids index (#831)
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 NEIGHBOUR_COLUMNS, NEIGHBOUR_ROWS = (np.array(offsets) for offsets in zip(*NEIGHBOURS))
 MARGIN = 1  # px round a sprite's box that its neighbour pixels reach
@@ -326,7 +326,7 @@ NO_SPRITE = {
     None: 'an untyped collision block; drawn by the tile layer',
 }
 SPRITE_GROUPS = ('SpawnPoints', 'Collisions')
-# Tile-layer scenery reported against the map background (report only, #189): (row range, column range) in the tileset.
+# Tile-layer scenery reported against the map background (report only, #831): (row range, column range) in the tileset.
 TILE_SCENERY = {'tuft': ((6, 6), (17, 17)), 'dead tree': ((4, 6), (9, 16))}
 
 
@@ -1380,7 +1380,7 @@ def check_boss_hud(scenes, roots):
 
 
 def tile_report(roots):
-    """Report only (#189): mean outline and body of the tile scenery against each map's background colour. The categories are tile
+    """Report only (#831): mean outline and body of the tile scenery against each map's background colour. The categories are tile
     ids of the props in the play sheet (TILESET), so only the maps that draw that sheet are reported; the others are returned in `skipped`
     with the sheet they draw."""
     sums = {name: [[], []] for name in TILE_SCENERY}
@@ -1920,7 +1920,7 @@ def main():
               f'{max(r[ROW_BODY] for r in rows):8.3f}')
     for key, distance in check_trunk_soil()[1].items():
         print(f'{key:24} trunk   from the terrain colours {distance:.3f} (min {TRUNK_SOIL_MIN})')
-    print('tile scenery, report only (#189, background tier ceiling = decor ceiling):')
+    print('tile scenery, report only (#831, background tier ceiling = decor ceiling):')
     for category, (outline, body) in tiles.items():
         print(f'  {category:16} outline {outline:.3f} body {body:.3f}')
     for name, sheet in skipped.items():
