@@ -7148,3 +7148,22 @@ points above are met where the text does not say, and what was added:
 - **Doc changes:** [BOSS.md](BOSS.md) (the treant card, its poses, "The sheet is original"), [ART_DIRECTION.md](ART_DIRECTION.md)
   (the boss colour row), [GAME_DESIGN.md](GAME_DESIGN.md), `THIRD_PARTY_NOTICES.md`.
 
+
+## D204. The decoy portal and the side trip ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854), [#853](https://github.com/jlogicgames/edgard_in_kimeria/issues/853), 2026-12-05, amends D71, D72, D105, D123)
+
+- **Status:** decided in outline by the author on 2026-12-05 (the umbrella #853 and #854); the card and the halo were approved by the author on 2026-12-05 after the author asked for a stronger halo, the red-ring entry ripple with its own darker sound, the mid-level save key and the `Rooms`-layer marker. The mechanism is built by #854; the two rooms that use it are [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855)
+  and [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856).
+- **Decoy portal:** a portal like a room exit (D123) in the same violet with a clearly visible red halo drawn at rest from the first frame
+  ([TRAPS.md](TRAPS.md#decoy-portal-decoyportal), frame [decoy-portal-frame.png](references/decoy-portal/decoy-portal-frame.png)). It never hurts; it is a choice.
+- **Side trip:** entering it goes to a one-screen side room kept out of the linear `Rooms` list and back to the same long room, at the decoy, with what a retry would
+  not undo kept (levers, dead monsters, taken pickups, inventory). Death in the side room replays it (D3) and rolls back what was picked up there; the pause menu's
+  Restart Level always works; a pickup is secured on return through the side room's portal.
+- **Continue inside a side room** (accepted by the author, 2026-12-05) puts the hero beside the decoy in the long room, from an authored `DecoyStart` marker. The game writes no save inside a level today
+  (a save is written when a level is completed and Continue starts that level at its first room, D191 and `SavedProgress`), so this is the first save that knows about
+  a point inside a level: one optional key, written on entering a side room and cleared on return, on level end and by New Game; an old save has no such key and loads as before; an unknown or stale key is ignored (Continue starts the level). The hero arrives in a fresh long room with the inventory as at the level's start. **A death after such a Continue is a death in the long room, which is the current room: D3 applies and the hero respawns at that room's normal start, not at the decoy** (the author may change this); only the Continue itself uses `DecoyStart`. A death while still inside the side room replays the side room.
+- **Exemptions, argued (what the excluded content carries):** the side rooms are exempt from **D72** and **D105** through the room-card property `Side of`
+  ([ROOM_CARDS.md](ROOM_CARDS.md)); those limits keep an early room new and busy and pace a learner, and a late gauntlet carries neither. The long rooms keep both.
+  There is **no teaching room** for the decoy (D71): the halo is the at-rest cue, drawn from the first frame, and it is seen beside the real exit in the same room.
+  What is lost: the first meeting is a first death in the side room, which the instant retry keeps cheap.
+- **Unchanged:** monsters keep their notice and wind-up as built; D5 and D59 hold; the required route past a decoy is unchanged; a random roll per attempt was rejected.
+- **Tracked in:** #854 (mechanism), #855 and #856 (rooms), #853 (umbrella).
