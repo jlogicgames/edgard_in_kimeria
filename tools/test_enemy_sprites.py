@@ -151,7 +151,7 @@ class BossAndYellowMobBoxesTest(unittest.TestCase):
                 inner = {y for x, y in pixels(rows, exclude=BOSS_TRAIL) if inside((x, y), hitbox)}
                 self.assertEqual(set(), set(range(top + BOSS_BODY_FILL, BOSS_FLOOR_ROW + 1)) - inner, 'a row of the box without trunk')
                 core = [p for p in pixels(rows, BOSS_CORE) if p[1] >= BOSS_HEAD_BOTTOM]
-                if core and not frame.startswith('throne'):  # the husk on the throne has no lit core; the glow now lives in the face (D201)
+                if core and not frame.startswith('throne'):  # the husk on the throne has no lit core; the glow now lives in the face (D203)
                     share = sum(1 for p in core if inside(p, hitbox)) / len(core)
                     self.assertGreaterEqual(share, BOSS_CORE_INSIDE, 'the core lies in the body box')
 
@@ -165,7 +165,7 @@ class BossAndYellowMobBoxesTest(unittest.TestCase):
                     continue
                 box = java_box('Boss.java', BOSS_ACTIVE[frame])
                 # the front of the trail is the hit: it lies in the attack box; behind the box's left edge it is the swing's tail,
-                # over the boss or trailing behind its legs (D201), and hurts nothing
+                # over the boss or trailing behind its legs (D203), and hurts nothing
                 self.assertEqual([], [p for p in trail if not inside(p, box) and p[0] >= box[0]],
                                  'the trail lies in the attack box, or behind its left edge over and behind the boss')
                 left, top, width, height = box

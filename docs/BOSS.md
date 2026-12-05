@@ -15,7 +15,7 @@ Historical wrap references in the validation notes below describe earlier builds
 The author-owned Boss object is at (2912,288); the `SpawnPoints` group offset (-16) loads it at y 272, and the boss's
 96 × 96 frame stands with its body centred on the marker and its feet on y=304 from the first frame. Since 2026-12-01 the boss
 is an ancient treant ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157),
-#699), drawn as the original hand-editable grid `art/objects/enemy/boss.grid` (redrawn from scratch in 2026-12, [D201](DECISIONS.md#d201-the-forest-boss-is-redrawn-from-scratch-829-2026-12-05-supersedes-d174-choice-3)), exported by `tools/enemy_sprites.py`;
+#699), drawn as the original hand-editable grid `art/objects/enemy/boss.grid` (redrawn from scratch in 2026-12, [D203](DECISIONS.md#d203-the-forest-boss-is-redrawn-from-scratch-829-2026-12-05-supersedes-d174-choice-3)), exported by `tools/enemy_sprites.py`;
 `tools/test_enemy_sprites.py` measures each frame against the boxes (D10). The four platforms of the room are `BossLift`
 objects (below).
 
@@ -239,14 +239,14 @@ this room's dark floor. That run did not cover how the sounds are heard, the fee
 author the same day (every recommended answer: size C, the boss's own hue, the lift on its own clock) and built
 ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157));
 the frames were accepted as the base. Choice 3 (keeping a sheet derived from a third-party pack in this public repository,
-accepted 2026-12-01) is superseded: the author decided on 2026-12-05 to redraw the boss from scratch (D201, #829). Checked in the running game and accepted by the author, 2026-12-01 ("Author's check" below).
+accepted 2026-12-01) is superseded: the author decided on 2026-12-05 to redraw the boss from scratch (D203, #829). Checked in the running game and accepted by the author, 2026-12-01 ("Author's check" below).
 Where the build differs from the first draft of this card, the card says so: the sweep's box is shorter (15 px
 past the body, so the sword still outreaches it), the counter's box also covers the arc over the head, and a special waits for
 the hero's swing to end. The beetle summon of
 [#713](https://github.com/jlogicgames/edgard_in_kimeria/issues/713) builds on this card (D175).
 
 The forest boss becomes an ancient treant: dark bark, big antler branches, glowing eyes and a burning mouth. (The first sheet was
-seeded from a third-party pack; since #829 / D201 every frame is original, and the measurements and the pose table below
+seeded from a third-party pack; since #829 / D203 every frame is original, and the measurements and the pose table below
 describe the figure, not that pack.) Its fight keeps D157's structure (walk, sweep, orange counter, rocks, roots,
 blow, poise) and gains a fourth special, the platform lift.
 
@@ -315,7 +315,7 @@ head, 28 px past the body: back off, as today). The sounds `boss_sweep`, `boss_s
 the two wind-up cues are re-voiced from an axe whoosh to a creaking branch swish (`kimeria-sound`); every doc line that
 names the axe is rewritten.
 
-### The sheet is original (Choice 3, superseded by D201, #829)
+### The sheet is original (Choice 3, superseded by D203, #829)
 
 The first sheet was seeded from a third-party pack and could not go under the open licence of #774. On 2026-12-05 the author
 decided to redraw it. `art/objects/enemy/boss.grid` is now drawn from scratch, frame by frame: a hunched bark giant, a face worn

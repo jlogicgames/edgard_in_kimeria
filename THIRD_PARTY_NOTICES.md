@@ -14,7 +14,7 @@ extracted, redistributed or sold on their own:
   `assets/images/parallax/forest-mid.png`, `assets/images/parallax/forest-floor.png` (from Forest Tileset)
 
 The forest boss (`art/objects/enemy/boss.grid`, `assets/images/enemy/Boss.png`) was once on this list; it was redrawn from scratch in
-2026-12 ([#829](https://github.com/jlogicgames/edgard_in_kimeria/issues/829), D201) and is the author's own original work, so the pack it
+2026-12 ([#829](https://github.com/jlogicgames/edgard_in_kimeria/issues/829), D203) and is the author's own original work, so the pack it
 was first seeded from is no longer used and no longer credited.
 
 The list is the start of the licence audit of [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774), which also decides whether the creators are asked for permission, the art is
