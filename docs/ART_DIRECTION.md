@@ -329,10 +329,11 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
 - **Dead branches and fallen trunks in the mid layer ([D177](DECISIONS.md#d177-dead-branches-and-fallen-trunks-on-the-far-trunks-mushrooms-and-sticks-on-the-forest-floor-2026-12-01-amends-d108-d120), author 2026-12-01).** The straight mid trunks read as posts, so
   boughs, twigs and broken stubs grow from them, and two fallen trunks (a thick barked one and a thin mossy one) lean across the
   strip. In the mid layer's own keys: a root wears its trunk's bark, so no seam shows; a fallen trunk is lit along its upper side,
-  toward the moon; leaf clusters lie in front, and bark added inside a `leaves` box uses keys the wind never glints on. Shapes
-  adapted from the [Arcade Island forest pack](../THIRD_PARTY_NOTICES.md); `mid.grid` is their source now.
+  toward the moon; leaf clusters lie in front, and bark added inside a `leaves` box uses keys the wind never glints on. Most twigs rise
+  or run level, about one in ten sags (author, 2026-12-05). Drawn by hand for this game (#830): the first shapes were adapted
+  from a third-party pack and were redrawn from scratch with new silhouettes, so nothing of the pack remains; `mid.grid` is the source.
 - **Floor decor ([D177](DECISIONS.md#d177-dead-branches-and-fallen-trunks-on-the-far-trunks-mushrooms-and-sticks-on-the-forest-floor-2026-12-01-amends-d108-d120)).** `art/parallax/forest/floor.grid`: `shroom-toad`, `shroom-cluster`, `shroom-tall`,
-  `shroom-pair` (6 to 22 px high) and `twig-curl`, `twig-low`, `twig-long`, `twig-snag` (15 to 31 px), each with a mirrored `-m`
+  `shroom-pair` (9 to 23 px high) and `twig-curl`, `twig-low`, `twig-long`, `twig-snag` (9 to 30 px), each with a mirrored `-m`
   twin. Still, one frame. Decor tier with real dark hues (russet, ochre, slate-teal and bark brown), no contour, no moon rim, no
   red, violet, lime or honey, and no tuft of three caps, so none reads as a trap, its look-alike or a pickup. Placed by rule
   (`tools/floor_decor.py`): one typed pattern along every static floor from y 224 down, 16 px clear of gameplay objects near the

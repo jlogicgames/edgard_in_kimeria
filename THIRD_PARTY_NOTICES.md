@@ -7,12 +7,13 @@ no way to exclude a file, so the scope is stated here: **third-party material is
 creators' terms, listed below, and nothing in `LICENSE` grants a right to it.
 
 Excluded because they are derived from third-party art whose creators allow use in this game but do not allow redistributing the
-art itself ("Root Imp" and "Forest Tileset by Arcade Island", sections below). They may be used as part of this game and may not be
+art itself ("Root Imp", section below). They may be used as part of this game and may not be
 extracted, redistributed or sold on their own:
 
 - `art/objects/enemy/boss.grid`, `assets/images/enemy/Boss.png` (from Root Imp)
-- `art/parallax/forest/mid.grid`, `art/parallax/forest/floor.grid`, their exports under `art/parallax/forest/out/` and
-  `assets/images/parallax/forest-mid.png`, `assets/images/parallax/forest-floor.png` (from Forest Tileset)
+
+The forest's mid layer and floor decor were derived from "Forest Tileset by Arcade Island" and were redrawn by hand with new silhouettes
+([#830](https://github.com/jlogicgames/edgard_in_kimeria/issues/830)); they are no longer excluded.
 
 The list is the start of the licence audit of [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774), which also decides whether the creators are asked for permission, the art is
 redrawn ([#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)) or the F-Droid anti-feature for non-free assets is accepted. Material under a free licence (Hero Knight 2, CC0; the
@@ -59,12 +60,13 @@ given here with thanks.
 
 ## Forest Tileset by Arcade Island (the author's own terms)
 
-The dead branches and fallen trunks of the forest's mid layer and the mushrooms and sticks on its floors (D177) are adapted from
-[Forest Tileset by Arcade Island](https://arcadeisland.itch.io/forest) (andres.notebook): shapes cut from the pack, recoloured to
-this game's night palettes and relit. The pack has no named licence; its page, read on 2026-12-01, allows use in commercial
-projects and using and modifying the assets as the project needs, and does not allow reselling the assets individually or
-redistributing them as one's own creation. The original files are not kept in this repository. Credit is not required; it is
-given here with thanks.
+The forest's first mid-layer dead wood (D177) and floor mushrooms and sticks were adapted from
+[Forest Tileset by Arcade Island](https://arcadeisland.itch.io/forest) (andres.notebook). The pack has no named licence; its page, read on 2026-12-01,
+allows use in commercial projects and using and modifying the assets as the project needs, and does not allow reselling the assets
+individually or redistributing them as one's own creation. The original files were never kept in this repository. On 2026-12-05 the
+author chose to redraw instead of asking the creator (#830): every adapted piece (`floor.grid`'s mushrooms and sticks, the dead boughs,
+twigs, stubs and the two fallen trunks of `mid.grid`) was drawn from scratch with new silhouettes, so nothing derived from the pack
+remains in the repository. Credit is not required; the pack is named here with thanks for the first shapes.
 
 ## pixelfx (MIT) and Sprite Fusion (MIT)
 

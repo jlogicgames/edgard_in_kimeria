@@ -6543,12 +6543,16 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
   - **Only against the dark:** no piece stands on a floor above y 224, where the lit sky or the moon is behind it.
   - **Placement is a rule, not a list:** `tools/floor_decor.py` lays one typed pattern along every static floor and skips the
     places that are not free; a changed room gets its decor at the next `python3 tools/parallax_game.py`.
-- **Art:** shapes adapted from [Forest Tileset by Arcade Island](https://arcadeisland.itch.io/forest) (the author's choice),
-  recoloured to the layer and decor palettes and relit; terms and credit in
-  [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). The pack's own files are not kept in the repository: the grids
-  `art/parallax/forest/mid.grid` and `floor.grid` are the sources from now on.
+- **Art:** the first shapes were adapted from [Forest Tileset by Arcade Island](https://arcadeisland.itch.io/forest) (the author's choice).
+  Redrawn by hand with new silhouettes (2026-12-05, [#830](https://github.com/jlogicgames/edgard_in_kimeria/issues/830), the author chose a redraw over asking the creator):
+  every floor piece and the dead wood of the mid layer (two leaning logs and the twigs, now more of them, one in ten
+  sagging) were drawn from scratch, so no pixel of the pack remains and the grids `art/parallax/forest/mid.grid` and `floor.grid` are the
+  sources, under the repository's licence. The floor measurements below were taken on the first shapes; the redrawn ones are in the #830 note after them.
 - **Measured** (`check_contrast.py`, every placement at every camera): floor decor outline at most 0.195, body 0.083 to
   0.198 (limits 0.20, and 0.08 to 0.20); every other sprite stays inside its tier. No limit changed.
+- **Measured after the redraw (#830, 2026-12-05):** floor decor outline at most 0.196, body 0.080 to 0.197 (the same limits; the
+  mid layer's twigs stay below y 140 so no active sprite's outline drops under its limit). The window is narrow for the cluster
+  mushroom: its outer pixels are darkest and its inner ones lighter, to keep both ends inside it. No limit changed.
 - **Gates:** `validateContrast` (now also every floor piece), `validateParallax`, `validateWindSpots`, `validateSpriteArt`,
   `tools/test_floor_decor.py`, `tools/test_parallax_game.py` (the maps match the installer).
 - **Rejected:** the pack's red and violet mushroom colours (danger and pickup colours); floor decor as `Decor` objects (about
