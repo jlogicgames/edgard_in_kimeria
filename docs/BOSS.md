@@ -323,7 +323,7 @@ flash, 32 dome dots, 30 spray dots and 10 chips) is gone.
   so no bright yellow-green lies over the boss's yellow face for more than a few frames; the face is clear again by frame 8.
 - Every hard particle is born and ends inside the zone, over the floor line and on the stretch it is cut to (the ground between the walls; `BossFxTest` also runs grounds that end 12 px from the boss, as at a wall; the arc of a thrown
   chunk is checked at spawn and lowered until it fits); a soft blob's drawn box lies inside the zone's box while it is seen
-  (alpha 0.2 or more). Near a span the blobs shrink with the cut zone.
+  (alpha 0.2 or more). Against the right wall (the exit's place) the wall clips the explosion and the white-hot glow sits about 50 px left of the boss, because each blob is fitted inside the room: the author saw the frames and kept it as it is (2026-12-05, [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)).
 - `BossFx` pools: 36 soft and 384 hard, peaks 27 and 288 from the head-stomp blast (the blow alone peaks at 22 and 173, with its specks; 40 seeds at 30, 60 and 144 fps, both warning lengths), 33 % headroom.
 - **Sound:** the tell is the blow's own `boss_blow_charge` (`_long` with the assist); the blast is **`boss_stomp_blast`**, 0.85 s,
   lower, longer and heavier than `boss_blow`: a driven burst falling 1900 to 90 Hz, a deep thud, a slower boom under it and a low
