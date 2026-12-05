@@ -174,6 +174,19 @@ in five languages at these sizes (`LocalizationLayoutTest`). The touch buttons c
 portrait rotate hint is the one touch text left, measured in its own strip. A new face goes through the OFL rules in
 THIRD_PARTY_NOTICES.md (the baked files do not carry a Reserved Font Name).
 
+## One procedural art script (D201)
+
+Tools never paint art: they copy, resize and quantize authored or imagegen art (D21). The one argued exception is
+`tools/loading_arms.py` (a numerical render of the arms of Kimeria) and its two files, `art/loading/loading-arms-master.png` and
+`assets/images/ui/loading-arms.png`, because the picture is a one-off UI illustration shown only by the web build before the
+game: not a world object, sprite, HUD icon or anything the player acts with. It is deterministic and regenerable, and the
+repository holds the generator and the master, so it can be replaced by an imagegen master (only the piece table in `ui.LoadingArms`, and the test that pins it, changes with a new picture). What is lost: hand-drawn nuance and recorded
+prompts, and the look can drift from the portraits (the author accepted that, 2026-12-05). A second procedural script needs its own
+decision; `tools/check_sprite_art.py` fails a script that imports a picture library and builds a numpy pixel grid (or writes pixels from loop counters)
+and is not in `ART_SCRIPT_EXCEPTIONS`, and the native builds leave the picture out. That check is a tripwire for the common grid idioms, not a proof that
+a script paints nothing: review catches the rest. The atlas is 2x: `ui.LoadingArms` counts art pixels (256x384) and texels (`TEXELS = 2`), and `PIECES` and the
+gutter are in texels. Rule and numbers: D201.
+
 ## Parallax layers (D108)
 
 The forest maps draw scenery layers (a tile layer with `parallaxx`/`parallaxy` or the property `scenery=true`) behind the play layer and a

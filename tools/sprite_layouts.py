@@ -213,11 +213,13 @@ BOSS_HUD_FILL_GAP_MIN = 0.2
 ARMS_FRAME_SIZE = (24, 36)
 ARMS_FRAMES = ('dark', 'ember', 'glow', 'kindle', 'lit', 'flare')
 ARMS_IMAGE_SIZE = (ARMS_FRAME_SIZE[0] * len(ARMS_FRAMES), ARMS_FRAME_SIZE[1])
-# The web loading screen's arms (#824): a detailed illustration in the finish of the dialogue portraits, rendered by
-# tools/loading_arms.py into one indexed atlas, `ui.LoadingArms` (ATLAS_WIDTH, ATLAS_HEIGHT): the dim arms 256x384 on the left, the
-# lit pieces on the right. Soft alpha is the point (the picture is smooth and drawn with linear filtering, as the portraits), so
-# it is held to the HUD palette limit and the 'soft' alpha mode, not to the pixel-art 'binary' one.
-LOADING_ARMS_IMAGE_SIZE = (480, 384)
+# The web loading screen's arms (#824, D201): a detailed illustration in the finish of the dialogue portraits, rendered by
+# tools/loading_arms.py into one indexed atlas at 2x (`ui.LoadingArms`: TEXELS = 2 texels to an art pixel; ATLAS_WIDTH, ATLAS_HEIGHT in
+# texels): the dim arms 512x768 on the left, the lit pieces on the right. Soft alpha is the point (the picture is smooth and drawn with
+# linear filtering, as the portraits), so it is held to the HUD palette limit and the 'soft' alpha mode, not to the pixel-art
+# 'binary' one. The script that renders it is the one procedural art source the repository allows (D201, ART_SCRIPT_EXCEPTIONS in
+# tools/check_sprite_art.py).
+LOADING_ARMS_IMAGE_SIZE = (960, 768)
 # The app icon (#785, D187): the Kimeria shield with the sun on every platform. Sources: the hand-drawn 16 px mark in
 # art/icon/icon.grid (frame `small`) and the arms' own shield, the rows of art/heraldry/kimeria-arms.png from ICON_SHIELD_TOP down
 # (the crown left off). tools/icon_sprites.py exports every icon as a whole-number nearest scale of one of the two.

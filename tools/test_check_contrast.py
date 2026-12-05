@@ -771,7 +771,7 @@ class ShippedArtTest(unittest.TestCase):
             self.assertIn(key, results)
 
     def test_the_flower_decoy_is_measured_active_at_every_shipped_placement_mirrored_too(self):
-        # #833 (D201): a deliberate look-alike of an active mushroom, so it is measured loud (outline >= ACTIVE_OUTLINE_MIN), not quiet.
+        # #833 (D202): a deliberate look-alike of an active mushroom, so it is measured loud (outline >= ACTIVE_OUTLINE_MIN), not quiet.
         results, errors, _ = self.shipped
         self.assertEqual('active', gate.SPRITES['Decor:flowers'][0])
         self.assertEqual(gate.SPRITES['Decor:flowers'], gate.SPRITES['Decor:flowers-mirror'])  # a mirrored placement is measured as drawn

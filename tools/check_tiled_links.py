@@ -1103,7 +1103,7 @@ def check_still_decor(spawn, hints):
     return errors
 
 
-FLOWERS_MAX_PER_MAP = 2  # #833 (D201): rare like the honey fungi (3 in the whole forest), or the player learns to ignore every mushroom
+FLOWERS_MAX_PER_MAP = 2  # #833 (D202): rare like the honey fungi (3 in the whole forest), or the player learns to ignore every mushroom
 FLOWERS_MUSHROOM_GAP = 64.0  # the flowers keep this far from an active mushroom's zone and the healer's Mushroom pickup (#833)
 FLOWERS_LETHAL_GAP = 48.0  # and this far from any lethal area: the clearance every placement rule of D44 to D47 and D63 uses
 FLOWERS_HINT_EXEMPT_MAPS = ('forest-0',)  # the tutorial's message zones tile every standing place of forest-0, so no flowers could stand clear of one; every other map keeps the rule
@@ -1203,7 +1203,7 @@ def _room_index(rooms, o):
 
 
 def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=()):
-    """The flower decoy (#833, D201): a bright, harmless, brushing clump that may read for a moment as a trap mushroom, so it is rare
+    """The flower decoy (#833, D202): a bright, harmless, brushing clump that may read for a moment as a trap mushroom, so it is rare
     and kept clear of what a player must read, and doubting it must never cost a life. At most FLOWERS_MAX_PER_MAP per map; not on
     the zone of, or within FLOWERS_MUSHROOM_GAP px of, an active mushroom, a puffball or the healer's Mushroom pickup; not over any
     trap, pickup or mechanism; not in a hint zone (except in FLOWERS_HINT_EXEMPT_MAPS); standing on solid floor that runs

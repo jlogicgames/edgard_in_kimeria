@@ -521,7 +521,7 @@ class DecorLinksTest(unittest.TestCase):
 
     def test_the_kinds_are_read_from_the_java_table(self):
         # trunk: #349 (D80), snag: D122, the second trunk and the three crowns: #635 (D162; they replaced #421's crown)
-        # flowers: #833 (D201), the harmless flower decoy: brushes like the bush, never still
+        # flowers: #833 (D202), the harmless flower decoy: brushes like the bush, never still
         self.assertEqual({'bush', 'flowers', 'lookalike', 'trunk', 'trunk-knot', 'snag', 'crown-droop', 'crown-broad', 'crown-round',
                           'crown-droop-fine', 'crown-broad-fine', 'crown-round-fine'}, set(links.decor_kinds()))
         self.assertEqual(('lookalike',), links.decor_still_kinds())  # the flowers are not still
@@ -842,7 +842,7 @@ class StillDecorLinksTest(unittest.TestCase):
 
 
 class FlowersDecorLinksTest(unittest.TestCase):
-    """#833 (D201): the flower decoy is rare, never crowds a mushroom, hides nothing, stands on unbroken floor, keeps 48 px from every
+    """#833 (D202): the flower decoy is rare, never crowds a mushroom, hides nothing, stands on unbroken floor, keeps 48 px from every
     lethal area and every monster's reach, keeps clear of hint zones outside the tutorial and comes after the first honey fungus."""
     FLOOR = '<object id="9" x="0" y="320" width="2000" height="48"/>'
     BOX = 'x="800" y="304" width="24" height="16"'  # 24x16 standing on the floor at y 320

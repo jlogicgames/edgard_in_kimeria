@@ -177,7 +177,7 @@ class TreeClimbTest {
         // The two climbing trees, and the forest's tree at x 3000 (#635, D162), whose crown ends left of the rotten column.
         List<Decor> trunks = level.decor.stream().filter(Decor::behindTiles).toList();
         List<Decor> crowns = level.decor.stream().filter(d -> d.kind().startsWith("crown")).toList();
-        // The one harmless flower decoy of forest-1 (#833, D201) stands here: the calm room, where doubting it costs nothing. It is not a crown, a trunk or a hazard.
+        // The one harmless flower decoy of forest-1 (#833, D202) stands here: the calm room, where doubting it costs nothing. It is not a crown, a trunk or a hazard.
         assertEquals(List.of("flowers"), level.decor.stream().filter(d -> !d.behindTiles() && !d.kind().startsWith("crown")).map(Decor::kind).toList());
         assertEquals(List.of(3000f, 3168f, 3264f), trunks.stream().map(Decor::getX).sorted().toList());
         assertEquals(1, crowns.size());

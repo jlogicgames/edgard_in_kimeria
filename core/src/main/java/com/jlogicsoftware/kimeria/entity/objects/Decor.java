@@ -15,7 +15,7 @@ import java.util.Locale;
  * through it. No collision, not saved, never read by gameplay; {@code Level} draws it behind everything but the
  * background. Tiled type {@code Decor}, properties {@code kind} (see {@link #KINDS}) and optional boolean {@code mirror}.
  * <p>
- * Two kinds brush: the bush (D64) and the flowers (#833, D201), a harmless bright decoy that is rare on purpose. The flowers
+ * Two kinds brush: the bush (D64) and the flowers (#833, D202), a harmless bright decoy that is rare on purpose. The flowers
  * never glow or pulse at rest (frame 0 without a hero); only a brush moves them, and each kind has its own body insets.
  * <p>
  * A {@code still} kind (#299) has one frame, ignores {@link #notice} and {@link #update}, and so never moves.
@@ -69,7 +69,7 @@ public final class Decor extends Entity {
     private static final java.util.Map<String, Kind> KINDS = java.util.Map.ofEntries(
         java.util.Map.entry("bush", new Kind(SpriteSheets.DECOR_BUSH, FRAMES, true, false, false, false,
             BODY_INSET_LEFT, BODY_INSET_RIGHT, BODY_INSET_TOP)),
-        // #833 (D201): the harmless flower decoy, bright and rare. It brushes like the bush (D64) but is not still: it never glows or
+        // #833 (D202): the harmless flower decoy, bright and rare. It brushes like the bush (D64) but is not still: it never glows or
         // pulses at rest. Its body is its whole 24x16 frame.
         java.util.Map.entry("flowers", new Kind(SpriteSheets.DECOR_FLOWERS, FRAMES, true, false, false, false,
             FLOWERS_INSET_LEFT, FLOWERS_INSET_RIGHT, FLOWERS_INSET_TOP)),

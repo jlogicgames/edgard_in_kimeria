@@ -200,7 +200,7 @@ class DecorTest {
         assertEquals(0, level.decor.get(0).frameIndex());
     }
 
-    // ---- The flower decoy (#833, D201): the "flowers" kind, bright and harmless, brushes like the bush and is rare ----
+    // ---- The flower decoy (#833, D202): the "flowers" kind, bright and harmless, brushes like the bush and is rare ----
 
     /** Flowers authored per shipped map (docs/ART_DIRECTION.md, "The flower decoy"): one in each, three in the whole forest, as the honey fungi. */
     private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 1, "forest-1", 1, "forest-2", 1);
