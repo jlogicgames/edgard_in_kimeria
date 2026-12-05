@@ -716,6 +716,11 @@ summon ([D175](DECISIONS.md#d175-the-forest-boss-summons-three-flying-beetles-71
 chance, and a hit cannot interrupt the committed sweep or any special. Cards and numbers:
 [BOSS.md](BOSS.md#special-attacks-and-poise-625-d157).
 
+The boss's head is not a standing perch ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)): the stomp bounce works three times in a row, then the boss tells for the third
+bounce (it stands still, its core flares white, specks are drawn in) and the fourth stomp is answered by a lethal blast
+(an ellipse 160 x 72 px round its body, an explosion in the blow's palette). The hero steers away, lands elsewhere or hits it;
+the longer-warnings assist doubles the tell. Card: [BOSS.md](BOSS.md#the-head-stomp-blast-d204); check in the running game open ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)).
+
 Their warning, attack and death effects (the beetle's built, D100, the spider's, D102, the snail's, D106, and the flying beetle's, D145; the wolf's, D115, built and placed in `forest-glade`, #331) are listed in [#398](https://github.com/jlogicgames/edgard_in_kimeria/issues/398).
 A monster killed without bursting leaves its body, in a pose that differs from the living monster; the body rocks when
 anyone passes (D119), the sword or a stomp crumbles it, a fireball or a thrown torch burns it and flies on, and a stone flies through it

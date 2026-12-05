@@ -128,7 +128,9 @@ until the page has had a user gesture, so the menu music waits for it. Other pla
 with a tree to climb and a leap over two walls (split from the entry by #376, redesigned by #545), the fissure room (two ember fissures and a ledge beetle), the glade (the forest wolf,
 met from a one-way branch, #331), the roost (a thorn root, the flying beetle met from under a low ledge and a falling stone, #330), the hollow (two mosquito swarms around a thorn root, #645), the ridge (the wolf leaping two mounds, met from a one-way ledge, #525), a forest course with an ascending
 optional coin route, and the authored boss chamber. The boss starts on a throne; sword
-and fireball hits can defeat him. Top contact bounces safely; the solid body blocks passage
+and fireball hits can defeat him. Top contact bounces safely, up to three times in a row: after the third the boss tells
+(it stands still, its core flares white, specks are drawn in) and the fourth stomp is met by a lethal blast round its body
+(steer away, land elsewhere or hit it; [D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)). The solid body blocks passage
 without contact damage.
 Interrupting a normal strike triggers a flashing, uninterruptible counterattack: jump away.
 Once the boss has crouched for its sweep a hit no longer interrupts it. Every few seconds it also calls falling rocks (keep

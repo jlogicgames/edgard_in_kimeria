@@ -104,7 +104,7 @@ only in the menu backdrop.
 
 - **Status:** Accepted
 - **Decision:** The player kills a bat or mob by landing on it from above, and bounces off.
-  The forest boss is the exception: top contact bounces without hurting either actor. The mosquito swarm is another
+  The forest boss is the exception: top contact bounces without hurting either actor (three times in a row, then a lethal blast, [D204](#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)). The mosquito swarm is another
   (D151, #645): landing on it kills the hero, and the sword never kills it.
   Its solid sides and underside block passage without damage; only axe strikes kill.
   Ordinary enemies kill the player on side or bottom contact and remain unharmed. The sword is the other way
@@ -385,6 +385,8 @@ only in the menu backdrop.
 - **Tracked in:** #58
 
 ## D13. Forest boss (#82/#83)
+
+*Amended by [D204](#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174) (2026-12-05): the stomp bounce on the boss's head is three in a row, then a lethal blast.*
 
 *Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): the longer-warnings assist lengthens the sweep's wind-up and the counter warning.*
 
@@ -6416,6 +6418,8 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 
 ## D174. The forest boss becomes an ancient treant at twice the size, with drawn attacks and a platform lift ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699), 2026-12-01, amends D4, D13, D157)
 
+*Amended by [D204](#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174) (2026-12-05): the head-stomp bounce, which D174 left as D4 had it, is three in a row, then a lethal blast.*
+
 - **Status:** The card (docs/BOSS.md, "The treant, its attack frames and the platform lift") was decided by the author on
   2026-12-01, who took every recommended answer: size C, the boss's own hue, the lift on its own clock. The frames were shown
   to the author the same day and accepted as the base for the code. Built the same day. On 2026-12-01 the author completed
@@ -7139,8 +7143,9 @@ points above are met where the text does not say, and what was added:
 
 ## D204. The forest boss answers a fourth head stomp with a blast (2026-12-05, amends D13, D157, D174)
 
-- **Status:** Accepted, 2026-12-05. The author approved the rule in chat; built the same day and checked by the automated tests
-  with the real hero physics. The look and the sound in the running game are the author's to judge.
+- **Status:** Accepted, 2026-12-05. The author approved the rule in chat; built the same day and accepted by the automated tests
+  with the real hero physics ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851), PR 845). The check in the running game is open ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)): the look, the tell and the sound are the author's to
+  judge, and so is the known limit that a boss standing on the entrance or exit span never tells, so the hero can still pogo there.
 - **Why:** the hero could bounce on the treant's head for ever. The stomp bounce (D4) never hurt the boss and no attack of the boss
   fired at a hero in the air (the specials wait for a landing, D174), so a hero who never came down never fought.
 - **Decided** (full card: [BOSS.md](BOSS.md#the-head-stomp-blast-d204)):

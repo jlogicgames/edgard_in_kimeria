@@ -115,7 +115,7 @@ Sword swings and landed fireballs reduce energy. A sword swing can hit this boss
 each fireball removes exactly 2 energy, including with the elixir active. Six landed
 fireballs defeat a full-energy boss when ammunition is available. The elixir strengthens
 physical sword strikes only. Top contact snaps the player's feet onto the boss top and
-bounces at the hero's jump speed, 335.4 px/s (D166), without damaging either actor. The solid body blocks side and underside passage without contact damage, including while swinging.
+bounces at the hero's jump speed, 335.4 px/s (D166), without damaging either actor; the fourth head stomp in a row is answered by a lethal blast instead ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174), [below](#the-head-stomp-blast-d204)). The solid body blocks side and underside passage without contact damage, including while swinging.
 Only the active sweep or counter and the special attacks ([below](#special-attacks-and-poise-625-d157)) kill the hero.
 Ordinary mobs and the hero's animation, input and movement timing retain their rules.
 
@@ -181,8 +181,8 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 | Wind-up sound / act sound | `boss_call` / `stone_impact` at each landing | `root_creak` / `root_thrust` (look-alikes share a sound, D93) | `boss_blow_charge` (`boss_blow_charge_long` with the assist) / `boss_blow` |
 
 - **Yellow-green** `b8bc00` (OKLab L 0.77, hue 111) is at least 0.09 in OKLab from the spore and firefly limes and farther
-  from gold, honey, the walk cue and the danger family. Only the blow uses it; its flash stays white.
-- The shake is the boss's (0.18 s, 1.25 px) and goes through `ScreenShake` (off with the option, D62).
+  from gold, honey, the walk cue and the danger family. Only the blow and the head-stomp blast ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)) use it; their flashes stay white.
+- The blow's shake is the boss's (0.18 s, 1.25 px; the head-stomp blast's is 4 px, 0.35 s) and goes through `ScreenShake` (off with the option, D62).
 
 ### Poise: when a hit does not interrupt
 
@@ -215,7 +215,7 @@ orange counter, the death reset and the victory walk.
 `Boss` chooses and holds the special; `BossAttacks` runs it (fixed storage), `BossArena` is the load check and
 `effects.BossFx` (one per `Level`, pools 36 and 384, measured peaks 27 and 288 since D204) its particles. The roots draw the lance
 root's sheets through `EmberFissure.Column`. Allocation: 0.0 B/frame in 3 runs
-(`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest`.
+(`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest` (the head-stomp blast has its own, `BossStompBlastTest`, in its own section below).
 
 Since D174 (the treant, its reach and the lift) the same scripted hero wins in **30.48 s** on the sword alone and meets the
 lift on the way; the elixir (3.65 s) and the fireballs (10.55 s) are unchanged. Before D174: **26.87 s** on the
@@ -236,8 +236,8 @@ this room's dark floor. That run did not cover how the sounds are heard, the fee
 ## The head-stomp blast (D204)
 
 **Status — 2026-12-05:** approved by the author in chat and built ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)).
-Checked by automated tests (`BossStompBlastTest`, `BossFxTest`, `AllocationBudgetTest.bossStompBlastThroughTheRealLevel`) with the
-real hero physics. The look and the sound in the running game are the author's to judge.
+Accepted by the automated tests (`BossStompBlastTest`, `BossFxTest`, `AllocationBudgetTest.bossStompBlastThroughTheRealLevel`) with the
+real hero physics, tracked in [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851); PR 845. The check in the running game is still open ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)): whether the blast reads as an explosion, whether the tell is readable and the sound by ear are the author's to judge, and so is the known limit below (the boss standing on a protected span never tells).
 
 **Why:** the hero could bounce on the treant's head for ever (the stomp bounce, D4, never hurt it and no attack fired while he was
 in the air), so a hero who never came down never fought. Now the head answers a run of stomps. It is not a special attack: it
@@ -272,7 +272,7 @@ has its own state, `STOMP_TELL`, no poise and no place in the choice by the hero
 - **Protected spans (D59):** the zone is cut off where a span or a wall begins, so it never lies on one, and the tell does
   not start (the hero is bounced as before and the count starts again) when the trunk (12 px to either side of the body
   centre) is not on clear ground. In the arena that is the boss standing on the entrance's frame (x 2640-2688) or the exit's
-  place (x 2968-2992): a hero who pogoes there is not blasted.
+  place (x 2968-2992): a hero who pogoes there is not blasted. Known limit, whether it is acceptable is the author's to decide ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)).
 - **Measured with the real hero** (60 fps, `Player` constants: bounce 335 px/s up, run 129 px/s): a bounce from the head to the
   same height lasts **0.85 s (51 frames)**, and the head's body is 24 px wide against the hero's 14, so he must move 19 px
   (0.15 s) to leave its columns. The least steering that was enough was 8 frames (0.13 s) and the latest he could start was
@@ -452,7 +452,8 @@ the same rumble and grit.
 - **Poise:** the whole wind-up and rise, like every special: one hit lands, no recoil, no counter.
 - **A hero on a platform as it rises** (he jumped on during the wind-up) is carried up; he can drop down any time. A hero
   up there is what calls the rocks (D157), so a raised platform is no hideout.
-- **A stomp bounce off the boss's head (48 + 72 px)** reaches a raised platform. Recommended: allow it, a skilled answer.
+- **A stomp bounce off the boss's head (48 + 72 px)** reaches a raised platform. Recommended: allow it, a skilled answer (a run of
+  head stomps ends in the head-stomp blast, D204, so it is no standing pogo).
 - **Safe answers from the floor while they are up:** sweep: jump over or back off; counter: back off; rocks: keep moving
   (16 px off the shadow); roots: stand in a gap or beyond the outer roots (the platform answer is gone); blow: more than 48 px
   out. Every attack keeps a floor answer.
@@ -470,7 +471,7 @@ the same rumble and grit.
 Automated: `BossLiftTest` (the choice, the wind-up with and without the assist, rise, hold and descent with the
 rumble, grit sound and shake, a hero carried up, a raised platform out of a jump's reach, the reset, the defeat and every
 floor answer with the platforms up),
-`BossCombatTest`, `BossSpecialsTest`, `BossFightRouteTest`, `BossFxTest`, `AllocationBudgetTest` (the lift path included),
+`BossCombatTest`, `BossSpecialsTest`, `BossFightRouteTest`, `BossFxTest`, `AllocationBudgetTest` (the lift path included; the head-stomp blast's tests are in its own section),
 `tools/test_enemy_sprites.py`, and every gate of `:core:check`.
 
 **Web run, 2026-12-01** (release build, the served `forest-2` reordered to start in the boss room, frames stepped by script,
