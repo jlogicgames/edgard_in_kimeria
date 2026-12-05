@@ -66,6 +66,37 @@ Normal alpha blending preserves transparent contours. Views do not own/dispose t
 white left-aligned Edgard text, green right-aligned healer text, reveal timing and
 continuation prompts use the existing dialogue model; the layout is D78's.
 
+## Loading screen arms (#824)
+
+The web loading screen ([#822](https://github.com/jlogicgames/edgard_in_kimeria/issues/822), `KimeriaPreloader`) draws the arms of
+Kimeria as a detailed illustration in the portraits' finish (smooth, linear filter, light from the moon at the upper right) instead of the 24x36 pixel
+sprite. The composition and progress form are in [ART_DIRECTION.md, "Kingdom arms"](ART_DIRECTION.md#kingdom-arms-350-playtest-f12); the design is
+**pending author approval** ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)).
+
+| Piece | Path | Notes |
+| --- | --- | --- |
+| Detailed master | `art/loading/loading-arms-master.png` | 1024x1536, transparent, 382,865 bytes |
+| Runtime atlas | `assets/images/ui/loading-arms.png` | 480x384 PNG8 (palette 256), 20,446 bytes: the dim arms 256x384 on the left, then the lit glow, disc and eight rays as pieces with 2 px transparent gutters |
+| Generator | `tools/loading_arms.py` | deterministic; writes both files |
+| Test | `tools/test_loading_arms.py`, `LoadingArmsTest` | the atlas is the decoded RGBA against a fresh unquantized render: the alpha==0 mask must match exactly, mean abs difference at most 0.8 (`VERIFY_MEAN`) and max at most 56 (`VERIFY_MAX`; measured 0.226 and 25); the master is the decoded RGBA, at most 2 channel steps and mean at most 0.02 (measured 0 and 0); the Java piece table equals the script table exactly. A changed colour constant fails the mask or reaches a max of 240 to 255. The Java test reads the PNG against the piece table and asserts every piece is tight and keeps the 2 px transparent gutter |
+
+Each lit piece (disc, eight rays) is cut along its tight box and drawn over exactly that box; the 2 px fully transparent gutter around it
+(`LoadingArms.GUTTER`, equal to `PIECE_PAD` in the script) keeps linear filtering from bleeding a neighbour in, with no half-texel inset.
+`assets/images/ui/loading-arms.png` is registered in the `tools/check_sprite_art.py` contracts (480x384, `LOADING_ARMS_IMAGE_SIZE`; indexed, at most
+256 palette entries; soft alpha allowed; a transparent tRNS entry required), with no exemption. `tools/test_loading_arms.py` is run by hand and is
+not part of any Gradle task or CI gate yet ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824) tracks wiring it in; the checklist includes updating this document).
+
+Regenerate from the repository root with `python3 -I tools/loading_arms.py`. It rewrites the master and the atlas, and prints the `PIECES` table
+(`{x, y, w, h, dx, dy}` rows) that `core/.../ui/LoadingArms.java` copies; paste it there when the layout changes.
+
+**Provenance: a numerical render, not ImageGen output.** The master is computed by the script (distance fields, bevel lighting, supersampling)
+from the arms' geometry; it is not derived from the portrait masters or the arms reference by an image model. The art rule of
+`kimeria-art-direction` is that tools may copy, resize and quantize authored art but never paint it; `tools/check_sprite_art.py` blocks only
+`ImageDraw` and `putpixel`, so the script passes the letter of the gate. Whether this render is accepted as an argued exception (a D-number
+and a gate permission that names what it carries) or treated as a sketch and redone from an ImageGen master built on the portrait masters and
+the arms reference is an open author decision, tracked in [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824) (that issue's checklist includes "update docs/PORTRAITS.md").
+The art is loaded with linear filtering by `KimeriaPreloader`, the same policy as the portraits (separate path from the Nearest arms strip).
+
 ## Provenance and style continuity
 
 Created on 2026-10-22 with built-in ImageGen. The original DOS screenshots establish
