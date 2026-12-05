@@ -34,6 +34,7 @@ LIT_PIXEL = (19, 19)
 UNLIT_PIXEL = (18, 18)
 FOREST_LIT = tuple(min(255, c + HALO_ADDED) for c in FOREST_BLUE[:gate.RGB]) + FOREST_BLUE[3:]
 OUTLINE = 2  # index of the outline in a gate.run() result row
+FLOWER_PLACEMENTS = {('forest-0', 3296.0), ('forest-1', 3344.0), ('forest-2', 680.0)}  # (map, x) of the three flowers (#833)
 SOIL_BROWN = (0x22, 0x18, 0x0f, 255)  # terrain.grid key 2, the soil body
 OLD_BARK = (0x25, 0x1a, 0x10, 255)  # the trunk's bark key m before D130: the soil's own brown
 RED_BARK = (0x2e, 0x18, 0x13, 255)  # the bark key m since D130
@@ -768,6 +769,16 @@ class ShippedArtTest(unittest.TestCase):
         self.assertEqual(decor, [])
         for key in ('Decor:bush', 'Decor:lookalike', 'HangingVine'):
             self.assertIn(key, results)
+
+    def test_the_flower_decoy_is_measured_active_at_every_shipped_placement_mirrored_too(self):
+        # #833 (D202): a deliberate look-alike of an active mushroom, so it is measured loud (outline >= ACTIVE_OUTLINE_MIN), not quiet.
+        results, errors, _ = self.shipped
+        self.assertEqual('active', gate.SPRITES['Decor:flowers'][0])
+        self.assertEqual(gate.SPRITES['Decor:flowers'], gate.SPRITES['Decor:flowers-mirror'])  # a mirrored placement is measured as drawn
+        self.assertEqual([e for e in errors if 'flowers' in e], [])
+        placed = {(r[0], r[1]) for r in results['Decor:flowers']}
+        self.assertEqual(FLOWER_PLACEMENTS, placed)
+        self.assertGreaterEqual(min(r[OUTLINE] for r in results['Decor:flowers']), gate.ACTIVE_OUTLINE_MIN)
 
     def test_shipped_collectables_stay_active_over_their_halo(self):
         results, errors, _ = self.shipped

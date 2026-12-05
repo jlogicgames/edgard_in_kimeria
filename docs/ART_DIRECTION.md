@@ -960,7 +960,7 @@ depends on it.
   with sprites may flush the batch a few extra times. Measuring that belongs to the atlas work,
   [#284](https://github.com/jlogicgames/edgard_in_kimeria/issues/284); #239 adds no atlas.
 
-#### 4. Active decor objects (`decor-bush` only)
+#### 4. Active decor objects (`decor-bush` and `decor-flowers`)
 
 - **Object.** Tiled type `Decor` in `SpawnPoints`, a rectangle placed by hand, with a string property
   `kind` (`bush`) and an optional boolean `mirror`. One `Decor` class draws one animated
@@ -979,13 +979,40 @@ depends on it.
 | `decor-bush` | 32×24 | idle, brush1, brush2, settle | Depth palette ([D120](DECISIONS.md#d120-depth-palette-the-near-layers-take-dark-real-colours-the-scenery-turns-bluer-lighter-and-greyer-with-depth-236-2026-11-21), 2026-11-21): dark leaf green in the same tone order and lightness (hue 145, C 0.03), contour `071307`, twigs `0f1b0f / 182619`, leaves `152215 / 172417 / 1e2b1e`, foot row `1d2a1d`; outline 0.120 to 0.135. Before, forest (D108, 2026-11-20): dark slate in tone order, contour `0a1016`, twigs `14181c / 1e2227`, leaves `191f25 / 1b2127 / 22282f`, a lighter foot row `21272e` where it meets the floor's lit top. Before, decor tier (D76, 2026-11-16): muted grey-green leaves `597059 / 677d62 / 758b6a`, dull olive highlights `858358 / 676547`, contour `4d6151` (its own darker green, no ink). Was violet `3b2a5c / 7a5ab0` with ink `0b0814`, which read like the pickups (F15). |
 
   `kind` accepts `bush` here; the class is written so that a new kind is one sheet and one table entry (`lookalike` was added by #299, below).
-- **Later kinds.** The other kinds (shrub 16×16, flowers 16×16, fern 24×24 and a mushroom) are **not built
-  in #239**. They belong to the redo of all default sprites and tiles, issue
-  [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189) ("Replace third-party artwork with
-  original assets"). Their palette notes carry over: shrub in the same leaf and olive family with a smaller
-  silhouette; flowers with bone `efe6c4` petals and ember `ffd23a` centres on leaf-green stems, away from
-  magenta (tuft) and lime (spores); fern in the leaf family with drooping fronds. A decor mushroom needs a
-  look that cannot be read as the healer's Mushroom pickup (D43) or the puffball trap (built as the static pale look-alike tuft, #299, below).
+- **Other kinds.** The planned shrub, fern and decor mushroom are dropped ([#833](https://github.com/jlogicgames/edgard_in_kimeria/issues/833),
+  [D202](DECISIONS.md#d202-flowers-a-bright-harmless-decoy-decor-kind-833-2026-12-05-amends-d76)): the foreground and scenery layers already
+  carry ferns, grass and reeds (D108), the floor decor carries mushrooms and sticks (D177), and a shrub would be a small bush. The one kind
+  built beyond the bush and the look-alike is the flowers, below.
+- **Flowers (`decor-flowers`, D202, #833).** A harmless decoy: a clump of three flowers, 24×16 (the honey fungus tuft's footprint), four
+  frames (`idle`, `brush1`, `brush2`, `settle`) in `assets/images/objects/decor-flowers.png`, source `art/objects/decor/flowers.grid`, preview
+  `docs/references/forest-traps/decor-flowers-preview.png`. It is an **active** `Decor` kind like the bush: it plays its brush-past frames
+  when the hero walks through it (the sway is 1 to 2 px: three blossoms share 24 px), with the bush's rules (D64: restart only when finished,
+  lean with the hero, timing from position and `dt`); the body inset is per kind (the bush keeps 3/2/6, the flowers 0/0/0, measured on the
+  art). It **never glows or pulses** at rest: the honey fungi glow (D63), the flowers keep still, and that stillness is what tells them
+  apart up close. Look: round open blossoms with petals and a centre on thin leaf-green stems with small leaves, in the honey and bone of
+  the honey fungus (`e2b25a`, `c08a4c`, `efe6c4`, `a89c78`; centre `4a2e1c`; greens `5aa466`, `78c284`, `3f7d4a`; ink `0b0814`, moon rim
+  `c4cfe8` painted by hand on the top edges, D176; 11 opaque entries). No cap, ring or gills, so the shape is never the tuft's. Forbidden
+  colours: lime and sulphur (the false fungus and its spores), violet and magenta (pickups, tuft), red (danger), ember `ffd23a` and coin
+  yellow (reserved for the coin and the pickups). **Loudness:** outline measured in the active tier (at least 0.28) on purpose: it must
+  read as bright as a honey fungus for a moment, so it cannot live in the decor tier (D76). Measured: 0.316 on a flat night background
+  (the honey fungus 0.462), 0.431 to 0.446 at the three real placements (`validateContrast`). It is quieter than the fungus because it has
+  no ink-and-rim cage: a full outline round three 9 to 11 px blossoms made them read as caps.
+  **Placement (rare, like the honey fungi: three in the forest).** One per forest map, at most two per map (`FLOWERS_MAX_PER_MAP`); 64 px
+  from a honey fungus (and its zone), the false honey fungus, the puffball and the healer's Mushroom pickup, so the real-or-false puzzle of
+  D63 is never muddied; 48 px from every lethal area (route, patrol, zone, blast square), so doubting a flower never costs a life; not over a
+  trap, pickup or mechanism; right of the first harmless honey fungus in a map that has one (the doubt comes after the lesson). Built:
+  `forest-0-platform` x 3296 (on the route between the lever at 3200 and the lift at 3408; the fungi stand at 150 and 2060), `forest-1-tree`
+  x 3344 (the calm reward room, 2144 px of floor on its left; `forest-1` has no honey fungus), `forest-entry` (`forest-2`) x 680 (72 px from the
+  pit's edge, 56 px of floor to the room wall, touching the exit box that starts at 704, so the hero walks through it on the way out); floor 304,
+  drawn at `y 288` (file `y 304` in `forest-2`, layer offset -16). Measured outline: 0.431, 0.447 and 0.357. Earlier picks failed on their merits:
+  `forest-0-lever` x 376 (foreground rule B covers it at some camera), `forest-1-spider` x 7400 (inside the snail's firing line and the spider's
+  hearing) and `forest-entry` x 616 (8 px from a lethal pit, where a short jump lands). The check `check_flowers_decor` in `tools/check_tiled_links.py`
+  (`FlowersDecorLinksTest`) knows the pits (solid floor for 48 px either side), the reach of the snail, wolf, spider, beetle and boss (read from
+  their constants, clipped to the monster's room) and the play order of the rooms.
+  **One exemption:** "not on a hint zone" is not applied in `forest-0` (`FLOWERS_HINT_EXEMPT_MAPS`): its message zones tile every standing place,
+  and a flower in a hint zone is harmless (a hint is text, not a trap). Every other map keeps the rule.
+  Draw order is the decor's (behind the hero and every object), so a flower never hides a trap. The floor decor keeps off it
+  (`STANDING_DECOR` in `tools/floor_decor.py`).
 - **Draw order and independence.** `Level.render` draws decor right after `renderBackground` and
   before platforms, objects and the hero, so decor is always behind the hero and behind every trap, hint
   and pickup, and can never hide one. The class reads only its own rectangle and the hero box; it never
@@ -1328,8 +1355,8 @@ The author approved the plan with these answers:
   sway** in #239. A slow idle sway for forest trees was deferred to the parallax work; the author decided against it
   on 2026-11-25, and wind is to be shown as gusts of light through the crowns instead
   ([#593](https://github.com/jlogicgames/edgard_in_kimeria/issues/593)).
-- **Decor kinds.** One kind for now, `decor-bush`. The other kinds (shrub, flowers, fern, mushroom) go to
-  [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189) (section 4, "Later kinds").
+- **Decor kinds.** The bush (#239), the look-alike (#299) and the flowers (D202). The shrub, fern and decor mushroom were dropped
+  ([#833](https://github.com/jlogicgames/edgard_in_kimeria/issues/833), section 4, "Other kinds").
 - **`SCREEN_SHAKE` default.** Desktop on. Web: follows `prefers-reduced-motion: reduce` (off), else on. A saved
   choice always wins (sections 5 and 5a).
 - **Sound.** Yes for the dust, the lever rumble and the falling grit (section 5b). The files were generated and
@@ -1745,7 +1772,7 @@ sprite belongs to one of three tiers. It is measured against what the game draws
 | Tier | Belongs | Check (OKLab, worst placement) | Drawing language |
 |---|---|---|---|
 | Active | hero, traps and their at-rest cues (D71), enemies and their bodies (D101, [D117](DECISIONS.md#d117-a-monster-body-keeps-its-live-palette-ink-and-moon-rim-the-pose-is-the-cue-571-2026-11-21)), collectables, mechanisms, terrain | outline at least 0.28 | ink contour `0b0814` (or the sheet's own near-black); the accent hues are reserved here |
-| Decor | `Decor` kinds, `HangingVine`, later shrubs, flowers, ferns (#189) | outline at most 0.20, body 0.08 to 0.20, p90 chroma at most 0.10, no ink pixel; a trunk kind (trunk, snag) at least 0.02 from the terrain colours (D130) | contour in its own darker hue, no ink, no accent hue, no idle animation (it may react to the hero or the world) |
+| Decor | `Decor` kinds (except the flowers, which are measured in the active tier on purpose, D202), `HangingVine` | outline at most 0.20, body 0.08 to 0.20, p90 chroma at most 0.10, no ink pixel; a trunk kind (trunk, snag) at least 0.02 from the terrain colours (D130) | contour in its own darker hue, no ink, no accent hue, no idle animation (it may react to the hero or the world) |
 | Background | the level's flat `background` colour (D92), tile scenery, and the parallax layers with the sky, stars, moon and clouds (D108) | no louder than decor; the moon, the cloud edges and the stars are brighter by design (D108) | desaturated; moves only as the layers allow (parallax, clouds, ambient lights) |
 
 - **Outline** is the mean lightness difference between each silhouette pixel and the background pixel just outside it.
