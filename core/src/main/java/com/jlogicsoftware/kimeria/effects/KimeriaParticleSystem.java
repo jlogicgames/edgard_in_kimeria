@@ -21,6 +21,9 @@ import com.badlogic.gdx.math.RandomXS128;
  * magenta, #397). World Y grows downward, so a
  * particle that rises has an end Y smaller than its start Y.
  *
+ * <p>{@link #spawnArc} adds a parabola to the line (bark and soil that are thrown up and fall back, D204): its height is lifted
+ * by {@code 4 t (1 - t) * lift} px, so the particle still starts and ends where it was told to.
+ *
  * <p>{@link #KIND_GLINT} is the exception to the straight line: it stands still, a patch of native pixels with its own peak alpha
  * (#593).
  *
@@ -89,10 +92,12 @@ public final class KimeriaParticleSystem {
     private static final float GLOW_SHRINK = 0.4f;
     private static final float SMOKE_GROWTH = 1f;
     private static final float FULL = 1f, DEGREES = 360f, HALF = .5f;
+    /** A gravity arc's parabola: {@code ARC * t * (1 - t)} is 1 at the middle. */
+    private static final float ARC = 4f;
 
     private final int capacity;
     private final RandomXS128 random;
-    private final float[] x, y, fromX, fromY, toX, toY, life, maxLife, size, r, g, b, swayAmp, swayPhase, rhoFrom, rhoTo;
+    private final float[] x, y, fromX, fromY, toX, toY, life, maxLife, size, r, g, b, swayAmp, swayPhase, rhoFrom, rhoTo, lift;
     private final byte[] kind;
     /** A glint's runs, shared with its owner and never written here; null for the other kinds. */
     private final float[][] runs;
@@ -113,6 +118,7 @@ public final class KimeriaParticleSystem {
         r = new float[capacity]; g = new float[capacity]; b = new float[capacity];
         swayAmp = new float[capacity]; swayPhase = new float[capacity];
         rhoFrom = new float[capacity]; rhoTo = new float[capacity];
+        lift = new float[capacity];
         kind = new byte[capacity];
         runs = new float[capacity][];
     }
@@ -136,7 +142,20 @@ public final class KimeriaParticleSystem {
         size[i] = baseSize;
         r[i] = red; g[i] = green; b[i] = blue;
         swayAmp[i] = 0; swayPhase[i] = 0;
+        lift[i] = 0;
         runs[i] = null;
+    }
+
+    /**
+     * Adds a particle that flies a gravity arc (D204): the line from start to end with its height lifted by
+     * {@code 4 t (1 - t) * liftPx} (up, so Y smaller), a parabola that rises to {@code liftPx} over the line's middle and comes
+     * down to its end: bark and soil thrown up that fall back. Any kind but the leaf, the orbit and the glint; the line's ends are
+     * where it starts and ends, the arc is the only part that leaves the line.
+     */
+    public void spawnArc(byte kindOf, float startX, float startY, float endX, float endY, float lifeSeconds, float baseSize,
+                         float red, float green, float blue, float liftPx) {
+        spawn(kindOf, startX, startY, endX, endY, lifeSeconds, baseSize, red, green, blue);
+        lift[count - 1] = liftPx;
     }
 
     /**
@@ -207,6 +226,7 @@ public final class KimeriaParticleSystem {
         r[to] = r[from]; g[to] = g[from]; b[to] = b[from];
         swayAmp[to] = swayAmp[from]; swayPhase[to] = swayPhase[from];
         rhoFrom[to] = rhoFrom[from]; rhoTo[to] = rhoTo[from];
+        lift[to] = lift[from];
         kind[to] = kind[from];
         runs[to] = runs[from];
     }
@@ -226,7 +246,7 @@ public final class KimeriaParticleSystem {
             // Vector2.lerp's form, kept so positions match the pre-migration torch to the float.
             float rest = FULL - t;
             x[live] = fromX[live] * rest + toX[live] * t;
-            y[live] = fromY[live] * rest + toY[live] * t;
+            y[live] = fromY[live] * rest + toY[live] * t - lift[live] * ARC * t * rest;
             if (kind[live] == KIND_LEAF) x[live] += swayAmp[live] * MathUtils.sinDeg(DEGREES * swayCycle(live, t));
             live++;
         }
@@ -247,6 +267,7 @@ public final class KimeriaParticleSystem {
     public float x(int i) { return x[i]; }
     /** Where the particle appeared (its path's start). */
     public float fromX(int i) { return fromX[i]; }
+    public float fromY(int i) { return fromY[i]; }
     public float y(int i) { return y[i]; }
     public byte kind(int i) { return kind[i]; }
     public float life(int i) { return life[i]; }

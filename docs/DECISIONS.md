@@ -5299,7 +5299,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D157. The forest boss gains rocks, roots, a blow and poise (#625, amends D13, 2026-11-28)
 
-*Amended by [D204](#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174) (2026-12-05): three head stomps in a row, then a blast; the `BossFx` pools are 8 and 416.*
+*Amended by [D204](#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174) (2026-12-05): three head stomps in a row, then a blast; the `BossFx` pools are 36 and 384.*
 
 *Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): with the longer-warnings assist the sweep's wind-up, and so its poise window, and the counter warning are longer.*
 
@@ -7159,14 +7159,18 @@ points above are met where the text does not say, and what was added:
     the hero is bounced as before and the count starts again.
   - **The assist (D170, D171):** the tell is `TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS` (0.85 s) and the assist doubles it: it
     starts after the second stomp and lasts two bounces, with `boss_blow_charge_long`.
-  - **Look and sound:** two to three times the blow's burst in the same palette (white, `b8bc00`, the lance root's bark colours; no new
-    hue, D157, D174): a 140 px flash, a ring of white dots, 64 halo dots, 100 spray, 30 chips, 24 bark and soil flung up; every
-    particle inside the zone (the readability rule). Shake 4 px for 0.35 s (the blow's 1.25 px, 0.18 s), none when the hero dies.
-    New sound `boss_stomp_blast` (0.85 s, generated, never sampled). The ordinary blow keeps its look, dome and sounds.
+  - **Look and sound:** an explosion, two to three times the blow's burst in the same palette (white, `b8bc00` with its `e6ea7a` and
+    `8a8e00` tints, neutral smoke, the lance root's bark colours; no new hue, D157, D174). The first build (the blow's dome of even
+    dots at twice the size) did not read as one in real frames, so it was redone (2026-12-05): a fireball of soft blobs (54 to 92 px,
+    white first, deep green last, brightest in frames 1 to 4), a 140 px flash, smoke and dust, a thin ring of 44 white streaks to the
+    rim, 110 sparks and 24 floor-skimming ones with random angle, reach, life and size, 14 embers and 16 bark pieces of 3 to 5 px thrown
+    up on a gravity arc, and three pops 45 to 115 ms later; every particle inside the zone (the readability rule). Shake 4 px for 0.35 s
+    (the blow's 1.25 px, 0.18 s), none when the hero dies. New sound `boss_stomp_blast` (0.85 s, generated, never sampled). The
+    ordinary blow keeps its look, dome and sounds.
 - **Amends:** D13 and D174 (the stomp bounce is now three in a row, then the blast, where D4 left it unlimited on the boss), D157 (the
-  `BossFx` pools went from 8 and 160 to 8 and 416 for peaks of 2 and 325).
+  `BossFx` pools went from 8 and 160 to 36 and 384 for peaks of 27 and 288).
 - **Gates and measures:** `BossStompBlastTest` (26 tests: each reset, the tell, the trigger height, the zone, the escape measured with
-  the real `Player`, the assist, the spans, defeated and abandoned), `BossFxTest` (peaks, containment, colours),
-  `AllocationBudgetTest.bossStompBlastThroughTheRealLevel` (0.2 B/frame in 3 runs, ceiling 8; the hero's own update allocates about
+  the real `Player`, the assist, the spans, defeated and abandoned), `BossFxTest` (peaks, containment of the particles and of the blobs' boxes, colours, an explosion and not a ring, the pops, determinism),
+  `AllocationBudgetTest.bossStompBlastThroughTheRealLevel` (0.1, 0.2 and 0.2 B/frame in 3 runs, ceiling 8; the hero's own update allocates about
   400 B/frame in the harness, so the scenario steps his fall itself), `test_generate_sounds.py` (`boss_stomp_blast.wav`: 0.85 s,
-  -18.1 dBFS RMS, peak -3.0), `SoundPreloadTest`. No test tolerance changed and no existing test was edited.
+  -18.1 dBFS RMS, peak -3.0), `SoundPreloadTest`. No limit or tolerance was loosened; the redo (2026-12-05) only added the two tints (`e6ea7a`, `8a8e00`) to `BossFxTest`'s colour whitelist, added `KimeriaParticleSystem.spawnArc` (a gravity arc, lift 0 is the old line to the float) and measured the pools again.

@@ -228,6 +228,25 @@ class KimeriaParticleSystemTest {
         assertEquals(0, s.count());
     }
 
+    /** D204: a gravity arc lifts the line by {@code 4 t (1 - t) * lift} (up, so Y smaller) and ends where it was told to; lift 0 is the plain line. */
+    @Test void anArcRisesOverTheLineAndComesBackToItsEnd() {
+        KimeriaParticleSystem s = new KimeriaParticleSystem(CAPACITY, 1);
+        s.spawnArc(KimeriaParticleSystem.KIND_FLAME, 100, 200, 140, 200, 1f, 4f, 1f, 1f, 1f, 30f);
+        s.spawn(KimeriaParticleSystem.KIND_FLAME, 100, 200, 140, 200, 1f, 4f, 1f, 1f, 1f);
+        s.update(0.5f); // t = 0.5: the middle of the line, 30 px over it
+        assertEquals(120f, s.x(0), 1e-3f);
+        assertEquals(170f, s.y(0), 1e-3f, "the apex is lift px over the line (smaller Y)");
+        assertEquals(200f, s.y(1), 0f, "no lift, no arc");
+        s.update(0.25f); // t = 0.75: 4 * 0.75 * 0.25 = 0.75 of the lift
+        assertEquals(200f - 22.5f, s.y(0), 1e-3f);
+        s.update(0.249f);
+        assertEquals(200f, s.y(0), .2f, "down at its end again");
+        s.clear();
+        s.spawn(KimeriaParticleSystem.KIND_FLAME, 0, 0, 10, 0, 1f, 1f, 1f, 1f, 1f);
+        s.update(0.1f);
+        assertEquals(0f, s.y(0), 0f, "a slot reused after an arc has none");
+    }
+
     /** D152: {@code KIND_SPARK} brakes along its line, drags a shrinking streak and is still seen as its life ends: t = 0, 0.5 and near 1. */
     @Test void aSparkBrakesDragsAStreakAndDimsLate() {
         KimeriaParticleSystem s = new KimeriaParticleSystem(CAPACITY, 1);

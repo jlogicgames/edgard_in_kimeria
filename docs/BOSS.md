@@ -213,7 +213,7 @@ orange counter, the death reset and the victory walk.
 ### Code, tests and measured times
 
 `Boss` chooses and holds the special; `BossAttacks` runs it (fixed storage), `BossArena` is the load check and
-`effects.BossFx` (one per `Level`, pools 8 and 416, measured peaks 2 and 325 since D204) its particles. The roots draw the lance
+`effects.BossFx` (one per `Level`, pools 36 and 384, measured peaks 27 and 288 since D204) its particles. The roots draw the lance
 root's sheets through `EmberFissure.Column`. Allocation: 0.0 B/frame in 3 runs
 (`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest`.
 
@@ -285,22 +285,33 @@ has its own state, `STOMP_TELL`, no poise and no place in the choice by the hero
 - Hit it with the sword before the fall (the hit lands, the run ends, the boss recoils into its counter).
 - Stop at three stomps: nothing happens before the third, and the tell can be walked away from.
 
-### Look and sound (2 to 3 times the blow's burst, the same palette)
+### Look and sound (an explosion, 2 to 3 times the blow's burst, the same palette)
 
-| | Blow (unchanged) | Head-stomp blast |
+The first version was the blow's even dome at twice the size (every dot left at once in one circle) and the author, seeing real
+frames, said it did not read as an explosion: small, low contrast on the dark forest, the green halo lost in the boss's own yellow
+eyes. It is now built as a fireball with debris, not a ring. Frames at 60 fps from the detonation (`BossFx.stompBlast`):
+
+| Layer | Blow (unchanged) | Head-stomp blast |
 | --- | --- | --- |
-| Flash and core (white, on the floor line) | 56 px, 0.12 s; 28 px, 0.07 s | **140 px**, 0.14 s; **76 px**, 0.09 s |
-| Halo of dots to the upper rim (`b8bc00`) | 32, 4 px | **64**, 4 px, 0.22 s |
-| Shockwave ring (white dots from 30 % of the radii out to the whole rim, floor-cut) | none | **40**, 3 px, 0.30 s |
-| Spray (`b8bc00`) | 30 | **100**, 1 to 3 px, 0.24 to 0.42 s |
-| Chips | 10 (`b8bc00`) | **30**, 2 to 3 px, alternately white and `b8bc00`, 0.4 to 0.6 s |
-| Bark and soil debris (the lance root's three colours) | none | **24**, 2 px, flung up from the body at least 24 px, 0.5 to 0.7 s |
+| Flash on the floor line (white, then pale `e6ea7a`) | 56 px, 0.12 s; core 28 px, 0.07 s | **140 px**, 0.16 s; **100 px** pale, 0.22 s |
+| Fireball (soft additive blobs on the body centre) | none | white **54 px** 0.11 s, white **84 px** 0.20 s, pale **92 px** 0.22 s, deep green `8a8e00` **80 px** 0.30 s: brightest in frames 1 to 4, mostly white at the start, green only at the end |
+| Smoke and dust (neutral warm greys, normal blend) | none | **8** puffs, 30 to 46 px, rising 22 to 58 px and drifting, 0.6 to 0.95 s; **10** dust puffs, 14 to 22 px, rolling 34 to 74 px out along the floor, 0.35 to 0.55 s |
+| Shockwave ring (white streaks, secondary) | none | **44**, 2 px, from 30 % of the radii to the whole rim, braking, 0.17 to 0.25 s, ragged |
+| Sparks (streaks, random angle biased up and out, brake after birth) | 30 (`b8bc00`) | **110**, 1.5 to 3 px, reach 20 to 96 px (most short), 0.2 to 0.5 s, white, pale `e6ea7a` and `b8bc00`; **24** low ones skimming the floor, 40 to 84 px, 0.14 to 0.3 s |
+| Embers and bark (3 to 5 px, thrown up and falling back on a gravity arc) | 10 chips | **14** bright embers and **16** bark and soil pieces (the lance root's colours), 0.5 to 0.8 s, lifted 22 to 58 px |
+| Pops | none | **3**, 45, 80 and 115 ms after the first (each +-12 ms): a pale glow of 44 to 58 px, **9** sparks and **3** chunks from a point of the body |
 | Shake | 1.25 px, 0.18 s | **4 px, 0.35 s** (`ScreenShake.STOMP_BLAST_*`; none when the hero dies, off with the option, D62) |
 | Tell | specks 50 to 150 per s from the dome's rim | specks **60 to 180 per s** from the zone's rim, then holding the rate |
 
-- No new hue (D157, D174): yellow-green, white and the lance root's bark colours. Every particle is born and ends inside the zone, over
-  the floor line and on clear ground (`BossFxTest`); near a span the flash shrinks with the cut zone.
-- `BossFx` pools: 8 soft and 416 hard, peaks 2 and 325 (40 seeds at 30, 60 and 144 fps, both warning lengths), 28 % headroom.
+- Every angle, reach, life and size comes from the seeded random (`BossFx`'s own stream, a seed repeats the blast, no new source), so the
+  two sides, the sparks and the debris are never alike; a small lean tips more of them to one side.
+- No new hue (D157, D174): white, the blow's `b8bc00` with its lighter `e6ea7a` and darker `8a8e00` tints (both already the boss's core
+  and eyes), neutral grey smoke, and the lance root's bark colours. The fireball is white-pale in its first frames and fades to green,
+  so no bright yellow-green lies over the boss's yellow face for more than a few frames; the face is clear again by frame 8.
+- Every hard particle is born and ends inside the zone, over the floor line and on clear ground (`BossFxTest`; the arc of a thrown
+  chunk is checked at spawn and lowered until it fits); a soft blob's drawn box lies inside the zone's box while it is seen
+  (alpha 0.2 or more). Near a span the blobs shrink with the cut zone.
+- `BossFx` pools: 36 soft and 384 hard, peaks 27 and 288 (40 seeds at 30, 60 and 144 fps, both warning lengths), 33 % headroom.
 - **Sound:** the tell is the blow's own `boss_blow_charge` (`_long` with the assist); the blast is **`boss_stomp_blast`**, 0.85 s,
   lower, longer and heavier than `boss_blow`: a driven burst falling 1900 to 90 Hz, a deep thud, a slower boom under it and a low
   rumble (seeds 7913-7916, [SOUND_DIRECTION.md](SOUND_DIRECTION.md)). It plays hit or miss (D93).
@@ -308,8 +319,8 @@ has its own state, `STOMP_TELL`, no poise and no place in the choice by the hero
 ### Code, tests and measured times
 
 `Boss` counts the stomps, owns the state and the trigger (`resolveStompBlast`); `BossAttacks` (`Kind.STOMP_BLAST`) holds the
-tell and the zone (`stompBlastReaches`), `BossArena.clearStretch` the cut, `BossFx.stompSpeck` and `stompBlast` the particles.
-Allocation: 0.2 B/frame in 3 runs (`AllocationBudgetTest.bossStompBlastThroughTheRealLevel`; the hero's own update allocates in the
+tell and the zone (`stompBlastReaches`), `BossArena.clearStretch` the cut, `BossFx.stompSpeck` and `stompBlast` the particles (the thrown chunks use `KimeriaParticleSystem.spawnArc`, a gravity arc).
+Allocation: 0.1, 0.2 and 0.2 B/frame in 3 runs (`AllocationBudgetTest.bossStompBlastThroughTheRealLevel`; the hero's own update allocates in the
 harness, so that scenario steps his fall with the shared gravity). `BossFightRouteTest` times are unchanged: the scripted routes
 never stomp the head three times in a row.
 
