@@ -683,8 +683,8 @@ low heap in its hood and tunic and stays so; it is big, so it twitches (1 px for
 crumble under the sword or a stomp and burn under a fireball or a thrown torch, like every body.
 
 **Since 2026-12-01 the forest boss is an ancient treant** ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157),
-#699; built on colingx's Root Imp): about twice the old boss's size, dark wine-umber bark under big antler branches, a glowing
-yellow-green core and eyes. It sweeps a branch arm low at the knees (jump it or step back), counters with a tall crescent
+#699; redrawn from scratch in 2026-12, D203): about twice the old boss's size, dark wine-umber bark under big antler branches, a glowing
+yellow-green mouth and eyes. It sweeps a branch arm low at the knees (jump it or step back), counters with a tall crescent
 (back off), stamps the rocks down, plunges its arm twigs into the soil for the roots, flares its core for the blow, and rears up
 to lift the room's platforms 32 px out of reach for 6 s. The paragraph below is kept as the record of the warlord it
 replaced: the sweep's and the counter's timings and answers still hold for the treant, the art, the axe, the boxes and the
