@@ -124,12 +124,12 @@ public final class RoomLayout {
     }
     /** The decoy portal that sits in room {@code index}, or null. One long room holds at most one. */
     public Decoy decoyIn(int index) {
-        for (Decoy d : decoys) if (d.longRoom() == index) return d;
+        for (int i = 0; i < decoys.size(); i++) if (decoys.get(i).longRoom() == index) return decoys.get(i); // an index loop: this runs every frame (no iterator)
         return null;
     }
     /** The decoy that leads to the side room {@code index}, or null. */
     public Decoy decoyTo(int index) {
-        for (Decoy d : decoys) if (d.sideRoom() == index) return d;
+        for (int i = 0; i < decoys.size(); i++) if (decoys.get(i).sideRoom() == index) return decoys.get(i);
         return null;
     }
     public Decoy decoyNamed(String side) {

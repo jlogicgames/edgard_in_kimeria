@@ -593,6 +593,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         pauseMenu.selected = 0; // so the next pause does not open on Restart Level
         if (savedProgress != null) savedProgress.clearSideTrip(); // the level starts over outside every side room (D205)
         continueSide = "";
+        tripLongStartCoins = tripSideEntryCoins = 0;
         player = new Player(assets, this, 0, 0);
         startLoadingLevel();
     }
@@ -782,6 +783,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** Builds the player and level from {@code data}, behind the loading screen. */
     private void startGame(StartData data) {
         continueSide = ""; // only a Continue (below) opens a level in a side trip's long room (D205)
+        tripLongStartCoins = tripSideEntryCoins = 0;
         artifacts.clear();
         rangedStock.reset();
         currentLevelIndex = Math.floorMod(data.levelIndex(), LEVEL_NAMES.size());

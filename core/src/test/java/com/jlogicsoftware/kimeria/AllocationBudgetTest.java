@@ -255,6 +255,8 @@ class AllocationBudgetTest {
     private static final int PORTAL_ROOM = 6;
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-05, #854, D205; the same 8 B ceiling as the portal): the decoy portal's red halo (up to 96 dots) and sparks (up to 96), update and render every frame, in the decoy fixture's long room. */
     static final double DECOY_PORTAL_CEILING = 8;
+    /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-06, #854, D205; the same 8 B ceiling): the per-frame door test ({@code Level.atDoor}) in a room with a decoy; the first version looped over the decoys with for-each and measured 53.3 B/frame (an iterator a frame), found by the review of #858. */
+    static final double DOOR_TEST_CEILING = 8;
     /** Measured 0.6, 0.5 and 0.6 B/frame in 3 runs (2026-12-05, #854, D205; the room change's 0.5 is the baseline, the same 8 B ceiling): the side trip's per-frame cost, a red leave at the decoy every 60 frames with the red entry ripple 30 frames later, the whole room and both portals drawn each frame; the room switch itself is a load-time event, not measured. */
     static final double SIDE_TRIP_CEILING = 8;
 
@@ -2049,6 +2051,22 @@ class AllocationBudgetTest {
         assertTrue(level.decoyPortal().decoy() && peak[0] > 0 && peak[1] > 0, "the halo must be live in this scenario");
         assertEquals(0, level.portal().halo().count(), "and the real exit has none");
         assertWithinBudget("decoy fixture room with its red halo", DECOY_PORTAL_CEILING, bytes);
+    }
+
+    /** The door test the game runs every frame of play ({@code KimeriaGame.updatePlay}: {@code Level.atDoor}, so {@code atRoomExit}, {@code atDecoy} and {@code RoomLayout.decoyIn}), with the hero off the doors, on the exit and on the decoy in turn. */
+    @Test void theDoorTestThroughTheRealLevel() {
+        Level level = harness.roomOf("decoy-test", 0);
+        Rectangle decoy = level.roomLayout.decoyIn(0).rect(), exit = level.roomLayout.rooms.get(0).exit();
+        boolean[] seen = new boolean[2];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            Rectangle at = i % 3 == 0 ? decoy : i % 3 == 1 ? exit : null;
+            if (at != null) level.player.position.set(at.x + at.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, at.y + at.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+            else level.player.position.set(64, 272);
+            seen[0] |= level.atDecoy(); seen[1] |= level.atRoomExit();
+            level.atDoor();
+        });
+        assertTrue(seen[0] && seen[1], "both doors must be met in this scenario");
+        assertWithinBudget("the door test with a decoy", DOOR_TEST_CEILING, bytes);
     }
 
     /** The side trip (D205, #854) through the real {@code Level}: every 60 frames the hero leaves through the decoy (the red ripple and its sound call), 30 frames later the red entry ripple plays; the halo and the room are drawn each frame. */

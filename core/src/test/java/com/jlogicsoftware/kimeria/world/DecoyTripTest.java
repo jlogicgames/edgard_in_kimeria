@@ -272,4 +272,48 @@ class DecoyTripTest {
         assertTrue(harness.game().artifacts().items().isEmpty());
         assertEquals(Set.of(), again.keptPickups());
     }
+
+    // ---- a decoy in a later room (D205: Continue skips the earlier rooms) ----
+
+    private static final String LATER = "decoy-later-test";
+
+    @Test void aTripFromALaterRoomReturnsToThatRoomAndLeavesTheEarlierOnesAlone() {
+        Level level = harness.roomOf(LATER, 1);
+        assertEquals("long", level.currentRoomName());
+        assertEquals(1, level.roomLayout.decoyIn(1).longRoom());
+        assertNull(level.roomLayout.decoyIn(0));
+        torch(level).toggleFire(true);
+        stand(level, level.roomLayout.decoyIn(1).rect());
+        level.beginLeaving();
+        level.enterNextRoom(fresh());
+        assertEquals("side", level.currentRoomName());
+        leaveSideRoom(level);
+        assertEquals("long", level.currentRoomName(), "back in the room that holds the decoy, not the first room");
+        assertTrue(torch(level).isBurning());
+        assertTrue(level.hasNextRoom());
+        stand(level, level.roomLayout.rooms.get(1).exit());
+        level.beginLeaving();
+        level.enterNextRoom(fresh());
+        assertEquals("after", level.currentRoomName());
+    }
+
+    /** What D205 records: a Continue opens the decoy's room without the earlier rooms' visits, kept pickups or tale, as a Continue always skips the earlier rooms. */
+    @Test void continueInALaterRoomOpensItAsAuthoredWithNothingFromTheEarlierRooms() {
+        Level level = harness.roomOf(LATER, 0);
+        assertEquals("intro", level.currentRoomName());
+        assertTrue(level.startAtDecoy("side", fresh()));
+        assertEquals("long", level.currentRoomName());
+        assertTrue(level.keptPickups().isEmpty(), "no pickup of an earlier room is kept");
+        assertNotNull(find(level, ItemType.MUSHROOM));
+        assertEquals(level.roomLayout.decoyIn(1).start().x, level.player.position.x, 0.01f);
+        assertFalse(level.atDecoy());
+        level.resetCurrentRoom(fresh());
+        assertEquals("long", level.currentRoomName());
+        assertEquals(level.roomLayout.rooms.get(1).entrance().x, level.player.position.x, 0.01f, "a death respawns at the long room's own start");
+        stand(level, level.roomLayout.decoyIn(1).rect());
+        level.beginLeaving();
+        level.enterNextRoom(fresh());
+        leaveSideRoom(level);
+        assertEquals("long", level.currentRoomName(), "and a trip from it works as in any room");
+    }
 }

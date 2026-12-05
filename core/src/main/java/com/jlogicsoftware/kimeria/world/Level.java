@@ -1483,7 +1483,6 @@ public class Level implements WorldObject {
         spawnLevers();
     }
 
-    /** D89: the bramble's root is against a solid face over its band, and the tip end has floor and room to stand beyond it. */
     /** The hero at the decoy's start is the hero's start body in its 48 px box; it must stand clear of the decoy or it would send him back at once (D205). */
     private static final float DECOY_START_CLEAR = 24;
 
@@ -1495,6 +1494,7 @@ public class Level implements WorldObject {
             throw new IllegalArgumentException("The hero at the decoy start of " + decoy.side() + " stands less than " + DECOY_START_CLEAR + " px from the decoy: it would send him back at once");
     }
 
+    /** D89: the bramble's root is against a solid face over its band, and the tip end has floor and room to stand beyond it. */
     private void validateBramble(TiledObject o, int owner) {
         Bramble bramble = Bramble.fromMap(assets, o, game.trapWarnings(), describe(o));
         List<Rectangle> solids = new ArrayList<>(), floors = new ArrayList<>();
