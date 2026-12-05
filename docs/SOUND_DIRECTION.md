@@ -68,6 +68,8 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `spore_puff.wav` | synth, noise + muffled thump (#445) | 0.30 s | -9.0 / -27.1 | a honey fungus bursts, the same for the harmless and the false one (`Level`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `puffball_burst.wav` | synth, jet noise + rough thump and wheeze (#558) | 0.45 s | -11.2 / -21.5 | the puffball's cloud starts, only while it is in the camera view (`Level.puffballInView`), once per cloud (`Level.puffballSound`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `platform_crack.wav` | synth, noise: snaps, grinding and crackle, no voice (#444) | 0.38 s | -10.1 / -21.0 | a falling platform, rotten log or rotten branch gives way, once, as it starts to drop (`Level.platformGaveWay`) | second version, accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)) |
+| `decoy_enter.wav` | synth, voice: a low falling "oo-uh", rough at the end (#854, seed 8201) | 0.50 s | -9.8 / -18.0 | the hero steps into a decoy portal, with the red leave ripple (`Level.beginLeaving`, D204) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
+| `decoy_return.wav` | synth, voice: a short rising "oh-ee" (#854, seed 8301) | 0.30 s | -11.6 / -18.5 | the hero steps into the side room's own portal back (`Level.beginLeaving`, D204) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
 | `page.wav` | synth, noise: crinkle grains and dry ticks, no voice (#777) | 0.26 s | -10.1 / -24.0 | the hero picks up a lore page (`Collectable`, D199), once | first version, not yet heard by the author ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing (`MosquitoSwarm.hitBySword`) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
@@ -456,6 +458,17 @@ byte-identical (checked file by file before and after).
   keeps it from hissing.
 - Where it plays: once, in the frame the page is picked up, behind `playSounds()`; the pause menu's mark is silent and a page has no pickup flight (D200).
 - Not verified by ear ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777), checklist item "update SOUND_DIRECTION.md"): the numbers check format, level, clicks and spectrum, not the sound; the author listens in the running game.
+
+### Decoy portal (#854, seeds 8201 and 8301, D204)
+
+Two voice-synth sounds in the hero set's recipe (`render_voice`, levels by RMS): the author asked for the entry to be darker than the real exit's. Constants:
+`DECOY_ENTER_VOICE` and `DECOY_RETURN_VOICE` in `tools/audio/generate_sounds.py`; previews `art/audio/previews/decoy_enter.png` and `decoy_return.png`. The generated sounds that existed
+before stay byte-identical (checked file by file before and after).
+
+- `decoy_enter` (0.50 s, RMS -18.0 dBFS, peak -9.8 dBFS): a falling /oo/ to a gruff /uh/ from 190 down to 82 Hz, a 60 ms attack, a 1.8 kHz low-pass, roughness from 0.3 s: lower and darker than anything the hero says, so a player who has just walked into the decoy hears that the way back is not the way on.
+- `decoy_return` (0.30 s, RMS -18.5 dBFS, peak -11.6 dBFS): a short rising /o/ to /i/ from 200 up to 330 Hz, a 3 kHz low-pass: relief, lighter than the entry.
+- Where they play: once each, when the leave begins at a decoy (`decoy_enter`) or at a side room's own portal (`decoy_return`), behind `playSounds()`; the real exit stays silent.
+- Not verified by ear ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854), the running-game box): the numbers check format, level and clicks, not the sound; the author listens in the running game.
 
 ### Monster bodies (D101, seeds 6807-6808)
 
