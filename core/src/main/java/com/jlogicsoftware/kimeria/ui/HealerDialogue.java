@@ -33,7 +33,11 @@ public final class HealerDialogue {
     private static final int LONGEST_MEETING = 5;
     /** Set by the pre-boss constructor when this meeting carries {@link Msg#HEALER_TALE_THREAD_BOSS}. */
     private final boolean tiesThread;
+    /** Back (#797) and a line already read show whole at once: the letters and the line clock stand where a finished line would. */
+    private static final float REVEALED = Float.MAX_VALUE, SETTLED_SECONDS = 10f;
     private int line, selected;
+    /** The furthest line reached: stepping back and forward again passes only lines already read, and shows them whole. */
+    private int furthest;
     private float characters;
     /** Seconds since the dialogue opened (capped at the opening) and since the current line's letters began; paused time does not count. */
     private float opened, lineTime, time;
@@ -164,7 +168,7 @@ public final class HealerDialogue {
      * been told and the whole thread after.
      */
     public float threadTied() {
-        if (line > threadLine) return 1f;
+        if (line > threadLine || line != threadLine && furthest >= threadLine) return 1f; // once tied it stays tied when stepping back (#797)
         if (line < threadLine) return 0f;
         return instantText ? 1f : Math.min(1f, lineTime / THREAD_TIE_SECONDS);
     }
@@ -199,8 +203,17 @@ public final class HealerDialogue {
      * (D78): the view shows no text before {@link #OPEN_SECONDS}, so a press then would act on a line nobody has seen.
      */
     public Choice interact(Language language, boolean freshAdvance, int navigation, boolean confirm, int clicked) {
+        return interact(language, freshAdvance, navigation, confirm, clicked, false);
+    }
+
+    /**
+     * As above, with the Back press (#797: Backspace, the pad's B, a tap on the left of the box). A Back press never also advances;
+     * it is spent without effect on the first line, at the choices and once the conversation is finished.
+     */
+    public Choice interact(Language language, boolean freshAdvance, int navigation, boolean confirm, int clicked, boolean back) {
         if (opened < OPEN_SECONDS) return null;
         if (!choosing) {
+            if (back) { back(); return null; }
             return freshAdvance ? advance(language) : null;
         }
         if (navigation != 0) { move(navigation); return null; }
@@ -208,11 +221,32 @@ public final class HealerDialogue {
         return confirm ? choices().get(selected) : null;
     }
 
+    /** True when {@link #back} would act: past the opening, not on the first line, not at the choices, not finished. */
+    public boolean canGoBack() { return opened >= OPEN_SECONDS && !choosing && !finished && line > 0; }
+
+    /**
+     * Shows the previous line of this conversation (#797), whole and settled: no letters typed again, no glint, and the thread stays
+     * as tied. False and nothing changes on the first line, across a choice and after the conversation has finished.
+     */
+    public boolean back() {
+        if (!canGoBack()) return false;
+        line--;
+        characters = REVEALED;
+        lineTime = SETTLED_SECONDS;
+        return true;
+    }
+
     public Choice advance(Language language) {
         if (choosing || finished) return null;
         int length = completeText(language).length();
         if (!instantText && characters < length) { characters = length; return null; }
-        if (line + 1 < lines.size()) { line++; characters = 0; lineTime = 0; }
+        if (line + 1 < lines.size()) {
+            line++;
+            boolean read = line <= furthest; // a line stepped back from is not typed again
+            furthest = Math.max(furthest, line);
+            characters = read ? REVEALED : 0;
+            lineTime = read ? SETTLED_SECONDS : 0;
+        }
         else if (kind == Kind.BOSS_RETRY) choosing = true;
         else if (scripted()) { finished = true; return Choice.CONTINUE; }
         else if (eligible && !paid) return Choice.BREW;

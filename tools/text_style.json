@@ -25,7 +25,8 @@
         "HEALER_FIGHT",
         "HEALER_RETRY_GO_BACK",
         "HEALER_RETRY_FIGHT_ON",
-        "HEALER_HINT"
+        "HEALER_HINT",
+        "HEALER_HINT_BACK"
       ]
     },
     "hint": {
