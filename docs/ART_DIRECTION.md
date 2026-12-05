@@ -1893,7 +1893,7 @@ Reserved accent hues (active only):
 - the violet of the Bat and Mushroom pickups and of the room portal;
 - the deep amber of the level-end portal (`7a3a10 b8611c e8892e ffc277 fff0d6`, #605): more orange and redder than the honey and the gold, a slow swirl with no flicker (the torch and the fireball flicker).
 
-The forest boss's blow has a particle hue of its own, the yellow-green `b8bc00` (OKLab L 0.77, hue 111; at least 0.09 from the
+The forest boss's blow and its head-stomp blast ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174), which adds only the tints `e6ea7a` and `8a8e00` of the same hue and a neutral smoke, and gives the blow the same explosion at its dome's size) share a particle hue of their own, the yellow-green `b8bc00` (OKLab L 0.77, hue 111; at least 0.09 from the
 spore lime `a6e04a` and farther from the firefly lime, gold, honey, the walk cue and the danger family), on no sprite and no
 other effect ([D157](DECISIONS.md#d157-the-forest-boss-gains-rocks-roots-a-blow-and-poise-625-amends-d13-2026-11-28)).
 

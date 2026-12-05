@@ -23,6 +23,8 @@ public final class ScreenShake {
     public static final float BURST_AMPLITUDE_PX = 3.5f, BURST_SECONDS = .25f;
     /** The bomb's, the stump's and the root's blast when the hero survives it (#448, D156): the heaviest jolt in the game. */
     public static final float BLAST_AMPLITUDE_PX = 5f, BLAST_SECONDS = .35f;
+    /** The boss's head-stomp blast when the hero is not killed by it (D204): heavier than the blow's 1.25 px, lighter than the bomb's. */
+    public static final float STOMP_BLAST_AMPLITUDE_PX = 4f, STOMP_BLAST_SECONDS = .35f;
     private static final float FREQUENCY_X = 110, FREQUENCY_Y = 137;
 
     private final BooleanSupplier enabled;

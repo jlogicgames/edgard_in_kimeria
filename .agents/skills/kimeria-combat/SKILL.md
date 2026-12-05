@@ -95,7 +95,7 @@ does, a burst or blast does not (the mosquito swarm is the accepted exception: k
   the enemy top. Side/underside contacts are not stomps. The existing sword
   attack is grounded-only; do not assume it is an airborne escape option when
   evaluating fairness. Dying enemies are harmless.
-  The forest boss is an explicit exception: solid harmless body, safe top bounce,
+  The forest boss is an explicit exception: solid harmless body, safe top bounce (three in a row, then a lethal head-stomp blast, D204),
   sword/fireball energy damage, lethal axe only during active strike frames. The
   mosquito swarm is another (D151): no stomp and no sword kill. The forest wolf too (D165): a stomp kills it only while
   it recovers, and bounces the hero otherwise.

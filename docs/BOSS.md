@@ -115,7 +115,7 @@ Sword swings and landed fireballs reduce energy. A sword swing can hit this boss
 each fireball removes exactly 2 energy, including with the elixir active. Six landed
 fireballs defeat a full-energy boss when ammunition is available. The elixir strengthens
 physical sword strikes only. Top contact snaps the player's feet onto the boss top and
-bounces at the hero's jump speed, 335.4 px/s (D166), without damaging either actor. The solid body blocks side and underside passage without contact damage, including while swinging.
+bounces at the hero's jump speed, 335.4 px/s (D166), without damaging either actor; the fourth head stomp in a row is answered by a lethal blast instead ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174), [below](#the-head-stomp-blast-d204)). The solid body blocks side and underside passage without contact damage, including while swinging.
 Only the active sweep or counter and the special attacks ([below](#special-attacks-and-poise-625-d157)) kill the hero.
 Ordinary mobs and the hero's animation, input and movement timing retain their rules.
 
@@ -177,12 +177,12 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 | Lethal | the rock while it falls and at impact; from the ceiling to the floor (0.65 s), through one-way platforms, as the Forest stone | exactly the drawn column: up in 0.1 s, held, down in 0.2 s, 0.6 s in all | one instant, at the end of the wind-up |
 | Safe answer | keep moving: 16 px off the shadow (D166); a platform is no shelter | stand in a gap (10 px to spare), beyond the outer roots, or on a platform (64 px up) | be more than 40 px out, or over 32 px up |
 | Boss is busy | 2.05 s (2.55 s assisted) | 0.95 s (1.3 s) | 0.45 s (0.9 s) |
-| Afterwards (seen, D93) | a cracked rock for 0.5 s, then gone; grit | the roots sink, bark chips fall | flash, halo to the rim, flung chips in yellow-green `b8bc00`, shake |
+| Afterwards (seen, D93) | a cracked rock for 0.5 s, then gone; grit | the roots sink, bark chips fall | the head-stomp blast's explosion at the dome's size (white flash, fireball fading to yellow-green `b8bc00`, sparks, flung chips, smoke; D204, below), shake |
 | Wind-up sound / act sound | `boss_call` / `stone_impact` at each landing | `root_creak` / `root_thrust` (look-alikes share a sound, D93) | `boss_blow_charge` (`boss_blow_charge_long` with the assist) / `boss_blow` |
 
 - **Yellow-green** `b8bc00` (OKLab L 0.77, hue 111) is at least 0.09 in OKLab from the spore and firefly limes and farther
-  from gold, honey, the walk cue and the danger family. Only the blow uses it; its flash stays white.
-- The shake is the boss's (0.18 s, 1.25 px) and goes through `ScreenShake` (off with the option, D62).
+  from gold, honey, the walk cue and the danger family. Only the blow and the head-stomp blast ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)) use it; their flashes stay white.
+- The blow's shake is the boss's (0.18 s, 1.25 px; the head-stomp blast's is 4 px, 0.35 s) and goes through `ScreenShake` (off with the option, D62).
 
 ### Poise: when a hit does not interrupt
 
@@ -198,7 +198,8 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 
 - The entrance (x 2640-2688, the hero's spawn frame) and the exit (x 2968-2992, where the portal opens): rocks are aimed at the
   nearest place beside them, a root over them is left out, and a blow whose dome would touch them does not start. A hero
-  standing there faces the sweep and the counter alone.
+  standing there faces the sweep and the counter alone. One narrow exception, the head-stomp blast (D204): it goes off under the
+  boss's trunk wherever it stands, so it can kill the hero pogoing on the head over a span, never one beside the boss ([below](#the-head-stomp-blast-d204)).
 - A respawned hero meets a sleeping boss on its throne. After a hero's death the attack under way plays on, harmless, so
   what killed him stays seen (a root bites with its first pixel, then rises), and no new rock is thrown; the boss's defeat
   removes every attack.
@@ -207,15 +208,15 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 
 ### Unchanged
 
-Energy 12, the elixir path (2 swings), the fireball damage (2 energy), the stomp bounce (D4), the harmless solid body, the
+Energy 12, the elixir path (2 swings), the fireball damage (2 energy), the stomp bounce (D4; three in a row, then the head-stomp blast, D204), the harmless solid body, the
 orange counter, the death reset and the victory walk.
 
 ### Code, tests and measured times
 
 `Boss` chooses and holds the special; `BossAttacks` runs it (fixed storage), `BossArena` is the load check and
-`effects.BossFx` (one per `Level`, pools 8 and 160, measured peaks 2 and 123) its particles. The roots draw the lance
+`effects.BossFx` (one per `Level`, pools 36 and 384, measured peaks 27 and 288 since D204, the blow's 22 and 173) its particles. The roots draw the lance
 root's sheets through `EmberFissure.Column`. Allocation: 0.0 B/frame in 3 runs
-(`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest`.
+(`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest` (the head-stomp blast has its own, `BossStompBlastTest`, in its own section below).
 
 Since D174 (the treant, its reach and the lift) the same scripted hero wins in **30.48 s** on the sword alone and meets the
 lift on the way; the elixir (3.65 s) and the fireballs (10.55 s) are unchanged. Before D174: **26.87 s** on the
@@ -232,6 +233,117 @@ defect, fixed here: a root froze 1-2 px high when it killed. The rocks' ground s
 this room's dark floor. That run did not cover how the sounds are heard, the feel, fairness for a person or the desktop build.
 
 **Author's check, 2026-11-28:** the author checked the fight in the running game and accepted it; no number changed ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)).
+
+## The head-stomp blast (D204)
+
+**Status — 2026-12-05:** approved by the author in chat and built ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)).
+Accepted by the automated tests (`BossStompBlastTest`, `BossFxTest`, `AllocationBudgetTest.bossStompBlastThroughTheRealLevel`) with the
+real hero physics, tracked in [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851); PR 845. The check in the running game is still open ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)): whether the blast reads as an explosion, whether the tell is readable and the sound by ear are the author's to judge. The author decided on 2026-12-05 that the boss tells and blasts wherever it stands, a protected span included, so a hero can never pogo on its head for good (the narrow D59 exception below).
+
+**Why:** the hero could bounce on the treant's head for ever (the stomp bounce, D4, never hurt it and no attack fired while he was
+in the air), so a hero who never came down never fought. Now the head answers a run of stomps. It is not a special attack: it
+has its own state, `STOMP_TELL`, no poise and no place in the choice by the hero's place.
+
+### The rule (deterministic, D7)
+
+- **Counted:** a stomp on the head while the boss walks, stands, recovers or tells (the bounce itself is unchanged, D4). A
+  stomp while it does anything else, or while it sleeps, is not counted.
+- **Reset to zero** by: the hero standing on anything but the boss (the floor, a platform, a lift); a sword hit or a fireball that
+  lands on the boss; the boss beginning any sweep, special, counter or hurt (any state but walking, standing, recovering and
+  the tell); its defeat; a hero's death; a retry or room reset (a new boss).
+- **Tell:** after the **third** stomp the boss tells for the whole of the third bounce's flight. It stands still in the blow's pose
+  (the core flaring to white), pale and white specks are drawn in from the zone's rim, and `boss_blow_charge` plays. It is
+  not poised: a landed hit takes the tell back and the boss goes into its ordinary hurt and counter.
+- **Trigger:** on the fall that would be the fourth stomp, when the hero is falling, his feet are within **8 px** over the head's
+  top (or at most 24 px under it, a frame's fall at the slowest frame rate) and his body overlaps the body's columns, the boss sets
+  the blast off instead of bouncing him. A hero who is not over the body then is not blasted: the tell goes on, the boss
+  standing still, until he stands on something, a hit takes it back or 3 s have gone.
+- **After:** the boss recovers 0.3 s like the other specials and its special clock restarts at zero.
+- **The assist (D170, D171):** the tell's base length is `TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS` (0.85 s, one bounce's
+  flight); the assist doubles it, and the tell then starts after the **second** stomp, so it is shown for two bounces (1.7 s) and
+  `boss_blow_charge_long` plays. The third stomp then bounces as usual and the blast still goes off on the fall after it.
+
+### The zone (the numbers)
+
+- **Lethal:** the ellipse round the body centre, **160 px wide and 72 px up and down** from it (the body centre stands 23 px over
+  the floor line), cut off at the floor line and at the arena's walls and protected spans. It reaches a hero over the head from
+  his feet 8 px over it to a frame under it, at any place the trigger can fire from (`BossStompBlastTest` scans them), and
+  stands 80 px out along the floor. Touching its edge is not reaching. The ordinary blow's dome (96 x 40 on the floor line), its
+  wind-up, timing, sound and shake are unchanged; only its look is now this explosion at the dome's size (below).
+- **Protected spans (D59), a narrow exception:** the tell starts and the blast goes off wherever the boss stands, the entrance's frame
+  (x 2640-2688) and the exit's place (x 2968-2992) included, and **the zone is not cut at a span**: it is the full ellipse, drawn and
+  killing at the normal size. The reason is who it can reach: it is set off only by the hero falling onto the head over the body's
+  columns, and there is one hero, so nobody standing beside the boss on a span is a possible victim and the span cut protects no one
+  (`BossStompBlastTest.aHeroBesideTheBossOnASpanIsNeverBlasted`: a hero who falls beside the boss is not blasted). What is lost: a hero
+  on the boss's own head over a span is not protected by it; the ordinary blow keeps its refusal and every other special its cut
+  (D59 unchanged for them). The zone is cut only at the floor line and the arena's walls (x 2576 and 2992, `BossArena.left` and
+  `right`), so nothing is ever drawn or kills outside the room; the right wall and the exit's place are the same ground, so a boss
+  against it has the right of its explosion cut by the wall (it is not slid inward: the wall is real and the burst keeps its size on
+  the room side). At the entrance's frame the whole explosion fits (the left wall is 64 px further left).
+- **Measured with the real hero** (60 fps, `Player` constants: bounce 335 px/s up, run 129 px/s): a bounce from the head to the
+  same height lasts **0.85 s (51 frames)**, and the head's body is 24 px wide against the hero's 14, so he must move 19 px
+  (0.15 s) to leave its columns. The least steering that was enough was 8 frames (0.13 s) and the latest he could start was
+  frame 43 of 51 (0.72 s into the tell): **about 0.7 s of reading time** out of the 0.85 s.
+
+### Safe answers
+
+- Steer away during the third bounce (and land beside the boss, which ends the run).
+- Land anywhere else: the floor or a platform (the run ends; the boss walks and fights as before).
+- Hit it with the sword before the fall (the hit lands, the run ends, the boss recoils into its counter).
+- Stop at three stomps: nothing happens before the third, and the tell can be walked away from.
+
+### Look and sound (an explosion; the blow takes the same one at its dome's size)
+
+The first version was the blow's even dome at twice the size (every dot left at once in one circle) and the author, seeing real
+frames, said it did not read as an explosion: small, low contrast on the dark forest, the green halo lost in the boss's own yellow
+eyes. It is now built as a fireball with debris, not a ring. Frames at 60 fps from the detonation (`BossFx.stompBlast`).
+The author then decided (2026-12-05, [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)) that the ordinary blow
+goes off as the same explosion, so the two read as one family: `BossFx.burst` is the same code path (`explode`) with the blow's zone
+(the 96 x 40 dome, centred on the floor line, the fireball bursting 14 px over it). Sizes, distances and ranges scale by the
+smaller of the two radius ratios (0.556), counts by the square root of the area ratio (0.577), lives and the pops' moments do not
+scale. The wind-up, the lethal dome, the timing, `boss_blow` and the shake are untouched; the old uniform dome burst (a 56 px
+flash, 32 dome dots, 30 spray dots and 10 chips) is gone.
+
+| Layer | Blow (the same effect at the dome's size) | Head-stomp blast |
+| --- | --- | --- |
+| Flash on the floor line (white, then pale `e6ea7a`) | **74 px** (all a half-height flash can be in the dome's 37 px), 0.16 s; **56 px** pale, 0.22 s | **140 px**, 0.16 s; **100 px** pale, 0.22 s |
+| Fireball (soft additive blobs on the body centre) | white **30 px** 0.11 s, white, pale and deep green **37 px** blobs (a glow is as high as the dome), 0.20, 0.22 and 0.30 s, and a white **37 px** blob 45 % of the radius out on each side so the fireball fills the dome's width | white **54 px** 0.11 s, white **84 px** 0.20 s, pale **92 px** 0.22 s, deep green `8a8e00` **80 px** 0.30 s: brightest in frames 1 to 4, mostly white at the start, green only at the end |
+| Smoke and dust (neutral warm greys, normal blend) | **5** puffs, up to 22 px, rising 12 to 32 px, 0.6 to 0.95 s; **6** dust puffs, 8 to 12 px, rolling 19 to 41 px, 0.35 to 0.55 s | **8** puffs, 30 to 46 px, rising 22 to 58 px and drifting, 0.6 to 0.95 s; **10** dust puffs, 14 to 22 px, rolling 34 to 74 px out along the floor, 0.35 to 0.55 s |
+| Shockwave ring (white streaks, secondary) | **25**, 2 px, from 30 % of the radii to the whole rim, 0.17 to 0.25 s | **44**, 2 px, from 30 % of the radii to the whole rim, braking, 0.17 to 0.25 s, ragged |
+| Sparks (streaks, random angle biased up and out, brake after birth) | **63**, 1.5 to 3 px, reach 11 to 53 px (most short), 0.2 to 0.5 s, white, pale and `b8bc00`; **14** low ones, 22 to 47 px, 0.14 to 0.3 s | **110**, 1.5 to 3 px, reach 20 to 96 px (most short), 0.2 to 0.5 s, white, pale `e6ea7a` and `b8bc00`; **24** low ones skimming the floor, 40 to 84 px, 0.14 to 0.3 s |
+| Embers and bark (3 to 5 px, thrown up and falling back on a gravity arc) | **8** embers and **9** bark and soil pieces, 0.5 to 0.8 s, lifted up to 32 px (as far as the dome lets them) | **14** bright embers and **16** bark and soil pieces (the lance root's colours), 0.5 to 0.8 s, lifted 22 to 58 px |
+| Pops | **3**, the same moments: a pale glow of 24 to 32 px, **5** sparks and **2** chunks each | **3**, 45, 80 and 115 ms after the first (each +-12 ms): a pale glow of 44 to 58 px, **9** sparks and **3** chunks from a point of the body |
+| Shake | 1.25 px, 0.18 s (unchanged) | **4 px, 0.35 s** (`ScreenShake.STOMP_BLAST_*`; none when the hero dies, off with the option, D62) |
+| Tell | specks 50 to 150 per s from the dome's rim | specks **60 to 180 per s** from the zone's rim, then holding the rate |
+
+- Every angle, reach, life and size comes from the seeded random (`BossFx`'s own stream, a seed repeats the blast, no new source), so the
+  two sides, the sparks and the debris are never alike; a small lean tips more of them to one side.
+- No new hue (D157, D174): white, the blow's `b8bc00` with its lighter `e6ea7a` and darker `8a8e00` tints (both already the boss's core
+  and eyes), neutral grey smoke, and the lance root's bark colours. The fireball is white-pale in its first frames and fades to green,
+  so no bright yellow-green lies over the boss's yellow face for more than a few frames; the face is clear again by frame 8.
+- Every hard particle is born and ends inside the zone, over the floor line and on the stretch it is cut to (the ground between the walls; `BossFxTest` also runs grounds that end 12 px from the boss, as at a wall; the arc of a thrown
+  chunk is checked at spawn and lowered until it fits); a soft blob's drawn box lies inside the zone's box while it is seen
+  (alpha 0.2 or more). Against the right wall (the exit's place) the wall clips the explosion and the white-hot glow sits about 50 px left of the boss, because each blob is fitted inside the room: the author saw the frames and kept it as it is (2026-12-05, [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)).
+- `BossFx` pools: 36 soft and 384 hard, peaks 27 and 288 from the head-stomp blast (the blow alone peaks at 22 and 173, with its specks; 40 seeds at 30, 60 and 144 fps, both warning lengths), 33 % headroom.
+- **Sound:** the tell is the blow's own `boss_blow_charge` (`_long` with the assist); the blast is **`boss_stomp_blast`**, 0.85 s,
+  lower, longer and heavier than `boss_blow`: a driven burst falling 1900 to 90 Hz, a deep thud, a slower boom under it and a low
+  rumble (seeds 7913-7916, [SOUND_DIRECTION.md](SOUND_DIRECTION.md)). It plays hit or miss (D93).
+
+### Code, tests and measured times
+
+`Boss` counts the stomps, owns the state and the trigger (`resolveStompBlast`); `BossAttacks` (`Kind.STOMP_BLAST`) holds the
+tell and the zone (`stompBlastReaches`), the walls cut it (`BossArena.left` and `right`), `BossFx.stompSpeck` and `stompBlast` the particles (the thrown chunks use `KimeriaParticleSystem.spawnArc`, a gravity arc).
+Allocation: 0.1, 0.2 and 0.2 B/frame in 3 runs (`AllocationBudgetTest.bossStompBlastThroughTheRealLevel`; the hero's own update allocates in the
+harness, so that scenario steps his fall with the shared gravity). `BossFightRouteTest` times are unchanged: the scripted routes
+never stomp the head three times in a row.
+
+On a span (D204, the narrow D59 exception) `BossStompBlastTest` pins, with the real arena and hero: the tell starts and the blast kills the pogoing hero with
+the boss on the entrance's frame (x 2664), against the right wall on the exit's place (x 2980), half on the exit span, and on the
+64 px of ground left of the entrance; the zone is cut at the walls and not at the spans (`theZoneIsCutOffAtTheWallsAndNotAtTheSpans`); a hero who falls
+beside the boss on a span is never blasted; the escape by steering away on both spans (latest safe start frame 43 and 42 of 51, as on open floor, 43); and
+the tell's specks and the explosion stay inside the walls at the normal size (flash at least 80 px, more than 150 dots, the burst reaching 60 px out at the entrance).
+`aBossWhoseTrunkIsOnASpanNeverTellsAndTheHeroPogoesOn`, which pinned the old limit, is replaced by them, and `theBlastNearASpanFliesNoParticleOntoIt` became
+`theBlastNearASpanFliesOverItAndStopsAtTheWall` on purpose (#851).
 
 ## The treant, its attack frames and the platform lift (#699, card)
 
@@ -361,7 +473,8 @@ the same rumble and grit.
 - **Poise:** the whole wind-up and rise, like every special: one hit lands, no recoil, no counter.
 - **A hero on a platform as it rises** (he jumped on during the wind-up) is carried up; he can drop down any time. A hero
   up there is what calls the rocks (D157), so a raised platform is no hideout.
-- **A stomp bounce off the boss's head (48 + 72 px)** reaches a raised platform. Recommended: allow it, a skilled answer.
+- **A stomp bounce off the boss's head (48 + 72 px)** reaches a raised platform. Recommended: allow it, a skilled answer (a run of
+  head stomps ends in the head-stomp blast, D204, so it is no standing pogo).
 - **Safe answers from the floor while they are up:** sweep: jump over or back off; counter: back off; rocks: keep moving
   (16 px off the shadow); roots: stand in a gap or beyond the outer roots (the platform answer is gone); blow: more than 48 px
   out. Every attack keeps a floor answer.
@@ -379,7 +492,7 @@ the same rumble and grit.
 Automated: `BossLiftTest` (the choice, the wind-up with and without the assist, rise, hold and descent with the
 rumble, grit sound and shake, a hero carried up, a raised platform out of a jump's reach, the reset, the defeat and every
 floor answer with the platforms up),
-`BossCombatTest`, `BossSpecialsTest`, `BossFightRouteTest`, `BossFxTest`, `AllocationBudgetTest` (the lift path included),
+`BossCombatTest`, `BossSpecialsTest`, `BossFightRouteTest`, `BossFxTest`, `AllocationBudgetTest` (the lift path included; the head-stomp blast's tests are in its own section),
 `tools/test_enemy_sprites.py`, and every gate of `:core:check`.
 
 **Web run, 2026-12-01** (release build, the served `forest-2` reordered to start in the boss room, frames stepped by script,
