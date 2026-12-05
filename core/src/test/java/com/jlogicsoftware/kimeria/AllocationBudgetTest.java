@@ -2068,11 +2068,15 @@ class AllocationBudgetTest {
         assertWithinBudget("decor flowers brush", DECOR_BRUSH_CEILING, bytes);
     }
 
-    /** One flower of each of the four kinds (#840) from forest-0's rooms, brushed together every {@link #BURST_CYCLE_FRAMES} frames: {@code notice}, {@code update} and {@code render} through the batch. */
+    /** One flower of each of the four kinds (#840) from the rooms of forest-0 and forest-1, brushed together every {@link #BURST_CYCLE_FRAMES} frames: {@code notice}, {@code update} and {@code render} through the batch. */
     @Test void everyFlowerKindBrushesThroughTheRealLevel() {
         java.util.Map<String, com.jlogicsoftware.kimeria.entity.objects.Decor> byKind = new java.util.TreeMap<>();
-        for (int room = 0; room <= 5; room++) {
-            for (var d : harness.roomOf("forest-0", room).decor) if (d.kind().startsWith("flower")) byKind.putIfAbsent(d.kind(), d);
+        for (String map : new String[] {"forest-0", "forest-1"}) {
+            for (int room = 0; ; room++) {
+                Level level = harness.roomOf(map, room);
+                for (var d : level.decor) if (d.kind().startsWith("flower")) byKind.putIfAbsent(d.kind(), d);
+                if (!level.hasNextRoom()) break;
+            }
         }
         assertEquals(java.util.Set.of("flowers", "flower-one", "flower-tall", "flower-two"), byKind.keySet());
         var all = byKind.values().toArray(new com.jlogicsoftware.kimeria.entity.objects.Decor[0]);

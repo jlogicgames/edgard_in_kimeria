@@ -39,7 +39,7 @@ SPRITE_FRAME_COUNT = 3  # and the frames to check
 BRUSH_FRAMES = 4  # idle, brush1, brush2, settle
 FLOWER_PLACEMENTS = {  # kind -> {(map, x)} of every flower of the shipped maps (#833 the clump, #840 the three single flowers)
     'flowers': {('forest-0', 3296.0), ('forest-1', 3344.0)},
-    'flower-one': {('forest-0', 1496.0), ('forest-1', 5648.0)},
+    'flower-one': {('forest-1', 5648.0)},
     'flower-tall': {('forest-0', 1312.0), ('forest-0', 2400.0)},
     'flower-two': {('forest-0', 2216.0), ('forest-1', 352.0)},
 }

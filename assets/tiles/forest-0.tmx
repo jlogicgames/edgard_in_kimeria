@@ -446,11 +446,6 @@
     <property name="kind" value="flower-tall"/>
    </properties>
   </object>
-  <object id="723" name="Flower One" type="Decor" x="1496" y="160" width="12" height="16">
-   <properties>
-    <property name="kind" value="flower-one"/>
-   </properties>
-  </object>
   <object id="724" name="Flower Two" type="Decor" x="2216" y="288" width="16" height="16">
    <properties>
     <property name="kind" value="flower-two"/>

@@ -203,9 +203,9 @@ class DecorTest {
 
     // ---- The flower decoys (#833, #840, D202): the four flower kinds, bright and harmless, brush like the bush and are rare ----
 
-    /** Flower objects authored per shipped map, all four kinds together (docs/ART_DIRECTION.md, "The flower decoy"): 8 in the whole forest. */
-    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 5, "forest-1", 3, "forest-2", 0);
-    private static final int TOTAL_FLOWERS = 8;
+    /** Flower objects authored per shipped map, all four kinds together (docs/ART_DIRECTION.md, "The flower decoy"): 7 in the whole forest. */
+    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 4, "forest-1", 3, "forest-2", 0);
+    private static final int TOTAL_FLOWERS = 7;
     private static final int MAX_FLOWERS_PER_LEVEL = 8; // tools/check_tiled_links.py FLOWERS_MAX_PER_MAP
     private static final float FLOWERS_LETHAL_GAP = 48f; // tools/check_tiled_links.py FLOWERS_LETHAL_GAP
     private static final float FLOWERS_APART = 32f;      // tools/check_tiled_links.py FLOWERS_APART
@@ -445,7 +445,7 @@ class DecorTest {
             assertEquals(expected, found, map + ": flowers authored");
             assertTrue(found <= MAX_FLOWERS_PER_LEVEL, map + ": at most eight per map");
         });
-        assertEquals(TOTAL_FLOWERS, FLOWERS.values().stream().mapToInt(Integer::intValue).sum(), "eight flowers of the four kinds in the whole forest");
+        assertEquals(TOTAL_FLOWERS, FLOWERS.values().stream().mapToInt(Integer::intValue).sum(), "seven flowers of the four kinds in the whole forest");
         assertEquals(java.util.Set.of("flowers", "flower-one", "flower-tall", "flower-two"), perKind.keySet(), "every kind is met in the shipped forest");
         assertEquals(TOTAL_FLOWERS, perKind.values().stream().mapToInt(Integer::intValue).sum());
     }

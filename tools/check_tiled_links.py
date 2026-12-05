@@ -1264,6 +1264,45 @@ def _room_index(rooms, o):
     return 0
 
 
+def _room_place(rooms, o):
+    """The place in `rooms` of the room holding the object's centre, or None when the map lists no room around it."""
+    cx, cy = _num(o, 'x') + _num(o, 'width') / 2, _num(o, 'y') + _num(o, 'height') / 2
+    for i, r in enumerate(rooms):
+        rx, ry, rw, rh = box(r)
+        if rx <= cx < rx + rw and ry <= cy < ry + rh:
+            return i
+    return None
+
+
+def _same_room(rooms, a, b):
+    """Whether both objects stand in one listed room; an object outside every room is in no room, so in none the same. A map that lists
+    no rooms (a bare test map) is one room."""
+    if not rooms:
+        return True
+    place = _room_place(rooms, a)
+    return place is not None and place == _room_place(rooms, b)
+
+
+def _jump_floor_problem(collisions, box_):
+    """None when solid floor of the flower's own level runs FLOWERS_JUMP_REACH px from each of its edges (a hero who jumps it from its
+    edge lands on floor), or the side and the x where it ends. The run stops short at a solid wall in the hero's lane (a one-way platform
+    is no wall, quicksand is no floor): the jump ends at the wall."""
+    floor = box_[1] + box_[3]
+    walls = [_rect(c) for c in collisions if kind(c) not in ('QuickSand', 'Platform') and _num(c, 'y') < floor < _num(c, 'y') + _num(c, 'height') + HERO_BODY[3]]
+    for side, edge in (('left', box_[0]), ('right', box_[0] + box_[2])):
+        if side == 'right':
+            stops = [w[0] for w in walls if w[0] >= edge]
+            end = min([edge + FLOWERS_JUMP_REACH] + stops)
+            if not floor_covers(collisions, floor, edge, end):
+                return side, end
+        else:
+            stops = [w[0] + w[2] for w in walls if w[0] + w[2] <= edge]
+            end = max([edge - FLOWERS_JUMP_REACH] + stops)
+            if not floor_covers(collisions, floor, end, edge):
+                return side, end
+    return None
+
+
 def _floor_under(collisions, floor, left, right):
     """Whether some solid block with its top on `floor` lies under any part of `left`..`right`: a stretch the hero could land on."""
     return any(kind(c) != 'QuickSand' and abs(_num(c, 'y') - floor) < FLOOR_TOLERANCE and _num(c, 'x') < right and _num(c, 'x') + _num(c, 'width') > left
@@ -1349,12 +1388,14 @@ def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=(), m
         # A running jump over the flower, either way, from its edge: the body then covers FLOWERS_JUMP_REACH px beyond it and, along the
         # arc, FLOWERS_JUMP_BAND px above the floor.
         jump = (box_[0] - FLOWERS_JUMP_REACH, box_[1] + box_[3] - FLOWERS_JUMP_BAND, box_[2] + 2 * FLOWERS_JUMP_REACH, FLOWERS_JUMP_BAND)
-        for t in lethal:
-            if rooms and _room_index(rooms, t) != _room_index(rooms, o):
-                continue
+        problem = _jump_floor_problem(collisions, box_)
+        if problem is not None:
+            errors.append(f"{label}: flowers need solid floor for one running jump ({FLOWERS_JUMP_REACH:.0f} px) on each side, to a wall at most: "
+                          f"the floor ends or breaks on the {problem[0]} near x {problem[1]:g} (a pit or quicksand there is a landing place that kills)")
+        for t in lethal:  # the 48 px rule sees the whole map; only the jump needs the same room (a wall closes the jump)
             if any(_overlaps(_grown(box_, FLOWERS_LETHAL_GAP), a) for a in areas[id(t)]):
                 errors.append(f"{label}: flowers lie within {FLOWERS_LETHAL_GAP:g} px of the lethal area of {kind(t)} {describe(t)}")
-            elif any(_overlaps(jump, a) and _floor_under(collisions, box_[1] + box_[3], max(jump[0], a[0]), min(jump[0] + jump[2], a[0] + a[2]))
+            elif _same_room(rooms, o, t) and any(_overlaps(jump, a) and _floor_under(collisions, box_[1] + box_[3], max(jump[0], a[0]), min(jump[0] + jump[2], a[0] + a[2]))
                      for a in areas[id(t)]):
                 errors.append(f"{label}: flowers lie within one running jump ({FLOWERS_JUMP_REACH:.0f} px) of the danger area of {kind(t)} {describe(t)}")
         for t in (t for t in lethal if monster_reach(t, rooms) and _overlaps(_grown(box_, FLOWERS_LETHAL_GAP), monster_reach(t, rooms))):
