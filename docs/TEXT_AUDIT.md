@@ -59,7 +59,7 @@ through the sleeping kingdom begins here."
 
 ### 1.3 The healer's tales around the tutorial (once per run)
 
-Scripted `HealerDialogue` scenes, typewriter at 38 chars/s, `HEALER_HINT` ("Next >") prompt, speaker
+Scripted `HealerDialogue` scenes, typewriter at 38 chars/s, `HEALER_HINT` ("Next >") prompt and, from the second line, `HEALER_HINT_BACK` ("< Back", D196), speaker
 names `HEALER` / `EDGARD`. Never repeated by death, retry or Restart Level (D41).
 
 | Order | Key | Speaker | Trigger | Content |

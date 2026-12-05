@@ -45,8 +45,8 @@ The feedback arrived in Ukrainian and Russian; it is translated here (AGENTS.md:
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| F3 | Any key brings the next page of the dialogue; maybe add a Back key. | `KimeriaGame.updateHealer` feeds every fresh key press, any gamepad button, a tap, and the arrows and WASD (when no choice is shown) to `HealerDialogue.advance`; Esc alone is excluded. There is no way back to a line. D41 chose "skipping is pressing through". A Back key cannot be Left or A unless the any-key rule changes. | Open: key, gamepad button and touch gesture; whether the other keys keep advancing. | [#797](https://github.com/jlogicgames/edgard_in_kimeria/issues/797) |
-| F4 | In the dialogue the ability to skip with Esc is gone. | In the opening book Esc skips (`INTRO_SKIP_KEYBOARD`); in a healer conversation Esc opens the dialogue pause menu (Resume / Restart Level / Exit to Menu), by the author's earlier decision (HEALER.md, D41). The same key does two things in two places and the dialogue screen says nothing. The tales are one or two lines now (D188), so pressing through is short. | Open: Esc skips and the pause moves, or the pause stays with a visible skip, or nothing changes. | [#798](https://github.com/jlogicgames/edgard_in_kimeria/issues/798) |
+| F3 | Any key brings the next page of the dialogue; maybe add a Back key. | `KimeriaGame.updateHealer` feeds every fresh key press, any gamepad button, a tap, and the arrows and WASD (when no choice is shown) to `HealerDialogue.advance`; Esc alone is excluded. There is no way back to a line. D41 chose "skipping is pressing through". A Back key cannot be Left or A unless the any-key rule changes. | Decided by the author, 2026-12-04 ([D196](DECISIONS.md#d196-back-in-the-dialogue-and-esc-stays-the-pause-797-798-2026-12-04-amends-d41-d9)): Back on Backspace, the pad's B and a tap on the left third of the box; every other key keeps advancing. | [#797](https://github.com/jlogicgames/edgard_in_kimeria/issues/797) |
+| F4 | In the dialogue the ability to skip with Esc is gone. | In the opening book Esc skips (`INTRO_SKIP_KEYBOARD`); in a healer conversation Esc opens the dialogue pause menu (Resume / Restart Level / Exit to Menu), by the author's earlier decision (HEALER.md, D41). The same key does two things in two places and the dialogue screen says nothing. The tales are one or two lines now (D188), so pressing through is short. | Decided by the author, 2026-12-04 ([D196](DECISIONS.md#d196-back-in-the-dialogue-and-esc-stays-the-pause-797-798-2026-12-04-amends-d41-d9)): nothing changes, Esc stays the pause and nothing skips a conversation. | [#798](https://github.com/jlogicgames/edgard_in_kimeria/issues/798) |
 
 ### Readability and effects
 
@@ -57,7 +57,7 @@ The feedback arrived in Ukrainian and Russian; it is translated here (AGENTS.md:
 
 ## Patterns
 
-- **The dialogue screen is where this round's remarks cluster** (F2 to F4, F6): wording, how to move through it, and what its light means. The tales became much shorter after this build (D186, D188), so the tester's view of length is already outdated; the controls are unchanged by that; the glint was settled in D195.
+- **The dialogue screen is where this round's remarks cluster** (F2 to F4, F6): wording, how to move through it, and what its light means. The tales became much shorter after this build (D186, D188), so the tester's view of length is already outdated; the controls were settled in D196 (a Back action, Esc stays the pause); the glint was settled in D195.
 - **A tester's build lags the author's** (F1): the "handle" remark was answered by a change that landed the day after the build. The record notes the build date so a remark is read against the right text.
 - **The disguised trap costs readability** (F5): D128 chose a hidden look on purpose; this is the first outside report that the resting picture does not say "trap".
 

@@ -54,6 +54,8 @@ public final class HealerDialogueView {
     static final float HINT_GAP = BOX_BAND_OUT + 4f;
     static final float HINT_Y = BOX_Y + BOX_H + HINT_GAP;
     static final float PAGE_INSET = 10f;
+    /** The left third of the text box answers a tap with "back" (#797). */
+    static final float BACK_ZONE_W = BOX_W / 3f;
     /** The middle column between the windows: the checklist and the choices of the pre-boss stop. */
     public static final float MIDDLE_X = EDGARD_WINDOW_X + WINDOW + 8f, MIDDLE_W = HEALER_WINDOW_X - MIDDLE_X - 8f;
     public static final float CHECKLIST_Y = 16f, CHOICE_Y = 84f, MARKER_INSET = 8f;
@@ -133,7 +135,7 @@ public final class HealerDialogueView {
     private final float[] rowWidth = new float[ROWS];
     private BitmapFontCache[] rowBlocks;
     private final GlyphLayout layout = new GlyphLayout();
-    private BitmapFontCache lineBlock, edgardName, healerName, checklistBlock, hintBlock, markerLeft, markerRight;
+    private BitmapFontCache lineBlock, edgardName, healerName, checklistBlock, hintBlock, backHintBlock, markerLeft, markerRight;
     private final BitmapFontCache[] choiceBlocks = new BitmapFontCache[MAX_CHOICES];
     private final float[] choiceTextY = new float[MAX_CHOICES];
     private Language blockLanguage;
@@ -169,6 +171,13 @@ public final class HealerDialogueView {
             if (p.y >= top && p.y < top + CHOICE_H) return i;
         }
         return -1;
+    }
+
+    /** True for a point on the left part of the text box and of the hint row under it (#797): a tap there steps back a line; the rest advances. */
+    public boolean backAt(Vector2 p) { return inBackZone(p.x, p.y); }
+
+    static boolean inBackZone(float x, float y) {
+        return x >= BOX_X && x < BOX_X + BACK_ZONE_W && y >= BOX_Y && y < HINT_Y + FontSizes.TEXT_LINE;
     }
 
     /** The thread's centre line at screen x on its span (the glint rides it). */
@@ -245,6 +254,7 @@ public final class HealerDialogueView {
             overlay.queueBlock(markerRight, 1f);
         } else if (dialogue.fullyRevealed(lang)) {
             overlay.queueBlock(hintBlock, 1f);
+            if (dialogue.canGoBack()) overlay.queueBlock(backHintBlock, 1f); // #797: the way back, mirrored on the left of the same row
         }
         renderFlights(batch, dialogue);
     }
@@ -405,6 +415,8 @@ public final class HealerDialogueView {
             String hint = Msg.HEALER_HINT.t(lang);
             layout.setText(font, hint, HINT, TEXT_W, Align.right, false);
             hintBlock.setText(layout, TEXT_X, overlay.textY(HINT_Y));
+            layout.setText(font, Msg.HEALER_HINT_BACK.t(lang), HINT, TEXT_W, Align.left, false);
+            backHintBlock.setText(layout, TEXT_X, overlay.textY(HINT_Y));
             List<HealerDialogue.Choice> choices = dialogue.choices();
             for (int i = 0; i < choices.size(); i++) {
                 String label = choiceLabel(choices.get(i)).t(lang);
@@ -604,6 +616,7 @@ public final class HealerDialogueView {
         rowBlocks = new BitmapFontCache[ROWS];
         for (int i = 0; i < ROWS; i++) rowBlocks[i] = new BitmapFontCache(font, integer);
         hintBlock = new BitmapFontCache(font, integer);
+        backHintBlock = new BitmapFontCache(font, integer);
         markerLeft = new BitmapFontCache(font, integer);
         markerRight = new BitmapFontCache(font, integer);
         for (int i = 0; i < MAX_CHOICES; i++) choiceBlocks[i] = new BitmapFontCache(font, integer);

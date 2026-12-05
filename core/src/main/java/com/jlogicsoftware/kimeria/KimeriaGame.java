@@ -1234,10 +1234,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             || dialogueInput.keyPressed(leftHanded ? Input.Keys.C : Input.Keys.L)
             || gamepad.confirm() || gamepad.actionPressed() || gamepad.shootPressed();
         Vector2 mouse = mouseLogical();
+        // Back (#797, D196): Backspace, the pad's B, a tap on the left of the box; one path with the advance, which it never also triggers.
+        boolean back = dialogueInput.keyPressed(Input.Keys.BACKSPACE) || gamepad.back()
+            || dialogueInput.touchPressed() && healerView.backAt(mouse);
         HealerDialogue.Choice choice = healer.interact(language,
             fresh || gamepad.anyButtonPressed() || up || down,
             up ? -1 : down ? 1 : 0, confirm,
-            dialogueInput.touchPressed() ? healerView.choiceAt(mouse, healer.choices().size()) : -1);
+            dialogueInput.touchPressed() ? healerView.choiceAt(mouse, healer.choices().size()) : -1, back);
         if (choice != null) chooseHealer(choice);
     }
 
