@@ -177,7 +177,7 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 | Lethal | the rock while it falls and at impact; from the ceiling to the floor (0.65 s), through one-way platforms, as the Forest stone | exactly the drawn column: up in 0.1 s, held, down in 0.2 s, 0.6 s in all | one instant, at the end of the wind-up |
 | Safe answer | keep moving: 16 px off the shadow (D166); a platform is no shelter | stand in a gap (10 px to spare), beyond the outer roots, or on a platform (64 px up) | be more than 40 px out, or over 32 px up |
 | Boss is busy | 2.05 s (2.55 s assisted) | 0.95 s (1.3 s) | 0.45 s (0.9 s) |
-| Afterwards (seen, D93) | a cracked rock for 0.5 s, then gone; grit | the roots sink, bark chips fall | flash, halo to the rim, flung chips in yellow-green `b8bc00`, shake |
+| Afterwards (seen, D93) | a cracked rock for 0.5 s, then gone; grit | the roots sink, bark chips fall | the head-stomp blast's explosion at the dome's size (white flash, fireball fading to yellow-green `b8bc00`, sparks, flung chips, smoke; D204, below), shake |
 | Wind-up sound / act sound | `boss_call` / `stone_impact` at each landing | `root_creak` / `root_thrust` (look-alikes share a sound, D93) | `boss_blow_charge` (`boss_blow_charge_long` with the assist) / `boss_blow` |
 
 - **Yellow-green** `b8bc00` (OKLab L 0.77, hue 111) is at least 0.09 in OKLab from the spore and firefly limes and farther
@@ -213,7 +213,7 @@ orange counter, the death reset and the victory walk.
 ### Code, tests and measured times
 
 `Boss` chooses and holds the special; `BossAttacks` runs it (fixed storage), `BossArena` is the load check and
-`effects.BossFx` (one per `Level`, pools 36 and 384, measured peaks 27 and 288 since D204) its particles. The roots draw the lance
+`effects.BossFx` (one per `Level`, pools 36 and 384, measured peaks 27 and 288 since D204, the blow's 22 and 173) its particles. The roots draw the lance
 root's sheets through `EmberFissure.Column`. Allocation: 0.0 B/frame in 3 runs
 (`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest` (the head-stomp blast has its own, `BossStompBlastTest`, in its own section below).
 
@@ -267,8 +267,8 @@ has its own state, `STOMP_TELL`, no poise and no place in the choice by the hero
 - **Lethal:** the ellipse round the body centre, **160 px wide and 72 px up and down** from it (the body centre stands 23 px over
   the floor line), cut off at the floor line and at the arena's walls and protected spans. It reaches a hero over the head from
   his feet 8 px over it to a frame under it, at any place the trigger can fire from (`BossStompBlastTest` scans them), and
-  stands 80 px out along the floor. Touching its edge is not reaching. The ordinary blow's dome (96 x 40 on the floor line) is
-  unchanged.
+  stands 80 px out along the floor. Touching its edge is not reaching. The ordinary blow's dome (96 x 40 on the floor line), its
+  wind-up, timing, sound and shake are unchanged; only its look is now this explosion at the dome's size (below).
 - **Protected spans (D59):** the zone is cut off where a span or a wall begins, so it never lies on one, and the tell does
   not start (the hero is bounced as before and the count starts again) when the trunk (12 px to either side of the body
   centre) is not on clear ground. In the arena that is the boss standing on the entrance's frame (x 2640-2688) or the exit's
@@ -285,22 +285,28 @@ has its own state, `STOMP_TELL`, no poise and no place in the choice by the hero
 - Hit it with the sword before the fall (the hit lands, the run ends, the boss recoils into its counter).
 - Stop at three stomps: nothing happens before the third, and the tell can be walked away from.
 
-### Look and sound (an explosion, 2 to 3 times the blow's burst, the same palette)
+### Look and sound (an explosion; the blow takes the same one at its dome's size)
 
 The first version was the blow's even dome at twice the size (every dot left at once in one circle) and the author, seeing real
 frames, said it did not read as an explosion: small, low contrast on the dark forest, the green halo lost in the boss's own yellow
-eyes. It is now built as a fireball with debris, not a ring. Frames at 60 fps from the detonation (`BossFx.stompBlast`):
+eyes. It is now built as a fireball with debris, not a ring. Frames at 60 fps from the detonation (`BossFx.stompBlast`).
+The author then decided (2026-12-05, [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)) that the ordinary blow
+goes off as the same explosion, so the two read as one family: `BossFx.burst` is the same code path (`explode`) with the blow's zone
+(the 96 x 40 dome, centred on the floor line, the fireball bursting 14 px over it). Sizes, distances and ranges scale by the
+smaller of the two radius ratios (0.556), counts by the square root of the area ratio (0.577), lives and the pops' moments do not
+scale. The wind-up, the lethal dome, the timing, `boss_blow` and the shake are untouched; the old uniform dome burst (a 56 px
+flash, 32 dome dots, 30 spray dots and 10 chips) is gone.
 
-| Layer | Blow (unchanged) | Head-stomp blast |
+| Layer | Blow (the same effect at the dome's size) | Head-stomp blast |
 | --- | --- | --- |
-| Flash on the floor line (white, then pale `e6ea7a`) | 56 px, 0.12 s; core 28 px, 0.07 s | **140 px**, 0.16 s; **100 px** pale, 0.22 s |
-| Fireball (soft additive blobs on the body centre) | none | white **54 px** 0.11 s, white **84 px** 0.20 s, pale **92 px** 0.22 s, deep green `8a8e00` **80 px** 0.30 s: brightest in frames 1 to 4, mostly white at the start, green only at the end |
-| Smoke and dust (neutral warm greys, normal blend) | none | **8** puffs, 30 to 46 px, rising 22 to 58 px and drifting, 0.6 to 0.95 s; **10** dust puffs, 14 to 22 px, rolling 34 to 74 px out along the floor, 0.35 to 0.55 s |
-| Shockwave ring (white streaks, secondary) | none | **44**, 2 px, from 30 % of the radii to the whole rim, braking, 0.17 to 0.25 s, ragged |
-| Sparks (streaks, random angle biased up and out, brake after birth) | 30 (`b8bc00`) | **110**, 1.5 to 3 px, reach 20 to 96 px (most short), 0.2 to 0.5 s, white, pale `e6ea7a` and `b8bc00`; **24** low ones skimming the floor, 40 to 84 px, 0.14 to 0.3 s |
-| Embers and bark (3 to 5 px, thrown up and falling back on a gravity arc) | 10 chips | **14** bright embers and **16** bark and soil pieces (the lance root's colours), 0.5 to 0.8 s, lifted 22 to 58 px |
-| Pops | none | **3**, 45, 80 and 115 ms after the first (each +-12 ms): a pale glow of 44 to 58 px, **9** sparks and **3** chunks from a point of the body |
-| Shake | 1.25 px, 0.18 s | **4 px, 0.35 s** (`ScreenShake.STOMP_BLAST_*`; none when the hero dies, off with the option, D62) |
+| Flash on the floor line (white, then pale `e6ea7a`) | **74 px** (all a half-height flash can be in the dome's 37 px), 0.16 s; **56 px** pale, 0.22 s | **140 px**, 0.16 s; **100 px** pale, 0.22 s |
+| Fireball (soft additive blobs on the body centre) | white **30 px** 0.11 s, white, pale and deep green **37 px** blobs (a glow is as high as the dome), 0.20, 0.22 and 0.30 s, and a white **37 px** blob 45 % of the radius out on each side so the fireball fills the dome's width | white **54 px** 0.11 s, white **84 px** 0.20 s, pale **92 px** 0.22 s, deep green `8a8e00` **80 px** 0.30 s: brightest in frames 1 to 4, mostly white at the start, green only at the end |
+| Smoke and dust (neutral warm greys, normal blend) | **5** puffs, up to 22 px, rising 12 to 32 px, 0.6 to 0.95 s; **6** dust puffs, 8 to 12 px, rolling 19 to 41 px, 0.35 to 0.55 s | **8** puffs, 30 to 46 px, rising 22 to 58 px and drifting, 0.6 to 0.95 s; **10** dust puffs, 14 to 22 px, rolling 34 to 74 px out along the floor, 0.35 to 0.55 s |
+| Shockwave ring (white streaks, secondary) | **25**, 2 px, from 30 % of the radii to the whole rim, 0.17 to 0.25 s | **44**, 2 px, from 30 % of the radii to the whole rim, braking, 0.17 to 0.25 s, ragged |
+| Sparks (streaks, random angle biased up and out, brake after birth) | **63**, 1.5 to 3 px, reach 11 to 53 px (most short), 0.2 to 0.5 s, white, pale and `b8bc00`; **14** low ones, 22 to 47 px, 0.14 to 0.3 s | **110**, 1.5 to 3 px, reach 20 to 96 px (most short), 0.2 to 0.5 s, white, pale `e6ea7a` and `b8bc00`; **24** low ones skimming the floor, 40 to 84 px, 0.14 to 0.3 s |
+| Embers and bark (3 to 5 px, thrown up and falling back on a gravity arc) | **8** embers and **9** bark and soil pieces, 0.5 to 0.8 s, lifted up to 32 px (as far as the dome lets them) | **14** bright embers and **16** bark and soil pieces (the lance root's colours), 0.5 to 0.8 s, lifted 22 to 58 px |
+| Pops | **3**, the same moments: a pale glow of 24 to 32 px, **5** sparks and **2** chunks each | **3**, 45, 80 and 115 ms after the first (each +-12 ms): a pale glow of 44 to 58 px, **9** sparks and **3** chunks from a point of the body |
+| Shake | 1.25 px, 0.18 s (unchanged) | **4 px, 0.35 s** (`ScreenShake.STOMP_BLAST_*`; none when the hero dies, off with the option, D62) |
 | Tell | specks 50 to 150 per s from the dome's rim | specks **60 to 180 per s** from the zone's rim, then holding the rate |
 
 - Every angle, reach, life and size comes from the seeded random (`BossFx`'s own stream, a seed repeats the blast, no new source), so the
@@ -311,7 +317,7 @@ eyes. It is now built as a fireball with debris, not a ring. Frames at 60 fps fr
 - Every hard particle is born and ends inside the zone, over the floor line and on clear ground (`BossFxTest`; the arc of a thrown
   chunk is checked at spawn and lowered until it fits); a soft blob's drawn box lies inside the zone's box while it is seen
   (alpha 0.2 or more). Near a span the blobs shrink with the cut zone.
-- `BossFx` pools: 36 soft and 384 hard, peaks 27 and 288 (40 seeds at 30, 60 and 144 fps, both warning lengths), 33 % headroom.
+- `BossFx` pools: 36 soft and 384 hard, peaks 27 and 288 from the head-stomp blast (the blow alone peaks at 22 and 173, with its specks; 40 seeds at 30, 60 and 144 fps, both warning lengths), 33 % headroom.
 - **Sound:** the tell is the blow's own `boss_blow_charge` (`_long` with the assist); the blast is **`boss_stomp_blast`**, 0.85 s,
   lower, longer and heavier than `boss_blow`: a driven burst falling 1900 to 90 Hz, a deep thud, a slower boom under it and a low
   rumble (seeds 7913-7916, [SOUND_DIRECTION.md](SOUND_DIRECTION.md)). It plays hit or miss (D93).

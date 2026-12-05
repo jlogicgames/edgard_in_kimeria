@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The forest boss's particles (#625, D157; D204): the pools hold the measured peaks, the blow stays inside the dome that kills and
- * the head-stomp blast inside its zone.
+ * the head-stomp blast inside its zone. Both are the same explosion (D204), the blow's at the size of its dome.
  */
 class BossFxTest {
     private static final float RADIUS_X = BossAttacks.BLOW_WIDTH / 2, RADIUS_Y = BossAttacks.BLOW_HEIGHT;
@@ -19,7 +19,7 @@ class BossFxTest {
     private static final float STOMP_RX = BossAttacks.STOMP_BLAST_WIDTH / 2, STOMP_RY = BossAttacks.STOMP_BLAST_HEIGHT;
     private static final float BODY_CENTRE_Y = FLOOR - 23, GROUND_FROM = 2688, GROUND_TO = 2968;
 
-    /** The blow's specks at their quickening rate through {@code warning} seconds, then the burst; returns the peaks. */
+    /** The blow's specks at their quickening rate through {@code warning} seconds, then the burst on top of the specks still alive; returns the peaks. */
     private static int[] blow(BossFx fx, int fps, float warning) {
         float dt = 1f / fps, due = 0;
         int soft = 0, hard = 0;
@@ -30,7 +30,14 @@ class BossFxTest {
             fx.update(dt);
         }
         fx.burst(CENTRE, FLOOR);
-        return new int[]{Math.max(soft, fx.soft().count()), Math.max(hard, fx.hard().count())};
+        soft = Math.max(soft, fx.soft().count());
+        hard = Math.max(hard, fx.hard().count());
+        for (float clock = 0; clock < .3f; clock += dt) { // the burst's first frames hold the peak
+            fx.update(dt);
+            soft = Math.max(soft, fx.soft().count());
+            hard = Math.max(hard, fx.hard().count());
+        }
+        return new int[]{soft, hard};
     }
 
     /**
@@ -76,11 +83,13 @@ class BossFxTest {
     }
 
     @Test void thePoolsHoldTheMeasuredPeaks() {
-        int soft = 0, hard = 0;
+        int soft = 0, hard = 0, blowSoft = 0, blowHard = 0;
         for (long seed = 1; seed <= SEEDS; seed++)
             for (int fps : new int[]{30, 60, 144})
                 for (float assist : new float[]{1f, 1.5f}) {
                     int[] peaks = blow(new BossFx(seed), fps, TrapWarnings.BOSS_BLOW_WARNING_SECONDS * assist);
+                    blowSoft = Math.max(blowSoft, peaks[0]);
+                    blowHard = Math.max(blowHard, peaks[1]);
                     soft = Math.max(soft, peaks[0]);
                     hard = Math.max(hard, peaks[1]);
                     hard = Math.max(hard, roots(new BossFx(seed), fps, TrapWarnings.BOSS_ROOTS_WARNING_SECONDS * assist));
@@ -89,7 +98,7 @@ class BossFxTest {
                     soft = Math.max(soft, stomp[0]);
                     hard = Math.max(hard, stomp[1]);
                 }
-        System.out.println("BossFx peaks: soft " + soft + ", hard " + hard);
+        System.out.println("BossFx peaks: soft " + soft + ", hard " + hard + " (blow alone: soft " + blowSoft + ", hard " + blowHard + ")");
         assertTrue(soft * 1.25f <= BossFx.SOFT_CAPACITY, "soft " + soft);
         assertTrue(hard * 1.25f <= BossFx.HARD_CAPACITY, "hard " + hard);
     }
@@ -105,22 +114,21 @@ class BossFxTest {
         }
     }
 
-    @Test void everyParticleOfTheBurstStaysInsideTheDomeAndIsYellowGreen() {
+    @Test void everyParticleOfTheBlowStaysInsideTheDomeOverTheFloorAndOnlyUsesTheReservedColours() {
         for (long seed = 1; seed <= SEEDS; seed++) {
             BossFx fx = new BossFx(seed);
             fx.burst(CENTRE, FLOOR);
-            for (int frame = 0; frame < 60; frame++) {
+            for (int frame = 0; frame < 90; frame++) {
                 for (int i = 0; i < fx.hard().count(); i++) {
                     float x = (fx.hard().x(i) - CENTRE) / RADIUS_X, y = (fx.hard().y(i) - FLOOR) / RADIUS_Y;
-                    assertTrue(x * x + y * y <= 1.001f, "seed " + seed + " frame " + frame + ": " + fx.hard().x(i) + " " + fx.hard().y(i));
-                    assertTrue(fx.hard().y(i) <= FLOOR);
-                    assertEquals(BossFx.BLOW_R, fx.hard().red(i), .001f);
-                    assertEquals(BossFx.BLOW_G, fx.hard().green(i), .001f);
-                    assertEquals(BossFx.BLOW_B, fx.hard().blue(i), .001f);
+                    String at = "seed " + seed + " frame " + frame + ": " + fx.hard().x(i) + " " + fx.hard().y(i) + " kind " + fx.hard().kind(i);
+                    assertTrue(x * x + y * y <= 1.001f, at);
+                    assertTrue(fx.hard().y(i) <= FLOOR, at);
+                    assertTrue(inColours(fx, i), "a colour that is not reserved, " + at);
                 }
                 fx.update(1f / 60f);
             }
-            assertEquals(0, fx.hard().count(), "nothing outlives a second");
+            assertEquals(0, fx.hard().count(), "nothing outlives a second and a half");
         }
     }
 
@@ -270,16 +278,106 @@ class BossFxTest {
         assertTrue(differs);
     }
 
-    @Test void theStompBlastIsTwoToThreeTimesTheBlowsBurst() {
+    @Test void everySoftBlobOfTheBlowLiesInsideTheDomesBoxWhileItIsSeenAndKeepsToTheReservedColours() {
+        for (long seed = 1; seed <= SEEDS; seed++) {
+            BossFx fx = new BossFx(seed);
+            fx.burst(CENTRE, FLOOR);
+            for (int frame = 0; frame < 90; frame++) {
+                for (int i = 0; i < fx.soft().count(); i++) {
+                    String at = "seed " + seed + " frame " + frame + " blob " + i;
+                    assertTrue(softInColours(fx, i), "a colour that is not reserved, " + at);
+                    if (fx.soft().alpha(i) < .2f) continue;
+                    float w = fx.soft().drawWidth(i) / 2, h = fx.soft().drawHeight(i);
+                    boolean dome = fx.soft().kind(i) == KimeriaParticleSystem.KIND_DOME;
+                    float x = fx.soft().x(i), y = fx.soft().y(i), top = dome ? y - h : y - h / 2, bottom = dome ? y : y + h / 2;
+                    assertTrue(x - w >= CENTRE - RADIUS_X - .01f && x + w <= CENTRE + RADIUS_X + .01f, "the box leaves the dome's width, " + at);
+                    assertTrue(top >= FLOOR - RADIUS_Y - .01f && bottom <= FLOOR + .01f, "the box leaves the dome's height, " + at);
+                }
+                fx.update(1f / 60f);
+            }
+            assertEquals(0, fx.soft().count(), "nothing outlives a second and a half");
+        }
+    }
+
+    @Test void theBlowIsAnExplosionNotADomeOfEvenDots() {
+        BossFx fx = new BossFx(11);
+        fx.burst(CENTRE, FLOOR);
+        float bigGlow = 0, domeFlash = 0, lifeMin = 9, lifeMax = 0, sizeMax = 0, widest = 0;
+        int left = 0, right = 0;
+        for (int i = 0; i < fx.soft().count(); i++) {
+            if (fx.soft().kind(i) == KimeriaParticleSystem.KIND_GLOW) bigGlow = Math.max(bigGlow, fx.soft().drawWidth(i));
+            else if (fx.soft().kind(i) == KimeriaParticleSystem.KIND_DOME) domeFlash = Math.max(domeFlash, fx.soft().drawWidth(i));
+        }
+        for (int i = 0; i < fx.hard().count(); i++) {
+            if (fx.hard().kind(i) == KimeriaParticleSystem.KIND_SPARK) {
+                lifeMin = Math.min(lifeMin, fx.hard().maxLife(i));
+                lifeMax = Math.max(lifeMax, fx.hard().maxLife(i));
+                if (fx.hard().x(i) < CENTRE - 1) left++; else right++;
+            }
+            sizeMax = Math.max(sizeMax, fx.hard().drawSize(i));
+        }
+        assertTrue(bigGlow >= 30, "a fireball blob of 30 px or more (the old flash's core was 28): " + bigGlow);
+        assertTrue(domeFlash >= 70, "a flash on the floor that spans most of the dome (the old one was 56): " + domeFlash);
+        assertTrue(sizeMax >= 4, "debris of 4 px or more reads on the dark forest: " + sizeMax);
+        assertTrue(lifeMax - lifeMin >= .15f, "sparks live at very different paces: " + lifeMin + " to " + lifeMax);
+        assertTrue(fx.hard().count() >= 72, "at least the old burst's 72 particles: " + fx.hard().count());
+        assertTrue(left > 0 && right > 0);
+        float highest = 0;
+        for (int frame = 0; frame < 20; frame++) {
+            for (int i = 0; i < fx.hard().count(); i++) {
+                widest = Math.max(widest, Math.abs(fx.hard().x(i) - CENTRE));
+                if (fx.hard().kind(i) == KimeriaParticleSystem.KIND_FLAME && fx.hard().maxLife(i) > .45f)
+                    highest = Math.max(highest, Math.min(fx.hard().fromY(i), FLOOR) - fx.hard().y(i));
+            }
+            fx.update(1f / 60f);
+        }
+        assertTrue(widest >= RADIUS_X - 8, "it reaches the dome's rim: " + widest);
+        assertTrue(highest >= 10, "chunks are thrown up and fall back: " + highest);
+    }
+
+    @Test void theBlowsPopsGoOffLaterEachAtItsOwnMoment() {
+        BossFx fx = new BossFx(5);
+        fx.burst(CENTRE, FLOOR);
+        int born = 0;
+        float firstPop = -1, lastPop = -1;
+        for (int frame = 1; frame <= 40; frame++) {
+            fx.update(1f / 120f);
+            float clock = frame / 120f;
+            int fresh = 0;
+            for (int i = 0; i < fx.soft().count(); i++) if (fx.soft().maxLife(i) - fx.soft().life(i) < 1.5f / 120f && frame > 1) fresh++;
+            if (fresh > 0) { if (firstPop < 0) firstPop = clock; lastPop = clock; born += fresh; }
+        }
+        assertEquals(3, born, "three pops");
+        assertTrue(firstPop >= .03f && lastPop <= .13f && lastPop > firstPop, "40 to 120 ms after the first: " + firstPop + " to " + lastPop);
+    }
+
+    @Test void aSeedRepeatsTheBlowToTheFloat() {
+        BossFx a = new BossFx(21), b = new BossFx(21), c = new BossFx(22);
+        for (BossFx fx : new BossFx[]{a, b, c}) {
+            fx.burst(CENTRE, FLOOR);
+            for (int i = 0; i < 12; i++) fx.update(1f / 60f);
+        }
+        assertEquals(a.hard().count(), b.hard().count());
+        assertEquals(a.soft().count(), b.soft().count());
+        boolean differs = false;
+        for (int i = 0; i < a.hard().count(); i++) {
+            assertEquals(a.hard().x(i), b.hard().x(i));
+            assertEquals(a.hard().y(i), b.hard().y(i));
+            if (i < c.hard().count() && a.hard().x(i) != c.hard().x(i)) differs = true;
+        }
+        assertTrue(differs);
+    }
+
+    @Test void theStompBlastIsBiggerThanTheBlowsBurstAndTheSameEffect() {
         BossFx blow = new BossFx(3), stomp = new BossFx(3);
         blow.burst(CENTRE, FLOOR);
         stomp.stompBlast(CENTRE, BODY_CENTRE_Y, FLOOR, GROUND_FROM, GROUND_TO);
-        float widest = 0, flash = 0, blowWidest = 0;
+        float widest = 0, flash = 0, blowFlash = 0;
         for (int i = 0; i < stomp.hard().count(); i++) widest = Math.max(widest, Math.abs(stomp.hard().x(i) - CENTRE));
-        for (int i = 0; i < blow.hard().count(); i++) blowWidest = Math.max(blowWidest, Math.abs(blow.hard().x(i) - CENTRE));
+        for (int i = 0; i < blow.soft().count(); i++) blowFlash = Math.max(blowFlash, blow.soft().drawWidth(i));
         for (int i = 0; i < stomp.soft().count(); i++) flash = Math.max(flash, stomp.soft().drawWidth(i));
-        assertTrue(flash >= 2 * 56 && flash <= 3 * 56, "the flash is 2 to 3 times the blow's 56 px: " + flash);
-        assertTrue(stomp.hard().count() >= 2 * blow.hard().count() && stomp.hard().count() <= 8 * blow.hard().count(),
+        assertTrue(flash >= 1.5f * blowFlash && flash <= 3 * blowFlash, "the stomp's flash is 1.5 to 3 times the blow's: " + blowFlash + " -> " + flash);
+        assertTrue(stomp.hard().count() >= 1.5f * blow.hard().count() && stomp.hard().count() <= 8 * blow.hard().count(),
             blow.hard().count() + " -> " + stomp.hard().count());
         assertTrue(widest > 0 && widest <= STOMP_RX);
     }

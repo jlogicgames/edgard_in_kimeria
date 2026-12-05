@@ -7164,18 +7164,24 @@ points above are met where the text does not say, and what was added:
     the hero is bounced as before and the count starts again.
   - **The assist (D170, D171):** the tell is `TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS` (0.85 s) and the assist doubles it: it
     starts after the second stomp and lasts two bounces, with `boss_blow_charge_long`.
-  - **Look and sound:** an explosion, two to three times the blow's burst in the same palette (white, `b8bc00` with its `e6ea7a` and
+  - **Look and sound:** an explosion, bigger than the blow's old burst in the same palette (white, `b8bc00` with its `e6ea7a` and
     `8a8e00` tints, neutral smoke, the lance root's bark colours; no new hue, D157, D174). The first build (the blow's dome of even
     dots at twice the size) did not read as one in real frames, so it was redone (2026-12-05): a fireball of soft blobs (54 to 92 px,
     white first, deep green last, brightest in frames 1 to 4), a 140 px flash, smoke and dust, a thin ring of 44 white streaks to the
     rim, 110 sparks and 24 floor-skimming ones with random angle, reach, life and size, 14 embers and 16 bark pieces of 3 to 5 px thrown
     up on a gravity arc, and three pops 45 to 115 ms later; every particle inside the zone (the readability rule). Shake 4 px for 0.35 s
-    (the blow's 1.25 px, 0.18 s), none when the hero dies. New sound `boss_stomp_blast` (0.85 s, generated, never sampled). The
-    ordinary blow keeps its look, dome and sounds.
+    (the blow's 1.25 px, 0.18 s), none when the hero dies. New sound `boss_stomp_blast` (0.85 s, generated, never sampled).
+  - **The ordinary blow takes the same explosion (2026-12-05, the author's decision, [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)):**
+    `BossFx.burst` and `BossFx.stompBlast` are one code path built for the zone they are given, so the two attacks read as one family. The
+    blow's is its 96 x 40 dome: sizes, distances and ranges scale by 0.556 (the smaller radius ratio), counts by 0.577 (63 sparks, 14
+    low ones, 25 ring streaks, 8 embers, 9 bark pieces, 5 smoke and 6 dust puffs, 3 pops), a glow is at most as high as the dome (37 px)
+    and a pair of 37 px flank blobs fills its width; every particle is born and ends inside the dome, as before. Its wind-up, lethal
+    dome, timing, `boss_blow` and 1.25 px shake are unchanged, and so is the head-stomp blast to the float (compared against the
+    previous build over 40 seeds and 80 frames). The old burst (56 px flash, 32 dome dots, spray and chips) is removed.
 - **Amends:** D13 and D174 (the stomp bounce is now three in a row, then the blast, where D4 left it unlimited on the boss), D157 (the
   `BossFx` pools went from 8 and 160 to 36 and 384 for peaks of 27 and 288).
 - **Gates and measures:** `BossStompBlastTest` (26 tests: each reset, the tell, the trigger height, the zone, the escape measured with
-  the real `Player`, the assist, the spans, defeated and abandoned), `BossFxTest` (peaks, containment of the particles and of the blobs' boxes, colours, an explosion and not a ring, the pops, determinism),
+  the real `Player`, the assist, the spans, defeated and abandoned), `BossFxTest` (peaks, containment of the particles and of the blobs' boxes, colours, an explosion and not a ring, the pops, determinism, for the blow's dome as for the blast's zone),
   `AllocationBudgetTest.bossStompBlastThroughTheRealLevel` (0.1, 0.2 and 0.2 B/frame in 3 runs, ceiling 8; the hero's own update allocates about
   400 B/frame in the harness, so the scenario steps his fall itself), `test_generate_sounds.py` (`boss_stomp_blast.wav`: 0.85 s,
-  -18.1 dBFS RMS, peak -3.0), `SoundPreloadTest`. No limit or tolerance was loosened; the redo (2026-12-05) only added the two tints (`e6ea7a`, `8a8e00`) to `BossFxTest`'s colour whitelist, added `KimeriaParticleSystem.spawnArc` (a gravity arc, lift 0 is the old line to the float) and measured the pools again.
+  -18.1 dBFS RMS, peak -3.0), `SoundPreloadTest`. No limit or tolerance was loosened; the pools keep their 33 % headroom (the blow's peaks, 22 and 173, are under the blast's 27 and 288), and the one relation that changed is `theStompBlastIsBiggerThanTheBlowsBurstAndTheSameEffect` (the blast's hard particles are at least 1.5 times the blow's, was 2 times the old burst's, which no longer exists: measured 208 against 120). The redo (2026-12-05) only added the two tints (`e6ea7a`, `8a8e00`) to `BossFxTest`'s colour whitelist, added `KimeriaParticleSystem.spawnArc` (a gravity arc, lift 0 is the old line to the float) and measured the pools again.
