@@ -72,7 +72,7 @@ class LocalizationLayoutTest {
         }
     }
 
-    /** BossHud draws the label at the frame's left edge; the elixir icon sits on the same row, ELIXIR_OFFSET (176 px) in. */
+    /** BossHud centres the label over the frame; the elixir icon sits on the same row, ELIXIR_OFFSET (176 px) in. */
     @Test void bossHudLabelEndsBeforeTheElixirIconInEveryLanguage() {
         var previous = Gdx.files;
         Gdx.files = new HeadlessFiles();
@@ -83,7 +83,8 @@ class LocalizationLayoutTest {
                 for (Language language : Language.values()) {
                     String text = Msg.BOSS.t(language);
                     float width = new GlyphLayout(label, text).width;
-                    assertTrue(width <= BossHud.ELIXIR_OFFSET, language.code() + " boss label \"" + text + "\" is " + width + " px; the elixir icon starts at " + BossHud.ELIXIR_OFFSET + " px");
+                    float end = Math.round((BossHud.FRAME_WIDTH - width) / 2f) + width;
+                    assertTrue(end <= BossHud.ELIXIR_OFFSET, language.code() + " boss label \"" + text + "\" is " + width + " px wide, centred it ends at " + end + " px; the elixir icon starts at " + BossHud.ELIXIR_OFFSET + " px");
                 }
             }
         } finally {
