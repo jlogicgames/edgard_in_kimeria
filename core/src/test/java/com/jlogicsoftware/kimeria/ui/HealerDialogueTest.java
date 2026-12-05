@@ -663,7 +663,7 @@ class HealerDialogueTest {
 
     private static boolean isSpokenDialogueLine(Msg message) {
         if (message == Msg.HEALER_RETURN || message == Msg.HEALER_BREW || message == Msg.HEALER_FIGHT
-            || message == Msg.HEALER_RETRY_GO_BACK || message == Msg.HEALER_RETRY_FIGHT_ON || message == Msg.HEALER_HINT) return false;
+            || message == Msg.HEALER_RETRY_GO_BACK || message == Msg.HEALER_RETRY_FIGHT_ON || message == Msg.HEALER_HINT || message == Msg.HEALER_HINT_BACK) return false;
         return message.name().startsWith("HEALER_") || message.name().startsWith("EDGARD_");
     }
 

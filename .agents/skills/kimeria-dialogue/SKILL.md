@@ -56,7 +56,7 @@ the entry frame from processing dialogue input. Repeated final presses must not 
 completion. Reuse input/rendering skills for their device and coordinate details instead
 of maintaining another mapping or renderer here.
 
-Only Esc currently pauses dialogue. Freeze typing and simulation, render the exact
+Back (D196: Backspace, the pad's B, a tap on the left third of the box) shows the previous line, whole and settled, and is spent on the first line, at choices and after the end; every other key still advances. Esc stays the pause and nothing skips a conversation (D196). Only Esc (with the system Back and the touch pause button) currently pauses dialogue. Freeze typing and simulation, render the exact
 conversation under the pause effect, and resume the same line/choice with holds suppressed.
 Restart/Exit must discard the conversation through the existing lifecycle cleanup.
 For post-boss scenes require the finished death animation AND automatic exit, never just

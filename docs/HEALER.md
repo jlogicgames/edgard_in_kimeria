@@ -64,7 +64,20 @@ key repeats are ignored. Opening choices never confirms a choice with the same e
 At choices, arrows/WASD or controller stick/D-pad move the selection. Enter/Space or the
 active gameplay action keys confirm; controller A and gameplay action buttons confirm.
 Navigation takes priority over confirmation, including the mirrored D-pad mappings.
-Touch/mouse selects a choice directly. Only Esc opens pause during the dialogue;
+Back takes priority over confirmation: the pad's B, which is also an action button, never chooses at a choice (D196).
+Touch/mouse selects a choice directly. **Back** (#797, D196) shows the previous line of the same
+conversation: Backspace, the controller's B, or a tap on the left third of the text box (and of the hint row under it).
+Every other key, button and tap keeps advancing exactly as above, the arrows and WASD included.
+The line returned to is whole at once (no typing again, the thread not tied again, no hand-over flight replayed;
+a line already read is not typed again when going forward either). A Back press never also advances. It is spent without
+effect on the first line, while the screen opens, at the choices (it never chooses) and once the conversation is finished.
+The `< Back` hint (`HEALER_HINT_BACK`) shows on the left of the `Next >` row from the second line. All three inputs
+feed `HealerDialogue.back()`; the press that opens the dialogue and the one that returns from the pause answer nothing (D164).
+**Esc stays the pause key and nothing skips a conversation** (#798, D196): the opening book skips on Esc because it is
+a story page, while a conversation is read line by line (one or two lines per tale since D188) and holds choices and hand-overs
+that a skip would have to step over. Esc, the system Back and the touch pause button open the pause menu in a tale,
+at a choice and after a Resume alike (`KimeriaGameHealerInputTest`); the controller's Start opens no pause here and advances like every
+controller button. Only these open pause during the dialogue;
 Resume returns to the same line/choice with held inputs suppressed. Pausing freezes typing.
 Leaving the window does not pause the dialogue, which already waits for a press; the first frame back answers nothing (D164).
 The pause glitch processes the frozen dialogue (portraits, current text and choices); the
