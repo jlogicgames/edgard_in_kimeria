@@ -313,7 +313,7 @@ class SavedProgressTest {
         assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "bits past the six pages are dropped");
     }
 
-    /** D204: the side-trip mark is one key, "level:side", valid only for the saved next level; no other value is read as a side room. */
+    /** D205: the side-trip mark is one key, "level:side", valid only for the saved next level; no other value is read as a side room. */
     @Test
     void theSideTripMarkIsReadOnlyForTheSavedNextLevelAndEveryOtherValueIsNone() {
         Preferences prefs = preferences();
@@ -334,7 +334,7 @@ class SavedProgressTest {
         assertEquals("", progress.sideTrip(), "a value of the wrong type is none");
     }
 
-    /** D204: a finished level, a New Game and an explicit clear all drop the mark, and a save from before it (no key) loads as always. */
+    /** D205: a finished level, a New Game and an explicit clear all drop the mark, and a save from before it (no key) loads as always. */
     @Test
     void theSideTripMarkIsDroppedByASaveAClearAndAnExplicitClearAndAnOldSaveHasNone() {
         Preferences prefs = preferences();

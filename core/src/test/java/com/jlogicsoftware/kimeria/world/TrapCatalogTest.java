@@ -35,7 +35,7 @@ public class TrapCatalogTest {
     static final Set<String> FAMILIES = Set.of("proximity", "position", "touch", "rhythm", "crumble");
     public static final List<String> TRAP_COLUMNS = List.of("Type", "Family", "Visibility", "At-rest cue", "Warning", "Taught in", "Decision");
     /**
-     * Catalogue types placed in a map's {@code Rooms} layer, not spawned by {@code Level} (D204): the stale-row test cannot ask the spawn switch for them, so
+     * Catalogue types placed in a map's {@code Rooms} layer, not spawned by {@code Level} (D205): the stale-row test cannot ask the spawn switch for them, so
      * {@link #roomsLayerProblems} asks the shipped maps instead.
      */
     static final Set<String> ROOMS_LAYER_TYPES = Set.of("DecoyPortal");
@@ -203,7 +203,7 @@ public class TrapCatalogTest {
     }
 
     /**
-     * D204: a shipped map that places a Rooms-layer catalogue type (the decoy portal) needs its row, and a row needs a map that places it. {@code placed} is the set of
+     * D205: a shipped map that places a Rooms-layer catalogue type (the decoy portal) needs its row, and a row needs a map that places it. {@code placed} is the set of
      * Rooms-layer catalogue types the shipped maps place.
      */
     static List<String> roomsLayerProblems(Set<String> placed, String trapsDoc) {
@@ -211,7 +211,7 @@ public class TrapCatalogTest {
         List<String> out = new ArrayList<>();
         for (String type : ROOMS_LAYER_TYPES) {
             if (placed.contains(type) && !traps.containsKey(type))
-                out.add(type + ": a shipped map places it, but docs/TRAPS.md has no catalogue row (write the row with the first room that ships it, D204)");
+                out.add(type + ": a shipped map places it, but docs/TRAPS.md has no catalogue row (write the row with the first room that ships it, D205)");
             if (!placed.contains(type) && traps.containsKey(type))
                 out.add(type + ": catalogue row, but no shipped map places this type (stale row)");
         }
@@ -233,12 +233,12 @@ public class TrapCatalogTest {
     @Test
     void aShippedDecoyPortalHasACatalogueRowAndARowHasAShippedDecoyPortal() throws IOException {
         List<String> problems = roomsLayerProblems(placedRoomsLayerTypes(), read(TRAPS));
-        assertTrue(problems.isEmpty(), "docs/TRAPS.md and the shipped maps disagree (D204):\n  " + String.join("\n  ", problems));
+        assertTrue(problems.isEmpty(), "docs/TRAPS.md and the shipped maps disagree (D205):\n  " + String.join("\n  ", problems));
     }
 
     @Test
     void aMapThatPlacesADecoyWithNoRowFailsAndTheRowAloneIsStale() {
-        String decoyRow = "| `DecoyPortal` | position | VISIBLE | none needed | none | pending #855 | D204 |\n";
+        String decoyRow = "| `DecoyPortal` | position | VISIBLE | none needed | none | pending #855 | D205 |\n";
         String headings = HEADINGS + "\n### Decoy portal (`DecoyPortal`)\n";
         assertTrue(roomsLayerProblems(Set.of("DecoyPortal"), doc(ROOT_OK + TUFT_OK, PLAYER)).stream().anyMatch(p -> p.contains("DecoyPortal") && p.contains("no catalogue row")));
         assertEquals(List.of(), roomsLayerProblems(Set.of("DecoyPortal"), doc(ROOT_OK + TUFT_OK + decoyRow, PLAYER, headings)));

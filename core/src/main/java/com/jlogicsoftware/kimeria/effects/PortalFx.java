@@ -10,7 +10,7 @@ import com.badlogic.gdx.math.RandomXS128;
  * rebuilt on {@link KimeriaParticleSystem#KIND_ORBIT} with this game's own numbers: no code of theirs is used, and the per-pixel
  * dark well of the original is not drawn, so the rift is light only and never darkens what is behind it.
  *
- * <p>The <b>decoy</b> (D204, #854) is the same violet portal with a red halo drawn all the time round it: a ring of soft crimson light just
+ * <p>The <b>decoy</b> (D205, #854) is the same violet portal with a red halo drawn all the time round it: a ring of soft crimson light just
  * outside the rim that breathes, and crimson sparks drifting round it the other way, each in its own fixed pool ({@link #halo()},
  * {@link #sparks()}). The author asked for it stronger than the first prototype and approved the frame of 2026-12-05.
  *
@@ -34,7 +34,7 @@ public final class PortalFx {
     private static final float[] VIOLET = {.282f, .110f, .533f, .420f, .173f, .753f, .604f, .282f, .925f, .776f, .518f, 1f, .925f, .784f, 1f};
     /** The level-end ramp (#605): deep amber, leaning orange and redder than the honey fungus and the gold of fire, ending near white; same steps as {@link #VIOLET}. */
     private static final float[] AMBER = {.478f, .227f, .063f, .722f, .380f, .110f, .910f, .537f, .180f, 1f, .761f, .467f, 1f, .941f, .839f};
-    /** The decoy's halo ramp (D204): crimson, the danger family's colour (D76), {@code 6b0f1f b3192a f23338 ff6b61 ffc7b3}, same five steps; neither violet nor the level end's amber. */
+    /** The decoy's halo ramp (D205): crimson, the danger family's colour (D76), {@code 6b0f1f b3192a f23338 ff6b61 ffc7b3}, same five steps; neither violet nor the level end's amber. */
     private static final float[] CRIMSON = {.42f, .06f, .12f, .70f, .10f, .16f, .95f, .20f, .22f, 1f, .42f, .38f, 1f, .78f, .70f};
     private static final int MID = 1, BRIGHT = 2, PALE = 3, WHITE = 4, STRIDE = 3, GREEN = 1, BLUE = 2;
 
@@ -82,7 +82,7 @@ public final class PortalFx {
     public KimeriaParticleSystem halo() { return halo; }
     /** The red halo's sparks, for tests and the preview: empty unless {@link #decoy()}. */
     public KimeriaParticleSystem sparks() { return sparks; }
-    /** True when the portal is a decoy (D204): the violet portal with the red halo. */
+    /** True when the portal is a decoy (D205): the violet portal with the red halo. */
     public boolean decoy() { return decoy; }
     public boolean placed() { return placed; }
     /** True when the portal marks the end of the level (amber) and not a room exit (violet). */
@@ -98,7 +98,7 @@ public final class PortalFx {
     /** Puts the portal on the exit rectangle (x, y its top left, w by h) and drops what the last room left. */
     public void place(float x, float y, float w, float h) { place(x, y, w, h, false, false); }
 
-    /** Puts the decoy portal (D204): the violet portal of {@link #place} with the red halo round it, drawn from its first frame; cosmetic. */
+    /** Puts the decoy portal (D205): the violet portal of {@link #place} with the red halo round it, drawn from its first frame; cosmetic. */
     public void placeDecoy(float x, float y, float w, float h) { place(x, y, w, h, false, true); }
 
     /** Puts the amber portal that marks where the level ends (#605): the same door as a room exit with another colour; cosmetic. */

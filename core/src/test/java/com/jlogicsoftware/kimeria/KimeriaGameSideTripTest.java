@@ -15,7 +15,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * D204 (#854): how the game keeps the side trip in the level save. The mark is written when the hero goes into a side room, dropped when he comes out, read by Continue,
+ * D205 (#854): how the game keeps the side trip in the level save. The mark is written when the hero goes into a side room, dropped when he comes out, read by Continue,
  * and dropped by Restart Level. (A shipped map has no side room yet, so what a Continue does to the level itself is {@code DecoyTripTest}'s, on the fixture.)
  */
 class KimeriaGameSideTripTest {

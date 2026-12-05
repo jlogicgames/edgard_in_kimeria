@@ -18,7 +18,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * D204 (#854): the decoy portal leads to a one-screen side room and back. The fixture map {@code decoy-test}: a long room with a decoy on a ledge above its floor route,
+ * D205 (#854): the decoy portal leads to a one-screen side room and back. The fixture map {@code decoy-test}: a long room with a decoy on a ledge above its floor route,
  * a room after it, and the side room below with its own portal. The long room holds a torch and a Mushroom; the side room a Bat and a fireball refill.
  */
 class DecoyTripTest {
@@ -239,7 +239,7 @@ class DecoyTripTest {
         level.startAtDecoy("side", fresh());
         level.resetCurrentRoom(fresh());
         assertEquals("long", level.currentRoomName());
-        assertEquals(64, level.player.position.x, 0.01f, "the normal RoomStart (D204)");
+        assertEquals(64, level.player.position.x, 0.01f, "the normal RoomStart (D205)");
         assertEquals(272, level.player.position.y, 0.01f);
         assertNotEquals(level.roomLayout.decoyIn(0).start().x, level.player.position.x);
     }

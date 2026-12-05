@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 MAPS = ROOT / 'assets' / 'tiles'
 MECHANISMS = ('Actionable', 'Escalator', 'Ladder')
-# A room marker: a long room or, with the decoy portal (D204, #854), a side room; both own the objects inside them.
+# A room marker: a long room or, with the decoy portal (D205, #854), a side room; both own the objects inside them.
 ROOM_KINDS = ('Room', 'SideRoom')
 BOSS_LIFT_RISE = 32.0  # BossLift.RISE_PX: how far the forest boss lifts its platforms (#699, D174)
 ACTIONABLE_KINDS = ('Torch', 'Wall')
@@ -1807,7 +1807,7 @@ def check_passages(path):
     return errors
 
 
-# The decoy portal (D204, #854): mirrors RoomLayout (the markers and their names) and adds what only a map can show. The hero stands at DecoyStart on return
+# The decoy portal (D205, #854): mirrors RoomLayout (the markers and their names) and adds what only a map can show. The hero stands at DecoyStart on return
 # and on Continue, so his body there is clear of the decoy by DECOY_START_CLEAR (or the decoy would send him back at once), and no lethal object stands within
 # DECOY_LETHAL_CLEAR of him; the side room is one screen (the camera's 640 px, so the whole room, its portal back included, is in view from its start).
 DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_VIEW_WIDTH = 24.0, 96.0, 640.0

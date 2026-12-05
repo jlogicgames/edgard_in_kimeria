@@ -39,7 +39,7 @@ public final class Settings {
      */
     public static final String KEY_PAGES_READ = "pages-read";
     /**
-     * The one point inside a level a save knows (D204, #854): the hero is in the side room of a decoy portal. {@code "<level index>:<side room name>"}, written when he goes
+     * The one point inside a level a save knows (D205, #854): the hero is in the side room of a decoy portal. {@code "<level index>:<side room name>"}, written when he goes
      * in, removed when he comes back, when a level is completed, by a New Game and by Restart Level. Absent (every older save) means no side trip; Continue lands beside the
      * decoy in the long room only when the level index equals the saved next level and the map still has that side room.
      */

@@ -1512,7 +1512,7 @@ class LegHoldLinksTest(unittest.TestCase):
 
 
 def decoy_map(rooms_extra='', spawn='', side_width=640, start='<object name="side" type="DecoyStart" x="400" y="208"><point/></object>'):
-    """A long room with a decoy on a ledge and a side room below it (D204), as core/src/test/resources/tiles/decoy-test.tmx has them."""
+    """A long room with a decoy on a ledge and a side room below it (D205), as core/src/test/resources/tiles/decoy-test.tmx has them."""
     rooms = ('<objectgroup name="Rooms">'
              '<object name="long" type="Room" x="0" y="0" width="960" height="368"/>'
              '<object name="long" type="RoomStart" x="64" y="272"><point/></object>'
@@ -1529,7 +1529,7 @@ def decoy_map(rooms_extra='', spawn='', side_width=640, start='<object name="sid
 
 
 class DecoyLinksTest(unittest.TestCase):
-    """D204 (#854): the decoy portal's markers, mirrored from RoomLayout, and what only a map can show."""
+    """D205 (#854): the decoy portal's markers, mirrored from RoomLayout, and what only a map can show."""
 
     def test_a_consistent_decoy_passes(self):
         self.assertEqual([], check(decoy_map()))

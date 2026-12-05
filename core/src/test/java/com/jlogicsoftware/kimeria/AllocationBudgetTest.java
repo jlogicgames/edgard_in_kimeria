@@ -253,9 +253,9 @@ class AllocationBudgetTest {
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-11-22, #553, D123; 3.2 to 3.5 while each change still created its own {@code RippleEffect}, which {@code RoomRippleFx} now reuses): the ripple of a room change, a leave and an enter every 60 frames, its rings, motes and screen ripple, update and render every frame. */
     static final double ROOM_CHANGE_CEILING = 8;
     private static final int PORTAL_ROOM = 6;
-    /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-05, #854, D204; the same 8 B ceiling as the portal): the decoy portal's red halo (up to 96 dots) and sparks (up to 96), update and render every frame, in the decoy fixture's long room. */
+    /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-05, #854, D205; the same 8 B ceiling as the portal): the decoy portal's red halo (up to 96 dots) and sparks (up to 96), update and render every frame, in the decoy fixture's long room. */
     static final double DECOY_PORTAL_CEILING = 8;
-    /** Measured 0.6, 0.5 and 0.6 B/frame in 3 runs (2026-12-05, #854, D204; the room change's 0.5 is the baseline, the same 8 B ceiling): the side trip's per-frame cost, a red leave at the decoy every 60 frames with the red entry ripple 30 frames later, the whole room and both portals drawn each frame; the room switch itself is a load-time event, not measured. */
+    /** Measured 0.6, 0.5 and 0.6 B/frame in 3 runs (2026-12-05, #854, D205; the room change's 0.5 is the baseline, the same 8 B ceiling): the side trip's per-frame cost, a red leave at the decoy every 60 frames with the red entry ripple 30 frames later, the whole room and both portals drawn each frame; the room switch itself is a load-time event, not measured. */
     static final double SIDE_TRIP_CEILING = 8;
 
     /** Measured 0.0 B/frame in 3 runs (#303: the projection copy is a held {@code Matrix4}; before: 96.0 from {@code getProjectionMatrix().cpy()}, step 4: 160.0 with two {@code Color} copies). */
@@ -1970,7 +1970,7 @@ class AllocationBudgetTest {
         assertWithinBudget("forest-1 bramble room with its portal", PORTAL_CEILING, bytes);
     }
 
-    /** The decoy portal (D204, #854): its halo and sparks spawn, update and draw every frame, placed on the fixture map's own decoy by the real {@code Level}; the real exit's portal beside it is violet and has none. */
+    /** The decoy portal (D205, #854): its halo and sparks spawn, update and draw every frame, placed on the fixture map's own decoy by the real {@code Level}; the real exit's portal beside it is violet and has none. */
     @Test void decoyPortalHaloThroughTheRealLevel() {
         Level level = harness.roomOf("decoy-test", 0);
         Rectangle view = new Rectangle(level.currentRoomBounds());
@@ -1985,7 +1985,7 @@ class AllocationBudgetTest {
         assertWithinBudget("decoy fixture room with its red halo", DECOY_PORTAL_CEILING, bytes);
     }
 
-    /** The side trip (D204, #854) through the real {@code Level}: every 60 frames the hero leaves through the decoy (the red ripple and its sound call), 30 frames later the red entry ripple plays; the halo and the room are drawn each frame. */
+    /** The side trip (D205, #854) through the real {@code Level}: every 60 frames the hero leaves through the decoy (the red ripple and its sound call), 30 frames later the red entry ripple plays; the halo and the room are drawn each frame. */
     @Test void sideTripEffectsThroughTheRealLevel() {
         Level level = harness.roomOf("decoy-test", 0);
         Rectangle view = new Rectangle(level.currentRoomBounds());

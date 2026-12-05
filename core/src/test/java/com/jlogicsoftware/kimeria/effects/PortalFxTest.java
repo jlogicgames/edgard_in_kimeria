@@ -79,7 +79,7 @@ class PortalFxTest {
         assertTrue(!p.levelEnd());
     }
 
-    /** D204 (#854): only a decoy has the red halo; its pools peak under the headroom at every frame rate, stay round the oval, and are red. */
+    /** D205 (#854): only a decoy has the red halo; its pools peak under the headroom at every frame rate, stay round the oval, and are red. */
     @Test void onlyADecoyHasAHaloAndItsPoolsNeverFill() {
         PortalFx plain = new PortalFx();
         plain.place(500, 300, 32, 48);

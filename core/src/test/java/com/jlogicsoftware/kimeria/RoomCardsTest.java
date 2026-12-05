@@ -101,7 +101,7 @@ class RoomCardsTest {
 
     /**
      * One room in play order with the registry keys of the objects it owns, and the objects themselves (D105). {@code sideOf} is the long room whose decoy portal
-     * leads here (D204, read from the map's Rooms layer), the empty string for every room of the linear list.
+     * leads here (D205, read from the map's Rooms layer), the empty string for every room of the linear list.
      */
     record Room(String name, Set<String> keys, List<Placed> placed, String sideOf) {
         Room(String name, Set<String> keys) { this(name, keys, List.of(), ""); }
@@ -214,15 +214,15 @@ class RoomCardsTest {
             for (String field : REQUIRED) if (empty(card.get(field))) problems.add(room.name + ": field '" + field + "' is empty");
             String role = card.getOrDefault("Role", "");
             if (!ROLES.contains(role)) problems.add(room.name + ": role '" + role + "' is not one of " + new TreeSet<>(ROLES));
-            // D204: a side room is exempt from D72's novelty and cap, and from D105 below, and from nothing else; the card's `Side of` and the map agree on which rooms they are.
+            // D205: a side room is exempt from D72's novelty and cap, and from D105 below, and from nothing else; the card's `Side of` and the map agree on which rooms they are.
             String sideOf = card.getOrDefault("Side of", "");
             boolean sideCard = !empty(sideOf);
             if (sideCard != !room.sideOf.isEmpty())
-                problems.add(room.name + ": " + (sideCard ? "the card says 'Side of' " + sideOf + ", but the map has no decoy portal leading here" : "the map's decoy portal of " + room.sideOf + " leads here, but the card has no 'Side of'") + ", D204");
+                problems.add(room.name + ": " + (sideCard ? "the card says 'Side of' " + sideOf + ", but the map has no decoy portal leading here" : "the map's decoy portal of " + room.sideOf + " leads here, but the card has no 'Side of'") + ", D205");
             else if (sideCard) {
-                if (!sideOf.equals(room.sideOf)) problems.add(room.name + ": 'Side of' " + sideOf + ", but the decoy portal of " + room.sideOf + " leads here, D204");
-                if (!cards.containsKey(sideOf)) problems.add(room.name + ": 'Side of' names " + sideOf + ", which has no card, D204");
-                if ("lesson".equals(role) || "boss".equals(role)) problems.add(room.name + ": a side room is never a " + role + ", D204");
+                if (!sideOf.equals(room.sideOf)) problems.add(room.name + ": 'Side of' " + sideOf + ", but the decoy portal of " + room.sideOf + " leads here, D205");
+                if (!cards.containsKey(sideOf)) problems.add(room.name + ": 'Side of' names " + sideOf + ", which has no card, D205");
+                if ("lesson".equals(role) || "boss".equals(role)) problems.add(room.name + ": a side room is never a " + role + ", D205");
             }
             boolean anyNovelty = false;
             for (String field : NOVELTY) anyNovelty |= !empty(card.get(field));
@@ -377,7 +377,7 @@ class RoomCardsTest {
                     problems.add(name + ": a lesson outside " + TUTORIAL_LEVEL + " holds a lethal element, D105");
             }
             if ("boss".equals(role) && !boss) problems.add(name + ": role boss, but the room holds no boss, D105");
-            if (DENSITY_EXEMPT.contains(role) || !empty(card.get("Side of"))) continue; // a side room is outside D105 (D204); problems() has checked its card
+            if (DENSITY_EXEMPT.contains(role) || !empty(card.get("Side of"))) continue; // a side room is outside D105 (D205); problems() has checked its card
             boolean calm = CALM_ROLES.contains(role);
             if (calm && lethal) problems.add(name + ": role " + role + ", but the room holds a lethal element, D105");
             if (calm && calmPerLevel.merge(level, 1, Integer::sum) > 1)
@@ -991,7 +991,7 @@ class RoomCardsTest {
         assertTrue(p.contains("d: beat 'lever' has no Beat kind in the registry, D105"), "no exception, a clear message: " + p);
     }
 
-    // ---- D204: side rooms ----
+    // ---- D205: side rooms ----
 
     /** A side room of {@code k} (the lesson card above) with a card that has no novelty and no beats: it holds only known elements. */
     private static String sideCard(String sideOf, String role) {
@@ -1000,7 +1000,7 @@ class RoomCardsTest {
 
     private static final Room SIDE = new Room("s", Set.of("RedMob"), List.of(at(1, "RedMob", 300, 48)), "k");
 
-    /** D204: a side room's card may have no novelty, no beats and no pocket: the exemption is the property, never a loosened threshold. */
+    /** D205: a side room's card may have no novelty, no beats and no pocket: the exemption is the property, never a loosened threshold. */
     @Test void aSideRoomCardIsExemptFromNoveltyAndDensityAndNothingElse() {
         assertEquals(List.of(), density(sideCard("k", "challenge"), KNOWN, SIDE), "no Beats, no Beat time, no First meeting needed");
         assertEquals(List.of(), problems(DENSE_REGISTRY + KNOWN_CARD + sideCard("k", "challenge"), List.of(KNOWN, SIDE)), "and no Introduces, Develops or Combines");

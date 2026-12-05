@@ -40,7 +40,7 @@ final class RingPool {
         color = ringColor.clone();
     }
 
-    /** Changes the ring colour for the rings drawn from now on (copied, nothing allocated): the decoy's red ripple (D204). */
+    /** Changes the ring colour for the rings drawn from now on (copied, nothing allocated): the decoy's red ripple (D205). */
     void setColor(float[] ringColor) { System.arraycopy(ringColor, 0, color, 0, color.length); }
 
     /** Live rings. */

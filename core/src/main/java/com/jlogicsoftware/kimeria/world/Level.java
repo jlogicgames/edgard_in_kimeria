@@ -192,12 +192,12 @@ public class Level implements WorldObject {
     /** The portal on the current room's exit (#552) and the ripple of a room change (#553): cosmetic, owned here like the other effects. */
     private final PortalFx portal = new PortalFx();
     private final RoomRippleFx roomRipple = new RoomRippleFx();
-    /** The decoy portal of the current room (D204, #854), violet with its red halo: cosmetic, drawn at rest from the room's first frame, behind every object like {@link #portal}. */
+    /** The decoy portal of the current room (D205, #854), violet with its red halo: cosmetic, drawn at rest from the room's first frame, behind every object like {@link #portal}. */
     private final PortalFx decoyPortal = new PortalFx();
-    /** The leave in progress goes through the room's decoy and not its exit (D204). */
+    /** The leave in progress goes through the room's decoy and not its exit (D205). */
     private boolean decoyLeave;
     /**
-     * The side trip (D204): while the hero is in a side room, the long room he left, what a retry would not undo there (a snapshot taken as he went in), the pickups
+     * The side trip (D205): while the hero is in a side room, the long room he left, what a retry would not undo there (a snapshot taken as he went in), the pickups
      * and ammunition he held, kept apart from the room's own secured visit so that a death in the long room afterwards still resets it as D3 says. All of this is made at a
      * room change, never per frame.
      */
@@ -668,19 +668,19 @@ public class Level implements WorldObject {
         Rectangle exit = roomLayout.rooms.get(currentRoom).exit();
         return !victory && exit != null && player.canLeaveRoom() && exit.overlaps(player.hitboxBoundsInto(exitBodyScratch));
     }
-    /** True when the hero stands in the decoy portal of this room (D204): his body box in its rectangle, the same test as {@link #atRoomExit}. */
+    /** True when the hero stands in the decoy portal of this room (D205): his body box in its rectangle, the same test as {@link #atRoomExit}. */
     public boolean atDecoy() {
         RoomLayout.Decoy decoy = roomLayout.decoyIn(currentRoom);
         return decoy != null && !victory && player.canLeaveRoom() && decoy.rect().overlaps(player.hitboxBoundsInto(exitBodyScratch));
     }
 
-    /** The hero is at a door of this room: its exit, or its decoy (D204). */
+    /** The hero is at a door of this room: its exit, or its decoy (D205). */
     public boolean atDoor() { return atRoomExit() || atDecoy(); }
 
-    /** True while the hero is in a side room (D204). */
+    /** True while the hero is in a side room (D205). */
     public boolean inSideRoom() { return roomLayout.isSide(currentRoom); }
 
-    /** True when the room change that {@link #beginLeaving} started goes into a side room (D204). */
+    /** True when the room change that {@link #beginLeaving} started goes into a side room (D205). */
     public boolean decoyLeaving() { return decoyLeave; }
 
     /** The side room the hero is in, or the empty string. */
@@ -726,7 +726,7 @@ public class Level implements WorldObject {
     }
 
     /**
-     * The hero goes into the decoy (D204): the long room is snapshotted as he leaves it (levers and what they drive, dead monsters, traps, what he carried), his
+     * The hero goes into the decoy (D205): the long room is snapshotted as he leaves it (levers and what they drive, dead monsters, traps, what he carried), his
      * provisional pickups and ammunition are set aside, and the side room is built fresh, as on any first entry. The room's own visit is not touched, so a death in the long room
      * later still resets it. {@code KimeriaGame} keeps the coins and writes the side-trip mark of the level save.
      */
@@ -746,7 +746,7 @@ public class Level implements WorldObject {
     }
 
     /**
-     * The hero comes back through the side room's own portal (D204): what he picked up there is secured, the long room is rebuilt as he left it, with what he
+     * The hero comes back through the side room's own portal (D205): what he picked up there is secured, the long room is rebuilt as he left it, with what he
      * carried into the side room back and his ammunition kept as it stands (a charge won in the side room is his), and he stands beside the decoy.
      */
     private void returnFromSideRoom(Player nextPlayer) {
@@ -772,7 +772,7 @@ public class Level implements WorldObject {
     }
 
     /**
-     * Continue inside a side room (D204): the level opens in the long room that holds the decoy of {@code side}, the hero beside the decoy, the room as authored.
+     * Continue inside a side room (D205): the level opens in the long room that holds the decoy of {@code side}, the hero beside the decoy, the room as authored.
      * The room is the current room, so a death there is D3's and he restarts at its normal start. False (nothing changed) when the map has no such decoy.
      */
     public boolean startAtDecoy(String side, Player nextPlayer) {
@@ -1019,7 +1019,7 @@ public class Level implements WorldObject {
         this.parallax = new ParallaxRenderer(map);
 
         roomLayout = new RoomLayout(map);
-        for (RoomLayout.Decoy decoy : roomLayout.decoys) validateDecoy(decoy); // D204: every decoy, at load.
+        for (RoomLayout.Decoy decoy : roomLayout.decoys) validateDecoy(decoy); // D205: every decoy, at load.
         // Fail early on ambiguous ownership and cross-room trigger links.
         for (TiledObject o : map.layer("SpawnPoints")) {
             if ("Deadline".equals(o.type)) {
@@ -1109,7 +1109,7 @@ public class Level implements WorldObject {
     }
 
     public boolean healerAhead() {
-        if (decoyLeave || inSideRoom()) return false; // a side trip never goes to the next room, so no healer waits at it (D204)
+        if (decoyLeave || inSideRoom()) return false; // a side trip never goes to the next room, so no healer waits at it (D205)
         return map.propBool("healerBeforeBoss", false) && !fightCommitted && map.layer("SpawnPoints").stream()
             .anyMatch(o -> "Boss".equals(o.type) && roomLayout.owner(o) == currentRoom + 1);
     }
@@ -1484,7 +1484,7 @@ public class Level implements WorldObject {
     }
 
     /** D89: the bramble's root is against a solid face over its band, and the tip end has floor and room to stand beyond it. */
-    /** The hero at the decoy's start is the hero's start body in its 48 px box; it must stand clear of the decoy or it would send him back at once (D204). */
+    /** The hero at the decoy's start is the hero's start body in its 48 px box; it must stand clear of the decoy or it would send him back at once (D205). */
     private static final float DECOY_START_CLEAR = 24;
 
     private void validateDecoy(RoomLayout.Decoy decoy) {
@@ -2511,7 +2511,7 @@ public class Level implements WorldObject {
         for (int i = 0; i < vines.size(); i++) vines.get(i).render(batch);
         fairy.renderBehind(batch); // the target glows: light behind the objects, the objects stay crisp (D82)
         portal.render(batch); // behind every object and the hero: it marks the exit and never covers anything (#552)
-        decoyPortal.render(batch); // the decoy (D204): the same, with its red halo
+        decoyPortal.render(batch); // the decoy (D205): the same, with its red halo
         for (int i = 0; i < staticPlatforms.size(); i++) staticPlatforms.get(i).render(batch);
         for (int i = 0; i < escalators.size(); i++) escalators.get(i).render(batch);
         for (int i = 0; i < fallingPlatforms.size(); i++) fallingPlatforms.get(i).render(batch);

@@ -7149,7 +7149,7 @@ points above are met where the text does not say, and what was added:
   (the boss colour row), [GAME_DESIGN.md](GAME_DESIGN.md), `THIRD_PARTY_NOTICES.md`.
 
 
-## D204. The decoy portal and the side trip ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854), [#853](https://github.com/jlogicgames/edgard_in_kimeria/issues/853), 2026-12-05, amends D71, D72, D105, D123)
+## D205. The decoy portal and the side trip ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854), [#853](https://github.com/jlogicgames/edgard_in_kimeria/issues/853), 2026-12-05, amends D71, D72, D105, D123)
 
 - **Status:** decided in outline by the author on 2026-12-05 (the umbrella #853 and #854); the card and the halo were approved by the author on 2026-12-05 after the author asked for a stronger halo, the red-ring entry ripple with its own darker sound, the mid-level save key and the `Rooms`-layer marker. The mechanism is built by #854 (measured below); the two rooms that use it are [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855)
   and [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856).

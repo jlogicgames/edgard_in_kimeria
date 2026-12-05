@@ -37,7 +37,7 @@ public final class RoomRippleFx {
     private static final float MOTE_SIZE = 2, MOTE_REACH = 24, LEAVE_LIFE_MIN = .22f, LEAVE_LIFE_MAX = .36f, ENTER_LIFE_MIN = .3f, ENTER_LIFE_MAX = .5f;
     private static final float LEAVE_FROM = 1.6f, ENTER_TO = 1.4f, SWEEP = .3f;
     private static final float[] MOTE_COLOR = {.776f, .518f, 1f, .925f, .784f, 1f, 1f, 1f, 1f};
-    /** The decoy's red ripple (D204): the ring intensity of the halo's crimson, and its motes (bright, pale, near white of the crimson ramp). */
+    /** The decoy's red ripple (D205): the ring intensity of the halo's crimson, and its motes (bright, pale, near white of the crimson ramp). */
     private static final float[] RED_RING_COLOR = {3.23f, .72f, .80f}, RED_MOTE_COLOR = {.95f, .20f, .22f, 1f, .42f, .38f, 1f, .78f, .70f};
     private static final int STRIDE = 3, GREEN = 1, BLUE = 2, COLOURS = 3;
 
@@ -52,11 +52,11 @@ public final class RoomRippleFx {
     /** An entering ripple was asked for and the hero is not drawn yet: where, how long ago, and whether the ripple has started. */
     private float arriveX, arriveY, arriveClock;
     private boolean arriving, started;
-    /** The decoy's red look for the ripple being played or asked for (D204): rings and motes in the halo's crimson. */
+    /** The decoy's red look for the ripple being played or asked for (D205): rings and motes in the halo's crimson. */
     private boolean red, arriveRed;
 
     public KimeriaParticleSystem motes() { return motes; }
-    /** True when the ripple last begun is the decoy's red one (D204). */
+    /** True when the ripple last begun is the decoy's red one (D205). */
     public boolean red() { return red; }
     public int ringCount() { return rings.count(); }
 
@@ -69,7 +69,7 @@ public final class RoomRippleFx {
     /** The hero vanishes at ({@code px}, {@code py}), his centre: rings spread and motes are pulled in. */
     public void leave(float px, float py) { leave(px, py, false); }
 
-    /** As {@link #leave(float, float)}; {@code red} gives it the decoy's crimson rings and motes (D204). */
+    /** As {@link #leave(float, float)}; {@code red} gives it the decoy's crimson rings and motes (D205). */
     public void leave(float px, float py, boolean red) {
         arriving = false;
         begin(px, py, true, red);
@@ -78,7 +78,7 @@ public final class RoomRippleFx {
     /** The hero appears at ({@code px}, {@code py}) in the new room: after {@link #ENTER_DELAY_SECONDS} rings spread and motes fly out. */
     public void enter(float px, float py) { enter(px, py, false); }
 
-    /** As {@link #enter(float, float)}; {@code red} gives it the decoy's crimson (D204): the arrival in a side room. */
+    /** As {@link #enter(float, float)}; {@code red} gives it the decoy's crimson (D205): the arrival in a side room. */
     public void enter(float px, float py, boolean red) {
         arriveRed = red;
         arriveX = px; arriveY = py;

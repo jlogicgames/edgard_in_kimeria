@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map width="100" height="46" tilewidth="16" tileheight="16">
- <!-- BAD FIXTURE (a DecoyPortal names no side room): the same map with one fault. Test fixture for the decoy portal (D204, #854): a long room "long" with a decoy on a one-way ledge above the floor route (the real exit is at its far end),
+ <!-- BAD FIXTURE (a DecoyPortal names no side room): the same map with one fault. Test fixture for the decoy portal (D205, #854): a long room "long" with a decoy on a one-way ledge above the floor route (the real exit is at its far end),
       a last room "after", and the one-screen side room "side" below them with its own portal back. The long room holds a lever and a torch (state that a side trip
       keeps), a Mushroom (a provisional pickup); the side room a Bat and a fireball refill (pickups the return secures). -->
  <objectgroup name="Rooms">

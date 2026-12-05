@@ -74,7 +74,7 @@ public final class HeadlessLevelHarness {
     public int fanfares;
     /** The names looping now: added by {@code GameContext.loopSound}, taken out by {@code stopSound}. */
     public final Set<String> loops = new HashSet<>();
-    /** Every call of {@code GameContext.sideTripChanged} (D204), in order: the side room's name going in, the empty string coming out. */
+    /** Every call of {@code GameContext.sideTripChanged} (D205), in order: the side room's name going in, the empty string coming out. */
     public final java.util.List<String> sideTrips = new java.util.ArrayList<>();
     /** The last camera position the game was given, by {@code moveCameraTo} or {@code panCameraTo}. */
     public final Vector2 camera = new Vector2();

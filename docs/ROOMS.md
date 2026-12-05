@@ -58,7 +58,7 @@ a boss it is centred on the final `Checkpoint`, so moving that object moves the 
 rectangle, so a `Checkpoint` at the room's top edge loses the top of the oval (forest-1's does, accepted by the author). A boss level has no `Checkpoint`: its amber
 portal opens after the kill at the right end of the boss room, on the floor.
 
-A decoy portal and its side room ([D204](DECISIONS.md#d204-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), card in [TRAPS.md](TRAPS.md#decoy-portal-decoyportal))
+A decoy portal and its side room ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), card in [TRAPS.md](TRAPS.md#decoy-portal-decoyportal))
 are five more `Rooms`-layer markers, all named after the side room: `SideRoom` (a rectangle: the one-screen side room, 640 px wide or less, kept out of the linear order), its own
 `RoomStart` and `RoomExit`, `DecoyPortal` (a rectangle in a long room, 32×48 like a `RoomExit`: the game draws the violet portal with its red halo on it) and `DecoyStart` (a point in the same
 long room, clear of the decoy by 24 px and of every lethal object by 96 px: where the hero stands on return and when a Continue opens the level beside the decoy). A long room holds at most one

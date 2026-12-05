@@ -13,7 +13,7 @@ import java.util.Set;
  * Ordered, non-overlapping rooms. Coordinates include Tiled layer offsets.
  *
  * <p>The first {@link #linearCount} rooms are the level's straight list, each with one {@code RoomExit} but the last. After them come the one-screen
- * <b>side rooms</b> of the decoy portals (D204, #854): marked {@code SideRoom} and given a {@code RoomStart} and a {@code RoomExit} (the portal back) of
+ * <b>side rooms</b> of the decoy portals (D205, #854): marked {@code SideRoom} and given a {@code RoomStart} and a {@code RoomExit} (the portal back) of
  * the same name; they sit in {@link #rooms} so every lookup by index keeps working, but are never reached by "the next room". Each side room is
  * the target of exactly one {@code DecoyPortal}, a rectangle in a long room, and of one {@code DecoyStart}, the point beside it where the hero stands
  * on return and on Continue, both named after the side room.
@@ -26,7 +26,7 @@ public final class RoomLayout {
         public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit) { this(id, bounds, entrance, exit, 0, "", false); }
     }
     /**
-     * A decoy portal (D204): {@code rect} in room {@code longRoom} leads to {@code sideRoom} (indices into {@link #rooms}); {@code start} is where the hero
+     * A decoy portal (D205): {@code rect} in room {@code longRoom} leads to {@code sideRoom} (indices into {@link #rooms}); {@code start} is where the hero
      * stands beside it, on return and on Continue.
      */
     public record Decoy(String side, Rectangle rect, Vector2 start, int longRoom, int sideRoom) { }

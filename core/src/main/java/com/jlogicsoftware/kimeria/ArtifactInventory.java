@@ -118,7 +118,7 @@ public final class ArtifactInventory {
     private final Map<Id, Pickup> shelved = new LinkedHashMap<>();
 
     /**
-     * A side trip (D204): sets the provisional pickups aside so the side room starts with none of the long room's, and {@link #unshelve} brings them back, still
+     * A side trip (D205): sets the provisional pickups aside so the side room starts with none of the long room's, and {@link #unshelve} brings them back, still
      * provisional, when the hero returns. Nothing is secured or lost by the trip itself.
      */
     public void shelve() {
