@@ -57,7 +57,7 @@ The feedback arrived in Ukrainian and Russian; it is translated here (AGENTS.md:
 
 ## Patterns
 
-- **The dialogue screen is where this round's remarks cluster** (F2 to F4, F6): wording, how to move through it, and what its light means. The tales became much shorter after this build (D186, D188), so the tester's view of length is already outdated; the controls are unchanged by that; the glint was settled in D195.
+- **The dialogue screen is where this round's remarks cluster** (F2 to F4, F6): wording, how to move through it, and what its light means. The tales became much shorter after this build (D186, D188), so the tester's view of length is already outdated; the controls were settled in D196 (a Back action, Esc stays the pause); the glint was settled in D195.
 - **A tester's build lags the author's** (F1): the "handle" remark was answered by a change that landed the day after the build. The record notes the build date so a remark is read against the right text.
 - **The disguised trap costs readability** (F5): D128 chose a hidden look on purpose; this is the first outside report that the resting picture does not say "trap".
 

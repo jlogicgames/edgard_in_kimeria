@@ -27,7 +27,7 @@ ones fill them, `HealerDialogueTest` pins which); the first-death line ([#341](h
 the pre-boss stop the recipe checklist and the choices sit in the column between the windows. The screen
 opens in 0.3 s (the windows unfold, the box opens, a thread already tied draws in) before the first letter.
 Complete-line layout stays fixed while letters reveal. A right-aligned, translated `Next >` prompt appears
-below the box only after the line is fully revealed; it hides during typing and when choices are displayed.
+below the box only after the line is fully revealed; it hides during typing and when choices are displayed (`< Back` on its left, below).
 This applies to first and repeat meetings, brewing/payment lines, the post-victory guide scene and the
 tales and the first-death line.
 
