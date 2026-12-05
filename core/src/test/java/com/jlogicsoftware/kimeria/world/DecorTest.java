@@ -50,7 +50,7 @@ class DecorTest {
     }
 
     @Test void theBushKindLoadsAndAnUnknownOrMissingKindFailsTheLoad() {
-        assertEquals(java.util.Set.of("bush", "lookalike", "trunk", "trunk-knot", "snag", "crown-droop", "crown-broad", "crown-round",
+        assertEquals(java.util.Set.of("bush", "flowers", "lookalike", "trunk", "trunk-knot", "snag", "crown-droop", "crown-broad", "crown-round",
             "crown-droop-fine", "crown-broad-fine", "crown-round-fine"), Decor.kindNames());
         assertEquals(Decor.FRAMES, Decor.fromMap(harness.assets(), object("Bush"), "x").frameCount());
         var unknown = assertThrows(IllegalArgumentException.class, () -> Decor.fromMap(harness.assets(), object("tree"), "'Bush' [7]"));
@@ -139,7 +139,7 @@ class DecorTest {
 
     @Test void aHeroWalkingPastABushInTheRealLevelStartsItsBrush() {
         Level level = harness.roomOf("forest-0", 0);
-        Decor first = level.decor.stream().filter(Decor::brushes).min((a, b) -> Float.compare(a.getX(), b.getX())).orElseThrow(); // a bush, not a tree (#635)
+        Decor first = level.decor.stream().filter(d -> "bush".equals(d.kind())).min((a, b) -> Float.compare(a.getX(), b.getX())).orElseThrow(); // a bush, not a tree (#635) or the flowers (#833)
         level.player.position.x = first.getX() - 60;
         level.player.position.y = first.getY() + first.getHeight() - level.player.getHeight();
         int starts = 0;
@@ -164,7 +164,7 @@ class DecorTest {
             for (int room = 0; ; room++) {
                 Level level = harness.roomOf(map, room);
                 for (Decor d : level.decor) {
-                    if (!d.brushes()) continue; // the static look-alikes (#299, test below) and the tree trunks (#349, TreeClimbTest) are not bushes
+                    if (!"bush".equals(d.kind())) continue; // the flowers (#833, test below), the static look-alikes (#299) and the tree trunks (#349, TreeClimbTest) are not bushes
                     found++;
                     Rectangle rect = new Rectangle(d.getX(), d.getY(), d.getWidth(), d.getHeight());
                     String label = map + " bush at " + rect;
@@ -198,6 +198,173 @@ class DecorTest {
         assertEquals(count, level.decor.size(), "cleared and respawned, not accumulated");
         assertFalse(level.decor.get(0).playing());
         assertEquals(0, level.decor.get(0).frameIndex());
+    }
+
+    // ---- The flower decoy (#833, D201): the "flowers" kind, bright and harmless, brushes like the bush and is rare ----
+
+    /** Flowers authored per shipped map (docs/ART_DIRECTION.md, "The flower decoy"): one in each, three in the whole forest, as the honey fungi. */
+    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 1, "forest-1", 1, "forest-2", 1);
+    private static final int MAX_FLOWERS_PER_LEVEL = 2;
+    private static final float FLOWERS_LETHAL_GAP = 48f; // tools/check_tiled_links.py FLOWERS_LETHAL_GAP
+    private static final float FLOWERS_WIDTH = 24f, FLOWERS_HEIGHT = 16f, FLOOR_LINE = 320f;
+
+    private Decor flowers() { return new Decor(harness.assets(), "flowers", 100, FLOOR_LINE - FLOWERS_HEIGHT, FLOWERS_WIDTH, FLOWERS_HEIGHT, false); }
+
+    @Test void theFlowersBrushLikeTheBushButAreNotStillAndNeverMoveAtRest() {
+        Decor d = flowers();
+        assertTrue(d.brushes());
+        assertFalse(d.isStill(), "the flowers are not the static look-alike: they react to the hero");
+        assertFalse(Decor.isStillKind("flowers"));
+        assertFalse(d.behindTiles());
+        assertEquals(Decor.FRAMES, d.frameCount());
+        // Never glows or pulses at rest: with no hero near, frame 0 for as long as the game runs.
+        for (int i = 0; i < 600; i++) {
+            d.update(STEP);
+            assertFalse(d.playing());
+            assertEquals(0, d.frameIndex(), "the flowers do not animate at rest");
+        }
+        for (int i = 0; i < 60; i++) { d.notice(new Rectangle(400, 300, HeroBody.W, HeroBody.H), 100); d.update(STEP); }
+        assertFalse(d.playing(), "a hero far away starts nothing");
+        assertEquals(0, d.frameIndex());
+    }
+
+    @Test void aHeroWalkingThroughTheFlowersStartsTheBrushOnceAndItRestartsOnlyWhenFinished() {
+        Decor d = flowers();
+        d.notice(hero(110), 100);
+        assertTrue(d.playing());
+        assertEquals(1, d.frameIndex());
+        List<Integer> seen = new ArrayList<>(List.of(1));
+        int frames = 0;
+        while (d.playing() && frames < 60) {
+            d.notice(hero(110), 100);
+            d.update(STEP);
+            frames++;
+            if (d.playing() && seen.get(seen.size() - 1) != d.frameIndex()) seen.add(d.frameIndex());
+        }
+        assertEquals(List.of(1, 2, 3), seen, "brush1, brush2, settle");
+        assertEquals(Math.round(3 / Decor.FPS / STEP), frames, 1, "0.3 s in total, not stretched by the repeated notices");
+        assertEquals(0, d.frameIndex(), "back to the rest frame");
+        d.notice(hero(110), 100);
+        assertTrue(d.playing(), "still walking through it: it starts again, but only now that it has finished");
+        Decor standing = flowers();
+        standing.notice(hero(110), 0);
+        assertFalse(standing.playing(), "a standing hero does not brush it");
+    }
+
+    @Test void theFlowersLeanTheWayTheHeroIsHeading() {
+        for (boolean left : new boolean[] {false, true}) {
+            Decor d = flowers();
+            d.notice(hero(110), left ? -100 : 100);
+            com.jlogicsoftware.kimeria.testsupport.NoopBatch batch = new com.jlogicsoftware.kimeria.testsupport.NoopBatch();
+            batch.record(1);
+            d.render(batch);
+            assertEquals(left ? -FLOWERS_WIDTH : FLOWERS_WIDTH, batch.drawnWidth(0), "a strip drawn leaning right is flipped to lean left");
+            assertEquals(FLOOR_LINE, batch.drawnY(0) + batch.drawnHeight(0), 0.01f, "the clump stands on its bottom edge, the floor line (Y grows downward)");
+        }
+    }
+
+    /**
+     * Each brushing kind has its own body insets (the bush keeps exactly its measured ones: x 3..30, y 6..24 of 32x24; the flowers fill
+     * their whole 24x16 frame, so every inset is 0). Measured on the baked sheets, and pinned here by the hero's box at each edge.
+     */
+    @Test void eachBrushingKindHasItsOwnBodyInsets() throws Exception {
+        assertEquals(3f, Decor.BODY_INSET_LEFT);
+        assertEquals(2f, Decor.BODY_INSET_RIGHT);
+        assertEquals(6f, Decor.BODY_INSET_TOP);
+        assertEquals(0f, Decor.FLOWERS_INSET_LEFT);
+        assertEquals(0f, Decor.FLOWERS_INSET_RIGHT);
+        assertEquals(0f, Decor.FLOWERS_INSET_TOP);
+        // The opaque pixels of the four frames together, measured on the shipped sheets.
+        assertArrayEquals(new int[] {Decor.FRAMES, 3, 6, 30, 24}, opaqueBody(SpriteSheets.DECOR_BUSH, Decor.FRAMES), "the bush body: x 3..30, y 6..24");
+        assertArrayEquals(new int[] {Decor.FRAMES, 0, 0, (int) FLOWERS_WIDTH, (int) FLOWERS_HEIGHT}, opaqueBody(SpriteSheets.DECOR_FLOWERS, Decor.FRAMES),
+            "the flowers body fills the 24x16 frame");
+        // The flowers' box edges: touching starts nothing, one pixel into the frame does.
+        Decor d = flowers();
+        d.notice(hero(100 + FLOWERS_WIDTH), 100);
+        assertFalse(d.playing(), "touching the right edge");
+        d.notice(hero(100 - HeroBody.W), 100);
+        assertFalse(d.playing(), "touching the left edge");
+        d.notice(new Rectangle(110, FLOOR_LINE - FLOWERS_HEIGHT - HeroBody.H, HeroBody.W, HeroBody.H), 100);
+        assertFalse(d.playing(), "standing on the top edge");
+        d.notice(hero(100 + FLOWERS_WIDTH - 1), 100);
+        assertTrue(d.playing(), "one pixel into the clump from the right: the bush's inset (2) is not applied");
+        d = flowers();
+        d.notice(hero(100 - HeroBody.W + 1), -100);
+        assertTrue(d.playing(), "one pixel into the clump from the left: the bush's inset (3) is not applied");
+        d = flowers();
+        d.notice(new Rectangle(110, FLOOR_LINE - FLOWERS_HEIGHT - HeroBody.H + 1, HeroBody.W, HeroBody.H), 100);
+        assertTrue(d.playing(), "the feet one pixel into the top of the clump: the bush's inset (6) is not applied");
+    }
+
+    /** {frames, minX, minY, maxX, maxY} over the opaque pixels of every frame of a sheet (max exclusive, per-frame x). */
+    private int[] opaqueBody(SpriteSheets.Sheet sheet, int frames) throws Exception {
+        java.awt.image.BufferedImage png;
+        try (var input = getClass().getClassLoader().getResourceAsStream(sheet.path())) {
+            assertNotNull(input, sheet.path());
+            png = javax.imageio.ImageIO.read(input);
+        }
+        int w = sheet.width(), h = sheet.height(), minX = w, minY = h, maxX = 0, maxY = 0;
+        for (int f = 0; f < frames; f++) for (int x = 0; x < w; x++) for (int y = 0; y < h; y++) {
+            if ((png.getRGB(f * w + x, y) >>> 24) == 0) continue;
+            minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x + 1); maxY = Math.max(maxY, y + 1);
+        }
+        assertEquals(frames * w, png.getWidth(), sheet.path() + " is one strip of " + frames + " frames");
+        return new int[] {frames, minX, minY, maxX, maxY};
+    }
+
+    @Test void theShippedFlowersAreRareStandOnTheFloorAndComeAfterTheFirstHarmlessFungus() {
+        FLOWERS.forEach((map, expected) -> {
+            int found = 0;
+            float firstHarmlessFungusX = Float.MAX_VALUE;
+            for (int room = 0; ; room++) {
+                Level level = harness.roomOf(map, room);
+                for (var o : level.objects) if (o instanceof HoneyFungus f) firstHarmlessFungusX = Math.min(firstHarmlessFungusX, f.getX() + f.getWidth());
+                for (Decor d : level.decor) {
+                    if (!"flowers".equals(d.kind())) continue;
+                    found++;
+                    Rectangle rect = new Rectangle(d.getX(), d.getY(), d.getWidth(), d.getHeight());
+                    String label = map + " flowers at " + rect;
+                    assertEquals(FLOWERS_WIDTH, d.getWidth(), label);
+                    assertEquals(FLOWERS_HEIGHT, d.getHeight(), label);
+                    boolean onFloor = false;
+                    for (CollisionBlock block : level.collisionBlocks) {
+                        Rectangle b = new Rectangle(block.getX(), block.getY(), block.getWidth(), block.getHeight());
+                        assertFalse(block.isActive() && !block.isQuickSand() && rect.overlaps(b), label + " sinks into a solid block " + b);
+                        if (!block.isQuickSand() && rect.x < b.x + b.width && b.x < rect.x + rect.width && b.y == rect.y + rect.height) onFloor = true;
+                    }
+                    assertTrue(onFloor, label + ": y + height must equal the top of a solid block (floor line), world Y grows downward");
+                    // Doubting a flower must never cost a life: unbroken floor FLOWERS_LETHAL_GAP either side, no pit edge or floor end within a hesitant step.
+                    Rectangle bounds = level.currentRoomBounds(); // the room's wall closes the floor: a floor end at the wall is no pit
+                    float covered = Math.max(rect.x - FLOWERS_LETHAL_GAP, bounds.x);
+                    for (int pass = 0; pass < level.collisionBlocks.size(); pass++) {
+                        for (CollisionBlock block : level.collisionBlocks) {
+                            if (block.isQuickSand() || Math.abs(block.getY() - (rect.y + rect.height)) > 0.5f) continue;
+                            if (block.getX() <= covered + 0.5f) covered = Math.max(covered, block.getX() + block.getWidth());
+                        }
+                    }
+                    assertTrue(covered >= Math.min(rect.x + rect.width + FLOWERS_LETHAL_GAP, bounds.x + bounds.width), label + ": solid floor must run " + FLOWERS_LETHAL_GAP + " px either side of the flowers (floor covered to x " + covered + ")");
+                    assertTrue(level.currentRoomBounds().contains(rect), label + " must lie inside its room");
+                    for (var o : level.objects) {
+                        if (o instanceof FungusTrap f) assertFalse(rect.overlaps(f.triggerZone()), label + " lies on the zone of " + f.getClass().getSimpleName());
+                    }
+                    if (map.equals("forest-0")) {
+                        assertTrue(d.getX() >= firstHarmlessFungusX, label + " lies to the right of the first harmless honey fungus (x " + firstHarmlessFungusX + ")");
+                    }
+                }
+                if (!level.hasNextRoom()) break;
+            }
+            assertEquals(expected, found, map + ": flowers authored");
+            assertTrue(found <= MAX_FLOWERS_PER_LEVEL, map + ": at most two per map");
+        });
+        assertEquals(3, FLOWERS.values().stream().mapToInt(Integer::intValue).sum(), "three in the whole forest, as the honey fungi");
+    }
+
+    /** The first harmless honey fungus of forest-0 is `forest-0-lever`'s (x 150); the flowers stand in a later room of the same map. */
+    @Test void forestZeroMeetsTheHarmlessFungusBeforeTheFlowers() {
+        Level first = harness.roomOf("forest-0", 0);
+        float fungus = first.objects.stream().filter(o -> o instanceof HoneyFungus).map(o -> ((HoneyFungus) o).getX()).min(Float::compare).orElseThrow();
+        assertEquals(150f, fungus, "the first harmless honey fungus of the forest, in forest-0-lever");
+        assertTrue(first.decor.stream().noneMatch(d -> "flowers".equals(d.kind())), "no flowers in the room that holds the first fungus");
     }
 
     // ---- Static look-alike mushrooms (#299): the "lookalike" kind, a pale cap-and-stem tuft that never reacts ----

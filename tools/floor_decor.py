@@ -9,7 +9,7 @@ distance from everything the player must read:
 - CLEAR px from any gameplay object near that floor, or anywhere over it when the object falls from above;
 - FAMILY_CLEAR px from the traps a piece could be taken for: mushrooms from the fungi and the healer's mushroom, sticks from
   the root traps;
-- not over a trunk or a bush (they are drawn in front and would cut it);
+- not over a trunk, a bush or the flowers (they are drawn in front and would cut it);
 - one empty column from every bare tree of the play layer (TREE_TILES), so no mushroom or stick leans on a tree's foot.
 It copies tile ids only; tools/parallax_game.py writes the layer into the maps.
 """
@@ -33,7 +33,7 @@ ROOTS = frozenset(('ThornRoot', 'LanceRoot', 'ExplosiveRoot', 'ExplosiveStump', 
 FUNGUS_GIDS = frozenset((127, 128, 129))   # the honey fungus drawn by play-layer tiles
 TREE_TILES = frozenset((91, 92, 95, 96, 110, 111, 112, 113, 115, 116, 117, 131, 132, 133, 135, 136))   # gids of the bare tile trees (D177 scenery, ART_DIRECTION)
 TREE_HEIGHT = 3       # rows a bare tree stands tall
-STANDING_DECOR = frozenset(('trunk', 'trunk-knot', 'snag', 'bush', 'lookalike'))
+STANDING_DECOR = frozenset(('trunk', 'trunk-knot', 'snag', 'bush', 'flowers', 'lookalike'))  # flowers: the #833 decoy stands like a bush
 
 
 def family(piece):

@@ -10,6 +10,7 @@ BBOX_BOTTOM = 3  # (left, top, right, bottom)
 HONEY_FUNGUS_FRAMES = 6
 MAX_SILHOUETTE_DIFFERENCE_PX = 12
 VINE_SIZE = (8, 40)
+FLOWERS_SIZE = (24, 16)  # decor-flowers (#833): the honey fungus's 24x16 footprint, four frames
 LOOKALIKE_SIZE = (24, 16)  # decor-lookalike: the same 24x16 tuft footprint as the active pair
 DULL_SPREAD = 0x30  # largest channel spread (max - min) of a look-alike colour: pale grey-lilac or bone, never saturated
 VINE_STEM_COLUMNS = (3, 4)  # the olive stem of decor-vine.grid, under the ceiling
@@ -87,6 +88,20 @@ class ForestTrapSpritesTest(unittest.TestCase):
         for index in range(len(frames)):
             cell = master.crop((index * size[0], 0, (index + 1) * size[0], size[1]))
             self.assertEqual(size[1], cell.getchannel('A').getbbox()[BBOX_BOTTOM], 'the bush must rest on its bottom row')
+            self.assertTrue(set(cell.getchannel('A').tobytes()) <= {0, OPAQUE_ALPHA})
+
+    def test_the_decor_flowers_match_their_layout_and_shipped_export(self):
+        size, frames = DECOR_SHEETS['flowers']
+        self.assertEqual((FLOWERS_SIZE, ('idle', 'brush1', 'brush2', 'settle')), (size, frames))
+        master, colors = traps.sheet_image('decor:flowers')
+        self.assertEqual((size[0] * len(frames), size[1]), master.size)
+        self.assertEqual(WORLD_IMAGES['decor-flowers'], master.size)
+        self.assertLessEqual(colors, WORLD_PALETTE_SIZE - 1)
+        shipped = Image.open(traps.ROOT / 'assets/images/objects/decor-flowers.png')
+        self.assertEqual(master.tobytes(), shipped.convert('RGBA').tobytes(), 'run tools/forest_trap_sprites.py decor:flowers')
+        for index in range(len(frames)):
+            cell = master.crop((index * size[0], 0, (index + 1) * size[0], size[1]))
+            self.assertEqual(size[1], cell.getchannel('A').getbbox()[BBOX_BOTTOM], 'the flowers must rest on their bottom row')
             self.assertTrue(set(cell.getchannel('A').tobytes()) <= {0, OPAQUE_ALPHA})
 
     def test_the_decor_vine_matches_its_layout_hangs_from_the_top_and_keeps_to_the_palette(self):

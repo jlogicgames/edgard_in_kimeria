@@ -193,6 +193,9 @@ TOP_LIFT = {'Escalator': java_int(ESCALATOR_JAVA, 'SURFACE_ROW')}
 # FallingTrapLayout.floorCameraTop).
 SPRITES = {
     'Decor:bush': ('decor', 'objects/decor-bush.png', (0, 0, 32, 24), 4, 'floor', FULL),  # brush frames are seen too (D64)
+    # #833 (D201): the flower decoy is a deliberate look-alike of an active mushroom (bright, honey and bone), so it is measured in the
+    # active tier on purpose (outline >= ACTIVE_OUTLINE_MIN), not the decor tier a bush is in; all four frames, as the brush shows them.
+    'Decor:flowers': ('active', 'objects/decor-flowers.png', (0, 0, 24, 16), 4, 'floor', FULL),
     'Decor:lookalike': ('decor', 'objects/decor-lookalike.png', (0, 0, 24, 16), 1, 'floor', FULL),
     'HangingVine': ('decor', 'objects/decor-vine.png', (0, 0, 8, 40), 1, 'top', FULL),
     'Decor:trunk': ('decor', 'objects/decor-trunk.png', (0, 0, 28, 288), 1, 'floor', FULL),  # #349: behind the branches

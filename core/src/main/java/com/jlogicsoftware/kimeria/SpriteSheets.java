@@ -50,6 +50,8 @@ public final class SpriteSheets {
     public static final Sheet TRAP_FALSE_HONEY_FUNGUS = new Sheet("images/objects/trap-false-honey-fungus.png", 24, 16);
     // Decor (#239 step 4): frame order idle, brush1, brush2, settle; tools/sprite_layouts.py DECOR_SHEETS.
     public static final Sheet DECOR_BUSH = new Sheet("images/objects/decor-bush.png", 32, 24);
+    // The flower decoy (#833, D201): the same four frames in a 24x16 clump, harmless and rare; tools/sprite_layouts.py DECOR_SHEETS.
+    public static final Sheet DECOR_FLOWERS = new Sheet("images/objects/decor-flowers.png", 24, 16);
     // Hanging scenery vine (#239 step 5): one frame; tools/sprite_layouts.py DECOR_SHEETS.
     public static final Sheet DECOR_VINE = new Sheet("images/objects/decor-vine.png", 8, 40);
     // Static look-alike mushroom scenery (#299): one frame, never animated; tools/sprite_layouts.py DECOR_SHEETS.

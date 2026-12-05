@@ -142,7 +142,9 @@ STONE_TYPES = ('FallingStone', 'Stone')   # a room with one takes none of STONE_
 STONE_BARRED = ('near-canopy',)         # its hanging leaves could read as stones
 # Everything the active tier of the contrast gate draws is excluded (SPRITES); the hero's start and exit boxes have their own
 # rule (above the waist, check_layer). The names the review required are asserted so a change in the gate cannot drop one silently.
-EXCLUDED_TYPES = {key.split(':')[0] for key, row in contrast.SPRITES.items() if row[0] == 'active'}
+# `Decor` is not a type of the active tier: only one kind of it is (the flowers, #833), and that kind is excluded by its sprite
+# key below (sprite_placements); the other kinds (bush, trunks, crowns) are quiet scenery the foreground may stand over.
+EXCLUDED_TYPES = {key.split(':')[0] for key, row in contrast.SPRITES.items() if row[0] == 'active'} - {'Decor'}
 REQUIRED_TYPES = {'HangingHive', 'Deadfall', 'Bat', 'Bramble', 'Collectable', 'FireballRefill', 'Stone', 'Ladder', 'Spider', 'Beetle',
                   'RedMob', 'Escalator', 'Trigger'}
 assert REQUIRED_TYPES <= EXCLUDED_TYPES, REQUIRED_TYPES - EXCLUDED_TYPES
@@ -804,7 +806,7 @@ def exclusions(scene, unique=False):
                 px, py = (float(v) for v in point.split(','))
                 x0, y0, x1, y1 = min(x0, x + px), min(y0, y + py), max(x1, x + px + w), max(y1, y + py + h)
         rects.append((props.get('name') or kind, x0, y0, x1, y1))
-    drawn = {(kind, x, y) for kind, _, x, y, *_ in room_objects(scene)}
+    drawn = {(kind, x, y) for kind, _, x, y, *_ in room_objects(scene) if kind in EXCLUDED_TYPES}   # only what was listed above
     for key, x, y, w, h in sprite_placements(scene):
         if unique and (key.split(':')[0], x, y) in drawn:
             continue   # the sprite of an object already listed
