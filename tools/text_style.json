@@ -737,6 +737,9 @@
     },
     {
       "concept": "trap",
+      "caseSensitive": [
+        "de"
+      ],
       "forms": {
         "en": "trap",
         "uk": "пастка",
@@ -756,7 +759,7 @@
           "pułap"
         ],
         "de": [
-          "falle"
+          "Falle"
         ],
         "be": [
           "пастк",

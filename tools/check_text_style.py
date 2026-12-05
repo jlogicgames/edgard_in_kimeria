@@ -51,15 +51,24 @@ def register_hits(text, terms):
     return hits
 
 
+def names_concept(entry, lang, text):
+    """True when `text` holds a stem of the concept. Stems match anywhere, in any case, except in the languages
+    the entry lists under `caseSensitive`: there a stem matches as written (German nouns are capitalised, so the
+    stem 'Falle' does not match the verb 'fallen' or 'gefallen')."""
+    if lang in entry.get('caseSensitive', ()):
+        return any(s in text for s in entry['stems'][lang])
+    return any(s in text.lower() for s in entry['stems'][lang])
+
+
 def check_glossary(catalogs, data):
     source, findings = data['source'], []
     for entry in data['glossary']:
-        concept, stems = entry['concept'], entry['stems']
+        concept = entry['concept']
         for key, text in catalogs[source].items():
-            if not any(s in text.lower() for s in stems[source]):
+            if not names_concept(entry, source, text):
                 continue
             for lang in data['languages']:
-                if lang != source and not any(s in catalogs[lang].get(key, '').lower() for s in stems[lang]):
+                if lang != source and not names_concept(entry, lang, catalogs[lang].get(key, '')):
                     findings.append(('T1', key, lang, concept, f'names "{concept}" in {source} but not in {lang}'))
         for lang, avoided in entry.get('avoid', {}).items():
             for key, text in catalogs[lang].items():
