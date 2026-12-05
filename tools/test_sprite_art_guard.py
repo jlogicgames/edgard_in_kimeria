@@ -161,6 +161,169 @@ class SpriteArtGuardTest(unittest.TestCase):
             self.assertIn('art/parallax/near/stamp.py:1', result.stderr)
             self.assertIn('art/parallax/near/Paint.java:1', result.stderr)
 
+    PROCEDURAL = ("import numpy as np\nfrom PIL import Image\n"
+                  "x, y = np.meshgrid(np.arange(8), np.arange(8))\nImage.fromarray((x * y).astype('uint8')).save('shield.png')\n")
+    EXPORT_ONLY = "import numpy as np\nfrom PIL import Image\nim = Image.open('master.png')\nim.resize((32, 32)).save('torch.png')\n"
+
+    def test_a_numeric_render_is_procedural_art_even_without_imagedraw_or_putpixel(self):
+        self.assertTrue(guard.is_procedural_render(self.PROCEDURAL))
+        self.assertTrue(guard.is_procedural_render("import numpy\nfrom PIL import Image\ny, x = numpy.mgrid[0:8, 0:8]\n"))
+        self.assertFalse(guard.is_procedural_render(self.EXPORT_ONLY), 'a resize or quantize of authored art is not a render')
+        self.assertFalse(guard.is_procedural_render("import numpy as np\nx, y = np.meshgrid(np.arange(8), np.arange(8))\n"),
+                         'a grid with no picture library is a measurement')
+        self.assertFalse(guard.python_art_violations('tools/new_shield.py', self.PROCEDURAL), 'the old ban does not see it')
+
+    def test_the_numpy_broadcast_grid_and_other_picture_writers_are_procedural_too(self):
+        broadcast = "import numpy as np\nfrom PIL import Image\nx = np.arange(8)[None, :]\ny = np.arange(8)[:, None]\n"
+        self.assertTrue(guard.is_procedural_render(broadcast), 'np.arange(n)[None, :] is a grid')
+        self.assertTrue(guard.is_procedural_render(broadcast.replace('[None, :]', '[np.newaxis, :]')))
+        self.assertTrue(guard.is_procedural_render(broadcast.replace('np.arange(8)[:, None]', 'np.linspace(0, 1, 8)[:, None]')))
+        self.assertTrue(guard.is_procedural_render("import numpy as np\nfrom numpy import indices\nimport imageio\ny, x = indices((8, 8))\n"),
+                        'a grid with imageio as the writer')
+        self.assertTrue(guard.is_procedural_render("import numpy as np\nimport cv2\ny, x = np.indices((8, 8))\n"))
+        self.assertTrue(guard.is_procedural_render("import numpy as np\nfrom numpy import meshgrid as grid\nfrom PIL import Image\ngrid(1, 2)\n"))
+        self.assertFalse(guard.is_procedural_render("import numpy as np\nimport imageio\nx = np.arange(8)\nrows = x[:, :3]\n"),
+                         'a plain range, or a slice with no None axis, is no grid')
+        self.assertFalse(guard.is_procedural_render("import numpy as np\nfrom PIL import Image\nm = np.zeros((4, 4))\nn = m[None, :]\n"),
+                         'a new axis on an array that is not a numpy range is no grid')
+
+    def test_a_pixel_write_computed_from_loop_counters_is_procedural_without_numpy(self):
+        computed = ("from PIL import Image\nim = Image.new('RGB', (8, 8))\npx = im.load()\n"
+                    "for y in range(8):\n    for x in range(8):\n        px[x, y] = (x * 32, y * 32, 0)\n")
+        self.assertTrue(guard.is_procedural_render(computed))
+        self.assertTrue(guard.is_procedural_render(computed.replace('px[x, y] = (x', 'px[x, y] += (x')))
+        copy = computed.replace('(x * 32, y * 32, 0)', 'src[x, y]')
+        self.assertFalse(guard.is_procedural_render(copy), 'copying a pixel of authored art is an export')
+        authored = ("from PIL import Image\nim = Image.new('RGB', (8, 8))\npixels = im.load()\nfor y, row in enumerate(rows):\n"
+                    "    for x, char in enumerate(row):\n        pixels[x, y] = colors[char] + (255,)\n")
+        self.assertFalse(guard.is_procedural_render(authored), 'a character grid of authored art is an export')
+        self.assertFalse(guard.is_procedural_render(computed.replace('px = im.load()', 'px = {}')), 'only a loaded pixel-access object counts')
+
+    def test_a_name_or_variable_called_indices_is_not_a_grid(self):
+        harmless = ("import numpy as np\nfrom PIL import Image\nindices = np.argmin(palette, axis=1)\nim = Image.fromarray(indices)\n"
+                    "ids = result.indices\nnp.take(palette, indices)\n")
+        self.assertFalse(guard.is_procedural_render(harmless), 'the exporter an imagegen master would need')
+        self.assertFalse(guard.is_procedural_render("import numpy as np\nfrom PIL import Image\nimg = np.asarray(Image.open('m.png'))\n"
+                                                    "out = np.asarray(frame)[::2, ::2]\n"))
+
+    def test_the_whole_repository_has_one_procedural_script(self):
+        found = [path.relative_to(guard.ROOT).as_posix() for name in guard.EXPORT_DIRS for path in sorted((guard.ROOT / name).rglob('*.py'))
+                 if guard.is_procedural_render(path.read_text(encoding='utf-8'), str(path))]
+        self.assertEqual(['tools/loading_arms.py'], found)
+
+    def test_a_new_procedural_art_script_fails_unless_it_is_listed(self):
+        self.assertTrue(guard.procedural_script_violations('tools/new_shield.py', self.PROCEDURAL))
+        self.assertTrue(guard.procedural_script_violations('tools/loading_arms2.py', self.PROCEDURAL), 'the exception is one exact path')
+        self.assertFalse(guard.procedural_script_violations('tools/new_shield.py', self.EXPORT_ONLY))
+        self.assertFalse(guard.procedural_script_violations('tools/loading_arms.py', self.PROCEDURAL))
+        self.assertEqual(['tools/loading_arms.py'], sorted(guard.ART_SCRIPT_EXCEPTIONS), 'one procedural script is allowed (D201)')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / guard.BASE).mkdir(parents=True)
+            script = root / 'tools/new_shield.py'
+            script.parent.mkdir()
+            script.write_text(self.PROCEDURAL)
+            issues = guard.check(root)
+            self.assertTrue(any('tools/new_shield.py' in issue and 'pixel grid' in issue for issue in issues), issues)
+            script.write_text(self.EXPORT_ONLY)
+            self.assertEqual([], guard.check(root))
+            nested = root / 'art/loading/other.py'
+            nested.parent.mkdir(parents=True)
+            nested.write_text(self.PROCEDURAL)
+            self.assertTrue(any('art/loading/other.py' in issue for issue in guard.check(root)))
+
+    def test_the_shipped_exception_is_argued_and_true(self):
+        self.assertEqual([], guard.exception_registry_issues(guard.ROOT))
+        entry = guard.ART_SCRIPT_EXCEPTIONS['tools/loading_arms.py']
+        self.assertEqual('D201', entry['decision'])
+        self.assertEqual(('art/loading/loading-arms-master.png', 'assets/images/ui/loading-arms.png'), entry['outputs'])
+        for words in ('Carries', 'web build', 'not a world object', 'imagegen', 'Lost'):
+            self.assertIn(words, entry['reason'])
+        self.assertTrue(guard.is_procedural_render((guard.ROOT / 'tools/loading_arms.py').read_text(encoding='utf-8')),
+                        'the entry is live: the script is still a numeric render')
+
+    def test_a_stale_or_unargued_exception_entry_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'tools').mkdir()
+            (root / 'tools/gone.py').write_text(self.EXPORT_ONLY)
+            (root / 'tools/fresh.py').write_text(self.PROCEDURAL.replace("'shield.png'", "'fresh.png'"))
+            (root / 'fresh.png').write_bytes(b'')
+            argument = 'x' * guard.MIN_REASON_CHARS
+            registry = {
+                'tools/missing.py': {'decision': 'D1', 'outputs': (), 'reason': argument},
+                'tools/gone.py': {'decision': 'D1', 'outputs': (), 'reason': argument},        # no longer a render
+                'tools/fresh.py': {'decision': '', 'outputs': ('fresh.png', 'absent.png'), 'reason': 'web only'},
+            }
+            issues = guard.exception_registry_issues(root, registry)
+            for path, words in (('tools/missing.py', 'missing'), ('tools/gone.py', 'no longer'), ('tools/fresh.py', 'what the picture carries'),
+                                ('tools/fresh.py', 'absent.png is missing')):
+                self.assertTrue(any(path in issue and words in issue for issue in issues), (path, words, issues))
+
+    def test_a_listed_picture_must_stay_out_of_the_native_builds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for build in guard.NATIVE_BUILD_FILES:
+                (root / build).parent.mkdir(parents=True, exist_ok=True)
+                (root / build).write_text('resources.exclude("images/ui/loading-arms.png")')
+            (root / 'tools').mkdir()
+            (root / 'tools/loading_arms.py').write_text(self.PROCEDURAL)
+            for output in guard.ART_SCRIPT_EXCEPTIONS['tools/loading_arms.py']['outputs']:
+                (root / output).parent.mkdir(parents=True, exist_ok=True)
+                (root / output).write_bytes(b'')
+            (root / 'tools/loading_arms.py').write_text(self.PROCEDURAL + "# loading-arms-master.png loading-arms.png\n")
+            self.assertEqual([], guard.exception_registry_issues(root))
+            (root / 'android/build.gradle.kts').write_text('exclude("**/.DS_Store")')
+            issues = guard.exception_registry_issues(root)
+            self.assertTrue(any('android/build.gradle.kts' in issue and 'native build' in issue for issue in issues), issues)
+
+    def native_root(self, directory, builds=None):
+        """A scratch root holding the script, its outputs and the three build files (`builds` overrides a file's text)."""
+        root = Path(directory)
+        for build in guard.NATIVE_BUILD_FILES:
+            (root / build).parent.mkdir(parents=True, exist_ok=True)
+            (root / build).write_text((builds or {}).get(build, 'resources.exclude("images/ui/loading-arms.png")'))
+        (root / 'tools').mkdir()
+        (root / 'tools/loading_arms.py').write_text(self.PROCEDURAL + "# loading-arms-master.png loading-arms.png\n")
+        for output in guard.ART_SCRIPT_EXCEPTIONS['tools/loading_arms.py']['outputs']:
+            (root / output).parent.mkdir(parents=True, exist_ok=True)
+            (root / output).write_bytes(b'')
+        return root
+
+    def test_a_comment_that_names_the_picture_is_not_an_exclude(self):
+        asset = '"images/ui/loading-arms.png"'
+        for comment in (f'// images/ui/loading-arms.png is web only\nexclude("**/.DS_Store")', f'/* resources.exclude({asset}) */',
+                        f'// resources.exclude({asset})\nexclude("**/*.tiled-session", "**/*.tiled-project")',
+                        f'val kept = {asset}\nexclude("**/.DS_Store")'):
+            with tempfile.TemporaryDirectory() as directory:
+                root = self.native_root(directory, {'android/build.gradle.kts': comment})
+                issues = guard.exception_registry_issues(root)
+                self.assertTrue(any('android/build.gradle.kts' in issue and 'exclude' in issue for issue in issues), (comment, issues))
+
+    def test_removing_the_picture_from_an_exclude_call_fails_and_real_calls_pass(self):
+        listed = ('exclude("**/.DS_Store", "**/*.tiled-session", "**/*.tiled-project", "images/ui/loading-arms.png")  // the web screen')
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.native_root(directory, {'android/build.gradle.kts': listed, 'core/build.gradle.kts':
+                                                '// web only\nresources.exclude("images/ui/loading-arms.png")\n'})
+            self.assertEqual([], guard.exception_registry_issues(root), 'a glob with /* inside a string is not a comment')
+            (root / 'android/build.gradle.kts').write_text(listed.replace(', "images/ui/loading-arms.png"', '')
+                                                           + '\n// images/ui/loading-arms.png\n')
+            issues = guard.exception_registry_issues(root)
+            self.assertTrue(any('android/build.gradle.kts' in issue and 'exclude' in issue for issue in issues), issues)
+
+    def test_a_missing_build_file_is_reported_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.native_root(directory)
+            (root / 'lwjgl3/build.gradle.kts').unlink()
+            issues = guard.exception_registry_issues(root)
+            self.assertTrue(any('lwjgl3/build.gradle.kts' in issue and 'missing' in issue for issue in issues), issues)
+
+    def test_the_real_build_files_leave_the_picture_out_with_a_call(self):
+        asset = guard.ART_SCRIPT_EXCEPTIONS['tools/loading_arms.py']['native_excluded'][0]
+        for build in guard.NATIVE_BUILD_FILES:
+            code = guard.code_without_comments((guard.ROOT / build).read_text(encoding='utf-8'))
+            self.assertTrue(guard.build_excludes(code, asset), build)
+
     def test_hook_checks_real_files_written_by_any_tool_and_blocks_finish(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / guard.BASE / 'entity/items/Bad.java'

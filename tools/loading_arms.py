@@ -5,12 +5,14 @@ The loading screen (`KimeriaPreloader`) shows the shield dim, with a put-out sun
 arrive. This script renders that drawing in the finish of the dialogue portraits (contour, natural shading, warm gold, the
 moon's light from the upper right) and exports two files:
 
-  art/loading/loading-arms-master.png     the lit arms, transparent, at SS times the runtime size (the master)
-  assets/images/ui/loading-arms.png       the runtime atlas: the dim arms plus the lit pieces (a PNG8 with a palette alpha)
+  art/loading/loading-arms-master.png     the lit arms, transparent, at SS times the logical size (the master, 1024x1536)
+  assets/images/ui/loading-arms.png       the runtime atlas: the dim arms plus the lit pieces (a PNG8 with a palette alpha),
+                                          at EXPORT texels to a logical pixel (2x: the dim arms are 512x768 texels)
 
 The picture is a numerical render, not a hand drawing: signed distance fields of the shapes, a height map for the bevels and
 a light from the upper right, supersampled and reduced. It paints with array maths only; it never uses `ImageDraw` or
-`putpixel`. Run it from the repository root, `python3 tools/loading_arms.py`, after editing a constant below; the layout the
+`putpixel`, which is why the old art gate passed it and why it is the one argued exception to "tools never paint art" (D201,
+`ART_SCRIPT_EXCEPTIONS` in `tools/check_sprite_art.py`). Run it from the repository root, `python3 tools/loading_arms.py`, after editing a constant below; the layout the
 game reads is `ui.LoadingArms`, and `LoadingArmsTest` fails when the two disagree.
 """
 import sys
@@ -23,16 +25,23 @@ MASTER = ROOT / 'art/loading/loading-arms-master.png'
 TARGET = ROOT / 'assets/images/ui/loading-arms.png'
 
 # ---- canvas -----------------------------------------------------------------------------------------------------------
-SS = 4                              # supersampling: the master is SS times the runtime size
-CANVAS_W = 256
+# Units: the drawing constants below are in LOGICAL pixels (the arms picture is 256x384, the size the loading screen lays out).
+# The master is SS samples to a logical pixel; the atlas is EXPORT texels to a logical pixel (a clean SS / EXPORT box reduction
+# of the master, 2x2 samples to a texel). ui.LoadingArms.PIECES and PIECE_PAD / ATLAS_W below are in TEXELS.
+SS = 4                              # supersampling: the master is SS times the logical size
+EXPORT = 2                          # texels per logical pixel in the runtime atlas (#824, author 2026-12-05: the atlas is 2x)
+REDUCE = SS // EXPORT               # master samples per atlas texel along each axis
+CANVAS_W = 256                      # the arms picture, logical pixels
 CANVAS_H = 384
+TEX_W = CANVAS_W * EXPORT           # the dim arms in the atlas, texels
+TEX_H = CANVAS_H * EXPORT
 CHANNELS = 3
 EPS = 1e-6
 HALF = 0.5
 POLY_MARGIN = 5.6                  # how far past a polygon's box its distance is computed
 RIM_W = 1.7
 GLINT_COLOUR = 0xfff6c8
-BLOCK_AXES = (1, 3)                 # the SS blocks' axes after a reshape
+BLOCK_AXES = (1, 3)                 # the REDUCE blocks' axes after a reshape
 FAR = 1e4                           # a distance for "outside every window"
 
 # ---- colours (RGB as 0xRRGGBB) ----------------------------------------------------------------------------------------
@@ -130,8 +139,8 @@ JEWEL_DOME = 0.7
 COLLAR_W = 2.4                      # the gold bezel round a jewel
 
 # ---- the runtime atlas: what ui.LoadingArms mirrors ----------------------------------------------------------------------
-PIECE_PAD = 2                       # transparent margin round each lit piece in the atlas, runtime pixels
-ATLAS_W = 480                       # the atlas width: the arms on the left, the lit pieces packed on the right
+PIECE_PAD = 2                       # transparent margin round each lit piece in the atlas, TEXELS (ui.LoadingArms.GUTTER)
+ATLAS_W = 960                       # the atlas width in texels: the dim arms (TEX_W) on the left, the lit pieces packed on the right
 GLOW_LEVELS = 40                    # the glow's alpha is kept in this many steps: one palette entry each
 KMEANS_ROUNDS = 10                  # refinement rounds of the palette
 ALPHA_WEIGHT = 2.0                  # alpha counts this much against a colour channel when palette entries are matched
@@ -526,13 +535,15 @@ def draw_crown(scene, layer):
     paint(layer, metal(GOLD_STOPS, height), coverage(sdf))
     seam = coverage(np.abs(scene.y - (CROWN_TOP + CROWN_BAND_TOP)) - SEAM_W / 2)
     paint(layer, solid(BORDER_LINE, scene.shape), seam * coverage(sdf) * SEAM_GAIN)
+    # the moon's rim goes on the bare crown first: laid over the pearls it would draw a pale hairline across the dark joint
+    # between a pearl and its spire (seen at 2x)
+    rim_light(scene, layer, sdf, RIM_GAIN_SHIELD)
     for tx, ty in CROWN_TIPS:
         pearl(scene, layer, CX + tx, CROWN_TOP + ty - PEARL_LIFT)
     jx, jy = CROWN_JEWEL
     jewel(scene, layer, CX + jx, CROWN_TOP + jy, CROWN_JEWEL_RX, CROWN_JEWEL_RY)
     for jx, jy in BAND_JEWELS:
         jewel(scene, layer, CX + jx, CROWN_TOP + jy, BAND_JEWEL_RX, BAND_JEWEL_RY)
-    rim_light(scene, layer, sdf, RIM_GAIN_SHIELD)
 
 
 SPIRE_H = 22.0
@@ -589,11 +600,11 @@ def to_image(layer):
 
 
 def downsample(layer):
-    """Premultiplied box reduction by SS, then back to a straight RGBA image at runtime size."""
+    """Premultiplied box reduction by REDUCE (SS / EXPORT), then back to a straight RGBA image in atlas texels (TEX_W x TEX_H)."""
     rgb, alpha = layer
     h, w = alpha.shape
-    small_rgb = rgb.reshape(h // SS, SS, w // SS, SS, CHANNELS).mean(axis=BLOCK_AXES)
-    small_a = alpha.reshape(h // SS, SS, w // SS, SS).mean(axis=BLOCK_AXES)
+    small_rgb = rgb.reshape(h // REDUCE, REDUCE, w // REDUCE, REDUCE, CHANNELS).mean(axis=BLOCK_AXES)
+    small_a = alpha.reshape(h // REDUCE, REDUCE, w // REDUCE, REDUCE).mean(axis=BLOCK_AXES)
     return to_image((small_rgb, small_a))
 
 
@@ -616,11 +627,12 @@ def glow_piece(layers):
 
 
 def shelf_pack(boxes, width, pad):
-    """Place boxes (w, h) left to right in rows no wider than `width`; returns each box's (x, y) and the height used."""
+    """Place boxes (w, h) left to right in rows no wider than `width`, each with `pad` clear texels on every side (the right
+    edge of a row too: a box never touches the atlas edge); returns each box's (x, y) and the height used."""
     places = []
     x = y = row = 0
     for w, h in boxes:
-        if x + w + pad > width:
+        if x + pad + w + pad > width:
             x, y, row = 0, y + row, 0
         places.append((x + pad, y + pad))
         x += w + pad
@@ -634,18 +646,18 @@ def box_size(box):
 
 
 def build_atlas(layers):
-    """The atlas image and the piece table: (name, src box in the atlas, destination in the arms picture)."""
+    """The atlas image and the piece table: (name, src box in the atlas, destination in the arms picture), all in texels."""
     base = downsample(layers['base'])
     pieces = [('glow', glow_piece(layers)), ('disc', downsample(layers['disc']))]
     pieces += [(f'ray{index}', downsample(layer)) for index, layer in enumerate(layers['rays'])]
     boxes = [piece_of(image) for _, image in pieces]
     sizes = [box_size(b) for b in boxes]
-    places, used = shelf_pack(sizes, ATLAS_W - CANVAS_W, PIECE_PAD)
-    atlas = Image.new('RGBA', (ATLAS_W, max(CANVAS_H, used)), (0, 0, 0, 0))
+    places, used = shelf_pack(sizes, ATLAS_W - TEX_W, PIECE_PAD)
+    atlas = Image.new('RGBA', (ATLAS_W, max(TEX_H, used)), (0, 0, 0, 0))
     atlas.paste(base, (0, 0))
     table = []
     for (name, image), box, size, place in zip(pieces, boxes, sizes, places):
-        src = (CANVAS_W + place[0], place[1])
+        src = (TEX_W + place[0], place[1])
         atlas.paste(image.crop(box), src)
         table.append((name, src + size, (box[0], box[1])))
     return atlas, table
@@ -718,8 +730,8 @@ def quantize(atlas, glow_box):
 
 
 def reconstruct(atlas, table, state):
-    """The arms as the game draws them with every piece fully lit (state 1) or none (state 0)."""
-    arms = atlas.crop((0, 0, CANVAS_W, CANVAS_H)).convert('RGBA')
+    """The arms as the game draws them with every piece fully lit (state 1) or none (state 0), in texels."""
+    arms = atlas.crop((0, 0, TEX_W, TEX_H)).convert('RGBA')
     if state:
         for _, (sx, sy, w, h), (dx, dy) in table:
             arms.alpha_composite(atlas.crop((sx, sy, sx + w, sy + h)), (dx, dy))
@@ -727,7 +739,7 @@ def reconstruct(atlas, table, state):
 
 
 def java_table(table):
-    """The piece table as the rows `ui.LoadingArms.PIECES` holds: srcX, srcY, w, h, dstX, dstY."""
+    """The piece table as the rows `ui.LoadingArms.PIECES` holds, in texels: srcX, srcY, w, h, dstX, dstY."""
     rows = [f'        {{{sx}, {sy}, {w}, {h}, {dx}, {dy}}},  // {name}' for name, (sx, sy, w, h), (dx, dy) in table]
     return '\n'.join(rows)
 

@@ -467,6 +467,17 @@ def thorn_problems(o, collisions, spawn=(), room=None):
     return open_floor_problems(o, left, right, collisions, spawn, room)
 
 
+def floor_covers(collisions, floor, left, right):
+    """Whether solid floor with its top on `floor` runs without a gap over the whole span `left`..`right` (quicksand is no floor)."""
+    spans = sorted((float(c.get('x', 0)), float(c.get('x', 0)) + float(c.get('width', 0)))
+                   for c in collisions if kind(c) != 'QuickSand' and abs(float(c.get('y', 0)) - floor) < FLOOR_TOLERANCE)
+    covered = left
+    for start, end in spans:
+        if start <= covered + FLOOR_TOLERANCE:
+            covered = max(covered, end)
+    return covered >= right
+
+
 def open_floor_problems(o, left, right, collisions, spawn, room):
     """Mirror of ThornTrap.openFloorProblem: the shared jump envelope (floor, headroom, inside the room)."""
     x, y, w, h = box(o)
@@ -475,13 +486,7 @@ def open_floor_problems(o, left, right, collisions, spawn, room):
     if room and (env_left < room[0] or env_right > room[0] + room[2] or floor - HEADROOM < room[1]
                  or floor > room[1] + room[3]):
         return [f'needs its whole jump envelope ({int(MIN_ZONE)} px of floor either side, {int(HEADROOM)} px above) inside its room']
-    spans = sorted((float(c.get('x', 0)), float(c.get('x', 0)) + float(c.get('width', 0)))
-                   for c in collisions if kind(c) != 'QuickSand' and abs(float(c.get('y', 0)) - floor) < FLOOR_TOLERANCE)
-    covered = env_left
-    for start, end in spans:
-        if start <= covered + FLOOR_TOLERANCE:
-            covered = max(covered, end)
-    if covered < env_right:
+    if not floor_covers(collisions, floor, env_left, env_right):
         return [f'must stand on open floor: floor under its whole footprint and {int(MIN_ZONE)} px either side '
                 '(no pit, pillar or ledge edge beside it)']
     footprint = [x, y, w, h]
@@ -864,6 +869,8 @@ def check_map(path):
     errors += check_falling_traps(root, groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
+    errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, path.stem,
+                                 [r for r in groups.get('Rooms', []) if kind(r) == 'Room'])
     errors += check_hanging_vines(root, spawn, collisions)
     errors += check_branches(root, spawn, collisions)
     errors += check_ladder_clearance(spawn)
@@ -1093,6 +1100,149 @@ def check_still_decor(spawn, hints):
             errors.append(f"{label}: static look-alike lies in the hint zone {describe(h)}")
         for t in (t for t in others if _overlaps(box, _rect(t))):
             errors.append(f"{label}: static look-alike hides {kind(t)} {describe(t)}")
+    return errors
+
+
+FLOWERS_MAX_PER_MAP = 2  # #833 (D202): rare like the honey fungi (3 in the whole forest), or the player learns to ignore every mushroom
+FLOWERS_MUSHROOM_GAP = 64.0  # the flowers keep this far from an active mushroom's zone and the healer's Mushroom pickup (#833)
+FLOWERS_LETHAL_GAP = 48.0  # and this far from any lethal area: the clearance every placement rule of D44 to D47 and D63 uses
+FLOWERS_HINT_EXEMPT_MAPS = ('forest-0',)  # the tutorial's message zones tile every standing place of forest-0, so no flowers could stand clear of one; every other map keeps the rule
+ENEMY_JAVA = FALLING_JAVA.parent.parent / 'enemy'
+# What a monster notices or shoots beyond its patrol, read from its Java class so the gate and the game cannot drift apart:
+# kind -> (class file, the constants whose largest value is the reach in px, the constant of the sight band's height or None for a
+# hearing circle). A sight line (a band that high from the floor up) is taken on both sides of the patrol, since the monster turns;
+# a circle is taken on all sides. Walking mobs (RedMob, YellowMob) notice only inside their patrol plus
+# WalkingMob.BUMP_REACH (16 px, under FLOWERS_LETHAL_GAP), the bat and the swarm only fly their route: their patrol is their reach.
+MONSTER_REACH = {
+    'Snail': ('Snail.java', ('SIGHT_RANGE', 'GOB_RANGE'), 'SIGHT_BAND'),    # sees and spits ahead along its floor
+    'Wolf': ('Wolf.java', ('SIGHT_RANGE', 'LUNGE_REACH', 'HEAR_RADIUS'), 'SIGHT_BAND'),
+    'Spider': ('Spider.java', ('HEAR_RADIUS',), None),                       # hears all round, nothing blocks it
+    'Beetle': ('Beetle.java', ('HEAR_RADIUS',), None),
+    'FlyingBeetle': ('FlyingBeetle.java', ('HEAR_RADIUS',), None),
+    'Boss': ('Boss.java', ('WAKE_DISTANCE', 'ROCKS_DISTANCE'), None),
+}
+MUSHROOMS = ('HoneyFungus', 'FalseHoneyFungus', 'Puffball')  # what the flowers must not crowd: the mushrooms a player reads
+FLOWERS_LETHAL = THORNS + EXPLOSIVES + (
+    'FalseHoneyFungus', 'Puffball', 'Bomb', 'FallingBranch', 'FallingStone', 'ThornVine', 'HangingHive', 'EmberFissure', 'LanceRoot',
+    'LegHold', 'Bramble', 'Deadfall', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Wolf', 'Boss')
+PATROL_TILE = 16.0  # Enemy.TILE_SIZE: offNeg and offPos are in tiles
+THORN_DEFAULT_ZONE = 80.0  # ThornTrap.DEFAULT_ZONE
+
+
+def _union(a, b):
+    left, top = min(a[0], b[0]), min(a[1], b[1])
+    return (left, top, max(a[0] + a[2], b[0] + b[2]) - left, max(a[1] + a[3], b[1] + b[3]) - top)
+
+
+def lethal_area(o):
+    """The area where a trap or monster can hurt: its rectangle, its route (a polyline or polygon), its patrol (`offNeg`,
+    `offPos`, in tiles, along y when `isVertical`), the zone that fires it (`zone`, `zoneLeft`, `zoneRight` for the thorns and the
+    false fungus, `zoneX`, `zoneY`, `zoneWidth`, `zoneHeight` for the falling traps) and the blast square of an explosive."""
+    x, y, w, h = _rect(o)
+    area = (x, y, w, h)
+    for shape in o.findall('polyline') + o.findall('polygon'):
+        points = [tuple(float(v) for v in p.split(',')) for p in shape.get('points', '').split()]
+        if points:
+            xs, ys = [x + px for px, _ in points], [y + py for _, py in points]
+            area = _union(area, (min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)))
+    off_neg, off_pos = _number(o, 'offNeg', 0.0) * PATROL_TILE, _number(o, 'offPos', 0.0) * PATROL_TILE
+    if (off_neg or off_pos) and prop(o, 'isVertical') == 'true':
+        area = _union(area, (x, y - off_neg, w, h + off_neg + off_pos))
+    elif off_neg or off_pos:
+        area = _union(area, (x - off_neg, y, w + off_neg + off_pos, h))
+    if kind(o) == 'FalseHoneyFungus':
+        area = _union(area, fungus_zone(o))
+    elif kind(o) in THORNS:  # ThornTrap.zoneInto: the footprint widened by the zone, from ZONE_ABOVE above it
+        zone = _number(o, 'zone', THORN_DEFAULT_ZONE)
+        left, right = _number(o, 'zoneLeft', zone), _number(o, 'zoneRight', zone)
+        area = _union(area, (x - left, y - FUNGUS_ZONE_ABOVE, w + left + right, h + FUNGUS_ZONE_ABOVE))
+    if prop(o, 'zoneWidth'):
+        area = _union(area, (_number(o, 'zoneX', x), _number(o, 'zoneY', y), _number(o, 'zoneWidth', w), _number(o, 'zoneHeight', h)))
+    if kind(o) in EXPLOSIVES:
+        area = _union(area, (x + w / 2 - BLAST_SIZE / 2, y + h / 2 - BLAST_SIZE / 2, BLAST_SIZE, BLAST_SIZE))
+    return area
+
+
+def _grown(area, gap):
+    return (area[0] - gap, area[1] - gap, area[2] + 2 * gap, area[3] + 2 * gap)
+
+
+def monster_reach(o, rooms=()):
+    """The area a monster senses or shoots into beyond its patrol, or None for a kind without one (MONSTER_REACH): its lethal area
+    widened by the largest of its reach constants, as a band along the floor for a sight line or on all sides for hearing. It never
+    leaves the monster's room (`rooms`, the `Room` objects of the map): the walls close it, the spider hears only in its room
+    (Spider.HEAR_RADIUS) and the boss wakes only in its arena."""
+    row = MONSTER_REACH.get(kind(o))
+    if row is None:
+        return None
+    file, names, band_name = row
+    reach = max(java_constant(ENEMY_JAVA / file, n) for n in names)
+    x, y, w, h = lethal_area(o)
+    if band_name is None:
+        area = (x - reach, y - reach, w + 2 * reach, h + 2 * reach)
+    else:
+        band = java_constant(ENEMY_JAVA / file, band_name)
+        area = (x - reach, y + h - band, w + 2 * reach, band)
+    for r in rooms:
+        rx, ry, rw, rh = box(r)
+        if rx <= x + w / 2 < rx + rw and ry <= y + h / 2 < ry + rh:
+            left, top = max(area[0], rx), max(area[1], ry)
+            return (left, top, max(0.0, min(area[0] + area[2], rx + rw) - left), max(0.0, min(area[1] + area[3], ry + rh) - top))
+    return area
+
+
+def _room_index(rooms, o):
+    """The place of the room holding the object's centre in the `Rooms` list, which sets the play order (docs/ROOM_CARDS.md); 0 when
+    the map lists no room around it, so a bare test map falls back to the order of x."""
+    cx, cy = _num(o, 'x') + _num(o, 'width') / 2, _num(o, 'y') + _num(o, 'height') / 2
+    for i, r in enumerate(rooms):
+        rx, ry, rw, rh = box(r)
+        if rx <= cx < rx + rw and ry <= cy < ry + rh:
+            return i
+    return 0
+
+
+def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=()):
+    """The flower decoy (#833, D202): a bright, harmless, brushing clump that may read for a moment as a trap mushroom, so it is rare
+    and kept clear of what a player must read, and doubting it must never cost a life. At most FLOWERS_MAX_PER_MAP per map; not on
+    the zone of, or within FLOWERS_MUSHROOM_GAP px of, an active mushroom, a puffball or the healer's Mushroom pickup; not over any
+    trap, pickup or mechanism; not in a hint zone (except in FLOWERS_HINT_EXEMPT_MAPS); standing on solid floor that runs
+    FLOWERS_LETHAL_GAP px either side of them, so no pit edge or floor end lies within a hesitant step; at least FLOWERS_LETHAL_GAP px
+    from every lethal area (a trap's zone, a monster's patrol) and from every monster's reach (`monster_reach`: the sight line, the
+    spit, the hearing circle); and after the map's first harmless honey fungus in play order (the player has met a real one before
+    the decoy; a map with none has no such rule). Play order is the order of the `Room` objects in the Rooms layer (`rooms`), then x
+    inside a room; a map without rooms is read by x alone."""
+    mine = [o for o in spawn if kind(o) == 'Decor' and (prop(o, 'kind') or '').lower() == 'flowers']
+    errors = []
+    if len(mine) > FLOWERS_MAX_PER_MAP:
+        errors.append(f"{len(mine)} flowers decor objects, at most {FLOWERS_MAX_PER_MAP} per map")
+    mushrooms = [o for o in spawn if kind(o) in MUSHROOMS or (kind(o) == 'Collectable' and (prop(o, 'item') or o.get('name') or '').lower() == 'mushroom')]
+    others = [o for o in spawn if kind(o) not in SCENERY and kind(o) not in FUNGI]
+    lethal = [o for o in spawn if kind(o) in FLOWERS_LETHAL]
+    harmless = [o for o in spawn if kind(o) == 'HoneyFungus']
+    first = min(harmless, key=lambda f: (_room_index(rooms, f), _num(f, 'x'))) if harmless else None
+    for o in mine:
+        box_, label = _rect(o), f"Decor {describe(o)}"
+        for f in mushrooms:
+            reach = _union(_rect(f), fungus_zone(f)) if kind(f) in FUNGI else _rect(f)
+            if _overlaps(_grown(box_, FLOWERS_MUSHROOM_GAP), reach):
+                errors.append(f"{label}: flowers lie within {FLOWERS_MUSHROOM_GAP:g} px of the zone of {kind(f)} {describe(f)}")
+        for t in (t for t in others if _overlaps(box_, _rect(t))):
+            errors.append(f"{label}: flowers hide {kind(t)} {describe(t)}")
+        for c in (c for c in collisions if kind(c) != 'QuickSand' and _overlaps(box_, _rect(c))):
+            errors.append(f"{label}: flowers sink into the solid block {describe(c)}")
+        if map_name not in FLOWERS_HINT_EXEMPT_MAPS:
+            for h in (h for h in hints if _overlaps(box_, _rect(h))):
+                errors.append(f"{label}: flowers lie in the hint zone {describe(h)}")
+        if not floor_covers(collisions, box_[1] + box_[3], box_[0] - FLOWERS_LETHAL_GAP, box_[0] + box_[2] + FLOWERS_LETHAL_GAP):
+            errors.append(f"{label}: flowers must stand on solid floor with {FLOWERS_LETHAL_GAP:g} px more of it either side "
+                          "(no pit, floor end or ledge edge within a hesitant step)")
+        for t in (t for t in lethal if _overlaps(_grown(box_, FLOWERS_LETHAL_GAP), lethal_area(t))):
+            errors.append(f"{label}: flowers lie within {FLOWERS_LETHAL_GAP:g} px of the lethal area of {kind(t)} {describe(t)}")
+        for t in (t for t in lethal if monster_reach(t, rooms) and _overlaps(_grown(box_, FLOWERS_LETHAL_GAP), monster_reach(t, rooms))):
+            errors.append(f"{label}: flowers lie within {FLOWERS_LETHAL_GAP:g} px of the reach (sight, spit or hearing) of {kind(t)} {describe(t)}")
+        if first is not None and (_room_index(rooms, o), box_[0]) < (_room_index(rooms, first), _num(first, 'x') + _num(first, 'width')):
+            errors.append(f"{label}: flowers come before the first harmless HoneyFungus {describe(first)}; the player meets a real one first")
     return errors
 
 

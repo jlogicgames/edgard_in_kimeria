@@ -2052,6 +2052,22 @@ class AllocationBudgetTest {
         assertWithinBudget("decor brush", DECOR_BRUSH_CEILING, bytes);
     }
 
+    /** The flower decoy (#833) of forest-0's platform room, brushed by a walking hero every {@link #BURST_CYCLE_FRAMES} frames: {@code notice}, {@code update} and {@code render} through the batch. */
+    @Test void decorFlowersBrushThroughTheRealLevel() {
+        Level level = harness.roomOf("forest-0", 3);
+        com.jlogicsoftware.kimeria.entity.objects.Decor flowers = level.decor.stream().filter(d -> "flowers".equals(d.kind())).findFirst().orElseThrow();
+        Rectangle hero = new Rectangle(flowers.getX(), flowers.getY(), HeroBody.W, HeroBody.H);
+        boolean[] played = new boolean[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (i % BURST_CYCLE_FRAMES == 0) flowers.notice(hero, 100);
+            flowers.update(STEP);
+            flowers.render(batch);
+            played[0] |= flowers.playing();
+        });
+        assertTrue(played[0], "the brush must actually play in this scenario");
+        assertWithinBudget("decor flowers brush", DECOR_BRUSH_CEILING, bytes);
+    }
+
     /** The three vines of forest-0's stone room shaken by a stone every {@link #BURST_CYCLE_FRAMES} frames (a swing lasts 1.6 s, so one is always running): {@code shake}, {@code update} and {@code render} through the batch. */
     @Test void hangingVinesSwayingThroughTheRealLevel() {
         Level level = harness.roomOf("forest-0", 3);
