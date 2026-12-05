@@ -1863,9 +1863,12 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   active sprite under the floor (the lever in both frames), a decor sprite over a ceiling or under the body floor, and any object type in
   SpawnPoints or Collisions that is classified neither as a sprite with its tier nor as drawing nothing of its own.
   There are no exemptions.
-- **Known gap:** the third-party tile scenery is louder than the background ceiling (rocks 0.29, signs, dead trees
-  and tile bushes 0.36 to 0.37). The gate reports it without gating; replacing the tileset is
-  [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189) (its checklist carries the D76 background ceiling).
+- **Closed gap ([#831](https://github.com/jlogicgames/edgard_in_kimeria/issues/831), 2026-12-05):** the third-party tile scenery was louder than
+  the background ceiling (rocks 0.29, signs, dead trees and tile bushes 0.36 to 0.37). The signs and bushes were removed
+  ([#595](https://github.com/jlogicgames/edgard_in_kimeria/issues/595), [#607](https://github.com/jlogicgames/edgard_in_kimeria/issues/607)),
+  and the last props, the bare trees and the tuft, were redrawn at their old tile ids: outline 0.134 (dead trees) and 0.103 (tuft), body
+  0.157 and 0.147, inside the decor ceiling (outline at most 0.20). The gate still reports tile scenery without gating it. The old
+  pack's source and licence statements are in `THIRD_PARTY_NOTICES.md`.
 - **Update ([#595](https://github.com/jlogicgames/edgard_in_kimeria/issues/595), 2026-11-25):** the village sign is removed from the tileset and from forest-2, so the gate no longer reports it.
 - **Not verified:** the recoloured decor in the running game, by the author's eye (desktop and web): tracked in
   [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
