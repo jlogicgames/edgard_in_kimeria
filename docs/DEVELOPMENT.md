@@ -257,8 +257,7 @@ here with its issue; when an issue closes, the same change removes the line here
   ([#265](https://github.com/jlogicgames/edgard_in_kimeria/issues/265), see [Audit records](#audit-records)).
 - **Batch flushes on the web build** are not measured; the per-level texture atlas work covers them ([#284](https://github.com/jlogicgames/edgard_in_kimeria/issues/284), see "Why a
   custom system and not `ParticleEffect`").
-- **Third-party assets:** `main_menu.mp3` is the one sound still from the Flame/Rust versions, and every other third-party visual
-  is to be replaced with original art ([#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189), see "Original synthesized sound effects").
+- **Third-party assets:** no row is open any more (the boss elixir icon was redrawn in #847); the provenance of every asset is in [ASSET_INVENTORY.md](ASSET_INVENTORY.md), and the remaining review is tracked in [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189).
 - **Tablet fragments:** the F3 ripple stays reserved for the tablet-fragment pickup ([#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136), see Deviations).
 - **`packageDesktop` Gradle deprecation** from `org.beryx.runtime`: no fixed release exists; it blocks the move to Gradle 10 until a
   plugin fix or the `Exec` fallback lands ([#267](https://github.com/jlogicgames/edgard_in_kimeria/issues/267), see "Known JVM / Gradle startup warnings").
@@ -527,8 +526,8 @@ prints duration, peak, RMS and spectral figures and can render waveform previews
   recipes and levels are in [SOUND_DIRECTION.md](SOUND_DIRECTION.md); `tools/test_generate_sounds.py` pins the levels (voice
   set within 3 dB of the jump's RMS, ambient sounds quieter) and checks that every effect is audible and plain PCM.
   The bomb and explosive-trap explosions have their own `explosion` (#324, awaiting the author's audition; `Bomb.explode`
-  and the `ExplosiveTrap` callback in `Level`). Only `main_menu.mp3` remains from the Flame/Rust
-  versions (#189).
+  and the `ExplosiveTrap` callback in `Level`). `main_menu.mp3`, the author's own music from
+  the earlier versions, is the one file not synthesized.
 
 ### Known JVM / Gradle startup warnings
 

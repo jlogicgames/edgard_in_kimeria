@@ -13,6 +13,7 @@ from sprite_layouts import (BOSS_HUD_SHEETS, BOSS_HUD_SLOTS, BOSS_HUD_PITCH, BOS
                             BOSS_HUD_FILL_GAP_MIN, WORLD_PALETTE_SIZE, OPAQUE_ALPHA)
 
 HUD = art.ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/ui/BossHud.java'
+HEALER = art.ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/ui/HealerDialogueView.java'
 
 
 def constants():
@@ -65,6 +66,25 @@ class BossHudArtTest(unittest.TestCase):
         self.assertGreater(mean_lightness(filled) - mean_lightness(empty), BOSS_HUD_FILL_GAP_MIN,
                            'a lit gem against a dark socket, not only a hue (measured 0.216)')
         self.assertEqual(filled.getchannel('A').tobytes(), empty.getchannel('A').tobytes(), 'the same silhouette, so the fill hides the socket')
+
+    def test_the_elixir_is_the_16_px_icon_both_screens_draw(self):
+        # #847: BossHud (ELIXIR_SIZE) and the healer screen (ELIXIR_ART) both cut a 16 px square from this file, untinted
+        boss = int(re.search(r'\bELIXIR_SIZE\s*=\s*(\d+)', HUD.read_text(encoding='utf-8')).group(1))
+        healer = int(re.search(r'\bELIXIR_ART\s*=\s*(\d+)', HEALER.read_text(encoding='utf-8')).group(1))
+        self.assertEqual((boss, boss), BOSS_HUD_SHEETS['elixir'])
+        self.assertEqual((healer, healer), BOSS_HUD_SHEETS['elixir'])
+
+    def test_the_elixir_is_a_drawn_grid_with_one_palette_entry_per_colour(self):
+        grid = art.GRID_DIR / 'elixir.grid'
+        self.assertTrue(grid.is_file(), 'the elixir is hand-drawn in art/ui/boss/elixir.grid, never a crop of a third-party sheet')
+        _, colors, frames = art.grids.parse(grid)
+        used = {char for row in frames[0][1] for char in row} - {'.'}
+        self.assertEqual(set(colors) - {'.'}, used, 'a grid colour no pixel uses')
+        shipped = Image.open(art.TARGET_DIR / 'elixir.png')
+        self.assertEqual(len(used), len({p for p in shipped.convert('RGBA').get_flattened_data() if p[art.RGB_CHANNELS]}))
+        rgba, last = shipped.convert('RGBA'), shipped.width - 1
+        for corner in ((0, 0), (last, 0), (0, last), (last, last)):
+            self.assertEqual(0, rgba.getpixel(corner)[art.RGB_CHANNELS], 'transparent corners')
 
     def test_the_palette_is_small_and_hard_edged(self):
         for name in BOSS_HUD_SHEETS:

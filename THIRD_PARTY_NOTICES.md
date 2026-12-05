@@ -19,7 +19,7 @@ creators allow use in this game but do not allow redistributing the art itself, 
 The list is the start of the licence audit of [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774), which also decides whether the creators are asked for permission, the art is
 redrawn ([#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)) or the F-Droid anti-feature for non-free assets is accepted. Material under a free licence (Hero Knight 2, CC0; the
 fonts, CC0 or OFL; pixelfx, MIT) is covered by its own licence, given below. The licence of the author's own art, music and sound is
-decided in [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774). This scope note is the author's wording, not legal advice.
+decided in [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774). The menu music `assets/audio/main_menu.mp3` is the author's own, written for the earlier versions of the game (author, 2026-12-05); it is not third-party. Every asset group, with its source and what was done with it, is in [`docs/ASSET_INVENTORY.md`](docs/ASSET_INVENTORY.md). This scope note is the author's wording, not legal advice.
 
 ## Hero Knight 2 (CC0)
 
@@ -70,7 +70,7 @@ the bare trees and a small grass tuft, copied pixel for pixel, recoloured, into 
 `prop-90` to `prop-137` (tile ids 90 to 137 of the terrain sheet), which the forest maps still place. They were redrawn by hand for
 this game on 2026-12-05 ([#831](https://github.com/jlogicgames/edgard_in_kimeria/issues/831), part of
 [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)); `assets/images/Tileset/ForestTerrain.png` no longer carries
-a pixel of the pack in those tiles. The notice stays because git history still holds the old sheet.
+a pixel of the pack in those tiles. The pack's old `Items.png` and `Player.png` were also used: the hero sheet was retired in D79, the coin redrawn (#350), and the elixir icon (`assets/images/ui/boss/elixir.png`) was redrawn by hand in [#847](https://github.com/jlogicgames/edgard_in_kimeria/issues/847), so nothing of the pack's pixels remains in the shipped game ([docs/ASSET_INVENTORY.md](docs/ASSET_INVENTORY.md)). The notice stays because git history still holds the old sheets.
 
 The pack's page, read on 2026-12-05, states two licences that disagree. Its metadata field says Creative Commons Zero v1.0. The
 author's own text allows free and commercial use and modification, forbids reselling or redistributing the assets on their own and
