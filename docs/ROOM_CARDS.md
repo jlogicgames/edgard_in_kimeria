@@ -205,7 +205,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | Retry cost | the stone is met first; about 11.6 s at worst |
 | D26 | the platform is a toggle; the exit is reachable from every state (D37) |
 | Hints | stone, lever, ride |
-| Status | D72 audit 2026-11-16: keep. The stone starts at its lip, y 128 under the soil block, a 160 px drop with a flight of 0.60 s (D194, [#792](https://github.com/jlogicgames/edgard_in_kimeria/issues/792); it started at the room top, 288 px and 0.80 s); the mastered route and the retry cost are unchanged |
+| Status | D72 audit 2026-11-16: keep. The stone starts at its lip, y 112 under the soil block (raised one tile from 128 so the zone message no longer lies over the lip), a 176 px drop with a flight of 0.63 s (D194, [#792](https://github.com/jlogicgames/edgard_in_kimeria/issues/792); it started at the room top, 288 px and 0.80 s); the mastered route and the retry cost are unchanged |
 | Decisions | D37, D48, D194 |
 
 ### forest-0-stone
