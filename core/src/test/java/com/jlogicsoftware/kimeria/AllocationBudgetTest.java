@@ -333,9 +333,9 @@ class AllocationBudgetTest {
         assertWithinBudget("boss rocks, roots, blow and lift", BOSS_SPECIALS_CEILING, bytes - rearmBytes);
     }
 
-    /** Measured 0.2, 0.2 and 0.2 B/frame in 3 runs (2026-12-05, D204; the same 8 B ceiling as the other boss attacks; the harness does not play sounds): see {@link #bossStompBlastThroughTheRealLevel}. */
+    /** Measured 0.1 to 0.2 B/frame locally and 0.2 in a Linux container with 2 CPUs once the reflected rearm is warmed (2026-12-05, D204; 9.1 on CI before that, the reflection's accessor swap; the same 8 B ceiling as the other boss attacks; the harness does not play sounds): see {@link #bossStompBlastThroughTheRealLevel}. */
     static final double BOSS_STOMP_BLAST_CEILING = 8;
-    private static final int STOMP_CYCLE_FRAMES = 300;
+    private static final int STOMP_CYCLE_FRAMES = 300, REFLECTION_INFLATION_CALLS = 20;
     /** Mid-arena, off the lifts at rest (x 2896 on), with all of the blast's zone on clear ground. */
     private static final float STOMP_BOSS_CENTRE = 2880;
 
@@ -371,6 +371,10 @@ class AllocationBudgetTest {
             level.player.velocity.setZero();
             level.player.setOnGround(false);
         };
+        // Method.invoke swaps its native accessor for a generated class after 15 calls, and the root Method is shared by every test that
+        // reflects Boss.change, so the swap (a few KB) lands in whichever probe window happens to be running (9.1 B/frame on CI, 0.2
+        // locally): do it before anything is measured.
+        for (int i = 0; i < REFLECTION_INFLATION_CALLS; i++) rearm.run();
         double rearmBytes = AllocationProbe.bytesPerFrame(i -> { if (i % STOMP_CYCLE_FRAMES == 0) rearm.run(); });
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             if (i % STOMP_CYCLE_FRAMES == 0) rearm.run();
