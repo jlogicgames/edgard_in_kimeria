@@ -268,7 +268,9 @@ class RoomReplayTest {
             assertEquals(6, level.forestCoinsSecured());
             assertEquals(2, artifacts.items().size());
             assertTrue(level.canBrew());
-            assertFalse(level.objects.stream().anyMatch(o -> o instanceof Enemy<?> || o instanceof Collectable));
+            // a lore page (#777, D199) is optional and off the route: the return does not take it, so it is the one pickup left in the canopy
+            assertFalse(level.objects.stream().anyMatch(o -> o instanceof Enemy<?> || (o instanceof Collectable c && c.type() != ItemType.PAGE)));
+            assertEquals(1, level.objects.stream().filter(o -> o instanceof Collectable c && c.type() == ItemType.PAGE).count());
             System.out.printf(java.util.Locale.ROOT, "Collection return %d: entry %.2f s, walls %.2f s, fissure %.2f s, glade %.2f s, roost %.2f s, hollow %.2f s, ridge %.2f s, canopy %.2f s%n",
                 trip + 1, entry, walls, fissure, glade, roost, hollow, ridge, canopy);
         }

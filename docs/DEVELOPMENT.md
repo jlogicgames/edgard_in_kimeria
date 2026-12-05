@@ -427,7 +427,7 @@ parts that shape the code:
 - **Saved progress** lives in the same libGDX `Preferences` file as settings
   (`Settings.PREFS_NAME`), under `Settings.KEY_NEXT_LEVEL`, managed by `SavedProgress`: the next level index and nothing else
   (coins are temporary, see D8), plus the told spreads of the tale as a bitmask over `ui.TaleSpreads` under `Settings.KEY_TALE_UNLOCKED`
-  (#775, D191; written in the same flush by `save(index, taleMask)`, cleared with the run, a legacy save shows the opening). The save is written automatically when a level is completed (no manual save), never mid-level
+  (#775, D191; written in the same flush by `save(index, taleMask)`, cleared with the run, a legacy save shows the opening). The lore pages the run holds (#777, D199) are the bits of that mask for the six page spreads (`TaleSpreads.PAGES_MASK`); the pages already read are a second key, `Settings.KEY_PAGES_READ` (`pages-read`), written in the same flush by `save(index, taleMask, pagesRead)` and cleared with the run. In play the pages are in `ArtifactInventory` (`collectPage`, `pagesMask`, `securedPagesMask`), the same provisional and kept sets as the ingredients, so a death before a checkpoint loses them (D26); a Continue restores them with `restorePages`. The save is written automatically when a level is completed (no manual save), never mid-level
   (the last level shows the ending; completing its scroll deletes the run save), and read once when the main menu is built or shown. "A save exists" is a single predicate that the main
   menu uses to decide whether to show `Continue`.
 - **The main menu hides `Continue` until a save exists.** `MenuItem` has an optional visibility predicate

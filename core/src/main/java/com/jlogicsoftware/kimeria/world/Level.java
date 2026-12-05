@@ -1923,11 +1923,16 @@ public class Level implements WorldObject {
     }
 
     private void spawnCollectable(TiledObject o, ItemType type) {
+        // A lore page (#777, D199) names which page of the tale it is: the int property "page", 1 to 6; a missing or bad one fails the load.
+        int page = type == ItemType.PAGE ? (int) o.propFloat("page", 0) : 0;
+        if (type == ItemType.PAGE && (page < 1 || page > ItemType.PAGE_COUNT))
+            throw new IllegalArgumentException("Page " + describe(o) + " needs the property page, 1 to " + ItemType.PAGE_COUNT);
         if (keptPickups.contains(o.id) || (type != ItemType.COIN && game.artifacts().contains(name, o.id))) return;
         objects.add(new Collectable(assets, game, type.name(), o.x, o.y, o.width, o.height, () -> {
             recordPickup(o.id);
             pickupSparks.burst(o.x + o.width / 2f, o.y + o.height / 2f);
-            if (type != ItemType.COIN) game.artifacts().collect(name, o.id, type);
+            if (type == ItemType.PAGE) game.artifacts().collectPage(name, o.id, page);
+            else if (type != ItemType.COIN) game.artifacts().collect(name, o.id, type);
         }));
     }
 

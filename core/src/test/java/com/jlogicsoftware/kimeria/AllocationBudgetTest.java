@@ -2725,6 +2725,18 @@ class AllocationBudgetTest {
         assertWithinBudget("Hud.render", HUD_CEILING, bytes);
     }
 
+    /** The HUD with a coin count, two ingredients and the lore pages' slot with its count (#777, D199): the same frame as {@link #hudCoinCountAndFps} plus the page. */
+    @Test void hudWithTheLorePageSlot() {
+        Hud hud = hudWithMetricsFont();
+        Level level = bossRoom();
+        harness.game().artifacts().collect("forest-2", 1, ItemType.BAT);
+        harness.game().artifacts().collect("forest-2", 2, ItemType.MUSHROOM);
+        harness.game().artifacts().collectPage("forest-2", 3, 2);
+        harness.game().artifacts().collectPage("forest-2", 4, 5);
+        double bytes = AllocationProbe.bytesPerFrame(i -> hud.render(batch, level.boss(), true, level.player, "60 FPS"));
+        assertWithinBudget("Hud.render with the page slot", HUD_CEILING, bytes);
+    }
+
     /** A hero whose two hint channels are fixed texts, so the scenario measures the HUD's own layout and drawing, not the hero's hint derivation. */
     private static final class FixedHintPlayer extends Player {
         FixedHintPlayer(HeadlessLevelHarness harness) { super(harness.assets(), harness.game(), 0, 0); }

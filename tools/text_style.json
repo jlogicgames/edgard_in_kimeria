@@ -16,6 +16,7 @@
       "prefixes": [
         "INTRO_LEAF_",
         "CHAPTER_",
+        "LORE_PAGE_",
         "HEALER_",
         "EDGARD_"
       ],

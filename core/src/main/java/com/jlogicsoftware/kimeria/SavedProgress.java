@@ -68,6 +68,29 @@ public final class SavedProgress {
     }
 
     /**
+     * The level save as above, and the lore pages whose spread the run has read (#777, D199): a bitmask, bit {@code n - 1} is page
+     * {@code n}, written in the same flush ({@link #pagesRead}). The pages the run holds are bits of {@code taleMask} itself
+     * ({@link TaleSpreads#PAGES_MASK}).
+     */
+    public void save(int nextLevelIndex, int taleMask, int pagesRead) {
+        if (nextLevelIndex < 0 || nextLevelIndex >= levelCount) {
+            throw new IllegalArgumentException("Invalid next level");
+        }
+        if (preferences != null) preferences.putInteger(Settings.KEY_PAGES_READ, pagesRead & TaleSpreads.ALL_PAGES);
+        save(nextLevelIndex, taleMask);
+    }
+
+    /** The lore pages the saved run has read; an absent or malformed value is none. */
+    public int pagesRead() {
+        if (preferences == null || !preferences.contains(Settings.KEY_PAGES_READ)) return 0;
+        try {
+            return preferences.getInteger(Settings.KEY_PAGES_READ) & TaleSpreads.ALL_PAGES;
+        } catch (ClassCastException | NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    /**
      * The spreads the saved run has told. Unknown bits (a spread a later build knew) are dropped; an absent key (a save from before
      * the reader existed) or a malformed value is the opening only, which every such run has been told.
      */
@@ -87,6 +110,7 @@ public final class SavedProgress {
             preferences.remove(Settings.KEY_LEVEL_ORDER);
             preferences.remove(Settings.KEY_FIRST_DEATH_TOLD);
             preferences.remove(Settings.KEY_TALE_UNLOCKED);
+            preferences.remove(Settings.KEY_PAGES_READ);
             preferences.remove(Settings.KEY_WITCH_TALE_TOLD);
             preferences.remove(Settings.KEY_FIRE_TALE_TOLD);
             preferences.remove(Settings.KEY_FOREST_CHAPTER_TOLD);

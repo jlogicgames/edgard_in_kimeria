@@ -37,6 +37,8 @@ public class Hud {
     public static final float ZONE_WIDTH = 560, CONTEXT_WIDTH = 200;
     private static final float TEXT_SHADOW_OFFSET = 1;
     private static final float ICON_X = 10, ICON_Y = 10, ICON_SIZE = 32;
+    /** The lore page's world frame, 16 px, drawn at {@link #ICON_SIZE} (2x, whole pixels). */
+    private static final int PAGE_ART = 16;
     private static final float FIREBALL_GAP = 4, EMPTY_FIREBALL_BRIGHTNESS = 0.25f;
 
     private final GameContext game;
@@ -59,12 +61,15 @@ public class Hud {
     private Player hintOwner;
     /** Per-frame scratch, so no frame allocates a layout or a matrix: the layouts are re-laid out in place with {@code setText}. */
     private final GlyphLayout measureLayout = new GlyphLayout(), shadowLayout = new GlyphLayout(), textLayout = new GlyphLayout(),
-        fpsLayout = new GlyphLayout(), coinLayout = new GlyphLayout();
+        fpsLayout = new GlyphLayout(), coinLayout = new GlyphLayout(), pageLayout = new GlyphLayout();
     private final Matrix4 previousProjection = new Matrix4();
     /** The width of {@link #FPS_WIDTH_SAMPLE}, measured once on first use (NaN until then). */
     private float fpsSampleWidth = Float.NaN;
     /** The coin count as text, rebuilt only when the count changes (the text and its layout are an event, not a frame). */
     private int shownCoins = -1;
+    /** The lore page's HUD slot (#777, D199): its world frame at 2x and the count of pages held, cut and laid out only when first needed or changed. */
+    private TextureRegion pageIcon;
+    private int shownPages = -1;
 
     public Hud(Assets assets, GameContext game, float logicalWidth, float logicalHeight) {
         this.assets = assets;
@@ -96,10 +101,15 @@ public class Hud {
         float half = ICON_SIZE / 2f;
         if (type == ItemType.COIN) { out.set(ICON_X + half, ICON_Y + half); return true; }
         var pickups = game.artifacts().items();
+        float first = ICON_X + ICON_SIZE + ICON_TEXT_GAP + coinLayout.width + INVENTORY_SECTION_GAP;
+        if (type == ItemType.PAGE) { // the page's slot follows the ingredients (#777, D199)
+            if (game.artifacts().pagesMask() == 0) return false;
+            out.set(first + pickups.size() * (ICON_SIZE + INVENTORY_GAP) + half, ICON_Y + half);
+            return true;
+        }
         int slot = -1;
         for (int i = 0; i < pickups.size(); i++) if (pickups.get(i).type() == type) slot = i;
         if (slot < 0) return false;
-        float first = ICON_X + ICON_SIZE + ICON_TEXT_GAP + coinLayout.width + INVENTORY_SECTION_GAP;
         out.set(first + slot * (ICON_SIZE + INVENTORY_GAP) + half, ICON_Y + half);
         return true;
     }
@@ -136,6 +146,13 @@ public class Hud {
             batch.draw(artifactIcons.get(pickups.get(i).type()), artifactX, ICON_Y, ICON_SIZE, ICON_SIZE);
             artifactX += ICON_SIZE + INVENTORY_GAP;
         }
+        int pages = Integer.bitCount(game.artifacts().pagesMask());
+        float pageX = artifactX;
+        if (pages > 0) {
+            if (pageIcon == null) pageIcon = assets.region(ItemType.PAGE.sheet, ItemType.PAGE.spriteX, ItemType.PAGE.spriteY, PAGE_ART, PAGE_ART);
+            batch.draw(pageIcon, pageX, ICON_Y, ICON_SIZE, ICON_SIZE);
+            if (pages != shownPages) { shownPages = pages; pageLayout.setText(font, Integer.toString(pages)); }
+        }
         // Vertically center the label on the icon's own center, both
         // measured "distance from top" before converting to the Y-up
         // text projection's bottom-left-origin y.
@@ -147,6 +164,7 @@ public class Hud {
         batch.setProjectionMatrix(textProjection);
         font.setColor(Color.WHITE);
         font.draw(batch, layout, x, logicalHeight - yFromTop);
+        if (pages > 0) font.draw(batch, pageLayout, pageX + ICON_SIZE + ICON_TEXT_GAP, logicalHeight - (ICON_Y + (ICON_SIZE - pageLayout.height) / 2f));
         batch.setProjectionMatrix(previousProjection);
         bossHud.render(batch, boss, empowered);
     }

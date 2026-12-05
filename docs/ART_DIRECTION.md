@@ -1881,6 +1881,25 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
   80 % at the middle). Instant text has neither.
 - **Skip:** the hint (D118) sits under the book at the right; the touch button (D77) lies over the cover's top-right corner and keeps its white outline.
 
+## Lore page (D199, #777)
+
+**Approved by the author, 2026-12-04.** The page is a world sprite of 16 x 16 px, drawn natively (never scaled from the book's art), in two frames like the other pickups: a rolled sheet of pale parchment tied with a thin dark cord, one end curling open. Lit from the moon, up and to the right: the rim only on the top edges, the shadow low left. Its palette is pale and cool (bone parchment, blue-grey shadow), so it never reads as a coin (warm gold), an ingredient or a monster; it takes the halo of every pickup except the coin ([D124](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132)). The cue is the shared one (D76, #345): a 2 px bob, the pulsing halo and a sparkle. The pickup sound is its own short paper rustle through the generator, never a sample (`kimeria-sound`), and the flight lands on a HUD slot of its own; the pause menu shows a "new page" mark beside "The tale so far". The art is judged on the real forest background at the real size, not before the ledge it lies on is placed (`kimeria-art-direction`).
+
+**Production (2026-12-04):** `art/objects/page.grid` (the grid format of the lever) is exported by `export_page()` in
+`tools/export_object_sprites.py` to `assets/images/objects/page.png`, a 32 x 16 strip of two registered 16 x 16 frames like the
+coin and the ingredients (`ItemType.sheet`, sprite (0, 0), frames sliced as the other collectables). 9 palette entries with
+transparency, binary alpha, exact export. A roll of parchment lies on its side on row 14, its end face (a spiral of the layers)
+on the left, a dark cord (`2f3348`) round it with a one-pixel tail on row 15, and the sheet's free end rising and curling open
+on the right; frame b lifts the curl one more row and puts a cool glint (`c4d0ec`) on the cord. The moon rim is typed in the
+grid (`fbf9f0` on the top edges only, D176); the shade is low and left in blue-grey (`a6aec6`, `bcc2d2`). There is no
+near-black outer contour: on the halo-lit night a dark contour would vanish, so the sides and the underside are the palest
+shade that still reads as shade. Measured with `check_contrast.measure` under both halo levels over `2c3f66`, `101624` and a
+mid green (`3a554a`): worst outline 0.288 (the active limit is 0.28; the bat reads 0.31 and the mushroom 0.33 there); it also
+passes at the dimmest halo. `check_contrast.py` has the row `Collectable:Page`, so the real placements are measured once the
+maps carry the page. The flight (D132) draws this world strip's frame, so no HUD icon is needed for the flight itself; a HUD slot
+that shows a page icon needs `assets/images/HUD/page.png` (128 x 128, `HUD_ICONS`) and is not drawn yet ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777), checklist item "update ART_DIRECTION.md"). Judged only on a flat night so far, not in the running
+game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)).
+
 ## Dialogue screen (D78, playtest F3/F10, #337)
 
 **Flights on this screen (D132, #539, #540, #541):** the checklist rows carry the HUD icons at 20 px; on payment the icons fly to the healer's portrait and the elixir to Edgard's; on the fairy piece (D188, the one-line tale at the start of `forest-0`) the fairy (`fairy-body.png` at 2x, with her soft light) flies from the healer's window to Edgard's and hovers beside his head, never within 8 px of the thread. All of it is the shared `effects.FlightFx`; frame strips of the flights are in [references/flights/](references/flights/) and the numbers in [D132](DECISIONS.md#d132-things-fly-to-where-they-go-one-flight-helper-for-the-pickup-the-hand-over-the-elixir-and-the-fairy-539-540-541-557-2026-11-24).

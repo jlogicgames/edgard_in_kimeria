@@ -340,10 +340,11 @@ class MiddleCheckTest(unittest.TestCase):
                 self.assertLessEqual(abs(2 * xs[0] + 128 - 2 * stretch[0] - stretch[1]), 1, 'the most central x comes first')
 
     def test_a_stem_partly_out_of_view_at_a_room_end_is_asked_for(self):
-        # the room's own stem stands at x -215 since the 40 px hero (D168): the check asks for it back there
-        passed, report = self.middle('forest-hollow', drop=(('rise-fern', -215),))
+        # forest-ridge's own stem stands at x -231 since the 40 px hero (D168): the check asks for a stem back at the room's end
+        # (forest-hollow's, at x -215, left its end when its lore-page plank came into that corner, #777, D199)
+        passed, report = self.middle('forest-ridge', drop=(('rise-fern', -231),))
         self.assertFalse(passed)
-        self.assertIn('516 px from x 0 without a tall rising piece (limit 480): rise-fern fits at x -215', report)
+        self.assertIn('898 px from x 0 without a tall rising piece (limit 480): rise-reeds fits at x -58', report)
 
     def test_a_suggested_piece_passes_the_other_rules_and_each_of_them_can_refuse_it(self):
         scene, groups, pieces = GameCheckTest.scene_groups('forest-1-spider')
@@ -352,7 +353,7 @@ class MiddleCheckTest(unittest.TestCase):
             if (obj.get('name'), int(obj.get('x'))) in (('vine-curtain', 500), ('near-sprig', 888)):
                 groups[0].remove(obj)
         mask = pm.keep_clear(scene)
-        found = pm.fitting_piece(scene, groups, pieces, pm.HANGING, (336, 972), mask, True)
+        found = pm.fitting_piece(scene, groups, pieces, pm.HANGING, (404, 904), mask, True)
         self.assertIsNotNone(found)
         piece, x, top = found
         width = pm.foreground_gids(scene.root)[1][piece][pm.SPOT_W] * pm.TILE
@@ -389,7 +390,7 @@ class MiddleCheckTest(unittest.TestCase):
     def test_a_long_room_without_its_middle_hanging_pieces_fails_where_one_fits(self):
         passed, report = self.middle('forest-1-spider', drop=(('vine-curtain', 500), ('near-sprig', 888)))
         self.assertFalse(passed)
-        self.assertIn('972 px from x 336 without a hanging piece', report)
+        self.assertIn('904 px from x 404 without a hanging piece', report)
         self.assertIn('fits at x', report)
         self.assertNotIn('near-canopy fits', report, 'a room with a falling stone is never asked for a canopy')
 

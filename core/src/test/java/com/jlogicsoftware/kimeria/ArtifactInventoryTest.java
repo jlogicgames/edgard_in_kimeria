@@ -83,4 +83,41 @@ class ArtifactInventoryTest {
         inventory.restartLevel();
         assertTrue(inventory.items().isEmpty());
     }
+
+    @Test void lorePagesFollowTheIngredientRulesButAreNoIngredient() {
+        ArtifactInventory inventory = new ArtifactInventory();
+        inventory.collectPage("forest-1", 10, 4);
+        inventory.collectPage("forest-1", 10, 4); // the same object twice is one page
+        assertEquals(0b1000, inventory.pagesMask(), "held at once");
+        assertEquals(0, inventory.securedPagesMask(), "not secured until a room exit");
+        assertTrue(inventory.items().isEmpty(), "never an ingredient icon");
+        inventory.resetRoom();
+        assertEquals(0, inventory.pagesMask(), "a death before a checkpoint loses it");
+        inventory.collectPage("forest-1", 10, 4);
+        inventory.keepRoom();
+        assertEquals(0b1000, inventory.securedPagesMask());
+        inventory.collectPage("forest-1", 11, 1);
+        inventory.resetRoom();
+        assertEquals(0b1000, inventory.pagesMask(), "a later death keeps the secured page");
+        assertTrue(inventory.contains("forest-1", 10));
+        assertFalse(inventory.hasFullSet("forest-1"));
+        assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", 12, 0));
+        assertThrows(IllegalArgumentException.class, () -> inventory.collectPage("forest-1", 12, 7));
+        assertThrows(IllegalArgumentException.class, () -> inventory.collect("forest-1", 12, ItemType.PAGE), "a page has its own call");
+    }
+
+    @Test void restoredPagesAreSecuredSurviveRestartLevelAndEndWithTheRun() {
+        ArtifactInventory inventory = new ArtifactInventory();
+        inventory.restorePages(0b101 | (1 << 9)); // bits that are no page are dropped
+        assertEquals(0b101, inventory.pagesMask());
+        assertEquals(0b101, inventory.securedPagesMask());
+        inventory.beginLevel();
+        inventory.collectPage("forest-2", 3, 2);
+        inventory.keepRoom();
+        assertEquals(0b111, inventory.securedPagesMask());
+        inventory.restartLevel();
+        assertEquals(0b101, inventory.pagesMask(), "Restart Level keeps what the save brought and drops what this level found");
+        inventory.clear();
+        assertEquals(0, inventory.pagesMask(), "a New Game, an exit to the menu and the ending end it");
+    }
 }

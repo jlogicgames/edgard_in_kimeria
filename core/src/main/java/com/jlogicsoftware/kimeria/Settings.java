@@ -34,6 +34,11 @@ public final class Settings {
      */
     public static final String KEY_TALE_UNLOCKED = "tale-unlocked";
     /**
+     * The lore pages (#777, D199) whose spread the player has opened in the reader, a bitmask (bit {@code n - 1} is page {@code n}),
+     * written with the level save so the "new page" mark does not come back after Continue. Absent means none read.
+     */
+    public static final String KEY_PAGES_READ = "pages-read";
+    /**
      * Whether the healer's witch and fire tales (#773), told on entering rooms of forest-1, were shown in the current run: false
      * is written when a New Game starts and true when the piece opens. Absent (a save from before the tales) counts as told.
      */

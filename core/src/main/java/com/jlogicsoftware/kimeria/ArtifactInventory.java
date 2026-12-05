@@ -8,18 +8,35 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Run-only artifacts. Pending pickups are visible, but only room exits secure them. */
+/**
+ * Run-only artifacts. Pending pickups are visible, but only room exits secure them. Lore pages (#777, D199) live in the same
+ * pending and kept sets, so they follow the same rules as the ingredients (lost with the room on a death before a checkpoint, kept
+ * at a checkpoint or a level change, back to the level's start on Restart Level), but they are no ingredient: {@link #items()}
+ * leaves them out and no recipe counts them. The page a pickup carries is its id, 1 to {@link ItemType#PAGE_COUNT}.
+ */
 public final class ArtifactInventory {
-    public record Pickup(String level, int objectId, ItemType type) { }
+    /** {@code page} is the lore page's id (1 to 6) for {@link ItemType#PAGE} and 0 for every other type. */
+    public record Pickup(String level, int objectId, ItemType type, int page) {
+        public Pickup(String level, int objectId, ItemType type) { this(level, objectId, type, 0); }
+    }
     private record Id(String level, int objectId) { }
 
     private final Map<Id, Pickup> kept = new LinkedHashMap<>();
     private final Map<Id, Pickup> pending = new LinkedHashMap<>();
     /** The immutable list {@link #items()} returns, rebuilt only after a change: the HUD asks for it every frame. */
     private List<Pickup> itemsCache;
+    /** {@link #pagesMask} and {@link #securedPagesMask}, cached like {@link #itemsCache}: the HUD asks every frame (-1 is not computed). */
+    private int pagesCache = -1, securedCache = -1;
     private final Map<Id, Pickup> levelStart = new LinkedHashMap<>();
     private String elixirLevel;
+    /** The pages a Continue brought back from the level save (bit {@code n - 1} is page {@code n}): secured, from levels already done. */
+    private int restoredPages;
     private final Map<Id, Pickup> spent = new LinkedHashMap<>();
+
+    private void invalidate() {
+        itemsCache = null;
+        pagesCache = securedCache = -1;
+    }
 
     /** Level configuration (from the map), not run state; survives {@link #clear()}. */
     private final Map<String, Set<ItemType>> required = new LinkedHashMap<>();
@@ -27,6 +44,7 @@ public final class ArtifactInventory {
     /** Declares the artifacts a level's healer recipe needs. An empty set means none. */
     public void requireForLevel(String level, Set<ItemType> types) {
         if (types.contains(ItemType.COIN)) throw new IllegalArgumentException("Coins are not artifacts");
+        if (types.contains(ItemType.PAGE)) throw new IllegalArgumentException("Lore pages are not ingredients");
         required.put(level, Set.copyOf(types));
     }
 
@@ -36,7 +54,7 @@ public final class ArtifactInventory {
 
     public void beginLevel() {
         elixirLevel = null;
-        itemsCache = null;
+        invalidate();
         pending.clear();
         levelStart.clear();
         levelStart.putAll(kept);
@@ -45,9 +63,42 @@ public final class ArtifactInventory {
 
     public void collect(String level, int objectId, ItemType type) {
         if (type == ItemType.COIN) throw new IllegalArgumentException("Coins are not artifacts");
+        if (type == ItemType.PAGE) throw new IllegalArgumentException("A lore page is collected with collectPage");
         Id id = new Id(level, objectId);
-        itemsCache = null;
+        invalidate();
         if (!contains(level, objectId)) pending.putIfAbsent(id, new Pickup(level, objectId, type));
+    }
+
+    /** A lore page found at {@code objectId} of {@code level} (#777, D199): provisional until a room exit secures it, like {@link #collect}. */
+    public void collectPage(String level, int objectId, int page) {
+        if (page < 1 || page > ItemType.PAGE_COUNT) throw new IllegalArgumentException("Lore page ids are 1 to " + ItemType.PAGE_COUNT + ": " + page);
+        Id id = new Id(level, objectId);
+        invalidate();
+        if (!contains(level, objectId)) pending.putIfAbsent(id, new Pickup(level, objectId, ItemType.PAGE, page));
+    }
+
+    /** The pages held now, secured or provisional (bit {@code n - 1} is page {@code n}): what the pause menu's tale shows. Allocation free. */
+    public int pagesMask() {
+        if (pagesCache < 0) pagesCache = restoredPages | pagesOf(kept) | pagesOf(pending);
+        return pagesCache;
+    }
+
+    /** The pages that survive a death: what a level save writes. Allocation free. */
+    public int securedPagesMask() {
+        if (securedCache < 0) securedCache = restoredPages | pagesOf(kept);
+        return securedCache;
+    }
+
+    /** Continue: the pages the saved run held, secured. Bits outside the six pages are dropped. Call after {@link #clear()}. */
+    public void restorePages(int mask) {
+        invalidate();
+        restoredPages = mask & ((1 << ItemType.PAGE_COUNT) - 1);
+    }
+
+    private static int pagesOf(Map<Id, Pickup> pickups) {
+        int mask = 0;
+        for (Pickup pickup : pickups.values()) if (pickup.type() == ItemType.PAGE) mask |= 1 << (pickup.page() - 1);
+        return mask;
     }
 
     public boolean contains(String level, int objectId) {
@@ -56,16 +107,16 @@ public final class ArtifactInventory {
     }
 
     public void keepRoom() {
-        itemsCache = null;
+        invalidate();
         kept.putAll(pending);
         pending.clear();
     }
 
-    public void resetRoom() { itemsCache = null; pending.clear(); }
+    public void resetRoom() { invalidate(); pending.clear(); }
 
     public void restartLevel() {
         elixirLevel = null;
-        itemsCache = null;
+        invalidate();
         spent.clear();
         pending.clear();
         kept.clear();
@@ -74,18 +125,21 @@ public final class ArtifactInventory {
 
     public void clear() {
         elixirLevel = null;
-        itemsCache = null;
+        invalidate();
         spent.clear();
         kept.clear();
         pending.clear();
         levelStart.clear();
+        restoredPages = 0;
+        invalidate();
     }
 
-    /** Collection order, including provisional items; callers cannot mutate the inventory. */
+    /** Collection order, including provisional items, ingredients only (never a lore page: {@link #pagesMask}); callers cannot mutate the inventory. */
     public List<Pickup> items() {
         if (itemsCache == null) {
-            List<Pickup> result = new ArrayList<>(kept.values());
-            result.addAll(pending.values());
+            List<Pickup> result = new ArrayList<>();
+            for (Pickup pickup : kept.values()) if (pickup.type() != ItemType.PAGE) result.add(pickup);
+            for (Pickup pickup : pending.values()) if (pickup.type() != ItemType.PAGE) result.add(pickup);
             itemsCache = List.copyOf(result);
         }
         return itemsCache;
@@ -102,7 +156,7 @@ public final class ArtifactInventory {
         if (!hasFullSet(level) || spent.values().stream().anyMatch(p -> p.level().equals(level))) return false;
         var ids = kept.entrySet().stream().filter(e -> e.getValue().level().equals(level)
             && requiredForLevel(level).contains(e.getValue().type())).map(Map.Entry::getKey).toList();
-        itemsCache = null;
+        invalidate();
         for (Id id : ids) spent.put(id, kept.remove(id));
         drinkBossElixir(level);
         return true;

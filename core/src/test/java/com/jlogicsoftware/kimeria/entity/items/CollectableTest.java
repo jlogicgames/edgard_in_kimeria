@@ -150,11 +150,14 @@ class CollectableTest {
     }
 
     @Test void healerIngredientsAreBatAndMushroomOnTheirOwnTwoFrameSheets() {
-        assertEquals(java.util.List.of(ItemType.COIN, ItemType.BAT, ItemType.MUSHROOM), java.util.List.of(ItemType.values()));
+        assertEquals(java.util.List.of(ItemType.COIN, ItemType.BAT, ItemType.MUSHROOM, ItemType.PAGE), java.util.List.of(ItemType.values()), "the lore page (#777, D199) is the fourth collectable");
         assertEquals(ItemType.MUSHROOM, ItemType.fromMapName("Mushroom"));
         assertEquals("images/objects/coin.png", ItemType.COIN.sheet);
         assertEquals("images/objects/bat.png", ItemType.BAT.sheet);
         assertEquals("images/objects/mushroom.png", ItemType.MUSHROOM.sheet);
+        assertEquals("images/objects/page.png", ItemType.PAGE.sheet);
+        assertEquals("page", ItemType.PAGE.pickupSound(), "the page has its own paper rustle; every other pickup keeps the shared one");
+        for (ItemType type : new ItemType[]{ItemType.COIN, ItemType.BAT, ItemType.MUSHROOM}) assertEquals("collect", type.pickupSound());
         assertEquals("bat", ItemType.BAT.iconName());
         assertEquals("mushroom", ItemType.MUSHROOM.iconName());
         for (String retired : new String[]{"Chicken", "Key"}) {

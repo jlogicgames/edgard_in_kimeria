@@ -32,4 +32,19 @@ class HudSlotTest {
         assertEquals(bat + 32f + 8f, out.x, 0f, "the next slot is one icon and one gap along");
         assertTrue(bat > 26f + 16f, "the ingredients sit right of the coin counter");
     }
+
+    @Test void aLorePageHasASlotOfItsOwnAfterTheIngredientsAndNeverAmongThem() {
+        Hud hud = new Hud(harness.assets(), harness.game(), 640, 360);
+        Vector2 out = new Vector2();
+        assertFalse(hud.slotCenter(ItemType.PAGE, out), "no page held, no slot");
+        harness.game().artifacts().collect("forest-2", 1, ItemType.BAT);
+        harness.game().artifacts().collectPage("forest-2", 2, 3);
+        assertTrue(hud.slotCenter(ItemType.PAGE, out));
+        float page = out.x;
+        assertTrue(hud.slotCenter(ItemType.BAT, out));
+        assertEquals(out.x + 32f + 8f, page, 0f, "the page's slot is the one after the last ingredient");
+        harness.game().artifacts().collectPage("forest-2", 3, 5);
+        assertTrue(hud.slotCenter(ItemType.PAGE, out));
+        assertEquals(page, out.x, 0f, "a second page shares the one slot (the icon carries a count)");
+    }
 }

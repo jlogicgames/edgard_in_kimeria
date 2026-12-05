@@ -18,6 +18,7 @@ import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Menu;
+import com.jlogicsoftware.kimeria.ui.MenuItem;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
 import com.jlogicsoftware.kimeria.ui.TaleReader;
@@ -510,5 +511,131 @@ class KimeriaGameTaleTest {
         assertDoesNotThrow(() -> { game.pause(); frames(SETTLE_FRAMES); game.resume(); frames(SETTLE_FRAMES); game.pause(); game.pause(); game.resume(); frame(); });
         assertEquals("TALE", state(), "a reader open when the player leaves is open when they come back");
         assertFalse(running());
+    }
+
+    // ---- the lore pages (#777, D199) ----
+
+    private ArtifactInventory artifacts() throws Exception { return (ArtifactInventory) get("artifacts"); }
+    private int pagesRead() throws Exception { return (int) get("pagesRead"); }
+    private MenuItem taleItem() throws Exception { return pauseMenu().items.get(TALE_ROW); }
+    private void collectPage(int page) throws Exception { artifacts().collectPage("forest-1", 9000 + page, page); }
+    private void pause() throws Exception { game.togglePause(); frame(); assertEquals("PAUSED", state()); }
+
+    @Test void aPageHeldShowsTheItemAndTheNewPageMarkAndReadingItClearsBoth() throws Exception {
+        startPlaying();
+        assertFalse(taleItem().visible.getAsBoolean(), "nothing told, no page: no item");
+        collectPage(3);
+        pause();
+        assertTrue(taleItem().visible.getAsBoolean(), "a page alone is something to read");
+        assertTrue(taleItem().mark.getAsBoolean(), "and it is new");
+        for (int row : new int[]{RESUME_ROW, RESTART_ROW, EXIT_ROW}) assertFalse(pauseMenu().items.get(row).mark.getAsBoolean(), "only the tale's row carries the mark");
+        openFromMenu();
+        assertEquals(1, tale().spreadCount());
+        assertEquals(TaleSpreads.PAGE_FIRST + 2, tale().registryIndex(0), "page 3 is the third page of the tale");
+        assertEquals(0b100, pagesRead(), "it is on show, so it is read");
+        assertEquals(0, mask(), "a page held never enters the run's told spreads: it is the inventory's");
+        harness.held.clear();
+        frame();
+        press(Input.Keys.ESCAPE);
+        assertEquals("PAUSED", state());
+        assertFalse(taleItem().mark.getAsBoolean(), "reading cleared the mark and it stays cleared");
+        assertTrue(taleItem().visible.getAsBoolean());
+    }
+
+    @Test void pagesAreToldInTheOrderOfTheTaleAfterTheOpeningWhateverOrderTheyWereFoundAndEachPageIsReadWhenItShows() throws Exception {
+        pauseWithTale(TaleSpreads.OPENING_MASK);
+        collectPage(5);
+        collectPage(1); // found second, told first
+        assertTrue(taleItem().mark.getAsBoolean());
+        openFromMenu();
+        assertEquals(4, tale().spreadCount(), "the opening's two spreads and the two pages");
+        int[] expected = {0, 1, TaleSpreads.PAGE_FIRST, TaleSpreads.PAGE_FIRST + 4};
+        for (int position = 0; position < expected.length; position++) assertEquals(expected[position], tale().registryIndex(position), "position " + position);
+        assertEquals(0, pagesRead(), "the opening is on show: no page read yet");
+        assertTrue(taleItem().mark.getAsBoolean());
+        tale().next(); tale().next(); frame();
+        assertEquals(0b00001, pagesRead(), "page 1 on show");
+        assertTrue(taleItem().mark.getAsBoolean(), "page 5 is still unread");
+        tale().next(); frame();
+        assertEquals(0b10001, pagesRead());
+        assertFalse(taleItem().mark.getAsBoolean(), "every page held has been shown");
+        collectPage(2);
+        assertTrue(taleItem().mark.getAsBoolean(), "a page found later is new again");
+    }
+
+    @Test void aPageLostWithItsRoomLeavesTheBookAndTheMarkAndASecuredPageStays() throws Exception {
+        startPlaying();
+        collectPage(4);
+        pause();
+        assertTrue(taleItem().mark.getAsBoolean());
+        artifacts().resetRoom(); // a death before a checkpoint (D26): Level.resetCurrentRoom does exactly this
+        assertEquals(0, artifacts().pagesMask());
+        assertFalse(taleItem().visible.getAsBoolean(), "nothing left to read");
+        assertFalse(taleItem().mark.getAsBoolean());
+        collectPage(4);
+        artifacts().keepRoom(); // a checkpoint
+        collectPage(6);
+        artifacts().resetRoom();
+        assertEquals(0b001000, artifacts().pagesMask(), "the secured page survives the later death");
+        assertTrue(taleItem().visible.getAsBoolean());
+        assertTrue(taleItem().mark.getAsBoolean(), "it was never read");
+    }
+
+    @Test void theLevelSaveCarriesThePagesHeldAndReadAndContinueBringsThemBackSecured() throws Exception {
+        startPlaying();
+        set("taleMask", TaleSpreads.OPENING_MASK);
+        collectPage(2);
+        collectPage(4);
+        artifacts().keepRoom();
+        collectPage(6); // provisional: the level's end secures it like a checkpoint
+        set("pagesRead", 0b000010);
+        set("currentLevelIndex", LEVEL);
+        game.loadNextLevel();
+        int saved = progress.taleMask();
+        assertEquals(0b101010, TaleSpreads.pagesOf(saved), "pages 2, 4 and 6");
+        assertEquals(TaleSpreads.OPENING_MASK, saved & ~TaleSpreads.PAGES_MASK);
+        assertEquals(0b000010, progress.pagesRead());
+        call("exitToMainMenu");
+        assertEquals(0, artifacts().pagesMask(), "leaving the run drops the inventory");
+        set("taleMask", 0);
+        set("pagesRead", 0);
+        call("continueGame");
+        assertEquals(TaleSpreads.OPENING_MASK, mask(), "the run's own spreads are the save's, without the pages");
+        assertEquals(0b101010, artifacts().pagesMask());
+        assertEquals(0b101010, artifacts().securedPagesMask());
+        assertEquals(0b000010, pagesRead(), "the page that was read stays read");
+        finishLoading();
+        frames(SETTLE_FRAMES);
+        assertEquals(0b101010, artifacts().pagesMask(), "the level start does not empty them");
+        pause();
+        assertTrue(taleItem().mark.getAsBoolean(), "pages 4 and 6 are still new");
+        openFromMenu();
+        assertEquals(5, tale().spreadCount(), "the opening and three pages");
+    }
+
+    @Test void continueFromASaveWithoutPagesHoldsNoneAndShowsNoMark() throws Exception {
+        progress.save(1, TaleSpreads.OPENING_MASK);
+        call("continueGame");
+        finishLoading();
+        frames(SETTLE_FRAMES);
+        assertEquals(0, artifacts().pagesMask());
+        pause();
+        assertFalse(taleItem().mark.getAsBoolean());
+        assertEquals(TaleSpreads.OPENING_MASK, mask());
+    }
+
+    @Test void aNewGameStartsWithNoPageAndNoReadMarkAndRemovesTheSavedOnes() throws Exception {
+        progress.save(1, TaleSpreads.OPENING_MASK | TaleSpreads.PAGES_MASK, TaleSpreads.ALL_PAGES);
+        call("continueGame");
+        assertEquals(TaleSpreads.ALL_PAGES, artifacts().pagesMask());
+        call("exitToMainMenu");
+        call("newGame");
+        assertEquals(0, pagesRead());
+        assertEquals(0, mask());
+        assertFalse(progress.exists());
+        assertFalse(prefs.contains(Settings.KEY_TALE_UNLOCKED));
+        assertFalse(prefs.contains(Settings.KEY_PAGES_READ));
+        load(LEVEL, true);
+        assertEquals(0, artifacts().pagesMask(), "the new run's inventory is empty");
     }
 }
