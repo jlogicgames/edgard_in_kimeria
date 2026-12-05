@@ -92,7 +92,10 @@ class KimeriaGameHealerInputTest {
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class<?>[]{Music.class}, (p, m, args) -> null));
         set("gamepad", new GamepadInput() {
             @Override protected Controller controller() { return null; }
+            // A real B raises all three signals: Back, "any button" and, in right-handed play, the Action button that confirms a choice.
             @Override public boolean back() { return padBack; }
+            @Override public boolean anyButtonPressed() { return padBack; }
+            @Override public boolean actionPressed() { return padBack; }
         });
         set("playSounds", false);
         set("instantText", true); // the lines show whole: a press advances at once

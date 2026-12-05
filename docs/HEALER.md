@@ -64,10 +64,11 @@ key repeats are ignored. Opening choices never confirms a choice with the same e
 At choices, arrows/WASD or controller stick/D-pad move the selection. Enter/Space or the
 active gameplay action keys confirm; controller A and gameplay action buttons confirm.
 Navigation takes priority over confirmation, including the mirrored D-pad mappings.
+Back takes priority over confirmation: the pad's B, which is also an action button, never chooses at a choice (D196).
 Touch/mouse selects a choice directly. **Back** (#797, D196) shows the previous line of the same
 conversation: Backspace, the controller's B, or a tap on the left third of the text box (and of the hint row under it).
 Every other key, button and tap keeps advancing exactly as above, the arrows and WASD included.
-The line returned to is whole at once (no typing again, no glint, the thread not tied again, no hand-over flight replayed;
+The line returned to is whole at once (no typing again, the thread not tied again, no hand-over flight replayed;
 a line already read is not typed again when going forward either). A Back press never also advances. It is spent without
 effect on the first line, while the screen opens, at the choices (it never chooses) and once the conversation is finished.
 The `< Back` hint (`HEALER_HINT_BACK`) shows on the left of the `Next >` row from the second line. All three inputs

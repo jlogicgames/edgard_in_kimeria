@@ -208,7 +208,7 @@ public final class HealerDialogue {
 
     /**
      * As above, with the Back press (#797: Backspace, the pad's B, a tap on the left of the box). A Back press never also advances;
-     * it is spent without effect on the first line, at the choices and once the conversation is finished.
+     * it is spent without effect on the first line, at the choices (even when its button also confirms) and once the conversation is finished.
      */
     public Choice interact(Language language, boolean freshAdvance, int navigation, boolean confirm, int clicked, boolean back) {
         if (opened < OPEN_SECONDS) return null;
@@ -217,6 +217,7 @@ public final class HealerDialogue {
             return freshAdvance ? advance(language) : null;
         }
         if (navigation != 0) { move(navigation); return null; }
+        if (back) return null; // spent: Back never chooses, even when the same press (the pad's B) also reads as an action button
         if (clicked >= 0 && clicked < choices().size()) { select(clicked); return choices().get(selected); }
         return confirm ? choices().get(selected) : null;
     }
@@ -225,7 +226,7 @@ public final class HealerDialogue {
     public boolean canGoBack() { return opened >= OPEN_SECONDS && !choosing && !finished && line > 0; }
 
     /**
-     * Shows the previous line of this conversation (#797), whole and settled: no letters typed again, no glint, and the thread stays
+     * Shows the previous line of this conversation (#797), whole and settled: no letters typed again, no thread draw-in, and the thread stays
      * as tied. False and nothing changes on the first line, across a choice and after the conversation has finished.
      */
     public boolean back() {

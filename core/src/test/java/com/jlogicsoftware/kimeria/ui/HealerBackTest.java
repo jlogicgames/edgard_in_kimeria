@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The Back action of a healer conversation (#797, D196): the previous line of the same conversation, whole and settled; ignored on
  * the first line, while the screen opens, across a choice and once the conversation is over; it never also advances, and it does not
- * replay the typing, the glint or the tying of the thread.
+ * replay the typing or the tying of the thread.
  */
 class HealerBackTest {
     private static final Language EN = Language.ENGLISH;
@@ -87,6 +87,7 @@ class HealerBackTest {
         assertFalse(meeting.canGoBack());
         assertFalse(meeting.back());
         assertNull(meeting.interact(EN, true, 0, false, -1, true), "Back at the choices does not choose");
+        assertNull(meeting.interact(EN, true, 0, true, -1, true), "nor when the same press also confirms (the pad's B is an action button)");
         assertTrue(meeting.choosing());
         assertEquals(last, meeting.currentLine());
 
@@ -124,7 +125,7 @@ class HealerBackTest {
         assertTrue(meeting.back());
         assertEquals(Msg.HEALER_TALE_THREAD_BOSS, meeting.currentLine());
         assertEquals(1f, meeting.threadTied(), "the tying line is not drawn again");
-        assertTrue(meeting.glintTime() >= 1.4f, "and its glint has run: " + meeting.glintTime());
+        assertTrue(meeting.lineTime() >= HealerDialogue.THREAD_TIE_SECONDS, "and its draw-in has run: " + meeting.lineTime());
         assertTrue(meeting.back());
         assertEquals(Msg.EDGARD_REPLY, meeting.currentLine());
         assertEquals(1f, meeting.threadTied(), "before the tying line the thread is still there once it was tied");
@@ -132,7 +133,7 @@ class HealerBackTest {
         meeting.advance(EN);
         assertNotEquals(Msg.EDGARD_REPLY, meeting.currentLine());
         assertEquals(1f, meeting.threadTied(), "forward again does not tie it afresh");
-        assertTrue(meeting.glintTime() >= 1.4f);
+        assertEquals(1f, meeting.threadTied());
     }
 
     @Test void aThreadNotYetTiedIsNotDrawnWhenSteppingBackToo() {
