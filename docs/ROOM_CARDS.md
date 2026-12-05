@@ -75,10 +75,12 @@ A card with `Side of` is the side room of a decoy portal ([TRAPS.md](TRAPS.md#de
 per-room property that `RoomCardsTest` honours, never a loosened threshold. For such a card `RoomCardsTest` stops asking for `Introduces`, `Develops` or
 `Combines` (D72: they may be `-`, and the two-introduction cap does not apply) and for `Beats`, `Beat time`, `First meeting` and the pace bounds (D105: no minimum of
 beats or distinct elements, no 1.5 s or 4.0 s per beat, no first-meeting pocket). What the exemption carries: D72 and D105 keep an early room new and busy and
-pace a learner; a late gauntlet of known monsters carries neither (the author, 2026-12-05). What stays checked: the room has a card, every field not named above, `Purpose`,
-`Retry cost` and `Mastered route` (the measured escape, not a time budget: D173), every element id known and every Tiled type in the registry; `Side of` names a long room that
-has a card and holds a `DecoyPortal` whose `side` is this room; a side room never appears in the shipped room order; it never carries `Role` `lesson` or `boss`; and its
-`D26` field says how the return portal stays reachable. D105 keeps binding the long rooms, whose card also lists the decoy (a `harmless` element, so it adds no beat).
+pace a learner; a late gauntlet of known monsters carries neither (the author, 2026-12-05). What stays checked: the room has a card, every required field
+(`Level`, `Role`, `Purpose`, `Retry cost` and `Mastered route`, the measured escape, not a time budget: D173), every element id known, every Tiled type in the registry, and an
+element met here for the first time is still announced by the card; the card and the map agree on which rooms are side rooms (a card with `Side of` is the room a
+`DecoyPortal` leads to, `Side of` names the long room that holds it, and that room has a card); a side room never carries `Role` `lesson` or `boss`; the check is
+`RoomCardsTest.aSideRoomCardIsExemptFromNoveltyAndDensityAndNothingElse` and its two siblings, on synthetic cards, since no shipped room is a side room yet. D105 keeps binding the long rooms (the decoy is a `Rooms`-layer marker, so it is no
+element of the long room and adds no beat).
 
 ## Element registry
 
