@@ -174,7 +174,8 @@ for the test version.
 - [ ] With a new player, ask them to explain head contact versus sword damage and the orange
    warning without prompting. Record misunderstood rules for #73; do not mark teaching
    complete merely because the scripted scenarios pass.
-- [ ] Time at least three mastered normal fights and three elixir fights from usable entrance
+- [-] **Cancelled 2026-12-05 ([#384](https://github.com/jlogicgames/edgard_in_kimeria/issues/384), closed as not planned): the author dropped timing mastered player runs; the boss card keeps the scripted hero's time.** (original text kept below)
+  Time at least three mastered normal fights and three elixir fights from usable entrance
    input to boss defeat, recording failed attempts separately. Also record the fixed death
    presentation and exit walk separately. Record fight replay cost alongside the
    roughly 20 s room hypothesis (D19); evaluate bosses separately from ordinary-room
