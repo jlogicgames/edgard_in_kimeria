@@ -58,7 +58,7 @@ public final class LoadingArms {
     public static final float EMBER_ALPHA = 0.16f, EMBER_PERIOD = 2.8f;
     /**
      * How long the fully lit sun is held before the hand-off to the game, in seconds. The author asked for "a short pause"
-     * (2026-12-05); the length is the implementer's choice and open to change in #824.
+     * (2026-12-05) and accepted 0.5 s the same day (#824).
      */
     public static final float HOLD_SECONDS = 0.5f;
     /** The value of {@link #advanceHold} while the sun is not yet fully lit. */

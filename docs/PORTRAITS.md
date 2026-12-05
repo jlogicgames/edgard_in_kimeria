@@ -72,7 +72,7 @@ The web loading screen ([#822](https://github.com/jlogicgames/edgard_in_kimeria/
 Kimeria as a detailed illustration in the portraits' finish (smooth, linear filter, light from the moon at the upper right) instead of the 24x36 pixel
 sprite. The composition and progress form are in [ART_DIRECTION.md, "Kingdom arms"](ART_DIRECTION.md#kingdom-arms-350-playtest-f12); the design
 and the script render are decided by the author, 2026-12-05 ([D201](DECISIONS.md#d201-the-loading-arms-are-a-script-render-the-one-procedural-art-exception-and-their-atlas-is-2x-824-2026-12-05-excepts-d21-and-principle-6-of-the-style-system)).
-The hand-off to the game waits for the fully lit sun to be held for `LoadingArms.HOLD_SECONDS` (0.5 s, so a cached reload shows about 0.625 s of light plus the hold; the length is open to change in [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)).
+The hand-off to the game waits for the fully lit sun to be held for `LoadingArms.HOLD_SECONDS` (0.5 s, so a cached reload shows about 0.625 s of light plus the hold; the author accepted 0.5 s on 2026-12-05, [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)).
 
 | Piece | Path | Notes |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ holds `EXPORT` = `LoadingArms.TEXELS` = 2 texels to each, so the piece table, th
 to an art pixel) is reduced by exactly 2 to make the atlas.
 `assets/images/ui/loading-arms.png` is registered in the `tools/check_sprite_art.py` contracts (960x768, `LOADING_ARMS_IMAGE_SIZE`; indexed, at most
 256 palette entries; soft alpha allowed; a transparent tRNS entry required); the art itself is the one script render the gate lists by name (below). `tools/test_loading_arms.py` is run by hand and is
-not part of any Gradle task or CI gate yet ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824) tracks wiring it in; the checklist includes updating this document).
+not part of any Gradle task or CI gate (the author accepted that when [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824) closed; wiring it in is a new issue).
 
 Regenerate from the repository root with `python3 -I tools/loading_arms.py`. It rewrites the master and the atlas, and prints the `PIECES` table
 (`{x, y, w, h, dx, dy}` rows, in texels) that `core/.../ui/LoadingArms.java` copies; paste it there when the layout changes.
