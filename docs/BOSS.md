@@ -198,7 +198,8 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 
 - The entrance (x 2640-2688, the hero's spawn frame) and the exit (x 2968-2992, where the portal opens): rocks are aimed at the
   nearest place beside them, a root over them is left out, and a blow whose dome would touch them does not start. A hero
-  standing there faces the sweep and the counter alone.
+  standing there faces the sweep and the counter alone. One narrow exception, the head-stomp blast (D204): it goes off under the
+  boss's trunk wherever it stands, so it can kill the hero pogoing on the head over a span, never one beside the boss ([below](#the-head-stomp-blast-d204)).
 - A respawned hero meets a sleeping boss on its throne. After a hero's death the attack under way plays on, harmless, so
   what killed him stays seen (a root bites with its first pixel, then rises), and no new rock is thrown; the boss's defeat
   removes every attack.
@@ -237,7 +238,7 @@ this room's dark floor. That run did not cover how the sounds are heard, the fee
 
 **Status — 2026-12-05:** approved by the author in chat and built ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)).
 Accepted by the automated tests (`BossStompBlastTest`, `BossFxTest`, `AllocationBudgetTest.bossStompBlastThroughTheRealLevel`) with the
-real hero physics, tracked in [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851); PR 845. The check in the running game is still open ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)): whether the blast reads as an explosion, whether the tell is readable and the sound by ear are the author's to judge, and so is the known limit below (the boss standing on a protected span never tells).
+real hero physics, tracked in [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851); PR 845. The check in the running game is still open ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)): whether the blast reads as an explosion, whether the tell is readable and the sound by ear are the author's to judge. The author decided on 2026-12-05 that the boss tells and blasts wherever it stands, a protected span included, so a hero can never pogo on its head for good (the narrow D59 exception below).
 
 **Why:** the hero could bounce on the treant's head for ever (the stomp bounce, D4, never hurt it and no attack fired while he was
 in the air), so a hero who never came down never fought. Now the head answers a run of stomps. It is not a special attack: it
@@ -269,10 +270,18 @@ has its own state, `STOMP_TELL`, no poise and no place in the choice by the hero
   his feet 8 px over it to a frame under it, at any place the trigger can fire from (`BossStompBlastTest` scans them), and
   stands 80 px out along the floor. Touching its edge is not reaching. The ordinary blow's dome (96 x 40 on the floor line), its
   wind-up, timing, sound and shake are unchanged; only its look is now this explosion at the dome's size (below).
-- **Protected spans (D59):** the zone is cut off where a span or a wall begins, so it never lies on one, and the tell does
-  not start (the hero is bounced as before and the count starts again) when the trunk (12 px to either side of the body
-  centre) is not on clear ground. In the arena that is the boss standing on the entrance's frame (x 2640-2688) or the exit's
-  place (x 2968-2992): a hero who pogoes there is not blasted. Known limit, whether it is acceptable is the author's to decide ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)).
+- **Protected spans (D59), a narrow exception:** the tell starts and the blast goes off wherever the boss stands, the entrance's frame
+  (x 2640-2688) and the exit's place (x 2968-2992) included; the arena's walls are x 2576 and 2992, so the right wall and the exit's
+  place are the same ground, and a boss against it stands on the span. The zone is still cut off where a span or a wall begins
+  (`BossArena.blastStretch`): the clear ground on the boss's side of each span, joined with the trunk's own columns (12 px to either
+  side of the body centre). So the blast lies on a span only under the trunk. It reaches the hero on the head, the one who chose the
+  fight and who has been warned three bounces long, and it never reaches a hero who stands beside the boss on a span (a respawned
+  hero at the entrance, a hero walking to the exit), because nothing outside the trunk's columns lies on the span. A trunk wholly
+  inside a span has no ground of its own, so the zone is only its columns: a hero on clear ground a body's width away is not in it
+  either (`BossStompBlastTest.aHeroBesideTheBossOnASpanIsNotReached`). What is lost: the span no longer protects a hero on the boss's
+  own head; the ordinary blow keeps its refusal, and every other special its cut (D59 unchanged for them).
+  Seen: the explosion is drawn in the same stretch, never narrower than 40 px (`STOMP_LOOK_MIN`: a trunk's 24 px widened 8 px each
+  side, inside the walls), so it keeps its shape; the 16 px of drawing past the trunk kill nothing.
 - **Measured with the real hero** (60 fps, `Player` constants: bounce 335 px/s up, run 129 px/s): a bounce from the head to the
   same height lasts **0.85 s (51 frames)**, and the head's body is 24 px wide against the hero's 14, so he must move 19 px
   (0.15 s) to leave its columns. The least steering that was enough was 8 frames (0.13 s) and the latest he could start was
@@ -314,7 +323,7 @@ flash, 32 dome dots, 30 spray dots and 10 chips) is gone.
 - No new hue (D157, D174): white, the blow's `b8bc00` with its lighter `e6ea7a` and darker `8a8e00` tints (both already the boss's core
   and eyes), neutral grey smoke, and the lance root's bark colours. The fireball is white-pale in its first frames and fades to green,
   so no bright yellow-green lies over the boss's yellow face for more than a few frames; the face is clear again by frame 8.
-- Every hard particle is born and ends inside the zone, over the floor line and on clear ground (`BossFxTest`; the arc of a thrown
+- Every hard particle is born and ends inside the zone, over the floor line and on the stretch it is cut to (clear ground; under a boss on a span the 40 px stretch round its trunk, inside the walls; `BossFxTest` also runs 40 px stretches 12 px from either wall; the arc of a thrown
   chunk is checked at spawn and lowered until it fits); a soft blob's drawn box lies inside the zone's box while it is seen
   (alpha 0.2 or more). Near a span the blobs shrink with the cut zone.
 - `BossFx` pools: 36 soft and 384 hard, peaks 27 and 288 from the head-stomp blast (the blow alone peaks at 22 and 173, with its specks; 40 seeds at 30, 60 and 144 fps, both warning lengths), 33 % headroom.
@@ -325,10 +334,17 @@ flash, 32 dome dots, 30 spray dots and 10 chips) is gone.
 ### Code, tests and measured times
 
 `Boss` counts the stomps, owns the state and the trigger (`resolveStompBlast`); `BossAttacks` (`Kind.STOMP_BLAST`) holds the
-tell and the zone (`stompBlastReaches`), `BossArena.clearStretch` the cut, `BossFx.stompSpeck` and `stompBlast` the particles (the thrown chunks use `KimeriaParticleSystem.spawnArc`, a gravity arc).
+tell and the zone (`stompBlastReaches`), `BossArena.blastStretch` the cut, `BossFx.stompSpeck` and `stompBlast` the particles (the thrown chunks use `KimeriaParticleSystem.spawnArc`, a gravity arc).
 Allocation: 0.1, 0.2 and 0.2 B/frame in 3 runs (`AllocationBudgetTest.bossStompBlastThroughTheRealLevel`; the hero's own update allocates in the
 harness, so that scenario steps his fall with the shared gravity). `BossFightRouteTest` times are unchanged: the scripted routes
 never stomp the head three times in a row.
+
+On a span (D204, the narrow D59 exception) `BossStompBlastTest` pins, with the real arena and hero: the tell starts and the blast kills the pogoing hero with
+the boss on the entrance's frame (x 2664), against the right wall on the exit's place (x 2980), half on the exit span, and on the
+64 px of ground left of the entrance (the narrowest clear stretch); `blastStretch` for every kind of place; a hero beside the body on a
+span is not reached (`aHeroBesideTheBossOnASpanIsNotReached`); the escape by steering away on both spans (latest safe start frame 43 and 42 of
+51, as on open floor, 43); and the tell's specks and the explosion stay inside the walls with a size (`theTellAndTheExplosionOnASpanStayInsideTheRoomAndAreDrawn`).
+`aBossWhoseTrunkIsOnASpanNeverTellsAndTheHeroPogoesOn`, which pinned the old limit, is replaced by them (#851).
 
 ## The treant, its attack frames and the platform lift (#699, card)
 

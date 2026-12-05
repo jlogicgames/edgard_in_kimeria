@@ -1425,6 +1425,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 - **Status:** Implemented by [#261](https://github.com/jlogicgames/edgard_in_kimeria/issues/261), approved by the author on 2026-11-10 (plan and answers in [ROOMS.md](ROOMS.md#forest-2-trap-placement-plan-261-d59)). Automated tests only; nobody has seen the new sprites, the earth blocks that hold the vine and the stone, or the lengthened room in the running game (tracked by #261).
 - **Decision:** `forest-entry` is not touched: it has no free floor (gaps of 64, 16 and 48 px between its hazards), already takes 16.27 s and holds the level's Bomb. `forest-canopy` is lengthened by **448 px (28 tiles) at x = 1808**: floor, tile layer (28 columns), the `Deadline` and everything right of the cut move or grow; the old exit 1872 became 2320 and the **boss room is only translated by +448** (Room 2560-3008, entrance 2640,304, Boss object 2912,304; nothing inside it changed). Map width 160 -> 188 tiles. Three traps stand in the new stretch, one at a time, each alone, no enemy added: T1 `ThornVine` x 1896 (anchor x 1908, y 256, floor 64 below, `period` 4.5, `amplitude` 50, `phase` 0); T2 `ExplosiveRoot` x 2064, y 296 (stands on the floor, blast square x 2040-2104); T3 `FallingStone` x 2224 from the room top (320 px drop, zone x 2208-2240, y 288-320). Both the vine and the root are placed for the first time in any level. No hints, no Bomb companion, no extra stone pickup. The Bomb (x 656, entry room) is unchanged.
+- **Amended by D204 (2026-12-05):** the forest boss's head-stomp blast goes off on a protected span too, but only under the boss's trunk, so it kills the hero on the head and never one beside the boss; no other special changes.
 - **Rules kept:** D7 (the vine's motion, the root's wind-up and the stone's growing shadow are the telegraphs), D26 (no ammunition on the route; the root's bypass is the floor jump the loader validates), D42/D47 explosive rule, D3 room retry, D44-D47 placement rules (every gap between a lethal area and the entrance, the exit and the other traps is at least 48 px: Bat reach to vine 80, vine to root envelope 48, root envelope to stone zone 64, stone zone to exit 80).
 - **Measured (scripted hero, real input, zero ammunition; `Forest2TrapsTest`, `RoomReplayTest`):** `forest-canopy` mastered route **9.48 s** (was 5.00 s), the same jumping the root or walking through it and with the longer-warnings assist; collection route 9.48 s (was 5.00 s); collection returns through the canopy 9.62 s then 9.48 s (was 5.13 / 5.00 s); `forest-entry` 16.27 s and 20.00 s unchanged. The vine is reached at 4.87 s and passed with 0.8 s of slack; a blind walker started at every 0.1 s offset is killed in 15 of 45 cases. The root is passed unlit by a takeoff with the body's right edge 5 to 57 px before it (measured every pixel); walking through the lit root survives. The stone warns for 49 / 73 updates (0.8 / 1.2 s).
 - **Test changes, stated plainly (no tolerance relaxed):** new `Forest2TrapsTest`; `BossCombatTest` coordinates 2112 -> 2560 and 2192,304 -> 2640,304; `RhythmTrapsTest` allowance (`ThornVine` in forest-2); `ExplosiveTrapsTest` census (one root in forest-2); `FallingTrapsTest` census (one stone, no branch in forest-2); `RoomReplayTest` unchanged. `tools/check_tiled_links.py` now applies an object group's `offsetx` / `offsety` like the game's loader (it ignored forest-2's -16 `SpawnPoints` offset); test added.
@@ -7145,7 +7146,8 @@ points above are met where the text does not say, and what was added:
 
 - **Status:** Accepted, 2026-12-05. The author approved the rule in chat; built the same day and accepted by the automated tests
   with the real hero physics ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851), PR 845). The check in the running game is open ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)): the look, the tell and the sound are the author's to
-  judge, and so is the known limit that a boss standing on the entrance or exit span never tells, so the hero can still pogo there.
+  judge. *Revised 2026-12-05 (the author: the first build's known limit, that a boss standing on the entrance or exit span never told so
+  the hero could pogo there, is not acceptable):* the tell and the blast now happen wherever the boss stands, see "Protected spans" below.
 - **Why:** the hero could bounce on the treant's head for ever. The stomp bounce (D4) never hurt the boss and no attack of the boss
   fired at a hero in the air (the specials wait for a landing, D174), so a hero who never came down never fought.
 - **Decided** (full card: [BOSS.md](BOSS.md#the-head-stomp-blast-d204)):
@@ -7158,10 +7160,19 @@ points above are met where the text does not say, and what was added:
   - **Blast:** on the fall that would be the fourth stomp, when the hero is falling with his feet within 8 px over the head (or at most
     24 px under it) and over the body's columns, the boss sets off a blast round its body centre instead of letting the stomp bounce
     happen. The zone is an ellipse 160 px wide and 72 px up and down from the body centre, cut off at the floor, the walls and the
-    protected spans (D59); lethal; the boss then recovers 0.3 s and its special clock restarts. No chance (D7).
+    protected spans (D59, but see the exception below); lethal; the boss then recovers 0.3 s and its special clock restarts. No chance (D7).
+  - **Protected spans (2026-12-05, amends D59, the author's decision):** a hero who stomps the head three times in a row is answered wherever
+    the boss stands. The zone is cut to the clear ground on the boss's side of each span and wall, joined with the trunk's own 24 px of
+    columns (`BossArena.blastStretch`), so it lies on a span only under the trunk: it kills the hero on the head and never a hero beside
+    the body on a span, whose refuge D59 keeps. Why this is argued and narrow: the hero on the head chose the fight and was warned three
+    bounces long, a span protects a hero who *stands* there, the ordinary blow and every other special keep their refusal and cut, and the
+    loophole it closes (a perch to pogo on for ever) costs the fight its point. What is lost: a hero on the boss's head over a span is not
+    protected; and a trunk wholly inside a span leaves the clear ground beside it out of the zone. The explosion is drawn in the same
+    stretch, never narrower than 40 px, inside the walls (the arena's walls, x 2576 and 2992, coincide with the entrance's and exit's
+    spans at the right end, so a boss against the right wall stands on the exit span).
   - **Safe answers:** steer away during the third bounce (0.15 s of steering is enough; he can start as late as 0.72 s into the tell),
-    land elsewhere, hit the boss with the sword, or stop at three stomps. A boss whose trunk stands on a protected span never tells:
-    the hero is bounced as before and the count starts again.
+    land elsewhere, hit the boss with the sword, or stop at three stomps. The boss tells and blasts wherever it stands,
+    on a protected span too (the exception to D59 below).
   - **The assist (D170, D171):** the tell is `TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS` (0.85 s) and the assist doubles it: it
     starts after the second stomp and lasts two bounces, with `boss_blow_charge_long`.
   - **Look and sound:** an explosion, bigger than the blow's old burst in the same palette (white, `b8bc00` with its `e6ea7a` and
@@ -7180,8 +7191,9 @@ points above are met where the text does not say, and what was added:
     previous build over 40 seeds and 80 frames). The old burst (56 px flash, 32 dome dots, spray and chips) is removed.
 - **Amends:** D13 and D174 (the stomp bounce is now three in a row, then the blast, where D4 left it unlimited on the boss), D157 (the
   `BossFx` pools went from 8 and 160 to 36 and 384 for peaks of 27 and 288).
-- **Gates and measures:** `BossStompBlastTest` (26 tests: each reset, the tell, the trigger height, the zone, the escape measured with
-  the real `Player`, the assist, the spans, defeated and abandoned), `BossFxTest` (peaks, containment of the particles and of the blobs' boxes, colours, an explosion and not a ring, the pops, determinism, for the blow's dome as for the blast's zone),
+- **Gates and measures:** `BossStompBlastTest` (33 tests: each reset, the tell, the trigger height, the zone, the escape measured with
+  the real `Player`, the assist, the spans (tell and blast with the boss on either span and at the walls, a hero beside it not reached, the escape and the
+  visuals inside the room), defeated and abandoned; `aBossWhoseTrunkIsOnASpanNeverTellsAndTheHeroPogoesOn`, which pinned the old limit, was replaced on purpose, no tolerance changed), `BossFxTest` (peaks, containment of the particles and of the blobs' boxes, colours, an explosion and not a ring, the pops, determinism, for the blow's dome as for the blast's zone),
   `AllocationBudgetTest.bossStompBlastThroughTheRealLevel` (0.1, 0.2 and 0.2 B/frame in 3 runs, ceiling 8; the hero's own update allocates about
   400 B/frame in the harness, so the scenario steps his fall itself), `test_generate_sounds.py` (`boss_stomp_blast.wav`: 0.85 s,
   -18.1 dBFS RMS, peak -3.0), `SoundPreloadTest`. No limit or tolerance was loosened; the pools keep their 33 % headroom (the blow's peaks, 22 and 173, are under the blast's 27 and 288), and the one relation that changed is `theStompBlastIsBiggerThanTheBlowsBurstAndTheSameEffect` (the blast's hard particles are at least 1.5 times the blow's, was 2 times the old burst's, which no longer exists: measured 208 against 120). The redo (2026-12-05) only added the two tints (`e6ea7a`, `8a8e00`) to `BossFxTest`'s colour whitelist, added `KimeriaParticleSystem.spawnArc` (a gravity arc, lift 0 is the old line to the float) and measured the pools again.

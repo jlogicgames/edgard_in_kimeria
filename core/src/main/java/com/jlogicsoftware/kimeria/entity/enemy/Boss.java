@@ -308,14 +308,14 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     /** True while the next fall onto the head sets the blast off: the tell is on and the third stomp has been made. */
     private boolean stompBlastArmed() { return current == State.STOMP_TELL && stompCount >= STOMPS_TO_BLAST; }
 
-    /** One stomp has bounced the hero; the third (the second with the assist) starts the tell, if the blast fits off the spans. */
+    /** One stomp has bounced the hero; the third (the second with the assist) starts the tell, wherever the boss stands (D204). */
     private void countStomp() {
         if (!awakened || attacks == null || (current != State.WALK && current != State.IDLE && current != State.RECOVERY
             && current != State.STOMP_TELL)) { stompCount = 0; return; }
         stompCount++;
         if (current == State.STOMP_TELL || stompCount < stompsToTell()) return;
         Rectangle me = hitboxBoundsInto(bodyScratch);
-        if (!attacks.start(BossAttacks.Kind.STOMP_BLAST, 0, me.x + me.width * HALF)) { stompCount = 0; return; }
+        attacks.start(BossAttacks.Kind.STOMP_BLAST, 0, me.x + me.width * HALF);
         int count = stompCount;
         change(State.STOMP_TELL);
         stompCount = count;
@@ -593,8 +593,9 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
      * The head-stomp blast (D204): with the tell on and the third stomp made, the hero falling with his feet within
      * {@value BossAttacks#STOMP_BLAST_BAND} px of the head's top (or a frame's fall past it) and over the body sets it off, round
      * the body centre. A hero who is not over the body at that moment is not blasted: the tell goes on, the boss standing still,
-     * until he stands on something (a landing ends the run) or the sword or the limit takes it back. It never goes off when the
-     * zone would lie on a protected span (the tell does not start there).
+     * until he stands on something (a landing ends the run) or the sword or the limit takes it back. It goes off wherever the boss
+     * stands, a protected span included: the zone is cut off there so it kills the hero on the head and no one beside the body
+     * (D59, narrow exception).
      */
     private void resolveStompBlast() {
         if (!stompBlastArmed()) return;

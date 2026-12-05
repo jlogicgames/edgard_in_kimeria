@@ -113,18 +113,23 @@ public final class BossArena {
     }
 
     /**
-     * The stretch of clear ground that holds a body {@code halfWidth} px to either side of {@code centre} (D204): between the walls
-     * and the protected spans on either side of it. Writes its left and right ends into {@code out[0]} and {@code out[1]}; false,
-     * with {@code out} unchanged, when the body would stand on a span or outside the walls. No allocation.
+     * The stretch the head-stomp blast reaches along the floor (D204), for a body {@code halfWidth} px to either side of
+     * {@code centre}: the clear ground on the centre's side of each protected span and between the walls, joined with the body's
+     * own columns. Writes its left and right ends into {@code out[0]} and {@code out[1]}. Where the body stands on clear ground
+     * that is the whole clear stretch round it; where it stands on a span (or part on one) the blast still goes off, but only
+     * the body's columns lie on the span (D59, narrow exception: the hero on the head chose the fight), so a hero beside the
+     * body on the span is not in it, and a centre inside a span has no clear ground of its own. No allocation.
      */
-    public boolean clearStretch(float centre, float halfWidth, float[] out) {
-        if (!clear(centre, halfWidth)) return false;
+    public void blastStretch(float centre, float halfWidth, float[] out) {
         float from = left, to = right;
-        if (centre <= entranceLeft) to = Math.min(to, entranceLeft); else from = Math.max(from, entranceRight);
-        if (centre <= exitLeft) to = Math.min(to, exitLeft); else from = Math.max(from, exitRight);
-        out[0] = from;
-        out[1] = to;
-        return true;
+        if (centre <= entranceLeft) to = Math.min(to, entranceLeft);
+        else if (centre >= entranceRight) from = Math.max(from, entranceRight);
+        else { from = Math.max(from, centre); to = Math.min(to, centre); }
+        if (centre <= exitLeft) to = Math.min(to, exitLeft);
+        else if (centre >= exitRight) from = Math.max(from, exitRight);
+        else { from = Math.max(from, centre); to = Math.min(to, centre); }
+        out[0] = Math.min(from, centre - halfWidth);
+        out[1] = Math.max(to, centre + halfWidth);
     }
 
     /**
