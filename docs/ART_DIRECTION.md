@@ -1024,7 +1024,7 @@ depends on it.
   `FLOWERS_JUMP_REACH` of the flower, either side, wherever floor of the flower's own level lies under the overlap (jump length 114.08 px
   plus the 14 px body, band 74.15 px plus the 28 px body height, both derived from the `Player` constants in Java), so a short running jump
   from a flower never lands in danger.
-  Why 8 and not 14 or 18. Candidate places at an 8 px step that one rule alone blocked (`forest-0` / `forest-1` / `forest-2`): the
+  Why 7 and not 14 or 18. Candidate places at an 8 px step that one rule alone blocked (`forest-0` / `forest-1` / `forest-2`): the
   running jump 46 / 32 / 10, standing places 54 / 34 / 17, travel areas 8 / 21 / 0, pickups 7 / 8 / 0, other decor 33 / 30 / 4. In
   `forest-2` no valid place is left: the clump of PR #837 in `forest-entry` (x 680) was removed because it ends exactly where the room
   exit begins (the hero must walk through it to leave), and the rest of the map is closed by the running-jump rule, the 48 px lethal gap,
