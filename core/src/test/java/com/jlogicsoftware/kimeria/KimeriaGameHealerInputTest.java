@@ -49,7 +49,7 @@ class KimeriaGameHealerInputTest {
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private final Vector2 cursor = new Vector2();
-    private boolean touching, justTouched, padBack;
+    private boolean touching, justTouched, padBack, padStart;
     private KimeriaGame game;
     private Overlay overlay;
     private Batch batch;
@@ -96,6 +96,7 @@ class KimeriaGameHealerInputTest {
             @Override public boolean back() { return padBack; }
             @Override public boolean anyButtonPressed() { return padBack; }
             @Override public boolean actionPressed() { return padBack; }
+            @Override public boolean pausePressed() { return padStart; }
         });
         set("playSounds", false);
         set("instantText", true); // the lines show whole: a press advances at once
@@ -136,7 +137,7 @@ class KimeriaGameHealerInputTest {
             game.renderOverlay(batch, atStart.equals(get("uiState")));
         } else set("justReturned", false);
         harness.pressed.clear();
-        justTouched = padBack = false;
+        justTouched = padBack = padStart = false;
     }
 
     private void frames(int count) throws Exception { for (int i = 0; i < count; i++) frame(); }
@@ -295,5 +296,38 @@ class KimeriaGameHealerInputTest {
         tap(Input.Keys.SPACE);
         assertLine(Msg.HEALER_TALE_HEROES, "the conversation goes on after the pauses");
         assertPausesAndResumesOnTheSameSpot(Input.Keys.ESCAPE);
+    }
+
+    // ---- the controller's Start pauses a conversation too (D198) ----
+
+    private void startPauses() throws Exception {
+        Msg line = healer().currentLine();
+        boolean choosing = healer().choosing();
+        padStart = true;
+        frame();
+        assertEquals("PAUSED", state(), "Start opens the dialogue pause menu");
+        assertTrue((boolean) get("pausedHealer"));
+        assertEquals(line, healer().currentLine(), "the press paused and did not advance");
+        frames(SETTLE_FRAMES);
+        assertEquals("PAUSED", state(), "one press, one pause");
+        padStart = true;
+        frame(); // Start closes the pause menu as it does in play
+        harness.held.clear();
+        frames(SETTLE_FRAMES);
+        assertEquals("HEALER", state(), "Start again returns to the conversation");
+        assertEquals(line, healer().currentLine());
+        assertEquals(choosing, healer().choosing());
+    }
+
+    @Test void theControllersStartPausesATaleAnAChoiceAndAfterAResume() throws Exception {
+        open(farewell(), 1);
+        startPauses();
+        startPauses();
+        tap(Input.Keys.SPACE);
+        assertLine(Msg.HEALER_TALE_HEROES, "the conversation goes on after the pauses");
+        open(new HealerDialogue(false, false, false, false, false, false, true), 0);
+        for (int i = 0; i < 8 && !healer().choosing(); i++) tap(Input.Keys.SPACE);
+        assertTrue(healer().choosing());
+        startPauses();
     }
 }

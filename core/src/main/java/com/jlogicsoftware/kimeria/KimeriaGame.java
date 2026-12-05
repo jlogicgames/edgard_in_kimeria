@@ -1212,7 +1212,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void updateHealer(float dt) {
         boolean fresh = dialogueInput.skipPressed(Gdx.input);
         if (justReturned) return; // the press that brought the player back answers nothing; its keys count as held (D164)
-        if (dialogueInput.keyPressed(Input.Keys.ESCAPE) || systemBackPressed() || touchControls.pausePressed()) {
+        if (dialogueInput.keyPressed(Input.Keys.ESCAPE) || systemBackPressed() || gamepad.pausePressed() || touchControls.pausePressed()) { // the pad's Start too (D198)
             pausedHealer = true;
             uiState = UiState.PAUSED;
             return;

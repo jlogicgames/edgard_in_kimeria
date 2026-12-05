@@ -68,7 +68,7 @@ a consumer. A menu mapping and a gameplay mapping may intentionally differ.
 - Dialogue Back (D196) is one path, `HealerDialogue.back()`, fed by Backspace, the pad's `back()` and a tap on the left third of the box; it never also advances, and every other key keeps advancing.
 - Dialogue presses first reveal, then advance. Opening choices does not confirm
   them with the same event. Navigation wins over confirmation, including mirrored
-  D-pad actions. Only Esc currently opens dialogue pause; Resume preserves the
+  D-pad actions. Only Esc, the system Back, the pad's Start (D198) and the touch pause button currently open dialogue pause; Resume preserves the
   line/choice and suppresses held inputs. Follow HEALER.md rather than applying
   ordinary gameplay pause bindings to dialogue automatically.
 

@@ -75,9 +75,9 @@ The `< Back` hint (`HEALER_HINT_BACK`) shows on the left of the `Next >` row fro
 feed `HealerDialogue.back()`; the press that opens the dialogue and the one that returns from the pause answer nothing (D164).
 **Esc stays the pause key and nothing skips a conversation** (#798, D196): the opening book skips on Esc because it is
 a story page, while a conversation is read line by line (one or two lines per tale since D188) and holds choices and hand-overs
-that a skip would have to step over. Esc, the system Back and the touch pause button open the pause menu in a tale,
-at a choice and after a Resume alike (`KimeriaGameHealerInputTest`); the controller's Start opens no pause here and advances like every
-controller button. Only these open pause during the dialogue;
+that a skip would have to step over. Esc, the system Back, the controller's Start (D198) and the touch pause button open the pause menu in a tale,
+at a choice and after a Resume alike (`KimeriaGameHealerInputTest`); the pause press never also advances. Start closes the pause menu again,
+as it does in play. Only these open pause during the dialogue;
 Resume returns to the same line/choice with held inputs suppressed. Pausing freezes typing.
 Leaving the window does not pause the dialogue, which already waits for a press; the first frame back answers nothing (D164).
 The pause glitch processes the frozen dialogue (portraits, current text and choices); the
