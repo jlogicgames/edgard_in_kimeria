@@ -19,7 +19,7 @@ creators allow use in this game but do not allow redistributing the art itself, 
 The list is the start of the licence audit of [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774), which also decides whether the creators are asked for permission, the art is
 redrawn ([#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)) or the F-Droid anti-feature for non-free assets is accepted. Material under a free licence (Hero Knight 2, CC0; the
 fonts, CC0 or OFL; pixelfx, MIT) is covered by its own licence, given below. The licence of the author's own art, music and sound is
-decided in [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774). This scope note is the author's wording, not legal advice.
+decided in [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774). The menu music `assets/audio/main_menu.mp3` is the author's own, written for the earlier versions of the game (author, 2026-12-05); it is not third-party. Every asset group, with its source and what was done with it, is in [`docs/ASSET_INVENTORY.md`](docs/ASSET_INVENTORY.md). This scope note is the author's wording, not legal advice.
 
 ## Hero Knight 2 (CC0)
 

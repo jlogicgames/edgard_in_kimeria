@@ -3,7 +3,9 @@
 Source: the author supplied the original story and three DOSBox screenshots on
 2026-10-20. The original DOS game dates to **1994**, as confirmed by the author
 and the credits screen: `Copyright 1994 (С) Company MOTO`. The initially supplied
-1995 date came from a file timestamp and was corrected by the author.
+1995 date came from a file timestamp and was corrected by the author. The DOS game is the author's own game (author,
+2026-12-05), so its screenshots in `docs/references/original-dos/` and the characters remastered from them are the author's own work
+([ASSET_INVENTORY.md](ASSET_INVENTORY.md)).
 
 [Author-supplied playthrough](https://www.youtube.com/watch?v=8hD09QE4U3Q).
 The video could not be fetched during this edit; the transcriptions below come from

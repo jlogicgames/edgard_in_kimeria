@@ -13,8 +13,8 @@ it fits the game's concept. Consequences:
 - Every shipped sound is original and synthesized by `tools/audio/generate_sounds.py`. This is a requirement,
   not a preference: originality and zero licensing risk (project-original, like `intro.wav`).
 - Sounds are generated, never sampled. Every sound effect is now synthesized: the effects inherited from the Flame/Rust
-  versions were all replaced in #313 (jump first, then the rest in three batches, below). Only music remains from
-  elsewhere (`main_menu.mp3`, #189).
+  versions were all replaced in #313 (jump first, then the rest in three batches, below). The one sound that is not
+  synthesized is the menu music `main_menu.mp3`, the author's own, written for the earlier versions (author, 2026-12-05).
 
 ## Redo of all sounds in the jump's voice style (#313, author's decision 2026-11-13)
 
@@ -73,7 +73,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
 
-Not effects and out of scope: `intro.wav` (project-original music, 16 s), `exit_fanfare.wav` (project-original music, 3 s, see "Exit fanfare") and `main_menu.mp3` (music from the Flame/Rust versions, tracked in #189).
+Not effects and out of scope: `intro.wav` (project-original music, 16 s), `exit_fanfare.wav` (project-original music, 3 s, see "Exit fanfare") and `main_menu.mp3` (the author's own music from the earlier versions, see [ASSET_INVENTORY.md](ASSET_INVENTORY.md)).
 Findings that shape the plan:
 
 - The inherited levels were all over the place (RMS from -13.5 to -30.9 dBFS; `collect` peaks at 0 dBFS, `button_click` at
@@ -89,7 +89,7 @@ Findings that shape the plan:
 2. **Batch 2, boss and menu (accepted by the author 2026-11-13):** `boss_hit`, `boss_restore`, `button_click` (click and quiet hover).
 3. **Batch 3, environment (accepted by the author 2026-11-13):** `wall_rumble` (loop, must stay seamless), `grit_fall`.
 4. **Done (2026-11-13):** all batches approved; the replaced files kept their names (the old variants live in git history),
-   no obsolete sound file or sound licence note remains, and `docs/DEVELOPMENT.md` is updated. `main_menu.mp3` stays under #189.
+   no obsolete sound file or sound licence note remains, and `docs/DEVELOPMENT.md` is updated. `main_menu.mp3` is the author's own music (see [ASSET_INVENTORY.md](ASSET_INVENTORY.md)).
 
 ## The recipe (as in `tools/audio/generate_sounds.py`)
 

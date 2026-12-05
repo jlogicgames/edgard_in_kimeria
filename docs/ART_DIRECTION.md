@@ -1031,7 +1031,7 @@ depends on it.
   monster reach or missing floor. `forest-0-lever` holds the first harmless honey fungus, so no flower stands there
   (`DecorTest.forestZeroMeetsTheHarmlessFungusBeforeTheFlowers`); allowing it would add places in `forest-0`. `forest-1-tree` keeps only
   its one clump (`TreeClimbTest`). With 7 flowers against 3 honey fungi the decoys still outnumber the fungi.
-  A flower needs solid floor for one running jump (128 px) on each side (quicksand and a pit are not floor; a solid wall stops the run), and the 48 px lethal-gap rule sees the whole map: only the running-jump rule against lethal areas is limited to the flower's own room. A second independent review found these two holes; the floor rule removed the ledge flower of `forest-0-ladder` (x 1496, floor 176): it stood 56 px from its ledge's left edge, so a jump left lands over the drop. Modelling a jump off a ledge onto a lower floor, and monster reach inside the jump, are tracked in [#842](https://github.com/jlogicgames/edgard_in_kimeria/issues/842).
+  A flower needs solid floor for one running jump (128 px) on each side (quicksand and a pit are not floor; a solid wall stops the run), and the 48 px lethal-gap rule sees the whole map: only the running-jump rule against lethal areas is limited to the flower's own room. A second independent review found these two holes; the floor rule removed the ledge flower of `forest-0-ladder` (x 1496, floor 176): it stood 56 px from its ledge's left edge, so a jump left lands over the drop. Two gaps of that review are closed (#842): a block lower than the jump's rise (`JUMP_RISE`, 74 px) is a step the hero clears, not a wall, so it no longer ends the run and the floor must go on beyond it (a ledge that ends behind a step is a jump off the ledge, named by the floor rule; only a wall at least `JUMP_RISE` high stops the jump), and the strike reach of a monster (`MONSTER_STRIKE`: the snail's spit range, the wolf's lunge; not the noticing, which keeps only the 48 px rule) counts as a danger area of the running-jump rule. A hero who lands on a lower floor needs no rule of its own: every drop within one jump is already a pit, a ledge a jump clears included.
   Built (`x` is the object's left edge; floor is the `y` of the surface it stands on, drawn at floor minus the sprite's height):
 
 | Map | Room | Kind | x | Floor y |
@@ -1322,8 +1322,8 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
   by nothing yet: steps 2 and 3 wire them in. The same change replaced the legacy `jump.wav` by an original synthesized
   jump, so the dust sound layers on the new jump. The approach, recipes and the way to make more sounds are in
   [SOUND_DIRECTION.md](SOUND_DIRECTION.md); the steps add no audio files. What each step still owes: the
-  `game.playSounds()` guard and the sound-off behaviour (nothing plays when `playSounds()` is false). The origin of
-  the other, older sounds (Flame and Rust versions) is #189's concern, not this plan's.
+  `game.playSounds()` guard and the sound-off behaviour (nothing plays when `playSounds()` is false). The older sounds were
+  all replaced in #313; the one file not synthesized is the author's own `main_menu.mp3`.
 - **The rumble loops (feel fix, D64).** `wall_rumble.wav` is a seamless one-second loop (no fade at the edges, every component
   periodic). `Level.activateTrigger` starts it with `GameContext.loopSound` and `Level.update` stops it with `stopSound`
   after `wall.moveDurationSeconds()` of game time; `clearCameraEffects` (pause, death, retry, room change, level change)
