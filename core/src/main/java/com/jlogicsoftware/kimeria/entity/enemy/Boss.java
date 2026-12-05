@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.BossFeedback;
+import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
@@ -16,7 +17,7 @@ import com.jlogicsoftware.kimeria.world.Level;
 
 /** Forest boss. Damage is resolved by Level AFTER the player's sword and movement. */
 public final class Boss extends Enemy<Boss.State> implements CollideBody {
-    public enum State { THRONE, WALK, IDLE, NORMAL, HURT, WARNING, COUNTER, COUNTER_RECOVERY, RECOVERY, DEAD, ROCKS, ROOTS, BLOW, LIFT, SUMMON }
+    public enum State { THRONE, WALK, IDLE, NORMAL, HURT, WARNING, COUNTER, COUNTER_RECOVERY, RECOVERY, DEAD, ROCKS, ROOTS, BLOW, LIFT, SUMMON, STOMP_TELL }
     public static final int MAX_ENERGY = 12;
     private static final int FIREBALL_DAMAGE = 2;
     public static final float SPEED = 65f, WAKE_DISTANCE = 160f;
@@ -46,6 +47,15 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
      * sweep's base timeline: with the assist the wind-up poses, and so this window, are stretched (D171).
      */
     public static final float POISE_FROM = NORMAL_FRAME, POISE_TO = NORMAL_STRIKE_END;
+    /**
+     * The head-stomp blast (D204): after this many stomps in a row on the head the boss tells, and on the fall that would be the next
+     * one it goes off instead. The assist doubles the tell and starts it one stomp earlier.
+     */
+    public static final int STOMPS_TO_BLAST = 3;
+    /** A tell the hero never answers (he hangs in the air, say) ends after this long. */
+    private static final float STOMP_TELL_LIMIT = 3f;
+    /** A fall this far under the head's top, at most one frame at the slowest frame rate played, still counts as the blast's band. */
+    private static final float STOMP_BLAST_OVERSHOOT = 24f;
     /** The hero's feet this far above the floor line, or more, is "on a platform". */
     private static final float FLOOR_SLACK = 1f;
     private static final float HALF = .5f;
@@ -104,6 +114,10 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     private float summonWarning;
     private final BossSummon summon;
     private Escalator escalator;
+    /** Head stomps in a row since the hero last stood on something, hit the boss or the boss last began anything (D204). */
+    private int stompCount;
+    /** The fall that would have been the next stomp met the armed boss this frame: the blast goes off in {@link #resolveCombat}. */
+    private boolean stompBlastDue;
 
     /** @param arena where the special attacks may reach ({@link Level#bossArena}) */
     public Boss(Assets assets, GameContext game, Level level, float x, float y, BossArena arena) {
@@ -133,6 +147,8 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         putAnimation(State.BLOW, row(BLOW_FRAMES, TrapWarnings.BOSS_BLOW_WARNING_SECONDS / BLOW_FRAMES, BLOW_COLUMN, SPECIALS_ROW), false);
         putAnimation(State.LIFT, row(LIFT_FRAMES, (TrapWarnings.BOSS_LIFT_WARNING_SECONDS + BossLift.MOVE_SECONDS) / LIFT_FRAMES, 0, LIFT_ROW), false);
         putAnimation(State.SUMMON, row(SUMMON_FRAMES, TrapWarnings.BOSS_SUMMON_WARNING_SECONDS / SUMMON_FRAMES, 0, SUMMON_ROW), false);
+        // The head-stomp tell is the blow's pose: the core flares white (D204).
+        putAnimation(State.STOMP_TELL, row(BLOW_FRAMES, TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS / BLOW_FRAMES, BLOW_COLUMN, SPECIALS_ROW), false);
         facingRight = false;
         change(State.THRONE);
     }
@@ -182,6 +198,10 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         return current == State.ROCKS || current == State.ROOTS || current == State.BLOW || current == State.LIFT
             || current == State.SUMMON;
     }
+    /** Head stomps in a row, for tests (D204). */
+    public int stompCount() { return stompCount; }
+    /** True while the boss tells a head-stomp blast. */
+    public boolean isStompTell() { return current == State.STOMP_TELL; }
     /** True once the lift's own clock has run (the shared special clock is checked apart). */
     public boolean liftReady() { return liftClock >= LIFT_COOLDOWN; }
     /** Specials chosen by the hero's place since the wake, for tests; the lift and the summon are not counted. */
@@ -195,6 +215,8 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         setState(state);
         elapsed = stateTime = 0;
         strikeHeard = poiseSpent = false;
+        // Anything the boss begins but walking, standing, recovering and the tell ends the run of head stomps (D204).
+        if (state != State.WALK && state != State.IDLE && state != State.RECOVERY && state != State.STOMP_TELL) endStomps();
         velocity.x = 0;
         float base = baseWarning();
         TrapWarnings warnings = game.trapWarnings();
@@ -268,6 +290,37 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         attacks.update(dt, hero.x + hero.width * HALF, me.x + me.width * HALF, me.y + me.height * HALF);
     }
 
+    /** The run of head stomps is over: the count is zero, a pending blast is dropped and a tell is taken back (D204). */
+    private void endStomps() {
+        stompCount = 0;
+        stompBlastDue = false;
+        if (attacks != null && attacks.kind() == BossAttacks.Kind.STOMP_BLAST) attacks.clear();
+    }
+
+    /** Stomps after which the boss tells: {@link #STOMPS_TO_BLAST}, one less with the assist, whose tell lasts two bounces. */
+    private int stompsToTell() {
+        TrapWarnings warnings = game.trapWarnings();
+        float base = TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS;
+        int bounces = warnings != null ? Math.max(1, Math.round(warnings.duration(base) / base)) : 1;
+        return STOMPS_TO_BLAST - bounces + 1;
+    }
+
+    /** True while the next fall onto the head sets the blast off: the tell is on and the third stomp has been made. */
+    private boolean stompBlastArmed() { return current == State.STOMP_TELL && stompCount >= STOMPS_TO_BLAST; }
+
+    /** One stomp has bounced the hero; the third (the second with the assist) starts the tell, wherever the boss stands (D204). */
+    private void countStomp() {
+        if (!awakened || attacks == null || (current != State.WALK && current != State.IDLE && current != State.RECOVERY
+            && current != State.STOMP_TELL)) { stompCount = 0; return; }
+        stompCount++;
+        if (current == State.STOMP_TELL || stompCount < stompsToTell()) return;
+        Rectangle me = hitboxBoundsInto(bodyScratch);
+        attacks.start(BossAttacks.Kind.STOMP_BLAST, 0, me.x + me.width * HALF);
+        int count = stompCount;
+        change(State.STOMP_TELL);
+        stompCount = count;
+    }
+
     /** True once a death or transition abandoned this boss: it takes no more hits ({@link #hitByFireball} returns at once). */
     public boolean isAbandoned() { return abandoned; }
 
@@ -276,6 +329,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         abandoned = true;
         completedStrike = false;
         velocity.setZero();
+        endStomps();
         if (attacks != null) attacks.settle();
     }
 
@@ -313,6 +367,12 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         // The special clock stands still while a summoned beetle is alive (D175).
         if (awakened && !isSpecial() && (summon == null || !summon.anyAlive())) specialClock += dt;
         if (awakened) updateLiftClocks(dt);
+        // Standing on anything but the boss ends the run of stomps, and a tell with it (D204).
+        if ((stompCount > 0 || current == State.STOMP_TELL) && player.isOnGround()) {
+            boolean tell = current == State.STOMP_TELL;
+            endStomps();
+            if (tell) change(State.WALK);
+        }
         updateAttacks(dt);
         switch (current) {
             case THRONE -> {
@@ -368,6 +428,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
                     change(State.RECOVERY);
                 }
             }
+            case STOMP_TELL -> { if (elapsed >= STOMP_TELL_LIMIT) { endStomps(); change(State.WALK); } }
             case SUMMON -> summon.gather(dt, summonWarning); // the beetles come out in resolveCombat, after the sword
             default -> { }
         }
@@ -421,6 +482,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         // energy, feedback, death, and shake mutations so every damage source shares the rule.
         // A poised attack lets one hit through (#625, D157); later ones are rejected like hits on the orange boss.
         if (rejectsHits()) return;
+        endStomps(); // a landed hit ends the run of head stomps and takes a tell back (D204)
         boolean poised = isPoised();
         if (poised) poiseSpent = true;
         int before = energy;
@@ -456,10 +518,10 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         Rectangle body = hitboxBoundsInto(bodyScratch), hero = player.hitboxBoundsInto(otherScratch);
         if (!body.overlaps(hero)) return;
         if (isStomp(player.velocity.y, player.previousFeetY(), body.y)) {
-            player.position.y = body.y - player.hitbox.offsetY - player.hitbox.height;
-            player.velocity.y = -BOUNCE_HEIGHT;
-            player.setOnGround(false);
-            if (game.playSounds()) game.playSound("bounce");
+            // The fall after the third stomp is no stomp: the blast goes off in resolveCombat instead of the bounce (D204).
+            if (stompBlastArmed()) { stompBlastDue = true; return; }
+            bounceHero(body);
+            countStomp();
         } else if (player.velocity.y < 0 && player.previousFeetY() - hero.height >= body.y + body.height - 2f) {
             // Jumping into the underside cannot pass through the boss either.
             player.position.y = body.y + body.height - player.hitbox.offsetY;
@@ -480,11 +542,20 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
         }
     }
 
+    /** The hero is put on the head and thrown up: the bounce of a stomp. */
+    private void bounceHero(Rectangle body) {
+        player.position.y = body.y - player.hitbox.offsetY - player.hitbox.height;
+        player.velocity.y = -BOUNCE_HEIGHT;
+        player.setOnGround(false);
+        if (game.playSounds()) game.playSound("bounce");
+    }
+
     public void resolveCombat() {
-        if (!game.isGameStarted()) return;
+        if (!game.isGameStarted()) { stompBlastDue = false; return; }
         if (isDefeated() || abandoned || !player.canFight()) { completedStrike = false; return; }
         if (isAttackActive() && attackTouchesPlayer()) player.collidedWithActor(false);
         if (player.canFight()) resolveSpecial();
+        if (player.canFight()) resolveStompBlast();
         if (!player.canFight()) { abandonAttack(); return; }
         releaseSummon();
         if (completedStrike) {
@@ -516,6 +587,31 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
             if (attacks.detonate(me.x + me.width * HALF, hero)) player.collidedWithActor(false);
             if (player.canFight()) level.shakeAfterBossAttack();
         }
+    }
+
+    /**
+     * The head-stomp blast (D204): with the tell on and the third stomp made, the hero falling with his feet within
+     * {@value BossAttacks#STOMP_BLAST_BAND} px of the head's top (or a frame's fall past it) and over the body sets it off, round
+     * the body centre. A hero who is not over the body at that moment is not blasted: the tell goes on, the boss standing still,
+     * until he stands on something (a landing ends the run) or the sword or the limit takes it back. It goes off wherever the boss
+     * stands, a protected span included: its zone ignores the span cut because it fires only at the hero over the body (D59, narrow
+     * exception).
+     */
+    private void resolveStompBlast() {
+        if (!stompBlastArmed()) return;
+        Rectangle body = hitboxBoundsInto(bodyScratch), hero = player.hitboxBoundsInto(otherScratch);
+        float feet = hero.y + hero.height;
+        boolean over = hero.x < body.x + body.width && hero.x + hero.width > body.x;
+        boolean band = player.velocity.y > 0 && feet >= body.y - BossAttacks.STOMP_BLAST_BAND && feet <= body.y + STOMP_BLAST_OVERSHOOT;
+        if (!(stompBlastDue || (over && band))) return;
+        float centreX = body.x + body.width * HALF, centreY = body.y + body.height * HALF;
+        boolean kills = attacks.detonateStomp(centreX, centreY, hero);
+        if (kills) player.collidedWithActor(false);
+        level.shakeAfterBlast(ScreenShake.STOMP_BLAST_AMPLITUDE_PX, ScreenShake.STOMP_BLAST_SECONDS);
+        endStomps();
+        specialClock = 0;
+        change(State.RECOVERY);
+        if (!kills && player.canFight()) bounceHero(body); // never inside the body
     }
 
     /** The orange retaliation interval, including recovery, is invulnerable. */

@@ -15,6 +15,12 @@ public final class TrapWarnings {
     public static final float BITE_WARNING_SECONDS = 0.25f;
     /** The forest boss's special attacks (#625, D157): the warning of each falling rock, of the roots and of the blow. */
     public static final float BOSS_ROCKS_WARNING_SECONDS = 0.5f, BOSS_ROOTS_WARNING_SECONDS = 0.35f, BOSS_BLOW_WARNING_SECONDS = 0.45f;
+    /**
+     * The forest boss's head-stomp blast (D204): its tell lasts one bounce's flight, from the third stomp on the head to the
+     * hero's fall back to it (measured 0.85 s by {@code BossStompBlastTest}). The assist doubles it, and the tell then starts one
+     * stomp earlier, so it is shown for two bounces.
+     */
+    public static final float BOSS_STOMP_BLAST_WARNING_SECONDS = 0.85f;
     /** The forest boss's platform lift (#699, D174): the treant rears up this long before the platforms start to rise. */
     public static final float BOSS_LIFT_WARNING_SECONDS = 0.6f;
     /** The forest boss's beetle summon (#713, D175): the treant calls this long before the beetles come out. */

@@ -65,6 +65,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `boss_call.wav` | synth, voice (#625) | 0.60 s | -8.1 / -18.0 | the boss calls its falling rocks (`BossAttacks`) | accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)) |
 | `boss_blow_charge.wav`, `boss_blow_charge_long.wav` | synth, voice + hiss (#625) | 0.45 / 0.90 s | -3.9 / -19.4, -4.4 / -19.4 | the boss winds up its blow, the long one with the assist (`BossAttacks`) | the long one is the 0.90 s sound accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)); the 0.45 s one accepted 2026-11-30 (D172) |
 | `boss_blow.wav` | synth, swept noise + thud (#625) | 0.45 s | -3.7 / -17.0 | the boss's blow goes off, hit or miss (`BossAttacks`) | accepted by the author 2026-11-28 ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)) |
+| `boss_stomp_blast.wav` | synth, swept noise + thud + boom + rumble (D204) | 0.85 s | -3.0 / -18.1 | the boss's head-stomp blast goes off, hit or miss (`BossAttacks.detonateStomp`); its tell is `boss_blow_charge` | made 2026-12-05; the author's ear decides, an agent cannot hear it |
 | `spore_puff.wav` | synth, noise + muffled thump (#445) | 0.30 s | -9.0 / -27.1 | a honey fungus bursts, the same for the harmless and the false one (`Level`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `puffball_burst.wav` | synth, jet noise + rough thump and wheeze (#558) | 0.45 s | -11.2 / -21.5 | the puffball's cloud starts, only while it is in the camera view (`Level.puffballInView`), once per cloud (`Level.puffballSound`) | accepted by the author 2026-11-28 ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)) |
 | `platform_crack.wav` | synth, noise: snaps, grinding and crackle, no voice (#444) | 0.38 s | -10.1 / -21.0 | a falling platform, rotten log or rotten branch gives way, once, as it starts to drop (`Level.platformGaveWay`) | second version, accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)) |
@@ -527,6 +528,11 @@ land with `stone_impact` (look-alikes share a sound, D93). All sit inside the vo
 - `boss_blow_charge` (0.45 s, seed 7907, accepted 2026-11-30, D172; `_long` 0.90 s, the former default, seed 7902): a growl climbing 58 -> 130 Hz, chopped by pulses that quicken from 9 to 26 Hz,
   under a hiss that grows to the end; exactly the blow's warning.
 - `boss_blow` (0.45 s): driven noise falling 2600 -> 250 Hz over a low thud.
+- `boss_stomp_blast` (0.85 s, seeds 7913-7916, D204): the head-stomp blast, lower, longer and heavier than `boss_blow`: driven noise
+  falling 1900 -> 90 Hz over a deep thud (80 -> 30 Hz), a slower boom 0.07 s behind it (46 -> 26 Hz) and a low rumble
+  (low-passed at 260 Hz) that carries the tail. The peak cap (-3 dB) holds it to -18.1 dBFS RMS, inside the voice set's spread.
+  Constants `BOSS_STOMP_BLAST_*`; preview `art/audio/previews/boss_stomp_blast.png`. Where it plays: `forest-boss` in `forest-2`, stomp
+  the treant's head three times and fall on it a fourth.
 - `boss_lift_call` (0.60 s, seed 7908, #699, D174): the treant heaving its platforms up, a deep strained groan /o/ -> /a/,
   52 -> 80 Hz, full roughness, exactly the lift's warning. The platforms' move itself is the wall door's `wall_rumble` and
   `grit_fall` (look-alikes share a sound, D93).

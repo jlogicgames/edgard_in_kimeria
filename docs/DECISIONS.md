@@ -104,7 +104,7 @@ only in the menu backdrop.
 
 - **Status:** Accepted
 - **Decision:** The player kills a bat or mob by landing on it from above, and bounces off.
-  The forest boss is the exception: top contact bounces without hurting either actor. The mosquito swarm is another
+  The forest boss is the exception: top contact bounces without hurting either actor (three times in a row, then a lethal blast, [D204](#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)). The mosquito swarm is another
   (D151, #645): landing on it kills the hero, and the sword never kills it.
   Its solid sides and underside block passage without damage; only axe strikes kill.
   Ordinary enemies kill the player on side or bottom contact and remain unharmed. The sword is the other way
@@ -385,6 +385,8 @@ only in the menu backdrop.
 - **Tracked in:** #58
 
 ## D13. Forest boss (#82/#83)
+
+*Amended by [D204](#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174) (2026-12-05): the stomp bounce on the boss's head is three in a row, then a lethal blast.*
 
 *Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): the longer-warnings assist lengthens the sweep's wind-up and the counter warning.*
 
@@ -1423,6 +1425,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 
 - **Status:** Implemented by [#261](https://github.com/jlogicgames/edgard_in_kimeria/issues/261), approved by the author on 2026-11-10 (plan and answers in [ROOMS.md](ROOMS.md#forest-2-trap-placement-plan-261-d59)). Automated tests only; nobody has seen the new sprites, the earth blocks that hold the vine and the stone, or the lengthened room in the running game (tracked by #261).
 - **Decision:** `forest-entry` is not touched: it has no free floor (gaps of 64, 16 and 48 px between its hazards), already takes 16.27 s and holds the level's Bomb. `forest-canopy` is lengthened by **448 px (28 tiles) at x = 1808**: floor, tile layer (28 columns), the `Deadline` and everything right of the cut move or grow; the old exit 1872 became 2320 and the **boss room is only translated by +448** (Room 2560-3008, entrance 2640,304, Boss object 2912,304; nothing inside it changed). Map width 160 -> 188 tiles. Three traps stand in the new stretch, one at a time, each alone, no enemy added: T1 `ThornVine` x 1896 (anchor x 1908, y 256, floor 64 below, `period` 4.5, `amplitude` 50, `phase` 0); T2 `ExplosiveRoot` x 2064, y 296 (stands on the floor, blast square x 2040-2104); T3 `FallingStone` x 2224 from the room top (320 px drop, zone x 2208-2240, y 288-320). Both the vine and the root are placed for the first time in any level. No hints, no Bomb companion, no extra stone pickup. The Bomb (x 656, entry room) is unchanged.
+- **Amended by D204 (2026-12-05):** the forest boss's head-stomp blast goes off on a protected span too, at its full size and not cut at the span (it fires only at the hero on the head, one hero, so the cut protected no one); no other special changes.
 - **Rules kept:** D7 (the vine's motion, the root's wind-up and the stone's growing shadow are the telegraphs), D26 (no ammunition on the route; the root's bypass is the floor jump the loader validates), D42/D47 explosive rule, D3 room retry, D44-D47 placement rules (every gap between a lethal area and the entrance, the exit and the other traps is at least 48 px: Bat reach to vine 80, vine to root envelope 48, root envelope to stone zone 64, stone zone to exit 80).
 - **Measured (scripted hero, real input, zero ammunition; `Forest2TrapsTest`, `RoomReplayTest`):** `forest-canopy` mastered route **9.48 s** (was 5.00 s), the same jumping the root or walking through it and with the longer-warnings assist; collection route 9.48 s (was 5.00 s); collection returns through the canopy 9.62 s then 9.48 s (was 5.13 / 5.00 s); `forest-entry` 16.27 s and 20.00 s unchanged. The vine is reached at 4.87 s and passed with 0.8 s of slack; a blind walker started at every 0.1 s offset is killed in 15 of 45 cases. The root is passed unlit by a takeoff with the body's right edge 5 to 57 px before it (measured every pixel); walking through the lit root survives. The stone warns for 49 / 73 updates (0.8 / 1.2 s).
 - **Test changes, stated plainly (no tolerance relaxed):** new `Forest2TrapsTest`; `BossCombatTest` coordinates 2112 -> 2560 and 2192,304 -> 2640,304; `RhythmTrapsTest` allowance (`ThornVine` in forest-2); `ExplosiveTrapsTest` census (one root in forest-2); `FallingTrapsTest` census (one stone, no branch in forest-2); `RoomReplayTest` unchanged. `tools/check_tiled_links.py` now applies an object group's `offsetx` / `offsety` like the game's loader (it ignored forest-2's -16 `SpawnPoints` offset); test added.
@@ -5299,6 +5302,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D157. The forest boss gains rocks, roots, a blow and poise (#625, amends D13, 2026-11-28)
 
+*Amended by [D204](#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174) (2026-12-05): three head stomps in a row, then a blast; the `BossFx` pools are 36 and 384.*
+
 *Amended by [D171](#d171-the-redmobs-whip-and-the-bosss-sweep-and-counter-warning-follow-the-longer-warnings-assist-240-2026-11-30-amends-d13-d58-d68-d157-d169-d170) (2026-11-30): with the longer-warnings assist the sweep's wind-up, and so its poise window, and the counter warning are longer.*
 
 - **Amended by
@@ -6414,6 +6419,8 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 
 ## D174. The forest boss becomes an ancient treant at twice the size, with drawn attacks and a platform lift ([#699](https://github.com/jlogicgames/edgard_in_kimeria/issues/699), 2026-12-01, amends D4, D13, D157)
 
+*Amended by [D204](#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174) (2026-12-05): the head-stomp bounce, which D174 left as D4 had it, is three in a row, then a lethal blast.*
+
 - **Status:** The card (docs/BOSS.md, "The treant, its attack frames and the platform lift") was decided by the author on
   2026-12-01, who took every recommended answer: size C, the boss's own hue, the lift on its own clock. The frames were shown
   to the author the same day and accepted as the base for the code. Built the same day. On 2026-12-01 the author completed
@@ -7148,3 +7155,56 @@ points above are met where the text does not say, and what was added:
 - **Doc changes:** [BOSS.md](BOSS.md) (the treant card, its poses, "The sheet is original"), [ART_DIRECTION.md](ART_DIRECTION.md)
   (the boss colour row), [GAME_DESIGN.md](GAME_DESIGN.md), `THIRD_PARTY_NOTICES.md`.
 
+## D204. The forest boss answers a fourth head stomp with a blast (2026-12-05, amends D13, D157, D174)
+
+- **Status:** Accepted, 2026-12-05. The author approved the rule in chat; built the same day and accepted by the automated tests
+  with the real hero physics ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851), PR 845). The check in the running game is open ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)): the look, the tell and the sound are the author's to
+  judge. *Revised 2026-12-05 (the author: the first build's known limit, that a boss standing on the entrance or exit span never told so
+  the hero could pogo there, is not acceptable):* the tell and the blast now happen wherever the boss stands, see "Protected spans" below. *Wall, 2026-12-05 (the author):* with the boss against the right wall the wall clips the explosion and its glow sits about 50 px left of the boss; the author saw it and kept it as it is, and likes it.
+- **Why:** the hero could bounce on the treant's head for ever. The stomp bounce (D4) never hurt the boss and no attack of the boss
+  fired at a hero in the air (the specials wait for a landing, D174), so a hero who never came down never fought.
+- **Decided** (full card: [BOSS.md](BOSS.md#the-head-stomp-blast-d204)):
+  - **Counter:** the boss counts head stomps in a row while it walks, stands, recovers or tells. It resets when the hero stands on
+    anything but the boss, when a sword hit or a fireball lands on the boss, when the boss begins any sweep, special, counter or
+    hurt, when it is defeated, when the hero dies, and on a retry (a new boss).
+  - **Tell:** after the third stomp the boss stands still for the third bounce's whole flight (0.85 s, measured: 51 frames) in the
+    blow's pose, with specks drawn in from the zone's rim and `boss_blow_charge`. It is a state of its own (`STOMP_TELL`), not
+    poised: a landed hit takes it back.
+  - **Blast:** on the fall that would be the fourth stomp, when the hero is falling with his feet within 8 px over the head (or at most
+    24 px under it) and over the body's columns, the boss sets off a blast round its body centre instead of letting the stomp bounce
+    happen. The zone is an ellipse 160 px wide and 72 px up and down from the body centre, cut off at the floor and the walls but not at the
+    protected spans (D59, see the exception below); lethal; the boss then recovers 0.3 s and its special clock restarts. No chance (D7).
+  - **Protected spans (2026-12-05, amends D59, the author's decision, twice):** a hero who stomps the head three times in a row is answered
+    wherever the boss stands. The first build cut the zone to the trunk's columns on a span; the author saw the 40 px column in real frames and
+    rejected it, so the zone is the **full 160 x 72 ellipse, drawn and killing, not cut at the spans**, only at the floor line and the arena's walls
+    (x 2576 and 2992). Why this is argued and narrow: the blast is set off only by the hero falling onto the head over the body's columns, and there
+    is one hero, so nobody beside the boss on a span is a possible victim and the span cut protects no one; the ordinary blow and every other
+    special keep their refusal and cut. What is lost: a hero on the boss's head over a span is not protected by it. A boss against the right wall
+    stands on the exit's place (wall and span coincide there) and its explosion is cut by the wall, not slid inward.
+  - **Safe answers:** steer away during the third bounce (0.15 s of steering is enough; he can start as late as 0.72 s into the tell),
+    land elsewhere, hit the boss with the sword, or stop at three stomps. The boss tells and blasts wherever it stands,
+    on a protected span too (the exception to D59 below).
+  - **The assist (D170, D171):** the tell is `TrapWarnings.BOSS_STOMP_BLAST_WARNING_SECONDS` (0.85 s) and the assist doubles it: it
+    starts after the second stomp and lasts two bounces, with `boss_blow_charge_long`.
+  - **Look and sound:** an explosion, bigger than the blow's old burst in the same palette (white, `b8bc00` with its `e6ea7a` and
+    `8a8e00` tints, neutral smoke, the lance root's bark colours; no new hue, D157, D174). The first build (the blow's dome of even
+    dots at twice the size) did not read as one in real frames, so it was redone (2026-12-05): a fireball of soft blobs (54 to 92 px,
+    white first, deep green last, brightest in frames 1 to 4), a 140 px flash, smoke and dust, a thin ring of 44 white streaks to the
+    rim, 110 sparks and 24 floor-skimming ones with random angle, reach, life and size, 14 embers and 16 bark pieces of 3 to 5 px thrown
+    up on a gravity arc, and three pops 45 to 115 ms later; every particle inside the zone (the readability rule). Shake 4 px for 0.35 s
+    (the blow's 1.25 px, 0.18 s), none when the hero dies. New sound `boss_stomp_blast` (0.85 s, generated, never sampled).
+  - **The ordinary blow takes the same explosion (2026-12-05, the author's decision, [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)):**
+    `BossFx.burst` and `BossFx.stompBlast` are one code path built for the zone they are given, so the two attacks read as one family. The
+    blow's is its 96 x 40 dome: sizes, distances and ranges scale by 0.556 (the smaller radius ratio), counts by 0.577 (63 sparks, 14
+    low ones, 25 ring streaks, 8 embers, 9 bark pieces, 5 smoke and 6 dust puffs, 3 pops), a glow is at most as high as the dome (37 px)
+    and a pair of 37 px flank blobs fills its width; every particle is born and ends inside the dome, as before. Its wind-up, lethal
+    dome, timing, `boss_blow` and 1.25 px shake are unchanged, and so is the head-stomp blast to the float (compared against the
+    previous build over 40 seeds and 80 frames). The old burst (56 px flash, 32 dome dots, spray and chips) is removed.
+- **Amends:** D13 and D174 (the stomp bounce is now three in a row, then the blast, where D4 left it unlimited on the boss), D157 (the
+  `BossFx` pools went from 8 and 160 to 36 and 384 for peaks of 27 and 288).
+- **Gates and measures:** `BossStompBlastTest` (33 tests: each reset, the tell, the trigger height, the zone, the escape measured with
+  the real `Player`, the assist, the spans (tell and blast with the boss on either span and at the walls, a hero beside it never blasted, the escape and the
+  visuals inside the room at the normal size; `theBlastNearASpanFliesNoParticleOntoIt` became `...FliesOverItAndStopsAtTheWall`), defeated and abandoned; `aBossWhoseTrunkIsOnASpanNeverTellsAndTheHeroPogoesOn`, which pinned the old limit, was replaced on purpose, no tolerance changed), `BossFxTest` (peaks, containment of the particles and of the blobs' boxes, colours, an explosion and not a ring, the pops, determinism, for the blow's dome as for the blast's zone),
+  `AllocationBudgetTest.bossStompBlastThroughTheRealLevel` (0.1, 0.2 and 0.2 B/frame in 3 runs, ceiling 8; the hero's own update allocates about
+  400 B/frame in the harness, so the scenario steps his fall itself), `test_generate_sounds.py` (`boss_stomp_blast.wav`: 0.85 s,
+  -18.1 dBFS RMS, peak -3.0), `SoundPreloadTest`. No limit or tolerance was loosened; the pools keep their 33 % headroom (the blow's peaks, 22 and 173, are under the blast's 27 and 288), and the one relation that changed is `theStompBlastIsBiggerThanTheBlowsBurstAndTheSameEffect` (the blast's hard particles are at least 1.5 times the blow's, was 2 times the old burst's, which no longer exists: measured 208 against 120). The redo (2026-12-05) only added the two tints (`e6ea7a`, `8a8e00`) to `BossFxTest`'s colour whitelist, added `KimeriaParticleSystem.spawnArc` (a gravity arc, lift 0 is the old line to the float) and measured the pools again.
