@@ -68,14 +68,35 @@ class TaleReaderTest {
 
     @Test void theRegistryHoldsEveryOpeningLeafOnceInOrderInSpreadsOfOneOrTwoLeaves() {
         List<Msg> leaves = new ArrayList<>();
-        for (int spread = 0; spread < TaleSpreads.count(); spread++) {
+        for (int spread = 0; spread < TaleSpreads.PAGE_FIRST; spread++) { // the opening's spreads; the lore pages that follow are in theLorePagesFollowTheOpeningOneSpreadEach
             assertTrue(TaleSpreads.leafCount(spread) >= 1 && TaleSpreads.leafCount(spread) <= 2, "spread " + spread);
             for (int leaf = 0; leaf < TaleSpreads.leafCount(spread); leaf++) leaves.add(TaleSpreads.leaf(spread, leaf));
         }
         List<Msg> catalogued = new ArrayList<>();
         for (Msg message : Msg.values()) if (message.name().startsWith("INTRO_LEAF_")) catalogued.add(message);
         assertEquals(catalogued, leaves, "every INTRO_LEAF key is in the registry, once, in leaf order (a new leaf key must be registered)");
-        assertEquals(2, TaleSpreads.count(), "the opening is two spreads (#772, D186)");
+        assertEquals(2, TaleSpreads.PAGE_FIRST, "the opening is two spreads (#772, D186)");
+    }
+
+    @Test void theLorePagesFollowTheOpeningOneSpreadEach() {
+        assertEquals(TaleSpreads.PAGE_FIRST + TaleSpreads.PAGE_COUNT, TaleSpreads.count(), "the opening, then the six pages (#777, D194)");
+        for (int page = 1; page <= TaleSpreads.PAGE_COUNT; page++) {
+            int spread = TaleSpreads.PAGE_FIRST + page - 1;
+            assertEquals(1, TaleSpreads.leafCount(spread), "a page is one leaf");
+            assertEquals(Msg.valueOf("LORE_PAGE_" + page), TaleSpreads.leaf(spread, 0), "page " + page + " is its own key, in the order of the tale");
+            assertEquals(page, TaleSpreads.pageOf(spread));
+        }
+        assertEquals(0, TaleSpreads.pageOf(0), "the opening is no page");
+        assertEquals(0, TaleSpreads.pageOf(TaleSpreads.count()), "no spread past the registry is a page");
+        assertEquals(0b100, TaleSpreads.pagesOf(TaleSpreads.spreadsOfPages(0b100)), "pages and spreads convert both ways");
+        assertEquals(TaleSpreads.PAGES_MASK, TaleSpreads.spreadsOfPages(TaleSpreads.ALL_PAGES));
+        assertEquals(0, TaleSpreads.PAGES_MASK & TaleSpreads.OPENING_MASK, "pages and the opening never share a bit");
+    }
+
+    @Test void pagesAreToldInTheOrderOfTheTaleWhateverOrderTheyWereFound() {
+        int foundOrder = TaleSpreads.spreadsOfPages(1 << 4 | 1 << 0 | 1 << 2); // pages 5, 1 and 3 found in that order
+        assertArrayEquals(new int[]{2, 4, 6}, TaleSpreads.toldSpreads(foundOrder), "pages 1, 3 and 5 in the book, in tale order");
+        assertArrayEquals(new int[]{0, 1, 2, 4, 6}, TaleSpreads.toldSpreads(foundOrder | TaleSpreads.OPENING_MASK), "after the opening");
     }
 
     @Test void theOpeningIsCutFromTheRegistry() {
@@ -103,7 +124,7 @@ class TaleReaderTest {
         assertArrayEquals(new int[]{0, 1}, TaleSpreads.toldSpreads(TaleSpreads.OPENING_MASK));
         assertArrayEquals(new int[]{1}, TaleSpreads.toldSpreads(0b10), "the second spread alone is not preceded by the first");
         assertArrayEquals(new int[]{0}, TaleSpreads.toldSpreads(0b01));
-        assertArrayEquals(new int[]{0, 1}, TaleSpreads.toldSpreads(-1), "bits that are no spread are dropped");
+        assertArrayEquals(new int[]{0, 1, 2, 3, 4, 5, 6, 7}, TaleSpreads.toldSpreads(-1), "bits that are no spread are dropped");
         assertArrayEquals(new int[]{0}, TaleSpreads.toldSpreads(0b01 | (1 << 30)));
         assertFalse(TaleSpreads.told(0b10, 0));
         assertTrue(TaleSpreads.told(0b10, 1));

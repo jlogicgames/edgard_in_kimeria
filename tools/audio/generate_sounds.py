@@ -2344,6 +2344,56 @@ def whip_windup_long() -> list[float]:
     return _whip_windup(0.6)
 
 
+# ---------------------------------------------------------------- lore page (#777, D194)
+# page: a sheet of parchment unrolled and rolled up again in a hand, the pickup of a lore page. No voice: paper has none. A
+# crinkling bed (noise in a wide band whose loudness jumps from grain to grain, so it has no pitch) swells twice, the unrolling
+# and the settling, under a sprinkle of dry ticks. Quiet, ambient tier: it is a small reward, not an alarm (the coin's voice is
+# -19.0). One sound, 0.26 s.
+PAGE_SEED = 8101
+PAGE_DURATION = 0.26
+PAGE_SWELLS = ((0.015, 1.0), (0.120, 0.7))     # (start s, level): the roll opens, then the sheet settles
+PAGE_SWELL_ATTACK = 0.012                      # s, soft onset: no click
+PAGE_SWELL_TAU = 0.055                         # s
+PAGE_BAND_SWEEP_HZ = (2300.0, 3900.0)          # band centre from, to: the crinkle brightens as the sheet flattens
+PAGE_BAND_BW = 2600.0                          # wide: a narrow band of noise would start to sound like a vowel
+PAGE_GRAIN_SECONDS = (0.004, 0.012)            # the crinkles: irregular, so there is no pitch
+PAGE_GRAIN_FLOOR = 0.10                        # the quietest grain, against the loudest (1.0)
+PAGE_TICKS = 9                                 # dry fibre ticks over the crinkle
+PAGE_TICK_START = 0.020                        # s, earliest tick
+PAGE_TICK_SPAN = 0.190                         # s, the window the ticks start in, one per equal share of it
+PAGE_TICK_LEN = (0.003, 0.007)                 # s
+PAGE_TICK_BAND = (4200.0, 3000.0)
+PAGE_TICK_GAIN = (0.25, 0.55)                  # against the bed (peak 1.0), drawn per tick
+PAGE_DRIVE = 2.0                               # a little tanh grit: the lo-fi edge, and a lower crest factor
+PAGE_LOWPASS_HZ = 7000.0                       # no hiss above the paper's range
+PAGE_RMS_DB = -24.0                            # ambient tier, below the voices
+PAGE_PEAK_DB = -9.0                            # the environment cap
+
+
+def page() -> list[float]:
+    rng = random.Random(PAGE_SEED)
+    n = n_samples(PAGE_DURATION)
+    bed = bandpass(noise(rng, n), lambda t: lerp(*PAGE_BAND_SWEEP_HZ, t), PAGE_BAND_BW)
+    grains = []
+    while len(grains) < n:
+        length = n_samples(rng.uniform(*PAGE_GRAIN_SECONDS))
+        level = rng.uniform(PAGE_GRAIN_FLOOR, 1.0)
+        grains += [level] * length
+    swells = [0.0] * n
+    for start, level in PAGE_SWELLS:
+        s = n_samples(start)
+        _add_at(swells, s, envelope(n - s, PAGE_SWELL_ATTACK, PAGE_SWELL_TAU), level)
+    out = [v * g * e for v, g, e in zip(bed, grains, swells)]
+    peak = max(abs(v) for v in out) or 1.0
+    out = [v / peak for v in out]
+    share = PAGE_TICK_SPAN / PAGE_TICKS
+    for i in range(PAGE_TICKS):
+        start = n_samples(PAGE_TICK_START + (i + rng.random()) * share)
+        _add_tick(rng, out, start, n_samples(rng.uniform(*PAGE_TICK_LEN)), PAGE_TICK_BAND, rng.uniform(*PAGE_TICK_GAIN))
+    peak = max(abs(v) for v in out) or 1.0
+    return finish_rms(lowpass([math.tanh(PAGE_DRIVE * v / peak) for v in out], PAGE_LOWPASS_HZ), PAGE_RMS_DB, PAGE_PEAK_DB)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -2379,7 +2429,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "flying_beetle_notice.wav": flying_beetle_notice, "flying_beetle_windup.wav": flying_beetle_windup,
                "flying_beetle_windup_long.wav": flying_beetle_windup_long, "flying_beetle_dive.wav": flying_beetle_dive,
                "mosquito_scatter.wav": mosquito_scatter, "mosquito_die.wav": mosquito_die,
-               "platform_crack.wav": platform_crack}
+               "platform_crack.wav": platform_crack, "page.wav": page}
 
 
 def generate(out_dir: Path) -> list[Path]:

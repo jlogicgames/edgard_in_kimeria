@@ -52,6 +52,24 @@ def export_levers():
     print(target.relative_to(ROOT))
 
 
+def export_page():
+    # The lore page (#777, D194) is hand-drawn in art/objects/page.grid: two registered 16x16 frames (a, b) in one strip, like the
+    # other collectables. The moon rim is typed into the grid (top edges only), so the export is exact: one palette entry per colour.
+    size, colors, frames = grids.parse(ROOT / 'art/objects/page.grid')
+    if size != (ITEM_FRAME_SIZE, ITEM_FRAME_SIZE) or tuple(name for name, _ in frames) != ('a', 'b'):
+        raise ValueError('page.grid must hold two registered square frames: a, b')
+    clear = bytes(RGB_CHANNELS + 1)  # one transparent RGBA pixel
+    data = b''.join(bytes(colors[char] + (OPAQUE_ALPHA,)) if colors[char] else clear
+                    for y in range(ITEM_FRAME_SIZE) for _, rows in frames for char in rows[y])
+    strip = Image.frombytes('RGBA', ITEM_STRIP_SIZE, data)
+    target = ROOT / 'assets/images/objects/page.png'
+    indexed(strip, False).save(target, bits=WORLD_PALETTE_BITS, transparency=0)
+    with Image.open(target) as written:
+        if written.convert('RGBA').tobytes() != strip.tobytes():
+            raise ValueError('page: the export changed pixels')
+    print(target.relative_to(ROOT))
+
+
 def export_escalators():
     # The escalator bar (#236) is hand-drawn in art/objects/escalator.grid: frame off -> GreyOff.png, frames on1..on8 ->
     # GreyOn.png in one row (Escalator.java's order). Exact export with the moon rim (D92); nothing merged.
@@ -163,6 +181,7 @@ if __name__ == '__main__':
         export(ROOT / 'art/objects' / f'{name}-pixel.png',
             ROOT / 'assets/images/objects' / f'{name}.png', size, True)
     export_levers()
+    export_page()
     export_escalators()
     export_ladders()
     export_item_strips()

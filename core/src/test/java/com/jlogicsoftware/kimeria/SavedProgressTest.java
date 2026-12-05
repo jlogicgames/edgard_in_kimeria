@@ -252,4 +252,44 @@ class SavedProgressTest {
         assertFalse(preferences().contains(Settings.KEY_FIRE_TALE_TOLD));
         assertTrue(new SavedProgress(preferences(), 3).fireTaleTold(), "cleared: absent counts as told until a New Game writes false");
     }
+
+    @Test
+    void theLorePagesTheRunHeldAreBitsOfTheTaleMaskAndTheReadOnesHaveTheirOwnKey() {
+        Preferences prefs = preferences();
+        SavedProgress progress = new SavedProgress(prefs, 3);
+        int held = TaleSpreads.spreadsOfPages(0b101010); // pages 2, 4 and 6
+        progress.save(1, TaleSpreads.OPENING_MASK | held, 0b001010);
+        SavedProgress relaunched = new SavedProgress(preferences(), 3);
+        assertEquals(TaleSpreads.OPENING_MASK | held, relaunched.taleMask(), "the pages come back with the level save");
+        assertEquals(0b101010, TaleSpreads.pagesOf(relaunched.taleMask()));
+        assertEquals(0b001010, relaunched.pagesRead());
+        assertEquals(1, relaunched.nextLevelIndex());
+        relaunched.clear();
+        assertEquals(TaleSpreads.OPENING_MASK, new SavedProgress(preferences(), 3).taleMask(), "a New Game: no page");
+        assertFalse(preferences().contains(Settings.KEY_PAGES_READ));
+        assertEquals(0, new SavedProgress(preferences(), 3).pagesRead());
+    }
+
+    @Test
+    void aSaveFromBeforeThePagesLoadsWithNoneHeldAndNoneReadAndTheTwoArgumentSaveLeavesTheReadKeyAlone() {
+        Preferences prefs = preferences();
+        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1);
+        prefs.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, TaleSpreads.OPENING_MASK); // what #775 wrote
+        prefs.flush();
+        SavedProgress progress = new SavedProgress(prefs, 3);
+        assertEquals(0, TaleSpreads.pagesOf(progress.taleMask()));
+        assertEquals(0, progress.pagesRead());
+        progress.save(2, TaleSpreads.OPENING_MASK);
+        assertFalse(prefs.contains(Settings.KEY_PAGES_READ), "save(int, int) never touches it");
+    }
+
+    @Test
+    void aMalformedOrOutOfRangeReadValueIsNoneOrDropsItsUnknownBits() {
+        Preferences prefs = preferences();
+        prefs.putString(Settings.KEY_PAGES_READ, "broken");
+        assertEquals(0, new SavedProgress(prefs, 3).pagesRead());
+        prefs.putInteger(Settings.KEY_PAGES_READ, -1);
+        assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "bits past the six pages are dropped");
+    }
 }

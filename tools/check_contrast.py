@@ -254,6 +254,7 @@ SPRITES = {
     'Collectable:Coin': ('active', 'objects/coin.png', (0, 0, 16, 16), 2, 'floor', FULL),  # the face and the edge-on turn (#350)
     'Collectable:Bat': ('active', 'objects/bat.png', (0, 0, 16, 16), 1, 'floor', FULL),
     'Collectable:Mushroom': ('active', 'objects/mushroom.png', (0, 0, 16, 16), 1, 'floor', FULL),
+    'Collectable:Page': ('active', 'objects/page.png', (0, 0, 16, 16), 2, 'floor', FULL),  # #777 (D194): both frames, the curl at rest and turned out
     'CarryableTorch': ('active', 'objects/torch.png', (0, 0, 8, 16), 1, 'floor', FULL),
     'Stone': ('active', 'objects/stone.png', (0, 0, 8, 8), 1, 'floor', FULL),
     'FireballRefill': ('active', 'objects/fireball.png', (0, 0, 16, 16), 1, 'floor', FULL),

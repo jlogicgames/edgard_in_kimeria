@@ -313,3 +313,20 @@ No new lore: the guardian keeps the road (`HEALER_GREETING`) and the wood breath
 **Behaviour.** The spread opens on the exit, after the level save is written and before the next level loads, on the same book as the opening; it is skippable like the opening (Escape, Back, Start, the touch button) and skipping still loads the next level. It is told once per New Game: the flag (`forest-chapter-told`) is written false by a New Game and true the moment the spread opens, so Continue, Restart Level, a death retry and a collection return never repeat it, and a save from before it counts as told. Each told spread is added to "The tale so far" ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775)), which reads the same keys.
 
 **Later seams.** Every later region seam (Swamp, Steppe, Fortress) gets one chapter spread by the same rule, written when that region is built: its card and text come to the author first. Tracked in [#776](https://github.com/jlogicgames/edgard_in_kimeria/issues/776), which stays open for them; when a region lands, this table gets its row and the issue's box is ticked.
+
+## Lore pages (D194, #777)
+
+**Approved by the author in English, 2026-12-04, including the wording of page 1; translated into the five catalogs and built, 2026-12-05.** Six pages, each one paragraph in the tale voice, spoken by the healer, shown as a spread of "The tale so far" ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775)). By the author's decision of 2026-12-04 a page only deepens the opening: every sentence below restates a fact already in this document, so no new lore is introduced. The rooms were checked against each map when built; a room with no fair ledge is swapped, never forced (page 5 moved, below) ([ROOMS.md](ROOMS.md#lore-pages-d194)). The pages are told in the order of the tale, and the player may find them in any order.
+
+| Page | Room | EN text | Fact it keeps |
+| --- | --- | --- | --- |
+| 1 | `forest-1-deadfall` | Beyond the dark woods lay Kimeria, and Rufardus the Wise kept it well. No one wanted for a fire or a roof. | The kingdom and its king (the wording of the roof and the fire is the one place that goes a little beyond the opening: the author decides whether to keep or cut it) |
+| 2 | `forest-1-spider` | A neighbouring land had cast out the witch L'Kardina, and she came wandering to Kimeria's border. | The witch was banished from a neighbouring kingdom |
+| 3 | `forest-1-hive` | Rufardus would not keep her, and bade her go. She did not take it kindly. | Kimeria's attempt to expel her |
+| 4 | `forest-2` `forest-fissure` | She answered with a curse: the sun would shine on Kimeria no more, and the night would have no end. | The curse of eternal night |
+| 5 | `forest-2` `forest-canopy` | Word of the endless night reached a wandering warrior, Edgard, and he took up his sword. | Edgard hears of it and sets out |
+| 6 | `forest-2` `forest-hollow` | On the road an old healer waited, and gave him three gifts for the dark: a thread, a spark and a fairy. | The meeting with the healer and the three gifts |
+
+Page 5 lies in `forest-canopy`, not in `forest-roost` as first drawn: the roost has no fair ledge (a plank there puts a walk off under the thorn root or the falling stone), and the canopy's entrance corner has one ([ROOM_CARDS.md](ROOM_CARDS.md#forest-canopy)). The text and the fact it keeps are unchanged.
+
+The limit is EN 300 characters a page (TEXT_STYLE.md, section 3), and these are under 140. The five catalogs follow (`kimeria-game-text`).
