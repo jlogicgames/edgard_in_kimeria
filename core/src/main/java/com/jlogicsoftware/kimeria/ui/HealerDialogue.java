@@ -168,7 +168,6 @@ public final class HealerDialogue {
         if (line < threadLine) return 0f;
         return instantText ? 1f : Math.min(1f, lineTime / THREAD_TIE_SECONDS);
     }
-    public float glintTime() { return line == threadLine && !instantText ? lineTime - THREAD_TIE_SECONDS : lineTime; }
     /** Seconds the dialogue has run, paused time excluded (drives the fairy's flight and hover and the paid hand-over). */
     public float time() { return time; }
     /** The line on screen now. */

@@ -4603,6 +4603,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Sounds:** `handover.wav` (0.12 s, seed 4801, -19.4 RMS / -13.9 peak) and `elixir.wav` (0.58 s, seeds 4901 and 4902, -19.0 / -11.7); every other sound is byte-identical.
 - **Allocation:** `AllocationBudgetTest.pickupFlights` 0.0, 0.0 and 0.0 B/frame; `dialogueFlightsAndTheFairy` (the fairy) 0.4, 0.4 and 0.4 B/frame (0.0 in a reviewer's run) and `paidScreenHandOver` (a real paid dialogue, a new one every 300 frames, the event included) 2.7, 2.5 and 2.5; the dialogue screen scenarios still 0.4, 0.1 and 0.0 against the ceiling 8 (3 runs each, 2026-11-24).
 - **References:** [HEALER.md](HEALER.md), [ART_DIRECTION.md](ART_DIRECTION.md) ("Dialogue screen (D78)", "Pickup burst"), [DEVELOPMENT.md](DEVELOPMENT.md) (particles), [SOUND_DIRECTION.md](SOUND_DIRECTION.md), D78, D82, D116, D124.
+- **Update (2026-12-05, [D195](#d195-the-thread-glints-only-when-something-passes-800-amends-d78-d132-2026-12-05), [#800](https://github.com/jlogicgames/edgard_in_kimeria/issues/800)):** the hand-overs and the tying of the thread are now the only light that moves between the two speakers on the dialogue screen; a plain line has none. The flights and the arrival flash here are unchanged.
 
 
 
