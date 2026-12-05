@@ -257,8 +257,7 @@ here with its issue; when an issue closes, the same change removes the line here
   ([#265](https://github.com/jlogicgames/edgard_in_kimeria/issues/265), see [Audit records](#audit-records)).
 - **Batch flushes on the web build** are not measured; the per-level texture atlas work covers them ([#284](https://github.com/jlogicgames/edgard_in_kimeria/issues/284), see "Why a
   custom system and not `ParticleEffect`").
-- **Third-party assets:** the rows still open (the boss elixir icon, sprites generated with the old `Items.png` as a reference, the lift sheets and
-  a few records) are listed in [ASSET_INVENTORY.md](ASSET_INVENTORY.md) and tracked in [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189).
+- **Third-party assets:** no row is open any more (the boss elixir icon was redrawn in #847); the provenance of every asset is in [ASSET_INVENTORY.md](ASSET_INVENTORY.md), and the remaining review is tracked in [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189).
 - **Tablet fragments:** the F3 ripple stays reserved for the tablet-fragment pickup ([#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136), see Deviations).
 - **`packageDesktop` Gradle deprecation** from `org.beryx.runtime`: no fixed release exists; it blocks the move to Gradle 10 until a
   plugin fix or the `Exec` fallback lands ([#267](https://github.com/jlogicgames/edgard_in_kimeria/issues/267), see "Known JVM / Gradle startup warnings").
