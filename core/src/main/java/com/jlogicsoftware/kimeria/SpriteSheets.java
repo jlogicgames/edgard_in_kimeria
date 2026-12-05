@@ -52,6 +52,10 @@ public final class SpriteSheets {
     public static final Sheet DECOR_BUSH = new Sheet("images/objects/decor-bush.png", 32, 24);
     // The flower decoy (#833, D202): the same four frames in a 24x16 clump, harmless and rare; tools/sprite_layouts.py DECOR_SHEETS.
     public static final Sheet DECOR_FLOWERS = new Sheet("images/objects/decor-flowers.png", 24, 16);
+    // Three single-flower decoys beside the clump (#840): one honey flower 12x16, one tall bone flower 12x24, two flowers 16x16, four frames each.
+    public static final Sheet DECOR_FLOWER_ONE = new Sheet("images/objects/decor-flower-one.png", 12, 16);
+    public static final Sheet DECOR_FLOWER_TALL = new Sheet("images/objects/decor-flower-tall.png", 12, 24);
+    public static final Sheet DECOR_FLOWER_TWO = new Sheet("images/objects/decor-flower-two.png", 16, 16);
     // Hanging scenery vine (#239 step 5): one frame; tools/sprite_layouts.py DECOR_SHEETS.
     public static final Sheet DECOR_VINE = new Sheet("images/objects/decor-vine.png", 8, 40);
     // Static look-alike mushroom scenery (#299): one frame, never animated; tools/sprite_layouts.py DECOR_SHEETS.

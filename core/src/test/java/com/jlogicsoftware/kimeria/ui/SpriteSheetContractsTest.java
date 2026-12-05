@@ -50,6 +50,9 @@ class SpriteSheetContractsTest {
         // Decor (#239 step 4): idle, brush1, brush2, settle (tools/sprite_layouts.py DECOR_SHEETS).
         matches(SpriteSheets.DECOR_BUSH, 4, 1);
         matches(SpriteSheets.DECOR_FLOWERS, 4, 1); // #833: the flower decoy, the same four frames
+        matches(SpriteSheets.DECOR_FLOWER_ONE, 4, 1); // #840: one flower, the same four frames
+        matches(SpriteSheets.DECOR_FLOWER_TALL, 4, 1); // #840: one tall flower
+        matches(SpriteSheets.DECOR_FLOWER_TWO, 4, 1); // #840: two flowers
         matches(SpriteSheets.DECOR_VINE, 1, 1); // #239 step 5: hang
         matches(SpriteSheets.DECOR_LOOKALIKE, 1, 1); // #299: static
         matches(SpriteSheets.DECOR_TRUNK, 1, 1); // #349: the tree trunk

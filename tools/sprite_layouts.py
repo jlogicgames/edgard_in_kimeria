@@ -97,6 +97,9 @@ WORLD_IMAGES.update({f'trap-{name}': (size[0] * len(frames), size[1])
 DECOR_SHEETS = {
     'bush': ((32, 24), ('idle', 'brush1', 'brush2', 'settle')),
     'flowers': ((24, 16), ('idle', 'brush1', 'brush2', 'settle')),  # #833: the harmless flower decoy, a honey-and-bone clump
+    'flower-one': ((12, 16), ('idle', 'brush1', 'brush2', 'settle')),  # #840: one honey flower, beside the clump
+    'flower-tall': ((12, 24), ('idle', 'brush1', 'brush2', 'settle')),  # #840: one tall bone flower on a long stem
+    'flower-two': ((16, 16), ('idle', 'brush1', 'brush2', 'settle')),  # #840: two flowers, one honey and one bone, at different heights
     'vine': ((8, 40), ('hang',)),  # #239 step 5: the stone-linked HangingVine
     'lookalike': ((24, 16), ('static',)),  # #299: the static look-alike, one frame, never animated
     'trunk': ((28, 288), ('trunk',)),  # #349 (D80): the tree trunk behind the branches, one frame; 28 wide since D122

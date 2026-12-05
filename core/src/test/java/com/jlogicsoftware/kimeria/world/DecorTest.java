@@ -50,7 +50,7 @@ class DecorTest {
     }
 
     @Test void theBushKindLoadsAndAnUnknownOrMissingKindFailsTheLoad() {
-        assertEquals(java.util.Set.of("bush", "flowers", "lookalike", "trunk", "trunk-knot", "snag", "crown-droop", "crown-broad", "crown-round",
+        assertEquals(java.util.Set.of("bush", "flowers", "flower-one", "flower-tall", "flower-two", "lookalike", "trunk", "trunk-knot", "snag", "crown-droop", "crown-broad", "crown-round",
             "crown-droop-fine", "crown-broad-fine", "crown-round-fine"), Decor.kindNames());
         assertEquals(Decor.FRAMES, Decor.fromMap(harness.assets(), object("Bush"), "x").frameCount());
         var unknown = assertThrows(IllegalArgumentException.class, () -> Decor.fromMap(harness.assets(), object("tree"), "'Bush' [7]"));
@@ -163,8 +163,9 @@ class DecorTest {
             int found = 0;
             for (int room = 0; ; room++) {
                 Level level = harness.roomOf(map, room);
+                final int roomIndex = room;
                 for (Decor d : level.decor) {
-                    if (!"bush".equals(d.kind())) continue; // the flowers (#833, test below), the static look-alikes (#299) and the tree trunks (#349, TreeClimbTest) are not bushes
+                    if (!"bush".equals(d.kind())) continue; // the flower kinds (#833, #840, tests below), the static look-alikes (#299) and the tree trunks (#349, TreeClimbTest) are not bushes
                     found++;
                     Rectangle rect = new Rectangle(d.getX(), d.getY(), d.getWidth(), d.getHeight());
                     String label = map + " bush at " + rect;
@@ -200,15 +201,56 @@ class DecorTest {
         assertEquals(0, level.decor.get(0).frameIndex());
     }
 
-    // ---- The flower decoy (#833, D202): the "flowers" kind, bright and harmless, brushes like the bush and is rare ----
+    // ---- The flower decoys (#833, #840, D202): the four flower kinds, bright and harmless, brush like the bush and are rare ----
 
-    /** Flowers authored per shipped map (docs/ART_DIRECTION.md, "The flower decoy"): one in each, three in the whole forest, as the honey fungi. */
-    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 1, "forest-1", 1, "forest-2", 1);
-    private static final int MAX_FLOWERS_PER_LEVEL = 2;
+    /** Flower objects authored per shipped map, all four kinds together (docs/ART_DIRECTION.md, "The flower decoy"): 7 in the whole forest. */
+    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 4, "forest-1", 3, "forest-2", 0);
+    private static final int TOTAL_FLOWERS = 7;
+    private static final int MAX_FLOWERS_PER_LEVEL = 8; // tools/check_tiled_links.py FLOWERS_MAX_PER_MAP
     private static final float FLOWERS_LETHAL_GAP = 48f; // tools/check_tiled_links.py FLOWERS_LETHAL_GAP
+    private static final float FLOWERS_APART = 32f;      // tools/check_tiled_links.py FLOWERS_APART
+    private static final float FLOWERS_STANDING_GAP = 48f; // tools/check_tiled_links.py FLOWERS_STANDING_GAP: checkpoints, entrances, exits
+    private static final float FLOWERS_DECOR_GAP = 16f;    // tools/check_tiled_links.py FLOWERS_DECOR_GAP: bushes and trunks
     private static final float FLOWERS_WIDTH = 24f, FLOWERS_HEIGHT = 16f, FLOOR_LINE = 320f;
+    /** The four flower kinds and their sheets' sizes (tools/sprite_layouts.py DECOR_SHEETS): kind -> {width, height}. */
+    private static final Map<String, float[]> FLOWER_KINDS = Map.of("flowers", new float[] {24, 16}, "flower-one", new float[] {12, 16},
+        "flower-tall", new float[] {12, 24}, "flower-two", new float[] {16, 16});
+    private static final Map<String, SpriteSheets.Sheet> FLOWER_SHEETS = Map.of("flowers", SpriteSheets.DECOR_FLOWERS, "flower-one", SpriteSheets.DECOR_FLOWER_ONE,
+        "flower-tall", SpriteSheets.DECOR_FLOWER_TALL, "flower-two", SpriteSheets.DECOR_FLOWER_TWO);
 
     private Decor flowers() { return new Decor(harness.assets(), "flowers", 100, FLOOR_LINE - FLOWERS_HEIGHT, FLOWERS_WIDTH, FLOWERS_HEIGHT, false); }
+
+    /** A flower of `kind` at x 100 standing on the floor line with its own sheet's size. */
+    private Decor flower(String kind) {
+        float[] size = FLOWER_KINDS.get(kind);
+        return new Decor(harness.assets(), kind, 100, FLOOR_LINE - size[1], size[0], size[1], false);
+    }
+
+    @Test void everyFlowerKindBrushesIsNotStillShowsFrameZeroAtRestAndStandsOnItsBottomEdge() {
+        assertEquals(java.util.Set.of("flowers", "flower-one", "flower-tall", "flower-two"), FLOWER_KINDS.keySet());
+        for (String kind : FLOWER_KINDS.keySet()) {
+            Decor d = flower(kind);
+            assertTrue(d.brushes(), kind);
+            assertFalse(d.isStill(), kind + ": not the static look-alike");
+            assertFalse(Decor.isStillKind(kind), kind);
+            assertFalse(d.behindTiles(), kind);
+            assertEquals(Decor.FRAMES, d.frameCount(), kind);
+            for (int i = 0; i < 120; i++) { d.update(STEP); assertFalse(d.playing(), kind); assertEquals(0, d.frameIndex(), kind + ": frame 0 with no hero"); }
+            d.notice(hero(100), 100);
+            assertTrue(d.playing(), kind + ": a hero walking through it brushes it");
+            for (boolean left : new boolean[] {false, true}) {
+                Decor lean = flower(kind);
+                lean.notice(hero(100), left ? -100 : 100);
+                com.jlogicsoftware.kimeria.testsupport.NoopBatch batch = new com.jlogicsoftware.kimeria.testsupport.NoopBatch();
+                batch.record(1);
+                lean.render(batch);
+                float w = FLOWER_KINDS.get(kind)[0], h = FLOWER_KINDS.get(kind)[1];
+                assertEquals(left ? -w : w, batch.drawnWidth(0), kind + ": a strip drawn leaning right is flipped to lean left");
+                assertEquals(FLOOR_LINE, batch.drawnY(0) + batch.drawnHeight(0), 0.01f, kind + " stands on its bottom edge, the floor line (Y grows downward)");
+                assertEquals(h, batch.drawnHeight(0), kind);
+            }
+        }
+    }
 
     @Test void theFlowersBrushLikeTheBushButAreNotStillAndNeverMoveAtRest() {
         Decor d = flowers();
@@ -264,8 +306,9 @@ class DecorTest {
     }
 
     /**
-     * Each brushing kind has its own body insets (the bush keeps exactly its measured ones: x 3..30, y 6..24 of 32x24; the flowers fill
-     * their whole 24x16 frame, so every inset is 0). Measured on the baked sheets, and pinned here by the hero's box at each edge.
+     * Each brushing kind has its own body insets (the bush keeps exactly its measured ones: x 3..30, y 6..24 of 32x24; the clump fills
+     * its whole 24x16 frame, so every inset is 0; the three single flowers (#840) have one pixel of empty column or row, measured over
+     * all four frames). Measured on the baked sheets, and pinned here by the hero's box at each edge.
      */
     @Test void eachBrushingKindHasItsOwnBodyInsets() throws Exception {
         assertEquals(3f, Decor.BODY_INSET_LEFT);
@@ -274,26 +317,37 @@ class DecorTest {
         assertEquals(0f, Decor.FLOWERS_INSET_LEFT);
         assertEquals(0f, Decor.FLOWERS_INSET_RIGHT);
         assertEquals(0f, Decor.FLOWERS_INSET_TOP);
-        // The opaque pixels of the four frames together, measured on the shipped sheets.
+        // The opaque pixels of the four frames together, measured on the shipped sheets: {frames, minX, minY, maxX, maxY}.
         assertArrayEquals(new int[] {Decor.FRAMES, 3, 6, 30, 24}, opaqueBody(SpriteSheets.DECOR_BUSH, Decor.FRAMES), "the bush body: x 3..30, y 6..24");
-        assertArrayEquals(new int[] {Decor.FRAMES, 0, 0, (int) FLOWERS_WIDTH, (int) FLOWERS_HEIGHT}, opaqueBody(SpriteSheets.DECOR_FLOWERS, Decor.FRAMES),
-            "the flowers body fills the 24x16 frame");
-        // The flowers' box edges: touching starts nothing, one pixel into the frame does.
-        Decor d = flowers();
-        d.notice(hero(100 + FLOWERS_WIDTH), 100);
-        assertFalse(d.playing(), "touching the right edge");
-        d.notice(hero(100 - HeroBody.W), 100);
-        assertFalse(d.playing(), "touching the left edge");
-        d.notice(new Rectangle(110, FLOOR_LINE - FLOWERS_HEIGHT - HeroBody.H, HeroBody.W, HeroBody.H), 100);
-        assertFalse(d.playing(), "standing on the top edge");
-        d.notice(hero(100 + FLOWERS_WIDTH - 1), 100);
-        assertTrue(d.playing(), "one pixel into the clump from the right: the bush's inset (2) is not applied");
-        d = flowers();
-        d.notice(hero(100 - HeroBody.W + 1), -100);
-        assertTrue(d.playing(), "one pixel into the clump from the left: the bush's inset (3) is not applied");
-        d = flowers();
-        d.notice(new Rectangle(110, FLOOR_LINE - FLOWERS_HEIGHT - HeroBody.H + 1, HeroBody.W, HeroBody.H), 100);
-        assertTrue(d.playing(), "the feet one pixel into the top of the clump: the bush's inset (6) is not applied");
+        assertArrayEquals(new int[] {Decor.FRAMES, 0, 0, 24, 16}, opaqueBody(SpriteSheets.DECOR_FLOWERS, Decor.FRAMES), "the clump body fills the 24x16 frame");
+        assertArrayEquals(new int[] {Decor.FRAMES, 1, 1, 12, 16}, opaqueBody(SpriteSheets.DECOR_FLOWER_ONE, Decor.FRAMES), "flower-one body: x 1..12, y 1..16 of 12x16");
+        assertArrayEquals(new int[] {Decor.FRAMES, 1, 1, 12, 24}, opaqueBody(SpriteSheets.DECOR_FLOWER_TALL, Decor.FRAMES), "flower-tall body: x 1..12, y 1..24 of 12x24");
+        assertArrayEquals(new int[] {Decor.FRAMES, 0, 1, 16, 16}, opaqueBody(SpriteSheets.DECOR_FLOWER_TWO, Decor.FRAMES), "flower-two body: x 0..16, y 1..16 of 16x16");
+        assertEquals(1f, Decor.FLOWER_ONE_INSET_LEFT); assertEquals(0f, Decor.FLOWER_ONE_INSET_RIGHT); assertEquals(1f, Decor.FLOWER_ONE_INSET_TOP);
+        assertEquals(1f, Decor.FLOWER_TALL_INSET_LEFT); assertEquals(0f, Decor.FLOWER_TALL_INSET_RIGHT); assertEquals(1f, Decor.FLOWER_TALL_INSET_TOP);
+        assertEquals(0f, Decor.FLOWER_TWO_INSET_LEFT); assertEquals(0f, Decor.FLOWER_TWO_INSET_RIGHT); assertEquals(1f, Decor.FLOWER_TWO_INSET_TOP);
+        // The pins above are the insets in use: for each flower kind, its own box edges: touching starts nothing, one pixel into the body does.
+        float[][] insets = {{0, 0, 0}, {1, 0, 1}, {1, 0, 1}, {0, 0, 1}}; // left, right, top, in the order of the kinds below
+        String[] kinds = {"flowers", "flower-one", "flower-tall", "flower-two"};
+        for (int k = 0; k < kinds.length; k++) {
+            String kind = kinds[k];
+            float w = FLOWER_KINDS.get(kind)[0], h = FLOWER_KINDS.get(kind)[1], left = insets[k][0], right = insets[k][1], top = insets[k][2];
+            Decor d = flower(kind);
+            d.notice(hero(100 + w - right), 100);
+            assertFalse(d.playing(), kind + ": touching the right edge of the body");
+            d.notice(hero(100 + left - HeroBody.W), 100);
+            assertFalse(d.playing(), kind + ": touching the left edge of the body");
+            d.notice(new Rectangle(100, FLOOR_LINE - h + top - HeroBody.H, HeroBody.W, HeroBody.H), 100);
+            assertFalse(d.playing(), kind + ": standing on the top edge of the body");
+            d.notice(hero(100 + w - right - 1), 100);
+            assertTrue(d.playing(), kind + ": one pixel into the body from the right");
+            d = flower(kind);
+            d.notice(hero(100 + left - HeroBody.W + 1), -100);
+            assertTrue(d.playing(), kind + ": one pixel into the body from the left");
+            d = flower(kind);
+            d.notice(new Rectangle(100, FLOOR_LINE - h + top - HeroBody.H + 1, HeroBody.W, HeroBody.H), 100);
+            assertTrue(d.playing(), kind + ": the feet one pixel into the top of the body");
+        }
     }
 
     /** {frames, minX, minY, maxX, maxY} over the opaque pixels of every frame of a sheet (max exclusive, per-frame x). */
@@ -312,20 +366,55 @@ class DecorTest {
         return new int[] {frames, minX, minY, maxX, maxY};
     }
 
-    @Test void theShippedFlowersAreRareStandOnTheFloorAndComeAfterTheFirstHarmlessFungus() {
+    @Test void theShippedFlowersAreRareStandOnTheFloorKeepApartAndComeAfterTheFirstHarmlessFungus() {
+        java.util.Map<String, Integer> perKind = new java.util.TreeMap<>();
         FLOWERS.forEach((map, expected) -> {
             int found = 0;
+            List<Rectangle> placed = new ArrayList<>();
+            String previousKind = null; // the flowers in play order (room by room, then by x): neighbours are never of one kind
             float firstHarmlessFungusX = Float.MAX_VALUE;
             for (int room = 0; ; room++) {
                 Level level = harness.roomOf(map, room);
+                final int roomIndex = room;
                 for (var o : level.objects) if (o instanceof HoneyFungus f) firstHarmlessFungusX = Math.min(firstHarmlessFungusX, f.getX() + f.getWidth());
-                for (Decor d : level.decor) {
-                    if (!"flowers".equals(d.kind())) continue;
+                List<Decor> inOrder = new ArrayList<>(level.decor);
+                inOrder.sort((a, b) -> Float.compare(a.getX(), b.getX()));
+                for (Decor d : inOrder) {
+                    if (!FLOWER_KINDS.containsKey(d.kind())) continue;
                     found++;
+                    assertNotEquals(previousKind, d.kind(), map + ": two flowers of one kind back to back in play order at x " + d.getX());
+                    previousKind = d.kind();
+                    perKind.merge(d.kind(), 1, Integer::sum);
                     Rectangle rect = new Rectangle(d.getX(), d.getY(), d.getWidth(), d.getHeight());
-                    String label = map + " flowers at " + rect;
-                    assertEquals(FLOWERS_WIDTH, d.getWidth(), label);
-                    assertEquals(FLOWERS_HEIGHT, d.getHeight(), label);
+                    String label = map + " " + d.kind() + " at " + rect;
+                    assertEquals(FLOWER_KINDS.get(d.kind())[0], d.getWidth(), label + ": its sheet's width");
+                    assertEquals(FLOWER_KINDS.get(d.kind())[1], d.getHeight(), label + ": its sheet's height");
+                    assertEquals(FLOWER_SHEETS.get(d.kind()).width(), d.getWidth(), label);
+                    assertEquals(FLOWER_SHEETS.get(d.kind()).height(), d.getHeight(), label);
+                    for (Rectangle other : placed) {
+                        assertFalse(new Rectangle(rect.x - FLOWERS_APART / 2, rect.y - FLOWERS_APART / 2, rect.width + FLOWERS_APART, rect.height + FLOWERS_APART)
+                            .overlaps(new Rectangle(other.x - FLOWERS_APART / 2, other.y - FLOWERS_APART / 2, other.width + FLOWERS_APART, other.height + FLOWERS_APART)),
+                            label + " lies within " + FLOWERS_APART + " px of the flowers at " + other);
+                    }
+                    placed.add(rect);
+                    // Nobody walks through a decoy to save, to start or to leave: 48 px edge to edge from checkpoints, the entrance body and the exit.
+                    Rectangle grown = new Rectangle(rect.x - FLOWERS_STANDING_GAP, rect.y - FLOWERS_STANDING_GAP, rect.width + 2 * FLOWERS_STANDING_GAP, rect.height + 2 * FLOWERS_STANDING_GAP);
+                    for (var o : level.objects) {
+                        if (o instanceof com.jlogicsoftware.kimeria.entity.environment.Checkpoint cp) {
+                            assertFalse(grown.overlaps(new Rectangle(cp.position.x, cp.position.y, cp.size.x, cp.size.y)), label + " lies within 48 px of a checkpoint at " + cp.position);
+                        }
+                    }
+                    var layout = level.roomLayout.rooms.get(roomIndex);
+                    Rectangle entrance = new Rectangle(layout.entrance().x + com.jlogicsoftware.kimeria.entity.player.Player.BODY_OFFSET_X,
+                        layout.entrance().y + com.jlogicsoftware.kimeria.entity.player.Player.BODY_OFFSET_Y, HeroBody.W, HeroBody.H);
+                    assertFalse(grown.overlaps(entrance), label + " lies within 48 px of the room entrance " + entrance);
+                    if (layout.exit() != null) assertFalse(grown.overlaps(layout.exit()), label + " lies within 48 px of the room exit " + layout.exit());
+                    // 16 px from every bush or trunk, and never inside one
+                    for (Decor other : level.decor) {
+                        if (FLOWER_KINDS.containsKey(other.kind())) continue;
+                        Rectangle o = new Rectangle(other.getX() - FLOWERS_DECOR_GAP, other.getY() - FLOWERS_DECOR_GAP, other.getWidth() + 2 * FLOWERS_DECOR_GAP, other.getHeight() + 2 * FLOWERS_DECOR_GAP);
+                        assertFalse(o.overlaps(rect), label + " lies within 16 px of the " + other.kind() + " at " + other.getX());
+                    }
                     boolean onFloor = false;
                     for (CollisionBlock block : level.collisionBlocks) {
                         Rectangle b = new Rectangle(block.getX(), block.getY(), block.getWidth(), block.getHeight());
@@ -354,9 +443,11 @@ class DecorTest {
                 if (!level.hasNextRoom()) break;
             }
             assertEquals(expected, found, map + ": flowers authored");
-            assertTrue(found <= MAX_FLOWERS_PER_LEVEL, map + ": at most two per map");
+            assertTrue(found <= MAX_FLOWERS_PER_LEVEL, map + ": at most eight per map");
         });
-        assertEquals(3, FLOWERS.values().stream().mapToInt(Integer::intValue).sum(), "three in the whole forest, as the honey fungi");
+        assertEquals(TOTAL_FLOWERS, FLOWERS.values().stream().mapToInt(Integer::intValue).sum(), "seven flowers of the four kinds in the whole forest");
+        assertEquals(java.util.Set.of("flowers", "flower-one", "flower-tall", "flower-two"), perKind.keySet(), "every kind is met in the shipped forest");
+        assertEquals(TOTAL_FLOWERS, perKind.values().stream().mapToInt(Integer::intValue).sum());
     }
 
     /** The first harmless honey fungus of forest-0 is `forest-0-lever`'s (x 150); the flowers stand in a later room of the same map. */
@@ -364,7 +455,7 @@ class DecorTest {
         Level first = harness.roomOf("forest-0", 0);
         float fungus = first.objects.stream().filter(o -> o instanceof HoneyFungus).map(o -> ((HoneyFungus) o).getX()).min(Float::compare).orElseThrow();
         assertEquals(150f, fungus, "the first harmless honey fungus of the forest, in forest-0-lever");
-        assertTrue(first.decor.stream().noneMatch(d -> "flowers".equals(d.kind())), "no flowers in the room that holds the first fungus");
+        assertTrue(first.decor.stream().noneMatch(d -> FLOWER_KINDS.containsKey(d.kind())), "no flowers of any kind in the room that holds the first fungus");
     }
 
     // ---- Static look-alike mushrooms (#299): the "lookalike" kind, a pale cap-and-stem tuft that never reacts ----
@@ -401,6 +492,7 @@ class DecorTest {
             int found = 0;
             for (int room = 0; ; room++) {
                 Level level = harness.roomOf(map, room);
+                final int roomIndex = room;
                 for (Decor d : level.decor) {
                     if (!d.isStill()) continue;
                     found++;
@@ -507,6 +599,7 @@ class DecorTest {
             int found = 0;
             for (int room = 0; ; room++) {
                 Level level = harness.roomOf(map, room);
+                final int roomIndex = room;
                 List<Rectangle> gameplay = new ArrayList<>();
                 for (var o : level.objects) {
                     if (o instanceof com.jlogicsoftware.kimeria.entity.Entity e) {

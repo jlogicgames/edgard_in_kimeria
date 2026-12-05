@@ -11,6 +11,7 @@ HONEY_FUNGUS_FRAMES = 6
 MAX_SILHOUETTE_DIFFERENCE_PX = 12
 VINE_SIZE = (8, 40)
 FLOWERS_SIZE = (24, 16)  # decor-flowers (#833): the honey fungus's 24x16 footprint, four frames
+FLOWER_VARIANTS = {'flower-one': (12, 16), 'flower-tall': (12, 24), 'flower-two': (16, 16)}  # #840: one, one tall, two
 LOOKALIKE_SIZE = (24, 16)  # decor-lookalike: the same 24x16 tuft footprint as the active pair
 DULL_SPREAD = 0x30  # largest channel spread (max - min) of a look-alike colour: pale grey-lilac or bone, never saturated
 VINE_STEM_COLUMNS = (3, 4)  # the olive stem of decor-vine.grid, under the ceiling
@@ -103,6 +104,22 @@ class ForestTrapSpritesTest(unittest.TestCase):
             cell = master.crop((index * size[0], 0, (index + 1) * size[0], size[1]))
             self.assertEqual(size[1], cell.getchannel('A').getbbox()[BBOX_BOTTOM], 'the flowers must rest on their bottom row')
             self.assertTrue(set(cell.getchannel('A').tobytes()) <= {0, OPAQUE_ALPHA})
+
+    def test_the_decor_flower_variants_match_their_layout_and_shipped_export(self):
+        for name, expected in FLOWER_VARIANTS.items():
+            with self.subTest(name):
+                size, frames = DECOR_SHEETS[name]
+                self.assertEqual((expected, ('idle', 'brush1', 'brush2', 'settle')), (size, frames))
+                master, colors = traps.sheet_image(f'decor:{name}')
+                self.assertEqual((size[0] * len(frames), size[1]), master.size)
+                self.assertEqual(WORLD_IMAGES[f'decor-{name}'], master.size)
+                self.assertLessEqual(colors, WORLD_PALETTE_SIZE - 1)
+                shipped = Image.open(traps.ROOT / f'assets/images/objects/decor-{name}.png')
+                self.assertEqual(master.tobytes(), shipped.convert('RGBA').tobytes(), f'run tools/forest_trap_sprites.py decor:{name}')
+                for index in range(len(frames)):
+                    cell = master.crop((index * size[0], 0, (index + 1) * size[0], size[1]))
+                    self.assertEqual(size[1], cell.getchannel('A').getbbox()[BBOX_BOTTOM], f'{name} must rest on its bottom row')
+                    self.assertTrue(set(cell.getchannel('A').tobytes()) <= {0, OPAQUE_ALPHA})
 
     def test_the_decor_vine_matches_its_layout_hangs_from_the_top_and_keeps_to_the_palette(self):
         size, frames = DECOR_SHEETS['vine']

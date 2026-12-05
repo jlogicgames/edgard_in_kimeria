@@ -2068,6 +2068,33 @@ class AllocationBudgetTest {
         assertWithinBudget("decor flowers brush", DECOR_BRUSH_CEILING, bytes);
     }
 
+    /** One flower of each of the four kinds (#840) from the rooms of forest-0 and forest-1, brushed together every {@link #BURST_CYCLE_FRAMES} frames: {@code notice}, {@code update} and {@code render} through the batch. */
+    @Test void everyFlowerKindBrushesThroughTheRealLevel() {
+        java.util.Map<String, com.jlogicsoftware.kimeria.entity.objects.Decor> byKind = new java.util.TreeMap<>();
+        for (String map : new String[] {"forest-0", "forest-1"}) {
+            for (int room = 0; ; room++) {
+                Level level = harness.roomOf(map, room);
+                for (var d : level.decor) if (d.kind().startsWith("flower")) byKind.putIfAbsent(d.kind(), d);
+                if (!level.hasNextRoom()) break;
+            }
+        }
+        assertEquals(java.util.Set.of("flowers", "flower-one", "flower-tall", "flower-two"), byKind.keySet());
+        var all = byKind.values().toArray(new com.jlogicsoftware.kimeria.entity.objects.Decor[0]);
+        Rectangle[] heroes = new Rectangle[all.length];
+        for (int k = 0; k < all.length; k++) heroes[k] = new Rectangle(all[k].getX(), all[k].getY(), HeroBody.W, HeroBody.H);
+        boolean[] played = new boolean[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            for (int k = 0; k < all.length; k++) {
+                if (i % BURST_CYCLE_FRAMES == 0) all[k].notice(heroes[k], 100);
+                all[k].update(STEP);
+                all[k].render(batch);
+                played[0] |= all[k].playing();
+            }
+        });
+        assertTrue(played[0], "the brush must actually play in this scenario");
+        assertWithinBudget("decor flower kinds brush (all four per frame)", DECOR_BRUSH_CEILING, bytes);
+    }
+
     /** The three vines of forest-0's stone room shaken by a stone every {@link #BURST_CYCLE_FRAMES} frames (a swing lasts 1.6 s, so one is always running): {@code shake}, {@code update} and {@code render} through the batch. */
     @Test void hangingVinesSwayingThroughTheRealLevel() {
         Level level = harness.roomOf("forest-0", 3);
