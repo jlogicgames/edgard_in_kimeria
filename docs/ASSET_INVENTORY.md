@@ -7,8 +7,7 @@ from the repository and from the author's statements of 2026-12-05, not from a l
 
 How to read it: **Shipped** means the file is in the game build (desktop, web or Android), **Source only** means it lives under `art/`,
 `docs/` or `tools/` and is not packaged. "Author" is the project's author; "(author)" after a source means the author said so in chat on
-the date given. A row is **open** when its source or its rights are not settled; every open row is listed again under "Open rows" with what
-would close it.
+the date given. A row is **open** when its source or its rights are not settled; there are none now (see "Open rows").
 
 ## Third-party material that stays
 
@@ -24,7 +23,7 @@ would close it.
 |---|---|---|---|
 | `Tileset.png` and `Forest.tsx` (terrain, bare trees, grass tuft) | "Update File.zip" of MOMONGA's Metrovania pack | D112 (2026-11-20); the props `prop-90` to `prop-137` redrawn by hand in #831 | Nothing. The old sheet is in git history. |
 | `hero/Player.png`, `hero/Look.png` | MOMONGA's pack (`Player_1.png`) | D79 (2026-11-16), a hand-drawn grid, drawn independently without tracing (author); then D168 | Nothing. |
-| `Items.png` (coin, potions, bomb flasks) | MOMONGA's pack | The coin was redrawn as a hand-drawn grid (#350), the bomb replaced (D51, #233) | The elixir cell survives as a pixel copy, see open row 1 ([#847](https://github.com/jlogicgames/edgard_in_kimeria/issues/847)). |
+| `Items.png` (coin, potions, bomb flasks) | MOMONGA's pack | The coin was redrawn as a hand-drawn grid (#350), the bomb replaced (D51, #233) | Nothing. The elixir cell was the last survivor; it was redrawn by hand in [#847](https://github.com/jlogicgames/edgard_in_kimeria/issues/847) (`art/ui/boss/elixir.grid`). |
 | Earlier enemy sheets (the red mob, yellow mob and bat sheets that `Mobs.png`, `yellow_mob.png` and `Bat.png` replaced) | MOMONGA's pack, whose enemies were used before (author) | The hand-drawn grids of 2026-11-21 | Nothing: only the team's own enemies are in the build (author). |
 | `Village_tileset.png` | Not recorded | Not in the build any more | Nothing, source never recorded. |
 | `enemy/Boss.png`, `art/objects/enemy/boss.grid` | Seeded from colingx's Root Imp | Redrawn from scratch in #829 (D203) | Nothing. |
@@ -43,7 +42,7 @@ sound. The grid is the source; the PNG is its export.
 | Forest traps, monsters, fairy, lever, gate, escalator top | `art/objects/forest-traps/`, `monster/`, `fairy/`, `lever.grid`, `wall-gate.grid`, `escalator.grid` and the `-pixel.png` masters under `art/objects/` | Hand-authored grids and masters (`art/objects/generation-prompts.md` says per sprite when no generator was used) | Own (author, 2026-12-05) |
 | Forest boss | `art/objects/enemy/boss.grid` to `Boss.png` | Redrawn from scratch (#829, D203) | Own |
 | Red mob, yellow mob, bat | `art/objects/enemy/red-mob.grid`, `yellow-mob.grid`, `bat.grid` to `Mobs.png`, `yellow_mob.png`, `Bat.png` | Hand-drawn grids of 2026-11-21 that replaced the earlier sheets | Own (author, 2026-12-05) |
-| Touch buttons, boss bar, dialogue frame, intro book, app icon | `art/hud/touch/`, `art/ui/`, `art/icon/` | Hand-drawn grids exported by `tools/*_sprites.py` | Own, except the boss elixir (open row 1, #847) |
+| Touch buttons, boss bar, dialogue frame, intro book, app icon | `art/hud/touch/`, `art/ui/`, `art/icon/` | Hand-drawn grids exported by `tools/*_sprites.py` | Own (the boss elixir redrawn by hand, #847) |
 | Loading-screen arms | `art/loading/loading-arms-master.png`, `tools/loading_arms.py` | The one procedural art script (D201) | Own |
 | Sound effects, `intro.wav`, `exit_fanfare.wav` | `assets/audio/` | Synthesized by `tools/audio/generate_sounds.py` and `generate_music.py`; no samples (D-sound rules, `SOUND_DIRECTION.md`) | Own |
 | Portraits `edgard.png`, `healer.png`; reference screenshots `docs/references/original-dos/` | `assets/images/portraits/`, `art/portraits/`, `docs/references/` | The characters and screenshots come from the DOS game of 1994, which is the author's own game (author, 2026-12-05; its title screen reads "Company MOTO", see [ORIGINAL_DOS.md](ORIGINAL_DOS.md)). The portraits are remasters of them made with the built-in image generator (`art/portraits/generation-prompts.md`); the screenshots are source only | Own |
@@ -55,10 +54,10 @@ sound. The grid is the source; the PNG is its export.
 
 ## Open rows
 
-1. **Boss elixir icon.** `assets/images/ui/boss/elixir.png` (16 x 16) is the green potion cell cropped unchanged from the old `Items.png`
-   (MOMONGA's pack); `assets/images/ui/boss/README.md` says so. It is shipped and still a third-party pixel copy. The author decided on
-   2026-12-05 to redraw it: [#847](https://github.com/jlogicgames/edgard_in_kimeria/issues/847). This row and the elixir line of
-   `THIRD_PARTY_NOTICES.md` go when it lands.
+None. The last one, the boss elixir icon, was a pixel copy of the green potion cell of the old `Items.png` (MOMONGA's pack). It was redrawn by
+hand (the author's decision of 2026-12-05) in [#847](https://github.com/jlogicgames/edgard_in_kimeria/issues/847) as `art/ui/boss/elixir.grid` (16 x 16, 12 colours, binary alpha) and
+exported to `assets/images/ui/boss/elixir.png`; nothing of the pack's pixels remains in the shipped game. The new look is drawn, not yet accepted by
+the author; it is judged in the running game under #847.
 
 Every other row was settled by the author's statements of 2026-12-05, recorded above. [#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)
-stays open for #847, the review of the running game and the author's decision on its schematic-blocks box.
+stays open for the review of the running game and the author's decision on its schematic-blocks box.
