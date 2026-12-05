@@ -69,8 +69,8 @@ public final class HealerDialogueView {
     /** The thread art's top-left, and the curve of its span (art/ui/dialogue/thread.grid is drawn on the same curve). */
     static final float THREAD_X = 178f, THREAD_Y = 154f, THREAD_W = 284f, THREAD_H = 32f;
     static final float THREAD_X0 = 196f, THREAD_Y0 = 168f, THREAD_X1 = 444f, THREAD_Y1 = 164f, THREAD_SAG = 16f;
-    /** The glint (#495, was 5 px for 0.8 s): 13 units are 7.9 CSS px on a 390 px portrait phone, and it takes 1.4 s to cross. */
-    static final float GLINT = 13f, GLINT_SECONDS = 1.4f;
+    /** The glint (#495, was 5 px): 13 units are 7.9 CSS px on a 390 px portrait phone. It shows only when something passes (#800, D195): the tying and the hand-overs. */
+    static final float GLINT = 13f;
     /**
      * #541 (D132): on the paid screen the three icons wait at their rows and take off at these dialogue times (bat, mushroom, one coin
      * for the coins), each flying {@code HANDOVER_SECONDS} to the healer's portrait; the elixir follows from the healer to Edgard.
@@ -202,7 +202,7 @@ public final class HealerDialogueView {
             float plateOffset = (WINDOW - PLATE_W) / 2f;
             (edgardSpeaking ? plateLit : plateDim).draw(batch, EDGARD_WINDOW_X + plateOffset, PLATE_Y, PLATE_W, PLATE_H);
             (edgardSpeaking ? plateDim : plateLit).draw(batch, HEALER_WINDOW_X + plateOffset, PLATE_Y, PLATE_W, PLATE_H);
-            thread(batch, open, dialogue, edgardSpeaking);
+            thread(batch, open, dialogue);
         }
 
         float boxOpen = Math.min(1f, open / BOX_OPEN);
@@ -364,9 +364,10 @@ public final class HealerDialogueView {
 
     /**
      * The silver thread, as far as the opening and the tale have drawn it (#495). While the healer's line ties it, the glint
-     * rides its leading end from Edgard's wrist; once it is whole, the glint runs from the speaker to the listener.
+     * rides its leading end from Edgard's wrist; once it is whole it carries no light: a plain line has no glint (#800, D195,
+     * the speaker is shown by the lit portrait), and the hand-overs are the flights of {@link #renderFlights}.
      */
-    private void thread(Batch batch, float open, HealerDialogue dialogue, boolean edgardSpeaking) {
+    private void thread(Batch batch, float open, HealerDialogue dialogue) {
         float opening = Math.max(0f, Math.min(1f, (open - THREAD_START) / (1f - THREAD_START)));
         float drawn = Math.min(opening, dialogue.threadTied());
         if (drawn <= 0f) return;
@@ -378,10 +379,6 @@ public final class HealerDialogueView {
             return;
         }
         batch.draw(thread, THREAD_X, THREAD_Y, THREAD_W, THREAD_H);
-        float run = dialogue.glintTime() / GLINT_SECONDS;
-        if (run < 0f || run >= 1f) return;
-        float t = edgardSpeaking ? run : 1f - run; // from the speaker to the listener
-        glint(batch, THREAD_X0 + (THREAD_X1 - THREAD_X0) * t);
     }
 
     /** The glint centred on the thread at screen x, on whole pixels. */

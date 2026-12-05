@@ -153,13 +153,14 @@ class HealerThreadTest {
         HealerDialogue tale = HealerDialogue.firstDeath();
         tale.setInstantText(true);
         assertEquals(1f, tale.threadTied(), "no motion with instant text");
-        assertEquals(0f, tale.glintTime());
+        tale.update(HealerDialogue.OPEN_SECONDS + STEP);
+        Drawn drawn = frame(tale);
+        assertTrue(drawn.whole() && Float.isNaN(drawn.glintX()), "the thread is whole and still: no glint on the tying line with instant text");
     }
 
     @Test void everyLaterConversationHasTheThreadFromItsOpening() {
         for (HealerDialogue dialogue : laterConversations()) {
             assertEquals(1f, dialogue.threadTied(), dialogue.kind() + " before any update");
-            assertEquals(0f, dialogue.glintTime(), dialogue.kind() + ": no delay before the glint");
             dialogue.setInstantText(true);
             for (int press = 0; press < 20; press++) {
                 dialogue.advance(Language.ENGLISH);
@@ -168,9 +169,15 @@ class HealerThreadTest {
         }
     }
 
-    /** What one frame drew of the thread: the whole art, a left part of it ({@code part} px wide) and the glint's left edge. */
-    private record Drawn(boolean whole, float part, float glintX) {
-        boolean nothing() { return !whole && part == 0f && Float.isNaN(glintX); }
+    /** The left edge of the paid screen's arrival flash, the one glint that is not on the thread (D132). */
+    private static final float FLASH_X = Math.round(HealerDialogueView.HEALER_CENTRE_X - HealerDialogueView.GLINT / 2f);
+
+    /**
+     * What one frame drew of the thread: the whole art, a left part of it ({@code part} px wide), the left edge of a glint drawn
+     * anywhere but the arrival flash's place (NaN if none; a glint on the thread) and whether the arrival flash was drawn.
+     */
+    private record Drawn(boolean whole, float part, float glintX, boolean flash) {
+        boolean nothing() { return !whole && part == 0f && Float.isNaN(glintX) && !flash; }
     }
 
     private Drawn frame(HealerDialogue dialogue) {
@@ -181,12 +188,13 @@ class HealerThreadTest {
         overlay.flushText(batch);
         boolean whole = false;
         float glintX = Float.NaN;
+        boolean flash = false;
         for (int i = 0; i < batch.drawnCount(); i++) {
             if (batch.drawnRegion(i) == thread) whole = true;
-            if (batch.drawnRegion(i) == glint) glintX = batch.drawnX(i);
+            if (batch.drawnRegion(i) == glint) { if (batch.drawnX(i) == FLASH_X) flash = true; else glintX = batch.drawnX(i); }
         }
         assertTrue(batch.drawnCount() < RECORDED, "the log holds the whole frame");
-        return new Drawn(whole, batch.croppedCount() > 0 ? batch.lastCroppedWidth() : 0f, glintX);
+        return new Drawn(whole, batch.croppedCount() > 0 ? batch.lastCroppedWidth() : 0f, glintX, flash);
     }
 
     @Test void theScreenShowsNeitherThreadNorGlintBeforeTheFirstDeathWasTold() {
@@ -217,7 +225,7 @@ class HealerThreadTest {
         assertTrue(frame(meeting).whole(), "whole once tied");
     }
 
-    @Test void theThreadDrawsInFromEdgardWithTheGlintOnItsEndThenTheGlintRunsFromTheHealerToEdgard() {
+    @Test void theThreadDrawsInFromEdgardWithTheGlintOnItsEndThenTheFinishedThreadCarriesNone() {
         HealerDialogue tale = HealerDialogue.firstDeath();
         tale.update(HealerDialogue.OPEN_SECONDS);
         int tying = Math.round(HealerDialogue.THREAD_TIE_SECONDS / STEP);
@@ -235,13 +243,49 @@ class HealerThreadTest {
         for (int i = 0; i < 4; i++) tale.update(STEP);
         Drawn tied = frame(tale);
         assertTrue(tied.whole(), "whole once tied");
-        float start = tied.glintX();
-        assertTrue(start > HealerDialogueView.THREAD_X1 - HealerDialogueView.GLINT * 2f, "the speaker's glint sets off at the healer: " + start);
-        for (int i = 0; i < 30; i++) tale.update(STEP);
-        assertTrue(frame(tale).glintX() < start, "and runs to Edgard");
-        tale.update(HealerDialogueView.GLINT_SECONDS);
+        assertTrue(Float.isNaN(tied.glintX()), "no glint runs back along the finished thread (#800)");
+        for (int i = 0; i < 90; i++) { tale.update(STEP); assertTrue(Float.isNaN(frame(tale).glintX()), "frame " + i); }
+        tale.update(10f);
         Drawn after = frame(tale);
-        assertTrue(after.whole() && Float.isNaN(after.glintX()), "one pass per line");
+        assertTrue(after.whole() && Float.isNaN(after.glintX()), "the glint is gone once the thread is tied");
+    }
+
+    /** #800 (D195): a plain line, spoken or listened to, typed out or instant, never draws the glint; only the tying and a hand-over do. */
+    @Test void aPlainLineHasNoGlintOnTheThread() {
+        for (boolean instant : new boolean[]{false, true}) for (HealerDialogue dialogue : laterConversations()) {
+            dialogue.setInstantText(instant);
+            dialogue.update(HealerDialogue.OPEN_SECONDS);
+            for (int line = 0; line < 6; line++) {
+                for (int i = 0; i < 100; i++) {
+                    dialogue.update(STEP);
+                    view.update(STEP, dialogue);
+                    Drawn drawn = frame(dialogue);
+                    boolean handOver = dialogue.currentLine() == Msg.HEALER_PAID; // only its arrival flash at the healer may show, never a glint on the thread
+                    String where = "instant text " + instant + " " + dialogue.kind() + " " + dialogue.currentLine() + " frame " + i;
+                    assertTrue(drawn.whole() && Float.isNaN(drawn.glintX()), where);
+                    assertTrue(handOver || !drawn.flash(), where + ": a flash only on the hand-over line");
+                }
+                dialogue.advance(Language.ENGLISH); // reveals the line if it is still typing
+                if (dialogue.fullyRevealed(Language.ENGLISH) && !dialogue.choosing()) dialogue.advance(Language.ENGLISH);
+            }
+        }
+    }
+
+    /** #800 (D195): the hand-over on the paid screen still flashes where the items land (D132), and that is the only glint of a finished thread. */
+    @Test void aHandOverFlashesTheGlintWhereTheItemsLand() {
+        HealerDialogue paid = new HealerDialogue(false, false, false, false, true, false, true);
+        paid.update(HealerDialogue.OPEN_SECONDS);
+        boolean flashed = false, early = false;
+        for (int i = 0; i < 60 * 4; i++) {
+            paid.update(STEP);
+            view.update(STEP, paid);
+            Drawn drawn = frame(paid);
+            if (i < 20) early |= drawn.flash(); // the icons are still waiting at their rows
+            flashed |= drawn.flash();
+            assertTrue(Float.isNaN(drawn.glintX()), "the hand-over's light is the flash and the flights, never a glint on the thread: frame " + i);
+        }
+        assertFalse(early, "no flash before the first icon lands");
+        assertTrue(flashed, "the arrival flash is on the healer");
     }
 
     @Test void aLaterConversationShowsTheThreadAsSoonAsTheScreenIsOpen() {
@@ -249,7 +293,7 @@ class HealerThreadTest {
             dialogue.update(HealerDialogue.OPEN_SECONDS);
             dialogue.update(STEP);
             Drawn drawn = frame(dialogue);
-            assertTrue(drawn.whole() && !Float.isNaN(drawn.glintX()), dialogue.kind().name());
+            assertTrue(drawn.whole() && Float.isNaN(drawn.glintX()), dialogue.kind().name() + ": the thread without a glint");
         }
         HealerDialogue opening = HealerDialogue.tutorialEnd(true);
         opening.update(HealerDialogue.OPEN_SECONDS * .66f);
@@ -264,7 +308,6 @@ class HealerThreadTest {
         phone.update(390 * 3, 844 * 3, true);
         float css = phone.cssPerUnit();
         assertTrue(HealerDialogueView.GLINT * css >= 7f, "glint CSS px: " + HealerDialogueView.GLINT * css);
-        assertTrue(HealerDialogueView.GLINT_SECONDS >= 1.2f, "and it stays long enough to be caught");
     }
 
     @Test void theLargerGlintClearsThePlatesAndTheChoices() {

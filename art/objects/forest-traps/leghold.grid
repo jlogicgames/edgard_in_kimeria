@@ -1,11 +1,13 @@
 # Leg-hold trap (#561, D128, #799), native 32x16, bottom row on the floor line. DISGUISED (D71): a leg-hold lies on the ground under leaves.
-# open (at rest): a 4 px mound of leaf litter, columns 4-27 (the lethal span, x + 4 to x + 28), over the jaws; two steel jaw arcs `i` stand out of
-# it, each a low curve (3 px tall over the leaves, its ends dipping into them) with three bone teeth on it, so the picture reads as two toothed
-# jaws half hidden in leaves (the author's decision on #799: keep it disguised, show the jaw arcs at the rim of the litter). The cue that never
-# changes: the bone tooth tips (the middle one of each arc stands on a bone base), a sinew wrap at each end of the litter, a peg with its cord.
-# Nothing rises over row 10 (6 px, the lethal box of 24x6). rattle1/rattle2 (the D7 warning, 0.1 s each): the leaves shiver and the arcs jump 1 px.
-# snap: the leaves burst and the jaws spring up to 14 px. shut: the folded jaws, harmless. rearm: the leaves settle back and the arcs, teeth,
-# wraps, peg and cord stay.
+# open (at rest): a 4 px mound of leaf litter, columns 4-27 (the lethal span, x + 4 to x + 28), over the jaws; two dark-iron jaw arcs `i` stand out
+# of it, each a low curve (3 px tall over the leaves, its ends dipping into them) with three bone teeth on it, so the picture reads as two toothed
+# jaws half hidden in leaves (the author's decision on #799: keep it disguised, show the jaw arcs at the rim of the litter). The iron is darker than the
+# moon rim's cutoff (OKLab L 0.50), so the arcs' top edges take the moon rim like the rest of the contour. The cue that never changes: the bone tooth
+# tips (the middle one of each arc stands on a bone base), a sinew wrap at each end of the litter (columns 4-5 and 26-27, never overwritten), a peg
+# with its cord. In open, rattle1, rattle2 and rearm nothing rises over row 10 (6 px, the lethal box of 24x6). rattle1/rattle2 (the D7 warning, 0.1 s
+# each): the leaves shiver and the arcs shift 1 px sideways (together in rattle1, apart in rattle2). snap: the leaves burst and the jaws spring up to
+# 14 px. shut: the folded jaws, harmless. rearm: the leaves settle back and the arcs, teeth, wraps, peg and cord stay as at rest.
+
 size 32 16
 color k 0b0814
 color b 4a2e1c
@@ -18,7 +20,7 @@ color L 5b4a22
 color l 7b6a30
 color d 33301a
 color g 4a5a22
-color i 6d7390
+color i 4a4f6a
 frame open
 ................................
 ................................
@@ -46,11 +48,11 @@ frame rattle1
 ...............................B
 ...............................b
 ..............................Tb
-........t.t.t......t.t.t.....T.b
-........iiTii......iiTii....T..b
-....cC.i.....i....i.....i.CcT..b
-....cCiLg.ld.Li.Li.ld.Ll.iCc...b
-....cCdg.gl.Ld.dg.gl.Ld.dgCc...b
+.............................T.b
+.........t.t.t....t.t.t.....T..b
+....cC...iiTii....iiTii...CcT..b
+....cC.Li.ld.Li.Li.ld.Li.LCc...b
+....cCdi.gl.Ld.ii.gl.Ld.igCc...b
 ....cCd.gd.gd.gd.gd.gd.gd.Cc...b
 ....cC.ll.Lg.Ld.ll.Lg.Ld.lCcL..b
 frame rattle2
@@ -67,7 +69,7 @@ frame rattle2
 .......t.t.t........t.t.t...T..b
 ....cC.iiTii........iiTii.CcT..b
 ....cCi.L.lgiLd.LL.ig....iCc...b
-....cidl.gL.Li.dl.iL.Ld.dlic...b
+....cCdl.gL.Li.dl.iL.Ld.dlCc...b
 ...LcCL.gL.gL.gL.gL.gL.gL.Cc...b
 ....cC.lL.Lg.Ld.lL.Lg.Ld.lCc...b
 frame snap
