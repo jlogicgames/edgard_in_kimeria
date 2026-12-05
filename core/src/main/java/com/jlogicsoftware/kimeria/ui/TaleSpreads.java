@@ -4,45 +4,115 @@ import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
- * The tale so far (#775, D191): the one ordered list of every spread of the book the player can be told, the opening's two
- * spreads and the six lore pages (#777, D199). A spread is one or two leaves (each a catalog key of the tale voice), shown on the open book of the pause menu's
- * reader ({@link TaleReader}). The opening is cut from this list ({@link #openingLeaves}), so there is one source for what the
- * book says.
- * <p>What a run has been told is an {@code int} bitmask over this list (bit {@code i} is spread {@code i}); it is run state,
- * kept with the level save ({@code SavedProgress}). Nothing outside the mask is ever shown.
- * <p>The healer's short pieces told in play (#773) and the spreads between the book's seams will register here as short entries:
- * a spread of one leaf, appended after the opening in the order they are told, with the bit set at the moment the piece is told
- * and {@link #ALL_MASK} growing with the list. A one-leaf entry is laid out on the left leaf of the book ({@code TaleReader}).
- * An entry is never reordered or removed once a build has shipped, because saved masks index this list.
+ * The tale so far (#775, D191, D200): the one ordered list of every entry of the book the player can be told, the opening's two
+ * spreads, the six lore pages (#777, D199) and the forest chapter (#776, D192). An entry is one or two leaves (each a catalog key of the tale
+ * voice). The book of the pause menu's reader ({@link TaleReader}) is the leaves of the entries in order, two to a spread, so it always has
+ * {@link #bookSpreads} spreads of two leaves: the opening's four, then pages 1 and 2, 3 and 4, 5 and 6, each page at its fixed place whatever
+ * order it was found in, then the forest chapter's two leaves.
+ * The opening is cut from this list ({@link #openingLeaves}), so there is one source for what the book says.
+ * <p>What a run has been told is an {@code int} bitmask over this list (bit {@code i} is entry {@code i}); it is run state,
+ * kept with the level save ({@code SavedProgress}). A leaf whose entry is not in the mask is drawn torn out and carries no text.
+ * <p><b>How a later region's chapter registers (#805):</b> a chapter is a two-leaf entry told once at its seam. Append its row to
+ * {@link #SPREADS} after the last chapter (Swamp, then Steppe, then Fortress, in the order of the story), name its entry next to
+ * {@link #FOREST_CHAPTER}, add the entry to {@link #CHAPTERS_MASK}, give it a flag in {@code SavedProgress} and {@code Settings} like
+ * {@code forest-chapter-told}, set its bit in {@code KimeriaGame.completeLevel} where it opens and derive it from the flag in
+ * {@code KimeriaGame.chapterBits} (the one place a restored run is given its chapters). {@link #ALL_MASK} grows with the list and the
+ * book by whole spreads (pinned by {@code TaleReaderTest.theBookIsSixSpreadsOfTwoLeavesAndEveryLeafIsPlaced}: the leaf count stays even).
+ * The healer's short pieces (#773) would be one-leaf entries and must come in pairs. An entry is never reordered or removed once a
+ * build has shipped, because saved masks index this list.
  */
 public final class TaleSpreads {
-    /** The spreads, in book order: the opening's two (#772, D186), two leaves each. */
+    /** The entries, in book order: the opening's two spreads (#772, D186), two leaves each, the pages, one leaf each, then the chapters, two leaves each. */
     private static final Msg[][] SPREADS = {
         {Msg.INTRO_LEAF_1, Msg.INTRO_LEAF_2},
         {Msg.INTRO_LEAF_3, Msg.INTRO_LEAF_4},
         {Msg.LORE_PAGE_1}, {Msg.LORE_PAGE_2}, {Msg.LORE_PAGE_3}, {Msg.LORE_PAGE_4}, {Msg.LORE_PAGE_5}, {Msg.LORE_PAGE_6},
+        {Msg.CHAPTER_FOREST_LEAF_1, Msg.CHAPTER_FOREST_LEAF_2},
     };
     /** How many spreads the opening has: they come first in {@link #SPREADS}. */
     private static final int OPENING_SPREADS = 2;
     /**
-     * The six lore pages (#777, D199) follow the opening, one spread of one leaf each: page {@code n} is spread {@code PAGE_FIRST + n - 1},
+     * The six lore pages (#777, D199) follow the opening, one entry of one leaf each: page {@code n} is entry {@code PAGE_FIRST + n - 1},
      * so the book reads them in the order of the tale whatever order they were found in.
      */
     public static final int PAGE_FIRST = OPENING_SPREADS, PAGE_COUNT = 6;
-    /** The opening's spreads, every page (bit n - 1 is page n) and the pages' spreads in the registry's mask, and every spread there is. */
+    /**
+     * The chapters (#776, D192, D200) follow the pages, one two-leaf entry each, in the order of the story. The forest chapter is entry
+     * {@code FOREST_CHAPTER}: it is held once the run has told it (its flag is the truth, {@code KimeriaGame.chapterBits}), never found, and
+     * never an unread item: it opens by itself in the story flow.
+     */
+    public static final int FOREST_CHAPTER = PAGE_FIRST + PAGE_COUNT;
+    /** Every chapter entry in the registry's mask: the bits {@code KimeriaGame} gives a restored run from the chapters' flags. */
+    public static final int CHAPTERS_MASK = 1 << FOREST_CHAPTER;
+    /** The opening's entries, every page (bit n - 1 is page n) and the pages' entries in the registry's mask, and every entry there is. */
     public static final int OPENING_MASK = (1 << OPENING_SPREADS) - 1, ALL_PAGES = (1 << PAGE_COUNT) - 1, PAGES_MASK = ALL_PAGES << PAGE_FIRST, ALL_MASK = (1 << SPREADS.length) - 1;
+
+    /** Leaves in a spread of the open book. */
+    public static final int LEAVES_PER_SPREAD = 2;
+    /** Per leaf of the book, in book order: the registry entry it belongs to (its bit in the mask) and its place in that entry. */
+    private static final int[] LEAF_ENTRY, LEAF_IN_ENTRY;
+
+    static {
+        int leaves = 0;
+        for (Msg[] entry : SPREADS) leaves += entry.length;
+        LEAF_ENTRY = new int[leaves];
+        LEAF_IN_ENTRY = new int[leaves];
+        int at = 0;
+        for (int entry = 0; entry < SPREADS.length; entry++)
+            for (int leaf = 0; leaf < SPREADS[entry].length; leaf++) { LEAF_ENTRY[at] = entry; LEAF_IN_ENTRY[at++] = leaf; }
+    }
 
     private TaleSpreads() { }
 
+    /** How many leaves the book has (every leaf of every entry), whether told or not. */
+    public static int bookLeafCount() { return LEAF_ENTRY.length; }
+
+    /** How many spreads of two leaves the book has: six (the leaf count is even, pinned by a test). */
+    public static int bookSpreads() { return LEAF_ENTRY.length / LEAVES_PER_SPREAD; }
+
+    /** The book's leaf (0 is the left leaf of the first spread) that is leaf {@code side} (0 left, 1 right) of {@code spread}. */
+    public static int leafOf(int spread, int side) { return spread * LEAVES_PER_SPREAD + side; }
+
+    /** The registry entry, and so the mask bit, that leaf {@code leaf} of the book belongs to. */
+    public static int entryOfLeaf(int leaf) { return LEAF_ENTRY[leaf]; }
+
+    /** The catalog key of leaf {@code leaf} of the book. */
+    public static Msg bookLeaf(int leaf) { return SPREADS[LEAF_ENTRY[leaf]][LEAF_IN_ENTRY[leaf]]; }
+
+    /** True when leaf {@code leaf} of the book is held in {@code mask}: told (the opening) or found (a page); otherwise it is torn out. */
+    public static boolean leafHeld(int mask, int leaf) { return told(mask, LEAF_ENTRY[leaf]); }
+
+    /** The book's leaf that carries page {@code page} (1 to {@link #PAGE_COUNT}), at its fixed place. */
+    public static int leafOfPage(int page) {
+        int entry = PAGE_FIRST + page - 1;
+        for (int leaf = 0; leaf < LEAF_ENTRY.length; leaf++) if (LEAF_ENTRY[leaf] == entry) return leaf;
+        throw new IllegalArgumentException("No page " + page);
+    }
+
+    /** The spread of the book that page {@code page} (1 to {@link #PAGE_COUNT}) is on. */
+    public static int spreadOfPage(int page) { return leafOfPage(page) / LEAVES_PER_SPREAD; }
+
+    /** The pages (bit {@code n - 1} is page {@code n}) held in {@code mask} that are on spread {@code spread}. */
+    public static int pagesOnSpread(int mask, int spread) {
+        int pages = 0;
+        for (int side = 0; side < LEAVES_PER_SPREAD; side++) {
+            int entry = LEAF_ENTRY[leafOf(spread, side)];
+            if (told(mask, entry) && pageOf(entry) > 0) pages |= 1 << (pageOf(entry) - 1);
+        }
+        return pages;
+    }
+
     public static int count() { return SPREADS.length; }
 
-    /** How many leaves (one or two) spread {@code spread} has. */
-    public static int leafCount(int spread) { return SPREADS[spread].length; }
+    /** The leaves of registry entry {@code entry} in {@code language}, in order: what a chapter's seam tells (such as {@link #FOREST_CHAPTER}). */
+    public static String[] entryLeaves(int entry, Language language) {
+        Msg[] keys = SPREADS[entry];
+        String[] texts = new String[keys.length];
+        for (int i = 0; i < keys.length; i++) texts[i] = keys[i].t(language);
+        return texts;
+    }
 
-    /** The catalog key of leaf {@code leaf} of spread {@code spread}. */
-    public static Msg leaf(int spread, int leaf) { return SPREADS[spread][leaf]; }
-
-    /** The spreads of the lore pages held, from a mask of pages (bit {@code n - 1} is page {@code n}): the same bits in the registry's mask. */
+    /** The entries of the lore pages held, from a mask of pages (bit {@code n - 1} is page {@code n}): the same bits in the registry's mask. */
     public static int spreadsOfPages(int pages) { return (pages << PAGE_FIRST) & PAGES_MASK; }
 
     /** The pages (bit {@code n - 1} is page {@code n}) in a registry mask: the inverse of {@link #spreadsOfPages}. */
@@ -56,24 +126,6 @@ public final class TaleSpreads {
 
     /** True when {@code spread} is in {@code mask}; a bit outside the registry is never a spread. */
     public static boolean told(int mask, int spread) { return spread >= 0 && spread < SPREADS.length && (mask & bit(spread)) != 0; }
-
-    /** How many spreads {@code mask} holds, unknown bits ignored. */
-    public static int toldCount(int mask) { return Integer.bitCount(mask & ALL_MASK); }
-
-    /** The texts of the leaves of {@code spread} in {@code language}. */
-    public static String[] leaves(int spread, Language language) {
-        String[] texts = new String[SPREADS[spread].length];
-        for (int i = 0; i < texts.length; i++) texts[i] = SPREADS[spread][i].t(language);
-        return texts;
-    }
-
-    /** The registry indices {@code mask} holds, in book order, unknown bits dropped: what the reader shows and nothing else. */
-    public static int[] toldSpreads(int mask) {
-        int[] told = new int[toldCount(mask)];
-        int at = 0;
-        for (int spread = 0; spread < SPREADS.length; spread++) if (told(mask, spread)) told[at++] = spread;
-        return told;
-    }
 
     /**
      * The opening's leaves in {@code language}: every leaf of its spreads, in order (the book of the New Game, one text per leaf).

@@ -215,6 +215,26 @@ class SavedProgressTest {
         assertEquals(0b1, after.taleMask(), "exactly the spreads told when the level was completed");
     }
 
+    /** D200: the forest chapter is the next bit of the saved mask; a mask written before it keeps every bit it had and the bit after it is dropped. */
+    @Test
+    void theForestChapterIsTheNextBitOfTheMaskAndEarlierMasksKeepTheirBits() {
+        int chapter = TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER);
+        assertEquals(1 << 8, chapter, "opening 0 and 1, page n is bit n + 1, the chapter bit 8");
+        Preferences prefs = preferences();
+        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 2);
+        prefs.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
+        int before = TaleSpreads.OPENING_MASK | TaleSpreads.spreadsOfPages(0b101010); // what a build before the chapter wrote
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, before);
+        assertEquals(before, new SavedProgress(prefs, 3).taleMask(), "every bit it had, no chapter");
+        new SavedProgress(prefs, 3).save(2, before | chapter);
+        assertEquals(before | chapter, new SavedProgress(preferences(), 3).taleMask(), "the chapter's bit is kept");
+        assertEquals(TaleSpreads.ALL_PAGES, TaleSpreads.pagesOf(before | chapter | TaleSpreads.PAGES_MASK), "a chapter bit is no page");
+        prefs.putInteger(Settings.KEY_TALE_UNLOCKED, chapter << 1 | chapter);
+        assertEquals(chapter, new SavedProgress(prefs, 3).taleMask(), "the bit after the last entry (a later build's chapter) is dropped");
+        prefs.putInteger(Settings.KEY_PAGES_READ, -1);
+        assertEquals(TaleSpreads.ALL_PAGES, new SavedProgress(prefs, 3).pagesRead(), "the chapter has no read bit: only the six pages");
+    }
+
     /** #776: the book's chapter spread at the forest seam is saved like the tales: absent counts as told, written at once, cleared by New Game. */
     @Test
     void theForestChapterSpreadCountsAsToldWithoutItsKeyAndSurvivesARelaunchOnceWritten() {

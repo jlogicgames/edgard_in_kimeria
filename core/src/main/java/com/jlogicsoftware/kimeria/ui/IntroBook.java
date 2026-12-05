@@ -11,7 +11,8 @@ import com.jlogicsoftware.kimeria.Assets;
  * page turns. Everything is cut once at load, so a frame only draws cached regions (Y-down projection, nearest filter).
  */
 public final class IntroBook {
-    public static final String BOOK_ART = "images/ui/intro-book.png", LEAVES_ART = "images/ui/intro-leaves.png";
+    public static final String BOOK_ART = "images/ui/intro-book.png", LEAVES_ART = "images/ui/intro-leaves.png",
+        TORN_ART = "images/ui/intro-torn-leaves.png";
     public static final int SCREEN_WIDTH = 640, SCREEN_HEIGHT = 360;
     /** A leaf: its top-left corner (the left leaf's x, the spine at {@link #SPINE_X}) and its size. */
     /** The cover's bottom edge: the page-turn cue and the skip hint sit below it, on the black. */
@@ -21,17 +22,25 @@ public final class IntroBook {
     public static final float COLUMN_LEFT = 56f, COLUMN_RIGHT = 348f, COLUMN_WIDTH = 236f;
     /** Blank between paragraphs: one line of the story font. */
     public static final float PARAGRAPH_GAP = FontSizes.STORY;
+    /**
+     * The silver cord of the bookmark (art/ui/intro-book/ribbon.grid at (60, 312): its three cord columns) lies over the bottom of the
+     * left leaf, inside the leaf rectangle; a torn left leaf covers it, so {@link #drawTorn} puts these pixels back from the book image.
+     */
+    public static final int BOOKMARK_X = 62, BOOKMARK_Y = 312, BOOKMARK_WIDTH = 3, BOOKMARK_HEIGHT = LEAF_TOP + LEAF_HEIGHT - BOOKMARK_Y;
     /** The turning leaf darkens to this much of full brightness at the middle of its flight. */
     private static final float FLIGHT_SHADE = 0.8f;
     /** The leaf is edge-on halfway through its flight: it narrows over the first half and widens over the second. */
     private static final float EDGE_ON = 0.5f;
 
-    private final TextureRegion book, leftLeaf, rightLeaf;
+    private final TextureRegion book, leftLeaf, rightLeaf, tornLeft, tornRight, bookmark;
 
     public IntroBook(Assets assets) {
         book = assets.region(BOOK_ART, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
         leftLeaf = assets.region(LEAVES_ART, 0, 0, LEAF_WIDTH, LEAF_HEIGHT);
         rightLeaf = assets.region(LEAVES_ART, LEAF_WIDTH, 0, LEAF_WIDTH, LEAF_HEIGHT);
+        tornLeft = assets.region(TORN_ART, 0, 0, LEAF_WIDTH, LEAF_HEIGHT);
+        tornRight = assets.region(TORN_ART, LEAF_WIDTH, 0, LEAF_WIDTH, LEAF_HEIGHT); // its own half of the strip: the board mirrored, the ghost of the page not (D200)
+        bookmark = assets.region(BOOK_ART, BOOKMARK_X, BOOKMARK_Y, BOOKMARK_WIDTH, BOOKMARK_HEIGHT);
     }
 
     /** The left edge of the text column of {@code leaf} (0 is the first leaf of the book, a left one). */
@@ -39,6 +48,16 @@ public final class IntroBook {
 
     /** True for the leaf on the right of its spread. */
     public static boolean isRight(int leaf) { return (leaf & 1) == 1; }
+
+    /**
+     * Draws a torn-out leaf (D200, #821) over the leaf of the book: the right one when {@code right}, the left one otherwise. Two cached
+     * regions and, on the left, the bookmark's cord put back over it. Allocation free.
+     */
+    public void drawTorn(Batch batch, boolean right) {
+        if (right) { batch.draw(tornRight, SPINE_X, LEAF_TOP, LEAF_WIDTH, LEAF_HEIGHT); return; }
+        batch.draw(tornLeft, SPINE_X - LEAF_WIDTH, LEAF_TOP, LEAF_WIDTH, LEAF_HEIGHT);
+        batch.draw(bookmark, BOOKMARK_X, BOOKMARK_Y, BOOKMARK_WIDTH, BOOKMARK_HEIGHT);
+    }
 
     /**
      * Draws the book, with the leaf in flight when {@code flight} is in (0, 1): the right leaf narrows to the spine over the

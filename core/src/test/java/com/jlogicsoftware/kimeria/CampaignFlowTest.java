@@ -15,6 +15,7 @@ import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.Menu;
 import com.jlogicsoftware.kimeria.ui.Overlay;
+import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import com.jlogicsoftware.kimeria.world.Level;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
@@ -250,10 +251,14 @@ class CampaignFlowTest {
     @Test void theChapterSpreadOpensAtTheForestSeamBeforeTheBossLevelLoadsAndIsSavedAtOnce() throws Exception {
         startNewGameOnForestOne();
         assertFalse(progress.forestChapterTold(), "a New Game run has not heard it yet");
+        int toldBefore = (int) get("taleMask");
+        assertEquals(0, toldBefore & TaleSpreads.CHAPTERS_MASK, "the book's chapter is not held before its seam");
         game.loadNextLevel();
         assertEquals("INTRO", state()); assertNull(get("level"), "the level that ended is released behind the book");
         assertEquals(2, get("currentLevelIndex")); assertEquals(2, progress.nextLevelIndex(), "the level save is written when the exit is reached");
         assertTrue(progress.forestChapterTold(), "saved the moment it opens, so Continue never repeats it");
+        assertEquals(toldBefore | TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER), (int) get("taleMask"), "the book holds the chapter from the moment it opens (D200), and nothing else changes: the spread's two leaves tell no opening spread");
+        assertEquals(TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER), progress.taleMask() & TaleSpreads.CHAPTERS_MASK, "and the level save written at the exit carries its bit");
         Language language = (Language) get("language");
         assertEquals(String.join("\n\n", Msg.CHAPTER_FOREST_LEAF_1.t(language), Msg.CHAPTER_FOREST_LEAF_2.t(language)), ((IntroScreen) get("intro")).text());
         assertEquals(2, ((IntroScreen) get("intro")).pages().pageCount(), "two leaves: one spread");
@@ -272,6 +277,7 @@ class CampaignFlowTest {
         update(2);
         assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex"));
         assertTrue(progress.forestChapterTold());
+        assertNotEquals(0, (int) get("taleMask") & TaleSpreads.CHAPTERS_MASK, "skipped, it is still told: the book holds it");
     }
 
     @Test void theChapterSpreadNeverOpensOnARetryRestartLevelContinueOrALegacySave() throws Exception {
@@ -280,6 +286,7 @@ class CampaignFlowTest {
         assertEquals("PLAYING", state());
         call("restartLevel"); call("loadLevel"); call("beginLevelPlay");
         assertEquals("PLAYING", state()); assertFalse(progress.forestChapterTold(), "retries and Restart Level neither open nor use up the spread");
+        assertEquals(0, (int) get("taleMask") & TaleSpreads.CHAPTERS_MASK, "nor do they tell the book's chapter");
         game.loadNextLevel(); assertEquals("INTRO", state()); finishStory();
         // The run goes on: Continue lands in forest-2 (index 2) and finishing forest-1 again, by Continue from index 1, repeats nothing.
         progress.save(1); call("continueGame");

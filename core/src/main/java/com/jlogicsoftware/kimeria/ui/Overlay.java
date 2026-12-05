@@ -177,6 +177,9 @@ public class Overlay {
         return toTextY(fromTop);
     }
 
+    /** How many prebuilt text blocks are queued for this frame (tests: a torn leaf of the tale's book queues none). */
+    int queuedBlocks() { return blockQueue.size; }
+
     /** Call once before any other method each frame the overlay is drawn. */
     public void beginFrame() {
         clearText();

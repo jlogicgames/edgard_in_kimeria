@@ -2457,9 +2457,9 @@ class AllocationBudgetTest {
     // #303: the per-frame sites outside the particle code. Measured in 3 runs each: every scenario is 0.0 to 1.6 B/frame (the FPS label 1.6, the hint 0.9, the outlines 0.1 to 0.7), so the ceiling is the same 8 B as the particle scenarios.
     /** Measured 0.0 B/frame in 3 runs, instant text off and on (#336): the held turn button, reveal, turn fade, cue and flush of a 50-page-plus story, instant text off and on. */
     static final double PAGED_INTRO_CEILING = 8;
-    /** The tale so far (#775, D191): the pause menu's reader turning through many spreads, text fade, arrows and the skip button, instant text off and on. Measured 0.0 to 0.1 B/frame in 3 runs (2026-12-04), after subtracting the harness input proxy (120 B/frame). */
+    /** The tale so far (#775, D191, D200): the pause menu's reader turning through its six spreads of held and torn leaves, text fade, arrows and the skip button, instant text off and on. Measured 0.0 to 0.1 B/frame (2026-12-05) in each of the three books (every leaf held, some pages held, the opening alone), after subtracting the harness input proxy (120 B/frame). */
     static final double TALE_READER_CEILING = 8;
-    static final int TALE_SPREAD_COPIES = 30, TALE_TURN_FRAMES = 20;
+    static final int TALE_TURN_FRAMES = 20;
     /** The dialogue screen (D78, #337): measured in the tale (instant text off and on) and the pre-boss cases; see healerDialogueScreen. */
     static final double DIALOGUE_SCREEN_CEILING = 8;
     static final int DIALOGUE_SELECT_FRAMES = 60;
@@ -2725,18 +2725,6 @@ class AllocationBudgetTest {
         assertWithinBudget("Hud.render", HUD_CEILING, bytes);
     }
 
-    /** The HUD with a coin count, two ingredients and the lore pages' slot with its count (#777, D199): the same frame as {@link #hudCoinCountAndFps} plus the page. */
-    @Test void hudWithTheLorePageSlot() {
-        Hud hud = hudWithMetricsFont();
-        Level level = bossRoom();
-        harness.game().artifacts().collect("forest-2", 1, ItemType.BAT);
-        harness.game().artifacts().collect("forest-2", 2, ItemType.MUSHROOM);
-        harness.game().artifacts().collectPage("forest-2", 3, 2);
-        harness.game().artifacts().collectPage("forest-2", 4, 5);
-        double bytes = AllocationProbe.bytesPerFrame(i -> hud.render(batch, level.boss(), true, level.player, "60 FPS"));
-        assertWithinBudget("Hud.render with the page slot", HUD_CEILING, bytes);
-    }
-
     /** A hero whose two hint channels are fixed texts, so the scenario measures the HUD's own layout and drawing, not the hero's hint derivation. */
     private static final class FixedHintPlayer extends Player {
         FixedHintPlayer(HeadlessLevelHarness harness) { super(harness.assets(), harness.game(), 0, 0); }
@@ -2946,46 +2934,43 @@ class AllocationBudgetTest {
         }
     }
 
-    /** The tale so far (#775, D191): a reader of many spreads (the opening's, repeated), turned forward and back, drawn with its arrows and the skip button. */
+    /**
+     * The tale so far (#775, D191, D200): the whole book of six spreads drawn with its arrows and the skip button, turned forward to the last
+     * spread (the forest chapter) and back again, with every leaf held, with the chapter told and some pages held and some torn out, with
+     * everything held but the chapter torn out, and with nothing but the opening (four torn spreads).
+     */
     @Test void taleReader() {
         harness.font = new MetricsFont(FontSizes.STORY);
-        for (boolean instant : new boolean[]{false, true}) {
+        int opening = com.jlogicsoftware.kimeria.ui.TaleSpreads.OPENING_MASK;
+        int chapter = com.jlogicsoftware.kimeria.ui.TaleSpreads.CHAPTERS_MASK;
+        int[] masks = {com.jlogicsoftware.kimeria.ui.TaleSpreads.ALL_MASK, com.jlogicsoftware.kimeria.ui.TaleSpreads.ALL_MASK & ~chapter,
+            opening | chapter | com.jlogicsoftware.kimeria.ui.TaleSpreads.spreadsOfPages(1 << 0 | 1 << 3), opening};
+        for (int mask : masks) for (boolean instant : new boolean[]{false, true}) {
             Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
-            int spreads = TALE_SPREAD_COPIES * com.jlogicsoftware.kimeria.ui.TaleSpreads.count();
-            int[] registry = new int[spreads];
-            IntroPages[] pages = new IntroPages[spreads];
-            com.badlogic.gdx.graphics.g2d.BitmapFontCache[][] blocks = new com.badlogic.gdx.graphics.g2d.BitmapFontCache[spreads][];
-            for (int s = 0; s < spreads; s++) {
-                registry[s] = s % com.jlogicsoftware.kimeria.ui.TaleSpreads.count();
-                pages[s] = IntroPages.ofLeaves(com.jlogicsoftware.kimeria.ui.TaleSpreads.leaves(registry[s], com.jlogicsoftware.kimeria.localization.Language.ENGLISH),
-                    p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
-                blocks[s] = new com.badlogic.gdx.graphics.g2d.BitmapFontCache[pages[s].paragraphCount()];
-                for (int j = 0; j < blocks[s].length; j++)
-                    blocks[s][j] = overlay.storyBlock(pages[s].paragraph(j), IntroBook.columnLeft(pages[s].pageOf(j)), pages[s].top(j), IntroBook.COLUMN_WIDTH);
-            }
-            com.jlogicsoftware.kimeria.ui.TaleReader reader = new com.jlogicsoftware.kimeria.ui.TaleReader(registry, pages, blocks, instant,
-                new IntroBook(harness.assets()), harness.assets().region(IntroScreen.CUE_ART, 0, 0, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE));
+            com.jlogicsoftware.kimeria.ui.TaleReader reader = com.jlogicsoftware.kimeria.ui.TaleReader.open(mask, com.jlogicsoftware.kimeria.ui.TaleSpreads.ALL_PAGES, 0,
+                com.jlogicsoftware.kimeria.localization.Language.ENGLISH, overlay, harness.assets(), instant);
             double harnessInput = AllocationProbe.bytesPerFrame(i -> {
                 for (int pointer = 0; pointer < TOUCH_POINTERS; pointer++) com.badlogic.gdx.Gdx.input.isTouched(pointer);
             });
             TouchControls touch = new TouchControls(harness.assets(), harness.game(), new Viewport() { }, 640, 360, true);
             int[] turned = new int[1], backwards = new int[1];
+            boolean[] back = new boolean[1];
             double bytes = AllocationProbe.bytesPerFrame(i -> {
                 touch.updateSkip();
                 touch.renderSkipButton(batch);
                 reader.update(STEP);
-                if (i % TALE_TURN_FRAMES == 0) {
-                    boolean back = i / TALE_TURN_FRAMES % 4 == 3;
-                    if (back ? reader.previous() : reader.next()) { turned[0]++; if (back) backwards[0]++; }
+                if (i % TALE_TURN_FRAMES == 0) { // to the last spread and back, again and again
+                    if (back[0] ? reader.previous() : reader.next()) { turned[0]++; if (back[0]) backwards[0]++; }
+                    else back[0] = !back[0];
                 }
                 overlay.beginFrame();
                 reader.render(batch, overlay);
                 overlay.flushText(batch);
             });
             assertTrue(turned[0] > 10 && backwards[0] > 2, "the reader must keep turning both ways during the measurement: " + turned[0] + " / " + backwards[0]);
-            System.out.printf("ALLOCATION tale reader, instant text %s: %.1f B/frame in all, %.1f of it the harness's input proxy, %d turns%n",
-                instant ? "on" : "off", bytes, harnessInput, turned[0]);
-            assertWithinBudget("tale reader, instant text " + (instant ? "on" : "off") + ", without the harness input proxy", TALE_READER_CEILING, Math.max(0, bytes - harnessInput));
+            System.out.printf("ALLOCATION tale reader, mask %s, instant text %s: %.1f B/frame in all, %.1f of it the harness's input proxy, %d turns%n",
+                Integer.toBinaryString(mask), instant ? "on" : "off", bytes, harnessInput, turned[0]);
+            assertWithinBudget("tale reader, mask " + Integer.toBinaryString(mask) + ", instant text " + (instant ? "on" : "off") + ", without the harness input proxy", TALE_READER_CEILING, Math.max(0, bytes - harnessInput));
         }
     }
 

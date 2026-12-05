@@ -454,7 +454,7 @@ byte-identical (checked file by file before and after).
   3.9 kHz whose loudness jumps in irregular 4 to 12 ms grains (no pitch), swelling twice (the roll opens at 15 ms, the sheet
   settles at 120 ms), under nine dry ticks of 3 to 7 ms around 4.2 kHz. A light tanh drive gives the lo-fi edge; a 7 kHz low-pass
   keeps it from hissing.
-- Where it plays: once, in the frame the page is picked up, behind `playSounds()`; the pickup flight and the pause menu's mark are silent.
+- Where it plays: once, in the frame the page is picked up, behind `playSounds()`; the pause menu's mark is silent and a page has no pickup flight (D200).
 - Not verified by ear ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777), checklist item "update SOUND_DIRECTION.md"): the numbers check format, level, clicks and spectrum, not the sound; the author listens in the running game.
 
 ### Monster bodies (D101, seeds 6807-6808)

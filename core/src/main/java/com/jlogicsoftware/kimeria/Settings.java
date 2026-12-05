@@ -46,6 +46,7 @@ public final class Settings {
     /**
      * Whether the book's chapter spread at the forest-1 to forest-2 seam (#776) was shown in the current run: false is written when
      * a New Game starts and true when the spread opens. Absent (a save from before the spread) counts as told.
+     * Continue also reads it to hold the chapter in the book's reader (D200): the chapter's bit of {@link #KEY_TALE_UNLOCKED} is derived from it.
      */
     public static final String KEY_FOREST_CHAPTER_TOLD = "forest-chapter-told";
     public static final String KEY_FULLSCREEN = "fullscreen";

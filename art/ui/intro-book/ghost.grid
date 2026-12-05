@@ -1,0 +1,55 @@
+# Intro book, torn leaf (D200, #821): the ghost of the lore page, drawn at the book's own 1 px grid, 4 px for each pixel of the 16 px sprite but
+# not that sprite scaled: every step is its own, the corners are cut, the spiral is a ring. The same object as art/objects/page.grid frame a,
+# point for point: the round roll end with its dark spiral on the left, the sheet, the dark tie cord down the middle with its tail below, the free
+# end curling up on the right with its lilac underside. The sprite's pale colours are pulled into the board by hand (warm cream `P` `M`, the
+# lilac underside `S` `D`): a quiet ghost on the dark, never grey-blue. Not mirrored: both leaves carry it the same way round; the moon's rim `H`
+# lies on the top edges only.
+size 64 40
+color H 8d7e66
+color P 6c604e
+color M 574c40
+color S 4e4458
+color D 3b3347
+color I 1b110d
+color C 120a09
+frame ghost
+.............................................................HHH
+...........................................................HHHHH
+..........................................................HHPPSS
+.........................................................HHPPPSS
+......................................................HHPPPPSSSS
+.....................................................HHHPPPPSSSS
+....................................................HHHHPPPPSSSS
+....................................................HHHHPPPPSSSS
+..............HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHPPPPPPPPSSSS
+...........HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHPPPPPPPPSSSS
+.........HHHPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPSSSS
+........HHHHPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPSSSS
+......HHPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPMMMMDDDD
+.....HHHPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPMMMMDDDD
+....HHHHPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPMMMMDDDD
+....HHHHPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPMMMMDDDD
+....DDDDMMMMIIIIIIIIMMMMPPPPPPPPCCCCPPPPPPPPPPPPPPPPMMMMSSSSDDDD
+....DDDDMMMIIIIIIIIIIMMMPPPPPPPPCCCCPPPPPPPPPPPPPPPPMMMMSSSSDDDD
+....DDDDMIIIIIMMMMIIIIIMPPPPPPPPCCCCPPPPPPPPPPPPPPPPMMMMSSSSDDDD
+....DDDDMIIIMMMMMMMMIIIMPPPPPPPPCCCCPPPPPPPPPPPPPPPPMMMMSSSSDDDD
+....DDDDIIIMMMMMMMMMMIIIPPPPPPPPCCCCPPPPPPPPPPPPMMMMMMMMSSSSDDDD
+....DDDDIIIMMMMIIMMMMIIIPPPPPPPPCCCCPPPPPPPPPPPPMMMMMMMMSSSSDDDD
+....DDDDIIIMMMMIIMMMMIIIPPPPPPPPCCCCPPPPPPPPPPPPMMMMMMMMSSSSDDDD
+....DDDDIIIMMMMMMMMMMIIIPPPPPPPPCCCCPPPPPPPPPPPPMMMMMMMMSSSSDDDD
+....DDDDMIIIMMMMMMMMIIIMSSSSSSSSCCCCSSSSSSSSSSSSSSSSSSSSSSSSDDDD
+....DDDDMIIIIIMMMMIIIIIMSSSSSSSSCCCCSSSSSSSSSSSSSSSSSSSSSSSSDDDD
+....DDDDMMMIIIIIIIIIIMMMSSSSSSSSCCCCSSSSSSSSSSSSSSSSSSSSSSSSDDDD
+....DDDDMMMMIIIIIIIIMMMMSSSSSSSSCCCCSSSSSSSSSSSSSSSSSSSSSSSSDDDD
+.....DDDDDDDMMMMMMMMSSSSSSSSSSSSCCCCSSSSSSSSSSSSSSSSSSSSDDDDDDD.
+......DDDDDDMMMMMMMMSSSSSSSSSSSSCCCCSSSSSSSSSSSSSSSSSSSSDDDDDD..
+........DDDDMMMMMMMMSSSSSSSSSSSSCCCCSSSSSSSSSSSSSSSSSSSSDDDDD...
+.........DDDMMMMMMMMSSSSSSSSSSSSCCCCSSSSSSSSSSSSSSSSSSSSDDDD....
+............DDDDDDDDDDDDDDDDDDDDCCCCDDDDDDDDDDDDDDDDDDDDDDDD....
+............DDDDDDDDDDDDDDDDDDDDCCCCDDDDDDDDDDDDDDDDDDDDDDDD....
+.............DDDDDDDDDDDDDDDDDDDCCCCDDDDDDDDDDDDDDDDDDDDDDD.....
+...............DDDDDDDDDDDDDDDDDCCCCDDDDDDDDDDDDDDDDDDDDD.......
+................................CCCCCC..........................
+................................CCCCCCC.........................
+.................................CCCCCCC........................
+...................................CCCCC........................
