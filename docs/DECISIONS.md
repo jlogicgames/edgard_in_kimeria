@@ -7158,8 +7158,7 @@ points above are met where the text does not say, and what was added:
 ## D204. The forest boss answers a fourth head stomp with a blast (2026-12-05, amends D13, D157, D174)
 
 - **Status:** Accepted, 2026-12-05. The author approved the rule in chat; built the same day and accepted by the automated tests
-  with the real hero physics ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851), PR 845). The check in the running game is open ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)): the look, the tell and the sound are the author's to
-  judge. *Revised 2026-12-05 (the author: the first build's known limit, that a boss standing on the entrance or exit span never told so
+  with the real hero physics ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851), PR 845). The author checked the look, the tell and the sound in the running game and accepted them (2026-12-05, [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851), closed). *Revised 2026-12-05 (the author: the first build's known limit, that a boss standing on the entrance or exit span never told so
   the hero could pogo there, is not acceptable):* the tell and the blast now happen wherever the boss stands, see "Protected spans" below. *Wall, 2026-12-05 (the author):* with the boss against the right wall the wall clips the explosion and its glow sits about 50 px left of the boss; the author saw it and kept it as it is, and likes it.
 - **Why:** the hero could bounce on the treant's head for ever. The stomp bounce (D4) never hurt the boss and no attack of the boss
   fired at a hero in the air (the specials wait for a landing, D174), so a hero who never came down never fought.

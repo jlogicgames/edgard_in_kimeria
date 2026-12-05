@@ -238,7 +238,7 @@ this room's dark floor. That run did not cover how the sounds are heard, the fee
 
 **Status — 2026-12-05:** approved by the author in chat and built ([D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)).
 Accepted by the automated tests (`BossStompBlastTest`, `BossFxTest`, `AllocationBudgetTest.bossStompBlastThroughTheRealLevel`) with the
-real hero physics, tracked in [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851); PR 845. The check in the running game is still open ([#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851)): whether the blast reads as an explosion, whether the tell is readable and the sound by ear are the author's to judge. The author decided on 2026-12-05 that the boss tells and blasts wherever it stands, a protected span included, so a hero can never pogo on its head for good (the narrow D59 exception below).
+real hero physics, tracked in [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851); PR 845. The author checked the look, the tell and the sound in the running game and accepted them (2026-12-05, [#851](https://github.com/jlogicgames/edgard_in_kimeria/issues/851), closed). The author decided on 2026-12-05 that the boss tells and blasts wherever it stands, a protected span included, so a hero can never pogo on its head for good (the narrow D59 exception below).
 
 **Why:** the hero could bounce on the treant's head for ever (the stomp bounce, D4, never hurt it and no attack fired while he was
 in the air), so a hero who never came down never fought. Now the head answers a run of stomps. It is not a special attack: it
