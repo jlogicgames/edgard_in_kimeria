@@ -15,7 +15,7 @@ import struct
 import sys
 from sprite_layouts import (ENEMY_IMAGES, WORLD_IMAGES, OPAQUE_WORLD_IMAGES, HERO_IMAGES, HUD_ICON_SIZE, SILVER_THREAD_SIZE,
     WORLD_PALETTE_SIZE, HUD_PALETTE_SIZE, HUD_ICONS, TOUCH_CONTROL_SIZES, DIALOGUE_IMAGES, OPAQUE_DIALOGUE_IMAGES,
-    ARMS_IMAGE_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
+    ARMS_IMAGE_SIZE, LOADING_ARMS_IMAGE_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
     PARALLAX_SOFT_SHEETS, PARALLAX_MAX_SIDE)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -217,6 +217,8 @@ def image_contracts(root):
                    'opaque' if name in OPAQUE_BOSS_HUD_IMAGES else 'binary') for name, size in BOSS_HUD_SHEETS.items()]
     # The Kimeria arms (#350, #416): the menu mark and the ending's sun, native pixel art, binary alpha.
     contracts.append(('assets/images/ui/kimeria-arms.png', ARMS_IMAGE_SIZE, WORLD_PALETTE_SIZE, 'binary'))
+    # The web loading screen's arms (#824): one painted, soft-alpha atlas (tools/loading_arms.py), on the HUD palette limit like the portraits.
+    contracts.append(('assets/images/ui/loading-arms.png', LOADING_ARMS_IMAGE_SIZE, HUD_PALETTE_SIZE, 'soft'))
     # The intro book (#536, D133): opaque indexed UI art composed from authored grids, on the HUD palette limit.
     contracts += [(f'assets/images/ui/{name}.png', size, HUD_PALETTE_SIZE, 'opaque') for name, size in INTRO_BOOK_IMAGES.items()]
     # The hero (#343, D79): world pixel art, 16 palette entries including transparency, binary alpha.

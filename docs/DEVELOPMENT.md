@@ -468,6 +468,21 @@ rejects `WAVE_FORMAT_EXTENSIBLE`; every sound effect is now generated as plain P
 Flame project's Flutter `FragmentProgram` shaders (already GLSL, just wrapped in Flutter's
 `runtime_effect.glsl` macros) to plain desktop GLSL consumed via libGDX's `ShaderProgram`.
 
+### Web loading screen ([#822](https://github.com/jlogicgames/edgard_in_kimeria/issues/822), [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824))
+
+`web/.../KimeriaPreloader.java` is the TeaVM backend's preloader. Its contract is unchanged: load the logo art first, preload the assets,
+watch the queue, call `setPreloadReady()`; when the art itself fails to load it falls back to the plain screen. It draws no bar and no text: a
+dark-navy sky gradient with 34 faint twinkling stars, and the arms of Kimeria from `assets/images/ui/loading-arms.png`. `ui.LoadingScene` (core) draws the whole picture, the sky
+quad, the stars and the arms (`ui.LoadingArms`); `KimeriaPreloader` only owns the batch, the textures and the asset queue and calls it.
+The arms are at 72 % of the height or 80 % of the width, whichever is smaller. The sun lights with the share of the queue loaded (disc, then eight rays
+clockwise, then a glow); the lit amount follows the queue at most 1.6 per second (`FILL_SPEED`), so a cached reload still shows at least about 0.625 s
+of light. The art, its master, the generator and the open design decisions are in
+[ART_DIRECTION.md, "Kingdom arms"](ART_DIRECTION.md#kingdom-arms-350-playtest-f12) and [PORTRAITS.md, "Loading screen arms"](PORTRAITS.md#loading-screen-arms-824);
+the design is pending the author's approval ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)). The 20 KB atlas is part of every build (desktop and Android as well as web) and the
+web preload fetches it twice (as the logo, then in the asset queue); both are tracked in [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824). Checked in headless Chromium at 1280x720 and
+390x844 portrait with a per-asset delay; a real phone and a real throttled network are not measured yet ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)). Each lit piece is drawn over its exact box with a 2 px
+transparent gutter (`LoadingArms.GUTTER`, equal to `PIECE_PAD` in `tools/loading_arms.py`); `tools/test_loading_arms.py` is run by hand and is not wired into any Gradle task or CI gate yet ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824); its checklist includes updating this section).
+
 ### Original synthesized sound effects
 
 Every sound effect is project-original (`jump`, `hit`, `bounce`, `collect`, `disappear`, `boss_hit`, `boss_restore`, `button_click`, `dust_puff`, `wall_rumble`, `grit_fall`, `explosion`, `stone_impact`, `branch_impact`, `platform_crack`, and the non-effect `keepalive`): synthesized by
@@ -640,6 +655,7 @@ Current ceilings (`AllocationBudgetTest`; measured values are in the Javadoc of 
 | Mosquito swarms flying, their twenty-eight mosquitoes wandering and flickering, tested against the hero, scattered by the sword and gathering, killed by a stone or by fire, their mosquitoes dropping and fading, through mosquito-run.tmx (#645, D151) | 8 | 0.0, 0.0 and 0.0 in 3 runs (2026-11-27; headless: no sound is played) |
 | Snails crawling and pausing, noticing, winding up with their specks and swelling gob, spitting, their gobs flying with drips and ending (past their range, cut or burnt), reloading, or killed with their gob in the air and leaving a body that rocks, crumbles and burns, with `Level.snailFx()` and `Level.remainsFx()`, through snail-test.tmx (#329, D106) | 8 | 0.2, 0.2 and 0.1 in 3 runs (headless: no sound is played) |
 | A whole menu frame (#464): `KimeriaGame.renderOverlay`, the FPS counter and `Overlay.flushText` on each screen it draws (web start, main, New Game confirmation, About on both pages, Options, Controls, Assist, pause, loading), the cursor passing over the buttons and the selection moving every frame. The scene is a desktop build at the nominal text size with the keyboard Controls table (the touch and gamepad tables have `ControlsViewTest`); the touch controls are not part of it; the fog and fireflies are not in it (the fireflies' update is its own 8 B scenario, the fog needs a GPU shader) | 8 | 0.0 to 1.0 per screen in 3 runs (2026-11-27); before #464, 872 to 20,464 B/frame with the same scene |
+| The web loading screen (#824): `LoadingScene.draw`, the sky gradient quad, the 34 twinkling stars and `LoadingArms` (every piece at every alpha, the ember moving), at 1280x720 and 390x844 with the progress sweeping 0 to 1 and back. Not covered: the rest of `KimeriaPreloader.render` (the backend's asset-queue calls and the screen clear need a browser), which [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824) tracks | 8 | 0.1, 0.1 and 0.1 in 3 runs (`AllocationBudgetTest.loadingScene`, 2026-12-05) |
 | The bat, the red mob and the yellow mob alive, killed, falling, their bodies rocking or twitching, crumbling and burning, with `Level.remainsFx()`, through bat-test.tmx (#478, D101) | 8 | 0.2 in 3 runs (headless: no sound is played) |
 
 The lever scenarios' 4.5 and 4.6 B are the `HashSet` that `Level.activateTrigger` creates once per lever pull, not the shake or the
