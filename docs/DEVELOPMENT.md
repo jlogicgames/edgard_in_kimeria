@@ -36,7 +36,7 @@ deploys the release output to GitHub Pages on every push to `main`.)
 The `android` module ([D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61), [#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)) wraps `core` and
 `assets/` in a libGDX `AndroidApplication` (`android/src/main/java/.../AndroidLauncher.java`): package
 `com.jlogicsoftware.kimeria` (a debug build adds `.debug`), Android 8.0 (API 26) and newer, target 36, no permission,
-one APK for every processor type.
+one APK for every processor type. Web-only art (`images/ui/loading-arms.png`, the web loading screen, [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)) is left out of the app by `StageAssets`; the desktop jar leaves it out through resource excludes in `core` and `lwjgl3`.
 
 The module is **opt-in**: `settings.gradle.kts` includes it only with the Gradle property `-PwithAndroid` (or
 `withAndroid=true` in your own `~/.gradle/gradle.properties`). Without it no build, CI's included, fetches the Android
