@@ -25,7 +25,7 @@ public final class ArtifactInventory {
     private final Map<Id, Pickup> pending = new LinkedHashMap<>();
     /** The immutable list {@link #items()} returns, rebuilt only after a change: the HUD asks for it every frame. */
     private List<Pickup> itemsCache;
-    /** {@link #pagesMask} and {@link #securedPagesMask}, cached like {@link #itemsCache}: the HUD asks every frame (-1 is not computed). */
+    /** {@link #pagesMask} and {@link #securedPagesMask}, cached like {@link #itemsCache}: the pause menu asks every frame (the unread mark) (-1 is not computed). */
     private int pagesCache = -1, securedCache = -1;
     private final Map<Id, Pickup> levelStart = new LinkedHashMap<>();
     private String elixirLevel;

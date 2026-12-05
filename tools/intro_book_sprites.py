@@ -7,6 +7,10 @@ mirrors the right leaf and lays the pieces at the geometry of `sprite_layouts.IN
 
     assets/images/ui/intro-book.png     640 x 360, the open book on black, both leaves blank
     assets/images/ui/intro-leaves.png   580 x 298, the left and the right leaf side by side (the leaf in flight)
+    assets/images/ui/intro-torn-leaves.png 580 x 298, the torn-out left leaf and the torn-out right leaf side by side (D200, #821): the
+                                        board, the stub at the spine and the ghost of the lore page. The right leaf's board is the left one
+                                        mirrored; the ghost is NOT mirrored, both leaves carry it the same way round. `board`, `grain`,
+                                        `stub` and `ghost` are grids (`ghost` is the page sprite redrawn at the book's 1 px grid).
 
     python3 tools/intro_book_sprites.py
 """
@@ -30,11 +34,22 @@ FLEURON_Y = 306
 FLEURON_HALF_WIDTH = 20
 RIBBON_AT = (60, 312)
 BLACK = (0, 0, 0)
+# The torn leaf (D200, #821). The ghost of the lore page (art/ui/intro-book/ghost.grid) lies on the board where the page was, the same rolled sheet
+# that lies in the rooms, drawn at the book's own pixel grid and dimmed into the board by hand (its palette is in the grid).
+GHOST_CENTER_X = 138  # in the left leaf: the middle of the board left of the stub
+GHOST_CENTER_Y = 149  # and of its height; the right leaf takes the mirrored x, the ghost itself is not mirrored
+GUTTER_HALF = 16                # the left half of the 32 px gutter pieces lies in the left leaf
+BOOKMARK = (62, 312, 3, 6)      # x, y, width, height of the cord's pixels inside the left leaf (ribbon.grid at RIBBON_AT, columns 2 to 4)
+PREVIEW_TORN = ROOT / 'docs/references/intro-torn-leaf.png'
 
 
 def piece(name):
     """Every frame of `name.grid` as an RGBA image, by frame name."""
-    size, colors, frames = grids.parse(GRID_DIR / f'{name}.grid')
+    return piece_at(GRID_DIR / f'{name}.grid')
+
+
+def piece_at(path):
+    size, colors, frames = grids.parse(path)
     out = {}
     for frame, rows in frames:
         image = Image.new('RGBA', size)
@@ -70,6 +85,56 @@ def leaf(name):
     image = Image.new('RGBA', size)
     nine(image, piece('leaf')[name], (0, 0) + size, LEAF_INSET)
     tile(image, piece('fibres')['fibres'], (LEAF_INSET, LEAF_INSET, size[0] - LEAF_INSET, size[1] - LEAF_INSET))
+    return image
+
+
+def torn_board():
+    """A leaf from which the page was torn out, without the ghost: the board, its grain, the stub at the spine and the left half of the gutter dips."""
+    size = INTRO_BOOK_LEAF_SIZE
+    image = Image.new('RGBA', size)
+    nine(image, piece('board')['left'], (0, 0) + size, LEAF_INSET)
+    tile(image, piece('grain')['grain'], (LEAF_INSET, LEAF_INSET, size[0] - LEAF_INSET, size[1] - LEAF_INSET))
+    stub = piece('stub')['stub']
+    image.alpha_composite(stub, (size[0] - stub.width, 0))
+    gutter = piece('gutter')
+    for name, y in (('top', GUTTER_TOP_Y), ('bottom', GUTTER_BOTTOM_Y)):
+        image.alpha_composite(gutter[name].crop((0, 0, GUTTER_HALF, gutter[name].height)), (GUTTER_X - INTRO_BOOK_LEAF_ORIGIN_LEFT[0], y - INTRO_BOOK_LEAF_ORIGIN_LEFT[1]))
+    return image
+
+
+def lay_ghost(image, centre_x):
+    ghost = piece('ghost')['ghost']
+    image.alpha_composite(ghost, (centre_x - ghost.width // 2, GHOST_CENTER_Y - ghost.height // 2))
+    return image
+
+
+def torn_leaf():
+    """The torn-out left leaf: the board and the ghost of the page."""
+    return lay_ghost(torn_board(), GHOST_CENTER_X)
+
+
+def torn_right_leaf():
+    """The torn-out right leaf: the board mirrored, the ghost laid on it the same way round as on the left."""
+    board = torn_board().transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    return lay_ghost(board, INTRO_BOOK_LEAF_SIZE[0] - GHOST_CENTER_X)
+
+
+def torn_leaves():
+    left, right = torn_leaf(), torn_right_leaf()
+    strip = Image.new('RGBA', (left.width * 2, left.height))
+    strip.alpha_composite(left, (0, 0))
+    strip.alpha_composite(right, (left.width, 0))
+    return strip
+
+
+def torn_preview():
+    """The open book as the game draws it with both leaves torn: the left leaf, the right one and the bookmark's cord put back."""
+    image = book()
+    image.alpha_composite(torn_leaf(), INTRO_BOOK_LEAF_ORIGIN_LEFT)
+    image.alpha_composite(torn_right_leaf(), INTRO_BOOK_LEAF_ORIGIN_RIGHT)
+    x, y, width, height = BOOKMARK
+    cord = book().crop((x, y, x + width, y + height))
+    image.alpha_composite(cord, (x, y))
     return image
 
 
@@ -125,5 +190,9 @@ if __name__ == '__main__':
     whole = book()
     export('intro-book', whole)
     export('intro-leaves', leaves())
+    export('intro-torn-leaves', torn_leaves())
+    PREVIEW_TORN.parent.mkdir(parents=True, exist_ok=True)
+    preview = torn_preview().convert('RGB')
+    preview.resize((preview.width * 2, preview.height * 2), Image.Resampling.NEAREST).save(PREVIEW_TORN)
     whole.convert('RGB').resize((whole.width * 2, whole.height * 2), Image.Resampling.NEAREST).save(PREVIEW)
     print(f'{len(INTRO_BOOK_IMAGES)} images -> {TARGET_DIR.relative_to(ROOT)}')

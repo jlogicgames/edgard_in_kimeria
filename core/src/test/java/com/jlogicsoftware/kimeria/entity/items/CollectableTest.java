@@ -182,8 +182,9 @@ class CollectableTest {
                 0, 0, 16, 16, () -> events.add("pickup"));
             item.collideWithPlayer(); item.collideWithPlayer();
             // The flight (D132, #557) is the last call: every state change and the sound come first and none reads the flight.
+            // A lore page has no HUD slot (D200, #821): it never asks for one.
             assertEquals(type == ItemType.COIN ? List.of("pickup", "playSound", "addCoin", "startPickupFlight")
-                : List.of("pickup", "playSound", "startPickupFlight"), events);
+                : type == ItemType.PAGE ? List.of("pickup", "playSound") : List.of("pickup", "playSound", "startPickupFlight"), events);
             assertTrue(item.isRemoved());
         }
     }

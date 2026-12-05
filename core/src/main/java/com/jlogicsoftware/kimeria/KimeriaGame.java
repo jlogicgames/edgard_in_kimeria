@@ -277,7 +277,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private IntroScreen intro;
     /**
      * The tale so far (#775, D191): the spreads of {@link TaleSpreads} this run has been told, a bitmask. The opening adds its spreads
-     * as their leaves appear ({@link #updateStory}); the level save writes it, Continue loads what the save knew, New Game and the
+     * as their leaves appear ({@link #updateStory}) and a chapter its entry when its seam opens ({@link #completeLevel}); the level save
+     * writes it, Continue loads what the save knew plus the chapters its flags say were told ({@link #chapterBits}), New Game and the
      * ending clear it. {@link #tale} is the pause menu's reader while {@link UiState#TALE} shows.
      */
     private int taleMask;
@@ -288,6 +289,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      */
     private int pagesRead;
     private TaleReader tale;
+    /**
+     * The spread of the reader the player last had open in this run (D200), where it opens again when no unread page waits; session memory
+     * only, never saved: New Game and a released game (Exit to Menu, the ending) put it back on the first spread.
+     */
+    private int taleSpread;
     /** The Kimeria arms whose sun lights up on the ending page (#416, D95) and that mark the selected menu button (#415); cut once at load. */
     private KimeriaArms arms;
     private final IntroInput introInput = new IntroInput();
@@ -469,7 +475,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         pauseMenu = new Menu(() -> Msg.PAUSE_MENU.t(language), null, List.of(
             new MenuItem(() -> Msg.RESUME.t(language), this::resumeGame),
             new MenuItem(() -> Msg.RESTART_LEVEL.t(language), this::restartLevel),
-            new MenuItem(() -> Msg.TALE_SO_FAR.t(language), this::openTale, () -> toldMask() != 0, this::unreadPage),
+            new MenuItem(() -> Msg.TALE_SO_FAR.t(language), this::openTale, () -> true, this::unreadPage), // always there: the whole book is in it (D200)
             new MenuItem(() -> Msg.EXIT_TO_MENU.t(language), this::exitToMainMenu)
         ), this::resumeGame);
     }
@@ -601,6 +607,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         tutorialIntroPending = tutorialOutroShown = chapterSeam = false;
         pausedHealer = false;
         tale = null;
+        taleSpread = 0;
         artifacts.clear();
         rangedStock.reset();
         roomFade.cancel();
@@ -623,10 +630,19 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void continueGame() {
         if (!savedProgress.exists()) return;
         int saved = savedProgress.taleMask(); // exactly what the save knew: spreads told after the last save are not carried over
-        taleMask = saved & ~TaleSpreads.PAGES_MASK;
+        taleMask = (saved & ~TaleSpreads.PAGES_MASK) | chapterBits(); // a chapter told is read off its flag, which is written at once (D200)
         pagesRead = savedProgress.pagesRead();
         startGame(new StartData(savedProgress.nextLevelIndex(), 0, false));
         artifacts.restorePages(TaleSpreads.pagesOf(saved)); // the pages of the levels already done, secured (startGame emptied the inventory)
+    }
+
+    /**
+     * The chapters of the book (#776, D192, D200) the saved run has been told, as bits of {@link TaleSpreads}: each from its own flag, which is
+     * written the moment its spread opens, so a run saved before the book listed chapters, or between the spread and the next level save, still
+     * shows it held. A later region's chapter adds its bit here from its flag ({@link TaleSpreads} says how a chapter registers, #805).
+     */
+    private int chapterBits() {
+        return savedProgress.forestChapterTold() ? TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER) : 0;
     }
 
     private void requestNewGame() {
@@ -642,6 +658,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         savedProgress.clear();
         taleMask = 0; // the opening tells it again, spread by spread
         pagesRead = 0;
+        taleSpread = 0;
         startStory(IntroScreen.openBook(introLeaves(), overlay, assets, LOGICAL_W, instantText()), UiState.INTRO);
     }
 
@@ -679,7 +696,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         // Let the menu track fade to silence before starting the story's envelope.
         if (musicVolume <= 0f || intro.state() == IntroScreen.State.FADE_OUT) intro.update(dt);
-        if (uiState == UiState.INTRO) taleMask |= TaleSpreads.openingMask(intro.reachedPages()); // a spread is told once its first leaf has appeared (#775)
+        // The opening tells its spreads as their first leaves appear (#775); a chapter's book at a seam is not the opening and tells nothing by its page count (D200).
+        if (uiState == UiState.INTRO && !chapterSeam) taleMask |= TaleSpreads.openingMask(intro.reachedPages());
         updateIntroMusic();
         if (intro.done()) {
             intro = null;
@@ -687,6 +705,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 savedProgress.clear();
                 taleMask = 0;
                 pagesRead = 0;
+                taleSpread = 0;
                 backToMainMenu();
             } else if (chapterSeam) { // the spread read or skipped: the next level was waiting behind it (#776)
                 chapterSeam = false;
@@ -696,11 +715,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /**
-     * The pause menu's "Tale so far" (#775, D191): the book of the spreads this run has been told, over black. The level stays as it
-     * was and the game stays paused; leaving comes back to the pause menu on the same row.
+     * The pause menu's "Tale so far" (#775, D191, D200): the whole book, over black, torn-out leaves where the run holds nothing yet. It opens
+     * on the first page found and not yet read, else where the player last left it. The level stays as it was and the game stays paused;
+     * leaving comes back to the pause menu on the same row.
      */
     private void openTale() {
-        tale = TaleReader.open(toldMask(), language, overlay, assets, instantText());
+        tale = TaleReader.open(toldMask(), pagesRead, taleSpread, language, overlay, assets, instantText());
         introInput.reset(Gdx.input); // the press that chose the row neither turns a spread nor leaves
         uiState = UiState.TALE;
         markShownPageRead();
@@ -719,11 +739,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         return (artifacts.pagesMask() & ~pagesRead) != 0;
     }
 
-    /** The spread on show is a lore page: it is read. Runs when the reader opens and every frame it shows, a few integer operations. */
+    /** The pages on the spread on show are read. Runs when the reader opens and every frame it shows, a few integer operations. */
     private void markShownPageRead() {
-        if (tale == null || tale.spreadCount() == 0) return;
-        int page = TaleSpreads.pageOf(tale.registryIndex(tale.spread()));
-        if (page > 0) pagesRead |= 1 << (page - 1);
+        if (tale != null) pagesRead |= tale.pagesShown();
     }
 
     /** One frame of the reader: fresh presses only, as the story screens read them (D77, D164). */
@@ -751,6 +769,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     private void leaveTale() {
+        taleSpread = tale.spread();
         tale = null;
         overlay.restPointer(mouseLogical()); // a click used in the reader must not move the pause menu's row on return
         uiState = UiState.PAUSED; // the pause menu is as it was: the row stays on "Tale so far", the level untouched
@@ -1786,10 +1805,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         String finished = LEVEL_NAMES.get(currentLevelIndex);
         currentLevelIndex++;
+        boolean chapterDue = FOREST_CHAPTER_SEAM.equals(finished) && !forestChapterTold;
+        if (chapterDue) taleMask |= TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER); // the book holds it from the moment it opens, read or skipped (D200)
         savedProgress.save(currentLevelIndex, taleMask | TaleSpreads.spreadsOfPages(artifacts.securedPagesMask()), pagesRead);
         // The outgoing hero may still be in the protected boss exit or checkpoint animation.
         player = new Player(assets, this, 0, 0);
-        if (FOREST_CHAPTER_SEAM.equals(finished) && !forestChapterTold) {
+        if (chapterDue) {
             forestChapterTold = true; // consumed on opening
             savedProgress.setForestChapterTold(true);
             releaseLevelState();
@@ -1800,9 +1821,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         startLoadingLevel();
     }
 
-    /** The book's one spread about the forest guardian (#776, D192), two leaves, in the player's language. */
+    /** The book's one spread about the forest guardian (#776, D192), two leaves, in the player's language: the registry's chapter entry. */
     private String[] forestChapterLeaves() {
-        return new String[] {Msg.CHAPTER_FOREST_LEAF_1.t(language), Msg.CHAPTER_FOREST_LEAF_2.t(language)};
+        return TaleSpreads.entryLeaves(TaleSpreads.FOREST_CHAPTER, language);
     }
 
     @Override

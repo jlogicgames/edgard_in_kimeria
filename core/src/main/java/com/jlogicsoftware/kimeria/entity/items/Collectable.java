@@ -80,8 +80,9 @@ public class Collectable extends Entity {
         if (type == ItemType.COIN) {
             game.addCoin();
         }
-        // The picture of it arriving (D132, #557): after every state change above, which no flight reads or waits for.
-        game.startPickupFlight(type, position.x + size.x / 2f, position.y - bobLift(stateTime) + size.y / 2f);
+        // The picture of it arriving (D132, #557): after every state change above, which no flight reads or waits for. A lore page goes
+        // to the book of the pause menu and has no HUD slot to fly to (D200, #821): it only shows the cue and plays its sound.
+        if (type != ItemType.PAGE) game.startPickupFlight(type, position.x + size.x / 2f, position.y - bobLift(stateTime) + size.y / 2f);
         removeFromParent();
     }
 

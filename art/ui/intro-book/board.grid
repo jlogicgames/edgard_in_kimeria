@@ -1,0 +1,35 @@
+# Intro book, torn leaf (D200, #821): the dark board of the binding where a page was torn out; the left leaf, the right is its flip.
+# Nine-patch, insets 8 px, like leaf.grid. The same walnut as the cover, one step darker, so the leaf reads as a recess: an ink contour
+# and a soft shadow on the top (the top wall faces away from the moon), a thin lit lip on the bottom (it faces up toward it), nothing
+# lit on the sides so the mirrored right leaf is lit the same way.
+size 24 24
+color o 0b0705
+color z 150d09
+color a 1d120c
+color b 3a2416
+color c 5a3a22
+frame left
+oooooooooooooooooooooooo
+oooooooooooooooooooooooo
+oozzzzzzzzzzzzzzzzzzzzzz
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+ooaaaaaaaaaaaaaaaaaaaaaa
+oobbbbbbbbbbbbbbbbbbbbbb
+oocccccccccccccccccccccc
+oobbbbbbbbbbbbbbbbbbbbbb

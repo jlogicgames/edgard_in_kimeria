@@ -83,11 +83,11 @@ class LorePagesTest {
         assertThrows(IllegalArgumentException.class, () -> artifacts.requireForLevel(LEVEL, java.util.Set.of(ItemType.PAGE)), "a page is never a recipe ingredient");
     }
 
-    @Test void thePickupHasTheSharedCueTheSoundAndTheFlightToItsOwnSlot() {
+    @Test void thePickupHasTheSharedCueAndTheSoundAndNoFlightToTheHud() {
         Level level = level(LEVEL);
         page(level).collideWithPlayer();
         assertEquals(List.of(ItemType.PAGE.pickupSound()), sounds, "one pickup sound, the page's");
-        assertEquals(List.of(ItemType.PAGE), flights, "the flight is asked for with the page's own type (D132)");
+        assertEquals(List.of(), flights, "a page has no HUD slot, so no flight is asked for (D200)");
         assertEquals(PickupSparksFx.SPARKS, level.pickupSparks().sparks().count(), "the same burst as every pickup");
     }
 
@@ -98,7 +98,7 @@ class LorePagesTest {
     @Test void deathBeforeACheckpointLosesThePageWithTheRoomAndTheRetryPutsItBack() {
         Level level = level(LEVEL);
         page(level).collideWithPlayer();
-        assertEquals(PAGE_3, artifacts.pagesMask(), "provisional pages are held at once (the HUD shows them)");
+        assertEquals(PAGE_3, artifacts.pagesMask(), "provisional pages are held at once (the pause menu's mark shows them)");
         assertEquals(0, artifacts.securedPagesMask(), "but not secured");
         level.resetCurrentRoom(player());
         assertEquals(0, artifacts.pagesMask(), "D26: lost with the room");

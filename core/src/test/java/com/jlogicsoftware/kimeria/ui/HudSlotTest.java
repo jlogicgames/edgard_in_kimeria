@@ -33,18 +33,17 @@ class HudSlotTest {
         assertTrue(bat > 26f + 16f, "the ingredients sit right of the coin counter");
     }
 
-    @Test void aLorePageHasASlotOfItsOwnAfterTheIngredientsAndNeverAmongThem() {
+    /** D200 (#821): a page goes to the book of the pause menu, not to the HUD, so a pickup flight to it never starts and the ingredients keep their places. */
+    @Test void aLorePageHasNoHudSlotAndMovesNoIngredient() {
         Hud hud = new Hud(harness.assets(), harness.game(), 640, 360);
         Vector2 out = new Vector2();
-        assertFalse(hud.slotCenter(ItemType.PAGE, out), "no page held, no slot");
         harness.game().artifacts().collect("forest-2", 1, ItemType.BAT);
-        harness.game().artifacts().collectPage("forest-2", 2, 3);
-        assertTrue(hud.slotCenter(ItemType.PAGE, out));
-        float page = out.x;
         assertTrue(hud.slotCenter(ItemType.BAT, out));
-        assertEquals(out.x + 32f + 8f, page, 0f, "the page's slot is the one after the last ingredient");
-        harness.game().artifacts().collectPage("forest-2", 3, 5);
-        assertTrue(hud.slotCenter(ItemType.PAGE, out));
-        assertEquals(page, out.x, 0f, "a second page shares the one slot (the icon carries a count)");
+        float bat = out.x;
+        assertFalse(hud.slotCenter(ItemType.PAGE, out), "no page held, no slot");
+        harness.game().artifacts().collectPage("forest-2", 2, 3);
+        assertFalse(hud.slotCenter(ItemType.PAGE, out), "a page held has no slot either");
+        assertTrue(hud.slotCenter(ItemType.BAT, out));
+        assertEquals(bat, out.x, 0f, "a page held shifts no ingredient slot");
     }
 }
