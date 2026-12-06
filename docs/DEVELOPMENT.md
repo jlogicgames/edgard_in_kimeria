@@ -238,7 +238,8 @@ Two different causes produce this same crash:
       10th death, then 15, 20, 25 ... after each refusal; accepting lifts the fight lock and rebuilds the level's mutable world as
       authored, keeping the secured loot and the killed monsters; run state, never saved)
 - [x] Dev hotkeys: F1–F6 in debug mode (see [Controls](GAMEPLAY.md#controls)) and, under `./gradlew runDev` only, **F7** (hot restart,
-      [Live editing](#live-editing-gradlew-rundev)); a release build ignores all of them
+      [Live editing](#live-editing-gradlew-rundev)); a release build ignores all of them. The one exception to "nothing
+is shown in release" is the level and room label ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869)), drawn in every build
 - [x] Chromatic-aberration glitch post-process — applied to the frozen gameplay or dialogue screen while paused
       (the pause menu and HUD stay crisp); see Deviations below
 
@@ -824,6 +825,10 @@ source maps. Its effective compile-task values are checked before compilation.
 The release entry point is `WebLauncher`; development uses a separate launcher.
 `KimeriaGame` ignores F1–F6 unless it was constructed in debug mode, which remains
 enabled for desktop `run`/`runDev` and the browser development target.
+**Update (2026-12-06, [#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), PR 881, [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06)):** the contract is
+unchanged for F1 to F6 and the FPS label (debug mode only), with one addition: a small level and room label (`ui.RoomLabel`, drawn by `Hud`) is
+drawn in every build, release web and desktop, so a tester can say where they were; it is hidden where the FPS label is hidden. Frames:
+`docs/references/room-label/`. The audit text above is the state of 2026-10-24 (FPS not shown).
 
 `./gradlew clean buildWeb` clears prior build output and verifies the exact
 directory uploaded by Pages. The release build removes generated servlet

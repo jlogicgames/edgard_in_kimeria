@@ -610,6 +610,10 @@ public class Level implements WorldObject {
 
     public Rectangle currentRoomBounds() { return roomLayout.rooms.get(currentRoom).bounds(); }
     public String currentRoomName() { return roomLayout.rooms.get(currentRoom).id(); }
+    /** The current room's place in the level's straight list, counted from 1 (the label of #869); in a side room, the number of the room it hangs off is not meaningful. */
+    public int currentRoomNumber() { return currentRoom + 1; }
+    /** How many rooms the level's straight list holds, side rooms not counted. */
+    public int linearRoomCount() { return roomLayout.linearCount; }
     /** The healer's short tale the current room opens on entering (#773: {@code "witch"}, {@code "fire"}), or an empty string; a stored value, nothing is built. */
     public String currentRoomTale() { return roomLayout.rooms.get(currentRoom).tale(); }
 

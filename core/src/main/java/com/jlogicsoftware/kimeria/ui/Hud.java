@@ -27,6 +27,14 @@ import java.util.Map;
  */
 public class Hud {
     public static final float FPS_RIGHT_MARGIN = 6, FPS_TOP_MARGIN = 6;
+    /**
+     * The level and room label (#869, D208): centred at the bottom of the picture, its top 340 px down (the line is 15 px high, so 5 px stay
+     * under it). The top of the picture is full: the coin row, the fireballs, the pause button (a touch button at x 320, {@link TouchControls#PAUSE_X})
+     * and the boss label and bar leave no 300 px gap, and the top 52 px belong to the hints. The bottom is clear of every HUD element and of
+     * both hint channels (their text never reaches below {@code 360 - HintLayout.BOTTOM_MARGIN + line height}, 335 px down), and between the
+     * stick and the buttons of the touch layout drawn over the picture ({@link TouchControls#landscapeCircles}). Pinned by {@code RoomLabelTest}.
+     */
+    public static final float ROOM_LABEL_TOP = 340;
     private static final float FPS_STOCK_GAP = 12, ICON_TEXT_GAP = 8, INVENTORY_GAP = 8, INVENTORY_SECTION_GAP = 16;
     private static final String FPS_WIDTH_SAMPLE = "999 FPS";
     /**
@@ -37,6 +45,8 @@ public class Hud {
     public static final float ZONE_WIDTH = 560, CONTEXT_WIDTH = 200;
     private static final float TEXT_SHADOW_OFFSET = 1;
     private static final float ICON_X = 10, ICON_Y = 10, ICON_SIZE = 32;
+    /** The bottom edge of the row of icons across the top (coins, ingredients, fireballs), for the layout tests. */
+    public static final float TOP_ROW_BOTTOM = ICON_Y + ICON_SIZE;
     private static final float FIREBALL_GAP = 4, EMPTY_FIREBALL_BRIGHTNESS = 0.25f;
 
     private final GameContext game;

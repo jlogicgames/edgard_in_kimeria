@@ -45,7 +45,7 @@ The feedback arrived in Russian; it is translated here (AGENTS.md: docs are Engl
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| F2 | Add debug information to the current web build: the room number and the level, so it is easier to report. | The FPS label and F1 to F6 exist only in debug mode ([DEVELOPMENT.md](DEVELOPMENT.md), the #153 release contract); the release builds show nothing about where the player is, so a report has to say it in words. | Decided (author, 2026-12-06): a small label with the level and the room, always shown, in every build, desktop too. F1 to F6 stay debug-only. | [#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869) |
+| F2 | Add debug information to the current web build: the room number and the level, so it is easier to report. | The FPS label and F1 to F6 exist only in debug mode ([DEVELOPMENT.md](DEVELOPMENT.md), the #153 release contract); the release builds show nothing about where the player is, so a report has to say it in words. | Decided (author, 2026-12-06): a small label with the level and the room, always shown, in every build, desktop too. F1 to F6 stay debug-only. Landed in PR 881 (2026-12-06): `forest-2 | room 5/12 | forest-roost` at the bottom centre, `|` as the separator; the author approved the layout on 2026-12-06; the running-game check (web build, phone-size window) is still open ([D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06), frames in `docs/references/room-label/`). | [#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869) |
 
 ### The side rooms ("hell rooms")
 

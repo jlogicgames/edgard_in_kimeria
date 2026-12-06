@@ -56,6 +56,7 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.ui.BossHud;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.FpsLabel;
+import com.jlogicsoftware.kimeria.ui.RoomLabel;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
 import com.jlogicsoftware.kimeria.ui.IntroBook;
@@ -3479,6 +3480,32 @@ class AllocationBudgetTest {
         assertTrue(length[0] > 0);
         assertWithinBudget("FpsLabel", FPS_LABEL_CEILING, bytes);
     }
+
+    /** The level and room label (#869, D208): its text asked for every frame while the room changes every {@value #ROOM_LABEL_CHANGE_FRAMES} frames (10 s: no room is crossed faster, D19), and drawn through the overlay each frame. Measured 0.2 B/frame with two room changes in the window (2026-12-06); both text forms and their layouts are used once before the window, as the JVM links a string-concatenation call site and grows the glyph pools on first use. */
+    @Test void roomLabelTextAndDraw() {
+        harness.font = new MetricsFont(FontSizes.LABEL);
+        RoomLabel label = new RoomLabel();
+        Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
+        String[] ids = {"forest-entry", "forest-walls", "forest-fork-den"};
+        int[] length = new int[1];
+        // The JVM links each string-concatenation call site on its first use, a one-off of tens of kilobytes: use both forms (a room, a side room) first.
+        for (int room = 0; room < 3; room++) {
+            String text = label.text("forest-2", room + 1, 13, room == 2, ids[room]);
+            length[0] += text.length();
+            overlay.beginFrame(); overlay.topCenter(text, 320f, Hud.ROOM_LABEL_TOP); overlay.flushText(batch);
+        }
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int room = i / ROOM_LABEL_CHANGE_FRAMES % 3;
+            String text = label.text("forest-2", room + 1, 13, room == 2, ids[room]);
+            length[0] += text.length();
+            overlay.beginFrame();
+            overlay.topCenter(text, 320f, Hud.ROOM_LABEL_TOP);
+            overlay.flushText(batch);
+        });
+        assertTrue(length[0] > 0);
+        assertWithinBudget("RoomLabel text and Overlay.topCenter", FPS_LABEL_CEILING, bytes);
+    }
+    static final int ROOM_LABEL_CHANGE_FRAMES = 600;
 
     /** A pad that is connected and disconnected every {@value #GAMEPAD_SWAP_FRAMES} frames, polled each frame (the button array is sized on each swap). */
     @Test void gamepadPollingAcrossReconnects() {

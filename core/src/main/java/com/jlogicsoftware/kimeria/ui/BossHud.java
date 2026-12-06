@@ -21,6 +21,8 @@ public final class BossHud {
     private static final int SEGMENT_WIDTH = 14, SEGMENT_HEIGHT = 16, SEGMENT_GAP = 3;
     private static final int INSET_X = 12, INSET_Y = 5;
     private static final float TOP = 50, LABEL_TOP = 32, ELIXIR_SIZE = 16;
+    /** The bottom edge of the boss bar's frame, for the layout tests. */
+    public static final float BOTTOM = TOP + FRAME_HEIGHT;
     /** Left edge of the elixir icon, from the frame's left edge; it sits on the label's row, so the centred label must end before it. */
     public static final int ELIXIR_OFFSET = FRAME_WIDTH - 48;
     /** How far the elixir icon sits above the label row (Y-down: subtracted from LABEL_TOP, so it is drawn higher). */

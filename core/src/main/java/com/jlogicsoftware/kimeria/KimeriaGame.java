@@ -34,6 +34,7 @@ import com.jlogicsoftware.kimeria.input.SystemBack;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.FpsLabel;
+import com.jlogicsoftware.kimeria.ui.RoomLabel;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
@@ -106,7 +107,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** The level whose exit opens the book's chapter spread about the forest guardian before the next level loads (#776, D192). */
     private static final String FOREST_CHAPTER_SEAM = "forest-1";
     /** Play order of the shipped levels; read by {@code RoomCardsTest} (D72). */
-    static List<String> levelNames() { return LEVEL_NAMES; }
+    public static List<String> levelNames() { return LEVEL_NAMES; }
     private static final float MUSIC_FADE_IN = 2f, MUSIC_FADE_OUT = 1f;
 
     private Assets assets;
@@ -214,6 +215,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final Runnable hoverSound = this::playHoverSound, clickSound = () -> playSound("button_click");
     private static final Runnable NO_ACTION = () -> { };
     private final FpsLabel fpsLabel = new FpsLabel();
+    private final RoomLabel roomLabel = new RoomLabel();
     private final Vector2 mouse = new Vector2();
     /** The About page's text and what it was joined for ({@link #aboutText}). */
     private String aboutText;
@@ -1176,8 +1178,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // HUD + overlays draw in fixed logical screen space (not affected by world camera).
         batch.setProjectionMatrix(screenCamera.combined);
         batch.begin();
-        String fpsText = debugMode && !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE
-            && uiState != UiState.HEALER && !pausedHealer ? fpsLabel.text(Gdx.graphics.getFramesPerSecond()) : "";
+        boolean labelsShown = !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer;
+        String fpsText = debugMode && labelsShown ? fpsLabel.text(Gdx.graphics.getFramesPerSecond()) : "";
+        // The level and room label is the one thing that is not debug-only (#869): drawn in every build wherever the FPS counter would be.
+        String roomText = levelVisible && level != null && labelsShown
+            ? roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName()) : "";
         if (levelVisible) {
             hud.render(batch, level != null ? level.boss() : null,
                 level != null && artifacts.bossWeaponDamageMultiplier(level.name) > 1f, player, fpsText);
@@ -1195,6 +1200,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         overlay.beginFrame();
         renderOverlay(batch, uiState == stateAtFrameStart);
         if (!fpsText.isEmpty()) overlay.topRight(fpsText, LOGICAL_W - Hud.FPS_RIGHT_MARGIN, Hud.FPS_TOP_MARGIN);
+        if (!roomText.isEmpty()) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
         overlay.flushText(batch);
         // The healer panel is opaque, so its pause button is drawn on top of it (the world HUD draws its own).
         if (uiState == UiState.HEALER) touchControls.renderPauseButton(batch);

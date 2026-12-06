@@ -75,7 +75,11 @@ ease, so a jump from the floor does not scroll ([D154](DECISIONS.md#d154-the-cam
 
 **Esc/Start** pauses. Menus: arrows/Tab navigate, Enter/Space/A confirm, Esc/B back;
 Esc/B/Start resumes the pause menu. Debug keys F1 colliders, F2 invulnerability,
-F3 effects, F4 next level, F5 checkpoint, F6 next room remain unchanged (debug mode only). Under `./gradlew runDev`
+F3 effects, F4 next level, F5 checkpoint, F6 next room remain unchanged (debug mode only). The one thing shown outside debug mode
+is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `forest-2 | room 5/12 | forest-roost`,
+`forest-2 | side | forest-fork-den` in a side room, `forest-2 | room 12/12 | forest-boss` in the boss chamber
+([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); frames: `docs/references/room-label/`).
+It is hidden wherever the FPS label is hidden. Under `./gradlew runDev`
 alone, F7 restarts the hosted game ([Live editing](DEVELOPMENT.md#live-editing-gradlew-rundev)); it is not a game key.
 
 The Forest entrance has a stone, portable torch and a linked light to try the new

@@ -243,6 +243,22 @@ public class TouchControls {
         }
     }
 
+    /**
+     * Every circle the plain landscape layout (no bars, no strip: the controls are drawn over the picture, D54) takes or shows, as (x, y, radius)
+     * triples in picture units ({@code w} wide), for {@code RoomLabelTest}: the stick's grab circle and its tutorial chevrons and ghost knob, the three buttons'
+     * hit circles and the Ranged button's tutorial ring at full pulse. {@code out} holds 4 triples; returns how many floats were written.
+     */
+    static int landscapeCircles(boolean leftHanded, float w, float[] out) {
+        float stick = Math.max(Math.max(STICK_GRAB, CHEVRON_FAR + CHEVRON_SIZE / 2), TouchCoach.SLIDE_UNITS + KNOB_SIZE / 2);
+        float button = BUTTON_RADIUS * BUTTON_HIT_SCALE, ring = BUTTON_RADIUS * SHOOT_BUTTON_SCALE * RING_SCALE_MAX;
+        int at = 0;
+        float[][] circles = {{STICK_X, STICK_Y, stick}, {JUMP_X, JUMP_Y, button}, {ACTION_X, ACTION_Y, button}, {SHOOT_X, SHOOT_Y, Math.max(button, ring)}};
+        for (float[] c : circles) { out[at++] = leftHanded ? w - c[CIRCLE_X] : c[CIRCLE_X]; out[at++] = c[CIRCLE_Y]; out[at++] = c[CIRCLE_RADIUS]; }
+        return at;
+    }
+    /** The place of each value in a circle of {@link #landscapeCircles}. */
+    static final int CIRCLE_X = 0, CIRCLE_Y = 1, CIRCLE_RADIUS = 2;
+
     /** Centre Y of the portrait cluster (the stick), in strip units: a little below the strip's middle. */
     static float portraitClusterY(float spaceHeight) { return spaceHeight / 2f + PORTRAIT_CLUSTER_DY; }
 
