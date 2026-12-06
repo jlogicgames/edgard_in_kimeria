@@ -1258,7 +1258,7 @@ class BossCombatTest {
         assertEquals(2, world.objects.stream().filter(Collectable.class::isInstance).count());
         assertTrue(running.artifacts().hasFullSet("forest-2"));
         world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).forEach(Collectable::collideWithPlayer);
-        enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); // walls, fissure, glade, roost, hollow, ridge, copse, canopy, the healer
+        enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); // walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, the healer
         var returningMeeting = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
         var language = com.jlogicsoftware.kimeria.localization.Language.ENGLISH;
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_RETURN_GREETING.t(language), returningMeeting.completeText(language));

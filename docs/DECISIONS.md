@@ -4336,14 +4336,16 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 
 ## D123. A portal marks every room exit and a ripple marks the room change ([#552](https://github.com/jlogicgames/edgard_in_kimeria/issues/552), [#553](https://github.com/jlogicgames/edgard_in_kimeria/issues/553), 2026-11-22)
 
+> **Amended by [D206](#d206-a-rooms-exit-can-be-shut-until-a-lever-opens-it-852-2026-12-06-amends-d123-d72-d105):** an exit can be gated (`dormant`): its portal is then not drawn and the exit is not live until a lever opens it. Every other exit still carries its portal as below.
+
 - **Status:** Accepted (author, 2026-11-21 and 2026-11-22: portal light only and drawn behind the hero; ripple pause 0.20 s; 2026-11-25, [#606](https://github.com/jlogicgames/edgard_in_kimeria/issues/606): the entering ripple waits for a clear screen, holds the world, brings the hero in and is stronger). Playtest 2 (D116) finding F21:
   in a room whose exit is not at the screen edge it was unclear how to leave, because the `RoomExit` trigger drew nothing.
-- **Portal:** every `RoomExit` carries one (`PortalFx`, one per `Level`, placed in `activateRoom` and in the constructor, so it is there on the room's first frame, with its streams filling in over about a second (rim and arms are full after one life of a mote, 0.6 to 1.3 s); the last
+- **Portal:** every `RoomExit` carries one, a gated one only once its lever is pulled (D206) (`PortalFx`, one per `Level`, placed in `activateRoom` and in the constructor, so it is there on the room's first frame, with its streams filling in over about a second (rim and arms are full after one life of a mote, 0.6 to 1.3 s); the last
   room, which has no exit, has no violet one; it marks the level end instead, see "Level end" below). A violet upright oval (half height the exit's half height, kept between 20 and 28 px; half width 0.6 of it) whose rim sparkles, with
   three spiral arms of motes winding in, motes pulled in from round about, and a soft light on and in the rim. Behaviour ported from pixelfx's `arcane/portal` onto
   `KimeriaParticleSystem` (new `KIND_ORBIT`: a point riding an ellipse, fixed storage); **light only**, so the per-pixel dark well of the original is not drawn and
   the portal never darkens anything. It is drawn after the decor and before every object and the hero, so it never covers the hero, an enemy, a trap or a pickup; it is
-  additive and carries no collision or timing (the exit stays the invisible `RoomExit` trigger, `Level.atRoomExit` unchanged). It never touches the parallax foreground, so
+  additive and carries no collision or timing (the exit stays the invisible `RoomExit` trigger, `Level.atRoomExit` unchanged until D206's gated exit). It never touches the parallax foreground, so
   `validateParallax` rule B is unaffected. D76: the portal draws no sprite and is measured by nothing in `check_contrast.py`; it is light on the active tier's side.
 - **Ripple and pauses:** when the hero reaches the exit the world holds for **0.20 s** (`RoomRippleFx.LEAVE_HOLD_SECONDS`, `RoomFade.start(hold)`), clear, with three violet rings
   one after another (the existing `shockwave.frag` through `RingPool`), 16 motes pulled into the hero and the existing `RippleEffect` screen distortion (0.6 s). The hero
@@ -7251,7 +7253,7 @@ points above are met where the text does not say, and what was added:
 
 ## D206. A room's exit can be shut until a lever opens it ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852), 2026-12-06, amends D123, D72, D105)
 
-- **Status:** decided by the author on 2026-12-06 (slot, gauntlet, hint text, the exit going live when the portal is fully grown, `harmless` kind, the sound) and built by #852. The sound is to be judged by ear by the author (`afplay assets/audio/portal_open.wav`).
+- **Status:** decided by the author on 2026-12-06 (slot, gauntlet, hint text, the exit going live when the portal is fully grown, `harmless` kind) and built by #852. The sound is to be judged by ear by the author (`afplay assets/audio/portal_open.wav`).
 - **What it is:** a `RoomExit` with the property `dormant` = true (Tiled, bool) is a gated exit. Its portal is placed (`PortalFx.placeDormant`) but draws, spawns and updates nothing, and `Level.atRoomExit` is false even with the hero on the rectangle. Exactly one `Trigger` of the room names it by `target` (an object id, as for every lever); pulling that lever opens the exit. A second pull does nothing (the lever is one way and stays down).
 - **The grow:** `PortalFx.open()` starts a grow of `GROW_SECONDS` = 1.0 s on a smoothstep from `GROW_FROM` = 0.04 of the oval (a point at its centre) to full size. The live orbit particles are rescaled in place (`KimeriaParticleSystem.scaleOrbits`, an index loop) and new ones spawn at the current scale, so no sprite and no new pool: light only, as every effect (D76). It reuses the pools of D123 (peak 184 motes of 256 and 27 lights, under the 75 % headroom).
 - **When the exit is live:** the `Level` owns the clock (`exitOpenClock`; the cosmetic `PortalFx` is never read for logic, D123). `Level.exitLive()` is true only when the exit is not gated or the clock has reached `GROW_SECONDS`, about 1 s after the pull, so the hero cannot walk through a half-grown portal. `exitGated()`, `exitDormant()` and `exitLive()` are for tests and the HUD-free logic.
