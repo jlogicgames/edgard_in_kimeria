@@ -23,7 +23,7 @@ build by [#85](https://github.com/jlogicgames/edgard_in_kimeria/issues/85), merg
 [PR #150](https://github.com/jlogicgames/edgard_in_kimeria/pull/150). Catalog/font
 validation and editing instructions are in [LOCALIZATION.md](LOCALIZATION.md).
 This is the language baseline for future text; the native-speaker review of uk, pl, de and be was accepted by the author on 2026-12-02
-([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)); final campaign/device acceptance remains release work.
+([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)), and a second native-speaker read of the Polish text was done on 2026-12-06 (by the Polish-speaking tester of [playtest 5](PLAYTEST_5.md), reported by the author) and the Polish question is closed; final campaign/device acceptance remains release work.
 
 **Two different meanings of MVP:**
 
@@ -288,6 +288,7 @@ next experiment. Four stage names/icons alone do not complete the mechanics MVP.
   for later rounds (#135, #140). Record, analysis, decisions and the 18 follow-up issues
   (#335-#352): [PLAYTEST_1.md](PLAYTEST_1.md), [D66](DECISIONS.md#d66-first-external-playtest-closed-findings-and-direction-2026-11-15).
   **Playtest 3 (2026-12-04, one outside player, the Android app):** the text cannot be read, the opening is too long, publish through F-Droid. Follow-up [#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771) (font), [#772](https://github.com/jlogicgames/edgard_in_kimeria/issues/772) (two-spread opening, built: [D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41)), [#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773) (the tale in pieces), [#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775), [#776](https://github.com/jlogicgames/edgard_in_kimeria/issues/776), [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777) (the book later), [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774) (F-Droid): [PLAYTEST_3.md](PLAYTEST_3.md), [D184](DECISIONS.md#d184-third-external-playtest-findings-and-direction-771-774-2026-12-04).
+  **Playtest 5 (2026-12-06, one outside player, the web build in Chrome on Windows, Polish):** the witch tale is too long, a level and room label for reports, the side rooms (a redder portal with a halo, a way back after 15 deaths, caves) and a weaker elixir. Follow-up [#868](https://github.com/jlogicgames/edgard_in_kimeria/issues/868) to [#874](https://github.com/jlogicgames/edgard_in_kimeria/issues/874), umbrella [#875](https://github.com/jlogicgames/edgard_in_kimeria/issues/875): [PLAYTEST_5.md](PLAYTEST_5.md), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06).
 - [ ] [#339](https://github.com/jlogicgames/edgard_in_kimeria/issues/339) Texts after the magic-tale structure (playtest F5), in order:
   - [x] Audit of every string, its trigger and its Propp function: [TEXT_AUDIT.md](TEXT_AUDIT.md).
   - [x] Text style system (D74): [TEXT_STYLE.md](TEXT_STYLE.md), the AGENTS.md rule, the `kimeria-game-text` skill and the gate
@@ -295,7 +296,7 @@ next experiment. Four stage names/icons alone do not complete the mechanics MVP.
   - [ ] EN rewrite in story order (opening, tutorial tales, zone messages, pre-boss, victory, ending) after #338, #340
     and #341 settle the fairy, fire and thread facts; author approval per scene (#370, #371, #372, #373, #374).
   - [ ] Translations uk/pl/de/be with the glossary; allowlist emptied; LOCALIZATION_VALIDATION.md updated;
-    native-speaker review stays a separate item (#369; accepted by the author, a native speaker, 2026-12-02).
+    native-speaker review stays a separate item (#369; accepted by the author, a native speaker, 2026-12-02; a second native-speaker read of the Polish text was done on 2026-12-06 (by the Polish-speaking tester of [playtest 5](PLAYTEST_5.md), reported by the author) and the Polish question is closed).
 - [x] [#386](https://github.com/jlogicgames/edgard_in_kimeria/issues/386) One style system from the playtest audits
   ([D75](DECISIONS.md#d75-one-style-system-the-design-language-card-first-rules-land-complete-386-2026-11-16)):
   [STYLE_SYSTEM.md](STYLE_SYSTEM.md) is the entry point; new gates `TrapTeachingRoomTest`, `check_doc_gaps.py`,
@@ -306,7 +307,7 @@ next experiment. Four stage names/icons alone do not complete the mechanics MVP.
   - [x] [#388](https://github.com/jlogicgames/edgard_in_kimeria/issues/388) audit every hazard against principle 4 (warn
     before, consequence after): D93; one fix issue per gap, #443 to #448, enemies in #240 (done, D171, D173).
   - [ ] [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368) in-game checks of the playtest changes (the
-    native-speaker check, [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369), was accepted by the author on 2026-12-02).
+    native-speaker check, [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369), was accepted by the author on 2026-12-02; a second native-speaker read of the Polish text was done on 2026-12-06 (by the Polish-speaking tester of [playtest 5](PLAYTEST_5.md), reported by the author) and the Polish question is closed).
 - [ ] [#132](https://github.com/jlogicgames/edgard_in_kimeria/issues/132) Revise the level and content scope from results. Related existing tasks:
   [#73](https://github.com/jlogicgames/edgard_in_kimeria/issues/73)
   and [#75](https://github.com/jlogicgames/edgard_in_kimeria/issues/75).
@@ -369,7 +370,7 @@ Temporary assets and balance may still require refinement.
   [PLAYTEST_WARNING_TIMES.md](PLAYTEST_WARNING_TIMES.md)). Playtest presentation and readability
   fixes: #335-#352 ([PLAYTEST_1.md](PLAYTEST_1.md)).
 - [ ] [#143](https://github.com/jlogicgames/edgard_in_kimeria/issues/143) Complete final campaign text and review all five supported languages
-  (EN/UK/PL/DE/BE), including the native-speaker review of the new translations (accepted by the author, 2026-12-02, #369) and final
+  (EN/UK/PL/DE/BE), including the native-speaker review of the new translations (accepted by the author, 2026-12-02, #369; a second native-speaker read of the Polish text was done on 2026-12-06 (by the Polish-speaking tester of [playtest 5](PLAYTEST_5.md), reported by the author) and the Polish question is closed) and final
   device/layout checks. The catalog/font infrastructure from
   [#85](https://github.com/jlogicgames/edgard_in_kimeria/issues/85) is already merged;
   its completion does not complete this release pass.

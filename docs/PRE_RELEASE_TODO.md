@@ -196,7 +196,7 @@ Sources: [healer](HEALER.md), [post-boss guide](POST_BOSS_VALIDATION.md), [story
   Review portrait readability on the target devices and the healer's voice as the recurring guide.
 - [x] Have native speakers review Polish, German and Belarusian wording, control terminology,
   names and the healer's voice. Technical catalog/font checks do not approve prose quality.
-  Done 2026-12-02 ([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)): accepted by the author, a native speaker of uk, pl, de and be.
+  Done 2026-12-02 ([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)): accepted by the author, a native speaker of uk, pl, de and be. Polish: a second native-speaker read of the Polish text was done on 2026-12-06 (by the Polish-speaking tester of [playtest 5](PLAYTEST_5.md), reported by the author) and the Polish question is closed.
 - [ ] Use a physical controller and touch device, in both handedness modes (the touch-device part is **Cancelled (D61)**). Hold inputs into
   entry, reveal, choices and Resume; navigate without confirming; pause during typing.
 - [ ] Miss pickups, return repeatedly, collect more, die before/after a room exit and compare

@@ -79,7 +79,7 @@ packaged in releases; no retained screenshot artifact is claimed.
 
 **Native-speaker review: done (2026-12-02, [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)).** The author, a native
 speaker of Ukrainian, Polish, German and Belarusian, accepted the uk, pl, de and be catalogs on 2026-12-02. The remarks below keep the
-metrics of the strings that were drafts until then; the review is no longer open. What stays open is the device review.
+metrics of the strings that were drafts until then; the review is no longer open. **Polish, second read:** a second native-speaker read of the Polish text was done on 2026-12-06 (by the Polish-speaking tester of [playtest 5](PLAYTEST_5.md), reported by the author) and the Polish question is closed. What stays open is the device review.
 The #228 silver-thread strings (`HEALER_TALE_THREAD`, removed by #773 and told since by `HEALER_FIRST_DEATH`, and the added sentence in the old `INTRO_STORY`, which [D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41) has since cut from the opening) were
 machine-quality drafts in all four non-English catalogs (UK and BE
 included). Metrics: the new line wraps to 3 lines / 37 px in all five languages (limit 72 px).

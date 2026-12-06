@@ -12,7 +12,7 @@ current campaign flow and its separate completion checks.
 
 The EN/UK evidence in this dated report predates #85 / PR #150. Current dialogue
 text is available in five catalogs; the later [localization checks](LOCALIZATION_VALIDATION.md)
-record their rendering coverage and device review limits separately (the native-speaker review of uk, pl, de and be was accepted by the author on 2026-12-02, #369).
+record their rendering coverage and device review limits separately (the native-speaker review of uk, pl, de and be was accepted by the author on 2026-12-02, #369; a second native-speaker read of the Polish text was done on 2026-12-06 (by the Polish-speaking tester of [playtest 5](PLAYTEST_5.md), reported by the author) and the Polish question is closed).
 
 ## Implementation and author review
 
