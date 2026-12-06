@@ -1839,6 +1839,8 @@ def check_passages(path):
 # The decoy portal (D205, #854): mirrors RoomLayout (the markers and their names) and adds what only a map can show. The hero stands at DecoyStart on return
 # and on Continue, so his body there is clear of the decoy by DECOY_START_CLEAR (or the decoy would send him back at once), and no lethal object stands within
 # DECOY_LETHAL_CLEAR of him; the side room is one screen (the camera's 640 px, so the whole room, its portal back included, is in view from its start).
+# Its ReturnPortal (#872), where the way back grows after 15 deaths in a row, lies inside it, clear of the room's start body by DECOY_START_CLEAR (a respawn must not
+# send the hero back at once) and of every lethal object by DECOY_LETHAL_CLEAR.
 DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_VIEW_WIDTH = 24.0, 96.0, 640.0
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
     'Deadfall', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
@@ -1853,10 +1855,10 @@ def _gap(a, b):
 
 
 def check_decoys(root, groups):
-    """Every SideRoom has a RoomStart, a RoomExit, one DecoyPortal and one DecoyStart of its name; the decoy and its start lie in one long room."""
+    """Every SideRoom has a RoomStart, a RoomExit, one DecoyPortal, one DecoyStart and one ReturnPortal of its name; the decoy and its start lie in one long room."""
     markers = groups.get('Rooms', [])
     sides = [m for m in markers if kind(m) == 'SideRoom']
-    decoy_markers = [m for m in markers if kind(m) in ('DecoyPortal', 'DecoyStart')]
+    decoy_markers = [m for m in markers if kind(m) in ('DecoyPortal', 'DecoyStart', 'ReturnPortal')]
     if not sides and not decoy_markers:
         return []
     longs = [(m.get('name'), _rect(m)) for m in markers if kind(m) == 'Room']
@@ -1875,7 +1877,7 @@ def check_decoys(root, groups):
             errors.append(f"{where}: needs a name no other room has")
             continue
         sx, sy, sw, sh = _rect(side)
-        mine = {k: [m for m in markers if kind(m) == k and m.get('name') == name] for k in ('RoomStart', 'RoomExit', 'DecoyPortal', 'DecoyStart')}
+        mine = {k: [m for m in markers if kind(m) == k and m.get('name') == name] for k in ('RoomStart', 'RoomExit', 'DecoyPortal', 'DecoyStart', 'ReturnPortal')}
         for k, found in mine.items():
             if len(found) != 1:
                 errors.append(f"{where}: expects exactly one {k} of its name, found {len(found)}")
@@ -1883,12 +1885,22 @@ def check_decoys(root, groups):
             continue
         if sw > SIDE_ROOM_VIEW_WIDTH:
             errors.append(f"{where}: is {sw:g} px wide, a side room is one screen ({SIDE_ROOM_VIEW_WIDTH:g} px at most)")
-        start, exit_, decoy, decoy_start = (mine[k][0] for k in ('RoomStart', 'RoomExit', 'DecoyPortal', 'DecoyStart'))
+        start, exit_, decoy, decoy_start, back = (mine[k][0] for k in ('RoomStart', 'RoomExit', 'DecoyPortal', 'DecoyStart', 'ReturnPortal'))
         if not (sx <= _num(start, 'x') <= sx + sw and sy <= _num(start, 'y') <= sy + sh):
             errors.append(f"{where}: its RoomStart lies outside it")
         ex, ey, ew, eh = _rect(exit_)
         if ew <= 0 or eh <= 0 or not (sx <= ex and sy <= ey and ex + ew <= sx + sw and ey + eh <= sy + sh):
             errors.append(f"{where}: its RoomExit (the portal back) lies outside it or has no size")
+        bx, by, bw, bh = _rect(back)
+        if bw <= 0 or bh <= 0 or not (sx <= bx and sy <= by and bx + bw <= sx + sw and by + bh <= sy + sh):
+            errors.append(f"{where}: its ReturnPortal (the way back after 15 deaths) lies outside it or has no size")
+        else:
+            hero = hero_body_at(_num(start, 'x'), _num(start, 'y'))
+            if _gap(hero, (bx, by, bw, bh)) < DECOY_START_CLEAR:
+                errors.append(f"{where}: its ReturnPortal stands {_gap(hero, (bx, by, bw, bh)):g} px from the hero's start, less than {DECOY_START_CLEAR:g}: it would send him back at once")
+            for o in spawn:
+                if kind(o) in LETHAL_KINDS and _gap((bx, by, bw, bh), _rect(o)) < DECOY_LETHAL_CLEAR:
+                    errors.append(f"{where}: {kind(o)} {describe(o)} lies within {DECOY_LETHAL_CLEAR:g} px of its ReturnPortal")
         dx, dy, dw, dh = _rect(decoy)
         holder = next(((n, r) for n, r in longs if r[0] <= dx and r[1] <= dy and dx + dw <= r[0] + r[2] and dy + dh <= r[1] + r[3]), None)
         if dw <= 0 or dh <= 0 or holder is None:

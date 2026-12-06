@@ -12,6 +12,7 @@
   <object name="side" type="SideRoom" x="0" y="368" width="640" height="368"/>
   <object name="side" type="RoomStart" x="64" y="640"><point/></object>
   <object name="side" type="RoomExit" x="544" y="640" width="32" height="48"/>
+  <object name="side" type="ReturnPortal" x="16" y="640" width="16" height="48"/>
   <object name="ghost" type="DecoyPortal" x="480" y="208" width="32" height="48"/>
   <object name="side" type="DecoyStart" x="400" y="208"><point/></object>
  </objectgroup>

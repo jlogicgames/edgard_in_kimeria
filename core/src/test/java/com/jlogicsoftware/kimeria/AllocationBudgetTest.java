@@ -77,6 +77,7 @@ import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerMapping;
 import com.jlogicsoftware.kimeria.world.ForkDenRoute;
 import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.SideRoomReturn;
 import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.mock.graphics.MockGraphics;
@@ -264,6 +265,9 @@ class AllocationBudgetTest {
     static final double DECOY_PORTAL_CEILING = 8;
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-06, #854, D205; the same 8 B ceiling): the per-frame door test ({@code Level.atDoor}) in a room with a decoy; the first version looped over the decoys with for-each and measured 53.3 B/frame (an iterator a frame), found by the review of #858. */
     static final double DOOR_TEST_CEILING = 8;
+    /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-06, #872; the median of {@link #RETURN_PORTAL_PAIRS} paired windows, open side room minus the same side room with no deaths, through the real {@code Level.update}; the same 8 B ceiling as the portal): the side room's return portal grown, updated and drawn, with the door test beside it. */
+    static final double RETURN_PORTAL_CEILING = 8;
+    private static final int RETURN_PORTAL_PAIRS = 9, RETURN_PORTAL_WINDOW_FRAMES = 120;
     /** Measured 0.0, 0.0 and 0.2 B/frame in 3 runs (2026-12-06, the plain red portal; 0.6, 0.5 and 0.6 with the first look's halo on 2026-12-05, #854, D205; the same 8 B ceiling): the side trip's per-frame cost, a red leave at the decoy every 60 frames with the red entry ripple 30 frames later, the whole room and both portals drawn each frame; the room switch itself is a load-time event, not measured. */
     static final double SIDE_TRIP_CEILING = 8;
     /** Measured 381.0, 381.4, 381.4, 381.0, 383.2 and 383.2 B/frame in 6 isolated runs (2026-12-06, #855; ThreadMXBean through {@code AllocationProbe}): the first decoy's side room with its whole crowd alive (two beetles, two flying beetles, two spiders, two bats, three thorn roots, two stones, the prize), the hero walking it to and fro (invulnerable, so the crowd keeps acting), update and render through the real {@code Level}. The crowd adds nothing measurable: the same room with every enemy removed measured 380.1, with only the beetles, flying beetles, spiders, bats, roots or stones removed 380.1 to 381.7, and the long room beside it 380.1 walking and 416.8 standing still; the 380 B is the forest-2 rooms' common harness cost (fireflies and the test's batch; the fissure room is 536.8, the room with fireflies 568.0, the boss room 464.0). Ceiling = highest run + about 10 %. */
@@ -2172,6 +2176,50 @@ class AllocationBudgetTest {
         assertTrue(level.decoyPortal().decoy() && peak[0] > 0 && peak[1] > 0, "the red portal must be live in this scenario");
         assertFalse(level.portal().decoy(), "and the real exit is not red");
         assertWithinBudget("decoy fixture room with its red portal", DECOY_PORTAL_CEILING, bytes);
+    }
+
+    /**
+     * The side room's way back (#872) through the real {@code Level.update} and {@code render}: the hero has died {@link com.jlogicsoftware.kimeria.world.SideRoomReturn#DEATHS} times in the
+     * side room, the violet return portal has grown (the due check and the grow clock of {@code updateWorld}, its motes and light, and the door test with its
+     * {@code atReturnPortal}), and the hero is on it and off it in turn. A whole level update allocates its harness cost by itself (the same side room with no
+     * deaths measured 416 B/frame), so the portal's own cost is the median paired difference against that quiet side room, as the fireball's is.
+     */
+    @Test void sideRoomReturnPortalThroughTheRealLevel() {
+        Level open = sideRoom(SideRoomReturn.DEATHS), quiet = sideRoom(0);
+        for (int i = 0; i < 90; i++) { open.update(STEP); quiet.update(STEP); } // the open one opens and grows for a second
+        assertTrue(open.returnPortalLive() && !quiet.returnPortal().placed(), "the way back must be open in one scene and absent in the other");
+        Rectangle view = new Rectangle(open.currentRoomBounds());
+        Rectangle back = open.roomLayout.decoyTo(open.roomLayout.linearCount).back();
+        int[] peak = new int[2];
+        boolean[] seen = new boolean[1];
+        double extra = AllocationProbe.medianPairedDifference(RETURN_PORTAL_PAIRS, RETURN_PORTAL_WINDOW_FRAMES, () -> { },
+            i -> {
+                if (i % 2 == 0) open.player.position.set(back.x + back.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, back.y + back.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+                else open.player.position.set(200, 272);
+                open.update(STEP); open.render(batch, view);
+                seen[0] |= open.atRoomExit();
+                peak[0] = Math.max(peak[0], open.returnPortal().motes().count());
+                peak[1] = Math.max(peak[1], open.returnPortal().light().count());
+            }, () -> { },
+            i -> {
+                quiet.player.position.set(i % 2 == 0 ? 40 : 200, 272);
+                quiet.update(STEP); quiet.render(batch, view);
+                quiet.atRoomExit();
+            });
+        System.out.printf("ALLOCATION side room return portal: median open minus quiet %.1f B/frame over %d pairs%n", extra, RETURN_PORTAL_PAIRS);
+        assertTrue(seen[0] && peak[0] > 0 && peak[1] > 0, "the return portal must be live and met in this scenario");
+        assertWithinBudget("decoy fixture side room with its return portal (open minus quiet)", RETURN_PORTAL_CEILING, extra);
+    }
+
+    /** The decoy fixture's side room, entered through its decoy, after {@code deaths} deaths in it. */
+    private Level sideRoom(int deaths) {
+        Level level = harness.roomOf("decoy-test", 0);
+        Rectangle decoy = level.roomLayout.decoyIn(0).rect();
+        level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+        level.beginLeaving();
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        for (int i = 0; i < deaths; i++) { level.playerDied(); level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0)); }
+        return level;
     }
 
     /** The door test the game runs every frame of play ({@code KimeriaGame.updatePlay}: {@code Level.atDoor}, so {@code atRoomExit}, {@code atDecoy} and {@code RoomLayout.decoyIn}), with the hero off the doors, on the exit and on the decoy in turn. */

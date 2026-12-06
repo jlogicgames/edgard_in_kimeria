@@ -1067,6 +1067,7 @@
   <object id="3008" name="forest-copse-den" type="DecoyStart" x="8328" y="192">
    <point/>
   </object>
+  <object id="3045" name="forest-copse-den" type="ReturnPortal" x="8752" y="256" width="8" height="48"/>
   <object id="3592" name="forest-gate" type="Room" x="9376" y="0" width="800" height="368">
    <properties>
     <property name="leaves" type="int" value="10"/>
@@ -1115,6 +1116,7 @@
   <object id="3918" name="forest-fork-den" type="DecoyStart" x="11752" y="256">
    <point/>
   </object>
+  <object id="3046" name="forest-fork-den" type="ReturnPortal" x="11984" y="256" width="16" height="48"/>
  </objectgroup>
  <objectgroup id="37" name="Hints">
   <object id="3604" name="forest-gate-lever" type="Hint" x="9920" y="0" width="256" height="368">

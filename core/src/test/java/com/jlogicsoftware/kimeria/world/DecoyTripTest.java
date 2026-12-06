@@ -87,7 +87,7 @@ class DecoyTripTest {
     }
 
     @Test void aMapWithABrokenSideRoomFailsToLoad() {
-        for (String bad : List.of("decoy-bad-start-test", "decoy-orphan-test", "decoy-no-start-test", "decoy-outside-test"))
+        for (String bad : List.of("decoy-bad-start-test", "decoy-orphan-test", "decoy-no-start-test", "decoy-outside-test", "decoy-no-return-test"))
             assertThrows(RuntimeException.class, () -> harness.roomOf(bad, 0), bad);
     }
 
