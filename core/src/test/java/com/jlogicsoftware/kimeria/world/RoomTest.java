@@ -72,7 +72,7 @@ class RoomTest {
     @Test void fireballRefillsRollbackOnDeathAndStayConsumedOnSecuredCollectionReturns() {
         Level level = forest();
         level.rangedStock.restore(1);
-        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
+        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
         var first = refill(level);
         assertEquals(1712, first.getX());
         assertEquals(112, first.getY(), "SpawnPoints layer offset applies to the refill too");
@@ -88,7 +88,7 @@ class RoomTest {
         assertTrue(level.keptPickups().contains(121));
         for (int visit = 0; visit < 3; visit++) {
             level.returnForCollection(player());
-            level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
+            level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
             assertTrue(level.objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::isInstance));
             assertEquals(2, level.rangedStock.count(), "Secured refill cannot be farmed");
         }
@@ -99,7 +99,7 @@ class RoomTest {
         var stock = level.rangedStock;
         stock.restartLevel();
         Level restarted = new Level(assets, game, player(), "forest-2", Rectangle::new, stock);
-        restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player());
+        restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player());
         assertFalse(refill(restarted).isRemoved(), "Restart rebuilds the authored opportunity");
         assertEquals(3, stock.count(), "Restart restores level-entry stock, not collected charges");
     }
@@ -832,12 +832,12 @@ class RoomTest {
         level.prepareHealer();
         assertTrue(level.beginPreBossHealerMeeting(), "A room death keeps recognition for the live level");
         level.returnForCollection(player());
-        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
+        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
         level.prepareHealer();
         assertTrue(level.beginPreBossHealerMeeting(), "Collection return keeps recognition");
 
         Level restarted = forest();
-        restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player());
+        restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player()); restarted.enterNextRoom(player());
         restarted.prepareHealer();
         assertFalse(restarted.beginPreBossHealerMeeting(), "A fresh Level starts a new encounter");
     }
@@ -937,7 +937,7 @@ class RoomTest {
             restoredLift.update(.2f);
             savedLiftX = restoredLift.getX();
             expectedLiftSnapshot = restoredLift.snapshot();
-            level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
+            level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
             collect(level, ItemType.COIN);
             level.prepareHealer();
             level.returnForCollection(player());
@@ -965,7 +965,7 @@ class RoomTest {
         first.collideWithActor(); first.update(8f); first.update(2f);
         assertTrue(first.isRemoved());
 
-        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
+        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
         level.prepareHealer();
         level.returnForCollection(player());
         var afterReturn = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2010);
@@ -993,7 +993,7 @@ class RoomTest {
         first.collideWithActor();
         first.update(.2f);
         var securedWarning = first.snapshot();
-        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
+        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
         for (int frame = 0; frame < 90; frame++) level.update(1f / 60f);
         assertEquals(securedWarning, first.snapshot(), "Inactive room objects do not advance");
 
@@ -1011,7 +1011,7 @@ class RoomTest {
         warningResume.update(.4f);
         var midFall = warningResume.snapshot();
         assertTrue(midFall.fallSeconds() > 0f);
-        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); // Secures the mid-fall state.
+        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); // Secures the mid-fall state.
         level.returnForCollection(player());
         var midFallResume = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
         assertEquals(midFall, midFallResume.snapshot(), "Mid-fall progress resumes without old torch state");
@@ -1024,7 +1024,7 @@ class RoomTest {
 
         for (int frame = 0; frame < 180 && !afterDeath.isRemoved(); frame++) afterDeath.update(1f / 60f);
         assertTrue(afterDeath.isRemoved());
-        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
+        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player());
         level.returnForCollection(player());
         var removedResume = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
         assertTrue(removedResume.isRemoved());

@@ -114,7 +114,7 @@ class Forest2TrapsTest {
     /** The shipped forest-2 with the hero in forest-canopy at its entrance (after entry, walls, fissure, glade, roost, hollow, ridge and gate, #366, #331, #330, #645, #525, #852) and no ammunition. */
     private Level level() {
         Level l = new Level(assets, game, player(), "forest-2", Rectangle::new, emptyStock());
-        l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player());
+        l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player()); l.enterNextRoom(player());
         settle(l, 2);
         return l;
     }

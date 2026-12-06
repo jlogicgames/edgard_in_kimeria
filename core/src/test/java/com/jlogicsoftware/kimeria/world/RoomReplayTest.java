@@ -484,6 +484,7 @@ class RoomReplayTest {
         assertTrue(level.fallingPlatforms.isEmpty(), "nor on the ridge (#525)");
         level.enterNextRoom(player());
         assertTrue(level.fallingPlatforms.isEmpty(), "nor in the copse (#855)");
+        level.enterNextRoom(player());
         assertTrue(level.fallingPlatforms.isEmpty(), "nor in the gate room (#852)");
         level.enterNextRoom(player());
         assertEquals(1, level.fallingPlatforms.size(), "one optional falling platform in the canopy");
