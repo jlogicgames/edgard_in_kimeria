@@ -71,6 +71,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `platform_crack.wav` | synth, noise: snaps, grinding and crackle, no voice (#444) | 0.38 s | -10.1 / -21.0 | a falling platform, rotten log or rotten branch gives way, once, as it starts to drop (`Level.platformGaveWay`) | second version, accepted by the author 2026-11-28 ([#682](https://github.com/jlogicgames/edgard_in_kimeria/issues/682)) |
 | `decoy_enter.wav` | synth, voice: a low falling "oo-uh", rough at the end (#854, seed 8201) | 0.50 s | -9.8 / -18.0 | the hero steps into a decoy portal, with the red leave ripple (`Level.beginLeaving`, D205) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
 | `decoy_return.wav` | synth, voice: a short rising "oh-ee" (#854, seed 8301) | 0.30 s | -11.6 / -18.5 | the hero steps into the side room's own portal back (`Level.beginLeaving`, D205) | first version, not yet heard by the author ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854)) |
+| `portal_open.wav` | synth, voice: a rising breathy "oo" to "ah" swell (#852, seed 8401) | 1.00 s | -12.7 / -19.0 | the lever of a gated exit is pulled, once, as the portal starts to grow (`Level.openGatedExit`, D206) | first version, not yet heard by the author ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852)); listen with `afplay assets/audio/portal_open.wav` |
 | `page.wav` | synth, noise: crinkle grains and dry ticks, no voice (#777) | 0.26 s | -10.1 / -24.0 | the hero picks up a lore page (`Collectable`, D199), once | first version, not yet heard by the author ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) |
 | `mosquito_scatter.wav` | synth, one wavering wing tone (#645) | 0.45 s | -23.8 / -31.0 | a sword swing scatters a swarm, once per swing (`MosquitoSwarm.hitBySword`) | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
@@ -470,6 +471,14 @@ before stay byte-identical (checked file by file before and after).
 - `decoy_return` (0.30 s, RMS -18.5 dBFS, peak -11.6 dBFS): a short rising /o/ to /i/ from 200 up to 330 Hz, a 3 kHz low-pass: relief, lighter than the entry.
 - Where they play: once each, when the leave begins at a decoy (`decoy_enter`) or at a side room's own portal (`decoy_return`), behind `playSounds()`; the real exit stays silent.
 - Not verified by ear ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854), the running-game box): the numbers check format, level and clicks, not the sound; the author listens in the running game.
+
+### Portal opens (#852, seed 8401, D206)
+
+One voice-synth sound in the hero set's recipe (`render_voice`, level by RMS): the portal that was not there grows from a point in a second, so the sound is a breath that opens. Constant `PORTAL_OPEN_VOICE` in `tools/audio/generate_sounds.py`; the generated sounds that existed before stay byte-identical.
+
+- `portal_open` (1.00 s, RMS -19.0 dBFS, peak -12.7 dBFS): a breathy /oo/ opening to /ah/ while the pitch rises from 140 to 380 Hz, an 0.8 s attack so it swells with the growing oval (the grow is 1.0 s), a 3.5 kHz low-pass and a little vibrato; softer than the decoy's entry and nothing like a hit.
+- Where it plays: once, at the first pull of a gated exit's lever, behind `playSounds()`; a second pull is silent.
+- Not verified by ear ([#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852), the running-game box): the numbers check format, level and clicks, not the sound; the author listens (`afplay assets/audio/portal_open.wav`).
 
 ### Monster bodies (D101, seeds 6807-6808)
 

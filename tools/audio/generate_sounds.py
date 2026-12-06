@@ -2454,6 +2454,19 @@ def decoy_return() -> list[float]:
     return finish_rms(render_voice(DECOY_RETURN_VOICE), DECOY_RETURN_VOICE.rms_db)
 
 
+# ---------------------------------------------------------------- the lever-gated portal (#852, D206)
+# portal_open: the hero pulls the lever of a dormant exit and the portal grows from a point to full size in one second. A breathy /oo/ opening to
+# an /a/, "ooo-ah", rising from 140 up to 380 Hz while its level swells over 0.8 s and holds to the end, with a little shimmer (vibrato): the
+# opposite of decoy_enter (low and falling) and longer and lower than decoy_return, so the way out reads as opening, never as a warning. Its length is
+# PortalFx.GROW_SECONDS (1 s): the sound and the growth end together. In the hero voice set's recipe (render_voice); the author has not heard it yet (#852).
+PORTAL_OPEN_VOICE = Voice(8401, 1.00, (140.0, 380.0), FORMANTS_U, FORMANTS_A, -19.0, asp_len=0.120, asp_level=0.35, attack=0.800,
+                          tau=2.000, release=0.150, jitter=0.02, vibrato=(6.0, 0.02), lowpass=3500.0)
+
+
+def portal_open() -> list[float]:
+    return finish_rms(render_voice(PORTAL_OPEN_VOICE), PORTAL_OPEN_VOICE.rms_db)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -2491,7 +2504,7 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "flying_beetle_windup_long.wav": flying_beetle_windup_long, "flying_beetle_dive.wav": flying_beetle_dive,
                "mosquito_scatter.wav": mosquito_scatter, "mosquito_die.wav": mosquito_die,
                "platform_crack.wav": platform_crack, "page.wav": page,
-               "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return}
+               "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open}
 
 
 def generate(out_dir: Path) -> list[Path]:

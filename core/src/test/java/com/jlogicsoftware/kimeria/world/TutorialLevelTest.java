@@ -215,7 +215,8 @@ class TutorialLevelTest {
         assertTrue(map("forest-1").properties.get("tutorialRoom") == null);
         TiledMapData two = map("forest-2");
         assertNull(two.properties.get("tutorialRoom"), "The hardcoded room property is gone");
-        assertTrue(two.layer("Hints").isEmpty(), "#376 removed forest-entry's control zone: forest-0 teaches the controls");
+        assertEquals(1, two.layer("Hints").size(), "#376 removed forest-entry's control zone: forest-0 teaches the controls; the one hint left is the gate room's (#852, D206)");
+        assertEquals("HINT_PORTAL_LEVER", two.layer("Hints").get(0).properties.get("message"));
         assertFalse(map("forest-0").layer("Hints").isEmpty());
     }
 

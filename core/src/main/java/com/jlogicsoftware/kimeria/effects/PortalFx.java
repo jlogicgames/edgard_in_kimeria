@@ -66,7 +66,16 @@ public final class PortalFx {
 
     private final KimeriaParticleSystem light = new KimeriaParticleSystem(LIGHT_CAPACITY, SEED);
     private final KimeriaParticleSystem motes = new KimeriaParticleSystem(MOTE_CAPACITY, SEED ^ MOTE_SEED_MIX);
-    private float cx, cy, rx, ry, clock;
+    /**
+     * The grow of a lever-gated portal (#852, D206): from the pull its oval scales from {@code GROW_FROM} of its size (a point at its centre) to the full size
+     * in {@code GROW_SECONDS}, on a smoothstep, and the exit is live only when it is done. Before the pull it is dormant: placed, but it draws, spawns and
+     * updates nothing. Light only, no sprite (D76).
+     */
+    public static final float GROW_SECONDS = 1f, GROW_FROM = .04f;
+    /** The smoothstep of the grow, {@code t * t * (3 - 2 * t)}: slow at both ends, so the oval swells from its point and settles into full size. */
+    private static final float SMOOTH_A = 3f, SMOOTH_B = 2f;
+    private float cx, cy, rx, ry, clock, scale = 1f, growClock;
+    private boolean dormant;
     private final KimeriaParticleSystem halo = new KimeriaParticleSystem(HALO_CAPACITY, HALO_SEED);
     private final KimeriaParticleSystem sparks = new KimeriaParticleSystem(SPARK_CAPACITY, SPARK_SEED);
     private float rimDue, armDue, infallDue, haloDue, poolDue, hotDue, decoyDue, sparkDue, decoyTurn;
@@ -85,6 +94,14 @@ public final class PortalFx {
     /** True when the portal is a decoy (D205): the violet portal with the red halo. */
     public boolean decoy() { return decoy; }
     public boolean placed() { return placed; }
+    /** True from {@link #placeDormant} until {@link #open}: the exit has a place but shows nothing (#852). */
+    public boolean dormant() { return dormant; }
+    /** True while the oval is still growing from a point after {@link #open}. */
+    public boolean growing() { return placed && !dormant && scale < 1f; }
+    /** True when the portal shows at full size: a plain portal always, a gated one a second after {@link #open} (#852). */
+    public boolean grown() { return placed && !dormant && scale >= 1f; }
+    /** The share of its full size the oval has now, 0 to 1. */
+    public float scale() { return scale; }
     /** True when the portal marks the end of the level (amber) and not a room exit (violet). */
     public boolean levelEnd() { return levelEnd; }
     public float centreX() { return cx; }
@@ -98,6 +115,16 @@ public final class PortalFx {
     /** Puts the portal on the exit rectangle (x, y its top left, w by h) and drops what the last room left. */
     public void place(float x, float y, float w, float h) { place(x, y, w, h, false, false); }
 
+    /** Puts a lever-gated portal (#852): its place is known but it is dormant, drawn and updated by nothing until {@link #open}. */
+    public void placeDormant(float x, float y, float w, float h) { place(x, y, w, h, false, false); dormant = true; scale = GROW_FROM; }
+
+    /** The lever is pulled (#852): the dormant portal starts to grow from the centre of its oval. A portal that is not dormant ignores it. */
+    public void open() {
+        if (!placed || !dormant) return;
+        dormant = false;
+        growClock = 0;
+    }
+
     /** Puts the decoy portal (D205): the violet portal of {@link #place} with the red halo round it, drawn from its first frame; cosmetic. */
     public void placeDecoy(float x, float y, float w, float h) { place(x, y, w, h, false, true); }
 
@@ -106,6 +133,7 @@ public final class PortalFx {
 
     private void place(float x, float y, float w, float h, boolean end, boolean asDecoy) {
         clear();
+        scale = 1f;
         levelEnd = end;
         decoy = asDecoy;
         ramp = end ? AMBER : VIOLET;
@@ -122,13 +150,16 @@ public final class PortalFx {
         halo.clear();
         sparks.clear();
         clock = rimDue = armDue = infallDue = haloDue = poolDue = hotDue = haloTurn = decoyDue = sparkDue = decoyTurn = 0;
-        placed = levelEnd = decoy = false;
+        placed = levelEnd = decoy = dormant = false;
+        scale = 1f;
+        growClock = 0;
         ramp = VIOLET;
     }
 
     public void update(float dt) {
-        if (!placed) return;
+        if (!placed || dormant) return;
         clock += dt;
+        if (scale < 1f) grow(dt);
         RandomXS128 m = motes.random(), l = light.random();
         for (rimDue += RIM_RATE * dt; rimDue >= 1; rimDue--) {
             float life = RIM_LIFE_MIN + m.nextFloat() * (RIM_LIFE_MAX - RIM_LIFE_MIN);
@@ -156,6 +187,17 @@ public final class PortalFx {
         motes.update(dt);
     }
 
+    /** One step of the grow: the live streams take the new size at once, new particles spawn at it (see {@link #orbit}, {@link #glow}). */
+    private void grow(float dt) {
+        growClock += dt;
+        float t = Math.min(1f, growClock / GROW_SECONDS);
+        float next = t >= 1f ? 1f : GROW_FROM + (1f - GROW_FROM) * t * t * (SMOOTH_A - SMOOTH_B * t);
+        float factor = next / scale;
+        motes.scaleOrbits(factor, false);
+        light.scaleOrbits(factor, true);
+        scale = next;
+    }
+
     /** The halo of a decoy: a breathing ring of soft crimson light and the sparks that drift round it. */
     private void updateHalo(float dt) {
         float breath = DECOY_BREATH_MID + DECOY_BREATH_SWING * (float) Math.sin(clock * (Math.PI * 2) / DECOY_BREATH_SECONDS);
@@ -176,18 +218,18 @@ public final class PortalFx {
     }
 
     private void orbit(RandomXS128 random, float startTurn, float sweep, float rhoFrom, float rhoTo, float life, int colour, float size) {
-        motes.spawnOrbit(cx, cy, rx, ry, startTurn, sweep, rhoFrom, rhoTo, life, size,
+        motes.spawnOrbit(cx, cy, rx * scale, ry * scale, startTurn, sweep, rhoFrom, rhoTo, life, size,
             ramp[colour * STRIDE], ramp[colour * STRIDE + GREEN], ramp[colour * STRIDE + BLUE]);
     }
 
     private void glow(float size, float startTurn, float sweep, float rhoFrom, float rhoTo, float life, int colour, float strength) {
-        light.spawnOrbit(cx, cy, rx, ry, startTurn, sweep, rhoFrom, rhoTo, life, size,
+        light.spawnOrbit(cx, cy, rx * scale, ry * scale, startTurn, sweep, rhoFrom, rhoTo, life, size * scale,
             ramp[colour * STRIDE] * strength, ramp[colour * STRIDE + GREEN] * strength, ramp[colour * STRIDE + BLUE] * strength);
     }
 
     /** Soft light first, then the sparks over it; each pool restores white and normal blending. */
     public void render(Batch batch) {
-        if (!placed) return;
+        if (!placed || dormant) return;
         if (light.count() > 0) light.render(batch, SoftDot.region());
         if (motes.count() > 0) motes.render(batch, Shaders.whiteQuad());
         if (halo.count() > 0) halo.render(batch, SoftDot.region());

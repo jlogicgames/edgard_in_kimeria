@@ -643,7 +643,7 @@ class DirectionalActionsTest {
         tap(ranged()); frames(20);
         assertTrue(mob.isDefeated());
         level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        for (int room = 0; room < 8; room++) level.enterNextRoom(player()); // entry, walls, fissure, glade, roost, hollow, ridge, canopy, then the boss room (#331, #330, #645, #525)
+        for (int room = 0; room < 9; room++) level.enterNextRoom(player()); // entry, walls, fissure, glade, roost, hollow, ridge, gate, canopy, then the boss room (#331, #330, #645, #525)
         frames(2);
         var boss = level.boss();
         var fireball = new com.jlogicsoftware.kimeria.entity.items.Fireball(level, boss.hitboxBounds().x, boss.hitboxBounds().y, true);
@@ -734,7 +734,7 @@ class DirectionalActionsTest {
     @Test void fullRefillUsesTheLocalHintOutsideTutorialAndAutomaticallyCollectsWhenSpaceOpens() {
         scene(false);
         level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); frames(2); // the canopy, after the glade, the roost, the hollow and the ridge (#331, #330, #645, #525)
+        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); frames(2); level.enterNextRoom(player()); // the canopy, after the glade, the roost, the hollow and the ridge (#331, #330, #645, #525)
         var refill = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::cast).findFirst().orElseThrow();
         level.player.position.set(refill.getX() - level.player.hitbox.offsetX,
@@ -1590,7 +1590,7 @@ class DirectionalActionsTest {
         forestZero();
         level = new Level(assets, game, player(), "forest-2", Rectangle::new); frames(2);
         assertFalse(level.controlHintsActive(), "forest-2 has no control zone since #376: forest-0 teaches the controls");
-        assertTrue(level.hintZones().isEmpty());
+        assertEquals(1, level.hintZones().size(), "forest-2 has one zone, the gate room's (#852): a message-only zone, no control hint");
         level.enterNextRoom(player()); frames(2);
         assertFalse(level.controlHintsActive());
         assertNull(level.messageHint());

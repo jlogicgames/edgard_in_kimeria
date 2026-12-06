@@ -133,6 +133,7 @@ and `forest-2` has only a controls zone.
 | `HINT_TRAP_PLATFORM` | trap room, 3808-4144 | 73 | 91 (de) | Falling platform |
 | `HINT_TRAP_STUMP` | trap room, 4144-4496 | 64 | 80 (de) | Exploding stump |
 | `HINT_LEVER_BOTH` | forest-1 lever room, 4320-4960 (whole room) | 49 | 59 (de) | Lever, ladder and platform |
+| `HINT_PORTAL_LEVER` | forest-2 gate room, 7360-7616 (right 256 px) | 32 | 40 (uk, de) | Lever opens the portal |
 
 Observations: three "exit ahead" lines (`HINT_LEVER_EXIT`, `HINT_LADDER_EXIT`, `HINT_STONE_ACROSS`)
 say the same thing in three ways; trap lines are the longest and run to two sentences; all are plain

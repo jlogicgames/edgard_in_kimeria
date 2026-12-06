@@ -17,9 +17,9 @@ moved for density (#617, D172)" below).
 
 The Forest levels are the tutorial `forest-0`, then `forest-1`, then the boss level `forest-2`
 (intended Forest order: `forest-0` → `forest-1` → `forest-2`, [D32](DECISIONS.md#d32-forest-level-order-and-identity)). A level is one TMX map
-containing an ordered chain of rooms. `forest-2` has nine
+containing an ordered chain of rooms. `forest-2` has ten
 rooms in play order: `forest-entry` (736 px), `forest-walls` (560 px, split off it by #376; 16 px longer since #794), `forest-fissure` (640 px, the
-ember fissure's teaching room, #366, appended at the map's end, see "forest-2 fissure room" below), `forest-glade` (832 px, the forest wolf's first room, #331, appended at the map's end after it, see "forest-2 glade room" below), `forest-roost` (736 px, the forest flying beetle's first room, #330, appended at the map's end after it, see "forest-2 roost room" below), `forest-hollow` (736 px, the mosquito swarm's first room, #645, appended at the map's end after it, see "forest-2 hollow room" below), `forest-ridge` (864 px, the wolf on its route, #525, appended at the map's end after it, see "forest-2 ridge room" below), `forest-canopy`
+ember fissure's teaching room, #366, appended at the map's end, see "forest-2 fissure room" below), `forest-glade` (832 px, the forest wolf's first room, #331, appended at the map's end after it, see "forest-2 glade room" below), `forest-roost` (736 px, the forest flying beetle's first room, #330, appended at the map's end after it, see "forest-2 roost room" below), `forest-hollow` (736 px, the mosquito swarm's first room, #645, appended at the map's end after it, see "forest-2 hollow room" below), `forest-ridge` (864 px, the wolf on its route, #525, appended at the map's end after it, see "forest-2 ridge room" below), `forest-gate` (800 px, the exit portal that a lever opens, #852, appended at the map's end after it, see "forest-2 gate room" below), `forest-canopy`
 (1120 px, with an ascending optional coin route) and the authored 448 px boss chamber. The canopy RoomExit
 leads into forest-boss. Boss death and the automatic victory walk lead to the post-boss healer dialogue (#86);
 its final advance completes the level; as the last level it opens the ending scroll and then the menu, with the save cleared.
@@ -51,6 +51,7 @@ coordinates, including any layer offset. In that layer:
   transition to the next room. The last room has no RoomExit; place the existing
   `Checkpoint` in `SpawnPoints` there to finish a level without a boss. A boss level
   completes only after its victory walk; Checkpoint contact and F5 are blocked throughout it.
+  A `RoomExit` with the bool property `dormant` = true is a **gated exit** ([D206](DECISIONS.md#d206-a-rooms-exit-can-be-shut-until-a-lever-opens-it-852-2026-12-06-amends-d123-d72-d105)): its portal is not drawn and the exit does nothing until the room's one `Trigger` whose `target` is the exit's object id is pulled; the portal then grows over 1 s and the exit goes live when it has grown. It is shut again on every entry of the room (a death, a restart, a collection return). Only a linear room may have one: a side room's dormant exit fails the load, and so does a dormant exit with no or with two lever `Trigger`s. `check_tiled_links.py` mirrors both checks (`check_gated_exits`).
 
 The game draws a portal on both kinds of way out; the map authors none ([D123](DECISIONS.md#d123-a-portal-marks-every-room-exit-and-a-ripple-marks-the-room-change-552-553-2026-11-22)).
 A violet one is centred on every `RoomExit`. An amber one marks the level end ([#605](https://github.com/jlogicgames/edgard_in_kimeria/issues/605)): in a level without
@@ -1616,6 +1617,17 @@ Object positions are on the room card.
   desktop was checked only by the agent's scripted harness. No novice playtest
   ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
 - D26: no lever, support or one-shot object on the route; a retry rebuilds the wolf calm at its start.
+
+## forest-2 gate room (#852, D206)
+
+`forest-gate`, x 6816-7616 (800 px), floor top y 304, side walls at x 6816-6832 and x 7600-7616 (down to the floor). It is appended at the map's end (forest-2 grew from 426 to 476 tiles) and listed after `forest-ridge` in `Rooms`, so it is played between the ridge and the canopy (room 8 of 10; the canopy stays the room before the boss). The `Deadline` is unchanged: the room has no pit. Card and object positions: [ROOM_CARDS.md](ROOM_CARDS.md#forest-gate).
+
+- **The way out is not there.** The `RoomExit` (x 7584, y 256, 16x48, against the right wall) carries `dormant` = true, so the room starts with a bare wall. The `Trigger` "Portal lever" (x 7456, 128 px before the exit) has `target` = the exit's object id. Pulling it plays `portal_open` and grows the portal from a point at the centre of its oval over 1 s; the exit is live only when it has grown.
+- **The route:** jump the thorn root (x 6960), beat the RedMob (x 7152), stand short of the leg-hold (x 7312) until it snaps and walk over it, pull the lever, walk to the portal. The 128 px between the lever and the exit are empty: nothing lethal comes after the pull.
+- **The hint:** one zone message over the right 256 px (`Hints` layer, `HINT_PORTAL_LEVER`).
+- Foreground: `tools/parallax_game.py` (`forest-gate` entries): a low reed piece rises clear of the leg-hold (rule B) and a fern fills the middle stretch (D153).
+- Measured (`RoomReplayTest`, `ForestGateTest`, 2026-12-06, scripted hero): the mastered route 6.48 s over four beats, 7.03 s with the growth waited out, 5.98 s on a collection return; the leg-hold retry is 3.77 s in.
+- D26: the lever is one way and cannot be spoiled; a retry shuts the portal and the lever stands unpulled again.
 
 ## forest-1 lever room (#418, D86)
 

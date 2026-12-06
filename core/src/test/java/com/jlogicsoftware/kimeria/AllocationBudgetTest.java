@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.effects.CrownGlintFx;
 import com.jlogicsoftware.kimeria.effects.FlightFx;
 import com.jlogicsoftware.kimeria.effects.KimeriaBloodSystem;
+import com.jlogicsoftware.kimeria.effects.PortalFx;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.effects.Torch;
@@ -253,6 +254,11 @@ class AllocationBudgetTest {
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-11-22, #553, D123; 3.2 to 3.5 while each change still created its own {@code RippleEffect}, which {@code RoomRippleFx} now reuses): the ripple of a room change, a leave and an enter every 60 frames, its rings, motes and screen ripple, update and render every frame. */
     static final double ROOM_CHANGE_CEILING = 8;
     private static final int PORTAL_ROOM = 6;
+    /** The lever-gated portal's cycle (#852, D206): dormant, opened, growing for a second, full size, then placed dormant again. Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-06, ThreadMXBean, the same 8 B ceiling as the portal), with a peak of 184 motes (of 256) and 27 lights: the grow rescales the live orbits in place ({@code KimeriaParticleSystem.scaleOrbits}) and spawns at the current size, nothing is built. */
+    static final double GATE_PORTAL_CEILING = 8;
+    private static final int GATE_CYCLE_FRAMES = 240, GATE_OPEN_FRAME = 30;
+    /** The forest-gate room at rest (#852, D206): the dormant exit, the thorn root, the RedMob, the leg-hold and the lever, update and render. Measured 416.0, 416.1 and 416.0 B/frame in 3 isolated runs and 400.0 in the full :core:check (2026-12-06), the same as the forest-1 lever room and the fissure room in the same runs (416.0, 416.0): the harness's own cost, so the gate adds nothing measurable; the ceiling is that of the forest-1 lever room (620). */
+    static final double FOREST_2_GATE_CEILING = 620;
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-05, #854, D205; the same 8 B ceiling as the portal): the decoy portal's red halo (up to 96 dots) and sparks (up to 96), update and render every frame, in the decoy fixture's long room. */
     static final double DECOY_PORTAL_CEILING = 8;
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-06, #854, D205; the same 8 B ceiling): the per-frame door test ({@code Level.atDoor}) in a room with a decoy; the first version looped over the decoys with for-each and measured 53.3 B/frame (an iterator a frame), found by the review of #858. */
@@ -2037,6 +2043,36 @@ class AllocationBudgetTest {
         assertTrue(level.portal().placed() && peak[0] > 0 && peak[1] > 0, "the portal must be live in this scenario");
         assertWithinBudget("forest-1 bramble room with its portal", PORTAL_CEILING, bytes);
     }
+
+    /**
+     * The lever-gated portal (#852, D206) through the real {@code Level}: placed dormant on the forest-gate room's own exit, drawn and updated every frame (it does and
+     * shows nothing while dormant), opened {@value #GATE_OPEN_FRAME} frames in, grown from a point to full size in a second, and placed dormant again every
+     * {@value #GATE_CYCLE_FRAMES} frames so the measured window holds the whole cycle many times: the grow rescales the live orbits in place.
+     */
+    @Test void gatedPortalGrowsThroughTheRealLevel() {
+        Level level = harness.room("forest-2", "forest-gate");
+        PortalFx portal = level.portal();
+        com.badlogic.gdx.math.Rectangle exit = level.roomLayout.rooms.get(7).exit();
+        boolean[] seen = new boolean[3];
+        int[] peak = new int[2];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int phase = i % GATE_CYCLE_FRAMES;
+            if (phase == 0) portal.placeDormant(exit.x, exit.y, exit.width, exit.height);
+            if (phase == GATE_OPEN_FRAME) portal.open();
+            portal.update(STEP);
+            portal.render(batch);
+            seen[0] |= portal.dormant(); seen[1] |= portal.growing(); seen[2] |= portal.grown();
+            peak[0] = Math.max(peak[0], portal.motes().count());
+            peak[1] = Math.max(peak[1], portal.light().count());
+        });
+        assertTrue(seen[0] && seen[1] && seen[2], "the cycle must show the dormant, growing and grown portal");
+        assertTrue(peak[0] > 0 && peak[1] > 0);
+        System.out.println("GATE PORTAL peak motes " + peak[0] + " light " + peak[1]);
+        assertWithinBudget("forest-gate portal, dormant, growing and grown", GATE_PORTAL_CEILING, bytes);
+    }
+
+    /** The forest-gate room (#852, D206) at rest, the exit dormant: the whole-room convention of the other forest-2 rooms. */
+    @Test void forest2GateRoom() { assertWithinBudget("forest-2 gate room", FOREST_2_GATE_CEILING, room("forest-2", 7)); }
 
     /** The decoy portal (D205, #854): its halo and sparks spawn, update and draw every frame, placed on the fixture map's own decoy by the real {@code Level}; the real exit's portal beside it is violet and has none. */
     @Test void decoyPortalHaloThroughTheRealLevel() {

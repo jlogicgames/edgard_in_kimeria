@@ -588,6 +588,11 @@ class RoomCardsTest {
                         placed.get(layout.owner(o)).add(placed(key, o, "FallingPlatform".equals(o.type) && floorUnder(map, layout, o)));
                     }
                 }
+                for (TiledObject o : map.layer("Rooms")) // a gated exit (#852): the way out is not drawn until a lever opens it
+                    if ("RoomExit".equals(o.type) && o.propBool("dormant", false)) {
+                        keys.get(layout.owner(o)).add("RoomExit:dormant");
+                        placed.get(layout.owner(o)).add(placed("RoomExit:dormant", o));
+                    }
                 for (int i = 0; i < layout.rooms.size(); i++) {
                     RoomLayout.Decoy decoy = layout.decoyTo(i);
                     rooms.add(new Room(unmarked ? level : layout.rooms.get(i).id(), keys.get(i), placed.get(i), decoy == null ? "" : layout.rooms.get(decoy.longRoom()).id()));
@@ -603,7 +608,7 @@ class RoomCardsTest {
 
     @Test void everyShippedRoomHasACardThatGivesTheEnforcedNovelty() throws IOException {
         List<Room> rooms = shippedRooms();
-        assertEquals(27, rooms.size(), "forest-0 has six rooms, forest-1 twelve, forest-2 nine: update this count with a new card");
+        assertEquals(28, rooms.size(), "forest-0 has six rooms, forest-1 twelve, forest-2 ten: update this count with a new card");
         List<String> problems = problems(shippedCards(), rooms);
         assertTrue(problems.isEmpty(), "docs/ROOM_CARDS.md is out of step with the maps (D72):\n  " + String.join("\n  ", problems));
     }
