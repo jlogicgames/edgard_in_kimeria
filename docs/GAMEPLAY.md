@@ -146,7 +146,7 @@ special starts until all three are gone.
 Victory plays the boss death and an automatic hero exit, then the healer dialogue,
 before completing/saving the level.
 The boss HUD uses twelve replaceable PNG segments, blood particles/impact sounds, and a short
-refill cue during the existing retry animation. A potion icon marks the active 10x effect.
+refill cue during the existing retry animation. A potion icon marks the active 5x effect.
 See [Boss combat](BOSS.md) for art, balance and validation details.
 The healer is Edgard's recurring guide and opening narrator: he tells of the kingdom's
 fall into darkness caused by the evil witch L'Kardina, and guides progression through
@@ -190,7 +190,7 @@ secured artifacts survive later deaths and level transitions. Restart Level rest
 entry inventory. A new/continued run or exit to the main menu clears it.
 No artifact data is written to preferences or saves.
 
-Artifacts alone give no boss bonus. The optional healer elixir (#84) grants **10x physical
+Artifacts alone give no boss bonus. The optional healer elixir (#84) grants **5x physical
 sword damage against the forest boss**; a magical fireball always removes 2 energy, with
 or without the elixir. The boss starts with 12 energy and six landed fireballs defeat it.
 The healer requires Bat, Mushroom and **all six unique coins authored in this forest**;

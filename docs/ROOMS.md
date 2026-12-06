@@ -1151,7 +1151,7 @@ playtests.
 | `forest-entry` (forest-2) | nothing | 6.38 s, the card's required route (same) | all coins 10.33 s (10.52) |
 | `forest-glade` | nothing | 8.47 s (8.65) | assist 8.23 s (8.42); second-root death 8.03 s (8.22); slowest start 13.55 s |
 | `forest-ridge` | nothing | 8.52 s (8.70) | assist 8.28 s (8.47); deaths: tuft 7.35, second root 8.07 s (7.47, 8.18); slowest start 12.57 s (12.76) |
-| `forest-boss` | nothing | 29.20 s on the sword (27.12) | elixir 3.65 s (3.37); six fireballs 10.90 s (same) |
+| `forest-boss` | nothing | 29.20 s on the sword (27.12) | elixir 6.77 s (3.65 before #874's x5; 3.37); six fireballs 10.90 s (same) |
 
 ## forest-1 re-tuned for the 14x28 hero (#705, D166, 2026-11-28)
 

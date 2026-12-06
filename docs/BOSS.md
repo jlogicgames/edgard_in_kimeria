@@ -49,7 +49,7 @@ row 3 and ordinary recovery returns to row 2. The two attack sequences never sha
 | --- | --- |
 | Initial/max energy | 12, with or without elixir |
 | Normal sword damage / hits required | 1 / 12 distinct swings |
-| Consumed elixir sword damage / hits required | 10 / 2 distinct swings |
+| Consumed elixir sword damage / hits required | 5 / 3 distinct swings (5, 5, then the last 2; #874) |
 | Fireball damage with or without elixir / hits required | 2 / 6 landed fireballs |
 | Pursuit speed | 65 px/s; the player runs at 129 px/s (D166) |
 | Size (D174) | 96 × 96 frames; the figure 45 × 77 px with its antlers; the body 24 × 46 |
@@ -76,7 +76,7 @@ working hypothesis in D19. Evaluate boss timing separately; this revision does n
 change the boss's balance values or claim a new fight measurement.
 The author has played the full route by hand and accepted it for the test version
 (2026-10-20), but no fight time was recorded, so the earlier target acceptance rests
-on that judgment, not on a measurement. The 10x rule multiplies damage, not fight duration.
+on that judgment, not on a measurement. The 5x rule multiplies damage, not fight duration.
 
 Boxes below are in the right-facing 96 × 96 sprite, mirrored around the body centre (D174):
 
@@ -128,7 +128,7 @@ posthumous sword hit or fireball hit. Hits during the orange retaliation sequenc
 rejected before damage, feedback, shake or death handling; a contacting fireball is still
 consumed and still bursts, with the light burst and ring of a wall or monster hit (not the heavy one, #397), but gives no
 landed-hit feedback (no impact sound, no slot glow, no blood), and a sword swing cannot become a delayed hit after protection ends. When
-vulnerable, sword hits use 1x/10x damage and fireballs use 2. A lethal hit cancels the
+vulnerable, sword hits use 1x/5x damage and fireballs use 2. A lethal hit cancels the
 attack and its completion shake. An empowered sword hit still
 creates its own brief impact shake, including on the lethal hit. There is no recursive counter queue.
 
@@ -208,7 +208,7 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 
 ### Unchanged
 
-Energy 12, the elixir path (2 swings), the fireball damage (2 energy), the stomp bounce (D4; three in a row, then the head-stomp blast, D204), the harmless solid body, the
+Energy 12, the elixir path (3 swings since #874, 2 before), the fireball damage (2 energy), the stomp bounce (D4; three in a row, then the head-stomp blast, D204), the harmless solid body, the
 orange counter, the death reset and the victory walk.
 
 ### Code, tests and measured times
@@ -219,7 +219,7 @@ root's sheets through `EmberFissure.Column`. Allocation: 0.0 B/frame in 3 runs
 (`AllocationBudgetTest.bossSpecialsThroughTheRealLevel`). Tests: `BossSpecialsTest`, `BossFxTest`, `BossFightRouteTest` (the head-stomp blast has its own, `BossStompBlastTest`, in its own section below).
 
 Since D174 (the treant, its reach and the lift) the same scripted hero wins in **30.48 s** on the sword alone and meets the
-lift on the way; the elixir (3.65 s) and the fireballs (10.55 s) are unchanged. Before D174: **26.87 s** on the
+lift on the way; the fireballs (10.55 s) are unchanged and the elixir fight, 3.65 s then, is **6.77 s** since #874 (the x5 elixir needs three sword hits, not two; `BossFightRouteTest.ELIXIR_SECONDS`, tolerance still 0.1 s). Before D174: **26.87 s** on the
 sword alone, **3.65 s** with the elixir (29.20 and 3.65 s before D172's shorter special warnings; 27.12 and 3.37 s before
 D169, whose blade is out 0.2 s after the press: he now presses while the boss is still on its way and steps back from a
 sweep) and **10.55 s** with six fireballs (ammunition
@@ -526,7 +526,7 @@ The hero has met the beetle in `forest-roost`: the answer is the same, get clear
 | When (D7) | every **third** ready special is the summon, wherever the hero stands; the two before it are chosen by place as today. No chance. The platform lift is not counted: it runs on its own clock (D174), goes first when both are due, and the summon stays due |
 | Next summon | the special clock stands still while a summoned beetle is alive, so no special and no new summon starts until all three are gone; it then runs its 3 s from zero |
 
-With a special ready every 3 s, the first summon comes after about 10 to 12 s of fighting. The elixir fight (two swings)
+With a special ready every 3 s, the first summon comes after about 10 to 12 s of fighting. The elixir fight (three swings, 6.77 s)
 normally ends before it.
 
 ### Wind-up
@@ -688,7 +688,7 @@ The automated and limited browser checks above retain their recorded scope.
 
 The active boss room shows a fixed HUD bar with twelve image segments, including while the
 boss sits on the throne and during the protected victory walk. It disappears with the room
-or level. The label is localized in all five supported languages; a green potion and `x10` indicate the
+or level. The label is localized in all five supported languages; a green potion and `x5` (`x10` before #874) indicate the
 consumed elixir and remain on boss retry. No automatic artifact bonus is implied.
 
 Each accepted sword swing or fireball triggers one 75 ms impact sound and a 250 ms glow/fade over the lost slots.
@@ -726,7 +726,7 @@ The frame and filled/empty slots are independent PNGs in
 in `BossHud`; equivalent-sized art replacements require no code change. The short impact
 and restore WAVs are independently replaceable too.
 
-`BossFeedbackTest` covers refill duration, ten-slot elixir feedback and removal of effects
+`BossFeedbackTest` covers refill duration, elixir feedback (the five slots lost by one elixir hit) and removal of effects
 from the previous attempt. The gameplay integration tests check one sound per accepted swing,
 no new feedback during invulnerable retaliation, full actual energy during the display refill,
 no repeated cue and the unchanged arrival duration.

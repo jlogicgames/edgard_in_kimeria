@@ -59,7 +59,7 @@ The feedback arrived in Russian; it is translated here (AGENTS.md: docs are Engl
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| F7 | Reduce the elixir's strength: with it the boss dies almost from one hit. Now it is x10; it could be x5. | `ArtifactInventory.bossWeaponDamageMultiplier` returns 10 while the elixir is drunk; the boss has 12 energy, so two hits kill it (the mastered fight is 3.65 s, [BOSS.md](BOSS.md)). Fireballs always take 2 and are not changed by the elixir. With 5, a full-energy boss takes three hits. | Decided (author, 2026-12-06): the multiplier is 5; the price of the bargain and the fireballs are unchanged. The tests are re-measured and recorded. | [#874](https://github.com/jlogicgames/edgard_in_kimeria/issues/874) |
+| F7 | Reduce the elixir's strength: with it the boss dies almost from one hit. Now it is x10; it could be x5. | `ArtifactInventory.bossWeaponDamageMultiplier` returns 10 while the elixir is drunk; the boss has 12 energy, so two hits kill it (the mastered fight is 3.65 s, [BOSS.md](BOSS.md)). Fireballs always take 2 and are not changed by the elixir. With 5, a full-energy boss takes three hits. | Decided (author, 2026-12-06): the multiplier is 5; the price of the bargain and the fireballs are unchanged. The tests are re-measured and recorded. Landed in PR 883 (2026-12-06): multiplier 5, HUD `x5`, three hits, the mastered elixir fight 6.77 s (was 3.65 s); the running-game check (does it still feel like a payoff) is open. | [#874](https://github.com/jlogicgames/edgard_in_kimeria/issues/874) |
 
 ## Patterns
 
