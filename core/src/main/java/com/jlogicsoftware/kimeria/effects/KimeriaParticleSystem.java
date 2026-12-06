@@ -182,6 +182,18 @@ public final class KimeriaParticleSystem {
         placeOrbit(i, 0f);
     }
 
+    /**
+     * Multiplies the radii of every {@link #KIND_ORBIT} by {@code factor}, and with {@code withSizes} their sides too: the oval of a portal that grows
+     * from a point (#852) takes the whole stream with it. The positions follow at the next {@link #update}. Index loop, no allocation.
+     */
+    public void scaleOrbits(float factor, boolean withSizes) {
+        for (int i = 0; i < count; i++) {
+            if (kind[i] != KIND_ORBIT) continue;
+            toX[i] *= factor; toY[i] *= factor;
+            if (withSizes) size[i] *= factor;
+        }
+    }
+
     /** Moves the particle just spawned {@code seconds} into its life (less than its life), so an effect that starts mid-stream shows its first frame already running. */
     public void ageLast(float seconds) {
         int i = count - 1;

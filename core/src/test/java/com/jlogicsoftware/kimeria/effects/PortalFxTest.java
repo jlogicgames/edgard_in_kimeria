@@ -126,4 +126,78 @@ class PortalFxTest {
         assertFalse(b.decoy());
         assertEquals(0, b.halo().count() + b.sparks().count(), "a portal placed over a decoy drops its halo");
     }
+
+    /** #852 (D206): a dormant portal has its place and does nothing: no light, no sparks, no render, until it is opened. */
+    @Test void aDormantPortalIsPlacedButSpawnsAndDrawsNothing() {
+        PortalFx p = new PortalFx();
+        p.placeDormant(500, 300, 32, 48);
+        assertTrue(p.placed() && p.dormant() && !p.growing() && !p.grown());
+        assertEquals(516f, p.centreX()); assertEquals(324f, p.centreY());
+        for (int i = 0; i < 300; i++) p.update(STEP);
+        assertEquals(0, p.motes().count() + p.light().count() + p.halo().count() + p.sparks().count());
+        p.open();
+        assertTrue(p.growing() && !p.dormant(), "open() ends the dormancy");
+    }
+
+    /** #852 (D206): the grow takes GROW_SECONDS from GROW_FROM to the full size, only ever up, at every frame rate. */
+    @Test void anOpenedPortalGrowsFromAPointToFullSizeInASecond() {
+        for (float dt : new float[]{1f / 30, 1f / 60, 1f / 144}) {
+            PortalFx p = new PortalFx();
+            p.placeDormant(500, 300, 32, 48);
+            p.open();
+            assertEquals(PortalFx.GROW_FROM, p.scale(), 1e-6f);
+            float last = p.scale(), t = 0;
+            while (t + dt < PortalFx.GROW_SECONDS - 1e-3f) {
+                p.update(dt); t += dt;
+                assertTrue(p.scale() >= last, "the oval only grows");
+                assertTrue(p.growing() && !p.grown(), "still growing at " + t + " s");
+                last = p.scale();
+            }
+            assertTrue(p.scale() < 1f);
+            for (int i = 0; i < 4; i++) p.update(dt);
+            assertTrue(p.grown() && !p.growing() && p.scale() == 1f, "full size a second after the pull at dt " + dt);
+        }
+    }
+
+    /** #852 (D206): the live streams follow the growing oval and stay under their headroom; at full size they are the plain portal's. */
+    @Test void theGrowingStreamsStayInsideTheScaledOvalAndPoolsNeverFill() {
+        PortalFx p = new PortalFx();
+        p.placeDormant(500, 300, 32, 48);
+        p.open();
+        int motes = 0, light = 0;
+        for (int i = 0; i < 60 * 4; i++) {
+            p.update(STEP);
+            motes = Math.max(motes, p.motes().count()); light = Math.max(light, p.light().count());
+            float s = p.scale();
+            for (int m = 0; m < p.motes().count(); m++) {
+                float u = (p.motes().x(m) - 516) / (p.radiusX() * 2.2f * Math.max(s, .5f)), v = (p.motes().y(m) - 324) / (p.radiusY() * 2.2f * Math.max(s, .5f));
+                if (s < .5f) continue; // the first half second the particles are tiny and near the centre: only the pools are checked
+                assertTrue(u * u + v * v <= 1.001f, "a mote is within 2.2 scaled ovals at scale " + s);
+            }
+        }
+        assertTrue(motes <= PortalFx.MOTE_CAPACITY * HEADROOM && light <= PortalFx.LIGHT_CAPACITY * HEADROOM, "motes " + motes + " light " + light);
+        assertTrue(motes > 0 && light > 0);
+    }
+
+    @Test void theGrowRunsTheSameEveryTimeAndClearAndReplaceResetIt() {
+        PortalFx a = new PortalFx(), b = new PortalFx();
+        a.placeDormant(0, 0, 32, 48); b.placeDormant(0, 0, 32, 48);
+        a.open(); b.open();
+        for (int i = 0; i < 40; i++) { a.update(STEP); b.update(STEP); }
+        assertEquals(a.scale(), b.scale(), 0f);
+        assertEquals(a.motes().count(), b.motes().count());
+        for (int i = 0; i < a.motes().count(); i++) assertEquals(a.motes().x(i), b.motes().x(i), 0f);
+        a.clear();
+        assertFalse(a.placed() || a.dormant() || a.growing());
+        assertEquals(1f, a.scale(), 0f);
+        a.open();
+        assertFalse(a.growing() || a.dormant(), "open() on a cleared portal does nothing");
+        b.placeDormant(0, 0, 32, 48);
+        assertTrue(b.dormant() && b.scale() == PortalFx.GROW_FROM, "placed dormant again after growing: shut");
+        assertEquals(0, b.motes().count() + b.light().count());
+        b.place(0, 0, 32, 48);
+        assertTrue(b.grown() && !b.dormant() && b.scale() == 1f, "a plain portal is full size from its first frame");
+        b.open();
+        assertTrue(b.grown(), "open() on a plain portal does nothing");
+    }
 }

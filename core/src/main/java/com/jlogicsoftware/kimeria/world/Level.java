@@ -191,6 +191,15 @@ public class Level implements WorldObject {
     private final PickupSparksFx pickupSparks = new PickupSparksFx(TimeUtils.nanoTime() ^ PICKUP_SPARKS_SEED_MIX);
     /** The portal on the current room's exit (#552) and the ripple of a room change (#553): cosmetic, owned here like the other effects. */
     private final PortalFx portal = new PortalFx();
+    /**
+     * The lever-gated exit of the current room (#852, D206): the Tiled id of its {@code RoomExit} while it is dormant (-1 for a plain exit), and the seconds since
+     * the pull (-1 before it). The exit is live once the portal has grown ({@link PortalFx#GROW_SECONDS}); the clock is this level's own and nothing reads the
+     * cosmetic portal for it (D123). Both start over in {@link #placePortal}, so a death, a restart and a collection return close the portal again.
+     */
+    private int gatedExitId = -1;
+    private String gatedExitKey = "";
+    private float exitOpenClock = -1;
+    private static final String PORTAL_OPEN_SOUND = "portal_open";
     private final RoomRippleFx roomRipple = new RoomRippleFx();
     /** The decoy portal of the current room (D205, #854), violet with its red halo: cosmetic, drawn at rest from the room's first frame, behind every object like {@link #portal}. */
     private final PortalFx decoyPortal = new PortalFx();
@@ -666,8 +675,25 @@ public class Level implements WorldObject {
     }
     public boolean atRoomExit() {
         Rectangle exit = roomLayout.rooms.get(currentRoom).exit();
-        return !victory && exit != null && player.canLeaveRoom() && exit.overlaps(player.hitboxBoundsInto(exitBodyScratch));
+        return !victory && exit != null && exitLive() && player.canLeaveRoom() && exit.overlaps(player.hitboxBoundsInto(exitBodyScratch));
     }
+    /** True when the current room's exit is live: a plain exit always, a lever-gated one once its portal has grown to full size (#852, D206). */
+    public boolean exitLive() { return gatedExitId < 0 || exitOpenClock >= PortalFx.GROW_SECONDS; }
+
+    /** True when the current room's exit is lever-gated and the lever has not been pulled (#852, D206): no portal, no exit. */
+    public boolean exitDormant() { return gatedExitId >= 0 && exitOpenClock < 0; }
+
+    /** True when the current room's exit is lever-gated (#852, D206), pulled or not. */
+    public boolean exitGated() { return gatedExitId >= 0; }
+
+    /** The lever is pulled (#852, D206): the dormant portal starts to grow and the exit goes live when it is done. Pulling it again does nothing: the way out can never be shut. */
+    private void openGatedExit() {
+        if (gatedExitId < 0 || exitOpenClock >= 0) return;
+        exitOpenClock = 0;
+        portal.open();
+        if (game.playSounds()) game.playSound(PORTAL_OPEN_SOUND);
+    }
+
     /** True when the hero stands in the decoy portal of this room (D205): his body box in its rectangle, the same test as {@link #atRoomExit}. */
     public boolean atDecoy() {
         RoomLayout.Decoy decoy = roomLayout.decoyIn(currentRoom);
@@ -876,6 +902,7 @@ public class Level implements WorldObject {
         RoomLayout.Decoy decoy = roomLayout.decoyIn(currentRoom);
         if (decoy != null) decoyPortal.placeDecoy(decoy.rect().x, decoy.rect().y, decoy.rect().width, decoy.rect().height); else decoyPortal.clear();
         Rectangle exit = roomLayout.rooms.get(currentRoom).exit();
+        if (exit != null && gatedExitId >= 0) { portal.placeDormant(exit.x, exit.y, exit.width, exit.height); return; } // #852: nothing drawn until the lever is pulled
         if (exit != null) { portal.place(exit.x, exit.y, exit.width, exit.height); return; }
         portal.clear();
         // The last room of a level without a boss ends it on its Checkpoint: the amber portal marks it (#605). A boss level shows it when the boss is dead.
@@ -1060,6 +1087,7 @@ public class Level implements WorldObject {
         }
         if (deadlines.isEmpty()) throw new IllegalArgumentException("Level needs a Deadline SpawnPoint");
         validateLadderClearance(); // D126: every room, at load.
+        validateGatedExits(); // #852, D206: every room, at load.
         loadHintZones();
         for (TiledObject o : map.layer("Collisions")) roomLayout.owner(o);
         for (TiledObject o : map.layer("SpawnPoints")) {
@@ -1267,7 +1295,27 @@ public class Level implements WorldObject {
         return false;
     }
 
+    /** A dormant exit has exactly one lever, or the room could never be left: fails the load otherwise (#852, D206). Mirrors {@code check_gated_exits} in {@code tools/check_tiled_links.py}. */
+    private void validateGatedExits() {
+        for (RoomLayout.Room room : roomLayout.rooms) {
+            if (!room.dormantExit()) continue;
+            int levers = 0;
+            for (TiledObject o : map.layer("SpawnPoints"))
+                if ("Trigger".equals(o.type) && String.valueOf(room.exitId()).equals(o.prop("target", "").trim())) levers++;
+            if (levers != 1) throw new IllegalArgumentException("The dormant exit of room " + room.id() + " needs exactly one Trigger whose target is it, found " + levers);
+        }
+    }
+
+    /** The room's exit is lever-gated or plain, and shut: every entry of a room starts here, so a death, a restart and a collection return close it again (#852, D206). Before the levers spawn. */
+    private void resetGatedExit() {
+        RoomLayout.Room room = roomLayout.rooms.get(currentRoom);
+        gatedExitId = room.exit() != null && room.dormantExit() ? room.exitId() : -1;
+        gatedExitKey = gatedExitId < 0 ? "" : "#" + gatedExitId;
+        exitOpenClock = -1;
+    }
+
     private void spawnObjects() {
+        resetGatedExit();
         for (TiledObject o : map.layer("SpawnPoints")) {
             if ("Deadline".equals(o.type)) continue;
             if (roomLayout.owner(o) != currentRoom) continue;
@@ -2004,6 +2052,13 @@ public class Level implements WorldObject {
                     + " has type '" + candidate.type + "', expected Actionable, Escalator or Ladder");
             return candidate;
         }
+        for (TiledObject candidate : map.layer("Rooms")) { // #852, D206: the lever of a dormant exit
+            if (candidate.id != targetId) continue;
+            if (!"RoomExit".equals(candidate.type) || !candidate.propBool("dormant", false))
+                throw new IllegalArgumentException("Trigger " + describe(trigger) + ": target " + describe(candidate)
+                    + " is in the Rooms layer; only a RoomExit with dormant = true may be a lever's target");
+            return candidate;
+        }
         for (TiledObject candidate : map.layer("Collisions")) {
             if (candidate.id == targetId)
                 throw new IllegalArgumentException("Trigger " + describe(trigger) + ": target " + describe(candidate)
@@ -2027,6 +2082,7 @@ public class Level implements WorldObject {
         for (TiledObject o : map.layer("SpawnPoints")) {
             if (!"Trigger".equals(o.type) || roomLayout.owner(o) != currentRoom) continue;
             Trigger trigger = triggers.stream().filter(t -> t.id == o.id).findFirst().orElseThrow();
+            if (!gatedExitKey.isEmpty() && trigger.targetId.equals(gatedExitKey)) { objects.add(new Lever(assets, trigger, () -> exitOpenClock >= 0)); continue; } // #852: down once pulled
             List<Actionable> linked = new ArrayList<>();
             for (WorldObject object : objects)
                 if (object instanceof Actionable actionable && trigger.targetId.equals(actionable.getTargetId()))
@@ -2247,6 +2303,7 @@ public class Level implements WorldObject {
     }
 
     public void activateTrigger(Trigger trigger) {
+        if (gatedExitId >= 0 && trigger.targetId.equals(gatedExitKey)) { openGatedExit(); return; } // #852: the lever of a dormant exit drives no mechanism
         Array<Actionable> activated = activatedScratch;
         activated.clear();
         for (int i = 0; i < objects.size(); i++) {
@@ -2428,6 +2485,7 @@ public class Level implements WorldObject {
         fireballFx.update(dt);
         pickupSparks.update(dt);
         portal.update(dt);
+        if (exitOpenClock >= 0 && exitOpenClock < PortalFx.GROW_SECONDS) exitOpenClock += dt;
         decoyPortal.update(dt);
         roomRipple.update(dt);
         bossFx.update(dt);

@@ -111,6 +111,7 @@ FOREST_2 = {
     'forest-roost': (('near-fern', -88, 0), ('near-sprig', 694, 0), ('roots-curtain', -115, -16)),
     'forest-hollow': (('near-fern', -88, 0), ('near-fern', 692, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113)
     'forest-ridge': (('near-fern', -88, 0), ('near-sprig', 822, 0), ('vine-curtain', 76, 0)),
+    'forest-gate': (('near-fern', -88, 0), ('near-sprig', 702, 0), ('vine-curtain', 76, 0)),   # #852: the lever-gated exit; nothing falls, so a vine curtain is allowed
     'forest-canopy': (('near-fern', -88, 0), ('near-sprig', 1410, 0), ('rise-fern', 1378, 112)),
     'forest-copse': (('near-fern', -88, 0), ('near-sprig', 1878, 0)),
     'forest-copse-den': (('near-fern', -88, 0), ('near-fern', 596, 0)),   # thrown stones: no canopy (D113)
@@ -194,6 +195,7 @@ NEAR = {
     'forest-hollow': (('edge-giant-left', -200, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
                       ('edge-giant-low-c', 376, 288), ('edge-giant-low-d', 812, 272)),
     'forest-ridge': (('edge-giant-left', -144, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
+    'forest-gate': (('edge-giant-left', -144, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
     'forest-canopy': (('edge-giant-left', -205, 48), ('edge-giant-right', 1709, 176), ('edge-giant-low-a', -80, 280),
                       ('edge-giant-low-b', 204, 304), ('edge-giant-low-c', 488, 288), ('edge-giant-low-d', 772, 304),
                       ('edge-giant-low-a', 1197, 304), ('edge-giant-low-b', 1481, 304), ('edge-giant-low-a', 64, 304),
@@ -254,6 +256,7 @@ MORE_BOTTOM = {
     'forest-roost': (('clump-mixed', -96, 304), ('clump-fern', -24, 296), ('tuft', 383, 296), ('clump-mixed', 621, 304)),
     'forest-hollow': (('clump-mixed', -96, 304), ('clump-mixed', 443, 304), ('clump-fern', 764, 296)),
     'forest-ridge': (('clump-mixed', -96, 304), ('clump-fern', 160, 304), ('clump-mixed', 621, 304)),
+    'forest-gate': (('clump-mixed', -96, 304), ('clump-fern', 160, 304), ('clump-mixed', 621, 304)),
     'forest-canopy': (('rise-reeds', 1206, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('clump-fern', 229, 304),
                       ('clump-fern', 450, 304), ('tuft', 599, 296), ('clump-fern', 694, 296), ('clump-leaves', 843, 304),
                       ('tuft', 1116, 296), ('clump-grass', 1203, 294), ('clump-mixed', 1325, 304)),
@@ -280,6 +283,7 @@ MIDDLE = {
     'forest-roost': (('near-fern', 336, 0), ('rise-fern', -244, 112), ('rise-fern', 694, 112)),
     'forest-hollow': (('near-sprig', 464, 0), ('rise-reeds', 516, 130)),
     'forest-ridge': (('near-sprig', 464, 0), ('rise-fern', -231, 112), ('rise-fern', 898, 112)),   # no stem over the wolf's mounds
+    'forest-gate': (('near-sprig', 464, 0), ('rise-reeds', -42, 130), ('rise-fern', 796, 112)),
     'forest-canopy': (('near-sprig', 360, 0), ('near-fern', 768, 0), ('rise-reeds', -75, 130), ('near-sprig', 1120, 0)),   # a fern by the swaying hanging vines
     'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-reeds', 812, 130), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2283, 0), ('rise-reeds', 1222, 130)),
 }

@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.effects.PortalFx;
 import com.jlogicsoftware.kimeria.effects.RoomRippleFx;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
@@ -23,7 +24,7 @@ class PortalPerExitTest {
     @AfterEach void tearDown() { Shaders.dispose(); SoftDot.dispose(); harness.restoreGlobals(); }
 
     @Test void everyRoomExitOfEveryShippedMapHasAPortalOnIt() {
-        int exits = 0;
+        int exits = 0, gated = 0;
         for (String map : MAPS) {
             Level level = harness.roomOf(map, 0);
             do {
@@ -31,6 +32,16 @@ class PortalPerExitTest {
                 assertEquals(hasExit, level.portal().placed() && !level.portal().levelEnd(), map + " room " + level.currentRoomName() + ": a violet portal exactly where there is an exit");
                 if (hasExit) {
                     exits++;
+                    if (level.exitGated()) { // #852, D206: a lever-gated exit has its place but shows and does nothing until the lever is pulled
+                        gated++;
+                        assertTrue(level.portal().dormant() && level.exitDormant(), map + " " + level.currentRoomName() + ": a gated exit starts dormant");
+                        var heroAtGate = level.player;
+                        heroAtGate.position.set(level.portal().centreX() - heroAtGate.size.x / 2, level.portal().centreY() - heroAtGate.size.y / 2);
+                        assertFalse(level.atRoomExit(), map + " " + level.currentRoomName() + ": a dormant exit does nothing");
+                        level.activateTrigger(level.triggers.get(0));
+                        for (int i = 0; i < Math.round(PortalFx.GROW_SECONDS / STEP) + 2; i++) level.update(STEP);
+                        assertTrue(level.portal().grown() && !level.portal().dormant(), map + " " + level.currentRoomName() + ": the pull opened the portal");
+                    }
                     // The hero standing on the portal's centre is at the exit: the portal is on the RoomExit trigger.
                     var body = level.player;
                     float hx = body.size.x / 2, hy = body.size.y / 2;
@@ -41,7 +52,8 @@ class PortalPerExitTest {
             } while (level.hasNextRoom());
             assertTrue(!level.portal().placed() || level.portal().levelEnd(), map + ": the last room has no room-exit portal");
         }
-        assertEquals(5 + 11 + 9, exits, "25 exits in the shipped maps (6 + 12 + 10 rooms, the side room's portal is not on the linear walk); a new room must bring its portal");
+        assertEquals(5 + 11 + 10, exits, "26 exits in the shipped maps (6 + 12 + 11 rooms, the side room's portal is not on the linear walk); a new room must bring its portal");
+        assertEquals(1, gated, "one lever-gated exit, in forest-gate (#852)");
     }
 
     /** #605: the last room of a level without a boss shows the amber level-end portal on its Checkpoint; the room portals stay violet. */

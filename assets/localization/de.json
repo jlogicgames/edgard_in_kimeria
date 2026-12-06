@@ -105,6 +105,7 @@
   "HINT_LEVER_TORCH": "Nutze den Hebel, um die Plattform zu starten oder anzuhalten",
   "HINT_LEVER_EXIT": "Plattform fährt oder steht, der Weg ist frei. Geh zum Ausgang",
   "HINT_LEVER_BOTH": "Nutze den Hebel, um die Leiter und die Plattform zu bewegen",
+  "HINT_PORTAL_LEVER": "Nutze den Hebel, um das Portal zu öffnen",
   "HINT_LADDER_LEVER": "Nutze den Hebel, um die Leiter zu senken oder zu heben",
   "HINT_LADDER_CLIMB": "Klettere die Leiter hoch, wenn sie unten ist",
   "HINT_LADDER_EXIT": "Geh zum Ausgang vor dir",

@@ -37,7 +37,7 @@ class HoneyFungusTest {
     /** The nearest other hazards in forest-canopy, from the map: the RedMob at 1488 patrols to 1488 + 16 + 48; the vine at 1912 (Bat 65 left the room under #500, D105). */
     private static final float BRANCH_ZONE_RIGHT = 2032, CANOPY_MOB_PATROL_RIGHT = 1552, CANOPY_VINE_X = 1912;
     private static final float CANOPY_START_RIGHT = 1641, CANOPY_PASSED_LEFT = 1721, NO_JUMP_GAP = -1000;
-    private static final int CANOPY_ROOM = 8; // after entry, walls, fissure, glade, roost, hollow, ridge and copse (#366, #331, #330, #645, #525, #855)
+    private static final int CANOPY_ROOM = 9; // after entry, walls, fissure, glade, roost, hollow, ridge, copse and gate (#366, #331, #330, #645, #525, #855, #852)
     private static final float CANOPY_ENTRANCE_X = 1360;
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -397,7 +397,8 @@ class HoneyFungusTest {
         assertEquals(0, count(room("forest-2", 5), FungusTrap.class), "forest-hollow neither (#645)");
         assertEquals(0, count(room("forest-2", 6), FungusTrap.class), "forest-ridge neither (#525)");
         assertEquals(0, count(room("forest-2", 7), FungusTrap.class), "forest-copse neither (#855)");
-        assertEquals(0, count(room("forest-2", 9), FungusTrap.class));
+        assertEquals(0, count(room("forest-2", 8), FungusTrap.class), "forest-gate neither (#852)");
+        assertEquals(0, count(room("forest-2", 10), FungusTrap.class));
         assertEquals(1, count(room("forest-2", CANOPY_ROOM), FungusTrap.class));
     }
 

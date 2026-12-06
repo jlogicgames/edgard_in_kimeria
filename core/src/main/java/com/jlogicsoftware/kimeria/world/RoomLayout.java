@@ -19,8 +19,13 @@ import java.util.Set;
  * on return and on Continue, both named after the side room.
  */
 public final class RoomLayout {
-    /** {@code leaves}: how many leaves drift down in the room (the {@code leaves} property of its {@code Room} marker, 0 = none, #473). */
-    public record Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves, String tale, boolean side) {
+    /**
+     * {@code leaves}: how many leaves drift down in the room (the {@code leaves} property of its {@code Room} marker, 0 = none, #473).
+     * {@code exitId} is the id of the {@code RoomExit} marker (-1 with no exit); {@code dormantExit} is its {@code dormant} property (#852, D206): the
+     * exit is hidden and dead until a {@code Trigger} whose {@code target} is that marker is pulled.
+     */
+    public record Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves, String tale, boolean side, int exitId, boolean dormantExit) {
+        public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves, String tale, boolean side) { this(id, bounds, entrance, exit, leaves, tale, side, -1, false); }
         public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves, String tale) { this(id, bounds, entrance, exit, leaves, tale, false); }
         public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves) { this(id, bounds, entrance, exit, leaves, "", false); }
         public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit) { this(id, bounds, entrance, exit, 0, "", false); }
@@ -65,7 +70,7 @@ public final class RoomLayout {
                 && (exit.width <= 0 || exit.height <= 0 || !bounds.contains(rect(exit)))))
                 throw new IllegalArgumentException("Entrance/exit outside room: " + marker.name);
             result.add(new Room(marker.name, bounds, new Vector2(start.x, start.y), exit == null ? null : rect(exit),
-                Math.max(0, (int) marker.propFloat("leaves", 0)), tale));
+                Math.max(0, (int) marker.propFloat("leaves", 0)), tale, false, exit == null ? -1 : exit.id, exit != null && exit.propBool("dormant", false)));
         }
         if (result.isEmpty()) {
             if (!markers.isEmpty()) throw new IllegalArgumentException("Room markers without rooms");
@@ -93,6 +98,7 @@ public final class RoomLayout {
                 throw new IllegalArgumentException("Overlapping rooms: " + marker.name);
             TiledObject start = matching(markers, "RoomStart", marker.name, true);
             TiledObject exit = matching(markers, "RoomExit", marker.name, true);
+            if (exit.propBool("dormant", false)) throw new IllegalArgumentException("A side room's portal back cannot be dormant: " + marker.name);
             if (!bounds.contains(start.x, start.y) || exit.width <= 0 || exit.height <= 0 || !bounds.contains(rect(exit)))
                 throw new IllegalArgumentException("Entrance/exit outside side room: " + marker.name);
             TiledObject decoy = matching(markers, DECOY_PORTAL, marker.name, true), decoyStart = matching(markers, DECOY_START, marker.name, true);

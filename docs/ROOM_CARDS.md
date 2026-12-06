@@ -140,6 +140,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | lore-page | `Collectable:Page` | walks a short ledge chain to a rolled page that opens a spread of The tale so far | pickup |
 | branch-climb | `Geometry:branch` (skill) | climbs a tree by jumping up through one-way branches (`Collisions:Platform` with `skin=branch`, D80) | skill |
 | decoy-portal | `DecoyPortal` | sees a violet portal ringed in red beside the real exit, and walks on past it, or takes it knowing it leads to a side room that is hard to leave and has a prize; it is a choice, never on the required route, so it adds no beat. Added with [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123); its first shipped room is [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855) | harmless |
+| lever-portal | `RoomExit:dormant` | finds a room whose way out is not there, sees the lever, pulls it and watches the portal grow from the middle of its oval, then walks into it; a death or a restart closes it again. It is a **gate on the lever**, not a danger and not a beat of its own: the pull is the beat of the known `lever`, "with what it drives" (D105). Added with [#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852) | harmless |
 
 Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:flowers` (D202), `Decor:flower-one`, `Decor:flower-tall`, `Decor:flower-two` (D202), `Decor:lookalike`, `Decor:trunk`, `Decor:trunk-knot`, `Decor:snag` (D122), `Decor:crown-droop`, `Decor:crown-broad`, `Decor:crown-round`, `Decor:crown-droop-fine`, `Decor:crown-broad-fine`, `Decor:crown-round-fine` (D162), `HangingVine`, `Torch`
 (decorative), `Checkpoint`, `Player`, `Deadline`, `Collisions:Wall` (solid room walls, never grabbed since D121), `Collisions:Platform`
@@ -679,7 +680,7 @@ x    6240 6272  6336        6424 6440-6464         6588 6604-6628 6624          
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 1 of 10 (x 0-736, 736 px, 1.15 screens) |
+| Level | forest-2, play order 3, room 1 of 11 (x 0-736, 736 px, 1.15 screens) |
 | Role | variation |
 | Purpose | New ground, a new enemy and a new, hidden trap before any climbing: a YellowMob charges, is stopped by a low earth block and is stomped from it; climb the stair over the first pit past a Bat; on the floor after it a leg-hold trap lies under leaves (two tooth tips, sinew wraps and a peg show): stand short of it, let it snap empty and walk over it shut (or jump it); then jump the second pit to the exit, and see the coins. |
 | Introduces | yellowmob, leg-hold |
@@ -718,7 +719,7 @@ own floor.
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 2 of 10 (x 736-1296, 560 px, 0.875 screen; was 544 px, #794) |
+| Level | forest-2, play order 3, room 2 of 11 (x 736-1296, 560 px, 0.875 screen; was 544 px, #794) |
 | Role | variation |
 | Purpose | The two tall walls cannot be climbed: climb the tree in front of them and leap from its top branch across the first wall on to the second, where the Bat ingredient lies; drop from it on to the YellowMob, then the RedMob guards the exit. |
 | Introduces | ingredient |
@@ -768,7 +769,7 @@ y 304  ==================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 3 of 10 (640 px, one screen, x 3008-3648: appended at the map's end, listed after `forest-walls` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 3 of 11 (640 px, one screen, x 3008-3648: appended at the map's end, listed after `forest-walls` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | A burl on the floor lances a root up on a clock: watch the first one alone on open floor and pass between thrusts, then climb through the branch the second one pierces, starting right after a thrust; on the ledge a beetle guards the exit: shoot it from the lip, lure it to commit and step back, or, with the assist only (D172), walk on past it. |
 | Introduces | clocked-column |
@@ -811,7 +812,7 @@ x    3008 3040       3224-40           3312    3344-60 3376   3424      3508-356
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 4 of 10 (832 px, 1.3 screens, x 3648-4480: appended at the map's end, listed after `forest-fissure` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 4 of 11 (832 px, 1.3 screens, x 3648-4480: appended at the map's end, listed after `forest-fissure` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | Meet the wolf from a branch it cannot reach: jump a thorn root, hop on to a fallen trunk that hides you from the wolf, step out on the one-way branch, watch it notice you, sprint up, stand back and bay, then step off, dodge its bite and strike it; jump a second thorn root on the way to the exit. |
 | Introduces | wolf |
@@ -856,7 +857,7 @@ y 304 ====================================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 5 of 10 (736 px, 1.15 screens, x 4480-5216: appended at the map's end, listed after `forest-glade` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 5 of 11 (736 px, 1.15 screens, x 4480-5216: appended at the map's end, listed after `forest-glade` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | Meet the flying beetle from under a low ledge it cannot dive through, watch it hear the hero, fly up over the ledge and hang above him, then get away from where its dive points; a thorn root before it and a falling stone after it. |
 | Introduces | flying-beetle |
@@ -903,7 +904,7 @@ y 304 ================================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 6 of 10 (736 px, 1.15 screens, x 5216-5952: appended at the map's end, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 6 of 11 (736 px, 1.15 screens, x 5216-5952: appended at the map's end, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | Meet the mosquito swarm on open floor with a stone beside the hero, find that the sword cannot kill it, then jump a low swarm head on, jump a thorn root and walk under a rising swarm while it is high. |
 | Introduces | mosquito-swarm |
@@ -947,7 +948,7 @@ y 304 ===============================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 7 of 10 (864 px, 1.35 screens, x 5952-6816: appended at the map's end, listed after `forest-hollow` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 7 of 11 (864 px, 1.35 screens, x 5952-6816: appended at the map's end, listed after `forest-hollow` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | The wolf on a route: jump a thorn root, jump up to a one-way ledge and watch the wolf come down its two mounds, leaping a trench and a step, notice you, sprint up, stand back and bay; step off, dodge its bite and strike it; cross the mounds, jump a thorn tuft and a second thorn root to the exit. A walk forward without the dodge is mostly bitten. |
 | Introduces | - |
@@ -990,7 +991,7 @@ y 304 ======================================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 8 of 10 (1920 px, 3 screens, x 6816-8736: appended at the map's end, listed after `forest-ridge` in the `Rooms` list, which sets the play order; its side room `forest-copse-den` is appended after it at x 8736-9376 and is not in the linear list) |
+| Level | forest-2, play order 3, room 8 of 11 (1920 px, 3 screens, x 6816-8736: appended at the map's end, listed after `forest-ridge` in the `Rooms` list, which sets the play order; its side room `forest-copse-den` is appended after it at x 8736-9376 and is not in the linear list) |
 | Role | combination |
 | Purpose | A long walk through the late Forest that combines two things the player already knows: a lance of root that sinks on a clock, with a flying beetle patrolling over the place where he must wait for it. Along the way a low swarm, a thorn root, and a second burl before the exit. Two violet portals stand near the end; one is the exit, the other, ringed in red, is a choice that leads to a side room and is never on the route. |
 | Introduces | decoy-portal |
@@ -1069,11 +1070,50 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 | `ThornRoot` 2, 3 | x 488 and x 544, zones 88 left, 64 right | the last roots guard the portal |
 | `RoomExit` (portal) | x 608-624, y 256-304, on the floor against the right wall | in view from the start |
 
+### forest-gate
+
+| Field | Value |
+| --- | --- |
+| Level | forest-2, play order 3, room 9 of 11 (800 px, 1.25 screens, x 9376-10176: appended at the map's end, listed after `forest-copse` in the `Rooms` list, which sets the play order) |
+| Role | variation |
+| Purpose | A way out that is not there until you open it: walk a short gauntlet of known dangers to a lever beside a bare wall, pull it, and watch the exit portal grow from the middle of its oval; then walk into it. |
+| Introduces | lever-portal |
+| Develops | - |
+| Combines | - |
+| Repeats | lever, proximity-thorn, redmob, leg-hold |
+| Mastered route | 6.48 s from the entrance (`RoomReplayTest`, three identical attempts; 7.03 s when the route also waits out the portal's growth at the pull; 5.98 s on a collection return, which starts at the entrance as well): jump the thorn root, beat the RedMob, stand short of the leg-hold until it snaps empty and walk over it, pull the lever, walk the 128 px to the portal, which is full size as he arrives; far under the 20 s of D19 |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the most expensive death is at the leg-hold, 3.77 s into the route (`RoomReplayTest`); a death or a restart closes the portal again and the lever stands unpulled, so a retry always pulls it again. Nothing lethal lies between the lever and the exit, so no death comes after the pull |
+| Beats | proximity-thorn@9520, redmob@9712, leg-hold@9872, lever@10016 |
+| Beat time | 6.48 (`RoomReplayTest`) |
+| First meeting | none required: `lever-portal` is `harmless` (it kills nothing), and the lever is a known element. The lever stands calm all the same: no lethal object within 96 px of it (the leg-hold 144 px short, nothing past it), and the portal is in the camera's view when it is pulled (the lever at x 10016, the portal at x 10152, the camera's right stop shows x 9536-10176) |
+| Optional | none |
+| D26 | the exit is reachable by pulling the lever, which can never be spoiled: the pull is one way (the lever stays down, the portal stays open until a death or a restart), nothing can fall on or block the lever, and a second pull does nothing |
+| Hints | one zone message by the lever, EN first: "Use the lever to open the portal" (32 characters; the formula of D97, a cue sentence is not needed because the lever is in view); forest-2 has no other hint, so this is the one exception and says why: a way out that is not drawn is the one thing a player cannot be expected to guess (D84) |
+| Landmark | the portal that is not there, and then grows from a point |
+| Status | new, approved by the author, [#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852) (2026-12-06): slot before `forest-canopy`, so the canopy stays the room before the boss and the pre-boss healer scene is untouched |
+| Decisions | D72, D84, D105, D123 (amended), the new D-number of #852 |
+
+Sketch (Y grows downward, floor top y 304; one character is 16 px, column 0 is x 9376; `@` the entrance, `^` the thorn root, `r` the RedMob's patrol, `x` the leg-hold, `L` the lever, `E` the exit; the portal is drawn there only after the pull):
+
+```
+col   0         1         2         3         4         5
+      01234567890123456789012345678901234567890123456789
+y 272 |                                               L  |
+y 288 |@         ^                  x                L  E|
+y 304 ==================================================
+```
+
+- `Room` (`leaves` 10), `RoomStart` (9408, 256), `RoomExit` x 10144-10160, y 256-304, on the floor against the right wall, with the property `dormant` = true.
+- The map keeps the plain shape of the late rooms: a gapless floor, the two room walls, no pit (the pace comes from the three known dangers, not from a jump).
+- `ThornRoot` x 9520; `RedMob` at x 9712 (a short patrol; no cover block, since nothing in the room is met for the first time); `LegHold` x 9872; the lever `Trigger` x 10016 whose `target` is the `RoomExit`; one `Hint` zone x 9920-10176 (the right 256 px).
+- Tree (D162): a `Decor` trunk at x 9664 under a `crown-droop-fine` crown at x 9568 (208 x 160, centred on the trunk), kept left of the moon (screen x 432-512) at every camera of the room, because a crown over the moon lifts its body past the decor tier at the room's left camera (`validateContrast` measured 0.226 against the 0.200 limit there with the crown at x 9680; 0.160 at x 9568).
+
 ### forest-canopy
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 9 of 10 (x 1296-2480, 1184 px; x 1280-2464 before #794) |
+| Level | forest-2, play order 3, room 10 of 11 (x 1296-2480, 1184 px; x 1280-2464 before #794) |
 | Role | approach |
 | Purpose | The forest's trap families one at a time before the boss. |
 | Introduces | thorn-vine, false-honey-fungus |
@@ -1096,7 +1136,7 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 10 of 10 |
+| Level | forest-2, play order 3, room 11 of 11 |
 | Role | boss |
 | Purpose | The Forest boss. |
 | Introduces | boss |

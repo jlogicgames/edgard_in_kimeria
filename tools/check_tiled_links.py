@@ -808,6 +808,29 @@ def apply_layer_offsets(root):
             o.set('x', repr(float(o.get('x', 0)) + dx)); o.set('y', repr(float(o.get('y', 0)) + dy))
 
 
+def check_gated_exits(groups):
+    """#852, D206: a RoomExit with dormant = true is opened by exactly one Trigger of its room whose `target` is it, and is no side room's way back.
+    Mirrors Level.validateGatedExits and RoomLayout."""
+    errors = []
+    spawn, rooms = groups.get('SpawnPoints', []), groups.get('Rooms', [])
+    side_names = {r.get('name') for r in rooms if kind(r) == 'SideRoom'}
+    for gate in (r for r in rooms if kind(r) == 'RoomExit' and prop(r, 'dormant') == 'true'):
+        if gate.get('name') in side_names:
+            errors.append(f"{describe(gate)}: a side room's portal back cannot be dormant")
+        levers = [t for t in spawn if kind(t) == 'Trigger' and prop(t, 'target').strip() == gate.get('id')]
+        if len(levers) != 1:
+            errors.append(f"{describe(gate)}: a dormant exit needs exactly one Trigger whose target is it, found {len(levers)}")
+            continue
+        room = next((r for r in rooms if kind(r) == 'Room' and r.get('name') == gate.get('name')), None)
+        lever = levers[0]
+        if room is not None:
+            rx, ry, rw, rh = (float(room.get(k, 0)) for k in ('x', 'y', 'width', 'height'))
+            cx, cy = float(lever.get('x')) + float(lever.get('width', 0)) / 2, float(lever.get('y')) + float(lever.get('height', 0)) / 2
+            if not (rx <= cx < rx + rw and ry <= cy < ry + rh):
+                errors.append(f"{describe(gate)}: its lever {describe(lever)} stands outside the room")
+    return errors
+
+
 def check_map(path):
     root = ET.parse(path).getroot()
     apply_layer_offsets(root)
@@ -855,7 +878,12 @@ def check_map(path):
         target = prop(trigger, 'target').strip()
         if target:
             mechanism = by_id.get(target)
-            if mechanism is None:
+            gate = next((r for r in groups.get('Rooms', []) if r.get('id') == target), None)
+            if mechanism is None and gate is not None:  # #852, D206: the lever of a dormant exit
+                if kind(gate) != 'RoomExit' or prop(gate, 'dormant') != 'true':
+                    errors.append(f"Trigger {describe(trigger)}: target {describe(gate)} is in the Rooms layer; "
+                                  "only a RoomExit with dormant = true may be a lever's target")
+            elif mechanism is None:
                 where = 'is in the Collisions layer' if any(c.get('id') == target for c in collisions) \
                     else 'does not exist'
                 errors.append(f"Trigger {describe(trigger)}: target {target} {where}")
@@ -868,6 +896,7 @@ def check_map(path):
         if len(solid) != 1:
             errors.append(f"Trigger {describe(trigger)}: no 'target' set and {len(solid)} mechanisms share its name "
                           "(set the 'target' property, or give it exactly one same-named mechanism)")
+    errors += check_gated_exits(groups)
     errors += check_falling_traps(root, groups)
     errors += check_decoys(root, groups)
     errors += check_decor(root, spawn, collisions)
