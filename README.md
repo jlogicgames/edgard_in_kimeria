@@ -98,7 +98,6 @@ See the [documentation index](docs/README.md) for the
 
 ## Licence
 
-The source code of this repository is licensed under the **Apache License 2.0** (see [`LICENSE`](LICENSE)). The licence covers the source code and the author's own original works. It
-does **not** cover third-party material, which stays under its creators' terms and is not licensed by this repository; see
-[Licence scope in THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#licence-scope) for what is excluded. The licence of the author's own
-art, music and sound is not stated yet ([#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774)).
+The repository is licensed under the **Apache License 2.0** (see [`LICENSE`](LICENSE)): the source code and everything else the author made (art, music, sound, text, maps, data, shaders, tools), one licence for all of it ([D207](docs/DECISIONS.md#d207-licence-of-the-authors-own-art-music-and-sound-apache-20-not-cc0-774-2026-12-06)). The rights in the material from the author's 1994 DOS game are held by the author, with the oral consent of the two other credited people (no written document). Third-party
+material (the font, the libraries and the other notices) is **not** licensed by this repository: it stays under its creators' terms, listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the hero is derived from a CC0 pack and is under Apache-2.0 too, and [docs/ASSET_INVENTORY.md](docs/ASSET_INVENTORY.md) says who made every asset.

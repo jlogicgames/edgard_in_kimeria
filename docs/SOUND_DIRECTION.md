@@ -10,11 +10,11 @@ it fits the game's concept. Consequences:
 
 - Roughness is the goal. Do not "improve" a sound toward realism: no denoising, no reverb, no polish, no
   sample libraries, no recorded voices.
-- Every shipped sound is original and synthesized by `tools/audio/generate_sounds.py`. This is a requirement,
-  not a preference: originality and zero licensing risk (project-original, like `intro.wav`).
+- Every shipped sound effect is original and synthesized by `tools/audio/generate_sounds.py` or `generate_music.py` (the exit fanfare). This is a requirement,
+  not a preference: originality and zero licensing risk (project-original and the author's own work, Apache-2.0, D207).
 - Sounds are generated, never sampled. Every sound effect is now synthesized: the effects inherited from the Flame/Rust
-  versions were all replaced in #313 (jump first, then the rest in three batches, below). The one sound that is not
-  synthesized is the menu music `main_menu.mp3`, the author's own, written for the earlier versions (author, 2026-12-05).
+  versions were all replaced in #313 (jump first, then the rest in three batches, below). The sounds that are not
+  synthesized are the menu music `main_menu.mp3` (written by the author) and the story track `intro.wav` (made by the author by hand), both the author's own (author, 2026-12-06).
 
 ## Redo of all sounds in the jump's voice style (#313, author's decision 2026-11-13)
 
@@ -77,7 +77,7 @@ and peak in dBFS. Status of every row: accepted by the author 2026-11-13, except
 | `mosquito_die.wav` | synth, five sinking wing tones (#645) | 0.70 s | -18.1 / -31.0 | a swarm is killed by a stone, a fireball or a torch | second version, accepted by the author 2026-11-28 ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)) |
 | `keepalive.wav` | synth, near-silent loop | 1.0 s | -53.8 / -65.0 | desktop only, #316: keeps the output awake; **not an effect, never restyled** | never |
 
-Not effects and out of scope: `intro.wav` (project-original music, 16 s), `exit_fanfare.wav` (project-original music, 3 s, see "Exit fanfare") and `main_menu.mp3` (the author's own music from the earlier versions, see [ASSET_INVENTORY.md](ASSET_INVENTORY.md)).
+Not effects and out of scope: `intro.wav` (the author's hand-made music, 16 s), `exit_fanfare.wav` (project-original music, 3 s, synthesized by `generate_music.py`, see "Exit fanfare") and `main_menu.mp3` (written by the author, see [ASSET_INVENTORY.md](ASSET_INVENTORY.md)).
 Findings that shape the plan:
 
 - The inherited levels were all over the place (RMS from -13.5 to -30.9 dBFS; `collect` peaks at 0 dBFS, `button_click` at

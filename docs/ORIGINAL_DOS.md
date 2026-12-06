@@ -3,8 +3,8 @@
 Source: the author supplied the original story and three DOSBox screenshots on
 2026-10-20. The original DOS game dates to **1994**, as confirmed by the author
 and the credits screen: `Copyright 1994 (С) Company MOTO`. The initially supplied
-1995 date came from a file timestamp and was corrected by the author. The DOS game is the author's own game (author,
-2026-12-05), so its screenshots in `docs/references/original-dos/` and the characters remastered from them are the author's own work
+1995 date came from a file timestamp and was corrected by the author. The DOS game is the work of the author and two other credited people (the credits name three people; the copyright line reads "Company MOTO"). Each of the other two gave the author oral consent, in person, to the transfer of copyright and related rights; there is no written document. Author's statement (2026-12-06): the company had no rights in the game, only the authors did; "Company MOTO" on the credits screen was a label for the authors. MOTO Ltd. existed in 1994; its director never claimed copyright or related rights in the game; the director is deceased, the company no longer exists and no heirs are known. The rights in the game's material are held by the author alone ([D207](DECISIONS.md#d207-licence-of-the-authors-own-art-music-and-sound-apache-20-not-cc0-774-2026-12-06)). The screenshots in
+`docs/references/original-dos/` and the characters remastered from them are recorded as the author's own work on that basis
 ([ASSET_INVENTORY.md](ASSET_INVENTORY.md)).
 
 [Author-supplied playthrough](https://www.youtube.com/watch?v=8hD09QE4U3Q).

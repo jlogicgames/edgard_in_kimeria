@@ -230,7 +230,7 @@ Two different causes produce this same crash:
       The opening and the ending are each one page in all five languages (the longest opening, German, ends 258 px from
       the top of a 304 px page area). The layouts are cached per paragraph (`Overlay.bodyBlock`); `AllocationBudgetTest.pagedIntro`
       measures 0.0 B/frame. Paging by touch is single-finger (a tap while another finger is held turns no page). On touch devices an icon-only skip button (top right, D77) leaves the story and never also turns a page; the Ukrainian opening pages on the web were accepted by the author after playtest 2 raised nothing (2026-11-21, [PLAYTEST_2.md](PLAYTEST_2.md)); the ending page, de and be, and desktop: [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
-      `assets/audio/intro.wav` is an original synthesized placeholder; replace it and
+      `assets/audio/intro.wav` was made by the author by hand (not by `tools/audio`, [ASSET_INVENTORY.md](ASSET_INVENTORY.md)); replace it and
       `Msg.INTRO_LEAF_1` to `INTRO_LEAF_4` when revising the healer-narrated account of Kimeria and L'Kardina.
 - [x] Optional forest healer: dialogue in all five supported languages, recipe checklist, paid elixir and
       repeated collection returns; D26 requires retained world state and passable mandatory routes (runtime work tracked in #158; see [authoring contract](ROOMS.md#puzzle-platformer-authoring-contract-d26))
@@ -487,7 +487,7 @@ transparent gutter (`LoadingArms.GUTTER`, equal to `PIECE_PAD` in `tools/loading
 
 Every sound effect is project-original (`jump`, `hit`, `bounce`, `collect`, `disappear`, `boss_hit`, `boss_restore`, `button_click`, `dust_puff`, `wall_rumble`, `grit_fall`, `explosion`, `stone_impact`, `branch_impact`, `platform_crack`, `decoy_enter`, `decoy_return`, `portal_open`, and the non-effect `keepalive`): synthesized by
 `tools/audio/generate_sounds.py` (stdlib only, fixed random seeds, byte-identical on every run; 44.1 kHz,
-16-bit mono PCM). Licence: project-original, the same as `intro.wav`. Regenerate with
+16-bit mono PCM). Licence: the author's own work, Apache-2.0 like the code (D207), the same as `intro.wav`, which is hand-made and not generated. Regenerate with
 `python3 tools/audio/generate_sounds.py`; every parameter is a named constant at the top of the script.
 `tools/test_generate_sounds.py` checks determinism, format, duration bounds, peak (at most -1 dBFS), no DC
 offset, and that the shipped files equal the script's output. `python3 tools/audio/analyze_sounds.py [--png DIR] FILE...`
@@ -527,8 +527,8 @@ prints duration, peak, RMS and spectral figures and can render waveform previews
   recipes and levels are in [SOUND_DIRECTION.md](SOUND_DIRECTION.md); `tools/test_generate_sounds.py` pins the levels (voice
   set within 3 dB of the jump's RMS, ambient sounds quieter) and checks that every effect is audible and plain PCM.
   The bomb and explosive-trap explosions have their own `explosion` (#324, awaiting the author's audition; `Bomb.explode`
-  and the `ExplosiveTrap` callback in `Level`). `main_menu.mp3`, the author's own music from
-  the earlier versions, is the one file not synthesized.
+  and the `ExplosiveTrap` callback in `Level`). `main_menu.mp3` (written by the author) and
+  `intro.wav` (made by the author by hand) are the two files not synthesized.
 
 ### Known JVM / Gradle startup warnings
 
