@@ -680,7 +680,7 @@ x    6240 6272  6336        6424 6440-6464         6588 6604-6628 6624          
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 1 of 11 (x 0-736, 736 px, 1.15 screens) |
+| Level | forest-2, play order 3, room 1 of 12 (x 0-736, 736 px, 1.15 screens) |
 | Role | variation |
 | Purpose | New ground, a new enemy and a new, hidden trap before any climbing: a YellowMob charges, is stopped by a low earth block and is stomped from it; climb the stair over the first pit past a Bat; on the floor after it a leg-hold trap lies under leaves (two tooth tips, sinew wraps and a peg show): stand short of it, let it snap empty and walk over it shut (or jump it); then jump the second pit to the exit, and see the coins. |
 | Introduces | yellowmob, leg-hold |
@@ -719,7 +719,7 @@ own floor.
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 2 of 11 (x 736-1296, 560 px, 0.875 screen; was 544 px, #794) |
+| Level | forest-2, play order 3, room 2 of 12 (x 736-1296, 560 px, 0.875 screen; was 544 px, #794) |
 | Role | variation |
 | Purpose | The two tall walls cannot be climbed: climb the tree in front of them and leap from its top branch across the first wall on to the second, where the Bat ingredient lies; drop from it on to the YellowMob, then the RedMob guards the exit. |
 | Introduces | ingredient |
@@ -769,7 +769,7 @@ y 304  ==================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 3 of 11 (640 px, one screen, x 3008-3648: appended at the map's end, listed after `forest-walls` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 3 of 12 (640 px, one screen, x 3008-3648: appended at the map's end, listed after `forest-walls` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | A burl on the floor lances a root up on a clock: watch the first one alone on open floor and pass between thrusts, then climb through the branch the second one pierces, starting right after a thrust; on the ledge a beetle guards the exit: shoot it from the lip, lure it to commit and step back, or, with the assist only (D172), walk on past it. |
 | Introduces | clocked-column |
@@ -812,7 +812,7 @@ x    3008 3040       3224-40           3312    3344-60 3376   3424      3508-356
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 4 of 11 (832 px, 1.3 screens, x 3648-4480: appended at the map's end, listed after `forest-fissure` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 4 of 12 (832 px, 1.3 screens, x 3648-4480: appended at the map's end, listed after `forest-fissure` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | Meet the wolf from a branch it cannot reach: jump a thorn root, hop on to a fallen trunk that hides you from the wolf, step out on the one-way branch, watch it notice you, sprint up, stand back and bay, then step off, dodge its bite and strike it; jump a second thorn root on the way to the exit. |
 | Introduces | wolf |
@@ -857,7 +857,7 @@ y 304 ====================================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 5 of 11 (736 px, 1.15 screens, x 4480-5216: appended at the map's end, listed after `forest-glade` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 5 of 12 (736 px, 1.15 screens, x 4480-5216: appended at the map's end, listed after `forest-glade` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | Meet the flying beetle from under a low ledge it cannot dive through, watch it hear the hero, fly up over the ledge and hang above him, then get away from where its dive points; a thorn root before it and a falling stone after it. |
 | Introduces | flying-beetle |
@@ -904,7 +904,7 @@ y 304 ================================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 6 of 11 (736 px, 1.15 screens, x 5216-5952: appended at the map's end, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 6 of 12 (736 px, 1.15 screens, x 5216-5952: appended at the map's end, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | Meet the mosquito swarm on open floor with a stone beside the hero, find that the sword cannot kill it, then jump a low swarm head on, jump a thorn root and walk under a rising swarm while it is high. |
 | Introduces | mosquito-swarm |
@@ -948,7 +948,7 @@ y 304 ===============================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 7 of 11 (864 px, 1.35 screens, x 5952-6816: appended at the map's end, listed after `forest-hollow` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 7 of 12 (864 px, 1.35 screens, x 5952-6816: appended at the map's end, listed after `forest-hollow` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | The wolf on a route: jump a thorn root, jump up to a one-way ledge and watch the wolf come down its two mounds, leaping a trench and a step, notice you, sprint up, stand back and bay; step off, dodge its bite and strike it; cross the mounds, jump a thorn tuft and a second thorn root to the exit. A walk forward without the dodge is mostly bitten. |
 | Introduces | - |
@@ -991,7 +991,7 @@ y 304 ======================================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 8 of 11 (1920 px, 3 screens, x 6816-8736: appended at the map's end, listed after `forest-ridge` in the `Rooms` list, which sets the play order; its side room `forest-copse-den` is appended after it at x 8736-9376 and is not in the linear list) |
+| Level | forest-2, play order 3, room 8 of 12 (1920 px, 3 screens, x 6816-8736: appended at the map's end, listed after `forest-ridge` in the `Rooms` list, which sets the play order; its side room `forest-copse-den` is appended after it at x 8736-9376 and is not in the linear list) |
 | Role | combination |
 | Purpose | A long walk through the late Forest that combines two things the player already knows: a lance of root that sinks on a clock, with a flying beetle patrolling over the place where he must wait for it. Along the way a low swarm, a thorn root, and a second burl before the exit. Two violet portals stand near the end; one is the exit, the other, ringed in red, is a choice that leads to a side room and is never on the route. |
 | Introduces | decoy-portal |
@@ -1074,7 +1074,7 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 9 of 11 (800 px, 1.25 screens, x 9376-10176: appended at the map's end, listed after `forest-copse` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 9 of 12 (800 px, 1.25 screens, x 9376-10176: appended at the map's end, listed after `forest-copse` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | A way out that is not there until you open it: walk a short gauntlet of known dangers to a lever beside a bare wall, pull it, and watch the exit portal grow from the middle of its oval; then walk into it. |
 | Introduces | lever-portal |
@@ -1091,7 +1091,7 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 | D26 | the exit is reachable by pulling the lever, which can never be spoiled: the pull is one way (the lever stays down, the portal stays open until a death or a restart), nothing can fall on or block the lever, and a second pull does nothing |
 | Hints | one zone message by the lever, EN first: "Use the lever to open the portal" (32 characters; the formula of D97, a cue sentence is not needed because the lever is in view); forest-2 has no other hint, so this is the one exception and says why: a way out that is not drawn is the one thing a player cannot be expected to guess (D84) |
 | Landmark | the portal that is not there, and then grows from a point |
-| Status | new, approved by the author, [#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852) (2026-12-06): slot before `forest-canopy`, so the canopy stays the room before the boss and the pre-boss healer scene is untouched |
+| Status | new, approved by the author, [#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852) (2026-12-06): slot before `forest-canopy`, so the canopy stays the room before the boss (until #856 put `forest-fork` between them) and the pre-boss healer scene is untouched |
 | Decisions | D72, D84, D105, D123 (amended), the new D-number of #852 |
 
 Sketch (Y grows downward, floor top y 304; one character is 16 px, column 0 is x 9376; `@` the entrance, `^` the thorn root, `r` the RedMob's patrol, `x` the leg-hold, `L` the lever, `E` the exit; the portal is drawn there only after the pull):
@@ -1113,30 +1113,97 @@ y 304 ==================================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 10 of 11 (x 1296-2480, 1184 px; x 1280-2464 before #794) |
+| Level | forest-2, play order 3, room 10 of 12 (x 1296-2480, 1184 px; x 1280-2464 before #794) |
 | Role | approach |
 | Purpose | The forest's trap families one at a time before the boss. |
 | Introduces | thorn-vine, false-honey-fungus |
 | Develops | touch-explosive: the exploding root, with fireballs now in hand, makes the from-afar choice cost ammunition; crumble-support: the falling platform holds an optional ascent that a bad landing spends; honey-fungus: its lethal look-alike twin |
 | Combines | - |
-| Repeats | redmob, falling-stone, coin, ingredient |
+| Repeats | redmob, falling-stone, coin |
 | Mastered route | 8.20 s (`Forest2TrapsTest`, `RoomReplayTest`); target about 20 s. **Since [D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (accepted by the author, 2026-11-30):** the routes jump the exploding root (walking through it lit is a death; with the assist it passes); the times are unchanged. |
 | First learning | not measured (#135) |
 | Retry cost | about 8.2 s for a death at the falling stone; a death at the vine 5.00 s at the soonest (a walker held 37 frames at the entrance, `Forest2TrapsTest.theCheapestDeathAtTheVineOnTheMasteredPaceIsPinned`): the mastered pace, held up to 36 frames, passes |
 | Beats | redmob@1488, false-honey-fungus@1688, thorn-vine@1866, touch-explosive@2144, falling-stone@2304 |
 | Beat time | 8.20 (`RoomReplayTest`) |
 | First meeting | false-honey-fungus: beat 2, pocket at x 1656, inside its trigger zone (from x 1624) and 26 px short of its cloud (x 1688-1712): it swells and bursts in front of him and is spent, a trip-and-stand pocket (D109), 136 px from the RedMob's span (`FirstMeetingPocketTest.forestCanopyTheFalseFungus`, acting `BURST`); thorn-vine: beat 3, retry 5.00 s (measured, hero hit, at most 6 s), pocket at x 1818, 9 px short of the tip's sweep, 326 px from the exploding root: the vine is seen swinging toward him and back (`FirstMeetingPocketTest.forestCanopyTheThornVine`, acting `SWING_LEFT`) |
-| Optional | coins and the Mushroom on the ascent over the falling platform. Lore page 5 of 6 ([D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132), [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)): a rolled page at x 1320, y 224 (16 x 16) on a plain one-way `Platform` (id 2006) x 1312-1344, top y 240, 64 px over the floor against the left wall and straight over the entrance (the hero starts at body centre x 1336): one hop of the 77 px jump, with a take-off strip of at least 82 px for the body centre (every take-off x 1319-1400 reaches it, `Forest2LorePagesTest`). Off the route (the route walks the floor and jumps first at body centre x 1440), 100 px from the RedMob's whole sweep (its hitbox from x 1430 to its whip at x 1540, y 276-304) and far from every other reach (the fungus cloud 355 px, the vine, the root and the stone farther), and 168 px from the ascent's first plank (x 1504): the page is no coin route and the plank is no way to it, since no jump from the plank, with the key held for the whole flight, lands on the ascent's planks or log or past the RedMob (the farthest body centre is x 1482, short of the whip's x 1536, `Forest2LorePagesTest.thePageAndItsStepAreClearOfTheCoinAscentAndNoJumpFromTheStepReachesIt`). The hero who takes the page comes no nearer than 95.6 px to the RedMob's swept body and it never stirs (he is outside its patrol range, x 1424 on, and at another height); a miss or a walk off lands on the floor or the plank, unhurt, at every phase of the RedMob, and a walk off the right end with the key held lands at body centre x 1403 to 1404, 20 px short of its patrol range. It is one plank, not a chain of two: a second plank 64 px higher would put a jump from its top within reach of the falling log (landing at x 1590), a way into the coin ascent past the RedMob. No beat: `Beats` and `Beat time` are unchanged (`Forest2TrapsTest`, `RoomReplayTest`) |
-| D26 | the spent platform closes only the optional ascent; the exit stays reachable; a lore page taken before a checkpoint is lost with the room on a death and comes back on the retry (`Forest2LorePagesTest`) |
+| Optional | coins on the ascent over the falling platform (the Mushroom, map object 95, lay on this ascent until [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) moved it to the side room `forest-fork-den`: the author's decision of 2026-12-05, so that a player has a reason to go into the decoy rooms). Lore page 5 of 6 ([D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132), [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)): a rolled page at x 1320, y 224 (16 x 16) on a plain one-way `Platform` (id 2006) x 1312-1344, top y 240, 64 px over the floor against the left wall and straight over the entrance (the hero starts at body centre x 1336): one hop of the 77 px jump, with a take-off strip of at least 82 px for the body centre (every take-off x 1319-1400 reaches it, `Forest2LorePagesTest`). Off the route (the route walks the floor and jumps first at body centre x 1440), 100 px from the RedMob's whole sweep (its hitbox from x 1430 to its whip at x 1540, y 276-304) and far from every other reach (the fungus cloud 355 px, the vine, the root and the stone farther), and 168 px from the ascent's first plank (x 1504): the page is no coin route and the plank is no way to it, since no jump from the plank, with the key held for the whole flight, lands on the ascent's planks or log or past the RedMob (the farthest body centre is x 1482, short of the whip's x 1536, `Forest2LorePagesTest.thePageAndItsStepAreClearOfTheCoinAscentAndNoJumpFromTheStepReachesIt`). The hero who takes the page comes no nearer than 95.6 px to the RedMob's swept body and it never stirs (he is outside its patrol range, x 1424 on, and at another height); a miss or a walk off lands on the floor or the plank, unhurt, at every phase of the RedMob, and a walk off the right end with the key held lands at body centre x 1403 to 1404, 20 px short of its patrol range. It is one plank, not a chain of two: a second plank 64 px higher would put a jump from its top within reach of the falling log (landing at x 1590), a way into the coin ascent past the RedMob. No beat: `Beats` and `Beat time` are unchanged (`Forest2TrapsTest`, `RoomReplayTest`) |
+| D26 | the spent platform closes only the optional coin ascent (no healer ingredient is behind it any more, #856); the exit stays reachable; a lore page taken before a checkpoint is lost with the room on a death and comes back on the retry (`Forest2LorePagesTest`) |
 | Hints | none |
-| Status | D72 audit 2026-11-16: keep. Reworked under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) for D105 (batch 4, 2026-11-20): Bat 65 (x 1760) left the room, so the false honey fungus has its pocket and the vine is beat 3 instead of 4; the vine's `phase` went from 0 to 2.77 s so its cheapest death is 5.93 s, inside D105's 6 s (it was 6.45 s); the mastered route was unchanged at 9.48 s and the room left the first-meeting list. Re-tuned for the 14x28 hero (#705, D166): the room grew 64 px (vine 1896 to 1946, root 2064 to 2128, stone 2224 to 2288, exit 2320 to 2384), the entrance moved from x 1344 to 1296, the vine hangs 4 px higher (floor 68 px under its anchor) with `phase` 0.6 s. Vine moved for [#717](https://github.com/jlogicgames/edgard_in_kimeria/issues/717) (the author, 2026-12-01): x 1946 to 1850 with its dirt block and snag, `period` 4.5 to 3.7 s, `phase` 0.6 to 0.2; its whole sweep is in view from the entrance, 3.85 s before the mastered hero reaches it (before, it first showed 2.35 s ahead); the blind walker's safe window is 1.00 s (1.30). Passages 48 px ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704), D167): the first platform of the optional ascent rose to y 240 (collision 76, y 256 before) and the one after the falling platform to y 176 (collision 78, y 192 before): with 76 raised a jump from it reached 78 and skipped the falling platform in 79 of 1,584 scripted jumps, now none; the times are unchanged. Card approved by the author 2026-11-29, after the build. Moved 16 px right with every object, tile and foreground piece when `forest-walls` was lengthened by 16 px ([#794](https://github.com/jlogicgames/edgard_in_kimeria/issues/794), D193): entrance 1296 to 1312, RedMob 1472 to 1488, fungus 1672 to 1688, vine 1850 to 1866, root 2128 to 2144, stone 2288 to 2304, exit 2384 to 2400; the room is the same 1184 px, the times are unchanged (8.20 s). Lore page 5 ([D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132), [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777); the author chose this room because `forest-roost` has no fair ledge): one plank (id 2006) and a page (id 2007) in the entrance corner; the foreground's `rise-reeds` moved from x -58 to -75 so that no piece covers the plank or the page (rule B); no other object, tile or time changes. | The stone starts at its lip, world y 48 under the dirt block, a 240 px drop with a flight of 0.73 s (D194, [#792](https://github.com/jlogicgames/edgard_in_kimeria/issues/792); it started at the room top, 288 px and 0.80 s); the times are unchanged. |
-| Decisions | D59, D63, D105, D109, D166, D167, D193, D194, D199 |
+| Status | D72 audit 2026-11-16: keep. Reworked under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500) for D105 (batch 4, 2026-11-20): Bat 65 (x 1760) left the room, so the false honey fungus has its pocket and the vine is beat 3 instead of 4; the vine's `phase` went from 0 to 2.77 s so its cheapest death is 5.93 s, inside D105's 6 s (it was 6.45 s); the mastered route was unchanged at 9.48 s and the room left the first-meeting list. Re-tuned for the 14x28 hero (#705, D166): the room grew 64 px (vine 1896 to 1946, root 2064 to 2128, stone 2224 to 2288, exit 2320 to 2384), the entrance moved from x 1344 to 1296, the vine hangs 4 px higher (floor 68 px under its anchor) with `phase` 0.6 s. Vine moved for [#717](https://github.com/jlogicgames/edgard_in_kimeria/issues/717) (the author, 2026-12-01): x 1946 to 1850 with its dirt block and snag, `period` 4.5 to 3.7 s, `phase` 0.6 to 0.2; its whole sweep is in view from the entrance, 3.85 s before the mastered hero reaches it (before, it first showed 2.35 s ahead); the blind walker's safe window is 1.00 s (1.30). Passages 48 px ([#704](https://github.com/jlogicgames/edgard_in_kimeria/issues/704), D167): the first platform of the optional ascent rose to y 240 (collision 76, y 256 before) and the one after the falling platform to y 176 (collision 78, y 192 before): with 76 raised a jump from it reached 78 and skipped the falling platform in 79 of 1,584 scripted jumps, now none; the times are unchanged. Card approved by the author 2026-11-29, after the build. Moved 16 px right with every object, tile and foreground piece when `forest-walls` was lengthened by 16 px ([#794](https://github.com/jlogicgames/edgard_in_kimeria/issues/794), D193): entrance 1296 to 1312, RedMob 1472 to 1488, fungus 1672 to 1688, vine 1850 to 1866, root 2128 to 2144, stone 2288 to 2304, exit 2384 to 2400; the room is the same 1184 px, the times are unchanged (8.20 s). Lore page 5 ([D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132), [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777); the author chose this room because `forest-roost` has no fair ledge): one plank (id 2006) and a page (id 2007) in the entrance corner; the foreground's `rise-reeds` moved from x -58 to -75 so that no piece covers the plank or the page (rule B); no other object, tile or time changes. | The stone starts at its lip, world y 48 under the dirt block, a 240 px drop with a flight of 0.73 s (D194, [#792](https://github.com/jlogicgames/edgard_in_kimeria/issues/792); it started at the room top, 288 px and 0.80 s); the times are unchanged. Mushroom moved out to `forest-fork-den` ([#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856), D205): `Beats`, `Beat time` and every other object, tile and time are unchanged (8.20 s). |
+| Decisions | D59, D63, D105, D109, D166, D167, D193, D194, D199, D205 |
+
+### forest-fork
+
+Part of [#853](https://github.com/jlogicgames/edgard_in_kimeria/issues/853), built under [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856), mechanism [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123).
+It is the last ordinary room of the Forest, so the healer's door is its exit (the pre-boss healer opens when the next room is the boss, `Level.healerAhead`); the author set the slot on 2026-12-05.
+
+| Field | Value |
+| --- | --- |
+| Level | forest-2, play order 3, room 11 of 12 (1792 px, 2.8 screens, x 10176-11968: appended at the map's end after the rooms of [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855), listed after `forest-canopy` in the `Rooms` list, which sets the play order) |
+| Role | combination |
+| Purpose | One long walk through known obstacles with two violet portals in it: the real exit at the end and, before it, a violet portal ringed in red on a ledge off the route. A walker who keeps to the floor passes the decoy and never touches it; the red ring is the warning, and the player decides. |
+| Introduces | - |
+| Develops | - |
+| Combines | snail + proximity-thorn: the snail's line (it reaches left from x 10912 to about x 10685) and the second thorn root's zone (x 10664-10816) cover the same stretch, so the gob must be jumped in a take-off that also clears the root, not either answer alone |
+| Repeats | proximity-thorn, snail, spider, falling-stone, flying-beetle |
+| Mastered route | 13.42 s with no charges and no ammunition, 2.24 s per beat (`ForkRoomTest`, `RoomReplayTest`: a scripted hero with real input from the entrance to the exit: both thorn roots jumped, the gob jumped, the spider struck with the sword once it commits, under the stone and past the beetle; it never climbs to the decoy); target about 20 s (D19). It survives every entrance delay from 0 to 420 frames (`ForkRoomTest.theRouteSurvivesEveryStartDelay`). The side trip (the Mushroom) is measured on the side room's card, and each room stands alone inside the 30 s collection budget (`RoomReplayTest`) |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the worst death, at the flying beetle (the last beat), costs 11.42 s (measured, `ForkRoomTest`), inside D105's about 15 s |
+| Beats | proximity-thorn@10464, proximity-thorn@10752, snail@10912, spider@11216, falling-stone@11392, flying-beetle@11616 |
+| Beat time | 13.42 (`ForkRoomTest`) |
+| First meeting | none: the room introduces nothing. The decoy is no element of the room and adds no beat (D205) |
+| Optional | the decoy and the side room `forest-fork-den` with the Mushroom (the healer's ingredient moved here from `forest-canopy`) |
+| D26 | the real exit is always reachable and the required route never enters the decoy (`ForkRoomTest`: the hero is never at the decoy on the route, at every start delay); nothing in the room is one-shot except the stone's fall; no answer needs ammunition; the decoy is a choice, and a death in the side room never costs the long room |
+| Hints | none (a hint for a decoy would defeat it; D33, no teaching room, D205) |
+| Landmark | the red-ringed portal on its ledge, seen in the same view as the real exit's violet one |
+| Status | built under [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) (2026-12-06), the author's slot and length answers of 2026-12-05 (about three screens); the author approved the card's decisions in the design questions of 2026-12-06 (slot, crowd, Mushroom detour, length), before the build |
+| Decisions | D72, D105, D173, D205 |
+
+Layout (Y grows downward, floor top y 304, local x from the room's left edge, map x = 10176 + local x):
+
+```
+x      0   288      576    736      1040    1216     1440   1576  1616-1648  1728
+       |wall|root     root   snail    spider  stone    f-beetle  @    ledge+decoy [exit]
+=======+=================================================================================== floor y 304
+```
+
+- `RoomStart` (32, 256); `RoomExit` x 1728-1760, y 256-304 (the real exit, a violet portal, D123).
+- Beats in rising x: thorn roots 288 and 576 (`zoneLeft` 88, `zoneRight` 64), `Snail` 736, `Spider` 1040 (range x 992-1088), `FallingStone` column 1216 under its dirt block, seven tiles tall, so the lip hangs at y 112 and drops 160 px (a lip higher up hangs in front of the moon, which stays fixed on the screen, and fails the active-object outline limit of D76; a room with a falling stone takes no canopy, D113), `FlyingBeetle` 1440 (patrol x 1392-1440, flying left only: its dives must not reach the decoy's start, the load check; it is the one stretch left of the exit where its outline passes D76).
+- The decoy: a one-way `Platform` x 1600-1664, top y 240 (64 px over the floor, D167), the `DecoyPortal` x 1616-1648, y 192-240 standing on it: past the first view (the camera at the start ends at x 640) and 80 px short of the real exit, which stands in the same view.
+  A walker never overlaps it (the walker's top is y 276); no required jump is within 96 px of it.
+- `DecoyStart` (1576, 256): on the floor, 40 px short of the decoy, 344 px from the stone's column and clear of the flying beetle's dives (the load check), where the hero stands on return and on Continue.
+- Trees (D162): a droop crown over the trunk at x 256 and a round crown (mirrored) over the trunk at x 1688; the middle of the room, x 400 to 1650, has none: a crown there fails the decoy contrast limit (D76: the decor body must stay between 0.08 and 0.2 OKLab against its backdrop) at every trunk position the stone, the snail and the spider leave free, so the stretch is an accepted gap of about 1.2 screens (`validateContrast` measures it), accepted together with the `WindRoomsTest` exemption of this room's middle camera (the author, 2026-12-06, D205). The foreground carries the middle (D153): sprigs, reeds and a fern, none over a protected object (`validateParallax`).
+
+### forest-fork-den
+
+| Field | Value |
+| --- | --- |
+| Level | forest-2, side room of `forest-fork` (one screen: 640 px wide, x 11968-12608, floor top y 304; appended after the linear rooms, D205) |
+| Role | challenge |
+| Purpose | A gauntlet of known monsters with the Mushroom as the prize and the way back in view from the first frame: it is escaped by one learned route, not by luck (D173). The crowd stands on the floor and on three platforms; the escape is the floor, the Mushroom a detour over the platforms. |
+| Introduces | - |
+| Develops | - |
+| Combines | - |
+| Repeats | ingredient |
+| Mastered route | the escape, not a time budget (D173). The learned route (`ForkDenRoute.ESCAPE`, eleven segments of ordinary controls, three jumps, no ammunition, never the Mushroom) takes 4.58 s from the first move to the portal; the trip that takes the Mushroom and leaves (`ForkDenRoute.DETOUR`, over the platforms and down) takes 4.33 s. The sweep of `ForkDenEscapeTest` (6,000 runs of an imprecise hero, seed 77: he starts 0 to 59 frames late and every jump or sword start is moved by -12 to +12 frames, 0.2 s) escapes **405 of 6,000 = 6.75 %** of the time with the learned route, the author's "about 1 in 20", read as the band 3 % to 7 % and accepted by the author on 2026-12-06 (D205); the same sweep takes the Mushroom and leaves in **1,302 of 6,000 = 21.70 %** of the runs with the detour route. A route searched against the sweep itself (`PATIENT`, 44 segments, found by a hill-climb over the real level, not a way a player would learn) escapes 5,990 of 6,000 (99.83 %) and 5,018 of 6,000 (83.63 %) with the Mushroom (`DETOUR_PATIENT`): the den is beaten by a hero who has learned its timing, and only the first, fastest route is hard. The share depends on how precise the hero is: the same route escapes 33.33 % of the runs with shifts of 3 frames (0.05 s), 12.30 % with 6 (0.1 s) and 6.75 % with 12 (0.2 s, about a human's reaction time, the size the sweep uses); 47 of the 60 entrance delays work for the unshifted route (`ForkDenEscapeTest`) |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the side room only, from its entrance (D3: a death replays it, the hero stays in it, and the Mushroom taken here is rolled back, `ForkDenEscapeTest`); 4.6 s a try with the learned route, so the imprecise hero of the sweep (the model, not a player) needs about 15 tries (1 / 0.0675) for one escape, and the retry offer of D183 counts them. The menu's Restart Level always works |
+| D26 | the return portal is in view from the start and reachable on foot along the floor (the learned route does it); no answer needs ammunition; nothing is one-shot; a retry rebuilds the room calm; the escape does not need the Mushroom |
+| Hints | none |
+| Side of | forest-fork |
+| Landmark | three platforms in a row, a high ledge over the second with the Mushroom's glow, the violet portal back at the far end of the floor |
+| Status | built under [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) (2026-12-06): the room, the crowd, the Mushroom and the portals; measured on the shipped map, the author's check in the running game is the open box of the issue |
+| Decisions | D173, D205 |
+
+The detour, as the author set it (2026-12-05: the Mushroom is not on the escape route): the way back is the floor, along the bottom of the room. The Mushroom lies on a ledge **P4** (x 12400-12464, top y 128, 176 px over the floor) over the second spider's platform. The platforms are P0 x 12112-12176 (top y 240, the 64 px step off the floor, D167), then three platforms 112 px over the floor, one per spider: U1 x 12208-12304, U2 x 12352-12448, U3 x 12496-12560 (top y 192). The detour leaves the floor, climbs P0, U1 and U2, takes the ledge's Mushroom and comes down on the far side of the crowd; the escape never leaves the floor.
+
+The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (40, 256), `RoomExit` x 584-616, y 256-304 (violet, D123), `Collectable:Mushroom` at (456, 120) over P4 (the old object 95, moved from the canopy with its id so that the inventory keys keep working), one round crown over the trunk at x 128, and the crowd the author set: two stones (x 72, 120), a spider on each of U1, U2, U3 (x 272, 416, 544), three crawling beetles on the floor (x 216, 256, 456, patrolling 7, 8 and 9 tiles), three thorn roots (x 288, 416, 544), three flying beetles at the lowest height the load check allows (body 48 px over the floor, x 234, 394, 408), and two bats (a horizontal one at x 288, y 150 sweeping 9 tiles, a vertical one at x 560 sweeping 4). Placement is the product of the sweep and the gates: a thorn root needs 64 px free either side (`zoneLeft`, `zoneRight` stay 64) and 96 px of air over it, a flying beetle may not reach the exit or sweep over P0, a floor beetle may not burst over the entrance or the exit, and the contrast gate (D76) failed a flying beetle patrolling to x 12426 (outline 0.273 against 0.28), so none reaches past x 12408. About twenty crowds were tried (denser, wider patrols, lower flying beetles): the lowest share a searched route reached was 50 % (shifts of 12 frames, 90 s of search), and this crowd was chosen because its fastest route lands in the band the author accepted on 2026-12-06 (3 % to 7 %). `ForkRoomTest` pins the layout, `ForkDenEscapeTest` the routes and the sweep, `AllocationBudgetTest.forestForkDenWithItsWholeCrowdAlive` the cost per frame (the crowd's own cost, the den with it minus the same den without it, is 1.6 to 4.5 B/frame in 5 isolated runs, under the 8 B ceiling of every monster).
 
 ### forest-boss
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 11 of 11 |
+| Level | forest-2, play order 3, room 12 of 12 (after `forest-fork`, #856) |
 | Role | boss |
 | Purpose | The Forest boss. |
 | Introduces | boss |

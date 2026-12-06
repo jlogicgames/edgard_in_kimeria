@@ -279,7 +279,7 @@ class Forest2TrapsTest {
 
     @Test void theBossRoomWasOnlyTranslatedBy448() {
         Level l = new Level(assets, game, player(), "forest-2", Rectangle::new, emptyStock());
-        for (int room = 0; room < 10; room++) l.enterNextRoom(player());
+        while (l.hasNextRoom()) l.enterNextRoom(player()); // the boss is the last linear room (#856 put forest-fork before it)
         assertEquals(2560, l.currentRoomBounds().x, .01f);
         assertEquals(448, l.currentRoomBounds().width, .01f);
         assertEquals(2640, l.player.position.x, .01f);

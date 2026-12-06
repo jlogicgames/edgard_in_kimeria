@@ -198,7 +198,7 @@ class LegHoldTest {
         assertTrue(first.snapFromAfar());
         for (int i = 0; i < 30; i++) level.update(STEP);
         assertEquals(LegHold.Phase.SHUT, first.phase());
-        for (int i = 0; i < 9; i++) level.enterNextRoom(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0));
+        for (int i = 0; i < 10; i++) level.enterNextRoom(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0)); // to forest-fork, the room before the boss since #856
         level.prepareHealer();
         level.returnForCollection(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0));
         LegHold again = level.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast).findFirst().orElseThrow();

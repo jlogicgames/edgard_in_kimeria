@@ -115,6 +115,8 @@ FOREST_2 = {
     'forest-canopy': (('near-fern', -88, 0), ('near-sprig', 1410, 0), ('rise-fern', 1378, 112)),
     'forest-copse': (('near-fern', -88, 0), ('near-sprig', 1878, 0)),
     'forest-copse-den': (('near-fern', -88, 0), ('near-fern', 596, 0)),   # thrown stones: no canopy (D113)
+    'forest-fork': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113), and no hanging piece right of it (it would sweep over the stone's column)
+    'forest-fork-den': (('near-fern', -88, 0), ('near-fern', 540, 0), ('vine-curtain', 600, 0)),   # a thrown stone: no canopy either; the vine hangs right of the crowd (rule B)
     'forest-boss': (('rise-reeds', 426, 130),),
 }
 # The giant near leaves of every room (#597, D143): blurred, in the room's own nearer group `foreground-near-<room>` at
@@ -203,6 +205,8 @@ NEAR = {
     'forest-copse': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
     'forest-copse-den': (('edge-giant-left', -150, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
                          ('edge-giant-low-c', 376, 288)),
+    'forest-fork': (('edge-giant-left', -150, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
+    'forest-fork-den': (('edge-giant-left', -150, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
     'forest-boss': (('edge-giant-left', -323, 48), ('edge-giant-right', 269, 368), ('edge-giant-low-a', -80, 304),
                     ('edge-giant-low-b', 138, 304), ('edge-giant-low-d', 368, 272)),
 }
@@ -262,6 +266,8 @@ MORE_BOTTOM = {
                       ('tuft', 1116, 296), ('clump-grass', 1203, 294), ('clump-mixed', 1325, 304)),
     'forest-copse': (('clump-mixed', -96, 304),),   # a floor piece sweeps 768 px of objects to its left (factor 1.6), so only the start takes one
     'forest-copse-den': (('clump-mixed', -96, 304),),
+    'forest-fork': (('clump-mixed', -96, 304), ('clump-fern', 80, 304)),
+    'forest-fork-den': (('clump-mixed', -96, 304), ('clump-fern', 80, 304)),
     'forest-boss': (('clump-fern', -96, 304), ('clump-leaves', 53, 304), ('clump-mixed', 216, 304), ('clump-fern', 392, 296)),
 }
 # The middle of the long rooms (#664, D153, author 2026-11-27: sample A of forest-1-spider): now and then a hanging piece between
@@ -286,6 +292,7 @@ MIDDLE = {
     'forest-gate': (('near-sprig', 464, 0), ('rise-reeds', -42, 130), ('rise-fern', 796, 112)),
     'forest-canopy': (('near-sprig', 360, 0), ('near-fern', 768, 0), ('rise-reeds', -75, 130), ('near-sprig', 1120, 0)),   # a fern by the swaying hanging vines
     'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-reeds', 812, 130), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2283, 0), ('rise-reeds', 1222, 130)),
+    'forest-fork': (('near-sprig', 360, 0), ('near-fern', 700, 0), ('near-sprig', 1639, 0), ('rise-reeds', 215, 130), ('near-sprig', 1217, 0), ('rise-reeds', 2448, 130), ('near-sprig', 2061, 0)),
 }
 # every forest map and its rooms' sharp foreground
 MAPS = {name: {room: pieces + MIDDLE.get(room, ()) + MORE_BOTTOM[room] for room, pieces in rooms.items()}

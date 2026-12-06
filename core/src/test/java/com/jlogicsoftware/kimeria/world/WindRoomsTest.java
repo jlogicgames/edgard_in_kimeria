@@ -54,6 +54,13 @@ class WindRoomsTest {
      */
     private static final Set<String> NO_NEAR_GLINT = Set.of("forest-1-escalators", "forest-1-climb");
     /**
+     * Single cameras (not whole rooms) where no crown or mid glint is lit near the hero (#856, 2026-12-06): the middle camera of {@code forest-fork},
+     * whose 1,792 px have a crown only at each end (the accepted gap of D162 for the middle trees, {@code docs/ART_DIRECTION.md}, "Trees and crowns")
+     * and whose middle window shows no mid leaf spot under the cap; the grove still shows the gusts there (the {@code ANY_PER_GUST} floor holds at
+     * every camera, this one included) and both end cameras keep the {@code NEAR_PER_GUST} floor.
+     */
+    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1");
+    /**
      * The fewest crown and mid glints any one gust lights at the first, middle or last camera of every other room, and the fewest of
      * all three depths at any view of any room (the first {@value #GUSTS} gusts of each room's own seed, 2026-11-28, leaf patches).
      */
@@ -178,7 +185,7 @@ class WindRoomsTest {
                 for (int gust = 0; gust < GUSTS; gust++) {
                     assertTrue(anyByGust[gust] >= ANY_PER_GUST, where + " gust " + gust + " lights " + anyByGust[gust]);
                     if (anyByGust[gust] < fewest[1]) { fewest[1] = anyByGust[gust]; fewestAt[1] = where; }
-                    if (NO_NEAR_GLINT.contains(level.currentRoomName())) continue;
+                    if (NO_NEAR_GLINT.contains(level.currentRoomName()) || NO_NEAR_GLINT_AT.contains(where)) continue;
                     assertTrue(nearByGust[gust] >= NEAR_PER_GUST, where + " gust " + gust + " lights " + nearByGust[gust] + " near");
                     if (nearByGust[gust] < fewest[0]) { fewest[0] = nearByGust[gust]; fewestAt[0] = where; }
                 }

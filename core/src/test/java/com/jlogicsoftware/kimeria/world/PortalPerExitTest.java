@@ -52,7 +52,7 @@ class PortalPerExitTest {
             } while (level.hasNextRoom());
             assertTrue(!level.portal().placed() || level.portal().levelEnd(), map + ": the last room has no room-exit portal");
         }
-        assertEquals(5 + 11 + 10, exits, "26 exits in the shipped maps (6 + 12 + 11 rooms, the side room's portal is not on the linear walk); a new room must bring its portal");
+        assertEquals(5 + 11 + 11, exits, "27 exits in the shipped maps (6 + 12 + 12 rooms; a side room is not walked here, D205); a new room must bring its portal");
         assertEquals(1, gated, "one lever-gated exit, in forest-gate (#852)");
     }
 

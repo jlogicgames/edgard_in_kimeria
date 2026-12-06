@@ -1,0 +1,135 @@
+package com.jlogicsoftware.kimeria.world;
+
+import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.effects.Shaders;
+import com.jlogicsoftware.kimeria.effects.SoftDot;
+import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
+import com.jlogicsoftware.kimeria.entity.items.Collectable;
+import com.jlogicsoftware.kimeria.entity.items.ItemType;
+import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * The second decoy room (#856, D205): {@code forest-fork}, a long room (1792 px, about three screens) with its real exit at the end and a decoy
+ * portal on a ledge off the route, and its side room {@code forest-fork-den} (one screen) where the Mushroom lies on a detour ledge. The route is
+ * the scripted hero of {@link ForestForkRoute}: ordinary controls, no ammunition, never the decoy. Times are the author's (mastered) measurements
+ * of that hero, not novice playtests. World Y grows downward: the floor top is y 304, the decoy ledge top y 240.
+ */
+class ForkRoomTest {
+    private static final float STEP = HeadlessLevelHarness.STEP;
+    /** The zero-charge required route (D105's beat time), from the entrance to the exit, pinned within 0.1 s. */
+    static final float REQUIRED_S = 13.42f;
+    /** The longest route the room's replay budget allows (D19: about 20 s for the required route). */
+    private static final float BUDGET_S = 20f;
+    /** Where the last beat, the flying beetle, stands: a death there is the worst retry (D105: about 15 s at most). */
+    private static final float LAST_BEAT_X = 1440;
+    private static final float WORST_RETRY_LIMIT_S = 15f;
+    private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
+
+    @BeforeEach void setUp() { harness.setUp(); }
+    @AfterEach void tearDown() { Shaders.dispose(); SoftDot.dispose(); harness.restoreGlobals(); }
+
+    private Player fresh() { return new Player(harness.assets(), harness.game(), 0, 0); }
+    private Level fork() { return harness.room("forest-2", "forest-fork"); }
+
+    /** What one run of the route found. */
+    private record Run(boolean exited, boolean died, boolean touchedDecoy, int frames, int framesAtLastBeat) { }
+
+    /** Walks the route after {@code delay} idle frames (the beats start in whatever phase the entrance lands in) until the exit, a hit or 60 s. */
+    private Run run(int delay) {
+        Level level = fork();
+        float roomX = level.currentRoomBounds().x;
+        ForestForkRoute route = new ForestForkRoute(level);
+        boolean decoy = false;
+        int lastBeat = -1;
+        for (int f = 0; f < 60 * 60; f++) {
+            harness.held.clear();
+            harness.pressed.clear();
+            if (f >= delay) route.drive(level, harness.held, harness.pressed);
+            level.update(STEP);
+            decoy |= level.atDecoy();
+            if (lastBeat < 0 && level.player.position.x - roomX >= LAST_BEAT_X) lastBeat = f + 1 - delay;
+            if (level.player.isGotHit()) return new Run(false, true, decoy, f + 1 - delay, lastBeat);
+            if (level.atRoomExit()) return new Run(true, false, decoy, f + 1 - delay, lastBeat);
+        }
+        return new Run(false, false, decoy, -1, lastBeat);
+    }
+
+    // ---- the layout ----
+
+    @Test void theRoomsAreWhereTheCardsPutThem() {
+        Level level = fork();
+        RoomLayout layout = level.roomLayout;
+        assertEquals("forest-fork", layout.rooms.get(layout.linearCount - 2).id());
+        assertEquals("forest-boss", layout.rooms.get(layout.linearCount - 1).id());
+        assertEquals("forest-fork-den", layout.rooms.get(layout.linearCount + 1).id());
+        assertTrue(layout.isSide(layout.linearCount + 1));
+        assertEquals(1792f, level.currentRoomBounds().width, "about three screens (640 px each)");
+        var decoy = layout.decoyNamed("forest-fork-den");
+        assertEquals(layout.linearCount - 2, decoy.longRoom());
+        Rectangle d = decoy.rect(), room = level.currentRoomBounds(), exit = layout.rooms.get(layout.linearCount - 2).exit();
+        assertTrue(d.x - room.x > 640, "the decoy lies beyond the first view");
+        assertTrue(exit.x - (d.x + d.width) < 320, "the real exit comes into view from the decoy's side");
+        assertEquals(240f, d.y + d.height, 0.01f, "the portal stands on a ledge 64 px over the floor (D167)");
+    }
+
+    @Test void theDecoyStartIsClearOfEveryLethalObject() {
+        Level level = fork();
+        var decoy = level.roomLayout.decoyNamed("forest-fork-den");
+        Rectangle start = new Rectangle(decoy.start().x - 16, decoy.start().y - 16, 32, 32);
+        for (var o : level.objects) {
+            if (!(o instanceof Enemy<?> e)) continue;
+            assertTrue(Math.abs(e.getX() - start.x) >= 96, e.getClass().getSimpleName() + " within 96 px of the decoy's start");
+        }
+    }
+
+    // ---- the required route ----
+
+    @Test void theRequiredRouteIsPinnedAndKeepsToTheFloor() {
+        Run run = run(0);
+        assertTrue(run.exited(), "the scripted route reaches the exit");
+        assertFalse(run.touchedDecoy(), "the required route never enters the decoy (D26)");
+        float seconds = run.frames() * STEP;
+        assertEquals(REQUIRED_S, seconds, 0.1f, "the required route (D105's beat time), pinned within 0.1 s");
+        assertTrue(seconds <= BUDGET_S, "inside the 20 s budget (D19)");
+        float worstRetry = run.framesAtLastBeat() * STEP;
+        System.out.printf(java.util.Locale.ROOT, "FORK route %.2f s (%d frames), the last beat at %.2f s%n", seconds, run.frames(), worstRetry);
+        assertTrue(worstRetry <= WORST_RETRY_LIMIT_S, "a death at the last beat costs " + worstRetry + " s, over D105's limit");
+    }
+
+    @Test void theRouteSurvivesEveryStartDelay() {
+        for (int delay = 0; delay <= 420; delay += 15) {
+            Run run = run(delay);
+            assertTrue(run.exited(), "the route dies or stalls after waiting " + delay + " frames at the entrance");
+            assertFalse(run.touchedDecoy());
+        }
+    }
+
+    // ---- the side room ----
+
+    private void enterTheDen(Level level) {
+        var decoy = level.roomLayout.decoyNamed("forest-fork-den");
+        Rectangle r = decoy.rect();
+        level.player.position.set(r.x + r.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, r.y + r.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+        assertTrue(level.atDecoy());
+        level.beginLeaving();
+        level.enterNextRoom(fresh());
+        assertTrue(level.inSideRoom());
+    }
+
+    @Test void theMushroomLiesOnTheDetourLedgeOverTheSecondPlatform() {
+        Level level = fork();
+        enterTheDen(level);
+        float roomX = level.currentRoomBounds().x;
+        Collectable mushroom = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.MUSHROOM).findFirst().orElseThrow();
+        assertEquals(456f, mushroom.position.x - roomX, 0.01f, "over the detour ledge (x 432-496, top y 128), which stands over the second spider's platform");
+        assertTrue(mushroom.position.y < 128, "above the ledge");
+        Rectangle exit = level.roomLayout.rooms.get(level.roomLayout.linearCount + 1).exit();
+        assertTrue(exit.x - roomX > 560, "the portal back is at the room's far end, in view from the entrance (640 px)");
+    }
+}

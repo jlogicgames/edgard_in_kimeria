@@ -124,10 +124,10 @@ until the page has had a user gesture, so the menu music waits for it. Other pla
 
 ## Rooms
 
-`forest-2` contains eleven rooms and a side room: the entry course (YellowMobs, Bats, two pits, the Bomb), a wall room
+`forest-2` contains twelve rooms and two side rooms: the entry course (YellowMobs, Bats, two pits, the Bomb), a wall room
 with a tree to climb and a leap over two walls (split from the entry by #376, redesigned by #545), the fissure room (two ember fissures and a ledge beetle), the glade (the forest wolf,
 met from a one-way branch, #331), the roost (a thorn root, the flying beetle met from under a low ledge and a falling stone, #330), the hollow (two mosquito swarms around a thorn root, #645), the ridge (the wolf leaping two mounds, met from a one-way ledge, #525), the copse (a three-screen walk that combines the flying beetle with the clocked column, with a red-ringed decoy portal on a ledge before the exit that leads to `forest-copse-den`, a one-screen gauntlet with a fireball charge as its prize, #855, D205), the gate (a thorn root, a RedMob and a leg-hold lead to a lever that opens the exit portal, which is not there until it is pulled, #852), a forest course with an ascending
-optional coin route, and the authored boss chamber. The boss starts on a throne; sword
+optional coin route, the fork (a three-screen walk with a second red-ringed decoy portal before the real exit; its side room `forest-fork-den` is a full-crowd gauntlet with the Mushroom as its prize, #856, D205), and the authored boss chamber. The boss starts on a throne; sword
 and fireball hits can defeat him. Top contact bounces safely, up to three times in a row: after the third the boss tells
 (it stands still, its core flares white, specks are drawn in) and the fourth stomp is met by a lethal blast round its body
 (steer away, land elsewhere or hit it; [D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)). The solid body blocks passage
@@ -179,7 +179,7 @@ canopy at x 1672. Authoring: [Rooms in Tiled](ROOMS.md) and the level-authoring 
 
 `forest-2` has two optional artifacts: Bat and Mushroom (D43, replacing Chicken and Key), each a
 two-frame 16×16 strip (`assets/images/objects/bat.png`, `mushroom.png`).
-Tiled uses object type `Collectable` with the name `Bat` or `Mushroom` (the object type `Bat` is the enemy). The author accepted their current positions as final for the MVP on 2026-10-19;
+Tiled uses object type `Collectable` with the name `Bat` or `Mushroom` (the object type `Bat` is the enemy). The author accepted their current positions as final for the MVP on 2026-10-19 and moved the Mushroom on 2026-12-05 into the side room `forest-fork-den` that the decoy portal of `forest-fork` leads to ([#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856), [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123));
 no relocation or additional artifact challenge paths are planned for this MVP (#72).
 World items animate like
 coins; collected icons appear in one row beside the coin counter, without adding coins.
@@ -355,7 +355,7 @@ letter by letter, and one press moves to the next line.
 Before committing to the fight, return to the forest entrance as often as needed. Secured
 pickups, enemy state, traps and mutable traversal-object state are retained on collection
 return. A spent falling platform or changed mechanism may leave an optional pickup route
-closed until Restart Level; the mandatory canopy exit and boss path remain open. Previously
+closed until Restart Level (since #856 the canopy's coin ascent); the mandatory canopy exit and boss path remain open. Previously
 collected items and killed enemies never respawn on return. Runtime retention is tracked in
 #158; acceptance for each campaign map is verified separately. See the [state policy](HEALER.md#state-policy)
 and [authoring contract](ROOMS.md#puzzle-platformer-authoring-contract-d26).

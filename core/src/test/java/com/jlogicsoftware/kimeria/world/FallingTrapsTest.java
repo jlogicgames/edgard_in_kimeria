@@ -610,10 +610,10 @@ class FallingTrapsTest {
         String one = Gdx.files.internal("tiles/forest-1.tmx").readString();
         assertEquals(2, one.split("type=\"FallingBranch\"", -1).length - 1, "forest-1: two branches (#500)");
         assertEquals(3, one.split("type=\"FallingStone\"", -1).length - 1, "forest-1: three stones (#500)");
-        // #261 (D59): forest-2 has no branch; its stones are at the end of forest-canopy and, since #330, at the end of forest-roost.
+        // #261 (D59): forest-2 has no branch; its stones are at the end of forest-canopy, since #330 at the end of forest-roost and since #856 in the middle of forest-fork.
         String two = Gdx.files.internal("tiles/forest-2.tmx").readString();
         assertFalse(two.contains("FallingBranch"), "forest-2 has no branch");
-        assertEquals(2, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: two stones (#330)");
+        assertEquals(3, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: three stones (#330, #856)");
         String text = Gdx.files.internal("tiles/forest-0.tmx").readString();
         assertEquals(1, text.split("type=\"FallingBranch\"", -1).length - 1, "D48: one branch");
         assertEquals(1, text.split("type=\"FallingStone\"", -1).length - 1, "D48: one stone");
@@ -640,7 +640,7 @@ class FallingTrapsTest {
                 l.enterNextRoom(new Player(assets, game, 0, 0));
             }
         }
-        assertEquals(6, stones, "forest-0 one, forest-1 three, forest-2 two");
+        assertEquals(7, stones, "forest-0 one, forest-1 three, forest-2 three");
     }
 
     // ---- Jump rule for the branch (D45): lethal at impact for anyone overlapping the landed box; in the fall only

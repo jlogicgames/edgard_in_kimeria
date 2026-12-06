@@ -121,7 +121,7 @@ class BossCombatTest {
 
     private void encounter() {
         level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        for (int room = 0; room < 10; room++) level.enterNextRoom(player());
+        while (level.hasNextRoom()) level.enterNextRoom(player()); // the boss is the last linear room
         level.roomRipple().clear(); // the test walks past the game's room change: the entrance ripple (#553) is not part of the fight
         boss = level.objects.stream().filter(Boss.class::isInstance).map(Boss.class::cast).findFirst().orElseThrow();
         frames(20);
@@ -228,7 +228,7 @@ class BossCombatTest {
         gameState(running, "PAUSED"); hotkeys.invoke(running);
         assertFalse(fade.active(), "Pause must ignore the shortcut");
         gameState(running, "PLAYING");
-        for (int room = 1; room <= 10; room++) { // walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, then the healer before the boss
+        for (int room = 1; room <= 11; room++) { // walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, fork, then the healer before the boss
             hotkeys.invoke(running); assertTrue(fade.active());
             hotkeys.invoke(running); // The same/held event must not restart an active transition.
             for (int frame = 0; frame < 4; frame++) fade.update(.25f, () -> {
@@ -236,7 +236,7 @@ class BossCombatTest {
             });
             assertFalse(fade.active());
         }
-        assertEquals(1296, level.currentRoomBounds().x);
+        assertEquals(10176, level.currentRoomBounds().x, "the healer stands at the exit of forest-fork (#856)");
         assertNull(level.boss(), "Healer opens before entering the boss room");
         assertFalse(running.isGameStarted());
         var state = KimeriaGame.class.getDeclaredField("uiState"); state.setAccessible(true);
@@ -377,7 +377,7 @@ class BossCombatTest {
         var load = KimeriaGame.class.getDeclaredMethod("loadLevel"); load.setAccessible(true); load.invoke(running);
         var field = KimeriaGame.class.getDeclaredField("level"); field.setAccessible(true);
         Level world = (Level) field.get(running);
-        for (int room = 0; room < 10; room++) world.enterNextRoom(new Player(assets, running, 0, 0));
+        while (world.hasNextRoom()) world.enterNextRoom(new Player(assets, running, 0, 0)); // the boss is the last linear room
         gameField(running, "player", world.player);
         running.setGameStarted(true); gameState(running, "PLAYING");
         assertFalse(world.victoryExitComplete());
@@ -454,6 +454,8 @@ class BossCombatTest {
         level.enterNextRoom(player()); // forest-ridge -> forest-gate (#852)
         assertTrue(level.hasNextRoom());
         level.enterNextRoom(player()); // forest-ridge -> forest-copse (#855)
+        assertTrue(level.hasNextRoom());
+        level.enterNextRoom(player()); // one more room before the boss since #856 (forest-fork)
         assertTrue(level.hasNextRoom());
         level.enterNextRoom(player());
         assertNotNull(level.boss());
@@ -1213,6 +1215,26 @@ class BossCombatTest {
         assertEquals(Vector2.Zero, shake());
     }
 
+    /** The side trip for the Mushroom (D205, #856): in through the decoy of forest-fork, take it, out by the side room's own portal; the return secures it. */
+    private void takeTheMushroomFromTheDen(Level world, KimeriaGame running) {
+        stand(world, world.roomLayout.decoyNamed("forest-fork-den").rect());
+        assertTrue(world.atDecoy());
+        world.beginLeaving();
+        world.enterNextRoom(new Player(assets, running, 0, 0));
+        assertTrue(world.inSideRoom());
+        world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast)
+            .filter(c -> c.type() == ItemType.MUSHROOM).forEach(Collectable::collideWithPlayer);
+        stand(world, world.roomLayout.rooms.get(world.roomLayout.decoyNamed("forest-fork-den").sideRoom()).exit());
+        assertTrue(world.atRoomExit());
+        world.beginLeaving();
+        world.enterNextRoom(new Player(assets, running, 0, 0));
+        assertFalse(world.inSideRoom());
+    }
+
+    private static void stand(Level world, Rectangle r) {
+        world.player.position.set(r.x + r.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, r.y + r.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+    }
+
     @Test void healerReturnDeathAndPaymentUseRealGameCoinBoundariesAndRestartClearsEffect() throws Exception {
         KimeriaGame running = new KimeriaGame();
         gameField(running, "playSounds", false);
@@ -1243,9 +1265,11 @@ class BossCombatTest {
         enter.invoke(running); // forest-ridge (#525) holds none either
         enter.invoke(running); // forest-copse (#855) holds none either: the decoy is no pickup
         enter.invoke(running); // forest-gate (#852) holds none either
-        enter.invoke(running);
+        enter.invoke(running); // forest-canopy
         world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).forEach(Collectable::collideWithPlayer);
-        enter.invoke(running); // Healer secures the canopy before opening.
+        enter.invoke(running); // forest-fork (#856)
+        takeTheMushroomFromTheDen(world, running);
+        enter.invoke(running); // Healer secures forest-fork before opening.
         var firstMeeting = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_GREETING.t(com.jlogicsoftware.kimeria.localization.Language.ENGLISH),
             firstMeeting.completeText(com.jlogicsoftware.kimeria.localization.Language.ENGLISH));
@@ -1258,7 +1282,7 @@ class BossCombatTest {
         assertEquals(2, world.objects.stream().filter(Collectable.class::isInstance).count());
         assertTrue(running.artifacts().hasFullSet("forest-2"));
         world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).forEach(Collectable::collideWithPlayer);
-        enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); // walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, the healer
+        enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); // walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, fork, the healer
         var returningMeeting = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
         var language = com.jlogicsoftware.kimeria.localization.Language.ENGLISH;
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_RETURN_GREETING.t(language), returningMeeting.completeText(language));

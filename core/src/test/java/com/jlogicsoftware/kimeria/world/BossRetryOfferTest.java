@@ -35,7 +35,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * mutable world as authored, keeping the loot already secured and the monsters already killed.
  */
 class BossRetryOfferTest {
-    private static final int CANOPY = 9, BOSS_ROOM = 10;
+    /** The rooms of {@code forest-2} by play order: the canopy, then {@code forest-fork} (#856, the room before the boss, so the pre-boss healer's stop is its exit), then the boss. */
+    private static final int CANOPY = 9, FORK = 10, BOSS_ROOM = 11;
 
     private final Assets assets = new Assets() {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
@@ -97,7 +98,7 @@ class BossRetryOfferTest {
 
     /** Walks the rooms to the one before the boss's, securing each, takes the pre-boss healer's stop and commits to the fight. */
     private void commitAndEnterBossRoom(Level level) throws Exception {
-        while (currentRoom(level) < CANOPY) level.enterNextRoom(player());
+        while (currentRoom(level) < FORK) level.enterNextRoom(player());
         level.prepareHealer();
         level.commitBossEncounter();
         level.enterNextRoom(player());
@@ -168,7 +169,7 @@ class BossRetryOfferTest {
         Level level = forest();
         for (int death = 0; death < 30; death++) { level.playerDied(); level.resetCurrentRoom(player()); }
         assertEquals(0, level.bossRetryOffers().deaths(), "deaths on the way to the boss are ordinary retries");
-        while (currentRoom(level) < CANOPY) level.enterNextRoom(player());
+        while (currentRoom(level) < FORK) level.enterNextRoom(player());
         level.prepareHealer();
         artifacts.drinkBossElixir("forest-2");
         level.commitBossEncounter();
@@ -204,7 +205,7 @@ class BossRetryOfferTest {
         assertEquals(new Vector2(34, 256), level.player.position, "the first entrance, like a collection return");
         assertEquals(0, level.bossRetryOffers().deaths());
         assertEquals(0, level.bossRetryOffers().refusals());
-        while (currentRoom(level) < CANOPY) level.enterNextRoom(player());
+        while (currentRoom(level) < FORK) level.enterNextRoom(player());
         assertTrue(level.healerAhead(), "the usual pre-boss healer meeting is ahead again");
         level.prepareHealer();
         level.commitBossEncounter();
@@ -219,17 +220,22 @@ class BossRetryOfferTest {
         assertThrows(IllegalStateException.class, () -> level.returnAfterBossRetryOffer(player()));
     }
 
-    /** The collapsed platform 115 hid Mushroom 95 until Restart Level (D26); after the offer is accepted the canopy is as authored again. */
-    @Test void acceptingRestoresTheCollapsedPlatformSoTheMushroomIsReachableAgain() throws Exception {
+    /**
+     * The collapsed platform 115 hid the coins of the canopy's optional ascent until Restart Level (D26; before #856 it hid Mushroom 95 as
+     * well, which now lies in the decoy's side room, off every one-shot support); after the offer is accepted the canopy is as authored again.
+     */
+    @Test void acceptingRestoresTheCollapsedPlatformSoTheCoinsOnTheAscentAreReachableAgain() throws Exception {
         Level level = forest();
         for (int room = 0; room < CANOPY; room++) level.enterNextRoom(player());
         var platform = (FallingPlatform) roomOwner(level, 115);
         platform.collideWithActor(); platform.update(8f); platform.update(2f);
         assertTrue(platform.isRemoved(), "the one-shot platform is spent");
+        level.enterNextRoom(player());
         level.prepareHealer();
         level.returnForCollection(player()); // an ordinary return keeps it as played (D26)
         for (int room = 0; room < CANOPY; room++) level.enterNextRoom(player());
         assertTrue(roomOwner(level, 115).isRemoved(), "a collection return keeps the collapsed platform");
+        level.enterNextRoom(player());
         level.prepareHealer();
         level.commitBossEncounter();
         level.enterNextRoom(player());
@@ -242,8 +248,10 @@ class BossRetryOfferTest {
         assertFalse(restored.isRemoved());
         assertFalse(restored.isFalling());
         assertTrue(level.fallingPlatforms.contains(restored), "back among the live platforms");
-        assertTrue(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.MUSHROOM),
-            "the Mushroom is still there to collect");
+        assertTrue(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN),
+            "the coins on the ascent are still there to collect");
+        assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.MUSHROOM),
+            "#856: the Mushroom is no longer in the canopy, it lies in the decoy's side room");
     }
 
     /**

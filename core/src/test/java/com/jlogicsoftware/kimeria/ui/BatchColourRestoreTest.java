@@ -29,7 +29,7 @@ class BatchColourRestoreTest {
     }
 
     private Boss bossRoom() {
-        Level level = harness.roomOf("forest-2", 10);
+        Level level = harness.room("forest-2", "forest-boss");
         return level.boss();
     }
 

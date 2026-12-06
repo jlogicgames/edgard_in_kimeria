@@ -17,10 +17,10 @@ moved for density (#617, D172)" below).
 
 The Forest levels are the tutorial `forest-0`, then `forest-1`, then the boss level `forest-2`
 (intended Forest order: `forest-0` → `forest-1` → `forest-2`, [D32](DECISIONS.md#d32-forest-level-order-and-identity)). A level is one TMX map
-containing an ordered chain of rooms. `forest-2` has eleven
-rooms in play order and one side room: `forest-entry` (736 px), `forest-walls` (560 px, split off it by #376; 16 px longer since #794), `forest-fissure` (640 px, the
+containing an ordered chain of rooms. `forest-2` has twelve
+rooms in play order and two side rooms (`forest-copse-den` and `forest-fork-den`, kept out of the list, D205): `forest-entry` (736 px), `forest-walls` (560 px, split off it by #376; 16 px longer since #794), `forest-fissure` (640 px, the
 ember fissure's teaching room, #366, appended at the map's end, see "forest-2 fissure room" below), `forest-glade` (832 px, the forest wolf's first room, #331, appended at the map's end after it, see "forest-2 glade room" below), `forest-roost` (736 px, the forest flying beetle's first room, #330, appended at the map's end after it, see "forest-2 roost room" below), `forest-hollow` (736 px, the mosquito swarm's first room, #645, appended at the map's end after it, see "forest-2 hollow room" below), `forest-ridge` (864 px, the wolf on its route, #525, appended at the map's end after it, see "forest-2 ridge room" below), `forest-copse` (1920 px, three screens, #855: the flying beetle and the clocked column combined, with the first decoy portal on a ledge before its exit, appended at the map's end after it; its side room `forest-copse-den`, 640 px, is kept out of the play order, D205, see "forest-2 copse rooms" below), `forest-gate` (800 px, the exit portal that a lever opens, #852, appended at the map's end after the copse, see "forest-2 gate room" below), `forest-canopy`
-(1120 px, with an ascending optional coin route) and the authored 448 px boss chamber. The canopy RoomExit
+(1120 px, with an ascending optional coin route), `forest-fork` (1792 px, #856, three screens: the second decoy portal and the side room `forest-fork-den` with the Mushroom, see "forest-fork and forest-fork-den (#856)" below) and the authored 448 px boss chamber. The `forest-fork` RoomExit
 leads into forest-boss. Boss death and the automatic victory walk lead to the post-boss healer dialogue (#86);
 its final advance completes the level; as the last level it opens the ending scroll and then the menu, with the save cleared.
 `forest-1` has twelve rooms since #500 batch 3 ([D110](DECISIONS.md#d110-forest-1s-trap-course-is-split-in-two-the-escalators-and-the-puffball-each-get-a-room-and-the-course-loses-a-tuft-and-a-lever-pair-500-499): the 1280 px trap course was split at x 640 into the 640 px `forest-1-escalators`, third in play order, and the 640 px `forest-1-traps`, fourth; see "Reworked under D105, batch 3" below), eleven since #484 (the `forest-1-spider`, fifth in play order after the lever lesson, 1120 px since #500, and the 640 px `forest-1-climb`, seventh after the bramble room: the forest spider and the snail met one at a time, then the spider climbing to a hero waiting for a lift, see "forest-1 spider rooms" below, both authored at the end of the map), nine since #365 (the 640 px `forest-1-hive`, [D90](DECISIONS.md#d90-the-hanging-hive-a-rhythm-trap-whose-stingers-fall-as-a-band-365-2026-11-17), eighth in play order after the guard room: the hanging hive over open floor, then over a ladder, see "forest-1 hive room" below, authored at the end of the map), eight since #364 (the 640 px `forest-1-bramble`, [D89](DECISIONS.md#d89-the-creeping-bramble-a-clocked-thorn-arm-across-a-lane-taught-at-a-ladder-exit-364-2026-11-17), fifth in play order after the lever lesson: the creeping bramble over a ladder top, see "forest-1 bramble room" below, authored at the end of the map), seven since #363 (the 640 px `forest-1-deadfall`, [D88](DECISIONS.md#d88-the-trip-line-deadfall-a-touch-trap-whose-trigger-is-drawn-on-the-floor-363-2026-11-17), second in play order: the trip-line deadfall met alone, authored after the end of the map like `forest-1-mob` and listed between it and the trap course), six since #418, five since #375 ([D85](DECISIONS.md#d85-forest-1-opens-with-the-first-redmob-alone-in-a-room-of-its-own-375-2026-11-17): the 800 px `forest-1-mob`, the first RedMob alone and then a refill, is played first although it lies after the tree room on the map, because the `Rooms` list sets the order), four since #349, three since #104 and two since #187 ([D67](DECISIONS.md#d67-forest-1-grows-a-route-room-one-lever-two-supports-in-opposite-states-and-a-one-shot-step-to-the-refill-187-2026-11-15)): the 1280 px trap course (`forest-1-traps`, [D58](DECISIONS.md#d58-forest-1-traps-and-a-second-redmob-three-traps-and-one-enemy-in-the-open-stretch)), the 640 px lever lesson room (`forest-1-lever`, [D86](DECISIONS.md#d86-forest-1-gets-a-lever-lesson-room-one-lever-a-ladder-and-a-lift-in-opposite-states-418-2026-11-17), see "forest-1 lever room" below, authored after the end of the map like `forest-1-mob` and listed between the trap course and the route room), the 832 px route room (`forest-1-route`, see "forest-1 route room" below) and the 768 px guard room (`forest-1-guard`, [D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15), see "forest-1 guard room" below) and the 640 px tree room (`forest-1-tree`, [D80](DECISIONS.md#d80-tree-branches-one-way-perches-and-rotten-branches-349-playtest-f13-2026-11-16), see "forest-1 tree room" below); the checkpoint on the tree room's crown leads to `forest-2`. See [MVP.md](MVP.md). Replay budgets and measured
@@ -260,8 +260,8 @@ and verify that Restart Level restores the authored opportunity. Do not weaken t
 20-second mastered-route or 60-second first-learning hypotheses to disguise an inaccessible
 mandatory route; those budgets remain separate from this contract.
 
-The forest Mushroom case is optional: spent platform 115 may close its route until Restart Level,
-but the canopy exit remains reachable without the Mushroom. Runtime retention is tracked in #158;
+The canopy's coin ascent is optional: spent platform 115 may close its route until Restart Level,
+but the canopy exit remains reachable without it (Mushroom 95 moved to the side room `forest-fork-den` under [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)). Runtime retention is tracked in #158;
 acceptance for each campaign map is verified separately. The authoring rule applies to
 future rooms and all required tablet fragments.
 
@@ -649,7 +649,7 @@ Measured map SHA-256 values:
 
 The author accepted the existing Bat and Mushroom positions as final for the MVP on
 2026-10-19: Bat is object 94 at (448, 240), Mushroom is object 95 at (1728, 208) in
-`forest-3.tmx` (now `forest-2.tmx`). Keep these placements; no relocation or additional artifact challenge
+`forest-3.tmx` (now `forest-2.tmx`); the author moved the Mushroom into `forest-fork-den` on 2026-12-05 ([#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)). Keep these placements; no relocation or additional artifact challenge
 paths are planned for this MVP. Collection remains optional for completion.
 
 The pre-release artifact checklist is maintained in [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md#rooms-pickups-and-traps).
@@ -802,14 +802,14 @@ the blast square (about 624–688) and a running escape of about 64 px overlap n
 | 1440–1488 | One-tile step; RedMob (id 68), zone 1408–1488 | Sword again, now beside terrain |
 | 1488 | Optional one-way platform | Start of the optional climb |
 | 1568 | **FallingPlatform** (id 115, was a fixed platform) holding coin 87 | **Falling platform, alone**: 1 s warning (1.5 s with Assist). Ground is 80 px below; isolated from bombs and nearby walking enemies at spawn; a bad landing can spend the optional ascent |
-| 1648–1728 | One-way platform and the Mushroom | Optional reward |
+| 1648–1728 | One-way platform (the Mushroom lay here until [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)) | Optional reward |
 | 1850 | Thorn vine (1896 before #705, 1946 before #717) | Rhythm |
 | 2128 | Exploding root | Touch |
 | 2288 | Falling stone | Position |
 | 2384 | RoomExit (the room ends at x 2464) | |
 
 The collapse is one-way and remains secured after room exit or healer return. A player
-who lets it fall before reaching the upper route may lose the optional Mushroom/coin ascent
+who lets it fall before reaching the upper route may lose the optional coin ascent (and, until [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856), the Mushroom)
 until Restart Level. The required route never needs the platform. This map fact makes
 the one-shot cue and optional-route consequence an explicit manual fairness check under
 D26; older teaching-layout route results below do not establish that acceptance.
@@ -861,7 +861,7 @@ the test version.
 ## Current replay measurements after removing bat slow motion
 
 These 2026-10-20 timings predate #158's secured falling-platform retention. They remain
-movement/replay references, not evidence that Mushroom 95 remains reachable after platform 115
+movement/replay references, not evidence that the canopy's optional ascent (then holding Mushroom 95) remains reachable after platform 115
 has been secured collapsed. Final-policy route evidence is in [HEALER.md](HEALER.md#room-state-retention-validation-2026-10-24-158).
 
 The historical 2026-10-14 table above includes the superseded proximity slow motion.
@@ -1622,7 +1622,7 @@ Object positions are on the room card.
 ## forest-2 copse rooms (#855, D205)
 
 `forest-copse`, x 6816-8736 (1920 px, three screens), floor top y 304, side walls at x 6816-6832 and x 8720-8736; appended at the map's end after `forest-ridge`
-and listed after it in `Rooms`, so it is room 8 of 11 (the gate, the canopy and the boss are 9, 10 and 11). Its side room `forest-copse-den`, x 8736-9376 (640 px, one screen), is a `SideRoom`
+and listed after it in `Rooms`, so it was room 8 of 11 when it was built, and is room 8 of 12 since #856 (the gate, the canopy, the fork and the boss are 9, 10, 11 and 12). Its side room `forest-copse-den`, x 8736-9376 (640 px, one screen), is a `SideRoom`
 marker and stays out of the play order (D205). Object positions, the sketch and the measurements are on the cards ([ROOM_CARDS.md](ROOM_CARDS.md#forest-copse),
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-copse-den)); the scripted routes are `ForestCopseRoute` (the long room, with and without the nook), `ForestCopseDenRoute` (the escape) and the
 tests `ForestCopseTest` and `ForestCopseDenTest`.
@@ -1635,7 +1635,7 @@ tests `ForestCopseTest` and `ForestCopseDenTest`.
 
 ## forest-2 gate room (#852, D206)
 
-`forest-gate`, x 9376-10176 (800 px), floor top y 304, side walls at x 9376-9392 and x 10160-10176 (down to the floor). It is appended at the map's end (forest-2 grew from 586 to 636 tiles, after the copse and its den) and listed after `forest-copse` in `Rooms`, so it is played between the copse and the canopy (room 9 of 11; the canopy stays the room before the boss). The `Deadline` is unchanged: the room has no pit. Card and object positions: [ROOM_CARDS.md](ROOM_CARDS.md#forest-gate).
+`forest-gate`, x 9376-10176 (800 px), floor top y 304, side walls at x 9376-9392 and x 10160-10176 (down to the floor). It is appended at the map's end (forest-2 grew from 586 to 636 tiles, after the copse and its den) and listed after `forest-copse` in `Rooms`, so it is played between the copse and the canopy (room 9 of 11, 9 of 12 since #856; the canopy stayed the room before the boss until #856). The `Deadline` is unchanged: the room has no pit. Card and object positions: [ROOM_CARDS.md](ROOM_CARDS.md#forest-gate).
 
 - **The way out is not there.** The `RoomExit` (x 10144, y 256, 16x48, against the right wall) carries `dormant` = true, so the room starts with a bare wall. The `Trigger` "Portal lever" (x 10016, 128 px before the exit) has `target` = the exit's object id. Pulling it plays `portal_open` and grows the portal from a point at the centre of its oval over 1 s; the exit is live only when it has grown.
 - **The route:** jump the thorn root (x 9520), beat the RedMob (x 9712), stand short of the leg-hold (x 9872) until it snaps and walk over it, pull the lever, walk to the portal. The 128 px between the lever and the exit are empty: nothing lethal comes after the pull.
@@ -1984,7 +1984,7 @@ Walk the canopy as before; pass the vine in a lifted-vine window; **jump the roo
 
 ### Collection returns, boss route and post-boss validation
 
-The healer's collection returns re-enter the canopy and pass the new stretch (times above). The boss rules and `POST_BOSS_VALIDATION.md` are unaffected: the boss room is translated by +448 and nothing inside it changes; the victory walk and the guide scene run in the boss room; the F4/F6 debug paths and the "no checkpoint or F5 on a boss map" rule are independent of x. `BOSS.md` carries the moved coordinates (entrance 2640,304; Boss object 2912,304).
+The healer's collection returns re-enter the canopy and pass the new stretch (times above); since #856 they also pass `forest-fork` (the room before the boss) and its side room `forest-fork-den`, where the Mushroom lies (`RoomReplayTest`, [ROOM_CARDS.md](ROOM_CARDS.md#forest-fork-den)). The boss rules and `POST_BOSS_VALIDATION.md` are unaffected: the boss room is translated by +448 and nothing inside it changes; the victory walk and the guide scene run in the boss room; the F4/F6 debug paths and the "no checkpoint or F5 on a boss map" rule are independent of x. `BOSS.md` carries the moved coordinates (entrance 2640,304; Boss object 2912,304).
 
 ### Deviations from the plan as approved
 
@@ -2019,3 +2019,19 @@ A lore page ([D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-
 - **One per room, at most.** About one page per room that has the room for it; a room with no fair ledge gets none and is never reworked for a page.
 - **Rollback.** D26 holds: a page picked up before a checkpoint or a level change is lost with the room if the hero dies, and a retry puts it back where it was.
 - **Card and registry.** A room with a page names it in the card's `Optional` row (the page's x and y, the chain, and "lore page n of 6"); the Tiled type `Collectable` named `Page` gets one registry row (element `lore-page`, Beat kind `pickup`) in the same change that places the first one. A change to a room that gets a page runs `check_tiled_links.py`, `validateParallax` (the page lies clear of foreground pieces, rule B) and `RoomCardsTest`.
+
+## forest-fork and forest-fork-den (#856, D205)
+
+The second decoy room (author's slot, 2026-12-05): `forest-fork` is the last ordinary room of the Forest (x 10176-11968, 1792 px, about three screens), so the healer's door is its exit, and the side room
+`forest-fork-den` (x 11968-12608, one screen) is reached through its decoy portal. Cards: [ROOM_CARDS.md](ROOM_CARDS.md). The numbers here are measured on the shipped map.
+
+- **Long room.** Floor top y 304; `RoomStart` (32, 256); two thorn roots at x 288 and 576, the snail at 736, the spider at 1040, the falling stone at 1216 (a seven-tile dirt block, the lip at y 112), the flying beetle at 1440 (patrol 1392-1440), the decoy on a one-way ledge
+  at x 1600-1664 (top y 240) with `DecoyStart` (1576, 256), the real exit at x 1728-1760. The required route (`ForestForkRoute`, `ForkRoomTest`: ordinary controls, no ammunition, never the decoy) takes **13.42 s**; it survives every entrance delay from 0 to 420 frames; the worst retry, a death at the
+  flying beetle, costs 11.42 s. `RoomReplayTest.forestForkRequiredRouteFitsTwentySeconds` pins it with the ripple pauses inside the 20 s budget (D19).
+- **Side room.** Floor top y 304 and five one-way platforms: P0 x 144-208 (top y 240, the 64 px step off the floor), three 112 px over the floor, one per spider, U1 x 240-336, U2 x 384-480, U3 x 528-592 (top y 192), and the Mushroom's ledge P4 x 432-496 (top y 128) over U2;
+  the Mushroom (map object 95, moved from the canopy with its id) hovers over P4. The crowd is the author's: 3 beetles, 3 flying beetles at the lowest allowed height, 3 spiders, 2 bats, 3 thorn roots, 2 stones (placements on the card). The escape is the floor, one learned route of 4.58 s
+  (`ForkDenRoute.ESCAPE`); the trip that takes the Mushroom and leaves is 4.33 s (`ForkDenRoute.DETOUR`). The sweep of an imprecise hero (start 0 to 59 frames late, every action start shifted by up to 12 frames, 6,000 runs, seed 77; `ForkDenEscapeTest`) escapes **6.75 %** of the runs with the learned route
+  (the author's "about 1 in 20"), takes the Mushroom and leaves in 21.70 % with the detour route, and a route searched against the sweep itself escapes 99.83 % (83.63 % with the Mushroom): the share belongs to the first, fastest route, and the den is beaten reliably by a hero who has learned its timing. Shifts of 3 and 6 frames leave
+  the learned route 33.33 % and 12.30 %. A death in the den rolls the Mushroom back and replays the room; the portal back secures it (`ForkDenEscapeTest`, `RoomTest`). Allocation: the crowd's own cost is 1.6 to 4.5 B/frame (5 isolated runs, the den with its whole crowd minus the same den without it, the hero never hit, `AllocationBudgetTest.forestForkDenWithItsWholeCrowdAlive`, ceiling 8).
+- **Why the contrast gate shapes the layout.** The moon is fixed on the screen (factor 0), so a falling stone whose lip hangs at the height of the moon (y 48 to 96) is seen against it at some camera and fails the active-object outline limit (D76); the lip hangs at y 112. The flying beetle passes the same limit only over x 1376-1480 and from x 1640 on, so it patrols 1392-1440 and the decoy stands to its right.
+  Foreground, trees and decor follow [ART_DIRECTION.md](ART_DIRECTION.md) ("Trees and crowns"): the middle of the room carries no crown (an accepted gap, `validateContrast`), and the foreground pieces were placed by `tools/parallax_game.py`.

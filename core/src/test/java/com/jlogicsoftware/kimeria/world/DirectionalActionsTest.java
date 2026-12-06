@@ -643,7 +643,7 @@ class DirectionalActionsTest {
         tap(ranged()); frames(20);
         assertTrue(mob.isDefeated());
         level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        for (int room = 0; room < 10; room++) level.enterNextRoom(player()); // entry, walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, then the boss room (#331, #330, #645, #525, #855, #852)
+        while (level.hasNextRoom()) level.enterNextRoom(player()); // entry, walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, fork, then the boss room, the last linear room (#331, #330, #645, #525, #855, #852, #856)
         frames(2);
         var boss = level.boss();
         var fireball = new com.jlogicsoftware.kimeria.entity.items.Fireball(level, boss.hitboxBounds().x, boss.hitboxBounds().y, true);
