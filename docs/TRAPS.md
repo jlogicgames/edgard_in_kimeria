@@ -532,8 +532,8 @@ on its own clock ([BOSS.md](BOSS.md#special-attacks-and-poise-625-d157), D157).
 
 **Approved in outline by the author on 2026-12-05** (red-ring entry ripple with its own darker sound, the mid-level Continue key, the `Rooms`-layer marker); **the look changed twice on 2026-12-06 at the author's word:** the first look, a violet portal with a red halo, was made for a decoy; once the portal led to a real extra room (#855, #856) it became a plain crimson portal with no halo (#866); after the fifth playtest (F4) the author decided it is **redder, with the red halo back** (#871): a red ramp on the whole portal and the halo ring and its sparks round it. Built under [#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854), part of
 [#853](https://github.com/jlogicgames/edgard_in_kimeria/issues/853); [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)).
-**Built (#854); no catalogue row yet:** a row needs a shipped room that shows the type (`TrapTeachingRoomTest`), and the first one is
-[#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855). The row lands with that room (see "Load checks").
+**Built (#854); shipped in `forest-copse` and `forest-fork` ([#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855), #856):** the catalogue row exists
+(above, `Taught in` `forest-copse`) and `TrapCatalogTest` fails a shipped map that places the type with no row (see "Load checks").
 A portal like a room's exit (D123), in red, in a long late Forest room, standing before the real exit. Walking into it is a
 choice: it leads to a one-screen side room full of known monsters, with a prize, and back. The review frame
 ([decoy-portal-frame.png](references/decoy-portal/decoy-portal-frame.png): violet exit, the red side-room portal with its halo, amber level end, on the night colour, two moments 0.9 s apart) shows the look of #871.
