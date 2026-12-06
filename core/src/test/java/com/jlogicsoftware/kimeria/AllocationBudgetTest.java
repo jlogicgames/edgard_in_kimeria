@@ -259,6 +259,8 @@ class AllocationBudgetTest {
     static final double DOOR_TEST_CEILING = 8;
     /** Measured 0.6, 0.5 and 0.6 B/frame in 3 runs (2026-12-05, #854, D205; the room change's 0.5 is the baseline, the same 8 B ceiling): the side trip's per-frame cost, a red leave at the decoy every 60 frames with the red entry ripple 30 frames later, the whole room and both portals drawn each frame; the room switch itself is a load-time event, not measured. */
     static final double SIDE_TRIP_CEILING = 8;
+    /** Measured 381.0, 381.4 and 381.4 B/frame in 3 isolated runs (2026-12-06, #855; ThreadMXBean through {@code AllocationProbe}): the first decoy's side room with its whole crowd alive (two beetles, two flying beetles, two spiders, two bats, three thorn roots, two stones, the prize), the hero walking it to and fro (invulnerable, so the crowd keeps acting), update and render through the real {@code Level}. The crowd adds nothing measurable: the same room with every enemy removed measured 380.1, with only the beetles, flying beetles, spiders, bats, roots or stones removed 380.1 to 381.7, and the long room beside it 380.1 walking and 416.8 standing still; the 380 B is the forest-2 rooms' common harness cost (fireflies and the test's batch; the fissure room is 536.8, the room with fireflies 568.0, the boss room 464.0). Ceiling = highest run + about 10 %. */
+    static final double COPSE_DEN_CEILING = 420;
 
     /** Measured 0.0 B/frame in 3 runs (#303: the projection copy is a held {@code Matrix4}; before: 96.0 from {@code getProjectionMatrix().cpy()}, step 4: 160.0 with two {@code Color} copies). */
     static final double BOSS_HUD_CEILING = 8;
@@ -2086,6 +2088,28 @@ class AllocationBudgetTest {
         assertTrue(level.decoyLeaving() && level.roomRipple().red(), "the red leave must be the one measured");
         assertTrue(peak[0] > 0 && peak[1] > 0, "the ripple must act in this scenario");
         assertWithinBudget("side trip ripple and decoy halo", SIDE_TRIP_CEILING, bytes);
+    }
+
+    /** #855: the den of the first decoy room with its whole crowd alive: the invulnerable hero walks it right and left (300 frames each way) so every monster notices, winds up and strikes. */
+    @Test void copseDenWithItsWholeCrowdThroughTheRealLevel() {
+        Level level = harness.room("forest-2", "forest-copse");
+        Rectangle decoy = level.roomLayout.decoys.get(0).rect();
+        level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+        level.beginLeaving();
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        assertEquals("forest-copse-den", level.currentRoomName());
+        harness.invulnerable = true;
+        Rectangle view = new Rectangle(level.currentRoomBounds());
+        int[] alive = new int[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (i % 300 == 0) { harness.held.clear(); harness.held.add((i / 300) % 2 == 0 ? com.badlogic.gdx.Input.Keys.D : com.badlogic.gdx.Input.Keys.A); } // the harness's HashSet allocates per change: the key flips every 300 frames
+            level.update(STEP); level.render(batch, view);
+            if (i == 0) for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?> e && !e.isDefeated()) alive[0]++;
+        });
+        harness.held.clear();
+        assertTrue(alive[0] >= 8, "the whole crowd is alive: " + alive[0]);
+        assertWithinBudget("first decoy's den with its whole crowd", COPSE_DEN_CEILING, bytes);
+        System.out.printf(java.util.Locale.ROOT, "COPSE_DEN %.1f B/frame%n", bytes);
     }
 
     /** The room change (#553) through the real {@code Level}: every 60 frames the hero leaves, 30 frames later the next room's ripple plays (the room switch itself is a load-time event, not measured); the portal and the whole room are drawn each frame. The two {@code RippleEffect}s a change creates are an event cost and are counted. */

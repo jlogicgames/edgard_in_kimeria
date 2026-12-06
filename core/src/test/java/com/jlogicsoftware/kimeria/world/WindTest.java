@@ -172,7 +172,9 @@ class WindTest {
                 while (wind.gust() < GUSTS) {
                     wind.update(STEP);
                     if (wind.gust() < 0) continue;
-                    assertTrue(wind.period() <= 12 && wind.period() >= wind.sweepSeconds() + Wind.MIN_CALM_SECONDS - EPSILON, room.id() + " " + wind.period());
+                    // The drawn period is 8 to 12 s; a room too long for it takes its sweep plus the shortest calm instead (the model's own rule, "a long room stretches
+                    // the period", and the test above): forest-copse, 1920 px by the author's order (#855), sweeps for about 12.1 s, so its period is 12.43 s, not 12.
+                    assertTrue(wind.period() <= Math.max(12, wind.sweepSeconds() + Wind.MIN_CALM_SECONDS + EPSILON) && wind.period() >= wind.sweepSeconds() + Wind.MIN_CALM_SECONDS - EPSILON, room.id() + " " + wind.period());
                 }
             }
         }

@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * mutable world as authored, keeping the loot already secured and the monsters already killed.
  */
 class BossRetryOfferTest {
-    private static final int CANOPY = 7, BOSS_ROOM = 8;
+    private static final int CANOPY = 8, BOSS_ROOM = 9;
 
     private final Assets assets = new Assets() {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
