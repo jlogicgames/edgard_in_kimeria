@@ -2,9 +2,8 @@
 
 ## Licence scope
 
-The Apache License 2.0 in [`LICENSE`](LICENSE) covers this repository's source code and the author's own original works. Apache-2.0 has
-no way to exclude a file, so the scope is stated here: **third-party material is not licensed by this repository.** It stays under its
-creators' terms, listed below, and nothing in `LICENSE` grants a right to it.
+One licence covers everything this repository owns: the Apache License 2.0 in [`LICENSE`](LICENSE) covers the source code and all the author's own works (art, music, sound, text, maps, data files, shaders, tools and their output, documentation). Apache-2.0 has no way to exclude a file, so the scope is stated here: **third-party material is not licensed by this
+repository.** It stays under its creators' terms, listed below, and nothing in `LICENSE` grants a right to it.
 
 No path is excluded at the moment. Two paths were once on the exclusion list because they were derived from third-party art whose
 creators allow use in this game but do not allow redistributing the art itself, and both were redrawn from scratch:
@@ -16,17 +15,17 @@ creators allow use in this game but do not allow redistributing the art itself, 
   `assets/images/parallax/forest-mid.png`, `forest-floor.png`) were derived from "Forest Tileset by Arcade Island" and were redrawn by hand
   with new silhouettes ([#830](https://github.com/jlogicgames/edgard_in_kimeria/issues/830)); see the Forest Tileset section below.
 
-The list is the start of the licence audit of [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774), which also decides whether the creators are asked for permission, the art is
-redrawn ([#189](https://github.com/jlogicgames/edgard_in_kimeria/issues/189)) or the F-Droid anti-feature for non-free assets is accepted. Material under a free licence (Hero Knight 2, CC0; the
-fonts, CC0 or OFL; pixelfx, MIT) is covered by its own licence, given below. The licence of the author's own art, music and sound is
-decided in [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774). The menu music `assets/audio/main_menu.mp3` is the author's own, written for the earlier versions of the game (author, 2026-12-05); it is not third-party. Every asset group, with its source and what was done with it, is in [`docs/ASSET_INVENTORY.md`](docs/ASSET_INVENTORY.md). This scope note is the author's wording, not legal advice.
+The licence audit of [#774](https://github.com/jlogicgames/edgard_in_kimeria/issues/774) was completed on 2026-12-06 with the author's statements. Material under a free licence (the
+font, OFL; pixelfx, MIT; the libraries below) is covered by its own licence, given in this file. The hero is not in that list: it is a work derived from a CC0 pack and is the author's work under Apache-2.0 (see the Hero Knight 2 section). Every asset group, with its source and what was done with it, is in [`docs/ASSET_INVENTORY.md`](docs/ASSET_INVENTORY.md).
 
-## Hero Knight 2 (CC0)
+The author's own art, music and sound are under the same Apache License 2.0 as the code, not under a Creative Commons licence (author, 2026-12-06; [D207](docs/DECISIONS.md#d207-licence-of-the-authors-own-art-music-and-sound-apache-20-not-cc0-774-2026-12-06)): the sprites, tiles, parallax scenery, portraits, icons and the loading-screen arms, the sound effects and jingles, `assets/audio/intro.wav`, the menu music `assets/audio/main_menu.mp3` (written by the author) and the material that comes from the DOS game of 1994 (its characters and reference screenshots).
 
-Edgard, the hero, is [Hero Knight 2 by LuizMelo](https://luizmelo.itch.io/hero-knight-2), recoloured to Edgard and completed with
-the clips this game needs (D168, #706). The pack's sheets and its licence are kept unchanged in `art/hero/knight/source/`, and the
-licence ships beside the game's sheets in `assets/images/hero/License.txt`. The pack is CC0; no credit is required, it is given here
-because the hero is built on it. Its licence in full:
+The 1994 credits ([`docs/ORIGINAL_DOS.md`](docs/ORIGINAL_DOS.md)) name three people (programmer, artist and music), and the copyright line reads "Company MOTO". The author spoke in person with each of the other two credited people, and each gave oral consent to the transfer of copyright and related rights (author, 2026-12-06): oral consent of each co-author, given to the author in person; there is no written document. Author's statement (2026-12-06): the company had no rights in the game, only the authors did; "Company MOTO" on the credits screen was a label for the authors. MOTO Ltd. existed in 1994; its director never claimed copyright or related rights in the game; the director is deceased, the company no longer exists and no heirs are known. With that consent, the rights in the DOS game's material are held by the author alone. Some images were made with an image generator (`assets/images/portraits/`, the coin, torch, stone and fireball); the inventory and D207 give the author's position on them. This scope note is the author's wording, not legal advice.
+
+## Hero Knight 2 (CC0): the pack the hero is derived from
+
+Edgard, the hero, is a work derived from [Hero Knight 2 by LuizMelo](https://luizmelo.itch.io/hero-knight-2), a pack released under CC0, recoloured to Edgard and completed with
+the clips this game needs (D168, #706; `tools/hero_knight_recolour.py`, `tools/hero_knight_clips.py`). It was not redrawn from scratch. CC0 imposes no condition on using, changing or redistributing the pack (no credit and no copy of the licence are needed), so the derived hero, that is the recolour and the clips and frames the author made, is the author's work under the Apache License 2.0 like everything else this repository owns, and the pack's own pixels stay in the public domain. The pack's sheets and its licence file are kept unchanged in `art/hero/knight/source/`, and the licence file ships beside the game's sheets in `assets/images/hero/License.txt`; the pack and its author are named here as a courtesy, not an obligation. The licence file of the pack reads, in full:
 
 ```
 This pack - Hero Knight 2 Asset Pack is Creative Commons Zero (CC-0).
@@ -116,3 +115,73 @@ SOFTWARE.
 ```
 
 Add every later effect taken from pixelfx (#396) to the list at the top of this section.
+
+
+## Runtime dependencies and tooling
+
+Versions are read from the Gradle files (`gradle.properties`, `core/`, `lwjgl3/`, `web/` and `android/build.gradle.kts`); there is no version catalogue. None of these is copied
+into the repository; they are fetched from Maven repositories at build time and keep their own licences.
+
+Shipped in the game:
+
+| Dependency | Version | Licence | Where |
+|---|---|---|---|
+| libGDX (`gdx`, the lwjgl3 and android backends, `gdx-platform` natives) | 1.14.2 | Apache-2.0 | every build |
+| LWJGL 3 (`org.lwjgl:*`, transitive of the lwjgl3 backend; the build pins it to a newer release for macOS) | 3.4.3 | BSD-3-Clause | desktop |
+| OpenAL Soft, loaded as `libopenal` from the `lwjgl-openal` natives jars (not from `gdx-platform`, whose natives hold only `libgdx*`) | as packaged by LWJGL 3.4.3 | LGPL-2.0-or-later, dynamically linked (a shared library the user can replace) | desktop only |
+| JLayer (`com.badlogicgames.jlayer:jlayer`, libGDX's MP3 decoder for `main_menu.mp3`) | 1.0.1-gdx | LGPL-2.1, a separate jar | desktop only |
+| gdx-controllers (`core`, `desktop`, `android`) | 2.2.4 | Apache-2.0 | desktop, Android (core also web) |
+| Jamepad (`com.badlogicgames.jamepad:jamepad`, pulled by `gdx-controllers-desktop` 2.2.4; Java wrapper and SDL2 gamepad natives) | 2.26.5.0 | Apache-2.0 (the libGDX fork), zlib (the original by W. Hartman and the SDL2 natives) | desktop only |
+| gdx-controllers-web (gdx-teavm) | 1.6.2 | Apache-2.0 | web |
+| TeaVM and gdx-teavm (compiler and runtime embedded in the web build) | gdx-teavm 1.6.2 | Apache-2.0 | web |
+| `androidx.core:core` | 1.17.0 | Apache-2.0 | Android |
+| `com.android.tools:desugar_jdk_libs` (core library desugaring) | 2.1.5 | GPL-2.0 with the Classpath Exception | Android |
+
+The LWJGL natives jars also carry GLFW (zlib) and stb (MIT or public domain). The LWJGL BSD-3-Clause notice is reproduced below.
+
+```
+Copyright (c) 2012-present Lightweight Java Game Library
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+- Redistributions of source code must retain the above copyright
+  notice, this list of conditions and the following disclaimer.
+
+- Redistributions in binary form must reproduce the above copyright
+  notice, this list of conditions and the following disclaimer in the
+  documentation and/or other materials provided with the distribution.
+
+- Neither the name Lightweight Java Game Library nor the names of
+  its contributors may be used to endorse or promote products derived
+  from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+Build and test only, not shipped: the Android Gradle plugin (`com.android.application` 9.5.3, Apache-2.0); the `org.beryx.runtime` plugin (2.0.1, Apache-2.0), which builds the desktop
+installers; the libGDX headless backend (`gdx-backend-headless` 1.14.2, Apache-2.0), used only by the tests (`core`) and the font baker (`lwjgl3`); `gdx-freetype`, `gdx-freetype-platform` and `gdx-tools` (1.14.2), the font baker of `./gradlew lwjgl3:bakeFonts`: `gdx-tools` is Apache-2.0, and FreeType inside the `gdx-freetype-platform` natives is FTL or GPLv2 (the user's choice), a development tool here whose code is not in the game (the baked bitmap fonts carry no FreeType code);
+JUnit 5 (5.10.2) and its platform launcher (1.10.2), EPL-2.0, tests only; the Gradle wrapper jar (Gradle 9.7.1, Apache-2.0).
+
+## Vendored agent skills
+
+`.agents/skills/libgdx-*` (six libGDX reference skills for coding agents) are copied from [kyu-n/gdx-claude-skills](https://github.com/kyu-n/gdx-claude-skills) (MIT, pinned commit
+`0887af2`, adapted for this project). The licence is kept in [`.agents/skills/LICENSE-gdx-claude-skills`](.agents/skills/LICENSE-gdx-claude-skills) and the provenance in
+[`.agents/skills/SOURCE.md`](.agents/skills/SOURCE.md). They are documentation for coding agents and are not part of the game build.
+
+## Reference only (nothing copied)
+
+Two art references were looked at for proportion and shape and nothing was traced or copied (D162, [docs/DECISIONS.md](docs/DECISIONS.md#d162-a-tree-with-a-big-crown-on-every-forest-screen-635-2026-11-28)): the tree study of Slynyrd's Pixelblog 15, and the side-view tree set of hernandack
+(OpenGameArt). Nothing was traced or copied from either; they are named here with thanks.

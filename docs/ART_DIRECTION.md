@@ -152,9 +152,9 @@ Maintain the same handling of faces, contours, light and color across the new wo
 
 ## The hero ([D168](DECISIONS.md#d168-the-hero-is-hero-knight-2-recoloured-to-edgard-mirrored-for-the-other-facing-706-2026-11-29-amends-d79-d23-d82), [#706](https://github.com/jlogicgames/edgard_in_kimeria/issues/706))
 
-Edgard in the world is [Hero Knight 2 by LuizMelo](https://luizmelo.itch.io/hero-knight-2) (CC0), recoloured to Edgard, with
-the clips the game needs built from its parts. The pack's sheets and its `License.txt` are kept in `art/hero/knight/source/`,
-and the licence ships beside the sheets in `assets/images/hero/`. `tools/hero_sprites.py` exports exactly, by
+Edgard in the world is a work derived from [Hero Knight 2 by LuizMelo](https://luizmelo.itch.io/hero-knight-2) (a CC0 pack), recoloured to Edgard, with
+the clips the game needs built from its parts; the derived hero is the author's work under Apache-2.0 ([D207](DECISIONS.md#d207-licence-of-the-authors-own-art-music-and-sound-apache-20-not-cc0-774-2026-12-06)). The pack's sheets and its `License.txt` are kept in `art/hero/knight/source/`,
+and the licence ships beside the sheets in `assets/images/hero/` (a courtesy credit, not an obligation). `tools/hero_sprites.py` exports exactly, by
 `tools/hero_knight_recolour.py` and `tools/hero_knight_clips.py`, three sheets of 80×64 cells, one clip per row
 (`tools/sprite_layouts.py HERO_SHEETS`): `hero-right.png` (idle 11, run 8, jump 4, fall 4, attack 6, hit 2, disappear 4; then
 carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3), `hero-left.png` (the same, mirrored) and
@@ -1311,7 +1311,7 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
   `if (game.playSounds())` and use snake_case names (`jump`, `bounce`, `hit`, `collect`, `disappear`,
   `boss_hit`, `boss_restore`, `button_click`). Music (`main_menu.mp3`, `intro.wav`) is separate. There is
   no `docs/AUDIO*.md`, and `AGENTS.md` has no sound rule; the audio facts live in `docs/DEVELOPMENT.md`
-  ("Assets": libGDX's WAV decoder needs plain PCM; every effect and `intro.wav` are original synthesized sounds, see
+  ("Assets": libGDX's WAV decoder needs plain PCM; every effect is an original synthesized sound and `intro.wav` is the author's hand-made track, see
   `docs/SOUND_DIRECTION.md`) and the web release check lists the audio files it expects.
 - **Existing sounds do not cover these events.** `jump` already plays on every jump, so a dust sound is a
   separate, quieter sound layered on it. The lever has no sound today: `Trigger`/`Lever` call no `playSound`.
@@ -1323,7 +1323,7 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
   jump, so the dust sound layers on the new jump. The approach, recipes and the way to make more sounds are in
   [SOUND_DIRECTION.md](SOUND_DIRECTION.md); the steps add no audio files. What each step still owes: the
   `game.playSounds()` guard and the sound-off behaviour (nothing plays when `playSounds()` is false). The older sounds were
-  all replaced in #313; the one file not synthesized is the author's own `main_menu.mp3`.
+  all replaced in #313; the files not synthesized are the author's own `main_menu.mp3` and hand-made `intro.wav`.
 - **The rumble loops (feel fix, D64).** `wall_rumble.wav` is a seamless one-second loop (no fade at the edges, every component
   periodic). `Level.activateTrigger` starts it with `GameContext.loopSound` and `Level.update` stops it with `stopSound`
   after `wall.moveDurationSeconds()` of game time; `clearCameraEffects` (pause, death, retry, room change, level change)
