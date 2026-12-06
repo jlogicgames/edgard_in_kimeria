@@ -42,9 +42,9 @@ class ArtifactInventoryTest {
         ArtifactInventory inventory = inventory();
         inventory.beginLevel();
         inventory.drinkBossElixir("forest-2");
-        assertEquals(10f, inventory.bossWeaponDamageMultiplier("forest-2"));
+        assertEquals(5f, inventory.bossWeaponDamageMultiplier("forest-2"));
         inventory.resetRoom();
-        assertEquals(10f, inventory.bossWeaponDamageMultiplier("forest-2"));
+        assertEquals(5f, inventory.bossWeaponDamageMultiplier("forest-2"));
         assertEquals(1f, inventory.bossWeaponDamageMultiplier("other"));
         inventory.restartLevel();
         assertEquals(1f, inventory.bossWeaponDamageMultiplier("forest-2"));

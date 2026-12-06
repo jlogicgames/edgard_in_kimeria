@@ -87,7 +87,7 @@ again after each collection return. Lines are chosen by state (`HealerDialogue` 
 | `HEALER_PAYMENT` | Healer | Ingredients complete, coins missing | Tale (#538, D134: "my price") |
 | `HEALER_BOTH` | Healer | Both missing | Tale (the list is gone since #371; tale-voice pass #538, D134) |
 | `HEALER_OFFER` | Healer | Something missing, before the choice | Tale since #371; #538 (D134): "where this forest begins"; #763 (D183): "the road back is hard to open" |
-| `HEALER_READY` | Healer | Everything collected | Tale since #371 ("ten times harder", the guardian); #538 (D134): "All is gathered" |
+| `HEALER_READY` | Healer | Everything collected | Tale since #371 ("ten times harder" until #874, now "five times harder"; the guardian); #538 (D134): "All is gathered" |
 | `HEALER_PAID` | Healer | After Pay | Tale since #371 (no narration of the player); #538 (D134): "my price is paid and my elixir runs in your veins" |
 | `HEALER_LOCK` | Healer | After Pay | Tale since #371; #538 (D134): the silver thread named in full, the elixir stays "until the guardian falls" |
 | `HEALER_RETURN`, `HEALER_BREW`, `HEALER_FIGHT` | Choice buttons | Choice step | Label, imperative |

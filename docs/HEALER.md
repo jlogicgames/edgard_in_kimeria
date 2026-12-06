@@ -98,7 +98,7 @@ test version (2026-10-20); replacement artwork review is recorded separately in
 
 **Tale voice ([#371](https://github.com/jlogicgames/edgard_in_kimeria/issues/371), 2026-11-17).** Every pre-boss and
 victory line is now in the tale voice of [TEXT_STYLE.md](TEXT_STYLE.md) (D74): the healer names "the guardian", never the
-boss; the elixir makes the sword "strike ten times harder" and does not touch "my fire" (the fireball, his gift); the
+boss; the elixir makes the sword "strike five times harder" and does not touch "my fire" (the fireball, his gift); the
 encounter lock is told with the silver thread (the elixir stays when the night swallows Edgard and fades when the guardian
 falls); he names what is missing himself instead of pointing at the checklist; the paid line no longer narrates the
 player drinking. A returning visit opens with Edgard's name, and the lock line closes with the sending-off "Go on". The
@@ -123,7 +123,7 @@ state is written to the level-only save.
   Remove the two inventory icons, immediately drink the elixir and acknowledge payment. The state is settled before the paid screen opens; D132 (#541) only adds the picture: the three checklist icons, waiting in a column left of the "Paid" message, take off in turn and fly to the healer's portrait (0.5, 0.7, 0.9 s, 0.6 s each, a `handover` sound at each arrival), then the elixir flies from the healer to Edgard (1.7 s, 0.8 s, a soft green light, an `elixir` sound). Nothing waits for it, the pause freezes it, and with instant text there is no flight (one `elixir` sound). On the fairy piece (`HEALER_TALE_FAIRY`, the start of `forest-0`) the fairy twinkles in by the healer's portrait, flies to Edgard's and hovers beside his head until the tale closes (D132, #539).
   Spent artifact identities and the unique coin completion record remain separate from
   remaining inventory/currency. No duplicate brewing or new persistent save fields exist.
-- The elixir strengthens physical sword strikes tenfold against this boss only; starting/max
+- The elixir strengthens physical sword strikes fivefold (#874; tenfold before) against this boss only; starting/max
   energy stays 12. Magical fireballs always remove exactly 2 energy, with or without elixir.
   Six landed fireballs defeat the boss from full energy if ammunition is available.
   Each empowered hit emits 48 blood droplets instead of 32, with 1.8x thickness and 4x trails,
