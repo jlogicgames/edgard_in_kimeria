@@ -37,8 +37,11 @@ public final class RoomRippleFx {
     private static final float MOTE_SIZE = 2, MOTE_REACH = 24, LEAVE_LIFE_MIN = .22f, LEAVE_LIFE_MAX = .36f, ENTER_LIFE_MIN = .3f, ENTER_LIFE_MAX = .5f;
     private static final float LEAVE_FROM = 1.6f, ENTER_TO = 1.4f, SWEEP = .3f;
     private static final float[] MOTE_COLOR = {.776f, .518f, 1f, .925f, .784f, 1f, 1f, 1f, 1f};
-    /** The decoy's red ripple (D205): the ring intensity of the portal's crimson, and its motes (bright, pale, near white of the portal's red ramp, #871). */
-    private static final float[] RED_RING_COLOR = {3.23f, .72f, .80f}, RED_MOTE_COLOR = {.94f, .11f, .13f, 1f, .31f, .25f, 1f, .60f, .54f};
+    /**
+     * The decoy's red ripple (D205): the ring, the portal's bright step {@code f01b22} at 3.43 times (the violet ring's red-channel strength, so its ratios are the ramp's: green 0.117 and blue 0.138 of red, #871),
+     * and the motes (bright, pale, near white of the portal's red ramp). Package-private for {@code RoomRippleFxTest}.
+     */
+    static final float[] RED_RING_COLOR = {3.23f, .38f, .45f}, RED_MOTE_COLOR = {.94f, .11f, .13f, 1f, .31f, .25f, 1f, .60f, .54f};
     private static final int STRIDE = 3, GREEN = 1, BLUE = 2, COLOURS = 3;
 
     private final RingPool rings = new RingPool(RING_CAPACITY, RING_COLOR);

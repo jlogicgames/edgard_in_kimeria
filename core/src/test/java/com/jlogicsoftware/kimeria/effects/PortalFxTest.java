@@ -105,7 +105,12 @@ class PortalFxTest {
                     assertTrue(u * u + v * v <= 1.001f, "a halo dot is within 1.6 ovals of the portal");
                     assertRed(p.halo(), i, "a halo dot");
                 }
-                for (int i = 0; i < p.sparks().count(); i++) assertRed(p.sparks(), i, "a halo spark");
+                for (int i = 0; i < p.sparks().count(); i++) {
+                    float u = (p.sparks().x(i) - 516) / (p.radiusX() * 1.5f), v = (p.sparks().y(i) - 324) / (p.radiusY() * 1.5f);
+                    assertTrue(u * u + v * v <= 1.001f, "a halo spark is within 1.5 ovals of the portal (it drifts between 1.30 and 1.46)");
+                    assertTrue(u * u + v * v >= (1.29f / 1.5f) * (1.29f / 1.5f) - .001f, "and not inside 1.29 ovals: it keeps clear of the rim");
+                    assertRed(p.sparks(), i, "a halo spark");
+                }
             }
             System.out.println("PEAK side-room portal motes " + motes + " light " + light + " halo " + halo + " sparks " + sparks + " dt " + dt);
             assertTrue(motes > 0 && light > 0, "the portal shows");

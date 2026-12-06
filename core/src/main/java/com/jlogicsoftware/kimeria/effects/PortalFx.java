@@ -57,7 +57,7 @@ public final class PortalFx {
     /**
      * The red halo of the side-room portal: soft dots on a ring {@code DECOY_RHO} radii out (about 8 px past the rim at the top), {@code DECOY_RATE} a second, {@code DECOY_SIZE} px, each living 1.5 s,
      * breathing between {@code DECOY_BREATH_MID - DECOY_BREATH_SWING} and {@code DECOY_BREATH_MID + DECOY_BREATH_SWING} of full strength on a 1.6 s beat; and red sparks, 1 or 2 px, living 0.9 s,
-     * drifting the other way between {@code DECOY_SPARK_FROM} and {@code DECOY_SPARK_TO} radii. Each pool is at most 75 % full at its measured peak ({@code PortalFxTest}).
+     * drifting the other way between {@code DECOY_SPARK_FROM} and {@code DECOY_SPARK_TO} radii. Measured live peaks ({@code PortalFxTest}: 30, 60 and 144 fps): 60 halo dots and 47 sparks of 96, so each pool is at most 75 % full.
      */
     public static final int HALO_CAPACITY = 96, SPARK_CAPACITY = 96;
     private static final float DECOY_RHO = 1.34f, DECOY_RATE = 40, DECOY_LIFE = 1.5f, DECOY_SIZE = 17, DECOY_SWEEP = .05f, DECOY_TURN = .1618f;

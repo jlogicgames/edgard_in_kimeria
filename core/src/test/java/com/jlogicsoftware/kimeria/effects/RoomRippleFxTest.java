@@ -15,6 +15,13 @@ class RoomRippleFxTest {
         for (int i = 0; r.motes().count() == 0 && i < 60; i++) r.update(STEP);
     }
 
+    /** #871: the decoy's red ring is the portal's bright step, so its green and blue follow the red of the ramp (not the old pinker crimson's 0.22 and 0.25). */
+    @Test void theRedRingFollowsTheBrightStepOfTheRedRamp() {
+        float[] ring = RoomRippleFx.RED_RING_COLOR, bright = {.94f, .11f, .13f}; // PortalFx's ramp, bright step f01b22, as RED_MOTE_COLOR's first three
+        for (int c = 1; c < 3; c++) assertEquals(bright[c] / bright[0], ring[c] / ring[0], .01f, "ring channel " + c + " keeps the ramp's ratio to red");
+        for (int c = 0; c < 3; c++) assertEquals(bright[c], RoomRippleFx.RED_MOTE_COLOR[c], 0f, "the bright mote is the same step");
+    }
+
     @Test void threeRingsStartOneAfterAnotherAndEndByTheirLife() {
         RoomRippleFx r = new RoomRippleFx();
         r.leave(10, 20);
