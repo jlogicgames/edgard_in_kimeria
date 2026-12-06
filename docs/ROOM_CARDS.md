@@ -1156,7 +1156,7 @@ It is the last ordinary room of the Forest, so the healer's door is its exit (th
 | D26 | the real exit is always reachable and the required route never enters the decoy (`ForkRoomTest`: the hero is never at the decoy on the route, at every start delay); nothing in the room is one-shot except the stone's fall; no answer needs ammunition; the decoy is a choice, and a death in the side room never costs the long room |
 | Hints | none (a hint for a decoy would defeat it; D33, no teaching room, D205) |
 | Landmark | the red-ringed portal on its ledge, seen in the same view as the real exit's violet one |
-| Status | built under [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) (2026-12-06), the author's slot and length answers of 2026-12-05 (about three screens); the author's approval of this card is the open design box of [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) |
+| Status | built under [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) (2026-12-06), the author's slot and length answers of 2026-12-05 (about three screens); the author approved the card's decisions in the design questions of 2026-12-06 (slot, crowd, Mushroom detour, length), before the build |
 | Decisions | D72, D105, D173, D205 |
 
 Layout (Y grows downward, floor top y 304, local x from the room's left edge, map x = 10176 + local x):
