@@ -491,7 +491,7 @@ public class Level implements WorldObject {
     /** Room start, death, retry and revisit: the same gusts from the beginning (the seed is the room's id). */
     private void startWind() {
         glints.clear();
-        windy = map.propBool(WIND_PROPERTY, false);
+        windy = map.propBool(WIND_PROPERTY, false) && !roomLayout.rooms.get(currentRoom).cave(); // a cave has no leaf and no wind (#873)
         if (!windy) return;
         if (windSpots == null) windSpots = WindSpots.load();
         midLayer = WindSpots.layerIndex(map, CrownGlintFx.MID);
@@ -2633,7 +2633,8 @@ public class Level implements WorldObject {
     }
 
     public void render(Batch batch, Rectangle visibleWorldRect) {
-        if (!parallax.isEmpty()) parallax.renderBack(batch, visibleWorldRect, ParallaxRenderer.originY(currentRoomBounds(), visibleWorldRect.height), glintOverlay);
+        if (!parallax.isEmpty()) parallax.renderBack(batch, visibleWorldRect, ParallaxRenderer.originY(currentRoomBounds(), visibleWorldRect.height), glintOverlay,
+            roomLayout.rooms.get(currentRoom).cave());
         // D122: a trunk is drawn behind the play tiles, so a tree whose branch hangs under a ledge passes behind that ledge.
         for (int i = 0; i < decor.size(); i++) if (decor.get(i).behindTiles()) decor.get(i).render(batch);
         renderBackground(batch, visibleWorldRect);

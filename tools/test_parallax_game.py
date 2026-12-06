@@ -10,6 +10,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy
+import cave_rooms
 import parallax_game as game
 import parallax_mock as pm
 import parallax_sprites as sprites
@@ -58,11 +59,16 @@ class InstalledMapTest(unittest.TestCase):
             with self.subTest(height=height), self.assertRaises(ValueError):
                 game.lay_roots(rows, [(1, height)])
 
-    def test_every_room_of_every_forest_map_has_a_foreground(self):
+    def test_every_room_of_every_forest_map_has_a_foreground_unless_it_is_a_cave(self):
         for name in game.MAPS:
-            root = ET.parse(game.TILES / f'{name}.tmx').getroot()
+            text = (game.TILES / f'{name}.tmx').read_text(encoding='utf-8')
+            root = ET.fromstring(text)
             rooms = {o.get('name') for o in root.iter('object') if o.get('type') in ('Room', 'SideRoom')}   # a side room is a room for the scenery (D205)
-            self.assertEqual(rooms, set(game.MAPS[name]), name)
+            caves = {cave[0] for cave in cave_rooms.caves(text)}   # a cave has no leaf, so no foreground (#873)
+            self.assertEqual(rooms - caves, set(game.MAPS[name]), name)
+            groups = {g.get('name') for g in root.findall('objectgroup')}
+            for cave in caves:
+                self.assertFalse({f'foreground-{cave}', f'{pm.NEAR_PREFIX}{cave}'} & groups, cave)
         self.assertEqual({path.stem for path in game.TILES.glob('forest-*.tmx')}, set(game.MAPS), 'a new forest map joins the installer')
 
     def test_retile_closes_the_seam_where_two_floors_meet_and_drops_the_ropes(self):

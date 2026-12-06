@@ -610,10 +610,11 @@ class FallingTrapsTest {
         String one = Gdx.files.internal("tiles/forest-1.tmx").readString();
         assertEquals(2, one.split("type=\"FallingBranch\"", -1).length - 1, "forest-1: two branches (#500)");
         assertEquals(3, one.split("type=\"FallingStone\"", -1).length - 1, "forest-1: three stones (#500)");
-        // #261 (D59): forest-2 has no branch; its stones are at the end of forest-canopy, since #330 at the end of forest-roost and since #856 in the middle of forest-fork.
+        // #261 (D59): forest-2 has no branch; its route's stones are at the end of forest-canopy, since #330 at the end of forest-roost and since #856 in the middle of forest-fork;
+        // since #873 its two cave side rooms hold five and four.
         String two = Gdx.files.internal("tiles/forest-2.tmx").readString();
         assertFalse(two.contains("FallingBranch"), "forest-2 has no branch");
-        assertEquals(3, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: three stones (#330, #856)");
+        assertEquals(12, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: three stones on the route (#330, #856), nine in its side rooms (#873)");
         String text = Gdx.files.internal("tiles/forest-0.tmx").readString();
         assertEquals(1, text.split("type=\"FallingBranch\"", -1).length - 1, "D48: one branch");
         assertEquals(1, text.split("type=\"FallingStone\"", -1).length - 1, "D48: one stone");
@@ -621,26 +622,43 @@ class FallingTrapsTest {
 
     /** #792: a falling stone leaves from where its trap is drawn. Every stone of every shipped forest map: its lip's top is its start y. */
     @Test void everyShippedStoneStartsAtItsLipTop() {
-        float view = 360, camera, object;
         int stones = 0;
         for (String map : new String[]{"forest-0", "forest-1", "forest-2"}) {
             Level l = load(map);
             while (true) {
-                for (var o : l.objects) {
-                    if (!(o instanceof FallingStone s)) continue;
-                    stones++;
-                    camera = FallingTrapLayout.floorCameraTop(l.currentRoomBounds(), view);
-                    object = s.bodyBounds().y;
-                    String where = map + " " + l.currentRoomName() + " stone at y " + object;
-                    assertEquals(Math.max(object, camera), s.lipBounds().y, 0f, where + ": the lip's top is the start y, lowered into view");
-                    if (object >= camera) assertEquals(object, s.lipBounds().y, 0f, where + ": the stone starts exactly at its lip's top");
-                    else assertTrue(s.lipBounds().y - object < 8 + 1e-3f, where + ": only the off-screen band (rooms are 8 px taller than the view) is hidden");
-                }
+                stones += checkStonesStartAtTheirLips(map, l);
                 if (!l.hasNextRoom()) break;
                 l.enterNextRoom(new Player(assets, game, 0, 0));
             }
+            for (RoomLayout.Decoy decoy : load(map).roomLayout.decoys) stones += checkStonesStartAtTheirLips(map, sideRoom(map, decoy));
         }
-        assertEquals(7, stones, "forest-0 one, forest-1 three, forest-2 three");
+        assertEquals(16, stones, "forest-0 one, forest-1 three, forest-2 three on the route and nine in its two side rooms (#873)");
+    }
+
+    private static int checkStonesStartAtTheirLips(String map, Level l) {
+        int stones = 0;
+        for (var o : l.objects) {
+            if (!(o instanceof FallingStone s)) continue;
+            stones++;
+            float camera = FallingTrapLayout.floorCameraTop(l.currentRoomBounds(), 360), object = s.bodyBounds().y;
+            String where = map + " " + l.currentRoomName() + " stone at y " + object;
+            assertEquals(Math.max(object, camera), s.lipBounds().y, 0f, where + ": the lip's top is the start y, lowered into view");
+            if (object >= camera) assertEquals(object, s.lipBounds().y, 0f, where + ": the stone starts exactly at its lip's top");
+            else assertTrue(s.lipBounds().y - object < 8 + 1e-3f, where + ": only the off-screen band (rooms are 8 px taller than the view) is hidden");
+        }
+        return stones;
+    }
+
+    /** Through the decoy of its long room, into the side room (D205). */
+    private Level sideRoom(String map, RoomLayout.Decoy decoy) {
+        Level l = load(map);
+        for (int i = 0; i < decoy.longRoom(); i++) l.enterNextRoom(new Player(assets, game, 0, 0));
+        l.player.position.set(decoy.rect().x + decoy.rect().width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f,
+            decoy.rect().y + decoy.rect().height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+        l.beginLeaving();
+        l.enterNextRoom(new Player(assets, game, 0, 0));
+        assertTrue(l.inSideRoom(), map);
+        return l;
     }
 
     // ---- Jump rule for the branch (D45): lethal at impact for anyone overlapping the landed box; in the fall only

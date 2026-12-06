@@ -1600,6 +1600,21 @@ class DecoyLinksTest(unittest.TestCase):
         self.assertTrue(any("already holds the decoy" in e for e in errors), errors)
 
 
+class CaveLinksTest(unittest.TestCase):
+    """#873: only a side room can be a cave."""
+
+    CAVE = '<properties><property name="cave" type="bool" value="true"/></properties>'
+
+    def test_a_side_room_may_be_a_cave(self):
+        side = '<object name="side" type="SideRoom" x="0" y="368" width="640" height="368"'
+        self.assertEqual([], check(decoy_map().replace(side + '/>', f'{side}>{self.CAVE}</object>')))
+
+    def test_a_room_of_the_route_may_not(self):
+        room = '<object name="after" type="Room" x="960" y="0" width="640" height="368"'
+        errors = check(decoy_map().replace(room + '/>', f'{room}>{self.CAVE}</object>'))
+        self.assertTrue(any("only a SideRoom takes the property 'cave'" in e for e in errors), errors)
+
+
 class HeroBodyTest(unittest.TestCase):
     PLAYER = ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/entity/player/Player.java'
 

@@ -657,6 +657,104 @@ slow motion, and starts again from the beginning on every room entry, death and 
 
 **Where.** Maps with the map property `wind` (the forest maps). The effect shakes no leaves loose. Wind has no sound.
 
+### Cave side rooms ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873), playtest 5 F6, the author's decision of 2026-12-06)
+
+**The rule.** Every side room (D205: `forest-copse-den`, `forest-fork-den`, and any later one) is a **cave**: no foliage, and thick,
+dense rock on all four sides, as in the boss chamber. A cave is a different place from the forest rooms around it, so the rules that
+exist to dress a forest (the foreground of D108 and D153, the crown of D162, the wind's glints of D163, the sky, moon and forest layers
+of D108) do not apply to it, each for a reason argued below; the rules about the hero and the crowd (D71, D76, D167, D205) apply in
+full.
+
+**Status.** The author approved this card as written on 2026-12-06 (drawn thick walls with no collision change, the bare-stone floor
+lip, no light in the roof, the platforms as built), and both dens are built to it under #873. The same day, after the approval, the
+author added two things, built too: the whole floor is bare stone, so that traps read against it, and each den has falling stones
+(four to five; the rows below, [TRAPS.md](TRAPS.md#falling-stone-fallingstone) and [ROOM_CARDS.md](ROOM_CARDS.md)). The frames are composed by
+`tools/parallax_mock.py`'s renderer from the shipped maps (sprites at the gate's own placements), not captured from the running game:
+[copse den](references/caves/copse-den-cave.png) (before: [copse-den-before.png](references/caves/copse-den-before.png)),
+[fork den](references/caves/fork-den-cave.png) (before: [fork-den-before.png](references/caves/fork-den-before.png)). The sketches
+the author judged: [copse](references/caves/copse-den-cave-sample.png), [fork](references/caves/fork-den-cave-sample.png),
+[the two floor lips](references/caves/floor-lip-options.png). In the running web build (2026-12-06), entered through each decoy:
+[copse den](references/caves/copse-den-cave-web.png), [fork den](references/caves/fork-den-cave-web.png), and a stone caught falling in each:
+[copse](references/caves/copse-den-stone-falling-web.png), [fork](references/caves/fork-den-stone-falling-web.png). Not seen yet: the desktop
+build and a phone; the stones' sound was not heard (the capture is silent).
+
+| Part | Look | Why it is drawn this way |
+|---|---|---|
+| Back wall | no sky, no stars, no moon, no clouds, no far, grove or mid layer: one wall of faceted dark rock (irregular facets, dark seams, a lit upper edge, a few cracks) in three value tiers, `090c15` from y 256 down, `1c2238` from y 128 to 208, `252c48` from the top to y 80, with three tiles of ordered dither between two tiers, facets crossing them | D108's value structure kept: near black at the floor, lighter going up. The floor tier is dark for the floor decor's body (the decor tier) and the middle tier light for the bat's dark ink (the active tier): both are measured below |
+| Roof | a mass of darker rock `1a1928`, from the room's top to a lower edge of horns (stalactites, 16 to 32 px wide, 12 to 44 px long) with a thin wet lit edge `3c4570` | a roof is the fourth side. It hangs as low as the hero and the crowd allow (the reach rule below) and rises into a dome over a high ledge |
+| Sides | the 16 px wall columns are the game's rock edge as built (D114, `rock-l-*` and `rock-r-*`, lit rim on the moon side), unchanged; behind them the roof's mass runs down each side as a back-plane buttress, 78 px thick at the top and thinning to nothing by y 150 (y 62 on the fork den's right, where its last platform stands 32 px off the wall), its inner face rimmed `333a5a` where it looks toward the light | thick walls without a thicker collision (next paragraph) |
+| Floor | the 64 px band of D144 in **bare stone**, no soil: the rock fill's drawing without its moss specks, one step lighter in the side walls' rock tones (`463e37`, `3c3731`, `39332e`, `312c28`), the room's bottom row and the bleed under it a step darker (the author's addition, 2026-12-06). The geometry is the same | the author: traps read against stone. It is also the thickest side, and now of one material with the walls |
+| Floor lip | a lit lip of bare stone, `e2decf` over `cfcabd`, `a39d90`, `6e675c`, `3a342d`, the same height as the straw lip and as light (OKLab L 0.90 on the top two rows over 0.84 on the next two, against the straw cue's 0.86), no blades and no hanging moss | the straw, blades and moss are grass: foliage the author excludes, and a grass lip under a stone roof reads wrong. The lip is the terrain's lit cue (D76, the outline of the terrain tier), so it keeps its value and only changes its material. With it go the mossed wall feet, the two rock faces with a moss speck and the mossed inner corners (`bare_cave` in `tools/parallax_game.py`). A cave with a pit would need end pieces for the lip: it has none |
+| Depth | back-plane stalagmite mounds standing on the floor, 26 to 80 px tall, darker than the wall behind them, with a thin lit right edge (light from up and right, D117) | a second plane without a layer or a parallax: the rooms are one screen wide, the camera never moves sideways in them |
+| Light | none drawn. Sprites keep their rim lit from up and right (D168, D176: a sprite convention of the world's light, not a visible moon) | a drawn light shaft would put a bright shape behind the crowd, against D76. The author's choice, 2026-12-06 |
+| Decor | floor decor kept (D177: still mushrooms and sticks, rule in `tools/floor_decor.py`; fungus and dead wood are not foliage) | a cave floor takes mushrooms and fallen wood; `validateContrast` measures every piece |
+| Falling stones | the forest's own trap as it is (D45, D194: `trap-stone-lip`, its grit, the ground shadow), hung from the room's top, so the lip is drawn at the camera's top edge over the roof's rock: five in the copse den, four in the fork den (the author's addition, 2026-12-06). No new art | the lip's outline measures 0.50 to 0.55 there (the active tier's floor is 0.28), so the rock behind it does not hide it (D71) |
+| Gone | the tree (trunk and crown), the foreground and near-foreground groups, the wind's glints, the giant leaves | the argument is in the table below |
+
+**Thick, but not solid: the numbers.** The dens are 640 px wide and the camera is 640 px wide, so the view is exactly the room: the
+camera never scrolls sideways and there is no room outside the walls to grow them into. The walls are the 16 px columns at x 0 to 16 and 624 to
+640 of the room; the hero starts 32 px (copse) or 40 px (fork) from the left wall, the `ReturnPortal` of #872 stands flush in the
+left wall's face (copse x 16 to 24, fork x 16 to 32, y 256 to 304) and the exit stands against the right wall (copse) or 8 px off it (fork). A wall thick enough to read
+as thick (say 48 px, a screen's tenth) would take the portal, the start and the first 48 px of the floor, so it would move the start and the first jump of
+the learned route: the escape pins (12 of 121 in the copse den, 6.75 % with the band 3 to 7 % in the fork den, D205) were measured on the
+present geometry, and a wall that changes a route or a timing reopens the author's call and the figures are re-measured, never re-tuned. So the
+collision geometry (`Collisions`, every `Wall`, `Platform` and floor, the objects and their places) is **not touched**: the rock is
+drawn in the back plane, the hero walks in front of it, and it reaches only where nothing can: nothing that is solid changes, so D167
+(every walkable passage at least 48 px) holds by construction, the same passages as before. The author chose this over real thick
+collision walls, which would move the start, the portal and the first spans and reopen both pins.
+
+**The reach rule (what keeps the rock off the play).** The rock is placed by a rule, never by eye: its lowest edge at an x stays at
+least 12 px above the highest point the hero's head reaches there (the body is 28 px tall, D166, and the jump rises 76.97 px, `JumpFrameRateTest`: from a platform whose top is
+y the head's apex is y - 28 - 77), the highest reach over the platform's span grown by 28 px each side, and at least 24 px above the top of any flier's patrol at that
+x. The rock then slopes away from such a spot at 1.1 px per px, so a high ledge sits in a dome, never a notch. No collision is added: no thrown
+stone, fireball or monster meets the rock, because none comes within 12 px of it.
+
+| Den | Reach that binds the rock (room px) | Roof as built |
+|---|---|---|
+| `forest-copse-den` | the two platforms (top y 240, head apex y 135, rock at most y 123); the bats' routes start at y 160 (at most y 136) | 2 to 3 tiles of mass with horns under it, no lower than the 104 px a roof may hang where nothing binds it |
+| `forest-fork-den` | the high ledge P4 (x 432 to 496, top y 128, head apex y 23, rock at most y 11); the three spider platforms (top y 192, at most y 75); the bat at y 134 (at most y 110) | the same, thinning to an 11 px lintel along the top edge over the ledge |
+
+The buttresses run down to y 150 (y 62 on the fork den's right) and are cut by the same rule, not by the roof's 104 px.
+`tools/test_cave_rooms.py` reads the shipped map and fails a roof, side or horn pixel below the rule's limit.
+
+**Exemptions, each argued on what the excluded content carries.** None is for convenience: each names what the rule
+protected and why a cave has no such thing, and each has a gate that fails the other way (a cave with a leaf, or a forest room without
+its own dressing).
+
+| Rule | What it carries | Why a cave is a different category | Gate |
+|---|---|---|---|
+| D108, D153: every forest room has a foreground (`foreground-<room>`, `foreground-near-<room>`) | Leaf, fern, vine and giant-leaf pieces at factors 1.6 and 2.2 that frame the room and give it depth as the camera moves, and the rule B and cover-time checks that keep them off the play | Every piece in the dens is foliage (near ferns, vine curtain, clumps, giant leaves). In a one-screen room the camera moves 8 px at most, so a piece at 1.6 shifts at most 13 px: the depth the foreground carried is not there to lose. The cave's own near plane is its rock frame. Rule B and cover time guard the hero against those pieces: with none, nothing can cover him or a trap | `tools/test_parallax_game.py`: every forest room has a foreground **unless its `SideRoom` carries `cave`**, and a cave room has none (so the exemption cannot be taken by a room that is not a cave); `validateParallax` finds no group to check |
+| D162: a tree with a big crown on every forest screen, or an accepted gap on the card | The forest's identity at the hero's level (one tree per 500 to 650 px), the shape of the room's top, its dark framing | A crown is foliage, and a trunk is a tree: a cave has neither, and its roof is the framing now. The accepted gap is the category, not a spot that failed a contrast measure | `DecorTest` pins every crown that ships (hung at y 0 over a trunk of its room) and their number: the two dens' trunk and crown objects are removed, so forest-2's count goes from 18 to 16; the tree table above loses the two den rows |
+| D163: wind glints on leaf pixels (and `WindRoomsTest`'s floors per camera) | A gust of light through the leaves: glints cover only `leaves` boxes of the crown, `mid` and `grove` grids | A cave has no leaf pixel: the model has nothing to light. `WindRoomsTest` walks the rooms in play order, and side rooms are not in it (D205), so the test neither covers the dens nor needs an exception; what changes is the engine: a room with `cave` starts no glints and draws none | `CaveSideRoomTest`: a cave starts no gust and lights no glint, the room outside still does; `validateWindSpots` unchanged (the forest grids do not change) |
+| D108, D120: sky, stars, moon, clouds, the far, grove and mid layers, depth colours by layer | The night forest's mood, the moon as the fixed light (the moon is fixed on screen and objects were placed against it), the aerial perspective by layer | There is no sky in a cave. The moon's role as a contrast hazard goes with it (the flying beetle's patrol limit in the fork den, x 12408 on the map, was set by the contrast gate against the backdrop there; it is **not** loosened: the route and the pins stay as measured). The wall is one plane in the background tier | `validateContrast` over the cave's layer (below) |
+| D76: three contrast tiers | Readability: the active tier is outline at least 0.28 against what is behind it | **Not exempt**: the tiers hold unchanged, only the backdrop changes. Measured below | `validateContrast` |
+| D167: passages at least 48 px | No walkable passage narrows | **Not exempt**: no collision changes | `check_tiled_links.py` (`check_passages`) |
+
+**Contrast as built** (`tools/check_contrast.py`, `validateContrast`, 2026-12-06, with the stone floor and the falling stones; no
+limit changed). Lowest outline per den and sprite, active limit 0.28. Copse den: bat 0.288, beetle 0.365, falling-stone lip 0.550,
+fireball charge 0.548, flying beetle 0.287, platform 0.534, spider 0.350, stone 0.643, thorn root 0.597, bodies 0.346 and up. Fork
+den: bat 0.283, beetle 0.364, falling-stone lip 0.501, mushroom 0.428, flying beetle 0.332, platform 0.482, spider 0.318, stone
+0.643, thorn root 0.592, bodies 0.316 and up. Floor decor in the dens: outline at most 0.173 (limit 0.20), body 0.121 to 0.163
+(limit 0.08 to 0.20). **The margin is thin** for the fork den's bat (0.003 over): a darker wall behind it fails the gate, so a
+change to the wall's values is measured.
+
+**How it is built.**
+- Art: `art/parallax/forest/cave.grid` (the back wall, the roof and side masses, horns and mounds) and eight pieces in
+  `art/terrain/forest/terrain.grid` (two lips, two bare rock feet, three floor bodies of stone and the darker one under them). The cave grid was written out from typed rows, corners and
+  widths by a throwaway helper that is not in the repository; the grid is the source, and hand-drawn or imagegen art would replace
+  it and nothing else (D21).
+- Placement: `tools/cave_rooms.py` (it copies tile ids, never pixels) lays two map-wide scenery layers, `cave` (the wall) and
+  `cave-rock`, filled only in the cave rooms' columns, by the reach rule above from each room's own platforms and fliers; the roof's
+  thickness, horns and mounds are typed there per room. `tools/parallax_game.py` calls it, so a reinstall gives the same map. A new
+  cave room without its typed entry fails the installer. The same installer swaps the cave rooms' soil for stone from the floor
+  row down (`stone_floor`).
+- The mark: the room's `SideRoom` object carries the property `cave` (bool). The installer writes no foreground for it, `Level`
+  starts no wind in it, and `ParallaxRenderer` draws from the rock layers on there (the forest layers stay in the file for the other
+  rooms) and skips them everywhere else.
+- A cave is a side room: `cave` on any other room marker fails `check_tiled_links.py` and `RoomLayout`, so the main route stays a
+  forest. Every side room of the forest is a cave (`CaveSideRoomTest`).
+- The map's fireflies (a map-wide property) are not touched: this card does not decide whether they belong in a cave.
+
 ### 4. Value check (OKLab L, `tools/check_contrast.py` formula; throwaway script, not in the repo)
 
 Measured on `preview-320.png` (fourth pass): ground band behind the hero 0.04, a mid trunk 0.08, the mist at y 230 0.19 (median) and
@@ -1118,7 +1216,7 @@ depends on it.
   |---|---|
   | forest-0 | 264 droop, 1056 round fine, 1984 droop m (kept, the falling branch's tree), 2760 round and 3480 round m fine (`forest-0-platform`, since #705), 3832 broad fine, 4680 droop |
   | forest-1 | 840 broad fine, 2472 droop, 3000 broad m fine, 3696 droop m, 4552 broad fine, 5292 round (kept), 5984 broad fine (kept), 6424 droop (kept), 7016 round m fine, 7320 droop; crownless kept trunks 3168, 3264 (the climbing tree) and 6588 (the hive's tree) |
-  | forest-2 | 136 round, 864 round fine (kept), 976 broad (kept), 1424 broad m fine, 2000 round m, 3152 broad fine, 3768 droop m, 4320 broad m fine, 4888 round, 5520 droop fine, 6168 broad (`forest-ridge`), 6940 round and 8630 round m (`forest-copse`; between them the crownless snag 7760), 8836 round m (`forest-copse-den`), 10432 droop and 11864 round m (`forest-fork`, [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)), 12096 round (`forest-fork-den`, a second side room, D205) |
+  | forest-2 | 136 round, 864 round fine (kept), 976 broad (kept), 1424 broad m fine, 2000 round m, 3152 broad fine, 3768 droop m, 4320 broad m fine, 4888 round, 5520 droop fine, 6168 broad (`forest-ridge`), 6940 round and 8630 round m (`forest-copse`; between them the crownless snag 7760), 10432 droop and 11864 round m (`forest-fork`, [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)) |
 
   Rules of the placement: no opaque crown pixel within 12 px of a gameplay object, its travel, patrol or fall column (traps,
   levers, pickups, monsters, branches, hives, falling stones, ladders, lifts, exits), none over a solid block or play tile (the

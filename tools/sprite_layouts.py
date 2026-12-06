@@ -275,7 +275,7 @@ INTRO_BOOK_IMAGES = {'intro-book': INTRO_BOOK_SCREEN,
 PARALLAX_IMAGE_DIR = 'assets/images/parallax'
 # Scenery layers: indexed, binary alpha; the dithered gradients use as many colours as they need.
 PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'forest-grove': (256, 912), 'forest-mid': (256, 1600),
-                         'forest-floor': (256, 64),
+                         'forest-floor': (256, 64), 'forest-cave': (256, 240),
                          'shared-stars': (256, 624), 'shared-clouds': (256, 192)}
 # Depth of field and light, not objects: 8-bit RGBA with partial alpha (the foreground's fringe and blurred leaves, the moon's glow).
 PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'shared-moon': (256, 128)}

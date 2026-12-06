@@ -75,6 +75,7 @@ class ForestCopseDenTest {
         assertEquals(1, all(level, FireballRefill.class).size());
         assertEquals(2, all(level, com.jlogicsoftware.kimeria.entity.items.Carryable.class).size(), "two stones");
         assertEquals(3, all(level, com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class).size(), "three thorn roots");
+        assertEquals(5, all(level, com.jlogicsoftware.kimeria.entity.objects.FallingStone.class).size(), "five falling stones (#873)");
         assertTrue(level.roomLayout.rooms.get(level.roomLayout.linearCount).exit().x - ROOM_X < 640);
     }
 

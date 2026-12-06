@@ -899,6 +899,7 @@ def check_map(path):
     errors += check_gated_exits(groups)
     errors += check_falling_traps(root, groups)
     errors += check_decoys(root, groups)
+    errors += check_caves(groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
     errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, path.stem,
@@ -1852,6 +1853,12 @@ def _gap(a, b):
     dx = max(a[0] - (b[0] + b[2]), b[0] - (a[0] + a[2]), 0.0)
     dy = max(a[1] - (b[1] + b[3]), b[1] - (a[1] + a[3]), 0.0)
     return math.hypot(dx, dy)
+
+
+def check_caves(groups):
+    """Only a side room can be a cave (#873): the main route stays a forest."""
+    return [f"{kind(m)} {describe(m)}: only a SideRoom takes the property 'cave'"
+            for m in groups.get('Rooms', []) if kind(m) != 'SideRoom' and prop(m, 'cave') == 'true']
 
 
 def check_decoys(root, groups):

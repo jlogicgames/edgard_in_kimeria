@@ -52,6 +52,11 @@ color i 2a2522
 color j 241f1c
 color o 1c1815
 color r 574d43
+color W e2decf
+color V cfcabd
+color T a39d90
+color U 6e675c
+color X 3a342d
 
 piece ground 3 3 at 1 1
 ..SaS........SS..a.SaS.S.S.S...aSSa.S.a....S.S..
@@ -1820,3 +1825,147 @@ ojgnnRRffRRRRRRR
 o4nnRRRffRiiRRqR
 343n34R3343R4n34
 
+# The cave of the side rooms (#873): the walk edge in bare stone, no blade, no moss, its lit top as bright as the straw cue it
+# replaces (the "stand here" cue, D76), over plain soil; and the two rock feet with no moss in the corner. Only a room whose
+# SideRoom carries `cave` takes them (`retile`, tools/parallax_game.py).
+piece cave-lip-a 1 1 at 18 1
+WWWWWWWWWWVWWWWW
+WWWWWWWWWWWWWWWW
+VVVVVVVTVVVVVVVV
+VVTVVVVVVVVVTVVV
+TTTTTVTTTTTTTTTT
+TTUTTTTTTUTTTTUT
+UUUUUUUUUUUUUUUU
+XXXXXXXXXXXXXXXX
+qRcRRqRqqqqqRccc
+qcccqqqqqffqqRRR
+qccRqqqqqRqqqqRq
+qRcqqqqqqqffffqq
+qRRqqqqcfcccccff
+qqqqqRqRcRcRcRcR
+fqqcfccccccccccc
+cffRcRcRcRcRcRcR
+piece cave-lip-b 1 1 at 11 2
+WWWVWWWWWWWWWWWW
+WWWWWWWWWVWWWWWW
+VVVVVVVVVVVVVTVV
+VVVVVTVVVVVVVVVV
+TTTTTTTTTVTTTTTT
+TUTTTTTUTTTTTTTU
+UUUUUUUUUUUUUUUU
+XXXXXXXXXXXXXXXX
+qRcRRqRqqqqqRccc
+qccqqqqqRffqqRRR
+qcccccqqqRqqqqRq
+qRcqqqqqqRffffqq
+qRRqqqqcfcccccff
+qqqqqRfRcRcRcRcR
+fqqcfccccccccccc
+cffRcRcRcRcRcRcR
+piece cave-foot-r 1 1 at 18 2
+RRRfRRRRRRRRRRfr
+RRRRRRRRRfRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRfRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRfRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRfRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRiiRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRffRRRRRfr
+RqRRiiRffRRRRR4r
+ixxiRxixxRixxxix
+piece cave-foot-l 1 1 at 7 3
+ojQqRRRRRRRRfRRR
+ojQqRRfRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRfRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRfRR
+ojQqRRRRRRRRRRRR
+ojQqRfRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRiiRRRR
+ojQRRRRRRRRRRRRR
+ojRRRRRffRRRRRRR
+o4RRRRRffRiiRRqR
+xixxxiRxixxRixxi
+
+# The cave floor (#873, the author's addition of 2026-12-06): bare stone under the lip, no soil. The rock fill's own drawing with
+# the moss specks taken out, one step lighter in the side walls' rock tones, and a third body with another crack in its middle (the
+# border is shared, so the three meet in any order); `stone-deep` is the unlightened rock of the room's bottom row and the bleed
+# under it. The lip's lower half is the same rock.
+piece stone-a 1 1 at 7 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRcqqqqqqcRccc
+cqcccqqqccccccRc
+RqcRcqqqqqqRcccc
+qRcccqcqqqqqRcRc
+qRcRRqRqqqqqRccc
+qcccqqqqqffqqRRR
+qccRqqqqqRqqqqRq
+qRcqqqqqqqffffqq
+qRRqqqqcfcccccff
+qqqqqRqRcRcRcRcR
+fqqcfccccccccccc
+cffRcRcRcRcRcRcR
+piece stone-b 1 1 at 8 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRcqqqqqqcRccc
+cqcccqqqqqqcccRc
+RqcqqqqqqqqRcccc
+qRcqqqcqqqqqRcRc
+qRcRRqRqqqqqRccc
+qccqqqqqRffqqRRR
+qcccccqqqRqqqqRq
+qRcqqqqqqRffffqq
+qRRqqqqcfcccccff
+qqqqqRfRcRcRcRcR
+fqqcfccccccccccc
+cffRcRcRcRcRcRcR
+piece stone-c 1 1 at 17 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRqqqqccccRccc
+cqccqqqxqqqqccRc
+RqcRqqxqffcccccc
+qRccqxqffcccRcRc
+qRcRxqqcccqqRccc
+qcccqqqqqqqqqRRR
+qccRqqqqfffqqqRq
+qRcqqqqqccqqffqq
+qRRqqqqcfcccccff
+qqqqqRqRcRcRcRcR
+fqqcfccccccccccc
+cffRcRcRcRcRcRcR
+piece stone-deep 1 1 at 19 6
+QPPQQqqqqqqqqQQQ
+qPPPPQQQQQQQQPPP
+qPPPqPPPPPPPqRRR
+QPPPqPPPPPQRQqQq
+QPPQqPPPPPPqQqqq
+qPqqqPPPqqqqqqQq
+QPqQqPPPPPPQqqqq
+PQqqqPqPPPPPQqQq
+PQqQQPQPPPPPQqqq
+PqqqPPPPPRRPPQQQ
+PqqQPPPPPQPPPPQP
+PQqPPPPPPPRRRRPP
+PQQPPPPqRqqqqqRR
+PPPPPQPQqQqQqQqQ
+RPPqRqqqqqqqqqqq
+qRRQqQqQqQqQqQqQ

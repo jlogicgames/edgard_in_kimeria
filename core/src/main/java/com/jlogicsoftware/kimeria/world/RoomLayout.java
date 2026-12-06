@@ -24,8 +24,10 @@ public final class RoomLayout {
      * {@code leaves}: how many leaves drift down in the room (the {@code leaves} property of its {@code Room} marker, 0 = none, #473).
      * {@code exitId} is the id of the {@code RoomExit} marker (-1 with no exit); {@code dormantExit} is its {@code dormant} property (#852, D206): the
      * exit is hidden and dead until a {@code Trigger} whose {@code target} is that marker is pulled.
+     * {@code cave} is the {@code cave} property of a {@code SideRoom} marker (#873): the room draws its rock instead of the forest and has no wind.
      */
-    public record Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves, String tale, boolean side, int exitId, boolean dormantExit) {
+    public record Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves, String tale, boolean side, int exitId, boolean dormantExit, boolean cave) {
+        public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves, String tale, boolean side, int exitId, boolean dormantExit) { this(id, bounds, entrance, exit, leaves, tale, side, exitId, dormantExit, false); }
         public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves, String tale, boolean side) { this(id, bounds, entrance, exit, leaves, tale, side, -1, false); }
         public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves, String tale) { this(id, bounds, entrance, exit, leaves, tale, false); }
         public Room(String id, Rectangle bounds, Vector2 entrance, Rectangle exit, int leaves) { this(id, bounds, entrance, exit, leaves, "", false); }
@@ -38,6 +40,8 @@ public final class RoomLayout {
     public record Decoy(String side, Rectangle rect, Vector2 start, int longRoom, int sideRoom, Rectangle back) { }
     /** The marker types of the decoy mechanism, also read by {@code tools/check_tiled_links.py}. */
     public static final String SIDE_ROOM = "SideRoom", DECOY_PORTAL = "DecoyPortal", DECOY_START = "DecoyStart", RETURN_PORTAL = "ReturnPortal";
+    /** The property of a {@code SideRoom} marker that makes it a cave (#873); the main route stays a forest, so no other marker takes it. */
+    public static final String CAVE = "cave";
     /** The healer's short tales a room may open on entering (#773): the value of its {@code tale} property. */
     public static final String TALE_WITCH = "witch", TALE_FIRE = "fire";
     public final List<Room> rooms;
@@ -51,6 +55,8 @@ public final class RoomLayout {
         for (TiledObject marker : markers) {
             if (!Set.of("Room", "RoomStart", "RoomExit", SIDE_ROOM, DECOY_PORTAL, DECOY_START, RETURN_PORTAL).contains(marker.type))
                 throw new IllegalArgumentException("Unknown room marker: " + marker.type);
+            if (!SIDE_ROOM.equals(marker.type) && marker.propBool(CAVE, false))
+                throw new IllegalArgumentException("Only a side room can be a cave: " + marker.name);
             if (!"Room".equals(marker.type)) continue;
             if (marker.name.isEmpty() || !ids.add(marker.name))
                 throw new IllegalArgumentException("Room needs a unique name: " + marker.name);
@@ -116,7 +122,7 @@ public final class RoomLayout {
             for (Decoy other : found) if (other.longRoom() == longRoom)
                 throw new IllegalArgumentException("Room " + result.get(longRoom).id + " holds two decoy portals: " + other.side() + " and " + marker.name);
             sideNames.add(marker.name);
-            result.add(new Room(marker.name, bounds, new Vector2(start.x, start.y), rect(exit), 0, "", true));
+            result.add(new Room(marker.name, bounds, new Vector2(start.x, start.y), rect(exit), 0, "", true, -1, false, marker.propBool(CAVE, false)));
             found.add(new Decoy(marker.name, rect(decoy), new Vector2(decoyStart.x, decoyStart.y), longRoom, result.size() - 1, back));
         }
         for (TiledObject marker : markers) if (!ids.contains(marker.name))

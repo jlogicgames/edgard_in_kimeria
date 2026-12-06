@@ -14,6 +14,7 @@
  <tileset firstgid="3891" source="parallax/shared-moon.tsx"/>
  <tileset firstgid="4019" source="parallax/shared-clouds.tsx"/>
  <tileset firstgid="4211" source="parallax/forest-floor.tsx"/>
+ <tileset firstgid="4275" source="parallax/forest-cave.tsx"/>
           <layer id="27" name="sky" width="42" height="24" parallaxx="0" parallaxy="0">
   <data encoding="csv">
 141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,

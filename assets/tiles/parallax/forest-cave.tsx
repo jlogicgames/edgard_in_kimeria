@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tileset version="1.10" tiledversion="1.12.1" name="forest-cave" tilewidth="16" tileheight="16" tilecount="240" columns="16">
+ <image source="../../images/parallax/forest-cave.png" width="256" height="240"/>
+ <tile id="0"><properties><property name="piece" value="low-plain-a 1x1"/></properties></tile>
+ <tile id="1"><properties><property name="piece" value="low-plain-b 1x1"/></properties></tile>
+ <tile id="2"><properties><property name="piece" value="low-crack 1x1"/></properties></tile>
+ <tile id="3"><properties><property name="piece" value="low-face-a 2x2"/></properties></tile>
+ <tile id="5"><properties><property name="piece" value="low-face-b 3x2"/></properties></tile>
+ <tile id="8"><properties><property name="piece" value="low-face-c 2x1"/></properties></tile>
+ <tile id="10"><properties><property name="piece" value="low-face-d 1x2"/></properties></tile>
+ <tile id="11"><properties><property name="piece" value="mid-plain-a 1x1"/></properties></tile>
+ <tile id="12"><properties><property name="piece" value="mid-plain-b 1x1"/></properties></tile>
+ <tile id="13"><properties><property name="piece" value="mid-crack 1x1"/></properties></tile>
+ <tile id="14"><properties><property name="piece" value="mid-face-a 2x2"/></properties></tile>
+ <tile id="32"><properties><property name="piece" value="mid-face-b 3x2"/></properties></tile>
+ <tile id="35"><properties><property name="piece" value="mid-face-c 2x1"/></properties></tile>
+ <tile id="37"><properties><property name="piece" value="mid-face-d 1x2"/></properties></tile>
+ <tile id="38"><properties><property name="piece" value="high-plain-a 1x1"/></properties></tile>
+ <tile id="39"><properties><property name="piece" value="high-plain-b 1x1"/></properties></tile>
+ <tile id="40"><properties><property name="piece" value="high-crack 1x1"/></properties></tile>
+ <tile id="41"><properties><property name="piece" value="high-face-a 2x2"/></properties></tile>
+ <tile id="43"><properties><property name="piece" value="high-face-b 3x2"/></properties></tile>
+ <tile id="46"><properties><property name="piece" value="high-face-c 2x1"/></properties></tile>
+ <tile id="64"><properties><property name="piece" value="high-face-d 1x2"/></properties></tile>
+ <tile id="65"><properties><property name="piece" value="ramp-high-mid-1 1x1"/></properties></tile>
+ <tile id="66"><properties><property name="piece" value="ramp-mid-low-1 1x1"/></properties></tile>
+ <tile id="67"><properties><property name="piece" value="ramp-high-mid-2 1x1"/></properties></tile>
+ <tile id="68"><properties><property name="piece" value="ramp-mid-low-2 1x1"/></properties></tile>
+ <tile id="69"><properties><property name="piece" value="ramp-high-mid-3 1x1"/></properties></tile>
+ <tile id="70"><properties><property name="piece" value="ramp-mid-low-3 1x1"/></properties></tile>
+ <tile id="71"><properties><property name="piece" value="ramp-high-mid-face-a 2x3"/></properties></tile>
+ <tile id="73"><properties><property name="piece" value="ramp-high-mid-face-b 3x3"/></properties></tile>
+ <tile id="76"><properties><property name="piece" value="ramp-mid-low-face-a 2x3"/></properties></tile>
+ <tile id="112"><properties><property name="piece" value="ramp-mid-low-face-b 3x3"/></properties></tile>
+ <tile id="115"><properties><property name="piece" value="mass-a 1x1"/></properties></tile>
+ <tile id="116"><properties><property name="piece" value="mass-b 1x1"/></properties></tile>
+ <tile id="117"><properties><property name="piece" value="mass-under-a 1x1"/></properties></tile>
+ <tile id="118"><properties><property name="piece" value="mass-under-b 1x1"/></properties></tile>
+ <tile id="119"><properties><property name="piece" value="mass-right 1x1"/></properties></tile>
+ <tile id="120"><properties><property name="piece" value="mass-left 1x1"/></properties></tile>
+ <tile id="121"><properties><property name="piece" value="mass-under-right 1x1"/></properties></tile>
+ <tile id="122"><properties><property name="piece" value="mass-under-left 1x1"/></properties></tile>
+ <tile id="123"><properties><property name="piece" value="mass-under-both 1x1"/></properties></tile>
+ <tile id="124"><properties><property name="piece" value="lintel 1x1"/></properties></tile>
+ <tile id="125"><properties><property name="piece" value="horn-s 1x1"/></properties></tile>
+ <tile id="126"><properties><property name="piece" value="horn-m 1x2"/></properties></tile>
+ <tile id="160"><properties><property name="piece" value="horn-l 2x3"/></properties></tile>
+ <tile id="162"><properties><property name="piece" value="mound-s 1x2"/></properties></tile>
+ <tile id="163"><properties><property name="piece" value="mound-m 2x4"/></properties></tile>
+ <tile id="165"><properties><property name="piece" value="mound-l 3x5"/></properties></tile>
+</tileset>
