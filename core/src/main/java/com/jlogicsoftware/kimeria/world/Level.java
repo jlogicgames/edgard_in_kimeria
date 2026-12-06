@@ -206,6 +206,15 @@ public class Level implements WorldObject {
     /** The leave in progress goes through the room's decoy and not its exit (D205). */
     private boolean decoyLeave;
     /**
+     * The way back of a side room (#872): deaths in a row in this stay, and after {@link SideRoomReturn#DEATHS} of them a second violet portal that grows at the left of the room.
+     * {@code returnPortal} is cosmetic like {@link #portal}; the leave reads {@code returnRect} and {@code returnClock} (seconds since it began to grow, -1 before; live when it
+     * is {@link PortalFx#GROW_SECONDS}, as a lever-gated exit, D206), and nothing reads the portal for it (D123). Run state of the level, never saved.
+     */
+    private final PortalFx returnPortal = new PortalFx();
+    private final SideRoomReturn sideReturn = new SideRoomReturn();
+    private Rectangle returnRect;
+    private float returnClock = -1;
+    /**
      * The side trip (D205): while the hero is in a side room, the long room he left, what a retry would not undo there (a snapshot taken as he went in), the pickups
      * and ammunition he held, kept apart from the room's own secured visit so that a death in the long room afterwards still resets it as D3 says. All of this is made at a
      * room change, never per frame.
@@ -547,6 +556,7 @@ public class Level implements WorldObject {
 
     public void playerDied() {
         clearCameraEffects();
+        if (inSideRoom()) sideReturn.recordDeath(); // #872: the way back opens after 15 deaths in a row in the stay
         if (boss != null) {
             retryBossEnergy = boss.energy();
             boss.abandonAttack();
@@ -675,7 +685,29 @@ public class Level implements WorldObject {
     }
     public boolean atRoomExit() {
         Rectangle exit = roomLayout.rooms.get(currentRoom).exit();
-        return !victory && exit != null && exitLive() && player.canLeaveRoom() && exit.overlaps(player.hitboxBoundsInto(exitBodyScratch));
+        return (!victory && exit != null && exitLive() && player.canLeaveRoom() && exit.overlaps(player.hitboxBoundsInto(exitBodyScratch))) || atReturnPortal();
+    }
+
+    /** True when the hero stands in the side room's return portal (#872): open and fully grown, his body box in its rectangle; it leads where the room's own exit leads. */
+    public boolean atReturnPortal() {
+        return returnClock >= PortalFx.GROW_SECONDS && returnRect != null && !victory && player.canLeaveRoom() && returnRect.overlaps(player.hitboxBoundsInto(exitBodyScratch));
+    }
+
+    /** The side room's return portal, for tests and the preview: placed only in a side room whose way back is due or open (#872). */
+    public PortalFx returnPortal() { return returnPortal; }
+
+    /** The deaths in a row of this stay in a side room and whether its way back is open (#872), for tests and the debug overlay. */
+    public SideRoomReturn sideRoomReturn() { return sideReturn; }
+
+    /** True when the side room's way back is live: open and fully grown (#872). */
+    public boolean returnPortalLive() { return returnClock >= PortalFx.GROW_SECONDS; }
+
+    /** The way back begins to grow (#872): called when the room is playing again after the death that made it due, so the hero sees it swell and hears it. */
+    private void openReturnPortal() {
+        if (!sideReturn.takeDue()) return;
+        returnClock = 0;
+        returnPortal.open();
+        if (game.playSounds()) game.playSound(PORTAL_OPEN_SOUND);
     }
     /** True when the current room's exit is live: a plain exit always, a lever-gated one once its portal has grown to full size (#852, D206). */
     public boolean exitLive() { return gatedExitId < 0 || exitOpenClock >= PortalFx.GROW_SECONDS; }
@@ -759,6 +791,7 @@ public class Level implements WorldObject {
     private void enterSideRoom(Player nextPlayer) {
         RoomLayout.Decoy decoy = roomLayout.decoyIn(currentRoom);
         decoyLeave = false;
+        sideReturn.reset(); // a new visit: the count starts at 0 (#872)
         tripVisit = snapshotVisit();
         tripLongRoom = currentRoom;
         tripLongStartAmmo = roomStartAmmo;
@@ -777,6 +810,7 @@ public class Level implements WorldObject {
      */
     private void returnFromSideRoom(Player nextPlayer) {
         RoomLayout.Decoy decoy = roomLayout.decoyTo(currentRoom);
+        sideReturn.reset(); // left by a portal: the count and the open way back are gone (#872)
         keepPickups(); // the side room's pickups: secured on return (the default)
         int gained = rangedStock.count() - tripSideEntryAmmo;
         game.artifacts().unshelve();
@@ -804,6 +838,7 @@ public class Level implements WorldObject {
     public boolean startAtDecoy(String side, Player nextPlayer) {
         RoomLayout.Decoy decoy = roomLayout.decoyNamed(side);
         if (decoy == null) return false;
+        sideReturn.reset();
         currentRoom = decoy.longRoom();
         activateRoom(nextPlayer, true);
         placePlayerAt(decoy.start());
@@ -901,6 +936,7 @@ public class Level implements WorldObject {
     private void placePortal() {
         RoomLayout.Decoy decoy = roomLayout.decoyIn(currentRoom);
         if (decoy != null) decoyPortal.placeDecoy(decoy.rect().x, decoy.rect().y, decoy.rect().width, decoy.rect().height); else decoyPortal.clear();
+        placeReturnPortal();
         Rectangle exit = roomLayout.rooms.get(currentRoom).exit();
         if (exit != null && gatedExitId >= 0) { portal.placeDormant(exit.x, exit.y, exit.width, exit.height); return; } // #852: nothing drawn until the lever is pulled
         if (exit != null) { portal.place(exit.x, exit.y, exit.width, exit.height); return; }
@@ -908,6 +944,22 @@ public class Level implements WorldObject {
         // The last room of a level without a boss ends it on its Checkpoint: the amber portal marks it (#605). A boss level shows it when the boss is dead.
         for (int i = 0; i < objects.size(); i++)
             if (objects.get(i) instanceof Checkpoint cp) { portal.placeLevelEnd(cp.position.x, cp.position.y, cp.size.x, cp.size.y); return; }
+    }
+
+    /**
+     * The side room's way back (#872): nothing before the 15th death; the room rebuilt after it holds the portal dormant until the first update opens it (it grows in
+     * the hero's sight); once open it is placed at full size from the first frame of every later try.
+     */
+    private void placeReturnPortal() {
+        returnPortal.clear();
+        returnClock = -1;
+        returnRect = null;
+        RoomLayout.Decoy side = roomLayout.decoyTo(currentRoom);
+        if (side == null) return;
+        Rectangle back = side.back();
+        returnRect = back;
+        if (sideReturn.open()) { returnPortal.place(back.x, back.y, back.width, back.height); returnClock = PortalFx.GROW_SECONDS; }
+        else if (sideReturn.due()) returnPortal.placeDormant(back.x, back.y, back.width, back.height);
     }
 
     /** The boss is dead: the amber portal opens at the right end of the room, where the victory walk leaves, on the floor there (#605). */
@@ -965,6 +1017,7 @@ public class Level implements WorldObject {
         if (leaving) advanceLeaving(dt);
         portal.update(dt);
         decoyPortal.update(dt);
+        returnPortal.update(dt);
         roomRipple.update(dt);
     }
 
@@ -1540,6 +1593,13 @@ public class Level implements WorldObject {
         float dx = Math.max(Math.max(bx - (r.x + r.width), r.x - (bx + Player.BODY_WIDTH)), 0), dy = Math.max(Math.max(by - (r.y + r.height), r.y - (by + Player.BODY_HEIGHT)), 0);
         if ((float) Math.hypot(dx, dy) < DECOY_START_CLEAR)
             throw new IllegalArgumentException("The hero at the decoy start of " + decoy.side() + " stands less than " + DECOY_START_CLEAR + " px from the decoy: it would send him back at once");
+        // #872: the side room's way back opens beside the hero's start, so his respawn there must not touch it either.
+        Vector2 entrance = roomLayout.rooms.get(decoy.sideRoom()).entrance();
+        float sx = entrance.x + Player.BODY_OFFSET_X, sy = entrance.y + Player.BODY_OFFSET_Y;
+        Rectangle back = decoy.back();
+        float rx = Math.max(Math.max(sx - (back.x + back.width), back.x - (sx + Player.BODY_WIDTH)), 0), ry = Math.max(Math.max(sy - (back.y + back.height), back.y - (sy + Player.BODY_HEIGHT)), 0);
+        if ((float) Math.hypot(rx, ry) < DECOY_START_CLEAR)
+            throw new IllegalArgumentException("The hero at the start of " + decoy.side() + " stands less than " + DECOY_START_CLEAR + " px from its return portal: it would send him back at once");
     }
 
     /** D89: the bramble's root is against a solid face over its band, and the tip end has floor and room to stand beyond it. */
@@ -2000,6 +2060,8 @@ public class Level implements WorldObject {
         standing.put("entrance", new Rectangle(room.entrance().x + player.hitbox.offsetX, room.entrance().y + player.hitbox.offsetY,
             player.hitbox.width, player.hitbox.height));
         if (room.exit() != null) standing.put("exit", room.exit());
+        RoomLayout.Decoy side = roomLayout.decoyTo(owner);
+        if (side != null) standing.put("return portal", side.back()); // #872: the hero must be able to stand in it
         for (TiledObject other : map.layer("SpawnPoints"))
             if ("Checkpoint".equals(other.type) && roomLayout.owner(other) == owner)
                 standing.put("checkpoint [" + other.id + "]", new Rectangle(other.x, other.y, other.width, other.height));
@@ -2487,6 +2549,9 @@ public class Level implements WorldObject {
         portal.update(dt);
         if (exitOpenClock >= 0 && exitOpenClock < PortalFx.GROW_SECONDS) exitOpenClock += dt;
         decoyPortal.update(dt);
+        if (sideReturn.due() && returnPortal.dormant()) openReturnPortal(); // #872: after the rebuild, in the hero's sight
+        if (returnClock >= 0 && returnClock < PortalFx.GROW_SECONDS) returnClock += dt;
+        returnPortal.update(dt);
         roomRipple.update(dt);
         bossFx.update(dt);
         beetleFx.update(dt);
@@ -2570,6 +2635,7 @@ public class Level implements WorldObject {
         fairy.renderBehind(batch); // the target glows: light behind the objects, the objects stay crisp (D82)
         portal.render(batch); // behind every object and the hero: it marks the exit and never covers anything (#552)
         decoyPortal.render(batch); // the side-room portal (D205): the same, in red
+        returnPortal.render(batch); // the side room's way back (#872): the violet portal of D123, grown from its centre
         for (int i = 0; i < staticPlatforms.size(); i++) staticPlatforms.get(i).render(batch);
         for (int i = 0; i < escalators.size(); i++) escalators.get(i).render(batch);
         for (int i = 0; i < fallingPlatforms.size(); i++) fallingPlatforms.get(i).render(batch);

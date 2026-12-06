@@ -16,7 +16,8 @@ import java.util.Set;
  * <b>side rooms</b> of the decoy portals (D205, #854): marked {@code SideRoom} and given a {@code RoomStart} and a {@code RoomExit} (the portal back) of
  * the same name; they sit in {@link #rooms} so every lookup by index keeps working, but are never reached by "the next room". Each side room is
  * the target of exactly one {@code DecoyPortal}, a rectangle in a long room, and of one {@code DecoyStart}, the point beside it where the hero stands
- * on return and on Continue, both named after the side room.
+ * on return and on Continue, both named after the side room. A side room also carries one {@code ReturnPortal}, the rectangle where its way back grows after 15 deaths
+ * in a row (#872, {@link SideRoomReturn}), named after it too.
  */
 public final class RoomLayout {
     /**
@@ -32,11 +33,11 @@ public final class RoomLayout {
     }
     /**
      * A decoy portal (D205): {@code rect} in room {@code longRoom} leads to {@code sideRoom} (indices into {@link #rooms}); {@code start} is where the hero
-     * stands beside it, on return and on Continue.
+     * stands beside it, on return and on Continue; {@code back} is the rectangle in the side room where the return portal grows after repeated deaths (#872).
      */
-    public record Decoy(String side, Rectangle rect, Vector2 start, int longRoom, int sideRoom) { }
+    public record Decoy(String side, Rectangle rect, Vector2 start, int longRoom, int sideRoom, Rectangle back) { }
     /** The marker types of the decoy mechanism, also read by {@code tools/check_tiled_links.py}. */
-    public static final String SIDE_ROOM = "SideRoom", DECOY_PORTAL = "DecoyPortal", DECOY_START = "DecoyStart";
+    public static final String SIDE_ROOM = "SideRoom", DECOY_PORTAL = "DecoyPortal", DECOY_START = "DecoyStart", RETURN_PORTAL = "ReturnPortal";
     /** The healer's short tales a room may open on entering (#773): the value of its {@code tale} property. */
     public static final String TALE_WITCH = "witch", TALE_FIRE = "fire";
     public final List<Room> rooms;
@@ -48,7 +49,7 @@ public final class RoomLayout {
         List<Room> result = new ArrayList<>();
         Set<String> ids = new HashSet<>(), tales = new HashSet<>();
         for (TiledObject marker : markers) {
-            if (!Set.of("Room", "RoomStart", "RoomExit", SIDE_ROOM, DECOY_PORTAL, DECOY_START).contains(marker.type))
+            if (!Set.of("Room", "RoomStart", "RoomExit", SIDE_ROOM, DECOY_PORTAL, DECOY_START, RETURN_PORTAL).contains(marker.type))
                 throw new IllegalArgumentException("Unknown room marker: " + marker.type);
             if (!"Room".equals(marker.type)) continue;
             if (marker.name.isEmpty() || !ids.add(marker.name))
@@ -104,6 +105,9 @@ public final class RoomLayout {
             TiledObject decoy = matching(markers, DECOY_PORTAL, marker.name, true), decoyStart = matching(markers, DECOY_START, marker.name, true);
             if (decoy.width <= 0 || decoy.height <= 0)
                 throw new IllegalArgumentException("A decoy portal needs a size: " + marker.name);
+            Rectangle back = rect(matching(markers, RETURN_PORTAL, marker.name, true));
+            if (back.width <= 0 || back.height <= 0 || !bounds.contains(back))
+                throw new IllegalArgumentException("The return portal of " + marker.name + " needs a size and must lie inside the side room");
             int longRoom = -1;
             for (int i = 0; i < linearCount; i++) if (result.get(i).bounds.contains(rect(decoy))) longRoom = i;
             if (longRoom < 0) throw new IllegalArgumentException("The decoy portal of " + marker.name + " must lie inside one long room");
@@ -113,11 +117,11 @@ public final class RoomLayout {
                 throw new IllegalArgumentException("Room " + result.get(longRoom).id + " holds two decoy portals: " + other.side() + " and " + marker.name);
             sideNames.add(marker.name);
             result.add(new Room(marker.name, bounds, new Vector2(start.x, start.y), rect(exit), 0, "", true));
-            found.add(new Decoy(marker.name, rect(decoy), new Vector2(decoyStart.x, decoyStart.y), longRoom, result.size() - 1));
+            found.add(new Decoy(marker.name, rect(decoy), new Vector2(decoyStart.x, decoyStart.y), longRoom, result.size() - 1, back));
         }
         for (TiledObject marker : markers) if (!ids.contains(marker.name))
             throw new IllegalArgumentException("Orphan room marker: " + marker.name);
-        for (TiledObject marker : markers) if ((DECOY_PORTAL.equals(marker.type) || DECOY_START.equals(marker.type)) && !sideNames.contains(marker.name))
+        for (TiledObject marker : markers) if ((DECOY_PORTAL.equals(marker.type) || DECOY_START.equals(marker.type) || RETURN_PORTAL.equals(marker.type)) && !sideNames.contains(marker.name))
             throw new IllegalArgumentException(marker.type + " '" + marker.name + "' names no side room");
         rooms = List.copyOf(result);
         decoys = List.copyOf(found);
