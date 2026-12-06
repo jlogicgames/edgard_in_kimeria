@@ -709,39 +709,82 @@ class AllocationBudgetTest {
 
     /**
      * #856 (D205): the side room {@code forest-fork-den} with its whole crowd alive (3 beetles, 3 flying beetles, 3 spiders, 2 bats, 3 thorn roots, 2 stones),
-     * through the real {@code Level.update} and {@code Level.render}: the hero stands still for the warm-up and then plays the den's learned escape route
-     * ({@link ForkDenRoute#ESCAPE}) in the measured window, so the monsters notice, chase, wind up, burst and dive on the measured frames. The same scene with the
-     * crowd removed is the harness's own cost; the difference is the crowd's.
+     * through the real {@code Level.update} and {@code Level.render}, the way the first decoy's den is measured: the invulnerable hero walks the room right and
+     * left (150 frames each way, on the floor as far as the first platform), so the monsters notice, chase, wind up and strike on the measured frames. The beetles
+     * burst on him, which is their one act, so every {@value #DEN_CYCLE_FRAMES} frames the room is reset (the crowd is rebuilt whole, the hero goes back to the
+     * entrance): the reset is an event, not a per-frame cost, and its bytes are measured on their own and taken off, as in the boss scenes. The same den with every
+     * enemy and thorn root removed after each reset, driven the same way, is the baseline: the difference is the crowd's own cost, held to the 8 B of every other
+     * monster ({@link #FOREST_FORK_DEN_CROWD_CEILING}); the reset's own bytes are printed with the run, not asserted.
      */
     @Test void forestForkDenWithItsWholeCrowdAlive() {
-        double alive = denScene(false), empty = denScene(true);
-        System.out.printf(java.util.Locale.ROOT, "ALLOCATION forest-fork-den: crowd alive %.1f B/frame, crowd removed %.1f B/frame (the harness's own cost)%n", alive, empty);
-        assertWithinBudget("forest-fork-den with its whole crowd alive", FOREST_FORK_DEN_CEILING, alive);
+        double[] with = denBytes(true), without = denBytes(false);
+        assertEquals(14, with[2], "the den's whole crowd is alive when each measured cycle starts");
+        assertEquals(0, without[2], "no enemy or thorn root is left in the comparison run");
+        assertEquals(0, with[4], "the hero never reached the den's exit or left it");
+        assertEquals(0, without[4], "the comparison hero never reached the den's exit or left it");
+        assertTrue(with[5] > 200, "the hero walked the den: farthest x " + with[5] + " px into it");
+        assertTrue(with[3] < 14, "the crowd acted: in the worst cycle " + with[3] + " of its 14 were still there at its end (the beetles burst on the hero)");
+        double crowd = with[0] - without[0];   // the reset (the crowd is built, then removed from the comparison run) costs the same in both: it cancels, as the common harness cost does
+        System.out.printf(java.util.Locale.ROOT, "ALLOCATION forest-fork-den: %.1f B/frame with the crowd (reset %.1f), %.1f without (reset %.1f), crowd %.1f; alive at a cycle's start (least) %.0f, end (least) %.0f; hero hit %.0f frames%n",
+            with[0], with[1], without[0], without[1], crowd, with[2], with[3], with[6]);
+        assertWithinBudget("forest-fork-den, the crowd's own cost", FOREST_FORK_DEN_CROWD_CEILING, crowd);
     }
 
+    private static final int DEN_CYCLE_FRAMES = 300;
     /**
-     * Measured 93.8 to 94.3 B/frame in 4 isolated runs (#856, 2026-12-06), the same scene with the crowd removed 419.8 B/frame in the same runs: the harness's own
-     * allocation (its proxied {@code Gdx} and {@code GameContext}) is the whole of it, so the 14 monsters and thorn roots alive, noticing, chasing, winding up and
-     * diving, add nothing measurable (the per-monster scenes above hold each to 8 B/frame). Ceiling = highest run + about 10 %.
+     * The crowd's own cost in the second decoy's den: the den with its whole crowd minus the same den with every enemy and thorn root removed after each reset (the
+     * harness's cost, the reset and the rebuild of the room cancel), both driven the same way for 1,200 measured frames in one run, the hero never hit. Measured 1.6, 4.5,
+     * 4.0, 4.0 and 1.6 B/frame in 5 isolated runs (2026-12-06, #856, ThreadMXBean through {@code AllocationProbe}; the whole den 1,737.3 to 1,740.3, the empty one 1,735.7
+     * to 1,735.8, of which about 1,355 B/frame is the reset every 300 frames), so the 14 monsters and thorn roots acting cost a few bytes at most, under the monsters' 8 B.
+     * The first version of this scene (94 B/frame) was not like for like: its hero was hit at frame 275 and stood still for the rest of the window, and the baseline ran
+     * another code path (the hero left by the exit).
      */
-    static final double FOREST_FORK_DEN_CEILING = 104;
+    static final double FOREST_FORK_DEN_CROWD_CEILING = 8;
 
-    private double denScene(boolean crowdRemoved) {
+    /**
+     * The den of the second decoy room (#856), entered through its decoy; {@code crowd} false takes every enemy and thorn root out after each reset. Returns
+     * {B/frame, B/frame of the reset alone, crowd alive at a cycle's start (least), crowd alive at a cycle's end (least), frames at the exit or outside the den,
+     * farthest x into the room, frames the hero was hit}.
+     */
+    private double[] denBytes(boolean crowd) {
         Level level = harness.room("forest-2", "forest-fork");
         Rectangle decoy = level.roomLayout.decoyNamed("forest-fork-den").rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();
         level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
         assertTrue(level.inSideRoom());
-        if (crowdRemoved) level.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?> || o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap);
-        else assertEquals(14, level.objects.stream().filter(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?> || o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap).count(), "the den's whole crowd is alive");
+        assertEquals("forest-fork-den", level.currentRoomName());
+        harness.invulnerable = true;
         Rectangle view = new Rectangle(level.currentRoomBounds());
-        ForkDenRoute hero = new ForkDenRoute(ForkDenRoute.ESCAPE, 0, null);
-        return AllocationProbe.bytesPerFrame(i -> {
-            harness.held.clear(); harness.pressed.clear();
-            hero.drive(i - AllocationProbe.WARMUP_FRAMES, harness.held, harness.pressed);
+        float roomX = level.currentRoomBounds().x;
+        Runnable reset = () -> {
+            level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
+            if (!crowd) level.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?> || o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap);
+        };
+        reset.run();
+        double resetBytes = AllocationProbe.bytesPerFrame(i -> { if (i % DEN_CYCLE_FRAMES == 0) reset.run(); });
+        double[] seen = {Double.MAX_VALUE, Double.MAX_VALUE, 0, 0, 0};   // least alive at a start, least alive at an end, frames at the exit, farthest x, frames hit
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (i % DEN_CYCLE_FRAMES == 0) reset.run();
+            if (i % 150 == 0) { harness.held.clear(); harness.held.add((i / 150) % 2 == 0 ? com.badlogic.gdx.Input.Keys.D : com.badlogic.gdx.Input.Keys.A); } // the harness's HashSet allocates per change: the key flips every 150 frames
+            if (i >= AllocationProbe.WARMUP_FRAMES && i % DEN_CYCLE_FRAMES == 0) seen[0] = Math.min(seen[0], crowdAlive(level));
             level.update(STEP); level.render(batch, view);
+            if (level.atRoomExit() || !level.inSideRoom()) seen[2]++;
+            seen[3] = Math.max(seen[3], level.player.position.x - roomX);
+            if (level.player.isGotHit()) seen[4]++;
+            if (i >= AllocationProbe.WARMUP_FRAMES && i % DEN_CYCLE_FRAMES == DEN_CYCLE_FRAMES - 1) seen[1] = Math.min(seen[1], crowdAlive(level));
         });
+        harness.held.clear();
+        return new double[]{bytes, resetBytes, seen[0], seen[1], seen[2], seen[3], seen[4]};
+    }
+
+    private static int crowdAlive(Level level) {
+        int alive = 0;
+        for (int i = 0; i < level.objects.size(); i++) {
+            Object o = level.objects.get(i);
+            if ((o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?> e && !e.isDefeated()) || o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap) alive++;
+        }
+        return alive;
     }
 
     /**

@@ -31,7 +31,7 @@ class ForkDenEscapeTest {
     /** The runs of one sweep, the longest wait at the entrance in frames, the largest shift of an action in frames, and the sweep's seed. */
     static final int SAMPLE = 6000, DELAYS = 60, JITTER = 12;
     static final long SEED = 77;
-    /** The author's "about 1 in 20" is the success share of the sweep of the one learned route: 3 % to 7 %. */
+    /** The author's "about 1 in 20" is the success share of the sweep of the one learned route, read as 3 % to 7 % and accepted by the author on 2026-12-06 (D205). */
     private static final double BAND_LOW = 0.03, BAND_HIGH = 0.07;
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -88,8 +88,10 @@ class ForkDenEscapeTest {
     /** The sweep of {@code route}: {@link #SAMPLE} imprecise runs, drawn from {@link #SEED}; returns the successes. */
     private int sweep(Level level, int[][] route, boolean needMushroom) { return sweep(level, route, needMushroom, JITTER); }
 
-    private int sweep(Level level, int[][] route, boolean needMushroom, int jitter) {
-        Random rnd = new Random(SEED);
+    private int sweep(Level level, int[][] route, boolean needMushroom, int jitter) { return sweep(level, route, needMushroom, jitter, SEED); }
+
+    private int sweep(Level level, int[][] route, boolean needMushroom, int jitter, long seed) {
+        Random rnd = new Random(seed);
         int ok = 0;
         for (int i = 0; i < SAMPLE; i++) {
             int[] s = shifts(rnd, route, jitter);
@@ -122,25 +124,53 @@ class ForkDenEscapeTest {
     // ---- the sweeps (the card's figures) ----
 
     @Test void theLearnedRouteIsEscapedByAboutOneImpreciseRunInTwenty() {
-        int ok = sweep(den(), ForkDenRoute.ESCAPE, false);
+        Level level = den();
+        int ok = sweep(level, ForkDenRoute.ESCAPE, false);
         double share = ok / (double) SAMPLE;
         System.out.printf(Locale.ROOT, "DEN sweep, learned route, no Mushroom: %d of %d runs escape = %.2f %%%n", ok, SAMPLE, 100 * share);
-        assertTrue(share >= BAND_LOW && share <= BAND_HIGH, "the author's 'about 1 in 20' (3 % to 7 %) but measured " + share);
+        assertTrue(share >= BAND_LOW && share <= BAND_HIGH, "the author-accepted band for 'about 1 in 20' (3 % to 7 %, 2026-12-06) but measured " + share);
+        // the share is a measurement, not a number tuned to one seed: other draws of the same imprecise hero land in the band too (6.72, 6.35 and 5.77 % when measured; the sampling error of 6,000 runs is about 0.3 points)
+        for (long other : new long[]{4242, 9001, 31337}) {
+            double otherShare = sweep(level, ForkDenRoute.ESCAPE, false, JITTER, other) / (double) SAMPLE;
+            System.out.printf(Locale.ROOT, "DEN sweep, learned route, seed %d: %.2f %%%n", other, 100 * otherShare);
+            assertTrue(otherShare >= BAND_LOW && otherShare <= BAND_HIGH, "on seed " + other + " measured " + otherShare);
+        }
     }
 
-    @Test void aSmallerShiftWouldLeaveTheFastestRouteWithAWiderShare() {
+    /**
+     * The share is set by the size of the imprecision the model gives the hero, and that size is the model's choice (D205): the same fastest route is
+     * escaped by 33.33 % of the runs shifted by 3 frames, 12.30 % by 6 and 6.75 % by 12 (the {@link #JITTER} the card uses, 0.2 s). The three are pinned in
+     * bands, so a change of the model or of the den that moves any of them fails here and reopens the author's call (the share is a measurement, never a
+     * constant to re-tune: {@link #JITTER} is not to be moved to make {@link #theLearnedRouteIsEscapedByAboutOneImpreciseRunInTwenty} pass).
+     */
+    @Test void theShareOfTheFastestRouteDependsOnTheSizeOfTheShift() {
         Level level = den();
         double three = sweep(level, ForkDenRoute.ESCAPE, false, 3) / (double) SAMPLE, six = sweep(level, ForkDenRoute.ESCAPE, false, 6) / (double) SAMPLE;
         double twelve = sweep(level, ForkDenRoute.ESCAPE, false, JITTER) / (double) SAMPLE;
         System.out.printf(Locale.ROOT, "DEN sweep, learned route, shifts of 3 / 6 / 12 frames: %.2f %% / %.2f %% / %.2f %%%n", 100 * three, 100 * six, 100 * twelve);
-        assertTrue(three > twelve, "a shift of 3 frames leaves a wider share than 12: the shift's size is what sets the author's band");
+        assertTrue(three > 0.28 && three < 0.39, "shifts of 3 frames: measured " + three);
+        assertTrue(six > 0.09 && six < 0.16, "shifts of 6 frames: measured " + six);
+        assertTrue(twelve >= BAND_LOW && twelve <= BAND_HIGH, "shifts of 12 frames: measured " + twelve);
     }
 
+    /**
+     * What this shows: a forgiving route out of the den EXISTS (44 segments of waits, jumps and sword, ordinary controls, no pickup and no bypass), so the room is
+     * learned, not luck (D173). What it does not show: that a human can learn it. {@link ForkDenRoute#PATIENT} was hill-climbed against the sweep of seed
+     * {@link #SEED}, so on that seed it is overfitted by construction; the pin on another seed (4242, 9001, 31337: 99.8 % to 99.9 % when measured) is the
+     * honest one. Either way the room's escape rate for a practised player is unknown and may be far above one in twenty; only the fastest learned route is
+     * about one in twenty (the author's call, #856).
+     */
     @Test void aSearchedRouteThatForgivesImprecisionExistsAndIsNotTheLearnedOne() {
-        int ok = sweep(den(), ForkDenRoute.PATIENT, false);
+        Level level = den();
+        int ok = sweep(level, ForkDenRoute.PATIENT, false);
         double share = ok / (double) SAMPLE;
-        System.out.printf(Locale.ROOT, "DEN sweep, searched forgiving route, no Mushroom: %d of %d runs escape = %.2f %%%n", ok, SAMPLE, 100 * share);
-        assertTrue(share > 0.9, "a route climbed against the sweep itself escapes almost always: the room is learned, not luck (D173), but measured " + share);
+        System.out.printf(Locale.ROOT, "DEN sweep, searched forgiving route, no Mushroom (seed %d, the one it was climbed against): %d of %d runs escape = %.2f %%%n", SEED, ok, SAMPLE, 100 * share);
+        assertTrue(share > 0.9, "a route climbed against the sweep itself escapes almost always, but measured " + share);
+        for (long other : new long[]{4242, 9001, 31337}) {
+            double otherShare = sweep(level, ForkDenRoute.PATIENT, false, JITTER, other) / (double) SAMPLE;
+            System.out.printf(Locale.ROOT, "DEN sweep, searched forgiving route, seed %d (not the one it was climbed against): %.2f %%%n", other, 100 * otherShare);
+            assertTrue(otherShare > 0.9, "on seed " + other + " (never seen by the search) measured " + otherShare);
+        }
     }
 
     @Test void theDetourCostsTheMushroomRunsOnTheSameSweep() {

@@ -1622,7 +1622,7 @@ Object positions are on the room card.
 ## forest-2 copse rooms (#855, D205)
 
 `forest-copse`, x 6816-8736 (1920 px, three screens), floor top y 304, side walls at x 6816-6832 and x 8720-8736; appended at the map's end after `forest-ridge`
-and listed after it in `Rooms`, so it is room 8 of 11 (the gate, the canopy and the boss are 9, 10 and 11). Its side room `forest-copse-den`, x 8736-9376 (640 px, one screen), is a `SideRoom`
+and listed after it in `Rooms`, so it was room 8 of 11 when it was built, and is room 8 of 12 since #856 (the gate, the canopy, the fork and the boss are 9, 10, 11 and 12). Its side room `forest-copse-den`, x 8736-9376 (640 px, one screen), is a `SideRoom`
 marker and stays out of the play order (D205). Object positions, the sketch and the measurements are on the cards ([ROOM_CARDS.md](ROOM_CARDS.md#forest-copse),
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-copse-den)); the scripted routes are `ForestCopseRoute` (the long room, with and without the nook), `ForestCopseDenRoute` (the escape) and the
 tests `ForestCopseTest` and `ForestCopseDenTest`.
@@ -1635,7 +1635,7 @@ tests `ForestCopseTest` and `ForestCopseDenTest`.
 
 ## forest-2 gate room (#852, D206)
 
-`forest-gate`, x 9376-10176 (800 px), floor top y 304, side walls at x 9376-9392 and x 10160-10176 (down to the floor). It is appended at the map's end (forest-2 grew from 586 to 636 tiles, after the copse and its den) and listed after `forest-copse` in `Rooms`, so it is played between the copse and the canopy (room 9 of 11; the canopy stays the room before the boss). The `Deadline` is unchanged: the room has no pit. Card and object positions: [ROOM_CARDS.md](ROOM_CARDS.md#forest-gate).
+`forest-gate`, x 9376-10176 (800 px), floor top y 304, side walls at x 9376-9392 and x 10160-10176 (down to the floor). It is appended at the map's end (forest-2 grew from 586 to 636 tiles, after the copse and its den) and listed after `forest-copse` in `Rooms`, so it is played between the copse and the canopy (room 9 of 11, 9 of 12 since #856; the canopy stayed the room before the boss until #856). The `Deadline` is unchanged: the room has no pit. Card and object positions: [ROOM_CARDS.md](ROOM_CARDS.md#forest-gate).
 
 - **The way out is not there.** The `RoomExit` (x 10144, y 256, 16x48, against the right wall) carries `dormant` = true, so the room starts with a bare wall. The `Trigger` "Portal lever" (x 10016, 128 px before the exit) has `target` = the exit's object id. Pulling it plays `portal_open` and grows the portal from a point at the centre of its oval over 1 s; the exit is live only when it has grown.
 - **The route:** jump the thorn root (x 9520), beat the RedMob (x 9712), stand short of the leg-hold (x 9872) until it snaps and walk over it, pull the lever, walk to the portal. The 128 px between the lever and the exit are empty: nothing lethal comes after the pull.
@@ -1984,7 +1984,7 @@ Walk the canopy as before; pass the vine in a lifted-vine window; **jump the roo
 
 ### Collection returns, boss route and post-boss validation
 
-The healer's collection returns re-enter the canopy and pass the new stretch (times above). The boss rules and `POST_BOSS_VALIDATION.md` are unaffected: the boss room is translated by +448 and nothing inside it changes; the victory walk and the guide scene run in the boss room; the F4/F6 debug paths and the "no checkpoint or F5 on a boss map" rule are independent of x. `BOSS.md` carries the moved coordinates (entrance 2640,304; Boss object 2912,304).
+The healer's collection returns re-enter the canopy and pass the new stretch (times above); since #856 they also pass `forest-fork` (the room before the boss) and its side room `forest-fork-den`, where the Mushroom lies (`RoomReplayTest`, [ROOM_CARDS.md](ROOM_CARDS.md#forest-fork-den)). The boss rules and `POST_BOSS_VALIDATION.md` are unaffected: the boss room is translated by +448 and nothing inside it changes; the victory walk and the guide scene run in the boss room; the F4/F6 debug paths and the "no checkpoint or F5 on a boss map" rule are independent of x. `BOSS.md` carries the moved coordinates (entrance 2640,304; Boss object 2912,304).
 
 ### Deviations from the plan as approved
 
@@ -2032,6 +2032,6 @@ The second decoy room (author's slot, 2026-12-05): `forest-fork` is the last ord
   the Mushroom (map object 95, moved from the canopy with its id) hovers over P4. The crowd is the author's: 3 beetles, 3 flying beetles at the lowest allowed height, 3 spiders, 2 bats, 3 thorn roots, 2 stones (placements on the card). The escape is the floor, one learned route of 4.58 s
   (`ForkDenRoute.ESCAPE`); the trip that takes the Mushroom and leaves is 4.33 s (`ForkDenRoute.DETOUR`). The sweep of an imprecise hero (start 0 to 59 frames late, every action start shifted by up to 12 frames, 6,000 runs, seed 77; `ForkDenEscapeTest`) escapes **6.75 %** of the runs with the learned route
   (the author's "about 1 in 20"), takes the Mushroom and leaves in 21.70 % with the detour route, and a route searched against the sweep itself escapes 99.83 % (83.63 % with the Mushroom): the share belongs to the first, fastest route, and the den is beaten reliably by a hero who has learned its timing. Shifts of 3 and 6 frames leave
-  the learned route 33.33 % and 12.30 %. A death in the den rolls the Mushroom back and replays the room; the portal back secures it (`ForkDenEscapeTest`, `RoomTest`). Allocation: 94 B/frame with the whole crowd alive over the harness's own 420 B/frame (`AllocationBudgetTest.forestForkDenWithItsWholeCrowdAlive`).
+  the learned route 33.33 % and 12.30 %. A death in the den rolls the Mushroom back and replays the room; the portal back secures it (`ForkDenEscapeTest`, `RoomTest`). Allocation: the crowd's own cost is 1.6 to 4.5 B/frame (5 isolated runs, the den with its whole crowd minus the same den without it, the hero never hit, `AllocationBudgetTest.forestForkDenWithItsWholeCrowdAlive`, ceiling 8).
 - **Why the contrast gate shapes the layout.** The moon is fixed on the screen (factor 0), so a falling stone whose lip hangs at the height of the moon (y 48 to 96) is seen against it at some camera and fails the active-object outline limit (D76); the lip hangs at y 112. The flying beetle passes the same limit only over x 1376-1480 and from x 1640 on, so it patrols 1392-1440 and the decoy stands to its right.
   Foreground, trees and decor follow [ART_DIRECTION.md](ART_DIRECTION.md) ("Trees and crowns"): the middle of the room carries no crown (an accepted gap, `validateContrast`), and the foreground pieces were placed by `tools/parallax_game.py`.
