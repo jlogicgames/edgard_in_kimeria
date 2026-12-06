@@ -98,7 +98,7 @@ test version (2026-10-20); replacement artwork review is recorded separately in
 
 **Tale voice ([#371](https://github.com/jlogicgames/edgard_in_kimeria/issues/371), 2026-11-17).** Every pre-boss and
 victory line is now in the tale voice of [TEXT_STYLE.md](TEXT_STYLE.md) (D74): the healer names "the guardian", never the
-boss; the elixir makes the sword "strike ten times harder" and does not touch "my fire" (the fireball, his gift); the
+boss; the elixir makes the sword "strike five times harder" and does not touch "my fire" (the fireball, his gift); the
 encounter lock is told with the silver thread (the elixir stays when the night swallows Edgard and fades when the guardian
 falls); he names what is missing himself instead of pointing at the checklist; the paid line no longer narrates the
 player drinking. A returning visit opens with Edgard's name, and the lock line closes with the sending-off "Go on". The
