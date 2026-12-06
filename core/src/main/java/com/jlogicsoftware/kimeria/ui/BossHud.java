@@ -27,7 +27,8 @@ public final class BossHud {
     private static final float ELIXIR_RISE = 2;
     /** The empowered label, one string built once from the multiplier so it never drifts from the damage (#874: x5). */
     private static final String EMPOWERED_LABEL = "x" + (int) ArtifactInventory.BOSS_ELIXIR_MULTIPLIER;
-    private static final float EMPOWERED_LABEL_INSET = 28;
+    /** Where the label ends: the right edge the old "x10" had (it began 28 px in and was 20 px wide, 7 px per glyph step), so x5 stays flush right. */
+    private static final float EMPOWERED_LABEL_RIGHT = FRAME_WIDTH - 8;
     private final TextureRegion frame, filled, empty, elixir;
     private final Assets assets;
     private final BitmapFont font;
@@ -40,6 +41,8 @@ public final class BossHud {
     private final GlyphLayout labelLayout = new GlyphLayout();
     private String labelText;
     private float labelWidth;
+    /** The empowered label's width, measured once in the constructor so it can be right aligned without a per-frame layout. */
+    private final float empoweredWidth;
 
     public BossHud(Assets assets, GameContext game, Matrix4 textProjection, float width, float height) {
         this.assets = assets;
@@ -52,6 +55,8 @@ public final class BossHud {
         empty = assets.region(ART + "segment-empty.png", 0, 0, SEGMENT_WIDTH, SEGMENT_HEIGHT);
         elixir = assets.region(ART + "elixir.png", 0, 0, (int) ELIXIR_SIZE, (int) ELIXIR_SIZE);
         font = assets.font(FontSizes.LABEL);
+        labelLayout.setText(font, EMPOWERED_LABEL);
+        empoweredWidth = labelLayout.width;
     }
 
     private static void glow(Batch batch, TextureRegion art, float x, float y, float width, float height) {
@@ -107,7 +112,7 @@ public final class BossHud {
             labelWidth = labelLayout.width;
         }
         font.draw(batch, label, Math.round(x + (FRAME_WIDTH - labelWidth) / 2f), logicalHeight - LABEL_TOP);
-        if (empowered) font.draw(batch, EMPOWERED_LABEL, x + FRAME_WIDTH - EMPOWERED_LABEL_INSET, logicalHeight - LABEL_TOP);
+        if (empowered) font.draw(batch, EMPOWERED_LABEL, x + EMPOWERED_LABEL_RIGHT - empoweredWidth, logicalHeight - LABEL_TOP);
         font.setColor(fontR, fontG, fontB, fontA);
         batch.setProjectionMatrix(previousProjection);
         batch.setColor(beforeR, beforeG, beforeB, beforeA);

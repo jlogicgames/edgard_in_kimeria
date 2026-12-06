@@ -392,6 +392,7 @@ class BossCombatTest {
         retry.position.set(retryBoss.getX() - 90, 256);
         for (int i = 0; i < 140; i++) world.update(REAL_STEP);
         retryBoss.collidedWithActor(true);
+        assertEquals(2, retryBoss.energy(), "two elixir hits leave 2");
         // the third elixir hit lands at the next open window (#874): a hit in a protected state is rejected
         for (int i = 0; i < 600 && !retryBoss.isDefeated(); i++) { world.update(REAL_STEP); retryBoss.collidedWithActor(true); }
         assertTrue(retryBoss.isDefeated(), "energy " + retryBoss.energy() + " " + retryBoss.getState());
