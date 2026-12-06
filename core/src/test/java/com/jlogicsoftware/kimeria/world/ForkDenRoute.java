@@ -1,0 +1,109 @@
+package com.jlogicsoftware.kimeria.world;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+import com.badlogic.gdx.Input;
+
+/**
+ * The scripted heroes of {@code forest-fork-den} (#856, D205, D173): ordinary controls, no ammunition, replayed frame by frame. A route is a list of
+ * {@code {frames, keys}}; a segment's keys are held for all its frames, and a jump or a sword press is a fresh press on its first frame. The
+ * search that found them (a hill-climb over such lists against the real level) is not part of the game: the routes are pinned here and replayed.
+ * <ul>
+ * <li>{@link #ESCAPE}: the fastest way out the search found, without the Mushroom, the route the sweep of {@code ForkDenEscapeTest} measures.</li>
+ * <li>{@link #PATIENT}: the way out of a hero who has practised the room (it was climbed against the sweep itself, so it forgives imprecision).</li>
+ * <li>{@link #DETOUR}: the fastest way that takes the Mushroom from its ledge and then leaves; {@link #DETOUR_PATIENT} the practised one.</li>
+ * </ul>
+ */
+public final class ForkDenRoute {
+    public static final int RIGHT = 1, LEFT = 2, JUMP = 4, SWORD = 8;
+
+    /** The fastest escape the search found, without the Mushroom. */
+    public static final int[][] ESCAPE = {
+        {9, RIGHT | JUMP}, {36, RIGHT}, {36, RIGHT | JUMP}, {12, RIGHT}, {9, RIGHT}, {36, RIGHT}, {36, JUMP}, {12, RIGHT}, {18, RIGHT}, {36, RIGHT},
+        {36, RIGHT}
+    };
+
+    /** The practised escape, without the Mushroom. */
+    public static final int[][] PATIENT = {
+        {18, RIGHT}, {9, RIGHT | JUMP}, {6, RIGHT | JUMP}, {34, RIGHT}, {3, RIGHT | LEFT}, {39, RIGHT | JUMP}, {12, RIGHT | JUMP | SWORD},
+        {18, RIGHT | SWORD}, {1, SWORD}, {10, RIGHT | SWORD}, {20, 0}, {3, 0}, {6, JUMP}, {12, RIGHT}, {37, RIGHT | SWORD},
+        {38, RIGHT | JUMP | SWORD}, {7, RIGHT}, {19, RIGHT}, {32, RIGHT | LEFT}, {9, JUMP | SWORD}, {36, RIGHT}, {36, RIGHT}, {12, JUMP}, {18, 0},
+        {24, SWORD}, {3, LEFT}, {36, RIGHT}, {18, RIGHT | SWORD}, {36, 0}, {24, 0}, {6, RIGHT}, {36, RIGHT | JUMP}, {36, RIGHT},
+        {38, RIGHT | LEFT | JUMP | SWORD}, {3, RIGHT}, {18, RIGHT | SWORD}, {36, RIGHT}, {18, LEFT}, {9, JUMP}, {3, SWORD}, {37, SWORD}, {9, RIGHT},
+        {36, LEFT}, {15, RIGHT}
+    };
+
+    /** The fastest trip that takes the Mushroom and leaves. */
+    public static final int[][] DETOUR = {
+        {6, RIGHT | JUMP}, {36, RIGHT}, {36, RIGHT | JUMP}, {12, RIGHT}, {9, RIGHT}, {36, RIGHT}, {9, RIGHT | JUMP}, {6, RIGHT}, {36, RIGHT},
+        {18, RIGHT | JUMP}, {36, RIGHT | SWORD}, {36, RIGHT | SWORD}
+    };
+
+    /** The practised trip that takes the Mushroom and leaves. */
+    public static final int[][] DETOUR_PATIENT = {
+        {6, RIGHT | JUMP}, {39, RIGHT}, {37, RIGHT | JUMP}, {8, RIGHT}, {38, RIGHT | JUMP}, {31, 0}, {1, JUMP}, {37, RIGHT | JUMP}, {7, RIGHT},
+        {12, RIGHT}, {37, RIGHT}, {9, RIGHT}, {36, RIGHT}, {9, LEFT}, {3, 0}, {17, 0}, {6, RIGHT}, {3, 0}, {1, RIGHT | JUMP}, {3, RIGHT}, {36, 0},
+        {3, RIGHT}, {36, RIGHT | LEFT | JUMP}, {36, LEFT}, {18, RIGHT | LEFT}, {15, RIGHT | SWORD}, {12, JUMP | SWORD}, {5, RIGHT},
+        {3, RIGHT | LEFT | JUMP}, {4, RIGHT | JUMP}, {6, RIGHT}, {12, RIGHT | SWORD}, {12, RIGHT}, {12, RIGHT}, {6, RIGHT | LEFT | JUMP | SWORD}
+    };
+
+    private final int[] keys;
+    private final boolean[] fresh;
+
+    /**
+     * A hero who stands {@code delay} frames at the entrance and then plays {@code route}, with the start of each action (see {@link #actions}) moved by
+     * {@code shifts[k]} frames: the segment before it grows, the one after it shrinks (neither below one frame).
+     */
+    public ForkDenRoute(int[][] route, int delay, int[] shifts) {
+        int[] d = new int[route.length];
+        int total = delay;
+        for (int i = 0; i < d.length; i++) d[i] = route[i][0];
+        List<Integer> acts = actions(route);
+        for (int k = 0; k < acts.size() && shifts != null; k++) {
+            int i = acts.get(k), e = shifts[k];
+            if (i == 0) { d[0] = Math.max(1, d[0] + e); continue; }
+            if (d[i] - e < 1 || d[i - 1] + e < 1) continue;
+            d[i - 1] += e;
+            d[i] -= e;
+        }
+        for (int v : d) total += v;
+        keys = new int[total];
+        fresh = new boolean[total];
+        int f = delay;
+        for (int i = 0; i < d.length; i++) {
+            for (int k = 0; k < d[i]; k++, f++) { keys[f] = route[i][1]; fresh[f] = k == 0; }
+        }
+    }
+
+    /** The frames the hero acts for, delay included; after them he stands still. */
+    public int frames() { return keys.length; }
+
+    /** Adds this frame's keys to {@code held} and {@code pressed}; the caller clears both every frame. */
+    public void drive(int frame, Set<Integer> held, Set<Integer> pressed) {
+        if (frame < 0 || frame >= keys.length) return;
+        int m = keys[frame];
+        if ((m & RIGHT) != 0) held.add(Input.Keys.D);
+        if ((m & LEFT) != 0) held.add(Input.Keys.A);
+        if ((m & JUMP) != 0) { held.add(Input.Keys.J); if (fresh[frame]) pressed.add(Input.Keys.J); }
+        if ((m & SWORD) != 0 && fresh[frame]) pressed.add(Input.Keys.K);
+    }
+
+    /** The segments a human cannot time to the frame: the end of a first wait, the start of every jump and of every sword press. */
+    public static List<Integer> actions(int[][] route) {
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < route.length; i++) {
+            int m = route[i][1], previous = i > 0 ? route[i - 1][1] : 0;
+            if (i == 0 ? m == 0 : ((m & JUMP) != 0 && (previous & JUMP) == 0) || ((m & SWORD) != 0 && (previous & SWORD) == 0)) out.add(i);
+        }
+        return out;
+    }
+
+    /** The seconds of a route's own frames (no delay). */
+    public static float seconds(int[][] route) {
+        int f = 0;
+        for (int[] s : route) f += s[0];
+        return f / 60f;
+    }
+}

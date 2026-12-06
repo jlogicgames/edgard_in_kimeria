@@ -14,11 +14,12 @@ until the planned gameplay mechanics have been added and are tracked only in
 Accepted by the author on 2026-10-19. Future mechanics will expand these two existing
 levels. This MVP does not add another map, another boss, a new quest or destination.
 
-The current Bat and Mushroom placements in `forest-2` are accepted as final for this MVP
-(author decision, 2026-10-19, #72). Keep their existing positions; no relocation or
+The current Bat and Mushroom placements in `forest-2` were accepted as final for this MVP
+(author decision, 2026-10-19, #72); the author moved the Mushroom on 2026-12-05 into the side room `forest-fork-den` of the decoy room
+`forest-fork` ([#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856), [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)), the Bat stays. No other relocation or
 additional artifact challenge paths are planned. Both artifacts and the healer elixir
 remain optional. Under the campaign-wide [D26 authoring rule](DECISIONS.md#d26-observe-plan-before-committing),
-a one-shot support may make the optional Mushroom route unavailable until Restart Level, but
+a one-shot support may make the optional coin ascent unavailable until Restart Level, but
 the canopy exit remains reachable without it. Runtime retention is tracked in #158;
 acceptance for each campaign map is verified separately. `forest-1` has no artifact set
 or full-set reward in this MVP.
@@ -30,7 +31,7 @@ or full-set reward in this MVP.
    (run state only, nothing saved; [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)); two more one-line pieces open in `forest-1` (saved like the first-death flag).
 2. Level 0, `forest-0`: the tutorial skeleton (D33); then level 1, `forest-1`, the trap
    course followed by the route room and the guard room (three rooms, #187/D67 and #104/D68). Completing a level saves the next index and loads it with a fresh hero.
-3. Final level, `forest-2`: forest entry → canopy → pre-boss healer → forest boss.
+3. Final level, `forest-2`: forest entry → canopy → the long fork room (with its optional side room) → pre-boss healer → forest boss.
    Existing collection returns, optional elixir, room retries and boss rules remain.
 4. Boss death animation → protected automatic exit → post-boss healer guide scene.
    Its final advance, as the last level's completion, opens the ending instead of wrapping.

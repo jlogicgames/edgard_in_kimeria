@@ -195,6 +195,9 @@ class RoomReplayTest {
     @Test void forestCanopyRequiredRouteFitsTwentySeconds() {
         assertEquals(CANOPY_S, measure("forest-canopy", 9, false, 0, new float[]{1416, FUNGUS_JUMP, ROOT_JUMP}), PIN_MARGIN, "the card's beat time (D105)");
     }
+    @Test void forestForkRequiredRouteFitsTwentySeconds() {
+        assertEquals(FORK_S, measure("forest-fork", 10, false, 0, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
+    }
     @Test void forestEntryAllCollectablesFitThirtySeconds() {
         measure("forest-entry", 0, true, 40, ENTRY_JUMPS);
     }
@@ -214,7 +217,7 @@ class RoomReplayTest {
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
     private static final float GATE_LEGHOLD_ARRIVAL_S = 3.77f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 5.77f, FISSURE_S = 8.55f, GLADE_S = 8.47f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.47f, COPSE_S = 17.23f, GATE_S = 6.48f, CANOPY_S = 8.20f;
+    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 5.77f, FISSURE_S = 8.55f, GLADE_S = 8.47f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.47f, COPSE_S = 17.23f, GATE_S = 6.48f, CANOPY_S = 8.20f, FORK_S = 13.42f;
     private static final float PIN_MARGIN = 0.1f;
     /** #327: the fissure room on a collection return, the beetle gone (8.08 s before the exit moved 16 px right). */
     private static final float FISSURE_RETURN_S = 7.88f;
@@ -231,13 +234,13 @@ class RoomReplayTest {
 
     @Test void repeatedCollectionReturnsReachMissedArtifactsWithRealMovementAndCannotFarm() {
         Level level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        for (int room = 0; room < 10; room++) {
+        for (int room = 0; room < 11; room++) {
             for (var o : new java.util.ArrayList<>(level.objects)) {
                 if (o instanceof Enemy<?> enemy) enemy.collidedWithActor(true);
                 if (o instanceof Collectable c && c.type() == ItemType.COIN) c.collideWithPlayer();
                 if (o instanceof Bomb bomb) { bomb.collideWithPlayer(); bomb.update(.81f); }
             }
-            if (room < 9) level.enterNextRoom(player());
+            if (room < 10) level.enterNextRoom(player());
         }
         level.prepareHealer();
         assertEquals(6, coins);
@@ -293,17 +296,23 @@ class RoomReplayTest {
             float[] jumps = trip == 0 ? new float[]{1386, 1476, 1606, 1656, ROOT_JUMP} : new float[]{1386, 1476, FUNGUS_JUMP, 1656, ROOT_JUMP};
             float canopy = replay(level, "forest-canopy", false, 0, jumps, true);
             within("canopy", canopy, COLLECTION_LIMIT);
+            // a lore page (#777, D199) is optional and off the route: the return does not take it, so it is the one pickup left in the canopy
+            assertFalse(level.objects.stream().anyMatch(o -> o instanceof Enemy<?> || (o instanceof Collectable c && c.type() != ItemType.PAGE)));
+            assertEquals(1, level.objects.stream().filter(o -> o instanceof Collectable c && c.type() == ItemType.PAGE).count());
+            assertFalse(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.MUSHROOM), "#856: the Mushroom no longer lies in the canopy");
+            level.enterNextRoom(player()); held.clear(); pressed.clear(); timeScale = 1;
+            float fork = replay(level, "forest-fork", false, 0, new float[]{}, true);
+            within("fork", fork, COLLECTION_LIMIT);
+            // The Mushroom lies in the side room (D205): the trip is made once, by the den's scripted route (#856); the later trips find it taken.
+            if (trip == 0) takeTheMushroomFromTheDen(level);
             assertTrue(artifacts.items().stream().anyMatch(p -> p.type() == ItemType.MUSHROOM));
             level.prepareHealer();
             assertEquals(6, coins);
             assertEquals(6, level.forestCoinsSecured());
             assertEquals(2, artifacts.items().size());
             assertTrue(level.canBrew());
-            // a lore page (#777, D199) is optional and off the route: the return does not take it, so it is the one pickup left in the canopy
-            assertFalse(level.objects.stream().anyMatch(o -> o instanceof Enemy<?> || (o instanceof Collectable c && c.type() != ItemType.PAGE)));
-            assertEquals(1, level.objects.stream().filter(o -> o instanceof Collectable c && c.type() == ItemType.PAGE).count());
-            System.out.printf(java.util.Locale.ROOT, "Collection return %d: entry %.2f s, walls %.2f s, fissure %.2f s, glade %.2f s, roost %.2f s, hollow %.2f s, ridge %.2f s, copse %.2f s, gate %.2f s, canopy %.2f s%n",
-                trip + 1, entry, walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy);
+            System.out.printf(java.util.Locale.ROOT, "Collection return %d: entry %.2f s, walls %.2f s, fissure %.2f s, glade %.2f s, roost %.2f s, hollow %.2f s, ridge %.2f s, copse %.2f s, gate %.2f s, canopy %.2f s, fork %.2f s%n",
+                trip + 1, entry, walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, fork);
         }
         assertTrue(level.brewElixir());
         assertEquals(0, coins);
@@ -335,7 +344,7 @@ class RoomReplayTest {
         float firstPass = replay(level, "forest-canopy", false, 0, new float[]{1386, 1476, 1571, ROOT_JUMP});
         within("firstPass", firstPass, COLLECTION_LIMIT);
         assertFalse(artifacts.items().stream().anyMatch(item -> item.type() == ItemType.MUSHROOM),
-            "The first route intentionally misses the Mushroom");
+            "The canopy no longer holds the Mushroom (#856): it lies in the side room of forest-fork");
         var firstPlatform = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 115);
         assertTrue(firstPlatform.isFalling(), "Real movement and jumps must touch platform 115 before the Mushroom route");
         for (int frame = 0; frame < 300 && !firstPlatform.isRemoved(); frame++) {
@@ -343,6 +352,8 @@ class RoomReplayTest {
             level.update(REAL_STEP);
         }
         assertTrue(firstPlatform.isRemoved(), "The real-input warning must finish before the collection return");
+        level.enterNextRoom(player()); // forest-fork (#856): the last room before the boss, so the healer's door is its exit
+        secureCombatAndCoins(level);
         level.prepareHealer();
         level.returnForCollection(player());
 
@@ -381,7 +392,7 @@ class RoomReplayTest {
         float secondPass = replay(level, "forest-canopy", false, 0, new float[]{1416, 1476, FUNGUS_JUMP, ROOT_JUMP});
         within("secondPass", secondPass, COLLECTION_LIMIT);
         assertFalse(artifacts.items().stream().anyMatch(item -> item.type() == ItemType.MUSHROOM),
-            "The optional Mushroom may be missed when its one-shot route support remains collapsed");
+            "The collapsed platform hides nothing any more: the Mushroom is no longer on the ascent (#856)");
         level.enterNextRoom(player());
         assertTrue(platform.isRemoved(), "Securing the main exit retains the collapsed platform");
 
@@ -404,10 +415,45 @@ class RoomReplayTest {
         float freshMushroomRoute = replay(freshLevel, "forest-canopy", false, 0,
             new float[]{1386, 1476, 1606, 1656, ROOT_JUMP}, true);
         within("freshMushroomRoute", freshMushroomRoute, COLLECTION_LIMIT);
-        assertTrue(artifacts.items().stream().anyMatch(item -> item.type() == ItemType.MUSHROOM),
-            "The fresh-level full artifact route can still collect the optional Mushroom");
+        assertFalse(artifacts.items().stream().anyMatch(item -> item.type() == ItemType.MUSHROOM),
+            "The fresh-level coin route finds no Mushroom in the canopy: it was moved to the side room (#856)");
     }
 
+
+    /**
+     * The side trip for the Mushroom (D205, #856): in through the decoy, then the den's own route with the ordinary controls (up the platforms to the
+     * detour ledge past the spiders, the Mushroom, down and along the floor past the crowd), out by the side room's portal; what the den won is secured on
+     * return. The route is {@link ForkDenRoute#DETOUR} from the first frame; its time counts against the collection budget like any room.
+     */
+    private void takeTheMushroomFromTheDen(Level level) {
+        stand(level, level.roomLayout.decoyNamed("forest-fork-den").rect());
+        assertTrue(level.atDecoy(), "the hero stands in the decoy");
+        level.beginLeaving();
+        level.enterNextRoom(player());
+        assertTrue(level.inSideRoom());
+        Collectable mushroom = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast)
+            .filter(c -> c.type() == ItemType.MUSHROOM).findFirst().orElseThrow();
+        ForkDenRoute hero = new ForkDenRoute(ForkDenRoute.DETOUR, 0, null);
+        int frame = 0;
+        while (frame < hero.frames() && !(level.atRoomExit() && mushroom.isCollected())) {
+            held.clear(); pressed.clear();
+            hero.drive(frame, held, pressed);
+            level.update(REAL_STEP);
+            assertFalse(level.player.isGotHit(), "the scripted hero is not hit in the den at frame " + frame);
+            frame++;
+        }
+        within("den", frame * REAL_STEP, COLLECTION_LIMIT);
+        held.clear(); pressed.clear();
+        assertTrue(mushroom.isCollected(), "the route takes the Mushroom on its ledge");
+        assertTrue(level.atRoomExit(), "and leaves by the side room's own portal");
+        level.beginLeaving();
+        level.enterNextRoom(player());
+        assertFalse(level.inSideRoom());
+    }
+
+    private static void stand(Level level, Rectangle r) {
+        level.player.position.set(r.x + r.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, r.y + r.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+    }
 
     private void secureCombatAndCoins(Level level) {
         for (var object : new java.util.ArrayList<>(level.objects)) {
@@ -598,6 +644,8 @@ class RoomReplayTest {
         ForestRidgeRoute ridgeRoute = route.equals("forest-ridge") ? new ForestRidgeRoute(level) : null;
         // #855: the copse is passed by timing, never by the sword: jump its roots, wait under the nook, wait for the swarm and the second burl.
         ForestCopseRoute copseRoute = route.equals("forest-copse") ? new ForestCopseRoute(level) : null;
+        // #856: the long room is walked on the floor: two thorn roots, the snail's gob, the spider by the sword; it never climbs to the decoy.
+        ForestForkRoute forkRoute = route.equals("forest-fork") ? new ForestForkRoute(level) : null;
         // Entry collection route: get the coin behind the entrance, then return once for the ground coin.
         int phase = collect && route.equals("forest-entry") ? 0 : 1;
         for (int frame = 0; frame < 60 * COLLECTION_LIMIT; frame++) {
@@ -616,6 +664,7 @@ class RoomReplayTest {
                 else if (hollowRoute != null) hollowRoute.drive(level, held, pressed);
                 else if (ridgeRoute != null) ridgeRoute.drive(level, held, pressed);
                 else if (copseRoute != null) copseRoute.drive(level, held, pressed);
+                else if (forkRoute != null) forkRoute.drive(level, held, pressed);
                 else held.add(phase == 0 || phase == 2 ? Input.Keys.A : Input.Keys.D);
                 // D128: the leg-hold's mastered answer needs no jump: stand short of the open jaws, let them snap empty, walk over them shut.
                 if ((route.equals("forest-entry") || route.equals("forest-gate")) && held.contains(Input.Keys.D)) {

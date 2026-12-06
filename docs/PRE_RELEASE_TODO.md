@@ -85,7 +85,7 @@ Sources: [rooms](ROOMS.md), [healer state policy](HEALER.md).
   In `forest-2`, collect Bat in room one: it disappears and its icon appears after the
   coin count without increasing that count. Die before leaving: the icon disappears and
   Bat returns. Collect it again and leave the room: a later death must keep Bat.
-  Repeat for Mushroom in room two, then enter the boss chamber to secure both. Restart Level
+  Repeat for Mushroom in the side room of `forest-fork` (the decoy portal, #856), then enter the boss chamber to secure both. Restart Level
   must restore the inventory from level entry, and exiting to the main menu must clear it.
   Finishing without either artifact must remain possible.
 
@@ -140,7 +140,7 @@ Sources: [rooms](ROOMS.md), [healer state policy](HEALER.md).
 - [ ] Check the revised teaching layout (`9d5e630`, #73/#75) with Assist off and on:
   the 64 px runway after the bomb must let the player escape without meeting the mob;
   the shortened bat patrol over the second pit (x 496-608, pit x 560-608) must remain readable; assess
-  the optional canopy collapse on the way to the Mushroom. Ask the player to explain
+  the optional canopy collapse on the way to the coins. Ask the player to explain
   failures involving stomp, sword, bomb and falling platform without prompting.
   Earlier acceptance of the previous layout and automated route success do not
   establish readability of these changed placements.

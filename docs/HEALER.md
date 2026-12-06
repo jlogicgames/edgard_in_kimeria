@@ -6,7 +6,7 @@ until the planned gameplay mechanics have been added and are tracked only in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md). Deferral does not mean those checks passed.
 
 The same healer who narrates the opening meets Edgard before `forest-boss`. The meeting
-opens at the black midpoint of the canopy exit fade, before entering the boss room.
+opens at the black midpoint of the exit fade of the last room before the boss (`forest-fork` since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856); `forest-canopy` before), before entering the boss room.
 The world, player input and gameplay effects stop. The dialogue screen
 ([D78](DECISIONS.md#d78-the-dialogue-is-a-codec-style-storybook-screen-playtest-f3f10-337-2026-11-16),
 #337, playtest F3/F10) is a storybook page: two carved walnut portrait windows face each other, Edgard
@@ -176,7 +176,7 @@ keeping only secured loot and killed monsters; the table below describes the ord
 | Pickup sparks and rings, old explosions, platform warning particles | Discarded; never replayed from a previous visit | Discarded |
 
 Falling platforms use the same one-snapshot-per-room rule as other mutable owners. A
-collapsed platform 115 can make optional Mushroom 95 unreachable until Restart Level; this is
+collapsed platform 115 can make the optional coin ascent unreachable until Restart Level (it also held Mushroom 95 until [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) moved it to the side room `forest-fork-den`); this is
 an accepted consequence of preserving the level as played (the return after repeated boss deaths, D183, is the exception:
 it restores the platform). The mandatory canopy exit and
 boss route must stay passable even when that optional route support is spent. Death restores
@@ -192,10 +192,9 @@ authored entrance before securing. This removes the old hero reference while kee
 tool available in that room after a transition.
 
 The shipped forest has falling platform 115 at x=1568, y=240 and Mushroom 95 at x=1728, y=192 (map values, before the `SpawnPoints` -16 offset).
-The real-input replay intentionally misses Mushroom 95, collapses 115, returns from the healer,
-and confirms the mandatory canopy exit remains reachable while the Mushroom stays uncollected.
-A fresh Level restores the authored platform and the existing full-artifact route can then
-collect the Mushroom. Synthetic fixtures separately cover linked walls, escalators, falling
+The real-input replay collapses 115, returns from the healer, and confirms the mandatory canopy exit remains reachable.
+Since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) Mushroom 95 no longer lies in the canopy (it lies in the side room of `forest-fork`, which is the last room before the boss, so the healer's door is its exit),
+and the replay asserts that no run of the canopy, spent platform or fresh, holds or collects it. A fresh Level restores the authored platform. Synthetic fixtures separately cover linked walls, escalators, falling
 platform phases and shared target names; the `forest-1` wall trigger remains operable. No
 map geometry or author art is changed for this feature.
 
@@ -255,10 +254,9 @@ results above predate #158 and remain historical as well.
 The focused `RoomTest`, `RoomReplayTest` and `ArtifactInventoryTest` run passed **42 tests**.
 It covers latest secured falling-platform warning and mid-fall snapshots, inactive-room
 freeze, fresh transient warning-light reconstruction, removed-owner pruning and death
-rollback. The real-input forest replay intentionally misses Mushroom 95, collapses platform 115,
-returns from the healer, and reaches the mandatory canopy exit while confirming the Mushroom
-remains uncollected. It does not try to collect the inaccessible optional Mushroom. A fresh
-Level restores the authored platform and the existing artifact route collects the Mushroom.
+rollback. The real-input forest replay collapses platform 115,
+returns from the healer, and reaches the mandatory canopy exit. (Written when Mushroom 95 lay on the ascent; since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) it lies in the side room of `forest-fork`, and the replay asserts that the canopy holds no Mushroom.) A fresh
+Level restores the authored platform.
 The full suite passed **213 core tests**, with zero failures or skips. The named-parameter,
 sprite-art, five-language localization, `:core:check`, desktop JAR and TeaVM release-build
 checks also passed. These are automated route/build checks, not a desktop/web human

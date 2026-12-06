@@ -75,6 +75,7 @@ import com.jlogicsoftware.kimeria.ui.MenuBackdrop;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerMapping;
+import com.jlogicsoftware.kimeria.world.ForkDenRoute;
 import com.jlogicsoftware.kimeria.world.Level;
 import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
@@ -705,6 +706,43 @@ class AllocationBudgetTest {
     @Test void forest1HiveRoom() { assertWithinBudget("forest-1 hive room", FOREST_1_HIVE_CEILING, room("forest-1", 10)); }
     /** The fissure room (#366, D91): two ember fissures out of step, cycling through warnings, jets and sparks, one under a branch. */
     @Test void forest2FissureRoom() { assertWithinBudget("forest-2 fissure room", FOREST_2_FISSURE_CEILING, room("forest-2", 2)); }
+
+    /**
+     * #856 (D205): the side room {@code forest-fork-den} with its whole crowd alive (3 beetles, 3 flying beetles, 3 spiders, 2 bats, 3 thorn roots, 2 stones),
+     * through the real {@code Level.update} and {@code Level.render}: the hero stands still for the warm-up and then plays the den's learned escape route
+     * ({@link ForkDenRoute#ESCAPE}) in the measured window, so the monsters notice, chase, wind up, burst and dive on the measured frames. The same scene with the
+     * crowd removed is the harness's own cost; the difference is the crowd's.
+     */
+    @Test void forestForkDenWithItsWholeCrowdAlive() {
+        double alive = denScene(false), empty = denScene(true);
+        System.out.printf(java.util.Locale.ROOT, "ALLOCATION forest-fork-den: crowd alive %.1f B/frame, crowd removed %.1f B/frame (the harness's own cost)%n", alive, empty);
+        assertWithinBudget("forest-fork-den with its whole crowd alive", FOREST_FORK_DEN_CEILING, alive);
+    }
+
+    /**
+     * Measured 93.8 to 94.3 B/frame in 4 isolated runs (#856, 2026-12-06), the same scene with the crowd removed 419.8 B/frame in the same runs: the harness's own
+     * allocation (its proxied {@code Gdx} and {@code GameContext}) is the whole of it, so the 14 monsters and thorn roots alive, noticing, chasing, winding up and
+     * diving, add nothing measurable (the per-monster scenes above hold each to 8 B/frame). Ceiling = highest run + about 10 %.
+     */
+    static final double FOREST_FORK_DEN_CEILING = 104;
+
+    private double denScene(boolean crowdRemoved) {
+        Level level = harness.room("forest-2", "forest-fork");
+        Rectangle decoy = level.roomLayout.decoyNamed("forest-fork-den").rect();
+        level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+        level.beginLeaving();
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        assertTrue(level.inSideRoom());
+        if (crowdRemoved) level.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?> || o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap);
+        else assertEquals(14, level.objects.stream().filter(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?> || o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap).count(), "the den's whole crowd is alive");
+        Rectangle view = new Rectangle(level.currentRoomBounds());
+        ForkDenRoute hero = new ForkDenRoute(ForkDenRoute.ESCAPE, 0, null);
+        return AllocationProbe.bytesPerFrame(i -> {
+            harness.held.clear(); harness.pressed.clear();
+            hero.drive(i - AllocationProbe.WARMUP_FRAMES, harness.held, harness.pressed);
+            level.update(STEP); level.render(batch, view);
+        });
+    }
 
     /**
      * Deadfalls tripped in turn (#363): one stays tied (the hero far), and the hero's box steps onto the vine of the next one

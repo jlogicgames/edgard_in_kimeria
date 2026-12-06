@@ -1,0 +1,216 @@
+package com.jlogicsoftware.kimeria.world;
+
+import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.effects.Shaders;
+import com.jlogicsoftware.kimeria.effects.SoftDot;
+import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
+import com.jlogicsoftware.kimeria.entity.items.Collectable;
+import com.jlogicsoftware.kimeria.entity.items.ItemType;
+import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.Locale;
+import java.util.Random;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * The side room's escape (#856, D205, D173): {@code forest-fork-den} is left by one learned route of ordinary controls, never by a rolled chance, and the
+ * hero who takes the Mushroom pays for it. The numbers on the den's card come from here.
+ * <p>The sweep is a scripted run of a route by an imprecise hero: he starts {@link #DELAYS} frames late at most (one second at the entrance) and the start of
+ * every action he cannot time (the end of a first wait, each jump, each sword press) is moved by a whole number of frames in {@code -JITTER..JITTER}
+ * (0.2 s, about a human's reaction), all drawn from {@link #SEED}. A run succeeds at the portal back (with the Mushroom in hand when it is the detour) and fails
+ * at the first hit. Every monster of the den reacts to the hero at its own pace; the share below is a measurement of this map, not a chance in the game.
+ */
+class ForkDenEscapeTest {
+    private static final float STEP = HeadlessLevelHarness.STEP;
+    /** The runs of one sweep, the longest wait at the entrance in frames, the largest shift of an action in frames, and the sweep's seed. */
+    static final int SAMPLE = 6000, DELAYS = 60, JITTER = 12;
+    static final long SEED = 77;
+    /** The author's "about 1 in 20" is the success share of the sweep of the one learned route: 3 % to 7 %. */
+    private static final double BAND_LOW = 0.03, BAND_HIGH = 0.07;
+
+    private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
+
+    @BeforeEach void setUp() { harness.setUp(); }
+    @AfterEach void tearDown() { Shaders.dispose(); SoftDot.dispose(); harness.restoreGlobals(); }
+
+    private Player fresh() { return new Player(harness.assets(), harness.game(), 0, 0); }
+
+    /** The den, entered through the decoy of {@code forest-fork} as in the game. */
+    private Level den() {
+        Level level = harness.room("forest-2", "forest-fork");
+        Rectangle r = level.roomLayout.decoyNamed("forest-fork-den").rect();
+        level.player.position.set(r.x + r.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, r.y + r.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+        level.beginLeaving();
+        level.enterNextRoom(fresh());
+        assertTrue(level.inSideRoom());
+        return level;
+    }
+
+    private static Collectable mushroom(Level level) {
+        return level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.MUSHROOM).findFirst().orElseThrow();
+    }
+
+    /** How a run ended, and the frames the hero played (the entrance wait included). */
+    record Outcome(boolean exited, boolean died, boolean tookMushroom, int frames) { }
+
+    /** Replays the room from its entrance: the hero plays {@code hero} until the portal back (the Mushroom taken when {@code needMushroom}), a hit or the last frame of the route (the hero who has run out of route has failed). */
+    private Outcome run(Level level, ForkDenRoute hero, boolean needMushroom) {
+        level.resetCurrentRoom(fresh());
+        level.roomRipple().clear();
+        Collectable mushroom = mushroom(level);
+        Set<Integer> held = harness.held, pressed = harness.pressed;
+        for (int f = 0; f < hero.frames(); f++) {
+            held.clear();
+            pressed.clear();
+            hero.drive(f, held, pressed);
+            level.update(STEP);
+            if (level.player.isGotHit()) return new Outcome(false, true, mushroom.isCollected(), f + 1);
+            if (level.atRoomExit() && (!needMushroom || mushroom.isCollected())) return new Outcome(true, false, mushroom.isCollected(), f + 1);
+        }
+        return new Outcome(false, false, mushroom.isCollected(), hero.frames());
+    }
+
+    /** The shifts of one imprecise hero, one per action of {@code route}: {@code -JITTER..JITTER}. */
+    private static int[] shifts(Random rnd, int[][] route) { return shifts(rnd, route, JITTER); }
+
+    private static int[] shifts(Random rnd, int[][] route, int jitter) {
+        int[] s = new int[ForkDenRoute.actions(route).size()];
+        for (int k = 0; k < s.length; k++) s[k] = rnd.nextInt(2 * jitter + 1) - jitter;
+        return s;
+    }
+
+    /** The sweep of {@code route}: {@link #SAMPLE} imprecise runs, drawn from {@link #SEED}; returns the successes. */
+    private int sweep(Level level, int[][] route, boolean needMushroom) { return sweep(level, route, needMushroom, JITTER); }
+
+    private int sweep(Level level, int[][] route, boolean needMushroom, int jitter) {
+        Random rnd = new Random(SEED);
+        int ok = 0;
+        for (int i = 0; i < SAMPLE; i++) {
+            int[] s = shifts(rnd, route, jitter);
+            int delay = rnd.nextInt(DELAYS);
+            if (run(level, new ForkDenRoute(route, delay, s), needMushroom).exited()) ok++;
+        }
+        return ok;
+    }
+
+    // ---- the routes themselves ----
+
+    @Test void theLearnedRouteLeavesTheDenWithoutTheMushroom() {
+        Level level = den();
+        // a hero who starts at the first frame of the other routes' rhythm: the delays at which the unshifted route works are the ones the sweep can win
+        int[] works = new int[DELAYS];
+        int n = 0;
+        for (int delay = 0; delay < DELAYS; delay++) {
+            Outcome o = run(level, new ForkDenRoute(ForkDenRoute.ESCAPE, delay, null), false);
+            if (o.exited()) works[n++] = delay;
+        }
+        assertTrue(n > 0, "the learned route escapes at some entrance delay");
+        Outcome o = run(level, new ForkDenRoute(ForkDenRoute.ESCAPE, works[0], null), false);
+        assertTrue(o.exited());
+        assertFalse(o.tookMushroom(), "the escape is the floor and needs no Mushroom (the author, 2026-12-05)");
+        System.out.printf(Locale.ROOT, "DEN escape route: %d of %d entrance delays work unshifted, the first at %d frames; %.2f s from the first move to the portal%n",
+            n, DELAYS, works[0], (o.frames() - works[0]) * STEP);
+        assertTrue((o.frames() - works[0]) * STEP < 6f, "the escape is a few seconds of play, not a time budget (D173)");
+    }
+
+    // ---- the sweeps (the card's figures) ----
+
+    @Test void theLearnedRouteIsEscapedByAboutOneImpreciseRunInTwenty() {
+        int ok = sweep(den(), ForkDenRoute.ESCAPE, false);
+        double share = ok / (double) SAMPLE;
+        System.out.printf(Locale.ROOT, "DEN sweep, learned route, no Mushroom: %d of %d runs escape = %.2f %%%n", ok, SAMPLE, 100 * share);
+        assertTrue(share >= BAND_LOW && share <= BAND_HIGH, "the author's 'about 1 in 20' (3 % to 7 %) but measured " + share);
+    }
+
+    @Test void aSmallerShiftWouldLeaveTheFastestRouteWithAWiderShare() {
+        Level level = den();
+        double three = sweep(level, ForkDenRoute.ESCAPE, false, 3) / (double) SAMPLE, six = sweep(level, ForkDenRoute.ESCAPE, false, 6) / (double) SAMPLE;
+        double twelve = sweep(level, ForkDenRoute.ESCAPE, false, JITTER) / (double) SAMPLE;
+        System.out.printf(Locale.ROOT, "DEN sweep, learned route, shifts of 3 / 6 / 12 frames: %.2f %% / %.2f %% / %.2f %%%n", 100 * three, 100 * six, 100 * twelve);
+        assertTrue(three > twelve, "a shift of 3 frames leaves a wider share than 12: the shift's size is what sets the author's band");
+    }
+
+    @Test void aSearchedRouteThatForgivesImprecisionExistsAndIsNotTheLearnedOne() {
+        int ok = sweep(den(), ForkDenRoute.PATIENT, false);
+        double share = ok / (double) SAMPLE;
+        System.out.printf(Locale.ROOT, "DEN sweep, searched forgiving route, no Mushroom: %d of %d runs escape = %.2f %%%n", ok, SAMPLE, 100 * share);
+        assertTrue(share > 0.9, "a route climbed against the sweep itself escapes almost always: the room is learned, not luck (D173), but measured " + share);
+    }
+
+    @Test void theDetourCostsTheMushroomRunsOnTheSameSweep() {
+        Level level = den();
+        int ok = sweep(level, ForkDenRoute.DETOUR, true);
+        double share = ok / (double) SAMPLE;
+        Outcome clean = bestRun(level, ForkDenRoute.DETOUR);
+        System.out.printf(Locale.ROOT, "DEN sweep, detour (Mushroom, then out): %d of %d runs = %.2f %%; the first working entrance delay plays %.2f s to the Mushroom's portal%n",
+            ok, SAMPLE, 100 * share, clean.frames() * STEP);
+        assertTrue(share > 0.15 && share < 0.30, "measured " + share);
+        assertTrue(clean.tookMushroom() && clean.exited());
+    }
+
+    @Test void aSearchedDetourThatForgivesImprecisionExistsToo() {
+        int ok = sweep(den(), ForkDenRoute.DETOUR_PATIENT, true);
+        double share = ok / (double) SAMPLE;
+        System.out.printf(Locale.ROOT, "DEN sweep, searched forgiving detour: %d of %d runs = %.2f %%%n", ok, SAMPLE, 100 * share);
+        assertTrue(share > 0.75, "measured " + share);
+    }
+
+    /** The shortest run of the unshifted route over every entrance delay: the route's own time (the delay is not counted). */
+    private Outcome bestRun(Level level, int[][] route) {
+        Outcome best = null;
+        int bestDelay = 0;
+        for (int delay = 0; delay < DELAYS; delay++) {
+            Outcome o = run(level, new ForkDenRoute(route, delay, null), true);
+            if (o.exited() && (best == null || o.frames() - delay < best.frames() - bestDelay)) { best = o; bestDelay = delay; }
+        }
+        assertNotNull(best, "the detour works unshifted at some entrance delay");
+        System.out.println("DEN detour: the first entrance delay that works unshifted is " + bestDelay + " frames");
+        return new Outcome(true, false, true, best.frames() - bestDelay);
+    }
+
+    // ---- the Mushroom and the death rule (D3, D26, D205) ----
+
+    @Test void aDeathInTheDenRollsTheMushroomBackAndTheRoomReplays() {
+        Level level = den();
+        int crowd = (int) level.objects.stream().filter(Enemy.class::isInstance).count();
+        assertTrue(crowd > 0);
+        Random rnd = new Random(SEED);
+        boolean found = false;
+        for (int i = 0; i < SAMPLE && !found; i++) {
+            ForkDenRoute hero = new ForkDenRoute(ForkDenRoute.DETOUR, rnd.nextInt(DELAYS), shifts(rnd, ForkDenRoute.DETOUR));
+            Outcome o = run(level, hero, true);
+            if (!(o.died() && o.tookMushroom())) continue;
+            found = true;
+            assertTrue(harness.game().artifacts().items().stream().anyMatch(p -> p.type() == ItemType.MUSHROOM), "the Mushroom was taken, provisionally");
+            assertFalse(harness.game().artifacts().hasIngredient("forest-2", ItemType.MUSHROOM), "and is not secured: it counts only after the portal back");
+            level.resetCurrentRoom(fresh());
+            assertTrue(level.inSideRoom(), "the death replays the side room (D3), the hero stays in it");
+            assertFalse(harness.game().artifacts().items().stream().anyMatch(p -> p.type() == ItemType.MUSHROOM), "the Mushroom is rolled back with the room");
+            assertFalse(mushroom(level).isCollected(), "and lies on its ledge again");
+            assertEquals(crowd, level.objects.stream().filter(Enemy.class::isInstance).count(), "the whole crowd stands again, calm");
+        }
+        assertTrue(found, "some imprecise detour takes the Mushroom and dies after it");
+    }
+
+    @Test void theReturnThroughThePortalKeepsTheMushroom() {
+        Level level = den();
+        Random rnd = new Random(SEED);
+        for (int i = 0; i < SAMPLE; i++) {
+            Outcome o = run(level, new ForkDenRoute(ForkDenRoute.DETOUR, rnd.nextInt(DELAYS), shifts(rnd, ForkDenRoute.DETOUR)), true);
+            if (!o.exited()) continue;
+            assertFalse(harness.game().artifacts().hasIngredient("forest-2", ItemType.MUSHROOM), "still provisional at the portal");
+            level.beginLeaving();
+            level.enterNextRoom(fresh());
+            assertFalse(level.inSideRoom(), "back in forest-fork");
+            assertTrue(harness.game().artifacts().hasIngredient("forest-2", ItemType.MUSHROOM), "the return secures what the den gave (D205)");
+            return;
+        }
+        fail("no imprecise detour got out with the Mushroom");
+    }
+}
