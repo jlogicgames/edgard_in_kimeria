@@ -470,7 +470,7 @@ before stay byte-identical (checked file by file before and after).
 - `decoy_enter` (0.50 s, RMS -18.0 dBFS, peak -9.8 dBFS): a falling /oo/ to a gruff /uh/ from 190 down to 82 Hz, a 60 ms attack, a 1.8 kHz low-pass, roughness from 0.3 s: lower and darker than anything the hero says, so a player who has just walked into the decoy hears that the way back is not the way on.
 - `decoy_return` (0.30 s, RMS -18.5 dBFS, peak -11.6 dBFS): a short rising /o/ to /i/ from 200 up to 330 Hz, a 3 kHz low-pass: relief, lighter than the entry.
 - Where they play: once each, when the leave begins at a decoy (`decoy_enter`) or at a side room's own portal (`decoy_return`), behind `playSounds()`; the real exit stays silent.
-- Not verified by ear ([#854](https://github.com/jlogicgames/edgard_in_kimeria/issues/854), the running-game box): the numbers check format, level and clicks, not the sound; the author listens in the running game.
+- Not verified by ear ([#864](https://github.com/jlogicgames/edgard_in_kimeria/issues/864), the running-game box): the numbers check format, level and clicks, not the sound; the author listens in the running game.
 
 ### Portal opens (#852, seed 8401, D206)
 
