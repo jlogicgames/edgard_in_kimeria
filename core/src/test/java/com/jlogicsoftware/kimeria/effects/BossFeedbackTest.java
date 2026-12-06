@@ -15,15 +15,15 @@ class BossFeedbackTest {
         assertEquals(0f, feedback.restoreAlpha());
     }
 
-    @Test void elixirDamageHighlightsAllTenLostSegmentsAndThenClears() {
+    @Test void elixirDamageHighlightsAllFiveLostSegmentsAndThenClears() {
         BossFeedback feedback = new BossFeedback();
-        feedback.damaged(12, 2);
-        assertEquals(2f, feedback.displayedEnergy(2));
-        assertEquals(0f, feedback.lostSegmentAlpha(1));
-        assertEquals(1f, feedback.lostSegmentAlpha(2));
+        feedback.damaged(12, 7); // the elixir's sword hit takes 5 (#874); it took 10 before
+        assertEquals(7f, feedback.displayedEnergy(7));
+        assertEquals(0f, feedback.lostSegmentAlpha(6));
+        assertEquals(1f, feedback.lostSegmentAlpha(7));
         assertEquals(1f, feedback.lostSegmentAlpha(11));
         feedback.update(.125f);
-        assertEquals(.5f, feedback.lostSegmentAlpha(2));
+        assertEquals(.5f, feedback.lostSegmentAlpha(7));
         feedback.update(.125f);
         assertEquals(0f, feedback.lostSegmentAlpha(11));
     }

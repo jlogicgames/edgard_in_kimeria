@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Matrix4;
+import com.jlogicsoftware.kimeria.ArtifactInventory;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
@@ -24,6 +25,9 @@ public final class BossHud {
     public static final int ELIXIR_OFFSET = FRAME_WIDTH - 48;
     /** How far the elixir icon sits above the label row (Y-down: subtracted from LABEL_TOP, so it is drawn higher). */
     private static final float ELIXIR_RISE = 2;
+    /** The empowered label, one string built once from the multiplier so it never drifts from the damage (#874: x5). */
+    private static final String EMPOWERED_LABEL = "x" + (int) ArtifactInventory.BOSS_ELIXIR_MULTIPLIER;
+    private static final float EMPOWERED_LABEL_INSET = 28;
     private final TextureRegion frame, filled, empty, elixir;
     private final Assets assets;
     private final BitmapFont font;
@@ -103,7 +107,7 @@ public final class BossHud {
             labelWidth = labelLayout.width;
         }
         font.draw(batch, label, Math.round(x + (FRAME_WIDTH - labelWidth) / 2f), logicalHeight - LABEL_TOP);
-        if (empowered) font.draw(batch, "x10", x + FRAME_WIDTH - 28, logicalHeight - LABEL_TOP);
+        if (empowered) font.draw(batch, EMPOWERED_LABEL, x + FRAME_WIDTH - EMPOWERED_LABEL_INSET, logicalHeight - LABEL_TOP);
         font.setColor(fontR, fontG, fontB, fontA);
         batch.setProjectionMatrix(previousProjection);
         batch.setColor(beforeR, beforeG, beforeB, beforeA);
