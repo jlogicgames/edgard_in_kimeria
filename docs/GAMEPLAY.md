@@ -124,9 +124,9 @@ until the page has had a user gesture, so the menu music waits for it. Other pla
 
 ## Rooms
 
-`forest-2` contains nine rooms: the entry course (YellowMobs, Bats, two pits, the Bomb), a wall room
+`forest-2` contains ten rooms and a side room: the entry course (YellowMobs, Bats, two pits, the Bomb), a wall room
 with a tree to climb and a leap over two walls (split from the entry by #376, redesigned by #545), the fissure room (two ember fissures and a ledge beetle), the glade (the forest wolf,
-met from a one-way branch, #331), the roost (a thorn root, the flying beetle met from under a low ledge and a falling stone, #330), the hollow (two mosquito swarms around a thorn root, #645), the ridge (the wolf leaping two mounds, met from a one-way ledge, #525), a forest course with an ascending
+met from a one-way branch, #331), the roost (a thorn root, the flying beetle met from under a low ledge and a falling stone, #330), the hollow (two mosquito swarms around a thorn root, #645), the ridge (the wolf leaping two mounds, met from a one-way ledge, #525), the copse (a three-screen walk that combines the flying beetle with the clocked column, with a red-ringed decoy portal on a ledge before the exit that leads to `forest-copse-den`, a one-screen gauntlet with a fireball charge as its prize, #855, D205), a forest course with an ascending
 optional coin route, and the authored boss chamber. The boss starts on a throne; sword
 and fireball hits can defeat him. Top contact bounces safely, up to three times in a row: after the third the boss tells
 (it stands still, its core flares white, specks are drawn in) and the fourth stomp is met by a lethal blast round its body

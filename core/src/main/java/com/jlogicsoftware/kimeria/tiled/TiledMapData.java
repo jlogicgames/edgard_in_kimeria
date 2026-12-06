@@ -258,7 +258,7 @@ public class TiledMapData {
     /**
      * Every foreground group must belong to a room: it is named {@code foreground-<room name>} (or {@code foreground-near-<room name>},
      * the room's nearer group) and its {@code roomx} is the x of a {@code Room} object of that name, so a moved or renamed room cannot
-     * silently leave its foreground drawing against the wrong origin.
+     * silently leave its foreground drawing against the wrong origin. A side room (D205) is a room here too.
      */
     private void validateForegrounds() {
         List<TiledObject> rooms = objectGroups.get("Rooms");
@@ -266,7 +266,7 @@ public class TiledMapData {
             boolean found = false;
             if (rooms != null) {
                 for (TiledObject room : rooms) {
-                    if (!"Room".equals(room.type) || !(group.name.equals(FOREGROUND_PREFIX + "-" + room.name)
+                    if (!("Room".equals(room.type) || "SideRoom".equals(room.type)) || !(group.name.equals(FOREGROUND_PREFIX + "-" + room.name)
                         || group.name.equals(NEAR_FOREGROUND_PREFIX + "-" + room.name))) continue;
                     if (Math.abs(room.x - group.roomX) > SAME_ROOM_X) {
                         throw new IllegalArgumentException("foreground group " + group.name + ": roomx " + group.roomX + " is not the x of room " + room.name + " (" + room.x + ")");

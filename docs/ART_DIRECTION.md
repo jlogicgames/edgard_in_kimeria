@@ -1118,12 +1118,12 @@ depends on it.
   |---|---|
   | forest-0 | 264 droop, 1056 round fine, 1984 droop m (kept, the falling branch's tree), 2760 round and 3480 round m fine (`forest-0-platform`, since #705), 3832 broad fine, 4680 droop |
   | forest-1 | 840 broad fine, 2472 droop, 3000 broad m fine, 3696 droop m, 4552 broad fine, 5292 round (kept), 5984 broad fine (kept), 6424 droop (kept), 7016 round m fine, 7320 droop; crownless kept trunks 3168, 3264 (the climbing tree) and 6588 (the hive's tree) |
-  | forest-2 | 136 round, 864 round fine (kept), 976 broad (kept), 1424 broad m fine, 2000 round m, 3152 broad fine, 3768 droop m, 4320 broad m fine, 4888 round, 5520 droop fine, 6168 broad (`forest-ridge`) |
+  | forest-2 | 136 round, 864 round fine (kept), 976 broad (kept), 1424 broad m fine, 2000 round m, 3152 broad fine, 3768 droop m, 4320 broad m fine, 4888 round, 5520 droop fine, 6168 broad (`forest-ridge`), 6940 round and 8630 round m (`forest-copse`; between them the crownless snag 7760), 8836 round m (`forest-copse-den`) |
 
   Rules of the placement: no opaque crown pixel within 12 px of a gameplay object, its travel, patrol or fall column (traps,
   levers, pickups, monsters, branches, hives, falling stones, ladders, lifts, exits), none over a solid block or play tile (the
   crowns are drawn after the play tiles), the crown inside its room, the decor contrast limits at every camera; dead snags stay
-  crownless. **Accepted deviations (author, 2026-11-28):** `forest-1-escalators`, `-climb`, `-route` and `forest-boss` have no
+  crownless. **Accepted deviations (author, 2026-11-28; the copse, 2026-12-06):** `forest-copse`'s middle, x 7010 to 8560, takes a crownless snag at x 7760 instead of a crowned tree: every crown style measures a body over the 0.20 ceiling there (0.21 to 0.28) because the moon crosses it at some camera, while a snag passes at every x (the same ruling as forest-1-mob's snag at x 3968, below);  `forest-1-escalators`, `-climb`, `-route` and `forest-boss` have no
   tree (every spot would cover gameplay or cross the moon past the 0.20 body ceiling), so forest-1 has a 1,632 px stretch without
   one (840 to 2472); `forest-0-platform` had none until the wider room of D166 (#705) took two, before its first ceiling block and over its ledge; the climbing tree's two trunks and the hive's trunk stay crownless (a
   crown would cover their branches or the hive); a crown edge crosses the moon at some cameras (spider, guard, roost, bramble), as

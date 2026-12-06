@@ -61,7 +61,7 @@ class InstalledMapTest(unittest.TestCase):
     def test_every_room_of_every_forest_map_has_a_foreground(self):
         for name in game.MAPS:
             root = ET.parse(game.TILES / f'{name}.tmx').getroot()
-            rooms = {o.get('name') for o in root.iter('object') if o.get('type') == 'Room'}
+            rooms = {o.get('name') for o in root.iter('object') if o.get('type') in ('Room', 'SideRoom')}   # a side room is a room for the scenery (D205)
             self.assertEqual(rooms, set(game.MAPS[name]), name)
         self.assertEqual({path.stem for path in game.TILES.glob('forest-*.tmx')}, set(game.MAPS), 'a new forest map joins the installer')
 

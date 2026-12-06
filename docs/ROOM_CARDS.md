@@ -679,7 +679,7 @@ x    6240 6272  6336        6424 6440-6464         6588 6604-6628 6624          
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 1 of 9 (x 0-736, 736 px, 1.15 screens) |
+| Level | forest-2, play order 3, room 1 of 10 (x 0-736, 736 px, 1.15 screens) |
 | Role | variation |
 | Purpose | New ground, a new enemy and a new, hidden trap before any climbing: a YellowMob charges, is stopped by a low earth block and is stomped from it; climb the stair over the first pit past a Bat; on the floor after it a leg-hold trap lies under leaves (two tooth tips, sinew wraps and a peg show): stand short of it, let it snap empty and walk over it shut (or jump it); then jump the second pit to the exit, and see the coins. |
 | Introduces | yellowmob, leg-hold |
@@ -718,7 +718,7 @@ own floor.
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 2 of 9 (x 736-1296, 560 px, 0.875 screen; was 544 px, #794) |
+| Level | forest-2, play order 3, room 2 of 10 (x 736-1296, 560 px, 0.875 screen; was 544 px, #794) |
 | Role | variation |
 | Purpose | The two tall walls cannot be climbed: climb the tree in front of them and leap from its top branch across the first wall on to the second, where the Bat ingredient lies; drop from it on to the YellowMob, then the RedMob guards the exit. |
 | Introduces | ingredient |
@@ -768,7 +768,7 @@ y 304  ==================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 3 of 9 (640 px, one screen, x 3008-3648: appended at the map's end, listed after `forest-walls` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 3 of 10 (640 px, one screen, x 3008-3648: appended at the map's end, listed after `forest-walls` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | A burl on the floor lances a root up on a clock: watch the first one alone on open floor and pass between thrusts, then climb through the branch the second one pierces, starting right after a thrust; on the ledge a beetle guards the exit: shoot it from the lip, lure it to commit and step back, or, with the assist only (D172), walk on past it. |
 | Introduces | clocked-column |
@@ -811,7 +811,7 @@ x    3008 3040       3224-40           3312    3344-60 3376   3424      3508-356
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 4 of 9 (832 px, 1.3 screens, x 3648-4480: appended at the map's end, listed after `forest-fissure` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 4 of 10 (832 px, 1.3 screens, x 3648-4480: appended at the map's end, listed after `forest-fissure` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | Meet the wolf from a branch it cannot reach: jump a thorn root, hop on to a fallen trunk that hides you from the wolf, step out on the one-way branch, watch it notice you, sprint up, stand back and bay, then step off, dodge its bite and strike it; jump a second thorn root on the way to the exit. |
 | Introduces | wolf |
@@ -856,7 +856,7 @@ y 304 ====================================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 5 of 9 (736 px, 1.15 screens, x 4480-5216: appended at the map's end, listed after `forest-glade` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 5 of 10 (736 px, 1.15 screens, x 4480-5216: appended at the map's end, listed after `forest-glade` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | Meet the flying beetle from under a low ledge it cannot dive through, watch it hear the hero, fly up over the ledge and hang above him, then get away from where its dive points; a thorn root before it and a falling stone after it. |
 | Introduces | flying-beetle |
@@ -903,7 +903,7 @@ y 304 ================================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 6 of 9 (736 px, 1.15 screens, x 5216-5952: appended at the map's end, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 6 of 10 (736 px, 1.15 screens, x 5216-5952: appended at the map's end, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | Meet the mosquito swarm on open floor with a stone beside the hero, find that the sword cannot kill it, then jump a low swarm head on, jump a thorn root and walk under a rising swarm while it is high. |
 | Introduces | mosquito-swarm |
@@ -947,7 +947,7 @@ y 304 ===============================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 7 of 9 (864 px, 1.35 screens, x 5952-6816: appended at the map's end, listed after `forest-hollow` in the `Rooms` list, which sets the play order) |
+| Level | forest-2, play order 3, room 7 of 10 (864 px, 1.35 screens, x 5952-6816: appended at the map's end, listed after `forest-hollow` in the `Rooms` list, which sets the play order) |
 | Role | variation |
 | Purpose | The wolf on a route: jump a thorn root, jump up to a one-way ledge and watch the wolf come down its two mounds, leaping a trench and a step, notice you, sprint up, stand back and bay; step off, dodge its bite and strike it; cross the mounds, jump a thorn tuft and a second thorn root to the exit. A walk forward without the dodge is mostly bitten. |
 | Introduces | - |
@@ -986,11 +986,94 @@ y 304 ======================================================
 - `Wolf` (id 1041) a polyline at x 6520, y 304 in the map (floor line y 288), points `0,0 -40,0 -72,0 -120,0 -120,16 -216,16`: three legs, x 6304-6400 on the floor, 6400-6448 and 6480-6520 on the mounds; drawn from the right, so it starts on the right mound facing left. Its load checks (`Wolf.routeProblem`) pass: the entrance outside its sight, the exit 1 px past it.
 - `ThornRoot` (id 1040) x 6080, `zoneLeft` 88 (the zone starts at x 5992, where the entrance body ends; the entrance moved 7 px left for it, [#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719)), `zoneRight` 64, and (id 1043) x 6720, `zoneLeft` 144, `zoneRight` 64, y 296 in the map; `ThornTuft` (id 1042) x 6608, y 304 in the map, `zone` 80. The second root's long zone reaches back over the tuft so that it is already rising when a hero comes down from any take-off at the tuft: with a shorter one a hero who jumped the tuft and not the root walked past before it rose. A hero who clears the trench with a jump taken at the mound's face can pass over the tuft.
 
+### forest-copse
+
+| Field | Value |
+| --- | --- |
+| Level | forest-2, play order 3, room 8 of 10 (1920 px, 3 screens, x 6816-8736: appended at the map's end, listed after `forest-ridge` in the `Rooms` list, which sets the play order; its side room `forest-copse-den` is appended after it at x 8736-9376 and is not in the linear list) |
+| Role | combination |
+| Purpose | A long walk through the late Forest that combines two things the player already knows: a lance of root that sinks on a clock, with a flying beetle patrolling over the place where he must wait for it. Along the way a low swarm, a thorn root, and a second burl before the exit. Two violet portals stand near the end; one is the exit, the other, ringed in red, is a choice that leads to a side room and is never on the route. |
+| Introduces | decoy-portal |
+| Develops | - |
+| Combines | flying-beetle + clocked-column: the first burl's waiting place lies within the flying beetle's hearing, so the wait the column asks for is the wait the beetle punishes, and the one-way platform over the burl's foot (the nook, x 7200-7264) is the shelter: the hero must wait there and cross in the burl's calm, neither answer alone is enough |
+| Repeats | proximity-thorn, mosquito-swarm |
+| Mastered route | 17.23 s from the entrance (`RoomReplayTest`, three identical attempts; `ForestCopseTest` asserts that it passes from every one of 145 start moments over 12 s, with and without the longer-warnings assist, in 15.42 to 18.83 s, and never touches the decoy): jump the first thorn root, walk into the nook under the one-way platform and wait there until the first burl's calm has time to cross, cross while the beetle's dive points at where he stood, wait short of the rising swarm until it is high and walk under it, jump the second thorn root, wait short of the second burl's calm and cross it, walk to the exit; no ammunition; 14.80 s on every collection return (the beetle and the swarm gone with their bodies, D101, pinned in `RoomReplayTest`); target about 20 s (D19) |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: a death at the last burl replays about 17 s, over the 15 s at which D105 asks for a split. **This is the author's decision, not a slip (approved 2026-12-06):** the room is three screens long by order ([#853](https://github.com/jlogicgames/edgard_in_kimeria/issues/853)), and 1880 px of floor is 14.6 s of walking by itself, so no honest three-screen room stays under 15 s. Argued exemption, what it carries: D105's 15 s guards a learner from a long replay; the room has no new element, its beats are all known, and the author asked for the length so that the decoy is met after a real walk. What is lost: a late death costs 17 s. No checkpoint, by the author's decision |
+| Beats | proximity-thorn@6990, flying-beetle@7152, clocked-column@7260, mosquito-swarm@7880, proximity-thorn@8200, clocked-column@8540 |
+| Beat time | 17.23 (`RoomReplayTest`) |
+| First meeting | none: the decoy portal is harmless, adds no beat and acts on nothing (D205) |
+| Optional | the decoy portal (`DecoyPortal`) at x 8392-8424, on a one-way ledge at top y 240 (x 8312-8440), 64 px above the floor, reached by one jump from the floor; it stands 280 px short of the real exit (x 8704). It takes a hero to `forest-copse-den`. The room has no other optional route |
+| D26 | the exit is always reachable: nothing in the room is one-shot, the waits are on a clock, the decoy is off the floor route and a death in the side room never changes the long room |
+| Hints | none (forest-2 has none, D33; the halo is the decoy's at-rest cue, D71 and D205) |
+| Landmark | the second portal with a red halo on its ledge, before the violet exit |
+| Status | built 2026-12-06 ([#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855)); the card was approved by the author before the build, except the middle-tree gap (x 7010 to 8560), which the author asked to fill with a tree: a crownless snag at x 7760 does (see the placement list, #855); the map and the scripted routes are checked, the look and the feel are not yet checked in the running game (#855). D72: a combination of two known elements. D105: six beats of four distinct elements, no first meeting; the decoy is a `Rooms`-layer marker and adds no beat. The decoy is never on the mastered route (`ForestCopseTest`). A hero who waits for the first burl in the open instead of the nook is dived on in some start moments (`ForestCopseTest.theNookIsWhatKeepsTheFlyingBeetleOffAHeroWaitingForTheBurl`) |
+| Decisions | D72, D105, D167, D173, D205 |
+
+Sketch (Y grows downward, floor top y 304, one character is 32 px, column 0 is x 6816; `@` the entrance, `^` a thorn root, `L` a burl (lance), `n` the nook platform, `b` the flying beetle's patrol, `m` a swarm, `D` the decoy on its ledge, `E` the exit):
+
+```
+col   0         1         2         3         4         5         6
+      0123456789012345678901234567890123456789012345678901234567890
+y 192                                                         D
+y 240        n                                               ===
+y 256      bb                m                                E
+y 288 @     ^    L              m                ^          L    E
+y 304 ============================================================
+```
+
+- `Room` x 6816-8736, `RoomStart` (6840, 256), `RoomExit` x 8704-8720, y 256-304, on the floor against the right wall.
+- Thorn roots x 6990 and 8200 (`zoneLeft` 88, `zoneRight` 64); burls (`LanceRoot`) x 7260 (phase 0) and 8540 (phase 1.75 s); the flying beetle x 7152, y 232 (`offNeg` 0, `offPos` 1; just short of the nook, over the floor 56 px, so its route never climbs the platform); the vertical swarm x 7880, y 292 (`offNeg` 3). Three trees stand in the long room: two crowned (trunks x 6940 and 8630, `crown-round`, the second mirrored so that no leaf reaches the room's end wall at x 8720) and, between them, a crownless snag at x 7760 (`Decor` kind `snag`, D122; D162: snags stay crownless), so the trunks stand 820 px (6940 to 7760) and 870 px (7760 to 8630) apart, wider than D162's 500 to 650 px, and the room keeps three trees where the snag closes what would be a 1690 px gap (the crowns span 6868-7028 and 8558-8718, the snag stands 732 px from the first and 782 px from the second). This spacing is the author's decision (2026-12-06): a crownless snag instead of a crowned tree, because no crown passes the decor contrast limit there. Why a snag: the author asked for a tree in the middle (2026-12-06) and no crown fits there, because the moon is fixed on the screen and at some camera lies behind any trunk or crown: `validateContrast` (D76) measures every crown style (`crown-round`, `-broad`, `-droop`, each also `-fine`) at x 7200 to 8560 with a body at 0.21 to 0.28 against the decor limit of 0.2, and a bare trunk passes only at x 7580 to 7640, while a snag passes at every x (outline 0.06 to 0.13, body 0.10 to 0.14). It is decor behind the play tiles: no object, no collision, no beat, no change to the routes or to the escape pin (`ForestCopseTest`, `ForestCopseDenTest`). What is lost: this one tree has no crown, so the middle screen carries a dead trunk, not a leafy tree. The den has one crowned tree (trunk x 8836, `crown-round` mirrored).
+- One-way `Platform`s: the nook x 7200-7264, y 240; the decoy's ledge x 8312-8440, y 240. `DecoyStart` (8328, 192) on the ledge, 64 px left of the decoy and 128 px from the second thorn root.
+- Foreground: `foreground-forest-copse` and its near group, made by `tools/parallax_game.py`; the passes of `validateParallax` and `validateContrast` hold.
+
+### forest-copse-den
+
+| Field | Value |
+| --- | --- |
+| Level | forest-2, side room of `forest-copse` (640 px, one screen, x 8736-9376; not in the linear list, D205) |
+| Role | challenge |
+| Purpose | A gauntlet of known monsters between the hero and a portal he can see from the first frame, with a fireball charge as the prize. He fights or dodges his way across a floor of thorn roots, beetles and bats, and a pair of platforms with a spider on each, and the way out is a route he learns, never a roll. |
+| Introduces | - |
+| Develops | - |
+| Combines | - |
+| Repeats | beetle, flying-beetle, spider, bat-enemy, proximity-thorn, carry-throw, fireball-refill |
+| Mastered route | the escape, measured, not a time budget (D173): **12 of 121 scripted attempts leave alive (9.9 %, about 1 in 10; the second decoy room's target is about 1 in 20, the author, 2026-12-05)**; the sweep is the ridge's kind: a hero who has learned one escape (stones picked up beside the start and under the first platform, thrown at each beetle from 100 px, the two thorn jumps) replays exactly those keys from 121 start moments, 0 to 12 s in 0.1 s steps, and `ForestCopseDenTest` pins the number (within the band 8 to 16 of 121, 7 to 13 %); the learned run itself leaves alive in 4.3 s; a hero who only walks forward never leaves alive (0 of 121); of the 109 who die, 42 die at the first beetle (x 160-200 from the room's edge), 12 under the first bat and the first platform (x 280-320), 47 at the second pair and the prize (x 360-400) and 8 at the last bat and roots |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole side room, instantly (D3): the hero stays in it, the monsters are rebuilt, the prize is rolled back; a death costs the seconds since entering, never the long room. The pause menu's Restart Level always works |
+| Optional | the fireball charge (`FireballRefill`), a prize only: the escape never needs it. It lies on the second platform's near lip beside its spider, so taking it costs a fight the escape does not. Picked up and carried out through the return portal it is the hero's (D205); a death in the side room gives it back (`ForestCopseDenTest`) |
+| D26 | the portal is in view from the start and the learned route reaches it with no charge; nothing one-shot closes it |
+| Hints | none |
+| Landmark | the crowd laid out across one screen, the violet return portal at the far wall |
+| Side of | forest-copse |
+| Status | built 2026-12-06 ([#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855)), the card approved by the author before the build; scripted heroes only, not played. Exempt from D72 and D105 by `Side of` (D205). Monsters keep their notice and wind-up as built (D100, D173); D5 and D59 hold; the beetles and the bats have fixed rhythms, never rolled. Tuning: the issue's crowd list had one bat and the author accepted two (2026-12-06); the second bat (x 424) and the longer patrols of the first beetle (3 tiles) and the first bat (5 tiles down) were what brought the measured rate from 35 of 121 to 12, the author's about 1 in 10 |
+| Decisions | D100, D102, D105, D145, D173, D205 |
+
+The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling beetles, 2 platforms with a spider on each, 2 bats; 2 stones, 3 thorn roots, 1 fireball charge**: eight monsters against the second room's ten or more. Places, x from the room's left edge (the room is 640 px, the floor top is y 304, one-way platforms stand 64 px up at y 240):
+
+| Object | Place | Note |
+| --- | --- | --- |
+| `RoomStart` | x 32, floor | no lethal object within 96 px (`check_tiled_links.py`) |
+| `Stone` 1 | x 72 | beside the start: a stone kills a beetle from afar without a burst |
+| `ThornRoot` 1 | x 160, zones 88 left, 64 right | the first thing between the hero and the room |
+| `Beetle` 1 | floor patrol x 184-232 (3 tiles) | under platform 1 |
+| `FlyingBeetle` 1 | x 248, patrol 3 tiles right, y 224 | its dive points at where he stands |
+| platform 1 + `Spider` 1 | `Platform` x 240-304, top y 240; the spider at x 240 | a raised route above the first beetle |
+| `Bat` 1 | x 312, vertical, from y 144 down to 272 | passes over the middle of the floor |
+| `Stone` 2 | x 316 | for the second beetle or the spider |
+| platform 2 + `Spider` 2 | `Platform` x 336-400, top y 240; the spider at x 336 | the second raised route |
+| `FireballRefill` | x 340, y 220 on platform 2's near lip | the prize |
+| `FlyingBeetle` 2 | x 320, patrol 4 tiles right, y 224 | over the second pair |
+| `Beetle` 2 | x 356, patrol 1 tile right | under platform 2 |
+| `Bat` 2 | x 424, vertical, from y 144 down to 256 | the last bat |
+| `ThornRoot` 2, 3 | x 488 and x 544, zones 88 left, 64 right | the last roots guard the portal |
+| `RoomExit` (portal) | x 608-624, y 256-304, on the floor against the right wall | in view from the start |
+
 ### forest-canopy
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 8 of 9 (x 1296-2480, 1184 px; x 1280-2464 before #794) |
+| Level | forest-2, play order 3, room 9 of 10 (x 1296-2480, 1184 px; x 1280-2464 before #794) |
 | Role | approach |
 | Purpose | The forest's trap families one at a time before the boss. |
 | Introduces | thorn-vine, false-honey-fungus |
@@ -1013,7 +1096,7 @@ y 304 ======================================================
 
 | Field | Value |
 | --- | --- |
-| Level | forest-2, play order 3, room 9 of 9 |
+| Level | forest-2, play order 3, room 10 of 10 |
 | Role | boss |
 | Purpose | The Forest boss. |
 | Introduces | boss |
@@ -1024,4 +1107,3 @@ y 304 ======================================================
 | Retry cost | the whole fight, from the chamber entrance with the boss on its throne (29.32 s scripted, unempowered) |
 | Status | D72 audit 2026-11-16: keep. 2026-11-28: the boss gained three attacks and poise (#625, D157). 2026-12-01: the boss became a treant at twice the size with a fourth attack, the platform lift; the four platforms are `BossLift` objects (#699, D174). 2026-12-01: every third special is a summon of three flying beetles (#713, D175) |
 | Decisions | BOSS.md, D157, D174, D175 |
-

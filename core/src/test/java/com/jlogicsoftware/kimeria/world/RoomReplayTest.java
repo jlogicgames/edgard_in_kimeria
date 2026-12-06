@@ -176,14 +176,18 @@ class RoomReplayTest {
     @Test void forestRidgeRequiredRouteFitsTwentySeconds() {
         assertEquals(RIDGE_S, measure("forest-ridge", 6, false, 0, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
     }
+    /** #855 (D205): jump the first thorn root, wait under the nook for the first burl, wait for the high swarm, jump the second root, wait for the second burl; the decoy is never touched (ForestCopseRoute). */
+    @Test void forestCopseRequiredRouteFitsTwentySeconds() {
+        assertEquals(COPSE_S, measure("forest-copse", 7, false, 0, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
+    }
     @Test void forestCanopyRequiredRouteFitsTwentySeconds() {
-        assertEquals(CANOPY_S, measure("forest-canopy", 7, false, 0, new float[]{1416, FUNGUS_JUMP, ROOT_JUMP}), PIN_MARGIN, "the card's beat time (D105)");
+        assertEquals(CANOPY_S, measure("forest-canopy", 8, false, 0, new float[]{1416, FUNGUS_JUMP, ROOT_JUMP}), PIN_MARGIN, "the card's beat time (D105)");
     }
     @Test void forestEntryAllCollectablesFitThirtySeconds() {
         measure("forest-entry", 0, true, 40, ENTRY_JUMPS);
     }
     @Test void forestCanopyAllCollectablesFitThirtySeconds() {
-        measure("forest-canopy", 7, true, 0, new float[]{1386, 1476, 1606, 1656, ROOT_JUMP});
+        measure("forest-canopy", 8, true, 0, new float[]{1386, 1476, 1606, 1656, ROOT_JUMP});
     }
 
     /** The mastered hero stops this far short of the leg-hold's teeth when they are not shut (D128). */
@@ -194,7 +198,7 @@ class RoomReplayTest {
     private float legHoldArrival = -1;
     private static final float[] ENTRY_JUMPS = {80, 225, 540}, WALLS_JUMPS = {}, ROOST_JUMPS = {4554};
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 5.77f, FISSURE_S = 8.55f, GLADE_S = 8.47f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.47f, CANOPY_S = 8.20f;
+    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 5.77f, FISSURE_S = 8.55f, GLADE_S = 8.47f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.47f, COPSE_S = 17.23f, CANOPY_S = 8.20f;
     private static final float PIN_MARGIN = 0.1f;
     /** #327: the fissure room on a collection return, the beetle gone (8.08 s before the exit moved 16 px right). */
     private static final float FISSURE_RETURN_S = 7.88f;
@@ -204,18 +208,20 @@ class RoomReplayTest {
     private static final float HOLLOW_RETURN_S = 4.98f;
     /** #525: the ridge on a collection return, the wolf gone with its body. */
     private static final float RIDGE_RETURN_S = 6.05f;
+    /** #855: the copse on a collection return, its flying beetle and swarm gone (pinned, D68). */
+    private static final float COPSE_RETURN_S = 14.80f;
 
 
 
     @Test void repeatedCollectionReturnsReachMissedArtifactsWithRealMovementAndCannotFarm() {
         Level level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        for (int room = 0; room < 8; room++) {
+        for (int room = 0; room < 9; room++) {
             for (var o : new java.util.ArrayList<>(level.objects)) {
                 if (o instanceof Enemy<?> enemy) enemy.collidedWithActor(true);
                 if (o instanceof Collectable c && c.type() == ItemType.COIN) c.collideWithPlayer();
                 if (o instanceof Bomb bomb) { bomb.collideWithPlayer(); bomb.update(.81f); }
             }
-            if (room < 7) level.enterNextRoom(player());
+            if (room < 8) level.enterNextRoom(player());
         }
         level.prepareHealer();
         assertEquals(6, coins);
@@ -258,6 +264,10 @@ class RoomReplayTest {
             within("ridge", ridge, COLLECTION_LIMIT);
             assertEquals(RIDGE_RETURN_S, ridge, 0.1f, "#525: the collection return walks past the wolf's body (pinned, D68)");
             level.enterNextRoom(player()); held.clear(); pressed.clear(); timeScale = 1;
+            float copse = replay(level, "forest-copse", false, 0, new float[]{}, true);
+            within("copse", copse, COLLECTION_LIMIT);
+            assertEquals(COPSE_RETURN_S, copse, 0.1f, "#855: the collection return waits for the burls only, the beetle and the swarm gone (pinned, D68)");
+            level.enterNextRoom(player()); held.clear(); pressed.clear(); timeScale = 1;
             // The first trip crosses on the falling platform and the ledge; later trips find the platform collapsed and walk the floor, jumping the fungus.
             float[] jumps = trip == 0 ? new float[]{1386, 1476, 1606, 1656, ROOT_JUMP} : new float[]{1386, 1476, FUNGUS_JUMP, 1656, ROOT_JUMP};
             float canopy = replay(level, "forest-canopy", false, 0, jumps, true);
@@ -271,8 +281,8 @@ class RoomReplayTest {
             // a lore page (#777, D199) is optional and off the route: the return does not take it, so it is the one pickup left in the canopy
             assertFalse(level.objects.stream().anyMatch(o -> o instanceof Enemy<?> || (o instanceof Collectable c && c.type() != ItemType.PAGE)));
             assertEquals(1, level.objects.stream().filter(o -> o instanceof Collectable c && c.type() == ItemType.PAGE).count());
-            System.out.printf(java.util.Locale.ROOT, "Collection return %d: entry %.2f s, walls %.2f s, fissure %.2f s, glade %.2f s, roost %.2f s, hollow %.2f s, ridge %.2f s, canopy %.2f s%n",
-                trip + 1, entry, walls, fissure, glade, roost, hollow, ridge, canopy);
+            System.out.printf(java.util.Locale.ROOT, "Collection return %d: entry %.2f s, walls %.2f s, fissure %.2f s, glade %.2f s, roost %.2f s, hollow %.2f s, ridge %.2f s, copse %.2f s, canopy %.2f s%n",
+                trip + 1, entry, walls, fissure, glade, roost, hollow, ridge, copse, canopy);
         }
         assertTrue(level.brewElixir());
         assertEquals(0, coins);
@@ -294,6 +304,8 @@ class RoomReplayTest {
         level.enterNextRoom(player()); // forest-hollow (#645): so are its swarms
         secureCombatAndCoins(level);
         level.enterNextRoom(player()); // forest-ridge (#525): so is its wolf
+        secureCombatAndCoins(level);
+        level.enterNextRoom(player()); // forest-copse (#855): and its flying beetle and swarm
         secureCombatAndCoins(level);
         level.enterNextRoom(player());
         secureCombatAndCoins(level);
@@ -333,6 +345,9 @@ class RoomReplayTest {
         float ridge = replay(level, "forest-ridge", false, 0, new float[]{});
         within("ridge", ridge, REQUIRED_LIMIT);
         level.enterNextRoom(player());
+        float copse = replay(level, "forest-copse", false, 0, new float[]{});
+        within("copse", copse, REQUIRED_LIMIT);
+        level.enterNextRoom(player());
         var platform = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 115);
         assertNotSame(firstPlatform, platform);
         assertTrue(platform.isRemoved(), "Collection return preserves the secured collapsed platform state");
@@ -349,6 +364,7 @@ class RoomReplayTest {
         secureCombatAndCoins(freshLevel);
         freshLevel.enterNextRoom(player());
         secureCombatAndCoins(freshLevel);
+        freshLevel.enterNextRoom(player());
         freshLevel.enterNextRoom(player());
         freshLevel.enterNextRoom(player());
         freshLevel.enterNextRoom(player());
@@ -440,6 +456,8 @@ class RoomReplayTest {
         assertTrue(level.fallingPlatforms.isEmpty(), "nor in the hollow (#645)");
         level.enterNextRoom(player());
         assertTrue(level.fallingPlatforms.isEmpty(), "nor on the ridge (#525)");
+        level.enterNextRoom(player());
+        assertTrue(level.fallingPlatforms.isEmpty(), "nor in the copse (#855)");
         level.enterNextRoom(player());
         assertEquals(1, level.fallingPlatforms.size(), "one optional falling platform in the canopy");
         assertTrue(level.objects.stream().noneMatch(Bomb.class::isInstance), "no bomb shares the canopy room");
@@ -550,6 +568,8 @@ class RoomReplayTest {
         ForestHollowRoute hollowRoute = route.equals("forest-hollow") ? new ForestHollowRoute(level) : null;
         // #525, D165: the ridge is passed by watching the wolf leap, waiting on its ledge until it bays, stepping off, dodging and striking.
         ForestRidgeRoute ridgeRoute = route.equals("forest-ridge") ? new ForestRidgeRoute(level) : null;
+        // #855: the copse is passed by timing, never by the sword: jump its roots, wait under the nook, wait for the swarm and the second burl.
+        ForestCopseRoute copseRoute = route.equals("forest-copse") ? new ForestCopseRoute(level) : null;
         // Entry collection route: get the coin behind the entrance, then return once for the ground coin.
         int phase = collect && route.equals("forest-entry") ? 0 : 1;
         for (int frame = 0; frame < 60 * COLLECTION_LIMIT; frame++) {
@@ -567,6 +587,7 @@ class RoomReplayTest {
                 else if (wallsRoute != null) wallsRoute.drive(level, held, pressed);
                 else if (hollowRoute != null) hollowRoute.drive(level, held, pressed);
                 else if (ridgeRoute != null) ridgeRoute.drive(level, held, pressed);
+                else if (copseRoute != null) copseRoute.drive(level, held, pressed);
                 else held.add(phase == 0 || phase == 2 ? Input.Keys.A : Input.Keys.D);
                 // D128: the leg-hold's mastered answer needs no jump: stand short of the open jaws, let them snap empty, walk over them shut.
                 if (route.equals("forest-entry") && held.contains(Input.Keys.D)) {
@@ -614,7 +635,7 @@ class RoomReplayTest {
                 boolean mechanism = player.canInteract();
                 boolean action = false; // Up alone operates a mechanism (D126); the sword is for monsters only
                 // The sword bursts a beetle on the hero (D100): in the fissure room the shared route answers it, by the lure (#327).
-                for (var object : level.objects) if (object instanceof Enemy<?> enemy
+                for (var object : level.objects) if (copseRoute == null && object instanceof Enemy<?> enemy
                     && !(fissureRoute != null && enemy instanceof com.jlogicsoftware.kimeria.entity.enemy.Beetle)
                     && !((gladeRoute != null || ridgeRoute != null) && enemy instanceof com.jlogicsoftware.kimeria.entity.enemy.Wolf)
                     && !(enemy instanceof com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm)) { // the sword cannot kill it (D151)
