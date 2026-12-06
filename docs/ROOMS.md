@@ -60,11 +60,20 @@ rectangle, so a `Checkpoint` at the room's top edge loses the top of the oval (f
 portal opens after the kill at the right end of the boss room, on the floor.
 
 A decoy portal and its side room ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), card in [TRAPS.md](TRAPS.md#decoy-portal-decoyportal))
-are five more `Rooms`-layer markers, all named after the side room: `SideRoom` (a rectangle: the one-screen side room, 640 px wide or less, kept out of the linear order), its own
-`RoomStart` and `RoomExit`, `DecoyPortal` (a rectangle in a long room, 32×48 like a `RoomExit`: the game draws a plain red portal on it, the room exits' portal in crimson) and `DecoyStart` (a point in the same
+are six more `Rooms`-layer markers, all named after the side room: `SideRoom` (a rectangle: the one-screen side room, 640 px wide or less, kept out of the linear order), its own
+`RoomStart` and `RoomExit`, `ReturnPortal` (a rectangle in the side room, see below), `DecoyPortal` (a rectangle in a long room, 32×48 like a `RoomExit`: the game draws a plain red portal on it, the room exits' portal in crimson) and `DecoyStart` (a point in the same
 long room, clear of the decoy by 24 px and of every lethal object by 96 px: where the hero stands on return and when a Continue opens the level beside the decoy). A long room holds at most one
 decoy. A death after such a Continue respawns at the long room's `RoomStart`, never at `DecoyStart`. The side room's own `SpawnPoints` objects belong to it by position, like any room's. Place the decoy off the required route
 (on a ledge above it, or beside it) so that walking the route never overlaps it: the decoy is a choice. `tools/check_tiled_links.py` and the `Level` load fail a broken set of markers.
+
+A side room is hard to leave on purpose, so it has a way back for a stuck player ([#872](https://github.com/jlogicgames/edgard_in_kimeria/issues/872),
+[D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123) update, [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06)).
+After **15 deaths in a row** in one stay a return portal grows at the left of the room (`ReturnPortal`) and leads where the room's own `RoomExit` leads, with the
+same return rules. The count (`SideRoomReturn`) belongs to one stay and is run state only, never saved: it starts at 0 on entering, a death adds 1, and leaving by any
+portal, Restart Level (a new `Level`) and a new visit clear it. Once open the portal stays open until the hero leaves. Every side room carries exactly one
+`ReturnPortal` (a load error otherwise), a rectangle inside the room, flush with the left wall, like a `RoomExit` (the oval is centred on it). Place it at least 24 px
+from the start body, so a respawn never sends the hero back at once, and at least 96 px from every lethal object (the start's rule). `Level` and `tools/check_tiled_links.py`
+(`check_decoys`) check the 24 px and the room; the script also checks the 96 px. The card says where it stands (room x 16-24 in `forest-copse-den`, 16-32 in `forest-fork-den`).
 
 Bounds must be positive, inside the map, and must not overlap. Entrances and
 exit rectangles must fit inside their room. Duplicate, missing, orphaned, and
