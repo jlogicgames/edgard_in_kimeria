@@ -259,8 +259,10 @@ class AllocationBudgetTest {
     static final double DOOR_TEST_CEILING = 8;
     /** Measured 0.6, 0.5 and 0.6 B/frame in 3 runs (2026-12-05, #854, D205; the room change's 0.5 is the baseline, the same 8 B ceiling): the side trip's per-frame cost, a red leave at the decoy every 60 frames with the red entry ripple 30 frames later, the whole room and both portals drawn each frame; the room switch itself is a load-time event, not measured. */
     static final double SIDE_TRIP_CEILING = 8;
-    /** Measured 381.0, 381.4 and 381.4 B/frame in 3 isolated runs (2026-12-06, #855; ThreadMXBean through {@code AllocationProbe}): the first decoy's side room with its whole crowd alive (two beetles, two flying beetles, two spiders, two bats, three thorn roots, two stones, the prize), the hero walking it to and fro (invulnerable, so the crowd keeps acting), update and render through the real {@code Level}. The crowd adds nothing measurable: the same room with every enemy removed measured 380.1, with only the beetles, flying beetles, spiders, bats, roots or stones removed 380.1 to 381.7, and the long room beside it 380.1 walking and 416.8 standing still; the 380 B is the forest-2 rooms' common harness cost (fireflies and the test's batch; the fissure room is 536.8, the room with fireflies 568.0, the boss room 464.0). Ceiling = highest run + about 10 %. */
+    /** Measured 381.0, 381.4, 381.4, 381.0, 383.2 and 383.2 B/frame in 6 isolated runs (2026-12-06, #855; ThreadMXBean through {@code AllocationProbe}): the first decoy's side room with its whole crowd alive (two beetles, two flying beetles, two spiders, two bats, three thorn roots, two stones, the prize), the hero walking it to and fro (invulnerable, so the crowd keeps acting), update and render through the real {@code Level}. The crowd adds nothing measurable: the same room with every enemy removed measured 380.1, with only the beetles, flying beetles, spiders, bats, roots or stones removed 380.1 to 381.7, and the long room beside it 380.1 walking and 416.8 standing still; the 380 B is the forest-2 rooms' common harness cost (fireflies and the test's batch; the fissure room is 536.8, the room with fireflies 568.0, the boss room 464.0). Ceiling = highest run + about 10 %. */
     static final double COPSE_DEN_CEILING = 420;
+    /** The crowd's own cost in the den: the whole den minus the same den with every enemy removed (the common harness cost cancels), both walked the same way in one run; the same 8 B ceiling as every other monster. Measured 0.9, 3.1 and 3.1 B/frame in 3 runs (2026-12-06, #855; the whole den 381.0, 383.2 and 383.2, the same den without enemies 380.1 each time), so the crowd costs a few bytes at most, under the monsters' 8 B. */
+    static final double COPSE_DEN_CROWD_CEILING = 8;
 
     /** Measured 0.0 B/frame in 3 runs (#303: the projection copy is a held {@code Matrix4}; before: 96.0 from {@code getProjectionMatrix().cpy()}, step 4: 160.0 with two {@code Color} copies). */
     static final double BOSS_HUD_CEILING = 8;
@@ -2090,14 +2092,15 @@ class AllocationBudgetTest {
         assertWithinBudget("side trip ripple and decoy halo", SIDE_TRIP_CEILING, bytes);
     }
 
-    /** #855: the den of the first decoy room with its whole crowd alive: the invulnerable hero walks it right and left (300 frames each way) so every monster notices, winds up and strikes. */
-    @Test void copseDenWithItsWholeCrowdThroughTheRealLevel() {
+    /** The den of the first decoy room (#855), entered through its decoy; {@code crowd} false takes every enemy out of it first. Returns B/frame and the number of enemies alive at the first frame. */
+    private double[] copseDenBytes(boolean crowd) {
         Level level = harness.room("forest-2", "forest-copse");
         Rectangle decoy = level.roomLayout.decoys.get(0).rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();
         level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
         assertEquals("forest-copse-den", level.currentRoomName());
+        if (!crowd) level.objects.removeIf(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>);
         harness.invulnerable = true;
         Rectangle view = new Rectangle(level.currentRoomBounds());
         int[] alive = new int[1];
@@ -2107,9 +2110,22 @@ class AllocationBudgetTest {
             if (i == 0) for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?> e && !e.isDefeated()) alive[0]++;
         });
         harness.held.clear();
-        assertTrue(alive[0] >= 8, "the whole crowd is alive: " + alive[0]);
-        assertWithinBudget("first decoy's den with its whole crowd", COPSE_DEN_CEILING, bytes);
-        System.out.printf(java.util.Locale.ROOT, "COPSE_DEN %.1f B/frame%n", bytes);
+        return new double[]{bytes, alive[0]};
+    }
+
+    /**
+     * #855: the den of the first decoy room with its whole crowd alive: the invulnerable hero walks it right and left (300 frames each way)
+     * so every monster notices, winds up and strikes. The crowd's own cost is the difference with the same den without its enemies, held
+     * to the 8 B of every other monster ({@link #COPSE_DEN_CROWD_CEILING}); the total keeps the loose {@link #COPSE_DEN_CEILING}.
+     */
+    @Test void copseDenWithItsWholeCrowdThroughTheRealLevel() {
+        double[] with = copseDenBytes(true), without = copseDenBytes(false);
+        assertTrue(with[1] >= 8, "the whole crowd is alive: " + with[1]);
+        assertEquals(0, without[1], "no enemy is left in the comparison run");
+        assertWithinBudget("first decoy's den with its whole crowd", COPSE_DEN_CEILING, with[0]);
+        double crowd = with[0] - without[0];
+        assertWithinBudget("first decoy's den, the crowd's own cost", COPSE_DEN_CROWD_CEILING, crowd);
+        System.out.printf(java.util.Locale.ROOT, "COPSE_DEN %.1f B/frame with the crowd, %.1f without, crowd %.1f%n", with[0], without[0], crowd);
     }
 
     /** The room change (#553) through the real {@code Level}: every 60 frames the hero leaves, 30 frames later the next room's ripple plays (the room switch itself is a load-time event, not measured); the portal and the whole room are drawn each frame. The two {@code RippleEffect}s a change creates are an event cost and are counted. */

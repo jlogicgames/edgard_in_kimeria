@@ -1629,7 +1629,7 @@ tests `ForestCopseTest` and `ForestCopseDenTest`.
 - **Why the room is long and has no checkpoint:** the author's order (#853, 2026-12-05 and 2026-12-06); D105's 15 s retry limit is argued on the card.
 - **The nook:** a one-way platform at x 7200-7264, y 240, over the first burl's foot. The flying beetle patrols just short of it (x 7152-7168) and its dive cannot reach a hero under it; a hero waiting for the burl's calm under it is safe, one waiting in the open short of it is dived on in some start moments.
 - **The decoy:** a `DecoyPortal` at x 8392-8424 on a one-way ledge (x 8312-8440, y 240), `DecoyStart` on the same ledge at x 8328. The route never leaves the floor. The foreground keeps clear of both portals.
-- **Foreground and decor:** the installer `tools/parallax_game.py` makes both rooms' layers and foreground groups; three trees stand in the long room and one in the den (D162).
+- **Foreground and decor:** the installer `tools/parallax_game.py` makes both rooms' layers and foreground groups; two trees stand in the long room (x 6940 and 8630) and one in the den (D162); the middle of the long room has none: the author asked for a tree there and no crown passes the decor contrast limit at x 7200 to 8560, so it is open in [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855) (`docs/ROOM_CARDS.md`, forest-copse).
 - **The den:** a gauntlet with a prize, measured by the escape rate of a hero who replays one learned escape from 121 start moments (12 escape, about 1 in 10, D205). It is not a time-budget room (D173); the sweep and its band are in `ForestCopseDenTest`.
 
 ## forest-1 lever room (#418, D86)

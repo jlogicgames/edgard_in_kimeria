@@ -163,6 +163,10 @@ class WindTest {
         }
     }
 
+    /** The one shipped room too long for the drawn 8 to 12 s period (#855, D205): forest-copse, 1920 px, sweep about 12.19 s plus {@code MIN_CALM_SECONDS}. */
+    private static final String LONG_ROOM = "forest-copse";
+    private static final float LONG_ROOM_PERIOD = 12.43f;
+
     @Test void everyShippedRoomHasOneGustAtATimeAndTheCardsPeriod() {
         for (String map : new String[]{"forest-0", "forest-1", "forest-2"}) {
             Level level = harness.roomOf(map, 0);
@@ -173,8 +177,11 @@ class WindTest {
                     wind.update(STEP);
                     if (wind.gust() < 0) continue;
                     // The drawn period is 8 to 12 s; a room too long for it takes its sweep plus the shortest calm instead (the model's own rule, "a long room stretches
-                    // the period", and the test above): forest-copse, 1920 px by the author's order (#855), sweeps for about 12.1 s, so its period is 12.43 s, not 12.
-                    assertTrue(wind.period() <= Math.max(12, wind.sweepSeconds() + Wind.MIN_CALM_SECONDS + EPSILON) && wind.period() >= wind.sweepSeconds() + Wind.MIN_CALM_SECONDS - EPSILON, room.id() + " " + wind.period());
+                    // the period", and the test above). Only forest-copse is: 1920 px by the author's order (#855), it sweeps for about 12.2 s, so its period is
+                    // 12.37 to 12.49 s (the band's width, so the sweep, differs a little per gust: 12.43 s, tolerance 0.07 s), pinned here; every other shipped room keeps the 12 s bound.
+                    assertTrue(wind.period() >= wind.sweepSeconds() + Wind.MIN_CALM_SECONDS - EPSILON, room.id() + " " + wind.period());
+                    if (room.id().equals(LONG_ROOM)) assertEquals(LONG_ROOM_PERIOD, wind.period(), .07f, room.id() + " takes its sweep plus the shortest calm");
+                    else assertTrue(wind.period() <= 12, room.id() + " " + wind.period());
                 }
             }
         }

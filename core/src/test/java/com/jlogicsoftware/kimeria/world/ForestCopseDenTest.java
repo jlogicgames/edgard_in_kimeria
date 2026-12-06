@@ -151,8 +151,29 @@ class ForestCopseDenTest {
         int before = level.rangedStock.count();
         for (int f = 0; f < 60 * 40 && !level.atRoomExit(); f++) { h.held.clear(); h.pressed.clear(); route.drive(level, h.held, h.pressed); level.update(STEP); }
         assertTrue(level.atRoomExit());
-        assertFalse(prize(level).isRemoved() && level.rangedStock.count() > before, "the way out never needs the charge");
-        assertEquals(before, level.rangedStock.count());
+        assertFalse(prize(level).isRemoved(), "the way out never touches the prize");
+        assertEquals(before, level.rangedStock.count(), "the way out never needs the charge");
+    }
+
+    /** Continue with a saved side-trip mark (D205) on the real map: the long room opens with the hero on the decoy's ledge at its {@code DecoyStart}, beside the decoy and not in it. */
+    @Test void continueWithASavedSideTripOpensTheCopseAtItsDecoyStart() {
+        Level level = h.roomOf("forest-2", 0);
+        assertTrue(level.startAtDecoy("forest-copse-den", fresh()));
+        assertEquals("forest-copse", level.currentRoomName());
+        assertEquals(8328f, level.player.position.x, 0.01f, "the DecoyStart marker of forest-2.tmx");
+        assertEquals(192f, level.player.position.y, 0.01f);
+        assertFalse(level.atDecoy(), "he stands beside the decoy, not in it");
+        assertFalse(level.inSideRoom(), "Continue never opens the den itself");
+    }
+
+    /** The first death after that Continue is D3's: back to the long room's own start at the left end, never to the ledge. */
+    @Test void theFirstDeathAfterThatContinueRespawnsAtTheLongRoomsStart() {
+        Level level = h.roomOf("forest-2", 0);
+        level.startAtDecoy("forest-copse-den", fresh());
+        level.resetCurrentRoom(fresh());
+        assertEquals("forest-copse", level.currentRoomName());
+        assertEquals(6840f, level.player.position.x, 0.01f, "the RoomStart of forest-copse");
+        assertEquals(256f, level.player.position.y, 0.01f);
     }
 
     @Test void theFireballChargeWonInTheDenIsRolledBackByADeathThereAndKeptOnTheReturn() {
