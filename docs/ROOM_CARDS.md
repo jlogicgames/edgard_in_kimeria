@@ -139,7 +139,7 @@ within 96 px of each other are one beat (a row of falling platforms, the two wal
 | ingredient | `Collectable:Bat`, `Collectable:Mushroom` | collects a healer ingredient | pickup |
 | lore-page | `Collectable:Page` | walks a short ledge chain to a rolled page that opens a spread of The tale so far | pickup |
 | branch-climb | `Geometry:branch` (skill) | climbs a tree by jumping up through one-way branches (`Collisions:Platform` with `skin=branch`, D80) | skill |
-| decoy-portal | `DecoyPortal` | sees a violet portal ringed in red beside the real exit, and walks on past it, or takes it knowing it leads to a side room that is hard to leave and has a prize; it is a choice, never on the required route, so it adds no beat. Added with [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123); its first shipped room is [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855) | harmless |
+| decoy-portal | `DecoyPortal` | sees a plain red portal beside the real exit (the room's own exits are violet), and walks on past it, or takes it knowing it leads to a side room that is hard to leave and has a prize; it is a choice, never on the required route, so it adds no beat. Added with [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123); its first shipped room is [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855) | harmless |
 | lever-portal | `RoomExit:dormant` | finds a room whose way out is not there, sees the lever, pulls it and watches the portal grow from the middle of its oval, then walks into it; a death or a restart closes it again. It is a **gate on the lever**, not a danger and not a beat of its own: the pull is the beat of the known `lever`, "with what it drives" (D105). Added with [#852](https://github.com/jlogicgames/edgard_in_kimeria/issues/852) | harmless |
 
 Not elements (scenery, markers, plain geometry): `Decor:bush`, `Decor:flowers` (D202), `Decor:flower-one`, `Decor:flower-tall`, `Decor:flower-two` (D202), `Decor:lookalike`, `Decor:trunk`, `Decor:trunk-knot`, `Decor:snag` (D122), `Decor:crown-droop`, `Decor:crown-broad`, `Decor:crown-round`, `Decor:crown-droop-fine`, `Decor:crown-broad-fine`, `Decor:crown-round-fine` (D162), `HangingVine`, `Torch`
@@ -993,7 +993,7 @@ y 304 ======================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 8 of 12 (1920 px, 3 screens, x 6816-8736: appended at the map's end, listed after `forest-ridge` in the `Rooms` list, which sets the play order; its side room `forest-copse-den` is appended after it at x 8736-9376 and is not in the linear list) |
 | Role | combination |
-| Purpose | A long walk through the late Forest that combines two things the player already knows: a lance of root that sinks on a clock, with a flying beetle patrolling over the place where he must wait for it. Along the way a low swarm, a thorn root, and a second burl before the exit. Two violet portals stand near the end; one is the exit, the other, ringed in red, is a choice that leads to a side room and is never on the route. |
+| Purpose | A long walk through the late Forest that combines two things the player already knows: a lance of root that sinks on a clock, with a flying beetle patrolling over the place where he must wait for it. Along the way a low swarm, a thorn root, and a second burl before the exit. Two portals stand near the end; one is the exit, violet, the other, plain red, is a choice that leads to a side room and is never on the route. |
 | Introduces | decoy-portal |
 | Develops | - |
 | Combines | flying-beetle + clocked-column: the first burl's waiting place lies within the flying beetle's hearing, so the wait the column asks for is the wait the beetle punishes, and the one-way platform over the burl's foot (the nook, x 7200-7264) is the shelter: the hero must wait there and cross in the burl's calm, neither answer alone is enough |
@@ -1006,8 +1006,8 @@ y 304 ======================================================
 | First meeting | none: the decoy portal is harmless, adds no beat and acts on nothing (D205) |
 | Optional | the decoy portal (`DecoyPortal`) at x 8392-8424, on a one-way ledge at top y 240 (x 8312-8440), 64 px above the floor, reached by one jump from the floor; it stands 280 px short of the real exit (x 8704). It takes a hero to `forest-copse-den`. The room has no other optional route |
 | D26 | the exit is always reachable: nothing in the room is one-shot, the waits are on a clock, the decoy is off the floor route and a death in the side room never changes the long room |
-| Hints | none (forest-2 has none, D33; the halo is the decoy's at-rest cue, D71 and D205) |
-| Landmark | the second portal with a red halo on its ledge, before the violet exit |
+| Hints | none (forest-2 has none, D33; the red colour is the side-room portal's at-rest cue, D71 and D205) |
+| Landmark | the second portal, red, on its ledge, before the violet exit |
 | Status | built 2026-12-06 ([#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855)); the card was approved by the author before the build, except the middle-tree gap (x 7010 to 8560), which the author asked to fill with a tree: a crownless snag at x 7760 does (see the placement list, #855); the map and the scripted routes are checked, the look and the feel are not yet checked in the running game ([#864](https://github.com/jlogicgames/edgard_in_kimeria/issues/864)). D72: a combination of two known elements. D105: six beats of four distinct elements, no first meeting; the decoy is a `Rooms`-layer marker and adds no beat. The decoy is never on the mastered route (`ForestCopseTest`). A hero who waits for the first burl in the open instead of the nook is dived on in some start moments (`ForestCopseTest.theNookIsWhatKeepsTheFlyingBeetleOffAHeroWaitingForTheBurl`) |
 | Decisions | D72, D105, D167, D173, D205 |
 
@@ -1141,7 +1141,7 @@ It is the last ordinary room of the Forest, so the healer's door is its exit (th
 | --- | --- |
 | Level | forest-2, play order 3, room 11 of 12 (1792 px, 2.8 screens, x 10176-11968: appended at the map's end after the rooms of [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855), listed after `forest-canopy` in the `Rooms` list, which sets the play order) |
 | Role | combination |
-| Purpose | One long walk through known obstacles with two violet portals in it: the real exit at the end and, before it, a violet portal ringed in red on a ledge off the route. A walker who keeps to the floor passes the decoy and never touches it; the red ring is the warning, and the player decides. |
+| Purpose | One long walk through known obstacles with two portals in it: the real exit at the end, violet, and, before it, a plain red portal on a ledge off the route. A walker who keeps to the floor passes the red portal and never touches it; the colour is the warning, and the player decides. |
 | Introduces | - |
 | Develops | - |
 | Combines | snail + proximity-thorn: the snail's line (it reaches left from x 10912 to about x 10685) and the second thorn root's zone (x 10664-10816) cover the same stretch, so the gob must be jumped in a take-off that also clears the root, not either answer alone |
@@ -1155,7 +1155,7 @@ It is the last ordinary room of the Forest, so the healer's door is its exit (th
 | Optional | the decoy and the side room `forest-fork-den` with the Mushroom (the healer's ingredient moved here from `forest-canopy`) |
 | D26 | the real exit is always reachable and the required route never enters the decoy (`ForkRoomTest`: the hero is never at the decoy on the route, at every start delay); nothing in the room is one-shot except the stone's fall; no answer needs ammunition; the decoy is a choice, and a death in the side room never costs the long room |
 | Hints | none (a hint for a decoy would defeat it; D33, no teaching room, D205) |
-| Landmark | the red-ringed portal on its ledge, seen in the same view as the real exit's violet one |
+| Landmark | the red portal on its ledge, seen in the same view as the real exit's violet one |
 | Status | built under [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) (2026-12-06), the author's slot and length answers of 2026-12-05 (about three screens); the author approved the card's decisions in the design questions of 2026-12-06 (slot, crowd, Mushroom detour, length), before the build |
 | Decisions | D72, D105, D173, D205 |
 

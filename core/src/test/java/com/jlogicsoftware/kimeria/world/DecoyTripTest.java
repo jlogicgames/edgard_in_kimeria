@@ -99,7 +99,7 @@ class DecoyTripTest {
         level.player.position.set(level.roomLayout.rooms.get(0).exit().x, level.roomLayout.rooms.get(0).exit().y);
         assertTrue(level.atRoomExit());
         assertFalse(level.atDecoy());
-        assertTrue(level.decoyPortal().placed() && level.decoyPortal().decoy(), "the decoy shows its halo from the room's first frame");
+        assertTrue(level.decoyPortal().placed() && level.decoyPortal().decoy(), "the side-room portal is placed, red, from the room's first frame");
         assertTrue(level.portal().placed() && !level.portal().decoy(), "the real exit stays violet");
     }
 

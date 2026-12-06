@@ -260,11 +260,11 @@ class AllocationBudgetTest {
     private static final int GATE_CYCLE_FRAMES = 240, GATE_OPEN_FRAME = 30;
     /** The forest-gate room at rest (#852, D206): the dormant exit, the thorn root, the RedMob, the leg-hold and the lever, update and render. Measured 416.0, 416.1 and 416.0 B/frame in 3 isolated runs and 400.0 in the full :core:check (2026-12-06), the same as the forest-1 lever room and the fissure room in the same runs (416.0, 416.0): the harness's own cost, so the gate adds nothing measurable; the ceiling is that of the forest-1 lever room (620). */
     static final double FOREST_2_GATE_CEILING = 620;
-    /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-05, #854, D205; the same 8 B ceiling as the portal): the decoy portal's red halo (up to 96 dots) and sparks (up to 96), update and render every frame, in the decoy fixture's long room. */
+    /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-05, #854, D205; the same 8 B ceiling as the portal): the side-room portal (crimson since 2026-12-06, no halo or sparks of its own), update and render every frame, in the decoy fixture's long room; the numbers of the first look, with the halo, were the same. */
     static final double DECOY_PORTAL_CEILING = 8;
     /** Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-06, #854, D205; the same 8 B ceiling): the per-frame door test ({@code Level.atDoor}) in a room with a decoy; the first version looped over the decoys with for-each and measured 53.3 B/frame (an iterator a frame), found by the review of #858. */
     static final double DOOR_TEST_CEILING = 8;
-    /** Measured 0.6, 0.5 and 0.6 B/frame in 3 runs (2026-12-05, #854, D205; the room change's 0.5 is the baseline, the same 8 B ceiling): the side trip's per-frame cost, a red leave at the decoy every 60 frames with the red entry ripple 30 frames later, the whole room and both portals drawn each frame; the room switch itself is a load-time event, not measured. */
+    /** Measured 0.0, 0.0 and 0.2 B/frame in 3 runs (2026-12-06, the plain red portal; 0.6, 0.5 and 0.6 with the first look's halo on 2026-12-05, #854, D205; the same 8 B ceiling): the side trip's per-frame cost, a red leave at the decoy every 60 frames with the red entry ripple 30 frames later, the whole room and both portals drawn each frame; the room switch itself is a load-time event, not measured. */
     static final double SIDE_TRIP_CEILING = 8;
     /** Measured 381.0, 381.4, 381.4, 381.0, 383.2 and 383.2 B/frame in 6 isolated runs (2026-12-06, #855; ThreadMXBean through {@code AllocationProbe}): the first decoy's side room with its whole crowd alive (two beetles, two flying beetles, two spiders, two bats, three thorn roots, two stones, the prize), the hero walking it to and fro (invulnerable, so the crowd keeps acting), update and render through the real {@code Level}. The crowd adds nothing measurable: the same room with every enemy removed measured 380.1, with only the beetles, flying beetles, spiders, bats, roots or stones removed 380.1 to 381.7, and the long room beside it 380.1 walking and 416.8 standing still; the 380 B is the forest-2 rooms' common harness cost (fireflies and the test's batch; the fissure room is 536.8, the room with fireflies 568.0, the boss room 464.0). Ceiling = highest run + about 10 %. */
     static final double COPSE_DEN_CEILING = 420;
@@ -2159,19 +2159,19 @@ class AllocationBudgetTest {
     /** The forest-gate room (#852, D206) at rest, the exit dormant: the whole-room convention of the other forest-2 rooms. */
     @Test void forest2GateRoom() { assertWithinBudget("forest-2 gate room", FOREST_2_GATE_CEILING, room("forest-2", 8)); }
 
-    /** The decoy portal (D205, #854): its halo and sparks spawn, update and draw every frame, placed on the fixture map's own decoy by the real {@code Level}; the real exit's portal beside it is violet and has none. */
-    @Test void decoyPortalHaloThroughTheRealLevel() {
+    /** The side-room portal (D205, #854): its crimson motes and light spawn, update and draw every frame, placed on the fixture map's own decoy by the real {@code Level}; the real exit's portal beside it is violet. */
+    @Test void sideRoomPortalThroughTheRealLevel() {
         Level level = harness.roomOf("decoy-test", 0);
         Rectangle view = new Rectangle(level.currentRoomBounds());
         int[] peak = new int[2];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             level.updateRoomChange(STEP); level.render(batch, view);
-            peak[0] = Math.max(peak[0], level.decoyPortal().halo().count());
-            peak[1] = Math.max(peak[1], level.decoyPortal().sparks().count());
+            peak[0] = Math.max(peak[0], level.decoyPortal().motes().count());
+            peak[1] = Math.max(peak[1], level.decoyPortal().light().count());
         });
-        assertTrue(level.decoyPortal().decoy() && peak[0] > 0 && peak[1] > 0, "the halo must be live in this scenario");
-        assertEquals(0, level.portal().halo().count(), "and the real exit has none");
-        assertWithinBudget("decoy fixture room with its red halo", DECOY_PORTAL_CEILING, bytes);
+        assertTrue(level.decoyPortal().decoy() && peak[0] > 0 && peak[1] > 0, "the red portal must be live in this scenario");
+        assertFalse(level.portal().decoy(), "and the real exit is not red");
+        assertWithinBudget("decoy fixture room with its red portal", DECOY_PORTAL_CEILING, bytes);
     }
 
     /** The door test the game runs every frame of play ({@code KimeriaGame.updatePlay}: {@code Level.atDoor}, so {@code atRoomExit}, {@code atDecoy} and {@code RoomLayout.decoyIn}), with the hero off the doors, on the exit and on the decoy in turn. */
@@ -2190,7 +2190,7 @@ class AllocationBudgetTest {
         assertWithinBudget("the door test with a decoy", DOOR_TEST_CEILING, bytes);
     }
 
-    /** The side trip (D205, #854) through the real {@code Level}: every 60 frames the hero leaves through the decoy (the red ripple and its sound call), 30 frames later the red entry ripple plays; the halo and the room are drawn each frame. */
+    /** The side trip (D205, #854) through the real {@code Level}: every 60 frames the hero leaves through the decoy (the red ripple and its sound call), 30 frames later the red entry ripple plays; the red portal and the room are drawn each frame. */
     @Test void sideTripEffectsThroughTheRealLevel() {
         Level level = harness.roomOf("decoy-test", 0);
         Rectangle view = new Rectangle(level.currentRoomBounds());
@@ -2206,7 +2206,7 @@ class AllocationBudgetTest {
         });
         assertTrue(level.decoyLeaving() && level.roomRipple().red(), "the red leave must be the one measured");
         assertTrue(peak[0] > 0 && peak[1] > 0, "the ripple must act in this scenario");
-        assertWithinBudget("side trip ripple and decoy halo", SIDE_TRIP_CEILING, bytes);
+        assertWithinBudget("side trip ripple and red portal", SIDE_TRIP_CEILING, bytes);
     }
 
     /** The den of the first decoy room (#855), entered through its decoy; {@code crowd} false takes every enemy out of it first. Returns B/frame and the number of enemies alive at the first frame. */

@@ -79,52 +79,50 @@ class PortalFxTest {
         assertTrue(!p.levelEnd());
     }
 
-    /** D205 (#854): only a decoy has the red halo; its pools peak under the headroom at every frame rate, stay round the oval, and are red. */
-    @Test void onlyADecoyHasAHaloAndItsPoolsNeverFill() {
-        PortalFx plain = new PortalFx();
-        plain.place(500, 300, 32, 48);
-        for (int i = 0; i < 240; i++) plain.update(STEP);
-        assertEquals(0, plain.halo().count() + plain.sparks().count(), "the room's own portal and the level end have no halo");
-        PortalFx amber = new PortalFx();
-        amber.placeLevelEnd(500, 300, 16, 32);
-        for (int i = 0; i < 240; i++) amber.update(STEP);
-        assertEquals(0, amber.halo().count() + amber.sparks().count());
+    /**
+     * D205 (#854), as changed on 2026-12-06: the side-room portal is the room portal in the crimson ramp and nothing else, plain red with no ring and no sparks of its own.
+     * Its two pools peak under the headroom at every frame rate, it stays round the oval, and every particle is red: red above green and blue (violet has blue above red).
+     */
+    @Test void theSideRoomPortalIsPlainRedWithNoExtraPools() {
         for (float dt : new float[]{1f / 30, 1f / 60, 1f / 144}) {
             PortalFx p = new PortalFx();
             p.placeDecoy(500, 300, 32, 48);
-            assertTrue(p.decoy());
-            int halo = 0, sparks = 0;
+            assertTrue(p.decoy() && !p.levelEnd());
+            int motes = 0, light = 0;
             for (float t = 0; t < 12; t += dt) {
                 p.update(dt);
-                halo = Math.max(halo, p.halo().count()); sparks = Math.max(sparks, p.sparks().count());
-                for (int i = 0; i < p.halo().count(); i++) {
-                    float u = (p.halo().x(i) - 516) / (p.radiusX() * 1.6f), v = (p.halo().y(i) - 324) / (p.radiusY() * 1.6f);
-                    assertTrue(u * u + v * v <= 1.001f, "a halo dot is within 1.6 ovals of the portal");
-                    assertTrue(p.halo().red(i) >= p.halo().green(i) && p.halo().red(i) > p.halo().blue(i), "a crimson dot: red above blue");
+                motes = Math.max(motes, p.motes().count()); light = Math.max(light, p.light().count());
+                for (int i = 0; i < p.motes().count(); i++) {
+                    float u = (p.motes().x(i) - 516) / (p.radiusX() * 2.2f), v = (p.motes().y(i) - 324) / (p.radiusY() * 2.2f);
+                    assertTrue(u * u + v * v <= 1.001f, "a mote is within 2.2 ovals of the portal");
+                    assertTrue(p.motes().red(i) > p.motes().green(i) && p.motes().red(i) > p.motes().blue(i), "a crimson mote: red above green and blue");
                 }
-                for (int i = 0; i < p.sparks().count(); i++)
-                    assertTrue(p.sparks().red(i) > p.sparks().blue(i) && p.sparks().red(i) > p.sparks().green(i), "a crimson spark");
+                for (int i = 0; i < p.light().count(); i++)
+                    assertTrue(p.light().red(i) > p.light().green(i) && p.light().red(i) > p.light().blue(i), "crimson light: red above green and blue");
             }
-            System.out.println("PEAK decoy halo " + halo + " sparks " + sparks + " dt " + dt);
-            assertTrue(halo > 0 && sparks > 0, "the halo shows");
-            assertTrue(halo <= PortalFx.HALO_CAPACITY * HEADROOM, "halo peak " + halo + " at dt " + dt);
-            assertTrue(sparks <= PortalFx.SPARK_CAPACITY * HEADROOM, "spark peak " + sparks + " at dt " + dt);
+            System.out.println("PEAK side-room portal motes " + motes + " light " + light + " dt " + dt);
+            assertTrue(motes > 0 && light > 0, "the portal shows");
+            assertTrue(motes <= PortalFx.MOTE_CAPACITY * HEADROOM, "mote peak " + motes + " at dt " + dt);
+            assertTrue(light <= PortalFx.LIGHT_CAPACITY * HEADROOM, "light peak " + light + " at dt " + dt);
         }
     }
 
-    @Test void theHaloRunsTheSameEveryTimeAndClearAndReplaceRemoveIt() {
-        PortalFx a = new PortalFx(), b = new PortalFx();
-        a.placeDecoy(0, 0, 32, 48); b.placeDecoy(0, 0, 32, 48);
-        for (int i = 0; i < 200; i++) { a.update(STEP); b.update(STEP); }
-        assertEquals(a.halo().count(), b.halo().count());
-        for (int i = 0; i < a.halo().count(); i++) assertEquals(a.halo().x(i), b.halo().x(i), 0f);
-        for (int i = 0; i < a.sparks().count(); i++) assertEquals(a.sparks().y(i), b.sparks().y(i), 0f);
-        a.clear();
-        assertEquals(0, a.halo().count() + a.sparks().count());
-        assertFalse(a.decoy());
-        b.place(0, 0, 32, 48);
-        assertFalse(b.decoy());
-        assertEquals(0, b.halo().count() + b.sparks().count(), "a portal placed over a decoy drops its halo");
+    /** The side-room portal runs the same streams as the room's portal, only in another ramp: the same count at every frame, the same place for every particle; clear and a new place give the room's violet back. */
+    @Test void theSideRoomPortalRunsLikeTheRoomPortalAndClearAndReplaceRestoreViolet() {
+        PortalFx red = new PortalFx(), violet = new PortalFx();
+        red.placeDecoy(0, 0, 32, 48); violet.place(0, 0, 32, 48);
+        for (int i = 0; i < 200; i++) { red.update(STEP); violet.update(STEP); }
+        assertEquals(violet.motes().count(), red.motes().count());
+        assertEquals(violet.light().count(), red.light().count());
+        for (int i = 0; i < red.motes().count(); i++) assertEquals(violet.motes().x(i), red.motes().x(i), 0f);
+        red.clear();
+        assertEquals(0, red.motes().count() + red.light().count());
+        assertFalse(red.decoy());
+        red.placeDecoy(0, 0, 32, 48);
+        red.place(0, 0, 32, 48);
+        assertFalse(red.decoy());
+        for (int i = 0; i < 180; i++) red.update(STEP);
+        for (int i = 0; i < red.motes().count(); i++) assertTrue(red.motes().blue(i) > red.motes().green(i), "a portal placed over a side-room portal is violet again");
     }
 
     /** #852 (D206): a dormant portal has its place and does nothing: no light, no sparks, no render, until it is opened. */
@@ -134,7 +132,7 @@ class PortalFxTest {
         assertTrue(p.placed() && p.dormant() && !p.growing() && !p.grown());
         assertEquals(516f, p.centreX()); assertEquals(324f, p.centreY());
         for (int i = 0; i < 300; i++) p.update(STEP);
-        assertEquals(0, p.motes().count() + p.light().count() + p.halo().count() + p.sparks().count());
+        assertEquals(0, p.motes().count() + p.light().count());
         p.open();
         assertTrue(p.growing() && !p.dormant(), "open() ends the dormancy");
     }
