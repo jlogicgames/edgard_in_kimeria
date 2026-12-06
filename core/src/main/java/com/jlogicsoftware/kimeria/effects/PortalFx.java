@@ -10,8 +10,10 @@ import com.badlogic.gdx.math.RandomXS128;
  * rebuilt on {@link KimeriaParticleSystem#KIND_ORBIT} with this game's own numbers: no code of theirs is used, and the per-pixel
  * dark well of the original is not drawn, so the rift is light only and never darkens what is behind it.
  *
- * <p>The <b>side-room portal</b> (D205, #854; still called the decoy in the code) is the same portal in the crimson ramp and nothing else: no ring and no sparks of its own. The author first asked for a violet
- * portal with a red halo, a decoy beside the real exit; once it led to a real extra room (#855, #856) the author asked for it plain red (2026-12-06).
+ * <p>The <b>side-room portal</b> (D205, #854, #871; still called the decoy in the code) is the same portal in a red ramp with a red halo drawn all the time
+ * round it: a ring of soft red light just outside the rim that breathes, and red sparks drifting round it the other way, each in its own fixed pool
+ * ({@link #halo()}, {@link #sparks()}). The author asked for the halo (violet portal, 2026-12-05), for plain red once it led to a real extra room (#866,
+ * 2026-12-06), and the same day, after the fifth playtest, for it redder with the halo back (#871).
  *
  * <p>One portal per {@code Level}, placed on the current room's exit by {@link #place}; it owns two fixed pools, {@link #light()}
  * (soft additive dots, {@link SoftDot}) and {@link #motes()} (1 and 2 px additive squares, {@link Shaders#whiteQuad()}), each with
@@ -33,8 +35,11 @@ public final class PortalFx {
     private static final float[] VIOLET = {.282f, .110f, .533f, .420f, .173f, .753f, .604f, .282f, .925f, .776f, .518f, 1f, .925f, .784f, 1f};
     /** The level-end ramp (#605): deep amber, leaning orange and redder than the honey fungus and the gold of fire, ending near white; same steps as {@link #VIOLET}. */
     private static final float[] AMBER = {.478f, .227f, .063f, .722f, .380f, .110f, .910f, .537f, .180f, 1f, .761f, .467f, 1f, .941f, .839f};
-    /** The side-room portal's ramp (D205): crimson, the danger family's colour (D76), {@code 6b0f1f b3192a f23338 ff6b61 ffc7b3}, same five steps; neither violet nor the level end's amber. */
-    private static final float[] CRIMSON = {.42f, .06f, .12f, .70f, .10f, .16f, .95f, .20f, .22f, 1f, .42f, .38f, 1f, .78f, .70f};
+    /**
+     * The side-room portal's ramp (D205, #871): red, the danger family's colour (D76), {@code 6b0612 b30c1b f01b22 ff4f40 ff9a8a}, same five steps; every step keeps its red well above its green
+     * and blue (no pink, no white), neither violet nor the level end's amber.
+     */
+    private static final float[] CRIMSON = {.42f, .024f, .07f, .70f, .05f, .11f, .94f, .11f, .13f, 1f, .31f, .25f, 1f, .60f, .54f};
     private static final int MID = 1, BRIGHT = 2, PALE = 3, WHITE = 4, STRIDE = 3, GREEN = 1, BLUE = 2;
 
     /** Streams: spawns per second, life range, ring of the oval (rho) it runs between, turns it sweeps, and its size. */
@@ -49,6 +54,17 @@ public final class PortalFx {
     /** The ring of soft dots round the rim also holds a hot spot that runs round with the spin. */
     /** Rim sparks pick one of three colours; one in {@code RIM_BIG_ONE_IN} is {@code RIM_BIG_SIZE} px; one arm mote in {@code ARM_PALE_ONE_IN} is pale, one infall mote in {@code INFALL_WHITE_ONE_IN} white. */
     private static final int RIM_COLOURS = 3, RIM_BIG_ONE_IN = 3, RIM_BIG_SIZE = 2, ARM_PALE_ONE_IN = 3, INFALL_WHITE_ONE_IN = 4;
+    /**
+     * The red halo of the side-room portal: soft dots on a ring {@code DECOY_RHO} radii out (about 8 px past the rim at the top), {@code DECOY_RATE} a second, {@code DECOY_SIZE} px, each living 1.5 s,
+     * breathing between {@code DECOY_BREATH_MID - DECOY_BREATH_SWING} and {@code DECOY_BREATH_MID + DECOY_BREATH_SWING} of full strength on a 1.6 s beat; and red sparks, 1 or 2 px, living 0.9 s,
+     * drifting the other way between {@code DECOY_SPARK_FROM} and {@code DECOY_SPARK_TO} radii. Each pool is at most 75 % full at its measured peak ({@code PortalFxTest}).
+     */
+    public static final int HALO_CAPACITY = 96, SPARK_CAPACITY = 96;
+    private static final float DECOY_RHO = 1.34f, DECOY_RATE = 40, DECOY_LIFE = 1.5f, DECOY_SIZE = 17, DECOY_SWEEP = .05f, DECOY_TURN = .1618f;
+    private static final float DECOY_BREATH_MID = .72f, DECOY_BREATH_SWING = .28f, DECOY_BREATH_SECONDS = 1.6f;
+    private static final float SPARK_RATE = 52, SPARK_LIFE = .9f, SPARK_SWEEP = -.10f, DECOY_SPARK_FROM = 1.30f, DECOY_SPARK_TO = 1.46f;
+    private static final int SPARK_PALE_ONE_IN = 3, SPARK_BIG_ONE_IN = 2, SPARK_BIG_SIZE = 2;
+    private static final long HALO_SEED = 0xDEC0DEL, SPARK_SEED = 0xDEC0DE2L;
     private static final float HOT_SWEEP = .5f;
     private static final float HOT_EVERY = 1.2f, HOT_SIZE = 16, HOT_LIGHT = .5f;
 
@@ -62,9 +78,11 @@ public final class PortalFx {
     public static final float GROW_SECONDS = 1f, GROW_FROM = .04f;
     /** The smoothstep of the grow, {@code t * t * (3 - 2 * t)}: slow at both ends, so the oval swells from its point and settles into full size. */
     private static final float SMOOTH_A = 3f, SMOOTH_B = 2f;
-    private float cx, cy, rx, ry, scale = 1f, growClock;
+    private final KimeriaParticleSystem halo = new KimeriaParticleSystem(HALO_CAPACITY, HALO_SEED);
+    private final KimeriaParticleSystem sparks = new KimeriaParticleSystem(SPARK_CAPACITY, SPARK_SEED);
+    private float cx, cy, rx, ry, clock, scale = 1f, growClock;
     private boolean dormant;
-    private float rimDue, armDue, infallDue, haloDue, poolDue, hotDue;
+    private float rimDue, armDue, infallDue, haloDue, poolDue, hotDue, decoyDue, sparkDue, decoyTurn;
     private float haloTurn;
     private boolean placed, levelEnd, decoy;
     private float[] ramp = VIOLET;
@@ -73,7 +91,11 @@ public final class PortalFx {
     public KimeriaParticleSystem light() { return light; }
     /** The motes, for tests and the preview. */
     public KimeriaParticleSystem motes() { return motes; }
-    /** True when the portal leads to a side room (D205): the same portal in crimson. */
+    /** The red halo's soft light, for tests and the preview: empty unless {@link #decoy()}. */
+    public KimeriaParticleSystem halo() { return halo; }
+    /** The red halo's sparks, for tests and the preview: empty unless {@link #decoy()}. */
+    public KimeriaParticleSystem sparks() { return sparks; }
+    /** True when the portal leads to a side room (D205, #871): the same portal in red with the red halo round it. */
     public boolean decoy() { return decoy; }
     public boolean placed() { return placed; }
     /** True from {@link #placeDormant} until {@link #open}: the exit has a place but shows nothing (#852). */
@@ -107,7 +129,7 @@ public final class PortalFx {
         growClock = 0;
     }
 
-    /** Puts the side-room portal (D205): the portal of {@link #place} in crimson, drawn from its first frame; cosmetic. */
+    /** Puts the side-room portal (D205, #871): the portal of {@link #place} in red with the red halo round it, drawn from its first frame; cosmetic. */
     public void placeDecoy(float x, float y, float w, float h) { place(x, y, w, h, false, true); }
 
     /** Puts the amber portal that marks where the level ends (#605): the same door as a room exit with another colour; cosmetic. */
@@ -129,7 +151,9 @@ public final class PortalFx {
     public void clear() {
         light.clear();
         motes.clear();
-        rimDue = armDue = infallDue = haloDue = poolDue = hotDue = haloTurn = 0;
+        halo.clear();
+        sparks.clear();
+        clock = rimDue = armDue = infallDue = haloDue = poolDue = hotDue = haloTurn = decoyDue = sparkDue = decoyTurn = 0;
         placed = levelEnd = decoy = dormant = false;
         scale = 1f;
         growClock = 0;
@@ -138,6 +162,7 @@ public final class PortalFx {
 
     public void update(float dt) {
         if (!placed || dormant) return;
+        clock += dt;
         if (scale < 1f) grow(dt);
         RandomXS128 m = motes.random(), l = light.random();
         for (rimDue += RIM_RATE * dt; rimDue >= 1; rimDue--) {
@@ -161,6 +186,7 @@ public final class PortalFx {
             glow(HALO_SIZE, haloTurn, 0, HALO_RHO, HALO_RHO, HALO_LIFE, MID, HALO_LIGHT);
         }
         for (hotDue += dt; hotDue >= HOT_EVERY; hotDue -= HOT_EVERY) glow(HOT_SIZE, l.nextFloat(), HOT_SWEEP, HALO_RHO, HALO_RHO, HALO_LIFE, PALE, HOT_LIGHT);
+        if (decoy) updateHalo(dt);
         light.update(dt);
         motes.update(dt);
     }
@@ -176,6 +202,25 @@ public final class PortalFx {
         scale = next;
     }
 
+    /** The halo of a side-room portal: a breathing ring of soft red light and the sparks that drift round it. */
+    private void updateHalo(float dt) {
+        float breath = DECOY_BREATH_MID + DECOY_BREATH_SWING * (float) Math.sin(clock * (Math.PI * 2) / DECOY_BREATH_SECONDS);
+        int b = BRIGHT * STRIDE;
+        for (decoyDue += DECOY_RATE * dt; decoyDue >= 1; decoyDue--) {
+            decoyTurn = (decoyTurn + DECOY_TURN) % 1f;
+            halo.spawnOrbit(cx, cy, rx, ry, decoyTurn, DECOY_SWEEP, DECOY_RHO, DECOY_RHO, DECOY_LIFE, DECOY_SIZE,
+                CRIMSON[b] * breath, CRIMSON[b + GREEN] * breath, CRIMSON[b + BLUE] * breath);
+        }
+        RandomXS128 r = sparks.random();
+        for (sparkDue += SPARK_RATE * dt; sparkDue >= 1; sparkDue--) {
+            int c = (r.nextInt(SPARK_PALE_ONE_IN) == 0 ? PALE : BRIGHT) * STRIDE;
+            sparks.spawnOrbit(cx, cy, rx, ry, r.nextFloat(), SPARK_SWEEP, DECOY_SPARK_FROM, DECOY_SPARK_TO, SPARK_LIFE,
+                r.nextInt(SPARK_BIG_ONE_IN) == 0 ? SPARK_BIG_SIZE : 1, CRIMSON[c], CRIMSON[c + GREEN], CRIMSON[c + BLUE]);
+        }
+        halo.update(dt);
+        sparks.update(dt);
+    }
+
     private void orbit(RandomXS128 random, float startTurn, float sweep, float rhoFrom, float rhoTo, float life, int colour, float size) {
         motes.spawnOrbit(cx, cy, rx * scale, ry * scale, startTurn, sweep, rhoFrom, rhoTo, life, size,
             ramp[colour * STRIDE], ramp[colour * STRIDE + GREEN], ramp[colour * STRIDE + BLUE]);
@@ -186,10 +231,12 @@ public final class PortalFx {
             ramp[colour * STRIDE] * strength, ramp[colour * STRIDE + GREEN] * strength, ramp[colour * STRIDE + BLUE] * strength);
     }
 
-    /** Soft light first, then the motes over it; each pool restores white and normal blending. */
+    /** Soft light first, then the motes over it, then the halo's light and its sparks; each pool restores white and normal blending. */
     public void render(Batch batch) {
         if (!placed || dormant) return;
         if (light.count() > 0) light.render(batch, SoftDot.region());
         if (motes.count() > 0) motes.render(batch, Shaders.whiteQuad());
+        if (halo.count() > 0) halo.render(batch, SoftDot.region());
+        if (sparks.count() > 0) sparks.render(batch, Shaders.whiteQuad());
     }
 }

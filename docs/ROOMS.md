@@ -61,7 +61,7 @@ portal opens after the kill at the right end of the boss room, on the floor.
 
 A decoy portal and its side room ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), card in [TRAPS.md](TRAPS.md#decoy-portal-decoyportal))
 are six more `Rooms`-layer markers, all named after the side room: `SideRoom` (a rectangle: the one-screen side room, 640 px wide or less, kept out of the linear order), its own
-`RoomStart` and `RoomExit`, `ReturnPortal` (a rectangle in the side room, see below), `DecoyPortal` (a rectangle in a long room, 32×48 like a `RoomExit`: the game draws a plain red portal on it, the room exits' portal in crimson) and `DecoyStart` (a point in the same
+`RoomStart` and `RoomExit`, `ReturnPortal` (a rectangle in the side room, see below), `DecoyPortal` (a rectangle in a long room, 32×48 like a `RoomExit`: the game draws a red portal with a red halo on it, the room exits' portal in red) and `DecoyStart` (a point in the same
 long room, clear of the decoy by 24 px and of every lethal object by 96 px: where the hero stands on return and when a Continue opens the level beside the decoy). A long room holds at most one
 decoy. A death after such a Continue respawns at the long room's `RoomStart`, never at `DecoyStart`. The side room's own `SpawnPoints` objects belong to it by position, like any room's. Place the decoy off the required route
 (on a ledge above it, or beside it) so that walking the route never overlaps it: the decoy is a choice. `tools/check_tiled_links.py` and the `Level` load fail a broken set of markers.

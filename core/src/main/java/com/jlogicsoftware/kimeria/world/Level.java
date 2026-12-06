@@ -201,7 +201,7 @@ public class Level implements WorldObject {
     private float exitOpenClock = -1;
     private static final String PORTAL_OPEN_SOUND = "portal_open";
     private final RoomRippleFx roomRipple = new RoomRippleFx();
-    /** The side-room portal of the current room (D205, #854), plain red: cosmetic, drawn at rest from the room's first frame, behind every object like {@link #portal}. */
+    /** The side-room portal of the current room (D205, #854, #871), red with a red halo: cosmetic, drawn at rest from the room's first frame, behind every object like {@link #portal}. */
     private final PortalFx decoyPortal = new PortalFx();
     /** The leave in progress goes through the room's decoy and not its exit (D205). */
     private boolean decoyLeave;
@@ -2638,7 +2638,7 @@ public class Level implements WorldObject {
         for (int i = 0; i < vines.size(); i++) vines.get(i).render(batch);
         fairy.renderBehind(batch); // the target glows: light behind the objects, the objects stay crisp (D82)
         portal.render(batch); // behind every object and the hero: it marks the exit and never covers anything (#552)
-        decoyPortal.render(batch); // the side-room portal (D205): the same, in red
+        decoyPortal.render(batch); // the side-room portal (D205): the same, in red with its halo
         returnPortal.render(batch); // the side room's way back (#872): the violet portal of D123, grown from its centre
         for (int i = 0; i < staticPlatforms.size(); i++) staticPlatforms.get(i).render(batch);
         for (int i = 0; i < escalators.size(); i++) escalators.get(i).render(batch);
