@@ -977,7 +977,7 @@ def room_of(root, x, y):
     """(x, y, width, height) of the Room holding (x, y)."""
     for group in root.findall('objectgroup'):
         for obj in group.findall('object'):
-            if obj.get('type') != 'Room':
+            if obj.get('type') not in ('Room', 'SideRoom'):   # a side room is a room (D205)
                 continue
             rx, ry, rw, rh = (float(obj.get(k)) for k in ('x', 'y', 'width', 'height'))
             if rx <= x < rx + rw and ry <= y < ry + rh:

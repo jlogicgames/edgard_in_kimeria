@@ -27,7 +27,7 @@ PATTERN = (('shroom-cluster', 1), ('twig-low', 0), ('shroom-toad', 0), ('twig-cu
 MIN_FLOOR_Y = 224     # px: floors above this have the lit sky or the moon behind them, where no dark piece stays in the decor tier
 TRIES = 4             # pattern entries tried at one column before it is left empty
 FALLING = frozenset(('FallingStone', 'FallingBranch', 'HangingHive', 'Deadfall', 'FallingPlatform'))
-UNREAD = frozenset(('Decor', 'HangingVine', 'Room', 'Hint', 'Deadline'))     # spawn objects the clearance ignores
+UNREAD = frozenset(('Decor', 'HangingVine', 'Room', 'SideRoom', 'Hint', 'Deadline'))     # spawn objects the clearance ignores
 FUNGI = frozenset(('HoneyFungus', 'FalseHoneyFungus', 'Puffball'))
 ROOTS = frozenset(('ThornRoot', 'LanceRoot', 'ExplosiveRoot', 'ExplosiveStump', 'ThornTuft', 'ThornVine', 'LegHold', 'Bramble'))
 FUNGUS_GIDS = frozenset((127, 128, 129))   # the honey fungus drawn by play-layer tiles
@@ -63,7 +63,7 @@ class Map:
                 if group.get('name') == 'Collisions' and kind is None:
                     self.solids.append(box)
                     continue
-                if kind == 'Room':
+                if kind in ('Room', 'SideRoom'):   # a side room is a room (D205)
                     self.rooms.append(box)
                 if kind == 'Decor':
                     decor = _props(obj).get('kind', '').lower()

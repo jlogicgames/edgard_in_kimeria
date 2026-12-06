@@ -65,6 +65,7 @@ DIR = sprites.DIR
 MOCK = DIR / 'mock.tmx'
 ROWS = 23
 TILE = 16
+ROOM_TYPES = ('Room', 'SideRoom')   # a side room (D205) is a room for the scenery
 ALPHA = 3                               # the alpha channel of an RGBA pixel or array
 RGB_CHANNELS = 3
 HALF_UP = 0.5
@@ -206,7 +207,7 @@ class Scene:
         self.root = ET.parse(source).getroot()
         self.game = False
         self.origin = 0   # GameScene: the room's x in the map, added to the room-relative camera for map-wide layers
-        box = next(o for o in self.root.iter('object') if o.get('type') == 'Room' and o.get('name') == room)
+        box = next(o for o in self.root.iter('object') if o.get('type') in ROOM_TYPES and o.get('name') == room)
         self.x, self.width = int(float(box.get('x'))), int(float(box.get('width')))
         self.play_columns = self.width // TILE
         self.columns = self.play_columns + PAD_COLUMNS
@@ -238,7 +239,7 @@ def game_scenes():
     scenes = []
     for path in sorted((ROOT / 'assets/tiles').glob('forest-*.tmx')):
         root = ET.parse(path).getroot()
-        rooms = {int(float(o.get('x'))): o.get('name') for o in root.iter('object') if o.get('type') == 'Room'}
+        rooms = {int(float(o.get('x'))): o.get('name') for o in root.iter('object') if o.get('type') in ROOM_TYPES}
         for group in root.findall('objectgroup'):
             name = group.get('name', '')
             if name.startswith('foreground') and not name.startswith(NEAR_PREFIX):   # one scene per room, not per group
@@ -1361,7 +1362,7 @@ def scan():
     print(f'{"map":9} {"room":20} {"width":>5} {"rects":>5} {"/1000px":>7} {"longest gap":>11} {"tall free px":>12} {"widest run":>10}')
     for path in sorted((ROOT / 'assets/tiles').glob('forest-*.tmx')):
         root = ET.parse(path).getroot()
-        for room in [o.get('name') for o in root.iter('object') if o.get('type') == 'Room']:
+        for room in [o.get('name') for o in root.iter('object') if o.get('type') in ROOM_TYPES]:
             scene = Scene(path, room, None, PLAY_TSX, (), {})
             rects = protected(scene, True)   # each object once: not with its sprite, not Player with RoomStart
             cover = numpy.zeros(scene.width, bool)
