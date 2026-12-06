@@ -27,6 +27,13 @@ import java.util.Map;
  */
 public class Hud {
     public static final float FPS_RIGHT_MARGIN = 6, FPS_TOP_MARGIN = 6;
+    /**
+     * The level and room label (#869, D208): centred in the top strip, 8 px from the top. That strip (the top 52 px, {@code HintLayout.TOP_MARGIN})
+     * is closed to the zone message and the label above the hero; between the coin counter with its ingredients (to x 170) and the fireballs (from
+     * x 466 with the FPS counter) at its row, and above the boss label (32) and bar (50). The picture's layout is in logical units, so it holds at
+     * every picture scale; the touch controls lie outside the picture (side bars or the strip under it).
+     */
+    public static final float ROOM_LABEL_TOP = 8;
     private static final float FPS_STOCK_GAP = 12, ICON_TEXT_GAP = 8, INVENTORY_GAP = 8, INVENTORY_SECTION_GAP = 16;
     private static final String FPS_WIDTH_SAMPLE = "999 FPS";
     /**

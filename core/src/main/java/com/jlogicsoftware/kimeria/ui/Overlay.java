@@ -102,6 +102,9 @@ public class Overlay {
     /** The one layout of {@link #topRight}, laid out again only when its string or the font changes. */
     private final GlyphLayout topRightLayout = new GlyphLayout();
     private String topRightText;
+    /** The one layout of {@link #topCenter}, laid out again only when its string changes. */
+    private final GlyphLayout topCenterLayout = new GlyphLayout();
+    private String topCenterText;
     /**
      * Text blocks queued in one frame without the array growing. The dialogue screen queues 8 at most (two names, the line,
      * the checklist, two choices, two markers); 16 leaves room for #341's line and #338's fairy without an allocation (D78).
@@ -338,6 +341,15 @@ public class Overlay {
             topRightLayout.setText(hintFont, text, Color.WHITE, 0f, Align.left, false);
         }
         queueText(hintFont, topRightLayout, rightX - topRightLayout.width, yFromTop);
+    }
+
+    /** Centred on {@code centerX}; one string a frame like {@link #topRight} (its own layout, so both may be drawn in one frame). */
+    public void topCenter(String text, float centerX, float yFromTop) {
+        if (!text.equals(topCenterText)) {
+            topCenterText = text;
+            topCenterLayout.setText(hintFont, text, Color.WHITE, 0f, Align.left, false);
+        }
+        queueText(hintFont, topCenterLayout, centerX - topCenterLayout.width / 2f, yFromTop);
     }
 
     private void buttonLabel(String label, float x, float y, float width, float height) {
