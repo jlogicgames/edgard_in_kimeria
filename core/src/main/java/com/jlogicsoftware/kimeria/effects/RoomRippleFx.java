@@ -37,7 +37,7 @@ public final class RoomRippleFx {
     private static final float MOTE_SIZE = 2, MOTE_REACH = 24, LEAVE_LIFE_MIN = .22f, LEAVE_LIFE_MAX = .36f, ENTER_LIFE_MIN = .3f, ENTER_LIFE_MAX = .5f;
     private static final float LEAVE_FROM = 1.6f, ENTER_TO = 1.4f, SWEEP = .3f;
     private static final float[] MOTE_COLOR = {.776f, .518f, 1f, .925f, .784f, 1f, 1f, 1f, 1f};
-    /** The decoy's red ripple (D205): the ring intensity of the halo's crimson, and its motes (bright, pale, near white of the crimson ramp). */
+    /** The decoy's red ripple (D205): the ring intensity of the portal's crimson, and its motes (bright, pale, near white of the crimson ramp). */
     private static final float[] RED_RING_COLOR = {3.23f, .72f, .80f}, RED_MOTE_COLOR = {.95f, .20f, .22f, 1f, .42f, .38f, 1f, .78f, .70f};
     private static final int STRIDE = 3, GREEN = 1, BLUE = 2, COLOURS = 3;
 
@@ -52,7 +52,7 @@ public final class RoomRippleFx {
     /** An entering ripple was asked for and the hero is not drawn yet: where, how long ago, and whether the ripple has started. */
     private float arriveX, arriveY, arriveClock;
     private boolean arriving, started;
-    /** The decoy's red look for the ripple being played or asked for (D205): rings and motes in the halo's crimson. */
+    /** The decoy's red look for the ripple being played or asked for (D205): rings and motes in the portal's crimson. */
     private boolean red, arriveRed;
 
     public KimeriaParticleSystem motes() { return motes; }

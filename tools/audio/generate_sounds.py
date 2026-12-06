@@ -2436,7 +2436,7 @@ def page() -> list[float]:
 
 
 # ---------------------------------------------------------------- decoy portal (#854, D205)
-# decoy_enter: the hero steps into the red-ringed portal. A low, hollow, falling "oo-uh" that closes to a gruff /uh/ and goes rough at the end:
+# decoy_enter: the hero steps into the red portal. A low, hollow, falling "oo-uh" that closes to a gruff /uh/ and goes rough at the end:
 # darker and lower than anything the hero says, so a player who has just walked into the decoy hears that the way back is not the way on.
 # decoy_return: the hero steps out of the side room through its own portal, a short rising /o/ to /i/, "oh-ee": relief, lighter than the entry.
 # Both in the hero voice set's recipe (render_voice), levels by RMS in the set's spread. The author has not heard them yet (#854).
