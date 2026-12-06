@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
+import com.jlogicsoftware.kimeria.KimeriaGame;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
@@ -55,36 +56,42 @@ class RoomLabelTest {
     }
 
     /**
-     * The label sits in the top strip (8 px from the top), centred. It must stay between the coin counter with its two ingredients (the
-     * left) and the fireball stock (the right, moved left by the FPS counter in debug), and above the boss label (top 32), for the longest
-     * label of every room of every level, in the real font.
+     * The label is centred at the bottom of the picture (D208). Its box, for the longest label of every room of every level (the maps are read from
+     * the level list) in the real font, must lie below the HUD's top rows, the boss bar, the pause button's hit circle and both hint channels'
+     * lowest line, and clear of every circle of the touch controls drawn over the picture, in both hands; every character must have a glyph, as the
+     * font skips a missing one without a sound. The picture is laid out in logical units, so this holds at every picture scale from 0.6 to 1.0.
      */
-    @Test void theBoxOverlapsNoHudElement() {
+    @Test void theBoxOverlapsNoHudElementNorTouchControl() {
         BitmapFont font = new MetricsFont(FontSizes.LABEL);
         GlyphLayout layout = new GlyphLayout();
-        layout.setText(font, "9999");
-        float coinsRight = 10 + 32 + 8 + layout.width, inventoryRight = coinsRight + 16 + 2 * 32 + 8;
-        layout.setText(font, "999 FPS");
-        float fpsLeft = W - Hud.FPS_RIGHT_MARGIN - layout.width, stockLeftDebug = fpsLeft - 12 - (3 * 32 + 2 * 4);
-        assertTrue(inventoryRight < stockLeftDebug, "the HUD itself has a gap between its two groups");
-        float height = font.getLineHeight();
-        assertTrue(Hud.ROOM_LABEL_TOP >= 0 && Hud.ROOM_LABEL_TOP + height < 32, "above the boss label's row (top 32): " + (Hud.ROOM_LABEL_TOP + height));
-        assertTrue(Hud.ROOM_LABEL_TOP + height < HintLayout.TOP_MARGIN, "inside the top strip the two hint channels never enter");
+        float height = font.getLineHeight(), top = Hud.ROOM_LABEL_TOP, bottom = top + height;
+        assertTrue(top > Hud.TOP_ROW_BOTTOM && top > BossHud.BOTTOM, "below the HUD's rows and the boss bar: " + top);
+        assertTrue(top > TouchControls.PAUSE_Y + TouchControls.PAUSE_HIT_RADIUS, "below the pause button's hit circle");
+        assertTrue(top >= H - (HintLayout.BOTTOM_MARGIN - height), "below the lowest line either hint channel can reach (" + (H - (HintLayout.BOTTOM_MARGIN - height)) + ")");
+        assertTrue(bottom <= H, "inside the picture: " + bottom);
         float widest = 0;
         String widestText = "";
-        for (String map : new String[]{"forest-0", "forest-1", "forest-2"}) {
+        for (String map : KimeriaGame.levelNames()) {
             Level level = new Level(harness.assets(), harness.game(), new Player(harness.assets(), harness.game(), 0, 0), map, () -> new Rectangle());
             RoomLayout rooms = level.roomLayout;
             for (int i = 0; i < rooms.rooms.size(); i++) {
-                RoomLayout.Room room = rooms.rooms.get(i);
-                String text = new RoomLabel().text(map, i + 1, rooms.linearCount, rooms.isSide(i), room.id());
+                String text = new RoomLabel().text(map, i + 1, rooms.linearCount, rooms.isSide(i), rooms.rooms.get(i).id());
+                for (int c = 0; c < text.length(); c++) assertTrue(font.getData().hasGlyph(text.charAt(c)), "'" + text.charAt(c) + "' of " + text + " has no glyph in the baked font");
                 layout.setText(font, text, Color.WHITE, 0f, Align.left, false);
                 if (layout.width > widest) { widest = layout.width; widestText = text; }
             }
         }
         float left = W / 2f - widest / 2f, right = W / 2f + widest / 2f;
-        assertTrue(left > inventoryRight, "'" + widestText + "' starts at " + left + ", the ingredients end at " + inventoryRight);
-        assertTrue(right < stockLeftDebug, "'" + widestText + "' ends at " + right + ", the fireballs start at " + stockLeftDebug);
+        float[] circles = new float[12];
+        for (boolean leftHanded : new boolean[]{false, true}) {
+            TouchControls.landscapeCircles(leftHanded, W, circles);
+            for (int i = 0; i < circles.length; i += 3) {
+                float nearestX = Math.max(left, Math.min(right, circles[i])), nearestY = Math.max(top, Math.min(bottom, circles[i + 1]));
+                float dx = circles[i] - nearestX, dy = circles[i + 1] - nearestY;
+                assertTrue(dx * dx + dy * dy > circles[i + 2] * circles[i + 2], (leftHanded ? "left-handed" : "right-handed") + ": '" + widestText + "' ["
+                    + left + ", " + right + "] x [" + top + ", " + bottom + "] meets the touch circle at (" + circles[i] + ", " + circles[i + 1] + ") radius " + circles[i + 2]);
+            }
+        }
     }
 
     @Test void theLabelIsTheFaceAtItsOwnSize() {

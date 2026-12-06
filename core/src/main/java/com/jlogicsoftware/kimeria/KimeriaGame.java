@@ -107,7 +107,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** The level whose exit opens the book's chapter spread about the forest guardian before the next level loads (#776, D192). */
     private static final String FOREST_CHAPTER_SEAM = "forest-1";
     /** Play order of the shipped levels; read by {@code RoomCardsTest} (D72). */
-    static List<String> levelNames() { return LEVEL_NAMES; }
+    public static List<String> levelNames() { return LEVEL_NAMES; }
     private static final float MUSIC_FADE_IN = 2f, MUSIC_FADE_OUT = 1f;
 
     private Assets assets;
