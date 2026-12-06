@@ -683,6 +683,10 @@ public class Level implements WorldObject {
         }
         return false;
     }
+    /**
+     * True when the hero stands in the room's exit, once it is live (D206), or in the side room's return portal once it has grown ({@link #atReturnPortal}, #872):
+     * both leave the same way, so the door test and {@link #beginLeaving} need no second case.
+     */
     public boolean atRoomExit() {
         Rectangle exit = roomLayout.rooms.get(currentRoom).exit();
         return (!victory && exit != null && exitLive() && player.canLeaveRoom() && exit.overlaps(player.hitboxBoundsInto(exitBodyScratch))) || atReturnPortal();
@@ -1588,18 +1592,18 @@ public class Level implements WorldObject {
     private static final float DECOY_START_CLEAR = 24;
 
     private void validateDecoy(RoomLayout.Decoy decoy) {
-        float bx = decoy.start().x + Player.BODY_OFFSET_X, by = decoy.start().y + Player.BODY_OFFSET_Y;
-        Rectangle r = decoy.rect();
-        float dx = Math.max(Math.max(bx - (r.x + r.width), r.x - (bx + Player.BODY_WIDTH)), 0), dy = Math.max(Math.max(by - (r.y + r.height), r.y - (by + Player.BODY_HEIGHT)), 0);
-        if ((float) Math.hypot(dx, dy) < DECOY_START_CLEAR)
+        if (bodyGap(decoy.start(), decoy.rect()) < DECOY_START_CLEAR)
             throw new IllegalArgumentException("The hero at the decoy start of " + decoy.side() + " stands less than " + DECOY_START_CLEAR + " px from the decoy: it would send him back at once");
         // #872: the side room's way back opens beside the hero's start, so his respawn there must not touch it either.
-        Vector2 entrance = roomLayout.rooms.get(decoy.sideRoom()).entrance();
-        float sx = entrance.x + Player.BODY_OFFSET_X, sy = entrance.y + Player.BODY_OFFSET_Y;
-        Rectangle back = decoy.back();
-        float rx = Math.max(Math.max(sx - (back.x + back.width), back.x - (sx + Player.BODY_WIDTH)), 0), ry = Math.max(Math.max(sy - (back.y + back.height), back.y - (sy + Player.BODY_HEIGHT)), 0);
-        if ((float) Math.hypot(rx, ry) < DECOY_START_CLEAR)
+        if (bodyGap(roomLayout.rooms.get(decoy.sideRoom()).entrance(), decoy.back()) < DECOY_START_CLEAR)
             throw new IllegalArgumentException("The hero at the start of " + decoy.side() + " stands less than " + DECOY_START_CLEAR + " px from its return portal: it would send him back at once");
+    }
+
+    /** The distance from the hero's body, standing with his 48 px box at {@code start}, to {@code rect}: 0 when they touch or overlap (load-time check). */
+    private static float bodyGap(Vector2 start, Rectangle rect) {
+        float bx = start.x + Player.BODY_OFFSET_X, by = start.y + Player.BODY_OFFSET_Y;
+        float dx = Math.max(Math.max(bx - (rect.x + rect.width), rect.x - (bx + Player.BODY_WIDTH)), 0), dy = Math.max(Math.max(by - (rect.y + rect.height), rect.y - (by + Player.BODY_HEIGHT)), 0);
+        return (float) Math.hypot(dx, dy);
     }
 
     /** D89: the bramble's root is against a solid face over its band, and the tip end has floor and room to stand beyond it. */

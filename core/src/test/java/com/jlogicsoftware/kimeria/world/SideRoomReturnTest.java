@@ -95,6 +95,18 @@ class SideRoomReturnTest {
         assertEquals(r.x + r.width / 2, level.returnPortal().centreX(), .01f, "centred on its rectangle, like a room exit");
     }
 
+    @Test void aDeathHalfwayThroughTheGrowLeavesItLiveAtOnceOnTheNextTry() {
+        Level level = side();
+        die(level, SideRoomReturn.DEATHS);
+        run(level, PortalFx.GROW_SECONDS / 2);
+        assertTrue(level.returnPortal().growing());
+        assertFalse(level.returnPortalLive());
+        die(level, 1);
+        assertTrue(level.returnPortalLive(), "the way back is open: a death mid-grow does not shut it or make him wait again");
+        assertTrue(level.returnPortal().grown());
+        assertEquals(1, opened());
+    }
+
     @Test void itLeadsWhereTheRoomsOwnExitLeadsAndTheLongRoomIsAsHeLeftIt() {
         Level level = h.roomOf("decoy-test", 0);
         enter(level);
