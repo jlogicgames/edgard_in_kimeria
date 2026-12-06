@@ -60,6 +60,9 @@ class LeafRoomsTest {
     @Test void everyTrapOfTheCatalogueKeepsLeavesOffItsColumn() throws IOException {
         Set<String> missing = new HashSet<>(TrapCatalogTest.table(TrapCatalogTest.read(TrapCatalogTest.TRAPS), "trap-catalogue").keySet());
         missing.removeAll(Level.LEAF_AVOIDED);
+        // A Rooms-layer marker is never an object of the SpawnPoints layer that the leaves read; the decoy portal is harmless and its ledge
+        // is kept clear of crowns by D162's own gate (#855).
+        missing.removeAll(TrapCatalogTest.ROOMS_LAYER_TYPES);
         assertTrue(missing.isEmpty(), "trap types missing from Level.LEAF_AVOIDED: " + missing);
     }
 }

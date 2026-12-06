@@ -113,6 +113,8 @@ FOREST_2 = {
     'forest-ridge': (('near-fern', -88, 0), ('near-sprig', 822, 0), ('vine-curtain', 76, 0)),
     'forest-gate': (('near-fern', -88, 0), ('near-sprig', 702, 0), ('vine-curtain', 76, 0)),   # #852: the lever-gated exit; nothing falls, so a vine curtain is allowed
     'forest-canopy': (('near-fern', -88, 0), ('near-sprig', 1410, 0), ('rise-fern', 1378, 112)),
+    'forest-copse': (('near-fern', -88, 0), ('near-sprig', 1878, 0)),
+    'forest-copse-den': (('near-fern', -88, 0), ('near-fern', 596, 0)),   # thrown stones: no canopy (D113)
     'forest-boss': (('rise-reeds', 426, 130),),
 }
 # The giant near leaves of every room (#597, D143): blurred, in the room's own nearer group `foreground-near-<room>` at
@@ -198,6 +200,9 @@ NEAR = {
                       ('edge-giant-low-b', 204, 304), ('edge-giant-low-c', 488, 288), ('edge-giant-low-d', 772, 304),
                       ('edge-giant-low-a', 1197, 304), ('edge-giant-low-b', 1481, 304), ('edge-giant-low-a', 64, 304),
                       ('edge-giant-low-a', 310, 304), ('edge-giant-low-a', 860, 304), ('edge-giant-low-a', 1327, 304)),
+    'forest-copse': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
+    'forest-copse-den': (('edge-giant-left', -150, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
+                         ('edge-giant-low-c', 376, 288)),
     'forest-boss': (('edge-giant-left', -323, 48), ('edge-giant-right', 269, 368), ('edge-giant-low-a', -80, 304),
                     ('edge-giant-low-b', 138, 304), ('edge-giant-low-d', 368, 272)),
 }
@@ -255,6 +260,8 @@ MORE_BOTTOM = {
     'forest-canopy': (('rise-reeds', 1206, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('clump-fern', 229, 304),
                       ('clump-fern', 450, 304), ('tuft', 599, 296), ('clump-fern', 694, 296), ('clump-leaves', 843, 304),
                       ('tuft', 1116, 296), ('clump-grass', 1203, 294), ('clump-mixed', 1325, 304)),
+    'forest-copse': (('clump-mixed', -96, 304),),   # a floor piece sweeps 768 px of objects to its left (factor 1.6), so only the start takes one
+    'forest-copse-den': (('clump-mixed', -96, 304),),
     'forest-boss': (('clump-fern', -96, 304), ('clump-leaves', 53, 304), ('clump-mixed', 216, 304), ('clump-fern', 392, 296)),
 }
 # The middle of the long rooms (#664, D153, author 2026-11-27: sample A of forest-1-spider): now and then a hanging piece between
@@ -278,6 +285,7 @@ MIDDLE = {
     'forest-ridge': (('near-sprig', 464, 0), ('rise-fern', -231, 112), ('rise-fern', 898, 112)),   # no stem over the wolf's mounds
     'forest-gate': (('near-sprig', 464, 0), ('rise-reeds', -42, 130), ('rise-fern', 796, 112)),
     'forest-canopy': (('near-sprig', 360, 0), ('near-fern', 768, 0), ('rise-reeds', -75, 130), ('near-sprig', 1120, 0)),   # a fern by the swaying hanging vines
+    'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-reeds', 812, 130), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2283, 0), ('rise-reeds', 1222, 130)),
 }
 # every forest map and its rooms' sharp foreground
 MAPS = {name: {room: pieces + MIDDLE.get(room, ()) + MORE_BOTTOM[room] for room, pieces in rooms.items()}
@@ -450,7 +458,7 @@ def edge_columns(text):
     import xml.etree.ElementTree as ET
     cols = {}
     for o in ET.fromstring(text).iter('object'):
-        if o.get('type') == 'Room':
+        if o.get('type') in ('Room', 'SideRoom'):   # a side room is a room (D205)
             first = int(float(o.get('x'))) // pm.TILE
             cols[first] = 1
             cols[first + int(float(o.get('width'))) // pm.TILE - 1] = -1
@@ -503,7 +511,7 @@ def build(text, map_name='forest-1'):
     # every room's sharp group first, then every room's near group: the game draws a room's groups in file order
     for prefix, factor, placed in (('foreground-', pm.FG_FACTOR, rooms), (pm.NEAR_PREFIX, pm.NEAR_FACTOR, {r: NEAR[r] for r in rooms})):
         for room, pieces in placed.items():
-            room_x = int(float(re.search(r'name="%s" type="Room" x="(\d+)"' % room, text).group(1)))
+            room_x = int(float(re.search(r'name="%s" type="(?:Room|SideRoom)" x="(\d+)"' % room, text).group(1)))
             objects, after = pm.foreground_xml(SimpleNamespace(foreground=pieces), first_info, next_object)
             next_object = after
             groups.append(f' <objectgroup id="{next_layer}" name="{prefix}{room}" parallaxx="{factor}" parallaxy="{factor}">\n'

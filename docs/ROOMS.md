@@ -17,9 +17,9 @@ moved for density (#617, D172)" below).
 
 The Forest levels are the tutorial `forest-0`, then `forest-1`, then the boss level `forest-2`
 (intended Forest order: `forest-0` → `forest-1` → `forest-2`, [D32](DECISIONS.md#d32-forest-level-order-and-identity)). A level is one TMX map
-containing an ordered chain of rooms. `forest-2` has ten
-rooms in play order: `forest-entry` (736 px), `forest-walls` (560 px, split off it by #376; 16 px longer since #794), `forest-fissure` (640 px, the
-ember fissure's teaching room, #366, appended at the map's end, see "forest-2 fissure room" below), `forest-glade` (832 px, the forest wolf's first room, #331, appended at the map's end after it, see "forest-2 glade room" below), `forest-roost` (736 px, the forest flying beetle's first room, #330, appended at the map's end after it, see "forest-2 roost room" below), `forest-hollow` (736 px, the mosquito swarm's first room, #645, appended at the map's end after it, see "forest-2 hollow room" below), `forest-ridge` (864 px, the wolf on its route, #525, appended at the map's end after it, see "forest-2 ridge room" below), `forest-gate` (800 px, the exit portal that a lever opens, #852, appended at the map's end after it, see "forest-2 gate room" below), `forest-canopy`
+containing an ordered chain of rooms. `forest-2` has eleven
+rooms in play order and one side room: `forest-entry` (736 px), `forest-walls` (560 px, split off it by #376; 16 px longer since #794), `forest-fissure` (640 px, the
+ember fissure's teaching room, #366, appended at the map's end, see "forest-2 fissure room" below), `forest-glade` (832 px, the forest wolf's first room, #331, appended at the map's end after it, see "forest-2 glade room" below), `forest-roost` (736 px, the forest flying beetle's first room, #330, appended at the map's end after it, see "forest-2 roost room" below), `forest-hollow` (736 px, the mosquito swarm's first room, #645, appended at the map's end after it, see "forest-2 hollow room" below), `forest-ridge` (864 px, the wolf on its route, #525, appended at the map's end after it, see "forest-2 ridge room" below), `forest-copse` (1920 px, three screens, #855: the flying beetle and the clocked column combined, with the first decoy portal on a ledge before its exit, appended at the map's end after it; its side room `forest-copse-den`, 640 px, is kept out of the play order, D205, see "forest-2 copse rooms" below), `forest-gate` (800 px, the exit portal that a lever opens, #852, appended at the map's end after the copse, see "forest-2 gate room" below), `forest-canopy`
 (1120 px, with an ascending optional coin route) and the authored 448 px boss chamber. The canopy RoomExit
 leads into forest-boss. Boss death and the automatic victory walk lead to the post-boss healer dialogue (#86);
 its final advance completes the level; as the last level it opens the ending scroll and then the menu, with the save cleared.
@@ -1618,16 +1618,32 @@ Object positions are on the room card.
   ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
 - D26: no lever, support or one-shot object on the route; a retry rebuilds the wolf calm at its start.
 
+
+## forest-2 copse rooms (#855, D205)
+
+`forest-copse`, x 6816-8736 (1920 px, three screens), floor top y 304, side walls at x 6816-6832 and x 8720-8736; appended at the map's end after `forest-ridge`
+and listed after it in `Rooms`, so it is room 8 of 11 (the gate, the canopy and the boss are 9, 10 and 11). Its side room `forest-copse-den`, x 8736-9376 (640 px, one screen), is a `SideRoom`
+marker and stays out of the play order (D205). Object positions, the sketch and the measurements are on the cards ([ROOM_CARDS.md](ROOM_CARDS.md#forest-copse),
+[ROOM_CARDS.md](ROOM_CARDS.md#forest-copse-den)); the scripted routes are `ForestCopseRoute` (the long room, with and without the nook), `ForestCopseDenRoute` (the escape) and the
+tests `ForestCopseTest` and `ForestCopseDenTest`.
+
+- **Why the room is long and has no checkpoint:** the author's order (#853, 2026-12-05 and 2026-12-06); D105's 15 s retry limit is argued on the card.
+- **The nook:** a one-way platform at x 7200-7264, y 240, over the first burl's foot. The flying beetle patrols just short of it (x 7152-7168) and its dive cannot reach a hero under it; a hero waiting for the burl's calm under it is safe, one waiting in the open short of it is dived on in some start moments.
+- **The decoy:** a `DecoyPortal` at x 8392-8424 on a one-way ledge (x 8312-8440, y 240), `DecoyStart` on the same ledge at x 8328. The route never leaves the floor. The foreground keeps clear of both portals.
+- **Foreground and decor:** the installer `tools/parallax_game.py` makes both rooms' layers and foreground groups; the long room holds two crowned trees (x 6940 and 8630) and one crownless snag (x 7760), and the den one crowned tree (x 8836) (D162; no crown passes the decor contrast limit in the long room's middle, so a snag stands there, D205).
+- **The den:** a gauntlet with a prize, measured by the escape rate of a hero who replays one learned escape from 121 start moments (12 escape, about 1 in 10, D205). It is not a time-budget room (D173); the sweep and its band are in `ForestCopseDenTest`.
+
 ## forest-2 gate room (#852, D206)
 
-`forest-gate`, x 6816-7616 (800 px), floor top y 304, side walls at x 6816-6832 and x 7600-7616 (down to the floor). It is appended at the map's end (forest-2 grew from 426 to 476 tiles) and listed after `forest-ridge` in `Rooms`, so it is played between the ridge and the canopy (room 8 of 10; the canopy stays the room before the boss). The `Deadline` is unchanged: the room has no pit. Card and object positions: [ROOM_CARDS.md](ROOM_CARDS.md#forest-gate).
+`forest-gate`, x 9376-10176 (800 px), floor top y 304, side walls at x 9376-9392 and x 10160-10176 (down to the floor). It is appended at the map's end (forest-2 grew from 586 to 636 tiles, after the copse and its den) and listed after `forest-copse` in `Rooms`, so it is played between the copse and the canopy (room 9 of 11; the canopy stays the room before the boss). The `Deadline` is unchanged: the room has no pit. Card and object positions: [ROOM_CARDS.md](ROOM_CARDS.md#forest-gate).
 
-- **The way out is not there.** The `RoomExit` (x 7584, y 256, 16x48, against the right wall) carries `dormant` = true, so the room starts with a bare wall. The `Trigger` "Portal lever" (x 7456, 128 px before the exit) has `target` = the exit's object id. Pulling it plays `portal_open` and grows the portal from a point at the centre of its oval over 1 s; the exit is live only when it has grown.
-- **The route:** jump the thorn root (x 6960), beat the RedMob (x 7152), stand short of the leg-hold (x 7312) until it snaps and walk over it, pull the lever, walk to the portal. The 128 px between the lever and the exit are empty: nothing lethal comes after the pull.
+- **The way out is not there.** The `RoomExit` (x 10144, y 256, 16x48, against the right wall) carries `dormant` = true, so the room starts with a bare wall. The `Trigger` "Portal lever" (x 10016, 128 px before the exit) has `target` = the exit's object id. Pulling it plays `portal_open` and grows the portal from a point at the centre of its oval over 1 s; the exit is live only when it has grown.
+- **The route:** jump the thorn root (x 9520), beat the RedMob (x 9712), stand short of the leg-hold (x 9872) until it snaps and walk over it, pull the lever, walk to the portal. The 128 px between the lever and the exit are empty: nothing lethal comes after the pull.
 - **The hint:** one zone message over the right 256 px (`Hints` layer, `HINT_PORTAL_LEVER`).
 - Foreground: `tools/parallax_game.py` (`forest-gate` entries): a low reed piece rises clear of the leg-hold (rule B) and a fern fills the middle stretch (D153).
 - Measured (`RoomReplayTest`, `ForestGateTest`, 2026-12-06, scripted hero): the mastered route 6.48 s over four beats, 7.03 s with the growth waited out, 5.98 s on a collection return; the leg-hold retry is 3.77 s in.
 - D26: the lever is one way and cannot be spoiled; a retry shuts the portal and the lever stands unpulled again.
+
 
 ## forest-1 lever room (#418, D86)
 

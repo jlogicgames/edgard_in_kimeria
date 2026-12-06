@@ -643,7 +643,7 @@ class DirectionalActionsTest {
         tap(ranged()); frames(20);
         assertTrue(mob.isDefeated());
         level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        for (int room = 0; room < 9; room++) level.enterNextRoom(player()); // entry, walls, fissure, glade, roost, hollow, ridge, gate, canopy, then the boss room (#331, #330, #645, #525)
+        for (int room = 0; room < 10; room++) level.enterNextRoom(player()); // entry, walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, then the boss room (#331, #330, #645, #525, #855, #852)
         frames(2);
         var boss = level.boss();
         var fireball = new com.jlogicsoftware.kimeria.entity.items.Fireball(level, boss.hitboxBounds().x, boss.hitboxBounds().y, true);
@@ -734,7 +734,7 @@ class DirectionalActionsTest {
     @Test void fullRefillUsesTheLocalHintOutsideTutorialAndAutomaticallyCollectsWhenSpaceOpens() {
         scene(false);
         level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); frames(2); level.enterNextRoom(player()); // the canopy, after the glade, the roost, the hollow and the ridge (#331, #330, #645, #525)
+        for (int room = 0; room < 9; room++) level.enterNextRoom(player()); frames(2); // the canopy, after the walls, fissure, glade, roost, hollow, ridge, copse and gate (#331, #330, #645, #525, #855, #852)
         var refill = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::cast).findFirst().orElseThrow();
         level.player.position.set(refill.getX() - level.player.hitbox.offsetX,

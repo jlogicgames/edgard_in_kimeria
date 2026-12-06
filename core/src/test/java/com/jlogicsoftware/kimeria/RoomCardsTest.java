@@ -588,6 +588,8 @@ class RoomCardsTest {
                         placed.get(layout.owner(o)).add(placed(key, o, "FallingPlatform".equals(o.type) && floorUnder(map, layout, o)));
                     }
                 }
+                // the decoy portal is a Rooms-layer marker, not an element group: the long room it stands in shows it (#855, TrapTeachingRoomTest)
+                for (RoomLayout.Decoy d : layout.decoys) keys.get(d.longRoom()).add("DecoyPortal");
                 for (TiledObject o : map.layer("Rooms")) // a gated exit (#852): the way out is not drawn until a lever opens it
                     if ("RoomExit".equals(o.type) && o.propBool("dormant", false)) {
                         keys.get(layout.owner(o)).add("RoomExit:dormant");
@@ -608,7 +610,7 @@ class RoomCardsTest {
 
     @Test void everyShippedRoomHasACardThatGivesTheEnforcedNovelty() throws IOException {
         List<Room> rooms = shippedRooms();
-        assertEquals(28, rooms.size(), "forest-0 has six rooms, forest-1 twelve, forest-2 ten: update this count with a new card");
+        assertEquals(30, rooms.size(), "forest-0 has six rooms, forest-1 twelve, forest-2 eleven and a side room: update this count with a new card");
         List<String> problems = problems(shippedCards(), rooms);
         assertTrue(problems.isEmpty(), "docs/ROOM_CARDS.md is out of step with the maps (D72):\n  " + String.join("\n  ", problems));
     }

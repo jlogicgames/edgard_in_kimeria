@@ -279,7 +279,7 @@ class Forest2TrapsTest {
 
     @Test void theBossRoomWasOnlyTranslatedBy448() {
         Level l = new Level(assets, game, player(), "forest-2", Rectangle::new, emptyStock());
-        for (int room = 0; room < 9; room++) l.enterNextRoom(player());
+        for (int room = 0; room < 10; room++) l.enterNextRoom(player());
         assertEquals(2560, l.currentRoomBounds().x, .01f);
         assertEquals(448, l.currentRoomBounds().width, .01f);
         assertEquals(2640, l.player.position.x, .01f);

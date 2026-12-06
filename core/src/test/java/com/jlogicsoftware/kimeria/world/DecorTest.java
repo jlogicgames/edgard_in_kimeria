@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Decor;
 import com.jlogicsoftware.kimeria.entity.objects.FalseHoneyFungus;
 import com.jlogicsoftware.kimeria.entity.objects.FungusTrap;
 import com.jlogicsoftware.kimeria.entity.objects.HoneyFungus;
+import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import org.junit.jupiter.api.AfterEach;
@@ -572,7 +573,7 @@ class DecorTest {
     }
 
     /** Crowns per shipped map (#635, D162; docs/ART_DIRECTION.md, decor tier): about one tree per screen. */
-    private static final Map<String, Integer> CROWNS = Map.of("forest-0", 7, "forest-1", 10, "forest-2", 12);
+    private static final Map<String, Integer> CROWNS = Map.of("forest-0", 7, "forest-1", 10, "forest-2", 15);
     private static final Map<String, SpriteSheets.Sheet> CROWN_SHEETS = Map.of("crown-droop", SpriteSheets.DECOR_CROWN_DROOP,
         "crown-broad", SpriteSheets.DECOR_CROWN_BROAD, "crown-round", SpriteSheets.DECOR_CROWN_ROUND,
         "crown-droop-fine", SpriteSheets.DECOR_CROWN_DROOP_FINE, "crown-broad-fine", SpriteSheets.DECOR_CROWN_BROAD_FINE,
@@ -597,51 +598,69 @@ class DecorTest {
         }
         CROWNS.forEach((map, expected) -> {
             int found = 0;
+            Level last = null;
             for (int room = 0; ; room++) {
                 Level level = harness.roomOf(map, room);
-                final int roomIndex = room;
-                List<Rectangle> gameplay = new ArrayList<>();
-                for (var o : level.objects) {
-                    if (o instanceof com.jlogicsoftware.kimeria.entity.Entity e) {
-                        gameplay.add(new Rectangle(e.getX(), e.getY(), e.getWidth(), e.getHeight()));
-                    }
-                }
-                List<com.jlogicsoftware.kimeria.entity.Entity> parts = new ArrayList<>(level.collisionBlocks);
-                parts.addAll(level.ladders);
-                parts.addAll(level.escalators);
-                parts.addAll(level.triggers);
-                parts.addAll(level.fallingPlatforms);
-                parts.addAll(level.staticPlatforms());
-                for (var e : parts) gameplay.add(new Rectangle(e.getX(), e.getY(), e.getWidth(), e.getHeight()));
-                for (Decor d : level.decor) {
-                    if (d.behindTiles()) {
-                        assertEquals(304f, d.getY() + d.getHeight(), 0.01f, map + " " + d.kind() + " at x " + d.getX() + ": on the floor");
-                        continue;
-                    }
-                    java.awt.image.BufferedImage image = images.get(d.kind());
-                    if (image == null) continue; // a bush or a look-alike
-                    found++;
-                    String label = map + " " + d.kind() + " at x " + d.getX();
-                    assertEquals(0f, d.getY(), 0.01f, label + " hangs from the room's top");
-                    assertEquals(image.getWidth(), d.getWidth(), 0.01f, label);
-                    assertEquals(image.getHeight(), d.getHeight(), 0.01f, label);
-                    float middle = d.getX() + d.getWidth() / 2f;
-                    assertTrue(level.decor.stream().anyMatch(t -> t.behindTiles() && t.getX() + TRUNK_MIDDLE == middle),
-                        label + " is centred over a trunk of its room");
-                    for (Rectangle r : gameplay) {
-                        int x0 = (int) Math.max(r.x, d.getX()), x1 = (int) Math.min(r.x + r.width, d.getX() + d.getWidth());
-                        int y0 = (int) Math.max(r.y, d.getY()), y1 = (int) Math.min(r.y + r.height, d.getY() + d.getHeight());
-                        for (int x = x0; x < x1; x++) for (int y = y0; y < y1; y++) {
-                            int column = (int) (x - d.getX());
-                            if (d.mirror()) column = image.getWidth() - 1 - column;
-                            assertEquals(0, image.getRGB(column, (int) (y - d.getY())) >>> 24,
-                                label + ": a leaf at (" + x + "," + y + ") covers a gameplay object " + r);
-                        }
-                    }
-                }
+                found += crownsChecked(map, level, images);
+                last = level;
                 if (!level.hasNextRoom()) break;
+            }
+            // A side room (a decoy's den, D205) is a room too: the same crown rules hold in it (D162).
+            for (int decoy = 0; decoy < last.roomLayout.decoys.size(); decoy++) {
+                Level level = harness.roomOf(map, last.roomLayout.decoys.get(decoy).longRoom());
+                Rectangle door = level.roomLayout.decoys.get(decoy).rect();
+                level.player.position.set(door.x + door.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, door.y + door.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+                level.beginLeaving();
+                level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+                assertTrue(level.inSideRoom(), map + ": the decoy leads into a side room");
+                found += crownsChecked(map, level, images);
             }
             assertEquals(expected, found, map + ": crowns authored");
         });
+    }
+
+    /** The crown rules of {@link #everyShippedCrownHangsOverATrunkAndNoLeafCoversAGameplayObject} for the room the level now holds; the number of crowns it checked. */
+    private int crownsChecked(String map, Level level, Map<String, java.awt.image.BufferedImage> images) {
+        int found = 0;
+        List<Rectangle> gameplay = new ArrayList<>();
+        for (var o : level.objects) {
+            if (o instanceof com.jlogicsoftware.kimeria.entity.Entity e) {
+                gameplay.add(new Rectangle(e.getX(), e.getY(), e.getWidth(), e.getHeight()));
+            }
+        }
+        List<com.jlogicsoftware.kimeria.entity.Entity> parts = new ArrayList<>(level.collisionBlocks);
+        parts.addAll(level.ladders);
+        parts.addAll(level.escalators);
+        parts.addAll(level.triggers);
+        parts.addAll(level.fallingPlatforms);
+        parts.addAll(level.staticPlatforms());
+        for (var e : parts) gameplay.add(new Rectangle(e.getX(), e.getY(), e.getWidth(), e.getHeight()));
+        for (Decor d : level.decor) {
+            if (d.behindTiles()) {
+                assertEquals(304f, d.getY() + d.getHeight(), 0.01f, map + " " + d.kind() + " at x " + d.getX() + ": on the floor");
+                continue;
+            }
+            java.awt.image.BufferedImage image = images.get(d.kind());
+            if (image == null) continue; // a bush or a look-alike
+            found++;
+            String label = map + " " + d.kind() + " at x " + d.getX();
+            assertEquals(0f, d.getY(), 0.01f, label + " hangs from the room's top");
+            assertEquals(image.getWidth(), d.getWidth(), 0.01f, label);
+            assertEquals(image.getHeight(), d.getHeight(), 0.01f, label);
+            float middle = d.getX() + d.getWidth() / 2f;
+            assertTrue(level.decor.stream().anyMatch(t -> t.behindTiles() && t.getX() + TRUNK_MIDDLE == middle),
+                label + " is centred over a trunk of its room");
+            for (Rectangle r : gameplay) {
+                int x0 = (int) Math.max(r.x, d.getX()), x1 = (int) Math.min(r.x + r.width, d.getX() + d.getWidth());
+                int y0 = (int) Math.max(r.y, d.getY()), y1 = (int) Math.min(r.y + r.height, d.getY() + d.getHeight());
+                for (int x = x0; x < x1; x++) for (int y = y0; y < y1; y++) {
+                    int column = (int) (x - d.getX());
+                    if (d.mirror()) column = image.getWidth() - 1 - column;
+                    assertEquals(0, image.getRGB(column, (int) (y - d.getY())) >>> 24,
+                        label + ": a leaf at (" + x + "," + y + ") covers a gameplay object " + r);
+                }
+            }
+        }
+        return found;
     }
 }
