@@ -34,7 +34,7 @@ tales and the first-death line.
 Localization expanded to EN/UK/PL/DE/BE in #85 / PR #150 on 2026-10-21. Text lives
 in the [UTF-8 catalogs](LOCALIZATION.md); dated EN/UK checks below retain their
 original scope. See [localization validation](LOCALIZATION_VALIDATION.md) for the
-five-language rendering/storage checks and the remaining device review (the native-speaker review of uk, pl, de and be was accepted by the author on 2026-12-02, [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)).
+five-language rendering/storage checks and the remaining device review (the native-speaker review of uk, pl, de and be was accepted by the author on 2026-12-02, [#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369); a second native-speaker read of the Polish text was done on 2026-12-06 (by the Polish-speaking tester of [playtest 5](PLAYTEST_5.md), reported by the author) and the Polish question is closed).
 
 ## Narrative boundary
 
@@ -285,7 +285,7 @@ through refusal into choices, and Esc pause followed by Resume. The dialogue rem
 without clipping, and Resume preserved the fully revealed line. The browser run did not cover
 the other four catalogs, paid acknowledgement or post-victory guide; those presentation states
 are covered by the five-language desktop captures and baked-font checks above. This is not a
-native-speaker wording review (done later by the author for the final catalogs, 2026-12-02, #369); existing browser observations remain in
+native-speaker wording review (done later by the author for the final catalogs, 2026-12-02, #369; a second native-speaker read of the Polish text was done on 2026-12-06 (by the Polish-speaking tester of [playtest 5](PLAYTEST_5.md), reported by the author) and the Polish question is closed); existing browser observations remain in
 [localization validation](LOCALIZATION_VALIDATION.md).
 
 For #157, the updated desktop renderer displayed the returning greeting, recipe reminder and

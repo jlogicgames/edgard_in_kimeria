@@ -172,4 +172,4 @@ artist's style. That earlier acceptance is superseded for the artwork.
 [comparison sheet](references/dialogue-portraits-review.png), the author explicitly
 accepted this version as the style reference for future illustrations
 ("Принимаю как образец стиля"). Both retained masters now provide that visual baseline.
-This is separate from automated/renderer checks. Physical-device readability remains a separate check in [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md) (the native-speaker review was accepted by the author, 2026-12-02, #369).
+This is separate from automated/renderer checks. Physical-device readability remains a separate check in [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md) (the native-speaker review was accepted by the author, 2026-12-02, #369; a second native-speaker read of the Polish text was done on 2026-12-06 (by the Polish-speaking tester of [playtest 5](PLAYTEST_5.md), reported by the author) and the Polish question is closed).
