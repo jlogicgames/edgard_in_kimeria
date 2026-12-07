@@ -187,6 +187,14 @@ and is not in `ART_SCRIPT_EXCEPTIONS`, and the native builds leave the picture o
 a script paints nothing: review catches the rest. The atlas is 2x: `ui.LoadingArms` counts art pixels (256x384) and texels (`TEXELS = 2`), and `PIECES` and the
 gutter are in texels. Rule and numbers: D201.
 
+## Side rooms are caves (D209)
+
+Every side room is a cave: `cave` on its `SideRoom` (no other room), a solid `cave-ceiling` block 48 px thick with the walls butting
+into it, a bare-stone floor, hand-typed rock (`art/parallax/forest/cave.grid`, placed by `tools/cave_rooms.py`). It has no sky or
+forest layer, no foreground (D108, D153), no tree or crown (D162), no wind glints (D163), and its floor decor keeps 8 px, not 16,
+from what is read, nothing from walls, the start or spawn spots (D177). D71, D76 and D167 hold. Card: `docs/ART_DIRECTION.md`,
+"Cave side rooms".
+
 ## Parallax layers (D108)
 
 The forest maps draw scenery layers (a tile layer with `parallaxx`/`parallaxy` or the property `scenery=true`) behind the play layer and a
@@ -201,7 +209,7 @@ allocation free (`AllocationBudgetTest`). Status: accepted by the author, 2026-1
 The floors carry still mushrooms and sticks (D177) in the scenery layer `floor-decor`, placed by the rule in
 `tools/floor_decor.py` (clear of every trap, far from the family it resembles, decor tier, no rim): never edit the layer by
 hand; after a room changes run the installer, and `validateContrast` measures every piece.
-Every forest room has a foreground, and a long one (736 px or wider) is not left empty in the middle (D153): no stretch over 320 px
+Every forest room but a cave (D209) has a foreground, and a long one (736 px or wider) is not left empty in the middle (D153): no stretch over 320 px
 without a hanging piece or over 480 px without a rising stem unless none fits, 96 px of open sky between hanging pieces in every
 view (`MIDDLE` in `tools/parallax_game.py`); a room with a falling or thrown stone takes no canopy (D113). A new or changed room
 passes `validateParallax` before it is done.
@@ -221,7 +229,7 @@ The forest keeps about one tree per screen (500 to 650 px): a `Decor` trunk unde
 each also in the `-fine` style, mirrorable) hung at y 0 and centred on it (crown x = trunk x + 8 - width / 2). No opaque crown pixel comes within 12 px of gameplay
 (objects, their travel and fall columns), lies over a solid block or a play tile, or leaves its room; snags stay crownless. The decor
 contrast limits hold at every camera, a mirrored crown measured as drawn. A new or rearranged room gets its tree or an accepted gap
-on the card (`docs/ART_DIRECTION.md`, "Trees and crowns"). Gates: `DecorTest`, `check_tiled_links.py`, `validateContrast`.
+on the card (`docs/ART_DIRECTION.md`, "Trees and crowns"); a cave (D209) takes none. Gates: `DecorTest`, `check_tiled_links.py`, `validateContrast`.
 
 ## Wind in the crowns (D163)
 

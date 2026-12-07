@@ -1041,6 +1041,12 @@ class BossCombatTest {
             .findFirst().orElseThrow();
         var timer = com.jlogicsoftware.kimeria.effects.Firefly.class.getDeclaredField("timer");
         timer.setAccessible(true);
+        // A firefly restarts its timer on every change between hiding and flying, after random times: hold it in one long
+        // flight, so that its timer only grows while the world updates it.
+        var flying = com.jlogicsoftware.kimeria.effects.Firefly.class.getDeclaredField("flying");
+        var flyTime = com.jlogicsoftware.kimeria.effects.Firefly.class.getDeclaredField("flyTime");
+        flying.setAccessible(true); flyTime.setAccessible(true);
+        flying.setBoolean(firefly, true); flyTime.setFloat(firefly, Float.MAX_VALUE);
         float before = timer.getFloat(firefly);
         int[] fireUpdates = {0};
         level.objects.add(new com.jlogicsoftware.kimeria.effects.Torch(2100, 284, 16, 16, 284, "") {

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Parallax tilesets (D108): hand-authored pixel grids -> tileset PNGs and Tiled `.tsx` files.
 
-`art/parallax/<set>/<tileset>.grid` is one tileset (`forest`: sky, far, grove, mid, the floor decor (D177) and the foreground fg (pixel
+`art/parallax/<set>/<tileset>.grid` is one tileset (`forest`: sky, far, grove, mid, the floor decor (D177), the cave of the side
+rooms (#873) and the foreground fg (pixel
 defocus, exported as a Tiled collection of images: every piece a sub-rectangle of one packed sheet, so the game binds one texture, placed as tile objects); `shared`: stars, moon and clouds, used by every world): pieces (modular stamps) of
 whole 16 px tiles, one character per pixel (the drawing itself, like an artist's file). This module only parses, packs the
 pieces into a sheet and writes files; it contains no drawing logic and no ImageDraw/putpixel calls. Soft edges (the
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PARALLAX = ROOT / 'art/parallax'
 DIR = PARALLAX / 'forest'
 TILESETS = ('forest/sky', 'forest/far', 'forest/grove', 'forest/mid', 'forest/fg', 'shared/stars',
-            'shared/moon', 'shared/clouds', 'forest/floor')
+            'shared/moon', 'shared/clouds', 'forest/floor', 'forest/cave')   # appended last: an earlier tileset keeps its gids
 SHEET_COLUMNS = 16
 COLLECTIONS = ('forest/fg',)   # tilesets exported as a Tiled collection of images over ONE packed sheet (a sub-rectangle per piece), placed as tile objects
 COLLECTION_COLUMNS = 56        # tiles across the packed sheet of a collection: its pieces are wider than SHEET_COLUMNS
@@ -40,6 +41,7 @@ PIECE_OPTIONS = 3
 PIECE_ROWS = 4
 BLUR = 'blur='       # the one piece option: the Gaussian radius in px
 LEAVES = 'leaves'    # a line that types where a piece's leaves are (tools/wind_spots.py)
+RUNS = '|'           # a typed row as runs, `| 3a 2b`: the same pixels, nothing is added
 
 
 def parse(path):
@@ -63,8 +65,8 @@ def parse_text(text, label):
             continue  # the wind's leaf boxes (#593), read by tools/wind_spots.py; they change no pixel
         elif word == 'piece':
             pieces.append([args[PIECE_NAME], int(args[PIECE_W]), int(args[PIECE_H]), args[PIECE_OPTIONS:], []])
-        elif pieces and tile and len(line) == pieces[-1][PIECE_W] * tile:
-            pieces[-1][PIECE_ROWS].append(line)
+        elif pieces and tile and len(typed(line)) == pieces[-1][PIECE_W] * tile:
+            pieces[-1][PIECE_ROWS].append(typed(line))
         else:
             raise ValueError(f'{label}:{number}: unexpected line (row width must be wtiles*{tile})')
     for name, w, h, _, rows in pieces:
@@ -74,6 +76,13 @@ def parse_text(text, label):
             if any(char not in colors for char in row):
                 raise ValueError(f'{label}: piece {name} uses an undefined colour')
     return tile, colors, pieces
+
+
+def typed(line):
+    """A row of a piece as one character per pixel: as typed, or expanded from its runs."""
+    if not line.startswith(RUNS):
+        return line
+    return ''.join(run[-1] * int(run[:-1]) for run in line[len(RUNS):].split())
 
 
 def columns_of(key):

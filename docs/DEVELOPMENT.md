@@ -354,10 +354,10 @@ factor-0 layer. A room change moves the foreground's origin: `RoomFade` hides th
 resolved at load; `AllocationBudgetTest.forest1ParallaxLayersAndForeground`).
 
 `tools/parallax_game.py` installs the exported layers into `assets/` and the three forest maps (idempotent, tested by `test_parallax_game.py`;
-it also retiles each play layer: no seam where two rooms' floors meet, soil instead of the old rope over the room-edge walls, D112);
+it also retiles each play layer: no seam where two rooms' floors meet, D112; a cave side room, D209, gets its rock layers, bare-stone floor and ceiling tiles instead of a foreground, `tools/cave_rooms.py`);
 `python3 tools/parallax_mock.py --check --game` checks the foreground of every room that has one against the map's objects
 (`validateParallax`), and the middle of every long room (D153). Every forest map has the layers; every room of the three forest maps
-has a foreground.
+has a foreground, except the cave side rooms.
 
 ### Wind and leaf glints ([#593](https://github.com/jlogicgames/edgard_in_kimeria/issues/593))
 

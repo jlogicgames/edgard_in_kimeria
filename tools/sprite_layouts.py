@@ -277,6 +277,8 @@ PARALLAX_IMAGE_DIR = 'assets/images/parallax'
 PARALLAX_LAYER_SHEETS = {'forest-sky': (256, 32), 'forest-far': (256, 544), 'forest-grove': (256, 912), 'forest-mid': (256, 1600),
                          'forest-floor': (256, 64),
                          'shared-stars': (256, 624), 'shared-clouds': (256, 192)}
-# Depth of field and light, not objects: 8-bit RGBA with partial alpha (the foreground's fringe and blurred leaves, the moon's glow).
-PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'shared-moon': (256, 128)}
+# Depth of field and light, not objects: 8-bit RGBA with partial alpha (the foreground's fringe and blurred leaves, the moon's glow,
+# and the cave's shade and light (#873): flat translucent colours for its grain, cracks, stones and far rock, laid over a gradient
+# so that one drawing takes the value of the height it lies at; its pixels stay crisp, nothing is blurred).
+PARALLAX_SOFT_SHEETS = {'forest-fg': (896, 1632), 'shared-moon': (256, 128), 'forest-cave': (256, 784)}
 PARALLAX_MAX_SIDE = 2048  # a texture the web build can hold

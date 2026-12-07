@@ -10,6 +10,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy
+import cave_rooms
 import parallax_game as game
 import parallax_mock as pm
 import parallax_sprites as sprites
@@ -58,21 +59,26 @@ class InstalledMapTest(unittest.TestCase):
             with self.subTest(height=height), self.assertRaises(ValueError):
                 game.lay_roots(rows, [(1, height)])
 
-    def test_every_room_of_every_forest_map_has_a_foreground(self):
+    def test_every_room_of_every_forest_map_has_a_foreground_unless_it_is_a_cave(self):
         for name in game.MAPS:
-            root = ET.parse(game.TILES / f'{name}.tmx').getroot()
+            text = (game.TILES / f'{name}.tmx').read_text(encoding='utf-8')
+            root = ET.fromstring(text)
             rooms = {o.get('name') for o in root.iter('object') if o.get('type') in ('Room', 'SideRoom')}   # a side room is a room for the scenery (D205)
-            self.assertEqual(rooms, set(game.MAPS[name]), name)
+            caves = {cave[0] for cave in cave_rooms.caves(text)}   # a cave has no leaf, so no foreground (#873)
+            self.assertEqual(rooms - caves, set(game.MAPS[name]), name)
+            groups = {g.get('name') for g in root.findall('objectgroup')}
+            for cave in caves:
+                self.assertFalse({f'foreground-{cave}', f'{pm.NEAR_PREFIX}{cave}'} & groups, cave)
         self.assertEqual({path.stem for path in game.TILES.glob('forest-*.tmx')}, set(game.MAPS), 'a new forest map joins the installer')
 
-    def test_retile_closes_the_seam_where_two_floors_meet_and_drops_the_ropes(self):
-        rows = [[105, 0, 0, 79], [99, 0, 0, 99], [23, 24, 22, 23], [43, 44, 42, 43]]
+    def test_retile_closes_the_seam_where_two_floors_meet(self):
+        rows = [[43, 0, 0, 43], [43, 0, 0, 43], [23, 24, 22, 23], [43, 44, 42, 43]]
         self.assertEqual([[44, 0, 0, 42], [44, 0, 0, 42], [game.INNER_UR, 23, 23, game.INNER_UL], [43, 43, 43, 43]],
                          canonical(game.retile(rows)), "the map edge counts as soil; the floor under a wall is its foot (D114)")
         self.assertEqual(game.retile(rows), game.retile(game.retile(rows)), 'idempotent')
         pit = [[23, 24, 0, 22, 23]]
         self.assertEqual(pit, game.retile(pit), 'a real edge at a pit stays')
-        short = [[0, 0, 0], [0, 79, 0], [0, 99, 0]]
+        short = [[0, 0, 0], [0, 23, 0], [0, 43, 0]]
         self.assertEqual([[0, 0, 0], [0, game.PILLAR_TOP, 0], [0, game.PILLAR_BODY, 0]], game.retile(short),
                          "a short wall's top is the lit walk edge (a one-tile pillar: both faces, D114)")
 

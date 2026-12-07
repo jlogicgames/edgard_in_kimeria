@@ -11,6 +11,10 @@ distance from everything the player must read:
   the root traps;
 - not over a trunk, a bush or a flower kind (they are drawn in front and would cut it);
 - one empty column from every bare tree of the play layer (TREE_TILES), so no mushroom or stick leans on a tree's foot.
+The pattern's turn runs on from one floor to the next across the whole map, except through a cave side room (#873): what is
+placed there never moves the decor of the rooms beyond it, the walk leaves a cave CAVE_TURNS turns further on than it came in.
+Inside a cave the walk lays CAVE_PATTERN instead, mostly mushrooms, closely: a piece there keeps CAVE_CLEAR px (not CLEAR) from
+traps, pickups and portals, and nothing from the walls, the start mark or the monsters' spawn spots, which are nothing to read.
 It copies tile ids only; tools/parallax_game.py writes the layer into the maps.
 """
 import xml.etree.ElementTree as ET
@@ -18,14 +22,23 @@ import xml.etree.ElementTree as ET
 TILE = 16
 CLEAR = 16            # px between a piece and a gameplay object
 FAMILY_CLEAR = 64     # px between a piece and a trap of the family it could be taken for
+CAVE_CLEAR = 8        # CLEAR inside a cave (the author, 2026-12-07: more mushrooms)
+CAVE_UNREAD = frozenset(('Wall', 'RoomStart', 'Beetle', 'FlyingBeetle', 'Bat', 'Spider'))   # no clearance from these in a cave
 NEAR_FLOOR = 48       # px over a floor within which an object's lower edge makes it part of that floor
 # (piece, empty columns after it): typed so that mushrooms and sticks take turns unevenly and no twin stands beside itself
 PATTERN = (('shroom-cluster', 1), ('twig-low', 0), ('shroom-toad', 0), ('twig-curl-m', 1), ('shroom-pair', 0), ('twig-snag', 1),
            ('shroom-tall', 0), ('shroom-toad-m', 1), ('twig-long', 0), ('shroom-cluster-m', 1), ('twig-low-m', 0),
            ('shroom-pair-m', 1), ('twig-curl', 0), ('shroom-toad', 0), ('twig-snag-m', 1), ('shroom-tall-m', 0),
            ('shroom-pair', 1), ('twig-long-m', 0), ('shroom-cluster', 1), ('twig-low', 0))
+# A cave's floor (the author, 2026-12-07: a bare one read as empty): mushrooms in uneven clumps, a low twig now and then
+CAVE_PATTERN = (('shroom-cluster', 0), ('shroom-toad', 0), ('shroom-tall', 1), ('shroom-pair-m', 0), ('shroom-toad-m', 1),
+                ('shroom-cluster-m', 0), ('shroom-pair', 0), ('twig-low', 0), ('shroom-tall-m', 0), ('shroom-toad', 1),
+                ('shroom-cluster', 0), ('shroom-pair-m', 1), ('shroom-toad-m', 0), ('twig-low-m', 1))
 MIN_FLOOR_Y = 224     # px: floors above this have the lit sky or the moon behind them, where no dark piece stays in the decor tier
 TRIES = 4             # pattern entries tried at one column before it is left empty
+# The turns each den's floor took while it was a forest room (measured on the maps before #873): the rooms beyond keep their
+# decor. A cave built as a cave is not listed and takes none.
+CAVE_TURNS = {'forest-copse-den': 14, 'forest-fork-den': 5}
 FALLING = frozenset(('FallingStone', 'FallingBranch', 'HangingHive', 'Deadfall', 'FallingPlatform'))
 UNREAD = frozenset(('Decor', 'HangingVine', 'Room', 'SideRoom', 'Hint', 'Deadline'))     # spawn objects the clearance ignores
 FUNGI = frozenset(('HoneyFungus', 'FalseHoneyFungus', 'Puffball'))
@@ -55,7 +68,7 @@ class Map:
     def __init__(self, text, rows):
         root = ET.fromstring(text)
         self.rows = rows
-        self.solids, self.rooms, self.objects = [], [], []
+        self.solids, self.rooms, self.objects, self.caves = [], [], [], []
         for group in root.findall('objectgroup'):
             offset = float(group.get('offsetx', 0)), float(group.get('offsety', 0))
             for obj in group.findall('object'):
@@ -65,6 +78,8 @@ class Map:
                     continue
                 if kind in ('Room', 'SideRoom'):   # a side room is a room (D205)
                     self.rooms.append(box)
+                    if _props(obj).get('cave') == 'true':
+                        self.caves.append((obj.get('name'), box))
                 if kind == 'Decor':
                     decor = _props(obj).get('kind', '').lower()
                     if decor in STANDING_DECOR:
@@ -89,6 +104,10 @@ class Map:
                     found.setdefault(int(y // TILE), set()).add(column)
         return {row: sorted(columns) for row, columns in sorted(found.items())}
 
+    def cave_at(self, column):
+        """The name of the cave room over the tile column, or None."""
+        return next((name for name, (x, _, w, _) in self.caves if x <= column * TILE < x + w), None)
+
     def _solid_at(self, x, y):
         return any(sx < x + TILE and x < sx + sw and sy < y + TILE and y < sy + sh for sx, sy, sw, sh in self.solids)
 
@@ -108,15 +127,17 @@ class Map:
         if any(self.rows[r][c] in TREE_TILES for r in range(max(0, row - TREE_HEIGHT), row) for c in (column - 1, column + wide)
                if 0 <= c < len(self.rows[r])):
             return False
-        return all(not self._too_near(piece, kind, box, left, right, top, floor) for kind, box in self.objects)
+        cave = self.cave_at(column) is not None
+        return all(not self._too_near(piece, kind, box, left, right, top, floor, CAVE_CLEAR if cave else CLEAR)
+                   for kind, box in self.objects if not (cave and kind in CAVE_UNREAD))
 
     @staticmethod
-    def _too_near(piece, kind, box, left, right, top, floor):
+    def _too_near(piece, kind, box, left, right, top, floor, clear):
         x, y, w, h = box
         if kind == 'Standing':
             return x < right and left < x + w and y < floor and top < y + h
         own = FUNGI | {'Lookalike', 'Mushroom'} if family(piece) == 'mushroom' else ROOTS
-        reach = FAMILY_CLEAR if kind in own else CLEAR
+        reach = FAMILY_CLEAR if kind in own else clear
         if x - reach >= right or left >= x + w + reach:
             return False
         return kind in FALLING or floor - NEAR_FLOOR < y + h and y < floor + TILE
@@ -129,16 +150,26 @@ def places(text, rows, sizes):
         if row * TILE < MIN_FLOOR_Y:
             continue
         have, after = set(columns), 0
-        for column in columns:
-            if column < after:
+        cave, came_in, in_cave = None, 0, 0
+        for column in columns + [None]:   # the last, no column: a floor that ends inside a cave leaves it too
+            here = None if column is None else area.cave_at(column)
+            if here != cave:
+                if cave is not None:
+                    at = came_in + CAVE_TURNS.get(cave, 0)
+                cave, came_in, in_cave = here, at, 0
+            if column is None or column < after:
                 continue
+            pattern, turn = (PATTERN, at) if cave is None else (CAVE_PATTERN, in_cave)
             for skip in range(TRIES):
-                piece, gap = PATTERN[(at + skip) % len(PATTERN)]
+                piece, gap = pattern[(turn + skip) % len(pattern)]
                 wide, high = sizes[piece]
                 if all(c in have for c in range(column, column + wide)) and area.free(piece, column, row, wide, high) \
                         and not _overlaps(result, sizes, column, row - high, wide, high):
                     result.append((piece, column, row - high))
-                    at += skip + 1
+                    if cave is None:
+                        at += skip + 1
+                    else:
+                        in_cave += skip + 1
                     after = column + wide + gap
                     break
     return result

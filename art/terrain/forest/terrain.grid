@@ -6,7 +6,7 @@
 # Walk edge: blade tips on row 0, the straw line on row 1 (the cue), a straw and moss band, dark moss, a shadow line, and
 # moss strands hanging over the soil. Soil and rock textures meet seamlessly at every tile edge, so any arrangement works; the
 # soil body's 16 px repeat is broken by the body variants of `Block faces` below, which `retile` scatters (D114).
-# Unused variants (tile ids no map uses): rock fill 12-13 (sheet ids, 0-based). Ids 1-3, 5-7 and 9-10 hold the rock edges (#547, `Rock edges` below).
+# Unused variants (tile ids no map uses): rock fill 13 (sheet id, 0-based). Ids 1-3, 5-7 and 9-10 hold the rock edges (#547, `Rock edges` below).
 # The ground piece's left and right columns are the block faces and its bottom row the underside (D114, `Block faces`).
 tile 16
 # The sheet's village sign (tile ids 29, 30, 49, 50) was removed with its three placements in forest-2 (#595): the game has no village.
@@ -52,6 +52,11 @@ color i 2a2522
 color j 241f1c
 color o 1c1815
 color r 574d43
+color W e2decf
+color V cfcabd
+color T a39d90
+color U 6e675c
+color X 3a342d
 
 piece ground 3 3 at 1 1
 ..SaS........SS..a.SaS.S.S.S...aSSa.S.a....S.S..
@@ -139,24 +144,6 @@ nGnnnGnnnnnnnnnGnnnGGGnnnnnnnGnn
 ...22111.112112222221.1112212...
 ...11.3..331..1111113....11.1...
 
-piece bracket 1 1 at 4 5
-sSSSSSSSSSSSSSSS
-hhhhhhhhhhhhhhhh
-lllllllllllllllb
-ddddddddddldddd.
-......hbbdb.....
-......hdddd.....
-.......hdd......
-......lhd.......
-.....lbd........
-....lbd.........
-...lbd..........
-..lbd...........
-.lbd............
-lbd.............
-bd..............
-................
-
 piece boulder 3 2 at 12 1
 ................................................
 ................................................
@@ -225,24 +212,6 @@ PQQPPPPqRqqqqqRRPQQPPPPqRqqqqqRRPQQPPPPPnggaSS..
 SPPqRqqqqqqqqqqqRPPqRqqqqqqqqqqqRPPqRqqqqPPngaSS
 SRRQqQqQqQqQqQqQqRRQqQqQqQqQqQqQqRRQqQqQqQqPngaS
 
-piece rock-fill-1 1 1 at 12 0
-QPPQQqqqqqqqqQQQ
-qPPPPQQQQQQQQPPP
-qPPPqPPPPPPPqRRR
-QPPPqPPPPPQRQqQq
-QPPQqPPPPGPqQqqq
-qPqqqPPPggggqqQq
-QPqQqPPPPPPQqqqq
-PQqqqPqPPPPPQqQq
-PQqQQPQPPPPPQqqq
-PqqqPPPPPRRPPQQQ
-PqqQPPPPPQPPPPQP
-PQqPPPPPPPRRRRPP
-PQQPPPPqRqqqqqRR
-PPPPPQPQqQqQqQqQ
-RPPqRqqqqqqqqqqq
-qRRQqQqQqQqQqQqQ
-
 piece rock-fill-2 1 1 at 13 0
 QPPQQqqqqqqqqQQQ
 qPPPPQQQQQQQQPPP
@@ -260,75 +229,6 @@ PQQPPPPqRqqqqqRR
 PPPPPQRQqQqQqQqQ
 RPPqRqqqqqqqqqqq
 qRRQqQqQqQqQqQqQ
-
-piece rope-top 1 1 at 18 3
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-.......hd.......
-.......sb.......
-.......dh.......
-.......bsb......
-.......hdd......
-.......sb.......
-.......dh.......
-.......bs.......
-piece rope-a 1 1 at 18 4
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-piece rope-knot 1 1 at 18 5
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-.......hd.......
-.......sb.......
-.......dh.......
-......hbsd......
-......lhdd......
-.......sb.......
-.......dh.......
-.......bs.......
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-piece rope-end 1 1 at 18 6
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-.......hd.......
-.......sb.......
-.......dh.......
-.......bs.......
-.......db.......
-.......d.b......
-................
-................
 
 # Canopy clump (#236, forest-0 and forest-2 conversion): dark leaves along the room top, play layer, no collision. The hanging
 # vines (HangingVine, 8x40, anchored at the room top) hang in front of it, so their background is one near-black foliage, not the
@@ -1820,3 +1720,256 @@ ojgnnRRffRRRRRRR
 o4nnRRRffRiiRRqR
 343n34R3343R4n34
 
+# The cave of the side rooms (#873): the walk edge in bare stone, no blade, no moss, its lit top as bright as the straw cue it
+# replaces (the "stand here" cue, D76), over plain soil; and the two rock feet with no moss in the corner. Only a room whose
+# SideRoom carries `cave` takes them (`retile`, tools/parallax_game.py).
+piece cave-lip-a 1 1 at 18 1
+WWWWWWWWWWVWWWWW
+WWWWWWWWWWWWWWWW
+VVVVVVVTVVVVVVVV
+VVTVVVVVVVVVTVVV
+TTTTTVTTTTTTTTTT
+TTUTTTTTTUTTTTUT
+UUUUUUUUUUUUUUUU
+XXXXXXXXXXXXXXXX
+qRcRRqRqqqqqRccc
+qcccqqqqqffqqRRR
+qccRqqqqqRqqqqRq
+qRcqqqqqqqffffqq
+qRRqqqqcfcccccff
+qqqqqRqRcRcRcRcR
+fqqcfccccccccccc
+cffRcRcRcRcRcRcR
+piece cave-lip-b 1 1 at 11 2
+WWWVWWWWWWWWWWWW
+WWWWWWWWWVWWWWWW
+VVVVVVVVVVVVVTVV
+VVVVVTVVVVVVVVVV
+TTTTTTTTTVTTTTTT
+TUTTTTTUTTTTTTTU
+UUUUUUUUUUUUUUUU
+XXXXXXXXXXXXXXXX
+qRcRRqRqqqqqRccc
+qccqqqqqRffqqRRR
+qcccccqqqRqqqqRq
+qRcqqqqqqRffffqq
+qRRqqqqcfcccccff
+qqqqqRfRcRcRcRcR
+fqqcfccccccccccc
+cffRcRcRcRcRcRcR
+piece cave-foot-r 1 1 at 18 2
+RRRfRRRRRRRRRRfr
+RRRRRRRRRfRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRfRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRfRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRfRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRiiRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRffRRRRRfr
+RqRRiiRffRRRRR4r
+ixxiRxixxRixxxix
+piece cave-foot-l 1 1 at 7 3
+ojQqRRRRRRRRfRRR
+ojQqRRfRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRfRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRfRR
+ojQqRRRRRRRRRRRR
+ojQqRfRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRiiRRRR
+ojQRRRRRRRRRRRRR
+ojRRRRRffRRRRRRR
+o4RRRRRffRiiRRqR
+xixxxiRxixxRixxi
+
+# The cave floor (#873, the author's addition of 2026-12-06): bare stone under the lip, no soil. The rock fill's own drawing with
+# the moss specks taken out, one step lighter in the side walls' rock tones, and a third body with another crack in its middle (the
+# border is shared, so the three meet in any order); `stone-deep` is the unlightened rock of the room's bottom row and the bleed
+# under it. The lip's lower half is the same rock.
+piece stone-a 1 1 at 7 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRcqqqqqqcRccc
+cqcccqqqccccccRc
+RqcRcqqqqqqRcccc
+qRcccqcqqqqqRcRc
+qRcRRqRqqqqqRccc
+qcccqqqqqffqqRRR
+qccRqqqqqRqqqqRq
+qRcqqqqqqqffffqq
+qRRqqqqcfcccccff
+qqqqqRqRcRcRcRcR
+fqqcfccccccccccc
+cffRcRcRcRcRcRcR
+piece stone-b 1 1 at 8 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRcqqqqqqcRccc
+cqcccqqqqqqcccRc
+RqcqqqqqqqqRcccc
+qRcqqqcqqqqqRcRc
+qRcRRqRqqqqqRccc
+qccqqqqqRffqqRRR
+qcccccqqqRqqqqRq
+qRcqqqqqqRffffqq
+qRRqqqqcfcccccff
+qqqqqRfRcRcRcRcR
+fqqcfccccccccccc
+cffRcRcRcRcRcRcR
+piece stone-c 1 1 at 17 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRqqqqccccRccc
+cqccqqqxqqqqccRc
+RqcRqqxqffcccccc
+qRccqxqffcccRcRc
+qRcRxqqcccqqRccc
+qcccqqqqqqqqqRRR
+qccRqqqqfffqqqRq
+qRcqqqqqccqqffqq
+qRRqqqqcfcccccff
+qqqqqRqRcRcRcRcR
+fqqcfccccccccccc
+cffRcRcRcRcRcRcR
+piece stone-deep 1 1 at 19 6
+QPPQQqqqqqqqqQQQ
+qPPPPQQQQQQQQPPP
+qPPPqPPPPPPPqRRR
+QPPPqPPPPPQRQqQq
+QPPQqPPPPPPqQqqq
+qPqqqPPPqqqqqqQq
+QPqQqPPPPPPQqqqq
+PQqqqPqPPPPPQqQq
+PQqQQPQPPPPPQqqq
+PqqqPPPPPRRPPQQQ
+PqqQPPPPPQPPPPQP
+PQqPPPPPPPRRRRPP
+PQQPPPPqRqqqqqRR
+PPPPPQPQqQqQqQqQ
+RPPqRqqqqqqqqqqq
+qRRQqQqQqQqQqQqQ
+
+# The low ceiling of a cave side room (#873, the author's request of 2026-12-07): the underside of the solid rock block named
+# `cave-ceiling`, typed by hand. The floor's stone above, darkening to a broken edge with a thin rock rim (`r`, no brighter than the side walls') that ends 10 to 15 rows down, so the
+# line the hero's head meets is not straight. The first and last column of every variant end on row 13: any order joins.
+piece ceil-a 1 1 at 18 3
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRcqqqqqqcRccc
+cqcccqqqccccccRc
+RqcRcqqqqqqRcccc
+qRcccqqqqRqqRcRc
+qRqRRqRqqqqqRqcc
+qcccqqqqqffqqRRR
+qccRqqqqqRqqqqRq
+iicqqqqqqRffqiii
+jjiiqqqcfciiijjj
+rrjjiiiiiijjjrrr
+..rrjjjjjjrrr...
+....rrrrrr......
+piece ceil-b 1 1 at 18 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRcqqqqqqcRccc
+cqcccqqqqqqcccRc
+RqcqqqqqqqqRcccc
+qRcccqqqqRqqRcRc
+qRqRiiiqqqqqRqcc
+qciijjjiiffqqRRR
+qijjrrrjjiiiqqRq
+ijrr...rrjjjiiii
+jr.......rrrjjjj
+r...........rrrr
+................
+................
+piece ceil-c 1 1 at 18 5
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRqqqqccccRccc
+cqccqqqxqqqqccRc
+RqcRqqxqffcccccc
+qRcccqqqqRqqRcRc
+qRqRRqRqqqqqRqcc
+qcccqqqqqffqqRRR
+qcciiiqqqRiiiiRq
+iiijjjiqqRjjjjii
+jjjrrrjcfirrrrjj
+rrr...riij....rr
+.......jjr......
+.......rr.......
+piece ceil-d 1 1 at 18 6
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRcqqqqqqcRccc
+cqcccqqqccccccRc
+RqcRcqqqqqqRcccc
+qRcccqqqqRqqRcRc
+qRqRRqRqqqqqRqcc
+qcccqqqqqffqqRRR
+qccRqqqiiiiqqqRq
+iRcqqiijjjjiqqci
+jiiiijjrrrrjicij
+rjjjjrr....rjijr
+.rrrr.......rjr.
+.............r..
+
+# The heads of a cave's end walls (#873, the author, 2026-12-07): where a wall butts into the low ceiling, the foot of that side
+# turned over, its joint line on top.
+piece cave-head-r 1 1 at 4 5
+ixxiRxixxRixxxix
+RqRRiiRffRRRRR4r
+RRRRRRRffRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRiiRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRfRRRfr
+RRRRRRRRRRRRRRfr
+RRfRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRfRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRfRRRRfr
+RRRfRRRRRRRRRRfr
+piece cave-head-l 1 1 at 12 0
+xixxxiRxixxRixxi
+o4RRRRRffRiiRRqR
+ojRRRRRffRRRRRRR
+ojQRRRRRRRRRRRRR
+ojQqRRRRRRiiRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRfRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRfRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRfRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRfRRRRRRRRR
+ojQqRRRRRRRRfRRR

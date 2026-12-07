@@ -1,0 +1,137 @@
+package com.jlogicsoftware.kimeria.world;
+
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.effects.CrownGlintFx;
+import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
+import com.jlogicsoftware.kimeria.tiled.SceneryLayer;
+import com.jlogicsoftware.kimeria.tiled.TiledMapData;
+import com.jlogicsoftware.kimeria.tiled.TiledObject;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * A cave side room (#873, docs/ART_DIRECTION.md "Cave side rooms"): every side room of the forest is a cave and no room of the
+ * route is; a cave draws its rock and no forest layer, starts no gust and lights no glint. World Y grows downward.
+ */
+class CaveSideRoomTest {
+    private static final float STEP = HeadlessLevelHarness.STEP;
+    private static final float VIEW_W = 640, VIEW_H = 360, FLOOR_CAMERA_TOP = 8;
+    private static final int SECONDS = 30, FRAMES = (int) (SECONDS / STEP), DRAW_LOG = 200_000;
+    private static final String[] FOREST_LAYERS = {"sky", "stars", "moon", "clouds", "far", "grove", "mid"};
+    private static final String[] ROCK_LAYERS = {"cave", "cave-grain", "cave-far", "cave-face", "cave-rock"};
+    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
+
+    @BeforeEach void setUp() { h.setUp(); }
+    @AfterEach void tearDown() { h.restoreGlobals(); }
+
+    private TiledMapData map(String name) { return TiledMapData.load("tiles/" + name + ".tmx", h.assets()); }
+
+    @Test void everySideRoomOfTheForestIsACaveAndNoRoomOfTheRoute() {
+        int sides = 0;
+        for (String name : new String[]{"forest-0", "forest-1", "forest-2"}) {
+            RoomLayout layout = new RoomLayout(map(name));
+            for (int i = 0; i < layout.rooms.size(); i++) {
+                assertEquals(layout.isSide(i), layout.rooms.get(i).cave(), layout.rooms.get(i).id());
+                if (layout.isSide(i)) sides++;
+            }
+        }
+        assertEquals(2, sides, "the copse den and the fork den");
+    }
+
+    @Test void onlyASideRoomMayBeACave() {
+        TiledMapData map = map("forest-2");
+        for (TiledObject marker : map.layer("Rooms")) if ("Room".equals(marker.type)) {
+            marker.properties.put(RoomLayout.CAVE, "true");
+            IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new RoomLayout(map));
+            assertTrue(refused.getMessage().startsWith("Only a side room can be a cave"), refused.getMessage());
+            return;
+        }
+        fail("forest-2 has rooms");
+    }
+
+    @Test void aCaveInAMapWithoutItsRockLayersFailsTheLoad() {
+        TiledMapData map = map("forest-2");
+        map.sceneryLayers.removeIf(layer -> Boolean.parseBoolean(layer.properties.get(RoomLayout.CAVE)));
+        IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new ParallaxRenderer(map));
+        assertTrue(refused.getMessage().contains("forest-copse-den"), refused.getMessage());
+        new ParallaxRenderer(map("forest-1")); // no cave and no rock layer: the other maps load as before
+    }
+
+    @Test void aCaveStartsNoGustAndLightsNoGlintAndTheRoomOutsideStillDoes() {
+        for (String side : new String[]{"forest-copse-den", "forest-fork-den"}) {
+            Rectangle view = new Rectangle(0, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
+            RoomLayout layout = new RoomLayout(map("forest-2"));
+            RoomLayout.Decoy decoy = layout.decoyNamed(side);
+            Level level = h.room("forest-2", layout.rooms.get(decoy.longRoom()).id(), () -> view);
+
+            view.x = decoy.rect().x - VIEW_W / 2; // outside, the wind blows: the control
+            int before = level.wind().gust();
+            for (int f = 0; f < FRAMES; f++) level.update(STEP);
+            assertTrue(level.wind().gust() > before, "the long room of " + side + " has its gusts");
+
+            level.player.position.set(decoy.rect().x + decoy.rect().width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f,
+                decoy.rect().y + decoy.rect().height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+            level.beginLeaving();
+            level.enterNextRoom(new Player(h.assets(), h.game(), 0, 0));
+            assertEquals(side, level.currentRoomName());
+
+            view.x = level.currentRoomBounds().x;
+            int entered = level.wind().gust();
+            for (int f = 0; f < FRAMES; f++) {
+                level.update(STEP);
+                for (int d = 0; d < CrownGlintFx.DEPTHS; d++) assertEquals(0, level.glints().particles(d).count(), side + " frame " + f);
+            }
+            assertEquals(entered, level.wind().gust(), side + ": no gust runs in a cave");
+        }
+    }
+
+    @Test void aCaveDrawsItsRockAndNoForestLayerAndAForestRoomDrawsNoRock() {
+        TiledMapData map = map("forest-2");
+        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        RoomLayout layout = new RoomLayout(map);
+        for (RoomLayout.Room room : layout.rooms) {
+            if (!room.cave()) continue;
+            Rectangle view = new Rectangle(room.bounds().x, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
+            Set<TextureRegion> cave = drawn(renderer, view, true), forest = drawn(renderer, view, false);
+            for (String name : ROCK_LAYERS) {
+                assertTrue(draws(cave, layer(map, name)), room.id() + " draws " + name);
+                assertFalse(draws(forest, layer(map, name)), "a room that is no cave skips " + name);
+            }
+            for (String name : FOREST_LAYERS) assertFalse(draws(cave, layer(map, name)), room.id() + " draws no " + name);
+            for (String name : new String[]{"sky", "mid"}) assertTrue(draws(forest, layer(map, name)), "the control draws " + name);
+            assertTrue(draws(cave, layer(map, "floor-decor")), room.id() + " keeps its mushrooms and sticks");
+        }
+    }
+
+    /** Every region one back pass draws. */
+    private Set<TextureRegion> drawn(ParallaxRenderer renderer, Rectangle view, boolean cave) {
+        NoopBatch batch = new NoopBatch();
+        batch.record(DRAW_LOG);
+        renderer.renderBack(batch, view, FLOOR_CAMERA_TOP, null, cave);
+        Set<TextureRegion> regions = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (int i = 0; i < batch.drawnCount(); i++) regions.add(batch.drawnRegion(i));
+        return regions;
+    }
+
+    private static boolean draws(Set<TextureRegion> drawn, SceneryLayer layer) {
+        for (TextureRegion region : layer.cells) if (region != null && drawn.contains(region)) return true;
+        return false;
+    }
+
+    private static SceneryLayer layer(TiledMapData map, String name) {
+        List<SceneryLayer> layers = map.sceneryLayers;
+        for (SceneryLayer l : layers) if (l.name.equals(name)) return l;
+        throw new AssertionError(name);
+    }
+}

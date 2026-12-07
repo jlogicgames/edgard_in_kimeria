@@ -642,6 +642,21 @@ class AllocationBudgetTest {
         assertWithinBudget("forest-1 parallax layers and foreground", PARALLAX_CEILING, bytes);
     }
 
+    /** A cave side room's back pass (#873): the two rock layers and the factor-1 layers over them, under the same ceiling as the forest's. */
+    @Test void caveSideRoomLayers() {
+        Rectangle view = new Rectangle(0, 8, 640, 360);
+        Level level = harness.room("forest-2", "forest-copse", () -> view);
+        com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.map);
+        view.x = level.map.layer("Rooms").stream().filter(o -> "SideRoom".equals(o.type) && "forest-copse-den".equals(o.name)).findFirst().orElseThrow().x;
+        batch.record(1 << 16); // the log is allocated once here, then only written: the probe sees no allocation
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            parallax.update(STEP);
+            parallax.renderBack(batch, view, PARALLAX_TOP_FLOOR, null, true);
+        });
+        assertTrue(batch.drawnCount() > 0, "the scenario must actually draw layers");
+        assertWithinBudget("cave side room layers", PARALLAX_CEILING, bytes);
+    }
+
     /**
      * The wind's own cost (#593, D163) in forest-0's wall room (crown, mid and grove spots, the room's real trap columns and protected
      * boxes): {@code Wind.update}, the layer bases, {@code CrownGlintFx.update}, the parallax back pass with the glints drawn between

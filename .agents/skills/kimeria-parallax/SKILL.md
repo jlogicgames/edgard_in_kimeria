@@ -38,7 +38,8 @@ equals its horizontal one. World Y grows downward.
   moss), never black or grey ghosts; mid, grove and far turn bluer, lighter and greyer with depth; the sky, the moon and the
   gameplay objects keep theirs.
 - **Giant leaves (D143):** `edge-giant-*` are the only blurred art (`blur=` on the grid's piece line, baked at export, nothing
-  at run time). They lie only in `foreground-near-<room>`, every forest room has at least one, they stay clear of open pits,
+  at run time). They lie only in `foreground-near-<room>`, every forest room but a cave side room (D209: rock layers from
+  `tools/cave_rooms.py`, no foreground) has at least one, they stay clear of open pits,
   and they hide at most 35 % of a sharp piece over the room's cameras (50 % at the first or last camera).
 - **The middle of a long room (D153):** a room 736 px wide or wider has no stretch of foreground over 320 px without a hanging
   piece, nor over 480 px without a tall rising one, and every view keeps 96 px of open sky between hanging pieces: occasional

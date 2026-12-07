@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.tiled.ForegroundGroup;
 import com.jlogicsoftware.kimeria.tiled.SceneryLayer;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
+import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 /**
  * Draws a map's scenery layers behind the play layer and its room's foreground in front of the world (docs/ART_DIRECTION.md,
@@ -40,10 +41,30 @@ public final class ParallaxRenderer {
     private final TiledMapData map;
     /** Accumulated drift in px per scenery layer, kept below the layer's wrap length. */
     private final float[] drift;
+    /** Which scenery layers are a cave's rock (property {@code cave}, #873), and the first of them: a cave room draws from there on. */
+    private final boolean[] rock;
+    private final int caveStart;
 
     public ParallaxRenderer(TiledMapData map) {
         this.map = map;
         drift = new float[map.sceneryLayers.size()];
+        rock = new boolean[drift.length];
+        int first = -1;
+        for (int i = drift.length - 1; i >= 0; i--) {
+            rock[i] = Boolean.parseBoolean(map.sceneryLayers.get(i).properties.get(RoomLayout.CAVE));
+            if (rock[i]) first = i;
+        }
+        if (first < 0) refuseACaveWithoutRock(map);
+        caveStart = Math.max(first, 0);
+    }
+
+    /** A cave room in a map with no rock layer would draw the whole forest behind it (#873): the load fails instead. */
+    private static void refuseACaveWithoutRock(TiledMapData map) {
+        for (TiledObject marker : map.layer("Rooms")) {
+            if (Boolean.parseBoolean(marker.properties.get(RoomLayout.CAVE))) {
+                throw new IllegalArgumentException("The cave room " + marker.name + " has no rock layer to draw: run tools/parallax_game.py");
+            }
+        }
     }
 
     public boolean isEmpty() { return map.sceneryLayers.isEmpty() && map.foregroundGroups.isEmpty(); }
@@ -110,9 +131,16 @@ public final class ParallaxRenderer {
     public void renderBack(Batch batch, Rectangle view, float originY) { renderBack(batch, view, originY, null); }
 
     /** As {@link #renderBack(Batch, Rectangle, float)}, with {@code overlay} (may be null) drawn after every layer, so a later layer covers it. */
-    public void renderBack(Batch batch, Rectangle view, float originY, LayerOverlay overlay) {
+    public void renderBack(Batch batch, Rectangle view, float originY, LayerOverlay overlay) { renderBack(batch, view, originY, overlay, false); }
+
+    /**
+     * As {@link #renderBack(Batch, Rectangle, float, LayerOverlay)} for a room that is a cave or not (#873). A cave starts at the
+     * map's first rock layer, so no sky or forest layer is drawn; any other room skips the rock layers.
+     */
+    public void renderBack(Batch batch, Rectangle view, float originY, LayerOverlay overlay, boolean cave) {
         float packed = batch.getPackedColor();
-        for (int i = 0; i < drift.length; i++) {
+        for (int i = cave ? caveStart : 0; i < drift.length; i++) {
+            if (!cave && rock[i]) continue;
             SceneryLayer layer = map.sceneryLayers.get(i);
             float baseX = layerBaseX(layer, view.x);
             float baseY = layerBaseY(layer, view.y, originY);
