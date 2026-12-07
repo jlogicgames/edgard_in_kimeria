@@ -7368,3 +7368,34 @@ points above are met where the text does not say, and what was added:
   with no failure; the sword read 2.0, the fork den 0.3 and the copse den 0.1 B/frame in every one of them. 60 more runs on
   Temurin 25.0.3 passed (sword 1.6 or 2.0, the dens the same). A deliberate 24 B allocation fails each test 10 of 10: in `Player.update` on swing frames (13 to 14 B/frame),
   in each bat of the fork den (48.3) and on half of the bat updates of the copse den (24.1).
+
+## D211. Flying monsters are measured over their whole route (2026-12-07, amends D176)
+
+- **Status:** accepted by the author on 2026-12-07, from a magnified before and after picture of the pale pixels.
+- **Context:** `check_contrast.py` measured a bat's active outline only where it starts, a flying beetle every 16 px of its
+  route and dive ends facing right only, the boss's summoned beetles every 16 px and a mosquito swarm every 8 px. A flyer could
+  pass at those places and read under the 0.28 floor (D76) elsewhere in its flight.
+- **Decision:** measured now: a bat and a swarm at every pixel of their line; a placed flying beetle at every pixel of its route
+  (its climbs included) and of its dive ends; the summoned beetles at every pixel where they hang, over the floor and over each
+  lift at rest and raised, and at the three places they come out of; the beetles facing both ways; each place at the gate's
+  steady cameras (every 4 px) that show it. The floor stays 0.28 and nothing that is measured is exempt.
+- **Not measured:** the beetles' dive lines, the summons' dives and their paths between those places, their moves with a lift,
+  the wind-up shake and a scattered swarm. A model made in the review of PR 894 reads under the floor on some of them, as low
+  as 0.269 in `forest-roost`, 0.273 in `forest-fork`, 0.279 in `forest-copse` and 0.276 for the boss's summons ([#893](https://github.com/jlogicgames/edgard_in_kimeria/issues/893)).
+- **Parallax gate:** rule B (D108) keeps the foreground off the same places as before (`placements`: the beetles' and summons'
+  places every 16 px, a swarm's every 8 px).
+- **What failed (lowest outline):** bats in `forest-1-route` 0.280, `forest-entry` 0.229, the copse den 0.268 and 0.257 and the
+  fork den 0.270 and 0.271; flying beetles summoned by the boss 0.267, in `forest-roost` 0.269 and in `forest-copse` 0.276.
+  The swarms passed.
+- **Fix, art only:** pale pixels typed in the grids (D176's glints below). The bat's two claws in the four flap frames take the
+  fangs' bone; 23 pixels of the contour of the flying beetle's `fly1`, `fly2`, `tip`, `brace` and `dive` take its wing membrane
+  `bc98a8`: 19 along the underside and 4 on the left edge of the raised cover or the head. After it the lowest measured bat reads
+  0.296, flying beetle 0.282 and swarm 0.342.
+- **Rejected:** moving the routes. No place within 96 px passes for the `forest-entry` bat or the copse den's two, and a moved
+  route in a den would change its escape figures. No map, route, timing or test band changed.
+- **What is lost:** the bat and the flying beetle carry a few pale pixels below and, on the beetle, to the left, against D92's
+  light from above. The flying beetle clears the floor by 0.002 at its lowest measured place: a darker or busier background
+  behind a route fails the gate.
+- **Verification:** `validateContrast`, the tool tests and `:core:check`; the author's approval is from the tool render.
+- **Tests:** `FlightTest` in `tools/test_check_contrast.py`, `FlyerAreaTest` in `tools/test_parallax_game.py`.
+- **Tracked in:** [#893](https://github.com/jlogicgames/edgard_in_kimeria/issues/893).

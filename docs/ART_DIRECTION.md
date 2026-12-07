@@ -748,12 +748,12 @@ its own dressing).
 | D167: passages at least 48 px | No walkable passage narrows | **Not exempt**: the ceiling leaves 256 px over the floor and 80 px over the high ledge | `check_tiled_links.py` (`check_passages`) |
 
 **Contrast as built** (`tools/check_contrast.py`, `validateContrast`, 2026-12-07, with the redrawn wall, the stone floor and the
-falling stones; no limit changed). Lowest outline per den and sprite, active limit 0.28. Copse den: bat 0.289, beetle 0.357,
-falling-stone lip 0.531, fireball charge 0.541, flying beetle 0.289, platform 0.516, spider 0.343, stone 0.644, thorn root 0.597.
-Fork den: bat 0.286, beetle 0.366, falling-stone lip 0.486, mushroom 0.427, flying beetle 0.316, platform 0.480, spider 0.327,
-stone 0.644, thorn root 0.597. Floor decor in the dens: outline at most 0.188 (limit 0.20), body 0.118 to 0.164 (limit 0.08 to
-0.20). **The margins are thin** for the bats (0.006 to 0.009 over) and the copse den's flying beetle (0.009). A change to the
-wall's values or to where a stone or a far silhouette lies is measured.
+falling stones; no limit changed). Lowest outline per den and sprite, active limit 0.28; the bats and flying beetles over their
+routes and dive ends, with the pale pixels of [D211](DECISIONS.md#d211-flying-monsters-are-measured-over-their-whole-route-2026-12-07-amends-d176).
+Copse den: bat 0.317, beetle 0.357, falling-stone lip 0.531, fireball charge 0.541, flying beetle 0.302, platform 0.516, spider
+0.343, stone 0.644, thorn root 0.597. Fork den: bat 0.329, beetle 0.366, falling-stone lip 0.486, mushroom 0.427, flying beetle
+0.327, platform 0.480, spider 0.327, stone 0.644, thorn root 0.597. Floor decor in the dens: outline at most 0.188 (limit 0.20),
+body 0.118 to 0.164 (limit 0.08 to 0.20). A change to the wall's values or to where a stone or a far silhouette lies is measured.
 
 **How it is built.**
 - Art: `art/parallax/forest/cave.grid` (the back wall, the roof and side masses, horns and mounds) and fourteen pieces in
@@ -1858,8 +1858,7 @@ the ground beetle (`effects.BeetleFx`).
   oval halo (rx 40, ry 24).
 - **Body (D101):** on its back, belly up, legs in the air, one wing spread flat along the floor (`monster-flying-beetle-body.png`, the live
   palette, D117). Placed in `forest-roost` and measured along its route and dive ends
-  by `check_contrast.py`: live outline 0.319 to 0.827, body outline 0.331 to 0.514 (active floor 0.28; before the room was built,
-  trial placements in all 24 other forest rooms gave a live outline of 0.295 to 0.834).
+  by `check_contrast.py`: live outline 0.283 to 0.834 ([D211](DECISIONS.md#d211-flying-monsters-are-measured-over-their-whole-route-2026-12-07-amends-d176)), body outline 0.331 to 0.514 (active floor 0.28).
 
 **Forest mosquito swarm, built (#645, [D151](DECISIONS.md#d151-the-forest-mosquito-swarm-it-flies-like-the-bat-the-sword-only-scatters-it-and-a-stomp-kills-the-hero-645-240); the card approved by the author
 2026-11-27; redrawn as dots after the author's playtest the same day; the dots accepted by the author in the game 2026-11-28, #645).**
@@ -1973,7 +1972,11 @@ exporters apply it (`tools/moon_rim.py`; `RIM_SHEETS`, `RIM_OBJECTS`, the CLI fo
 painting pixel by pixel; it is idempotent, so a rim softened by hand in the grid where it reads like a sticker survives a
 re-export, and the gate keeps the softening honest. **Monsters and their bodies are lit from above only**
 ([D176](DECISIONS.md#d176-monsters-take-the-moon-rim-on-top-edges-only-2026-12-01-amends-d92-d101-d117), as the hero): only edges with nothing above them take the rim; a glint lower down is typed in the grid, and only
-where the sprite would fall under 0.28 (the bat's lower wing tips, the flying beetle's dive). A trap's ink cue on a lit edge is kept (`RIM_KEEP`, the falling
+where the sprite would fall under 0.28 (the bat's lower wing tips and its claws, a few pixels of the flying beetle's underside
+and left edge). A flying monster is measured at every pixel of its route, and a placed beetle at its dive ends too. The
+beetles' dive lines, the summons' dives, paths and moves with a lift, the wind-up shake and a scattered swarm are not measured;
+a review's model of the dive lines and summons' paths reads 0.269 to 0.279 there ([#893](https://github.com/jlogicgames/edgard_in_kimeria/issues/893),
+[D211](DECISIONS.md#d211-flying-monsters-are-measured-over-their-whole-route-2026-12-07-amends-d176)). A trap's ink cue on a lit edge is kept (`RIM_KEEP`, the falling
 platform's crack). It costs one palette entry (the hero's hair highlight was merged into the hair for it). Glowing sprites
 keep the rim over the floor at their dimmest glow (the honey fungi breathe from 0.80). Which sheets have it, and every
 measured value: D92.

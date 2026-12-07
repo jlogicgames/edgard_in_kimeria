@@ -6,7 +6,10 @@ flat `background` colour (D92: the map property every shipped map must set, the 
 scenery layers (parallax layers and factor-1 decor, `world/ParallaxRenderer`, #236) and its `Background` tile layer, in the game's
 order. A scenery layer moves with the camera (`x - round(factor * camX)`, vertical shift 0 at the steady camera), so a placement is
 measured at every steady camera x (SCENERY_CAMERA_STEP apart) at which it is on screen, inside the camera range of its room, and the
-worst case counts; a clouds layer, which also drifts with time, is sampled at DRIFT_PHASES phases wherever it can show through. A map
+worst case counts; a clouds layer, which also drifts with time, is sampled at DRIFT_PHASES phases wherever it can show through.
+A flyer (FLIGHT_TYPES: the bat, the flying beetle and the boss's summoned ones, the mosquito swarm) is measured the same way at every
+pixel of its route, a placed beetle at its dive ends too (flight_routes), and a failure names the route's worst spot. The
+dive lines, the summons' dives and paths, the wind-up shake and a scattered swarm are not measured (D211). A map
 with no scenery layers (none ships since #236 converted forest-0 and forest-2) is measured over the flat colour and its `Background`
 layer alone. Metrics (OKLab):
 
@@ -315,6 +318,7 @@ SPRITES = {
 }
 DECOR_MIRROR = '-mirror'  # the key suffix of a Decor drawn mirrored
 MIRRORED = {f'{key}-right': key for key in ('Deadfall', 'Deadfall:log', 'Deadfall:vine', 'Bramble')}
+MIRRORED['FlyingBeetle-left'] = 'FlyingBeetle'  # drawn mirrored about its body's middle when it faces left (FlyingBeetle.draw)
 MIRRORED.update({'Spider:wall-left': 'Spider:wall', 'Spider:wall-left-down': 'Spider:wall'})
 # A Decor with `mirror=true` is drawn flipped (Decor.render), so it is measured flipped: `Decor:<kind>-mirror` (#635).
 MIRRORED.update({f'{key}{DECOR_MIRROR}': key for key in SPRITES if key.startswith('Decor:')})
@@ -566,7 +570,8 @@ HERO_BODY_WIDTH = 14  # its body box
 PORTAL_WIDTH = 24  # Level.VICTORY_PORTAL_WIDTH
 PORTAL_MARGIN = 16  # Level.VICTORY_PORTAL_MARGIN
 FLYING_FRAME = (40, 32)
-FLYING_STEP = 16        # px between measured positions
+FLIGHT_STEP = 1         # px between the measured positions of a flyer: every pixel of its route
+FLYING_STEP = 16        # px between the places along a beetle's flight that the parallax gate protects (`placements`)
 
 
 def flying_route(boxes, x, y, props):
@@ -585,28 +590,28 @@ def flying_route(boxes, x, y, props):
     return bottom
 
 
-def flying_beetle_parts(root, x, y, props):
-    """(key, left, top, w, h) every FLYING_STEP along the flight route, and at every dive end that has a floor under it."""
+def flying_beetle_parts(root, x, y, props, step=FLIGHT_STEP):
+    """(key, left, top, w, h) every `step` px of the flight route, and of the dive ends that have a floor under them."""
     fw, fh = FLYING_FRAME
     low, high = x - float(props.get('offNeg', 0)) * TILE, x + float(props.get('offPos', 0)) * TILE
     boxes = landings(root)
     route = flying_route(boxes, x, y, props)
     line = y + java_number(FLYING_JAVA, 'BODY_Y') + java_number(FLYING_JAVA, 'BODY_HEIGHT')
-    for left in _steps_every(low, high, FLYING_STEP):
+    for left in _steps_every(low, high, step):
         yield 'FlyingBeetle', left, y + route(left) - line, fw, fh
     reach = java_number(FLYING_JAVA, 'COMMIT_REACH')
     middle = java_number(FLYING_JAVA, 'BODY_X') + java_number(FLYING_JAVA, 'BODY_WIDTH') / 2
     deepest = line + java_number(FLYING_JAVA, 'MAX_HEIGHT')   # a dive goes this far under the level line, from any height
-    for left in _steps_every(low - reach, high + reach, FLYING_STEP):
+    for left in _steps_every(low - reach, high + reach, step):
         floor = drop(boxes, left + middle, left + middle + 1, route(min(max(left, low), high)))
         if floor is not None and floor <= deepest:
             yield 'FlyingBeetle', left, floor - fh, fw, fh
 
 
-def summoned_beetle_parts(root, y):
+def summoned_beetle_parts(root, y, step=FLIGHT_STEP):
     """(key, left, top, w, h) of the boss's summoned beetles (#713, D175) where they hang: over the arena floor from wall to
-    wall and over each lifted platform, at rest and raised, wherever a hero on it draws them, and at the three places they come
-    out of. As for a placed beetle (its route and its dive ends), the flight between those places is not measured."""
+    wall and over each lifted platform, at rest and raised, wherever a hero on it draws them (every `step` px), and at the three
+    places they come out of. Their dives and the flight between those places are not measured."""
     fw, fh = FLYING_FRAME
     floor = y + BOSS_FEET_BELOW_MARKER
     boss = next(o for o in root.iter('object') if o.get('type') == 'Boss')
@@ -623,7 +628,7 @@ def summoned_beetle_parts(root, y):
     for x, rest, width in lifts:
         spans.extend((surface, x - beside - middle, x + width + beside - middle) for surface in (rest, rest - rise))
     for surface, low, high in spans:
-        for left in _steps_every(max(low, room_x), min(high, room_x + room_w - fw), FLYING_STEP):
+        for left in _steps_every(max(low, room_x), min(high, room_x + room_w - fw), step):
             yield 'FlyingBeetle', left, surface - height - bottom, fw, fh
     ceiling = max(float(c.get('y')) + float(c.get('height')) for c in root.find("objectgroup[@name='Collisions']")
                   if room_x <= float(c.get('x')) < room_x + room_w
@@ -640,8 +645,8 @@ def summoned_beetle_parts(root, y):
 
 # The mosquito swarm (#645, D151), as MosquitoSwarm draws it gathered: its mosquitoes at their home places, along its line.
 SWARM_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/MosquitoSwarm.java'
-SWARM_STEP = 8  # px between measured positions along the line
 SWARM_MIRRORED_EVERY = 2  # MosquitoSwarm.render draws every second mosquito mirrored
+SWARM_STEP = 8  # px between the places along the line that the parallax gate protects (`placements`)
 
 
 SWARM_CLOCKS = (0.0, 3.7)  # seconds of the swarm's own clock sampled: two shapes of the cloud
@@ -707,14 +712,14 @@ def swarm_frames():
     return result
 
 
-def swarm_parts(x, y, props):
-    """(key, left, top, w, h) every SWARM_STEP along the swarm's line, both ends included."""
+def swarm_parts(x, y, props, step=FLIGHT_STEP):
+    """(key, left, top, w, h) every `step` px of the swarm's line, both ends included."""
     _, _, (_, _, w, h), _, _, _ = SPRITES['MosquitoSwarm']
     vertical = props.get('isVertical') == 'true'
     at = y if vertical else x
     low, high = at - float(props.get('offNeg', 0)) * TILE, at + float(props.get('offPos', 0)) * TILE
-    for step in _steps_every(low, high, SWARM_STEP):
-        yield ('MosquitoSwarm', x, step, w, h) if vertical else ('MosquitoSwarm', step, y, w, h)
+    for place in _steps_every(low, high, step):
+        yield ('MosquitoSwarm', x, place, w, h) if vertical else ('MosquitoSwarm', place, y, w, h)
 
 
 def _steps_every(lo, hi, step):
@@ -1130,8 +1135,10 @@ def map_roots():
     return {name: ET.parse(ROOT / f'assets/tiles/{name}.tmx').getroot() for name in MAPS}
 
 
-def placements(errors, roots=None):
-    """Yields (map, key, x, y, w, h) for every sprite; records unclassified types in `errors`."""
+def placements(errors, roots=None, flyers=True):
+    """Yields (map, key, x, y, w, h) for every sprite; records unclassified types in `errors`. A flyer comes at places sampled
+    over its route and dive ends: the areas the parallax gate keeps the foreground off (parallax_mock, rule B). With `flyers`
+    false it is left out, for `run`, which measures it at every pixel instead (`flight_routes`)."""
     for name, root in (roots or map_roots()).items():
         for group in root.findall('objectgroup'):
             if group.get('name') not in SPRITE_GROUPS:
@@ -1139,21 +1146,24 @@ def placements(errors, roots=None):
             offset_y = float(group.get('offsety', '0'))
             for obj in group.findall('object'):
                 props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+                if group.get('name') == 'SpawnPoints' and obj.get('type') in FLIGHT_TYPES and not flyers:
+                    continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'FlyingBeetle':
-                    for part in flying_beetle_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y, props):
+                    for part in flying_beetle_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y, props, FLYING_STEP):
                         yield (name, *part)
                     continue
-                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Boss':
-                    for part in summoned_beetle_parts(root, float(obj.get('y')) + offset_y):
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Boss' and flyers:  # no continue: he is a sprite too
+                    for part in summoned_beetle_parts(root, float(obj.get('y')) + offset_y, FLYING_STEP):
                         yield (name, *part)
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'MosquitoSwarm':
+                    yield from ((name, *part) for part in swarm_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, props,
+                                                                      SWARM_STEP))
+                    continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Wolf':
                     polyline = obj.find('polyline')
                     for part in wolf_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, props,
                                            None if polyline is None else polyline.get('points', '')):
                         yield (name, *part)
-                    continue
-                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'MosquitoSwarm':
-                    yield from ((name, *part) for part in swarm_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, props))
                     continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') in ('EmberFissure', 'LanceRoot'):
                     yield from ((name, *part) for part in fissure_parts(root, obj, float(obj.get('x')), float(obj.get('y')) + offset_y, obj.get('type')))
@@ -1193,6 +1203,161 @@ def placements(errors, roots=None):
                 if kind == 'Bramble':  # measure the clump where the game draws it, at the root end of the box
                     x, w = (x + w - BRAMBLE_CLUMP if key in MIRRORED else x), BRAMBLE_CLUMP
                 yield (name, key, x, float(obj.get('y')) + offset_y, w, float(obj.get('height', TILE)))
+
+
+FLIGHT_TYPES = ('Bat', 'FlyingBeetle', 'MosquitoSwarm')  # placed monsters that move through the air; the Boss summons beetles too
+# A flight result row is a result row (map, x, outline, body, camera) plus the y it was measured at and the object id of its route.
+ROW_Y = 5
+ROW_ROUTE = 6
+Flight = namedtuple('Flight', 'x y outline body camera')  # one measured position of a flyer
+FLIGHT_BAND = 32  # px: positions whose tops share a band are measured over one composited strip
+
+
+def bat_parts(x, y, props):
+    """(key, left, top, w, h) at every pixel of the bat's line, across or up and down (Bat.updateEnemy), both ends included."""
+    _, _, (_, _, w, h), _, _, _ = SPRITES['Bat']
+    vertical = props.get('isVertical') == 'true'
+    at_start = y if vertical else x
+    low, high = at_start - float(props.get('offNeg', 0)) * TILE, at_start + float(props.get('offPos', 0)) * TILE
+    for step in _steps_every(low, high, FLIGHT_STEP):
+        yield ('Bat', x, step, w, h) if vertical else ('Bat', step, y, w, h)
+
+
+def both_ways(parts):
+    """The flying beetle's parts facing right, as given, and facing left: mirrored about the middle of its body."""
+    middle = java_number(FLYING_JAVA, 'BODY_X') + java_number(FLYING_JAVA, 'BODY_WIDTH') / 2
+    for key, left, top, w, h in parts:
+        yield key, left, top, w, h
+        yield 'FlyingBeetle-left', left + 2 * middle - w, top, w, h
+
+
+def flight_routes(roots):
+    """(map, object id, [(key, left, top, w, h)]) of every flyer of the shipped maps: all the places it is drawn along its route."""
+    for name, root in roots.items():
+        for group in root.findall('objectgroup'):
+            if group.get('name') != 'SpawnPoints':
+                continue
+            offset_y = float(group.get('offsety', '0'))
+            for obj in group.findall('object'):
+                kind = obj.get('type')
+                if kind not in FLIGHT_TYPES and kind != 'Boss':
+                    continue
+                props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+                x, y = float(obj.get('x')), float(obj.get('y')) + offset_y
+                if kind == 'Bat':
+                    parts = bat_parts(x, y, props)
+                elif kind == 'MosquitoSwarm':
+                    parts = swarm_parts(x, y, props)
+                elif kind == 'FlyingBeetle':
+                    parts = both_ways(flying_beetle_parts(root, x, y, props))
+                else:
+                    parts = both_ways(summoned_beetle_parts(root, y))
+                yield name, obj.get('id'), list(parts)
+
+
+def lightness_and_colour(image):
+    """The (height, width, 3) OKLab array of an image, by the same scalar `oklab` the rest of the gate uses."""
+    codes = colour_codes(colour_array(image, BACKGROUND_MODES))
+    distinct, index = np.unique(codes.ravel(), return_inverse=True)
+    return np.array([code_oklab(code) for code in distinct.tolist()], dtype=np.float64)[index].reshape(*codes.shape, RGB)
+
+
+class FlightFrame:
+    """One frame as arrays: its opaque pixels with their OKLab colour, and its edge pairs (pixel, transparent neighbour)."""
+
+    def __init__(self, frame):
+        pixels = colour_array(frame, SPRITE_MODES)
+        solid = np.pad(pixels[..., ALPHA] >= ALPHA_MIN, MARGIN)
+        rows, columns = np.nonzero(solid)
+        codes = colour_codes(pixels)[rows - MARGIN, columns - MARGIN]
+        self.width, self.height = frame.size
+        self.lab = np.array([code_oklab(code) for code in codes.tolist()], dtype=np.float64).reshape(len(codes), RGB)
+        self.rows, self.columns = rows - MARGIN, columns - MARGIN
+        near_rows, near_columns = rows[:, None] + NEIGHBOUR_ROWS, columns[:, None] + NEIGHBOUR_COLUMNS
+        pixel, side = np.nonzero(~solid[near_rows, near_columns])
+        self.pixel = pixel  # the index of each pair's own pixel
+        self.near_rows, self.near_columns = near_rows[pixel, side] - MARGIN, near_columns[pixel, side] - MARGIN
+
+    def measure(self, ground, lefts, tops):
+        """(outline, body) arrays of this frame drawn at every (lefts[i], tops[i]) of `ground`, an OKLab array that is NaN where
+        the map has no pixel: such a pixel is left out, as `measure` leaves it out."""
+        under = ground[tops[:, None] + self.rows, lefts[:, None] + self.columns]  # (position, pixel, lab)
+        distance = np.sqrt(np.square(self.lab - under).sum(axis=-1))
+        near = ground[tops[:, None] + self.near_rows, lefts[:, None] + self.near_columns, 0]
+        step = np.abs(self.lab[self.pixel, 0] - near)
+        step[np.isnan(under[:, self.pixel, 0])] = np.nan
+        with np.errstate(invalid='ignore'):
+            return (np.nansum(step, axis=1) / np.isfinite(step).sum(axis=1),
+                    np.nansum(distance, axis=1) / np.isfinite(distance).sum(axis=1))
+
+
+def flight_window(scene, cam, spots):
+    """[(origin x, origin y, OKLab array)] of the strip behind `spots` (left, top, w, h) at steady camera `cam`, one per drift
+    phase; NaN where the strip leaves the map."""
+    lefts, tops, rights, bottoms = zip(*((x, y, x + w, y + h) for x, y, w, h in spots))
+    box = (min(lefts) - MARGIN, min(tops) - MARGIN, max(rights) + MARGIN, max(bottoms) + MARGIN)
+    left, top, right, bottom = box
+    inside = scene.clamp(box)
+    in_left, in_top, in_right, in_bottom = inside
+    for image in scene.backgrounds(inside, cam):
+        ground = np.full((bottom - top, right - left, RGB), np.nan)
+        ground[in_top - top:in_bottom - top, in_left - left:in_right - left] = lightness_and_colour(image)
+        yield left, top, ground
+
+
+def flight_pictures(key):
+    """[(FlightFrame, px it is drawn below its place)] of a flyer's frames. FlyingBeetle.drawnDrop lowers the clap of its notice,
+    and the first wingbeat frame while it flies (it holds that frame in place when it notices)."""
+    pictures = [FlightFrame(frame) for frame in frames(key)]
+    drawn = [(picture, 0) for picture in pictures]
+    if MIRRORED.get(key, key) == 'FlyingBeetle':
+        clap, flap = (int(java_number(FLYING_JAVA, name)) for name in ('CLAP', 'FLY1'))
+        drawn[clap] = (pictures[clap], int(java_number(FLYING_JAVA, 'CLAP_DROP')))
+        drawn.append((pictures[flap], int(java_number(FLYING_JAVA, 'BOB_PX'))))
+    return drawn
+
+
+def measure_flight(scene, parts):
+    """{key: [Flight]} for one flyer's route: every frame at every position over every steady camera at which that position is on
+    screen and every drift phase, as measure_placement does for a thing that stands still. Only the rows that can decide anything
+    are returned: the lowest and the highest outline and the highest body."""
+    result = {}
+    for key in dict.fromkeys(part[0] for part in parts):
+        pictures = flight_pictures(key)
+        width, height = pictures[0][0].width, pictures[0][0].height
+        deepest = max(drop for _, drop in pictures)
+        spots = list(dict.fromkeys((int(x), int(y), width, height + deepest) for k, x, y, _, _ in parts if k == key))
+        groups = {}  # (camera, height band) -> the positions on screen there
+        for spot in spots:
+            x, y, w, _ = spot
+            for cam in scene.cameras(x, y, w, SCENERY_CAMERA_STEP):
+                groups.setdefault((cam, y // FLIGHT_BAND), []).append(spot)
+        low, high, solid = None, None, None
+        seen = set()
+        for (cam, _), here in groups.items():
+            lefts, tops, _, _ = (np.array(values) for values in zip(*here))
+            for origin_x, origin_y, ground in flight_window(scene, cam, here):
+                signature = (tuple(here), ground.tobytes())
+                if signature in seen:
+                    continue
+                seen.add(signature)
+                for picture, drop in pictures:
+                    outline, body = picture.measure(ground, lefts - origin_x, tops - origin_y + drop)
+                    valid = np.nonzero(np.isfinite(outline))[0]
+                    if not valid.size:
+                        continue
+                    row = lambda i: Flight(here[i][0], here[i][1] + drop, outline[i].item(), body[i].item(), cam)
+                    least, most, full = (valid[np.argmin(outline[valid])], valid[np.argmax(outline[valid])],
+                                         valid[np.argmax(body[valid])])
+                    if low is None or outline[least] < low.outline:
+                        low = row(least)
+                    if high is None or outline[most] > high.outline:
+                        high = row(most)
+                    if solid is None or body[full] > solid.body:
+                        solid = row(full)
+        if low is not None:
+            result[key] = [low, high, solid]
+    return result
 
 
 def floor_camera_top(root, x, y):
@@ -1242,17 +1407,23 @@ def check_trunk_soil(ground=None):
 def at(row):
     """Where a result row was measured: map, x, and the steady camera x when scenery moved behind it."""
     camera = row[ROW_CAMERA] if len(row) > ROW_CAMERA and row[ROW_CAMERA] is not None else None
-    return f'{row[0]} x {row[1]:.0f}' + (f' camera {camera}' if camera is not None else '')
+    y = f' y {row[ROW_Y]:.0f}' if len(row) > ROW_Y else ''
+    route = f' (the route of object {row[ROW_ROUTE]})' if len(row) > ROW_ROUTE else ''
+    return f'{row[0]} x {row[1]:.0f}' + y + (f' camera {camera}' if camera is not None else '') + route
 
 
 def check_sprite(key, results):
     """Errors for one sprite key from its measured (map, x, outline, body) results."""
     tier = SPRITES[key][0]
-    worst_low = min(results, key=lambda r: r[2])
     worst_high = max(results, key=lambda r: r[2])
     errors = []
-    if tier == 'active' and worst_low[2] < ACTIVE_OUTLINE_MIN:
-        errors.append(f'{key} (active): outline {worst_low[ROW_OUTLINE]:.3f} < {ACTIVE_OUTLINE_MIN} at {at(worst_low)}')
+    if tier == 'active':
+        worst = {}  # every failing flyer route is named, everything else once
+        for row in results:
+            route = (row[0], row[ROW_ROUTE]) if len(row) > ROW_ROUTE else None
+            if row[ROW_OUTLINE] < ACTIVE_OUTLINE_MIN and (route not in worst or row[ROW_OUTLINE] < worst[route][ROW_OUTLINE]):
+                worst[route] = row
+        errors.extend(f'{key} (active): outline {row[ROW_OUTLINE]:.3f} < {ACTIVE_OUTLINE_MIN} at {at(row)}' for row in worst.values())
     if tier == 'decor':
         if worst_high[2] > DECOR_OUTLINE_MAX:
             errors.append(f'{key} (decor): outline {worst_high[ROW_OUTLINE]:.3f} > {DECOR_OUTLINE_MAX} at {at(worst_high)}')
@@ -1905,9 +2076,12 @@ def run():
     scenes = {name: Scene(name, root) for name, root in roots.items()}
     results = {}
     halos = {level: glow_layer(java_look('PICKUP'), GLOW_RADIUS, GLOW_RADIUS, level) for level in GLOW_LEVELS}
-    for name, key, x, y, w, h in placements(errors, roots):
+    for name, key, x, y, w, h in placements(errors, roots, flyers=False):
         for outline, body, cam in measure_placement(scenes[name], roots[name], key, x, y, w, h, halos):
             results.setdefault(key, []).append((name, x, outline, body, cam))
+    for name, route, parts in flight_routes(roots):
+        for key, rows in measure_flight(scenes[name], parts).items():
+            results.setdefault(key, []).extend((name, x, outline, body, cam, y, route) for x, y, outline, body, cam in rows)
     measured = set()
     for key, name, x, outline, body, cam, index in body_sweep(roots, scenes):
         results.setdefault(key, []).append((name, x, outline, body, cam))

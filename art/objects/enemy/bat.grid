@@ -7,6 +7,7 @@
 # Danger family, its own red: a sooty body f with ff6b57 eyes and pale fangs, dark wine membranes d/m (the red mob's shade,
 # off the beetle's 86101f) crossed by scarlet finger bones f80440. The moon rim (D92) lights the top edges
 # of the ink contour on export (D176); M is the same moonlight typed by hand on the lower wing tips of `mid`, a rare glint below.
+# The two claws of the four flap frames are the fangs' bone t (D211): the level wings read under the floor along a flight.
 size 16 16
 color k 0b0814
 color f 2a1418
@@ -31,7 +32,7 @@ kdmRkkFk
 ....kktf
 .....kff
 ......kf
-......k.
+......t.
 ........
 ........
 ........
@@ -48,7 +49,7 @@ kdmmRkef
 .M.kdktf
 ....kkff
 ......kf
-......k.
+......t.
 ........
 ........
 ........
@@ -65,7 +66,7 @@ kmRmmkfF
 kRmdmktf
 k.kdkkff
 ...k..kf
-......k.
+......t.
 ........
 ........
 ........
@@ -82,7 +83,7 @@ frame down mirror
 .kRmdktf
 kRmdkkff
 kmdk..kf
-kdk...k.
+kdk...t.
 kk......
 ........
 ........
