@@ -133,6 +133,9 @@ STAND_IN_SIZE = 14  # a pale square in a 16 px frame stands in for the bat: loud
 UNDER_FLOOR = 0.01  # an outline this far under the active floor
 TWO_ROUTES = 2
 FLYING_MIRROR_SHIFT = 2  # FlyingBeetle mirrored about its body's middle (x 21 in a 40 px frame) starts this far right
+BETWEEN_STEPS_X = 24  # a pale patch one frame wide, halfway between two places a 16 px step would measure
+BAT_FRAME_WIDE = 16
+DROP_PX = 3
 BODY_FLOOR = 320  # the synthetic map's ground line, and the ledge above it no monster reaches
 BODY_LEDGE = 224
 BEETLE_X = 320
@@ -812,10 +815,87 @@ class FlightTest(unittest.TestCase):
         root = ET.fromstring(f'<map><objectgroup name="SpawnPoints"><object id="7" type="Bat" x="{FLIGHT_AT}" y="{FLIGHT_AT}">'
                              f'<properties><property name="offPos" value="{FLIGHT_OFF_POS}"/></properties></object></objectgroup></map>')
         errors = []
-        self.assertEqual(list(gate.placements(errors, {'forest-9': root})), [])
+        self.assertEqual(list(gate.placements(errors, {'forest-9': root}, flyers=False)), [])
+        self.assertEqual([key for _, key, *_ in gate.placements(errors, {'forest-9': root})], ['Bat'], 'the parallax gate sees it')
         self.assertEqual(errors, [])
         (name, route, parts), = gate.flight_routes({'forest-9': root})
         self.assertEqual((name, route, len(parts)), ('forest-9', '7', FLIGHT_OFF_POS * gate.TILE + 1))
+
+    def flyer_map(self, kind):
+        """(map root, frame y) of one flyer of `kind` over a wide floor, with FLYING_OFF tiles of range either side."""
+        fw, fh = gate.FLYING_FRAME
+        y = BODY_FLOOR - FLYING_HEIGHT - gate.java_number(gate.FLYING_JAVA, 'BODY_Y') - gate.java_number(gate.FLYING_JAVA, 'BODY_HEIGHT')
+        root = ET.fromstring(f'<map><objectgroup name="Collisions"><object x="0" y="{BODY_FLOOR}" width="{WIDE_FLOOR}" height="48"/>'
+                             f'</objectgroup><objectgroup name="SpawnPoints"><object id="7" type="{kind}" x="{FLYING_X}" y="{y}" '
+                             f'width="{fw}" height="{fh}"><properties><property name="offNeg" value="{FLYING_OFF}"/>'
+                             f'<property name="offPos" value="{FLYING_OFF}"/></properties></object></objectgroup></map>')
+        return root, y
+
+    def test_a_beetle_and_a_swarm_are_measured_at_every_pixel_of_their_routes(self):
+        low, high = FLYING_X - FLYING_OFF * gate.TILE, FLYING_X + FLYING_OFF * gate.TILE
+        reach = int(gate.java_number(gate.FLYING_JAVA, 'COMMIT_REACH'))
+        root, y = self.flyer_map('FlyingBeetle')
+        (_, _, parts), = gate.flight_routes({'forest-9': root})
+        for facing, shift in (('FlyingBeetle', 0), ('FlyingBeetle-left', FLYING_MIRROR_SHIFT)):
+            along = {left - shift for key, left, top, _, _ in parts if key == facing and top == y}
+            self.assertEqual(along, set(range(low, high + 1)), facing)
+            dives = {left - shift for key, left, top, _, _ in parts if key == facing and top == BODY_FLOOR - gate.FLYING_FRAME[1]}
+            self.assertEqual(dives, set(range(low - reach, high + reach + 1)), facing)
+        root, _ = self.flyer_map('MosquitoSwarm')
+        (_, _, parts), = gate.flight_routes({'forest-9': root})
+        self.assertEqual([left for _, left, _, _, _ in parts], list(range(low, high + 1)))
+
+    def test_the_boss_summons_are_measured_at_every_pixel_where_they_hang_facing_either_way(self):
+        root = gate.map_roots()['forest-2']
+        boss = next(o for o in root.iter('object') if o.get('type') == 'Boss')
+        group = next(g for g in root.findall('objectgroup') if boss in g.findall('object'))
+        floor = float(boss.get('y')) + float(group.get('offsety', '0')) + gate.BOSS_FEET_BELOW_MARKER
+        top = floor - sum(gate.java_number(gate.FLYING_JAVA, name) for name in ('SUMMON_HEIGHT', 'BODY_Y', 'BODY_HEIGHT'))
+        room_x, _, room_w, _ = gate.room_of(root, float(boss.get('x')), float(boss.get('y')))
+        wall_to_wall = set(range(int(room_x), int(room_x + room_w - gate.FLYING_FRAME[0]) + 1))
+        parts = next(parts for _, ident, parts in gate.flight_routes({'forest-2': root}) if ident == boss.get('id'))
+        for facing, shift in (('FlyingBeetle', 0), ('FlyingBeetle-left', FLYING_MIRROR_SHIFT)):
+            hanging = {left - shift for key, left, at, _, _ in parts if key == facing and at == top}
+            self.assertLessEqual(wall_to_wall, hanging, facing)
+        beetles = lambda **kwargs: [p for p in gate.placements([], {'forest-2': root}, **kwargs) if p[1] == 'FlyingBeetle']
+        summoned = [(left, at) for _, left, at, _, _ in
+                    gate.summoned_beetle_parts(root, floor - gate.BOSS_FEET_BELOW_MARKER, gate.FLYING_STEP)]
+        self.assertLessEqual(set(summoned), {(left, at) for _, _, left, at, _, _ in beetles()}, 'the parallax gate sees them')
+        self.assertEqual(beetles(flyers=False), [])
+
+    def test_the_clap_and_the_flying_first_frame_are_measured_where_they_are_drawn(self):
+        clap, flap, clap_drop, bob = (int(gate.java_number(gate.FLYING_JAVA, name))
+                                      for name in ('CLAP', 'FLY1', 'CLAP_DROP', 'BOB_PX'))
+        for key in ('FlyingBeetle', 'FlyingBeetle-left'):
+            expected = [0] * len(gate.frames(key))
+            expected[clap] = clap_drop
+            pictures = gate.flight_pictures(key)
+            self.assertEqual([drop for _, drop in pictures], expected + [bob], key)
+            self.assertIs(pictures[-1][0], pictures[flap][0], 'the extra picture is the first wingbeat frame, bobbed')
+        self.assertEqual({drop for _, drop in gate.flight_pictures('Bat')}, {0})
+
+    def test_a_dropped_frame_is_measured_against_what_lies_under_the_drop(self):
+        frame = square(WHITE_RIM, size=STAND_IN_SIZE)
+        random = np.random.default_rng(SEED)
+        noise = random.integers(0, gate.CHANNEL_MAX, (FLIGHT_GROUND, FLIGHT_GROUND, gate.ALPHA + 1), dtype=np.uint8, endpoint=True)
+        noise[..., gate.ALPHA] = gate.CHANNEL_MAX
+        ground = Image.fromarray(noise, 'RGBA')
+        with mock.patch.object(gate, 'flight_pictures', return_value=[(gate.FlightFrame(frame), DROP_PX)]):
+            lowest = gate.measure_flight(FlightScene(ground), [('Bat', 0, FLIGHT_AT_SMALL, *frame.size)])['Bat'][0]
+        self.assertEqual(lowest.y, FLIGHT_AT_SMALL + DROP_PX)
+        self.assertAlmostEqual(lowest.outline, gate.measure(frame, ground, 0, FLIGHT_AT_SMALL + DROP_PX)[0])
+
+    def test_a_patch_between_the_places_a_16_px_step_measures_fails(self):
+        ground = Image.new('RGBA', (FLIGHT_WIDTH, FLIGHT_GROUND), NIGHT + (gate.CHANNEL_MAX,))
+        ground.paste(WHITE_RIM, (BETWEEN_STEPS_X, 0, BETWEEN_STEPS_X + BAT_FRAME_WIDE, FLIGHT_GROUND))
+        parts = list(gate.bat_parts(0, FLIGHT_AT_SMALL, self.bat(False, 0, FLIGHT_OFF_POS)))
+        coarse = [part for part in parts if part[1] % gate.FLYING_STEP == 0]
+        with mock.patch.object(gate, 'frames', return_value=[square(WHITE_RIM, size=STAND_IN_SIZE)]):
+            errors = [gate.check_sprite('Bat', [('forest-9', r.x, r.outline, r.body, r.camera, r.y, '7') for r in
+                                                gate.measure_flight(FlightScene(ground), measured)['Bat']])
+                      for measured in (coarse, parts)]
+        self.assertEqual(errors[0], [], 'every 16th px reads')
+        self.assertEqual(len(errors[1]), 1, 'the place between them does not')
 
     def test_a_flying_beetle_is_measured_facing_either_way(self):
         part = ('FlyingBeetle', FLIGHT_AT, FLIGHT_AT, *gate.FLYING_FRAME)

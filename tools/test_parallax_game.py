@@ -290,6 +290,31 @@ class GameCheckTest(unittest.TestCase):
         self.assertEqual(1.0, pm.hero_cover(scene, split, x), 'two layers each hiding half hide the whole figure')
 
 
+class FlyerAreaTest(unittest.TestCase):
+    """Rule B (D108) keeps the foreground off everywhere a flyer goes, not only off the line it is authored on (#893)."""
+
+    def test_a_room_excludes_its_flyers_along_their_routes_and_at_their_dive_ends(self):
+        seen = set()
+        for scene in pm.game_scenes():
+            rects = {tuple(rect) for rect in pm.exclusions(scene)}
+            for group in scene.root.findall("objectgroup[@name='SpawnPoints']"):
+                offset_y = float(group.get('offsety', '0'))
+                for obj in group.findall('object'):
+                    x, y = float(obj.get('x')), float(obj.get('y')) + offset_y
+                    props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+                    if obj.get('type') == 'FlyingBeetle':
+                        parts = pm.contrast.flying_beetle_parts(scene.root, x, y, props, pm.contrast.FLYING_STEP)
+                    elif obj.get('type') == 'MosquitoSwarm':
+                        parts = pm.contrast.swarm_parts(x, y, props, pm.contrast.SWARM_STEP)
+                    else:
+                        continue
+                    for key, left, top, w, h in parts:
+                        if 0 <= left - scene.x < scene.width:
+                            self.assertIn((key, left - scene.x, top, left - scene.x + w, top + h), rects, scene.room)
+                            seen.add(obj.get('type'))
+        self.assertEqual(seen, {'FlyingBeetle', 'MosquitoSwarm'}, 'the shipped rooms have both')
+
+
 class MiddleCheckTest(unittest.TestCase):
     """D153: `check_middle` passes the shipped rooms (validateParallax) and fails a room whose middle breaks a rule (not vacuous)."""
 
