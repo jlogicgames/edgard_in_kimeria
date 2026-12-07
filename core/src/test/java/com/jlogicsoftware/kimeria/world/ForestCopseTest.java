@@ -18,8 +18,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class ForestCopseTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int LIMIT = 60 * 40;
-    /** Measured, pinned (2026-12-06, #855): the slowest and the quickest of the 145 start moments of the mastered route. */
-    private static final float SLOWEST_S = 18.83f, QUICKEST_S = 15.42f;
+    /**
+     * Measured, pinned (2026-12-07, the denser room): the slowest of the 145 start moments of the mastered route without and with the
+     * longer-warnings assist (the wolf is answered differently, so the two differ), and the quickest, the same for both.
+     */
+    private static final float SLOWEST_S = 19.42f, SLOWEST_ASSIST_S = 19.25f, QUICKEST_S = 15.42f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -74,7 +77,7 @@ class ForestCopseTest {
                 slowest = Math.max(slowest, seconds - delay * STEP);
                 quickest = Math.min(quickest, seconds - delay * STEP);
             }
-            assertEquals(SLOWEST_S, slowest, 0.1f, "slowest, assist " + longer);
+            assertEquals(longer ? SLOWEST_ASSIST_S : SLOWEST_S, slowest, 0.1f, "slowest, assist " + longer);
             assertEquals(QUICKEST_S, quickest, 0.1f, "quickest, assist " + longer);
         }
     }

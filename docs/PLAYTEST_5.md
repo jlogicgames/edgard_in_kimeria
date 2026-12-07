@@ -2,7 +2,7 @@
 
 **Status: historical** (2026-12-07). Every change this round started has landed and its running-game checks are closed, so the rows below record what was found and decided, not the current build. The feedback reached the author on 2026-12-06 and the author decided all seven findings the same day; all seven landed, in PR 878 to 884 (2026-12-06 and 2026-12-07). On 2026-12-07 the author played the merged build and reported it OK (platform not stated): the running-game check of #868 to #874, which are closed with all boxes ticked. This document records the feedback, its analysis against the current build, the author's decisions and the GitHub issue that tracks each change. Decisions are summarized in [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); the umbrella is [#875](https://github.com/jlogicgames/edgard_in_kimeria/issues/875).
 
-In the same remark of 2026-12-07 the author said that the long rooms `forest-copse` and `forest-fork` (not the dens) have very few traps and enemies; this is new feedback, outside this round, and is taken up separately.
+In the same remark of 2026-12-07 the author said that the long rooms `forest-copse` and `forest-fork` (not the dens) have very few traps and enemies; this is new feedback, outside this round, and is taken up separately ([#890](https://github.com/jlogicgames/edgard_in_kimeria/issues/890)).
 
 ## Session
 
