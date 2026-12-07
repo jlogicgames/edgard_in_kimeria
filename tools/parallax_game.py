@@ -8,7 +8,7 @@ What it does, idempotently (a second run changes nothing):
   `assets/tiles/parallax/` (image paths rewritten); the terrain sketch (`art/terrain/forest/out/ForestTerrain.png`, 140 tiles at the tile
   ids of the retired third-party sheet) becomes `assets/images/Tileset/ForestTerrain.png` with its own `ForestTerrain.tsx`, the play
   tileset of every forest map;
-- retiles each map's play layer (`retile`: no seam where two rooms' floors meet, no rope over the room-edge walls, block faces, D114);
+- retiles each map's play layer (`retile`: no seam where two rooms' floors meet, block faces, D114);
 - gives every cave side room (`SideRoom` with `cave`, #873) its five layers of rock (`cave`, `cave-grain`, `cave-far`, `cave-face`, `cave-rock`, placed by
   `cave_rooms.py`), the bare-stone walk edge, and no foreground;
 - writes into each forest map the map-wide scenery layers (sky, stars, moon, clouds, far, grove, mid, each as wide as its
@@ -66,10 +66,9 @@ CAVE_STONE, CAVE_DEEP = (88, 89, 98), 140          # the floor under the lip: ba
 KIND.update({gid: 0 for gid in CAVE_LIP})
 KIND.update({gid: 1 for gid in CAVE_FOOT + CAVE_STONE})
 KIND[CAVE_DEEP] = 3
-CEILING_UNDER = (90, 93, 94, 97)                    # the underside of a cave's low ceiling (terrain.grid `ceil-*`)
-CAVE_HEAD = (114, 130)                              # a wall's top where it butts into that ceiling, in ROCK_FOOT's order (right, left)
+CEILING_UNDER = (79, 99, 119, 139)                  # the underside of a cave's low ceiling (terrain.grid `ceil-*`)
+CAVE_HEAD = (105, 13)                               # a wall's top where it butts into that ceiling, in ROCK_FOOT's order (right, left)
 KIND.update({gid: 1 for gid in CAVE_HEAD})
-ROPE = (79, 99, 105, 119, 139)                    # the rope column and its bracket (third-party layout, drawn over the room-edge walls)
 # The hanging root (#727, terrain.grid `Hanging root`): the look of every solid collision block named HANGING_ROOT, one tile wide
 # from the room top. Body rows alternate a / b from row 2; a side piece (knot or rootlet, not solid) sits on an `a` row, which then
 # is the `a` body open on that side. ROOT_SIDES: row -> (column offset, side piece).
@@ -348,10 +347,9 @@ def variant(r, c, count):
 
 
 def retile(rows, solid=frozenset(), edges=None, bare=frozenset()):
-    """The play rows with the room-edge seams and the ropes gone (#236) and the blocks given faces (D114), every cell's emptiness
-    unchanged (collision and `CollisionVisibilityTest` read it). A rope cell (the third-party rope column drawn over a `Wall`: the grab
-    cue's straw where no rope is) becomes soil like the other walls, its top cell the lit walk edge where open air is above it (a short
-    wall's top can be stood on); a slab tile set into a floor (ground tops on both sides) becomes the floor's top. The lit walk edge is
+    """The play rows with the room-edge seams gone (#236) and the blocks given faces (D114), every cell's emptiness
+    unchanged (collision and `CollisionVisibilityTest` read it). A slab tile set into a floor (ground tops on both sides) becomes the
+    floor's top. The lit walk edge is
     the "stand here" cue, so a drawn cell that is not in `solid` ((row, column) cells of the map's solid collision blocks) never carries
     it: a ground top there shows the soil body, a boulder or slope cell its back-rock variant (D112).
     Then every ground cell takes its tile from the drawn ground around it (past the map's sides and bottom is ground, above it air): a top with ground above it
@@ -366,9 +364,7 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset()):
     height, width = len(rows), len(rows[0])
     for r, row in enumerate(rows):
         for c, gid in enumerate(row):
-            if gid in ROPE:
-                row[c] = GROUND[0 if r and not rows[r - 1][c] else 1][1]
-            elif gid in SLAB and 0 < c < width - 1 and KIND.get(row[c - 1]) == 0 and KIND.get(row[c + 1]) == 0:
+            if gid in SLAB and 0 < c < width - 1 and KIND.get(row[c - 1]) == 0 and KIND.get(row[c + 1]) == 0:
                 row[c] = GROUND[0][1]   # a floating slab's tile set into a floor (forest-2, x 1520): the floor's own top
     if solid:
         for r, row in enumerate(rows):

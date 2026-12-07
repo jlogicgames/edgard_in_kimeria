@@ -367,7 +367,7 @@ def play_bleed(rows, deep_first):
 
 
 def play_above(rows):
-    """PLAY_ABOVE rows over the room top: a column whose top tile is drawn (a rope, a trunk, a wall) carries on upward
+    """PLAY_ABOVE rows over the room top: a column whose top tile is drawn (a trunk, a wall) carries on upward
     with the repeat of its tiles below row 0 (the shortest period of rows 1 to 8, continued backwards), so the camera's shake
     shows no cut; decor only, no collision."""
     above = [[0] * len(rows[0]) for _ in range(PLAY_ABOVE)]

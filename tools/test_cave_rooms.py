@@ -36,6 +36,14 @@ def piece_ids(prefix):
             for j in range(h) for i in range(w)}
 
 
+def terrain_cave_gids():
+    """The map gids of the cave's pieces in the terrain sheet (ForestTerrain.tsx, the first tileset of every map)."""
+    typed = (game.ROOT / 'art/terrain/forest/terrain.grid').read_text(encoding='utf-8')
+    pieces = re.findall(r'^piece (?:cave|stone|ceil)-\S+ (\d+) (\d+) at (\d+) (\d+)$', typed, re.M)
+    return {(int(row) + j) * game.SHEET_COLUMNS + int(column) + i + game.FOREST_FIRST_GID
+            for width, height, column, row in pieces for j in range(int(height)) for i in range(int(width))}
+
+
 def lowest_opaque(tile_id):
     """[the row after the lowest opaque pixel of each column of the tile], 0 for a clear column."""
     left, top = tile_id % SHEET_COLUMNS * pm.TILE, tile_id // SHEET_COLUMNS * pm.TILE
@@ -204,6 +212,22 @@ class CaveRoomsTest(unittest.TestCase):
     def test_a_cave_nobody_typed_is_refused(self):
         with self.assertRaises(ValueError):
             cave_rooms.layers(TEXT.replace('forest-copse-den', 'forest-new-den'), lambda rows: None, game.variant)
+
+    def test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave(self):
+        # A blank cell of the sheet is not a free id: the bare tree picture's clear cells are drawn by forest-boss.
+        taken = terrain_cave_gids()
+        self.assertEqual({*game.CAVE_LIP, *game.CAVE_FOOT, *game.CAVE_STONE, game.CAVE_DEEP, *game.CEILING_UNDER, *game.CAVE_HEAD},
+                         taken, 'the installer and terrain.grid name the same cave tiles')
+        for path in sorted(game.TILES.glob('*.tmx')):
+            text = path.read_text(encoding='utf-8')
+            inside = cave_rooms.columns(text)
+            for layer in ET.fromstring(text).findall('layer'):
+                for r, row in enumerate(layer_of(text, layer.get('name'))):
+                    for c, gid in enumerate(row):
+                        self.assertFalse(gid & pm.GID_MASK in taken and c not in inside,
+                                         f'{path.name} {layer.get("name")} row {r} column {c}: cave tile {gid} outside a cave')
+            for obj in ET.fromstring(text).iter('object'):
+                self.assertNotIn(int(obj.get('gid', 0)) & pm.GID_MASK, taken, f'{path.name}: object {obj.get("id")}')
 
 
 if __name__ == '__main__':
