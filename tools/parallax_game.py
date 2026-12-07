@@ -298,8 +298,8 @@ MIDDLE = {
     'forest-ridge': (('near-sprig', 464, 0), ('rise-fern', -231, 112), ('rise-fern', 898, 112)),   # no stem over the wolf's mounds
     'forest-gate': (('near-sprig', 464, 0), ('rise-reeds', -42, 130), ('rise-fern', 796, 112)),
     'forest-canopy': (('near-sprig', 360, 0), ('near-fern', 768, 0), ('rise-reeds', -75, 130), ('near-sprig', 1120, 0)),   # a fern by the swaying hanging vines
-    'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-reeds', 812, 130), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2283, 0), ('rise-reeds', 1222, 130)),
-    'forest-fork': (('near-sprig', 360, 0), ('near-fern', 700, 0), ('near-sprig', 1639, 0), ('rise-reeds', 215, 130), ('near-sprig', 1217, 0), ('rise-reeds', 2448, 130), ('near-sprig', 2061, 0)),
+    'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2283, 0)),
+    'forest-fork': (('near-sprig', 360, 0), ('near-fern', 700, 0), ('near-sprig', 1639, 0), ('rise-reeds', -42, 130), ('near-sprig', 1217, 0), ('rise-reeds', 2448, 130), ('near-sprig', 2061, 0)),
 }
 # every forest map and its rooms' sharp foreground
 MAPS = {name: {room: pieces + MIDDLE.get(room, ()) + MORE_BOTTOM[room] for room, pieces in rooms.items()}

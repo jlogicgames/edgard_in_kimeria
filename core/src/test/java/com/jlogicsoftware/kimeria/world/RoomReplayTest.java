@@ -183,7 +183,7 @@ class RoomReplayTest {
     @Test void forestRidgeRequiredRouteFitsTwentySeconds() {
         assertEquals(RIDGE_S, measure("forest-ridge", 6, false, 0, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
     }
-    /** #855 (D205): jump the first thorn root, wait under the nook for the first burl, wait for the high swarm, jump the second root, wait for the second burl; the decoy is never touched (ForestCopseRoute). */
+    /** #855 (D205): the thorn roots jumped, the burls and the swarm waited for, the snail's gob and the leg-hold jumped, the wolf and the spider answered; the decoy is never touched (ForestCopseRoute). */
     @Test void forestCopseRequiredRouteFitsTwentySeconds() {
         assertEquals(COPSE_S, measure("forest-copse", 7, false, 0, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
     }
@@ -217,7 +217,7 @@ class RoomReplayTest {
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
     private static final float GATE_LEGHOLD_ARRIVAL_S = 3.77f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 5.77f, FISSURE_S = 8.55f, GLADE_S = 8.47f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.47f, COPSE_S = 17.23f, GATE_S = 6.48f, CANOPY_S = 8.20f, FORK_S = 13.42f;
+    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.68f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 5.77f, FISSURE_S = 8.55f, GLADE_S = 8.47f, ROOST_S = 5.17f, HOLLOW_S = 9.08f, RIDGE_S = 8.47f, COPSE_S = 17.25f, GATE_S = 6.48f, CANOPY_S = 8.20f, FORK_S = 15.28f;
     private static final float PIN_MARGIN = 0.1f;
     /** #327: the fissure room on a collection return, the beetle gone (8.08 s before the exit moved 16 px right). */
     private static final float FISSURE_RETURN_S = 7.88f;
@@ -642,9 +642,9 @@ class RoomReplayTest {
         ForestHollowRoute hollowRoute = route.equals("forest-hollow") ? new ForestHollowRoute(level) : null;
         // #525, D165: the ridge is passed by watching the wolf leap, waiting on its ledge until it bays, stepping off, dodging and striking.
         ForestRidgeRoute ridgeRoute = route.equals("forest-ridge") ? new ForestRidgeRoute(level) : null;
-        // #855: the copse is passed by timing, never by the sword: jump its roots, wait under the nook, wait for the swarm and the second burl.
+        // #855: the copse is passed by its own route, which times its waits and does its own sword work (ForestCopseRoute).
         ForestCopseRoute copseRoute = route.equals("forest-copse") ? new ForestCopseRoute(level) : null;
-        // #856: the long room is walked on the floor: two thorn roots, the snail's gob, the spider by the sword; it never climbs to the decoy.
+        // #856: the long room is walked on the floor by its own route, sword work included; it never climbs to the decoy (ForestForkRoute).
         ForestForkRoute forkRoute = route.equals("forest-fork") ? new ForestForkRoute(level) : null;
         // Entry collection route: get the coin behind the entrance, then return once for the ground coin.
         int phase = collect && route.equals("forest-entry") ? 0 : 1;
@@ -712,7 +712,7 @@ class RoomReplayTest {
                 boolean mechanism = player.canInteract();
                 boolean action = false; // Up alone operates a mechanism (D126); the sword is for monsters only
                 // The sword bursts a beetle on the hero (D100): in the fissure room the shared route answers it, by the lure (#327).
-                for (var object : level.objects) if (copseRoute == null && object instanceof Enemy<?> enemy
+                for (var object : level.objects) if (copseRoute == null && forkRoute == null && object instanceof Enemy<?> enemy
                     && !(fissureRoute != null && enemy instanceof com.jlogicsoftware.kimeria.entity.enemy.Beetle)
                     && !((gladeRoute != null || ridgeRoute != null) && enemy instanceof com.jlogicsoftware.kimeria.entity.enemy.Wolf)
                     && !(enemy instanceof com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm)) { // the sword cannot kill it (D151)
