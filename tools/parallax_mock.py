@@ -183,6 +183,7 @@ RAISE_ROWS = FLOOR_RAISE // TILE        # layers rise with it (offsety) and carr
 FG_TOP = 32                             # foreground canvas: room y -32 to 416
 FG_HEIGHT = 448
 CANOPY_TOP = {1, 61, 80, 20}           # the canopy clump's top-row gids (terrain.grid: canopy-l, -m1, -m2, -r), firstgid 1
+TILING_TOP = CANOPY_TOP | {140}        # top tiles that repeat over the room top: the canopy, and a cave ceiling's dark course
 ROOT_ABOVE = {106: 121, 107: 122, 108: 123}   # a hanging root's crown (#727) -> its three upper roots, over the room top
 DEEP = {'deep-1': (64, 65), 'deep-3': (68, 69)}   # deep soil tile ids in Forest-new.tsx (terrain.grid)
 BURIED = {61: 70, 62: 71, 63: 72}      # the ground's bottom row (left, middle, right) -> its buried variant over deep soil
@@ -377,7 +378,7 @@ def play_above(rows):
             for k in range(PLAY_ABOVE):
                 above[k][c] = ROOT_ABOVE[rows[0][c]]
             continue
-        if rows[0][c] in CANOPY_TOP:   # a canopy clump's top row tiles vertically: it repeats over the room top
+        if rows[0][c] in TILING_TOP:   # a canopy clump's top row (and a cave ceiling's) tiles vertically over the room top
             for k in range(PLAY_ABOVE):
                 above[k][c] = rows[0][c]
             continue

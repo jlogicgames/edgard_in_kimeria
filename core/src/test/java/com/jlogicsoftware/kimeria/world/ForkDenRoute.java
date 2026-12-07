@@ -13,7 +13,7 @@ import com.badlogic.gdx.Input;
  * <ul>
  * <li>{@link #ESCAPE}: the fastest way out the search found, without the Mushroom, the route the sweep of {@code ForkDenEscapeTest} measures.</li>
  * <li>{@link #PATIENT}: the way out of a hero who has practised the room (it was climbed against the sweep itself, so it forgives imprecision).</li>
- * <li>{@link #DETOUR}: the fastest way that takes the Mushroom from its ledge and then leaves; {@link #DETOUR_PATIENT} the practised one.</li>
+ * <li>{@link #DETOUR}: a short way that takes the Mushroom from its ledge and then leaves; {@link #DETOUR_PATIENT} the practised one.</li>
  * </ul>
  */
 public final class ForkDenRoute {
@@ -35,10 +35,10 @@ public final class ForkDenRoute {
         {36, LEFT}, {15, RIGHT}
     };
 
-    /** The fastest trip that takes the Mushroom and leaves. */
+    /** A short trip that takes the Mushroom and leaves, searched again on 2026-12-07 under the den's low ceiling (#873). */
     public static final int[][] DETOUR = {
-        {6, RIGHT | JUMP}, {36, RIGHT}, {36, RIGHT | JUMP}, {12, RIGHT}, {9, RIGHT}, {36, RIGHT}, {9, RIGHT | JUMP}, {6, RIGHT}, {36, RIGHT},
-        {18, RIGHT | JUMP}, {36, RIGHT | SWORD}, {36, RIGHT | SWORD}
+        {7, RIGHT | JUMP | SWORD}, {38, RIGHT}, {39, RIGHT | JUMP}, {5, RIGHT}, {38, RIGHT | JUMP}, {24, 0}, {20, RIGHT | JUMP},
+        {15, RIGHT | JUMP}, {11, RIGHT}, {37, RIGHT}, {1, JUMP}, {32, RIGHT}, {3, LEFT}, {38, RIGHT}
     };
 
     /** The practised trip that takes the Mushroom and leaves. */

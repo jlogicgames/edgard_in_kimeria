@@ -1969,3 +1969,112 @@ PQQPPPPqRqqqqqRR
 PPPPPQPQqQqQqQqQ
 RPPqRqqqqqqqqqqq
 qRRQqQqQqQqQqQqQ
+
+# The low ceiling of a cave side room (#873, the author's request of 2026-12-07): the underside of the solid rock block named
+# `cave-ceiling`, typed by hand. The floor's stone above, darkening to a broken edge with a thin rock rim (`r`, no brighter than the side walls') that ends 10 to 15 rows down, so the
+# line the hero's head meets is not straight. The first and last column of every variant end on row 13: any order joins.
+piece ceil-a 1 1 at 9 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRcqqqqqqcRccc
+cqcccqqqccccccRc
+RqcRcqqqqqqRcccc
+qRcccqqqqRqqRcRc
+qRqRRqRqqqqqRqcc
+qcccqqqqqffqqRRR
+qccRqqqqqRqqqqRq
+iicqqqqqqRffqiii
+jjiiqqqcfciiijjj
+rrjjiiiiiijjjrrr
+..rrjjjjjjrrr...
+....rrrrrr......
+piece ceil-b 1 1 at 12 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRcqqqqqqcRccc
+cqcccqqqqqqcccRc
+RqcqqqqqqqqRcccc
+qRcccqqqqRqqRcRc
+qRqRiiiqqqqqRqcc
+qciijjjiiffqqRRR
+qijjrrrjjiiiqqRq
+ijrr...rrjjjiiii
+jr.......rrrjjjj
+r...........rrrr
+................
+................
+piece ceil-c 1 1 at 13 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRqqqqccccRccc
+cqccqqqxqqqqccRc
+RqcRqqxqffcccccc
+qRcccqqqqRqqRcRc
+qRqRRqRqqqqqRqcc
+qcccqqqqqffqqRRR
+qcciiiqqqRiiiiRq
+iiijjjiqqRjjjjii
+jjjrrrjcfirrrrjj
+rrr...riij....rr
+.......jjr......
+.......rr.......
+piece ceil-d 1 1 at 16 4
+RqqRRccccccccRRR
+cqqqqRRRRRRRRqqq
+cqqqcqqqqqqqcfff
+RqqqcqqqqqRfRcRc
+RqqRcqqqqqqcRccc
+cqcccqqqccccccRc
+RqcRcqqqqqqRcccc
+qRcccqqqqRqqRcRc
+qRqRRqRqqqqqRqcc
+qcccqqqqqffqqRRR
+qccRqqqiiiiqqqRq
+iRcqqiijjjjiqqci
+jiiiijjrrrrjicij
+rjjjjrr....rjijr
+.rrrr.......rjr.
+.............r..
+
+# The heads of a cave's end walls (#873, the author, 2026-12-07): where a wall butts into the low ceiling, the foot of that side
+# turned over, its joint line on top.
+piece cave-head-r 1 1 at 13 5
+ixxiRxixxRixxxix
+RqRRiiRffRRRRR4r
+RRRRRRRffRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRiiRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRRfRRRfr
+RRRRRRRRRRRRRRfr
+RRfRRRRRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRfRRRRRRRfr
+RRRRRRRRRRRRRRfr
+RRRRRRRRRfRRRRfr
+RRRfRRRRRRRRRRfr
+piece cave-head-l 1 1 at 9 6
+xixxxiRxixxRixxi
+o4RRRRRffRiiRRqR
+ojRRRRRffRRRRRRR
+ojQRRRRRRRRRRRRR
+ojQqRRRRRRiiRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRfRRRRRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRRRRRfRR
+ojQqRRRRRRRRRRRR
+ojQqRRRRRfRRRRRR
+ojQqRRRRRRRRRRRR
+ojQqRRfRRRRRRRRR
+ojQqRRRRRRRRfRRR

@@ -41,6 +41,7 @@ PIECE_OPTIONS = 3
 PIECE_ROWS = 4
 BLUR = 'blur='       # the one piece option: the Gaussian radius in px
 LEAVES = 'leaves'    # a line that types where a piece's leaves are (tools/wind_spots.py)
+RUNS = '|'           # a typed row as runs, `| 3a 2b`: the same pixels, nothing is added
 
 
 def parse(path):
@@ -64,8 +65,8 @@ def parse_text(text, label):
             continue  # the wind's leaf boxes (#593), read by tools/wind_spots.py; they change no pixel
         elif word == 'piece':
             pieces.append([args[PIECE_NAME], int(args[PIECE_W]), int(args[PIECE_H]), args[PIECE_OPTIONS:], []])
-        elif pieces and tile and len(line) == pieces[-1][PIECE_W] * tile:
-            pieces[-1][PIECE_ROWS].append(line)
+        elif pieces and tile and len(typed(line)) == pieces[-1][PIECE_W] * tile:
+            pieces[-1][PIECE_ROWS].append(typed(line))
         else:
             raise ValueError(f'{label}:{number}: unexpected line (row width must be wtiles*{tile})')
     for name, w, h, _, rows in pieces:
@@ -75,6 +76,13 @@ def parse_text(text, label):
             if any(char not in colors for char in row):
                 raise ValueError(f'{label}: piece {name} uses an undefined colour')
     return tile, colors, pieces
+
+
+def typed(line):
+    """A row of a piece as one character per pixel: as typed, or expanded from its runs."""
+    if not line.startswith(RUNS):
+        return line
+    return ''.join(run[-1] * int(run[:-1]) for run in line[len(RUNS):].split())
 
 
 def columns_of(key):

@@ -29,7 +29,7 @@ class CaveSideRoomTest {
     private static final float VIEW_W = 640, VIEW_H = 360, FLOOR_CAMERA_TOP = 8;
     private static final int SECONDS = 30, FRAMES = (int) (SECONDS / STEP), DRAW_LOG = 200_000;
     private static final String[] FOREST_LAYERS = {"sky", "stars", "moon", "clouds", "far", "grove", "mid"};
-    private static final String[] ROCK_LAYERS = {"cave", "cave-rock"};
+    private static final String[] ROCK_LAYERS = {"cave", "cave-grain", "cave-far", "cave-face", "cave-rock"};
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }
@@ -58,6 +58,14 @@ class CaveSideRoomTest {
             return;
         }
         fail("forest-2 has rooms");
+    }
+
+    @Test void aCaveInAMapWithoutItsRockLayersFailsTheLoad() {
+        TiledMapData map = map("forest-2");
+        map.sceneryLayers.removeIf(layer -> Boolean.parseBoolean(layer.properties.get(RoomLayout.CAVE)));
+        IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new ParallaxRenderer(map));
+        assertTrue(refused.getMessage().contains("forest-copse-den"), refused.getMessage());
+        new ParallaxRenderer(map("forest-1")); // no cave and no rock layer: the other maps load as before
     }
 
     @Test void aCaveStartsNoGustAndLightsNoGlintAndTheRoomOutsideStillDoes() {

@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.tiled.ForegroundGroup;
 import com.jlogicsoftware.kimeria.tiled.SceneryLayer;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
+import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 /**
  * Draws a map's scenery layers behind the play layer and its room's foreground in front of the world (docs/ART_DIRECTION.md,
@@ -48,12 +49,22 @@ public final class ParallaxRenderer {
         this.map = map;
         drift = new float[map.sceneryLayers.size()];
         rock = new boolean[drift.length];
-        int first = 0;
+        int first = -1;
         for (int i = drift.length - 1; i >= 0; i--) {
             rock[i] = Boolean.parseBoolean(map.sceneryLayers.get(i).properties.get(RoomLayout.CAVE));
             if (rock[i]) first = i;
         }
-        caveStart = first;
+        if (first < 0) refuseACaveWithoutRock(map);
+        caveStart = Math.max(first, 0);
+    }
+
+    /** A cave room in a map with no rock layer would draw the whole forest behind it (#873): the load fails instead. */
+    private static void refuseACaveWithoutRock(TiledMapData map) {
+        for (TiledObject marker : map.layer("Rooms")) {
+            if (Boolean.parseBoolean(marker.properties.get(RoomLayout.CAVE))) {
+                throw new IllegalArgumentException("The cave room " + marker.name + " has no rock layer to draw: run tools/parallax_game.py");
+            }
+        }
     }
 
     public boolean isEmpty() { return map.sceneryLayers.isEmpty() && map.foregroundGroups.isEmpty(); }

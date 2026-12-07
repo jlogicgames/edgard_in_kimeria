@@ -9,7 +9,7 @@ What it does, idempotently (a second run changes nothing):
   ids of the retired third-party sheet) becomes `assets/images/Tileset/ForestTerrain.png` with its own `ForestTerrain.tsx`, the play
   tileset of every forest map;
 - retiles each map's play layer (`retile`: no seam where two rooms' floors meet, no rope over the room-edge walls, block faces, D114);
-- gives every cave side room (`SideRoom` with `cave`, #873) its two layers of rock (`cave`, `cave-rock`, placed by
+- gives every cave side room (`SideRoom` with `cave`, #873) its five layers of rock (`cave`, `cave-grain`, `cave-far`, `cave-face`, `cave-rock`, placed by
   `cave_rooms.py`), the bare-stone walk edge, and no foreground;
 - writes into each forest map the map-wide scenery layers (sky, stars, moon, clouds, far, grove, mid, each as wide as its
   parallax factor needs: the camera reaches x = map width - 640, a layer of factor f is seen up to f * that + 640), `floor-decor`
@@ -66,6 +66,9 @@ CAVE_STONE, CAVE_DEEP = (88, 89, 98), 140          # the floor under the lip: ba
 KIND.update({gid: 0 for gid in CAVE_LIP})
 KIND.update({gid: 1 for gid in CAVE_FOOT + CAVE_STONE})
 KIND[CAVE_DEEP] = 3
+CEILING_UNDER = (90, 93, 94, 97)                    # the underside of a cave's low ceiling (terrain.grid `ceil-*`)
+CAVE_HEAD = (114, 130)                              # a wall's top where it butts into that ceiling, in ROCK_FOOT's order (right, left)
+KIND.update({gid: 1 for gid in CAVE_HEAD})
 ROPE = (79, 99, 105, 119, 139)                    # the rope column and its bracket (third-party layout, drawn over the room-edge walls)
 # The hanging root (#727, terrain.grid `Hanging root`): the look of every solid collision block named HANGING_ROOT, one tile wide
 # from the room top. Body rows alternate a / b from row 2; a side piece (knot or rootlet, not solid) sits on an `a` row, which then
@@ -79,7 +82,7 @@ ROOT_SIDES = {4: (-1, 30), 6: (1, 31), 8: (-1, 32), 10: (1, 104), 12: (-1, 30)} 
 TERRAIN_TSX_TEXT = ('<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1.10" tiledversion="1.11.2" name="ForestTerrain" '
                     'tilewidth="16" tileheight="16" tilecount="140" columns="20">\n'
                     ' <image source="../images/Tileset/ForestTerrain.png" width="320" height="112"/>\n</tileset>\n')
-SCENERY = ('sky', 'stars', 'moon', 'clouds', 'far', 'grove', 'mid', 'cave', 'cave-rock', 'floor-decor', 'play-above', 'play-below')
+SCENERY = ('sky', 'stars', 'moon', 'clouds', 'far', 'grove', 'mid', 'cave', 'cave-grain', 'cave-far', 'cave-face', 'cave-rock', 'floor-decor', 'play-above', 'play-below')
 EDGE_COLUMNS = 2                                  # spare columns past what a layer's factor needs (the camera is fractional)
 # The foreground of every room (#236, D113): room name -> pieces (piece, x, top y), x relative to the room. The near pieces (`near-*`,
 # drawn by hand in art/parallax/forest/near/) frame the view from the top edge: a big top mass in the start corner (the canopy and the
@@ -447,6 +450,27 @@ def stone_floor(rows, columns, floors):
                 rows[r][c] = CAVE_STONE[variant(r, c, len(CAVE_STONE))] if r < pm.ROWS - 1 else CAVE_DEEP
 
 
+def ceiling_cells(text):
+    """{(column, row): depth in rows} of every cell of the solid blocks named `cave_rooms.CEILING`: a cave's low rock."""
+    return {(c, r): rows for column, width, rows in cave_rooms.ceiling_blocks(text)
+            for c in range(column, column + width) for r in range(rows)}
+
+
+def lay_ceiling(rows, cells):
+    """The ceiling's tiles over its cells, in place, after `retile` (which must not see them: a ceiling beside an end wall would
+    turn the wall into soil): the dark course on top, bare stone, and the broken underside on its last row. The ceiling runs the
+    whole width of the room, over the end walls, as the floor runs under them: a wall butts into it (`head`) and never crosses
+    it, so the last row over a wall is plain stone."""
+    for (c, r), depth in cells.items():
+        under_wall = r == depth - 1 and (rows[depth][c] in ROCK_RIGHT + ROCK_LEFT + CAVE_HEAD)
+        if under_wall:
+            rows[depth][c] = CAVE_HEAD[rows[depth][c] in ROCK_LEFT + CAVE_HEAD[1:]]
+        if r == depth - 1 and not under_wall:
+            rows[r][c] = CEILING_UNDER[variant(r, c, len(CEILING_UNDER))]
+        else:
+            rows[r][c] = CAVE_STONE[variant(r, c, len(CAVE_STONE))] if r else CAVE_DEEP
+
+
 def solid_cells(text):
     """(row, column) of every cell a solid collision block covers (Platform and QuickSand are not ground to stand on)."""
     import xml.etree.ElementTree as ET
@@ -518,7 +542,11 @@ def build(text, map_name='forest-1'):
         info[key] = (first, spots, sprites.blank_ids(key))
         sets.append(f' <tileset firstgid="{first}" source="parallax/{label(key)}.tsx"/>\n')
         first += count
+    ceiling = ceiling_cells(text)
+    for c, r in ceiling:
+        rows[r][c] = 0
     rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave_rooms.columns(text)), hanging_roots(text))
+    lay_ceiling(rows, ceiling)
     bled = pm.play_bleed(rows, FOREST_FIRST_GID)    # the Background's buried bottom row and the deep soil rows below
     stone_floor(bled, cave_rooms.columns(text), cave_rooms.floors(text))
     rows = bled[:pm.ROWS]
@@ -541,7 +569,7 @@ def build(text, map_name='forest-1'):
     rock = cave_rooms.layers(text, lambda height: pm.Layer(info['forest/cave'], columns_for(1, map_columns), height), variant)
     if rock:   # over the forest layers, which stay in the file for the other rooms
         cave = f'<property name="{cave_rooms.PROPERTY}" type="bool" value="true"/>'
-        for name, grid in zip(('cave', 'cave-rock'), rock):
+        for name, grid in zip(('cave', 'cave-grain', 'cave-far', 'cave-face', 'cave-rock'), rock):
             layer(name, len(grid[0]), grid, f' offsety="{-cave_rooms.ROWS_ABOVE * pm.TILE}"', scenery + cave)
     first_floor, floor_spots, floor_blank = info['forest/floor']   # mushrooms and sticks on the floors (D177)
     layer('floor-decor', map_columns, floor_decor.layer_grid(text, rows, first_floor, floor_spots, floor_blank,
