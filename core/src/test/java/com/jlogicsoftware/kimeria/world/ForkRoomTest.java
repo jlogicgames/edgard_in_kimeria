@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
@@ -24,11 +25,15 @@ class ForkRoomTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** The zero-charge required route (D105's beat time), from the entrance to the exit, pinned within 0.1 s. */
     static final float REQUIRED_S = 15.28f;
+    /** Measured, pinned (2026-12-07, #890): the slowest route over the start delays below, without and with the longer-warnings assist. */
+    private static final float SLOWEST_S = 17.55f, SLOWEST_ASSIST_S = 17.88f;
     /** The longest route the room's replay budget allows (D19: about 20 s for the required route). */
     private static final float BUDGET_S = 20f;
     /** Where the last beat, the flying beetle, stands: a death there is the worst retry (D105: about 15 s at most). */
     private static final float LAST_BEAT_X = 1440;
     private static final float WORST_RETRY_LIMIT_S = 15f;
+    /** Measured, pinned within 0.1 s: from the entrance to the last beat on the route started at once, as a retry is. */
+    private static final float WORST_RETRY_S = 13.28f;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { harness.setUp(); }
@@ -36,6 +41,12 @@ class ForkRoomTest {
 
     private Player fresh() { return new Player(harness.assets(), harness.game(), 0, 0); }
     private Level fork() { return harness.room("forest-2", "forest-fork"); }
+
+    private void setLonger(boolean longer) throws Exception {
+        var field = TrapWarnings.class.getDeclaredField("longer");
+        field.setAccessible(true);
+        field.setBoolean(harness.game().trapWarnings(), longer);
+    }
 
     /** What one run of the route found. */
     private record Run(boolean exited, boolean died, boolean touchedDecoy, int frames, int framesAtLastBeat) { }
@@ -99,14 +110,21 @@ class ForkRoomTest {
         assertTrue(seconds <= BUDGET_S, "inside the 20 s budget (D19)");
         float worstRetry = run.framesAtLastBeat() * STEP;
         System.out.printf(java.util.Locale.ROOT, "FORK route %.2f s (%d frames), the last beat at %.2f s%n", seconds, run.frames(), worstRetry);
+        assertEquals(WORST_RETRY_S, worstRetry, 0.1f, "the worst retry, pinned within 0.1 s");
         assertTrue(worstRetry <= WORST_RETRY_LIMIT_S, "a death at the last beat costs " + worstRetry + " s, over D105's limit");
     }
 
-    @Test void theRouteSurvivesEveryStartDelay() {
-        for (int delay = 0; delay <= 420; delay += 15) {
-            Run run = run(delay);
-            assertTrue(run.exited(), "the route dies or stalls after waiting " + delay + " frames at the entrance");
-            assertFalse(run.touchedDecoy());
+    @Test void theRouteSurvivesEveryStartDelayWithAndWithoutTheAssist() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            float slowest = 0;
+            for (int delay = 0; delay <= 420; delay += 15) {
+                Run run = run(delay);
+                assertTrue(run.exited(), "the route dies or stalls after waiting " + delay + " frames at the entrance, assist " + longer);
+                assertFalse(run.touchedDecoy());
+                slowest = Math.max(slowest, run.frames() * STEP);
+            }
+            assertEquals(longer ? SLOWEST_ASSIST_S : SLOWEST_S, slowest, 0.1f, "slowest, assist " + longer);
         }
     }
 

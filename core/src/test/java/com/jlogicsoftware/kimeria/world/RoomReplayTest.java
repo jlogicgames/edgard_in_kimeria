@@ -227,7 +227,7 @@ class RoomReplayTest {
     private static final float HOLLOW_RETURN_S = 4.98f;
     /** #525: the ridge on a collection return, the wolf gone with its body. */
     private static final float RIDGE_RETURN_S = 6.05f;
-    /** #855: the copse on a collection return, its flying beetle and swarm gone (pinned, D68). */
+    /** #855, #890: the copse on a collection return, its monsters (flying beetle, snail, wolf, swarm, spider) gone; the leg-hold is still jumped (pinned, D68). */
     private static final float COPSE_RETURN_S = 14.80f;
 
 
@@ -285,7 +285,7 @@ class RoomReplayTest {
             level.enterNextRoom(player()); held.clear(); pressed.clear(); timeScale = 1;
             float copse = replay(level, "forest-copse", false, 0, new float[]{}, true);
             within("copse", copse, COLLECTION_LIMIT);
-            assertEquals(COPSE_RETURN_S, copse, 0.1f, "#855: the collection return waits for the burls only, the beetle and the swarm gone (pinned, D68)");
+            assertEquals(COPSE_RETURN_S, copse, 0.1f, "#855, #890: the monsters are gone on a collection return; the burls are waited for and the leg-hold jumped (pinned, D68)");
             level.enterNextRoom(player()); held.clear(); pressed.clear(); timeScale = 1;
             assertTrue(level.exitDormant(), "#852: the gate room's exit is shut again on every collection return: the lever has to be pulled each time");
             float gate = replay(level, "forest-gate", false, 0, GATE_JUMPS, true);
