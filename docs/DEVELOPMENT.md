@@ -599,7 +599,7 @@ what is on `main`; the numbers are read from the code and the tests named next t
 `AGENTS.md` ("No allocation in `update` and `render`") is the rule; "Per-frame allocation" under "Architecture" summarises it. Two checks
 enforce it, for different reasons, and neither replaces the other:
 
-- **`AllocationBudgetTest`** (runtime, `:core:test`, so part of `check`). `AllocationProbe` runs a scenario through a no-op `Batch` and
+- **`AllocationBudgetTest`** (runtime, `:core:allocationTest`, which `:core:test` runs, so part of `check`). `AllocationProbe` runs a scenario through a no-op `Batch` and
   reads `ThreadMXBean.getThreadAllocatedBytes` for the current thread; each scenario asserts a named ceiling in bytes per frame, with the
   measured values in the constant's Javadoc. The test fails, never skips, if the JVM cannot report per-thread allocation
   (`theProbeCanReadAllocatedBytes`). It sees every allocation on a path it runs (iterators, boxing, varargs, library internals) and
@@ -608,6 +608,9 @@ enforce it, for different reasons, and neither replaces the other:
   top-level class (`testsupport/StringLiterals`): HotSpot creates a method's missing literals on the thread that queues its
   optimizing compile, which would otherwise be charged to whichever window that falls in
   ([D161](DECISIONS.md#d161-the-allocation-probe-interns-the-test-classs-string-literals-first-464-2026-11-28-replaces-d159)).
+  `:core:test` shares the other test classes between several JVMs (`-PtestForks=1` for one). Every class that uses the probe
+  runs in `allocationTest` instead, in one JVM after them, because a busy machine moves the moment the JIT removes an allocation.
+  To run one alone: `./gradlew :core:allocationTest --tests '*AllocationBudgetTest'`.
 - **`tools/check_allocations.py`** (static; `./gradlew validateAllocations`, a dependency of `:core:check`, the desktop jar and the web
   release build; the same command runs in `.codex/hooks.json` as a PostToolUse and a Stop hook with `--hook`). It checks **changed
   lines** against `--base` (`auto` by default: the merge-base with `origin/main` when it exists, else HEAD; `HEAD` with `--hook`;
