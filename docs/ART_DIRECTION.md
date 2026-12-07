@@ -687,8 +687,8 @@ author added two things, built too: the whole floor is bare stone, so that traps
 [copse den](references/caves/copse-den-cave.png) (before: [copse-den-before.png](references/caves/copse-den-before.png)),
 [fork den](references/caves/fork-den-cave.png) (before: [fork-den-before.png](references/caves/fork-den-before.png)). The sketches
 the author judged: [copse](references/caves/copse-den-cave-sample.png), [fork](references/caves/fork-den-cave-sample.png),
-[the two floor lips](references/caves/floor-lip-options.png). The build with the solid ceiling and the redrawn wall has not been checked in the running game ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)): a web capture of
-2026-12-06 showed the art and the ceiling as they were before, and was removed as stale. The stones' sound has not been heard in a den.
+[the two floor lips](references/caves/floor-lip-options.png). The author played the merged build, with the solid ceiling and the redrawn wall, on 2026-12-07 and reported it OK (platform not stated;
+[#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)). A web capture of 2026-12-06 showed the art and the ceiling as they were before, and was removed as stale. The stones' sound has not been heard in a den.
 
 | Part | Look | Why it is drawn this way |
 |---|---|---|
