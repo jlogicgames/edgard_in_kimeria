@@ -49,6 +49,7 @@ room change; there is no look up or down any more (D111), so no larger range is 
 whole pixels, with offsets rounded half up; the game snaps neither offset (D154), so the bleed check uses its exact vertical
 one. `--room calm` also writes `preview-calm-walk.gif`.
 """
+import functools
 import math
 from collections import namedtuple
 import re
@@ -501,6 +502,18 @@ def build(scene):
     print(scene.mock.relative_to(ROOT))
 
 
+@functools.lru_cache(maxsize=None)
+def decoded(path, modified_ns, size):
+    return Image.open(path).convert('RGBA')
+
+
+def rgba(path):
+    """The PNG at `path` as RGBA, decoded once while the file is unchanged (decoding was over half the gate's time). Shared
+    between callers: crop or paste from it, never draw on it."""
+    stat = path.stat()
+    return decoded(path, stat.st_mtime_ns, stat.st_size)
+
+
 def tile_images(mock=None):
     """Root of mock.tmx (or `mock`), [(firstgid, tileset image RGBA, columns)] highest firstgid first, and {gid: image} of the
     collection tilesets (the foreground pieces)."""
@@ -512,20 +525,33 @@ def tile_images(mock=None):
         tsx = ET.parse(source).getroot()
         if tsx.find('image') is None:
             for tile in tsx.findall('tile'):   # a collection: the tile's image, or its sub-rectangle of a packed sheet
-                sheet = Image.open(source.parent / tile.find('image').get('source')).convert('RGBA')
+                sheet = rgba(source.parent / tile.find('image').get('source'))
                 x, y = int(tile.get('x', 0)), int(tile.get('y', 0))
                 box = (x, y, x + int(tile.get('width', sheet.width)), y + int(tile.get('height', sheet.height)))
                 pieces[int(element.get('firstgid')) + int(tile.get('id'))] = sheet.crop(box)
             continue
         image = source.parent / tsx.find('image').get('source')
-        sets.append((int(element.get('firstgid')), Image.open(image).convert('RGBA'), int(tsx.get('columns'))))
+        sets.append((int(element.get('firstgid')), rgba(image), int(tsx.get('columns'))))
     return root, sorted(sets, key=lambda s: -s[0]), pieces
 
 
+_LAYERS = {}   # (size, cells, tilesets) -> (the tilesets, kept so their ids stay theirs; the drawing)
+
+
 def render_layer(layer, sets):
+    """The tile layer drawn from `sets`, once for the same cells over the same sheets (the bleed tests check one map hundreds
+    of times). Shared between callers: crop or paste from it, never draw on it."""
     width, height = int(layer.get('width')), int(layer.get('height'))
+    data = layer.find('data').text
+    key = (width, height, data, tuple((first, id(sheet), columns) for first, sheet, columns in sets))
+    if key not in _LAYERS:
+        _LAYERS[key] = (tuple(sets), draw_cells(width, height, data, sets))
+    return _LAYERS[key][1]
+
+
+def draw_cells(width, height, data, sets):
     image = Image.new('RGBA', (width * TILE, height * TILE))
-    values = [int(v) for v in layer.find('data').text.replace('\n', '').split(',') if v.strip()]
+    values = [int(v) for v in data.replace('\n', '').split(',') if v.strip()]
     for index, gid in enumerate(values):
         gid &= GID_MASK  # Tiled keeps flip and rotation flags in the top bits; the preview draws tiles unflipped
         if gid:
@@ -681,7 +707,7 @@ class Layers:
                     continue   # another room's foreground of the game map
                 image = render_objects(layer, pieces, scene.columns, FG_TOP, FG_HEIGHT)
                 self.layers.append(Drawing(layer, image, -FG_TOP, px, py))
-        self.hero = Image.open(ROOT / 'assets/images/hero/hero-right.png').convert('RGBA')
+        self.hero = rgba(ROOT / 'assets/images/hero/hero-right.png')
         self.boxes = hero_boxes(scene)
         self.placed = [draw_sprite(first_frame(key), key, x, y, w, h) for key, x, y, w, h in sprite_placements(scene)]
 

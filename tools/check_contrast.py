@@ -653,6 +653,7 @@ def swarm_steps():
     return [float(v.strip().rstrip('f')) for v in re.search(r'float\[\] STEPS = \{([^}]*)\}', text).group(1).split(',')]
 
 
+@functools.lru_cache(maxsize=None)  # it reads the Java source for every constant: once per mosquito and moment
 def swarm_place(i, clock):
     """Mirror of MosquitoSwarm.mosquitoX/Y gathered: the top-left of mosquito i in the cloud's box at `clock`."""
     def number(name):
@@ -943,7 +944,19 @@ def tile_layer(root, name='map'):
     return render_cells(play, sheet_tilesets(root), name)
 
 
-Scenery = namedtuple('Scenery', 'name image factor offset_x offset_y wrap')
+Scenery = namedtuple('Scenery', 'name image factor offset_x offset_y wrap drawn')   # drawn: drawn_cells(image)
+CELL_PIXEL_AXES = (1, 3)   # of (cell row, pixel row, cell column, pixel column)
+
+
+def drawn_cells(image):
+    """Which TILE x TILE cells of `image` (whole tiles, as render_cells makes it) have any pixel with alpha above 0."""
+    alpha = np.asarray(image)[..., ALPHA]
+    return alpha.reshape(alpha.shape[0] // TILE, TILE, alpha.shape[1] // TILE, TILE).any(axis=CELL_PIXEL_AXES)
+
+
+def draws_in(drawn, left, top, right, bottom):
+    """False when the box (image px, any part may lie outside) is certainly transparent: it touches no drawn cell."""
+    return drawn[max(0, top // TILE):max(0, -(-bottom // TILE)), max(0, left // TILE):max(0, -(-right // TILE))].any()
 
 
 def is_scenery(layer):
@@ -964,7 +977,7 @@ def scenery_layers(root, name='map'):
             image.putalpha(image.getchannel('A').point(lambda a: int(a * opacity)))
         props = {p.get('name'): p.get('value') for p in layer.findall('properties/property')}
         result.append(Scenery(layer.get('name'), image, float(layer.get('parallaxx', 1)), int(float(layer.get('offsetx', 0))),
-                              int(float(layer.get('offsety', 0))), int(float(props.get('wrapx', 0)))))
+                              int(float(layer.get('offsety', 0))), int(float(props.get('wrapx', 0))), drawn_cells(image)))
     return result
 
 
@@ -1026,7 +1039,9 @@ class Scene:
             if layer.wrap:   # a clouds layer: drifted by `phase` of its wrap length, drawn twice so the seam never shows
                 base += layer.wrap * phase // DRIFT_PHASES
             for origin in ((base - layer.wrap, base) if layer.wrap else (base,)):
-                canvas.alpha_composite(layer.image.crop((left - origin, top - layer.offset_y, right - origin, bottom - layer.offset_y)))
+                part = (left - origin, top - layer.offset_y, right - origin, bottom - layer.offset_y)
+                if draws_in(layer.drawn, *part):   # compositing a transparent crop changes nothing, and most are
+                    canvas.alpha_composite(layer.image.crop(part))
 
     def backgrounds(self, box, cam):
         """The RGBA images of `box` (world px, inside the map) that the game draws behind it at steady camera x `cam`: flat colour,
@@ -1203,9 +1218,9 @@ def terrain_colours():
 
 def soil_distance(sprite, ground):
     """Mean, over the opaque pixels of `sprite`, of the OKLab distance to the nearest colour of `ground`."""
-    rgb = np.asarray(sprite.convert('RGBA'), dtype=np.float64)
-    opaque = rgb[rgb[..., ALPHA] >= ALPHA_MIN]
-    distances = [min(math.dist(oklab(tuple(px[:RGB])), g) for g in ground) for px in opaque]
+    pixels = np.asarray(sprite.convert('RGBA'))
+    opaque = colour_codes(pixels)[pixels[..., ALPHA] >= ALPHA_MIN]
+    distances = per_distinct(opaque, lambda code: min(math.dist(code_oklab(code), g) for g in ground)).tolist()
     return sum(distances) / len(distances)
 
 

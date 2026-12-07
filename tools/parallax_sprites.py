@@ -18,6 +18,7 @@ Outputs (next to the grid): `out/<set>-<name>.png` and `<set>-<name>.tsx`. A til
 indexed PNG (transparent index 0 when needed); one with partial alpha is RGBA. The installed sheets are registered in
 `sprite_layouts` (`PARALLAX_LAYER_SHEETS`, `PARALLAX_SOFT_SHEETS`) and checked by `check_sprite_art.py`.
 """
+import functools
 from pathlib import Path
 from PIL import Image, ImageFilter
 
@@ -141,12 +142,21 @@ def sheet(key):
 def layout(key):
     """{piece: (col, row, wtiles, htiles)} and the tile count of the tileset, for building maps. A collection has one tile
     per piece: its spot is (index, 0, w, h) and the gid of the piece is firstgid + index."""
+    folder, _, name = split(key)
+    spots, count = layout_of(key, (folder / f'{name}.grid').read_text(encoding='utf-8'))
+    return dict(spots), count
+
+
+@functools.lru_cache(maxsize=None)  # keyed by the grid's own text, so an edited grid is read again
+def layout_of(key, text):
+    tile, colors, pieces = parse_text(text, key)
     if key in COLLECTIONS:
-        folder, _, name = split(key)
-        _, _, pieces = parse(folder / f'{name}.grid')
         return {p[PIECE_NAME]: (i, 0, p[PIECE_W], p[PIECE_H]) for i, p in enumerate(pieces)}, len(pieces)
-    tile, spots, image, _ = sheet(key)
-    return spots, image.width // tile * (image.height // tile)
+    for piece in pieces:
+        piece_image(tile, colors, piece)   # a piece the sheet could not be built from still fails here
+    columns = columns_of(key)
+    spots, rows = pack(tile, pieces, columns)
+    return spots, columns * rows
 
 
 def blank_ids(key):
