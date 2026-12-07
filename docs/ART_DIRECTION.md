@@ -338,7 +338,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   red, violet, lime or honey, and no tuft of three caps, so none reads as a trap, its look-alike or a pickup. Placed by rule
   (`tools/floor_decor.py`): one typed pattern along every static floor from y 224 down, 16 px clear of gameplay objects near the
   floor and of anything that falls, 64 px between mushrooms and fungi (and the healer's mushroom) and between sticks and root
-  traps, never over a trunk or bush and never in the column beside a bare tile tree. About one piece per 70 px of floor. Measured over every camera: outline at most 0.195, body
+  traps, never over a trunk or bush and never in the column beside a bare tile tree (a cave side room has its own clearance and pattern, "Cave side rooms" below). About one piece per 70 px of floor. Measured over every camera: outline at most 0.195, body
   0.083 to 0.198.
 - **Shared sky objects (author, 2026-11-19).** One moon and one set of clouds serve every world (Forest, Swamp, Steppe, Castle); in the
   Castle they are seen through the windows. The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
@@ -659,7 +659,7 @@ route's bounds). None starts off screen.
 **Time.** The gust runs on the world's clock: it stops in the pause menu, the healer scene and a room change, slows with the death
 slow motion, and starts again from the beginning on every room entry, death and retry.
 
-**Where.** Maps with the map property `wind` (the forest maps). The effect shakes no leaves loose. Wind has no sound.
+**Where.** Maps with the map property `wind` (the forest maps), except in a cave side room (below). The effect shakes no leaves loose. Wind has no sound.
 
 ### Cave side rooms ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873), playtest 5 F6, the author's decision of 2026-12-06)
 
@@ -687,10 +687,8 @@ author added two things, built too: the whole floor is bare stone, so that traps
 [copse den](references/caves/copse-den-cave.png) (before: [copse-den-before.png](references/caves/copse-den-before.png)),
 [fork den](references/caves/fork-den-cave.png) (before: [fork-den-before.png](references/caves/fork-den-before.png)). The sketches
 the author judged: [copse](references/caves/copse-den-cave-sample.png), [fork](references/caves/fork-den-cave-sample.png),
-[the two floor lips](references/caves/floor-lip-options.png). In the running web build (2026-12-06, the art and the ceiling as they were before the redraw), entered through each decoy:
-[copse den](references/caves/copse-den-cave-web.png), [fork den](references/caves/fork-den-cave-web.png), and a stone caught falling in each:
-[copse](references/caves/copse-den-stone-falling-web.png), [fork](references/caves/fork-den-stone-falling-web.png). Not seen yet: the desktop
-build and a phone; the stones' sound was not heard (the capture is silent).
+[the two floor lips](references/caves/floor-lip-options.png). The build with the solid ceiling and the redrawn wall has not been checked in the running game ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)): a web capture of
+2026-12-06 showed the art and the ceiling as they were before, and was removed as stale. The stones' sound has not been heard in a den.
 
 | Part | Look | Why it is drawn this way |
 |---|---|---|
@@ -704,7 +702,7 @@ build and a phone; the stones' sound was not heard (the capture is silent).
 | Depth | back-plane stalagmite mounds standing on the floor, 25 to 80 px tall, darker than the wall behind them, with a thin lit right edge (light from up and right, D117); behind them the far column and stalactites of `cave-far` | planes without a layer's parallax: the rooms are one screen wide, the camera never moves sideways in them |
 | Light | none drawn. Sprites keep their rim lit from up and right (D168, D176: a sprite convention of the world's light, not a visible moon) | a drawn light shaft would put a bright shape behind the crowd, against D76. The author's choice, 2026-12-06 |
 | Decor | the floor decor of D177, thick with mushrooms (`CAVE_PATTERN` in `tools/floor_decor.py`: 12 mushrooms in the copse den, 9 in the fork den, a low twig now and then). In a cave a piece keeps 8 px (16 in the forest) from traps, pickups and portals, and nothing from the walls, the start mark or the monsters' spawn spots | the author, 2026-12-07: the bare floor read as empty. The pieces are drawn behind every object and trap, in the decor tier, so none covers anything; `validateContrast` measures every one |
-| Falling stones | the forest's own trap as it is (D45, D194: `trap-stone-lip`, its grit, the ground shadow), hung from the underside of the solid ceiling (y 48), where the lip is drawn against the dark rock behind: five in the copse den, four in the fork den (the author's addition, 2026-12-06), the two far ones of each den with a trigger 136 px ahead of the column (the author, 2026-12-07, [TRAPS.md](TRAPS.md#falling-stone-fallingstone)). No new art | the lip's outline measures 0.50 to 0.55 there (the active tier's floor is 0.28), so the rock behind it does not hide it (D71) |
+| Falling stones | the forest's own trap as it is (D45, D194: `trap-stone-lip`, its grit, the ground shadow), hung from the underside of the solid ceiling (y 48), where the lip is drawn against the dark rock behind: five in the copse den, four in the fork den (the author's addition, 2026-12-06), the two far ones of each den with a trigger 136 px ahead of the column (the author, 2026-12-07, [TRAPS.md](TRAPS.md#falling-stone-fallingstone)). No new art | the lip's outline measures 0.49 to 0.53 there (the active tier's floor is 0.28), so the rock behind it does not hide it (D71) |
 | Gone | the tree (trunk and crown), the foreground and near-foreground groups, the wind's glints, the giant leaves | the argument is in the table below |
 
 **What is solid, and what only looks thick: the numbers.** The dens are 640 px wide and the camera is 640 px wide, so the view
@@ -758,7 +756,7 @@ stone 0.644, thorn root 0.597. Floor decor in the dens: outline at most 0.188 (l
 wall's values or to where a stone or a far silhouette lies is measured.
 
 **How it is built.**
-- Art: `art/parallax/forest/cave.grid` (the back wall, the roof and side masses, horns and mounds) and eight pieces in
+- Art: `art/parallax/forest/cave.grid` (the back wall, the roof and side masses, horns and mounds) and fourteen pieces in
   `art/terrain/forest/terrain.grid` (two lips, two bare rock feet, three floor bodies of stone and the darker one under them, four
   ceiling undersides and two wall heads).
   **How the cave grid was made** (2026-12-07): the coding agent typed every colour and pixel row by hand, as runs; no script and no

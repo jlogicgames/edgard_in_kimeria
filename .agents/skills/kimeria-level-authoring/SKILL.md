@@ -65,7 +65,9 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
   width / 2, y 0), its leaves 12 px clear of gameplay and off solid blocks and play tiles, or an accepted gap recorded on the
   card ([ART_DIRECTION.md](../../../docs/ART_DIRECTION.md), "Trees and crowns"); `DecorTest`, `check_tiled_links.py` and
   `validateContrast` check it, and `WindRoomsTest` (D163) rerun, since a crown carries the wind's glints.
-- Every forest room has a foreground ([kimeria-parallax](../kimeria-parallax/SKILL.md)): a new, widened or rearranged room
+- A side room is a cave (D209, [ART_DIRECTION.md](../../../docs/ART_DIRECTION.md), "Cave side rooms"): `cave` on its `SideRoom`, a
+  `cave-ceiling` block, its typed entry in `tools/cave_rooms.py`, no tree and no foreground.
+- Every other forest room has a foreground ([kimeria-parallax](../kimeria-parallax/SKILL.md)): a new, widened or rearranged room
   updates its lists in `tools/parallax_game.py` and runs `validateParallax`. From 736 px wide it also needs pieces in its middle
   (D153), and a room with a falling or thrown stone takes no canopy (D113).
 - `HangingVine` (SpawnPoints, 8x40, no properties) is cosmetic scenery that sways when a falling stone lands within 160 px:
