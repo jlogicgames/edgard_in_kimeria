@@ -753,12 +753,16 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
 - `tools/check_doc_gaps.py` (`validateDocGaps`): a gap marker on a changed doc line needs an issue reference
   (AGENTS.md). It judges the whole branch (changes since the merge-base with `origin/main`, plus the working tree), or
   only uncommitted changes when `origin/main` is absent, and says so. `-PdocGapBase=<ref>` picks another base.
-- CI: [`.github/workflows/check.yml`](../.github/workflows/check.yml) runs on every pull request to `main`: a full-history
-  checkout (`fetch-depth: 0`, so `origin/main` and the merge-base exist), JDK 17 as in the deploy workflows,
-  `./gradlew :core:check`, then `python -m unittest discover -s tools -p 'test_*.py'` (with Pillow, which
-  `test_forest_trap_sprites.py` needs, and numpy, which the contrast and parallax gates need), because `:core:check`
-  runs only the text-style and style-system tool tests. No deploy and no secrets; the two deploy workflows still build
-  the releases on a push to `main`.
+- CI: [`.github/workflows/check.yml`](../.github/workflows/check.yml) runs on every pull request to `main` as three jobs
+  side by side, JDK 17 as in the deploy workflows. `java-tests` runs `./gradlew :core:test` (`allocationTest` follows
+  it). `gates` runs `./gradlew :core:check` without the Java tests and the gate-test tasks, on a full-history checkout
+  (`fetch-depth: 0`, so `origin/main` and the merge-base exist). `tool-tests` runs
+  `python -m unittest discover -s tools -p 'test_*.py'`, so every tool test runs once; a new `test*Gate` task joins
+  the `-x` list of `gates`. Both Python jobs install Pillow (which `test_forest_trap_sprites.py` needs) and numpy (the
+  contrast and parallax gates). No deploy and no secrets; the two deploy workflows still build the releases on a push
+  to `main`.
+- `org.gradle.parallel=true` runs the Python gates (root project) beside `:core:test`; `allocationTest` waits for them,
+  since its numbers move when the machine is busy.
 - `tools/check_skills.py` (`validateSkills`): shared skills, [their index](../.agents/skills/README.md) and the Claude
   pointers agree; English only.
 - Both run after `testStyleSystemGates` (their unit tests and the dispatcher's) in `:core:check`, not in the release

@@ -1,8 +1,11 @@
 name: Check
 
-# Runs the gates of docs/STYLE_SYSTEM.md on every pull request to main: the core tests and every validate* task of
-# :core:check, then the Python tools' own tests (only the text-style and style-system ones run inside :core:check).
-# No deploy, no secrets.
+# Runs the gates of docs/STYLE_SYSTEM.md on every pull request to main, as three jobs side by side:
+# - java-tests: :core:test (allocationTest runs after it);
+# - gates: every other task of :core:check, the validate* gates;
+# - tool-tests: every Python tool test, once.
+# Together they are :core:check plus the tool tests. The gates job leaves out the Java tests and the gate-test tasks
+# (test*Gate*, test files of tools/ that tool-tests runs), so nothing runs twice. No deploy, no secrets.
 
 on:
   pull_request:
@@ -16,12 +19,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  java-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :core:test
+
+  gates:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          # validateDocGaps judges the branch since its merge-base with origin/main, so it needs the full history.
+          # validateDocGaps and the changed-line gates judge the branch since its merge-base with origin/main, so they
+          # need the full history.
           fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
@@ -31,7 +46,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # Pillow reads the PNGs for validateContrast (in :core:check) and the sprite tool tests; numpy is for the contrast gate (tools/check_contrast.py) and the parallax gate (tools/parallax_mock.py).
+      # Pillow reads the PNGs and numpy does the maths for validateContrast and validateParallax.
       - run: python -m pip install "Pillow==12.3.0" "numpy==2.5.1"
-      - run: ./gradlew :core:check
+      - run: >-
+          ./gradlew :core:check -x :core:test -x :core:allocationTest
+          -x testTextStyleGate -x testContrastGate -x testParallaxGate -x testWindSpotsGate -x testStyleSystemGates
+
+  tool-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Pillow and numpy are what the sprite, contrast and parallax tool tests import.
+      - run: python -m pip install "Pillow==12.3.0" "numpy==2.5.1"
       - run: python -m unittest discover -s tools -p 'test_*.py'

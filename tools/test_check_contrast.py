@@ -897,6 +897,10 @@ FAR_ROOM_X = 4960          # forest-1-deadfall: a room that does not start at th
 FAR_ROOM_WIDTH = 640
 SAMPLE_Y = 100
 PLAY_TILES = 20
+SKIP_BOX = 40              # boxes across forest-1 for the empty-cell skip, off the tile grid
+SKIP_STEP_X = 232
+SKIP_STEP_Y = 56
+SKIP_CELLS = 3             # a 3 x 3 cell test layer with one drawn pixel
 
 
 class SceneryCompositeTest(unittest.TestCase):
@@ -928,6 +932,26 @@ class SceneryCompositeTest(unittest.TestCase):
         first, second = (scene.backgrounds((cam, VIEW_TOP, cam + gate.VIEW_WIDTH, VIEW_BOTTOM), cam)[0] for cam in (0, PLAY_TILES * gate.TILE))
         self.assertNotEqual(first.tobytes(), flat.crop(VIEW_BOX).tobytes())
         self.assertNotEqual(first.tobytes(), second.tobytes())
+
+    def test_skipping_empty_layer_cells_draws_the_same_background(self):
+        scene = gate.Scene(FOREST_1_MAP, gate.map_roots()[FOREST_1_MAP])
+        boxes = [(x, y, x + SKIP_BOX, y + SKIP_BOX) for x in range(0, scene.size[0] - SKIP_BOX, SKIP_STEP_X)
+                 for y in range(0, scene.size[1] - SKIP_BOX, SKIP_STEP_Y)]
+        skipping = [image.tobytes() for box in boxes for image in scene.backgrounds(box, box[0])]
+        with mock.patch.object(gate, 'draws_in', return_value=True):
+            everything = [image.tobytes() for box in boxes for image in scene.backgrounds(box, box[0])]
+        self.assertEqual(skipping, everything)
+
+    def test_only_a_box_touching_a_drawn_pixel_is_composited(self):
+        image = Image.new('RGBA', (SKIP_CELLS * gate.TILE, SKIP_CELLS * gate.TILE))
+        image.paste(INK, (gate.TILE, gate.TILE, gate.TILE + 1, gate.TILE + 1))  # a test fixture: cell (1, 1)'s first pixel
+        drawn = gate.drawn_cells(image)
+        self.assertTrue(gate.draws_in(drawn, gate.TILE - 1, gate.TILE - 1, gate.TILE + 1, gate.TILE + 1))
+        self.assertFalse(gate.draws_in(drawn, 0, 0, gate.TILE, gate.TILE), 'a box ending where the cell starts')
+        last, end = (SKIP_CELLS - 1) * gate.TILE, SKIP_CELLS * gate.TILE
+        self.assertFalse(gate.draws_in(drawn, last, last, end, end), 'an empty cell')
+        self.assertFalse(gate.draws_in(drawn, -end, -end, -gate.TILE, -gate.TILE), 'wholly off the layer')
+        self.assertTrue(gate.draws_in(drawn, -gate.TILE, -gate.TILE, end + gate.TILE, end + gate.TILE))
 
     def test_a_map_without_a_background_layer_fails_loudly(self):
         root = ET.fromstring('<map width="1" height="1"><tileset firstgid="1" source="ForestTerrain.tsx"/>'

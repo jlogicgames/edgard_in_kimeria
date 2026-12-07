@@ -207,6 +207,10 @@ val validateSkills = tasks.register<Exec>("validateSkills") {
 }
 project(":core").tasks.named("check") { dependsOn(validateDocGaps, validateSkills) }
 
+// The Python gates above run beside :core:test (org.gradle.parallel, gradle.properties), but never beside allocationTest,
+// whose numbers move when the machine is busy (core/build.gradle.kts).
+project(":core").tasks.matching { it.name == "allocationTest" }.configureEach { mustRunAfter(rootProject.tasks.withType<Exec>()) }
+
 // Native installer/app-image (bundles its own JRE -- nothing else to
 // install to play): .exe/.msi on Windows, .app/.dmg on macOS,
 // .deb/.rpm/app-image on Linux, at lwjgl3/build/jpackage/. jpackage can only
