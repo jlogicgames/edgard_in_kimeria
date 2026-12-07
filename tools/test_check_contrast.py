@@ -121,6 +121,18 @@ def background(colour=FOREST_BLUE):
     return Image.new('RGBA', (40, 40), colour)
 
 
+# Flight fixtures: a bat flying 3 tiles right and 2 left of FLIGHT_AT; a night strip with a pale patch the route ends over.
+FLIGHT_AT = 320
+FLIGHT_AT_SMALL = 8
+FLIGHT_OFF_NEG = 2
+FLIGHT_OFF_POS = 3
+FLIGHT_GROUND = 40
+FLIGHT_WIDTH = 64
+PATCH_X = 40
+STAND_IN_SIZE = 14  # a pale square in a 16 px frame stands in for the bat: loud on the night sky, lost on its own colour
+UNDER_FLOOR = 0.01  # an outline this far under the active floor
+TWO_ROUTES = 2
+FLYING_MIRROR_SHIFT = 2  # FlyingBeetle mirrored about its body's middle (x 21 in a 40 px frame) starts this far right
 BODY_FLOOR = 320  # the synthetic map's ground line, and the ledge above it no monster reaches
 BODY_LEDGE = 224
 BEETLE_X = 320
@@ -764,6 +776,90 @@ class ClassificationTest(unittest.TestCase):
         errors = gate.check_sprite('Spider:wall-left', results)
         self.assertEqual(len(errors), 1)
         self.assertIn('forest-2 x 16', errors[0])
+
+
+class FlightScene:
+    """A test fixture, not artwork: a still background image with the two methods of a Scene that a flight is measured through."""
+
+    def __init__(self, image):
+        self.image = image
+
+    def cameras(self, x, y, width, step):
+        return (None,)
+
+    def clamp(self, box):
+        left, top, right, bottom = box
+        return max(0, left), max(0, top), min(self.image.width, right), min(self.image.height, bottom)
+
+    def backgrounds(self, box, cam):
+        return [self.image.crop(box)]
+
+
+class FlightTest(unittest.TestCase):
+    """A flyer is measured along its whole route (D76): a bat that starts over a dark sky and flies past a pale patch fails."""
+
+    def bat(self, vertical, off_neg, off_pos):
+        return {'isVertical': 'true' if vertical else 'false', 'offNeg': str(off_neg), 'offPos': str(off_pos)}
+
+    def test_a_bat_is_placed_at_every_pixel_of_its_line_across_or_up_and_down(self):
+        low, high = FLIGHT_AT - FLIGHT_OFF_NEG * gate.TILE, FLIGHT_AT + FLIGHT_OFF_POS * gate.TILE
+        across = list(gate.bat_parts(FLIGHT_AT, FLIGHT_AT, self.bat(False, FLIGHT_OFF_NEG, FLIGHT_OFF_POS)))
+        self.assertEqual([(x, y) for _, x, y, _, _ in across], [(x, FLIGHT_AT) for x in range(low, high + 1)])
+        upright = list(gate.bat_parts(FLIGHT_AT, FLIGHT_AT, self.bat(True, FLIGHT_OFF_NEG, FLIGHT_OFF_POS)))
+        self.assertEqual([(x, y) for _, x, y, _, _ in upright], [(FLIGHT_AT, y) for y in range(low, high + 1)])
+
+    def test_flyers_are_measured_by_their_routes_and_not_once_where_they_start(self):
+        root = ET.fromstring(f'<map><objectgroup name="SpawnPoints"><object id="7" type="Bat" x="{FLIGHT_AT}" y="{FLIGHT_AT}">'
+                             f'<properties><property name="offPos" value="{FLIGHT_OFF_POS}"/></properties></object></objectgroup></map>')
+        errors = []
+        self.assertEqual(list(gate.placements(errors, {'forest-9': root})), [])
+        self.assertEqual(errors, [])
+        (name, route, parts), = gate.flight_routes({'forest-9': root})
+        self.assertEqual((name, route, len(parts)), ('forest-9', '7', FLIGHT_OFF_POS * gate.TILE + 1))
+
+    def test_a_flying_beetle_is_measured_facing_either_way(self):
+        part = ('FlyingBeetle', FLIGHT_AT, FLIGHT_AT, *gate.FLYING_FRAME)
+        right, left = gate.both_ways([part])
+        self.assertEqual(right, part)
+        self.assertEqual(left, ('FlyingBeetle-left', FLIGHT_AT + FLYING_MIRROR_SHIFT, FLIGHT_AT, *gate.FLYING_FRAME))
+
+    def test_the_flight_arrays_give_what_measure_gives_at_every_position(self):
+        frame, = gate.frames('Bat')[:1]
+        random = np.random.default_rng(SEED)
+        noise = random.integers(0, gate.CHANNEL_MAX, (FLIGHT_GROUND, FLIGHT_GROUND, gate.ALPHA + 1), dtype=np.uint8, endpoint=True)
+        noise[..., gate.ALPHA] = gate.CHANNEL_MAX
+        ground = Image.fromarray(noise, 'RGBA')
+        spots = [(x, y, frame.width, frame.height) for x in (-PAST_EDGE, FLIGHT_AT_SMALL) for y in (-PAST_EDGE, FLIGHT_AT_SMALL)]
+        (left, top, array), = gate.flight_window(FlightScene(ground), None, spots)
+        lefts = np.array([x - left for x, _, _, _ in spots])
+        tops = np.array([y - top for _, y, _, _ in spots])
+        outlines, bodies = gate.FlightFrame(frame).measure(array, lefts, tops)
+        for n, (x, y, _, _) in enumerate(spots):
+            outline, body = gate.measure(frame, ground, x, y)
+            self.assertAlmostEqual(outlines[n], outline)
+            self.assertAlmostEqual(bodies[n], body)
+
+    def test_a_patch_far_along_the_route_fails_and_names_the_route_and_the_spot(self):
+        night = Image.new('RGBA', (FLIGHT_WIDTH, FLIGHT_GROUND), NIGHT + (gate.CHANNEL_MAX,))
+        parts = list(gate.bat_parts(0, FLIGHT_AT_SMALL, self.bat(False, 0, FLIGHT_OFF_POS)))
+        patched = night.copy()
+        patched.paste(WHITE_RIM, (PATCH_X, 0, FLIGHT_WIDTH, FLIGHT_GROUND))
+        self.assertGreater(PATCH_X, gate.TILE, 'the start of the route is clear of the patch')
+        errors, lowest = [], []
+        with mock.patch.object(gate, 'frames', return_value=[square(WHITE_RIM, size=STAND_IN_SIZE)]):
+            for ground in (night, patched):
+                rows = gate.measure_flight(FlightScene(ground), parts)['Bat']
+                errors.append(gate.check_sprite('Bat', [('forest-9', r.x, r.outline, r.body, r.camera, r.y, '7') for r in rows]))
+                lowest.append(min(rows, key=lambda r: r.outline))
+        self.assertEqual(errors[0], [], 'it reads over the night sky')
+        error, = errors[1]
+        self.assertIn('the route of object 7', error)
+        self.assertGreater(lowest[1].x, PATCH_X - gate.TILE)
+
+    def test_every_failing_route_is_named(self):
+        low = gate.ACTIVE_OUTLINE_MIN - UNDER_FLOOR
+        results = [('forest-9', 0, low, 0, None, 0, route) for route in ('7', '7', '8')]
+        self.assertEqual(len(gate.check_sprite('Bat', results)), TWO_ROUTES)
 
 
 class ShippedArtTest(unittest.TestCase):
