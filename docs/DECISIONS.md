@@ -7348,3 +7348,22 @@ points above are met where the text does not say, and what was added:
 - **What is lost:** the dens no longer share the forest's night and moon; the bats clear the active outline floor by only 0.006 to 0.009 and the copse den's flying beetle by 0.009, so any change to the wall's values is measured.
 - **Verification:** the automated gates and a tool render of both dens. The build with the solid ceiling and the redrawn wall was checked in the running game: the author played the merged build on 2026-12-07 and reported it OK (platform not stated; [#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873)).
 - **Tracked in:** #873.
+
+## D210. Allocation differences are medians of paired windows run by one frame code (2026-12-07, extends D83)
+
+- **Problem:** three allocation tests subtracted two single measurement windows and failed at random. Which figure a window reads
+  depends on the JIT state (the sword scene at rest read 272 or 416 B/frame), so the subtraction could be far above the ceiling or
+  far below zero, and a negative result would hide a real allocation. In 150 runs of the class on GraalVM CE 25.0.2:
+  `heroSwingingThroughTheRealLevel` failed 3 times (50.6, 54.1, 98.0 B/frame) and read about -118 19 times;
+  `forestForkDenWithItsWholeCrowdAlive` read -94.3 once (it had failed at 70.3 in an earlier series);
+  `copseDenWithItsWholeCrowdThroughTheRealLevel` failed once (15.8), and 6 times in 150 once the first two had changed the JIT
+  state of the shared test JVM.
+- **Change:** the three differences are `AllocationProbe.medianPairedDifference`, as in D83, over 15 pairs. Both scenes of a pair run
+  through the same frame lambda, which picks the scene by an index, so the two cannot be compiled differently. A window holds whole
+  cycles: five swings (300 frames); one den cycle from a reset room (fork den 300 frames, copse den 600, there and back). The
+  copse den now resets before every window, so its whole crowd acts in each measured one. Its 420 B total is measured as before.
+- **No ceiling changed:** `SWORD_SWING_CEILING`, `FOREST_FORK_DEN_CROWD_CEILING` and `COPSE_DEN_CROWD_CEILING` stay 8 B/frame.
+- **Verified:** 500 runs of the whole class, each in a fresh JVM (300 one after another, 200 eight at a time, load average up to 81),
+  with no failure; the sword read 2.0, the fork den 0.3 and the copse den 0.1 B/frame in every one of them. 60 more runs on
+  Temurin 25.0.3 passed (sword 1.6 or 2.0, the dens the same). A deliberate 24 B allocation fails each test 10 of 10: in `Player.update` on swing frames (13 to 14 B/frame),
+  in each bat of the fork den (48.3) and on half of the bat updates of the copse den (24.1).
