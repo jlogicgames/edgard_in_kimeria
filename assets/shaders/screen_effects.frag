@@ -41,6 +41,8 @@ uniform float uLift;    // gamma below 1 lifts the dark-blue forest before the p
 uniform float uDither;  // ordered-dither amplitude; 0 is a hard posterize
 uniform float uCrt;     // 0 or 1
 uniform float uScan;    // scanline depth
+uniform float uScanRows;  // pixel rows per scanline, a whole number: VideoFilter.scanRows
+uniform float uScanShift; // where in its row the profile is read: VideoFilter.scanShift
 uniform float uMask;    // RGB triad strength; 0 when a logical pixel is under 3 screen pixels
 uniform float uBleed;   // horizontal bloom, in logical pixels
 uniform float uVig;     // vignette strength
@@ -70,12 +72,13 @@ vec3 cga(vec3 c, vec2 uv) {
     return nearestPal(clamp(c, 0.0, 1.0));
 }
 
-float scanline(float y) {
-    return 1.0 - uScan + uScan * sin(3.14159265 * fract(y));
+// Counted in whole pixel rows, not in logical ones: at a fractional scale logical rows would beat against the pixels.
+float scanline(float pixelRow) {
+    return 1.0 - uScan + uScan * sin(3.14159265 * (mod(floor(pixelRow), uScanRows) + uScanShift) / uScanRows);
 }
 
 vec3 crt(vec3 c, vec2 uv) {
-    c *= scanline(uv.y * uRes.y);
+    c *= scanline(uv.y * uPx.y);
     float col = mod(floor(uv.x * uPx.x), 3.0);
     vec3 tri = vec3(step(col, 0.5), step(0.5, col) * step(col, 1.5), step(1.5, col));
     c *= (1.0 - uMask + uMask * 1.5 * tri) * (1.0 + 0.5 * uMask);

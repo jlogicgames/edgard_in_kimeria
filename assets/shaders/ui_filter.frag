@@ -19,6 +19,8 @@ uniform float uViewScale;  // backbuffer pixels per logical pixel
 uniform float uCga;
 uniform float uCrt;
 uniform float uScan;
+uniform float uScanRows;
+uniform float uScanShift;
 uniform float uVig;
 uniform float uLift;
 uniform int   uPalN;
@@ -42,7 +44,10 @@ void main() {
     vec3 c = t.rgb;
     vec2 p = (gl_FragCoord.xy - uViewOrigin) / uViewScale;
     if (uCga > 0.5 && uTextLevel >= 1) c = nearestPal(pow(c, vec3(uLift)));
-    if (uCrt > 0.5 && uTextLevel >= 2) c *= 1.0 - uScan + uScan * sin(3.14159265 * fract(p.y));
+    if (uCrt > 0.5 && uTextLevel >= 2) { // the scene's scanlines, row for row
+        float row = mod(floor(gl_FragCoord.y - uViewOrigin.y), uScanRows);
+        c *= 1.0 - uScan + uScan * sin(3.14159265 * (row + uScanShift) / uScanRows);
+    }
     if (uCrt > 0.5 && uTextLevel >= 3) {
         vec2 uv = p / uRes;
         vec2 v = uv * (1.0 - uv);
