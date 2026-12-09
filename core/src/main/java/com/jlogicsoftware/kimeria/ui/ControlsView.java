@@ -87,10 +87,10 @@ public final class ControlsView {
 
     /** One row per action for the keyboard or the pad: label, right-hand cell, left-hand cell. Letters and Esc/Start stay as written. */
     public static String[][] rows(Mode mode, Language l) {
-        String upDown = Msg.KEY_UP.t(l) + " / " + Msg.KEY_DOWN.t(l);
+        String upDown = Msg.KEY_UP.t(l) + " / " + Msg.KEY_DOWN.t(l), leftRight = Msg.KEY_LEFT.t(l) + " / " + Msg.KEY_RIGHT.t(l);
         if (mode == Mode.KEYBOARD) {
             return new String[][]{
-                {Msg.MOVE.t(l), "A / D", Msg.KEY_ARROWS.t(l)},
+                {Msg.MOVE.t(l), "A / D", leftRight},
                 {Msg.CLIMB.t(l), "W / S", upDown},
                 {Msg.PICK_UP_USE.t(l), "W", Msg.KEY_UP.t(l)},
                 {Msg.PUT_DOWN.t(l), "S", Msg.KEY_DOWN.t(l)},

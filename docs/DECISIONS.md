@@ -7418,10 +7418,10 @@ points above are met where the text does not say, and what was added:
 
 ## D213. Sixth external playtest: findings and direction ([#899](https://github.com/jlogicgames/edgard_in_kimeria/issues/899) to [#906](https://github.com/jlogicgames/edgard_in_kimeria/issues/906), 2026-12-09)
 
-- **Status:** all findings decided by the author on 2026-12-09; nothing built yet. Record, analysis and the issue of each change: [PLAYTEST_6.md](PLAYTEST_6.md); umbrella [#906](https://github.com/jlogicgames/edgard_in_kimeria/issues/906). Build: the web build with the room label of #869 and the loading screen of D201; Ukrainian text; device not recorded.
+- **Status:** all findings decided by the author on 2026-12-09; built so far: the menu text of #899 (2026-12-09), the rest is open. Record, analysis and the issue of each change: [PLAYTEST_6.md](PLAYTEST_6.md); umbrella [#906](https://github.com/jlogicgames/edgard_in_kimeria/issues/906). Build: the web build with the room label of #869 and the loading screen of D201; Ukrainian text; device not recorded.
 - **Decisions:**
   - **Art style (F1):** everything is pixel art; the loading screen of D212 ([#896](https://github.com/jlogicgames/edgard_in_kimeria/issues/896)) is the answer, no new issue.
-  - **Menu text ([#899](https://github.com/jlogicgames/edgard_in_kimeria/issues/899), F2 to F4):** whole On/Off words in uk, be and pl; the Ukrainian key list follows the `key: action` pattern of the other catalogs; "Left / Right" in place of "Arrows" on the Controls screen, EN approved first.
+  - **Menu text ([#899](https://github.com/jlogicgames/edgard_in_kimeria/issues/899), F2 to F4):** whole On/Off words in uk, be and pl; the Ukrainian key list follows the `key: action` pattern of the other catalogs; "Left / Right" in place of "Arrows" on the Controls screen, EN approved first. Done 2026-12-09: the three text fixes landed together; `KEY_ARROWS` became `KEY_LEFT` and `KEY_RIGHT`.
   - **Accessibility width ([#900](https://github.com/jlogicgames/edgard_in_kimeria/issues/900), F5):** the items look like the rest of the menus; the layout is chosen on frames.
   - **About ([#901](https://github.com/jlogicgames/edgard_in_kimeria/issues/901), F6, F7):** the About page and the Game rules page become one page; amends the About page of #531.
   - **Pause overlap ([#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902), F8, bug):** the menu key list and the room label of D208 never overlap.
