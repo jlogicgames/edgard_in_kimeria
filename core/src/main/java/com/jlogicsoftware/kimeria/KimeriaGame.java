@@ -218,8 +218,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final Runnable NO_ACTION = () -> { };
     private final FpsLabel fpsLabel = new FpsLabel();
     private final RoomLabel roomLabel = new RoomLabel();
-    /** Whether this frame draws the level and room label: the menus' key list steps up above it (#902). */
-    private boolean roomLabelShown;
     private final Vector2 mouse = new Vector2();
     /** The About page's text and what it was joined for ({@link #aboutText}). */
     private String aboutText;
@@ -1182,12 +1180,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // HUD + overlays draw in fixed logical screen space (not affected by world camera).
         batch.setProjectionMatrix(screenCamera.combined);
         batch.begin();
-        boolean labelsShown = !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer;
-        String fpsText = debugMode && labelsShown ? fpsLabel.text(Gdx.graphics.getFramesPerSecond()) : "";
-        // The level and room label is the one thing that is not debug-only (#869): drawn in every build wherever the FPS counter would be.
-        String roomText = levelVisible && level != null && labelsShown
-            ? roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName()) : "";
-        roomLabelShown = !roomText.isEmpty();
+        String fpsText = debugMode && labelsShown() ? fpsLabel.text(Gdx.graphics.getFramesPerSecond()) : "";
         if (levelVisible) {
             hud.render(batch, level != null ? level.boss() : null,
                 level != null && artifacts.bossWeaponDamageMultiplier(level.name) > 1f, player, fpsText);
@@ -1205,7 +1198,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         overlay.beginFrame();
         renderOverlay(batch, uiState == stateAtFrameStart);
         if (!fpsText.isEmpty()) overlay.topRight(fpsText, LOGICAL_W - Hud.FPS_RIGHT_MARGIN, Hud.FPS_TOP_MARGIN);
-        if (!roomText.isEmpty()) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
         overlay.flushText(batch);
         // The healer panel is opaque, so its pause button is drawn on top of it (the world HUD draws its own).
         if (uiState == UiState.HEALER) touchControls.renderPauseButton(batch);
@@ -1286,6 +1278,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private boolean menuBackdropActive(boolean levelVisible) {
         return !levelVisible && !storyScreenActive() && uiState != UiState.HEALER && uiState != UiState.TALE
             && !(uiState == UiState.PAUSED && pausedHealer);
+    }
+
+    /** Whether the FPS counter and the level and room label may show: not over a fade, a story, the tale or a conversation. */
+    private boolean labelsShown() {
+        return !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer;
+    }
+
+    /** The level and room label of this frame, or empty. It is not debug-only (#869): drawn in every build wherever the FPS counter would be. */
+    private String roomLabelText() {
+        if (level == null || uiState != UiState.PLAYING && uiState != UiState.PAUSED || !labelsShown()) return "";
+        return roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName());
     }
 
     /** Render only: the paused background must not poll input or advance its text. */
@@ -1517,6 +1520,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             tale.render(batch, overlay);
             return;
         }
+        // The level and room label is drawn here, with the menus' key list that steps up above it, so one cannot show without the other knowing (#902).
+        String roomText = roomLabelText();
+        boolean roomLabelShown = !roomText.isEmpty();
+        if (roomLabelShown) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
         Vector2 mouse = mouseLogical();
         boolean clicked = Gdx.input.justTouched();
         // Only up/down (and Tab/Shift+Tab) move through these vertical button
