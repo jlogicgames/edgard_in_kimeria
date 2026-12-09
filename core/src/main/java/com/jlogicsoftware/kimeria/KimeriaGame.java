@@ -83,6 +83,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private enum UiState {WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, INTRO, ENDING, ABOUT, OPTIONS, CONTROLS, ASSIST, LOADING, PLAYING, HEALER, PAUSED, TALE}
 
     private static final float LOGICAL_W = 640f, LOGICAL_H = 360f;
+    /** Clear space between the menus' key list and the level and room label under it (#902). */
+    static final float MENU_HINT_LABEL_GAP = 4f;
     /** Controls screen (D135): title, then {@link ControlsView} from y 52 to 228, then the two buttons. */
     private static final float CONTROLS_TITLE_Y = 10f, CONTROLS_BUTTONS_Y = 236f;
     /** Options (#494): the title's top, and the band between the title and the menu hint that its button list is centred in. */
@@ -216,6 +218,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final Runnable NO_ACTION = () -> { };
     private final FpsLabel fpsLabel = new FpsLabel();
     private final RoomLabel roomLabel = new RoomLabel();
+    /** Whether this frame draws the level and room label: the menus' key list steps up above it (#902). */
+    private boolean roomLabelShown;
     private final Vector2 mouse = new Vector2();
     /** The About page's text and what it was joined for ({@link #aboutText}). */
     private String aboutText;
@@ -1183,6 +1187,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // The level and room label is the one thing that is not debug-only (#869): drawn in every build wherever the FPS counter would be.
         String roomText = levelVisible && level != null && labelsShown
             ? roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName()) : "";
+        roomLabelShown = !roomText.isEmpty();
         if (levelVisible) {
             hud.render(batch, level != null ? level.boss() : null,
                 level != null && artifacts.bossWeaponDamageMultiplier(level.name) > 1f, player, fpsText);
@@ -1615,7 +1620,19 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             overlay.buttons(batch, menu, cx, y, mouse, clicked, confirm, back, onHover, onActivate);
         }
 
-        if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) overlay.hint(Msg.MENU_HINT.t(language), cx, LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN);
+        if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) {
+            String keys = Msg.MENU_HINT.t(language);
+            overlay.hint(keys, cx, menuHintBottom(roomLabelShown) - overlay.hintHeight(keys, cx));
+        }
+    }
+
+    /**
+     * Where the menus' key list ends, from the top of the picture. Over play (the pause menu) the level and room label sits in the same band
+     * (D208, {@link Hud#ROOM_LABEL_TOP}), so the key list ends {@link #MENU_HINT_LABEL_GAP} px above it and both stay readable (#902); with no label
+     * it ends where it always did, {@link Overlay#HINT_BOTTOM_MARGIN} above the bottom edge.
+     */
+    static float menuHintBottom(boolean roomLabelShown) {
+        return roomLabelShown ? Hud.ROOM_LABEL_TOP - MENU_HINT_LABEL_GAP : LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN;
     }
 
     /**
