@@ -110,10 +110,9 @@ class LocalizationLayoutTest {
                 for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.ASSIST, Msg.ABOUT, Msg.PAUSE_MENU, Msg.LOADING})
                     assertTrue(new GlyphLayout(title, message.t(language)).width <= 608, prefix + message);
                 for (Msg message : new Msg[]{Msg.PLAY, Msg.CONTINUE, Msg.NEW_GAME, Msg.CONFIRM, Msg.CANCEL,
-                    Msg.ABOUT, Msg.OPTIONS, Msg.ASSIST, Msg.EXIT, Msg.BACK, Msg.RESUME, Msg.RESTART_LEVEL, Msg.TALE_SO_FAR, Msg.EXIT_TO_MENU, Msg.RULES, Msg.CONTROLS})
+                    Msg.ABOUT, Msg.OPTIONS, Msg.ASSIST, Msg.EXIT, Msg.BACK, Msg.RESUME, Msg.RESTART_LEVEL, Msg.TALE_SO_FAR, Msg.EXIT_TO_MENU, Msg.CONTROLS})
                     assertTrue(new GlyphLayout(button, message.t(language)).width <= 544, prefix + message);
                 assertTrue(height(body, Msg.NEW_GAME_CONFIRMATION.t(language), 290) <= 80, prefix + "confirmation");
-                assertTrue(height(body, Msg.ABOUT_RULES.t(language), 580) <= 140, prefix + "rules");
                 assertTrue(height(dialogue, Msg.HEALER.t(language), 100) <= 20, prefix + "speaker name");
                 assertTrue(new GlyphLayout(body, language.nativeName()).width <= 260, prefix + "language name");
                 assertTrue(height(hint, Msg.MENU_HINT.t(language), 608) <= 26, prefix + "menu hint");
@@ -133,12 +132,10 @@ class LocalizationLayoutTest {
                 // D138 (#492): the touch buttons carry pictograms, so the only touch text is the portrait strip's rotate prompt (D140, #493):
                 // at most two lines in the strip's 360 units minus the side margins, at the prompt's own large size.
                 assertTrue(lines(rotate, Msg.ROTATE_HINT.t(language), RotatePrompt.TEXT_WIDTH) <= 2, prefix + "rotate prompt");
-                // About pages (D135): the blurb and the rules each sit in the 610 px panel between the title and two buttons.
-                for (String page : List.of(
-                    Msg.ABOUT_GAME_STORY.t(language) + "\n\n" + Msg.ABOUT_GAME_PLAY.t(language) + "\n\n" + Msg.ABOUT_GAME_MORE.t(language),
-                    Msg.ABOUT_RULES.t(language) + "\n\n" + Msg.ABOUT_RULES_CARRY.t(language)))
-                    assertTrue(44 + height(body, page, 580) + 20 + 88 + 40 <= 332, prefix + "about page " + page.substring(0, 12));
-                assertTrue(new GlyphLayout(button, Msg.ABOUT_GAME.t(language)).width <= 544, prefix + "page button");
+                // About (D135, #901): the blurb and the rules are one page in the 610 px panel, between the title and the one Back button.
+                String about = Msg.ABOUT_GAME_STORY.t(language) + "\n\n" + Msg.ABOUT_GAME_PLAY.t(language) + "\n\n" + Msg.ABOUT_RULES.t(language)
+                    + "\n\n" + Msg.ABOUT_GAME_MORE.t(language);
+                assertTrue(44 + height(body, about, 580) + 20 + 40 + 40 <= 332, prefix + "about page");
                 // Controls screen (D135), body font as drawn: hand headers in one 162 px line, the touch preview's button
                 // labels in 96 px and its stick label in 80 px; rows and cells are measured in ControlsViewTest.
                 for (Msg message : new Msg[]{Msg.RIGHT_HAND, Msg.LEFT_HAND})

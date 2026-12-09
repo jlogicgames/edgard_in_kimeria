@@ -48,10 +48,8 @@ through the sleeping kingdom begins here."
 | `TALE_SO_FAR` | Pause menu, between Restart Level and Exit to Menu; hidden until a spread is told (#775, D191) | Each pause once the opening has been told | Label |
 | `LANGUAGE_LABEL`, `DISPLAY_LABEL`, `FULLSCREEN`, `WINDOWED`, `LEFT_HANDED_LABEL`, `ASSIST`, `LONGER_TRAP_WARNINGS`, `SCREEN_SHAKE`, `ON`, `OFF` | Options and Accessibility | Occasional | Label |
 | `MENU_HINT` | Bottom line of every menu (`overlay.hint`); not drawn on a touch-only device (touch available, no pad connected, #767: no keys to name, nothing replaces it) | Every menu screen with a keyboard or a pad | Plain, key list |
-| `RULES`, `ABOUT_GAME` | About page button | Occasional | Label |
 | `CONTROLS` | Options entry and Controls title | Occasional | Label |
-| `ABOUT_RULES`, `ABOUT_RULES_CARRY` | About, rules page | Occasional | Plain, terse |
-| `ABOUT_GAME_STORY`, `ABOUT_GAME_PLAY`, `ABOUT_GAME_MORE` | About, game page (D135) | Occasional | Plain, store description; names allowed |
+| `ABOUT_GAME_STORY`, `ABOUT_GAME_PLAY`, `ABOUT_RULES`, `ABOUT_GAME_MORE` | About, the one page of the game and its rules (D135, #901) | Occasional | Plain, store description; names allowed in the three `ABOUT_GAME_*`; `ABOUT_RULES` terse |
 | `RIGHT_HAND`, `LEFT_HAND`, `MOVE`, `JUMP`, `PAUSE`, `PICK_UP_USE`, `THROW_FIREBALL`, `KEY_ARROWS`, `KEY_UP`, `KEY_DOWN`, `PAD_DPAD`, `STICK_HINT` | Options > Controls (D135) | Occasional | Label, key table |
 | `LOADING` | Between levels | Each level load | Label |
 | `ROTATE_HINT` | Touch build held in portrait | Phones only | Plain imperative |
