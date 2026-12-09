@@ -472,7 +472,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 new ValueLabel(() -> Msg.INSTANT_TEXT.t(language), () -> (instantText ? Msg.ON : Msg.OFF).t(language)),
                 () -> { instantText = !instantText; settings.set(Settings.INSTANT_TEXT, instantText); }),
             new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
-        ), () -> uiState = UiState.OPTIONS, 440f);
+        ), () -> uiState = UiState.OPTIONS); // the standard floor: the buttons grow to the longest label, no more (#900)
 
         pauseMenu = new Menu(() -> Msg.PAUSE_MENU.t(language), null, List.of(
             new MenuItem(() -> Msg.RESUME.t(language), this::resumeGame),
