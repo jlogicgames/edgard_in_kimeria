@@ -61,7 +61,9 @@ Do not reintroduce coarse pixel scaling to these illustrations as a global style
   A prior frame's ripple or intensity must not leak into another draw.
 - Optional video modes (D214, `effects.VideoFilter`): the scene pass is `screen_effects.frag`, and the UI pass binds
   `ui_filter.frag` only while the text treatment is on. With every mode off the frame must stay as it was; check a changed pass
-  with the modes off and on (F8 to F10 in debug mode).
+  with the modes off and on (F8 to F10 in debug mode). `VideoRenderTest` counts which shader each draw call of a whole frame
+  used; it compiles no GLSL, so run `python3 -m unittest tools/test_shaders.py` after a shader change (needs `glslangValidator`;
+  CI always runs it).
 - Pause freezes simulation, not the presentation pass. Gameplay pause processes
   the frozen scene; healer pause processes the exact dialogue, never the world.
   HUD/menu ordering must preserve the crisp overlays described in README.
