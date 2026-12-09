@@ -1479,7 +1479,7 @@ Author-approved design, revised 2026-11-13. The whole point is doubt: the player
   collision block; vine sway never changes `ThornVine.lethalAt`/`everLethalIn`; an unknown `kind` fails
   the load (like the falling stone `skin`), and `tools/check_tiled_links.py` mirrors that check.
 - `SettingsTest`: default on for desktop; with the platform value `reduced` the default is off; a saved value always wins in both cases; round trip; `LocalizationLayoutTest` and the catalog validation
-  (new key present in all five bundles, label fits the 440 px Accessibility menu).
+  (new key present in all five bundles, label fits the Accessibility menu, as wide as its longest label, #900).
 - Sprite contracts: `SpriteSheetContractsTest`, `tools/sprite_layouts.py` and `validateSpriteArt` gain
   the `decor-*` and `decor-vine` sheets; the exporter and its tests gain a table for them.
 - Regression guard, no new test needed: `BossCombatTest` and `RoomTest` call

@@ -83,6 +83,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private enum UiState {WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, INTRO, ENDING, ABOUT, OPTIONS, CONTROLS, ASSIST, LOADING, PLAYING, HEALER, PAUSED, TALE}
 
     private static final float LOGICAL_W = 640f, LOGICAL_H = 360f;
+    /** Clear space between the menus' key list and the level and room label under it (#902). */
+    static final float MENU_HINT_LABEL_GAP = 4f;
     /** Controls screen (D135): title, then {@link ControlsView} from y 52 to 228, then the two buttons. */
     private static final float CONTROLS_TITLE_Y = 10f, CONTROLS_BUTTONS_Y = 236f;
     /** Options (#494): the title's top, and the band between the title and the menu hint that its button list is centred in. */
@@ -469,7 +471,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 new ValueLabel(() -> Msg.INSTANT_TEXT.t(language), () -> (instantText ? Msg.ON : Msg.OFF).t(language)),
                 () -> { instantText = !instantText; settings.set(Settings.INSTANT_TEXT, instantText); }),
             new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
-        ), () -> uiState = UiState.OPTIONS, 440f);
+        ), () -> uiState = UiState.OPTIONS); // the standard floor: the buttons grow to the longest label, no more (#900)
 
         pauseMenu = new Menu(() -> Msg.PAUSE_MENU.t(language), null, List.of(
             new MenuItem(() -> Msg.RESUME.t(language), this::resumeGame),
@@ -1175,11 +1177,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // HUD + overlays draw in fixed logical screen space (not affected by world camera).
         batch.setProjectionMatrix(screenCamera.combined);
         batch.begin();
-        boolean labelsShown = !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer;
-        String fpsText = debugMode && labelsShown ? fpsLabel.text(Gdx.graphics.getFramesPerSecond()) : "";
-        // The level and room label is the one thing that is not debug-only (#869): drawn in every build wherever the FPS counter would be.
-        String roomText = levelVisible && level != null && labelsShown
-            ? roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName()) : "";
+        String fpsText = debugMode && labelsShown() ? fpsLabel.text(Gdx.graphics.getFramesPerSecond()) : "";
         if (levelVisible) {
             hud.render(batch, level != null ? level.boss() : null,
                 level != null && artifacts.bossWeaponDamageMultiplier(level.name) > 1f, player, fpsText);
@@ -1197,7 +1195,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         overlay.beginFrame();
         renderOverlay(batch, uiState == stateAtFrameStart);
         if (!fpsText.isEmpty()) overlay.topRight(fpsText, LOGICAL_W - Hud.FPS_RIGHT_MARGIN, Hud.FPS_TOP_MARGIN);
-        if (!roomText.isEmpty()) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
         overlay.flushText(batch);
         // The healer panel is opaque, so its pause button is drawn on top of it (the world HUD draws its own).
         if (uiState == UiState.HEALER) touchControls.renderPauseButton(batch);
@@ -1278,6 +1275,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private boolean menuBackdropActive(boolean levelVisible) {
         return !levelVisible && !storyScreenActive() && uiState != UiState.HEALER && uiState != UiState.TALE
             && !(uiState == UiState.PAUSED && pausedHealer);
+    }
+
+    /** Whether the FPS counter and the level and room label may show: not over a fade, a story, the tale or a conversation. */
+    private boolean labelsShown() {
+        return !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer;
+    }
+
+    /** The level and room label of this frame, or empty. It is not debug-only (#869): drawn in every build wherever the FPS counter would be. */
+    private String roomLabelText() {
+        if (level == null || uiState != UiState.PLAYING && uiState != UiState.PAUSED || !labelsShown()) return "";
+        return roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName());
     }
 
     /** Render only: the paused background must not poll input or advance its text. */
@@ -1509,6 +1517,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             tale.render(batch, overlay);
             return;
         }
+        // The level and room label is drawn here, with the menus' key list that steps up above it, so one cannot show without the other knowing (#902).
+        String roomText = roomLabelText();
+        boolean roomLabelShown = !roomText.isEmpty();
+        if (roomLabelShown) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
         Vector2 mouse = mouseLogical();
         boolean clicked = Gdx.input.justTouched();
         // Only up/down (and Tab/Shift+Tab) move through these vertical button
@@ -1612,7 +1624,19 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             overlay.buttons(batch, menu, cx, y, mouse, clicked, confirm, back, onHover, onActivate);
         }
 
-        if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) overlay.hint(Msg.MENU_HINT.t(language), cx, LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN);
+        if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) {
+            String keys = Msg.MENU_HINT.t(language);
+            overlay.hint(keys, cx, menuHintBottom(roomLabelShown) - overlay.hintHeight(keys, cx));
+        }
+    }
+
+    /**
+     * Where the menus' key list ends, from the top of the picture. Over play (the pause menu) the level and room label sits in the same band
+     * (D208, {@link Hud#ROOM_LABEL_TOP}), so the key list ends {@link #MENU_HINT_LABEL_GAP} px above it and both stay readable (#902); with no label
+     * it ends where it always did, {@link Overlay#HINT_BOTTOM_MARGIN} above the bottom edge.
+     */
+    static float menuHintBottom(boolean roomLabelShown) {
+        return roomLabelShown ? Hud.ROOM_LABEL_TOP - MENU_HINT_LABEL_GAP : LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN;
     }
 
     /**

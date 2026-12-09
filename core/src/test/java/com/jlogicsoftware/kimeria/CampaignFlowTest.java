@@ -482,6 +482,9 @@ class CampaignFlowTest {
                     String where = language.code() + " " + name + " on=" + on;
                     float width = overlay.buttonsWidth(menu), x = 320f - width / 2f;
                     assertTrue(width <= Overlay.MAX_BUTTONS_W, where);
+                    // #900: Accessibility is no wider than its longest label asks, as every other menu. 300 px = measured maximum (284, be) plus headroom, see D213.
+                    assertEquals(Overlay.BUTTON_W, menu.buttonWidth, where);
+                    if (name.equals("assistMenu")) assertTrue(width <= 300, where + " is " + width + " px");
                     for (int i = 0; i < menu.items.size(); i++) {
                         String label = menu.items.get(i).label.get();
                         assertTrue(new com.badlogic.gdx.graphics.g2d.GlyphLayout(button, label).width <= width - 48, where + " " + label);

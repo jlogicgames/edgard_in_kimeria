@@ -50,7 +50,7 @@ through the sleeping kingdom begins here."
 | `MENU_HINT` | Bottom line of every menu (`overlay.hint`); not drawn on a touch-only device (touch available, no pad connected, #767: no keys to name, nothing replaces it) | Every menu screen with a keyboard or a pad | Plain, key list |
 | `CONTROLS` | Options entry and Controls title | Occasional | Label |
 | `ABOUT_GAME_STORY`, `ABOUT_GAME_PLAY`, `ABOUT_RULES`, `ABOUT_GAME_MORE` | About, the one page of the game and its rules (D135, #901) | Occasional | Plain, store description; names allowed in the three `ABOUT_GAME_*`; `ABOUT_RULES` terse |
-| `RIGHT_HAND`, `LEFT_HAND`, `MOVE`, `JUMP`, `PAUSE`, `PICK_UP_USE`, `THROW_FIREBALL`, `KEY_ARROWS`, `KEY_UP`, `KEY_DOWN`, `PAD_DPAD`, `STICK_HINT` | Options > Controls (D135) | Occasional | Label, key table |
+| `RIGHT_HAND`, `LEFT_HAND`, `MOVE`, `JUMP`, `PAUSE`, `PICK_UP_USE`, `THROW_FIREBALL`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_UP`, `KEY_DOWN`, `PAD_DPAD`, `STICK_HINT` | Options > Controls (D135) | Occasional | Label, key table |
 | `LOADING` | Between levels | Each level load | Label |
 | `ROTATE_HINT` | Touch build held in portrait | Phones only | Plain imperative |
 | `INTRO_SKIP_KEYBOARD`, `INTRO_SKIP_GAMEPAD` | Intro and ending, bottom right corner (keyboard: Esc; pad: Start; touch has its icon, no string) | Every story screen | Plain, "key: verb" (D118) |

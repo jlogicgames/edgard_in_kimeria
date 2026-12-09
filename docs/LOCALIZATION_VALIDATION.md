@@ -95,7 +95,7 @@ review ([#369](https://github.com/jlogicgames/edgard_in_kimeria/issues/369)). `H
 The #370 tutorial-tale rewrite (`HEALER_TALE_ROAD`, `HEALER_TALE_FAIRIES`, `HEALER_TALE_LIFT` (these three removed by #773), `HEALER_TALE_WITCH`,
 `EDGARD_TALE_READY`, `HEALER_TALE_BLESSING`) was likewise a machine-quality draft in uk, pl, de and be, accepted in that review.
 The #239 `SCREEN_SHAKE` label (Options -> Accessibility, "Screen shake") was likewise a machine-quality draft in
-uk, be, de and pl, accepted in that review; "<label>: Off" fits the 440 px Accessibility menu in all five
+uk, be, de and pl, accepted in that review; "<label>: Off" fits the Accessibility menu (as wide as its longest label, #900) in all five
 languages (`LocalizationLayoutTest`).
 The checks above do not claim testing on physical touch
 devices/gamepads, Safari/Firefox or Windows/Linux graphics backends. Existing

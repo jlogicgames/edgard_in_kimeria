@@ -79,7 +79,7 @@ F3 effects, F4 next level, F5 checkpoint, F6 next room remain unchanged (debug m
 is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `forest-2 | room 5/12 | forest-roost`,
 `forest-2 | side | forest-fork-den` in a side room, `forest-2 | room 12/12 | forest-boss` in the boss chamber
 ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); frames: `docs/references/room-label/`).
-It is hidden wherever the FPS label is hidden. Under `./gradlew runDev`
+It is hidden wherever the FPS label is hidden. Over the pause menu the menus' key list ends 4 px above it, so the two never overlap ([#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902)). Under `./gradlew runDev`
 alone, F7 restarts the hosted game ([Live editing](DEVELOPMENT.md#live-editing-gradlew-rundev)); it is not a game key.
 
 The Forest entrance has a stone, portable torch and a linked light to try the new
