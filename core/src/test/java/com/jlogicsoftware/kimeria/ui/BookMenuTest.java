@@ -18,7 +18,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * #903, D214: the menus written on the book. One arms and an ink line mark the chosen row; keyboard, mouse and touch work as on
+ * #903, D217: the menus written on the book. One arms and an ink line mark the chosen row; keyboard, mouse and touch work as on
  * the buttons they replace, over a hit area no smaller than theirs; the closed book of the web start screen opens on a press;
  * a leaf turns for {@link BookPage#TURN_SECONDS}.
  */

@@ -223,7 +223,7 @@ falls, what bursts) stand before the healer's three gifts (thread, spark, fairy)
 
 ## MVP ending — accepted 2026-10-19
 
-**Decided 2026-12-09 ([D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** the ending moves onto the book's last spreads and is followed by the endpaper ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)).
+**Decided 2026-12-09 ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** the ending moves onto the book's last spreads and is followed by the endpaper ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)).
 
 The playable MVP is finite: the existing three-room `forest-1` (trap course, route room and guard room) is level one; the forest's three rooms and boss
 (`forest-2`) form the last level. The forest guide scene follows the boss. After
@@ -247,7 +247,7 @@ starts from the opening and the `forest-0` tutorial. Later mechanics will expand
 additional stages and quests are outside the agreed MVP. See [MVP.md](MVP.md).
 
 
-## The little reader — accepted 2026-12-09 ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904), [D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142))
+## The little reader — accepted 2026-12-09 ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904), [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142))
 
 A child is reading the book the healer's tale is written in. The pages lost in the forest are the child's doing. The child has no name, is never seen and is never spoken of by Edgard or the healer: the player meets only the marks of a red pencil. They are drawings in the margins of The tale so far, on the fifth death of a run a drawing of Edgard lying dead, with "No! Not like that!" beside it, whose page turns back, and a library card in the back cover after the ending. The words wait for the author's approval in English, then go to all five catalogs ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)). L'Kardina's second phase, which the child asks for, is [#912](https://github.com/jlogicgames/edgard_in_kimeria/issues/912).
 
@@ -258,7 +258,7 @@ healer helps him. In the tale it is a silver thread: the healer tied it about Ed
 and holds the other end. When the night swallows Edgard, the healer draws the thread and Edgard
 rises again at the edge of the path. The returning is certain ("you will rise"), and the healer
 may name the fall ("when the night swallows you"). Once in a run, on the fifth
-death, a page of the book turns back in place of the thread ([D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)). This is narrative only: it adds no
+death, a page of the book turns back in place of the thread ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)). This is narrative only: it adds no
 checkpoint, resurrection, healing or persistence mechanic and changes no rule in
 [HEALER.md](HEALER.md#state-policy). The healer's name, origin and powers beyond this image stay
 undecided.

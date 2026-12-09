@@ -3,7 +3,7 @@ package com.jlogicsoftware.kimeria;
 /**
  * The screen as the host sees it. The web launcher supplies page fullscreen on browsers with the Fullscreen API
  * (Android Chrome, desktop browsers); iPhone Safari has none, so {@link #available()} is false there and the
- * Options entry is not offered (#226). The Android launcher is always full screen, so it offers no entry either, and
+ * Display entry (Options, Video) is not offered (#226). The Android launcher is always full screen, so it offers no entry either, and
  * supplies the screen density and the display cutout (D178).
  */
 public interface DisplayControl {

@@ -11,7 +11,7 @@ import java.io.InputStream;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * #903, D214: text on the book is read at 4.5:1 or better, measured against the shipped art: every pixel of the part of a leaf
+ * #903, D217: text on the book is read at 4.5:1 or better, measured against the shipped art: every pixel of the part of a leaf
  * that text may stand on, and every pixel of the leather behind the cover's title.
  */
 class BookContrastTest {

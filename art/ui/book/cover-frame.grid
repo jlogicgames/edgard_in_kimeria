@@ -1,4 +1,4 @@
-# The double gilt frame of the closed book (#921, D214), typed by hand: a nine-patch with a 3 px inset that tools/book_cover.py
+# The double gilt frame of the closed book (#921, D217), typed by hand: a nine-patch with a 3 px inset that tools/book_cover.py
 # stretches over the leather of art/ui/intro-book/cover.grid. An outer gilt line, one clear pixel, an inner dark line.
 size 8 8
 color a 6e5226

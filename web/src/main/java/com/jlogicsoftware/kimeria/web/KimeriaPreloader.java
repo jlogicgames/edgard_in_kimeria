@@ -31,7 +31,7 @@ import com.jlogicsoftware.kimeria.ui.TouchLayout;
 
 /**
  * The web build's loading screen, in place of libGDX's stock one: the closed book on black and a bevelled pixel bar under it
- * that fills as the files arrive (#921, D214).
+ * that fills as the files arrive (#921, D217).
  *
  * <p>It follows the stock {@code WebPreloadApplicationListener} step by step (load the logo, then
  * {@code assetLoader.preload}, then watch the queue and call {@code setPreloadReady()}), because that is the contract the

@@ -11,7 +11,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
 
 /**
- * Everything the web loading screen draws, in one allocation-free {@link #draw} (#921, D214): the closed book ({@link BookCover}) on
+ * Everything the web loading screen draws, in one allocation-free {@link #draw} (#921, D217): the closed book ({@link BookCover}) on
  * black, its title when the font and the language have arrived, and under the book, where "Play" will stand, a pixel bar that is
  * the progress (an ink outline lined up with the outline of the arms on the cover, a bevelled gold frame, a dark blue track and a
  * banded gold fill growing in whole cells, all in the arms' colours). It lives in {@code core} so the allocation budget can measure

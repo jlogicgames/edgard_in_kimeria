@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.Assets;
 
 /**
- * A box ruled in ink on a page of the book (#903, D214): the authored nine-patch {@code assets/images/ui/book-ink-frame.png}
+ * A box ruled in ink on a page of the book (#903, D217): the authored nine-patch {@code assets/images/ui/book-ink-frame.png}
  * (art/ui/book/ink-frame.grid), its corners as drawn and its plain sides stretched. The nine pieces are cut once; drawing
  * allocates nothing.
  */

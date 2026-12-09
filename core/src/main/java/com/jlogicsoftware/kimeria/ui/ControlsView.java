@@ -12,7 +12,7 @@ import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
- * The Controls page (D135, #532; on the book since #903, D214): one hand's layout on each leaf, the right hand on the left leaf,
+ * The Controls page (D135, #532; on the book since #903, D217): one hand's layout on each leaf, the right hand on the left leaf,
  * for the input mode in use. The hand in use is boxed in a ruled ink frame ({@link InkFrame}) and written in the darker ink, so
  * toggling Left-handed visibly moves the frame to the other leaf. The two rows (Left-handed, Back) belong to the menu and stand at the foot of the right leaf, from
  * {@link #ROWS_TOP}; this draws the headings and what is above them.

@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.effects.VideoPalette;
+import com.jlogicsoftware.kimeria.effects.VideoText;
 import com.jlogicsoftware.kimeria.ui.BookCover;
 import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.BossHud;
@@ -25,6 +27,7 @@ import com.jlogicsoftware.kimeria.ui.RotatePrompt;
 import com.jlogicsoftware.kimeria.ui.TouchLayout;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -113,20 +116,22 @@ class LocalizationLayoutTest {
                     assertTrue(new GlyphLayout(title, message.t(language)).width <= 608, prefix + message);
                 for (Msg message : new Msg[]{Msg.RESUME, Msg.RESTART_LEVEL, Msg.TALE_SO_FAR, Msg.EXIT_TO_MENU})
                     assertTrue(new GlyphLayout(button, message.t(language)).width <= 544, prefix + message);
-                // The book (#903, D214): every heading is one line of its column and every plain row one line beside the arms.
-                for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.ASSIST, Msg.ABOUT, Msg.RIGHT_HAND, Msg.LEFT_HAND})
+                // The book (#903, D217): every heading is one line of its column and every plain row one line beside the arms.
+                for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.VIDEO, Msg.AUDIO, Msg.ASSIST, Msg.ABOUT, Msg.RIGHT_HAND, Msg.LEFT_HAND})
                     assertTrue(new GlyphLayout(title, message.t(language)).width <= BookPage.WIDTH, prefix + message);
                 for (Msg message : new Msg[]{Msg.CONTINUE, Msg.NEW_GAME, Msg.CONFIRM, Msg.CANCEL, Msg.ABOUT, Msg.OPTIONS, Msg.ASSIST,
-                    Msg.EXIT, Msg.BACK, Msg.CONTROLS})
+                    Msg.EXIT, Msg.BACK, Msg.CONTROLS, Msg.VIDEO, Msg.AUDIO})
                     assertTrue(new GlyphLayout(button, message.t(language)).width <= BookPage.ROW_TEXT_W, prefix + message);
                 assertTrue(new GlyphLayout(button, Msg.PLAY.t(language)).width <= BookCover.TITLE_WIDTH, prefix + "play");
                 assertTrue(BookPage.CONFIRM_TEXT_TOP + lines(body, Msg.NEW_GAME_CONFIRMATION.t(language), BookPage.WIDTH) * FontSizes.TEXT_LINE
                     <= BookPage.BOTTOM, prefix + "confirmation");
                 // A setting's row: the value at the right, the name in what is left of the row, on two lines at most, no word broken.
                 for (Msg name : new Msg[]{Msg.LANGUAGE_LABEL, Msg.DISPLAY_LABEL, Msg.SOUND_LABEL, Msg.MUSIC_LABEL, Msg.LEFT_HANDED_LABEL,
-                    Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT}) {
+                    Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT, Msg.VIDEO_COLOURS, Msg.VIDEO_CRT, Msg.VIDEO_TEXT_FILTER}) {
                     String[] values = name == Msg.LANGUAGE_LABEL ? new String[]{language.nativeName()}
                         : name == Msg.DISPLAY_LABEL ? new String[]{Msg.FULLSCREEN.t(language), Msg.WINDOWED.t(language)}
+                        : name == Msg.VIDEO_COLOURS ? Arrays.stream(VideoPalette.values()).map(v -> v.label().t(language)).toArray(String[]::new)
+                        : name == Msg.VIDEO_TEXT_FILTER ? Arrays.stream(VideoText.values()).map(v -> v.label().t(language)).toArray(String[]::new)
                         : new String[]{Msg.ON.t(language), Msg.OFF.t(language)};
                     for (String value : values) {
                         float room = BookPage.ROW_TEXT_W - new GlyphLayout(button, value).width - BookPage.VALUE_GAP;

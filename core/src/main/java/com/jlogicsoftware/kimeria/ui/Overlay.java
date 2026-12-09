@@ -372,7 +372,7 @@ public class Overlay {
         queueText(hintFont, topCenterLayout, centerX - topCenterLayout.width / 2f, yFromTop);
     }
 
-    // --- the pages of the book (#903, D214) -----------------------------------------------------------------------------------------
+    // --- the pages of the book (#903, D217) -----------------------------------------------------------------------------------------
 
     /**
      * Ink text on a page, wrapped in the {@code width} px column whose left edge is {@code leftX}, aligned {@code align}
@@ -399,7 +399,7 @@ public class Overlay {
     }
 
     /**
-     * A menu as rows written on a page (#903, D214): one arms left of the chosen row, an ink line under its words (under the whole
+     * A menu as rows written on a page (#903, D217): one arms left of the chosen row, an ink line under its words (under the whole
      * row of a setting), names from the left and a setting's value at the right, names that do not fit wrapped. The rows start at
      * {@code top}, {@code rowH} apart, in the column whose left edge is {@code columnX}; the mouse and a finger take a row anywhere
      * across its leaf. Input, selection and sounds are as {@link #buttons}; the action runs after every row has been drawn, so the

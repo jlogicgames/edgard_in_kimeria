@@ -1,6 +1,8 @@
 package com.jlogicsoftware.kimeria;
 
 import com.badlogic.gdx.Preferences;
+import com.jlogicsoftware.kimeria.effects.VideoPalette;
+import com.jlogicsoftware.kimeria.effects.VideoText;
 import com.jlogicsoftware.kimeria.localization.Language;
 
 import java.util.HashMap;
@@ -91,6 +93,17 @@ public final class Settings {
     public static final String KEY_MUSIC = "music";
     public static final boolean DEFAULT_MUSIC = true;
 
+    /**
+     * The video modes (Options, #905): the colour palette, the CRT monitor look and how much of them the text takes. All off by default:
+     * the contrast and readability gates measure the picture without them. Enums are stored by name.
+     */
+    public static final String KEY_VIDEO_PALETTE = "video-palette";
+    public static final VideoPalette DEFAULT_VIDEO_PALETTE = VideoPalette.OFF;
+    public static final String KEY_VIDEO_CRT = "video-crt";
+    public static final boolean DEFAULT_VIDEO_CRT = false;
+    public static final String KEY_VIDEO_TEXT = "video-text";
+    public static final VideoText DEFAULT_VIDEO_TEXT = VideoText.OFF;
+
     /** Size of the window when the player opts out of fullscreen. */
     public static final int WINDOWED_WIDTH = 1280, WINDOWED_HEIGHT = 720;
 
@@ -108,6 +121,11 @@ public final class Settings {
     public static final Option<Boolean> INSTANT_TEXT = bool(KEY_INSTANT_TEXT, DEFAULT_INSTANT_TEXT);
     public static final Option<Boolean> SOUND = bool(KEY_SOUND_ENABLED, DEFAULT_SOUND);
     public static final Option<Boolean> MUSIC = bool(KEY_MUSIC, DEFAULT_MUSIC);
+    public static final Option<VideoPalette> VIDEO_PALETTE = new Option<>(KEY_VIDEO_PALETTE, DEFAULT_VIDEO_PALETTE,
+        value -> VideoPalette.valueOf((String) value));
+    public static final Option<Boolean> VIDEO_CRT = bool(KEY_VIDEO_CRT, DEFAULT_VIDEO_CRT);
+    public static final Option<VideoText> VIDEO_TEXT = new Option<>(KEY_VIDEO_TEXT, DEFAULT_VIDEO_TEXT,
+        value -> VideoText.valueOf((String) value));
 
     /** A typed key and its default/decoder; new options need no load/save wiring. */
     public static final class Option<T> {

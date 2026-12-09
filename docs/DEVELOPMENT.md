@@ -63,7 +63,7 @@ release and needs the release key (below): without it `assembleRelease` fails an
 
 In the app: immersive full screen in landscape (either way up), the picture and the touch controls inside the display
 cutout's safe insets (`DisplayControl.safeInset*`, `ui.TouchLayout`, `ui.PlayfieldViewport`), the screen kept on, no
-Options "Display" item, system Back acting as Esc (`input.SystemBack`) and never closing the app, and the same
+Display item on the Options "Video" screen, system Back acting as Esc (`input.SystemBack`) and never closing the app, and the same
 preferences names and keys as the other builds. During a level the launcher keeps the system's edge swipe off the stick
 and the three buttons, Jump, Action and Ranged (`ui.TouchControls.edgeAreas`, `DisplayControl.setTouchAreas`,
 [`setSystemGestureExclusionRects`](https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav)):
@@ -213,12 +213,15 @@ Two different causes produce this same crash:
       longer-warnings assist; missing or invalid values use defaults (English on first launch, regardless
       of system locale). Settings use desktop preferences / browser local storage and keep
       level-only saves in the same file without overwriting them.
-- [x] Desktop build starts fullscreen; Options has a Display toggle to opt into a windowed
+- [x] Desktop build starts fullscreen; Options → Video has a Display toggle to opt into a windowed
       1280x720 window; the mode is remembered across launches (`~/.prefs/edgard-in-kimeria`).
       Window size and position are not persisted.
 - [x] Main-menu music with fade in/out, button click/hover sounds, gameplay SFX
-- [x] Options → Sound and Music (D141, #494): two persisted On/Off switches, on by default. Sound silences every effect,
+- [x] Options → Audio: Sound and Music (D141, #494; their own screen since D216), two persisted On/Off switches, on by default. Sound silences every effect,
       loops and the exit fanfare included (D189, #793); Music silences the menu and story tracks ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)).
+- [x] Options → Video ([#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905), D214): Display (where the host has it), a colour palette (off, three CGA palettes, 16
+      colours), a CRT monitor look and how much of them the text takes; all saved, all off by default. Card:
+      [ART_DIRECTION.md](ART_DIRECTION.md#video-modes-d214-905).
 - [x] NES-style story intro on every new game (#336, playtest F2): static pages in all five supported languages,
       black fades and a separate placeholder music loop. The text is cut into pages of whole paragraphs at load
       (`IntroPages`, measured with the body font; a paragraph taller than a page fails loudly instead of overflowing).
@@ -237,7 +240,7 @@ Two different causes produce this same crash:
       After repeated deaths in the boss fight without the elixir the healer offers to send Edgard back to gather (D183, #763: the
       10th death, then 15, 20, 25 ... after each refusal; accepting lifts the fight lock and rebuilds the level's mutable world as
       authored, keeping the secured loot and the killed monsters; run state, never saved)
-- [x] Dev hotkeys: F1–F6 in debug mode (see [Controls](GAMEPLAY.md#controls)) and, under `./gradlew runDev` only, **F7** (hot restart,
+- [x] Dev hotkeys: F1–F6 and F8–F10 (video modes) in debug mode (see [Controls](GAMEPLAY.md#controls)) and, under `./gradlew runDev` only, **F7** (hot restart,
       [Live editing](#live-editing-gradlew-rundev)); a release build ignores all of them. The one exception to "nothing
 is shown in release" is the level and room label ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869)), drawn in every build
 - [x] Chromatic-aberration glitch post-process — applied to the frozen gameplay or dialogue screen while paused
@@ -267,8 +270,8 @@ here with its issue; when an issue closes, the same change removes the line here
 
 - **A pickup has no screen ripple (#402).** The Flame and Bevy versions distort the scene around a picked-up coin; here a pickup
   plays a spark burst and a faint ring (`effects.PickupSparksFx`, see Particles below) instead, because the lens hid the sparks.
-  `RippleEffect` and its `screen_effects.frag` pass are kept and used only by the F3 debug hotkey (reserved for the tablet-fragment pickup, [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136): the ripple wave alone, without sparks or a ring): the offscreen buffer is rendered
-  only while an F3 ripple or the pause glitch is live, and a second F3 ripple takes over from the first. The wave phase travels with
+  `RippleEffect` and its `screen_effects.frag` pass are kept for the room-change ripple ([#553](https://github.com/jlogicgames/edgard_in_kimeria/issues/553)) and the F3 debug hotkey (reserved for the tablet-fragment pickup, [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136): the ripple wave alone, without sparks or a ring): the offscreen buffer is rendered
+  only while a ripple or the pause glitch is live or a video mode is on (D214), and a second F3 ripple takes over from the first. The wave phase travels with
   time, as in Rust; Flame freezes it.
 - **`Torch`'s particle system is an allocation-free reimplementation** on the shared
   `effects.KimeriaParticleSystem` (fixed struct-of-arrays, 96 slots per torch, a full pool drops the
@@ -280,8 +283,8 @@ here with its issue; when an issue closes, the same change removes the line here
 - **The chromatic-aberration glitch is a pause effect, not an ambient one.** It's off by
   default in the Rust version and dead code in the Flame version; here it's shown only
   while paused, on the frozen gameplay or healer-dialogue screen (`screen_effects.frag`, drawn from an offscreen
-  `FrameBuffer` that is only rendered while paused or while a ripple is live, so normal play
-  is unchanged). The HUD and pause menu draw afterwards, unaffected.
+  `FrameBuffer` that is only rendered while paused, while a ripple is live or while a video mode of D214 is on, so normal
+  play is unchanged). The HUD and pause menu draw afterwards, unaffected.
 - **Mobile browsers** (**Implemented and supported: D61 cancelled only the native mobile version (its Android part is amended by [D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61), see [Android app](#android-app)), and a problem found on the browser version on a touch screen is real work ([D137](DECISIONS.md#d137-text-has-a-minimum-size-on-the-screen-and-the-d61-scope-is-clarified-491-2026-11-24)).** Author iPhone play-through, 2026-11-05; fixes in D53 to D57, [#226](https://github.com/jlogicgames/edgard_in_kimeria/issues/226), closed 2026-11-07; the author confirmed portrait and landscape layout, sharpness, the light touch controls, the wake lock and the pause button on a real iPhone in Safari. The standing Android Chrome, tablet and mid-range-phone frame-rate check campaign is **Cancelled (D61): will not be implemented** (was tracked in [#277](https://github.com/jlogicgames/edgard_in_kimeria/issues/277)); a check an issue asks for is not part of it. The Android Chrome text, pictogram and tutorial boxes of [#491](https://github.com/jlogicgames/edgard_in_kimeria/issues/491), [#492](https://github.com/jlogicgames/edgard_in_kimeria/issues/492) and [#496](https://github.com/jlogicgames/edgard_in_kimeria/issues/496) were ticked by the author on 2026-11-25 without a recorded real-phone capture; the evidence recorded is an Android emulator run (Pixel 9 AVD, Chrome 133, portrait and landscape, 2026-11-25), and the notes are in D137, D138 and D139):
   in portrait the picture is pinned to the top and the stick and buttons sit in the strip below it
   (`ui.TouchLayout`), with a large rotate prompt above the controls (a pictogram of a phone that turns to landscape and back, and the text in a 30 px font, D140, in menus, the story, dialogues and play; `ui.RotatePrompt` places it clear of the controls, the touch tutorial's hand and ring and the pause button, and on a short strip drops the pictogram and then, in play, the text); in landscape on a window wider than 16:9 the stick is in the left bar
@@ -290,11 +293,11 @@ here with its issue; when an issue closes, the same change removes the line here
   Safari has no page Fullscreen API and a web page cannot hide its toolbars, so there is no fullscreen
   button on iPhone and a Safari tab always loses some height to the toolbars. Fullscreen and the
   Add to Home Screen app were dropped as not needed (author decision, 2026-11-07); the code stays
-  (`DisplayControl`, the release page's standalone metadata and manifest, the Options "Display" item
+  (`DisplayControl`, the release page's standalone metadata and manifest, the Options → Video "Display" item
   where the Fullscreen API exists) but is not required or verified on a device. Android
-  Chrome and desktop browsers do have the Fullscreen API and get a "Display" item in Options. The wake
+  Chrome and desktop browsers do have the Fullscreen API and get a "Display" item under Options → Video. The wake
   lock needs iOS 16.4 or newer; before that the screen still auto-locks.
-- **Fullscreen:** desktop windows via Options (LWJGL), browsers that have the Fullscreen API via
+- **Fullscreen:** desktop windows via Options → Video (LWJGL), browsers that have the Fullscreen API via
   `DisplayControl` (web launcher). The [Android app](#android-app) is always full screen and offers no Display item
   ([D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61)). There is no iOS app ([D61](DECISIONS.md#d61-no-native-mobile-version-the-release-is-desktop-and-web)).
 - **Menus are hand-drawn immediate-mode UI**, not Scene2D, to avoid pulling in a full
@@ -478,8 +481,8 @@ whole picture, the cover (`ui.BookCover`), the title and the bar on black, laid 
 picture layout (`PlayfieldViewport.follow`), so the web start screen draws the cover on the same pixels. The progress follows the share of the
 queue loaded, at most 1.6 per second (`KimeriaPreloader.FILL_SPEED`), and the hand-off follows as soon as the bar is full. With the cover
 missing the bar still shows, the start screen shows the title and "Play" on black, and the game starts (`BookCover.orNull`). The art is
-described in [ART_DIRECTION.md, "The book tells the tale"](ART_DIRECTION.md#the-book-tells-the-tale-d214-903-904); the decision is
-[D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), which replaces the look of [D212](DECISIONS.md#d212-the-web-loading-screen-is-a-hand-typed-pixel-shield-with-a-progress-bar-again-824-2026-12-09-supersedes-d201).
+described in [ART_DIRECTION.md, "The book tells the tale"](ART_DIRECTION.md#the-book-tells-the-tale-d217-903-904); the decision is
+[D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), which replaces the look of [D212](DECISIONS.md#d212-the-web-loading-screen-is-a-hand-typed-pixel-shield-with-a-progress-bar-again-824-2026-12-09-supersedes-d201).
 The picture ships on every platform. `LoadingSceneTest`, `tools/test_book_cover.py` and the allocation test cover it. Checked on 2026-12-09 on
 the web build in headless Chromium at 1280x720, 390x844 and 844x390: the cover, the title and the bar while loading, "Play" in the bar's
 place after it, and with the cover answered by 404 the bar alone, then the start screen. A real phone and a real throttled network are not
@@ -659,8 +662,9 @@ Current ceilings (`AllocationBudgetTest`; measured values are in the Javadoc of 
 | Flying beetles flying, noticing, chasing under a platform that blocks their line, committing with specks gathering into them and down their dive lines, diving, bursting or killed in the dive, falling and leaving a body that rocks, crumbles and burns, with `Level.beetleFx()` and `Level.remainsFx()`, through flying-beetle-roof.tmx (#330, D145), with a ledge its route is lifted over (D146) | 8 | 0.1, 0.1 and 0.1 in 3 runs; 0.0 with the ledge (2026-11-27) (headless: no sound is played) |
 | Mosquito swarms flying, their twenty-eight mosquitoes wandering and flickering, tested against the hero, scattered by the sword and gathering, killed by a stone or by fire, their mosquitoes dropping and fading, through mosquito-run.tmx (#645, D151) | 8 | 0.0, 0.0 and 0.0 in 3 runs (2026-11-27; headless: no sound is played) |
 | Snails crawling and pausing, noticing, winding up with their specks and swelling gob, spitting, their gobs flying with drips and ending (past their range, cut or burnt), reloading, or killed with their gob in the air and leaving a body that rocks, crumbles and burns, with `Level.snailFx()` and `Level.remainsFx()`, through snail-test.tmx (#329, D106) | 8 | 0.2, 0.2 and 0.1 in 3 runs (headless: no sound is played) |
-| A whole menu frame (#464): `KimeriaGame.renderOverlay`, the FPS counter and `Overlay.flushText` on each screen it draws (web start, main, New Game confirmation, About (one page since #901), Options, Controls, Assist, pause, loading), the cursor passing over the buttons and the selection moving every frame. The scene is a desktop build at the nominal text size with the keyboard Controls table (the touch and gamepad tables have `ControlsViewTest`); the touch controls are not part of it; the fog and fireflies are not in it (the fireflies' update is its own 8 B scenario, the fog needs a GPU shader) | 8 | 0.0 to 1.0 per screen in 3 runs (2026-11-27); before #464, 872 to 20,464 B/frame with the same scene |
-| The web loading screen (#921, D214): `LoadingScene.draw`, the cover, its title and the bevelled progress bar (20 rectangles when filled), the progress sweeping 0 to 1 and back. Not covered: the rest of `KimeriaPreloader.render` (the backend's asset-queue calls and the screen clear need a browser), which is accepted as not measured ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)) | 8 | under the ceiling (`AllocationBudgetTest.loadingScene`, 2026-12-09, D214) |
+| A whole menu frame (#464): `KimeriaGame.renderOverlay`, the FPS counter and `Overlay.flushText` on each screen it draws (web start, main, New Game confirmation, About (one page since #901), Options, Video, Audio, Controls, Assist, pause, loading), the cursor passing over the buttons and the selection moving every frame. The scene is a desktop build at the nominal text size with the keyboard Controls table (the touch and gamepad tables have `ControlsViewTest`); the touch controls are not part of it; the fog and fireflies are not in it (the fireflies' update is its own 8 B scenario, the fog needs a GPU shader) | 8 | 0.0 to 1.0 per screen in 3 runs (2026-11-27); the Video screen of #905, added later, 0.0 in one run (2026-12-09); before #464, 872 to 20,464 B/frame with the same scene |
+| The web loading screen (#921, D217): `LoadingScene.draw`, the cover, its title and the bevelled progress bar (20 rectangles when filled), the progress sweeping 0 to 1 and back. Not covered: the rest of `KimeriaPreloader.render` (the backend's asset-queue calls and the screen clear need a browser), which is accepted as not measured ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)) | 8 | under the ceiling (`AllocationBudgetTest.loadingScene`, 2026-12-09, D217) |
+| The video modes (#905, D214) with a palette, the CRT look and the fullest text treatment on: the scene buffer with the picture behind a menu (the book, its cover, or the fog and fireflies), `screen_effects.frag` with and without the pause glitch, and the text pass with `ui_filter.frag`, through a real `SpriteBatch` on a GL that does nothing; the palette changes every frame. The world drawn into the buffer is the level scenes' cost | 8 | 0.1, 0.1 and 0.1 in 3 isolated runs (`AllocationBudgetTest.videoModes`, 2026-12-09) |
 | The bat, the red mob and the yellow mob alive, killed, falling, their bodies rocking or twitching, crumbling and burning, with `Level.remainsFx()`, through bat-test.tmx (#478, D101) | 8 | 0.2 in 3 runs (headless: no sound is played) |
 
 The lever scenarios' 4.5 and 4.6 B are the `HashSet` that `Level.activateTrigger` creates once per lever pull, not the shake or the
@@ -760,7 +764,8 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
   (`fetch-depth: 0`, so `origin/main` and the merge-base exist). `tool-tests` runs
   `python -m unittest discover -s tools -p 'test_*.py'`, so every tool test runs once; a new `test*Gate` task joins
   the `-x` list of `gates`. Both Python jobs install Pillow (which `test_forest_trap_sprites.py` needs) and numpy (the
-  contrast and parallax gates). No deploy and no secrets; the two deploy workflows still build the releases on a push
+  contrast and parallax gates); `tool-tests` also installs `glslang-tools`, the GLSL compiler of `test_shaders.py`, which
+  compiles every shader as GLSL ES 1.00 (skipped where `glslangValidator` is missing, but a failure in CI). No deploy and no secrets; the two deploy workflows still build the releases on a push
   to `main`.
 - `org.gradle.parallel=true` runs the Python gates (root project) beside `:core:test`; `allocationTest` waits for them,
   since its numbers move when the machine is busy.

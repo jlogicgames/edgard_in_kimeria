@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The closed book (#921, #903, D214): hand-typed grids -> one opaque indexed picture, the cover of the web loading screen and of
+"""The closed book (#921, #903, D217): hand-typed grids -> one opaque indexed picture, the cover of the web loading screen and of
 the web start screen (`ui.BookCover`).
 
 The pieces are the leather nine-patch of the intro book (`art/ui/intro-book/cover.grid`), the double gilt frame

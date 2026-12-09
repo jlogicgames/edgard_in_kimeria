@@ -66,6 +66,8 @@ class KimeriaGameBackTest {
         AFTER_BACK.put("ENDING", "ENDING");
         AFTER_BACK.put("ABOUT", "MAIN_MENU");
         AFTER_BACK.put("OPTIONS", "MAIN_MENU");
+        AFTER_BACK.put("VIDEO", "OPTIONS");
+        AFTER_BACK.put("AUDIO", "OPTIONS");
         AFTER_BACK.put("CONTROLS", "OPTIONS");
         AFTER_BACK.put("ASSIST", "OPTIONS");
         AFTER_BACK.put("LOADING", "LOADING");
@@ -278,6 +280,82 @@ class KimeriaGameBackTest {
         harness.held.clear();
         pressKey(Input.Keys.ENTER);
         assertEquals(1, exits, "Exit stays: confirming it closes the app");
+    }
+
+    /** A tap (or click) at a point of the logical picture; the test viewport leaves window and logical points the same. */
+    private void tap(float x, float y) throws Exception {
+        Input plain = Gdx.input;
+        Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (p, m, args) -> switch (m.getName()) {
+            case "justTouched" -> true;
+            case "getX" -> (int) x;
+            case "getY" -> (int) y;
+            default -> m.invoke(plain, args);
+        });
+        frame();
+        Gdx.input = plain;
+    }
+
+    /** A tap on the middle of row {@code row} of a page's rows, each {@code rowH} high, on the right leaf. */
+    private void tapRow(Menu menu, int row, float rowH) throws Exception {
+        tap(BookPage.RIGHT + BookPage.WIDTH / 2f, BookPage.rowsTop(menu.visibleCount(), rowH) + row * rowH + rowH / 2f);
+    }
+
+    /** Opens an Options sub-screen from its row, and returns that row. */
+    private int openSubScreen(int row, String label, String screen, String menuName) throws Exception {
+        Menu options = menu("optionsMenu");
+        reach("OPTIONS");
+        harness.held.clear();
+        assertEquals(label, options.items.get(row).label.get());
+        options.selected = row;
+        pressKey(Input.Keys.ENTER);
+        assertEquals(screen, state());
+        assertEquals(0, menu(menuName).selected, "opens on its first row");
+        frames(PAD_WINDOW_FRAMES);
+        harness.held.clear();
+        return row;
+    }
+
+    private void assertBackOnTheRow(int row, String how) throws Exception {
+        assertEquals("OPTIONS", state(), how);
+        harness.held.clear();
+        frames(PAD_WINDOW_FRAMES);
+        assertEquals(row, menu("optionsMenu").selected, how + ": the focus is on the row that opened the screen");
+    }
+
+    private void everyWayOutReturnsToOptionsOnTheRow(int at, String label, String screen, String menuName) throws Exception {
+        int row = openSubScreen(at, label, screen, menuName);
+        pressKey(Input.Keys.ESCAPE);
+        assertBackOnTheRow(row, "Esc");
+
+        openSubScreen(at, label, screen, menuName);
+        pressKey(Input.Keys.BACK);
+        assertBackOnTheRow(row, "system Back");
+
+        openSubScreen(at, label, screen, menuName);
+        padEdge = true;
+        frame();
+        assertBackOnTheRow(row, "gamepad B");
+
+        openSubScreen(at, label, screen, menuName);
+        menu(menuName).selected = menu(menuName).items.size() - 1;
+        pressKey(Input.Keys.ENTER);
+        assertBackOnTheRow(row, "the Back row");
+
+        reach("OPTIONS");
+        menu("optionsMenu").selected = 0;
+        tapRow(menu("optionsMenu"), row, BookPage.ROW_TIGHT_H);
+        assertEquals(screen, state(), "a tap opens it");
+        Menu sub = menu(menuName);
+        tapRow(sub, sub.items.size() - 1, BookPage.ROW_H);
+        assertBackOnTheRow(row, "a tap on Back");
+    }
+
+    @Test void everyWayOutOfTheVideoScreenReturnsToOptionsOnItsRow() throws Exception {
+        everyWayOutReturnsToOptionsOnTheRow(1, "Video", "VIDEO", "videoMenu");
+    }
+
+    @Test void everyWayOutOfTheAudioScreenReturnsToOptionsOnItsRow() throws Exception {
+        everyWayOutReturnsToOptionsOnTheRow(2, "Audio", "AUDIO", "audioMenu");
     }
 
     @Test void backResumesAPausedHealerSceneWithoutPausingItAgain() throws Exception {

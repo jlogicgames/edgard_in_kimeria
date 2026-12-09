@@ -14,6 +14,7 @@ import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
 import com.jlogicsoftware.kimeria.ui.BookCover;
 import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
@@ -41,7 +42,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * (#767): touch available and no pad connected. Every menu screen goes through the one call in {@code renderOverlay}.
  */
 class KimeriaGameMenuHintTest {
-    private static final String[] MENU_SCREENS = {"MAIN_MENU", "CONFIRM_NEW_GAME", "ABOUT", "OPTIONS", "CONTROLS", "ASSIST", "PAUSED"};
+    private static final String[] MENU_SCREENS = {"MAIN_MENU", "CONFIRM_NEW_GAME", "ABOUT", "OPTIONS", "VIDEO", "AUDIO", "CONTROLS", "ASSIST", "PAUSED"};
+
+    private static final int RECORDED_DRAWS = 256;
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -114,6 +117,34 @@ class KimeriaGameMenuHintTest {
         overlay.beginFrame();
         game.renderOverlay(batch, true);
         return hints;
+    }
+
+    /** Draws of the whole open book (or the closed one) in one UI-pass frame of {@code screen}. */
+    private int booksDrawn(String screen, int width, int height) throws Exception {
+        setState(screen);
+        NoopBatch recording = new NoopBatch();
+        recording.record(RECORDED_DRAWS);
+        overlay.beginFrame();
+        game.renderOverlay(recording, true);
+        int books = 0;
+        for (int i = 0; i < recording.drawnCount(); i++)
+            if (recording.drawnWidth(i) == width && recording.drawnHeight(i) == height) books++;
+        return books;
+    }
+
+    /**
+     * #903 with #905: while a video mode filters the scene, the book is the picture behind the menu and is drawn there, so the UI
+     * pass writes its rows on it without drawing it a second time (which would cover the filtered one).
+     */
+    @Test void aBookTheVideoModeTookIntoTheSceneIsNotDrawnAgain() throws Exception {
+        configure(false, false);
+        for (boolean inScene : new boolean[]{false, true}) {
+            set("bookInScene", inScene);
+            int once = inScene ? 0 : 1;
+            assertEquals(once, booksDrawn("MAIN_MENU", 640, 360), "open book, in the scene " + inScene);
+            assertEquals(once, booksDrawn("VIDEO", 640, 360), "video page, in the scene " + inScene);
+            assertEquals(once, booksDrawn("WEB_START", BookCover.WIDTH, BookCover.HEIGHT), "cover, in the scene " + inScene);
+        }
     }
 
     @Test void theRuleNamesTheTouchOnlyDevice() {

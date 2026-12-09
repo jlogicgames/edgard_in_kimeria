@@ -57,7 +57,7 @@ The current recipe and payment rules below remain specific to this test encounte
 
 ## Dialogue and choices
 
-**Decided 2026-12-09 ([D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** every healer scene becomes a spread of the book, in the middle of a level too; portraits, lines and input rules stay. Until [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) lands the build shows the screen of D78.
+**Decided 2026-12-09 ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** every healer scene becomes a spread of the book, in the middle of a level too; portraits, lines and input rules stay. Until [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) lands the build shows the screen of D78.
 
 Text appears at 38 characters/second. A fresh keyboard/gamepad button press or tap first
 reveals the whole current line; the next fresh press advances. Held entry inputs and OS

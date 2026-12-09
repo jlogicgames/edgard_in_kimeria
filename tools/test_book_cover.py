@@ -1,4 +1,4 @@
-"""The closed book (#921, #903, D214): the shipped cover is the composed grids pixel for pixel, opaque and indexed, with the
+"""The closed book (#921, #903, D217): the shipped cover is the composed grids pixel for pixel, opaque and indexed, with the
 arms at a whole-number scale where `ui.BookCover` and the loading bar expect them, and the double frame inside the leather."""
 import sys
 import unittest

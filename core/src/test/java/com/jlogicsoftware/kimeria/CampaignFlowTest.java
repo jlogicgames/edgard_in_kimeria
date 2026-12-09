@@ -469,7 +469,8 @@ class CampaignFlowTest {
         for (boolean instant : new boolean[]{false, true}) {
             set("instantText", instant);
             String[][] opens = {{"mainMenu", "ABOUT", "ABOUT"}, {"mainMenu", "OPTIONS", "OPTIONS"},
-                {"optionsMenu", "CONTROLS", "CONTROLS"}, {"optionsMenu", "ASSIST", "ASSIST"}};
+                {"optionsMenu", "CONTROLS", "CONTROLS"}, {"optionsMenu", "ASSIST", "ASSIST"},
+                {"optionsMenu", "VIDEO", "VIDEO"}, {"optionsMenu", "AUDIO", "AUDIO"}};
             for (String[] open : opens) {
                 page.stopTurn();
                 Menu menu = (Menu) get(open[0]);

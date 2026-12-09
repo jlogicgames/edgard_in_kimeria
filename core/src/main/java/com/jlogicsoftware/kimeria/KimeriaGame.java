@@ -29,6 +29,7 @@ import com.jlogicsoftware.kimeria.effects.RoomRippleFx;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.ShockwaveEffect;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
+import com.jlogicsoftware.kimeria.effects.VideoFilter;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.IntroInput;
@@ -84,7 +85,7 @@ import java.util.Set;
  * flipping signs throughout.
  */
 public class KimeriaGame extends ApplicationAdapter implements GameContext {
-    private enum UiState {WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, INTRO, ENDING, ABOUT, OPTIONS, CONTROLS, ASSIST, LOADING, PLAYING, HEALER, PAUSED, TALE}
+    private enum UiState {WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, INTRO, ENDING, ABOUT, OPTIONS, VIDEO, AUDIO, CONTROLS, ASSIST, LOADING, PLAYING, HEALER, PAUSED, TALE}
 
     private static final float LOGICAL_W = 640f, LOGICAL_H = 360f;
     /** Clear space between the menus' key list and the level and room label under it (#902). */
@@ -309,12 +310,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private boolean menuMusicPlaying = false;
 
     private ControlsView controlsView;
-    /** The open book of the menus and the closed one of the web start screen (#903, D214). */
+    /** The open book of the menus and the closed one of the web start screen (#903, D217). */
     private BookPage bookPage;
     private BookCover bookCover;
+    /** Whether this frame's book is already in the scene pass of a video mode (#905), so the UI pass writes on it without drawing it. */
+    private boolean bookInScene;
     /** The page the turning leaf opened; a leaf stops flying as soon as another screen shows. */
     private UiState turnedTo;
-    private Menu webStartMenu, mainMenu, aboutMenu, optionsMenu, controlsMenu, assistMenu, pauseMenu, confirmNewGameMenu;
+    private Menu webStartMenu, mainMenu, aboutMenu, optionsMenu, videoMenu, audioMenu, controlsMenu, assistMenu, pauseMenu, confirmNewGameMenu;
 
     /** Offscreen copy of the world, filled only while a post effect (pause glitch, coin ripple) is live. */
     private FrameBuffer sceneBuffer;
@@ -367,6 +370,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         screenShake = settings.get(Settings.SCREEN_SHAKE, !prefersReducedMotion);
         instantText = settings.get(Settings.INSTANT_TEXT);
         loadAudioSwitches();
+        loadVideoModes();
         savedProgress = new SavedProgress(settings.preferences(), LEVEL_NAMES.size());
         buildMenus();
         // Browsers block audio until the page gets a user gesture, so the web build opens on a
@@ -423,29 +427,16 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             new MenuItem(() -> Msg.BACK.t(language), this::backToMainMenu)
         ), this::backToMainMenu);
 
-        // Only the desktop window can be switched; the web canvas and mobile screens
-        // don't offer a windowed mode to opt into.
         List<MenuItem> optionItems = new ArrayList<>();
         optionItems.add(new MenuItem(new ValueLabel(() -> Msg.LANGUAGE_LABEL.t(language), () -> language.nativeName()), this::toggleLanguage));
-        if (Gdx.app.getType() == Application.ApplicationType.Desktop) {
-            optionItems.add(new MenuItem(
-                new ValueLabel(() -> Msg.DISPLAY_LABEL.t(language),
-                    () -> (Gdx.graphics.isFullscreen() ? Msg.FULLSCREEN : Msg.WINDOWED).t(language)),
-                this::toggleFullscreen));
-        }
-        if (pageFullscreen != null && pageFullscreen.available()) {
-            // Runs inside the click that selects the item: browsers only allow fullscreen from a user gesture.
-            optionItems.add(new MenuItem(
-                new ValueLabel(() -> Msg.DISPLAY_LABEL.t(language),
-                    () -> (pageFullscreen.active() ? Msg.FULLSCREEN : Msg.WINDOWED).t(language)),
-                pageFullscreen::toggle));
-        }
-        optionItems.add(new MenuItem(
-            new ValueLabel(() -> Msg.SOUND_LABEL.t(language), () -> (playSounds ? Msg.ON : Msg.OFF).t(language)),
-            this::toggleSound));
-        optionItems.add(new MenuItem(
-            new ValueLabel(() -> Msg.MUSIC_LABEL.t(language), () -> (playMusic ? Msg.ON : Msg.OFF).t(language)),
-            this::toggleMusic));
+        optionItems.add(new MenuItem(() -> Msg.VIDEO.t(language), () -> {
+            videoMenu.selected = 0;
+            openPage(UiState.VIDEO);
+        }));
+        optionItems.add(new MenuItem(() -> Msg.AUDIO.t(language), () -> {
+            audioMenu.selected = 0;
+            openPage(UiState.AUDIO);
+        }));
         optionItems.add(new MenuItem(() -> Msg.CONTROLS.t(language), () -> {
             controlsMenu.selected = 0;
             openPage(UiState.CONTROLS);
@@ -453,6 +444,46 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         optionItems.add(new MenuItem(() -> Msg.ASSIST.t(language), () -> openPage(UiState.ASSIST)));
         optionItems.add(new MenuItem(() -> Msg.BACK.t(language), this::backToMainMenu));
         optionsMenu = new Menu(() -> Msg.OPTIONS.t(language), null, optionItems, this::backToMainMenu);
+
+        // Display and the video modes (#905) have their own screen: Options holds no eighth row.
+        List<MenuItem> videoItems = new ArrayList<>();
+        // Only the desktop window can be switched; the web canvas and mobile screens
+        // don't offer a windowed mode to opt into.
+        if (Gdx.app.getType() == Application.ApplicationType.Desktop) {
+            videoItems.add(new MenuItem(
+                new ValueLabel(() -> Msg.DISPLAY_LABEL.t(language),
+                    () -> (Gdx.graphics.isFullscreen() ? Msg.FULLSCREEN : Msg.WINDOWED).t(language)),
+                this::toggleFullscreen));
+        }
+        if (pageFullscreen != null && pageFullscreen.available()) {
+            // Runs inside the click that selects the item: browsers only allow fullscreen from a user gesture.
+            videoItems.add(new MenuItem(
+                new ValueLabel(() -> Msg.DISPLAY_LABEL.t(language),
+                    () -> (pageFullscreen.active() ? Msg.FULLSCREEN : Msg.WINDOWED).t(language)),
+                pageFullscreen::toggle));
+        }
+        videoItems.add(new MenuItem(
+            new ValueLabel(() -> Msg.VIDEO_COLOURS.t(language), () -> VideoFilter.palette().label().t(language)),
+            this::toggleVideoPalette));
+        videoItems.add(new MenuItem(
+            new ValueLabel(() -> Msg.VIDEO_CRT.t(language), () -> (VideoFilter.crt() ? Msg.ON : Msg.OFF).t(language)),
+            this::toggleVideoCrt));
+        videoItems.add(new MenuItem(
+            new ValueLabel(() -> Msg.VIDEO_TEXT_FILTER.t(language), () -> VideoFilter.text().label().t(language)),
+            this::toggleVideoText));
+        videoItems.add(new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS));
+        videoMenu = new Menu(() -> Msg.VIDEO.t(language), null, videoItems, () -> uiState = UiState.OPTIONS);
+
+        // The Sound and Music switches (D141) have their own screen too (D216).
+        audioMenu = new Menu(() -> Msg.AUDIO.t(language), null, List.of(
+            new MenuItem(
+                new ValueLabel(() -> Msg.SOUND_LABEL.t(language), () -> (playSounds ? Msg.ON : Msg.OFF).t(language)),
+                this::toggleSound),
+            new MenuItem(
+                new ValueLabel(() -> Msg.MUSIC_LABEL.t(language), () -> (playMusic ? Msg.ON : Msg.OFF).t(language)),
+                this::toggleMusic),
+            new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
+        ), () -> uiState = UiState.OPTIONS);
 
         // D135: Left-handed lives on the Controls screen, which shows both hands so the switch explains itself.
         controlsMenu = new Menu(() -> Msg.CONTROLS.t(language), null, List.of(
@@ -550,6 +581,33 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         fanfareMusic.setVolume(soundVolume);
         fanfareMusic.play();
     }
+
+    /** The saved video modes (#905), put on the screen; every one is off until the player chooses it. */
+    private void loadVideoModes() {
+        VideoFilter.set(settings.get(Settings.VIDEO_PALETTE), settings.get(Settings.VIDEO_CRT), settings.get(Settings.VIDEO_TEXT));
+    }
+
+    /** The Options rows step from what is on the screen and save that one choice; the debug keys step the same way and save nothing. */
+    private void toggleVideoPalette() {
+        stepVideoPalette();
+        settings.set(Settings.VIDEO_PALETTE, VideoFilter.palette());
+    }
+
+    private void toggleVideoCrt() {
+        stepVideoCrt();
+        settings.set(Settings.VIDEO_CRT, VideoFilter.crt());
+    }
+
+    private void toggleVideoText() {
+        stepVideoText();
+        settings.set(Settings.VIDEO_TEXT, VideoFilter.text());
+    }
+
+    private static void stepVideoPalette() { VideoFilter.set(VideoFilter.palette().next(), VideoFilter.crt(), VideoFilter.text()); }
+
+    private static void stepVideoCrt() { VideoFilter.set(VideoFilter.palette(), !VideoFilter.crt(), VideoFilter.text()); }
+
+    private static void stepVideoText() { VideoFilter.set(VideoFilter.palette(), VideoFilter.crt(), VideoFilter.text().next()); }
 
     /** Flips left-handed mode and remembers the choice; touch layout and key bindings read it live. */
     private void toggleLeftHanded() {
@@ -1174,8 +1232,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         } else {
             glitchTime = 0f;
         }
-        if (glitched || ripple != null) {
-            renderPostProcessedScene(glitched, ripple);
+        boolean videoScene = videoScene(); // #905: with every mode off this is false and the frame is drawn as it always was
+        boolean backdropInScene = videoScene && menuBackdropActive; // the picture behind a menu is part of what the video mode filters
+        bookInScene = backdropInScene && onBook();
+        if (glitched || ripple != null || backdropInScene || videoScene && levelVisible && level != null) {
+            renderPostProcessedScene(glitched, ripple, backdropInScene);
         } else if (levelVisible && level != null) {
             renderWorld();
         }
@@ -1188,6 +1249,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // HUD + overlays draw in fixed logical screen space (not affected by world camera).
         batch.setProjectionMatrix(screenCamera.combined);
         batch.begin();
+        float pixels = backBufferPixels();
+        ShaderProgram uiFilter = beginVideoUi(uiViewport.getScreenX() * pixels, uiViewport.getScreenY() * pixels);
         String fpsText = debugMode && labelsShown() ? fpsLabel.text(Gdx.graphics.getFramesPerSecond()) : "";
         if (levelVisible) {
             hud.render(batch, level != null ? level.boss() : null,
@@ -1196,7 +1259,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             if (uiState == UiState.PLAYING && !roomFade.active() && !deathFade.active() && player != null) hud.renderInteractionHint(batch, player, camera, dt);
             if (uiState == UiState.PLAYING) touchControls.render(batch);
         }
-        if (menuBackdropActive && !onBook()) {
+        if (menuBackdropActive && !backdropInScene && !onBook()) {
             menuBackdrop.render(batch);
         }
         // Portrait phones: the strip under the picture always carries the large rotate prompt (D140; in play TouchControls.render draws it with the controls).
@@ -1213,6 +1276,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (storyScreenActive() || uiState == UiState.TALE) touchControls.renderSkipButton(batch);
         // Overlay text is queued in a Y-up pass; the fade must cover it after that pass.
         if (storyScreenActive()) overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, intro.alpha());
+        if (uiFilter != null) batch.setShader(null);
         batch.end();
         updateTouchAreas(); // after every change of screen this frame
     }
@@ -1286,7 +1350,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** Whether the screen is a menu in the book: the closed one on the web start screen, else a page of the open one (#903). */
     private boolean onBook() {
         return switch (uiState) {
-            case WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, ABOUT, OPTIONS, CONTROLS, ASSIST -> true;
+            case WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, ABOUT, OPTIONS, VIDEO, AUDIO, CONTROLS, ASSIST -> true;
             case INTRO, ENDING, LOADING, PLAYING, HEALER, PAUSED, TALE -> false;
         };
     }
@@ -1295,6 +1359,44 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private boolean menuBackdropActive(boolean levelVisible) {
         return !levelVisible && !storyScreenActive() && uiState != UiState.HEALER && uiState != UiState.TALE
             && !(uiState == UiState.PAUSED && pausedHealer);
+    }
+
+    /**
+     * Whether this frame draws the scene through the buffer for a video mode (#905). A driver that rejects the shader draws without the
+     * mode instead of failing on every start with the saved choice.
+     */
+    boolean videoScene() {
+        return VideoFilter.active() && Shaders.tryLoad("screen_effects.frag") != null;
+    }
+
+    /**
+     * Gives the open batch the text and HUD part of the video mode (#905), or returns null and leaves it alone while nothing applies to
+     * text. {@code originX} and {@code originY} are where the picture's lower-left corner lies in the pixels of the target being drawn to.
+     */
+    ShaderProgram beginVideoUi(float originX, float originY) {
+        ShaderProgram filter = VideoFilter.filtersText() ? Shaders.tryLoad("ui_filter.frag") : null;
+        if (filter == null) return null;
+        batch.setShader(filter);
+        VideoFilter.applyUi(filter, originX, originY, uiViewport.getScreenWidth() * backBufferPixels() / LOGICAL_W);
+        return filter;
+    }
+
+    /** Backbuffer pixels per window pixel (2 on a high-density screen). */
+    private static float backBufferPixels() {
+        return Gdx.graphics.getBackBufferWidth() / (float) Math.max(1, Gdx.graphics.getWidth());
+    }
+
+    /**
+     * The picture behind a menu on its own, for the scene buffer of a video mode (#905): the book on a menu page (#903), else the fog
+     * and fireflies. The rows and words on it are drawn in the UI pass and follow the text treatment.
+     */
+    private void renderMenuBackdrop() {
+        batch.setProjectionMatrix(screenCamera.combined);
+        batch.begin();
+        if (!onBook()) menuBackdrop.render(batch);
+        else if (uiState != UiState.WEB_START) bookPage.draw(batch);
+        else if (bookCover != null) bookCover.draw(batch);
+        batch.end();
     }
 
     /** Whether the FPS counter and the level and room label may show: not over a fade, a story, the tale or a conversation. */
@@ -1312,9 +1414,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void renderHealerScene() {
         batch.setProjectionMatrix(screenCamera.combined);
         batch.begin();
+        // A conversation is text: paused, it keeps the text treatment it had (#905), drawn into a buffer that starts at (0, 0).
+        ShaderProgram uiFilter = beginVideoUi(0f, 0f);
         overlay.beginFrame();
         healerView.render(batch, overlay, healer, language, level, artifacts);
         overlay.flushText(batch);
+        if (uiFilter != null) batch.setShader(null);
         batch.end();
     }
 
@@ -1380,34 +1485,41 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * and blits it to the screen through
      * {@code screen_effects.frag}, which applies the pause glitch and/or the coin ripple's
      * scene distortion in one pass (ripple first, then the chroma shift). The HUD and pause
-     * menu draw afterwards in the regular UI pass, so they stay crisp. Only frames with a
-     * live effect pay for the extra pass; otherwise the world renders straight to the screen.
+     * menu draw afterwards in the regular UI pass, so the glitch and the ripple leave them crisp. A video mode (#905) takes this pass
+     * too, with the picture behind the menu as the scene on menu screens. Only frames with a live effect or video mode pay for the extra pass;
+     * otherwise the world renders straight to the screen.
      *
      * @param ripple the ripple to distort the scene with, or null for none
      */
-    private void renderPostProcessedScene(boolean glitched, RippleEffect ripple) {
+    void renderPostProcessedScene(boolean glitched, RippleEffect ripple, boolean backdrop) {
         ensureSceneBuffer();
         sceneBuffer.begin();
-        float[] world = pausedHealer ? BLACK_CLEAR : worldClear();
+        float[] world = pausedHealer ? BLACK_CLEAR : !backdrop ? worldClear() : onBook() ? BLACK_CLEAR : BACKDROP_CLEAR;
         Gdx.gl.glClearColor(world[0], world[1], world[RGB_BLUE], 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         if (pausedHealer) renderHealerScene();
+        else if (backdrop) renderMenuBackdrop();
         else renderWorld();
         sceneBuffer.end(); // resets the GL viewport to the whole window
         uiViewport.apply();
 
-        ShaderProgram shader = Shaders.load("screen_effects.frag");
+        // A driver that rejects the shader gets the plain picture: pausing or taking a coin must not end the game.
+        ShaderProgram shader = Shaders.tryLoad("screen_effects.frag");
         batch.setProjectionMatrix(screenCamera.combined);
         batch.disableBlending(); // straight copy: the buffer's alpha is not meaningful
         batch.begin();
-        batch.setShader(shader);
-        // The shader is shared by both effects, so every uniform is set on every frame.
-        shader.setUniformf("uTime", glitchTime);
-        shader.setUniformf("uIntensity", glitched ? 1f : 0f);
-        if (ripple != null) {
-            ripple.apply(shader, cameraTarget.x, cameraTarget.y, LOGICAL_W, LOGICAL_H);
-        } else {
-            RippleEffect.disable(shader);
+        if (shader != null) {
+            batch.setShader(shader);
+            // The shader is shared by both effects, so every uniform is set on every frame.
+            shader.setUniformf("uTime", glitchTime);
+            shader.setUniformf("uIntensity", glitched ? 1f : 0f);
+            if (ripple != null) {
+                ripple.apply(shader, cameraTarget.x, cameraTarget.y, LOGICAL_W, LOGICAL_H);
+            } else {
+                RippleEffect.disable(shader);
+            }
+            // Every frame, off or on. A paused conversation already took its text treatment, so the scene pass adds no video mode to it.
+            VideoFilter.applyScene(shader, sceneBuffer.getWidth(), sceneBuffer.getHeight(), !pausedHealer);
         }
         // The buffer is filled by the same Y-down camera as the screen, so its
         // (bottom-up) texture already lands the right way up here -- no flip.
@@ -1481,11 +1593,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         menuMusic.setVolume(musicVolume);
     }
 
-    /** F1 debug gizmos, F2 invulnerability, F3 shockwave+ripple, F4 next level, F5 checkpoint, F6 next room. */
+    /**
+     * F1 debug gizmos, F2 invulnerability, F3 shockwave+ripple, F4 next level, F5 checkpoint, F6 next room (F7 is the desktop dev host's
+     * restart). F8 palette, F9 CRT, F10 text treatment of the video modes (#905), on any screen and never saved.
+     */
     private void handleDevHotkeys() {
         if (!debugMode) return;
         if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) debugDraw = !debugDraw;
         if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) invulnerable = !invulnerable;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F8)) stepVideoPalette();
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) stepVideoCrt();
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) stepVideoText();
         if (uiState != UiState.PLAYING || level == null) return;
         if (Gdx.input.isKeyJustPressed(Input.Keys.F3)) {
             float cx = player.centerX(), cy = player.centerY();
@@ -1581,6 +1699,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             case CONFIRM_NEW_GAME -> confirmNewGameMenu;
             case ABOUT -> aboutMenu;
             case OPTIONS -> optionsMenu;
+            case VIDEO -> videoMenu;
+            case AUDIO -> audioMenu;
             case CONTROLS -> controlsMenu;
             case ASSIST -> assistMenu;
             case PAUSED -> pauseMenu;
@@ -1602,7 +1722,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
         float cx = LOGICAL_W / 2f;
         if (webStart) {
-            if (bookCover != null) bookCover.draw(batch);
+            if (bookCover != null && !bookInScene) bookCover.draw(batch);
             overlay.pageHeading(Msg.TITLE.t(language), cx - BookCover.TITLE_WIDTH / 2f, BookCover.TITLE_TOP, BookCover.TITLE_WIDTH, BookCover.GILT);
             overlay.body(Msg.PLAY.t(language), cx, BookCover.PLAY_TOP, BookCover.TITLE_WIDTH);
             overlay.startOnCover(menu, mouse, clicked, confirm, onActivate);
@@ -1628,13 +1748,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /**
-     * The main menu and its sub-pages in the open book (#903, D214): the page's heading and words on the left leaf, its rows on the
+     * The main menu and its sub-pages in the open book (#903, D217): the page's heading and words on the left leaf, its rows on the
      * right one; About and Controls use both leaves for words and keep their rows at the foot of the right one. {@code menu} is the
      * one of {@link #uiState}, which a row's action may change: nothing here reads the state after the rows.
      */
     private void drawBookMenu(Batch batch, Menu menu, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
                               Runnable onHover, Runnable onActivate) {
-        bookPage.draw(batch);
+        if (!bookInScene) bookPage.draw(batch);
         int rows = menu.visibleCount();
         float rowH = BookPage.ROW_H, top;
         switch (uiState) {

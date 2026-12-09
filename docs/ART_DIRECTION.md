@@ -1929,7 +1929,8 @@ uv run --with pyyaml python /Users/amerezhanyi/.codex/skills/.system/skill-creat
 What the player can interact with must be the loudest thing on screen, and scenery must not compete with it. Every
 sprite belongs to one of three tiers. It is measured against what the game draws behind it at every placement:
 `tools/check_contrast.py`, part of `:core:check`. Metrics and reasons are in
-[D76](DECISIONS.md#d76-three-contrast-tiers-background-decor-active-344-playtest-f15-2026-11-16).
+[D76](DECISIONS.md#d76-three-contrast-tiers-background-decor-active-344-playtest-f15-2026-11-16). The gate measures the default picture only, not the
+optional [video modes](#video-modes-d214-905).
 
 | Tier | Belongs | Check (OKLab, worst placement) | Drawing language |
 |---|---|---|---|
@@ -2042,6 +2043,35 @@ near-black contour and measures 0.51 in both frames. Over forest-1's layered nea
 went to the walk-cue straw and the sheet got the moon rim (2026-11-20, [#236](https://github.com/jlogicgames/edgard_in_kimeria/issues/236)): 0.439. It was the one active sprite under the floor: 0.25 in front of the rubble tiles
 at forest-2 x 128 (up frame), 0.27 for the pulled frame. How it looks in the running game: [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
 
+## Video modes (D214, [#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905))
+
+Two optional looks over the finished picture, **off by default**: a CGA palette and a CRT monitor. Each works alone or with the
+other. They are the player's choice to make the picture strange, so the art rules of this document describe the default picture.
+
+| CGA colors (Options) | Colors besides black |
+|---|---|
+| Palette 1 | cyan `55ffff`, magenta `ff55ff`, white |
+| Palette 2 | green `55ff55`, red `ff5555`, yellow `ffff55` |
+| Palette 3 | cyan `55ffff`, red `ff5555`, white |
+| 16 colors | the full CGA set |
+
+- **Palette:** each pixel is lifted by a gamma (0.6 for four colors, 0.8 for sixteen) so the dark-blue forest does not fall to
+  black, dithered by a 4x4 ordered pattern (0.5 and 0.15) and set to the nearest palette color. In 16 colors the dark forest
+  reads mostly grey.
+- **CRT:** half a logical pixel of horizontal bloom, scanlines (depth 0.25, one per logical row in whole screen
+  pixels and at least two pixels each, so every scale shows even lines), an RGB mask (0.25, only from 3 screen pixels per
+  logical pixel) and a vignette (0.35). No curvature.
+- **Text treatment:** how much of the modes the HUD, text and menus take, never dither, bloom, mask or curvature, which break a
+  12 px glyph. Off: untouched. Light: the palette. Medium: also scanlines. Full: also the vignette. Scanlines and the vignette
+  come from the CRT, so with the CRT alone Light changes nothing. The story pages, the tale and the healer scenes are drawn in
+  the text pass, so they follow this choice, not the scene's.
+- **Letterbox:** the bars around the picture are outside the filtered area.
+- **Where the player chooses:** Options → Video, with Display above the three rows where the host has it. The screen itself
+  shows the choice at once.
+- **Gates:** `check_contrast.py` (D76, D120), trap visibility (D71), the parallax gate (D108) and `TextMinimumSizeTest` (D185)
+  measure the default picture only. A mode is never turned on by default.
+- **Debug keys** (debug mode, never saved): F8 palette, F9 CRT, F10 text treatment.
+
 ## Typeface (D185, playtest 3 F1, [#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771))
 
 One face for all text: Liora Chip 10x12 (OFL-1.1), baked at 12 and 24 px (whole multiples of its 12 px grid; never another size, it would blur the pixels).
@@ -2051,7 +2081,7 @@ the font itself; the moon rim and shadows of D117 do not apply to text. The lice
 
 ## Story book (D133, playtest F5/F6, #535, #536)
 
-The opening is read on an open book ([D133](DECISIONS.md#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24)); the ending stays on black with the arms (D95) until [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) puts it on the book ([D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The look is the dialogue screen's
+The opening is read on an open book ([D133](DECISIONS.md#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24)); the ending stays on black with the arms (D95) until [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) puts it on the book ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The look is the dialogue screen's
 storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, and the healer's silver thread as the bookmark.
 
 | Piece | Art (`art/ui/intro-book/*.grid`, composed by `tools/intro_book_sprites.py`) | Notes |
@@ -2076,7 +2106,7 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 
 ## The torn leaf (D200, #821)
 
-**Look and layout decided by the author, 2026-12-05** (torn-out leaf with a scroll silhouette). The book always shows both leaves of six spreads, the last one the forest chapter (told or torn out like an unfound page; [D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199)); a leaf that is not held is drawn as the leaf of a book from which a page was torn out. It carries no text and no words.
+**Look and layout decided by the author, 2026-12-05** (torn-out leaf with a scroll silhouette). The book always shows both leaves of six spreads, the last one the forest chapter (told or torn out like an unfound page; [D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199)); a leaf that is not held is drawn as the leaf of a book from which a page was torn out. It carries no text and no words, except its page number ([D215](DECISIONS.md#d215-every-leaf-of-the-book-carries-its-page-number-920-2026-12-09-amends-d200)).
 
 | Part | Drawn how | Notes |
 |---|---|---|
@@ -2090,6 +2120,27 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 - **The bookmark:** the silver cord of the book (`ribbon`) lies over the bottom of the left leaf; a torn left leaf is drawn over it, so the game draws the cord's three columns again on top (`IntroBook.drawTorn`), cut from the book image, and the cord stays whole.
 - **Contract:** opaque, indexed, 20 palette entries of at most 256 (`validateSpriteArt`, `INTRO_BOOK_IMAGES`), nearest filter, exact export; `tools/test_intro_book_sprites.py` pins it to the composed grids, the ghost to the page sprite's shape (scale at least 3, under 5 % of its cells differ) and to the sprite's colour roles (dimmed, warm, lilac, never blue), and the ghost to the same way round on both leaves. The script places, tiles and mirrors authored art; it draws nothing and scales nothing.
 - **Checked:** zoomed on every join (board to the stub, the stub to the gutter dips, the dips to the cover, the ghost on the board) and on the real open book with one torn leaf beside a held one, with two torn leaves and with every page held (`docs/references/intro-torn-leaf.png`, the 2x preview of the book with both leaves torn, as the game draws it; `python3 tools/intro_book_sprites.py` writes it). The author judges the look in the running game (the open box of [#821](https://github.com/jlogicgames/edgard_in_kimeria/issues/821)).
+
+## Page numbers (#920)
+
+**Approved by the author, 2026-12-09; not built yet ([#920](https://github.com/jlogicgames/edgard_in_kimeria/issues/920)).** Every leaf of the book carries its page number, held or torn, so the reader sees where they are and which pages are missing. It amends D200, where a torn leaf carried no text: it now carries its number and nothing else. The decision and its reasons: [D215](DECISIONS.md#d215-every-leaf-of-the-book-carries-its-page-number-920-2026-12-09-amends-d200).
+
+| Part | Decided | Notes |
+|---|---|---|
+| Form | **`n / 12`**: the number, a slash and the page count, from the first spread | see the notes below |
+| Numbering | 1 to 12 in the book order of `ui.TaleSpreads`: the opening 1 to 4, lore pages 5 to 10, the forest chapter 11 and 12; odd on the left | a page keeps its number whatever order it was found in, and later chapters (#805) are appended. The last number is the page count |
+| Place | bottom outer corner of the leaf, digit rows y 297 to 306: left edge x 40 on a left leaf, right edge x 600 (the first free column) on a right leaf | the same spot held or torn. 4 px from the stacked page edges at the side and below |
+| Size | `KimeriaChip` 12 (D185), digits and the slash: capital 10 px, stroke 2 px; "12" is 13 px wide, "12 / 12" 38 px | 6 CSS px capital and 1.2 CSS px stroke at picture scale 0.6, the D185 floor; 24 would compete with the story |
+| Colour, held leaf | the story ink `2a1a10` | 6.89:1 on the parchment `b8a47c`, 5.98:1 and 7.81:1 on its fibres |
+| Colour, torn leaf | `a69168`, the leaf's own shade of parchment, directly on the dark board | 6.01:1 on the board `1d120c`, 5.46:1 on its grain `2b1a11`. No scrap and no new art: the number reads like a library's inventory mark |
+
+- **Form notes:** same corners, ink and size as the table says; 3 px clear on each side of the slash (placed as three pieces: the font's own space gives 5 px, which splits the pair apart, and with no space the slash crowds the digits). Digits and a slash only, so no catalogue string. When a chapter is appended (#805) the count grows on every leaf; no page changes its number.
+- **Rejected:** the plain number `n` (the count would show only on the last spread: the opening shows 1 to 4 and a reader sees 11 and 12 only at the end), a paper scrap under a torn leaf's number, and numbering 2 to 13 (even numbers on the left, as in a printed book).
+- **Clearances:** 4 px from the stacked page edges; the bookmark cord (x 62 to 64 from y 312) is 5 px below; the closest the shipped text of any language comes is 27 clear px above (lore page 1 in uk, de and be); the fleuron, the torn stub, the ghost, the page-turn cue, the arrows and the skip hint are farther.
+- **Honest limit:** the number reaches under the text column (x 40 to 76 for "11 / 12", 562 to 599 for "12 / 12"), so only height keeps them apart. A leaf's text must then end by y 290 instead of 304 (a ninth line would cross the number), pinned by a test; the shipped leaves end at y 270 or above.
+- **Where it shows:** the same number for the same leaf in the opening, in the forest chapter at its seam (11 and 12, not 1 and 2) and in the reader (`ui.TaleReader`).
+- **Opening and chapter spread:** a number is printed on the page, not told: both numbers of the open spread are there while the left leaf's text fades in and before the right leaf is read. On a turn they fade out with the text, no number is drawn while the leaf flies, and the next pair appears when it lands, so a number never floats over the turning leaf. The story's black fade covers them as it covers the text.
+- **Reader:** both numbers are whole at once when a spread appears; only the story text fades in. Instant text changes nothing about them.
 
 ## Lore page (D199, #777)
 
@@ -2109,14 +2160,14 @@ passes at the dimmest halo. `check_contrast.py` has the row `Collectable:Page`, 
 maps carry the page. A page has no HUD slot, no HUD icon and no flight (the author, 2026-12-05, [D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199)): the top HUD shows the coins and the ingredients only, and a page is seen again as a leaf of "The tale so far". Judged only on a flat night so far, not in the running
 game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)).
 
-## The book tells the tale (D214, #903, #904)
+## The book tells the tale (D217, #903, #904)
 
-**Card and sketches approved by the author, 2026-12-09. Built: the cover, the loading screen and the menus ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921)). The healer scenes, the ending and the loading between levels are not built yet ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)), nor are the child's marks ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)).** Rule: [D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142). Sketches: [all.png](references/book/all.png), one file per screen in `docs/references/book/`. They are composed by a one-off script from the exported art and the baked font at the game's own geometry; they are not frames of the running game.
+**Card and sketches approved by the author, 2026-12-09. Built: the cover, the loading screen and the menus ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921)). The healer scenes, the ending and the loading between levels are not built yet ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)), nor are the child's marks ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)).** Rule: [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142). Sketches: [all.png](references/book/all.png), one file per screen in `docs/references/book/`. They are composed by a one-off script from the exported art and the baked font at the game's own geometry; they are not frames of the running game.
 
 | Screen | Left leaf | Right leaf |
 | --- | --- | --- |
 | Web start | the closed book: the cover with the shield and the title, "Play" under it | |
-| Main menu, New Game, Options, Accessibility | the title; the arms on the main menu, the question on New Game | the rows, 36 to 44 px high; a setting's name at the left and its value at the right |
+| Main menu, New Game, Options, Video, Audio, Accessibility | the title; the arms on the main menu, the question on New Game | the rows, 36 to 44 px high; a setting's name at the left and its value at the right |
 | Controls | the right hand | the left hand, then the rows; the hand that is on is boxed in an ink frame |
 | About | the title and two paragraphs | two paragraphs and Back |
 | A healer scene | Edgard's portrait in its frame, his name, his line | the healer's portrait, name and line |
@@ -2129,6 +2180,7 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 - **The chosen row (author, 2026-12-09)** carries one shield of the arms, at its left inside the column, and an ink underline under its words (under the whole row for a setting). Rows are left-aligned and 192 px wide, with no button box on the page. The pause menu keeps its buttons and both shields.
 - **The hand that is on** (the author, 2026-12-09, on the built Controls page: without a box it was not clear which one was) is boxed in a frame ruled in ink, a heavy rule and a thin one with a lozenge at each corner (`art/ui/book/ink-frame.grid`, a nine-patch, `ui.InkFrame`), and its text is in the darker ink. The frame moves to the other leaf with Left-handed.
 - **The cover** is one picture, 264x316 at (188, 10) on the 640x360 screen (`assets/images/ui/book-cover.png`, `tools/book_cover.py`, `ui.BookCover`): the intro book's leather, a double gilt frame (`art/ui/book/cover-frame.grid`) and the arms of `art/ui/loading/loading-shield.grid` at 2x, the title in gilt `d8c08a` from y 252. "Play" is white on the black at y 338; the whole cover and the band under it start the game. While loading, the pixel bar of D212 (58x11 cells of 2 px, as wide as the arms) stands on that line from y 332. It is drawn through the game's picture layout, Nearest: its pixels are whole where the picture's fit is (2x at 1280x720) and not on other sizes, the price of "nothing jumps".
+- **Video modes** ([Video modes](#video-modes-d214-905)): on a page the book is the picture behind the menu, filtered as the scene; its rows and words, and the turning leaf, take the text treatment.
 - **Portraits** are the same pictures in the same frames, drawn at 128 px (half the art, 160 px on the old screen) in a 144 px frame (not built yet, [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)): at the old size with the margins the longest line runs off the page.
 - **Ink:** text `2a1a10`, the quiet text (the listener's name, the other hand) `402e1c`, the child's words `660c08`, each at least 4.5:1 on `b8a47c` and `ad9870`. The child's drawings are `9c2a1c` and are not text.
 - **Measured on the sketches, Ukrainian:** the longest healer lines take six lines at 12 px (five in English, six in the other four languages) and end at y 296; the ending's first paragraph does not fit one leaf at 24 px (eleven lines, a leaf holds nine), so it is cut between its two sentences, and the words do not change. In Belarusian "Longer warnings" wraps to two lines in its row. The other languages are measured with the code ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)).
@@ -2136,7 +2188,7 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 
 ## Dialogue screen (D78, playtest F3/F10, #337)
 
-**Becomes a spread of the book ([D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)); this section describes the current build.**
+**Becomes a spread of the book ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)); this section describes the current build.**
 
 **Flights on this screen (D132, #539, #540, #541):** the checklist rows carry the HUD icons at 20 px; on payment the icons fly to the healer's portrait and the elixir to Edgard's; on the fairy piece (D188, the one-line tale at the start of `forest-0`) the fairy (`fairy-body.png` at 2x, with her soft light) flies from the healer's window to Edgard's and hovers beside his head, never within 8 px of the thread. All of it is the shared `effects.FlightFx`; frame strips of the flights are in [references/flights/](references/flights/) and the numbers in [D132](DECISIONS.md#d132-things-fly-to-where-they-go-one-flight-helper-for-the-pickup-the-hand-over-the-elixir-and-the-fairy-539-540-541-557-2026-11-24).
 
@@ -2273,8 +2325,8 @@ full arms.
 | World map ([#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94)) | the full arms mark Kimeria | map art |
 | Ending ([#416](https://github.com/jlogicgames/edgard_in_kimeria/issues/416), [D95](DECISIONS.md#d95-the-sun-on-the-kimeria-arms-lights-up-on-the-ending-page-416-2026-11-17)) | the full arms at 3x above the ending's text; the sun is dark while the page appears and lights with the paragraph that brings the light back | UI art, full colour, Nearest; no dark arms on the opening |
 | App icon ([#785](https://github.com/jlogicgames/edgard_in_kimeria/issues/785), [D187](DECISIONS.md#d187-the-app-icon-is-the-kimeria-shield-with-the-sun-on-every-platform-785-2026-12-04-amends-d53)) | the shield without the crown: the arms' own 24×28 pixels at a whole-number scale on every size from 32 px up, and a hand-drawn 16×16 shield with a plain eight-ray sun for the favicon (`art/icon/icon.grid`). Exported by `tools/icon_sprites.py` to the web icons, the Android launcher art (dark square `#141418`, inside the round mask's safe zone), the desktop window icons and the `.ico`, `.icns` and `.png` of the installers | outside the game: UI art, full colour, Nearest, no tier; gate `validateIcons` |
-| Menu selection marker ([#415](https://github.com/jlogicgames/edgard_in_kimeria/issues/415), [D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)) | the full arms at native 24×36 (scale 1). **Pause menu:** one on each side of the selected button, 6 px outside its 3 px gold frame and centred on its row; button width is capped at 558 px (`Overlay.MAX_BUTTONS_W`) so both stay 8 px inside the screen (`CampaignFlowTest`). **Pages of the book:** one, at the left of the chosen row inside the column, with an ink underline. They move with the selection (keyboard, gamepad, mouse hover, touch). Frame `lit` of the strip below through `ui/KimeriaArms`. Allocation: the selection arms 0.0 B/frame (`AllocationBudgetTest.menuSelectionArms`), a whole menu frame under 8 B (`AllocationBudgetTest.menuFrame`, [#464](https://github.com/jlogicgames/edgard_in_kimeria/issues/464)). Drawn only by the selected row (`MenuSelectionArmsRenderTest`, `BookMenuTest`) | UI, full colour, nearest filter |
-| Web loading screen ([#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921), [D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), which replaces the sky, the stars and the bare shield of [D212](DECISIONS.md#d212-the-web-loading-screen-is-a-hand-typed-pixel-shield-with-a-progress-bar-again-824-2026-12-09-supersedes-d201)) | the closed book on black ([The book tells the tale](#the-book-tells-the-tale-d214-903-904), "The cover") and D212's bevelled gold bar under it. The arms on the cover are D212's hand-typed 58x92 grid (`art/ui/loading/loading-shield.grid`, 14 opaque colours, moon light from the upper right) at 2x. The bar: ink outline `0b0814` on the columns of the arms' outer ink, a 2-cell bevelled gold frame, an ink seam, a 50x3 track filled in whole cells by three gold bands with a lit last cell. The fill follows the queue at most 1.6 per second (`KimeriaPreloader.FILL_SPEED`), with no hold after it. The title appears once the font and the catalog have arrived; with no art the bar still shows | UI art, full colour, **Nearest**; no tier |
+| Menu selection marker ([#415](https://github.com/jlogicgames/edgard_in_kimeria/issues/415), [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)) | the full arms at native 24×36 (scale 1). **Pause menu:** one on each side of the selected button, 6 px outside its 3 px gold frame and centred on its row; button width is capped at 558 px (`Overlay.MAX_BUTTONS_W`) so both stay 8 px inside the screen (`CampaignFlowTest`). **Pages of the book:** one, at the left of the chosen row inside the column, with an ink underline. They move with the selection (keyboard, gamepad, mouse hover, touch). Frame `lit` of the strip below through `ui/KimeriaArms`. Allocation: the selection arms 0.0 B/frame (`AllocationBudgetTest.menuSelectionArms`), a whole menu frame under 8 B (`AllocationBudgetTest.menuFrame`, [#464](https://github.com/jlogicgames/edgard_in_kimeria/issues/464)). Drawn only by the selected row (`MenuSelectionArmsRenderTest`, `BookMenuTest`) | UI, full colour, nearest filter |
+| Web loading screen ([#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921), [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), which replaces the sky, the stars and the bare shield of [D212](DECISIONS.md#d212-the-web-loading-screen-is-a-hand-typed-pixel-shield-with-a-progress-bar-again-824-2026-12-09-supersedes-d201)) | the closed book on black ([The book tells the tale](#the-book-tells-the-tale-d217-903-904), "The cover") and D212's bevelled gold bar under it. The arms on the cover are D212's hand-typed 58x92 grid (`art/ui/loading/loading-shield.grid`, 14 opaque colours, moon light from the upper right) at 2x. The bar: ink outline `0b0814` on the columns of the arms' outer ink, a 2-cell bevelled gold frame, an ink seam, a 50x3 track filled in whole cells by three gold bands with a lit last cell. The fill follows the queue at most 1.6 per second (`KimeriaPreloader.FILL_SPEED`), with no hold after it. The title appears once the font and the catalog have arrived; with no art the bar still shows | UI art, full colour, **Nearest**; no tier |
 
 The ending's frames are one strip, `art/ui/arms/arms.grid` → `tools/arms_sprites.py` → `assets/images/ui/kimeria-arms.png`
 (six 24×36 frames: dark, ember, glow, kindle, lit, flare; 10 colours, binary alpha). Frame `lit` is the reference drawing

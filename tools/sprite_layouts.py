@@ -222,7 +222,7 @@ ARMS_IMAGE_SIZE = (ARMS_FRAME_SIZE[0] * len(ARMS_FRAMES), ARMS_FRAME_SIZE[1])
 # The palette limit counts the transparent entry.
 LOADING_SHIELD_SIZE = (58, 92)
 LOADING_SHIELD_PALETTE_SIZE = WORLD_PALETTE_SIZE
-# The closed book (#921, #903, D214): one opaque picture composed by tools/book_cover.py at the game's own 640x360 scale ->
+# The closed book (#921, #903, D217): one opaque picture composed by tools/book_cover.py at the game's own 640x360 scale ->
 # assets/images/ui/book-cover.png, drawn at (188, 10) by ui.BookCover. The double frame lies BOOK_COVER_FRAME_INSET px inside the
 # leather; the arms are the grid above at a whole-number scale.
 BOOK_COVER_SIZE = (264, 316)

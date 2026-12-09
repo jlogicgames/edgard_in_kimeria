@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.Assets;
 
 /**
- * The closed book (#921, #903, D214): one picture ({@code assets/images/ui/book-cover.png}, composed by {@code tools/book_cover.py}
+ * The closed book (#921, #903, D217): one picture ({@code assets/images/ui/book-cover.png}, composed by {@code tools/book_cover.py}
  * from hand-typed grids) at one place on the 640x360 screen, with the title in gilt under its arms. The web loading screen
  * ({@link LoadingScene}) and the web start screen both draw it through this class, so nothing moves when loading ends.
  * The region is flipped for the Y-down screen camera; drawing allocates nothing.

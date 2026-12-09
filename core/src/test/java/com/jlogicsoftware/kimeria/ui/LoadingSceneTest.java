@@ -18,7 +18,7 @@ import java.io.InputStream;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The web loading screen's whole frame (#921, D214): the closed book on black, its title when it has arrived, and the pixel bar
+ * The web loading screen's whole frame (#921, D217): the closed book on black, its title when it has arrived, and the pixel bar
  * under the book. The bar is checked as it ends up on screen: its rectangles are painted back to front into a grid of bar cells.
  */
 class LoadingSceneTest {

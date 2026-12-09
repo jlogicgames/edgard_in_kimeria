@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.jlogicsoftware.kimeria.Assets;
 
 /**
- * The open book the menus are written in (#903, D214): where things stand on its two leaves, the inks, and the leaf that turns
+ * The open book the menus are written in (#903, D217): where things stand on its two leaves, the inks, and the leaf that turns
  * when a page opens another. The book itself is {@link IntroBook}'s authored art; rows and text are drawn by {@link Overlay}
  * ({@link Overlay#pageRows}). Card: {@code docs/ART_DIRECTION.md}, "The book tells the tale".
  */

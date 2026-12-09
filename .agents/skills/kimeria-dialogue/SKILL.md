@@ -10,7 +10,7 @@ Read [healer behavior](../../../docs/HEALER.md),
 [decisions](../../../docs/DECISIONS.md) before changing a conversation.
 Paths below are relative to the repository root.
 
-Every conversation becomes a spread of the book (D214; card in [art direction](../../../docs/ART_DIRECTION.md), "The book tells the tale"; built by [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)). Until it lands:
+Every conversation becomes a spread of the book (D217; card in [art direction](../../../docs/ART_DIRECTION.md), "The book tells the tale"; built by [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)). Until it lands:
 Reuse `ui/HealerDialogue.java` and `ui/HealerDialogueView.java`: one storybook screen (D78,
 [art direction, "Dialogue screen"](../../../docs/ART_DIRECTION.md)) serves every conversation: two portrait
 windows facing each other, the silver thread between them once tied (it is tied on the `HEALER_FIRST_DEATH` line, or on `HEALER_TALE_THREAD_BOSS` in the first pre-boss meeting of a player who has not died; none in any conversation before the first death is told, the whole thread in every one after, #495, D188: `HealerDialogue.threadTied`, `HealerThreadTest`), both portraits still, the speaker lit and the

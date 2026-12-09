@@ -385,7 +385,7 @@ def image_contracts(root):
                    'opaque' if name in OPAQUE_BOSS_HUD_IMAGES else 'binary') for name, size in BOSS_HUD_SHEETS.items()]
     # The Kimeria arms (#350, #416): the menu mark and the ending's sun, native pixel art, binary alpha.
     contracts.append(('assets/images/ui/kimeria-arms.png', ARMS_IMAGE_SIZE, WORLD_PALETTE_SIZE, 'binary'))
-    # The closed book (#921, D214): the cover of the loading and start screens, composed from hand-typed grids, opaque.
+    # The closed book (#921, D217): the cover of the loading and start screens, composed from hand-typed grids, opaque.
     contracts.append(('assets/images/ui/book-cover.png', BOOK_COVER_SIZE, HUD_PALETTE_SIZE, 'opaque'))
     contracts.append(('assets/images/ui/book-ink-line.png', BOOK_INK_LINE_SIZE, HUD_PALETTE_SIZE, 'opaque'))
     contracts.append(('assets/images/ui/book-ink-frame.png', BOOK_INK_FRAME_SIZE, HUD_PALETTE_SIZE, 'binary'))
