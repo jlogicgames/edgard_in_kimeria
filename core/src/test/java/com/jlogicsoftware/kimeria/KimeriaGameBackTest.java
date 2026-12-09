@@ -131,7 +131,9 @@ class KimeriaGameBackTest {
             @Override public boolean backHeld() { return padHeld; }
         });
         set("playSounds", false);
-        set("savedProgress", new SavedProgress(new HeadlessPreferences(new FileHandle(directory.resolve("save.xml").toFile())), KimeriaGame.levelNames().size()));
+        HeadlessPreferences stored = new HeadlessPreferences(new FileHandle(directory.resolve("save.xml").toFile()));
+        set("settings", new Settings(stored)); // as create() does before the menus: opening Video reads the saved choice
+        set("savedProgress", new SavedProgress(stored, KimeriaGame.levelNames().size()));
         call("buildMenus");
         batch = (Batch) Proxy.newProxyInstance(Batch.class.getClassLoader(), new Class<?>[]{Batch.class},
             (p, m, args) -> {

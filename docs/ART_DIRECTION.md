@@ -2070,7 +2070,8 @@ other. They are the player's choice to make the picture strange, so the art rule
   shows the choice at once.
 - **Gates:** `check_contrast.py` (D76, D120), trap visibility (D71), the parallax gate (D108) and `TextMinimumSizeTest` (D185)
   measure the default picture only. A mode is never turned on by default.
-- **Debug keys** (debug mode, never saved): F8 palette, F9 CRT, F10 text treatment.
+- **Debug keys** (debug mode, never saved): F8 palette, F9 CRT, F10 text treatment, on any screen but Video; opening Video puts
+  the saved choice back on the screen.
 
 ## Typeface (D185, playtest 3 F1, [#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771))
 
