@@ -7,7 +7,7 @@
 # to the right (D117): a face turned that way carries a thin lit edge, a face turned away none.
 #
 # How it was made (2026-12-07): every colour and every row below a `piece` line was typed by hand, by the coding agent, as runs;
-# no script and no image model made or computed any of it (D21, D201). The reader (tools/parallax_sprites.py) only copies:
+# no script and no image model made or computed any of it (D21, D212). The reader (tools/parallax_sprites.py) only copies:
 # `| 3a 2b` is the run shorthand of one typed row (3 of colour a, then 2 of b).
 tile 16
 # back wall gradient, top to floor

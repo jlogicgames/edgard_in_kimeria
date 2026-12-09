@@ -14,30 +14,28 @@ import com.github.xpenatan.gdx.teavm.backends.web.assetloader.AssetLoader;
 import com.github.xpenatan.gdx.teavm.backends.web.assetloader.AssetLoaderListener;
 import com.github.xpenatan.gdx.teavm.backends.web.assetloader.AssetType;
 import com.github.xpenatan.gdx.teavm.backends.web.assetloader.WebBlob;
-import com.jlogicsoftware.kimeria.ui.LoadingArms;
 import com.jlogicsoftware.kimeria.ui.LoadingScene;
+import com.jlogicsoftware.kimeria.ui.LoadingShield;
 
 /**
- * The web build's loading screen, in place of libGDX's stock one: the arms of Kimeria under the moon, the sun lighting up
- * as the files arrive (#822, #824).
+ * The web build's loading screen, in place of libGDX's stock one: a pixel-art shield over the night sky and a bevelled pixel bar
+ * under it that fills as the files arrive (#822, D212).
  *
  * <p>It follows the stock {@code WebPreloadApplicationListener} step by step (load the logo, then
  * {@code assetLoader.preload}, then watch the queue and call {@code setPreloadReady()}), because that is the contract the
- * backend expects. The logo is the one small illustration {@code images/ui/loading-arms.png} (about 47 KB at 2x), requested first so
- * the screen appears at once on a slow line; {@link LoadingArms} draws it (the shield dim, the sun lit to the progress, an
- * ember in whatever is still dark) with linear filtering, because it is a painted picture and not pixel art. {@link LoadingScene}
- * draws the whole picture (the sky, the slowly twinkling stars, the arms); this class only owns the batch, the textures and the
- * asset queue. When the sun is fully lit it is held for {@link LoadingArms#HOLD_SECONDS} before {@code setPreloadReady()}
- * (none if the art failed to load). There is no text on purpose (nothing to localise, D185 never comes into play) and no separate bar: the sun is the
- * progress.
+ * backend expects. The logo is the one small picture {@code images/ui/loading-shield.png}, requested first so the screen appears at
+ * once on a slow line; {@link LoadingShield} draws it Nearest at a whole-number scale so the pixels stay crisp. {@link LoadingScene}
+ * draws the whole picture (the sky, the slowly twinkling stars, the shield, the bar in the shield's own gold and blues); this class only owns the
+ * batch, the textures and the asset queue. The art is a nicety: if it fails to load, the scene is built without the shield and the
+ * sky and the bar still show, and the game still loads. When the bar is full the game starts at once (there is no hold). There is no
+ * text on purpose (nothing to localise, D185 never comes into play).
  *
  * <p>The screen uses the game's own Y-down projection. {@code LoadingScene.draw}, which is everything drawn, allocates nothing
  * ({@code AllocationBudgetTest.loadingScene} holds its number). What is not measured is the rest of {@code render}: the
- * backend's own asset queue calls and the screen clear, which need a browser, and the hold's wiring ({@link LoadingArms#advanceHold} and
- * {@link LoadingArms#holdOver}, static float arithmetic on a field, and the {@code held} and {@code shown} updates).
+ * backend's own asset queue calls and the screen clear, which need a browser, and the {@code shown} update.
  */
 final class KimeriaPreloader extends ApplicationAdapter {
-    /** The sun lights this fast at most (fraction of the whole per second), so a cached reload is not a flash and a slow one is not a jump. */
+    /** The bar fills this fast at most (fraction of the whole per second), so a cached reload is not a flash and a slow one is not a jump. */
     private static final float FILL_SPEED = 1.6f;
 
     private AssetLoader assetLoader;
@@ -48,7 +46,7 @@ final class KimeriaPreloader extends ApplicationAdapter {
     private int queued;
     /** Files in the queue when the asset list arrived; -1 until then. */
     private int assetsCount = -1;
-    private float shown, time, held = LoadingArms.HOLD_NOT_STARTED;
+    private float shown, time;
     private boolean done;
 
     @Override
@@ -56,16 +54,17 @@ final class KimeriaPreloader extends ApplicationAdapter {
         application = WebApplication.get();
         assetLoader = AssetInstance.getLoaderInstance();
         queued++;
-        assetLoader.loadAsset(LoadingArms.ART, AssetType.Binary, Files.FileType.Internal, new AssetLoaderListener<WebBlob>() {
+        assetLoader.loadAsset(LoadingShield.ART, AssetType.Binary, Files.FileType.Internal, new AssetLoaderListener<WebBlob>() {
             @Override public void onSuccess(String url, WebBlob result) {
                 queued--;
-                buildScene();
+                buildScene(true);
                 preloadGame();
             }
 
-            // The logo is a nicety: without it the screen stays dark and the game still loads.
+            // The logo is a nicety: without it the sky and the bar still show and the game still loads.
             @Override public void onFailure(String url) {
                 queued--;
+                buildScene(false);
                 preloadGame();
             }
         });
@@ -81,15 +80,25 @@ final class KimeriaPreloader extends ApplicationAdapter {
         });
     }
 
-    private void buildScene() {
+    /** The sky and the bar always; the shield only when its picture arrived and decodes. */
+    private void buildScene(boolean withShield) {
         batch = new SpriteBatch();
-        artTexture = new Texture(Gdx.files.internal(LoadingArms.ART));
+        LoadingShield shield = null;
+        if (withShield) {
+            try {
+                artTexture = new Texture(Gdx.files.internal(LoadingShield.ART));
+                shield = LoadingShield.of(artTexture);
+            } catch (RuntimeException e) {
+                if (artTexture != null) artTexture.dispose();
+                artTexture = null;
+            }
+        }
         Pixmap pixel = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixel.setColor(Color.WHITE);
         pixel.fill();
         whiteTexture = new Texture(pixel);
         pixel.dispose();
-        scene = new LoadingScene(whiteTexture, LoadingArms.of(artTexture));
+        scene = new LoadingScene(whiteTexture, shield);
         resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
@@ -112,10 +121,7 @@ final class KimeriaPreloader extends ApplicationAdapter {
         }
         shown = Math.min(target, shown + FILL_SPEED * delta);
         if (batch != null) scene.draw(batch, Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), shown, time);
-        // The fully lit sun is held for a moment (LoadingArms.HOLD_SECONDS); with no art there is no sun, so no hold.
-        if (scene != null) held = LoadingArms.advanceHold(held, shown, delta);
-        boolean holdOver = scene == null || LoadingArms.holdOver(held);
-        if (!done && queued == 0 && assetsCount >= 0 && shown >= 1f && holdOver && !assetLoader.isDownloading()) {
+        if (!done && queued == 0 && assetsCount >= 0 && shown >= 1f && !assetLoader.isDownloading()) {
             done = true;
             application.setPreloadReady();
         }
