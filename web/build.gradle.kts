@@ -159,6 +159,11 @@ tasks.matching { it.name == "gdx_teavm_web_js_release_build" }.configureEach {
         // Mobile browser metadata (#226): iOS reads it from the static document when a home-screen shortcut is made.
         // The template's `height: 100vh` is the large viewport on iOS (under the toolbars): use the visible one.
         check(html.contains("height: 100vh")) { "Generated index.html no longer has the 100vh body rule this build patches" }
+        // Link preview (OG and Twitter card): LinkedIn, Telegram, Slack and the like read these from the static document and need absolute URLs.
+        // The image is a 1200x630 frame of the game (web/src/main/webapp/og-image.png), copied next to index.html with the icons.
+        val pageUrl = "https://jlogicgames.github.io/edgard_in_kimeria/"
+        val shareTitle = "Edgard in Kimeria: a 1994 DOS platformer, remade"
+        val shareDescription = "A remake of the 1994 MS-DOS arcade puzzle-platformer. A wandering warrior, a witch's curse and a night forest full of traps. Play free in your browser."
         val mobileHead = """
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -169,8 +174,26 @@ tasks.matching { it.name == "gdx_teavm_web_js_release_build" }.configureEach {
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="icon" href="favicon.ico">
+    <meta name="description" content="$shareDescription">
+    <link rel="canonical" href="$pageUrl">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Edgard in Kimeria">
+    <meta property="og:title" content="$shareTitle">
+    <meta property="og:description" content="$shareDescription">
+    <meta property="og:url" content="$pageUrl">
+    <meta property="og:image" content="${pageUrl}og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Edgard in Kimeria title and the Play button, framed by two crowned shields.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="$shareTitle">
+    <meta name="twitter:description" content="$shareDescription">
+    <meta name="twitter:image" content="${pageUrl}og-image.png">
     """.trimEnd() + "\n    "
+        check(html.contains("<title>$appName</title>")) { "Generated index.html no longer has the <title> this build patches" }
         index.writeText(html.replace("</head>", mobileHead + "</head>")
+            .replace("<title>$appName</title>", "<title>Edgard in Kimeria</title>")
             .replace("height: 100vh;", "height: 100vh;\n                height: 100dvh;")
             .replace(appScript, "src=\"app.js?v=$appHash\""))
         val serverMetadata = releaseWebappDir.get().asFile.resolve("WEB-INF")
