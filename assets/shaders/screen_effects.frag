@@ -7,6 +7,7 @@
 //      the paused frame has a slow, unsettled idle instead of a dead still.
 // The ripple offset is applied first, then the chroma shift samples at the offset UV.
 // Each effect is off when its strength uniform is 0, which leaves a straight copy.
+// Last come the two optional video modes of #905 (CGA colours, CRT monitor), applied to the finished picture.
 #ifdef GL_ES
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -29,6 +30,59 @@ uniform float uRippleMaxRadius; // in uv units (relative to the view width)
 uniform float uRippleStrength;  // in uv units, already faded by (1 - progress); 0 = off
 uniform float uRippleFrequency;
 uniform float uRippleDecay;
+
+// ---- #905 video modes: uniforms are set on every frame by effects.VideoFilter ----
+uniform vec2  uRes;     // the logical picture, 640 x 360
+uniform vec2  uPx;      // the scene buffer in pixels
+uniform float uCga;     // 0 or 1
+uniform int   uPalN;    // colours in uPal: 4 or 16
+uniform vec3  uPal[16];
+uniform float uLift;    // gamma below 1 lifts the dark-blue forest before the palette picks its colours
+uniform float uDither;  // ordered-dither amplitude; 0 is a hard posterize
+uniform float uCrt;     // 0 or 1
+uniform float uScan;    // scanline depth
+uniform float uMask;    // RGB triad strength; 0 when a logical pixel is under 3 screen pixels
+uniform float uBleed;   // horizontal bloom, in logical pixels
+uniform float uVig;     // vignette strength
+
+float bayer4(vec2 p) {
+    vec2 q = mod(floor(p), 4.0);
+    float a = mod(q.x, 2.0), b = mod(q.y, 2.0);
+    float c = floor(q.x * 0.5), d = floor(q.y * 0.5);
+    return (8.0 * abs(a - b) + 4.0 * b + 2.0 * abs(c - d) + d) / 16.0;
+}
+
+vec3 nearestPal(vec3 c) {
+    vec3 best = uPal[0];
+    float bd = 10.0;
+    for (int i = 0; i < 16; i++) {
+        if (i >= uPalN) break;
+        vec3 d = c - uPal[i];
+        float dist = dot(d * d, vec3(0.30, 0.59, 0.11));
+        if (dist < bd) { bd = dist; best = uPal[i]; }
+    }
+    return best;
+}
+
+vec3 cga(vec3 c, vec2 uv) {
+    c = pow(c, vec3(uLift));
+    c += (bayer4(uv * uRes) - 0.5) * uDither;
+    return nearestPal(clamp(c, 0.0, 1.0));
+}
+
+float scanline(float y) {
+    return 1.0 - uScan + uScan * sin(3.14159265 * fract(y));
+}
+
+vec3 crt(vec3 c, vec2 uv) {
+    c *= scanline(uv.y * uRes.y);
+    float col = mod(floor(uv.x * uPx.x), 3.0);
+    vec3 tri = vec3(step(col, 0.5), step(0.5, col) * step(col, 1.5), step(1.5, col));
+    c *= (1.0 - uMask + uMask * 1.5 * tri) * (1.0 + 0.5 * uMask);
+    vec2 v = uv * (1.0 - uv);
+    c *= mix(1.0, pow(16.0 * v.x * v.y, 0.25), uVig);
+    return c;
+}
 
 float hash(float n) {
     return fract(sin(n * 127.1) * 43758.5453);
@@ -67,5 +121,14 @@ void main() {
     float g = texture2D(u_texture, vec2(x, uv.y)).g;
     float b = texture2D(u_texture, vec2(x - split, uv.y)).b;
 
-    gl_FragColor = vec4(r, g, b, 1.0);
+    vec3 c = vec3(r, g, b);
+    if (uCrt > 0.5) {
+        float d = uBleed / uRes.x;
+        vec3 side = texture2D(u_texture, vec2(x - d, uv.y)).rgb
+                  + texture2D(u_texture, vec2(x + d, uv.y)).rgb;
+        c = 0.5 * c + 0.25 * side;
+    }
+    if (uCga > 0.5) c = cga(c, uv);
+    if (uCrt > 0.5) c = crt(c, uv);
+    gl_FragColor = vec4(c, 1.0);
 }

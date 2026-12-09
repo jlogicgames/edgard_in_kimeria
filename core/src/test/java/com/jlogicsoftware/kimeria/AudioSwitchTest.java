@@ -33,7 +33,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The Options Sound and Music switches (#494) on the real {@link KimeriaGame}: each is applied at once and after a relaunch,
+ * The Sound and Music switches (#494), on Options, Audio (D216), on the real {@link KimeriaGame}: each is applied at once and after a relaunch,
  * a switched-off channel starts nothing, and neither switch touches the other channel. The audio backend records every call.
  */
 class AudioSwitchTest {
@@ -100,12 +100,13 @@ class AudioSwitchTest {
     @AfterEach void restore() { Gdx.audio = previousAudio; harness.restoreGlobals(); }
 
     private Menu options() throws Exception { return (Menu) get("optionsMenu"); }
-    /** Presses the Options row whose label starts with {@code label}. */
+    private Menu audio() throws Exception { return (Menu) get("audioMenu"); }
+    /** Presses the Audio screen row whose label starts with {@code label}. */
     private void press(Msg label) throws Exception {
-        for (var item : options().items) if (item.label.get().startsWith(label.t(Language.ENGLISH) + ":")) { item.action.run(); return; }
-        fail("no Options row " + label);
+        for (var item : audio().items) if (item.label.get().startsWith(label.t(Language.ENGLISH) + ":")) { item.action.run(); return; }
+        fail("no Audio row " + label);
     }
-    private List<String> labels() throws Exception { return options().items.stream().map(item -> item.label.get()).toList(); }
+    private List<String> labels() throws Exception { return audio().items.stream().map(item -> item.label.get()).toList(); }
 
     /** Every way the game starts an effect: one-shot, scaled, looped, the menu hover blip and the desktop keep-alive loop. */
     private void everyEffect() throws Exception {
@@ -115,6 +116,13 @@ class AudioSwitchTest {
         call("playHoverSound");
         game.setAudioKeepAlive(true);
         call("updateAudioKeepAlive");
+    }
+
+    @Test void theSwitchesSitOnTheAudioScreenAndNotOnOptions() throws Exception {
+        assertEquals(List.of("Sound: On", "Music: On", "Back"), labels());
+        List<String> onOptions = options().items.stream().map(item -> item.label.get()).toList();
+        assertTrue(onOptions.contains("Audio"), onOptions.toString());
+        assertTrue(onOptions.stream().noneMatch(label -> label.startsWith("Sound") || label.startsWith("Music")), onOptions.toString());
     }
 
     @Test void bothAreOnAtFirstStartAndBothChannelsPlay() throws Exception {
@@ -211,15 +219,15 @@ class AudioSwitchTest {
     }
 
     /**
-     * The seven rows of the desktop Options list (#494) sit between the title and the menu hint: neither the first nor the last
+     * The six rows of the desktop Options list (D141, D216) sit between the title and the menu hint: neither the first nor the last
      * row's gold frame touches them, in every language and both text tiers (D137).
      */
-    @Test void theSevenOptionRowsFitBetweenTheTitleAndTheHint() throws Exception {
+    @Test void theOptionRowsFitBetweenTheTitleAndTheHint() throws Exception {
         Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
             (p, m, a) -> m.getName().equals("getType") ? Application.ApplicationType.Desktop : null);
         call("buildMenus");
         Menu menu = options();
-        assertEquals(7, menu.visibleCount());
+        assertEquals(6, menu.visibleCount());
         float top = KimeriaGame.optionsButtonsY(menu), bottom = top + Overlay.buttonsHeight(menu);
         BitmapFont title = new MetricsFont(FontSizes.TITLE);
         for (Language language : Language.values()) {

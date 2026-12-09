@@ -13,6 +13,12 @@ import com.jlogicsoftware.kimeria.effects.PortalFx;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.effects.Torch;
+import com.jlogicsoftware.kimeria.effects.VideoFilter;
+import com.jlogicsoftware.kimeria.effects.VideoPalette;
+import com.jlogicsoftware.kimeria.effects.VideoText;
+import com.jlogicsoftware.kimeria.testsupport.StubGL20;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.jlogicsoftware.kimeria.entity.objects.FalseHoneyFungus;
 import com.jlogicsoftware.kimeria.entity.objects.FungusTrap;
 import com.jlogicsoftware.kimeria.entity.objects.HoneyFungus;
@@ -2973,6 +2979,8 @@ class AllocationBudgetTest {
      * code before #464 measured 872 (loading) to 20,464 (About) B/frame. The same 8 B ceiling as the other isolated paths.
      */
     static final double MENU_FRAME_CEILING = 8;
+    /** The video modes' own passes (#905); the measured figure is in the Javadoc of {@code videoModes}. */
+    static final double VIDEO_MODES_CEILING = 8;
     /** The menu scene's cursor: down the middle of the screen over every button row, a new row each frame. */
     private static final int MENU_CURSOR_X = 320, MENU_CURSOR_TOP = 40, MENU_CURSOR_STEP = 41, MENU_CURSOR_STEPS = 7;
     private static final float THROW_X = 3904, THROW_Y = 300, THROW_VX = 220, THROW_VY = -110;
@@ -3667,6 +3675,64 @@ class AllocationBudgetTest {
         assertEquals(1, reports[0], "the host hears of the areas once");
     }
 
+    /**
+     * The video modes (#905) with a palette, the CRT look and the fullest text treatment on: the real scene pass of
+     * {@code KimeriaGame} (buffer, menu fog and fireflies, {@code screen_effects.frag} with and without the pause glitch) and the text
+     * pass with {@code ui_filter.frag}, through a real {@code SpriteBatch} on a GL that does nothing and allocates nothing. The palette
+     * changes every frame, so both the four- and the sixteen-colour upload are in the figure. The world itself is the level scenes' cost.
+     * Measured 0.1, 0.1 and 0.1 B/frame in 3 isolated runs (2026-12-09, #905).
+     */
+    @Test void videoModes() throws Exception {
+        Gdx.graphics = new MockGraphics() { // 3 backbuffer pixels per logical pixel: the CRT mask is on
+            @Override public int getWidth() { return 1920; }
+            @Override public int getHeight() { return 1080; }
+            @Override public int getBackBufferWidth() { return 1920; }
+            @Override public int getBackBufferHeight() { return 1080; }
+        };
+        Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
+            (proxy, method, args) -> switch (method.getName()) {
+                case "getType" -> Application.ApplicationType.Desktop;
+                case "hashCode" -> System.identityHashCode(proxy); // libGDX keys its managed textures by the application
+                case "equals" -> proxy == args[0];
+                default -> null;
+            });
+        Gdx.gl = Gdx.gl20 = new StubGL20();
+        Shaders.dispose();
+        SoftDot.dispose();
+        KimeriaGame game = new KimeriaGame();
+        SpriteBatch sprites = new SpriteBatch();
+        OrthographicCamera camera = new OrthographicCamera();
+        camera.setToOrtho(true, 640, 360);
+        PlayfieldViewport viewport = new PlayfieldViewport(640, 360, camera);
+        viewport.update(1920, 1080, true);
+        set(game, "batch", sprites);
+        set(game, "screenCamera", camera);
+        set(game, "uiViewport", viewport);
+        set(game, "menuBackdrop", new MenuBackdrop());
+        VideoPalette[] palettes = {VideoPalette.CGA_1, VideoPalette.CGA_2, VideoPalette.CGA_3, VideoPalette.COLOURS_16};
+        try {
+            int[] filtered = {0};
+            double bytes = AllocationProbe.bytesPerFrame(i -> {
+                VideoFilter.set(palettes[i % palettes.length], true, VideoText.FULL);
+                if (!game.videoScene()) return;
+                game.renderPostProcessedScene(i % 2 == 0, null, true);
+                sprites.begin();
+                ShaderProgram text = game.beginVideoUi(viewport.getScreenX(), viewport.getScreenY());
+                sprites.draw(Shaders.whiteQuad(), 0, 0, 12, 12);
+                if (text != null) {
+                    filtered[0]++;
+                    sprites.setShader(null);
+                }
+                sprites.end();
+            });
+            assertWithinBudget("video modes", VIDEO_MODES_CEILING, bytes);
+            assertEquals(AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES, filtered[0], "every frame took both passes");
+        } finally {
+            VideoFilter.set(VideoPalette.OFF, false, VideoText.OFF);
+            sprites.dispose();
+        }
+    }
+
     @Test void menuFrame() throws Exception {
         MenuCursor cursor = new MenuCursor();
         Gdx.input = cursor;
@@ -3719,7 +3785,7 @@ class AllocationBudgetTest {
         state.setAccessible(true);
 
         String[][] screens = {{"WEB_START", "webStartMenu"}, {"MAIN_MENU", "mainMenu"}, {"CONFIRM_NEW_GAME", "confirmNewGameMenu"},
-            {"ABOUT", "aboutMenu"}, {"OPTIONS", "optionsMenu"}, {"CONTROLS", "controlsMenu"}, {"ASSIST", "assistMenu"},
+            {"ABOUT", "aboutMenu"}, {"OPTIONS", "optionsMenu"}, {"VIDEO", "videoMenu"}, {"AUDIO", "audioMenu"}, {"CONTROLS", "controlsMenu"}, {"ASSIST", "assistMenu"},
             {"PAUSED", "pauseMenu"}, {"LOADING", null}};
         for (boolean rules : new boolean[]{false, true}) {
             set(game, "aboutRules", rules);

@@ -79,8 +79,8 @@ F7 restarts the hosted game, not the dev launcher/host.
 The game also pauses when you leave it: a hidden browser tab, a minimized window or a window that loses focus (D164).
 Choose Resume to go on.
 
-Touch devices show on-screen controls. Options sets the language and switches sound effects and music on or off, each saved
-separately; the Controls screen there shows both hand layouts and holds the Left-handed switch. Empty-handed ranged attacks spend one fireball; object throws spend none.
+Touch devices show on-screen controls. Options sets the language; its Audio screen switches sound effects and music on or
+off, each saved separately; its Video screen offers optional CGA colors, a CRT monitor look and a text filter, all off by default; the Controls screen there shows both hand layouts and holds the Left-handed switch. Empty-handed ranged attacks spend one fireball; object throws spend none.
 Carry at most three charges. Two authored pickups restore one each on contact;
 a full stock leaves the pickup available and displays a local hint.
 See [directional controls](docs/DIRECTIONAL_CONTROLS.md) for both layouts and recovery rules.

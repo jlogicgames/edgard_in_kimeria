@@ -150,5 +150,17 @@
   "HEALER_RETRY_WEAK": "Edgard, der Wächter ist stark, und du bist noch schwach. Doch mein Elixier gleicht die Waagschalen aus.",
   "HEALER_RETRY_GATHER": "Geh zurück und sammle, was noch fehlt, und ich braue es. Der Wald wird daliegen, wie du ihn zuerst fandest.",
   "HEALER_RETRY_GO_BACK": "Zurück und sammeln",
-  "HEALER_RETRY_FIGHT_ON": "Weiterkämpfen"
+  "HEALER_RETRY_FIGHT_ON": "Weiterkämpfen",
+  "VIDEO": "Video",
+  "VIDEO_COLOURS": "CGA-Farben",
+  "VIDEO_CRT": "Röhrenmonitor",
+  "VIDEO_TEXT_FILTER": "Textfilter",
+  "PALETTE_CGA_1": "Palette 1",
+  "PALETTE_CGA_2": "Palette 2",
+  "PALETTE_CGA_3": "Palette 3",
+  "PALETTE_16": "16 Farben",
+  "TEXT_FILTER_LIGHT": "Schwach",
+  "TEXT_FILTER_MEDIUM": "Mittel",
+  "TEXT_FILTER_FULL": "Voll",
+  "AUDIO": "Audio"
 }

@@ -150,5 +150,17 @@
   "HEALER_RETRY_WEAK": "Edgard, the guardian is strong, and you are still weak. But my elixir will even the scales.",
   "HEALER_RETRY_GATHER": "Go back and gather what is still missing, and I will brew it. The forest will lie as you first found it.",
   "HEALER_RETRY_GO_BACK": "Go back and gather",
-  "HEALER_RETRY_FIGHT_ON": "Fight on"
+  "HEALER_RETRY_FIGHT_ON": "Fight on",
+  "VIDEO": "Video",
+  "VIDEO_COLOURS": "CGA colors",
+  "VIDEO_CRT": "CRT monitor",
+  "VIDEO_TEXT_FILTER": "Text filter",
+  "PALETTE_CGA_1": "Palette 1",
+  "PALETTE_CGA_2": "Palette 2",
+  "PALETTE_CGA_3": "Palette 3",
+  "PALETTE_16": "16 colors",
+  "TEXT_FILTER_LIGHT": "Light",
+  "TEXT_FILTER_MEDIUM": "Medium",
+  "TEXT_FILTER_FULL": "Full",
+  "AUDIO": "Audio"
 }

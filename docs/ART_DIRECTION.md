@@ -1929,7 +1929,8 @@ uv run --with pyyaml python /Users/amerezhanyi/.codex/skills/.system/skill-creat
 What the player can interact with must be the loudest thing on screen, and scenery must not compete with it. Every
 sprite belongs to one of three tiers. It is measured against what the game draws behind it at every placement:
 `tools/check_contrast.py`, part of `:core:check`. Metrics and reasons are in
-[D76](DECISIONS.md#d76-three-contrast-tiers-background-decor-active-344-playtest-f15-2026-11-16).
+[D76](DECISIONS.md#d76-three-contrast-tiers-background-decor-active-344-playtest-f15-2026-11-16). The gate measures the default picture only, not the
+optional [video modes](#video-modes-d214-905).
 
 | Tier | Belongs | Check (OKLab, worst placement) | Drawing language |
 |---|---|---|---|
@@ -2041,6 +2042,34 @@ frame, pivot and bottom line were unchanged. The floor lever that replaced it (#
 near-black contour and measures 0.51 in both frames. Over forest-1's layered near-black play band that ink fell to 0.077; the knob
 went to the walk-cue straw and the sheet got the moon rim (2026-11-20, [#236](https://github.com/jlogicgames/edgard_in_kimeria/issues/236)): 0.439. It was the one active sprite under the floor: 0.25 in front of the rubble tiles
 at forest-2 x 128 (up frame), 0.27 for the pulled frame. How it looks in the running game: [#368](https://github.com/jlogicgames/edgard_in_kimeria/issues/368).
+
+## Video modes (D214, [#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905))
+
+Two optional looks over the finished picture, **off by default**: a CGA palette and a CRT monitor. Each works alone or with the
+other. They are the player's choice to make the picture strange, so the art rules of this document describe the default picture.
+
+| CGA colors (Options) | Colors besides black |
+|---|---|
+| Palette 1 | cyan `55ffff`, magenta `ff55ff`, white |
+| Palette 2 | green `55ff55`, red `ff5555`, yellow `ffff55` |
+| Palette 3 | cyan `55ffff`, red `ff5555`, white |
+| 16 colors | the full CGA set |
+
+- **Palette:** each pixel is lifted by a gamma (0.6 for four colors, 0.8 for sixteen) so the dark-blue forest does not fall to
+  black, dithered by a 4x4 ordered pattern (0.5 and 0.15) and set to the nearest palette color. In 16 colors the dark forest
+  reads mostly grey.
+- **CRT:** half a logical pixel of horizontal bloom, scanlines (depth 0.25), an RGB mask (0.25, only from 3 screen pixels per
+  logical pixel) and a vignette (0.35). No curvature.
+- **Text treatment:** how much of the modes the HUD, text and menus take, never dither, bloom, mask or curvature, which break a
+  12 px glyph. Off: untouched. Light: the palette. Medium: also scanlines. Full: also the vignette. Scanlines and the vignette
+  come from the CRT, so with the CRT alone Light changes nothing. The story pages, the tale and the healer scenes are drawn in
+  the text pass, so they follow this choice, not the scene's.
+- **Letterbox:** the bars around the picture are outside the filtered area.
+- **Where the player chooses:** Options → Video, with Display above the three rows where the host has it. The screen itself
+  shows the choice at once.
+- **Gates:** `check_contrast.py` (D76, D120), trap visibility (D71), the parallax gate (D108) and `TextMinimumSizeTest` (D185)
+  measure the default picture only. A mode is never turned on by default.
+- **Debug keys** (debug mode, never saved): F8 palette, F9 CRT, F10 text treatment.
 
 ## Typeface (D185, playtest 3 F1, [#771](https://github.com/jlogicgames/edgard_in_kimeria/issues/771))
 

@@ -150,5 +150,17 @@
   "HEALER_RETRY_WEAK": "Едгарде, вартовий сильний, а ти ще слабкий. Але мій еліксир зрівняє шальки терезів.",
   "HEALER_RETRY_GATHER": "Повернися й збери те, чого ще бракує, а я зварю його. Ліс лежатиме таким, яким ти знайшов його вперше.",
   "HEALER_RETRY_GO_BACK": "Повернутися й зібрати",
-  "HEALER_RETRY_FIGHT_ON": "Битися далі"
+  "HEALER_RETRY_FIGHT_ON": "Битися далі",
+  "VIDEO": "Відео",
+  "VIDEO_COLOURS": "Кольори CGA",
+  "VIDEO_CRT": "ЕПТ-монітор",
+  "VIDEO_TEXT_FILTER": "Фільтр тексту",
+  "PALETTE_CGA_1": "Палітра 1",
+  "PALETTE_CGA_2": "Палітра 2",
+  "PALETTE_CGA_3": "Палітра 3",
+  "PALETTE_16": "16 кольорів",
+  "TEXT_FILTER_LIGHT": "Слабкий",
+  "TEXT_FILTER_MEDIUM": "Середній",
+  "TEXT_FILTER_FULL": "Повний",
+  "AUDIO": "Аудіо"
 }

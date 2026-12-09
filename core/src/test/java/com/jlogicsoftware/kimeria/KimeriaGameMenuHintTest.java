@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * (#767): touch available and no pad connected. Every menu screen goes through the one call in {@code renderOverlay}.
  */
 class KimeriaGameMenuHintTest {
-    private static final String[] MENU_SCREENS = {"MAIN_MENU", "CONFIRM_NEW_GAME", "ABOUT", "OPTIONS", "CONTROLS", "ASSIST", "PAUSED"};
+    private static final String[] MENU_SCREENS = {"MAIN_MENU", "CONFIRM_NEW_GAME", "ABOUT", "OPTIONS", "VIDEO", "AUDIO", "CONTROLS", "ASSIST", "PAUSED"};
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();

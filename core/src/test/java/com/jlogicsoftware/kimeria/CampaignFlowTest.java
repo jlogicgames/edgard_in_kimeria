@@ -477,7 +477,7 @@ class CampaignFlowTest {
             for (Language language : Language.values()) {
                 set("language", language);
                 for (String name : List.of("webStartMenu", "mainMenu", "confirmNewGameMenu", "aboutMenu", "optionsMenu",
-                    "assistMenu", "pauseMenu")) {
+                    "videoMenu", "audioMenu", "assistMenu", "pauseMenu")) {
                     Menu menu = (Menu) get(name);
                     String where = language.code() + " " + name + " on=" + on;
                     float width = overlay.buttonsWidth(menu), x = 320f - width / 2f;
@@ -496,7 +496,7 @@ class CampaignFlowTest {
                 }
             }
         }
-        assertEquals(2 * Language.values().length * 7, menus);
+        assertEquals(2 * Language.values().length * 9, menus);
         // Within the selected row: never into the 8 px gap or the next button, whichever row is selected.
         float top = Overlay.selectionArmsTop(100f);
         assertTrue(top >= 100f && top + Overlay.SELECTION_ARMS_H <= 100f + Overlay.BUTTON_H, "arms rows " + top);

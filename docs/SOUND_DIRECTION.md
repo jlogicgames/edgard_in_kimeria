@@ -651,7 +651,7 @@ The portal's `disappear` after the boss is unchanged.
 
 ## The Sound and Music switches ([D141](DECISIONS.md#d141-options-has-a-sound-switch-and-a-music-switch-494-2026-11-25), #494)
 
-Options has two independent switches, both on by default and saved in the player's preferences.
+Options → Audio ([D216](DECISIONS.md#d216-sound-and-music-have-their-own-audio-screen-2026-12-09-amends-d141-and-d214)) has two independent switches, both on by default and saved in the player's preferences.
 
 | Switch | Silences | Where it is read |
 | --- | --- | --- |

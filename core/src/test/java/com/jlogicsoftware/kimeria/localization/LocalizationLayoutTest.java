@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.effects.VideoPalette;
+import com.jlogicsoftware.kimeria.effects.VideoText;
 import com.jlogicsoftware.kimeria.ui.BossHud;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
@@ -92,6 +94,11 @@ class LocalizationLayoutTest {
         }
     }
 
+    private static void assertFits(BitmapFont button, String prefix, Language language, Msg label, Msg value) {
+        String row = label.t(language) + ": " + value.t(language);
+        assertTrue(new GlyphLayout(button, row).width <= 544, prefix + row);
+    }
+
     /** D185: the one face's sizes must fit every box in five languages. */
     @Test void localizedTextFitsActualMenusDialogueHelpAndTouchBounds() {
         var previous = Gdx.files;
@@ -107,11 +114,16 @@ class LocalizationLayoutTest {
             Overlay overlay = new Overlay(assets, 640, 360, null);
             for (Language language : Language.values()) {
                 String prefix = language.code() + " ";
-                for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.ASSIST, Msg.ABOUT, Msg.PAUSE_MENU, Msg.LOADING})
+                for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.VIDEO, Msg.AUDIO, Msg.ASSIST, Msg.ABOUT, Msg.PAUSE_MENU, Msg.LOADING})
                     assertTrue(new GlyphLayout(title, message.t(language)).width <= 608, prefix + message);
                 for (Msg message : new Msg[]{Msg.PLAY, Msg.CONTINUE, Msg.NEW_GAME, Msg.CONFIRM, Msg.CANCEL,
-                    Msg.ABOUT, Msg.OPTIONS, Msg.ASSIST, Msg.EXIT, Msg.BACK, Msg.RESUME, Msg.RESTART_LEVEL, Msg.TALE_SO_FAR, Msg.EXIT_TO_MENU, Msg.RULES, Msg.CONTROLS})
+                    Msg.ABOUT, Msg.OPTIONS, Msg.AUDIO, Msg.ASSIST, Msg.EXIT, Msg.BACK, Msg.RESUME, Msg.RESTART_LEVEL, Msg.TALE_SO_FAR, Msg.EXIT_TO_MENU, Msg.RULES, Msg.CONTROLS})
                     assertTrue(new GlyphLayout(button, message.t(language)).width <= 544, prefix + message);
+                // The Video screen's rows (#905) with every value they can show.
+                assertTrue(new GlyphLayout(button, Msg.VIDEO.t(language)).width <= 544, prefix + Msg.VIDEO);
+                for (VideoPalette palette : VideoPalette.values()) assertFits(button, prefix, language, Msg.VIDEO_COLOURS, palette.label());
+                for (Msg value : new Msg[]{Msg.ON, Msg.OFF}) assertFits(button, prefix, language, Msg.VIDEO_CRT, value);
+                for (VideoText text : VideoText.values()) assertFits(button, prefix, language, Msg.VIDEO_TEXT_FILTER, text.label());
                 assertTrue(height(body, Msg.NEW_GAME_CONFIRMATION.t(language), 290) <= 80, prefix + "confirmation");
                 assertTrue(height(body, Msg.ABOUT_RULES.t(language), 580) <= 140, prefix + "rules");
                 assertTrue(height(dialogue, Msg.HEALER.t(language), 100) <= 20, prefix + "speaker name");

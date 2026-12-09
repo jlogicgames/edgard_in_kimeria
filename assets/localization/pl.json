@@ -150,5 +150,17 @@
   "HEALER_RETRY_WEAK": "Edgardzie, strażnik jest silny, a ty wciąż słaby. Ale mój eliksir wyrówna szale wagi.",
   "HEALER_RETRY_GATHER": "Wróć i zbierz to, czego jeszcze brakuje, a ja go uwarzę. Las będzie leżał tak, jak go zastałeś za pierwszym razem.",
   "HEALER_RETRY_GO_BACK": "Wróć i zbierz",
-  "HEALER_RETRY_FIGHT_ON": "Walcz dalej"
+  "HEALER_RETRY_FIGHT_ON": "Walcz dalej",
+  "VIDEO": "Wideo",
+  "VIDEO_COLOURS": "Kolory CGA",
+  "VIDEO_CRT": "Monitor CRT",
+  "VIDEO_TEXT_FILTER": "Filtr tekstu",
+  "PALETTE_CGA_1": "Paleta 1",
+  "PALETTE_CGA_2": "Paleta 2",
+  "PALETTE_CGA_3": "Paleta 3",
+  "PALETTE_16": "16 kolorów",
+  "TEXT_FILTER_LIGHT": "Słaby",
+  "TEXT_FILTER_MEDIUM": "Średni",
+  "TEXT_FILTER_FULL": "Pełny",
+  "AUDIO": "Audio"
 }

@@ -46,7 +46,9 @@ through the sleeping kingdom begins here."
 | `NEW_GAME_CONFIRMATION`, `CONFIRM`, `CANCEL` | New Game with a saved run | Rare | Plain |
 | `RESUME`, `RESTART_LEVEL`, `EXIT_TO_MENU`, `PAUSE_MENU`, `BACK` | Pause menu (Esc, Start) | Each pause | Label |
 | `TALE_SO_FAR` | Pause menu, between Restart Level and Exit to Menu; hidden until a spread is told (#775, D191) | Each pause once the opening has been told | Label |
+| `AUDIO`, `SOUND_LABEL`, `MUSIC_LABEL` | The Options row and Options > Audio screen (D216) | Occasional | Label |
 | `LANGUAGE_LABEL`, `DISPLAY_LABEL`, `FULLSCREEN`, `WINDOWED`, `LEFT_HANDED_LABEL`, `ASSIST`, `LONGER_TRAP_WARNINGS`, `SCREEN_SHAKE`, `ON`, `OFF` | Options and Accessibility | Occasional | Label |
+| `VIDEO`, `VIDEO_COLOURS`, `VIDEO_CRT`, `VIDEO_TEXT_FILTER`, `PALETTE_CGA_1` to `_3`, `PALETTE_16`, `TEXT_FILTER_LIGHT`, `_MEDIUM`, `_FULL` | Options > Video (#905), which also holds `DISPLAY_LABEL`, `FULLSCREEN` and `WINDOWED` | Rare | Label |
 | `MENU_HINT` | Bottom line of every menu (`overlay.hint`); not drawn on a touch-only device (touch available, no pad connected, #767: no keys to name, nothing replaces it) | Every menu screen with a keyboard or a pad | Plain, key list |
 | `RULES`, `ABOUT_GAME` | About page button | Occasional | Label |
 | `CONTROLS` | Options entry and Controls title | Occasional | Label |
