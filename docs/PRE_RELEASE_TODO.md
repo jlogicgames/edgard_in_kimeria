@@ -229,7 +229,7 @@ Sources: [skill audit limits](SKILL_VALIDATION.md#limits-and-cleanup), [MVP](MVP
   damage/effects. Shader-only captures do not establish in-world appearance.
 - [ ] Listen to menu/opening/ending music, dialogue transitions, boss hit/restoration and
   elixir feedback. Review subjective quality, volume and fades.
-- [ ] Listen with the Options Sound and Music switches off and on, each alone and both, on desktop
+- [ ] Listen with the Options → Audio Sound and Music switches off and on, each alone and both, on desktop
   and in the web build, a phone browser included (the exit fanfare at a level's end follows Sound only, D189, [#793](https://github.com/jlogicgames/edgard_in_kimeria/issues/793))
   ([D141](DECISIONS.md#d141-options-has-a-sound-switch-and-a-music-switch-494-2026-11-25), [#144](https://github.com/jlogicgames/edgard_in_kimeria/issues/144)):
   a switched-off channel is silent, it stays silent after a relaunch, and browser audio still starts

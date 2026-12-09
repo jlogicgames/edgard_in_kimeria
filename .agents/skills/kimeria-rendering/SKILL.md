@@ -59,6 +59,9 @@ Do not reintroduce coarse pixel scaling to these illustrations as a global style
   previously failed there, even when other builds worked.
 - Shared shader uniforms must be set for every use, including disabled effects.
   A prior frame's ripple or intensity must not leak into another draw.
+- Optional video modes (D214, `effects.VideoFilter`): the scene pass is `screen_effects.frag`, and the UI pass binds
+  `ui_filter.frag` only while the text treatment is on. With every mode off the frame must stay as it was; check a changed pass
+  with the modes off and on (F8 to F10 in debug mode).
 - Pause freezes simulation, not the presentation pass. Gameplay pause processes
   the frozen scene; healer pause processes the exact dialogue, never the world.
   HUD/menu ordering must preserve the crisp overlays described in README.

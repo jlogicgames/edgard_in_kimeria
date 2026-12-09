@@ -59,7 +59,7 @@ class KimeriaGamePauseOnLeaveTest {
     private static final Map<String, String> AFTER_LEAVING = new LinkedHashMap<>();
     static {
         for (String unchanged : new String[]{"WEB_START", "MAIN_MENU", "CONFIRM_NEW_GAME", "INTRO", "ENDING", "ABOUT", "OPTIONS",
-            "CONTROLS", "ASSIST", "LOADING", "HEALER", "PAUSED", "TALE"}) AFTER_LEAVING.put(unchanged, unchanged);
+            "VIDEO", "AUDIO", "CONTROLS", "ASSIST", "LOADING", "HEALER", "PAUSED", "TALE"}) AFTER_LEAVING.put(unchanged, unchanged);
         AFTER_LEAVING.put("PLAYING", "PAUSED");
     }
 

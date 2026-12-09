@@ -45,7 +45,7 @@ the desktop launcher must read settings before Gdx.app exists.
   persists the actual resulting mode, is desktop-only, and changes outside the
   render pass; window size/position are not currently saved. Assist toggles are
   independent and carry no reward penalties. Sound and Music (D141) are two
-  switches applied at once; a new effect or track must read its switch (a one-shot cue played as a stream, like the exit fanfare, reads Sound, D189). Localize option labels in every
+  switches on Options, Audio (D216), applied at once; a new effect or track must read its switch (a one-shot cue played as a stream, like the exit fanfare, reads Sound, D189). Localize option labels in every
   `assets/localization/*.json` catalog using typed `Msg` keys; follow
   [localization](../../../docs/LOCALIZATION.md) and run `validateLocalization`.
 - Saved progress is a zero-based next-level index only. Validate against the

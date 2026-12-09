@@ -148,5 +148,17 @@
   "HEALER_RETRY_WEAK": "Эдгардзе, вартавы моцны, а ты яшчэ слабы. Але мой эліксір ураўняе шалі вагаў.",
   "HEALER_RETRY_GATHER": "Вярніся і збяры тое, чаго яшчэ бракуе, а я звару яго. Лес будзе ляжаць такім, якім ты знайшоў яго ўпершыню.",
   "HEALER_RETRY_GO_BACK": "Вярнуцца і сабраць",
-  "HEALER_RETRY_FIGHT_ON": "Біцца далей"
+  "HEALER_RETRY_FIGHT_ON": "Біцца далей",
+  "VIDEO": "Відэа",
+  "VIDEO_COLOURS": "Колеры CGA",
+  "VIDEO_CRT": "ЭПТ-манітор",
+  "VIDEO_TEXT_FILTER": "Фільтр тэксту",
+  "PALETTE_CGA_1": "Палітра 1",
+  "PALETTE_CGA_2": "Палітра 2",
+  "PALETTE_CGA_3": "Палітра 3",
+  "PALETTE_16": "16 колераў",
+  "TEXT_FILTER_LIGHT": "Слабы",
+  "TEXT_FILTER_MEDIUM": "Сярэдні",
+  "TEXT_FILTER_FULL": "Поўны",
+  "AUDIO": "Аўдыё"
 }

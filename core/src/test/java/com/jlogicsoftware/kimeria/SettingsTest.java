@@ -3,6 +3,8 @@ package com.jlogicsoftware.kimeria;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.files.FileHandle;
+import com.jlogicsoftware.kimeria.effects.VideoPalette;
+import com.jlogicsoftware.kimeria.effects.VideoText;
 import com.jlogicsoftware.kimeria.localization.Language;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -80,6 +82,40 @@ class SettingsTest {
         Preferences broken = preferences();
         broken.putString(Settings.KEY_MUSIC, "maybe");
         assertTrue(new Settings(broken).get(Settings.MUSIC), "an unreadable value falls back to on");
+    }
+
+    @Test
+    void videoModesAreOffByDefaultAndRoundTripEveryValue() {
+        assertEquals("video-palette", Settings.KEY_VIDEO_PALETTE);
+        assertEquals("video-crt", Settings.KEY_VIDEO_CRT);
+        assertEquals("video-text", Settings.KEY_VIDEO_TEXT);
+        Settings settings = new Settings(preferences());
+        assertEquals(VideoPalette.OFF, settings.get(Settings.VIDEO_PALETTE));
+        assertFalse(settings.get(Settings.VIDEO_CRT));
+        assertEquals(VideoText.OFF, settings.get(Settings.VIDEO_TEXT));
+        assertTrue(preferences().get().isEmpty(), "reading the defaults must not save them");
+        for (VideoPalette palette : VideoPalette.values()) {
+            settings.set(Settings.VIDEO_PALETTE, palette);
+            assertEquals(palette.name(), preferences().getString(Settings.KEY_VIDEO_PALETTE));
+            assertEquals(palette, Settings.load(this::preferences).get(Settings.VIDEO_PALETTE));
+        }
+        for (boolean crt : new boolean[]{true, false}) {
+            settings.set(Settings.VIDEO_CRT, crt);
+            assertEquals(crt, Settings.load(this::preferences).get(Settings.VIDEO_CRT));
+        }
+        for (VideoText text : VideoText.values()) {
+            settings.set(Settings.VIDEO_TEXT, text);
+            assertEquals(text.name(), preferences().getString(Settings.KEY_VIDEO_TEXT));
+            assertEquals(text, Settings.load(this::preferences).get(Settings.VIDEO_TEXT));
+        }
+        Preferences broken = preferences();
+        broken.putString(Settings.KEY_VIDEO_PALETTE, "VGA");
+        broken.putString(Settings.KEY_VIDEO_CRT, "maybe");
+        broken.putInteger(Settings.KEY_VIDEO_TEXT, 3);
+        Settings read = new Settings(broken);
+        assertEquals(VideoPalette.OFF, read.get(Settings.VIDEO_PALETTE));
+        assertFalse(read.get(Settings.VIDEO_CRT));
+        assertEquals(VideoText.OFF, read.get(Settings.VIDEO_TEXT));
     }
 
     @Test

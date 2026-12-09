@@ -75,7 +75,8 @@ ease, so a jump from the floor does not scroll ([D154](DECISIONS.md#d154-the-cam
 
 **Esc/Start** pauses. Menus: arrows/Tab navigate, Enter/Space/A confirm, Esc/B back;
 Esc/B/Start resumes the pause menu. Debug keys F1 colliders, F2 invulnerability,
-F3 effects, F4 next level, F5 checkpoint, F6 next room remain unchanged (debug mode only). The one thing shown outside debug mode
+F3 effects, F4 next level, F5 checkpoint, F6 next room remain unchanged (debug mode only). F8, F9 and F10 (debug mode only) step the
+[video modes](ART_DIRECTION.md#video-modes-d214-905): palette, CRT and text treatment; they never change the saved choice. The one thing shown outside debug mode
 is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `forest-2 | room 5/12 | forest-roost`,
 `forest-2 | side | forest-fork-den` in a side room, `forest-2 | room 12/12 | forest-boss` in the boss chamber
 ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); frames: `docs/references/room-label/`).
@@ -355,6 +356,10 @@ a body.
 
 Options -> Accessibility has an **Instant text** toggle (off by default): healer dialogue lines then appear whole instead of
 letter by letter, and one press moves to the next line.
+
+Options -> Video has three looks for those who want them, all off by default: **CGA colors** redraws the picture in one of the old
+CGA palettes, **CRT monitor** adds the lines and glow of a tube screen, and **Text filter** says how much of both the text and HUD
+take ([video modes](ART_DIRECTION.md#video-modes-d214-905)).
 
 Before committing to the fight, return to the forest entrance as often as needed. Secured
 pickups, enemy state, traps and mutable traversal-object state are retained on collection
