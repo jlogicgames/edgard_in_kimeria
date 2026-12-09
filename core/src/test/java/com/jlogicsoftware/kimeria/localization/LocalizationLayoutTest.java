@@ -158,12 +158,16 @@ class LocalizationLayoutTest {
                     assertTrue(new GlyphLayout(button, label).width <= overlay.buttonsWidth(menu) - 48, prefix + label);
                     assertTrue(overlay.buttonsWidth(menu) <= Overlay.MAX_BUTTONS_W, prefix + label);
                 }
-                // The Accessibility menu is a fixed 440 px column (D62): the longest On/Off label must fit it.
-                for (String label : List.of(Msg.INSTANT_TEXT.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.INSTANT_TEXT.t(language) + ": " + Msg.ON.t(language))) {
-                    float width = new GlyphLayout(button, label).width;
-                    assertTrue(width <= 440 - 48, prefix + label);
-                }
+                // The Accessibility menu has no wider floor than the others (#900): its three toggles, On or Off, fit the width the
+                // longest of them asks for: at most 300 px (measured maximum 284 in be, D213), well under the 440 px column it had before.
+                for (Msg label : new Msg[]{Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT})
+                    for (Msg value : new Msg[]{Msg.ON, Msg.OFF}) {
+                        String text = label.t(language) + ": " + value.t(language);
+                        Menu menu = new Menu(null, null, List.of(new MenuItem(text, () -> {})), null);
+                        float width = overlay.buttonsWidth(menu);
+                        assertTrue(new GlyphLayout(button, text).width <= width - 48, prefix + text);
+                        assertTrue(width <= 300, prefix + text + " is " + width + " px");
+                    }
             }
         } finally { Gdx.files = previous; }
     }
