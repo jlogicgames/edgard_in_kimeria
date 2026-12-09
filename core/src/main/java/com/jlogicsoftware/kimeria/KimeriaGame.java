@@ -219,10 +219,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final FpsLabel fpsLabel = new FpsLabel();
     private final RoomLabel roomLabel = new RoomLabel();
     private final Vector2 mouse = new Vector2();
-    /** The About page's text and what it was joined for ({@link #aboutText}). */
+    /** The About page's text and the language it was joined for ({@link #aboutText}). */
     private String aboutText;
     private Language aboutTextLanguage;
-    private boolean aboutTextRules;
     private static final float WEB_START_TITLE_Y = 90f, WEB_START_BUTTONS_Y = 170f;
     /** The Loading title sits this far above the screen's middle. */
     private static final float LOADING_TITLE_LIFT = 15f;
@@ -313,7 +312,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     // backend until the AudioContext is unlocked, so polling it would queue a new copy every frame.
     private boolean menuMusicPlaying = false;
 
-    private boolean aboutRules;
     private ControlsView controlsView;
     private Menu webStartMenu, mainMenu, aboutMenu, optionsMenu, controlsMenu, assistMenu, pauseMenu, confirmNewGameMenu;
 
@@ -402,7 +400,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         List<MenuItem> mainItems = new ArrayList<>(List.of(
             new MenuItem(() -> Msg.CONTINUE.t(language), this::continueGame, savedProgress::exists),
             new MenuItem(() -> Msg.NEW_GAME.t(language), this::requestNewGame),
-            new MenuItem(() -> Msg.ABOUT.t(language), () -> { aboutRules = false; uiState = UiState.ABOUT; }),
+            new MenuItem(() -> Msg.ABOUT.t(language), () -> uiState = UiState.ABOUT),
             new MenuItem(() -> Msg.OPTIONS.t(language), () -> uiState = UiState.OPTIONS)
         ));
         if (!isWeb()) {
@@ -419,7 +417,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             ), this::backToMainMenu);
 
         aboutMenu = new Menu(() -> Msg.ABOUT.t(language), null, List.of(
-            new MenuItem(() -> (aboutRules ? Msg.ABOUT_GAME : Msg.RULES).t(language), () -> aboutRules = !aboutRules),
             new MenuItem(() -> Msg.BACK.t(language), this::backToMainMenu)
         ), this::backToMainMenu);
 
@@ -1653,13 +1650,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         return OPTIONS_BAND_TOP + (OPTIONS_BAND_BOTTOM - OPTIONS_BAND_TOP - Overlay.buttonsHeight(menu)) / 2f;
     }
 
-    /** The About page shown: the game blurb (three paragraphs, D135) or the rules; joined when the page or language changes. */
+    /** The About page: the game blurb and its rules in one text (D135, #901); joined when the language changes. */
     private String aboutText() {
-        if (aboutText == null || aboutTextLanguage != language || aboutTextRules != aboutRules) {
+        if (aboutText == null || aboutTextLanguage != language) {
             aboutTextLanguage = language;
-            aboutTextRules = aboutRules;
-            aboutText = aboutRules ? Msg.ABOUT_RULES.t(language) + "\n\n" + Msg.ABOUT_RULES_CARRY.t(language)
-                : Msg.ABOUT_GAME_STORY.t(language) + "\n\n" + Msg.ABOUT_GAME_PLAY.t(language) + "\n\n" + Msg.ABOUT_GAME_MORE.t(language);
+            aboutText = Msg.ABOUT_GAME_STORY.t(language) + "\n\n" + Msg.ABOUT_GAME_PLAY.t(language) + "\n\n" + Msg.ABOUT_RULES.t(language)
+                + "\n\n" + Msg.ABOUT_GAME_MORE.t(language);
         }
         return aboutText;
     }

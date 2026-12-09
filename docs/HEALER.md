@@ -232,7 +232,7 @@ second-pass state, not first-time discovery or every possible surviving-enemy ar
 
 Desktop and TeaVM release builds pass. A temporary hidden-window libGDX harness, using
 isolated preferences, rendered missing/ready/paid dialogue and both About pages in English
-and Ukrainian. The full text of every dialogue line fits its actual baked font and box;
+and Ukrainian (About was two pages then; #901 merged them into one). The full text of every dialogue line fits its actual baked font and box;
 framebuffer images were visually inspected. About with controller instructions also fits
 both handedness layouts in both languages (312-pixel content panel at 640x360). The harness is not part of the shipped game.
 Only local checks were used, per the author's choice; no source was sent to Snyk.
