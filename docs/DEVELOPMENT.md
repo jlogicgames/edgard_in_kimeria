@@ -836,7 +836,7 @@ The release entry point is `WebLauncher`; development uses a separate launcher.
 `KimeriaGame` ignores F1–F6 unless it was constructed in debug mode, which remains
 enabled for desktop `run`/`runDev` and the browser development target.
 **Update (2026-12-06, [#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), PR 881, [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06)):** the contract is
-unchanged for F1 to F6 and the FPS label (debug mode only), with one addition: a small level and room label (`ui.RoomLabel`, drawn by `Hud`) is
+unchanged for F1 to F6 and the FPS label (debug mode only), with one addition: a small level and room label (`ui.RoomLabel`, drawn by `KimeriaGame.renderOverlay`, with the menus' key list, which steps up above it over the pause menu, [#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902)) is
 drawn in every build, release web and desktop, so a tester can say where they were; it is hidden where the FPS label is hidden. Frames:
 `docs/references/room-label/`. The audit text above is the state of 2026-10-24 (FPS not shown).
 
