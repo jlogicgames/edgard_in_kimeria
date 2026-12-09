@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import arms_sprites as arms  # noqa: E402
 from sprite_layouts import ARMS_FRAME_SIZE, ARMS_FRAMES  # noqa: E402
 
-SUN_BOX = (3, 12, 20, 29)  # x0, y0, x1, y1 (exclusive): the sun, its rays and the flare tips, inside the border
+SUN_BOX = (4, 12, 21, 29)  # x0, y0, x1, y1 (exclusive): the sun, its rays and the flare tips, inside the border
 
 
 class ArmsSpritesTest(unittest.TestCase):
