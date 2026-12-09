@@ -6,13 +6,15 @@ import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
  * A GL that does nothing and allocates nothing per call, so shader programs, frame buffers and a real {@code SpriteBatch} run headless
  * and a frame through them can be measured (the proxy stubs of the other tests allocate on every call). Shaders "compile" without
  * being read: this proves no GLSL, only the Java around it. {@link #draws} counts the draw calls made with one shader, and
- * {@link #reject} makes a shader fail to compile, as on a driver that cannot take it. {@link #uniforms} lists every uniform name a program asked for.
+ * {@link #reject} makes a shader fail to compile, as on a driver that cannot take it. {@link #uniforms} lists every uniform name a program asked for,
+ * and {@link #sent} gives back what a program was given for one of them (float, int and vec3 array uniforms; not matrices).
  */
 public final class StubGL20 implements GL20 {
     public final List<String> uniforms = new ArrayList<>();
@@ -21,7 +23,52 @@ public final class StubGL20 implements GL20 {
     private static final int MAX_IDS = 256; // shaders and programs of one test; plain arrays, so that a draw call allocates nothing
     private final String[] shaderSource = new String[MAX_IDS], programSource = new String[MAX_IDS];
     private final int[] programDraws = new int[MAX_IDS];
-    private int ids, program;
+    private int ids, program, framebuffer;
+    private static final int MAX_UNIFORM_FLOATS = 48, VEC3 = 3; // the longest uniform here is the vec3 uPal[16]
+    private static final int SCREEN = 0, OFF_SCREEN = 1, TARGETS = 2;
+
+    /** One uniform of one program: what it was last given with the screen bound and with a frame buffer bound. */
+    private static final class Uniform {
+        final String name;
+        final int program;
+        final float[][] value = new float[TARGETS][MAX_UNIFORM_FLOATS];
+        final int[] length = new int[TARGETS];
+
+        Uniform(String name, int program) {
+            this.name = name;
+            this.program = program;
+        }
+    }
+
+    private final List<Uniform> locations = new ArrayList<>(); // by uniform location; grows on a first look-up only
+
+    /** Forgets every value, so that {@link #sent} reports only what comes after. */
+    public void forgetSent() {
+        for (Uniform uniform : locations) uniform.length[SCREEN] = uniform.length[OFF_SCREEN] = 0;
+    }
+
+    /**
+     * The value last given to uniform {@code name} of the program whose sources contain {@code marker}, while that program was in use
+     * and a frame buffer ({@code offScreen}) or the screen was bound; null if it got none.
+     */
+    public float[] sent(String marker, String name, boolean offScreen) {
+        int target = offScreen ? OFF_SCREEN : SCREEN;
+        for (Uniform uniform : locations) {
+            if (uniform.length[target] > 0 && uniform.name.equals(name) && programSource[uniform.program].contains(marker)) {
+                return Arrays.copyOf(uniform.value[target], uniform.length[target]);
+            }
+        }
+        return null;
+    }
+
+    /** Where the value for a location goes now, or null: as on a real driver, only the program in use takes it. */
+    private float[] slot(int location, int length) {
+        if (location < 0 || location >= locations.size() || locations.get(location).program != program) return null;
+        Uniform uniform = locations.get(location);
+        int target = framebuffer == 0 ? SCREEN : OFF_SCREEN;
+        uniform.length[target] = length;
+        return uniform.value[target];
+    }
 
     /** Draw calls so far with the program whose sources contain {@code marker}. */
     public int draws(String marker) {
@@ -81,7 +128,7 @@ public final class StubGL20 implements GL20 {
     }
     @Override public void glBindAttribLocation(int a0, int a1, String a2) { }
     @Override public void glBindBuffer(int a0, int a1) { }
-    @Override public void glBindFramebuffer(int a0, int a1) { }
+    @Override public void glBindFramebuffer(int a0, int a1) { framebuffer = a1; }
     @Override public void glBindRenderbuffer(int a0, int a1) { }
     @Override public void glBlendColor(float a0, float a1, float a2, float a3) { }
     @Override public void glBlendEquation(int a0) { }
@@ -150,7 +197,8 @@ public final class StubGL20 implements GL20 {
     @Override public void glGetUniformiv(int a0, int a1, IntBuffer a2) { }
     @Override public int glGetUniformLocation(int a0, String a1) {
         uniforms.add(a1);
-        return uniforms.size() - 1;
+        locations.add(new Uniform(a1, a0));
+        return locations.size() - 1;
     }
     @Override public void glGetVertexAttribfv(int a0, int a1, FloatBuffer a2) { }
     @Override public void glGetVertexAttribiv(int a0, int a1, IntBuffer a2) { }
@@ -174,13 +222,24 @@ public final class StubGL20 implements GL20 {
     @Override public void glTexParameterfv(int a0, int a1, FloatBuffer a2) { }
     @Override public void glTexParameteri(int a0, int a1, int a2) { }
     @Override public void glTexParameteriv(int a0, int a1, IntBuffer a2) { }
-    @Override public void glUniform1f(int a0, float a1) { }
+    @Override public void glUniform1f(int a0, float a1) {
+        float[] value = slot(a0, 1);
+        if (value != null) value[0] = a1;
+    }
     @Override public void glUniform1fv(int a0, int a1, FloatBuffer a2) { }
     @Override public void glUniform1fv(int a0, int a1, float[] a2, int a3) { }
-    @Override public void glUniform1i(int a0, int a1) { }
+    @Override public void glUniform1i(int a0, int a1) {
+        float[] value = slot(a0, 1);
+        if (value != null) value[0] = a1;
+    }
     @Override public void glUniform1iv(int a0, int a1, IntBuffer a2) { }
     @Override public void glUniform1iv(int a0, int a1, int[] a2, int a3) { }
-    @Override public void glUniform2f(int a0, float a1, float a2) { }
+    @Override public void glUniform2f(int a0, float a1, float a2) {
+        float[] value = slot(a0, 2);
+        if (value == null) return;
+        value[0] = a1;
+        value[1] = a2;
+    }
     @Override public void glUniform2fv(int a0, int a1, FloatBuffer a2) { }
     @Override public void glUniform2fv(int a0, int a1, float[] a2, int a3) { }
     @Override public void glUniform2i(int a0, int a1, int a2) { }
@@ -188,7 +247,10 @@ public final class StubGL20 implements GL20 {
     @Override public void glUniform2iv(int a0, int a1, int[] a2, int a3) { }
     @Override public void glUniform3f(int a0, float a1, float a2, float a3) { }
     @Override public void glUniform3fv(int a0, int a1, FloatBuffer a2) { }
-    @Override public void glUniform3fv(int a0, int a1, float[] a2, int a3) { }
+    @Override public void glUniform3fv(int a0, int a1, float[] a2, int a3) {
+        float[] value = slot(a0, a1 * VEC3);
+        if (value != null) System.arraycopy(a2, a3, value, 0, a1 * VEC3);
+    }
     @Override public void glUniform3i(int a0, int a1, int a2, int a3) { }
     @Override public void glUniform3iv(int a0, int a1, IntBuffer a2) { }
     @Override public void glUniform3iv(int a0, int a1, int[] a2, int a3) { }
