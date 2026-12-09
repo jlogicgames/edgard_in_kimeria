@@ -326,6 +326,11 @@ public class Overlay {
         queueText(hintFont, layout, centerX - width / 2f, hintTop(yFromTop, layout.height, logicalHeight));
     }
 
+    /** Height (px) the hint {@code text} wraps to when centred on {@code centerX}, for a caller that places it by its bottom edge (the menus' key list, #902). */
+    public float hintHeight(String text, float centerX) {
+        return wrapped(hintLayouts, hintFont, text, Color.WHITE, centerX * 2f - HINT_SIDE_ROOM).height;
+    }
+
     /** Where the hint's first line starts: {@code requestedTop}, but never so low that the bottom of its text is nearer than {@link #HINT_BOTTOM_MARGIN} to the bottom edge. */
     public static float hintTop(float requestedTop, float textHeight, float screenHeight) {
         return Math.min(requestedTop, screenHeight - HINT_BOTTOM_MARGIN - textHeight);
