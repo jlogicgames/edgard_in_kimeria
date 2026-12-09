@@ -174,18 +174,12 @@ in five languages at these sizes (`LocalizationLayoutTest`). The touch buttons c
 portrait rotate hint is the one touch text left, measured in its own strip. A new face goes through the OFL rules in
 THIRD_PARTY_NOTICES.md (the baked files do not carry a Reserved Font Name).
 
-## One procedural art script (D201)
+## Web loading screen (D212)
 
-Tools never paint art: they copy, resize and quantize authored or imagegen art (D21). The one argued exception is
-`tools/loading_arms.py` (a numerical render of the arms of Kimeria) and its two files, `art/loading/loading-arms-master.png` and
-`assets/images/ui/loading-arms.png`, because the picture is a one-off UI illustration shown only by the web build before the
-game: not a world object, sprite, HUD icon or anything the player acts with. It is deterministic and regenerable, and the
-repository holds the generator and the master, so it can be replaced by an imagegen master (only the piece table in `ui.LoadingArms`, and the test that pins it, changes with a new picture). What is lost: hand-drawn nuance and recorded
-prompts, and the look can drift from the portraits (the author accepted that, 2026-12-05). A second procedural script needs its own
-decision; `tools/check_sprite_art.py` fails a script that imports a picture library and builds a numpy pixel grid (or writes pixels from loop counters)
-and is not in `ART_SCRIPT_EXCEPTIONS`, and the native builds leave the picture out. That check is a tripwire for the common grid idioms, not a proof that
-a script paints nothing: review catches the rest. The atlas is 2x: `ui.LoadingArms` counts art pixels (256x384) and texels (`TEXELS = 2`), and `PIECES` and the
-gutter are in texels. Rule and numbers: D201.
+The web build shows the sky and stars, a hand-typed pixel shield and a progress bar (`ui.LoadingScene`, `ui.LoadingShield`): the art is
+`art/ui/loading/loading-shield.grid` (58x92, typed by hand, cropped to its outline; the bar's ink outline lines up with the shield border's), exported by `tools/loading_shield.py` to `assets/images/ui/loading-shield.png`,
+Nearest at a whole-number scale, web only (the native builds exclude it, `check_sprite_art.py`). Tools never paint art: they copy, resize
+and quantize authored or imagegen art (D21), with no exception; `ART_SCRIPT_EXCEPTIONS` is empty and a procedural art script needs its own decision.
 
 ## Side rooms are caves (D209)
 

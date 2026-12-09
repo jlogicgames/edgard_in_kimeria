@@ -63,7 +63,7 @@ import com.jlogicsoftware.kimeria.ui.IntroBook;
 import com.jlogicsoftware.kimeria.ui.IntroPages;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
-import com.jlogicsoftware.kimeria.ui.LoadingArms;
+import com.jlogicsoftware.kimeria.ui.LoadingShield;
 import com.jlogicsoftware.kimeria.ui.LoadingScene;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
@@ -2961,11 +2961,11 @@ class AllocationBudgetTest {
      */
     static final double MENU_SELECTION_ARMS_CEILING = 8;
     /**
-     * #824: the whole web loading screen as {@code KimeriaPreloader} draws it every frame ({@code LoadingScene.draw}: the sky quad,
-     * the 34 stars, the arms), the sun lighting from 0 to 1 and back (so every piece is drawn at every alpha) with the ember and the
-     * stars moving, on a 1280x720 and a 390x844 screen alternately (a fractional arms scale on both). The rest of the preloader's
-     * {@code render} is the backend's asset queue and the screen clear, which need a browser. Measured 0.1, 0.1 and 0.1 B/frame
-     * in 3 runs (2026-12-05); the same 8 B ceiling as the other isolated paths.
+     * #824, D212: the whole web loading screen as {@code KimeriaPreloader} draws it every frame ({@code LoadingScene.draw}: the sky
+     * quad, the 34 stars, the shield and the bevelled progress bar), the progress sweeping from 0 to 1 and back (so every fill width is
+     * drawn) with the stars moving, on a 1280x720 and a 390x844 screen alternately. The rest of the preloader's {@code render} is the
+     * backend's asset queue and the screen clear, which need a browser. Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-09,
+     * after the bevelled bar); the same 8 B ceiling as the other isolated paths.
      */
     static final double LOADING_SCENE_CEILING = 8;
     /**
@@ -3628,10 +3628,8 @@ class AllocationBudgetTest {
     }
 
     @Test void loadingScene() {
-        TextureRegion[] regions = new TextureRegion[LoadingArms.PIECE_COUNT + 1];
-        for (int i = 0; i < regions.length; i++) regions[i] = new TextureRegion();
         // The noop batch never reads the texture: only the scene hands it on.
-        LoadingScene scene = new LoadingScene(null, new LoadingArms(regions));
+        LoadingScene scene = new LoadingScene(null, new LoadingShield(new TextureRegion()));
         scene.resize(1280, 720);
         double bytes = AllocationProbe.bytesPerFrame(i ->
             scene.draw(batch, (i & 1) == 0 ? 1280 : 390, (i & 1) == 0 ? 720 : 844, Math.abs(((i % 240) - 120) / 120f), i * (1f / 60f)));

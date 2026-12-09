@@ -129,8 +129,8 @@ abstract class StageAssets : DefaultTask() {
         files.sync {
             from(source)
             into(outputDir)
-            // images/ui/loading-arms.png is the web build's loading screen (#824); the app has none.
-            exclude("**/.DS_Store", "**/*.tiled-session", "**/*.tiled-project", "images/ui/boss/README.md", "images/ui/loading-arms.png")
+            // images/ui/loading-shield.png is the web build's loading screen (#824); the app has none.
+            exclude("**/.DS_Store", "**/*.tiled-session", "**/*.tiled-project", "images/ui/boss/README.md", "images/ui/loading-shield.png")
         }
     }
 }

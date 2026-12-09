@@ -21,6 +21,9 @@ public final class NoopBatch implements Batch {
     private TextureRegion[] drawnRegions;
     private float[] drawnX, drawnY, drawnWidth, drawnHeight;
     private int drawnCount;
+    /** Optional log of the {@code draw(texture, x, y, width, height)} calls (flat rectangles) with the packed colour in force: set by {@link #recordRects(int)}, null (and free) otherwise. */
+    private float[] rectX, rectY, rectWidth, rectHeight, rectColour;
+    private int rectCount;
     /** Counts of the rotated region draws (the nine-argument form) and of the text vertex draws, and the last rotated draw's region, size, scale X and rotation; free, no log. */
     private int rotatedCount, vertexCount;
     private TextureRegion lastRotatedRegion;
@@ -45,6 +48,15 @@ public final class NoopBatch implements Batch {
 
     /** Starts logging up to {@code capacity} region draws (the five-argument form the tile layers use); clears an earlier log. */
     public void record(int capacity) { drawnRegions = new TextureRegion[capacity]; drawnX = new float[capacity]; drawnY = new float[capacity]; drawnWidth = new float[capacity]; drawnHeight = new float[capacity]; drawnCount = 0; }
+    /** Starts logging up to {@code capacity} texture rectangle draws (the four-number form flat quads use), each with the batch colour at the time; clears an earlier log. */
+    public void recordRects(int capacity) { rectX = new float[capacity]; rectY = new float[capacity]; rectWidth = new float[capacity]; rectHeight = new float[capacity]; rectColour = new float[capacity]; rectCount = 0; }
+    public int rectCount() { return rectCount; }
+    public float rectX(int i) { return rectX[i]; }
+    public float rectY(int i) { return rectY[i]; }
+    public float rectWidth(int i) { return rectWidth[i]; }
+    public float rectHeight(int i) { return rectHeight[i]; }
+    /** The packed colour the batch held when rectangle {@code i} was drawn. */
+    public float rectColour(int i) { return rectColour[i]; }
     public int drawnCount() { return drawnCount; }
     public TextureRegion drawnRegion(int i) { return drawnRegions[i]; }
     public float drawnX(int i) { return drawnX[i]; }
@@ -68,7 +80,9 @@ public final class NoopBatch implements Batch {
         croppedCount++; lastCroppedWidth = width;
     }
     @Override public void draw(Texture texture, float x, float y) { }
-    @Override public void draw(Texture texture, float x, float y, float width, float height) { }
+    @Override public void draw(Texture texture, float x, float y, float width, float height) {
+        if (rectX != null && rectCount < rectX.length) { rectX[rectCount] = x; rectY[rectCount] = y; rectWidth[rectCount] = width; rectHeight[rectCount] = height; rectColour[rectCount++] = color.toFloatBits(); }
+    }
     @Override public void draw(Texture texture, float[] spriteVertices, int offset, int count) { vertexCount++; }
     @Override public void draw(TextureRegion region, float x, float y) { }
     @Override public void draw(TextureRegion region, float x, float y, float width, float height) {

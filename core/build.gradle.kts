@@ -15,7 +15,7 @@ sourceSets {
         resources.srcDirs("../assets")
         // The web loading screen's art (#824) is drawn only by the web build, which ships it from ../assets itself
         // (web/build.gradle.kts); the desktop jar and the Android app do not carry it. The tests keep it below.
-        resources.exclude("images/ui/loading-arms.png")
+        resources.exclude("images/ui/loading-shield.png")
     }
     test {
         resources.srcDirs("../assets")

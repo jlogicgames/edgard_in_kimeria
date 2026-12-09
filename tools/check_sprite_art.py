@@ -4,8 +4,8 @@
 UI geometry, debug colliders, dynamic VFX and blank GPU storage are different
 categories: they describe interface/measurements/time-varying effects, not an
 object's authored appearance. Permissions are per method AND primitive kind;
-no entity, directory or whole source file is excluded. The one exception to "tools never paint art" is a script named in
-ART_SCRIPT_EXCEPTIONS (D201): a numpy pixel-grid render needs its own entry and its own decision. The detection is a tripwire for the
+no entity, directory or whole source file is excluded. Tools never paint art; the only way past that is a script named in
+ART_SCRIPT_EXCEPTIONS (D212: empty today; D201's one entry was withdrawn): a numpy pixel-grid render needs its own entry and its own decision. The detection is a tripwire for the
 common grid idioms, not a proof that a script paints nothing; review catches the rest.
 """
 from pathlib import Path
@@ -17,7 +17,7 @@ import struct
 import sys
 from sprite_layouts import (ENEMY_IMAGES, WORLD_IMAGES, OPAQUE_WORLD_IMAGES, HERO_IMAGES, HUD_ICON_SIZE, SILVER_THREAD_SIZE,
     WORLD_PALETTE_SIZE, HUD_PALETTE_SIZE, HUD_ICONS, TOUCH_CONTROL_SIZES, DIALOGUE_IMAGES, OPAQUE_DIALOGUE_IMAGES,
-    ARMS_IMAGE_SIZE, LOADING_ARMS_IMAGE_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
+    ARMS_IMAGE_SIZE, LOADING_SHIELD_SIZE, LOADING_SHIELD_PALETTE_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
     PARALLAX_SOFT_SHEETS, PARALLAX_MAX_SIDE)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,26 +89,17 @@ ALLOWED = {
 }
 # A script that turns a numpy coordinate grid into pixels computes a picture from formulae: procedural art, even though it never calls
 # ImageDraw or putpixel, so the ban above would pass it by the letter. Every such script is listed here by exact path with the
-# decision that allows it, and nothing else may be (D201). A second one needs its own decision and its own entry. What an entry must
+# decision that allows it, and nothing else may be (D212: none today). A second one needs its own decision and its own entry. What an entry must
 # say: what the picture carries, what is lost by not painting it by hand, which files it writes, and that the web build is the only
 # one that ships them. `native_excluded` names the asset paths the desktop and Android builds must leave out.
 # The check below is a tripwire for the common grid idioms (numpy grid constructors, the `np.arange(n)[None, :]` broadcast grid, a
-# per-pixel write computed from loop counters), not a proof that a script paints nothing: review catches the rest (D201).
+# per-pixel write computed from loop counters), not a proof that a script paints nothing: review catches the rest (D212).
 GRID_CONSTRUCTORS = frozenset({'meshgrid', 'mgrid', 'ogrid', 'indices', 'fromfunction'})
 RANGE_CONSTRUCTORS = frozenset({'arange', 'linspace'})
 PICTURE_LIBRARIES = ('PIL', 'imageio', 'cv2', 'skimage')
-ART_SCRIPT_EXCEPTIONS = {
-    'tools/loading_arms.py': {
-        'decision': 'D201',
-        'outputs': ('art/loading/loading-arms-master.png', 'assets/images/ui/loading-arms.png'),
-        'native_excluded': ('images/ui/loading-arms.png',),
-        'reason': "Carries only the web build's loading screen (#824): a one-off UI illustration shown before the game, not a world object, "
-                  "sprite, HUD icon or anything the player acts with. The script is deterministic (alpha mask exact, colours "
-                  "within its own mean and max bounds, `tools/test_loading_arms.py`) and the repository keeps the generator and the "
-                  "master, so the picture can be redone with an imagegen master (only the piece table in `ui.LoadingArms` and its test change). Lost: hand-drawn "
-                  "nuance and recorded prompts; the look can drift from the portraits (the author accepted that, 2026-12-05)",
-    },
-}
+ART_SCRIPT_EXCEPTIONS = {}  # empty: no procedural art script is allowed today (the loading screen's arms are hand-typed pixel art now)
+# Pictures only the web build ships: the desktop and Android builds leave each out with an exclude(...) call. path -> what it is.
+WEB_ONLY_ASSETS = {'images/ui/loading-shield.png': "the web loading screen's arms (#824)"}
 NATIVE_BUILD_FILES = ('core/build.gradle.kts', 'lwjgl3/build.gradle.kts', 'android/build.gradle.kts')
 NON_CODE = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 METHOD = re.compile(r'\b(?:public|private|protected)\s+(?:(?:static|final|synchronized|abstract)\s+)*(?:[\w<>?\[\],.]+\s+)?(\w+)\s*\([^;{}]*\)\s*(?:throws\s+[\w.,\s]+)?\{')
@@ -240,7 +231,7 @@ def paints_pixels_from_coordinates(tree):
 def is_procedural_render(source, filename='<source>'):
     """True for a script that computes a picture from formulae: with a picture library (PIL, imageio, cv2, skimage), either numpy
     builds a coordinate grid (`meshgrid`, `mgrid`, `np.indices`, an `np.arange(n)[None, :]` broadcast...) or pixels are written from
-    loop counters. A tripwire for the common idioms, not a proof; review catches the rest (D201)."""
+    loop counters. A tripwire for the common idioms, not a proof; review catches the rest (D212)."""
     tree = ast.parse(source, filename=filename)
     if not any(imports_root(tree, library) for library in PICTURE_LIBRARIES):
         return False
@@ -253,7 +244,7 @@ def procedural_script_violations(path, source, allowed=None):
     if path in allowed or not is_procedural_render(source, path):
         return []
     return [f'{path}: computes a picture from a pixel grid or from loop counters (numpy, PIL and kin); art is imagegen/authored, never painted by a script. '
-            f'A script of this kind needs its own decision in docs/DECISIONS.md and an entry in ART_SCRIPT_EXCEPTIONS (D201)']
+            f'A script of this kind needs its own decision in docs/DECISIONS.md and an entry in ART_SCRIPT_EXCEPTIONS (D212)']
 
 
 GRADLE_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/')
@@ -291,13 +282,25 @@ def exception_registry_issues(root, registry=None):
             elif Path(output).name not in source:
                 issues.append(f'{path}: does not write {output}; the entry and the script disagree')
         for asset in entry.get('native_excluded', ()):
-            for build in NATIVE_BUILD_FILES:
-                if not (root / build).is_file():
-                    issues.append(f'{build}: missing; it must leave {asset} out of the native build (the {path} picture is web only)')
-                elif not build_excludes(code_without_comments((root / build).read_text(encoding='utf-8')), asset):
-                    issues.append(f'{build}: must leave {asset} out of the native build with an exclude(...) call '
-                                  f'(the {path} picture is web only)')
+            issues.extend(native_exclude_issues(root, asset, f'the {path} picture'))
     return issues
+
+
+def native_exclude_issues(root, asset, owner):
+    """Each native build file leaves the web-only `asset` out with an exclude(...) call (a comment naming it does not count)."""
+    issues = []
+    for build in NATIVE_BUILD_FILES:
+        if not (root / build).is_file():
+            issues.append(f'{build}: missing; it must leave {asset} out of the native build ({owner} is web only)')
+        elif not build_excludes(code_without_comments((root / build).read_text(encoding='utf-8')), asset):
+            issues.append(f'{build}: must leave {asset} out of the native build with an exclude(...) call ({owner} is web only)')
+    return issues
+
+
+def web_only_asset_issues(root, assets=None):
+    """The web-only pictures stay out of the desktop and Android builds."""
+    assets = WEB_ONLY_ASSETS if assets is None else assets
+    return [issue for asset, owner in sorted(assets.items()) for issue in native_exclude_issues(root, asset, owner)]
 
 
 def png_contract(path, data, size, colors, alpha_mode):
@@ -382,8 +385,8 @@ def image_contracts(root):
                    'opaque' if name in OPAQUE_BOSS_HUD_IMAGES else 'binary') for name, size in BOSS_HUD_SHEETS.items()]
     # The Kimeria arms (#350, #416): the menu mark and the ending's sun, native pixel art, binary alpha.
     contracts.append(('assets/images/ui/kimeria-arms.png', ARMS_IMAGE_SIZE, WORLD_PALETTE_SIZE, 'binary'))
-    # The web loading screen's arms (#824): one painted, soft-alpha atlas (tools/loading_arms.py), on the HUD palette limit like the portraits.
-    contracts.append(('assets/images/ui/loading-arms.png', LOADING_ARMS_IMAGE_SIZE, HUD_PALETTE_SIZE, 'soft'))
+    # The web loading screen's arms (#824): hand-typed pixel art (tools/loading_shield.py), one static frame, binary alpha.
+    contracts.append(('assets/images/ui/loading-shield.png', LOADING_SHIELD_SIZE, LOADING_SHIELD_PALETTE_SIZE, 'binary'))
     # The intro book (#536, D133): opaque indexed UI art composed from authored grids, on the HUD palette limit.
     contracts += [(f'assets/images/ui/{name}.png', size, HUD_PALETTE_SIZE, 'opaque') for name, size in INTRO_BOOK_IMAGES.items()]
     # The hero (#343, D79): world pixel art, 16 palette entries including transparency, binary alpha.
@@ -420,6 +423,7 @@ def check(root):
     if (root / 'assets').is_dir():
         issues.extend(image_contracts(root))
         issues.extend(exception_registry_issues(root))
+        issues.extend(web_only_asset_issues(root))
     return issues
 
 
