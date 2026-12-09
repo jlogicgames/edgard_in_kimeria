@@ -16,6 +16,7 @@ import com.jlogicsoftware.kimeria.effects.VideoPalette;
 import com.jlogicsoftware.kimeria.effects.VideoText;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.StubGL20;
+import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.world.Level;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,18 +28,21 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Whole frames of the real {@link KimeriaGame}, from {@code create()} through {@code render()}, on a GL that draws nothing but counts
- * which shader each draw call used: the video modes (#905, D214) reach the picture and the text, the default frame takes neither
- * shader, and a driver that rejects the scene shader costs the effect, not the game. What the shaders draw is not tested here.
+ * which shader each draw call used and keeps the uniforms it was given: the video modes (#905, D214) and their settings reach the
+ * picture and the text (#926), the default frame takes neither shader, and a driver that rejects the scene shader costs the effect,
+ * not the game. What the shaders draw is not tested here.
  */
 class VideoRenderTest {
     /** Names only one shader declares, so each marks its own program. */
     private static final String SCENE = "uRippleCenter", TEXT = "uTextLevel";
-    private static final int WIDTH = 1280, HEIGHT = 720;
+    private static final String[] PASSES = {SCENE, TEXT};
+    private int width = 1280, height = 720;
     /** forest-1: no tutorial tale opens on a run there. */
     private static final int LEVEL = 1;
 
@@ -75,10 +79,10 @@ class VideoRenderTest {
                 default -> null;
             });
         Gdx.graphics = new MockGraphics() {
-            @Override public int getWidth() { return WIDTH; }
-            @Override public int getHeight() { return HEIGHT; }
-            @Override public int getBackBufferWidth() { return WIDTH; }
-            @Override public int getBackBufferHeight() { return HEIGHT; }
+            @Override public int getWidth() { return width; }
+            @Override public int getHeight() { return height; }
+            @Override public int getBackBufferWidth() { return width; }
+            @Override public int getBackBufferHeight() { return height; }
             @Override public float getDeltaTime() { return HeadlessLevelHarness.STEP; }
         };
         Gdx.gl = Gdx.gl20 = gl;
@@ -86,7 +90,7 @@ class VideoRenderTest {
         SoftDot.forget();
         game = new KimeriaGame();
         game.create();
-        game.resize(WIDTH, HEIGHT);
+        game.resize(width, height);
     }
 
     @AfterEach void restore() {
@@ -101,6 +105,12 @@ class VideoRenderTest {
         Field field = KimeriaGame.class.getDeclaredField(name);
         field.setAccessible(true);
         return field.get(game);
+    }
+
+    private void set(String name, Object value) throws Exception {
+        Field field = KimeriaGame.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(game, value);
     }
 
     private void call(String name) throws Exception {
@@ -147,6 +157,86 @@ class VideoRenderTest {
         assertPasses("menu");
         play();
         assertPasses("level");
+    }
+
+    /** The mode settings the program of {@code pass} holds after a frame. */
+    private void assertModes(String pass, boolean cga, boolean crt) {
+        assertEquals(cga ? 1f : 0f, gl.uniform(pass, "uCga"), pass + " uCga");
+        assertEquals(crt ? 1f : 0f, gl.uniform(pass, "uCrt"), pass + " uCrt");
+    }
+
+    /** {@code rgb}: the palette's second colour, which tells the palettes apart. */
+    private void assertPalette(String pass, int colours, float... rgb) {
+        assertEquals(colours, gl.uniform(pass, "uPalN"), pass + " uPalN");
+        float[] palette = gl.uniformArray(pass, "uPal");
+        assertNotNull(palette, pass + " uPal");
+        assertArrayEquals(rgb, Arrays.copyOfRange(palette, 3, 6), 0.001f, pass + " uPal");
+    }
+
+    private void assertSettings(String where) {
+        VideoFilter.set(VideoPalette.CGA_1, false, VideoText.LIGHT);
+        frame();
+        for (String pass : PASSES) {
+            assertModes(pass, true, false);
+            assertPalette(pass, 4, 1 / 3f, 1f, 1f);
+        }
+        assertEquals(VideoText.LIGHT.ordinal(), gl.uniform(TEXT, "uTextLevel"), where);
+        VideoFilter.set(VideoPalette.COLOURS_16, true, VideoText.FULL);
+        frame();
+        for (String pass : PASSES) {
+            assertModes(pass, true, true);
+            assertPalette(pass, 16, 0f, 0f, 2 / 3f);
+        }
+        assertEquals(VideoText.FULL.ordinal(), gl.uniform(TEXT, "uTextLevel"), where);
+        VideoFilter.set(VideoPalette.OFF, true, VideoText.MEDIUM);
+        frame();
+        for (String pass : PASSES) assertModes(pass, false, true);
+        assertEquals(VideoText.MEDIUM.ordinal(), gl.uniform(TEXT, "uTextLevel"), where);
+    }
+
+    /** #926: a pass that runs its shader without its settings draws the plain picture. */
+    @Test void theSettingsReachBothShaders() throws Exception {
+        assertSettings("menu");
+        play();
+        assertSettings("level");
+    }
+
+    private void assertScanlines(int windowWidth, int windowHeight, float rows, float shift) {
+        width = windowWidth;
+        height = windowHeight;
+        game.resize(width, height);
+        frame();
+        for (String pass : PASSES) {
+            assertEquals(rows, gl.uniform(pass, "uScanRows"), pass + " uScanRows at " + width + "x" + height);
+            assertEquals(shift, gl.uniform(pass, "uScanShift"), pass + " uScanShift at " + width + "x" + height);
+        }
+    }
+
+    @Test void bothPassesTakeTheScanlinesOfTheWindow() {
+        VideoFilter.set(VideoPalette.OFF, true, VideoText.MEDIUM);
+        assertScanlines(1280, 720, 2f, 0f);      // scale 2
+        assertScanlines(1920, 1080, 3f, 0.5f);   // scale 3
+        assertScanlines(1171, 659, 2f, 0f);      // scale 1.83
+        assertScanlines(2400, 1350, 4f, 0.5f);   // scale 3.75
+        assertScanlines(1920, 1300, 3f, 0.5f);   // scale 3, bars above and below
+    }
+
+    /** The conversation takes its text treatment while it is drawn into the buffer; the scene pass over it adds no mode again. */
+    @Test void aPausedConversationTakesTheTextFilterAndNothingTwice() throws Exception {
+        play();
+        Method open = KimeriaGame.class.getDeclaredMethod("openScriptedHealer", HealerDialogue.class);
+        open.setAccessible(true);
+        open.invoke(game, HealerDialogue.firstDeath());
+        set("pausedHealer", true);
+        Field state = KimeriaGame.class.getDeclaredField("uiState");
+        for (Object value : state.getType().getEnumConstants()) if (value.toString().equals("PAUSED")) set("uiState", value);
+        VideoFilter.set(VideoPalette.CGA_1, true, VideoText.FULL);
+        int text = gl.bufferDraws(TEXT);
+        assertArrayEquals(new boolean[]{true, true}, frame());
+        assertEquals("PAUSED", get("uiState").toString());
+        assertTrue(gl.bufferDraws(TEXT) > text, "the conversation is drawn through the text filter");
+        assertModes(TEXT, true, true);
+        assertModes(SCENE, false, false);
     }
 
     @Test void aRejectedSceneShaderCostsTheEffectAndNotTheGame() throws Exception {

@@ -11,8 +11,10 @@ import java.util.List;
 /**
  * A GL that does nothing and allocates nothing per call, so shader programs, frame buffers and a real {@code SpriteBatch} run headless
  * and a frame through them can be measured (the proxy stubs of the other tests allocate on every call). Shaders "compile" without
- * being read: this proves no GLSL, only the Java around it. {@link #draws} counts the draw calls made with one shader, and
- * {@link #reject} makes a shader fail to compile, as on a driver that cannot take it. {@link #uniforms} lists every uniform name a program asked for.
+ * being read: this proves no GLSL, only the Java around it. {@link #draws} counts the draw calls made with one shader,
+ * {@link #bufferDraws} those of them into a frame buffer, and {@link #reject} makes a shader fail to compile, as on a driver that
+ * cannot take it. {@link #uniforms} lists every uniform name a program asked for, {@link #uniform} and {@link #uniformArray} the value
+ * one was last given.
  */
 public final class StubGL20 implements GL20 {
     public final List<String> uniforms = new ArrayList<>();
@@ -20,8 +22,12 @@ public final class StubGL20 implements GL20 {
     public String reject;
     private static final int MAX_IDS = 256; // shaders and programs of one test; plain arrays, so that a draw call allocates nothing
     private final String[] shaderSource = new String[MAX_IDS], programSource = new String[MAX_IDS];
-    private final int[] programDraws = new int[MAX_IDS];
-    private int ids, program;
+    private final int[] programDraws = new int[MAX_IDS], programBufferDraws = new int[MAX_IDS];
+    private int ids, program, frameBuffer;
+    private static final int MAX_LOCATIONS = 1024; // one per name a program asked for
+    private final int[] locationProgram = new int[MAX_LOCATIONS];
+    private final float[] values = new float[MAX_LOCATIONS];
+    private final float[][] arrays = new float[MAX_LOCATIONS][];
 
     /** Draw calls so far with the program whose sources contain {@code marker}. */
     public int draws(String marker) {
@@ -30,6 +36,37 @@ public final class StubGL20 implements GL20 {
         return total;
     }
 
+    /** Those of {@link #draws} that went into a frame buffer and not to the screen. */
+    public int bufferDraws(String marker) {
+        int total = 0;
+        for (int id = 0; id < MAX_IDS; id++) if (programSource[id] != null && programSource[id].contains(marker)) total += programBufferDraws[id];
+        return total;
+    }
+
+    private int location(String marker, String name) {
+        for (int i = 0; i < uniforms.size(); i++) {
+            String source = programSource[locationProgram[i]];
+            if (uniforms.get(i).equals(name) && source != null && source.contains(marker)) return i;
+        }
+        return -1;
+    }
+
+    /** The float or int the program whose sources contain {@code marker} was last given as {@code name}; NaN if none. */
+    public float uniform(String marker, String name) {
+        int at = location(marker, name);
+        return at < 0 ? Float.NaN : values[at];
+    }
+
+    /** The float array last given like that; null if none. */
+    public float[] uniformArray(String marker, String name) {
+        int at = location(marker, name);
+        return at < 0 ? null : arrays[at];
+    }
+
+    private void countDraw() {
+        programDraws[program]++;
+        if (frameBuffer != 0) programBufferDraws[program]++;
+    }
 
     @Override public void glActiveTexture(int a0) { }
     @Override public void glBindTexture(int a0, int a1) { }
@@ -51,7 +88,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glDepthRangef(float a0, float a1) { }
     @Override public void glDisable(int a0) { }
     @Override public void glDrawArrays(int a0, int a1, int a2) { }
-    @Override public void glDrawElements(int a0, int a1, int a2, Buffer a3) { programDraws[program]++; }
+    @Override public void glDrawElements(int a0, int a1, int a2, Buffer a3) { countDraw(); }
     @Override public void glEnable(int a0) { }
     @Override public void glFinish() { }
     @Override public void glFlush() { }
@@ -81,7 +118,7 @@ public final class StubGL20 implements GL20 {
     }
     @Override public void glBindAttribLocation(int a0, int a1, String a2) { }
     @Override public void glBindBuffer(int a0, int a1) { }
-    @Override public void glBindFramebuffer(int a0, int a1) { }
+    @Override public void glBindFramebuffer(int a0, int a1) { frameBuffer = a1; }
     @Override public void glBindRenderbuffer(int a0, int a1) { }
     @Override public void glBlendColor(float a0, float a1, float a2, float a3) { }
     @Override public void glBlendEquation(int a0) { }
@@ -109,7 +146,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glDeleteShader(int a0) { }
     @Override public void glDetachShader(int a0, int a1) { }
     @Override public void glDisableVertexAttribArray(int a0) { }
-    @Override public void glDrawElements(int a0, int a1, int a2, int a3) { programDraws[program]++; }
+    @Override public void glDrawElements(int a0, int a1, int a2, int a3) { countDraw(); }
     @Override public void glEnableVertexAttribArray(int a0) { }
     @Override public void glFramebufferRenderbuffer(int a0, int a1, int a2, int a3) { }
     @Override public void glFramebufferTexture2D(int a0, int a1, int a2, int a3, int a4) { }
@@ -149,8 +186,12 @@ public final class StubGL20 implements GL20 {
     @Override public void glGetUniformfv(int a0, int a1, FloatBuffer a2) { }
     @Override public void glGetUniformiv(int a0, int a1, IntBuffer a2) { }
     @Override public int glGetUniformLocation(int a0, String a1) {
+        int location = uniforms.size();
         uniforms.add(a1);
-        return uniforms.size() - 1;
+        locationProgram[location] = a0;
+        values[location] = Float.NaN;
+        arrays[location] = null;
+        return location;
     }
     @Override public void glGetVertexAttribfv(int a0, int a1, FloatBuffer a2) { }
     @Override public void glGetVertexAttribiv(int a0, int a1, IntBuffer a2) { }
@@ -174,10 +215,10 @@ public final class StubGL20 implements GL20 {
     @Override public void glTexParameterfv(int a0, int a1, FloatBuffer a2) { }
     @Override public void glTexParameteri(int a0, int a1, int a2) { }
     @Override public void glTexParameteriv(int a0, int a1, IntBuffer a2) { }
-    @Override public void glUniform1f(int a0, float a1) { }
+    @Override public void glUniform1f(int a0, float a1) { values[a0] = a1; }
     @Override public void glUniform1fv(int a0, int a1, FloatBuffer a2) { }
     @Override public void glUniform1fv(int a0, int a1, float[] a2, int a3) { }
-    @Override public void glUniform1i(int a0, int a1) { }
+    @Override public void glUniform1i(int a0, int a1) { values[a0] = a1; }
     @Override public void glUniform1iv(int a0, int a1, IntBuffer a2) { }
     @Override public void glUniform1iv(int a0, int a1, int[] a2, int a3) { }
     @Override public void glUniform2f(int a0, float a1, float a2) { }
@@ -188,7 +229,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glUniform2iv(int a0, int a1, int[] a2, int a3) { }
     @Override public void glUniform3f(int a0, float a1, float a2, float a3) { }
     @Override public void glUniform3fv(int a0, int a1, FloatBuffer a2) { }
-    @Override public void glUniform3fv(int a0, int a1, float[] a2, int a3) { }
+    @Override public void glUniform3fv(int a0, int a1, float[] a2, int a3) { arrays[a0] = a2; }
     @Override public void glUniform3i(int a0, int a1, int a2, int a3) { }
     @Override public void glUniform3iv(int a0, int a1, IntBuffer a2) { }
     @Override public void glUniform3iv(int a0, int a1, int[] a2, int a3) { }
