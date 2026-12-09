@@ -159,7 +159,7 @@ class LocalizationLayoutTest {
                     assertTrue(overlay.buttonsWidth(menu) <= Overlay.MAX_BUTTONS_W, prefix + label);
                 }
                 // The Accessibility menu has no wider floor than the others (#900): its three toggles, On or Off, fit the width the
-                // longest of them asks for: at most 300 px (measured maximum about 275, D213), well under the 440 px column it had before.
+                // longest of them asks for: at most 300 px (measured maximum 284 in be, D213), well under the 440 px column it had before.
                 for (Msg label : new Msg[]{Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT})
                     for (Msg value : new Msg[]{Msg.ON, Msg.OFF}) {
                         String text = label.t(language) + ": " + value.t(language);
