@@ -12,9 +12,10 @@ import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
- * The Controls screen's body (D135, #532): both hand layouts side by side for the input mode in use, the active hand lit
- * and the other grey, so toggling Left-handed visibly swaps the highlight. The title and the buttons belong to the menu;
- * this draws what sits between them, from y {@link #TOP} to at most {@link #MAX_BOTTOM}.
+ * The Controls page (D135, #532; on the book since #903, D214): one hand's layout on each leaf, the right hand on the left leaf,
+ * for the input mode in use. The hand in use is boxed in a ruled ink frame ({@link InkFrame}) and written in the darker ink, so
+ * toggling Left-handed visibly moves the frame to the other leaf. The two rows (Left-handed, Back) belong to the menu and stand at the foot of the right leaf, from
+ * {@link #ROWS_TOP}; this draws the headings and what is above them.
  *
  * <p>Text is laid out once into {@link BitmapFontCache} blocks and rebuilt only when the mode, language or handedness
  * changes (a state change, never a frame), so {@link #draw} allocates nothing.
@@ -23,32 +24,36 @@ public final class ControlsView {
     /** What the table lists: the keyboard, a connected pad or the touch layout. */
     public enum Mode { KEYBOARD, GAMEPAD, TOUCH }
 
-    public static final float TOP = 52f, MAX_BOTTOM = 228f;
-    public static final float LABEL_X = 40f, LABEL_W = 112f;
-    public static final float RIGHT_X = 168f, LEFT_X = 384f, COLUMN_W = 208f, CELL_PAD = 8f, LINE_H = 18f, HEADER_H = 24f;
+    /** The table's top, and where the menu's two rows begin on the right leaf: the left hand's table ends above them. */
+    public static final float TOP = 76f, ROWS_TOP = 222f;
+    /** A table row's two columns: the action's label and the key or button, inside {@link BookPage#WIDTH}. */
+    public static final float KEY_LABEL_W = 112f, KEY_VALUE_X = 116f, PAD_LABEL_W = 100f, PAD_VALUE_X = 104f;
+    /** Row heights: a keyboard row is one line; a pad cell may wrap, line under line. */
+    public static final float KEY_LINE_H = 18f, PAD_LINE_H = FontSizes.TEXT_LINE;
     private static final String ART = "images/HUD/touch/";
-    /** The touch preview: two mini screens, the stick and the three buttons placed inside each (mirrored for the left hand). */
-    public static final float PHONE_H = 112f, HINT_W = 560f, STICK_LABEL_W = 80f;
-    private static final float PHONE_W = 260f, PHONE_RIGHT_X = 40f, PHONE_LEFT_X = 340f, STICK = 52f, BUTTON = 30f;
-    private static final float STICK_INSET = 44f, KNOB_DRAW = 22f, STICK_LIFT = 8f, STICK_LABEL_LIFT = 22f;
-    public static final float BUTTON_LABEL_W = 96f;
+    /** The touch preview: a mini screen on each leaf, the stick and the three buttons inside it (mirrored for the left hand). */
+    public static final float PHONE_H = 112f, PHONE_W = BookPage.WIDTH, STICK_LABEL_W = 80f, BUTTON_LABEL_W = 80f;
+    private static final float STICK = 52f, BUTTON = 30f, STICK_INSET = 44f, KNOB_DRAW = 22f, STICK_LIFT = 8f, STICK_LABEL_LIFT = 22f;
     private static final float BUTTON_INSET = 34f, BUTTON_TOP = 20f, BUTTON_STEP = 36f, BUTTON_LABEL_GAP = 24f, BUTTON_LABEL_LIFT = 9f;
-    private static final int BLOCK_CAPACITY = 64, HANDS = 2, LABEL_COLUMN = 0, RIGHT_COLUMN = 1, LEFT_COLUMN = 2, BUTTON_COUNT = 3, HINT_LINES = 2,
+    private static final int BLOCK_CAPACITY = 40, HANDS = 2, LABEL_COLUMN = 0, RIGHT_COLUMN = 1, BUTTON_COUNT = 3,
         ACTION_BUTTON = 0, RANGED_BUTTON = 1, JUMP_BUTTON = 2;
-    private static final float HINT_X = 40f, HINT_GAP = 8f;
+    /** The stick's hint stands under the right hand's preview, this far below it. */
+    private static final float HINT_GAP = 12f;
+    /**
+     * The frame of the active hand: this far outside its column on both sides, from this top, and ending this far below its table
+     * (below its preview in touch mode), clear of the menu's rows and of the stick's hint.
+     */
+    static final float FRAME_SIDE = 12f, FRAME_TOP = 32f, FRAME_FOOT = 4f, FRAME_TOUCH_FOOT = 8f;
     /** Source size of the touch art cut for the preview (the same files {@code TouchControls} cuts). */
     private static final int BASE_ART = TouchControls.BUTTON_ART_SIZE, KNOB_ART = (int) TouchControls.KNOB_SIZE;
-    /** Text width of a table cell: the column minus the padding each side. */
-    public static final float CELL_W = COLUMN_W - 2f * CELL_PAD;
-    /** Wrap width of a hand header (the column minus one pad). */
-    public static final float HEADER_W = COLUMN_W - CELL_PAD;
-    private static final float BORDER = 1f, BORDER_BOTH = 2f, PANEL_TOP_PAD = 4f;
+    private static final float BORDER = 1f, BORDER_BOTH = 2f;
     /** Longest text cell or label, in lines, the table accepts ({@code ControlsViewTest}). */
     public static final int MAX_CELL_LINES = 2;
 
-    private static final Color ACTIVE = Color.WHITE, DIM = new Color(0.45f, 0.45f, 0.5f, 1f), LABEL = new Color(0.78f, 0.78f, 0.82f, 1f);
+    /** The text on the dark preview panels, of the hand in use and of the other; each at least 4.5:1 on its panel. */
+    static final Color ACTIVE = Color.WHITE, DIM = new Color(0.64f, 0.64f, 0.68f, 1f);
     private static final Color GOLD = new Color(1f, 0.82f, 0.3f, 1f);
-    private static final Color LIT_FILL = new Color(0.16f, 0.13f, 0.06f, 0.95f), DIM_FILL = new Color(0.08f, 0.08f, 0.11f, 0.9f);
+    static final Color LIT_FILL = new Color(0.16f, 0.13f, 0.06f, 1f), DIM_FILL = new Color(0.08f, 0.08f, 0.11f, 1f);
     private static final Color DIM_BORDER = new Color(0.24f, 0.24f, 0.28f, 1f);
     private static final Color DIMMED_ART = new Color(1f, 1f, 1f, 0.4f);
 
@@ -57,28 +62,24 @@ public final class ControlsView {
     /** The three preview buttons top to bottom, drawn with the same pictograms the phone shows (D138): Action, Ranged, Jump. */
     private final TextureRegion stickBase, stickKnob;
     private final TextureRegion[] buttons = new TextureRegion[BUTTON_COUNT];
+    private final InkFrame frame;
+    /** Where the active hand's frame ends, set with the blocks. */
+    private float frameBottom;
     private final Array<BitmapFontCache> blocks = new Array<>(false, BLOCK_CAPACITY);
     private Mode builtMode;
     private Language builtLanguage;
     private boolean builtLeft, built;
-    private float tableBottom;
 
     public ControlsView(Assets assets, Overlay overlay) {
         this.assets = assets;
         this.overlay = overlay;
+        frame = new InkFrame(assets);
         stickBase = assets.region(ART + "base.png", 0, 0, BASE_ART, BASE_ART);
         stickKnob = assets.region(ART + "knob.png", 0, 0, KNOB_ART, KNOB_ART);
         buttons[ACTION_BUTTON] = assets.region(ART + TouchGlyph.SWORD.artName() + ".png", 0, 0, BASE_ART, BASE_ART);
         buttons[RANGED_BUTTON] = assets.region(ART + TouchGlyph.FIREBALL.artName() + ".png", 0, 0, BASE_ART, BASE_ART);
         buttons[JUMP_BUTTON] = assets.region(ART + "jump.png", 0, 0, BASE_ART, BASE_ART);
     }
-
-    /** The width of a hand cell, of a row's label and of a hand header, for the tests that measure them. */
-    public float cellWidth() { return CELL_W; }
-
-    public float labelWidth() { return LABEL_W; }
-
-    public float headerWidth() { return HEADER_W; }
 
     /** Touch first, then a connected pad, else the keyboard (the intro's skip hint picks its device the same way, D118). */
     public static Mode modeFor(boolean touch, boolean padConnected) {
@@ -111,58 +112,80 @@ public final class ControlsView {
             {Msg.PAUSE.t(l), "Start", "Start"}};
     }
 
-    /** Bottom edge of the table in screen pixels for the rows' wrapped height; a test keeps it at or above {@link #MAX_BOTTOM}. */
-    public float tableBottom(Mode mode, Language l) {
-        float y = TOP + HEADER_H;
-        for (String[] row : rows(mode, l)) y += rowLines(row) * LINE_H;
+    /** The left edge of a hand's column: hand 0 (the right hand) on the left leaf, hand 1 on the right leaf. */
+    private static float column(int hand) {
+        return hand == 0 ? BookPage.LEFT : BookPage.RIGHT;
+    }
+
+    private static float labelW(Mode mode) { return mode == Mode.GAMEPAD ? PAD_LABEL_W : KEY_LABEL_W; }
+
+    private static float valueX(Mode mode) { return mode == Mode.GAMEPAD ? PAD_VALUE_X : KEY_VALUE_X; }
+
+    /** The height of one row of a hand's table: the taller of its two cells. */
+    private float rowHeight(String[] row, Mode mode, int hand) {
+        int lines = Math.max(overlay.bodyLines(row[LABEL_COLUMN], labelW(mode)),
+            overlay.bodyLines(row[RIGHT_COLUMN + hand], BookPage.WIDTH - valueX(mode)));
+        return mode == Mode.KEYBOARD ? lines * KEY_LINE_H : lines * PAD_LINE_H;
+    }
+
+    /**
+     * Where a hand's side of the page ends, in screen pixels; a test keeps the right hand's inside the page and the left hand's
+     * above the menu's rows. In touch mode the right hand's side carries the stick's hint under its preview.
+     */
+    public float bottom(Mode mode, Language l, int hand) {
+        if (mode == Mode.TOUCH) {
+            float phone = TOP + PHONE_H;
+            return hand == 0 ? phone + HINT_GAP + overlay.bodyLines(Msg.STICK_HINT.t(l), BookPage.WIDTH) * FontSizes.TEXT_LINE : phone;
+        }
+        float y = TOP;
+        for (String[] row : rows(mode, l)) y += rowHeight(row, mode, hand);
         return y;
     }
 
-    private int rowLines(String[] row) {
-        int lines = Math.max(1, overlay.bodyLines(row[LABEL_COLUMN], LABEL_W));
-        lines = Math.max(lines, overlay.bodyLines(row[RIGHT_COLUMN], CELL_W));
-        return Math.max(lines, overlay.bodyLines(row[LEFT_COLUMN], CELL_W));
+    /** The bottom edge of the frame round a hand: tests keep it clear of the menu's rows. */
+    float frameBottom(Mode mode, Language l, int hand) {
+        return mode == Mode.TOUCH ? TOP + PHONE_H + FRAME_TOUCH_FOOT : bottom(mode, l, hand) + FRAME_FOOT;
     }
 
     private void rebuild(Mode mode, Language l, boolean left) {
         blocks.clear();
-        Color rightColor = left ? DIM : ACTIVE, leftColor = left ? ACTIVE : DIM;
-        blocks.add(overlay.textBlock(Msg.RIGHT_HAND.t(l), RIGHT_X, TOP, HEADER_W, Align.left, left ? DIM : GOLD));
-        blocks.add(overlay.textBlock(Msg.LEFT_HAND.t(l), LEFT_X, TOP, HEADER_W, Align.left, left ? GOLD : DIM));
-        if (mode == Mode.TOUCH) {
-            buildTouch(l, left);
-            return;
-        }
-        float y = TOP + HEADER_H;
-        for (String[] row : rows(mode, l)) {
-            blocks.add(overlay.textBlock(row[LABEL_COLUMN], LABEL_X, y, LABEL_W, Align.left, LABEL));
-            blocks.add(overlay.textBlock(row[RIGHT_COLUMN], RIGHT_X, y, CELL_W, Align.left, rightColor));
-            blocks.add(overlay.textBlock(row[LEFT_COLUMN], LEFT_X, y, CELL_W, Align.left, leftColor));
-            y += rowLines(row) * LINE_H;
-        }
-        tableBottom = y;
-    }
-
-    private void buildTouch(Language l, boolean left) {
-        String[] labels = {Msg.ATTACK.t(l), Msg.FIREBALL.t(l), Msg.JUMP.t(l)}; // BUTTON_COUNT of them, top to bottom
+        frameBottom = frameBottom(mode, l, left ? 1 : 0);
         for (int hand = 0; hand < HANDS; hand++) {
-            boolean active = (hand == 1) == left, stickLeft = hand == 0;
-            float x = hand == 0 ? PHONE_RIGHT_X : PHONE_LEFT_X;
-            float buttonX = stickLeft ? x + PHONE_W - BUTTON_INSET : x + BUTTON_INSET;
-            for (int i = 0; i < BUTTON_COUNT; i++) {
-                float cy = TOP + HEADER_H + BUTTON_TOP + i * BUTTON_STEP;
-                float labelX = stickLeft ? buttonX - BUTTON_LABEL_GAP - BUTTON_LABEL_W : buttonX + BUTTON_LABEL_GAP;
-                blocks.add(overlay.textBlock(labels[i], labelX, cy - BUTTON_LABEL_LIFT, BUTTON_LABEL_W, stickLeft ? Align.right : Align.left, active ? ACTIVE : DIM));
+            float x = column(hand);
+            Color ink = (hand == 1) == left ? BookPage.INK : BookPage.QUIET;
+            Msg heading = hand == 0 ? Msg.RIGHT_HAND : Msg.LEFT_HAND;
+            blocks.add(overlay.headingBlock(heading.t(l), x, BookPage.HEADING_TOP, BookPage.WIDTH, ink));
+            if (mode == Mode.TOUCH) {
+                buildTouch(l, hand, (hand == 1) == left);
+                continue;
             }
-            float stickX = stickLeft ? x + STICK_INSET : x + PHONE_W - STICK_INSET;
-            blocks.add(overlay.textBlock(Msg.STICK.t(l), stickX - STICK_LABEL_W / 2f, TOP + HEADER_H + PHONE_H - STICK_LABEL_LIFT, STICK_LABEL_W, Align.center, active ? ACTIVE : DIM));
+            float y = TOP;
+            for (String[] row : rows(mode, l)) {
+                blocks.add(overlay.textBlock(row[LABEL_COLUMN], x, y, labelW(mode), Align.left, ink));
+                blocks.add(overlay.textBlock(row[RIGHT_COLUMN + hand], x + valueX(mode), y, BookPage.WIDTH - valueX(mode), Align.left, ink));
+                y += rowHeight(row, mode, hand);
+            }
         }
-        blocks.add(overlay.textBlock(Msg.STICK_HINT.t(l), HINT_X, TOP + HEADER_H + PHONE_H + HINT_GAP, HINT_W, Align.center, LABEL));
-        tableBottom = TOP + HEADER_H + PHONE_H + HINT_GAP + HINT_LINES * LINE_H;
+        if (mode == Mode.TOUCH) {
+            blocks.add(overlay.textBlock(Msg.STICK_HINT.t(l), BookPage.LEFT, TOP + PHONE_H + HINT_GAP, BookPage.WIDTH, Align.center, BookPage.INK));
+        }
     }
 
-    /** Bottom of what the last {@link #draw} laid out. */
-    public float bottom() { return tableBottom; }
+    /** One preview's words: the right hand keeps the stick at the left, the left hand mirrors it. */
+    private void buildTouch(Language l, int hand, boolean active) {
+        String[] labels = {Msg.ATTACK.t(l), Msg.FIREBALL.t(l), Msg.JUMP.t(l)}; // BUTTON_COUNT of them, top to bottom
+        boolean stickLeft = hand == 0;
+        float x = column(hand);
+        float buttonX = stickLeft ? x + PHONE_W - BUTTON_INSET : x + BUTTON_INSET;
+        Color color = active ? ACTIVE : DIM;
+        for (int i = 0; i < BUTTON_COUNT; i++) {
+            float cy = TOP + BUTTON_TOP + i * BUTTON_STEP;
+            float labelX = stickLeft ? buttonX - BUTTON_LABEL_GAP - BUTTON_LABEL_W : buttonX + BUTTON_LABEL_GAP;
+            blocks.add(overlay.textBlock(labels[i], labelX, cy - BUTTON_LABEL_LIFT, BUTTON_LABEL_W, stickLeft ? Align.right : Align.left, color));
+        }
+        float stickX = stickLeft ? x + STICK_INSET : x + PHONE_W - STICK_INSET;
+        blocks.add(overlay.textBlock(Msg.STICK.t(l), stickX - STICK_LABEL_W / 2f, TOP + PHONE_H - STICK_LABEL_LIFT, STICK_LABEL_W, Align.center, color));
+    }
 
     public void draw(Batch batch, Mode mode, Language language, boolean leftHanded) {
         if (!built || mode != builtMode || language != builtLanguage || leftHanded != builtLeft) {
@@ -172,16 +195,10 @@ public final class ControlsView {
             builtLanguage = language;
             builtLeft = leftHanded;
         }
+        batch.setColor(Color.WHITE);
+        frame.draw(batch, column(leftHanded ? 1 : 0) - FRAME_SIDE, FRAME_TOP, BookPage.WIDTH + 2 * FRAME_SIDE, frameBottom - FRAME_TOP);
         if (mode == Mode.TOUCH) drawPhones(batch, leftHanded);
-        else {
-            panel(batch, RIGHT_X - CELL_PAD, !leftHanded, tableBottom);
-            panel(batch, LEFT_X - CELL_PAD, leftHanded, tableBottom);
-        }
         for (int i = 0; i < blocks.size; i++) overlay.queueBlock(blocks.get(i), 1f);
-    }
-
-    private void panel(Batch batch, float x, boolean active, float bottom) {
-        quad(batch, x, TOP - PANEL_TOP_PAD, COLUMN_W, bottom - TOP + PANEL_TOP_PAD, active ? GOLD : DIM_BORDER, active ? LIT_FILL : DIM_FILL);
     }
 
     private static void quad(Batch batch, float x, float y, float w, float h, Color border, Color fill) {
@@ -195,7 +212,7 @@ public final class ControlsView {
     private void drawPhones(Batch batch, boolean left) {
         for (int hand = 0; hand < HANDS; hand++) {
             boolean active = (hand == 1) == left, stickLeft = hand == 0;
-            float x = hand == 0 ? PHONE_RIGHT_X : PHONE_LEFT_X, y = TOP + HEADER_H;
+            float x = column(hand), y = TOP;
             quad(batch, x, y, PHONE_W, PHONE_H, active ? GOLD : DIM_BORDER, active ? LIT_FILL : DIM_FILL);
             batch.setColor(active ? Color.WHITE : DIMMED_ART);
             float stickX = stickLeft ? x + STICK_INSET : x + PHONE_W - STICK_INSET, stickY = y + PHONE_H / 2f - STICK_LIFT;

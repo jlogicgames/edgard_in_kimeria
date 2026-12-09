@@ -13,6 +13,7 @@ import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
@@ -101,6 +102,7 @@ class KimeriaGameTaleTest {
         set("uiViewport", viewport);
         set("touchControls", new TouchControls(assets, game, viewport, 640, 360, true)); // a touch device: the skip button exists
         set("overlay", overlay);
+        set("bookPage", new BookPage(harness.assets()));
         set("healerView", new HealerDialogueView(assets));
         set("arms", new KimeriaArms(assets));
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class<?>[]{Music.class}, (p, m, args) -> null));

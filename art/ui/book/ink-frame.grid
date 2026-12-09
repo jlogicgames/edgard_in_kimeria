@@ -1,0 +1,31 @@
+# The ink frame round the hand that is on, on the Controls page (#903, D214), typed by hand: a nine-patch with an 8 px inset.
+# A heavy rule and a thin one inside it, as a scribe boxes a table, with a lozenge where the pen turned each corner. The
+# middles of the sides are plain, so ui.InkFrame may stretch them.
+size 24 24
+color a 2a1a10
+color b 402e1c
+frame frame
+..aa................aa..
+.aaaa..............aaaa.
+aaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaa
+.aaaa..............aaaa.
+..aa.bbbbbbbbbbbbbb.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.b............b.aa..
+..aa.bbbbbbbbbbbbbb.aa..
+.aaaa..............aaaa.
+aaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaa
+.aaaa..............aaaa.
+..aa................aa..

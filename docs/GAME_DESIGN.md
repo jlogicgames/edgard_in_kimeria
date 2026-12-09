@@ -131,6 +131,9 @@ offers advice and prepares elixirs. His role continues if the player skips
 collection. Established facts, appearances and visual references are in
 [STORY.md](STORY.md) and [ORIGINAL_DOS.md](ORIGINAL_DOS.md).
 
+**The book and its reader ([D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), 2026-12-09):** whatever tells the tale is told by an open book, and a child is
+reading it. It may open in the middle of a level, never while the player controls the hero. Built by [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) and [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904).
+
 **Open:** fragment locations, their relationship to boss victories, how the
 assembled tablet is used and L'Kardina's final fate. A proposed ritual or new
 plot must not be presented as an accepted decision.

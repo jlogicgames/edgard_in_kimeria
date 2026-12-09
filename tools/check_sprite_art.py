@@ -17,7 +17,7 @@ import struct
 import sys
 from sprite_layouts import (ENEMY_IMAGES, WORLD_IMAGES, OPAQUE_WORLD_IMAGES, HERO_IMAGES, HUD_ICON_SIZE, SILVER_THREAD_SIZE,
     WORLD_PALETTE_SIZE, HUD_PALETTE_SIZE, HUD_ICONS, TOUCH_CONTROL_SIZES, DIALOGUE_IMAGES, OPAQUE_DIALOGUE_IMAGES,
-    ARMS_IMAGE_SIZE, LOADING_SHIELD_SIZE, LOADING_SHIELD_PALETTE_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
+    ARMS_IMAGE_SIZE, BOOK_COVER_SIZE, BOOK_INK_LINE_SIZE, BOOK_INK_FRAME_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
     PARALLAX_SOFT_SHEETS, PARALLAX_MAX_SIDE)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,7 +99,7 @@ RANGE_CONSTRUCTORS = frozenset({'arange', 'linspace'})
 PICTURE_LIBRARIES = ('PIL', 'imageio', 'cv2', 'skimage')
 ART_SCRIPT_EXCEPTIONS = {}  # empty: no procedural art script is allowed today (the loading screen's arms are hand-typed pixel art now)
 # Pictures only the web build ships: the desktop and Android builds leave each out with an exclude(...) call. path -> what it is.
-WEB_ONLY_ASSETS = {'images/ui/loading-shield.png': "the web loading screen's arms (#824)"}
+WEB_ONLY_ASSETS = {}  # empty: since the closed book (#921) every build ships every picture
 NATIVE_BUILD_FILES = ('core/build.gradle.kts', 'lwjgl3/build.gradle.kts', 'android/build.gradle.kts')
 NON_CODE = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 METHOD = re.compile(r'\b(?:public|private|protected)\s+(?:(?:static|final|synchronized|abstract)\s+)*(?:[\w<>?\[\],.]+\s+)?(\w+)\s*\([^;{}]*\)\s*(?:throws\s+[\w.,\s]+)?\{')
@@ -385,8 +385,10 @@ def image_contracts(root):
                    'opaque' if name in OPAQUE_BOSS_HUD_IMAGES else 'binary') for name, size in BOSS_HUD_SHEETS.items()]
     # The Kimeria arms (#350, #416): the menu mark and the ending's sun, native pixel art, binary alpha.
     contracts.append(('assets/images/ui/kimeria-arms.png', ARMS_IMAGE_SIZE, WORLD_PALETTE_SIZE, 'binary'))
-    # The web loading screen's arms (#824): hand-typed pixel art (tools/loading_shield.py), one static frame, binary alpha.
-    contracts.append(('assets/images/ui/loading-shield.png', LOADING_SHIELD_SIZE, LOADING_SHIELD_PALETTE_SIZE, 'binary'))
+    # The closed book (#921, D214): the cover of the loading and start screens, composed from hand-typed grids, opaque.
+    contracts.append(('assets/images/ui/book-cover.png', BOOK_COVER_SIZE, HUD_PALETTE_SIZE, 'opaque'))
+    contracts.append(('assets/images/ui/book-ink-line.png', BOOK_INK_LINE_SIZE, HUD_PALETTE_SIZE, 'opaque'))
+    contracts.append(('assets/images/ui/book-ink-frame.png', BOOK_INK_FRAME_SIZE, HUD_PALETTE_SIZE, 'binary'))
     # The intro book (#536, D133): opaque indexed UI art composed from authored grids, on the HUD palette limit.
     contracts += [(f'assets/images/ui/{name}.png', size, HUD_PALETTE_SIZE, 'opaque') for name, size in INTRO_BOOK_IMAGES.items()]
     # The hero (#343, D79): world pixel art, 16 palette entries including transparency, binary alpha.

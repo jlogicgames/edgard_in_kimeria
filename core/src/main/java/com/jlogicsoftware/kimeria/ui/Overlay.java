@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -42,8 +43,6 @@ import com.jlogicsoftware.kimeria.effects.Shaders;
  */
 public class Overlay {
     public static final float BUTTON_W = 220f, BUTTON_H = 40f, BUTTON_GAP = 8f;
-    /** The tighter rows of a long list (Options, #494): as tall as the selection arms, so these still sit inside the row. */
-    public static final float COMPACT_BUTTON_H = 36f, COMPACT_BUTTON_GAP = 5f;
     /**
      * #415: the selected button is marked by the Kimeria arms (24x36, native), one on each side, outside the gold frame
      * (3 px) with a 6 px gap, centred on the button's row. {@link #MAX_BUTTONS_W} keeps both inside the 640 px screen with an
@@ -55,18 +54,13 @@ public class Overlay {
     public static final float SELECTION_ARMS_W = KimeriaArms.WIDTH, SELECTION_ARMS_H = KimeriaArms.HEIGHT;
     public static final float SCREEN_MARGIN = 8f;
     public static final float MAX_BUTTONS_W = 640f - 2f * (SCREEN_MARGIN + SELECTED_FRAME + SELECTION_ARMS_GAP + SELECTION_ARMS_W);
-    /**
-     * #900, D213: the most the Accessibility menu may ask for (its widest toggle label plus padding). Measured maximum is about
-     * 284 px (be), so about 16 px of headroom. A translation that passes it is a decision, not a tolerance to raise.
-     * Used by tests only.
-     */
-    public static final float ASSIST_MENU_MAX_W = 300f;
 
     private static final Color IDLE_BORDER = new Color(0.45f, 0.45f, 0.52f, 1f);
     private static final Color IDLE_FILL = new Color(0.10f, 0.10f, 0.14f, 0.92f);
     private static final Color HOVER_FILL = new Color(0.27f, 0.27f, 0.36f, 0.96f);
     private static final Color SELECTED_BORDER = new Color(1f, 0.82f, 0.3f, 1f);
-    private static final Color HINT_GREY = new Color(0.8f, 0.8f, 0.8f, 1f);
+    /** The key list under the book and the intro's skip hint. */
+    public static final Color HINT_GREY = new Color(0.8f, 0.8f, 0.8f, 1f);
     /** Space the menu hint leaves at the two sides of the screen together. */
     private static final float HINT_SIDE_ROOM = 32f;
     /** Padding of the widest label inside its button, both sides together. */
@@ -93,10 +87,11 @@ public class Overlay {
     private static final Color STORY_INK = new Color(0x2a / 255f, 0x1a / 255f, 0x10 / 255f, 1f);
     /** The arms beside the selected button (#415): frame {@link KimeriaArms#LIT} at scale 1; the game's one shared instance. */
     private final KimeriaArms arms;
+    private TextureRegion inkLine;
     private final Matrix4 textProjection;
     private final float logicalHeight;
     /** Text draws queued in one frame without the arrays growing: a title, a body, eight buttons, the hint and the counter. */
-    private static final int TEXT_QUEUE_CAPACITY = 16;
+    private static final int TEXT_QUEUE_CAPACITY = 24;
     /** The queued text draws, as parallel arrays: the font, its layout and the Y-up position (x, y pairs). */
     private final Array<BitmapFont> textFonts = new Array<>(TEXT_QUEUE_CAPACITY);
     private final Array<GlyphLayout> textLayouts = new Array<>(TEXT_QUEUE_CAPACITY);
@@ -105,6 +100,10 @@ public class Overlay {
     private final ObjectMap<String, GlyphLayout> titleLayouts = new ObjectMap<>(), buttonLayouts = new ObjectMap<>();
     /** Kept wrapped, centred layouts by string. */
     private final ObjectMap<String, Wrapped> bodyLayouts = new ObjectMap<>(), hintLayouts = new ObjectMap<>();
+    private final ObjectMap<String, Wrapped> bookHintLayouts = new ObjectMap<>();
+    /** The kept layouts of the book's pages: ink text from the left, from the right (a setting's value), centred, and headings. */
+    private final ObjectMap<String, Wrapped> pageLeft = new ObjectMap<>(), pageRight = new ObjectMap<>(), pageCentre = new ObjectMap<>(),
+        pageHeadings = new ObjectMap<>();
     /** The one layout of {@link #topRight}, laid out again only when its string or the font changes. */
     private final GlyphLayout topRightLayout = new GlyphLayout();
     private String topRightText;
@@ -151,17 +150,22 @@ public class Overlay {
         final float width;
         final int color;
 
-        Wrapped(BitmapFont font, String text, Color color, float width) {
-            layout = new GlyphLayout(font, text, color, width, Align.center, true);
+        Wrapped(BitmapFont font, String text, Color color, float width, int align) {
+            layout = new GlyphLayout(font, text, color, width, align, true);
             this.width = width;
             this.color = color.toIntBits();
         }
     }
 
     private static GlyphLayout wrapped(ObjectMap<String, Wrapped> kept, BitmapFont font, String text, Color color, float width) {
+        return wrapped(kept, font, text, color, width, Align.center);
+    }
+
+    /** A map holds one alignment: {@code align} is not part of what makes a kept layout stale. */
+    private static GlyphLayout wrapped(ObjectMap<String, Wrapped> kept, BitmapFont font, String text, Color color, float width, int align) {
         Wrapped entry = kept.get(text);
         if (entry == null || entry.width != width || entry.color != color.toIntBits()) {
-            entry = new Wrapped(font, text, color, width);
+            entry = new Wrapped(font, text, color, width, align);
             kept.put(text, entry);
         }
         return entry.layout;
@@ -327,8 +331,13 @@ public class Overlay {
     }
 
     public void hint(String text, float centerX, float yFromTop) {
+        hint(text, centerX, yFromTop, Color.WHITE);
+    }
+
+    /** As above in {@code color}: grey under the book. Each colour keeps its own layouts, so measuring in white costs nothing. */
+    public void hint(String text, float centerX, float yFromTop, Color color) {
         float width = centerX * 2f - HINT_SIDE_ROOM;
-        GlyphLayout layout = wrapped(hintLayouts, hintFont, text, Color.WHITE, width);
+        GlyphLayout layout = wrapped(color == Color.WHITE ? hintLayouts : bookHintLayouts, hintFont, text, color, width);
         queueText(hintFont, layout, centerX - width / 2f, hintTop(yFromTop, layout.height, logicalHeight));
     }
 
@@ -361,6 +370,123 @@ public class Overlay {
             topCenterLayout.setText(hintFont, text, Color.WHITE, 0f, Align.left, false);
         }
         queueText(hintFont, topCenterLayout, centerX - topCenterLayout.width / 2f, yFromTop);
+    }
+
+    // --- the pages of the book (#903, D214) -----------------------------------------------------------------------------------------
+
+    /**
+     * Ink text on a page, wrapped in the {@code width} px column whose left edge is {@code leftX}, aligned {@code align}
+     * ({@link Align#left}, {@link Align#right} or {@link Align#center}), the first line's top {@code yFromTop}; returns its lines.
+     */
+    public int pageText(String text, float leftX, float yFromTop, float width, int align) {
+        ObjectMap<String, Wrapped> kept = align == Align.left ? pageLeft : align == Align.right ? pageRight : pageCentre;
+        GlyphLayout layout = wrapped(kept, bodyFont, text, BookPage.INK, width, align);
+        queueText(bodyFont, layout, leftX, yFromTop);
+        return layout.runs.size;
+    }
+
+    /** A heading in the large size, centred in the column; in ink on a page, in the cover's gilt on the closed book. */
+    public void pageHeading(String text, float leftX, float yFromTop, float width, Color color) {
+        queueText(titleFont, wrapped(pageHeadings, titleFont, text, color, width), leftX, yFromTop);
+    }
+
+    /** {@link #textBlock} in the large size, centred: a page's heading that a view keeps as a block (the Controls table). */
+    public BitmapFontCache headingBlock(String text, float leftX, float yFromTop, float wrapWidth, Color color) {
+        GlyphLayout layout = new GlyphLayout(titleFont, text, color, wrapWidth, Align.center, true);
+        BitmapFontCache block = new BitmapFontCache(titleFont, titleFont.usesIntegerPositions());
+        block.setText(layout, leftX, toTextY(yFromTop));
+        return block;
+    }
+
+    /**
+     * A menu as rows written on a page (#903, D214): one arms left of the chosen row, an ink line under its words (under the whole
+     * row of a setting), names from the left and a setting's value at the right, names that do not fit wrapped. The rows start at
+     * {@code top}, {@code rowH} apart, in the column whose left edge is {@code columnX}; the mouse and a finger take a row anywhere
+     * across its leaf. Input, selection and sounds are as {@link #buttons}; the action runs after every row has been drawn, so the
+     * frame of a press shows the whole page.
+     */
+    public void pageRows(Batch batch, Menu menu, float columnX, float top, float rowH,
+                         Vector2 mouseLogical, boolean mouseClicked, boolean confirmPressed, boolean backPressed,
+                         Runnable onHover, Runnable onActivate) {
+        menu.ensureVisibleSelection();
+        boolean mouseMoved = pointerMoved(mouseLogical);
+        float leafLeft = BookPage.leafLeft(columnX), textX = columnX + BookPage.ROW_INDENT;
+        boolean pressed = false;
+        int row = 0;
+        for (int i = 0; i < menu.items.size(); i++) {
+            MenuItem item = menu.items.get(i);
+            if (!item.visible.getAsBoolean()) continue;
+            float y = top + row++ * rowH;
+            boolean hovered = mouseLogical != null
+                && mouseLogical.x >= leafLeft && mouseLogical.x < leafLeft + IntroBook.LEAF_WIDTH
+                && mouseLogical.y >= y && mouseLogical.y < y + rowH;
+            if (hovered && mouseMoved && menu.selected != i) {
+                menu.selected = i;
+                onHover.run();
+            }
+            if (hovered && mouseClicked) {
+                menu.selected = i;
+                pressed = true;
+            }
+            float textTop = BookPage.rowTextTop(y, rowH);
+            ValueLabel setting = item.label instanceof ValueLabel value ? value : null;
+            String name = setting != null ? setting.nameText() : item.label.get();
+            float nameW = BookPage.ROW_TEXT_W;
+            if (setting != null) {
+                nameW -= line(buttonLayouts, buttonFont, setting.valueText()).width + BookPage.VALUE_GAP;
+                pageText(setting.valueText(), textX, textTop, BookPage.ROW_TEXT_W, Align.right);
+            }
+            GlyphLayout words = wrapped(pageLeft, bodyFont, name, BookPage.INK, nameW, Align.left);
+            int lines = words.runs.size;
+            queueText(bodyFont, words, textX, textTop - (lines - 1) * FontSizes.TEXT_LINE / 2f);
+            if (menu.selected == i) {
+                arms.draw(batch, KimeriaArms.LIT, columnX + SELECTION_ARMS_W / 2f, selectionArmsTop(y, rowH), 1);
+                batch.setColor(Color.WHITE);
+                batch.draw(inkLine(), textX, BookPage.underlineY(y, rowH, lines),
+                    setting != null ? BookPage.ROW_TEXT_W : (float) Math.ceil(words.width), BookPage.UNDERLINE);
+            }
+        }
+        if (pressed || confirmPressed) {
+            onActivate.run();
+            menu.confirmSelected();
+            if (pressed) return; // as buttons(): a click and a back in one frame act once
+        }
+        if (backPressed) {
+            onActivate.run();
+            menu.back();
+        }
+    }
+
+    /** The authored ink line, cut on the first page that needs it. */
+    private TextureRegion inkLine() {
+        if (inkLine == null) inkLine = assets.region(BookPage.INK_LINE, 0, 0, BookPage.INK_LINE_WIDTH, BookPage.UNDERLINE);
+        return inkLine;
+    }
+
+    /**
+     * The web start screen (#903): a click or tap on the closed book or on the line under it, or Enter or Space, opens it. The one
+     * item of {@code menu} runs; there is no hover sound, the browser plays nothing before the first press.
+     */
+    public void startOnCover(Menu menu, Vector2 mouseLogical, boolean mouseClicked, boolean confirmPressed, Runnable onActivate) {
+        boolean onCover = mouseClicked && mouseLogical != null
+            && mouseLogical.x >= BookCover.X && mouseLogical.x < BookCover.X + BookCover.WIDTH
+            && mouseLogical.y >= BookCover.Y && mouseLogical.y < logicalHeight;
+        if (onCover || confirmPressed) {
+            onActivate.run();
+            menu.confirmSelected();
+        }
+    }
+
+    /**
+     * Whether the pointer moved since the last menu frame. Only a real move may pull the selection onto what is under the cursor: a
+     * cursor that merely rests there must not undo keyboard or gamepad navigation every frame.
+     */
+    private boolean pointerMoved(Vector2 mouseLogical) {
+        boolean moved = mouseLogical != null
+            && (!hasLastMouse || lastMouse.x != mouseLogical.x || lastMouse.y != mouseLogical.y);
+        hasLastMouse = mouseLogical != null;
+        if (hasLastMouse) lastMouse.set(mouseLogical);
+        return moved;
     }
 
     private void buttonLabel(String label, float x, float y, float width, float height) {
@@ -452,12 +578,7 @@ public class Overlay {
         float buttonW = buttonsWidth(menu), buttonH = menu.buttonHeight;
         float bx = centerX - buttonW / 2f;
 
-        // Only a real mouse move may pull the selection onto the button under the cursor. A cursor
-        // that merely rests over a button must not undo keyboard/gamepad navigation every frame.
-        boolean mouseMoved = mouseLogical != null
-            && (!hasLastMouse || lastMouse.x != mouseLogical.x || lastMouse.y != mouseLogical.y);
-        hasLastMouse = mouseLogical != null;
-        if (hasLastMouse) lastMouse.set(mouseLogical);
+        boolean mouseMoved = pointerMoved(mouseLogical);
 
         int row = 0;
         for (int i = 0; i < n; i++) {

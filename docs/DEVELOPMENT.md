@@ -36,7 +36,7 @@ deploys the release output to GitHub Pages on every push to `main`.)
 The `android` module ([D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61), [#623](https://github.com/jlogicgames/edgard_in_kimeria/issues/623)) wraps `core` and
 `assets/` in a libGDX `AndroidApplication` (`android/src/main/java/.../AndroidLauncher.java`): package
 `com.jlogicsoftware.kimeria` (a debug build adds `.debug`), Android 8.0 (API 26) and newer, target 36, no permission,
-one APK for every processor type. Web-only art (`images/ui/loading-shield.png`, the web loading screen, [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)) is left out of the app by `StageAssets`; the desktop jar leaves it out through resource excludes in `core` and `lwjgl3`.
+one APK for every processor type.
 
 The module is **opt-in**: `settings.gradle.kts` includes it only with the Gradle property `-PwithAndroid` (or
 `withAndroid=true` in your own `~/.gradle/gradle.properties`). Without it no build, CI's included, fetches the Android
@@ -469,23 +469,21 @@ rejects `WAVE_FORMAT_EXTENSIBLE`; every sound effect is now generated as plain P
 Flame project's Flutter `FragmentProgram` shaders (already GLSL, just wrapped in Flutter's
 `runtime_effect.glsl` macros) to plain desktop GLSL consumed via libGDX's `ShaderProgram`.
 
-### Web loading screen ([#822](https://github.com/jlogicgames/edgard_in_kimeria/issues/822), [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824))
+### Web loading screen ([#822](https://github.com/jlogicgames/edgard_in_kimeria/issues/822), [#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824), [#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921))
 
 `web/.../KimeriaPreloader.java` is the TeaVM backend's preloader. Its contract is unchanged: load the logo art first, preload the assets,
-watch the queue, call `setPreloadReady()`; when the art itself fails to load it falls back to the plain screen. It draws no text: a
-dark-navy sky gradient with 34 faint twinkling stars, one hand-typed pixel shield from `assets/images/ui/loading-shield.png`, and a progress bar under it.
-`ui.LoadingScene` (core) draws the whole picture, the sky quad, the stars, the shield (`ui.LoadingShield`) and the bar; `KimeriaPreloader` only owns the batch,
-the texture and the asset queue and calls it. One block is centred: the shield (58x92 art pixels, cropped to its outline), a visible gap of 5 units and the bar (58 wide, 11 high,
-its ink outline on the shield border's outer ink columns: 1 unit of ink, a 2-unit bevelled gold frame lit at the top and right, an ink seam, a 50x3 dark blue track with a
-dark groove at the top and left and a lighter rim at the bottom and right, filled in whole cells by three gold bands with a lit last cell; all colours from the shield's palette).
-The unit is a whole number, `max(1, floor(min(height * 0.81 / 108, width * 0.88 / 58)))`, and the shield is drawn Nearest; at 1280x720 and 390x844 it is 5 (a block of 290x540 px,
-the bar 290x55), at 1920x1080 8, at 800x600 4 and at 844x390 2. The progress follows the share of the queue loaded, at most 1.6 per second
-(`KimeriaPreloader.FILL_SPEED`), so a cached reload still shows the bar for about 0.625 s; the hand-off follows as soon as it is full (there is no hold). With no art the sky,
-the stars and the bar still show. The art and its decision are in
-[ART_DIRECTION.md, "Kingdom arms"](ART_DIRECTION.md#kingdom-arms-350-playtest-f12) (the web loading row) and
-[D212](DECISIONS.md#d212-the-web-loading-screen-is-a-hand-typed-pixel-shield-with-a-progress-bar-again-824-2026-12-09-supersedes-d201) (author, 2026-12-09; it superseded the smooth arms of D201).
-The 1.1 KB shield (`art/ui/loading/loading-shield.grid` through `tools/loading_shield.py`; `tools/test_loading_shield.py` and `LoadingShieldTest` pin it) is web-only: the desktop jar (`core` and `lwjgl3` resource excludes)
-and the Android app (`StageAssets` in `android/build.gradle.kts`) leave it out, `check_sprite_art.py` checks the excludes, while the web build ships it from `assets/`. The web preload fetches it twice (as the logo, then in the asset queue) and is left as it is, see [#896](https://github.com/jlogicgames/edgard_in_kimeria/issues/896). Checked on 2026-12-09 on the web build of `main` at 52362245 (`./gradlew buildWeb`, headless Chromium through Playwright, every asset request delayed 150 ms except the shield) at 1280x720, 390x844 (DPR 2, touch) and 844x390 (DPR 2): the shield is crisp, the bar is as wide as the shield's visible border, with a bevelled and banded fill in whole cells, nothing overlaps the screen edges, the hand-off to the menu follows and the console shows no error during the load; with the shield request aborted, the sky, the stars and the bar still show and the game starts. At 844x390 the unit is 2 and the picture is about 68 % of the screen height. The shield and bar of D212 are also covered by `LoadingSceneTest` and the allocation test. A real phone (portrait and landscape) and a real throttled network are not measured yet, tracked in [#896](https://github.com/jlogicgames/edgard_in_kimeria/issues/896) (update this paragraph and D212 when it is checked).
+watch the queue, call `setPreloadReady()`. The logo is the closed book (`images/ui/book-cover.png`); the font's two files and the chosen
+language's catalog are asked for ahead of the rest, so the title can be drawn on the cover while loading. `ui.LoadingScene` (core) draws the
+whole picture, the cover (`ui.BookCover`), the title and the bar on black, laid out on the game's 640x360 screen through the game's own
+picture layout (`PlayfieldViewport.follow`), so the web start screen draws the cover on the same pixels. The progress follows the share of the
+queue loaded, at most 1.6 per second (`KimeriaPreloader.FILL_SPEED`), and the hand-off follows as soon as the bar is full. With the cover
+missing the bar still shows, the start screen shows the title and "Play" on black, and the game starts (`BookCover.orNull`). The art is
+described in [ART_DIRECTION.md, "The book tells the tale"](ART_DIRECTION.md#the-book-tells-the-tale-d214-903-904); the decision is
+[D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), which replaces the look of [D212](DECISIONS.md#d212-the-web-loading-screen-is-a-hand-typed-pixel-shield-with-a-progress-bar-again-824-2026-12-09-supersedes-d201).
+The picture ships on every platform. `LoadingSceneTest`, `tools/test_book_cover.py` and the allocation test cover it. Checked on 2026-12-09 on
+the web build in headless Chromium at 1280x720, 390x844 and 844x390: the cover, the title and the bar while loading, "Play" in the bar's
+place after it, and with the cover answered by 404 the bar alone, then the start screen. A real phone and a real throttled network are not
+checked yet ([#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921)).
 
 ### Original synthesized sound effects
 
@@ -662,7 +660,7 @@ Current ceilings (`AllocationBudgetTest`; measured values are in the Javadoc of 
 | Mosquito swarms flying, their twenty-eight mosquitoes wandering and flickering, tested against the hero, scattered by the sword and gathering, killed by a stone or by fire, their mosquitoes dropping and fading, through mosquito-run.tmx (#645, D151) | 8 | 0.0, 0.0 and 0.0 in 3 runs (2026-11-27; headless: no sound is played) |
 | Snails crawling and pausing, noticing, winding up with their specks and swelling gob, spitting, their gobs flying with drips and ending (past their range, cut or burnt), reloading, or killed with their gob in the air and leaving a body that rocks, crumbles and burns, with `Level.snailFx()` and `Level.remainsFx()`, through snail-test.tmx (#329, D106) | 8 | 0.2, 0.2 and 0.1 in 3 runs (headless: no sound is played) |
 | A whole menu frame (#464): `KimeriaGame.renderOverlay`, the FPS counter and `Overlay.flushText` on each screen it draws (web start, main, New Game confirmation, About (one page since #901), Options, Controls, Assist, pause, loading), the cursor passing over the buttons and the selection moving every frame. The scene is a desktop build at the nominal text size with the keyboard Controls table (the touch and gamepad tables have `ControlsViewTest`); the touch controls are not part of it; the fog and fireflies are not in it (the fireflies' update is its own 8 B scenario, the fog needs a GPU shader) | 8 | 0.0 to 1.0 per screen in 3 runs (2026-11-27); before #464, 872 to 20,464 B/frame with the same scene |
-| The web loading screen (#824, D212): `LoadingScene.draw`, the sky gradient quad, the 34 twinkling stars, the shield and the bevelled progress bar (20 rectangles when filled), the size alternating between 1280x720 and 390x844 every frame and the progress sweeping 0 to 1 and back. Not covered: the rest of `KimeriaPreloader.render` (the backend's asset-queue calls and the screen clear need a browser), which is accepted as not measured ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)) | 8 | 0.0, 0.0 and 0.0 in 3 runs (`AllocationBudgetTest.loadingScene`, 2026-12-09, D212; re-measured after the bevelled bar, 2026-12-09) |
+| The web loading screen (#921, D214): `LoadingScene.draw`, the cover, its title and the bevelled progress bar (20 rectangles when filled), the progress sweeping 0 to 1 and back. Not covered: the rest of `KimeriaPreloader.render` (the backend's asset-queue calls and the screen clear need a browser), which is accepted as not measured ([#824](https://github.com/jlogicgames/edgard_in_kimeria/issues/824)) | 8 | under the ceiling (`AllocationBudgetTest.loadingScene`, 2026-12-09, D214) |
 | The bat, the red mob and the yellow mob alive, killed, falling, their bodies rocking or twitching, crumbling and burning, with `Level.remainsFx()`, through bat-test.tmx (#478, D101) | 8 | 0.2 in 3 runs (headless: no sound is played) |
 
 The lever scenarios' 4.5 and 4.6 B are the `HashSet` that `Level.activateTrigger` creates once per lever pull, not the shake or the

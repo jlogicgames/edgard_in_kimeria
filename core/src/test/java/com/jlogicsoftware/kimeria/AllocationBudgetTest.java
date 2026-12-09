@@ -63,7 +63,8 @@ import com.jlogicsoftware.kimeria.ui.IntroBook;
 import com.jlogicsoftware.kimeria.ui.IntroPages;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
-import com.jlogicsoftware.kimeria.ui.LoadingShield;
+import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.LoadingScene;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
@@ -2961,11 +2962,10 @@ class AllocationBudgetTest {
      */
     static final double MENU_SELECTION_ARMS_CEILING = 8;
     /**
-     * #824, D212: the whole web loading screen as {@code KimeriaPreloader} draws it every frame ({@code LoadingScene.draw}: the sky
-     * quad, the 34 stars, the shield and the bevelled progress bar), the progress sweeping from 0 to 1 and back (so every fill width is
-     * drawn) with the stars moving, on a 1280x720 and a 390x844 screen alternately. The rest of the preloader's {@code render} is the
-     * backend's asset queue and the screen clear, which need a browser. Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-09,
-     * after the bevelled bar); the same 8 B ceiling as the other isolated paths.
+     * #921, D214: the whole web loading screen as {@code KimeriaPreloader} draws it every frame ({@code LoadingScene.draw}: the
+     * closed book with its title and the bevelled progress bar), the progress sweeping from 0 to 1 and back (so every fill width is
+     * drawn). The rest of the preloader's {@code render} is the backend's asset queue and the screen clear, which need a browser.
+     * The same 8 B ceiling as the other isolated paths.
      */
     static final double LOADING_SCENE_CEILING = 8;
     /**
@@ -3616,8 +3616,8 @@ class AllocationBudgetTest {
     }
 
     /**
-     * The selection arms (#415) as {@code Overlay.buttons} draws them every menu frame: both arms beside the selected button
-     * of the main menu (220 px buttons from y 79, 48 px apart), the selection moving to the next row every frame.
+     * The selection arms (#415) as {@code Overlay.buttons} draws them every frame of the pause menu: both arms beside the selected
+     * button (220 px buttons, 48 px apart), the selection moving to the next row every frame.
      */
     @Test void menuSelectionArms() {
         harness.font = new MetricsFont(FontSizes.BUTTON);
@@ -3629,17 +3629,29 @@ class AllocationBudgetTest {
 
     @Test void loadingScene() {
         // The noop batch never reads the texture: only the scene hands it on.
-        LoadingScene scene = new LoadingScene(null, new LoadingShield(new TextureRegion()));
-        scene.resize(1280, 720);
-        double bytes = AllocationProbe.bytesPerFrame(i ->
-            scene.draw(batch, (i & 1) == 0 ? 1280 : 390, (i & 1) == 0 ? 720 : 844, Math.abs(((i % 240) - 120) / 120f), i * (1f / 60f)));
+        LoadingScene scene = new LoadingScene(null, new BookCover(new TextureRegion()));
+        scene.setTitle(LoadingScene.titleBlock(new MetricsFont(FontSizes.TITLE), "Edgard in Kimeria"));
+        double bytes = AllocationProbe.bytesPerFrame(i -> scene.draw(batch, Math.abs(((i % 240) - 120) / 120f)));
         assertWithinBudget("loading scene", LOADING_SCENE_CEILING, bytes);
+    }
+
+    /** #903: the leaf that turns when a menu page opens another, drawn over the page; a new turn starts as one ends. */
+    @Test void menuPageTurn() {
+        BookPage page = new BookPage(harness.assets());
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (!page.turning()) page.startTurn();
+            page.draw(batch);
+            page.drawTurn(batch);
+            page.update(STEP);
+        });
+        assertWithinBudget("menu page turn", MENU_FRAME_CEILING, bytes);
     }
 
     /**
      * A whole menu frame (#464) as {@code KimeriaGame.render} makes it on every screen drawn by {@code Overlay}: the real
      * menus of a desktop build, {@code beginFrame}, {@code renderOverlay} (input read, mouse unprojected through a real
-     * viewport, title, body, buttons with the selection arms, hint, the Controls table), the FPS counter and
+     * viewport, the book with its title, text and rows or the pause menu's buttons, the arms, the hint, the Controls table, the
+     * closed book of the web start screen), the FPS counter and
      * {@code flushText} with the shipped font metrics. The cursor moves to another row and the selection steps down every
      * frame. The first frame of a screen lays its text out (an event, in the warm-up). The fog and the fireflies are not in
      * the number: {@link #menuBackdropUpdate} measures the fireflies' update; the fog needs a GPU shader.
@@ -3702,6 +3714,9 @@ class AllocationBudgetTest {
         set(game, "touchControls", new TouchControls(assets, game, viewport, 640, 360, false));
         set(game, "overlay", overlay);
         set(game, "controlsView", new ControlsView(assets, overlay));
+        set(game, "bookPage", new BookPage(assets));
+        set(game, "bookCover", new BookCover(assets));
+        set(game, "arms", new KimeriaArms(assets));
         set(game, "gamepad", new GamepadInput() {
             @Override protected Controller controller() { return null; }
         });

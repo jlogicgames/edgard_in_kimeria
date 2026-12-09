@@ -1,0 +1,164 @@
+package com.jlogicsoftware.kimeria.ui;
+
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.effects.Shaders;
+import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * #903, D214: the menus written on the book. One arms and an ink line mark the chosen row; keyboard, mouse and touch work as on
+ * the buttons they replace, over a hit area no smaller than theirs; the closed book of the web start screen opens on a press;
+ * a leaf turns for {@link BookPage#TURN_SECONDS}.
+ */
+class BookMenuTest {
+    private static final float ROW_H = BookPage.ROW_H, TOP = 100f;
+    private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
+    private final TextureRegion[] armsFrames = new TextureRegion[KimeriaArms.FRAME_COUNT];
+    private final TextureRegion line = new TextureRegion();
+    private final List<String> runs = new ArrayList<>();
+    private Assets assets;
+    private Overlay overlay;
+    private Menu menu;
+    private int hovers, activations;
+
+    @BeforeEach void setUp() {
+        harness.setUp();
+        for (int i = 0; i < armsFrames.length; i++) armsFrames[i] = new TextureRegion();
+        assets = new Assets() {
+            @Override public BitmapFont font(int size) { return new MetricsFont(size); }
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) {
+                if (path.equals(KimeriaArms.ART)) return armsFrames[(int) x / KimeriaArms.WIDTH];
+                return path.equals(BookPage.INK_LINE) ? line : new TextureRegion();
+            }
+        };
+        overlay = new Overlay(assets, 640, 360, new KimeriaArms(assets));
+        menu = new Menu(null, null, List.of(new MenuItem("Continue", () -> runs.add("continue")),
+            new MenuItem(() -> "Hidden", () -> runs.add("hidden"), () -> false),
+            new MenuItem(new ValueLabel(() -> "Sound", () -> "On"), () -> runs.add("sound")),
+            new MenuItem("Back", () -> runs.add("row back"))), () -> runs.add("back"));
+    }
+
+    @AfterEach void tearDown() { Shaders.dispose(); harness.restoreGlobals(); }
+
+    private NoopBatch frame(Vector2 mouse, boolean click, boolean confirm, boolean back) {
+        NoopBatch batch = new NoopBatch();
+        batch.record(4);
+        overlay.beginFrame();
+        overlay.pageRows(batch, menu, BookPage.RIGHT, TOP, ROW_H, mouse, click, confirm, back, () -> hovers++, () -> activations++);
+        overlay.flushText(batch);
+        return batch;
+    }
+
+    @Test void oneArmsLeftOfTheChosenRowAndAnInkLineUnderIt() {
+        NoopBatch batch = frame(null, false, false, false);
+        assertEquals(2, batch.drawnCount(), "the arms and the line, nothing else");
+        assertSame(armsFrames[KimeriaArms.LIT], batch.drawnRegion(0));
+        assertEquals(BookPage.RIGHT, batch.drawnX(0));
+        assertTrue(batch.drawnY(0) >= TOP && batch.drawnY(0) + batch.drawnHeight(0) <= TOP + ROW_H, "inside its row");
+        assertSame(line, batch.drawnRegion(1));
+        assertEquals(BookPage.RIGHT + BookPage.ROW_INDENT, batch.drawnX(1));
+        assertEquals(BookPage.underlineY(TOP, ROW_H, 1), batch.drawnY(1));
+        assertEquals(BookPage.UNDERLINE, batch.drawnHeight(1));
+        assertTrue(batch.drawnWidth(1) < BookPage.ROW_TEXT_W, "a plain row is underlined as far as its word");
+        menu.moveSelection(1);
+        batch = frame(null, false, false, false);
+        assertTrue(batch.drawnY(0) >= TOP + ROW_H, "the hidden item takes no row: the next one is second");
+        assertEquals(BookPage.ROW_TEXT_W, batch.drawnWidth(1), "a setting is underlined from its name to its value");
+    }
+
+    @Test void aMovedPointerSelectsARowAnywhereAcrossItsLeafAndAClickRunsIt() {
+        frame(new Vector2(10, 10), false, false, false);
+        float edge = IntroBook.SPINE_X + IntroBook.LEAF_WIDTH - 1;
+        frame(new Vector2(edge, TOP + ROW_H + 1), false, false, false);
+        assertEquals(2, menu.selected);
+        assertEquals(1, hovers);
+        frame(new Vector2(IntroBook.SPINE_X, TOP + 2 * ROW_H + 1), true, false, false);
+        assertEquals(List.of("row back"), runs);
+        assertEquals(1, activations);
+        runs.clear();
+        frame(new Vector2(IntroBook.SPINE_X - 1, TOP + 1), true, false, false);
+        assertTrue(runs.isEmpty(), "the other leaf is not this row");
+        frame(new Vector2(BookPage.RIGHT, TOP - 1), true, false, false);
+        assertTrue(runs.isEmpty(), "above the rows is nothing");
+    }
+
+    @Test void aRestingPointerNeverUndoesTheKeyboard() {
+        Vector2 resting = new Vector2(BookPage.RIGHT, TOP + 1);
+        frame(resting, false, false, false);
+        menu.moveSelection(1);
+        frame(resting, false, false, false);
+        assertEquals(2, menu.selected);
+    }
+
+    @Test void confirmRunsTheChosenRowAndBackGoesBackAfterTheWholePageIsDrawn() {
+        NoopBatch batch = frame(null, false, true, false);
+        assertEquals(List.of("continue"), runs);
+        assertEquals(2, batch.drawnCount());
+        runs.clear();
+        frame(null, false, false, true);
+        assertEquals(List.of("back"), runs);
+    }
+
+    /** The rows replace 220 px buttons, 40 px high (36 in Options): none is smaller. */
+    @Test void noRowIsASmallerTargetThanTheButtonItReplaces() {
+        assertTrue(IntroBook.LEAF_WIDTH >= Overlay.BUTTON_W);
+        assertTrue(BookPage.ROW_H >= Overlay.BUTTON_H);
+        assertTrue(BookPage.ROW_FOOT_H >= Overlay.BUTTON_H);
+        assertEquals(36f, BookPage.ROW_TIGHT_H);
+        assertTrue(BookPage.ROW_TIGHT_H >= Overlay.SELECTION_ARMS_H);
+    }
+
+    @Test void theClosedBookOpensOnAPressOnItOrUnderItAndOnEnter() {
+        Menu start = new Menu(null, null, List.of(new MenuItem("Play", () -> runs.add("play"))), null);
+        for (Vector2 outside : new Vector2[]{new Vector2(BookCover.X - 1, 100), new Vector2(BookCover.X + BookCover.WIDTH, 100),
+            new Vector2(320, BookCover.Y - 1)}) overlay.startOnCover(start, outside, true, false, () -> activations++);
+        overlay.startOnCover(start, new Vector2(320, 100), false, false, () -> activations++);
+        assertTrue(runs.isEmpty());
+        overlay.startOnCover(start, new Vector2(BookCover.X, BookCover.Y), true, false, () -> activations++);
+        overlay.startOnCover(start, new Vector2(320, BookCover.PLAY_TOP + 5), true, false, () -> activations++);
+        overlay.startOnCover(start, null, false, true, () -> activations++);
+        assertEquals(List.of("play", "play", "play"), runs);
+        assertEquals(3, activations);
+    }
+
+    /** #921: a cover that cannot be loaded costs the picture, never the start of the game. */
+    @Test void aMissingCoverPictureIsNoCoverAndNoCrash() {
+        assertNull(BookCover.orNull(new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) {
+                throw new com.badlogic.gdx.utils.GdxRuntimeException("File is null, it does not exist: " + path);
+            }
+        }));
+        assertNotNull(BookCover.orNull(assets));
+    }
+
+    @Test void aLeafTurnsForItsTimeAndThenTheBookLiesStill() {
+        BookPage page = new BookPage(assets);
+        NoopBatch batch = new NoopBatch();
+        batch.record(4);
+        page.drawTurn(batch);
+        assertEquals(0, batch.drawnCount(), "still");
+        page.startTurn();
+        page.update(BookPage.TURN_SECONDS / 4f);
+        assertTrue(page.turning());
+        page.drawTurn(batch);
+        assertTrue(batch.drawnCount() > 0, "the leaf is in the air");
+        page.update(BookPage.TURN_SECONDS);
+        assertFalse(page.turning());
+        page.startTurn();
+        page.stopTurn();
+        assertFalse(page.turning());
+        assertEquals(0.4f, BookPage.TURN_SECONDS);
+    }
+}

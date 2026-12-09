@@ -42,6 +42,8 @@ reload supports same-size texture changes; restart it after changing dimensions.
 
 ## Rendering and lifecycle
 
+**On the book ([D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), 2026-12-09):** the portraits and their frames stay as they are and become the book's illustrations ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)).
+
 **Dialogue screen (D78, #337, 2026-11-16).** The renderer fits the full canvas proportionally
 in the **160 × 160 logical-pixel** opening of each 176 px portrait window (158 × 158 until
 [D142](DECISIONS.md#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25);

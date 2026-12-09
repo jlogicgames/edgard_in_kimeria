@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.BossHud;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
@@ -107,12 +109,32 @@ class LocalizationLayoutTest {
             Overlay overlay = new Overlay(assets, 640, 360, null);
             for (Language language : Language.values()) {
                 String prefix = language.code() + " ";
-                for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.ASSIST, Msg.ABOUT, Msg.PAUSE_MENU, Msg.LOADING})
+                for (Msg message : new Msg[]{Msg.PAUSE_MENU, Msg.LOADING})
                     assertTrue(new GlyphLayout(title, message.t(language)).width <= 608, prefix + message);
-                for (Msg message : new Msg[]{Msg.PLAY, Msg.CONTINUE, Msg.NEW_GAME, Msg.CONFIRM, Msg.CANCEL,
-                    Msg.ABOUT, Msg.OPTIONS, Msg.ASSIST, Msg.EXIT, Msg.BACK, Msg.RESUME, Msg.RESTART_LEVEL, Msg.TALE_SO_FAR, Msg.EXIT_TO_MENU, Msg.CONTROLS})
+                for (Msg message : new Msg[]{Msg.RESUME, Msg.RESTART_LEVEL, Msg.TALE_SO_FAR, Msg.EXIT_TO_MENU})
                     assertTrue(new GlyphLayout(button, message.t(language)).width <= 544, prefix + message);
-                assertTrue(height(body, Msg.NEW_GAME_CONFIRMATION.t(language), 290) <= 80, prefix + "confirmation");
+                // The book (#903, D214): every heading is one line of its column and every plain row one line beside the arms.
+                for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.ASSIST, Msg.ABOUT, Msg.RIGHT_HAND, Msg.LEFT_HAND})
+                    assertTrue(new GlyphLayout(title, message.t(language)).width <= BookPage.WIDTH, prefix + message);
+                for (Msg message : new Msg[]{Msg.CONTINUE, Msg.NEW_GAME, Msg.CONFIRM, Msg.CANCEL, Msg.ABOUT, Msg.OPTIONS, Msg.ASSIST,
+                    Msg.EXIT, Msg.BACK, Msg.CONTROLS})
+                    assertTrue(new GlyphLayout(button, message.t(language)).width <= BookPage.ROW_TEXT_W, prefix + message);
+                assertTrue(new GlyphLayout(button, Msg.PLAY.t(language)).width <= BookCover.TITLE_WIDTH, prefix + "play");
+                assertTrue(BookPage.CONFIRM_TEXT_TOP + lines(body, Msg.NEW_GAME_CONFIRMATION.t(language), BookPage.WIDTH) * FontSizes.TEXT_LINE
+                    <= BookPage.BOTTOM, prefix + "confirmation");
+                // A setting's row: the value at the right, the name in what is left of the row, on two lines at most, no word broken.
+                for (Msg name : new Msg[]{Msg.LANGUAGE_LABEL, Msg.DISPLAY_LABEL, Msg.SOUND_LABEL, Msg.MUSIC_LABEL, Msg.LEFT_HANDED_LABEL,
+                    Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT}) {
+                    String[] values = name == Msg.LANGUAGE_LABEL ? new String[]{language.nativeName()}
+                        : name == Msg.DISPLAY_LABEL ? new String[]{Msg.FULLSCREEN.t(language), Msg.WINDOWED.t(language)}
+                        : new String[]{Msg.ON.t(language), Msg.OFF.t(language)};
+                    for (String value : values) {
+                        float room = BookPage.ROW_TEXT_W - new GlyphLayout(button, value).width - BookPage.VALUE_GAP;
+                        assertTrue(lines(body, name.t(language), room) <= 2, prefix + name + " / " + value);
+                        for (String word : name.t(language).split(" "))
+                            assertTrue(new GlyphLayout(button, word).width <= room, prefix + name + " breaks the word " + word);
+                    }
+                }
                 assertTrue(height(dialogue, Msg.HEALER.t(language), 100) <= 20, prefix + "speaker name");
                 assertTrue(new GlyphLayout(body, language.nativeName()).width <= 260, prefix + "language name");
                 assertTrue(height(hint, Msg.MENU_HINT.t(language), 608) <= 26, prefix + "menu hint");
@@ -132,39 +154,22 @@ class LocalizationLayoutTest {
                 // D138 (#492): the touch buttons carry pictograms, so the only touch text is the portrait strip's rotate prompt (D140, #493):
                 // at most two lines in the strip's 360 units minus the side margins, at the prompt's own large size.
                 assertTrue(lines(rotate, Msg.ROTATE_HINT.t(language), RotatePrompt.TEXT_WIDTH) <= 2, prefix + "rotate prompt");
-                // About (D135, #901): the blurb and the rules are one page in the 610 px panel, between the title and the one Back button.
-                String about = Msg.ABOUT_GAME_STORY.t(language) + "\n\n" + Msg.ABOUT_GAME_PLAY.t(language) + "\n\n" + Msg.ABOUT_RULES.t(language)
-                    + "\n\n" + Msg.ABOUT_GAME_MORE.t(language);
-                assertTrue(44 + height(body, about, 580) + 20 + 40 + 40 <= 332, prefix + "about page");
-                // Controls screen (D135), body font as drawn: hand headers in one 162 px line, the touch preview's button
-                // labels in 96 px and its stick label in 80 px; rows and cells are measured in ControlsViewTest.
-                for (Msg message : new Msg[]{Msg.RIGHT_HAND, Msg.LEFT_HAND})
-                    assertTrue(lines(body, message.t(language), ControlsView.HEADER_W) <= 1, prefix + message);
+                // About (D135, #901, on the book since #903): the story and the play on the left leaf, the rest and the rules on the
+                // right one, above its Back row.
+                assertTrue(BookPage.ABOUT_TEXT_TOP + FontSizes.TEXT_LINE * (lines(body, Msg.ABOUT_GAME_STORY.t(language), BookPage.WIDTH)
+                    + lines(body, Msg.ABOUT_GAME_PLAY.t(language), BookPage.WIDTH)) + BookPage.ABOUT_GAP <= BookPage.BOTTOM, prefix + "about, left");
+                assertTrue(BookPage.ABOUT_RIGHT_TOP + FontSizes.TEXT_LINE * (lines(body, Msg.ABOUT_GAME_MORE.t(language), BookPage.WIDTH)
+                    + lines(body, Msg.ABOUT_RULES.t(language), BookPage.WIDTH)) + BookPage.ABOUT_GAP <= BookPage.ABOUT_BACK_TOP, prefix + "about, right");
+                // Controls (D135): the touch preview's button and stick labels; the tables are measured in ControlsViewTest.
                 for (Msg message : new Msg[]{Msg.ATTACK, Msg.FIREBALL, Msg.JUMP})
                     assertTrue(lines(body, message.t(language), ControlsView.BUTTON_LABEL_W) <= 1, prefix + message);
                 assertTrue(lines(body, Msg.STICK.t(language), ControlsView.STICK_LABEL_W) <= 1, prefix + "stick label");
-                // The Controls table itself is measured in ControlsViewTest (rows, columns, touch line).
-                for (String label : List.of(Msg.LONGER_TRAP_WARNINGS.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.SCREEN_SHAKE.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.INSTANT_TEXT.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.LEFT_HANDED_LABEL.t(language) + ": " + Msg.ON.t(language),
-                    Msg.SOUND_LABEL.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.MUSIC_LABEL.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.LANGUAGE_LABEL.t(language) + ": " + language.nativeName(), Msg.RESTART_LEVEL.t(language), Msg.TALE_SO_FAR.t(language))) {
+                // The pause menu keeps its buttons.
+                for (String label : List.of(Msg.RESTART_LEVEL.t(language), Msg.TALE_SO_FAR.t(language))) {
                     Menu menu = new Menu(null, null, List.of(new MenuItem(label, () -> {})), null);
                     assertTrue(new GlyphLayout(button, label).width <= overlay.buttonsWidth(menu) - 48, prefix + label);
                     assertTrue(overlay.buttonsWidth(menu) <= Overlay.MAX_BUTTONS_W, prefix + label);
                 }
-                // The Accessibility menu has no wider floor than the others (#900): its three toggles, On or Off, fit the width the
-                // longest of them asks for: at most Overlay.ASSIST_MENU_MAX_W (300 px, measured maximum 284 in be, D213), well under the 440 px column it had before.
-                for (Msg label : new Msg[]{Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT})
-                    for (Msg value : new Msg[]{Msg.ON, Msg.OFF}) {
-                        String text = label.t(language) + ": " + value.t(language);
-                        Menu menu = new Menu(null, null, List.of(new MenuItem(text, () -> {})), null);
-                        float width = overlay.buttonsWidth(menu);
-                        assertTrue(new GlyphLayout(button, text).width <= width - 48, prefix + text);
-                        assertTrue(width <= Overlay.ASSIST_MENU_MAX_W, prefix + text + " is " + width + " px");
-                    }
             }
         } finally { Gdx.files = previous; }
     }

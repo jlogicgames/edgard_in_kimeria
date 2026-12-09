@@ -14,6 +14,8 @@ import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.SystemBack;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
@@ -122,6 +124,8 @@ class KimeriaGameBackTest {
         set("healerView", new HealerDialogueView(assets));
         set("controlsView", new ControlsView(assets, overlay));
         set("arms", new KimeriaArms(assets));
+        set("bookPage", new BookPage(assets));
+        set("bookCover", new BookCover(assets));
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class<?>[]{Music.class}, (p, m, args) -> null));
         set("gamepad", new GamepadInput() {
             @Override protected Controller controller() { return null; }

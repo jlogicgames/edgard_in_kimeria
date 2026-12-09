@@ -1,11 +1,9 @@
-"""The web loading screen's arms (#824, D212): the hand-typed 58x92 grid cropped to its outline, its export pixel for pixel, binary
+"""The detailed arms (#824, D212; on the closed book since #921): the hand-typed 58x92 grid cropped to its outline, binary
 alpha, the palette limit, a symmetric silhouette and contour, the band's unbroken highlight under the centre jewel, and the moon's
 light from the upper right on the shield's outer border, down its straight sides and its diagonal sides alike."""
 import sys
 import unittest
 from pathlib import Path
-
-from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import forest_trap_sprites as grids  # noqa: E402
@@ -29,7 +27,6 @@ BAND_INSIDE = range(7, 51)
 LIGHT = 'W'
 GOLDS = 'WYBDO'
 
-RGB = 3  # palette bytes per entry
 ALPHA = 3  # RGBA channel index
 
 
@@ -46,13 +43,8 @@ class LoadingShieldTest(unittest.TestCase):
         used = {char for row in self.rows for char in row}
         self.assertEqual(set(self.colors), used, 'every declared colour is used and nothing else')
 
-    def test_the_shipped_png_is_the_grid_with_binary_alpha(self):
-        shipped = Image.open(shield.TARGET)
-        self.assertEqual('P', shipped.mode)
-        self.assertLessEqual(len(shipped.getpalette()) // RGB, LOADING_SHIELD_PALETTE_SIZE)
-        rgba = shipped.convert('RGBA')
-        self.assertEqual(rgba.tobytes(), shield.master().tobytes())
-        self.assertEqual({0, OPAQUE_ALPHA}, {pixel[ALPHA] for pixel in rgba.getdata()})
+    def test_the_picture_of_the_grid_has_binary_alpha(self):
+        self.assertEqual({0, OPAQUE_ALPHA}, {pixel[ALPHA] for pixel in shield.master().getdata()})
 
     def test_the_silhouette_and_the_contour_are_left_right_symmetric(self):
         width = self.size[0]

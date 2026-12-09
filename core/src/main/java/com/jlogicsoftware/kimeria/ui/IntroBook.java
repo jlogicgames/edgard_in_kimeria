@@ -65,6 +65,11 @@ public final class IntroBook {
      */
     public void draw(Batch batch, float flight) {
         batch.draw(book, 0f, 0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+        drawLeafInFlight(batch, flight);
+    }
+
+    /** The leaf in flight alone, over whatever the pages already carry (the turn of a menu page, #903); nothing outside (0, 1). */
+    public void drawLeafInFlight(Batch batch, float flight) {
         if (flight <= 0f || flight >= 1f) return;
         boolean lifting = flight < EDGE_ON;
         float across = lifting ? 1f - 2f * flight : 2f * flight - 1f; // 1 flat, 0 edge-on

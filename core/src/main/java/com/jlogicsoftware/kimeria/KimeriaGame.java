@@ -6,6 +6,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -20,6 +21,7 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.effects.FlightFx;
 import com.jlogicsoftware.kimeria.effects.RippleEffect;
@@ -31,6 +33,8 @@ import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.IntroInput;
 import com.jlogicsoftware.kimeria.input.SystemBack;
+import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.FpsLabel;
@@ -85,11 +89,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final float LOGICAL_W = 640f, LOGICAL_H = 360f;
     /** Clear space between the menus' key list and the level and room label under it (#902). */
     static final float MENU_HINT_LABEL_GAP = 4f;
-    /** Controls screen (D135): title, then {@link ControlsView} from y 52 to 228, then the two buttons. */
-    private static final float CONTROLS_TITLE_Y = 10f, CONTROLS_BUTTONS_Y = 236f;
-    /** Options (#494): the title's top, and the band between the title and the menu hint that its button list is centred in. */
-    static final float OPTIONS_TITLE_Y = 14f;
-    static final float OPTIONS_BAND_TOP = 46f, OPTIONS_BAND_BOTTOM = 332f;
+    /** The main menu's arms: three times their size, centred under the title. */
+    private static final float MENU_ARMS_X = BookPage.LEFT + BookPage.WIDTH / 2f, MENU_ARMS_TOP = 130f;
+    private static final int MENU_ARMS_SCALE = 3;
+    /** The pause menu's column: its least height, the title's band and drop, the foot under the buttons and where these start. */
+    private static final float PAUSE_MIN_H = 160f, PAUSE_TITLE_BAND = 44f, PAUSE_FOOT = 40f, PAUSE_TITLE_DROP = 30f, PAUSE_BUTTONS_DROP = 40f;
     /**
      * Sprites the batch holds before it flushes: the most libGDX allows (4 vertices each, vertex indices are shorts, so at most 32767 / 4 = 8191).
      * The parallax layers draw about 4 200 tile regions a frame (#236), which a 1000-sprite batch flushed five times.
@@ -102,8 +106,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final float[] WORLD_CLEAR = new float[3];
     static { Level.parseBackground(Level.DEFAULT_BACKGROUND, WORLD_CLEAR); }
     /** Portrait phones: the strip under the picture that holds the touch controls (#226). */
-    private static final float[] STRIP_CLEAR = {0.06f, 0.06f, 0.08f};
-    /** Black tint drawn over the menu backdrop on every menu screen (start, main, submenus). */
+    private static final float[] STRIP_CLEAR = {TouchLayout.STRIP_RED, TouchLayout.STRIP_GREEN, TouchLayout.STRIP_BLUE};
+    /** Black tint drawn over the menu backdrop of the Loading screen. */
     private static final float MENU_TINT_ALPHA = 0.2f;
     private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2");
     /** The level whose exit opens the book's chapter spread about the forest guardian before the next level loads (#776, D192). */
@@ -219,16 +223,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final FpsLabel fpsLabel = new FpsLabel();
     private final RoomLabel roomLabel = new RoomLabel();
     private final Vector2 mouse = new Vector2();
-    /** The About page's text and the language it was joined for ({@link #aboutText}). */
-    private String aboutText;
-    private Language aboutTextLanguage;
-    private static final float WEB_START_TITLE_Y = 90f, WEB_START_BUTTONS_Y = 170f;
     /** The Loading title sits this far above the screen's middle. */
     private static final float LOADING_TITLE_LIFT = 15f;
-    /** A panel screen's body text wraps this much narrower than its panel. */
-    private static final float PANEL_TEXT_ROOM = 30f;
-    /** The gap between a panel screen's body text and its buttons. */
-    private static final float PANEL_BODY_GAP = 20f;
     private final ArtifactInventory artifacts = new ArtifactInventory();
     private final RangedStock rangedStock = new RangedStock();
     /** Coin count when the level began; Restart Level goes back to it. */
@@ -313,6 +309,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private boolean menuMusicPlaying = false;
 
     private ControlsView controlsView;
+    /** The open book of the menus and the closed one of the web start screen (#903, D214). */
+    private BookPage bookPage;
+    private BookCover bookCover;
+    /** The page the turning leaf opened; a leaf stops flying as soon as another screen shows. */
+    private UiState turnedTo;
     private Menu webStartMenu, mainMenu, aboutMenu, optionsMenu, controlsMenu, assistMenu, pauseMenu, confirmNewGameMenu;
 
     /** Offscreen copy of the world, filled only while a post effect (pause glitch, coin ripple) is live. */
@@ -341,6 +342,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         arms = new KimeriaArms(assets);
         overlay = new Overlay(assets, LOGICAL_W, LOGICAL_H, arms);
         controlsView = new ControlsView(assets, overlay);
+        bookPage = new BookPage(assets);
+        if (isWeb()) bookCover = BookCover.orNull(assets);
         healerView = new HealerDialogueView(assets);
         menuBackdrop = new MenuBackdrop();
 
@@ -400,8 +403,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         List<MenuItem> mainItems = new ArrayList<>(List.of(
             new MenuItem(() -> Msg.CONTINUE.t(language), this::continueGame, savedProgress::exists),
             new MenuItem(() -> Msg.NEW_GAME.t(language), this::requestNewGame),
-            new MenuItem(() -> Msg.ABOUT.t(language), () -> uiState = UiState.ABOUT),
-            new MenuItem(() -> Msg.OPTIONS.t(language), () -> uiState = UiState.OPTIONS)
+            new MenuItem(() -> Msg.ABOUT.t(language), () -> openPage(UiState.ABOUT)),
+            new MenuItem(() -> Msg.OPTIONS.t(language), () -> openPage(UiState.OPTIONS))
         ));
         if (!isWeb()) {
             mainItems.add(new MenuItem(() -> Msg.EXIT.t(language), () -> Gdx.app.exit()));
@@ -445,12 +448,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             this::toggleMusic));
         optionItems.add(new MenuItem(() -> Msg.CONTROLS.t(language), () -> {
             controlsMenu.selected = 0;
-            uiState = UiState.CONTROLS;
+            openPage(UiState.CONTROLS);
         }));
-        optionItems.add(new MenuItem(() -> Msg.ASSIST.t(language), () -> uiState = UiState.ASSIST));
+        optionItems.add(new MenuItem(() -> Msg.ASSIST.t(language), () -> openPage(UiState.ASSIST)));
         optionItems.add(new MenuItem(() -> Msg.BACK.t(language), this::backToMainMenu));
-        optionsMenu = new Menu(() -> Msg.OPTIONS.t(language), null, optionItems, this::backToMainMenu,
-            Overlay.BUTTON_W, Overlay.COMPACT_BUTTON_H, Overlay.COMPACT_BUTTON_GAP);
+        optionsMenu = new Menu(() -> Msg.OPTIONS.t(language), null, optionItems, this::backToMainMenu);
 
         // D135: Left-handed lives on the Controls screen, which shows both hands so the switch explains itself.
         controlsMenu = new Menu(() -> Msg.CONTROLS.t(language), null, List.of(
@@ -471,7 +473,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 new ValueLabel(() -> Msg.INSTANT_TEXT.t(language), () -> (instantText ? Msg.ON : Msg.OFF).t(language)),
                 () -> { instantText = !instantText; settings.set(Settings.INSTANT_TEXT, instantText); }),
             new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
-        ), () -> uiState = UiState.OPTIONS); // the standard floor: the buttons grow to the longest label, no more (#900)
+        ), () -> uiState = UiState.OPTIONS);
 
         pauseMenu = new Menu(() -> Msg.PAUSE_MENU.t(language), null, List.of(
             new MenuItem(() -> Msg.RESUME.t(language), this::resumeGame),
@@ -479,6 +481,15 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             new MenuItem(() -> Msg.TALE_SO_FAR.t(language), this::openTale, () -> true, this::unreadPage), // always there: the whole book is in it (D200)
             new MenuItem(() -> Msg.EXIT_TO_MENU.t(language), this::exitToMainMenu)
         ), this::resumeGame);
+    }
+
+    /** Opens a page of the book from another one: a leaf turns over it, unless Instant text asks for no movement (#903). */
+    private void openPage(UiState page) {
+        uiState = page;
+        turnedTo = page;
+        if (bookPage == null) return;
+        if (instantText) bookPage.stopTurn();
+        else bookPage.startTurn();
     }
 
     /**
@@ -654,7 +665,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void requestNewGame() {
         if (savedProgress.exists()) {
             confirmNewGameMenu.selected = 1; // Cancel is the safe default.
-            uiState = UiState.CONFIRM_NEW_GAME;
+            openPage(UiState.CONFIRM_NEW_GAME);
         } else {
             newGame();
         }
@@ -1051,10 +1062,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         touchLayout.setSafeInsets(insetLeft, insetTop, insetRight, insetBottom);
         touchLayout.update(width, height, touchControls != null && touchControls.isAvailable());
         for (Viewport v : new Viewport[]{viewport, uiViewport}) {
-            ((PlayfieldViewport) v).setTopAligned(touchLayout.portrait());
-            ((PlayfieldViewport) v).setMaxScale(touchLayout.pictureScale());
-            ((PlayfieldViewport) v).setSafeInsets(insetLeft, insetTop, insetRight, insetBottom);
-            v.update(width, height, false);
+            ((PlayfieldViewport) v).follow(touchLayout, width, height, insetLeft, insetTop, insetRight, insetBottom);
         }
     }
 
@@ -1120,6 +1128,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         levelVisible = uiState == UiState.PLAYING || (uiState == UiState.PAUSED && !pausedHealer);
         menuBackdropActive = menuBackdropActive(levelVisible);
         menuBackdrop.update(dt);
+        if (uiState != turnedTo) bookPage.stopTurn();
+        bookPage.update(dt);
         updateMenuMusic(dt, musicWanted);
         handleDevHotkeys();
 
@@ -1137,9 +1147,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         camera.position.set(cameraTarget.x + LOGICAL_W / 2f + shakeX, cameraTarget.y + LOGICAL_H / 2f + shakeY, 0);
         camera.update();
 
-        // The menu backdrop is a dark scene so the fog and fireflies stand out; gameplay shows the level's background (D92).
+        // The book lies on black. The Loading screen's backdrop is a dark scene so the fog and fireflies stand out; gameplay shows
+        // the level's background (D92).
         float[] clear;
-        if (storyScreenActive() || uiState == UiState.TALE || uiState == UiState.HEALER || pausedHealer) {
+        if (storyScreenActive() || uiState == UiState.TALE || uiState == UiState.HEALER || pausedHealer || onBook()) {
             clear = BLACK_CLEAR;
         } else if (menuBackdropActive) {
             clear = BACKDROP_CLEAR;
@@ -1185,7 +1196,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             if (uiState == UiState.PLAYING && !roomFade.active() && !deathFade.active() && player != null) hud.renderInteractionHint(batch, player, camera, dt);
             if (uiState == UiState.PLAYING) touchControls.render(batch);
         }
-        if (menuBackdropActive) {
+        if (menuBackdropActive && !onBook()) {
             menuBackdrop.render(batch);
         }
         // Portrait phones: the strip under the picture always carries the large rotate prompt (D140; in play TouchControls.render draws it with the controls).
@@ -1196,6 +1207,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         renderOverlay(batch, uiState == stateAtFrameStart);
         if (!fpsText.isEmpty()) overlay.topRight(fpsText, LOGICAL_W - Hud.FPS_RIGHT_MARGIN, Hud.FPS_TOP_MARGIN);
         overlay.flushText(batch);
+        if (uiState == turnedTo) bookPage.drawTurn(batch); // after the text: the leaf passes over it
         // The healer panel is opaque, so its pause button is drawn on top of it (the world HUD draws its own).
         if (uiState == UiState.HEALER) touchControls.renderPauseButton(batch);
         if (storyScreenActive() || uiState == UiState.TALE) touchControls.renderSkipButton(batch);
@@ -1269,6 +1281,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 }
             }
         }
+    }
+
+    /** Whether the screen is a menu in the book: the closed one on the web start screen, else a page of the open one (#903). */
+    private boolean onBook() {
+        return switch (uiState) {
+            case WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, ABOUT, OPTIONS, CONTROLS, ASSIST -> true;
+            case INTRO, ENDING, LOADING, PLAYING, HEALER, PAUSED, TALE -> false;
+        };
     }
 
     /** The fog and fireflies show behind the menus only: never over a level, a story, a conversation or the reader of the tale. */
@@ -1581,53 +1601,88 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         Runnable onHover = hoverSound, onActivate = clickSound;
 
         float cx = LOGICAL_W / 2f;
-        // Every menu screen shares this full-screen tint over the fog/firefly backdrop -- no solid card.
-        overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, MENU_TINT_ALPHA);
         if (webStart) {
-            overlay.title(Msg.TITLE.t(language), cx, WEB_START_TITLE_Y);
-            overlay.buttons(batch, menu, cx, WEB_START_BUTTONS_Y, mouse, clicked, confirm, back, NO_ACTION, onActivate);
+            if (bookCover != null) bookCover.draw(batch);
+            overlay.pageHeading(Msg.TITLE.t(language), cx - BookCover.TITLE_WIDTH / 2f, BookCover.TITLE_TOP, BookCover.TITLE_WIDTH, BookCover.GILT);
+            overlay.body(Msg.PLAY.t(language), cx, BookCover.PLAY_TOP, BookCover.TITLE_WIDTH);
+            overlay.startOnCover(menu, mouse, clicked, confirm, onActivate);
             return; // no menu hint: it mentions gamepad/Esc controls that do nothing here
         }
-        if (uiState == UiState.MAIN_MENU) {
-            float titleY = 14f, titleBottom = 54f, hintTop = LOGICAL_H - 24f;
-            overlay.title(Msg.TITLE.t(language), cx, titleY);
-
-            // Centre the button list in the space between the title and the hint line.
-            float startY = titleBottom + (hintTop - titleBottom - Overlay.buttonsHeight(menu)) / 2f;
-            overlay.buttons(batch, menu, cx, startY, mouse, clicked, confirm, back, onHover, onActivate);
-        } else if (uiState == UiState.OPTIONS) {
-            // Seven rows (#494) leave no room for the panel layout below: the list takes the whole band between title and hint.
-            overlay.title(menu.titleText(), cx, OPTIONS_TITLE_Y);
-            overlay.buttons(batch, menu, cx, optionsButtonsY(menu), mouse, clicked, confirm, back, onHover, onActivate);
-        } else if (uiState == UiState.CONTROLS) {
-            overlay.title(menu.titleText(), cx, CONTROLS_TITLE_Y);
-            controlsView.draw(batch, ControlsView.modeFor(touchControls.isAvailable(), gamepad.isConnected()), language, leftHanded);
-            overlay.buttons(batch, menu, cx, CONTROLS_BUTTONS_Y, mouse, clicked, confirm, back, onHover, onActivate);
+        boolean paused = uiState == UiState.PAUSED; // read before a row's action can change the screen
+        if (paused) {
+            // The pause menu keeps its buttons over the held level, tinted.
+            overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, MENU_TINT_ALPHA);
+            float panelH = Math.max(PAUSE_MIN_H, PAUSE_TITLE_BAND + Overlay.buttonsHeight(menu) + PAUSE_FOOT);
+            float y = LOGICAL_H / 2f - panelH / 2f + PAUSE_TITLE_DROP;
+            overlay.title(menu.titleText(), cx, y);
+            overlay.buttons(batch, menu, cx, y + PAUSE_BUTTONS_DROP, mouse, clicked, confirm, back, onHover, onActivate);
         } else {
-            float panelW = uiState == UiState.ABOUT ? 610f : 320f;
-            String aboutBody = uiState == UiState.ABOUT ? aboutText() : menu.bodyText();
-            float bodyH = aboutBody != null ? overlay.bodyHeight(aboutBody, panelW - PANEL_TEXT_ROOM) + PANEL_BODY_GAP : 0f;
-            float contentH = (menu.titleText() != null ? 44f : 10f) + bodyH + Overlay.buttonsHeight(menu) + 40f;
-            float panelH = Math.max(160f, contentH);
-            float panelX = cx - panelW / 2f;
-            float panelY = LOGICAL_H / 2f - panelH / 2f;
-
-            float y = panelY + 30f;
-            if (menu.titleText() != null) {
-                overlay.title(menu.titleText(), cx, y);
-                y += 40f;
-            }
-            if (aboutBody != null) {
-                overlay.body(aboutBody, cx, y, panelW - PANEL_TEXT_ROOM);
-                y += bodyH;
-            }
-            overlay.buttons(batch, menu, cx, y, mouse, clicked, confirm, back, onHover, onActivate);
+            drawBookMenu(batch, menu, mouse, clicked, confirm, back, onHover, onActivate);
         }
 
         if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) {
             String keys = Msg.MENU_HINT.t(language);
-            overlay.hint(keys, cx, menuHintBottom(roomLabelShown) - overlay.hintHeight(keys, cx));
+            overlay.hint(keys, cx, menuHintBottom(roomLabelShown) - overlay.hintHeight(keys, cx),
+                paused ? Color.WHITE : Overlay.HINT_GREY);
         }
+    }
+
+    /**
+     * The main menu and its sub-pages in the open book (#903, D214): the page's heading and words on the left leaf, its rows on the
+     * right one; About and Controls use both leaves for words and keep their rows at the foot of the right one. {@code menu} is the
+     * one of {@link #uiState}, which a row's action may change: nothing here reads the state after the rows.
+     */
+    private void drawBookMenu(Batch batch, Menu menu, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
+                              Runnable onHover, Runnable onActivate) {
+        bookPage.draw(batch);
+        int rows = menu.visibleCount();
+        float rowH = BookPage.ROW_H, top;
+        switch (uiState) {
+            case MAIN_MENU -> {
+                overlay.pageHeading(Msg.TITLE.t(language), BookPage.LEFT, BookPage.TITLE_TOP, BookPage.WIDTH, BookPage.INK);
+                arms.draw(batch, KimeriaArms.LIT, MENU_ARMS_X, MENU_ARMS_TOP, MENU_ARMS_SCALE);
+                top = BookPage.rowsTop(rows, rowH);
+            }
+            case ABOUT -> {
+                drawHeading(menu);
+                float y = pageParagraph(Msg.ABOUT_GAME_STORY, BookPage.LEFT, BookPage.ABOUT_TEXT_TOP);
+                pageParagraph(Msg.ABOUT_GAME_PLAY, BookPage.LEFT, y);
+                y = pageParagraph(Msg.ABOUT_GAME_MORE, BookPage.RIGHT, BookPage.ABOUT_RIGHT_TOP);
+                pageParagraph(Msg.ABOUT_RULES, BookPage.RIGHT, y);
+                rowH = BookPage.ROW_FOOT_H;
+                top = BookPage.ABOUT_BACK_TOP;
+            }
+            case CONTROLS -> {
+                controlsView.draw(batch, ControlsView.modeFor(touchControls.isAvailable(), gamepad.isConnected()), language, leftHanded);
+                rowH = BookPage.ROW_FOOT_H;
+                top = ControlsView.ROWS_TOP;
+            }
+            case CONFIRM_NEW_GAME -> {
+                drawHeading(menu);
+                overlay.pageText(menu.bodyText(), BookPage.LEFT, BookPage.CONFIRM_TEXT_TOP, BookPage.WIDTH, Align.center);
+                top = BookPage.rowsTop(rows, rowH);
+            }
+            case OPTIONS -> {
+                drawHeading(menu);
+                rowH = BookPage.ROW_TIGHT_H;
+                top = BookPage.rowsTop(rows, rowH);
+            }
+            default -> {
+                drawHeading(menu);
+                top = BookPage.rowsTop(rows, rowH);
+            }
+        }
+        overlay.pageRows(batch, menu, BookPage.RIGHT, top, rowH, mouse, clicked, confirm, back, onHover, onActivate);
+    }
+
+    private void drawHeading(Menu menu) {
+        overlay.pageHeading(menu.titleText(), BookPage.LEFT, BookPage.HEADING_TOP, BookPage.WIDTH, BookPage.INK);
+    }
+
+    /** One paragraph of a page; returns where the next one starts. */
+    private float pageParagraph(Msg message, float column, float top) {
+        int lines = overlay.pageText(message.t(language), column, top, BookPage.WIDTH, Align.left);
+        return top + lines * FontSizes.TEXT_LINE + BookPage.ABOUT_GAP;
     }
 
     /**
@@ -1644,21 +1699,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * would fill stays empty: no button moves.
      */
     static boolean menuHintShown(boolean touch, boolean padConnected) { return !touch || padConnected; }
-
-    /** Top of the Options list: centred in the band between the title and the menu hint. */
-    static float optionsButtonsY(Menu menu) {
-        return OPTIONS_BAND_TOP + (OPTIONS_BAND_BOTTOM - OPTIONS_BAND_TOP - Overlay.buttonsHeight(menu)) / 2f;
-    }
-
-    /** The About page: the game blurb and its rules in one text (D135, #901); joined when the language changes. */
-    private String aboutText() {
-        if (aboutText == null || aboutTextLanguage != language) {
-            aboutTextLanguage = language;
-            aboutText = Msg.ABOUT_GAME_STORY.t(language) + "\n\n" + Msg.ABOUT_GAME_PLAY.t(language) + "\n\n" + Msg.ABOUT_RULES.t(language)
-                + "\n\n" + Msg.ABOUT_GAME_MORE.t(language);
-        }
-        return aboutText;
-    }
 
     @Override
     public void dispose() {

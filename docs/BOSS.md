@@ -1,5 +1,7 @@
 # Forest boss (#83)
 
+**One phase only (author, 2026-12-09, [D214](DECISIONS.md#d214-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** the beaten boss that rises for a second phase is L'Kardina's, in the Fortress ([#912](https://github.com/jlogicgames/edgard_in_kimeria/issues/912)).
+
 **Status — 2026-10-20:** The current implementation/review stage is complete for the
 test version by author decision. Remaining release acceptance checks are deferred
 until the planned gameplay mechanics have been added and are tracked only in

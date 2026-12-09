@@ -5,6 +5,7 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
@@ -13,6 +14,8 @@ import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
@@ -76,7 +79,7 @@ class KimeriaGameMenuHintTest {
         harness.font = new MetricsFont(FontSizes.BUTTON);
         game = new KimeriaGame(false);
         overlay = new Overlay(harness.assets(), 640, 360, new KimeriaArms(harness.assets())) {
-            @Override public void hint(String text, float centerX, float yFromTop) { hints++; hintRequestedTop = yFromTop; super.hint(text, centerX, yFromTop); }
+            @Override public void hint(String text, float centerX, float yFromTop, Color color) { hints++; hintRequestedTop = yFromTop; super.hint(text, centerX, yFromTop, color); }
             @Override public void topCenter(String text, float centerX, float yFromTop) { label = text; labelTop = yFromTop; super.topCenter(text, centerX, yFromTop); }
             @Override public void buttons(Batch b, Menu menu, float centerX, float startY, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
                                           Runnable onHover, Runnable onActivate) {
@@ -89,6 +92,8 @@ class KimeriaGameMenuHintTest {
         set("healerView", new HealerDialogueView(harness.assets()));
         set("controlsView", new ControlsView(harness.assets(), overlay));
         set("arms", new KimeriaArms(harness.assets()));
+        set("bookPage", new BookPage(harness.assets()));
+        set("bookCover", new BookCover(harness.assets()));
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class<?>[]{Music.class}, (p, m, args) -> null));
         set("playSounds", false);
         set("savedProgress", new SavedProgress(new HeadlessPreferences(new FileHandle(directory.resolve("save.xml").toFile())), KimeriaGame.levelNames().size()));

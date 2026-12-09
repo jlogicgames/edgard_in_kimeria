@@ -174,12 +174,22 @@ in five languages at these sizes (`LocalizationLayoutTest`). The touch buttons c
 portrait rotate hint is the one touch text left, measured in its own strip. A new face goes through the OFL rules in
 THIRD_PARTY_NOTICES.md (the baked files do not carry a Reserved Font Name).
 
-## Web loading screen (D212)
+## Web loading screen (D212, D214)
 
-The web build shows the sky and stars, a hand-typed pixel shield and a progress bar (`ui.LoadingScene`, `ui.LoadingShield`): the art is
-`art/ui/loading/loading-shield.grid` (58x92, typed by hand, cropped to its outline; the bar's ink outline lines up with the shield border's), exported by `tools/loading_shield.py` to `assets/images/ui/loading-shield.png`,
-Nearest at a whole-number scale, web only (the native builds exclude it, `check_sprite_art.py`). Tools never paint art: they copy, resize
-and quantize authored or imagegen art (D21), with no exception; `ART_SCRIPT_EXCEPTIONS` is empty and a procedural art script needs its own decision.
+The web build shows the closed book on black and a pixel progress bar under it (`ui.LoadingScene`, `ui.BookCover`), at the place the
+start screen draws it, so only "Play" replaces the bar; the title is on the cover once the font and the language have arrived. The
+cover is `assets/images/ui/book-cover.png`, placed by `tools/book_cover.py` from hand-typed grids (the leather, `art/ui/book/cover-frame.grid`,
+the arms of `art/ui/loading/loading-shield.grid` at 2x); with the picture missing the bar still shows and the game starts. Tools never paint
+art: they copy, resize and quantize authored or imagegen art (D21), with no exception; `ART_SCRIPT_EXCEPTIONS` is empty and a procedural art
+script needs its own decision.
+
+## The book tells the tale (D214)
+
+Whatever tells the story is told by the open book, in the middle of a level too: the menus, every healer scene, the opening, the
+chapters, the ending. While the player controls the hero there is no book on the screen: rooms, HUD, hints, the usual death and the
+pause menu are not the book. The portraits stay in their frames as its illustrations. A new story screen goes on the book. Card:
+`docs/ART_DIRECTION.md`, "The book tells the tale"; built by [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) and [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904). A menu page is drawn through `Overlay.pageRows`/`pageText` at the geometry of `ui.BookPage`
+(one shield and an ink underline on the chosen row, no button box); the pause menu keeps `Overlay.drawButtons`.
 
 ## Side rooms are caves (D209)
 

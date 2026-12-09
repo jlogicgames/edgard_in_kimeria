@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /** D135 (#532): the Controls screen lists the real bindings, fits in every language and mode, and draws without allocating. */
 class ControlsViewTest {
     private static final double DRAW_CEILING_BYTES_PER_FRAME = 0.5;
+    private static final int FRAME_PIECES = 9;
+    /** The frame's lowest ruled row lies this far above its bottom edge. */
+    private static final float FRAME_RULE_DEPTH = 2f;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private Assets assets;
     private Overlay overlay;
@@ -83,26 +86,65 @@ class ControlsViewTest {
         assertEquals("Start", rows[7][1]);
     }
 
-    /** D185: the 12 px body of the one face fits in every mode and language. */
-    @Test void everyModeFitsBetweenTheTitleAndTheButtonsInEveryLanguage() {
+    /**
+     * D185, #903: in every mode and language the right hand's side stays inside its leaf and the left hand's ends above the two
+     * rows of the menu under it.
+     */
+    @Test void everyModeFitsItsLeafAboveTheRowsInEveryLanguage() {
         for (Language language : Language.values())
             for (ControlsView.Mode mode : ControlsView.Mode.values()) {
-                float bottom = view.tableBottom(mode, language);
-                if (mode == ControlsView.Mode.TOUCH) bottom = ControlsView.TOP + ControlsView.HEADER_H + ControlsView.PHONE_H + 8f
-                    + overlay.bodyLines(Msg.STICK_HINT.t(language), ControlsView.HINT_W) * ControlsView.LINE_H;
-                assertTrue(bottom <= ControlsView.MAX_BOTTOM, language.code() + " " + mode + " ends at " + bottom);
+                String where = language.code() + " " + mode;
+                float right = view.bottom(mode, language, 0), left = view.bottom(mode, language, 1);
+                assertTrue(right <= BookPage.BOTTOM, where + ": the right hand ends at " + right);
+                assertTrue(left <= ControlsView.ROWS_TOP, where + ": the left hand ends at " + left);
             }
+        assertTrue(ControlsView.ROWS_TOP + 2 * BookPage.ROW_FOOT_H <= BookPage.BOTTOM, "both rows are on the page");
+    }
+
+    /**
+     * The ink frame is what says which hand is on: it boxes that hand's side of the page, on its leaf, and moves with the switch.
+     * It stays inside the leaf, above the arms of the rows under the left hand, and above the stick's hint in touch mode.
+     */
+    @Test void theInkFrameBoxesTheActiveHandClearOfEverythingElse() {
+        float armsTop = Overlay.selectionArmsTop(ControlsView.ROWS_TOP, BookPage.ROW_FOOT_H);
+        for (Language language : Language.values())
+            for (ControlsView.Mode mode : ControlsView.Mode.values()) {
+                String where = language.code() + " " + mode;
+                assertTrue(view.frameBottom(mode, language, 0) <= BookPage.BOTTOM, where);
+                float left = view.frameBottom(mode, language, 1);
+                // The frame's lowest two rows are only its corners, which stand left and right of the arms' column.
+                assertTrue(left - FRAME_RULE_DEPTH <= armsTop, where + ": the left hand's frame ends at " + left + ", the arms start at " + armsTop);
+                if (mode == ControlsView.Mode.TOUCH)
+                    assertTrue(view.frameBottom(mode, language, 0) < view.bottom(mode, language, 0)
+                        - overlay.bodyLines(Msg.STICK_HINT.t(language), BookPage.WIDTH) * FontSizes.TEXT_LINE, where + ": the hint is under the frame");
+            }
+        for (float column : new float[]{BookPage.LEFT, BookPage.RIGHT}) {
+            float x = column - ControlsView.FRAME_SIDE, width = BookPage.WIDTH + 2 * ControlsView.FRAME_SIDE;
+            assertTrue(x >= BookPage.leafLeft(column) && x + width <= BookPage.leafLeft(column) + IntroBook.LEAF_WIDTH, "inside its leaf");
+        }
+        for (boolean leftHanded : new boolean[]{false, true}) {
+            NoopBatch batch = new NoopBatch();
+            batch.record(FRAME_PIECES);
+            overlay.beginFrame();
+            view.draw(batch, ControlsView.Mode.KEYBOARD, Language.ENGLISH, leftHanded);
+            assertEquals(FRAME_PIECES, batch.drawnCount(), "the nine pieces of one frame");
+            assertEquals((leftHanded ? BookPage.RIGHT : BookPage.LEFT) - ControlsView.FRAME_SIDE, batch.drawnX(0), "left handed " + leftHanded);
+            assertEquals(ControlsView.FRAME_TOP, batch.drawnY(0));
+        }
     }
 
     @Test void everyCellFitsItsColumnOnOneOrTwoLines() {
-        float cell = view.cellWidth();
         for (Language language : Language.values())
-            for (ControlsView.Mode mode : new ControlsView.Mode[]{ControlsView.Mode.KEYBOARD, ControlsView.Mode.GAMEPAD})
+            for (ControlsView.Mode mode : new ControlsView.Mode[]{ControlsView.Mode.KEYBOARD, ControlsView.Mode.GAMEPAD}) {
+                boolean pad = mode == ControlsView.Mode.GAMEPAD;
+                float label = pad ? ControlsView.PAD_LABEL_W : ControlsView.KEY_LABEL_W;
+                float cell = BookPage.WIDTH - (pad ? ControlsView.PAD_VALUE_X : ControlsView.KEY_VALUE_X);
                 for (String[] row : ControlsView.rows(mode, language)) {
-                    assertTrue(overlay.bodyLines(row[0], view.labelWidth()) <= ControlsView.MAX_CELL_LINES, language.code() + " " + row[0]);
+                    assertTrue(overlay.bodyLines(row[0], label) <= ControlsView.MAX_CELL_LINES, language.code() + " " + row[0]);
                     assertTrue(overlay.bodyLines(row[1], cell) <= ControlsView.MAX_CELL_LINES, language.code() + " " + row[1]);
                     assertTrue(overlay.bodyLines(row[2], cell) <= ControlsView.MAX_CELL_LINES, language.code() + " " + row[2]);
                 }
+            }
     }
 
     @Test void drawingEveryModeAndHandAllocatesNothingPerFrame() {
