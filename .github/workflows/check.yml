@@ -61,4 +61,6 @@ jobs:
           python-version: "3.12"
       # Pillow and numpy are what the sprite, contrast and parallax tool tests import.
       - run: python -m pip install "Pillow==12.3.0" "numpy==2.5.1"
+      # The GLSL compiler of test_shaders.py.
+      - run: sudo apt-get update -q && sudo apt-get install -y -q glslang-tools
       - run: python -m unittest discover -s tools -p 'test_*.py'

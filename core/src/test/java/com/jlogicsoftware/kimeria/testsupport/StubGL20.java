@@ -11,10 +11,25 @@ import java.util.List;
 /**
  * A GL that does nothing and allocates nothing per call, so shader programs, frame buffers and a real {@code SpriteBatch} run headless
  * and a frame through them can be measured (the proxy stubs of the other tests allocate on every call). Shaders "compile" without
- * being read: this proves no GLSL, only the Java around it. {@link #uniforms} lists every uniform name a program asked for.
+ * being read: this proves no GLSL, only the Java around it. {@link #draws} counts the draw calls made with one shader, and
+ * {@link #reject} makes a shader fail to compile, as on a driver that cannot take it. {@link #uniforms} lists every uniform name a program asked for.
  */
 public final class StubGL20 implements GL20 {
     public final List<String> uniforms = new ArrayList<>();
+    /** A fragment shader whose source contains this text does not compile; null accepts every shader. */
+    public String reject;
+    private static final int MAX_IDS = 256; // shaders and programs of one test; plain arrays, so that a draw call allocates nothing
+    private final String[] shaderSource = new String[MAX_IDS], programSource = new String[MAX_IDS];
+    private final int[] programDraws = new int[MAX_IDS];
+    private int ids, program;
+
+    /** Draw calls so far with the program whose sources contain {@code marker}. */
+    public int draws(String marker) {
+        int total = 0;
+        for (int id = 0; id < MAX_IDS; id++) if (programSource[id] != null && programSource[id].contains(marker)) total += programDraws[id];
+        return total;
+    }
+
 
     @Override public void glActiveTexture(int a0) { }
     @Override public void glBindTexture(int a0, int a1) { }
@@ -36,7 +51,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glDepthRangef(float a0, float a1) { }
     @Override public void glDisable(int a0) { }
     @Override public void glDrawArrays(int a0, int a1, int a2) { }
-    @Override public void glDrawElements(int a0, int a1, int a2, Buffer a3) { }
+    @Override public void glDrawElements(int a0, int a1, int a2, Buffer a3) { programDraws[program]++; }
     @Override public void glEnable(int a0) { }
     @Override public void glFinish() { }
     @Override public void glFlush() { }
@@ -61,7 +76,9 @@ public final class StubGL20 implements GL20 {
     @Override public void glTexParameterf(int a0, int a1, float a2) { }
     @Override public void glTexSubImage2D(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, Buffer a8) { }
     @Override public void glViewport(int a0, int a1, int a2, int a3) { }
-    @Override public void glAttachShader(int a0, int a1) { }
+    @Override public void glAttachShader(int a0, int a1) {
+        programSource[a0] = (programSource[a0] == null ? "" : programSource[a0]) + shaderSource[a1];
+    }
     @Override public void glBindAttribLocation(int a0, int a1, String a2) { }
     @Override public void glBindBuffer(int a0, int a1) { }
     @Override public void glBindFramebuffer(int a0, int a1) { }
@@ -77,10 +94,10 @@ public final class StubGL20 implements GL20 {
     }
     @Override public void glCompileShader(int a0) { }
     @Override public int glCreateProgram() {
-        return 1;
+        return ++ids;
     }
     @Override public int glCreateShader(int a0) {
-        return 1;
+        return ++ids;
     }
     @Override public void glDeleteBuffer(int a0) { }
     @Override public void glDeleteBuffers(int a0, IntBuffer a1) { }
@@ -92,7 +109,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glDeleteShader(int a0) { }
     @Override public void glDetachShader(int a0, int a1) { }
     @Override public void glDisableVertexAttribArray(int a0) { }
-    @Override public void glDrawElements(int a0, int a1, int a2, int a3) { }
+    @Override public void glDrawElements(int a0, int a1, int a2, int a3) { programDraws[program]++; }
     @Override public void glEnableVertexAttribArray(int a0) { }
     @Override public void glFramebufferRenderbuffer(int a0, int a1, int a2, int a3) { }
     @Override public void glFramebufferTexture2D(int a0, int a1, int a2, int a3, int a4) { }
@@ -123,7 +140,7 @@ public final class StubGL20 implements GL20 {
     @Override public String glGetProgramInfoLog(int a0) { return ""; }
     @Override public void glGetRenderbufferParameteriv(int a0, int a1, IntBuffer a2) { }
     @Override public void glGetShaderiv(int a0, int a1, IntBuffer a2) {
-        a2.put(0, 1);
+        a2.put(0, reject != null && shaderSource[a0] != null && shaderSource[a0].contains(reject) ? 0 : 1);
     }
     @Override public String glGetShaderInfoLog(int a0) { return ""; }
     @Override public void glGetShaderPrecisionFormat(int a0, int a1, IntBuffer a2, IntBuffer a3) { }
@@ -150,7 +167,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glRenderbufferStorage(int a0, int a1, int a2, int a3) { }
     @Override public void glSampleCoverage(float a0, boolean a1) { }
     @Override public void glShaderBinary(int a0, IntBuffer a1, int a2, Buffer a3, int a4) { }
-    @Override public void glShaderSource(int a0, String a1) { }
+    @Override public void glShaderSource(int a0, String a1) { shaderSource[a0] = a1; }
     @Override public void glStencilFuncSeparate(int a0, int a1, int a2, int a3) { }
     @Override public void glStencilMaskSeparate(int a0, int a1) { }
     @Override public void glStencilOpSeparate(int a0, int a1, int a2, int a3) { }
@@ -187,7 +204,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glUniformMatrix3fv(int a0, int a1, boolean a2, float[] a3, int a4) { }
     @Override public void glUniformMatrix4fv(int a0, int a1, boolean a2, FloatBuffer a3) { }
     @Override public void glUniformMatrix4fv(int a0, int a1, boolean a2, float[] a3, int a4) { }
-    @Override public void glUseProgram(int a0) { }
+    @Override public void glUseProgram(int a0) { program = a0; }
     @Override public void glValidateProgram(int a0) { }
     @Override public void glVertexAttrib1f(int a0, float a1) { }
     @Override public void glVertexAttrib1fv(int a0, FloatBuffer a1) { }

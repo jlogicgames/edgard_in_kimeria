@@ -1476,21 +1476,24 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         sceneBuffer.end(); // resets the GL viewport to the whole window
         uiViewport.apply();
 
-        ShaderProgram shader = Shaders.load("screen_effects.frag");
+        // A driver that rejects the shader gets the plain picture: pausing or taking a coin must not end the game.
+        ShaderProgram shader = Shaders.tryLoad("screen_effects.frag");
         batch.setProjectionMatrix(screenCamera.combined);
         batch.disableBlending(); // straight copy: the buffer's alpha is not meaningful
         batch.begin();
-        batch.setShader(shader);
-        // The shader is shared by both effects, so every uniform is set on every frame.
-        shader.setUniformf("uTime", glitchTime);
-        shader.setUniformf("uIntensity", glitched ? 1f : 0f);
-        if (ripple != null) {
-            ripple.apply(shader, cameraTarget.x, cameraTarget.y, LOGICAL_W, LOGICAL_H);
-        } else {
-            RippleEffect.disable(shader);
+        if (shader != null) {
+            batch.setShader(shader);
+            // The shader is shared by both effects, so every uniform is set on every frame.
+            shader.setUniformf("uTime", glitchTime);
+            shader.setUniformf("uIntensity", glitched ? 1f : 0f);
+            if (ripple != null) {
+                ripple.apply(shader, cameraTarget.x, cameraTarget.y, LOGICAL_W, LOGICAL_H);
+            } else {
+                RippleEffect.disable(shader);
+            }
+            // Every frame, off or on. A paused conversation already took its text treatment, so the scene pass adds no video mode to it.
+            VideoFilter.applyScene(shader, sceneBuffer.getWidth(), sceneBuffer.getHeight(), !pausedHealer);
         }
-        // Every frame, off or on. A paused conversation already took its text treatment, so the scene pass adds no video mode to it.
-        VideoFilter.applyScene(shader, sceneBuffer.getWidth(), sceneBuffer.getHeight(), !pausedHealer);
         // The buffer is filled by the same Y-down camera as the screen, so its
         // (bottom-up) texture already lands the right way up here -- no flip.
         batch.draw(sceneBuffer.getColorBufferTexture(), 0, 0, LOGICAL_W, LOGICAL_H);

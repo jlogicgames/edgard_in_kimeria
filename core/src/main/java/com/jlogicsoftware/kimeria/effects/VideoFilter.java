@@ -37,6 +37,9 @@ public final class VideoFilter {
     private static final float LIFT_4 = 0.6f, LIFT_16 = 0.8f, DITHER_4 = 0.5f, DITHER_16 = 0.15f, BLEED_PX = 0.5f, VIGNETTE = 0.35f;
     private static final float MASK_MIN_SCALE = 3f; // a triad needs three screen pixels per logical pixel
 
+    private static final int MIN_SCAN_ROWS = 2; // a light row and a dark one
+    private static final float ROW_CENTRE = 0.5f;
+
     private static VideoPalette palette = VideoPalette.OFF;
     private static boolean crt;
     private static VideoText text = VideoText.OFF;
@@ -66,6 +69,22 @@ public final class VideoFilter {
 
     private static float dither() { return palette == VideoPalette.COLOURS_16 ? DITHER_16 : DITHER_4; }
 
+    /**
+     * Pixel rows per scanline at {@code scale} backbuffer pixels per logical pixel: one logical row in whole pixels, so every line is
+     * alike at any scale, and never under two, which could not show a line.
+     */
+    static int scanRows(float scale) { return Math.max(MIN_SCAN_ROWS, Math.round(scale)); }
+
+    /** Where in a pixel row the scanline profile is read: the centre, except that two rows read there would be equally bright. */
+    static float scanShift(int rows) { return rows == MIN_SCAN_ROWS ? 0f : ROW_CENTRE; }
+
+    private static void scanlines(ShaderProgram shader, float scale) {
+        int rows = scanRows(scale);
+        shader.setUniformf("uScan", SCAN_DEPTH);
+        shader.setUniformf("uScanRows", rows);
+        shader.setUniformf("uScanShift", scanShift(rows));
+    }
+
     /** The palette's colours, or nothing to upload while it is off ({@code uCga} 0 keeps the shader from reading them). */
     private static void colours(ShaderProgram shader, boolean modes) {
         boolean on = modes && palette != VideoPalette.OFF;
@@ -87,7 +106,7 @@ public final class VideoFilter {
         colours(shader, modes);
         shader.setUniformf("uLift", lift());
         shader.setUniformf("uDither", dither());
-        shader.setUniformf("uScan", SCAN_DEPTH);
+        scanlines(shader, bufferW / LOGICAL_W);
         shader.setUniformf("uMask", bufferW / LOGICAL_W >= MASK_MIN_SCALE ? MASK_STRENGTH : 0f);
         shader.setUniformf("uBleed", BLEED_PX);
         shader.setUniformf("uVig", VIGNETTE);
@@ -101,7 +120,7 @@ public final class VideoFilter {
         shader.setUniformf("uCrt", crt ? 1f : 0f);
         colours(shader, true);
         shader.setUniformf("uLift", lift());
-        shader.setUniformf("uScan", SCAN_DEPTH);
+        scanlines(shader, scale);
         shader.setUniformf("uVig", VIGNETTE);
         shader.setUniformi("uTextLevel", text.ordinal());
     }

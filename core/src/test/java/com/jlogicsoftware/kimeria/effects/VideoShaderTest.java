@@ -80,4 +80,23 @@ class VideoShaderTest {
         VideoFilter.applyUi(shader, 0f, 0f, 3f);
         assertEquals(declared("ui_filter.frag", null), new TreeSet<>(gl.uniforms));
     }
+
+    /** The scanline brightness of a pixel row, as {@code scanline()} in the shaders computes it, for a full depth. */
+    private static double profile(int row, int rows) { return Math.sin(Math.PI * (row + VideoFilter.scanShift(rows)) / rows); }
+
+    /** Every scale shows lines: 1280x720 (2) came out evenly dimmed, and a fractional scale beat against the pixels. */
+    @Test void scanlinesShowAtEveryScale() {
+        float[] scales = {0.6f, 1f, 1.5f, 1.83f, 2f, 2.17f, 2.5f, 3f, 4f, 6f};
+        int[] expected = {2, 2, 2, 2, 2, 2, 3, 3, 4, 6};
+        for (int i = 0; i < scales.length; i++) {
+            int rows = VideoFilter.scanRows(scales[i]);
+            assertEquals(expected[i], rows, "rows at scale " + scales[i]);
+            double dark = 1, light = 0;
+            for (int row = 0; row < rows; row++) {
+                dark = Math.min(dark, profile(row, rows));
+                light = Math.max(light, profile(row, rows));
+            }
+            assertTrue(light - dark >= 0.5, "lines at scale " + scales[i] + ": " + dark + " to " + light);
+        }
+    }
 }
