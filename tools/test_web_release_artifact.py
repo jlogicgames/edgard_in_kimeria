@@ -14,6 +14,10 @@ MOBILE_HEAD = (
     '<meta name="apple-mobile-web-app-status-bar-style" content="black">'
     '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">'
     '<style>body { height: 100dvh; }</style>'
+    '<title>Edgard in Kimeria</title><meta name="description" content="d">'
+    '<meta property="og:title" content="t"><meta property="og:description" content="d">'
+    '<meta property="og:image" content="https://example.test/og-image.png">'
+    '<meta name="twitter:card" content="summary_large_image">'
 )
 
 
@@ -76,7 +80,8 @@ class WebReleaseArtifactTest(unittest.TestCase):
         (self.root / "index.html").write_text(
             '<link rel="icon" href="favicon.ico"><script src="app.js"></script>', encoding="utf-8")
         errors = validate_release_artifact(self.root)
-        for needle in ("apple-mobile-web-app-capable", 'rel="manifest"', "apple-touch-icon", "user-scalable=no", "100dvh"):
+        for needle in ("apple-mobile-web-app-capable", 'rel="manifest"', "apple-touch-icon", "user-scalable=no", "100dvh",
+                       "<title>Edgard in Kimeria</title>", "og:title", "og:description", "og:image", "summary_large_image"):
             self.assertTrue(any(needle in error for error in errors), needle)
 
     def test_rejects_missing_manifest_asset_and_relative_icon(self) -> None:

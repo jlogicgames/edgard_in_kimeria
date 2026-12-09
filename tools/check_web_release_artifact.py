@@ -18,6 +18,7 @@ REQUIRED_RUNTIME_FILES = (
     "manifest.webmanifest",
     "apple-touch-icon.png",
     "icon-512.png",
+    "og-image.png",
     "scripts/gdx.wasm.js",
     "scripts/howler.js",
     "assets/audio/main_menu.mp3",
@@ -87,6 +88,12 @@ def validate_release_artifact(root: Path) -> list[str]:
             ('rel="apple-touch-icon" href="apple-touch-icon.png"', "home-screen icon"),
             ("user-scalable=no", "no pinch-zoom"),
             ("height: 100dvh", "visible-viewport height (100vh hides half the game under iOS toolbars)"),
+            ("<title>Edgard in Kimeria</title>", "a readable page title (the link preview and the tab show it)"),
+            ('name="description"', "a page description"),
+            ('property="og:title"', "a link-preview title"),
+            ('property="og:description"', "a link-preview description"),
+            ('property="og:image" content="https://', "a link-preview image at an absolute URL (LinkedIn ignores a relative one)"),
+            ('name="twitter:card" content="summary_large_image"', "a large link-preview card"),
         ):
             if needle not in html:
                 errors.append(f"index.html must declare {why}: {needle}")
