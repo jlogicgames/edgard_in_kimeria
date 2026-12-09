@@ -56,7 +56,7 @@ The feedback arrived in Ukrainian; it is translated here (AGENTS.md: docs are En
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| A1 | Video settings with the modes "CGA colors" and "CRT monitor". | No video filter exists; the contrast tiers (D76, D120), trap visibility (D71) and text sizes (D185) are measured on the default picture. | Decided (author, 2026-12-09): full-screen shader filters, off by default. On CGA the project's contrast and readability checks do not apply (the look is strange by design); they keep measuring the default picture. Only part of the filters apply to text, chosen on frames. | [#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905) |
+| A1 | Video settings with the modes "CGA colors" and "CRT monitor". | No video filter exists; the contrast tiers (D76, D120), trap visibility (D71) and text sizes (D185) are measured on the default picture. | Decided (author, 2026-12-09): full-screen shader filters, off by default. On CGA the project's contrast and readability checks do not apply (the look is strange by design); they keep measuring the default picture. Only part of the filters apply to text, chosen on frames. **Done** 2026-12-09 ([PR 922](https://github.com/jlogicgames/edgard_in_kimeria/pull/922), D214): Options > Video holds the CGA colors, CRT monitor and Text filter, all off by default; the running-game check on desktop and on a phone is open. | [#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905) |
 
 ## Patterns
 

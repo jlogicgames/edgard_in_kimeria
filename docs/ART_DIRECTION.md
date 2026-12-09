@@ -2105,7 +2105,7 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 
 ## The torn leaf (D200, #821)
 
-**Look and layout decided by the author, 2026-12-05** (torn-out leaf with a scroll silhouette). The book always shows both leaves of six spreads, the last one the forest chapter (told or torn out like an unfound page; [D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199)); a leaf that is not held is drawn as the leaf of a book from which a page was torn out. It carries no text and no words.
+**Look and layout decided by the author, 2026-12-05** (torn-out leaf with a scroll silhouette). The book always shows both leaves of six spreads, the last one the forest chapter (told or torn out like an unfound page; [D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199)); a leaf that is not held is drawn as the leaf of a book from which a page was torn out. It carries no text and no words, except its page number ([D215](DECISIONS.md#d215-every-leaf-of-the-book-carries-its-page-number-920-2026-12-09-amends-d200)).
 
 | Part | Drawn how | Notes |
 |---|---|---|
@@ -2119,6 +2119,27 @@ storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, 
 - **The bookmark:** the silver cord of the book (`ribbon`) lies over the bottom of the left leaf; a torn left leaf is drawn over it, so the game draws the cord's three columns again on top (`IntroBook.drawTorn`), cut from the book image, and the cord stays whole.
 - **Contract:** opaque, indexed, 20 palette entries of at most 256 (`validateSpriteArt`, `INTRO_BOOK_IMAGES`), nearest filter, exact export; `tools/test_intro_book_sprites.py` pins it to the composed grids, the ghost to the page sprite's shape (scale at least 3, under 5 % of its cells differ) and to the sprite's colour roles (dimmed, warm, lilac, never blue), and the ghost to the same way round on both leaves. The script places, tiles and mirrors authored art; it draws nothing and scales nothing.
 - **Checked:** zoomed on every join (board to the stub, the stub to the gutter dips, the dips to the cover, the ghost on the board) and on the real open book with one torn leaf beside a held one, with two torn leaves and with every page held (`docs/references/intro-torn-leaf.png`, the 2x preview of the book with both leaves torn, as the game draws it; `python3 tools/intro_book_sprites.py` writes it). The author judges the look in the running game (the open box of [#821](https://github.com/jlogicgames/edgard_in_kimeria/issues/821)).
+
+## Page numbers (#920)
+
+**Approved by the author, 2026-12-09; not built yet ([#920](https://github.com/jlogicgames/edgard_in_kimeria/issues/920)).** Every leaf of the book carries its page number, held or torn, so the reader sees where they are and which pages are missing. It amends D200, where a torn leaf carried no text: it now carries its number and nothing else. The decision and its reasons: [D215](DECISIONS.md#d215-every-leaf-of-the-book-carries-its-page-number-920-2026-12-09-amends-d200).
+
+| Part | Decided | Notes |
+|---|---|---|
+| Form | **`n / 12`**: the number, a slash and the page count, from the first spread | see the notes below |
+| Numbering | 1 to 12 in the book order of `ui.TaleSpreads`: the opening 1 to 4, lore pages 5 to 10, the forest chapter 11 and 12; odd on the left | a page keeps its number whatever order it was found in, and later chapters (#805) are appended. The last number is the page count |
+| Place | bottom outer corner of the leaf, digit rows y 297 to 306: left edge x 40 on a left leaf, right edge x 600 (the first free column) on a right leaf | the same spot held or torn. 4 px from the stacked page edges at the side and below |
+| Size | `KimeriaChip` 12 (D185), digits and the slash: capital 10 px, stroke 2 px; "12" is 13 px wide, "12 / 12" 38 px | 6 CSS px capital and 1.2 CSS px stroke at picture scale 0.6, the D185 floor; 24 would compete with the story |
+| Colour, held leaf | the story ink `2a1a10` | 6.89:1 on the parchment `b8a47c`, 5.98:1 and 7.81:1 on its fibres |
+| Colour, torn leaf | `a69168`, the leaf's own shade of parchment, directly on the dark board | 6.01:1 on the board `1d120c`, 5.46:1 on its grain `2b1a11`. No scrap and no new art: the number reads like a library's inventory mark |
+
+- **Form notes:** same corners, ink and size as the table says; 3 px clear on each side of the slash (placed as three pieces: the font's own space gives 5 px, which splits the pair apart, and with no space the slash crowds the digits). Digits and a slash only, so no catalogue string. When a chapter is appended (#805) the count grows on every leaf; no page changes its number.
+- **Rejected:** the plain number `n` (the count would show only on the last spread: the opening shows 1 to 4 and a reader sees 11 and 12 only at the end), a paper scrap under a torn leaf's number, and numbering 2 to 13 (even numbers on the left, as in a printed book).
+- **Clearances:** 4 px from the stacked page edges; the bookmark cord (x 62 to 64 from y 312) is 5 px below; the closest the shipped text of any language comes is 27 clear px above (lore page 1 in uk, de and be); the fleuron, the torn stub, the ghost, the page-turn cue, the arrows and the skip hint are farther.
+- **Honest limit:** the number reaches under the text column (x 40 to 76 for "11 / 12", 562 to 599 for "12 / 12"), so only height keeps them apart. A leaf's text must then end by y 290 instead of 304 (a ninth line would cross the number), pinned by a test; the shipped leaves end at y 270 or above.
+- **Where it shows:** the same number for the same leaf in the opening, in the forest chapter at its seam (11 and 12, not 1 and 2) and in the reader (`ui.TaleReader`).
+- **Opening and chapter spread:** a number is printed on the page, not told: both numbers of the open spread are there while the left leaf's text fades in and before the right leaf is read. On a turn they fade out with the text, no number is drawn while the leaf flies, and the next pair appears when it lands, so a number never floats over the turning leaf. The story's black fade covers them as it covers the text.
+- **Reader:** both numbers are whole at once when a spread appears; only the story text fades in. Instant text changes nothing about them.
 
 ## Lore page (D199, #777)
 
