@@ -179,7 +179,7 @@ THIRD_PARTY_NOTICES.md (the baked files do not carry a Reserved Font Name).
 CGA palettes and a CRT look are optional, chosen under Options, Video, and **off by default** (`effects.VideoFilter`,
 `Settings.VIDEO_*`). With every mode off the picture is drawn as without them. The contrast, readability, parallax and text-size
 gates measure that default picture only: do not tune art for a mode and never turn one on by default (`VideoModeTest`). A new
-shader or pass is checked with the modes off and on. Debug keys F8 to F10 step them and save nothing. Card:
+shader or pass is checked with the modes off and on (`VideoRenderTest`; `tools/test_shaders.py` compiles the GLSL in CI). Debug keys F8 to F10 step them and save nothing. Card:
 `docs/ART_DIRECTION.md`, "Video modes".
 
 ## Web loading screen (D212)

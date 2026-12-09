@@ -270,8 +270,8 @@ here with its issue; when an issue closes, the same change removes the line here
 
 - **A pickup has no screen ripple (#402).** The Flame and Bevy versions distort the scene around a picked-up coin; here a pickup
   plays a spark burst and a faint ring (`effects.PickupSparksFx`, see Particles below) instead, because the lens hid the sparks.
-  `RippleEffect` and its `screen_effects.frag` pass are kept and used only by the F3 debug hotkey (reserved for the tablet-fragment pickup, [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136): the ripple wave alone, without sparks or a ring): the offscreen buffer is rendered
-  only while an F3 ripple or the pause glitch is live, and a second F3 ripple takes over from the first. The wave phase travels with
+  `RippleEffect` and its `screen_effects.frag` pass are kept for the room-change ripple ([#553](https://github.com/jlogicgames/edgard_in_kimeria/issues/553)) and the F3 debug hotkey (reserved for the tablet-fragment pickup, [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136): the ripple wave alone, without sparks or a ring): the offscreen buffer is rendered
+  only while a ripple or the pause glitch is live or a video mode is on (D214), and a second F3 ripple takes over from the first. The wave phase travels with
   time, as in Rust; Flame freezes it.
 - **`Torch`'s particle system is an allocation-free reimplementation** on the shared
   `effects.KimeriaParticleSystem` (fixed struct-of-arrays, 96 slots per torch, a full pool drops the
@@ -283,8 +283,8 @@ here with its issue; when an issue closes, the same change removes the line here
 - **The chromatic-aberration glitch is a pause effect, not an ambient one.** It's off by
   default in the Rust version and dead code in the Flame version; here it's shown only
   while paused, on the frozen gameplay or healer-dialogue screen (`screen_effects.frag`, drawn from an offscreen
-  `FrameBuffer` that is only rendered while paused or while a ripple is live, so normal play
-  is unchanged). The HUD and pause menu draw afterwards, unaffected.
+  `FrameBuffer` that is only rendered while paused, while a ripple is live or while a video mode of D214 is on, so normal
+  play is unchanged). The HUD and pause menu draw afterwards, unaffected.
 - **Mobile browsers** (**Implemented and supported: D61 cancelled only the native mobile version (its Android part is amended by [D178](DECISIONS.md#d178-android-a-registered-signed-apk-from-github-releases-outside-google-play-623-2026-12-01-amends-d61), see [Android app](#android-app)), and a problem found on the browser version on a touch screen is real work ([D137](DECISIONS.md#d137-text-has-a-minimum-size-on-the-screen-and-the-d61-scope-is-clarified-491-2026-11-24)).** Author iPhone play-through, 2026-11-05; fixes in D53 to D57, [#226](https://github.com/jlogicgames/edgard_in_kimeria/issues/226), closed 2026-11-07; the author confirmed portrait and landscape layout, sharpness, the light touch controls, the wake lock and the pause button on a real iPhone in Safari. The standing Android Chrome, tablet and mid-range-phone frame-rate check campaign is **Cancelled (D61): will not be implemented** (was tracked in [#277](https://github.com/jlogicgames/edgard_in_kimeria/issues/277)); a check an issue asks for is not part of it. The Android Chrome text, pictogram and tutorial boxes of [#491](https://github.com/jlogicgames/edgard_in_kimeria/issues/491), [#492](https://github.com/jlogicgames/edgard_in_kimeria/issues/492) and [#496](https://github.com/jlogicgames/edgard_in_kimeria/issues/496) were ticked by the author on 2026-11-25 without a recorded real-phone capture; the evidence recorded is an Android emulator run (Pixel 9 AVD, Chrome 133, portrait and landscape, 2026-11-25), and the notes are in D137, D138 and D139):
   in portrait the picture is pinned to the top and the stick and buttons sit in the strip below it
   (`ui.TouchLayout`), with a large rotate prompt above the controls (a pictogram of a phone that turns to landscape and back, and the text in a 30 px font, D140, in menus, the story, dialogues and play; `ui.RotatePrompt` places it clear of the controls, the touch tutorial's hand and ring and the pause button, and on a short strip drops the pictogram and then, in play, the text); in landscape on a window wider than 16:9 the stick is in the left bar
@@ -766,7 +766,8 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
   (`fetch-depth: 0`, so `origin/main` and the merge-base exist). `tool-tests` runs
   `python -m unittest discover -s tools -p 'test_*.py'`, so every tool test runs once; a new `test*Gate` task joins
   the `-x` list of `gates`. Both Python jobs install Pillow (which `test_forest_trap_sprites.py` needs) and numpy (the
-  contrast and parallax gates). No deploy and no secrets; the two deploy workflows still build the releases on a push
+  contrast and parallax gates); `tool-tests` also installs `glslang-tools`, the GLSL compiler of `test_shaders.py`, which
+  compiles every shader as GLSL ES 1.00 (skipped where `glslangValidator` is missing, but a failure in CI). No deploy and no secrets; the two deploy workflows still build the releases on a push
   to `main`.
 - `org.gradle.parallel=true` runs the Python gates (root project) beside `:core:test`; `allocationTest` waits for them,
   since its numbers move when the machine is busy.

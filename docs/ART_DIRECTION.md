@@ -2058,7 +2058,8 @@ other. They are the player's choice to make the picture strange, so the art rule
 - **Palette:** each pixel is lifted by a gamma (0.6 for four colors, 0.8 for sixteen) so the dark-blue forest does not fall to
   black, dithered by a 4x4 ordered pattern (0.5 and 0.15) and set to the nearest palette color. In 16 colors the dark forest
   reads mostly grey.
-- **CRT:** half a logical pixel of horizontal bloom, scanlines (depth 0.25, one per logical row in whole screen pixels and at least two pixels each, so every scale shows even lines), an RGB mask (0.25, only from 3 screen pixels per
+- **CRT:** half a logical pixel of horizontal bloom, scanlines (depth 0.25, one per logical row in whole screen
+  pixels and at least two pixels each, so every scale shows even lines), an RGB mask (0.25, only from 3 screen pixels per
   logical pixel) and a vignette (0.35). No curvature.
 - **Text treatment:** how much of the modes the HUD, text and menus take, never dither, bloom, mask or curvature, which break a
   12 px glyph. Off: untouched. Light: the palette. Medium: also scanlines. Full: also the vignette. Scanlines and the vignette
