@@ -3787,33 +3787,29 @@ class AllocationBudgetTest {
         String[][] screens = {{"WEB_START", "webStartMenu"}, {"MAIN_MENU", "mainMenu"}, {"CONFIRM_NEW_GAME", "confirmNewGameMenu"},
             {"ABOUT", "aboutMenu"}, {"OPTIONS", "optionsMenu"}, {"VIDEO", "videoMenu"}, {"AUDIO", "audioMenu"}, {"CONTROLS", "controlsMenu"}, {"ASSIST", "assistMenu"},
             {"PAUSED", "pauseMenu"}, {"LOADING", null}};
-        for (boolean rules : new boolean[]{false, true}) {
-            set(game, "aboutRules", rules);
-            for (String[] screen : screens) {
-                if (rules && !screen[0].equals("ABOUT")) continue;
-                for (Object value : state.getType().getEnumConstants()) if (value.toString().equals(screen[0])) state.set(game, value);
-                Menu menu = null;
-                if (screen[1] != null) {
-                    Field field = KimeriaGame.class.getDeclaredField(screen[1]);
-                    field.setAccessible(true);
-                    menu = (Menu) field.get(game);
-                }
-                Menu shown = menu;
-                String name = "menu frame " + screen[0] + (rules ? ", the rules page" : "");
-                hovers[0] = 0;
-                double bytes = AllocationProbe.bytesPerFrame(i -> {
-                    cursor.y = MENU_CURSOR_TOP + (i % MENU_CURSOR_STEPS) * MENU_CURSOR_STEP;
-                    if (shown != null) shown.moveSelection(1);
-                    overlay.beginFrame();
-                    game.renderOverlay(batch, true);
-                    overlay.topRight("60 FPS", 630, 4);
-                    overlay.flushText(batch);
-                });
-                assertWithinBudget(name, MENU_FRAME_CEILING, bytes);
-                // The web start screen has one button and no hover blip; loading has no buttons.
-                if (shown != null && !screen[0].equals("WEB_START")) assertTrue(hovers[0] > 0, name + ": the cursor never reached a button");
-                assertEquals(cursor.y, viewport.unproject(unprojected.set(cursor.getX(), cursor.getY())).y, 0.5f, name + ": cursor mapping");
+        for (String[] screen : screens) {
+            for (Object value : state.getType().getEnumConstants()) if (value.toString().equals(screen[0])) state.set(game, value);
+            Menu menu = null;
+            if (screen[1] != null) {
+                Field field = KimeriaGame.class.getDeclaredField(screen[1]);
+                field.setAccessible(true);
+                menu = (Menu) field.get(game);
             }
+            Menu shown = menu;
+            String name = "menu frame " + screen[0];
+            hovers[0] = 0;
+            double bytes = AllocationProbe.bytesPerFrame(i -> {
+                cursor.y = MENU_CURSOR_TOP + (i % MENU_CURSOR_STEPS) * MENU_CURSOR_STEP;
+                if (shown != null) shown.moveSelection(1);
+                overlay.beginFrame();
+                game.renderOverlay(batch, true);
+                overlay.topRight("60 FPS", 630, 4);
+                overlay.flushText(batch);
+            });
+            assertWithinBudget(name, MENU_FRAME_CEILING, bytes);
+            // The web start screen and About (#901) have one button and no hover blip (it is always the selected one); loading has no buttons.
+            if (shown != null && !screen[0].equals("WEB_START") && !screen[0].equals("ABOUT")) assertTrue(hovers[0] > 0, name + ": the cursor never reached a button");
+            assertEquals(cursor.y, viewport.unproject(unprojected.set(cursor.getX(), cursor.getY())).y, 0.5f, name + ": cursor mapping");
         }
     }
 

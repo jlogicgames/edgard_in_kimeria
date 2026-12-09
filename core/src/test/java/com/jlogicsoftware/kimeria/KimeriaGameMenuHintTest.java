@@ -9,11 +9,15 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
+import com.jlogicsoftware.kimeria.localization.Language;
+import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
+import com.jlogicsoftware.kimeria.ui.Hud;
+import com.jlogicsoftware.kimeria.ui.Menu;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
@@ -40,6 +44,9 @@ class KimeriaGameMenuHintTest {
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private KimeriaGame game;
     private int hints;
+    private float hintRequestedTop, buttonsEnd, labelTop;
+    /** The level and room label the frame drew, or null. */
+    private String label;
     private Overlay overlay;
     private Batch batch;
 
@@ -69,7 +76,13 @@ class KimeriaGameMenuHintTest {
         harness.font = new MetricsFont(FontSizes.BUTTON);
         game = new KimeriaGame(false);
         overlay = new Overlay(harness.assets(), 640, 360, new KimeriaArms(harness.assets())) {
-            @Override public void hint(String text, float centerX, float yFromTop) { hints++; super.hint(text, centerX, yFromTop); }
+            @Override public void hint(String text, float centerX, float yFromTop) { hints++; hintRequestedTop = yFromTop; super.hint(text, centerX, yFromTop); }
+            @Override public void topCenter(String text, float centerX, float yFromTop) { label = text; labelTop = yFromTop; super.topCenter(text, centerX, yFromTop); }
+            @Override public void buttons(Batch b, Menu menu, float centerX, float startY, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
+                                          Runnable onHover, Runnable onActivate) {
+                buttonsEnd = startY + Overlay.buttonsHeight(menu);
+                super.buttons(b, menu, centerX, startY, mouse, clicked, confirm, back, onHover, onActivate);
+            }
         };
         set("assets", harness.assets());
         set("overlay", overlay);
@@ -92,6 +105,7 @@ class KimeriaGameMenuHintTest {
     private int drawn(String screen) throws Exception {
         setState(screen);
         hints = 0;
+        label = null;
         overlay.beginFrame();
         game.renderOverlay(batch, true);
         return hints;
@@ -117,5 +131,45 @@ class KimeriaGameMenuHintTest {
     @Test void aConnectedPadDrawsTheKeyListEvenWithTouch() throws Exception {
         configure(true, true);
         for (String screen : MENU_SCREENS) assertEquals(1, drawn(screen), screen);
+    }
+
+    /**
+     * #902: the pause menu is drawn over the level, so the level and room label (D208, bottom centre, {@link Hud#ROOM_LABEL_TOP}) and the menus' key
+     * list share the band at the bottom of the 640 x 360 picture. The picture is laid out in logical units at every scale and in every touch layout
+     * (portrait and landscape only change the strip and the controls drawn outside play), so one measurement covers them: the key list is shown with
+     * a keyboard, a pad, or a pad on touch. Measured for the key list of every language: each is one line today, so a text twice as long stands in for one
+     * that wraps. The level is a real one and the label is the one the frame draws, so the test fails if the key list stops following it.
+     */
+    @Test void theKeyListAndTheRoomLabelNeverShareABandInThePauseMenu() throws Exception {
+        float lineHeight = new MetricsFont(FontSizes.LABEL).getLineHeight();
+        set("level", harness.roomOf("forest-0", 0));
+        for (boolean[] devices : new boolean[][]{{false, false}, {true, true}, {false, true}}) {
+            configure(devices[0], devices[1]);
+            for (Language language : Language.values()) {
+                set("language", language);
+                assertEquals(1, drawn("PAUSED"), language + ": the key list is drawn");
+                assertNotNull(label, language + ": the room label is drawn");
+                float height = overlay.hintHeight(Msg.MENU_HINT.t(language), 320f);
+                float top = Overlay.hintTop(hintRequestedTop, height, 360f), bottom = top + height;
+                String where = language + " touch=" + devices[0] + " pad=" + devices[1] + ": key list [" + top + ", " + bottom + "] label [" + labelTop + ", " + (labelTop + lineHeight) + "]";
+                assertTrue(bottom <= labelTop - 1, where + " must end above the label");
+                assertTrue(top > buttonsEnd, where + " must start under the pause buttons that end at " + buttonsEnd);
+                String keys = Msg.MENU_HINT.t(language);
+                float wrapped = overlay.hintHeight(keys + " " + keys, 320f);
+                assertTrue(wrapped > height, language + ": the doubled key list wraps");
+                assertTrue(KimeriaGame.menuHintBottom(true) - wrapped > buttonsEnd, language + ": two lines would still start under the buttons");
+            }
+        }
+    }
+
+    @Test void withoutTheLabelTheKeyListStaysWhereItWas() throws Exception {
+        configure(false, false);
+        for (Language language : Language.values()) {
+            set("language", language);
+            assertEquals(1, drawn("PAUSED"));
+            assertNull(label, language + ": no level, no label");
+            float height = overlay.hintHeight(Msg.MENU_HINT.t(language), 320f);
+            assertEquals(360f - Overlay.HINT_BOTTOM_MARGIN, Overlay.hintTop(hintRequestedTop, height, 360f) + height, 1e-3f, language + ": it still ends 12 px above the bottom edge");
+        }
     }
 }

@@ -50,11 +50,9 @@ through the sleeping kingdom begins here."
 | `LANGUAGE_LABEL`, `DISPLAY_LABEL`, `FULLSCREEN`, `WINDOWED`, `LEFT_HANDED_LABEL`, `ASSIST`, `LONGER_TRAP_WARNINGS`, `SCREEN_SHAKE`, `ON`, `OFF` | Options and Accessibility | Occasional | Label |
 | `VIDEO`, `VIDEO_COLOURS`, `VIDEO_CRT`, `VIDEO_TEXT_FILTER`, `PALETTE_CGA_1` to `_3`, `PALETTE_16`, `TEXT_FILTER_LIGHT`, `_MEDIUM`, `_FULL` | Options > Video (#905), which also holds `DISPLAY_LABEL`, `FULLSCREEN` and `WINDOWED` | Rare | Label |
 | `MENU_HINT` | Bottom line of every menu (`overlay.hint`); not drawn on a touch-only device (touch available, no pad connected, #767: no keys to name, nothing replaces it) | Every menu screen with a keyboard or a pad | Plain, key list |
-| `RULES`, `ABOUT_GAME` | About page button | Occasional | Label |
 | `CONTROLS` | Options entry and Controls title | Occasional | Label |
-| `ABOUT_RULES`, `ABOUT_RULES_CARRY` | About, rules page | Occasional | Plain, terse |
-| `ABOUT_GAME_STORY`, `ABOUT_GAME_PLAY`, `ABOUT_GAME_MORE` | About, game page (D135) | Occasional | Plain, store description; names allowed |
-| `RIGHT_HAND`, `LEFT_HAND`, `MOVE`, `JUMP`, `PAUSE`, `PICK_UP_USE`, `THROW_FIREBALL`, `KEY_ARROWS`, `KEY_UP`, `KEY_DOWN`, `PAD_DPAD`, `STICK_HINT` | Options > Controls (D135) | Occasional | Label, key table |
+| `ABOUT_GAME_STORY`, `ABOUT_GAME_PLAY`, `ABOUT_RULES`, `ABOUT_GAME_MORE` | About, the one page of the game and its rules (D135, #901) | Occasional | Plain, store description; names allowed in the three `ABOUT_GAME_*`; `ABOUT_RULES` terse |
+| `RIGHT_HAND`, `LEFT_HAND`, `MOVE`, `JUMP`, `PAUSE`, `PICK_UP_USE`, `THROW_FIREBALL`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_UP`, `KEY_DOWN`, `PAD_DPAD`, `STICK_HINT` | Options > Controls (D135) | Occasional | Label, key table |
 | `LOADING` | Between levels | Each level load | Label |
 | `ROTATE_HINT` | Touch build held in portrait | Phones only | Plain imperative |
 | `INTRO_SKIP_KEYBOARD`, `INTRO_SKIP_GAMEPAD` | Intro and ending, bottom right corner (keyboard: Esc; pad: Start; touch has its icon, no string) | Every story screen | Plain, "key: verb" (D118) |

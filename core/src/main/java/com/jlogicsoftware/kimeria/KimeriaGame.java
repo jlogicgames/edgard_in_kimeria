@@ -84,6 +84,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private enum UiState {WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, INTRO, ENDING, ABOUT, OPTIONS, VIDEO, AUDIO, CONTROLS, ASSIST, LOADING, PLAYING, HEALER, PAUSED, TALE}
 
     private static final float LOGICAL_W = 640f, LOGICAL_H = 360f;
+    /** Clear space between the menus' key list and the level and room label under it (#902). */
+    static final float MENU_HINT_LABEL_GAP = 4f;
     /** Controls screen (D135): title, then {@link ControlsView} from y 52 to 228, then the two buttons. */
     private static final float CONTROLS_TITLE_Y = 10f, CONTROLS_BUTTONS_Y = 236f;
     /** Options (#494): the title's top, and the band between the title and the menu hint that its button list is centred in. */
@@ -218,10 +220,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final FpsLabel fpsLabel = new FpsLabel();
     private final RoomLabel roomLabel = new RoomLabel();
     private final Vector2 mouse = new Vector2();
-    /** The About page's text and what it was joined for ({@link #aboutText}). */
+    /** The About page's text and the language it was joined for ({@link #aboutText}). */
     private String aboutText;
     private Language aboutTextLanguage;
-    private boolean aboutTextRules;
     private static final float WEB_START_TITLE_Y = 90f, WEB_START_BUTTONS_Y = 170f;
     /** The Loading title sits this far above the screen's middle. */
     private static final float LOADING_TITLE_LIFT = 15f;
@@ -312,7 +313,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     // backend until the AudioContext is unlocked, so polling it would queue a new copy every frame.
     private boolean menuMusicPlaying = false;
 
-    private boolean aboutRules;
     private ControlsView controlsView;
     private Menu webStartMenu, mainMenu, aboutMenu, optionsMenu, videoMenu, audioMenu, controlsMenu, assistMenu, pauseMenu, confirmNewGameMenu;
 
@@ -402,7 +402,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         List<MenuItem> mainItems = new ArrayList<>(List.of(
             new MenuItem(() -> Msg.CONTINUE.t(language), this::continueGame, savedProgress::exists),
             new MenuItem(() -> Msg.NEW_GAME.t(language), this::requestNewGame),
-            new MenuItem(() -> Msg.ABOUT.t(language), () -> { aboutRules = false; uiState = UiState.ABOUT; }),
+            new MenuItem(() -> Msg.ABOUT.t(language), () -> uiState = UiState.ABOUT),
             new MenuItem(() -> Msg.OPTIONS.t(language), () -> uiState = UiState.OPTIONS)
         ));
         if (!isWeb()) {
@@ -419,7 +419,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             ), this::backToMainMenu);
 
         aboutMenu = new Menu(() -> Msg.ABOUT.t(language), null, List.of(
-            new MenuItem(() -> (aboutRules ? Msg.ABOUT_GAME : Msg.RULES).t(language), () -> aboutRules = !aboutRules),
             new MenuItem(() -> Msg.BACK.t(language), this::backToMainMenu)
         ), this::backToMainMenu);
 
@@ -502,7 +501,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 new ValueLabel(() -> Msg.INSTANT_TEXT.t(language), () -> (instantText ? Msg.ON : Msg.OFF).t(language)),
                 () -> { instantText = !instantText; settings.set(Settings.INSTANT_TEXT, instantText); }),
             new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
-        ), () -> uiState = UiState.OPTIONS, 440f);
+        ), () -> uiState = UiState.OPTIONS); // the standard floor: the buttons grow to the longest label, no more (#900)
 
         pauseMenu = new Menu(() -> Msg.PAUSE_MENU.t(language), null, List.of(
             new MenuItem(() -> Msg.RESUME.t(language), this::resumeGame),
@@ -1239,11 +1238,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         batch.begin();
         float pixels = backBufferPixels();
         ShaderProgram uiFilter = beginVideoUi(uiViewport.getScreenX() * pixels, uiViewport.getScreenY() * pixels);
-        boolean labelsShown = !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer;
-        String fpsText = debugMode && labelsShown ? fpsLabel.text(Gdx.graphics.getFramesPerSecond()) : "";
-        // The level and room label is the one thing that is not debug-only (#869): drawn in every build wherever the FPS counter would be.
-        String roomText = levelVisible && level != null && labelsShown
-            ? roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName()) : "";
+        String fpsText = debugMode && labelsShown() ? fpsLabel.text(Gdx.graphics.getFramesPerSecond()) : "";
         if (levelVisible) {
             hud.render(batch, level != null ? level.boss() : null,
                 level != null && artifacts.bossWeaponDamageMultiplier(level.name) > 1f, player, fpsText);
@@ -1261,7 +1256,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         overlay.beginFrame();
         renderOverlay(batch, uiState == stateAtFrameStart);
         if (!fpsText.isEmpty()) overlay.topRight(fpsText, LOGICAL_W - Hud.FPS_RIGHT_MARGIN, Hud.FPS_TOP_MARGIN);
-        if (!roomText.isEmpty()) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
         overlay.flushText(batch);
         // The healer panel is opaque, so its pause button is drawn on top of it (the world HUD draws its own).
         if (uiState == UiState.HEALER) touchControls.renderPauseButton(batch);
@@ -1376,6 +1370,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         batch.begin();
         menuBackdrop.render(batch);
         batch.end();
+    }
+
+    /** Whether the FPS counter and the level and room label may show: not over a fade, a story, the tale or a conversation. */
+    private boolean labelsShown() {
+        return !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer;
+    }
+
+    /** The level and room label of this frame, or empty. It is not debug-only (#869): drawn in every build wherever the FPS counter would be. */
+    private String roomLabelText() {
+        if (level == null || uiState != UiState.PLAYING && uiState != UiState.PAUSED || !labelsShown()) return "";
+        return roomLabel.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName());
     }
 
     /** Render only: the paused background must not poll input or advance its text. */
@@ -1620,6 +1625,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             tale.render(batch, overlay);
             return;
         }
+        // The level and room label is drawn here, with the menus' key list that steps up above it, so one cannot show without the other knowing (#902).
+        String roomText = roomLabelText();
+        boolean roomLabelShown = !roomText.isEmpty();
+        if (roomLabelShown) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
         Vector2 mouse = mouseLogical();
         boolean clicked = Gdx.input.justTouched();
         // Only up/down (and Tab/Shift+Tab) move through these vertical button
@@ -1725,7 +1734,19 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             overlay.buttons(batch, menu, cx, y, mouse, clicked, confirm, back, onHover, onActivate);
         }
 
-        if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) overlay.hint(Msg.MENU_HINT.t(language), cx, LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN);
+        if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) {
+            String keys = Msg.MENU_HINT.t(language);
+            overlay.hint(keys, cx, menuHintBottom(roomLabelShown) - overlay.hintHeight(keys, cx));
+        }
+    }
+
+    /**
+     * Where the menus' key list ends, from the top of the picture. Over play (the pause menu) the level and room label sits in the same band
+     * (D208, {@link Hud#ROOM_LABEL_TOP}), so the key list ends {@link #MENU_HINT_LABEL_GAP} px above it and both stay readable (#902); with no label
+     * it ends where it always did, {@link Overlay#HINT_BOTTOM_MARGIN} above the bottom edge.
+     */
+    static float menuHintBottom(boolean roomLabelShown) {
+        return roomLabelShown ? Hud.ROOM_LABEL_TOP - MENU_HINT_LABEL_GAP : LOGICAL_H - Overlay.HINT_BOTTOM_MARGIN;
     }
 
     /**
@@ -1739,13 +1760,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         return OPTIONS_BAND_TOP + (OPTIONS_BAND_BOTTOM - OPTIONS_BAND_TOP - Overlay.buttonsHeight(menu)) / 2f;
     }
 
-    /** The About page shown: the game blurb (three paragraphs, D135) or the rules; joined when the page or language changes. */
+    /** The About page: the game blurb and its rules in one text (D135, #901); joined when the language changes. */
     private String aboutText() {
-        if (aboutText == null || aboutTextLanguage != language || aboutTextRules != aboutRules) {
+        if (aboutText == null || aboutTextLanguage != language) {
             aboutTextLanguage = language;
-            aboutTextRules = aboutRules;
-            aboutText = aboutRules ? Msg.ABOUT_RULES.t(language) + "\n\n" + Msg.ABOUT_RULES_CARRY.t(language)
-                : Msg.ABOUT_GAME_STORY.t(language) + "\n\n" + Msg.ABOUT_GAME_PLAY.t(language) + "\n\n" + Msg.ABOUT_GAME_MORE.t(language);
+            aboutText = Msg.ABOUT_GAME_STORY.t(language) + "\n\n" + Msg.ABOUT_GAME_PLAY.t(language) + "\n\n" + Msg.ABOUT_RULES.t(language)
+                + "\n\n" + Msg.ABOUT_GAME_MORE.t(language);
         }
         return aboutText;
     }
