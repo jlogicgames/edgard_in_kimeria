@@ -55,6 +55,12 @@ public class Overlay {
     public static final float SELECTION_ARMS_W = KimeriaArms.WIDTH, SELECTION_ARMS_H = KimeriaArms.HEIGHT;
     public static final float SCREEN_MARGIN = 8f;
     public static final float MAX_BUTTONS_W = 640f - 2f * (SCREEN_MARGIN + SELECTED_FRAME + SELECTION_ARMS_GAP + SELECTION_ARMS_W);
+    /**
+     * #900, D213: the most the Accessibility menu may ask for (its widest toggle label plus padding). Measured maximum is about
+     * 284 px (be), so about 16 px of headroom. A translation that passes it is a decision, not a tolerance to raise.
+     * Used by tests only.
+     */
+    public static final float ASSIST_MENU_MAX_W = 300f;
 
     private static final Color IDLE_BORDER = new Color(0.45f, 0.45f, 0.52f, 1f);
     private static final Color IDLE_FILL = new Color(0.10f, 0.10f, 0.14f, 0.92f);
