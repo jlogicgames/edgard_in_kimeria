@@ -10,7 +10,7 @@ Identity references: the coin is a nearest-enlarged crop from original `assets/i
 The Bat icon is the Bat wing jar (#345, 2026-11-16, accepted): `bat-master.grid` is a hand-drawn 128×128 pixel
 grid (19 colours; the grid format of `tools/forest_trap_sprites.py`). Its jar, wing vertices and shading bands were
 placed by hand and laid into the grid by a one-off scratch script; pores, glints and twine shine were set per pixel.
-The Mushroom icon (2026-12-10, replacing the world frame smoothed up by Scale2x and bicubic, which read flat beside
+The Mushroom icon (2026-12-10, accepted, replacing the world frame smoothed up by Scale2x and bicubic, which read flat beside
 the jar and the coin) is `mushroom-master.grid`, a hand-typed 128×128 grid in the same format (22 colours): the world
 sprite's identity (purple cap with pale spots, cream stem, ink `1b1226` outline 2 px thick) lit by the moon from the
 upper right. The cap carries seven shading bands from `3c1850` to `e0a8ea` and a specular arc; eight irregular spots
