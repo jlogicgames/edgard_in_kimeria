@@ -55,10 +55,10 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 With an Android SDK (platform 36) and a JDK that is not GraalVM, `./gradlew :android:assembleDebug -PwithAndroid` builds
 a debug APK at `android/build/outputs/apk/debug/android-debug.apk`; see [Android app](docs/DEVELOPMENT.md#android-app).
 
-Local desktop (`run`/`runDev`) and browser development targets show FPS at the
-far right and reserve space for it in the HUD. `buildDesktop` and `buildWeb`
-produce release launches without that counter; the fireball stock occupies the
-rightmost HUD position as three fixed 32×32 icons, with spent charges darkened
+Every build handed out is a testers' build for now: `buildDesktop`, `buildWeb` and
+the Android APK show the FPS counter and take the debug keys, as the development
+targets do ([D219](docs/DECISIONS.md#d219-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)). The FPS counter sits at the far right and the HUD reserves space for
+it; the fireball stock is three fixed 32×32 icons, with spent charges darkened
 and no ammunition number. Coin icons use the same slot size.
 `runDev` selects debug mode through DevHost as well as the ordinary launcher's
 configuration. After updating DevHost itself, stop and restart `runDev` once:
