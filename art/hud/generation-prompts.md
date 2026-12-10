@@ -10,10 +10,18 @@ Identity references: the coin is a nearest-enlarged crop from original `assets/i
 The Bat icon is the Bat wing jar (#345, 2026-11-16, accepted): `bat-master.grid` is a hand-drawn 128×128 pixel
 grid (19 colours; the grid format of `tools/forest_trap_sprites.py`). Its jar, wing vertices and shading bands were
 placed by hand and laid into the grid by a one-off scratch script; pores, glints and twine shine were set per pixel.
-`bat-master.png` is the grid converted 1:1; the exporter crops it to its opaque bounds and fits it to 128×128 like
-every icon here. `mushroom-master.png` is the hand-authored 16×16 world frame
-(`art/objects/mushroom-pixel.png`, frame 1) scaled 2× with Scale2x edge smoothing and then
-bicubic to 128×128; no image-generation prompt exists for either. The retired chicken and key
+The Mushroom icon (2026-12-10, accepted, replacing the world frame smoothed up by Scale2x and bicubic, which read flat beside
+the jar and the coin) is `mushroom-master.grid`, a hand-typed 128×128 grid in the same format (22 colours): the world
+sprite's identity (purple cap with pale spots, cream stem, ink `1b1226` outline 2 px thick) lit by the moon from the
+upper right. The cap carries seven shading bands from `3c1850` to `e0a8ea` and a specular arc; eight irregular spots
+each with its own shade and darker lower-left edge, the six in the light also with a glint (the two in the
+cap's shadow have none); a lit lip at the far rim; gills in 2 to 3 px runs that converge toward the stem (`3a2034` to `86606e`)
+with a thin cap lip along the near rim; under the cap's shadow a pale stem with a pleated, scalloped ring, fibres and
+a glint; a bulbous foot with soil smudges. Every run and pixel was chosen by hand; the rows were typed as
+run-lengths and expanded 1:1 by a scratch decoder, with no shape, gradient or noise computed.
+`bat-master.png` and `mushroom-master.png` are their grids converted 1:1 (`grid_master` in
+`tools/export_object_sprites.py`); the exporter crops each to its opaque bounds and fits it to 128×128 like
+every icon here. No image-generation prompt exists for either. The retired chicken and key
 icons were removed with their masters.
 The original world sheet remains unchanged. Export via `python3 tools/export_object_sprites.py`.
 The detailed fireball source is `fireball-master.png` in this directory; its
