@@ -192,6 +192,7 @@ class LocalizationLayoutTest {
                 assertTrue(height(dialogue, Msg.HEALER.t(language), 100) <= 20, prefix + "speaker name");
                 assertTrue(new GlyphLayout(body, language.nativeName()).width <= 260, prefix + "language name");
                 assertTrue(height(hint, Msg.MENU_HINT.t(language), 608) <= 26, prefix + "menu hint");
+                assertTrue(height(hint, Msg.MENU_HINT_GAMEPAD.t(language), 608) <= 26, prefix + "gamepad menu hint");
                 assertTrue(lines(context, Msg.FIREBALL_STOCK_FULL.t(language), Hud.CONTEXT_WIDTH) <= 2, prefix + "full ammunition hint");
                 // Map-authored tutorial hints (#249: 39 px, 608 px wide) must stay within two lines.
                 for (Msg message : new Msg[]{Msg.HINT_TUTORIAL_WALK, Msg.HINT_TUTORIAL_WALK_TOUCH, Msg.HINT_LEVER_TORCH, Msg.HINT_LEVER_EXIT,

@@ -22,6 +22,7 @@
   "SOUND_LABEL": "Sound",
   "MUSIC_LABEL": "Music",
   "MENU_HINT": "Arrows/Tab to move - Enter/Space/A to confirm - Esc/B to go back",
+  "MENU_HINT_GAMEPAD": "Stick/D-pad to move - A to confirm - B to go back",
   "LOADING": "Loading...",
   "INTRO_LEAF_1": "Hear my tale of Kimeria. Beyond the dark woods lay a kingdom, ruled by Rufardus the Wise.",
   "INTRO_LEAF_2": "When Kimeria drove out the witch L'Kardina, she cursed it: the sun ceased to shine, and the night had no end.",

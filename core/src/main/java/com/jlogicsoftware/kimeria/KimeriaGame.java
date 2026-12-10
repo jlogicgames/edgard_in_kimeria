@@ -1785,8 +1785,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             drawBookMenu(batch, menu, mouse, clicked, confirm, back, navLeft, navRight, onHover, onActivate);
         }
 
-        if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) {
-            String keys = Msg.MENU_HINT.t(language);
+        Msg hint = menuHint(touchControls.isAvailable(), gamepad.isConnected());
+        if (hint != null) {
+            String keys = hint.t(language);
             overlay.hint(keys, cx, menuHintBottom(roomLabelShown) - overlay.hintHeight(keys, cx),
                 paused ? Color.WHITE : Overlay.HINT_GREY);
         }
@@ -1881,10 +1882,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /**
-     * The menus' key list names keys, so a touch-only device (touch available, no pad) draws nothing there (#767). The band it
-     * would fill stays empty: no button moves.
+     * The menus' key list for this device, or null for none. A touch device has no keyboard: with a pad it names the pad's
+     * controls only (#929), without one nothing is drawn (#767) and the band stays empty, so no button moves. Everywhere else
+     * the list names the keys and the pad, as a desktop may have both.
      */
-    static boolean menuHintShown(boolean touch, boolean padConnected) { return !touch || padConnected; }
+    static Msg menuHint(boolean touch, boolean padConnected) {
+        if (!touch) return Msg.MENU_HINT;
+        return padConnected ? Msg.MENU_HINT_GAMEPAD : null;
+    }
 
     @Override
     public void dispose() {
