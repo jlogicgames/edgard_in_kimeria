@@ -57,7 +57,7 @@ a debug APK at `android/build/outputs/apk/debug/android-debug.apk`; see [Android
 
 Every build handed out is a testers' build for now: `buildDesktop`, `buildWeb` and
 the Android APK show the FPS counter and take the debug keys, as the development
-targets do ([D219](docs/DECISIONS.md#d219-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)). The FPS counter sits at the far right and the HUD reserves space for
+targets do ([D222](docs/DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)). The FPS counter sits at the far right and the HUD reserves space for
 it; the fireball stock is three fixed 32×32 icons, with spent charges darkened
 and no ammunition number. Coin icons use the same slot size.
 `runDev` selects debug mode through DevHost as well as the ordinary launcher's

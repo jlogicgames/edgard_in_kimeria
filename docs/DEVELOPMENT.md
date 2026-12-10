@@ -56,7 +56,7 @@ adb shell am start -n com.jlogicsoftware.kimeria.debug/com.jlogicsoftware.kimeri
 ```
 
 A debug build is signed with the local Android debug key and installs beside a release build. Both show the FPS counter and
-take the debug keys while `KimeriaGame.TESTER_TOOLS` is on ([D219](DECISIONS.md#d219-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)). A debug build
+take the debug keys while `KimeriaGame.TESTER_TOOLS` is on ([D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)). A debug build
 installs over an earlier debug build only when both were signed with the same machine's debug key. `versionName` is dated
 (`0.0.0-yyyy-mm-dd`, today by default) and `versionCode` is `yyyymmddNN`, derived from it;
 `-PandroidVersionName=0.0.0-2026-12-01.2` sets the second build of that day. A release build runs the same gates as the web
@@ -844,7 +844,7 @@ unchanged for F1 to F6 and the FPS label (debug mode only), with one addition: a
 drawn in every build, release web and desktop, so a tester can say where they were; it is hidden where the FPS label is hidden. Frames:
 `docs/references/room-label/`. The audit text above is the state of 2026-10-24 (FPS not shown).
 
-**Update (2026-12-11, [D219](DECISIONS.md#d219-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)):** every build handed out is a testers' build. While `KimeriaGame.TESTER_TOOLS` is true the web, Android and
+**Update (2026-12-11, [D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)):** every build handed out is a testers' build. While `KimeriaGame.TESTER_TOOLS` is true the web, Android and
 desktop releases are constructed in debug mode, so F1 to F6, F8 to F10 and the FPS label work there. The compile settings
 and the artifact check below are unchanged.
 

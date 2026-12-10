@@ -136,7 +136,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final boolean platformTouch;
     private final DisplayControl pageFullscreen;
     /**
-     * Every build we hand out is a testers' build (D219): web, Android and the desktop installers carry the debug keys and the
+     * Every build we hand out is a testers' build (D222): web, Android and the desktop installers carry the debug keys and the
      * FPS counter. The public release sets this to false; a developer run has the tools either way.
      */
     public static final boolean TESTER_TOOLS = true;
