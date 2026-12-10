@@ -190,17 +190,12 @@ ENEMY_IMAGES = {sheet: size for sheet, _, size, _ in ENEMY_SHEETS.values()}
 # strip each; name -> (frame size, ordered frame names). The nine-patch insets are in HealerDialogueView.
 DIALOGUE_SHEETS = {
     'window': ((32, 32), ('lit', 'dim')),
-    'crest': ((17, 7), ('lit', 'dim')),
-    'plate': ((16, 22), ('lit', 'dim')),
-    'box': ((24, 24), ('box',)),
-    'page': ((24, 24), ('page',)),
-    'choice': ((16, 26), ('idle', 'selected')),
-    'thread': ((284, 32), ('thread',)),
+    'thread': ((188, 16), ('spread',)),
     'glint': ((13, 13), ('glint',)),
 }
 DIALOGUE_IMAGES = {name: (size[0] * len(frames), size[1]) for name, (size, frames) in DIALOGUE_SHEETS.items()}
 # Frames with no transparent pixel (bands with an opaque fill); the rest keep binary alpha.
-OPAQUE_DIALOGUE_IMAGES = {'window', 'plate', 'box', 'page', 'choice'}
+OPAQUE_DIALOGUE_IMAGES = {'window'}
 # The boss health bar (#543): hand-drawn grids in art/ui/boss -> assets/images/ui/boss/<name>.png, one frame each; name -> size.
 # BossHud draws the frame at (0, 0) and twelve segments in its well; the sizes are its FRAME_* and SEGMENT_* constants. The elixir
 # (#847) is the 16 px icon beside the label (BossHud ELIXIR_SIZE, HealerDialogueView ELIXIR_ART), drawn untinted.
@@ -217,11 +212,34 @@ BOSS_HUD_FILL_GAP_MIN = 0.2
 ARMS_FRAME_SIZE = (24, 36)
 ARMS_FRAMES = ('dark', 'ember', 'glow', 'kindle', 'lit', 'flare')
 ARMS_IMAGE_SIZE = (ARMS_FRAME_SIZE[0] * len(ARMS_FRAMES), ARMS_FRAME_SIZE[1])
-# The web loading screen's arms (#824): the same heraldry as a detailed hand-typed pixel-art shield, art/ui/loading/loading-shield.grid
-# -> assets/images/ui/loading-shield.png, one static, fully lit frame drawn Nearest at a whole-number scale (tools/loading_shield.py).
-# Indexed with binary alpha; the palette limit counts the transparent entry (the shared `indexed` exporter writes at most 16).
+# The detailed arms (#824): the same heraldry as a hand-typed pixel-art shield, art/ui/loading/loading-shield.grid, one static,
+# fully lit frame with binary alpha (checked by tools/loading_shield.py). It is not shipped on its own: it lies on the closed book.
+# The palette limit counts the transparent entry.
 LOADING_SHIELD_SIZE = (58, 92)
 LOADING_SHIELD_PALETTE_SIZE = WORLD_PALETTE_SIZE
+# The closed book (#921, #903, D217): one opaque picture composed by tools/book_cover.py at the game's own 640x360 scale ->
+# assets/images/ui/book-cover.png, drawn at (188, 10) by ui.BookCover. The double frame lies BOOK_COVER_FRAME_INSET px inside the
+# leather; the arms are the grid above at a whole-number scale.
+BOOK_COVER_SIZE = (264, 316)
+BOOK_COVER_AT = (188, 10)  # on the 640x360 screen: centred, above the line of "Play"
+BOOK_COVER_FRAME_INSET = 16
+BOOK_COVER_FRAME_NINE_INSET = 3
+BOOK_COVER_SHIELD_SCALE = 2
+BOOK_COVER_SHIELD_AT = (74, 42)
+# The ink line under the chosen row of a book page (#903): art/ui/book/ink-line.grid -> assets/images/ui/book-ink-line.png.
+BOOK_INK_LINE_SIZE = (8, 1)
+# The ink frame round the active hand's table: art/ui/book/ink-frame.grid -> assets/images/ui/book-ink-frame.png, a nine-patch.
+BOOK_INK_FRAME_SIZE = (24, 24)
+# The little reader (#904, D217): the child's red-pencil drawings, art/ui/book/child/<name>.grid -> assets/images/ui/child-<name>.png,
+# copied as typed by tools/child_drawings.py; name -> grid size. `ui.ChildMarks` draws them at whole-number scales.
+CHILD_DRAWINGS = {'sun': (25, 25), 'knight': (29, 36), 'knight-small': (25, 26), 'witch': (25, 30), 'dead': (56, 27)}
+# The inside of the back cover: one opaque leaf -> assets/images/ui/book-endpaper.png, drawn over the right leaf. Boxes are
+# (x0, y0, x1, y1) in the leaf, Y down; `ui.Endpaper` writes the card's words at the same places. The card's foot lies under the
+# pocket.
+ENDPAPER_CARD = (82, 40, 210, 180)
+ENDPAPER_RULE_X = (94, 198)
+ENDPAPER_RULES_Y = (112, 134, 156)
+ENDPAPER_POCKET = (70, 176, 222, 261)
 # The app icon (#785, D187): the Kimeria shield with the sun on every platform. Sources: the hand-drawn 16 px mark in
 # art/icon/icon.grid (frame `small`) and the arms' own shield, the rows of art/heraldry/kimeria-arms.png from ICON_SHIELD_TOP down
 # (the crown left off). tools/icon_sprites.py exports every icon as a whole-number nearest scale of one of the two.

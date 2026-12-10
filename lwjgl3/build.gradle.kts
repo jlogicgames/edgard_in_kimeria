@@ -93,8 +93,6 @@ application {
 sourceSets {
     main {
         resources.srcDirs("../assets")
-        // Web-only art (#824): the desktop build has no loading screen, so its jar leaves the file out.
-        resources.exclude("images/ui/loading-shield.png")
     }
 }
 

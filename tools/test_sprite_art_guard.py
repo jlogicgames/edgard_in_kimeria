@@ -282,7 +282,9 @@ class SpriteArtGuardTest(unittest.TestCase):
             issues = guard.exception_registry_issues(root, registry)
             self.assertTrue(any('android/build.gradle.kts' in issue and 'native build' in issue for issue in issues), issues)
 
-    WEB_ASSET = 'images/ui/loading-shield.png'
+    # No shipped picture is web only since #921; the guard itself is checked with a registered scratch picture.
+    WEB_ASSET = 'images/ui/web-only-scratch.png'
+    WEB_ASSETS = {WEB_ASSET: 'a scratch picture'}
 
     def native_root(self, directory, builds=None):
         """A scratch root holding the three build files (`builds` overrides a file's text), each leaving the web-only shield out."""
@@ -292,10 +294,9 @@ class SpriteArtGuardTest(unittest.TestCase):
             (root / build).write_text((builds or {}).get(build, f'resources.exclude("{self.WEB_ASSET}")'))
         return root
 
-    def test_the_web_only_shield_is_registered(self):
-        self.assertIn(self.WEB_ASSET, guard.WEB_ONLY_ASSETS)
+    def test_a_web_only_picture_every_build_leaves_out_passes(self):
         with tempfile.TemporaryDirectory() as directory:
-            self.assertEqual([], guard.web_only_asset_issues(self.native_root(directory)))
+            self.assertEqual([], guard.web_only_asset_issues(self.native_root(directory), self.WEB_ASSETS))
 
     def test_a_comment_that_names_the_picture_is_not_an_exclude(self):
         asset = f'"{self.WEB_ASSET}"'
@@ -304,7 +305,7 @@ class SpriteArtGuardTest(unittest.TestCase):
                         f'val kept = {asset}\nexclude("**/.DS_Store")'):
             with tempfile.TemporaryDirectory() as directory:
                 root = self.native_root(directory, {'android/build.gradle.kts': comment})
-                issues = guard.web_only_asset_issues(root)
+                issues = guard.web_only_asset_issues(root, self.WEB_ASSETS)
                 self.assertTrue(any('android/build.gradle.kts' in issue and 'exclude' in issue for issue in issues), (comment, issues))
 
     def test_removing_the_picture_from_an_exclude_call_fails_and_real_calls_pass(self):
@@ -312,16 +313,16 @@ class SpriteArtGuardTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = self.native_root(directory, {'android/build.gradle.kts': listed, 'core/build.gradle.kts':
                                                 f'// web only\nresources.exclude("{self.WEB_ASSET}")\n'})
-            self.assertEqual([], guard.web_only_asset_issues(root), 'a glob with /* inside a string is not a comment')
+            self.assertEqual([], guard.web_only_asset_issues(root, self.WEB_ASSETS), 'a glob with /* inside a string is not a comment')
             (root / 'android/build.gradle.kts').write_text(listed.replace(f', "{self.WEB_ASSET}"', '') + f'\n// {self.WEB_ASSET}\n')
-            issues = guard.web_only_asset_issues(root)
+            issues = guard.web_only_asset_issues(root, self.WEB_ASSETS)
             self.assertTrue(any('android/build.gradle.kts' in issue and 'exclude' in issue for issue in issues), issues)
 
     def test_a_missing_build_file_is_reported_not_a_crash(self):
         with tempfile.TemporaryDirectory() as directory:
             root = self.native_root(directory)
             (root / 'lwjgl3/build.gradle.kts').unlink()
-            issues = guard.web_only_asset_issues(root)
+            issues = guard.web_only_asset_issues(root, self.WEB_ASSETS)
             self.assertTrue(any('lwjgl3/build.gradle.kts' in issue and 'missing' in issue for issue in issues), issues)
 
     def test_the_real_build_files_leave_the_picture_out_with_a_call(self):
@@ -330,6 +331,36 @@ class SpriteArtGuardTest(unittest.TestCase):
                 code = guard.code_without_comments((guard.ROOT / build).read_text(encoding='utf-8'))
                 self.assertTrue(guard.build_excludes(code, asset), (build, asset))
         self.assertEqual([], guard.web_only_asset_issues(guard.ROOT))
+
+    def drawing_root(self, directory, source, exclude):
+        """A scratch root with one picture, one note, one core source and three build files holding `exclude`."""
+        root = self.native_root(directory, {build: exclude for build in guard.NATIVE_BUILD_FILES})
+        for relative, text in (('assets/images/ui/closed-book.png', ''), ('assets/images/ui/README.md', ''),
+                               (guard.CORE_SOURCES + '/Screen.java', source)):
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / relative).write_text(text)
+        return root
+
+    def test_a_picture_the_shared_code_names_must_be_in_every_native_build(self):
+        for source in ('String ART = "images/ui/closed-book.png";', 'String art = "images/ui/closed-" + name + ".png";',
+                       'String art = folder + "closed-book.png";'):
+            for exclude in ('resources.exclude("images/ui/closed-book.png")', 'exclude("**/.DS_Store", "**/closed-*.png")',
+                            'exclude("images/ui/**")'):
+                with tempfile.TemporaryDirectory() as directory:
+                    issues = guard.native_missing_asset_issues(self.drawing_root(directory, source, exclude))
+                    self.assertEqual(len(guard.NATIVE_BUILD_FILES), len(issues), (source, exclude, issues))
+                    self.assertIn('images/ui/closed-book.png', issues[0])
+
+    def test_leaving_out_what_no_shared_code_names_passes(self):
+        for source, exclude in (('// "images/ui/closed-book.png" is the web screen\n', 'exclude("images/ui/closed-book.png")'),
+                                ('String ART = "images/ui/open-book.png";', 'exclude("images/ui/closed-book.png")'),
+                                ('String ART = "images/ui/closed-book.png";', 'exclude("**/.DS_Store", "images/ui/README.md")'),
+                                ('String ART = "images/ui/closed-book.png";', '// exclude("images/ui/closed-book.png")')):
+            with tempfile.TemporaryDirectory() as directory:
+                self.assertEqual([], guard.native_missing_asset_issues(self.drawing_root(directory, source, exclude)), (source, exclude))
+
+    def test_the_real_native_builds_carry_every_picture_the_shared_code_names(self):
+        self.assertEqual([], guard.native_missing_asset_issues(guard.ROOT))
 
     def test_hook_checks_real_files_written_by_any_tool_and_blocks_finish(self):
         with tempfile.TemporaryDirectory() as directory:

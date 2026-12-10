@@ -123,10 +123,12 @@ class HealerFlightsTest {
         for (int slot = 0; slot < HealerDialogueView.ROWS; slot++) assertFalse(view.flights().waiting(slot));
     }
 
-    @Test void thePaidScreensWaitingIconsNeverOverlapItsMessageInAnyLanguage() {
-        float iconRight = HealerDialogueView.PAID_ICON_X + HealerDialogueView.ROW_ICON;
-        assertTrue(HealerDialogueView.PAID_TEXT_X >= iconRight + HealerDialogueView.ROW_GAP, "the message starts right of the icon column");
-        assertTrue(HealerDialogueView.PAID_TEXT_X + HealerDialogueView.PAID_TEXT_W <= HealerDialogueView.MIDDLE_X + HealerDialogueView.MIDDLE_W, "and stays in the column");
+    /** The paid screen's icons wait in their row under the thread; the words of the payment stand below them. */
+    @Test void thePaidScreensWaitingIconsStandAboveItsMessage() {
+        assertTrue(HealerDialogueView.THREAD_Y + HealerDialogueView.THREAD_H <= HealerDialogueView.CHECKLIST_Y, "icons under the thread");
+        assertTrue(HealerDialogueView.CHECKLIST_Y + HealerDialogueView.ROW_ICON <= HealerDialogueView.PAID_TOP, "the message under the icons");
+        assertTrue(HealerDialogueView.itemX(0) >= BookPage.LEFT
+            && HealerDialogueView.itemX(HealerDialogueView.ROWS - 1) + HealerDialogueView.ROW_ICON <= BookPage.LEFT + BookPage.WIDTH, "on the left leaf");
     }
 
     @Test void theFairysFirstDrawnFrameIsTheStartOfHerTwinkleNotAFrameIntoIt() {
@@ -154,9 +156,9 @@ class HealerFlightsTest {
             assertFalse(HealerDialogueView.fairyLine(other), "only the fairy piece (#773): " + other.kind());
     }
 
-    @Test void theFairyFliesAcrossTheEmptyColumnAndNeverCrossesTheThread() {
-        Rectangle keepOut = new Rectangle(HealerDialogueView.THREAD_X - HealerDialogueView.THREAD_KEEP_OUT, HealerDialogueView.THREAD_Y - HealerDialogueView.THREAD_KEEP_OUT,
-            HealerDialogueView.THREAD_W + 2 * HealerDialogueView.THREAD_KEEP_OUT, HealerDialogueView.THREAD_H + 2 * HealerDialogueView.THREAD_KEEP_OUT);
+    @Test void theFairyFliesOverThePortraitsAndNeverCrossesTheThread() {
+        Rectangle keepOut = new Rectangle(HealerDialogueView.THREAD_FROM - HealerDialogueView.THREAD_KEEP_OUT, HealerDialogueView.THREAD_Y - HealerDialogueView.THREAD_KEEP_OUT,
+            HealerDialogueView.THREAD_SPAN + 2 * HealerDialogueView.THREAD_KEEP_OUT, HealerDialogueView.THREAD_H + 2 * HealerDialogueView.THREAD_KEEP_OUT);
         Vector2 at = new Vector2();
         float half = HealerDialogueView.FAIRY_SIZE / 2f;
         float last = Float.MAX_VALUE;
@@ -165,7 +167,8 @@ class HealerFlightsTest {
             HealerDialogueView.fairyPosition(lt, at);
             Rectangle body = new Rectangle(at.x - half, at.y - half, 2 * half, 2 * half);
             assertFalse(body.overlaps(keepOut), "she clears the thread at " + lt + " s");
-            assertTrue(at.y + half < HealerDialogueView.WINDOW_Y + HealerDialogueView.WINDOW, "and stays above the plates");
+            assertTrue(at.y + half < HealerDialogueView.WINDOW_Y + HealerDialogueView.WINDOW, "and stays above the names");
+            assertTrue(at.y - half >= IntroBook.LEAF_TOP && at.x + half <= IntroBook.SPINE_X, "on the left leaf, off the words, at " + lt);
             if (lt >= HealerDialogueView.FAIRY_APPEAR && lt <= HealerDialogueView.FAIRY_APPEAR + HealerDialogueView.FAIRY_FLIGHT) {
                 assertTrue(at.x <= last + 1e-3f, "she only moves towards Edgard");
                 last = at.x;

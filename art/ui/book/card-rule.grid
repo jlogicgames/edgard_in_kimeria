@@ -1,0 +1,5 @@
+# A ruled line of the library card (#904, D217), typed by hand: one pixel high, tiled along the line.
+size 8 1
+color r a8844a
+frame rule
+rrrrrrrr

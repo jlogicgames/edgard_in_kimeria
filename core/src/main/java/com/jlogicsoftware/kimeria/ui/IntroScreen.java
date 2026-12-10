@@ -6,16 +6,21 @@ import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.Assets;
 import com.badlogic.gdx.math.MathUtils;
+import com.jlogicsoftware.kimeria.localization.Language;
+import com.jlogicsoftware.kimeria.localization.Msg;
 
 /**
  * Real-time opening/ending story in logical pixels; independent of gameplay time scaling. Static pages (#336): after a
  * black fade-in the paragraphs of a page appear one after another, top to bottom, and stay; the player turns the page
  * and the last turn fades to black. With instant text (#342) a page appears whole and turns at once.
- * <p>The ending (#416, D95) draws the Kimeria arms above its text: dark for a short hold, the sun lights up on it, and only then
- * does the text appear (D95, #573); it is lit whenever the page is shown whole (instant text, a press).
  * <p>The opening is read on an open book (#535, #536, D133): a page is a leaf, two leaves make a spread. The left leaf reads, a
  * press moves on to the right leaf (the left one stays), and the next press turns the spread: both leaves' text fades, the
  * right leaf flies over the spine and the next spread's left leaf starts. Instant text skips the fade and the flight.
+ * <p>The ending is on the same book (#903, D217), three spreads: two leaves of text; the Kimeria arms on a left leaf with the
+ * paragraph that brings the light back beside them; and the last page, the closing word with the inside of the back cover
+ * ({@link Endpaper}, #904), which shows whole at once and closes the book at the next press. The arms' leaf has no words: the
+ * shield is dark for a short hold, the sun lights up on it, and the reading goes on to the right leaf by itself, where the text
+ * appears (D95, #573). It is lit whenever it is shown whole (instant text, a press).
  */
 public final class IntroScreen {
     public enum State { FADE_IN, READING, FADE_OUT, DONE }
@@ -23,8 +28,8 @@ public final class IntroScreen {
     public enum Phase { REVEAL, WAIT, TURN }
 
     public static final float FADE_IN_SECONDS = 2f, FADE_OUT_SECONDS = 1f;
-    /** Side margin of the text column (the wrap width is the screen width minus both). */
-    public static final float TEXT_MARGIN = 64f;
+    /** The closed book lies whole this long before it fades; a fresh press or a skip cuts it short (#904, D217). */
+    public static final float CLOSED_HOLD_SECONDS = 1f;
     /** A paragraph fades in over {@code PARAGRAPH_FADE_SECONDS}; the next starts {@code PARAGRAPH_STAGGER_SECONDS} after it. */
     public static final float PARAGRAPH_FADE_SECONDS = 0.9f, PARAGRAPH_STAGGER_SECONDS = 1.6f;
     /** The page fades out this long before the next one starts. */
@@ -44,19 +49,20 @@ public final class IntroScreen {
     public static final int CUE_SIZE = 8;
     private static final float CUE_PULSE_SPEED = 4f, CUE_ALPHA_BASE = 0.55f, CUE_ALPHA_SWING = 0.45f;
 
-    /** The arms on the ending page (#416, D95): 3x (72x108), top at the text top of other pages, 20 px above the ending's text. */
+    /** The arms of the ending (#416, D95): 3x (72x108), in the middle of the left leaf of the second spread. */
     public static final int ARMS_SCALE = 3;
-    public static final float ARMS_TOP = IntroPages.TEXT_TOP, ARMS_GAP = 20f;
-    public static final float ENDING_TEXT_TOP = ARMS_TOP + KimeriaArms.HEIGHT * ARMS_SCALE + ARMS_GAP;
+    public static final float ARMS_CENTER_X = BookPage.LEFT + BookPage.WIDTH / 2f, ARMS_TOP = 110f;
     /**
      * The sun lights in these steps, each ending this many seconds after the dark hold (1.0 s in all), then holds
      * {@link KimeriaArms#LIT}. The flare is the light bursting out once before it settles. The text waits for it (D95, #573).
      */
     private static final int[] LIGHT_FRAMES = {KimeriaArms.EMBER, KimeriaArms.GLOW, KimeriaArms.KINDLE, KimeriaArms.FLARE};
     private static final float[] LIGHT_FRAME_ENDS = {0.2f, 0.4f, 0.6f, 1.0f};
-    /** On the page with the sun the shield stays dark this long, then lights; the text starts {@code TEXT_BEAT_SECONDS} after it is lit. */
+    /** On the arms' leaf the shield stays dark this long, then lights; the text starts {@code TEXT_BEAT_SECONDS} after it is lit. */
     public static final float ARMS_DARK_HOLD_SECONDS = 0.5f, TEXT_BEAT_SECONDS = 0.25f;
-    /** When the sun is lit and when the first paragraph starts to fade in, from the start of its page. */
+    /** The dark shield comes up over this long once its leaf has landed, within the dark hold. */
+    public static final float ARMS_APPEAR_SECONDS = 0.25f;
+    /** When the sun is lit and when the reading moves on to the text beside it, from the start of the arms' leaf. */
     public static final float ARMS_LIT_AT = ARMS_DARK_HOLD_SECONDS + LIGHT_FRAME_ENDS[LIGHT_FRAME_ENDS.length - 1];
     public static final float TEXT_START_AT = ARMS_LIT_AT + TEXT_BEAT_SECONDS;
 
@@ -64,7 +70,7 @@ public final class IntroScreen {
     private final String text;
     private final IntroPages pages;
     private final BitmapFontCache[] blocks;
-    /** The open book behind the pages (the opening); null for a story on black (the ending, tests). */
+    /** The open book behind the pages; null in headless tests. */
     private final IntroBook book;
     /** True when the pages are the leaves of a book, even when no art is drawn (tests, headless). */
     private final boolean leaves;
@@ -73,10 +79,17 @@ public final class IntroScreen {
     private final TextureRegion cue;
     /** Null for a story without the arms (the opening). */
     private final KimeriaArms arms;
-    /** True for the ending: its arms are drawn (or, headless, its page is split under them). */
-    private final boolean sun;
-    /** The paragraph that brings the light back, its page and when it starts to fade in on that page. */
-    private final int lightParagraph, lightPage;
+    /** The paragraph that brings the light back. */
+    private final int lightParagraph;
+    /** The leaf that carries only the arms, or -1 for a story without them. */
+    private final int sunPage;
+    /** The leaf of the closing word, the left one of the last spread (#904), or -1 for a story without it. */
+    private final int endPage;
+    /** The last spread's art and words; null in headless tests and for the opening. */
+    private Endpaper endpaper;
+    /** The press on the last page closed the book: the closed cover is held, then fades out. */
+    private boolean closed;
+    private float holding;
     private State state = State.FADE_IN;
     private Phase phase = Phase.REVEAL;
     private int page, reached;
@@ -92,7 +105,7 @@ public final class IntroScreen {
         this(text, pages, blocks, instant, screenWidth, cue, null);
     }
 
-    /** As above, with the Kimeria arms drawn over the text when {@code arms} is not null (the ending). */
+    /** As above, with the Kimeria arms drawn on their leaf when {@code arms} is not null (the ending). */
     public IntroScreen(String text, IntroPages pages, BitmapFontCache[] blocks, boolean instant, float screenWidth, TextureRegion cue,
                        KimeriaArms arms) {
         this(text, pages, blocks, instant, screenWidth, cue, arms, null, false);
@@ -105,11 +118,9 @@ public final class IntroScreen {
         this.leaves = leaves;
         this.cue = cue;
         this.arms = arms;
-        this.sun = arms != null || pages.top(0) == ENDING_TEXT_TOP;
         this.lightParagraph = lightParagraph(pages);
-        int at = 0;
-        while (pages.end(at) <= lightParagraph) at++;
-        this.lightPage = at;
+        this.sunPage = sunPage(pages);
+        this.endPage = sunPage < 0 ? -1 : pages.pageCount() - 1;
         this.cueCenterX = screenWidth / 2f;
         this.text = text;
         this.pages = pages;
@@ -117,18 +128,37 @@ public final class IntroScreen {
         this.instant = instant;
     }
 
-    /** Splits {@code text} into pages with the body font and caches one text block per paragraph (once, at load). */
-    public static IntroScreen open(String text, Overlay overlay, Assets assets, float screenWidth, boolean instant) {
-        return open(text, overlay, assets, screenWidth, instant, null);
+    /** The first spread of the ending holds two leaves of text, so as many paragraphs must precede the light. */
+    private static final int LEAVES_PER_SPREAD = TaleSpreads.LEAVES_PER_SPREAD;
+
+    /** The leaf with nothing written on it, which is the arms'; -1 when every leaf has words. */
+    private static int sunPage(IntroPages pages) {
+        for (int page = 0; page < pages.pageCount(); page++)
+            if (pages.end(page) == pages.first(page) + 1 && pages.paragraph(pages.first(page)).isEmpty()) return page;
+        return -1;
     }
 
-    /** As above; with {@code arms} (the ending) the text starts at {@link #ENDING_TEXT_TOP}, under the arms. */
-    public static IntroScreen open(String text, Overlay overlay, Assets assets, float screenWidth, boolean instant, KimeriaArms arms) {
-        float wrap = screenWidth - TEXT_MARGIN * 2f;
-        IntroPages pages = split(text, paragraph -> overlay.bodyHeight(paragraph, wrap), arms != null);
-        BitmapFontCache[] blocks = new BitmapFontCache[pages.paragraphCount()];
-        for (int i = 0; i < blocks.length; i++) blocks[i] = overlay.bodyBlock(pages.paragraph(i), screenWidth / 2f, pages.top(i), wrap);
-        return new IntroScreen(text, pages, blocks, instant, screenWidth, assets.region(CUE_ART, 0, 0, CUE_SIZE, CUE_SIZE), arms);
+    /**
+     * The leaves of the ending (#903, #904, D217), from its paragraphs and without changing a word: the first paragraph, the rest up
+     * to the one that brings the light back, the arms' blank leaf, the light, and the closing line on the last page.
+     */
+    public static String[] endingLeaves(String text) {
+        String[] parts = text.split("\n\n");
+        int light = parts.length - 1;
+        while (light > 0 && isClosingLine(parts[light])) light--;
+        if (light < LEAVES_PER_SPREAD) throw new IllegalStateException("The ending needs two paragraphs before the light: " + text);
+        if (light == parts.length - 1) throw new IllegalStateException("The ending needs its closing line in capitals: " + text);
+        return new String[]{parts[0], String.join("\n\n", java.util.Arrays.copyOfRange(parts, 1, light)), "", parts[light],
+            String.join("\n\n", java.util.Arrays.copyOfRange(parts, light + 1, parts.length))};
+    }
+
+    /** The ending on its book, with the arms and the last page. */
+    public static IntroScreen openEnding(Language language, Overlay overlay, Assets assets, float screenWidth, boolean instant,
+                                         KimeriaArms arms) {
+        String text = Msg.ENDING_STORY.t(language);
+        IntroScreen ending = onBook(text, endingLeaves(text), overlay, assets, screenWidth, instant, arms);
+        ending.endpaper = new Endpaper(Msg.LIBRARY_CARD.t(language), Msg.TITLE.t(language), overlay, assets);
+        return ending;
     }
 
     /**
@@ -136,17 +166,21 @@ public final class IntroScreen {
      * blocks built once at load, left-aligned in dark ink at the column of their leaf.
      */
     public static IntroScreen openBook(String[] leaves, Overlay overlay, Assets assets, float screenWidth, boolean instant) {
-        IntroPages pages = IntroPages.ofLeaves(leaves, p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
-        BitmapFontCache[] blocks = new BitmapFontCache[pages.paragraphCount()];
-        for (int i = 0; i < blocks.length; i++)
-            blocks[i] = overlay.storyBlock(pages.paragraph(i), IntroBook.columnLeft(pages.pageOf(i)), pages.top(i), IntroBook.COLUMN_WIDTH);
-        return new IntroScreen(String.join("\n\n", leaves), pages, blocks, instant, screenWidth,
-            assets.region(CUE_ART, 0, 0, CUE_SIZE, CUE_SIZE), null, new IntroBook(assets), true);
+        return onBook(String.join("\n\n", leaves), leaves, overlay, assets, screenWidth, instant, null);
     }
 
-    /** The page split {@link #open} uses: under the arms ({@link #ENDING_TEXT_TOP}) or at the usual text top. */
-    public static IntroPages split(String text, IntroPages.Measure measure, boolean withArms) {
-        return IntroPages.split(text, measure, withArms ? ENDING_TEXT_TOP : IntroPages.TEXT_TOP);
+    private static IntroScreen onBook(String text, String[] leaves, Overlay overlay, Assets assets, float screenWidth, boolean instant,
+                                      KimeriaArms arms) {
+        IntroPages pages = IntroPages.ofLeaves(leaves, p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP,
+            IntroBook.PARAGRAPH_GAP);
+        BitmapFontCache[] blocks = new BitmapFontCache[pages.paragraphCount()];
+        for (int i = 0; i < blocks.length; i++)
+            blocks[i] = arms != null && pages.pageOf(i) == pages.pageCount() - 1
+                // the closing word stands over the drawings, centred on its leaf (#904)
+                ? overlay.headingBlock(pages.paragraph(i), BookPage.LEFT, Endpaper.CLOSING_TOP, BookPage.WIDTH, BookPage.INK)
+                : overlay.storyBlock(pages.paragraph(i), IntroBook.columnLeft(pages.pageOf(i)), pages.top(i), IntroBook.COLUMN_WIDTH);
+        return new IntroScreen(text, pages, blocks, instant, screenWidth,
+            assets.region(CUE_ART, 0, 0, CUE_SIZE, CUE_SIZE), arms, new IntroBook(assets), true);
     }
 
     /**
@@ -204,14 +238,21 @@ public final class IntroScreen {
      */
     public boolean turn() {
         if (state != State.READING || lock > 0f) return false;
+        if (closed) { skip(); return true; } // a fresh press on the closed book ends its hold
         switch (phase) {
             case REVEAL -> {
                 // D95 (#573): a press while the sun lights completes the sun (the text then reveals as usual); it never skips it unseen.
-                if (phaseTime < textStart()) { phaseTime = textStart(); lock = INPUT_LOCK_SECONDS; }
+                if (page == sunPage) { phaseTime = TEXT_START_AT; lock = INPUT_LOCK_SECONDS; }
                 else showWholePage();
             }
             case WAIT -> {
-                if (page == pages.pageCount() - 1) skip();
+                if (page == pages.pageCount() - 1) {
+                    if (page == endPage) { // the press on the last page closes the book (#904)
+                        closed = true;
+                        holding = CLOSED_HOLD_SECONDS;
+                        lock = INPUT_LOCK_SECONDS;
+                    } else skip();
+                }
                 else if (instant || leaving()) startPage(page + 1);
                 else { phase = Phase.TURN; phaseTime = 0f; }
             }
@@ -231,8 +272,12 @@ public final class IntroScreen {
                 lock = Math.max(0f, lock - dt);
                 cueTime += dt;
                 phaseTime += dt;
-                if (phase == Phase.REVEAL && phaseTime >= revealSeconds()) showWholePage();
+                if (phase == Phase.REVEAL && phaseTime >= revealSeconds()) {
+                    if (page == sunPage) startPage(page + 1); // the sun is lit: on to the words beside it
+                    else showWholePage();
+                }
                 else if (phase == Phase.TURN && phaseTime >= turnSeconds()) startPage(page + 1);
+                if (closed && (holding -= dt) <= 0f) skip();
             }
             case FADE_OUT -> {
                 fadeElapsed = Math.min(FADE_OUT_SECONDS, fadeElapsed + dt);
@@ -259,12 +304,13 @@ public final class IntroScreen {
     }
 
     private void startPage(int index) {
+        if (instant && index == sunPage) index++; // lit at once: nothing to wait for on the arms' leaf
         page = index;
         reached = Math.max(reached, index + 1);
         phaseTime = 0f;
         lock = INPUT_LOCK_SECONDS;
         phase = Phase.REVEAL;
-        if (instant) showWholePage();
+        if (instant || index == endPage) showWholePage(); // the last page is there whole: a word and drawings, nothing to read in turn
     }
 
     private void showWholePage() {
@@ -275,11 +321,9 @@ public final class IntroScreen {
     }
 
     private float revealSeconds() {
-        return textStart() + (pages.end(page) - pages.first(page) - 1) * PARAGRAPH_STAGGER_SECONDS + PARAGRAPH_FADE_SECONDS;
+        if (page == sunPage) return TEXT_START_AT;
+        return (pages.end(page) - pages.first(page) - 1) * PARAGRAPH_STAGGER_SECONDS + PARAGRAPH_FADE_SECONDS;
     }
-
-    /** Seconds after its page starts that the text begins to appear: after the sun on the page with the sun, else at once. */
-    private float textStart() { return sun && page == lightPage ? TEXT_START_AT : 0f; }
 
     /** Opacity (0 to 1) of paragraph {@code index}: zero outside the current page and before its turn to appear. */
     public float paragraphAlpha(int index) {
@@ -290,32 +334,54 @@ public final class IntroScreen {
         return switch (phase) {
             case WAIT -> 1f;
             case TURN -> turnFade();
-            case REVEAL -> MathUtils.clamp((phaseTime - textStart() - (index - pages.first(page)) * PARAGRAPH_STAGGER_SECONDS) / PARAGRAPH_FADE_SECONDS, 0f, 1f);
+            case REVEAL -> MathUtils.clamp((phaseTime - (index - pages.first(page)) * PARAGRAPH_STAGGER_SECONDS) / PARAGRAPH_FADE_SECONDS, 0f, 1f);
         };
     }
 
     /**
-     * The arms frame now: dark for a short hold when the page with the sun starts, then the lighting steps, then lit; the
-     * text appears only after that (D95, #573). Lit at once
-     * whenever the page is whole (instant text, a press during the reveal, the wait for the turn), so D77's final state holds.
-     * An Escape during the reveal freezes the frame it had while the story fades out.
+     * The arms frame now: dark for a short hold when their leaf starts, then the lighting steps, then lit; the text beside them
+     * appears only after that (D95, #573). Lit at once with instant text or a press. An Escape on their leaf freezes the frame it
+     * had while the story fades out.
      */
     public int armsFrame() {
-        if (instant || page > lightPage) return KimeriaArms.LIT;
-        if (page < lightPage || state == State.FADE_IN) return KimeriaArms.DARK;
-        if (phase != Phase.REVEAL) return KimeriaArms.LIT;
+        if (instant || page > sunPage) return KimeriaArms.LIT;
+        if (page < sunPage || state == State.FADE_IN) return KimeriaArms.DARK;
         float t = phaseTime - ARMS_DARK_HOLD_SECONDS;
         if (t < 0f) return KimeriaArms.DARK;
         for (int i = 0; i < LIGHT_FRAMES.length; i++) if (t < LIGHT_FRAME_ENDS[i]) return LIGHT_FRAMES[i];
         return KimeriaArms.LIT;
     }
 
-    /** Queues the visible paragraphs (text, Y-up pass) and draws the arms and the page-turn cue (Y-down screen projection). */
+    /** Whether the arms are on the open spread. */
+    public boolean armsShown() { return sunPage >= 0 && page >= sunPage && page != endPage; }
+
+    /** Whether the last spread, the closing word beside the inside of the back cover, is open. */
+    public boolean endpaperShown() { return endPage >= 0 && page == endPage && !closed; }
+
+    /** Whether the book has been closed after the last page. */
+    public boolean bookClosed() { return closed; }
+
+    /** How strongly the arms show: they come up on their own leaf, and are whole from then on and with instant text. */
+    public float armsAlpha() {
+        if (instant || page != sunPage || state != State.READING || phase != Phase.REVEAL) return 1f;
+        return Math.min(1f, phaseTime / ARMS_APPEAR_SECONDS);
+    }
+
+    /** Queues the visible paragraphs (text, Y-up pass) and draws the arms, the last page and the page-turn cue (Y-down screen projection). */
     public void render(Batch batch, Overlay overlay) {
-        if (book != null) book.draw(batch, flight());
-        if (arms != null) arms.draw(batch, armsFrame(), cueCenterX, ARMS_TOP, ARMS_SCALE);
+        if (closed && endpaper != null) {
+            endpaper.drawClosed(batch, overlay);
+            return;
+        }
+        float flight = flight();
+        if (book != null) book.draw(batch, 0f);
+        // The inside of the back cover is already there while the leaf that covered it is still in the air.
+        if (endpaper != null && (endpaperShown() || flight >= 0f && page == endPage - 1)) endpaper.drawInside(batch);
+        if (arms != null && armsShown()) arms.draw(batch, armsFrame(), ARMS_CENTER_X, ARMS_TOP, ARMS_SCALE, armsAlpha());
+        if (book != null) book.drawLeafInFlight(batch, flight); // over everything the pages carry
         if (blocks == null) return;
         for (int i = pages.first(leaves && IntroBook.isRight(page) ? page - 1 : page); i < pages.end(page); i++) overlay.queueBlock(blocks[i], paragraphAlpha(i));
+        if (endpaper != null && endpaperShown() && state != State.DONE) endpaper.drawSpread(batch, overlay);
         if (state == State.READING && phase == Phase.WAIT && lock <= 0f) drawCue(batch);
         BitmapFontCache hint = skipHint == SkipHint.KEYBOARD ? keyboardHint : skipHint == SkipHint.GAMEPAD ? gamepadHint : null;
         if (hint != null && state != State.DONE) overlay.queueBlock(hint, SKIP_HINT_ALPHA * visibility);

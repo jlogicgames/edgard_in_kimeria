@@ -90,9 +90,9 @@ again after each collection return. Lines are chosen by state (`HealerDialogue` 
 | `HEALER_READY` | Healer | Everything collected | Tale since #371 ("ten times harder" until #874, now "five times harder"; the guardian); #538 (D134): "All is gathered" |
 | `HEALER_PAID` | Healer | After Pay | Tale since #371 (no narration of the player); #538 (D134): "my price is paid and my elixir runs in your veins" |
 | `HEALER_LOCK` | Healer | After Pay | Tale since #371; #538 (D134): the silver thread named in full, the elixir stays "until the guardian falls" |
-| `HEALER_RETURN`, `HEALER_BREW`, `HEALER_FIGHT` | Choice buttons | Choice step | Label, imperative |
-| `HEALER_RETRY_GO_BACK`, `HEALER_RETRY_FIGHT_ON` | Choice buttons of the offer after repeated boss deaths (#763, D183) | Choice step | Label, imperative |
-| `BAT`, `MUSHROOM`, `FOREST_COINS_COUNT`, `PAID` | Checklist beside the portraits | Every pre-boss meeting | Label |
+| `HEALER_RETURN`, `HEALER_BREW`, `HEALER_FIGHT` | Choices | Choice step | Label, imperative |
+| `HEALER_RETRY_GO_BACK`, `HEALER_RETRY_FIGHT_ON` | Choices of the offer after repeated boss deaths (#763, D183) | Choice step | Label, imperative |
+| `PAID` (`BAT`, `MUSHROOM` and `FOREST_COINS_COUNT` removed by #903: the checklist shows pictures and counts) | Checklist beside the portraits | Every pre-boss meeting | Label |
 | `COINS` | **Unused**: no code read it (the checklist uses `FOREST_COINS_COUNT`). **Deleted (#374)** from `Msg` and all five catalogs | Never | Label |
 
 ### 1.5 The healer after the boss (once per boss victory)
@@ -177,7 +177,7 @@ pulling Edgard back (D81, [#341](https://github.com/jlogicgames/edgard_in_kimeri
 
 | Key | Trigger | Voice |
 | --- | --- | --- |
-| `ENDING_STORY` | `completeLevel()` after the last level; same scrolling screen and music as the opening | Neutral third person, four one-line paragraphs and "THE END". **Since #372:** the healer's tale voice, two paragraphs and "THE END" |
+| `ENDING_STORY` | `completeLevel()` after the last level; same book and music as the opening | Neutral third person, four one-line paragraphs and "THE END". **Since #372:** the healer's tale voice, two paragraphs and "THE END" |
 
 ### 1.11 Exposure summary
 
@@ -303,7 +303,7 @@ item may stay in this document as an untracked gap once committed: each needs it
 | --- | --- | --- |
 | Zone message | 20 px font, 400 px, two lines (D50, `LocalizationLayoutTest`) | EN source at most 60 characters and at most two sentences, so translations (de runs about 25 % longer) keep their margin |
 | Label above the hero | 13 px font, 200 px (D50) | Each label word list stays at most three words |
-| Dialogue line | 402 px, at most four lines, the four-line cases pinned (D142, `HealerDialogueTest`; 556 px and three lines before) | EN at most 160 characters per line, one image or one instruction per line |
+| Dialogue line | 24 px, 236 px, at most eight lines a page and two pages a line (D217, `HealerDialogueTest`; 402 px and four lines before) | EN at most 160 characters per line, one image or one instruction per line |
 | Opening and ending | None | Per page of #336: at most three paragraphs, EN at most 300 characters per page |
 
 ### 4.4 Glossary (draft)

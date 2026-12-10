@@ -65,13 +65,21 @@ public final class IntroBook {
      */
     public void draw(Batch batch, float flight) {
         batch.draw(book, 0f, 0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+        drawLeafInFlight(batch, flight);
+    }
+
+    /** The leaf in flight alone, over whatever the pages already carry (the turn of a menu page, #903); nothing outside (0, 1). */
+    public void drawLeafInFlight(Batch batch, float flight) { drawLeafInFlight(batch, flight, 1f); }
+
+    /** The same leaf at {@code alpha}, for a book that fades as a whole (#904). */
+    public void drawLeafInFlight(Batch batch, float flight, float alpha) {
         if (flight <= 0f || flight >= 1f) return;
         boolean lifting = flight < EDGE_ON;
         float across = lifting ? 1f - 2f * flight : 2f * flight - 1f; // 1 flat, 0 edge-on
         float width = Math.round(LEAF_WIDTH * across);
         if (width < 1f) return;
         float shade = 1f - (1f - FLIGHT_SHADE) * (1f - across);
-        batch.setColor(shade, shade, shade, 1f);
+        batch.setColor(shade, shade, shade, alpha);
         batch.draw(lifting ? rightLeaf : leftLeaf, lifting ? SPINE_X : SPINE_X - width, LEAF_TOP, width, LEAF_HEIGHT);
         batch.setColor(Color.WHITE);
     }

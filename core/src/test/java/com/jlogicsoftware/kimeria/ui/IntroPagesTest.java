@@ -14,14 +14,9 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The page split of the opening and the ending (#336), measured with the real body font's metrics in every language. */
+/** The leaves of the opening, the chapter and the ending (#336, #903), measured with the real story font's metrics in every language. */
 class IntroPagesTest {
-    private static final float WRAP = 640f - IntroScreen.TEXT_MARGIN * 2f;
-    private static final float SCREEN_HEIGHT = 360f;
-
     @BeforeAll static void natives() { GdxNativesLoader.load(); }
-
-    private static final String[] STORIES = {"ENDING_STORY"};
 
     /** The shipped catalog text, read straight from the file so the process-wide localization cache cannot hide a bad load. */
     private static String story(String key, Language language) {
@@ -31,95 +26,58 @@ class IntroPagesTest {
         return text;
     }
 
-    /** The ending (#416, D95) is split under the Kimeria arms, exactly as {@code IntroScreen.open} does in the game. */
-    private static boolean withArms(String story) { return story.equals("ENDING_STORY"); }
-
-    private static IntroPages split(String story, String text, Overlay overlay) {
-        return IntroScreen.split(text, p -> overlay.bodyHeight(p, WRAP), withArms(story));
-    }
-
     /**
      * The ending as #372 ships it (the healer tells it): the author-approved EN, pinned equal to the catalog, and a German
-     * written long on purpose (337 chars, longer than the shipped 321) as a margin case. The page must hold both under the arms.
+     * written long on purpose (337 chars, longer than the shipped 321) as a margin case. Its leaves must hold both.
      */
     private static final String HEALER_ENDING_EN = "Hear how my tale ends. From that forest Edgard walked a long road, and I guided him as I"
-        + " had promised. He defeated every enemy, and not one monster was left in Kimeria.\n\nThen the sun shone again, and the"
+        + " had promised.\n\nHe defeated every enemy, and not one monster was left in Kimeria.\n\nThen the sun shone again, and the"
         + " sleeping kingdom woke to the light. So ends my tale of Kimeria.\n\nTHE END";
     private static final String HEALER_ENDING_DE_LONG = "Höre, wie meine Geschichte endet. Von jenem Wald aus ging Edgard einen langen Weg,"
-        + " und ich führte ihn, wie ich es ihm versprochen hatte. Er besiegte alle Feinde, und in Kimeria blieb kein einziges Ungeheuer"
+        + " und ich führte ihn, wie ich es ihm versprochen hatte.\n\nEr besiegte alle Feinde, und in Kimeria blieb kein einziges Ungeheuer"
         + " übrig.\n\nDa schien die Sonne wieder, und das schlafende Königreich erwachte zum Licht. So endet meine Geschichte von"
         + " Kimeria.\n\nENDE";
 
-    private static Overlay overlay() {
-        Assets assets = new Assets() {
-            @Override public BitmapFont font(int size) { return new MetricsFont(size); }
-        };
-        return new Overlay(assets, 640, 360, null);
-    }
-
-    private static String rebuilt(IntroPages pages) {
-        StringBuilder text = new StringBuilder();
-        for (int page = 0; page < pages.pageCount(); page++)
-            for (int i = pages.first(page); i < pages.end(page); i++) text.append(text.length() == 0 ? "" : "\n\n").append(pages.paragraph(i));
-        return text.toString();
-    }
-
-    @Test void everyPageHoldsWholeParagraphsAndTogetherTheyAreTheWholeTextInEveryLanguage() {
-        Overlay overlay = overlay();
-        for (String story : STORIES) for (Language language : Language.values()) {
-            String text = story(story, language);
-            IntroPages pages = split(story, text, overlay);
-            String where = story + " " + language.code();
-            assertEquals(text, rebuilt(pages), where + ": the pages must carry the text unchanged");
-            assertTrue(pages.pageCount() >= 1, where);
-            int expected = 0;
-            for (int page = 0; page < pages.pageCount(); page++) {
-                assertEquals(expected, pages.first(page), where + ": no paragraph skipped or repeated");
-                assertTrue(pages.end(page) > pages.first(page), where + ": no empty page");
-                expected = pages.end(page);
-                for (int i = pages.first(page); i < pages.end(page); i++) System.out.printf("  para %d h=%.1f chars=%d%n", i, pages.height(i), pages.paragraph(i).length());
-                System.out.printf("PAGES %s page %d: paragraphs %d-%d, bottom %.1f of %.1f%n", where, page + 1,
-                    pages.first(page) + 1, pages.end(page), pages.bottom(page), IntroPages.TEXT_TOP + IntroPages.MAX_HEIGHT);
-            }
-            assertEquals(pages.paragraphCount(), expected, where);
-        }
-    }
-
-    @Test void noPageOverflowsTheScreenInAnyLanguageAndParagraphsReadTopToBottom() {
-        Overlay overlay = overlay();
-        for (String story : STORIES) for (Language language : Language.values()) {
-            IntroPages pages = split(story, story(story, language), overlay);
-            for (int page = 0; page < pages.pageCount(); page++) {
-                String where = story + " " + language.code() + " page " + (page + 1);
-                assertEquals(withArms(story) ? IntroScreen.ENDING_TEXT_TOP : IntroPages.TEXT_TOP, pages.top(pages.first(page)), where);
-                assertTrue(pages.bottom(page) <= IntroPages.PAGE_BOTTOM, where + " bottom " + pages.bottom(page));
-                assertTrue(pages.bottom(page) < SCREEN_HEIGHT, where);
-                for (int i = pages.first(page) + 1; i < pages.end(page); i++)
-                    assertEquals(pages.top(i - 1) + pages.height(i - 1) + IntroPages.PARAGRAPH_GAP, pages.top(i), 0.001f, where);
-            }
-        }
+    private static IntroPages endingPages(String text, Overlay overlay) {
+        return IntroPages.ofLeaves(IntroScreen.endingLeaves(text), p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP,
+            IntroBook.PARAGRAPH_GAP);
     }
 
     /**
-     * #416 (D95): the ending is one page under the arms in every language, today's text and the healer's ending of #372
-     * alike, and its text starts below the arms. Measured with the real body font: today's ending ends at 244 in every
-     * language, #372's EN at 237 and the long DE at 253, of {@link IntroPages#PAGE_BOTTOM} (304).
+     * #903, #904: the ending is the same leaves in every language, today's text and the long margin case alike: the first paragraph,
+     * the rest of the road, the arms' blank leaf, the light, and the closing line on the last page; every leaf fits at 24 px and no
+     * word is lost.
      */
-    @Test void theEndingIsOnePageUnderTheArmsWithTodaysTextAndTheHealersEnding() {
-        Overlay overlay = overlay();
-        float armsBottom = IntroScreen.ARMS_TOP + KimeriaArms.HEIGHT * IntroScreen.ARMS_SCALE;
-        assertTrue(armsBottom < IntroScreen.ENDING_TEXT_TOP, "the arms sit above the ending's text");
+    @Test void theEndingLeavesCarryTheWholeTextInEveryLanguage() {
+        Overlay overlay = storyOverlay();
         java.util.Map<String, String> endings = new java.util.LinkedHashMap<>();
         for (Language language : Language.values()) endings.put(language.code(), story("ENDING_STORY", language));
         endings.put("#372 en", HEALER_ENDING_EN);
         endings.put("#372 de (long)", HEALER_ENDING_DE_LONG);
         for (java.util.Map.Entry<String, String> ending : endings.entrySet()) {
-            IntroPages pages = split("ENDING_STORY", ending.getValue(), overlay);
-            System.out.printf("ENDING under the arms %s: bottom %.1f of %.1f%n", ending.getKey(), pages.bottom(0), IntroPages.PAGE_BOTTOM);
-            assertEquals(1, pages.pageCount(), ending.getKey() + ": the ending must stay one page");
-            assertEquals(IntroScreen.ENDING_TEXT_TOP, pages.top(0), ending.getKey());
-            assertTrue(pages.bottom(0) <= IntroPages.PAGE_BOTTOM, ending.getKey() + " bottom " + pages.bottom(0));
+            String[] leaves = IntroScreen.endingLeaves(ending.getValue());
+            assertEquals(5, leaves.length, ending.getKey());
+            assertTrue(IntroScreen.isClosingLine(leaves[4]), ending.getKey() + ": the last page holds the closing word");
+            assertEquals("", leaves[2], ending.getKey() + ": the arms' leaf has no words");
+            assertEquals(ending.getValue(), String.join("\n\n", leaves[0], leaves[1], leaves[3], leaves[4]), ending.getKey() + ": the text unchanged");
+            IntroPages pages = endingPages(ending.getValue(), overlay);
+            for (int leaf = 0; leaf < pages.pageCount(); leaf++) {
+                System.out.printf("ENDING %s leaf %d: bottom %.1f of %.1f%n", ending.getKey(), leaf + 1, pages.bottom(leaf), IntroPages.PAGE_BOTTOM);
+                assertTrue(pages.bottom(leaf) <= IntroPages.PAGE_BOTTOM, ending.getKey() + " leaf " + (leaf + 1) + " ends at " + pages.bottom(leaf));
+            }
         }
+    }
+
+    /** The arms stand on the left leaf of the second spread, in its column. */
+    @Test void theArmsStandOnTheirLeaf() {
+        float half = KimeriaArms.WIDTH * IntroScreen.ARMS_SCALE / 2f;
+        assertTrue(IntroScreen.ARMS_CENTER_X - half >= BookPage.LEFT && IntroScreen.ARMS_CENTER_X + half <= BookPage.LEFT + BookPage.WIDTH);
+        assertTrue(IntroScreen.ARMS_TOP >= BookPage.TOP && IntroScreen.ARMS_TOP + KimeriaArms.HEIGHT * IntroScreen.ARMS_SCALE <= BookPage.BOTTOM);
+    }
+
+    /** One text as one leaf, for the paragraph rules that do not depend on a font. */
+    private static IntroPages onePage(String text) {
+        return IntroPages.ofLeaves(new String[]{text}, p -> 7f, IntroPages.TEXT_TOP, 0f);
     }
 
     /** Word stems that bring the light back, per language: light or sun (lower case; "światł" is light, "świat" is world). */
@@ -144,7 +102,7 @@ class IntroPagesTest {
         assertTrue(IntroScreen.isClosingLine(parts[parts.length - 1]), where + ": the last paragraph is the closing line");
         for (int i = 0; i < parts.length - 1; i++)
             assertFalse(IntroScreen.isClosingLine(parts[i]), where + ": only one closing line, at the end: " + parts[i]);
-        IntroPages pages = IntroPages.split(text, p -> 7f);
+        IntroPages pages = onePage(text);
         int light = IntroScreen.lightParagraph(pages);
         assertEquals(parts.length - 2, light, where + ": the sun lights with the paragraph before the closing line");
         assertTrue(speaksOfLight(parts[light], language), where + ": the light paragraph brings the light back: " + parts[light]);
@@ -156,50 +114,25 @@ class IntroPagesTest {
         int paragraphs = story("ENDING_STORY", Language.ENGLISH).split("\n\n").length;
         for (Language language : Language.values())
             assertEndingStructure("ENDING_STORY " + language.code(), story("ENDING_STORY", language), language.code(), paragraphs);
-        assertEquals(3, paragraphs, "the healer's ending (#372): the road, the light, the closing line");
+        assertEquals(4, paragraphs, "the healer's ending (#372): the road in two (#903), the light, the closing line");
         assertTrue(story("ENDING_STORY", Language.ENGLISH).split("\n\n")[paragraphs - 2].startsWith("Then the sun shone again"));
         assertEquals(HEALER_ENDING_EN, story("ENDING_STORY", Language.ENGLISH), "the #372 stand-in is the shipped English");
     }
 
     @Test void theHealersEndingOf372KeepsTheSameStructure() {
-        assertEndingStructure("#372 en", HEALER_ENDING_EN, "en", 3);
-        assertEndingStructure("#372 de (long)", HEALER_ENDING_DE_LONG, "de", 3);
-        IntroPages healer = IntroPages.split(HEALER_ENDING_EN, p -> 7f);
+        assertEndingStructure("#372 en", HEALER_ENDING_EN, "en", 4);
+        assertEndingStructure("#372 de (long)", HEALER_ENDING_DE_LONG, "de", 4);
+        IntroPages healer = onePage(HEALER_ENDING_EN);
         assertTrue(healer.paragraph(IntroScreen.lightParagraph(healer)).startsWith("Then the sun shone again"));
     }
 
     @Test void theLightParagraphIsFoundFromTheTextNotByACount() {
-        assertEquals(1, IntroScreen.lightParagraph(IntroPages.split("a\n\nsun\n\nTHE END", p -> 7f)));
-        assertEquals(1, IntroScreen.lightParagraph(IntroPages.split("a\n\nsun\n\nTHE END\n\nFIN", p -> 7f)), "two closing lines");
-        assertEquals(2, IntroScreen.lightParagraph(IntroPages.split("a\n\nb\n\nsun", p -> 7f)), "no closing line");
+        assertEquals(1, IntroScreen.lightParagraph(onePage("a\n\nsun\n\nTHE END")));
+        assertEquals(1, IntroScreen.lightParagraph(onePage("a\n\nsun\n\nTHE END\n\nFIN")), "two closing lines");
+        assertEquals(2, IntroScreen.lightParagraph(onePage("a\n\nb\n\nsun")), "no closing line");
         assertTrue(IntroScreen.isClosingLine("КІНЕЦЬ"));
         assertFalse(IntroScreen.isClosingLine("Світло повернулося у світ."));
         assertFalse(IntroScreen.isClosingLine("..."));
-    }
-
-    @Test void aShiftedTopKeepsThePageBottomAndShrinksTheRoom() {
-        float top = IntroScreen.ENDING_TEXT_TOP, room = IntroPages.PAGE_BOTTOM - top;
-        IntroPages pages = IntroPages.split("a\n\nb", p -> room, top);
-        assertEquals(2, pages.pageCount(), "a paragraph that fills the room leaves none for the next");
-        assertEquals(top, pages.top(1));
-        assertEquals(IntroPages.PAGE_BOTTOM, pages.bottom(0), 0.001f);
-        assertThrows(IllegalStateException.class, () -> IntroPages.split("x", p -> room + 1f, top));
-    }
-
-    @Test void aParagraphTallerThanAPageIsAnErrorNotASilentOverflow() {
-        IllegalStateException error = assertThrows(IllegalStateException.class,
-            () -> IntroPages.split("short\n\ntoo tall", p -> p.startsWith("too") ? IntroPages.MAX_HEIGHT + 1f : 40f));
-        assertTrue(error.getMessage().contains("too tall"));
-    }
-
-    @Test void packingIsGreedyAndStartsANewPageExactlyWhenTheNextParagraphWouldNotFit() {
-        float h = (IntroPages.MAX_HEIGHT - IntroPages.PARAGRAPH_GAP) / 2f; // two paragraphs fill a page exactly
-        IntroPages pages = IntroPages.split("a\n\nb\n\nc", p -> h);
-        assertEquals(2, pages.pageCount());
-        assertEquals(2, pages.end(0));
-        assertEquals(3, pages.end(1));
-        assertEquals(IntroPages.TEXT_TOP, pages.top(2));
-        assertEquals(IntroPages.TEXT_TOP + IntroPages.MAX_HEIGHT, pages.bottom(0), 0.001f);
     }
 
     // ---- the opening on its book (#535, #536, D133): one page per leaf, measured in the story font ----

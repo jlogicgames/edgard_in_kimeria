@@ -30,6 +30,18 @@ public class PlayfieldViewport extends FitViewport {
         insetBottom = bottom;
     }
 
+    /**
+     * Lays the picture out in a window the way {@code layout} (already updated for it) asks: pinned to the top on a portrait phone,
+     * capped beside side bars, inside the safe insets. The game and the web loading screen both go through here, so the closed book
+     * does not move when loading ends (#921).
+     */
+    public void follow(TouchLayout layout, int width, int height, int left, int top, int right, int bottom) {
+        setTopAligned(layout.portrait());
+        setMaxScale(layout.pictureScale());
+        setSafeInsets(left, top, right, bottom);
+        update(width, height, false);
+    }
+
     @Override
     public void update(int windowWidth, int windowHeight, boolean centerCamera) {
         int screenWidth = windowWidth - insetLeft - insetRight, screenHeight = windowHeight - insetTop - insetBottom;

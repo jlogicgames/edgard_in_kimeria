@@ -11,6 +11,8 @@ import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.effects.VideoPalette;
 import com.jlogicsoftware.kimeria.effects.VideoText;
+import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.BossHud;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
@@ -25,6 +27,7 @@ import com.jlogicsoftware.kimeria.ui.RotatePrompt;
 import com.jlogicsoftware.kimeria.ui.TouchLayout;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -44,6 +47,11 @@ class LocalizationLayoutTest {
     }
 
     /** Wrapped line count (not a pixel threshold: the two-line limit must not depend on the font size). */
+    /** The height of a setting's row: its name's lines and one more for its value. */
+    private static float setting(BitmapFont font, Language language, Msg name, float rowH) {
+        return BookPage.rowHeight(rowH, lines(font, name.t(language), BookPage.ROW_TEXT_W) + 1);
+    }
+
     private static int lines(BitmapFont font, String text, float width) {
         return new GlyphLayout(font, text, Color.WHITE, width, Align.center, true).runs.size;
     }
@@ -94,11 +102,6 @@ class LocalizationLayoutTest {
         }
     }
 
-    private static void assertFits(BitmapFont button, String prefix, Language language, Msg label, Msg value) {
-        String row = label.t(language) + ": " + value.t(language);
-        assertTrue(new GlyphLayout(button, row).width <= 544, prefix + row);
-    }
-
     /** D185: the one face's sizes must fit every box in five languages. */
     @Test void localizedTextFitsActualMenusDialogueHelpAndTouchBounds() {
         var previous = Gdx.files;
@@ -114,17 +117,51 @@ class LocalizationLayoutTest {
             Overlay overlay = new Overlay(assets, 640, 360, null);
             for (Language language : Language.values()) {
                 String prefix = language.code() + " ";
-                for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.VIDEO, Msg.AUDIO, Msg.ASSIST, Msg.ABOUT, Msg.PAUSE_MENU, Msg.LOADING})
+                for (Msg message : new Msg[]{Msg.PAUSE_MENU, Msg.LOADING})
                     assertTrue(new GlyphLayout(title, message.t(language)).width <= 608, prefix + message);
-                for (Msg message : new Msg[]{Msg.PLAY, Msg.CONTINUE, Msg.NEW_GAME, Msg.CONFIRM, Msg.CANCEL,
-                    Msg.ABOUT, Msg.OPTIONS, Msg.AUDIO, Msg.ASSIST, Msg.EXIT, Msg.BACK, Msg.RESUME, Msg.RESTART_LEVEL, Msg.TALE_SO_FAR, Msg.EXIT_TO_MENU, Msg.CONTROLS})
+                for (Msg message : new Msg[]{Msg.RESUME, Msg.RESTART_LEVEL, Msg.TALE_SO_FAR, Msg.EXIT_TO_MENU})
                     assertTrue(new GlyphLayout(button, message.t(language)).width <= 544, prefix + message);
-                // The Video screen's rows (#905) with every value they can show.
-                assertTrue(new GlyphLayout(button, Msg.VIDEO.t(language)).width <= 544, prefix + Msg.VIDEO);
-                for (VideoPalette palette : VideoPalette.values()) assertFits(button, prefix, language, Msg.VIDEO_COLOURS, palette.label());
-                for (Msg value : new Msg[]{Msg.ON, Msg.OFF}) assertFits(button, prefix, language, Msg.VIDEO_CRT, value);
-                for (VideoText text : VideoText.values()) assertFits(button, prefix, language, Msg.VIDEO_TEXT_FILTER, text.label());
-                assertTrue(height(body, Msg.NEW_GAME_CONFIRMATION.t(language), 290) <= 80, prefix + "confirmation");
+                // The book (#903, D217): every heading is one line of its column and every plain row one line beside the arms.
+                for (Msg message : new Msg[]{Msg.TITLE, Msg.NEW_GAME, Msg.OPTIONS, Msg.VIDEO, Msg.AUDIO, Msg.ASSIST, Msg.ABOUT, Msg.RIGHT_HAND, Msg.LEFT_HAND})
+                    assertTrue(new GlyphLayout(title, message.t(language)).width <= BookPage.WIDTH, prefix + message);
+                for (Msg message : new Msg[]{Msg.CONTINUE, Msg.NEW_GAME, Msg.CONFIRM, Msg.CANCEL, Msg.ABOUT, Msg.OPTIONS, Msg.ASSIST,
+                    Msg.EXIT, Msg.BACK, Msg.CONTROLS, Msg.VIDEO, Msg.AUDIO})
+                    assertTrue(new GlyphLayout(title, message.t(language)).width <= BookPage.ROW_TEXT_W, prefix + message);
+                assertTrue(new GlyphLayout(title, Msg.PLAY.t(language)).width <= BookCover.TITLE_WIDTH, prefix + "play");
+                assertTrue(BookPage.CONFIRM_TEXT_TOP + lines(body, Msg.NEW_GAME_CONFIRMATION.t(language), BookPage.WIDTH) * FontSizes.TEXT_LINE
+                    <= BookPage.BOTTOM, prefix + "confirmation");
+                // A setting's row: its name on two lines at most, no word broken, and its value on one line under it.
+                for (Msg name : new Msg[]{Msg.LANGUAGE_LABEL, Msg.DISPLAY_LABEL, Msg.SOUND_LABEL, Msg.MUSIC_LABEL, Msg.LEFT_HANDED_LABEL,
+                    Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT, Msg.VIDEO_COLOURS, Msg.VIDEO_CRT, Msg.VIDEO_TEXT_FILTER}) {
+                    String[] values = name == Msg.LANGUAGE_LABEL ? new String[]{language.nativeName()}
+                        : name == Msg.DISPLAY_LABEL ? new String[]{Msg.FULLSCREEN.t(language), Msg.WINDOWED.t(language)}
+                        : name == Msg.VIDEO_COLOURS ? Arrays.stream(VideoPalette.values()).map(v -> v.label().t(language)).toArray(String[]::new)
+                        : name == Msg.VIDEO_TEXT_FILTER ? Arrays.stream(VideoText.values()).map(v -> v.label().t(language)).toArray(String[]::new)
+                        : new String[]{Msg.ON.t(language), Msg.OFF.t(language)};
+                    for (String value : values)
+                        assertTrue(new GlyphLayout(title, value).width <= BookPage.ROW_TEXT_W, prefix + name + " / " + value);
+                    assertTrue(lines(title, name.t(language), BookPage.ROW_TEXT_W) <= 2, prefix + name);
+                    for (String word : name.t(language).split(" "))
+                        assertTrue(new GlyphLayout(title, word).width <= BookPage.ROW_TEXT_W, prefix + name + " breaks the word " + word);
+                }
+                // Every page's rows stay on the leaf: Options and Audio on one, Video and Accessibility across the spread.
+                float options = setting(title, language, Msg.LANGUAGE_LABEL, BookPage.ROW_TIGHT_H) + BookPage.SETTING_GAP + 5 * BookPage.ROW_TIGHT_H;
+                float audio = setting(title, language, Msg.SOUND_LABEL, BookPage.ROW_H) + setting(title, language, Msg.MUSIC_LABEL, BookPage.ROW_H)
+                    + 2 * BookPage.SETTING_GAP + BookPage.ROW_H;
+                for (float height : new float[]{options, audio, 5 * BookPage.ROW_H})
+                    assertTrue(BookPage.centredTop(height) >= BookPage.TOP && BookPage.centredTop(height) + height <= BookPage.BOTTOM, prefix + "rows " + height);
+                Msg[][] spread = {{Msg.DISPLAY_LABEL, Msg.VIDEO_COLOURS, Msg.VIDEO_CRT, Msg.VIDEO_TEXT_FILTER}, {Msg.VIDEO_COLOURS, Msg.VIDEO_CRT, Msg.VIDEO_TEXT_FILTER},
+                    {Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT}};
+                for (Msg[] page : spread) {
+                    float left = BookPage.SPREAD_ROWS_TOP, right = BookPage.SPREAD_ROWS_TOP + BookPage.ROW_H; // Back
+                    for (int row = 0; row < page.length; row++) {
+                        if (row < BookPage.SPREAD_LEFT_ROWS)
+                            left += setting(title, language, page[row], BookPage.ROW_H) + (row + 1 < BookPage.SPREAD_LEFT_ROWS ? BookPage.SETTING_GAP : 0f);
+                        else right += setting(title, language, page[row], BookPage.ROW_H) + BookPage.SETTING_GAP; // Back follows
+                    }
+                    assertTrue(left <= BookPage.BOTTOM && right <= BookPage.BOTTOM, prefix + page[0] + " page ends at " + left + " / " + right);
+                }
+                assertTrue(ControlsView.ROWS_TOP + setting(title, language, Msg.LEFT_HANDED_LABEL, BookPage.ROW_FOOT_H) <= BookPage.BOTTOM, prefix + "left-handed row");
                 assertTrue(height(dialogue, Msg.HEALER.t(language), 100) <= 20, prefix + "speaker name");
                 assertTrue(new GlyphLayout(body, language.nativeName()).width <= 260, prefix + "language name");
                 assertTrue(height(hint, Msg.MENU_HINT.t(language), 608) <= 26, prefix + "menu hint");
@@ -144,83 +181,52 @@ class LocalizationLayoutTest {
                 // D138 (#492): the touch buttons carry pictograms, so the only touch text is the portrait strip's rotate prompt (D140, #493):
                 // at most two lines in the strip's 360 units minus the side margins, at the prompt's own large size.
                 assertTrue(lines(rotate, Msg.ROTATE_HINT.t(language), RotatePrompt.TEXT_WIDTH) <= 2, prefix + "rotate prompt");
-                // About (D135, #901): the blurb and the rules are one page in the 610 px panel, between the title and the one Back button.
-                String about = Msg.ABOUT_GAME_STORY.t(language) + "\n\n" + Msg.ABOUT_GAME_PLAY.t(language) + "\n\n" + Msg.ABOUT_RULES.t(language)
-                    + "\n\n" + Msg.ABOUT_GAME_MORE.t(language);
-                assertTrue(44 + height(body, about, 580) + 20 + 40 + 40 <= 332, prefix + "about page");
-                // Controls screen (D135), body font as drawn: hand headers in one 162 px line, the touch preview's button
-                // labels in 96 px and its stick label in 80 px; rows and cells are measured in ControlsViewTest.
-                for (Msg message : new Msg[]{Msg.RIGHT_HAND, Msg.LEFT_HAND})
-                    assertTrue(lines(body, message.t(language), ControlsView.HEADER_W) <= 1, prefix + message);
+                // About (D135, #901, on the book since #903): the story and the play on the left leaf, the rest and the rules on the
+                // right one, above its Back row.
+                assertTrue(BookPage.ABOUT_TEXT_TOP + FontSizes.TEXT_LINE * (lines(body, Msg.ABOUT_GAME_STORY.t(language), BookPage.WIDTH)
+                    + lines(body, Msg.ABOUT_GAME_PLAY.t(language), BookPage.WIDTH)) + BookPage.ABOUT_GAP <= BookPage.BOTTOM, prefix + "about, left");
+                assertTrue(BookPage.ABOUT_RIGHT_TOP + FontSizes.TEXT_LINE * (lines(body, Msg.ABOUT_GAME_MORE.t(language), BookPage.WIDTH)
+                    + lines(body, Msg.ABOUT_RULES.t(language), BookPage.WIDTH)) + BookPage.ABOUT_GAP <= BookPage.ABOUT_BACK_TOP, prefix + "about, right");
+                // Controls (D135): the touch preview's button and stick labels; the tables are measured in ControlsViewTest.
                 for (Msg message : new Msg[]{Msg.ATTACK, Msg.FIREBALL, Msg.JUMP})
                     assertTrue(lines(body, message.t(language), ControlsView.BUTTON_LABEL_W) <= 1, prefix + message);
                 assertTrue(lines(body, Msg.STICK.t(language), ControlsView.STICK_LABEL_W) <= 1, prefix + "stick label");
-                // The Controls table itself is measured in ControlsViewTest (rows, columns, touch line).
-                for (String label : List.of(Msg.LONGER_TRAP_WARNINGS.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.SCREEN_SHAKE.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.INSTANT_TEXT.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.LEFT_HANDED_LABEL.t(language) + ": " + Msg.ON.t(language),
-                    Msg.SOUND_LABEL.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.MUSIC_LABEL.t(language) + ": " + Msg.OFF.t(language),
-                    Msg.LANGUAGE_LABEL.t(language) + ": " + language.nativeName(), Msg.RESTART_LEVEL.t(language), Msg.TALE_SO_FAR.t(language))) {
+                // The pause menu keeps its buttons.
+                for (String label : List.of(Msg.RESTART_LEVEL.t(language), Msg.TALE_SO_FAR.t(language))) {
                     Menu menu = new Menu(null, null, List.of(new MenuItem(label, () -> {})), null);
                     assertTrue(new GlyphLayout(button, label).width <= overlay.buttonsWidth(menu) - 48, prefix + label);
                     assertTrue(overlay.buttonsWidth(menu) <= Overlay.MAX_BUTTONS_W, prefix + label);
                 }
-                // The Accessibility menu has no wider floor than the others (#900): its three toggles, On or Off, fit the width the
-                // longest of them asks for: at most Overlay.ASSIST_MENU_MAX_W (300 px, measured maximum 284 in be, D213), well under the 440 px column it had before.
-                for (Msg label : new Msg[]{Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT})
-                    for (Msg value : new Msg[]{Msg.ON, Msg.OFF}) {
-                        String text = label.t(language) + ": " + value.t(language);
-                        Menu menu = new Menu(null, null, List.of(new MenuItem(text, () -> {})), null);
-                        float width = overlay.buttonsWidth(menu);
-                        assertTrue(new GlyphLayout(button, text).width <= width - 48, prefix + text);
-                        assertTrue(width <= Overlay.ASSIST_MENU_MAX_W, prefix + text + " is " + width + " px");
-                    }
             }
         } finally { Gdx.files = previous; }
     }
 
     /**
-     * D70, D78: the 18 px ingredient checklist (the middle column between the portrait windows, from y 16, an icon beside each row, #540) ends above the
-     * first choice, and every choice label with its two markers fits the middle column, in every language and state.
+     * #903, D217: the meeting before the boss in every language, at the story's size: each count fits under its icon, the words of
+     * the payment fit under the icons on the left leaf, and every choice fits its row on the right leaf beside the arms.
      */
-    @Test void ingredientChecklistAndChoiceButtonsFitAtTheDialogueSize() {
+    @Test void ingredientCountsPaymentAndChoicesFitTheirLeaves() {
         var previous = Gdx.files;
         Gdx.files = new HeadlessFiles();
         GdxNativesLoader.load();
         try {
             BitmapFont dialogue = new MetricsFont(FontSizes.DIALOGUE);
-            var view = new HealerDialogueView(new Assets() {
-                @Override public TextureRegion region(String path, com.badlogic.gdx.graphics.Texture.TextureFilter filter) { return new TextureRegion(); }
-            });
-            float column = HealerDialogueView.MIDDLE_W;
-            float top = HealerDialogueView.CHECKLIST_Y, choices = HealerDialogueView.CHOICE_Y;
-            float widestRow = 0;
-            float markers = 2 * (HealerDialogueView.MARKER_INSET + new GlyphLayout(dialogue, ">").width + 4);
-            for (Language language : Language.values()) for (boolean paid : new boolean[]{false, true}) for (boolean done : new boolean[]{false, true}) {
-                if (paid) {
-                    GlyphLayout layout = new GlyphLayout(dialogue, view.checklistText(language, true, done, !done, done, done ? 3 : 0, 3), Color.WHITE, HealerDialogueView.PAID_TEXT_W, Align.center, true);
-                    assertTrue(layout.width <= HealerDialogueView.PAID_TEXT_W + 1, language.code() + " paid message width");
-                    assertTrue(top + layout.height <= choices - 4, language.code() + " paid message stays above the choices: " + layout.height);
-                    continue;
-                }
-                // #540 (D132): each row is an icon, a gap and one line of text; the longest must fit beside its icon, and three rows stay above the choices.
-                for (int row = 0; row < HealerDialogueView.ROWS; row++) {
-                    String text = HealerDialogueView.rowText(row, language, done, !done, done, done ? 3 : 0, 3);
-                    GlyphLayout layout = new GlyphLayout(dialogue, text, Color.WHITE, column, Align.left, false);
-                    widestRow = Math.max(widestRow, layout.width);
-                    float beside = column - HealerDialogueView.ROW_ICON - HealerDialogueView.ROW_GAP;
-                    assertTrue(layout.width <= beside, language.code() + " row " + row + " fits beside its icon: " + layout.width + " of " + beside);
-                    assertTrue(layout.height <= HealerDialogueView.ROW_ICON, language.code() + " one line per row");
-                }
-                float rowsBottom = top + (HealerDialogueView.ROWS - 1) * HealerDialogueView.ROW_STEP + HealerDialogueView.ROW_ICON;
-                assertTrue(rowsBottom <= choices - 4, "three rows stay above the choices: " + rowsBottom);
+            for (int row = 0; row < HealerDialogueView.ROWS; row++) {
+                String text = HealerDialogueView.countText(row, true, false, 99, 99); // two digits each; the maps hold 6 coins at most
+                assertTrue(new GlyphLayout(dialogue, text).width <= HealerDialogueView.COUNT_W, text + " under its icon");
             }
-            System.out.printf("LAYOUT widest checklist row over five languages: %.1f px of %.1f beside the icon%n", widestRow, column - HealerDialogueView.ROW_ICON - HealerDialogueView.ROW_GAP);
-            for (Language language : Language.values()) for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_FIGHT, Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON})
-                assertTrue(new GlyphLayout(dialogue, message.t(language)).width <= column - markers,
-                    language.code() + " " + message + " in the " + column + " px choice button");
+            float capital = FontSizes.CAP_HEIGHT * FontSizes.DIALOGUE / (float) FontSizes.TEXT;
+            assertTrue(HealerDialogueView.CHECKLIST_Y + HealerDialogueView.ROW_ICON <= HealerDialogueView.PAID_TOP, "the words stand under the icons");
+            for (Language language : Language.values()) {
+                GlyphLayout paid = new GlyphLayout(dialogue, Msg.PAID.t(language), Color.WHITE, BookPage.WIDTH, Align.center, true);
+                assertTrue(paid.width <= BookPage.WIDTH + 1, language.code() + " paid message width");
+                float paidBottom = HealerDialogueView.PAID_TOP + (paid.runs.size - 1) * FontSizes.LARGE_LINE + capital;
+                assertTrue(paidBottom <= BookPage.BOTTOM, language.code() + " the payment's words end on the page: " + paidBottom);
+                for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_FIGHT, Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON}) {
+                    GlyphLayout label = new GlyphLayout(dialogue, message.t(language), Color.WHITE, HealerDialogueView.CHOICE_TEXT_W, Align.left, true);
+                    assertTrue(label.width <= HealerDialogueView.CHOICE_TEXT_W + 1 && label.runs.size <= 3, language.code() + " " + message + " lines: " + label.runs.size);
+                }
+            }
         } finally { Gdx.files = previous; }
     }
 

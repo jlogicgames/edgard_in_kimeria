@@ -42,9 +42,9 @@ class IntroSkipHintTest {
                 @Override public void queueBlock(BitmapFontCache block, float alpha) { if (alpha > 0f) queued.add(block); }
             };
             String story = "a\n\nb";
-            IntroPages pages = IntroPages.split(story, p -> 100f);
+            IntroPages pages = IntroPages.ofLeaves(new String[]{story}, p -> 100f, IntroPages.TEXT_TOP, 12f);
             BitmapFontCache[] blocks = new BitmapFontCache[pages.paragraphCount()];
-            for (int i = 0; i < blocks.length; i++) blocks[i] = overlay.bodyBlock("x", 320f, 40f, 512f);
+            for (int i = 0; i < blocks.length; i++) blocks[i] = overlay.storyBlock("x", IntroBook.COLUMN_LEFT, IntroPages.TEXT_TOP, IntroBook.COLUMN_WIDTH);
             BitmapFontCache keyboard = overlay.hintBlock("Esc: skip", 628f, IntroScreen.SKIP_HINT_TOP);
             BitmapFontCache pad = overlay.hintBlock("Start: skip", 628f, IntroScreen.SKIP_HINT_TOP);
             IntroScreen intro = new IntroScreen(story, pages, blocks, false, 640f, null);

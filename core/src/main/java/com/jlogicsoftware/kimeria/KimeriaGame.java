@@ -6,6 +6,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -20,6 +21,7 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.effects.FlightFx;
 import com.jlogicsoftware.kimeria.effects.RippleEffect;
@@ -32,10 +34,14 @@ import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.IntroInput;
 import com.jlogicsoftware.kimeria.input.SystemBack;
+import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
+import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.FpsLabel;
 import com.jlogicsoftware.kimeria.ui.RoomLabel;
+import com.jlogicsoftware.kimeria.ui.IntroBook;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
@@ -86,11 +92,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final float LOGICAL_W = 640f, LOGICAL_H = 360f;
     /** Clear space between the menus' key list and the level and room label under it (#902). */
     static final float MENU_HINT_LABEL_GAP = 4f;
-    /** Controls screen (D135): title, then {@link ControlsView} from y 52 to 228, then the two buttons. */
-    private static final float CONTROLS_TITLE_Y = 10f, CONTROLS_BUTTONS_Y = 236f;
-    /** Options (#494): the title's top, and the band between the title and the menu hint that its button list is centred in. */
-    static final float OPTIONS_TITLE_Y = 14f;
-    static final float OPTIONS_BAND_TOP = 46f, OPTIONS_BAND_BOTTOM = 332f;
+    /** The main menu's arms: three times their size, centred under the title. */
+    private static final float MENU_ARMS_X = BookPage.LEFT + BookPage.WIDTH / 2f, MENU_ARMS_TOP = 130f;
+    private static final int MENU_ARMS_SCALE = 3;
+    /** The pause menu's column: its least height, the title's band and drop, the foot under the buttons and where these start. */
+    private static final float PAUSE_MIN_H = 160f, PAUSE_TITLE_BAND = 44f, PAUSE_FOOT = 40f, PAUSE_TITLE_DROP = 30f, PAUSE_BUTTONS_DROP = 40f;
     /**
      * Sprites the batch holds before it flushes: the most libGDX allows (4 vertices each, vertex indices are shorts, so at most 32767 / 4 = 8191).
      * The parallax layers draw about 4 200 tile regions a frame (#236), which a 1000-sprite batch flushed five times.
@@ -103,8 +109,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final float[] WORLD_CLEAR = new float[3];
     static { Level.parseBackground(Level.DEFAULT_BACKGROUND, WORLD_CLEAR); }
     /** Portrait phones: the strip under the picture that holds the touch controls (#226). */
-    private static final float[] STRIP_CLEAR = {0.06f, 0.06f, 0.08f};
-    /** Black tint drawn over the menu backdrop on every menu screen (start, main, submenus). */
+    private static final float[] STRIP_CLEAR = {TouchLayout.STRIP_RED, TouchLayout.STRIP_GREEN, TouchLayout.STRIP_BLUE};
+    /** Black tint drawn over the menu backdrop of the Loading screen. */
     private static final float MENU_TINT_ALPHA = 0.2f;
     private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2");
     /** The level whose exit opens the book's chapter spread about the forest guardian before the next level loads (#776, D192). */
@@ -196,6 +202,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * a save without the key counts as told. Never on a later death, Restart Level or a collection return.
      */
     private boolean firstDeathTold = true;
+    /** The deaths of this run, counted as far as the one that opens the child's page (#904); saved at once, like the flags. */
+    private int runDeaths = FifthDeathPage.DEATH;
+    /** The child's page over the fifth death (#904, D217). */
+    private final FifthDeathPage deathPage = new FifthDeathPage();
     /**
      * The healer's witch and fire pieces (#773), told on entering a room of forest-1 whose {@code Room} object names them
      * ({@code tale}): once per New Game run. Saved the moment each opens like the first-death line
@@ -220,16 +230,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final FpsLabel fpsLabel = new FpsLabel();
     private final RoomLabel roomLabel = new RoomLabel();
     private final Vector2 mouse = new Vector2();
-    /** The About page's text and the language it was joined for ({@link #aboutText}). */
-    private String aboutText;
-    private Language aboutTextLanguage;
-    private static final float WEB_START_TITLE_Y = 90f, WEB_START_BUTTONS_Y = 170f;
     /** The Loading title sits this far above the screen's middle. */
     private static final float LOADING_TITLE_LIFT = 15f;
-    /** A panel screen's body text wraps this much narrower than its panel. */
-    private static final float PANEL_TEXT_ROOM = 30f;
-    /** The gap between a panel screen's body text and its buttons. */
-    private static final float PANEL_BODY_GAP = 20f;
     private final ArtifactInventory artifacts = new ArtifactInventory();
     private final RangedStock rangedStock = new RangedStock();
     /** Coin count when the level began; Restart Level goes back to it. */
@@ -314,6 +316,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private boolean menuMusicPlaying = false;
 
     private ControlsView controlsView;
+    /** The open book of the menus and the closed one of the web start screen (#903, D217). */
+    private BookPage bookPage;
+    private BookCover bookCover;
+    /** Whether this frame's book is already in the scene pass of a video mode (#905), so the UI pass writes on it without drawing it. */
+    private boolean bookInScene;
+    /** The page the turning leaf opened; a leaf stops flying as soon as another screen shows. */
+    private UiState turnedTo;
     private Menu webStartMenu, mainMenu, aboutMenu, optionsMenu, videoMenu, audioMenu, controlsMenu, assistMenu, pauseMenu, confirmNewGameMenu;
 
     /** Offscreen copy of the world, filled only while a post effect (pause glitch, coin ripple) is live. */
@@ -342,6 +351,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         arms = new KimeriaArms(assets);
         overlay = new Overlay(assets, LOGICAL_W, LOGICAL_H, arms);
         controlsView = new ControlsView(assets, overlay);
+        bookPage = new BookPage(assets);
+        deathPage.load(assets);
+        if (isWeb()) bookCover = BookCover.orNull(assets);
         healerView = new HealerDialogueView(assets);
         menuBackdrop = new MenuBackdrop();
 
@@ -402,8 +414,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         List<MenuItem> mainItems = new ArrayList<>(List.of(
             new MenuItem(() -> Msg.CONTINUE.t(language), this::continueGame, savedProgress::exists),
             new MenuItem(() -> Msg.NEW_GAME.t(language), this::requestNewGame),
-            new MenuItem(() -> Msg.ABOUT.t(language), () -> uiState = UiState.ABOUT),
-            new MenuItem(() -> Msg.OPTIONS.t(language), () -> uiState = UiState.OPTIONS)
+            new MenuItem(() -> Msg.ABOUT.t(language), () -> openPage(UiState.ABOUT)),
+            new MenuItem(() -> Msg.OPTIONS.t(language), () -> openPage(UiState.OPTIONS))
         ));
         if (!isWeb()) {
             mainItems.add(new MenuItem(() -> Msg.EXIT.t(language), () -> Gdx.app.exit()));
@@ -412,35 +424,35 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             if (!isWeb()) mainMenu.selected = mainMenu.items.size() - 1;
         });
 
+        // Cancel stands first (D217): the second press of a double click or tap on "New Game" lands on it, never on Confirm.
         confirmNewGameMenu = new Menu(() -> Msg.NEW_GAME.t(language),
             () -> Msg.NEW_GAME_CONFIRMATION.t(language), List.of(
-                new MenuItem(() -> Msg.CONFIRM.t(language), this::newGame),
-                new MenuItem(() -> Msg.CANCEL.t(language), this::backToMainMenu)
-            ), this::backToMainMenu);
+                new MenuItem(() -> Msg.CANCEL.t(language), this::turnBackToMainMenu),
+                new MenuItem(() -> Msg.CONFIRM.t(language), this::newGame)
+            ), this::turnBackToMainMenu);
 
         aboutMenu = new Menu(() -> Msg.ABOUT.t(language), null, List.of(
-            new MenuItem(() -> Msg.BACK.t(language), this::backToMainMenu)
-        ), this::backToMainMenu);
+            new MenuItem(() -> Msg.BACK.t(language), this::turnBackToMainMenu)
+        ), this::turnBackToMainMenu);
 
         List<MenuItem> optionItems = new ArrayList<>();
         optionItems.add(new MenuItem(new ValueLabel(() -> Msg.LANGUAGE_LABEL.t(language), () -> language.nativeName()), this::toggleLanguage));
         optionItems.add(new MenuItem(() -> Msg.VIDEO.t(language), () -> {
             loadVideoModes(); // the screen opens on the saved choice: what a debug key left behind is dropped
             videoMenu.selected = 0;
-            uiState = UiState.VIDEO;
+            openPage(UiState.VIDEO);
         }));
         optionItems.add(new MenuItem(() -> Msg.AUDIO.t(language), () -> {
             audioMenu.selected = 0;
-            uiState = UiState.AUDIO;
+            openPage(UiState.AUDIO);
         }));
         optionItems.add(new MenuItem(() -> Msg.CONTROLS.t(language), () -> {
             controlsMenu.selected = 0;
-            uiState = UiState.CONTROLS;
+            openPage(UiState.CONTROLS);
         }));
-        optionItems.add(new MenuItem(() -> Msg.ASSIST.t(language), () -> uiState = UiState.ASSIST));
-        optionItems.add(new MenuItem(() -> Msg.BACK.t(language), this::backToMainMenu));
-        optionsMenu = new Menu(() -> Msg.OPTIONS.t(language), null, optionItems, this::backToMainMenu,
-            Overlay.BUTTON_W, Overlay.COMPACT_BUTTON_H, Overlay.COMPACT_BUTTON_GAP);
+        optionItems.add(new MenuItem(() -> Msg.ASSIST.t(language), () -> openPage(UiState.ASSIST)));
+        optionItems.add(new MenuItem(() -> Msg.BACK.t(language), this::turnBackToMainMenu));
+        optionsMenu = new Menu(() -> Msg.OPTIONS.t(language), null, optionItems, this::turnBackToMainMenu);
 
         // Display and the video modes (#905) have their own screen: Options holds no eighth row.
         List<MenuItem> videoItems = new ArrayList<>();
@@ -468,9 +480,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         videoItems.add(new MenuItem(
             new ValueLabel(() -> Msg.VIDEO_TEXT_FILTER.t(language), () -> VideoFilter.text().label().t(language)),
             this::toggleVideoText));
-        videoItems.add(new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS));
-        videoMenu = new Menu(() -> Msg.VIDEO.t(language), null, videoItems, () -> uiState = UiState.OPTIONS,
-            Overlay.BUTTON_W, Overlay.COMPACT_BUTTON_H, Overlay.COMPACT_BUTTON_GAP);
+        videoItems.add(new MenuItem(() -> Msg.BACK.t(language), this::backToOptions));
+        videoMenu = new Menu(() -> Msg.VIDEO.t(language), null, videoItems, this::backToOptions);
 
         // The Sound and Music switches (D141) have their own screen too (D216).
         audioMenu = new Menu(() -> Msg.AUDIO.t(language), null, List.of(
@@ -480,16 +491,16 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             new MenuItem(
                 new ValueLabel(() -> Msg.MUSIC_LABEL.t(language), () -> (playMusic ? Msg.ON : Msg.OFF).t(language)),
                 this::toggleMusic),
-            new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
-        ), () -> uiState = UiState.OPTIONS, Overlay.BUTTON_W, Overlay.COMPACT_BUTTON_H, Overlay.COMPACT_BUTTON_GAP);
+            new MenuItem(() -> Msg.BACK.t(language), this::backToOptions)
+        ), this::backToOptions);
 
         // D135: Left-handed lives on the Controls screen, which shows both hands so the switch explains itself.
         controlsMenu = new Menu(() -> Msg.CONTROLS.t(language), null, List.of(
             new MenuItem(
                 new ValueLabel(() -> Msg.LEFT_HANDED_LABEL.t(language), () -> (leftHanded ? Msg.ON : Msg.OFF).t(language)),
                 this::toggleLeftHanded),
-            new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
-        ), () -> uiState = UiState.OPTIONS);
+            new MenuItem(() -> Msg.BACK.t(language), this::backToOptions)
+        ), this::backToOptions);
 
         assistMenu = new Menu(() -> Msg.ASSIST.t(language), null, List.of(
             new MenuItem(
@@ -501,8 +512,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             new MenuItem(
                 new ValueLabel(() -> Msg.INSTANT_TEXT.t(language), () -> (instantText ? Msg.ON : Msg.OFF).t(language)),
                 () -> { instantText = !instantText; settings.set(Settings.INSTANT_TEXT, instantText); }),
-            new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
-        ), () -> uiState = UiState.OPTIONS); // the standard floor: the buttons grow to the longest label, no more (#900)
+            new MenuItem(() -> Msg.BACK.t(language), this::backToOptions)
+        ), this::backToOptions);
 
         pauseMenu = new Menu(() -> Msg.PAUSE_MENU.t(language), null, List.of(
             new MenuItem(() -> Msg.RESUME.t(language), this::resumeGame),
@@ -510,6 +521,30 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             new MenuItem(() -> Msg.TALE_SO_FAR.t(language), this::openTale, () -> true, this::unreadPage), // always there: the whole book is in it (D200)
             new MenuItem(() -> Msg.EXIT_TO_MENU.t(language), this::exitToMainMenu)
         ), this::resumeGame);
+    }
+
+    /** Opens a page of the book from another one: a leaf turns over it, unless Instant text asks for no movement (#903). */
+    private void openPage(UiState page) {
+        turnTo(page, false);
+    }
+
+    private void backToOptions() {
+        turnTo(UiState.OPTIONS, true);
+    }
+
+    /** Cancel, Back or Esc one step in: the main menu, with a leaf turned back. The other ways to the main menu turn nothing. */
+    private void turnBackToMainMenu() {
+        backToMainMenu();
+        turnTo(UiState.MAIN_MENU, true);
+    }
+
+    private void turnTo(UiState page, boolean back) {
+        uiState = page;
+        turnedTo = page;
+        if (bookPage == null) return;
+        if (instantText) bookPage.stopTurn();
+        else if (back) bookPage.startTurnBack();
+        else bookPage.startTurn();
     }
 
     /**
@@ -711,8 +746,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     private void requestNewGame() {
         if (savedProgress.exists()) {
-            confirmNewGameMenu.selected = 1; // Cancel is the safe default.
-            uiState = UiState.CONFIRM_NEW_GAME;
+            confirmNewGameMenu.selected = 0; // Cancel is the safe default.
+            openPage(UiState.CONFIRM_NEW_GAME);
         } else {
             newGame();
         }
@@ -728,9 +763,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     private boolean storyScreenActive() { return uiState == UiState.INTRO || uiState == UiState.ENDING; }
 
-    /** The ending on black pages (#336) with the arms (#416, D95); the opening is {@link #startStory} on its book (D133). Both share the fade, music and fresh-input rules. */
-    private void openStory(Msg message, UiState state) {
-        startStory(IntroScreen.open(message.t(language), overlay, assets, LOGICAL_W, instantText(), state == UiState.ENDING ? arms : null), state);
+    /** The ending on the book with the arms (#416, D95, D217); it shares the opening's fade, music and fresh-input rules. */
+    private void openEnding() {
+        startStory(IntroScreen.openEnding(language, overlay, assets, LOGICAL_W, instantText(), arms), UiState.ENDING);
     }
 
     /** The leaves of the opening on its book, two spreads (#772, D186; twelve before it: #535, #536, #615, D133), in the player's language: the first spreads of {@link TaleSpreads}. */
@@ -850,11 +885,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         tutorialOutroShown = false;
         if (data.newRun() && savedProgress != null) {
             savedProgress.setFirstDeathTold(false);
+            savedProgress.setRunDeaths(0);
             savedProgress.setWitchTaleTold(false);
             savedProgress.setFireTaleTold(false);
             savedProgress.setForestChapterTold(false);
         }
         firstDeathTold = savedProgress != null ? savedProgress.firstDeathTold() : !data.newRun();
+        runDeaths = savedProgress != null ? savedProgress.runDeaths() : data.newRun() ? 0 : FifthDeathPage.DEATH;
         witchTaleTold = savedProgress != null ? savedProgress.witchTaleTold() : !data.newRun();
         fireTaleTold = savedProgress != null ? savedProgress.fireTaleTold() : !data.newRun();
         forestChapterTold = savedProgress != null ? savedProgress.forestChapterTold() : !data.newRun();
@@ -888,6 +925,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         roomResetPending = false;
         roomFade.cancel();
         deathFade.cancel();
+        deathPage.cancel();
         cameraPanning = false;
     }
 
@@ -917,6 +955,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     private void openScriptedHealer(HealerDialogue dialogue) {
+        deathPage.cancel(); // the healer's book takes over (the boss retry offer opens at the black)
         healer = dialogue;
         healer.setInstantText(instantText); // before the first render, not one frame later
         dialogueInput.reset(Gdx.input);
@@ -935,10 +974,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         roomResetPending = false;
         coinsCollected = roomStartCoins;
         timeScale = 1f;
+        boolean underBook = player.diedUnderBook();
         player = new Player(assets, this, 0, 0);
         level.resetCurrentRoom(player);
         if (underBlack) {
-            player.arriveUnderThread();
+            if (underBook) player.arriveUnderBook(); else player.arriveUnderThread();
             cameraTarget.set(player.roomCameraTarget());
             cameraPanning = false;
         } else {
@@ -1109,10 +1149,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         touchLayout.setSafeInsets(insetLeft, insetTop, insetRight, insetBottom);
         touchLayout.update(width, height, touchControls != null && touchControls.isAvailable());
         for (Viewport v : new Viewport[]{viewport, uiViewport}) {
-            ((PlayfieldViewport) v).setTopAligned(touchLayout.portrait());
-            ((PlayfieldViewport) v).setMaxScale(touchLayout.pictureScale());
-            ((PlayfieldViewport) v).setSafeInsets(insetLeft, insetTop, insetRight, insetBottom);
-            v.update(width, height, false);
+            ((PlayfieldViewport) v).follow(touchLayout, width, height, insetLeft, insetTop, insetRight, insetBottom);
         }
     }
 
@@ -1162,10 +1199,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (uiState == UiState.HEALER && stateAtFrameStart == UiState.HEALER) updateHealer(dt);
 
         // The level (with the player, enemies, etc.) only runs/shows while
-        // actually playing/paused -- the main menu and its About/
-        // Options sub-screens show only the decorative fog+firefly backdrop
-        // behind them, matching the Rust version, not a live view of the
-        // level loading behind the scenes.
+        // actually playing/paused -- the menus lie on the book (#903) and Loading
+        // shows the fog and fireflies, never a live view of the level behind them.
         boolean levelVisible = uiState == UiState.PLAYING || (uiState == UiState.PAUSED && !pausedHealer);
         boolean menuBackdropActive = menuBackdropActive(levelVisible);
         // Stay silent until the start screen has been dismissed: the click that dismisses it is
@@ -1178,6 +1213,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         levelVisible = uiState == UiState.PLAYING || (uiState == UiState.PAUSED && !pausedHealer);
         menuBackdropActive = menuBackdropActive(levelVisible);
         menuBackdrop.update(dt);
+        if (uiState != turnedTo) bookPage.stopTurn();
+        bookPage.update(dt);
         updateMenuMusic(dt, musicWanted);
         handleDevHotkeys();
 
@@ -1195,9 +1232,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         camera.position.set(cameraTarget.x + LOGICAL_W / 2f + shakeX, cameraTarget.y + LOGICAL_H / 2f + shakeY, 0);
         camera.update();
 
-        // The menu backdrop is a dark scene so the fog and fireflies stand out; gameplay shows the level's background (D92).
+        // The book lies on black. The Loading screen's backdrop is a dark scene so the fog and fireflies stand out; gameplay shows
+        // the level's background (D92).
         float[] clear;
-        if (storyScreenActive() || uiState == UiState.TALE || uiState == UiState.HEALER || pausedHealer) {
+        if (storyScreenActive() || uiState == UiState.TALE || uiState == UiState.HEALER || pausedHealer || onBook()) {
             clear = BLACK_CLEAR;
         } else if (menuBackdropActive) {
             clear = BACKDROP_CLEAR;
@@ -1222,7 +1260,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             glitchTime = 0f;
         }
         boolean videoScene = videoScene(); // #905: with every mode off this is false and the frame is drawn as it always was
-        boolean backdropInScene = videoScene && menuBackdropActive; // the menu fog is part of the picture the video mode filters
+        boolean backdropInScene = videoScene && menuBackdropActive; // the picture behind a menu is part of what the video mode filters
+        bookInScene = backdropInScene && onBook();
         if (glitched || ripple != null || backdropInScene || videoScene && levelVisible && level != null) {
             renderPostProcessedScene(glitched, ripple, backdropInScene);
         } else if (levelVisible && level != null) {
@@ -1247,17 +1286,22 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             if (uiState == UiState.PLAYING && !roomFade.active() && !deathFade.active() && player != null) hud.renderInteractionHint(batch, player, camera, dt);
             if (uiState == UiState.PLAYING) touchControls.render(batch);
         }
-        if (menuBackdropActive && !backdropInScene) {
+        if (menuBackdropActive && !backdropInScene && !onBook()) {
             menuBackdrop.render(batch);
         }
         // Portrait phones: the strip under the picture always carries the large rotate prompt (D140; in play TouchControls.render draws it with the controls).
         if (touchLayout.portrait() && !(levelVisible && uiState == UiState.PLAYING)) touchControls.renderStrip(batch, false);
         if (levelVisible && roomFade.active()) overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, roomFade.alpha());
         if (levelVisible && deathFade.active()) overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, deathFade.alpha());
+        boolean deathPageShown = uiState == UiState.PLAYING && deathPage.showing(); // before renderOverlay can change the screen
+        if (deathPageShown) deathPage.render(batch); // over the death and its black: it is gone before the hero has control
         overlay.beginFrame();
         renderOverlay(batch, uiState == stateAtFrameStart);
+        if (deathPageShown && uiState == UiState.PLAYING && deathPage.wordsShown())
+            overlay.pageHeading(Msg.FIFTH_DEATH.t(language), IntroBook.COLUMN_LEFT, FifthDeathPage.WORDS_TOP, IntroBook.COLUMN_WIDTH, BookPage.CHILD_INK);
         if (!fpsText.isEmpty()) overlay.topRight(fpsText, LOGICAL_W - Hud.FPS_RIGHT_MARGIN, Hud.FPS_TOP_MARGIN);
         overlay.flushText(batch);
+        if (uiState == turnedTo) bookPage.drawTurn(batch); // after the text: the leaf passes over it
         // The healer panel is opaque, so its pause button is drawn on top of it (the world HUD draws its own).
         if (uiState == UiState.HEALER) touchControls.renderPauseButton(batch);
         if (storyScreenActive() || uiState == UiState.TALE) touchControls.renderSkipButton(batch);
@@ -1332,9 +1376,25 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 }
             }
         }
+        if (uiState == UiState.PLAYING && gameStarted && deathPage.active()) {
+            // The child's page keeps real time with the death it covers (a paused game holds it), and never outlasts it.
+            if (deathPage.update(dt) && playSounds()) playSound("page");
+            if (player != null && player.respawnPhase() == Player.RespawnPhase.NONE) deathPage.cancel();
+        }
     }
 
-    /** The fog and fireflies show behind the menus only: never over a level, a story, a conversation or the reader of the tale. */
+    /** Whether the screen is a menu in the book: the closed one on the web start screen, else a page of the open one (#903). */
+    private boolean onBook() {
+        return switch (uiState) {
+            case WEB_START, MAIN_MENU, CONFIRM_NEW_GAME, ABOUT, OPTIONS, VIDEO, AUDIO, CONTROLS, ASSIST -> true;
+            case INTRO, ENDING, LOADING, PLAYING, HEALER, PAUSED, TALE -> false;
+        };
+    }
+
+    /**
+     * A menu or Loading: no level, story, conversation or reader of the tale. The menus lie on the book ({@link #onBook}, #903), so
+     * the fog and fireflies are drawn while a level loads.
+     */
     private boolean menuBackdropActive(boolean levelVisible) {
         return !levelVisible && !storyScreenActive() && uiState != UiState.HEALER && uiState != UiState.TALE
             && !(uiState == UiState.PAUSED && pausedHealer);
@@ -1365,17 +1425,23 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         return Gdx.graphics.getBackBufferWidth() / (float) Math.max(1, Gdx.graphics.getWidth());
     }
 
-    /** The menu fog and fireflies on their own, for the scene buffer of a video mode (#905). */
+    /**
+     * The picture behind a menu on its own, for the scene buffer of a video mode (#905): the book on a menu page (#903), else the fog
+     * and fireflies. The rows and words on it are drawn in the UI pass and follow the text treatment.
+     */
     private void renderMenuBackdrop() {
         batch.setProjectionMatrix(screenCamera.combined);
         batch.begin();
-        menuBackdrop.render(batch);
+        if (!onBook()) menuBackdrop.render(batch);
+        else if (uiState != UiState.WEB_START) bookPage.draw(batch);
+        else if (bookCover != null) bookCover.draw(batch);
         batch.end();
     }
 
     /** Whether the FPS counter and the level and room label may show: not over a fade, a story, the tale or a conversation. */
     private boolean labelsShown() {
-        return !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer;
+        return !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer
+            && !(uiState == UiState.PLAYING && deathPage.showing());
     }
 
     /** The level and room label of this frame, or empty. It is not debug-only (#869): drawn in every build wherever the FPS counter would be. */
@@ -1422,7 +1488,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             || dialogueInput.keyPressed(leftHanded ? Input.Keys.C : Input.Keys.L)
             || gamepad.confirm() || gamepad.actionPressed() || gamepad.shootPressed();
         Vector2 mouse = mouseLogical();
-        // Back (#797, D196): Backspace, the pad's B, a tap on the left of the box; one path with the advance, which it never also triggers.
+        // Back (#797, D196): Backspace, the pad's B, a tap on the lower left; one path with the advance, which it never also triggers.
         boolean back = dialogueInput.keyPressed(Input.Keys.BACKSPACE) || gamepad.back()
             || dialogueInput.touchPressed() && healerView.backAt(mouse);
         HealerDialogue.Choice choice = healer.interact(language,
@@ -1460,7 +1526,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * {@code screen_effects.frag}, which applies the pause glitch and/or the coin ripple's
      * scene distortion in one pass (ripple first, then the chroma shift). The HUD and pause
      * menu draw afterwards in the regular UI pass, so the glitch and the ripple leave them crisp. A video mode (#905) takes this pass
-     * too, with the menu fog as the scene on menu screens. Only frames with a live effect or video mode pay for the extra pass;
+     * too, with the picture behind the menu as the scene on menu screens. Only frames with a live effect or video mode pay for the extra pass;
      * otherwise the world renders straight to the screen.
      *
      * @param ripple the ripple to distort the scene with, or null for none
@@ -1468,7 +1534,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     void renderPostProcessedScene(boolean glitched, RippleEffect ripple, boolean backdrop) {
         ensureSceneBuffer();
         sceneBuffer.begin();
-        float[] world = pausedHealer ? BLACK_CLEAR : backdrop ? BACKDROP_CLEAR : worldClear();
+        float[] world = pausedHealer ? BLACK_CLEAR : !backdrop ? worldClear() : onBook() ? BLACK_CLEAR : BACKDROP_CLEAR;
         Gdx.gl.glClearColor(world[0], world[1], world[RGB_BLUE], 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         if (pausedHealer) renderHealerScene();
@@ -1640,10 +1706,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (roomLabelShown) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
         Vector2 mouse = mouseLogical();
         boolean clicked = Gdx.input.justTouched();
-        // Only up/down (and Tab/Shift+Tab) move through these vertical button
-        // lists -- left/right are left free for a possible horizontal
-        // control (e.g. the Options language toggle) rather than doubling
-        // as up/down, which reads backwards in a vertical list.
+        // Up/down (and Tab/Shift+Tab) move along the rows; left/right cross to the other leaf
+        // on the pages written on both, and never change a value (D217).
         boolean webStart = uiState == UiState.WEB_START;
         boolean navUp = Gdx.input.isKeyJustPressed(Input.Keys.UP)
             || (Gdx.input.isKeyJustPressed(Input.Keys.TAB) && Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT))
@@ -1651,6 +1715,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         boolean navDown = Gdx.input.isKeyJustPressed(Input.Keys.DOWN)
             || (Gdx.input.isKeyJustPressed(Input.Keys.TAB) && !Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT))
             || gamepad.menuDown();
+        boolean navLeft = Gdx.input.isKeyJustPressed(Input.Keys.LEFT) || gamepad.menuLeft();
+        boolean navRight = Gdx.input.isKeyJustPressed(Input.Keys.RIGHT) || gamepad.menuRight();
         boolean confirm = Gdx.input.isKeyJustPressed(Input.Keys.ENTER) || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)
             || gamepad.confirm();
         boolean back = escapePressed() || gamepad.back()
@@ -1668,7 +1734,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             back = false;
         }
         if (held) {
-            confirm = back = clicked = navUp = navDown = false;
+            confirm = back = clicked = navUp = navDown = navLeft = navRight = false;
             overlay.restPointer(mouse); // a cursor moved meanwhile counts as resting: it takes the selection only when it moves again
         }
 
@@ -1700,53 +1766,109 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         Runnable onHover = hoverSound, onActivate = clickSound;
 
         float cx = LOGICAL_W / 2f;
-        // Every menu screen shares this full-screen tint over the fog/firefly backdrop -- no solid card.
-        overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, MENU_TINT_ALPHA);
         if (webStart) {
-            overlay.title(Msg.TITLE.t(language), cx, WEB_START_TITLE_Y);
-            overlay.buttons(batch, menu, cx, WEB_START_BUTTONS_Y, mouse, clicked, confirm, back, NO_ACTION, onActivate);
+            if (bookCover != null && !bookInScene) bookCover.draw(batch);
+            overlay.pageHeading(Msg.TITLE.t(language), cx - BookCover.TITLE_WIDTH / 2f, BookCover.TITLE_TOP, BookCover.TITLE_WIDTH, BookCover.GILT);
+            overlay.title(Msg.PLAY.t(language), cx, BookCover.PLAY_TOP);
+            overlay.startOnCover(menu, mouse, clicked, confirm, onActivate);
             return; // no menu hint: it mentions gamepad/Esc controls that do nothing here
         }
-        if (uiState == UiState.MAIN_MENU) {
-            float titleY = 14f, titleBottom = 54f, hintTop = LOGICAL_H - 24f;
-            overlay.title(Msg.TITLE.t(language), cx, titleY);
-
-            // Centre the button list in the space between the title and the hint line.
-            float startY = titleBottom + (hintTop - titleBottom - Overlay.buttonsHeight(menu)) / 2f;
-            overlay.buttons(batch, menu, cx, startY, mouse, clicked, confirm, back, onHover, onActivate);
-        } else if (uiState == UiState.OPTIONS) {
-            // Not the panel layout below: the compact list takes the whole band between title and hint (D141; six rows since D216).
-            overlay.title(menu.titleText(), cx, OPTIONS_TITLE_Y);
-            overlay.buttons(batch, menu, cx, optionsButtonsY(menu), mouse, clicked, confirm, back, onHover, onActivate);
-        } else if (uiState == UiState.CONTROLS) {
-            overlay.title(menu.titleText(), cx, CONTROLS_TITLE_Y);
-            controlsView.draw(batch, ControlsView.modeFor(touchControls.isAvailable(), gamepad.isConnected()), language, leftHanded);
-            overlay.buttons(batch, menu, cx, CONTROLS_BUTTONS_Y, mouse, clicked, confirm, back, onHover, onActivate);
+        boolean paused = uiState == UiState.PAUSED; // read before a row's action can change the screen
+        if (paused) {
+            // The pause menu keeps its buttons over the held level, tinted.
+            overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, MENU_TINT_ALPHA);
+            float panelH = Math.max(PAUSE_MIN_H, PAUSE_TITLE_BAND + Overlay.buttonsHeight(menu) + PAUSE_FOOT);
+            float y = LOGICAL_H / 2f - panelH / 2f + PAUSE_TITLE_DROP;
+            overlay.title(menu.titleText(), cx, y);
+            overlay.buttons(batch, menu, cx, y + PAUSE_BUTTONS_DROP, mouse, clicked, confirm, back, onHover, onActivate);
         } else {
-            float panelW = uiState == UiState.ABOUT ? 610f : 320f;
-            String aboutBody = uiState == UiState.ABOUT ? aboutText() : menu.bodyText();
-            float bodyH = aboutBody != null ? overlay.bodyHeight(aboutBody, panelW - PANEL_TEXT_ROOM) + PANEL_BODY_GAP : 0f;
-            float contentH = (menu.titleText() != null ? 44f : 10f) + bodyH + Overlay.buttonsHeight(menu) + 40f;
-            float panelH = Math.max(160f, contentH);
-            float panelX = cx - panelW / 2f;
-            float panelY = LOGICAL_H / 2f - panelH / 2f;
-
-            float y = panelY + 30f;
-            if (menu.titleText() != null) {
-                overlay.title(menu.titleText(), cx, y);
-                y += 40f;
-            }
-            if (aboutBody != null) {
-                overlay.body(aboutBody, cx, y, panelW - PANEL_TEXT_ROOM);
-                y += bodyH;
-            }
-            overlay.buttons(batch, menu, cx, y, mouse, clicked, confirm, back, onHover, onActivate);
+            drawBookMenu(batch, menu, mouse, clicked, confirm, back, navLeft, navRight, onHover, onActivate);
         }
 
         if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) {
             String keys = Msg.MENU_HINT.t(language);
-            overlay.hint(keys, cx, menuHintBottom(roomLabelShown) - overlay.hintHeight(keys, cx));
+            overlay.hint(keys, cx, menuHintBottom(roomLabelShown) - overlay.hintHeight(keys, cx),
+                paused ? Color.WHITE : Overlay.HINT_GREY);
         }
+    }
+
+    /**
+     * The main menu and its sub-pages in the open book (#903, D217): the page's heading and words on the left leaf, its rows on the
+     * right one; About and Controls use both leaves for words and keep their rows at the foot of the right one. {@code menu} is the
+     * one of {@link #uiState}, which a row's action may change: nothing here reads the state after the rows.
+     */
+    private void drawBookMenu(Batch batch, Menu menu, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
+                              boolean navLeft, boolean navRight, Runnable onHover, Runnable onActivate) {
+        if (!bookInScene) bookPage.draw(batch);
+        float rowH = BookPage.ROW_H, top;
+        int firstRows = 0; // rows that stand apart from the others, in the column at firstX from firstTop
+        float firstX = BookPage.LEFT, firstTop = 0f, columnX = BookPage.RIGHT;
+        switch (uiState) {
+            case MAIN_MENU -> {
+                overlay.pageHeading(Msg.TITLE.t(language), BookPage.LEFT, BookPage.TITLE_TOP, BookPage.WIDTH, BookPage.INK);
+                arms.draw(batch, KimeriaArms.LIT, MENU_ARMS_X, MENU_ARMS_TOP, MENU_ARMS_SCALE);
+                top = centredRowsTop(menu, rowH);
+            }
+            case ABOUT -> {
+                drawHeading(menu);
+                float y = pageParagraph(Msg.ABOUT_GAME_STORY, BookPage.LEFT, BookPage.ABOUT_TEXT_TOP);
+                pageParagraph(Msg.ABOUT_GAME_PLAY, BookPage.LEFT, y);
+                y = pageParagraph(Msg.ABOUT_GAME_MORE, BookPage.RIGHT, BookPage.ABOUT_RIGHT_TOP);
+                pageParagraph(Msg.ABOUT_RULES, BookPage.RIGHT, y);
+                rowH = BookPage.ROW_FOOT_H;
+                top = BookPage.ABOUT_BACK_TOP;
+            }
+            case CONTROLS -> {
+                controlsView.draw(batch, ControlsView.modeFor(touchControls.isAvailable(), gamepad.isConnected()), language, leftHanded);
+                firstRows = 1; // the setting at the foot of the right leaf, Back at the foot of the left one
+                firstX = BookPage.RIGHT;
+                firstTop = ControlsView.ROWS_TOP;
+                columnX = BookPage.LEFT;
+                rowH = BookPage.ROW_FOOT_H;
+                top = ControlsView.BACK_TOP;
+            }
+            case CONFIRM_NEW_GAME -> {
+                drawHeading(menu);
+                overlay.pageText(menu.bodyText(), BookPage.LEFT, BookPage.CONFIRM_TEXT_TOP, BookPage.WIDTH, Align.center);
+                top = centredRowsTop(menu, rowH);
+            }
+            case OPTIONS -> {
+                drawHeading(menu);
+                rowH = BookPage.ROW_TIGHT_H;
+                top = centredRowsTop(menu, rowH);
+            }
+            case VIDEO, ASSIST -> {
+                drawHeading(menu);
+                firstRows = BookPage.SPREAD_LEFT_ROWS;
+                firstTop = top = BookPage.SPREAD_ROWS_TOP;
+            }
+            default -> {
+                drawHeading(menu);
+                top = centredRowsTop(menu, rowH);
+            }
+        }
+        if (navLeft || navRight) {
+            int across = overlay.acrossLeaf(menu, firstRows, firstX, firstTop, columnX, top, rowH, navRight);
+            if (across != menu.selected) {
+                menu.selected = across;
+                playHoverSound();
+            }
+        }
+        overlay.pageRows(batch, menu, firstRows, firstX, firstTop, columnX, top, rowH, mouse, clicked, confirm, back, onHover, onActivate);
+    }
+
+    private float centredRowsTop(Menu menu, float rowH) {
+        return BookPage.centredTop(overlay.pageRowsHeight(menu, 0, rowH));
+    }
+
+    private void drawHeading(Menu menu) {
+        overlay.pageHeading(menu.titleText(), BookPage.LEFT, BookPage.HEADING_TOP, BookPage.WIDTH, BookPage.INK);
+    }
+
+    /** One paragraph of a page; returns where the next one starts. */
+    private float pageParagraph(Msg message, float column, float top) {
+        int lines = overlay.pageText(message.t(language), column, top, BookPage.WIDTH, Align.left);
+        return top + lines * FontSizes.TEXT_LINE + BookPage.ABOUT_GAP;
     }
 
     /**
@@ -1763,21 +1885,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * would fill stays empty: no button moves.
      */
     static boolean menuHintShown(boolean touch, boolean padConnected) { return !touch || padConnected; }
-
-    /** Top of the Options list: centred in the band between the title and the menu hint. */
-    static float optionsButtonsY(Menu menu) {
-        return OPTIONS_BAND_TOP + (OPTIONS_BAND_BOTTOM - OPTIONS_BAND_TOP - Overlay.buttonsHeight(menu)) / 2f;
-    }
-
-    /** The About page: the game blurb and its rules in one text (D135, #901); joined when the language changes. */
-    private String aboutText() {
-        if (aboutText == null || aboutTextLanguage != language) {
-            aboutTextLanguage = language;
-            aboutText = Msg.ABOUT_GAME_STORY.t(language) + "\n\n" + Msg.ABOUT_GAME_PLAY.t(language) + "\n\n" + Msg.ABOUT_RULES.t(language)
-                + "\n\n" + Msg.ABOUT_GAME_MORE.t(language);
-        }
-        return aboutText;
-    }
 
     @Override
     public void dispose() {
@@ -1971,7 +2078,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (level != null) level.keepPickups();
         if (currentLevelIndex == LEVEL_NAMES.size() - 1) {
             releaseGame();
-            openStory(Msg.ENDING_STORY, UiState.ENDING);
+            openEnding();
             return;
         }
         String finished = LEVEL_NAMES.get(currentLevelIndex);
@@ -2016,6 +2123,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     @Override
     public void resetRoom() {
         roomResetPending = true;
+    }
+
+    @Override
+    public boolean claimDeathBook() {
+        if (runDeaths >= FifthDeathPage.DEATH) return false;
+        runDeaths++;
+        if (savedProgress != null) savedProgress.setRunDeaths(runDeaths);
+        if (runDeaths < FifthDeathPage.DEATH) return false;
+        flights.clear(); // nothing flies over the page
+        deathPage.start();
+        return true;
     }
 
     @Override

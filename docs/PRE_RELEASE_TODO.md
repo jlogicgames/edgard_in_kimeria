@@ -247,8 +247,9 @@ Sources: [MVP](MVP.md), [post-boss validation](POST_BOSS_VALIDATION.md).
   Repeat without optional artifacts/elixir and with the paid recipe.
 - [ ] Confirm exactly one save of index 1 after the guide's final advance; no early save,
   duplicate transition or campaign wrap. The second-level hero can move, jump and attack.
-- [ ] Let the ending scroll naturally; separately skip with a fresh key/controller press
-  and touch. Held entry input cannot skip it. Check picture/music fades and menu return.
+- [ ] Read the ending's spreads to the end (the arms' leaf turns by itself once lit); separately skip with a fresh
+  key/controller press and touch. Held entry input cannot skip it. Check the closed book's one-second hold, the
+  picture and music fades and the menu return.
 - [ ] Finish/skip the ending, reload/relaunch, and confirm Continue is absent. Preserve
   language, handedness, display and assist settings. New Game starts the opening/forest.
 - [ ] Close during the ending: Continue restarts the second level from its beginning.

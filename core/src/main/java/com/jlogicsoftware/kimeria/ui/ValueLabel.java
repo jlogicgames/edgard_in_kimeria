@@ -15,6 +15,15 @@ public final class ValueLabel implements Supplier<String> {
         this.value = value;
     }
 
+    /** The setting's name alone, for a page that writes the name at the left and the value at the right (#903). */
+    public String nameText() {
+        return name.get();
+    }
+
+    public String valueText() {
+        return value.get();
+    }
+
     @Override
     public String get() {
         String currentName = name.get(), currentValue = value.get();

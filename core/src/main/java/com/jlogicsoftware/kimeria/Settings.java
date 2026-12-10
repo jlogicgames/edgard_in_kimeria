@@ -31,6 +31,12 @@ public final class Settings {
      */
     public static final String KEY_FIRST_DEATH_TOLD = "first-death-told";
     /**
+     * How many times the hero has died in the current run, counted no further than the death that opens the child's page (#904,
+     * D217): zero is written when a New Game starts and the new count at each death. Absent (a save from before the page) counts
+     * as past it.
+     */
+    public static final String KEY_RUN_DEATHS = "run-deaths";
+    /**
      * The spreads of the tale the run has told, a bitmask over the {@code ui.TaleSpreads} registry (#775, D191), written with the level
      * save. Absent (a save from before the reader existed) means the opening only.
      */

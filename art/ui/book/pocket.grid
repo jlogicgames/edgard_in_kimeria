@@ -1,0 +1,14 @@
+# The pocket that holds the library card (#904, D217), typed by hand: a nine-patch with a 1 px inset, the paper of the leaves
+# inside a walnut line.
+size 8 8
+color o 3a2416
+color p b8a47c
+frame pocket
+oooooooo
+oppppppo
+oppppppo
+oppppppo
+oppppppo
+oppppppo
+oppppppo
+oooooooo

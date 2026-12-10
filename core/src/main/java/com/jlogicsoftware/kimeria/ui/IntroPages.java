@@ -1,21 +1,17 @@
 package com.jlogicsoftware.kimeria.ui;
 
 /**
- * The opening and ending story cut into static pages (#336). Paragraphs ({@code \n\n}) are packed greedily, top to
- * bottom, onto a page while they fit {@link #MAX_HEIGHT}; the split is computed once at load with the body font, so no
- * page overflows in any language. A single paragraph taller than a page cannot be split without changing the text, so
- * it is an error, never a silent overflow.
+ * The opening, the chapters and the ending cut into static pages (#336), one page per leaf of the book (D133, D217): the
+ * breaks are the author's, never the font's.
  */
 public final class IntroPages {
-    /** Measures one paragraph wrapped at the page width, in the body font (the game passes {@code Overlay.bodyHeight}). */
+    /** Measures one paragraph wrapped at the column width, in the story font (the game passes {@code Overlay.storyHeight}). */
     public interface Measure { float height(String paragraph); }
 
-    /** Distance from the screen top to the first line, and the room a page may use (the page-turn cue sits below it). */
+    /** Distance from the screen top to the first line, and the room a leaf may use (the page-turn cue sits below it). */
     public static final float TEXT_TOP = 40f, MAX_HEIGHT = 264f;
-    /** The lowest a page's text may reach, from the screen top, whatever its first line's top. */
+    /** The lowest a leaf's text may reach, from the screen top. */
     public static final float PAGE_BOTTOM = TEXT_TOP + MAX_HEIGHT;
-    /** One blank body line between paragraphs. */
-    public static final float PARAGRAPH_GAP = FontSizes.BODY;
 
     private final String[] paragraphs;
     private final float[] tops, heights;
@@ -25,42 +21,9 @@ public final class IntroPages {
         this.paragraphs = paragraphs; this.tops = tops; this.heights = heights; this.firsts = firsts;
     }
 
-    public static IntroPages split(String text, Measure measure) { return split(text, measure, TEXT_TOP); }
-
     /**
-     * As {@link #split(String, Measure)}, with the first line at {@code top} instead of {@link #TEXT_TOP}: the ending puts the
-     * Kimeria arms above its text (#416, D95). The bottom of the page stays {@link #PAGE_BOTTOM}, so a page holds
-     * {@code PAGE_BOTTOM - top}.
-     */
-    public static IntroPages split(String text, Measure measure, float top) {
-        float room = PAGE_BOTTOM - top;
-        String[] parts = text.split("\n\n");
-        float[] heights = new float[parts.length], tops = new float[parts.length];
-        int[] firsts = new int[parts.length + 1];
-        int pages = 0;
-        float used = 0f;
-        for (int i = 0; i < parts.length; i++) {
-            heights[i] = measure.height(parts[i]);
-            if (heights[i] > room) throw new IllegalStateException("Paragraph " + i + " is " + heights[i]
-                + " px high, a page holds " + room + ": " + parts[i]);
-            boolean fits = i > 0 && used + PARAGRAPH_GAP + heights[i] <= room;
-            if (fits) {
-                tops[i] = top + used + PARAGRAPH_GAP;
-                used += PARAGRAPH_GAP + heights[i];
-            } else {
-                firsts[pages++] = i;
-                tops[i] = top;
-                used = heights[i];
-            }
-        }
-        firsts[pages] = parts.length;
-        return new IntroPages(parts, tops, heights, java.util.Arrays.copyOf(firsts, pages + 1));
-    }
-
-    /**
-     * The intro book (D133): one page per leaf, each leaf a text of paragraphs ({@code \n\n}); the breaks are the author's, never the
-     * font's. Paragraphs are {@code gap} apart from the first line at {@code top}; a leaf taller than {@link #PAGE_BOTTOM} allows is
-     * an error, never a silent overflow.
+     * One page per leaf, each leaf a text of paragraphs ({@code \n\n}). Paragraphs are {@code gap} apart from the first line at
+     * {@code top}; a leaf taller than {@link #PAGE_BOTTOM} allows is an error, never a silent overflow.
      */
     public static IntroPages ofLeaves(String[] leaves, Measure measure, float top, float gap) {
         float room = PAGE_BOTTOM - top;

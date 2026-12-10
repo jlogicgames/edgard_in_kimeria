@@ -62,7 +62,7 @@ checked by T3; the shape is a review rule.
 | Zone message (`HINT_*`) | 24 px font, 560 px wide, at most two lines in every language (D50, D185, sizes in `ui.FontSizes`) | `LocalizationLayoutTest` |
 | Zone message source | EN at most 60 characters and at most two sentences, leaving room for translations (German runs about 25 % longer); the formula of section 1.1 (D97) | `tools/check_text_style.py` (T3); the formula in review |
 | Label above the hero | 12 px font (D185), 200 px wide (D50); each label at most three words | `LocalizationLayoutTest`; review |
-| Dialogue line | 12 px font, 15 px a line (D185); 402 px wide, up to the other speaker's picture, at most four lines (D142; a new line takes at most three); EN at most 160 characters, one image or one instruction per line | `HealerDialogueTest`; review |
+| Dialogue line | 24 px font, 30 px a line (D217); the right leaf of the book, 236 px wide, at most eight lines a page and two pages a line. A page break is a blank line (`\n\n`) in the catalog value, where a sentence or a clause ends, chosen in each language. EN at most 160 characters a line, one image or one instruction per line | `HealerDialogueTest`; review |
 | Opening and ending | Per page (paged screens, [#336](https://github.com/jlogicgames/edgard_in_kimeria/issues/336)): at most three paragraphs, EN at most 300 characters. The opening's page is a leaf of the book ([D133](DECISIONS.md#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24)): one or two paragraphs, EN at most 200 characters, 24 px font (the title's, D185), four leaves in two spreads ([D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41), [#772](https://github.com/jlogicgames/edgard_in_kimeria/issues/772)), a 236 px column, text between 40 and 304 px from the screen top, in every language | `IntroPagesTest`; review |
 
 ## 4. Glossary
@@ -93,8 +93,8 @@ in the English source is named in each translation (T1).
 | Accessibility menu (Options entry and title, #533, D116) | Accessibility | Доступність | Dostępność | Barrierefreiheit | Даступнасць | "Assist", "Допомога", "Ułatwienia", "Spielhilfen", "Дапамога" (the old label) |
 | Tale reader (pause menu label, #775, D191) | Tale so far | Казка дотепер | Dotychczasowa opowieść | Bisherige Geschichte | Казка дагэтуль | "Story so far", "History", "Chronicle", "Lore" (the book is the healer's tale, not a log or a codex). Not in `tools/text_style.json`: the tale word has several forms in the tale-voice keys (pl "bajka", de "Märchen"), so a stem check would flag them; this row is documentation and the `LocalizationLayoutTest` fit check |
 
-The other ingredient and coin labels (`MUSHROOM`, `FOREST_COINS_COUNT`) keep their catalog forms; a later
-change to them updates this table. The key `BAT` keeps its name; only its text became "Bat wing" (#345).
+The healer's checklist names no item since the book (#903): it shows each ingredient's picture and count, and the keys `BAT`,
+`MUSHROOM` and `FOREST_COINS_COUNT` are gone from the catalogs.
 
 ## 5. Keys
 

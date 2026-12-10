@@ -3,7 +3,6 @@ package com.jlogicsoftware.kimeria.ui;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import java.util.Set;
-import java.util.TreeSet;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -49,8 +48,9 @@ class HealerDialogueTest {
         for (HealerDialogue dialogue : new HealerDialogue[]{HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(true), HealerDialogue.taleFire(false),
             HealerDialogue.tutorialEnd(true), HealerDialogue.firstDeath(), HealerDialogue.afterVictory(true), new HealerDialogue(true, true, true, true, false, false, true), new HealerDialogue(false, false, false, false, false, true, true)}) {
             dialogue.setInstantText(true);
-            assertEquals(dialogue.completeText(language), dialogue.text(language));
-            assertEquals(dialogue.completeText(language).length(), dialogue.visibleCharacters(language));
+            String page = dialogue.completeText(language).substring(dialogue.pageStart(language), dialogue.pageEnd(language));
+            assertEquals(page, dialogue.text(language));
+            assertEquals(page.length(), dialogue.visibleCharacters(language));
             assertTrue(dialogue.fullyRevealed(language), "the press hint may show on the first frame");
         }
     }
@@ -68,8 +68,8 @@ class HealerDialogueTest {
         assertNull(dialogue.advance(language), "a press after the end does nothing");
         assertEquals(Msg.HEALER_TALE_BLESSING.t(language), dialogue.completeText(language));
         for (HealerDialogue piece : new HealerDialogue[]{HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false), HealerDialogue.firstDeath()}) {
-            piece.setInstantText(true); // #773: a short piece is one line, so one press closes it, once
-            assertEquals(HealerDialogue.Choice.CONTINUE, piece.advance(language), piece.kind().toString());
+            piece.setInstantText(true); // #773: a short piece is one line, so its last page closes it, once
+            assertEquals(HealerDialogue.Choice.CONTINUE, passLine(piece, language), piece.kind().toString());
             assertNull(piece.advance(language), piece.kind() + " completes once");
         }
     }
@@ -157,9 +157,13 @@ class HealerDialogueTest {
                     Msg line = lines.get(i);
                     assertEquals(line.t(language), dialogue.completeText(language));
                     assertEquals(line.name().startsWith("EDGARD_"), dialogue.edgardSpeaking());
-                    assertNull(dialogue.advance(language), "first press reveals");
-                    assertEquals(line.t(language), dialogue.text(language));
-                    assertEquals(i == lines.size() - 1 ? HealerDialogue.Choice.CONTINUE : null, dialogue.advance(language));
+                    String[] pages = line.t(language).split("\n\n");
+                    for (int page = 0; page < pages.length; page++) {
+                        assertNull(dialogue.advance(language), "first press reveals");
+                        assertEquals(pages[page], dialogue.text(language));
+                        boolean end = i == lines.size() - 1 && page == pages.length - 1;
+                        assertEquals(end ? HealerDialogue.Choice.CONTINUE : null, dialogue.advance(language));
+                    }
                     assertFalse(dialogue.choosing()); assertTrue(dialogue.choices().isEmpty());
                 }
                 assertNull(dialogue.advance(language), "completion fires once");
@@ -257,8 +261,8 @@ class HealerDialogueTest {
             assertTrue(dialogue.text(language).length() > 0);
             assertTrue(dialogue.text(language).length() < dialogue.completeText(language).length());
             dialogue.advance(language);
-            assertEquals(Msg.HEALER_GREETING.t(language), dialogue.text(language));
-            dialogue.advance(language);
+            assertEquals(Msg.HEALER_GREETING.t(language).split("\n\n")[0], dialogue.text(language));
+            passLine(dialogue, language);
             assertEquals("", dialogue.text(language));
             assertTrue(dialogue.edgardSpeaking());
             toChoices(dialogue, language);
@@ -284,6 +288,7 @@ class HealerDialogueTest {
                 assertNull(offer.interact(language, true, 0, true, 0), "the next press advances; it never also picks a choice");
             }
             assertTrue(offer.choosing(), "after the last line the choices open");
+            offer.update(HealerDialogue.CHOICE_SETTLE_SECONDS);
             assertNull(offer.interact(language, true, 0, false, -1), "a fresh advance press picks nothing once the choices are open");
             assertEquals(0, offer.selected());
             assertNull(offer.interact(language, true, 1, true, -1), "navigation wins over confirmation, even with the mirrored action held");
@@ -295,18 +300,8 @@ class HealerDialogueTest {
         }
     }
 
-    /** #763: the offer's two lines and two labels fit their places in every language ; each line takes at most three of the four lines. */
-    @Test void theBossRetryTextFitsEveryLanguage() {
-        for (int size : new int[]{FontSizes.DIALOGUE}) {
-            var font = dialogueFont(size);
-            for (Language language : Language.values()) for (Msg line : new Msg[]{Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER}) {
-                int lines = assertLineFits(font, line.t(language), language, line);
-                assertTrue(lines <= 3, () -> language + " " + line + " takes " + lines + " lines at " + size + " px, D142 says at most three");
-            }
-            for (Language language : Language.values()) for (Msg label : new Msg[]{Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON})
-                assertTrue(new GlyphLayout(font, label.t(language)).width <= 512, language + " " + label + " is one short button label");
-            font.dispose();
-        }
+    /** #763: the offer's two lines stay short; their places are measured by {@link #noLineGrowsPastItsMeasuredHeight}. */
+    @Test void theBossRetryTextStaysWithinTheTaleLimit() {
         for (Language language : Language.values()) for (Msg line : new Msg[]{Msg.HEALER_RETRY_WEAK, Msg.HEALER_RETRY_GATHER})
             assertTrue(line.t(language).length() <= 152, language + " " + line + " stays within the tale limit of 152 characters");
     }
@@ -325,6 +320,7 @@ class HealerDialogueTest {
         HealerDialogue dialogue = new HealerDialogue(false, true, true, false, false, false, true);
         dialogue.update(HealerDialogue.OPEN_SECONDS); // the screen is open (D78); input before that is ignored
         toChoices(dialogue, Language.ENGLISH);
+        dialogue.update(HealerDialogue.CHOICE_SETTLE_SECONDS);
         assertNull(dialogue.interact(Language.ENGLISH, true, 1, true, -1));
         assertEquals(HealerDialogue.Choice.FIGHT, dialogue.choices().get(dialogue.selected()));
         assertEquals(HealerDialogue.Choice.FIGHT, dialogue.interact(Language.ENGLISH, false, 0, true, -1));
@@ -338,15 +334,15 @@ class HealerDialogueTest {
             for (Msg message : java.util.List.of(Msg.HEALER_GREETING, Msg.EDGARD_REPLY)) {
                 assertEquals(message.t(language), dialogue.completeText(language));
                 assertEquals(message == Msg.EDGARD_REPLY, dialogue.edgardSpeaking());
-                assertNull(dialogue.interact(language, true, 0, true, 0), "Reveal introduction without brewing");
-                assertEquals(message.t(language), dialogue.text(language));
-                assertNull(dialogue.interact(language, true, 0, true, 0), "Advance introduction without brewing");
+                for (int press = 0; press < 4 && dialogue.currentLine() == message; press++)
+                    assertNull(dialogue.interact(language, true, 0, true, 0), "Reading the introduction never brews");
             }
             assertEquals(Msg.HEALER_READY.t(language), dialogue.completeText(language));
             assertFalse(dialogue.edgardSpeaking());
             assertTrue(dialogue.choices().isEmpty());
+            while (dialogue.page() + 1 < dialogue.pageCount(language))
+                assertNull(dialogue.interact(language, true, 0, true, 0), "An earlier page never brews");
             assertNull(dialogue.interact(language, true, 0, true, 0), "First fresh press only reveals the line");
-            assertEquals(Msg.HEALER_READY.t(language), dialogue.text(language));
             assertFalse(dialogue.choosing());
             assertNull(dialogue.interact(language, false, 0, false, -1), "Holding cannot brew");
             assertEquals(HealerDialogue.Choice.BREW, dialogue.interact(language, true, 0, false, -1));
@@ -373,8 +369,9 @@ class HealerDialogueTest {
             for (int i = 0; i < cases.length; i++) {
                 var c = cases[i];
                 HealerDialogue dialogue = new HealerDialogue(c[0], c[1], c[2], false, false, false, true);
-                for (int step = 0; step < 5; step++) dialogue.advance(language);
-                assertEquals(expected[i].t(language), dialogue.text(language));
+                passLine(dialogue, language);
+                passLine(dialogue, language);
+                assertEquals(expected[i], dialogue.currentLine());
             }
         }
     }
@@ -388,11 +385,11 @@ class HealerDialogueTest {
                 HealerDialogue dialogue = new HealerDialogue(c[0], c[1], c[2], false, false, true, true);
                 assertEquals(Msg.HEALER_RETURN_GREETING.t(language), dialogue.completeText(language));
                 assertFalse(dialogue.edgardSpeaking());
-                dialogue.advance(language); dialogue.advance(language);
+                passLine(dialogue, language);
                 assertEquals(Msg.HEALER_RETURN_CHECK.t(language), dialogue.completeText(language));
-                dialogue.advance(language); dialogue.advance(language);
+                passLine(dialogue, language);
                 assertEquals(expected[i].t(language), dialogue.completeText(language));
-                dialogue.advance(language); dialogue.advance(language);
+                passLine(dialogue, language);
                 assertEquals(Msg.HEALER_OFFER.t(language), dialogue.completeText(language));
                 toChoices(dialogue, language);
                 assertEquals(java.util.List.of(HealerDialogue.Choice.RETURN, HealerDialogue.Choice.FIGHT), dialogue.choices());
@@ -400,16 +397,52 @@ class HealerDialogueTest {
             }
 
             HealerDialogue newlyComplete = new HealerDialogue(true, true, true, true, false, true, true);
-            for (Msg line : java.util.List.of(Msg.HEALER_RETURN_GREETING, Msg.HEALER_RETURN_CHECK, Msg.HEALER_READY)) {
+            for (Msg line : java.util.List.of(Msg.HEALER_RETURN_GREETING, Msg.HEALER_RETURN_CHECK)) {
                 assertEquals(line.t(language), newlyComplete.completeText(language));
-                newlyComplete.advance(language);
-                if (line != Msg.HEALER_READY) newlyComplete.advance(language);
+                passLine(newlyComplete, language);
             }
-            assertEquals(HealerDialogue.Choice.BREW, newlyComplete.advance(language));
+            assertEquals(Msg.HEALER_READY.t(language), newlyComplete.completeText(language));
+            assertEquals(HealerDialogue.Choice.BREW, passLine(newlyComplete, language));
 
             HealerDialogue paid = new HealerDialogue(false, false, false, false, true, true, true);
             assertEquals(Msg.HEALER_PAID.t(language), paid.completeText(language));
             assertFalse(paid.completeText(language).equals(Msg.HEALER_RETURN_GREETING.t(language)));
+        }
+    }
+
+    /** Reads the line on screen to its end, every page of it, and goes to the next line (or the choices, or the end). */
+    private static HealerDialogue.Choice passLine(HealerDialogue dialogue, Language language) {
+        Msg line = dialogue.currentLine();
+        HealerDialogue.Choice choice = null;
+        for (int press = 0; press < 8 && choice == null && dialogue.currentLine() == line && !dialogue.choosing(); press++)
+            choice = dialogue.advance(language);
+        return choice;
+    }
+
+    /**
+     * Review of #903 (2026-12-10): quick taps turned the pages and the next one, on the same leaf, started the boss fight. The
+     * choices wait before they take an answer, and a press meanwhile starts the wait again: by key, pad or touch alike.
+     */
+    @Test void pressesThatWereTurningThePagesNeverAnswerTheChoices() {
+        Language language = Language.ENGLISH;
+        for (HealerDialogue dialogue : new HealerDialogue[]{new HealerDialogue(false, false, false, false, false, false, true),
+            new HealerDialogue(false, false, false, false, true, false, true), HealerDialogue.bossRetry(true)}) {
+            dialogue.setInstantText(true);
+            dialogue.update(HealerDialogue.OPEN_SECONDS);
+            int last = dialogue.kind() == HealerDialogue.Kind.BOSS_RETRY ? 1 : 0;
+            for (int press = 0; press < 60; press++) { // a press every 0.2 s, each a confirm and a tap on a choice at once
+                assertNull(dialogue.interact(language, true, 0, true, last), dialogue.kind() + " press " + press);
+                dialogue.update(.2f);
+            }
+            assertTrue(dialogue.choosing());
+            assertFalse(dialogue.choicesReady(), "still waiting while the presses go on");
+            assertNull(dialogue.interact(language, false, 1, false, -1), "the selection moves meanwhile");
+            assertNull(dialogue.interact(language, false, 0, true, -1), "one more press starts the wait again");
+            dialogue.update(HealerDialogue.CHOICE_SETTLE_SECONDS - .05f);
+            assertFalse(dialogue.choicesReady());
+            dialogue.update(.1f);
+            assertTrue(dialogue.choicesReady(), "a pause of the wait's length opens them");
+            assertEquals(dialogue.choices().get(last), dialogue.interact(language, false, 0, false, last), dialogue.kind().name());
         }
     }
 
@@ -419,109 +452,46 @@ class HealerDialogueTest {
                 return new com.badlogic.gdx.graphics.g2d.TextureRegion();
             }
         });
-        // D78: the choices sit in the middle column, 26 px tall, 28 px apart, from y 84.
-        assertEquals(0, view.choiceAt(new Vector2(320, 90), 2));
-        assertEquals(1, view.choiceAt(new Vector2(320, 120), 2));
-        assertEquals(-1, view.choiceAt(new Vector2(320, 120), 1));
-        assertEquals(-1, view.choiceAt(new Vector2(320, 111), 2), "the 2 px gap between buttons hits nothing");
-        assertEquals(-1, view.choiceAt(new Vector2(320, 260), 2), "the text box is not a button");
-        assertEquals(-1, view.choiceAt(new Vector2(100, 90), 2), "the portrait window is not a button");
-        assertTrue(HealerDialogueView.CHOICE_H >= 26 && HealerDialogueView.MIDDLE_W >= 200, "touch targets stay large");
+        // D217: the choices are rows on the right leaf, 120 px each from y 48; a single one stands between them.
+        assertEquals(0, view.choiceAt(new Vector2(450, 100), 2));
+        assertEquals(1, view.choiceAt(new Vector2(450, 220), 2));
+        assertEquals(0, view.choiceAt(new Vector2(450, 170), 1));
+        assertEquals(-1, view.choiceAt(new Vector2(450, 60), 1), "above the one choice nothing is chosen");
+        assertEquals(-1, view.choiceAt(new Vector2(150, 100), 2), "the left leaf is not a button");
+        assertEquals(-1, view.choiceAt(new Vector2(450, 300), 2), "below the rows nothing is chosen");
+        assertTrue(HealerDialogueView.CHOICE_STEP >= BookPage.ROW_TIGHT_H, "touch targets stay as large as a menu row");
+    }
+
+    /** D217: the words stand in the story's column of the right leaf, and eight lines of the 24 px font end on the page. */
+    @Test void theWordsColumnHoldsEightLines() {
+        assertEquals(IntroBook.COLUMN_WIDTH, HealerDialogueView.LINE_W, .001f);
+        assertTrue(HealerDialogueView.LINE_TOP + HealerDialogueView.TEXT_LINES * FontSizes.LARGE_LINE <= BookPage.BOTTOM);
     }
 
     /**
-     * D78, D142: every spoken line, in all five languages, fits the text box's four lines at the 12 px baked font (15 px a line), 402 px wide.
-     * The lines that fill all four are pinned (measured 2026-11-25), so no other line can grow into the fourth line unseen.
+     * D217: every page of every spoken message fits its leaf in all five languages, and no message takes more than two pages, so a
+     * rewrite or translation that grows one past that fails here. Replaces the line counts of the 12 px column (#903).
      */
-    @Test void everyLocalizedLineFitsTheTextBox() {
-        assertEquals(556f, HealerDialogueView.TEXT_W, .001f);
-        assertEquals(402f, HealerDialogueView.LINE_W, .001f);
-        assertEquals(4 * 15f, HealerDialogueView.TEXT_H, .001f);
+    @Test void everyPageOfEveryLineFitsItsLeaf() {
         var font = dialogueFont(FontSizes.DIALOGUE);
-        // Measured 2026-12-04 with Liora Chip 12 (D185): the two BLESSING lines of uk and be joined the six QuestSquare 18 had.
-        // Re-measured 2026-12-04 after the short tales (#773): the six lines of the old start tale (the fire gift in five languages and
-        // de the thread line) are gone or shortened to three lines, so only the two BLESSING lines still fill the box.
-        assertEquals(Set.of("uk HEALER_TALE_BLESSING", "be HEALER_TALE_BLESSING"), fourLineCases(font));
-        font.dispose();
-    }
-
-    /** The spoken lines that fill all four lines of the box; every line must fit it. */
-    private static Set<String> fourLineCases(BitmapFont font) {
-        Set<String> full = new TreeSet<>();
-        int spokenLineCount = 0;
-        for (Language language : Language.values()) for (Msg message : Msg.values()) {
+        for (Msg message : Msg.values()) {
             if (!isSpokenDialogueLine(message)) continue;
-            spokenLineCount++;
-            if (assertLineFits(font, message.t(language), language, message) == HealerDialogueView.TEXT_LINES)
-                full.add(language.code() + " " + message);
-        }
-        assertTrue(spokenLineCount > 0, "Typed healer/player dialogue keys must be covered");
-        return full;
-    }
-
-    /**
-     * D134 (#538), D142: the fourteen pre-boss, checklist and victory lines of the tale-voice pass take at most three of the
-     * text box's four lines in every language , 402 px wide (two lines in the 556 px of before D142).
-     */
-    @Test void theTalePassLinesLeaveALineSpareInEveryLanguage() {
-        Msg[] passLines = {Msg.HEALER_GREETING, Msg.EDGARD_REPLY, Msg.HEALER_RETURN_GREETING, Msg.HEALER_RETURN_CHECK,
-            Msg.HEALER_INGREDIENTS, Msg.HEALER_BOTH, Msg.HEALER_PAYMENT, Msg.HEALER_READY, Msg.HEALER_OFFER, Msg.HEALER_PAID,
-            Msg.HEALER_LOCK, Msg.HEALER_VICTORY, Msg.EDGARD_DARKNESS, Msg.HEALER_GUIDE};
-        assertEquals(14, passLines.length);
-        for (int size : new int[]{FontSizes.DIALOGUE}) {
-            var font = dialogueFont(size);
             for (Language language : Language.values()) {
-                for (Msg message : passLines) {
-                    int lines = assertLineFits(font, message.t(language), language, message);
-                    assertTrue(lines <= 3, () -> language + " " + message + " takes " + lines + " lines at " + size + " px, D142 says at most three");
+                String[] pages = message.t(language).split("\n\n", -1);
+                assertTrue(pages.length <= 2, language + " " + message + " takes " + pages.length + " pages");
+                for (String page : pages) {
+                    assertEquals(page.strip(), page, language + " " + message + ": a page neither starts nor ends in a blank");
+                    assertFalse(page.isEmpty() || page.contains("\n"), language + " " + message + ": a break is one blank line");
+                    assertPageFits(font, page, language, message);
                 }
             }
-            font.dispose();
         }
-    }
-
-    /**
-     * D81 (#341), #773: the healer's first-death line, which now also ties the silver thread (the separate thread line is gone),
-     * takes exactly three of the text box's four lines in every language, at the 12 px baked font, 402 px wide (D142),
-     * right-aligned as the healer's lines are. Was two in all five (measured 2026-11-25); measured 2026-12-04 after the rewrite:
-     * three in all five.
-     */
-    /** #773: the first pre-boss meeting's thread line takes at most three of the four lines in every language (402 px wide, D142). */
-    @Test void theBossThreadLineTakesAtMostThreeLinesInEveryLanguage() {
-        var font = dialogueFont(FontSizes.DIALOGUE);
-        for (Language language : Language.values()) {
-            int lines = assertLineFits(font, Msg.HEALER_TALE_THREAD_BOSS.t(language), language, Msg.HEALER_TALE_THREAD_BOSS);
-            assertTrue(lines <= 3, () -> language + " HEALER_TALE_THREAD_BOSS takes " + lines + " lines");
-            assertFalse(Msg.HEALER_TALE_THREAD_BOSS.t(language).contains("\u2014"), "no em dash");
-        }
+        for (Language language : Language.values()) assertFalse(Msg.HEALER_TALE_THREAD_BOSS.t(language).contains("\u2014"), "no em dash");
         font.dispose();
     }
 
-    @Test void theFirstDeathLineTakesThreeOfTheFourLinesInEveryLanguage() {
-        var font = dialogueFont(FontSizes.DIALOGUE);
-        assertEquals(4, HealerDialogueView.TEXT_LINES);
-        for (Language language : Language.values()) {
-            assertEquals(3, assertLineFits(font, Msg.HEALER_FIRST_DEATH.t(language), language, Msg.HEALER_FIRST_DEATH),
-                language + " HEALER_FIRST_DEATH");
-        }
-        font.dispose();
-    }
-
-    /**
-     * #773: each short piece (the fairy, the witch, the fire) is one healer line of at most three of the text box's four
-     * lines in every language, so a screen never fills the box (D142). The dialogue has one baked size (12 px, D185), so there is
-     * no second tier to measure.
-     */
-    @Test void everyShortPieceTakesAtMostThreeLinesInEveryLanguage() {
-        var font = dialogueFont(FontSizes.DIALOGUE);
-        for (Language language : Language.values()) {
-            for (Msg piece : new Msg[]{Msg.HEALER_TALE_FAIRY, Msg.HEALER_TALE_WITCH, Msg.HEALER_TALE_FIREGIFT, Msg.HEALER_FIRST_DEATH}) {
-                int lines = assertLineFits(font, piece.t(language), language, piece);
-                assertTrue(lines <= 3, () -> language + " " + piece + " takes " + lines + " lines");
-            }
-        }
-        font.dispose();
-    }
+    /** The most letters on one page, in any language (measured 2026-12-10, D217). */
+    private static final int LONGEST_PAGE = 153;
 
     private static BitmapFont dialogueFont(int size) {
         var fontData = new BitmapFont.BitmapFontData(Gdx.files.internal("fonts/generated/KimeriaChip-" + size + ".fnt"), false);
@@ -530,8 +500,8 @@ class HealerDialogueTest {
 
     /**
      * The typewriter's glyph map covers every glyph of every spoken line in all five languages, laid out as the view lays it
-     * out: the whole line reveals at its last letter, none shows before the first. Its starting room is above the longest
-     * real line, so it never grows in play; a glyph that is not in the text fails loudly instead of hiding the rest.
+     * out: the whole page reveals at its last letter, none shows before the first. Its starting room is above the longest
+     * real page, so it never grows in play; a glyph that is not in the text fails loudly instead of hiding the rest.
      */
     @Test void theGlyphMapCoversEveryLineAndFailsLoudly() {
         var fontData = new BitmapFont.BitmapFontData(Gdx.files.internal("fonts/generated/KimeriaChip-" + FontSizes.DIALOGUE + ".fnt"), false);
@@ -541,21 +511,25 @@ class HealerDialogueTest {
         for (Language language : Language.values()) for (Msg message : Msg.values()) {
             if (!isSpokenDialogueLine(message)) continue;
             String text = message.t(language);
-            boolean edgard = message.name().startsWith("EDGARD_");
-            GlyphLayout layout = new GlyphLayout(font, text, Color.WHITE, HealerDialogueView.LINE_W, edgard ? Align.left : Align.right, true);
-            HealerDialogueView.mapGlyphs(layout, text, map);
-            int glyphs = 0;
-            for (int r = 0; r < layout.runs.size; r++) glyphs += layout.runs.get(r).glyphs.size;
-            assertEquals(glyphs, map.size, language + " " + message + ": every glyph is mapped");
-            assertEquals(glyphs, HealerDialogueView.glyphsFor(map, text.length()), language + " " + message + ": the whole line reveals");
-            assertEquals(0, HealerDialogueView.glyphsFor(map, 0));
-            longestGlyphs = Math.max(longestGlyphs, glyphs);
-            longestLetters = Math.max(longestLetters, text.length());
+            for (int start = 0; start < text.length(); ) {
+                int at = text.indexOf("\n\n", start), end = at < 0 ? text.length() : at;
+                GlyphLayout layout = new GlyphLayout();
+                layout.setText(font, text, start, end, Color.WHITE, HealerDialogueView.LINE_W, Align.left, true, null);
+                HealerDialogueView.mapGlyphs(layout, text, start, map);
+                int glyphs = 0;
+                for (int r = 0; r < layout.runs.size; r++) glyphs += layout.runs.get(r).glyphs.size;
+                assertEquals(glyphs, map.size, language + " " + message + ": every glyph is mapped");
+                assertEquals(glyphs, HealerDialogueView.glyphsFor(map, end - start), language + " " + message + ": the whole page reveals");
+                assertEquals(0, HealerDialogueView.glyphsFor(map, 0));
+                longestGlyphs = Math.max(longestGlyphs, glyphs);
+                longestLetters = Math.max(longestLetters, end - start);
+                start = end + 2;
+            }
         }
-        assertEquals(199, longestLetters, "the longest spoken line (pl HEALER_TALE_BLESSING and HEALER_TALE_THREAD_BOSS, de HEALER_FIRST_DEATH; 257 before #773); update LINE_GLYPHS' note if it changes");
+        assertEquals(LONGEST_PAGE, longestLetters, "the longest page of any line");
         assertTrue(HealerDialogueView.LINE_GLYPHS >= longestGlyphs, "the glyph map never grows in play: " + longestGlyphs);
         GlyphLayout other = new GlyphLayout(font, "abc");
-        assertThrows(IllegalStateException.class, () -> HealerDialogueView.mapGlyphs(other, "xyz", map));
+        assertThrows(IllegalStateException.class, () -> HealerDialogueView.mapGlyphs(other, "xyz", 0, map));
         font.dispose();
     }
 
@@ -584,10 +558,10 @@ class HealerDialogueTest {
             boolean edgard = expected.charAt(i) == 'E';
             assertEquals(edgard, dialogue.edgardSpeaking(), "line " + i + " " + dialogue.currentLine());
             assertEquals(edgard, dialogue.currentLine().name().startsWith("EDGARD_"), "line " + i + " key");
-            if (i + 1 < expected.length()) dialogue.advance(language);
+            if (i + 1 < expected.length()) passLine(dialogue, language);
         }
         Msg last = dialogue.currentLine();
-        dialogue.advance(language);
+        passLine(dialogue, language);
         assertSame(last, dialogue.currentLine(), "the script has exactly " + expected.length() + " lines");
     }
 
@@ -640,25 +614,37 @@ class HealerDialogueTest {
             for (int i = 0; i < 10 && !stop.choosing(); i++) stop.advance(language);
             assertTrue(stop.choosing());
             assertNull(stop.interact(language, false, 0, true, 0), "no choice is taken before the screen is open");
-            stop.update(HealerDialogue.OPEN_SECONDS);
+            stop.update(HealerDialogue.OPEN_SECONDS + HealerDialogue.CHOICE_SETTLE_SECONDS);
             assertEquals(HealerDialogue.Choice.FIGHT, stop.interact(language, false, 0, true, 0));
         }
     }
 
-    /** The screen's parts stay on screen and apart (logical px, Y down). */
+    /** The screen's parts stay on their leaves and apart (logical px, Y down). */
     @Test void theScreenPartsDoNotOverlap() {
-        float choicesBottom = HealerDialogueView.CHOICE_Y + 2 * HealerDialogueView.CHOICE_STEP - (HealerDialogueView.CHOICE_STEP - HealerDialogueView.CHOICE_H);
-        assertTrue(choicesBottom < HealerDialogueView.THREAD_Y, "the choices clear the thread art");
-        assertTrue(HealerDialogueView.WINDOW_Y + HealerDialogueView.WINDOW < HealerDialogueView.PLATE_Y, "plates under the windows");
-        assertTrue(HealerDialogueView.THREAD_Y + HealerDialogueView.THREAD_H <= HealerDialogueView.PLATE_Y, "the thread hangs above the plates");
-        assertTrue(HealerDialogueView.PLATE_Y + HealerDialogueView.PLATE_H <= HealerDialogueView.BOX_Y - HealerDialogueView.BOX_BAND_OUT, "the plates clear the text box");
-        assertTrue(HealerDialogueView.TEXT_Y + HealerDialogueView.TEXT_H <= HealerDialogueView.BOX_Y + HealerDialogueView.BOX_H - 2f, "four lines inside the ink");
-        assertTrue(HealerDialogueView.HINT_Y + FontSizes.DIALOGUE <= HealerDialogueView.SCREEN_H - 6f, "the prompt clears the page border");
-        assertTrue(HealerDialogueView.CREST_Y >= 6f, "crests clear the page border");
-        assertEquals(HealerDialogueView.THREAD_Y0, HealerDialogueView.threadY(HealerDialogueView.THREAD_X0), .001f);
-        assertEquals(HealerDialogueView.THREAD_Y1, HealerDialogueView.threadY(HealerDialogueView.THREAD_X1), .001f);
-        assertTrue(HealerDialogueView.THREAD_X0 >= HealerDialogueView.EDGARD_WINDOW_X + HealerDialogueView.WINDOW, "the span starts at Edgard's window");
-        assertTrue(HealerDialogueView.THREAD_X1 <= HealerDialogueView.HEALER_WINDOW_X, "and ends at the healer's");
+        assertTrue(HealerDialogueView.WINDOW_Y >= BookPage.TOP, "the windows start with the page's band");
+        assertTrue(HealerDialogueView.EDGARD_WINDOW_X >= BookPage.LEFT && HealerDialogueView.EDGARD_WINDOW_X + HealerDialogueView.WINDOW < HealerDialogueView.HEALER_WINDOW_X,
+            "Edgard's window, then the healer's");
+        assertTrue(HealerDialogueView.HEALER_WINDOW_X + HealerDialogueView.WINDOW <= BookPage.LEFT + BookPage.WIDTH, "both on the left leaf");
+        assertTrue(HealerDialogueView.LINE_X >= IntroBook.SPINE_X, "the words on the right leaf");
+        assertTrue(HealerDialogueView.WINDOW_Y + HealerDialogueView.WINDOW < HealerDialogueView.NAME_TOP, "names under the windows");
+        assertTrue(HealerDialogueView.NAME_TOP < HealerDialogueView.THREAD_Y, "the thread hangs under the names");
+        assertTrue(HealerDialogueView.CHOICE_Y + 2 * HealerDialogueView.CHOICE_STEP <= BookPage.BOTTOM, "two choices on the page");
+        assertTrue(HealerDialogueView.HINT_Y >= IntroBook.COVER_BOTTOM, "the prompt is on the black under the book");
+        assertTrue(HealerDialogueView.HINT_Y + FontSizes.DIALOGUE <= HealerDialogueView.SCREEN_H - 6f);
+    }
+
+    /** "Next >" and "&lt; Back" in the large face, in every language: on the screen, and each wholly on its own side of the tap zones. */
+    @Test void thePromptsUnderTheBookFitInEveryLanguage() {
+        BitmapFont font = dialogueFont(FontSizes.DIALOGUE);
+        for (Language language : Language.values()) {
+            GlyphLayout next = new GlyphLayout(font, Msg.HEALER_HINT.t(language));
+            GlyphLayout back = new GlyphLayout(font, Msg.HEALER_HINT_BACK.t(language));
+            assertTrue(next.width <= HealerDialogueView.HINT_W && back.width <= HealerDialogueView.HINT_W, () -> language + " wraps");
+            assertTrue(HealerDialogueView.HINT_NEXT_RIGHT - next.width > HealerDialogueView.BACK_ZONE_W, () -> language + " Next reaches the back zone");
+            assertTrue(HealerDialogueView.HINT_BACK_X + back.width <= HealerDialogueView.BACK_ZONE_W, () -> language + " Back leaves its zone");
+        }
+        float lowest = HealerDialogueView.HINT_Y + font.getCapHeight() - font.getDescent();
+        assertTrue(lowest <= HealerDialogueView.SCREEN_H, "descenders stay on the screen: " + lowest);
     }
 
     private static boolean isSpokenDialogueLine(Msg message) {
@@ -667,18 +653,15 @@ class HealerDialogueTest {
         return message.name().startsWith("HEALER_") || message.name().startsWith("EDGARD_");
     }
 
-    private static int assertLineFits(BitmapFont font, String text, Language language, Msg message) {
-        int alignment = message.name().startsWith("EDGARD_") ? Align.left : Align.right;
+    private static void assertPageFits(BitmapFont font, String text, Language language, Msg message) {
         float width = HealerDialogueView.LINE_W;
-        GlyphLayout layout = new GlyphLayout(font, text, Color.WHITE, width, alignment, true);
-        assertTrue(layout.width <= width + 1f,
-            () -> language + " " + message + " exceeds the text box: " + layout.width + " > " + width);
+        GlyphLayout layout = new GlyphLayout(font, text, Color.WHITE, width, Align.left, true);
+        assertTrue(layout.width <= width + 1f, () -> language + " " + message + " exceeds the column: " + layout.width + " > " + width);
         int lines = layout.runs.size == 0 ? 0 : 1;
         for (int i = 1; i < layout.runs.size; i++) if (layout.runs.get(i).y != layout.runs.get(i - 1).y) lines++;
         int count = lines;
         assertTrue(count <= HealerDialogueView.TEXT_LINES,
-            () -> language + " " + message + " takes " + count + " lines; the box holds " + HealerDialogueView.TEXT_LINES);
-        return count;
+            () -> language + " " + message + " takes " + count + " lines; a page holds " + HealerDialogueView.TEXT_LINES + ": " + text);
     }
 
     private static final class MetricsTexture extends Texture {

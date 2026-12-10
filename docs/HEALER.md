@@ -9,25 +9,25 @@ The same healer who narrates the opening meets Edgard before `forest-boss`. The 
 opens at the black midpoint of the exit fade of the last room before the boss (`forest-fork` since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856); `forest-canopy` before), before entering the boss room.
 The world, player input and gameplay effects stop. The dialogue screen
 ([D78](DECISIONS.md#d78-the-dialogue-is-a-codec-style-storybook-screen-playtest-f3f10-337-2026-11-16),
-#337, playtest F3/F10) is a storybook page: two carved walnut portrait windows face each other, Edgard
-left and the healer right, joined by the silver thread once the healer has tied it, with a name plate under each. See
+#337, playtest F3/F10; a spread of the book since [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)) shows two portrait windows, Edgard
+left and the healer right, joined by the silver thread once the healer has tied it, with each name under its window. See
 [portrait assets and replacement instructions](PORTRAITS.md) and the
-[frame art](ART_DIRECTION.md#dialogue-screen-d78-playtest-f3f10-337). The speaker's window, crest, plate
+[frame art](ART_DIRECTION.md#dialogue-screen-d78-playtest-f3f10-337). The speaker's window
 and portrait are lit and the listener's are dimmed; both portraits stand still and nothing else marks the speaker
 ([D142](DECISIONS.md#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25)). The thread carries light only when
 something passes between the two: a glint rides its end while the healer's line ties it, and the hand-overs have their own
 flights ([D132](DECISIONS.md#d132-things-fly-to-where-they-go-one-flight-helper-for-the-pickup-the-hand-over-the-elixir-and-the-fairy-539-540-541-557-2026-11-24)); a plain line has no glint, since the lit portrait already shows the speaker
 ([#800](https://github.com/jlogicgames/edgard_in_kimeria/issues/800), [D195](DECISIONS.md#d195-the-thread-glints-only-when-something-passes-800-amends-d78-d132-2026-12-05)). Until the first-death line is told no dialogue shows the thread (the short pieces, the farewell, the pre-boss meeting, the victory scene, the boss-retry offer): that line (`HEALER_FIRST_DEATH`) ties it, drawing it from Edgard's wrist to the healer, or, for a player who has not died by then, the extra line of the first pre-boss meeting (`HEALER_TALE_THREAD_BOSS`, after Edgard's reply); every later conversation
 has it from the opening (author's decision, 2026-12-04; [#495](https://github.com/jlogicgames/edgard_in_kimeria/issues/495), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)). All five supported languages use the shared baked pixel font.
-Edgard's name and dialogue are white, with his lines aligned left; the healer's are green, aligned right.
-Every line is shown in one text box under the windows, four lines tall. A line stops short of the other speaker's picture:
-Edgard's starts at the box's left margin and wraps at the healer's window, the healer's ends at the right margin and wraps at
-Edgard's window, 402 px wide either way ([D142](DECISIONS.md#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25)). Every current line fits the four lines in all five languages (the longest
-ones fill them, `HealerDialogueTest` pins which); the first-death line ([#341](https://github.com/jlogicgames/edgard_in_kimeria/issues/341)) and the pre-boss thread line each take three since D188. At
-the pre-boss stop the recipe checklist and the choices sit in the column between the windows. The screen
-opens in 0.3 s (the windows unfold, the box opens, a thread already tied draws in) before the first letter.
+Names and words are ink on the paper (the listener's name in the quiet ink). Both portraits stand side by side on the left leaf,
+and the words of whoever speaks are written left-aligned on the right leaf at 24 px, 236 px wide, at most eight lines (the author,
+2026-12-10, for phones). A longer line is cut into two pages by a blank line in its catalog value; `Next` and `Back` turn the pages
+as they turn lines. Every page fits in all five languages (`HealerDialogueTest`). At the pre-boss stop the three ingredients and
+their counts stand in a row under the portraits, and after the last page the choices take the words' place. They take no answer for 0.6 s, and a confirm or a tap meanwhile starts the
+wait again, so presses that were turning the pages never choose; the arms and the underline show once they are ready. The screen
+opens in 0.3 s (the windows unfold, a thread already tied draws in) before the first letter.
 Complete-line layout stays fixed while letters reveal. A right-aligned, translated `Next >` prompt appears
-below the box only after the line is fully revealed; it hides during typing and when choices are displayed (`< Back` on its left, below).
+below the book only after the line is fully revealed; it hides during typing and when choices are displayed (`< Back` on its left, below).
 This applies to first and repeat meetings, brewing/payment lines, the post-victory guide scene and the
 tales and the first-death line.
 
@@ -57,6 +57,8 @@ The current recipe and payment rules below remain specific to this test encounte
 
 ## Dialogue and choices
 
+**Built ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)):** every healer scene is a spread of the book, in the middle of a level too; the portraits, lines and input rules are those of D78 and D142.
+
 Text appears at 38 characters/second. A fresh keyboard/gamepad button press or tap first
 reveals the whole current line; the next fresh press advances. Held entry inputs and OS
 key repeats are ignored. Opening choices never confirms a choice with the same event.
@@ -66,7 +68,7 @@ active gameplay action keys confirm; controller A and gameplay action buttons co
 Navigation takes priority over confirmation, including the mirrored D-pad mappings.
 Back takes priority over confirmation: the pad's B, which is also an action button, never chooses at a choice (D196).
 Touch/mouse selects a choice directly. **Back** (#797, D196) shows the previous line of the same
-conversation: Backspace, the controller's B, or a tap on the left third of the text box (and of the hint row under it).
+conversation: Backspace, the controller's B, or a tap on the lower left third of the screen (from the line's top down; not at the choices, which stand there).
 Every other key, button and tap keeps advancing exactly as above, the arrows and WASD included.
 The line returned to is whole at once (no typing again, the thread not tied again, no hand-over flight replayed;
 a line already read is not typed again when going forward either). A Back press never also advances. It is spent without
@@ -90,8 +92,8 @@ return is the initial selection. On the first meeting, both recipe branches star
 healer's account of the guardian blocking the path and Edgard's question. **The thread line (#773, D188, author-approved 2026-12-04):** if the player has not died yet (`firstDeathTold` false), the first meeting adds one healer line, `HEALER_TALE_THREAD_BOSS`, right after Edgard's question and before the ingredient, payment or ready line (line index 2; the meeting has one line more in every variant): "Before you go in, Edgard, let me tie a silver thread about your wrist, and I will hold the other end. If the night swallows you, I will draw it, and you will rise again at the path's edge." The thread draws in on that line over `HealerDialogue.THREAD_TIE_SECONDS`, exactly as on the first-death line, and is whole for the rest of the meeting and every later scene (paid, victory, boss retry). Opening the meeting with the line marks the first death as told and saves it at once (`SavedProgress.setFirstDeathTold`), so a later death in the boss fight opens no first-death line. Return meetings, a player who already died, and the paid scene do not get the line (`HealerDialogue.tiesThread`; `HealerDialogueTest`, `HealerThreadTest`, `KimeriaGameDeathTimingTest`). Three lines of the text box in all five languages. If the full recipe is secured, the healer then
 acknowledges that everything is available and announces brewing, without a refusal/return offer. Advancing that announcement
 consumes the recipe and drinks the elixir automatically; there is no redundant payment choice,
-return or unempowered fight option on this branch. Selected buttons use the same two edge
-markers as the other menus. After payment, two lines acknowledge consumption and explain the encounter lock, followed
+return or unempowered fight option on this branch. The chosen answer carries the arms and an ink
+underline, as a chosen row of a menu page (D217). After payment, two lines acknowledge consumption and explain the encounter lock, followed
 by a single fight choice. The author reviewed the wording in play and accepted it for the
 test version (2026-10-20); replacement artwork review is recorded separately in
 [portrait validation](PORTRAITS.md#author-review).
@@ -102,7 +104,7 @@ boss; the elixir makes the sword "strike five times harder" and does not touch "
 encounter lock is told with the silver thread (the elixir stays when the night swallows Edgard and fades when the guardian
 falls); he names what is missing himself instead of pointing at the checklist; the paid line no longer narrates the
 player drinking. A returning visit opens with Edgard's name, and the lock line closes with the sending-off "Go on". The
-mechanics above are unchanged. Every line is at most 152 EN characters and fits three of the box's four lines at its 402 px width ([D142](DECISIONS.md#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25)).
+mechanics above are unchanged. Every line is at most 152 EN characters; how many lines each takes on a leaf is pinned in `HealerDialogueTest`.
 
 The first unpaid pre-boss meeting uses the introduction above. After Edgard returns from a
 collection trip, the healer greets him as a returning visitor and restates the existing Bat,
@@ -272,6 +274,7 @@ full-width measurement.
 **Superseded 2026-11-16 by D78 (#337):** the speaker regions are gone; every line is measured against the one
 556 px text box and must take at most three of its four lines (`HealerDialogueTest`).
 **Revised 2026-11-25 by [D142](DECISIONS.md#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25):** a line is 402 px wide and may fill all four lines; the cases that do are pinned.
+**Replaced 2026-12-10 by the book ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** the words are pages of the right leaf, 24 px, 236 px wide, at most eight lines a page and two pages a line.
 
 A temporary LWJGL preview used the shared `KimeriaGame` renderer, `HealerDialogueView` and
 shipped baked font to capture 55 desktop frames at 1280×720 for the five catalogs. Each set
@@ -388,8 +391,7 @@ the texts, the rules, what was played and what was not.
 
 ### Short tales: the card ([#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773), approved by the author, 2026-12-04; Built and played on desktop)
 
-The nine-line start tale became three short pieces told in play, plus the thread told on the first death. A screen is one healer line (at most
-three lines of text, D142); each piece is one screen. Author rules, 2026-12-04: **a piece never interrupts an action, so it opens only on a
+The nine-line start tale became three short pieces told in play, plus the thread told on the first death. A screen is one healer line; each piece is one screen. Author rules, 2026-12-04: **a piece never interrupts an action, so it opens only on a
 change between rooms** (or at the black of the first death), never inside a room; **`forest-0`, the tutorial, holds only the
 fairy**: the witch and the fire are told later, in `forest-1`; the pieces are spread out; the number of deaths does not matter.
 Each piece opens once per New Game and the game is paused while it is open (`UiState.HEALER`). The English texts below were approved by the
@@ -420,7 +422,7 @@ state would repeat them after Continue. They are saved like the first-death line
 (the `Settings` keys `witch-tale-told` and `fire-tale-told`), New Game writes them false, a save without
 the key counts as told (legacy saves), so `SavedProgress` gains two flags. The fairy piece stays run state (Continue never lands in
 `forest-0`); Restart Level replays rooms but never repeats a piece already told.
-**Told pieces and the reader ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775), [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)):** the pause menu's "Tale so far" shows again every spread of the book the run has been told (the whole book since [D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199): what has not been told is a torn-out leaf). The healer's pieces of [#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773) (D188) are dialogue screens and are not registered in the reader (`ui/TaleSpreads`) when this was built; whether a told piece becomes a short page there is open and tracked in [#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775) (its reader box). The healer's dialogue screen itself is unchanged, and the reader is never opened from a conversation: it opens from the pause menu, also while a conversation is paused behind it.
+**Told pieces and the reader ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775), [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)):** the pause menu's "Tale so far" shows again every spread of the book the run has been told (the whole book since [D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199): what has not been told is a torn-out leaf). The healer's pieces of [#773](https://github.com/jlogicgames/edgard_in_kimeria/issues/773) (D188) are dialogue screens and are not registered in the reader (`ui/TaleSpreads`) when this was built; whether a told piece becomes a short page there is open and tracked in [#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775) (its reader box). The healer's dialogue screen itself is unchanged, and the reader is never opened from a conversation: it opens from the pause menu, also while a conversation is paused behind it. Since [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904) three of its pages carry a child's drawing in the margin, once found (D217).
 
 ## First-death line (#341, D81, D188)
 
@@ -433,7 +435,8 @@ is scripted like the tales (`HealerDialogue.Kind.FIRST_DEATH`: no checklist, no 
 fade, after the room is rebuilt (after a pit, on the rebuild frame); `Next >` returns to play and the fade-in continues. It is consumed on
 opening. Unlike the fairy piece it is saved at once (`Settings.KEY_FIRST_DEATH_TOLD`), because a death can come after Continue: New Game
 writes it false, the line writes it true, a save without the key counts as told. Never on a later death, Restart Level or a collection
-return, which is not a death. A player who reaches the first pre-boss meeting without dying is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, see "Dialogue and choices"), which also marks it told, so a death in the boss fight does not open this line. It takes three lines of the text box in all five languages (two before D188). Rule and measurements:
+return, which is not a death. Once in a run the fifth death shows the little reader's page instead, a drawing and "No! Not like that!"
+([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904), D217; see GAME_DESIGN.md). A player who reaches the first pre-boss meeting without dying is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, see "Dialogue and choices"), which also marks it told, so a death in the boss fight does not open this line. It takes three lines of the text box in all five languages (two before D188). Rule and measurements:
 [D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16) and
 [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82).
 

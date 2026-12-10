@@ -11,6 +11,7 @@ import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.Menu;
@@ -106,11 +107,14 @@ class CampaignFlowTest {
             new com.badlogic.gdx.utils.viewport.Viewport() { @Override public com.badlogic.gdx.math.Vector2 unproject(com.badlogic.gdx.math.Vector2 v) { return v; } },
             640, 360, true));
         set("overlay", new Overlay(assets, 640, 360, null) {
-            @Override public float bodyHeight(String text, float width) { return 120; }
             @Override public float storyHeight(String text, float width) { return 100; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache storyBlock(String text, float x, float y, float width) { return null; }
-            @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache bodyBlock(String text, float x, float y, float width) { return null; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache hintBlock(String text, float rightX, float y) { return null; }
+            // the words of the ending's last page and closed book (#904): nothing is drawn here
+            @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache textBlock(String text, float x, float y, float width, int align,
+                                                                                     com.badlogic.gdx.graphics.Color color) { return null; }
+            @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache headingBlock(String text, float x, float y, float width,
+                                                                                        com.badlogic.gdx.graphics.Color color) { return null; }
         });
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class[]{Music.class}, (p, m, a) -> {
             switch (m.getName()) {
@@ -314,14 +318,19 @@ class CampaignFlowTest {
         assertEquals("forest-1", get("FOREST_CHAPTER_SEAM"));
     }
 
-    @Test void scriptedDialoguesAreSkippablePressByPressWithAtMostTwoPressesPerLine() throws Exception {
+    @Test void scriptedDialoguesAreSkippablePressByPressWithAtMostTwoPressesPerPage() throws Exception {
         for (HealerDialogue dialogue : List.of(HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false),
             HealerDialogue.firstDeath(), HealerDialogue.tutorialEnd(false))) {
-            int presses = 0; HealerDialogue.Choice result = null;
-            while (result == null && presses < 40) { result = dialogue.advance(Language.ENGLISH); presses++; }
+            int presses = 0, pages = 1; HealerDialogue.Choice result = null;
+            while (result == null && presses < 40) {
+                Msg line = dialogue.currentLine(); int page = dialogue.page();
+                result = dialogue.advance(Language.ENGLISH); presses++;
+                if (line != dialogue.currentLine() || page != dialogue.page()) pages++;
+            }
             assertEquals(HealerDialogue.Choice.CONTINUE, result);
             int lines = dialogue.kind() == HealerDialogue.Kind.TUTORIAL_END ? 4 : 1; // #773: a short piece is one line, the farewell four
-            assertTrue(presses <= 2 * lines, "skippable in at most two presses per line: " + presses);
+            assertTrue(pages <= 2 * lines, "at most two pages to a line (D217): " + pages);
+            assertTrue(presses <= 2 * pages, "skippable in at most two presses per page: " + presses);
         }
     }
 
@@ -459,47 +468,93 @@ class CampaignFlowTest {
         assertFalse(progress.exists());
     }
 
+    /** #903: opening a page from another turns a leaf, none with Instant text; the page itself is already the new one. */
+    @Test void openingASubPageTurnsALeafUnlessInstantTextIsOn() throws Exception {
+        BookPage page = new BookPage(new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
+        });
+        set("bookPage", page);
+        set("settings", new Settings(prefs)); // opening Video reads the saved modes
+        for (boolean instant : new boolean[]{false, true}) {
+            set("instantText", instant);
+            String[][] opens = {{"mainMenu", "ABOUT", "ABOUT"}, {"mainMenu", "OPTIONS", "OPTIONS"},
+                {"optionsMenu", "CONTROLS", "CONTROLS"}, {"optionsMenu", "ASSIST", "ASSIST"},
+                {"optionsMenu", "VIDEO", "VIDEO"}, {"optionsMenu", "AUDIO", "AUDIO"}};
+            for (String[] open : opens) {
+                page.stopTurn();
+                Menu menu = (Menu) get(open[0]);
+                String label = Msg.valueOf(open[1]).t((Language) get("language"));
+                menu.items.stream().filter(item -> item.label.get().equals(label)).findFirst().orElseThrow().action.run();
+                assertEquals(open[2], state());
+                assertEquals(!instant, page.turning(), open[2] + " instant=" + instant);
+                assertFalse(page.turningBack(), open[2] + ": forward");
+            }
+        }
+    }
+
+    /** The author, 2026-12-10: Back turns a page backward. The Back row, Cancel and Esc / pad B (the menu's back action) alike. */
+    @Test void returningFromAPageTurnsALeafBackUnlessInstantTextIsOn() throws Exception {
+        BookPage page = new BookPage(new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
+        });
+        set("bookPage", page);
+        Language language = (Language) get("language");
+        for (boolean instant : new boolean[]{false, true}) {
+            set("instantText", instant);
+            String[][] returns = {{"confirmNewGameMenu", "CANCEL", "MAIN_MENU"}, {"aboutMenu", "BACK", "MAIN_MENU"},
+                {"optionsMenu", "BACK", "MAIN_MENU"}, {"videoMenu", "BACK", "OPTIONS"}, {"audioMenu", "BACK", "OPTIONS"},
+                {"controlsMenu", "BACK", "OPTIONS"}, {"assistMenu", "BACK", "OPTIONS"}};
+            for (String[] way : returns) {
+                Menu menu = (Menu) get(way[0]);
+                String label = Msg.valueOf(way[1]).t(language);
+                Runnable row = menu.items.stream().filter(item -> item.label.get().equals(label)).findFirst().orElseThrow().action;
+                for (Runnable back : new Runnable[]{row, menu::back}) {
+                    page.stopTurn();
+                    back.run();
+                    assertEquals(way[2], state(), way[0]);
+                    assertEquals(!instant, page.turningBack(), way[0] + " instant=" + instant);
+                }
+            }
+        }
+        // Play on the web start screen reaches the main menu too, but no page is turned back there.
+        page.stopTurn();
+        set("instantText", false);
+        ((Menu) get("webStartMenu")).confirmSelected();
+        assertEquals("MAIN_MENU", state());
+        assertFalse(page.turning());
+    }
+
     /**
      * #415: the arms that mark the selected button sit outside it, inside the 640x360 screen and inside the button's own row,
-     * for every menu {@code Overlay.buttons} draws, in every language and every On/Off state, measured with the shipped fonts.
+     * for the pause menu, the one menu {@code Overlay.buttons} still draws (the others are rows of the book, #903), in every
+     * language, measured with the shipped fonts.
      */
     @Test void selectionArmsStayOnScreenBesideEveryButtonOfEveryMenu() throws Exception {
         BitmapFont button = new MetricsFont(com.jlogicsoftware.kimeria.ui.FontSizes.BUTTON);
         Overlay overlay = new Overlay(new Assets() {
             @Override public BitmapFont font(int size) { return new MetricsFont(size); }
         }, 640, 360, null);
-        set("settings", new Settings(prefs));
-        TrapWarnings warnings = (TrapWarnings) get("trapWarnings");
         int menus = 0;
-        for (boolean on : new boolean[]{false, true}) {
-            set("leftHanded", on); set("screenShake", on); set("instantText", on);
-            if (warnings.longer() != on) warnings.toggle((Settings) get("settings"));
-            for (Language language : Language.values()) {
-                set("language", language);
-                for (String name : List.of("webStartMenu", "mainMenu", "confirmNewGameMenu", "aboutMenu", "optionsMenu",
-                    "videoMenu", "audioMenu", "assistMenu", "pauseMenu")) {
-                    Menu menu = (Menu) get(name);
-                    String where = language.code() + " " + name + " on=" + on;
-                    float width = overlay.buttonsWidth(menu), x = 320f - width / 2f;
-                    assertTrue(width <= Overlay.MAX_BUTTONS_W, where);
-                    // #900: Accessibility is no wider than its longest label asks, as every other menu, within Overlay.ASSIST_MENU_MAX_W (D213).
-                    assertEquals(Overlay.BUTTON_W, menu.buttonWidth, where);
-                    if (name.equals("assistMenu")) assertTrue(width <= Overlay.ASSIST_MENU_MAX_W, where + " is " + width + " px");
-                    for (int i = 0; i < menu.items.size(); i++) {
-                        String label = menu.items.get(i).label.get();
-                        assertTrue(new com.badlogic.gdx.graphics.g2d.GlyphLayout(button, label).width <= width - 48, where + " " + label);
-                    }
-                    float left = Overlay.selectionArmsLeftX(x), right = Overlay.selectionArmsRightX(x, width);
-                    assertTrue(left >= Overlay.SCREEN_MARGIN, where + " left arms at " + left);
-                    assertTrue(right + Overlay.SELECTION_ARMS_W <= 640 - Overlay.SCREEN_MARGIN, where + " right arms end " + right);
-                    // Outside the gold frame by the gap: they can never cover a label.
-                    assertEquals(x - Overlay.SELECTED_FRAME - Overlay.SELECTION_ARMS_GAP, left + Overlay.SELECTION_ARMS_W, 1e-3f, where);
-                    assertEquals(x + width + Overlay.SELECTED_FRAME + Overlay.SELECTION_ARMS_GAP, right, 1e-3f, where);
-                    menus++;
-                }
+        for (Language language : Language.values()) {
+            set("language", language);
+            Menu menu = (Menu) get("pauseMenu");
+            String where = language.code();
+            float width = overlay.buttonsWidth(menu), x = 320f - width / 2f;
+            assertTrue(width <= Overlay.MAX_BUTTONS_W, where);
+            assertEquals(Overlay.BUTTON_W, menu.buttonWidth, where);
+            for (int i = 0; i < menu.items.size(); i++) {
+                String label = menu.items.get(i).label.get();
+                assertTrue(new com.badlogic.gdx.graphics.g2d.GlyphLayout(button, label).width <= width - 48, where + " " + label);
             }
+            float left = Overlay.selectionArmsLeftX(x), right = Overlay.selectionArmsRightX(x, width);
+            assertTrue(left >= Overlay.SCREEN_MARGIN, where + " left arms at " + left);
+            assertTrue(right + Overlay.SELECTION_ARMS_W <= 640 - Overlay.SCREEN_MARGIN, where + " right arms end " + right);
+            // Outside the gold frame by the gap: they can never cover a label.
+            assertEquals(x - Overlay.SELECTED_FRAME - Overlay.SELECTION_ARMS_GAP, left + Overlay.SELECTION_ARMS_W, 1e-3f, where);
+            assertEquals(x + width + Overlay.SELECTED_FRAME + Overlay.SELECTION_ARMS_GAP, right, 1e-3f, where);
+            menus++;
         }
-        assertEquals(2 * Language.values().length * 9, menus);
+        assertEquals(Language.values().length, menus);
         // Within the selected row: never into the 8 px gap or the next button, whichever row is selected.
         float top = Overlay.selectionArmsTop(100f);
         assertTrue(top >= 100f && top + Overlay.SELECTION_ARMS_H <= 100f + Overlay.BUTTON_H, "arms rows " + top);

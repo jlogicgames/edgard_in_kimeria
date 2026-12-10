@@ -45,10 +45,10 @@ class LocalizationTest {
         Map<String, String> english = Catalog.parse("en", source(Language.ENGLISH));
         Map<String, String> broken = new LinkedHashMap<>(english);
         broken.remove("TITLE"); broken.put("UNKNOWN_KEY", "something"); broken.put("PLAY", "  \n");
-        broken.put("FOREST_COINS_COUNT", "{count}/{wrong}"); broken.put("HEALER", "{oops");
+        broken.put("PAUSE_MENU", "{count}/{wrong}"); broken.put("HEALER", "{oops");
         String errors = String.join("\n", CatalogValidation.errors(Language.BELARUSIAN, english, broken));
         for (String expected : new String[]{"be [TITLE]: missing", "be [UNKNOWN_KEY]: unknown", "be [PLAY]: empty",
-            "be [FOREST_COINS_COUNT]: placeholder mismatch", "be [HEALER]: Unclosed"}) assertTrue(errors.contains(expected), errors);
+            "be [PAUSE_MENU]: placeholder mismatch", "be [HEALER]: Unclosed"}) assertTrue(errors.contains(expected), errors);
         broken.put("HEALER", "\uFFFD");
         assertTrue(String.join("\n", CatalogValidation.errors(Language.BELARUSIAN, english, broken)).contains("U+FFFD"));
         assertNotEquals(Catalog.placeholders("{count}"), Catalog.placeholders("{count} {count}"));

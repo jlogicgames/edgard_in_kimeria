@@ -33,6 +33,8 @@ import com.badlogic.gdx.utils.viewport.Viewport;
  * math, so it can be tested without a window. Screen Y here is top-down (input) except where a method says GL.
  */
 public final class TouchLayout {
+    /** The colour of the portrait strip and the side bars around the picture. */
+    public static final float STRIP_RED = 0.06f, STRIP_GREEN = 0.06f, STRIP_BLUE = 0.08f;
     /** Width of the controls space in its own units; the stick and buttons are laid out in it. */
     public static final float SPACE_WIDTH = 360f;
     /** The strip must be at least this tall (units) to fit the stick cluster and the rotate hint; else landscape layout. */

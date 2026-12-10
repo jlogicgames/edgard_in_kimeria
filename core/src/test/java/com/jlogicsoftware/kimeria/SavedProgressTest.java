@@ -4,6 +4,7 @@ import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -179,6 +180,27 @@ class SavedProgressTest {
         assertEquals(0b1, new SavedProgress(prefs, 3).taleMask(), "a bit of a later build's spread is dropped");
         prefs.putInteger(Settings.KEY_TALE_UNLOCKED, 0);
         assertEquals(0, new SavedProgress(prefs, 3).taleMask(), "a stored empty mask is empty, not the opening");
+    }
+
+    /** #904: the run's deaths, zero from New Game; absent or malformed is past the child's page, and a New Game's clear drops it. */
+    @Test
+    void theRunsDeathsAreKeptAndAnythingElseCountsAsPastTheChildsPage() {
+        Preferences prefs = preferences();
+        SavedProgress progress = new SavedProgress(prefs, 3);
+        assertEquals(FifthDeathPage.DEATH, progress.runDeaths(), "a save from before the page");
+        for (int deaths = 0; deaths <= FifthDeathPage.DEATH; deaths++) {
+            progress.setRunDeaths(deaths);
+            assertEquals(deaths, new SavedProgress(preferences(), 3).runDeaths());
+        }
+        for (int broken : new int[]{-1, FifthDeathPage.DEATH + 1}) {
+            prefs.putInteger(Settings.KEY_RUN_DEATHS, broken);
+            assertEquals(FifthDeathPage.DEATH, progress.runDeaths(), "out of range: " + broken);
+        }
+        prefs.putString(Settings.KEY_RUN_DEATHS, "broken");
+        assertEquals(FifthDeathPage.DEATH, progress.runDeaths());
+        progress.setRunDeaths(2);
+        progress.clear();
+        assertFalse(preferences().contains(Settings.KEY_RUN_DEATHS));
     }
 
     @Test

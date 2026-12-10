@@ -14,12 +14,16 @@ import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.SystemBack;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Menu;
+import com.jlogicsoftware.kimeria.ui.ValueLabel;
+import com.jlogicsoftware.kimeria.ui.MenuItem;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
@@ -77,7 +81,7 @@ class KimeriaGameBackTest {
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
-    private boolean padEdge, padHeld;
+    private boolean padEdge, padHeld, padLeft, padRight;
     private int exits;
     private KimeriaGame game;
     private Overlay overlay;
@@ -124,11 +128,15 @@ class KimeriaGameBackTest {
         set("healerView", new HealerDialogueView(assets));
         set("controlsView", new ControlsView(assets, overlay));
         set("arms", new KimeriaArms(assets));
+        set("bookPage", new BookPage(assets));
+        set("bookCover", new BookCover(assets));
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class<?>[]{Music.class}, (p, m, args) -> null));
         set("gamepad", new GamepadInput() {
             @Override protected Controller controller() { return null; }
             @Override public boolean back() { return padEdge; }
             @Override public boolean backHeld() { return padHeld; }
+            @Override public boolean menuLeft() { return padLeft; }
+            @Override public boolean menuRight() { return padRight; }
         });
         set("playSounds", false);
         HeadlessPreferences stored = new HeadlessPreferences(new FileHandle(directory.resolve("save.xml").toFile()));
@@ -171,7 +179,7 @@ class KimeriaGameBackTest {
             game.renderOverlay(batch, atStart.equals(get("uiState")));
         }
         harness.pressed.clear();
-        padEdge = false;
+        padEdge = padLeft = padRight = false;
     }
 
     private void frames(int count) throws Exception { for (int i = 0; i < count; i++) frame(); }
@@ -293,8 +301,74 @@ class KimeriaGameBackTest {
         Gdx.input = plain;
     }
 
-    private void tapRow(Menu menu, int row) throws Exception {
-        tap(320f, KimeriaGame.optionsButtonsY(menu) + row * (menu.buttonHeight + menu.buttonGap) + menu.buttonHeight / 2f);
+    /** A tap on the middle of row {@code row} of the shown page, laid out as {@code drawBookMenu} lays it out. */
+    private void tapRow(Menu menu, int row, float rowH) throws Exception {
+        boolean controls = state().equals("CONTROLS");
+        int firstRows = state().equals("VIDEO") || state().equals("ASSIST") ? BookPage.SPREAD_LEFT_ROWS : controls ? 1 : 0;
+        float height = controls ? BookPage.ROW_FOOT_H : rowH;
+        boolean first = row < firstRows;
+        float x = firstRows == 0 || first == controls ? BookPage.RIGHT : BookPage.LEFT;
+        float top = controls ? (first ? ControlsView.ROWS_TOP : ControlsView.BACK_TOP) : firstRows > 0 ? BookPage.SPREAD_ROWS_TOP
+            : BookPage.centredTop(overlay.pageRowsHeight(menu, 0, height));
+        float fromRow = overlay.pageRowsHeight(menu, row, height), own = fromRow - overlay.pageRowsHeight(menu, row + 1, height);
+        float before = overlay.pageRowsHeight(menu, first ? 0 : firstRows, height) - fromRow;
+        tap(x + BookPage.WIDTH / 2f, top + before + own / 2f);
+    }
+
+    /** One press of Left or Right on the named screen from {@code from}, by an arrow key and then by the pad: the row it lands on. */
+    private void assertAcross(String menuName, int from, boolean right, int to) throws Exception {
+        Menu menu = menu(menuName);
+        String screen = state(), before = values(menu);
+        for (boolean pad : new boolean[]{false, true}) {
+            menu.selected = from;
+            harness.held.clear();
+            if (pad) {
+                if (right) padRight = true; else padLeft = true;
+                frame();
+            } else pressKey(right ? Input.Keys.RIGHT : Input.Keys.LEFT);
+            String how = screen + " row " + from + (right ? " right" : " left") + (pad ? " on the pad" : "");
+            assertEquals(to, menu.selected, how);
+            assertEquals(screen, state(), how + " stays on the page");
+            assertEquals(before, values(menu), how + " changes no value");
+        }
+    }
+
+    private static String values(Menu menu) {
+        StringBuilder values = new StringBuilder();
+        for (MenuItem item : menu.items) if (item.label instanceof ValueLabel setting) values.append(setting.valueText()).append('|');
+        return values.toString();
+    }
+
+    /** The author, 2026-12-10: Left and Right cross to the other leaf, to the row nearest in height; no wrap, no value changed. */
+    @Test void leftAndRightCrossBetweenTheLeaves() throws Exception {
+        reach("ASSIST");
+        assertAcross("assistMenu", 0, true, 2);
+        assertAcross("assistMenu", 1, true, 3);
+        assertAcross("assistMenu", 2, false, 0);
+        assertAcross("assistMenu", 3, false, 1);
+        assertAcross("assistMenu", 0, false, 0);
+        assertAcross("assistMenu", 2, true, 2);
+        reach("CONTROLS"); // the setting stands on the right leaf, Back on the left one
+        assertAcross("controlsMenu", 0, false, 1);
+        assertAcross("controlsMenu", 1, true, 0);
+        assertAcross("controlsMenu", 0, true, 0);
+        assertAcross("controlsMenu", 1, false, 1);
+        reach("VIDEO");
+        Menu video = menu("videoMenu");
+        int back = video.items.size() - 1;
+        assertAcross("videoMenu", 0, true, BookPage.SPREAD_LEFT_ROWS);
+        assertAcross("videoMenu", back, false, BookPage.SPREAD_LEFT_ROWS - 1);
+        assertAcross("videoMenu", back, true, back);
+    }
+
+    @Test void leftAndRightDoNothingOnAPageOfOneLeafAndInThePauseMenu() throws Exception {
+        String[][] pages = {{"MAIN_MENU", "mainMenu"}, {"CONFIRM_NEW_GAME", "confirmNewGameMenu"}, {"OPTIONS", "optionsMenu"},
+            {"AUDIO", "audioMenu"}, {"PAUSED", "pauseMenu"}};
+        for (String[] page : pages) {
+            reach(page[0]);
+            assertAcross(page[1], 1, true, 1);
+            assertAcross(page[1], 1, false, 1);
+        }
     }
 
     /** Opens an Options sub-screen from its row, and returns that row. */
@@ -340,12 +414,10 @@ class KimeriaGameBackTest {
 
         reach("OPTIONS");
         menu("optionsMenu").selected = 0;
-        tapRow(menu("optionsMenu"), row);
+        tapRow(menu("optionsMenu"), row, BookPage.ROW_TIGHT_H);
         assertEquals(screen, state(), "a tap opens it");
-        // The sub-screen is a panel: its first row starts under the title, 30 + 40 below the panel's top; the panel is at least 160 high.
         Menu sub = menu(menuName);
-        float panel = Math.max(160f, 44f + Overlay.buttonsHeight(sub) + 40f), first = 180f - panel / 2f + 70f;
-        tap(320f, first + (sub.items.size() - 1) * (sub.buttonHeight + sub.buttonGap) + sub.buttonHeight / 2f);
+        tapRow(sub, sub.items.size() - 1, BookPage.ROW_H);
         assertBackOnTheRow(row, "a tap on Back");
     }
 

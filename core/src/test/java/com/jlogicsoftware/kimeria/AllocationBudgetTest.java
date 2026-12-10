@@ -69,7 +69,8 @@ import com.jlogicsoftware.kimeria.ui.IntroBook;
 import com.jlogicsoftware.kimeria.ui.IntroPages;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
-import com.jlogicsoftware.kimeria.ui.LoadingShield;
+import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.LoadingScene;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
@@ -2914,8 +2915,8 @@ class AllocationBudgetTest {
     /** #493 (D140): the portrait rotate prompt (pictogram turning, text) drawn every frame, in the menu pass and in play; the measurement is in the report. */
     static final double ROTATE_PROMPT_CEILING = 8;
     static final float COACH_HERO_X = 64;
-    static final int PAGED_INTRO_COPIES = 100, INTRO_BOOK_COPIES = 40, TOUCH_POINTERS = 5; // TouchControls.MAX_POINTERS
-    /** Enough endings for the warm-up and the measured window (25 s): one lasts about 7 s (today's ending lights with its third paragraph), or 3 s with instant text (#416). */
+    static final int INTRO_BOOK_COPIES = 40, TOUCH_POINTERS = 5; // TouchControls.MAX_POINTERS
+    /** Enough endings for the warm-up and the measured window: the last one must still be running at its end (asserted, #416, D217). */
     static final int ENDING_COPIES = 12;
     /** Thorn roots at rest, warning, rising and up inside the measured window (#359, thornRootsRiseInTurn): measured 0.0 B/frame in 2 full-suite runs and 1.5 in 2 isolated runs (2026-11-17). Before #359: 64.0 B/frame (a new {@code Rectangle} per zone or column test). */
     static final double THORN_ROOT_CEILING = 8;
@@ -2967,11 +2968,10 @@ class AllocationBudgetTest {
      */
     static final double MENU_SELECTION_ARMS_CEILING = 8;
     /**
-     * #824, D212: the whole web loading screen as {@code KimeriaPreloader} draws it every frame ({@code LoadingScene.draw}: the sky
-     * quad, the 34 stars, the shield and the bevelled progress bar), the progress sweeping from 0 to 1 and back (so every fill width is
-     * drawn) with the stars moving, on a 1280x720 and a 390x844 screen alternately. The rest of the preloader's {@code render} is the
-     * backend's asset queue and the screen clear, which need a browser. Measured 0.0, 0.0 and 0.0 B/frame in 3 runs (2026-12-09,
-     * after the bevelled bar); the same 8 B ceiling as the other isolated paths.
+     * #921, D217: the whole web loading screen as {@code KimeriaPreloader} draws it every frame ({@code LoadingScene.draw}: the
+     * closed book with its title and the bevelled progress bar), the progress sweeping from 0 to 1 and back (so every fill width is
+     * drawn). The rest of the preloader's {@code render} is the backend's asset queue and the screen clear, which need a browser.
+     * The same 8 B ceiling as the other isolated paths.
      */
     static final double LOADING_SCENE_CEILING = 8;
     /**
@@ -3198,19 +3198,6 @@ class AllocationBudgetTest {
     }
 
     /**
-     * The healer's checklist text asked for every frame with unchanged inputs (the frame cost). The rebuild after a change is an event,
-     * measured at about 4.3 KB (35.7 B/frame when the input flips every 120 frames), once per pickup, coin or language change.
-     */
-    @Test void healerChecklistText() {
-        HealerDialogueView view = new HealerDialogueView(harness.assets());
-        int[] length = new int[1];
-        double bytes = AllocationProbe.bytesPerFrame(i -> length[0] += view.checklistText(Language.ENGLISH, false,
-            true, true, false, 1, 3).length());
-        assertTrue(length[0] > 0, "the checklist must have text");
-        assertWithinBudget("HealerDialogueView checklist", CHECKLIST_CEILING, bytes);
-    }
-
-    /**
      * One healer dialogue line revealing frame after frame (update, the visible-letter count the renderer asks for, the
      * "fully revealed" check), with instant text off and on. {@code text()} builds a substring and is for tests and
      * events, not for the frame; the view uses {@code visibleCharacters}.
@@ -3317,61 +3304,76 @@ class AllocationBudgetTest {
      * outside the measurement.
      */
     /**
-     * The ending's arms (#416, D95) frame after frame: the real English ending under the arms, dark, the sun lighting up,
-     * lit, then the fade out, with instant text off and on. Endings are opened at load (outside the measurement) and played
-     * one after another, each left with Escape once its sun is lit, so the lighting steps run many times in the window.
-     * Measured 0.0 to 0.1 B/frame in 3 runs, instant text off and on (#416, 2026-11-17).
+     * The ending (#416, D95, #904) frame after frame: the real English ending read to its end, the arms dark, the sun lighting up,
+     * lit, the last page with the child's drawings and the library card, the closed book and the fade out, with instant text off
+     * and on. Endings are opened at load (outside the measurement) and played one after another, so every step runs several times
+     * in the window.
      */
     @Test void endingArms() {
         harness.font = new MetricsFont(FontSizes.BODY);
-        String ending = com.jlogicsoftware.kimeria.localization.Catalog.parse("en",
-            new com.badlogic.gdx.backends.headless.HeadlessFiles().internal("localization/en.json").readString("UTF-8")).get("ENDING_STORY");
+        com.jlogicsoftware.kimeria.localization.Language english = com.jlogicsoftware.kimeria.localization.Language.ENGLISH;
         KimeriaArms arms = new KimeriaArms(harness.assets());
         for (boolean instant : new boolean[]{false, true}) {
             Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
             IntroScreen[] endings = new IntroScreen[ENDING_COPIES];
-            for (int i = 0; i < endings.length; i++) endings[i] = IntroScreen.open(ending, overlay, harness.assets(), 640, instant, arms);
-            // One whole ending first, outside the measurement, so every state change (lit, Escape, fade, done) has run once.
-            IntroScreen first = IntroScreen.open(ending, overlay, harness.assets(), 640, instant, arms);
+            for (int i = 0; i < endings.length; i++) endings[i] = IntroScreen.openEnding(english, overlay, harness.assets(), 640, instant, arms);
+            // One whole ending first, outside the measurement, so every state change (lit, last page, closed, done) has run once.
+            IntroScreen first = IntroScreen.openEnding(english, overlay, harness.assets(), 640, instant, arms);
             while (!first.done()) {
                 first.update(STEP);
-                if (first.state() == IntroScreen.State.READING && first.armsFrame() == KimeriaArms.LIT) first.skip();
+                // the lock paces the leaves; a press on the arms' leaf before the sun is lit would cut the lighting short
+                if (!first.armsShown() || first.armsFrame() == KimeriaArms.LIT) first.turn();
                 overlay.beginFrame();
                 first.render(batch, overlay);
                 overlay.flushText(batch);
             }
-            int[] at = new int[1], lit = new int[1];
+            int[] at = new int[1], closed = new int[1], last = new int[1];
+            boolean[] counted = new boolean[1];
             double bytes = AllocationProbe.bytesPerFrame(i -> {
                 IntroScreen intro = endings[at[0]];
-                if (intro.done() && at[0] < endings.length - 1) intro = endings[++at[0]];
+                if (intro.done() && at[0] < endings.length - 1) { intro = endings[++at[0]]; counted[0] = false; }
                 intro.update(STEP);
-                if (intro.state() == IntroScreen.State.READING && intro.armsFrame() == KimeriaArms.LIT) { lit[0]++; intro.skip(); }
+                if (!intro.armsShown() || intro.armsFrame() == KimeriaArms.LIT) intro.turn();
+                if (intro.endpaperShown()) last[0]++;
+                if (intro.bookClosed() && !counted[0]) { counted[0] = true; closed[0]++; }
                 overlay.beginFrame();
                 intro.render(batch, overlay);
                 overlay.flushText(batch);
             });
-            assertTrue(lit[0] >= 3, "the sun must light several times during the measurement: " + lit[0]);
+            assertTrue(closed[0] >= 2, "the book must close several times during the measurement: " + closed[0]);
+            assertTrue(last[0] > 0, "the last page must be drawn during the measurement");
             assertTrue(!endings[at[0]].done(), "the last ending must still be running: raise ENDING_COPIES");
-            System.out.printf("ALLOCATION ending arms, instant text %s: %.1f B/frame, %d endings lit%n", instant ? "on" : "off", bytes, lit[0]);
+            System.out.printf("ALLOCATION ending, instant text %s: %.1f B/frame, %d endings closed%n", instant ? "on" : "off", bytes, closed[0]);
             assertWithinBudget("ending arms, instant text " + (instant ? "on" : "off"), PAGED_INTRO_CEILING, bytes);
         }
     }
 
-    /** The story on black, packed greedily: the ending's path (D77), measured over many copies so pages keep turning. */
-    @Test void pagedIntro() {
-        harness.font = new MetricsFont(FontSizes.BODY);
-        String opening = com.jlogicsoftware.kimeria.localization.Catalog.parse("en",
-            new com.badlogic.gdx.backends.headless.HeadlessFiles().internal("localization/en.json").readString("UTF-8")).get("ENDING_STORY");
-        String story = String.join("\n\n", java.util.Collections.nCopies(2 * PAGED_INTRO_COPIES, opening));
-        for (boolean instant : new boolean[]{false, true}) {
-            Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
-            IntroScreen intro = IntroScreen.open(story, overlay, harness.assets(), 640, instant);
-            assertTrue(intro.pages().pageCount() >= 50, "the scenario needs many pages");
-            measurePagedStory("paged intro", overlay, intro, instant);
-        }
+    /**
+     * The child's page over the fifth death (#904) frame after frame, as {@code KimeriaGame.render} draws it: the book, the drawing,
+     * the words read from the catalog and queued, and the leaf turning back; started again each time it is gone.
+     */
+    @Test void fifthDeathPage() {
+        harness.font = new MetricsFont(FontSizes.STORY);
+        Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
+        com.jlogicsoftware.kimeria.ui.FifthDeathPage page = new com.jlogicsoftware.kimeria.ui.FifthDeathPage();
+        page.load(harness.assets());
+        int[] turns = new int[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (!page.active()) page.start();
+            if (page.update(STEP)) turns[0]++;
+            page.render(batch);
+            overlay.beginFrame();
+            if (page.wordsShown()) overlay.pageHeading(com.jlogicsoftware.kimeria.localization.Msg.FIFTH_DEATH.t(com.jlogicsoftware.kimeria.localization.Language.ENGLISH),
+                com.jlogicsoftware.kimeria.ui.IntroBook.COLUMN_LEFT, com.jlogicsoftware.kimeria.ui.FifthDeathPage.WORDS_TOP,
+                com.jlogicsoftware.kimeria.ui.IntroBook.COLUMN_WIDTH, com.jlogicsoftware.kimeria.ui.BookPage.CHILD_INK);
+            overlay.flushText(batch);
+        });
+        assertTrue(turns[0] >= 3, "the page must turn several times during the measurement: " + turns[0]);
+        System.out.printf("ALLOCATION fifth death page: %.1f B/frame, %d turns%n", bytes, turns[0]);
+        assertWithinBudget("fifth death page", PAGED_INTRO_CEILING, bytes);
     }
 
-    /** The opening on its book (D133): leaves, spreads, the leaf in flight, in the story font; the same budget as the pages on black. */
+    /** The opening on its book (D133): leaves, spreads, the leaf in flight, in the story font; under the paged story's budget. */
     @Test void introBook() {
         harness.font = new MetricsFont(FontSizes.STORY);
         java.util.Map<String, String> english = com.jlogicsoftware.kimeria.localization.Catalog.parse("en",
@@ -3624,8 +3626,8 @@ class AllocationBudgetTest {
     }
 
     /**
-     * The selection arms (#415) as {@code Overlay.buttons} draws them every menu frame: both arms beside the selected button
-     * of the main menu (220 px buttons from y 79, 48 px apart), the selection moving to the next row every frame.
+     * The selection arms (#415) as {@code Overlay.buttons} draws them every frame of the pause menu: both arms beside the selected
+     * button (220 px buttons, 48 px apart), the selection moving to the next row every frame.
      */
     @Test void menuSelectionArms() {
         harness.font = new MetricsFont(FontSizes.BUTTON);
@@ -3637,17 +3639,32 @@ class AllocationBudgetTest {
 
     @Test void loadingScene() {
         // The noop batch never reads the texture: only the scene hands it on.
-        LoadingScene scene = new LoadingScene(null, new LoadingShield(new TextureRegion()));
-        scene.resize(1280, 720);
-        double bytes = AllocationProbe.bytesPerFrame(i ->
-            scene.draw(batch, (i & 1) == 0 ? 1280 : 390, (i & 1) == 0 ? 720 : 844, Math.abs(((i % 240) - 120) / 120f), i * (1f / 60f)));
+        LoadingScene scene = new LoadingScene(null, new BookCover(new TextureRegion()));
+        scene.setTitle(LoadingScene.titleBlock(new MetricsFont(FontSizes.TITLE), "Edgard in Kimeria"));
+        double bytes = AllocationProbe.bytesPerFrame(i -> scene.draw(batch, Math.abs(((i % 240) - 120) / 120f)));
         assertWithinBudget("loading scene", LOADING_SCENE_CEILING, bytes);
+    }
+
+    /** #903: the leaf that turns when a menu page opens another or is returned to, drawn over the page; a new turn starts as one ends. */
+    @Test void menuPageTurn() {
+        BookPage page = new BookPage(harness.assets());
+        boolean[] back = {false};
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (!page.turning()) {
+                if (back[0] = !back[0]) page.startTurnBack(); else page.startTurn();
+            }
+            page.draw(batch);
+            page.drawTurn(batch);
+            page.update(STEP);
+        });
+        assertWithinBudget("menu page turn", MENU_FRAME_CEILING, bytes);
     }
 
     /**
      * A whole menu frame (#464) as {@code KimeriaGame.render} makes it on every screen drawn by {@code Overlay}: the real
      * menus of a desktop build, {@code beginFrame}, {@code renderOverlay} (input read, mouse unprojected through a real
-     * viewport, title, body, buttons with the selection arms, hint, the Controls table), the FPS counter and
+     * viewport, the book with its title, text and rows or the pause menu's buttons, the arms, the hint, the Controls table, the
+     * closed book of the web start screen), the FPS counter and
      * {@code flushText} with the shipped font metrics. The cursor moves to another row and the selection steps down every
      * frame. The first frame of a screen lays its text out (an event, in the warm-up). The fog and the fireflies are not in
      * the number: {@link #menuBackdropUpdate} measures the fireflies' update; the fog needs a GPU shader.
@@ -3677,7 +3694,7 @@ class AllocationBudgetTest {
 
     /**
      * The video modes (#905) with a palette, the CRT look and the fullest text treatment on: the real scene pass of
-     * {@code KimeriaGame} (buffer, menu fog and fireflies, {@code screen_effects.frag} with and without the pause glitch) and the text
+     * {@code KimeriaGame} (buffer, the picture behind a menu: book, cover or fog and fireflies, {@code screen_effects.frag} with and without the pause glitch) and the text
      * pass with {@code ui_filter.frag}, through a real {@code SpriteBatch} on a GL that does nothing and allocates nothing. The palette
      * changes every frame, so both the four- and the sixteen-colour upload are in the figure. The world itself is the level scenes' cost.
      * Measured 0.1, 0.1 and 0.1 B/frame in 3 isolated runs (2026-12-09, #905).
@@ -3709,12 +3726,30 @@ class AllocationBudgetTest {
         set(game, "screenCamera", camera);
         set(game, "uiViewport", viewport);
         set(game, "menuBackdrop", new MenuBackdrop());
+        // The picture behind a menu: the open book, the closed one of the web start screen, or the fog of the loading screen (#903).
+        TextureRegion art = new TextureRegion(Shaders.whiteQuad());
+        Assets pages = new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) { return art; }
+        };
+        set(game, "bookPage", new BookPage(pages));
+        set(game, "bookCover", new BookCover(pages));
+        Field screen = KimeriaGame.class.getDeclaredField("uiState");
+        screen.setAccessible(true);
+        Object[] screens = new Object[3];
+        String[] names = {"MAIN_MENU", "WEB_START", "LOADING"};
+        for (Object value : screen.getType().getEnumConstants())
+            for (int i = 0; i < names.length; i++) if (value.toString().equals(names[i])) screens[i] = value;
         VideoPalette[] palettes = {VideoPalette.CGA_1, VideoPalette.CGA_2, VideoPalette.CGA_3, VideoPalette.COLOURS_16};
         try {
             int[] filtered = {0};
             double bytes = AllocationProbe.bytesPerFrame(i -> {
                 VideoFilter.set(palettes[i % palettes.length], true, VideoText.FULL);
                 if (!game.videoScene()) return;
+                try {
+                    screen.set(game, screens[i % screens.length]);
+                } catch (IllegalAccessException impossible) {
+                    throw new AssertionError(impossible);
+                }
                 game.renderPostProcessedScene(i % 2 == 0, null, true);
                 sprites.begin();
                 ShaderProgram text = game.beginVideoUi(viewport.getScreenX(), viewport.getScreenY());
@@ -3768,6 +3803,9 @@ class AllocationBudgetTest {
         set(game, "touchControls", new TouchControls(assets, game, viewport, 640, 360, false));
         set(game, "overlay", overlay);
         set(game, "controlsView", new ControlsView(assets, overlay));
+        set(game, "bookPage", new BookPage(assets));
+        set(game, "bookCover", new BookCover(assets));
+        set(game, "arms", new KimeriaArms(assets));
         set(game, "gamepad", new GamepadInput() {
             @Override protected Controller controller() { return null; }
         });
@@ -3816,6 +3854,12 @@ class AllocationBudgetTest {
     /** A mouse resting at the middle of the screen at height {@link #y}; every other input is idle. Allocates nothing. */
     private static final class MenuCursor extends MockInput {
         int y;
+        /** Left and Right pressed in turn, so that the pages on both leaves cross between them every frame (D217). */
+        private boolean right;
+        @Override public boolean isKeyJustPressed(int key) {
+            if (key == com.badlogic.gdx.Input.Keys.LEFT) return !(right = !right); // asked first, once a frame
+            return key == com.badlogic.gdx.Input.Keys.RIGHT && right;
+        }
         @Override public int getX() { return MENU_CURSOR_X; }
         @Override public int getY() { return y; }
     }

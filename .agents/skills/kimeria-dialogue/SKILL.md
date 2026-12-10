@@ -10,12 +10,16 @@ Read [healer behavior](../../../docs/HEALER.md),
 [decisions](../../../docs/DECISIONS.md) before changing a conversation.
 Paths below are relative to the repository root.
 
-Reuse `ui/HealerDialogue.java` and `ui/HealerDialogueView.java`: one storybook screen (D78,
-[art direction, "Dialogue screen"](../../../docs/ART_DIRECTION.md)) serves every conversation: two portrait
-windows facing each other, the silver thread between them once tied (it is tied on the `HEALER_FIRST_DEATH` line, or on `HEALER_TALE_THREAD_BOSS` in the first pre-boss meeting of a player who has not died; none in any conversation before the first death is told, the whole thread in every one after, #495, D188: `HealerDialogue.threadTied`, `HealerThreadTest`), both portraits still, the speaker lit and the
-listener dimmed (the highlight alone names the speaker: no bob, no pointer, D142, `HealerDialogueViewTest`), names centred in their
-plates by their visible glyphs, one text box of four lines in which a line stops at the other speaker's picture (402 px,
-D142; a new line takes at most three, `HealerDialogueTest` pins the longer ones). Frame art is grids in
+Every conversation is a spread of the book (D217; card in [art direction](../../../docs/ART_DIRECTION.md), "The book tells the tale").
+Reuse `ui/HealerDialogue.java` and `ui/HealerDialogueView.java`: one screen (D78,
+[art direction, "Dialogue screen"](../../../docs/ART_DIRECTION.md)) serves every conversation: Edgard's portrait window and the healer's
+side by side on the left leaf, the silver thread under them once tied (it is tied on the `HEALER_FIRST_DEATH` line, or on `HEALER_TALE_THREAD_BOSS` in the first pre-boss meeting of a player who has not died; none in any conversation before the first death is told, the whole thread in every one after, #495, D188: `HealerDialogue.threadTied`, `HealerThreadTest`), both portraits still, the speaker lit and the
+listener dimmed (the highlight alone names the speaker: no bob, no pointer, D142, `HealerDialogueViewTest`), each name under its
+window, and the speaker's words on the right leaf at 24 px (236 px, at most eight lines). A longer line is cut into pages by a blank
+line in its catalog value, at most two (`HealerDialogueTest`); `HealerDialogue` turns them (`page`, `pageStart`, `pageEnd`). The
+pre-boss ingredients are on the left leaf, the choices take the words' place and
+answer only after `HealerDialogue.CHOICE_SETTLE_SECONDS` without a press (`choicesReady`; a new choice goes through
+`offerChoices`). Frame art is grids in
 `art/ui/dialogue/` exported by `tools/dialogue_frame_sprites.py`; text is drawn from prebuilt blocks, so a
 frame allocates nothing (`AllocationBudgetTest.healerDialogueScreen`).
 For artwork, follow [art direction](../../../docs/ART_DIRECTION.md) and the
@@ -24,7 +28,7 @@ style with richer color, less grain and more natural drawing. Dialogue portraits
 are `assets/images/portraits/edgard.png` and `healer.png` (256×256 transparent PNGs,
 up to 256 palette entries); see [replacement and review](../../../docs/PORTRAITS.md).
 Use full-image `Assets.region(path, TextureFilter.Linear)` through the shared cache,
-preserve aspect ratio inside the 160×160 logical slot of each window and retain its single Y-down flip.
+preserve aspect ratio inside the 88×88 logical slot of each window and retain its single Y-down flip.
 Linear filtering applies to these detailed portraits; other textures retain their policy. Never
 embed portrait pixel matrices or dispose shared textures in the view. Verify pre-boss,
 paid and post-boss images in normal/paused scenes on desktop/web in all five languages;

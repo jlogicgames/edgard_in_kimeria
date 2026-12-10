@@ -31,7 +31,7 @@ class HealerThreadTest {
     private static final int RECORDED = 256;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private final NoopBatch batch = new NoopBatch();
-    private final TextureRegion thread = new TextureRegion(), glint = new TextureRegion();
+    private final TextureRegion threadLeft = new TextureRegion(), threadRight = new TextureRegion(), glint = new TextureRegion();
     private Level level;
     private Overlay overlay;
     private HealerDialogueView view;
@@ -43,7 +43,8 @@ class HealerThreadTest {
         overlay = new Overlay(harness.assets(), 640, 360, null);
         view = new HealerDialogueView(new Assets() { // tells the thread's and the glint's draws apart from the rest
             @Override public TextureRegion region(String path, float x, float y, float w, float h) {
-                return path.endsWith("dialogue-thread.png") ? thread : path.endsWith("dialogue-glint.png") ? glint : new TextureRegion();
+                if (path.endsWith("dialogue-thread.png")) return x == 0f ? threadLeft : threadRight;
+                return path.endsWith("dialogue-glint.png") ? glint : new TextureRegion();
             }
             @Override public TextureRegion region(String path, com.badlogic.gdx.graphics.Texture.TextureFilter filter) { return new TextureRegion(); }
             @Override public BitmapFont font(int size) { return harness.font; }
@@ -103,8 +104,7 @@ class HealerThreadTest {
                 meeting.update(HealerDialogue.THREAD_TIE_SECONDS);
             }
             assertEquals(1f, meeting.threadTied());
-            meeting.advance(Language.ENGLISH);
-            meeting.advance(Language.ENGLISH);
+            for (int press = 0; press < 4 && meeting.currentLine() == Msg.HEALER_TALE_THREAD_BOSS; press++) meeting.advance(Language.ENGLISH); // two pages
             assertNotEquals(Msg.HEALER_TALE_THREAD_BOSS, meeting.currentLine());
             assertEquals(1f, meeting.threadTied(), "whole for the rest of the meeting");
         }
@@ -186,15 +186,18 @@ class HealerThreadTest {
         overlay.beginFrame();
         view.render(batch, overlay, dialogue, Language.ENGLISH, level, new ArtifactInventory());
         overlay.flushText(batch);
-        boolean whole = false;
+        boolean left = false, right = false;
         float glintX = Float.NaN;
         boolean flash = false;
         for (int i = 0; i < batch.drawnCount(); i++) {
-            if (batch.drawnRegion(i) == thread) whole = true;
+            left |= batch.drawnRegion(i) == threadLeft;
+            right |= batch.drawnRegion(i) == threadRight;
             if (batch.drawnRegion(i) == glint) { if (batch.drawnX(i) == FLASH_X) flash = true; else glintX = batch.drawnX(i); }
         }
         assertTrue(batch.drawnCount() < RECORDED, "the log holds the whole frame");
-        return new Drawn(whole, batch.croppedCount() > 0 ? batch.lastCroppedWidth() : 0f, glintX, flash);
+        boolean whole = left && right; // the strand is its two ends
+        float part = whole ? 0f : (left ? HealerDialogueView.THREAD_HALF : 0f) + (batch.croppedCount() > 0 ? batch.lastCroppedWidth() : 0f);
+        return new Drawn(whole, part, glintX, flash);
     }
 
     @Test void theScreenShowsNeitherThreadNorGlintBeforeTheFirstDeathWasTold() {
@@ -229,17 +232,18 @@ class HealerThreadTest {
         HealerDialogue tale = HealerDialogue.firstDeath();
         tale.update(HealerDialogue.OPEN_SECONDS);
         int tying = Math.round(HealerDialogue.THREAD_TIE_SECONDS / STEP);
+        float span = HealerDialogueView.THREAD_SPAN;
         float width = 0f, glintX = -1f;
         for (int i = 0; i < tying - 2; i++) {
             tale.update(STEP);
             Drawn drawn = frame(tale);
             assertFalse(drawn.whole(), "frame " + i);
-            assertTrue(drawn.part() >= width && drawn.part() > 0f && drawn.part() <= HealerDialogueView.THREAD_W, "it only grows: " + drawn.part());
+            assertTrue(drawn.part() >= width && drawn.part() > 0f && drawn.part() <= span, "it only grows: " + drawn.part());
             assertTrue(drawn.glintX() >= glintX, "the glint rides the end towards the healer");
             width = drawn.part();
             glintX = drawn.glintX();
         }
-        assertTrue(width > HealerDialogueView.THREAD_W * .9f, "nearly across by the end: " + width);
+        assertTrue(width > span * .9f, "nearly across by the end: " + width);
         for (int i = 0; i < 4; i++) tale.update(STEP);
         Drawn tied = frame(tale);
         assertTrue(tied.whole(), "whole once tied");
@@ -310,15 +314,17 @@ class HealerThreadTest {
         assertTrue(HealerDialogueView.GLINT * css >= 7f, "glint CSS px: " + HealerDialogueView.GLINT * css);
     }
 
-    @Test void theLargerGlintClearsThePlatesAndTheChoices() {
-        float half = HealerDialogueView.GLINT / 2f, top = Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
-        for (float x = HealerDialogueView.THREAD_X0; x <= HealerDialogueView.THREAD_X1; x++) {
-            float y = Math.round(HealerDialogueView.threadY(x) - half);
-            top = Math.min(top, y);
-            bottom = Math.max(bottom, y + HealerDialogueView.GLINT);
+    /** The glint rides the thread (#903, D217): under the names' capitals and descenders, above the ingredients. */
+    @Test void theGlintClearsTheNamesAndTheIngredients() {
+        float half = HealerDialogueView.GLINT / 2f;
+        float namesBottom = HealerDialogueView.NAME_TOP + FontSizes.CAP_HEIGHT + 3f; // the descender of the 12 px face
+        float end = HealerDialogueView.THREAD_FROM + HealerDialogueView.THREAD_SPAN;
+        for (float x = HealerDialogueView.THREAD_FROM; x <= end; x++) {
+            float top = Math.round(HealerDialogueView.threadY(x) - half);
+            assertTrue(top >= namesBottom, "under the names at " + x + ": " + top);
+            assertTrue(top + HealerDialogueView.GLINT <= HealerDialogueView.CHECKLIST_Y, "above the ingredients at " + x);
         }
-        assertTrue(bottom <= HealerDialogueView.PLATE_Y, "above the plates: " + bottom);
-        float choicesBottom = HealerDialogueView.CHOICE_Y + HealerDialogueView.CHOICE_STEP + HealerDialogueView.CHOICE_H; // two choices at most
-        assertTrue(top >= choicesBottom, "below the choices: " + top);
+        assertEquals(HealerDialogueView.THREAD_Y0, HealerDialogueView.threadY(HealerDialogueView.THREAD_FROM), .001f);
+        assertEquals(HealerDialogueView.THREAD_Y1, HealerDialogueView.threadY(end), .001f);
     }
 }

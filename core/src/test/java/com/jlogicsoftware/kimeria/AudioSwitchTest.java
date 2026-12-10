@@ -14,7 +14,9 @@ import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
+import com.jlogicsoftware.kimeria.ui.IntroBook;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.Menu;
 import com.jlogicsoftware.kimeria.ui.Overlay;
@@ -183,7 +185,7 @@ class AudioSwitchTest {
         Overlay overlay = new Overlay(new Assets() {
             @Override public BitmapFont font(int size) { return new MetricsFont(size); }
         }, 640, 360, null);
-        IntroScreen story = IntroScreen.open(Msg.ENDING_STORY.t(Language.ENGLISH), overlay, harness.assets(), 640, false, null);
+        IntroScreen story = IntroScreen.openEnding(Language.ENGLISH, overlay, harness.assets(), 640, false, null);
         story.update(2f); // faded in
         assertTrue(story.volume() > 0f);
         set("intro", story);
@@ -219,26 +221,26 @@ class AudioSwitchTest {
     }
 
     /**
-     * The six rows of the desktop Options list (D141, D216) sit between the title and the menu hint: neither the first nor the last
-     * row's gold frame touches them, in every language and both text tiers (D137).
+     * The six rows of the desktop Options page (D141, D216; on the book since #903) keep inside the page, and the menu hint stands
+     * on the black under the book, in every language.
      */
-    @Test void theOptionRowsFitBetweenTheTitleAndTheHint() throws Exception {
+    @Test void theOptionRowsFitThePage() throws Exception {
         Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},
             (p, m, a) -> m.getName().equals("getType") ? Application.ApplicationType.Desktop : null);
         call("buildMenus");
         Menu menu = options();
         assertEquals(6, menu.visibleCount());
-        float top = KimeriaGame.optionsButtonsY(menu), bottom = top + Overlay.buttonsHeight(menu);
-        BitmapFont title = new MetricsFont(FontSizes.TITLE);
+        // Five one-line rows and the Language row, whose value stands on a line under its name.
+        float height = (menu.visibleCount() - 1) * BookPage.rowHeight(BookPage.ROW_TIGHT_H, 1) + BookPage.rowHeight(BookPage.ROW_TIGHT_H, 2)
+            + BookPage.SETTING_GAP;
+        float top = BookPage.centredTop(height), bottom = top + height;
+        assertTrue(top >= BookPage.TOP && bottom <= BookPage.BOTTOM, "rows " + top + ".." + bottom);
         for (Language language : Language.values()) {
-            String where = language.code();
-            GlyphLayout heading = new GlyphLayout(title, Msg.OPTIONS.t(language));
-            assertTrue(KimeriaGame.OPTIONS_TITLE_Y + heading.height <= top - Overlay.SELECTED_FRAME, where + " title " + heading.height);
             BitmapFont hint = new MetricsFont(FontSizes.LABEL);
             GlyphLayout line = new GlyphLayout(hint, Msg.MENU_HINT.t(language), com.badlogic.gdx.graphics.Color.WHITE, 608,
                 com.badlogic.gdx.utils.Align.center, true);
             float hintTop = Overlay.hintTop(360 - Overlay.HINT_BOTTOM_MARGIN, line.height, 360);
-            assertTrue(bottom + Overlay.SELECTED_FRAME <= hintTop, where + " list ends " + bottom + ", hint starts " + hintTop);
+            assertTrue(IntroBook.COVER_BOTTOM <= hintTop, language.code() + " hint starts " + hintTop);
         }
     }
 }

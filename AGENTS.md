@@ -166,7 +166,7 @@ and `./gradlew :core:test` must pass. Never add an allowlist entry for new text:
 ## Text has a minimum size on the screen (D185)
 
 All text is one face, Liora Chip 10x12 baked as `KimeriaChip` at 12 and 24 px, the whole multiples of its pixel grid (`ui.FontSizes`;
-12 for labels, body, dialogue, buttons, the label above the hero; 24 for the title, the story, the zone message and the rotate prompt).
+12 for labels, body, buttons, the names in a dialogue, the label above the hero; 24 for the title, the story, a dialogue's words, prompts, choices and counts, the rows of the book's menus (D217), the zone message and the rotate prompt).
 There is no larger tier on a small picture: the minimum is measured on the glyph, never on the em box, never from the device. The capital
 is at least 6 CSS px and the stroke at least 1.2 CSS px at every picture scale down to 0.6 (`FontSizes.MIN_CAP_CSS_PX`,
 `MIN_STROKE_CSS_PX`; a 390 px portrait phone is 0.609), and `TextMinimumSizeTest` reads both off the baked file. A new text box must fit
@@ -179,15 +179,25 @@ THIRD_PARTY_NOTICES.md (the baked files do not carry a Reserved Font Name).
 CGA palettes and a CRT look are optional, chosen under Options, Video, and **off by default** (`effects.VideoFilter`,
 `Settings.VIDEO_*`). With every mode off the picture is drawn as without them. The contrast, readability, parallax and text-size
 gates measure that default picture only: do not tune art for a mode and never turn one on by default (`VideoModeTest`). A new
-shader or pass is checked with the modes off and on (`VideoRenderTest`; `tools/test_shaders.py` compiles the GLSL in CI). Debug keys F8 to F10 step them and save nothing. Card:
+shader or pass is checked with the modes off and on (`VideoRenderTest`; on a menu page the book is the scene the modes filter and its rows and words take the text treatment, D217; `tools/test_shaders.py` compiles the GLSL in CI). Debug keys F8 to F10 step them and save nothing. Card:
 `docs/ART_DIRECTION.md`, "Video modes".
 
-## Web loading screen (D212)
+## Web loading screen (D212, D217)
 
-The web build shows the sky and stars, a hand-typed pixel shield and a progress bar (`ui.LoadingScene`, `ui.LoadingShield`): the art is
-`art/ui/loading/loading-shield.grid` (58x92, typed by hand, cropped to its outline; the bar's ink outline lines up with the shield border's), exported by `tools/loading_shield.py` to `assets/images/ui/loading-shield.png`,
-Nearest at a whole-number scale, web only (the native builds exclude it, `check_sprite_art.py`). Tools never paint art: they copy, resize
-and quantize authored or imagegen art (D21), with no exception; `ART_SCRIPT_EXCEPTIONS` is empty and a procedural art script needs its own decision.
+The web build shows the closed book on black and a pixel progress bar under it (`ui.LoadingScene`, `ui.BookCover`), at the place the
+start screen draws it, so only "Play" replaces the bar; the title is on the cover once the font and the language have arrived. The
+cover is `assets/images/ui/book-cover.png`, placed by `tools/book_cover.py` from hand-typed grids (the leather, `art/ui/book/cover-frame.grid`,
+the arms of `art/ui/loading/loading-shield.grid` at 2x); with the picture missing the bar still shows and the game starts. Tools never paint
+art: they copy, resize and quantize authored or imagegen art (D21), with no exception; `ART_SCRIPT_EXCEPTIONS` is empty and a procedural art
+script needs its own decision.
+
+## The book tells the tale (D217)
+
+Whatever tells the story is told by the open book, in the middle of a level too: the menus, every healer scene, the opening, the
+chapters, the ending. While the player controls the hero there is no book on the screen: rooms, HUD, hints, the usual death and the
+pause menu are not the book, and neither is the loading between levels (fog and fireflies). The portraits stay in their frames as its illustrations. A new story screen goes on the book. Card:
+`docs/ART_DIRECTION.md`, "The book tells the tale"; built by [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), the child's marks by [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904). A menu page is drawn through `Overlay.pageRows`/`pageText` at the geometry of `ui.BookPage`
+(one shield and an ink underline on the chosen row, no button box); the pause menu keeps `Overlay.buttons`.
 
 ## Side rooms are caves (D209)
 

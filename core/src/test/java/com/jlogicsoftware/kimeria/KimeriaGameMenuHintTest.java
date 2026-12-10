@@ -5,6 +5,7 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
 import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
@@ -13,6 +14,9 @@ import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
+import com.jlogicsoftware.kimeria.ui.BookCover;
+import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
@@ -40,6 +44,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class KimeriaGameMenuHintTest {
     private static final String[] MENU_SCREENS = {"MAIN_MENU", "CONFIRM_NEW_GAME", "ABOUT", "OPTIONS", "VIDEO", "AUDIO", "CONTROLS", "ASSIST", "PAUSED"};
 
+    private static final int RECORDED_DRAWS = 256;
+
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private KimeriaGame game;
@@ -49,6 +55,9 @@ class KimeriaGameMenuHintTest {
     private String label;
     private Overlay overlay;
     private Batch batch;
+    /** The last large line the frame wrote and its top, or null. */
+    private String large;
+    private float largeTop;
 
     private void set(String name, Object value) throws Exception { Field f = KimeriaGame.class.getDeclaredField(name); f.setAccessible(true); f.set(game, value); }
 
@@ -76,7 +85,8 @@ class KimeriaGameMenuHintTest {
         harness.font = new MetricsFont(FontSizes.BUTTON);
         game = new KimeriaGame(false);
         overlay = new Overlay(harness.assets(), 640, 360, new KimeriaArms(harness.assets())) {
-            @Override public void hint(String text, float centerX, float yFromTop) { hints++; hintRequestedTop = yFromTop; super.hint(text, centerX, yFromTop); }
+            @Override public void title(String text, float centerX, float yFromTop) { large = text; largeTop = yFromTop; super.title(text, centerX, yFromTop); }
+            @Override public void hint(String text, float centerX, float yFromTop, Color color) { hints++; hintRequestedTop = yFromTop; super.hint(text, centerX, yFromTop, color); }
             @Override public void topCenter(String text, float centerX, float yFromTop) { label = text; labelTop = yFromTop; super.topCenter(text, centerX, yFromTop); }
             @Override public void buttons(Batch b, Menu menu, float centerX, float startY, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
                                           Runnable onHover, Runnable onActivate) {
@@ -89,6 +99,8 @@ class KimeriaGameMenuHintTest {
         set("healerView", new HealerDialogueView(harness.assets()));
         set("controlsView", new ControlsView(harness.assets(), overlay));
         set("arms", new KimeriaArms(harness.assets()));
+        set("bookPage", new BookPage(harness.assets()));
+        set("bookCover", new BookCover(harness.assets()));
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class<?>[]{Music.class}, (p, m, args) -> null));
         set("playSounds", false);
         set("savedProgress", new SavedProgress(new HeadlessPreferences(new FileHandle(directory.resolve("save.xml").toFile())), KimeriaGame.levelNames().size()));
@@ -109,6 +121,98 @@ class KimeriaGameMenuHintTest {
         overlay.beginFrame();
         game.renderOverlay(batch, true);
         return hints;
+    }
+
+    /** Draws of the whole open book (or the closed one) in one UI-pass frame of {@code screen}. */
+    private int booksDrawn(String screen, int width, int height) throws Exception {
+        setState(screen);
+        NoopBatch recording = new NoopBatch();
+        recording.record(RECORDED_DRAWS);
+        overlay.beginFrame();
+        game.renderOverlay(recording, true);
+        int books = 0;
+        for (int i = 0; i < recording.drawnCount(); i++)
+            if (recording.drawnWidth(i) == width && recording.drawnHeight(i) == height) books++;
+        return books;
+    }
+
+    /**
+     * #903 with #905: while a video mode filters the scene, the book is the picture behind the menu and is drawn there, so the UI
+     * pass writes its rows on it without drawing it a second time (which would cover the filtered one).
+     */
+    @Test void aBookTheVideoModeTookIntoTheSceneIsNotDrawnAgain() throws Exception {
+        configure(false, false);
+        for (boolean inScene : new boolean[]{false, true}) {
+            set("bookInScene", inScene);
+            int once = inScene ? 0 : 1;
+            assertEquals(once, booksDrawn("MAIN_MENU", 640, 360), "open book, in the scene " + inScene);
+            assertEquals(once, booksDrawn("VIDEO", 640, 360), "video page, in the scene " + inScene);
+            assertEquals(once, booksDrawn("WEB_START", BookCover.WIDTH, BookCover.HEIGHT), "cover, in the scene " + inScene);
+        }
+    }
+
+    /** The author, 2026-12-10, on a phone: the 12 px "Play" under the closed book could not be seen. It is the large face, on the black. */
+    @Test void playUnderTheCoverIsWrittenLargeInTheStripBelowTheBook() throws Exception {
+        configure(true, false);
+        large = null;
+        drawn("WEB_START");
+        assertEquals(Msg.PLAY.t(Language.ENGLISH), large);
+        assertEquals(BookCover.PLAY_TOP, largeTop);
+        int scale = FontSizes.TITLE / FontSizes.TEXT, descender = 3 * scale;
+        assertEquals(2, scale, "twice the labels' size");
+        assertTrue(largeTop >= BookCover.Y + BookCover.HEIGHT, "below the book");
+        assertTrue(largeTop + FontSizes.CAP_HEIGHT * scale + descender <= 360f, "the descenders of Spielen stay on the screen");
+    }
+
+    /**
+     * Review of #903 (2026-12-10): with a save, the second press of a double click on "New Game" landed on "Confirm", which stood
+     * in the same place, and wiped the save. Wherever in its row the two presses fall, nothing is started and the save stays.
+     */
+    @Test void aDoubleClickOnNewGameKeepsTheSave() throws Exception {
+        configure(false, false);
+        SavedProgress progress = (SavedProgress) get("savedProgress");
+        progress.save(1);
+        Menu main = (Menu) get("mainMenu");
+        float newGameTop = BookPage.rowsTop(main.visibleCount(), BookPage.ROW_H) + BookPage.ROW_H; // under Continue
+        for (float y = newGameTop; y < newGameTop + BookPage.ROW_H; y++) {
+            setState("MAIN_MENU");
+            clickAt(BookPage.RIGHT + 100f, y);
+            assertEquals("CONFIRM_NEW_GAME", get("uiState").toString(), "the first press at " + y);
+            clickAt(BookPage.RIGHT + 100f, y);
+            assertNotEquals("INTRO", get("uiState").toString(), "the second press at " + y + " starts nothing");
+            assertTrue(progress.exists(), "the save is kept at " + y);
+        }
+    }
+
+    /** The same on both builds: the web menu has no Exit row, so its "New Game" stands half a row lower than the desktop's. */
+    @Test void confirmNeverStandsWhereNewGameStood() throws Exception {
+        Menu confirm = (Menu) get("confirmNewGameMenu");
+        assertEquals(Msg.CONFIRM.t(Language.ENGLISH), confirm.items.get(1).label.get());
+        float confirmTop = BookPage.rowsTop(2, BookPage.ROW_H) + BookPage.ROW_H;
+        for (int rows : new int[]{4, 5}) {
+            float newGameEnd = BookPage.rowsTop(rows, BookPage.ROW_H) + 2 * BookPage.ROW_H;
+            assertTrue(newGameEnd <= confirmTop, rows + " rows: New Game ends at " + newGameEnd + ", Confirm starts at " + confirmTop);
+        }
+    }
+
+    private Object get(String name) throws Exception { Field f = KimeriaGame.class.getDeclaredField(name); f.setAccessible(true); return f.get(game); }
+
+    /** One menu frame with a fresh press at ({@code x}, {@code y}) of the picture. */
+    private void clickAt(float x, float y) throws Exception {
+        var previous = com.badlogic.gdx.Gdx.input;
+        com.badlogic.gdx.Gdx.input = (com.badlogic.gdx.Input) Proxy.newProxyInstance(com.badlogic.gdx.Input.class.getClassLoader(),
+            new Class<?>[]{com.badlogic.gdx.Input.class}, (p, m, args) -> switch (m.getName()) {
+                case "justTouched" -> true;
+                case "getX" -> (int) x;
+                case "getY" -> (int) y;
+                default -> m.getReturnType() == boolean.class ? (Object) false : m.getReturnType() == int.class ? (Object) 0 : null;
+            });
+        try {
+            overlay.beginFrame();
+            game.renderOverlay(batch, true);
+        } finally {
+            com.badlogic.gdx.Gdx.input = previous;
+        }
     }
 
     @Test void theRuleNamesTheTouchOnlyDevice() {
