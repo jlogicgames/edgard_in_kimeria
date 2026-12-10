@@ -30,6 +30,7 @@ different scopes; a design decision is not evidence that a feature is implemente
 | [Style system](STYLE_SYSTEM.md) | Entry point to keeping the game in one style (D75): the six design principles, which document, gate and skill own text, traps, rooms, sizes, effects, sound and art, the card-first order of work, and the gates and hooks. |
 | [Trap design system](TRAPS.md) | D71: the visibility rule, the card template, the catalogue the gate reads and every trap's card. |
 | [Room cards](ROOM_CARDS.md) | D72: one card per shipped room in play order, the element registry, the novelty audit. |
+| [Forest plan](FOREST_PLAN.md) | D219: the room-by-room plan of the longer Forest (`forest-2` to `forest-4`), where rooms, coins, ingredients and pages go, and where the plan meets older rules. Approved by the author, 2026-12-11; [room cards](ROOM_CARDS.md) record what is shipped. |
 | [Text style](TEXT_STYLE.md) | D74: voices, limits, glossary and the gate for player-facing strings; the findings behind it are in the [text audit](TEXT_AUDIT.md). |
 | [Sound direction](SOUND_DIRECTION.md) | How the crude voice-synth sound effects are generated, auditioned and wired. |
 | [Art direction](ART_DIRECTION.md) | Accepted remake/remaster direction: preserve the original artist's style while improving color, detail and naturalness; references for future artwork. |
