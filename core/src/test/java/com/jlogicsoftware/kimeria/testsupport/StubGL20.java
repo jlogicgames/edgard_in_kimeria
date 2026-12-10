@@ -23,7 +23,7 @@ public final class StubGL20 implements GL20 {
     private static final int MAX_IDS = 256; // shaders and programs of one test; plain arrays, so that a draw call allocates nothing
     private final String[] shaderSource = new String[MAX_IDS], programSource = new String[MAX_IDS];
     private final int[] programDraws = new int[MAX_IDS], programBufferDraws = new int[MAX_IDS];
-    private int ids, program, frameBuffer;
+    private int ids, program, frameBuffer, bufferIndices;
     private static final int MAX_LOCATIONS = 1024; // one per name a program asked for
     private final int[] locationProgram = new int[MAX_LOCATIONS];
     private final float[] values = new float[MAX_LOCATIONS];
@@ -42,6 +42,9 @@ public final class StubGL20 implements GL20 {
         for (int id = 0; id < MAX_IDS; id++) if (programSource[id] != null && programSource[id].contains(marker)) total += programBufferDraws[id];
         return total;
     }
+
+    /** Sprites a {@code SpriteBatch} has put into frame buffers so far, with any shader. */
+    public int bufferSprites() { return bufferIndices / 6; }
 
     private int location(String marker, String name) {
         for (int i = 0; i < uniforms.size(); i++) {
@@ -63,9 +66,11 @@ public final class StubGL20 implements GL20 {
         return at < 0 ? null : arrays[at];
     }
 
-    private void countDraw() {
+    private void countDraw(int indices) {
         programDraws[program]++;
-        if (frameBuffer != 0) programBufferDraws[program]++;
+        if (frameBuffer == 0) return;
+        programBufferDraws[program]++;
+        bufferIndices += indices;
     }
 
     @Override public void glActiveTexture(int a0) { }
@@ -88,7 +93,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glDepthRangef(float a0, float a1) { }
     @Override public void glDisable(int a0) { }
     @Override public void glDrawArrays(int a0, int a1, int a2) { }
-    @Override public void glDrawElements(int a0, int a1, int a2, Buffer a3) { countDraw(); }
+    @Override public void glDrawElements(int a0, int a1, int a2, Buffer a3) { countDraw(a1); }
     @Override public void glEnable(int a0) { }
     @Override public void glFinish() { }
     @Override public void glFlush() { }
@@ -146,7 +151,7 @@ public final class StubGL20 implements GL20 {
     @Override public void glDeleteShader(int a0) { }
     @Override public void glDetachShader(int a0, int a1) { }
     @Override public void glDisableVertexAttribArray(int a0) { }
-    @Override public void glDrawElements(int a0, int a1, int a2, int a3) { countDraw(); }
+    @Override public void glDrawElements(int a0, int a1, int a2, int a3) { countDraw(a1); }
     @Override public void glEnableVertexAttribArray(int a0) { }
     @Override public void glFramebufferRenderbuffer(int a0, int a1, int a2, int a3) { }
     @Override public void glFramebufferTexture2D(int a0, int a1, int a2, int a3, int a4) { }

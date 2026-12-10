@@ -2066,6 +2066,7 @@ other. They are the player's choice to make the picture strange, so the art rule
   12 px glyph. Off: untouched. Light: the palette. Medium: also scanlines. Full: also the vignette. Scanlines and the vignette
   come from the CRT, so with the CRT alone Light changes nothing. The story pages, the tale and the healer scenes are drawn in
   the text pass, so they follow this choice, not the scene's.
+- **Menu pages:** the open book and the leaf turning over it are the scene; the rows and words on them are text, in flight too.
 - **Letterbox:** the bars around the picture are outside the filtered area.
 - **Where the player chooses:** Options → Video, with Display above the three rows where the host has it. The screen itself
   shows the choice at once.

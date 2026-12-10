@@ -1442,14 +1442,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     /**
-     * The picture behind a menu on its own, for the scene buffer of a video mode (#905): the book on a menu page (#903), else the fog
-     * and fireflies. The rows and words on it are drawn in the UI pass and follow the text treatment.
+     * The picture behind a menu on its own, for the scene buffer of a video mode (#905): the book on a menu page (#903) with the leaf
+     * in flight, else the fog and fireflies. The rows and words on it are drawn in the UI pass and follow the text treatment.
      */
     private void renderMenuBackdrop() {
         batch.setProjectionMatrix(screenCamera.combined);
         batch.begin();
         if (!onBook()) menuBackdrop.render(batch);
-        else if (uiState != UiState.WEB_START) bookPage.draw(batch);
+        else if (uiState != UiState.WEB_START) {
+            bookPage.draw(batch);
+            if (pageTurning()) bookPage.drawTurn(batch);
+        }
         else if (bookCover != null) bookCover.draw(batch);
         batch.end();
     }
@@ -1804,7 +1807,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** The main menu and its sub-pages in the open book (#903, D217). While a leaf turns, the page under it answers already. */
     private void drawBookMenu(Batch batch, Menu menu, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
                               boolean navLeft, boolean navRight, Runnable onHover, Runnable onActivate) {
-        boolean turning = bookPage.turning() && uiState == turnedTo && bookMenu(turnedFrom) != null;
+        boolean turning = pageTurning();
         if (!bookInScene) bookPage.draw(batch);
         PageRows rows = placeRows(uiState, menu);
         if (navLeft || navRight) {
@@ -1826,11 +1829,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             mouse, clicked, confirm, back, onHover, onActivate);
     }
 
+    /** Whether a leaf is in the air between two menu pages. */
+    private boolean pageTurning() {
+        return bookPage.turning() && uiState == turnedTo && bookMenu(turnedFrom) != null;
+    }
+
     /** The leaf between two pages of the menus, with the words of both ({@link Overlay#turnPages}). */
     private void drawTurningPages(Batch batch) {
         boolean back = bookPage.turningBack();
         UiState earlier = back ? uiState : turnedFrom, later = back ? turnedFrom : uiState;
-        overlay.turnPages(batch, bookPage.book(), bookPage.flight(), earlier.ordinal(), later.ordinal(), menuPage);
+        // In the scene buffer the leaf is already drawn with the book under it (renderMenuBackdrop): only its words are left.
+        overlay.turnPages(batch, bookInScene ? null : bookPage.book(), bookPage.flight(), earlier.ordinal(), later.ordinal(), menuPage);
     }
 
     /** Everything written on the menu page of the {@link UiState} with ordinal {@code screen}, its rows as they stand. */
