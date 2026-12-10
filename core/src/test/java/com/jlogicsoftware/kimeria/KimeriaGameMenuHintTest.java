@@ -111,8 +111,7 @@ class KimeriaGameMenuHintTest {
         var build = KimeriaGame.class.getDeclaredMethod("buildMenus");
         build.setAccessible(true);
         build.invoke(game);
-        batch = (Batch) Proxy.newProxyInstance(Batch.class.getClassLoader(), new Class<?>[]{Batch.class}, (p, m, args) ->
-            m.getReturnType() == boolean.class ? (Object) false : m.getReturnType() == int.class ? (Object) 0 : m.getReturnType() == float.class ? (Object) 0f : null);
+        batch = new NoopBatch();
     }
 
     @AfterEach void restore() { harness.restoreGlobals(); }

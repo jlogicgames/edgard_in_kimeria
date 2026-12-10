@@ -14,6 +14,7 @@ import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.input.SystemBack;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
+import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
 import com.jlogicsoftware.kimeria.ui.BookCover;
 import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
@@ -143,13 +144,7 @@ class KimeriaGameBackTest {
         set("settings", new Settings(stored)); // as create() does before the menus: opening Video reads the saved choice
         set("savedProgress", new SavedProgress(stored, KimeriaGame.levelNames().size()));
         call("buildMenus");
-        batch = (Batch) Proxy.newProxyInstance(Batch.class.getClassLoader(), new Class<?>[]{Batch.class},
-            (p, m, args) -> {
-                if (m.getReturnType() == boolean.class) return false;
-                if (m.getReturnType() == int.class) return 0;
-                if (m.getReturnType() == float.class) return 0f;
-                return null;
-            });
+        batch = new NoopBatch();
     }
 
     @AfterEach void restore() { harness.restoreGlobals(); }

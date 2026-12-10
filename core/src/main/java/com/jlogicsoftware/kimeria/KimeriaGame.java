@@ -323,6 +323,16 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private boolean bookInScene;
     /** The page the turning leaf opened; a leaf stops flying as soon as another screen shows. */
     private UiState turnedTo;
+    /** The page it carries away. */
+    private UiState turnedFrom;
+    /** Where the rows of one page stand ({@link #placeRows}). */
+    private static final class PageRows {
+        int firstRows;
+        float firstX, firstTop, columnX, top, rowH;
+    }
+    private final PageRows pageRows = new PageRows();
+    private static final UiState[] SCREENS = UiState.values();
+    private final Overlay.SpreadArt menuPage = (batch, overlay, screen, shade) -> drawMenuPage(batch, screen);
     private Menu webStartMenu, mainMenu, aboutMenu, optionsMenu, videoMenu, audioMenu, controlsMenu, assistMenu, pauseMenu, confirmNewGameMenu;
 
     /** Offscreen copy of the world, filled only while a post effect (pause glitch, coin ripple) is live. */
@@ -350,6 +360,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         touchControls.setLayout(touchLayout);
         arms = new KimeriaArms(assets);
         overlay = new Overlay(assets, LOGICAL_W, LOGICAL_H, arms);
+        overlay.setViewport(uiViewport);
         controlsView = new ControlsView(assets, overlay);
         bookPage = new BookPage(assets);
         deathPage.load(assets);
@@ -534,11 +545,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /** Cancel, Back or Esc one step in: the main menu, with a leaf turned back. The other ways to the main menu turn nothing. */
     private void turnBackToMainMenu() {
+        UiState from = uiState;
         backToMainMenu();
-        turnTo(UiState.MAIN_MENU, true);
+        turn(from, UiState.MAIN_MENU, true);
     }
 
     private void turnTo(UiState page, boolean back) {
+        turn(uiState, page, back);
+    }
+
+    private void turn(UiState from, UiState page, boolean back) {
+        turnedFrom = from;
         uiState = page;
         turnedTo = page;
         if (bookPage == null) return;
@@ -1301,7 +1318,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             overlay.pageHeading(Msg.FIFTH_DEATH.t(language), IntroBook.COLUMN_LEFT, FifthDeathPage.WORDS_TOP, IntroBook.COLUMN_WIDTH, BookPage.CHILD_INK);
         if (!fpsText.isEmpty()) overlay.topRight(fpsText, LOGICAL_W - Hud.FPS_RIGHT_MARGIN, Hud.FPS_TOP_MARGIN);
         overlay.flushText(batch);
-        if (uiState == turnedTo) bookPage.drawTurn(batch); // after the text: the leaf passes over it
         // The healer panel is opaque, so its pause button is drawn on top of it (the world HUD draws its own).
         if (uiState == UiState.HEALER) touchControls.renderPauseButton(batch);
         if (storyScreenActive() || uiState == UiState.TALE) touchControls.renderSkipButton(batch);
@@ -1740,16 +1756,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
         Menu menu = switch (uiState) {
             case WEB_START -> webStartMenu;
-            case MAIN_MENU -> mainMenu;
-            case CONFIRM_NEW_GAME -> confirmNewGameMenu;
-            case ABOUT -> aboutMenu;
-            case OPTIONS -> optionsMenu;
-            case VIDEO -> videoMenu;
-            case AUDIO -> audioMenu;
-            case CONTROLS -> controlsMenu;
-            case ASSIST -> assistMenu;
             case PAUSED -> pauseMenu;
-            case INTRO, ENDING, LOADING, PLAYING, HEALER, TALE -> null;
+            default -> bookMenu(uiState);
         };
         if (uiState == UiState.LOADING) {
             overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, MENU_TINT_ALPHA);
@@ -1793,22 +1801,106 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
     }
 
-    /**
-     * The main menu and its sub-pages in the open book (#903, D217): the page's heading and words on the left leaf, its rows on the
-     * right one; About and Controls use both leaves for words and keep their rows at the foot of the right one. {@code menu} is the
-     * one of {@link #uiState}, which a row's action may change: nothing here reads the state after the rows.
-     */
+    /** The main menu and its sub-pages in the open book (#903, D217). While a leaf turns, the page under it answers already. */
     private void drawBookMenu(Batch batch, Menu menu, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
                               boolean navLeft, boolean navRight, Runnable onHover, Runnable onActivate) {
+        boolean turning = bookPage.turning() && uiState == turnedTo && bookMenu(turnedFrom) != null;
         if (!bookInScene) bookPage.draw(batch);
-        float rowH = BookPage.ROW_H, top;
-        int firstRows = 0; // rows that stand apart from the others, in the column at firstX from firstTop
-        float firstX = BookPage.LEFT, firstTop = 0f, columnX = BookPage.RIGHT;
-        switch (uiState) {
+        PageRows rows = placeRows(uiState, menu);
+        if (navLeft || navRight) {
+            int across = overlay.acrossLeaf(menu, rows.firstRows, rows.firstX, rows.firstTop, rows.columnX, rows.top, rows.rowH, navRight);
+            if (across != menu.selected) {
+                menu.selected = across;
+                playHoverSound();
+            }
+        }
+        if (turning) {
+            drawTurningPages(batch);
+            rows = placeRows(uiState, menu);
+            overlay.pageRowsInput(menu, rows.firstRows, rows.firstX, rows.firstTop, rows.columnX, rows.top, rows.rowH,
+                mouse, clicked, confirm, back, onHover, onActivate);
+            return;
+        }
+        drawPageWords(batch, uiState, menu);
+        overlay.pageRows(batch, menu, rows.firstRows, rows.firstX, rows.firstTop, rows.columnX, rows.top, rows.rowH,
+            mouse, clicked, confirm, back, onHover, onActivate);
+    }
+
+    /** The leaf between two pages of the menus, with the words of both ({@link Overlay#turnPages}). */
+    private void drawTurningPages(Batch batch) {
+        boolean back = bookPage.turningBack();
+        UiState earlier = back ? uiState : turnedFrom, later = back ? turnedFrom : uiState;
+        overlay.turnPages(batch, bookPage.book(), bookPage.flight(), earlier.ordinal(), later.ordinal(), menuPage);
+    }
+
+    /** Everything written on the menu page of the {@link UiState} with ordinal {@code screen}, its rows as they stand. */
+    private void drawMenuPage(Batch batch, int screen) {
+        UiState page = SCREENS[screen];
+        Menu menu = bookMenu(page);
+        drawPageWords(batch, page, menu);
+        PageRows rows = placeRows(page, menu);
+        overlay.drawRows(batch, menu, rows.firstRows, rows.firstX, rows.firstTop, rows.columnX, rows.top, rows.rowH);
+    }
+
+    /** The menu written on a page of the open book; null for every other screen. */
+    private Menu bookMenu(UiState page) {
+        if (page == null) return null;
+        return switch (page) {
+            case MAIN_MENU -> mainMenu;
+            case CONFIRM_NEW_GAME -> confirmNewGameMenu;
+            case ABOUT -> aboutMenu;
+            case OPTIONS -> optionsMenu;
+            case VIDEO -> videoMenu;
+            case AUDIO -> audioMenu;
+            case CONTROLS -> controlsMenu;
+            case ASSIST -> assistMenu;
+            case WEB_START, PAUSED, INTRO, ENDING, LOADING, PLAYING, HEALER, TALE -> null;
+        };
+    }
+
+    /**
+     * Where the rows of {@code page} stand: on the right leaf, the first ones apart from the others on the pages written on both.
+     * The one instance is filled again by every call.
+     */
+    private PageRows placeRows(UiState page, Menu menu) {
+        PageRows rows = pageRows;
+        rows.rowH = BookPage.ROW_H;
+        rows.firstRows = 0;
+        rows.firstX = BookPage.LEFT;
+        rows.firstTop = 0f;
+        rows.columnX = BookPage.RIGHT;
+        switch (page) {
+            case ABOUT -> {
+                rows.rowH = BookPage.ROW_FOOT_H;
+                rows.top = BookPage.ABOUT_BACK_TOP;
+            }
+            case CONTROLS -> {
+                rows.firstRows = 1; // the setting at the foot of the right leaf, Back at the foot of the left one
+                rows.firstX = BookPage.RIGHT;
+                rows.firstTop = ControlsView.ROWS_TOP;
+                rows.columnX = BookPage.LEFT;
+                rows.rowH = BookPage.ROW_FOOT_H;
+                rows.top = ControlsView.BACK_TOP;
+            }
+            case OPTIONS -> {
+                rows.rowH = BookPage.ROW_TIGHT_H;
+                rows.top = centredRowsTop(menu, rows.rowH);
+            }
+            case VIDEO, ASSIST -> {
+                rows.firstRows = BookPage.SPREAD_LEFT_ROWS;
+                rows.firstTop = rows.top = BookPage.SPREAD_ROWS_TOP;
+            }
+            default -> rows.top = centredRowsTop(menu, rows.rowH);
+        }
+        return rows;
+    }
+
+    /** Everything on a page but its rows: the heading and the words; About and Controls use both leaves for them. */
+    private void drawPageWords(Batch batch, UiState page, Menu menu) {
+        switch (page) {
             case MAIN_MENU -> {
                 overlay.pageHeading(Msg.TITLE.t(language), BookPage.LEFT, BookPage.TITLE_TOP, BookPage.WIDTH, BookPage.INK);
                 arms.draw(batch, KimeriaArms.LIT, MENU_ARMS_X, MENU_ARMS_TOP, MENU_ARMS_SCALE);
-                top = centredRowsTop(menu, rowH);
             }
             case ABOUT -> {
                 drawHeading(menu);
@@ -1816,46 +1908,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 pageParagraph(Msg.ABOUT_GAME_PLAY, BookPage.LEFT, y);
                 y = pageParagraph(Msg.ABOUT_GAME_MORE, BookPage.RIGHT, BookPage.ABOUT_RIGHT_TOP);
                 pageParagraph(Msg.ABOUT_RULES, BookPage.RIGHT, y);
-                rowH = BookPage.ROW_FOOT_H;
-                top = BookPage.ABOUT_BACK_TOP;
             }
-            case CONTROLS -> {
-                controlsView.draw(batch, ControlsView.modeFor(touchControls.isAvailable(), gamepad.isConnected()), language, leftHanded);
-                firstRows = 1; // the setting at the foot of the right leaf, Back at the foot of the left one
-                firstX = BookPage.RIGHT;
-                firstTop = ControlsView.ROWS_TOP;
-                columnX = BookPage.LEFT;
-                rowH = BookPage.ROW_FOOT_H;
-                top = ControlsView.BACK_TOP;
-            }
+            case CONTROLS -> controlsView.draw(batch, ControlsView.modeFor(touchControls.isAvailable(), gamepad.isConnected()), language, leftHanded);
             case CONFIRM_NEW_GAME -> {
                 drawHeading(menu);
                 overlay.pageText(menu.bodyText(), BookPage.LEFT, BookPage.CONFIRM_TEXT_TOP, BookPage.WIDTH, Align.center);
-                top = centredRowsTop(menu, rowH);
             }
-            case OPTIONS -> {
-                drawHeading(menu);
-                rowH = BookPage.ROW_TIGHT_H;
-                top = centredRowsTop(menu, rowH);
-            }
-            case VIDEO, ASSIST -> {
-                drawHeading(menu);
-                firstRows = BookPage.SPREAD_LEFT_ROWS;
-                firstTop = top = BookPage.SPREAD_ROWS_TOP;
-            }
-            default -> {
-                drawHeading(menu);
-                top = centredRowsTop(menu, rowH);
-            }
+            default -> drawHeading(menu);
         }
-        if (navLeft || navRight) {
-            int across = overlay.acrossLeaf(menu, firstRows, firstX, firstTop, columnX, top, rowH, navRight);
-            if (across != menu.selected) {
-                menu.selected = across;
-                playHoverSound();
-            }
-        }
-        overlay.pageRows(batch, menu, firstRows, firstX, firstTop, columnX, top, rowH, mouse, clicked, confirm, back, onHover, onActivate);
     }
 
     private float centredRowsTop(Menu menu, float rowH) {

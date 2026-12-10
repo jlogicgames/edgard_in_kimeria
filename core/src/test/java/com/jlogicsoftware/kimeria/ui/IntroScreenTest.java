@@ -31,7 +31,7 @@ class IntroScreenTest {
         waitOutTheLock(intro);
         assertTrue(intro.turn());
         assertEquals(2, intro.reachedPages(), "the turn is under way: the next spread's leaf has not started");
-        intro.update(IntroScreen.PAGE_TURN_SECONDS + IntroScreen.FLIP_SECONDS);
+        intro.update(IntroScreen.FLIP_SECONDS);
         assertEquals(3, intro.reachedPages());
         IntroScreen fading = new IntroScreen(STORY, twoPages(), null, false, 640f, null);
         assertEquals(0, fading.reachedPages(), "nothing has been told while the story fades in");
@@ -228,7 +228,7 @@ class IntroScreenTest {
             waitOutTheLock(intro);
             assertTrue(intro.turn());
         }
-        intro.update(IntroScreen.PAGE_TURN_SECONDS + IntroScreen.FLIP_SECONDS);
+        intro.update(IntroScreen.FLIP_SECONDS);
         assertEquals(2, intro.pageIndex());
         return intro;
     }
@@ -325,7 +325,7 @@ class IntroScreenTest {
         assertTrue(intro.turn(), "a fresh press turns to the last page");
         assertEquals(IntroScreen.Phase.TURN, intro.phase());
         assertTrue(intro.armsShown(), "the arms stay until the leaf covers them");
-        intro.update(IntroScreen.PAGE_TURN_SECONDS + IntroScreen.FLIP_SECONDS);
+        intro.update(IntroScreen.FLIP_SECONDS);
         assertEquals(4, intro.pageIndex());
         return intro;
     }
@@ -427,7 +427,7 @@ class IntroScreenTest {
         assertFalse(intro.turn());
     }
 
-    @Test void aPressOnTheRightLeafFadesBothLeavesThenTheLeafFliesAndTheNextSpreadStarts() {
+    @Test void aPressOnTheRightLeafTurnsItWithItsWordsAndTheNextSpreadStarts() {
         IntroScreen intro = book(false);
         revealWhole(intro); waitOutTheLock(intro); intro.turn();
         revealWhole(intro); waitOutTheLock(intro);
@@ -435,19 +435,29 @@ class IntroScreenTest {
         assertTrue(intro.turn());
         assertEquals(IntroScreen.Phase.TURN, intro.phase());
         assertEquals(1, intro.pageIndex());
-        intro.update(IntroScreen.PAGE_TURN_SECONDS / 2f);
-        assertEquals(0.5f, intro.paragraphAlpha(2), 0.001f, "the right leaf fades");
-        assertEquals(0.5f, intro.paragraphAlpha(0), 0.001f, "and the left leaf with it");
-        assertEquals(-1f, intro.flight(), "the leaf flies only after the text has gone");
-        assertFalse(intro.turn(), "no press during the turn");
-        intro.update(IntroScreen.PAGE_TURN_SECONDS / 2f + IntroScreen.FLIP_SECONDS / 2f);
+        assertEquals(0f, intro.flight(), "it flies at once: what has been told is not faded (the author, 2026-12-10)");
+        intro.update(IntroScreen.FLIP_SECONDS / 2f);
+        assertEquals(1f, intro.paragraphAlpha(2), "the words stay on the leaf that flies");
+        assertEquals(1f, intro.paragraphAlpha(0), "and on the one it has not covered yet");
         assertEquals(0.5f, intro.flight(), 0.001f);
-        assertEquals(0f, intro.paragraphAlpha(0), 0.001f);
+        assertFalse(intro.turn(), "no press during the turn");
         intro.update(IntroScreen.FLIP_SECONDS / 2f);
         assertEquals(2, intro.pageIndex(), "the next spread's left leaf");
         assertEquals(IntroScreen.Phase.REVEAL, intro.phase());
         assertEquals(-1f, intro.flight());
         assertEquals(0f, intro.paragraphAlpha(0), "the old spread is gone");
+    }
+
+    @Test void aSkipLeavesTheLeafInTheAirUnderTheFade() {
+        IntroScreen intro = book(false);
+        revealWhole(intro); waitOutTheLock(intro); intro.turn();
+        revealWhole(intro); waitOutTheLock(intro); intro.turn();
+        intro.update(IntroScreen.FLIP_SECONDS / 2f);
+        intro.skip();
+        intro.update(IntroScreen.FADE_OUT_SECONDS / 2f);
+        assertEquals(0.5f, intro.flight(), 0.001f);
+        intro.update(IntroScreen.FADE_OUT_SECONDS);
+        assertEquals(-1f, intro.flight());
     }
 
     @Test void instantTextTurnsEveryLeafAtOnceWithNoFadeAndNoFlight() {

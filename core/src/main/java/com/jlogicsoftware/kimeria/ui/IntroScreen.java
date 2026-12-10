@@ -14,8 +14,9 @@ import com.jlogicsoftware.kimeria.localization.Msg;
  * black fade-in the paragraphs of a page appear one after another, top to bottom, and stay; the player turns the page
  * and the last turn fades to black. With instant text (#342) a page appears whole and turns at once.
  * <p>The opening is read on an open book (#535, #536, D133): a page is a leaf, two leaves make a spread. The left leaf reads, a
- * press moves on to the right leaf (the left one stays), and the next press turns the spread: both leaves' text fades, the
- * right leaf flies over the spine and the next spread's left leaf starts. Instant text skips the fade and the flight. The leaves
+ * press moves on to the right leaf (the left one stays), and the next press turns the spread: the right leaf flies over the spine
+ * with its words on it ({@link Overlay#turnPages}) and the next spread's left leaf starts, its words appearing as they are told.
+ * Instant text skips the flight. The leaves
  * of the opening and of a chapter are leaves of {@link TaleSpreads} and carry their page numbers (#920, D215); the ending's do not.
  * <p>The ending is on the same book (#903, D217), three spreads: two leaves of text; the Kimeria arms on a left leaf with the
  * paragraph that brings the light back beside them; and the last page, the closing word with the inside of the back cover
@@ -33,9 +34,9 @@ public final class IntroScreen {
     public static final float CLOSED_HOLD_SECONDS = 1f;
     /** A paragraph fades in over {@code PARAGRAPH_FADE_SECONDS}; the next starts {@code PARAGRAPH_STAGGER_SECONDS} after it. */
     public static final float PARAGRAPH_FADE_SECONDS = 0.9f, PARAGRAPH_STAGGER_SECONDS = 1.6f;
-    /** The page fades out this long before the next one starts. */
+    /** A story on black fades a page out this long before the next one starts; the reader fades a new lore page in over it. */
     public static final float PAGE_TURN_SECONDS = 0.4f;
-    /** On the book the turned leaf then flies over the spine for this long (D133). */
+    /** On the book the turned leaf flies over the spine for this long (D133). */
     public static final float FLIP_SECONDS = 0.4f;
     /** Input is ignored this long after a page starts and after it is fully shown, so a held button cannot skip pages. */
     public static final float INPUT_LOCK_SECONDS = 0.6f;
@@ -93,6 +94,7 @@ public final class IntroScreen {
     /** The press on the last page closed the book: the closed cover is held, then fades out. */
     private boolean closed;
     private float holding;
+    private final Overlay.SpreadArt spreadArt = this::drawSpread;
     private State state = State.FADE_IN;
     private Phase phase = Phase.REVEAL;
     private int page, reached;
@@ -298,16 +300,16 @@ public final class IntroScreen {
     /** On a book a press on a left leaf only moves the reading to the right leaf of its spread: no fade, no flight. */
     private boolean leaving() { return leaves && !IntroBook.isRight(page); }
 
-    /** A turn fades the text, then on a book the leaf flies over the spine. */
-    private float turnSeconds() { return PAGE_TURN_SECONDS + (leaves ? FLIP_SECONDS : 0f); }
+    /** On a book a turn is the leaf's flight, with the words on it; on black it is a fade. */
+    private float turnSeconds() { return leaves ? FLIP_SECONDS : PAGE_TURN_SECONDS; }
 
-    /** The fade of the text while the page turns: 1 at its start, 0 once it has gone. */
-    private float turnFade() { return 1f - Math.min(1f, phaseTime / PAGE_TURN_SECONDS); }
+    /** The fade of the text while a page on black turns: 1 at its start, 0 once it has gone. A leaf of the book keeps its words. */
+    private float turnFade() { return leaves ? 1f : 1f - Math.min(1f, phaseTime / PAGE_TURN_SECONDS); }
 
-    /** How far the leaf in flight has gone (0 to 1) while the spread turns; -1 when no leaf is in the air. */
+    /** How far the leaf in flight has gone (0 to 1) while the spread turns; -1 when no leaf is in the air. A skip leaves it in the air under the fade. */
     public float flight() {
-        if (!leaves || state != State.READING || phase != Phase.TURN || phaseTime < PAGE_TURN_SECONDS) return -1f;
-        return Math.min(1f, (phaseTime - PAGE_TURN_SECONDS) / FLIP_SECONDS);
+        if (!leaves || phase != Phase.TURN || state == State.FADE_IN || state == State.DONE) return -1f;
+        return Math.min(1f, phaseTime / FLIP_SECONDS);
     }
 
     private void startPage(int index) {
@@ -347,12 +349,9 @@ public final class IntroScreen {
 
     /**
      * How strongly the two page numbers of the open spread show (#920): they are printed on the page, so they are there with the book
-     * (under the story's black fade) and go only with the text as the spread turns: none is drawn while the leaf flies.
+     * (under the story's black fade) and turn with their leaves (D217).
      */
-    public float pageNumberAlpha() {
-        if (state == State.DONE) return 0f;
-        return phase == Phase.TURN ? turnFade() : 1f;
-    }
+    public float pageNumberAlpha() { return state == State.DONE ? 0f : 1f; }
 
     /** The page number block of {@code leaf} of this story; null when its leaves are not numbered. */
     BitmapFontCache pageNumber(int leaf) { return numbers == null ? null : numbers[leaf]; }
@@ -393,21 +392,34 @@ public final class IntroScreen {
             return;
         }
         float flight = flight();
+        int spread = page / LEAVES_PER_SPREAD;
         if (book != null) book.draw(batch, 0f);
-        // The inside of the back cover is already there while the leaf that covered it is still in the air.
-        if (endpaper != null && (endpaperShown() || flight >= 0f && page == endPage - 1)) endpaper.drawInside(batch);
-        if (arms != null && armsShown()) arms.draw(batch, armsFrame(), ARMS_CENTER_X, ARMS_TOP, ARMS_SCALE, armsAlpha());
-        if (book != null) book.drawLeafInFlight(batch, flight); // over everything the pages carry
+        if (book != null && flight >= 0f) overlay.turnPages(batch, book, flight, spread, spread + 1, spreadArt);
+        else drawSpread(batch, overlay, spread, 1f);
         if (blocks == null) return;
-        for (int i = pages.first(leaves && IntroBook.isRight(page) ? page - 1 : page); i < pages.end(page); i++) overlay.queueBlock(blocks[i], paragraphAlpha(i));
-        if (numbers != null) {
-            int left = TaleSpreads.leafOf(page / TaleSpreads.LEAVES_PER_SPREAD, 0);
-            for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++) overlay.queueBlock(numbers[left + side], pageNumberAlpha());
-        }
-        if (endpaper != null && endpaperShown() && state != State.DONE) endpaper.drawSpread(batch, overlay);
         if (state == State.READING && phase == Phase.WAIT && lock <= 0f) drawCue(batch);
         BitmapFontCache hint = skipHint == SkipHint.KEYBOARD ? keyboardHint : skipHint == SkipHint.GAMEPAD ? gamepadHint : null;
         if (hint != null && state != State.DONE) overlay.queueBlock(hint, SKIP_HINT_ALPHA * visibility);
+    }
+
+    /**
+     * What is on {@code spread} now. The one being read shows as far as it has been told; the one a turning leaf opens shows what is
+     * printed on it, its numbers, and no words yet, but for the last page, which is there whole.
+     */
+    private void drawSpread(Batch batch, Overlay overlay, int spread, float shade) {
+        boolean coming = leaves && spread > page / LEAVES_PER_SPREAD;
+        boolean last = coming ? endPage >= 0 && spread == endPage / LEAVES_PER_SPREAD : endpaperShown();
+        if (endpaper != null && last) endpaper.drawInside(batch);
+        if (!coming && arms != null && armsShown()) arms.draw(batch, armsFrame(), ARMS_CENTER_X, ARMS_TOP, ARMS_SCALE, armsAlpha());
+        if (blocks == null) return;
+        int first = leaves && IntroBook.isRight(page) ? page - 1 : page; // the left leaf of the open spread
+        if (!coming) for (int i = pages.first(first); i < pages.end(page); i++) overlay.queueBlock(blocks[i], paragraphAlpha(i));
+        else if (last) for (int i = pages.first(endPage); i < pages.end(endPage); i++) overlay.queueBlock(blocks[i], 1f);
+        if (numbers != null) {
+            int left = TaleSpreads.leafOf(spread, 0);
+            for (int side = 0; side < LEAVES_PER_SPREAD; side++) overlay.queueBlock(numbers[left + side], pageNumberAlpha());
+        }
+        if (endpaper != null && last && state != State.DONE) endpaper.drawSpread(batch, overlay);
     }
 
     /** The cue sprite, pulsing: the page is complete and waits for the button (no words, so no catalog string). */

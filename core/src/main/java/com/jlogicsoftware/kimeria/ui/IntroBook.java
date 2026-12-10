@@ -61,9 +61,14 @@ public final class IntroBook {
      * regions and, on the left, the bookmark's cord put back over it. Allocation free.
      */
     public void drawTorn(Batch batch, boolean right) {
-        if (right) { batch.draw(tornRight, SPINE_X, LEAF_TOP, LEAF_WIDTH, LEAF_HEIGHT); return; }
-        batch.draw(tornLeft, SPINE_X - LEAF_WIDTH, LEAF_TOP, LEAF_WIDTH, LEAF_HEIGHT);
-        batch.draw(bookmark, BOOKMARK_X, BOOKMARK_Y, BOOKMARK_WIDTH, BOOKMARK_HEIGHT);
+        drawTornBoard(batch, right);
+        if (!right) batch.draw(bookmark, BOOKMARK_X, BOOKMARK_Y, BOOKMARK_WIDTH, BOOKMARK_HEIGHT);
+    }
+
+    /** A torn-out leaf in flight, in the batch's colour: the bookmark's cord lies on the page under it, not on it. */
+    public void drawTornBoard(Batch batch, boolean right) {
+        if (right) batch.draw(tornRight, SPINE_X, LEAF_TOP, LEAF_WIDTH, LEAF_HEIGHT);
+        else batch.draw(tornLeft, SPINE_X - LEAF_WIDTH, LEAF_TOP, LEAF_WIDTH, LEAF_HEIGHT);
     }
 
     /**
@@ -75,17 +80,28 @@ public final class IntroBook {
         drawLeafInFlight(batch, flight);
     }
 
+    /** Whether the leaf in flight is still over the right page; past the middle it comes down over the left one. */
+    public static boolean lifting(float flight) { return flight < EDGE_ON; }
+
+    /** How wide the leaf in flight is drawn, from the spine: {@link #LEAF_WIDTH} flat, 0 edge-on. */
+    public static float leafWidth(float flight) { return Math.round(LEAF_WIDTH * across(flight)); }
+
+    /** How bright the leaf in flight is: 1 flat, {@link #FLIGHT_SHADE} edge-on. */
+    public static float shade(float flight) { return 1f - (1f - FLIGHT_SHADE) * (1f - across(flight)); }
+
+    /** 1 flat, 0 edge-on. */
+    private static float across(float flight) { return Math.abs(1f - 2f * flight); }
+
     /** The leaf in flight alone, over whatever the pages already carry (the turn of a menu page, #903); nothing outside (0, 1). */
     public void drawLeafInFlight(Batch batch, float flight) { drawLeafInFlight(batch, flight, 1f); }
 
     /** The same leaf at {@code alpha}, for a book that fades as a whole (#904). */
     public void drawLeafInFlight(Batch batch, float flight, float alpha) {
         if (flight <= 0f || flight >= 1f) return;
-        boolean lifting = flight < EDGE_ON;
-        float across = lifting ? 1f - 2f * flight : 2f * flight - 1f; // 1 flat, 0 edge-on
-        float width = Math.round(LEAF_WIDTH * across);
+        boolean lifting = lifting(flight);
+        float width = leafWidth(flight);
         if (width < 1f) return;
-        float shade = 1f - (1f - FLIGHT_SHADE) * (1f - across);
+        float shade = shade(flight);
         batch.setColor(shade, shade, shade, alpha);
         batch.draw(lifting ? rightLeaf : leftLeaf, lifting ? SPINE_X : SPINE_X - width, LEAF_TOP, width, LEAF_HEIGHT);
         batch.setColor(Color.WHITE);
