@@ -1,6 +1,6 @@
 ---
 name: kimeria-room-state
-description: Implements and reviews Edgard in Kimeria room transitions, death rollback, collection returns, inventory retention, and level restart. Use when changing room lifecycle or the boundary between provisional pickups, secured progress, run state, and level-only saves.
+description: Implements and reviews Edgard in Kimeria room transitions, death rollback, collection returns, inventory retention, and level restart. Use when changing room lifecycle or the boundary between provisional pickups, secured progress, run state, and room saves.
 ---
 
 # kimeria-room-state (Claude Code pointer)

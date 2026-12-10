@@ -423,13 +423,12 @@ uncommitted edits only) rejects allocation on changed lines of per-frame methods
 Gameplay rules and their rationale are in [docs/DECISIONS.md](DECISIONS.md). The
 parts that shape the code:
 
-- **A run is described by `KimeriaGame.StartData`** (level index, coins; coins are not saved,
-  so `Continue` starts them at 0). `startGame(data)`
+- **A run is described by `KimeriaGame.StartData`** (level index, coins at the level's start). `startGame(data)`
   builds a player and a level from it, and `Continue` and `New Game` are just two ways of
   producing a `StartData`: `New Game` uses `StartData.newGame()`, `Continue` uses the saved one.
 - **Saved progress** lives in the same libGDX `Preferences` file as settings
-  (`Settings.PREFS_NAME`), under `Settings.KEY_NEXT_LEVEL`, managed by `SavedProgress`: the next level index and nothing else
-  (coins are temporary, see D8), plus the told spreads of the tale as a bitmask over `ui.TaleSpreads` under `Settings.KEY_TALE_UNLOCKED`
+  (`Settings.PREFS_NAME`), under `Settings.KEY_NEXT_LEVEL`, managed by `SavedProgress`: the level to play, the room last entered with what is secured there
+  (`RoomSave` under `Settings.KEY_ROOM_SAVE`, written by `KimeriaGame.saveRoom` at every room entry, [D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)), plus the told spreads of the tale as a bitmask over `ui.TaleSpreads` under `Settings.KEY_TALE_UNLOCKED`
   (#775, D191; written in the same flush by `save(index, taleMask)`, cleared with the run, a legacy save shows the opening), and the run's deaths up to the fifth under `Settings.KEY_RUN_DEATHS` ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142); cleared with the run, a legacy save counts as past the fifth). The lore pages the run holds (#777, D199) are the bits of that mask for the six page entries (`TaleSpreads.PAGES_MASK`); the reader ("Tale so far") draws the whole book from that mask, six spreads of two leaves, a leaf whose bit is not set as a torn-out leaf ([D200](DECISIONS.md#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199); the save format is unchanged and the mask keeps its bits, gaining bit 8 for the forest chapter, `TaleSpreads.FOREST_CHAPTER`, set when its seam opens and, when restoring, read off the flag `forest-chapter-told` by `KimeriaGame.chapterBits` so a run saved before the book listed it shows it held; a later chapter registers as D200 says, [#805](https://github.com/jlogicgames/edgard_in_kimeria/issues/805)), and where it opens is session memory in `KimeriaGame.taleSpread`, never saved (the first unread page's spread, else the spread last left; reset by New Game and by a released game); the pages already read are a second key, `Settings.KEY_PAGES_READ` (`pages-read`), written in the same flush by `save(index, taleMask, pagesRead)` and cleared with the run. In play the pages are in `ArtifactInventory` (`collectPage`, `pagesMask`, `securedPagesMask`), the same provisional and kept sets as the ingredients, so a death before a checkpoint loses them (D26); a Continue restores them with `restorePages`. The save is written automatically when a level is completed (no manual save), never mid-level except for one optional key,
   `Settings.KEY_SIDE_TRIP` (`side-trip`, `"<level index>:<side room name>"`, [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)): `SavedProgress.setSideTrip` writes it when the hero goes into a side room and `clearSideTrip` removes it when he comes out, and `save`, `clear`, Restart Level and the level load that used it remove it too; `SavedProgress.sideTrip()` returns the side room only for the saved next level, so a Continue opens that level in the long room beside the decoy, and an old save, a stale or a malformed value Continues at the level's first room as before (a side trip in the first level of a new run, or a second quit after a Continue has spent the mark, has no mark to continue from; kept as it is, accepted by the author 2026-12-06, [#860](https://github.com/jlogicgames/edgard_in_kimeria/issues/860))
   (the last level shows the ending; completing the ending deletes the run save), and read once when the main menu is built or shown. "A save exists" is a single predicate that the main
@@ -440,8 +439,8 @@ parts that shape the code:
   Missing, malformed or out-of-range saved indices hide Continue; no index is clamped.
 - **`New Game` over an existing save asks for confirmation** before overwriting it, using the
   same `Menu` mechanism as the other screens (a small confirm menu state, Cancel selected
-  by default). Confirming clears the old save before the story intro; no new save exists
-  until the first level is completed. Cancelling leaves progress untouched.
+  by default). Confirming clears the old save before the story intro; the new run
+  saves as its first room opens. Cancelling leaves progress untouched.
 - **Persistence uses each platform’s libGDX `Preferences` backend** and flushes every write:
   desktop preferences are stored on disk, web preferences in browser local storage, Android preferences in the app's
   shared preferences.
@@ -451,7 +450,7 @@ parts that shape the code:
   the same helper with `Lwjgl3Preferences` before libGDX starts. A phone's browser version uses browser local
   storage; the Android app has its own preferences, with the same names and keys, and shares no save with the browser.
 - **Death does not touch the save.** It resets the current room in memory (see D3), with a fast path
-  that bypasses the loading screen, and the save only changes on level completion.
+  that bypasses the loading screen, and the save only changes as a room is entered.
 - **Continue vs Resume:** `UiState.PAUSED` and the pause menu's *Resume* continue the live run;
   *Continue* on the main menu loads a saved run into a fresh `StartData`.
 - **Leaving the game (D164):** `KimeriaGame.pause()`/`resume()` are the backends' calls, not the pause key. `pause()` opens the

@@ -706,8 +706,8 @@ class RoomTest {
         assertFalse(level.canBrew(), "No required ingredients never qualifies");
     }
 
-    @Test void healerNeedsEveryUniqueForestCoinAndPaysOnceWithoutSpendingEarlierCoins() {
-        coins.set(19); // Currency from another level.
+    @Test void healerTakesThePriceOnceAndLeavesTheSurplus() {
+        coins.set(19); // Coins from an earlier Forest level: they count too (D227).
         Level level = forest();
         collect(level, ItemType.COIN);
         level.enterNextRoom(player());
@@ -730,9 +730,13 @@ class RoomTest {
         level.prepareHealer();
         assertEquals(6, level.forestCoinsSecured());
         assertEquals(25, coins.get());
-        coins.set(19);
-        assertFalse(level.canBrew(), "Even inconsistent inventory cannot spend prior-level currency");
+        assertEquals(6, level.coinPrice());
+        coins.set(5);
+        assertFalse(level.canBrew(), "one coin short");
         assertFalse(level.brewElixir());
+        assertEquals(5, coins.get(), "a refusal takes nothing");
+        coins.set(6);
+        assertTrue(level.canBrew(), "exactly the price, as when every coin of forest-2 alone is in hand");
         coins.set(25);
         assertTrue(level.canBrew());
         assertTrue(level.brewElixir());
@@ -753,8 +757,8 @@ class RoomTest {
         assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-2"));
     }
 
-    @Test void priorCurrencyCannotReplaceMissingForestCoinsOrIngredients() {
-        for (ItemType missing : new ItemType[]{ItemType.BAT, ItemType.MUSHROOM, ItemType.COIN}) {
+    @Test void coinsCannotReplaceAMissingIngredient() {
+        for (ItemType missing : new ItemType[]{ItemType.BAT, ItemType.MUSHROOM}) {
             artifacts.clear(); coins.set(999);
             Level level = forest();
             ItemType[] wanted = java.util.Arrays.stream(ItemType.values())
@@ -1091,7 +1095,7 @@ class RoomTest {
         assertFalse(level.fallingPlatforms.contains(removedResume), "Removed owner is pruned after restore");
     }
 
-    @Test void anEmptyAuthoredCoinSetNeverAutomaticallyQualifiesForTheElixir() {
+    @Test void aLevelWithNoCoinPriceSellsNoElixir() {
         var previous = Gdx.files;
         HeadlessFiles files = new HeadlessFiles();
         Gdx.files = (com.badlogic.gdx.Files) Proxy.newProxyInstance(com.badlogic.gdx.Files.class.getClassLoader(),
@@ -1106,7 +1110,7 @@ class RoomTest {
             collect(level, ItemType.BAT, ItemType.MUSHROOM);
             level.prepareHealer();
             assertTrue(artifacts.hasFullSet("forest-2"));
-            assertEquals(0, level.forestCoinTotal());
+            assertEquals(0, level.coinPrice());
             assertFalse(level.canBrew());
             assertFalse(level.brewElixir());
             assertEquals(999, coins.get());

@@ -292,7 +292,7 @@ class BossRetryOfferTest {
         level.enterNextRoom(player());
         collect(level, ItemType.BAT); // the Bat ingredient (#417)
         commitAndEnterBossRoom(level);
-        assertTrue(artifacts.hasIngredient("forest-2", ItemType.BAT), "secured on the way");
+        assertTrue(artifacts.hasIngredient(ItemType.BAT), "secured on the way");
         int coinsKept = coins.get(), securedCoins = level.forestCoinsSecured();
         assertTrue(securedCoins > 0);
         for (int death = 0; death < 10; death++) dieInTheFight(level);
@@ -301,7 +301,7 @@ class BossRetryOfferTest {
         level.returnAfterBossRetryOffer(player());
 
         assertEquals(coinsKept, coins.get(), "no coin is taken back or paid twice");
-        assertTrue(artifacts.hasIngredient("forest-2", ItemType.BAT), "the secured ingredient stays in the inventory");
+        assertTrue(artifacts.hasIngredient(ItemType.BAT), "the secured ingredient stays in the inventory");
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN),
             "the secured coins stay collected");
         assertFalse(level.objects.contains(killed), "the killed monster stays killed");

@@ -131,6 +131,7 @@ only in the menu backdrop.
 - **Status:** Accepted
 - **Decision:**
   - Hearts are removed, since there is nothing for them to restore.
+  - **Amended by [D227](#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6) (2026-12-11):** the healer asks a fixed price and counts the coins of every Forest level; "every forest coin" below is history.
   - Coins are optional healer payment in `forest-3` (now `forest-2`) (#82/#84); collection is never required.
     Dialogue, payment and collection returns are described in [HEALER.md](HEALER.md);
     boss combat is described in [BOSS.md](BOSS.md).
@@ -239,6 +240,7 @@ only in the menu backdrop.
   - **New Game** is always shown. If a save exists, it asks for confirmation before replacing
     it. Confirmation clears the old save; the new run creates a save only on its first
     level completion. Cancelling preserves the old save.
+  - **Amended by [D226](#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205) (2026-12-11):** entering a room saves too, with coins, ingredients and fireballs; where the lines below speak of a level-only save, D226 holds.
   - Progress is saved when a level is completed (`Checkpoint` or the boss victory walk) and holds the
     next level to play, and nothing else. The first-level boss route completes after its post-boss healer dialogue. It is not saved mid-level or per room.
     Continue starts that level from its beginning. Missing, malformed or out-of-range indices
@@ -7547,3 +7549,37 @@ points above are met where the text does not say, and what was added:
   Neither figure is measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)). It replaces the
   100-room model, which assumed five rooms a level.
 - **Details:** [Pacing](GAME_DESIGN.md#pacing-and-duration), [replay budget](ROOMS.md#replay-budget-70).
+
+## D226. Entering a room saves the run (2026-12-11, amends D6, D8, D205)
+
+- **Status:** decided by the author on 2026-12-11 (save inside a level, on entering each room) and built. Step 2 of the longer Forest.
+- **Why:** the Forest grows to 12 to 18 rooms a level. With a save only at the end of a level, a player who closes the tab loses up to half an hour, and one who quits between two levels loses the ingredients the elixir needs.
+- **The rule:** entering a room of the main route saves; Continue opens that room at its start, **exactly as a death in it would** (D3). So what a room change already secures survives a quit, and what a death would undo is undone by a quit: there is nothing to gain or lose by closing the game instead of dying.
+- **What the save holds** (`RoomSave`, one text value under `Settings.KEY_ROOM_SAVE` = `room-save`, written in the same flush as the level): the level and the room by name; the coins and fireballs of the room's entry and of the level's start; the ids of this level's taken pickups and killed monsters; the ingredients held from any level and this level's pages; whether the healer was met and whether the elixir is drunk.
+- **Rooms left behind** are reached again only by a collection return (`RETURN`, D183). After a Continue they keep their taken pickups and killed monsters and are otherwise as authored: the rule D183 already has. So a spent one-shot support stands again; that only helps, since an optional pickup it had cut off can be reached once more.
+- **Where it is written:** every main-route room, the first one of a level and of a New Game included; the return to the first room from the healer; the return from a side room (what was carried out of it is secured then); Restart Level, which saves the start it goes back to; the end of a level, with what is carried into the next. **A side room saves none:** its mark (D205) stands beside the save of the long room, and Continue puts the hero beside the portal, now with what he held on entering the long room rather than at the level's start.
+- **The healer's payment** takes hold when the hero enters the boss's room. A quit between the payment and the fight undoes both halves: the hero stands at the start of the last room with the coins and the ingredients. A quit in the fight keeps both: the coins are gone and the elixir is his. The fight lock follows from the room and is not stored.
+- **The last level:** a quit after the boss falls and before the ending finishes continues in the boss's room (it was the level's first room, D8).
+- **Restart Level after a Continue** still goes back to the level's own start.
+- **Fireballs** now survive a quit as they were (Continue used to refill them to three); every room can be passed with none (D26).
+- **A New Game** can be continued from its first room; there the fairy piece is told again, as it opens before anything else.
+- **Never saved:** the count of deaths toward the healer's way back (D183) and toward a side room's way out (#872).
+- **Safe loading:** the value is read whole or not at all. An old save, a malformed value and one of another level start the saved level as before, and so does a room the map no longer has, with what its start held, so a moved room never strands a player.
+- **Gates:** `RoomSaveTest` (the text), `KimeriaGameRoomSaveTest` (the real game quit and started again on one preferences file: every room of every level, pickups, monsters, the den, the payment, Restart Level, broken saves). `CampaignFlowTest`, `KimeriaGameBackTest` and `BossCombatTest` pinned "no save inside a level" and now pin the saved level instead.
+
+## D227. The healer asks a fixed price in coins of the whole Forest (2026-12-11, amends D6)
+
+- **Status:** decided by the author on 2026-12-11 and built. Step 2 of the longer Forest.
+- **The rule:** the healer counts every coin the hero holds, from any level of the Forest, against a price written in the level's map (`coinPrice`, 6 in `forest-2`). Payment takes the price and leaves the rest. The same holds for the ingredients: a Bat or a Mushroom counts whichever level it was found in.
+- **Today's play:** the six coins of `forest-2` still pay alone. What changes is the one coin of `forest-1`: it now counts, so seven coins exist for a price of six, a player who took it may miss one in `forest-2`, and one who takes all keeps one.
+- **The surplus** (the author's example: 10 coins for a price of 6) is to be tested once the coins are placed; it buys nothing.
+- **One stage only:** coins cross every level of the run, which is right while every level is the Forest. `KimeriaGameRoomSaveTest` fails when a level of another name is added, so a second stage decides what the first one's coins buy.
+- **Words:** the healer's lines still say "every coin of this forest" and wait for the author's approval of new ones.
+
+## D228. A room must stop a blind runner (2026-12-11, details D105)
+
+- **Status:** the author decided on 2026-12-11 that running blind is blocked more with every level. The limits, passes out of 100, are a proposal the author has not confirmed: `forest-1` 20, `forest-2` 5, `forest-3` 1, `forest-4` 0.
+- **The check:** `BlindRunnerTest` (about 6 s of `:core:test`) runs a hero who holds right, jumps at random and pulls every lever, 100 seeded times through every main-route room; a run passes when it reaches the exit (the flag, in a last room) within 25 s.
+- **The ratchet:** a room over its limit is listed in the test with its measured passes and the reason (reworked in step 3). The number may only go down: a rise fails, a fall asks for the lower number, and a room within its limit must leave the list.
+- **Left out:** the tutorial `forest-0`, whose job is to be passable, and the boss's room, which has no exit to run to. **A room with nothing lethal is not left out:** one a blind runner passes is what the check is for, and one it cannot pass costs nothing to keep.
+- **Where the runs die** goes to `core/build/reports/blind-runner.txt`, by 32 px column and the nearest trap or monster, for the room designer.

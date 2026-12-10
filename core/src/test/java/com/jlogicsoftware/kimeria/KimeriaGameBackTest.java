@@ -218,6 +218,7 @@ class KimeriaGameBackTest {
 
     /** A fresh game on the main menu, then one press of {@code key} on the named screen. */
     private String press(String screen, int key) throws Exception {
+        ((SavedProgress) get("savedProgress")).clear(); // a level played for the press before saved itself (D226): Continue would move the rows
         call("exitToMainMenu");
         set("intro", null);
         reach(screen);

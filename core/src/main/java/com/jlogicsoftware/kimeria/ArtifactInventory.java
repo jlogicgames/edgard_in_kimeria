@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Run-only artifacts. Pending pickups are visible, but only room exits secure them. Lore pages (#777, D199) live in the same
+ * The run's artifacts. Pending pickups are visible, but only room exits secure them, and the room save (D226) keeps what is secured. Lore pages (#777, D199) live in the same
  * pending and kept sets, so they follow the same rules as the ingredients (lost with the room on a death before a checkpoint, kept
  * at a checkpoint or a level change, back to the level's start on Restart Level), but they are no ingredient: {@link #items()}
  * leaves them out and no recipe counts them. The page a pickup carries is its id, 1 to {@link ItemType#PAGE_COUNT}.
@@ -98,6 +98,19 @@ public final class ArtifactInventory {
         restoredPages = mask & ((1 << ItemType.PAGE_COUNT) - 1);
     }
 
+    /** The secured pickups, lore pages among them, then those paid to the healer of this level: what the room save writes (D226). Allocates. */
+    public List<Pickup> secured() {
+        List<Pickup> result = new ArrayList<>(kept.values());
+        result.addAll(spent.values());
+        return List.copyOf(result);
+    }
+
+    /** Continue (D226): pickups the save held, secured. Call before {@link #beginLevel} for those of earlier levels, after it for the level's own. */
+    public void restoreSecured(List<Pickup> pickups) {
+        invalidate();
+        for (Pickup p : pickups) kept.put(new Id(p.level(), p.objectId()), p);
+    }
+
     private static int pagesOf(Map<Id, Pickup> pickups) {
         int mask = 0;
         for (Pickup pickup : pickups.values()) if (pickup.type() == ItemType.PAGE) mask |= 1 << (pickup.page() - 1);
@@ -170,25 +183,29 @@ public final class ArtifactInventory {
         return itemsCache;
     }
 
+    /** Whether {@code level}'s recipe was ever gathered, paid or not; an ingredient counts whichever level it was found in (D227). */
     public boolean hasFullSet(String level) {
         Set<ItemType> required = requiredForLevel(level);
         return !required.isEmpty() && required.stream().allMatch(type -> java.util.stream.Stream.concat(kept.values().stream(), spent.values().stream())
-            .anyMatch(pickup -> pickup.level().equals(level) && pickup.type() == type));
+            .anyMatch(pickup -> pickup.type() == type));
     }
 
     /** Payment removes inventory icons but preserves the identities and collection result. */
     public boolean consumeIngredients(String level) {
-        if (!hasFullSet(level) || spent.values().stream().anyMatch(p -> p.level().equals(level))) return false;
-        var ids = kept.entrySet().stream().filter(e -> e.getValue().level().equals(level)
-            && requiredForLevel(level).contains(e.getValue().type())).map(Map.Entry::getKey).toList();
+        Set<ItemType> required = requiredForLevel(level);
+        if (required.isEmpty() || !required.stream().allMatch(this::hasIngredient)) return false;
+        List<Id> ids = new ArrayList<>();
+        for (ItemType type : required) // one of each
+            ids.add(kept.entrySet().stream().filter(e -> e.getValue().type() == type).findFirst().orElseThrow().getKey());
         invalidate();
         for (Id id : ids) spent.put(id, kept.remove(id));
         drinkBossElixir(level);
         return true;
     }
 
-    public boolean hasIngredient(String level, ItemType type) {
-        return kept.values().stream().anyMatch(p -> p.level().equals(level) && p.type() == type);
+    /** An ingredient is secured, whichever level it was found in (D227). */
+    public boolean hasIngredient(ItemType type) {
+        return kept.values().stream().anyMatch(p -> p.type() == type);
     }
 
     public void endBossElixir(String level) {
