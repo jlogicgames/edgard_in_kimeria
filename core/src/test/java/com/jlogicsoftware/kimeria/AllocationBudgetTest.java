@@ -3854,6 +3854,12 @@ class AllocationBudgetTest {
     /** A mouse resting at the middle of the screen at height {@link #y}; every other input is idle. Allocates nothing. */
     private static final class MenuCursor extends MockInput {
         int y;
+        /** Left and Right pressed in turn, so that the pages on both leaves cross between them every frame (D217). */
+        private boolean right;
+        @Override public boolean isKeyJustPressed(int key) {
+            if (key == com.badlogic.gdx.Input.Keys.LEFT) return !(right = !right); // asked first, once a frame
+            return key == com.badlogic.gdx.Input.Keys.RIGHT && right;
+        }
         @Override public int getX() { return MENU_CURSOR_X; }
         @Override public int getY() { return y; }
     }

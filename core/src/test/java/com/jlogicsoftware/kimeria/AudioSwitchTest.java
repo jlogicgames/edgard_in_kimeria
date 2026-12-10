@@ -231,7 +231,8 @@ class AudioSwitchTest {
         Menu menu = options();
         assertEquals(6, menu.visibleCount());
         // Five one-line rows and the Language row, whose value stands on a line under its name.
-        float height = (menu.visibleCount() - 1) * BookPage.rowHeight(BookPage.ROW_TIGHT_H, 1) + BookPage.rowHeight(BookPage.ROW_TIGHT_H, 2);
+        float height = (menu.visibleCount() - 1) * BookPage.rowHeight(BookPage.ROW_TIGHT_H, 1) + BookPage.rowHeight(BookPage.ROW_TIGHT_H, 2)
+            + BookPage.SETTING_GAP;
         float top = BookPage.centredTop(height), bottom = top + height;
         assertTrue(top >= BookPage.TOP && bottom <= BookPage.BOTTOM, "rows " + top + ".." + bottom);
         for (Language language : Language.values()) {

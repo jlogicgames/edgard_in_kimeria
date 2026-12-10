@@ -22,6 +22,8 @@ import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.Menu;
+import com.jlogicsoftware.kimeria.ui.ValueLabel;
+import com.jlogicsoftware.kimeria.ui.MenuItem;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
@@ -79,7 +81,7 @@ class KimeriaGameBackTest {
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
-    private boolean padEdge, padHeld;
+    private boolean padEdge, padHeld, padLeft, padRight;
     private int exits;
     private KimeriaGame game;
     private Overlay overlay;
@@ -133,6 +135,8 @@ class KimeriaGameBackTest {
             @Override protected Controller controller() { return null; }
             @Override public boolean back() { return padEdge; }
             @Override public boolean backHeld() { return padHeld; }
+            @Override public boolean menuLeft() { return padLeft; }
+            @Override public boolean menuRight() { return padRight; }
         });
         set("playSounds", false);
         set("savedProgress", new SavedProgress(new HeadlessPreferences(new FileHandle(directory.resolve("save.xml").toFile())), KimeriaGame.levelNames().size()));
@@ -173,7 +177,7 @@ class KimeriaGameBackTest {
             game.renderOverlay(batch, atStart.equals(get("uiState")));
         }
         harness.pressed.clear();
-        padEdge = false;
+        padEdge = padLeft = padRight = false;
     }
 
     private void frames(int count) throws Exception { for (int i = 0; i < count; i++) frame(); }
@@ -307,6 +311,62 @@ class KimeriaGameBackTest {
         float fromRow = overlay.pageRowsHeight(menu, row, height), own = fromRow - overlay.pageRowsHeight(menu, row + 1, height);
         float before = overlay.pageRowsHeight(menu, first ? 0 : firstRows, height) - fromRow;
         tap(x + BookPage.WIDTH / 2f, top + before + own / 2f);
+    }
+
+    /** One press of Left or Right on the named screen from {@code from}, by an arrow key and then by the pad: the row it lands on. */
+    private void assertAcross(String menuName, int from, boolean right, int to) throws Exception {
+        Menu menu = menu(menuName);
+        String screen = state(), before = values(menu);
+        for (boolean pad : new boolean[]{false, true}) {
+            menu.selected = from;
+            harness.held.clear();
+            if (pad) {
+                if (right) padRight = true; else padLeft = true;
+                frame();
+            } else pressKey(right ? Input.Keys.RIGHT : Input.Keys.LEFT);
+            String how = screen + " row " + from + (right ? " right" : " left") + (pad ? " on the pad" : "");
+            assertEquals(to, menu.selected, how);
+            assertEquals(screen, state(), how + " stays on the page");
+            assertEquals(before, values(menu), how + " changes no value");
+        }
+    }
+
+    private static String values(Menu menu) {
+        StringBuilder values = new StringBuilder();
+        for (MenuItem item : menu.items) if (item.label instanceof ValueLabel setting) values.append(setting.valueText()).append('|');
+        return values.toString();
+    }
+
+    /** The author, 2026-12-10: Left and Right cross to the other leaf, to the row nearest in height; no wrap, no value changed. */
+    @Test void leftAndRightCrossBetweenTheLeaves() throws Exception {
+        reach("ASSIST");
+        assertAcross("assistMenu", 0, true, 2);
+        assertAcross("assistMenu", 1, true, 3);
+        assertAcross("assistMenu", 2, false, 0);
+        assertAcross("assistMenu", 3, false, 1);
+        assertAcross("assistMenu", 0, false, 0);
+        assertAcross("assistMenu", 2, true, 2);
+        reach("CONTROLS"); // the setting stands on the right leaf, Back on the left one
+        assertAcross("controlsMenu", 0, false, 1);
+        assertAcross("controlsMenu", 1, true, 0);
+        assertAcross("controlsMenu", 0, true, 0);
+        assertAcross("controlsMenu", 1, false, 1);
+        reach("VIDEO");
+        Menu video = menu("videoMenu");
+        int back = video.items.size() - 1;
+        assertAcross("videoMenu", 0, true, BookPage.SPREAD_LEFT_ROWS);
+        assertAcross("videoMenu", back, false, BookPage.SPREAD_LEFT_ROWS - 1);
+        assertAcross("videoMenu", back, true, back);
+    }
+
+    @Test void leftAndRightDoNothingOnAPageOfOneLeafAndInThePauseMenu() throws Exception {
+        String[][] pages = {{"MAIN_MENU", "mainMenu"}, {"CONFIRM_NEW_GAME", "confirmNewGameMenu"}, {"OPTIONS", "optionsMenu"},
+            {"AUDIO", "audioMenu"}, {"PAUSED", "pauseMenu"}};
+        for (String[] page : pages) {
+            reach(page[0]);
+            assertAcross(page[1], 1, true, 1);
+            assertAcross(page[1], 1, false, 1);
+        }
     }
 
     /** Opens an Options sub-screen from its row, and returns that row. */

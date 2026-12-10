@@ -106,6 +106,11 @@ public class Overlay {
         pageHeadings = new ObjectMap<>();
     /** The kept layouts of a menu row on a page: its name, and a setting's value at the right. */
     private final ObjectMap<String, Wrapped> rowNames = new ObjectMap<>(), rowValues = new ObjectMap<>();
+    /** Where the rows of the page being drawn stand, by item index ({@link #layoutRows}); more than any menu has. */
+    private static final int MAX_ROWS = 12;
+    private final float[] rowLefts = new float[MAX_ROWS], rowTops = new float[MAX_ROWS], rowBoxes = new float[MAX_ROWS],
+        rowSlots = new float[MAX_ROWS];
+    private final int[] rowLineCounts = new int[MAX_ROWS];
     /** The one layout of {@link #topRight}, laid out again only when its string or the font changes. */
     private final GlyphLayout topRightLayout = new GlyphLayout();
     private String topRightText;
@@ -392,8 +397,62 @@ public class Overlay {
             if (!item.visible.getAsBoolean() || row++ < from) continue;
             ValueLabel setting = item.label instanceof ValueLabel value ? value : null;
             height += BookPage.rowHeight(rowH, rowName(item, setting).runs.size + (setting != null ? 1 : 0));
+            if (setting != null && followed(menu, i)) height += BookPage.SETTING_GAP;
         }
         return height;
+    }
+
+    private static boolean followed(Menu menu, int index) {
+        for (int next = index + 1; next < menu.items.size(); next++) if (menu.items.get(next).visible.getAsBoolean()) return true;
+        return false;
+    }
+
+    /**
+     * Places every visible row: the first {@code firstRows} in the column at {@code firstX} from {@code firstTop}, the others at
+     * {@code columnX} from {@code top}. A row's box holds its words; its slot adds the blank under a setting that has a row below it
+     * in the same column, and is what the mouse and a finger take.
+     */
+    void layoutRows(Menu menu, int firstRows, float firstX, float firstTop, float columnX, float top, float rowH) {
+        int row = 0;
+        float firstY = firstTop, restY = top;
+        for (int i = 0; i < menu.items.size(); i++) {
+            MenuItem item = menu.items.get(i);
+            if (!item.visible.getAsBoolean()) continue;
+            ValueLabel setting = item.label instanceof ValueLabel value ? value : null;
+            int lines = rowName(item, setting).runs.size + (setting != null ? 1 : 0);
+            boolean first = row++ < firstRows;
+            rowLineCounts[i] = lines;
+            rowBoxes[i] = BookPage.rowHeight(rowH, lines);
+            rowSlots[i] = rowBoxes[i] + (setting != null && row != firstRows && followed(menu, i) ? BookPage.SETTING_GAP : 0f);
+            rowLefts[i] = first ? firstX : columnX;
+            rowTops[i] = first ? firstY : restY;
+            if (first) firstY += rowSlots[i];
+            else restY += rowSlots[i];
+        }
+    }
+
+    float rowTop(int item) { return rowTops[item]; }
+    float rowBox(int item) { return rowBoxes[item]; }
+    int rowLines(int item) { return rowLineCounts[item]; }
+
+    /**
+     * The item Left or Right leads to from the chosen row on a page written on both leaves: the row of the other leaf nearest in
+     * height; the chosen one itself at the outer side and on a page of one leaf. No wrap.
+     */
+    public int acrossLeaf(Menu menu, int firstRows, float firstX, float firstTop, float columnX, float top, float rowH, boolean toRight) {
+        menu.ensureVisibleSelection();
+        layoutRows(menu, firstRows, firstX, firstTop, columnX, top, rowH);
+        int from = menu.selected, best = from;
+        float centre = rowTops[from] + rowBoxes[from] / 2f, nearest = Float.MAX_VALUE;
+        for (int i = 0; i < menu.items.size(); i++) {
+            if (!menu.items.get(i).visible.getAsBoolean() || (toRight ? rowLefts[i] <= rowLefts[from] : rowLefts[i] >= rowLefts[from])) continue;
+            float away = Math.abs(rowTops[i] + rowBoxes[i] / 2f - centre);
+            if (away < nearest) {
+                nearest = away;
+                best = i;
+            }
+        }
+        return best;
     }
 
     GlyphLayout rowName(MenuItem item, ValueLabel setting) {
@@ -423,23 +482,18 @@ public class Overlay {
         menu.ensureVisibleSelection();
         boolean mouseMoved = pointerMoved(mouseLogical);
         boolean pressed = false;
-        int row = 0;
-        float firstY = firstTop, restY = top;
+        layoutRows(menu, firstRows, firstX, firstTop, columnX, top, rowH);
         for (int i = 0; i < menu.items.size(); i++) {
             MenuItem item = menu.items.get(i);
             if (!item.visible.getAsBoolean()) continue;
             ValueLabel setting = item.label instanceof ValueLabel value ? value : null;
             GlyphLayout words = rowName(item, setting);
-            int lines = words.runs.size + (setting != null ? 1 : 0);
-            float height = BookPage.rowHeight(rowH, lines);
-            boolean first = row++ < firstRows;
-            float x = first ? firstX : columnX, y = first ? firstY : restY;
-            if (first) firstY += height;
-            else restY += height;
+            int lines = rowLineCounts[i];
+            float height = rowBoxes[i], x = rowLefts[i], y = rowTops[i];
             float leafLeft = BookPage.leafLeft(x), textX = x + BookPage.ROW_INDENT;
             boolean hovered = mouseLogical != null
                 && mouseLogical.x >= leafLeft && mouseLogical.x < leafLeft + IntroBook.LEAF_WIDTH
-                && mouseLogical.y >= y && mouseLogical.y < y + height;
+                && mouseLogical.y >= y && mouseLogical.y < y + rowSlots[i];
             if (hovered && mouseMoved && menu.selected != i) {
                 menu.selected = i;
                 onHover.run();

@@ -36,6 +36,11 @@ public final class BookPage {
      * leaf under the heading, the others on the right one, both from this top.
      */
     public static final float SPREAD_ROWS_TOP = 92f;
+    /**
+     * The blank under a setting that has a row below it in its column (the author, 2026-12-10: a value must clearly belong to the
+     * name over it). With it the next row stands 34 px or more under the value, and the value 10 px under its name.
+     */
+    public static final float SETTING_GAP = 18f;
     public static final int SPREAD_LEFT_ROWS = 2;
     /** A list of rows is centred in this band. */
     private static final float ROWS_TOP = 40f, ROWS_HEIGHT = 260f;

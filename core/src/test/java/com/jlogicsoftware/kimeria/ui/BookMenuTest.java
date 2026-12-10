@@ -1,5 +1,7 @@
 package com.jlogicsoftware.kimeria.ui;
 
+import com.jlogicsoftware.kimeria.localization.Language;
+import com.jlogicsoftware.kimeria.localization.Msg;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
@@ -86,7 +88,7 @@ class BookMenuTest {
         frame(new Vector2(edge, TOP + ROW_H + 1), false, false, false);
         assertEquals(2, menu.selected);
         assertEquals(1, hovers);
-        float back = TOP + ROW_H + BookPage.rowHeight(ROW_H, 2); // a setting's row is two lines tall
+        float back = TOP + ROW_H + BookPage.rowHeight(ROW_H, 2) + BookPage.SETTING_GAP; // a setting: two lines and the blank under it
         frame(new Vector2(IntroBook.SPINE_X, back + 1), true, false, false);
         assertEquals(List.of("row back"), runs);
         assertEquals(1, activations);
@@ -108,13 +110,56 @@ class BookMenuTest {
         overlay.pageRows(new NoopBatch(), menu, 2, BookPage.LEFT, TOP, BookPage.RIGHT, TOP, ROW_H, new Vector2(BookPage.RIGHT, TOP + 1), true, false, false,
             () -> hovers++, () -> activations++);
         assertEquals(List.of("row back"), runs, "the third row stands at the top of the right leaf");
-        assertEquals(ROW_H + BookPage.rowHeight(ROW_H, 2) + ROW_H, overlay.pageRowsHeight(menu, 0, ROW_H), "the hidden item takes no height");
+        assertEquals(ROW_H + BookPage.rowHeight(ROW_H, 2) + BookPage.SETTING_GAP + ROW_H, overlay.pageRowsHeight(menu, 0, ROW_H), "the hidden item takes no height");
     }
 
     /** Names are written from the left, as on the sketches; seen in a frame once as centred words (2026-12-10). */
     @Test void aRowsNameStartsAtTheLeftOfItsColumn() {
         assertEquals(0f, overlay.rowName(menu.items.get(0), null).runs.first().x);
         assertEquals(0f, overlay.rowName(menu.items.get(2), (ValueLabel) menu.items.get(2).label).runs.first().x);
+    }
+
+    private static MenuItem setting(Msg name, Msg value, Language language) {
+        return new MenuItem(new ValueLabel(() -> name.t(language), () -> value.t(language)), () -> {});
+    }
+
+    private static Menu page(Language language, MenuItem... settings) {
+        List<MenuItem> items = new ArrayList<>(List.of(settings));
+        items.add(new MenuItem(() -> Msg.BACK.t(language), () -> {}));
+        return new Menu(null, null, items, () -> {});
+    }
+
+    /** The author, 2026-12-10: a value belongs to the name over it, so the next row stands clearly farther off than that. */
+    @Test void aSettingStandsFarFartherFromTheNextRowThanItsValueFromItsName() {
+        float cap = FontSizes.CAP_HEIGHT * FontSizes.LARGE / (float) FontSizes.TEXT, inner = FontSizes.LARGE_LINE - cap;
+        for (Language language : Language.values()) {
+            Menu options = new Menu(null, null, List.of(setting(Msg.LANGUAGE_LABEL, Msg.ON, language),
+                new MenuItem(() -> Msg.VIDEO.t(language), () -> {}), new MenuItem(() -> Msg.AUDIO.t(language), () -> {}),
+                new MenuItem(() -> Msg.CONTROLS.t(language), () -> {}), new MenuItem(() -> Msg.ASSIST.t(language), () -> {}),
+                new MenuItem(() -> Msg.BACK.t(language), () -> {})), () -> {});
+            Menu audio = page(language, setting(Msg.SOUND_LABEL, Msg.OFF, language), setting(Msg.MUSIC_LABEL, Msg.OFF, language));
+            Menu video = page(language, setting(Msg.DISPLAY_LABEL, Msg.FULLSCREEN, language), setting(Msg.VIDEO_COLOURS, Msg.OFF, language),
+                setting(Msg.VIDEO_CRT, Msg.OFF, language), setting(Msg.VIDEO_TEXT_FILTER, Msg.OFF, language));
+            Menu assist = page(language, setting(Msg.LONGER_TRAP_WARNINGS, Msg.OFF, language), setting(Msg.SCREEN_SHAKE, Msg.OFF, language),
+                setting(Msg.INSTANT_TEXT, Msg.OFF, language));
+            for (Menu shown : new Menu[]{options, audio, video, assist}) {
+                boolean spread = shown == video || shown == assist;
+                float rowH = shown == options ? BookPage.ROW_TIGHT_H : ROW_H;
+                float top = spread ? BookPage.SPREAD_ROWS_TOP : BookPage.centredTop(overlay.pageRowsHeight(shown, 0, rowH));
+                int firstRows = spread ? BookPage.SPREAD_LEFT_ROWS : 0;
+                overlay.layoutRows(shown, firstRows, BookPage.LEFT, top, BookPage.RIGHT, top, rowH);
+                for (int i = 0; i < shown.items.size(); i++) {
+                    float bottom = overlay.rowTop(i) + overlay.rowBox(i);
+                    assertTrue(overlay.rowTop(i) >= BookPage.TOP && bottom <= BookPage.BOTTOM, language + " row " + i + " ends at " + bottom);
+                    boolean nextBelow = i + 1 < shown.items.size() && i + 1 != firstRows;
+                    if (!nextBelow || !(shown.items.get(i).label instanceof ValueLabel)) continue;
+                    float valueEnd = BookPage.rowTextTop(overlay.rowTop(i), overlay.rowBox(i), overlay.rowLines(i))
+                        + (overlay.rowLines(i) - 1) * FontSizes.LARGE_LINE + cap;
+                    float outer = BookPage.rowTextTop(overlay.rowTop(i + 1), overlay.rowBox(i + 1), overlay.rowLines(i + 1)) - valueEnd;
+                    assertTrue(outer >= 3 * inner, language + " row " + i + ": " + outer + " px to the next, " + inner + " inside");
+                }
+            }
+        }
     }
 
     @Test void aRestingPointerNeverUndoesTheKeyboard() {

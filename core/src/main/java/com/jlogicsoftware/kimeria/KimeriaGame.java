@@ -1700,10 +1700,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (roomLabelShown) overlay.topCenter(roomText, LOGICAL_W / 2f, Hud.ROOM_LABEL_TOP);
         Vector2 mouse = mouseLogical();
         boolean clicked = Gdx.input.justTouched();
-        // Only up/down (and Tab/Shift+Tab) move through these vertical button
-        // lists -- left/right are left free for a possible horizontal
-        // control (e.g. the Options language toggle) rather than doubling
-        // as up/down, which reads backwards in a vertical list.
+        // Up/down (and Tab/Shift+Tab) move along the rows; left/right cross to the other leaf
+        // on the pages written on both, and never change a value (D217).
         boolean webStart = uiState == UiState.WEB_START;
         boolean navUp = Gdx.input.isKeyJustPressed(Input.Keys.UP)
             || (Gdx.input.isKeyJustPressed(Input.Keys.TAB) && Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT))
@@ -1711,6 +1709,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         boolean navDown = Gdx.input.isKeyJustPressed(Input.Keys.DOWN)
             || (Gdx.input.isKeyJustPressed(Input.Keys.TAB) && !Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT))
             || gamepad.menuDown();
+        boolean navLeft = Gdx.input.isKeyJustPressed(Input.Keys.LEFT) || gamepad.menuLeft();
+        boolean navRight = Gdx.input.isKeyJustPressed(Input.Keys.RIGHT) || gamepad.menuRight();
         boolean confirm = Gdx.input.isKeyJustPressed(Input.Keys.ENTER) || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)
             || gamepad.confirm();
         boolean back = escapePressed() || gamepad.back()
@@ -1728,7 +1728,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             back = false;
         }
         if (held) {
-            confirm = back = clicked = navUp = navDown = false;
+            confirm = back = clicked = navUp = navDown = navLeft = navRight = false;
             overlay.restPointer(mouse); // a cursor moved meanwhile counts as resting: it takes the selection only when it moves again
         }
 
@@ -1776,7 +1776,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             overlay.title(menu.titleText(), cx, y);
             overlay.buttons(batch, menu, cx, y + PAUSE_BUTTONS_DROP, mouse, clicked, confirm, back, onHover, onActivate);
         } else {
-            drawBookMenu(batch, menu, mouse, clicked, confirm, back, onHover, onActivate);
+            drawBookMenu(batch, menu, mouse, clicked, confirm, back, navLeft, navRight, onHover, onActivate);
         }
 
         if (menuHintShown(touchControls.isAvailable(), gamepad.isConnected())) {
@@ -1792,7 +1792,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * one of {@link #uiState}, which a row's action may change: nothing here reads the state after the rows.
      */
     private void drawBookMenu(Batch batch, Menu menu, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
-                              Runnable onHover, Runnable onActivate) {
+                              boolean navLeft, boolean navRight, Runnable onHover, Runnable onActivate) {
         if (!bookInScene) bookPage.draw(batch);
         float rowH = BookPage.ROW_H, top;
         int firstRows = 0; // rows that stand apart from the others, in the column at firstX from firstTop
@@ -1839,6 +1839,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             default -> {
                 drawHeading(menu);
                 top = centredRowsTop(menu, rowH);
+            }
+        }
+        if (navLeft || navRight) {
+            int across = overlay.acrossLeaf(menu, firstRows, firstX, firstTop, columnX, top, rowH, navRight);
+            if (across != menu.selected) {
+                menu.selected = across;
+                playHoverSound();
             }
         }
         overlay.pageRows(batch, menu, firstRows, firstX, firstTop, columnX, top, rowH, mouse, clicked, confirm, back, onHover, onActivate);

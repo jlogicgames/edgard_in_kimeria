@@ -145,8 +145,9 @@ class LocalizationLayoutTest {
                         assertTrue(new GlyphLayout(title, word).width <= BookPage.ROW_TEXT_W, prefix + name + " breaks the word " + word);
                 }
                 // Every page's rows stay on the leaf: Options and Audio on one, Video and Accessibility across the spread.
-                float options = setting(title, language, Msg.LANGUAGE_LABEL, BookPage.ROW_TIGHT_H) + 5 * BookPage.ROW_TIGHT_H;
-                float audio = setting(title, language, Msg.SOUND_LABEL, BookPage.ROW_H) + setting(title, language, Msg.MUSIC_LABEL, BookPage.ROW_H) + BookPage.ROW_H;
+                float options = setting(title, language, Msg.LANGUAGE_LABEL, BookPage.ROW_TIGHT_H) + BookPage.SETTING_GAP + 5 * BookPage.ROW_TIGHT_H;
+                float audio = setting(title, language, Msg.SOUND_LABEL, BookPage.ROW_H) + setting(title, language, Msg.MUSIC_LABEL, BookPage.ROW_H)
+                    + 2 * BookPage.SETTING_GAP + BookPage.ROW_H;
                 for (float height : new float[]{options, audio, 5 * BookPage.ROW_H})
                     assertTrue(BookPage.centredTop(height) >= BookPage.TOP && BookPage.centredTop(height) + height <= BookPage.BOTTOM, prefix + "rows " + height);
                 Msg[][] spread = {{Msg.DISPLAY_LABEL, Msg.VIDEO_COLOURS, Msg.VIDEO_CRT, Msg.VIDEO_TEXT_FILTER}, {Msg.VIDEO_COLOURS, Msg.VIDEO_CRT, Msg.VIDEO_TEXT_FILTER},
@@ -154,8 +155,9 @@ class LocalizationLayoutTest {
                 for (Msg[] page : spread) {
                     float left = BookPage.SPREAD_ROWS_TOP, right = BookPage.SPREAD_ROWS_TOP + BookPage.ROW_H; // Back
                     for (int row = 0; row < page.length; row++) {
-                        if (row < BookPage.SPREAD_LEFT_ROWS) left += setting(title, language, page[row], BookPage.ROW_H);
-                        else right += setting(title, language, page[row], BookPage.ROW_H);
+                        if (row < BookPage.SPREAD_LEFT_ROWS)
+                            left += setting(title, language, page[row], BookPage.ROW_H) + (row + 1 < BookPage.SPREAD_LEFT_ROWS ? BookPage.SETTING_GAP : 0f);
+                        else right += setting(title, language, page[row], BookPage.ROW_H) + BookPage.SETTING_GAP; // Back follows
                     }
                     assertTrue(left <= BookPage.BOTTOM && right <= BookPage.BOTTOM, prefix + page[0] + " page ends at " + left + " / " + right);
                 }
