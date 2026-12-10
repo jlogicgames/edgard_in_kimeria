@@ -474,6 +474,7 @@ class CampaignFlowTest {
             @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
         });
         set("bookPage", page);
+        set("settings", new Settings(prefs)); // opening Video reads the saved modes
         for (boolean instant : new boolean[]{false, true}) {
             set("instantText", instant);
             String[][] opens = {{"mainMenu", "ABOUT", "ABOUT"}, {"mainMenu", "OPTIONS", "OPTIONS"},

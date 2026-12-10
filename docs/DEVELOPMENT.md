@@ -854,6 +854,11 @@ license notice. To recheck an existing build directly, run
 `python3 tools/check_web_release_artifact.py`; it always validates the repository's
 fixed Pages upload directory.
 
+`python3 tools/check_web_pad.py`, run by hand after `buildWeb`, loads that build in headless Chrome with a fake gamepad
+already connected. gdx-controllers-web (1.6.2, the same code in 1.7.1) crashes when a pad is visible while it starts, so
+`web/.../WebPads.java` starts it with no pad in sight; run the check when that class, `WebLauncher` or the gdx-teavm
+version changes. It needs Chrome, so it is not part of `buildWeb`.
+
 The clean BALANCED baseline was built from current `main` before these changes; the
 clean AGGRESSIVE artifact uses the same main base after the release and debug-mode
 changes. Sizes below sum individual files; gzip uses level 9 per file with

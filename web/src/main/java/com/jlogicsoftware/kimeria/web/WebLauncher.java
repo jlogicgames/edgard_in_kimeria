@@ -27,7 +27,12 @@ public class WebLauncher {
         keepAudioAwake();
         boolean touch = hasTouchScreen();
         PageFullscreen screen = new PageFullscreen();
-        KimeriaGame game = new KimeriaGame(touch, debugMode, screen, prefersReducedMotion());
+        KimeriaGame game = new KimeriaGame(touch, debugMode, screen, prefersReducedMotion()) {
+            @Override public void create() {
+                WebPads.start();
+                super.create();
+            }
+        };
         // The loading screen is ours (the closed book and a bar), not libGDX's stock logo.
         new WebApplication(game, new KimeriaPreloader(touch, screen), config);
         // D164: a page that stays visible but loses focus pauses too; the backend only reports a hidden page.

@@ -438,6 +438,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         List<MenuItem> optionItems = new ArrayList<>();
         optionItems.add(new MenuItem(new ValueLabel(() -> Msg.LANGUAGE_LABEL.t(language), () -> language.nativeName()), this::toggleLanguage));
         optionItems.add(new MenuItem(() -> Msg.VIDEO.t(language), () -> {
+            loadVideoModes(); // the screen opens on the saved choice: what a debug key left behind is dropped
             videoMenu.selected = 0;
             openPage(UiState.VIDEO);
         }));
@@ -610,20 +611,20 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         VideoFilter.set(settings.get(Settings.VIDEO_PALETTE), settings.get(Settings.VIDEO_CRT), settings.get(Settings.VIDEO_TEXT));
     }
 
-    /** The Options rows step from what is on the screen and save that one choice; the debug keys step the same way and save nothing. */
+    /** The Video rows step the saved choice, save it and show it; the debug keys step what is on the screen and save nothing. */
     private void toggleVideoPalette() {
-        stepVideoPalette();
-        settings.set(Settings.VIDEO_PALETTE, VideoFilter.palette());
+        settings.set(Settings.VIDEO_PALETTE, settings.get(Settings.VIDEO_PALETTE).next());
+        loadVideoModes();
     }
 
     private void toggleVideoCrt() {
-        stepVideoCrt();
-        settings.set(Settings.VIDEO_CRT, VideoFilter.crt());
+        settings.set(Settings.VIDEO_CRT, !settings.get(Settings.VIDEO_CRT));
+        loadVideoModes();
     }
 
     private void toggleVideoText() {
-        stepVideoText();
-        settings.set(Settings.VIDEO_TEXT, VideoFilter.text());
+        settings.set(Settings.VIDEO_TEXT, settings.get(Settings.VIDEO_TEXT).next());
+        loadVideoModes();
     }
 
     private static void stepVideoPalette() { VideoFilter.set(VideoFilter.palette().next(), VideoFilter.crt(), VideoFilter.text()); }
@@ -1632,17 +1633,22 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         menuMusic.setVolume(musicVolume);
     }
 
+    private void handleVideoHotkeys() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F8)) stepVideoPalette();
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) stepVideoCrt();
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) stepVideoText();
+    }
+
     /**
      * F1 debug gizmos, F2 invulnerability, F3 shockwave+ripple, F4 next level, F5 checkpoint, F6 next room (F7 is the desktop dev host's
-     * restart). F8 palette, F9 CRT, F10 text treatment of the video modes (#905), on any screen and never saved.
+     * restart). F8 palette, F9 CRT, F10 text treatment of the video modes (#905), never saved, on any screen but Video, whose rows
+     * show the saved choice.
      */
     private void handleDevHotkeys() {
         if (!debugMode) return;
         if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) debugDraw = !debugDraw;
         if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) invulnerable = !invulnerable;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F8)) stepVideoPalette();
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) stepVideoCrt();
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) stepVideoText();
+        if (uiState != UiState.VIDEO) handleVideoHotkeys();
         if (uiState != UiState.PLAYING || level == null) return;
         if (Gdx.input.isKeyJustPressed(Input.Keys.F3)) {
             float cx = player.centerX(), cy = player.centerY();
