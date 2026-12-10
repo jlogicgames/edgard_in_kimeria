@@ -257,6 +257,7 @@ public class Overlay {
      * A leaf turns as in a book (the author, 2026-12-10, D217), drawn over the open book: its front carries the right half of the
      * {@code earlier} spread and its back the left half of the {@code later} one, squeezed with the leaf; a page it has not reached
      * keeps the old words, and new ones show only where it has passed. A turn back is the same with {@code flight} running from 1 to 0.
+     * A null {@code book} writes the words only: the leaf itself is already in the picture under them.
      */
     public void turnPages(Batch batch, IntroBook book, float flight, int earlier, int later, SpreadArt art) {
         float width = IntroBook.leafWidth(flight);
@@ -264,7 +265,7 @@ public class Overlay {
         float leafLeft = lifting ? IntroBook.SPINE_X : IntroBook.SPINE_X - width, leafRight = leafLeft + width;
         drawPart(batch, art, earlier, 0f, leafLeft, 1f, 1f);
         drawPart(batch, art, later, leafRight, IntroBook.SCREEN_WIDTH, 1f, 1f);
-        book.drawLeafInFlight(batch, flight);
+        if (book != null) book.drawLeafInFlight(batch, flight);
         drawPart(batch, art, lifting ? earlier : later, leafLeft, leafRight, width / IntroBook.LEAF_WIDTH, IntroBook.shade(flight));
     }
 

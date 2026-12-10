@@ -159,6 +159,26 @@ class VideoRenderTest {
         assertPasses("level");
     }
 
+    /** Sprites one frame puts into the scene buffer. */
+    private int sceneSprites() {
+        int before = gl.bufferSprites();
+        game.render();
+        return gl.bufferSprites() - before;
+    }
+
+    /** The leaf in flight is part of the book's picture: drawn over the scene pass it would show without the video mode. */
+    @Test void aTurningLeafTakesTheModesWithTheBookUnderIt() throws Exception {
+        VideoFilter.set(VideoPalette.CGA_1, true, VideoText.OFF);
+        assertEquals(1, sceneSprites(), "the open book");
+        Class<?> state = KimeriaGame.class.getDeclaredField("uiState").getType();
+        Method open = KimeriaGame.class.getDeclaredMethod("openPage", state);
+        open.setAccessible(true);
+        for (Object page : state.getEnumConstants()) if (page.toString().equals("OPTIONS")) open.invoke(game, page);
+        assertEquals(2, sceneSprites(), "the open book and the leaf in flight");
+        for (int i = 0; i < 60; i++) game.render();
+        assertEquals(1, sceneSprites(), "the book lies still again");
+    }
+
     /** The mode settings the program of {@code pass} holds after a frame. */
     private void assertModes(String pass, boolean cga, boolean crt) {
         assertEquals(cga ? 1f : 0f, gl.uniform(pass, "uCga"), pass + " uCga");
