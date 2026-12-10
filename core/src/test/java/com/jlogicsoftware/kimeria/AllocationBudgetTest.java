@@ -3382,7 +3382,7 @@ class AllocationBudgetTest {
         for (int i = 0; i < leaves.length; i++) leaves[i] = english.get("INTRO_LEAF_" + (i % 4 + 1));
         for (boolean instant : new boolean[]{false, true}) {
             Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
-            IntroScreen intro = IntroScreen.openBook(leaves, overlay, harness.assets(), 640, instant);
+            IntroScreen intro = IntroScreen.openBook(leaves, 0, overlay, harness.assets(), 640, instant);
             assertEquals(leaves.length, intro.pages().pageCount(), "one page per leaf");
             measurePagedStory("intro book", overlay, intro, instant);
         }

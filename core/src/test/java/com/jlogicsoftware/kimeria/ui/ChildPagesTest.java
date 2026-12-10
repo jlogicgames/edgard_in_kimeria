@@ -6,11 +6,17 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.badlogic.gdx.graphics.Color;
+import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.localization.Catalog;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,6 +30,7 @@ class ChildPagesTest {
     private static final int NAME_LINES = 3;
     /** The least blank between a page's words and a drawing under them, and between a drawing and the leaf's lower edge. */
     private static final float WORDS_GAP = 8f, LEAF_FOOT_GAP = 6f;
+    private static final float NUMBER_CLEARANCE = 4f;
 
     private static BitmapFont story, body;
 
@@ -67,6 +74,33 @@ class ChildPagesTest {
         assertEquals(ChildMarks.Drawing.WITCH, ChildMarks.margin(ChildMarks.WITCH_PAGE).drawing);
         assertEquals(ChildMarks.Drawing.SUN, ChildMarks.margin(ChildMarks.SUN_PAGE).drawing);
         assertEquals(ChildMarks.Drawing.KNIGHT_SMALL, ChildMarks.margin(ChildMarks.KNIGHT_PAGE).drawing);
+    }
+
+    /** #920: no pixel of a margin drawing comes within 4 px of its page's number. */
+    @Test void aMarginDrawingKeepsClearOfThePageNumber() throws IOException {
+        Overlay overlay = new Overlay(new Assets() {
+            @Override public BitmapFont font(int size) { return new MetricsFont(size); }
+        }, 640, 360, null);
+        for (int page : new int[]{ChildMarks.WITCH_PAGE, ChildMarks.SUN_PAGE, ChildMarks.KNIGHT_PAGE}) {
+            ChildMarks.Mark mark = ChildMarks.margin(page);
+            float[] number = TaleReaderTest.bounds(overlay.pageNumberBlock(TaleSpreads.leafOfPage(page), false));
+            BufferedImage drawing;
+            try (InputStream in = ChildPagesTest.class.getResourceAsStream("/" + mark.drawing.art)) {
+                drawing = ImageIO.read(in);
+            }
+            int scale = (int) (mark.width / drawing.getWidth());
+            float nearest = Float.MAX_VALUE;
+            for (int y = 0; y < drawing.getHeight(); y++)
+                for (int x = 0; x < drawing.getWidth(); x++) {
+                    if (drawing.getRGB(x, y) >>> 24 == 0) continue;
+                    float left = mark.x + x * scale, top = mark.top + y * scale;
+                    float across = Math.max(number[0] - (left + scale), left - number[2]);
+                    float down = Math.max(number[1] - (top + scale), top - number[3]);
+                    nearest = Math.min(nearest, Math.max(across, down));
+                }
+            System.out.printf("PAGE NUMBER and the drawing of lore page %d: %.0f px clear%n", page, nearest);
+            assertTrue(nearest >= NUMBER_CLEARANCE, "page " + page + ": " + nearest + " px");
+        }
     }
 
     @Test void aDrawingAppearsOnlyWithItsFoundPage() {

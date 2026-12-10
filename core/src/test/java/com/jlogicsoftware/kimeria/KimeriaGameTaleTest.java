@@ -8,6 +8,9 @@ import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
@@ -763,6 +766,27 @@ class KimeriaGameTaleTest {
         assertFalse(tale().leafHeld(CHAPTER_SPREAD, 0), "both leaves of the forest chapter are torn out before the run has told it");
         assertFalse(tale().leafHeld(CHAPTER_SPREAD, 1));
         assertNull(tale().pages(CHAPTER_SPREAD, 0), "with no text");
+    }
+
+    /** The page numbers of the story on screen, as written (#920). */
+    private String storyNumbers() throws Exception {
+        Field field = IntroScreen.class.getDeclaredField("numbers");
+        field.setAccessible(true);
+        StringBuilder text = new StringBuilder();
+        for (BitmapFontCache block : (BitmapFontCache[]) field.get(get("intro"))) {
+            for (GlyphLayout layout : block.getLayouts())
+                for (GlyphLayout.GlyphRun run : layout.runs)
+                    for (BitmapFont.Glyph glyph : run.glyphs) text.append((char) glyph.id);
+            text.append(' ');
+        }
+        return text.toString().trim();
+    }
+
+    @Test void theOpeningAndTheSeamNumberTheirLeavesAsTheBookDoes() throws Exception {
+        reachTheForestSeam();
+        assertEquals("11/12 12/12", storyNumbers());
+        call("newGame");
+        assertEquals("1/12 2/12 3/12 4/12", storyNumbers());
     }
 
     @Test void theSeamTellsTheChapterIntoTheBookWithoutTellingTheOpeningAndTheSaveCarriesIt() throws Exception {

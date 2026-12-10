@@ -18,6 +18,9 @@ import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.HealerDialogueView;
 import com.jlogicsoftware.kimeria.ui.HintLayout;
+import com.jlogicsoftware.kimeria.ui.IntroBook;
+import com.jlogicsoftware.kimeria.ui.IntroPages;
+import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
 import com.jlogicsoftware.kimeria.ui.Hud;
 import com.jlogicsoftware.kimeria.ui.Menu;
@@ -54,6 +57,30 @@ class LocalizationLayoutTest {
 
     private static int lines(BitmapFont font, String text, float width) {
         return new GlyphLayout(font, text, Color.WHITE, width, Align.center, true).runs.size;
+    }
+
+    /** #920, D215: every numbered leaf of the book ends above its page number, in every language, with the real story font. */
+    @Test void theTextOfANumberedLeafEndsAboveItsPageNumberInEveryLanguage() {
+        var previous = Gdx.files;
+        Gdx.files = new HeadlessFiles();
+        GdxNativesLoader.load();
+        try {
+            Overlay overlay = new Overlay(new Assets() {
+                @Override public BitmapFont font(int size) { return new MetricsFont(size); }
+            }, 640, 360, null);
+            assertTrue(IntroPages.NUMBERED_BOTTOM < IntroBook.NUMBER_TOP);
+            float lowest = 0f;
+            for (Language language : Language.values())
+                for (int leaf = 0; leaf < TaleSpreads.bookLeafCount(); leaf++) {
+                    IntroPages pages = IntroPages.ofLeaves(new String[]{TaleSpreads.bookLeaf(leaf).t(language)},
+                        p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
+                    lowest = Math.max(lowest, pages.bottom(0));
+                    assertTrue(pages.bottom(0) <= IntroPages.NUMBERED_BOTTOM,
+                        language.code() + " page " + (leaf + 1) + " ends at " + pages.bottom(0));
+                }
+            System.out.printf("NUMBERED LEAVES: the lowest text ends at %.1f, limit %.1f, number at %.1f%n", lowest, IntroPages.NUMBERED_BOTTOM,
+                IntroBook.NUMBER_TOP);
+        } finally { Gdx.files = previous; }
     }
 
     /** D118: the skip hint's rect (Y down, as on screen) with the real font, in every language and both modes. */

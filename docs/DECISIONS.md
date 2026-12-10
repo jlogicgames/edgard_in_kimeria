@@ -7456,10 +7456,12 @@ points above are met where the text does not say, and what was added:
 
 ## D215. Every leaf of the book carries its page number ([#920](https://github.com/jlogicgames/edgard_in_kimeria/issues/920), 2026-12-09, amends D200)
 
-- **Status:** decided by the author, 2026-12-09; not built yet ([#920](https://github.com/jlogicgames/edgard_in_kimeria/issues/920)). The card is [ART_DIRECTION.md, "Page numbers (#920)"](ART_DIRECTION.md#page-numbers-920). Rejected: the plain number `n`, a paper scrap under a torn leaf's number, and numbering 2 to 13.
+- **Status:** decided by the author, 2026-12-09; built and seen in the web build 2026-12-10 (the opening, the reader, the forest chapter, an emulated 390 px portrait; no numbers on menus or healer scenes); closed by the author the same day without a separate desktop or real-touch check ([#920](https://github.com/jlogicgames/edgard_in_kimeria/issues/920)). The card is [ART_DIRECTION.md, "Page numbers (#920)"](ART_DIRECTION.md#page-numbers-920). Rejected: the plain number `n`, a paper scrap under a torn leaf's number, and numbering 2 to 13.
 - **Decision:** every leaf of the book, held or torn, shows its page number in the bottom outer corner, as `n / 12`: 1 to 12 in the book order, the count from the first spread. A torn leaf carries its number on the dark board and no other text.
 - **Why:** a torn-out page is still in the library's inventory, so the player must know the page count and which pages are missing. The plain number shows the count only on the last spread.
 - **Amends:** D200, where a torn leaf carries no text: it now carries its page number. Its look, its place among the spreads and its unlocking are unchanged.
+- **Built:** `Overlay.pageNumberBlock` (geometry in `ui.IntroBook`), drawn by `ui.TaleReader` and by `ui.IntroScreen` for the opening and the chapter; menus, healer scenes, the fifth death and the ending have none. A numbered leaf's text ends by y 290 (`IntroPages.NUMBERED_BOTTOM`). The child's drawings of [D217](#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142) met two numbers, so the witch moved 4 px and the sun 11 px in from the corner; the number did not move. The author accepted the moved drawings, 2026-12-10.
+- **Tests:** `TaleReaderTest`, `KimeriaGameTaleTest`, `LocalizationLayoutTest`, `BookContrastTest`, `ChildPagesTest`, `AllocationBudgetTest` (ceilings unchanged). `TaleReaderTest` counted no queued text for a torn spread; it now counts exactly the two numbers. No tolerance raised.
 
 ## D216. Sound and Music have their own Audio screen (2026-12-09, amends D141 and D214)
 

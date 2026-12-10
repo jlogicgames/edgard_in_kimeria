@@ -3,7 +3,10 @@ package com.jlogicsoftware.kimeria.ui;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.jlogicsoftware.kimeria.Assets;
@@ -25,7 +28,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The tale so far (#775, D191, D200): the registry of spreads, the reader built from a mask of the ones told, its navigation and fade,
- * and every spread fitting its book page in all five languages.
+ * and every spread fitting its book page in all five languages. Every leaf carries its page number (#920, D215), in the reader, in the
+ * opening and in a chapter's spread.
  */
 class TaleReaderTest {
     private Files previousFiles;
@@ -218,14 +222,14 @@ class TaleReaderTest {
         batch.record(16);
         overlay.beginFrame();
         book.render(batch, overlay);
-        assertTrue(overlay.queuedBlocks() > 0, "the told chapter queues its text");
+        assertEquals(4, overlay.queuedBlocks(), "the told chapter queues its two texts and its two numbers");
         for (int i = 0; i < batch.drawnCount(); i++) assertNotEquals(IntroBook.LEAF_WIDTH, (int) batch.drawnWidth(i), "no torn leaf on a told chapter");
         TaleReader torn = TaleReader.open(TaleSpreads.OPENING_MASK, TaleSpreads.ALL_PAGES, CHAPTER_SPREAD, Language.ENGLISH, overlay, stubAssets(), true);
         NoopBatch tornBatch = new NoopBatch();
         tornBatch.record(16);
         overlay.beginFrame();
         torn.render(tornBatch, overlay);
-        assertEquals(0, overlay.queuedBlocks(), "an untold chapter has no text");
+        assertOnlyTheNumbersAreQueued(overlay, torn, "an untold chapter has no text");
         int leaves = 0;
         for (int i = 0; i < tornBatch.drawnCount(); i++) if (tornBatch.drawnWidth(i) == IntroBook.LEAF_WIDTH) leaves++;
         assertEquals(2, leaves, "both its leaves are torn");
@@ -284,7 +288,7 @@ class TaleReaderTest {
         assertEquals(2, book.spread());
         overlay.beginFrame();
         book.render(batch, overlay);
-        assertEquals(0, overlay.queuedBlocks(), "no text on a torn leaf: nothing to translate");
+        assertOnlyTheNumbersAreQueued(overlay, book, "no words on a torn leaf: nothing to translate");
         int torn = 0;
         for (int i = 0; i < batch.drawnCount(); i++) if (batch.drawnWidth(i) == IntroBook.LEAF_WIDTH) { torn++; assertEquals(IntroBook.LEAF_TOP, batch.drawnY(i)); }
         assertEquals(2, torn, "the left and the right torn leaf: two draws of a leaf's width over the book");
@@ -301,7 +305,7 @@ class TaleReaderTest {
         plain.record(16);
         overlay.beginFrame();
         first.render(plain, overlay);
-        assertTrue(overlay.queuedBlocks() > 0, "a held leaf queues its text");
+        assertEquals(4, overlay.queuedBlocks(), "a held leaf queues its text beside its number");
         for (int i = 0; i < plain.drawnCount(); i++) assertNotEquals(IntroBook.LEAF_WIDTH, (int) plain.drawnWidth(i), "no torn leaf where both are held");
     }
 
@@ -316,7 +320,162 @@ class TaleReaderTest {
         for (int i = 0; i < batch.drawnCount(); i++)
             if (batch.drawnWidth(i) == IntroBook.LEAF_WIDTH) { tornDraws++; assertEquals(IntroBook.SPINE_X - IntroBook.LEAF_WIDTH, batch.drawnX(i), "the left leaf"); }
         assertEquals(1, tornDraws, "one torn draw");
-        assertTrue(overlay.queuedBlocks() > 0, "page 2's text is on the right leaf");
+        assertEquals(3, overlay.queuedBlocks(), "page 2's text is on the right leaf; the other two blocks are the numbers");
+    }
+
+    // ---- the page numbers (#920, D215) ----
+
+    /** The characters of a prebuilt block, in the order they were added. */
+    private static String written(BitmapFontCache block) {
+        StringBuilder text = new StringBuilder();
+        for (GlyphLayout layout : block.getLayouts())
+            for (GlyphLayout.GlyphRun run : layout.runs)
+                for (BitmapFont.Glyph glyph : run.glyphs) text.append((char) glyph.id);
+        return text.toString();
+    }
+
+    private static final int FLOATS_PER_VERTEX = 5, VERTICES_PER_GLYPH = 4, COLOUR = 2;
+
+    /** Left, top, right and bottom of the glyph quads of a block on the 640x360 screen, Y down; the text pass itself is Y up. */
+    static float[] bounds(BitmapFontCache block) {
+        float[] vertices = block.getVertices();
+        float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
+        for (int i = 0; i < written(block).length() * VERTICES_PER_GLYPH * FLOATS_PER_VERTEX; i += FLOATS_PER_VERTEX) {
+            float x = vertices[i], y = 360f - vertices[i + 1];
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+        }
+        return new float[]{left, top, right, bottom};
+    }
+
+    private static int rgb(BitmapFontCache block) {
+        Color color = new Color();
+        Color.abgr8888ToColor(color, block.getVertices()[COLOUR]);
+        return Color.rgb888(color);
+    }
+
+    private static void assertOnlyTheNumbersAreQueued(Overlay overlay, TaleReader book, String message) {
+        assertEquals(2, overlay.queuedBlocks(), message);
+        for (int side = 0; side < 2; side++) assertSame(book.pageNumber(book.spread(), side), overlay.queuedBlock(side), message);
+    }
+
+    private static final int HELD_INK = 0x2a1a10, TORN_INK = 0xa69168;
+    private static final String[] NUMBERS = {"1/12", "2/12", "3/12", "4/12", "5/12", "6/12", "7/12", "8/12", "9/12", "10/12", "11/12", "12/12"};
+
+    @Test void everyLeafCarriesItsNumberHeldOrTorn() {
+        assertEquals(NUMBERS.length, TaleSpreads.bookLeafCount());
+        for (int mask : new int[]{0, TaleSpreads.OPENING_MASK, held(1 << 4 | 1 << 1), TaleSpreads.ALL_MASK}) {
+            TaleReader book = reader(mask, true);
+            for (int spread = 0; spread < book.spreadCount(); spread++)
+                for (int side = 0; side < 2; side++) {
+                    int leaf = TaleSpreads.leafOf(spread, side);
+                    BitmapFontCache number = book.pageNumber(spread, side);
+                    String where = "mask " + mask + " leaf " + leaf;
+                    assertEquals(NUMBERS[leaf], written(number), where);
+                    assertEquals(book.leafHeld(spread, side) ? HELD_INK : TORN_INK, rgb(number), where + " ink");
+                }
+        }
+        assertEquals("5/12", NUMBERS[TaleSpreads.leafOfPage(1)], "lore page 1 is page 5 of the book");
+        assertEquals("11/12", NUMBERS[TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER)], "the chapter is pages 11 and 12");
+    }
+
+    @Test void aNumberStandsInTheBottomOuterCornerOfItsLeaf() {
+        TaleReader book = reader(0, true);
+        for (int spread = 0; spread < book.spreadCount(); spread++)
+            for (int side = 0; side < 2; side++) {
+                float[] box = bounds(book.pageNumber(spread, side));
+                String where = "spread " + spread + " leaf " + side + " at " + Arrays.toString(box);
+                assertEquals(IntroBook.NUMBER_TOP, box[1], where);
+                assertEquals(IntroBook.NUMBER_TOP + FontSizes.CAP_HEIGHT, box[3], where + ": digit rows 297 to 306");
+                if (side == 0) assertEquals(IntroBook.NUMBER_LEFT, box[0], where);
+                else assertEquals(IntroBook.NUMBER_RIGHT, box[2], where);
+            }
+        assertEquals(37f, bounds(book.pageNumber(5, 0))[2] - IntroBook.NUMBER_LEFT, "\"11 / 12\": 3 px each side of the slash");
+        assertEquals(38f, IntroBook.NUMBER_RIGHT - bounds(book.pageNumber(5, 1))[0], "\"12 / 12\"");
+    }
+
+    @Test void bothNumbersAreWholeAtOnceWhileTheWordsStillFadeIn() {
+        Overlay overlay = overlay();
+        TaleReader book = reader(TaleSpreads.ALL_MASK, false);
+        overlay.beginFrame();
+        book.render(new NoopBatch(), overlay);
+        assertEquals(0f, book.textAlpha());
+        assertOnlyTheNumbersAreQueued(overlay, book, "the spread has just appeared");
+        assertEquals(1f, alpha(overlay.queuedBlock(0)), 0.01f);
+    }
+
+    private static float alpha(BitmapFontCache block) {
+        Color color = new Color();
+        Color.abgr8888ToColor(color, block.getVertices()[COLOUR]);
+        return color.a;
+    }
+
+    /** The numbers queued by a story's frame, with their alpha, such as "1/12@1.0 2/12@1.0". */
+    private static String shown(IntroScreen story, Overlay overlay) {
+        overlay.beginFrame();
+        story.render(new NoopBatch(), overlay);
+        StringBuilder shown = new StringBuilder();
+        for (int i = 0; i < overlay.queuedBlocks(); i++) {
+            String text = written(overlay.queuedBlock(i));
+            if (text.matches("\\d+/\\d+")) shown.append(text).append('@').append(Math.round(alpha(overlay.queuedBlock(i)) * 10) / 10f).append(' ');
+        }
+        return shown.toString().trim();
+    }
+
+    private static IntroScreen opening(Overlay overlay, boolean instant) {
+        return IntroScreen.openBook(TaleSpreads.openingLeaves(Language.ENGLISH), TaleSpreads.firstLeafOfEntry(0), overlay, stubAssets(), 640, instant);
+    }
+
+    /** Shows the open leaf whole and waits out the lock, then presses. */
+    private static void readOn(IntroScreen story) {
+        story.update(30f);
+        story.update(IntroScreen.INPUT_LOCK_SECONDS);
+        assertTrue(story.turn());
+    }
+
+    @Test void theOpeningShowsTheSameNumbersAndNoneOverTheLeafInFlight() {
+        Overlay overlay = overlay();
+        IntroScreen story = opening(overlay, false);
+        assertEquals("1/12@1.0 2/12@1.0", shown(story, overlay), "printed on the page: there while the book fades in from black");
+        story.update(IntroScreen.FADE_IN_SECONDS);
+        assertEquals("1/12@1.0 2/12@1.0", shown(story, overlay), "both, before a word of either leaf");
+        readOn(story); // to the right leaf
+        assertEquals("1/12@1.0 2/12@1.0", shown(story, overlay));
+        readOn(story); // the spread turns
+        story.update(IntroScreen.PAGE_TURN_SECONDS / 2f);
+        assertEquals("1/12@0.5 2/12@0.5", shown(story, overlay), "they fade out with the words");
+        story.update(IntroScreen.PAGE_TURN_SECONDS / 2f + IntroScreen.FLIP_SECONDS / 4f);
+        assertTrue(story.flight() > 0f);
+        assertEquals("", shown(story, overlay), "no number over the flying leaf");
+        story.update(IntroScreen.FLIP_SECONDS / 2f);
+        assertTrue(story.flight() > 0.5f, "nor as it comes down on the left");
+        assertEquals("", shown(story, overlay));
+        story.update(IntroScreen.FLIP_SECONDS);
+        assertEquals(-1f, story.flight());
+        assertEquals("3/12@1.0 4/12@1.0", shown(story, overlay), "the next pair as the leaf lands");
+        story.skip();
+        story.update(IntroScreen.FADE_OUT_SECONDS / 2f);
+        assertEquals("3/12@1.0 4/12@1.0", shown(story, overlay), "under the black fade, as the words are");
+        story.update(IntroScreen.FADE_OUT_SECONDS);
+        assertEquals("", shown(story, overlay));
+    }
+
+    @Test void theChapterSpreadAndTheReaderGiveALeafTheSameNumber() {
+        Overlay overlay = overlay();
+        int first = TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER);
+        IntroScreen chapter = IntroScreen.openBook(TaleSpreads.entryLeaves(TaleSpreads.FOREST_CHAPTER, Language.ENGLISH), first, overlay,
+            stubAssets(), 640, true);
+        chapter.update(IntroScreen.FADE_IN_SECONDS);
+        assertEquals("11/12@1.0 12/12@1.0", shown(chapter, overlay), "not 1 and 2");
+        TaleReader book = reader(TaleSpreads.ALL_MASK, true);
+        for (int side = 0; side < 2; side++) {
+            assertEquals(written(book.pageNumber(5, side)), written(chapter.pageNumber(side)));
+            assertArrayEquals(bounds(book.pageNumber(5, side)), bounds(chapter.pageNumber(side)), "the same spot");
+        }
+        IntroScreen story = opening(overlay, true);
+        for (int leaf = 0; leaf < 4; leaf++) assertEquals(written(book.pageNumber(leaf / 2, leaf % 2)), written(story.pageNumber(leaf)));
     }
 
     // ---- where the reader opens ----
