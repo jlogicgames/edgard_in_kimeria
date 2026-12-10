@@ -39,10 +39,11 @@ verification of subsequent implementation changes still apply.
   - A level is a chain of **rooms**, as in Katana Zero. A room may span several screens; what
     is capped is how much a retry costs to replay, not the screen count. A level without room
     markers is one room.
-  - A mastered route between recovery points should replay in **about 20 seconds**
-    (latest author hypothesis, 2026-10-20; D19), replacing D18's 40-second target.
-    Measure required and all-pickup routes separately. Do not pad shorter rooms to
-    reach 20 seconds or exclude a long route from review. First-time learning until
+  - A mastered route between recovery points should replay in **5 to 10 seconds**,
+    a large combination in up to about 17, never more than 20
+    ([D218](#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19), amending D19's about 20 seconds).
+    Measure required and all-pickup routes separately. Do not pad shorter rooms
+    or exclude a long route from review. First-time learning until
     the first successful exit, including observation and attempts, has a separate
     **about 60 seconds** hypothesis for ordinary rooms. These are playtest targets,
     not verified reference-game averages or hard player deadlines. This guides room
@@ -479,8 +480,8 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
   sources, without duplication. Successful-room expenditure carries forward.
   Persistent ammunition/tablet handling on Continue still needs a separate decision;
   this entry does not extend D8's save format.
-- **Planning assumptions:** Five levels per stage and five rooms per level are a
-  working content model. The earlier three-to-five-minute first-learning hypothesis
+- **Planning assumptions:** Five levels per stage and five rooms per level were the
+  working content model (rooms per level and room length amended by [D218](#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19)). The earlier three-to-five-minute first-learning hypothesis
   has been replaced by D19's 20-second replay / 60-second first-learning hypothesis.
   D18 subsequently accepts the coin-spending choice and double jump from the Steppe;
   crystals, higher jumps and faster sword combos remain unselected.
@@ -538,6 +539,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 ## D19. Test a 20-second replay and 60-second first learning
 
 - **Status:** Accepted working hypothesis, 2026-10-20; subject to playtesting.
+- **Amended by [D218](#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19) (2026-12-10):** the mastered target is 5 to 10 seconds and 20 seconds is the ceiling; the 60-second first-learning hypothesis stays.
 - **Decision:** Target about 20 seconds for a mastered successful traversal of an
   ordinary room. Target about 60 seconds from first usable entrance input to the
   first successful exit, including observation, planning, failed attempts and the
@@ -7523,3 +7525,25 @@ points above are met where the text does not say, and what was added:
   - **Every build ships the cover (fixed after the review, 2026-12-10):** the book closes on `book-cover.png` after the ending, so the exclusion of that picture from the desktop and Android builds, made while only the web screens drew it, crashed their ending and was removed. A cover that cannot be loaded now closes the book to the title on the black. Gate: `check_sprite_art.py` fails a native build that leaves out a file `core/src/main/java` names (`tools/test_sprite_art_guard.py`).
   - **Changed test numbers:** the ending is three spreads, five leaves (was two, four) and the 12 px ending gap of stage 2 is gone (`IntroPagesTest`, `IntroScreenTest`). `AllocationBudgetTest.endingArms` reads to the closed book and asserts at least two closed books and the last page drawn, in place of three lightings of the sun; its ceiling is unchanged at 8 B a frame. No gate threshold was lowered and no allowlist entry added.
   - **Gate:** `ChildPagesTest`, `BookContrastTest`, `KimeriaGameDeathTimingTest`, `SavedProgressTest`, `AllocationBudgetTest` (`fifthDeathPage`, `endingArms`) and `tools/test_child_drawings.py`.
+
+## D218. Ordinary rooms are short: 5 to 10 s mastered, about 12 a level (2026-12-10, amends D3, D19)
+
+- **Status:** Accepted by the author, 2026-12-10.
+- **Problem:** D19 aimed at about 20 seconds of mastered traversal in an ordinary room and the content model at five rooms a level.
+  The shipped rooms are far shorter and more numerous. `forest-1` has 12 rooms whose mastered routes
+  ([ROOM_CARDS.md](ROOM_CARDS.md)) add up to 82.6 s, 6.9 s a room, and the author plays it in about 1.5 minutes. The longest
+  ordinary rooms are `forest-copse` (17.25 s) and `forest-fork` (15.28 s). D105 already splits a room whose retry passes about
+  15 s because of density.
+- **Decision:** the documents follow the rooms; no room is lengthened.
+  - The mastered required route of an ordinary room is typically **5 to 10 s**, and up to about 17 s in a large combination.
+    **20 s is the ceiling**, no longer the target.
+  - A level is **about 12 rooms**, about 1.5 to 2 minutes of mastered play.
+  - Short rooms are still never padded. Bosses and side rooms are judged apart.
+- **Unchanged:** the about 60 s of first learning (D19, not measured, [#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)),
+  D105's density band and retry split, and every test threshold: the 20 s budgets of the route tests now check the ceiling.
+- **Campaign size (the author, 2026-12-10):** a new player finishes the whole game in **4 to 5 hours**, story and bosses
+  included, about the main story of Katana Zero. That is four stages of five levels of about 12 rooms, **about 240 rooms**,
+  and about 12 to 15 minutes a level: 4 hours of rooms at 60 s each and an assumed 2 minutes of boss and story a level.
+  Neither figure is measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)). It replaces the
+  100-room model, which assumed five rooms a level.
+- **Details:** [Pacing](GAME_DESIGN.md#pacing-and-duration), [replay budget](ROOMS.md#replay-budget-70).

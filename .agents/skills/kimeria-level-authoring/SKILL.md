@@ -102,7 +102,8 @@ real movement; it is not evidence of a fresh all-pickups route through live enem
 Adapt route input when geometry changes; do not
 teleport past a required obstacle or disable hazards to meet a budget.
 
-Current authoring targets are 20 seconds for a mastered required route and
+Current authoring targets are 5 to 10 seconds for a mastered required route (up to
+about 17 in a large combination, 20 at most, D218) and at most
 30 seconds for an optional all-pickups route, not player time limits. Include
 waiting, combat, interactions and backtracking in real active play time; exclude
 pauses, loading, respawn presentation and room fades per ROOMS.md. Measure a

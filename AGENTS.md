@@ -85,6 +85,9 @@ A trap's teaching room in `docs/TRAPS.md` must match the room cards (`TrapTeachi
 
 ## Rooms are dense (D105)
 
+An ordinary room is short: 5 to 10 s mastered, up to about 17 s in a large combination, never over 20 s; a level is about 12
+rooms (D218). Never pad a short room.
+
 A room keeps the player busy: about one beat every 3 s of the zero-charge mastered route, at least 3 beats of 2
 distinct elements, 1.5 to 4.0 s per beat (`lesson` in the tutorial or a fixed list, and `boss` with the boss, are
 exempt). A beat is one placed hazard, monster, pulled lever (with what it drives), running platform or skill obstacle
