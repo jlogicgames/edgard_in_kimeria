@@ -80,8 +80,8 @@ opportunity. See the canonical [D26](DECISIONS.md#d26-observe-plan-before-commit
 and [room-authoring contract](ROOMS.md#puzzle-platformer-authoring-contract-d26).
 
 Paying the full-level reset cost for a missed optional reward is an intentional
-consequence, not the ordinary death loop. Keep death retries short under the existing
-20-second mastered replay target; do not make long repeated sections the price of
+consequence, not the ordinary death loop. Keep death retries short under the
+short-room target ([D218](DECISIONS.md#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19)); do not make long repeated sections the price of
 every mistake or use that target to erase a deliberate optional choice.
 
 Room changes belong to the live Level: forward exits and healer entry/collection
@@ -245,7 +245,7 @@ simple, lethal, organic hazards on the ground and overhead, grouped by trigger f
 between detonating it from afar and a riskier bypass; the required route never needs
 ammunition (D26). The tablet gate is not decided there; see #136 and #139.
 
-**Author's working structure:** five levels per stage, five rooms per level.
+**Author's working structure:** five levels per stage, about 12 rooms per level ([D218](DECISIONS.md#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19)).
 Validate this planning model with authored levels. Distribution of new elements,
 boss roster and boss placement remain open.
 
@@ -255,30 +255,39 @@ boss roster and boss placement remain open.
 
 Measure these separately:
 
-- **Mastered successful traversal:** one attempt after learning a room. The accepted
-  working hypothesis is **about 20 seconds between recovery points**, superseding
-  the intermediate 40-second target. Do not stretch shorter rooms to fill 20 seconds.
+- **Mastered successful traversal:** one attempt after learning a room. An ordinary
+  room takes **5 to 10 seconds between recovery points**, a large combination up to
+  about 17, and **20 seconds is the ceiling** ([D218](DECISIONS.md#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19)). Do not stretch shorter rooms.
   Measure required and collection routes separately; redesign or split a long route
   rather than excluding it from evaluation.
 - **First learning:** observation, finding a solution and attempts until the first
   successful exit. The accepted hypothesis is **about 60 seconds per ordinary room**.
-  This includes the successful traversal; do not add another 20 seconds. Difficult
+  This includes the successful traversal; do not add it on top. Difficult
   and optional challenges may take longer and need separate assessment.
 - **Full playthrough:** room learning, exploration, dialogue, transitions and bosses.
   Do not count a boss twice if its fight is already included in a room measurement.
 
-| Working model | Rooms | Mastered traversals at 20 s | First learning at 60 s |
+| Length | Rooms | Mastered traversal | First learning at 60 s a room |
 | --- | --- | --- | --- |
-| One level | 5 | 1 min 40 s | 5 min |
-| One stage: five levels | 25 | 8 min 20 s | 25 min |
-| Campaign: four stages | 100 | 33 min 20 s | 100 min / 1 h 40 min |
+| One level | about 12 | about 1.5 to 2 min | about 12 min |
+| One stage: five levels | about 60 | about 8 to 10 min | about 1 h |
+| Campaign: four stages | about 240 | about 30 to 40 min | about 4 h |
+| The forest as built, 2026-12-10 (tutorial 6, `forest-1` 12, `forest-2` 12) | 30 | 4 min 13 s | about 29 min and the boss |
+
+The forest's mastered time is the sum of the routes on the [room cards](ROOM_CARDS.md): scripted, with no deaths,
+story scenes, transitions, optional pickups or side rooms; the boss is counted without the elixir (29.32 s).
+
+**Campaign target (the author, 2026-12-10, D218):** a new player finishes the whole game in **4 to 5 hours**, story and
+bosses included, about the main story of Katana Zero. A level then takes about 12 to 15 minutes: its rooms and an assumed
+2 minutes of boss and story. The 60 s a room and those 2 minutes are not measured
+([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
 
 This is arithmetic, not a duration promise. Add separate dialogue, exploration,
 optional routes and fights only when room timings have not already included them.
 The earlier 5–8 h 20 min estimate assumed the rejected 3–5 minutes of learning per
 room and no longer defines the planned campaign length.
 
-**20/60** is Edgard's starting hypothesis, not an established average for Celeste,
+These targets are Edgard's own, not established averages for Celeste,
 TetherGeist or the genre. A personal Celeste account estimates ordinary death costs
 at roughly up to 30 seconds; TetherGeist's developers describe frequent checkpoints
 and instant retries. Neither establishes a 60-second average for first learning.
@@ -289,9 +298,9 @@ recording suggest roughly 50 seconds for all of Factory and 78 for all of Hotel.
 These are mastered chapter runs, not average first room attempts. Only the indexed
 description was inspected; the video was not timed. See [sources](#research-references).
 
-**Proposed validation:** build a coherent five-room level in the
+**Proposed validation:** play a coherent level of this size with new players in the
 [campaign phase](ROADMAP.md#campaign-and-playtests), after short mechanics-MVP
-prototypes. The MVP need not contain a five-room level for every stage.
+prototypes. The MVP need not contain a full level for every stage.
 Record mastered traversal, first learning, deaths, waiting and optional routes
 separately, then revise campaign scope. Never fill a timing target through forced
 waiting or required deaths. A minute is a learning guide, not a deadline or failure
@@ -611,9 +620,9 @@ before the thread), a fall into a pit after **0.417 s** (unchanged), except that
 and the appear clip; it adds no time.
 
 Updated [D3](DECISIONS.md#d3-death-resets-the-current-room-and-respawn-is-instant)
-and [ROOMS.md](ROOMS.md#replay-budget-70) target roughly 20 seconds of mastered
-traversal between recovery points. This authoring replay budget is not a player
-timer. It supersedes the intermediate 40 seconds; preserve historical measurements
+and [ROOMS.md](ROOMS.md#replay-budget-70) target 5 to 10 seconds of mastered
+traversal between recovery points, 20 at most ([D218](DECISIONS.md#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19)). This authoring replay budget is not a player
+timer. Preserve historical measurements
 with their original conditions. First learning has a separate roughly 60-second
 hypothesis, including observation and attempts.
 
@@ -1234,7 +1243,7 @@ protection may require explicitly revising previous decisions.
 Further discussion must specify:
 
 1. Forest, Swamp and Fortress mechanics, plus concrete Steppe wind rules.
-2. Validation of five levels × five rooms per stage, pacing, bosses and fragment acquisition.
+2. Validation of five levels × about 12 rooms per stage, pacing, bosses and fragment acquisition.
 3. Double-jump acquisition (including on ladders) (the wall jump was removed, D121); #95 dispatch and #99 ladders are implemented.
 4. Ranged stock, rare refills and restoration after Continue.
 5. Elixir/fireball prices, coin income, recipes, purchase limits and collection/return boundaries.
@@ -1278,7 +1287,8 @@ model needs measurement. Then accepted #95 controls, double jump from Steppe,
 limited coins with an elixir/fireball choice and a roughly 40-second retry target.
 The latest clarification replaces both 40 seconds and the earlier 3–5-minute learning
 assumption with **about 20 seconds mastered / about 60 seconds first learning**.
-This is a testable hypothesis (D19), not verified genre statistics. Shop numbers and
+This is a testable hypothesis (D19), not verified genre statistics. [D218](DECISIONS.md#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19) (2026-12-10)
+later replaced the 20-second target with shorter rooms and kept 20 seconds as the ceiling. Shop numbers and
 exact skill rules remain open.
 
 <a id="research-references"></a>

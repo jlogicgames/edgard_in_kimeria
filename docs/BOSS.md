@@ -74,7 +74,7 @@ row 3 and ordinary recovery returns to row 2. The two attack sequences never sha
 
 The original balance used a 20 s mastered-room target. After considering 40 s in
 D18, the author selected about 20 s mastered / 60 s first learning as an ordinary-room
-working hypothesis in D19. Evaluate boss timing separately; this revision does not
+working hypothesis in D19 (ordinary rooms are shorter since D218). Evaluate boss timing separately; this revision does not
 change the boss's balance values or claim a new fight measurement.
 The author has played the full route by hand and accepted it for the test version
 (2026-10-20), but no fight time was recorded, so the earlier target acceptance rests

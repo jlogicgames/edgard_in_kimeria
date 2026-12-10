@@ -127,7 +127,7 @@ Sources: [rooms](ROOMS.md), [healer state policy](HEALER.md).
   recipe checklist and actual world state before/after death and room exits. Existing
   seeded return routes do not prove first-time discovery or every surviving-enemy state.
 - [ ] Remeasure the finished rooms at the final movement/combat timings. Record mastered
-  required and all-optional-pickup routes separately against the roughly 20 s replay hypothesis (D19),
+  required and all-optional-pickup routes separately against the 5 to 10 s room target and the 20 s ceiling (D218),
   including combat/waiting and active real time; exclude loading, pause and presentation.
   Keep slow required segments in the measurement. Test relevant frame rates beyond 60 fps.
 - [ ] Assess first-time discovery, threat readability, input comfort and fair deaths with
@@ -178,7 +178,7 @@ for the test version.
   Time at least three mastered normal fights and three elixir fights from usable entrance
    input to boss defeat, recording failed attempts separately. Also record the fixed death
    presentation and exit walk separately. Record fight replay cost alongside the
-   roughly 20 s room hypothesis (D19); evaluate bosses separately from ordinary-room
+   20 s room ceiling (D218); evaluate bosses separately from ordinary-room
    first learning. Keep old measurements labeled with their original criteria and tune on evidence.
 
 ## Dialogue and localization

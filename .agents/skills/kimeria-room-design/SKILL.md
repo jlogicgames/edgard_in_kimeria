@@ -49,7 +49,7 @@ Work from the repository root. The substance is in the docs; this skill is the o
    first obstacle in the camera view while no enemy, lethal hazard or trap of the room changes state, pinned by `skillPocket` (D109).
    Clearance counts what can kill (D107): a crumble support over a floor is not a lethal neighbour, only one over a pit
    is, and an object of the first-met skill's own geometry is not its own neighbour.
-6. **Cost:** mastered-route target about 20 s, first learning about 60 s (hypotheses, D19), and the retry cost of the
+6. **Cost:** mastered route typically 5 to 10 s, up to about 17 s in a large combination, 20 s at most (D218), first learning about 60 s (a hypothesis, D19), and the retry cost of the
    most expensive death. A long retry is a reason to split, not to pad or trim the timing targets.
 7. **No guesswork (D84):** is every new rule or combination shown safely before it gates progress, and is every
    effect visible, or pointed at when it is off screen? Could a stuck player see what to try next?

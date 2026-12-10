@@ -236,8 +236,8 @@ lethal hazards into unpredictable invisible hits.
 - [ ] [#121](https://github.com/jlogicgames/edgard_in_kimeria/issues/121) Check expenditure/pickups across test-level boundaries. Before campaign
   production, decide how Continue restores stage stock, double-jump access and
   mandatory story progress. Record the choice; integrate it in phase 2.
-- [ ] [#122](https://github.com/jlogicgames/edgard_in_kimeria/issues/122) Record mastered traversal and replay cost. Target roughly 20 seconds
-  for ordinary rooms; 60 seconds of first learning remains an untested hypothesis.
+- [ ] [#122](https://github.com/jlogicgames/edgard_in_kimeria/issues/122) Record mastered traversal and replay cost. Target 5 to 10 seconds
+  for ordinary rooms, 20 at most ([D218](DECISIONS.md#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19)); 60 seconds of first learning remains an untested hypothesis.
 - [ ] [#123](https://github.com/jlogicgames/edgard_in_kimeria/issues/123) Update the design with Forest/Swamp/Fortress choices, verified rules,
   rejected options and questions for the next iteration.
 
@@ -264,7 +264,7 @@ next experiment. Four stage names/icons alone do not complete the mechanics MVP.
 
 ### 2.2. First coherent level and external validation
 
-- [ ] [#128](https://github.com/jlogicgames/edgard_in_kimeria/issues/128) Build a complete level of roughly five rooms: introduce a rule,
+- [ ] [#128](https://github.com/jlogicgames/edgard_in_kimeria/issues/128) Build a complete level of about 12 rooms: introduce a rule,
   develop it, combine it with dangers and offer an optional route. Author and replay-test
   changed-world consequences under the [D26 contract](ROOMS.md#puzzle-platformer-authoring-contract-d26).
 - [x] [#129](https://github.com/jlogicgames/edgard_in_kimeria/issues/129) Run first external playtests after the mechanics MVP, without waiting
@@ -326,7 +326,7 @@ for the remaining stages.
 - [ ] [#134](https://github.com/jlogicgames/edgard_in_kimeria/issues/134) Develop Forest and Swamp, then Steppe with double-jump acquisition,
   then Fortress accounting for all learned tools.
 - [ ] [#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135) Add levels in small complete batches and repeat external checks,
-  especially for new mechanics; external checks fill the cards' "First learning" field (D72). Five levels × five rooms is a scope hypothesis,
+  especially for new mechanics; external checks fill the cards' "First learning" field (D72). Five levels × about 12 rooms (D218) is a scope hypothesis,
   not a requirement to fill a grid with repetitive tasks.
 - [ ] [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136) Place four mandatory tablet fragments and optional ingredients/coins.
   Define where/how each fragment is obtained and how the next objective is understood.
@@ -350,7 +350,7 @@ Temporary assets and balance may still require refinement.
 
 - [ ] [#140](https://github.com/jlogicgames/edgard_in_kimeria/issues/140) Run full playthroughs with different habits: required path,
   exploration, elixir/fireball purchases and no help. Measure actual duration
-  separately from the 100-room calculation.
+  against the 4 to 5 hour campaign target (D218).
 - [ ] [#141](https://github.com/jlogicgames/edgard_in_kimeria/issues/141) Fix blocking/recurring playtest problems; recheck affected situations
   and the complete route to the extent needed.
 - [ ] [#142](https://github.com/jlogicgames/edgard_in_kimeria/issues/142) Finish environment, readability, animation/feedback, music and sound.
@@ -405,7 +405,7 @@ Three later checkboxes (2026-11-16) pick per-stage effects: #399 Swamp, #400 Ste
   [living design](GAME_DESIGN.md#design-maintenance), keeping decision,
   implementation and validation distinct.
 - Add calendar/effort estimates after measuring the first prototype/level.
-  The 20/60-second play hypotheses and 100-minute campaign model are not development estimates.
+  The room-time targets (D19, D218) are not development estimates.
 
 **Next output:** shared actions and ladders are implemented. Finish the remaining
 device checks in #101 and build the short Forest-mechanic prototype.

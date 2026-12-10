@@ -174,7 +174,7 @@ The lever room is the sample. Later lessons (#196–#200; all five are built) co
    operate it, assert the linked effect; assert the exit (`level.atRoomExit()`) is reached from every state
    (off, on, after `resetCurrentRoom`, new `Level` for Restart Level); assert the exact zone message (`zoneHint()`) at every standing x with the object in each state and after
    retry, and that the live label (`contextHint()`) shows beside it, never instead of it (#211); update `TutorialLevelTest` if new object types appear; measure the mastered route.
-6. **Record.** Mastered time (target about 20 s per room is a hypothesis; since D166 lever room about 3.9 s, ladder room about 8.4 s, wall room about 6.3 s, platform room about 11.6 s, stone room about 6.7 s (8.4 s setting the stump off from afar), traps room about 5.4 s) labelled an
+6. **Record.** Mastered time (typically 5 to 10 s a room, D218; since D166 lever room about 3.9 s, ladder room about 8.4 s, wall room about 6.3 s, platform room about 11.6 s, stone room about 6.7 s (8.4 s setting the stump off from afar), traps room about 5.4 s) labelled an
    *author check, not a novice playtest* (external playtests: [PLAYTEST_1.md](PLAYTEST_1.md), later rounds #135, #140), plus findings and what was not verified.
 7. **Checklist:** `./gradlew :core:test --rerun-tasks`, `validateLocalization`, `validateNamedParameters`,
    `validateSpriteArt`, `python3 tools/test_*.py`, `check_tiled_links.py`, then look at the room in the game
@@ -267,7 +267,7 @@ consequence to make the risk understandable. A reset button does not excuse a hi
 Do not reset or rearm an object merely to make a gate pass. Test the route after securing
 spent supports and saved mechanism/tool state, verify the required objective still works,
 and verify that Restart Level restores the authored opportunity. Do not weaken the existing
-20-second mastered-route or 60-second first-learning hypotheses to disguise an inaccessible
+mastered-route (D218) or 60-second first-learning targets to disguise an inaccessible
 mandatory route; those budgets remain separate from this contract.
 
 The canopy's coin ascent is optional: spent platform 115 may close its route until Restart Level,
@@ -356,7 +356,7 @@ Rule: [D105](DECISIONS.md#d105-rooms-are-dense-one-beat-about-every-3-s-and-a-fi
   each other are one beat. Beats are listed in route order, read as rising map x.
 - **The band.** With the zero-charge mastered time `T` and `N` beats: at least **3 beats** of at least **2 distinct
   elements**, at most **4.0 s per beat**, aim about **3 s**; under **1.5 s per beat** the card needs an `Overload reason`
-  that cites an issue. A 9 to 12 s room holds 3 or 4 beats; a room at the 20 s of D19 up to six or seven.
+  that cites an issue. A 9 to 12 s room holds 3 or 4 beats; a room at the 20 s ceiling (D218) up to six or seven.
 - **A first meeting gets a pocket, not a room of its own:** a safe spot in view of the new element, outside every danger
   zone; no other lethal danger zone within 96 px of it along the route and nothing else lethal active in view from the
   pocket (known levers, lifts and ladders may share the stretch); among the room's first two beats, or a death at it
@@ -380,7 +380,7 @@ Rule: [D105](DECISIONS.md#d105-rooms-are-dense-one-beat-about-every-3-s-and-a-fi
   hero's body width (16 px) past the lethal band and the pocket stands at least that clear of the band. The deadfall, the false honey fungus and the thorn root and tuft (their zone reaches 64 px past the kill band; `aThornRootOrTuftMeetsTheTripAndStandCondition`) meet it; the exploding stump and root and the Bomb, whose trigger lies inside their blast, do not and are met among known beats as before. Decided by the author 2026-11-20: the measured rule decides, no trap is excluded by name. The deadfall's pocket: the hero stands on the vine, trips it, is never hit and sees the log swing past
   (`FirstMeetingPocketTest` signal `DeadfallTrap.phase()`, acting `SWING`); or stands in the fungus's zone short of its cloud and
   sees it swell and burst (signal `FungusTrap.state()`, acting `BURST`).
-- **Times and retry.** D19 stands. Density fills a room, it does not lengthen it; a room whose retry passes about 15 s
+- **Times and retry.** D19 and D218 stand. Density fills a room, it does not lengthen it; a room whose retry passes about 15 s
   because of density is split, each half passing the band. A short room is merged or given more route, never padded.
 - **Exempt, each earned:** `lesson` in `forest-0` and in the test's fixed list of lessons elsewhere (only `forest-1-lever`,
   D86), holding nothing lethal outside the tutorial; `boss` only in a room with the boss; `rest` and `reward` skip the
@@ -550,12 +550,13 @@ a small fixture with the removed practice objects (116-119), the ladder (123/124
 
 ## Replay budget (#70)
 
-The current author-approved working hypothesis is **about 20 seconds of mastered
-traversal between recovery points**, plus a separate **about 60 seconds of first-time
+An ordinary room takes **5 to 10 seconds of mastered traversal between recovery
+points**, a large combination up to about 17, and **20 seconds is the ceiling**
+(2026-12-10, [D218](DECISIONS.md#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19)), plus a separate **about 60 seconds of first-time
 learning until the first successful exit** (2026-10-20, D19). The latter includes
 observation, planning, failed attempts and the successful traversal; do not add
-20 seconds on top. This replaces D18's 40-second replay target. Measure required
-and all-pickup routes separately. Do not pad a shorter room to reach 20 seconds.
+the traversal on top. Measure required
+and all-pickup routes separately. Do not pad a shorter room.
 These are level-authoring targets, not player deadlines: exploring,
 learning, and taking longer never cause
 a failure or penalty. A room may span several screens. Split or rework an overly
@@ -567,8 +568,8 @@ this documentation update does not claim that the test constants or maps changed
 Synchronize the measurement checks when implementing new campaign rooms.
 
 This mastered-route budget is different from first-time learning with observation
-and failed attempts. The future campaign's five-room/five-level model and 20/60
-timing pair are planning assumptions, not verified reference-game averages. The
+and failed attempts. The future campaign's five levels of about 12 rooms and these
+times are planning assumptions, not verified reference-game averages. The
 former 3–5-minute first-learning hypothesis is superseded. See
 [pacing and measurement](GAME_DESIGN.md#pacing-and-duration). Record both metrics
 separately before changing a room boundary or the replay target.
@@ -880,7 +881,7 @@ presentation. Fog is created only by the menu backdrop. Enemy AI/contact, bombs,
 platforms and triggers remain enabled in the real-input replays below, with invulnerability
 and assist off. Each route succeeded on three consecutive identical attempts under the
 then-current 20 s required-route / 30 s collection-route limits. Those results are
-unchanged; the current authoring hypothesis is about 20 s mastered / 60 s first
+unchanged; the current authoring target is 5 to 10 s mastered, 20 s at most (D218) / 60 s first
 learning as specified above. The recorded runs do not measure first learning.
 
 These timings were rechecked on the teaching layout during the merge review on
