@@ -68,14 +68,13 @@ Normal alpha blending preserves transparent contours. Views do not own/dispose t
 white left-aligned Edgard text, green right-aligned healer text, reveal timing and
 continuation prompts use the existing dialogue model; the layout is D78's.
 
-## Loading screen shield (#824, D212)
+## Loading screen (#824, #921, D217)
 
-The web loading screen ([#822](https://github.com/jlogicgames/edgard_in_kimeria/issues/822), `KimeriaPreloader`) does not use a portrait-style
-illustration: it shows a hand-typed 58x92 pixel shield (`art/ui/loading/loading-shield.grid`) and a progress bar, drawn Nearest at a whole-number
-scale ([D212](DECISIONS.md#d212-the-web-loading-screen-is-a-hand-typed-pixel-shield-with-a-progress-bar-again-824-2026-12-09-supersedes-d201),
-which superseded the smooth script-rendered arms of D201 on 2026-12-09). Nothing of it is portrait art, so the portrait rules of this page do not
-apply to it; the picture, its pipeline, its provenance and what an ImageGen master would change are in
-[ART_DIRECTION.md, "Kingdom arms"](ART_DIRECTION.md#kingdom-arms-350-playtest-f12) (the web loading row) and D212.
+The web loading screen (`KimeriaPreloader`) does not use a portrait-style illustration: it shows the closed book, whose cover carries
+the hand-typed 58x92 pixel shield (`art/ui/loading/loading-shield.grid`) at 2x, with a progress bar under it
+([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), which replaced the sky, stars and bare
+shield of D212). Nothing of it is portrait art, so the portrait rules of this page do not apply to it; the picture and its pipeline are
+in [ART_DIRECTION.md](ART_DIRECTION.md), "The book tells the tale".
 
 ## Provenance and style continuity
 

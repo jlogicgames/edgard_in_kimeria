@@ -166,7 +166,7 @@ and `./gradlew :core:test` must pass. Never add an allowlist entry for new text:
 ## Text has a minimum size on the screen (D185)
 
 All text is one face, Liora Chip 10x12 baked as `KimeriaChip` at 12 and 24 px, the whole multiples of its pixel grid (`ui.FontSizes`;
-12 for labels, body, buttons, the names and prompts of a dialogue, the label above the hero; 24 for the title, the story, a dialogue's words, choices and counts (D217), the zone message and the rotate prompt).
+12 for labels, body, buttons, the names in a dialogue, the label above the hero; 24 for the title, the story, a dialogue's words, prompts, choices and counts, the rows of the book's menus (D217), the zone message and the rotate prompt).
 There is no larger tier on a small picture: the minimum is measured on the glyph, never on the em box, never from the device. The capital
 is at least 6 CSS px and the stroke at least 1.2 CSS px at every picture scale down to 0.6 (`FontSizes.MIN_CAP_CSS_PX`,
 `MIN_STROKE_CSS_PX`; a 390 px portrait phone is 0.609), and `TextMinimumSizeTest` reads both off the baked file. A new text box must fit

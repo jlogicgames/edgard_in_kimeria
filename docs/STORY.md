@@ -227,13 +227,13 @@ falls, what bursts) stand before the healer's three gifts (thread, spark, fairy)
 
 The playable MVP is finite: the existing three-room `forest-1` (trap course, route room and guard room) is level one; the forest's three rooms and boss
 (`forest-2`) form the last level. The forest guide scene follows the boss. After
-it, an ending screen in the opening's page style plays the same music.
+it, the ending plays as spreads of the book, with the same music.
 Its localized text establishes that Edgard defeated every enemy, cleared the kingdom of
 monsters and brought light back to the world. This outcome is now agreed; no new account
 of L'Kardina's fate or the mechanism of dispelling darkness is added.
-Above the text the Kimeria arms show the same outcome without words: the sun on the shield is dark while the page
-appears and lights up with the paragraph that brings the light back (#416, D95, see "Kingdom heraldry"). With the
-Instant text option the arms are lit at once.
+On a leaf of their own, which has no words, the Kimeria arms show the same outcome: the sun on the shield is dark as
+the leaf arrives and lights up, and the paragraph that brings the light back follows beside it (#416, D95, D217, see
+"Kingdom heraldry"). With the Instant text option the arms are lit at once.
 
 **Told by the healer (2026-11-17, [#372](https://github.com/jlogicgames/edgard_in_kimeria/issues/372)).** The healer who
 opens the game also closes it, so the frame closes: "Hear how my tale ends." He tells that from the forest Edgard walked a

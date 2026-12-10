@@ -90,8 +90,8 @@ again after each collection return. Lines are chosen by state (`HealerDialogue` 
 | `HEALER_READY` | Healer | Everything collected | Tale since #371 ("ten times harder" until #874, now "five times harder"; the guardian); #538 (D134): "All is gathered" |
 | `HEALER_PAID` | Healer | After Pay | Tale since #371 (no narration of the player); #538 (D134): "my price is paid and my elixir runs in your veins" |
 | `HEALER_LOCK` | Healer | After Pay | Tale since #371; #538 (D134): the silver thread named in full, the elixir stays "until the guardian falls" |
-| `HEALER_RETURN`, `HEALER_BREW`, `HEALER_FIGHT` | Choice buttons | Choice step | Label, imperative |
-| `HEALER_RETRY_GO_BACK`, `HEALER_RETRY_FIGHT_ON` | Choice buttons of the offer after repeated boss deaths (#763, D183) | Choice step | Label, imperative |
+| `HEALER_RETURN`, `HEALER_BREW`, `HEALER_FIGHT` | Choices | Choice step | Label, imperative |
+| `HEALER_RETRY_GO_BACK`, `HEALER_RETRY_FIGHT_ON` | Choices of the offer after repeated boss deaths (#763, D183) | Choice step | Label, imperative |
 | `PAID` (`BAT`, `MUSHROOM` and `FOREST_COINS_COUNT` removed by #903: the checklist shows pictures and counts) | Checklist beside the portraits | Every pre-boss meeting | Label |
 | `COINS` | **Unused**: no code read it (the checklist uses `FOREST_COINS_COUNT`). **Deleted (#374)** from `Msg` and all five catalogs | Never | Label |
 
@@ -177,7 +177,7 @@ pulling Edgard back (D81, [#341](https://github.com/jlogicgames/edgard_in_kimeri
 
 | Key | Trigger | Voice |
 | --- | --- | --- |
-| `ENDING_STORY` | `completeLevel()` after the last level; same scrolling screen and music as the opening | Neutral third person, four one-line paragraphs and "THE END". **Since #372:** the healer's tale voice, two paragraphs and "THE END" |
+| `ENDING_STORY` | `completeLevel()` after the last level; same book and music as the opening | Neutral third person, four one-line paragraphs and "THE END". **Since #372:** the healer's tale voice, two paragraphs and "THE END" |
 
 ### 1.11 Exposure summary
 
