@@ -859,6 +859,10 @@ already connected. gdx-controllers-web (1.6.2, the same code in 1.7.1) crashes w
 `web/.../WebPads.java` starts it with no pad in sight; run the check when that class, `WebLauncher` or the gdx-teavm
 version changes. It needs Chrome, so it is not part of `buildWeb`.
 
+The gdx-teavm 1.6.2 backend disposes the game on `pagehide`, and its `visibilitychange` listener then calls the disposed
+game (a `TypeError` on every leave). `WebLauncher.keepGameOnPageHide` stops its `pagehide` listener, so a page kept for
+Back returns with a running game. A page script cannot rely on `pagehide` after `WebLauncher` has run.
+
 The clean BALANCED baseline was built from current `main` before these changes; the
 clean AGGRESSIVE artifact uses the same main base after the release and debug-mode
 changes. Sizes below sum individual files; gzip uses level 9 per file with

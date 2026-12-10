@@ -25,6 +25,8 @@ public class WebLauncher {
         config.usePhysicalPixels = true;
         prepareMobilePage();
         keepAudioAwake();
+        // Before the backend adds its own listener.
+        keepGameOnPageHide();
         boolean touch = hasTouchScreen();
         PageFullscreen screen = new PageFullscreen();
         KimeriaGame game = new KimeriaGame(touch, debugMode, screen, prefersReducedMotion()) {
@@ -70,6 +72,15 @@ public class WebLauncher {
         + "['keydown', 'pointerdown', 'touchstart', 'click'].forEach(function (n) { document.addEventListener(n, wake, true); });"
         + "} catch (e) {}")
     private static native void keepAudioAwake();
+
+    /**
+     * The backend (gdx-teavm 1.6.2) disposes the game on {@code pagehide} and forgets it. The browser then fires
+     * {@code visibilitychange}, whose listener calls {@code pause()} on that null (a TypeError on every leave), and a page
+     * kept for Back would return without a game. Stop that listener: a hidden page is still paused by
+     * {@code visibilitychange}, saves are written as they are made, and a closed page frees its own memory.
+     */
+    @JSBody(script = "window.addEventListener('pagehide', function (e) { e.stopImmediatePropagation(); }, true);")
+    private static native void keepGameOnPageHide();
 
     @JSBody(script = "return navigator.maxTouchPoints > 0 || 'ontouchstart' in window;")
     private static native boolean hasTouchScreen();
