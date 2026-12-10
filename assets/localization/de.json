@@ -22,6 +22,7 @@
   "SOUND_LABEL": "Ton",
   "MUSIC_LABEL": "Musik",
   "MENU_HINT": "Pfeiltasten/Tab: wählen - Enter/Leertaste/A: bestätigen - Esc/B: zurück",
+  "MENU_HINT_GAMEPAD": "Stick/Steuerkreuz: wählen - A: bestätigen - B: zurück",
   "LOADING": "Laden...",
   "INTRO_LEAF_1": "Höre meine Geschichte von Kimeria. Hinter dunklen Wäldern lag ein Königreich, das Rufardus der Weise regierte.",
   "INTRO_LEAF_2": "Als Kimeria die Hexe L'Kardina vertrieb, verfluchte sie das Land: Die Sonne hörte auf zu scheinen, und die Nacht nahm kein Ende.",

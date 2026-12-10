@@ -38,8 +38,8 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The menus' bottom key list ({@code Msg.MENU_HINT}) is drawn with a keyboard or a gamepad and not on a touch-only device
- * (#767): touch available and no pad connected. Every menu screen goes through the one call in {@code renderOverlay}.
+ * The menus' bottom key list: {@code Msg.MENU_HINT} without touch, {@code Msg.MENU_HINT_GAMEPAD} with touch and a pad (#929),
+ * nothing on a touch-only device (#767). Every menu screen goes through the one call in {@code renderOverlay}.
  */
 class KimeriaGameMenuHintTest {
     private static final String[] MENU_SCREENS = {"MAIN_MENU", "CONFIRM_NEW_GAME", "ABOUT", "OPTIONS", "VIDEO", "AUDIO", "CONTROLS", "ASSIST", "PAUSED"};
@@ -51,6 +51,9 @@ class KimeriaGameMenuHintTest {
     private KimeriaGame game;
     private int hints;
     private float hintRequestedTop, buttonsEnd, labelTop;
+    /** The last key list the frame drew, or null. */
+    private String hintText;
+    private boolean padConnected;
     /** The level and room label the frame drew, or null. */
     private String label;
     private Overlay overlay;
@@ -68,6 +71,7 @@ class KimeriaGameMenuHintTest {
     }
 
     private void configure(boolean touch, boolean pad) throws Exception {
+        padConnected = pad;
         PlayfieldViewport viewport = new PlayfieldViewport(640, 360, new OrthographicCamera()) {
             @Override public Vector2 unproject(Vector2 v) { return v; }
         };
@@ -75,7 +79,7 @@ class KimeriaGameMenuHintTest {
         set("touchControls", new TouchControls(harness.assets(), game, viewport, 640, 360, touch));
         set("gamepad", new GamepadInput() {
             @Override protected Controller controller() {
-                return pad ? (Controller) Proxy.newProxyInstance(Controller.class.getClassLoader(), new Class<?>[]{Controller.class}, (p, m, a) -> null) : null;
+                return padConnected ? (Controller) Proxy.newProxyInstance(Controller.class.getClassLoader(), new Class<?>[]{Controller.class}, (p, m, a) -> null) : null;
             }
         });
     }
@@ -86,7 +90,7 @@ class KimeriaGameMenuHintTest {
         game = new KimeriaGame(false);
         overlay = new Overlay(harness.assets(), 640, 360, new KimeriaArms(harness.assets())) {
             @Override public void title(String text, float centerX, float yFromTop) { large = text; largeTop = yFromTop; super.title(text, centerX, yFromTop); }
-            @Override public void hint(String text, float centerX, float yFromTop, Color color) { hints++; hintRequestedTop = yFromTop; super.hint(text, centerX, yFromTop, color); }
+            @Override public void hint(String text, float centerX, float yFromTop, Color color) { hints++; hintText = text; hintRequestedTop = yFromTop; super.hint(text, centerX, yFromTop, color); }
             @Override public void topCenter(String text, float centerX, float yFromTop) { label = text; labelTop = yFromTop; super.topCenter(text, centerX, yFromTop); }
             @Override public void buttons(Batch b, Menu menu, float centerX, float startY, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
                                           Runnable onHover, Runnable onActivate) {
@@ -117,6 +121,7 @@ class KimeriaGameMenuHintTest {
     private int drawn(String screen) throws Exception {
         setState(screen);
         hints = 0;
+        hintText = null;
         label = null;
         overlay.beginFrame();
         game.renderOverlay(batch, true);
@@ -215,11 +220,11 @@ class KimeriaGameMenuHintTest {
         }
     }
 
-    @Test void theRuleNamesTheTouchOnlyDevice() {
-        assertFalse(KimeriaGame.menuHintShown(true, false), "touch only: no key list");
-        assertTrue(KimeriaGame.menuHintShown(false, false), "keyboard: the key list");
-        assertTrue(KimeriaGame.menuHintShown(false, true), "keyboard and pad: the key list");
-        assertTrue(KimeriaGame.menuHintShown(true, true), "touch with a pad connected: the pad's controls apply");
+    @Test void eachDeviceGetsItsOwnKeyList() {
+        assertNull(KimeriaGame.menuHint(true, false), "touch only: no key list");
+        assertEquals(Msg.MENU_HINT_GAMEPAD, KimeriaGame.menuHint(true, true), "touch with a pad: the pad's controls only");
+        assertEquals(Msg.MENU_HINT, KimeriaGame.menuHint(false, false), "keyboard: the key list");
+        assertEquals(Msg.MENU_HINT, KimeriaGame.menuHint(false, true), "keyboard and pad: the key list");
     }
 
     @Test void aTouchOnlyDeviceDrawsNoKeyListOnAnyMenu() throws Exception {
@@ -227,14 +232,39 @@ class KimeriaGameMenuHintTest {
         for (String screen : MENU_SCREENS) assertEquals(0, drawn(screen), screen);
     }
 
-    @Test void aKeyboardDeviceDrawsTheKeyListOnEveryMenu() throws Exception {
-        configure(false, false);
-        for (String screen : MENU_SCREENS) assertEquals(1, drawn(screen), screen);
+    @Test void aDeviceWithoutTouchDrawsTheKeyListOnEveryMenu() throws Exception {
+        for (boolean pad : new boolean[]{false, true}) {
+            configure(false, pad);
+            for (String screen : MENU_SCREENS) {
+                assertEquals(1, drawn(screen), screen + " pad=" + pad);
+                assertEquals(Msg.MENU_HINT.t(Language.ENGLISH), hintText, screen + " pad=" + pad);
+            }
+        }
     }
 
-    @Test void aConnectedPadDrawsTheKeyListEvenWithTouch() throws Exception {
+    @Test void aTouchDeviceWithAPadNamesThePadOnEveryMenu() throws Exception {
         configure(true, true);
-        for (String screen : MENU_SCREENS) assertEquals(1, drawn(screen), screen);
+        for (Language language : Language.values()) {
+            set("language", language);
+            for (String screen : MENU_SCREENS) {
+                assertEquals(1, drawn(screen), language + " " + screen);
+                assertEquals(Msg.MENU_HINT_GAMEPAD.t(language), hintText, language + " " + screen);
+            }
+        }
+    }
+
+    /** #929: the pad is asked every frame, so connecting or removing it while a menu is open changes the line on the next one. */
+    @Test void connectingOrRemovingThePadSwitchesTheLineAtOnce() throws Exception {
+        configure(true, false);
+        for (String screen : MENU_SCREENS) {
+            padConnected = false;
+            assertEquals(0, drawn(screen), screen);
+            padConnected = true;
+            assertEquals(1, drawn(screen), screen + ": connected");
+            assertEquals(Msg.MENU_HINT_GAMEPAD.t(Language.ENGLISH), hintText, screen + ": connected");
+            padConnected = false;
+            assertEquals(0, drawn(screen), screen + ": removed");
+        }
     }
 
     /**
@@ -253,13 +283,14 @@ class KimeriaGameMenuHintTest {
                 set("language", language);
                 assertEquals(1, drawn("PAUSED"), language + ": the key list is drawn");
                 assertNotNull(label, language + ": the room label is drawn");
-                float height = overlay.hintHeight(Msg.MENU_HINT.t(language), 320f);
+                String keys = hintText;
+                float height = overlay.hintHeight(keys, 320f);
                 float top = Overlay.hintTop(hintRequestedTop, height, 360f), bottom = top + height;
                 String where = language + " touch=" + devices[0] + " pad=" + devices[1] + ": key list [" + top + ", " + bottom + "] label [" + labelTop + ", " + (labelTop + lineHeight) + "]";
                 assertTrue(bottom <= labelTop - 1, where + " must end above the label");
                 assertTrue(top > buttonsEnd, where + " must start under the pause buttons that end at " + buttonsEnd);
-                String keys = Msg.MENU_HINT.t(language);
-                float wrapped = overlay.hintHeight(keys + " " + keys, 320f);
+                String longest = Msg.MENU_HINT.t(language); // the gamepad line is so short that twice over it still fits one line
+                float wrapped = overlay.hintHeight(longest + " " + longest, 320f);
                 assertTrue(wrapped > height, language + ": the doubled key list wraps");
                 assertTrue(KimeriaGame.menuHintBottom(true) - wrapped > buttonsEnd, language + ": two lines would still start under the buttons");
             }
