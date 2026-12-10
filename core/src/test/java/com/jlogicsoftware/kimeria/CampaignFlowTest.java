@@ -109,6 +109,7 @@ class CampaignFlowTest {
         set("overlay", new Overlay(assets, 640, 360, null) {
             @Override public float storyHeight(String text, float width) { return 100; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache storyBlock(String text, float x, float y, float width) { return null; }
+            @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache pageNumberBlock(int leaf, boolean torn) { return null; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache hintBlock(String text, float rightX, float y) { return null; }
             // the words of the ending's last page and closed book (#904): nothing is drawn here
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache textBlock(String text, float x, float y, float width, int align,

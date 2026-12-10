@@ -197,8 +197,10 @@ public class Overlay {
         return toTextY(fromTop);
     }
 
-    /** How many prebuilt text blocks are queued for this frame (tests: a torn leaf of the tale's book queues none). */
+    /** How many prebuilt text blocks are queued for this frame (tests: a torn leaf of the tale's book queues its number only). */
     int queuedBlocks() { return blockQueue.size; }
+    /** The {@code i}th block queued this frame (tests). */
+    BitmapFontCache queuedBlock(int i) { return blockQueue.get(i); }
 
     /** Call once before any other method each frame the overlay is drawn. */
     public void beginFrame() {
@@ -318,6 +320,27 @@ public class Overlay {
     /** Height (px) that {@code text} will wrap to at {@code wrapWidth} in the story font, for the book's layout math. */
     public float storyHeight(String text, float wrapWidth) {
         return new GlyphLayout(storyFont, text, Color.WHITE, wrapWidth, Align.left, true).height;
+    }
+
+    /**
+     * The page number of leaf {@code leaf} of the book (0 is the first, #920, D215), cut once: "n / count" in the small size, in the
+     * outer corner of its side, in the story ink on a held leaf and in the pale one on a {@code torn} leaf. The three pieces are placed
+     * one by one, as the font's own space would split them too far apart. Draw it with {@link #queueBlock(BitmapFontCache, float)}.
+     */
+    public BitmapFontCache pageNumberBlock(int leaf, boolean torn) {
+        Color ink = torn ? IntroBook.TORN_NUMBER_INK : STORY_INK;
+        GlyphLayout number = new GlyphLayout(hintFont, Integer.toString(leaf + 1), ink, 0f, Align.left, false),
+            slash = new GlyphLayout(hintFont, "/", ink, 0f, Align.left, false),
+            count = new GlyphLayout(hintFont, Integer.toString(TaleSpreads.bookLeafCount()), ink, 0f, Align.left, false);
+        float width = number.width + slash.width + count.width + 2f * IntroBook.NUMBER_SLASH_GAP;
+        float x = IntroBook.isRight(leaf) ? IntroBook.NUMBER_RIGHT - width : IntroBook.NUMBER_LEFT;
+        float y = toTextY(IntroBook.NUMBER_TOP);
+        BitmapFontCache block = new BitmapFontCache(hintFont, hintFont.usesIntegerPositions());
+        block.addText(number, x, y);
+        x += number.width + IntroBook.NUMBER_SLASH_GAP;
+        block.addText(slash, x, y);
+        block.addText(count, x + slash.width + IntroBook.NUMBER_SLASH_GAP, y);
+        return block;
     }
 
     public void hint(String text, float centerX, float yFromTop) {

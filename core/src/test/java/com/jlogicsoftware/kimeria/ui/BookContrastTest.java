@@ -62,6 +62,21 @@ class BookContrastTest {
             }
     }
 
+    /** #920, D215: each ink of the page number on every pixel under the widest number of its corner, on a held and on a torn leaf. */
+    @Test void thePageNumberIsReadableOnAHeldAndOnATornLeaf() throws IOException {
+        BufferedImage book = image(OPEN_BOOK), torn = image(IntroBook.TORN_ART);
+        int widest = 38, top = (int) IntroBook.NUMBER_TOP, bottom = top + FontSizes.CAP_HEIGHT;
+        int tornLeft = IntroBook.SPINE_X - IntroBook.LEAF_WIDTH; // the torn strip holds the two leaves side by side from here
+        for (int left : new int[]{(int) IntroBook.NUMBER_LEFT, (int) IntroBook.NUMBER_RIGHT - widest}) {
+            double held = worst(BookPage.INK, book, left, top, left + widest, bottom);
+            double missing = worst(IntroBook.TORN_NUMBER_INK, torn, left - tornLeft, top - IntroBook.LEAF_TOP,
+                left - tornLeft + widest, bottom - IntroBook.LEAF_TOP);
+            System.out.printf("PAGE NUMBER at x %d: %.2f:1 on a held leaf, %.2f:1 on a torn one%n", left, held, missing);
+            assertTrue(held >= MINIMUM, "held, at " + left + ": " + held);
+            assertTrue(missing >= MINIMUM, "torn, at " + left + ": " + missing);
+        }
+    }
+
     @Test void theGiltTitleIsReadableOnTheLeather() throws IOException {
         BufferedImage cover = image(BookCover.ART);
         int left = (int) ((LoadingScene.SCREEN_WIDTH - BookCover.TITLE_WIDTH) / 2f) - BookCover.X;

@@ -46,9 +46,12 @@ public final class ChildMarks {
             this.height = drawing.height * scale;
         }
 
-        /** The drawing in the lower outer corner of the text column of lore page {@code page}, {@code drop} px under the text's foot. */
-        private static Mark margin(Drawing drawing, int page, int scale, float drop) {
-            float columnRight = IntroBook.columnLeft(TaleSpreads.leafOfPage(page)) + IntroBook.COLUMN_WIDTH;
+        /**
+         * The drawing in the lower outer corner of the text column of lore page {@code page}, {@code drop} px under the text's foot and
+         * {@code inset} px in from the column's right edge.
+         */
+        private static Mark margin(Drawing drawing, int page, int scale, float drop, float inset) {
+            float columnRight = IntroBook.columnLeft(TaleSpreads.leafOfPage(page)) + IntroBook.COLUMN_WIDTH - inset;
             return new Mark(drawing, columnRight - drawing.width * scale, IntroPages.PAGE_BOTTOM + drop - drawing.height * scale, scale);
         }
     }
@@ -58,9 +61,11 @@ public final class ChildMarks {
     private static final int WITCH_SCALE = 3, MARGIN_SCALE = 2, ENDING_SCALE = 3, DEAD_SCALE = 4;
     /** The witch stands this much lower, into the foot of the page: at the foot her hat touched the German words (2026-12-10). */
     public static final float WITCH_DROP = 8f;
-    private static final Mark WITCH = Mark.margin(Drawing.WITCH, WITCH_PAGE, WITCH_SCALE, WITCH_DROP),
-        SUN = Mark.margin(Drawing.SUN, SUN_PAGE, MARGIN_SCALE, 0f),
-        KNIGHT = Mark.margin(Drawing.KNIGHT_SMALL, KNIGHT_PAGE, MARGIN_SCALE, 0f);
+    /** The two drawings on right leaves step in from the corner, so that 4 px or more stay between them and the page number (#920). */
+    public static final float WITCH_INSET = 4f, SUN_INSET = 11f;
+    private static final Mark WITCH = Mark.margin(Drawing.WITCH, WITCH_PAGE, WITCH_SCALE, WITCH_DROP, WITCH_INSET),
+        SUN = Mark.margin(Drawing.SUN, SUN_PAGE, MARGIN_SCALE, 0f, SUN_INSET),
+        KNIGHT = Mark.margin(Drawing.KNIGHT_SMALL, KNIGHT_PAGE, MARGIN_SCALE, 0f, 0f);
     /** The sun and the knight on the last page, under the closing word. */
     public static final Mark ENDING_SUN = new Mark(Drawing.SUN, 64f, 130f, ENDING_SCALE),
         ENDING_KNIGHT = new Mark(Drawing.KNIGHT, 160f, 150f, ENDING_SCALE);

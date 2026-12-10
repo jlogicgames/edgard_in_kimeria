@@ -15,7 +15,8 @@ import com.jlogicsoftware.kimeria.localization.Msg;
  * and the last turn fades to black. With instant text (#342) a page appears whole and turns at once.
  * <p>The opening is read on an open book (#535, #536, D133): a page is a leaf, two leaves make a spread. The left leaf reads, a
  * press moves on to the right leaf (the left one stays), and the next press turns the spread: both leaves' text fades, the
- * right leaf flies over the spine and the next spread's left leaf starts. Instant text skips the fade and the flight.
+ * right leaf flies over the spine and the next spread's left leaf starts. Instant text skips the fade and the flight. The leaves
+ * of the opening and of a chapter are leaves of {@link TaleSpreads} and carry their page numbers (#920, D215); the ending's do not.
  * <p>The ending is on the same book (#903, D217), three spreads: two leaves of text; the Kimeria arms on a left leaf with the
  * paragraph that brings the light back beside them; and the last page, the closing word with the inside of the back cover
  * ({@link Endpaper}, #904), which shows whole at once and closes the book at the next press. The arms' leaf has no words: the
@@ -70,6 +71,8 @@ public final class IntroScreen {
     private final String text;
     private final IntroPages pages;
     private final BitmapFontCache[] blocks;
+    /** Per leaf, its page number in the book; null for the ending, which is not numbered, and when nothing is drawn (tests). */
+    private BitmapFontCache[] numbers;
     /** The open book behind the pages; null in headless tests. */
     private final IntroBook book;
     /** True when the pages are the leaves of a book, even when no art is drawn (tests, headless). */
@@ -162,11 +165,15 @@ public final class IntroScreen {
     }
 
     /**
-     * The opening on its book (#535, #536, D133): one page per leaf, each leaf measured in the story font at the leaf's column, the text
-     * blocks built once at load, left-aligned in dark ink at the column of their leaf.
+     * The opening or a chapter on its book (#535, #536, D133): one page per leaf, each leaf measured in the story font at the leaf's column,
+     * the text blocks built once at load, left-aligned in dark ink at the column of their leaf. {@code firstLeaf} is the leaf of the book
+     * ({@link TaleSpreads}) that {@code leaves[0]} is, so each leaf carries the same page number as in the reader (#920, D215).
      */
-    public static IntroScreen openBook(String[] leaves, Overlay overlay, Assets assets, float screenWidth, boolean instant) {
-        return onBook(String.join("\n\n", leaves), leaves, overlay, assets, screenWidth, instant, null);
+    public static IntroScreen openBook(String[] leaves, int firstLeaf, Overlay overlay, Assets assets, float screenWidth, boolean instant) {
+        IntroScreen story = onBook(String.join("\n\n", leaves), leaves, overlay, assets, screenWidth, instant, null);
+        story.numbers = new BitmapFontCache[leaves.length];
+        for (int leaf = 0; leaf < leaves.length; leaf++) story.numbers[leaf] = overlay.pageNumberBlock(firstLeaf + leaf, false);
+        return story;
     }
 
     private static IntroScreen onBook(String text, String[] leaves, Overlay overlay, Assets assets, float screenWidth, boolean instant,
@@ -339,6 +346,18 @@ public final class IntroScreen {
     }
 
     /**
+     * How strongly the two page numbers of the open spread show (#920): they are printed on the page, so they are there with the book
+     * (under the story's black fade) and go only with the text as the spread turns: none is drawn while the leaf flies.
+     */
+    public float pageNumberAlpha() {
+        if (state == State.DONE) return 0f;
+        return phase == Phase.TURN ? turnFade() : 1f;
+    }
+
+    /** The page number block of {@code leaf} of this story; null when its leaves are not numbered. */
+    BitmapFontCache pageNumber(int leaf) { return numbers == null ? null : numbers[leaf]; }
+
+    /**
      * The arms frame now: dark for a short hold when their leaf starts, then the lighting steps, then lit; the text beside them
      * appears only after that (D95, #573). Lit at once with instant text or a press. An Escape on their leaf freezes the frame it
      * had while the story fades out.
@@ -381,6 +400,10 @@ public final class IntroScreen {
         if (book != null) book.drawLeafInFlight(batch, flight); // over everything the pages carry
         if (blocks == null) return;
         for (int i = pages.first(leaves && IntroBook.isRight(page) ? page - 1 : page); i < pages.end(page); i++) overlay.queueBlock(blocks[i], paragraphAlpha(i));
+        if (numbers != null) {
+            int left = TaleSpreads.leafOf(page / TaleSpreads.LEAVES_PER_SPREAD, 0);
+            for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++) overlay.queueBlock(numbers[left + side], pageNumberAlpha());
+        }
         if (endpaper != null && endpaperShown() && state != State.DONE) endpaper.drawSpread(batch, overlay);
         if (state == State.READING && phase == Phase.WAIT && lock <= 0f) drawCue(batch);
         BitmapFontCache hint = skipHint == SkipHint.KEYBOARD ? keyboardHint : skipHint == SkipHint.GAMEPAD ? gamepadHint : null;

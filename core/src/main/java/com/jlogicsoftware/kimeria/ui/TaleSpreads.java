@@ -82,12 +82,14 @@ public final class TaleSpreads {
     /** True when leaf {@code leaf} of the book is held in {@code mask}: told (the opening) or found (a page); otherwise it is torn out. */
     public static boolean leafHeld(int mask, int leaf) { return told(mask, LEAF_ENTRY[leaf]); }
 
-    /** The book's leaf that carries page {@code page} (1 to {@link #PAGE_COUNT}), at its fixed place. */
-    public static int leafOfPage(int page) {
-        int entry = PAGE_FIRST + page - 1;
+    /** The first leaf of the book that registry entry {@code entry} is written on. */
+    public static int firstLeafOfEntry(int entry) {
         for (int leaf = 0; leaf < LEAF_ENTRY.length; leaf++) if (LEAF_ENTRY[leaf] == entry) return leaf;
-        throw new IllegalArgumentException("No page " + page);
+        throw new IllegalArgumentException("No entry " + entry);
     }
+
+    /** The book's leaf that carries page {@code page} (1 to {@link #PAGE_COUNT}), at its fixed place. */
+    public static int leafOfPage(int page) { return firstLeafOfEntry(PAGE_FIRST + page - 1); }
 
     /** The spread of the book that page {@code page} (1 to {@link #PAGE_COUNT}) is on. */
     public static int spreadOfPage(int page) { return leafOfPage(page) / LEAVES_PER_SPREAD; }

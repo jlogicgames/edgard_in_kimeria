@@ -20,6 +20,13 @@ public final class IntroBook {
     public static final int LEAF_WIDTH = 290, LEAF_HEIGHT = 298, LEAF_TOP = 20, SPINE_X = 320;
     /** The text columns: left edge on each leaf and the wrap width (the 30 px story font, {@link FontSizes#STORY}). */
     public static final float COLUMN_LEFT = 56f, COLUMN_RIGHT = 348f, COLUMN_WIDTH = 236f;
+    /**
+     * The page number of every leaf (#920, D215), in the bottom outer corner: the top of its digits (screen Y down), its outer edge on a
+     * left and on a right leaf, and the blank on each side of the slash.
+     */
+    public static final float NUMBER_TOP = 297f, NUMBER_LEFT = 40f, NUMBER_RIGHT = 600f, NUMBER_SLASH_GAP = 3f;
+    /** On a torn leaf the number stands on the dark board, in the leaf's own shade of parchment; on a held one it is in the story ink. */
+    public static final Color TORN_NUMBER_INK = new Color(0xa69168ff);
     /** Blank between paragraphs: one line of the story font. */
     public static final float PARAGRAPH_GAP = FontSizes.STORY;
     /**

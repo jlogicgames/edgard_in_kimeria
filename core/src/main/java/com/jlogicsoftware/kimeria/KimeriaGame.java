@@ -758,7 +758,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         taleMask = 0; // the opening tells it again, spread by spread
         pagesRead = 0;
         taleSpread = 0;
-        startStory(IntroScreen.openBook(introLeaves(), overlay, assets, LOGICAL_W, instantText()), UiState.INTRO);
+        startStory(IntroScreen.openBook(introLeaves(), TaleSpreads.firstLeafOfEntry(0), overlay, assets, LOGICAL_W, instantText()), UiState.INTRO);
     }
 
     private boolean storyScreenActive() { return uiState == UiState.INTRO || uiState == UiState.ENDING; }
@@ -2093,7 +2093,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             savedProgress.setForestChapterTold(true);
             releaseLevelState();
             chapterSeam = true;
-            startStory(IntroScreen.openBook(forestChapterLeaves(), overlay, assets, LOGICAL_W, instantText()), UiState.INTRO);
+            startStory(IntroScreen.openBook(forestChapterLeaves(), TaleSpreads.firstLeafOfEntry(TaleSpreads.FOREST_CHAPTER), overlay, assets, LOGICAL_W,
+                instantText()), UiState.INTRO);
             return;
         }
         startLoadingLevel();

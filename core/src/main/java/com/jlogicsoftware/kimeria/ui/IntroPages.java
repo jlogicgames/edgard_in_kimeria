@@ -12,6 +12,8 @@ public final class IntroPages {
     public static final float TEXT_TOP = 40f, MAX_HEIGHT = 264f;
     /** The lowest a leaf's text may reach, from the screen top. */
     public static final float PAGE_BOTTOM = TEXT_TOP + MAX_HEIGHT;
+    /** The lowest the text of a numbered leaf (the leaves of {@link TaleSpreads}) may reach: its number stands below (#920, D215). */
+    public static final float NUMBERED_BOTTOM = 290f;
 
     private final String[] paragraphs;
     private final float[] tops, heights;
