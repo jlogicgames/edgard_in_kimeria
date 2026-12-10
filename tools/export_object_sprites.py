@@ -176,6 +176,28 @@ def rim_objects():
         print(target.relative_to(ROOT), 'moon rim')
 
 
+def grid_master(name):
+    # A HUD icon typed by hand as a grid (the Bat wing jar #345, the Mushroom D43) is converted 1:1 into its master PNG:
+    # each character looked up in the grid's colour table, nothing drawn. Written only when a pixel changed.
+    source = ROOT / 'art/hud' / f'{name}-master.grid'
+    if not source.exists():
+        return
+    size, colors, frames = grids.parse(source)
+    if size != HUD_ICON_SIZE or len(frames) != 1:
+        raise ValueError(f'{source.name} must hold one {HUD_ICON_SIZE} frame')
+    clear = bytes(RGB_CHANNELS + 1)  # one transparent RGBA pixel
+    data = b''.join(bytes(colors[char] + (OPAQUE_ALPHA,)) if colors[char] else clear
+                    for row in frames[0][1] for char in row)
+    master = Image.frombytes('RGBA', size, data)
+    target = ROOT / 'art/hud' / f'{name}-master.png'
+    if target.exists():
+        with Image.open(target) as written:
+            if written.convert('RGBA').tobytes() == master.tobytes():
+                return
+    master.save(target)
+    print(target.relative_to(ROOT))
+
+
 if __name__ == '__main__':
     for name, size in WORLD_FRAMES.items():
         export(ROOT / 'art/objects' / f'{name}-pixel.png',
@@ -189,6 +211,7 @@ if __name__ == '__main__':
     export_platform()
     rim_objects()
     for name in HUD_ICONS:
+        grid_master(name)
         source = ROOT / 'art/hud' / f'{name}-master.png'
         export(source, ROOT / 'assets/images/HUD' / f'{name}.png', HUD_ICON_SIZE, False)
     from forest_trap_sprites import export_all as export_forest_traps
