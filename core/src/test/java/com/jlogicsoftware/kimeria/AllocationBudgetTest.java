@@ -3198,19 +3198,6 @@ class AllocationBudgetTest {
     }
 
     /**
-     * The healer's checklist text asked for every frame with unchanged inputs (the frame cost). The rebuild after a change is an event,
-     * measured at about 4.3 KB (35.7 B/frame when the input flips every 120 frames), once per pickup, coin or language change.
-     */
-    @Test void healerChecklistText() {
-        HealerDialogueView view = new HealerDialogueView(harness.assets());
-        int[] length = new int[1];
-        double bytes = AllocationProbe.bytesPerFrame(i -> length[0] += view.checklistText(Language.ENGLISH, false,
-            true, true, false, 1, 3).length());
-        assertTrue(length[0] > 0, "the checklist must have text");
-        assertWithinBudget("HealerDialogueView checklist", CHECKLIST_CEILING, bytes);
-    }
-
-    /**
      * One healer dialogue line revealing frame after frame (update, the visible-letter count the renderer asks for, the
      * "fully revealed" check), with instant text off and on. {@code text()} builds a substring and is for tests and
      * events, not for the frame; the view uses {@code visibleCharacters}.
@@ -3330,12 +3317,13 @@ class AllocationBudgetTest {
         for (boolean instant : new boolean[]{false, true}) {
             Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
             IntroScreen[] endings = new IntroScreen[ENDING_COPIES];
-            for (int i = 0; i < endings.length; i++) endings[i] = IntroScreen.open(ending, overlay, harness.assets(), 640, instant, arms);
+            for (int i = 0; i < endings.length; i++) endings[i] = IntroScreen.openEnding(ending, overlay, harness.assets(), 640, instant, arms);
             // One whole ending first, outside the measurement, so every state change (lit, Escape, fade, done) has run once.
-            IntroScreen first = IntroScreen.open(ending, overlay, harness.assets(), 640, instant, arms);
+            IntroScreen first = IntroScreen.openEnding(ending, overlay, harness.assets(), 640, instant, arms);
             while (!first.done()) {
                 first.update(STEP);
-                if (first.state() == IntroScreen.State.READING && first.armsFrame() == KimeriaArms.LIT) first.skip();
+                first.turn(); // the lock paces the leaves: the first spread, its turn, then the arms
+                if (first.state() == IntroScreen.State.READING && first.armsShown() && first.armsFrame() == KimeriaArms.LIT) first.skip();
                 overlay.beginFrame();
                 first.render(batch, overlay);
                 overlay.flushText(batch);
@@ -3345,7 +3333,8 @@ class AllocationBudgetTest {
                 IntroScreen intro = endings[at[0]];
                 if (intro.done() && at[0] < endings.length - 1) intro = endings[++at[0]];
                 intro.update(STEP);
-                if (intro.state() == IntroScreen.State.READING && intro.armsFrame() == KimeriaArms.LIT) { lit[0]++; intro.skip(); }
+                if (!intro.armsShown()) intro.turn(); // a press on the arms' leaf would cut the lighting short
+                if (intro.state() == IntroScreen.State.READING && intro.armsShown() && intro.armsFrame() == KimeriaArms.LIT) { lit[0]++; intro.skip(); }
                 overlay.beginFrame();
                 intro.render(batch, overlay);
                 overlay.flushText(batch);
@@ -3357,21 +3346,7 @@ class AllocationBudgetTest {
         }
     }
 
-    /** The story on black, packed greedily: the ending's path (D77), measured over many copies so pages keep turning. */
-    @Test void pagedIntro() {
-        harness.font = new MetricsFont(FontSizes.BODY);
-        String opening = com.jlogicsoftware.kimeria.localization.Catalog.parse("en",
-            new com.badlogic.gdx.backends.headless.HeadlessFiles().internal("localization/en.json").readString("UTF-8")).get("ENDING_STORY");
-        String story = String.join("\n\n", java.util.Collections.nCopies(2 * PAGED_INTRO_COPIES, opening));
-        for (boolean instant : new boolean[]{false, true}) {
-            Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
-            IntroScreen intro = IntroScreen.open(story, overlay, harness.assets(), 640, instant);
-            assertTrue(intro.pages().pageCount() >= 50, "the scenario needs many pages");
-            measurePagedStory("paged intro", overlay, intro, instant);
-        }
-    }
-
-    /** The opening on its book (D133): leaves, spreads, the leaf in flight, in the story font; the same budget as the pages on black. */
+    /** The opening on its book (D133): leaves, spreads, the leaf in flight, in the story font; under the paged story's budget. */
     @Test void introBook() {
         harness.font = new MetricsFont(FontSizes.STORY);
         java.util.Map<String, String> english = com.jlogicsoftware.kimeria.localization.Catalog.parse("en",

@@ -107,10 +107,8 @@ class CampaignFlowTest {
             new com.badlogic.gdx.utils.viewport.Viewport() { @Override public com.badlogic.gdx.math.Vector2 unproject(com.badlogic.gdx.math.Vector2 v) { return v; } },
             640, 360, true));
         set("overlay", new Overlay(assets, 640, 360, null) {
-            @Override public float bodyHeight(String text, float width) { return 120; }
             @Override public float storyHeight(String text, float width) { return 100; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache storyBlock(String text, float x, float y, float width) { return null; }
-            @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache bodyBlock(String text, float x, float y, float width) { return null; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache hintBlock(String text, float rightX, float y) { return null; }
         });
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class[]{Music.class}, (p, m, a) -> {
@@ -315,14 +313,19 @@ class CampaignFlowTest {
         assertEquals("forest-1", get("FOREST_CHAPTER_SEAM"));
     }
 
-    @Test void scriptedDialoguesAreSkippablePressByPressWithAtMostTwoPressesPerLine() throws Exception {
+    @Test void scriptedDialoguesAreSkippablePressByPressWithAtMostTwoPressesPerPage() throws Exception {
         for (HealerDialogue dialogue : List.of(HealerDialogue.taleFairy(false), HealerDialogue.taleWitch(false), HealerDialogue.taleFire(false),
             HealerDialogue.firstDeath(), HealerDialogue.tutorialEnd(false))) {
-            int presses = 0; HealerDialogue.Choice result = null;
-            while (result == null && presses < 40) { result = dialogue.advance(Language.ENGLISH); presses++; }
+            int presses = 0, pages = 1; HealerDialogue.Choice result = null;
+            while (result == null && presses < 40) {
+                Msg line = dialogue.currentLine(); int page = dialogue.page();
+                result = dialogue.advance(Language.ENGLISH); presses++;
+                if (line != dialogue.currentLine() || page != dialogue.page()) pages++;
+            }
             assertEquals(HealerDialogue.Choice.CONTINUE, result);
             int lines = dialogue.kind() == HealerDialogue.Kind.TUTORIAL_END ? 4 : 1; // #773: a short piece is one line, the farewell four
-            assertTrue(presses <= 2 * lines, "skippable in at most two presses per line: " + presses);
+            assertTrue(pages <= 2 * lines, "at most two pages to a line (D217): " + pages);
+            assertTrue(presses <= 2 * pages, "skippable in at most two presses per page: " + presses);
         }
     }
 

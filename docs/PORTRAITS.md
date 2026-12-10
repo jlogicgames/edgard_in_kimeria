@@ -42,14 +42,14 @@ reload supports same-size texture changes; restart it after changing dimensions.
 
 ## Rendering and lifecycle
 
-**On the book ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), 2026-12-09):** the portraits and their frames stay as they are and become the book's illustrations ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)).
+**On the book ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), 2026-12-09):** the portraits and their frames stay as they are and are the book's illustrations ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)).
 
 **Dialogue screen (D78, #337, 2026-11-16).** The renderer fits the full canvas proportionally
-in the **160 × 160 logical-pixel** opening of each 176 px portrait window (158 × 158 until
+in the **128 × 128 logical-pixel** opening of each 144 px portrait window (160 × 160 on the screen before the book, #903; 158 × 158 until
 [D142](DECISIONS.md#d142-the-dialogue-screen-stands-still-centred-names-an-even-text-box-a-darker-listener-616-amends-d78-d134-2026-11-25);
 64 × 64 in 88 px frames before D78); Edgard is on the left, the healer on the right, both facing the viewer
 (the healer is never mirrored: his staff stays in his right hand). At a 1280 × 720 window
-a portrait occupies 320 × 320 physical pixels from the 256 px source. The window opening is
+a portrait occupies 256 × 256 physical pixels from the 256 px source. The window opening is
 a dusk blue (`3d4a68`) so the portraits' dark contours read against it. Both stand still: the speaker is drawn
 as is, the listener is multiplied by (0.46, 0.49, 0.60)
 and keeps an outline of 0.21 (Edgard) and 0.22 (healer) against the opening, held by

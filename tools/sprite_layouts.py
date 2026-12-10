@@ -190,17 +190,12 @@ ENEMY_IMAGES = {sheet: size for sheet, _, size, _ in ENEMY_SHEETS.values()}
 # strip each; name -> (frame size, ordered frame names). The nine-patch insets are in HealerDialogueView.
 DIALOGUE_SHEETS = {
     'window': ((32, 32), ('lit', 'dim')),
-    'crest': ((17, 7), ('lit', 'dim')),
-    'plate': ((16, 22), ('lit', 'dim')),
-    'box': ((24, 24), ('box',)),
-    'page': ((24, 24), ('page',)),
-    'choice': ((16, 26), ('idle', 'selected')),
-    'thread': ((284, 32), ('thread',)),
+    'thread': ((188, 16), ('spread', 'meeting')),
     'glint': ((13, 13), ('glint',)),
 }
 DIALOGUE_IMAGES = {name: (size[0] * len(frames), size[1]) for name, (size, frames) in DIALOGUE_SHEETS.items()}
 # Frames with no transparent pixel (bands with an opaque fill); the rest keep binary alpha.
-OPAQUE_DIALOGUE_IMAGES = {'window', 'plate', 'box', 'page', 'choice'}
+OPAQUE_DIALOGUE_IMAGES = {'window'}
 # The boss health bar (#543): hand-drawn grids in art/ui/boss -> assets/images/ui/boss/<name>.png, one frame each; name -> size.
 # BossHud draws the frame at (0, 0) and twelve segments in its well; the sizes are its FRAME_* and SEGMENT_* constants. The elixir
 # (#847) is the 16 px icon beside the label (BossHud ELIXIR_SIZE, HealerDialogueView ELIXIR_ART), drawn untinted.

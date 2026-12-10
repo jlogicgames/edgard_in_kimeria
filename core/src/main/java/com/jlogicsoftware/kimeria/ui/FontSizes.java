@@ -18,14 +18,14 @@ public final class FontSizes {
      * next line's highest accent (from 1).
      */
     public static final int TEXT_LINE = 15, LARGE_LINE = 30;
-    /** Twice {@link #TEXT}: the title, the story, the zone message and the rotate prompt. */
+    /** Twice {@link #TEXT}: the title, the story, the healer's words, the zone message and the rotate prompt. */
     public static final int LARGE = 24;
-    /** The FPS counter, the menu hint, the boss label and the label above the hero. */
+    /** The FPS counter, the menu hint, the boss label, the label above the hero, and the names and prompts of a dialogue. */
     public static final int LABEL = TEXT;
     /** Paragraph text: About, rules, menu body, story pages. */
     public static final int BODY = TEXT;
-    /** Dialogue lines, choice buttons, checklist, speaker names. */
-    public static final int DIALOGUE = TEXT;
+    /** A dialogue's words, choices and counts, at the story's size so they read on a phone (D217, the author 2026-12-10). */
+    public static final int DIALOGUE = LARGE;
     /** The portrait strip's "rotate the phone" prompt (D140, #493), the one text left in the touch controls (D138, #492), drawn in the strip's own units. */
     public static final int ROTATE_PROMPT = LARGE;
     /** Menu buttons and the coin count. */

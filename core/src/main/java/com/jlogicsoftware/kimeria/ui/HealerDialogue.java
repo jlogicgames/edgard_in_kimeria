@@ -5,7 +5,10 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Dialogue timeline; input edges and rendering are supplied by the host. */
+/**
+ * Dialogue timeline; input edges and rendering are supplied by the host. A line too long for one leaf is cut into pages by a
+ * blank line in its catalog text (D217): the translator's breaks, never the font's. Each page is revealed and left like a line.
+ */
 public final class HealerDialogue {
     public enum Choice {
         RETURN, BREW, FIGHT, CONTINUE,
@@ -35,9 +38,11 @@ public final class HealerDialogue {
     private final boolean tiesThread;
     /** Back (#797) and a line already read show whole at once: the letters and the line clock stand where a finished line would. */
     private static final float REVEALED = Float.MAX_VALUE, SETTLED_SECONDS = 10f;
-    private int line, selected;
-    /** The furthest line reached: stepping back and forward again passes only lines already read, and shows them whole. */
-    private int furthest;
+    /** What cuts a line's text into pages. */
+    private static final String PAGE_BREAK = "\n\n";
+    private int line, page, selected;
+    /** The furthest page reached (line, page): stepping back and forward again passes only pages already read, and shows them whole. */
+    private int furthest, furthestPage;
     private float characters;
     /** Seconds since the dialogue opened (capped at the opening) and since the current line's letters began; paused time does not count. */
     private float opened, lineTime, time;
@@ -178,13 +183,43 @@ public final class HealerDialogue {
     public Msg currentLine() { return lines.get(line); }
     public void setInstantText(boolean instant) { instantText = instant; }
     public boolean instantText() { return instantText; }
-    /** How many letters of the line show now; the per-frame renderer asks this instead of {@link #text}, which builds a substring. */
+    /** Which page of the line is on screen, from 0 (a language switch can leave it past the last; the text then clamps). */
+    public int page() { return page; }
+    /** How many pages the line has in {@code language}. Allocation free, as are {@link #pageStart} and {@link #pageEnd}. */
+    public int pageCount(Language language) {
+        String all = completeText(language);
+        int count = 1;
+        for (int at = all.indexOf(PAGE_BREAK); at >= 0; at = all.indexOf(PAGE_BREAK, at + PAGE_BREAK.length())) count++;
+        return count;
+    }
+    /** Where the page on screen starts in {@link #completeText}. */
+    public int pageStart(Language language) {
+        String all = completeText(language);
+        int start = 0;
+        for (int i = 0; i < page; i++) {
+            int next = all.indexOf(PAGE_BREAK, start);
+            if (next < 0) break;
+            start = next + PAGE_BREAK.length();
+        }
+        return start;
+    }
+    /** One past the last character of the page on screen. */
+    public int pageEnd(Language language) {
+        int end = completeText(language).indexOf(PAGE_BREAK, pageStart(language));
+        return end < 0 ? completeText(language).length() : end;
+    }
+    private int pageLength(Language language) { return pageEnd(language) - pageStart(language); }
+    /** How many letters of the page show now; the per-frame renderer asks this instead of {@link #text}, which builds a substring. */
     public int visibleCharacters(Language language) {
-        int length = completeText(language).length();
+        int length = pageLength(language);
         return instantText ? length : Math.min(length, (int) characters);
     }
-    public String text(Language language) { return completeText(language).substring(0, visibleCharacters(language)); }
-    public boolean fullyRevealed(Language language) { return instantText || characters >= completeText(language).length(); }
+    /** The letters on screen now. */
+    public String text(Language language) {
+        int start = pageStart(language);
+        return completeText(language).substring(start, start + visibleCharacters(language));
+    }
+    public boolean fullyRevealed(Language language) { return instantText || characters >= pageLength(language); }
     public String completeText(Language language) { return lines.get(line).t(language); }
     public boolean edgardSpeaking() { return lines.get(line).name().startsWith("EDGARD_"); }
     public boolean choosing() { return choosing; }
@@ -207,13 +242,13 @@ public final class HealerDialogue {
     }
 
     /**
-     * As above, with the Back press (#797: Backspace, the pad's B, a tap on the left of the box). A Back press never also advances;
-     * it is spent without effect on the first line, at the choices (even when its button also confirms) and once the conversation is finished.
+     * As above, with the Back press (#797: Backspace, the pad's B, a tap on the lower left). A Back press never also advances;
+     * it is spent without effect on the first page, at the choices (even when its button also confirms) and once the conversation is finished.
      */
     public Choice interact(Language language, boolean freshAdvance, int navigation, boolean confirm, int clicked, boolean back) {
         if (opened < OPEN_SECONDS) return null;
         if (!choosing) {
-            if (back) { back(); return null; }
+            if (back) { back(language); return null; }
             return freshAdvance ? advance(language) : null;
         }
         if (navigation != 0) { move(navigation); return null; }
@@ -222,16 +257,20 @@ public final class HealerDialogue {
         return confirm ? choices().get(selected) : null;
     }
 
-    /** True when {@link #back} would act: past the opening, not on the first line, not at the choices, not finished. */
-    public boolean canGoBack() { return opened >= OPEN_SECONDS && !choosing && !finished && line > 0; }
+    /** True when {@link #back} would act: past the opening, not on the first page, not at the choices, not finished. */
+    public boolean canGoBack() { return opened >= OPEN_SECONDS && !choosing && !finished && (line > 0 || page > 0); }
 
     /**
-     * Shows the previous line of this conversation (#797), whole and settled: no letters typed again, no thread draw-in, and the thread stays
-     * as tied. False and nothing changes on the first line, across a choice and after the conversation has finished.
+     * Shows the previous page of this conversation (#797), whole and settled: no letters typed again, no thread draw-in, and the
+     * thread stays as tied. False and nothing changes on the first page, across a choice and after the conversation has finished.
      */
-    public boolean back() {
+    public boolean back(Language language) {
         if (!canGoBack()) return false;
-        line--;
+        if (page > 0) page = Math.min(page, pageCount(language) - 1) - 1;
+        else {
+            line--;
+            page = pageCount(language) - 1;
+        }
         characters = REVEALED;
         lineTime = SETTLED_SECONDS;
         return true;
@@ -239,19 +278,27 @@ public final class HealerDialogue {
 
     public Choice advance(Language language) {
         if (choosing || finished) return null;
-        int length = completeText(language).length();
+        int length = pageLength(language);
         if (!instantText && characters < length) { characters = length; return null; }
-        if (line + 1 < lines.size()) {
-            line++;
-            boolean read = line <= furthest; // a line stepped back from is not typed again
-            furthest = Math.max(furthest, line);
-            characters = read ? REVEALED : 0;
-            lineTime = read ? SETTLED_SECONDS : 0;
-        }
+        if (page + 1 < pageCount(language)) turnTo(line, page + 1); // the same line goes on: its clock runs, the thread keeps drawing
+        else if (line + 1 < lines.size()) lineTime = turnTo(line + 1, 0) ? SETTLED_SECONDS : 0;
         else if (kind == Kind.BOSS_RETRY) choosing = true;
         else if (scripted()) { finished = true; return Choice.CONTINUE; }
         else if (eligible && !paid) return Choice.BREW;
         else choosing = true;
         return null;
+    }
+
+    /** Puts a page on screen; one read before is not typed again. True when it was read before. */
+    private boolean turnTo(int nextLine, int nextPage) {
+        boolean read = nextLine < furthest || nextLine == furthest && nextPage <= furthestPage;
+        if (!read) {
+            furthest = nextLine;
+            furthestPage = nextPage;
+        }
+        line = nextLine;
+        page = nextPage;
+        characters = read ? REVEALED : 0;
+        return read;
     }
 }

@@ -6,8 +6,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class IntroScreenTest {
     private static final String STORY = "a\n\nb\n\nc"; // 100 px each: a and b share page one, c is page two
 
+    /** Two pages, without a book: "a" and "b" share the first. */
+    private static IntroPages twoPages() { return IntroPages.ofLeaves(new String[]{"a\n\nb", "c"}, p -> 100f, IntroPages.TEXT_TOP, 12f); }
+
     private static IntroScreen story(boolean instant) {
-        return new IntroScreen(STORY, IntroPages.split(STORY, p -> 100f), null, instant, 640f, null);
+        return new IntroScreen(STORY, twoPages(), null, instant, 640f, null);
     }
 
     private static IntroScreen reading(boolean instant) {
@@ -30,7 +33,7 @@ class IntroScreenTest {
         assertEquals(2, intro.reachedPages(), "the turn is under way: the next spread's leaf has not started");
         intro.update(IntroScreen.PAGE_TURN_SECONDS + IntroScreen.FLIP_SECONDS);
         assertEquals(3, intro.reachedPages());
-        IntroScreen fading = new IntroScreen(STORY, IntroPages.split(STORY, p -> 100f), null, false, 640f, null);
+        IntroScreen fading = new IntroScreen(STORY, twoPages(), null, false, 640f, null);
         assertEquals(0, fading.reachedPages(), "nothing has been told while the story fades in");
         fading.skip();
         fading.update(30f);
@@ -177,7 +180,7 @@ class IntroScreenTest {
     @Test void theCueIsCentredOnTheSameWidthAsTheText() {
         assertEquals(320f, story(false).cueCenterX());
         String text = "a\n\nb";
-        assertEquals(400f, new IntroScreen(text, IntroPages.split(text, p -> 100f), null, false, 800f, null).cueCenterX());
+        assertEquals(400f, new IntroScreen(text, IntroPages.ofLeaves(new String[]{text}, p -> 100f, IntroPages.TEXT_TOP, 12f), null, false, 800f, null).cueCenterX());
     }
 
     @Test void theCueSpriteIsAnEightPixelTriangleEveryRowNarrowerThanTheOneAbove() throws Exception {
@@ -206,19 +209,46 @@ class IntroScreenTest {
         assertEquals(IntroScreen.State.FADE_IN, story(false).state());
     }
 
-    // #416 (D95): the sun on the ending's arms. A three-paragraph ending (the healer's of #372): the sun lights with "b".
-    private static final String ENDING = "a\n\nb\n\nTHE END";
+    // #416 (D95), #903: the sun on the ending's arms, on the book. Leaves: "a" | "b" | the arms | "sun" and the closing line.
+    private static final String ENDING = "a\n\nb\n\nsun\n\nTHE END";
+    /** The paragraphs beside the arms: the one that brings the light and the closing line (the arms' blank leaf is paragraph 2). */
+    private static final int SUN = 3, THE_END = 4;
 
     private static IntroScreen ending(boolean instant) {
-        IntroPages pages = IntroScreen.split(ENDING, p -> 20f, true);
-        return new IntroScreen(ENDING, pages, null, instant, 640f, null, null);
+        IntroPages pages = IntroPages.ofLeaves(IntroScreen.endingLeaves(ENDING), p -> 20f, IntroPages.TEXT_TOP, IntroBook.PARAGRAPH_GAP);
+        return new IntroScreen(ENDING, pages, null, instant, 640f, null, null, null, true);
     }
 
-    @Test void theSunLightsFirstAndTheTextWaitsForIt() {
+    /** Reads the first spread and turns it: the arms' leaf has just started. */
+    private static IntroScreen atTheArms() {
         IntroScreen intro = ending(false);
-        assertEquals(1, intro.lightParagraph(), "the paragraph before THE END");
-        assertEquals(KimeriaArms.DARK, intro.armsFrame(), "dark while the page fades in");
         intro.update(IntroScreen.FADE_IN_SECONDS);
+        for (int leaf = 0; leaf < 2; leaf++) {
+            revealWhole(intro);
+            waitOutTheLock(intro);
+            assertTrue(intro.turn());
+        }
+        intro.update(IntroScreen.PAGE_TURN_SECONDS + IntroScreen.FLIP_SECONDS);
+        assertEquals(2, intro.pageIndex());
+        return intro;
+    }
+
+    @Test void theEndingIsTwoSpreadsAndTheArmsAreOnTheSecond() {
+        IntroScreen intro = ending(false);
+        assertEquals(4, intro.pages().pageCount(), "four leaves");
+        assertEquals(SUN, intro.lightParagraph(), "the paragraph before THE END");
+        intro.update(IntroScreen.FADE_IN_SECONDS);
+        assertFalse(intro.armsShown(), "no arms on the first spread");
+        revealWhole(intro);
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        assertFalse(intro.armsShown());
+        assertEquals(1f, intro.paragraphAlpha(0), "the left leaf stays while the right one is read");
+        assertTrue(atTheArms().armsShown());
+    }
+
+    @Test void theSunLightsFirstAndTheTextBesideItWaitsForIt() {
+        IntroScreen intro = atTheArms();
         assertEquals(KimeriaArms.DARK, intro.armsFrame());
         intro.update(IntroScreen.ARMS_DARK_HOLD_SECONDS - 0.01f);
         assertEquals(KimeriaArms.DARK, intro.armsFrame(), "still dark just before the lighting");
@@ -227,17 +257,18 @@ class IntroScreenTest {
         for (int i = 0; i < expected.length; i++) {
             intro.update(steps[i]);
             assertEquals(expected[i], intro.armsFrame(), "the lighting steps, 1.0 s in all");
-            assertEquals(0f, intro.paragraphAlpha(0), "no text while the sun is lighting");
-            assertEquals(0f, intro.paragraphAlpha(1));
+            assertEquals(0f, intro.paragraphAlpha(SUN), "no text while the sun is lighting");
         }
         intro.update(0.2f);
         assertEquals(KimeriaArms.LIT, intro.armsFrame());
-        assertEquals(0f, intro.paragraphAlpha(0), "a short beat after the sun is lit, still no text");
-        intro.update(IntroScreen.TEXT_BEAT_SECONDS - 0.02f);
-        assertEquals(0f, intro.paragraphAlpha(0), 1e-3f, "the text starts exactly after the beat");
+        intro.update(IntroScreen.TEXT_BEAT_SECONDS - 0.05f);
+        assertEquals(2, intro.pageIndex(), "a short beat after the sun is lit, still no text");
+        intro.update(0.05f);
+        assertEquals(3, intro.pageIndex(), "the reading goes on by itself to the leaf beside the arms");
+        assertEquals(0f, intro.paragraphAlpha(SUN), 1e-3f, "the text starts exactly after the beat");
         intro.update(IntroScreen.PARAGRAPH_FADE_SECONDS / 2f);
-        assertEquals(0.5f, intro.paragraphAlpha(0), 0.05f, "then it rises");
-        assertEquals(0f, intro.paragraphAlpha(1));
+        assertEquals(0.5f, intro.paragraphAlpha(SUN), 0.05f, "then it rises");
+        assertEquals(0f, intro.paragraphAlpha(THE_END));
         assertEquals(IntroScreen.Phase.REVEAL, intro.phase());
         intro.update(10f);
         assertEquals(IntroScreen.Phase.WAIT, intro.phase());
@@ -245,38 +276,39 @@ class IntroScreenTest {
     }
 
     @Test void aPressDuringTheSunCompletesTheSunAndTheTextStillFollows() {
-        IntroScreen intro = ending(false);
-        intro.update(IntroScreen.FADE_IN_SECONDS);
+        IntroScreen intro = atTheArms();
         waitOutTheLock(intro);
         assertEquals(KimeriaArms.EMBER, intro.armsFrame(), "the sun is lighting");
         assertTrue(intro.turn(), "the press completes the sun");
-        assertEquals(IntroScreen.Phase.REVEAL, intro.phase(), "the page is not shown whole: the animation is not skipped unseen");
-        assertEquals(0f, intro.paragraphAlpha(0), "no text yet");
         assertEquals(KimeriaArms.LIT, intro.armsFrame(), "the sun is in its end state");
+        assertEquals(0f, intro.paragraphAlpha(SUN), "no text yet: the animation is not skipped unseen");
         assertFalse(intro.turn(), "locked after the press");
+        intro.update(1f / 60f);
+        assertEquals(3, intro.pageIndex());
         waitOutTheLock(intro);
-        assertTrue(intro.paragraphAlpha(0) > 0f, "the text has begun to appear");
-        assertTrue(intro.turn(), "the next press shows the whole page (D77)");
+        assertTrue(intro.paragraphAlpha(SUN) > 0f, "the text has begun to appear");
+        assertTrue(intro.turn(), "the next press shows the whole leaf (D77)");
         assertEquals(IntroScreen.Phase.WAIT, intro.phase());
     }
 
-    @Test void withInstantTextTheArmsAreLitFromTheFirstFrame() {
+    @Test void withInstantTextTheArmsAreLitAndTheirSpreadIsWholeAtOnce() {
         IntroScreen intro = ending(true);
-        assertEquals(KimeriaArms.LIT, intro.armsFrame(), "the final state at once, even under the fade-in");
         intro.update(IntroScreen.FADE_IN_SECONDS);
+        for (int leaf = 0; leaf < 2; leaf++) { waitOutTheLock(intro); assertTrue(intro.turn()); }
+        assertEquals(3, intro.pageIndex(), "no wait on the arms' leaf");
         assertEquals(IntroScreen.Phase.WAIT, intro.phase());
+        assertTrue(intro.armsShown());
         assertEquals(KimeriaArms.LIT, intro.armsFrame());
+        assertEquals(1f, intro.paragraphAlpha(SUN));
     }
 
-    @Test void aPressWhileTheEndingTextAppearsShowsTheWholePageAndTheNextEndsTheStory() {
-        IntroScreen intro = ending(false);
-        intro.update(IntroScreen.FADE_IN_SECONDS);
-        waitOutTheLock(intro);
+    @Test void aPressWhileTheLastTextAppearsShowsItWholeAndTheNextEndsTheStory() {
+        IntroScreen intro = atTheArms();
         intro.update(IntroScreen.TEXT_START_AT);
-        assertTrue(intro.turn(), "the press shows the whole page");
-        assertEquals(KimeriaArms.LIT, intro.armsFrame(), "the whole page is the lit arms: no animation to wait for");
-        assertEquals(1f, intro.paragraphAlpha(2));
-        assertFalse(intro.turn(), "locked after the page is shown whole, as on every page");
+        waitOutTheLock(intro);
+        assertTrue(intro.turn(), "the press shows the whole leaf");
+        assertEquals(1f, intro.paragraphAlpha(THE_END));
+        assertFalse(intro.turn(), "locked after the leaf is shown whole, as on every leaf");
         waitOutTheLock(intro);
         assertTrue(intro.turn(), "a fresh press ends the story");
         assertEquals(IntroScreen.State.FADE_OUT, intro.state());
@@ -284,18 +316,11 @@ class IntroScreenTest {
     }
 
     @Test void escapeWhileTheSunIsDarkFadesTheArmsOutDark() {
-        IntroScreen intro = ending(false);
-        intro.update(IntroScreen.FADE_IN_SECONDS + 0.5f);
+        IntroScreen intro = atTheArms();
+        intro.update(0.4f);
         intro.skip();
         intro.update(IntroScreen.FADE_OUT_SECONDS / 2f);
         assertEquals(KimeriaArms.DARK, intro.armsFrame());
-    }
-
-    @Test void theOpeningHasNoArmsAndKeepsItsTextTop() {
-        IntroPages pages = IntroScreen.split(STORY, p -> 100f, false);
-        assertEquals(IntroPages.TEXT_TOP, pages.top(0));
-        assertEquals(IntroScreen.ENDING_TEXT_TOP, IntroScreen.split(STORY, p -> 100f, true).top(0));
-        assertEquals(168f, IntroScreen.ENDING_TEXT_TOP, "arms 40..148, then 20 px to the text (D95)");
     }
 
     // ---- the opening on its book (#535, #536, D133): a page is a leaf, two leaves a spread ----

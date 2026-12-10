@@ -26,7 +26,7 @@ import com.jlogicsoftware.kimeria.effects.Shaders;
  *
  * <p>A menu frame allocates nothing (#464): a string is laid out the first time it is shown and the layout is kept, and the
  * queued draws live in reused arrays. The kept layouts assume the menu's strings come from a fixed set (the catalogs and
- * the labels built from them, and the story paragraphs {@link #bodyHeight} measures); the one changing string, the FPS
+ * the labels built from them, and the story paragraphs prebuilt blocks measure); the one changing string, the FPS
  * counter, has a single layout of its own.
  *
  * <p>Panels/buttons are solid-colour quads, drawn immediately through the
@@ -115,7 +115,7 @@ public class Overlay {
      * the checklist, two choices, two markers); 16 leaves room for #341's line and #338's fairy without an allocation (D78).
      */
     private static final int BLOCK_QUEUE_CAPACITY = 16;
-    /** Prebuilt text blocks ({@link #bodyBlock}) drawn after the queued text; queuing one allocates nothing. */
+    /** Prebuilt text blocks ({@link #textBlock}) drawn after the queued text; queuing one allocates nothing. */
     private final Array<BitmapFontCache> blockQueue = new Array<>(false, BLOCK_QUEUE_CAPACITY);
     /** Per queued block, how many glyphs to draw ({@link #ALL_GLYPHS} for all); a typewriter reveal draws a prefix. */
     private final IntArray blockGlyphs = new IntArray(false, BLOCK_QUEUE_CAPACITY);
@@ -252,18 +252,6 @@ public class Overlay {
     }
 
     /**
-     * Lays {@code text} out once (centred, wrapped, body font) into a cache whose vertices stay fixed, so a screen that
-     * shows the same paragraph for many frames (the paged intro) pays for the layout at load, not per frame.
-     * {@code yFromTop} is the top of the first line, as for {@link #body}. Draw it with {@link #queueBlock}.
-     */
-    public BitmapFontCache bodyBlock(String text, float centerX, float yFromTop, float wrapWidth) {
-        GlyphLayout layout = new GlyphLayout(bodyFont, text, Color.WHITE, wrapWidth, Align.center, true);
-        BitmapFontCache block = new BitmapFontCache(bodyFont, bodyFont.usesIntegerPositions());
-        block.setText(layout, centerX - wrapWidth / 2f, toTextY(yFromTop));
-        return block;
-    }
-
-    /**
      * Lays {@code text} out once in the body font, wrapped at {@code wrapWidth} and aligned {@code align} ({@link Align}) in
      * {@code color}, into a cache for {@link #queueBlock(BitmapFontCache, float)}. {@code leftX} is the left edge of the
      * wrap box and {@code yFromTop} the top of the first line (the Controls table, D135).
@@ -280,7 +268,7 @@ public class Overlay {
         return new GlyphLayout(bodyFont, text, Color.WHITE, wrapWidth, Align.left, true).runs.size;
     }
 
-    /** Queues a {@link #bodyBlock} at {@code alpha}; allocation free, nothing is drawn for an alpha of zero. */
+    /** Queues a prebuilt block at {@code alpha}; allocation free, nothing is drawn for an alpha of zero. */
     public void queueBlock(BitmapFontCache block, float alpha) {
         if (alpha <= 0f) return;
         block.setAlphas(alpha);
@@ -310,7 +298,7 @@ public class Overlay {
     }
 
     /**
-     * As {@link #bodyBlock} for the intro book (D133): the story font, dark ink and left-aligned lines, the column's left edge
+     * A prebuilt block of the intro book (D133): the story font, dark ink and left-aligned lines, the column's left edge
      * at {@code leftX}. Draw it with {@link #queueBlock(BitmapFontCache, float)}.
      */
     public BitmapFontCache storyBlock(String text, float leftX, float yFromTop, float wrapWidth) {
@@ -323,11 +311,6 @@ public class Overlay {
     /** Height (px) that {@code text} will wrap to at {@code wrapWidth} in the story font, for the book's layout math. */
     public float storyHeight(String text, float wrapWidth) {
         return new GlyphLayout(storyFont, text, Color.WHITE, wrapWidth, Align.left, true).height;
-    }
-
-    /** Height (px) that {@code text} will wrap to at {@code wrapWidth} in the body font, for layout math. */
-    public float bodyHeight(String text, float wrapWidth) {
-        return wrapped(bodyLayouts, bodyFont, text, Color.WHITE, wrapWidth).height;
     }
 
     public void hint(String text, float centerX, float yFromTop) {

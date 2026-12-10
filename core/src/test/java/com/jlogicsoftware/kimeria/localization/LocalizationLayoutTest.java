@@ -180,45 +180,31 @@ class LocalizationLayoutTest {
     }
 
     /**
-     * D70, D78: the 18 px ingredient checklist (the middle column between the portrait windows, from y 16, an icon beside each row, #540) ends above the
-     * first choice, and every choice label with its two markers fits the middle column, in every language and state.
+     * #903, D217: the meeting before the boss in every language, at the story's size: each count fits under its icon, the words of
+     * the payment fit under the icons on the left leaf, and every choice fits its row on the right leaf beside the arms.
      */
-    @Test void ingredientChecklistAndChoiceButtonsFitAtTheDialogueSize() {
+    @Test void ingredientCountsPaymentAndChoicesFitTheirLeaves() {
         var previous = Gdx.files;
         Gdx.files = new HeadlessFiles();
         GdxNativesLoader.load();
         try {
             BitmapFont dialogue = new MetricsFont(FontSizes.DIALOGUE);
-            var view = new HealerDialogueView(new Assets() {
-                @Override public TextureRegion region(String path, com.badlogic.gdx.graphics.Texture.TextureFilter filter) { return new TextureRegion(); }
-            });
-            float column = HealerDialogueView.MIDDLE_W;
-            float top = HealerDialogueView.CHECKLIST_Y, choices = HealerDialogueView.CHOICE_Y;
-            float widestRow = 0;
-            float markers = 2 * (HealerDialogueView.MARKER_INSET + new GlyphLayout(dialogue, ">").width + 4);
-            for (Language language : Language.values()) for (boolean paid : new boolean[]{false, true}) for (boolean done : new boolean[]{false, true}) {
-                if (paid) {
-                    GlyphLayout layout = new GlyphLayout(dialogue, view.checklistText(language, true, done, !done, done, done ? 3 : 0, 3), Color.WHITE, HealerDialogueView.PAID_TEXT_W, Align.center, true);
-                    assertTrue(layout.width <= HealerDialogueView.PAID_TEXT_W + 1, language.code() + " paid message width");
-                    assertTrue(top + layout.height <= choices - 4, language.code() + " paid message stays above the choices: " + layout.height);
-                    continue;
-                }
-                // #540 (D132): each row is an icon, a gap and one line of text; the longest must fit beside its icon, and three rows stay above the choices.
-                for (int row = 0; row < HealerDialogueView.ROWS; row++) {
-                    String text = HealerDialogueView.rowText(row, language, done, !done, done, done ? 3 : 0, 3);
-                    GlyphLayout layout = new GlyphLayout(dialogue, text, Color.WHITE, column, Align.left, false);
-                    widestRow = Math.max(widestRow, layout.width);
-                    float beside = column - HealerDialogueView.ROW_ICON - HealerDialogueView.ROW_GAP;
-                    assertTrue(layout.width <= beside, language.code() + " row " + row + " fits beside its icon: " + layout.width + " of " + beside);
-                    assertTrue(layout.height <= HealerDialogueView.ROW_ICON, language.code() + " one line per row");
-                }
-                float rowsBottom = top + (HealerDialogueView.ROWS - 1) * HealerDialogueView.ROW_STEP + HealerDialogueView.ROW_ICON;
-                assertTrue(rowsBottom <= choices - 4, "three rows stay above the choices: " + rowsBottom);
+            for (int row = 0; row < HealerDialogueView.ROWS; row++) {
+                String text = HealerDialogueView.countText(row, true, false, 99, 99); // two digits each; the maps hold 6 coins at most
+                assertTrue(new GlyphLayout(dialogue, text).width <= HealerDialogueView.COUNT_W, text + " under its icon");
             }
-            System.out.printf("LAYOUT widest checklist row over five languages: %.1f px of %.1f beside the icon%n", widestRow, column - HealerDialogueView.ROW_ICON - HealerDialogueView.ROW_GAP);
-            for (Language language : Language.values()) for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_FIGHT, Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON})
-                assertTrue(new GlyphLayout(dialogue, message.t(language)).width <= column - markers,
-                    language.code() + " " + message + " in the " + column + " px choice button");
+            float capital = FontSizes.CAP_HEIGHT * FontSizes.DIALOGUE / (float) FontSizes.TEXT;
+            assertTrue(HealerDialogueView.CHECKLIST_Y + HealerDialogueView.ROW_ICON <= HealerDialogueView.PAID_TOP, "the words stand under the icons");
+            for (Language language : Language.values()) {
+                GlyphLayout paid = new GlyphLayout(dialogue, Msg.PAID.t(language), Color.WHITE, BookPage.WIDTH, Align.center, true);
+                assertTrue(paid.width <= BookPage.WIDTH + 1, language.code() + " paid message width");
+                float paidBottom = HealerDialogueView.PAID_TOP + (paid.runs.size - 1) * FontSizes.LARGE_LINE + capital;
+                assertTrue(paidBottom <= BookPage.BOTTOM, language.code() + " the payment's words end on the page: " + paidBottom);
+                for (Msg message : new Msg[]{Msg.HEALER_RETURN, Msg.HEALER_BREW, Msg.HEALER_FIGHT, Msg.HEALER_RETRY_GO_BACK, Msg.HEALER_RETRY_FIGHT_ON}) {
+                    GlyphLayout label = new GlyphLayout(dialogue, message.t(language), Color.WHITE, HealerDialogueView.CHOICE_TEXT_W, Align.left, true);
+                    assertTrue(label.width <= HealerDialogueView.CHOICE_TEXT_W + 1 && label.runs.size <= 3, language.code() + " " + message + " lines: " + label.runs.size);
+                }
+            }
         } finally { Gdx.files = previous; }
     }
 

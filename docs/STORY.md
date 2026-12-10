@@ -223,7 +223,7 @@ falls, what bursts) stand before the healer's three gifts (thread, spark, fairy)
 
 ## MVP ending — accepted 2026-10-19
 
-**Decided 2026-12-09 ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** the ending moves onto the book's last spreads and is followed by the endpaper ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)).
+**Decided 2026-12-09 ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** the ending moves onto the book's last spreads and is followed by the endpaper. The two spreads are built ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)): the road on two leaves, then the arms and the last paragraph; the endpaper is not built yet ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)).
 
 The playable MVP is finite: the existing three-room `forest-1` (trap course, route room and guard room) is level one; the forest's three rooms and boss
 (`forest-2`) form the last level. The forest guide scene follows the boss. After

@@ -1,23 +1,24 @@
-"""The dialogue screen art (#337, D78): the exports match the grids, and every frame element keeps its contrast tier.
+"""The dialogue screen art (#337, D78; a spread of the book, #903, D217): the exports match the grids and the frames keep
+their contrast tiers.
 
 D76 measures world sprites over the map (`check_contrast.py`); the dialogue screen has no world behind it, so its tiers are
 checked here, on the exported art (OKLab lightness L):
 
 - an element's loudness is its loudest colour: the largest |L| difference between any of its opaque colours and the ground
-  it sits on (the page fill around it; the portrait opening for a window's bead; the ink for the text box and the choices).
-  A window is measured without its opening, which is the portraits' background and is measured with them (below);
-- active (what names the speaker, and what can be chosen): at least `check_contrast.ACTIVE_OUTLINE_MIN` (0.28);
-- decor (the ornament: page border, text box border, and the listener's window, crest and plate): at most
-  `check_contrast.DECOR_OUTLINE_MAX` (0.20) against every ground it touches;
-- the thread: its outline (D76's measure) against the composed screen it crosses, either speaker lit, active;
-- the bands (D134, D142): the visible width, counted from the outer edge to the opening (the ink, for the text box) along the
-  middle of each side of the frame stretched to its drawn size, is the same on all four sides (within 1 px), for the portrait
-  window lit and dim and for the text box at both its heights, so no side looks thinner;
+  it sits on (the leaf of the open book around it; the portrait opening for a window's bead). A window is measured without its
+  opening, which is the portraits' background and is measured with them (below);
+- active (what names the speaker): at least `check_contrast.ACTIVE_OUTLINE_MIN` (0.28);
+- decor (the listener's bead): at most `check_contrast.DECOR_OUTLINE_MAX` (0.20) against its opening;
+- the listener's window band: no pixel lighter than the speaker's, and at least 0.15 darker on average (D217);
+- the thread: its outline (D76's measure) against the composed spread it hangs over, either speaker lit, active;
+- the bands (D134, D142): the visible width, counted from the outer edge to the opening along the middle of each side of the
+  window stretched to its drawn size, is the same on all four sides (within 1 px), lit and dim, so no side looks thinner;
 - the dimmed listener (D142): the portrait keeps an outline of at least 0.15 against its opening and is clearly darker than
-  when lit; the listener's name stays at least 4.5:1 (WCAG) on the dimmed plate.
+  when lit.
 
-The layout (positions and sizes) is read from `HealerDialogueView.java`, so a layout change there is measured here.
-Values measured 2026-11-16 are in docs/ART_DIRECTION.md, "Dialogue screen".
+Words on the leaves are ink, measured by `BookContrastTest`. The layout (positions and sizes) is read from
+`HealerDialogueView.java` and `BookPage.java`, so a layout change there is measured here.
+Values are in docs/ART_DIRECTION.md, "Dialogue screen".
 """
 import ast
 import operator
@@ -36,33 +37,28 @@ from sprite_layouts import DIALOGUE_SHEETS, OPAQUE_ALPHA  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'assets/images/ui'
 VIEW = ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/ui/HealerDialogueView.java'
+PAGE = VIEW.with_name('BookPage.java')
+BOOK = UI / 'intro-book.png'
 ACTIVE_MIN = contrast.ACTIVE_OUTLINE_MIN
 DECOR_MAX = contrast.DECOR_OUTLINE_MAX
 LISTENER_OUTLINE_MIN = 0.15  # the dimmed portrait's silhouette against its opening
 BAND_VISIBLE = 0.05  # |L| from the page fill at which a band pixel counts as visible (the near-black outline sits at 0.022)
 BAND_EVEN = 1  # px the four sides may differ by
 BAND_MIN = 6  # px the thinnest side must still show (the window band is 7 today)
-BOX_BAND_MIN = 5  # px the text box's thinnest side must still show (its 6 px band less the near-black outline)
 LISTENER_DROP_MIN = 0.15  # the dimmed portrait is clearly darker than the lit one (mean L); 0.10 before D142
-NAME_RATIO_MIN = 4.5  # WCAG contrast of the dimmed name on the dimmed plate
-LUMA_WEIGHTS = (0.2126, 0.7152, 0.0722)  # WCAG relative luminance of linear red, green and blue
-FLARE = 0.05  # WCAG's ambient term in the contrast ratio
-CHANNEL_MAX = 255
 OPENING = (16, 16)  # a pixel of the window's opening
 BEAD = (6, 16)  # the bright bead pixel on the window's left band
-FILL = (12, 12)  # a pixel inside the page and the text box
-PLATE_FILL = (8, 5)  # a pixel of the plate's fill
+LEAF = (200, 180)  # a pixel of the open book's left leaf, clear of any ornament
 AIR = 6  # px of opening colour around a measured portrait
 RGB = slice(0, 3)
 LIT = 0  # frame index in a lit/dim strip
 DIM = 1
-IDLE = 0  # frame index in the choice strip
-SELECTED = 1
 
 
-def java_layout():
-    """Every `static final float|int NAME = expression` of HealerDialogueView, evaluated in declaration order."""
-    code = re.sub(r'//[^\n]*|/\*[\s\S]*?\*/', '', VIEW.read_text(encoding='utf-8'))
+def java_layout(source, known=None):
+    """Every `static final float|int NAME = expression` of a Java file, evaluated in declaration order; `known` resolves
+    `Class.NAME` references."""
+    code = re.sub(r'//[^\n]*|/\*[\s\S]*?\*/', '', source.read_text(encoding='utf-8'))
     values = {}
     operators = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
@@ -71,6 +67,8 @@ def java_layout():
             return node.value
         if isinstance(node, ast.Name):
             return values[node.id]
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            return (known or {})[f'{node.value.id}.{node.attr}']
         if isinstance(node, ast.BinOp) and type(node.op) in operators:
             return operators[type(node.op)](evaluate(node.left), evaluate(node.right))
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
@@ -84,11 +82,11 @@ def java_layout():
             try:
                 values[name.strip()] = evaluate(ast.parse(expression, mode='eval').body)
             except (KeyError, SyntaxError):
-                pass  # built from another class (FontSizes): not layout this test needs
+                pass  # built from a class this test does not read (FontSizes): not layout it needs
     return values
 
 
-LAYOUT = java_layout()
+LAYOUT = java_layout(VIEW, {f'BookPage.{name}': value for name, value in java_layout(PAGE).items()})
 
 
 def at(name):
@@ -120,21 +118,6 @@ def listener():
     text = VIEW.read_text(encoding='utf-8')
     values = re.search(r'LISTENER = new Color\(([.\d]+)f, ([.\d]+)f, ([.\d]+)f', text).groups()
     return tuple(float(v) for v in values)
-
-
-def view_numbers(pattern):
-    """The float literals `pattern` captures in HealerDialogueView."""
-    return tuple(float(v) for v in re.search(pattern, VIEW.read_text(encoding='utf-8')).groups())
-
-
-def luminance(rgb):
-    """WCAG relative luminance."""
-    return sum(weight * contrast.linear(channel) for weight, channel in zip(LUMA_WEIGHTS, rgb))
-
-
-def ratio(one, other):
-    high, low = sorted((luminance(one), luminance(other)), reverse=True)
-    return (high + FLARE) / (low + FLARE)
 
 
 def visible_band(image, inset, inner, page):
@@ -180,23 +163,38 @@ def portrait(name, lit):
     return image if lit else scaled(image, listener())
 
 
+def leaf():
+    """The colour of a leaf of the open book."""
+    return Image.open(BOOK).convert('RGB').getpixel(LEAF)
+
+
 def screen(edgard_speaking):
-    """The screen behind the thread: the page, the two windows and their portraits (the speaker lit, the listener dimmed)."""
-    image = nine_patch(frame('page', 0), at('SCREEN_W'), at('SCREEN_H'), at('PAGE_INSET'))
+    """The spread behind the thread: the open book, the two windows and their portraits (the speaker lit, the listener dimmed)."""
+    image = Image.open(BOOK).convert('RGBA')
     windows = ((at('EDGARD_WINDOW_X'), 'edgard', edgard_speaking), (at('HEALER_WINDOW_X'), 'healer', not edgard_speaking))
     for x, name, lit in windows:
         window = nine_patch(frame('window', LIT if lit else DIM), at('WINDOW'), at('WINDOW'), at('WINDOW_INSET'))
-        image.paste(window, (x, at('WINDOW_Y')))
+        image.alpha_composite(window, (x, at('WINDOW_Y')))
         image.alpha_composite(portrait(name, lit), (x + at('PORTRAIT_INSET'), at('WINDOW_Y') + at('PORTRAIT_INSET')))
     return image
 
 
+def strand():
+    """The thread as it is drawn under the names: the two ends of the long frame, joined (D217)."""
+    art, half, end = frame('thread', 0), at('THREAD_HALF'), at('THREAD_ART_END')
+    out = Image.new('RGBA', (half * 2, art.height))
+    out.paste(art.crop((0, 0, half, art.height)), (0, 0))
+    out.paste(art.crop((end - half, 0, end, art.height)), (half, 0))
+    return out
+
+
 class DialogueFrameTest(unittest.TestCase):
     def test_the_layout_is_read_from_the_view(self):
-        for name in ('SCREEN_W', 'SCREEN_H', 'WINDOW', 'WINDOW_Y', 'WINDOW_INSET', 'PAGE_INSET', 'PORTRAIT',
-                     'PORTRAIT_INSET', 'EDGARD_WINDOW_X', 'HEALER_WINDOW_X', 'THREAD_X', 'THREAD_Y'):
+        for name in ('SCREEN_W', 'SCREEN_H', 'WINDOW', 'WINDOW_Y', 'WINDOW_INSET', 'PORTRAIT', 'PORTRAIT_INSET',
+                     'EDGARD_WINDOW_X', 'HEALER_WINDOW_X', 'THREAD_Y', 'THREAD_FROM', 'THREAD_SPAN', 'THREAD_HALF', 'THREAD_ART_END'):
             self.assertIn(name, LAYOUT, f'{name} must stay a plain constant in HealerDialogueView')
-        self.assertEqual(LAYOUT['HEALER_WINDOW_X'], LAYOUT['SCREEN_W'] - LAYOUT['EDGARD_WINDOW_X'] - LAYOUT['WINDOW'])
+        self.assertLess(LAYOUT['EDGARD_WINDOW_X'] + LAYOUT['WINDOW'], LAYOUT['HEALER_WINDOW_X'], 'two windows side by side')
+        self.assertLess(LAYOUT['HEALER_WINDOW_X'] + LAYOUT['WINDOW'], LAYOUT['SCREEN_W'] / 2, 'both on the left leaf')
 
     def test_exports_match_the_grids(self):
         for name in DIALOGUE_SHEETS:
@@ -204,66 +202,47 @@ class DialogueFrameTest(unittest.TestCase):
             self.assertEqual(frames.master(name).tobytes(), exported.tobytes(),
                              f'{name}: run python3 tools/dialogue_frame_sprites.py')
 
-    def test_what_names_the_speaker_or_can_be_chosen_is_loud(self):
-        page, ink = pixel('page', 0, FILL), pixel('box', 0, FILL)
+    def test_what_names_the_speaker_is_loud(self):
         opening = pixel('window', LIT, OPENING)
         cases = (('speaker window bead, on its opening', abs(lightness(pixel('window', LIT, BEAD)) - lightness(opening))),
-                 ('speaker window band, on the page', loudest(frame('window', LIT), page, besides=opening)),
-                 ('speaker crest, on the page', loudest(frame('crest', LIT), page)),
-                 ('speaker plate, on the page', loudest(frame('plate', LIT), page)),
-                 ('speaker plate rule, on its fill', loudest(frame('plate', LIT), pixel('plate', LIT, PLATE_FILL))),
-                 ('idle choice, on the page', loudest(frame('choice', IDLE), page)),
-                 ('idle choice rule, on its ink', loudest(frame('choice', IDLE), ink)),
-                 ('selected choice, on its ink', loudest(frame('choice', SELECTED), ink)))
+                 ('speaker window band, on the page', loudest(frame('window', LIT), leaf(), besides=opening)))
         for what, value in cases:
             self.assertGreaterEqual(value, ACTIVE_MIN, what)
 
-    def test_the_ornament_and_the_listener_are_quiet(self):
-        page, ink = pixel('page', 0, FILL), pixel('box', 0, FILL)
+    def test_the_listener_bead_is_quiet(self):
         opening = pixel('window', DIM, OPENING)
-        cases = (('listener window bead, on its opening', abs(lightness(pixel('window', DIM, BEAD)) - lightness(opening))),
-                 ('listener window band, on the page', loudest(frame('window', DIM), page, besides=opening)),
-                 ('listener crest, on the page', loudest(frame('crest', DIM), page)),
-                 ('listener plate, on the page', loudest(frame('plate', DIM), page)),
-                 ('listener plate rule, on its fill', loudest(frame('plate', DIM), pixel('plate', DIM, PLATE_FILL))),
-                 ('page border, on the page', loudest(frame('page', 0), page)),
-                 ('text box border, on the page', loudest(frame('box', 0), page)),
-                 ('text box border, on its ink', loudest(frame('box', 0), ink)))
-        for what, value in cases:
-            self.assertLessEqual(value, DECOR_MAX, what)
+        value = abs(lightness(pixel('window', DIM, BEAD)) - lightness(opening))
+        self.assertLessEqual(value, DECOR_MAX, 'listener window bead, on its opening')
+
+    def test_the_listener_window_is_the_speakers_dimmed(self):
+        """On the parchment a dim walnut band cannot be quiet (0.58 against the leaf), so it is held to the speaker's own
+        window instead (the author, 2026-12-10): nowhere lighter, and on average as much darker as a dimmed portrait."""
+        opening = pixel('window', LIT, OPENING)
+        pairs = [(lightness(lit[RGB]), lightness(dim[RGB]))
+                 for lit, dim in zip(frame('window', LIT).get_flattened_data(), frame('window', DIM).get_flattened_data())
+                 if lit[-1] == OPAQUE_ALPHA and lit[RGB] != opening]
+        self.assertTrue(all(dim <= lit for lit, dim in pairs), 'a dim band pixel is lighter than the lit one')
+        drop = sum(lit - dim for lit, dim in pairs) / len(pairs)
+        self.assertGreaterEqual(drop, LISTENER_DROP_MIN, 'listener window band reads as dimmed')
 
     def assert_even(self, widths, minimum, what):
         self.assertLessEqual(max(widths.values()) - min(widths.values()), BAND_EVEN, f'{what} band: {widths}')
         self.assertGreaterEqual(min(widths.values()), minimum, f'{what} band: {widths}')
 
     def test_the_band_reads_the_same_on_all_four_sides(self):
-        page, size = pixel('page', 0, FILL), at('WINDOW')
+        page, size = leaf(), at('WINDOW')
         for index, name in ((LIT, 'lit'), (DIM, 'dim')):
             window = nine_patch(frame('window', index), size, size, at('WINDOW_INSET')).convert('RGB')
             widths = visible_band(window, at('WINDOW_INSET'), pixel('window', index, OPENING), page)
             self.assert_even(widths, BAND_MIN, f'{name} window')
 
-    def test_the_text_box_band_reads_the_same_on_all_four_sides(self):
-        page, ink = pixel('page', 0, FILL), pixel('box', 0, FILL)
-        out = at('BOX_BAND_OUT')
-        height = at('BOX_H')  # the one box height: the second text tier (D137) is gone since D185
-        box = nine_patch(frame('box', 0), at('BOX_W') + out * 2, height + out * 2, at('BOX_INSET')).convert('RGB')
-        self.assert_even(visible_band(box, at('BOX_INSET'), ink, page), BOX_BAND_MIN, f'text box {height} high')
-
-    def test_the_dimmed_name_still_reads_on_its_plate(self):
-        plate = pixel('plate', DIM, PLATE_FILL)
-        (dim,) = view_numbers(r'NAME_DIM = ([.\d]+)f')
-        green = view_numbers(r'HEALER_GREEN = new Color\(([.\d]+)f, ([.\d]+)f, ([.\d]+)f')
-        for name, colour in (('Edgard', (1.0, 1.0, 1.0)), ('healer', green)):
-            drawn = tuple(int(channel * dim * CHANNEL_MAX) for channel in colour)
-            self.assertGreaterEqual(ratio(drawn, plate), NAME_RATIO_MIN, f'{name} listener name')
-
-    def test_the_thread_is_loud_on_the_screen_it_crosses(self):
-        """The thread over what is drawn behind it: the page, both window bands and both portraits, either speaker lit."""
-        thread = Image.open(UI / 'dialogue-thread.png').convert('RGBA')
+    def test_the_thread_is_loud_on_the_spread_it_hangs_over(self):
+        """The thread over what is drawn behind it, either speaker lit."""
+        thread = strand()
+        self.assertEqual(at('THREAD_SPAN'), thread.width)
         for edgard_speaking in (True, False):
-            outline, _ = contrast.measure(thread, screen(edgard_speaking), at('THREAD_X'), at('THREAD_Y'))
-            self.assertGreaterEqual(outline, ACTIVE_MIN, f'thread, Edgard speaking {edgard_speaking}')
+            outline, _ = contrast.measure(thread, screen(edgard_speaking), at('THREAD_FROM'), at('THREAD_Y'))
+            self.assertGreaterEqual(outline, ACTIVE_MIN, f'Edgard speaking {edgard_speaking}')
 
     def test_the_dimmed_listener_still_reads_on_its_opening(self):
         size = at('PORTRAIT') + AIR * 2

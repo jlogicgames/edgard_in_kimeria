@@ -30,10 +30,9 @@ budgets and the glossary of fixed names per language are in [TEXT_STYLE.md](TEXT
    Keep keys unchanged and unique; use standard JSON, without comments or trailing
    commas. Use `\n` for a line break and `\n\n` between paragraphs. Quotes and
    backslashes in text need JSON escaping. Preserve intentional paragraphs.
-2. Preserve named placeholders, such as `{count}` and `{total}` in
-   `FOREST_COINS_COUNT`. You may reorder them. Their names and occurrence counts
-   must match English. Braces are reserved for placeholders. The call site passes
-   named values through `Msg.FOREST_COINS_COUNT.format(language, "count", "3", "total", "6")`.
+2. Preserve named placeholders such as `{count}` (no current string has one). You may reorder them. Their names and occurrence
+   counts must match English. Braces are reserved for placeholders. The call site passes named values through
+   `Msg.<KEY>.format(language, "count", "3")`.
 3. Run the checks below. Regenerate the fonts if the new text requires new glyphs.
 4. Inspect the actual game in the changed language, including both control layouts
    and help with a controller connected. In `runDev`, F7 forces catalogs to reload.
@@ -78,9 +77,7 @@ the render loop.
 | `LORE_PAGE_1` to `LORE_PAGE_6` | The six lore pages found on ledges of the forest rooms and read as spreads of "The tale so far" ([D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132), [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777); the rooms and the facts each page keeps are in [STORY.md](STORY.md), "Lore pages"). One key per page, one paragraph each, the healer's tale voice in the past tense (the book's, as `INTRO_LEAF_*`), at the story's 24 px, EN well under the 300 character limit; every sentence restates a fact of the opening, no new lore. Page 1 is the one place that goes a little beyond it (the roof and the fire). |
 | `INTRO_LEAF_1` to `INTRO_LEAF_4` | The healer tells the opening as a tale ([D133](DECISIONS.md#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24), cut to two spreads by [D186](DECISIONS.md#d186-the-opening-is-two-spreads-then-play-starts-at-once-772-2026-12-04-amends-d133-d77-d41)): Rufardus, L'Kardina's curse, Edgard's departure, the meeting with the healer. One key per leaf of the book (four, one paragraph each, at the story's 24 px); the three gifts are told in the healer's pieces; no ingredient tutorial here. |
 | `INTRO_SKIP_KEYBOARD`, `INTRO_SKIP_GAMEPAD` | The small skip hint on the intro and the ending: the key (Esc) or the pad button (Start) that leaves the story, then the verb. Touch shows its icon only. |
-| `ENDING_STORY` | The implemented test campaign's ending, not a new story branch. Told by the healer (#372): three paragraphs in every language, the second one (and only it) brings back the sun and the light, the third is the closing line in capitals (THE END, КІНЕЦЬ, KONIEC, ENDE, КАНЕЦ). Keep this structure: the ending page lights the arms with the light paragraph (#416). |
-| `BAT`, `MUSHROOM` | Ingredient/item labels on the healer's checklist. `BAT` reads "Bat wing" (the jar item, not the enemy; #345). The coins are named by `FOREST_COINS_COUNT`; earlier-level coins do not satisfy this payment. |
-| `FOREST_COINS_COUNT` | Checklist label with secured/authored forest coin counts. |
+| `ENDING_STORY` | The implemented test campaign's ending, not a new story branch. Told by the healer (#372): four paragraphs in every language (#903: the first two are the road, one leaf each), the third one (and only it) brings back the sun and the light, the fourth is the closing line in capitals (THE END, КІНЕЦЬ, KONIEC, ENDE, КАНЕЦ). Keep this structure: the ending page lights the arms with the light paragraph (#416). |
 | `HEALER_READY`, `HEALER_PAID`, `PAID` | Ready to brew / payment completed and elixir already drunk. Physical sword damage is fivefold against this boss only (#874; tenfold before); magical fireballs always remove 2 energy. The spoken lines say this in the tale voice (#371): the sword strikes the guardian "ten times harder", the healer's fire "burns no hotter"; translate with the glossary forms and no register word. #538 (D134) reworded every pre-boss, checklist and victory line ("my price" for the pay, "where this forest begins" for the entrance, the victory scene's "old wood" and "your tale"); Edgard calls the healer "old man" (uk/be "старче/старэча", pl "starcze", de "alter Mann") in `EDGARD_REPLY` and `EDGARD_DARKNESS`. |
 | `HEALER_RETURN`, `HEALER_FIGHT` | Return for missing pickups / commit to the boss fight, with no return once it starts. |
 | `ABOUT_GAME_STORY`, `ABOUT_GAME_PLAY`, `ABOUT_GAME_MORE` | The store-style description on the About page (D135): what it is, who Edgard is, what you do, and that lost pages found in the forest tell more of the world ([#821](https://github.com/jlogicgames/edgard_in_kimeria/issues/821)). Plain voice; these three may name Edgard, Kimeria and L'Kardina. About is one page since [#901](https://github.com/jlogicgames/edgard_in_kimeria/issues/901): story, play, `ABOUT_RULES`, more, and the `Back` button. |
@@ -154,6 +151,10 @@ language/key context. Glyph tests include uppercase forms.
 For a new message, add its stable key to `Msg`, add every translation to all five
 catalogs and use the typed API at the call site. A new key without translations
 fails validation. Put new help/dialogue text through this path too.
+
+A healer's or Edgard's line longer than one leaf of the book holds is cut into two pages by one blank line in its value (`\n\n`).
+Put it where a sentence or a clause ends, separately in each language; limits are in [TEXT_STYLE.md](TEXT_STYLE.md) and
+`HealerDialogueTest` fails a page that does not fit.
 
 For a new language, append an enum entry with its catalog code/native name to
 `Language`, add a complete catalog, update the supported-language documentation

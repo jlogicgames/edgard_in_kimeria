@@ -189,7 +189,7 @@ Two different causes produce this same crash:
 - [x] Directional actions (#95), one carried stone/portable torch, deliberate throwing and consumable fireballs with two authored +1 refills, capacity three, full-stock hints and a three-icon HUD; see [contract and dependencies](DIRECTIONAL_CONTROLS.md)
 - [x] Trigger → actionable wall removal and torch toggle via Up (D126; Up + Action when it shipped)
 - [x] Checkpoint → next level or ending; death in slow motion, the silver thread's pull under a death fade, then a room reset and respawn (no lives; D81)
-- [x] Torch and firefly ambience; fog only in menus; a flat per-level background colour (map property `background`, D92)
+- [x] Torch and firefly ambience; fog only in menus and between levels (since #903 the menus lie on the book, so it is seen while a level loads); a flat per-level background colour (map property `background`, D92)
 - [x] Shockwave/ripple/bomb-explosion shaders (ported to GLSL, see Assets below)
 - [x] HUD, main menu, About, Options, pause menu
 - [x] Continue / New Game with overwrite confirmation and automatic level-only saves

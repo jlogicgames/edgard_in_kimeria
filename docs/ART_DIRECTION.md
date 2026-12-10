@@ -2081,7 +2081,7 @@ the font itself; the moon rim and shadows of D117 do not apply to text. The lice
 
 ## Story book (D133, playtest F5/F6, #535, #536)
 
-The opening is read on an open book ([D133](DECISIONS.md#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24)); the ending stays on black with the arms (D95) until [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) puts it on the book ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The look is the dialogue screen's
+The opening is read on an open book ([D133](DECISIONS.md#d133-the-opening-is-a-tale-on-an-open-book-535-536-amends-d77-2026-11-24)); since [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) the ending is on it too ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The look is the dialogue screen's
 storybook (D78): walnut leather and muted gilt corner plates, parchment leaves, and the healer's silver thread as the bookmark.
 
 | Piece | Art (`art/ui/intro-book/*.grid`, composed by `tools/intro_book_sprites.py`) | Notes |
@@ -2162,7 +2162,7 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 
 ## The book tells the tale (D217, #903, #904)
 
-**Card and sketches approved by the author, 2026-12-09. Built: the cover, the loading screen and the menus ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921)). The healer scenes, the ending and the loading between levels are not built yet ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)), nor are the child's marks ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)).** Rule: [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142). Sketches: [all.png](references/book/all.png), one file per screen in `docs/references/book/`. They are composed by a one-off script from the exported art and the baked font at the game's own geometry; they are not frames of the running game.
+**Card and sketches approved by the author, 2026-12-09. Built: the cover, the loading screen and the menus ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [#921](https://github.com/jlogicgames/edgard_in_kimeria/issues/921)), then the healer scenes and the ending ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), 2026-12-10). The child's marks are not built yet ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)).** Rule: [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142). Sketches: [all.png](references/book/all.png), one file per screen in `docs/references/book/`. They are composed by a one-off script from the exported art and the baked font at the game's own geometry; they are not frames of the running game.
 
 | Screen | Left leaf | Right leaf |
 | --- | --- | --- |
@@ -2170,80 +2170,63 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 | Main menu, New Game, Options, Video, Audio, Accessibility | the title; the arms on the main menu, the question on New Game | the rows, 36 to 44 px high; a setting's name at the left and its value at the right |
 | Controls | the right hand | the left hand, then the rows; the hand that is on is boxed in an ink frame |
 | About | the title and two paragraphs | two paragraphs and Back |
-| A healer scene | Edgard's portrait in its frame, his name, his line | the healer's portrait, name and line |
-| The pre-boss choice | under Edgard's portrait the choices, beside it the three ingredients | the healer's line |
+| A healer scene | both portraits in their frames, side by side, the names and the thread under them | the speaker's words, a page at a time |
+| The pre-boss choice | the three ingredients in a row under the thread | the healer's words, then in their place the choices |
 | Fifth death | "No! Not like that!" in red | the child's drawing of Edgard lying dead, in red pencil; then the right leaf turns back |
 | Ending | two spreads: two leaves of text, then the arms and the last paragraph | |
 | Endpaper | "The End" and the child's drawings | the inside of the cover with the library card in its pocket |
 
-- **Margins (author, 2026-12-09):** nothing on a page touches its edge. Menus and healer scenes keep to a 224 px column (x 62 to 286 and 354 to 578), between y 36 and 304; the 24 px story text keeps the opening's 236 px column (D133).
+- **Margins (author, 2026-12-09):** nothing on a page touches its edge. Menus and the pictures of a healer scene keep to a 224 px column (x 62 to 286 and 354 to 578), between y 36 and 304; the 24 px story text and the healer scenes' words keep the opening's 236 px column (D133).
 - **The chosen row (author, 2026-12-09)** carries one shield of the arms, at its left inside the column, and an ink underline under its words (under the whole row for a setting). Rows are left-aligned and 192 px wide, with no button box on the page. The pause menu keeps its buttons and both shields.
 - **The hand that is on** (the author, 2026-12-09, on the built Controls page: without a box it was not clear which one was) is boxed in a frame ruled in ink, a heavy rule and a thin one with a lozenge at each corner (`art/ui/book/ink-frame.grid`, a nine-patch, `ui.InkFrame`), and its text is in the darker ink. The frame moves to the other leaf with Left-handed.
 - **The cover** is one picture, 264x316 at (188, 10) on the 640x360 screen (`assets/images/ui/book-cover.png`, `tools/book_cover.py`, `ui.BookCover`): the intro book's leather, a double gilt frame (`art/ui/book/cover-frame.grid`) and the arms of `art/ui/loading/loading-shield.grid` at 2x, the title in gilt `d8c08a` from y 252. "Play" is white on the black at y 338; the whole cover and the band under it start the game. While loading, the pixel bar of D212 (58x11 cells of 2 px, as wide as the arms) stands on that line from y 332. It is drawn through the game's picture layout, Nearest: its pixels are whole where the picture's fit is (2x at 1280x720) and not on other sizes, the price of "nothing jumps".
 - **Video modes** ([Video modes](#video-modes-d214-905)): on a page the book is the picture behind the menu, filtered as the scene; its rows and words, and the turning leaf, take the text treatment.
-- **Portraits** are the same pictures in the same frames, drawn at 128 px (half the art, 160 px on the old screen) in a 144 px frame (not built yet, [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)): at the old size with the margins the longest line runs off the page.
+- **Portraits** are the same pictures in the same frames, drawn at 88 px in a 104 px frame so that both stand on one leaf.
 - **Ink:** text `2a1a10`, the quiet text (the listener's name, the other hand) `402e1c`, the child's words `660c08`, each at least 4.5:1 on `b8a47c` and `ad9870`. The child's drawings are `9c2a1c` and are not text.
-- **Measured on the sketches, Ukrainian:** the longest healer lines take six lines at 12 px (five in English, six in the other four languages) and end at y 296; the ending's first paragraph does not fit one leaf at 24 px (eleven lines, a leaf holds nine), so it is cut between its two sentences, and the words do not change. In Belarusian "Longer warnings" wraps to two lines in its row. The other languages are measured with the code ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)).
-- **The thread** is cropped on the sketch: between the book's portraits it spans about 148 px, so its art is redrawn for that span ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)).
+- **Measured on the sketches, Ukrainian:** the longest healer lines take six lines at 12 px (five in English, six in the other four languages) and end at y 296; the ending's first paragraph does not fit one leaf at 24 px (eleven lines, a leaf holds nine), so it is cut between two sentences (a paragraph break before its last one, in all five catalogs), and the words do not change. In Belarusian "Longer warnings" wraps to two lines in its row. Built, in all five languages: every page of every healer line fits eight lines of 24 px and no line takes more than two pages (`HealerDialogueTest`), every ending leaf fits (`IntroPagesTest`; the Belarusian last paragraph with the closing word under it needs 262 of the leaf's 264 px, with half the opening's paragraph gap).
+- **The thread** spans 120 px between the two portraits, under the names, in every scene: the two ends of the 148 px strand of `art/ui/dialogue/thread.grid`, joined ([Dialogue screen](#dialogue-screen-d78-playtest-f3f10-337)). The sheet's longer frame is no longer drawn.
+- **Loading between levels is not the book (the author, 2026-12-10):** it keeps the fog and fireflies and "Loading..."; the page turn of sketch `15-loading.png` is withdrawn.
 
 ## Dialogue screen (D78, playtest F3/F10, #337)
 
-**Becomes a spread of the book ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)); this section describes the current build.**
+**A spread of the book since [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)).** The rules of D78 and D142 on who speaks, the thread and the hand-overs stand; the walnut page, the crests, the name plates, the text box and the choice buttons are gone.
 
-**Flights on this screen (D132, #539, #540, #541):** the checklist rows carry the HUD icons at 20 px; on payment the icons fly to the healer's portrait and the elixir to Edgard's; on the fairy piece (D188, the one-line tale at the start of `forest-0`) the fairy (`fairy-body.png` at 2x, with her soft light) flies from the healer's window to Edgard's and hovers beside his head, never within 8 px of the thread. All of it is the shared `effects.FlightFx`; frame strips of the flights are in [references/flights/](references/flights/) and the numbers in [D132](DECISIONS.md#d132-things-fly-to-where-they-go-one-flight-helper-for-the-pickup-the-hand-over-the-elixir-and-the-fairy-539-540-541-557-2026-11-24).
+**Flights on this screen (D132, #539, #540, #541):** the ingredients are the HUD icons at 48 px; on payment the icons fly to the healer's portrait and the elixir to Edgard's; on the fairy piece (D188, the one-line tale at the start of `forest-0`) the fairy (`fairy-body.png` at 2x, with her soft light) flies from the healer's window in an arc over both portraits to the far side of Edgard's and hovers there, never within 8 px of the thread. All of it is the shared `effects.FlightFx`; frame strips of the flights are in [references/flights/](references/flights/) and the numbers in [D132](DECISIONS.md#d132-things-fly-to-where-they-go-one-flight-helper-for-the-pickup-the-hand-over-the-elixir-and-the-fairy-539-540-541-557-2026-11-24).
 
-Every healer conversation is one storybook screen: two portrait windows face each other in a carved walnut frame and the
-silver thread (#228), once the healer has tied it (#495), hangs between them. Rule and measurements:
-[D78](DECISIONS.md#d78-the-dialogue-is-a-codec-style-storybook-screen-playtest-f3f10-337-2026-11-16). Accepted design:
-style A "walnut and gilt" of the Phase A mock-up (2026-11-16).
+Every healer conversation is one spread of the open book: Edgard's portrait window and the healer's side by side on the left leaf, each
+with its name under it, and the speaker's words on the right leaf (the author, 2026-12-10: under the speakers they were too small on a
+phone); the silver thread (#228), once the healer has tied it (#495), hangs under the names, from one portrait to the other. First rule: [D78](DECISIONS.md#d78-the-dialogue-is-a-codec-style-storybook-screen-playtest-f3f10-337-2026-11-16).
 
 | Element | Art (`art/ui/dialogue/*.grid` → `assets/images/ui/dialogue-*.png`) | Speaker / listener |
 |---|---|---|
-| Portrait window | `window`, 32 px nine-patch (insets 12): walnut band 8 px, gilt bead, corner rosettes; opening dusk blue `3d4a68` | `lit` / `dim` (every colour × 0.5, the two brightest gilts capped) |
-| Crest | `crest`, 17 × 7, a carved gable with a rosette on each window | `lit` / `dim` |
-| Name plate | `plate`, 16 × 22 three-patch: gilt rule, dark walnut, two nail heads; the name centred in it (D142) | `lit` / `dim` |
-| Text box | `box`, 24 px nine-patch (insets 10): walnut band 6 px, ink inside | one look |
-| Page | `page`, 24 px nine-patch: the whole screen, dim walnut border | one look |
-| Choice | `choice`, 16 × 26 three-patch: ink with a dark gilt rule | `idle` / `selected` (double bright rule) |
-| Silver thread | `thread`, 284 × 32, drawn at (178, 154): knot on Edgard's wrist, 16 px sag, end in the healer's hand | not there until it is tied (below); once tied, draws in over each opening |
+| Portrait window | `window`, 32 px nine-patch (insets 12), 104 px at y 36, x 62 and 182: walnut band 8 px, gilt bead, corner rosettes; opening dusk blue `3d4a68` | `lit` / `dim` (every colour × 0.5, the two brightest gilts capped) |
+| Name | 12 px text under the window, from y 148 | ink `2a1a10` / quiet ink `402e1c` |
+| Words | 24 px text on the right leaf, 236 px wide from y 40, at most eight lines a page and two pages a line | ink |
+| Silver thread | `thread`, 120 × 16 at y 162: the two ends of the `spread` strand joined; silver inside an ink edge above and below, 5.5 px sag | not there until it is tied (below); once tied, draws in over each opening |
 | Glint | `glint`, 13 × 13 star, rides the thread's end while it is tied and flashes where a hand-over lands (D132); a plain line has none (D195) | |
 
+- **Before the boss:** the three ingredients stand in a row under the thread, 48 px, each with its count at 24 px under it (`1/1`, `12/14`) and no name; a missing one is faded (alpha 0.35). After payment the words of the payment stand under them.
+  (`1 / 1`, `12 / 14`) and no name; a missing one is faded (alpha 0.35). The choices are rows under his portrait, from y 212, 40 px
+- **Choices:** rows of 120 px on the right leaf from y 48, in 24 px, after the last page of the line; a single one stands between the two places. The chosen one has the shield and an ink underline.
+- **Pages:** a blank line in a catalog value cuts a line into pages. `Next >` and `< Back` turn them, as they turn lines; a page already read shows whole.
 - **The thread is tied on screen ([#495](https://github.com/jlogicgames/edgard_in_kimeria/issues/495), playtest 2026-11-19: "the line between them is unclear"):** the dialogue opens with no thread until the first death is told ([D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82): the forest-0 start tale is gone). On `HEALER_FIRST_DEATH`, the line that ties it (or on `HEALER_TALE_THREAD_BOSS`, the extra line after Edgard's reply in the first pre-boss meeting of a player who has not died), it draws in from Edgard's wrist to the healer over 1.2 s (`HealerDialogue.THREAD_TIE_SECONDS`) with the glint on its leading end; when it is whole the glint is gone, and no glint runs back along it on this line or any other (#800, D195: the glint means that something passes, never that someone speaks; the lit portrait shows the speaker). The thread stays for the rest of that line, and every later conversation (the short pieces, the farewell, the pre-boss meeting, the victory scene, the boss-retry offer) has it from the opening. No dialogue shows it before that line is told, so a player who has not died yet sees it first on the pre-boss thread line, never earlier (author's decision, 2026-12-04, D188). Leaving the line early leaves the thread whole; with instant text it is whole on the line's first frame; a pause freezes the draw-in.
-- **The glint on a phone (#495):** the 5 px star was 3.0 CSS px on a 390 px portrait phone (0.61 CSS px per unit, D137) and went unnoticed. It is now 13 px, 7.9 CSS px there (12.9 in the 844 × 390 landscape side-bar layout), with a white core. On the thread it spans y 162 to 189 at most, under the two choices (end y 138) and above the plates (y 192). The paid screen's arrival flash (D132) is the same sprite and grew with it. `HealerThreadTest` holds the size and the clearances, and that a plain line draws no glint while the tying and a hand-over do (D195).
-- **Palette:** walnut `1d120c` `3a2416` `523420` `5a3a22` `7d5534` (`523420` is the window's shadow sides, D134; the text box uses its own `0e0906` `2d1d11` `3e2a1a` `372913`); gilt `6e5226` `a8844a` `d8c08a`, dim gilt caps `44361e` `3e3728` (muted, never the reserved gold
-  `ffd23a` or honey `e2b25a`); ink `0b0d18`; silver `5d6577` `9aa3b6` `d8dee9`; at most 16 colours per sheet.
-- **Portraits:** 160 px, filling the opening, linear filtering, still; the listener is multiplied by (0.46, 0.49, 0.60).
+- **The glint on a phone (#495):** the 5 px star was 3.0 CSS px on a 390 px portrait phone (0.61 CSS px per unit, D137) and went unnoticed. It is now 13 px, 7.9 CSS px there (12.9 in the 844 × 390 landscape side-bar layout), with a white core. On the thread of the book it spans y 162 to 181, under the names (end y 161) and above the ingredients (y 184). The paid screen's arrival flash (D132) is the same sprite and grew with it. `HealerThreadTest` holds the size and the clearances, and that a plain line draws no glint while the tying and a hand-over do (D195).
+- **Palette:** walnut `1d120c` `3a2416` `523420` `5a3a22` `7d5534` (`523420` is the window's shadow sides, D134); gilt `6e5226` `a8844a` `d8c08a`, dim gilt caps `44361e` `3e3728` (muted, never the reserved gold
+  `ffd23a` or honey `e2b25a`); silver `5d6577` `9aa3b6` `d8dee9` with the book's quiet ink `402e1c` as the thread's edge; at most 16 colours per sheet.
+- **Portraits:** 88 px, filling the opening, linear filtering, still; the listener is multiplied by (0.46, 0.49, 0.60).
   The opening is dusk blue, not navy: on the first navy the portraits' dark contours vanished (dimmed healer outline 0.05).
-- **Who speaks (D142, [#616](https://github.com/jlogicgames/edgard_in_kimeria/issues/616)):** the highlight alone. The speaker's window, crest, plate, name and portrait are lit, the listener's are dim; nothing
-  moves with the speaker and nothing points at them (the 1 px bob and the notch on the text box are gone). The listener's
-  name is multiplied by 0.62: 4.6:1 (healer green) and 7.2:1 (white) on the dim plate, at least 4.5:1
-  (`test_the_dimmed_name_still_reads_on_its_plate`).
-- **Names (D142):** each name is centred in its 22 px plate by the pixels its own glyphs cover, from the highest to the
-  lowest, not by the line height (`HealerDialogueView.centredTop`, both text tiers; `HealerDialogueViewTest`: as much plate
-  above as below, within 1 px, in five languages). A name with a descender (Edgard) therefore starts 1 px higher than one
-  without (Healer).
-- **Tiers (D76 by analogy, `tools/test_dialogue_frame_sprites.py`, layout read from `HealerDialogueView`):** an element's
-  loudness is its loudest colour against the ground it sits on. Active (at least 0.28): everything that names the speaker
-  (bead 0.40 on the opening; window band, crest and plate 0.64 on the page) and the choices (idle 0.29, selected
-  0.65), and the thread's outline (0.43 to 0.44). Decor (at most 0.20): the listener's window band, crest and plate, the page
-  border and the text box border (0.17 to 0.18). The dim sheets are the lit colours × 0.5, except the two brightest gilts,
-  capped at `44361e` and `3e3728`: at plain half brightness their rosette highlights measured 0.32. The dimmed portraits
-  keep an outline of 0.21 and 0.22 against the opening (at least 0.15) and are 0.16 and 0.19 darker in mean L than when lit
-  (at least 0.15).
-- **Even band (D134, playtest F7, [#537](https://github.com/jlogicgames/edgard_in_kimeria/issues/537)):** the window's visible band is 7 px on all four sides, lit and dim. The shadow sides (right, bottom) used to end in 3 px of near-black (`1d120c`, 0.022 from the page), which
-  vanished into the page and left 5 px against 7 on the left and top. Now their outer 2 px inside the 1 px outline are shadow walnut `523420` (dim `291a10`), 0.183 and 0.061 from the page, still darker than the lit rim `7d5534` (0.313). A band pixel counts as visible at 0.05 or more
-  from the page; `test_the_band_reads_the_same_on_all_four_sides` counts it along the middle of each side and fails when the sides differ by more than 1 px. The tiers above are unchanged (speaker band 0.64, listener band 0.17).
-- **Line width (D142):** a spoken line stops short of the other speaker's picture. Edgard's starts at the box's left margin
-  (x 42) and wraps at the healer's window (x 444); the healer's is right-aligned, ends at the right margin (x 598) and wraps at
-  Edgard's window (x 196): 402 px either way, was 556. The box, the fonts and the prompt are unchanged.
-- **Even text box (D142):** the box had the same fault as the window: 3 px of near-black (`0e0906`, 0.027 from the page)
-  closed its right and bottom sides, so the visible band measured 5, 5, 3, 3 px (left, top, right, bottom). Their outer 2 px
-  inside the 1 px outline are now shadow walnut `2d1d11` (0.075 from the page, darker than the lit rim `3e2a1a`, 0.132):
-  5 px on all four sides at both box heights (`test_the_text_box_band_reads_the_same_on_all_four_sides`). Same outer size,
-  ink and insets; the box stays decor.
+- **Who speaks (D142, [#616](https://github.com/jlogicgames/edgard_in_kimeria/issues/616)):** the highlight alone. The speaker's window, portrait and name are lit or in ink, the listener's are dim or in the quiet ink; nothing
+  moves with the speaker and nothing points at them. Both inks are at least 4.5:1 on the leaf (`BookContrastTest`).
+- **Tiers (D76 by analogy, `tools/test_dialogue_frame_sprites.py`, layout read from `HealerDialogueView` and `BookPage`):** an element's
+  loudness is its loudest colour against the ground it sits on, now the parchment of the leaf. Active (at least 0.28): the speaker's
+  bead on the opening (0.40) and window band on the leaf (0.53), and the thread's outline (0.40). Decor (at most 0.20): the listener's
+  bead on its opening (0.07). **The listener's window band on parchment (the author, 2026-12-10):** it stays dark, as on the approved
+  sketch. A dim walnut band measures 0.58 against the leaf, so the decor limit does not apply to it there; instead no pixel of it is
+  lighter than the speaker's and on average it is 0.17 darker (at least 0.15, `test_the_listener_window_is_the_speakers_dimmed`). The dimmed portraits keep an outline of 0.20 and 0.20 against the opening
+  (at least 0.15) and are 0.16 and 0.19 darker in mean L than when lit (at least 0.15).
+- **Even band (D134, playtest F7, [#537](https://github.com/jlogicgames/edgard_in_kimeria/issues/537)):** the window's visible band is the same on all four sides, lit and dim (`test_the_band_reads_the_same_on_all_four_sides`).
 - **Production:** edit a grid, run `python3 tools/dialogue_frame_sprites.py` (exports and the contact sheet
   [dialogue-frame-art.png](references/dialogue-frame-art.png)); the tool test fails when an export is stale.
-  The D134 band check is shown in [before and after frames](references/dialogue/band-before-edgard-speaks.png) ([after](references/dialogue/band-after-edgard-speaks.png), [healer speaking: before](references/dialogue/band-before-healer-speaks.png), [after](references/dialogue/band-after-healer-speaks.png)) and the [corners at 4x](references/dialogue/band-corners-x4.png), top row before, bottom row after.
 - **Portrait facing:** both portraits face the viewer for now (author, 2026-11-16); the healer is never mirrored, since
   that would move his staff to the other hand.
 

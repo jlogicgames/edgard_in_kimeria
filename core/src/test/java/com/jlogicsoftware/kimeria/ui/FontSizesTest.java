@@ -21,7 +21,7 @@ class FontSizesTest {
     @Test void everyBakedSizeIsAWholeMultipleOfTheFacesGrid() {
         assertEquals(FontSizes.TEXT, FontSizes.LABEL);
         assertEquals(FontSizes.TEXT, FontSizes.BODY);
-        assertEquals(FontSizes.TEXT, FontSizes.DIALOGUE);
+        assertEquals(FontSizes.LARGE, FontSizes.DIALOGUE, "the healer's words are the story's size (D217)");
         for (int size : FontCharacters.SIZES) assertEquals(0, size % FontSizes.TEXT, "baked size " + size);
         assertEquals(2 * FontSizes.TEXT, FontSizes.LARGE);
     }

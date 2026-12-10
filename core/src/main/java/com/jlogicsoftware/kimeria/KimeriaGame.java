@@ -739,9 +739,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     private boolean storyScreenActive() { return uiState == UiState.INTRO || uiState == UiState.ENDING; }
 
-    /** The ending on black pages (#336) with the arms (#416, D95); the opening is {@link #startStory} on its book (D133). Both share the fade, music and fresh-input rules. */
-    private void openStory(Msg message, UiState state) {
-        startStory(IntroScreen.open(message.t(language), overlay, assets, LOGICAL_W, instantText(), state == UiState.ENDING ? arms : null), state);
+    /** The ending on the book with the arms (#416, D95, D217); it shares the opening's fade, music and fresh-input rules. */
+    private void openEnding() {
+        startStory(IntroScreen.openEnding(Msg.ENDING_STORY.t(language), overlay, assets, LOGICAL_W, instantText(), arms), UiState.ENDING);
     }
 
     /** The leaves of the opening on its book, two spreads (#772, D186; twelve before it: #535, #536, #615, D133), in the player's language: the first spreads of {@link TaleSpreads}. */
@@ -1170,10 +1170,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (uiState == UiState.HEALER && stateAtFrameStart == UiState.HEALER) updateHealer(dt);
 
         // The level (with the player, enemies, etc.) only runs/shows while
-        // actually playing/paused -- the main menu and its About/
-        // Options sub-screens show only the decorative fog+firefly backdrop
-        // behind them, matching the Rust version, not a live view of the
-        // level loading behind the scenes.
+        // actually playing/paused -- the menus lie on the book (#903) and Loading
+        // shows the fog and fireflies, never a live view of the level behind them.
         boolean levelVisible = uiState == UiState.PLAYING || (uiState == UiState.PAUSED && !pausedHealer);
         boolean menuBackdropActive = menuBackdropActive(levelVisible);
         // Stay silent until the start screen has been dismissed: the click that dismisses it is
@@ -1355,7 +1353,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         };
     }
 
-    /** The fog and fireflies show behind the menus only: never over a level, a story, a conversation or the reader of the tale. */
+    /**
+     * A menu or Loading: no level, story, conversation or reader of the tale. The menus lie on the book ({@link #onBook}, #903), so
+     * the fog and fireflies are drawn while a level loads.
+     */
     private boolean menuBackdropActive(boolean levelVisible) {
         return !levelVisible && !storyScreenActive() && uiState != UiState.HEALER && uiState != UiState.TALE
             && !(uiState == UiState.PAUSED && pausedHealer);
@@ -1448,7 +1449,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             || dialogueInput.keyPressed(leftHanded ? Input.Keys.C : Input.Keys.L)
             || gamepad.confirm() || gamepad.actionPressed() || gamepad.shootPressed();
         Vector2 mouse = mouseLogical();
-        // Back (#797, D196): Backspace, the pad's B, a tap on the left of the box; one path with the advance, which it never also triggers.
+        // Back (#797, D196): Backspace, the pad's B, a tap on the lower left; one path with the advance, which it never also triggers.
         boolean back = dialogueInput.keyPressed(Input.Keys.BACKSPACE) || gamepad.back()
             || dialogueInput.touchPressed() && healerView.backAt(mouse);
         HealerDialogue.Choice choice = healer.interact(language,
@@ -2012,7 +2013,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (level != null) level.keepPickups();
         if (currentLevelIndex == LEVEL_NAMES.size() - 1) {
             releaseGame();
-            openStory(Msg.ENDING_STORY, UiState.ENDING);
+            openEnding();
             return;
         }
         String finished = LEVEL_NAMES.get(currentLevelIndex);

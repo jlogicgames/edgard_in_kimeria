@@ -166,7 +166,7 @@ and `./gradlew :core:test` must pass. Never add an allowlist entry for new text:
 ## Text has a minimum size on the screen (D185)
 
 All text is one face, Liora Chip 10x12 baked as `KimeriaChip` at 12 and 24 px, the whole multiples of its pixel grid (`ui.FontSizes`;
-12 for labels, body, dialogue, buttons, the label above the hero; 24 for the title, the story, the zone message and the rotate prompt).
+12 for labels, body, buttons, the names and prompts of a dialogue, the label above the hero; 24 for the title, the story, a dialogue's words, choices and counts (D217), the zone message and the rotate prompt).
 There is no larger tier on a small picture: the minimum is measured on the glyph, never on the em box, never from the device. The capital
 is at least 6 CSS px and the stroke at least 1.2 CSS px at every picture scale down to 0.6 (`FontSizes.MIN_CAP_CSS_PX`,
 `MIN_STROKE_CSS_PX`; a 390 px portrait phone is 0.609), and `TextMinimumSizeTest` reads both off the baked file. A new text box must fit
@@ -195,8 +195,8 @@ script needs its own decision.
 
 Whatever tells the story is told by the open book, in the middle of a level too: the menus, every healer scene, the opening, the
 chapters, the ending. While the player controls the hero there is no book on the screen: rooms, HUD, hints, the usual death and the
-pause menu are not the book. The portraits stay in their frames as its illustrations. A new story screen goes on the book. Card:
-`docs/ART_DIRECTION.md`, "The book tells the tale"; built by [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903) and [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904). A menu page is drawn through `Overlay.pageRows`/`pageText` at the geometry of `ui.BookPage`
+pause menu are not the book, and neither is the loading between levels (fog and fireflies). The portraits stay in their frames as its illustrations. A new story screen goes on the book. Card:
+`docs/ART_DIRECTION.md`, "The book tells the tale"; built by [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), the child's marks by [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904). A menu page is drawn through `Overlay.pageRows`/`pageText` at the geometry of `ui.BookPage`
 (one shield and an ink underline on the chosen row, no button box); the pause menu keeps `Overlay.buttons`.
 
 ## Side rooms are caves (D209)

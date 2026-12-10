@@ -25,52 +25,50 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The dialogue screen (D78, #337, playtest F3/F10): two portrait windows face each other in a carved walnut frame, joined
- * by the silver thread once the healer has tied it (#495); both portraits are still, the speaker is lit and the listener dimmed, which alone says who
- * speaks (D142); one text box holds every line. Logical
- * 640x360, Y down (the batch's camera). Text goes through {@link Overlay}'s Y-up pass as prebuilt blocks, rebuilt only when
- * a line, the language, a label or the checklist changes, so a frame allocates nothing. Portrait textures are owned by the
- * game's Assets cache; the frame art and the font are fetched on the first render.
+ * The dialogue screen (D78, #337) as a spread of the book (#903, D217): the pictures on the left leaf, the words on the right.
+ * Left: Edgard's and the healer's portraits in their frames side by side, their names under them, the silver thread under the
+ * names once the healer has tied it (#495) and, in the meeting before the boss, the three ingredients. Both portraits are still,
+ * the speaker lit and the listener dimmed, which with the name's ink says who speaks (D142). Right: the speaker's words at the
+ * story's size, a page at a time, then the choices. Logical 640x360, Y down (the batch's camera). Text goes through
+ * {@link Overlay}'s Y-up pass as prebuilt blocks, rebuilt only when a page, the language, a label or the dialogue changes, so a
+ * frame allocates nothing. Portrait textures are owned by the game's Assets cache; the book, the frame art and the fonts are
+ * fetched on the first render.
  */
 public final class HealerDialogueView {
     static final float SCREEN_W = 640f, SCREEN_H = 360f;
-    /** Portrait windows: an 8 px band around a 160 px opening, which the still portrait fills (D142). */
-    static final float WINDOW = 176f, BAND = 8f, PORTRAIT = WINDOW - BAND * 2f, PORTRAIT_INSET = BAND;
-    static final float EDGARD_WINDOW_X = 20f, HEALER_WINDOW_X = SCREEN_W - 20f - WINDOW, WINDOW_Y = 14f;
+    /** Portrait windows: an 8 px band around an 88 px opening, which the still portrait fills (D142). */
+    static final float WINDOW = 104f, BAND = 8f, PORTRAIT = WINDOW - BAND * 2f, PORTRAIT_INSET = BAND;
+    /** The two windows at the two edges of the left leaf's column, from the top of the page's band. */
+    static final float EDGARD_WINDOW_X = BookPage.LEFT, HEALER_WINDOW_X = BookPage.LEFT + BookPage.WIDTH - WINDOW, WINDOW_Y = BookPage.TOP;
     static final float WINDOW_INSET = 12f;
-    /** The crest sits on the window's top edge, centred on the 176 px window (79 px from its left). */
-    static final float CREST_W = 17f, CREST_H = 7f, CREST_Y = WINDOW_Y - 6f, CREST_OFFSET = 79f;
-    static final float PLATE_W = 128f, PLATE_H = 22f, PLATE_Y = 192f, PLATE_INSET = 6f;
-    /** The text box (its ink inside the band): 556 px between its margins, four lines of the 12 px dialogue font (15 px a line). */
-    static final float BOX_X = 24f, BOX_Y = 226f, BOX_W = 592f, BOX_H = 86f, BOX_BAND_OUT = 4f, BOX_INSET = 10f;
-    static final float TEXT_X = BOX_X + 18f, TEXT_W = BOX_W - 36f, TEXT_Y = BOX_Y + 7f;
-    static final int TEXT_LINES = 4;
-    /**
-     * A spoken line stops short of the other speaker's picture (D142): Edgard's starts at the box's left margin and wraps at the
-     * healer's window, the healer's ends at the right margin and wraps at Edgard's window. Mirrored, so both are 402 px wide.
-     */
-    static final float LINE_W = HEALER_WINDOW_X - TEXT_X, HEALER_LINE_X = EDGARD_WINDOW_X + WINDOW;
-    static final float TEXT_H = TEXT_LINES * FontSizes.TEXT_LINE;
-    static final float HINT_GAP = BOX_BAND_OUT + 4f;
-    static final float HINT_Y = BOX_Y + BOX_H + HINT_GAP;
-    static final float PAGE_INSET = 10f;
-    /** The left third of the text box answers a tap with "back" (#797). */
-    static final float BACK_ZONE_W = BOX_W / 3f;
-    /** The middle column between the windows: the checklist and the choices of the pre-boss stop. */
-    public static final float MIDDLE_X = EDGARD_WINDOW_X + WINDOW + 8f, MIDDLE_W = HEALER_WINDOW_X - MIDDLE_X - 8f;
-    public static final float CHECKLIST_Y = 16f, CHOICE_Y = 84f, MARKER_INSET = 8f;
-    /**
-     * #540 (D132): each checklist row is {@code [icon][gap][mark and name]}: the item's HUD icon at 20 px, rows 21 px apart from
-     * {@link #CHECKLIST_Y}, so three rows end at y 79, 5 px above the choices. The block is centred in the column from the widest row.
-     */
-    public static final float ROW_ICON = 20f, ROW_GAP = 6f, ROW_STEP = 21f, ROW_X_DEFAULT = MIDDLE_X + 28f, MISSING_BRIGHTNESS = .25f;
+    /** The name under each window, centred on it. */
+    public static final float NAME_TOP = 148f;
+    /** The words: the story's column on the right leaf (D133), eight lines of the 24 px font at most to a page. */
+    public static final float LINE_X = IntroBook.COLUMN_RIGHT, LINE_TOP = IntroPages.TEXT_TOP, LINE_W = IntroBook.COLUMN_WIDTH;
+    static final int TEXT_LINES = 8;
+    /** The capital height of the 24 px font. */
+    private static final float LARGE_CAP = FontSizes.CAP_HEIGHT * FontSizes.LARGE / FontSizes.TEXT;
+    /** The words under the book, on the black: "Back" past the bookmark at the left, "Next" at the right. */
+    static final float HINT_Y = 337f, HINT_BACK_X = 84f, HINT_NEXT_RIGHT = 607f, HINT_W = 200f;
+    /** A tap on the left third of the screen's lower part answers with "back" (#797). */
+    static final float BACK_ZONE_W = SCREEN_W / 3f, BACK_ZONE_TOP = 204f;
+    /** The choices: two rows on the right leaf, where the words were; a single one (after the payment) stands between them. */
+    public static final float CHOICE_Y = 48f, CHOICE_STEP = 120f, CHOICE_TEXT_W = LINE_W - BookPage.ROW_INDENT;
+    /** The ink line under the chosen choice, this thick and this far under its last line's capitals. */
+    private static final float CHOICE_UNDERLINE = 2f, CHOICE_UNDERLINE_GAP = 6f;
+    /** The three ingredients of the meeting (#540, D132) in a row: the item's HUD icon and how many of it Edgard holds. */
+    public static final float ROW_ICON = 48f, ROW_STEP = 75f, CHECKLIST_Y = 184f, ROW_X = BookPage.LEFT + (BookPage.WIDTH - ROW_STEP * 2f - ROW_ICON) / 2f,
+        COUNT_TOP = CHECKLIST_Y + ROW_ICON + 6f, COUNT_W = ROW_STEP - 1f, MISSING_ALPHA = .35f;
+    /** The words of the payment, under the icons that wait to be handed over. */
+    public static final float PAID_TOP = 244f;
     public static final int ROWS = 3;
-    /** The paid screen (D132): the icons wait in a column at the left of the column, the message wraps to their right, so neither covers the other in any language. */
-    public static final float PAID_ICON_X = MIDDLE_X + 6f, PAID_TEXT_X = PAID_ICON_X + ROW_ICON + ROW_GAP, PAID_TEXT_W = MIDDLE_X + MIDDLE_W - 6f - PAID_TEXT_X;
-    static final float CHOICE_H = 26f, CHOICE_STEP = 28f, CHOICE_INSET = 4f;
-    /** The thread art's top-left, and the curve of its span (art/ui/dialogue/thread.grid is drawn on the same curve). */
-    static final float THREAD_X = 178f, THREAD_Y = 154f, THREAD_W = 284f, THREAD_H = 32f;
-    static final float THREAD_X0 = 196f, THREAD_Y0 = 168f, THREAD_X1 = 444f, THREAD_Y1 = 164f, THREAD_SAG = 16f;
+    /**
+     * The thread under the names, from the middle of Edgard's window to the middle of the healer's, and its curve. Its art is the
+     * two ends of the 148 px strand of art/ui/dialogue/thread.grid, which is level in the middle that is left out.
+     */
+    static final float THREAD_Y = 162f, THREAD_H = 16f, THREAD_FROM = EDGARD_WINDOW_X + WINDOW / 2f, THREAD_SPAN = HEALER_WINDOW_X - EDGARD_WINDOW_X,
+        THREAD_HALF = THREAD_SPAN / 2f, THREAD_ART_END = 148f;
+    static final float THREAD_Y0 = 169f, THREAD_Y1 = 168f, THREAD_SAG = 5.5f;
     /** The glint (#495, was 5 px): 13 units are 7.9 CSS px on a 390 px portrait phone. It shows only when something passes (#800, D195): the tying and the hand-overs. */
     static final float GLINT = 13f;
     /**
@@ -81,11 +79,15 @@ public final class HealerDialogueView {
     static final float HANDOVER_SECONDS = .6f, HANDOVER_ARC = 18f, HANDOVER_END_SIZE = 12f, HANDOVER_FADE = .75f, ARRIVAL_GLINT_SECONDS = .15f;
     static final float ELIXIR_START = 1.7f, ELIXIR_SECONDS = .8f, ELIXIR_ARC = 30f, ELIXIR_FROM = 32f, ELIXIR_TO = 20f, ELIXIR_FADE = .85f,
         ELIXIR_GLOW_SECONDS = .6f, ELIXIR_GLOW_RADIUS = 28f;
+    /** Where the hand-overs land (the healer) and the elixir arrives (Edgard). */
     static final float HEALER_CENTRE_X = HEALER_WINDOW_X + WINDOW / 2f, EDGARD_CENTRE_X = EDGARD_WINDOW_X + WINDOW / 2f,
-        HEALER_CENTRE_Y = 102f, EDGARD_CENTRE_Y = 112f;
-    /** #539 (D132): the fairy twinkles in beside the healer's portrait, flies to Edgard's and hovers beside his head (2x, whole pixels). */
-    static final float FAIRY_APPEAR = .4f, FAIRY_FLIGHT = .9f, FAIRY_ARC = 24f, FAIRY_START_X = 470f, FAIRY_START_Y = 48f,
-        FAIRY_HOVER_X = 176f, FAIRY_HOVER_Y = 40f, FAIRY_BOB = 1.5f, FAIRY_BOB_PERIOD = 1.6f, FAIRY_SIZE = 32f, FAIRY_GLOW_RADIUS = 8f;
+        HEALER_CENTRE_Y = WINDOW_Y + 50f, EDGARD_CENTRE_Y = WINDOW_Y + 58f;
+    /**
+     * #539 (D132): the fairy twinkles in beside the healer's portrait, flies over to the far side of Edgard's and hovers beside his
+     * head (2x, whole pixels): the windows stand close, so the far side keeps her flight long enough to be seen.
+     */
+    static final float FAIRY_APPEAR = .4f, FAIRY_FLIGHT = .9f, FAIRY_ARC = 40f, FAIRY_START_X = HEALER_WINDOW_X + 26f, FAIRY_START_Y = WINDOW_Y + 34f,
+        FAIRY_HOVER_X = EDGARD_WINDOW_X + 8f, FAIRY_HOVER_Y = WINDOW_Y + 30f, FAIRY_BOB = 1.5f, FAIRY_BOB_PERIOD = 1.6f, FAIRY_SIZE = 32f, FAIRY_GLOW_RADIUS = 8f;
     /** The thread's keep-out: its art's rectangle grown by this much (the fairy never crosses it). */
     static final float THREAD_KEEP_OUT = 8f;
     private static final float WARM_R = 1f, WARM_G = .957f, WARM_B = .667f, GREEN_R = .59f, GREEN_G = 1f, GREEN_B = .7f;
@@ -98,28 +100,23 @@ public final class HealerDialogueView {
     private static final float PARABOLA_PEAK = 4f;
     /** The listener's portrait multiplier: dim and moonlit, its outline still reads on the dusk window (test_dialogue_frame_sprites.py). */
     static final Color LISTENER = new Color(.46f, .49f, .60f, 1f);
-    /** Opening, in fractions of {@link HealerDialogue#OPEN_SECONDS}: the windows unfold, the box opens, a tied thread draws in last. */
-    static final float WINDOWS_OPEN = .5f, BOX_OPEN = .66f, THREAD_START = .33f;
+    /** Opening, in fractions of {@link HealerDialogue#OPEN_SECONDS}: the windows unfold, a tied thread draws in last. */
+    static final float WINDOWS_OPEN = .5f, THREAD_START = .33f;
 
-    private static final Color HEALER_GREEN = new Color(.42f, .88f, .48f, 1f);
-    /** The listener's name: dimmed, still at least 4.5:1 on the dimmed plate (healer green 4.6:1, white 7.2:1). */
-    private static final float NAME_DIM = .62f;
-    private static final Color EDGARD_NAME_DIM = new Color(NAME_DIM, NAME_DIM, NAME_DIM, 1f);
-    private static final Color HEALER_NAME_DIM = new Color(HEALER_GREEN.r * NAME_DIM, HEALER_GREEN.g * NAME_DIM, HEALER_GREEN.b * NAME_DIM, 1f);
-    private static final Color CHECKLIST = new Color(.88f, .89f, .93f, 1f);
-    private static final Color CHOICE_IDLE = new Color(.75f, .77f, .82f, 1f), CHOICE_SELECTED = new Color(1f, .91f, .63f, 1f);
-    private static final Color HINT = new Color(.67f, .69f, .75f, 1f);
+    static final Color HINT = new Color(.67f, .69f, .75f, 1f);
     private static final String UI = "images/ui/dialogue-";
-    /** Frame sizes of the authored strips (tools/sprite_layouts.py DIALOGUE_SHEETS); each strip's second frame starts one width in. */
-    private static final float WINDOW_ART = 32f, PLATE_ART_W = 16f, BAND_ART = 24f, CHOICE_ART_W = 16f;
-    private static final int MAX_CHOICES = 3;
+    /** Frame size of the authored window strip (tools/sprite_layouts.py DIALOGUE_SHEETS); the dim frame starts one width in. */
+    private static final float WINDOW_ART = 32f;
+    private static final int MAX_CHOICES = 2;
 
     private final Assets assets;
     private final TextureRegion edgard, healer;
-    // Fetched on the first render (tests build the view with stub assets for its layout and checklist).
-    private Patch windowLit, windowDim, plateLit, plateDim, box, page, choiceIdle, choiceSelected;
-    private TextureRegion crestLit, crestDim, thread, glint;
-    private BitmapFont font;
+    // Fetched on the first render (tests build the view with stub assets for its layout).
+    private Patch windowLit, windowDim;
+    private IntroBook book;
+    private KimeriaArms arms;
+    private TextureRegion threadLeft, threadRight, glint, inkLine;
+    private BitmapFont font, labelFont;
     // D132: the flights of this screen (created with the art, on the first render).
     private FlightFx flights;
     private SoftGlowFx fairyLight, elixirLight;
@@ -131,28 +128,26 @@ public final class HealerDialogueView {
     private HealerDialogue flightsFor;
     private float fairyStart = -1f, elixirGlow, arrivalGlint;
     private String pendingSound;
-    private float rowX = ROW_X_DEFAULT;
-    private final float[] rowWidth = new float[ROWS];
-    private BitmapFontCache[] rowBlocks;
     private final GlyphLayout layout = new GlyphLayout();
-    private BitmapFontCache lineBlock, edgardName, healerName, checklistBlock, hintBlock, backHintBlock, markerLeft, markerRight;
+    private BitmapFontCache lineBlock, edgardName, healerName, paidBlock, hintBlock, backHintBlock;
+    private final BitmapFontCache[] countBlocks = new BitmapFontCache[ROWS];
     private final BitmapFontCache[] choiceBlocks = new BitmapFontCache[MAX_CHOICES];
-    private final float[] choiceTextY = new float[MAX_CHOICES];
+    private final float[] choiceWidth = new float[MAX_CHOICES];
+    /** Each choice's words: the top of their capitals and their height. */
+    private final float[] choiceTextTop = new float[MAX_CHOICES], choiceHeight = new float[MAX_CHOICES];
     private Language blockLanguage;
     private Msg blockLine;
-    private String blockChecklist;
+    private int blockPage;
     private HealerDialogue blockDialogue;
     /** Which side the name colours were set for: 1 Edgard lit, 0 the healer lit, -1 not yet. */
     private int namesLit = -1;
-    private float markerRightWidth;
-    private int choicesSelected = -1;
     // The checklist's inputs, read once per dialogue: the world is paused while it is open, so no pickup or coin changes
     // (the inventory and coin queries stream and would allocate every frame).
     private boolean hasBat, hasMushroom, allCoins;
     private int coinsSecured, coinsTotal;
     /**
-     * Starting room of the glyph map: above the longest line in the catalogs (199 characters since #773, pl HEALER_TALE_BLESSING and HEALER_TALE_THREAD_BOSS, de HEALER_FIRST_DEATH; 257 before the short tales;
-     * {@code HealerDialogueTest} pins it), so it never grows in practice; a longer line grows it when the line changes.
+     * Starting room of the glyph map: above the longest page in the catalogs ({@code HealerDialogueTest} pins it), so it never
+     * grows in practice; a longer page grows it when the page changes.
      */
     static final int LINE_GLYPHS = 320;
     private final IntArray lineGlyphSource = new IntArray(true, LINE_GLYPHS);
@@ -163,26 +158,32 @@ public final class HealerDialogueView {
         healer = assets.region("images/portraits/healer.png", Texture.TextureFilter.Linear);
     }
 
-    /** The choice under {@code p} (logical, Y down), or -1. */
+    /** The top of choice {@code index} of {@code count}: a single choice stands between the two rows. */
+    static float choiceTop(int index, int count) {
+        return CHOICE_Y + (count == 1 ? CHOICE_STEP / 2f : index * CHOICE_STEP);
+    }
+
+    /** The choice under {@code p} (logical, Y down), anywhere across the right leaf, or -1. */
     public int choiceAt(Vector2 p, int count) {
-        if (p.x < MIDDLE_X || p.x > MIDDLE_X + MIDDLE_W) return -1;
+        float leaf = BookPage.leafLeft(LINE_X);
+        if (p.x < leaf || p.x >= leaf + IntroBook.LEAF_WIDTH) return -1;
         for (int i = 0; i < count; i++) {
-            float top = CHOICE_Y + i * CHOICE_STEP;
-            if (p.y >= top && p.y < top + CHOICE_H) return i;
+            float top = choiceTop(i, count);
+            if (p.y >= top && p.y < top + CHOICE_STEP) return i;
         }
         return -1;
     }
 
-    /** True for a point on the left part of the text box and of the hint row under it (#797): a tap there steps back a line; the rest advances. */
+    /** True for a point on the lower left of the screen (#797): a tap there steps back a page; the rest advances. */
     public boolean backAt(Vector2 p) { return inBackZone(p.x, p.y); }
 
     static boolean inBackZone(float x, float y) {
-        return x >= BOX_X && x < BOX_X + BACK_ZONE_W && y >= BOX_Y && y < HINT_Y + FontSizes.TEXT_LINE;
+        return x >= 0f && x < BACK_ZONE_W && y >= BACK_ZONE_TOP && y < SCREEN_H;
     }
 
     /** The thread's centre line at screen x on its span (the glint rides it). */
     static float threadY(float x) {
-        float t = (x - THREAD_X0) / (THREAD_X1 - THREAD_X0);
+        float t = (x - THREAD_FROM) / THREAD_SPAN;
         return THREAD_Y0 + (THREAD_Y1 - THREAD_Y0) * t + THREAD_SAG * PARABOLA_PEAK * t * (1f - t);
     }
 
@@ -193,74 +194,67 @@ public final class HealerDialogueView {
         boolean edgardSpeaking = dialogue.edgardSpeaking();
         float open = Math.min(1f, dialogue.openProgress());
         batch.setColor(Color.WHITE);
-        page.draw(batch, 0, 0, SCREEN_W, SCREEN_H);
+        book.draw(batch, 0f);
 
-        // Windows unfold from their middle line; the portraits, crests, plates and thread wait for them.
+        // Windows unfold from their middle line; the portraits and the thread wait for them.
         float unfold = Math.min(1f, open / WINDOWS_OPEN);
         float windowH = Math.max(WINDOW_INSET * 2f, WINDOW * unfold);
         float windowY = WINDOW_Y + (WINDOW - windowH) / 2f;
         (edgardSpeaking ? windowLit : windowDim).draw(batch, EDGARD_WINDOW_X, windowY, WINDOW, windowH);
         (edgardSpeaking ? windowDim : windowLit).draw(batch, HEALER_WINDOW_X, windowY, WINDOW, windowH);
-        boolean framed = unfold >= 1f;
-        if (framed) {
+        if (unfold >= 1f) {
             portrait(batch, edgard, EDGARD_WINDOW_X, edgardSpeaking);
             portrait(batch, healer, HEALER_WINDOW_X, !edgardSpeaking);
-            float crestOffset = CREST_OFFSET;
-            batch.draw(edgardSpeaking ? crestLit : crestDim, EDGARD_WINDOW_X + crestOffset, CREST_Y, CREST_W, CREST_H);
-            batch.draw(edgardSpeaking ? crestDim : crestLit, HEALER_WINDOW_X + crestOffset, CREST_Y, CREST_W, CREST_H);
-            float plateOffset = (WINDOW - PLATE_W) / 2f;
-            (edgardSpeaking ? plateLit : plateDim).draw(batch, EDGARD_WINDOW_X + plateOffset, PLATE_Y, PLATE_W, PLATE_H);
-            (edgardSpeaking ? plateDim : plateLit).draw(batch, HEALER_WINDOW_X + plateOffset, PLATE_Y, PLATE_W, PLATE_H);
             thread(batch, open, dialogue);
         }
 
-        float boxOpen = Math.min(1f, open / BOX_OPEN);
-        float drawnH = Math.max(BOX_INSET * 2f, (BOX_H + BOX_BAND_OUT * 2f) * boxOpen);
-        float boxY = BOX_Y - BOX_BAND_OUT + (BOX_H + BOX_BAND_OUT * 2f - drawnH) / 2f;
-        box.draw(batch, BOX_X - BOX_BAND_OUT, boxY, BOX_W + BOX_BAND_OUT * 2f, drawnH);
-
-        if (open < 1f) return; // text, choices and the checklist come once the frame is whole
+        if (open < 1f) return; // text, choices and the checklist come once the frames are whole
         rebuildBlocks(overlay, dialogue, lang, level, inventory);
-        if (framed) {
-            overlay.queueBlock(edgardName, 1f);
-            overlay.queueBlock(healerName, 1f);
-        }
-        overlay.queueBlock(lineBlock, glyphsFor(dialogue.visibleCharacters(lang)));
-        if (dialogue.showsChecklist()) {
-            if (dialogue.paid()) {
-                overlay.queueBlock(checklistBlock, 1f);
-                for (int i = 0; i < ROWS; i++) if (flights.waiting(handoverSlot[i]))
-                    batch.draw(itemIcon[i], PAID_ICON_X, CHECKLIST_Y + i * ROW_STEP, ROW_ICON, ROW_ICON);
-            } else {
-                for (int i = 0; i < ROWS; i++) {
-                    float b = held(i) ? 1f : MISSING_BRIGHTNESS;
-                    batch.setColor(b, b, b, 1f);
-                    batch.draw(itemIcon[i], rowX, CHECKLIST_Y + i * ROW_STEP, ROW_ICON, ROW_ICON);
-                    overlay.queueBlock(rowBlocks[i], 1f);
-                }
-                batch.setColor(Color.WHITE);
-            }
-        }
-        if (dialogue.choosing()) {
-            List<HealerDialogue.Choice> choices = dialogue.choices();
-            for (int i = 0; i < choices.size(); i++) {
-                boolean selected = i == dialogue.selected();
-                (selected ? choiceSelected : choiceIdle).draw(batch, MIDDLE_X, CHOICE_Y + i * CHOICE_STEP, MIDDLE_W, CHOICE_H);
-                overlay.queueBlock(choiceBlocks[i], 1f);
-            }
-            int selected = dialogue.selected();
-            if (selected != choicesSelected) selectChoice(overlay, selected, choices.size());
-            overlay.queueBlock(markerLeft, 1f);
-            overlay.queueBlock(markerRight, 1f);
-        } else if (dialogue.fullyRevealed(lang)) {
+        overlay.queueBlock(edgardName, 1f);
+        overlay.queueBlock(healerName, 1f);
+        if (!dialogue.choosing()) overlay.queueBlock(lineBlock, glyphsFor(dialogue.visibleCharacters(lang)));
+        if (dialogue.showsChecklist()) checklist(batch, overlay, dialogue);
+        if (dialogue.choosing()) choices(batch, overlay, dialogue);
+        else if (dialogue.fullyRevealed(lang)) {
             overlay.queueBlock(hintBlock, 1f);
             if (dialogue.canGoBack()) overlay.queueBlock(backHintBlock, 1f); // #797: the way back, mirrored on the left of the same row
         }
         renderFlights(batch, dialogue);
     }
 
-    /** Whether row {@code i} (bat, mushroom, coins) is held, for the icon's brightness. */
-    private boolean held(int row) { return row == 0 ? hasBat : row == 1 ? hasMushroom : allCoins; }
+    /** The left edge of ingredient {@code row}'s icon. */
+    static float itemX(int row) { return ROW_X + row * ROW_STEP; }
+
+    /** The three ingredients under the portraits, or, once paid, the icons that have not flown yet and the words of the payment. */
+    private void checklist(Batch batch, Overlay overlay, HealerDialogue dialogue) {
+        if (dialogue.paid()) {
+            overlay.queueBlock(paidBlock, 1f);
+            for (int i = 0; i < ROWS; i++) if (flights.waiting(handoverSlot[i]))
+                batch.draw(itemIcon[i], itemX(i), CHECKLIST_Y, ROW_ICON, ROW_ICON);
+            return;
+        }
+        for (int i = 0; i < ROWS; i++) {
+            batch.setColor(1f, 1f, 1f, held(i) ? 1f : MISSING_ALPHA);
+            batch.draw(itemIcon[i], itemX(i), CHECKLIST_Y, ROW_ICON, ROW_ICON);
+            overlay.queueBlock(countBlocks[i], 1f);
+        }
+        batch.setColor(Color.WHITE);
+    }
+
+    /** The choices as rows on the right leaf: the arms at the chosen one and an ink line under its words, as on a menu page. */
+    private void choices(Batch batch, Overlay overlay, HealerDialogue dialogue) {
+        for (int i = 0; i < dialogue.choices().size(); i++) {
+            overlay.queueBlock(choiceBlocks[i], 1f);
+            if (i != dialogue.selected()) continue;
+            arms.draw(batch, KimeriaArms.LIT, LINE_X + Overlay.SELECTION_ARMS_W / 2f,
+                choiceTextTop[i] + (float) Math.floor((choiceHeight[i] - Overlay.SELECTION_ARMS_H) / 2f), 1);
+            batch.draw(inkLine, LINE_X + BookPage.ROW_INDENT, choiceTextTop[i] + choiceHeight[i] + CHOICE_UNDERLINE_GAP,
+                choiceWidth[i], CHOICE_UNDERLINE);
+        }
+    }
+
+    /** Whether row {@code i} (bat, mushroom, coins) is held, for the icon's ink. */
+    private boolean held(int row) { return row == ROW_BAT ? hasBat : row == ROW_MUSHROOM ? hasMushroom : allCoins; }
 
     /** Flights, the arrival glint, the elixir's light and the fairy (D132): drawn after the screen, before the text pass. */
     private void renderFlights(Batch batch, HealerDialogue dialogue) {
@@ -365,7 +359,7 @@ public final class HealerDialogueView {
         if (dialogue.instantText()) { pendingSound = ELIXIR_SOUND; return; } // no motion with instant text; the state is the same
         float now = dialogue.time();
         for (int i = 0; i < ROWS; i++)
-            handoverSlot[i] = flights.start(itemIcon[i], PAID_ICON_X + ROW_ICON / 2f, CHECKLIST_Y + i * ROW_STEP + ROW_ICON / 2f,
+            handoverSlot[i] = flights.start(itemIcon[i], itemX(i) + ROW_ICON / 2f, CHECKLIST_Y + ROW_ICON / 2f,
                 HEALER_CENTRE_X, HEALER_CENTRE_Y, HANDOVER_ARC, ROW_ICON, HANDOVER_END_SIZE, Math.max(0f, HANDOVER_START[i] - now),
                 HANDOVER_SECONDS, FlightFx.EASE_IN, HANDOVER_FADE, WARM_R, WARM_G, WARM_B, true, false);
         elixirSlot = flights.start(elixirArt, HEALER_CENTRE_X, HEALER_CENTRE_Y, EDGARD_CENTRE_X, EDGARD_CENTRE_Y, ELIXIR_ARC, ELIXIR_FROM, ELIXIR_TO,
@@ -374,21 +368,27 @@ public final class HealerDialogueView {
 
     /**
      * The silver thread, as far as the opening and the tale have drawn it (#495). While the healer's line ties it, the glint
-     * rides its leading end from Edgard's wrist; once it is whole it carries no light: a plain line has no glint (#800, D195,
+     * rides its leading end from Edgard's side; once it is whole it carries no light: a plain line has no glint (#800, D195,
      * the speaker is shown by the lit portrait), and the hand-overs are the flights of {@link #renderFlights}.
      */
     private void thread(Batch batch, float open, HealerDialogue dialogue) {
         float opening = Math.max(0f, Math.min(1f, (open - THREAD_START) / (1f - THREAD_START)));
         float drawn = Math.min(opening, dialogue.threadTied());
         if (drawn <= 0f) return;
-        if (drawn < 1f) { // the thread draws in from Edgard's wrist towards the healer: the left part of the art, same UVs as draw(region)
-            float width = Math.max(1f, Math.round(THREAD_W * drawn));
-            float u2 = thread.getU() + (thread.getU2() - thread.getU()) * width / THREAD_W;
-            batch.draw(thread.getTexture(), THREAD_X, THREAD_Y, width, THREAD_H, thread.getU(), thread.getV2(), u2, thread.getV());
-            if (opening >= 1f) glint(batch, MathUtils.clamp(THREAD_X + width, THREAD_X0, THREAD_X1)); // tying, not opening
+        float width = drawn < 1f ? Math.max(1f, Math.round(THREAD_SPAN * drawn)) : THREAD_SPAN; // it draws in from Edgard towards the healer
+        strand(batch, threadLeft, THREAD_FROM, Math.min(width, THREAD_HALF));
+        if (width > THREAD_HALF) strand(batch, threadRight, THREAD_FROM + THREAD_HALF, width - THREAD_HALF);
+        if (drawn < 1f && opening >= 1f) glint(batch, THREAD_FROM + width); // tying, not opening
+    }
+
+    /** The first {@code width} px of one end of the strand: the left part of its region, the same UVs as draw(region). */
+    private void strand(Batch batch, TextureRegion end, float x, float width) {
+        if (width >= THREAD_HALF) {
+            batch.draw(end, x, THREAD_Y, THREAD_HALF, THREAD_H);
             return;
         }
-        batch.draw(thread, THREAD_X, THREAD_Y, THREAD_W, THREAD_H);
+        float u2 = end.getU() + (end.getU2() - end.getU()) * width / THREAD_HALF;
+        batch.draw(end.getTexture(), x, THREAD_Y, width, THREAD_H, end.getU(), end.getV2(), u2, end.getV());
     }
 
     /** The glint centred on the thread at screen x, on whole pixels. */
@@ -406,117 +406,81 @@ public final class HealerDialogueView {
         batch.setColor(Color.WHITE);
     }
 
-    /** Rebuilds the text blocks whose source changed: an event (a new line, a pickup, a language), not a frame. */
+    /** Rebuilds the text blocks whose source changed: an event (a new line, a dialogue, a language), not a frame. */
     private void rebuildBlocks(Overlay overlay, HealerDialogue dialogue, Language lang, Level level, ArtifactInventory inventory) {
         boolean languageChanged = lang != blockLanguage;
         if (languageChanged || dialogue != blockDialogue) {
-            name(edgardName, overlay, Msg.EDGARD.t(lang), EDGARD_WINDOW_X + (WINDOW - PLATE_W) / 2f, Color.WHITE);
-            name(healerName, overlay, Msg.HEALER.t(lang), HEALER_WINDOW_X + (WINDOW - PLATE_W) / 2f, HEALER_GREEN);
-            String hint = Msg.HEALER_HINT.t(lang);
-            layout.setText(font, hint, HINT, TEXT_W, Align.right, false);
-            hintBlock.setText(layout, TEXT_X, overlay.textY(HINT_Y));
-            layout.setText(font, Msg.HEALER_HINT_BACK.t(lang), HINT, TEXT_W, Align.left, false);
-            backHintBlock.setText(layout, TEXT_X, overlay.textY(HINT_Y));
-            List<HealerDialogue.Choice> choices = dialogue.choices();
-            for (int i = 0; i < choices.size(); i++) {
-                String label = choiceLabel(choices.get(i)).t(lang);
-                layout.setText(font, label, CHOICE_IDLE, MIDDLE_W, Align.center, false);
-                choiceTextY[i] = CHOICE_Y + i * CHOICE_STEP + (CHOICE_H - layout.height) / 2f;
-                choiceBlocks[i].setText(layout, MIDDLE_X, overlay.textY(choiceTextY[i]));
-            }
-            layout.setText(font, ">");
-            markerLeft.setText(layout, 0, 0);
-            layout.setText(font, "<");
-            markerRight.setText(layout, 0, 0);
-            markerRightWidth = layout.width;
-            choicesSelected = -1;
+            name(edgardName, overlay, Msg.EDGARD.t(lang), EDGARD_WINDOW_X);
+            name(healerName, overlay, Msg.HEALER.t(lang), HEALER_WINDOW_X);
+            layout.setText(labelFont, Msg.HEALER_HINT.t(lang), HINT, HINT_W, Align.right, false);
+            hintBlock.setText(layout, HINT_NEXT_RIGHT - HINT_W, overlay.textY(HINT_Y));
+            layout.setText(labelFont, Msg.HEALER_HINT_BACK.t(lang), HINT, HINT_W, Align.left, false);
+            backHintBlock.setText(layout, HINT_BACK_X, overlay.textY(HINT_Y));
+            buildChoices(overlay, dialogue.choices(), lang);
             namesLit = -1;
             blockLine = null; // a new dialogue rebuilds its line even when it opens on the same Msg
-            if (dialogue.showsChecklist()) {
-                hasBat = inventory.hasIngredient(level.name, ItemType.BAT);
-                hasMushroom = inventory.hasIngredient(level.name, ItemType.MUSHROOM);
-                coinsTotal = level.forestCoinTotal();
-                coinsSecured = level.forestCoinsSecured();
-                allCoins = coinsTotal > 0 && coinsSecured == coinsTotal;
-            }
+            if (dialogue.showsChecklist()) buildChecklist(overlay, dialogue, lang, level, inventory);
             blockDialogue = dialogue;
         }
-        if (languageChanged || dialogue.currentLine() != blockLine) {
-            boolean edgardSpeaking = dialogue.edgardSpeaking();
+        if (languageChanged || dialogue.currentLine() != blockLine || dialogue.page() != blockPage) {
             String text = dialogue.completeText(lang);
-            layout.setText(font, text, edgardSpeaking ? Color.WHITE : HEALER_GREEN, LINE_W, edgardSpeaking ? Align.left : Align.right, true);
-            lineBlock.setText(layout, edgardSpeaking ? TEXT_X : HEALER_LINE_X, overlay.textY(TEXT_Y));
-            mapGlyphs(layout, text, lineGlyphSource);
+            int start = dialogue.pageStart(lang);
+            layout.setText(font, text, start, dialogue.pageEnd(lang), BookPage.INK, LINE_W, Align.left, true, null);
+            lineBlock.setText(layout, LINE_X, overlay.textY(LINE_TOP));
+            mapGlyphs(layout, text, start, lineGlyphSource);
             blockLine = dialogue.currentLine();
+            blockPage = dialogue.page();
         }
         boolean lit = dialogue.edgardSpeaking();
         if ((lit ? 1 : 0) != namesLit) {
-            edgardName.setColors(lit ? Color.WHITE : EDGARD_NAME_DIM);
-            healerName.setColors(lit ? HEALER_NAME_DIM : HEALER_GREEN);
+            edgardName.setColors(lit ? BookPage.INK : BookPage.QUIET);
+            healerName.setColors(lit ? BookPage.QUIET : BookPage.INK);
             namesLit = lit ? 1 : 0;
-        }
-        if (dialogue.showsChecklist()) {
-            String checklist = checklistText(lang, dialogue.paid(), hasBat, hasMushroom, allCoins, coinsSecured, coinsTotal);
-            if (checklist != blockChecklist) {
-                if (dialogue.paid()) {
-                    layout.setText(font, checklist, CHECKLIST, PAID_TEXT_W, Align.center, true);
-                    checklistBlock.setText(layout, PAID_TEXT_X, overlay.textY(CHECKLIST_Y));
-                } else buildRows(overlay, lang);
-                blockChecklist = checklist;
-            }
         }
         blockLanguage = lang;
     }
 
-    /** The three rows (#540): measured first so the block centres in the column, then each set at its icon's side; an event, not a frame. */
-    private void buildRows(Overlay overlay, Language lang) {
-        float widest = 0;
-        for (int i = 0; i < ROWS; i++) {
-            layout.setText(font, rowText(i, lang, hasBat, hasMushroom, allCoins, coinsSecured, coinsTotal), CHECKLIST, MIDDLE_W, Align.left, false);
-            rowWidth[i] = layout.width;
-            widest = Math.max(widest, layout.width);
-        }
-        rowX = Math.round(MIDDLE_X + (MIDDLE_W - (ROW_ICON + ROW_GAP + widest)) / 2f);
-        for (int i = 0; i < ROWS; i++) {
-            layout.setText(font, rowText(i, lang, hasBat, hasMushroom, allCoins, coinsSecured, coinsTotal), CHECKLIST, MIDDLE_W, Align.left, false);
-            rowBlocks[i].setText(layout, rowX + ROW_ICON + ROW_GAP, overlay.textY(CHECKLIST_Y + i * ROW_STEP + (ROW_ICON - layout.height) / 2f));
+    /** The choices' words, each centred in its row. */
+    private void buildChoices(Overlay overlay, List<HealerDialogue.Choice> choices, Language lang) {
+        for (int i = 0; i < choices.size(); i++) {
+            layout.setText(font, choiceLabel(choices.get(i)).t(lang), BookPage.INK, CHOICE_TEXT_W, Align.left, true);
+            choiceWidth[i] = (float) Math.ceil(layout.width);
+            choiceHeight[i] = (layout.runs.size - 1) * FontSizes.LARGE_LINE + LARGE_CAP;
+            choiceTextTop[i] = choiceTop(i, choices.size()) + (float) Math.floor((CHOICE_STEP - choiceHeight[i]) / 2f);
+            choiceBlocks[i].setText(layout, LINE_X + BookPage.ROW_INDENT, overlay.textY(choiceTextTop[i]));
         }
     }
 
-    /** One checklist row's text: the state mark and the name (the coin row carries the count); its width is what must fit beside the icon. */
-    public static String rowText(int row, Language lang, boolean bat, boolean mushroom, boolean coinsDone, int secured, int total) {
+    private void buildChecklist(Overlay overlay, HealerDialogue dialogue, Language lang, Level level, ArtifactInventory inventory) {
+        hasBat = inventory.hasIngredient(level.name, ItemType.BAT);
+        hasMushroom = inventory.hasIngredient(level.name, ItemType.MUSHROOM);
+        coinsTotal = level.forestCoinTotal();
+        coinsSecured = level.forestCoinsSecured();
+        allCoins = coinsTotal > 0 && coinsSecured == coinsTotal;
+        if (dialogue.paid()) {
+            layout.setText(font, Msg.PAID.t(lang), BookPage.INK, BookPage.WIDTH, Align.center, true);
+            paidBlock.setText(layout, BookPage.LEFT, overlay.textY(PAID_TOP));
+            return;
+        }
+        for (int i = 0; i < ROWS; i++) {
+            layout.setText(font, countText(i, hasBat, hasMushroom, coinsSecured, coinsTotal), BookPage.INK, COUNT_W, Align.center, false);
+            countBlocks[i].setText(layout, itemX(i) + (ROW_ICON - COUNT_W) / 2f, overlay.textY(COUNT_TOP));
+        }
+    }
+
+    /** How many of row {@code row}'s ingredient Edgard holds, of how many the healer asks. */
+    public static String countText(int row, boolean bat, boolean mushroom, int secured, int total) {
         return switch (row) {
-            case ROW_BAT -> mark(bat) + Msg.BAT.t(lang);
-            case ROW_MUSHROOM -> mark(mushroom) + Msg.MUSHROOM.t(lang);
-            default -> mark(coinsDone) + Msg.FOREST_COINS_COUNT.format(lang, "count", Integer.toString(secured), "total", Integer.toString(total));
+            case ROW_BAT -> bat ? "1/1" : "0/1";
+            case ROW_MUSHROOM -> mushroom ? "1/1" : "0/1";
+            default -> secured + "/" + total;
         };
     }
 
-    /** A name centred in its plate, both ways: vertically by the pixels its own glyphs cover, not by the line height (D142). */
-    private void name(BitmapFontCache block, Overlay overlay, String text, float x, Color color) {
-        layout.setText(font, text, color, PLATE_W, Align.center, false);
-        block.setText(layout, x, overlay.textY(centredTop(font.getData(), layout, PLATE_Y, PLATE_H)));
-    }
-
-    /**
-     * Where (Y down) the top of a one-line {@code layout} goes so that its visible glyphs, from the highest (an ascender, a
-     * capital's upturn) to the lowest (a descender), sit in the middle of the span starting at {@code top}, on a whole pixel.
-     * A Y-up glyph's quad runs from {@code ascent + yoffset} to {@code height} above that, relative to the layout's top.
-     */
-    static float centredTop(BitmapFont.BitmapFontData data, GlyphLayout layout, float top, float height) {
-        float highest = -Float.MAX_VALUE, lowest = Float.MAX_VALUE; // Y up, from the layout's top
-        for (int r = 0; r < layout.runs.size; r++) {
-            GlyphLayout.GlyphRun run = layout.runs.get(r);
-            for (int g = 0; g < run.glyphs.size; g++) {
-                BitmapFont.Glyph glyph = run.glyphs.get(g);
-                if (glyph.height == 0) continue; // a space covers nothing
-                float bottom = run.y + data.ascent + glyph.yoffset * data.scaleY;
-                lowest = Math.min(lowest, bottom);
-                highest = Math.max(highest, bottom + glyph.height * data.scaleY);
-            }
-        }
-        if (highest < lowest) return top;
-        return Math.round(top + (height - (highest - lowest)) / 2f + highest);
+    /** A name centred under its window. */
+    private void name(BitmapFontCache block, Overlay overlay, String text, float windowX) {
+        layout.setText(labelFont, text, BookPage.INK, WINDOW, Align.center, false);
+        block.setText(layout, windowX, overlay.textY(NAME_TOP));
     }
 
     /** A name's prebuilt block, for tests. */
@@ -524,17 +488,6 @@ public final class HealerDialogueView {
 
     /** The spoken line's prebuilt block, for tests. */
     BitmapFontCache lineBlock() { return lineBlock; }
-
-    private void selectChoice(Overlay overlay, int selected, int count) {
-        for (int i = 0; i < count; i++) choiceBlocks[i].setColors(i == selected ? CHOICE_SELECTED : CHOICE_IDLE);
-        float y = choiceTextY[selected];
-        markerLeft.setColors(CHOICE_SELECTED);
-        markerRight.setColors(CHOICE_SELECTED);
-        float textY = overlay.textY(y);
-        markerLeft.setPosition(MIDDLE_X + MARKER_INSET, textY);
-        markerRight.setPosition(MIDDLE_X + MIDDLE_W - MARKER_INSET - markerRightWidth, textY);
-        choicesSelected = selected;
-    }
 
     private static Msg choiceLabel(HealerDialogue.Choice choice) {
         return switch (choice) {
@@ -548,21 +501,22 @@ public final class HealerDialogueView {
     }
 
     /**
-     * For each laid-out glyph of {@code layout}, the index of its source character in {@code text}: wrapping drops the
-     * spaces at line breaks, so the typewriter's letter count maps to a glyph count through this table (built when the line
-     * changes, read per frame). Every glyph is mapped; {@code out} grows if a line is longer than its room. A glyph that is
-     * not in the text (a layout of another string, a substituted glyph) fails loudly instead of hiding the rest of the line.
+     * For each laid-out glyph of {@code layout}, the index of its source character counted from {@code start} of {@code text},
+     * the page that was laid out: wrapping drops the spaces at line breaks, so the typewriter's letter count maps to a glyph
+     * count through this table (built when the page changes, read per frame). Every glyph is mapped; {@code out} grows if a page
+     * is longer than its room. A glyph that is not in the text (a layout of another string, a substituted glyph) fails loudly
+     * instead of hiding the rest of the page.
      */
-    static void mapGlyphs(GlyphLayout layout, String text, IntArray out) {
+    static void mapGlyphs(GlyphLayout layout, String text, int start, IntArray out) {
         out.clear();
-        int source = 0;
+        int source = start;
         for (int r = 0; r < layout.runs.size; r++) {
             GlyphLayout.GlyphRun run = layout.runs.get(r);
             for (int g = 0; g < run.glyphs.size; g++) {
                 char id = (char) run.glyphs.get(g).id;
                 while (source < text.length() && text.charAt(source) != id) source++;
                 if (source >= text.length()) throw new IllegalStateException("Glyph '" + id + "' is not in the line: " + text);
-                out.add(source++);
+                out.add(source++ - start);
             }
         }
     }
@@ -580,17 +534,13 @@ public final class HealerDialogueView {
 
     private void load() {
         if (font != null) return;
+        book = new IntroBook(assets);
+        arms = new KimeriaArms(assets);
+        inkLine = assets.region(BookPage.INK_LINE, 0, 0, BookPage.INK_LINE_WIDTH, BookPage.UNDERLINE);
         windowLit = new Patch(assets, UI + "window.png", 0, WINDOW_ART, WINDOW_ART, WINDOW_INSET, WINDOW_INSET);
         windowDim = new Patch(assets, UI + "window.png", WINDOW_ART, WINDOW_ART, WINDOW_ART, WINDOW_INSET, WINDOW_INSET);
-        plateLit = new Patch(assets, UI + "plate.png", 0, PLATE_ART_W, PLATE_H, PLATE_INSET, PLATE_H / 2f);
-        plateDim = new Patch(assets, UI + "plate.png", PLATE_ART_W, PLATE_ART_W, PLATE_H, PLATE_INSET, PLATE_H / 2f);
-        box = new Patch(assets, UI + "box.png", 0, BAND_ART, BAND_ART, BOX_INSET, BOX_INSET);
-        page = new Patch(assets, UI + "page.png", 0, BAND_ART, BAND_ART, PAGE_INSET, PAGE_INSET);
-        choiceIdle = new Patch(assets, UI + "choice.png", 0, CHOICE_ART_W, CHOICE_H, CHOICE_INSET, CHOICE_H / 2f);
-        choiceSelected = new Patch(assets, UI + "choice.png", CHOICE_ART_W, CHOICE_ART_W, CHOICE_H, CHOICE_INSET, CHOICE_H / 2f);
-        crestLit = assets.region(UI + "crest.png", 0, 0, CREST_W, CREST_H);
-        crestDim = assets.region(UI + "crest.png", CREST_W, 0, CREST_W, CREST_H);
-        thread = assets.region(UI + "thread.png", 0, 0, THREAD_W, THREAD_H);
+        threadLeft = assets.region(UI + "thread.png", 0, 0, THREAD_HALF, THREAD_H);
+        threadRight = assets.region(UI + "thread.png", THREAD_ART_END - THREAD_HALF, 0, THREAD_HALF, THREAD_H);
         glint = assets.region(UI + "glint.png", 0, 0, GLINT, GLINT);
         flights = new FlightFx(FLIGHT_SEED);
         fairyLight = new SoftGlowFx(SoftGlowFx.FAIRY_SELF, FAIRY_SEED);
@@ -603,45 +553,22 @@ public final class HealerDialogueView {
         syncText();
     }
 
-    /** Takes the dialogue font and builds the text blocks for it, once, with the art. */
+    /** Takes the dialogue's two fonts and builds the text blocks for them, once, with the art. */
     private void syncText() {
         font = assets.font(FontSizes.DIALOGUE);
-        blockLanguage = null; blockDialogue = null; blockChecklist = null; blockLine = null;
-        choicesSelected = -1; namesLit = -1;
+        labelFont = assets.font(FontSizes.LABEL);
+        blockLanguage = null; blockDialogue = null; blockLine = null;
+        namesLit = -1;
         boolean integer = font.usesIntegerPositions();
         lineBlock = new BitmapFontCache(font, integer);
-        edgardName = new BitmapFontCache(font, integer);
-        healerName = new BitmapFontCache(font, integer);
-        checklistBlock = new BitmapFontCache(font, integer);
-        rowBlocks = new BitmapFontCache[ROWS];
-        for (int i = 0; i < ROWS; i++) rowBlocks[i] = new BitmapFontCache(font, integer);
-        hintBlock = new BitmapFontCache(font, integer);
-        backHintBlock = new BitmapFontCache(font, integer);
-        markerLeft = new BitmapFontCache(font, integer);
-        markerRight = new BitmapFontCache(font, integer);
+        edgardName = new BitmapFontCache(labelFont, integer);
+        healerName = new BitmapFontCache(labelFont, integer);
+        paidBlock = new BitmapFontCache(font, integer);
+        for (int i = 0; i < ROWS; i++) countBlocks[i] = new BitmapFontCache(font, integer);
+        hintBlock = new BitmapFontCache(labelFont, integer);
+        backHintBlock = new BitmapFontCache(labelFont, integer);
         for (int i = 0; i < MAX_CHOICES; i++) choiceBlocks[i] = new BitmapFontCache(font, integer);
     }
-
-    private Language checklistLanguage;
-    private boolean checklistPaid, checklistBat, checklistMushroom, checklistCoinsDone;
-    private int checklistSecured = -1, checklistTotal = -1;
-    private String checklist = "";
-
-    /**
-     * The three-line ingredient checklist (or the paid message). The text is rebuilt only when one of its inputs changes
-     * (a pickup, a coin, the language), so the per-frame call concatenates nothing.
-     */
-    public String checklistText(Language lang, boolean paid, boolean bat, boolean mushroom, boolean coinsDone, int secured, int total) {
-        if (lang == checklistLanguage && paid == checklistPaid && bat == checklistBat && mushroom == checklistMushroom
-            && coinsDone == checklistCoinsDone && secured == checklistSecured && total == checklistTotal) return checklist;
-        checklistLanguage = lang; checklistPaid = paid; checklistBat = bat; checklistMushroom = mushroom;
-        checklistCoinsDone = coinsDone; checklistSecured = secured; checklistTotal = total;
-        checklist = paid ? Msg.PAID.t(lang)
-            : rowText(ROW_BAT, lang, bat, mushroom, coinsDone, secured, total) + "\n" + rowText(ROW_MUSHROOM, lang, bat, mushroom, coinsDone, secured, total)
-                + "\n" + rowText(ROW_COINS, lang, bat, mushroom, coinsDone, secured, total);
-        return checklist;
-    }
-    private static String mark(boolean present) { return present ? "[+] " : "[-] "; }
 
     /**
      * A nine-patch from one frame of an authored strip, drawn through the Y-down camera: nine regions cut once, each
