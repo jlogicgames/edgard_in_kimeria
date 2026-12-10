@@ -1,6 +1,8 @@
 package com.jlogicsoftware.kimeria.ui;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.Assets;
@@ -70,7 +72,7 @@ class BookMenuTest {
         assertSame(line, batch.drawnRegion(1));
         assertEquals(BookPage.RIGHT + BookPage.ROW_INDENT, batch.drawnX(1));
         assertEquals(BookPage.underlineY(TOP, ROW_H, 1), batch.drawnY(1));
-        assertEquals(BookPage.UNDERLINE, batch.drawnHeight(1));
+        assertEquals(BookPage.ROW_UNDERLINE, batch.drawnHeight(1));
         assertTrue(batch.drawnWidth(1) < BookPage.ROW_TEXT_W, "a plain row is underlined as far as its word");
         menu.moveSelection(1);
         batch = frame(null, false, false, false);
@@ -84,7 +86,8 @@ class BookMenuTest {
         frame(new Vector2(edge, TOP + ROW_H + 1), false, false, false);
         assertEquals(2, menu.selected);
         assertEquals(1, hovers);
-        frame(new Vector2(IntroBook.SPINE_X, TOP + 2 * ROW_H + 1), true, false, false);
+        float back = TOP + ROW_H + BookPage.rowHeight(ROW_H, 2); // a setting's row is two lines tall
+        frame(new Vector2(IntroBook.SPINE_X, back + 1), true, false, false);
         assertEquals(List.of("row back"), runs);
         assertEquals(1, activations);
         runs.clear();
@@ -92,6 +95,26 @@ class BookMenuTest {
         assertTrue(runs.isEmpty(), "the other leaf is not this row");
         frame(new Vector2(BookPage.RIGHT, TOP - 1), true, false, false);
         assertTrue(runs.isEmpty(), "above the rows is nothing");
+    }
+
+    /** Review of #903 (2026-12-10): large rows; a page that cannot hold them continues from the left leaf to the right one. */
+    @Test void acrossTheSpreadTheFirstRowsAreOnTheLeftLeaf() {
+        NoopBatch batch = new NoopBatch();
+        batch.record(4);
+        overlay.beginFrame();
+        overlay.pageRows(batch, menu, 2, BookPage.LEFT, TOP, BookPage.RIGHT, TOP, ROW_H, null, false, false, false, () -> hovers++, () -> activations++);
+        assertEquals(BookPage.LEFT, batch.drawnX(0), "the first row's arms are on the left leaf");
+        overlay.beginFrame();
+        overlay.pageRows(new NoopBatch(), menu, 2, BookPage.LEFT, TOP, BookPage.RIGHT, TOP, ROW_H, new Vector2(BookPage.RIGHT, TOP + 1), true, false, false,
+            () -> hovers++, () -> activations++);
+        assertEquals(List.of("row back"), runs, "the third row stands at the top of the right leaf");
+        assertEquals(ROW_H + BookPage.rowHeight(ROW_H, 2) + ROW_H, overlay.pageRowsHeight(menu, 0, ROW_H), "the hidden item takes no height");
+    }
+
+    /** Names are written from the left, as on the sketches; seen in a frame once as centred words (2026-12-10). */
+    @Test void aRowsNameStartsAtTheLeftOfItsColumn() {
+        assertEquals(0f, overlay.rowName(menu.items.get(0), null).runs.first().x);
+        assertEquals(0f, overlay.rowName(menu.items.get(2), (ValueLabel) menu.items.get(2).label).runs.first().x);
     }
 
     @Test void aRestingPointerNeverUndoesTheKeyboard() {
@@ -143,6 +166,25 @@ class BookMenuTest {
         assertNotNull(BookCover.orNull(assets));
     }
 
+    /** #904: the ending closes on the same picture, in every build; without it the book still closes. */
+    @Test void theEndingOpensAndClosesWithoutTheCoverPicture() {
+        Overlay noText = new Overlay(assets, 640, 360, null) {
+            @Override public BitmapFontCache textBlock(String text, float x, float yFromTop, float width, int align, Color color) { return null; }
+            @Override public BitmapFontCache headingBlock(String text, float x, float yFromTop, float width, Color color) { return null; }
+            @Override public void queueBlock(BitmapFontCache block, float alpha) { }
+        };
+        Endpaper endpaper = new Endpaper("library", "title", noText, new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) {
+                if (BookCover.ART.equals(path)) throw new com.badlogic.gdx.utils.GdxRuntimeException("File not found: " + path);
+                return assets.region(path, x, y, w, h);
+            }
+        });
+        NoopBatch batch = new NoopBatch();
+        batch.record(4);
+        endpaper.drawClosed(batch, noText);
+        assertEquals(0, batch.drawnCount(), "no cover is drawn, and nothing throws");
+    }
+
     @Test void aLeafTurnsForItsTimeAndThenTheBookLiesStill() {
         BookPage page = new BookPage(assets);
         NoopBatch batch = new NoopBatch();
@@ -160,5 +202,39 @@ class BookMenuTest {
         page.stopTurn();
         assertFalse(page.turning());
         assertEquals(0.4f, BookPage.TURN_SECONDS);
+    }
+
+    @Test void aPageReturnedToTurnsTheLeafFromTheLeftToTheRight() {
+        BookPage page = new BookPage(assets);
+        page.startTurnBack();
+        page.update(BookPage.TURN_SECONDS / 4f);
+        NoopBatch batch = new NoopBatch();
+        batch.record(4);
+        page.drawTurn(batch);
+        assertEquals(IntroBook.SPINE_X, batch.drawnX(0) + batch.drawnWidth(0), 0.5f, "first the leaf lifts off the left page");
+        page.update(BookPage.TURN_SECONDS / 2f);
+        batch.record(4);
+        page.drawTurn(batch);
+        assertEquals(IntroBook.SPINE_X, batch.drawnX(0), 0.5f, "then it lands on the right one");
+        page.update(BookPage.TURN_SECONDS);
+        assertFalse(page.turningBack());
+    }
+
+    @Test void aTurnAgainstTheRunningOneTakesTheLeafFromWhereItIs() {
+        for (boolean forwardFirst : new boolean[]{true, false}) {
+            BookPage page = new BookPage(assets);
+            if (forwardFirst) page.startTurn(); else page.startTurnBack();
+            page.update(BookPage.TURN_SECONDS / 4f);
+            NoopBatch before = new NoopBatch(), after = new NoopBatch();
+            before.record(4);
+            after.record(4);
+            page.drawTurn(before);
+            if (forwardFirst) page.startTurnBack(); else page.startTurn();
+            page.drawTurn(after);
+            assertEquals(before.drawnX(0), after.drawnX(0), 0.5f, "forwardFirst=" + forwardFirst);
+            assertEquals(before.drawnWidth(0), after.drawnWidth(0), 0.5f, "forwardFirst=" + forwardFirst);
+            page.update(BookPage.TURN_SECONDS / 4f + 0.001f);
+            assertFalse(page.turning(), "it has only the way it had come to go back");
+        }
     }
 }

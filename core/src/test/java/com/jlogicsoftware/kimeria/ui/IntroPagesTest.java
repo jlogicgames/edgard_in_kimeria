@@ -40,14 +40,15 @@ class IntroPagesTest {
 
     private static IntroPages endingPages(String text, Overlay overlay) {
         return IntroPages.ofLeaves(IntroScreen.endingLeaves(text), p -> overlay.storyHeight(p, IntroBook.COLUMN_WIDTH), IntroPages.TEXT_TOP,
-            IntroScreen.ENDING_PARAGRAPH_GAP);
+            IntroBook.PARAGRAPH_GAP);
     }
 
     /**
-     * #903: the ending is two spreads in every language, today's text and the long margin case alike: the first paragraph, the rest
-     * of the road, the arms' blank leaf, and the light with the closing line; every leaf fits at 24 px and no word is lost.
+     * #903, #904: the ending is the same leaves in every language, today's text and the long margin case alike: the first paragraph,
+     * the rest of the road, the arms' blank leaf, the light, and the closing line on the last page; every leaf fits at 24 px and no
+     * word is lost.
      */
-    @Test void theEndingIsTwoSpreadsThatCarryTheWholeTextInEveryLanguage() {
+    @Test void theEndingLeavesCarryTheWholeTextInEveryLanguage() {
         Overlay overlay = storyOverlay();
         java.util.Map<String, String> endings = new java.util.LinkedHashMap<>();
         for (Language language : Language.values()) endings.put(language.code(), story("ENDING_STORY", language));
@@ -55,9 +56,10 @@ class IntroPagesTest {
         endings.put("#372 de (long)", HEALER_ENDING_DE_LONG);
         for (java.util.Map.Entry<String, String> ending : endings.entrySet()) {
             String[] leaves = IntroScreen.endingLeaves(ending.getValue());
-            assertEquals(4, leaves.length, ending.getKey());
+            assertEquals(5, leaves.length, ending.getKey());
+            assertTrue(IntroScreen.isClosingLine(leaves[4]), ending.getKey() + ": the last page holds the closing word");
             assertEquals("", leaves[2], ending.getKey() + ": the arms' leaf has no words");
-            assertEquals(ending.getValue(), String.join("\n\n", leaves[0], leaves[1], leaves[3]), ending.getKey() + ": the text unchanged");
+            assertEquals(ending.getValue(), String.join("\n\n", leaves[0], leaves[1], leaves[3], leaves[4]), ending.getKey() + ": the text unchanged");
             IntroPages pages = endingPages(ending.getValue(), overlay);
             for (int leaf = 0; leaf < pages.pageCount(); leaf++) {
                 System.out.printf("ENDING %s leaf %d: bottom %.1f of %.1f%n", ending.getKey(), leaf + 1, pages.bottom(leaf), IntroPages.PAGE_BOTTOM);

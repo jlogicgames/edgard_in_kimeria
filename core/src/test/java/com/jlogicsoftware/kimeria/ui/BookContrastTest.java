@@ -56,7 +56,7 @@ class BookContrastTest {
     @Test void bothInksAreReadableOnEveryPixelOfBothLeaves() throws IOException {
         BufferedImage book = image(OPEN_BOOK);
         for (float column : new float[]{BookPage.LEFT, BookPage.RIGHT})
-            for (Color ink : new Color[]{BookPage.INK, BookPage.QUIET}) {
+            for (Color ink : new Color[]{BookPage.INK, BookPage.QUIET, BookPage.CHILD_INK}) {
                 double worst = worst(ink, book, (int) column, (int) BookPage.TOP, (int) (column + BookPage.WIDTH), (int) BookPage.BOTTOM);
                 assertTrue(worst >= MINIMUM, "ink " + ink + " at column " + column + " is " + worst);
             }
@@ -68,6 +68,23 @@ class BookContrastTest {
         int top = (int) BookCover.TITLE_TOP - BookCover.Y;
         double worst = worst(BookCover.GILT, cover, left, top, left + (int) BookCover.TITLE_WIDTH, top + FontSizes.LARGE_LINE);
         assertTrue(worst >= MINIMUM, "gilt is " + worst);
+    }
+
+    /** #904: the library card's name and years on its paper, and the title on the pocket (screen places on the right leaf). */
+    @Test void theLibraryCardAndItsPocketAreReadable() throws IOException {
+        BufferedImage inside = image(Endpaper.ART);
+        int left = IntroBook.SPINE_X, top = IntroBook.LEAF_TOP;
+        double name = worst(BookPage.INK, inside, (int) Endpaper.NAME_X - left, (int) Endpaper.NAME_TOP - top,
+            (int) (Endpaper.NAME_X + Endpaper.NAME_WIDTH) - left, (int) Endpaper.FIRST_YEAR_TOP - top);
+        assertTrue(name >= MINIMUM, "the library's name is " + name);
+        for (float year : new float[]{Endpaper.FIRST_YEAR_TOP, Endpaper.SECOND_YEAR_TOP}) {
+            double ratio = worst(BookPage.CHILD_INK, inside, (int) Endpaper.YEAR_X - left, (int) year - top,
+                (int) (Endpaper.YEAR_X + Endpaper.NAME_WIDTH) - left, (int) year - top + FontSizes.CAP_HEIGHT);
+            assertTrue(ratio >= MINIMUM, "a year is " + ratio);
+        }
+        double title = worst(BookPage.INK, inside, (int) Endpaper.POCKET_X - left, (int) Endpaper.POCKET_TITLE_TOP - top,
+            (int) (Endpaper.POCKET_X + Endpaper.POCKET_WIDTH) - left, (int) Endpaper.POCKET_TITLE_TOP - top + FontSizes.TEXT_LINE);
+        assertTrue(title >= MINIMUM, "the pocket's title is " + title);
     }
 
     @Test void theKeyListAndPlayAreReadableOnTheBlack() {

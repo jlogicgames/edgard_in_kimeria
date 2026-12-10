@@ -591,8 +591,9 @@ continuing after closing the application have different recovery boundaries.
 
 | Event | Rule |
 | --- | --- |
-| Death in a room | Restore its retry state, including ranged stock. Roll back this attempt's pickups; retain earlier secured progress. The silver thread pulls Edgard back to the room entrance under a death fade ([D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)). |
+| Death in a room | Restore its retry state, including ranged stock. Roll back this attempt's pickups; retain earlier secured progress. The silver thread pulls Edgard back to the room entrance under a death fade, except on the fifth death of a New Game run, where a page of the book turns back instead ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142); [D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)). |
 | First death of a New Game run | The healer's line that ties the silver thread, on the dialogue screen (`HEALER_FIRST_DEATH`, D81, D188). A flag is saved when it opens, so Continue never repeats it; New Game clears it; never on a later death, Restart Level or a collection return. A player who has not died by the first pre-boss meeting is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, D188), which sets the same flag. |
+| Fifth death of a New Game run | Once: the book opens on the child's drawing of Edgard lying dead and "No! Not like that!", and the page turns back, in place of the thread ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The room restores as on any death. |
 | Entering `forest-1-traps` or `forest-1-route` | The healer's one-line piece on the witch's traps or the fire gift, once per New Game, only on the room change (`tale` property, D188); a flag each is saved when it opens, like the first-death flag. |
 | Successful room exit | Secure results; remaining stock becomes the next room's starting stock. A room transition is not a persistent save. |
 | Level completion | Automatically save the next level. |
@@ -606,7 +607,7 @@ rather than unconditionally resetting the entire previously traversed level.
 
 Death to control (D3, measured and pinned by `KimeriaGameDeathTimingTest`, [D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)):
 a death with a visible cause gives control back after **0.967 s** (58 frames at 60 Hz; it was 1.117 s
-before the thread), a fall into a pit after **0.417 s** (unchanged). The thread replaced the camera pan
+before the thread), a fall into a pit after **0.417 s** (unchanged), except that the fifth death of a run, a blow or a pit, takes **1.883 s** once, for the page to be read ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The thread replaced the camera pan
 and the appear clip; it adds no time.
 
 Updated [D3](DECISIONS.md#d3-death-resets-the-current-room-and-respawn-is-instant)
@@ -623,8 +624,8 @@ hypothesis, including observation and attempts.
 Current persistence is documented in
 [D8](DECISIONS.md#d8-main-menu-has-continue-and-new-game) and
 [DEVELOPMENT.md](DEVELOPMENT.md#game-state-progress-and-saves).
-It does not save inventory or elixir. Besides the level, it saves three narrative flags: whether this
-run's healer has said the first-death line (D81) and the witch and fire pieces (D188), and which spreads of the tale the run has been told, lore pages included (the bitmask behind "Tale so far", [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)). Stage → level → room hierarchy alone does
+It does not save inventory or elixir. Besides the level, it saves the narrative state: whether this
+run's healer has said the first-death line (D81) and the witch and fire pieces (D188), how many deaths the run has had, up to the fifth (D217), and which spreads of the tale the run has been told, lore pages included (the bitmask behind "Tale so far", [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)). Stage → level → room hierarchy alone does
 not require mid-level saves or saving only at stage boundaries.
 
 **Open for the campaign:** persistent tablet progress and how Continue restores

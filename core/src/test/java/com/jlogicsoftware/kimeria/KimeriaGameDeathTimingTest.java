@@ -10,6 +10,7 @@ import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.ui.FairyGuide;
+import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
 import com.jlogicsoftware.kimeria.ui.Overlay;
@@ -43,6 +44,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class KimeriaGameDeathTimingTest {
     private static final int HZ = 60, FAST_HZ = 144;
     private static final int HIT_CONTROL_FRAMES = 58, PIT_CONTROL_FRAMES = 25, BEFORE_HIT_CONTROL_FRAMES = 67;
+    /** The fifth death of a run alone: 0.9 s longer than a blow, for the child's words to be read (D217, the author 2026-12-10). */
+    private static final int BOOK_CONTROL_FRAMES = 113; // measured: one frame of float accumulation over 58 + 54
     /** forest-1: no piece opens in its first rooms (the witch and the fire open on entering rooms 4 and 9, #773), so the first death is the first dialogue. */
     private static final int LEVEL = 1;
     /** forest-2: its pre-boss healer offers the collection return. */
@@ -272,6 +275,120 @@ class KimeriaGameDeathTimingTest {
         assertTrue(progress.firstDeathTold());
         start(false);
         assertNull(dieAndRebuild(true));
+    }
+
+    private FifthDeathPage page() throws Exception { return (FifthDeathPage) get("deathPage"); }
+
+    /** The deaths before the one that opens the child's page. */
+    private void dieUpToTheFourth() throws Exception {
+        for (int death = 1; death < FifthDeathPage.DEATH; death++) {
+            dieAndRebuild(true);
+            assertFalse(page().active(), "no page at death " + death);
+        }
+    }
+
+    /** #904, D217: the fifth death of a New Game run opens the child's page; its words stand 1.5 s and control waits for them. */
+    @Test void theFifthDeathShowsTheChildsPageAndHoldsControlWhileItsWordsAreRead() throws Exception {
+        build(HZ); start(true);
+        dieUpToTheFourth();
+        harness.held.add(Input.Keys.RIGHT); harness.held.add(Input.Keys.D);
+        Player dying = player();
+        die(true);
+        assertTrue(page().active());
+        assertTrue(dying.diedUnderBook());
+        float startX = Float.NaN;
+        int shownFrom = -1, shownTo = -1, control = -1, words = 0;
+        for (int f = 1; f <= MAX_SECONDS * HZ && control < 0; f++) {
+            frame();
+            Player now = player();
+            assertEquals(Player.NO_PULL, now.pullFrame(), "no silver thread and no pull pose, frame " + f);
+            if (page().showing()) { if (shownFrom < 0) shownFrom = f; shownTo = f; }
+            if (page().wordsShown()) words++;
+            if (now != dying && Float.isNaN(startX)) startX = now.position.x;
+            if (!Float.isNaN(startX) && now.position.x > startX) control = f;
+        }
+        harness.held.clear();
+        assertEquals(BOOK_CONTROL_FRAMES, control, "1.883 s: a blow's 0.967 s and the reading");
+        assertEquals(1.5f * HZ, words, 1.5f, "the words stand for 1.5 s");
+        assertEquals(Math.round(FifthDeathPage.SHOW_AT * HZ), shownFrom, 1, "the book is there almost at once");
+        assertEquals(Math.round(FifthDeathPage.GONE_AT * HZ), shownTo, 2);
+        assertTrue(shownTo < control, "no book on the screen once the hero is the player's: " + shownTo + " against " + control);
+        assertFalse(page().active());
+    }
+
+    @Test void aFifthDeathInAPitWaitsForTheReadingTooAndTheNextPitIsAsUsual() throws Exception {
+        build(HZ); start(true);
+        dieUpToTheFourth();
+        assertEquals(BOOK_CONTROL_FRAMES, controlFrames(false), "this once the pit waits for the page");
+        frames(SETTLE_SECONDS * HZ);
+        assertEquals(PIT_CONTROL_FRAMES, controlFrames(false), "the sixth death is as it always was");
+        assertFalse(page().active());
+    }
+
+    @Test void theSixthDeathPullsTheThreadAgain() throws Exception {
+        build(HZ); start(true);
+        dieUpToTheFourth();
+        dieAndRebuild(true);
+        Player dying = player();
+        die(true);
+        frames(Math.round(Player.THREAD_DRAW_END * HZ));
+        assertFalse(dying.diedUnderBook());
+        assertEquals(Player.PULL_TUG, dying.pullFrame());
+        assertFalse(page().active());
+    }
+
+    @Test void thePageComesOncePerRunAndTheCountIsSavedAtEveryDeath() throws Exception {
+        build(HZ); start(true);
+        assertEquals(0, progress.runDeaths(), "New Game starts the count");
+        dieAndRebuild(true);
+        dieAndRebuild(false);
+        assertEquals(2, progress.runDeaths());
+        call("restartLevel"); call("loadLevel"); call("beginLevelPlay");
+        assertEquals(2, progress.runDeaths(), "Restart Level is not a death and forgets none");
+        build(HZ); start(false); // the app was closed, then Continue
+        dieAndRebuild(true);
+        dieAndRebuild(true);
+        assertFalse(page().active());
+        die(true);
+        assertTrue(page().active(), "the fifth of the run, across Continue");
+        assertEquals(FifthDeathPage.DEATH, progress.runDeaths(), "written as it opens");
+        build(HZ); start(false); // closed over the page, then Continue
+        die(true);
+        assertFalse(page().active(), "never again in this run");
+        assertEquals(FifthDeathPage.DEATH, progress.runDeaths(), "the count goes no further");
+        build(HZ); start(true);
+        assertEquals(0, progress.runDeaths(), "a New Game is a new run");
+    }
+
+    @Test void aRunSavedBeforeThePageNeverShowsIt() throws Exception {
+        build(HZ);
+        progress.save(LEVEL);
+        assertEquals(FifthDeathPage.DEATH, progress.runDeaths());
+        start(false);
+        die(true);
+        assertFalse(page().active());
+    }
+
+    @Test void aPauseHoldsThePage() throws Exception {
+        build(HZ); start(true);
+        dieUpToTheFourth();
+        die(true);
+        frames(Math.round(FifthDeathPage.SHOW_AT * HZ) + 2);
+        assertTrue(page().wordsShown());
+        game.togglePause();
+        frames(2 * HZ);
+        assertTrue(page().wordsShown(), "the page waits with the death it covers");
+        game.togglePause();
+        frames(Math.round(FifthDeathPage.GONE_AT * HZ));
+        assertFalse(page().active());
+    }
+
+    @Test void leavingTheLevelTakesThePageWithIt() throws Exception {
+        build(HZ); start(true);
+        dieUpToTheFourth();
+        die(true);
+        call("restartLevel");
+        assertFalse(page().active());
     }
 
     /**

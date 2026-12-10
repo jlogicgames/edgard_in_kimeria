@@ -332,6 +332,36 @@ class SpriteArtGuardTest(unittest.TestCase):
                 self.assertTrue(guard.build_excludes(code, asset), (build, asset))
         self.assertEqual([], guard.web_only_asset_issues(guard.ROOT))
 
+    def drawing_root(self, directory, source, exclude):
+        """A scratch root with one picture, one note, one core source and three build files holding `exclude`."""
+        root = self.native_root(directory, {build: exclude for build in guard.NATIVE_BUILD_FILES})
+        for relative, text in (('assets/images/ui/closed-book.png', ''), ('assets/images/ui/README.md', ''),
+                               (guard.CORE_SOURCES + '/Screen.java', source)):
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / relative).write_text(text)
+        return root
+
+    def test_a_picture_the_shared_code_names_must_be_in_every_native_build(self):
+        for source in ('String ART = "images/ui/closed-book.png";', 'String art = "images/ui/closed-" + name + ".png";',
+                       'String art = folder + "closed-book.png";'):
+            for exclude in ('resources.exclude("images/ui/closed-book.png")', 'exclude("**/.DS_Store", "**/closed-*.png")',
+                            'exclude("images/ui/**")'):
+                with tempfile.TemporaryDirectory() as directory:
+                    issues = guard.native_missing_asset_issues(self.drawing_root(directory, source, exclude))
+                    self.assertEqual(len(guard.NATIVE_BUILD_FILES), len(issues), (source, exclude, issues))
+                    self.assertIn('images/ui/closed-book.png', issues[0])
+
+    def test_leaving_out_what_no_shared_code_names_passes(self):
+        for source, exclude in (('// "images/ui/closed-book.png" is the web screen\n', 'exclude("images/ui/closed-book.png")'),
+                                ('String ART = "images/ui/open-book.png";', 'exclude("images/ui/closed-book.png")'),
+                                ('String ART = "images/ui/closed-book.png";', 'exclude("**/.DS_Store", "images/ui/README.md")'),
+                                ('String ART = "images/ui/closed-book.png";', '// exclude("images/ui/closed-book.png")')):
+            with tempfile.TemporaryDirectory() as directory:
+                self.assertEqual([], guard.native_missing_asset_issues(self.drawing_root(directory, source, exclude)), (source, exclude))
+
+    def test_the_real_native_builds_carry_every_picture_the_shared_code_names(self):
+        self.assertEqual([], guard.native_missing_asset_issues(guard.ROOT))
+
     def test_hook_checks_real_files_written_by_any_tool_and_blocks_finish(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / guard.BASE / 'entity/items/Bad.java'

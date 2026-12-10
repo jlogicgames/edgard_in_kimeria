@@ -223,7 +223,7 @@ falls, what bursts) stand before the healer's three gifts (thread, spark, fairy)
 
 ## MVP ending — accepted 2026-10-19
 
-**Decided 2026-12-09 ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** the ending moves onto the book's last spreads and is followed by the endpaper. The two spreads are built ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)): the road on two leaves, then the arms and the last paragraph; the endpaper is not built yet ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)).
+**Decided 2026-12-09 ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** the ending moves onto the book's last spreads and is followed by the endpaper. The two spreads are built ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)): the road on two leaves, then the arms and the last paragraph; then the endpaper ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)): "The End" and the child's drawings, and the library card in the back cover, after which a press closes the book.
 
 The playable MVP is finite: the existing three-room `forest-1` (trap course, route room and guard room) is level one; the forest's three rooms and boss
 (`forest-2`) form the last level. The forest guide scene follows the boss. After
@@ -249,7 +249,7 @@ additional stages and quests are outside the agreed MVP. See [MVP.md](MVP.md).
 
 ## The little reader — accepted 2026-12-09 ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904), [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142))
 
-A child is reading the book the healer's tale is written in. The pages lost in the forest are the child's doing. The child has no name, is never seen and is never spoken of by Edgard or the healer: the player meets only the marks of a red pencil. They are drawings in the margins of The tale so far, on the fifth death of a run a drawing of Edgard lying dead, with "No! Not like that!" beside it, whose page turns back, and a library card in the back cover after the ending. The words wait for the author's approval in English, then go to all five catalogs ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)). L'Kardina's second phase, which the child asks for, is [#912](https://github.com/jlogicgames/edgard_in_kimeria/issues/912).
+A child is reading the book the healer's tale is written in. The pages lost in the forest are the child's doing. The child has no name, is never seen and is never spoken of by Edgard or the healer: the player meets only the marks of a red pencil. They are drawings in the margins of The tale so far, on the fifth death of a run a drawing of Edgard lying dead, with "No! Not like that!" beside it, whose page turns back, and a library card in the back cover after the ending. Built 2026-12-10: the witch, a sun and a knight in the margins of pages 2, 4 and 5; the words are `FIFTH_DEATH` and `LIBRARY_CARD` in the five catalogs. The card says the book was lent in 1994 and again in 2026. The lost pages are not shown taped back in at the end (the author, 2026-12-10). L'Kardina's second phase, which the child asks for, is [#912](https://github.com/jlogicgames/edgard_in_kimeria/issues/912).
 
 ## Why Edgard returns after every fall — accepted 2026-11-10 ([#228](https://github.com/jlogicgames/edgard_in_kimeria/issues/228))
 

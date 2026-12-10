@@ -104,7 +104,7 @@ class LoadingSceneTest {
         assertEquals((LoadingScene.SCREEN_WIDTH - LoadingScene.BAR_WIDTH * UNIT) / 2f, batch.rectX(0), "centred across");
         assertTrue(batch.rectY(0) > BookCover.Y + BookCover.HEIGHT, "below the book (larger y)");
         assertTrue(batch.rectY(0) + batch.rectHeight(0) < LoadingScene.SCREEN_HEIGHT, "clear of the bottom edge");
-        float middle = BookCover.PLAY_TOP + FontSizes.CAP_HEIGHT / 2f;
+        float middle = BookCover.PLAY_TOP + FontSizes.CAP_HEIGHT * FontSizes.TITLE / (float) FontSizes.TEXT / 2f;
         assertTrue(batch.rectY(0) < middle && batch.rectY(0) + batch.rectHeight(0) > middle, "where Play will stand");
     }
 

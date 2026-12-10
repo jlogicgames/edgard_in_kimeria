@@ -288,6 +288,7 @@ class HealerDialogueTest {
                 assertNull(offer.interact(language, true, 0, true, 0), "the next press advances; it never also picks a choice");
             }
             assertTrue(offer.choosing(), "after the last line the choices open");
+            offer.update(HealerDialogue.CHOICE_SETTLE_SECONDS);
             assertNull(offer.interact(language, true, 0, false, -1), "a fresh advance press picks nothing once the choices are open");
             assertEquals(0, offer.selected());
             assertNull(offer.interact(language, true, 1, true, -1), "navigation wins over confirmation, even with the mirrored action held");
@@ -319,6 +320,7 @@ class HealerDialogueTest {
         HealerDialogue dialogue = new HealerDialogue(false, true, true, false, false, false, true);
         dialogue.update(HealerDialogue.OPEN_SECONDS); // the screen is open (D78); input before that is ignored
         toChoices(dialogue, Language.ENGLISH);
+        dialogue.update(HealerDialogue.CHOICE_SETTLE_SECONDS);
         assertNull(dialogue.interact(Language.ENGLISH, true, 1, true, -1));
         assertEquals(HealerDialogue.Choice.FIGHT, dialogue.choices().get(dialogue.selected()));
         assertEquals(HealerDialogue.Choice.FIGHT, dialogue.interact(Language.ENGLISH, false, 0, true, -1));
@@ -415,6 +417,33 @@ class HealerDialogueTest {
         for (int press = 0; press < 8 && choice == null && dialogue.currentLine() == line && !dialogue.choosing(); press++)
             choice = dialogue.advance(language);
         return choice;
+    }
+
+    /**
+     * Review of #903 (2026-12-10): quick taps turned the pages and the next one, on the same leaf, started the boss fight. The
+     * choices wait before they take an answer, and a press meanwhile starts the wait again: by key, pad or touch alike.
+     */
+    @Test void pressesThatWereTurningThePagesNeverAnswerTheChoices() {
+        Language language = Language.ENGLISH;
+        for (HealerDialogue dialogue : new HealerDialogue[]{new HealerDialogue(false, false, false, false, false, false, true),
+            new HealerDialogue(false, false, false, false, true, false, true), HealerDialogue.bossRetry(true)}) {
+            dialogue.setInstantText(true);
+            dialogue.update(HealerDialogue.OPEN_SECONDS);
+            int last = dialogue.kind() == HealerDialogue.Kind.BOSS_RETRY ? 1 : 0;
+            for (int press = 0; press < 60; press++) { // a press every 0.2 s, each a confirm and a tap on a choice at once
+                assertNull(dialogue.interact(language, true, 0, true, last), dialogue.kind() + " press " + press);
+                dialogue.update(.2f);
+            }
+            assertTrue(dialogue.choosing());
+            assertFalse(dialogue.choicesReady(), "still waiting while the presses go on");
+            assertNull(dialogue.interact(language, false, 1, false, -1), "the selection moves meanwhile");
+            assertNull(dialogue.interact(language, false, 0, true, -1), "one more press starts the wait again");
+            dialogue.update(HealerDialogue.CHOICE_SETTLE_SECONDS - .05f);
+            assertFalse(dialogue.choicesReady());
+            dialogue.update(.1f);
+            assertTrue(dialogue.choicesReady(), "a pause of the wait's length opens them");
+            assertEquals(dialogue.choices().get(last), dialogue.interact(language, false, 0, false, last), dialogue.kind().name());
+        }
     }
 
     @Test void touchTargetsAreDistinctAndLargeEnoughInLogicalPixels() {
@@ -585,7 +614,7 @@ class HealerDialogueTest {
             for (int i = 0; i < 10 && !stop.choosing(); i++) stop.advance(language);
             assertTrue(stop.choosing());
             assertNull(stop.interact(language, false, 0, true, 0), "no choice is taken before the screen is open");
-            stop.update(HealerDialogue.OPEN_SECONDS);
+            stop.update(HealerDialogue.OPEN_SECONDS + HealerDialogue.CHOICE_SETTLE_SECONDS);
             assertEquals(HealerDialogue.Choice.FIGHT, stop.interact(language, false, 0, true, 0));
         }
     }
@@ -601,7 +630,21 @@ class HealerDialogueTest {
         assertTrue(HealerDialogueView.NAME_TOP < HealerDialogueView.THREAD_Y, "the thread hangs under the names");
         assertTrue(HealerDialogueView.CHOICE_Y + 2 * HealerDialogueView.CHOICE_STEP <= BookPage.BOTTOM, "two choices on the page");
         assertTrue(HealerDialogueView.HINT_Y >= IntroBook.COVER_BOTTOM, "the prompt is on the black under the book");
-        assertTrue(HealerDialogueView.HINT_Y + FontSizes.LABEL <= HealerDialogueView.SCREEN_H - 6f);
+        assertTrue(HealerDialogueView.HINT_Y + FontSizes.DIALOGUE <= HealerDialogueView.SCREEN_H - 6f);
+    }
+
+    /** "Next >" and "&lt; Back" in the large face, in every language: on the screen, and each wholly on its own side of the tap zones. */
+    @Test void thePromptsUnderTheBookFitInEveryLanguage() {
+        BitmapFont font = dialogueFont(FontSizes.DIALOGUE);
+        for (Language language : Language.values()) {
+            GlyphLayout next = new GlyphLayout(font, Msg.HEALER_HINT.t(language));
+            GlyphLayout back = new GlyphLayout(font, Msg.HEALER_HINT_BACK.t(language));
+            assertTrue(next.width <= HealerDialogueView.HINT_W && back.width <= HealerDialogueView.HINT_W, () -> language + " wraps");
+            assertTrue(HealerDialogueView.HINT_NEXT_RIGHT - next.width > HealerDialogueView.BACK_ZONE_W, () -> language + " Next reaches the back zone");
+            assertTrue(HealerDialogueView.HINT_BACK_X + back.width <= HealerDialogueView.BACK_ZONE_W, () -> language + " Back leaves its zone");
+        }
+        float lowest = HealerDialogueView.HINT_Y + font.getCapHeight() - font.getDescent();
+        assertTrue(lowest <= HealerDialogueView.SCREEN_H, "descenders stay on the screen: " + lowest);
     }
 
     private static boolean isSpokenDialogueLine(Msg message) {

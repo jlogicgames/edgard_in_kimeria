@@ -114,6 +114,13 @@ public interface GameContext {
      */
     default void beginDeathFade() { resetRoom(); }
 
+    /**
+     * The hero has just been killed (#904, D217): true on the one death of a run that the child's page takes, and then the caller
+     * shows no silver thread and keeps the time of a death by a blow, whatever killed it. A context without the page never
+     * claims one.
+     */
+    default boolean claimDeathBook() { return false; }
+
     void togglePause();
 
     /** True on the frame Android's system Back goes down (D178); it acts as Esc. A context without that button never reports it. */

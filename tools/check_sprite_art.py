@@ -18,7 +18,7 @@ import sys
 from sprite_layouts import (ENEMY_IMAGES, WORLD_IMAGES, OPAQUE_WORLD_IMAGES, HERO_IMAGES, HUD_ICON_SIZE, SILVER_THREAD_SIZE,
     WORLD_PALETTE_SIZE, HUD_PALETTE_SIZE, HUD_ICONS, TOUCH_CONTROL_SIZES, DIALOGUE_IMAGES, OPAQUE_DIALOGUE_IMAGES,
     ARMS_IMAGE_SIZE, BOOK_COVER_SIZE, BOOK_INK_LINE_SIZE, BOOK_INK_FRAME_SIZE, BOSS_HUD_SHEETS, OPAQUE_BOSS_HUD_IMAGES, INTRO_BOOK_IMAGES, PARALLAX_IMAGE_DIR, PARALLAX_LAYER_SHEETS,
-    PARALLAX_SOFT_SHEETS, PARALLAX_MAX_SIDE)
+    PARALLAX_SOFT_SHEETS, PARALLAX_MAX_SIDE, CHILD_DRAWINGS, INTRO_BOOK_LEAF_SIZE)
 
 ROOT = Path(__file__).resolve().parents[1]
 MIN_REASON_CHARS = 200  # an exception's reason is an argument, not a label
@@ -101,6 +101,9 @@ ART_SCRIPT_EXCEPTIONS = {}  # empty: no procedural art script is allowed today (
 # Pictures only the web build ships: the desktop and Android builds leave each out with an exclude(...) call. path -> what it is.
 WEB_ONLY_ASSETS = {}  # empty: since the closed book (#921) every build ships every picture
 NATIVE_BUILD_FILES = ('core/build.gradle.kts', 'lwjgl3/build.gradle.kts', 'android/build.gradle.kts')
+CORE_SOURCES = 'core/src/main/java'  # the code every build runs: a file it names must be in every native build
+NOT_GAME_FILES = ('.DS_Store', '.tiled-session', '.tiled-project', '.md')  # editor leftovers and notes: nothing loads them
+STRING_LITERAL = re.compile(r'"((?:\\.|[^"\\\n])*)"')
 NON_CODE = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 METHOD = re.compile(r'\b(?:public|private|protected)\s+(?:(?:static|final|synchronized|abstract)\s+)*(?:[\w<>?\[\],.]+\s+)?(\w+)\s*\([^;{}]*\)\s*(?:throws\s+[\w.,\s]+)?\{')
 
@@ -303,6 +306,37 @@ def web_only_asset_issues(root, assets=None):
     return [issue for asset, owner in sorted(assets.items()) for issue in native_exclude_issues(root, asset, owner)]
 
 
+def glob_pattern(pattern):
+    """A Gradle exclude pattern as a regex over a path under assets: `**/` is any depth, `*` stays inside one name."""
+    parts = re.split(r'(\*\*/|\*\*|\*)', pattern)
+    return re.compile(''.join({'**/': '(?:.*/)?', '**': '.*', '*': '[^/]*'}.get(part, re.escape(part)) for part in parts))
+
+
+def named_by_code(asset, literals):
+    """True when a string literal names `asset`: its path, its file name, or the front of its path (a name built from parts)."""
+    name, top = asset.rsplit('/', 1)[-1], asset.split('/', 1)[0] + '/'
+    return any(literal == name or literal.endswith('/' + name) or literal.startswith(top) and asset.startswith(literal)
+               for literal in literals)
+
+
+def native_missing_asset_issues(root):
+    """No native build leaves out a file the shared code names: the web build alone would find it, and the others crash (#904)."""
+    assets, sources = root / 'assets', root / CORE_SOURCES
+    files = [path.relative_to(assets).as_posix() for path in sorted(assets.rglob('*')) if path.is_file()]
+    literals = {literal for path in sorted(sources.rglob('*.java'))
+                for literal in STRING_LITERAL.findall(code_without_comments(path.read_text(encoding='utf-8')))}
+    issues = []
+    for build in NATIVE_BUILD_FILES:
+        if not (root / build).is_file():
+            continue  # a missing build file is reported where a file has to be left out
+        code = code_without_comments((root / build).read_text(encoding='utf-8'))
+        patterns = [glob_pattern(literal) for call in EXCLUDE_CALL.finditer(code) for literal in STRING_LITERAL.findall(call[1])]
+        issues.extend(f'{build}: leaves {asset} out of a native build, but {CORE_SOURCES} names it'
+                      for asset in files if not asset.endswith(NOT_GAME_FILES)
+                      and any(pattern.fullmatch(asset) for pattern in patterns) and named_by_code(asset, literals))
+    return issues
+
+
 def png_contract(path, data, size, colors, alpha_mode):
     """Inspect PNG metadata without adding an imaging dependency to release builds."""
     if data[:8] != b'\x89PNG\r\n\x1a\n':
@@ -389,6 +423,9 @@ def image_contracts(root):
     contracts.append(('assets/images/ui/book-cover.png', BOOK_COVER_SIZE, HUD_PALETTE_SIZE, 'opaque'))
     contracts.append(('assets/images/ui/book-ink-line.png', BOOK_INK_LINE_SIZE, HUD_PALETTE_SIZE, 'opaque'))
     contracts.append(('assets/images/ui/book-ink-frame.png', BOOK_INK_FRAME_SIZE, HUD_PALETTE_SIZE, 'binary'))
+    # The little reader (#904, D217): the red-pencil drawings, copied from their grids, and the inside of the back cover.
+    contracts += [(f'assets/images/ui/child-{name}.png', size, WORLD_PALETTE_SIZE, 'binary') for name, size in CHILD_DRAWINGS.items()]
+    contracts.append(('assets/images/ui/book-endpaper.png', INTRO_BOOK_LEAF_SIZE, HUD_PALETTE_SIZE, 'opaque'))
     # The intro book (#536, D133): opaque indexed UI art composed from authored grids, on the HUD palette limit.
     contracts += [(f'assets/images/ui/{name}.png', size, HUD_PALETTE_SIZE, 'opaque') for name, size in INTRO_BOOK_IMAGES.items()]
     # The hero (#343, D79): world pixel art, 16 palette entries including transparency, binary alpha.
@@ -426,6 +463,7 @@ def check(root):
         issues.extend(image_contracts(root))
         issues.extend(exception_registry_issues(root))
         issues.extend(web_only_asset_issues(root))
+        issues.extend(native_missing_asset_issues(root))
     return issues
 
 

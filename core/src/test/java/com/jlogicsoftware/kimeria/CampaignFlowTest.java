@@ -110,6 +110,11 @@ class CampaignFlowTest {
             @Override public float storyHeight(String text, float width) { return 100; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache storyBlock(String text, float x, float y, float width) { return null; }
             @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache hintBlock(String text, float rightX, float y) { return null; }
+            // the words of the ending's last page and closed book (#904): nothing is drawn here
+            @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache textBlock(String text, float x, float y, float width, int align,
+                                                                                     com.badlogic.gdx.graphics.Color color) { return null; }
+            @Override public com.badlogic.gdx.graphics.g2d.BitmapFontCache headingBlock(String text, float x, float y, float width,
+                                                                                        com.badlogic.gdx.graphics.Color color) { return null; }
         });
         set("introMusic", Proxy.newProxyInstance(Music.class.getClassLoader(), new Class[]{Music.class}, (p, m, a) -> {
             switch (m.getName()) {
@@ -481,8 +486,41 @@ class CampaignFlowTest {
                 menu.items.stream().filter(item -> item.label.get().equals(label)).findFirst().orElseThrow().action.run();
                 assertEquals(open[2], state());
                 assertEquals(!instant, page.turning(), open[2] + " instant=" + instant);
+                assertFalse(page.turningBack(), open[2] + ": forward");
             }
         }
+    }
+
+    /** The author, 2026-12-10: Back turns a page backward. The Back row, Cancel and Esc / pad B (the menu's back action) alike. */
+    @Test void returningFromAPageTurnsALeafBackUnlessInstantTextIsOn() throws Exception {
+        BookPage page = new BookPage(new Assets() {
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
+        });
+        set("bookPage", page);
+        Language language = (Language) get("language");
+        for (boolean instant : new boolean[]{false, true}) {
+            set("instantText", instant);
+            String[][] returns = {{"confirmNewGameMenu", "CANCEL", "MAIN_MENU"}, {"aboutMenu", "BACK", "MAIN_MENU"},
+                {"optionsMenu", "BACK", "MAIN_MENU"}, {"videoMenu", "BACK", "OPTIONS"}, {"audioMenu", "BACK", "OPTIONS"},
+                {"controlsMenu", "BACK", "OPTIONS"}, {"assistMenu", "BACK", "OPTIONS"}};
+            for (String[] way : returns) {
+                Menu menu = (Menu) get(way[0]);
+                String label = Msg.valueOf(way[1]).t(language);
+                Runnable row = menu.items.stream().filter(item -> item.label.get().equals(label)).findFirst().orElseThrow().action;
+                for (Runnable back : new Runnable[]{row, menu::back}) {
+                    page.stopTurn();
+                    back.run();
+                    assertEquals(way[2], state(), way[0]);
+                    assertEquals(!instant, page.turningBack(), way[0] + " instant=" + instant);
+                }
+            }
+        }
+        // Play on the web start screen reaches the main menu too, but no page is turned back there.
+        page.stopTurn();
+        set("instantText", false);
+        ((Menu) get("webStartMenu")).confirmSelected();
+        assertEquals("MAIN_MENU", state());
+        assertFalse(page.turning());
     }
 
     /**

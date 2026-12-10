@@ -95,10 +95,12 @@ class ControlsViewTest {
             for (ControlsView.Mode mode : ControlsView.Mode.values()) {
                 String where = language.code() + " " + mode;
                 float right = view.bottom(mode, language, 0), left = view.bottom(mode, language, 1);
-                assertTrue(right <= BookPage.BOTTOM, where + ": the right hand ends at " + right);
+                // Back stands under the right hand (left leaf), the setting's row under the left hand (right leaf).
+                assertTrue(right <= ControlsView.BACK_TOP, where + ": the right hand ends at " + right);
                 assertTrue(left <= ControlsView.ROWS_TOP, where + ": the left hand ends at " + left);
             }
-        assertTrue(ControlsView.ROWS_TOP + 2 * BookPage.ROW_FOOT_H <= BookPage.BOTTOM, "both rows are on the page");
+        assertTrue(ControlsView.ROWS_TOP + BookPage.rowHeight(BookPage.ROW_FOOT_H, 2) <= BookPage.BOTTOM, "the setting is on the page");
+        assertTrue(ControlsView.BACK_TOP + BookPage.ROW_FOOT_H <= BookPage.BOTTOM, "Back is on the page");
     }
 
     /**
@@ -106,11 +108,12 @@ class ControlsViewTest {
      * It stays inside the leaf, above the arms of the rows under the left hand, and above the stick's hint in touch mode.
      */
     @Test void theInkFrameBoxesTheActiveHandClearOfEverythingElse() {
-        float armsTop = Overlay.selectionArmsTop(ControlsView.ROWS_TOP, BookPage.ROW_FOOT_H);
+        float armsTop = Overlay.selectionArmsTop(ControlsView.ROWS_TOP, BookPage.rowHeight(BookPage.ROW_FOOT_H, 2));
+        float backArmsTop = Overlay.selectionArmsTop(ControlsView.BACK_TOP, BookPage.ROW_FOOT_H);
         for (Language language : Language.values())
             for (ControlsView.Mode mode : ControlsView.Mode.values()) {
                 String where = language.code() + " " + mode;
-                assertTrue(view.frameBottom(mode, language, 0) <= BookPage.BOTTOM, where);
+                assertTrue(view.frameBottom(mode, language, 0) - FRAME_RULE_DEPTH <= backArmsTop, where + ": the right hand's frame reaches Back");
                 float left = view.frameBottom(mode, language, 1);
                 // The frame's lowest two rows are only its corners, which stand left and right of the arms' column.
                 assertTrue(left - FRAME_RULE_DEPTH <= armsTop, where + ": the left hand's frame ends at " + left + ", the arms start at " + armsTop);

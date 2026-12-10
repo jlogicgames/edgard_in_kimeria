@@ -10,7 +10,8 @@ import com.jlogicsoftware.kimeria.Assets;
 /**
  * The closed book (#921, #903, D217): one picture ({@code assets/images/ui/book-cover.png}, composed by {@code tools/book_cover.py}
  * from hand-typed grids) at one place on the 640x360 screen, with the title in gilt under its arms. The web loading screen
- * ({@link LoadingScene}) and the web start screen both draw it through this class, so nothing moves when loading ends.
+ * ({@link LoadingScene}) and the web start screen both draw it through this class, so nothing moves when loading ends; the book
+ * closes on it after the ending in every build ({@link Endpaper}).
  * The region is flipped for the Y-down screen camera; drawing allocates nothing.
  */
 public final class BookCover {
@@ -21,8 +22,11 @@ public final class BookCover {
     public static final float TITLE_TOP = 252f, TITLE_WIDTH = 224f;
     /** The title's gilt: at least 4.5:1 on the leather ({@code BookContrastTest}). */
     public static final Color GILT = new Color(0xd8c08aff);
-    /** The line under the book, on the black: "Play" on the start screen, the progress bar while loading. */
-    public static final float PLAY_TOP = 338f;
+    /**
+     * The line under the book, on the black: "Play" on the start screen at {@link FontSizes#TITLE} (the author, 2026-12-10: at 12 px
+     * it could not be seen on a phone), the progress bar while loading.
+     */
+    public static final float PLAY_TOP = 332f;
 
     private final TextureRegion region;
 
@@ -36,8 +40,8 @@ public final class BookCover {
     }
 
     /**
-     * The start screen's cover, or null when its picture cannot be loaded (#921): the screen then shows the title and "Play" on the
-     * black, and the game starts as it does with the picture.
+     * The cover, or null when its picture cannot be loaded (#921): the start screen then shows the title and "Play" on the black
+     * and the game starts as it does with the picture; the ending closes to the title on the black (#904).
      */
     public static BookCover orNull(Assets assets) {
         try {

@@ -16,6 +16,7 @@ import com.jlogicsoftware.kimeria.localization.Language;
  * <p>The text of a spread fades in over {@link IntroScreen#PAGE_TURN_SECONDS} when it appears (the whole spread at once with instant
  * text). Two small arrows under the book, the page-turn cue turned to point left and right, show where a spread is waiting. The
  * reader has no words of its own. Every text block is cut at open; a frame allocates nothing.
+ * <p>Three lore pages carry a red-pencil drawing in the margin once they are found ({@link ChildMarks}, the little reader, #904).
  * <p>It is a plain model plus a draw: input and leaving are the game's ({@code KimeriaGame.updateTale}).
  */
 public final class TaleReader {
@@ -31,6 +32,7 @@ public final class TaleReader {
     private final boolean instant;
     private final IntroBook book;
     private final TextureRegion cue;
+    private final ChildMarks marks;
     private int position;
     private float shownTime, cueTime;
 
@@ -40,6 +42,12 @@ public final class TaleReader {
      * {@code book} and {@code cue} may be null when nothing is drawn.
      */
     public TaleReader(int mask, int start, IntroPages[] pages, BitmapFontCache[][] blocks, boolean instant, IntroBook book, TextureRegion cue) {
+        this(mask, start, pages, blocks, instant, book, cue, null);
+    }
+
+    /** The same with the child's margin drawings; {@code marks} may be null when they are not drawn. */
+    public TaleReader(int mask, int start, IntroPages[] pages, BitmapFontCache[][] blocks, boolean instant, IntroBook book, TextureRegion cue,
+                      ChildMarks marks) {
         if (pages != null && pages.length != TaleSpreads.bookLeafCount()) throw new IllegalArgumentException("One layout per leaf");
         this.mask = mask;
         this.pages = pages;
@@ -47,6 +55,7 @@ public final class TaleReader {
         this.instant = instant;
         this.book = book;
         this.cue = cue;
+        this.marks = marks;
         this.position = Math.max(0, Math.min(TaleSpreads.bookSpreads() - 1, start));
     }
 
@@ -67,7 +76,7 @@ public final class TaleReader {
                 blocks[leaf][j] = overlay.storyBlock(pages[leaf].paragraph(j), IntroBook.columnLeft(leaf), pages[leaf].top(j), IntroBook.COLUMN_WIDTH);
         }
         return new TaleReader(mask, startSpread(mask, pagesRead, lastSpread), pages, blocks, instant, new IntroBook(assets),
-            assets.region(IntroScreen.CUE_ART, 0, 0, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE));
+            assets.region(IntroScreen.CUE_ART, 0, 0, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE), new ChildMarks(assets));
     }
 
     /**
@@ -118,6 +127,10 @@ public final class TaleReader {
             for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++)
                 if (!leafHeld(position, side)) book.drawTorn(batch, IntroBook.isRight(side));
         }
+        if (marks != null) for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++) {
+            ChildMarks.Mark mark = margin(position, side);
+            if (mark != null) marks.draw(batch, mark, textAlpha()); // drawn with the words it stands under
+        }
         if (blocks != null) {
             float alpha = textAlpha();
             for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++) {
@@ -140,6 +153,11 @@ public final class TaleReader {
     public int spreadCount() { return TaleSpreads.bookSpreads(); }
     /** True when leaf {@code side} (0 left, 1 right) of {@code spread} carries its text; false when it is a torn-out leaf. */
     public boolean leafHeld(int spread, int side) { return TaleSpreads.leafHeld(mask, TaleSpreads.leafOf(spread, side)); }
+    /** The child's drawing in the margin of leaf {@code side} of {@code spread}: only on a page that has been found, null otherwise. */
+    public ChildMarks.Mark margin(int spread, int side) {
+        if (!leafHeld(spread, side)) return null;
+        return ChildMarks.margin(TaleSpreads.pageOf(TaleSpreads.entryOfLeaf(TaleSpreads.leafOf(spread, side))));
+    }
     /** The layout of leaf {@code side} of {@code spread}, one page; null for a torn leaf. */
     public IntroPages pages(int spread, int side) { return pages == null ? null : pages[TaleSpreads.leafOf(spread, side)]; }
     /** The lore pages (bit {@code n - 1} is page {@code n}) held on the open spread: the ones that have just been shown. */

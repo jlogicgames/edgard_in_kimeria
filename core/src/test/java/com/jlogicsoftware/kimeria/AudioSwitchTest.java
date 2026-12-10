@@ -185,7 +185,7 @@ class AudioSwitchTest {
         Overlay overlay = new Overlay(new Assets() {
             @Override public BitmapFont font(int size) { return new MetricsFont(size); }
         }, 640, 360, null);
-        IntroScreen story = IntroScreen.openEnding(Msg.ENDING_STORY.t(Language.ENGLISH), overlay, harness.assets(), 640, false, null);
+        IntroScreen story = IntroScreen.openEnding(Language.ENGLISH, overlay, harness.assets(), 640, false, null);
         story.update(2f); // faded in
         assertTrue(story.volume() > 0f);
         set("intro", story);
@@ -230,7 +230,9 @@ class AudioSwitchTest {
         call("buildMenus");
         Menu menu = options();
         assertEquals(6, menu.visibleCount());
-        float top = BookPage.rowsTop(menu.visibleCount(), BookPage.ROW_TIGHT_H), bottom = top + menu.visibleCount() * BookPage.ROW_TIGHT_H;
+        // Five one-line rows and the Language row, whose value stands on a line under its name.
+        float height = (menu.visibleCount() - 1) * BookPage.rowHeight(BookPage.ROW_TIGHT_H, 1) + BookPage.rowHeight(BookPage.ROW_TIGHT_H, 2);
+        float top = BookPage.centredTop(height), bottom = top + height;
         assertTrue(top >= BookPage.TOP && bottom <= BookPage.BOTTOM, "rows " + top + ".." + bottom);
         for (Language language : Language.values()) {
             BitmapFont hint = new MetricsFont(FontSizes.LABEL);

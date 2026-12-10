@@ -157,5 +157,7 @@
   "TEXT_FILTER_LIGHT": "Light",
   "TEXT_FILTER_MEDIUM": "Medium",
   "TEXT_FILTER_FULL": "Full",
-  "AUDIO": "Audio"
+  "AUDIO": "Audio",
+  "FIFTH_DEATH": "No! Not like that!",
+  "LIBRARY_CARD": "LIBRARY OF KIMERIA"
 }

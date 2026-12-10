@@ -48,8 +48,11 @@ public final class HealerDialogueView {
     static final int TEXT_LINES = 8;
     /** The capital height of the 24 px font. */
     private static final float LARGE_CAP = FontSizes.CAP_HEIGHT * FontSizes.LARGE / FontSizes.TEXT;
-    /** The words under the book, on the black: "Back" past the bookmark at the left, "Next" at the right. */
-    static final float HINT_Y = 337f, HINT_BACK_X = 84f, HINT_NEXT_RIGHT = 607f, HINT_W = 200f;
+    /**
+     * The words under the book, on the black: "Back" past the bookmark at the left, "Next" at the right. In the 24 px face
+     * (the author, 2026-12-10: at 12 px they could not be seen on a phone), their tops as high as the cover allows.
+     */
+    static final float HINT_Y = 330f, HINT_BACK_X = 84f, HINT_NEXT_RIGHT = 607f, HINT_W = 200f;
     /** A tap on the left third of the screen's lower part answers with "back" (#797). */
     static final float BACK_ZONE_W = SCREEN_W / 3f, BACK_ZONE_TOP = 204f;
     /** The choices: two rows on the right leaf, where the words were; a single one (after the payment) stands between them. */
@@ -241,11 +244,14 @@ public final class HealerDialogueView {
         batch.setColor(Color.WHITE);
     }
 
-    /** The choices as rows on the right leaf: the arms at the chosen one and an ink line under its words, as on a menu page. */
+    /**
+     * The choices as rows on the right leaf: the arms at the chosen one and an ink line under its words, as on a menu page. Neither
+     * mark shows until the choices take an answer ({@link HealerDialogue#choicesReady}).
+     */
     private void choices(Batch batch, Overlay overlay, HealerDialogue dialogue) {
         for (int i = 0; i < dialogue.choices().size(); i++) {
             overlay.queueBlock(choiceBlocks[i], 1f);
-            if (i != dialogue.selected()) continue;
+            if (i != dialogue.selected() || !dialogue.choicesReady()) continue;
             arms.draw(batch, KimeriaArms.LIT, LINE_X + Overlay.SELECTION_ARMS_W / 2f,
                 choiceTextTop[i] + (float) Math.floor((choiceHeight[i] - Overlay.SELECTION_ARMS_H) / 2f), 1);
             batch.draw(inkLine, LINE_X + BookPage.ROW_INDENT, choiceTextTop[i] + choiceHeight[i] + CHOICE_UNDERLINE_GAP,
@@ -412,9 +418,9 @@ public final class HealerDialogueView {
         if (languageChanged || dialogue != blockDialogue) {
             name(edgardName, overlay, Msg.EDGARD.t(lang), EDGARD_WINDOW_X);
             name(healerName, overlay, Msg.HEALER.t(lang), HEALER_WINDOW_X);
-            layout.setText(labelFont, Msg.HEALER_HINT.t(lang), HINT, HINT_W, Align.right, false);
+            layout.setText(font, Msg.HEALER_HINT.t(lang), HINT, HINT_W, Align.right, false);
             hintBlock.setText(layout, HINT_NEXT_RIGHT - HINT_W, overlay.textY(HINT_Y));
-            layout.setText(labelFont, Msg.HEALER_HINT_BACK.t(lang), HINT, HINT_W, Align.left, false);
+            layout.setText(font, Msg.HEALER_HINT_BACK.t(lang), HINT, HINT_W, Align.left, false);
             backHintBlock.setText(layout, HINT_BACK_X, overlay.textY(HINT_Y));
             buildChoices(overlay, dialogue.choices(), lang);
             namesLit = -1;
@@ -565,8 +571,8 @@ public final class HealerDialogueView {
         healerName = new BitmapFontCache(labelFont, integer);
         paidBlock = new BitmapFontCache(font, integer);
         for (int i = 0; i < ROWS; i++) countBlocks[i] = new BitmapFontCache(font, integer);
-        hintBlock = new BitmapFontCache(labelFont, integer);
-        backHintBlock = new BitmapFontCache(labelFont, integer);
+        hintBlock = new BitmapFontCache(font, integer);
+        backHintBlock = new BitmapFontCache(font, integer);
         for (int i = 0; i < MAX_CHOICES; i++) choiceBlocks[i] = new BitmapFontCache(font, integer);
     }
 

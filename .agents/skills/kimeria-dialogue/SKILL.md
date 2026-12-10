@@ -17,7 +17,9 @@ side by side on the left leaf, the silver thread under them once tied (it is tie
 listener dimmed (the highlight alone names the speaker: no bob, no pointer, D142, `HealerDialogueViewTest`), each name under its
 window, and the speaker's words on the right leaf at 24 px (236 px, at most eight lines). A longer line is cut into pages by a blank
 line in its catalog value, at most two (`HealerDialogueTest`); `HealerDialogue` turns them (`page`, `pageStart`, `pageEnd`). The
-pre-boss ingredients are on the left leaf, the choices take the words' place. Frame art is grids in
+pre-boss ingredients are on the left leaf, the choices take the words' place and
+answer only after `HealerDialogue.CHOICE_SETTLE_SECONDS` without a press (`choicesReady`; a new choice goes through
+`offerChoices`). Frame art is grids in
 `art/ui/dialogue/` exported by `tools/dialogue_frame_sprites.py`; text is drawn from prebuilt blocks, so a
 frame allocates nothing (`AllocationBudgetTest.healerDialogueScreen`).
 For artwork, follow [art direction](../../../docs/ART_DIRECTION.md) and the

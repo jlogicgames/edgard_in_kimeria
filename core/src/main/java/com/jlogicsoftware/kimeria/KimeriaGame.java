@@ -37,9 +37,11 @@ import com.jlogicsoftware.kimeria.input.SystemBack;
 import com.jlogicsoftware.kimeria.ui.BookCover;
 import com.jlogicsoftware.kimeria.ui.BookPage;
 import com.jlogicsoftware.kimeria.ui.ControlsView;
+import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
 import com.jlogicsoftware.kimeria.ui.FontSizes;
 import com.jlogicsoftware.kimeria.ui.FpsLabel;
 import com.jlogicsoftware.kimeria.ui.RoomLabel;
+import com.jlogicsoftware.kimeria.ui.IntroBook;
 import com.jlogicsoftware.kimeria.ui.IntroScreen;
 import com.jlogicsoftware.kimeria.ui.KimeriaArms;
 import com.jlogicsoftware.kimeria.ui.HealerDialogue;
@@ -200,6 +202,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * a save without the key counts as told. Never on a later death, Restart Level or a collection return.
      */
     private boolean firstDeathTold = true;
+    /** The deaths of this run, counted as far as the one that opens the child's page (#904); saved at once, like the flags. */
+    private int runDeaths = FifthDeathPage.DEATH;
+    /** The child's page over the fifth death (#904, D217). */
+    private final FifthDeathPage deathPage = new FifthDeathPage();
     /**
      * The healer's witch and fire pieces (#773), told on entering a room of forest-1 whose {@code Room} object names them
      * ({@code tale}): once per New Game run. Saved the moment each opens like the first-death line
@@ -346,6 +352,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         overlay = new Overlay(assets, LOGICAL_W, LOGICAL_H, arms);
         controlsView = new ControlsView(assets, overlay);
         bookPage = new BookPage(assets);
+        deathPage.load(assets);
         if (isWeb()) bookCover = BookCover.orNull(assets);
         healerView = new HealerDialogueView(assets);
         menuBackdrop = new MenuBackdrop();
@@ -417,15 +424,16 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             if (!isWeb()) mainMenu.selected = mainMenu.items.size() - 1;
         });
 
+        // Cancel stands first (D217): the second press of a double click or tap on "New Game" lands on it, never on Confirm.
         confirmNewGameMenu = new Menu(() -> Msg.NEW_GAME.t(language),
             () -> Msg.NEW_GAME_CONFIRMATION.t(language), List.of(
-                new MenuItem(() -> Msg.CONFIRM.t(language), this::newGame),
-                new MenuItem(() -> Msg.CANCEL.t(language), this::backToMainMenu)
-            ), this::backToMainMenu);
+                new MenuItem(() -> Msg.CANCEL.t(language), this::turnBackToMainMenu),
+                new MenuItem(() -> Msg.CONFIRM.t(language), this::newGame)
+            ), this::turnBackToMainMenu);
 
         aboutMenu = new Menu(() -> Msg.ABOUT.t(language), null, List.of(
-            new MenuItem(() -> Msg.BACK.t(language), this::backToMainMenu)
-        ), this::backToMainMenu);
+            new MenuItem(() -> Msg.BACK.t(language), this::turnBackToMainMenu)
+        ), this::turnBackToMainMenu);
 
         List<MenuItem> optionItems = new ArrayList<>();
         optionItems.add(new MenuItem(new ValueLabel(() -> Msg.LANGUAGE_LABEL.t(language), () -> language.nativeName()), this::toggleLanguage));
@@ -442,8 +450,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             openPage(UiState.CONTROLS);
         }));
         optionItems.add(new MenuItem(() -> Msg.ASSIST.t(language), () -> openPage(UiState.ASSIST)));
-        optionItems.add(new MenuItem(() -> Msg.BACK.t(language), this::backToMainMenu));
-        optionsMenu = new Menu(() -> Msg.OPTIONS.t(language), null, optionItems, this::backToMainMenu);
+        optionItems.add(new MenuItem(() -> Msg.BACK.t(language), this::turnBackToMainMenu));
+        optionsMenu = new Menu(() -> Msg.OPTIONS.t(language), null, optionItems, this::turnBackToMainMenu);
 
         // Display and the video modes (#905) have their own screen: Options holds no eighth row.
         List<MenuItem> videoItems = new ArrayList<>();
@@ -471,8 +479,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         videoItems.add(new MenuItem(
             new ValueLabel(() -> Msg.VIDEO_TEXT_FILTER.t(language), () -> VideoFilter.text().label().t(language)),
             this::toggleVideoText));
-        videoItems.add(new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS));
-        videoMenu = new Menu(() -> Msg.VIDEO.t(language), null, videoItems, () -> uiState = UiState.OPTIONS);
+        videoItems.add(new MenuItem(() -> Msg.BACK.t(language), this::backToOptions));
+        videoMenu = new Menu(() -> Msg.VIDEO.t(language), null, videoItems, this::backToOptions);
 
         // The Sound and Music switches (D141) have their own screen too (D216).
         audioMenu = new Menu(() -> Msg.AUDIO.t(language), null, List.of(
@@ -482,16 +490,16 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             new MenuItem(
                 new ValueLabel(() -> Msg.MUSIC_LABEL.t(language), () -> (playMusic ? Msg.ON : Msg.OFF).t(language)),
                 this::toggleMusic),
-            new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
-        ), () -> uiState = UiState.OPTIONS);
+            new MenuItem(() -> Msg.BACK.t(language), this::backToOptions)
+        ), this::backToOptions);
 
         // D135: Left-handed lives on the Controls screen, which shows both hands so the switch explains itself.
         controlsMenu = new Menu(() -> Msg.CONTROLS.t(language), null, List.of(
             new MenuItem(
                 new ValueLabel(() -> Msg.LEFT_HANDED_LABEL.t(language), () -> (leftHanded ? Msg.ON : Msg.OFF).t(language)),
                 this::toggleLeftHanded),
-            new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
-        ), () -> uiState = UiState.OPTIONS);
+            new MenuItem(() -> Msg.BACK.t(language), this::backToOptions)
+        ), this::backToOptions);
 
         assistMenu = new Menu(() -> Msg.ASSIST.t(language), null, List.of(
             new MenuItem(
@@ -503,8 +511,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             new MenuItem(
                 new ValueLabel(() -> Msg.INSTANT_TEXT.t(language), () -> (instantText ? Msg.ON : Msg.OFF).t(language)),
                 () -> { instantText = !instantText; settings.set(Settings.INSTANT_TEXT, instantText); }),
-            new MenuItem(() -> Msg.BACK.t(language), () -> uiState = UiState.OPTIONS)
-        ), () -> uiState = UiState.OPTIONS);
+            new MenuItem(() -> Msg.BACK.t(language), this::backToOptions)
+        ), this::backToOptions);
 
         pauseMenu = new Menu(() -> Msg.PAUSE_MENU.t(language), null, List.of(
             new MenuItem(() -> Msg.RESUME.t(language), this::resumeGame),
@@ -516,10 +524,25 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /** Opens a page of the book from another one: a leaf turns over it, unless Instant text asks for no movement (#903). */
     private void openPage(UiState page) {
+        turnTo(page, false);
+    }
+
+    private void backToOptions() {
+        turnTo(UiState.OPTIONS, true);
+    }
+
+    /** Cancel, Back or Esc one step in: the main menu, with a leaf turned back. The other ways to the main menu turn nothing. */
+    private void turnBackToMainMenu() {
+        backToMainMenu();
+        turnTo(UiState.MAIN_MENU, true);
+    }
+
+    private void turnTo(UiState page, boolean back) {
         uiState = page;
         turnedTo = page;
         if (bookPage == null) return;
         if (instantText) bookPage.stopTurn();
+        else if (back) bookPage.startTurnBack();
         else bookPage.startTurn();
     }
 
@@ -722,7 +745,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     private void requestNewGame() {
         if (savedProgress.exists()) {
-            confirmNewGameMenu.selected = 1; // Cancel is the safe default.
+            confirmNewGameMenu.selected = 0; // Cancel is the safe default.
             openPage(UiState.CONFIRM_NEW_GAME);
         } else {
             newGame();
@@ -741,7 +764,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /** The ending on the book with the arms (#416, D95, D217); it shares the opening's fade, music and fresh-input rules. */
     private void openEnding() {
-        startStory(IntroScreen.openEnding(Msg.ENDING_STORY.t(language), overlay, assets, LOGICAL_W, instantText(), arms), UiState.ENDING);
+        startStory(IntroScreen.openEnding(language, overlay, assets, LOGICAL_W, instantText(), arms), UiState.ENDING);
     }
 
     /** The leaves of the opening on its book, two spreads (#772, D186; twelve before it: #535, #536, #615, D133), in the player's language: the first spreads of {@link TaleSpreads}. */
@@ -861,11 +884,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         tutorialOutroShown = false;
         if (data.newRun() && savedProgress != null) {
             savedProgress.setFirstDeathTold(false);
+            savedProgress.setRunDeaths(0);
             savedProgress.setWitchTaleTold(false);
             savedProgress.setFireTaleTold(false);
             savedProgress.setForestChapterTold(false);
         }
         firstDeathTold = savedProgress != null ? savedProgress.firstDeathTold() : !data.newRun();
+        runDeaths = savedProgress != null ? savedProgress.runDeaths() : data.newRun() ? 0 : FifthDeathPage.DEATH;
         witchTaleTold = savedProgress != null ? savedProgress.witchTaleTold() : !data.newRun();
         fireTaleTold = savedProgress != null ? savedProgress.fireTaleTold() : !data.newRun();
         forestChapterTold = savedProgress != null ? savedProgress.forestChapterTold() : !data.newRun();
@@ -899,6 +924,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         roomResetPending = false;
         roomFade.cancel();
         deathFade.cancel();
+        deathPage.cancel();
         cameraPanning = false;
     }
 
@@ -928,6 +954,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     private void openScriptedHealer(HealerDialogue dialogue) {
+        deathPage.cancel(); // the healer's book takes over (the boss retry offer opens at the black)
         healer = dialogue;
         healer.setInstantText(instantText); // before the first render, not one frame later
         dialogueInput.reset(Gdx.input);
@@ -946,10 +973,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         roomResetPending = false;
         coinsCollected = roomStartCoins;
         timeScale = 1f;
+        boolean underBook = player.diedUnderBook();
         player = new Player(assets, this, 0, 0);
         level.resetCurrentRoom(player);
         if (underBlack) {
-            player.arriveUnderThread();
+            if (underBook) player.arriveUnderBook(); else player.arriveUnderThread();
             cameraTarget.set(player.roomCameraTarget());
             cameraPanning = false;
         } else {
@@ -1264,8 +1292,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (touchLayout.portrait() && !(levelVisible && uiState == UiState.PLAYING)) touchControls.renderStrip(batch, false);
         if (levelVisible && roomFade.active()) overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, roomFade.alpha());
         if (levelVisible && deathFade.active()) overlay.panel(batch, 0, 0, LOGICAL_W, LOGICAL_H, deathFade.alpha());
+        boolean deathPageShown = uiState == UiState.PLAYING && deathPage.showing(); // before renderOverlay can change the screen
+        if (deathPageShown) deathPage.render(batch); // over the death and its black: it is gone before the hero has control
         overlay.beginFrame();
         renderOverlay(batch, uiState == stateAtFrameStart);
+        if (deathPageShown && uiState == UiState.PLAYING && deathPage.wordsShown())
+            overlay.pageHeading(Msg.FIFTH_DEATH.t(language), IntroBook.COLUMN_LEFT, FifthDeathPage.WORDS_TOP, IntroBook.COLUMN_WIDTH, BookPage.CHILD_INK);
         if (!fpsText.isEmpty()) overlay.topRight(fpsText, LOGICAL_W - Hud.FPS_RIGHT_MARGIN, Hud.FPS_TOP_MARGIN);
         overlay.flushText(batch);
         if (uiState == turnedTo) bookPage.drawTurn(batch); // after the text: the leaf passes over it
@@ -1343,6 +1375,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 }
             }
         }
+        if (uiState == UiState.PLAYING && gameStarted && deathPage.active()) {
+            // The child's page keeps real time with the death it covers (a paused game holds it), and never outlasts it.
+            if (deathPage.update(dt) && playSounds()) playSound("page");
+            if (player != null && player.respawnPhase() == Player.RespawnPhase.NONE) deathPage.cancel();
+        }
     }
 
     /** Whether the screen is a menu in the book: the closed one on the web start screen, else a page of the open one (#903). */
@@ -1402,7 +1439,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /** Whether the FPS counter and the level and room label may show: not over a fade, a story, the tale or a conversation. */
     private boolean labelsShown() {
-        return !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer;
+        return !roomFade.active() && !storyScreenActive() && uiState != UiState.TALE && uiState != UiState.HEALER && !pausedHealer
+            && !(uiState == UiState.PLAYING && deathPage.showing());
     }
 
     /** The level and room label of this frame, or empty. It is not debug-only (#869): drawn in every build wherever the FPS counter would be. */
@@ -1725,7 +1763,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (webStart) {
             if (bookCover != null && !bookInScene) bookCover.draw(batch);
             overlay.pageHeading(Msg.TITLE.t(language), cx - BookCover.TITLE_WIDTH / 2f, BookCover.TITLE_TOP, BookCover.TITLE_WIDTH, BookCover.GILT);
-            overlay.body(Msg.PLAY.t(language), cx, BookCover.PLAY_TOP, BookCover.TITLE_WIDTH);
+            overlay.title(Msg.PLAY.t(language), cx, BookCover.PLAY_TOP);
             overlay.startOnCover(menu, mouse, clicked, confirm, onActivate);
             return; // no menu hint: it mentions gamepad/Esc controls that do nothing here
         }
@@ -1756,13 +1794,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void drawBookMenu(Batch batch, Menu menu, Vector2 mouse, boolean clicked, boolean confirm, boolean back,
                               Runnable onHover, Runnable onActivate) {
         if (!bookInScene) bookPage.draw(batch);
-        int rows = menu.visibleCount();
         float rowH = BookPage.ROW_H, top;
+        int firstRows = 0; // rows that stand apart from the others, in the column at firstX from firstTop
+        float firstX = BookPage.LEFT, firstTop = 0f, columnX = BookPage.RIGHT;
         switch (uiState) {
             case MAIN_MENU -> {
                 overlay.pageHeading(Msg.TITLE.t(language), BookPage.LEFT, BookPage.TITLE_TOP, BookPage.WIDTH, BookPage.INK);
                 arms.draw(batch, KimeriaArms.LIT, MENU_ARMS_X, MENU_ARMS_TOP, MENU_ARMS_SCALE);
-                top = BookPage.rowsTop(rows, rowH);
+                top = centredRowsTop(menu, rowH);
             }
             case ABOUT -> {
                 drawHeading(menu);
@@ -1775,25 +1814,38 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             }
             case CONTROLS -> {
                 controlsView.draw(batch, ControlsView.modeFor(touchControls.isAvailable(), gamepad.isConnected()), language, leftHanded);
+                firstRows = 1; // the setting at the foot of the right leaf, Back at the foot of the left one
+                firstX = BookPage.RIGHT;
+                firstTop = ControlsView.ROWS_TOP;
+                columnX = BookPage.LEFT;
                 rowH = BookPage.ROW_FOOT_H;
-                top = ControlsView.ROWS_TOP;
+                top = ControlsView.BACK_TOP;
             }
             case CONFIRM_NEW_GAME -> {
                 drawHeading(menu);
                 overlay.pageText(menu.bodyText(), BookPage.LEFT, BookPage.CONFIRM_TEXT_TOP, BookPage.WIDTH, Align.center);
-                top = BookPage.rowsTop(rows, rowH);
+                top = centredRowsTop(menu, rowH);
             }
             case OPTIONS -> {
                 drawHeading(menu);
                 rowH = BookPage.ROW_TIGHT_H;
-                top = BookPage.rowsTop(rows, rowH);
+                top = centredRowsTop(menu, rowH);
+            }
+            case VIDEO, ASSIST -> {
+                drawHeading(menu);
+                firstRows = BookPage.SPREAD_LEFT_ROWS;
+                firstTop = top = BookPage.SPREAD_ROWS_TOP;
             }
             default -> {
                 drawHeading(menu);
-                top = BookPage.rowsTop(rows, rowH);
+                top = centredRowsTop(menu, rowH);
             }
         }
-        overlay.pageRows(batch, menu, BookPage.RIGHT, top, rowH, mouse, clicked, confirm, back, onHover, onActivate);
+        overlay.pageRows(batch, menu, firstRows, firstX, firstTop, columnX, top, rowH, mouse, clicked, confirm, back, onHover, onActivate);
+    }
+
+    private float centredRowsTop(Menu menu, float rowH) {
+        return BookPage.centredTop(overlay.pageRowsHeight(menu, 0, rowH));
     }
 
     private void drawHeading(Menu menu) {
@@ -2058,6 +2110,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     @Override
     public void resetRoom() {
         roomResetPending = true;
+    }
+
+    @Override
+    public boolean claimDeathBook() {
+        if (runDeaths >= FifthDeathPage.DEATH) return false;
+        runDeaths++;
+        if (savedProgress != null) savedProgress.setRunDeaths(runDeaths);
+        if (runDeaths < FifthDeathPage.DEATH) return false;
+        flights.clear(); // nothing flies over the page
+        deathPage.start();
+        return true;
     }
 
     @Override

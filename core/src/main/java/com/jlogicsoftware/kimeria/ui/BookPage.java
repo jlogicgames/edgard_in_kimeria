@@ -18,28 +18,45 @@ public final class BookPage {
     public static final float HEADING_TOP = 42f, TITLE_TOP = 60f;
     /** The New Game question's top; the About page's two texts, the gap between its paragraphs and the top of its Back row. */
     public static final float CONFIRM_TEXT_TOP = 120f, ABOUT_TEXT_TOP = 84f, ABOUT_RIGHT_TOP = 44f, ABOUT_GAP = 10f, ABOUT_BACK_TOP = 262f;
-    /** A row's words start this far inside the column, after the arms of the chosen row, and are this wide. */
-    public static final float ROW_INDENT = 32f, ROW_TEXT_W = WIDTH - ROW_INDENT;
-    /** The least blank between a setting's name and its value. */
-    public static final float VALUE_GAP = 14f;
-    /** Row heights: a short list, a long one (Options) and the rows at the foot of a page of text. */
+    /**
+     * A row's words start this far inside the column, after the arms of the chosen row, and are this wide: 16 px past the column,
+     * still 16 px inside the leaf, so that "Bildschirmwackeln" and "Dla leworęcznych" stay whole in the large face.
+     */
+    public static final float ROW_INDENT = 32f, ROW_TEXT_W = 208f;
+    /**
+     * Row heights: a short list, a long one (Options) and the rows at the foot of a page of text; a row of more lines than one is
+     * as tall as its words need ({@link #rowHeight}). Rows are in the 24 px face (the author, 2026-12-10: at 12 px they were hard
+     * to read on a phone), a setting's value on its own line under its name.
+     */
     public static final float ROW_H = 44f, ROW_TIGHT_H = 36f, ROW_FOOT_H = 40f;
+    /** The capital height of a row's face, and the blank a row of several lines keeps round its words. */
+    private static final float ROW_CAP = FontSizes.CAP_HEIGHT * FontSizes.LARGE / (float) FontSizes.TEXT, ROW_PADDING = 6f;
+    /**
+     * The pages whose settings do not fit one leaf (Video, Accessibility) are written across the spread: the first rows on the left
+     * leaf under the heading, the others on the right one, both from this top.
+     */
+    public static final float SPREAD_ROWS_TOP = 92f;
+    public static final int SPREAD_LEFT_ROWS = 2;
     /** A list of rows is centred in this band. */
     private static final float ROWS_TOP = 40f, ROWS_HEIGHT = 260f;
     /** The underline of the chosen row: an authored one-pixel ink line (art/ui/book/ink-line.grid) stretched along the row. */
     static final String INK_LINE = "images/ui/book-ink-line.png";
     static final float INK_LINE_WIDTH = 8f;
-    /** It is one pixel high, this far below the row's middle, lower when the row's name takes two lines. */
-    public static final float UNDERLINE = 1f;
-    private static final float UNDERLINE_DROP = 9f, UNDERLINE_DROP_WRAPPED = 16f;
+    /** The line's art is one pixel high; under a row it is drawn two, this far below the capitals of the row's last line. */
+    public static final float UNDERLINE = 1f, ROW_UNDERLINE = 2f;
+    private static final float UNDERLINE_GAP = 6f;
     /** The text's ink and the quieter ink of the other hand; each at least 4.5:1 on every pixel of a leaf ({@code BookContrastTest}). */
     public static final Color INK = new Color(0x2a1a10ff), QUIET = new Color(0x402e1cff);
+    /** The little reader's words (#904): the red of a pencil pressed hard, at least 4.5:1 on the leaf ({@code BookContrastTest}). */
+    public static final Color CHILD_INK = new Color(0x660c08ff);
     /** One leaf turns in this long when a page opens another; none with Instant text. */
     public static final float TURN_SECONDS = 0.4f;
 
     private final IntroBook book;
     /** Seconds of the running turn left; 0 while the book lies still. */
     private float turning;
+    /** The running turn goes back, the leaf passing from the left to the right: a page was returned to. */
+    private boolean backward;
 
     public BookPage(Assets assets) {
         book = new IntroBook(assets);
@@ -52,17 +69,27 @@ public final class BookPage {
 
     /** The top of the first of {@code count} rows {@code rowH} high, centred on the page. */
     public static float rowsTop(int count, float rowH) {
-        return ROWS_TOP + (float) Math.floor((ROWS_HEIGHT - count * rowH) / 2f);
+        return centredTop(count * rowH);
     }
 
-    /** The top of a row's capitals: its words are centred in the row. */
-    public static float rowTextTop(float rowY, float rowH) {
-        return rowY + (float) Math.floor((rowH - FontSizes.CAP_HEIGHT) / 2f);
+    /** The top of rows that are {@code height} tall together, centred on the page. */
+    public static float centredTop(float height) {
+        return ROWS_TOP + (float) Math.floor((ROWS_HEIGHT - height) / 2f);
+    }
+
+    /** The height of a row of {@code lines} lines on a page whose rows are {@code rowH} apart. */
+    public static float rowHeight(float rowH, int lines) {
+        return Math.max(rowH, lines * FontSizes.LARGE_LINE + ROW_PADDING);
+    }
+
+    /** The top of a row's first capitals: its {@code lines} lines are centred in the row. */
+    public static float rowTextTop(float rowY, float height, int lines) {
+        return rowY + (float) Math.floor((height - (lines - 1) * FontSizes.LARGE_LINE - ROW_CAP) / 2f);
     }
 
     /** The pixel row of the chosen row's underline. */
-    public static float underlineY(float rowY, float rowH, int lines) {
-        return rowY + (float) Math.floor(rowH / 2f) + (lines > 1 ? UNDERLINE_DROP_WRAPPED : UNDERLINE_DROP);
+    public static float underlineY(float rowY, float height, int lines) {
+        return rowTextTop(rowY, height, lines) + (lines - 1) * FontSizes.LARGE_LINE + ROW_CAP + UNDERLINE_GAP;
     }
 
     /** The open book with both leaves blank, on black, over the whole screen. */
@@ -72,7 +99,18 @@ public final class BookPage {
 
     /** A page opened another: a leaf starts over the new pages. Input is not held back. */
     public void startTurn() {
-        turning = TURN_SECONDS;
+        turn(false);
+    }
+
+    /** A page was returned to (Back, Cancel, Esc): the same leaf, flown the other way. */
+    public void startTurnBack() {
+        turn(true);
+    }
+
+    /** A turn against the running one takes the leaf from where it is in the air, so it never jumps. */
+    private void turn(boolean back) {
+        turning = turning > 0f && back != backward ? TURN_SECONDS - turning : TURN_SECONDS;
+        backward = back;
     }
 
     public void stopTurn() {
@@ -87,8 +125,12 @@ public final class BookPage {
         return turning > 0f;
     }
 
+    public boolean turningBack() {
+        return turning > 0f && backward;
+    }
+
     /** The turning leaf, drawn after the page's text so that it passes over it; nothing while the book lies still. */
     public void drawTurn(Batch batch) {
-        if (turning > 0f) book.drawLeafInFlight(batch, 1f - turning / TURN_SECONDS);
+        if (turning > 0f) book.drawLeafInFlight(batch, backward ? turning / TURN_SECONDS : 1f - turning / TURN_SECONDS);
     }
 }

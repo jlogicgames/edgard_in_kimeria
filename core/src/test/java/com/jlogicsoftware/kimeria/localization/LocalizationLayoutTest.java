@@ -47,6 +47,11 @@ class LocalizationLayoutTest {
     }
 
     /** Wrapped line count (not a pixel threshold: the two-line limit must not depend on the font size). */
+    /** The height of a setting's row: its name's lines and one more for its value. */
+    private static float setting(BitmapFont font, Language language, Msg name, float rowH) {
+        return BookPage.rowHeight(rowH, lines(font, name.t(language), BookPage.ROW_TEXT_W) + 1);
+    }
+
     private static int lines(BitmapFont font, String text, float width) {
         return new GlyphLayout(font, text, Color.WHITE, width, Align.center, true).runs.size;
     }
@@ -121,11 +126,11 @@ class LocalizationLayoutTest {
                     assertTrue(new GlyphLayout(title, message.t(language)).width <= BookPage.WIDTH, prefix + message);
                 for (Msg message : new Msg[]{Msg.CONTINUE, Msg.NEW_GAME, Msg.CONFIRM, Msg.CANCEL, Msg.ABOUT, Msg.OPTIONS, Msg.ASSIST,
                     Msg.EXIT, Msg.BACK, Msg.CONTROLS, Msg.VIDEO, Msg.AUDIO})
-                    assertTrue(new GlyphLayout(button, message.t(language)).width <= BookPage.ROW_TEXT_W, prefix + message);
-                assertTrue(new GlyphLayout(button, Msg.PLAY.t(language)).width <= BookCover.TITLE_WIDTH, prefix + "play");
+                    assertTrue(new GlyphLayout(title, message.t(language)).width <= BookPage.ROW_TEXT_W, prefix + message);
+                assertTrue(new GlyphLayout(title, Msg.PLAY.t(language)).width <= BookCover.TITLE_WIDTH, prefix + "play");
                 assertTrue(BookPage.CONFIRM_TEXT_TOP + lines(body, Msg.NEW_GAME_CONFIRMATION.t(language), BookPage.WIDTH) * FontSizes.TEXT_LINE
                     <= BookPage.BOTTOM, prefix + "confirmation");
-                // A setting's row: the value at the right, the name in what is left of the row, on two lines at most, no word broken.
+                // A setting's row: its name on two lines at most, no word broken, and its value on one line under it.
                 for (Msg name : new Msg[]{Msg.LANGUAGE_LABEL, Msg.DISPLAY_LABEL, Msg.SOUND_LABEL, Msg.MUSIC_LABEL, Msg.LEFT_HANDED_LABEL,
                     Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT, Msg.VIDEO_COLOURS, Msg.VIDEO_CRT, Msg.VIDEO_TEXT_FILTER}) {
                     String[] values = name == Msg.LANGUAGE_LABEL ? new String[]{language.nativeName()}
@@ -133,13 +138,28 @@ class LocalizationLayoutTest {
                         : name == Msg.VIDEO_COLOURS ? Arrays.stream(VideoPalette.values()).map(v -> v.label().t(language)).toArray(String[]::new)
                         : name == Msg.VIDEO_TEXT_FILTER ? Arrays.stream(VideoText.values()).map(v -> v.label().t(language)).toArray(String[]::new)
                         : new String[]{Msg.ON.t(language), Msg.OFF.t(language)};
-                    for (String value : values) {
-                        float room = BookPage.ROW_TEXT_W - new GlyphLayout(button, value).width - BookPage.VALUE_GAP;
-                        assertTrue(lines(body, name.t(language), room) <= 2, prefix + name + " / " + value);
-                        for (String word : name.t(language).split(" "))
-                            assertTrue(new GlyphLayout(button, word).width <= room, prefix + name + " breaks the word " + word);
-                    }
+                    for (String value : values)
+                        assertTrue(new GlyphLayout(title, value).width <= BookPage.ROW_TEXT_W, prefix + name + " / " + value);
+                    assertTrue(lines(title, name.t(language), BookPage.ROW_TEXT_W) <= 2, prefix + name);
+                    for (String word : name.t(language).split(" "))
+                        assertTrue(new GlyphLayout(title, word).width <= BookPage.ROW_TEXT_W, prefix + name + " breaks the word " + word);
                 }
+                // Every page's rows stay on the leaf: Options and Audio on one, Video and Accessibility across the spread.
+                float options = setting(title, language, Msg.LANGUAGE_LABEL, BookPage.ROW_TIGHT_H) + 5 * BookPage.ROW_TIGHT_H;
+                float audio = setting(title, language, Msg.SOUND_LABEL, BookPage.ROW_H) + setting(title, language, Msg.MUSIC_LABEL, BookPage.ROW_H) + BookPage.ROW_H;
+                for (float height : new float[]{options, audio, 5 * BookPage.ROW_H})
+                    assertTrue(BookPage.centredTop(height) >= BookPage.TOP && BookPage.centredTop(height) + height <= BookPage.BOTTOM, prefix + "rows " + height);
+                Msg[][] spread = {{Msg.DISPLAY_LABEL, Msg.VIDEO_COLOURS, Msg.VIDEO_CRT, Msg.VIDEO_TEXT_FILTER}, {Msg.VIDEO_COLOURS, Msg.VIDEO_CRT, Msg.VIDEO_TEXT_FILTER},
+                    {Msg.LONGER_TRAP_WARNINGS, Msg.SCREEN_SHAKE, Msg.INSTANT_TEXT}};
+                for (Msg[] page : spread) {
+                    float left = BookPage.SPREAD_ROWS_TOP, right = BookPage.SPREAD_ROWS_TOP + BookPage.ROW_H; // Back
+                    for (int row = 0; row < page.length; row++) {
+                        if (row < BookPage.SPREAD_LEFT_ROWS) left += setting(title, language, page[row], BookPage.ROW_H);
+                        else right += setting(title, language, page[row], BookPage.ROW_H);
+                    }
+                    assertTrue(left <= BookPage.BOTTOM && right <= BookPage.BOTTOM, prefix + page[0] + " page ends at " + left + " / " + right);
+                }
+                assertTrue(ControlsView.ROWS_TOP + setting(title, language, Msg.LEFT_HANDED_LABEL, BookPage.ROW_FOOT_H) <= BookPage.BOTTOM, prefix + "left-handed row");
                 assertTrue(height(dialogue, Msg.HEALER.t(language), 100) <= 20, prefix + "speaker name");
                 assertTrue(new GlyphLayout(body, language.nativeName()).width <= 260, prefix + "language name");
                 assertTrue(height(hint, Msg.MENU_HINT.t(language), 608) <= 26, prefix + "menu hint");

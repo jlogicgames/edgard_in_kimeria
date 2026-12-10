@@ -295,9 +295,18 @@ class KimeriaGameBackTest {
         Gdx.input = plain;
     }
 
-    /** A tap on the middle of row {@code row} of a page's rows, each {@code rowH} high, on the right leaf. */
+    /** A tap on the middle of row {@code row} of the shown page, laid out as {@code drawBookMenu} lays it out. */
     private void tapRow(Menu menu, int row, float rowH) throws Exception {
-        tap(BookPage.RIGHT + BookPage.WIDTH / 2f, BookPage.rowsTop(menu.visibleCount(), rowH) + row * rowH + rowH / 2f);
+        boolean controls = state().equals("CONTROLS");
+        int firstRows = state().equals("VIDEO") || state().equals("ASSIST") ? BookPage.SPREAD_LEFT_ROWS : controls ? 1 : 0;
+        float height = controls ? BookPage.ROW_FOOT_H : rowH;
+        boolean first = row < firstRows;
+        float x = firstRows == 0 || first == controls ? BookPage.RIGHT : BookPage.LEFT;
+        float top = controls ? (first ? ControlsView.ROWS_TOP : ControlsView.BACK_TOP) : firstRows > 0 ? BookPage.SPREAD_ROWS_TOP
+            : BookPage.centredTop(overlay.pageRowsHeight(menu, 0, height));
+        float fromRow = overlay.pageRowsHeight(menu, row, height), own = fromRow - overlay.pageRowsHeight(menu, row + 1, height);
+        float before = overlay.pageRowsHeight(menu, first ? 0 : firstRows, height) - fromRow;
+        tap(x + BookPage.WIDTH / 2f, top + before + own / 2f);
     }
 
     /** Opens an Options sub-screen from its row, and returns that row. */

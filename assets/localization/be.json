@@ -1,7 +1,7 @@
 {
   "TITLE": "Эдгард у Кімерыі",
   "PLAY": "Гуляць",
-  "CONTINUE": "Працягнуць гульню",
+  "CONTINUE": "Працягнуць",
   "NEW_GAME": "Новая гульня",
   "NEW_GAME_CONFIRMATION": "Пачаць новую гульню? Захаваны прагрэс будзе заменены.",
   "CONFIRM": "Пацвердзіць",
@@ -157,5 +157,7 @@
   "TEXT_FILTER_LIGHT": "Слабы",
   "TEXT_FILTER_MEDIUM": "Сярэдні",
   "TEXT_FILTER_FULL": "Поўны",
-  "AUDIO": "Аўдыё"
+  "AUDIO": "Аўдыё",
+  "FIFTH_DEATH": "Не! Не так!",
+  "LIBRARY_CARD": "БІБЛІЯТЭКА КІМЕРЫІ"
 }

@@ -1,7 +1,7 @@
 {
   "TITLE": "Едгард у Кімерії",
   "PLAY": "Грати",
-  "CONTINUE": "Продовжити гру",
+  "CONTINUE": "Продовжити",
   "NEW_GAME": "Нова гра",
   "NEW_GAME_CONFIRMATION": "Почати нову гру? Збережений прогрес буде замінено.",
   "CONFIRM": "Підтвердити",
@@ -157,5 +157,7 @@
   "TEXT_FILTER_LIGHT": "Слабкий",
   "TEXT_FILTER_MEDIUM": "Середній",
   "TEXT_FILTER_FULL": "Повний",
-  "AUDIO": "Аудіо"
+  "AUDIO": "Аудіо",
+  "FIFTH_DEATH": "Ні! Не так!",
+  "LIBRARY_CARD": "БІБЛІОТЕКА КІМЕРІЇ"
 }

@@ -26,6 +26,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.input.KeyBindings;
 import com.jlogicsoftware.kimeria.input.GameplayInput;
+import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
 import com.jlogicsoftware.kimeria.ui.TouchGlyph;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
@@ -259,6 +260,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private RespawnPhase respawnPhase = RespawnPhase.NONE;
     private float checkpointTimer = 0f;
     private float deathTimer = 0f;
+    /** This death is the one the child's page shows (#904): no silver thread. */
+    private boolean diedUnderBook;
     /**
      * The thread beat: the room-start anchor; the facing of the pull (away from the start: the pull frames are drawn
      * yanked backward by the back hand's wrist, D168); the pull's direction along X (+1 toward a start on the right, -1 left,
@@ -1313,6 +1316,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
         gameplayInput.reset();
     }
 
+    /** Called once by the game when it builds the room again: whether this death was the one the child's page took (#904). */
+    public boolean diedUnderBook() { return diedUnderBook; }
+
     /**
      * @param showCause whether to slow time so the player can see what killed them. A fall into a
      *                  pit has nothing to look at (the player is off screen), so it resets at once.
@@ -1326,11 +1332,13 @@ public class Player extends Actor<Player.State> implements CollideBody {
         velocity.setZero();
         horizontalMovement = 0;
         setState(State.HIT);
-        if (showCause) {
+        diedUnderBook = game.claimDeathBook();
+        // The child's page takes the time of a death by a blow even from a pit, and holds it longer, so it can be read (#904).
+        if (showCause || diedUnderBook) {
             respawnPhase = RespawnPhase.DYING;
             deathTimer = 0f;
             deathFadeRequested = false;
-            aimThread();
+            if (!diedUnderBook) aimThread();
             game.setTimeScale(DEATH_TIME_SCALE);
         } else {
             requestRoomReset();
@@ -1372,16 +1380,17 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (respawnPhase == RespawnPhase.DYING) {
             // Real time: the world is slowed, but the thread beat is a fixed length of it.
             if (game.isGameStarted()) deathTimer += Math.min(Gdx.graphics.getDeltaTime(), MAX_REAL_STEP);
-            if (deathTimer >= THREAD_DRAW_START && pullFrame == NO_PULL) {
+            if (!diedUnderBook && deathTimer >= THREAD_DRAW_START && pullFrame == NO_PULL) {
                 // The thread appears: the hero turns away from the start, held by the back wrist.
                 facingRight = threadFacesRight;
                 showPull(PULL_TUG);
             }
             if (deathTimer >= THREAD_TAUT && pullFrame == PULL_TUG) showPull(PULL_LIFT);
-            if (deathTimer >= THREAD_TAUT && !deathFadeRequested) {
+            float fadeAt = diedUnderBook ? THREAD_TAUT + FifthDeathPage.HOLD_SECONDS : THREAD_TAUT; // the page is read first
+            if (deathTimer >= fadeAt && !deathFadeRequested) {
                 // Taut: the pull starts and the death fade covers it; the game rebuilds the room at black.
                 deathFadeRequested = true;
-                if (game.playSounds()) game.playSound("thread", THREAD_SOUND_VOLUME);
+                if (!diedUnderBook && game.playSounds()) game.playSound("thread", THREAD_SOUND_VOLUME);
                 game.beginDeathFade();
             }
         } else if (respawnPhase == RespawnPhase.ARRIVING) {
@@ -1417,6 +1426,12 @@ public class Player extends Actor<Player.State> implements CollideBody {
         respawnPhase = RespawnPhase.LANDING;
         setState(State.IDLE);
         showPull(PULL_LAND);
+    }
+
+    /** The same landing after the child's page (#904): no thread, no pull pose; {@link #advanceLanding} is the clock alike. */
+    public void arriveUnderBook() {
+        arriveUnderThread();
+        showPull(NO_PULL);
     }
 
     /** The fade-in's real time, for the landing pose and the slack thread while the room waits. */

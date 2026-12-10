@@ -190,7 +190,7 @@ ENEMY_IMAGES = {sheet: size for sheet, _, size, _ in ENEMY_SHEETS.values()}
 # strip each; name -> (frame size, ordered frame names). The nine-patch insets are in HealerDialogueView.
 DIALOGUE_SHEETS = {
     'window': ((32, 32), ('lit', 'dim')),
-    'thread': ((188, 16), ('spread', 'meeting')),
+    'thread': ((188, 16), ('spread',)),
     'glint': ((13, 13), ('glint',)),
 }
 DIALOGUE_IMAGES = {name: (size[0] * len(frames), size[1]) for name, (size, frames) in DIALOGUE_SHEETS.items()}
@@ -230,6 +230,16 @@ BOOK_COVER_SHIELD_AT = (74, 42)
 BOOK_INK_LINE_SIZE = (8, 1)
 # The ink frame round the active hand's table: art/ui/book/ink-frame.grid -> assets/images/ui/book-ink-frame.png, a nine-patch.
 BOOK_INK_FRAME_SIZE = (24, 24)
+# The little reader (#904, D217): the child's red-pencil drawings, art/ui/book/child/<name>.grid -> assets/images/ui/child-<name>.png,
+# copied as typed by tools/child_drawings.py; name -> grid size. `ui.ChildMarks` draws them at whole-number scales.
+CHILD_DRAWINGS = {'sun': (25, 25), 'knight': (29, 36), 'knight-small': (25, 26), 'witch': (25, 30), 'dead': (56, 27)}
+# The inside of the back cover: one opaque leaf -> assets/images/ui/book-endpaper.png, drawn over the right leaf. Boxes are
+# (x0, y0, x1, y1) in the leaf, Y down; `ui.Endpaper` writes the card's words at the same places. The card's foot lies under the
+# pocket.
+ENDPAPER_CARD = (82, 40, 210, 180)
+ENDPAPER_RULE_X = (94, 198)
+ENDPAPER_RULES_Y = (112, 134, 156)
+ENDPAPER_POCKET = (70, 176, 222, 261)
 # The app icon (#785, D187): the Kimeria shield with the sun on every platform. Sources: the hand-drawn 16 px mark in
 # art/icon/icon.grid (frame `small`) and the arms' own shield, the rows of art/heraldry/kimeria-arms.png from ICON_SHIELD_TOP down
 # (the crown left off). tools/icon_sprites.py exports every icon as a whole-number nearest scale of one of the two.

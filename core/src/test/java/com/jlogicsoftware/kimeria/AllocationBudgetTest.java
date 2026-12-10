@@ -2915,8 +2915,8 @@ class AllocationBudgetTest {
     /** #493 (D140): the portrait rotate prompt (pictogram turning, text) drawn every frame, in the menu pass and in play; the measurement is in the report. */
     static final double ROTATE_PROMPT_CEILING = 8;
     static final float COACH_HERO_X = 64;
-    static final int PAGED_INTRO_COPIES = 100, INTRO_BOOK_COPIES = 40, TOUCH_POINTERS = 5; // TouchControls.MAX_POINTERS
-    /** Enough endings for the warm-up and the measured window (25 s): one lasts about 7 s (today's ending lights with its third paragraph), or 3 s with instant text (#416). */
+    static final int INTRO_BOOK_COPIES = 40, TOUCH_POINTERS = 5; // TouchControls.MAX_POINTERS
+    /** Enough endings for the warm-up and the measured window: the last one must still be running at its end (asserted, #416, D217). */
     static final int ENDING_COPIES = 12;
     /** Thorn roots at rest, warning, rising and up inside the measured window (#359, thornRootsRiseInTurn): measured 0.0 B/frame in 2 full-suite runs and 1.5 in 2 isolated runs (2026-11-17). Before #359: 64.0 B/frame (a new {@code Rectangle} per zone or column test). */
     static final double THORN_ROOT_CEILING = 8;
@@ -3304,46 +3304,73 @@ class AllocationBudgetTest {
      * outside the measurement.
      */
     /**
-     * The ending's arms (#416, D95) frame after frame: the real English ending under the arms, dark, the sun lighting up,
-     * lit, then the fade out, with instant text off and on. Endings are opened at load (outside the measurement) and played
-     * one after another, each left with Escape once its sun is lit, so the lighting steps run many times in the window.
-     * Measured 0.0 to 0.1 B/frame in 3 runs, instant text off and on (#416, 2026-11-17).
+     * The ending (#416, D95, #904) frame after frame: the real English ending read to its end, the arms dark, the sun lighting up,
+     * lit, the last page with the child's drawings and the library card, the closed book and the fade out, with instant text off
+     * and on. Endings are opened at load (outside the measurement) and played one after another, so every step runs several times
+     * in the window.
      */
     @Test void endingArms() {
         harness.font = new MetricsFont(FontSizes.BODY);
-        String ending = com.jlogicsoftware.kimeria.localization.Catalog.parse("en",
-            new com.badlogic.gdx.backends.headless.HeadlessFiles().internal("localization/en.json").readString("UTF-8")).get("ENDING_STORY");
+        com.jlogicsoftware.kimeria.localization.Language english = com.jlogicsoftware.kimeria.localization.Language.ENGLISH;
         KimeriaArms arms = new KimeriaArms(harness.assets());
         for (boolean instant : new boolean[]{false, true}) {
             Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
             IntroScreen[] endings = new IntroScreen[ENDING_COPIES];
-            for (int i = 0; i < endings.length; i++) endings[i] = IntroScreen.openEnding(ending, overlay, harness.assets(), 640, instant, arms);
-            // One whole ending first, outside the measurement, so every state change (lit, Escape, fade, done) has run once.
-            IntroScreen first = IntroScreen.openEnding(ending, overlay, harness.assets(), 640, instant, arms);
+            for (int i = 0; i < endings.length; i++) endings[i] = IntroScreen.openEnding(english, overlay, harness.assets(), 640, instant, arms);
+            // One whole ending first, outside the measurement, so every state change (lit, last page, closed, done) has run once.
+            IntroScreen first = IntroScreen.openEnding(english, overlay, harness.assets(), 640, instant, arms);
             while (!first.done()) {
                 first.update(STEP);
-                first.turn(); // the lock paces the leaves: the first spread, its turn, then the arms
-                if (first.state() == IntroScreen.State.READING && first.armsShown() && first.armsFrame() == KimeriaArms.LIT) first.skip();
+                // the lock paces the leaves; a press on the arms' leaf before the sun is lit would cut the lighting short
+                if (!first.armsShown() || first.armsFrame() == KimeriaArms.LIT) first.turn();
                 overlay.beginFrame();
                 first.render(batch, overlay);
                 overlay.flushText(batch);
             }
-            int[] at = new int[1], lit = new int[1];
+            int[] at = new int[1], closed = new int[1], last = new int[1];
+            boolean[] counted = new boolean[1];
             double bytes = AllocationProbe.bytesPerFrame(i -> {
                 IntroScreen intro = endings[at[0]];
-                if (intro.done() && at[0] < endings.length - 1) intro = endings[++at[0]];
+                if (intro.done() && at[0] < endings.length - 1) { intro = endings[++at[0]]; counted[0] = false; }
                 intro.update(STEP);
-                if (!intro.armsShown()) intro.turn(); // a press on the arms' leaf would cut the lighting short
-                if (intro.state() == IntroScreen.State.READING && intro.armsShown() && intro.armsFrame() == KimeriaArms.LIT) { lit[0]++; intro.skip(); }
+                if (!intro.armsShown() || intro.armsFrame() == KimeriaArms.LIT) intro.turn();
+                if (intro.endpaperShown()) last[0]++;
+                if (intro.bookClosed() && !counted[0]) { counted[0] = true; closed[0]++; }
                 overlay.beginFrame();
                 intro.render(batch, overlay);
                 overlay.flushText(batch);
             });
-            assertTrue(lit[0] >= 3, "the sun must light several times during the measurement: " + lit[0]);
+            assertTrue(closed[0] >= 2, "the book must close several times during the measurement: " + closed[0]);
+            assertTrue(last[0] > 0, "the last page must be drawn during the measurement");
             assertTrue(!endings[at[0]].done(), "the last ending must still be running: raise ENDING_COPIES");
-            System.out.printf("ALLOCATION ending arms, instant text %s: %.1f B/frame, %d endings lit%n", instant ? "on" : "off", bytes, lit[0]);
+            System.out.printf("ALLOCATION ending, instant text %s: %.1f B/frame, %d endings closed%n", instant ? "on" : "off", bytes, closed[0]);
             assertWithinBudget("ending arms, instant text " + (instant ? "on" : "off"), PAGED_INTRO_CEILING, bytes);
         }
+    }
+
+    /**
+     * The child's page over the fifth death (#904) frame after frame, as {@code KimeriaGame.render} draws it: the book, the drawing,
+     * the words read from the catalog and queued, and the leaf turning back; started again each time it is gone.
+     */
+    @Test void fifthDeathPage() {
+        harness.font = new MetricsFont(FontSizes.STORY);
+        Overlay overlay = new Overlay(harness.assets(), 640, 360, null);
+        com.jlogicsoftware.kimeria.ui.FifthDeathPage page = new com.jlogicsoftware.kimeria.ui.FifthDeathPage();
+        page.load(harness.assets());
+        int[] turns = new int[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (!page.active()) page.start();
+            if (page.update(STEP)) turns[0]++;
+            page.render(batch);
+            overlay.beginFrame();
+            if (page.wordsShown()) overlay.pageHeading(com.jlogicsoftware.kimeria.localization.Msg.FIFTH_DEATH.t(com.jlogicsoftware.kimeria.localization.Language.ENGLISH),
+                com.jlogicsoftware.kimeria.ui.IntroBook.COLUMN_LEFT, com.jlogicsoftware.kimeria.ui.FifthDeathPage.WORDS_TOP,
+                com.jlogicsoftware.kimeria.ui.IntroBook.COLUMN_WIDTH, com.jlogicsoftware.kimeria.ui.BookPage.CHILD_INK);
+            overlay.flushText(batch);
+        });
+        assertTrue(turns[0] >= 3, "the page must turn several times during the measurement: " + turns[0]);
+        System.out.printf("ALLOCATION fifth death page: %.1f B/frame, %d turns%n", bytes, turns[0]);
+        assertWithinBudget("fifth death page", PAGED_INTRO_CEILING, bytes);
     }
 
     /** The opening on its book (D133): leaves, spreads, the leaf in flight, in the story font; under the paged story's budget. */
@@ -3618,11 +3645,14 @@ class AllocationBudgetTest {
         assertWithinBudget("loading scene", LOADING_SCENE_CEILING, bytes);
     }
 
-    /** #903: the leaf that turns when a menu page opens another, drawn over the page; a new turn starts as one ends. */
+    /** #903: the leaf that turns when a menu page opens another or is returned to, drawn over the page; a new turn starts as one ends. */
     @Test void menuPageTurn() {
         BookPage page = new BookPage(harness.assets());
+        boolean[] back = {false};
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (!page.turning()) page.startTurn();
+            if (!page.turning()) {
+                if (back[0] = !back[0]) page.startTurnBack(); else page.startTurn();
+            }
             page.draw(batch);
             page.drawTurn(batch);
             page.update(STEP);

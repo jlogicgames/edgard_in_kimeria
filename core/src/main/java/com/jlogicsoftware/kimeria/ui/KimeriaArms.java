@@ -28,9 +28,14 @@ public final class KimeriaArms {
      * the art crisp. The batch colour is saved and restored, so a caller's tint is neither used nor lost.
      */
     public void draw(Batch batch, int frame, float centerX, float top, int scale) {
+        draw(batch, frame, centerX, top, scale, 1f);
+    }
+
+    /** As above at {@code alpha}: the ending's arms come up on their leaf instead of popping in. */
+    public void draw(Batch batch, int frame, float centerX, float top, int scale, float alpha) {
         float width = WIDTH * scale;
         float saved = batch.getPackedColor();
-        batch.setColor(Color.WHITE);
+        batch.setColor(1f, 1f, 1f, alpha);
         batch.draw(frames[frame], (float) Math.floor(centerX - width / 2f), (float) Math.floor(top), width, HEIGHT * scale);
         batch.setPackedColor(saved);
     }

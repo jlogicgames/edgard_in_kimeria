@@ -25,7 +25,9 @@ public final class ControlsView {
     public enum Mode { KEYBOARD, GAMEPAD, TOUCH }
 
     /** The table's top, and where the menu's two rows begin on the right leaf: the left hand's table ends above them. */
-    public static final float TOP = 76f, ROWS_TOP = 222f;
+    public static final float TOP = 76f, ROWS_TOP = 232f;
+    /** The setting stands at {@link #ROWS_TOP} at the foot of the right leaf, "Back" at this top at the foot of the left one. */
+    public static final float BACK_TOP = 262f;
     /** A table row's two columns: the action's label and the key or button, inside {@link BookPage#WIDTH}. */
     public static final float KEY_LABEL_W = 112f, KEY_VALUE_X = 116f, PAD_LABEL_W = 100f, PAD_VALUE_X = 104f;
     /** Row heights: a keyboard row is one line; a pad cell may wrap, line under line. */

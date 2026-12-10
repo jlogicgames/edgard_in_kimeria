@@ -104,6 +104,8 @@ public class Overlay {
     /** The kept layouts of the book's pages: ink text from the left, from the right (a setting's value), centred, and headings. */
     private final ObjectMap<String, Wrapped> pageLeft = new ObjectMap<>(), pageRight = new ObjectMap<>(), pageCentre = new ObjectMap<>(),
         pageHeadings = new ObjectMap<>();
+    /** The kept layouts of a menu row on a page: its name, and a setting's value at the right. */
+    private final ObjectMap<String, Wrapped> rowNames = new ObjectMap<>(), rowValues = new ObjectMap<>();
     /** The one layout of {@link #topRight}, laid out again only when its string or the font changes. */
     private final GlyphLayout topRightLayout = new GlyphLayout();
     private String topRightText;
@@ -381,28 +383,63 @@ public class Overlay {
         return block;
     }
 
+    /** The height the visible rows of {@code menu} from the {@code from}th on take, written on a page {@code rowH} apart. */
+    public float pageRowsHeight(Menu menu, int from, float rowH) {
+        float height = 0f;
+        int row = 0;
+        for (int i = 0; i < menu.items.size(); i++) {
+            MenuItem item = menu.items.get(i);
+            if (!item.visible.getAsBoolean() || row++ < from) continue;
+            ValueLabel setting = item.label instanceof ValueLabel value ? value : null;
+            height += BookPage.rowHeight(rowH, rowName(item, setting).runs.size + (setting != null ? 1 : 0));
+        }
+        return height;
+    }
+
+    GlyphLayout rowName(MenuItem item, ValueLabel setting) {
+        return wrapped(rowNames, titleFont, setting != null ? setting.nameText() : item.label.get(), BookPage.INK, BookPage.ROW_TEXT_W, Align.left);
+    }
+
     /**
-     * A menu as rows written on a page (#903, D217): one arms left of the chosen row, an ink line under its words (under the whole
-     * row of a setting), names from the left and a setting's value at the right, names that do not fit wrapped. The rows start at
-     * {@code top}, {@code rowH} apart, in the column whose left edge is {@code columnX}; the mouse and a finger take a row anywhere
-     * across its leaf. Input, selection and sounds are as {@link #buttons}; the action runs after every row has been drawn, so the
-     * frame of a press shows the whole page.
+     * A menu as rows written on a page (#903, D217), in the large face: one arms left of the chosen row, an ink line under its words
+     * (under the whole row of a setting), names from the left and a setting's value on the line under its name, at the right; names
+     * that do not fit are wrapped and their row is taller. The rows start at {@code top}, at least {@code rowH} apart, in the column
+     * whose left edge is {@code columnX}; the mouse and a finger take a row anywhere across its leaf. Input, selection and sounds are
+     * as {@link #buttons}; the action runs after every row has been drawn, so the frame of a press shows the whole page.
      */
     public void pageRows(Batch batch, Menu menu, float columnX, float top, float rowH,
                          Vector2 mouseLogical, boolean mouseClicked, boolean confirmPressed, boolean backPressed,
                          Runnable onHover, Runnable onActivate) {
+        pageRows(batch, menu, 0, columnX, top, columnX, top, rowH, mouseLogical, mouseClicked, confirmPressed, backPressed, onHover, onActivate);
+    }
+
+    /**
+     * The same menu on both leaves: its first {@code firstRows} visible rows in the column at {@code firstX} from {@code firstTop},
+     * the others in the column at {@code columnX} from {@code top}.
+     */
+    public void pageRows(Batch batch, Menu menu, int firstRows, float firstX, float firstTop, float columnX, float top, float rowH,
+                         Vector2 mouseLogical, boolean mouseClicked, boolean confirmPressed, boolean backPressed,
+                         Runnable onHover, Runnable onActivate) {
         menu.ensureVisibleSelection();
         boolean mouseMoved = pointerMoved(mouseLogical);
-        float leafLeft = BookPage.leafLeft(columnX), textX = columnX + BookPage.ROW_INDENT;
         boolean pressed = false;
         int row = 0;
+        float firstY = firstTop, restY = top;
         for (int i = 0; i < menu.items.size(); i++) {
             MenuItem item = menu.items.get(i);
             if (!item.visible.getAsBoolean()) continue;
-            float y = top + row++ * rowH;
+            ValueLabel setting = item.label instanceof ValueLabel value ? value : null;
+            GlyphLayout words = rowName(item, setting);
+            int lines = words.runs.size + (setting != null ? 1 : 0);
+            float height = BookPage.rowHeight(rowH, lines);
+            boolean first = row++ < firstRows;
+            float x = first ? firstX : columnX, y = first ? firstY : restY;
+            if (first) firstY += height;
+            else restY += height;
+            float leafLeft = BookPage.leafLeft(x), textX = x + BookPage.ROW_INDENT;
             boolean hovered = mouseLogical != null
                 && mouseLogical.x >= leafLeft && mouseLogical.x < leafLeft + IntroBook.LEAF_WIDTH
-                && mouseLogical.y >= y && mouseLogical.y < y + rowH;
+                && mouseLogical.y >= y && mouseLogical.y < y + height;
             if (hovered && mouseMoved && menu.selected != i) {
                 menu.selected = i;
                 onHover.run();
@@ -411,22 +448,17 @@ public class Overlay {
                 menu.selected = i;
                 pressed = true;
             }
-            float textTop = BookPage.rowTextTop(y, rowH);
-            ValueLabel setting = item.label instanceof ValueLabel value ? value : null;
-            String name = setting != null ? setting.nameText() : item.label.get();
-            float nameW = BookPage.ROW_TEXT_W;
+            float textTop = BookPage.rowTextTop(y, height, lines);
+            queueText(titleFont, words, textX, textTop);
             if (setting != null) {
-                nameW -= line(buttonLayouts, buttonFont, setting.valueText()).width + BookPage.VALUE_GAP;
-                pageText(setting.valueText(), textX, textTop, BookPage.ROW_TEXT_W, Align.right);
+                queueText(titleFont, wrapped(rowValues, titleFont, setting.valueText(), BookPage.INK, BookPage.ROW_TEXT_W, Align.right),
+                    textX, textTop + words.runs.size * FontSizes.LARGE_LINE);
             }
-            GlyphLayout words = wrapped(pageLeft, bodyFont, name, BookPage.INK, nameW, Align.left);
-            int lines = words.runs.size;
-            queueText(bodyFont, words, textX, textTop - (lines - 1) * FontSizes.TEXT_LINE / 2f);
             if (menu.selected == i) {
-                arms.draw(batch, KimeriaArms.LIT, columnX + SELECTION_ARMS_W / 2f, selectionArmsTop(y, rowH), 1);
+                arms.draw(batch, KimeriaArms.LIT, x + SELECTION_ARMS_W / 2f, selectionArmsTop(y, height), 1);
                 batch.setColor(Color.WHITE);
-                batch.draw(inkLine(), textX, BookPage.underlineY(y, rowH, lines),
-                    setting != null ? BookPage.ROW_TEXT_W : (float) Math.ceil(words.width), BookPage.UNDERLINE);
+                batch.draw(inkLine(), textX, BookPage.underlineY(y, height, lines),
+                    setting != null ? BookPage.ROW_TEXT_W : (float) Math.ceil(words.width), BookPage.ROW_UNDERLINE);
             }
         }
         if (pressed || confirmPressed) {

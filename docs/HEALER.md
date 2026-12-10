@@ -23,7 +23,8 @@ Names and words are ink on the paper (the listener's name in the quiet ink). Bot
 and the words of whoever speaks are written left-aligned on the right leaf at 24 px, 236 px wide, at most eight lines (the author,
 2026-12-10, for phones). A longer line is cut into two pages by a blank line in its catalog value; `Next` and `Back` turn the pages
 as they turn lines. Every page fits in all five languages (`HealerDialogueTest`). At the pre-boss stop the three ingredients and
-their counts stand in a row under the portraits, and after the last page the choices take the words' place. The screen
+their counts stand in a row under the portraits, and after the last page the choices take the words' place. They take no answer for 0.6 s, and a confirm or a tap meanwhile starts the
+wait again, so presses that were turning the pages never choose; the arms and the underline show once they are ready. The screen
 opens in 0.3 s (the windows unfold, a thread already tied draws in) before the first letter.
 Complete-line layout stays fixed while letters reveal. A right-aligned, translated `Next >` prompt appears
 below the book only after the line is fully revealed; it hides during typing and when choices are displayed (`< Back` on its left, below).

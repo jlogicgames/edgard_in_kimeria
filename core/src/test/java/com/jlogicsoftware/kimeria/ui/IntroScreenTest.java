@@ -209,9 +209,9 @@ class IntroScreenTest {
         assertEquals(IntroScreen.State.FADE_IN, story(false).state());
     }
 
-    // #416 (D95), #903: the sun on the ending's arms, on the book. Leaves: "a" | "b" | the arms | "sun" and the closing line.
+    // #416 (D95), #903, #904: the sun on the ending's arms, on the book. Leaves: "a" | "b" | the arms | "sun" | the closing line.
     private static final String ENDING = "a\n\nb\n\nsun\n\nTHE END";
-    /** The paragraphs beside the arms: the one that brings the light and the closing line (the arms' blank leaf is paragraph 2). */
+    /** The paragraph beside the arms that brings the light, and the closing line of the last page (the arms' blank leaf is paragraph 2). */
     private static final int SUN = 3, THE_END = 4;
 
     private static IntroScreen ending(boolean instant) {
@@ -233,9 +233,9 @@ class IntroScreenTest {
         return intro;
     }
 
-    @Test void theEndingIsTwoSpreadsAndTheArmsAreOnTheSecond() {
+    @Test void theEndingIsThreeSpreadsAndTheArmsAreOnTheSecond() {
         IntroScreen intro = ending(false);
-        assertEquals(4, intro.pages().pageCount(), "four leaves");
+        assertEquals(5, intro.pages().pageCount(), "two spreads of the tale and the closing word's leaf of the last");
         assertEquals(SUN, intro.lightParagraph(), "the paragraph before THE END");
         intro.update(IntroScreen.FADE_IN_SECONDS);
         assertFalse(intro.armsShown(), "no arms on the first spread");
@@ -245,6 +245,17 @@ class IntroScreenTest {
         assertFalse(intro.armsShown());
         assertEquals(1f, intro.paragraphAlpha(0), "the left leaf stays while the right one is read");
         assertTrue(atTheArms().armsShown());
+    }
+
+    /** Review of #903 (2026-12-10): the shield popped in the moment its leaf landed; it comes up within its dark hold. */
+    @Test void theArmsComeUpOnTheirLeafWithinTheDarkHold() {
+        assertTrue(IntroScreen.ARMS_APPEAR_SECONDS <= IntroScreen.ARMS_DARK_HOLD_SECONDS);
+        IntroScreen intro = atTheArms();
+        float first = intro.armsAlpha();
+        assertTrue(first < 1f, "not whole on the first frame: " + first);
+        intro.update(IntroScreen.ARMS_APPEAR_SECONDS);
+        assertEquals(1f, intro.armsAlpha());
+        assertEquals(KimeriaArms.DARK, intro.armsFrame(), "whole before it lights");
     }
 
     @Test void theSunLightsFirstAndTheTextBesideItWaitsForIt() {
@@ -268,7 +279,7 @@ class IntroScreenTest {
         assertEquals(0f, intro.paragraphAlpha(SUN), 1e-3f, "the text starts exactly after the beat");
         intro.update(IntroScreen.PARAGRAPH_FADE_SECONDS / 2f);
         assertEquals(0.5f, intro.paragraphAlpha(SUN), 0.05f, "then it rises");
-        assertEquals(0f, intro.paragraphAlpha(THE_END));
+        assertEquals(0f, intro.paragraphAlpha(THE_END), "the closing word is on the next spread");
         assertEquals(IntroScreen.Phase.REVEAL, intro.phase());
         intro.update(10f);
         assertEquals(IntroScreen.Phase.WAIT, intro.phase());
@@ -302,17 +313,81 @@ class IntroScreenTest {
         assertEquals(1f, intro.paragraphAlpha(SUN));
     }
 
-    @Test void aPressWhileTheLastTextAppearsShowsItWholeAndTheNextEndsTheStory() {
+    /** Reads past the arms' spread and turns it: the last page has just opened. */
+    private static IntroScreen atTheLastPage() {
         IntroScreen intro = atTheArms();
         intro.update(IntroScreen.TEXT_START_AT);
         waitOutTheLock(intro);
         assertTrue(intro.turn(), "the press shows the whole leaf");
-        assertEquals(1f, intro.paragraphAlpha(THE_END));
+        assertEquals(1f, intro.paragraphAlpha(SUN));
         assertFalse(intro.turn(), "locked after the leaf is shown whole, as on every leaf");
         waitOutTheLock(intro);
-        assertTrue(intro.turn(), "a fresh press ends the story");
+        assertTrue(intro.turn(), "a fresh press turns to the last page");
+        assertEquals(IntroScreen.Phase.TURN, intro.phase());
+        assertTrue(intro.armsShown(), "the arms stay until the leaf covers them");
+        intro.update(IntroScreen.PAGE_TURN_SECONDS + IntroScreen.FLIP_SECONDS);
+        assertEquals(4, intro.pageIndex());
+        return intro;
+    }
+
+    @Test void theLastPageIsWholeAtOnceAndOneMorePressClosesTheBook() {
+        IntroScreen intro = atTheLastPage();
+        assertEquals(IntroScreen.Phase.WAIT, intro.phase(), "nothing on it appears in turn");
+        assertEquals(1f, intro.paragraphAlpha(THE_END));
+        assertEquals(0f, intro.paragraphAlpha(SUN));
+        assertTrue(intro.endpaperShown());
+        assertFalse(intro.armsShown(), "the arms are a page behind");
+        assertFalse(intro.turn(), "a held button does not close the book unseen");
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        assertTrue(intro.bookClosed());
+        assertFalse(intro.endpaperShown(), "the closed cover is what is left");
+        assertEquals(IntroScreen.State.READING, intro.state(), "it lies whole before it fades");
+        intro.update(IntroScreen.CLOSED_HOLD_SECONDS - 0.01f);
+        assertEquals(IntroScreen.State.READING, intro.state());
+        assertEquals(0f, intro.alpha(), "not dimmed yet");
+        intro.update(0.02f);
         assertEquals(IntroScreen.State.FADE_OUT, intro.state());
-        assertEquals(KimeriaArms.LIT, intro.armsFrame(), "the lit arms fade out with the page");
+        intro.update(IntroScreen.FADE_OUT_SECONDS);
+        assertTrue(intro.done());
+    }
+
+    /** Review of #904 (2026-12-10): the closed book was seen only while it faded. Its hold ends early for a fresh press or a skip. */
+    @Test void aFreshPressOrASkipCutsTheClosedBooksHoldShort() {
+        IntroScreen intro = atTheLastPage();
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        assertFalse(intro.turn(), "the second press of a double tap does nothing");
+        assertEquals(IntroScreen.State.READING, intro.state());
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        assertEquals(IntroScreen.State.FADE_OUT, intro.state());
+        assertTrue(intro.bookClosed(), "it is the closed book that fades");
+
+        intro = atTheLastPage();
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        intro.skip();
+        assertEquals(IntroScreen.State.FADE_OUT, intro.state());
+        assertTrue(intro.bookClosed());
+    }
+
+    @Test void escapeOnTheLastPageFadesItOutOpen() {
+        IntroScreen intro = atTheLastPage();
+        intro.skip();
+        assertFalse(intro.bookClosed(), "only the page's own press closes the book");
+        assertTrue(intro.endpaperShown());
+    }
+
+    @Test void withInstantTextOnePressOpensTheLastPageAndTheNextClosesTheBook() {
+        IntroScreen intro = ending(true);
+        intro.update(IntroScreen.FADE_IN_SECONDS);
+        for (int press = 0; press < 3; press++) { waitOutTheLock(intro); assertTrue(intro.turn()); }
+        assertEquals(4, intro.pageIndex());
+        assertTrue(intro.endpaperShown());
+        waitOutTheLock(intro);
+        assertTrue(intro.turn());
+        assertTrue(intro.bookClosed());
     }
 
     @Test void escapeWhileTheSunIsDarkFadesTheArmsOutDark() {
