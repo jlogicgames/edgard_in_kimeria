@@ -1,12 +1,15 @@
 package com.jlogicsoftware.kimeria.ui;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -15,6 +18,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.FloatArray;
 import com.badlogic.gdx.utils.IntArray;
 import com.badlogic.gdx.utils.ObjectMap;
+import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.effects.Shaders;
 
@@ -127,7 +131,10 @@ public class Overlay {
     /** Per queued block, how many glyphs to draw ({@link #ALL_GLYPHS} for all); a typewriter reveal draws a prefix. */
     private final IntArray blockGlyphs = new IntArray(false, BLOCK_QUEUE_CAPACITY);
     private static final int ALL_GLYPHS = -1;
-    private final Matrix4 savedProjection = new Matrix4();
+    private final Matrix4 savedProjection = new Matrix4(), squeezedProjection = new Matrix4();
+    /** The picture's projection, and the same squeezed to the leaf in flight ({@link #turnPages}). */
+    private final Matrix4 pageProjection = new Matrix4(), leafProjection = new Matrix4();
+    private Viewport viewport;
     private final Vector2 lastMouse = new Vector2();
     private boolean hasLastMouse;
 
@@ -211,9 +218,18 @@ public class Overlay {
 
     /** Call once, after every other call this frame, to actually draw the queued text. */
     public void flushText(Batch batch) {
+        flushText(batch, 1f);
+    }
+
+    /** The same with the text squeezed towards the book's spine by {@code across}: the words of the leaf in flight ({@link BookPage#squeeze}). */
+    public void flushText(Batch batch, float across) {
         if (textLayouts.size == 0 && blockQueue.size == 0) return;
         savedProjection.set(batch.getProjectionMatrix());
-        batch.setProjectionMatrix(textProjection);
+        if (across == 1f) batch.setProjectionMatrix(textProjection);
+        else {
+            BookPage.squeeze(squeezedProjection.set(textProjection), across);
+            batch.setProjectionMatrix(squeezedProjection);
+        }
         for (int i = 0; i < textLayouts.size; i++) {
             textFonts.get(i).draw(batch, textLayouts.get(i), textPositions.get(2 * i), textPositions.get(2 * i + 1));
         }
@@ -226,6 +242,52 @@ public class Overlay {
         clearText();
         blockQueue.clear();
         blockGlyphs.clear();
+    }
+
+    /** What is written and drawn on a spread of the book, for {@link #turnPages}. */
+    public interface SpreadArt {
+        /** Draws and queues everything on {@code spread}; {@code shade} is 1 on a page that lies, less on the leaf in flight. */
+        void draw(Batch batch, Overlay overlay, int spread, float shade);
+    }
+
+    /** Where the picture lies in the window, which {@link #turnPages} clips by; without one (tests) it draws unclipped. */
+    public void setViewport(Viewport viewport) { this.viewport = viewport; }
+
+    /**
+     * A leaf turns as in a book (the author, 2026-12-10, D217), drawn over the open book: its front carries the right half of the
+     * {@code earlier} spread and its back the left half of the {@code later} one, squeezed with the leaf; a page it has not reached
+     * keeps the old words, and new ones show only where it has passed. A turn back is the same with {@code flight} running from 1 to 0.
+     */
+    public void turnPages(Batch batch, IntroBook book, float flight, int earlier, int later, SpreadArt art) {
+        float width = IntroBook.leafWidth(flight);
+        boolean lifting = IntroBook.lifting(flight);
+        float leafLeft = lifting ? IntroBook.SPINE_X : IntroBook.SPINE_X - width, leafRight = leafLeft + width;
+        drawPart(batch, art, earlier, 0f, leafLeft, 1f, 1f);
+        drawPart(batch, art, later, leafRight, IntroBook.SCREEN_WIDTH, 1f, 1f);
+        book.drawLeafInFlight(batch, flight);
+        drawPart(batch, art, lifting ? earlier : later, leafLeft, leafRight, width / IntroBook.LEAF_WIDTH, IntroBook.shade(flight));
+    }
+
+    /** The part of {@code spread} between two columns of the screen, squeezed towards the spine by {@code across}. */
+    private void drawPart(Batch batch, SpreadArt art, int spread, float left, float right, float across, float shade) {
+        if (right - left < 1f) return;
+        batch.flush();
+        if (viewport != null) {
+            float scale = viewport.getScreenWidth() / (float) IntroBook.SCREEN_WIDTH;
+            int x = viewport.getScreenX() + Math.round(left * scale), end = viewport.getScreenX() + Math.round(right * scale);
+            Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
+            HdpiUtils.glScissor(x, viewport.getScreenY(), end - x, viewport.getScreenHeight());
+        }
+        pageProjection.set(batch.getProjectionMatrix());
+        if (across != 1f) {
+            BookPage.squeeze(leafProjection.set(pageProjection), across);
+            batch.setProjectionMatrix(leafProjection);
+        }
+        art.draw(batch, this, spread, shade);
+        flushText(batch, across);
+        batch.flush();
+        if (viewport != null) Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
+        if (across != 1f) batch.setProjectionMatrix(pageProjection);
     }
 
     private void clearText() {
@@ -502,18 +564,29 @@ public class Overlay {
     public void pageRows(Batch batch, Menu menu, int firstRows, float firstX, float firstTop, float columnX, float top, float rowH,
                          Vector2 mouseLogical, boolean mouseClicked, boolean confirmPressed, boolean backPressed,
                          Runnable onHover, Runnable onActivate) {
+        boolean pressed = pointRows(menu, firstRows, firstX, firstTop, columnX, top, rowH, mouseLogical, mouseClicked, onHover);
+        drawRows(batch, menu, firstRows, firstX, firstTop, columnX, top, rowH);
+        actOnRows(menu, pressed, confirmPressed, backPressed, onActivate);
+    }
+
+    /** {@link #pageRows} without the drawing: a page that a turning leaf is still bringing in takes input like one that lies still. */
+    public void pageRowsInput(Menu menu, int firstRows, float firstX, float firstTop, float columnX, float top, float rowH,
+                              Vector2 mouseLogical, boolean mouseClicked, boolean confirmPressed, boolean backPressed,
+                              Runnable onHover, Runnable onActivate) {
+        boolean pressed = pointRows(menu, firstRows, firstX, firstTop, columnX, top, rowH, mouseLogical, mouseClicked, onHover);
+        actOnRows(menu, pressed, confirmPressed, backPressed, onActivate);
+    }
+
+    /** The pointer over the rows: a move or a press chooses the row under it. Returns whether a row was pressed. */
+    private boolean pointRows(Menu menu, int firstRows, float firstX, float firstTop, float columnX, float top, float rowH,
+                              Vector2 mouseLogical, boolean mouseClicked, Runnable onHover) {
         menu.ensureVisibleSelection();
         boolean mouseMoved = pointerMoved(mouseLogical);
         boolean pressed = false;
         layoutRows(menu, firstRows, firstX, firstTop, columnX, top, rowH);
         for (int i = 0; i < menu.items.size(); i++) {
-            MenuItem item = menu.items.get(i);
-            if (!item.visible.getAsBoolean()) continue;
-            ValueLabel setting = item.label instanceof ValueLabel value ? value : null;
-            GlyphLayout words = rowName(item, setting);
-            int lines = rowLineCounts[i];
-            float height = rowBoxes[i], x = rowLefts[i], y = rowTops[i];
-            float leafLeft = BookPage.leafLeft(x), textX = x + BookPage.ROW_INDENT;
+            if (!menu.items.get(i).visible.getAsBoolean()) continue;
+            float leafLeft = BookPage.leafLeft(rowLefts[i]), y = rowTops[i];
             boolean hovered = mouseLogical != null
                 && mouseLogical.x >= leafLeft && mouseLogical.x < leafLeft + IntroBook.LEAF_WIDTH
                 && mouseLogical.y >= y && mouseLogical.y < y + rowSlots[i];
@@ -525,6 +598,21 @@ public class Overlay {
                 menu.selected = i;
                 pressed = true;
             }
+        }
+        return pressed;
+    }
+
+    /** The rows alone, as they stand: no input is read. */
+    public void drawRows(Batch batch, Menu menu, int firstRows, float firstX, float firstTop, float columnX, float top, float rowH) {
+        menu.ensureVisibleSelection();
+        layoutRows(menu, firstRows, firstX, firstTop, columnX, top, rowH);
+        for (int i = 0; i < menu.items.size(); i++) {
+            MenuItem item = menu.items.get(i);
+            if (!item.visible.getAsBoolean()) continue;
+            ValueLabel setting = item.label instanceof ValueLabel value ? value : null;
+            GlyphLayout words = rowName(item, setting);
+            int lines = rowLineCounts[i];
+            float height = rowBoxes[i], x = rowLefts[i], y = rowTops[i], textX = x + BookPage.ROW_INDENT;
             float textTop = BookPage.rowTextTop(y, height, lines);
             queueText(titleFont, words, textX, textTop);
             if (setting != null) {
@@ -538,6 +626,9 @@ public class Overlay {
                     setting != null ? BookPage.ROW_TEXT_W : (float) Math.ceil(words.width), BookPage.ROW_UNDERLINE);
             }
         }
+    }
+
+    private static void actOnRows(Menu menu, boolean pressed, boolean confirmPressed, boolean backPressed, Runnable onActivate) {
         if (pressed || confirmPressed) {
             onActivate.run();
             menu.confirmSelected();

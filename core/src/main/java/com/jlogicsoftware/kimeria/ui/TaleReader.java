@@ -13,8 +13,9 @@ import com.jlogicsoftware.kimeria.localization.Language;
  * {@link IntroPages#ofLeaves}, the story font), so a page looks as it did when it was told. A leaf the run holds (an opening spread told,
  * a page found) carries its text; every other leaf is a torn-out leaf ({@link IntroBook#drawTorn}) with no text at all. Every leaf,
  * held or torn, carries its page number (#920, D215). The text of a held leaf and the numbers are cut once, on open, from the mask alone.
- * <p>The text of a spread fades in over {@link IntroScreen#PAGE_TURN_SECONDS} when it appears (the whole spread at once with instant
- * text). Two small arrows under the book, the page-turn cue turned to point left and right, show where a spread is waiting. The
+ * <p>What is in the book has been told, so its spreads are whole at once and turn with their words on the leaf, forward and back
+ * ({@link Overlay#turnPages}; no leaf flies with instant text). Only a lore page not read yet is new: its words fade in over
+ * {@link IntroScreen#PAGE_TURN_SECONDS} once its spread lies open (the author, 2026-12-10, D217). Two small arrows under the book, the page-turn cue turned to point left and right, show where a spread is waiting. The
  * reader has no words of its own. Every text block is cut at open; a frame allocates nothing.
  * <p>Three lore pages carry a red-pencil drawing in the margin once they are found ({@link ChildMarks}, the little reader, #904).
  * <p>It is a plain model plus a draw: input and leaving are the game's ({@code KimeriaGame.updateTale}).
@@ -35,7 +36,13 @@ public final class TaleReader {
     private final ChildMarks marks;
     /** Per leaf of the book, its page number; null when nothing is drawn (tests). */
     private BitmapFontCache[] numbers;
+    private final PageTurn turn = new PageTurn(IntroScreen.FLIP_SECONDS);
+    private final Overlay.SpreadArt spreadArt = this::drawSpread;
     private int position;
+    /** The spread the turning leaf carries away. */
+    private int turnedFrom;
+    /** The lore pages (bit {@code n - 1} is page {@code n}) held and not read yet: their words still fade in. */
+    private int fresh;
     private float shownTime, cueTime;
 
     /**
@@ -82,6 +89,7 @@ public final class TaleReader {
         TaleReader reader = new TaleReader(mask, startSpread(mask, pagesRead, lastSpread), pages, blocks, instant, new IntroBook(assets),
             assets.region(IntroScreen.CUE_ART, 0, 0, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE), new ChildMarks(assets));
         reader.numbers = numbers;
+        reader.fresh(TaleSpreads.pagesOf(mask) & ~pagesRead);
         return reader;
     }
 
@@ -111,47 +119,67 @@ public final class TaleReader {
     }
 
     private void appear(int to) {
+        fresh &= ~TaleSpreads.pagesOnSpread(mask, position); // seen: from now on it turns like any told page
+        turnedFrom = position;
+        if (!instant) turn.start(to < position);
         position = to;
         shownTime = 0f;
     }
 
+    /** The lore pages that have not been read yet (bit {@code n - 1} is page {@code n}). */
+    void fresh(int pages) { fresh = pages; }
+
     public void update(float dt) {
         dt = Math.max(0f, dt);
-        shownTime += dt;
+        if (turn.running()) turn.update(dt);
+        else shownTime += dt;
         cueTime += dt;
     }
 
-    /** How much of the current spread's text shows now (0 to 1): the fade of a spread that has just appeared, whole at once with instant text. */
-    public float textAlpha() {
-        return instant ? 1f : Math.min(1f, shownTime / IntroScreen.PAGE_TURN_SECONDS);
+    /** How much of the words of leaf {@code side} of {@code spread} shows now (0 to 1): all, but for a page not read yet, which fades in once its spread lies open. */
+    public float textAlpha(int spread, int side) {
+        if (instant || !isFresh(spread, side)) return 1f;
+        return turn.running() ? 0f : Math.min(1f, shownTime / IntroScreen.PAGE_TURN_SECONDS);
     }
+
+    private boolean isFresh(int spread, int side) {
+        int page = TaleSpreads.pageOf(TaleSpreads.entryOfLeaf(TaleSpreads.leafOf(spread, side)));
+        return page > 0 && (fresh & 1 << (page - 1)) != 0;
+    }
+
+    /** How far the turning leaf is (0 on the right page, 1 on the left one); -1 while the book lies still. */
+    public float flight() { return turn.running() ? turn.flight() : -1f; }
 
     /** Draws the book, the torn leaves and the arrows (Y-down screen projection) and queues the held leaves' text and both numbers (Y-up pass). */
     public void render(Batch batch, Overlay overlay) {
-        if (book != null) {
-            book.draw(batch, 0f);
-            for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++)
-                if (!leafHeld(position, side)) book.drawTorn(batch, IntroBook.isRight(side));
-        }
-        if (marks != null) for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++) {
-            ChildMarks.Mark mark = margin(position, side);
-            if (mark != null) marks.draw(batch, mark, textAlpha()); // drawn with the words it stands under
-        }
-        if (blocks != null) {
-            float alpha = textAlpha();
-            for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++) {
-                BitmapFontCache[] leaf = blocks[TaleSpreads.leafOf(position, side)];
-                if (leaf != null) for (int i = 0; i < leaf.length; i++) overlay.queueBlock(leaf[i], alpha);
-            }
-        }
-        if (numbers != null) // printed on the page: whole at once, the words alone fade in
-            for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++) overlay.queueBlock(numbers[TaleSpreads.leafOf(position, side)], 1f);
+        if (book != null) book.draw(batch, 0f);
+        if (book != null && turn.running())
+            overlay.turnPages(batch, book, turn.flight(), Math.min(turnedFrom, position), Math.max(turnedFrom, position), spreadArt);
+        else drawSpread(batch, overlay, position, 1f);
         if (cue == null) return;
         float half = IntroScreen.CUE_SIZE / 2f;
         batch.setColor(1f, 1f, 1f, IntroScreen.cueAlpha(cueTime));
         if (hasPrevious()) batch.draw(cue, IntroBook.SPINE_X - ARROW_GAP - half, ARROW_TOP, half, half, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE, 1f, 1f, TURN_LEFT_DEGREES);
         if (hasNext()) batch.draw(cue, IntroBook.SPINE_X + ARROW_GAP - half, ARROW_TOP, half, half, IntroScreen.CUE_SIZE, IntroScreen.CUE_SIZE, 1f, 1f, TURN_RIGHT_DEGREES);
         batch.setColor(Color.WHITE);
+    }
+
+    /** Everything on {@code spread}: the torn leaves, the drawings, the words and both numbers; {@code shade} under 1 on the leaf in flight. */
+    private void drawSpread(Batch batch, Overlay overlay, int spread, float shade) {
+        for (int side = 0; side < TaleSpreads.LEAVES_PER_SPREAD; side++) {
+            float alpha = textAlpha(spread, side);
+            if (book != null && !leafHeld(spread, side)) {
+                batch.setColor(shade, shade, shade, 1f);
+                if (shade < 1f) book.drawTornBoard(batch, IntroBook.isRight(side));
+                else book.drawTorn(batch, IntroBook.isRight(side));
+                batch.setColor(Color.WHITE);
+            }
+            ChildMarks.Mark mark = margin(spread, side);
+            if (marks != null && mark != null && alpha > 0f) marks.draw(batch, mark, alpha); // drawn with the words it stands under
+            BitmapFontCache[] leaf = blocks == null ? null : blocks[TaleSpreads.leafOf(spread, side)];
+            if (leaf != null) for (int i = 0; i < leaf.length; i++) overlay.queueBlock(leaf[i], alpha);
+            if (numbers != null) overlay.queueBlock(numbers[TaleSpreads.leafOf(spread, side)], 1f); // printed on the page: whole at once
+        }
     }
 
     public boolean hasPrevious() { return position > 0; }

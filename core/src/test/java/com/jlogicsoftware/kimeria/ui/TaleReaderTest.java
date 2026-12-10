@@ -42,12 +42,13 @@ class TaleReaderTest {
 
     @AfterEach void restore() { Gdx.files = previousFiles; }
 
-    private static Overlay overlay() {
-        Assets assets = new Assets() {
+    private static Overlay overlay() { return new Overlay(fontAssets(), 640, 360, null); }
+
+    private static Assets fontAssets() {
+        return new Assets() {
             @Override public BitmapFont font(int size) { return new MetricsFont(size); }
             @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
         };
-        return new Overlay(assets, 640, 360, null);
     }
 
     private static Assets stubAssets() {
@@ -396,12 +397,16 @@ class TaleReaderTest {
         assertEquals(38f, IntroBook.NUMBER_RIGHT - bounds(book.pageNumber(5, 1))[0], "\"12 / 12\"");
     }
 
-    @Test void bothNumbersAreWholeAtOnceWhileTheWordsStillFadeIn() {
+    @Test void bothNumbersAreWholeAtOnceWhileNewWordsStillFadeIn() {
         Overlay overlay = overlay();
         TaleReader book = reader(TaleSpreads.ALL_MASK, false);
+        book.fresh(TaleSpreads.ALL_PAGES);
+        while (book.spread() < TaleSpreads.spreadOfPage(1)) book.next();
+        book.update(IntroScreen.FLIP_SECONDS); // the leaf has just landed on two pages not read yet
+        assertEquals(-1f, book.flight());
         overlay.beginFrame();
         book.render(new NoopBatch(), overlay);
-        assertEquals(0f, book.textAlpha());
+        assertEquals(0f, book.textAlpha(book.spread(), 0));
         assertOnlyTheNumbersAreQueued(overlay, book, "the spread has just appeared");
         assertEquals(1f, alpha(overlay.queuedBlock(0)), 0.01f);
     }
@@ -424,6 +429,26 @@ class TaleReaderTest {
         return shown.toString().trim();
     }
 
+    /** The numbers of a story's turning frame, part by part: the page on the left, the one on the right, the leaf in flight. */
+    private String turned(IntroScreen story) {
+        StringBuilder parts = new StringBuilder();
+        Overlay spy = new Overlay(fontAssets(), 640, 360, null) {
+            @Override public void flushText(com.badlogic.gdx.graphics.g2d.Batch batch, float across) {
+                if (parts.length() > 0) parts.append(" | ");
+                StringBuilder part = new StringBuilder();
+                for (int i = 0; i < queuedBlocks(); i++) {
+                    String text = written(queuedBlock(i));
+                    if (text.matches("\\d+/\\d+")) part.append(text).append(' ');
+                }
+                parts.append(part.toString().trim());
+                super.flushText(batch, across);
+            }
+        };
+        spy.beginFrame();
+        story.render(new NoopBatch(), spy);
+        return parts.toString();
+    }
+
     private static IntroScreen opening(Overlay overlay, boolean instant) {
         return IntroScreen.openBook(TaleSpreads.openingLeaves(Language.ENGLISH), TaleSpreads.firstLeafOfEntry(0), overlay, stubAssets(), 640, instant);
     }
@@ -435,7 +460,7 @@ class TaleReaderTest {
         assertTrue(story.turn());
     }
 
-    @Test void theOpeningShowsTheSameNumbersAndNoneOverTheLeafInFlight() {
+    @Test void theOpeningShowsTheSameNumbersAndTheyTurnWithTheirLeaves() {
         Overlay overlay = overlay();
         IntroScreen story = opening(overlay, false);
         assertEquals("1/12@1.0 2/12@1.0", shown(story, overlay), "printed on the page: there while the book fades in from black");
@@ -444,14 +469,12 @@ class TaleReaderTest {
         readOn(story); // to the right leaf
         assertEquals("1/12@1.0 2/12@1.0", shown(story, overlay));
         readOn(story); // the spread turns
-        story.update(IntroScreen.PAGE_TURN_SECONDS / 2f);
-        assertEquals("1/12@0.5 2/12@0.5", shown(story, overlay), "they fade out with the words");
-        story.update(IntroScreen.PAGE_TURN_SECONDS / 2f + IntroScreen.FLIP_SECONDS / 4f);
-        assertTrue(story.flight() > 0f);
-        assertEquals("", shown(story, overlay), "no number over the flying leaf");
-        story.update(IntroScreen.FLIP_SECONDS / 2f);
-        assertTrue(story.flight() > 0.5f, "nor as it comes down on the left");
-        assertEquals("", shown(story, overlay));
+        for (float part : new float[]{0.25f, 0.5f}) {
+            story.update(IntroScreen.FLIP_SECONDS * part);
+            assertTrue(story.flight() > 0f);
+            assertEquals("", shown(story, overlay), "nothing is left for the still page: every part of the turn draws its own numbers");
+            assertEquals(part < 0.5f ? "1/12 2/12 | 3/12 4/12 | 1/12 2/12" : "1/12 2/12 | 3/12 4/12 | 3/12 4/12", turned(story), "the page, the page, the leaf");
+        }
         story.update(IntroScreen.FLIP_SECONDS);
         assertEquals(-1f, story.flight());
         assertEquals("3/12@1.0 4/12@1.0", shown(story, overlay), "the next pair as the leaf lands");
@@ -517,31 +540,55 @@ class TaleReaderTest {
         assertDoesNotThrow(() -> reader(TaleSpreads.ALL_MASK, true).render(new NoopBatch(), overlay()), "a full book draws");
     }
 
-    @Test void theTextFadesInOverAPageTurnWhenASpreadAppearsAndIsWholeAtOnceWithInstantText() {
-        TaleReader reader = reader(TaleSpreads.OPENING_MASK, false);
-        assertEquals(0f, reader.textAlpha());
-        reader.update(IntroScreen.PAGE_TURN_SECONDS / 2f);
-        assertEquals(0.5f, reader.textAlpha(), 0.001f);
-        reader.update(IntroScreen.PAGE_TURN_SECONDS);
-        assertEquals(1f, reader.textAlpha());
+    @Test void whatHasBeenToldTurnsWithItsWordsAndNeverFades() {
+        TaleReader reader = reader(TaleSpreads.ALL_MASK, false);
+        assertEquals(1f, reader.textAlpha(0, 0), "whole the moment the book opens (the author, 2026-12-10)");
+        assertEquals(-1f, reader.flight());
         assertTrue(reader.next());
-        assertEquals(0f, reader.textAlpha(), "a spread that appears fades in again");
-        reader.update(IntroScreen.PAGE_TURN_SECONDS);
-        assertEquals(1f, reader.textAlpha());
-        while (reader.next()) reader.update(IntroScreen.PAGE_TURN_SECONDS);
-        assertFalse(reader.next());
-        assertEquals(1f, reader.textAlpha(), "a refused turn changes nothing");
+        assertEquals(0f, reader.flight(), "the leaf lifts off the right page");
+        reader.update(IntroScreen.FLIP_SECONDS / 4f);
+        assertEquals(0.25f, reader.flight(), 0.001f);
+        for (int spread = 0; spread < 2; spread++) for (int side = 0; side < 2; side++) assertEquals(1f, reader.textAlpha(spread, side));
+        assertTrue(reader.previous());
+        assertEquals(0.25f, reader.flight(), 0.001f, "a turn back takes the leaf from where it is");
+        reader.update(IntroScreen.FLIP_SECONDS / 2f);
+        assertEquals(-1f, reader.flight());
+        assertFalse(reader.previous());
+        assertEquals(-1f, reader.flight(), "a refused turn changes nothing");
 
-        TaleReader instant = reader(TaleSpreads.OPENING_MASK, true);
-        assertEquals(1f, instant.textAlpha(), "whole before any time has passed");
+        TaleReader instant = reader(TaleSpreads.ALL_MASK, true);
         assertTrue(instant.next());
-        assertEquals(1f, instant.textAlpha());
+        assertEquals(-1f, instant.flight(), "no leaf flies with instant text");
+    }
+
+    @Test void aPageNotReadYetFadesInOnceItsSpreadLiesOpenAndOnlyTheFirstTime() {
+        TaleReader reader = reader(TaleSpreads.ALL_MASK, false);
+        reader.fresh(1); // page 1; page 2 beside it has been read
+        int spread = TaleSpreads.spreadOfPage(1);
+        while (reader.spread() < spread) reader.next();
+        assertEquals(0f, reader.textAlpha(spread, 0), "not on the leaf that brings it");
+        assertEquals(1f, reader.textAlpha(spread, 1), "a page read before comes with the leaf");
+        reader.update(IntroScreen.FLIP_SECONDS);
+        assertEquals(0f, reader.textAlpha(spread, 0));
+        reader.update(IntroScreen.PAGE_TURN_SECONDS / 2f);
+        assertEquals(0.5f, reader.textAlpha(spread, 0), 0.001f);
+        reader.update(IntroScreen.PAGE_TURN_SECONDS);
+        assertEquals(1f, reader.textAlpha(spread, 0));
+        reader.next();
+        assertEquals(1f, reader.textAlpha(spread, 0), "it leaves with its leaf");
+        reader.previous();
+        assertEquals(1f, reader.textAlpha(spread, 0), "and is told now");
+
+        TaleReader instant = reader(TaleSpreads.ALL_MASK, true);
+        instant.fresh(1);
+        assertEquals(1f, instant.textAlpha(spread, 0));
     }
 
     @Test void aNegativeStepAgesNothing() {
-        TaleReader reader = reader(TaleSpreads.OPENING_MASK, false);
+        TaleReader reader = reader(TaleSpreads.ALL_MASK, false);
+        reader.next();
         reader.update(-5f);
-        assertEquals(0f, reader.textAlpha());
+        assertEquals(0f, reader.flight());
     }
 
     // ---- the arrows ----

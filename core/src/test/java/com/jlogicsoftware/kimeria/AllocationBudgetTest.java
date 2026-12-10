@@ -3849,6 +3849,29 @@ class AllocationBudgetTest {
             if (shown != null && !screen[0].equals("WEB_START") && !screen[0].equals("ABOUT")) assertTrue(hovers[0] > 0, name + ": the cursor never reached a button");
             assertEquals(cursor.y, viewport.unproject(unprojected.set(cursor.getX(), cursor.getY())).y, 0.5f, name + ": cursor mapping");
         }
+        // D217: a leaf turning between Options and Controls, the words of both pages on it and under it.
+        Gdx.graphics = new MockGraphics() {
+            @Override public int getWidth() { return 640; }
+            @Override public int getHeight() { return 360; }
+            @Override public int getBackBufferWidth() { return 640; }
+            @Override public int getBackBufferHeight() { return 360; }
+        };
+        Gdx.gl = Gdx.gl20 = new StubGL20();
+        overlay.setViewport(viewport);
+        BookPage book = new BookPage(assets);
+        set(game, "bookPage", book);
+        Method open = KimeriaGame.class.getDeclaredMethod("turnTo", state.getType(), boolean.class);
+        open.setAccessible(true);
+        for (String page : new String[]{"OPTIONS", "CONTROLS"})
+            for (Object value : state.getType().getEnumConstants()) if (value.toString().equals(page)) open.invoke(game, value, false);
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            if (!book.turning()) book.startTurn();
+            overlay.beginFrame();
+            game.renderOverlay(batch, true);
+            overlay.flushText(batch);
+            book.update(STEP);
+        });
+        assertWithinBudget("menu frame with a turning leaf", MENU_FRAME_CEILING, bytes);
     }
 
     /** A mouse resting at the middle of the screen at height {@link #y}; every other input is idle. Allocates nothing. */

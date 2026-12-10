@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.ui;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Matrix4;
 import com.jlogicsoftware.kimeria.Assets;
 
 /**
@@ -58,10 +59,7 @@ public final class BookPage {
     public static final float TURN_SECONDS = 0.4f;
 
     private final IntroBook book;
-    /** Seconds of the running turn left; 0 while the book lies still. */
-    private float turning;
-    /** The running turn goes back, the leaf passing from the left to the right: a page was returned to. */
-    private boolean backward;
+    private final PageTurn turn = new PageTurn(TURN_SECONDS);
 
     public BookPage(Assets assets) {
         book = new IntroBook(assets);
@@ -102,40 +100,47 @@ public final class BookPage {
         book.draw(batch, 0f);
     }
 
-    /** A page opened another: a leaf starts over the new pages. Input is not held back. */
+    /** A page opened another: a leaf carries the old page away and brings the new one (D217). Input is not held back. */
     public void startTurn() {
-        turn(false);
+        turn.start(false);
     }
 
     /** A page was returned to (Back, Cancel, Esc): the same leaf, flown the other way. */
     public void startTurnBack() {
-        turn(true);
-    }
-
-    /** A turn against the running one takes the leaf from where it is in the air, so it never jumps. */
-    private void turn(boolean back) {
-        turning = turning > 0f && back != backward ? TURN_SECONDS - turning : TURN_SECONDS;
-        backward = back;
+        turn.start(true);
     }
 
     public void stopTurn() {
-        turning = 0f;
+        turn.stop();
     }
 
     public void update(float dt) {
-        if (turning > 0f) turning = Math.max(0f, turning - dt);
+        turn.update(dt);
     }
 
+    /** The book's art, for {@link Overlay#turnPages}. */
+    public IntroBook book() { return book; }
+
     public boolean turning() {
-        return turning > 0f;
+        return turn.running();
     }
 
     public boolean turningBack() {
-        return turning > 0f && backward;
+        return turn.back();
     }
 
-    /** The turning leaf, drawn after the page's text so that it passes over it; nothing while the book lies still. */
+    /** Where the turning leaf is: 0 flat on the right page, 1 flat on the left one. A turn back runs from 1 to 0. */
+    public float flight() {
+        return turn.flight();
+    }
+
+    /** The turning leaf, blank, drawn over the text of the pages under it; nothing while the book lies still. */
     public void drawTurn(Batch batch) {
-        if (turning > 0f) book.drawLeafInFlight(batch, backward ? turning / TURN_SECONDS : 1f - turning / TURN_SECONDS);
+        if (turn.running()) book.drawLeafInFlight(batch, flight());
+    }
+
+    /** Squeezes {@code projection} across towards the spine by {@code across}: what is drawn lies on the leaf in flight. */
+    public static void squeeze(Matrix4 projection, float across) {
+        projection.translate(IntroBook.SPINE_X, 0f, 0f).scale(across, 1f, 1f).translate(-IntroBook.SPINE_X, 0f, 0f);
     }
 }
