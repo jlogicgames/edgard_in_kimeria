@@ -1,6 +1,6 @@
 # Sixth external playtest: feedback, analysis and decisions
 
-**Status: open** (2026-12-09). The remarks are dated 2026-12-07 and reached the author on 2026-12-09; the author decided all of them the same day. This document records the feedback, its analysis against the current build, the author's decisions and the GitHub issue that tracks each change. Decisions are summarized in [D213](DECISIONS.md#d213-sixth-external-playtest-findings-and-direction-899-to-906-2026-12-09); the umbrella is [#906](https://github.com/jlogicgames/edgard_in_kimeria/issues/906).
+**Status: historical** (2026-12-10). Every change this round started has landed and its issues are closed, so the rows below record what was found and decided, not the current build. The one part of F9 that waits for later content, a boss's second phase, is tracked on its own ([#912](https://github.com/jlogicgames/edgard_in_kimeria/issues/912)). The remarks are dated 2026-12-07 and reached the author on 2026-12-09; the author decided all of them the same day. This document records the feedback, its analysis against the current build, the author's decisions and the GitHub issue that tracks each change. Decisions are summarized in [D213](DECISIONS.md#d213-sixth-external-playtest-findings-and-direction-899-to-906-2026-12-09); the umbrella is [#906](https://github.com/jlogicgames/edgard_in_kimeria/issues/906).
 
 ## Session
 
@@ -56,7 +56,7 @@ The feedback arrived in Ukrainian; it is translated here (AGENTS.md: docs are En
 
 | # | Feedback | Analysis | Decision | Issue |
 | --- | --- | --- | --- | --- |
-| A1 | Video settings with the modes "CGA colors" and "CRT monitor". | No video filter exists; the contrast tiers (D76, D120), trap visibility (D71) and text sizes (D185) are measured on the default picture. | Decided (author, 2026-12-09): full-screen shader filters, off by default. On CGA the project's contrast and readability checks do not apply (the look is strange by design); they keep measuring the default picture. Only part of the filters apply to text, chosen on frames. **Done** 2026-12-09 ([PR 922](https://github.com/jlogicgames/edgard_in_kimeria/pull/922) and [PR 924](https://github.com/jlogicgames/edgard_in_kimeria/pull/924), D214): Options > Video holds the CGA colors, CRT monitor and Text filter, all off by default; the running-game check on desktop and on a phone is open. | [#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905) |
+| A1 | Video settings with the modes "CGA colors" and "CRT monitor". | No video filter exists; the contrast tiers (D76, D120), trap visibility (D71) and text sizes (D185) are measured on the default picture. | Decided (author, 2026-12-09): full-screen shader filters, off by default. On CGA the project's contrast and readability checks do not apply (the look is strange by design); they keep measuring the default picture. Only part of the filters apply to text, chosen on frames. **Done** 2026-12-09 ([PR 922](https://github.com/jlogicgames/edgard_in_kimeria/pull/922) and [PR 924](https://github.com/jlogicgames/edgard_in_kimeria/pull/924), D214): Options > Video holds the CGA colors, CRT monitor and Text filter, all off by default; the author confirmed on 2026-12-10 that both modes were played on desktop and on the web build on a phone, and approved the uk, be, pl and de strings; no frame-rate numbers were recorded. #905 is closed. | [#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905) |
 
 ## Patterns
 
@@ -66,4 +66,4 @@ The feedback arrived in Ukrainian; it is translated here (AGENTS.md: docs are En
 
 ## Maintenance
 
-When an issue above lands, update its row (decision and status) in the same change, and the matching update line in [D213](DECISIONS.md#d213-sixth-external-playtest-findings-and-direction-899-to-906-2026-12-09). When all rows are done, mark the document historical.
+When an issue above lands, update its row (decision and status) in the same change, and the matching update line in [D213](DECISIONS.md#d213-sixth-external-playtest-findings-and-direction-899-to-906-2026-12-09). All rows are done and the document is historical.
