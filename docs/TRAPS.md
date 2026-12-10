@@ -570,6 +570,90 @@ creeping bramble ([#364](https://github.com/jlogicgames/edgard_in_kimeria/issues
 **Rejected (author, 2026-11-16):** a **snap burr**, a huge open seed husk that snaps shut, because D42 rejected a
 carnivorous plant and this is too close to one.
 
+## Designed traps of the longer Forest (D221)
+
+The ideas were accepted by the author on 2026-12-10 and **these cards approved on 2026-12-11**. Nothing here is in the game, so no row stands in the catalogue.
+Every number is a starting value, tuned when the trap is built. The hero: body 14×28, run 129 px/s, a jump lifts the feet 77 px and lasts 0.9 s, one hit kills.
+A room is 368 px high, its floor usually at y 304, so 64 px of ground lie under it.
+
+### The stone that strikes ahead
+
+A change to the [falling stone](#falling-stone-fallingstone), not a new trap (D220). Today's stone lands behind a runner, so it only catches someone who stops.
+This one falls where the runner will be. Four stones in the two dens already do it and **look like the others**; they take the new look too.
+
+| Field | Value |
+| --- | --- |
+| What the player sees first | a long, pointed stone hanging tilted toward the side the hero comes from, in roots instead of a lip, and a bed of pale shards on the floor where it lands. Both are always drawn, from about 300 px away. The plain stone keeps its round crown and its lip and has no shards |
+| What kills | as the falling stone: the stone while it falls and at the landing |
+| Trigger | its zone starts about 136 px before the column (0.4 s of warning and 0.73 s of fall are 1.13 s, or 146 px of running) |
+| Every answer | **stop for about 0.3 s**, or wait short of the shards, or step back. Sword, stomp, fireball and thrown stone do nothing. Jumping does not help: the hero flies on at the same speed |
+| Why a blind runner fails | at an even run he is under the column when it lands |
+| With the longer-warnings assist | it lands 1.53 s after the trigger, behind a runner (D220) |
+| A good opposite | anything that punishes the stop: a low swarm drifting up from behind, a log that crumbles under the feet, a committed beetle |
+| Is it a reskin? | no: the answer is the reverse of the plain stone's ("keep walking"), which is why the look must differ. Under D72 it is a **develop** of `falling-stone` |
+| Load check | a property says the stone strikes ahead; a zone starting 96 px or more before the column without it, or it without such a zone, fails the load, so the look cannot lie |
+
+### Rolling trunk (`RollingTrunk`)
+
+| Field | Value |
+| --- | --- |
+| Family | position |
+| Visibility (D71) | VISIBLE |
+| What the player sees first | a thick cut trunk seen end on (its rings, 48 px across) resting on top of a bump, held by one stake; nothing in the scenery is a lone round log on a rise. The floor below it has a hollow with worn edges |
+| Trigger | the hero passes a line **96 px past the hollow**; the trunk stands 224 px further on |
+| Telegraph, warning (D7) | the trunk rocks against its stake and the stake creaks, `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s; then the stake snaps |
+| What kills | the rolling trunk: a circle of 44 px, 160 px/s along the floor toward the hero, hopping down steps of 16 px. It breaks against the first wall or pit. It passes through monsters, as the snail's gob does. One roll per attempt |
+| Every answer | **hide in the hollow** (32 px wide, 48 px deep: the trunk rolls over it); or jump it, but late and exactly (the feet are above 48 px for 0.52 s, and passing takes 0.21 s). Waiting does not help and running back only delays it. Sword, stomp, fireball and thrown stone do nothing, so nothing here needs ammunition (D26) |
+| Why a blind runner fails | he crosses the hollow with the trunk still up, then meets it on open floor 0.6 s after it starts. The hollow lies **before** the trigger on purpose: a runner who falls into a hollow by accident would otherwise be saved by it |
+| A good opposite | a thorn root or a lance root in the hollow (the hiding place has its own clock); a low bat or swarm over the floor, which closes the jump |
+| Is it a reskin? | no. The deadfall's log swings once across one spot and is answered by stopping; the snail's gob is a 4 px line and is hopped; the bat and the swarm fly a fixed line and never come for the hero. The trunk takes the whole floor, comes at him and is answered by **going back to a place** |
+| Fits the rules? | one hit: yes. Room height: yes, a 48 px hollow ends 16 px above the room's bottom. Passages (D167): yes, the hollow is 48 px deep. **The engine has no slopes**, so a bump is made of 16 px steps and the trunk hops down them |
+| Reset | the room rebuild puts it back on its bump |
+| First met | `forest-tumble` (`forest-3`): the pocket is the hollow itself; stepping out sends the trunk, and from the hollow it rolls past overhead |
+| Load checks | solid floor along the roll except hollows of at most 32 px; a hollow before the trigger line; the roll never reaches the entrance, the exit or a checkpoint |
+| Sound (D93) | the stake's creak (warning), a rumble while it rolls, a crack when it breaks, hit or miss |
+
+### Snare (`Snare`)
+
+| Field | Value |
+| --- | --- |
+| Family | touch |
+| Visibility (D71) | VISIBLE |
+| What the player sees first | a young tree bent over in a bow, a taut pale cord from its tip and a loop lying on the floor, 24 px wide. No scenery is bent or tied |
+| Trigger | the hero's feet in the loop (24×6 px on the floor) |
+| Telegraph, warning | none after the touch: **the bent tree is the warning**, and the catch itself harms nobody |
+| What kills | **nothing of its own.** The tree springs up and the hero hangs with his feet 64 px above the floor, inside whatever flies or falls there. He can be killed while he hangs |
+| Every answer | jump the loop (6 px high); spring it from afar with a thrown stone; once caught, **cut the cord with the sword** (0.2 s until the blade, then 0.4 s of fall). A player who does nothing is let down when the cord frays after 3 s, so nobody is ever stuck (D26, D84). Stomp and fireball do nothing |
+| Why a blind runner fails | he is stopped for at least 0.6 s, for 3 s if he never swings, at the one height where the room's other threat passes. On empty floor the snare costs time and nothing more |
+| A good opposite | a hive or a swarm's upright line (hanging there kills: cut at once); **the owl** (the cut is a movement: hang still until its eyes close); a flying beetle (the cut drops him out of its dive) |
+| Is it a reskin? | no. The leg-hold kills at once and is passed by letting it snap; the snare never kills and the question comes **after** it caught him: cut now or hang still? |
+| Fits the rules? | one hit: yes, it does not hit. Room height: yes, a hanging hero spans y 212 to 240. Passages: it asks 96 px of free height over the loop |
+| Reset | the room rebuild sets it again; sprung, it stays up until then |
+| First met | `forest-noose` (`forest-4`): a loop on safe floor, with nothing lethal within 96 px of the hanging hero; a miss costs 3 s. No hint text |
+| Art | the hero needs one hanging pose, so this is not only a trap sheet |
+| Sound (D93) | a whip of the tree springing up, a twang at the cut or the fray |
+
+### Bramble chase (`BrambleChase`)
+
+| Field | Value |
+| --- | --- |
+| Family | position |
+| Visibility (D71) | VISIBLE |
+| What the player sees first | the left end of the room is a wall of thorns from floor to ceiling; it heaves and throws short canes out and back, up to 48 px, all the time, and never past a line of torn earth |
+| Trigger | the hero crosses a start line about 96 px on. Until then he may stand and watch as long as he likes |
+| Telegraph, warning (D7) | the wall draws in and its tips turn pale, `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s, with a long rustle; then it comes |
+| What kills | its front edge, floor to ceiling, at a steady 104 px/s (the hero runs 129) to the far end. Nothing stops it and nothing can be jumped over |
+| Every answer | keep ahead. In a room of 1600 px a hero who starts 96 px ahead has about **4 s of stops** to spend, less what the jumps and climbs take. Sword, stomp, fireball and thrown stone do nothing to it; monsters and traps on the way are answered as always |
+| Why a blind runner fails | the wall itself never catches a runner. **The stops inside do:** a stone that strikes ahead, a hedgehog in a tunnel, a trunk. He must stop, and may not stop long |
+| A good opposite | the stone that strikes ahead, the rolling trunk with a hollow, a hedgehog in a tunnel |
+| What must not stand in it | anything on a clock (hives, lance roots, swarms, lifts, the owl): the hero chooses when the chase starts, so on some starts the clock would leave no way through (D26). Traps here answer the hero's place only |
+| Is it a reskin? | no. The bramble is one arm on a clock, answered by **waiting**; here waiting is what kills |
+| Fits the rules? | one hit: yes. Room height: yes, it fills all 368 px. First meeting (D105): yes, through the start line |
+| Reset | **every** entry, retry and collection return starts it again behind its line (D221) |
+| With the longer-warnings assist | only the 0.4 s doubles: speed is never scaled (D7). It is the one threat the assist hardly eases; the recommendation is to leave it so and watch it in playtests |
+| First met | `forest-flight`, the last room of `forest-4` before the healer and the boss: its only room |
+| Sound (D93) | a rustle that grows as the wall nears, a lash when it catches him |
+
 ## Maintenance
 
 When a cue issue lands, change the catalogue row's cue from `pending #NNN` to the cue, update the card, and keep the
