@@ -62,6 +62,8 @@ Work from the repository root. The substance is in the docs; this skill is the o
   `Mastered route` and as `Beat time` (`seconds (TestClass)`); fill `Beats` and `First meeting` from the built room and
   add the room to `FirstMeetingPocketTest` for each first meeting. Do not claim a
   first-learning time without an observed player (#135).
+- A room stops a blind runner ([D228](../../../docs/ROOMS.md#a-room-stops-a-blind-runner-d228)): run `./gradlew :core:test --tests '*BlindRunnerTest'`
+  and read `core/build/reports/blind-runner.txt`; add a threat where the runs get through, never raise a number.
 - Run `./gradlew :core:test --tests '*RoomCardsTest'`, then the full `:core:test`. Fix the card or the room; never
   loosen the gate (AGENTS.md: gate exemptions must be argued).
 - For an audit, fill the card's `Status` with the verdict (keep, change, merge, cut) and the reason; a change becomes a

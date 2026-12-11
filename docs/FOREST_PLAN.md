@@ -17,7 +17,7 @@ strikes ahead is written *leading stone*.
 | Level | Rooms | Of them new | Knots a room | Clean run, whole level | New here |
 | --- | ---: | ---: | ---: | ---: | --- |
 | `forest-0` | 6 | 0 | none | about 43 s | unchanged |
-| `forest-1` | 12 | 0 | 0 to 1 | about 83 s | order unchanged; two or three rooms get a knot |
+| `forest-1` | 12 | 0 | 0 to 1 | about 83 s | order unchanged; four rooms changed against blind running |
 | `forest-2` | 14 | 7 | 1 | about 2 min | leading stone; the first soft cave |
 | `forest-3` | 16 | 12 | 2 | about 3 min 15 s | magpie, hedgehog, trunk, wolf; a soft cave and both hard dens |
 | `forest-4` | 18 and the boss | 18 | 3 | about 5 min | owl, snare, bramble chase; two soft caves; healer and boss |
@@ -25,19 +25,18 @@ strikes ahead is written *leading stone*.
 A clean run of all of it is about 12 minutes, three times today's. 37 new rooms and four new caves. The Forest grows from 29 rooms and the boss to 66 and the boss.
 It is the shortest stage: the Swamp, the Steppe and the Fortress have five, six and seven levels (D219).
 
-## forest-1: which rooms change
+## forest-1: which rooms changed
 
-Order and number stay. Three rooms let a blind run through too often (the limit is 20 of 100; the figures are the probe's of D219) and take a knot of known traps, kept 96 px clear of
-the first meetings they hold.
+Order and number stay. Four rooms let a blind run through too often (the limit is 20 of 100) and were changed in
+[#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), D229; passes are `BlindRunnerTest`'s, before and after. Their cards and times:
+[ROOM_CARDS.md](ROOM_CARDS.md).
 
-| Room | Blind passes today | Proposed change |
+| Room | Blind passes | What was built |
 | --- | ---: | --- |
-| `forest-1-mob` | 68 | the first enemy stays alone; past it a pit before the stump, so the jump over both must be measured |
-| `forest-1-escalators` | 55 | a thorn root at the second escalator's landing |
-| `forest-1-deadfall` | 24 | a low step after the vine, so a jump over it comes down short of the stone |
-
-The blind-run test of step 2 also counts `forest-1-spider` over the limit (26 of 100), and more of today's `forest-2` rooms over theirs; where the two differ,
-the test's figures hold, and a room over its limit gets a change when it is rebuilt.
+| `forest-1-mob` | 57 to 18 | a pit before the stump, which moved right; the room lost one fire flower |
+| `forest-1-escalators` | 57 to 19 | a pit |
+| `forest-1-deadfall` | 33 to 10 | a pit |
+| `forest-1-spider` | 26 to 16 | a rock behind the loose stone |
 
 ## forest-2: 14 rooms, one knot each
 
@@ -140,7 +139,7 @@ Each line: the clash, then what was decided on 2026-12-11, or a recommendation t
 1. **The way back from the healer (D6).** A collection return goes to the first room of the level: in `forest-4` that is 18 rooms, about 5 minutes, the chase
    included. **Decided:** the return leads to the room where the nearest missing thing lies.
 2. **Continue (D6, D8).** Coins and ingredients are forgotten when the game is closed. Over five levels that would cost the elixir to anyone who plays on two
-   evenings. *Recommendation:* the new save keeps them, with the pages. It belongs to the saving step, with the author's decision on saving in each room.
+   evenings. **Built:** the game saves on entering each room and keeps them, with the pages ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)).
 3. **Surplus coins (GAME_DESIGN, economy; D18).** "Full collection should not create enough surplus" was the direction. The author's ten for six replaces it
    for the Forest. *Recommendation:* the four left over buy nothing for now ([#137](https://github.com/jlogicgames/edgard_in_kimeria/issues/137)).
 4. **Pages in caves (D199).** A page lies on a safe ledge with nothing lethal within 96 px; a cave is the opposite. *Recommendation:* the rule stays for the

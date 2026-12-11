@@ -581,8 +581,8 @@ offering, revise income, prices or stock.
 
 Define required/optional-route income, elixir price, ammunition price/purchase
 limit and carrying cap per stage. Freely buying ammunition would undo “three per
-stage”; explicitly balance total stock including purchases. The current MVP's
-“every Forest coin” idea does not automatically become the full-game shop rule.
+stage”; explicitly balance total stock including purchases. The Forest's
+fixed price (D227) does not automatically become the full-game shop rule.
 
 Mobility changes the solution space: higher jumps can bypass supports and levers.
 Rapid strikes change safe windows and fight duration. **Proposal:** test consumable
