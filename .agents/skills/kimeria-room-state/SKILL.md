@@ -1,6 +1,6 @@
 ---
 name: kimeria-room-state
-description: Implements and reviews Edgard in Kimeria room transitions, death rollback, collection returns, inventory retention, and level restart. Use when changing room lifecycle or the boundary between provisional pickups, secured progress, run state, and level-only saves.
+description: Implements and reviews Edgard in Kimeria room transitions, death rollback, collection returns, inventory retention, and level restart. Use when changing room lifecycle or the boundary between provisional pickups, secured progress, run state, and room saves.
 ---
 
 # Kimeria room state
@@ -63,10 +63,9 @@ Preserve these distinctions unless the request changes them:
 - Spent inventory is distinct from collection identity: payment must not respawn
   ingredients or permit farming. Recipe payment and completion happen once.
 - The boss elixir survives boss retries, ends on defeat, and clears at the other
-  boundaries documented in HEALER.md. It is not part of room rollback or a save.
-- Only level completion changes saved progress. Room exit, death and healer
-  return do not add mid-level save fields. The one exception is narrative: the
-  first death of a run saves that the healer's line was told (D81).
+  boundaries documented in HEALER.md. It is not part of room rollback; the save of the boss's room keeps it (D226).
+- Entering a main-route room saves what a death in it goes back to (`RoomSave`, D226); new secured state must be added there or
+  a quit loses it. Death writes nothing but narrative flags (D81).
 
 For fades, verify pause/resume and interruption by restart/exit; hero and camera
 relocate under black and no old queued effect leaks into the new attempt.

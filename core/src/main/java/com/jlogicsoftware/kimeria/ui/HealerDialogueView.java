@@ -146,8 +146,8 @@ public final class HealerDialogueView {
     private int namesLit = -1;
     // The checklist's inputs, read once per dialogue: the world is paused while it is open, so no pickup or coin changes
     // (the inventory and coin queries stream and would allocate every frame).
-    private boolean hasBat, hasMushroom, allCoins;
-    private int coinsSecured, coinsTotal;
+    private boolean hasBat, hasMushroom, priceMet;
+    private int coinsHeld, coinPrice;
     /**
      * Starting room of the glyph map: above the longest page in the catalogs ({@code HealerDialogueTest} pins it), so it never
      * grows in practice; a longer page grows it when the page changes.
@@ -260,7 +260,7 @@ public final class HealerDialogueView {
     }
 
     /** Whether row {@code i} (bat, mushroom, coins) is held, for the icon's ink. */
-    private boolean held(int row) { return row == ROW_BAT ? hasBat : row == ROW_MUSHROOM ? hasMushroom : allCoins; }
+    private boolean held(int row) { return row == ROW_BAT ? hasBat : row == ROW_MUSHROOM ? hasMushroom : priceMet; }
 
     /** Flights, the arrival glint, the elixir's light and the fairy (D132): drawn after the screen, before the text pass. */
     private void renderFlights(Batch batch, HealerDialogue dialogue) {
@@ -458,28 +458,28 @@ public final class HealerDialogueView {
     }
 
     private void buildChecklist(Overlay overlay, HealerDialogue dialogue, Language lang, Level level, ArtifactInventory inventory) {
-        hasBat = inventory.hasIngredient(level.name, ItemType.BAT);
-        hasMushroom = inventory.hasIngredient(level.name, ItemType.MUSHROOM);
-        coinsTotal = level.forestCoinTotal();
-        coinsSecured = level.forestCoinsSecured();
-        allCoins = coinsTotal > 0 && coinsSecured == coinsTotal;
+        hasBat = inventory.hasIngredient(ItemType.BAT);
+        hasMushroom = inventory.hasIngredient(ItemType.MUSHROOM);
+        coinPrice = level.coinPrice();
+        coinsHeld = level.coinsHeld();
+        priceMet = level.priceMet();
         if (dialogue.paid()) {
             layout.setText(font, Msg.PAID.t(lang), BookPage.INK, BookPage.WIDTH, Align.center, true);
             paidBlock.setText(layout, BookPage.LEFT, overlay.textY(PAID_TOP));
             return;
         }
         for (int i = 0; i < ROWS; i++) {
-            layout.setText(font, countText(i, hasBat, hasMushroom, coinsSecured, coinsTotal), BookPage.INK, COUNT_W, Align.center, false);
+            layout.setText(font, countText(i, hasBat, hasMushroom, coinsHeld, coinPrice), BookPage.INK, COUNT_W, Align.center, false);
             countBlocks[i].setText(layout, itemX(i) + (ROW_ICON - COUNT_W) / 2f, overlay.textY(COUNT_TOP));
         }
     }
 
     /** How many of row {@code row}'s ingredient Edgard holds, of how many the healer asks. */
-    public static String countText(int row, boolean bat, boolean mushroom, int secured, int total) {
+    public static String countText(int row, boolean bat, boolean mushroom, int held, int price) {
         return switch (row) {
             case ROW_BAT -> bat ? "1/1" : "0/1";
             case ROW_MUSHROOM -> mushroom ? "1/1" : "0/1";
-            default -> secured + "/" + total;
+            default -> held + "/" + price;
         };
     }
 

@@ -222,7 +222,7 @@ class ForkDenEscapeTest {
             if (!(o.died() && o.tookMushroom())) continue;
             found = true;
             assertTrue(harness.game().artifacts().items().stream().anyMatch(p -> p.type() == ItemType.MUSHROOM), "the Mushroom was taken, provisionally");
-            assertFalse(harness.game().artifacts().hasIngredient("forest-2", ItemType.MUSHROOM), "and is not secured: it counts only after the portal back");
+            assertFalse(harness.game().artifacts().hasIngredient(ItemType.MUSHROOM), "and is not secured: it counts only after the portal back");
             level.resetCurrentRoom(fresh());
             assertTrue(level.inSideRoom(), "the death replays the side room (D3), the hero stays in it");
             assertFalse(harness.game().artifacts().items().stream().anyMatch(p -> p.type() == ItemType.MUSHROOM), "the Mushroom is rolled back with the room");
@@ -238,11 +238,11 @@ class ForkDenEscapeTest {
         for (int i = 0; i < SAMPLE; i++) {
             Outcome o = run(level, new ForkDenRoute(ForkDenRoute.DETOUR, rnd.nextInt(DELAYS), shifts(rnd, ForkDenRoute.DETOUR)), true);
             if (!o.exited()) continue;
-            assertFalse(harness.game().artifacts().hasIngredient("forest-2", ItemType.MUSHROOM), "still provisional at the portal");
+            assertFalse(harness.game().artifacts().hasIngredient(ItemType.MUSHROOM), "still provisional at the portal");
             level.beginLeaving();
             level.enterNextRoom(fresh());
             assertFalse(level.inSideRoom(), "back in forest-fork");
-            assertTrue(harness.game().artifacts().hasIngredient("forest-2", ItemType.MUSHROOM), "the return secures what the den gave (D205)");
+            assertTrue(harness.game().artifacts().hasIngredient(ItemType.MUSHROOM), "the return secures what the den gave (D205)");
             return;
         }
         fail("no imprecise detour got out with the Mushroom");

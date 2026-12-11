@@ -198,9 +198,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** The tutorial level whose start and end carry the healer's tales (D41). */
     private static final String TUTORIAL_LEVEL = "forest-0";
     /**
-     * One-shot tutorial dialogues (D41). Run state only, never saved: a save exists only after a
-     * level is completed, so Continue never re-enters forest-0 and nothing needs persisting.
-     * The fairy piece (#773) is pending only for a New Game run; each is consumed the moment it opens, so
+     * One-shot tutorial dialogues (D41). Run state only, never saved.
+     * The fairy piece (#773) is pending for a New Game run and for a Continue in the tutorial's first room (D226), which tells it again; each is consumed the moment it opens, so
      * death, Restart Level and retries never repeat it.
      */
     private boolean tutorialIntroPending, tutorialOutroShown;
@@ -701,7 +700,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /**
      * Starts the current level over from its beginning, as a fresh attempt (D3): a new player, a
-     * rebuilt level and the coin count from when the level began. The save is not touched.
+     * rebuilt level and the coin count from when the level began, and saves that start (D226).
      */
     private void restartLevel() {
         flights.clear();
@@ -711,8 +710,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (TUTORIAL_LEVEL.equals(LEVEL_NAMES.get(currentLevelIndex))) tutorialOutroShown = false;
         coinsCollected = levelStartCoins;
         pauseMenu.selected = 0; // so the next pause does not open on Restart Level
-        if (savedProgress != null) savedProgress.clearSideTrip(); // the level starts over outside every side room (D205)
+        if (savedProgress != null) saveLevelStart(); // which also drops a side trip's mark (D205)
         continueSide = "";
+        continueRoom = null;
         tripLongStartCoins = tripSideEntryCoins = 0;
         player = new Player(assets, this, 0, 0);
         startLoadingLevel();
@@ -756,9 +756,19 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         taleMask = (saved & ~TaleSpreads.PAGES_MASK) | chapterBits(); // a chapter told is read off its flag, which is written at once (D200)
         pagesRead = savedProgress.pagesRead();
         String side = savedProgress.sideTrip(); // D205: the save left off in a side room, so the level opens beside its decoy
-        startGame(new StartData(savedProgress.nextLevelIndex(), 0, false));
+        RoomSave room = savedProgress.room();
+        if (room != null && !room.level().equals(LEVEL_NAMES.get(savedProgress.nextLevelIndex()))) room = null; // a stale one
+        startGame(new StartData(savedProgress.nextLevelIndex(), room == null ? 0 : room.levelCoins(), false));
         continueSide = side;
-        artifacts.restorePages(TaleSpreads.pagesOf(saved)); // the pages of the levels already done, secured (startGame emptied the inventory)
+        continueRoom = room;
+        int pages = TaleSpreads.pagesOf(saved); // the pages of the levels already done, secured (startGame emptied the inventory)
+        if (room != null) {
+            rangedStock.restore(room.levelAmmo());
+            artifacts.restoreSecured(room.earlierPickups());
+            for (ArtifactInventory.Pickup p : room.levelPickups())
+                if (p.type() == ItemType.PAGE) pages &= ~(1 << (p.page() - 1)); // this level's own: loadLevel brings them, Restart Level drops them
+        }
+        artifacts.restorePages(pages);
     }
 
     /**
@@ -902,6 +912,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     /** Builds the player and level from {@code data}, behind the loading screen. */
     private void startGame(StartData data) {
+        continueRoom = null;
         continueSide = ""; // only a Continue (below) opens a level in a side trip's long room (D205)
         tripLongStartCoins = tripSideEntryCoins = 0;
         artifacts.clear();
@@ -962,13 +973,44 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         roomStartCoins = coinsCollected;
         Rectangle visible = new Rectangle();
         level = new Level(assets, this, player, LEVEL_NAMES.get(currentLevelIndex), () -> visibleWorldRect(visible), rangedStock);
-        if (!continueSide.isEmpty()) level.startAtDecoy(continueSide, player); // false when the map lost that side room: the level simply starts at its first room
+        if (continueRoom != null) restoreRoom(continueRoom);
+        if (!continueSide.isEmpty()) level.startAtDecoy(continueSide, player); // false when the map lost that side room: the hero stays where the room save put him
+        continueRoom = null;
         continueSide = "";
-        if (savedProgress != null) savedProgress.clearSideTrip(); // the hero is in the long room now; a mark left over would send a later Continue there again
+        saveRoom(); // the hero is in a room of the main route now; it also drops a side trip's mark, which would send a later Continue there again
         // Spawning starts the respawn pan; a new level must instead open on its hero immediately.
         cameraTarget.set(player.roomCameraTarget());
         cameraPanning = false;
     }
+
+    /** Continue in the room the save names (D226): the secured inventory first, then the level, whose room opens as a death in it would. */
+    private void restoreRoom(RoomSave save) {
+        if (!level.hasRoom(save.room())) return; // the level's start, or a room the map lost: the level starts over with what its start had
+        artifacts.restoreSecured(save.levelPickups());
+        // Paid again from the same pickups, so Restart Level still finds those of earlier levels; a changed recipe keeps the elixir all the same.
+        if (save.elixir() && !artifacts.consumeIngredients(level.name)) artifacts.drinkBossElixir(level.name);
+        coinsCollected = roomStartCoins = save.coins();
+        rangedStock.restore(save.ammo());
+        level.restore(save, player);
+        tutorialIntroPending |= TUTORIAL_LEVEL.equals(level.name) && level.currentRoomNumber() == 1;
+    }
+
+    /** The save of the room the hero has just entered (D226): what a death in it goes back to. A side room is only a mark (D205), so it saves none. */
+    private void saveRoom() {
+        if (savedProgress == null || level.inSideRoom()) return;
+        savedProgress.save(currentLevelIndex, savedTale(), pagesRead, new RoomSave(level.name, level.currentRoomName(), levelStartCoins, roomStartCoins,
+            rangedStock.levelEntry(), level.roomStartAmmo(), level.healerMet(), artifacts.bossElixirActive(level.name), level.keptPickups(),
+            level.defeatedIds(), artifacts.secured()));
+    }
+
+    /** The save of the current level's start, before the level is built: at the end of the one before it and at Restart Level (D226). */
+    private void saveLevelStart() {
+        savedProgress.save(currentLevelIndex, savedTale(), pagesRead,
+            RoomSave.levelStart(LEVEL_NAMES.get(currentLevelIndex), coinsCollected, rangedStock.count(), artifacts.secured()));
+    }
+
+    /** The spreads a save writes: those told, and the pages that survive a death. */
+    private int savedTale() { return taleMask | TaleSpreads.spreadsOfPages(artifacts.securedPagesMask()); }
 
     /** Hands the freshly built level to the player, after the one-time fairy piece when it is due (#773). */
     private void beginLevelPlay() {
@@ -1019,6 +1061,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
     }
 
+    /** The room save of a Continue, until the level that opens takes it (D226). */
+    private RoomSave continueRoom;
     /** The side room of a Continue that landed in one, until the level that opens takes it (D205). */
     private String continueSide = "";
     /** The long room's coin start and the coins at the side room's door while the hero is in a side room (D205): a retry there restores the side room's own, the return keeps what it won. */
@@ -1053,6 +1097,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         cameraTarget.set(player.roomCameraTarget());
         cameraPanning = false;
         gamepad.suppressJumpUntilRelease();
+        saveRoom();
         openRoomTale();
     }
 
@@ -1075,9 +1120,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     private void openHealer(boolean paid, boolean returning) {
-        healer = new HealerDialogue(artifacts.hasIngredient(level.name, ItemType.BAT),
-            artifacts.hasIngredient(level.name, ItemType.MUSHROOM),
-            level.forestCoinTotal() > 0 && level.forestCoinsSecured() == level.forestCoinTotal(),
+        healer = new HealerDialogue(artifacts.hasIngredient(ItemType.BAT),
+            artifacts.hasIngredient(ItemType.MUSHROOM),
+            level.priceMet(),
             level.canBrew(), paid, returning, firstDeathTold);
         if (healer.tiesThread()) { // the first meeting of a player who has not died ties the thread: the first death is told (D188, #773)
             firstDeathTold = true; // consumed on opening, so a death in the boss fight opens no first-death line
@@ -1095,6 +1140,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 player = new Player(assets, this, 0, 0);
                 level.returnForCollection(player);
                 roomStartCoins = coinsCollected;
+                saveRoom();
                 timeScale = 1;
                 cameraTarget.set(player.roomCameraTarget());
                 cameraPanning = false;
@@ -1110,6 +1156,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 player = new Player(assets, this, 0, 0);
                 level.returnAfterBossRetryOffer(player);
                 roomStartCoins = coinsCollected;
+                saveRoom();
                 timeScale = 1;
                 if (deathFade.dark()) player.arriveUnderThread(); else player.arriveAfterReset();
                 cameraTarget.set(player.roomCameraTarget());
@@ -2133,8 +2180,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     @Override
     public void spendCoins(int amount) {
-        if (amount < 0 || amount > coinsCollected - levelStartCoins)
-            throw new IllegalArgumentException("Invalid current-level payment");
+        if (amount < 0 || amount > coinsCollected)
+            throw new IllegalArgumentException("Invalid payment");
         coinsCollected -= amount;
     }
 
@@ -2173,7 +2220,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         currentLevelIndex++;
         boolean chapterDue = FOREST_CHAPTER_SEAM.equals(finished) && !forestChapterTold;
         if (chapterDue) taleMask |= TaleSpreads.bit(TaleSpreads.FOREST_CHAPTER); // the book holds it from the moment it opens, read or skipped (D200)
-        savedProgress.save(currentLevelIndex, taleMask | TaleSpreads.spreadsOfPages(artifacts.securedPagesMask()), pagesRead);
+        saveLevelStart();
         // The outgoing hero may still be in the protected boss exit or checkpoint animation.
         player = new Player(assets, this, 0, 0);
         if (chapterDue) {

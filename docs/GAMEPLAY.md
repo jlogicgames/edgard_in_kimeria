@@ -193,18 +193,18 @@ coins; collected icons appear in one row beside the coin counter, without adding
 Items are provisional until the room/level exit or healer entry/return. Death restores
 only new provisional items;
 secured artifacts survive later deaths and level transitions. Restart Level restores its
-entry inventory. A new/continued run or exit to the main menu clears it.
-No artifact data is written to preferences or saves.
+entry inventory. A new run clears it. Entering a room saves what is secured, and Continue brings it back
+([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)).
 
 Artifacts alone give no boss bonus. The optional healer elixir (#84) grants **5x physical
 sword damage against the forest boss**; a magical fireball always removes 2 energy, with
 or without the elixir. The boss starts with 12 energy and six landed fireballs defeat it.
-The healer requires Bat, Mushroom and **all six unique coins authored in this forest**;
-prior-level coins do not count and are not spent. Payment consumes the two artifacts and
-forest coins; collection completion remains recorded separately. The elixir is drunk at once.
+The healer requires Bat, Mushroom and **six coins**, counted over every level of the Forest
+([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). Payment consumes the two artifacts and
+the six coins and leaves the rest; collection completion remains recorded separately. The elixir is drunk at once.
 It applies only to this boss, including retries until victory, and ends on boss defeat.
 Empowered sword hits produce 48 thicker blood droplets with longer trails and a mild screen shake.
-Restart Level, transition, New Game, Continue and leaving the run clear the effect.
+Restart Level, transition and New Game clear the effect; Continue in the boss's room keeps it (D226).
 
 Every monster dies from one hit. A monster killed by the sword also sprays a light burst of 12 crimson blood
 droplets away from the hero (#319); one killed by a fireball, a thrown stone or a stomp dies without any spray.

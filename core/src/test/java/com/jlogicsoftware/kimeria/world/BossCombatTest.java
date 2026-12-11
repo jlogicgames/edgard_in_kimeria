@@ -393,7 +393,7 @@ class BossCombatTest {
         gameField(running, "assets", assets); gameField(running, "touchControls", touch);
         gameField(running, "currentLevelIndex", bossLevelIndex()); gameField(running, "playSounds", false);
         gameField(running, "player", new Player(assets, running, 0, 0));
-        var progress = new com.jlogicsoftware.kimeria.SavedProgress(null, 2);
+        var progress = new com.jlogicsoftware.kimeria.SavedProgress(null, KimeriaGame.levelNames().size());
         gameField(running, "savedProgress", progress);
         var load = KimeriaGame.class.getDeclaredMethod("loadLevel"); load.setAccessible(true); load.invoke(running);
         var field = KimeriaGame.class.getDeclaredField("level"); field.setAccessible(true);
@@ -432,7 +432,7 @@ class BossCombatTest {
         var healerField = KimeriaGame.class.getDeclaredField("healer"); healerField.setAccessible(true);
         var dialogue = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
         assertTrue(dialogue.postVictory()); assertFalse(running.isGameStarted());
-        assertFalse(progress.exists());
+        assertEquals(bossLevelIndex(), progress.nextLevelIndex(), "the run still stands in the boss level");
         for (int i = 0; i < 100; i++) world.update(REAL_STEP);
         assertSame(dialogue, healerField.get(running), "The completed exit sends only one callback");
     }

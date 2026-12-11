@@ -6,6 +6,7 @@
   <property name="fireflies" type="int" value="24"/>
   <property name="healerBeforeBoss" type="bool" value="true"/>
   <property name="ingredients" value="BAT,MUSHROOM"/>
+  <property name="coinPrice" type="int" value="6"/>
  </properties>
  <tileset firstgid="1" source="ForestTerrain.tsx"/>
  <tileset firstgid="141" source="parallax/forest-sky.tsx"/>

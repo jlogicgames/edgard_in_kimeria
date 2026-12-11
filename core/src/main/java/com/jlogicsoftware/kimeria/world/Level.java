@@ -12,6 +12,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.RangedStock;
+import com.jlogicsoftware.kimeria.RoomSave;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.entity.items.Fireball;
 import com.jlogicsoftware.kimeria.effects.BeetleFx;
@@ -374,7 +375,8 @@ public class Level implements WorldObject {
     private final Set<Integer> authoredCoins = new HashSet<>();
     /** Ids of mechanisms that some Trigger points at through its {@code target} object property. */
     private final Set<Integer> referencedMechanisms = new HashSet<>();
-    private final int entryCoins;
+    /** What the healer asks in coins, the map's {@code coinPrice} (D227); 0 in a level that sells no elixir. */
+    private final int coinPrice;
     private final Set<Integer> pendingPickups = new HashSet<>();
     private final Set<Integer> keptPickups = new HashSet<>();
 
@@ -853,6 +855,51 @@ public class Level implements WorldObject {
         return true;
     }
 
+    /**
+     * Continue (D226): the hero enters the room the save names, with what was secured there. The rooms left behind keep their taken
+     * pickups and killed monsters and are otherwise as authored, as after the healer's way back (D183). The map must have the room
+     * ({@link #hasRoom}); the carried inventory is the game's to restore first.
+     */
+    public void restore(RoomSave save, Player nextPlayer) {
+        int room = linearRoom(save.room());
+        if (room < 0) throw new IllegalArgumentException("No room " + save.room());
+        Map<Integer, Set<Integer>> dead = new HashMap<>();
+        for (TiledObject o : map.layer("SpawnPoints")) {
+            if ("Deadline".equals(o.type)) continue; // the one object that belongs to no room
+            if (save.taken().contains(o.id)) keptPickups.add(o.id);
+            if (save.defeated().contains(o.id)) dead.computeIfAbsent(roomLayout.owner(o), r -> new HashSet<>()).add(o.id);
+        }
+        dead.forEach((r, ids) -> visits.put(r, new Visit(Map.of(), Set.copyOf(ids), Map.of(), Map.of())));
+        healerMet = save.healerMet();
+        brewed = save.elixir();
+        currentRoom = room;
+        fightCommitted = map.propBool("healerBeforeBoss", false) && hasBossIn(room); // the boss's room is entered only from the healer
+        activateRoom(nextPlayer, true);
+    }
+
+    /** The level's main route has a room of this name. */
+    public boolean hasRoom(String room) { return linearRoom(room) >= 0; }
+
+    private int linearRoom(String name) {
+        for (int i = 0; i < roomLayout.linearCount; i++) if (roomLayout.rooms.get(i).id().equals(name)) return i;
+        return -1;
+    }
+
+    private boolean hasBossIn(int room) {
+        return map.layer("SpawnPoints").stream().anyMatch(o -> "Boss".equals(o.type) && roomLayout.owner(o) == room);
+    }
+
+    /** What the room save (D226) writes about this level beside {@link #keptPickups}: the killed monsters of the rooms left behind. */
+    public Set<Integer> defeatedIds() {
+        Set<Integer> out = new HashSet<>();
+        visits.values().forEach(visit -> out.addAll(visit.defeated()));
+        return out;
+    }
+    /** The healer has been met in this level. */
+    public boolean healerMet() { return healerMet; }
+    /** The fireballs a death in this room goes back to. */
+    public int roomStartAmmo() { return roomStartAmmo; }
+
     private void placePlayerAt(Vector2 start) {
         player.position.set(start);
         player.facingRight = true;
@@ -1102,9 +1149,9 @@ public class Level implements WorldObject {
         this.visibleWorldRect = visibleWorldRect;
         this.player = player;
         this.name = levelName;
-        this.entryCoins = game.coinsCollected();
         this.map = TiledMapData.load("tiles/" + levelName + ".tmx", assets);
         this.parallax = new ParallaxRenderer(map);
+        this.coinPrice = map.propInt("coinPrice", 0);
 
         roomLayout = new RoomLayout(map);
         for (RoomLayout.Decoy decoy : roomLayout.decoys) validateDecoy(decoy); // D205: every decoy, at load.
@@ -1199,8 +1246,7 @@ public class Level implements WorldObject {
 
     public boolean healerAhead() {
         if (decoyLeave || inSideRoom()) return false; // a side trip never goes to the next room, so no healer waits at it (D205)
-        return map.propBool("healerBeforeBoss", false) && !fightCommitted && map.layer("SpawnPoints").stream()
-            .anyMatch(o -> "Boss".equals(o.type) && roomLayout.owner(o) == currentRoom + 1);
+        return map.propBool("healerBeforeBoss", false) && !fightCommitted && hasBossIn(currentRoom + 1);
     }
 
     /** True when the player's body has entered a map-authored out-of-play volume. */
@@ -1225,21 +1271,27 @@ public class Level implements WorldObject {
         roomStartAmmo = rangedStock.count();
     }
 
+    /** The healer's price in coins (D227). */
+    public int coinPrice() { return coinPrice; }
+    /** The coins Edgard can pay with: all he holds, from every level of the Forest (D227). */
+    public int coinsHeld() { return game.coinsCollected(); }
+    /** The level sells the elixir and Edgard's coins meet its price. */
+    public boolean priceMet() { return coinPrice > 0 && coinsHeld() >= coinPrice; }
+    /** The coins this level's map holds and how many of them are secured, for tests; the healer counts {@link #coinsHeld} (D227). */
     public int forestCoinTotal() { return authoredCoins.size(); }
     public int forestCoinsSecured() {
         return (int) authoredCoins.stream().filter(keptPickups::contains).count();
     }
     public boolean canBrew() {
-        return !brewed && healerAhead() && !authoredCoins.isEmpty()
-            && forestCoinsSecured() == authoredCoins.size() && game.coinsCollected() - entryCoins >= authoredCoins.size()
+        return !brewed && healerAhead() && priceMet()
             && !game.artifacts().requiredForLevel(name).isEmpty()
             && game.artifacts().requiredForLevel(name).stream()
-                .allMatch(type -> game.artifacts().hasIngredient(name, type));
+                .allMatch(type -> game.artifacts().hasIngredient(type));
     }
     public boolean brewElixir() {
         if (!canBrew()) return false;
         if (!game.artifacts().consumeIngredients(name)) return false;
-        game.spendCoins(authoredCoins.size());
+        game.spendCoins(coinPrice);
         brewed = true;
         retryOffers.reset(); // the elixir is drunk: no counting, no offers (#763)
         return true;

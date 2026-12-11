@@ -225,7 +225,7 @@ in four steps ([D123](DECISIONS.md#d123-a-portal-marks-every-room-exit-and-a-rip
    **0.15 s** into it. Then play resumes, 1.05 s after the exit was reached, while the rest of the ripple plays out.
 
 Entering the boss room after the healer's Fight choice has no leaving pause; steps 2 to 4 are the same.
-There is no inter-room camera pan, loading screen, or level-save write. Timing uses real time,
+There is no inter-room camera pan or loading screen; the room entered is saved under the black ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). Timing uses real time,
 independent of death slow motion. Pause freezes the change; Resume continues it. Restart Level and
 leaving gameplay cancel it.
 
@@ -280,8 +280,8 @@ level completion or entering/returning from the healer; death before then restor
 counter likewise rolls back to its room-entry value, preserving previous rooms'
 coins. Artifact sprites and rollback use this same bookkeeping; the optional healer bargain
 consumes the forest recipe once (#84), keeping collection identities separate from inventory.
-Persistent artifact saves are not implemented (D6). Restart Level resets all rooms and the level-entry coin count.
-Saved progress remains per level (D8). A dev-mode TMX reload keeps the player
+Restart Level resets all rooms and the level-entry coin count.
+Entering a room saves it: Continue opens it as a death in it would ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). A dev-mode TMX reload keeps the player
 in the room containing its position; if that position was removed from the map,
 it falls back to the first entrance.
 
@@ -547,6 +547,15 @@ Measured (`RoomReplayTest`, real input, hazards on, three identical attempts): `
 about 9 s. `forest-2.tmx` SHA-256 after #417 (Bat moved, nothing else): `52391071515f322a082b41a9cc72610736d28e0407a790b4b0136f06047c59ea`. The carry, lever and
 ladder hint tests that used the removed objects run on `core/src/test/resources/tiles/practice-test.tmx`,
 a small fixture with the removed practice objects (116-119), the ladder (123/124) and a `controls` zone in its first room. Checked in the running game (camera at the seam, tile look) by playtest 2 and the author, 2026-11-24: [#428](https://github.com/jlogicgames/edgard_in_kimeria/issues/428).
+
+## A room stops a blind runner (D228)
+
+A hero who holds right, jumps at random and pulls every lever must rarely reach a room's exit: out of 100 seeded runs at most
+20 in `forest-1`, 5 in `forest-2`, 1 in `forest-3` and 0 in `forest-4` (limits of [D219](DECISIONS.md#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218), checked by [D228](DECISIONS.md#d228-a-room-must-stop-a-blind-runner-2026-12-11-details-d105)).
+`BlindRunnerTest` runs every main-route room but the tutorial's and the boss's; the rooms over their limit today stand in its `RATCHET`,
+whose numbers may only go down. After building or changing a room, run `./gradlew :core:test --tests '*BlindRunnerTest'` and read
+`core/build/reports/blind-runner.txt`: it says where the runs die. A room most runs leave alive needs a threat where they get through,
+and one that kills them all at its first object leaves the rest of it unmeasured.
 
 ## Replay budget (#70)
 

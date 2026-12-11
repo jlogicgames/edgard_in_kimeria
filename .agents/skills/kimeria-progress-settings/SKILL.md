@@ -1,6 +1,6 @@
 ---
 name: kimeria-progress-settings
-description: Implements and reviews Edgard in Kimeria persisted options, level-only saves, Continue/New Game and preference compatibility. Use when adding a setting, changing save validation or menu behavior, or fixing desktop/browser persistence without conflating it with in-memory room rollback.
+description: Implements and reviews Edgard in Kimeria persisted options, room saves, Continue/New Game and preference compatibility. Use when adding a setting, changing save validation or menu behavior, or fixing desktop/browser persistence without conflating it with in-memory room rollback.
 ---
 
 # Kimeria progress and settings
@@ -23,7 +23,8 @@ Under `core/src/main/java/com/jlogicsoftware/kimeria/`, inspect:
 - `KimeriaGame.java`: StartData, Continue/New Game confirmation, menu refresh,
   settings application and level completion.
 - `ui/Menu.java` and `ui/MenuItem.java`: visibility, selection and navigation.
-- `ArtifactInventory.java`: run-only state; it is not a persistence backend.
+- `RoomSave.java`: what the save knows of the room last entered (D226), as one text value.
+- `ArtifactInventory.java`: run state; what it has secured is written by the room save.
 
 For startup display options also inspect
 `lwjgl3/src/main/java/com/jlogicsoftware/kimeria/lwjgl3/Lwjgl3Launcher.java`:
@@ -33,7 +34,7 @@ the desktop launcher must read settings before Gdx.app exists.
 
 - Settings and saved progress share one Preferences file with separate keys.
   Use the typed Settings.Option path for new persisted options. Update only the
-  changed key and flush; clearing a run removes only KEY_NEXT_LEVEL. Never clear
+  changed key and flush; clearing a run removes only the run's keys. Never clear
   the whole file or rewrite the Settings snapshot over a newer save.
 - Boolean decoders accept backend boolean values and valid boolean strings;
   invalid values use the defined fallback. Language stores enum names and
@@ -48,7 +49,7 @@ the desktop launcher must read settings before Gdx.app exists.
   switches on Options, Audio (D216), applied at once; a new effect or track must read its switch (a one-shot cue played as a stream, like the exit fanfare, reads Sound, D189). Localize option labels in every
   `assets/localization/*.json` catalog using typed `Msg` keys; follow
   [localization](../../../docs/LOCALIZATION.md) and run `validateLocalization`.
-- Saved progress is a zero-based next-level index only. Validate against the
+- Saved progress is a zero-based level index and the room save (D226, [decisions](../../../docs/DECISIONS.md)). Validate the index against the
   current level count; missing, malformed or out-of-range data hides Continue
   rather than clamping to an unrelated level. The order is `forest-0`, `forest-1`,
   `forest-2`: save index 1 after `forest-0`, 2 after `forest-1`. Saves carry a `level-order` key;
@@ -56,17 +57,16 @@ the desktop launcher must read settings before Gdx.app exists.
   after the boss exit and final guide advance) opens the ending; clear only the run save after that scroll finishes/skips,
   then return to the menu without Continue. Never wrap/save index zero. See
   [MVP](../../../docs/MVP.md) for interruption and legacy-index behavior.
-- Death, room transitions, collection return and Restart Level do not save,
+- Entering a main-route room saves (D226): a room change, a collection return, the return from a side room, a level's start and
+  Restart Level. Continue opens that room as a death in it would. A malformed room save starts the level. Death does not save,
   except the first-death flag (`KEY_FIRST_DEATH_TOLD`, D81): written false by New
   Game and true when the healer's first-death line opens; absent counts as told.
-  Coins, inventory, collection identities, boss/elixir and encounter state remain
-  in memory; Continue starts the saved level with zero coins and no elixir.
+  Everything a death in the room would undo stays in memory only; new run state needs a decision whether a room entry secures it.
 - Continue is hidden until a valid save exists and preselected when one exists.
   Visibility must affect layout, rendering, mouse hit areas and keyboard/gamepad
   navigation. Reload save state when showing the main menu.
 - New Game over a save defaults its confirmation to Cancel. Cancel preserves the
-  old run; Confirm clears it before the intro. No replacement save exists until
-  first level completion. Resume unpauses the live run and is not Continue.
+  old run; Confirm clears it before the intro. The replacement save is written as the first room opens. Resume unpauses the live run and is not Continue.
 
 ## Verify persistence and menu integration
 
