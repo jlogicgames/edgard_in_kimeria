@@ -35,6 +35,9 @@ class SpriteSheetContractsTest {
         matches(SpriteSheets.TRAP_STONE, 2, 1);
         matches(SpriteSheets.TRAP_SHADOW, 3, 1);
         matches(SpriteSheets.TRAP_STONE_LIP, 2, 1); // #360: loose, broken
+        matches(SpriteSheets.TRAP_AHEAD_ROOTS, 2, 1); // #945: hung, broken
+        matches(SpriteSheets.TRAP_AHEAD_STONE, 2, 1); // falling, landed
+        matches(SpriteSheets.TRAP_AHEAD_SHARDS, 1, 1);
         matches(SpriteSheets.TRAP_DEADFALL, 5, 1); // #363: tied, strain, slip, swing, caught
         matches(SpriteSheets.TRAP_DEADFALL_BOUGH, 1, 1);
         matches(SpriteSheets.TRAP_DEADFALL_VINE, 3, 1); // taut, tugged, cut

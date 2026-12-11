@@ -79,6 +79,9 @@ class ForestHollowTest {
         assertTrue(swarms.get(1).isVertical);
         assertEquals(228, swarms.get(1).rangeNeg(), 0, "its bottom 58 px up");
         assertEquals(276, swarms.get(1).rangePos(), 0, "and 10 px up");
+        var roots = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class::isInstance)
+            .map(o -> ((com.jlogicsoftware.kimeria.entity.objects.ThornTrap) o).getX()).sorted().toList();
+        assertEquals(List.of(5632f, 5836f), roots, "the second root stands just before the rising swarm (#947)");
         assertEquals(new Vector2(5248, 256), level.player.position);
     }
 
@@ -94,7 +97,7 @@ class ForestHollowTest {
             }
             System.out.printf(java.util.Locale.ROOT, "HOLLOW route over start delays (assist %b): %.2f to %.2f s%n", longer, shortest, longest);
             assertEquals(4.98f, shortest, .1f, "the shortest start");
-            assertEquals(11.65f, longest, .1f, "the longest wait");
+            assertEquals(11.40f, longest, .1f, "the longest wait");
         }
         setLonger(false);
     }
@@ -218,16 +221,16 @@ class ForestHollowTest {
     }
 
     /**
-     * The third beat still asks for the timing: with the low swarm gone and the root jumped, a hero who never looks at the rising
-     * swarm walks into it for about one start in three (the swarm at half the Bat's speed, its lethal core inside the cloud).
+     * The knot asks for the timing (#947): with the low swarm gone, a hero who jumps both roots and never looks at the rising swarm
+     * jumps into it at 64 of 145 starts (the swarm at half the Bat's speed, its lethal core inside the cloud).
      */
-    @Test void walkingBlindUnderTheRisingSwarmKillsAtSomeMoments() {
+    @Test void jumpingTheSecondRootBlindMeetsTheRisingSwarmAtNearlyHalfOfAllMoments() {
         int died = 0, starts = 0;
         float soonest = Float.MAX_VALUE;
         for (int delay = 0; delay <= 720; delay += 5) {
             Level level = level();
             swarms(level).get(0).collidedWithActor(true);
-            boolean jumped = false;
+            boolean jumped = false, knot = false;
             starts++;
             for (int f = 0; f < LIMIT; f++) {
                 h.held.clear(); h.pressed.clear();
@@ -236,6 +239,9 @@ class ForestHollowTest {
                     if (!jumped && level.player.position.x >= ForestHollowRoute.ROOT_JUMP && level.player.isOnGround()) {
                         h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); jumped = true;
                     }
+                    if (!knot && level.player.position.x >= ForestHollowRoute.KNOT_JUMP && level.player.isOnGround()) {
+                        h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); knot = true;
+                    }
                 }
                 level.update(STEP);
                 if (!alive(level)) { died++; soonest = Math.min(soonest, (f + 1 - delay) * STEP); break; }
@@ -243,8 +249,8 @@ class ForestHollowTest {
             }
             h.held.clear();
         }
-        System.out.printf(java.util.Locale.ROOT, "HOLLOW blind under the rising swarm: %d of %d starts die, the soonest after %.2f s%n", died, starts, soonest);
-        assertEquals(51, died, 8, "of " + starts);
+        System.out.printf(java.util.Locale.ROOT, "HOLLOW blind over the second root: %d of %d starts die, the soonest after %.2f s%n", died, starts, soonest);
+        assertEquals(64, died, 8, "of " + starts);
     }
 
     @Test void standingOnTheLineAndSwingingDoesNotClearTheWay() {

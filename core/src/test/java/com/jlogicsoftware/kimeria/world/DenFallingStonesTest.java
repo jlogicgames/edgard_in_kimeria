@@ -76,6 +76,7 @@ class DenFallingStonesTest {
             assertEquals(room.x + columns[i], s.bodyBounds().x, 0.01f, where);
             assertEquals(room.y + CEILING, s.bodyBounds().y, 0.01f, where + ": from under the ceiling");
             assertEquals(CEILING, s.lipBounds().y, 0.01f, where + ": the lip on the ceiling's underside");
+            assertEquals(leads(level, s), s.ahead(), where + ": a leading stone looks it and no other does (#945)");
             assertEquals(FLOOR, s.landingBottom(), 0.01f, where + ": it lands on the floor, never on a platform");
             assertEquals(s.bodyBounds().x - (leads(level, s) ? LEAD : SHORT), s.zone().x, 0.01f, where + ": where its zone starts");
             assertEquals(s.bodyBounds().x + STONE, s.zone().x + s.zone().width, 0.01f, where + ": the zone ends with the column");

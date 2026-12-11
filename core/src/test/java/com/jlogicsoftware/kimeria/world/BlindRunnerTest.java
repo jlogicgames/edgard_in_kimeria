@@ -3,6 +3,8 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.KimeriaGame;
+import com.jlogicsoftware.kimeria.entity.items.Collectable;
+import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
@@ -60,16 +62,7 @@ class BlindRunnerTest {
     /** Rooms over their limit today ("map/room" to passes measured, REASON). A ratchet only goes down; slack would hide a later rise. */
     private record Row(int passes, String reason) { }
     private static final Map<String, Row> RATCHET = Map.ofEntries(
-        Map.entry("forest-1/forest-1-mob", new Row(57, REASON)),
-        Map.entry("forest-1/forest-1-escalators", new Row(57, REASON)),
-        Map.entry("forest-1/forest-1-spider", new Row(26, REASON)),
-        Map.entry("forest-1/forest-1-deadfall", new Row(33, REASON)),
-        Map.entry("forest-2/forest-roost", new Row(42, REASON)),
-        Map.entry("forest-2/forest-canopy", new Row(9, REASON)),
-        Map.entry("forest-2/forest-glade", new Row(8, REASON)),
-        Map.entry("forest-2/forest-hollow", new Row(8, REASON)),
-        Map.entry("forest-2/forest-entry", new Row(6, REASON)),
-        Map.entry("forest-2/forest-fissure", new Row(6, REASON)));
+        Map.entry("forest-2/forest-glade", new Row(8, REASON)));
 
     private enum End { PASSED, DEAD, STUCK }
 
@@ -77,7 +70,7 @@ class BlindRunnerTest {
 
     private static final class RoomResult {
         final String key;
-        int passes, deaths, stuck, threats;
+        int passes, deaths, stuck, threats, coins;
         final Map<Integer, Integer> deathColumns = new TreeMap<>(), stuckColumns = new TreeMap<>();
         final Map<Integer, Map<String, Integer>> columnThreats = new TreeMap<>();
         RoomResult(String key) { this.key = key; }
@@ -114,6 +107,12 @@ class BlindRunnerTest {
         for (String key : RATCHET.keySet())
             if (results.stream().noneMatch(r -> r.key.equals(key))) checks.add(() -> fail("RATCHET row " + key + " names no room that is run"));
         assertAll(checks);
+    }
+
+    /** The canopy's coin lies at the end of a climb (#947): no run of the hundred takes it by chance. */
+    @Test void theBlindRunnerNeverTakesTheCanopysCoin() {
+        RoomResult canopy = sweep().stream().filter(r -> r.key.equals("forest-2/forest-canopy")).findFirst().orElseThrow();
+        assertEquals(0, canopy.coins);
     }
 
     @Test void theRatchetRuleOnlyGoesDown() {
@@ -157,7 +156,9 @@ class BlindRunnerTest {
                 for (int run = 0; run < RUNS; run++) {
                     level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
                     List<Spot> where = new ArrayList<>();
+                    var coin = level.objects.stream().filter(o -> o instanceof Collectable c && c.type() == ItemType.COIN).map(Collectable.class::cast).findFirst().orElse(null);
                     End end = run(level, key, run, where);
+                    if (coin != null && coin.isCollected()) r.coins++;
                     switch (end) {
                         case PASSED -> r.passes++;
                         case DEAD -> { r.deaths++; tally(r, r.deathColumns, where.get(0), true); }

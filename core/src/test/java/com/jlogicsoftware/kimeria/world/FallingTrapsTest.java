@@ -614,7 +614,7 @@ class FallingTrapsTest {
         // since #873 its two cave side rooms hold five and four; since 2026-12-07 the denser forest-copse holds one too.
         String two = Gdx.files.internal("tiles/forest-2.tmx").readString();
         assertFalse(two.contains("FallingBranch"), "forest-2 has no branch");
-        assertEquals(13, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: four stones on the route (#330, #856, the denser copse), nine in its side rooms (#873)");
+        assertEquals(14, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: five stones on the route (#330, #856, the denser copse, the gate #947), nine in its side rooms (#873)");
         String text = Gdx.files.internal("tiles/forest-0.tmx").readString();
         assertEquals(1, text.split("type=\"FallingBranch\"", -1).length - 1, "D48: one branch");
         assertEquals(1, text.split("type=\"FallingStone\"", -1).length - 1, "D48: one stone");
@@ -632,7 +632,7 @@ class FallingTrapsTest {
             }
             for (RoomLayout.Decoy decoy : load(map).roomLayout.decoys) stones += checkStonesStartAtTheirLips(map, sideRoom(map, decoy));
         }
-        assertEquals(17, stones, "forest-0 one, forest-1 three, forest-2 four on the route and nine in its two side rooms (#873)");
+        assertEquals(18, stones, "forest-0 one, forest-1 three, forest-2 five on the route and nine in its two side rooms (#873)");
     }
 
     private static int checkStonesStartAtTheirLips(String map, Level l) {

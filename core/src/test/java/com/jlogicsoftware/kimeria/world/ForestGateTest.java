@@ -157,7 +157,7 @@ class ForestGateTest {
     @Test void theLeverStandsBeforeTheExitOnTheRoomsWalk() {
         Level level = gate();
         Lever lever = level.objects.stream().filter(o -> o instanceof Lever).map(o -> (Lever) o).findFirst().orElseThrow();
-        assertEquals(128f, level.portal().centreX() - lever.trigger.centerX(), 16f, "the lever stands about 128 px before the exit (card, D105)");
+        assertEquals(96f, level.portal().centreX() - lever.trigger.centerX(), 16f, "the lever stands about 96 px (128 before #947) before the exit (card, D105)");
         assertTrue(lever.trigger.centerX() < level.portal().centreX() - level.portal().radiusX(), "the lever lies before the exit on the walk");
     }
 }

@@ -1136,12 +1136,13 @@ wherever it is placed (`check_contrast.py`): outline 0.354 to 0.605 in `forest-h
 `FirstMeetingPocketTest.forestHollowTheSwarm`, `AllocationBudgetTest.mosquitoSwarmThroughTheRealLevel`.
 
 **Placement (built, [#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)).** `forest-hollow`, forest-2's sixth
-room, between `forest-roost` and `forest-canopy`, 736 px, three beats among known ones, nothing else new: **a swarm on a low
-horizontal line** (jump it head on), **a thorn root** (known), **a swarm on a vertical line** between 10 and 58 px up (walk
-under it while it is high: its bottom is 30 px up or more for 2.2 s of each 3.8 s). The first meeting's pocket is on open floor just short of the first swarm's
+room, between `forest-roost` and `forest-ridge`, 736 px, four beats, nothing else new: **a swarm on a low
+horizontal line** (jump it head on), **a thorn root** (known), and, since [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), **a second thorn root
+just before a swarm on a vertical line** between 10 and 58 px up (jump both at once while the swarm hangs low, about 2.2 s of its
+cycle; before that root it was walked under while it was high). The first meeting's pocket is on open floor just short of the first swarm's
 line, with a **stone** beside the hero: the swarm is seen flying and cannot reach him, it can be thrown at from safety or
-jumped, and the second swarm is still off screen. A fireball works too; the route needs neither. Mastered route 9.08 s
-(scripted hero, `RoomReplayTest`, re-measured 2026-12-04). The author checked the room in the game and accepted it before the
+jumped, and the second swarm is still off screen. A fireball works too; the route needs neither. Mastered route 11.38 s
+(scripted hero, `RoomReplayTest`, 2026-12-11). The author checked the room in the game and accepted it before the
 re-tune (2026-11-28, #645). Card, sketch and measured times:
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-hollow).
 

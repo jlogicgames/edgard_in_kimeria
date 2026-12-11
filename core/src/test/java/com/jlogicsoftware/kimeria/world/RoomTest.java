@@ -266,18 +266,18 @@ class RoomTest {
     }
     @Test void nextRoomKeepsPassedStateAndOnlyResetsItsOwnPickups() {
         Level level = forest();
-        Collectable coin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).findFirst().orElseThrow();
-        coin.collideWithPlayer();
         Entity enemy = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance)
             .map(Entity.class::cast).findFirst().orElseThrow();
         enemy.removeFromParent();
         level.enterNextRoom(player());
-        assertEquals(1, level.keptPickups().size());
-        assertTrue(coin.isCollected());
         assertTrue(enemy.isRemoved());
         assertFalse(level.objects.contains(enemy));
         assertEquals(new Vector2(752, 256), level.player.position, "forest-walls entrance (#376)");
+        Collectable wing = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).findFirst().orElseThrow();
+        wing.collideWithPlayer();
         level.enterNextRoom(player()); // forest-walls -> forest-fissure (#366)
+        assertEquals(1, level.keptPickups().size());
+        assertTrue(wing.isCollected());
         level.enterNextRoom(player()); // forest-fissure -> forest-glade (#331)
         assertEquals(new Vector2(3648, 256), level.player.position, "forest-glade entrance (#331)");
         level.enterNextRoom(player()); // forest-glade -> forest-roost (#330)
@@ -333,7 +333,9 @@ class RoomTest {
     /** #402: one spark burst per pickup, the same for a coin and for a Bat; none for a second touch, none replayed after a death, cleared with the room. */
     @Test void aPickupThrowsOneSparkBurstAndDeathReplaysNothing() {
         Level level = forest();
-        Collectable coin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).findFirst().orElseThrow();
+        while (!level.currentRoomName().equals("forest-copse")) level.enterNextRoom(player());
+        enterTheDen(level, "forest-copse-den"); // the nearest coins (#947)
+        Collectable coin = artifact(level, ItemType.COIN);
         assertEquals(0, level.pickupSparks().sparks().count());
         coin.collideWithPlayer();
         assertEquals(1, level.pickupSparks().ringCount(), "and one ring");
@@ -349,6 +351,7 @@ class RoomTest {
         assertEquals(0, level.pickupSparks().sparks().count(), "cleared with the room");
         level.update(1f);
         assertEquals(0, level.pickupSparks().sparks().count(), "the coin that returns after the death replays nothing");
+        level = forest();
         level.enterNextRoom(player());
         Collectable bat = artifact(level, ItemType.BAT);
         bat.collideWithPlayer();
@@ -480,8 +483,10 @@ class RoomTest {
      * #856 (D205): the Mushroom lies in the side room of {@code forest-fork}, the last room before the boss, through its decoy portal. From the long room: puts the
      * hero on the decoy and goes in (the side room is built fresh, the long room waits as it was left).
      */
-    private void enterTheDen(Level level) {
-        var decoy = level.roomLayout.decoyNamed("forest-fork-den");
+    private void enterTheDen(Level level) { enterTheDen(level, "forest-fork-den"); }
+
+    private void enterTheDen(Level level, String den) {
+        var decoy = level.roomLayout.decoyNamed(den);
         stand(level, decoy.rect());
         assertTrue(level.atDecoy(), "the hero stands in the decoy");
         level.beginLeaving();
@@ -490,12 +495,21 @@ class RoomTest {
     }
 
     /** From inside the side room: its own portal leads back to the long room, beside the decoy, and secures what was won there. */
-    private void leaveTheDen(Level level) {
-        stand(level, level.roomLayout.rooms.get(level.roomLayout.decoyNamed("forest-fork-den").sideRoom()).exit());
+    private void leaveTheDen(Level level) { leaveTheDen(level, "forest-fork-den"); }
+
+    private void leaveTheDen(Level level, String den) {
+        stand(level, level.roomLayout.rooms.get(level.roomLayout.decoyNamed(den).sideRoom()).exit());
         assertTrue(level.atRoomExit(), "the side room's own portal");
         level.beginLeaving();
         level.enterNextRoom(player());
         assertFalse(level.inSideRoom());
+    }
+
+    /** From forest-copse: the trip into its side room for the three coins (#947). */
+    private void takeTheCoinsOfTheCopseDen(Level level) {
+        enterTheDen(level, "forest-copse-den");
+        collect(level, ItemType.COIN);
+        leaveTheDen(level, "forest-copse-den");
     }
 
     /** The side trip as a player makes it for the Mushroom: in through the decoy, take it, out through the side room's portal. */
@@ -685,7 +699,6 @@ class RoomTest {
     @Test void canBrewFollowsTheLevelsIngredientsRegistry() {
         coins.set(25);
         Level level = forest();
-        collect(level, ItemType.COIN);
         level.enterNextRoom(player());
         collect(level, ItemType.BAT); // #417: forest-walls
         level.enterNextRoom(player()); // forest-walls -> forest-fissure (#366)
@@ -709,7 +722,6 @@ class RoomTest {
     @Test void healerTakesThePriceOnceAndLeavesTheSurplus() {
         coins.set(19); // Coins from an earlier Forest level: they count too (D227).
         Level level = forest();
-        collect(level, ItemType.COIN);
         level.enterNextRoom(player());
         collect(level, ItemType.BAT); // #417: forest-walls
         level.enterNextRoom(player()); // forest-walls -> forest-fissure (#366)
@@ -718,13 +730,15 @@ class RoomTest {
         level.enterNextRoom(player()); // forest-roost -> forest-hollow (#645)
         level.enterNextRoom(player()); // forest-hollow -> forest-ridge (#525)
         level.enterNextRoom(player()); // forest-ridge -> forest-copse (#855)
+        takeTheCoinsOfTheCopseDen(level);
         level.enterNextRoom(player()); // forest-copse -> forest-gate (#852)
         level.enterNextRoom(player());
         collect(level, ItemType.COIN);
         level.enterNextRoom(player()); // forest-fork (#856): the Mushroom is in its side room
         enterTheDen(level);
-        collect(level, ItemType.MUSHROOM);
+        collect(level, ItemType.MUSHROOM, ItemType.COIN);
         assertEquals(6, level.forestCoinTotal());
+        assertEquals(4, level.forestCoinsSecured(), "the two coins of this side room are not carried out yet (#947)");
         assertFalse(level.canBrew(), "Current-room pickups must first be secured: the side room's Mushroom counts only after its portal back (D205)");
         leaveTheDen(level);
         level.prepareHealer();
@@ -796,7 +810,7 @@ class RoomTest {
         killed.collidedWithActor(true); // Secure a real defeat before its death animation ends.
         surviving.position.x += 8;
         float survivorX = surviving.getX();
-        collect(level, ItemType.COIN); // Deliberately miss Bat. (The forest no longer holds a Bomb, D128: its secured state is tested on bomb-rooms-test.)
+        // Deliberately miss Bat. (The forest no longer holds a Bomb, D128: its secured state is tested on bomb-rooms-test.)
         level.enterNextRoom(player()); // forest-walls: the Bat on the second wall, missed on purpose (#417).
         level.enterNextRoom(player()); // forest-walls -> forest-fissure (#366)
         level.enterNextRoom(player()); // forest-fissure -> forest-glade (#331)
@@ -804,10 +818,14 @@ class RoomTest {
         level.enterNextRoom(player()); // forest-roost -> forest-hollow (#645)
         level.enterNextRoom(player()); // forest-hollow -> forest-ridge (#525)
         level.enterNextRoom(player()); // forest-ridge -> forest-copse (#855)
+        takeTheCoinsOfTheCopseDen(level);
         level.enterNextRoom(player()); // forest-copse -> forest-gate (#852)
         level.enterNextRoom(player());
         collect(level, ItemType.COIN); // Deliberately miss Mushroom (it lies in forest-fork's side room, #856).
         level.enterNextRoom(player()); // forest-fork
+        enterTheDen(level);
+        collect(level, ItemType.COIN);
+        leaveTheDen(level);
         level.prepareHealer();
         assertFalse(level.canBrew());
         assertEquals(6, level.forestCoinsSecured());
@@ -820,7 +838,6 @@ class RoomTest {
                 assertTrue(level.objects.contains(surviving));
                 assertEquals(survivorX, surviving.getX());
             }
-            assertFalse(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN));
             level.resetCurrentRoom(player()); // Old coins and kills are secured; nothing here is provisional.
             assertEquals(1, level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance).count());
             level.enterNextRoom(player()); // forest-walls holds the Bat (#417)
@@ -835,6 +852,9 @@ class RoomTest {
             level.enterNextRoom(player()); // forest-roost -> forest-hollow (#645)
             level.enterNextRoom(player()); // forest-hollow -> forest-ridge (#525)
             level.enterNextRoom(player()); // forest-ridge -> forest-copse (#855)
+            enterTheDen(level, "forest-copse-den");
+            assertFalse(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN), "the coins carried out are gone for good");
+            leaveTheDen(level, "forest-copse-den");
             level.enterNextRoom(player()); // forest-copse -> forest-gate (#852)
             level.enterNextRoom(player()); // forest-gate -> forest-canopy
             level.enterNextRoom(player()); // forest-canopy -> forest-fork (#856)
@@ -843,7 +863,7 @@ class RoomTest {
             var visitsField = Level.class.getDeclaredField("visits");
             visitsField.setAccessible(true);
             assertEquals(11, ((java.util.Map<?, ?>) visitsField.get(level)).size(),
-                "Secured snapshots remain bounded to the eleven visited rooms across repeated returns");
+                "Secured snapshots remain bounded to the eleven visited rooms (a side room leaves none) across repeated returns");
         }
         level.returnForCollection(player());
         level.enterNextRoom(player());
@@ -978,8 +998,8 @@ class RoomTest {
         var expectedLiftSnapshot = initialLift.snapshot();
         initialFalling.collideWithActor(); initialFalling.update(2); initialFalling.update(2);
         assertTrue(initialFalling.isRemoved());
-        collect(level, ItemType.COIN);
-        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); collect(level, ItemType.COIN); level.enterNextRoom(player()); // forest-fork (#856)
+        level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); takeTheCoinsOfTheCopseDen(level); level.enterNextRoom(player()); level.enterNextRoom(player()); collect(level, ItemType.COIN); level.enterNextRoom(player()); // forest-fork (#856)
+        enterTheDen(level); collect(level, ItemType.COIN); leaveTheDen(level);
         level.prepareHealer(); level.returnForCollection(player());
         assertTrue(roomOwner(level, 2002).isRemoved());
         assertFalse(level.collisionBlocks.contains(roomOwner(level, 2002)), "The removed wall must not block collision");

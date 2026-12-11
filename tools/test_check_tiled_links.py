@@ -257,6 +257,20 @@ class FallingTrapLinksTest(unittest.TestCase):
         self.assertEqual([], check(fmap(falling('FallingStone', STONE_ZONE, box=STONE_BOX))))
         self.assertEqual([], check(fmap(falling('FallingStone', STONE_ZONE, '<property name="skin" value="Forest"/>', STONE_BOX))))
 
+    def test_a_stone_that_strikes_ahead_says_so_and_no_other_does(self):
+        """#945: 96 px or more from the zone's start to the column needs `ahead`, and `ahead` needs them."""
+        far, near = ('zoneX=304 zoneY=16 zoneWidth=112 zoneHeight=304', 'zoneX=305 zoneY=16 zoneWidth=111 zoneHeight=304')
+        flag = lambda value: f'<property name="ahead" type="bool" value="{value}"/>'
+        stone = lambda zone, extra='': check(fmap(falling('FallingStone', zone, extra, STONE_BOX)))
+        self.assertEqual([], stone(far, flag('true')))
+        self.assertEqual([], stone(near, flag('false')))
+        self.assertIn('must say so', stone(far)[0])
+        self.assertIn('must say so', stone(far, flag('false'))[0])
+        self.assertIn("cannot carry 'ahead'", stone(near, flag('true'))[0])
+        self.assertIn('not true or false', stone(far, flag('yes'))[0])
+        self.assertIn('only a stone', check(fmap(falling('FallingBranch', extra=flag('true'))))[0])
+        self.assertIn('unknown property', stone(far, '<property name="Ahead" value="true"/>')[0])
+
     def test_missing_zone_property_is_named(self):
         errors = check(fmap(falling('FallingBranch', zone='zoneX=1 zoneY=2')))
         self.assertIn('zoneWidth, zoneHeight', errors[0])
@@ -303,7 +317,7 @@ class FallingTrapLinksTest(unittest.TestCase):
         self.assertIn('removed (#792)', check(fmap(falling('FallingStone', STONE_ZONE, lip, STONE_BOX)))[0])
 
     def test_forest_2s_stone_would_float_under_a_canopy_instead_of_its_block(self):
-        """Mutation of the shipped map: the soil block over forest-2's stone (cols 142 to 145, rows 0 to 2) swapped for canopy fails."""
+        """Mutation of the shipped map: the soil block over forest-2's stone (cols 142 to 145, rows 0 to 2) swapped for canopy, its collision block (id 5497, #947) gone, fails."""
         import re
         text = (links.MAPS / 'forest-2.tmx').read_text(encoding='utf-8')
         match = re.search(r'(<layer [^>]*name="Background"[^>]*>\s*<data encoding="csv">\s*)(.*?)(</data>)', text, re.S)
@@ -312,6 +326,8 @@ class FallingTrapLinksTest(unittest.TestCase):
             for c in range(142, 146):
                 rows[r][c] = '61'
         mutated = text[:match.start(2)] + ',\n'.join(','.join(row) for row in rows) + '\n' + text[match.end(2):]
+        mutated, removed = re.subn(r'<object id="5497"[^>]*/>', '', mutated)
+        self.assertEqual(1, removed)
         import tempfile
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'forest-2.tmx'
@@ -1305,14 +1321,14 @@ class FlowersDecorLinksTest(unittest.TestCase):
     def test_a_bush_is_not_held_to_the_flowers_rules(self):
         self.assertEqual([], self.run_map(decor(box='x="800" y="296" width="32" height="24"') + self.trap('ThornRoot', 830, y=296, w=16, h=24)))
 
-    def test_the_shipped_maps_hold_seven_flowers_of_four_kinds_and_pass_every_flower_rule(self):
+    def test_the_shipped_maps_hold_six_flowers_of_four_kinds_and_pass_every_flower_rule(self):
         sizes = FlowersDecorLinksTest.SIZES
         found = {}
         for name in ('forest-0', 'forest-1', 'forest-2'):
             root = ET.parse(links.MAPS / f'{name}.tmx').getroot()
             found[name] = [o for o in root.iter('object') if o.get('type') == 'Decor' and links.prop(o, 'kind') in links.FLOWER_KINDS]
             self.assertEqual([], links.check_map(links.MAPS / f'{name}.tmx'))
-        self.assertEqual({'forest-0': 4, 'forest-1': 3, 'forest-2': 0}, {name: len(objs) for name, objs in found.items()})
+        self.assertEqual({'forest-0': 4, 'forest-1': 2, 'forest-2': 0}, {name: len(objs) for name, objs in found.items()})
         self.assertTrue(all(len(objs) <= links.FLOWERS_MAX_PER_MAP for objs in found.values()))
         kinds = {links.prop(o, 'kind') for objs in found.values() for o in objs}
         self.assertEqual(set(links.FLOWER_KINDS), kinds)  # all four kinds are met in the shipped forest

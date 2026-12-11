@@ -29,7 +29,7 @@ class Forest1SpiderTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-spider";
     private static final float ROOM_X = 6880, ROOM_END = 8000, START_X = 6912, SPIDER_X = 7184, EXIT_X = 7952, VIEW_W = 640;
-    private static final float SNAIL_X = 7600, SNAIL_LEFT = 7584, SNAIL_RIGHT = 7600, STEP_X = 7440, STEP_TOP = 288, STONE_X = 7744, TUFT_X = 7872;
+    private static final float SNAIL_X = 7600, SNAIL_LEFT = 7584, SNAIL_RIGHT = 7600, STEP_X = 7440, STEP_TOP = 288, STONE_X = 7744, TUFT_X = 7872, ROCK_X = 7760, ROCK_TAKE_OFF = 30;
     private static final float RANGE_LEFT = 7136, RANGE_RIGHT = 7232;
     /** Gap from the hero's body to the spider's at which the scripted hero swings once (the blade reaches it from closer than 22 px). */
     private static final float SWORD_GAP = 8;
@@ -321,10 +321,17 @@ class Forest1SpiderTest {
 
     private int framesSoFar;
 
+    /** The grounded hero is at the rock past the stone (#946, x 7760-7792, 32 px high): he jumps it before the stone's column, without stopping. */
+    static boolean rockAhead(Level l) {
+        Rectangle me = l.player.hitboxBounds();
+        float gap = ROCK_X - (me.x + me.width);
+        return l.player.isOnGround() && gap >= 0 && gap <= ROCK_TAKE_OFF;
+    }
+
     /** One frame of the mastered walk on past the snail: right, jumping a close gob (and the tuft, when given); no swing. */
     private static void walkOn(Level l, Snail n, ThornTrap tuft, Set<Integer> held, Set<Integer> pressed) {
         held.add(Input.Keys.D);
-        if (ScriptedAnswers.gobClose(l, n) || ScriptedAnswers.tuftAhead(l, tuft)) ScriptedAnswers.jump(held, pressed);
+        if (ScriptedAnswers.gobClose(l, n) || ScriptedAnswers.tuftAhead(l, tuft) || rockAhead(l)) ScriptedAnswers.jump(held, pressed);
     }
 
     /** The spider by bait and strike only, leaving the hero just past it. */

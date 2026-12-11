@@ -125,7 +125,7 @@ FOREST_2 = {
     'forest-roost': (('near-fern', -88, 0), ('near-sprig', 694, 0), ('roots-curtain', -115, -16)),
     'forest-hollow': (('near-fern', -88, 0), ('near-fern', 692, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113)
     'forest-ridge': (('near-fern', -88, 0), ('near-sprig', 822, 0), ('vine-curtain', 76, 0)),
-    'forest-gate': (('near-fern', -88, 0), ('near-sprig', 702, 0), ('vine-curtain', 76, 0)),   # #852: the lever-gated exit; nothing falls, so a vine curtain is allowed
+    'forest-gate': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # #852: the lever-gated exit; since #947 a stone falls late in it: no canopy (D113) and no hanging piece by its column
     'forest-canopy': (('near-fern', -88, 0), ('near-sprig', 1410, 0), ('rise-fern', 1378, 112)),
     'forest-copse': (('near-fern', -88, 0), ('near-sprig', 1878, 0)),
     'forest-fork': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113), and no hanging piece right of it (it would sweep over the stone's column)
@@ -149,11 +149,11 @@ FOREST_2 = {
 # The lore-page step of forest-canopy (#777, D199) stands at room x 24 to 56 (the page over it at 24 to 40): its reeds moved from -58 to -75 for the same reason.
 NEAR = {
     'forest-1-escalators': (('edge-giant-left', -160, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
-                            ('edge-giant-low-c', 376, 288), ('edge-giant-low-d', 576, 272)),
+                            ('edge-giant-low-c', 560, 288)),
     'forest-1-traps': (('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 180, 304), ('edge-giant-low-a', 64, 304),
                        ('edge-giant-low-d', 566, 272)),
     'forest-1-mob': (('edge-giant-left', -128, 48), ('edge-giant-low-a', -56, 304), ('edge-giant-low-b', 170, 304),
-                     ('edge-giant-low-c', 420, 288), ('edge-giant-low-d', 694, 304), ('edge-giant-low-a', 784, 304),
+                     ('edge-giant-low-d', 770, 304),
                      ('edge-giant-low-a', 934, 280)),
     'forest-1-lever': (('edge-giant-left', -128, 48), ('edge-giant-right', 416, 176), ('edge-giant-low-a', -80, 280),
                        ('edge-giant-low-b', 160, 304), ('edge-giant-low-c', 376, 272)),
@@ -176,7 +176,7 @@ NEAR = {
     'forest-1-tree': (('edge-giant-left', -128, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
                       ('edge-giant-low-c', 376, 288), ('edge-giant-low-d', 272, 272), ('edge-giant-low-d', 582, 272)),
     'forest-1-deadfall': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
-                          ('edge-giant-low-c', 376, 288), ('edge-giant-low-d', 272, 272), ('edge-giant-low-d', 582, 272)),
+                          ('edge-giant-low-c', 560, 288)),
     'forest-0-lever': (('edge-giant-left', -179, 48), ('edge-giant-right', 602, 368), ('edge-giant-low-a', -128, 280),
                        ('edge-giant-low-b', 136, 304), ('edge-giant-low-c', 489, 288), ('edge-giant-low-d', 352, 272)),
     'forest-0-ladder': (('edge-giant-left', -128, 48), ('edge-giant-right', 1331, 112), ('edge-giant-low-a', 40, 280),
@@ -200,7 +200,7 @@ NEAR = {
     'forest-walls': (('edge-giant-left', -205, 48), ('edge-giant-right', 432, 176), ('edge-giant-low-a', -152, 280),
                      ('edge-giant-low-b', 207, 304), ('edge-giant-low-a', 0, 304), ('edge-giant-low-a', 454, 304)),
     'forest-fissure': (('edge-giant-left', -150, 48), ('edge-giant-right', 456, 208), ('edge-giant-low-a', -80, 280),
-                       ('edge-giant-low-b', 160, 304), ('edge-giant-low-c', 376, 272), ('edge-giant-low-b', 512, 272)),
+                       ('edge-giant-low-b', 104, 304), ('edge-giant-low-c', 376, 272), ('edge-giant-low-b', 512, 272)),
     'forest-glade': (('edge-giant-left', -160, 48), ('edge-giant-low-a', -56, 304), ('edge-giant-low-b', 187, 304),
                      ('edge-giant-low-c', 455, 288), ('edge-giant-low-d', 722, 304), ('edge-giant-low-a', 48, 304),
                      ('edge-giant-low-a', 326, 304), ('edge-giant-low-a', 812, 304), ('edge-giant-low-d', 992, 272)),
@@ -223,11 +223,11 @@ NEAR = {
 # will be visible"): sharp reeds, ferns and clumps in the gaps between and beside the giant leaves, on top of the rooms' lists above.
 MORE_BOTTOM = {
     'forest-1-escalators': (('rise-fern', 552, 112), ('clump-mixed', -96, 304), ('clump-fern', 80, 296), ('tuft', 229, 296),
-                            ('tuft', 324, 296), ('clump-mixed', 443, 304)),
+                            ('clump-mixed', 443, 304)),
     'forest-1-traps': (('rise-reeds', 168, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('tuft', 229, 296),
                        ('clump-mixed', 516, 304)),
     'forest-1-mob': (('rise-reeds', 864, 130), ('clump-fern', -96, 304), ('clump-leaves', 53, 304), ('tuft', 216, 296),
-                     ('clump-mixed', 455, 294), ('clump-fern', 631, 304), ('tuft', 780, 296)),
+                     ('clump-mixed', 672, 304)),
     'forest-1-lever': (('rise-reeds', 240, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 296), ('tuft', 229, 296),
                        ('tuft', 324, 296), ('clump-grass', 539, 304)),
     'forest-1-spider': (('rise-reeds', 172, 130), ('rise-fern', 1308, 112), ('clump-fern', -96, 304),
@@ -244,8 +244,8 @@ MORE_BOTTOM = {
                       ('tuft', 324, 296), ('clump-mixed', 539, 304)),
     'forest-1-tree': (('rise-reeds', 192, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('tuft', 229, 284),
                       ('tuft', 324, 296), ('clump-mixed', 443, 304)),
-    'forest-1-deadfall': (('rise-reeds', 360, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('tuft', 229, 284),
-                          ('tuft', 324, 296), ('clump-mixed', 443, 304)),
+    'forest-1-deadfall': (('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('tuft', 229, 284),
+                          ('clump-mixed', 443, 304)),
     'forest-0-lever': (('rise-reeds', 192, 130), ('clump-fern', -48, 304), ('clump-leaves', 101, 304),
                        ('tuft', 320, 284)),
     'forest-0-ladder': (('clump-fern', -96, 304), ('clump-leaves', 323, 304), ('clump-mixed', 973, 304)),
@@ -259,7 +259,7 @@ MORE_BOTTOM = {
                        ('tuft', 329, 296), ('clump-leaves', 892, 294)),
     'forest-0-traps': (('rise-reeds', 168, 130), ('clump-fern', -96, 304), ('tuft', 53, 284),
                        ('clump-mixed', 540, 304), ('clump-fern', 716, 304)),
-    'forest-entry': (('rise-fern', 696, 112), ('clump-fern', -96, 304), ('tuft', 53, 296), ('clump-mixed', 652, 304)),
+    'forest-entry': (('rise-fern', 696, 112), ('clump-fern', -96, 304), ('tuft', 53, 296)),
     'forest-walls': (('rise-fern', 440, 112), ('clump-fern', -48, 304), ('clump-leaves', 61, 294), ('clump-grass', 280, 304),
                      ('clump-fern', 402, 304)),
     'forest-fissure': (('rise-reeds', 100, 130), ('clump-mixed', -96, 304), ('tuft', 80, 284), ('clump-fern', 175, 304),
@@ -270,9 +270,9 @@ MORE_BOTTOM = {
     'forest-hollow': (('clump-mixed', -96, 304), ('clump-mixed', 443, 304), ('clump-fern', 764, 296)),
     'forest-ridge': (('clump-mixed', -96, 304), ('clump-fern', 160, 304), ('clump-mixed', 621, 304)),
     'forest-gate': (('clump-mixed', -96, 304), ('clump-fern', 160, 304), ('clump-mixed', 621, 304)),
-    'forest-canopy': (('rise-reeds', 1206, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('clump-fern', 229, 304),
+    'forest-canopy': (('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('clump-fern', 229, 304),
                       ('clump-fern', 450, 304), ('tuft', 599, 296), ('clump-fern', 694, 296), ('clump-leaves', 843, 304),
-                      ('tuft', 1116, 296), ('clump-grass', 1203, 294), ('clump-mixed', 1325, 304)),
+                      ('tuft', 1116, 296), ('clump-grass', 1203, 304), ('clump-mixed', 1325, 304)),
     'forest-copse': (('clump-mixed', -96, 304),),   # a floor piece sweeps 768 px of objects to its left (factor 1.6), so only the start takes one
     'forest-fork': (('clump-mixed', -96, 304), ('clump-fern', 80, 304)),
     'forest-boss': (('clump-fern', -96, 304), ('clump-leaves', 53, 304), ('clump-mixed', 216, 304), ('clump-fern', 392, 296)),
@@ -296,8 +296,8 @@ MIDDLE = {
     'forest-roost': (('near-fern', 336, 0), ('rise-fern', -244, 112), ('rise-fern', 694, 112)),
     'forest-hollow': (('near-sprig', 464, 0), ('rise-reeds', 516, 130)),
     'forest-ridge': (('near-sprig', 464, 0), ('rise-fern', -231, 112), ('rise-fern', 898, 112)),   # no stem over the wolf's mounds
-    'forest-gate': (('near-sprig', 464, 0), ('rise-reeds', -42, 130), ('rise-fern', 796, 112)),
-    'forest-canopy': (('near-sprig', 360, 0), ('near-fern', 768, 0), ('rise-reeds', -75, 130), ('near-sprig', 1120, 0)),   # a fern by the swaying hanging vines
+    'forest-gate': (('near-sprig', 464, 0), ('rise-reeds', -42, 130), ('rise-reeds', 231, 130), ('rise-fern', 796, 112)),
+    'forest-canopy': (('near-sprig', 170, 0), ('near-sprig', 490, 0), ('rise-reeds', -75, 130), ('near-sprig', 720, 0), ('near-sprig', 950, 0)),   # #947: none over the coin of the climb (it hangs high, x 648 to 664)
     'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2283, 0)),
     'forest-fork': (('near-sprig', 360, 0), ('near-fern', 700, 0), ('near-sprig', 1639, 0), ('rise-reeds', -42, 130), ('near-sprig', 1217, 0), ('rise-reeds', 2448, 130), ('near-sprig', 2061, 0)),
 }

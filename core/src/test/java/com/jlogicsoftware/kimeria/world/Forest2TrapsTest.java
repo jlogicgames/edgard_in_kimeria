@@ -161,7 +161,7 @@ class Forest2TrapsTest {
         for (int f = 0; f < maxFrames; f++) {
             held.clear(); pressed.clear();
             float r = bodyRight(l);
-            boolean doJump = false, right = r < stopRight && f >= plan.delayFrames;
+            boolean doJump = false, right = r < stopRight && f >= plan.delayFrames && !ScriptedAnswers.shardsAhead(l); // #947: he stops short of the stone that strikes ahead
             if (!jumpedStep && p.position.x >= 1416 && p.isOnGround()) { doJump = true; jumpedStep = true; }
             if (!jumpedFungus && p.position.x >= FUNGUS_JUMP_X && p.isOnGround()) { doJump = true; jumpedFungus = true; }
             if (plan.jumpRoot && r >= plan.rootJumpRight && r < plan.rootJumpRight + 6 && p.isOnGround() && f - lastJump > 1) doJump = true;
@@ -248,7 +248,7 @@ class Forest2TrapsTest {
         assertEquals(304, root(l).getY() + root(l).getHeight(), .01f, "stands on the floor top");
         assertEquals(1, l.objects.stream().filter(FallingStone.class::isInstance).count());
         assertEquals(STONE_X, stone(l).getX(), .01f);
-        assertEquals(48, stone(l).bodyBounds().y, .01f, "starts at its lip's top, under the dirt block (#792)");
+        assertEquals(40, stone(l).bodyBounds().y, .01f, "starts at its lip's top, under the dirt block (#792; 8 px higher since it hangs by roots, #947)");
         assertEquals(stone(l).lipBounds().y, stone(l).bodyBounds().y, .01f, "where its lip is drawn");
         assertEquals(304, stone(l).landingBottom(), .01f);
         assertTrue(l.objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.items.Bomb.class::isInstance), "no Bomb shares the canopy");
@@ -265,15 +265,15 @@ class Forest2TrapsTest {
         float anchor = vine(l).anchorX(), reach = vine(l).length() + 4;
         float vineLeft = anchor - reach, vineRight = anchor + reach;
         Rectangle blast = root(l).blastBox();
-        float envLeft = ROOT_X - 64, envRight = ROOT_X + 16 + 64;
+        float envLeft = ROOT_X - 64;
         Rectangle zone = stone(l).zone();
         assertTrue(envLeft - vineRight >= 48, "vine swept area to the root's jump envelope");
-        assertTrue(zone.x - envRight >= 48, "root envelope to the stone zone");
+        assertTrue(stone(l).shardBounds().x - (blast.x + blast.width) >= 3 * HeroBody.W, "room to stand between the root's blast and the shards of the stone, which strikes ahead of a runner from a zone that starts by the root (#947)");
         assertTrue(EXIT_X - (zone.x + zone.width) >= 48, "stone zone to the RoomExit");
         assertTrue(EXIT_X - (blast.x + blast.width) >= 48, "root blast square to the RoomExit");
         assertTrue(blast.x - ENTRANCE_X >= 48);
-        // #500 (D105): Bat 65 left the room, so no enemy stands or patrols between the RedMob's span and the exit.
-        for (var o : l.objects) if (o instanceof Enemy<?> e && e.getX() > 1556)
+        // #500 (D105): Bat 65 left the room, so no enemy stands or patrols on the route between the RedMob's span and the exit; the bat of the climb (#947) flies over it.
+        for (var o : l.objects) if (o instanceof Enemy<?> e && e.getX() > 1556 && e.hitboxBounds().y + e.hitboxBounds().height > 304 - HeroBody.H - 48)
             fail("no enemy stands past the RedMob's span: " + e.getClass().getSimpleName() + " at x " + e.getX());
     }
 

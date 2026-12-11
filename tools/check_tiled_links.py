@@ -966,7 +966,9 @@ FALLING_JAVA = ROOT / 'core' / 'src' / 'main' / 'java' / 'com' / 'jlogicsoftware
 GRAVITY, MIN_FLIGHT = 900.0, 0.3  # FallingTrap.GRAVITY / MIN_FLIGHT_SECONDS
 LIP_TOP = 'lipTop'  # FallingTrapLayout.LIP_TOP: removed (#792), the stone's y is where its lip hangs; a map carrying it fails
 MAX_START_ABOVE_LIP = 8.0  # FallingTrapLayout.MAX_START_ABOVE_LIP (#792): the off-screen band of a room 8 px taller than the view
-FALLING_PROPERTIES = (*FALLING_ZONE, 'skin')  # FallingTrapLayout.PROPERTIES: any other key fails (a misspelling)
+AHEAD, AHEAD_LEAD = 'ahead', 96.0  # FallingTrapLayout.AHEAD / AHEAD_LEAD (#945): a zone this far before the column strikes ahead of a runner
+ROOTS_RISE = 4.0  # FallingStone.ROOTS_RISE_PX: the top of the ahead-roots frame that lies in the rock above the lip's top
+FALLING_PROPERTIES = (*FALLING_ZONE, 'skin', AHEAD)  # FallingTrapLayout.PROPERTIES: any other key fails (a misspelling)
 GAME_JAVA = ROOT / 'core' / 'src' / 'main' / 'java' / 'com' / 'jlogicsoftware' / 'kimeria' / 'KimeriaGame.java'
 
 
@@ -975,9 +977,11 @@ def view_height():
     return float(re.search(r'LOGICAL_H\s*=\s*([0-9.]+)f', GAME_JAVA.read_text(encoding='utf-8')).group(1))
 
 
-def stone_lip_height():
-    """The height of the stone-lip frame, from sprite_layouts (the source of FallingStone's lip sheet)."""
+def stone_lip_height(ahead=False):
+    """FallingStone.Skin.lipReach: how far the at-rest cue hangs, from sprite_layouts (the source of FallingStone's sheets)."""
     from sprite_layouts import FOREST_TRAP_SHEETS
+    if ahead:
+        return FOREST_TRAP_SHEETS['ahead-roots'][0][1] - ROOTS_RISE
     return float(FOREST_TRAP_SHEETS['stone-lip'][0][1])
 
 
@@ -1561,6 +1565,15 @@ def check_falling_traps(root, groups):
             errors.append(f"{label}: zone needs a positive width and height"); continue
         if not _inside(zone, room):
             errors.append(f"{label}: zone must lie inside its room"); continue
+        if prop(o, AHEAD) not in ('', 'true', 'false'):
+            errors.append(f"{label}: property {AHEAD} '{prop(o, AHEAD)}' is not true or false"); continue
+        ahead, lead = prop(o, AHEAD) == 'true', body[0] - zone[0]
+        if ahead and not stone:
+            errors.append(f"{label}: only a stone can strike {AHEAD}"); continue
+        if stone and ahead != (lead >= AHEAD_LEAD):
+            why = (f"it cannot carry '{AHEAD}': a stone that strikes ahead starts {AHEAD_LEAD:g} px before it or more" if ahead
+                   else f"it strikes ahead of a runner and must say so and look so: '{AHEAD}' (from {AHEAD_LEAD:g} px, #945)")
+            errors.append(f"{label}: its zone starts {lead:g} px before its column, so {why}"); continue
         if stone and (prop(o, 'skin') or 'forest').lower() not in skins:
             errors.append(f"{label}: unknown skin '{prop(o, 'skin')}', known: {', '.join(skins)}"); continue
         bottom = body[1] + body[3]
@@ -1593,7 +1606,7 @@ def check_falling_traps(root, groups):
                 errors.append(f"{label}: a stone must start at the room top, directly under a solid block or under a drawn tile row, or it pops into view in mid-air")
             elif stone_lip_top(body, room) - body[1] > MAX_START_ABOVE_LIP:
                 errors.append(f"{label}: starts {stone_lip_top(body, room) - body[1]:g} px above its lip (y {stone_lip_top(body, room):g}): the stone would fall out of view, not from its lip; start it at the lip")
-            elif stone_lip_top(body, room) + stone_lip_height() > landing:
+            elif stone_lip_top(body, room) + stone_lip_height(ahead) > landing:
                 errors.append(f"{label}: the lip (y {stone_lip_top(body, room):g}) reaches below the floor it lands on (y {landing:g})")
     return errors
 

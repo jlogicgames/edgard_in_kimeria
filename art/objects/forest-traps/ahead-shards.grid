@@ -1,0 +1,18 @@
+# The stone that strikes ahead (#945, D220): the bed of pale shards on the floor where it lands, always drawn, native 32x8, bottom
+# row on the floor line. Flat slivers of stone lying down, never upright points (a thorn root's) and grey-white, never brown.
+# Their lit edges (up and right) are typed pale, so the sheet takes no moon rim.
+size 32 8
+color k 0b0814
+color d 44415e
+color g 7a7890
+color G b8b6c8
+color h eceaf6
+frame bed
+................................
+................................
+................................
+..............................h.
+...........hh................Gh.
+..hhh.....GGhh......hhhhh...gGh.
+.gGGhhh..gdGGhh...ggGGGhhhh.dgGh
+kddgggGk.kddgGGhk.kdddgggGGkkdgk
