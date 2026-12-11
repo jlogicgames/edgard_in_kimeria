@@ -14,7 +14,7 @@ public class WebLauncher {
         launch(false);
     }
 
-    static void launch(boolean debugMode) {
+    static void launch(boolean developerRun) {
         WebApplicationConfiguration config = new WebApplicationConfiguration();
         // Fill the canvas and resize with the browser window, same intent as
         // the desktop launcher's resizable window.
@@ -29,7 +29,7 @@ public class WebLauncher {
         keepGameOnPageHide();
         boolean touch = hasTouchScreen();
         PageFullscreen screen = new PageFullscreen();
-        KimeriaGame game = new KimeriaGame(touch, debugMode, screen, prefersReducedMotion()) {
+        KimeriaGame game = new KimeriaGame(touch, developerRun || KimeriaGame.TESTER_TOOLS, screen, prefersReducedMotion()) {
             @Override public void create() {
                 WebPads.start();
                 super.create();
@@ -38,8 +38,8 @@ public class WebLauncher {
         // The loading screen is ours (the closed book and a bar), not libGDX's stock logo.
         new WebApplication(game, new KimeriaPreloader(touch, screen), config);
         // D164: a page that stays visible but loses focus pauses too; the backend only reports a hidden page.
-        // Not in a debug run, where developer tools take the focus beside the game.
-        if (!debugMode) pauseOnFocusLoss(game);
+        // Not in a developer run, where developer tools take the focus beside the game.
+        if (!developerRun) pauseOnFocusLoss(game);
     }
 
     /**

@@ -55,7 +55,8 @@ adb install -r android/build/outputs/apk/debug/android-debug.apk
 adb shell am start -n com.jlogicsoftware.kimeria.debug/com.jlogicsoftware.kimeria.android.AndroidLauncher
 ```
 
-A debug build is signed with the local Android debug key, shows the FPS counter and installs beside a release build. It
+A debug build is signed with the local Android debug key and installs beside a release build. Both show the FPS counter and
+take the debug keys while `KimeriaGame.TESTER_TOOLS` is on ([D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)). A debug build
 installs over an earlier debug build only when both were signed with the same machine's debug key. `versionName` is dated
 (`0.0.0-yyyy-mm-dd`, today by default) and `versionCode` is `yyyymmddNN`, derived from it;
 `-PandroidVersionName=0.0.0-2026-12-01.2` sets the second build of that day. A release build runs the same gates as the web
@@ -457,7 +458,7 @@ parts that shape the code:
 - **Leaving the game (D164):** `KimeriaGame.pause()`/`resume()` are the backends' calls, not the pause key. `pause()` opens the
   pause menu only over a running level and `updatePlay` holds one that becomes ready meanwhile. The LWJGL3 backend calls them
   when the window is minimized and, set in `Lwjgl3Launcher`, when it loses focus; the TeaVM backend calls them for a hidden
-  page, and `WebLauncher` adds window `blur`. The focus-loss half is off in debug mode. A minimized desktop window keeps calling
+  page, and `WebLauncher` adds window `blur`. The focus-loss half is off in a developer run. A minimized desktop window keeps calling
   `render()`, so nothing may rely on frames stopping. The Android backend calls them when the activity pauses and resumes, and
   `AndroidLauncher` also on every change of window focus, in debug builds too.
 
@@ -842,6 +843,10 @@ enabled for desktop `run`/`runDev` and the browser development target.
 unchanged for F1 to F6 and the FPS label (debug mode only), with one addition: a small level and room label (`ui.RoomLabel`, drawn by `KimeriaGame.renderOverlay`, with the menus' key list, which steps up above it over the pause menu, [#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902)) is
 drawn in every build, release web and desktop, so a tester can say where they were; it is hidden where the FPS label is hidden. Frames:
 `docs/references/room-label/`. The audit text above is the state of 2026-10-24 (FPS not shown).
+
+**Update (2026-12-11, [D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)):** every build handed out is a testers' build. While `KimeriaGame.TESTER_TOOLS` is true the web, Android and
+desktop releases are constructed in debug mode, so F1 to F6, F8 to F10 and the FPS label work there. The compile settings
+and the artifact check below are unchanged.
 
 `./gradlew clean buildWeb` clears prior build output and verifies the exact
 directory uploaded by Pages. The release build removes generated servlet

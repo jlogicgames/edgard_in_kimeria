@@ -35,8 +35,8 @@ public class AndroidLauncher extends AndroidApplication {
         config.useAccelerometer = false;
         config.useCompass = false;
         screen.density = getResources().getDisplayMetrics().density;
-        boolean debugMode = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-        game = new KimeriaGame(true, debugMode, screen);
+        boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        game = new KimeriaGame(true, debuggable || KimeriaGame.TESTER_TOOLS, screen);
         initialize(game, config);
         // Caught, Back never closes the app: libGDX reports it as Keys.BACK, through the system's Back callback from
         // API 33 and through the key below that. An uncaught Esc of a hardware keyboard would come again as Back.

@@ -6678,7 +6678,7 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 - **Leaving and returning:** [D164](#d164-leaving-the-game-pauses-a-running-level-2026-11-28) applies unchanged. The screen
   stays on while the game is in front. Textures built at run time from a `Pixmap` (`effects.Shaders`, `effects.SoftDot`)
   are not restored by libGDX after a lost graphics context, so a return to the app must rebuild them.
-- **Other:** the Exit item stays; debug mode is off in a release build; screen shake is on by default, as on the desktop.
+- **Other:** the Exit item stays; debug mode is off in a release build (on in the testers' builds, [D222](#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)); screen shake is on by default, as on the desktop.
 
 ### Releases
 
@@ -6749,7 +6749,7 @@ points above are met where the text does not say, and what was added:
   (`effects.KeptPixmapTexture`), so libGDX uploads them again with the others. On Android, a game built again in the same
   process drops the cached textures and shaders of the old one; the desktop and the web keep theirs. The activity handles every configuration change itself and has one
   instance.
-- **Debug mode** is on in a debug build, as in the other development builds, and off in a release build.
+- **Debug mode** is on in a debug build, as in the other development builds, and off in a release build (on in the testers' builds, [D222](#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)).
 - **Version:** a build is dated today, first of the day, unless `-PandroidVersionName=` says otherwise; `versionCode`
   follows from the name (`-PandroidVersionCode=`, if also given, must match it).
 - **Seen on the emulator, no rule added:** flipping the phone to the other landscape takes the window's focus for a moment,
@@ -7330,7 +7330,7 @@ points above are met where the text does not say, and what was added:
 - **Status:** all seven findings decided by the author on 2026-12-06; where each stands is on its line below. All seven landed, and on 2026-12-07 the author played the merged build and reported it OK (platform not stated): the running-game check of #868 to #874, now closed with all boxes ticked. Record, analysis and the issue of each change: [PLAYTEST_5.md](PLAYTEST_5.md); umbrella [#875](https://github.com/jlogicgames/edgard_in_kimeria/issues/875). Build and device: the web build from before #866, Chrome on Windows, keyboard, Polish text; the player finished the game and died most in the side rooms (no counts).
 - **Decisions:**
   - **Witch tale ([#868](https://github.com/jlogicgames/edgard_in_kimeria/issues/868), landed in PR 878 on 2026-12-06; checked in the running game on 2026-12-07):** the list of traps goes; "Edgard, the wicked witch has sown this wood with traps. Keep quick feet. Go on." The word "traps" stays (D188 update of 2026-12-05).
-  - **Level and room label ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869)):** a small label with the level and the room is shown in every build, desktop and web; F1 to F6 and the FPS label stay debug-only (#153), which this release contract keeps ([DEVELOPMENT.md](DEVELOPMENT.md)); landed in PR 881 on 2026-12-06, checked in the running game on 2026-12-07. Position and text approved by the author on 2026-12-06: at the bottom centre (`Hud.ROOM_LABEL_TOP` 340, the 12 px face), because at the top centre it covered the touch pause button; `forest-2 | room 5/12 | forest-roost`, `forest-2 | side | forest-fork-den`, `forest-2 | room 12/12 | forest-boss`, with `|` as the separator because the baked 12 px face has no middle dot (the issue proposed `·`). Hidden where the FPS label is hidden; rebuilt only when the room changes (`ui.RoomLabel`), measured 0.1 to 0.2 B/frame in `AllocationBudgetTest.roomLabelTextAndDraw` (ceiling 8); `RoomLabelTest` pins the three strings and the box against the HUD. Frames: `docs/references/room-label/`. Checked in the running game: the author played the merged build on 2026-12-07 and reported it OK (platform not stated). **Update (2026-12-09, [#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902), [PR 911](https://github.com/jlogicgames/edgard_in_kimeria/pull/911), [D213](#d213-sixth-external-playtest-findings-and-direction-899-to-906-2026-12-09)):** the label's place, size and text stand; over the pause menu the menus' key list ends 4 px above it.
+  - **Level and room label ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869)):** a small label with the level and the room is shown in every build, desktop and web; F1 to F6 and the FPS label stay debug-only (#153), which this release contract keeps ([DEVELOPMENT.md](DEVELOPMENT.md); amended by [D222](#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)); landed in PR 881 on 2026-12-06, checked in the running game on 2026-12-07. Position and text approved by the author on 2026-12-06: at the bottom centre (`Hud.ROOM_LABEL_TOP` 340, the 12 px face), because at the top centre it covered the touch pause button; `forest-2 | room 5/12 | forest-roost`, `forest-2 | side | forest-fork-den`, `forest-2 | room 12/12 | forest-boss`, with `|` as the separator because the baked 12 px face has no middle dot (the issue proposed `·`). Hidden where the FPS label is hidden; rebuilt only when the room changes (`ui.RoomLabel`), measured 0.1 to 0.2 B/frame in `AllocationBudgetTest.roomLabelTextAndDraw` (ceiling 8); `RoomLabelTest` pins the three strings and the box against the HUD. Frames: `docs/references/room-label/`. Checked in the running game: the author played the merged build on 2026-12-07 and reported it OK (platform not stated). **Update (2026-12-09, [#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902), [PR 911](https://github.com/jlogicgames/edgard_in_kimeria/pull/911), [D213](#d213-sixth-external-playtest-findings-and-direction-899-to-906-2026-12-09)):** the label's place, size and text stand; over the pause menu the menus' key list ends 4 px above it.
 
   - **Polish opening ([#870](https://github.com/jlogicgames/edgard_in_kimeria/issues/870), landed in PR 879 on 2026-12-06; checked in the running game on 2026-12-07):** `INTRO_LEAF_4` in `pl.json` ends "To dopiero przygrywka. Bajka dopiero się zaczyna."; the other catalogs are unchanged.
   - **Side-room portal ([#871](https://github.com/jlogicgames/edgard_in_kimeria/issues/871), landed in PR 880 on 2026-12-06; checked in the running game on 2026-12-07):** redder, with the red halo back. This **reverses the look change of 2026-12-06** (D205, "Look changed", [#866](https://github.com/jlogicgames/edgard_in_kimeria/issues/866)). The author approved the look on the frame, then played the merged build on 2026-12-07 and reported it OK (platform not stated).
@@ -7630,3 +7630,17 @@ points above are met where the text does not say, and what was added:
   - *The sword works while hanging.* Today it swings on the floor only (D10). Without this the snare cannot be cut.
   - *The owl's opening eyes are its whole warning.* D100 asks for a notice, then a wind-up; here the warning runs on a clock before anything can be struck.
   - *The chase always restarts.* D7 keeps a trap's state on a revisit; a wall that stayed where it stopped would bar the room (D26).
+
+## D222. Every build handed out is a testers' build (2026-12-11, amends D178, D208 and the release contract of #153)
+
+- **Status:** Accepted by the author, 2026-12-11.
+- **Problem:** the Pages web build, the Android APK and the desktop installers had the debug tools cut out, as a public release
+  would. Everyone who has them today is a tester.
+- **Decision:** all three carry the tools: F1 to F6, F8 to F10 ([Controls](GAMEPLAY.md#controls)) and the FPS counter, with one
+  switch, `KimeriaGame.TESTER_TOOLS`. The public release sets it to false ([PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md)).
+- **Browser keys:** with the tools on, the game takes those F-keys from the browser, so F5 does not reload the page. F11, F12
+  and the browser's own shortcuts with Ctrl or Cmd stay.
+- **Unchanged:** losing focus still pauses every build handed out (D164); only a developer run (`run`, `runDev`, the web debug
+  launcher) skips that. The web build stays optimized and obfuscated without source maps, and the APK stays a signed release
+  build that installs over the last one. F7 is still the `runDev` host's.
+- **Touch:** the cheats are keys, so a phone without a keyboard gets the FPS counter and no cheats.
