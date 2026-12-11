@@ -35,6 +35,7 @@ CAVE_PATTERN = (('shroom-cluster', 0), ('shroom-toad', 0), ('shroom-tall', 1), (
                 ('shroom-cluster-m', 0), ('shroom-pair', 0), ('twig-low', 0), ('shroom-tall-m', 0), ('shroom-toad', 1),
                 ('shroom-cluster', 0), ('shroom-pair-m', 1), ('shroom-toad-m', 0), ('twig-low-m', 1))
 MIN_FLOOR_Y = 224     # px: floors above this have the lit sky or the moon behind them, where no dark piece stays in the decor tier
+MAX_FLOOR_Y = 320     # px: floors below this (the trunk's hollows, a trench) have the dark foot of the scenery behind them, where the lit pieces leave the decor tier
 TRIES = 4             # pattern entries tried at one column before it is left empty
 # The turns each den's floor took while it was a forest room (measured on the maps before #873): the rooms beyond keep their
 # decor. A cave built as a cave is not listed and takes none.
@@ -147,7 +148,7 @@ def places(text, rows, sizes):
     """[(piece, column, top row)] of the map; `sizes` maps a piece to its (wide, high) in tiles. Deterministic."""
     area, result, at = Map(text, rows), [], 0
     for row, columns in area.floors().items():
-        if row * TILE < MIN_FLOOR_Y:
+        if not MIN_FLOOR_Y <= row * TILE <= MAX_FLOOR_Y:
             continue
         have, after = set(columns), 0
         cave, came_in, in_cave = None, 0, 0

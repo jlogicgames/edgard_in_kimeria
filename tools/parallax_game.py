@@ -138,6 +138,9 @@ FOREST_3 = {
     'forest-perch': (('near-fern', -88, 0),),   # a thrower, rotten logs or a stone: no canopy (D113)
     'forest-burr': (('near-fern', -88, 0),),   # a thrower, rotten logs or a stone: no canopy (D113)
     'forest-quill': (('near-fern', -88, 0),),
+    'forest-tumble': (('near-fern', -88, 0),),
+    'forest-ruts': (('near-fern', -88, 0),),
+    'forest-cones': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
     'forest-glade': (('near-fern', -88, 0), ('near-canopy', 732, 0), ('roots-curtain', 60, -16)),
     'forest-ridge': (('near-fern', -88, 0), ('near-sprig', 822, 0)),   # none over the Bat above the ledge (x 248 to 264, D243)
     'forest-copse': (('near-fern', -88, 0), ('near-sprig', 1878, 0)),
@@ -238,6 +241,9 @@ NEAR = {
     'forest-perch': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
     'forest-burr': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
     'forest-quill': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-tumble': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-ruts': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-cones': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
     'forest-copse': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
     'forest-fork': (('edge-giant-left', -150, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
     'forest-boss': (('edge-giant-left', -323, 48), ('edge-giant-right', 269, 368), ('edge-giant-low-a', -80, 304),
@@ -308,6 +314,9 @@ MORE_BOTTOM = {
     'forest-perch': (('clump-mixed', -96, 304),),
     'forest-burr': (('clump-mixed', -96, 304),),
     'forest-quill': (('clump-mixed', -96, 304),),
+    'forest-tumble': (('clump-mixed', -96, 304),),
+    'forest-ruts': (('clump-mixed', -96, 304),),
+    'forest-cones': (('clump-mixed', -96, 304),),
     'forest-copse': (('clump-mixed', -96, 304),),   # a floor piece sweeps 768 px of objects to its left (factor 1.6), so only the start takes one
     'forest-fork': (('clump-mixed', -96, 304), ('clump-fern', 80, 304)),
     'forest-boss': (('clump-fern', -96, 304), ('clump-leaves', 53, 304), ('clump-mixed', 216, 304), ('clump-fern', 392, 296)),
@@ -344,7 +353,10 @@ MIDDLE = {
     'forest-perch': (('near-sprig', 644, 0), ('near-sprig', 326, 0), ('near-sprig', 962, 0), ('rise-reeds', 167, 130), ('rise-fern', 1078, 112),),
     'forest-burr': (('near-sprig', 631, 0), ('near-sprig', 319, 0), ('near-sprig', 942, 0), ('rise-reeds', 252, 130), ('rise-fern', 1154, 112),),
     'forest-quill': (('near-sprig', 541, 0), ('near-sprig', 274, 0), ('near-sprig', 808, 0), ('rise-reeds', 527, 130), ('rise-reeds', 215, 130),),
-    'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2283, 0)),
+    'forest-tumble': (('near-sprig', 631, 0), ('near-sprig', 319, 0), ('near-sprig', 942, 0), ('rise-reeds', 311, 130), ('rise-reeds', 914, 130),),
+    'forest-ruts': (('near-sprig', 580, 0), ('near-sprig', 290, 0), ('near-sprig', 860, 0), ('rise-reeds', 177, 130), ('rise-reeds', 805, 130),),
+    'forest-cones': (('near-sprig', 772, 0), ('near-sprig', 450, 0), ('near-sprig', 1094, 0), ('rise-reeds', -58, 130), ('rise-fern', 1257, 112),),
+    'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2193, 0), ('near-sprig', 2440, 0)),
     'forest-fork': (('near-sprig', 360, 0), ('near-fern', 700, 0), ('near-sprig', 1639, 0), ('rise-reeds', -42, 130), ('near-sprig', 1217, 0), ('rise-reeds', 2448, 130), ('near-sprig', 2061, 0)),
 }
 # every forest map and its rooms' sharp foreground

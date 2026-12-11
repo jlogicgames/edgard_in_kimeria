@@ -176,10 +176,10 @@ class RoomTest {
     }
     /** The wolf rooms and the new rooms of #954, the boss last (D243), and the two side rooms of the decoys (D205), kept out of the linear list. */
     @Test void forestThreeRunsFromTheNestToTheBossWithTwoSideRooms() {
-        RoomLayout layout = layout("forest-3", 9, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-copse", "forest-fork", "forest-boss", "forest-copse-den", "forest-fork-den");
+        RoomLayout layout = layout("forest-3", 12, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-fork", "forest-boss", "forest-copse-den", "forest-fork-den");
         var spawns = map("forest-3").layer("SpawnPoints");
         assertTrue(spawns.stream().noneMatch(o -> "Checkpoint".equals(o.type)), "the boss ends the level");
-        assertEquals(8, layout.owner(spawns.stream().filter(o -> "Boss".equals(o.type)).findFirst().orElseThrow()));
+        assertEquals(11, layout.owner(spawns.stream().filter(o -> "Boss".equals(o.type)).findFirst().orElseThrow()));
     }
     /** {@code name} holds exactly {@code rooms}, the first {@code linear} of them in play order; all but the last of those lead on, and so does every side room. */
     private RoomLayout layout(String name, int linear, String... rooms) {
@@ -328,6 +328,8 @@ class RoomTest {
         assertEquals(new Vector2(5961, 256), level.player.position, "forest-ridge entrance (#525; 7 px left since #719)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(12616, 256), level.player.position, "forest-quill entrance (#954)");
+        level.enterNextRoom(player());
+        assertEquals(new Vector2(13576, 240), level.player.position, "forest-tumble entrance (#954)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(6840, 256), level.player.position, "forest-copse entrance (#855)");
         level.player.debugTriggerCheckpoint();
@@ -849,8 +851,8 @@ class RoomTest {
             assertEquals(5, level.forestCoinsSecured());
             var visitsField = Level.class.getDeclaredField("visits");
             visitsField.setAccessible(true);
-            assertEquals(8, ((java.util.Map<?, ?>) visitsField.get(level)).size(),
-                "Secured snapshots remain bounded to the eight visited rooms (a side room leaves none) across repeated returns");
+            assertEquals(11, ((java.util.Map<?, ?>) visitsField.get(level)).size(),
+                "Secured snapshots remain bounded to the eleven visited rooms (a side room leaves none) across repeated returns");
         }
         level.returnForCollection(player()); to(level, "forest-glade");
         to(level, "forest-ridge");

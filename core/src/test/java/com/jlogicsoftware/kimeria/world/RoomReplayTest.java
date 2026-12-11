@@ -185,7 +185,7 @@ class RoomReplayTest {
     }
     /** #855 (D205): the thorn roots jumped, the burls and the swarm waited for, the snail's gob and the leg-hold jumped, the wolf and the spider answered; the decoy is never touched (ForestCopseRoute). */
     @Test void forestCopseRequiredRouteFitsTwentySeconds() {
-        assertEquals(COPSE_S, measure("forest-copse", 6, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
+        assertEquals(COPSE_S, measure("forest-copse", 7, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
     }
 
     /** #852 (D206): jump the thorn root, beat the RedMob, stand short of the leg-hold until it snaps empty and walk over it shut, pull the lever (the shared route holds Up beside it) and walk to the portal, which is live a second after the pull. */
@@ -196,7 +196,7 @@ class RoomReplayTest {
         assertEquals(CANOPY_S, measure("forest-canopy", 8, new float[]{1416, FUNGUS_JUMP, ROOT_JUMP}), PIN_MARGIN, "the card's beat time (D105)");
     }
     @Test void forestForkRequiredRouteFitsTwentySeconds() {
-        assertEquals(FORK_S, measure("forest-fork", 7, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
+        assertEquals(FORK_S, measure("forest-fork", 10, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
     }
     /** The author moved the coins off the linear rooms (#947): six of the forest's seven lie on optional, dangerous ways, the seventh in forest-1-tree. */
     @Test void ofTheLinearRoomsOnlyTheCanopyHoldsACoin() {
@@ -232,8 +232,8 @@ class RoomReplayTest {
     private static final float GLADE_RETURN_S = 6.3f;
     /** #525: the ridge on a collection return, the wolf gone with its body. */
     private static final float RIDGE_RETURN_S = 6.05f;
-    /** #855, #890: the copse on a collection return, its monsters (flying beetle, snail, wolf, swarm, spider) gone; the leg-hold is still jumped (pinned, D68). */
-    private static final float COPSE_RETURN_S = 14.80f;
+    /** #855, #890: the copse on a collection return, its monsters (flying beetle, snail, wolf, swarm, spider) gone; the pit, the step and the leg-hold are still jumped and the stone waited for (pinned, D68). */
+    private static final float COPSE_RETURN_S = 15.23f;
 
 
 
@@ -273,7 +273,7 @@ class RoomReplayTest {
             within("copse", copse, COLLECTION_LIMIT);
             assertEquals(COPSE_RETURN_S, copse, 0.1f, "#855, #890: the monsters are gone on a collection return; the burls are waited for and the leg-hold jumped (pinned, D68)");
             takeTheCoinsOfTheSideRoom(level, "forest-copse-den", trip == 0 ? 3 : 0);
-            level.enterNextRoom(player()); held.clear(); pressed.clear(); timeScale = 1;
+            to(level, "forest-fork"); held.clear(); pressed.clear(); timeScale = 1; // the rooms of #954 on the way: Forest3NewRoomsTest
             float fork = replay(level, "forest-fork", new float[]{}, true);
             within("fork", fork, COLLECTION_LIMIT);
             // The Mushroom lies in the side room (D205): the trip is made once, by the den's scripted route (#856); the later trips find it taken.

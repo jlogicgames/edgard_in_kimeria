@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class BossRetryOfferTest {
     /** The rooms of {@code forest-2} by play order: the canopy, then {@code forest-fork} (#856, the room before the boss, so the pre-boss healer's stop is its exit), then the boss. */
-    private static final int FORK = 7, BOSS_ROOM = 8;
+    private static final int FORK = 10, BOSS_ROOM = 11;
 
     private final Assets assets = new Assets() {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }

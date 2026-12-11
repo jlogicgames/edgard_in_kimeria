@@ -11,38 +11,6 @@ Positions are room-relative px, starting values. Ground is `x0-x1 @ top y` (a ga
 
 ## forest-3
 
-### forest-tumble
-
-- **Size, time:** 1350 px, 14-16 s
-- **Knot:** 1: a thorn on the first trunk's bump. 2: a second trunk with a bat over the hollow. Pocket: the hollow.
-- **Passed by:** Cross the line, go back, hide; for the second choose the bat's high moment.
-- **Ground:** 0-128 @ 288, 128-208 @ 304, 240-528 @ 304, 528-720 @ 288, 720-800 @ 304, 832-1120 @ 304, 1120-1136 @ 288, 1136-1210 @ 272, 1210-1226 @ 288, 1226-1350 @ 304; hollows 208-240, 800-832
-- **Objects:** rolling trunk 560 (hollow 224), thorn root 650, bat 816 (y 170-290), rolling trunk 1148 (hollow 816)
-
-### forest-copse
-
-- **Size, time:** 1920 px, 17-19.5 s
-- **Knot:** 1: as today. 2: a leading stone at the second lance root. The plain stone at 560 leaves, so the time does not grow; a pit after the spider, a 16 px step under the decoy's ledge.
-- **Passed by:** As today, stopping short of the shards.
-- **Ground:** 0-1256 @ 304, 1304-1480 @ 304, 1480-1624 @ 288, 1624-1920 @ 304; one-way 384-448 @ 240, 1496-1624 @ 240
-- **Objects:** thorn root 174, flying beetle 350, lance root 444, snail 684 (its line from 470), wolf 900, swarm 1064 (y 286-240), spider 1190, thorn root 1390, decoy portal 1576, leading stone 1670, lance root 1724, leg-hold 1768
-
-### forest-ruts
-
-- **Size, time:** 1250 px, 12-15 s
-- **Knot:** 1: the near hollow holds a puffball, the clean one is farther. 2: the only hollow has a lance root in it. A thorn root cannot stand in a hollow (64 px of floor each side), so the plan's stake is a puffball.
-- **Passed by:** Run past the near hollow; send the second trunk as the root sinks.
-- **Ground:** 0-64 @ 288, 64-144 @ 304, 176-272 @ 304, 304-600 @ 304, 600-616 @ 288, 616-690 @ 272, 690-706 @ 288, 706-800 @ 304, 832-1090 @ 304, 1090-1106 @ 288, 1106-1180 @ 272, 1180-1250 @ 304; hollows 144-176, 272-304, 800-832
-- **Objects:** puffball 288, rolling trunk 628 (hollow 160), lance root 816, rolling trunk 1118 (hollow 816)
-
-### forest-cones
-
-- **Size, time:** 1200 px, 12-13 s
-- **Knot:** 1: a deadfall vine under a magpie. 2: a trench under a spider's lip and a second magpie.
-- **Passed by:** Spend the cone, trip the vine; in the trench stand and meet the spider with the sword.
-- **Ground:** 0-560 @ 304, 560-800 @ 336, 800-1200 @ 304; solid blocks x 560-720 y 176-208
-- **Objects:** magpie 300 (a cone near 250), deadfall 390, spider 640, magpie 880 (a cone near 780, past the lip, so rock does not stop it)
-
 ### forest-teeth
 
 - **Size, time:** 1120 px, 11-13 s

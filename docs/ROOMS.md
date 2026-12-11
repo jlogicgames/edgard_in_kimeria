@@ -20,7 +20,7 @@ The Forest levels are the tutorial `forest-0`, then `forest-1`, `forest-2` and t
 containing an ordered chain of rooms. `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (640 px),
 `forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (736 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
 optional climb to one coin), `forest-sieve` (928 px), `forest-burrow` (928 px), `forest-gate` (800 px, with the lever-gated portal), `forest-swing` (832 px) and
-`forest-verge` (928 px), whose checkpoint ends the level. `forest-3` has nine: `forest-nest` (1040 px), `forest-glade` (832 px), `forest-perch` (976 px), `forest-burr` (1024 px), `forest-ridge` (864 px), `forest-quill` (912 px), `forest-copse` (1920 px), `forest-fork` (1792 px) and the authored
+`forest-verge` (928 px), whose checkpoint ends the level. `forest-3` has twelve: `forest-nest` (1040 px), `forest-glade` (832 px), `forest-perch` (976 px), `forest-burr` (1024 px), `forest-ridge` (864 px), `forest-quill` (912 px), `forest-tumble` (1024 px), `forest-copse` (1920 px), `forest-ruts` (960 px), `forest-cones` (1088 px), `forest-fork` (1792 px) and the authored
 448 px boss chamber, and the side rooms `forest-copse-den` and `forest-fork-den` (640 px each), kept out of the list (D205). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
 `forest-2` until D243 and kept their x, object ids and play; the dated sections below that name them were written then. The boss and the healer stay in `forest-3`
 until `forest-4` is built ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)). The `forest-fork` RoomExit
@@ -1657,15 +1657,16 @@ Object positions are on the room card.
 ## forest-3 copse rooms (#855, D205)
 
 `forest-copse`, x 6816-8736 (1920 px, three screens), floor top y 304, side walls at x 6816-6832 and x 8720-8736; appended at the map's end after `forest-ridge`
-and listed after it in `Rooms`, the seventh room of `forest-3`. Its side room `forest-copse-den`, x 8736-9376 (640 px, one screen), is a `SideRoom`
+and listed after it in `Rooms`, the eighth room of `forest-3`. Its side room `forest-copse-den`, x 8736-9376 (640 px, one screen), is a `SideRoom`
 marker and stays out of the play order (D205). Object positions, the sketch and the measurements are on the cards ([ROOM_CARDS.md](ROOM_CARDS.md#forest-copse),
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-copse-den)); the scripted routes are `ForestCopseRoute` (the long room, with and without the nook), `ForestCopseDenRoute` (the escape) and the
 tests `ForestCopseTest` and `ForestCopseDenTest`.
 
 - **Why the room is long and has no checkpoint:** the author's order (#853, 2026-12-05 and 2026-12-06); D105's 15 s retry limit is argued on the card.
+- **Reworked (#954, 2026-12-11):** the plain stone left, and a pit, a step under the decoy's ledge (now y 208) and a stone that strikes ahead at the second burl joined the room; the card has the figures, which replace the older ones below.
 - **Denser (the author, 2026-12-07):** a falling stone at x 7376, a snail at x 7500, a wolf on x 7600-7776, a spider on x 8000-8064 and a leg-hold at x 8576 joined the room. The required route (`ForestCopseRoute`) takes **17.25 s** for eleven beats (17.23 s for six before); the 145 start moments take 15.42 to 19.42 s (19.25 s at most with the longer-warnings assist).
 - **The nook:** a one-way platform at x 7200-7264, y 240, over the first burl's foot. The flying beetle patrols just short of it (x 7152-7168) and its dive cannot reach a hero under it; a hero waiting for the burl's calm under it is safe, one waiting in the open short of it is dived on in some start moments.
-- **The decoy:** a `DecoyPortal` at x 8392-8424 on a one-way ledge (x 8312-8440, y 240), `DecoyStart` on the same ledge at x 8328. The route never leaves the floor. The foreground keeps clear of both portals.
+- **The decoy:** a `DecoyPortal` at x 8392-8424 on a one-way ledge (x 8312-8440, y 208), `DecoyStart` on the same ledge at x 8328. The route never leaves the floor. The foreground keeps clear of both portals.
 - **Foreground and decor:** the installer `tools/parallax_game.py` makes both rooms' layers, and the long room's foreground groups; the long room holds two crowned trees (x 6940 and 8630) and one crownless snag (x 7760) (D162; no crown passes the decor contrast limit in the long room's middle, so a snag stands there, D205). Since the denser room (#890) the middle also has **no tall rising stem**: the longest stretch without one is 2542 px of foreground-layer x (1270 px before), because the old spots of the reeds collide with the new objects and no piece fits (`validateParallax` passes and says so, the D153 exception).
 - **The den is a cave** ([D209](DECISIONS.md#d209-every-side-room-is-a-cave-873-2026-12-07-amends-d108-d153-d162-d163-d177-d205)): a solid ceiling 48 px thick, a floor of bare stone, five falling stones; no tree, foreground or wind.
 - **The den:** a gauntlet with a prize, measured by the escape rate of a hero who replays one learned escape from 121 start moments (12 escape, about 1 in 10, D205). It is not a time-budget room (D173); the sweep and its band are in `ForestCopseDenTest`.

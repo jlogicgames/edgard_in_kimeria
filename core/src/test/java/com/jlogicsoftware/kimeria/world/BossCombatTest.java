@@ -228,7 +228,7 @@ class BossCombatTest {
         gameState(running, "PAUSED"); hotkeys.invoke(running);
         assertFalse(fade.active(), "Pause must ignore the shortcut");
         gameState(running, "PLAYING");
-        for (int room = 1; room <= 8; room++) { // the eight rooms, then the healer before the boss
+        for (int room = 1; room <= 11; room++) { // the eleven rooms, then the healer before the boss
             hotkeys.invoke(running); assertTrue(fade.active());
             hotkeys.invoke(running); // The same/held event must not restart an active transition.
             for (int frame = 0; frame < 4; frame++) fade.update(.25f, () -> {
@@ -462,7 +462,7 @@ class BossCombatTest {
 
     @Test void nextRoomShortcutCanReachTheBossAndCannotAdvancePastTheLastRoom() {
         level = new Level(assets, game, player(), "forest-3", Rectangle::new);
-        for (int room = 1; room <= 8; room++) { // to the boss
+        for (int room = 1; room <= 11; room++) { // to the boss
             assertTrue(level.hasNextRoom());
             level.enterNextRoom(player());
         }
@@ -1303,7 +1303,7 @@ class BossCombatTest {
         enterTheDen(world, running, "forest-copse-den");
         coinsHere(world).get(0).collideWithPlayer();
         leaveTheDen(world, running, "forest-copse-den");
-        enter.invoke(running); // forest-fork (#856)
+        walkTo(world, running, "forest-fork"); // (#856)
         takeTheMushroomFromTheDen(world, running);
         enter.invoke(running); // Healer secures forest-fork before opening.
         var firstMeeting = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
@@ -1322,7 +1322,7 @@ class BossCombatTest {
         assertTrue(running.artifacts().hasFullSet("forest-3"));
         coinsHere(world).forEach(Collectable::collideWithPlayer);
         leaveTheDen(world, running, "forest-copse-den");
-        for (int i = 0; i < 2; i++) enter.invoke(running); // fork, the healer
+        for (int i = 0; i < 4; i++) enter.invoke(running); // ruts, cones, fork, the healer
         var returningMeeting = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
         var language = com.jlogicsoftware.kimeria.localization.Language.ENGLISH;
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_RETURN_GREETING.t(language), returningMeeting.completeText(language));

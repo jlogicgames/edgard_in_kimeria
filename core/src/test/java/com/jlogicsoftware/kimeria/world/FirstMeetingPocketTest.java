@@ -33,6 +33,7 @@ import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
+import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -322,6 +323,35 @@ class FirstMeetingPocketTest {
     @Test void forestBurrTheHedgehog() {
         Set<String> seen = pocket("forest-3", "forest-burr", "hedgehog", Hedgehog.class, 4680, 272, "ROLLED");
         assertTrue(seen.contains(Hedgehog.State.SNIFF.name()), "it unrolls again: " + seen);
+    }
+
+    /** #954: he sets the trunk off at its line and stands in the hollow: it rolls over him, breaks on the step behind and never reaches him. */
+    @Test void forestTumbleTheTrunk() {
+        float floor = 352;
+        Rectangle view = new Rectangle();
+        Level level = h.room("forest-3", "forest-tumble", () -> view);
+        RollingTrunk trunk = null; // the rolling-trunk of the first beat
+        for (var o : level.objects) if (o instanceof RollingTrunk t && (trunk == null || t.getX() < trunk.getX())) trunk = t;
+        assertNotNull(trunk, "rolling-trunk");
+        level.player.position.set(13800 - level.player.getWidth() / 2, 304 - level.player.getHeight());
+        for (int f = 0; f < 60 && trunk.phase() == RollingTrunk.Phase.REST; f++) { h.held.clear(); h.held.add(com.badlogic.gdx.Input.Keys.D); level.update(STEP); }
+        h.held.clear();
+        assertNotEquals(RollingTrunk.Phase.REST, trunk.phase(), "he sets it off at its line");
+        level.player.position.set(13744 - level.player.getWidth() / 2, floor - level.player.getHeight());
+        level.player.velocity.setZero();
+        Vector2 resolution = h.game().logicalResolution();
+        Rectangle box = new Rectangle();
+        Set<String> seen = new TreeSet<>();
+        for (int f = 0; f < POCKET_SECONDS / STEP; f++) {
+            Vector2 camera = level.player.roomCameraTarget();
+            view.set(camera.x, camera.y, resolution.x, resolution.y);
+            level.update(STEP);
+            assertFalse(level.player.isGotHit(), "the hero in the hollow was hit at " + f * STEP + " s");
+            assertEquals(floor, level.player.position.y + level.player.getHeight(), 0.5f, "he stands in the hollow");
+            if (trunk.phase() == RollingTrunk.Phase.ROLLING) assertTrue(view.overlaps(box.set(trunk.centreX(), 240, 1, 48)), "the trunk is in view while it rolls");
+            seen.add(trunk.phase().name());
+        }
+        assertTrue(seen.contains("ROLLING") && seen.contains("BROKEN"), "it rolls over him and breaks: " + seen);
     }
 
     /**
