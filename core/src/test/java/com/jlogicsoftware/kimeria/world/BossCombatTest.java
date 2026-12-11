@@ -275,6 +275,26 @@ class BossCombatTest {
         pressed.clear();
     }
 
+    @Test void aDebugLaunchKeepsItsKeysFromTheBrowser() throws Exception {
+        var catchKeys = KimeriaGame.class.getDeclaredMethod("catchDevKeys");
+        catchKeys.setAccessible(true);
+        Input previous = Gdx.input;
+        Set<Integer> caught = new HashSet<>();
+        Gdx.input = (Input) Proxy.newProxyInstance(Input.class.getClassLoader(), new Class<?>[]{Input.class}, (proxy, method, args) -> {
+            if (method.getName().equals("setCatchKey")) caught.add((Integer) args[0]);
+            return null;
+        });
+        try {
+            catchKeys.invoke(new KimeriaGame(false, false));
+            assertEquals(Set.of(), caught, "Without the tools the browser keeps its keys");
+            catchKeys.invoke(new KimeriaGame(false, true));
+        } finally {
+            Gdx.input = previous;
+        }
+        assertEquals(Set.of(Input.Keys.F1, Input.Keys.F2, Input.Keys.F3, Input.Keys.F4, Input.Keys.F5, Input.Keys.F6,
+            Input.Keys.F8, Input.Keys.F9, Input.Keys.F10), caught);
+    }
+
     @Test void nextLevelAfterBossVictoryGetsAFreshControllablePlayer() throws Exception {
         encounter();
         artifacts.drinkBossElixir("forest-2");

@@ -135,6 +135,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private Level level;
     private final boolean platformTouch;
     private final DisplayControl pageFullscreen;
+    /**
+     * Every build we hand out is a testers' build (D222): web, Android and the desktop installers carry the debug keys and the
+     * FPS counter. The public release sets this to false; a developer run has the tools either way.
+     */
+    public static final boolean TESTER_TOOLS = true;
+    /** The keys of {@link #handleDevHotkeys}: a browser must not also act on them (F5 reloads the page). */
+    private static final int[] DEV_KEYS = {Input.Keys.F1, Input.Keys.F2, Input.Keys.F3, Input.Keys.F4, Input.Keys.F5, Input.Keys.F6,
+        Input.Keys.F8, Input.Keys.F9, Input.Keys.F10};
     private final boolean debugMode;
     private final boolean prefersReducedMotion;
     private boolean screenShake = Settings.DEFAULT_SCREEN_SHAKE;
@@ -340,6 +348,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     @Override
     public void create() {
+        catchDevKeys();
         Localization.current();
         assets = new Assets();
         assets.preloadSounds();
@@ -1703,6 +1712,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F8)) stepVideoPalette();
         if (Gdx.input.isKeyJustPressed(Input.Keys.F9)) stepVideoCrt();
         if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) stepVideoText();
+    }
+
+    void catchDevKeys() {
+        if (!debugMode) return;
+        for (int key : DEV_KEYS) Gdx.input.setCatchKey(key, true);
     }
 
     /**

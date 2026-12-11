@@ -6680,7 +6680,7 @@ Old to new, all measured 2026-11-30. Times in seconds; "d / a" is default / assi
 - **Leaving and returning:** [D164](#d164-leaving-the-game-pauses-a-running-level-2026-11-28) applies unchanged. The screen
   stays on while the game is in front. Textures built at run time from a `Pixmap` (`effects.Shaders`, `effects.SoftDot`)
   are not restored by libGDX after a lost graphics context, so a return to the app must rebuild them.
-- **Other:** the Exit item stays; debug mode is off in a release build; screen shake is on by default, as on the desktop.
+- **Other:** the Exit item stays; debug mode is off in a release build (on in the testers' builds, [D222](#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)); screen shake is on by default, as on the desktop.
 
 ### Releases
 
@@ -6751,7 +6751,7 @@ points above are met where the text does not say, and what was added:
   (`effects.KeptPixmapTexture`), so libGDX uploads them again with the others. On Android, a game built again in the same
   process drops the cached textures and shaders of the old one; the desktop and the web keep theirs. The activity handles every configuration change itself and has one
   instance.
-- **Debug mode** is on in a debug build, as in the other development builds, and off in a release build.
+- **Debug mode** is on in a debug build, as in the other development builds, and off in a release build (on in the testers' builds, [D222](#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)).
 - **Version:** a build is dated today, first of the day, unless `-PandroidVersionName=` says otherwise; `versionCode`
   follows from the name (`-PandroidVersionCode=`, if also given, must match it).
 - **Seen on the emulator, no rule added:** flipping the phone to the other landscape takes the window's focus for a moment,
@@ -7086,6 +7086,7 @@ points above are met where the text does not say, and what was added:
 
 ## D199. Lore pages are optional pickups on ledges, six in the forest ([#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777), 2026-12-04, amends D26, D132)
 
+- **Amended by [D219](#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218):** two of the six pages lie on the way and four in caves.
 - **Status:** The three open points are decided by the author, 2026-12-04. The art, the placement rule, the six rooms and the English texts below were **approved by the author, 2026-12-04** ("all of it", with the change that the page need not be seen from the floor). **Built, 2026-12-05:** the page object and its art and sound, the save and the menu spreads, the six English texts in five catalogs, and one page in each of `forest-1-deadfall`, `forest-1-spider`, `forest-1-hive`, `forest-fissure`, `forest-canopy` and `forest-hollow`. Page 5 lies in the canopy, not in the roost: the roost has no fair ledge, and the author chose the canopy. Not yet played in the running game (the open box of [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)). Source: [PLAYTEST_3.md](PLAYTEST_3.md), F2 and F3.
 - **Decided (author, 2026-12-04):** (1) the unlocked pages **reset with the run**: they live in the level save next to the coins and ingredients, a New Game starts with none, and there is no cross-run collection; (2) a page **only deepens the opening**: it retells and widens facts already in [STORY.md](STORY.md) (the kingdom and the king, the witch banished from a neighbouring land, the attempt to expel her, the curse, Edgard setting out, the healer's three gifts), never a new fact, so no new lore needs approval; (3) the forest holds **six pages**, three in `forest-1` and three in `forest-2`.
 - **What a page is:** a new `Collectable` (a rolled page), picked up through the existing path: the pickup cue and the sound (no flight to a HUD slot, and no HUD slot: [D200](#d200-the-whole-book-is-visible-unfound-pages-are-torn-out-leaves-821-2026-12-05-amends-d191-d199)), kept at a checkpoint or a level change and lost with the room when the hero dies before one (D26, `Level.keepPickups`). Taking it costs no time and opens nothing at once; its story spread is added to "The tale so far" ([#775](https://github.com/jlogicgames/edgard_in_kimeria/issues/775)) and a small "new page" mark shows on that menu entry. A page is never a beat of D105 (a pickup) and never on the required route.
@@ -7331,7 +7332,7 @@ points above are met where the text does not say, and what was added:
 - **Status:** all seven findings decided by the author on 2026-12-06; where each stands is on its line below. All seven landed, and on 2026-12-07 the author played the merged build and reported it OK (platform not stated): the running-game check of #868 to #874, now closed with all boxes ticked. Record, analysis and the issue of each change: [PLAYTEST_5.md](PLAYTEST_5.md); umbrella [#875](https://github.com/jlogicgames/edgard_in_kimeria/issues/875). Build and device: the web build from before #866, Chrome on Windows, keyboard, Polish text; the player finished the game and died most in the side rooms (no counts).
 - **Decisions:**
   - **Witch tale ([#868](https://github.com/jlogicgames/edgard_in_kimeria/issues/868), landed in PR 878 on 2026-12-06; checked in the running game on 2026-12-07):** the list of traps goes; "Edgard, the wicked witch has sown this wood with traps. Keep quick feet. Go on." The word "traps" stays (D188 update of 2026-12-05).
-  - **Level and room label ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869)):** a small label with the level and the room is shown in every build, desktop and web; F1 to F6 and the FPS label stay debug-only (#153), which this release contract keeps ([DEVELOPMENT.md](DEVELOPMENT.md)); landed in PR 881 on 2026-12-06, checked in the running game on 2026-12-07. Position and text approved by the author on 2026-12-06: at the bottom centre (`Hud.ROOM_LABEL_TOP` 340, the 12 px face), because at the top centre it covered the touch pause button; `forest-2 | room 5/12 | forest-roost`, `forest-2 | side | forest-fork-den`, `forest-2 | room 12/12 | forest-boss`, with `|` as the separator because the baked 12 px face has no middle dot (the issue proposed `·`). Hidden where the FPS label is hidden; rebuilt only when the room changes (`ui.RoomLabel`), measured 0.1 to 0.2 B/frame in `AllocationBudgetTest.roomLabelTextAndDraw` (ceiling 8); `RoomLabelTest` pins the three strings and the box against the HUD. Frames: `docs/references/room-label/`. Checked in the running game: the author played the merged build on 2026-12-07 and reported it OK (platform not stated). **Update (2026-12-09, [#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902), [PR 911](https://github.com/jlogicgames/edgard_in_kimeria/pull/911), [D213](#d213-sixth-external-playtest-findings-and-direction-899-to-906-2026-12-09)):** the label's place, size and text stand; over the pause menu the menus' key list ends 4 px above it.
+  - **Level and room label ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869)):** a small label with the level and the room is shown in every build, desktop and web; F1 to F6 and the FPS label stay debug-only (#153), which this release contract keeps ([DEVELOPMENT.md](DEVELOPMENT.md); amended by [D222](#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)); landed in PR 881 on 2026-12-06, checked in the running game on 2026-12-07. Position and text approved by the author on 2026-12-06: at the bottom centre (`Hud.ROOM_LABEL_TOP` 340, the 12 px face), because at the top centre it covered the touch pause button; `forest-2 | room 5/12 | forest-roost`, `forest-2 | side | forest-fork-den`, `forest-2 | room 12/12 | forest-boss`, with `|` as the separator because the baked 12 px face has no middle dot (the issue proposed `·`). Hidden where the FPS label is hidden; rebuilt only when the room changes (`ui.RoomLabel`), measured 0.1 to 0.2 B/frame in `AllocationBudgetTest.roomLabelTextAndDraw` (ceiling 8); `RoomLabelTest` pins the three strings and the box against the HUD. Frames: `docs/references/room-label/`. Checked in the running game: the author played the merged build on 2026-12-07 and reported it OK (platform not stated). **Update (2026-12-09, [#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902), [PR 911](https://github.com/jlogicgames/edgard_in_kimeria/pull/911), [D213](#d213-sixth-external-playtest-findings-and-direction-899-to-906-2026-12-09)):** the label's place, size and text stand; over the pause menu the menus' key list ends 4 px above it.
 
   - **Polish opening ([#870](https://github.com/jlogicgames/edgard_in_kimeria/issues/870), landed in PR 879 on 2026-12-06; checked in the running game on 2026-12-07):** `INTRO_LEAF_4` in `pl.json` ends "To dopiero przygrywka. Bajka dopiero się zaczyna."; the other catalogs are unchanged.
   - **Side-room portal ([#871](https://github.com/jlogicgames/edgard_in_kimeria/issues/871), landed in PR 880 on 2026-12-06; checked in the running game on 2026-12-07):** redder, with the red halo back. This **reverses the look change of 2026-12-06** (D205, "Look changed", [#866](https://github.com/jlogicgames/edgard_in_kimeria/issues/866)). The author approved the look on the frame, then played the merged build on 2026-12-07 and reported it OK (platform not stated).
@@ -7530,7 +7531,7 @@ points above are met where the text does not say, and what was added:
 
 ## D218. Ordinary rooms are short: 5 to 10 s mastered, about 12 a level (2026-12-10, amends D3, D19)
 
-- **Status:** Accepted by the author, 2026-12-10.
+- **Status:** Accepted by the author, 2026-12-10. *Amended by [D219](#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218): the Forest's later levels have more and longer rooms; the 20 s ceiling is read at the slowest start.*
 - **Problem:** D19 aimed at about 20 seconds of mastered traversal in an ordinary room and the content model at five rooms a level.
   The shipped rooms are far shorter and more numerous. `forest-1` has 12 rooms whose mastered routes
   ([ROOM_CARDS.md](ROOM_CARDS.md)) add up to 82.6 s, 6.9 s a room, and the author plays it in about 1.5 minutes. The longest
@@ -7549,6 +7550,102 @@ points above are met where the text does not say, and what was added:
   Neither figure is measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)). It replaces the
   100-room model, which assumed five rooms a level.
 - **Details:** [Pacing](GAME_DESIGN.md#pacing-and-duration), [replay budget](ROOMS.md#replay-budget-70).
+
+## D219. The Forest is five levels that grow longer and harder (2026-12-11, amends D3, D6, D8, D105, D199, D205, D218)
+
+- **Status:** accepted by the author: the list under "Decided" on 2026-12-10 and 2026-12-11, the figures and the plan on 2026-12-11. Nothing is built by this entry.
+- **Problem:** a practised player clears the Forest in about 4 minutes plus 10 s of boss, mostly by holding right and jumping now and then. Measured
+  with a throwaway headless probe (100 seeded runs a room, right held, random jumps, levers pulled): `forest-1-mob` 68 passes of 100,
+  `forest-1-escalators` 55, `forest-roost` 50, `forest-1-deadfall` 24, `forest-1-route` 15, `forest-1-spider` 14, `forest-gate` 9, `forest-glade` 7,
+  `forest-fissure` and `forest-canopy` 5, `forest-1-traps`, `forest-hollow` and `forest-entry` 3, `forest-ridge` 2, the rest 0 (`forest-1-tree` and
+  `forest-walls` only because of their height). Without jumps no room passes. The cause: the falling branch, the stone and the rotten log act after a
+  delay, so a runner is gone when they land.
+- **Decided (the author):**
+  - `forest-0`, `forest-1` and `forest-2` stay the introduction; `forest-3` and `forest-4` are new. A level has more rooms than the one before it (a flat
+    twelve was rejected), and every new level brings new threats. All of it is built, with no trial first.
+  - A room replay of up to **20 s** is fine, **measured from the slowest start moment** (the longest wait for a rhythm).
+  - A room puts its **hardest part first** and ends with a short finish.
+  - The four wolf rooms (`forest-glade`, `forest-ridge`, `forest-copse`, `forest-fork`) with the side dens of the last two move to `forest-3`; `forest-2`
+    gets simpler rooms in their place. The boss and the healer before it move to `forest-4`.
+  - The game saves inside a level, on entering each room.
+  - **Coins:** most lie in side rooms, with a surplus over the elixir's price, to be tested in play. The author's example: ten in the Forest, price six,
+    four on the way and six in caves. The healer counts the coins of the whole Forest.
+  - **Pages:** of the six, two lie on the way and four in caves (more pages: [#940](https://github.com/jlogicgames/edgard_in_kimeria/issues/940)).
+  - **Every stage is somewhat longer than the one before it** (2026-12-11): the Swamp is longer than the Forest, the Steppe longer than the Swamp, the
+    Fortress the longest. It grows by a
+    level: **Forest 4 levels and the tutorial, Swamp 5, Steppe 6, Fortress 7**, 22 and the tutorial in all. The Forest plans 60 rooms in its four
+    levels, 15 a level; at the same 15 the campaign would be about 336 rooms with the tutorial, and at D218's unmeasured 60 s a room and 2 minutes of
+    boss and story a level **a little over 6 hours**, beyond the target of 4 to 5. The rooms of each later stage are decided with its own plan, and the
+    first new-player times ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) settle whether the target or the rooms give way.
+- **The figures and the plan (approved by the author, 2026-12-11):**
+
+  | Level | Rooms | Knots a room (D220) | Blind-run passes of 100 | A clean room |
+  | --- | ---: | ---: | ---: | ---: |
+  | `forest-0` | 6 | none | not judged | as today |
+  | `forest-1` | 12 | 0 to 1 | at most 20 | 5 to 9 s |
+  | `forest-2` | 14 | 1 | at most 5 | 7 to 11 s |
+  | `forest-3` | 16 | 2 | at most 1 | 10 to 15 s |
+  | `forest-4` | 18 and the boss | 3 | 0 | 14 to 20 s |
+
+  - **Softer caves** for coins and pages, which about every second try gets out of, beside today's two hard dens (about 1 in 10).
+  - **A soft cave's portal is blue, without a halo**; red with a halo keeps meaning "hard to leave".
+  - **Both ingredients of the elixir lie in `forest-4`**, so that the healer's way back reaches them: the Bat on the way, the Mushroom in a soft cave.
+  - **The healer's way back leads to the room where the nearest missing thing lies**, not to the start of the level (18 rooms, about 5 minutes).
+  - The room-by-room plan, the coins, the ingredients and the pages: [FOREST_PLAN.md](FOREST_PLAN.md).
+- **Amends:** D218 (a level of about 12 rooms, 5 to 10 s a room, four equal stages of five levels) and D3 (the same replay figures): the late levels are longer, the 20 s ceiling stays and is
+  now read at the slowest start. D105: the split of a room whose retry passes about 15 s no longer binds `forest-3` and `forest-4`; its density band does.
+  D6: the elixir's coins are a price met from the whole Forest's coins, not every coin of one level, and the collection return no longer leads to the
+  first room. D8: no save inside a level. D199: three pages in
+  `forest-1` and three in `forest-2`, all on safe ledges. D205: the dens' place, and every side room being a hard one.
+- **Not amended:** one hit kills (D2), traps visible before they fire (D71), something new in every room (D72), the density band (D105), never padding (D218),
+  passages of 48 px (D167), side rooms are caves (D209), every mandatory exit reachable without ammunition (D26).
+
+## D220. A blind run fails: colliding opposites, striking ahead, and the knot (2026-12-11, details D219)
+
+- **Status:** the two tools and the ground rule are the author's, 2026-12-10. The knot's definition, its counts (D219) and the falling branch's exception were
+  approved by the author on 2026-12-11.
+- **Decided (the author):**
+  - **Collide opposites:** right after a trap that punishes stopping (a falling stone) stands one that punishes running (a swarm); a pit, a stake and a swarm in
+    one jump.
+  - **Strike ahead:** a trap aims where a steadily running hero will be; stopping saves him. This is the 1994 spirit. D71 holds: it is seen before it fires.
+  - **Uneven ground** (bumps, ledges, pits) grows smoothly through the Forest and is always combined with a trap, never there alone.
+- **Approved with the plan:**
+  - A **knot** is a spot where floor and air are both dangerous and only a short window lets the hero through. It is counted on the room's card. A knot uses
+    only threats already met, so it never stands in a first meeting's pocket (D105).
+  - **Hardest first** is read as: the last knot ends at least 3 s before the exit on the mastered route.
+  - The **falling branch** keeps falling behind a walker in `forest-0` and `forest-1`.
+  - A stone that strikes ahead **looks different** from one that does not ([TRAPS.md](TRAPS.md#the-stone-that-strikes-ahead)).
+- **With the longer-warnings assist** (D11) a strike ahead lands after a runner has passed. That is the assist doing its work; blind runs are measured without it.
+
+## D221. Six new Forest threats (2026-12-11, details D219)
+
+- **Status:** the six and what each one does are accepted by the author, 2026-12-10, and the cards on 2026-12-11. The numbers in them are starting values, tuned when
+  each is built.
+- **Decided (the author):** `forest-3` brings the **magpie** (drops a cone where the running hero will be; stopping makes it miss), the **hedgehog** (rolled up,
+  neither sword nor stomp kills it; wait until it unrolls) and the **rolling trunk** (rolls down a bump at the hero; hide in a hollow). `forest-4` brings the
+  **owl** (while its eyes are open it strikes a hero who moves; freeze), the **snare** (hangs the hero up without killing him; a sword cut frees him; dangerous
+  inside a knot) and the **bramble chase** (a wall of thorns drives the hero through one whole room before the boss).
+- **Cards:** [TRAPS.md](TRAPS.md#designed-traps-of-the-longer-forest-d221) (rolling trunk, snare, bramble chase, the stone that strikes ahead) and
+  [GAME_DESIGN.md](GAME_DESIGN.md#magpie-card-approved-d221) (magpie, hedgehog, owl).
+- **Exceptions the cards need, each argued there:**
+  - *The snare does not kill.* D42 says all traps are lethal. The snare is the author's exception: it takes time, and something else kills.
+  - *The sword works while hanging.* Today it swings on the floor only (D10). Without this the snare cannot be cut.
+  - *The owl's opening eyes are its whole warning.* D100 asks for a notice, then a wind-up; here the warning runs on a clock before anything can be struck.
+  - *The chase always restarts.* D7 keeps a trap's state on a revisit; a wall that stayed where it stopped would bar the room (D26).
+
+## D222. Every build handed out is a testers' build (2026-12-11, amends D178, D208 and the release contract of #153)
+
+- **Status:** Accepted by the author, 2026-12-11.
+- **Problem:** the Pages web build, the Android APK and the desktop installers had the debug tools cut out, as a public release
+  would. Everyone who has them today is a tester.
+- **Decision:** all three carry the tools: F1 to F6, F8 to F10 ([Controls](GAMEPLAY.md#controls)) and the FPS counter, with one
+  switch, `KimeriaGame.TESTER_TOOLS`. The public release sets it to false ([PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md)).
+- **Browser keys:** with the tools on, the game takes those F-keys from the browser, so F5 does not reload the page. F11, F12
+  and the browser's own shortcuts with Ctrl or Cmd stay.
+- **Unchanged:** losing focus still pauses every build handed out (D164); only a developer run (`run`, `runDev`, the web debug
+  launcher) skips that. The web build stays optimized and obfuscated without source maps, and the APK stays a signed release
+  build that installs over the last one. F7 is still the `runDev` host's.
+- **Touch:** the cheats are keys, so a phone without a keyboard gets the FPS counter and no cheats.
 
 ## D226. Entering a room saves the run (2026-12-11, amends D6, D8, D205)
 
@@ -7578,7 +7675,7 @@ points above are met where the text does not say, and what was added:
 
 ## D228. A room must stop a blind runner (2026-12-11, details D105)
 
-- **Status:** the author decided on 2026-12-11 that running blind is blocked more with every level. The limits, passes out of 100, are a proposal the author has not confirmed: `forest-1` 20, `forest-2` 5, `forest-3` 1, `forest-4` 0.
+- **Status:** the author decided on 2026-12-11 that running blind is blocked more with every level. The limits, passes out of 100, were approved with the plan ([D219](#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218)): `forest-1` 20, `forest-2` 5, `forest-3` 1, `forest-4` 0.
 - **The check:** `BlindRunnerTest` (about 6 s of `:core:test`) runs a hero who holds right, jumps at random and pulls every lever, 100 seeded times through every main-route room; a run passes when it reaches the exit (the flag, in a last room) within 25 s.
 - **The ratchet:** a room over its limit is listed in the test with its measured passes and the reason (reworked in step 3). The number may only go down: a rise fails, a fall asks for the lower number, and a room within its limit must leave the list.
 - **Left out:** the tutorial `forest-0`, whose job is to be passable, and the boss's room, which has no exit to run to. **A room with nothing lethal is not left out:** one a blind runner passes is what the check is for, and one it cannot pass costs nothing to keep.

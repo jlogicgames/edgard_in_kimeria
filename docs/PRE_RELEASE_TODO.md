@@ -21,6 +21,7 @@ do not wait for every campaign room or every item in this checklist to be finish
 
 - [ ] Confirm the planned mechanics are implemented and identify the release revision.
   Update affected expectations below against the agreed design before testing.
+- [ ] Set `KimeriaGame.TESTER_TOOLS` to false ([D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)) and check that the release builds show no FPS counter and ignore the debug keys.
 - [ ] Run the core tests and build desktop and release web output:
   `./gradlew :core:test buildDesktop buildWeb`. Record actual results for that revision;
   historical test counts are not release evidence.

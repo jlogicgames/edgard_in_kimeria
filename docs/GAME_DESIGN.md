@@ -245,7 +245,9 @@ simple, lethal, organic hazards on the ground and overhead, grouped by trigger f
 between detonating it from afar and a riskier bypass; the required route never needs
 ammunition (D26). The tablet gate is not decided there; see #136 and #139.
 
-**Author's working structure:** five levels per stage, about 12 rooms per level ([D218](DECISIONS.md#d218-ordinary-rooms-are-short-5-to-10-s-mastered-about-12-a-level-2026-12-10-amends-d3-d19)).
+**Author's working structure:** the Forest has four levels and the tutorial, the Swamp five, the Steppe six, the Fortress seven.
+Levels grow within a stage, and **every stage is somewhat longer than the one before it**: Forest, then Swamp, Steppe and Fortress, the longest
+(the author, 2026-12-11, [D219](DECISIONS.md#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218)). The Forest is planned at 66 rooms.
 Validate this planning model with authored levels. Distribution of new elements,
 boss roster and boss placement remain open.
 
@@ -281,6 +283,10 @@ story scenes, transitions, optional pickups or side rooms; the boss is counted w
 bosses included, about the main story of Katana Zero. A level then takes about 12 to 15 minutes: its rooms and an assumed
 2 minutes of boss and story. The 60 s a room and those 2 minutes are not measured
 ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
+
+The table's equal stages are D218's. Since [D219](DECISIONS.md#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218)
+the Forest is planned at 66 rooms and every later stage is longer, by a level each: 22 levels and the
+tutorial. At the Forest's 15 rooms a level that is about 336 rooms: by the same arithmetic a little over 6 hours.
 
 This is arithmetic, not a duration promise. Add separate dialogue, exploration,
 optional routes and fights only when room timings have not already included them.
@@ -679,6 +685,8 @@ below when the hero enters their awareness area (the hearing range).
 | Flying beetle | A beetle in flight that flies to and fro along a level line, rising over a ledge or a low rock in its way (asked for as "looks like a bat, flies around on its own"; its card sets the look and the flight). | Explodes near the hero. Built: the card below (D145), met in `forest-roost` ([#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)). |
 | Wolf | Fast runner, faster than the hero. Trots to and fro along its path, or leaps a route of steps and gaps. | Sees and hears the hero, sprints after them and bites in a long, low lunge; answers a jump and a swing; the most dangerous Forest monster. Built: the cards below (D115, D158). |
 | Mosquito swarm (author's request, 2026-11-25) | A cloud of mosquitoes. Flies like the Bat: straight to and fro along an authored horizontal or vertical trajectory; it does not react to the hero. Built at half the Bat's speed (the author's playtest, 2026-11-27). | Touching it kills, and so does landing on it (a stomp kills the hero, not the swarm). The sword only scatters it a little and it gathers back; only a thrown stone, a thrown torch (added with the card's approval) or a fireball kills it. Jump over it or go around it. Built: the card below (D151), met in `forest-hollow` ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)); it returns in the Swamp, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646). |
+
+Three more are designed for the longer Forest ([D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219)): the magpie, the hedgehog and the owl (cards below).
 
 The inherited RedMob and Bat keep their behaviour, frames, timing and boxes and were redrawn on 2026-11-21 in the danger
 family with a red of their own, apart from the bugs' crimson and rose (colours: [ART_DIRECTION.md](ART_DIRECTION.md), section 1,
@@ -1183,6 +1191,69 @@ notice frames are in `art/objects/enemy/red-mob.grid` and `yellow-mob.grid` (she
 `AllocationBudgetTest.walkingMobsThroughTheRealLevel` (2.5 B/frame measured, ceiling 8). The author accepted the new frames
 and sounds with that check.
 
+### Magpie card (approved, D221)
+
+*The idea is the author's, 2026-12-10; the card was approved by the author on 2026-12-11 ([D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219)). Numbers are starting values, tuned when it is built.*
+
+Every monster so far hits the place where the hero is or was, so running on is always right. The magpie hits the place where he **will be**. Its question:
+**can you stop?**
+
+| Item | Approved card |
+| --- | --- |
+| What the player sees first | a black and white bird with a long tail on a bough about 160 px up, tossing a pine cone and catching it again. The bough grows from a trunk (D122); its danger colour is in the eye and the cone |
+| Senses, notice (D100) | sees 224 px both ways along the floor, cut by solids. A hero in sight: it freezes with the cone in its beak, cocks its head and gives its own rattling call, 0.5 s. No mark over its head |
+| What kills | the cone only. The bird never leaves the bough and is harmless to touch |
+| The throw | only at a hero who is **moving along**. Wind-up 0.4 / 0.8 s: it rears back, and a shadow grows on the floor at the spot it has chosen, where his speed will have carried him. The cone falls 0.6 s and bursts there, hit or miss. Then 2.0 s until it can throw again |
+| Every answer | **stop**, or turn back, once the shadow shows: the spot is fixed. Walk on under it in the 2.0 s. Stand still and it only plays with its cone. Sword: cuts the cone in the air, does not reach the bird. Stomp: only from a ledge above the bough. Fireball, thrown stone or torch: kills it, or breaks the cone and flies on. No answer needs ammunition |
+| Why a blind runner fails | about 133 px ahead of him is exactly where he is when the cone lands; a jump does not change his speed |
+| A good opposite | a log that crumbles under a hero who stops; a low swarm coming up behind; a plain falling stone, which hits the one who stands |
+| Reskin? | no. The snail shoots along a level line at anyone on it and is jumped; the stone that strikes ahead does it once, from a fixed place. The magpie does it again and again wherever he runs |
+| With the assist | the longer wind-up lands the cone behind a runner (D220) |
+| Fits the rules? | one hit: yes. Room height: yes, the bough hangs at about y 144. The aim is worked out from his speed, never rolled (D7) |
+| Body (D101) | it falls and lies on the floor, wings open |
+| First met | `forest-nest` (`forest-3`): the pocket is beyond its 224 px, where it is seen tossing its cone |
+
+### Hedgehog card (approved, D221)
+
+*The idea is the author's, 2026-12-10; the card was approved by the author on 2026-12-11 ([D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219)). Numbers are starting values, tuned when it is built.*
+
+The answers a careless player has are swing, stomp and run. The hedgehog closes all three for a moment. Its question: **can you wait for it?**
+
+| Item | Approved card |
+| --- | --- |
+| What the player sees first | a small hunched beast, about 14 px tall, shuffling to and fro at 20 px/s with its spines flat; a bare snout is the soft side |
+| Senses, notice (D100) | hears 160 px either way at its own height. It stops, its snout goes up, it huffs: 0.5 s |
+| What kills | its **spines**, while it is rolled up: touching it, also in the middle of a swing, and landing on it |
+| The cycle, while he is near | rolls up with the spines rising (0.4 / 0.8 s, harmless), **rolled up 1.6 s**, unrolls 0.3 s, **sniffs about 1.0 s, soft**, and again. It never moves from its spot while he is near |
+| Every answer | **wait until it unrolls**, then sword or stomp it. Rolled up, the sword clinks and does nothing. Fireball, thrown stone or torch: kills it at any time, at a price, never needed. Jumping over it works where there is room |
+| Why a blind runner fails | from 160 px he needs 1.2 s, and after 0.9 s it is rolled up. He runs, swings or drops on to spines |
+| Where it must stand | **where it cannot simply be jumped:** a 48 px tunnel, or under a swarm or a bat. On open floor it is one hop, so only its first meeting is there |
+| A good opposite | something that punishes the wait: a puffball or a hive over the waiting place, a stone that falls on the one who stands, the bramble chase |
+| Reskin? | no, with that placing. The snail shoots and is harmless to touch; here touch is the danger and there is no shot. The RedMob in the tunnel of `forest-1-guard` is closest, and the sword beats it at any moment |
+| Fits the rules? | one hit: yes. Passage (D167): a 48 px tunnel is the lowest allowed and is enough |
+| Body (D101) | on its back, spines down, four paws up |
+| First met | `forest-burr` (`forest-3`): from a step 48 px up it is heard and seen rolling up below; the tunnel comes after |
+
+### Owl card (approved, D221)
+
+*The idea is the author's, 2026-12-10; the card was approved by the author on 2026-12-11 ([D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219)). Numbers are starting values, tuned when it is built.*
+
+From the 1994 Forest (the owl on the high branch, [ORIGINAL_TRAPS.md](ORIGINAL_TRAPS.md), scene S13). Its question: **can you stand perfectly still, when you are told to?**
+
+| Item | Approved card |
+| --- | --- |
+| What the player sees first | a big owl on a high bough, about y 96, asleep; then two great eyes that open, look and shut, over and over. The eyes are the brightest thing in the room |
+| The clock | shut 2.4 s, **lids lifting 0.4 / 0.8 s, open 1.2 s**, the same on every try; it starts anew with the room. The first time he comes within 256 px it turns its head to him and hoots, 0.5 s |
+| What kills | while the eyes are open, **any movement of his own** within 256 px and in its sight: a step, a jump, a fall, a swing, a throw. It dives on him, 0.35 s, and does not miss. Being carried by a lift is not his movement |
+| Every answer | **freeze**, feet on the floor, before the eyes are open; or stand behind something solid, which hides him; or pass while they are shut (about 350 px of running). Stomp: no. Sword: the blade meets the dive if it is already out, a hard answer for the brave. Fireball, thrown stone or torch: kills it. No answer needs ammunition |
+| Why a blind runner fails | he is moving, and a jump begun too late is still in the air when the eyes open |
+| A good opposite | everything that kills the one who stands: the plain falling stone, a crumbling log, a swarm, the snare (cutting it is a movement) |
+| Reskin? | no. Every clocked trap makes one **place** deadly for a time; the owl makes **moving** deadly everywhere it can see |
+| Warning | D100 asks for a notice and then a wind-up. Here the lifting lids are the wind-up, and they come before he does anything; the dive needs no second one. The author approved this exception with the card (D221) |
+| Fits the rules? | one hit: yes. Room height: yes, it sits at y 96 and the moon is kept clear of it. It must not see farther than the player does, hence 256 px of the 320 in view |
+| Body (D101) | falls and lies with one wing spread, eyes shut |
+| First met | `forest-hush` (`forest-4`): the pocket is just out of its 256 px, the eyes in full view |
+
 ## Rooms, dangers and skill development
 
 A room should provide a short meaningful section for observation and execution.
@@ -1242,7 +1313,7 @@ protection may require explicitly revising previous decisions.
 Further discussion must specify:
 
 1. Forest, Swamp and Fortress mechanics, plus concrete Steppe wind rules.
-2. Validation of five levels × about 12 rooms per stage, pacing, bosses and fragment acquisition.
+2. Validation of 4, 5, 6 and 7 levels a stage (D219), pacing, bosses and fragment acquisition.
 3. Double-jump acquisition (including on ladders) (the wall jump was removed, D121); #95 dispatch and #99 ladders are implemented.
 4. Ranged stock, rare refills and restoration after Continue.
 5. Elixir/fireball prices, coin income, recipes, purchase limits and collection/return boundaries.

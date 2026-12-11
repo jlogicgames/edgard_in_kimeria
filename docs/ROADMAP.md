@@ -255,7 +255,7 @@ next experiment. Four stage names/icons alone do not complete the mechanics MVP.
 - [ ] [#124](https://github.com/jlogicgames/edgard_in_kimeria/issues/124) Integrate stage → levels → rooms and Forest → Swamp → Steppe → Fortress.
   The existing overarching campaign task is [#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94).
 - [ ] [#125](https://github.com/jlogicgames/edgard_in_kimeria/issues/125) Reconcile its details with current design: the two existing forest levels
-  form Forest's starting base; five levels per stage remains an expansion hypothesis.
+  form Forest's starting base; the levels of the later stages (D219) remain an expansion hypothesis.
 - [ ] [#126](https://github.com/jlogicgames/edgard_in_kimeria/issues/126) Integrate transitions within/between stages, the world-map presentation
   from #94 and an ending only after the full campaign. Final map art can follow later.
 - [ ] [#127](https://github.com/jlogicgames/edgard_in_kimeria/issues/127) Implement phase 1's persistence decisions: Continue at level entry,
@@ -326,7 +326,7 @@ for the remaining stages.
 - [ ] [#134](https://github.com/jlogicgames/edgard_in_kimeria/issues/134) Develop Forest and Swamp, then Steppe with double-jump acquisition,
   then Fortress accounting for all learned tools.
 - [ ] [#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135) Add levels in small complete batches and repeat external checks,
-  especially for new mechanics; external checks fill the cards' "First learning" field (D72). Five levels × about 12 rooms (D218) is a scope hypothesis,
+  especially for new mechanics; external checks fill the cards' "First learning" field (D72). Four, five, six and seven levels a stage (D219) is a scope hypothesis,
   not a requirement to fill a grid with repetitive tasks.
 - [ ] [#136](https://github.com/jlogicgames/edgard_in_kimeria/issues/136) Place four mandatory tablet fragments and optional ingredients/coins.
   Define where/how each fragment is obtained and how the next objective is understood.

@@ -551,7 +551,7 @@ a small fixture with the removed practice objects (116-119), the ladder (123/124
 ## A room stops a blind runner (D228)
 
 A hero who holds right, jumps at random and pulls every lever must rarely reach a room's exit: out of 100 seeded runs at most
-20 in `forest-1`, 5 in `forest-2`, 1 in `forest-3` and 0 in `forest-4` (proposed limits, [D228](DECISIONS.md#d228-a-room-must-stop-a-blind-runner-2026-12-11-details-d105)).
+20 in `forest-1`, 5 in `forest-2`, 1 in `forest-3` and 0 in `forest-4` (limits of [D219](DECISIONS.md#d219-the-forest-is-five-levels-that-grow-longer-and-harder-2026-12-11-amends-d3-d6-d8-d105-d199-d205-d218), checked by [D228](DECISIONS.md#d228-a-room-must-stop-a-blind-runner-2026-12-11-details-d105)).
 `BlindRunnerTest` runs every main-route room but the tutorial's and the boss's; the rooms over their limit today stand in its `RATCHET`,
 whose numbers may only go down. After building or changing a room, run `./gradlew :core:test --tests '*BlindRunnerTest'` and read
 `core/build/reports/blind-runner.txt`: it says where the runs die. A room most runs leave alive needs a threat where they get through,

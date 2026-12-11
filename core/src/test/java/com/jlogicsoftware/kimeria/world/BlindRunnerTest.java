@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * A room with nothing lethal is not exempt: a blind runner that passes it is exactly what this check must catch, and a room it cannot
  * pass costs nothing to keep.
  * <p>
- * The limits in {@link #LIMITS} are proposed by the author's session, not explicitly confirmed (2026-12-11). {@link #RATCHET} lists the rooms
+ * The limits in {@link #LIMITS} were approved by the author (D219). {@link #RATCHET} lists the rooms
  * over their limit today with the passes measured; it may only go down (see {@link #verdict}). The report for the room designer, with where
  * the runs die and where the stuck ones end, goes to {@code build/reports/blind-runner.txt} of the module.
  */
