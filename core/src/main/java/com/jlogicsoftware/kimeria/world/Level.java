@@ -19,7 +19,9 @@ import com.jlogicsoftware.kimeria.effects.BeetleFx;
 import com.jlogicsoftware.kimeria.effects.BossFx;
 import com.jlogicsoftware.kimeria.effects.RemainsFx;
 import com.jlogicsoftware.kimeria.effects.ParticleTextures;
+import com.jlogicsoftware.kimeria.effects.MagpieFx;
 import com.jlogicsoftware.kimeria.effects.SnailFx;
+import com.jlogicsoftware.kimeria.effects.HedgehogFx;
 import com.jlogicsoftware.kimeria.effects.OwlFx;
 import com.jlogicsoftware.kimeria.effects.WolfFx;
 import com.jlogicsoftware.kimeria.effects.SpiderFx;
@@ -47,7 +49,9 @@ import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
+import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
+import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
 import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
@@ -79,9 +83,11 @@ import com.jlogicsoftware.kimeria.entity.objects.OwlBough;
 import com.jlogicsoftware.kimeria.entity.objects.LethalHazard;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
+import com.jlogicsoftware.kimeria.entity.objects.MagpieBough;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
+import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.entity.objects.FalseHoneyFungus;
 import com.jlogicsoftware.kimeria.entity.objects.FungusTrap;
@@ -162,6 +168,17 @@ public class Level implements WorldObject {
         @Override public void caught(DeadfallTrap trap) {
             fx.barkChips(trap.snagX(), trap.snagY());
             if (game.playSounds()) game.playSound(DEADFALL_KNOCK_SOUND);
+        }
+    };
+    /** The rolling trunks' sounds and shake (#951, D221, D93): one listener for every trunk; each beat is heard only while the trunk is in the camera's view. */
+    private final RollingTrunk.Listener trunkListener = new RollingTrunk.Listener() {
+        @Override public void warned(RollingTrunk trunk) { trunkSound(trunk, DEADFALL_CREAK_SOUND); }
+        @Override public void released(RollingTrunk trunk) { trunkSound(trunk, PLATFORM_CRACK_SOUND); }
+        @Override public void rumbled(RollingTrunk trunk) { trunkSound(trunk, TRUNK_RUMBLE_SOUND); }
+        @Override public void broke(RollingTrunk trunk) {
+            if (!trunkInView(trunk)) return;
+            fx.shake().start(ScreenShake.TRUNK_AMPLITUDE_PX, ScreenShake.TRUNK_SECONDS);
+            if (game.playSounds()) game.playSound(TRUNK_BREAK_SOUND);
         }
     };
     /** The hero's body for the honey fungi's zone test (D63): one box refilled on every ask, so no frame allocates. */
@@ -251,8 +268,14 @@ public class Level implements WorldObject {
     /** The spiders' silk glints, leap line, bites, drops and deaths (#328, D102, D103): one for the level. Cleared with the room. */
     private final SpiderFx spiderFx = new SpiderFx(TimeUtils.nanoTime() ^ SPIDER_FX_SEED_MIX);
     private static final long SNAIL_FX_SEED_MIX = 0xD1B54A32D192ED03L;
+    private static final long HEDGEHOG_FX_SEED_MIX = 0x8CB92BA72F3D8DD7L;
     /** The snails' wind-up specks, gob drips and splats and deaths (#329, D106): one for the level. Cleared with the room. */
     private final SnailFx snailFx = new SnailFx(TimeUtils.nanoTime() ^ SNAIL_FX_SEED_MIX);
+    /** The hedgehogs' roll-up specks, clink sparks and deaths (#950, D221): one for the level. Cleared with the room. */
+    private final HedgehogFx hedgehogFx = new HedgehogFx(TimeUtils.nanoTime() ^ HEDGEHOG_FX_SEED_MIX);
+    private static final long MAGPIE_FX_SEED_MIX = 0x9FB21C651E98DF25L;
+    /** The magpies' cone sparks, landing bursts, cuts and deaths (#949, D221): one for the level. Cleared with the room. */
+    private final MagpieFx magpieFx = new MagpieFx(TimeUtils.nanoTime() ^ MAGPIE_FX_SEED_MIX);
     private static final long WOLF_FX_SEED_MIX = 0xFF51AFD7ED558CCDL;
     /** The wolves' wind-up breath, skid and bite dust, jaw glints and deaths (#331, D115): one for the level. Cleared with the room. */
     private final WolfFx wolfFx = new WolfFx(TimeUtils.nanoTime() ^ WOLF_FX_SEED_MIX);
@@ -404,6 +427,8 @@ public class Level implements WorldObject {
     private boolean rumbling;
     private static final String WALL_RUMBLE_SOUND = "wall_rumble", GRIT_FALL_SOUND = "grit_fall", STONE_IMPACT_SOUND = "stone_impact", BRANCH_IMPACT_SOUND = "branch_impact";
     private static final String DEADFALL_CREAK_SOUND = "deadfall_creak", DEADFALL_KNOCK_SOUND = "deadfall_knock";
+    /** The rolling trunk's rumble while it rolls and its crack at the break (#951, D221); its creak is the deadfall's and its stake's snap the platform's. */
+    private static final String TRUNK_RUMBLE_SOUND = "trunk_rumble", TRUNK_BREAK_SOUND = "trunk_break";
     /** The bramble's warning rustle and its grow lash (#364, D89). */
     static final String BRAMBLE_RUSTLE_SOUND = "bramble_rustle", BRAMBLE_LASH_SOUND = "bramble_lash";
     /** The spore puff (#445): both honey fungi's burst (D63: one sound for the pair). */
@@ -469,7 +494,7 @@ public class Level implements WorldObject {
     /** Objects whose column or cloud must stay clear of falling leaves (#473): the traps. Package-private: {@code LeafRoomsTest} checks it covers every trap of the catalogue (docs/TRAPS.md). */
     static final java.util.Set<String> LEAF_AVOIDED = java.util.Set.of("FallingBranch", "FallingStone", "Deadfall",
         "HangingHive", "ThornVine", "Bramble", "EmberFissure", "LanceRoot", "LegHold", "ThornRoot", "ThornTuft", "ExplosiveStump", "ExplosiveRoot",
-        "FalseHoneyFungus", "HoneyFungus", "FallingPlatform", "Puffball", "Bomb", "Snare", "BrambleChase");
+        "FalseHoneyFungus", "HoneyFungus", "FallingPlatform", "Puffball", "Bomb", "RollingTrunk", "Snare", "BrambleChase");
     private static final float LEAF_AVOID_MARGIN_PX = 24;
     private void startLeaves() {
         RoomLayout.Room room = roomLayout.rooms.get(currentRoom);
@@ -491,7 +516,7 @@ public class Level implements WorldObject {
     private static final String WIND_PROPERTY = "wind";
     /** Objects no crown glint starts near (#593): the lever and what it drives, escalators, the checkpoint, what can be picked up and every monster, at their placed boxes. */
     static final java.util.Set<String> GLINT_PROTECTED = java.util.Set.of("Trigger", "Actionable", "Escalator", "Checkpoint", "Collectable", "Owl",
-        "FireballRefill", "Stone", "CarryableTorch", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Wolf", "RedMob", "YellowMob", "Boss");
+        "FireballRefill", "Stone", "CarryableTorch", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Hedgehog", "Magpie", "Wolf", "RedMob", "YellowMob", "Boss");
     /** The room's gusts (#593, D163) and the glints they light; both stay idle in a map without the {@value #WIND_PROPERTY} property. */
     private final Wind wind = new Wind(CrownGlintFx.FOREST_WIND);
     private final CrownGlintFx glints = new CrownGlintFx();
@@ -938,7 +963,7 @@ public class Level implements WorldObject {
         if (!restoringTrip) tripDefeated.clear();
         objects.clear(); decor.clear(); vines.clear(); collisionBlocks.clear(); escalators.clear(); bossLifts.clear(); triggers.clear(); ladders.clear();
         fallingPlatforms.clear(); staticPlatforms.clear();
-        pendingSpawns.clear(); if (!restoringTrip) pendingPickups.clear(); blood.clear(); fireballFx.clear(); pickupSparks.clear(); beetleFx.clear(); spiderFx.clear(); snailFx.clear(); wolfFx.clear(); remainsFx.clear(); bossFx.clear();
+        pendingSpawns.clear(); if (!restoringTrip) pendingPickups.clear(); blood.clear(); fireballFx.clear(); pickupSparks.clear(); beetleFx.clear(); spiderFx.clear(); snailFx.clear(); hedgehogFx.clear(); magpieFx.clear(); wolfFx.clear(); remainsFx.clear(); bossFx.clear();
         startLeaves();
         owlFx.clear();
         startWind();
@@ -1141,6 +1166,11 @@ public class Level implements WorldObject {
     public SpiderFx spiderFx() { return spiderFx; }
     /** The snails' specks, gob drips and splats and deaths (#329, D106); {@code Snail} writes into them, tests read them. */
     public SnailFx snailFx() { return snailFx; }
+
+    /** The hedgehogs' specks, sparks and deaths (#950, D221); {@code Hedgehog} writes into them, tests read them. */
+    public HedgehogFx hedgehogFx() { return hedgehogFx; }
+    /** The magpies' cone sparks, landing bursts, cuts and deaths (#949, D221); {@code Magpie} writes into them, tests read them. */
+    public MagpieFx magpieFx() { return magpieFx; }
     /** The wolves' breath, dust, jaw glints and deaths (#331, D115); {@code Wolf} writes into them, tests read them. */
     public WolfFx wolfFx() { return wolfFx; }
     /** The owls' dive feathers and deaths (#955, D250); {@code Owl} writes into them, tests read them. */
@@ -1197,12 +1227,15 @@ public class Level implements WorldObject {
             if ("HangingHive".equals(o.type)) hiveFor(o, owner); // D90: every room, at load.
             if ("EmberFissure".equals(o.type) || "LanceRoot".equals(o.type)) checkedFissures.put(o.id, fissureFor(o, owner)); // D91, D129: every room, at load.
             if ("LegHold".equals(o.type)) legHoldFor(o, owner); // D128: every room, at load.
+            if ("RollingTrunk".equals(o.type)) rollingTrunkFor(o, owner); // D221: every room, at load.
             if ("Snare".equals(o.type)) snareFor(o, owner); // D251: every room, at load.
             if ("BrambleChase".equals(o.type)) chaseFor(o, owner); // D252: every room, at load.
             if ("Beetle".equals(o.type)) validateBeetle(o, owner); // D100: every room, at load.
             if ("Boss".equals(o.type)) validateBoss(o, owner); // D157, D175: every room, at load.
             if ("Spider".equals(o.type)) validateSpider(o, owner); // D102: every room, at load.
             if ("Snail".equals(o.type)) validateSnail(o, owner); // D106: every room, at load.
+            if ("Hedgehog".equals(o.type)) validateHedgehog(o, owner); // D221: every room, at load.
+            if ("Magpie".equals(o.type)) validateMagpie(o, owner); // D221: every room, at load.
             if ("Wolf".equals(o.type)) validateWolf(o, owner); // D115: every room, at load.
             if ("FlyingBeetle".equals(o.type)) validateFlyingBeetle(o, owner); // D145: every room, at load.
             if ("MosquitoSwarm".equals(o.type)) validateSwarm(o, owner); // D151: every room, at load.
@@ -1518,6 +1551,22 @@ public class Level implements WorldObject {
                     objects.add(snail);
                     roomEnemies.put(o.id, snail);
                 }
+                case "Hedgehog" -> {
+                    Hedgehog hedgehog = new Hedgehog(assets, game, o.x, o.y, o.width, o.height, o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
+                    hedgehog.setPlayer(player);
+                    hedgehog.setLevel(this);
+                    objects.add(hedgehog);
+                    roomEnemies.put(o.id, hedgehog);
+                }
+                case "Magpie" -> {
+                    boolean trunkLeft = "left".equals(o.prop("trunk", ""));
+                    objects.add(new MagpieBough(assets, o.x, o.y + Magpie.FRAME_HEIGHT, Magpie.FRAME_WIDTH, trunkLeft));
+                    Magpie magpie = new Magpie(assets, game, o.x, o.y, o.width, o.height, trunkLeft);
+                    magpie.setPlayer(player);
+                    magpie.setLevel(this);
+                    objects.add(magpie);
+                    roomEnemies.put(o.id, magpie);
+                }
                 case "Wolf" -> {
                     Wolf wolf = o.polyline != null ? new Wolf(assets, game, Wolf.Route.trace(o.polyline))
                         : new Wolf(assets, game, o.x, o.y, o.width, o.height, o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
@@ -1654,6 +1703,7 @@ public class Level implements WorldObject {
                     legHold.onSnap(() -> legHoldSound(legHold, LEGHOLD_SNAP_SOUND));
                     objects.add(legHold);
                 }
+                case "RollingTrunk" -> objects.add(rollingTrunkFor(o, currentRoom));
                 case "Snare" -> {
                     Snare snare = snareFor(o, currentRoom);
                     snare.setPlayer(player);
@@ -1924,6 +1974,25 @@ public class Level implements WorldObject {
     }
 
     /**
+     * The rolling trunk (#951, D221), built and checked for the room {@code owner}: {@link RollingTrunk#problem} reads the floor it
+     * rolls on, its hollows, the trigger line and the standing places. Called for every room at load and again at each spawn.
+     */
+    private RollingTrunk rollingTrunkFor(TiledObject o, int owner) {
+        return RollingTrunk.fromMap(assets, game.trapWarnings(), o, map.layer("Collisions"), map.layer("SpawnPoints"), roomLayout.rooms.get(owner).bounds(),
+            standingPlaces(owner), () -> player.canLeaveRoom() ? player.hitboxBoundsInto(trapHeroScratch) : null, trunkListener, describe(o));
+    }
+
+    /** True while the trunk's sprite box is inside the camera's view (D93: nothing off screen is heard or shakes the picture). */
+    private boolean trunkInView(RollingTrunk trunk) {
+        Rectangle view = visibleWorldRect.get();
+        return view != null && view.width > 0 && view.height > 0 && trunk.extentInto(fissureViewScratch).overlaps(view);
+    }
+
+    private void trunkSound(RollingTrunk trunk, String sound) {
+        if (game.playSounds() && trunkInView(trunk)) game.playSound(sound);
+    }
+
+    /**
      * The snare (#956, D251), built and checked for the room {@code owner}: {@link Snare#fromMap}'s strict properties and size, the floor, the
      * headroom and the tree's picture inside the room of {@link Snare#problem}, and the loop never over the entrance, the exit or a checkpoint.
      * The snare never kills, so these are about where it stands, not what it does. Called for every room at load and again at each spawn.
@@ -2134,6 +2203,33 @@ public class Level implements WorldObject {
             if (!"Platform".equals(c.type) && !"QuickSand".equals(c.type)) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
         String problem = Snail.problem(o.x, o.y, o.width, o.height, o.propFloat("offNeg", 0), o.propFloat("offPos", 0), monsterFloors(),
             solids, room, FallingTrapLayout.floorCameraTop(room, game.logicalResolution().y), standingPlaces(owner));
+        if (problem != null) throw new IllegalArgumentException(o.type + " " + describe(o) + " " + problem);
+    }
+
+    /**
+     * The hedgehog (D221) fails at load when its range leaves the room or has a gap under it, when its body would stand in a solid, or
+     * when the entrance, a checkpoint or the return portal is within {@link Hedgehog#HEAR_RANGE} px (horizontally) of its range.
+     */
+    private void validateHedgehog(TiledObject o, int owner) {
+        Rectangle room = roomLayout.rooms.get(owner).bounds();
+        List<Rectangle> solids = new ArrayList<>();
+        for (TiledObject c : map.layer("Collisions"))
+            if (!"Platform".equals(c.type) && !"QuickSand".equals(c.type)) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
+        String problem = Hedgehog.problem(o.x, o.y, o.width, o.height, o.propFloat("offNeg", 0), o.propFloat("offPos", 0), monsterFloors(),
+            solids, room, standingPlaces(owner));
+        if (problem != null) throw new IllegalArgumentException(o.type + " " + describe(o) + " " + problem);
+    }
+
+    /**
+     * The magpie (D221) fails at load without a {@code trunk} side, when its bird, bough or toss leaves the room, when it stands in a
+     * solid, when its floor is not 120 to 200 px under it, or when a spawn or a checkpoint of its room is within its sight.
+     */
+    private void validateMagpie(TiledObject o, int owner) {
+        Rectangle room = roomLayout.rooms.get(owner).bounds();
+        List<Rectangle> solids = new ArrayList<>();
+        for (TiledObject c : map.layer("Collisions"))
+            if (!"Platform".equals(c.type) && !"QuickSand".equals(c.type)) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
+        String problem = Magpie.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), monsterFloors(), solids, room, standingPlaces(owner));
         if (problem != null) throw new IllegalArgumentException(o.type + " " + describe(o) + " " + problem);
     }
 
@@ -2424,7 +2520,7 @@ public class Level implements WorldObject {
             if (block.isActive() && !block.isQuickSand()) surface = higherTop(block, x, fromY, toY, surface);
         }
         for (int i = 0; i < escalators.size(); i++) surface = higherTop(escalators.get(i), x, fromY, toY, surface);
-        for (int i = 0; i < fallingPlatforms.size(); i++) surface = higherTop(fallingPlatforms.get(i), x, fromY, toY, surface);
+        for (int i = 0; i < fallingPlatforms.size(); i++) if (!fallingPlatforms.get(i).hasDropped()) surface = higherTop(fallingPlatforms.get(i), x, fromY, toY, surface);
         return surface;
     }
 
@@ -2722,6 +2818,8 @@ public class Level implements WorldObject {
         beetleFx.update(dt);
         spiderFx.update(dt);
         snailFx.update(dt);
+        hedgehogFx.update(dt);
+        magpieFx.update(dt);
         wolfFx.update(dt);
         owlFx.update(dt);
         remainsFx.update(dt);
@@ -2813,6 +2911,8 @@ public class Level implements WorldObject {
         beetleFx.render(batch);
         spiderFx.render(batch);
         snailFx.render(batch);
+        hedgehogFx.render(batch);
+        magpieFx.render(batch);
         wolfFx.render(batch);
         owlFx.render(batch);
         remainsFx.render(batch);

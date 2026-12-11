@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Installs the Forest parallax layers into the game (D108): assets and the layers of `assets/tiles/forest-{0,1,2}.tmx`.
+"""Installs the Forest parallax layers into the game (D108): assets and the layers of `assets/tiles/forest-{0,1,2,3}.tmx`.
 
     python3 tools/parallax_game.py            # copy the assets and (re)write the parallax layers of every forest map
 
@@ -121,14 +121,35 @@ FOREST_2 = {
     'forest-entry': (('near-canopy', -88, 0), ('near-fern', 692, 0), ('vine-curtain', 76, -16)),
     'forest-walls': (('near-fern', -128, 0), ('near-canopy', 468, 0), ('roots-curtain', 306, -16)),
     'forest-fissure': (('near-canopy', -88, 0), ('near-fern', 540, 0), ('vine-curtain', 76, 0)),
-    'forest-glade': (('near-fern', -88, 0), ('near-canopy', 732, 0), ('roots-curtain', 60, -16)),
     'forest-roost': (('near-fern', -88, 0), ('near-sprig', 694, 0), ('roots-curtain', -115, -16)),
     'forest-hollow': (('near-fern', -88, 0), ('near-fern', 692, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113)
-    'forest-ridge': (('near-fern', -88, 0), ('near-sprig', 822, 0), ('vine-curtain', 76, 0)),
     'forest-gate': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # #852: the lever-gated exit; since #947 a stone falls late in it: no canopy (D113) and no hanging piece by its column
     'forest-canopy': (('near-fern', -88, 0), ('near-sprig', 1410, 0), ('rise-fern', 1378, 112)),
+    'forest-scree': (('near-fern', -88, 0), ('near-fern', 916, 0)),
+    'forest-ditch': (('near-fern', -88, 0), ('near-canopy', 836, 0)),
+    'forest-weir': (('near-fern', -88, 0), ('near-fern', 836, 0)),
+    'forest-sieve': (('near-fern', -88, 0), ('near-canopy', 884, 0)),
+    'forest-burrow': (('near-fern', -88, 0), ('near-canopy', 836, 0)),
+    'forest-swing': (('near-fern', -88, 0), ('near-canopy', 788, 0)),
+    'forest-verge': (('near-fern', -88, 0),),   # two stones: no canopy (D113)
+}
+FOREST_3 = {
+    'forest-nest': (('near-fern', -88, 0),),   # a thrower, rotten logs or a stone: no canopy (D113)
+    'forest-perch': (('near-fern', -88, 0),),   # a thrower, rotten logs or a stone: no canopy (D113)
+    'forest-burr': (('near-fern', -88, 0),),   # a thrower, rotten logs or a stone: no canopy (D113)
+    'forest-quill': (('near-fern', -88, 0),),
+    'forest-tumble': (('near-fern', -88, 0),),
+    'forest-ruts': (('near-fern', -88, 0),),
+    'forest-cones': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
+    'forest-glade': (('near-fern', -88, 0), ('roots-curtain', 60, -16)),   # a stone: no canopy (D113)
+    'forest-ridge': (('near-fern', -88, 0), ('near-sprig', 822, 0)),   # none over the Bat above the ledge (x 248 to 264, D243); a thrower: no canopy (D113)
     'forest-copse': (('near-fern', -88, 0), ('near-sprig', 1878, 0)),
-    'forest-fork': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113), and no hanging piece right of it (it would sweep over the stone's column)
+    'forest-teeth': (('near-fern', -88, 0),),   # a stone or a thrower: no canopy (D113)
+    'forest-chimes': (('near-fern', -88, 0),),
+    'forest-wolfrun': (('near-fern', -88, 0),),   # a stone or a thrower: no canopy (D113)
+    'forest-thicket': (('near-fern', -88, 0),),
+    'forest-brow': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
+    'forest-fork': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113), and no hanging piece right of it in this list (it would sweep over the stone's column; MIDDLE's are measured)
     'forest-boss': (('rise-reeds', 426, 130),),
 }
 # The giant near leaves of every room (#597, D143): blurred, in the room's own nearer group `foreground-near-<room>` at
@@ -214,8 +235,27 @@ NEAR = {
                       ('edge-giant-low-b', 204, 304), ('edge-giant-low-c', 488, 288), ('edge-giant-low-d', 772, 304),
                       ('edge-giant-low-a', 1197, 304), ('edge-giant-low-b', 1481, 304), ('edge-giant-low-a', 64, 304),
                       ('edge-giant-low-a', 310, 304), ('edge-giant-low-a', 860, 304), ('edge-giant-low-a', 1327, 304)),
+    'forest-scree': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
+    'forest-ditch': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-weir': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
+    'forest-sieve': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-burrow': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-swing': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-verge': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-nest': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-perch': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-burr': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-quill': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-tumble': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-ruts': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-cones': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
     'forest-copse': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
-    'forest-fork': (('edge-giant-left', -150, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
+    'forest-teeth': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-chimes': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -152, 280)),
+    'forest-wolfrun': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-thicket': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-brow': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -152, 280)),
+    'forest-fork': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
     'forest-boss': (('edge-giant-left', -323, 48), ('edge-giant-right', 269, 368), ('edge-giant-low-a', -80, 304),
                     ('edge-giant-low-b', 138, 304), ('edge-giant-low-d', 368, 272)),
 }
@@ -264,7 +304,7 @@ MORE_BOTTOM = {
                      ('clump-fern', 402, 304)),
     'forest-fissure': (('rise-reeds', 100, 130), ('clump-mixed', -96, 304), ('tuft', 80, 284), ('clump-fern', 175, 304),
                        ('tuft', 324, 296)),
-    'forest-glade': (('rise-reeds', 672, 130), ('rise-fern', 847, 112), ('clump-fern', -96, 304), ('clump-leaves', 53, 304),
+    'forest-glade': (('rise-fern', 847, 112), ('clump-fern', -96, 304), ('clump-leaves', 53, 304),
                      ('clump-grass', 216, 304), ('clump-mixed', 530, 304), ('clump-fern', 706, 304), ('tuft', 855, 284)),
     'forest-roost': (('clump-mixed', -96, 304), ('clump-fern', -24, 296), ('tuft', 383, 296), ('clump-mixed', 621, 304)),
     'forest-hollow': (('clump-mixed', -96, 304), ('clump-mixed', 443, 304), ('clump-fern', 764, 296)),
@@ -273,7 +313,26 @@ MORE_BOTTOM = {
     'forest-canopy': (('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('clump-fern', 229, 304),
                       ('clump-fern', 450, 304), ('tuft', 599, 296), ('clump-fern', 694, 296), ('clump-leaves', 843, 304),
                       ('tuft', 1116, 296), ('clump-grass', 1203, 304), ('clump-mixed', 1325, 304)),
+    'forest-scree': (('clump-mixed', -96, 304),),
+    'forest-ditch': (('clump-mixed', -96, 304),),
+    'forest-weir': (('clump-mixed', -96, 304),),
+    'forest-sieve': (('clump-mixed', -96, 304),),
+    'forest-burrow': (('clump-mixed', -96, 304),),
+    'forest-swing': (('clump-mixed', -96, 304),),
+    'forest-verge': (('clump-mixed', -96, 304),),
+    'forest-nest': (('clump-mixed', -96, 304),),
+    'forest-perch': (('clump-mixed', -96, 304),),
+    'forest-burr': (('clump-mixed', -96, 304),),
+    'forest-quill': (('clump-mixed', -96, 304),),
+    'forest-tumble': (('clump-mixed', -96, 304),),
+    'forest-ruts': (('clump-mixed', -96, 304),),
+    'forest-cones': (('clump-mixed', -96, 304),),
     'forest-copse': (('clump-mixed', -96, 304),),   # a floor piece sweeps 768 px of objects to its left (factor 1.6), so only the start takes one
+    'forest-teeth': (('clump-mixed', -96, 304),),
+    'forest-chimes': (('clump-mixed', -200, 304),),
+    'forest-wolfrun': (('clump-mixed', -96, 304),),
+    'forest-thicket': (('clump-mixed', -96, 304),),
+    'forest-brow': (('clump-mixed', -96, 304),),
     'forest-fork': (('clump-mixed', -96, 304), ('clump-fern', 80, 304)),
     'forest-boss': (('clump-fern', -96, 304), ('clump-leaves', 53, 304), ('clump-mixed', 216, 304), ('clump-fern', 392, 296)),
 }
@@ -291,18 +350,37 @@ MIDDLE = {
     'forest-1-spider': (('vine-curtain', 500, -16), ('near-sprig', 888, 0)),
     'forest-1-route': (('near-canopy', 448, 0), ('rise-reeds', -58, 130)),
     'forest-entry': (('near-sprig', 464, 0), ('rise-reeds', -41, 130)),
-    'forest-glade': (('near-sprig', 452, 0), ('rise-reeds', -73, 130)),
+    'forest-glade': (('near-sprig', 452, 0), ('near-sprig', 657, 0), ('rise-reeds', -73, 130)),
     'forest-roost': (('near-fern', 336, 0), ('rise-fern', -244, 112), ('rise-fern', 694, 112)),
     'forest-hollow': (('near-sprig', 464, 0), ('rise-reeds', 516, 130)),
-    'forest-ridge': (('near-sprig', 464, 0), ('rise-fern', -231, 112), ('rise-fern', 898, 112)),   # no stem over the wolf's mounds
+    'forest-scree': (('near-sprig', 606, 0), ('near-sprig', 460, 0), ('rise-reeds', 216, 130), ('rise-fern', 1052, 112)),
+    'forest-ditch': (('near-sprig', 422, 0), ('rise-reeds', 153, 130), ('rise-fern', 924, 112)),
+    'forest-weir': (('near-sprig', 354, 0), ('rise-reeds', 196, 130), ('rise-reeds', 575, 130), ('near-sprig', 675, 0), ('rise-fern', 924, 112)),
+    'forest-sieve': (('near-sprig', 354, 0), ('rise-reeds', 842, 130), ('near-sprig', 619, 0), ('rise-reeds', 207, 130)),
+    'forest-burrow': (('near-sprig', 416, 0), ('rise-reeds', 114, 130), ('rise-fern', 1004, 112)),
+    'forest-swing': (('near-sprig', 398, 0), ('rise-reeds', 167, 130), ('rise-fern', 847, 112)),
+    'forest-verge': (('near-sprig', 446, 0), ('near-sprig', 673, 0), ('rise-reeds', 502, 130), ('rise-reeds', -58, 130), ('rise-fern', 1001, 112)),
+    'forest-ridge': (('near-sprig', 440, 0), ('rise-fern', -231, 112), ('rise-fern', 898, 112)),   # no stem over the wolf's mounds
     'forest-gate': (('near-sprig', 464, 0), ('rise-reeds', -42, 130), ('rise-reeds', 231, 130), ('rise-fern', 796, 112)),
     'forest-canopy': (('near-sprig', 170, 0), ('near-sprig', 490, 0), ('rise-reeds', -75, 130), ('near-sprig', 720, 0), ('near-sprig', 950, 0)),   # #947: none over the coin of the climb (it hangs high, x 648 to 664)
-    'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2283, 0)),
-    'forest-fork': (('near-sprig', 360, 0), ('near-fern', 700, 0), ('near-sprig', 1639, 0), ('rise-reeds', -42, 130), ('near-sprig', 1217, 0), ('rise-reeds', 2448, 130), ('near-sprig', 2061, 0)),
+    'forest-nest': (('near-sprig', 644, 0), ('near-sprig', 326, 0), ('near-sprig', 962, 0), ('rise-reeds', -58, 130), ('rise-fern', 1180, 112),),
+    'forest-perch': (('near-sprig', 644, 0), ('near-sprig', 326, 0), ('near-sprig', 962, 0), ('rise-reeds', 167, 130), ('rise-fern', 1078, 112),),
+    'forest-burr': (('near-sprig', 631, 0), ('near-sprig', 319, 0), ('near-sprig', 942, 0), ('rise-reeds', 252, 130), ('rise-fern', 1154, 112),),
+    'forest-quill': (('near-sprig', 541, 0), ('near-sprig', 274, 0), ('near-sprig', 808, 0), ('rise-reeds', 527, 130), ('rise-reeds', 215, 130),),
+    'forest-tumble': (('near-sprig', 631, 0), ('near-sprig', 319, 0), ('near-sprig', 942, 0), ('rise-reeds', 200, 130), ('rise-reeds', 914, 130),),
+    'forest-ruts': (('near-sprig', 580, 0), ('near-sprig', 290, 0), ('near-sprig', 860, 0), ('rise-reeds', 177, 130), ('rise-reeds', 805, 130),),
+    'forest-cones': (('near-sprig', 772, 0), ('near-sprig', 450, 0), ('near-sprig', 1094, 0), ('rise-reeds', -58, 130), ('rise-fern', 1257, 112),),
+    'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2193, 0), ('near-sprig', 2440, 0)),
+    'forest-teeth': (('near-sprig', 664, 0), ('near-sprig', 336, 0), ('near-sprig', 1074, 0), ('rise-reeds', 190, 130), ('rise-fern', 1385, 112)),
+    'forest-chimes': (('near-sprig', 503, 0), ('near-sprig', 255, 0), ('near-sprig', 750, 0), ('rise-fern', 898, 112)),
+    'forest-wolfrun': (('rise-reeds', -58, 130), ('near-sprig', 580, 0), ('near-sprig', 294, 0), ('near-sprig', 930, 0), ('rise-fern', 1180, 112)),
+    'forest-thicket': (('near-sprig', 605, 0), ('near-sprig', 306, 0), ('near-sprig', 904, 0), ('rise-reeds', 882, 130), ('rise-reeds', -58, 130)),
+    'forest-brow': (('near-sprig', 554, 0), ('near-sprig', 281, 0), ('near-sprig', 789, 0), ('rise-reeds', 184, 130)),
+    'forest-fork': (('near-sprig', 1359, 0), ('near-sprig', 797, 0), ('near-sprig', 516, 0), ('near-sprig', 1078, 0), ('near-sprig', 1921, 0), ('near-sprig', 1640, 0), ('near-sprig', 2202, 0), ('rise-reeds', 107, 130), ('rise-reeds', 2468, 130)),
 }
 # every forest map and its rooms' sharp foreground
 MAPS = {name: {room: pieces + MIDDLE.get(room, ()) + MORE_BOTTOM[room] for room, pieces in rooms.items()}
-        for name, rooms in (('forest-0', FOREST_0), ('forest-1', FOREST_1), ('forest-2', FOREST_2))}
+        for name, rooms in (('forest-0', FOREST_0), ('forest-1', FOREST_1), ('forest-2', FOREST_2), ('forest-3', FOREST_3))}
 GAME_FOREGROUND = {room: pieces for rooms in MAPS.values() for room, pieces in rooms.items()}
 
 
@@ -345,13 +423,13 @@ def variant(r, c, count):
     return (x ^ x >> 16) % count
 
 
-def retile(rows, solid=frozenset(), edges=None, bare=frozenset()):
+def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset()):
     """The play rows with the room-edge seams gone (#236) and the blocks given faces (D114), every cell's emptiness
     unchanged (collision and `CollisionVisibilityTest` read it). A slab tile set into a floor (ground tops on both sides) becomes the
     floor's top. The lit walk edge is
     the "stand here" cue, so a drawn cell that is not in `solid` ((row, column) cells of the map's solid collision blocks) never carries
     it: a ground top there shows the soil body, a boulder or slope cell its back-rock variant (D112).
-    Then every ground cell takes its tile from the drawn ground around it (past the map's sides and bottom is ground, above it air): a top with ground above it
+    Then every ground cell takes its tile from the drawn ground around it (past the map's sides and bottom is ground, as are the `outside` columns that belong to no room; above it air): a top with ground above it
     (a wall's foot) is soil, so the walk edge ends at the wall; a body cell with air below is the underside; a cell with air on its left
     shows the left face (shadow), on its right the right face (lit), on both the pillar; a body cell under a wall foot whose top-left or
     top-right neighbour is air carries the inner corner; the faces take a variant from `variant`, and
@@ -376,8 +454,8 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset()):
                     row[c] = GROUND[1][1]
     kinds = [[KIND.get(gid) for gid in row] for row in rows]
 
-    def ground(r, c):   # past the map's sides and bottom the soil goes on; above its top is open air
-        return r >= 0 and (not (r < height and 0 <= c < width) or kinds[r][c] is not None)
+    def ground(r, c):   # past the map's sides and bottom, and in a stretch no room owns, the soil goes on; above its top is open air
+        return r >= 0 and (not (r < height and 0 <= c < width) or c in outside or kinds[r][c] is not None)
 
     for r, row in enumerate(rows):
         for c, kind in enumerate(kinds[r]):
@@ -522,6 +600,17 @@ def edge_columns(text):
     return cols
 
 
+def outside_columns(text):
+    """The columns no Room of the map covers: the stretches left free for rooms to come (none in a map without rooms)."""
+    import xml.etree.ElementTree as ET
+    root, inside = ET.fromstring(text), set()
+    for o in root.iter('object'):
+        if o.get('type') in ('Room', 'SideRoom'):
+            first = int(float(o.get('x'))) // pm.TILE
+            inside.update(range(first, first + int(float(o.get('width'))) // pm.TILE))
+    return frozenset(range(int(root.get('width')))) - inside if inside else frozenset()
+
+
 def build(text, map_name='forest-1'):
     """The text of `map_name`.tmx with the parallax layers (re)written."""
     text = re.sub(r' ?<layer [^>]*name="(?:%s)"[^>]*>.*?</layer>\n?' % '|'.join(SCENERY), '', text, flags=re.S)
@@ -540,7 +629,7 @@ def build(text, map_name='forest-1'):
     ceiling = ceiling_cells(text)
     for c, r in ceiling:
         rows[r][c] = 0
-    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave_rooms.columns(text)), hanging_roots(text))
+    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave_rooms.columns(text), outside_columns(text)), hanging_roots(text))
     lay_ceiling(rows, ceiling)
     bled = pm.play_bleed(rows, FOREST_FIRST_GID)    # the Background's buried bottom row and the deep soil rows below
     stone_floor(bled, cave_rooms.columns(text), cave_rooms.floors(text))

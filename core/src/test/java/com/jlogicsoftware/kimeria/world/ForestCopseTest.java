@@ -12,24 +12,24 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The long room of the first decoy, {@code forest-copse} (#855, D205), through the real map and real Level updates with ordinary
- * controls. Room x 6816-8736 (three screens, 1920 px), floor top y 304. The decoy portal stands at x 8392 on a ledge (top y 240) 112 px
+ * controls. Room x 6816-8736 (three screens, 1920 px), floor top y 304. The decoy portal stands at x 8392 on a ledge (top y 208) 112 px
  * before the real exit, red from the room's first frame; the hero's route never touches it. World Y grows downward.
  */
 class ForestCopseTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int LIMIT = 60 * 40;
     /**
-     * Measured, pinned (2026-12-07, the denser room): the slowest of the 145 start moments of the mastered route without and with the
-     * longer-warnings assist (the wolf is answered differently, so the two differ), and the quickest, the same for both.
+     * Measured, pinned (2026-12-11, the pit, the step and the stone that strikes ahead): the slowest and the quickest of the 145 start moments of
+     * the mastered route without and with the longer-warnings assist (the wolf is answered differently, the stone warns longer).
      */
-    private static final float SLOWEST_S = 19.42f, SLOWEST_ASSIST_S = 19.25f, QUICKEST_S = 15.42f;
+    private static final float SLOWEST_S = 19.42f, SLOWEST_ASSIST_S = 19.25f, QUICKEST_S = 15.17f, QUICKEST_ASSIST_S = 16.08f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }
     @AfterEach void tearDown() { h.restoreGlobals(); }
 
-    private Level level() { return h.room("forest-2", "forest-copse"); }
+    private Level level() { return h.room("forest-3", "forest-copse"); }
 
     private void setLonger(boolean longer) throws Exception {
         var field = TrapWarnings.class.getDeclaredField("longer");
@@ -78,7 +78,7 @@ class ForestCopseTest {
                 quickest = Math.min(quickest, seconds - delay * STEP);
             }
             assertEquals(longer ? SLOWEST_ASSIST_S : SLOWEST_S, slowest, 0.1f, "slowest, assist " + longer);
-            assertEquals(QUICKEST_S, quickest, 0.1f, "quickest, assist " + longer);
+            assertEquals(longer ? QUICKEST_ASSIST_S : QUICKEST_S, quickest, 0.1f, "quickest, assist " + longer);
         }
     }
 

@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class WindRoomsTest {
     private static final float STEP = HeadlessLevelHarness.STEP, VIEW_W = 640, VIEW_H = 360;
-    private static final String[] MAPS = {"forest-0", "forest-1", "forest-2"};
+    private static final String[] MAPS = {"forest-0", "forest-1", "forest-2", "forest-3"};
     private static final int GUSTS = 4, SEEDS = 10, CAMERAS = 3;
     private static final float COLUMN_MARGIN = 24, PROTECTED_MARGIN = 16;
     private static final float[] DRIFT = {0, 32, 40};
@@ -57,9 +57,11 @@ class WindRoomsTest {
      * Single cameras (not whole rooms) where no crown or mid glint is lit near the hero (#856, 2026-12-06): the middle camera of {@code forest-fork},
      * whose 1,792 px have a crown only at each end (the accepted gap of D162 for the middle trees, {@code docs/ART_DIRECTION.md}, "Trees and crowns")
      * and whose middle window shows no mid leaf spot under the cap; the grove still shows the gusts there (the {@code ANY_PER_GUST} floor holds at
-     * every camera, this one included) and both end cameras keep the {@code NEAR_PER_GUST} floor.
+     * every camera, this one included) and both end cameras keep the {@code NEAR_PER_GUST} floor. The last camera of {@code forest-nest}
+     * (#954, 2026-12-11) is another: no crown shape stands in the room's right half within the contrast limits (the accepted gap of D162), and
+     * the mid leaves in that window lie in the columns of the thorn root, the snail and the second magpie; the grove lights 24 a gust there.
      */
-    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1");
+    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2");
     /**
      * The fewest crown and mid glints any one gust lights at the first, middle or last camera of every other room, and the fewest of
      * all three depths at any view of any room (the first {@value #GUSTS} gusts of each room's own seed, 2026-11-28, leaf patches).
@@ -251,7 +253,7 @@ class WindRoomsTest {
                 assertTrue(Level.GLINT_PROTECTED.contains(type), name + " is not in Level.GLINT_PROTECTED");
             }
         });
-        for (String type : new String[]{"Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Wolf", "RedMob", "YellowMob", "Boss"})
+        for (String type : new String[]{"Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Hedgehog", "Magpie", "Wolf", "RedMob", "YellowMob", "Boss"})
             assertTrue(Level.GLINT_PROTECTED.contains(type), type);
         java.io.File enemies = new java.io.File("src/main/java/com/jlogicsoftware/kimeria/entity/enemy");
         assertTrue(enemies.isDirectory());

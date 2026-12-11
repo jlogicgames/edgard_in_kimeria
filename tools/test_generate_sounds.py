@@ -34,6 +34,11 @@ BOUNDS = {"jump.wav": (0.12, 0.20), "hit.wav": (0.22, 0.34), "bounce.wav": (0.17
           "spider_drop.wav": (0.21, 0.29), "spider_reel.wav": (0.26, 0.34), "spider_snap.wav": (0.10, 0.14),
           "snail_notice.wav": (0.26, 0.34), "snail_windup.wav": (0.35, 0.45), "snail_windup_long.wav": (0.75, 0.85),
           "snail_spit.wav": (0.13, 0.19), "snail_splat.wav": (0.16, 0.24),
+          "trunk_rumble.wav": (0.40, 0.50), "trunk_break.wav": (0.36, 0.44),
+          "hedgehog_notice.wav": (0.24, 0.32), "hedgehog_roll.wav": (0.35, 0.45), "hedgehog_roll_long.wav": (0.75, 0.85),
+          "hedgehog_clink.wav": (0.12, 0.20),
+          "magpie_notice.wav": (0.26, 0.34), "magpie_windup.wav": (0.35, 0.45), "magpie_windup_long.wav": (0.75, 0.85),
+          "magpie_throw.wav": (0.13, 0.19), "magpie_burst.wav": (0.18, 0.26),
           "red_mob_notice.wav": (0.24, 0.32), "yellow_mob_notice.wav": (0.26, 0.34),
           "whip_windup.wav": (0.35, 0.45), "whip_windup_long.wav": (0.55, 0.65),
           "boss_sweep_windup.wav": (0.27, 0.35), "boss_sweep_windup_long.wav": (0.42, 0.51),
@@ -63,6 +68,9 @@ VOICE_RMS_DB = {"jump.wav": -17.0, "hit.wav": -16.5, "bounce.wav": -17.5, "colle
                 "beetle_notice.wav": -19.0, "beetle_windup.wav": -19.4, "beetle_windup_long.wav": -19.4, "beetle_pop.wav": -16.5,
                 "spider_notice.wav": -19.0, "spider_windup.wav": -19.4, "spider_windup_long.wav": -19.4, "spider_bite.wav": -18.0,
                 "snail_notice.wav": -19.0, "snail_windup.wav": -19.4, "snail_windup_long.wav": -19.4, "snail_spit.wav": -18.0,
+                "hedgehog_notice.wav": -19.0, "hedgehog_roll.wav": -19.4, "hedgehog_roll_long.wav": -19.4,
+                "magpie_notice.wav": -19.0, "magpie_windup.wav": -19.4, "magpie_windup_long.wav": -19.4, "magpie_throw.wav": -18.0,
+                "magpie_burst.wav": -18.0,
                 "snail_splat.wav": -18.0, "whip_crack.wav": -18.0, "boss_sweep.wav": -18.0, "boss_sweep_counter.wav": -18.0,
                 "boss_call.wav": -18.0, "boss_blow_charge.wav": -19.4, "boss_blow_charge_long.wav": -19.4, "boss_blow.wav": -17.0,
                 "boss_stomp_blast.wav": -18.0,
@@ -83,11 +91,12 @@ AMBIENT_RMS_DB = {"wall_rumble.wav": -20.0, "grit_fall.wav": -30.0, "bramble_rus
                   "stinger_rain.wav": -28.0, "ember_jet.wav": -23.0, "leghold_rattle.wav": -27.0, "leghold_snap.wav": -22.0, "root_thrust.wav": -21.6,
                   "fireball_fizzle.wav": -25.0, "remains_crumble.wav": -27.0, "remains_burn.wav": -25.0, "spider_leap.wav": -21.0,
                   "spider_drop.wav": -21.0, "spider_reel.wav": -27.0, "spider_snap.wav": -24.0,
+                  "hedgehog_clink.wav": -21.0,
                   "flying_beetle_dive.wav": -21.0, "spore_puff.wav": -27.1, "puffball_burst.wav": -21.5, "wolf_lunge.wav": -21.0, "wolf_bay.wav": -22.0, "wolf_run.wav": -30.0, "wolf_leap.wav": -22.0,
                   "mosquito_scatter.wav": -31.0, "mosquito_die.wav": -31.0,
                   "snare_whip.wav": -23.0, "snare_cut.wav": -22.0, "snare_fray.wav": -28.0,
                   "chase_rustle.wav": -24.0, "chase_rustle_long.wav": -24.0, "chase_creep.wav": -25.0, "chase_lash.wav": -20.5,
-                  "platform_crack.wav": -21.0, "page.wav": -24.0}
+                  "platform_crack.wav": -21.0, "page.wav": -24.0, "trunk_rumble.wav": -23.0, "trunk_break.wav": -20.0}
 AMBIENT_MAX_RMS_DB = -20.0
 VOICE_RMS_TOLERANCE_DB = 0.5
 MIN_EFFECT_SECONDS = 0.10     # shorter than this is not a usable effect on a waking output
@@ -230,7 +239,7 @@ class GenerateSoundsTest(unittest.TestCase):
                                                                     "fireball_fizzle.wav", "remains_crumble.wav", "remains_burn.wav",
                                                                     "spider_leap.wav", "spider_drop.wav", "spider_reel.wav",
                                                                     "spider_snap.wav", "wolf_lunge.wav", "wolf_bay.wav",
-                                                                    "wolf_run.wav", "wolf_leap.wav", "platform_crack.wav", "page.wav", "snare_whip.wav", "snare_cut.wav", "snare_fray.wav",
+                                                                    "wolf_run.wav", "wolf_leap.wav", "platform_crack.wav", "page.wav", "trunk_rumble.wav", "trunk_break.wav", "snare_whip.wav", "snare_cut.wav", "snare_fray.wav",
                                                                     "chase_rustle.wav", "chase_rustle_long.wav", "chase_creep.wav", "chase_lash.wav"]:
             x = [v / 32768.0 for v in read(ROOT / "assets/audio" / name)[3]]
             self.assertLess(max(abs(v) for v in x[:gs.n_samples(0.002)]), 0.1 * max(abs(v) for v in x), name)

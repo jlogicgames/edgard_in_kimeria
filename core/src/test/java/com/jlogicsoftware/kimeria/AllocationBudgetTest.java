@@ -38,6 +38,7 @@ import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.items.Fireball;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
+import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
@@ -49,6 +50,8 @@ import com.jlogicsoftware.kimeria.entity.enemy.FallenEnemy;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
+import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
+import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
@@ -253,6 +256,9 @@ class AllocationBudgetTest {
     static final double SPIDER_ROUTE_CEILING = 8;
     /** Measured in 3 runs (2026-11-19, #329, D106; the same 8 B ceiling as the other monsters; the harness does not play sounds): snails crawling, noticing, winding up with their specks and swelling gob, spitting, their gobs flying with drips and ending (dropping and splatting past their range, cut by the blade or burnt), reloading, or killed with their gob still in the air and leaving a body that rocks, crumbles and burns, through the real {@code Level} of snail-test.tmx, update and render every frame; the numbers are in D106. */
     static final double SNAIL_CEILING = 8;
+    static final double HEDGEHOG_CEILING = 8;
+    /** Measured 0.0 B/frame (2026-12-11, #949, D221; the same 8 B ceiling as the other monsters; the harness does not play sounds): see {@code magpieThroughTheRealLevel}. */
+    static final double MAGPIE_CEILING = 8;
     /** Measured in 3 runs (2026-12-11, #955, D250; the same 8 B ceiling as the other monsters; the harness does not play sounds): see {@code owlThroughTheRealLevel}. */
     static final double OWL_CEILING = 8;
     /** Measured 0.2, 0.6 and 0.6 B/frame in 3 runs before the floor re-check, and 0.0 in the one run after it (2026-11-21, #331, D115; the same 8 B ceiling as the other monsters; the harness does not play sounds): wolves trotting, sniffing, noticing, sprinting, skidding on a turn, winding up with their breath streaks, lunging, biting, recovering and baying under a hero out of reach, or killed in the lunge and leaving a body that twitches, crumbles and burns, through the real {@code Level} of wolf-test.tmx, update and render every frame; the numbers are in D115. */
@@ -582,15 +588,16 @@ class AllocationBudgetTest {
         assertWithinBudget("one empowered blood spray", BLOOD_EMPOWERED_SPRAY_CEILING, blood(true));
     }
 
-    /** forest-2's boss room, by name so a room inserted before it cannot move these scenarios elsewhere; fails without a boss. */
+    /** forest-3's boss room, by name so a room inserted before it cannot move these scenarios elsewhere; fails without a boss. */
     private Level bossRoom() {
-        Level level = harness.room("forest-2", "forest-boss");
+        Level level = harness.room("forest-3", "forest-boss");
         assertNotNull(level.boss(), "the boss room holds the boss: without it the boss bar draws nothing");
         return level;
     }
 
-    private double room(String map, int index) {
-        Level level = harness.roomOf(map, index);
+    private double room(String map, int index) { return roomBytes(harness.roomOf(map, index)); }
+
+    private double roomBytes(Level level) {
         Rectangle view = new Rectangle(level.currentRoomBounds());
         return AllocationProbe.bytesPerFrame(i -> { level.update(STEP); level.render(batch, view); });
     }
@@ -656,7 +663,7 @@ class AllocationBudgetTest {
     /** A cave side room's back pass (#873): the two rock layers and the factor-1 layers over them, under the same ceiling as the forest's. */
     @Test void caveSideRoomLayers() {
         Rectangle view = new Rectangle(0, 8, 640, 360);
-        Level level = harness.room("forest-2", "forest-copse", () -> view);
+        Level level = harness.room("forest-3", "forest-copse", () -> view);
         com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.map);
         view.x = level.map.layer("Rooms").stream().filter(o -> "SideRoom".equals(o.type) && "forest-copse-den".equals(o.name)).findFirst().orElseThrow().x;
         batch.record(1 << 16); // the log is allocated once here, then only written: the probe sees no allocation
@@ -804,7 +811,7 @@ class AllocationBudgetTest {
 
     /** The den of the second decoy room (#856), entered through its decoy. */
     private Level den() {
-        Level level = harness.room("forest-2", "forest-fork");
+        Level level = harness.room("forest-3", "forest-fork");
         Rectangle decoy = level.roomLayout.decoyNamed("forest-fork-den").rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();
@@ -858,6 +865,41 @@ class AllocationBudgetTest {
         assertEquals(DeadfallTrap.Phase.TIED, tied.phase(), "the far deadfall stays tied");
         assertTrue(caught[0] >= DEADFALL_CYCLES - 2, "the swings ran to the catch: " + caught[0]);
         assertWithinBudget("deadfalls tripped in turn", DEADFALL_CEILING, bytes);
+    }
+
+    /**
+     * Rolling trunks released in turn (#951, D221): the hero of each stands left of its trigger line until its cycle, then steps over it, so the measured window
+     * holds the warning (rocking, the stake's strain), the roll (a hop down a step, the hollow, the lethal circle against the hero's box and the rumble beat),
+     * the break (bark chips, the listener) and the broken state with its specks; {@code update} and {@code render} every frame. The trunks are built before the
+     * probe and the heroes are moved, never rebuilt.
+     */
+    @Test void rollingTrunksReleasedInTurn() {
+        java.util.List<float[]> solids = java.util.List.of(new float[] {-400, 320, 800, 720}, new float[] {380, 304, 480, 320}, new float[] {60, 304, 76, 320}); // x0, y0, x1, y1
+        RollingTrunk.Course course = RollingTrunk.course(424, 304, -1, solids, -400);
+        assertTrue(course.wall && course.last < 400, "the course ends on the wall: " + course.last);
+        int[] events = new int[4];
+        RollingTrunk.Listener listener = new RollingTrunk.Listener() {
+            @Override public void warned(RollingTrunk trunk) { events[0]++; }
+            @Override public void released(RollingTrunk trunk) { events[1]++; }
+            @Override public void rumbled(RollingTrunk trunk) { events[2]++; }
+            @Override public void broke(RollingTrunk trunk) { events[3]++; }
+        };
+        Rectangle[] heroes = new Rectangle[ROLLING_CYCLES];
+        RollingTrunk[] trunks = new RollingTrunk[ROLLING_CYCLES];
+        for (int k = 0; k < trunks.length; k++) {
+            Rectangle hero = heroes[k] = new Rectangle(ROLLING_LINE - 60, 320 - HERO_HEIGHT, HERO_WIDTH, HERO_HEIGHT);
+            trunks[k] = new RollingTrunk(harness.assets(), harness.game().trapWarnings(), 400, 256, ROLLING_LINE, course, () -> hero, listener);
+        }
+        boolean[] seen = new boolean[RollingTrunk.Phase.values().length];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int k = Math.min(i / ROLLING_CYCLE_FRAMES, trunks.length - 1);
+            if (i % ROLLING_CYCLE_FRAMES == 0) heroes[k].x = ROLLING_LINE + 4;
+            for (RollingTrunk trunk : trunks) { trunk.update(STEP); trunk.render(batch); }
+            if (i >= AllocationProbe.WARMUP_FRAMES) seen[trunks[k].phase().ordinal()] = true;
+        });
+        for (RollingTrunk.Phase phase : RollingTrunk.Phase.values()) assertTrue(seen[phase.ordinal()] || phase == RollingTrunk.Phase.REST, "the measured window must hold a trunk in " + phase);
+        assertTrue(events[0] >= ROLLING_CYCLES - 1 && events[1] >= ROLLING_CYCLES - 1 && events[2] > events[1] && events[3] >= ROLLING_CYCLES - 2, "every cycle ran: " + java.util.Arrays.toString(events));
+        assertWithinBudget("rolling trunks released in turn", ROLLING_TRUNK_CEILING, bytes);
     }
 
     /**
@@ -1734,6 +1776,121 @@ class AllocationBudgetTest {
         assertWithinBudget("snail notice, wind-up, spit, gob, reload, death and body", SNAIL_CEILING, bytes);
     }
 
+    private static final int HEDGEHOG_CYCLE_FRAMES = 320, HEDGEHOG_HEARD_FRAME = 5, HEDGEHOG_SWING_FRAME = 70, HEDGEHOG_FAR_FRAME = 100;
+    private static final int HEDGEHOG_KILL_FRAME = 245, HEDGEHOG_PUSH_FRAME = 265, HEDGEHOG_FINISH_FRAME = 290, HEDGEHOG_KINDS = 4, HEDGEHOG_BURNT = 3;
+    private static final float HEDGEHOG_X = 320, HEDGEHOG_Y = 304, HEDGEHOG_W = 24, HEDGEHOG_H = 16, HEDGEHOG_OFF_NEG = 3, HEDGEHOG_OFF_POS = 4;
+    /** Hero positions (body left edge): in its hearing and out of reach; beside the sword's reach of the ball; beside its body. */
+    private static final float HERO_HEARD_X = 480 - HeroBody.RIGHT, HERO_SWORD_X = 365 - HeroBody.RIGHT, HERO_BESIDE_HEDGEHOG_X = 350 - HeroBody.RIGHT;
+
+    /**
+     * Hedgehogs in turn through the real {@code Level} of hedgehog-test.tmx (#950, D221): each shuffles to a pause, hears the hero at
+     * frame {@value #HEDGEHOG_HEARD_FRAME}, notices (0.5 s), rolls up with its specks, sits rolled up, unrolls, sniffs and rolls up
+     * again; at frame {@value #HEDGEHOG_SWING_FRAME} the hero is held beside its spines, out of its touch, and 10 frames on the blade meets them (the
+     * clink and its sparks); at frame {@value #HEDGEHOG_FAR_FRAME} he leaves its hearing and the hedgehog loses him and shuffles on. Odd ones are
+     * killed at frame {@value #HEDGEHOG_KILL_FRAME} (the blast), leave their body, are walked up to at frame
+     * {@value #HEDGEHOG_PUSH_FRAME} (it rocks) and crumble or, one in four, burn at frame {@value #HEDGEHOG_FINISH_FRAME}.
+     * {@code update} and {@code render} of the hedgehog, {@code Level.hedgehogFx()} and {@code Level.remainsFx()} every frame.
+     * Hedgehogs are built before the probe.
+     */
+    @Test void hedgehogThroughTheRealLevel() {
+        Level level = harness.roomOf("hedgehog-test", 0);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);   // the hero finishes appearing
+        int cycles = (AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES) / HEDGEHOG_CYCLE_FRAMES + 1;
+        Hedgehog[] hedgehogs = new Hedgehog[cycles];
+        for (int k = 0; k < cycles; k++) {
+            hedgehogs[k] = new Hedgehog(harness.assets(), harness.game(), HEDGEHOG_X, HEDGEHOG_Y, HEDGEHOG_W, HEDGEHOG_H,
+                k % 3 == 2 ? 0 : HEDGEHOG_OFF_NEG, HEDGEHOG_OFF_POS);   // one in three starts at its range's left end, so it pauses there first
+            hedgehogs[k].setPlayer(level.player);
+            hedgehogs[k].setLevel(level);
+        }
+        boolean[] seen = new boolean[Hedgehog.State.values().length];
+        int[] peak = new int[1];
+        float[] maxRock = new float[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int k = i / HEDGEHOG_CYCLE_FRAMES, f = i % HEDGEHOG_CYCLE_FRAMES;
+            Hedgehog h = hedgehogs[k];
+            if (f == 0) level.player.position.set(HERO_FAR_X, HERO_Y);
+            if (f == HEDGEHOG_HEARD_FRAME) level.player.position.set(HERO_HEARD_X, HERO_Y);
+            if (f == HEDGEHOG_SWING_FRAME) { level.player.position.set(HERO_SWORD_X, HERO_Y); level.player.velocity().setZero(); level.player.facingRight = false; }
+            if (f == HEDGEHOG_SWING_FRAME + 10) h.hitBySword(level);   // the blade meets the spines: the clink
+            if (f == HEDGEHOG_FAR_FRAME) level.player.position.set(HERO_FAR_X, HERO_Y);
+            if (f == HEDGEHOG_KILL_FRAME && k % 2 == 1) h.collidedWithActor(true);
+            if (f == HEDGEHOG_PUSH_FRAME && k % 2 == 1) level.player.position.set(HERO_BESIDE_HEDGEHOG_X, HERO_Y);
+            if (f == HEDGEHOG_FINISH_FRAME && k % 2 == 1) { if (k % HEDGEHOG_KINDS == HEDGEHOG_BURNT) h.burnUp(); else h.crumble(); }
+            if (!h.isRemoved()) {
+                h.update(STEP); h.render(batch); seen[h.state().ordinal()] = true;
+                maxRock[0] = Math.max(maxRock[0], Math.abs(h.rockAngle()));
+            }
+            level.hedgehogFx().update(STEP);
+            level.hedgehogFx().render(batch);
+            level.remainsFx().update(STEP);
+            level.remainsFx().render(batch);
+            peak[0] = Math.max(peak[0], level.hedgehogFx().soft().count() + level.hedgehogFx().hard().count());
+        });
+        for (Hedgehog.State state : Hedgehog.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
+        assertTrue(peak[0] > 0, "the hedgehogs must actually throw particles");
+        assertTrue(maxRock[0] > 0, "an odd hedgehog's body must rock when the hero walks up to it");
+        assertWithinBudget("hedgehog notice, roll-up, rolled, unroll, sniff, clink, death and body", HEDGEHOG_CEILING, bytes);
+    }
+
+    private static final int MAGPIE_CYCLE_FRAMES = 300, MAGPIE_FAR_FRAMES = 8, MAGPIE_RUN_FRAMES = 68, MAGPIE_BREAK_FRAME = 80, MAGPIE_KILL_FRAME = 115;
+    private static final int MAGPIE_PUSH_FRAME = 200, MAGPIE_FINISH_FRAME = 260, MAGPIE_KINDS = 4, MAGPIE_FIRE = 2, MAGPIE_BURNT = 3;
+    private static final float MAGPIE_X = 512, MAGPIE_Y = 136, MAGPIE_SIZE_W = 32, MAGPIE_SIZE_H = 24, MAGPIE_RUN_FROM = 330, MAGPIE_SPEED = 129;
+    private static final float MAGPIE_BESIDE_X = 531 - HeroBody.CENTRE, MAGPIE_FAR_X = 3;
+
+    /**
+     * Magpies in turn through the real {@code Level} of magpie-test.tmx (#949, D221): each perches, tosses its cone, sees the hero
+     * run in from the left, notices (0.5 s), aims, throws and reloads; the hero is held still after frame {@value #MAGPIE_RUN_FRAMES},
+     * short of the spot, so every cone lands on the floor in a burst. Kinds in turn: the cone cut by the blade in the air, a bird
+     * killed after the landing (it lies, is walked up to and crumbles), the cone burnt in the air, and a bird killed and burnt.
+     * {@code update} and {@code render} of the magpie, {@code Level.magpieFx()} and {@code Level.remainsFx()} every frame.
+     */
+    @Test void magpieThroughTheRealLevel() {
+        Level level = harness.roomOf("magpie-test", 0);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);   // the hero finishes appearing
+        int cycles = (AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES) / MAGPIE_CYCLE_FRAMES + 1;
+        Magpie[] magpies = new Magpie[cycles];
+        for (int k = 0; k < cycles; k++) {
+            magpies[k] = new Magpie(harness.assets(), harness.game(), MAGPIE_X, MAGPIE_Y, MAGPIE_SIZE_W, MAGPIE_SIZE_H, true);
+            magpies[k].setPlayer(level.player);
+            magpies[k].setLevel(level);
+        }
+        boolean[] seen = new boolean[Magpie.State.values().length];
+        int[] peak = new int[1], cones = new int[1];
+        float[] maxRock = new float[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int k = i / MAGPIE_CYCLE_FRAMES, f = i % MAGPIE_CYCLE_FRAMES;
+            Magpie m = magpies[k];
+            if (f < MAGPIE_FAR_FRAMES) {   // out of sight first, so it perches
+                level.player.position.set(MAGPIE_FAR_X, HERO_Y);
+                level.player.velocity().setZero();
+            } else if (f < MAGPIE_RUN_FRAMES) {
+                level.player.position.set(MAGPIE_RUN_FROM + MAGPIE_SPEED * STEP * (f - MAGPIE_FAR_FRAMES) - HeroBody.CENTRE, HERO_Y);
+                level.player.velocity().set(MAGPIE_SPEED, 0);
+            } else if (f == MAGPIE_RUN_FRAMES) level.player.velocity().setZero();
+            if (f == MAGPIE_BREAK_FRAME && k % 2 == 0) m.breakApart(k % MAGPIE_KINDS == MAGPIE_FIRE);
+            if (f == MAGPIE_KILL_FRAME && k % 2 == 1) m.collidedWithActor(true);
+            if (f == MAGPIE_PUSH_FRAME && k % 2 == 1) level.player.position.set(MAGPIE_BESIDE_X, HERO_Y);
+            if (f == MAGPIE_FINISH_FRAME && k % 2 == 1) { if (k % MAGPIE_KINDS == MAGPIE_BURNT) m.burnUp(); else m.crumble(); }
+            if (!m.isRemoved()) {
+                m.update(STEP); m.render(batch); seen[m.state().ordinal()] = true;
+                if (m.coneActive()) cones[0]++;
+                maxRock[0] = Math.max(maxRock[0], Math.abs(m.rockAngle()));
+            }
+            level.magpieFx().update(STEP);
+            level.magpieFx().render(batch);
+            level.remainsFx().update(STEP);
+            level.remainsFx().render(batch);
+            peak[0] = Math.max(peak[0], level.magpieFx().soft().count() + level.magpieFx().hard().count());
+        });
+        for (Magpie.State state : Magpie.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
+        assertTrue(cones[0] > 0, "the cones must actually fly");
+        assertTrue(peak[0] > 0, "the magpies must actually throw particles");
+        assertFalse(level.player.isGotHit(), "every cone landed short of the hero or was broken");
+        assertTrue(maxRock[0] > 0, "a killed magpie's body must rock when the hero walks up to it");
+        assertWithinBudget("magpie toss, notice, wind-up, throw, cone, reload, death and body", MAGPIE_CEILING, bytes);
+    }
+
     private static final int OWL_CYCLE_FRAMES = 420, OWL_KINDS = 3, OWL_KILL_FRAME = 230, OWL_PUSH_FRAME = 330, OWL_FINISH_FRAME = 380;
     private static final float OWL_X = 512, OWL_Y = 64, OWL_FLOOR = 320, OWL_HERO_X = 560;
 
@@ -2296,7 +2453,7 @@ class AllocationBudgetTest {
     @Test void gatedPortalGrowsThroughTheRealLevel() {
         Level level = harness.room("forest-2", "forest-gate");
         PortalFx portal = level.portal();
-        com.badlogic.gdx.math.Rectangle exit = level.roomLayout.rooms.get(8).exit();
+        Rectangle exit = level.roomLayout.rooms.get(level.currentRoomNumber() - 1).exit();
         boolean[] seen = new boolean[3];
         int[] peak = new int[2];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
@@ -2316,7 +2473,7 @@ class AllocationBudgetTest {
     }
 
     /** The forest-gate room (#852, D206) at rest, the exit dormant: the whole-room convention of the other forest-2 rooms. */
-    @Test void forest2GateRoom() { assertWithinBudget("forest-2 gate room", FOREST_2_GATE_CEILING, room("forest-2", 8)); }
+    @Test void forest2GateRoom() { assertWithinBudget("forest-2 gate room", FOREST_2_GATE_CEILING, roomBytes(harness.room("forest-2", "forest-gate"))); }
 
     /** The side-room portal (D205, #854, #871): its red motes, light, halo and halo sparks spawn, update and draw every frame, placed on the fixture map's own decoy by the real {@code Level}; the real exit's portal beside it is violet. */
     @Test void sideRoomPortalThroughTheRealLevel() {
@@ -2416,7 +2573,7 @@ class AllocationBudgetTest {
 
     /** The den of the first decoy room (#855), entered through its decoy. */
     private Level copseDen() {
-        Level level = harness.room("forest-2", "forest-copse");
+        Level level = harness.room("forest-3", "forest-copse");
         Rectangle decoy = level.roomLayout.decoys.get(0).rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();
@@ -3081,6 +3238,11 @@ class AllocationBudgetTest {
     /** A trip every 100 frames: 0.4 s of warning and 0.5 s of swing are 54 frames, then the catch. 16 cycles cover warm-up and measure. */
     private static final int DEADFALL_CYCLES = 16, DEADFALL_CYCLE_FRAMES = 100;
     private static final float DEADFALL_SPACING = 400;
+    /** Rolling trunks released in turn (#951, rollingTrunksReleasedInTurn): measured 1.3 and 1.6 B/frame in 2 isolated runs (2026-12-11), the same 8 B ceiling as the other isolated trap paths. */
+    static final double ROLLING_TRUNK_CEILING = 8;
+    /** A release every 190 frames: 0.4 s of warning and about 2 s of roll are 146 frames, then the broken trunk's chips. 8 cycles cover warm-up and measure. */
+    private static final int ROLLING_CYCLES = 8, ROLLING_CYCLE_FRAMES = 190;
+    private static final float ROLLING_LINE = 300;
     /** Hanging hives (#365, hangingHivesCycleAndOneIsKnockedDown): measured 0.1 to 0.9 B/frame in 3 isolated runs and 0.0 to 0.1 in 2 full-suite runs (2026-11-17); the same 8 B ceiling as the other isolated paths. */
     static final double HANGING_HIVE_CEILING = 8;
     /**

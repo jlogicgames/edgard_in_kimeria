@@ -1312,6 +1312,213 @@ def snail_splat() -> list[float]:
     return finish_rms(out, SNAIL_SPLAT_RMS_DB)
 
 
+# ---------------------------------------------------------------- forest hedgehog (#950, D221)
+# An animal's small noises, never a person: breath through a nose and dry spines, no voice at all (seeds 7501 to 7504).
+# Notice (hedgehog_notice): its own call (D100): two short breathy huffs through the nose, "hff-hff", the second a little lower.
+HEDGEHOG_NOTICE_SEED = 7501
+HEDGEHOG_NOTICE_DURATION = 0.28
+HEDGEHOG_HUFF_STARTS = (0.010, 0.140)             # s
+HEDGEHOG_HUFF_LEN = 0.085
+HEDGEHOG_HUFF_BANDS = ((2000.0, 1500.0), (1700.0, 1250.0))   # Hz, band-pass centre from start to end: the breath falling
+HEDGEHOG_HUFF_BW = 1100.0
+HEDGEHOG_HUFF_ATTACK = 0.010
+HEDGEHOG_HUFF_TAU = 0.040
+HEDGEHOG_HUFF_GAINS = (1.0, 0.8)
+HEDGEHOG_HUFF_DRIVE = 2.5                          # tanh drive: dense breath bursts with a low crest
+HEDGEHOG_NOTICE_RMS_DB = -19.0
+# Roll-up (hedgehog_roll, hedgehog_roll_long): a dry rustle of spines rising, a band of noise climbing 800 to 3000 Hz that crackles
+# faster as it swells, and at its very end a quick rattle of three sharp clicks as the spines lock out. Exactly the warning, 0.4 s and
+# 0.8 s, so it ends with the spines. A one-shot: it plays to its end.
+HEDGEHOG_ROLL_SEEDS = {0.4: 7502, 0.8: 7503}
+HEDGEHOG_RUSTLE_BAND = (800.0, 3000.0)
+HEDGEHOG_RUSTLE_BW = 1200.0
+HEDGEHOG_CRACKLE_RATE = (16.0, 44.0)               # Hz, the crackle's rate from start to end
+HEDGEHOG_CRACKLE_DEPTH = 0.65
+HEDGEHOG_RUSTLE_POWER = 1.0                        # the swell grows as this power of the time
+HEDGEHOG_RUSTLE_GAIN = 0.7
+HEDGEHOG_RATTLE_TIMES = (0.060, 0.038, 0.017)     # s before the end, the three clicks
+HEDGEHOG_RATTLE_LEN = 0.007
+HEDGEHOG_RATTLE_BAND = (3300.0, 1400.0)
+HEDGEHOG_RATTLE_GAIN = 0.35
+HEDGEHOG_ROLL_DRIVE = 2.0                          # tanh drive: a dense, low-crest rustle
+HEDGEHOG_ROLL_RMS_DB = -19.4
+# Clink (hedgehog_clink): the sword on the spines, once a swing, harmless: two hard ticks and a short thin ring, "tk-tink".
+HEDGEHOG_CLINK_SEED = 7504
+HEDGEHOG_CLINK_DURATION = 0.16
+HEDGEHOG_TICK_TIMES = (0.002, 0.020)
+HEDGEHOG_TICK_LEN = 0.005
+HEDGEHOG_TICK_BAND = (4600.0, 2200.0)
+HEDGEHOG_TICK_GAIN = 0.25
+HEDGEHOG_RING_FREQS = (2950.0, 4150.0)             # Hz, the ring's two partials
+HEDGEHOG_RING_START = 0.004
+HEDGEHOG_RING_TAU = 0.06
+HEDGEHOG_RING_GAIN = 0.5
+HEDGEHOG_CLINK_DRIVE = 3.0                         # tanh drive: a dense ring with a low crest
+HEDGEHOG_CLINK_RMS_DB = -21.0
+
+
+def hedgehog_notice() -> list[float]:
+    rng = random.Random(HEDGEHOG_NOTICE_SEED)
+    out = [0.0] * n_samples(HEDGEHOG_NOTICE_DURATION)
+    n = n_samples(HEDGEHOG_HUFF_LEN)
+    env = envelope(n, HEDGEHOG_HUFF_ATTACK, HEDGEHOG_HUFF_TAU)
+    for start, band, gain in zip(HEDGEHOG_HUFF_STARTS, HEDGEHOG_HUFF_BANDS, HEDGEHOG_HUFF_GAINS):
+        huff = bandpass(noise(rng, n), lambda t, b=band: lerp(b[0], b[1], t), HEDGEHOG_HUFF_BW)
+        hp = max(abs(v) for v in huff) or 1.0
+        _add_at(out, n_samples(start), [v / hp * e for v, e in zip(huff, env)], gain)
+    return finish_rms([math.tanh(HEDGEHOG_HUFF_DRIVE * v) for v in out], HEDGEHOG_NOTICE_RMS_DB)
+
+
+def _hedgehog_roll(seconds: float) -> list[float]:
+    rng = random.Random(HEDGEHOG_ROLL_SEEDS[seconds])
+    n = n_samples(seconds)
+    lo, hi = HEDGEHOG_RUSTLE_BAND
+    rustle = bandpass(noise(rng, n), lambda t: lerp(lo, hi, t), HEDGEHOG_RUSTLE_BW)
+    rp = max(abs(v) for v in rustle) or 1.0
+    slow, fast = HEDGEHOG_CRACKLE_RATE
+    out, phase = [], 0.0
+    for i in range(n):
+        t = i / n
+        phase += lerp(slow, fast, t) / SAMPLE_RATE
+        crackle = 1.0 - HEDGEHOG_CRACKLE_DEPTH * (0.5 + 0.5 * math.cos(2 * math.pi * phase))
+        out.append(HEDGEHOG_RUSTLE_GAIN * rustle[i] / rp * (t ** HEDGEHOG_RUSTLE_POWER) * crackle)
+    for before in HEDGEHOG_RATTLE_TIMES:
+        _add_tick(rng, out, n - n_samples(before), n_samples(HEDGEHOG_RATTLE_LEN), HEDGEHOG_RATTLE_BAND, HEDGEHOG_RATTLE_GAIN)
+    return finish_rms([math.tanh(HEDGEHOG_ROLL_DRIVE * v) for v in out], HEDGEHOG_ROLL_RMS_DB)
+
+
+def hedgehog_roll() -> list[float]:
+    return _hedgehog_roll(0.4)
+
+
+def hedgehog_roll_long() -> list[float]:
+    return _hedgehog_roll(0.8)
+
+
+def hedgehog_clink() -> list[float]:
+    rng = random.Random(HEDGEHOG_CLINK_SEED)
+    out = [0.0] * n_samples(HEDGEHOG_CLINK_DURATION)
+    for t in HEDGEHOG_TICK_TIMES:
+        _add_tick(rng, out, n_samples(t), n_samples(HEDGEHOG_TICK_LEN), HEDGEHOG_TICK_BAND, HEDGEHOG_TICK_GAIN)
+    start = n_samples(HEDGEHOG_RING_START)
+    for i in range(len(out) - start):
+        t = i / SAMPLE_RATE
+        ring = sum(math.sin(2 * math.pi * f * t) for f in HEDGEHOG_RING_FREQS) * math.exp(-t / HEDGEHOG_RING_TAU)
+        out[start + i] += HEDGEHOG_RING_GAIN * ring
+    return finish_rms([math.tanh(HEDGEHOG_CLINK_DRIVE * v) for v in out], HEDGEHOG_CLINK_RMS_DB)
+
+
+# ---------------------------------------------------------------- forest magpie (#949, D221)
+# Dry and harsh, a bird's rattle: never the snail's wet hum, the spider's ticks or the wolf's bark. Seeds 7401 to 7410.
+# Notice (magpie_notice): its rattling call, a quick chatter of five rough clacks, "chak-ak-ak-ak-ak", each a little lower.
+MAGPIE_NOTICE_DURATION = 0.30
+MAGPIE_CHATTER_SEED = 7401
+MAGPIE_CHATTER_TIMES = (0.004, 0.060, 0.112, 0.160, 0.204)   # s, the clacks, quickening
+MAGPIE_CHATTER_LEN = 0.022
+MAGPIE_CHATTER_BANDS = ((2300.0, 900.0), (2150.0, 900.0), (2000.0, 900.0), (1850.0, 900.0), (1700.0, 900.0))
+MAGPIE_CHATTER_GAIN = 0.9
+MAGPIE_CHATTER_VOICE = Voice(7402, 0.26, (900.0, 600.0), FORMANTS_A, FORMANTS_E, -19.0, asp_len=0.010, asp_level=0.5,
+                             attack=0.004, tau=0.10, release=0.040, jitter=0.07, rough=0.9, rough_start=0.0, lowpass=3200.0)
+MAGPIE_CHATTER_VOICE_GAIN = 0.35
+MAGPIE_NOTICE_RMS_DB = -19.0
+# Wind-up (magpie_windup, magpie_windup_long): a rough low croak that swells, with a slow rattle of clacks speeding up
+# under it: the bird working the cone in its beak. A one-shot: once started it plays to its end.
+MAGPIE_WINDUP_VOICES = {0.4: Voice(7410, 0.40, (330.0, 210.0), FORMANTS_AA, FORMANTS_O, -19.4, asp_len=0.020, asp_level=0.5,
+                                   attack=0.100, tau=0.8, release=0.050, jitter=0.07, rough=0.8, rough_start=0.05,
+                                   lowpass=2600.0),
+                        0.8: Voice(7403, 0.80, (330.0, 190.0), FORMANTS_AA, FORMANTS_O, -19.4, asp_len=0.020, asp_level=0.5,
+                                   attack=0.200, tau=1.6, release=0.050, jitter=0.07, rough=0.8, rough_start=0.05,
+                                   lowpass=2600.0)}
+MAGPIE_RATTLE_RATE = (11.0, 26.0)                 # Hz, clacks per second from start to end
+MAGPIE_RATTLE_LEN = 0.014
+MAGPIE_RATTLE_BAND = (1900.0, 800.0)
+MAGPIE_RATTLE_GAIN = 0.45
+MAGPIE_WINDUP_VOICE_GAIN = 0.8
+MAGPIE_WINDUP_CATCH = 0.05                        # s, the held catch at the end: the beak clamps shut
+MAGPIE_WINDUP_RMS_DB = -19.4
+# Throw (magpie_throw): a clipped whistle falling as the head snaps forward, over a short burst of air.
+MAGPIE_THROW_SEED = 7404
+MAGPIE_THROW_DURATION = 0.16
+MAGPIE_WHISTLE_VOICE = Voice(7405, 0.13, (1250.0, 640.0), FORMANTS_I, FORMANTS_I, -18.0, asp_len=0.006, asp_level=0.3,
+                             attack=0.008, tau=0.06, release=0.030, jitter=0.02, lowpass=3000.0)
+MAGPIE_WHISTLE_START = 0.010
+MAGPIE_WHISTLE_GAIN = 0.8
+MAGPIE_AIR_LEN = 0.09
+MAGPIE_AIR_BAND = (2800.0, 1600.0)
+MAGPIE_AIR_GAIN = 0.5
+MAGPIE_THROW_RMS_DB = -18.0
+# Burst (magpie_burst): wherever a cone ends, hit or miss (D93): a dry crack of the shell and a low thud, with splinters.
+MAGPIE_BURST_SEED = 7406
+MAGPIE_BURST_DURATION = 0.22
+MAGPIE_CRACK_LEN = 0.012
+MAGPIE_CRACK_BAND = (1500.0, 1200.0)
+MAGPIE_CRACK_GAIN = 1.0
+MAGPIE_THUD_VOICE = Voice(7407, 0.14, (150.0, 70.0), FORMANTS_UH, FORMANTS_O, -18.0, asp_len=0.010, asp_level=0.7,
+                          attack=0.004, tau=0.05, release=0.030, jitter=0.08, rough=0.6, rough_start=0.1, lowpass=1200.0)
+MAGPIE_THUD_GAIN = 0.9
+MAGPIE_SPLINTER_TIMES = (0.030, 0.049, 0.078, 0.104, 0.140)  # s, the splinters landing, thinning out
+MAGPIE_SPLINTER_LEN = 0.006
+MAGPIE_SPLINTER_BAND = (2400.0, 1400.0)
+MAGPIE_SPLINTER_GAIN = 0.35
+MAGPIE_BURST_RMS_DB = -18.0
+
+
+def magpie_notice() -> list[float]:
+    rng = random.Random(MAGPIE_CHATTER_SEED)
+    out = [0.0] * n_samples(MAGPIE_NOTICE_DURATION)
+    _add_at(out, n_samples(0.004), render_voice(MAGPIE_CHATTER_VOICE), MAGPIE_CHATTER_VOICE_GAIN)
+    for t, band in zip(MAGPIE_CHATTER_TIMES, MAGPIE_CHATTER_BANDS):
+        _add_tick(rng, out, n_samples(t), n_samples(MAGPIE_CHATTER_LEN), band, MAGPIE_CHATTER_GAIN)
+    return finish_rms(out, MAGPIE_NOTICE_RMS_DB)
+
+
+def _magpie_windup(seconds: float) -> list[float]:
+    voice = MAGPIE_WINDUP_VOICES[seconds]
+    croak = render_voice(voice)
+    rng = random.Random(voice.seed)
+    n = len(croak)
+    out = [MAGPIE_WINDUP_VOICE_GAIN * v for v in croak]
+    slow, fast = MAGPIE_RATTLE_RATE
+    t = 0.02
+    while t < seconds - MAGPIE_WINDUP_CATCH:   # the clacks, the gap between them shrinking as the bird works the cone
+        _add_tick(rng, out, n_samples(t), n_samples(MAGPIE_RATTLE_LEN), MAGPIE_RATTLE_BAND, MAGPIE_RATTLE_GAIN)
+        t += 1.0 / (slow + (fast - slow) * t / seconds)
+    nc = n_samples(MAGPIE_WINDUP_CATCH)
+    for j in range(nc):   # the held catch: the beak clamps over the last moment
+        out[n - nc + j] *= 1.0 - j / nc
+    return finish_rms(out, MAGPIE_WINDUP_RMS_DB)
+
+
+def magpie_windup() -> list[float]:
+    return _magpie_windup(0.4)
+
+
+def magpie_windup_long() -> list[float]:
+    return _magpie_windup(0.8)
+
+
+def magpie_throw() -> list[float]:
+    rng = random.Random(MAGPIE_THROW_SEED)
+    out = [0.0] * n_samples(MAGPIE_THROW_DURATION)
+    na = n_samples(MAGPIE_AIR_LEN)
+    air = bandpass(noise(rng, na), *MAGPIE_AIR_BAND)
+    ap = max(abs(v) for v in air) or 1.0
+    env = envelope(na, 0.006, 0.03)
+    _add_at(out, n_samples(0.002), [v / ap * e for v, e in zip(air, env)], MAGPIE_AIR_GAIN)
+    _add_at(out, n_samples(MAGPIE_WHISTLE_START), render_voice(MAGPIE_WHISTLE_VOICE), MAGPIE_WHISTLE_GAIN)
+    return finish_rms(out, MAGPIE_THROW_RMS_DB)
+
+
+def magpie_burst() -> list[float]:
+    rng = random.Random(MAGPIE_BURST_SEED)
+    out = [0.0] * n_samples(MAGPIE_BURST_DURATION)
+    _add_tick(rng, out, n_samples(0.002), n_samples(MAGPIE_CRACK_LEN), MAGPIE_CRACK_BAND, MAGPIE_CRACK_GAIN)
+    _add_at(out, n_samples(0.004), render_voice(MAGPIE_THUD_VOICE), MAGPIE_THUD_GAIN)
+    for t in MAGPIE_SPLINTER_TIMES:
+        _add_tick(rng, out, n_samples(t), n_samples(MAGPIE_SPLINTER_LEN), MAGPIE_SPLINTER_BAND, MAGPIE_SPLINTER_GAIN)
+    return finish_rms(out, MAGPIE_BURST_RMS_DB)
+
+
 # ---------------------------------------------------------------- forest wolf (#331, D115)
 # An animal, never a person (author, 2026-11-21: the first set "sounds like the hero"). The hero's voice set (#313) glides
 # between 120 and 470 Hz through human vowels whose first formant lies at 300 to 800 Hz (FORMANTS_A/E/I/O/U/AA/UH); the boss
@@ -2467,6 +2674,88 @@ def portal_open() -> list[float]:
     return finish_rms(render_voice(PORTAL_OPEN_VOICE), PORTAL_OPEN_VOICE.rms_db)
 
 
+# ---------------------------------------------------------------- the rolling trunk (#951, D221)
+# trunk_rumble: the heavy trunk rolling, a low grumble of dark noise that thumps about eleven times a second and swells in and out
+# over 0.45 s; the game plays it again every 0.35 s while the trunk is rolling in view, so the copies overlap by their fades and
+# run on as one rumble. No voice: it is a log, not a creature. trunk_break: the crack at the end of the roll, hit or miss (D93): a deep
+# thump, two sharp snaps 40 ms apart and the splinters grinding apart under a spray of ticks; the heaviest wood sound there is,
+# louder than platform_crack (the stake's snap) and in the same ambient tier as branch_impact.
+TRUNK_RUMBLE_SEED = 9101
+TRUNK_RUMBLE_DURATION = 0.45
+TRUNK_RUMBLE_LOWPASS_HZ = 240.0
+TRUNK_RUMBLE_THUMP_HZ = 11.0           # the bumps of the bark going round
+TRUNK_RUMBLE_FADE = 0.10               # s, in and out, so the copies played 0.35 s apart join
+TRUNK_RUMBLE_SUB_HZ = (62.0, 52.0)     # a sine under the noise
+TRUNK_RUMBLE_SUB_GAIN = 0.8
+TRUNK_RUMBLE_RMS_DB = -23.0
+TRUNK_BREAK_SEED = 9201
+TRUNK_BREAK_DURATION = 0.40
+TRUNK_BREAK_THUMP = (0.006, (96.0, 44.0), 0.100, 1.0)   # start s, Hz start and end, tau s, level
+TRUNK_BREAK_SNAPS = ((0.008, 1.0), (0.048, 0.8))        # (start s, level)
+TRUNK_BREAK_SNAP_BAND = (1500.0, 1800.0)
+TRUNK_BREAK_SNAP_TAU = 0.016
+TRUNK_BREAK_SCRAPE_START = 0.050
+TRUNK_BREAK_SCRAPE_SWEEP_HZ = (1800.0, 700.0)
+TRUNK_BREAK_SCRAPE_TAU = 0.120
+TRUNK_BREAK_TICKS = 9
+TRUNK_BREAK_DRIVE = 3.0
+TRUNK_BREAK_RMS_DB = -20.0
+TRUNK_PEAK_DB = -9.0                   # the environment cap
+
+
+def trunk_rumble() -> list[float]:
+    rng = random.Random(TRUNK_RUMBLE_SEED)
+    n = n_samples(TRUNK_RUMBLE_DURATION)
+    body = lowpass(lowpass(noise(rng, n), TRUNK_RUMBLE_LOWPASS_HZ), TRUNK_RUMBLE_LOWPASS_HZ)
+    bp = max(abs(v) for v in body) or 1.0
+    nf = n_samples(TRUNK_RUMBLE_FADE)
+    out, phase = [], 0.0
+    for i in range(n):
+        t = i / (n - 1)
+        phase += lerp(*TRUNK_RUMBLE_SUB_HZ, t) / SAMPLE_RATE
+        thump = 0.55 + 0.45 * abs(math.sin(math.pi * TRUNK_RUMBLE_THUMP_HZ * i / SAMPLE_RATE))
+        swell = min(i / nf, 1.0, (n - 1 - i) / nf)
+        out.append(swell * thump * (body[i] / bp + TRUNK_RUMBLE_SUB_GAIN * math.sin(2.0 * math.pi * phase)))
+    return finish_rms(out, TRUNK_RUMBLE_RMS_DB, TRUNK_PEAK_DB)
+
+
+def trunk_break() -> list[float]:
+    rng = random.Random(TRUNK_BREAK_SEED)
+    n = n_samples(TRUNK_BREAK_DURATION)
+    out = [0.0] * n
+    start, hz, tau, level = TRUNK_BREAK_THUMP
+    s0 = n_samples(start)
+    env = envelope(n - s0, 0.004, tau)
+    phase = 0.0
+    for i in range(n - s0):
+        phase += lerp(hz[0], hz[1], i / (n - s0 - 1)) / SAMPLE_RATE
+        out[s0 + i] += level * env[i] * math.sin(2.0 * math.pi * phase)
+    for start, level in TRUNK_BREAK_SNAPS:
+        s0 = n_samples(start)
+        snap = bandpass(noise(rng, n - s0), *TRUNK_BREAK_SNAP_BAND)
+        shaped = [v * e for v, e in zip(snap, envelope(n - s0, 0.002, TRUNK_BREAK_SNAP_TAU))]
+        _add_at(out, s0, shaped, level / (max(abs(v) for v in shaped) or 1.0))
+    s0 = n_samples(TRUNK_BREAK_SCRAPE_START)
+    m = n - s0
+    scrape = bandpass(noise(rng, m), lambda t: lerp(*TRUNK_BREAK_SCRAPE_SWEEP_HZ, t), 1300.0)
+    grains = []
+    while len(grains) < m:
+        length = n_samples(rng.uniform(0.006, 0.019))
+        lv = rng.uniform(0.15, 1.0)
+        grains += [lv * lerp(1.0, 0.2, j / length) * min(j / n_samples(0.001), 1.0) for j in range(length)]
+    shaped = [v * g * e for v, g, e in zip(scrape, grains, envelope(m, 0.006, TRUNK_BREAK_SCRAPE_TAU))]
+    _add_at(out, s0, shaped, 0.8 / (max(abs(v) for v in shaped) or 1.0))
+    for k in range(TRUNK_BREAK_TICKS):
+        t0 = 0.070 + 0.260 * k / TRUNK_BREAK_TICKS
+        nt = n_samples(rng.uniform(0.003, 0.008))
+        tick = bandpass(noise(rng, nt), 2400.0, 1600.0)
+        tp = max(abs(v) for v in tick) or 1.0
+        _add_at(out, n_samples(t0), [v / tp * math.exp(-4.0 * j / nt) for j, v in enumerate(tick)], rng.uniform(0.2, 0.45) * (1.0 - 0.5 * k / TRUNK_BREAK_TICKS))
+    mp = max(abs(v) for v in out) or 1.0
+    out = [math.tanh(TRUNK_BREAK_DRIVE * v / mp) for v in out]
+    return finish_rms(out, TRUNK_BREAK_RMS_DB, TRUNK_PEAK_DB)
+
+
 # ---------------------------------------------------------------- forest owl (#955, D250)
 # A night bird, never the magpie's dry rattle or the wolf's bay: a soft low hoot and the dry creak of lids. Seeds 8501 to 8507.
 # Notice (owl_notice): "hoo ... hoo", two soft low /u/ hoots, the second a little lower, 0.5 s in all.
@@ -2732,6 +3021,11 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "spider_drop.wav": spider_drop, "spider_reel.wav": spider_reel, "spider_snap.wav": spider_snap,
                "snail_notice.wav": snail_notice, "snail_windup.wav": snail_windup, "snail_windup_long.wav": snail_windup_long,
                "snail_spit.wav": snail_spit, "snail_splat.wav": snail_splat,
+               "trunk_rumble.wav": trunk_rumble, "trunk_break.wav": trunk_break,
+               "hedgehog_notice.wav": hedgehog_notice, "hedgehog_roll.wav": hedgehog_roll, "hedgehog_roll_long.wav": hedgehog_roll_long,
+               "hedgehog_clink.wav": hedgehog_clink,
+               "magpie_notice.wav": magpie_notice, "magpie_windup.wav": magpie_windup, "magpie_windup_long.wav": magpie_windup_long,
+               "magpie_throw.wav": magpie_throw, "magpie_burst.wav": magpie_burst,
                "red_mob_notice.wav": red_mob_notice, "yellow_mob_notice.wav": yellow_mob_notice,
                "whip_windup.wav": whip_windup, "whip_windup_long.wav": whip_windup_long,
                "boss_sweep_windup.wav": boss_sweep_windup, "boss_sweep_windup_long.wav": boss_sweep_windup_long,

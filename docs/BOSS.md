@@ -7,10 +7,10 @@ test version by author decision. Remaining release acceptance checks are deferre
 until the planned gameplay mechanics have been added and are tracked only in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md). Deferral does not mean those checks passed.
 
-Current MVP order: `forest-1` (seven rooms: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-2`
+Current MVP order: `forest-1` (seven rooms: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-3`
 is the **last** level. After the boss's death, automatic exit and the healer guide dialogue, the
 ending returns to the menu and clears progress; the campaign no longer wraps. The intended
-order is `forest-0` → `forest-1` → `forest-2` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity)). See [MVP.md](MVP.md).
+order is `forest-0` → `forest-1` → `forest-2` → `forest-3` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity)). See [MVP.md](MVP.md).
 Historical wrap references in the validation notes below describe earlier builds.
 
 `forest-boss` is the authored third forest room (448 × 368, entrance 2640,256, hero feet on the 304 floor line (#572; raised from 320 by D144); the room was moved +448 px by #261/D59, nothing inside it changed).
@@ -605,7 +605,7 @@ measures the summoned beetles where they hang and where they come out (D175).
 Death rebuilds the boss at full energy and throne, respawning the hero at 2640,256 with
 the existing arrival animation. Consumed elixir is run-only inventory state, outside room
 rollback. The healer consumes Bat, Mushroom and all unique forest coins after verification,
-then calls `drinkBossElixir("forest-2")`; no automatic artifact activation occurs.
+then calls `drinkBossElixir("forest-3")`; no automatic artifact activation occurs.
 [HEALER.md](HEALER.md) describes the implemented dialogue and collection-return policy.
 The encounter locks on choosing the fight: no return or onward passage until boss defeat,
 and no repeated bargain on retry, with one way out ([D183](DECISIONS.md#d183-after-repeated-deaths-in-the-boss-fight-without-the-elixir-the-healer-offers-the-way-back-763-2026-12-02-amends-d26),
@@ -758,10 +758,10 @@ The lethal axe boxes follow the newly assigned rows.
 
 **F6** starts the normal fade into the next room, securing pickups just like the room exit.
 It ignores paused gameplay, an active fade, death/arrival, victory and the last room. It
-never completes a level or writes a save. For a fresh run: **F4** reaches `forest-2`, then
-**F6 twice** opens the healer; choose the fight to enter forest-boss. F5 remains blocked on the boss map.
+never completes a level or writes a save. For a fresh run: **F4** reaches `forest-3`, then
+**F6 sixteen times** (fifteen rooms on, then out of `forest-brow`) opens the healer; choose the fight to enter forest-boss. F5 remains blocked on the boss map.
 
-Regression checks cover actual F6 input dispatch and fade through both rooms, no-op in the
+Regression checks cover actual F6 input dispatch and fade from room to room, no-op in the
 last room/while paused, exact one-based art rows for every attack pose, accelerated durations,
 and removal from the room after death without stopping the exactly-once victory sequence.
 

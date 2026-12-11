@@ -1,6 +1,6 @@
 # Two-level MVP
 
-This document describes the existing three-level test build (tutorial `forest-0`, `forest-1`, boss `forest-2`). The next development
+This document describes the existing four-level test build (tutorial `forest-0`, `forest-1`, `forest-2`, boss `forest-3`). The next development
 phase is a separate **mechanics MVP** for all four campaign stages, followed by
 campaign production and first external playtests; see the [roadmap](ROADMAP.md).
 The scope constraints below belong to this accepted test version, not to the
@@ -31,13 +31,14 @@ or full-set reward in this MVP.
    (run state only, nothing saved; [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)); two more one-line pieces open in `forest-1` (saved like the first-death flag).
 2. Level 0, `forest-0`: the tutorial skeleton (D33); then level 1, `forest-1`, the trap
    course followed by the route room and the guard room (three rooms, #187/D67 and #104/D68). Completing a level saves the next index and loads it with a fresh hero.
-3. Final level, `forest-2`: forest entry → canopy → the long fork room (with its optional side room) → pre-boss healer → forest boss.
+3. Level 2, `forest-2`: fourteen rooms, from the forest entry to the verge (the gate among them, whose lever opens its portal). Then the final level, `forest-3`: nest → glade → perch → burr → ridge → quill → tumble → copse → ruts → cones → teeth → fork → chimes → wolfrun → thicket → brow (the copse and the fork with
+   an optional side room) → pre-boss healer → forest boss ([D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
    Existing collection returns, optional elixir, room retries and boss rules remain.
 4. Boss death animation → protected automatic exit → post-boss healer guide scene.
    Its final advance, as the last level's completion, opens the ending instead of wrapping.
 
    Intended Forest order, recorded in [D32](DECISIONS.md#d32-forest-level-order-and-identity):
-   `forest-0` (tutorial) → `forest-1` → `forest-2` (boss).
+   `forest-0` (tutorial) → `forest-1` → `forest-2` → `forest-3` (boss).
 5. Ending: black background, the opening's static pages and fade (#336) and `audio/intro.wav`.
    Text in all five supported languages says Edgard defeated every enemy, freed the kingdom of monsters and
    restored light to the world. A fresh key/controller press or tap can skip with the
@@ -48,12 +49,13 @@ or full-set reward in this MVP.
 
 ## State and compatibility
 
-The save remains a zero-based level index: 0 = `forest-0`, 1 = `forest-1`, 2 = `forest-2`.
+The save remains a zero-based level index: 0 = `forest-0`, 1 = `forest-1`, 2 = `forest-2`, 3 = `forest-3`.
+A forest-2 save whose room moved to `forest-3` is read as that room there (D243).
 Saves from before `forest-0` (no `level-order` key; 0 = `forest-1`, 1 = `forest-3`, now named `forest-2`) are shifted
 by one when read, so Continue lands on the same level (D33). No coins or artifacts are saved. First-level completion saves 1 once. Final-level completion
 writes no index 0: while the ending runs, the previous save remains; finishing/skipping
-it clears that save. Closing the app during the ending therefore lets Continue restart
-the second level. New Game still clears an existing run before its opening.
+it clears that save. Closing the app during the ending therefore lets Continue continue
+at the boss. New Game still clears an existing run before its opening.
 
 The ending releases the live level, hero, encounter effects and room fade; it cannot
 resume gameplay or respond to level-skip callbacks by loading another map. Its input,
@@ -69,7 +71,7 @@ expansion. #85 / PR #150 subsequently added Polish, German and Belarusian; see
 five-language desktop/browser observations and remaining review limits. Those
 checks do not replace a final full-campaign playthrough on real devices.
 
-`CampaignFlowTest` covers the level order (`forest-0`, `forest-1`, then `forest-2`) and the first-level opening, first-level save,
+`CampaignFlowTest` covers the level order (`forest-0` to `forest-3`) and the first-level opening, first-level save,
 ending text in both languages, held-input suppression and fresh skip, intro-music
 fade/play/stop routing, exactly one ending entry, save deletion on completion, retained
 settings, hidden Continue, and New Game returning to the first level. `BossCombatTest` covers

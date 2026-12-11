@@ -31,7 +31,7 @@ class CaveSideRoomTest {
     private static final String[] FOREST_LAYERS = {"sky", "stars", "moon", "clouds", "far", "grove", "mid"};
     private static final String[] ROCK_LAYERS = {"cave", "cave-grain", "cave-far", "cave-face", "cave-rock"};
     /** {map, side room} of every cave of the forest. */
-    private static final String[][] CAVES = {{"forest-1", "forest-1-guard-cave"}, {"forest-2", "forest-copse-den"}, {"forest-2", "forest-fork-den"}};
+    private static final String[][] CAVES = {{"forest-1", "forest-1-guard-cave"}, {"forest-3", "forest-copse-den"}, {"forest-3", "forest-fork-den"}};
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }
@@ -41,7 +41,7 @@ class CaveSideRoomTest {
 
     @Test void everySideRoomOfTheForestIsACaveAndNoRoomOfTheRoute() {
         int sides = 0;
-        for (String name : new String[]{"forest-0", "forest-1", "forest-2"}) {
+        for (String name : new String[]{"forest-0", "forest-1", "forest-2", "forest-3"}) {
             RoomLayout layout = new RoomLayout(map(name));
             for (int i = 0; i < layout.rooms.size(); i++) {
                 assertEquals(layout.isSide(i), layout.rooms.get(i).cave(), layout.rooms.get(i).id());
@@ -52,18 +52,18 @@ class CaveSideRoomTest {
     }
 
     @Test void onlyASideRoomMayBeACave() {
-        TiledMapData map = map("forest-2");
+        TiledMapData map = map("forest-3");
         for (TiledObject marker : map.layer("Rooms")) if ("Room".equals(marker.type)) {
             marker.properties.put(RoomLayout.CAVE, "true");
             IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new RoomLayout(map));
             assertTrue(refused.getMessage().startsWith("Only a side room can be a cave"), refused.getMessage());
             return;
         }
-        fail("forest-2 has rooms");
+        fail("forest-3 has rooms");
     }
 
     @Test void aCaveInAMapWithoutItsRockLayersFailsTheLoad() {
-        TiledMapData map = map("forest-2");
+        TiledMapData map = map("forest-3");
         map.sceneryLayers.removeIf(layer -> Boolean.parseBoolean(layer.properties.get(RoomLayout.CAVE)));
         IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new ParallaxRenderer(map));
         assertTrue(refused.getMessage().contains("forest-copse-den"), refused.getMessage());
@@ -100,7 +100,7 @@ class CaveSideRoomTest {
     }
 
     @Test void aCaveDrawsItsRockAndNoForestLayerAndAForestRoomDrawsNoRock() {
-        for (String name : new String[]{"forest-1", "forest-2"}) drawsItsRockOnly(name);
+        for (String name : new String[]{"forest-1", "forest-3"}) drawsItsRockOnly(name);
     }
 
     private void drawsItsRockOnly(String mapName) {

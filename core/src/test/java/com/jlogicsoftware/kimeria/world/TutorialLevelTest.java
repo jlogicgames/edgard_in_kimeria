@@ -221,7 +221,7 @@ class TutorialLevelTest {
     }
 
     @Test void everyAuthoredHintKeyIsALocalisedMessageInAllLanguages() {
-        for (String level : List.of("forest-0", "forest-1", "forest-2"))
+        for (String level : List.of("forest-0", "forest-1", "forest-2", "forest-3"))
             for (var zone : map(level).layer("Hints")) {
                 String key = zone.prop("message", "");
                 if (key.isEmpty()) continue;

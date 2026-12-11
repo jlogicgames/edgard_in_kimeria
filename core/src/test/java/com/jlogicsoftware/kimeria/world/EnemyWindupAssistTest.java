@@ -193,7 +193,7 @@ class EnemyWindupAssistTest {
 
     /** A woken boss walking in the shipped arena, the hero standing out of every reach. */
     private void bossRoom() {
-        level = h.room("forest-2", "forest-boss");
+        level = h.room("forest-3", "forest-boss");
         for (int f = 0; f < 40; f++) step(STEP);
         boss = level.boss();
         placeHero(boss.getX() - 84, FLOOR);

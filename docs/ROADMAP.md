@@ -99,9 +99,8 @@ must not interfere. Preserve existing jumping, combat and recovery behavior.
 
 ### 1.2. Forest
 
-Level order: `forest-0` (tutorial) → `forest-1` → `forest-2` (boss level, formerly `forest`, then
-`forest-3` until [#262](https://github.com/jlogicgames/edgard_in_kimeria/issues/262); the former open question
-"`forest-2`?" is closed, no extra level is planned); see
+Level order: `forest-0` (tutorial) → `forest-1` → `forest-2` → `forest-3` (the boss level until `forest-4` is built,
+[#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)); see [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206),
 [D32](DECISIONS.md#d32-forest-level-order-and-identity), [D51](DECISIONS.md#d51-forest-3-renamed-forest-2-the-bomb-stays-a-separate-trap). The rename and decoupling from the
 level name are [#194](https://github.com/jlogicgames/edgard_in_kimeria/issues/194).
 

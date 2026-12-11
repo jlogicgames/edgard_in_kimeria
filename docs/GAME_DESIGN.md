@@ -274,7 +274,7 @@ Measure these separately:
 | One level | about 12 | about 1.5 to 2 min | about 12 min |
 | One stage: five levels | about 60 | about 8 to 10 min | about 1 h |
 | Campaign: four stages | about 240 | about 30 to 40 min | about 4 h |
-| The forest as built, 2026-12-10 (tutorial 6, `forest-1` 12, `forest-2` 12) | 30 | 4 min 13 s | about 29 min and the boss |
+| The forest as built, 2026-12-10 (tutorial 6, `forest-1` 12, `forest-2` and `forest-3` 12) | 30 | 4 min 13 s | about 29 min and the boss |
 
 The forest's mastered time is the sum of the routes on the [room cards](ROOM_CARDS.md): scripted, with no deaths,
 story scenes, transitions, optional pickups or side rooms; the boss is counted without the elixir (29.32 s).
@@ -686,7 +686,7 @@ below when the hero enters their awareness area (the hearing range).
 | Wolf | Fast runner, faster than the hero. Trots to and fro along its path, or leaps a route of steps and gaps. | Sees and hears the hero, sprints after them and bites in a long, low lunge; answers a jump and a swing; the most dangerous Forest monster. Built: the cards below (D115, D158). |
 | Mosquito swarm (author's request, 2026-11-25) | A cloud of mosquitoes. Flies like the Bat: straight to and fro along an authored horizontal or vertical trajectory; it does not react to the hero. Built at half the Bat's speed (the author's playtest, 2026-11-27). | Touching it kills, and so does landing on it (a stomp kills the hero, not the swarm). The sword only scatters it a little and it gathers back; only a thrown stone, a thrown torch (added with the card's approval) or a fireball kills it. Jump over it or go around it. Built: the card below (D151), met in `forest-hollow` ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)); it returns in the Swamp, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646). |
 
-Three more are designed for the longer Forest ([D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219)): the magpie, the hedgehog and the owl (cards below). The owl is built (D250); its rooms come with [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958).
+Three more are designed for the longer Forest ([D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219)): the magpie, the hedgehog and the owl (cards below). All three are built (D240, D241, D250); the owl's rooms come with [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958).
 
 The inherited RedMob and Bat keep their behaviour, frames, timing and boxes and were redrawn on 2026-11-21 in the danger
 family with a red of their own, apart from the bugs' crimson and rose (colours: [ART_DIRECTION.md](ART_DIRECTION.md), section 1,
@@ -954,7 +954,7 @@ fixed reach and timings, so the same dodge works on every retry (D7); the assist
 This card is the wolf as first built (D115). The **develop** below (D158, [D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28), [#525](https://github.com/jlogicgames/edgard_in_kimeria/issues/525)) changes it: the stomp kills only a recovering
 wolf, it answers jumps and swings, it bays standing back from a perch and bites a hero coming off it, and a routed wolf leaps steps
 and gaps; where a row here disagrees with it, the develop card holds. Its first
-meeting is a refuge pocket in `forest-glade`, forest-2's fourth room ([ROOM_CARDS.md](ROOM_CARDS.md#forest-glade); the author approved
+meeting is a refuge pocket in `forest-glade`, forest-3's second room ([ROOM_CARDS.md](ROOM_CARDS.md#forest-glade); the author approved
 the card on 2026-11-21): a one-way branch above its floor (32 px as built, 64 px since D167), at the near end of its range, out of its reach but in its sight, from
 which the hero watches it trot, notice him, sprint up, stand back and bay, give up and trot back (D105). The ledge of that pocket is a one-way
 platform: a solid block's face cuts its sight at eye height, so a hero standing on a block beyond its face is not seen (the room's
@@ -1025,7 +1025,7 @@ the links it leaps; it starts at the first point. `Wolf.routeProblem` holds ever
 floor, nothing of the entrance, exit or checkpoints in its sight, 64 px of headroom), asks 160 px from end to end and a clear air
 over every link. It does not see over a step it stands below (the face is at its eye height); it hears there.
 
-**Rooms.** The reactions are every wolf's. The route is first met in `forest-ridge`, forest-2's seventh room
+**Rooms.** The reactions are every wolf's. The route is first met in `forest-ridge`, forest-3's fifth room
 ([ROOM_CARDS.md](ROOM_CARDS.md#forest-ridge)), from a one-way ledge 64 px up (32 before D167); the wolf comes down its route toward him, and the flat
 floor between the ledge and the first mound is where a walk forward meets it (D165). `forest-glade` keeps its pocket (a hero standing on the
 branch). Both rooms' mastered route (D165): wait on the perch until it bays, step off, stop in the air as it leaps, strike it as it
@@ -1084,7 +1084,7 @@ they fly in from under the ceiling, pass in front of one-way platforms, hear the
 under him, never lose interest and dive one at a time. Notice, wind-up, dive, burst, body and weapons are this card's.
 The full rules: [BOSS.md](BOSS.md), "Beetle summon".
 
-**Placement (built, [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)).** `forest-roost`, forest-2's fifth room,
+**Placement (built, [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)).** `forest-roost`, forest-2's fourth room,
 between `forest-glade` and `forest-canopy`, among known beats as the wolf's room was: a thorn root, the beetle, a falling stone.
 A one-way ledge stands across the beetle's line: it flies over it and sinks behind it (D146). The first meeting's pocket is
 under that ledge: the hero stands there while it hears him, flies up and hangs over him, and cannot commit, because the ledge
@@ -1135,7 +1135,7 @@ wherever it is placed (`check_contrast.py`): outline 0.354 to 0.605 in `forest-h
 `entity/enemy/MosquitoSwarm.java`; tests: `MosquitoSwarmTest`, `ForestHollowTest`,
 `FirstMeetingPocketTest.forestHollowTheSwarm`, `AllocationBudgetTest.mosquitoSwarmThroughTheRealLevel`.
 
-**Placement (built, [#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)).** `forest-hollow`, forest-2's sixth
+**Placement (built, [#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)).** `forest-hollow`, forest-2's fifth
 room, between `forest-roost` and `forest-ridge`, 736 px, four beats, nothing else new: **a swarm on a low
 horizontal line** (jump it head on), **a thorn root** (known), and, since [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), **a second thorn root
 just before a swarm on a vertical line** between 10 and 58 px up (jump both at once while the swarm hangs low, about 2.2 s of its
@@ -1204,7 +1204,7 @@ Every monster so far hits the place where the hero is or was, so running on is a
 | What the player sees first | a black and white bird with a long tail on a bough about 160 px up, tossing a pine cone and catching it again. The bough grows from a trunk (D122); its danger colour is in the eye and the cone |
 | Senses, notice (D100) | sees 224 px both ways along the floor, cut by solids. A hero in sight: it freezes with the cone in its beak, cocks its head and gives its own rattling call, 0.5 s. No mark over its head |
 | What kills | the cone only. The bird never leaves the bough and is harmless to touch |
-| The throw | only at a hero who is **moving along**. Wind-up 0.4 / 0.8 s: it rears back, and a shadow grows on the floor at the spot it has chosen, where his speed will have carried him. The cone falls 0.6 s and bursts there, hit or miss. Then 2.0 s until it can throw again |
+| The throw | only at a hero who is **moving along**. Wind-up 0.4 / 0.8 s: it rears back, and the falling stone's dark shadow (D245) grows on the floor at the spot it has chosen, where his speed will have carried him. The cone falls 0.6 s and bursts there, hit or miss. Then 2.0 s until it can throw again |
 | Every answer | **stop**, or turn back, once the shadow shows: the spot is fixed. Walk on under it in the 2.0 s. Stand still and it only plays with its cone. Sword: cuts the cone in the air, does not reach the bird. Stomp: only from a ledge above the bough. Fireball, thrown stone or torch: kills it, or breaks the cone and flies on. No answer needs ammunition |
 | Why a blind runner fails | about 133 px ahead of him is exactly where he is when the cone lands; a jump does not change his speed |
 | A good opposite | a log that crumbles under a hero who stops; a low swarm coming up behind; a plain falling stone, which hits the one who stands |
@@ -1214,9 +1214,11 @@ Every monster so far hits the place where the hero is or was, so running on is a
 | Body (D101) | it falls and lies on the floor, wings open |
 | First met | `forest-nest` (`forest-3`): the pocket is beyond its 224 px, where it is seen tossing its cone |
 
-### Hedgehog card (approved, D221)
+**Built (#949, `Magpie`, `MagpieFx`, `MagpieBough`).** The bird is a 32x24 frame (hitbox 20x19) standing on its own bough sprite, which stays when the bird is gone; `trunk=left|right` says which side the trunk is on and `check_branch_roots` lays the root 3 px over its bark (D122). The load check (`Magpie.problem`, mirrored by `magpie_problems` in `tools/check_tiled_links.py`) wants the bird, bough and a 32 px toss inside the room, no solid in its body or toss, the floor 120 to 200 px under its feet and no entrance, checkpoint or portal within 256 px (224 + 32) of its sight. It sees the hero's centre within 224 px either way from 24 px above its feet down, along a ray from the beak that solids cut, and forgets him 1.5 s after he leaves sight. Notice is 5 x 0.1 s, unscaled by the assist. It commits only at a hero with |vx| above 40 px/s, at the spot `centre x + vx x (0.4 + 0.6 s) - 3 px`, always with the base 0.4 s warning so the longer-warnings assist (D220) lands the cone behind a runner; the spot is clamped inside the room, moved to the nearest pit lip (6 px onto the floor) when it is over a pit, and set at the first standing surface found from a jump's height (77 px) over his feet, so a step of any height does not hide the hero who jumps onto it, never inside a solid and never under a roof or beside a wall the cone cannot pass (the cone's column is checked; a falling platform that has given way is no surface). A hero carried by an escalator counts as moving: the spot lies on the platform's own top, where it will be when the cone lands (the platform's own motion is not followed round its stop, and a vertical carrier moves him up or down, not along, so a still hero on it is not thrown at); standing still on a running platform gets him hit, walking against it or off it saves him. The falling stone's dark shadow grows on the floor at the spot from the commit on ([D245](DECISIONS.md#d245-the-magpies-cone-falls-under-the-falling-stones-shadow-2026-12-11-amends-d221-d240)). The shadow's bottom edge lies on the floor line. The cone ends, with its burst, at the first solid on its swept path (a slab or a wall never lets it through). The cone is tossed 22 px up in 0.2 s, then falls on a cubic ease and arrives after 0.6 s; its x is a smooth step over 0.45 s. It is lethal as an 8 px core along its whole path and as a burst of 18 px by 14 px for 0.12 s at the landing (D93); a hit lands on the bird's next frame, so a blade in the same frame wins. A cone breaks to the sword and a stone and burns to a fireball or a torch, which fly on; a cone in the air outlives a bird killed after the throw (the magpie stays until its cone has ended, even if the body is gone), and a bird killed in its wind-up throws nothing. Reload is 2.0 s. The body falls to the floor under it, lies with its wings open (hitbox 24x10) and keeps its live palette (D101). A simulated runner (both ways, 30, 60 and 144 fps, a jump begun at every sixtieth of a second up to 1.6 s) is hit in all 2352 runs, and the lead of -3 px keeps that true from -9 to +3 px, so the number sits in the middle of its range (`MagpieTest.anEvenRunnerIsHitWhateverHeDoes`). The bird's frames hold the cone in its beak (hold, toss1, catch, cock, call, rear); the one drawn apart is the cone in the air of the toss2 frame, so there is never a second one. Tests: `MagpieTest` (a slab, a stub and a wall in the cone's way, a 16 px step, riders on a running and a vertical escalator, the tie, the weapons really thrown), `MagpieFxTest` (peaks soft 54 of 72, hard 100 of 128), `RemainsTest`, `AllocationBudgetTest.magpieThroughTheRealLevel` (0.0 B/frame, ceiling 8), `MagpieLinksTest`.
 
-*The idea is the author's, 2026-12-10; the card was approved by the author on 2026-12-11 ([D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219)). Numbers are starting values, tuned when it is built.*
+### Hedgehog card (built, D221, [#950](https://github.com/jlogicgames/edgard_in_kimeria/issues/950))
+
+*The idea is the author's, 2026-12-10; the card was approved by the author on 2026-12-11 ([D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219)). Built: the table below is the card, the second table what was measured on the build.*
 
 The answers a careless player has are swing, stomp and run. The hedgehog closes all three for a moment. Its question: **can you wait for it?**
 
@@ -1233,7 +1235,22 @@ The answers a careless player has are swing, stomp and run. The hedgehog closes 
 | Reskin? | no, with that placing. The snail shoots and is harmless to touch; here touch is the danger and there is no shot. The RedMob in the tunnel of `forest-1-guard` is closest, and the sword beats it at any moment |
 | Fits the rules? | one hit: yes. Passage (D167): a 48 px tunnel is the lowest allowed and is enough |
 | Body (D101) | on its back, spines down, four paws up |
-| First met | `forest-burr` (`forest-3`): from a step 48 px up it is heard and seen rolling up below; the tunnel comes after |
+| First met | `forest-burr` (`forest-3`): from a step 32 px up it is heard and seen rolling up below; the tunnel comes after |
+
+**As built** (`entity/enemy/Hedgehog.java`, `effects/HedgehogFx.java`; tests `HedgehogTest`, `HedgehogFxTest`, `RemainsTest`, `AllocationBudgetTest.hedgehogThroughTheRealLevel`; fixtures `hedgehog-*.tmx`):
+
+| Item | Built |
+| --- | --- |
+| Frame and body | one 24×16 sheet of 13 frames (`walk1`, `walk2`, `look`, `huff`, `curl1`, `curl2`, `ball1`, `ball2`, `open1`, `open2`, `sniff1`, `sniff2`, `dead`); hitbox 18×13 at (3, 3) of the frame, feet on the frame's bottom. Soft: a low dark-plum beast with a pale bare snout, an ear, an eye and flat spines. Rolled up: a bright crimson ball with long pale-tipped spines, the one hue-and-shape change the eye reads from afar |
+| Patrol | `SHUFFLE` 20 px/s inside `offNeg`/`offPos`, `PAUSE` 0.8 s at each end, silent while calm |
+| Hearing | 160 px either side of the body, from the floor line up 80 px (`HEAR_BAND`, D167: a hero on a 48 px step is heard), not cut by solids. A hero who is out of hearing for 1.5 s is lost, but only at the sniff: never out of the middle of a roll or a ball |
+| Cycle | `NOTICE` 0.5 s (`look`, `huff`, `look`, `huff`; its own `hedgehog_notice` huff, not scaled by the assist) → `ROLL` the warning of `TrapWarnings.DEFAULT_WARNING_SECONDS` (0.4 s, 0.8 s with the assist, sampled once; `curl1` then `curl2`, the specks rising; `hedgehog_roll` / `hedgehog_roll_long`, ending in a rattle as the spines lock) → `ROLLED` 1.6 s → `UNROLL` 0.3 s → `SNIFF` 1.0 s → `ROLL` again. Measured by `HedgehogTest.theCycleRunsItsTimesWithBothWarningsAndItNeverMoves` within 1.5 frames, both warnings |
+| What kills | only `ROLLED`: any contact, also in a swing (`touchesDuringSwing`), and a landing (no stomp, no bounce). The touch is resolved on its next frame (`contactDue`, as the swarm's), so a fireball, stone or torch of the same frame wins the tie |
+| The sword | rolled up, it clinks once a swing (`hedgehog_clink`, five pale sparks away from the blade, no blood) and does nothing; a clink stops the blade only for targets farther from the hero than the ball, so a soft monster nearer than the ball still dies to the same swing and one behind it is shielded (`Player.checkAttackCollisions`; a farther soft monster listed before the ball in the map still dies, as every first-listed target does). The blade reaches 22 px past the hero's body, so a hero 10 px from the spines swings safely. Soft: sword (the usual blood spray) and stomp (the normal bounce) kill. Fireball, thrown stone, torch: kill in every state |
+| Blind runner, 48 px tunnel | plain run: dies at every start, both warnings. Jumping: dies at every start without the assist; with it the soft wind-up (0.5 + 0.8 = 1.3 s) outlasts the run in from its hearing (160 px at 129 px/s = 1.24 s), so a hop can land on it: 74 of 84 jumping runs died. Swinging at random (a swing holds the hero still, so he waits outside its reach): 146 of 196 died, the rest arrived while it was soft and passed or killed it. The patient hero (waits outside reach, swings while it is soft) lives and kills it in both warnings |
+| Authoring check | `Hedgehog.problem` at load, mirrored by `tools/check_tiled_links.py` (`hedgehog_problems`, constants read from the Java): the range inside the room, whole floor under it, no solid in its body's way, no entrance, checkpoint or return portal within 160 px (`HEAR_RANGE`) of its range, horizontally: a retry point inside its hearing would give a free pass (the exit exempt); floors count one-way platforms, solids do not |
+| Cost | `HedgehogFx` pools of 40 and 80 from measured peaks of 30 and 57 (three hedgehogs rolling up at the assist's 0.8 s, clinked twice each, and three dying; 40 seeds, 30/60/144 fps); 0.1 B/frame through the real level (ceiling 8) |
+| Body (D101) | `dead` on its back, spines down, four paws up, in its live palette; rocks, crumbles by sword or stomp, burns by fire (`RemainsTest`) |
 
 ### Owl card (approved, D221)
 

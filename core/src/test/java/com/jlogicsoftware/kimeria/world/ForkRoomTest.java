@@ -24,23 +24,25 @@ import static org.junit.jupiter.api.Assertions.*;
 class ForkRoomTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** The zero-charge required route (D105's beat time), from the entrance to the exit, pinned within 0.1 s. */
-    static final float REQUIRED_S = 15.28f;
-    /** Measured, pinned (2026-12-07, #890): the slowest route over the start delays below, without and with the longer-warnings assist. */
-    private static final float SLOWEST_S = 17.55f, SLOWEST_ASSIST_S = 17.88f;
+    static final float REQUIRED_S = 16.53f;
+    /** Measured, pinned (2026-12-11, #954): the slowest route over the start delays below, without and with the longer-warnings assist. */
+    private static final float SLOWEST_S = 18.33f, SLOWEST_ASSIST_S = 19.60f;
     /** The longest route the room's replay budget allows (D19: about 20 s for the required route). */
     private static final float BUDGET_S = 20f;
     /** Where the last beat, the flying beetle, stands: a death there is the worst retry (D105: about 15 s at most). */
-    private static final float LAST_BEAT_X = 1440;
+    private static final float LAST_BEAT_X = 1430;
     private static final float WORST_RETRY_LIMIT_S = 15f;
     /** Measured, pinned within 0.1 s: from the entrance to the last beat on the route started at once, as a retry is. */
-    private static final float WORST_RETRY_S = 13.28f;
+    private static final float WORST_RETRY_S = 14.22f;
+    /** The long room in play order (0-based). */
+    private static final int FORK = 11;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { harness.setUp(); }
     @AfterEach void tearDown() { Shaders.dispose(); SoftDot.dispose(); harness.restoreGlobals(); }
 
     private Player fresh() { return new Player(harness.assets(), harness.game(), 0, 0); }
-    private Level fork() { return harness.room("forest-2", "forest-fork"); }
+    private Level fork() { return harness.room("forest-3", "forest-fork"); }
 
     private void setLonger(boolean longer) throws Exception {
         var field = TrapWarnings.class.getDeclaredField("longer");
@@ -76,14 +78,15 @@ class ForkRoomTest {
     @Test void theRoomsAreWhereTheCardsPutThem() {
         Level level = fork();
         RoomLayout layout = level.roomLayout;
-        assertEquals("forest-fork", layout.rooms.get(layout.linearCount - 2).id());
+        assertEquals("forest-fork", layout.rooms.get(FORK).id());
+        assertEquals("forest-brow", layout.rooms.get(layout.linearCount - 2).id(), "the room before the boss");
         assertEquals("forest-boss", layout.rooms.get(layout.linearCount - 1).id());
         assertEquals("forest-fork-den", layout.rooms.get(layout.linearCount + 1).id());
         assertTrue(layout.isSide(layout.linearCount + 1));
         assertEquals(1792f, level.currentRoomBounds().width, "about three screens (640 px each)");
         var decoy = layout.decoyNamed("forest-fork-den");
-        assertEquals(layout.linearCount - 2, decoy.longRoom());
-        Rectangle d = decoy.rect(), room = level.currentRoomBounds(), exit = layout.rooms.get(layout.linearCount - 2).exit();
+        assertEquals(FORK, decoy.longRoom());
+        Rectangle d = decoy.rect(), room = level.currentRoomBounds(), exit = layout.rooms.get(FORK).exit();
         assertTrue(d.x - room.x > 640, "the decoy lies beyond the first view");
         assertTrue(exit.x - (d.x + d.width) < 320, "the real exit comes into view from the decoy's side");
         assertEquals(240f, d.y + d.height, 0.01f, "the portal stands on a ledge 64 px over the floor (D167)");

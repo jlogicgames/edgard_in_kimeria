@@ -35,7 +35,22 @@ class RoomCeilingTest {
 
     /** Stands the hero on the floor against one side wall, holds into it and jumps as often as the game allows. */
     private float highestPointReached(Level level, boolean leftWall, int frames) {
-        return highestPointReached(level, leftWall, frames, 0);
+        return highestPointReached(level, leftWall, frames, groundLift(level, leftWall));
+    }
+
+    /** How far above the entrance's height the hero must stand to be out of the solid blocks at that wall (a bank, a mound or a ledge). */
+    private float groundLift(Level level, boolean leftWall) {
+        Rectangle room = level.currentRoomBounds(), body = new Rectangle(level.player.hitboxBounds());
+        float y = body.y;
+        body.x = leftWall ? room.x + 16 + 1 : room.x + room.width - 16 - 1 - body.width;
+        for (boolean moved = true; moved; ) {
+            moved = false;
+            for (var b : level.collisionBlocks) if (!b.isPlatform() && body.x < b.getX() + b.getWidth() && body.x + body.width > b.getX() && body.y < b.getY() + b.getHeight() && body.y + body.height > b.getY() + .5f) {
+                body.y = b.getY() - body.height;
+                moved = true;
+            }
+        }
+        return y - body.y;
     }
 
     /** {@code lift} stands the hero that many px higher, e.g. on a ledge instead of the floor. */
@@ -63,6 +78,13 @@ class RoomCeilingTest {
         return top;
     }
 
+    private int roomCount(String map) {
+        Level level = roomOf(map, 0);
+        int rooms = 1;
+        for (; level.hasNextRoom(); rooms++) level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        return rooms;
+    }
+
     private void assertCannotLeave(String map, int rooms) {
         for (int room = 0; room < rooms; room++) {
             for (boolean left : new boolean[]{true, false}) {
@@ -76,7 +98,8 @@ class RoomCeilingTest {
                 // The fissure room (#366) too: its exit ledge is 224 x 96 px of solid block against its right wall, swept from
                 // the ledge's top by theFissureRoomLedgeDoesNotLetTheHeroOverTheTop.
                 if (map.equals("forest-2") && room == 2 && !left) continue;
-                highestPointReached(roomOf(map, room), left, 60 * 20);
+                Level level = roomOf(map, room);
+                if (!level.currentRoomName().equals("forest-boss")) highestPointReached(level, left, 60 * 20);
             }
         }
     }
@@ -98,8 +121,9 @@ class RoomCeilingTest {
         highestPointReached(roomOf("forest-1", 10), false, 60 * 20, 112);
     }
 
-    /** Entry, walls, fissure, glade, roost, hollow, ridge and canopy; the boss room (index 8) is enclosed by plain blocks and has no side walls to stand against. */
-    @Test void forest2KeepsTheHeroInside() { assertCannotLeave("forest-2", 10); }
+    @Test void forest2KeepsTheHeroInside() { assertCannotLeave("forest-2", 14); }
+    /** Every room but the boss room, which is enclosed by plain blocks and has no side walls to stand against. */
+    @Test void forest3KeepsTheHeroInside() { assertCannotLeave("forest-3", roomCount("forest-3")); }
 
     /** The fissure room's exit ledge (top y 224, against the right wall, #366) is a 96 px head start up that wall. */
     @Test void theFissureRoomLedgeDoesNotLetTheHeroOverTheTop() {
@@ -107,9 +131,8 @@ class RoomCeilingTest {
     }
 
     @Test void everyRoomIsClosedFromAboveByASlabEndingAtItsTopEdge() {
-        for (String map : new String[]{"forest-0", "forest-1", "forest-2"}) {
-            int rooms = map.equals("forest-0") ? 6 : map.equals("forest-1") ? 11 : map.equals("forest-2") ? 4 : 2;
-            for (int index = 0; index < rooms; index++) {
+        for (String map : new String[]{"forest-0", "forest-1", "forest-2", "forest-3"}) {
+            for (int index = 0; index < roomCount(map); index++) {
                 Level level = roomOf(map, index);
                 Rectangle room = level.currentRoomBounds();
                 String where = map + " room " + index;
@@ -154,7 +177,7 @@ class RoomCeilingTest {
      * standing on the floor, in every room with a stone here.
      */
     @Test void theStoneLipIsInsideTheCameraViewWhileTheHeroStandsOnTheFloor() {
-        String[][] rooms = {{"forest-0", "3", "112"}, {"forest-2", "4", "92"}, {"forest-2", "8", "24"}, {"forest-2", "9", "40"}};
+        String[][] rooms = {{"forest-0", "3", "112"}, {"forest-2", "4", "92"}, {"forest-2", "11", "24"}, {"forest-2", "8", "40"}, {"forest-2", "3", "100"}, {"forest-2", "7", "130"}, {"forest-2", "13", "100"}};
         for (String[] r : rooms) {
             Level level = roomOf(r[0], Integer.parseInt(r[1]));
             var stone = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::isInstance)

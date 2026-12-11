@@ -49,6 +49,10 @@ public final class SpriteSheets {
     public static final Sheet TRAP_DEADFALL_BOUGH = new Sheet("images/objects/trap-deadfall-bough.png", 112, 24);
     public static final Sheet TRAP_DEADFALL_VINE = new Sheet("images/objects/trap-deadfall-vine.png", 24, 8);
     public static final Sheet TRAP_DEADFALL_ROPE = new Sheet("images/objects/trap-deadfall-rope.png", 1, 8);
+    // The rolling trunk (#951, D221): the trunk seen end on, four frames of its turn with the light kept in place (48x48), and its stake (whole, strained, snapped; 8x24).
+    public static final Sheet TRAP_ROLLING_TRUNK = new Sheet("images/objects/trap-rolling-trunk.png", 48, 48);
+    public static final Sheet TRAP_ROLLING_TRUNK_STAKE = new Sheet("images/objects/trap-rolling-trunk-stake.png", 8, 24);
+    public static final Sheet TRAP_ROLLING_TRUNK_LIP = new Sheet("images/objects/trap-rolling-trunk-lip.png", 8, 4);
     // #295 phase 1 (art only, no code draws them yet): idle1..idle3, swell1, swell2, spent; tools/sprite_layouts.py FOREST_TRAP_SHEETS.
     public static final Sheet TRAP_HONEY_FUNGUS = new Sheet("images/objects/trap-honey-fungus.png", 24, 16);
     public static final Sheet TRAP_FALSE_HONEY_FUNGUS = new Sheet("images/objects/trap-false-honey-fungus.png", 24, 16);
@@ -104,6 +108,17 @@ public final class SpriteSheets {
     public static final Sheet MONSTER_SNAIL = new Sheet("images/objects/monster-snail.png", 24, 16);
     /** D101: the snail's body, the empty shell (its dead frame) in its live palette and rim (D117; art/objects/monster/snail-body.grid). */
     public static final Sheet MONSTER_SNAIL_BODY = new Sheet("images/objects/monster-snail-body.png", 24, 16);
+    // The forest hedgehog (#950, D221): thirteen 24x16 frames, one strip; tools/sprite_layouts.py MONSTER_SHEETS, art/objects/monster/hedgehog.grid.
+    public static final Sheet MONSTER_HEDGEHOG = new Sheet("images/objects/monster-hedgehog.png", 24, 16);
+    /** D101: the hedgehog's body, its dead frame (on its back, spines down) in its live palette and rim (D117; art/objects/monster/hedgehog-body.grid). */
+    public static final Sheet MONSTER_HEDGEHOG_BODY = new Sheet("images/objects/monster-hedgehog-body.png", 24, 16);
+    // The forest magpie (#949, D221): twelve 32x24 frames and the cone's cell (two 10x10 tumble frames at its top-left), one strip;
+    // the cone's shadow is TRAP_SHADOW (D245); tools/sprite_layouts.py MONSTER_SHEETS, art/objects/monster/magpie.grid.
+    public static final Sheet MONSTER_MAGPIE = new Sheet("images/objects/monster-magpie.png", 32, 24);
+    /** D101: the magpie's body, lying with its wings open (its dead frame) in its live palette and rim (D117; art/objects/monster/magpie-body.grid). */
+    public static final Sheet MONSTER_MAGPIE_BODY = new Sheet("images/objects/monster-magpie-body.png", 32, 24);
+    /** The bough a magpie sits on (D221, D122): one 48x10 frame, its root on a trunk (art/objects/forest-traps/magpie-bough.grid). */
+    public static final Sheet TRAP_MAGPIE_BOUGH = new Sheet("images/objects/trap-magpie-bough.png", 48, 10);
     // The forest owl (#955, D250): ten 32x32 frames (the clock's three, the same three with the head turned to the hero, two dive frames, the
     // fall and the dead one), one strip; tools/sprite_layouts.py MONSTER_SHEETS, art/objects/monster/owl.grid.
     public static final Sheet MONSTER_OWL = new Sheet("images/objects/monster-owl.png", 32, 32);

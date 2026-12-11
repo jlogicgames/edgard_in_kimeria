@@ -69,7 +69,7 @@ class WolfFloorTest {
             this.room = room;
             this.jumpAt = jumpAt;
             this.back = back;
-            level = h.room("forest-2", room);
+            level = h.room("forest-3", room);
             wolf = WolfRoomRuns.wolf(level);
             level.player.position.set(x - BODY_LEFT, FLOOR - HERO_FRAME);
             level.player.velocity().setZero();

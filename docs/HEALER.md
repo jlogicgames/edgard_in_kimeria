@@ -6,7 +6,7 @@ until the planned gameplay mechanics have been added and are tracked only in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md). Deferral does not mean those checks passed.
 
 The same healer who narrates the opening meets Edgard before `forest-boss`. The meeting
-opens at the black midpoint of the exit fade of the last room before the boss (`forest-fork` since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856); `forest-canopy` before), before entering the boss room.
+opens at the black midpoint of the exit fade of the last room before the boss (`forest-brow` since [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954); `forest-fork` and `forest-canopy` before), before entering the boss room.
 The world, player input and gameplay effects stop. The dialogue screen
 ([D78](DECISIONS.md#d78-the-dialogue-is-a-codec-style-storybook-screen-playtest-f3f10-337-2026-11-16),
 #337, playtest F3/F10; a spread of the book since [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)) shows two portrait windows, Edgard
@@ -117,8 +117,8 @@ keeps that the healer was met ([D226](DECISIONS.md#d226-entering-a-room-saves-th
 
 ## Recipe, payment and encounter boundary
 
-- Require a secured Bat and Mushroom and the price in coins, the map's `coinPrice` (6 in `forest-2`), counted over every
-  level of the Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). `forest-2` holds six coins and `forest-1` one. Provisional
+- Require a secured Bat and Mushroom and the price in coins, the map's `coinPrice` (6 in `forest-3`), counted over every
+  level of the Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). `forest-3` holds five coins, `forest-2` one and `forest-1` one, so at least one is brought from an earlier level (D243). Provisional
   pickups become secured at healer entry. A level with no price sells no elixir. Each pickup identity is counted once, including after repeated visits/deaths.
 - Consume Bat, Mushroom and exactly the price once; the surplus coins stay.
   Remove the two inventory icons, immediately drink the elixir and acknowledge payment. The state is settled before the paid screen opens; D132 (#541) only adds the picture: the three checklist icons, waiting in a column left of the "Paid" message, take off in turn and fly to the healer's portrait (0.5, 0.7, 0.9 s, 0.6 s each, a `handover` sound at each arrival), then the elixir flies from the healer to Edgard (1.7 s, 0.8 s, a soft green light, an `elixir` sound). Nothing waits for it, the pause freezes it, and with instant text there is no flight (one `elixir` sound). On the fairy piece (`HEALER_TALE_FAIRY`, the start of `forest-0`) the fairy twinkles in by the healer's portrait, flies to Edgard's and hovers beside his head until the tale closes (D132, #539).
@@ -195,7 +195,7 @@ tool available in that room after a transition.
 
 The shipped forest has falling platform 115 at x=1568, y=240 and Mushroom 95 at x=1728, y=192 (map values, before the `SpawnPoints` -16 offset).
 The real-input replay collapses 115, returns from the healer, and confirms the mandatory canopy exit remains reachable.
-Since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) Mushroom 95 no longer lies in the canopy (it lies in the side room of `forest-fork`, which is the last room before the boss, so the healer's door is its exit),
+Since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) Mushroom 95 no longer lies in the canopy (it lies in the side room of `forest-fork`; the healer's door is the exit of `forest-brow`, the last room before the boss),
 and the replay asserts that no run of the canopy, spent platform or fresh, holds or collects it. A fresh Level restores the authored platform. Synthetic fixtures separately cover linked walls, escalators, falling
 platform phases and shared target names; the `forest-1` wall trigger remains operable. No
 map geometry or author art is changed for this feature.
@@ -355,7 +355,7 @@ in the five `assets/localization/*.json` catalogs, addressed by typed `Msg` keys
 no new destination, quest or explanation of the darkness is added.
 
 A fresh final advance emits CONTINUE once. KimeriaGame then performs its existing
-level completion: secures pickups, and, as `forest-2` is the last level, opens the ending
+level completion: secures pickups, and, as `forest-3` is the last level, opens the ending
 scroll instead of wrapping. No save is written at dialogue entry,
 and no dialogue/checkpoint flag is persisted; see [MVP.md](MVP.md).
 Paused Restart Level still restarts the

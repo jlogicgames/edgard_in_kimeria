@@ -53,7 +53,7 @@ class BossStompBlastTest {
 
     /** A woken, walking boss with its body centre at {@code bossX}; the hero stands on the floor 100 px to its left. */
     private void fight(float bossX) {
-        level = harness.room("forest-2", "forest-boss");
+        level = harness.room("forest-3", "forest-boss");
         frames(40);
         boss = level.boss();
         place(boss.getX() + BOSS_CENTRE - 100, FLOOR);
@@ -229,7 +229,7 @@ class BossStompBlastTest {
         harness.invulnerable = true;
         fight(MIDDLE);
         stompsTo(3);
-        Level again = harness.room("forest-2", "forest-boss");
+        Level again = harness.room("forest-3", "forest-boss");
         assertEquals(0, again.boss().stompCount());
         assertEquals(Boss.State.THRONE, again.boss().getState());
     }

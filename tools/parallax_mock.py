@@ -59,6 +59,7 @@ from pathlib import Path
 import numpy
 from PIL import Image
 import check_contrast as contrast
+import check_tiled_links as links
 import parallax_sprites as sprites
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -140,7 +141,7 @@ RISE_BARE_MAX = 480                     # the longest stretch with no tall risin
 SKY_MIN = 96                            # open sky between hanging pieces in every camera's view: never a continuous band
 FIT_CLEAR = 64                          # px a piece that would break a bare stretch keeps from the pieces at its two ends
 END_SEEN = 0.3                          # a piece at an end of the span may overhang it, this share of its width staying in view (D113's 0.3)
-STONE_TYPES = ('FallingStone', 'Stone')   # a room with one takes none of STONE_BARRED (D113)
+STONE_TYPES = ('FallingStone', 'Stone', 'Magpie')   # (the magpie's cone falls from its bough, FOREST_PLAN item 11) a room with one takes none of STONE_BARRED (D113)
 STONE_BARRED = ('near-canopy',)         # its hanging leaves could read as stones
 # Everything the active tier of the contrast gate draws is excluded (SPRITES); the hero's start and exit boxes have their own
 # rule (above the waist, check_layer). The names the review required are asserted so a change in the gate cannot drop one silently.
@@ -808,6 +809,16 @@ def paste_clipped(frame, image, x, y):
     frame.alpha_composite(layer)
 
 
+def trunk_roll(scene, x, y, own):
+    """(x0, y0, x1, y1), room-relative, of the whole roll of the RollingTrunk at room-relative (x, y) (`links.trunk_sweep`), or `own`."""
+    groups = {g.get('name'): g.findall('object') for g in scene.root.iter('objectgroup')}
+    for obj in groups.get('SpawnPoints', []):
+        if obj.get('type') == 'RollingTrunk' and float(obj.get('x', 0)) - scene.x == x and float(obj.get('y', 0)) == y:
+            sx, sy, sw, sh = links.trunk_sweep(obj, groups.get('Collisions', []), groups.get('Rooms', []))
+            return sx - scene.x, sy, sx - scene.x + sw, sy + sh
+    return own
+
+
 def exclusions(scene, unique=False):
     """Room-relative rects (name, x0, y0, x1, y1) the foreground must never cover: every object of the active tier (with a red
     mob's patrol range, a lift's travel, a spider's route and the boss's whole arena above the floor), the parts the game draws for the hive, the deadfall, the fissure
@@ -833,6 +844,8 @@ def exclusions(scene, unique=False):
             for point in points.split():
                 px, py = (float(v) for v in point.split(','))
                 x0, y0, x1, y1 = min(x0, x + px), min(y0, y + py), max(x1, x + px + w), max(y1, y + py + h)
+        if kind == 'RollingTrunk':   # the whole roll, as a patrol range (D221): the circle sweeps from the bump to where it breaks
+            x0, y0, x1, y1 = trunk_roll(scene, x, y, (x0, y0, x1, y1))
         rects.append((props.get('name') or kind, x0, y0, x1, y1))
     drawn = {(kind, x, y) for kind, _, x, y, *_ in room_objects(scene) if kind in EXCLUDED_TYPES}   # only what was listed above
     for key, x, y, w, h in sprite_placements(scene):

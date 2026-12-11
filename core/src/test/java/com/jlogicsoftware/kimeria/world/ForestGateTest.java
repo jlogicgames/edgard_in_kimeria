@@ -143,10 +143,10 @@ class ForestGateTest {
         Level level = gate();
         level.activateTrigger(level.triggers.get(0));
         run(level, GROW_FRAMES + 2);
-        level.enterNextRoom(freshPlayer()); // forest-canopy
+        level.enterNextRoom(freshPlayer()); // forest-swing
         assertFalse(level.exitGated() || level.exitDormant(), "the next room has a plain exit or none");
         assertFalse(level.portal().dormant() || level.portal().growing());
-        for (String name : new String[]{"forest-ridge", "forest-hollow"}) {
+        for (String name : new String[]{"forest-canopy", "forest-hollow"}) {
             Level other = harness.room(MAP, name);
             assertFalse(other.exitGated(), name);
             assertTrue(other.exitLive(), name + ": a plain exit is live from the start");

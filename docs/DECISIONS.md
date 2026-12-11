@@ -7697,6 +7697,78 @@ points above are met where the text does not say, and what was added:
 - **What it means for the elixir:** the price stays six (D227), so one coin may be skipped and at least four must come out of the dens. A player who leaves the dens alone meets the boss without the elixir.
 - **The longer Forest** keeps the rule: about three of every four coins of the whole Forest lie in the hell dens, not in the soft caves or on the way. The places in [FOREST_PLAN.md](FOREST_PLAN.md#coins-ingredients-and-pages) are set with the caves, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960).
 
+## D240. The magpie as built: its cone stops at rock and hunts a rider ([#949](https://github.com/jlogicgames/edgard_in_kimeria/issues/949), 2026-12-11, details D221)
+
+- **Status:** built to the author's approved card. The points below are the builder's reading of it.
+- **The cone bursts on the first solid it meets.** Without that it flew through a rock ledge and killed a hero who had taken shelter under it.
+- **A step up does not save a blind runner.** The spot is searched from a jump's height above his feet down, so it may lie on higher ground ahead.
+- **A hero carried by a running platform counts as moving,** and the spot is on the platform: [FOREST_PLAN.md](FOREST_PLAN.md) asks `forest-gorge` for "a cone on
+  the platform". Standing still on it is no answer there; walking against its travel or leaving it is.
+- **The bough stays** when the bird dies (D122).
+- **Card:** [GAME_DESIGN.md](GAME_DESIGN.md#magpie-card-approved-d221).
+
+## D241. The hedgehog as built: hearing, shielding and the longer-warnings assist ([#950](https://github.com/jlogicgames/edgard_in_kimeria/issues/950), 2026-12-11, details D221)
+
+- **Status:** built to the author's approved card. The points below are the builder's reading of it.
+- **No entrance, checkpoint or return portal within 160 px of it.** A hero who starts inside its hearing reaches it before the spines are out, which is a free pass.
+- **A ball stops the sword only for what stands behind it.** The sword used to stop at the first monster in the map's list; a hit that kills nothing now
+  shields only targets farther from the hero. The rule is the same for every monster.
+- **With the longer warnings a hop can land on it** (74 of 84 blind runs die; all die without). The wind-up there outlasts the run from its hearing. Accepted: the
+  assist is meant to be easier.
+- **Card:** [GAME_DESIGN.md](GAME_DESIGN.md#hedgehog-card-built-d221-950).
+
+## D242. The rolling trunk as built: the hollow and the distance ([#951](https://github.com/jlogicgames/edgard_in_kimeria/issues/951), 2026-12-11, details D221)
+
+- **Status:** built to the author's approved card. The points below are the builder's reading of it.
+- **A shelter hollow is exactly 32 px wide and 48 px deep.** It saves the hero and the trunk rolls over it; a wider gap or a step at its far lip would stop the trunk.
+- **The line that frees the trunk lies at most 288 px from it,** so the trunk is on the screen when it starts (D71). No hollow lies between the two.
+- **Two trunks rolling the same way never share a hollow.** The second trunk's roll would meet the first one's bump.
+- **Worn lips** are drawn over the corners of every hollow the trunk finds, so a shelter reads as one.
+- **Card:** [TRAPS.md](TRAPS.md#rolling-trunk-rollingtrunk).
+
+## D243. forest-3 opens with the wolf rooms ([#953](https://github.com/jlogicgames/edgard_in_kimeria/issues/953), 2026-12-11, details D219, amends D206)
+
+- **The split.** `forest-glade`, `forest-ridge`, `forest-copse`, `forest-fork`, the two dens and `forest-boss` left `forest-2.tmx` for the new `forest-3.tmx`.
+  Their x, object ids and play are unchanged.
+- **The order of forest-2** is the plan's: entry, walls, fissure, roost, hollow, canopy, gate. Before, the gate came before the canopy.
+- **Until `forest-4` is built** ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959), the author, 2026-12-11) the healer, the boss and the Bat have their place in `forest-3`. The Bat
+  (id 94) lies high over the ledge of `forest-ridge`: the healer sends a hero back only within his level. `forest-3` holds five coins and the price is six
+  (D227), so one coin has to come from `forest-1-tree` or `forest-canopy`.
+- **Old saves** of `forest-2` in a moved room continue in that room of `forest-3` with everything they held (`MovedRooms`). What is left in `forest-2` (the
+  canopy's coin, two pages) is behind them. Nothing taken is lost. A save in a room that stayed is read as before; coins its run took in a den lie in `forest-3`
+  again, which adds only to the surplus.
+- **The blind runner's ratchet** (D228): forest-3's limit is 1 of 100. The moved rooms over it are listed with what was measured: glade 12, ridge 4, fork 2.
+  The glade had 8 in `forest-2`; the room is the same, but the runner's seed is made from the map's and the room's names. They are reworked
+  in [#953](https://github.com/jlogicgames/edgard_in_kimeria/issues/953) and [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954).
+  All three are reworked (glade 0, ridge 0 of 100 since 2026-12-11): the ratchet is empty.
+- **The foreground of forest-ridge** lost the vine curtain that swept over the Bat's place (rule B of D108).
+
+## D244. Nothing behind a trunk's hollow saves a hero (2026-12-11, details D221, D242)
+
+- **The hole.** In the first rooms with the rolling trunk the hollow was optional: a hero crossed the line, ran back over the hollow and stood on the
+  entrance bank or the previous bump, where the trunk broke on a 16 px step below him.
+- **The rule.** Behind a hollow the floor runs flat to the foot of a **cliff 80 px high** or to the room's wall. The hero's jump lifts his feet 77 px, so he cannot
+  get back up; the trunk kills up to the cliff's foot and breaks there. The entrance bank is such a cliff, and the bump of an earlier trunk becomes a hill:
+  16 px steps on the near side, the cliff on the far side.
+- **The test.** For every trunk of `forest-tumble`, `forest-ruts`, `forest-chimes` and `forest-brow` a hero who runs back past the hollow and stands at each place in reach dies from
+  all 1200 starts (`Forest3NewRoomsTest.theTrunksLeaveNoPlaceBehindTheirHollows`), and nobody jumps back up (`theBanksBehindTheHollowsAreNotClimbedBack`). A new room
+  with a trunk joins that test.
+- **Decor.** The floor decor now begins at y 240 (224 before) and mushrooms at y 272: on the high tops the lit sky and the crowns swallow them.
+
+## D245. The magpie's cone falls under the falling stone's shadow (2026-12-11, amends D221, D240)
+
+- **Decided by the author:** the spot the cone will hit is marked by the same solid dark shadow the falling stone has, "so that the traps are not
+  childishly simple". The pale rim of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) is gone.
+- **Built:** `Magpie.renderShadow` draws `trap-shadow.png` (`SpriteSheets.TRAP_SHADOW`) and grows it by the stone's own law
+  (`FallingStone.shadowScale`, `shadowFrame`). The spot, the timing and the cut at a floor's edge are unchanged. The four pale stages left the sheet; they
+  were its last cell, so no other cell moved.
+- **The gate.** `check_contrast.py` lost its rows `Magpie:shadow0` to `3`. At the magpie's spots the stone's shadow has an outline of 0.072, 0.080 and 0.079
+  (its three frames), where the active tier asks 0.28: a dark shadow on the dark floor can never meet it. The falling stone's shadow has never been
+  measured, so the magpie's is now the same category, the same picture treated the same way. What the rows carried is lost on purpose: no gate says the
+  shadow is easy to see. The bird at its perch, its bough and its cone are measured as before, with the same thresholds.
+- **D71 holds:** the trap shows itself before it acts by the bird: the notice, the rear-up of the wind-up with the cone in its beak, and the cone in the air.
+- **Tests:** `MagpieTest.theShadowIsTheFallingStonesAndGrowsOnTheFloorLineAtTheSpotWhileItShows`; `test_check_contrast.py` fails if the two stop sharing the picture.
+
 ## D250. The owl as built (2026-12-11, details D221)
 
 - **Status:** built by [#955](https://github.com/jlogicgames/edgard_in_kimeria/issues/955); the card is the author's (D221). The sounds and the look in the running game wait for the author's eyes and ears (#955).

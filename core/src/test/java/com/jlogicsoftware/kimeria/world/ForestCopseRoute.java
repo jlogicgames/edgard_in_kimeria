@@ -30,10 +30,14 @@ final class ForestCopseRoute {
     static final float NOOK_WAIT = 7248f;
     /** The open-ground waiting place of a hero who does not use the nook: 98 px short of it, inside the flying beetle's hearing and its dive's reach. */
     static final float OPEN_WAIT = 7120f;
-    /** A burl is crossed from its calm's first part: the cycle time at or under which he goes (the warning starts at 2.1 s). */
-    static final float CROSS_BY = 1.3f;
+    /** A burl is crossed this early in its cycle (the jet starts at 2.5 s with either warning length, and the crossing takes 0.4 s): the cycle time at or under which he goes. */
+    static final float CROSS_BY = 1.9f;
     /** Where he waits short of the swarm (its column's left edge is about 7880) and the swarm's top at or above which he walks under it. */
     static final float SWARM_WAIT = 7860f, SWARM_HIGH_ENOUGH = 256f;
+    /** The pit past the spider (x 8064-8112): where the body's right edge takes off, and where he lets go in the air to land short of the root. */
+    static final float PIT_JUMP = 8034f, PIT_LAND = 8128f;
+    /** The 16 px step under the decoy's ledge (its face at x 8304): where the body's right edge takes off. */
+    static final float STEP_JUMP = 8290f;
     /** The second burl: the body's right edge waits here, 28 px short of its column. */
     static final float BURL_B_WAIT = 8512f;
 
@@ -51,14 +55,19 @@ final class ForestCopseRoute {
     private Snail snail;
     private LegHold legHold;
     private final Rectangle scratch = new Rectangle();
-    private boolean rootA, rootB, passingSwarm, crossedA, crossedB, jumpedTeeth;
+    private boolean rootA, rootB, pit, step, passingSwarm, crossedA, crossedB, jumpedTeeth;
     private float swarmBefore = Float.NaN;
     private final float nookWait;
+    private final boolean shards;
 
     ForestCopseRoute(Level level) { this(level, true); }
 
     /** {@code sheltered}: wait for the first burl under the one-way platform (the mastered way), else on open ground short of it. */
-    ForestCopseRoute(Level level, boolean sheltered) {
+    ForestCopseRoute(Level level, boolean sheltered) { this(level, sheltered, true); }
+
+    /** {@code shards}: stop short of the shards of the stone that strikes ahead (the right answer), else run on. */
+    ForestCopseRoute(Level level, boolean sheltered, boolean shards) {
+        this.shards = shards;
         nookWait = sheltered ? NOOK_WAIT : OPEN_WAIT;
         for (var o : level.objects) {
             if (o instanceof EmberFissure f) burls.add(f);
@@ -74,7 +83,7 @@ final class ForestCopseRoute {
     private static boolean alive(MosquitoSwarm s) { return s != null && !s.isRemoved() && !s.isDefeated(); }
 
     private boolean calmEnough(EmberFissure burl) {
-        return burl.currentPhase() == EmberFissure.Phase.CALM && burl.cycleTime() <= CROSS_BY;
+        return burl.cycleTime() <= CROSS_BY;
     }
 
     /** Adds this frame's keys to {@code held} (and {@code pressed} for a jump); the caller clears both every frame. */
@@ -98,7 +107,11 @@ final class ForestCopseRoute {
             if (!calmEnough(burls.get(1))) return;
             crossedB = true;
         }
+        if (shards && ground && step && ScriptedAnswers.shardsAhead(level)) return; // the stone that strikes ahead: stop short of its shards until it lands
+        if (!ground && pit && !rootB && front >= PIT_LAND && front < PIT_LAND + 60) return; // come down short of the root's take-off
         held.add(Input.Keys.D);
+        if (!pit && ground && front >= PIT_JUMP) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); pit = true; }
+        if (!step && ground && front >= STEP_JUMP) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); step = true; }
         if (!rootA && x >= ROOT_A_JUMP && ground) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); rootA = true; }
         if (!rootB && x >= ROOT_B_JUMP && ground) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); rootB = true; }
         if (ground && !jumpedTeeth && legHold != null && legHold.openBoxInto(scratch).x - front <= TEETH_JUMP_GAP && crossedB) {

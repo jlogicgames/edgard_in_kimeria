@@ -67,7 +67,7 @@ class DenCoinsTest {
     }
 
     private Level den(String room) {
-        Level level = h.room("forest-2", room);
+        Level level = h.room("forest-3", room);
         enter(level, room);
         return level;
     }
@@ -233,7 +233,7 @@ class DenCoinsTest {
     /** One coin a visit: what was carried out is gone, and the next visit's way to another coin is as before. */
     @Test void aSecondVisitFindsTheOtherCoinsAndTheirWaysWork() {
         for (String room : new String[]{COPSE, FORK}) {
-            Level level = h.room("forest-2", room);
+            Level level = h.room("forest-3", room);
             List<Way> ways = WAYS.stream().filter(w -> w.room.equals(room)).toList();
             List<Integer> carriedOut = new ArrayList<>();
             for (Way way : ways) {

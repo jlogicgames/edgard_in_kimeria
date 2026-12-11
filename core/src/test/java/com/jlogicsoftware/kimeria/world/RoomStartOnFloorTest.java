@@ -19,7 +19,7 @@ class RoomStartOnFloorTest {
 
     /** Measured at the spawn frame, after a retry (the arrival lock holds the hero for about half a second) and after a settle. */
     @Test void bossRoomHeroAndBossStandOnTheFloorLine() {
-        Level level = harness.room("forest-2", "forest-boss");
+        Level level = harness.room("forest-3", "forest-boss");
         assertNotNull(level.boss());
         assertFeetOnFloor(level, "spawn");
         for (int i = 0; i < 60; i++) level.update(HeadlessLevelHarness.STEP);
@@ -39,7 +39,7 @@ class RoomStartOnFloorTest {
 
     /** The hero's box at each RoomStart (position plus the Player hitbox) must not sit inside any solid collision rectangle. */
     @Test void everyRoomEntranceStartsOnTheFloorNotInsideIt() {
-        for (String map : new String[]{"forest-0", "forest-1", "forest-2"}) {
+        for (String map : new String[]{"forest-0", "forest-1", "forest-2", "forest-3"}) {
             Level level = new Level(harness.assets(), harness.game(), new Player(harness.assets(), harness.game(), 0, 0), map, () -> new Rectangle());
             for (RoomLayout.Room room : new RoomLayout(level.map).rooms) {
                 Player probe = new Player(harness.assets(), harness.game(), room.entrance().x, room.entrance().y);

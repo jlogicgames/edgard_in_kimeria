@@ -52,8 +52,9 @@ the desktop launcher must read settings before Gdx.app exists.
 - Saved progress is a zero-based level index and the room save (D226, [decisions](../../../docs/DECISIONS.md)). Validate the index against the
   current level count; missing, malformed or out-of-range data hides Continue
   rather than clamping to an unrelated level. The order is `forest-0`, `forest-1`,
-  `forest-2`: save index 1 after `forest-0`, 2 after `forest-1`. Saves carry a `level-order` key;
-  a save without it predates `forest-0` (its index 1 was the level now named `forest-2`) and is shifted by one when read (D33). The final level (`forest-2`,
+  `forest-2`, `forest-3`: save index 1 after `forest-0`, 2 after `forest-1`, 3 after `forest-2`. A room that moves to another map
+  gets a row in `MovedRooms` (D243), or the old saves in it restart the level. Saves carry a `level-order` key;
+  a save without it predates `forest-0` (its index 1 was the level now named `forest-2`) and is shifted by one when read (D33). The final level (`forest-3`,
   after the boss exit and final guide advance) opens the ending; clear only the run save after that scroll finishes/skips,
   then return to the menu without Continue. Never wrap/save index zero. See
   [MVP](../../../docs/MVP.md) for interruption and legacy-index behavior.

@@ -51,8 +51,7 @@ class RoomLabelTest {
         assertEquals("forest-2 | room 1/" + level.linearRoomCount() + " | forest-entry",
             label.text(level.name, level.currentRoomNumber(), level.linearRoomCount(), level.inSideRoom(), level.currentRoomName()));
         RoomLayout rooms = level.roomLayout;
-        assertEquals("forest-boss", rooms.rooms.get(rooms.linearCount - 1).id(), "the last room of forest-2 is the boss chamber");
-        assertTrue(rooms.rooms.size() > rooms.linearCount, "forest-2 has a side room");
+        assertEquals("forest-verge", rooms.rooms.get(rooms.linearCount - 1).id(), "the last room of forest-2 is the verge (#952)");
     }
 
     /**

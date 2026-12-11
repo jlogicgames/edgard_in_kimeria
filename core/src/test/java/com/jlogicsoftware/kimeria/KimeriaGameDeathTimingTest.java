@@ -49,8 +49,8 @@ class KimeriaGameDeathTimingTest {
     /** forest-1: no piece opens in its first rooms (the witch and the fire open on entering rooms 4 and 9, #773), so the first death is the first dialogue. */
     private static final int LEVEL = 1;
     /** forest-2: its pre-boss healer offers the collection return. */
-    private static final int BOSS_LEVEL = KimeriaGame.levelNames().indexOf("forest-2");
-    private static final int MAX_ROOMS = 12;
+    private static final int BOSS_LEVEL = KimeriaGame.levelNames().indexOf("forest-3");
+    private static final int MAX_ROOMS = 17;
     private static final int SETTLE_SECONDS = 1, MAX_SECONDS = 4;
 
     @TempDir Path directory;
@@ -700,7 +700,7 @@ class KimeriaGameDeathTimingTest {
         assertEquals("PLAYING", state());
         assertNull(healer());
         assertNull(level().boss(), "the boss room is left");
-        assertEquals(34f, player().position.x, 1f, "the first entrance");
+        assertEquals(8f, player().position.x, 1f, "the first entrance");
         assertEquals(0, level().bossRetryOffers().deaths());
         assertEquals(0, level().bossRetryOffers().refusals());
         waitForTheFadeIn();
@@ -721,10 +721,10 @@ class KimeriaGameDeathTimingTest {
 
     @Test void deathsWithTheElixirDrunkNeverCountAndRestartLevelStartsTheCountAgain() throws Exception {
         enterTheFight();
-        ((ArtifactInventory) get("artifacts")).drinkBossElixir("forest-2");
+        ((ArtifactInventory) get("artifacts")).drinkBossElixir("forest-3");
         for (int death = 0; death < 12; death++) assertNull(dieInTheBossRoom(death % 2 == 0));
         assertEquals(0, level().bossRetryOffers().deaths(), "the elixir is drunk");
-        ((ArtifactInventory) get("artifacts")).endBossElixir("forest-2");
+        ((ArtifactInventory) get("artifacts")).endBossElixir("forest-3");
         dieUntil(3);
         call("restartLevel"); call("loadLevel"); call("beginLevelPlay");
         assertEquals(0, level().bossRetryOffers().deaths(), "Restart Level starts a new level and a new count");
@@ -750,7 +750,7 @@ class KimeriaGameDeathTimingTest {
         assertEquals("PLAYING", state());
         assertNull(healer());
         assertNull(level().boss(), "the boss room is left");
-        assertEquals(34f, player().position.x, 1f, "the first entrance");
+        assertEquals(8f, player().position.x, 1f, "the first entrance");
         assertFalse(((RoomFade) get("deathFade")).dark());
         frames(HZ);
         Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);

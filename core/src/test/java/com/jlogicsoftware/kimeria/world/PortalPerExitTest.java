@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * hero, the exit trigger and the room's pickups behave identically with and without them.
  */
 class PortalPerExitTest {
-    private static final String[] MAPS = {"forest-0", "forest-1", "forest-2"};
+    private static final String[] MAPS = {"forest-0", "forest-1", "forest-2", "forest-3"};
     private static final float STEP = HeadlessLevelHarness.STEP;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
@@ -52,13 +52,13 @@ class PortalPerExitTest {
             } while (level.hasNextRoom());
             assertTrue(!level.portal().placed() || level.portal().levelEnd(), map + ": the last room has no room-exit portal");
         }
-        assertEquals(5 + 11 + 11, exits, "27 exits in the shipped maps (6 + 12 + 12 rooms; a side room is not walked here, D205); a new room must bring its portal");
+        assertEquals(5 + 11 + 13 + 16, exits, "45 exits in the shipped maps (6 + 12 + 14 + 17 rooms; a side room is not walked here, D205); a new room must bring its portal");
         assertEquals(1, gated, "one lever-gated exit, in forest-gate (#852)");
     }
 
     /** #605: the last room of a level without a boss shows the amber level-end portal on its Checkpoint; the room portals stay violet. */
     @Test void theLevelEndOfABosslessLevelHasAnAmberPortalOnItsCheckpoint() {
-        for (String map : new String[]{"forest-0", "forest-1"}) {
+        for (String map : new String[]{"forest-0", "forest-1", "forest-2"}) {
             Level level = harness.roomOf(map, 0);
             while (level.hasNextRoom()) {
                 assertTrue(!level.portal().levelEnd(), map + ": a room exit is violet");
@@ -75,7 +75,7 @@ class PortalPerExitTest {
 
     /** #605: the boss level shows the portal only once the boss is dead, at the right end of the room, on the floor. */
     @Test void theBossLevelOpensItsAmberPortalWhenTheBossIsDead() {
-        Level level = harness.roomOf("forest-2", 0);
+        Level level = harness.roomOf("forest-3", 0);
         while (level.hasNextRoom()) level.enterNextRoom(new com.jlogicsoftware.kimeria.entity.player.Player(harness.assets(), harness.game(), 0, 0));
         assertTrue(!level.portal().placed(), "no portal while the boss lives");
         level.bossDefeated();

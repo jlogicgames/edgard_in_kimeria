@@ -1586,6 +1586,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         for (int i = 0, n = level.objects.size(); i < n; i++)
             if (level.objects.get(i) instanceof Enemy<?> enemy && !enemy.stopsSword() && enemy.hitboxOverlaps(attackHitbox))
                 enemy.hitBySword(level);
+        float shield = Float.MAX_VALUE;   // a hit that kills nothing (the hedgehog's clink) stops the blade only for targets farther from the hero
         for (int i = 0, n = level.objects.size(); i < n; i++) {
             var obj = level.objects.get(i);
             // D101: the swing crumbles a monster's body and goes on, so a body never shields a live monster behind it.
@@ -1594,9 +1595,13 @@ public class Player extends Actor<Player.State> implements CollideBody {
                 continue;
             }
             if (obj instanceof Enemy<?> enemy && enemy.stopsSword()) {
-                if (enemy.hitboxOverlaps(attackHitbox)) {
+                if (enemy.hitboxOverlaps(attackHitbox) && !(shield < Float.MAX_VALUE && targetDistance(enemy) >= shield)) {
                     if (enemy instanceof Boss boss) { if (bossesHit.add(boss)) boss.collidedWithActor(true); }
-                    else { enemy.hitBySword(level); if (enemy.isDefeated()) swordKills.add(enemy); }
+                    else {
+                        enemy.hitBySword(level);
+                        if (enemy.isDefeated()) swordKills.add(enemy);
+                        else { shield = targetDistance(enemy); continue; }
+                    }
                     break;
                 }
             }

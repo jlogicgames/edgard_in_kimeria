@@ -39,9 +39,9 @@ class DenFallingStonesTest {
     @AfterEach void tearDown() { h.restoreGlobals(); }
 
     private Level den(String side) {
-        RoomLayout layout = h.room("forest-2", "forest-copse").roomLayout;
+        RoomLayout layout = h.room("forest-3", "forest-copse").roomLayout;
         RoomLayout.Decoy decoy = layout.decoyNamed(side);
-        Level level = h.room("forest-2", layout.rooms.get(decoy.longRoom()).id());
+        Level level = h.room("forest-3", layout.rooms.get(decoy.longRoom()).id());
         level.player.position.set(decoy.rect().x + decoy.rect().width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f,
             decoy.rect().y + decoy.rect().height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();

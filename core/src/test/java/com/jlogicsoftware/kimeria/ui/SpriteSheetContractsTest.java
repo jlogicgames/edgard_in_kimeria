@@ -42,6 +42,9 @@ class SpriteSheetContractsTest {
         matches(SpriteSheets.TRAP_DEADFALL_BOUGH, 1, 1);
         matches(SpriteSheets.TRAP_DEADFALL_VINE, 3, 1); // taut, tugged, cut
         matches(SpriteSheets.TRAP_DEADFALL_ROPE, 1, 1);
+        matches(SpriteSheets.TRAP_ROLLING_TRUNK, 4, 1); // #951: four frames of its turn
+        matches(SpriteSheets.TRAP_ROLLING_TRUNK_STAKE, 3, 1); // whole, strain, snapped
+        matches(SpriteSheets.TRAP_ROLLING_TRUNK_LIP, 2, 1); // the worn lips of its hollow: left, right
         matches(SpriteSheets.TRAP_PUFFBALL, 6, 1);
         matches(SpriteSheets.TRAP_BRAMBLE, 6, 1);
         matches(SpriteSheets.TRAP_CHASE_CANE, 10, 1); // #957: four canes, the four gone pale, the resting cane and its stem
@@ -111,7 +114,7 @@ class SpriteSheetContractsTest {
             @Override public TextureRegion region(String path, float x, float y, float width, float height) { return new TextureRegion(); }
         };
         int levers = 0;
-        for (String name : new String[] {"forest-0", "forest-1", "forest-2"}) {
+        for (String name : new String[] {"forest-0", "forest-1", "forest-2", "forest-3"}) {
             TiledMapData map = TiledMapData.load("tiles/" + name + ".tmx", assets);
             for (TiledObject trigger : map.layer("SpawnPoints")) {
                 if (!"Trigger".equals(trigger.type)) continue;

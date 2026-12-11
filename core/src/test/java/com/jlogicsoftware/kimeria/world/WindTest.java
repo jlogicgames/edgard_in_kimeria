@@ -168,7 +168,7 @@ class WindTest {
     private static final float LONG_ROOM_PERIOD = 12.43f;
 
     @Test void everyShippedRoomHasOneGustAtATimeAndTheCardsPeriod() {
-        for (String map : new String[]{"forest-0", "forest-1", "forest-2"}) {
+        for (String map : new String[]{"forest-0", "forest-1", "forest-2", "forest-3"}) {
             Level level = harness.roomOf(map, 0);
             for (RoomLayout.Room room : level.roomLayout.rooms) {
                 Rectangle b = room.bounds();

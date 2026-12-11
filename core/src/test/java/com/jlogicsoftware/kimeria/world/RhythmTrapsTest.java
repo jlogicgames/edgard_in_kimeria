@@ -469,12 +469,12 @@ class RhythmTrapsTest {
         assertEquals(TrapWarnings.FALLING_PLATFORM_SECONDS, firstMove * STEP, 3 * STEP, "falls after the shared 1 s warning");
     }
 
-    /** Rhythmic trap types and the log skin each shipped level may use; #260 (D58) allows the one puffball and the rotten log in forest-1; #261 (D59) the one thorn vine in forest-2; #545 (D116) the `skin` of forest-2's four sound one-way branches (`Platform` `skin=branch`, never a log: the check below still demands every falling platform of forest-0 and forest-2 be the rotten log). */
+    /** Rhythmic trap types and the log skin each shipped level may use; #260 (D58) allows the one puffball and the rotten log in forest-1; #261 (D59) the one thorn vine in forest-2; #545 (D116) the `skin` of forest-2's four sound one-way branches (`Platform` `skin=branch`, never a log: the check below still demands every falling platform of forest-0 and forest-2 be the rotten log); #954 the puffball and the rotten logs in forest-3. */
     private static final java.util.Map<String, Set<String>> SHIPPED_ALLOWANCE = java.util.Map.of(
-        "forest-0", Set.of("skin"), "forest-1", Set.of("Puffball", "skin"), "forest-2", Set.of("ThornVine", "skin"));
+        "forest-0", Set.of("skin"), "forest-1", Set.of("Puffball", "skin"), "forest-2", Set.of("ThornVine", "skin"), "forest-3", Set.of("Puffball", "skin"));
 
     @Test void shippedLevelsUseOnlyAllowedRhythmTrapsAndEveryTrapTheyUseLoadsValidated() {
-        for (String name : new String[]{"forest-0", "forest-1", "forest-2"}) {
+        for (String name : new String[]{"forest-0", "forest-1", "forest-2", "forest-3"}) {
             String text = Gdx.files.internal("tiles/" + name + ".tmx").readString();
             Set<String> used = new HashSet<>();
             if (text.contains("\"Puffball\"")) used.add("Puffball");

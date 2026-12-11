@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 
 /**
  * The mastered route of {@code forest-glade} (#331, D115, D165): jump the thorn root, jump on to the trunk and walk out on the
@@ -12,27 +13,43 @@ import com.badlogic.gdx.math.Rectangle;
 final class ForestGladeRoute extends WolfPerchRoute {
     /** Hero frame x (the body's left edge is 17 px right of it, D166) of the two ground take-offs: the thorn root, the trunk. */
     static final float ROOT_JUMP = 3718f, TRUNK_JUMP = 3816f;
-    /** Where the second thorn root (x 4376-4392) is jumped (hero frame x: the body's right edge is 31 px on, 40 px short of the footprint). */
-    static final float ROOT2_JUMP = 4306f;
+    /** Where the second thorn root (x 4288-4304) is jumped (hero frame x: the body's right edge is 31 px on, 40 px short of the footprint). */
+    static final float ROOT2_JUMP = 4218f;
     /** The tops of the trunk and the branch. */
     static final float BRANCH_TOP = 240f;
     private static final float BRANCH_FROM = 3888f;
 
-    private final boolean jumpsSecondRoot;
+    private final boolean jumpsSecondRoot, waitsForStone;
+    private final FallingStone stone;
+    private float root2Jump = ROOT2_JUMP;
     private boolean rootJumped, trunkJumped, root2Jumped;
 
-    ForestGladeRoute(Level level) { this(level, true, 0, true); }
+    ForestGladeRoute(Level level) { this(level, true, 0, true, true); }
 
     /** {@code jumpsSecondRoot} false: the hero walks straight into the second thorn root (a death, never the route). */
-    ForestGladeRoute(Level level, boolean jumpsSecondRoot) { this(level, true, 0, jumpsSecondRoot); }
+    ForestGladeRoute(Level level, boolean jumpsSecondRoot) { this(level, true, 0, jumpsSecondRoot, true); }
 
-    private ForestGladeRoute(Level level, boolean patient, int pause, boolean jumpsSecondRoot) {
+    private ForestGladeRoute(Level level, boolean patient, int pause, boolean jumpsSecondRoot, boolean waitsForStone) {
         super(level, patient, pause);
         this.jumpsSecondRoot = jumpsSecondRoot;
+        this.waitsForStone = waitsForStone;
+        stone = level.objects.stream().filter(FallingStone.class::isInstance).map(FallingStone.class::cast).findFirst().orElseThrow();
     }
 
     /** A hero who only walks forward and stops on the branch for {@code pause} frames (never the route). */
-    static ForestGladeRoute careless(Level level, int pause) { return new ForestGladeRoute(level, false, pause, true); }
+    static ForestGladeRoute careless(Level level, int pause) { return new ForestGladeRoute(level, false, pause, true, true); }
+
+    /** The mastered hero who jumps the second root at a run, with no eye for the stone that lands behind it (never the route). */
+    static ForestGladeRoute hasty(Level level, float takeOff) {
+        ForestGladeRoute route = new ForestGladeRoute(level, true, 0, true, false);
+        route.root2Jump = takeOff;
+        return route;
+    }
+
+    /** The stone that strikes ahead lands where the jump over the second root comes down: he stands at its foot until it has landed. */
+    @Override boolean stands(Level level) {
+        return waitsForStone && jumpsSecondRoot && !root2Jumped && !stone.isSpent() && level.player.isOnGround() && level.player.position.x >= root2Jump;
+    }
 
     @Override float perchTop() { return BRANCH_TOP; }
 
@@ -46,7 +63,7 @@ final class ForestGladeRoute extends WolfPerchRoute {
         if (!level.player.isOnGround()) return false;
         if (!rootJumped && x >= ROOT_JUMP) return rootJumped = true;
         if (rootJumped && !trunkJumped && x >= TRUNK_JUMP) return trunkJumped = true;
-        if (jumpsSecondRoot && trunkJumped && !root2Jumped && x >= ROOT2_JUMP) return root2Jumped = true;
+        if (jumpsSecondRoot && trunkJumped && !root2Jumped && x >= root2Jump) return root2Jumped = true;
         return false;
     }
 }
