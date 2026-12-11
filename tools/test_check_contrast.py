@@ -722,7 +722,7 @@ class ClassificationTest(unittest.TestCase):
 
     def test_a_flying_beetle_is_measured_along_its_line_and_where_it_dives_and_falls(self):
         """#330 (D145): the live frames every step of the line and at every dive end with floor under it; the body wherever it
-        can be dropped, out to the commit reach past either end, never over a pit. No shipped map places one yet."""
+        can be dropped, out to the commit reach past either end, never over a pit."""
         fw, fh = gate.FLYING_FRAME
         bottom_in_frame = gate.java_number(gate.FLYING_JAVA, 'BODY_Y') + gate.java_number(gate.FLYING_JAVA, 'BODY_HEIGHT')
         reach = gate.java_number(gate.FLYING_JAVA, 'COMMIT_REACH')

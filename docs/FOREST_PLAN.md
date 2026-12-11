@@ -25,7 +25,7 @@ strikes ahead is written *leading stone*.
 A clean run of all of it is about 12 minutes, three times today's. 37 new rooms; new caves: four soft ones and, in `forest-4`, two hard dens. The Forest grows from 29 rooms and the boss to 66 and the boss.
 It is the shortest stage: the Swamp, the Steppe and the Fortress have five, six and seven levels (D219).
 
-Built so far (2026-12-11): `forest-3` holds fourteen of the sixteen rooms of its table (today's four, the copse and the fork of them reworked, and nest, perch, burr, quill, tumble, ruts, cones, teeth, chimes and wolfrun of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954), measured), the two dens and, until `forest-4` is built ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)), the healer, the
+Built so far (2026-12-11): `forest-3` holds all sixteen rooms of its table (today's four, the copse and the fork of them reworked, and nest, perch, burr, quill, tumble, ruts, cones, teeth, chimes, wolfrun, thicket and brow of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954), measured), the two dens and, until `forest-4` is built ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)), the healer, the
 boss and the Bat; `forest-2` has all fourteen rooms of its table ([#952](https://github.com/jlogicgames/edgard_in_kimeria/issues/952), the times of the new ones are measured), without the soft cave ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960); [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
 
 ## forest-1: which rooms changed
@@ -72,14 +72,14 @@ Order and number stay. Four rooms let a blind run through too often (the limit i
 | 6 | `forest-quill` (new) | combination | hedgehog, swarm, beetle | rolled up below, a swarm above: neither over nor through; the same with a beetle behind | flat, low bank | 11.1 s (11.1) | combines hedgehog + swarm | |
 | 7 | `forest-tumble` (new) | variation | **trunk**, thorn root, Bat | a thorn root behind the first bump; a second trunk with a Bat over the hollow | bumps, hollows | 15.6 s (18.4) | **introduces the trunk**: pocket is the hollow | **soft cave**: page 4, a coin |
 | 8 | `forest-copse` (today) | combination | all it has today | the flying beetle over the first lance root (as today); a leading stone by the second | a pit and a step | 17.3 s (19.4) | combines flying beetle + lance root | **hard den** (today): fireball, a coin |
-| 9 | `forest-ruts` (new) | combination | trunk, puffball, lance root | two hollows, spores in the near one; a hollow with a lance root | three hollows | 14.7 s (18.0) | combines trunk + puffball, trunk + lance root: the right hollow, the right moment | |
-| 10 | `forest-cones` (new) | combination | magpie, deadfall, spider | the trip vine under the magpie; a spider where he stops | a ledge over a trench | 11.7 s (11.7) | combines magpie + spider: one says stop, one says never | |
+| 9 | `forest-ruts` (new) | combination | trunk, puffball, lance root | two hollows, spores in the near one; a hollow with a lance root | three hollows | 14.8 s (18.1) | combines trunk + puffball, trunk + lance root: the right hollow, the right moment | |
+| 10 | `forest-cones` (new) | combination | magpie, deadfall, spider | the trip vine under the magpie; a spider where he stops | a ledge over a trench | 11.5 s (11.5) | combines magpie + spider: one says stop, one says never | |
 | 11 | `forest-teeth` (new) | challenge | leg-holds, Bats, leading stones | jaws between pits, twice, each with something over it | five short pits | 12.3 s (15.6) | combines leg-hold + leading stone: the shut jaws are the place to stand | |
-| 12 | `forest-fork` (today) | challenge | all it has today | snail and stake (as today); a magpie over the lance root | its flat floor gets pits | 16.1 s (18.9) | combines magpie + lance root | **hard den** (today): a fireball, a coin; the Mushroom leaves |
-| 13 | `forest-chimes` (new) | combination | hive, trunk, Bat | the hollow lies under a hive; a swarm upright in the next | hollows, a bank | 13.1 s (17.7) | combines trunk + hive | |
+| 12 | `forest-fork` (today) | challenge | all it has today | snail and stake (as today); a magpie over the lance root | its flat floor gets pits | 16.5 s (19.4) | combines magpie + lance root | **hard den** (today): a fireball, a coin; the Mushroom leaves |
+| 13 | `forest-chimes` (new) | combination | hive, trunk, Bat | the hollow lies under a hive; a swarm upright in the next | hollows, a bank | 13.5 s (18.4) | combines trunk + hive | |
 | 14 | `forest-wolfrun` (new) | combination | wolf, magpie, leading stone | the wolf makes him run, the magpie punishes it; a perch that crumbles | ledges | 11.6 s (16.6) | combines wolf + magpie | |
-| 15 | `forest-thicket` (new) | combination | bramble, hedgehog, lift | a hedgehog in the bramble's lane; a lift that stops under the arm | a ladder, a shelf | 14 s (18) | combines bramble + hedgehog | |
-| 16 | `forest-brow` (new) | challenge | magpie, trunk, hedgehog | a trunk under a magpie; a hedgehog in the only hollow | bumps and hollows | 14 s (17) | combines the level's three | |
+| 15 | `forest-thicket` (new) | combination | bramble, hedgehog, lift | a hedgehog in the bramble's lane; a lift that stops under the arm | a ladder, a shelf | 10.6 s (17.5) | combines bramble + hedgehog | |
+| 16 | `forest-brow` (new) | challenge | magpie, trunk, hedgehog | a trunk under a magpie; a hedgehog in the only hollow | bumps and hollows | 15.8 s (15.8) | combines the level's three | |
 
 ## forest-4: 18 rooms, three knots each, then the healer and the boss
 
@@ -160,7 +160,7 @@ Each line: the clash, then what was decided on 2026-12-11, or a recommendation t
 7. **The 15 s split (D105).** `forest-4` rooms replay for 14 to 20 s. Decided by the 20 s (D219); it binds `forest-0` to `forest-2` still.
 8. **Short rooms are not padded (D218).** `forest-entry`, `forest-walls`, `forest-roost` and `forest-gate` run 5 to 6.5 s, under the level's 7 to 11.
    *Recommendation:* they get their knot and whatever time it brings; the band is a guide.
-9. **Two rooms over their level's band.** `forest-copse` (17.3 s, 19.4 at the slowest) and `forest-fork` (16.1 s, 18.9) pass the 10 to 15 s of `forest-3`, and
+9. **Two rooms over their level's band.** `forest-copse` (17.3 s, 19.4 at the slowest) and `forest-fork` (16.5 s, 19.4) pass the 10 to 15 s of `forest-3`, and
    `forest-copse` has 0.6 s left for its second knot. *Recommendation:* keep both, as the long rooms of the level; the copse's knot replaces a beat.
 10. **No slopes.** The engine has only blocks of 16 px. A bump is steps; the trunk hops down them.
 11. **No leaves over falling things (D113).** A room with a falling stone takes no canopy in the foreground, and most new rooms have one or a magpie.

@@ -67,6 +67,12 @@ class PlacementTest(unittest.TestCase):
         high = room_map().replace('y="304" width="960" height="64"', 'y="80" width="960" height="16"')
         self.assertEqual(decor.places(high, empty_rows(), SIZES), [])
 
+    def test_no_mushroom_stands_on_a_high_floor(self):
+        high = room_map().replace('y="304" width="960" height="64"', f'y="{decor.MUSHROOM_FLOOR_Y - 16}" width="960" height="16"')
+        placed = decor.places(high, empty_rows(), SIZES)
+        self.assertTrue(placed)
+        self.assertEqual({decor.family(piece) for piece, _, _ in placed}, {'stick'})
+
     def test_a_cell_the_play_layer_uses_is_left_alone(self):
         rows = empty_rows()
         for column in range(COLUMNS):

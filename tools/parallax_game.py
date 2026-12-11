@@ -147,6 +147,8 @@ FOREST_3 = {
     'forest-teeth': (('near-fern', -88, 0),),   # a stone or a thrower: no canopy (D113)
     'forest-chimes': (('near-fern', -88, 0),),
     'forest-wolfrun': (('near-fern', -88, 0),),   # a stone or a thrower: no canopy (D113)
+    'forest-thicket': (('near-fern', -88, 0),),
+    'forest-brow': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
     'forest-fork': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113), and no hanging piece right of it in this list (it would sweep over the stone's column; MIDDLE's are measured)
     'forest-boss': (('rise-reeds', 426, 130),),
 }
@@ -249,9 +251,11 @@ NEAR = {
     'forest-cones': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
     'forest-copse': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
     'forest-teeth': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-chimes': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-chimes': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -152, 280)),
     'forest-wolfrun': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-fork': (('edge-giant-left', -150, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
+    'forest-thicket': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
+    'forest-brow': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -152, 280)),
+    'forest-fork': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
     'forest-boss': (('edge-giant-left', -323, 48), ('edge-giant-right', 269, 368), ('edge-giant-low-a', -80, 304),
                     ('edge-giant-low-b', 138, 304), ('edge-giant-low-d', 368, 272)),
 }
@@ -327,6 +331,8 @@ MORE_BOTTOM = {
     'forest-teeth': (('clump-mixed', -96, 304),),
     'forest-chimes': (('clump-mixed', -200, 304),),
     'forest-wolfrun': (('clump-mixed', -96, 304),),
+    'forest-thicket': (('clump-mixed', -96, 304),),
+    'forest-brow': (('clump-mixed', -96, 304),),
     'forest-fork': (('clump-mixed', -96, 304), ('clump-fern', 80, 304)),
     'forest-boss': (('clump-fern', -96, 304), ('clump-leaves', 53, 304), ('clump-mixed', 216, 304), ('clump-fern', 392, 296)),
 }
@@ -361,14 +367,16 @@ MIDDLE = {
     'forest-perch': (('near-sprig', 644, 0), ('near-sprig', 326, 0), ('near-sprig', 962, 0), ('rise-reeds', 167, 130), ('rise-fern', 1078, 112),),
     'forest-burr': (('near-sprig', 631, 0), ('near-sprig', 319, 0), ('near-sprig', 942, 0), ('rise-reeds', 252, 130), ('rise-fern', 1154, 112),),
     'forest-quill': (('near-sprig', 541, 0), ('near-sprig', 274, 0), ('near-sprig', 808, 0), ('rise-reeds', 527, 130), ('rise-reeds', 215, 130),),
-    'forest-tumble': (('near-sprig', 631, 0), ('near-sprig', 319, 0), ('near-sprig', 942, 0), ('rise-reeds', 311, 130), ('rise-reeds', 914, 130),),
+    'forest-tumble': (('near-sprig', 631, 0), ('near-sprig', 319, 0), ('near-sprig', 942, 0), ('rise-reeds', 200, 130), ('rise-reeds', 914, 130),),
     'forest-ruts': (('near-sprig', 580, 0), ('near-sprig', 290, 0), ('near-sprig', 860, 0), ('rise-reeds', 177, 130), ('rise-reeds', 805, 130),),
     'forest-cones': (('near-sprig', 772, 0), ('near-sprig', 450, 0), ('near-sprig', 1094, 0), ('rise-reeds', -58, 130), ('rise-fern', 1257, 112),),
     'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2193, 0), ('near-sprig', 2440, 0)),
     'forest-teeth': (('near-sprig', 664, 0), ('near-sprig', 336, 0), ('near-sprig', 1074, 0), ('rise-reeds', 190, 130), ('rise-fern', 1385, 112)),
-    'forest-chimes': (('near-sprig', 503, 0), ('near-sprig', 255, 0), ('near-sprig', 750, 0), ('rise-fern', 898, 112), ('rise-reeds', 255, 130)),
+    'forest-chimes': (('near-sprig', 503, 0), ('near-sprig', 255, 0), ('near-sprig', 750, 0), ('rise-fern', 898, 112)),
     'forest-wolfrun': (('rise-reeds', -58, 130), ('near-sprig', 580, 0), ('near-sprig', 294, 0), ('near-sprig', 930, 0), ('rise-fern', 1180, 112)),
-    'forest-fork': (('near-sprig', 1359, 0), ('near-sprig', 797, 0), ('near-sprig', 516, 0), ('near-sprig', 1078, 0), ('near-sprig', 1921, 0), ('near-sprig', 1640, 0), ('near-sprig', 2202, 0), ('rise-reeds', -42, 130), ('rise-reeds', 2448, 130)),
+    'forest-thicket': (('near-sprig', 605, 0), ('near-sprig', 306, 0), ('near-sprig', 904, 0), ('rise-reeds', 882, 130), ('rise-reeds', -58, 130)),
+    'forest-brow': (('near-sprig', 554, 0), ('near-sprig', 281, 0), ('near-sprig', 789, 0), ('rise-reeds', 184, 130)),
+    'forest-fork': (('near-sprig', 1359, 0), ('near-sprig', 797, 0), ('near-sprig', 516, 0), ('near-sprig', 1078, 0), ('near-sprig', 1921, 0), ('near-sprig', 1640, 0), ('near-sprig', 2202, 0), ('rise-reeds', 107, 130), ('rise-reeds', 2468, 130)),
 }
 # every forest map and its rooms' sharp foreground
 MAPS = {name: {room: pieces + MIDDLE.get(room, ()) + MORE_BOTTOM[room] for room, pieces in rooms.items()}

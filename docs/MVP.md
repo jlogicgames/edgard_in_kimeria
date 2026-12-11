@@ -1,6 +1,6 @@
 # Two-level MVP
 
-This document describes the existing three-level test build (tutorial `forest-0`, `forest-1`, boss `forest-2`). The next development
+This document describes the existing four-level test build (tutorial `forest-0`, `forest-1`, `forest-2`, boss `forest-3`). The next development
 phase is a separate **mechanics MVP** for all four campaign stages, followed by
 campaign production and first external playtests; see the [roadmap](ROADMAP.md).
 The scope constraints below belong to this accepted test version, not to the
@@ -31,7 +31,7 @@ or full-set reward in this MVP.
    (run state only, nothing saved; [D41](DECISIONS.md#d41-the-healers-tales-around-the-forest-0-tutorial), [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82)); two more one-line pieces open in `forest-1` (saved like the first-death flag).
 2. Level 0, `forest-0`: the tutorial skeleton (D33); then level 1, `forest-1`, the trap
    course followed by the route room and the guard room (three rooms, #187/D67 and #104/D68). Completing a level saves the next index and loads it with a fresh hero.
-3. Level 2, `forest-2`: forest entry → canopy → the gate, whose lever opens its portal → the verge. Then the final level, `forest-3`: nest → glade → perch → burr → ridge → quill → copse → fork (the last two with
+3. Level 2, `forest-2`: fourteen rooms, from the forest entry to the verge (the gate among them, whose lever opens its portal). Then the final level, `forest-3`: nest → glade → perch → burr → ridge → quill → tumble → copse → ruts → cones → teeth → fork → chimes → wolfrun → thicket → brow (the copse and the fork with
    an optional side room) → pre-boss healer → forest boss ([D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
    Existing collection returns, optional elixir, room retries and boss rules remain.
 4. Boss death animation → protected automatic exit → post-boss healer guide scene.

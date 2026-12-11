@@ -317,7 +317,7 @@ SPRITES = {
     'Hedgehog:body': ('active', 'objects/monster-hedgehog-body.png', (0, 0, 24, 16), 1, 'floor', FULL),
     # #949 (D221): the magpie is measured where Magpie draws it (magpie_parts): its eleven frames at its perch, its bough, the cone
     # (both wobble frames, cell 12) and the four stages of the shadow (cell 13, one 32x6 strip each) along the floor in its sight.
-    # No shipped room holds one yet, so no row is measured until one does; a placement in a map is classified here, never silenced.
+    # A placement in a map is classified here, never silenced.
     'Magpie': ('active', 'objects/monster-magpie.png', (0, 0, 32, 24), 11, 'top', FULL),
     'Magpie:cone': ('active', 'objects/monster-magpie.png', (384, 0, 10, 10), 2, 'top', FULL),
     'Magpie:shadow0': ('active', 'objects/monster-magpie.png', (416, 0, 32, 6), 1, 'floor', FULL),

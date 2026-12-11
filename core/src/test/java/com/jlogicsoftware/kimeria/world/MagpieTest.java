@@ -364,6 +364,27 @@ class MagpieTest {
         assertEquals(FLOOR, far.spotY, .01f);
     }
 
+    /** The shadow lies on floor only: at a lip its cell is cut at the edge, and on open floor it is whole; the spot does not move for it. */
+    @Test void theShadowIsCutWhereTheFloorEnds() {
+        Run left = new Run("magpie-pit", 470, true, 60, -1);
+        while (!left.commitSeen) left.step();
+        assertEquals(640, left.magpie.shadowTo(), 1f, "cut at the pit's left lip");
+        assertEquals(left.spotX - Magpie.FRAME_WIDTH / 2, left.magpie.shadowFrom(), .01f, "whole on the floor's side");
+        NoopBatch batch = new NoopBatch();
+        left.magpie.render(batch);
+        assertEquals(left.magpie.shadowTo() - left.magpie.shadowFrom(), batch.lastCroppedWidth(), .01f, "only that part is drawn");
+        harness.held.clear();
+        Run right = new Run("magpie-pit", 496, true, 60, -1);
+        while (!right.commitSeen) right.step();
+        assertEquals(704, right.magpie.shadowFrom(), 1f, "cut at the pit's right lip");
+        assertTrue(right.magpie.shadowFrom() >= 704);
+        assertEquals(right.spotX + Magpie.FRAME_WIDTH / 2, right.magpie.shadowTo(), .01f);
+        harness.held.clear();
+        Run open = new Run("magpie-test", 330, true, 60, -1);
+        while (!open.commitSeen) open.step();
+        assertEquals(Magpie.FRAME_WIDTH, open.magpie.shadowTo() - open.magpie.shadowFrom(), .01f, "whole on open floor");
+    }
+
     @Test void aSpotIsClampedInsideTheRoom() {
         Run run = new Run("magpie-test", 740, true, 60, -1);
         while (!run.commitSeen) run.step();

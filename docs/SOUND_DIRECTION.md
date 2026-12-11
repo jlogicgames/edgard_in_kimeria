@@ -625,7 +625,7 @@ land with `stone_impact` (look-alikes share a sound, D93). All sit inside the vo
 - `boss_stomp_blast` (0.85 s, seeds 7913-7916, D204): the head-stomp blast, lower, longer and heavier than `boss_blow`: driven noise
   falling 1900 -> 90 Hz over a deep thud (80 -> 30 Hz), a slower boom 0.07 s behind it (46 -> 26 Hz) and a low rumble
   (low-passed at 260 Hz) that carries the tail. The peak cap (-3 dB) holds it to -18.1 dBFS RMS, inside the voice set's spread.
-  Constants `BOSS_STOMP_BLAST_*`; preview `art/audio/previews/boss_stomp_blast.png`. Where it plays: `forest-boss` in `forest-2`, stomp
+  Constants `BOSS_STOMP_BLAST_*`; preview `art/audio/previews/boss_stomp_blast.png`. Where it plays: `forest-boss` in `forest-3`, stomp
   the treant's head three times and fall on it a fourth.
 - `boss_lift_call` (0.60 s, seed 7908, #699, D174): the treant heaving its platforms up, a deep strained groan /o/ -> /a/,
   52 -> 80 Hz, full roughness, exactly the lift's warning. The platforms' move itself is the wall door's `wall_rumble` and
@@ -636,7 +636,7 @@ land with `stone_impact` (look-alikes share a sound, D93). All sit inside the vo
 - `boss_summon_arrive` (0.23 s, seeds 7910-7912): three short high chirrs 0.07 s apart, the flying beetle's own voice.
 
 **Audition** ([#625](https://github.com/jlogicgames/edgard_in_kimeria/issues/625)): the author accepted them on 2026-11-28, after a check in the running game (the charge at its former lengths). Where they play:
-`forest-boss` in `forest-2`, stand far for the call, close for the blow. Constants: `BOSS_CALL_*`, `BOSS_CHARGE_*`,
+`forest-boss` in `forest-3`, stand far for the call, close for the blow. Constants: `BOSS_CALL_*`, `BOSS_CHARGE_*`,
 `BOSS_BLOW_*` in `tools/audio/generate_sounds.py`; previews `art/audio/previews/boss_call.png`, `boss_blow_charge.png`,
 `boss_blow_charge_long.png`, `boss_blow.png`.
 
@@ -674,7 +674,7 @@ All three sit at -18.0 dBFS RMS, inside the voice set.
 
 **Audition** ([#520](https://github.com/jlogicgames/edgard_in_kimeria/issues/520)): the author accepted all three on 2026-11-28, so the counter keeps its own sound. Where they play:
 `forest-1-mob` (the whip: stand in reach, jump away during the wind-up, the crack still sounds) and `forest-boss` in
-`forest-2` (a normal sweep missing you; hit the boss mid-swing to bring on the counter, step out of it).
+`forest-3` (a normal sweep missing you; hit the boss mid-swing to bring on the counter, step out of it).
 
 **Why two sweep sounds:** the counter is the rare, uninterruptible strike the player was warned about for 1.15 s (1.725 s with the assist) and it
 reaches a taller box; the extra thud lets the player hear which sweep it was without looking.

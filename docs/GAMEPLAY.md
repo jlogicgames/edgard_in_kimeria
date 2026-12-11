@@ -13,9 +13,9 @@ A 2D platformer, ported to Java and [libGDX](https://libgdx.com/) from the proje
 Flutter/Flame version (with reference to its separate Rust/Bevy version for feature parity —
 full menu system, localization, gamepad support, dev hotkeys).
 
-The MVP has three playable levels: the tutorial **forest-0** (six empty rooms), **forest-1**
-(seven rooms: the first RedMob behind a log with a falling branch and an exploding stump, a trip-line deadfall with a falling stone and a RedMob, the trap course, a lever lesson room where one lever works a lift and a ladder, a route room with a lever, a ladder and a lift, a guard room with a RedMob in a tunnel under a spore cloud and a lever-lowered roof route with a refill, and a tree to climb), then **forest-2** (six rooms, healer and boss). The Forest order is
-`forest-0` → `forest-1` → `forest-2` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity)). After the last level, an ending screen in the opening's page style ([D77](DECISIONS.md#d77-story-screens-are-static-pages-playtest-f2-336-2026-11-16)) uses the opening
+The test build has four playable levels: the tutorial **forest-0** (six rooms), **forest-1** (twelve rooms, from the first RedMob behind a log to a tree to climb),
+**forest-2** (fourteen rooms) and **forest-3** (seventeen: sixteen rooms and the boss chamber, with the healer before it). The Forest order is
+`forest-0` → `forest-1` → `forest-2` → `forest-3` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity), [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)). After the last level, an ending screen in the opening's page style ([D77](DECISIONS.md#d77-story-screens-are-static-pages-playtest-f2-336-2026-11-16)) uses the opening
 music, celebrates the kingdom's liberation and returns to the menu with the run save
 removed. Future mechanics will expand these same levels. See [MVP](MVP.md).
 The current implementation/review stages are complete for the test version; remaining
@@ -78,8 +78,8 @@ Esc/B/Start resumes the pause menu. Debug keys F1 colliders, F2 invulnerability,
 F3 effects, F4 next level, F5 checkpoint, F6 next room work in every build handed out while they are testers' builds
 ([D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)), as does the FPS counter. F8, F9 and F10 step the
 [video modes](ART_DIRECTION.md#video-modes-d214-905): palette, CRT and text treatment; they never change the saved choice, and the Video screen shows the saved one (the keys do nothing there). The one thing that stays in the public release
-is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `forest-2 | room 5/12 | forest-roost`,
-`forest-2 | side | forest-fork-den` in a side room, `forest-2 | room 12/12 | forest-boss` in the boss chamber
+is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `forest-2 | room 5/14 | forest-roost`,
+`forest-3 | side | forest-fork-den` in a side room, `forest-3 | room 17/17 | forest-boss` in the boss chamber
 ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); frames: `docs/references/room-label/`).
 It is hidden wherever the FPS label is hidden. Over the pause menu the menus' key list ends 4 px above it, so the two never overlap ([#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902)). Under `./gradlew runDev`
 alone, F7 restarts the hosted game ([Live editing](DEVELOPMENT.md#live-editing-gradlew-rundev)); it is not a game key.
@@ -130,9 +130,12 @@ until the page has had a user gesture, so the menu music waits for it. Other pla
 
 ## Rooms
 
-`forest-2` contains twelve rooms and two side rooms: the entry course (YellowMobs, Bats, two pits, the Bomb), a wall room
-with a tree to climb and a leap over two walls (split from the entry by #376, redesigned by #545), the fissure room (two lance roots on a clock: a pit right behind the first, the second through the branch that climbs to a ledge, and a beetle on it), the glade (the forest wolf,
-met from a one-way branch, #331), the roost (a thorn root, the flying beetle met from under a low ledge and a falling stone that strikes ahead of a runner, so he stops short of it, #330), the hollow (a low mosquito swarm, a thorn root, then a second root with a rising swarm behind it, both jumped at once while the swarm hangs low, #645), the ridge (the wolf leaping two mounds, met from a one-way ledge, #525), the copse (a three-screen walk that combines the flying beetle with the clocked column among a falling stone, a snail, a wolf, a swarm, a spider and a leg-hold, with a red-ringed decoy portal on a ledge before the exit that leads to `forest-copse-den`, a one-screen gauntlet with a fireball charge and three coins as its prizes, #855, D205), the gate (a RedMob, a leg-hold and a stone that strikes ahead lead to a lever that opens the exit portal, which is not there until it is pulled, #852), a forest course with an optional climb to one coin, the fork (a three-screen walk through a bat, thorn roots, a leg-hold, a snail, a clocked column, a spider, a falling stone, a RedMob and a flying beetle, with a second, red portal with a red halo before the real exit, to a side room; its side room `forest-fork-den` is a full-crowd gauntlet with the Mushroom and two coins as its prizes, #856, D205), and the authored boss chamber. The boss starts on a throne; sword
+The rooms of every level, with their traps and monsters, are on their cards ([ROOM_CARDS.md](ROOM_CARDS.md)); sizes and play order are in [ROOMS.md](ROOMS.md).
+`forest-2` has fourteen rooms: the entry course, a wall room with a tree to climb, the fissure room, the scree, the roost, the ditch, the hollow, the weir, the canopy with an optional climb to
+one coin, the sieve, the burrow, the gate (its exit portal is not there until a lever is pulled, #852), the swing and the verge. `forest-3` has seventeen rooms and two side rooms: the nest
+(the magpie), the glade (the wolf), the perch, the burr (the hedgehog), the ridge, the quill, the tumble (the rolling trunk), the copse and the fork (three-screen walks, each with a red decoy
+portal to a side room, `forest-copse-den` and `forest-fork-den`, whose prizes are coins and the Mushroom, #855, #856, D205), the ruts, the cones, the teeth, the chimes, the wolfrun, the thicket, the brow,
+and the authored boss chamber. The boss starts on a throne; sword
 and fireball hits can defeat him. Top contact bounces safely, up to three times in a row: after the third the boss tells
 (it stands still, its core flares white, specks are drawn in) and the fourth stomp is met by a lethal blast round its body
 (steer away, land elsewhere or hit it; [D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)). The solid body blocks passage
@@ -162,7 +165,7 @@ acknowledges the victory and establishes his ongoing guidance before the next le
 At the first room's exit, the scene fades out and in (0.25 seconds each way).
 The hero and camera relocate under full black, without a hero transition animation.
 Death resets only the active room; previous rooms' collections remain kept.
-`forest-1` has five rooms (`forest-1-mob`, where the first RedMob is met behind a log among a falling branch and a stump (D105), [D85](DECISIONS.md#d85-forest-1-opens-with-the-first-redmob-alone-in-a-room-of-its-own-375-2026-11-17), the trap course, the route room, [D67](DECISIONS.md#d67-forest-1-grows-a-route-room-one-lever-two-supports-in-opposite-states-and-a-one-shot-step-to-the-refill-187-2026-11-15), the guard room, [D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15), and the tree room, [D80](DECISIONS.md#d80-tree-branches-one-way-perches-and-rotten-branches-349-playtest-f13-2026-11-16)): the first four end at an exit like the others and the level checkpoint is on the tree room's crown. See
+`forest-1` has twelve rooms: all but the last end at an exit like the others, and the level checkpoint is on the crown of the tree room, the last. See
 [Rooms in Tiled](ROOMS.md) for authoring, retry rules, and validation history; deferred checks live in
 [Pre-release TODO](PRE_RELEASE_TODO.md).
 

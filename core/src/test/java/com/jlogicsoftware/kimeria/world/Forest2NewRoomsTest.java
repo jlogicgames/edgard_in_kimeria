@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest2NewRoomsTest {
     private static final float STEP = HeadlessLevelHarness.STEP, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f;
-    private static final int STARTS = 1200, STRIDE = 4, RUN_FRAMES = 60 * 40;
+    private static final int STARTS = 1200, STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -364,13 +364,13 @@ class Forest2NewRoomsTest {
         return best * STEP;
     }
 
-    /** The starts out of {@link #STARTS} that a hero who answers wrongly still passes. */
-    private int goodStarts(String room, Function<Level, Hero> hero) {
+    /** How many of {@link #SAMPLE} starts, every fourth of {@link #STARTS}, a hero who answers wrongly still passes. */
+    private int goodOfSample(String room, Function<Level, Hero> hero) {
         Level level = h.room("forest-2", room);
         int good = 0;
         for (int d = 0; d < STARTS; d += STRIDE) if (run(level, d, hero) > 0) good++;
-        System.out.println("NEW " + room + " wrong answer passes " + good * STRIDE + ", last " + ended);
-        return good * STRIDE;
+        System.out.println("NEW " + room + " wrong answer passes " + good + " of " + SAMPLE + ", last " + ended);
+        return good;
     }
 
     @Test void screeIsPassedFromEveryStart() {
@@ -379,9 +379,9 @@ class Forest2NewRoomsTest {
 
     /** Neither stone may be run under: a hero who stops for the first only, for the second only, or for neither dies at every start. */
     @Test void screesStonesStrikeAheadOfARunner() {
-        assertEquals(0, goodStarts("forest-scree", l -> screeHero(false, false)), "no stop at all");
-        assertEquals(0, goodStarts("forest-scree", l -> screeHero(true, false)), "a stop for the first stone only");
-        assertEquals(0, goodStarts("forest-scree", l -> screeHero(false, true)), "a stop for the second stone only");
+        assertEquals(0, goodOfSample("forest-scree", l -> screeHero(false, false)), "no stop at all");
+        assertEquals(0, goodOfSample("forest-scree", l -> screeHero(true, false)), "a stop for the first stone only");
+        assertEquals(0, goodOfSample("forest-scree", l -> screeHero(false, true)), "a stop for the second stone only");
     }
 
     @Test void ditchIsPassedFromEveryStart() {
@@ -390,10 +390,10 @@ class Forest2NewRoomsTest {
 
     @Test void theDitchKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
-            () -> assertEquals(0, goodStarts("forest-ditch", l -> ditchHero(l, false, true, true)), "the gob not hopped"),
-            () -> assertEquals(0, goodStarts("forest-ditch", l -> ditchHero(l, true, false, true)), "the jaws not waited for"),
-            () -> { for (int back = 2; back <= 48; back += 2) { float off = TEETH - back; assertEquals(0, goodStarts("forest-ditch", l -> script(hop(DITCH + 204, DITCH + 264), hop(off, DITCH + 760), walkTo(DITCH + 880))), "the jaws jumped from right edge " + off + ": the pit behind them"); } },
-            () -> assertTrue(goodStarts("forest-ditch", l -> ditchHero(l, true, true, false)) < STARTS / 3, "the bat not watched"));
+            () -> assertEquals(0, goodOfSample("forest-ditch", l -> ditchHero(l, false, true, true)), "the gob not hopped"),
+            () -> assertEquals(0, goodOfSample("forest-ditch", l -> ditchHero(l, true, false, true)), "the jaws not waited for"),
+            () -> { for (int back = 2; back <= 48; back += 2) { float off = TEETH - back; assertEquals(0, goodOfSample("forest-ditch", l -> script(hop(DITCH + 204, DITCH + 264), hop(off, DITCH + 760), walkTo(DITCH + 880))), "the jaws jumped from right edge " + off + ": the pit behind them"); } },
+            () -> assertTrue(goodOfSample("forest-ditch", l -> ditchHero(l, true, true, false)) < SAMPLE / 3, "the bat not watched"));
     }
 
     @Test void weirIsPassedFromEveryStart() {
@@ -402,9 +402,9 @@ class Forest2NewRoomsTest {
 
     @Test void theWeirKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
-            () -> assertEquals(0, goodStarts("forest-weir", l -> weirHero(l, true, false)), "no stop for the stone"),
-            () -> assertTrue(goodStarts("forest-weir", l -> weirHero(l, false, true)) < STARTS / 4, "a stop for the stone, with no look at the swarm"),
-            () -> assertEquals(0, goodStarts("forest-weir", l -> script(hop(WEIR + 92, WEIR + 116), walkTo(WEIR + 880, level -> shards(level, WEIR, WEIR + 1000)))), "the stone waited out on foot: the swarm crawls on to the one who stands"));
+            () -> assertEquals(0, goodOfSample("forest-weir", l -> weirHero(l, true, false)), "no stop for the stone"),
+            () -> assertTrue(goodOfSample("forest-weir", l -> weirHero(l, false, true)) < SAMPLE / 4, "a stop for the stone, with no look at the swarm"),
+            () -> assertEquals(0, goodOfSample("forest-weir", l -> script(hop(WEIR + 92, WEIR + 116), walkTo(WEIR + 880, level -> shards(level, WEIR, WEIR + 1000)))), "the stone waited out on foot: the swarm crawls on to the one who stands"));
     }
 
     @Test void sieveIsPassedFromEveryStart() {
@@ -413,8 +413,8 @@ class Forest2NewRoomsTest {
 
     @Test void theSieveKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
-            () -> assertTrue(goodStarts("forest-sieve", l -> sieveHero(l, false, true)) < STARTS / 3, "no look at the swarm"),
-            () -> assertEquals(0, goodStarts("forest-sieve", l -> sieveHero(l, true, false)), "no stop at the root"));
+            () -> assertTrue(goodOfSample("forest-sieve", l -> sieveHero(l, false, true)) < SAMPLE / 3, "no look at the swarm"),
+            () -> assertEquals(0, goodOfSample("forest-sieve", l -> sieveHero(l, true, false)), "no stop at the root"));
     }
 
     /** The entrance of each room is safe: a hero who stands at the start for 25 s is never hurt. */
@@ -432,8 +432,8 @@ class Forest2NewRoomsTest {
 
     @Test void theBurrowKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
-            () -> { for (int before = 4; before <= 36; before += 4) { float off = before; assertEquals(0, goodStarts("forest-burrow", l -> burrowHero(l, off, true)), "the vine jumped from " + off + " px short of it: down on the beetle"); } },
-            () -> assertEquals(0, goodStarts("forest-burrow", l -> burrowHero(l, 0, false)), "the vine tripped and run on"));
+            () -> { for (int before = 4; before <= 36; before += 4) { float off = before; assertEquals(0, goodOfSample("forest-burrow", l -> burrowHero(l, off, true)), "the vine jumped from " + off + " px short of it: down on the beetle"); } },
+            () -> assertEquals(0, goodOfSample("forest-burrow", l -> burrowHero(l, 0, false)), "the vine tripped and run on"));
     }
 
     @Test void swingIsPassedFromEveryStart() {
@@ -442,8 +442,8 @@ class Forest2NewRoomsTest {
 
     @Test void theSwingKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
-            () -> assertEquals(0, goodStarts("forest-swing", l -> swingHero(l, false, true)), "the platform ridden standing"),
-            () -> assertEquals(0, goodStarts("forest-swing", l -> swingHero(l, true, false)), "a jump through the rain"));
+            () -> assertEquals(0, goodOfSample("forest-swing", l -> swingHero(l, false, true)), "the platform ridden standing"),
+            () -> assertEquals(0, goodOfSample("forest-swing", l -> swingHero(l, true, false)), "a jump through the rain"));
     }
 
     @Test void vergeIsPassedFromEveryStart() {
@@ -452,9 +452,9 @@ class Forest2NewRoomsTest {
 
     @Test void theVergeKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
-            () -> assertEquals(0, goodStarts("forest-verge", l -> vergeHero(l, false, true, false, true)), "no stop for the first stone"),
-            () -> assertEquals(0, goodStarts("forest-verge", l -> vergeHero(l, true, false, true, true)), "the swarm not jumped"),
-            () -> assertTrue(goodStarts("forest-verge", l -> vergeHero(l, true, true, false, true)) < STARTS / 3, "no look at the root"),
-            () -> assertEquals(0, goodStarts("forest-verge", l -> vergeHero(l, true, true, true, false)), "no stop for the second stone"));
+            () -> assertEquals(0, goodOfSample("forest-verge", l -> vergeHero(l, false, true, false, true)), "no stop for the first stone"),
+            () -> assertEquals(0, goodOfSample("forest-verge", l -> vergeHero(l, true, false, true, true)), "the swarm not jumped"),
+            () -> assertTrue(goodOfSample("forest-verge", l -> vergeHero(l, true, true, false, true)) < SAMPLE / 3, "no look at the root"),
+            () -> assertEquals(0, goodOfSample("forest-verge", l -> vergeHero(l, true, true, true, false)), "no stop for the second stone"));
     }
 }

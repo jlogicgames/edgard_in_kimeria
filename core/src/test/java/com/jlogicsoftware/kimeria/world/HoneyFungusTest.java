@@ -389,8 +389,14 @@ class HoneyFungusTest {
 
     @Test void forest1ForestEntryAndTheBossRoomAreUntouched() {
         assertEquals(0, count(room("forest-1", 0), FungusTrap.class));
-        for (int i = 0; i < 11; i++) if (i != CANOPY_ROOM) assertEquals(0, count(room("forest-2", i), FungusTrap.class), "forest-2 room " + i);
-        for (int i = 0; i < 5; i++) assertEquals(0, count(room("forest-3", i), FungusTrap.class), "forest-3 room " + i);
+        for (String map : new String[]{"forest-2", "forest-3"}) {
+            Level level = room(map, 0);
+            for (int i = 0; ; i++) {
+                if (!map.equals("forest-2") || i != CANOPY_ROOM) assertEquals(0, count(level, FungusTrap.class), level.currentRoomName());
+                if (!level.hasNextRoom()) break;
+                level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+            }
+        }
         assertEquals(1, count(room("forest-2", CANOPY_ROOM), FungusTrap.class));
     }
 

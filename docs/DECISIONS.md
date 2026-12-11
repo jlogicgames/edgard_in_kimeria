@@ -7742,6 +7742,18 @@ points above are met where the text does not say, and what was added:
   in [#953](https://github.com/jlogicgames/edgard_in_kimeria/issues/953) and [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954).
 - **The foreground of forest-ridge** lost the vine curtain that swept over the Bat's place (rule B of D108).
 
+## D244. Nothing behind a trunk's hollow saves a hero (2026-12-11, details D221, D242)
+
+- **The hole.** In the first rooms with the rolling trunk the hollow was optional: a hero crossed the line, ran back over the hollow and stood on the
+  entrance bank or the previous bump, where the trunk broke on a 16 px step below him.
+- **The rule.** Behind a hollow the floor runs flat to the foot of a **cliff 80 px high** or to the room's wall. The hero's jump lifts his feet 77 px, so he cannot
+  get back up; the trunk kills up to the cliff's foot and breaks there. The entrance bank is such a cliff, and the bump of an earlier trunk becomes a hill:
+  16 px steps on the near side, the cliff on the far side.
+- **The test.** For every trunk of `forest-tumble`, `forest-ruts`, `forest-chimes` and `forest-brow` a hero who runs back past the hollow and stands at each place in reach dies from
+  all 1200 starts (`Forest3NewRoomsTest.theTrunksLeaveNoPlaceBehindTheirHollows`), and nobody jumps back up (`theBanksBehindTheHollowsAreNotClimbedBack`). A new room
+  with a trunk joins that test.
+- **Decor.** The floor decor now begins at y 240 (224 before) and mushrooms at y 272: on the high tops the lit sky and the crowns swallow them.
+
 ## D250. The owl as built (2026-12-11, details D221)
 
 - **Status:** built by [#955](https://github.com/jlogicgames/edgard_in_kimeria/issues/955); the card is the author's (D221). The sounds and the look in the running game wait for the author's eyes and ears (#955).

@@ -160,7 +160,7 @@ class KimeriaGameRoomSaveTest {
 
     /** Through the last rooms of forest-3 to the healer, who stands at the exit of the room before the boss. */
     private void toTheHealer() throws Exception {
-        walkTo("forest-wolfrun");
+        walkTo("forest-brow");
         call("enterNextRoom");
     }
 
@@ -392,7 +392,7 @@ class KimeriaGameRoomSaveTest {
         choose(HealerDialogue.Choice.BREW);
         assertEquals(0, game.coinsCollected());
         quitAndContinue(); // closed between the payment and the fight: the payment has not happened
-        assertEquals("forest-wolfrun", room());
+        assertEquals("forest-brow", room());
         assertEquals(PRICE, game.coinsCollected());
         assertFalse(game.artifacts().bossElixirActive("forest-3"));
         assertTrue(game.artifacts().hasIngredient(ItemType.BAT) && game.artifacts().hasIngredient(ItemType.MUSHROOM));
@@ -436,7 +436,7 @@ class KimeriaGameRoomSaveTest {
         walkTo("forest-fork");
         mushroomTrip();
         assertEquals(PRICE, game.coinsCollected());
-        walkTo("forest-wolfrun");
+        walkTo("forest-brow");
         assertTrue(level().healerAhead());
         call("enterNextRoom");
         assertTrue(level().canBrew());
@@ -447,7 +447,7 @@ class KimeriaGameRoomSaveTest {
         toTheHealer();
         choose(HealerDialogue.Choice.RETURN);
         quitAndContinue();
-        walkTo("forest-wolfrun");
+        walkTo("forest-brow");
         assertTrue(level().beginPreBossHealerMeeting());
     }
 

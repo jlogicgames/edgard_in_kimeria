@@ -35,8 +35,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * mutable world as authored, keeping the loot already secured and the monsters already killed.
  */
 class BossRetryOfferTest {
-    /** The rooms of {@code forest-3} by play order (0-based): {@code forest-fork}, whose den holds coins; {@code forest-wolfrun}, the room before the boss, so the pre-boss healer's stop is its exit; the boss. */
-    private static final int FORK = 11, LAST_ROOM = 13, BOSS_ROOM = 14;
+    /** The rooms of {@code forest-3} by play order (0-based): {@code forest-fork}, whose den holds coins; {@code forest-brow}, the room before the boss, so the pre-boss healer's stop is its exit; the boss. */
+    private static final int FORK = 11, LAST_ROOM = 15, BOSS_ROOM = 16;
 
     private final Assets assets = new Assets() {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }

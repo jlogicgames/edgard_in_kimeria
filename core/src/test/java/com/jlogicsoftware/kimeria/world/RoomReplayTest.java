@@ -226,7 +226,7 @@ class RoomReplayTest {
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
     private static final float GATE_LEGHOLD_ARRIVAL_S = 3.77f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.93f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 6.90f, FISSURE_S = 7.17f, GLADE_S = 8.47f, ROOST_S = 5.45f, HOLLOW_S = 11.38f, RIDGE_S = 8.47f, COPSE_S = 17.25f, GATE_S = 6.95f, CANOPY_S = 8.48f, FORK_S = 16.10f;
+    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.93f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 6.90f, FISSURE_S = 7.17f, GLADE_S = 8.47f, ROOST_S = 5.45f, HOLLOW_S = 11.38f, RIDGE_S = 8.47f, COPSE_S = 17.25f, GATE_S = 6.95f, CANOPY_S = 8.48f, FORK_S = 16.53f;
     private static final float PIN_MARGIN = 0.1f;
     /** #331: the glade on a collection return, the wolf gone with its body (D101). */
     private static final float GLADE_RETURN_S = 6.3f;
@@ -279,7 +279,7 @@ class RoomReplayTest {
             // The Mushroom lies in the side room (D205): the trip is made once, by the den's scripted route (#856); the later trips find it taken.
             if (trip == 0) takeTheMushroomFromTheDen(level);
             takeTheCoinsOfTheSideRoom(level, "forest-fork-den", trip == 0 ? 2 : 0);
-            to(level, "forest-wolfrun"); held.clear(); pressed.clear(); timeScale = 1; // the healer stands at its exit
+            to(level, "forest-brow"); held.clear(); pressed.clear(); timeScale = 1; // the healer stands at its exit
             assertTrue(artifacts.items().stream().anyMatch(p -> p.type() == ItemType.MUSHROOM));
             level.prepareHealer();
             assertEquals(5, coins);

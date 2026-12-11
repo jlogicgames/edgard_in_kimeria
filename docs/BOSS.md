@@ -759,9 +759,9 @@ The lethal axe boxes follow the newly assigned rows.
 **F6** starts the normal fade into the next room, securing pickups just like the room exit.
 It ignores paused gameplay, an active fade, death/arrival, victory and the last room. It
 never completes a level or writes a save. For a fresh run: **F4** reaches `forest-3`, then
-**F6 four times** opens the healer; choose the fight to enter forest-boss. F5 remains blocked on the boss map.
+**F6 sixteen times** (fifteen rooms on, then out of `forest-brow`) opens the healer; choose the fight to enter forest-boss. F5 remains blocked on the boss map.
 
-Regression checks cover actual F6 input dispatch and fade through both rooms, no-op in the
+Regression checks cover actual F6 input dispatch and fade from room to room, no-op in the
 last room/while paused, exact one-based art rows for every attack pose, accelerated durations,
 and removal from the room after death without stopping the exactly-once victory sequence.
 
