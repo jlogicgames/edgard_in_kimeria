@@ -20,9 +20,9 @@ strikes ahead is written *leading stone*.
 | `forest-1` | 12 | 0 | 0 to 1 | about 83 s | order unchanged; four rooms changed against blind running |
 | `forest-2` | 14 | 7 | 1 | about 2 min | leading stone; the first soft cave |
 | `forest-3` | 16 | 12 | 2 | about 3 min 15 s | magpie, hedgehog, trunk, wolf; a soft cave and both hard dens |
-| `forest-4` | 18 and the boss | 18 | 3 | about 5 min | owl, snare, bramble chase; two soft caves; healer and boss |
+| `forest-4` | 18 and the boss | 18 | 3 | about 5 min | owl, snare, bramble chase; two soft caves and two hard dens; healer and boss |
 
-A clean run of all of it is about 12 minutes, three times today's. 37 new rooms and four new caves. The Forest grows from 29 rooms and the boss to 66 and the boss.
+A clean run of all of it is about 12 minutes, three times today's. 37 new rooms; new caves: four soft ones and, in `forest-4`, two hard dens. The Forest grows from 29 rooms and the boss to 66 and the boss.
 It is the shortest stage: the Swamp, the Steppe and the Fortress have five, six and seven levels (D219).
 
 ## forest-1: which rooms changed
@@ -80,23 +80,26 @@ Order and number stay. Four rooms let a blind run through too often (the limit i
 
 ## forest-4: 18 rooms, three knots each, then the healer and the boss
 
+The room drafts and the move of the healer and the boss are in [FOREST4_ROOM_DRAFTS.md](FOREST4_ROOM_DRAFTS.md), approved by the author on 2026-12-11; where they
+differ from this table, the drafts win. The owl, the snare and the bramble chase are built (D250 to D252); the rooms are [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958).
+
 | # | Room | Role | Threats | Knots | Ground | Time | New (D72) | Side room, finds |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `forest-hush` (new) | variation | **owl**, stones, thorn roots | the owl over a pit; over a stake; over a low bank that hides him | pits, a bank | 14 s (17) | **introduces the owl**: pocket out of its sight | |
 | 2 | `forest-eaves` (new) | combination | owl, crumbling logs, Bat | three logs under the owl: each holds half a second, the owl looks for more | logs over a drop | 14 s (18) | combines owl + crumbling support | |
 | 3 | `forest-noose` (new) | variation | **snare**, hive, leg-hold | a snare under a hive; between two leg-holds; under a Bat | steps | 14 s (17) | **introduces the snare**: first on safe floor | |
 | 4 | `forest-pebble` (new) | combination | owl, plain and leading stones | stop for the owl, and the stone falls on the one who stands; then the other way round | bumps | 14 s (17) | combines owl + falling stone | |
-| 5 | `forest-roots` (new) | combination | lance roots, owl, beetle | two roots out of step under the owl; a beetle in the gap | hollows | 15 s (19) | combines owl + lance root | **soft cave**: page 5, a coin, the Mushroom |
+| 5 | `forest-roots` (new) | combination | lance roots, owl, beetle | two roots out of step under the owl; a beetle in the gap | hollows | 15 s (19) | combines owl + lance root | **soft cave**: page 5; the Mushroom on a ledge |
 | 6 | `forest-midges` (new) | combination | snare, swarms, snail | a swarm rising through the place he hangs in; a gob under it | a trench | 15 s (19) | combines snare + swarm | |
-| 7 | `forest-gorge` (new) | challenge | magpie, vine, running platforms | a cone on the platform; a vine at its end; a Bat at the landing | one wide gorge | 15 s (19) | combines magpie + running platform | a coin and the Bat on the way |
-| 8 | `forest-quills` (new) | combination | hedgehog, flying beetle, leg-hold | the tunnel's far mouth under a dive; jaws at its near mouth | tunnels | 15 s (18) | combines hedgehog + flying beetle | |
+| 7 | `forest-gorge` (new) | challenge | magpie, vine, running platforms | a cone on the platform; a vine at its end; a Bat at the landing | one wide gorge | 15 s (19) | combines magpie + running platform | the Bat on a ledge |
+| 8 | `forest-warren` (new) | combination | hedgehog, flying beetle, leg-hold | the tunnel's far mouth under a dive; jaws at its near mouth | tunnels | 15 s (18) | combines hedgehog + flying beetle | |
 | 9 | `forest-pack` (new) | combination | wolf, snare, leading stone | a wolf that sees him hang; a perch under a stone | ledges, a trench | 15 s (18) | combines wolf + snare | |
-| 10 | `forest-logs` (new) | combination | trunks, snare, thorn root | a snare on the hollow's lip; two trunks, one after the other | bumps, hollows | 15 s (17) | combines trunk + snare | |
+| 10 | `forest-logs` (new) | combination | trunks, snare, thorn root | a snare on the hollow's lip; two trunks, one after the other | bumps, hollows | 15 s (17) | combines trunk + snare | **hard den**: a coin |
 | 11 | `forest-hook` (new) | combination | owl, snare, puffball | hang still or cut? the owl decides, the spores do not wait | a bank | 15 s (19) | combines owl + snare | |
 | 12 | `forest-combs` (new) | challenge | hives, lift, spider | a lift through two hives, a spider on the shelf | a shaft, a shelf | 16 s (20) | combines hive + lift | |
-| 13 | `forest-scar` (new) | combination | owl, trunk, magpie | the hollow hides him from the trunk **and** the owl: get in before the eyes open | deep ruts | 15 s (19) | combines owl + trunk | **soft cave**: page 6, a coin |
+| 13 | `forest-scar` (new) | combination | owl, trunk, magpie | the hollow hides him from the trunk **and** the owl: get in before the eyes open | deep ruts | 15 s (19) | combines owl + trunk | **hard den**: a coin |
 | 14 | `forest-spines` (new) | combination | hedgehogs, swarm, magpie | two hedgehogs out of step; a swarm above; a cone on the way out | a tunnel, pits | 16 s (20) | combines hedgehog + magpie | |
-| 15 | `forest-pale` (new) | combination | brambles, lance root, crumbling logs | two arms and a log between them | shelves over a drop | 16 s (20) | combines bramble + crumbling support | |
+| 15 | `forest-pale` (new) | combination | brambles, lance root, crumbling logs | two arms and a log between them | shelves over a drop | 16 s (20) | combines bramble + crumbling support | **soft cave**: page 6 |
 | 16 | `forest-watch` (new) | challenge | two owls, hive, leading stone | their eyes open in turn; a bank hides him from one at a time | banks, pits | 16 s (20) | develops the owl: two of them | |
 | 17 | `forest-wake` (new) | challenge | owl, snare, trunk, hedgehog | the level's threats, one knot each | everything | 16 s (20) | combines owl + snare + trunk | |
 | 18 | `forest-flight` (new) | challenge | **bramble chase**, leading stones, trunk, hedgehog | a leading stone; a hollow and a trunk; a tunnel: all with the thorns coming | bumps, pits, a tunnel | 15 s (15) | **introduces the bramble chase**: pocket before its start line | the healer opens at its exit |
@@ -118,7 +121,8 @@ Rooms 12 and 14 to 17 stand at the ceiling on their slowest start: they are cut,
 
 ## Coins, ingredients and pages
 
-**Amended by [D230](DECISIONS.md#d230-three-forest-coins-in-four-lie-in-the-hell-dens-2026-12-11-amends-d219) (2026-12-11):** the author puts about three coins in four **of the whole Forest** into the hard dens. Today's seven lie so: `forest-1-tree` one, `forest-canopy` one, `forest-copse-den` three, `forest-fork-den` two, price six. The coin row below and the count under it are the older split of ten and no longer hold; the caves ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) set it again.
+**Amended by [D230](DECISIONS.md#d230-three-forest-coins-in-four-lie-in-the-hell-dens-2026-12-11-amends-d219) (2026-12-11):** the author puts about three coins in four **of the whole Forest** into the hard dens. Today's seven lie so: `forest-1-tree` one, `forest-canopy` one, `forest-copse-den` three, `forest-fork-den` two, price six. The coin row below and the count under it are the older split of ten and no longer hold; the caves ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) set it again. Set for `forest-4` (the author, 2026-12-11): one treasure a cave; `forest-scar` and `forest-logs` each have a hard den with one coin; the
+soft caves of `forest-roots` and `forest-pale` hold pages 5 and 6 and no coin; the Mushroom lies on a ledge of `forest-roots`.
 
 | What | On the way | In caves |
 | --- | --- | --- |
@@ -130,14 +134,16 @@ With four coins on the way, no cave means no elixir; two caves are enough; a pla
 The four pages that leave `forest-1-spider`, `forest-1-hive`, `forest-canopy` and `forest-hollow` free their ledges. The pages keep the order of the tale.
 
 **Why both ingredients lie in `forest-4` (the author, 2026-12-11).** In their rooms of today the Bat would end up in `forest-2` and the Mushroom in `forest-3`,
-while the healer, at the end of `forest-4`, sends a player back only within `forest-4`: whoever missed either could never get the elixir in that run.
+while the healer, at the end of `forest-4`, would send a player back only within `forest-4`: whoever missed either could never get the elixir in that run. The way back
+now reaches across levels ([the drafts](FOREST4_ROOM_DRAFTS.md#the-healer-the-ingredients-and-the-boss-959)); both ingredients still lie in `forest-4`.
 
 ## Where the plan meets older rules
 
 Each line: the clash, then what was decided on 2026-12-11, or a recommendation that stays open for the step that builds it.
 
 1. **The way back from the healer (D6).** A collection return goes to the first room of the level: in `forest-4` that is 18 rooms, about 5 minutes, the chase
-   included. **Decided:** the return leads to the room where the nearest missing thing lies.
+   included. **Decided:** the return leads to the room where the nearest missing thing lies. **Refined (the author, 2026-12-11):** it reaches across levels, to the last
+   room before the boss from which the elixir can still be gathered ([the drafts](FOREST4_ROOM_DRAFTS.md#the-healer-the-ingredients-and-the-boss-959), [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)).
 2. **Continue (D6, D8).** Coins and ingredients are forgotten when the game is closed. Over five levels that would cost the elixir to anyone who plays on two
    evenings. **Built:** the game saves on entering each room and keeps them, with the pages ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)).
 3. **Surplus coins (GAME_DESIGN, economy; D18).** "Full collection should not create enough surplus" was the direction. The author's ten for six replaces it
