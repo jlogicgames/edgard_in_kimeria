@@ -91,6 +91,22 @@ ROOMS = {
         'far': (('column', 8, 0), ('drop-long', 13, 3), ('drop-b', 18, 3), ('drop-long', 28, 3), ('drop-a', 35, 3),
                 ('spire-b', 3, 15), ('spire-c', 14, 15), ('spire-a', 24, 13), ('spire-c', 33, 15)),
     },
+    'forest-burrow-cave': {
+        'roof': (3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 2, 3, 3),
+        'horns': ((3, 'horn-m'), (8, 'horn-l'), (14, 'horn-s'), (18, 'horn-l'), (24, 'horn-s'), (29, 'horn-m'), (33, 'horn-l'), (37, 'horn-s'), (43, 'horn-m'), (48, 'horn-l'), (53, 'horn-s'), (57, 'horn-m')),
+        'mounds': (('mound-m', 5), ('mound-s', 8), ('mound-s', 26), ('mound-m', 31), ('mound-l', 35), ('mound-m', 44), ('mound-s', 49), ('mound-l', 53)),
+        'sides': (150, 150),
+        'face': (('rock-l1', 29, 8), ('rock-l2', 29, 13), ('rock-m1', 12, 7), ('rock-m1', 41, 12), ('rock-m2', 7, 8), ('rock-m3', 20, 7), ('rock-m3', 6, 12), ('rock-m4', 54, 11), ('seam-a', 4, 6), ('seam-b', 39, 6), ('seam-c', 21, 13), ('crack-l', 46, 10), ('fissure-a', 2, 8), ('fissure-b', 37, 10), ('rock-l1', 20, 9), ('rock-l2', 9, 13), ('rock-m1', 46, 6), ('rock-m1', 1, 13), ('rock-m2', 55, 7), ('rock-m3', 17, 6), ('rock-m3', 50, 14), ('rock-m4', 16, 12), ('seam-a', 31, 6), ('seam-b', 23, 6), ('seam-c', 35, 14), ('crack-l', 50, 8), ('fissure-a', 26, 9)),
+        'far': (('column', 5, 0), ('drop-long', 41, 3), ('drop-b', 18, 3), ('drop-a', 28, 3), ('drop-long', 24, 3), ('column', 53, 0), ('drop-b', 40, 3), ('spire-b', 27, 15), ('spire-c', 18, 15), ('spire-a', 30, 13), ('spire-c', 9, 15), ('spire-b', 33, 15), ('spire-a', 23, 13)),
+    },
+    'forest-verge-den': {
+        'roof': (3, 3, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3),
+        'horns': ((2, 'horn-m'), (6, 'horn-s'), (10, 'horn-l'), (16, 'horn-m'), (22, 'horn-s'), (25, 'horn-l'), (30, 'horn-m'), (35, 'horn-s'), (40, 'horn-l'), (45, 'horn-s'), (50, 'horn-l'), (56, 'horn-m')),
+        'mounds': (('mound-l', 4), ('mound-s', 10), ('mound-m', 14), ('mound-l', 22), ('mound-m', 27), ('mound-s', 33), ('mound-s', 51), ('mound-m', 53)),
+        'sides': (150, 150),
+        'face': (('rock-l1', 50, 9), ('rock-l2', 2, 14), ('rock-m1', 28, 7), ('rock-m1', 34, 13), ('rock-m2', 9, 8), ('rock-m3', 18, 7), ('rock-m3', 40, 13), ('rock-m4', 2, 11), ('seam-a', 33, 7), ('seam-b', 43, 7), ('seam-c', 48, 14), ('crack-l', 43, 10), ('fissure-a', 6, 8), ('fissure-b', 28, 10), ('rock-l1', 37, 9), ('rock-l2', 53, 14), ('rock-m1', 25, 7), ('rock-m1', 11, 12), ('rock-m2', 1, 8), ('rock-m3', 53, 7), ('rock-m3', 20, 12), ('rock-m4', 16, 12), ('seam-a', 1, 6), ('seam-c', 55, 12), ('crack-l', 24, 10), ('fissure-a', 31, 9)),
+        'far': (('column', 31, 0), ('drop-long', 36, 3), ('drop-b', 10, 3), ('drop-a', 12, 3), ('drop-long', 21, 3), ('column', 50, 0), ('drop-b', 34, 3), ('spire-b', 8, 15), ('spire-c', 55, 15), ('spire-a', 53, 13), ('spire-c', 21, 15), ('spire-b', 18, 15), ('spire-a', 46, 13)),
+    },
 }
 
 

@@ -31,7 +31,7 @@ class CaveSideRoomTest {
     private static final String[] FOREST_LAYERS = {"sky", "stars", "moon", "clouds", "far", "grove", "mid"};
     private static final String[] ROCK_LAYERS = {"cave", "cave-grain", "cave-far", "cave-face", "cave-rock"};
     /** {map, side room} of every cave of the forest. */
-    private static final String[][] CAVES = {{"forest-1", "forest-1-guard-cave"}, {"forest-3", "forest-copse-den"}, {"forest-3", "forest-fork-den"}};
+    private static final String[][] CAVES = {{"forest-1", "forest-1-guard-cave"}, {"forest-3", "forest-copse-den"}, {"forest-3", "forest-fork-den"}, {"forest-2", "forest-burrow-cave"}, {"forest-2", "forest-verge-den"}};
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }
@@ -48,7 +48,7 @@ class CaveSideRoomTest {
                 if (layout.isSide(i)) sides++;
             }
         }
-        assertEquals(3, sides, "the guard cave, the copse den and the fork den");
+        assertEquals(5, sides, "the guard cave, the copse den, the fork den, the burrow cave and the verge den");
     }
 
     @Test void onlyASideRoomMayBeACave() {
@@ -100,7 +100,7 @@ class CaveSideRoomTest {
     }
 
     @Test void aCaveDrawsItsRockAndNoForestLayerAndAForestRoomDrawsNoRock() {
-        for (String name : new String[]{"forest-1", "forest-3"}) drawsItsRockOnly(name);
+        for (String name : new String[]{"forest-1", "forest-2", "forest-3"}) drawsItsRockOnly(name);
     }
 
     private void drawsItsRockOnly(String mapName) {
