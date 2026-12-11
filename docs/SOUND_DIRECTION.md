@@ -305,6 +305,32 @@ and one bite (D93). Climbing is silent, like the skitter.
 - `spider_snap` (0.12 s, RMS -24.0 dBFS): a small pluck, a 2.3 kHz tone dying over 50 ms over a 4 ms noise transient, after 3 ms
   of silence (no click); it plays with the kill sound only when a spider dies on its thread.
 
+### Forest owl (#955, seeds 8501-8507, D250)
+
+Four voice-synth sounds for the owl, generated 2026-12-11: a night bird's soft hoot and the dry creak of lids, never the magpie's rattle or the wolf's bark. Constants: `OWL_*` in `tools/audio/generate_sounds.py`. They have not been heard by the author yet: tracked by [#955](https://github.com/jlogicgames/edgard_in_kimeria/issues/955).
+
+- `owl_notice` (0.50 s, RMS -19.0 dBFS): two soft low /u/ hoots, the second a little lower (330 to 300 Hz, then 300 to 250 Hz); it plays once, at the first sight (D100).
+- `owl_lids` (0.40 s) and `owl_lids_long` (0.80 s, the longer-warnings assist), RMS -19.4 dBFS: a thin dry squeak rising 520 to 900 Hz over a ratchet of clicks speeding from 9 to 22 a second, and a last soft click as the lids come up. A one-shot: it plays to its end. It is heard within 384 px.
+- `owl_dive` (0.40 s, RMS -18.0 dBFS): a fall of air, a band sweeping 3200 to 900 Hz, with a short hard screech over its start.
+
+Its death plays the shared kill sound `bounce`; its body reuses `remains_crumble` and `remains_burn`.
+
+### Snare (#956, seeds 8601-8603, D251)
+
+Three voice-synth sounds for the snare, generated 2026-12-11: rope, bough and air, never the leg-hold's wooden snap or the root's thrust. Constants: `SNARE_*` in `tools/audio/generate_sounds.py`; previews: `art/audio/previews/snare_*.png`. They have not been heard by the author yet: tracked by [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956).
+
+- `snare_whip` (0.30 s, RMS -23.0 dBFS, seed 8601): the bent tree letting go, heard hit or empty (D93): noise through a band-pass swept 700 to 3800 Hz (quicker and thinner than `root_thrust`), a low 150 Hz "tok" under its start and a short thin whistle rising 1.8 to 2.6 kHz as the tip goes over.
+- `snare_cut` (0.30 s, RMS -22.0 dBFS, seed 8602): the cord parting, at the sword's cut and when the fraying cord lets go: a 330 Hz twang with its octave falling 6 % as it dies away, over a 12 ms fibre crack 6 ms in (no click).
+- `snare_fray` (0.50 s, RMS -28.0 dBFS, seed 8603): the warning of the end, a quiet dry creak of rope fibres, a band around 650 sinking to 450 Hz, stuttering at 9 Hz; a background level, so it never masks the room's other threats. It plays once, at 2.5 s of the hang.
+
+### Bramble chase (#957, seeds 8701-8704, D252)
+
+Four voice-synth sounds for the wall of thorns, generated 2026-12-11: the creeping bramble's dry cane snaps grown to a whole thicket over a low groan of wood. Constants: `CHASE_*` in `tools/audio/generate_sounds.py`; previews: `art/audio/previews/chase_*.png`. They have not been heard by the author yet: tracked by [#957](https://github.com/jlogicgames/edgard_in_kimeria/issues/957).
+
+- `chase_rustle` (0.40 s) and `chase_rustle_long` (0.80 s, the longer-warnings assist), RMS -24.0 dBFS, seeds 8701 and 8702: the warning, snaps coming three times as thick at the end as at the start, over a rough groan climbing 70 to 125 Hz.
+- `chase_creep` (0.30 s, RMS -25.0 dBFS, seed 8703): one heave of the coming wall, a drag of earth around 240 Hz under sixteen snaps. The game repeats it by distance: every 0.8, 0.6, 0.45 and 0.35 s at 30, 50, 75 and 100 % volume (beyond 320 px, 200, 100 and nearer).
+- `chase_lash` (0.30 s, RMS -20.5 dBFS, seed 8704): it catches him (D93): a heavy lash swept 600 to 2800 Hz closing on a 105 Hz wooden knock.
+
 ### Forest snail (#329, seeds 7001-7008, [D106](DECISIONS.md#d106-the-forest-snail-it-looks-ahead-holds-a-line-and-spits-a-slow-gob-cross-its-ground-in-the-reload-329-240-398))
 
 Five voice-synth sounds for the snail, generated 2026-11-19 from the names and roles the author approved with the card; the

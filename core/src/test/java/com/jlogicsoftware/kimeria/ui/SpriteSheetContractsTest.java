@@ -21,9 +21,9 @@ class SpriteSheetContractsTest {
         matches(SpriteSheets.FIREBALL, 1, 1);
         matches(SpriteSheets.LEVER, 2, 1);
         matches(SpriteSheets.LADDER, 2, 1);
-        // The hero (#706, D168): 11 columns (the 11-frame idle) by 14 clips (7 core, 7 drawn over them), both facings; the ladder 4 by 3 (tools/sprite_layouts.py HERO_SHEETS).
-        matches(SpriteSheets.HERO_RIGHT, 11, 14);
-        matches(SpriteSheets.HERO_LEFT, 11, 14);
+        // The hero (#706, D168): 11 columns (the 11-frame idle) by 14 clips (7 core, 7 drawn over them), both facings (#956, D251: a 15th row, the hang, 2 frames); the ladder 4 by 3 (tools/sprite_layouts.py HERO_SHEETS).
+        matches(SpriteSheets.HERO_RIGHT, 11, 15);
+        matches(SpriteSheets.HERO_LEFT, 11, 15);
         matches(SpriteSheets.HERO_LADDER, 4, 3);
         // Forest trap sheets (#230): frame counts follow tools/sprite_layouts.py FOREST_TRAP_SHEETS.
         matches(SpriteSheets.TRAP_STUMP, 8, 1);
@@ -44,6 +44,9 @@ class SpriteSheetContractsTest {
         matches(SpriteSheets.TRAP_DEADFALL_ROPE, 1, 1);
         matches(SpriteSheets.TRAP_PUFFBALL, 6, 1);
         matches(SpriteSheets.TRAP_BRAMBLE, 6, 1);
+        matches(SpriteSheets.TRAP_CHASE_CANE, 10, 1); // #957: four canes, the four gone pale, the resting cane and its stem
+        matches(SpriteSheets.TRAP_CHASE_INNER, 5, 1);
+        matches(SpriteSheets.TRAP_CHASE_EARTH, 1, 1);
         matches(SpriteSheets.TRAP_VINE, 3, 1);
         matches(SpriteSheets.TRAP_LOG, 3, 1);
         matches(SpriteSheets.TRAP_PERCH, 2, 1); // #349: perch, perch-left

@@ -31,6 +31,7 @@ different scopes; a design decision is not evidence that a feature is implemente
 | [Trap design system](TRAPS.md) | D71: the visibility rule, the card template, the catalogue the gate reads and every trap's card. |
 | [Room cards](ROOM_CARDS.md) | D72: one card per shipped room in play order, the element registry, the novelty audit. |
 | [Forest plan](FOREST_PLAN.md) | D219: the room-by-room plan of the longer Forest (`forest-2` to `forest-4`), where rooms, coins, ingredients and pages go, and where the plan meets older rules. Approved by the author, 2026-12-11; [room cards](ROOM_CARDS.md) record what is shipped. |
+| [The last Forest level: drafts](FOREST4_ROOM_DRAFTS.md) | Drafts of the rooms of `forest-4` and of the healer's and the boss's move there ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958), [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)), for approval and the build. |
 | [Text style](TEXT_STYLE.md) | D74: voices, limits, glossary and the gate for player-facing strings; the findings behind it are in the [text audit](TEXT_AUDIT.md). |
 | [Sound direction](SOUND_DIRECTION.md) | How the crude voice-synth sound effects are generated, auditioned and wired. |
 | [Art direction](ART_DIRECTION.md) | Accepted remake/remaster direction: preserve the original artist's style while improving color, detail and naturalness; references for future artwork. |
