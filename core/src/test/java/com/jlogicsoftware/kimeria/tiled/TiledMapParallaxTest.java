@@ -36,7 +36,7 @@ class TiledMapParallaxTest {
     @Test void sceneryLayersKeepTheirFileOrderWhichIsTheirDrawOrder() {
         StringBuilder names = new StringBuilder();
         for (SceneryLayer l : map.sceneryLayers) names.append(l.name).append(' ');
-        assertEquals("sky stars moon clouds far grove mid floor-decor play-above play-below ", names.toString());
+        assertEquals("sky stars moon clouds far grove mid cave cave-grain cave-far cave-face cave-rock floor-decor play-above play-below ", names.toString());
     }
 
     @Test void factorsOffsetsAndCloudDriftAreRead() {

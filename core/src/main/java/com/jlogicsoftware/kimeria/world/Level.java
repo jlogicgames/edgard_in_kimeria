@@ -1601,7 +1601,8 @@ public class Level implements WorldObject {
                 }
                 case "Escalator" -> {
                     Escalator escalator = new Escalator(assets, o.x, o.y, o.width, o.height,
-                        o.propBool("isVertical", false), o.propFloat("offNeg", 0), o.propFloat("offPos", 0), mechanismKey(o), o.propBool("running", true));
+                        o.propBool("isVertical", false), o.propFloat("offNeg", 0), o.propFloat("offPos", 0), mechanismKey(o), o.propBool("running", true),
+                        o.propBool("startNeg", false));
                     escalators.add(escalator);
                     registerRoomStateOwner(o.id, escalator);
                 }

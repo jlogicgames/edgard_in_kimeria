@@ -1,6 +1,6 @@
 # Cave drafts and the Forest's treasure table
 
-For the author's approval, then for the build ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). Nothing here is in a map. A cave's draft moves to [ROOM_CARDS.md](ROOM_CARDS.md),
+For the author's approval, then for the build ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). Only the first cave is in a map. A cave's draft moves to [ROOM_CARDS.md](ROOM_CARDS.md),
 measured, when its map is built; the page goes with the last one. Plan: [FOREST_PLAN.md](FOREST_PLAN.md).
 
 **For every cave (the author, 2026-12-11):**
@@ -39,15 +39,8 @@ on one screen.
 
 ## The first cave, in `forest-1`
 
-### `forest-1-guard-cave`: the ride; when do I jump? ![draft](references/soft-caves/draft-guard.png)
-
-**Approved by the author, 2026-12-11.** One screen, known monsters only. It is the first portal of the game, before `forest-burrow`.
-
-- **Holds:** a fireball, over the pit.
-- **Where the portal stands:** on the roof of `forest-1-guard`, in the place of that room's fireball (x 528, y 176), reached by the lever's ladder as today; the fireball goes into the cave. So the roof still pays one charge.
-- **Ground:** floor 0-160 and 480-640 @ 304, a pit between; a running platform across it, its top at y 296.
-- **Objects:** bats 300 and 410 (y 200-290, out of step), plain falling stone 350, fireball 330 at y 206, RedMob 545.
-- **Passed by:** step on, jump at the bats' rise, take the fireball on the way over, land on the platform again; the guard waits beyond.
+**Built, 2026-12-11:** `forest-1-guard-cave`, the ride, one screen. Its card, with the draft's changes and the measured share (77.0 % of imprecise tries get out, the aim
+about 75 %), is in [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-guard-cave); the draft it was built from is [draft-guard.png](references/soft-caves/draft-guard.png).
 
 ## Four caves with a page
 
