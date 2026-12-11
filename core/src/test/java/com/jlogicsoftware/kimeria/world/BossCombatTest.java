@@ -228,7 +228,7 @@ class BossCombatTest {
         gameState(running, "PAUSED"); hotkeys.invoke(running);
         assertFalse(fade.active(), "Pause must ignore the shortcut");
         gameState(running, "PLAYING");
-        for (int room = 1; room <= 11; room++) { // the eleven rooms, then the healer before the boss
+        for (int room = 1; room <= 14; room++) { // the fourteen rooms, then the healer before the boss
             hotkeys.invoke(running); assertTrue(fade.active());
             hotkeys.invoke(running); // The same/held event must not restart an active transition.
             for (int frame = 0; frame < 4; frame++) fade.update(.25f, () -> {
@@ -236,7 +236,7 @@ class BossCombatTest {
             });
             assertFalse(fade.active());
         }
-        assertEquals(10176, level.currentRoomBounds().x, "the healer stands at the exit of forest-fork (#856)");
+        assertEquals("forest-wolfrun", level.currentRoomName(), "the healer stands at the exit of the last room before the boss");
         assertNull(level.boss(), "Healer opens before entering the boss room");
         assertFalse(running.isGameStarted());
         var state = KimeriaGame.class.getDeclaredField("uiState"); state.setAccessible(true);
@@ -462,7 +462,7 @@ class BossCombatTest {
 
     @Test void nextRoomShortcutCanReachTheBossAndCannotAdvancePastTheLastRoom() {
         level = new Level(assets, game, player(), "forest-3", Rectangle::new);
-        for (int room = 1; room <= 11; room++) { // to the boss
+        for (int room = 1; room <= 14; room++) { // to the boss
             assertTrue(level.hasNextRoom());
             level.enterNextRoom(player());
         }
@@ -1305,7 +1305,8 @@ class BossCombatTest {
         leaveTheDen(world, running, "forest-copse-den");
         walkTo(world, running, "forest-fork"); // (#856)
         takeTheMushroomFromTheDen(world, running);
-        enter.invoke(running); // Healer secures forest-fork before opening.
+        walkTo(world, running, "forest-wolfrun");
+        enter.invoke(running); // Healer secures forest-wolfrun before opening.
         var firstMeeting = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_GREETING.t(com.jlogicsoftware.kimeria.localization.Language.ENGLISH),
             firstMeeting.completeText(com.jlogicsoftware.kimeria.localization.Language.ENGLISH));
@@ -1322,7 +1323,7 @@ class BossCombatTest {
         assertTrue(running.artifacts().hasFullSet("forest-3"));
         coinsHere(world).forEach(Collectable::collideWithPlayer);
         leaveTheDen(world, running, "forest-copse-den");
-        for (int i = 0; i < 4; i++) enter.invoke(running); // ruts, cones, fork, the healer
+        for (int i = 0; i < 7; i++) enter.invoke(running); // ruts, cones, teeth, fork, chimes, wolfrun, the healer
         var returningMeeting = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
         var language = com.jlogicsoftware.kimeria.localization.Language.ENGLISH;
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_RETURN_GREETING.t(language), returningMeeting.completeText(language));

@@ -62,7 +62,7 @@ class BlindRunnerTest {
     /** Rooms over their limit today ("map/room" to passes measured, REASON). A ratchet only goes down; slack would hide a later rise. */
     private record Row(int passes, String reason) { }
     private static final Map<String, Row> RATCHET = Map.ofEntries(
-        Map.entry("forest-3/forest-glade", new Row(12, REASON)), Map.entry("forest-3/forest-ridge", new Row(4, REASON)), Map.entry("forest-3/forest-fork", new Row(2, REASON)));
+        Map.entry("forest-3/forest-glade", new Row(12, REASON)), Map.entry("forest-3/forest-ridge", new Row(4, REASON)));
 
     private enum End { PASSED, DEAD, STUCK }
 

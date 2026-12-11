@@ -158,6 +158,12 @@ class KimeriaGameRoomSaveTest {
         }
     }
 
+    /** Through the last rooms of forest-3 to the healer, who stands at the exit of the room before the boss. */
+    private void toTheHealer() throws Exception {
+        walkTo("forest-wolfrun");
+        call("enterNextRoom");
+    }
+
     @Test void everyRoomOfEveryLevelIsWhereAContinueLands() throws Exception {
         for (int index = 0; index < KimeriaGame.levelNames().size(); index++) {
             startAt(index);
@@ -219,7 +225,7 @@ class KimeriaGameRoomSaveTest {
         walkTo("forest-fork");
         assertEquals(COINS_AT_THE_FORK, game.coinsCollected());
         mushroomTrip();
-        call("enterNextRoom"); // the healer
+        toTheHealer();
         choose(HealerDialogue.Choice.RETURN);
         assertEquals("forest-nest", room());
         quitAndContinue();
@@ -277,7 +283,7 @@ class KimeriaGameRoomSaveTest {
         killed.collidedWithActor(true);
         walkTo("forest-fork");
         quitAndContinue();
-        call("enterNextRoom"); // the healer
+        toTheHealer();
         choose(HealerDialogue.Choice.RETURN);
         walkTo("forest-copse");
         assertEquals(before - 1, enemies());
@@ -382,11 +388,11 @@ class KimeriaGameRoomSaveTest {
         startForestThreeWithACoin();
         gatherToTheFork();
         mushroomTrip();
-        call("enterNextRoom");
+        toTheHealer();
         choose(HealerDialogue.Choice.BREW);
         assertEquals(0, game.coinsCollected());
         quitAndContinue(); // closed between the payment and the fight: the payment has not happened
-        assertEquals("forest-fork", room());
+        assertEquals("forest-wolfrun", room());
         assertEquals(PRICE, game.coinsCollected());
         assertFalse(game.artifacts().bossElixirActive("forest-3"));
         assertTrue(game.artifacts().hasIngredient(ItemType.BAT) && game.artifacts().hasIngredient(ItemType.MUSHROOM));
@@ -416,7 +422,7 @@ class KimeriaGameRoomSaveTest {
     @Test void theBossWithoutTheElixirCanStillSendHimBackAfterAContinue() throws Exception {
         startForestThreeWithACoin();
         gatherToTheFork();
-        call("enterNextRoom");
+        toTheHealer();
         choose(HealerDialogue.Choice.FIGHT);
         call("enterNextRoom");
         quitAndContinue();
@@ -430,6 +436,7 @@ class KimeriaGameRoomSaveTest {
         walkTo("forest-fork");
         mushroomTrip();
         assertEquals(PRICE, game.coinsCollected());
+        walkTo("forest-wolfrun");
         assertTrue(level().healerAhead());
         call("enterNextRoom");
         assertTrue(level().canBrew());
@@ -437,11 +444,10 @@ class KimeriaGameRoomSaveTest {
 
     @Test void theHealerRemembersTheFirstMeetingAfterAContinue() throws Exception {
         startAt(FOREST_3);
-        walkTo("forest-fork");
-        call("enterNextRoom");
+        toTheHealer();
         choose(HealerDialogue.Choice.RETURN);
         quitAndContinue();
-        walkTo("forest-fork");
+        walkTo("forest-wolfrun");
         assertTrue(level().beginPreBossHealerMeeting());
     }
 
@@ -461,7 +467,7 @@ class KimeriaGameRoomSaveTest {
         gatherToTheFork();
         mushroomTrip();
         assertEquals(PRICE + 1, game.coinsCollected());
-        call("enterNextRoom");
+        toTheHealer();
         assertTrue(level().canBrew());
         choose(HealerDialogue.Choice.BREW);
         assertEquals(1, game.coinsCollected());
@@ -506,7 +512,7 @@ class KimeriaGameRoomSaveTest {
         call("loadLevel");
         gatherToTheFork();
         mushroomTrip();
-        call("enterNextRoom");
+        toTheHealer();
         choose(HealerDialogue.Choice.BREW);
         assertEquals(List.of(ItemType.MUSHROOM), game.artifacts().items().stream().map(ArtifactInventory.Pickup::type).toList(), "one of each is paid");
         choose(HealerDialogue.Choice.FIGHT);
@@ -591,7 +597,7 @@ class KimeriaGameRoomSaveTest {
         enterDen(FORK_DEN);
         assertTrue(collectables(ItemType.MUSHROOM).isEmpty() && collectables(ItemType.COIN).isEmpty(), "nothing is there twice");
         leaveDen(FORK_DEN);
-        call("enterNextRoom");
+        toTheHealer();
         assertTrue(level().canBrew());
         choose(HealerDialogue.Choice.BREW);
         assertEquals(0, game.coinsCollected());

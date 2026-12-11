@@ -1830,7 +1830,9 @@ class BrambleChaseLinksTest(unittest.TestCase):
 
     def test_a_chase_at_the_rooms_left_end_passes(self):
         self.assertEqual([], self.run_map(self.chase()))
-        self.assertEqual([], self.run_map(self.chase() + '<object id="5" type="RollingTrunk" x="300" y="296" width="24" height="24"/>'))
+        floors = ''.join(f'<object id="{9 + i}" x="{x}" y="{y}" width="{w}" height="48"/>' for i, (x, y, w) in enumerate(((0, 320, 180), (244, 320, 32), (276, 368, 32), (308, 320, 332))))
+        trunk = '<object id="5" type="RollingTrunk" x="540" y="272" width="48" height="48"><properties><property name="trigger" type="float" value="380"/></properties></object>'
+        self.assertEqual([], self.run_map(self.chase() + trunk, collisions=floors))
 
     def test_the_property_is_strict(self):
         self.fails('needs the property start', self.chase(props=''))

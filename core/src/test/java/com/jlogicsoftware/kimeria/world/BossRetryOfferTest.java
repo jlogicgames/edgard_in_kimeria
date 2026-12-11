@@ -35,8 +35,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * mutable world as authored, keeping the loot already secured and the monsters already killed.
  */
 class BossRetryOfferTest {
-    /** The rooms of {@code forest-2} by play order: the canopy, then {@code forest-fork} (#856, the room before the boss, so the pre-boss healer's stop is its exit), then the boss. */
-    private static final int FORK = 10, BOSS_ROOM = 11;
+    /** The rooms of {@code forest-3} by play order (0-based): {@code forest-fork}, whose den holds coins; {@code forest-wolfrun}, the room before the boss, so the pre-boss healer's stop is its exit; the boss. */
+    private static final int FORK = 11, LAST_ROOM = 13, BOSS_ROOM = 14;
 
     private final Assets assets = new Assets() {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
@@ -106,7 +106,7 @@ class BossRetryOfferTest {
 
     /** Walks the rooms to the one before the boss's, securing each, takes the pre-boss healer's stop and commits to the fight. */
     private void commitAndEnterBossRoom(Level level) throws Exception {
-        while (currentRoom(level) < FORK) level.enterNextRoom(player());
+        while (currentRoom(level) < LAST_ROOM) level.enterNextRoom(player());
         level.prepareHealer();
         level.commitBossEncounter();
         level.enterNextRoom(player());
@@ -177,7 +177,7 @@ class BossRetryOfferTest {
         Level level = forest();
         for (int death = 0; death < 30; death++) { level.playerDied(); level.resetCurrentRoom(player()); }
         assertEquals(0, level.bossRetryOffers().deaths(), "deaths on the way to the boss are ordinary retries");
-        while (currentRoom(level) < FORK) level.enterNextRoom(player());
+        while (currentRoom(level) < LAST_ROOM) level.enterNextRoom(player());
         level.prepareHealer();
         artifacts.drinkBossElixir("forest-3");
         level.commitBossEncounter();
@@ -213,7 +213,7 @@ class BossRetryOfferTest {
         assertEquals(new Vector2(8, 256), level.player.position, "the first entrance, like a collection return");
         assertEquals(0, level.bossRetryOffers().deaths());
         assertEquals(0, level.bossRetryOffers().refusals());
-        while (currentRoom(level) < FORK) level.enterNextRoom(player());
+        while (currentRoom(level) < LAST_ROOM) level.enterNextRoom(player());
         assertTrue(level.healerAhead(), "the usual pre-boss healer meeting is ahead again");
         level.prepareHealer();
         level.commitBossEncounter();
@@ -238,7 +238,7 @@ class BossRetryOfferTest {
         var platform = (FallingPlatform) roomOwner(level, 2010);
         platform.collideWithActor(); platform.update(8f); platform.update(2f);
         assertTrue(platform.isRemoved(), "the one-shot platform is spent");
-        while (currentRoom(level) < FORK) level.enterNextRoom(player());
+        while (currentRoom(level) < LAST_ROOM) level.enterNextRoom(player());
         level.prepareHealer();
         level.returnForCollection(player()); toTheGlade(level); // an ordinary return keeps it as played (D26)
         assertTrue(roomOwner(level, 2010).isRemoved(), "a collection return keeps the collapsed platform");

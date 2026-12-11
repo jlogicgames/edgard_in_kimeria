@@ -6,7 +6,7 @@ until the planned gameplay mechanics have been added and are tracked only in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md). Deferral does not mean those checks passed.
 
 The same healer who narrates the opening meets Edgard before `forest-boss`. The meeting
-opens at the black midpoint of the exit fade of the last room before the boss (`forest-fork` since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856); `forest-canopy` before), before entering the boss room.
+opens at the black midpoint of the exit fade of the last room before the boss (`forest-wolfrun` since [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954); `forest-fork` and `forest-canopy` before), before entering the boss room.
 The world, player input and gameplay effects stop. The dialogue screen
 ([D78](DECISIONS.md#d78-the-dialogue-is-a-codec-style-storybook-screen-playtest-f3f10-337-2026-11-16),
 #337, playtest F3/F10; a spread of the book since [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)) shows two portrait windows, Edgard
@@ -195,7 +195,7 @@ tool available in that room after a transition.
 
 The shipped forest has falling platform 115 at x=1568, y=240 and Mushroom 95 at x=1728, y=192 (map values, before the `SpawnPoints` -16 offset).
 The real-input replay collapses 115, returns from the healer, and confirms the mandatory canopy exit remains reachable.
-Since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) Mushroom 95 no longer lies in the canopy (it lies in the side room of `forest-fork`, which is the last room before the boss, so the healer's door is its exit),
+Since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) Mushroom 95 no longer lies in the canopy (it lies in the side room of `forest-fork`; the healer's door is the exit of `forest-wolfrun`, the last room before the boss),
 and the replay asserts that no run of the canopy, spent platform or fresh, holds or collects it. A fresh Level restores the authored platform. Synthetic fixtures separately cover linked walls, escalators, falling
 platform phases and shared target names; the `forest-1` wall trigger remains operable. No
 map geometry or author art is changed for this feature.

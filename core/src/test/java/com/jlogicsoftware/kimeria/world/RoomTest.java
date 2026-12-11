@@ -93,7 +93,7 @@ class RoomTest {
         assertFalse(level.keptPickups().contains(3037));
         refill(level).collideWithPlayer();
         leaveTheDen(level, "forest-copse-den");
-        to(level, "forest-fork"); // the room before the boss, where the healer stands
+        to(level, "forest-wolfrun"); // the room before the boss, where the healer stands
         level.prepareHealer();
         assertTrue(level.keptPickups().contains(3037));
         for (int visit = 0; visit < 3; visit++) {
@@ -103,7 +103,7 @@ class RoomTest {
             assertTrue(level.objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::isInstance));
             assertEquals(2, level.rangedStock.count(), "Secured refill cannot be farmed");
             leaveTheDen(level, "forest-copse-den");
-            to(level, "forest-fork"); // the healer's room, so the next return is open
+            to(level, "forest-wolfrun"); // the healer's room, so the next return is open
         }
         to(level, "forest-boss");
         level.rangedStock.spend();
@@ -178,10 +178,10 @@ class RoomTest {
     }
     /** The wolf rooms and the new rooms of #954, the boss last (D243), and the two side rooms of the decoys (D205), kept out of the linear list. */
     @Test void forestThreeRunsFromTheNestToTheBossWithTwoSideRooms() {
-        RoomLayout layout = layout("forest-3", 12, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-fork", "forest-boss", "forest-copse-den", "forest-fork-den");
+        RoomLayout layout = layout("forest-3", 15, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-boss", "forest-copse-den", "forest-fork-den");
         var spawns = map("forest-3").layer("SpawnPoints");
         assertTrue(spawns.stream().noneMatch(o -> "Checkpoint".equals(o.type)), "the boss ends the level");
-        assertEquals(11, layout.owner(spawns.stream().filter(o -> "Boss".equals(o.type)).findFirst().orElseThrow()));
+        assertEquals(14, layout.owner(spawns.stream().filter(o -> "Boss".equals(o.type)).findFirst().orElseThrow()));
     }
     /** {@code name} holds exactly {@code rooms}, the first {@code linear} of them in play order; all but the last of those lead on, and so does every side room. */
     private RoomLayout layout(String name, int linear, String... rooms) {
@@ -508,7 +508,7 @@ class RoomTest {
         assertEquals(1, switches.get());
     }
     /**
-     * #856 (D205): the Mushroom lies in the side room of {@code forest-fork}, the last room before the boss, through its decoy portal. From the long room: puts the
+     * #856 (D205): the Mushroom lies in the side room of {@code forest-fork}, through its decoy portal. From the long room: puts the
      * hero on the decoy and goes in (the side room is built fresh, the long room waits as it was left).
      */
     private void enterTheDen(Level level) { enterTheDen(level, "forest-fork-den"); }
@@ -729,7 +729,7 @@ class RoomTest {
         Level level = forestThree();
         to(level, "forest-ridge");
         collect(level, ItemType.BAT);
-        to(level, "forest-fork");
+        to(level, "forest-wolfrun");
         level.prepareHealer();
         assertFalse(level.canBrew(), "forest-3 requires Bat and Mushroom");
         artifacts.requireForLevel("forest-3", java.util.Set.of(ItemType.BAT));
@@ -752,6 +752,7 @@ class RoomTest {
         assertEquals(3, level.forestCoinsSecured(), "the two coins of this side room are not carried out yet (#947)");
         assertFalse(level.canBrew(), "Current-room pickups must first be secured: the side room's Mushroom counts only after its portal back (D205)");
         leaveTheDen(level);
+        to(level, "forest-wolfrun");
         level.prepareHealer();
         assertEquals(5, level.forestCoinsSecured());
         assertEquals(25, coins.get());
@@ -795,6 +796,7 @@ class RoomTest {
             enterTheDen(level);
             collect(level, wanted);
             leaveTheDen(level);
+            to(level, "forest-wolfrun");
             level.prepareHealer();
             assertFalse(level.canBrew(), "Missing " + missing);
             assertFalse(level.brewElixir());
@@ -824,6 +826,7 @@ class RoomTest {
         enterTheDen(level);
         collect(level, ItemType.COIN);
         leaveTheDen(level);
+        to(level, "forest-wolfrun");
         level.prepareHealer();
         assertFalse(level.canBrew());
         assertEquals(5, level.forestCoinsSecured());
@@ -848,19 +851,20 @@ class RoomTest {
             enterTheDen(level, "forest-copse-den");
             assertFalse(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN), "the coins carried out are gone for good");
             leaveTheDen(level, "forest-copse-den");
-            to(level, "forest-fork");
+            to(level, "forest-wolfrun");
             level.prepareHealer();
             assertEquals(5, level.forestCoinsSecured());
             var visitsField = Level.class.getDeclaredField("visits");
             visitsField.setAccessible(true);
-            assertEquals(11, ((java.util.Map<?, ?>) visitsField.get(level)).size(),
-                "Secured snapshots remain bounded to the eleven visited rooms (a side room leaves none) across repeated returns");
+            assertEquals(14, ((java.util.Map<?, ?>) visitsField.get(level)).size(),
+                "Secured snapshots remain bounded to the fourteen visited rooms (a side room leaves none) across repeated returns");
         }
         level.returnForCollection(player()); to(level, "forest-glade");
         to(level, "forest-ridge");
         collect(level, ItemType.BAT);
         to(level, "forest-fork");
         takeTheMushroomFromTheDen(level);
+        to(level, "forest-wolfrun");
         level.prepareHealer();
         assertFalse(level.canBrew(), "the sixth coin lies in an earlier level (D230, D243)");
         coins.set(6);
@@ -884,7 +888,7 @@ class RoomTest {
         assertThrows(IllegalStateException.class, level::beginPreBossHealerMeeting);
         to(level, "forest-ridge");
         assertThrows(IllegalStateException.class, level::beginPreBossHealerMeeting, "forest-walls is not before the healer");
-        to(level, "forest-fork");
+        to(level, "forest-wolfrun");
         assertTrue(level.healerAhead());
         level.prepareHealer(); // Preparation alone does not consume the first meeting.
         assertFalse(level.beginPreBossHealerMeeting());
@@ -893,12 +897,12 @@ class RoomTest {
         level.prepareHealer();
         assertTrue(level.beginPreBossHealerMeeting(), "A room death keeps recognition for the live level");
         level.returnForCollection(player()); to(level, "forest-glade");
-        to(level, "forest-fork");
+        to(level, "forest-wolfrun");
         level.prepareHealer();
         assertTrue(level.beginPreBossHealerMeeting(), "Collection return keeps recognition");
 
         Level restarted = forestThree();
-        to(restarted, "forest-fork");
+        to(restarted, "forest-wolfrun");
         restarted.prepareHealer();
         assertFalse(restarted.beginPreBossHealerMeeting(), "A fresh Level starts a new encounter");
     }
@@ -977,6 +981,7 @@ class RoomTest {
         assertTrue(initialFalling.isRemoved());
         to(level, "forest-copse"); takeTheCoinsOfTheCopseDen(level); to(level, "forest-fork");
         enterTheDen(level); collect(level, ItemType.COIN); leaveTheDen(level);
+        to(level, "forest-wolfrun");
         level.prepareHealer(); level.returnForCollection(player()); to(level, "forest-glade");
         assertTrue(roomOwner(level, 2002).isRemoved());
         assertFalse(level.collisionBlocks.contains(roomOwner(level, 2002)), "The removed wall must not block collision");
@@ -998,7 +1003,7 @@ class RoomTest {
             restoredLift.update(.2f);
             savedLiftX = restoredLift.getX();
             expectedLiftSnapshot = restoredLift.snapshot();
-            to(level, "forest-fork");
+            to(level, "forest-wolfrun");
             level.prepareHealer();
             level.returnForCollection(player()); to(level, "forest-glade");
             restoredLift = level.escalators.get(0);
@@ -1025,7 +1030,7 @@ class RoomTest {
         first.collideWithActor(); first.update(8f); first.update(2f);
         assertTrue(first.isRemoved());
 
-        to(level, "forest-fork");
+        to(level, "forest-wolfrun");
         level.prepareHealer();
         level.returnForCollection(player()); to(level, "forest-glade");
         var afterReturn = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2010);
@@ -1053,7 +1058,7 @@ class RoomTest {
         first.collideWithActor();
         first.update(.2f);
         var securedWarning = first.snapshot();
-        to(level, "forest-fork");
+        to(level, "forest-wolfrun");
         for (int frame = 0; frame < 90; frame++) level.update(1f / 60f);
         assertEquals(securedWarning, first.snapshot(), "Inactive room objects do not advance");
 
@@ -1071,7 +1076,7 @@ class RoomTest {
         warningResume.update(.4f);
         var midFall = warningResume.snapshot();
         assertTrue(midFall.fallSeconds() > 0f);
-        to(level, "forest-fork");
+        to(level, "forest-wolfrun");
         level.returnForCollection(player()); to(level, "forest-glade");
         var midFallResume = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
         assertEquals(midFall, midFallResume.snapshot(), "Mid-fall progress resumes without old torch state");
@@ -1084,7 +1089,7 @@ class RoomTest {
 
         for (int frame = 0; frame < 180 && !afterDeath.isRemoved(); frame++) afterDeath.update(1f / 60f);
         assertTrue(afterDeath.isRemoved());
-        to(level, "forest-fork");
+        to(level, "forest-wolfrun");
         level.returnForCollection(player()); to(level, "forest-glade");
         var removedResume = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
         assertTrue(removedResume.isRemoved());

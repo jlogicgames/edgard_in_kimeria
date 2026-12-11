@@ -11,10 +11,13 @@ import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
+import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
+import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
+import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
@@ -159,8 +162,7 @@ class Forest3NewRoomsTest {
         /** Where it is {@code seconds} from now, on its line {@code lo} to {@code hi} at {@code speed}. */
         float in(float seconds, float speed, float lo, float hi) {
             float at = now + way * speed * seconds;
-            if (at > hi) at = 2 * hi - at;
-            if (at < lo) at = 2 * lo - at;
+            while (at > hi || at < lo) at = at > hi ? 2 * hi - at : 2 * lo - at;
             return at;
         }
     }
@@ -445,6 +447,106 @@ class Forest3NewRoomsTest {
         return (l, me) -> { cones.look(); route.act(l, me); };
     }
 
+    // -- forest-teeth --
+
+    private static final float TEETH = 16640, LOW_LEFT = 264, LOW_RIGHT = 304, HIGH_TOP = 196, HIGH_LOW = 256;
+
+    /** Waits where he stands for the bat that comes from the right, and cuts it down. */
+    private Step cutBat(Bat bat) {
+        int[] rest = {0};
+        return (l, me) -> {
+            if (bat.isDefeated()) return true;
+            if (rest[0]-- <= 0 && bat.hitboxBounds().x - right(me) < 30) { h.pressed.add(Input.Keys.K); rest[0] = 36; }
+            return false;
+        };
+    }
+
+    /** The teeth hero: {@code cut} he cuts the low bat, {@code jaws} he waits for the first jaws to shut, {@code early} for the second across the pit, {@code stands} on them until the stone has landed, {@code look} at the second bat. */
+    private Hero teethHero(Level start, boolean cut, boolean jaws, boolean early, boolean stands, boolean look) {
+        Sword sword = new Sword();
+        List<LegHold> teeth = all(start, LegHold.class);
+        List<Bat> bats = all(start, Bat.class);
+        FallingStone stone = find(start, FallingStone.class);
+        Watch low = new Watch(), high = new Watch();
+        Step none = (l, me) -> true;
+        Predicate<Level> far = l -> !cut || low.in(.65f, 50, TEETH + LOW_LEFT, TEETH + LOW_RIGHT) > TEETH + 278 && low.in(.95f, 50, TEETH + LOW_LEFT, TEETH + LOW_RIGHT) > TEETH + 276;
+        Predicate<Level> under = l -> !look || bats.get(1).isDefeated() || high.in(.24f, 50, HIGH_TOP, HIGH_LOW) > 245 && high.in(.43f, 50, HIGH_TOP, HIGH_LOW) > 236;
+        Hero route = script(hop(TEETH + 206, TEETH + 264, far), cut ? cutBat(bats.get(0)) : none, walkTo(TEETH + 286), waitFor(l -> !jaws || teeth.get(0).phase() == LegHold.Phase.SHUT),
+            hop(TEETH + 388, TEETH + 1000), hop(TEETH + 532, early ? TEETH + 592 : TEETH + 1000), waitFor(l -> !early || teeth.get(1).phase() == LegHold.Phase.SHUT), walkTo(TEETH + 752, l -> stands && !stone.isSpent() && right(l.player.hitboxBounds()) > TEETH + 640 ),
+            hop(TEETH + 756, TEETH + 838), hop(TEETH + 852, TEETH + 1000, under), walkTo(TEETH + 1200));
+        return (l, me) -> { low.see(bats.get(0).getX()); high.see(bats.get(1).getY()); route.act(l, me); if (right(me) > TEETH + 918) sword.answer(l, me); };
+    }
+
+    // -- forest-chimes --
+
+    private static final float CHIMES = 17808, SWARM_TOP = 230, SWARM_LOW = 268;
+
+    /** The chimes hero: he sends the first trunk while the hive's clock is between {@code from} and {@code to}, the second as the swarm rises ({@code rises}) or sinks; {@code hide1}, {@code hide2} he hides from each. */
+    private Hero chimesHero(Level start, float from, float to, boolean hide1, boolean rises, boolean hide2) {
+        Sword sword = new Sword();
+        List<RollingTrunk> trunks = all(start, RollingTrunk.class);
+        RollingTrunk a = trunks.get(0), b = trunks.get(1);
+        HangingHive hive = find(start, HangingHive.class);
+        MosquitoSwarm cloud = find(start, MosquitoSwarm.class);
+        Watch watch = new Watch();
+        Step none = (l, me) -> true;
+        Predicate<Level> dry = l -> hive.cycleTime() > .3f && hive.cycleTime() < hive.period() - hive.curtainSeconds() - .2f;
+        float past = h.game().trapWarnings().duration(TrapWarnings.DEFAULT_WARNING_SECONDS) + 1.65f; // from the line to the trunk's passing over the hollow
+        Predicate<Level> low = l -> watch.now > 244 && watch.in(.35f, 25, SWARM_TOP, SWARM_LOW) > 248 && watch.in(past + 1.1f, 25, SWARM_TOP, SWARM_LOW) < 256 && watch.in(past + 1.3f, 25, SWARM_TOP, SWARM_LOW) < 256;
+        Predicate<Level> sends = l -> rises ? watch.in(.6f, 25, SWARM_TOP, SWARM_LOW) < 260 && watch.in(past, 25, SWARM_TOP, SWARM_LOW) < 254 && watch.in(past + .3f, 25, SWARM_TOP, SWARM_LOW) < 256 : watch.way > 0 && watch.now > 254 && watch.now < 266;
+        Predicate<Level> up = l -> !rises || watch.now < 254 && watch.in(.3f, 25, SWARM_TOP, SWARM_LOW) < 258;
+        Hero route = script(hop(CHIMES + 106, CHIMES + 200, dry), walkTo(CHIMES + 200), waitFor(l -> hive.cycleTime() > from && hive.cycleTime() < to), send(a), hide1 ? hide(CHIMES + 128, 0) : none, hide1 ? rolledPast(a, CHIMES + 128) : none, hide1 ? out(CHIMES + 188) : none,
+            hop(CHIMES + 306, CHIMES + 424), hop(CHIMES + 432, CHIMES + 536, low), walkTo(CHIMES + 536), waitFor(sends), send(b), hide2 ? hide(CHIMES + 464, 0) : none,
+            hide2 ? rolledPast(b, CHIMES + 464) : none, hide2 ? out(CHIMES + 532, up) : none, hop(CHIMES + 642, CHIMES + 1000), walkTo(CHIMES + 1200));
+        return (l, me) -> { watch.see(cloud.getY()); route.act(l, me); if (right(me) > CHIMES + 736) sword.answer(l, me); };
+    }
+
+    // -- forest-wolfrun --
+
+    private static final float WOLFRUN = 18672;
+
+    /** The wolf met standing, with the sword (as {@link ForestCopseRoute} does): true while it holds his keys. */
+    private boolean fightsWolf(Wolf wolf, Level l, Rectangle me) {
+        if (wolf.isDefeated()) return false;
+        Rectangle body = wolf.hitboxBounds();
+        float gap = body.x - right(me);
+        Wolf.State s = wolf.state();
+        boolean close = body.x >= me.x && gap < 16;
+        boolean engaged = s == Wolf.State.WINDUP || s == Wolf.State.LUNGE || s == Wolf.State.BITE || s == Wolf.State.FLINCH || s == Wolf.State.HOP || s == Wolf.State.RECOVER || s == Wolf.State.HOLD;
+        if (!engaged) { if (l.player.isOnGround() && close) h.pressed.add(Input.Keys.K); return s != Wolf.State.TROT && s != Wolf.State.SNIFF && s != Wolf.State.BAY; }
+        if (!l.player.isOnGround()) return true;
+        if (l.player.isSwinging()) return true;
+        if (s == Wolf.State.WINDUP && wolf.warningRemaining() <= .35f || s == Wolf.State.RECOVER && gap <= 16) h.pressed.add(Input.Keys.K);
+        else if (s == Wolf.State.RECOVER) walk(true);
+        return true;
+    }
+
+    /** The wolfrun hero: {@code stands} he fights the wolf where he stands, else he runs; {@code shards} he stops short of the stone, {@code lip} for the cone over the pit. */
+    private Hero wolfrunHero(Level start, boolean stands, boolean shards, boolean lip) {
+        Wolf wolf = find(start, Wolf.class);
+        List<Magpie> birds = all(start, Magpie.class);
+        FallingStone stone = find(start, FallingStone.class);
+        Cones cones = new Cones(start);
+        Step none = (l, me) -> true;
+        Predicate<Level> halt = l -> cones.ahead(l);
+        Predicate<Level> lipHalt = l -> lip && cones.ahead(l);
+        Predicate<Level> clear = l -> !lip || birds.get(1).reloadLeft() > .4f && !cones.ahead(l);
+        Step spendLip = (l, me) -> { if (clear.test(l) || birds.get(1).state() == Magpie.State.WINDUP) return true; if (birds.get(1).state() == Magpie.State.AIM) walk(false); return false; };
+        Hero route = script(walkTo(WOLFRUN + 656, l -> stands && halt.test(l) && right(l.player.hitboxBounds()) < WOLFRUN + (shards ? 2000 : 540) || shards && shards(l, WOLFRUN, WOLFRUN + 2000)), waitFor(l -> !shards || stone.isSpent()), walkTo(WOLFRUN + 672, l -> shards && lipHalt.test(l)),
+            spendLip, hop(WOLFRUN + 692, WOLFRUN + 774, l -> !lip || !cones.ahead(l)), walkTo(WOLFRUN + 800, lipHalt), spendLip, hop(WOLFRUN + 822, WOLFRUN + 920, l -> !lip || !cones.ahead(l)), walkTo(WOLFRUN + 1300, lipHalt));
+        return (l, me) -> { cones.look(); if (stands && fightsWolf(wolf, l, me)) return; route.act(l, me); };
+    }
+
+    // -- forest-fork --
+
+    private Hero forkHero(Level start) { return forkHero(start, true, true); }
+
+    private Hero forkHero(Level start, boolean bird, boolean calm) {
+        ForestForkRoute route = new ForestForkRoute(start);
+        route.watchesBird = bird; route.waitsForCalm = calm;
+        return (l, me) -> route.drive(l, h.held, h.pressed); }
+
+
     // -- the assertions --
 
     /** Every start of {@code room} passes in {@code longer}'s setting, the slowest in {@code slowest} s, waits inside the room included; returns the quickest one's seconds. */
@@ -592,9 +694,72 @@ class Forest3NewRoomsTest {
             () -> assertEquals(0, goodStarts("forest-cones", l -> conesHero(l, true, true, false)), "the second cone not spent"));
     }
 
+    // -- forest-teeth --
+
+    @Test void teethIsPassedFromEveryStart() {
+        assertAll(
+            () -> assertEquals(12.32f, everyStart("forest-teeth", l -> teethHero(l, true, true, true, true, true), false, 15.60f), PIN_MARGIN),
+            () -> assertEquals(13.57f, everyStart("forest-teeth", l -> teethHero(l, true, true, true, true, true), true, 16.93f), PIN_MARGIN));
+    }
+
+    @Test void theTeethKillAHeroWhoLeavesOutAnyAnswer() {
+        assertAll(
+            () -> assertEquals(0, goodStarts("forest-teeth", l -> teethHero(l, false, true, true, true, true)), "the bat not cut"),
+            () -> assertEquals(0, goodStarts("forest-teeth", l -> teethHero(l, true, false, true, true, true)), "run on into the first jaws"),
+            () -> assertEquals(0, goodStarts("forest-teeth", l -> teethHero(l, true, true, false, true, true)), "the second jaws jumped onto open"),
+            () -> assertEquals(0, goodStarts("forest-teeth", l -> teethHero(l, true, true, true, false, true)), "no stand on the shut jaws"),
+            () -> assertTrue(goodStarts("forest-teeth", l -> teethHero(l, true, true, true, true, false)) < STARTS / 2, "no look at the second bat"));
+    }
+
+    // -- forest-chimes --
+
+    @Test void chimesIsPassedFromEveryStart() {
+        assertAll(
+            () -> assertEquals(13.10f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), false, 17.73f), PIN_MARGIN),
+            () -> assertEquals(13.75f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), true, 19.03f), PIN_MARGIN));
+    }
+
+    @Test void theChimesKillAHeroWhoLeavesOutAnyAnswer() {
+        assertAll(
+            () -> assertEquals(0, goodStarts("forest-chimes", l -> chimesHero(l, 1.8f, 2.6f, true, true, true)), "the first trunk sent just before the rain"),
+            () -> assertEquals(0, goodStarts("forest-chimes", l -> chimesHero(l, .1f, 1.25f, false, true, true)), "no hiding from the first trunk"),
+            () -> assertEquals(0, goodStarts("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, false, true)), "the second trunk sent as the swarm sinks, no look on the way out"),
+            () -> assertEquals(0, goodStarts("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, false)), "no hiding from the second trunk"));
+    }
+
+    // -- forest-wolfrun --
+
+    @Test void wolfrunIsPassedFromEveryStart() {
+        assertAll(
+            () -> assertEquals(11.62f, everyStart("forest-wolfrun", l -> wolfrunHero(l, true, true, true), false, 16.58f), PIN_MARGIN),
+            () -> assertEquals(13.45f, everyStart("forest-wolfrun", l -> wolfrunHero(l, true, true, true), true, 19.10f), PIN_MARGIN));
+    }
+
+    @Test void theWolfrunKillsAHeroWhoLeavesOutAnyAnswer() {
+        assertAll(
+            () -> assertEquals(0, goodStarts("forest-wolfrun", l -> wolfrunHero(l, false, true, true)), "runs on past the wolf"),
+            () -> assertEquals(0, goodStarts("forest-wolfrun", l -> wolfrunHero(l, true, false, true)), "no stop for the stone"),
+            () -> assertEquals(0, goodStarts("forest-wolfrun", l -> wolfrunHero(l, true, true, false)), "no stop for the cone at the pit"));
+    }
+
+    // -- forest-fork --
+
+    @Test void forkIsPassedFromEveryStart() {
+        assertAll(
+            () -> assertEquals(15.70f, everyStart("forest-fork", this::forkHero, false, 18.92f), PIN_MARGIN),
+            () -> assertEquals(16.78f, everyStart("forest-fork", this::forkHero, true, 19.28f), PIN_MARGIN));
+    }
+
+    @Test void theForkKillsAHeroWhoLeavesOutAnyAnswer() {
+        assertAll(
+            () -> assertEquals(0, goodStarts("forest-fork", l -> forkHero(l, false, false)), "an eye for neither"),
+            () -> assertTrue(goodStarts("forest-fork", l -> forkHero(l, false, true)) < STARTS / 4, "no eye for the magpie"),
+            () -> assertTrue(goodStarts("forest-fork", l -> forkHero(l, true, false)) < STARTS * 3 / 4, "no wait for the lance root: it burns a third of the time"));
+    }
+
     /** The entrance of each room is safe: a hero who stands at the start for 25 s is never hurt. */
     @Test void theEntrancesAreSafe() {
-        for (String room : new String[]{"forest-nest", "forest-perch", "forest-burr", "forest-quill", "forest-tumble", "forest-ruts", "forest-cones"}) {
+        for (String room : new String[]{"forest-nest", "forest-perch", "forest-burr", "forest-quill", "forest-tumble", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun"}) {
             Level level = h.room("forest-3", room);
             level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
             for (int f = 0; f < 60 * 25; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); assertFalse(dead(level), room + ": the hero standing at the entrance is hurt at frame " + f); }

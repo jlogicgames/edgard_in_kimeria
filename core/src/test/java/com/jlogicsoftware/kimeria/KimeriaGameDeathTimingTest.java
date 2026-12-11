@@ -50,7 +50,7 @@ class KimeriaGameDeathTimingTest {
     private static final int LEVEL = 1;
     /** forest-2: its pre-boss healer offers the collection return. */
     private static final int BOSS_LEVEL = KimeriaGame.levelNames().indexOf("forest-3");
-    private static final int MAX_ROOMS = 12;
+    private static final int MAX_ROOMS = 15;
     private static final int SETTLE_SECONDS = 1, MAX_SECONDS = 4;
 
     @TempDir Path directory;
