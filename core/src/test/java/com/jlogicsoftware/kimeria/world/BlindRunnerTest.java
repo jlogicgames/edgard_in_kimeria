@@ -57,7 +57,7 @@ class BlindRunnerTest {
         "FallingPlatform", "Trigger", "Torch", "Stone", "Escalator", "Ladder", "FireballRefill", "Player", "Deadline", "Checkpoint",
         "Actionable", "SideRoom", "ReturnPortal", "DecoyStart", "DecoyPortal", "BossLift", "HoneyFungus", "HangingVine");
 
-    /** Passes of {@value #RUNS} allowed per level (proposed, not confirmed); a level absent here fails the test. */
+    /** Passes of {@value #RUNS} allowed per level (D219, D228); a level absent here fails the test. */
     private static final Map<String, Integer> LIMITS = Map.of("forest-1", 20, "forest-2", 5, "forest-3", 1, "forest-4", 0);
     /** Rooms over their limit today ("map/room" to passes measured, REASON). A ratchet only goes down; slack would hide a later rise. */
     private record Row(int passes, String reason) { }

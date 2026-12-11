@@ -84,7 +84,7 @@ future implementation is tracked separately from this narrative decision.
    departure. Collection and elixir instructions belong to the healer's later encounter.
 2. **Before the forest boss — [#84](https://github.com/jlogicgames/edgard_in_kimeria/issues/84).**
    The healer meets Edgard in a dedicated NES-style dialogue scene and offers the optional
-   elixir bargain. Bat, Mushroom and all coins authored in the current forest level are
+   elixir bargain. Bat, Mushroom and six coins of the whole Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)) are
     ingredients/payment; the elixir is immediately drunk and gives 5x physical sword damage
     against this boss. Magical fireballs always remove two energy; the elixir does not
     strengthen them. Edgard may proceed without it. Collection-return and payment details remain
@@ -104,7 +104,7 @@ future implementation is tracked separately from this narrative decision.
   and payment are not prerequisites for continuing the story or defeating the boss.
 - Place the agreed post-boss scene at a successful progression boundary. Do not repeat it
   on boss-room death/retry or add dialogue delays to the existing fast retry loop.
-- New scenes must respect the existing level-only save contract. Being a guide does not
+- New scenes must respect the existing save contract ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). Being a guide does not
   imply a new checkpoint, resurrection, healing or persistence mechanic. The silver-thread
   explanation of Edgard's returns (below) is narrative only and does not change this.
 

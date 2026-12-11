@@ -626,7 +626,7 @@ amber portal from either side. Terrain, traps, input, contact and falling cannot
 scripted walk. On reaching the portal floor and centre, the hero stops and the standard leave ripple
 and level-exit sound play. The hero vanishes halfway through the 0.20 s ripple hold. After the hold,
 completion is latched before calling the existing `loadNextLevel`, which opens the post-boss healer
-dialogue and retains the level-only save format. Checkpoint contact and F5 are blocked throughout
+dialogue and saves the next level as every completion does ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). Checkpoint contact and F5 are blocked throughout
 a map containing a boss,
 including before entering its chamber. The separate F4 developer level-skip remains a
 deliberate debug tool.

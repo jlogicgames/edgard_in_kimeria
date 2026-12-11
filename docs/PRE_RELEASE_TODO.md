@@ -206,7 +206,7 @@ Sources: [healer](HEALER.md), [post-boss guide](POST_BOSS_VALIDATION.md), [story
   the checklist, HUD, enemies and traps. Include burned-platform approaches when authored.
 - [ ] Fight normally and with the elixir; die repeatedly, then win. Check the impact shake,
   thicker, longer-trailed blood, effect expiry, automatic exit and absence of another healer return.
-- [ ] Verify Restart Level/New Game/Continue and a clean subsequent run. Save remains level-only.
+- [ ] Verify Restart Level/New Game/Continue and a clean subsequent run. Continue opens the room last entered (D226).
 - [ ] Recheck every opening, pre-boss, post-boss, ending and About line in EN/UK/PL/DE/BE with
   the actual baked fonts and final assets: glyphs, clipping, wrapping, speaker colors,
   stable alignment during reveal and Next prompt visibility. Include all five languages in
@@ -255,9 +255,9 @@ Sources: [MVP](MVP.md), [post-boss validation](POST_BOSS_VALIDATION.md).
   picture and music fades and the menu return.
 - [ ] Finish/skip the ending, reload/relaunch, and confirm Continue is absent. Preserve
   language, handedness, display and assist settings. New Game starts the opening/forest.
-- [ ] Close during the ending: Continue restarts the second level from its beginning.
+- [ ] Close during the ending: Continue opens the boss's room (D226).
   Recheck Restart Level, Exit, New Game cancel/confirm and clean subsequent runs on desktop
-  and browser; the save stays level-only, without persisted coins/artifacts/elixir.
+  and browser; coins, artifacts and the elixir come back as the room was entered with them (D226).
 
 ## Recording completion
 
