@@ -26,7 +26,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The forest-1 guard room (#104, D68): a RedMob stands in a low tunnel on the floor and a spore puffball's cloud covers exactly the places from which the
- * sword reaches it, so melee is a timed risk. The tunnel's roof is the optional route: a lever lowers a ladder to it, a fireball refill lies on it. The
+ * sword reaches it, so melee is a timed risk. The tunnel's roof is the optional route: a lever lowers a ladder to it, and over its far end a one-way ledge
+ * holds the portal of the side room {@code forest-1-guard-cave} (#960, D260): a walker passes under it, a jump takes him in. The
  * floor (timed melee) is the required route and needs no charge. Ordinary keyboard input drives a scripted hero through the real shipped map; the times
  * are author (mastered) measurements, not novice playtests. Recipe and finding: docs/ROOMS.md and D68.
  *
@@ -36,7 +37,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1CombatTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float ROOM_X = 2112, ROOM_END = 2880, START_X = 2208, FLOOR = 304, DECK = 192, TUNNEL_CEILING = 256;
-    private static final float LEVER_X = 2240, LADDER_X = 2288, LADDER_CENTRE = 2296, CHECKPOINT_X = 2800, REFILL_X = 2640, SLAB_END = 2704;
+    private static final float LEVER_X = 2240, LADDER_X = 2288, LADDER_CENTRE = 2296, CHECKPOINT_X = 2800, SLAB_END = 2704;
+    /** The one-way ledge 64 px over the roof and the portal standing on it (32 x 48). */
+    private static final float LEDGE_X = 2596, LEDGE_Y = 128, LEDGE_WIDTH = 64, PORTAL_X = 2612, PORTAL_Y = 80;
     private static final float ROOF_LEFT = 2304, ROOF_RIGHT = 2560;
     /** The guard's art x (its body is x + 6 .. x + 26); it never moves (range 0). The puffball (16 x 16 at x 2375) casts a cloud x 2373-2393. */
     private static final float GUARD_X = 2394, PUFF_X = 2375, CLOUD_LEFT = 2373, CLOUD_RIGHT = 2393;
@@ -51,7 +54,7 @@ class Forest1CombatTest {
     private static final float PIN_MARGIN = 0.1f;
     private static final float MELEE_S = 5.03f, SHOT_S = 4.53f, ROOF_S = 6.05f;
     private static final int IMPATIENT_OK = 33;
-    private static final int RUNS = 216;
+    private static final int RUNS = 108;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
     private final Set<Integer> held = h.held, pressed = h.pressed;
@@ -95,8 +98,6 @@ class Forest1CombatTest {
     private Puffball puff(Level level) { return level.objects.stream().filter(Puffball.class::isInstance).map(Puffball.class::cast).findFirst().orElseThrow(); }
     /** The room's guard; after a retry the level builds a new one, so this looks it up (a slain guard leaves the list, then the old one is returned). */
     private RedMob mob(Level level) { return level.objects.stream().filter(RedMob.class::isInstance).map(RedMob.class::cast).findFirst().orElse(theMob); }
-    private FireballRefill refill(Level level) { return level.objects.stream().filter(FireballRefill.class::isInstance).map(FireballRefill.class::cast).findFirst().orElse(null); }
-    private boolean refillGone(Level level) { return level.objects.stream().noneMatch(o -> o instanceof FireballRefill && !o.isRemoved()); }
     private float feet(Level level) { Rectangle b = level.player.hitboxBounds(); return b.y + b.height; }
     private float centerX(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width / 2; }
     /** Since #349 the guard room ends at a RoomExit (the checkpoint moved to the tree room's top), at the x the checkpoint stood at. */
@@ -221,7 +222,7 @@ class Forest1CombatTest {
         return frames;
     }
 
-    /** The roof route: lever, ladder, roof, refill, drop, room exit; never touches the floor under the roof. */
+    /** The roof route: lever, ladder, roof, under the portal's ledge, drop, room exit; never touches the floor under the roof or the portal. */
     private int roofRoute(Level level) {
         int frames = walkToLever(level);
         frames += operate(level);
@@ -232,6 +233,7 @@ class Forest1CombatTest {
         while (!won(level)) {
             held.clear(); held.add(Input.Keys.D);
             frame(level); alive(level);
+            assertFalse(level.atDecoy(), "walking the roof never takes him in: " + level.player.position);
             assertTrue(++frames < 60 * 40, "roof walk stuck at " + level.player.position);
         }
         held.clear();
@@ -240,7 +242,7 @@ class Forest1CombatTest {
 
     // ---- census and geometry ----
 
-    @Test void theRoomHoldsOneLeverOneRaisedLadderOneTunnelWithAGuardAndAPuffballOneRefillAndTheRoomExitAndNothingElse() {
+    @Test void theRoomHoldsOneLeverOneRaisedLadderOneTunnelWithAGuardAndAPuffballTheDecoyPortalAndTheRoomExitAndNothingElse() {
         Level level = room(0);
         assertEquals("forest-1-guard", level.currentRoomName());
         assertEquals(new Rectangle(ROOM_X, 0, 768, 368), level.currentRoomBounds());
@@ -256,7 +258,7 @@ class Forest1CombatTest {
         assertEquals(1, level.objects.stream().filter(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.LethalHazard).count());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.items.Wall));
         assertEquals(0, level.objects.stream().filter(Checkpoint.class::isInstance).count(), "the checkpoint is at the tree room's top (#349)");
-        assertEquals(1, level.objects.stream().filter(FireballRefill.class::isInstance).count(), "one refill, and no coin (coins feed the healer recipe)");
+        assertEquals(0, level.objects.stream().filter(FireballRefill.class::isInstance).count(), "the refill moved into the cave (#960), and there is no coin (coins feed the healer recipe)");
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.items.Collectable));
         assertFalse(ladder(level).isLowered());
         assertFalse(lever(level).isUp());
@@ -276,9 +278,10 @@ class Forest1CombatTest {
         var roof = level.collisionBlocks.stream().filter(b -> b.getX() == ROOF_LEFT && b.getY() == 208).findFirst().orElseThrow();
         assertEquals(TUNNEL_CEILING, roof.getY() + roof.getHeight(), 0.01f);
         assertEquals(ROOF_RIGHT, roof.getX() + roof.getWidth(), 0.01f);
-        FireballRefill refill = refill(level);
-        assertEquals(REFILL_X, refill.getX(), 0.01f);
-        assertEquals(DECK, refill.getY() + refill.getHeight(), 0.01f, "the refill sits on the slab beyond the tunnel's roof");
+        assertEquals(new Rectangle(PORTAL_X, PORTAL_Y, 32, 48), level.roomLayout.decoyNamed("forest-1-guard-cave").rect(), "the portal over the far end of the roof (#960)");
+        assertEquals(LEDGE_Y, PORTAL_Y + 48, 0f, "standing on its ledge");
+        assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.isPlatform() && b.getX() == LEDGE_X && b.getY() == LEDGE_Y && b.getWidth() == LEDGE_WIDTH), "a one-way ledge");
+        assertEquals(48, DECK - (LEDGE_Y + 16), 0f, "the roof walker's passage under it (D167)");
         Rectangle exit = new RoomLayout(com.jlogicsoftware.kimeria.tiled.TiledMapData.load("tiles/forest-1.tmx", h.assets())).rooms.get(9).exit(); // room 10 since #500 (D110), #375, #418, #363, #364 and #484
         assertEquals(CHECKPOINT_X, exit.x, 0.01f, "the exit stands where the checkpoint stood, so the route times keep their meaning");
         assertEquals(FLOOR, exit.y + exit.height, 0.01f, "it stands on the floor");
@@ -477,7 +480,6 @@ class Forest1CombatTest {
         assertEquals(0, stock.count());
         assertTrue(level.objects.stream().noneMatch(Fireball.class::isInstance));
         assertFalse(ladder(level).isLowered());
-        assertFalse(refillGone(level), "the refill is optional: the floor leaves it where it is");
         assertEquals(MELEE_S, seconds, PIN_MARGIN);
     }
 
@@ -493,7 +495,6 @@ class Forest1CombatTest {
         assertFalse(theMob.isDefeated());
         assertEquals(GUARD_X, theMob.getX(), 0.01f);
         assertFalse(ladder(level).isLowered());
-        assertFalse(refillGone(level));
         assertEquals(START_X, level.player.position.x, 0.01f);
         settle(level, 90);
         float first = meleeRoute(level) * STEP;
@@ -532,8 +533,7 @@ class Forest1CombatTest {
         float seconds = frames * STEP;
         System.out.printf(Locale.ROOT, "forest-1 guard room, roof route: %.2f s%n", seconds);
         assertTrue(won(level));
-        assertEquals(1, stock.count(), "the refill paid one charge");
-        assertTrue(refillGone(level));
+        assertEquals(0, stock.count());
         assertTrue(guardUntouched());
         assertFalse(theMob.isDefeated());
         assertEquals(ROOF_S, seconds, PIN_MARGIN);
@@ -546,33 +546,57 @@ class Forest1CombatTest {
         }
     }
 
-    @Test void aFullStockMakesTheRefillWorthlessAndTheRoofIsThenOnlyTheSafeSlowRoute() {
-        Level full = room(3);
-        roofRoute(full);
-        assertTrue(won(full));
-        assertEquals(3, stock.count(), "a full stock gains nothing");
-        assertFalse(refillGone(full), "and the pickup stays where it is (D27)");
-        Level low = room(2);
-        roofRoute(low);
-        assertEquals(3, stock.count(), "below a full stock the refill is a charge won");
+    /** #960 (the author): the portal must not block the roof. A walker passes under its ledge both ways; a jump there lands in it. */
+    @Test void theRoofWalkerPassesUnderThePortalBothWaysAndAJumpOnToTheLedgeTakesHimIn() {
+        Level level = room(0);
+        walkToLever(level); operate(level); walkToLadder(level); climbTo(level, DECK);
+        for (int i = 0; i < 60 * 8 && centerX(level) < SLAB_END - 12; i++) {
+            held.clear(); held.add(Input.Keys.D); frame(level); alive(level);
+            assertFalse(level.atDecoy(), "walking under the ledge: " + level.player.position);
+        }
+        assertTrue(onSlab(level), "still on the roof, " + level.player.position);
+        for (int i = 0; i < 60 * 8 && centerX(level) > ROOF_RIGHT - 40; i++) {
+            held.clear(); held.add(Input.Keys.A); frame(level); alive(level);
+            assertFalse(level.atDecoy(), "and walking back under it: " + level.player.position);
+        }
+        assertTrue(onSlab(level), "still on the roof, " + level.player.position);
+        float first = -1, last = -1;
+        int taken = 0;
+        for (float at = 2480; at <= 2668; at += 4) {
+            Level l = room(0);
+            walkToLever(l); operate(l); walkToLadder(l); climbTo(l, DECK);
+            boolean jumped = false, in = false;
+            for (int i = 0; i < 60 * 8 && !in && centerX(l) < SLAB_END - 8; i++) {
+                held.clear(); held.add(Input.Keys.D);
+                Rectangle body = l.player.hitboxBounds();
+                if (!jumped && l.player.isOnGround() && body.x + body.width >= at) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; }
+                frame(l);
+                in = l.atDecoy();
+            }
+            if (in) { if (first < 0) first = at; last = at; taken++; }
+        }
+        held.clear();
+        System.out.printf(Locale.ROOT, "forest-1 guard room: a jump pressed with the body's front at x %.0f to %.0f lands in the portal (%d of the 4 px steps)%n", first, last, taken);
+        assertTrue(first >= 0 && last - first >= 64, "an easy jump: " + first + " to " + last);
     }
+
+    private boolean onSlab(Level level) { return level.player.isOnGround() && Math.abs(feet(level) - DECK) < 1; }
 
     @Test void eachChoiceLeavesADifferentWorldAndEveryMasteredRouteFitsTheBudget() {
         Level melee = room(1);
         float meleeS = meleeRoute(melee) * STEP;
-        int meleeCharges = stock.count(); boolean meleeDead = theMob.isDefeated(), meleeRefill = refillGone(melee), meleeLadder = ladder(melee).isLowered();
+        int meleeCharges = stock.count(); boolean meleeDead = theMob.isDefeated(), meleeLadder = ladder(melee).isLowered();
         Level shot = room(1);
         float shotS = shotRoute(shot, 2290) * STEP;
-        int shotCharges = stock.count(); boolean shotDead = theMob.isDefeated(), shotRefill = refillGone(shot);
+        int shotCharges = stock.count(); boolean shotDead = theMob.isDefeated();
         Level roof = room(1);
         float roofS = roofRoute(roof) * STEP;
-        int roofCharges = stock.count(); boolean roofDead = theMob.isDefeated(), roofRefill = refillGone(roof), roofLadder = ladder(roof).isLowered();
-        System.out.printf(Locale.ROOT, "forest-1 guard room outcome (stock 1): melee %.2f s charges %d guard dead %s; shot %.2f s charges %d guard dead %s; roof %.2f s charges %d guard dead %s refill taken %s%n",
-            meleeS, meleeCharges, meleeDead, shotS, shotCharges, shotDead, roofS, roofCharges, roofDead, roofRefill);
+        int roofCharges = stock.count(); boolean roofDead = theMob.isDefeated(), roofLadder = ladder(roof).isLowered();
+        System.out.printf(Locale.ROOT, "forest-1 guard room outcome (stock 1): melee %.2f s charges %d guard dead %s; shot %.2f s charges %d guard dead %s; roof %.2f s charges %d guard dead %s%n",
+            meleeS, meleeCharges, meleeDead, shotS, shotCharges, shotDead, roofS, roofCharges, roofDead);
         for (float s : new float[]{meleeS, shotS, roofS}) assertTrue(s <= 12f && s <= BUDGET, "well inside the 20 s budget: " + s);
-        assertEquals(1, meleeCharges); assertEquals(0, shotCharges); assertEquals(2, roofCharges);
+        assertEquals(1, meleeCharges); assertEquals(0, shotCharges); assertEquals(1, roofCharges);
         assertTrue(meleeDead && shotDead && !roofDead);
-        assertTrue(!meleeRefill && !shotRefill && roofRefill);
         assertTrue(!meleeLadder && roofLadder);
     }
 
@@ -660,7 +684,7 @@ class Forest1CombatTest {
     @Test void everyRouteThatNeedsNoChargeWorksWithAnEmptyStock() {
         Level a = room(0); meleeRoute(a); assertTrue(won(a));
         Level b = room(0); roofRoute(b); assertTrue(won(b));
-        assertEquals(1, stock.count(), "only the refill changed the stock");
+        assertEquals(0, stock.count(), "nothing changed the stock");
     }
 
     /** From wherever the hero stands (the ladder, the roof, the floor) to the room exit, patient, no lever, no charge. */
@@ -673,6 +697,7 @@ class Forest1CombatTest {
                 held.add(level.player.onLadder() ? Input.Keys.S : right ? Input.Keys.D : Input.Keys.A);
                 frame(level);
                 if (dead(level)) fail("died leaving the roof at " + level.player.position);
+                assertFalse(level.atDecoy(), "taken into the portal at " + level.player.position);
                 assertTrue(++frames < 60 * 20, "cannot leave the roof from " + level.player.position);
             }
             held.clear();
@@ -682,32 +707,30 @@ class Forest1CombatTest {
         return frames;
     }
 
-    @Test void everyLeverGuardRefillCloudPhaseAndHeroStateStillReachesTheCheckpointWithZeroChargesAndWithoutRestartLevel() {
-        String[] places = {"entrance", "ladder foot", "mouth of the tunnel", "ladder top", "roof above the tunnel", "slab by the refill", "right of the guard"};
+    @Test void everyLeverGuardCloudPhaseAndHeroStateStillReachesTheCheckpointWithZeroChargesAndWithoutRestartLevel() {
+        String[] places = {"entrance", "ladder foot", "mouth of the tunnel", "ladder top", "roof above the tunnel", "slab under the portal's ledge", "right of the guard"};
         int runs = 0;
         for (int lever = 0; lever <= 2; lever++) {                    // pulls: 0 = raised, 1 = lowered, 2 = raised again
             for (boolean guardDead : new boolean[]{false, true}) {
-                for (boolean taken : new boolean[]{false, true}) {
-                    for (int where = 0; where < places.length; where++) {
-                        if (where >= 3 && where <= 5 && lever != 1) continue;   // the roof is reached, so stood on, only with the ladder down
-                        if (where == 6 && !guardDead) continue;                 // right of the guard needs the guard dead
-                        for (int phase : new int[]{0, 70, 140, 210}) {          // where the cloud is in its cycle when the hero starts (0, 1.2, 2.3, 3.5 s)
-                            String ctx = "lever pulls " + lever + ", guard " + (guardDead ? "dead" : "alive") + ", refill taken " + taken + ", hero at the " + places[where] + ", cloud " + phase / 60f + " s on";
-                            Level level = room(0);
-                            if (lever > 0) { walkToLever(level); for (int p = 0; p < lever; p++) { operate(level); settle(level, 60); } }
-                            if (guardDead) theMob.collidedWithActor(true);     // any kill goes through here: sword, fireball or stone
-                            int initial = stock.count();
-                            if (taken) refill(level).collideWithPlayer();
-                            settle(level, phase);
-                            float[][] at = {{START_X + HeroBody.CENTRE, 256}, {LADDER_CENTRE, 256}, {2330, 256}, {LADDER_CENTRE, DECK - 48 - 1}, {2450, DECK - 48 - 1}, {2600, DECK - 48 - 1}, {2480, 256}};
-                            putHero(level, at[where][0], at[where][1]);
-                            settle(level, 2);
-                            try { recover(level); } catch (AssertionError e) { throw new AssertionError(ctx + ": " + e.getMessage(), e); }
-                            assertTrue(won(level), ctx);
-                            assertTrue(stock.count() >= initial, ctx);
-                            assertTrue(level.objects.stream().noneMatch(Fireball.class::isInstance), ctx + ": no charge needed");
-                            runs++;
-                        }
+                for (int where = 0; where < places.length; where++) {
+                    if (where >= 3 && where <= 5 && lever != 1) continue;   // the roof is reached, so stood on, only with the ladder down
+                    if (where == 6 && !guardDead) continue;                 // right of the guard needs the guard dead
+                    for (int phase : new int[]{0, 70, 140, 210}) {          // where the cloud is in its cycle when the hero starts (0, 1.2, 2.3, 3.5 s)
+                        String ctx = "lever pulls " + lever + ", guard " + (guardDead ? "dead" : "alive") + ", hero at the " + places[where] + ", cloud " + phase / 60f + " s on";
+                        Level level = room(0);
+                        if (lever > 0) { walkToLever(level); for (int p = 0; p < lever; p++) { operate(level); settle(level, 60); } }
+                        if (guardDead) theMob.collidedWithActor(true);     // any kill goes through here: sword, fireball or stone
+                        int initial = stock.count();
+                        settle(level, phase);
+                        float[][] at = {{START_X + HeroBody.CENTRE, 256}, {LADDER_CENTRE, 256}, {2330, 256}, {LADDER_CENTRE, DECK - 48 - 1}, {2450, DECK - 48 - 1}, {2600, DECK - 48 - 1}, {2480, 256}};
+                        putHero(level, at[where][0], at[where][1]);
+                        settle(level, 2);
+                        assertFalse(level.atDecoy(), ctx + ": the place itself is not in the portal");
+                        try { recover(level); } catch (AssertionError e) { throw new AssertionError(ctx + ": " + e.getMessage(), e); }
+                        assertTrue(won(level), ctx);
+                        assertTrue(stock.count() >= initial, ctx);
+                        assertTrue(level.objects.stream().noneMatch(Fireball.class::isInstance), ctx + ": no charge needed");
+                        runs++;
                     }
                 }
             }
@@ -716,7 +739,7 @@ class Forest1CombatTest {
         assertEquals(RUNS, runs);
     }
 
-    @Test void aSecuredKillASecuredRefillAndASecuredLoweredLadderStayAsTheyWereAndTheExitStillWorks() {
+    @Test void aSecuredKillAndASecuredLoweredLadderStayAsTheyWereAndTheExitStillWorks() {
         // Securing is the game's job, not the room's: a forward exit or a healer return calls keepPickups() and secureVisit(); then resetCurrentRoom
         // applies the snapshot as a revisit does.
         Level level = room(0);
@@ -736,40 +759,35 @@ class Forest1CombatTest {
         killed.secureVisit();
         killed.resetCurrentRoom(player());
         assertTrue(killed.objects.stream().noneMatch(o -> o instanceof RedMob m && !m.isDefeated()), "a secured kill stays a kill");
-        assertFalse(refillGone(killed), "an untouched refill is still there");
         Level taken = room(0);
         roofRoute(taken);
         taken.keepPickups();
         taken.secureVisit();
         taken.resetCurrentRoom(player());
-        assertTrue(refillGone(taken), "a secured refill does not come back");
         assertTrue(ladder(taken).isLowered());
     }
 
-    @Test void deathMidRoofRouteAfterTheRefillRestoresTheRefillAndTheChargeRollsBack() {
+    @Test void deathMidRoofRouteAfterTheLeverRaisesTheLadderAndResetsTheLever() {
         Level level = room(1);
         walkToLever(level); operate(level); walkToLadder(level); climbTo(level, DECK);
-        for (int i = 0; i < 60 * 20 && !refillGone(level); i++) { held.clear(); held.add(Input.Keys.D); frame(level); alive(level); }
+        for (int i = 0; i < 60; i++) { held.clear(); held.add(Input.Keys.D); frame(level); alive(level); }
         held.clear();
-        assertTrue(refillGone(level));
-        assertEquals(2, stock.count());
+        assertTrue(ladder(level).isLowered());
         level.resetCurrentRoom(player());
         theMob = mob(level);
-        assertEquals(1, stock.count(), "a retry rolls the unsecured charge back");
-        assertFalse(refillGone(level), "and the refill is back");
         assertFalse(ladder(level).isLowered());
         assertFalse(lever(level).isUp());
+        assertEquals(1, stock.count());
         assertEquals(START_X, level.player.position.x, 0.01f);
     }
 
-    @Test void restartLevelRebuildsTheGuardTheCloudTheRefillAndTheLadderFromTheMap() {
+    @Test void restartLevelRebuildsTheGuardTheCloudAndTheLadderFromTheMap() {
         Level level = room(0);
         roofRoute(level);
         Level again = room(0);
         assertFalse(ladder(again).isLowered());
         assertFalse(theMob.isDefeated());
         assertEquals(PHASE, puff(again).cycleTime(), 0.05f);
-        assertFalse(refillGone(again));
         assertEquals(0, stock.count());
         settle(again, 1);
         meleeRoute(again);
@@ -1011,13 +1029,14 @@ class Forest1CombatTest {
         while (!won(level)) {
             held.clear(); held.add(Input.Keys.D);
             frame(level); alive(level);
+            assertFalse(level.atDecoy(), "walking the roof never takes him in: " + level.player.position);
             committed |= b.isCommitted();
             heard |= b.state() != Beetle.State.CRAWL;
             assertTrue(++frames < 60 * 40, "roof walk stuck at " + level.player.position);
         }
         assertFalse(committed, "a hero dropping off the roof's end lands clear of its trigger");
         assertFalse(b.isRemoved());
-        assertEquals(1, stock.count(), "the roof's refill was taken");
+        assertEquals(0, stock.count());
         System.out.printf(Locale.ROOT, "forest-1 guard room, roof route past the beetle (heard %s): %.2f s%n", heard, frames * STEP);
         assertEquals(ROOF_S, frames * STEP, PIN_MARGIN);
     }

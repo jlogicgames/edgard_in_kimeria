@@ -606,10 +606,10 @@ class FallingTrapsTest {
 
     @Test void theFallingTrapsAreTheTutorialsTheForestTwoApproachsAndForestOnesFiveReworkedRoomsTraps() {
         // #500 (D105): forest-1 has two branches, one in forest-1-mob and one in forest-1-bramble, and three stones, one each in
-        // forest-1-deadfall, forest-1-spider and forest-1-climb (before the rework, none).
+        // forest-1-deadfall, forest-1-spider and forest-1-climb (before the rework, none); since #960 a fourth in the side room forest-1-guard-cave.
         String one = Gdx.files.internal("tiles/forest-1.tmx").readString();
         assertEquals(2, one.split("type=\"FallingBranch\"", -1).length - 1, "forest-1: two branches (#500)");
-        assertEquals(3, one.split("type=\"FallingStone\"", -1).length - 1, "forest-1: three stones (#500)");
+        assertEquals(4, one.split("type=\"FallingStone\"", -1).length - 1, "forest-1: three stones (#500) and the guard cave's (#960)");
         // #261 (D59): forest-2 has no branch; its route's stones are at the end of forest-canopy, since #330 at the end of forest-roost and since #856 in the middle of forest-fork;
         // since #873 its two cave side rooms hold five and four; since 2026-12-07 the denser forest-copse holds one too.
         String two = Gdx.files.internal("tiles/forest-2.tmx").readString();
@@ -632,7 +632,7 @@ class FallingTrapsTest {
             }
             for (RoomLayout.Decoy decoy : load(map).roomLayout.decoys) stones += checkStonesStartAtTheirLips(map, sideRoom(map, decoy));
         }
-        assertEquals(18, stones, "forest-0 one, forest-1 three, forest-2 five on the route and nine in its two side rooms (#873)");
+        assertEquals(19, stones, "forest-0 one, forest-1 three on the route and one in its side room (#960), forest-2 five on the route and nine in its two side rooms (#873)");
     }
 
     private static int checkStonesStartAtTheirLips(String map, Level l) {

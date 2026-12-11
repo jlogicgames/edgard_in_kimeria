@@ -8,7 +8,8 @@ five layers into the maps (docs/ART_DIRECTION.md, "Cave side rooms").
 `cave` is the back wall: opaque, over the room's columns and one more on each side (the screen shake), a gradient from near black
 at the floor to a lighter top. `cave-grain` is the rock's fine grain. `cave-far` is the far columns and stalactites. `cave-face` is the rock's features on the wall: the large and medium ones typed per room, small cracks and stones scattered between. `cave-rock` is the fourth side: the roof mass and its horns, the buttress down each side wall and the stalagmite mounds.
 Nothing is solid, and the roof and the sides stay out of reach by a rule read from the map: at every x their lower edge is at
-least HEADROOM px above the hero's head at the top of a jump from any surface within STEP_OUT px, and FLIER_CLEAR px above the top
+least HEADROOM px above the hero's head at the top of a jump from any surface within STEP_OUT px (a running platform's surface
+along its whole travel, at its highest), and FLIER_CLEAR px above the top
 of any flier's route there, sloping away from such a spot at SLOPE px per px. The mounds stand on the floor in the back plane, the
 hero walks in front of them.
 """
@@ -27,7 +28,9 @@ SLOPE = 1.1                # px of height the rock may regain per px away from w
 DEEPEST = 104              # the back roof's lowest edge under the ceiling where nothing binds it (a buttress runs lower, to its `sides` depth)
 CEILING = 'cave-ceiling'   # the name of the solid block that lowers a cave's roof (the author, 2026-12-07)
 FLIERS = frozenset(('Bat', 'FlyingBeetle', 'MosquitoSwarm'))
-CARRIERS = frozenset(('Escalator', 'FallingPlatform', 'BossLift'))   # surfaces that move: the rule does not read their travel, so no cave takes one yet
+PLATFORM = 'Escalator'     # a running platform: a surface the hero jumps off anywhere along its travel
+PLATFORM_UNIT = 32         # px of travel per unit of its offNeg / offPos (Escalator.java; a flier's unit is TILE)
+CARRIERS = frozenset(('FallingPlatform', 'BossLift'))   # other surfaces that move: the rule does not read their travel, so no cave takes one yet
 LINTEL_PX = 11             # the opaque depth of the `lintel` piece
 SIDE_PX, SIDE_POWER = 78, 1.2   # a buttress is SIDE_PX thick at the top and thins to nothing at its room's `sides` depth
 BANDS = 18                 # the wall's gradient has a piece for each of this many room tile rows; deeper rows take `band-deep`
@@ -77,6 +80,17 @@ ROOMS = {
         'far': (('column', 7, 0), ('drop-long', 14, 3), ('drop-b', 22, 3), ('drop-a', 28, 3), ('drop-long', 36, 3),
                 ('spire-c', 5, 15), ('spire-a', 22, 13), ('spire-b', 30, 15), ('spire-c', 36, 15)),
     },
+    'forest-1-guard-cave': {
+        'roof': (3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3),
+        'horns': ((3, 'horn-m'), (8, 'horn-l'), (14, 'horn-s'), (18, 'horn-l'), (24, 'horn-s'), (29, 'horn-m'), (33, 'horn-l'), (37, 'horn-s')),
+        'mounds': (('mound-m', 5), ('mound-s', 8), ('mound-s', 26), ('mound-m', 31), ('mound-l', 35)),   # on the two floors only: the pit has none
+        'sides': (150, 150),
+        'face': (('rock-l1', 3, 8), ('rock-m1', 12, 7), ('seam-a', 5, 7), ('fissure-a', 16, 9), ('rock-m2', 19, 8), ('seam-b', 23, 7),
+                 ('crack-l', 28, 9), ('rock-m3', 32, 7), ('rock-l2', 22, 13), ('rock-m4', 13, 12), ('fissure-b', 34, 9),
+                 ('rock-m1', 36, 12), ('seam-c', 8, 13), ('rock-m3', 2, 13)),
+        'far': (('column', 8, 0), ('drop-long', 13, 3), ('drop-b', 18, 3), ('drop-long', 28, 3), ('drop-a', 35, 3),
+                ('spire-b', 3, 15), ('spire-c', 14, 15), ('spire-a', 24, 13), ('spire-c', 33, 15)),
+    },
 }
 
 
@@ -116,6 +130,14 @@ def ceiling(text, room):
     return max((rows * TILE for column, _, rows in ceiling_blocks(text) if room_x <= column * TILE < room_x + width), default=0)
 
 
+def platform_travel(x, y, width, props):
+    """(left, right, highest top) of everything a running platform authored at x, y passes over."""
+    back, ahead = float(props.get('offNeg', 0)) * PLATFORM_UNIT, float(props.get('offPos', 0)) * PLATFORM_UNIT
+    if props.get('isVertical') == 'true':
+        return x, x + width, y - back
+    return x - back, x + width + ahead, y
+
+
 def reach(text, room):
     """[limit] per room px column: how low the rock may come there (room y). The floor is a surface, so every column has one.
     Never higher than the solid ceiling: where the hero's head stops, the rock behind may reach."""
@@ -132,6 +154,9 @@ def reach(text, room):
             if group.get('name') == 'Collisions':
                 if kind != 'Wall' and obj.get('name') != CEILING and 0 <= x < width:   # a floor or a platform: the hero jumps off its top
                     bounds.append((x - STEP_OUT, x + w + STEP_OUT, y - BODY - APEX - HEADROOM))
+            elif kind == PLATFORM and 0 <= x < width:
+                x0, x1, top = platform_travel(x, y, w, _props(obj))
+                bounds.append((x0 - STEP_OUT, x1 + STEP_OUT, top - BODY - APEX - HEADROOM))
             elif kind in CARRIERS and 0 <= x < width:
                 raise ValueError(f'cave room {room[0]}: a {kind} moves the hero, and the reach rule does not read its travel yet')
             elif kind in FLIERS and 0 <= x < width:

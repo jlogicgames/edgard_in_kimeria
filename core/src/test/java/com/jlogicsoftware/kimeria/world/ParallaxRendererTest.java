@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** The parallax maths (docs/ART_DIRECTION.md, "Forest look and parallax layers") and the draw order of a real forest-1 frame (#236). */
 class ParallaxRendererTest {
-    private static final float VIEW_W = 640, VIEW_H = 360, FLOOR_CAMERA_TOP = 8, MOB_X = 3520;
+    private static final float VIEW_W = 640, VIEW_H = 360, FLOOR_CAMERA_TOP = 8, MOB_X = 3520, CAVE_X = 8640;
     private static final double FOREGROUND = 1.6, NEAR = 2.2, MID = 0.4, FAR = 0.15, GROVE = 0.25;
     private static final int DRAW_LOG = 200_000;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -156,6 +156,7 @@ class ParallaxRendererTest {
             draw(renderer, view, room);
             float travel = view.y - FLOOR_CAMERA_TOP;
             for (SceneryLayer layer : map.sceneryLayers) {
+                if (isCave(layer)) continue;
                 int cell = visibleCell(layer, view.x);
                 float authored = layer.offsetY + cell / layer.columns * map.tileHeight - FLOOR_CAMERA_TOP;
                 assertDrawnAtScreenY(layer.cells[cell], view.y, authored - layer.parallaxY * travel, layer.name);
@@ -178,6 +179,7 @@ class ParallaxRendererTest {
             view.x = MOB_X + 4 + tenth / 10f;   // near the room's first camera, where its edge art (`play-above`) is on screen
             draw(renderer, view, room);
             for (SceneryLayer layer : map.sceneryLayers) {
+                if (isCave(layer)) continue;
                 int cell = visibleCell(layer, view.x);
                 double authored = layer.offsetX + cell % layer.columns * map.tileWidth;
                 assertDrawnAtScreenX(layer.cells[cell], view.x, authored - layer.parallaxX * view.x, layer.name);
@@ -189,6 +191,31 @@ class ParallaxRendererTest {
             }
         }
     }
+
+    /** The cave's rock (#960) is drawn only in a cave room, here {@code forest-1-guard-cave}: the same gliding, measured there, both ways at once. */
+    @Test void theCaveLayersGlideInTheCave() {
+        TiledMapData map = forest1();
+        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        Rectangle room = new Rectangle(CAVE_X, 0, 640, 368), view = new Rectangle(CAVE_X, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
+        int checked = 0;
+        for (int tenth = 0; tenth <= 80; tenth++) {
+            view.x = CAVE_X + tenth / 10f;
+            view.y = tenth / 10f;
+            batch.record(DRAW_LOG);
+            renderer.renderBack(batch, view, ParallaxRenderer.originY(room, VIEW_H), null, true); // a cave room draws its rock only
+            for (SceneryLayer layer : map.sceneryLayers) {
+                if (!isCave(layer)) continue;
+                int cell = visibleCell(layer, view.x);
+                assertDrawnAtScreenX(layer.cells[cell], view.x, layer.offsetX + cell % layer.columns * map.tileWidth - layer.parallaxX * view.x, layer.name);
+                float authored = layer.offsetY + cell / layer.columns * map.tileHeight - FLOOR_CAMERA_TOP;
+                assertDrawnAtScreenY(layer.cells[cell], view.y, authored - layer.parallaxY * (view.y - FLOOR_CAMERA_TOP), layer.name);
+                checked++;
+            }
+        }
+        assertEquals(81 * 5, checked, "all five cave layers at every step");
+    }
+
+    private static boolean isCave(SceneryLayer layer) { return layer.name.startsWith("cave"); }
 
     private void assertDrawnAtScreenX(TextureRegion region, float camLeft, double screenX, String what) {
         float closest = Float.POSITIVE_INFINITY;

@@ -1772,9 +1772,12 @@ class DecoyLinksTest(unittest.TestCase):
         far = '<object id="5" name="spikes" type="ThornRoot" x="160" y="664" width="16" height="24"/>'
         self.assertEqual([], [e for e in check(decoy_map(spawn=far)) if "ReturnPortal" in e])
 
-    def test_a_side_room_is_one_screen(self):
+    def test_a_side_room_is_one_screen_unless_its_level_has_wider_caves(self):
         errors = check(decoy_map(side_width=700))
-        self.assertTrue(any("one screen" in e for e in errors), errors)
+        self.assertTrue(any("640 px at most" in e for e in errors), errors)
+        self.assertFalse(any("px at most" in e for e in check(decoy_map(side_width=700), 'forest-2.tmx')))
+        for stem, width in (('forest-1', 640), ('forest-2', 960), ('forest-3', 1280), ('forest-4', 1280)):
+            self.assertEqual(width, links.side_room_width(f'assets/tiles/{stem}.tmx'))
 
     def test_a_decoy_outside_every_long_room_fails(self):
         text = decoy_map().replace('x="480" y="208" width="32" height="48"', 'x="480" y="500" width="32" height="48"')

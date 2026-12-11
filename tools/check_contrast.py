@@ -1685,7 +1685,8 @@ def tile_report(roots):
 # - spider: every position.x of each floor leg, widened by Spider.POUNCE_REACH while authored floor stays under the whole
 #   body at that floor line and no solid is in the body's way (#497: the leap never leaves that floor and a solid stops it,
 #   #594); every wall pose and every thread pose, set on the open side as Spider.die does and dropped to the floor below;
-# - bat (#478): every position of its line (across, or up and down), dropped to the surface below; none over a pit;
+# - bat (#478): every position of its line (across, or up and down), dropped to the surface below; none over a pit but on a
+#   running platform that passes under it (#960);
 # - red and yellow mob (#478): every position.x it can walk to, from its authored place and over its range (it runs until its
 #   middle is at the hero's, who is inside the range), up to a solid in its way, dropped from its floor line.
 # Floor tops elsewhere (other rooms, ledges no monster of that kind reaches) carry nothing for this gate: no body can lie there.
@@ -1729,6 +1730,26 @@ def dynamic_blocks(root):
         offset_y = float(group.get('offsety', '0'))
         out += [(o.get('type'), float(o.get('x')), float(o.get('y')) + offset_y, float(o.get('width', TILE)), float(o.get('height', TILE)))
                 for o in group.findall('object') if o.get('type') in DYNAMIC_TYPES]
+    return out
+
+
+ESCALATOR_UNIT = java_number('core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/Escalator.java', 'TILE_SIZE')  # px per offNeg / offPos
+
+
+def platform_travel(root):
+    """(left, right, top) of every level running platform (a horizontal Escalator): the whole stretch it passes, in world px. A
+    body that nothing static catches can lie on it (CollideBody.checkVerticalCollisions reads the escalators)."""
+    out = []
+    for group in root.findall('objectgroup'):
+        offset_y = float(group.get('offsety', '0'))
+        for obj in group.findall('object'):
+            props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+            if obj.get('type') != 'Escalator' or props.get('isVertical') == 'true':
+                continue
+            x = float(obj.get('x'))
+            out.append((x - float(props.get('offNeg', 0)) * ESCALATOR_UNIT,
+                        x + float(obj.get('width', TILE)) + float(props.get('offPos', 0)) * ESCALATOR_UNIT,
+                        float(obj.get('y')) + offset_y))
     return out
 
 
@@ -1932,9 +1953,10 @@ def hitbox_of(kind):
     return tuple(int(v) for v in re.search(HITBOX, text).groups())
 
 
-def bat_body_spots(boxes, x, y, props, blocks=(), name='map', solids=()):
+def bat_body_spots(boxes, x, y, props, blocks=(), name='map', solids=(), platforms=()):
     """(position.x, frame bottom) of every place a bat's body can lie: dropped from every point of its line, across or up and
-    down; none over a pit. The body rests on row BAT_FLOOR_IN_FRAME - 1, so the frame's bottom is below its floor line."""
+    down; none over a pit, except on a running platform that passes under it (`platforms`, platform_travel). The body rests on
+    row BAT_FLOOR_IN_FRAME - 1, so the frame's bottom is below its floor line."""
     low, high = -float(props.get('offNeg', 0)) * TILE, float(props.get('offPos', 0)) * TILE
     vertical = props.get('isVertical') == 'true'
     lefts = [int(x)] if vertical else _steps(x + low, x + high)
@@ -1949,7 +1971,12 @@ def bat_body_spots(boxes, x, y, props, blocks=(), name='map', solids=()):
             overlapped = [by for bx, by, bw, bh in boxes if bx < left + BAT_FRAME and left < bx + bw and by < feet and by + bh > top + body_top
                           and ((bx, by, bw, bh) not in solids or feet - by <= by + bh - (top + body_top))]
             line = min(overlapped) if overlapped else drop(boxes, left, left + BAT_FRAME, feet)
-            check_static_column(blocks, name, 'Bat', left, left + BAT_FRAME, top, line)
+            if line is None:  # over a pit: the platform that passes there is the only thing that can catch it
+                line = min((at for x0, x1, at in platforms if x0 < left + BAT_FRAME and left < x1 and at >= feet - 1), default=None)
+                crossed = [(kind, bx, by, bw, bh) for kind, bx, by, bw, bh in blocks if not (kind == 'Escalator' and by == line)]
+            else:
+                crossed = blocks
+            check_static_column(crossed, name, 'Bat', left, left + BAT_FRAME, top, line)
             if line is not None:
                 spots.add((left, line + BAT_FRAME - BAT_FLOOR_IN_FRAME))
     return spots
@@ -2018,7 +2045,7 @@ def body_spot_placements(roots):
                 elif kind == 'FlyingBeetle':
                     spots = flying_beetle_body_spots(boxes, x, y, props, blocks, name)
                 elif kind == 'Bat':
-                    spots = bat_body_spots(boxes, x, y, props, blocks, name, spider_solids(root))
+                    spots = bat_body_spots(boxes, x, y, props, blocks, name, spider_solids(root), platform_travel(root))
                 elif kind in ('RedMob', 'YellowMob'):
                     spots = mob_body_spots(root, boxes, kind, x, y, props, blocks, name)
                 else:

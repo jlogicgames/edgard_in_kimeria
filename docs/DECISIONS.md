@@ -7731,3 +7731,17 @@ points above are met where the text does not say, and what was added:
 - **More load checks than the card:** flat floor under the torn earth (a strip drawn in the air would lie), the exit after the line, no side room. The list of clocked types is one constant in `BrambleChase`, read by `tools/check_tiled_links.py`.
 - **Drawing:** the wall is drawn after the room, its monsters and its particles, and before the hero; only its on-screen rows. `AllocationBudgetTest.brambleChase` measures 0.0 B/frame.
 - **Not changed:** no test threshold was weakened and no gate exempted; the specks of its front take the usual particle entry of `tools/check_sprite_art.py`.
+
+## D260. Every cave's portal looks the same ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), 2026-12-11, amends D205, D219)
+
+- **Decision (the author):** all side rooms take one portal, so nothing outside tells the player whether a cave is easy or hard, or holds anything at all. It is the portal of D205 as built, red with a halo, with its
+  one sound and its one ripple. Some caves are **empty** on purpose, so that the player explores.
+- **Replaces** D219's blue portal without a halo for a soft cave: it was built on fixture maps, never shipped, and was taken out again on the same day. Red no longer means "hard to leave".
+- **Why no hint is needed (the author):** after 15 deaths in a row the way back opens, in every cave alike, and the level can always be restarted.
+
+## D261. A cave's width goes by its level ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), 2026-12-11, amends D205)
+
+- **Decision (the author):** a cave is one screen (640 px) in `forest-1`, one and a half (960 px) in `forest-2`, two (1280 px) in `forest-3` and `forest-4`. The crowd stays as dense as in the dens of today.
+- **Why:** in one screen the player sees at the door whether there is a treasure. Wider, he has to go in: the treasure lies past the first screen, and an empty cave looks like any other from its start.
+  So D205's "the way out is in view from the first frame" holds in one-screen caves only.
+- **Gate:** `check_tiled_links.py` (`side_room_width`) fails a side room wider than its level's width; a map of another name keeps 640 px. It is an upper limit: a narrower cave passes it, and the author sees the width on the card.

@@ -58,8 +58,8 @@ KIND.update({gid: 1 for gid in BODY_VARIANTS + FACES[0] + FACES[1] + (INNER_UL, 
 KIND.update({gid: 1 for gid in ROCK_RIGHT + ROCK_LEFT + ROCK_FOOT})
 KIND[PILLAR_TOP] = 0
 # A cave room (#873, terrain.grid `The cave of the side rooms`) shows no grass and no moss: the walk edge is bare stone, the rock
-# feet are bare, the two rock faces with a moss speck and the mossed inner corners are swapped for their bare neighbours. A cave
-# with a pit would need its own end pieces: the stone lip has none.
+# feet are bare, the two rock faces with a moss speck and the mossed inner corners are swapped for their bare neighbours. The
+# stone lip has no end pieces: at the sides of a pit (forest-1-guard-cave) it ends square over the bare stone.
 CAVE_LIP, CAVE_FOOT = (39, 52), (59, 68)          # the lip's two variants; the feet, in ROCK_FOOT's order (right, left)
 MOSSY_ROCK = {3: (2, 4), 6: (7, 8)}               # a rock face with moss -> the bare faces of its side
 CAVE_STONE, CAVE_DEEP = (88, 89, 98), 140          # the floor under the lip: bare stone; the darker course of the room's bottom row and below
@@ -99,7 +99,7 @@ FOREST_1 = {
     'forest-1-bramble': (('near-fern', -88, 0), ('near-canopy', 540, 0), ('roots-curtain', 29, -16)),
     'forest-1-climb': (('near-fern', -116, 0), ('near-sprig', 540, 0)),
     'forest-1-route': (('near-fern', -88, 0), ('near-canopy', 858, 0)),
-    'forest-1-guard': (('near-canopy', -88, 0), ('near-fern', 744, 0), ('vine-curtain', 280, -16)),
+    'forest-1-guard': (('near-canopy', -88, 0), ('near-fern', 744, 0), ('near-sprig', 344, 0)),
     'forest-1-hive': (('near-fern', -88, 0), ('near-sprig', 540, 0), ('rise-reeds', 248, 130)),
     'forest-1-tree': (('near-canopy', -88, 0), ('near-fern', 540, 0), ('roots-curtain', 40, -16)),
     'forest-1-deadfall': (('near-fern', -88, 0), ('near-sprig', 540, 0), ('vine-curtain', 120, 0)),
@@ -290,7 +290,6 @@ MIDDLE = {
     'forest-1-mob': (('near-sprig', 536, 0), ('rise-reeds', -43, 130)),
     'forest-1-spider': (('vine-curtain', 500, -16), ('near-sprig', 888, 0)),
     'forest-1-route': (('near-canopy', 448, 0), ('rise-reeds', -58, 130)),
-    'forest-1-guard': (('rise-reeds', 408, 130),),
     'forest-entry': (('near-sprig', 464, 0), ('rise-reeds', -41, 130)),
     'forest-glade': (('near-sprig', 452, 0), ('rise-reeds', -73, 130)),
     'forest-roost': (('near-fern', 336, 0), ('rise-fern', -244, 112), ('rise-fern', 694, 112)),

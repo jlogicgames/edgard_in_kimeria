@@ -47,7 +47,7 @@ when the room is entered again.
 
 - **Size, time:** 1350 px, 15-19 s
 - **Knots:** 1: a lance root in the owl's sight. 2: a beetle between two roots out of step. 3: a pit with a bat at the edge of the sight.
-- **Passed by:** Cross a root in the dark; draw the beetle from outside. The blue portal of the soft cave (#960) stands on the right ledge.
+- **Passed by:** Cross a root in the dark; draw the beetle from outside. The portal of the cave (#960, red like every cave's: D260) stands on the right ledge.
 - **Ground:** 0-420 @ 304, 468-900 @ 304, 948-1350 @ 304; one-way 462-510 @ 112, 1150-1230 @ 240; rotten logs 600-648 @ 240, 530-578 @ 176
 - **Objects:** owl 680 at y 88, lance root 560, lance root 760, beetle 660, bat 924 (y 180 to 290), thorn root 1060, the Mushroom 486 at y 96
 

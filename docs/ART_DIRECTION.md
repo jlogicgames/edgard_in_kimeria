@@ -664,7 +664,7 @@ slow motion, and starts again from the beginning on every room entry, death and 
 
 ### Cave side rooms ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873), playtest 5 F6, the author's decision of 2026-12-06)
 
-**The rule.** Every side room (D205: `forest-copse-den`, `forest-fork-den`, and any later one) is a **cave**: no foliage, and thick,
+**The rule.** Every side room (D205: `forest-copse-den`, `forest-fork-den`, `forest-1-guard-cave`, and any later one) is a **cave**: no foliage, and thick,
 dense rock on all four sides, as in the boss chamber. A cave is a different place from the forest rooms around it, so the rules that
 exist to dress a forest (the foreground of D108 and D153, the crown of D162, the wind's glints of D163, the sky, moon and forest layers
 of D108) do not apply to it, each for a reason argued below; the rules about the hero and the crowd (D71, D76, D167, D205) apply in
@@ -678,6 +678,11 @@ protruding stones large and small). Still too empty, and a flowstone pattern was
 cracks, far more small and medium stones, as full as a forest room. Then, the same day: the whole ceiling lower by 3 tiles, "so
 that it is narrow and the stones more dangerous"; the ceiling as wide as the floor, the walls butting into it and never crossing
 it, as they butt into the floor; and about three times more medium stones and cracks on the wall.
+
+**A pit and a running platform ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), 2026-12-11).** `forest-1-guard-cave` is the first cave with a gap in its floor: the pit is the
+bare dark of the rock under it, no mound or floor decor stands over it, and the stone lip ends square at its sides. The hanging rock reads the platform's whole travel, so
+a jump from anywhere along it clears the rock (`tools/cave_rooms.py`, `platform_travel`). A bat killed over the pit can lie
+on the platform, so the contrast gate measures its body there too (`tools/check_contrast.py`, `platform_travel`). Built frame: [guard cave](references/soft-caves/built-guard-cave.png).
 
 **Status.** The author approved this card as written on 2026-12-06 (drawn thick walls with no collision change, the bare-stone floor
 lip, no light in the roof, the platforms as built), and both dens are built to it under #873. On 2026-12-07 the author replaced

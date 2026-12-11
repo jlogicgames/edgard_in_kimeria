@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * #872, D205: after {@link SideRoomReturn#DEATHS} deaths in a row in one stay in a side room a violet return portal grows at the left of the room and leads where the
- * room's own exit leads. The fixture {@code decoy-test} for the rules, the real maps for the two dens (positions, reach and the clear start).
+ * room's own exit leads. The fixture {@code decoy-test} for the rules, the real maps for the three caves (positions, reach and the clear start).
  */
 class SideRoomReturnTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
@@ -194,10 +194,10 @@ class SideRoomReturnTest {
         assertThrows(RuntimeException.class, () -> h.roomOf("decoy-no-return-test", 0));
     }
 
-    // ---- the two dens of forest-2 ----
+    // ---- the caves of the shipped maps ----
 
-    private Level den(String longRoom, String den) {
-        Level level = h.room("forest-2", longRoom);
+    private Level den(String map, String longRoom, String den) {
+        Level level = h.room(map, longRoom);
         stand(level, level.roomLayout.decoys.stream().filter(d -> d.side().equals(den)).findFirst().orElseThrow().rect());
         level.beginLeaving();
         level.enterNextRoom(fresh());
@@ -205,8 +205,8 @@ class SideRoomReturnTest {
         return level;
     }
 
-    private void denOpensAtTheLeftAndTheHeroWalksIn(String longRoom, String den, float expectedX, float expectedRight) {
-        Level level = den(longRoom, den);
+    private void denOpensAtTheLeftAndTheHeroWalksIn(String map, String longRoom, String den, float expectedX, float expectedRight) {
+        Level level = den(map, longRoom, den);
         Rectangle room = level.currentRoomBounds(), back = back(level);
         assertEquals(expectedX, back.x - room.x, .01f, den + ": at the left, flush with the wall");
         assertEquals(expectedRight, back.x + back.width - room.x, .01f);
@@ -238,7 +238,9 @@ class SideRoomReturnTest {
         assertEquals(List.of(den, ""), h.sideTrips.subList(h.sideTrips.size() - 2, h.sideTrips.size()));
     }
 
-    @Test void theCopseDenOpensItsWayBackAtTheLeft() { denOpensAtTheLeftAndTheHeroWalksIn("forest-copse", "forest-copse-den", 16, 24); }
+    @Test void theGuardCaveOpensItsWayBackAtTheLeft() { denOpensAtTheLeftAndTheHeroWalksIn("forest-1", "forest-1-guard", "forest-1-guard-cave", 16, 24); }
 
-    @Test void theForkDenOpensItsWayBackAtTheLeft() { denOpensAtTheLeftAndTheHeroWalksIn("forest-fork", "forest-fork-den", 16, 32); }
+    @Test void theCopseDenOpensItsWayBackAtTheLeft() { denOpensAtTheLeftAndTheHeroWalksIn("forest-2", "forest-copse", "forest-copse-den", 16, 24); }
+
+    @Test void theForkDenOpensItsWayBackAtTheLeft() { denOpensAtTheLeftAndTheHeroWalksIn("forest-2", "forest-fork", "forest-fork-den", 16, 32); }
 }

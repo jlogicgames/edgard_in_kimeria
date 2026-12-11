@@ -39,7 +39,20 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
 
     public Escalator(Assets assets, float x, float y, float w, float h,
                       boolean isVertical, float offNeg, float offPos, String targetId, boolean running) {
+        this(assets, x, y, w, h, isVertical, offNeg, offPos, targetId, running, false);
+    }
+
+    /**
+     * {@code startNeg} (map property, #960): it first moves toward its {@code offNeg} end, left or up, so a platform can come to
+     * meet the hero from inside its range. Without it every platform first moves toward {@code offPos}.
+     */
+    public Escalator(Assets assets, float x, float y, float w, float h,
+                      boolean isVertical, float offNeg, float offPos, String targetId, boolean running, boolean startNeg) {
         super(x, y, w, h, State.class);
+        if (startNeg) {
+            moveDirection = -1;
+            facingRight = isVertical; // as after a turn: a platform moving left is mirrored
+        }
         this.isVertical = isVertical;
         this.offNeg = offNeg;
         this.offPos = offPos;
