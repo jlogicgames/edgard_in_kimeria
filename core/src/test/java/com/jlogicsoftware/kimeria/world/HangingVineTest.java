@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class HangingVineTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** Vines authored per shipped map; forest-1 has no falling stone, so it has none (docs/ART_DIRECTION.md, placement). */
-    private static final Map<String, Integer> VINES = Map.of("forest-0", 3, "forest-1", 0, "forest-2", 3);
+    private static final Map<String, Integer> VINES = Map.of("forest-0", 3, "forest-1", 0, "forest-2", 3, "forest-3", 0);
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { harness.setUp(); }

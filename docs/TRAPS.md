@@ -108,7 +108,7 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 | `LegHold` | touch | DISGUISED | leaf litter over the jaws, always drawn: two worn-iron jaw arcs with bone teeth, a sinew-wrapped hinge at each end, a peg with its cord | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-entry`, met at its pocket on the floor after the stair, among known beats | D128 |
 | `LanceRoot` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-fissure`, seen lancing from the entrance over open floor, then under a branch it pierces | D91, D129 |
 | `EmberFissure` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-fissure` (the clocked column's room; no Forest room places the fissure since D129, it is kept for the Swamp geyser, #105, #399) | D91, D129 |
-| `DecoyPortal` | position | VISIBLE | none needed: the portal is drawn red from the first frame (the cue of the card below) | none: it never acts, it is a choice | `forest-copse` (`forest-2`), the first long room: the red portal is seen beside the real exit, with no teaching room (D205, the author, 2026-12-05) | D205 |
+| `DecoyPortal` | position | VISIBLE | none needed: the portal is drawn red from the first frame (the cue of the card below) | none: it never acts, it is a choice | `forest-copse` (`forest-3`), the first long room: the red portal is seen beside the real exit, with no teaching room (D205, the author, 2026-12-05) | D205 |
 <!-- trap-catalogue:end -->
 
 `FallingPlatform` with `skin=log` (the rotten log, D46; also the look of an object with no `skin`) or `skin=branch` (the rotten tree branch, D80) is the same type

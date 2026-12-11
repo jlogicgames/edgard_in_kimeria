@@ -120,7 +120,7 @@ class BossCombatTest {
     private Boss boss;
 
     private void encounter() {
-        level = new Level(assets, game, player(), "forest-2", Rectangle::new);
+        level = new Level(assets, game, player(), "forest-3", Rectangle::new);
         while (level.hasNextRoom()) level.enterNextRoom(player()); // the boss is the last linear room
         level.roomRipple().clear(); // the test walks past the game's room change: the entrance ripple (#553) is not part of the fight
         boss = level.objects.stream().filter(Boss.class::isInstance).map(Boss.class::cast).findFirst().orElseThrow();
@@ -216,7 +216,7 @@ class BossCombatTest {
     }
 
     @Test void f6UsesTheRoomFadeAndStopsForHealerBeforeTheBoss() throws Exception {
-        level = new Level(assets, game, player(), "forest-2", Rectangle::new);
+        level = new Level(assets, game, player(), "forest-3", Rectangle::new);
         KimeriaGame running = new KimeriaGame(false, true);
         gameField(running, "assets", assets); gameField(running, "level", level);
         gameField(running, "player", level.player); running.setGameStarted(true);
@@ -228,7 +228,7 @@ class BossCombatTest {
         gameState(running, "PAUSED"); hotkeys.invoke(running);
         assertFalse(fade.active(), "Pause must ignore the shortcut");
         gameState(running, "PLAYING");
-        for (int room = 1; room <= 11; room++) { // walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, fork, then the healer before the boss
+        for (int room = 1; room <= 8; room++) { // the eight rooms, then the healer before the boss
             hotkeys.invoke(running); assertTrue(fade.active());
             hotkeys.invoke(running); // The same/held event must not restart an active transition.
             for (int frame = 0; frame < 4; frame++) fade.update(.25f, () -> {
@@ -297,7 +297,7 @@ class BossCombatTest {
 
     @Test void nextLevelAfterBossVictoryGetsAFreshControllablePlayer() throws Exception {
         encounter();
-        artifacts.drinkBossElixir("forest-2");
+        artifacts.drinkBossElixir("forest-3");
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
@@ -378,8 +378,8 @@ class BossCombatTest {
     @SuppressWarnings("unchecked")
     private static int bossLevelIndex() throws Exception {
         var names = KimeriaGame.class.getDeclaredField("LEVEL_NAMES"); names.setAccessible(true);
-        int index = ((java.util.List<String>) names.get(null)).indexOf("forest-2");
-        assertTrue(index >= 0, "KimeriaGame.LEVEL_NAMES has no \"forest-2\" level; update bossLevelIndex()");
+        int index = ((java.util.List<String>) names.get(null)).indexOf("forest-3");
+        assertTrue(index >= 0, "KimeriaGame.LEVEL_NAMES has no \"forest-3\" level; update bossLevelIndex()");
         return index;
     }
 
@@ -406,7 +406,7 @@ class BossCombatTest {
         assertFalse(world.victoryExitComplete(), "Damage cannot open the guide scene");
         Player retry = new Player(assets, running, 0, 0);
         world.resetCurrentRoom(retry); gameField(running, "player", retry);
-        running.artifacts().drinkBossElixir("forest-2");
+        running.artifacts().drinkBossElixir("forest-3");
         Boss retryBoss = world.boss();
         retryBoss.collidedWithActor(true);
         retry.position.set(retryBoss.getX() - 90, 256);
@@ -461,28 +461,11 @@ class BossCombatTest {
     }
 
     @Test void nextRoomShortcutCanReachTheBossAndCannotAdvancePastTheLastRoom() {
-        level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        assertTrue(level.hasNextRoom());
-        level.enterNextRoom(player());
-        assertTrue(level.hasNextRoom());
-        level.enterNextRoom(player());
-        assertTrue(level.hasNextRoom());
-        level.enterNextRoom(player()); // forest-walls -> forest-fissure (#366)
-        assertTrue(level.hasNextRoom());
-        level.enterNextRoom(player()); // forest-fissure -> forest-glade (#331)
-        assertTrue(level.hasNextRoom());
-        level.enterNextRoom(player()); // forest-glade -> forest-roost (#330)
-        assertTrue(level.hasNextRoom());
-        level.enterNextRoom(player()); // forest-roost -> forest-hollow (#645)
-        assertTrue(level.hasNextRoom());
-        level.enterNextRoom(player()); // forest-hollow -> forest-ridge (#525)
-        level.enterNextRoom(player()); // forest-ridge -> forest-gate (#852)
-        assertTrue(level.hasNextRoom());
-        level.enterNextRoom(player()); // forest-ridge -> forest-copse (#855)
-        assertTrue(level.hasNextRoom());
-        level.enterNextRoom(player()); // one more room before the boss since #856 (forest-fork)
-        assertTrue(level.hasNextRoom());
-        level.enterNextRoom(player());
+        level = new Level(assets, game, player(), "forest-3", Rectangle::new);
+        for (int room = 1; room <= 8; room++) { // to the boss
+            assertTrue(level.hasNextRoom());
+            level.enterNextRoom(player());
+        }
         assertNotNull(level.boss());
         assertEquals(new Vector2(2640, 256), level.player.position);
         assertFalse(level.hasNextRoom());
@@ -525,7 +508,7 @@ class BossCombatTest {
 
     @Test void orangeCounterSequenceRejectsSwordAndFireballWithoutNewFeedbackOrTimerChanges() throws Exception {
         soundsEnabled = true;
-        encounter(); artifacts.drinkBossElixir("forest-2");
+        encounter(); artifacts.drinkBossElixir("forest-3");
         boss.collidedWithActor(true);
         assertEquals(7, boss.energy());
         level.clearCameraEffects(); outsideSwing();
@@ -560,7 +543,7 @@ class BossCombatTest {
         float x = boss.getX(); outsideSwing(); frames(10);
         assertTrue(boss.getX() < x);
         assertNotEquals(Boss.State.THRONE, boss.getState());
-        artifacts.drinkBossElixir("forest-2"); boss.collidedWithActor(true);
+        artifacts.drinkBossElixir("forest-3"); boss.collidedWithActor(true);
         assertEquals(7, boss.energy());
         level.player.collidedWithActor(false);
         assertTrue(level.player.isGotHit()); assertEquals(Vector2.Zero, shake());
@@ -568,7 +551,7 @@ class BossCombatTest {
         Boss retry = (Boss) level.objects.stream().filter(Boss.class::isInstance).findFirst().orElseThrow();
         assertEquals(12, retry.energy()); assertEquals(Boss.State.THRONE, retry.getState());
         assertEquals(new Vector2(2640, 256), level.player.position);
-        assertEquals(5f, artifacts.bossWeaponDamageMultiplier("forest-2"));
+        assertEquals(5f, artifacts.bossWeaponDamageMultiplier("forest-3"));
         level.player.arriveAfterReset(); frames(30);
         assertEquals(Boss.State.THRONE, retry.getState());
         boss = retry;
@@ -586,7 +569,7 @@ class BossCombatTest {
         assertTrue(boss.isDefeated());
         level.resetCurrentRoom(player());
         boss = (Boss) level.objects.stream().filter(Boss.class::isInstance).findFirst().orElseThrow();
-        artifacts.drinkBossElixir("forest-2");
+        artifacts.drinkBossElixir("forest-3");
         assertEquals(12, boss.energy());
         boss.collidedWithActor(true);
         assertEquals(7, boss.energy(), "the elixir takes 5 (#874), not 10");
@@ -621,7 +604,7 @@ class BossCombatTest {
         for (int run = 0; run < 2; run++) {
             soundsEnabled = true;
             encounter();
-            if (run == 1) artifacts.drinkBossElixir("forest-2");
+            if (run == 1) artifacts.drinkBossElixir("forest-3");
             playedSounds.clear();
             fireball(true);
             assertEquals(10, boss.energy(), "two energy, elixir=" + (run == 1));
@@ -654,7 +637,7 @@ class BossCombatTest {
         for (int run = 0; run < 2; run++) {
             soundsEnabled = true;
             encounter();
-            if (run == 1) artifacts.drinkBossElixir("forest-2");
+            if (run == 1) artifacts.drinkBossElixir("forest-3");
             fireball(true);
             assertEquals(10, boss.energy(), "a vulnerable boss takes the fireball");
             int heavyHard = level.fireballFx().hard().count();
@@ -680,7 +663,7 @@ class BossCombatTest {
     @Test void fireballsAlwaysDealTwoDamageFromEitherSideWithOrWithoutElixir() {
         for (boolean elixir : new boolean[]{false, true}) for (boolean right : new boolean[]{false, true}) {
             encounter();
-            if (elixir) artifacts.drinkBossElixir("forest-2");
+            if (elixir) artifacts.drinkBossElixir("forest-3");
             fireball(right);
             assertEquals(10, boss.energy(), "elixir=" + elixir + ", right=" + right);
             outsideSwing(); vulnerableAgain();
@@ -1049,7 +1032,7 @@ class BossCombatTest {
 
     @Test void victoryKeepsFirefliesFireAndHazardsRunningWithoutHarmingTheHero() throws Exception {
         encounter();
-        artifacts.drinkBossElixir("forest-2");
+        artifacts.drinkBossElixir("forest-3");
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain(); boss.collidedWithActor(true);
@@ -1147,7 +1130,7 @@ class BossCombatTest {
     }
 
     @Test void vulnerableLethalHitAfterCounterRecoveryCompletesOnce() {
-        encounter(); artifacts.drinkBossElixir("forest-2");
+        encounter(); artifacts.drinkBossElixir("forest-3");
         interrupt(); outsideSwing(); frames(83);
         assertEquals(Boss.State.COUNTER, boss.getState());
         assertEquals(7, boss.energy());
@@ -1174,7 +1157,7 @@ class BossCombatTest {
     }
     @Test void victoryFromTheRightTurnsAtThePortalAndLeavesThere() {
         encounter();
-        artifacts.drinkBossElixir("forest-2");
+        artifacts.drinkBossElixir("forest-3");
         boss.collidedWithActor(true);
         outsideSwing(); vulnerableAgain();
         boss.collidedWithActor(true); outsideSwing(); vulnerableAgain();
@@ -1235,7 +1218,7 @@ class BossCombatTest {
         assertEquals(32, level.bloodParticles().count());
         assertEquals(0, empoweredDrops(), "an ordinary hit sprays no empowered drops");
         assertEquals(Vector2.Zero, shake(), "Ordinary hit has no empowered impact shake");
-        artifacts.drinkBossElixir("forest-2");
+        artifacts.drinkBossElixir("forest-3");
         outsideSwing(); vulnerableAgain();
         boss.collidedWithActor(true); level.update(.01f);
         assertEquals(6, boss.energy(), "11 minus the elixir's 5");
@@ -1251,7 +1234,7 @@ class BossCombatTest {
         level.clearCameraEffects();
         boss.collidedWithActor(true); level.update(.01f);
         assertTrue(boss.isDefeated());
-        assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-2"));
+        assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-3"));
         assertTrue(shake().len() > 0, "The killing empowered hit still has its own impact shake");
         frames(20);
         assertEquals(Vector2.Zero, shake());
@@ -1286,6 +1269,12 @@ class BossCombatTest {
         assertFalse(world.inSideRoom());
     }
 
+    /** Walks on, securing each room, to {@code room}. */
+    private static void walkTo(Level world, KimeriaGame running, String room) throws Exception {
+        var enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
+        while (!world.currentRoomName().equals(room)) enter.invoke(running);
+    }
+
     private static void stand(Level world, Rectangle r) {
         world.player.position.set(r.x + r.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, r.y + r.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
     }
@@ -1296,7 +1285,7 @@ class BossCombatTest {
         gameField(running, "assets", assets);
         gameField(running, "touchControls", touch);
         gameField(running, "currentLevelIndex", bossLevelIndex());
-        gameField(running, "coinsCollected", 19);
+        gameField(running, "coinsCollected", 20);
         gameField(running, "player", new Player(assets, running, 0, 0));
         var load = KimeriaGame.class.getDeclaredMethod("loadLevel"); load.setAccessible(true);
         var enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);
@@ -1307,21 +1296,13 @@ class BossCombatTest {
         choose.setAccessible(true);
         load.invoke(running);
         Level world = (Level) levelField.get(running);
-        enter.invoke(running); // forest-walls holds the Bat ingredient (#417).
+        walkTo(world, running, "forest-ridge"); // it holds the Bat ingredient (D243)
         world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast)
             .filter(c -> c.type() == ItemType.BAT).forEach(Collectable::collideWithPlayer);
-        enter.invoke(running); // forest-fissure (#366) holds no collectable
-        enter.invoke(running); // forest-glade (#331) holds none either: its wolf is not secured by a pickup
-        enter.invoke(running); // forest-roost (#330) holds none either
-        enter.invoke(running); // forest-hollow (#645) holds none either
-        enter.invoke(running); // forest-ridge (#525) holds none either
-        enter.invoke(running); // forest-copse (#855) holds none either: the decoy is no pickup; its side room holds three coins (#947)
+        walkTo(world, running, "forest-copse"); // its side room holds three coins (#947)
         enterTheDen(world, running, "forest-copse-den");
         coinsHere(world).get(0).collideWithPlayer();
         leaveTheDen(world, running, "forest-copse-den");
-        enter.invoke(running); // forest-gate (#852) holds none either
-        enter.invoke(running); // forest-canopy
-        world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).forEach(Collectable::collideWithPlayer);
         enter.invoke(running); // forest-fork (#856)
         takeTheMushroomFromTheDen(world, running);
         enter.invoke(running); // Healer secures forest-fork before opening.
@@ -1330,7 +1311,7 @@ class BossCombatTest {
             firstMeeting.completeText(com.jlogicsoftware.kimeria.localization.Language.ENGLISH));
         assertEquals(23, running.coinsCollected());
         choose.invoke(running, com.jlogicsoftware.kimeria.ui.HealerDialogue.Choice.RETURN);
-        for (int i = 0; i < 7; i++) enter.invoke(running); // walls, fissure, glade, roost, hollow, ridge, copse
+        walkTo(world, running, "forest-copse");
         enterTheDen(world, running, "forest-copse-den");
         coinsHere(world).forEach(Collectable::collideWithPlayer);
         assertEquals(25, running.coinsCollected());
@@ -1338,10 +1319,10 @@ class BossCombatTest {
         assertEquals(23, running.coinsCollected(), "Only this revisit's two provisional coins roll back");
         assertEquals(2, coinsHere(world).size());
         world.resetCurrentRoom(new Player(assets, running, 0, 0)); // the arrival after the reset is not played out here
-        assertTrue(running.artifacts().hasFullSet("forest-2"));
+        assertTrue(running.artifacts().hasFullSet("forest-3"));
         coinsHere(world).forEach(Collectable::collideWithPlayer);
         leaveTheDen(world, running, "forest-copse-den");
-        for (int i = 0; i < 4; i++) enter.invoke(running); // gate, canopy, fork, the healer
+        for (int i = 0; i < 2; i++) enter.invoke(running); // fork, the healer
         var returningMeeting = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
         var language = com.jlogicsoftware.kimeria.localization.Language.ENGLISH;
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_RETURN_GREETING.t(language), returningMeeting.completeText(language));
@@ -1355,25 +1336,26 @@ class BossCombatTest {
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_PAID.t(language), paidMeeting.completeText(language),
             "Paid acknowledgement stays separate from repeat recognition");
         assertEquals(19, running.coinsCollected());
-        assertEquals(5, running.artifacts().bossWeaponDamageMultiplier("forest-2"));
+        assertEquals(5, running.artifacts().bossWeaponDamageMultiplier("forest-3"));
         choose.invoke(running, com.jlogicsoftware.kimeria.ui.HealerDialogue.Choice.FIGHT);
         enter.invoke(running);
         rebuild.invoke(running, false);
         assertEquals(19, running.coinsCollected(), "Boss death must not refund payment");
-        assertEquals(5, running.artifacts().bossWeaponDamageMultiplier("forest-2"));
+        assertEquals(5, running.artifacts().bossWeaponDamageMultiplier("forest-3"));
         assertFalse(world.healerAhead());
         gameField(running, "pauseMenu", new com.jlogicsoftware.kimeria.ui.Menu(null, null,
             List.of(new com.jlogicsoftware.kimeria.ui.MenuItem(() -> "Resume", () -> {})), null));
         var restart = KimeriaGame.class.getDeclaredMethod("restartLevel"); restart.setAccessible(true);
         restart.invoke(running); load.invoke(running);
-        assertEquals(19, running.coinsCollected());
-        assertEquals(1, running.artifacts().bossWeaponDamageMultiplier("forest-2"));
+        assertEquals(20, running.coinsCollected());
+        assertEquals(1, running.artifacts().bossWeaponDamageMultiplier("forest-3"));
         assertTrue(running.artifacts().items().isEmpty());
         Level restarted = (Level) levelField.get(running);
         assertEquals(0, restarted.forestCoinsSecured());
-        assertEquals(0, restarted.objects.stream().filter(Collectable.class::isInstance).count(), "the entry room holds nothing (#947); the Bat is in forest-walls (#417)");
-        for (int i = 0; i < 9; i++) enter.invoke(running);
-        assertEquals(1, coinsHere(restarted).size(), "the canopy's coin is back");
+        assertEquals(0, restarted.objects.stream().filter(Collectable.class::isInstance).count(), "the first room holds nothing; the Bat is in forest-ridge (D243)");
+        walkTo(restarted, running, "forest-copse");
+        enterTheDen(restarted, running, "forest-copse-den");
+        assertEquals(3, coinsHere(restarted).size(), "the copse's coins are back");
     }
 
     @Test void escapePausesTheDialogueWithoutAdvancingTextAndResumeKeepsItsState() throws Exception {

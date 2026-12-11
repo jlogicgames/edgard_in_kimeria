@@ -52,7 +52,7 @@ class BossSummonTest {
     @AfterEach void tearDown() { harness.restoreGlobals(); }
 
     private void fight(float bossX, float heroX) {
-        level = harness.room("forest-2", "forest-boss");
+        level = harness.room("forest-3", "forest-boss");
         frames(40);
         boss = level.boss();
         place(boss.getX() + BOSS_CENTRE - 100, FLOOR);

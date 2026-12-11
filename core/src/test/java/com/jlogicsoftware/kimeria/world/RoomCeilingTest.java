@@ -98,8 +98,9 @@ class RoomCeilingTest {
         highestPointReached(roomOf("forest-1", 10), false, 60 * 20, 112);
     }
 
-    /** Entry, walls, fissure, glade, roost, hollow, ridge and canopy; the boss room (index 8) is enclosed by plain blocks and has no side walls to stand against. */
-    @Test void forest2KeepsTheHeroInside() { assertCannotLeave("forest-2", 10); }
+    @Test void forest2KeepsTheHeroInside() { assertCannotLeave("forest-2", 14); }
+    /** Glade, ridge, copse and fork; the boss room (index 4) is enclosed by plain blocks and has no side walls to stand against. */
+    @Test void forest3KeepsTheHeroInside() { assertCannotLeave("forest-3", 4); }
 
     /** The fissure room's exit ledge (top y 224, against the right wall, #366) is a 96 px head start up that wall. */
     @Test void theFissureRoomLedgeDoesNotLetTheHeroOverTheTop() {
@@ -107,8 +108,8 @@ class RoomCeilingTest {
     }
 
     @Test void everyRoomIsClosedFromAboveByASlabEndingAtItsTopEdge() {
-        for (String map : new String[]{"forest-0", "forest-1", "forest-2"}) {
-            int rooms = map.equals("forest-0") ? 6 : map.equals("forest-1") ? 11 : map.equals("forest-2") ? 4 : 2;
+        for (String map : new String[]{"forest-0", "forest-1", "forest-2", "forest-3"}) {
+            int rooms = map.equals("forest-0") ? 6 : map.equals("forest-1") ? 11 : 4;
             for (int index = 0; index < rooms; index++) {
                 Level level = roomOf(map, index);
                 Rectangle room = level.currentRoomBounds();
@@ -154,7 +155,7 @@ class RoomCeilingTest {
      * standing on the floor, in every room with a stone here.
      */
     @Test void theStoneLipIsInsideTheCameraViewWhileTheHeroStandsOnTheFloor() {
-        String[][] rooms = {{"forest-0", "3", "112"}, {"forest-2", "4", "92"}, {"forest-2", "8", "24"}, {"forest-2", "9", "40"}};
+        String[][] rooms = {{"forest-0", "3", "112"}, {"forest-2", "4", "92"}, {"forest-2", "11", "24"}, {"forest-2", "8", "40"}, {"forest-2", "3", "100"}, {"forest-2", "7", "130"}, {"forest-2", "13", "100"}};
         for (String[] r : rooms) {
             Level level = roomOf(r[0], Integer.parseInt(r[1]));
             var stone = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.FallingStone.class::isInstance)

@@ -51,7 +51,7 @@ class BlindRunnerTest {
     private static final int DELAY_FRAMES = 120, JUMP_MIN = 25, JUMP_SPAN = 60, JUMP_HOLD_FRAMES = 14;
     private static final int COLUMN_PX = 32, TOP_DEATH_COLUMNS = 5, TOP_STUCK_COLUMNS = 3;
     private static final String REPORT_FILE = "build/reports/blind-runner.txt";
-    private static final String REASON = "reworked in step 3 of the longer Forest";
+    private static final String REASON = "a room of forest-2 held to forest-3's limit since D243, reworked with forest-3 (#953, #954)";
     /** Object types that cannot hurt the hero or are not objects of the room's play: everything else counts as a threat in the report. */
     private static final Set<String> HARMLESS = Set.of("Decor", "Wall", "Platform", "Room", "RoomStart", "RoomExit", "Hint", "Collectable",
         "FallingPlatform", "Trigger", "Torch", "Stone", "Escalator", "Ladder", "FireballRefill", "Player", "Deadline", "Checkpoint",
@@ -62,7 +62,7 @@ class BlindRunnerTest {
     /** Rooms over their limit today ("map/room" to passes measured, REASON). A ratchet only goes down; slack would hide a later rise. */
     private record Row(int passes, String reason) { }
     private static final Map<String, Row> RATCHET = Map.ofEntries(
-        Map.entry("forest-2/forest-glade", new Row(8, REASON)));
+        Map.entry("forest-3/forest-glade", new Row(12, REASON)), Map.entry("forest-3/forest-ridge", new Row(4, REASON)), Map.entry("forest-3/forest-fork", new Row(2, REASON)));
 
     private enum End { PASSED, DEAD, STUCK }
 

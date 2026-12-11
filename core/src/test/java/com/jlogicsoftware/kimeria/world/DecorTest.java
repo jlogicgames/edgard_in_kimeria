@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DecorTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** Bushes authored per shipped map (docs/ART_DIRECTION.md, placement table). */
-    private static final Map<String, Integer> BUSHES = Map.of("forest-0", 12, "forest-1", 4, "forest-2", 11);
+    private static final Map<String, Integer> BUSHES = Map.of("forest-0", 12, "forest-1", 4, "forest-2", 10, "forest-3", 1);
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { harness.setUp(); }
@@ -205,7 +205,7 @@ class DecorTest {
     // ---- The flower decoys (#833, #840, D202): the four flower kinds, bright and harmless, brush like the bush and are rare ----
 
     /** Flower objects authored per shipped map, all four kinds together (docs/ART_DIRECTION.md, "The flower decoy"): 6 in the whole forest (#946 took the one of forest-1-escalators: a pit stands there). */
-    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 4, "forest-1", 2, "forest-2", 0);
+    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 4, "forest-1", 2, "forest-2", 0, "forest-3", 0);
     private static final int TOTAL_FLOWERS = 6;
     private static final int MAX_FLOWERS_PER_LEVEL = 8; // tools/check_tiled_links.py FLOWERS_MAX_PER_MAP
     private static final float FLOWERS_LETHAL_GAP = 48f; // tools/check_tiled_links.py FLOWERS_LETHAL_GAP
@@ -462,7 +462,7 @@ class DecorTest {
     // ---- Static look-alike mushrooms (#299): the "lookalike" kind, a pale cap-and-stem tuft that never reacts ----
 
     /** Static look-alikes authored per shipped map: one, in forest-2 only (docs/ORIGINAL_TRAPS.md, "Static look-alikes"). */
-    private static final Map<String, Integer> LOOKALIKES = Map.of("forest-0", 0, "forest-1", 0, "forest-2", 1);
+    private static final Map<String, Integer> LOOKALIKES = Map.of("forest-0", 0, "forest-1", 0, "forest-2", 1, "forest-3", 0);
     private static final int MAX_STILL_PER_LEVEL = 2;
     private static final float LOOKALIKE_WIDTH = 24f, LOOKALIKE_HEIGHT = 16f;
 
@@ -573,10 +573,10 @@ class DecorTest {
     }
 
     /**
-     * Crowns per shipped map (#635, D162; docs/ART_DIRECTION.md, decor tier): about one tree per screen. forest-2's two side rooms
-     * are caves and hold none (#873): 16, not the 18 it had while each had a tree.
+     * Crowns per shipped map (#635, D162; docs/ART_DIRECTION.md, decor tier): about one tree per screen. forest-3's two side rooms
+     * are caves and hold none (#873).
      */
-    private static final Map<String, Integer> CROWNS = Map.of("forest-0", 7, "forest-1", 10, "forest-2", 15);
+    private static final Map<String, Integer> CROWNS = Map.of("forest-0", 7, "forest-1", 10, "forest-2", 20, "forest-3", 12);
     private static final Map<String, SpriteSheets.Sheet> CROWN_SHEETS = Map.of("crown-droop", SpriteSheets.DECOR_CROWN_DROOP,
         "crown-broad", SpriteSheets.DECOR_CROWN_BROAD, "crown-round", SpriteSheets.DECOR_CROWN_ROUND,
         "crown-droop-fine", SpriteSheets.DECOR_CROWN_DROOP_FINE, "crown-broad-fine", SpriteSheets.DECOR_CROWN_BROAD_FINE,

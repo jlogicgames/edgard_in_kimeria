@@ -117,8 +117,8 @@ keeps that the healer was met ([D226](DECISIONS.md#d226-entering-a-room-saves-th
 
 ## Recipe, payment and encounter boundary
 
-- Require a secured Bat and Mushroom and the price in coins, the map's `coinPrice` (6 in `forest-2`), counted over every
-  level of the Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). `forest-2` holds six coins and `forest-1` one. Provisional
+- Require a secured Bat and Mushroom and the price in coins, the map's `coinPrice` (6 in `forest-3`), counted over every
+  level of the Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). `forest-3` holds five coins, `forest-2` one and `forest-1` one, so at least one is brought from an earlier level (D243). Provisional
   pickups become secured at healer entry. A level with no price sells no elixir. Each pickup identity is counted once, including after repeated visits/deaths.
 - Consume Bat, Mushroom and exactly the price once; the surplus coins stay.
   Remove the two inventory icons, immediately drink the elixir and acknowledge payment. The state is settled before the paid screen opens; D132 (#541) only adds the picture: the three checklist icons, waiting in a column left of the "Paid" message, take off in turn and fly to the healer's portrait (0.5, 0.7, 0.9 s, 0.6 s each, a `handover` sound at each arrival), then the elixir flies from the healer to Edgard (1.7 s, 0.8 s, a soft green light, an `elixir` sound). Nothing waits for it, the pause freezes it, and with instant text there is no flight (one `elixir` sound). On the fairy piece (`HEALER_TALE_FAIRY`, the start of `forest-0`) the fairy twinkles in by the healer's portrait, flies to Edgard's and hovers beside his head until the tale closes (D132, #539).
@@ -355,7 +355,7 @@ in the five `assets/localization/*.json` catalogs, addressed by typed `Msg` keys
 no new destination, quest or explanation of the darkness is added.
 
 A fresh final advance emits CONTINUE once. KimeriaGame then performs its existing
-level completion: secures pickups, and, as `forest-2` is the last level, opens the ending
+level completion: secures pickups, and, as `forest-3` is the last level, opens the ending
 scroll instead of wrapping. No save is written at dialogue entry,
 and no dialogue/checkpoint flag is persisted; see [MVP.md](MVP.md).
 Paused Restart Level still restarts the

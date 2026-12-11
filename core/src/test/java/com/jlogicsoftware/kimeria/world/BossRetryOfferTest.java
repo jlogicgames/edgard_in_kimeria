@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class BossRetryOfferTest {
     /** The rooms of {@code forest-2} by play order: the canopy, then {@code forest-fork} (#856, the room before the boss, so the pre-boss healer's stop is its exit), then the boss. */
-    private static final int CANOPY = 9, FORK = 10, BOSS_ROOM = 11;
+    private static final int FORK = 7, BOSS_ROOM = 8;
 
     private final Assets assets = new Assets() {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
@@ -58,8 +58,14 @@ class BossRetryOfferTest {
 
     private Level forest() {
         Gdx.files = new HeadlessFiles();
-        com.jlogicsoftware.kimeria.tiled.TiledMapData.load("tiles/forest-2.tmx", assets);
-        return new Level(assets, game, player(), "forest-2", Rectangle::new);
+        com.jlogicsoftware.kimeria.tiled.TiledMapData.load("tiles/forest-3.tmx", assets);
+        return new Level(assets, game, player(), "forest-3", Rectangle::new);
+    }
+
+    /** Walks on to {@code forest-glade}, the second room, in which the tests below place their own objects. */
+    private Level toTheGlade(Level level) {
+        while (!level.currentRoomName().equals("forest-glade")) level.enterNextRoom(player());
+        return level;
     }
 
     private void collect(Level level, ItemType... types) {
@@ -74,6 +80,8 @@ class BossRetryOfferTest {
         f.setAccessible(true);
         return f.getBoolean(level);
     }
+
+    private static final String DEN = "forest-fork-den";
 
     private static int currentRoom(Level level) throws Exception {
         Field f = Level.class.getDeclaredField("currentRoom");
@@ -171,7 +179,7 @@ class BossRetryOfferTest {
         assertEquals(0, level.bossRetryOffers().deaths(), "deaths on the way to the boss are ordinary retries");
         while (currentRoom(level) < FORK) level.enterNextRoom(player());
         level.prepareHealer();
-        artifacts.drinkBossElixir("forest-2");
+        artifacts.drinkBossElixir("forest-3");
         level.commitBossEncounter();
         level.enterNextRoom(player());
         for (int death = 0; death < 40; death++) { dieInTheFight(level); assertFalse(level.takeBossRetryOffer()); }
@@ -183,7 +191,7 @@ class BossRetryOfferTest {
         commitAndEnterBossRoom(level);
         for (int death = 0; death < 9; death++) dieInTheFight(level);
         assertEquals(9, level.bossRetryOffers().deaths());
-        artifacts.drinkBossElixir("forest-2"); // the elixir is in effect: the tenth death does not count
+        artifacts.drinkBossElixir("forest-3"); // the elixir is in effect: the tenth death does not count
         dieInTheFight(level);
         assertFalse(level.takeBossRetryOffer());
         assertEquals(9, level.bossRetryOffers().deaths());
@@ -202,7 +210,7 @@ class BossRetryOfferTest {
         assertFalse(fightCommitted(level), "the fight lock is lifted");
         assertNull(level.boss(), "the boss room is left");
         assertEquals(0, currentRoom(level));
-        assertEquals(new Vector2(34, 256), level.player.position, "the first entrance, like a collection return");
+        assertEquals(new Vector2(8, 256), level.player.position, "the first entrance, like a collection return");
         assertEquals(0, level.bossRetryOffers().deaths());
         assertEquals(0, level.bossRetryOffers().refusals());
         while (currentRoom(level) < FORK) level.enterNextRoom(player());
@@ -220,38 +228,29 @@ class BossRetryOfferTest {
         assertThrows(IllegalStateException.class, () -> level.returnAfterBossRetryOffer(player()));
     }
 
-    /**
-     * The collapsed platform 115 closes the climb to the canopy's coin until Restart Level (D26; before #856 it hid Mushroom 95 as
-     * well, which now lies in the decoy's side room, off every one-shot support); after the offer is accepted the canopy is as authored again.
-     */
-    @Test void acceptingRestoresTheCollapsedPlatformSoTheCoinOnTheAscentIsReachableAgain() throws Exception {
-        Level level = forest();
-        for (int room = 0; room < CANOPY; room++) level.enterNextRoom(player());
-        var platform = (FallingPlatform) roomOwner(level, 115);
+    /** A collapsed one-shot platform stays gone until Restart Level on an ordinary return (D26); after the offer is accepted it is as authored again. */
+    @Test void acceptingRestoresACollapsedPlatform() throws Exception {
+        Level level = toTheGlade(forest());
+        TiledObject authored = new TiledObject();
+        authored.id = 2010; authored.type = "FallingPlatform"; authored.x = 4064; authored.y = 256; authored.width = 32; authored.height = 16;
+        level.map.layer("SpawnPoints").add(authored);
+        level.resetCurrentRoom(player());
+        var platform = (FallingPlatform) roomOwner(level, 2010);
         platform.collideWithActor(); platform.update(8f); platform.update(2f);
         assertTrue(platform.isRemoved(), "the one-shot platform is spent");
-        level.enterNextRoom(player());
+        while (currentRoom(level) < FORK) level.enterNextRoom(player());
         level.prepareHealer();
-        level.returnForCollection(player()); // an ordinary return keeps it as played (D26)
-        for (int room = 0; room < CANOPY; room++) level.enterNextRoom(player());
-        assertTrue(roomOwner(level, 115).isRemoved(), "a collection return keeps the collapsed platform");
-        level.enterNextRoom(player());
-        level.prepareHealer();
-        level.commitBossEncounter();
-        level.enterNextRoom(player());
+        level.returnForCollection(player()); toTheGlade(level); // an ordinary return keeps it as played (D26)
+        assertTrue(roomOwner(level, 2010).isRemoved(), "a collection return keeps the collapsed platform");
+        commitAndEnterBossRoom(level);
         for (int death = 0; death < 10; death++) dieInTheFight(level);
         assertTrue(level.takeBossRetryOffer());
-        level.returnAfterBossRetryOffer(player());
-        for (int room = 0; room < CANOPY; room++) level.enterNextRoom(player());
-        var restored = (FallingPlatform) roomOwner(level, 115);
+        level.returnAfterBossRetryOffer(player()); toTheGlade(level);
+        var restored = (FallingPlatform) roomOwner(level, 2010);
         assertNotSame(platform, restored);
         assertFalse(restored.isRemoved());
         assertFalse(restored.isFalling());
         assertTrue(level.fallingPlatforms.contains(restored), "back among the live platforms");
-        assertTrue(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN),
-            "the coin on the ascent is still there to collect");
-        assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.MUSHROOM),
-            "#856: the Mushroom is no longer in the canopy, it lies in the decoy's side room");
     }
 
     /**
@@ -259,24 +258,28 @@ class BossRetryOfferTest {
      * killed monster stay secured, and a coin or ingredient is never paid twice.
      */
     @Test void acceptingRebuildsMutableWorldAsAuthoredButKeepsSecuredLootAndKilledMonsters() throws Exception {
-        Level level = forest();
-        float authoredBatX = bat(level).getX();
+        Level level = toTheGlade(forest());
         // A chain of mutable owners beside the shipped route, as the room-state tests build it (ids 2000 to 2003).
         TiledObject falling = new TiledObject();
-        falling.id = 2000; falling.type = "FallingPlatform"; falling.x = 416; falling.y = 256; falling.width = 32; falling.height = 16;
+        falling.id = 2000; falling.type = "FallingPlatform"; falling.x = 4064; falling.y = 256; falling.width = 32; falling.height = 16;
         level.map.layer("SpawnPoints").add(falling);
         TiledObject trigger = new TiledObject();
-        trigger.id = 2001; trigger.type = "Trigger"; trigger.name = "approach"; trigger.x = 96; trigger.y = 288; trigger.width = 32; trigger.height = 32;
+        trigger.id = 2001; trigger.type = "Trigger"; trigger.name = "approach"; trigger.x = 3744; trigger.y = 288; trigger.width = 32; trigger.height = 32;
         level.map.layer("SpawnPoints").add(trigger);
         TiledObject door = new TiledObject();
-        door.id = 2002; door.type = "Actionable"; door.name = "approach"; door.x = 416; door.y = 272; door.width = 32; door.height = 48;
+        door.id = 2002; door.type = "Actionable"; door.name = "approach"; door.x = 4064; door.y = 272; door.width = 32; door.height = 48;
         door.properties.put("type", "Wall");
         level.map.layer("SpawnPoints").add(door);
         TiledObject lift = new TiledObject();
-        lift.id = 2003; lift.type = "Escalator"; lift.name = "approach"; lift.x = 440; lift.y = 272; lift.width = 32; lift.height = 16;
+        lift.id = 2003; lift.type = "Escalator"; lift.name = "approach"; lift.x = 4088; lift.y = 272; lift.width = 32; lift.height = 16;
         lift.properties.put("offPos", "2");
         level.map.layer("SpawnPoints").add(lift);
+        TiledObject survivor = new TiledObject(); // beside the room's own wolf, which dies
+        survivor.id = 2020; survivor.type = "Bat"; survivor.x = 4100; survivor.y = 160; survivor.width = 16; survivor.height = 16;
+        survivor.properties.put("isVertical", "true"); survivor.properties.put("offNeg", "1"); survivor.properties.put("offPos", "1");
+        level.map.layer("SpawnPoints").add(survivor);
         level.resetCurrentRoom(player());
+        float authoredBatX = bat(level).getX();
         Enemy<?> surviving = bat(level), killed = otherEnemy(level, surviving);
 
         killed.collidedWithActor(true);
@@ -288,10 +291,10 @@ class BossRetryOfferTest {
         assertTrue(roomOwner(level, 2002).isRemoved(), "the door is open");
         var movedLift = level.escalators.get(0);
         assertEquals(Escalator.State.IDLE, movedLift.getState(), "the lever stopped the lift");
-        level.enterNextRoom(player());
-        collect(level, ItemType.BAT); // the Bat ingredient (#417)
-        while (currentRoom(level) < CANOPY) level.enterNextRoom(player());
-        collect(level, ItemType.COIN); // the linear rooms' only coin (#947)
+        while (!level.currentRoomName().equals("forest-ridge")) level.enterNextRoom(player());
+        collect(level, ItemType.BAT);
+        while (currentRoom(level) < FORK) level.enterNextRoom(player());
+        takeDenCoins(level); // the linear rooms hold none (#947)
         commitAndEnterBossRoom(level);
         assertTrue(artifacts.hasIngredient(ItemType.BAT), "secured on the way");
         int coinsKept = coins.get(), securedCoins = level.forestCoinsSecured();
@@ -299,7 +302,7 @@ class BossRetryOfferTest {
         for (int death = 0; death < 10; death++) dieInTheFight(level);
         assertTrue(level.takeBossRetryOffer());
 
-        level.returnAfterBossRetryOffer(player());
+        level.returnAfterBossRetryOffer(player()); toTheGlade(level);
 
         assertEquals(coinsKept, coins.get(), "no coin is taken back or paid twice");
         assertTrue(artifacts.hasIngredient(ItemType.BAT), "the secured ingredient stays in the inventory");
@@ -319,9 +322,30 @@ class BossRetryOfferTest {
         assertEquals(Escalator.State.RUN, level.escalators.get(0).getState(), "the lift runs as authored");
         level.enterNextRoom(player());
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.BAT),
-            "the secured Bat is not on the wall again");
+            "the secured Bat is not over the ledge again");
         assertEquals(securedCoins, level.forestCoinsSecured(), "collected identities stay collected");
-        while (currentRoom(level) < CANOPY) level.enterNextRoom(player());
+        while (currentRoom(level) < FORK) level.enterNextRoom(player());
+        enterDen(level);
         assertEquals(List.of(), level.objects.stream().filter(o -> o instanceof Collectable c && c.type() == ItemType.COIN).toList(), "the secured coin stays collected");
+    }
+
+    private void takeDenCoins(Level level) {
+        enterDen(level);
+        collect(level, ItemType.COIN);
+        stand(level, level.roomLayout.rooms.get(level.roomLayout.decoyNamed(DEN).sideRoom()).exit());
+        level.beginLeaving();
+        level.enterNextRoom(player());
+    }
+
+    private void enterDen(Level level) {
+        stand(level, level.roomLayout.decoyNamed(DEN).rect());
+        assertTrue(level.atDecoy());
+        level.beginLeaving();
+        level.enterNextRoom(player());
+        assertTrue(level.inSideRoom());
+    }
+
+    private static void stand(Level level, Rectangle r) {
+        level.player.position.set(r.x + r.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, r.y + r.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
     }
 }

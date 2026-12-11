@@ -52,7 +52,7 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
   patrol routes and linked interactive objects within their owner room. Moving
   entities retain ownership. Cross-room trigger links are rejected.
 - `Decor` (SpawnPoints, 32x24, property `kind` = `bush`, optional `mirror`) is cosmetic scenery: place it with
-  `y = floor - 24` (add 16 in a layer offset by -16, as forest-2's SpawnPoints is); `tools/check_tiled_links.py`
+  `y = floor - 24` (add 16 in a layer offset by -16, as the SpawnPoints of forest-2 and forest-3 are); `tools/check_tiled_links.py`
   rejects an unknown kind or a bush not standing on a block. `kind` = `lookalike` (24x16, `y = floor - 16`) is the static pale look-alike
   tuft of the honey fungus pair (#299): at most two per map, after an active mushroom, never on an active mushroom's zone, a hint zone or a trap/pickup.
 - A branch always grows from a trunk (D122): a `Platform`/`FallingPlatform` with `skin=branch`, a `FallingBranch`, a `HangingHive`
@@ -71,13 +71,13 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
   updates its lists in `tools/parallax_game.py` and runs `validateParallax`. From 736 px wide it also needs pieces in its middle
   (D153), and a room with a falling or thrown stone takes no canopy (D113).
 - `HangingVine` (SpawnPoints, 8x40, no properties) is cosmetic scenery that sways when a falling stone lands within 160 px:
-  place it with `y` = the room's top (add 16 in forest-2's offset SpawnPoints layer) and a `FallingStone` in the same room
+  place it with `y` = the room's top (add 16 in forest-2's and forest-3's offset SpawnPoints layer) and a `FallingStone` in the same room
   within reach; `tools/check_tiled_links.py` rejects a vine that hangs from nothing or that no stone can move. A map without a stone gets no vine.
 - `FallingStone`: its `y` is its lip's top and the stone appears and drops from there (D194, #792; no `lipTop`, a map that carries it fails
-  the load; add 16 in forest-2's offset layer for the world y). It hangs from the room top, directly under a solid block or directly
+  the load; add 16 in forest-2's and forest-3's offset layer for the world y). It hangs from the room top, directly under a solid block or directly
   under a drawn tile row over its column, and its lip ends above the landing floor; `FallingTrapLayout.validate` and
   `tools/check_tiled_links.py` check it.
-- `HoneyFungus` (harmless) and `FalseHoneyFungus` (lethal spore cloud) (SpawnPoints, 24x16, `y = floor - 16`, add 16 in forest-2's offset
+- `HoneyFungus` (harmless) and `FalseHoneyFungus` (lethal spore cloud) (SpawnPoints, 24x16, `y = floor - 16`, add 16 in forest-2's and forest-3's offset
   layer; optional `zone` / `zoneLeft` / `zoneRight` in px, default 64, at least 64 for the lethal one and 24 for the harmless one, 0 leaves a
   side unused) swell for the shared `TrapWarnings` duration when the hero enters the zone, then burst once and are spent (D63). Both need the
   thorn jump envelope (64 px of floor either side, 96 px of free height), a zone off the entrance, and the lethal one a cloud

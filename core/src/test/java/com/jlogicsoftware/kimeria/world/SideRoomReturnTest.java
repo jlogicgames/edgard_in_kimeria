@@ -197,7 +197,7 @@ class SideRoomReturnTest {
     // ---- the two dens of forest-2 ----
 
     private Level den(String longRoom, String den) {
-        Level level = h.room("forest-2", longRoom);
+        Level level = h.room("forest-3", longRoom);
         stand(level, level.roomLayout.decoys.stream().filter(d -> d.side().equals(den)).findFirst().orElseThrow().rect());
         level.beginLeaving();
         level.enterNextRoom(fresh());

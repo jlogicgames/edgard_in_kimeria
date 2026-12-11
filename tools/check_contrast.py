@@ -48,7 +48,7 @@ import parallax_sprites as sprites
 from check_tiled_links import decor_trunk_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
-MAPS = ('forest-0', 'forest-1', 'forest-2')
+MAPS = ('forest-0', 'forest-1', 'forest-2', 'forest-3')
 ACTIVE_OUTLINE_MIN = 0.28
 DECOR_OUTLINE_MAX = 0.20
 DECOR_BODY_MIN, DECOR_BODY_MAX = 0.08, 0.20

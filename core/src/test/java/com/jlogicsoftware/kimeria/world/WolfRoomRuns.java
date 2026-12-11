@@ -38,8 +38,8 @@ final class WolfRoomRuns {
      * tile (soil left there, as by a mound moved without repainting, fails). At least {@code atLeast} cells must have been seen.
      */
     static void assertOpenGroundHasTopTiles(HeadlessLevelHarness h, String room, int atLeast) {
-        Rectangle bounds = h.room("forest-2", room).currentRoomBounds();
-        TiledMapData map = TiledMapData.load("tiles/forest-2.tmx", h.assets());
+        Rectangle bounds = h.room("forest-3", room).currentRoomBounds();
+        TiledMapData map = TiledMapData.load("tiles/forest-3.tmx", h.assets());
         int tops = 0;
         for (TiledObject c : map.layer("Collisions")) {
             if ("Platform".equals(c.type) || "QuickSand".equals(c.type) || c.x < bounds.x || c.x >= bounds.x + bounds.width || c.y < TILE) continue;
@@ -101,7 +101,7 @@ final class WolfRoomRuns {
     static int[] sweepWaits(HeadlessLevelHarness h, String room, BiFunction<Level, Integer, WolfPerchRoute> walker, int afterBay) {
         int[] counts = new int[4];
         for (int wait = 0; wait <= WAIT_CAP; wait += WAIT_STEP) {
-            Level level = h.room("forest-2", room);
+            Level level = h.room("forest-3", room);
             Run run = run(h, level, walker.apply(level, wait), 0, afterBay);
             assertTrue(run.killedIn() == null || run.killedIn() == Wolf.State.RECOVER, "no stomp outside its recovery: wait " + wait + " " + run);
             counts[(wait > WAIT_SHORT ? 2 : 0) + (run.out() ? 1 : 0)]++;
@@ -116,7 +116,7 @@ final class WolfRoomRuns {
     static void assertAJumpingPerchedHeroIsNeverBitten(HeadlessLevelHarness h, String room, float left, float right, float top) {
         for (float centre = left + 6; centre <= right - 6; centre += 13)
             for (int every = JUMP_SOONEST; every <= JUMP_RAREST; every += JUMP_STEP) {
-                Level level = h.room("forest-2", room);
+                Level level = h.room("forest-3", room);
                 level.player.position.set(centre - HeroBody.CENTRE, top - 48);
                 level.player.velocity().setZero();
                 for (int f = 0; f < JUMP_WATCH; f++) {

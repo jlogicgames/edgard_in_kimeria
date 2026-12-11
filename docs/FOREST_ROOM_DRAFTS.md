@@ -4,102 +4,12 @@ The cards of the rooms of [#952](https://github.com/jlogicgames/edgard_in_kimeri
 [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954), approved by the author on 2026-12-11, for the build. They are not in [ROOM_CARDS.md](ROOM_CARDS.md), which holds built rooms only:
 a room's draft moves there, measured, with its map, and leaves this page; the page goes when the last one is built. Plan: [FOREST_PLAN.md](FOREST_PLAN.md).
 Where the two differ the draft wins: about 75 % of the Forest's coins lie in the hell dens (the author, 2026-12-11). Five of the seven do: three in
-`forest-copse-den`, two in `forest-fork-den`, and they move to `forest-3` with the dens; the other two lie in `forest-1-tree` and `forest-canopy`. The price is six, so the
+`forest-copse-den`, two in `forest-fork-den`, and they lie in `forest-3` with the dens since D243; the other two lie in `forest-1-tree` and `forest-canopy`. The price is six, so the
 elixir needs at least four from the dens. The rooms drafted here hold no coin.
 
 Positions are room-relative px, starting values. Ground is `x0-x1 @ top y` (a gap is a pit, unless listed as a hollow with its floor at y 352). Times are estimates.
 
-## forest-2
-
-### forest-scree
-
-- **Size, time:** 960 px, about 8 s
-- **Knot:** A leading stone in a pocket (its shards in view), then a second one on a pit's lip with two rotten logs behind it.
-- **Passed by:** Stop for the stone, then run the logs without a stop.
-- **Ground:** 0-400 @ 304, 400-448 @ 288, 672-960 @ 304; rotten logs 496-544 @ 288, 592-640 @ 288
-- **Objects:** leading stone 288, leading stone 424, thorn root 752, YellowMob 850
-
-### forest-ditch
-
-- **Size, time:** 880 px, 8-9 s
-- **Knot:** A leg-hold waited out inside a snail's line; a bat over the last pit.
-- **Passed by:** Hop the gob on the spot while the jaws snap, cross them shut; jump the pit with the bat high.
-- **Ground:** 0-208 @ 304, 256-400 @ 304, 448-640 @ 304, 688-880 @ 304
-- **Objects:** leg-hold 312, snail 500 (its line from 273), bat 664 (y 200-290)
-
-### forest-weir
-
-- **Size, time:** 1040 px, 9-11 s
-- **Knot:** A leading stone on the line of a low swarm.
-- **Passed by:** Wait for the swarm to turn on the 32 px step, drop in after it, trip the stone, stop, hop the swarm.
-- **Ground:** 0-160 @ 304, 160-256 @ 272, 256-560 @ 304, 560-640 @ 288, 640-1040 @ 304
-- **Objects:** leading stone 400, swarm 440 (300-440 at y 286), RedMob 800
-
-### forest-sieve
-
-- **Size, time:** 928 px, 8-11 s
-- **Knot:** Pit, vertical swarm and a root at a lip jump's landing (64 px past the pit).
-- **Passed by:** Take off early, with the swarm high, and land short of the root; step back from the beetle.
-- **Ground:** 0-256 @ 304, 304-544 @ 304, 592-928 @ 304
-- **Objects:** swarm 280 (y 160-290), thorn root 368, beetle 460, thorn root 656
-
-### forest-burrow
-
-- **Size, time:** 1008 px, about 9 s
-- **Knot:** A beetle just past a deadfall's vine: a jump lands on it, a stop brings it.
-- **Passed by:** Trip the vine, step back, let log and beetle spend themselves. The ledge is the blue portal's; the cave is issue 960.
-- **Ground:** 0-480 @ 304, 480-656 @ 272, 656-1008 @ 304; one-way 720-800 @ 240
-- **Objects:** beetle 285, deadfall 360, snail 620 (its line from 490)
-
-### forest-swing
-
-- **Size, time:** 960 px, 9-11 s
-- **Knot:** A running platform carries the hero under a thorn vine to an islet under a hive (the hive hangs over the islet, never over the platform: its load check).
-- **Passed by:** Walk against the platform; land on the islet's edge in the calm.
-- **Ground:** 0-224 @ 304, 512-576 @ 304, 624-960 @ 304; moving platform 240-304 @ 272, to x 496
-- **Objects:** thorn vine 400, hive 544, thorn root 760
-
-### forest-verge
-
-- **Size, time:** 1168 px, 10-11 s
-- **Knot:** A lance root waited for under a leading stone with a low swarm behind.
-- **Passed by:** Draw the stone, hop the swarm, cross in the root's calm; a second stone past the last pit.
-- **Ground:** 0-400 @ 304, 464-560 @ 288, 560-752 @ 304, 816-1168 @ 304
-- **Objects:** swarm 200 (120-200 at y 286), leading stone 268, lance root 330, YellowMob 650, leading stone 850
-
 ## forest-3
-
-### forest-nest
-
-- **Size, time:** 1200 px, 10-12 s
-- **Knot:** 1: a cone on a pit's lip. 2: a cone over a snail's line. Pocket: the entrance, out of the magpie's 224 px.
-- **Passed by:** Stop when the shadow shows; two seconds to jump the pit; hop the gob standing.
-- **Ground:** 0-352 @ 304, 400-640 @ 304, 688-1200 @ 304
-- **Objects:** magpie 400 (a cone near 370), thorn root 510, magpie 900 (a cone near 860), snail 980 (its line from 753)
-
-### forest-perch
-
-- **Size, time:** 1100 px, 11-12 s
-- **Knot:** 1: cones over rotten logs: stop, but the log does not hold. 2: the same with a bat.
-- **Passed by:** Spend the cone at the edge, then run two logs to the islet inside the reload.
-- **Ground:** 0-256 @ 304, 448-512 @ 304, 704-1100 @ 304; rotten logs 288-336 @ 304, 368-416 @ 304, 544-592 @ 304, 624-672 @ 304
-- **Objects:** magpie 480 (a cone near 390), bat 608 (y 180-290), thorn root 880
-
-### forest-burr
-
-- **Size, time:** 1150 px, 12-15 s
-- **Knot:** 1: a hedgehog in a 48 px tunnel, a puffball at its mouth. 2: a leading stone at the far mouth. Pocket: a step 48 px up.
-- **Passed by:** Wait off the spores, strike it soft, stop at the far mouth.
-- **Ground:** 0-160 @ 304, 160-240 @ 256, 240-1150 @ 304; solid blocks x 480-720 y 176-256
-- **Objects:** hedgehog 350, puffball 446, hedgehog 600, leading stone 748, YellowMob 940
-
-### forest-quill
-
-- **Size, time:** 1150 px, 12-15 s
-- **Knot:** 1: rolled up below, a swarm above at jump height. 2: the same with a beetle behind.
-- **Passed by:** Wait and strike it soft; draw the beetle from the bank first.
-- **Ground:** 0-500 @ 304, 500-640 @ 272, 640-1150 @ 304
-- **Objects:** hedgehog 330, swarm 390 (270-390 at y 236), beetle 690, hedgehog 860, swarm 920 (800-920 at y 236)
 
 ### forest-tumble
 

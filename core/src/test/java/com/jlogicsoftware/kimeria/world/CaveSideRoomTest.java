@@ -39,7 +39,7 @@ class CaveSideRoomTest {
 
     @Test void everySideRoomOfTheForestIsACaveAndNoRoomOfTheRoute() {
         int sides = 0;
-        for (String name : new String[]{"forest-0", "forest-1", "forest-2"}) {
+        for (String name : new String[]{"forest-0", "forest-1", "forest-2", "forest-3"}) {
             RoomLayout layout = new RoomLayout(map(name));
             for (int i = 0; i < layout.rooms.size(); i++) {
                 assertEquals(layout.isSide(i), layout.rooms.get(i).cave(), layout.rooms.get(i).id());
@@ -50,18 +50,18 @@ class CaveSideRoomTest {
     }
 
     @Test void onlyASideRoomMayBeACave() {
-        TiledMapData map = map("forest-2");
+        TiledMapData map = map("forest-3");
         for (TiledObject marker : map.layer("Rooms")) if ("Room".equals(marker.type)) {
             marker.properties.put(RoomLayout.CAVE, "true");
             IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new RoomLayout(map));
             assertTrue(refused.getMessage().startsWith("Only a side room can be a cave"), refused.getMessage());
             return;
         }
-        fail("forest-2 has rooms");
+        fail("forest-3 has rooms");
     }
 
     @Test void aCaveInAMapWithoutItsRockLayersFailsTheLoad() {
-        TiledMapData map = map("forest-2");
+        TiledMapData map = map("forest-3");
         map.sceneryLayers.removeIf(layer -> Boolean.parseBoolean(layer.properties.get(RoomLayout.CAVE)));
         IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new ParallaxRenderer(map));
         assertTrue(refused.getMessage().contains("forest-copse-den"), refused.getMessage());
@@ -71,9 +71,9 @@ class CaveSideRoomTest {
     @Test void aCaveStartsNoGustAndLightsNoGlintAndTheRoomOutsideStillDoes() {
         for (String side : new String[]{"forest-copse-den", "forest-fork-den"}) {
             Rectangle view = new Rectangle(0, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
-            RoomLayout layout = new RoomLayout(map("forest-2"));
+            RoomLayout layout = new RoomLayout(map("forest-3"));
             RoomLayout.Decoy decoy = layout.decoyNamed(side);
-            Level level = h.room("forest-2", layout.rooms.get(decoy.longRoom()).id(), () -> view);
+            Level level = h.room("forest-3", layout.rooms.get(decoy.longRoom()).id(), () -> view);
 
             view.x = decoy.rect().x - VIEW_W / 2; // outside, the wind blows: the control
             int before = level.wind().gust();
@@ -97,7 +97,7 @@ class CaveSideRoomTest {
     }
 
     @Test void aCaveDrawsItsRockAndNoForestLayerAndAForestRoomDrawsNoRock() {
-        TiledMapData map = map("forest-2");
+        TiledMapData map = map("forest-3");
         ParallaxRenderer renderer = new ParallaxRenderer(map);
         RoomLayout layout = new RoomLayout(map);
         for (RoomLayout.Room room : layout.rooms) {

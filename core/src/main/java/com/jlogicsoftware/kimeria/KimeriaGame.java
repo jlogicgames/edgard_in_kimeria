@@ -112,7 +112,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final float[] STRIP_CLEAR = {TouchLayout.STRIP_RED, TouchLayout.STRIP_GREEN, TouchLayout.STRIP_BLUE};
     /** Black tint drawn over the menu backdrop of the Loading screen. */
     private static final float MENU_TINT_ALPHA = 0.2f;
-    private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2");
+    private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2", "forest-3");
     /** The level whose exit opens the book's chapter spread about the forest guardian before the next level loads (#776, D192). */
     private static final String FOREST_CHAPTER_SEAM = "forest-1";
     /** Play order of the shipped levels; read by {@code RoomCardsTest} (D72). */

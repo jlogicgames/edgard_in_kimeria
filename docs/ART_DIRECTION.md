@@ -621,7 +621,7 @@ and 0.38) lie 0.07 and 0.04 from the leaf-green glint, which would not be seen o
 lie under the glint's reach (the fleck is 0.17 to 0.23 from them); the bark never lights.
 
 **Measured on the shipped rooms (2026-11-28; `WindRoomsTest`).** At the first, middle and last camera each gust lights at least
-**11** crown or mid glints and the calm none. `forest-1-escalators` and `forest-1-climb` have no tree (D162) and no mid glint in
+**11** crown or mid glints and the calm none. The last camera of `forest-nest`, whose right half has no crown either, lights none (grove only, 24). `forest-1-escalators` and `forest-1-climb` have no tree (D162) and no mid glint in
 view: there only the grove shows the gust, at least 10 glints per gust. A full pool skips nothing (ten seeds, three cameras;
 ceiling 2 %).
 
@@ -1237,7 +1237,8 @@ depends on it.
   |---|---|
   | forest-0 | 264 droop, 1056 round fine, 1984 droop m (kept, the falling branch's tree), 2760 round and 3480 round m fine (`forest-0-platform`, since #705), 3832 broad fine, 4680 droop |
   | forest-1 | 840 broad fine, 2472 droop, 3000 broad m fine, 3696 droop m, 4552 broad fine, 5292 round (kept), 5984 broad fine (kept), 6424 droop (kept), 7016 round m fine, 7320 droop; crownless kept trunks 3168, 3264 (the climbing tree) and 6588 (the hive's tree) |
-  | forest-2 | 136 round, 864 round fine (kept), 1424 broad m fine, 2000 round m, 3152 broad fine, 3768 droop m, 4320 broad m fine, 4888 round, 5520 droop fine, 6168 broad (`forest-ridge`), 6940 round and 8630 round m (`forest-copse`; between them the crownless snag 7760), 10432 droop and 11864 round m (`forest-fork`, [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)) |
+  | forest-2 | 136 round, 864 round fine (kept), 1424 broad m fine, 2000 round m, 3152 broad fine, 4888 round, 5520 droop fine |
+  | forest-3 | 164 broad, 1348 droop m fine and 2036 broad m, 4860 droop, 12852 broad m fine (the new rooms of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954); with the crownless snags of the magpies' boughs 300, 840 and 1708); 3768 droop m, 4320 broad m fine, 6168 broad (`forest-ridge`), 6940 round and 8630 round m (`forest-copse`; between them the crownless snag 7760), 10432 droop and 11864 round m (`forest-fork`, [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)) |
 
   Rules of the placement: no opaque crown pixel within 12 px of a gameplay object, its travel, patrol or fall column (traps,
   levers, pickups, monsters, branches, hives, falling stones, ladders, lifts, exits), none over a solid block or play tile (the
@@ -1245,8 +1246,8 @@ depends on it.
   crownless. **Accepted deviations (author, 2026-11-28; the copse, 2026-12-06):** `forest-copse`'s middle, x 7010 to 8560, takes a crownless snag at x 7760 instead of a crowned tree: every crown style measures a body over the 0.20 ceiling there (0.21 to 0.28) because the moon crosses it at some camera, while a snag passes at every x (the same ruling as forest-1-mob's snag at x 3968, below); `forest-walls`' second tree (x 960) is a crownless snag since [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947): a bat flies where its crown hung;  `forest-1-escalators`, `-climb`, `-route` and `forest-boss` have no
   tree (every spot would cover gameplay or cross the moon past the 0.20 body ceiling), so forest-1 has a 1,632 px stretch without
   one (840 to 2472); `forest-0-platform` had none until the wider room of D166 (#705) took two, before its first ceiling block and over its ledge; the climbing tree's two trunks and the hive's trunk stay crownless (a
-  crown would cover their branches or the hive); `forest-fork` (1,792 px) has a tree at each end and none between them (x 10432 to 11864, 1,432 px): at every trunk position the stone, the snail and the spider leave free, a crown fails the decor contrast limit against its backdrop (`check_contrast.py` scanned x 10576 to 11826 at the three shapes, mirrored or not, and the fine style: none passes), so the stretch is an accepted gap, carried by the foreground pieces (D153) and the floor decor ([#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856), the author's answer on the room's length, 2026-12-05; since the denser rooms of [#890](https://github.com/jlogicgames/edgard_in_kimeria/issues/890) those pieces include no tall rising stem in the middle of the fork or of the copse, [ROOMS.md](ROOMS.md#forest-fork-and-forest-fork-den-856-d205)); a crown edge crosses the moon at some cameras (spider, guard, roost, bramble), as
-  the mid trunks do. Some crowns stand behind a foreground curtain (forest-1-tree, forest-entry). The wind test (`WindRoomsTest`) exempts only the middle camera of `forest-fork` from the near-glint floor (0 crown and 0 mid glints there, the grove 18.8 per gust); its two end cameras keep the floor.
+  crown would cover their branches or the hive); the right parts of `forest-nest` (from x 470), `forest-burr` (from x 4884) and `forest-quill` (from x 13012) have none ([#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954)): at every trunk position the birds, the rock and the hedgehogs leave free, every shape fails the decor contrast limit before the moon at some camera, or covers one of them; `forest-fork` (1,792 px) has a tree at each end and none between them (x 10432 to 11864, 1,432 px): at every trunk position the stone, the snail and the spider leave free, a crown fails the decor contrast limit against its backdrop (`check_contrast.py` scanned x 10576 to 11826 at the three shapes, mirrored or not, and the fine style: none passes), so the stretch is an accepted gap, carried by the foreground pieces (D153) and the floor decor ([#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856), the author's answer on the room's length, 2026-12-05; since the denser rooms of [#890](https://github.com/jlogicgames/edgard_in_kimeria/issues/890) those pieces include no tall rising stem in the middle of the fork or of the copse, [ROOMS.md](ROOMS.md#forest-fork-and-forest-fork-den-856-d205)); a crown edge crosses the moon at some cameras (spider, guard, roost, bramble), as
+  the mid trunks do. Some crowns stand behind a foreground curtain (forest-1-tree, forest-entry). The wind test (`WindRoomsTest`) exempts only the middle camera of `forest-fork` and the last one of `forest-nest` from the near-glint floor (0 crown and 0 mid glints there, the grove 18.8 and 24 per gust); their other cameras keep it.
   Measured (`check_contrast.py`, every camera, mirrored crowns as drawn): outline / body at worst, limits 0.20 / 0.08 to 0.20: `crown-droop` 0.153 / 0.199 (mirrored 0.104 / 0.173), `crown-broad` 0.105 / 0.168, `crown-round` 0.194 / 0.197 (0.158 / 0.195); fine style: `crown-droop-fine` 0.077 / 0.161, `crown-broad-fine` 0.147 / 0.194 (0.138 / 0.182), `crown-round-fine` 0.192 / 0.186 (0.181 / 0.197, the mirrored one over the ledge of `forest-0-platform`), `trunk` 0.156 / 0.180, `trunk-knot` 0.184 / 0.179; every trunk kind 0.026 from the terrain colours (minimum 0.02); the crowns' tightest spots are where an edge crosses the moon (forest-1 7320, forest-2 4888).
   Gates and tests: `DecorTest` (kinds, opaque frames, every shipped crown hung at y 0 over a trunk of its room with no opaque pixel
   over a gameplay object, mirroring included), `TreeClimbTest`, `SpriteSheetContractsTest`, `test_forest_trap_sprites.py`
@@ -1287,7 +1288,8 @@ depends on it.
 | --- | --- | --- |
 | `forest-0` | 12 (two per room) | 200, 300, 700, 1140, 1560, 1860, 2340, 2620, 3140, 3420, 3860, 4230 |
 | `forest-1` | 4 | 240, 392, 560, 832 |
-| `forest-2` | 11 | 392, 432, 776, 816, 944, 1380, 1580, 1632, 1808, 2700, 3064 |
+| `forest-2` | 10 | 392, 432, 776, 816, 944, 1380, 1580, 1632, 1808, 3064 |
+| `forest-3` | 1 | 2700 |
 
   `DecorTest` pins these counts and measures every bush against the floor line. The brush trigger is the visible
   body (`Decor.BODY_INSET_LEFT/RIGHT/TOP`), pinned by `DecorTest`.
@@ -1806,7 +1808,7 @@ A black-and-white bird in the night palette: back and wings dark blue-violet (`2
 - **Sheet** `assets/images/objects/monster-magpie.png`, fourteen 32x24 cells in one strip, drawn in `art/objects/monster/magpie.grid`
   and exported by `tools/forest_trap_sprites.py monster:magpie`: `hold`, `toss1`, `toss2`, `catch` (the play: the cone is held in the beak, flicked up, and in `toss2` the code draws the one in the air), `cock`,
   `call` (the notice) and `rear` (the wind-up) with the cone in the beak, `throw`, `empty1`, `empty2` (the reload, the beak empty), `fall`, `dead` (on its back, legs up); cell 12 is the cone (two
-  10x10 tumble frames at its top-left) and cell 13 the shadow (four 32x6 stages, small to full; drawn with its bottom edge on the floor line).
+  10x10 tumble frames at its top-left) and cell 13 the shadow (four 32x6 stages, small to full; drawn with its bottom edge on the floor line; its rim is the belly's `c8c4e8` since [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954): a dark rim on the dark floor measured 0.05 to 0.13 where the active tier asks 0.28, and the shadow is the throw's only warning).
 - **Bough** `assets/images/objects/trap-magpie-bough.png`, 48x10, `art/objects/forest-traps/magpie-bough.grid`: a bark bough whose
   root is a dark bark collar (keys `1246`, kept out of the rim) over a trunk (D122), mirrored for a trunk on the right. It is its own
   entity (`MagpieBough`) and stays when the bird is gone.

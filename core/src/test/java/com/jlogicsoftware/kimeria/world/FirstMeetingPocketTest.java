@@ -7,6 +7,8 @@ import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
+import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
+import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
@@ -309,6 +311,19 @@ class FirstMeetingPocketTest {
             assertFalse(seen.contains(never.name()), "the beetle never commits to a hero under the ledge: it showed " + seen);
         assertTrue(seen.contains(FlyingBeetle.State.CHASE.name()), "the pocket shows it coming over the ledge: " + seen);
     }
+
+    /** #954: from the entrance, beyond the 224 px it sees, the magpie plays with its cone and never throws it. */
+    @Test void forestNestTheMagpie() {
+        Set<String> seen = pocket("forest-3", "forest-nest", "magpie", Magpie.class, 64, "PLAY");
+        assertEquals(Set.of("PLAY"), seen, "it plays and does not notice him");
+    }
+
+    /** #954: from the step it hears him, rolls up and unrolls below, and stays where it stands. */
+    @Test void forestBurrTheHedgehog() {
+        Set<String> seen = pocket("forest-3", "forest-burr", "hedgehog", Hedgehog.class, 4680, 272, "ROLLED");
+        assertTrue(seen.contains(Hedgehog.State.SNIFF.name()), "it unrolls again: " + seen);
+    }
+
     /**
      * On open floor just short of the low swarm's sweep (x 5396), the stone beside him: the swarm flies to and fro in front of him
      * and cannot reach him; the second swarm is out of view (#645, D151; {@code ForestHollowTest.theSecondSwarmIsOutOfViewFromThePocket}).
@@ -321,7 +336,7 @@ class FirstMeetingPocketTest {
      * #331).
      */
     @Test void forestGladeTheWolf() {
-        Set<String> seen = pocket("forest-2", "forest-glade", "wolf", Wolf.class, 3976, 240, "BAY");
+        Set<String> seen = pocket("forest-3", "forest-glade", "wolf", Wolf.class, 3976, 240, "BAY");
         for (Wolf.State never : new Wolf.State[]{Wolf.State.WINDUP, Wolf.State.LUNGE, Wolf.State.BITE, Wolf.State.POUNCE_COIL, Wolf.State.POUNCE})
             assertFalse(seen.contains(never.name()), "the wolf never commits to a hero 64 px up: it showed " + seen);
         for (Wolf.State shown : new Wolf.State[]{Wolf.State.NOTICE, Wolf.State.CHASE, Wolf.State.TROT})
@@ -333,7 +348,7 @@ class FirstMeetingPocketTest {
      * step and the trench, notice him, leap down, stand back and bay; it never commits and nothing starts at him.
      */
     @Test void forestRidgeTheWolfLeaps() {
-        Set<String> seen = pocket("forest-2", "forest-ridge", "wolf", Wolf.class, 6208, 240, "LEAP");
+        Set<String> seen = pocket("forest-3", "forest-ridge", "wolf", Wolf.class, 6208, 240, "LEAP");
         for (Wolf.State never : new Wolf.State[]{Wolf.State.WINDUP, Wolf.State.LUNGE, Wolf.State.BITE, Wolf.State.READ, Wolf.State.POUNCE_COIL, Wolf.State.POUNCE})
             assertFalse(seen.contains(never.name()), "a hero standing on the ledge is not attacked: it showed " + seen);
         for (Wolf.State shown : new Wolf.State[]{Wolf.State.LEAP_COIL, Wolf.State.NOTICE, Wolf.State.BAY})

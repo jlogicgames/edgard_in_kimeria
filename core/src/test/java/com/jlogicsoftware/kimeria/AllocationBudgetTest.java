@@ -584,15 +584,16 @@ class AllocationBudgetTest {
         assertWithinBudget("one empowered blood spray", BLOOD_EMPOWERED_SPRAY_CEILING, blood(true));
     }
 
-    /** forest-2's boss room, by name so a room inserted before it cannot move these scenarios elsewhere; fails without a boss. */
+    /** forest-3's boss room, by name so a room inserted before it cannot move these scenarios elsewhere; fails without a boss. */
     private Level bossRoom() {
-        Level level = harness.room("forest-2", "forest-boss");
+        Level level = harness.room("forest-3", "forest-boss");
         assertNotNull(level.boss(), "the boss room holds the boss: without it the boss bar draws nothing");
         return level;
     }
 
-    private double room(String map, int index) {
-        Level level = harness.roomOf(map, index);
+    private double room(String map, int index) { return roomBytes(harness.roomOf(map, index)); }
+
+    private double roomBytes(Level level) {
         Rectangle view = new Rectangle(level.currentRoomBounds());
         return AllocationProbe.bytesPerFrame(i -> { level.update(STEP); level.render(batch, view); });
     }
@@ -658,7 +659,7 @@ class AllocationBudgetTest {
     /** A cave side room's back pass (#873): the two rock layers and the factor-1 layers over them, under the same ceiling as the forest's. */
     @Test void caveSideRoomLayers() {
         Rectangle view = new Rectangle(0, 8, 640, 360);
-        Level level = harness.room("forest-2", "forest-copse", () -> view);
+        Level level = harness.room("forest-3", "forest-copse", () -> view);
         com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.map);
         view.x = level.map.layer("Rooms").stream().filter(o -> "SideRoom".equals(o.type) && "forest-copse-den".equals(o.name)).findFirst().orElseThrow().x;
         batch.record(1 << 16); // the log is allocated once here, then only written: the probe sees no allocation
@@ -806,7 +807,7 @@ class AllocationBudgetTest {
 
     /** The den of the second decoy room (#856), entered through its decoy. */
     private Level den() {
-        Level level = harness.room("forest-2", "forest-fork");
+        Level level = harness.room("forest-3", "forest-fork");
         Rectangle decoy = level.roomLayout.decoyNamed("forest-fork-den").rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();
@@ -2328,7 +2329,7 @@ class AllocationBudgetTest {
     @Test void gatedPortalGrowsThroughTheRealLevel() {
         Level level = harness.room("forest-2", "forest-gate");
         PortalFx portal = level.portal();
-        com.badlogic.gdx.math.Rectangle exit = level.roomLayout.rooms.get(8).exit();
+        Rectangle exit = level.roomLayout.rooms.get(level.currentRoomNumber() - 1).exit();
         boolean[] seen = new boolean[3];
         int[] peak = new int[2];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
@@ -2348,7 +2349,7 @@ class AllocationBudgetTest {
     }
 
     /** The forest-gate room (#852, D206) at rest, the exit dormant: the whole-room convention of the other forest-2 rooms. */
-    @Test void forest2GateRoom() { assertWithinBudget("forest-2 gate room", FOREST_2_GATE_CEILING, room("forest-2", 8)); }
+    @Test void forest2GateRoom() { assertWithinBudget("forest-2 gate room", FOREST_2_GATE_CEILING, roomBytes(harness.room("forest-2", "forest-gate"))); }
 
     /** The side-room portal (D205, #854, #871): its red motes, light, halo and halo sparks spawn, update and draw every frame, placed on the fixture map's own decoy by the real {@code Level}; the real exit's portal beside it is violet. */
     @Test void sideRoomPortalThroughTheRealLevel() {
@@ -2448,7 +2449,7 @@ class AllocationBudgetTest {
 
     /** The den of the first decoy room (#855), entered through its decoy. */
     private Level copseDen() {
-        Level level = harness.room("forest-2", "forest-copse");
+        Level level = harness.room("forest-3", "forest-copse");
         Rectangle decoy = level.roomLayout.decoys.get(0).rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();

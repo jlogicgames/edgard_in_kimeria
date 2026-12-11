@@ -11,7 +11,7 @@ import parallax_game as game
 import parallax_mock as pm
 import parallax_sprites as sprites
 
-TEXT = (game.TILES / 'forest-2.tmx').read_text(encoding='utf-8')
+TEXT = (game.TILES / 'forest-3.tmx').read_text(encoding='utf-8')
 CAVES = cave_rooms.caves(TEXT)
 ROOT = ET.fromstring(TEXT)
 FIRST = next(int(t.get('firstgid')) for t in ROOT.findall('tileset') if t.get('source').endswith('forest-cave.tsx'))
@@ -135,12 +135,12 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertEqual(set(), {rows[r][c] for r in range(floor, len(rows))} - stone, f'column {c}')
 
     def test_the_shipped_map_is_what_the_installer_builds(self):
-        self.assertEqual(TEXT, game.build(TEXT, 'forest-2'))
+        self.assertEqual(TEXT, game.build(TEXT, 'forest-3'))
 
     def test_what_stands_in_a_cave_never_moves_the_floor_decor_beyond_it(self):
         bare = re.sub(r'  <object id="\d+" name="Falling Stone" type="FallingStone" x="(?:8[7-9]|9[0-3])\d\d" .*?</object>\n', '', TEXT, flags=re.S)
         self.assertEqual(TEXT.count('type="FallingStone"') - 5, bare.count('type="FallingStone"'), "the copse den's five stones out")
-        shipped, without = game.build(TEXT, 'forest-2'), game.build(bare, 'forest-2')
+        shipped, without = game.build(TEXT, 'forest-3'), game.build(bare, 'forest-3')
         inside = cave_rooms.columns(TEXT)
         self.assertNotEqual(layer_of(shipped, 'floor-decor'), layer_of(without, 'floor-decor'), 'the stones do move the den\'s own pieces')
         for r, (a, b) in enumerate(zip(layer_of(shipped, 'floor-decor'), layer_of(without, 'floor-decor'))):

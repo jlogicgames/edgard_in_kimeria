@@ -111,7 +111,7 @@ class SpriteSheetContractsTest {
             @Override public TextureRegion region(String path, float x, float y, float width, float height) { return new TextureRegion(); }
         };
         int levers = 0;
-        for (String name : new String[] {"forest-0", "forest-1", "forest-2"}) {
+        for (String name : new String[] {"forest-0", "forest-1", "forest-2", "forest-3"}) {
             TiledMapData map = TiledMapData.load("tiles/" + name + ".tmx", assets);
             for (TiledObject trigger : map.layer("SpawnPoints")) {
                 if (!"Trigger".equals(trigger.type)) continue;

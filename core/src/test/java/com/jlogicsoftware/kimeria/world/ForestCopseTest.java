@@ -29,7 +29,7 @@ class ForestCopseTest {
     @BeforeEach void setUp() { h.setUp(); }
     @AfterEach void tearDown() { h.restoreGlobals(); }
 
-    private Level level() { return h.room("forest-2", "forest-copse"); }
+    private Level level() { return h.room("forest-3", "forest-copse"); }
 
     private void setLonger(boolean longer) throws Exception {
         var field = TrapWarnings.class.getDeclaredField("longer");

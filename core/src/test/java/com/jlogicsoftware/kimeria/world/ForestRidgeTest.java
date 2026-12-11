@@ -33,7 +33,7 @@ class ForestRidgeTest {
     @BeforeEach void setUp() { h.setUp(); }
     @AfterEach void tearDown() { h.restoreGlobals(); }
 
-    private Level level() { return h.room("forest-2", "forest-ridge"); }
+    private Level level() { return h.room("forest-3", "forest-ridge"); }
 
     private static Wolf wolf(Level level) {
         for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof Wolf w) return w;

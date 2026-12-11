@@ -46,7 +46,7 @@ class ForkDenEscapeTest {
 
     /** The den, entered through the decoy of {@code forest-fork} as in the game. */
     private Level den() {
-        Level level = harness.room("forest-2", "forest-fork");
+        Level level = harness.room("forest-3", "forest-fork");
         Rectangle r = level.roomLayout.decoyNamed("forest-fork-den").rect();
         level.player.position.set(r.x + r.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, r.y + r.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();

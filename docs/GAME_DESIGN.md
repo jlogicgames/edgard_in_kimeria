@@ -274,7 +274,7 @@ Measure these separately:
 | One level | about 12 | about 1.5 to 2 min | about 12 min |
 | One stage: five levels | about 60 | about 8 to 10 min | about 1 h |
 | Campaign: four stages | about 240 | about 30 to 40 min | about 4 h |
-| The forest as built, 2026-12-10 (tutorial 6, `forest-1` 12, `forest-2` 12) | 30 | 4 min 13 s | about 29 min and the boss |
+| The forest as built, 2026-12-10 (tutorial 6, `forest-1` 12, `forest-2` and `forest-3` 12) | 30 | 4 min 13 s | about 29 min and the boss |
 
 The forest's mastered time is the sum of the routes on the [room cards](ROOM_CARDS.md): scripted, with no deaths,
 story scenes, transitions, optional pickups or side rooms; the boss is counted without the elixir (29.32 s).
@@ -954,7 +954,7 @@ fixed reach and timings, so the same dodge works on every retry (D7); the assist
 This card is the wolf as first built (D115). The **develop** below (D158, [D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28), [#525](https://github.com/jlogicgames/edgard_in_kimeria/issues/525)) changes it: the stomp kills only a recovering
 wolf, it answers jumps and swings, it bays standing back from a perch and bites a hero coming off it, and a routed wolf leaps steps
 and gaps; where a row here disagrees with it, the develop card holds. Its first
-meeting is a refuge pocket in `forest-glade`, forest-2's fourth room ([ROOM_CARDS.md](ROOM_CARDS.md#forest-glade); the author approved
+meeting is a refuge pocket in `forest-glade`, forest-3's second room ([ROOM_CARDS.md](ROOM_CARDS.md#forest-glade); the author approved
 the card on 2026-11-21): a one-way branch above its floor (32 px as built, 64 px since D167), at the near end of its range, out of its reach but in its sight, from
 which the hero watches it trot, notice him, sprint up, stand back and bay, give up and trot back (D105). The ledge of that pocket is a one-way
 platform: a solid block's face cuts its sight at eye height, so a hero standing on a block beyond its face is not seen (the room's
@@ -1025,7 +1025,7 @@ the links it leaps; it starts at the first point. `Wolf.routeProblem` holds ever
 floor, nothing of the entrance, exit or checkpoints in its sight, 64 px of headroom), asks 160 px from end to end and a clear air
 over every link. It does not see over a step it stands below (the face is at its eye height); it hears there.
 
-**Rooms.** The reactions are every wolf's. The route is first met in `forest-ridge`, forest-2's seventh room
+**Rooms.** The reactions are every wolf's. The route is first met in `forest-ridge`, forest-3's fifth room
 ([ROOM_CARDS.md](ROOM_CARDS.md#forest-ridge)), from a one-way ledge 64 px up (32 before D167); the wolf comes down its route toward him, and the flat
 floor between the ledge and the first mound is where a walk forward meets it (D165). `forest-glade` keeps its pocket (a hero standing on the
 branch). Both rooms' mastered route (D165): wait on the perch until it bays, step off, stop in the air as it leaps, strike it as it
@@ -1084,7 +1084,7 @@ they fly in from under the ceiling, pass in front of one-way platforms, hear the
 under him, never lose interest and dive one at a time. Notice, wind-up, dive, burst, body and weapons are this card's.
 The full rules: [BOSS.md](BOSS.md), "Beetle summon".
 
-**Placement (built, [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)).** `forest-roost`, forest-2's fifth room,
+**Placement (built, [#330](https://github.com/jlogicgames/edgard_in_kimeria/issues/330)).** `forest-roost`, forest-2's fourth room,
 between `forest-glade` and `forest-canopy`, among known beats as the wolf's room was: a thorn root, the beetle, a falling stone.
 A one-way ledge stands across the beetle's line: it flies over it and sinks behind it (D146). The first meeting's pocket is
 under that ledge: the hero stands there while it hears him, flies up and hangs over him, and cannot commit, because the ledge
@@ -1135,7 +1135,7 @@ wherever it is placed (`check_contrast.py`): outline 0.354 to 0.605 in `forest-h
 `entity/enemy/MosquitoSwarm.java`; tests: `MosquitoSwarmTest`, `ForestHollowTest`,
 `FirstMeetingPocketTest.forestHollowTheSwarm`, `AllocationBudgetTest.mosquitoSwarmThroughTheRealLevel`.
 
-**Placement (built, [#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)).** `forest-hollow`, forest-2's sixth
+**Placement (built, [#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)).** `forest-hollow`, forest-2's fifth
 room, between `forest-roost` and `forest-ridge`, 736 px, four beats, nothing else new: **a swarm on a low
 horizontal line** (jump it head on), **a thorn root** (known), and, since [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), **a second thorn root
 just before a swarm on a vertical line** between 10 and 58 px up (jump both at once while the swarm hangs low, about 2.2 s of its
@@ -1235,7 +1235,7 @@ The answers a careless player has are swing, stomp and run. The hedgehog closes 
 | Reskin? | no, with that placing. The snail shoots and is harmless to touch; here touch is the danger and there is no shot. The RedMob in the tunnel of `forest-1-guard` is closest, and the sword beats it at any moment |
 | Fits the rules? | one hit: yes. Passage (D167): a 48 px tunnel is the lowest allowed and is enough |
 | Body (D101) | on its back, spines down, four paws up |
-| First met | `forest-burr` (`forest-3`): from a step 48 px up it is heard and seen rolling up below; the tunnel comes after |
+| First met | `forest-burr` (`forest-3`): from a step 32 px up it is heard and seen rolling up below; the tunnel comes after |
 
 **As built** (`entity/enemy/Hedgehog.java`, `effects/HedgehogFx.java`; tests `HedgehogTest`, `HedgehogFxTest`, `RemainsTest`, `AllocationBudgetTest.hedgehogThroughTheRealLevel`; fixtures `hedgehog-*.tmx`):
 

@@ -129,7 +129,7 @@ class SavedProgressTest {
     @Test
     void legacyBossSaveContinuesAtForestThreeThroughTheGamesLevelList() throws Exception {
         Preferences prefs = preferences();
-        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1); // Written when the list was forest-1, forest-3 (now forest-2).
+        prefs.putInteger(Settings.KEY_NEXT_LEVEL, 1); // Written when the list was forest-1, forest-3 (then forest-2 until D243): no room, so its start.
         var names = KimeriaGame.class.getDeclaredField("LEVEL_NAMES");
         names.setAccessible(true);
         @SuppressWarnings("unchecked") var levels = (java.util.List<String>) names.get(null);

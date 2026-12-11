@@ -111,7 +111,7 @@ class FallingPlatformFloorTest {
 
     private Level forest2() {
         Level l = new Level(assets, game, player(), "forest-2", Rectangle::new, emptyStock());
-        for (int i = 0; i < 9; i++) l.enterNextRoom(player()); // the canopy, after the walls, fissure, glade, roost, hollow, ridge, copse and gate rooms (#366, #331, #330, #645, #525, #855, #852)
+        while (!"forest-canopy".equals(l.currentRoomName())) l.enterNextRoom(player()); // the canopy, after the walls, fissure, scree, roost, ditch, hollow and weir rooms
         for (int i = 0; i < 2; i++) frame(l);
         return l;
     }

@@ -695,7 +695,7 @@ class HangingVineLinksTest(unittest.TestCase):
 
     def test_the_shipped_vines_pass_in_every_map(self):
         shipped = sorted((links.ROOT / 'assets' / 'tiles').glob('forest-*.tmx'))
-        self.assertEqual(3, len(shipped))
+        self.assertEqual(4, len(shipped))
         for path in shipped:
             self.assertEqual([], [e for e in links.check_map(path) if 'HangingVine' in e], path.name)
 
@@ -1010,7 +1010,7 @@ class StillDecorLinksTest(unittest.TestCase):
         self.assertEqual([], self.run_map(decor(box='x="330" y="296" width="32" height="24"') + self.fungus(330)))
 
     def test_the_shipped_maps_keep_their_look_alikes_in_order(self):
-        for name in ('forest-0', 'forest-1', 'forest-2'):
+        for name in ('forest-0', 'forest-1', 'forest-2', 'forest-3'):
             self.assertEqual([], links.check_map(links.MAPS / f'{name}.tmx'))
 
 
@@ -1492,11 +1492,11 @@ class FlowersDecorLinksTest(unittest.TestCase):
     def test_the_shipped_maps_hold_six_flowers_of_four_kinds_and_pass_every_flower_rule(self):
         sizes = FlowersDecorLinksTest.SIZES
         found = {}
-        for name in ('forest-0', 'forest-1', 'forest-2'):
+        for name in ('forest-0', 'forest-1', 'forest-2', 'forest-3'):
             root = ET.parse(links.MAPS / f'{name}.tmx').getroot()
             found[name] = [o for o in root.iter('object') if o.get('type') == 'Decor' and links.prop(o, 'kind') in links.FLOWER_KINDS]
             self.assertEqual([], links.check_map(links.MAPS / f'{name}.tmx'))
-        self.assertEqual({'forest-0': 4, 'forest-1': 2, 'forest-2': 0}, {name: len(objs) for name, objs in found.items()})
+        self.assertEqual({'forest-0': 4, 'forest-1': 2, 'forest-2': 0, 'forest-3': 0}, {name: len(objs) for name, objs in found.items()})
         self.assertTrue(all(len(objs) <= links.FLOWERS_MAX_PER_MAP for objs in found.values()))
         kinds = {links.prop(o, 'kind') for objs in found.values() for o in objs}
         self.assertEqual(set(links.FLOWER_KINDS), kinds)  # all four kinds are met in the shipped forest

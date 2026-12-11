@@ -129,7 +129,7 @@ class CampaignFlowTest {
         prefs = new HeadlessPreferences(new FileHandle(directory.resolve("settings.xml").toFile()));
         prefs.putString(Settings.KEY_LANGUAGE, Language.UKRAINIAN.name());
         prefs.putBoolean(Settings.KEY_LEFT_HANDED, true); prefs.flush();
-        progress = new SavedProgress(prefs, 3); set("savedProgress", progress); call("buildMenus");
+        progress = new SavedProgress(prefs, KimeriaGame.levelNames().size()); set("savedProgress", progress); call("buildMenus");
     }
 
     @AfterEach void restore() { Gdx.input = oldInput; Gdx.files = oldFiles; Gdx.app = oldApp; }
@@ -336,8 +336,8 @@ class CampaignFlowTest {
     }
 
     @Test void openingStartsTheFirstLevelAndEachCompletionSavesTheNextOne() throws Exception {
-        // Order (D32): forest-0 (tutorial) -> forest-1 -> forest-2 (boss; named forest-3 until #262).
-        assertEquals(List.of("forest-0", "forest-1", "forest-2"), get("LEVEL_NAMES"));
+        // Order (D32, D243): forest-0 (tutorial) -> forest-1 -> forest-2 -> forest-3 (the boss, until forest-4 is built).
+        assertEquals(List.of("forest-0", "forest-1", "forest-2", "forest-3"), get("LEVEL_NAMES"));
         call("newGame"); assertEquals("INTRO", state());
         finishStory();
         assertEquals("LOADING", state()); assertEquals(0, get("currentLevelIndex"));
@@ -350,25 +350,34 @@ class CampaignFlowTest {
         assertEquals(1, new SavedProgress(prefs, 3).nextLevelIndex());
         call("loadLevel");
         assertEquals("forest-1", ((Level) get("level")).name);
-        game.loadNextLevel(); // #776: the chapter spread, saved already, then the boss level
+        game.loadNextLevel(); // #776: the chapter spread, saved already, then the next level
         assertEquals("INTRO", state()); assertEquals(2, get("currentLevelIndex"));
         assertEquals(2, new SavedProgress(prefs, 3).nextLevelIndex());
         finishStory();
         assertEquals("LOADING", state()); assertEquals(2, get("currentLevelIndex"));
         call("loadLevel");
+        Level two = (Level) get("level");
+        assertEquals("forest-2", two.name); assertFalse(two.hasBossEncounter()); assertTrue(two.hasNextRoom());
+        call("beginLevelPlay");
+        while (two.hasNextRoom()) call("enterNextRoom"); // to forest-verge, whose Checkpoint ends the level
+        assertEquals("forest-verge", two.currentRoomName());
+        game.loadNextLevel(); // no story between forest-2 and forest-3 (D243)
+        assertEquals("LOADING", state()); assertEquals(3, get("currentLevelIndex"));
+        assertEquals(3, new SavedProgress(prefs, 4).nextLevelIndex());
+        call("loadLevel");
         Level boss = (Level) get("level");
-        assertEquals("forest-2", boss.name); assertTrue(boss.hasBossEncounter()); assertTrue(boss.hasNextRoom());
+        assertEquals("forest-3", boss.name); assertEquals("forest-nest", boss.currentRoomName()); assertTrue(boss.hasBossEncounter()); assertTrue(boss.hasNextRoom());
     }
 
     @Test void endingScrollUsesIntroMusicThenDeletesOnlyProgressAndOffersNewGame() throws Exception {
         for (Language language : Language.values()) {
-            set("language", language); progress.save(2); set("currentLevelIndex", 2);
+            set("language", language); progress.save(3); set("currentLevelIndex", 3);
             held.add(Input.Keys.K); held.add(Input.Keys.D);
             game.loadNextLevel();
             IntroScreen ending = (IntroScreen) get("intro");
             assertEquals("ENDING", state()); assertEquals(Msg.ENDING_STORY.t(language), ending.text());
             assertNull(get("level")); assertNull(get("player")); assertFalse(game.isGameStarted());
-            assertEquals(2, new SavedProgress(prefs, 3).nextLevelIndex());
+            assertEquals(3, new SavedProgress(prefs, 4).nextLevelIndex());
             game.loadNextLevel(); assertSame(ending, get("intro"), "Duplicate callbacks cannot restart the ending");
             update(1); assertEquals(IntroScreen.State.FADE_IN, ending.state());
             assertEquals(.5f, musicVolume); assertTrue(musicStarts > 0);
@@ -378,7 +387,7 @@ class CampaignFlowTest {
             assertTrue(progress.exists(), "Save is cleared after the ending fades, not on entry");
             update(.5f);
             assertEquals("MAIN_MENU", state()); assertNull(get("intro")); assertEquals(0, musicVolume);
-            assertTrue(musicStops > 0); assertFalse(new SavedProgress(prefs, 3).exists());
+            assertTrue(musicStops > 0); assertFalse(new SavedProgress(prefs, 4).exists());
             assertEquals(Language.UKRAINIAN.name(), prefs.getString(Settings.KEY_LANGUAGE));
             assertTrue(prefs.getBoolean(Settings.KEY_LEFT_HANDED)); assertEquals(2, prefs.get().size());
             Menu menu = (Menu) get("mainMenu");
@@ -442,7 +451,7 @@ class CampaignFlowTest {
         tap(com.jlogicsoftware.kimeria.ui.TouchControls.SKIP_X, com.jlogicsoftware.kimeria.ui.TouchControls.SKIP_Y);
         assertEquals(IntroScreen.State.FADE_OUT, opening.state());
         update(2);
-        progress.save(2); set("currentLevelIndex", 2);
+        progress.save(3); set("currentLevelIndex", 3);
         game.loadNextLevel();
         IntroScreen ending = (IntroScreen) get("intro");
         assertEquals("ENDING", state());
@@ -453,7 +462,7 @@ class CampaignFlowTest {
     }
 
     @Test void freshEndingSkipReturnsToMenuInsteadOfStartingAnotherLevel() throws Exception {
-        progress.save(2); set("currentLevelIndex", 2);
+        progress.save(3); set("currentLevelIndex", 3);
         game.loadNextLevel(); update(2);
         held.add(Input.Keys.ESCAPE); update(.25f);
         assertEquals(IntroScreen.State.FADE_OUT, ((IntroScreen) get("intro")).state());

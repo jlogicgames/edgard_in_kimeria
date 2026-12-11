@@ -181,7 +181,7 @@ Two different causes produce this same crash:
       Bomb (explosion, kills player)
 - [x] Falling platform — warning torch, delay, drop; carries the player down without
       losing contact
-- [x] Falling branch and falling stone (#232, D45) — zone-triggered, shared D7 warning, lethal while falling; placed in `forest-0`, `forest-1` and `forest-2`
+- [x] Falling branch and falling stone (#232, D45) — zone-triggered, shared D7 warning, lethal while falling; placed in the Forest's levels
 - [x] Decor bush (#239 step 4) — cosmetic `Decor` object (`kind` = `bush`), brushes when the hero walks past; no collision; see [ART_DIRECTION.md](ART_DIRECTION.md) section 4
 - [x] Trees (#635, D162) — `Decor` trunks (`trunk`, `trunk-knot`, behind the play tiles) under big crowns hung from the room top (`crown-droop`, `crown-broad`, `crown-round`), about one per screen in the forest maps; see [ART_DIRECTION.md](ART_DIRECTION.md), "Trees and crowns"
 - [x] Hanging vine (#239 step 5) — cosmetic `HangingVine` object (no properties), sways when a falling stone lands within 160 px (off with the Screen shake option); needs a falling stone in its room (`tools/check_tiled_links.py`); see [ART_DIRECTION.md](ART_DIRECTION.md) section 4
@@ -464,7 +464,7 @@ parts that shape the code:
 ## Assets
 
 Images, audio and the original Tiled maps come from the Flame project's `assets/`.
-`forest-2` has since been extended to three rooms in the same tileset.
+`forest-2` has since been extended in the same tileset, and `forest-3` holds the rooms moved out of it (D243).
 `main_menu.mp3` is pulled
 from the Rust version, which has it and the Flame baseline doesn't (libGDX's WAV decoder
 rejects `WAVE_FORMAT_EXTENSIBLE`; every sound effect is now generated as plain PCM, see

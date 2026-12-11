@@ -4,7 +4,6 @@ import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
-import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,19 +51,12 @@ class ForestWallsTest {
         h.held.clear();
     }
 
-    private static Collectable bat(Level level) {
-        for (int i = 0; i < level.objects.size(); i++)
-            if (level.objects.get(i) instanceof Collectable c && c.type() == com.jlogicsoftware.kimeria.entity.items.ItemType.BAT) return c;
-        throw new AssertionError("the room has its Bat");
-    }
-
-    /** Drives the whole room; returns the seconds to the exit, and records the Bat and the wall grabs. */
+    /** Drives the whole room; returns the seconds to the exit, and records in {@code out[1]} whether he stood on the second wall. */
     private float drive(ForestWallsRoute route, Level level, boolean[] out) {
         boolean sword = false;
         redMobAt = -1;
         killedBy.clear();
         java.util.Set<Enemy<?>> dead = new java.util.HashSet<>();
-        Collectable bat = bat(level);
         for (int f = 0; f < 60 * 30; f++) {
             h.held.clear(); h.pressed.clear();
             route.drive(level, h.held, h.pressed);
@@ -82,7 +74,8 @@ class ForestWallsTest {
                 killedBy.put(e.getClass().getSimpleName(), !level.player.isOnGround() && level.player.velocity().y < 0 ? "stomp" : "sword");
             if (redMobAt < 0 && cx(level) >= 1152) redMobAt = (f + 1) * STEP;
             if (level.player.isGotHit()) return -(f + 1) * STEP;
-            if (level.atRoomExit()) { out[1] = bat.isCollected(); return (f + 1) * STEP; }
+            if (level.player.isOnGround() && feet(level) == WALL2_TOP && cx(level) > 973 && cx(level) < 998) out[1] = true;
+            if (level.atRoomExit()) return (f + 1) * STEP;
         }
         fail("never reached the exit at " + level.player.position + " step " + route.step());
         return 0;
@@ -97,7 +90,7 @@ class ForestWallsTest {
         assertEquals(6.90f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
         assertEquals(5.70f, redMobAt, .1f, "the RedMob's place (x 1152) is passed this far into the route");
         assertEquals(java.util.Map.of("YellowMob", "stomp", "RedMob", "sword"), killedBy, "what kills each mob on the route"); // #947: he lands 1.1 s later, the RedMob no longer comes under his bounce
-        assertTrue(out[1], "the leap lands on the second wall's top, on the Bat");
+        assertTrue(out[1], "the leap lands on the second wall's top");
     }
 
     /** Leaps from A3's top branch at body centre x {@code x} (settled first, D held, one jump); returns the first landing "x/feet", or "hit". */

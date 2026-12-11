@@ -40,7 +40,7 @@ class ForkRoomTest {
     @AfterEach void tearDown() { Shaders.dispose(); SoftDot.dispose(); harness.restoreGlobals(); }
 
     private Player fresh() { return new Player(harness.assets(), harness.game(), 0, 0); }
-    private Level fork() { return harness.room("forest-2", "forest-fork"); }
+    private Level fork() { return harness.room("forest-3", "forest-fork"); }
 
     private void setLonger(boolean longer) throws Exception {
         var field = TrapWarnings.class.getDeclaredField("longer");

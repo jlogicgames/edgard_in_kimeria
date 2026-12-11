@@ -628,7 +628,7 @@ class ClassificationTest(unittest.TestCase):
         import tempfile
         from pathlib import Path
         roots = gate.map_roots()
-        scenes = {name: gate.Scene(name, root) for name, root in roots.items() if name == 'forest-2'}
+        scenes = {name: gate.Scene(name, root) for name, root in roots.items() if name == 'forest-3'}
         errors, report = gate.check_boss_hud(scenes, roots)
         self.assertEqual([], errors)
         self.assertGreaterEqual(report[gate.BOSS_HUD_NAME], gate.ACTIVE_OUTLINE_MIN)
@@ -920,18 +920,18 @@ class FlightTest(unittest.TestCase):
         self.assertEqual([left for _, left, _, _, _ in parts], list(range(low, high + 1)))
 
     def test_the_boss_summons_are_measured_at_every_pixel_where_they_hang_facing_either_way(self):
-        root = gate.map_roots()['forest-2']
+        root = gate.map_roots()['forest-3']
         boss = next(o for o in root.iter('object') if o.get('type') == 'Boss')
         group = next(g for g in root.findall('objectgroup') if boss in g.findall('object'))
         floor = float(boss.get('y')) + float(group.get('offsety', '0')) + gate.BOSS_FEET_BELOW_MARKER
         top = floor - sum(gate.java_number(gate.FLYING_JAVA, name) for name in ('SUMMON_HEIGHT', 'BODY_Y', 'BODY_HEIGHT'))
         room_x, _, room_w, _ = gate.room_of(root, float(boss.get('x')), float(boss.get('y')))
         wall_to_wall = set(range(int(room_x), int(room_x + room_w - gate.FLYING_FRAME[0]) + 1))
-        parts = next(parts for _, ident, parts in gate.flight_routes({'forest-2': root}) if ident == boss.get('id'))
+        parts = next(parts for _, ident, parts in gate.flight_routes({'forest-3': root}) if ident == boss.get('id'))
         for facing, shift in (('FlyingBeetle', 0), ('FlyingBeetle-left', FLYING_MIRROR_SHIFT)):
             hanging = {left - shift for key, left, at, _, _ in parts if key == facing and at == top}
             self.assertLessEqual(wall_to_wall, hanging, facing)
-        beetles = lambda **kwargs: [p for p in gate.placements([], {'forest-2': root}, **kwargs) if p[1] == 'FlyingBeetle']
+        beetles = lambda **kwargs: [p for p in gate.placements([], {'forest-3': root}, **kwargs) if p[1] == 'FlyingBeetle']
         summoned = [(left, at) for _, left, at, _, _ in
                     gate.summoned_beetle_parts(root, floor - gate.BOSS_FEET_BELOW_MARKER, gate.FLYING_STEP)]
         self.assertLessEqual(set(summoned), {(left, at) for _, _, left, at, _, _ in beetles()}, 'the parallax gate sees them')

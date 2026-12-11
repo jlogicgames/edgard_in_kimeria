@@ -32,12 +32,12 @@ class HoneyFungusTest {
     private static final float BODY_RIGHT_OFFSET = HeroBody.RIGHT, BODY_W = HeroBody.W, BODY_H = HeroBody.H, STAND_Y = 272;
     private static final float HALF_PIXEL = .5f, TINY = .1f, GLOW_EPS = 1e-4f, MAX_GLOW_STEP = 0.01f;
     private static final int SETTLE_FRAMES = 3, SECONDS_FRAMES = 60, LONG_WAIT_FRAMES = 60 * 6;
-    /** forest-0 (room 0 and room 2) and forest-2 (forest-canopy, room 6 since #645) as built: footprint x, zone sides. */
+    /** forest-0 (room 0 and room 2) and forest-2 (forest-canopy) as built: footprint x, zone sides. */
     private static final float LEVER_X = 150, LEVER_ZONE = 40, WALL_X = 2060, WALL_ZONE_LEFT = 24, WALL_ZONE_RIGHT = 48, CANOPY_X = 1688;
     /** The nearest other hazards in forest-canopy, from the map: the RedMob at 1488 patrols to 1488 + 16 + 48; the vine at 1912 (Bat 65 left the room under #500, D105). */
     private static final float BRANCH_ZONE_RIGHT = 2032, CANOPY_MOB_PATROL_RIGHT = 1552, CANOPY_VINE_X = 1912;
     private static final float CANOPY_START_RIGHT = 1641, CANOPY_PASSED_LEFT = 1721, NO_JUMP_GAP = -1000;
-    private static final int CANOPY_ROOM = 9; // after entry, walls, fissure, glade, roost, hollow, ridge, copse and gate (#366, #331, #330, #645, #525, #855, #852)
+    private static final int CANOPY_ROOM = 8; // after entry, walls, fissure, scree, roost, ditch, hollow and weir (D243, #952)
     private static final float CANOPY_ENTRANCE_X = 1360;
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -389,16 +389,8 @@ class HoneyFungusTest {
 
     @Test void forest1ForestEntryAndTheBossRoomAreUntouched() {
         assertEquals(0, count(room("forest-1", 0), FungusTrap.class));
-        assertEquals(0, count(room("forest-2", 0), FungusTrap.class), "forest-entry has no free floor (docs/ROOMS.md)");
-        assertEquals(0, count(room("forest-2", 1), FungusTrap.class), "forest-walls neither");
-        assertEquals(0, count(room("forest-2", 2), FungusTrap.class), "forest-fissure neither (#366)");
-        assertEquals(0, count(room("forest-2", 3), FungusTrap.class), "forest-glade neither (#331)");
-        assertEquals(0, count(room("forest-2", 4), FungusTrap.class), "forest-roost neither (#330)");
-        assertEquals(0, count(room("forest-2", 5), FungusTrap.class), "forest-hollow neither (#645)");
-        assertEquals(0, count(room("forest-2", 6), FungusTrap.class), "forest-ridge neither (#525)");
-        assertEquals(0, count(room("forest-2", 7), FungusTrap.class), "forest-copse neither (#855)");
-        assertEquals(0, count(room("forest-2", 8), FungusTrap.class), "forest-gate neither (#852)");
-        assertEquals(0, count(room("forest-2", 10), FungusTrap.class));
+        for (int i = 0; i < 11; i++) if (i != CANOPY_ROOM) assertEquals(0, count(room("forest-2", i), FungusTrap.class), "forest-2 room " + i);
+        for (int i = 0; i < 5; i++) assertEquals(0, count(room("forest-3", i), FungusTrap.class), "forest-3 room " + i);
         assertEquals(1, count(room("forest-2", CANOPY_ROOM), FungusTrap.class));
     }
 

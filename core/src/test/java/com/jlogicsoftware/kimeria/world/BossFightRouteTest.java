@@ -55,8 +55,8 @@ class BossFightRouteTest {
 
     /** Fights until the boss or the hero falls; returns the seconds it took. */
     private float fight(Weapon weapon, boolean elixir) {
-        level = harness.room("forest-2", "forest-boss");
-        if (elixir) harness.game().artifacts().drinkBossElixir("forest-2");
+        level = harness.room("forest-3", "forest-boss");
+        if (elixir) harness.game().artifacts().drinkBossElixir("forest-3");
         boss = level.boss();
         int frame = 0;
         while (!level.player.canFight()) { step(); frame++; }
@@ -170,7 +170,7 @@ class BossFightRouteTest {
 
     /** The old answer: walk in and swing on every chance, reading nothing. */
     @Test void aHeroWhoOnlySwingsLoses() {
-        level = harness.room("forest-2", "forest-boss");
+        level = harness.room("forest-3", "forest-boss");
         boss = level.boss();
         for (int frame = 0; frame < LIMIT_FRAMES && !level.player.isGotHit(); frame++) {
             if (level.player.canFight()) {

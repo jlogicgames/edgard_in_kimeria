@@ -7723,3 +7723,19 @@ points above are met where the text does not say, and what was added:
 - **Two trunks rolling the same way never share a hollow.** The second trunk's roll would meet the first one's bump.
 - **Worn lips** are drawn over the corners of every hollow the trunk finds, so a shelter reads as one.
 - **Card:** [TRAPS.md](TRAPS.md#rolling-trunk-rollingtrunk).
+
+## D243. forest-3 opens with the wolf rooms ([#953](https://github.com/jlogicgames/edgard_in_kimeria/issues/953), 2026-12-11, details D219, amends D206)
+
+- **The split.** `forest-glade`, `forest-ridge`, `forest-copse`, `forest-fork`, the two dens and `forest-boss` left `forest-2.tmx` for the new `forest-3.tmx`.
+  Their x, object ids and play are unchanged.
+- **The order of forest-2** is the plan's: entry, walls, fissure, roost, hollow, canopy, gate. Before, the gate came before the canopy.
+- **Until `forest-4` is built** ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959), the author, 2026-12-11) the healer, the boss and the Bat have their place in `forest-3`. The Bat
+  (id 94) lies high over the ledge of `forest-ridge`: the healer sends a hero back only within his level. `forest-3` holds five coins and the price is six
+  (D227), so one coin has to come from `forest-1-tree` or `forest-canopy`.
+- **Old saves** of `forest-2` in a moved room continue in that room of `forest-3` with everything they held (`MovedRooms`). What is left in `forest-2` (the
+  canopy's coin, two pages) is behind them. Nothing taken is lost. A save in a room that stayed is read as before; coins its run took in a den lie in `forest-3`
+  again, which adds only to the surplus.
+- **The blind runner's ratchet** (D228): forest-3's limit is 1 of 100. The moved rooms over it are listed with what was measured: glade 12, ridge 4, fork 2.
+  The glade had 8 in `forest-2`; the room is the same, but the runner's seed is made from the map's and the room's names. They are reworked
+  in [#953](https://github.com/jlogicgames/edgard_in_kimeria/issues/953) and [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954).
+- **The foreground of forest-ridge** lost the vine curtain that swept over the Bat's place (rule B of D108).

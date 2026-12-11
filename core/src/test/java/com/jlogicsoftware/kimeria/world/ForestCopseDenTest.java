@@ -38,7 +38,7 @@ class ForestCopseDenTest {
 
     private Player fresh() { return new Player(h.assets(), h.game(), 0, 0); }
 
-    private Level longRoom() { return h.room("forest-2", "forest-copse"); }
+    private Level longRoom() { return h.room("forest-3", "forest-copse"); }
 
     /** The hero in the long room's decoy and through it: the den, at its start. */
     private Level den() {
@@ -158,7 +158,7 @@ class ForestCopseDenTest {
 
     /** Continue with a saved side-trip mark (D205) on the real map: the long room opens with the hero on the decoy's ledge at its {@code DecoyStart}, beside the decoy and not in it. */
     @Test void continueWithASavedSideTripOpensTheCopseAtItsDecoyStart() {
-        Level level = h.roomOf("forest-2", 0);
+        Level level = h.roomOf("forest-3", 0);
         assertTrue(level.startAtDecoy("forest-copse-den", fresh()));
         assertEquals("forest-copse", level.currentRoomName());
         assertEquals(8328f, level.player.position.x, 0.01f, "the DecoyStart marker of forest-2.tmx");
@@ -169,7 +169,7 @@ class ForestCopseDenTest {
 
     /** The first death after that Continue is D3's: back to the long room's own start at the left end, never to the ledge. */
     @Test void theFirstDeathAfterThatContinueRespawnsAtTheLongRoomsStart() {
-        Level level = h.roomOf("forest-2", 0);
+        Level level = h.roomOf("forest-3", 0);
         level.startAtDecoy("forest-copse-den", fresh());
         level.resetCurrentRoom(fresh());
         assertEquals("forest-copse", level.currentRoomName());

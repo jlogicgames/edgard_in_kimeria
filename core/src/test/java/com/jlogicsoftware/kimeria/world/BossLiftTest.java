@@ -49,7 +49,7 @@ class BossLiftTest {
 
     /** A woken, walking boss centred on {@code bossX}, the hero on the floor at {@code heroX}, nothing ready. */
     private void fight(float bossX, float heroX) {
-        level = harness.room("forest-2", "forest-boss");
+        level = harness.room("forest-3", "forest-boss");
         frames(40);
         boss = level.boss();
         assertEquals(Boss.State.THRONE, boss.getState());

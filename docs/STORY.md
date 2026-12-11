@@ -225,8 +225,8 @@ falls, what bursts) stand before the healer's three gifts (thread, spark, fairy)
 
 **Decided 2026-12-09 ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)):** the ending moves onto the book's last spreads and is followed by the endpaper. The two spreads are built ([#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903)): the road on two leaves, then the arms and the last paragraph; then the endpaper ([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)): "The End" and the child's drawings, and the library card in the back cover, after which a press closes the book.
 
-The playable MVP is finite: the existing three-room `forest-1` (trap course, route room and guard room) is level one; the forest's three rooms and boss
-(`forest-2`) form the last level. The forest guide scene follows the boss. After
+The playable MVP is finite: the existing three-room `forest-1` (trap course, route room and guard room) is level one; `forest-2` follows, and the
+boss's level `forest-3` is the last. The forest guide scene follows the boss. After
 it, the ending plays as spreads of the book, with the same music.
 Its localized text establishes that Edgard defeated every enemy, cleared the kingdom of
 monsters and brought light back to the world. This outcome is now agreed; no new account

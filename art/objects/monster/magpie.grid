@@ -5,6 +5,7 @@
 # rear: the wind-up (leaning back, cone up, a wing half raised); throw: lunging forward, beak open, cone gone; empty1, empty2: the reload
 # (beak empty, a head bob); fall: tumbling when killed; dead: on its back, legs up, both wings spread (D101). Cell 12 holds the cone: two 10x10
 # tumble frames at its top-left (x 0-9, x 10-19). Cell 13 holds the shadow: four 32x6 stages stacked (y 0, 6, 12, 18), small to full.
+# The rim y is the pale belly shade: the shadow is the only warning (D71), and a dark one on the dark floor measured 0.05 to 0.13 of the 0.28 the active tier asks (#954).
 size 32 24
 color k 0b0814
 color v 2a2250
@@ -17,7 +18,7 @@ color c 9a3a1c
 color d 5a1e14
 color o c8602c
 color x 0b0814
-color y 1c1530
+color y c8c4e8
 frame hold
 ................................
 ................................

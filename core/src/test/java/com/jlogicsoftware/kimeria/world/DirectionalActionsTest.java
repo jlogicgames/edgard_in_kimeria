@@ -642,8 +642,8 @@ class DirectionalActionsTest {
         mob.setPlayer(level.player); mob.setLevel(level); level.objects.add(mob);
         tap(ranged()); frames(20);
         assertTrue(mob.isDefeated());
-        level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        while (level.hasNextRoom()) level.enterNextRoom(player()); // entry, walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, fork, then the boss room, the last linear room (#331, #330, #645, #525, #855, #852, #856)
+        level = new Level(assets, game, player(), "forest-3", Rectangle::new);
+        while (level.hasNextRoom()) level.enterNextRoom(player()); // the boss room is the last linear room (D243)
         frames(2);
         var boss = level.boss();
         var fireball = new com.jlogicsoftware.kimeria.entity.items.Fireball(level, boss.hitboxBounds().x, boss.hitboxBounds().y, true);
@@ -734,7 +734,7 @@ class DirectionalActionsTest {
     @Test void fullRefillUsesTheLocalHintOutsideTutorialAndAutomaticallyCollectsWhenSpaceOpens() {
         scene(false);
         level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        for (int room = 0; room < 9; room++) level.enterNextRoom(player()); frames(2); // the canopy, after the walls, fissure, glade, roost, hollow, ridge, copse and gate (#331, #330, #645, #525, #855, #852)
+        while (!"forest-canopy".equals(level.currentRoomName())) level.enterNextRoom(player()); frames(2); // the canopy, after the rooms before it in play order
         var refill = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::cast).findFirst().orElseThrow();
         level.player.position.set(refill.getX() - level.player.hitbox.offsetX,
