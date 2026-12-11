@@ -686,6 +686,208 @@ def deadfall_problems(o, collisions, spawn, room, standing):
     return []
 
 
+# Rolling trunk (#951, D221): mirrors RollingTrunk.course and RollingTrunk.problem, its numbers read from RollingTrunk.java.
+TRUNK_JAVA = OBJECTS_JAVA / 'RollingTrunk.java'
+
+
+def trunk_constant(name):
+    return java_constant(TRUNK_JAVA, name)
+
+
+TRUNK_SIZE, TRUNK_RADIUS, TRUNK_CENTRE_ABOVE = trunk_constant('SIZE'), trunk_constant('LETHAL_DIAMETER') / 2, trunk_constant('CENTRE_ABOVE_FLOOR')
+TRUNK_STEP, TRUNK_MAX_HOLLOW, TRUNK_DEPTH = trunk_constant('STEP'), trunk_constant('MAX_HOLLOW_WIDTH'), trunk_constant('HOLLOW_DEPTH')
+TRUNK_MIN_SHELTER, TRUNK_LINE_PAST = trunk_constant('MIN_SHELTER_WIDTH'), trunk_constant('MIN_LINE_PAST_HOLLOW')
+TRUNK_PAST_LINE, TRUNK_TIP, TRUNK_EPS = trunk_constant('MIN_TRUNK_PAST_LINE'), trunk_constant('TIP_PX'), trunk_constant('EPS')
+TRUNK_MAX_PAST_LINE = trunk_constant('MAX_TRUNK_PAST_LINE')
+TRUNK_PROPERTIES = ('trigger',)  # RollingTrunk.PROPERTIES
+TRUNK_SIZE_TOLERANCE = trunk_constant('SIZE_TOLERANCE')
+
+
+def trunk_solids(collisions):
+    """RollingTrunk.solidsOf: every Collisions box but one-way platforms and quicksand, as (x0, y0, x1, y1)."""
+    out = []
+    for c in collisions:
+        if kind(c) not in ('Platform', 'QuickSand'):
+            x, y, w, h = box(c)
+            out.append((x, y, x + w, y + h))
+    return out
+
+
+def trunk_course(centre, floor, direction, solids, room_edge):
+    """RollingTrunk.course: (last, wall, open_ended, hollows [(lo, hi, depth)], min_level, max_level)."""
+    top_of = lambda x, cur: min((r[1] for r in solids if r[0] <= x < r[2] and r[1] >= cur - TRUNK_EPS), default=float('inf'))
+    top = TRUNK_CENTRE_ABOVE + TRUNK_RADIUS
+
+    def blocked(cx, cur):
+        f0, f1 = (cx, cx + TRUNK_RADIUS) if direction > 0 else (cx - TRUNK_RADIUS, cx)
+        return any(r[0] < f1 and r[2] > f0 and r[1] < cur - TRUNK_EPS and r[3] > cur - top for r in solids)
+
+    limit = int(max(0.0, math.ceil(room_edge - centre if direction > 0 else centre - room_edge)))
+    cur, i, last, wall, open_ended, hollows, levels = floor, 0, limit, False, True, [], [floor]
+    while i <= limit:
+        cx = centre + direction * i
+        if blocked(cx, cur):
+            last, wall, open_ended = i, True, False
+            break
+        raw = top_of(cx, cur)
+        if raw - cur <= TRUNK_EPS:
+            i += 1
+            continue
+        k = i
+        while k <= limit and top_of(centre + direction * k, cur) - cur > TRUNK_EPS and k - i <= TRUNK_MAX_HOLLOW:
+            k += 1
+        if k <= limit and k - i <= TRUNK_MAX_HOLLOW:
+            depth = max(top_of(centre + direction * j, cur) - cur for j in range(i, k))
+            a, b = centre + direction * i, centre + direction * k
+            hollows.append((a, b, depth) if direction > 0 else (b + 1.0, a + 1.0, depth))
+            stop = next((j for j in range(i, k) if blocked(centre + direction * j, cur)), -1)
+            if stop >= 0:  # a step at the hollow's far lip stops it at its face, before the hollow is crossed
+                last, wall, open_ended = stop, True, False
+                break
+            i = k
+        elif raw - cur <= TRUNK_STEP + TRUNK_EPS:
+            cur = raw
+            levels.append(cur)
+            i += 1
+        else:
+            last = min(limit, i + int(TRUNK_TIP))
+            open_ended = last == limit and limit < i + int(TRUNK_TIP)
+            break
+    return last, wall, open_ended, hollows, min(levels), max(levels)
+
+
+def trunk_sweep(o, collisions, rooms):
+    """The area the whole roll of a RollingTrunk covers (RollingTrunk.sweptOf), or its own box when its trigger or its room cannot be read:
+    what a flower, a decoy start or a foreground piece must keep clear of, as the bat's patrol range is kept (D221)."""
+    x, y, w, h = box(o)
+    try:
+        trigger = float(prop(o, 'trigger').strip())
+    except ValueError:
+        return [x, y, w, h]
+    cx, cy = x + w / 2, y + h / 2
+    room = next((box(r) for r in rooms if kind(r) in ROOM_KINDS and box(r)[0] <= cx < box(r)[0] + box(r)[2] and box(r)[1] <= cy < box(r)[1] + box(r)[3]), None)
+    if room is None or not math.isfinite(trigger):
+        return [x, y, w, h]
+    direction = -1 if trigger < cx else 1
+    last, _, _, _, lowest, highest = trunk_course(cx, y + h, direction, trunk_solids(collisions), room[0] + room[2] if direction > 0 else room[0])
+    lo_x, hi_x = min(cx, cx + direction * last) - TRUNK_RADIUS, max(cx, cx + direction * last) + TRUNK_RADIUS
+    top = lowest - TRUNK_CENTRE_ABOVE - TRUNK_RADIUS
+    return [lo_x, top, hi_x - lo_x, highest + TRUNK_STEP - top]
+
+
+def trunk_problems(o, collisions, spawn, room, standing):
+    """Mirror of RollingTrunk.problem. `standing` is a list of (name, (x, y, w, h)) places the hero must be able to stand."""
+    for key in props_of(o):
+        if key not in TRUNK_PROPERTIES:
+            return [f"has unknown property '{key}' (a rolling trunk reads {list(TRUNK_PROPERTIES)})"]
+    x, y, w, h = box(o)
+    if abs(w - TRUNK_SIZE) > TRUNK_SIZE_TOLERANCE or abs(h - TRUNK_SIZE) > TRUNK_SIZE_TOLERANCE:
+        return [f"must be the trunk's own {int(TRUNK_SIZE)}x{int(TRUNK_SIZE)} box"]
+    raw = prop(o, 'trigger')
+    try:
+        trigger = float(raw.strip())
+    except ValueError:
+        return [f"needs a numeric trigger property (the x of its trigger line), has '{raw}'"]
+    if not math.isfinite(trigger):
+        return ['needs a finite trigger line x']
+    cx, floor = x + TRUNK_SIZE / 2, y + TRUNK_SIZE
+    if abs(trigger - cx) > TRUNK_MAX_PAST_LINE:
+        return [f'needs its trigger line at most {int(TRUNK_MAX_PAST_LINE)} px from its centre, so the trunk is in view when the line is crossed '
+                f'(the line is at {int(trigger)}, the centre at {int(cx)})']
+    if abs(trigger - cx) < TRUNK_PAST_LINE:
+        return [f'needs its trigger line at least {int(TRUNK_PAST_LINE)} px from its centre (the line is at {int(trigger)}, the centre at {int(cx)})']
+    if room and (x < room[0] or x + TRUNK_SIZE > room[0] + room[2] or y < room[1] or floor > room[1] + room[3]
+                 or trigger < room[0] or trigger > room[0] + room[2]):
+        return ['needs the trunk and its trigger line inside its room']
+    solids = trunk_solids(collisions)
+    covered, progress = x, True
+    while covered < x + TRUNK_SIZE - TRUNK_EPS and progress:
+        progress = False
+        for r in solids:
+            if abs(r[1] - floor) <= TRUNK_EPS and r[0] <= covered + TRUNK_EPS and r[2] > covered + TRUNK_EPS:
+                covered, progress = r[2], True
+    if covered < x + TRUNK_SIZE - TRUNK_EPS:
+        return [f'needs solid floor whose top is its bottom edge under all of its {int(TRUNK_SIZE)} px (a bump to stand on)']
+    direction = -1 if trigger < cx else 1
+    edge = (room[0] + room[2] if direction > 0 else room[0]) if room else (1e9 if direction > 0 else -1e9)
+    last, _, open_ended, hollows, lowest, highest = trunk_course(cx, floor, direction, solids, edge)
+    if open_ended:
+        return ["rolls to the room's edge: the floor must end in a wall or a pit inside the room"]
+    shelter, break_x = False, cx + direction * last
+    for lo, hi, depth in hollows:
+        if (hi > trigger) if direction < 0 else (lo < trigger):
+            return [f'has a hollow at x {int(lo)} to {int(hi)} between its trigger line and the trunk: every hollow must lie behind the line']
+        if depth > TRUNK_DEPTH + TRUNK_EPS:
+            shown = 'no floor' if math.isinf(depth) else int(depth)
+            return [f'has a hollow at x {int(lo)} to {int(hi)} deeper than {int(TRUNK_DEPTH)} px ({shown}): the hero must climb out of it']
+        gap = trigger - hi if direction < 0 else lo - trigger
+        if (hi - lo >= TRUNK_MIN_SHELTER and abs(depth - TRUNK_DEPTH) <= TRUNK_EPS and gap >= TRUNK_LINE_PAST
+                and (break_x <= lo if direction < 0 else break_x >= hi)):
+            shelter = True
+    if not shelter:
+        return [f'needs a hollow {int(TRUNK_MAX_HOLLOW)} px wide and {int(TRUNK_DEPTH)} px deep behind its trigger line '
+                f'(at least {int(TRUNK_LINE_PAST)} px from it) that the roll passes over']
+    lo_x, hi_x = min(cx, cx + direction * last) - TRUNK_RADIUS, max(cx, cx + direction * last) + TRUNK_RADIUS
+    top = lowest - TRUNK_CENTRE_ABOVE - TRUNK_RADIUS
+    sweep = [lo_x, top, hi_x - lo_x, highest + TRUNK_STEP - top]
+    if any(t and overlaps(t, sweep) for t in map(swept, spawn)):
+        return ['has a moving solid in its roll (a platform, wall, ladder or escalator)']
+    if room and (sweep[0] < room[0] or sweep[0] + sweep[2] > room[0] + room[2]):
+        return ['rolls out of its room']
+    for name, area in standing:
+        if overlaps(area, sweep):
+            return [f'rolls through the room {name}']
+    return []
+
+
+# The magpie (#949, D221): mirrors Magpie.problem. The bird is its own 32x24 frame whatever the object's size; the bough is 48 px wide
+# and starts 16 px before it (trunk=left) or ends 16 px after it (trunk=right).
+MAGPIE_JAVA = OBJECTS_JAVA.parent / 'enemy' / 'Magpie.java'
+MAGPIE_BOUGH_JAVA = OBJECTS_JAVA / 'MagpieBough.java'
+
+
+def magpie_constant(name):
+    return java_constant(MAGPIE_JAVA, name)
+
+
+def magpie_problems(o, collisions, room, standing):
+    """Mirror of Magpie.problem; `standing` is a list of (name, (x, y, w, h))."""
+    x, y, w, h = box(o)
+    if not (w > 0 and h > 0):
+        return ['needs positive bounds']
+    trunk = prop(o, 'trunk')
+    if trunk not in ('left', 'right'):
+        return ['needs a trunk property, left or right (the side its bough grows from)']
+    fw, fh = magpie_constant('FRAME_WIDTH'), magpie_constant('FRAME_HEIGHT')
+    bw, root = java_constant(MAGPIE_BOUGH_JAVA, 'WIDTH'), java_constant(MAGPIE_BOUGH_JAVA, 'ROOT_TO_BIRD')
+    headroom = magpie_constant('TOSS_HEADROOM')
+    feet = y + fh
+    bough = x - root if trunk == 'left' else x + fw + root - bw
+    if room and (x < room[0] or x + fw > room[0] + room[2] or bough < room[0] or bough + bw > room[0] + room[2]
+                 or y - headroom < room[1] or feet > room[1] + room[3]):
+        return ['has its bird, bough or toss leaving the room']
+    solids = [box(c) for c in collisions if kind(c) not in ('Platform', 'QuickSand')]
+    if any(overlaps(s, [x, y, fw, fh]) for s in solids):
+        return ['stands inside a solid']
+    if any(overlaps(s, [x, y - headroom, fw, headroom]) for s in solids):
+        return [f'has a solid within {int(headroom)} px over it, in the way of its toss']
+    body_x, body_w = magpie_constant('BODY_X'), magpie_constant('BODY_WIDTH')
+    left, right = x + body_x, x + body_x + body_w
+    tops = [box(c)[1] for c in collisions if kind(c) != 'QuickSand' and box(c)[0] < right and box(c)[0] + box(c)[2] > left
+            and box(c)[1] >= feet - 1.0]
+    if not tops:
+        return ['has no floor under its bough']
+    low, high = magpie_constant('MIN_HEIGHT'), magpie_constant('MAX_HEIGHT')
+    if not low <= min(tops) - feet <= high:
+        return [f'must sit {int(low)} to {int(high)} px over its floor, not {int(min(tops) - feet)}']
+    reach = magpie_constant('SIGHT_RANGE') + magpie_constant('SPAWN_CLEARANCE')
+    centre = left + body_w / 2
+    for name, (px, py, pw, ph) in standing:
+        if name != 'exit' and abs(px + pw / 2 - centre) <= reach and py + ph >= feet - magpie_constant('SIGHT_ABOVE'):
+            return [f'sees the {name} (within {int(reach)} px)']
+    return []
+
+
 SWARM_JAVA = OBJECTS_JAVA.parent / 'enemy' / 'MosquitoSwarm.java'
 SWARM_SIZE = (java_constant(SWARM_JAVA, 'WIDTH'), java_constant(SWARM_JAVA, 'HEIGHT'))
 SWARM_SPEED, SWARM_REACH = java_constant(SWARM_JAVA, 'SPEED'), java_constant(SWARM_JAVA, 'SCATTER_REACH')
@@ -785,6 +987,43 @@ def swarm_problems(o, collisions, spawn, room, standing, view):
     return [] if under or over else [f'leaves no way past open for {SWARM_MIN_OPEN} s of a cycle']
 
 
+HEDGEHOG_SPAN_SLACK = 1.0  # Hedgehog.SPAN_SLACK: floor blocks that meet within this are one floor
+
+
+def hedgehog_problems(o, collisions, room, standing):
+    """Mirror of Hedgehog.problem (#950, D221). `room` is the (x, y, w, h) of the owning room, `standing` the (name, area) of every
+    place the hero stands (the entrance, the checkpoints, the return portal, the exit). Its numbers are read from Hedgehog.java."""
+    java = ENEMY_JAVA / 'Hedgehog.java'
+    c = {n: java_constant(java, n) for n in ('FRAME_WIDTH', 'FRAME_HEIGHT', 'BODY_X', 'BODY_WIDTH', 'BODY_HEIGHT', 'HEAR_BAND', 'HEAR_RANGE')}
+    x, y, w, h = box(o)
+    if w <= 0 or h <= 0:
+        return ['needs positive bounds']
+    errors = []
+    neg, pos = rhythm_number(o, 'offNeg', 0.0, errors), rhythm_number(o, 'offPos', 0.0, errors)
+    if errors or neg < 0 or pos < 0:
+        return ['needs finite, non-negative offNeg and offPos']
+    floor, low, high = y + h, x - neg * PATROL_TILE, x + pos * PATROL_TILE
+    if room and (low < room[0] or high + c['FRAME_WIDTH'] > room[0] + room[2] or floor - c['FRAME_HEIGHT'] < room[1] or floor > room[1] + room[3]):
+        return ['has its range leaving the room']
+    left, right = low + c['BODY_X'], high + c['BODY_X'] + c['BODY_WIDTH']
+    floors = [box(b) for b in collisions if kind(b) != 'QuickSand']   # Level.monsterFloors: a one-way platform is a floor
+    blocks = [box(b) for b in collisions if kind(b) not in ('Platform', 'QuickSand')]   # the solids
+    covered = left
+    for f in sorted((b for b in floors if abs(b[1] - floor) < 1.0), key=lambda b: b[0]):
+        if f[0] <= covered + HEDGEHOG_SPAN_SLACK:
+            covered = max(covered, f[0] + f[2])
+    if covered < right:
+        return ['must shuffle on floor without gaps under its whole range']
+    path = (left, floor - c['BODY_HEIGHT'], right - left, c['BODY_HEIGHT'])
+    for b in blocks:
+        if overlaps(path, b):
+            return [f'has a solid in its body\'s way at x {int(b[0])}']
+    for name, area in standing:
+        if name != 'exit' and area[0] < right + c['HEAR_RANGE'] and area[0] + area[2] > left - c['HEAR_RANGE']:
+            return [f"has the room {name} within hearing, {int(c['HEAR_RANGE'])} px, of its range"]
+    return []
+
+
 def thorn_room(root, o):
     """The (x, y, w, h) of the room holding the object's centre, or the whole map, or None when the map has no size."""
     cx, cy = float(o.get('x', 0)) + float(o.get('width', 0)) / 2, float(o.get('y', 0)) + float(o.get('height', 0)) / 2
@@ -869,11 +1108,23 @@ def check_map(path):
         errors.extend(f"Deadfall {describe(o)} {e}"
                       for e in deadfall_problems(o, collisions, spawn, thorn_room(root, o), standing_places(root, spawn, o)))
     for o in collisions:
+        if kind(o) == 'RollingTrunk':
+            errors.append(f"{describe(o)}: RollingTrunk is in the Collisions layer; traps must be in SpawnPoints")
+    for o in (o for o in spawn if kind(o) == 'RollingTrunk'):
+        errors.extend(f"RollingTrunk {describe(o)} {e}"
+                      for e in trunk_problems(o, collisions, spawn, thorn_room(root, o), standing_places(root, spawn, o)))
+    for o in collisions:
         if kind(o) == 'MosquitoSwarm':
             errors.append(f"{describe(o)}: MosquitoSwarm is in the Collisions layer; monsters must be in SpawnPoints")
     for o in (o for o in spawn if kind(o) == 'MosquitoSwarm'):
         errors.extend(f"MosquitoSwarm {describe(o)} {e}" for e in
                       swarm_problems(o, collisions, spawn, thorn_room(root, o), standing_places(root, spawn, o), view_height()))
+    for o in (o for o in spawn if kind(o) == 'Hedgehog'):
+        errors.extend(f"Hedgehog {describe(o)} {e}" for e in
+                      hedgehog_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o)))
+    for o in (o for o in spawn if kind(o) == 'Magpie'):
+        errors.extend(f"Magpie {describe(o)} {e}"
+                      for e in magpie_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o)))
     for trigger in (o for o in spawn if kind(o) == 'Trigger'):
         target = prop(trigger, 'target').strip()
         if target:
@@ -1208,7 +1459,9 @@ ENEMY_JAVA = FALLING_JAVA.parent.parent / 'enemy'
 # WalkingMob.BUMP_REACH (16 px, under FLOWERS_LETHAL_GAP), the bat and the swarm only fly their route: their patrol is their reach.
 MONSTER_REACH = {
     'Snail': ('Snail.java', ('SIGHT_RANGE', 'GOB_RANGE'), 'SIGHT_BAND'),    # sees and spits ahead along its floor
+    'Hedgehog': ('Hedgehog.java', ('HEAR_RANGE',), 'HEAR_BAND'),             # hears either side of its body, up to the band, through walls
     'Wolf': ('Wolf.java', ('SIGHT_RANGE', 'LUNGE_REACH', 'HEAR_RADIUS'), 'SIGHT_BAND'),
+    'Magpie': ('Magpie.java', ('SIGHT_RANGE',), 'SIGHT_ABOVE'),            # sees ahead and behind from SIGHT_ABOVE over its feet line down to its floor
     'Spider': ('Spider.java', ('HEAR_RADIUS',), None),                       # hears all round, nothing blocks it
     'Beetle': ('Beetle.java', ('HEAR_RADIUS',), None),
     'FlyingBeetle': ('FlyingBeetle.java', ('HEAR_RADIUS',), None),
@@ -1217,7 +1470,7 @@ MONSTER_REACH = {
 MUSHROOMS = ('HoneyFungus', 'FalseHoneyFungus', 'Puffball')  # what the flowers must not crowd: the mushrooms a player reads
 FLOWERS_LETHAL = THORNS + EXPLOSIVES + (
     'FalseHoneyFungus', 'Puffball', 'Bomb', 'FallingBranch', 'FallingStone', 'ThornVine', 'HangingHive', 'EmberFissure', 'LanceRoot',
-    'LegHold', 'Bramble', 'Deadfall', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Wolf', 'Boss')
+    'LegHold', 'Bramble', 'Deadfall', 'RollingTrunk', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Wolf', 'Boss')
 PATROL_TILE = 16.0  # Enemy.TILE_SIZE: offNeg and offPos are in tiles
 THORN_DEFAULT_ZONE = 80.0  # ThornTrap.DEFAULT_ZONE
 
@@ -1262,7 +1515,9 @@ def _grown(area, gap):
     return (area[0] - gap, area[1] - gap, area[2] + 2 * gap, area[3] + 2 * gap)
 
 
-MONSTER_STRIKE = {'Snail': ('GOB_RANGE',), 'Wolf': ('LUNGE_REACH',)}  # the part of MONSTER_REACH that hurts a hero who is there (#842): the spit and the lunge, not the noticing
+HANGING_DEPTH = 4096.0  # px below the feet line on a map that lists no room: the room's own bottom cuts it on every real map
+HANGING_SIGHT = ('Magpie',)  # kinds whose sight constant is the height ABOVE the feet line the band starts at and which reaches down to the room's floor
+MONSTER_STRIKE = {'Snail': ('GOB_RANGE',), 'Magpie': ('SIGHT_RANGE',), 'Wolf': ('LUNGE_REACH',)}  # the part of MONSTER_REACH that hurts a hero who is there (#842): the spit and the lunge, not the noticing
 
 
 def monster_reach(o, rooms=()):
@@ -1286,6 +1541,9 @@ def _monster_area(o, rooms, file, names, band_name):
     x, y, w, h = lethal_area(o)
     if band_name is None:
         area = (x - reach, y - reach, w + 2 * reach, h + 2 * reach)
+    elif kind(o) in HANGING_SIGHT:  # from the constant over the feet line down: to the room's floor, or far down on a bare map
+        above = java_constant(ENEMY_JAVA / file, band_name)
+        area = (x - reach, y + h - above, w + 2 * reach, above + HANGING_DEPTH)
     else:
         band = java_constant(ENEMY_JAVA / file, band_name)
         area = (x - reach, y + h - band, w + 2 * reach, band)
@@ -1400,7 +1658,8 @@ def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=(), m
         elif kind(m) == 'RoomExit':
             standing.append(('room exit', _rect(m)))
     lethal = [o for o in spawn if kind(o) in FLOWERS_LETHAL]
-    areas = {id(t): [lethal_area(t)] + ([fall_column(t, collisions)] if fall_column(t, collisions) else []) for t in lethal}
+    areas = {id(t): [lethal_area(t)] + ([fall_column(t, collisions)] if fall_column(t, collisions) else [])
+             + ([tuple(trunk_sweep(t, collisions, rooms))] if kind(t) == 'RollingTrunk' else []) for t in lethal}
     harmless = [o for o in spawn if kind(o) == 'HoneyFungus']
     first = min(harmless, key=lambda f: (_room_index(rooms, f), _num(f, 'x'))) if harmless else None
     for o in mine:
@@ -1694,6 +1953,8 @@ def branch_root(o):
         return (x + 31, y + 6, 'right') if mirror else (x, y + 6, 'left')
     if t == 'Deadfall':  # deadfall-bough.grid: the collar at column 111 (0 for swing=right), rows 1-10
         return (x, y + 6, 'left') if prop(o, 'swing') == 'right' else (x + 111, y + 6, 'right')
+    if t == 'Magpie':  # magpie-bough.grid (48x10, joint row 3): the bough starts 16 px before the bird's 32 px frame (left) or ends 16 px after it, its feet line is the frame's bottom, the top row one above
+        return (x - 16, y + 26, 'left') if prop(o, 'trunk') == 'left' else (x + 47, y + 26, 'right')
     return None
 
 
@@ -1844,8 +2105,8 @@ def check_passages(path):
 # send the hero back at once) and of every lethal object by DECOY_LETHAL_CLEAR.
 DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_VIEW_WIDTH = 24.0, 96.0, 640.0
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
-    'Deadfall', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
-    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Wolf', 'Boss'))
+    'Deadfall', 'RollingTrunk', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
+    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Hedgehog', 'Magpie', 'Wolf', 'Boss'))
 
 
 def _gap(a, b):
@@ -1859,6 +2120,11 @@ def check_caves(groups):
     """Only a side room can be a cave (#873): the main route stays a forest."""
     return [f"{kind(m)} {describe(m)}: only a SideRoom takes the property 'cave'"
             for m in groups.get('Rooms', []) if kind(m) != 'SideRoom' and prop(m, 'cave') == 'true']
+
+
+def _reach_rect(o, groups, markers):
+    """The rectangle a lethal object keeps clear: its own box, or for a rolling trunk its whole roll."""
+    return tuple(trunk_sweep(o, groups.get('Collisions', []), markers)) if kind(o) == 'RollingTrunk' else _rect(o)
 
 
 def check_decoys(root, groups):
@@ -1906,7 +2172,7 @@ def check_decoys(root, groups):
             if _gap(hero, (bx, by, bw, bh)) < DECOY_START_CLEAR:
                 errors.append(f"{where}: its ReturnPortal stands {_gap(hero, (bx, by, bw, bh)):g} px from the hero's start, less than {DECOY_START_CLEAR:g}: it would send him back at once")
             for o in spawn:
-                if kind(o) in LETHAL_KINDS and _gap((bx, by, bw, bh), _rect(o)) < DECOY_LETHAL_CLEAR:
+                if kind(o) in LETHAL_KINDS and _gap((bx, by, bw, bh), _reach_rect(o, groups, markers)) < DECOY_LETHAL_CLEAR:
                     errors.append(f"{where}: {kind(o)} {describe(o)} lies within {DECOY_LETHAL_CLEAR:g} px of its ReturnPortal")
         dx, dy, dw, dh = _rect(decoy)
         holder = next(((n, r) for n, r in longs if r[0] <= dx and r[1] <= dy and dx + dw <= r[0] + r[2] and dy + dh <= r[1] + r[3]), None)
@@ -1924,7 +2190,7 @@ def check_decoys(root, groups):
         if _gap(body, _rect(decoy)) < DECOY_START_CLEAR:
             errors.append(f"{where}: the hero at its DecoyStart stands {_gap(body, _rect(decoy)):g} px from the decoy, less than {DECOY_START_CLEAR:g}: it would send him back at once")
         for o in spawn:
-            if kind(o) in LETHAL_KINDS and _gap(body, _rect(o)) < DECOY_LETHAL_CLEAR:
+            if kind(o) in LETHAL_KINDS and _gap(body, _reach_rect(o, groups, markers)) < DECOY_LETHAL_CLEAR:
                 errors.append(f"{where}: {kind(o)} {describe(o)} lies within {DECOY_LETHAL_CLEAR:g} px of its DecoyStart (the hero lands there on return and on Continue)")
     return errors
 

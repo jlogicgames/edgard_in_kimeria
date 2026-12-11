@@ -19,6 +19,8 @@ public final class ScreenShake {
     public static final float LEVER_AMPLITUDE_PX = 1.5f;
     /** A falling stone landing: a short, small jolt. */
     public static final float STONE_AMPLITUDE_PX = 1.5f, STONE_SECONDS = .15f;
+    /** A rolling trunk breaking (#951, D221): a light jolt, a little heavier than a falling stone's, only when the break is in view. */
+    public static final float TRUNK_AMPLITUDE_PX = 2f, TRUNK_SECONDS = .2f;
     /** Either beetle's burst when the hero survives it (#559, D136; #448, D156): heavier than a stone, lighter than a bomb. */
     public static final float BURST_AMPLITUDE_PX = 3.5f, BURST_SECONDS = .25f;
     /** The bomb's, the stump's and the root's blast when the hero survives it (#448, D156): the heaviest jolt in the game. */

@@ -74,8 +74,14 @@ FOREST_TRAP_SHEETS = {
     # its knots and snag, the trip vine on the floor, and the rope strip the game stretches from knot to log.
     'deadfall': ((32, 16), ('tied', 'strain', 'slip', 'swing', 'caught')),
     'deadfall-bough': ((112, 24), ('bough',)),
+    # #949 (D221): the bough a magpie sits on, its root at the left edge (mirrored for a trunk on the right).
+    'magpie-bough': ((48, 10), ('bough',)),
     'deadfall-vine': ((24, 8), ('taut', 'tugged', 'cut')),
     'deadfall-rope': ((1, 8), ('rope',)),
+    # #951 (D221): the rolling trunk, seen end on: four frames of its turn (the pattern turns, the contour and the light stay) and its stake.
+    'rolling-trunk': ((48, 48), ('turn1', 'turn2', 'turn3', 'turn4')),
+    'rolling-trunk-stake': ((8, 24), ('whole', 'strain', 'snapped')),
+    'rolling-trunk-lip': ((8, 4), ('left', 'right')),
     # #365 (D90): the hanging hive (bough drawn in) and its stinger curtain, a tile repeated down the lethal band.
     'hive': ((24, 32), ('rest', 'shake1', 'shake2', 'release', 'bare', 'falling', 'fallen')),
     'stingers': ((8, 16), ('fall1', 'fall2')),
@@ -136,6 +142,14 @@ MONSTER_SHEETS = {
     'spider-body': ((32, 16), ('body',)),  # D101: the spider's dead frame; live palette and rim (D117)
     'snail': ((24, 16), ('crawl1', 'crawl2', 'look', 'blink', 'draw', 'spit', 'rest', 'dead', 'gob')),  # #329 (D106); gob: two 8x8 frames
     'snail-body': ((24, 16), ('body',)),  # D101: the snail's dead frame, the empty shell; live palette and rim (D117)
+    'hedgehog': ((24, 16), ('walk1', 'walk2', 'look', 'huff', 'curl1', 'curl2', 'ball1', 'ball2', 'open1', 'open2', 'sniff1', 'sniff2',
+                         'dead')),  # D221, #950: soft (walk, look, huff, sniff), rolling up (curl), rolled up and lethal (ball), unrolling (open)
+    'hedgehog-body': ((24, 16), ('body',)),  # D101: the hedgehog's dead frame, on its back, spines down; live palette and rim (D117)
+    # #949 (D221): the magpie. toss1, toss2, catch: the play; cock, call: the notice; rear: the wind-up; throw; empty1, empty2: the reload;
+    # fall: dropped; dead: lying with its wings open. Cell 12 is the cone (two 10x10 tumble frames at its top-left), cell 13 the shadow
+    # (four 32x6 stages stacked, from small to full).
+    'magpie': ((32, 24), ('hold', 'toss1', 'toss2', 'catch', 'cock', 'call', 'rear', 'throw', 'empty1', 'empty2', 'fall', 'dead', 'cone', 'shadow')),
+    'magpie-body': ((32, 24), ('body',)),  # D101: the magpie's dead frame, wings open; live palette and rim (D117)
     'flying-beetle': ((40, 32), ('fly1', 'fly2', 'fly3', 'clap', 'tip', 'brace', 'bright', 'white', 'dive', 'dead')),  # #330 (D145)
     'flying-beetle-body': ((40, 32), ('body',)),  # D101: the flying beetle's dead frame; live palette and rim (D117)
     'wolf': ((48, 24), ('stand', 'trot1', 'trot2', 'alert', 'hackle', 'scrape', 'run1', 'run2', 'run3', 'run4', 'skid', 'crouch',

@@ -83,6 +83,11 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
         return falling;
     }
 
+    /** True once it has given way and is dropping: it is no surface to stand on any more (it is still a solid in the way). */
+    public boolean hasDropped() {
+        return fallVelocity > 0;
+    }
+
     public record Snapshot(float x, float y, boolean falling, float warningSeconds,
                            float fallSeconds, boolean facingRight, float animationTime,
                            boolean removed) { }

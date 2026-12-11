@@ -34,7 +34,7 @@ templates: a burst on the spot, D100, a locked pounce with a recovery, D102, and
 the author. The notice is body
 language in the monster's own frames plus a call in its own voice (no "!" mark, no shared alert sound); a lethal wind-up samples
 `TrapWarnings` once (a base of its own goes into `TrapWarnings`, like `BITE_WARNING_SECONDS`); no teaching room and no hint
-text. Effects are particles in one owner per `Level` (`effects.BeetleFx`, `effects.SpiderFx`, `effects.SnailFx`); its sprite strip comes from a
+text. Effects are particles in one owner per `Level` (`effects.BeetleFx`, `effects.SpiderFx`, `effects.SnailFx`, `effects.HedgehogFx`); its sprite strip comes from a
 grid (`tools/forest_trap_sprites.py monster:<name>`). A lethal touch that can meet a killing hit on the same frame resolves on
 the monster's next frame, so the hit wins the tie (the spider's bite). A monster that leaves the floor follows the spider of D103:
 an authored route (a Tiled polyline: floors, walls, a thread from a lip) checked at load (`Spider.routeProblem`), the body box by

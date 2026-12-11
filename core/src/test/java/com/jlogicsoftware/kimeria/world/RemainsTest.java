@@ -8,8 +8,10 @@ import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.FallenEnemy;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
+import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.Remains;
+import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
@@ -81,6 +83,12 @@ class RemainsTest {
         // The snail's cell 8 is its gob's two 8x8 frames, not a pose of the body: its live frames are 0 to 6.
         "Snail", new Case("snail-test", RemainsTest::snail, "assets/images/objects/monster-snail.png", 24, 16,
             new int[]{0, 1, 2, 3, 4, 5, 6}, 7, "assets/images/objects/monster-snail-body.png", 0, b -> ((Snail) b).rockAngle()),
+        // The hedgehog's live frames are 0 to 11 (soft and rolled up); frame 12 is its body, on its back.
+        "Hedgehog", new Case("hedgehog-test", RemainsTest::hedgehog, "assets/images/objects/monster-hedgehog.png", 24, 16,
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, 12, "assets/images/objects/monster-hedgehog-body.png", 0, b -> ((Hedgehog) b).rockAngle()),
+        // The magpie's cell 12 is its cone's two 10x10 frames and cell 13 its shadow, not poses of the body: its live frames are 0 to 10.
+        "Magpie", new Case("magpie-test", RemainsTest::magpie, "assets/images/objects/monster-magpie.png", 32, 24,
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 11, "assets/images/objects/monster-magpie-body.png", 0, b -> ((Magpie) b).rockAngle()),
         // The wolf's body lies on its side along the floor (frame 16, after its 16 live poses, 0 to 15): a big body twitches, 1 px, and never rocks.
         "Wolf", new Case("wolf-test", RemainsTest::wolf, "assets/images/objects/monster-wolf.png", 48, 24,
             new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}, 16, "assets/images/objects/monster-wolf-body.png",
@@ -119,8 +127,18 @@ class RemainsTest {
         return null;
     }
 
+    private static Enemy<?> magpie(Level level) {
+        for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof Magpie m) return m;
+        return null;
+    }
+
     private static Enemy<?> snail(Level level) {
         for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof Snail s) return s;
+        return null;
+    }
+
+    private static Enemy<?> hedgehog(Level level) {
+        for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof Hedgehog h) return h;
         return null;
     }
 

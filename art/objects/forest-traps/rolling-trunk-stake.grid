@@ -1,0 +1,88 @@
+# Rolling trunk's stake (#951, D221), native 8x24: the post that holds the trunk on the side it will roll to, drawn
+# for a trunk on its right (the game mirrors it for the other side). Whole, strained (the top leans into the trunk and
+# a split opens), snapped (a splintered stump). The post's foot stands on the floor line (row 23). Sound branch palette,
+# bone cord.
+size 8 24
+color k 0b0814
+color W 4a2e1c
+color w 8a5a30
+color l c08a4c
+color c e8c890
+color r 9c6a34
+color b efe6c4
+color s b8ad9c
+frame whole
+........
+........
+........
+..kkkk..
+.krcclk.
+.krcclk.
+.krcclk.
+.kbbbbk.
+.ksbsbk.
+.kbbbbk.
+.krcclk.
+.krcclk.
+.krcclk.
+.krcclk.
+.krcclk.
+.krcclk.
+.krcclk.
+.krcclk.
+.krcwlk.
+.krcwlk.
+.kwwwwk.
+.kWwWwk.
+.kWWWWk.
+.kkkkkk.
+frame strain
+........
+........
+...kkkk.
+..krcclk
+..krcclk
+..kbbbbk
+..ksbsbk
+..kbbbbk
+.krcclk.
+.krcclk.
+.krcclk.
+.krcWlk.
+.krcWlk.
+.krcclk.
+.krcclk.
+.krcclk.
+.krcclk.
+.krcclk.
+.krcwlk.
+.krcwlk.
+.kwwwwk.
+.kWwWwk.
+.kWWWWk.
+.kkkkkk.
+frame snapped
+........
+........
+........
+........
+........
+........
+........
+........
+........
+........
+........
+........
+........
+........
+........
+.k.kk.k.
+.krkcck.
+.krccclk
+.krcclk.
+.krcwlk.
+.kwwwwk.
+.kWwWwk.
+.kWWWWk.
+.kkkkkk.

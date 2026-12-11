@@ -305,6 +305,23 @@ and one bite (D93). Climbing is silent, like the skitter.
 - `spider_snap` (0.12 s, RMS -24.0 dBFS): a small pluck, a 2.3 kHz tone dying over 50 ms over a 4 ms noise transient, after 3 ms
   of silence (no click); it plays with the kill sound only when a spider dies on its thread.
 
+### Forest magpie (#949, seeds 7401-7410, D221)
+
+Five voice-synth sounds for the magpie, generated 2026-12-11. They are dry and harsh, a bird's rattle, so they never sound
+like the snail's wet hum, the spider's ticks or the wolf's bark. Constants: `MAGPIE_*` in `tools/audio/generate_sounds.py`.
+
+- `magpie_notice` (0.30 s, RMS -19.0 dBFS): its own rattling call (D100): five rough clacks (22 ms, band-passed from 2.3 kHz
+  down to 1.7 kHz, quickening over 0.2 s) over a short rough /a/ to /e/ voice falling 900 to 600 Hz.
+- `magpie_windup` (0.40 s, seed 7410) and `magpie_windup_long` (0.80 s, the longer-warnings assist, seed 7403), RMS -19.4 dBFS: a
+  rough croak falling from 330 to 210 Hz (190 Hz long) that swells, with a rattle of clacks speeding up from 11 to 26 a second
+  under it, closing over the last 50 ms (the beak clamps). A one-shot: it plays to its end even when the magpie is killed during it.
+- `magpie_throw` (0.16 s, RMS -18.0 dBFS): a clipped whistle falling 1250 to 640 Hz over 90 ms of air through 2.8 to 1.6 kHz.
+- `magpie_burst` (0.22 s, RMS -18.0 dBFS): wherever a cone ends, hit or miss (D93), and when a weapon breaks it: a 12 ms crack
+  around 1.5 kHz, a low rough thud falling 150 to 70 Hz and five splinter ticks thinning out over 0.14 s.
+
+Its death plays the shared kill sound `bounce`; its body reuses `remains_crumble` and `remains_burn`. The bird makes no sound
+while it plays with its cone.
+
 ### Forest snail (#329, seeds 7001-7008, [D106](DECISIONS.md#d106-the-forest-snail-it-looks-ahead-holds-a-line-and-spits-a-slow-gob-cross-its-ground-in-the-reload-329-240-398))
 
 Five voice-synth sounds for the snail, generated 2026-11-19 from the names and roles the author approved with the card; the
@@ -325,6 +342,35 @@ clicks or `hive_buzz`. Constants: `SNAIL_*` in `tools/audio/generate_sounds.py`;
 
 Its death plays the shared kill sound `bounce`; its body reuses `remains_crumble` and `remains_burn`; the crawl and the reload are
 silent. There is no "ready" sound when the reload ends: the stalks shooting up are the cue, and the wind-up has its own sound.
+
+### Rolling trunk (#951, [D221](DECISIONS.md))
+
+Two voice-synth sounds for the rolling trunk, generated 2026-12-11; the warning reuses `deadfall_creak` (the stake creaks) and
+`platform_crack` (the stake snaps): look-alike traps share a sound (D93). Constants: `trunk_*` in `tools/audio/generate_sounds.py`;
+previews: `art/audio/previews/trunk_*.png`.
+
+- `trunk_rumble` (0.45 s, RMS -23.0 dBFS, peak -13.9 dBFS): a low heavy roll, noise through a 117 Hz centroid with a slow beat; played
+  again every 0.35 s while the trunk rolls in view (a repeated short sound, not a loop), so it overlaps itself into one rumble.
+- `trunk_break` (0.40 s, RMS -20.0 dBFS, peak -10.9 dBFS): the crack of the break, hit or miss (D93): a dry wood crack, then splinters,
+  with the light screen shake of 2 px for 0.2 s (`ScreenShake`, off with the option).
+
+Neither is heard out of the camera's view.
+
+### Forest hedgehog (#950, seeds 7501-7504, [D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219))
+
+Four voice-synth sounds for the hedgehog, an animal's small noises: breath through a nose and dry spines, no voice at all, so none
+sounds like the snail's wet hum or the spider's ticks. Constants: `HEDGEHOG_*` in `tools/audio/generate_sounds.py`.
+
+- `hedgehog_notice` (0.28 s, RMS -19.0 dBFS): its own call (D100): two short breathy huffs through the nose, "hff-hff", band-passed
+  noise falling 2.0 to 1.5 kHz and then 1.7 to 1.25 kHz, the second a little quieter and lower; soft-clipped for a low crest.
+- `hedgehog_roll` (0.40 s) and `hedgehog_roll_long` (0.80 s, the longer-warnings assist), RMS -19.4 dBFS: a dry rustle of spines
+  rising, noise through a band-pass climbing 0.8 to 3.0 kHz, swelling and crackling faster (16 to 44 Hz), ending in a rattle of three sharp clicks
+  as the spines lock out, exactly at the end of the warning. A one-shot: it plays to its end even when the hedgehog is killed.
+- `hedgehog_clink` (0.16 s, RMS -21.0 dBFS): the sword on the spines, once a swing, harmless: two hard 5 ms ticks and a thin
+  ring of two partials (2.95 and 4.15 kHz) dying over 60 ms, "tk-tink".
+
+Its death plays the shared kill sound `bounce`; its body reuses `remains_crumble` and `remains_burn`; the shuffle and the sniff are
+silent.
 
 ### Forest wolf (#331, seeds 7301-7311, [D115](DECISIONS.md#d115-the-forest-wolf-it-sees-far-outruns-the-hero-and-lunges-along-a-line-jump-it-then-strike-331-240-398))
 

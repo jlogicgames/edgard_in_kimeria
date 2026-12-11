@@ -91,6 +91,13 @@ SNAIL_FRAME_TOP = 304
 SNAIL_LEFT_END = 272
 SNAIL_RIGHT_END = 384
 SNAIL_BLOCK_FACE = 196
+MAGPIE_FLOOR = 320  # the magpie fixture (#949): the floor,
+MAGPIE_SLAB_X = 700  # a slab in its sight,
+MAGPIE_SLAB_Y = 260  # 60 px higher
+MAGPIE_X = 512  # its perch
+MAGPIE_Y = 136
+MAGPIE_FRAMES = 11  # the sheet's bird frames
+MAGPIE_CONE_FRAMES = 2  # the cone's wobble frames
 SWEEP = (1, 0, 5, 1)  # x step, y from, y to, y step over the dark ground
 # The synthetic images of VectorizedTest: random colours, and alphas on both sides of ALPHA_MIN.
 SEED = 76
@@ -445,6 +452,29 @@ class ClassificationTest(unittest.TestCase):
         mirrored, plain = gate.frames('Deadfall:vine-right')[0], gate.frames('Deadfall:vine')[0]
         self.assertEqual(mirrored.tobytes(), plain.transpose(gate.Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
 
+    TRUNK_BOX = 2   # a placement is (map, key, x, y, w, h)
+    TRUNK_FRAMES = 4
+    STAKE_FRAMES = 3
+    TRUNK_ON_BUMP = (584.0, 240.0, 48.0, 48.0)
+    STAKE_LEFT = (580.0, 264.0, 8.0, 24.0)
+    STAKE_RIGHT = (144.0, 264.0, 8.0, 24.0)
+
+    def test_a_rolling_trunk_is_measured_as_the_trunk_and_its_stake_in_all_their_frames(self):
+        """#951 (D221): the trunk on its box (4 turn frames) and the stake on the side it rolls towards (3 frames), flipped when it rolls right."""
+        objects = ('<object type="RollingTrunk" x="584" y="240" width="48" height="48"><properties><property name="trigger" value="384"/></properties></object>'
+                   '<object type="RollingTrunk" x="100" y="240" width="48" height="48"><properties><property name="trigger" value="300"/></properties></object>')
+        errors = []
+        found = list(gate.placements(errors, self.roots(objects)))
+        self.assertEqual(errors, [])
+        self.assertEqual([p[1] for p in found], ['RollingTrunk', 'RollingTrunk:stake', 'RollingTrunk', 'RollingTrunk:stake-right'])
+        self.assertEqual(found[0][self.TRUNK_BOX:], self.TRUNK_ON_BUMP)
+        self.assertEqual(found[1][self.TRUNK_BOX:], self.STAKE_LEFT, 'the stake straddles the trunk edge it rolls towards, standing on the bump')
+        self.assertEqual(found[-1][self.TRUNK_BOX:], self.STAKE_RIGHT)
+        self.assertEqual(len(gate.frames('RollingTrunk')), self.TRUNK_FRAMES)
+        self.assertEqual(len(gate.frames('RollingTrunk:stake')), self.STAKE_FRAMES)
+        mirrored, plain = gate.frames('RollingTrunk:stake-right')[0], gate.frames('RollingTrunk:stake')[0]
+        self.assertEqual(mirrored.tobytes(), plain.transpose(gate.Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
+
     def test_a_bramble_is_measured_at_its_root_end_and_mirrored_for_a_right_root(self):
         """#364 (D89): the game draws the clump at the root end of the box, flipped when root=right."""
         reach, left_x, right_x = BRAMBLE_REACH, BRAMBLE_LEFT_X, BRAMBLE_RIGHT_X
@@ -476,6 +506,50 @@ class ClassificationTest(unittest.TestCase):
         self.assertTrue(all(y == SNAIL_FLOOR - gate.SNAIL_GOB_HEIGHT - gate.SNAIL_GOB / 2 for _, y in gobs), 'the drawn gob centred over the line')
         self.assertGreaterEqual(min(x for x, _ in gobs), SNAIL_BLOCK_FACE, 'the block stops the line going left')
         self.assertLessEqual(max(x for x, _ in gobs), SNAIL_RIGHT_END + gate.SNAIL_MOUTH_X + gate.SNAIL_GOB_RANGE, 'a line going right ends at its range')
+
+    def test_a_hedgehog_is_measured_along_its_range(self):
+        """#950 (D221): the hedgehog at every 16 px of its range, on the floor, in the same 24x16 frame as the snail."""
+        root = ET.fromstring('<map><objectgroup name="Collisions"><object x="0" y="320" width="640" height="48"/></objectgroup>'
+                             '<objectgroup name="SpawnPoints"><object type="Hedgehog" x="320" y="304" width="24" height="16"><properties>'
+                             '<property name="offNeg" value="3"/><property name="offPos" value="4"/></properties></object>'
+                             '</objectgroup></map>')
+        errors = []
+        found = [(key, x, y) for _, key, x, y, _, _ in gate.placements(errors, {'forest-9': root})]
+        self.assertEqual(errors, [])
+        hedgehogs = [(x, y) for key, x, y in found if key == 'Hedgehog']
+        self.assertEqual(hedgehogs[0], (SNAIL_LEFT_END, SNAIL_FRAME_TOP), 'from its left end, on the floor')
+        self.assertEqual(hedgehogs[-1], (SNAIL_RIGHT_END, SNAIL_FRAME_TOP), 'to its right end')
+
+    def test_a_magpie_is_measured_at_its_perch_its_bough_its_cone_and_its_shadow(self):
+        """#949 (D221): the bird and its bough where Magpie draws them, the cone and the shadow stages on the floor in its sight, and its
+        body on the floor under its perch; a magpie in a map is classified (no unclassified failure), never silenced by a bare row."""
+        root = ET.fromstring(f'<map><objectgroup name="Collisions"><object x="0" y="{MAGPIE_FLOOR}" width="1024" height="{FLOOR_DEPTH}"/>'
+                             f'<object x="{MAGPIE_SLAB_X}" y="{MAGPIE_SLAB_Y}" width="64" height="16"/></objectgroup>'
+                             f'<objectgroup name="SpawnPoints"><object type="Magpie" x="{MAGPIE_X}" y="{MAGPIE_Y}" width="32" height="24">'
+                             '<properties><property name="trunk" value="left"/></properties></object></objectgroup></map>')
+        errors = []
+        found = [(key, x, y, w, h) for _, key, x, y, w, h in gate.placements(errors, {'forest-9': root})]
+        self.assertEqual(errors, [])
+        shadows = {f'Magpie:shadow{stage}' for stage in range(gate.MAGPIE_SHADOW_STAGES)}
+        self.assertEqual({key for key, *_ in found}, {'Magpie', 'MagpieBough', 'Magpie:cone'} | shadows)
+        n = lambda name: gate.java_number(gate.MAGPIE_JAVA, name)
+        bough = lambda name: gate.java_number(gate.MAGPIE_BOUGH_JAVA, name)
+        self.assertIn(('Magpie', MAGPIE_X, MAGPIE_Y, n('FRAME_WIDTH'), n('FRAME_HEIGHT')), found, 'the bird at its perch, whatever the Tiled size')
+        self.assertIn(('MagpieBough', MAGPIE_X - bough('ROOT_TO_BIRD'), MAGPIE_Y + n('FRAME_HEIGHT') - bough('RISE'), bough('WIDTH'), bough('HEIGHT')),
+                      found, 'the bough grows from the trunk side, its top row a RISE over the bird feet')
+        cone = n('CONE_DRAW')
+        cones = [(x, y) for key, x, y, _, _ in found if key == 'Magpie:cone']
+        self.assertTrue(all(y in (MAGPIE_FLOOR - cone, MAGPIE_SLAB_Y - cone) for _, y in cones), 'each cone lands on the first floor under its column')
+        self.assertIn(MAGPIE_SLAB_Y - cone, [y for _, y in cones], 'the high slab in its sight is a floor too')
+        centre = MAGPIE_X + n('BODY_X') + n('BODY_WIDTH') / 2
+        self.assertGreaterEqual(min(x for x, _ in cones) + cone / 2, centre - n('SIGHT_RANGE'))
+        self.assertLessEqual(max(x for x, _ in cones) + cone / 2, centre + n('SIGHT_RANGE'))
+        floors = (MAGPIE_FLOOR, MAGPIE_SLAB_Y)
+        self.assertTrue(all(y + h in floors for key, _, y, _, h in found if key in shadows), 'the shadow lies on the floor line, its bottom edge on it')
+        self.assertEqual([('Magpie:body', 'forest-9', MAGPIE_X, MAGPIE_FLOOR)], list(gate.body_spots({'forest-9': root})), 'its body lies on the floor under the perch')
+        self.assertIn('Magpie:body', gate.BODY_SWEEP)
+        self.assertEqual(MAGPIE_FRAMES, len(gate.frames('Magpie')))
+        self.assertEqual(MAGPIE_CONE_FRAMES, len(gate.frames('Magpie:cone')))
 
     def test_a_spider_route_is_measured_on_its_floors_its_wall_and_its_thread(self):
         """#483 (D103): a polyline spider is measured in every pose along its route, where Spider draws it."""

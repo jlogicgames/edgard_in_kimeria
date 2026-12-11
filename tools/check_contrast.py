@@ -298,6 +298,21 @@ SPRITES = {
     'Snail': ('active', 'objects/monster-snail.png', (0, 0, 24, 16), 8, 'floor', FULL),
     'Snail:gob': ('active', 'objects/monster-snail.png', (192, 0, 8, 8), 2, 'top', FULL),
     'Snail:body': ('active', 'objects/monster-snail-body.png', (0, 0, 24, 16), 1, 'floor', FULL),  # D101, by BODY_SWEEP; D117
+    # #950 (D221): the hedgehog is measured along its range (hedgehog_parts) in every frame, soft and rolled up; its body, lying wherever
+    # it can be killed, by BODY_SWEEP (D101, D117).
+    'Hedgehog': ('active', 'objects/monster-hedgehog.png', (0, 0, 24, 16), 13, 'floor', FULL),
+    'Hedgehog:body': ('active', 'objects/monster-hedgehog-body.png', (0, 0, 24, 16), 1, 'floor', FULL),
+    # #949 (D221): the magpie is measured where Magpie draws it (magpie_parts): its eleven frames at its perch, its bough, the cone
+    # (both wobble frames, cell 12) and the four stages of the shadow (cell 13, one 32x6 strip each) along the floor in its sight.
+    # No shipped room holds one yet, so no row is measured until one does; a placement in a map is classified here, never silenced.
+    'Magpie': ('active', 'objects/monster-magpie.png', (0, 0, 32, 24), 11, 'top', FULL),
+    'Magpie:cone': ('active', 'objects/monster-magpie.png', (384, 0, 10, 10), 2, 'top', FULL),
+    'Magpie:shadow0': ('active', 'objects/monster-magpie.png', (416, 0, 32, 6), 1, 'floor', FULL),
+    'Magpie:shadow1': ('active', 'objects/monster-magpie.png', (416, 6, 32, 6), 1, 'floor', FULL),
+    'Magpie:shadow2': ('active', 'objects/monster-magpie.png', (416, 12, 32, 6), 1, 'floor', FULL),
+    'Magpie:shadow3': ('active', 'objects/monster-magpie.png', (416, 18, 32, 6), 1, 'floor', FULL),
+    'Magpie:body': ('active', 'objects/monster-magpie-body.png', (0, 0, 32, 24), 1, 'floor', FULL),  # D101, by BODY_SWEEP; D117
+    'MagpieBough': ('active', 'objects/trap-magpie-bough.png', (0, 0, 48, 10), 1, 'top', FULL),  # the bough Level adds beside each magpie
     # #331 (D115): every frame of the wolf, and its body (D101); measured over its range in forest-glade (#331): live frames
     # outline 0.411 to 0.542; its body, active since D117, 0.460 at worst (2026-11-27, #594).
     'Wolf': ('active', 'objects/monster-wolf.png', (0, 0, 48, 24), 20, 'floor', FULL),
@@ -315,9 +330,12 @@ SPRITES = {
     'Deadfall': ('active', 'objects/trap-deadfall-bough.png', (0, 0, 112, 24), 1, 'top', FULL),
     'Deadfall:log': ('active', 'objects/trap-deadfall.png', (0, 0, 32, 16), 1, 'top', FULL),
     'Deadfall:vine': ('active', 'objects/trap-deadfall-vine.png', (0, 0, 24, 8), 1, 'top', FULL),
+    # #951 (D221): the rolling trunk at rest, its first frame on the object's own box (the stake beside it is drawn on the hero's side, 8x24).
+    'RollingTrunk': ('active', 'objects/trap-rolling-trunk.png', (0, 0, 48, 48), 4, 'top', FULL),   # all four turn frames
+    'RollingTrunk:stake': ('active', 'objects/trap-rolling-trunk-stake.png', (0, 0, 8, 24), 3, 'floor', FULL),   # whole, strain, snapped
 }
 DECOR_MIRROR = '-mirror'  # the key suffix of a Decor drawn mirrored
-MIRRORED = {f'{key}-right': key for key in ('Deadfall', 'Deadfall:log', 'Deadfall:vine', 'Bramble')}
+MIRRORED = {f'{key}-right': key for key in ('Deadfall', 'Deadfall:log', 'Deadfall:vine', 'Bramble', 'RollingTrunk:stake')}
 MIRRORED['FlyingBeetle-left'] = 'FlyingBeetle'  # drawn mirrored about its body's middle when it faces left (FlyingBeetle.draw)
 MIRRORED.update({'Spider:wall-left': 'Spider:wall', 'Spider:wall-left-down': 'Spider:wall'})
 # A Decor with `mirror=true` is drawn flipped (Decor.render), so it is measured flipped: `Decor:<kind>-mirror` (#635).
@@ -742,6 +760,17 @@ SNAIL_GOB_RANGE = java_float(SNAIL_JAVA, 'GOB_RANGE')
 SNAIL_GOB_CORE = java_float(SNAIL_JAVA, 'GOB_CORE')
 
 
+def hedgehog_parts(x, y, w, h, props):
+    """(key, left, top, w, h) for the hedgehog at every SNAIL_STEP of its range (the same 24x16 frame on the floor line)."""
+    fw, fh = SNAIL_FRAME
+    low, high = x - float(props.get('offNeg', 0)) * TILE, x + float(props.get('offPos', 0)) * TILE
+    lefts = list(range(int(low), int(high) + 1, SNAIL_STEP))
+    if lefts[-1] != int(high):
+        lefts.append(int(high))
+    for left in lefts:
+        yield 'Hedgehog', left, y + h - fh, fw, fh
+
+
 def snail_parts(root, x, y, w, h, props):
     """(key, left, top, w, h) for the snail at every SNAIL_STEP of its range and its gob every SNAIL_GOB_STEP along the
     firing line from each end of the range, facing either way, up to its range or the first solid (Snail.lineEnd)."""
@@ -770,12 +799,41 @@ def snail_parts(root, x, y, w, h, props):
 
 
 DEADFALL_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/DeadfallTrap.java'
+MAGPIE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/Magpie.java'
+MAGPIE_BOUGH_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/MagpieBough.java'
+MAGPIE_COLUMN_STEP = 16  # px between measured cone landings (and shadows) along the floor in its sight
+MAGPIE_SHADOW_STAGES = 4
 
 
 def java_number(path, name):
     """A numeric constant with or without the `f` suffix, one of several declared on a line too."""
     text = (ROOT / path).read_text(encoding='utf-8')
     return float(re.search(rf'\b{name}\s*=\s*(-?[0-9.]+)f?\s*[;,]', text).group(1))
+
+
+def magpie_parts(root, x, y, props):
+    """(key, left, top, w, h) for the magpie at its perch (the 32x24 frame at the object's corner, whatever its Tiled size), its bough
+    (MagpieBough: ROOT_TO_BIRD from the bird, a RISE above its feet line), and, every MAGPIE_COLUMN_STEP across its sight
+    (Magpie.SIGHT_RANGE either way), the cone where it lands on the first floor under that column and the shadow stages under it."""
+    n = lambda name: java_number(MAGPIE_JAVA, name)
+    b = lambda name: java_number(MAGPIE_BOUGH_JAVA, name)
+    fw, fh = n('FRAME_WIDTH'), n('FRAME_HEIGHT')
+    yield 'Magpie', x, y, fw, fh
+    left = x - b('ROOT_TO_BIRD') if props.get('trunk') == 'left' else x + fw + b('ROOT_TO_BIRD') - b('WIDTH')
+    yield 'MagpieBough', left, y + fh - b('RISE'), b('WIDTH'), b('HEIGHT')
+    feet, cone, shadow = y + fh, n('CONE_DRAW'), n('SHADOW_HEIGHT')
+    boxes = landings(root)
+    centre = x + n('BODY_X') + n('BODY_WIDTH') / 2
+    reach = int(n('SIGHT_RANGE'))
+    for dx in range(-reach, reach + 1, MAGPIE_COLUMN_STEP):
+        column = centre + dx
+        tops = [by for bx, by, bw, _ in boxes if bx <= column < bx + bw and by >= feet - 1]
+        if not tops:
+            continue
+        floor = min(tops)
+        yield 'Magpie:cone', column - cone / 2, floor - cone, cone, cone
+        for stage in range(MAGPIE_SHADOW_STAGES):
+            yield f'Magpie:shadow{stage}', column - fw / 2, floor - shadow, fw, shadow
 
 
 def deadfall_parts(x, y, swing_right):
@@ -793,6 +851,21 @@ def deadfall_parts(x, y, swing_right):
     return [('Deadfall' + suffix, x, y, width, n('BOUGH_HEIGHT')),
             ('Deadfall:log' + suffix, cx - n('FRAME_CENTRE_X'), cy - n('FRAME_CENTRE_Y'), log_w, log_h),
             ('Deadfall:vine' + suffix, vine_left, floor - n('VINE_SPRITE_DROP'), vine_w, vine_h)]
+
+
+TRUNK_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/RollingTrunk.java'
+TRUNK_HALF = 0.5   # half a size
+TRUNK_RECT = 2   # the sprite rectangle is the third field of a SPRITES row
+
+
+def trunk_parts(x, y, trigger):
+    """(key, left, top, width, height) of the two parts RollingTrunk.render draws at rest, for a trunk object at (x, y) rolling towards the line at `trigger`:
+    the trunk on its box and the stake straddling the trunk's edge on the side it rolls towards, standing on the bump (`-right` when it is drawn flipped)."""
+    size = java_number(TRUNK_JAVA, 'SIZE')
+    right = trigger > x + size * TRUNK_HALF
+    _, _, stake_w, stake_h = SPRITES['RollingTrunk:stake'][TRUNK_RECT]
+    left = (x + size if right else x) - stake_w * TRUNK_HALF
+    return [('RollingTrunk', x, y, size, size), ('RollingTrunk:stake' + ('-right' if right else ''), left, y + size - stake_h, stake_w, stake_h)]
 
 
 HIVE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/HangingHive.java'
@@ -1180,9 +1253,22 @@ def placements(errors, roots=None, flyers=True):
                                                              obj.find('polyline').get('points', '')):
                         yield name, key, left, top, w, h
                     continue
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Hedgehog':
+                    for key, left, top, w, h in hedgehog_parts(float(obj.get('x')), float(obj.get('y')) + offset_y,
+                                                               float(obj.get('width', TILE)), float(obj.get('height', TILE)), props):
+                        yield name, key, left, top, w, h
+                    continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Snail':
                     for key, left, top, w, h in snail_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y,
                                                             float(obj.get('width', TILE)), float(obj.get('height', TILE)), props):
+                        yield name, key, left, top, w, h
+                    continue
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'RollingTrunk':
+                    for key, left, top, w, h in trunk_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, float(props.get('trigger', 0))):
+                        yield name, key, left, top, w, h
+                    continue
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Magpie':
+                    for key, left, top, w, h in magpie_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y, props):
                         yield name, key, left, top, w, h
                     continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Deadfall':
@@ -1609,7 +1695,7 @@ def tile_report(roots):
 # is covered with no edit here):
 # - flying beetle (#330, D145): every position.x of its line, widened by FlyingBeetle.COMMIT_REACH (a kill in a dive), on
 #   the floor under it;
-# - beetle and snail: every position.x of the authored range, on the range's floor (the load checks keep the whole range on
+# - beetle, snail and hedgehog: every position.x of the authored range, on the range's floor (the load checks keep the whole range on
 #   floor without gaps; the beetle's notice hop and the body's flip hop land on the same floor);
 # - wolf (#331, D115): every position.x of its range, widened by Wolf.LUNGE_REACH while authored floor stays under the whole body at
 #   its floor line and no solid is in the body's way (the body of a wolf killed in its lunge slides on to the line's end, over
@@ -1617,11 +1703,13 @@ def tile_report(roots):
 # - spider: every position.x of each floor leg, widened by Spider.POUNCE_REACH while authored floor stays under the whole
 #   body at that floor line and no solid is in the body's way (#497: the leap never leaves that floor and a solid stops it,
 #   #594); every wall pose and every thread pose, set on the open side as Spider.die does and dropped to the floor below;
+# - magpie (#949, D221): its perch's position.x, on the first floor under its body column (it never moves; the load check keeps
+#   a free column to a floor 120 to 200 px under its feet);
 # - bat (#478): every position of its line (across, or up and down), dropped to the surface below; none over a pit;
 # - red and yellow mob (#478): every position.x it can walk to, from its authored place and over its range (it runs until its
 #   middle is at the hero's, who is inside the range), up to a solid in its way, dropped from its floor line.
 # Floor tops elsewhere (other rooms, ledges no monster of that kind reaches) carry nothing for this gate: no body can lie there.
-BODY_SWEEP = ('Beetle:body', 'FlyingBeetle:body', 'Spider:body', 'Snail:body', 'Wolf:body', 'Bat:body', 'RedMob:body',
+BODY_SWEEP = ('Beetle:body', 'FlyingBeetle:body', 'Spider:body', 'Snail:body', 'Hedgehog:body', 'Magpie:body', 'Wolf:body', 'Bat:body', 'RedMob:body',
               'YellowMob:body')
 BODY_STEP = 8  # px between measured body positions along a range or a route
 LANDING_TYPES = (None, 'Wall', 'Platform')  # every collision box a falling body settles on (not quicksand)
@@ -1949,6 +2037,13 @@ def body_spot_placements(roots):
                                             None if polyline is None else polyline.get('points', ''))
                 elif kind == 'FlyingBeetle':
                     spots = flying_beetle_body_spots(boxes, x, y, props, blocks, name)
+                elif kind == 'Magpie':
+                    left_edge = x + java_number(MAGPIE_JAVA, 'BODY_X')
+                    feet = y + java_number(MAGPIE_JAVA, 'FRAME_HEIGHT')
+                    line = drop(boxes, left_edge, left_edge + java_number(MAGPIE_JAVA, 'BODY_WIDTH'), feet)
+                    spots = set() if line is None else {(x, line)}
+                    if line is not None:
+                        check_static_column(blocks, name, kind, left_edge, left_edge + java_number(MAGPIE_JAVA, 'BODY_WIDTH'), feet, line)
                 elif kind == 'Bat':
                     spots = bat_body_spots(boxes, x, y, props, blocks, name, spider_solids(root))
                 elif kind in ('RedMob', 'YellowMob'):

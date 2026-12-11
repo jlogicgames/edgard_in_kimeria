@@ -395,6 +395,113 @@ class ExplosiveTrapLinksTest(unittest.TestCase):
             self.assertTrue(links.check_map(TILES / f'explosive-{name}.tmx'), f'explosive-{name}.tmx must fail like the Java loader does')
 
 
+class RollingTrunkLinksTest(unittest.TestCase):
+    """D221: mirror of RollingTrunk.problem and RollingTrunk.course, run on the fixture maps of RollingTrunkTest."""
+    TILES = links.ROOT / 'core' / 'src' / 'test' / 'resources' / 'tiles'
+
+    def fixture(self, name, edit=lambda text: text):
+        return check(edit((self.TILES / f'rolling-trunk-{name}.tmx').read_text(encoding='utf-8')))
+
+    def test_the_fixture_rooms_pass_in_both_directions(self):
+        for name in ('test', 'mirror', 'pit', 'steps', 'two', 'lance', 'puffball'):
+            self.assertEqual([], [e for e in self.fixture(name) if 'RollingTrunk' in e], name)
+
+    def test_a_room_without_a_hollow_fails_like_the_java_check(self):
+        errors = self.fixture('bad')
+        self.assertTrue(any('RollingTrunk' in e and 'needs a hollow' in e for e in errors), errors)
+
+    def test_the_rules_of_the_load_check_fire(self):
+        def trunk(edit):
+            return [e for e in self.fixture('test', edit) if 'RollingTrunk' in e]
+        self.assertIn('numeric trigger', trunk(lambda t: t.replace('name="trigger" type="float" value="384"', 'name="trigger" type="float" value="soon"'))[0])
+        self.assertIn('at least 160', trunk(lambda t: t.replace('value="384"', 'value="500"'))[0])
+        self.assertIn('needs a hollow', trunk(lambda t: t.replace('value="384"', 'value="330"'))[0])
+        self.assertEqual([], trunk(lambda t: t.replace('value="384"', 'value="352"')))
+        self.assertIn('solid floor', trunk(lambda t: t.replace('x="584" y="240"', 'x="584" y="200"'))[0])
+        self.assertIn('box', trunk(lambda t: t.replace('x="584" y="240" width="48" height="48"', 'x="584" y="240" width="48" height="32"'))[0])
+
+    def test_the_course_is_the_floor_it_rolls_on(self):
+        solids = [(0, 304, 256, 368), (256, 352, 288, 368), (288, 304, 1024, 368), (560, 288, 656, 304), (144, 288, 160, 304)]
+        last, wall, open_ended, hollows, lowest, highest = links.trunk_course(608, 288, -1, solids, 0)
+        self.assertEqual((last, wall, open_ended), (427, True, False))
+        self.assertEqual(hollows, [(256.0, 288.0, 48.0)])
+        self.assertEqual((lowest, highest), (288.0, 304.0))
+        pit = [(0, 304, 100, 368), (132, 304, 400, 368)]
+        self.assertEqual(links.trunk_course(300, 304, -1, pit, 0)[3], [(100.0, 132.0, float('inf'))], 'a bottomless 32 px gap is bridged; problem() rejects its depth')
+        wide = [(0, 304, 100, 368), (133, 304, 400, 368)]
+        self.assertEqual(links.trunk_course(300, 304, -1, wide, 0)[3], [], 'a 33 px gap is a pit')
+
+    # trunk_problems on hand-built elements, the same cases as RollingTrunkTest.theFixtureRoomPassesAndEveryRuleOfTheLoadCheckFires
+    ROOM_BOX = [0.0, 0.0, 1024.0, 368.0]
+
+    @staticmethod
+    def element(kind_, x, y, w, h, **props):
+        o = ET.Element('object', {'type': kind_, 'x': str(x), 'y': str(y), 'width': str(w), 'height': str(h)})
+        if props:
+            holder = ET.SubElement(o, 'properties')
+            for key, value in props.items():
+                ET.SubElement(holder, 'property', {'name': key, 'value': str(value)})
+        return o
+
+    def floor(self, hollow_at=256, hollow_width=32, bottom=352, extra=()):
+        e = self.element
+        return [e('', 0, 304, hollow_at, 64), e('', hollow_at, bottom, hollow_width, 16), e('', hollow_at + hollow_width, 304, 1024 - hollow_at - hollow_width, 64),
+                e('', 560, 288, 96, 16), e('', 144, 288, 16, 16), e('Wall', 0, 0, 16, 304), e('Wall', 1008, 0, 16, 304), *extra]
+
+    def trunk(self, trigger='384', collisions=None, **kw):
+        o = self.element('RollingTrunk', 584, 240, 48, 48, **({'trigger': trigger} if trigger is not None else {}), **kw)
+        return links.trunk_problems(o, self.floor() if collisions is None else collisions, [], self.ROOM_BOX, [])
+
+    def test_every_rule_of_the_java_check_fires_here_too(self):
+        self.assertEqual([], self.trunk())
+        self.assertIn('at least 160', self.trunk('500')[0])
+        self.assertIn('at most 288', self.trunk('319')[0])
+        self.assertIn('at most 288', self.trunk('100')[0])
+        self.assertEqual([], self.trunk('448'))
+        self.assertIn('finite', self.trunk('NaN')[0])
+        self.assertIn('finite', self.trunk('inf')[0])
+        self.assertIn('numeric trigger', self.trunk(None)[0])
+        self.assertIn("unknown property 'speed'", self.trunk(speed='9')[0])
+        self.assertIn('needs a hollow', self.trunk('330')[0])
+        self.assertEqual([], self.trunk('352'))
+        self.assertIn('needs a hollow', self.trunk('351')[0])
+
+    def test_a_shelter_hollow_is_exactly_32_wide_and_48_deep(self):
+        self.assertIn('needs a hollow', self.trunk(collisions=self.floor(hollow_width=16))[0])
+        self.assertIn('needs a hollow', self.trunk(collisions=self.floor(bottom=336))[0], '32 deep does not shelter')
+        self.assertIn('deeper than 48', self.trunk(collisions=self.floor(bottom=368))[0])
+
+    def test_a_bottomless_gap_is_refused_in_plain_words_not_a_crash(self):
+        gap = [o for o in self.floor() if o.get('y') != '352']
+        self.assertIn('no floor', self.trunk(collisions=gap)[0])
+
+    def test_a_hollow_between_the_line_and_the_trunk_is_refused(self):
+        e = self.element
+        between = [o for o in self.floor() if o.get('x') != '288'] + [e('', 288, 304, 200, 64), e('', 488, 352, 32, 16), e('', 520, 304, 504, 64)]
+        self.assertIn('between its trigger line and the trunk', self.trunk(collisions=between)[0])
+
+    def test_a_step_at_the_hollows_far_lip_stops_the_trunk_inside_it(self):
+        lip = self.floor(extra=[self.element('', 240, 288, 16, 16)])
+        self.assertIn('needs a hollow', self.trunk(collisions=lip)[0])
+        solids = [(0, 304, 256, 368), (256, 352, 288, 368), (288, 304, 1024, 368), (240, 288, 256, 304)]
+        last, wall, open_ended, hollows, *_ = links.trunk_course(608, 304, -1, solids, 0)
+        self.assertEqual((last, wall, open_ended, len(hollows)), (331, True, False, 1))
+
+    def test_the_whole_roll_is_swept_for_flowers_decoys_and_the_foreground(self):
+        o = self.element('RollingTrunk', 584, 240, 48, 48, trigger=384)
+        room = self.element('Room', 0, 0, 1024, 368)
+        sweep = links.trunk_sweep(o, self.floor(), [room])
+        self.assertEqual(sweep[0], 181 - 22)
+        self.assertEqual(sweep[0] + sweep[2], 608 + 22)
+        self.assertEqual(sweep[1], 288 - 24 - 22)
+        self.assertEqual(links.trunk_sweep(o, self.floor(), []), [584.0, 240.0, 48.0, 48.0], 'no room read: its own box')
+
+    def test_the_constants_are_read_from_the_java_class(self):
+        self.assertEqual((links.TRUNK_SIZE, links.TRUNK_RADIUS, links.TRUNK_DEPTH), (48.0, 22.0, 48.0))
+        with self.assertRaises(ValueError):
+            links.trunk_constant('NO_SUCH_CONSTANT')
+
+
 class DeadfallLinksTest(unittest.TestCase):
     """D88: mirror of DeadfallTrap.problem (the bough's size, swing, floor run, free swing and approach, standing places)."""
     FLOOR = '<object id="9" x="0" y="320" width="640" height="48"/>'
@@ -774,6 +881,17 @@ class BranchRootLinksTest(unittest.TestCase):
         self.assertEqual([], self.roots(self.trunk(100) + hive))
         self.assertIn('HangingHive', self.roots(self.trunk(80) + hive)[0])
 
+    def test_a_magpie_bough_grows_from_the_trunk_on_its_side(self):
+        # #949 (D221): the bird's 32x24 frame at x 130, y 100; its bough starts 16 px before it (left) or ends 16 px after it (right)
+        def magpie(side):
+            return (f'<object id="23" name="Magpie" type="Magpie" x="130" y="100" width="32" height="24">'
+                    f'<properties><property name="trunk" value="{side}"/></properties></object>')
+        self.assertEqual([], self.roots(self.trunk(100) + magpie('left')))  # root x 114, 6 px over the bark (97 to 119)
+        self.assertIn('lies 0 px', self.roots(self.trunk(60) + magpie('left'))[0])
+        self.assertIn('on its left', self.roots(self.trunk(60) + magpie('left'))[0])
+        self.assertEqual([], self.roots(self.trunk(170) + magpie('right')))  # root x 177, over the bark (167 to 189)
+        self.assertIn('on its right', self.roots(self.trunk(100) + magpie('right'))[0])
+
     def test_the_root_must_meet_bark_not_the_cap_or_below_the_trunk(self):
         self.assertIn('lies 0 px', self.roots(self.trunk(100, 'snag', 200, 120), self.perch(116, y=192))[0])  # joint y 198, cap to 206
         self.assertEqual([], self.roots(self.trunk(100, 'snag', 200, 120), self.perch(116, y=208)))
@@ -782,6 +900,45 @@ class BranchRootLinksTest(unittest.TestCase):
     def test_the_shipped_maps_pass(self):
         for path in sorted((links.ROOT / 'assets' / 'tiles').glob('forest-*.tmx')):
             self.assertEqual([], links.check_branch_roots(path), path.name)
+
+
+class MagpieLinksTest(unittest.TestCase):
+    """#949 (D221): mirror of Magpie.problem (trunk side, room, free air and column, 120 to 200 px over its floor, no standing place in sight)."""
+    ROOM = (0.0, 0.0, 1024.0, 368.0)
+    FLOOR = ET.fromstring('<object x="0" y="320" width="1024" height="48"/>')
+
+    @staticmethod
+    def bird(x=512, y=136, trunk='left'):
+        props = f'<properties><property name="trunk" value="{trunk}"/></properties>' if trunk else ''
+        return ET.fromstring(f'<object id="10" type="Magpie" x="{x}" y="{y}" width="32" height="24">{props}</object>')
+
+    def problems(self, bird, extra=(), standing=()):
+        return links.magpie_problems(bird, [self.FLOOR, *extra], self.ROOM, list(standing))
+
+    def test_a_bird_160_px_over_its_floor_with_free_air_is_fine(self):
+        self.assertEqual([], self.problems(self.bird()))
+
+    def test_the_trunk_side_is_required(self):
+        self.assertIn('trunk property', self.problems(self.bird(trunk=''))[0])
+        self.assertIn('trunk property', self.problems(self.bird(trunk='up'))[0])
+
+    def test_the_height_over_the_floor_is_120_to_200(self):
+        self.assertIn('not 100', self.problems(self.bird(y=196))[0])   # feet 220, floor 320
+        self.assertEqual([], self.problems(self.bird(y=176)))          # 120
+        self.assertEqual([], self.problems(self.bird(y=96)))           # 200
+        self.assertIn('not 208', self.problems(self.bird(y=88))[0])
+
+    def test_the_bird_bough_and_toss_stay_in_the_room_and_clear_of_solids(self):
+        self.assertIn('leaving the room', self.problems(self.bird(x=8))[0])      # the bough, 16 px before it, leaves the room
+        self.assertIn('leaving the room', self.problems(self.bird(y=20))[0])     # no 32 px of air for the toss
+        roof = ET.fromstring('<object x="500" y="96" width="64" height="24"/>')
+        self.assertIn('in the way of its toss', self.problems(self.bird(), [roof])[0])
+
+    def test_a_standing_place_in_its_sight_fails_but_the_exit_does_not(self):
+        near = ('checkpoint', (600.0, 292.0, 16.0, 28.0))
+        self.assertIn('sees the checkpoint', self.problems(self.bird(), standing=[near])[0])
+        self.assertEqual([], self.problems(self.bird(), standing=[('checkpoint', (900.0, 292.0, 16.0, 28.0))]))
+        self.assertEqual([], self.problems(self.bird(), standing=[('exit', (600.0, 292.0, 16.0, 28.0))]))
 
 
 class StillDecorLinksTest(unittest.TestCase):
@@ -981,13 +1138,24 @@ class FlowersDecorLinksTest(unittest.TestCase):
         self.assertTrue(any('sink into the solid block' in e for e in errors), errors)
 
     def test_the_monster_reach_constants_are_read_from_the_java_classes(self):
-        for kind_ in ('Snail', 'Wolf', 'Spider', 'Beetle', 'FlyingBeetle', 'Boss'):
+        for kind_ in ('Snail', 'Magpie', 'Wolf', 'Spider', 'Beetle', 'FlyingBeetle', 'Boss'):
             file, names, band = links.MONSTER_REACH[kind_]
             for name in names + ((band,) if band else ()):
                 self.assertGreater(links.java_constant(links.ENEMY_JAVA / file, name), 0, (kind_, name))
         self.assertEqual(227.0, links.java_constant(links.ENEMY_JAVA / 'Snail.java', 'SIGHT_RANGE'))
         self.assertEqual(227.0, links.java_constant(links.ENEMY_JAVA / 'Snail.java', 'GOB_RANGE'))
         self.assertEqual(144.0, links.java_constant(links.ENEMY_JAVA / 'Spider.java', 'HEAR_RADIUS'))
+
+    def test_flowers_in_the_sight_of_a_magpie_are_named_down_to_the_floor(self):
+        # Magpie.SIGHT_RANGE (224 px each way) from Magpie.SIGHT_ABOVE over its feet line down to the floor: the band hangs from the bough
+        flower = self.flowers()  # x 800..824 on the floor at y 320, 160 px under the bird's feet
+        mag = lambda x: self.trap('Magpie', x, y=136, w=32, h=24, id_=24)
+        reach = lambda errors: [e for e in errors if 'reach (sight, spit or hearing) of Magpie' in e]
+        self.assertTrue(reach(self.run_map(flower + mag(512))))     # the sight ends at 768: 32 px short of the flowers, inside the 48 px margin
+        self.assertEqual([], reach(self.run_map(flower + mag(300))))  # the sight ends at 556
+        strike = lambda errors: [e for e in errors if 'strike reach (spit or lunge)' in e]
+        self.assertTrue(strike(self.run_map(flower + mag(420))), 'a running jump from the flowers lands in the sight (671.92 to 676)')
+        self.assertEqual([], strike(self.run_map(flower + mag(400))))
 
     def test_flowers_in_front_of_a_snail_are_named_whatever_the_patrol(self):
         # the snail at x 1000 sees and spits 227 px ahead along its floor (Snail.SIGHT_RANGE, GOB_RANGE); its patrol area is 1000..1024
@@ -1153,7 +1321,7 @@ class FlowersDecorLinksTest(unittest.TestCase):
 
     def test_a_flower_is_not_within_one_running_jump_of_a_monsters_strike_reach(self):
         # #842: the spit and the lunge are inside the jump's landing zone too, not only the 48 px rule's margin
-        self.assertEqual({'Snail', 'Wolf'}, set(links.MONSTER_STRIKE))
+        self.assertEqual({'Snail', 'Magpie', 'Wolf'}, set(links.MONSTER_STRIKE))
         flower = self.flowers()  # x 800..824, floor y 320: the jump lands up to 671.92 to the left and 952.08 to the right
         strike = lambda errors: [e for e in errors if 'strike reach (spit or lunge)' in e]
         snail_reach = links.java_constant(links.ENEMY_JAVA / 'Snail.java', 'GOB_RANGE')  # 227 px each side of the patrol (24 px wide)
@@ -1636,3 +1804,48 @@ class HeroBodyTest(unittest.TestCase):
         self.assertEqual([('entrance', (117.0, 220.0, 14.0, 28.0))], places)
         x, y, w, h = places[0][1]
         self.assertEqual(248.0, y + h, 'the body stands on the box bottom, the floor line (world Y grows down)')
+
+
+class HedgehogProblemsTest(unittest.TestCase):
+    """hedgehog_problems mirrors Hedgehog.problem (#950, D221): the same reasons, from the same Java constants."""
+    ROOM = (0.0, 0.0, 640.0, 368.0)
+    FLOOR = ET.fromstring('<object x="0" y="320" width="640" height="48"/>')
+
+    def hedgehog(self, x=320, neg=3, pos=4):
+        return ET.fromstring(f'<object type="Hedgehog" x="{x}" y="304" width="24" height="16"><properties>'
+                             f'<property name="offNeg" value="{neg}"/><property name="offPos" value="{pos}"/></properties></object>')
+
+    def problems(self, o, collisions=None, standing=()):
+        return links.hedgehog_problems(o, collisions or [self.FLOOR], self.ROOM, list(standing))
+
+    def test_a_hedgehog_on_whole_floor_passes(self):
+        self.assertEqual([], self.problems(self.hedgehog()))
+
+    def test_the_range_stays_in_the_room_on_whole_floor_clear_of_solids(self):
+        self.assertIn('leaving the room', self.problems(self.hedgehog(x=620, neg=0, pos=4))[0])
+        gap = [ET.fromstring('<object x="0" y="320" width="300" height="48"/>'), ET.fromstring('<object x="316" y="320" width="324" height="48"/>')]
+        self.assertIn('without gaps', self.problems(self.hedgehog(), gap)[0])
+        wall = ET.fromstring('<object x="340" y="288" width="16" height="32"/>')
+        self.assertIn('solid', self.problems(self.hedgehog(), [self.FLOOR, wall])[0])
+        self.assertIn('finite, non-negative', self.problems(self.hedgehog(neg=-1))[0])
+
+    def test_a_standing_place_within_hearing_of_its_range_is_named_but_the_exit_is_not(self):
+        # range body x 275..405 (x 320, 3 tiles left and 4 right, body 3 px in, 18 wide): hearing 160 px either side, 115..565
+        near = ('entrance', (550.0, 292.0, 14.0, 28.0))
+        self.assertIn('entrance', self.problems(self.hedgehog(), standing=[near])[0])
+        self.assertIn('within hearing', self.problems(self.hedgehog(), standing=[('checkpoint [3]', (110.0, 100.0, 14.0, 28.0))])[0])  # at another height: hearing is horizontal here
+        self.assertEqual([], self.problems(self.hedgehog(), standing=[('exit', near[1])]))
+        self.assertEqual([], self.problems(self.hedgehog(), standing=[('entrance', (566.0, 292.0, 14.0, 28.0))]))
+        self.assertEqual([], self.problems(self.hedgehog(), standing=[('entrance', (80.0, 292.0, 14.0, 28.0))]))   # right edge 94, short of 115
+
+    def test_a_one_way_platform_is_floor_but_no_solid_and_quicksand_is_neither(self):
+        platform = [ET.fromstring('<object type="Platform" x="0" y="320" width="640" height="16"/>')]
+        self.assertEqual([], self.problems(self.hedgehog(), platform), 'Level.monsterFloors counts a one-way platform as floor')
+        sand = [ET.fromstring('<object type="QuickSand" x="0" y="320" width="640" height="48"/>')]
+        self.assertIn('without gaps', self.problems(self.hedgehog(), sand)[0])
+        shelf = ET.fromstring('<object type="Platform" x="330" y="296" width="32" height="16"/>')
+        self.assertEqual([], self.problems(self.hedgehog(), [self.FLOOR, shelf]), 'a one-way platform over its body is no solid')
+
+    def test_its_hearing_is_a_reach_of_the_flowers_gate(self):
+        self.assertEqual(160.0, links.java_constant(links.ENEMY_JAVA / 'Hedgehog.java', 'HEAR_RANGE'))
+        self.assertIn('Hedgehog', links.MONSTER_REACH)

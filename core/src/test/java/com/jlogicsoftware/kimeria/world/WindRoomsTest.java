@@ -251,7 +251,7 @@ class WindRoomsTest {
                 assertTrue(Level.GLINT_PROTECTED.contains(type), name + " is not in Level.GLINT_PROTECTED");
             }
         });
-        for (String type : new String[]{"Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Wolf", "RedMob", "YellowMob", "Boss"})
+        for (String type : new String[]{"Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Hedgehog", "Magpie", "Wolf", "RedMob", "YellowMob", "Boss"})
             assertTrue(Level.GLINT_PROTECTED.contains(type), type);
         java.io.File enemies = new java.io.File("src/main/java/com/jlogicsoftware/kimeria/entity/enemy");
         assertTrue(enemies.isDirectory());

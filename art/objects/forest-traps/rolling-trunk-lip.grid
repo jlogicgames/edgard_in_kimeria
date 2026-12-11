@@ -1,0 +1,22 @@
+# Worn lips of a hollow the rolling trunk rolls over (#951, D221), native 8x4: one piece per lip, hand-typed, drawn by the trunk
+# itself over the two top corners of every hollow it finds at load (RollingTrunk.render): the floor's pale top row rounded off,
+# a sliver of it bulging 2 px into the hollow, so a corner cut into the floor reads as trodden and worn, not as a sharp cut.
+# Six columns lie over the floor, two over the hollow; row 0 is the tile's second row (its first is clear), so the game draws it
+# 1 px under the floor line. Colours are the floor tiles' own (ForestTerrain: the cream edge, the moss), so the piece joins the tile beside it. Light from up-right: the right lip's top is the lit one.
+size 8 4
+color P e1cfa5
+color C c4b07e
+color G 8e8a50
+color M 62603a
+color E 3b3a25
+color D 150e0a
+frame left
+PPPPPP..
+PPPPPPC.
+GGGGGGME
+MMMMMMED
+frame right
+..PPPPPP
+.CPPPPPP
+EMGGGGGG
+DEMMMMMM

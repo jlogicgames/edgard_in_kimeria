@@ -1548,7 +1548,7 @@ A plan agreed with the author; the built effects are listed below. [patch-gg/pix
 | Area | Issue | Main candidates |
 | --- | --- | --- |
 | Forest, existing objects | [#397](https://github.com/jlogicgames/edgard_in_kimeria/issues/397) | fireball done; bomb, stump and root blasts, stone and branch landing, spores kept as they are; falling leaves: **built** (see Falling leaves); boss strike, counter and death → [#474](https://github.com/jlogicgames/edgard_in_kimeria/issues/474) |
-| Forest monsters | [#398](https://github.com/jlogicgames/edgard_in_kimeria/issues/398) | beetle: **built** (see Forest beetle, D100), with its body's crumble and burn (D101); spider: **built** (see Forest spider, D102), its bite and silk, and its climb and silk drop (D103); snail: **built** (see Forest snail, D106), its specks, gob and splat; wolf: **built** (see Forest wolf, D115), its breath streaks, skid and bite dust, jaw glints and death poof; flying beetle: **built** (see Forest flying beetle, D145), its dive line, gathering ring and burst on `BeetleFx`; the notice is body language in each monster's own frames, no "!" pop (D100) |
+| Forest monsters | [#398](https://github.com/jlogicgames/edgard_in_kimeria/issues/398) | beetle: **built** (see Forest beetle, D100), with its body's crumble and burn (D101); spider: **built** (see Forest spider, D102), its bite and silk, and its climb and silk drop (D103); snail: **built** (see Forest snail, D106), its specks, gob and splat; hedgehog: **built** (see Forest hedgehog, D221), its roll-up specks, clink sparks and death poof; wolf: **built** (see Forest wolf, D115), its breath streaks, skid and bite dust, jaw glints and death poof; flying beetle: **built** (see Forest flying beetle, D145), its dive line, gathering ring and burst on `BeetleFx`; the notice is body language in each monster's own frames, no "!" pop (D100) |
 | Swamp | [#399](https://github.com/jlogicgames/edgard_in_kimeria/issues/399) | quicksand surface and bubbles, splashes and ripples, swamp gas |
 | Steppe | [#400](https://github.com/jlogicgames/edgard_in_kimeria/issues/400) | wind and gust streaks, double-jump puff, arrow impact and deflection, lightning |
 | Fortress | [#401](https://github.com/jlogicgames/edgard_in_kimeria/issues/401) | torch flame and light shafts, plate dust, cutters, incendiary fire |
@@ -1780,6 +1780,41 @@ author's request).** The body and the gob are authored sprites; every effect is 
 - **Cost:** `SnailFx` pools of 64 and 112 from measured peaks of 51 and 84 (`SnailFxTest`: three snails winding up at the
   assist's 1.2 s, their gobs flying their range and splatting, a gob steamed and three snails dying); 0.1 to 0.2 B/frame through the
   real level (`AllocationBudgetTest.snailThroughTheRealLevel`).
+
+**Forest hedgehog, built (#950, [D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219); the card approved by the author 2026-12-11).** The
+hedgehog and its body are authored sprites; every effect is a particle on `KimeriaParticleSystem` (`effects.HedgehogFx`, one per
+`Level`; the body's crumble and burn in `effects.RemainsFx`).
+
+- **Sheet** `assets/images/objects/monster-hedgehog.png`, thirteen 24×16 frames in one strip, drawn in `art/objects/monster/hedgehog.grid`
+  and exported by `tools/forest_trap_sprites.py monster:hedgehog` with the moon rim (top edges only): `walk1`, `walk2`, `look`, `huff`,
+  `curl1`, `curl2`, `ball1`, `ball2`, `open1`, `open2`, `sniff1`, `sniff2`, `dead`. Readability is the point (D71): the soft side is a low
+  dark-plum beast with an ear, an eye, a pale bare snout and flat jagged spines; rolled up it is a bright crimson ball with long
+  pale-tipped spines (the danger family, #236). The roll-up and unroll frames show the change; the sniff frames put the snout out.
+- **Body (D101)** `assets/images/objects/monster-hedgehog-body.png`, the `dead` frame (on its back, spines down, four paws up) in the live
+  palette and rim (D117). Contrast: `Hedgehog` is measured along its range in every frame and `Hedgehog:body` by `BODY_SWEEP` wherever a
+  hedgehog is placed (`check_contrast.py`, `hedgehog_parts`); no shipped map places one yet, so the gate has no figure to quote.
+- **Effects** (`HedgehogFx`): the roll-up specks rise from inside the ball's rim over the whole warning; a clink throws five pale
+  sparks away from the blade; the death is a pale poof with four chips (D7, D93). 1 px squares and soft dots, at most 0.55 s.
+- **Cost:** `HedgehogFx` pools of 40 and 80 from measured peaks of 30 and 57 (`HedgehogFxTest`); 0.1 B/frame through the real level
+  (`AllocationBudgetTest.hedgehogThroughTheRealLevel`).
+
+#### Magpie (#949, D221)
+
+A black-and-white bird in the night palette: back and wings dark blue-violet (`2a2250`, sheen `40377c`), belly and shoulder patch
+`f4f0ff` and `c8c4e8`, a long tail trailing left, and the danger family's eye `ff6b57` as its one hot pixel; the pine cone is
+`5a1e14`, `9a3a1c`. Moon rim on top edges only (D176).
+
+- **Sheet** `assets/images/objects/monster-magpie.png`, fourteen 32x24 cells in one strip, drawn in `art/objects/monster/magpie.grid`
+  and exported by `tools/forest_trap_sprites.py monster:magpie`: `hold`, `toss1`, `toss2`, `catch` (the play: the cone is held in the beak, flicked up, and in `toss2` the code draws the one in the air), `cock`,
+  `call` (the notice) and `rear` (the wind-up) with the cone in the beak, `throw`, `empty1`, `empty2` (the reload, the beak empty), `fall`, `dead` (on its back, legs up); cell 12 is the cone (two
+  10x10 tumble frames at its top-left) and cell 13 the shadow (four 32x6 stages, small to full; drawn with its bottom edge on the floor line).
+- **Bough** `assets/images/objects/trap-magpie-bough.png`, 48x10, `art/objects/forest-traps/magpie-bough.grid`: a bark bough whose
+  root is a dark bark collar (keys `1246`, kept out of the rim) over a trunk (D122), mirrored for a trunk on the right. It is its own
+  entity (`MagpieBough`) and stays when the bird is gone.
+- **Body (D101):** `assets/images/objects/monster-magpie-body.png`, the `dead` frame (lying with its wings open) in the live palette,
+  ink and moon rim (D117).
+- **Effects** `effects.MagpieFx` (soft 72, hard 128): sparks shed along the cone, scales and dust at the burst, steam and scales
+  where fire or a blade takes the cone, a poof and feathers at the bird's death; all particles on `KimeriaParticleSystem`.
 
 **Forest wolf, built (#331, #398, [D115](DECISIONS.md#d115-the-forest-wolf-it-sees-far-outruns-the-hero-and-lunges-along-a-line-jump-it-then-strike-331-240-398); the art approved by the author 2026-11-21, with the author's edits to `dead` and `bay`).** The body is an authored sprite; every
 effect is a particle on `KimeriaParticleSystem` (`effects.WolfFx`, one per `Level`; the body's crumble and burn in `effects.RemainsFx`).
@@ -2366,6 +2401,9 @@ by `validateSpriteArt`). Frame order is the order in the table.
 | `trap-deadfall-bough` | 112×24 | bough | the bough the deadfall hangs from: the sound branch's bark (`4a2e1c`/`8a5a30`/`c08a4c`), two bone rope knots at x 40 and 55, a bare snag from its underside to (8, 17) where the log ends, a leaf tuft at the thin end; its thick end grows from a `Decor:trunk` (D122): no end grain since 2026-11-21 (a sawn end read as cut), it swells a row up and down into a dark bark collar open at the frame's edge (`J`, never moon-rimmed), 7 px over the bark; mirrored for `swing=right`. Outline 0.464 when drawn, 0.452 over the D120 layers before the collar, 0.430 after |
 | `trap-deadfall-vine` | 24×8 | taut, tugged, cut | the trip vine: bone (`efe6c4`/`b8ad9c`) between two dark pegs, 4 px over the floor; tugged into a V during the warning, cut in two after the release. Outline 0.323 taut |
 | `trap-deadfall-rope` | 1×8 | rope | a twisted bone cord strip the game stretches and rotates from a knot to a log eye (as the silver thread's strand) |
+| `trap-rolling-trunk` | 48×48 | turn1, turn2, turn3, turn4 | rolling trunk (#951, D221): a thick cut log seen end on, its face offset up and right with the bark body as a crescent at the lower left so it reads as a heavy log, not a wheel; eccentric rings, notched bark rim, four cracks that turn 22.5° a frame while the light and the contour stay put; the moon rim on the up and side contour (`RIM_SHEETS`). Active tier (`check_contrast.py`, `RollingTrunk`) |
+| `trap-rolling-trunk-stake` | 8×24 | whole, strain, snapped | the stake that holds the resting trunk: whole, bent in the second half of the warning, snapped as it rolls; drawn for a trunk on its right and flipped in code for the other side (its rim light flips with it) |
+| `trap-rolling-trunk-lip` | 8×4 | left, right | the worn lips of the hollow a rolling trunk rolls over (#951, D221): drawn by the trunk itself, found at load, 1 px under the floor line over each top corner of a hollow, six columns over the floor and two over the hollow; the pale top row rounded off in the floor tiles' own colours (cream `e1cfa5`, moss `8e8a50`, earth), no rim |
 | `trap-shadow` | 24×8 | small, medium, large | near-black ground shadow (growing warning); the renderer may tint or scale |
 | `trap-puffball` | 16×16 | idle1, idle2, swell1, swell2, burst, spent | spore puffball (#558, D125): a crimson, pear-shaped spore sac of the danger family (`2a0612`, `4a0c22`, `86101f`, rose `b85a80`, `c87896`) with a chimney mouth and veins in the lethal lime (`5fa02a`, `a6e04a`, `e6f26a`); two breaths, two swell steps, the torn `burst`, the empty `spent`; its spores are particles (`effects.PuffballFx`), not a sprite; 10 colours, 11 with the rim |
 | `trap-vine` | 24×40 | hang, swing-left, swing-right | anchored top centre; pendulum by swing frames or rotation; the left contour pixel of the stem and knot is the dim olive `4a4a18` in every row, not ink (a lit edge, #594; `swing-right` mirrors it, the game draws only `hang`), outline 0.350 at worst (was 0.300) |

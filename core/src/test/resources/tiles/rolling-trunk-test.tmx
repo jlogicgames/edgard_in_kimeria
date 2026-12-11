@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map width="64" height="23" tilewidth="16" tileheight="16">
+ <!-- The rolling trunk (#951, D221): one room, floor y 304, a hollow at x 256-288 (48 deep), a 16 px step at x 144-160 where the trunk breaks, the trigger line at x 384, the trunk on its bump at x 584-632. -->
+ <objectgroup name="Rooms">
+  <object name="floor" type="Room" x="0" y="0" width="1024" height="368"/>
+  <object name="floor" type="RoomStart" x="32" y="256"><point/></object>
+ </objectgroup>
+ <objectgroup name="SpawnPoints">
+  <object id="1" type="Player" x="32" y="256" width="48" height="48"/>
+  <object id="2" type="RollingTrunk" name="trunk" x="584" y="240" width="48" height="48">
+   <properties>
+    <property name="trigger" type="float" value="384"/>
+   </properties>
+  </object>
+  <object id="9" name="Deadline" type="Deadline" x="-1000" y="368" width="4000" height="16"/>
+ </objectgroup>
+ <objectgroup name="Collisions">
+ <object id="10" x="0" y="304" width="256" height="64"/>
+ <object id="11" x="256" y="352" width="32" height="16"/>
+ <object id="12" x="288" y="304" width="736" height="64"/>
+ <object id="13" x="560" y="288" width="96" height="16"/>
+ <object id="14" x="144" y="288" width="16" height="16"/>
+ <object id="15" type="Wall" x="0" y="0" width="16" height="304"/>
+ <object id="16" type="Wall" x="1008" y="0" width="16" height="304"/>
+ </objectgroup>
+</map>

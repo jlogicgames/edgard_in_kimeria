@@ -1,0 +1,24 @@
+# Magpie bough (#949, D221, D122), native 48x10, one frame. A bark-brown bough that tapers from its root to a thin tip, flat on top so the
+# bird stands on it (its feet line is row 0). The root is on the left edge: it swells into a dark bark collar (the trunk's red-brown, keys
+# 1 2 4 6, as the deadfall's bough D130; kept out of the moon rim) open at the frame's edge, so no sawn end shows. Mirrored in the game
+# for a trunk on the right. Rows 0-9 of columns 0-3 are the joint: tools/check_tiled_links.py (branch_root) lays them over a Decor trunk's bark.
+size 48 10
+color k 0b0814
+color W 4a2e1c
+color w 8a5a30
+color l c08a4c
+color 1 47302a
+color 2 2e1813
+color 4 220e09
+color 6 5a3722
+frame bough
+44.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+4114llllllllllllllllllllllllllllllllllllllllllll
+416wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+4266wwwWwwwwwwwwwwwwwwWwwwwwwwwwwwwwWwwwwwwwwwww
+4226wwwwwwwwwwwwwwWwwwwwwwwwwwwwwwwwwwwwkkkkkkkk
+4226wwWwwwwwwwwwwwwwwwwwwwwwwwwwkkkkkkkk........
+4266wwwwwwwwwwwwwwwwwwwwkkkkkkkk................
+4226wwwwwwWwwwwwkkkkkkkk........................
+4224wWwwkkkkkkkk................................
+444.kkkk........................................

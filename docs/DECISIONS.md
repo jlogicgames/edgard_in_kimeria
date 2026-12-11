@@ -7644,3 +7644,32 @@ points above are met where the text does not say, and what was added:
   launcher) skips that. The web build stays optimized and obfuscated without source maps, and the APK stays a signed release
   build that installs over the last one. F7 is still the `runDev` host's.
 - **Touch:** the cheats are keys, so a phone without a keyboard gets the FPS counter and no cheats.
+
+## D240. The magpie as built: its cone stops at rock and hunts a rider ([#949](https://github.com/jlogicgames/edgard_in_kimeria/issues/949), 2026-12-11, details D221)
+
+- **Status:** built to the author's approved card. The points below are the builder's reading of it.
+- **The cone bursts on the first solid it meets.** Without that it flew through a rock ledge and killed a hero who had taken shelter under it.
+- **A step up does not save a blind runner.** The spot is searched from a jump's height above his feet down, so it may lie on higher ground ahead.
+- **A hero carried by a running platform counts as moving,** and the spot is on the platform: [FOREST_PLAN.md](FOREST_PLAN.md) asks `forest-gorge` for "a cone on
+  the platform". Standing still on it is no answer there; walking against its travel or leaving it is.
+- **The bough stays** when the bird dies (D122).
+- **Card:** [GAME_DESIGN.md](GAME_DESIGN.md#magpie-card-approved-d221).
+
+## D241. The hedgehog as built: hearing, shielding and the longer-warnings assist ([#950](https://github.com/jlogicgames/edgard_in_kimeria/issues/950), 2026-12-11, details D221)
+
+- **Status:** built to the author's approved card. The points below are the builder's reading of it.
+- **No entrance, checkpoint or return portal within 160 px of it.** A hero who starts inside its hearing reaches it before the spines are out, which is a free pass.
+- **A ball stops the sword only for what stands behind it.** The sword used to stop at the first monster in the map's list; a hit that kills nothing now
+  shields only targets farther from the hero. The rule is the same for every monster.
+- **With the longer warnings a hop can land on it** (74 of 84 blind runs die; all die without). The wind-up there outlasts the run from its hearing. Accepted: the
+  assist is meant to be easier.
+- **Card:** [GAME_DESIGN.md](GAME_DESIGN.md#hedgehog-card-built-d221-950).
+
+## D242. The rolling trunk as built: the hollow and the distance ([#951](https://github.com/jlogicgames/edgard_in_kimeria/issues/951), 2026-12-11, details D221)
+
+- **Status:** built to the author's approved card. The points below are the builder's reading of it.
+- **A shelter hollow is exactly 32 px wide and 48 px deep.** It saves the hero and the trunk rolls over it; a wider gap or a step at its far lip would stop the trunk.
+- **The line that frees the trunk lies at most 288 px from it,** so the trunk is on the screen when it starts (D71). No hollow lies between the two.
+- **Two trunks rolling the same way never share a hollow.** The second trunk's roll would meet the first one's bump.
+- **Worn lips** are drawn over the corners of every hollow the trunk finds, so a shelter reads as one.
+- **Card:** [TRAPS.md](TRAPS.md#rolling-trunk-rollingtrunk).
