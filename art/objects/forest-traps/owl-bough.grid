@@ -1,0 +1,24 @@
+# Owl bough (#955, D250, D122), native 48x10, one frame; the bough of the magpie's drawing (a bark-brown bough tapering from its root to a thin
+# tip, flat on top so the bird stands on it, its feet line row 0). The root is on the left edge: a dark bark collar (the trunk's red-brown, keys
+# 1 2 4 6, kept out of the moon rim) open at the frame's edge. Mirrored in the game for a trunk on the right. Columns 0-3 are the joint
+# tools/check_tiled_links.py (branch_root) lays over a Decor trunk's bark.
+size 48 10
+color k 0b0814
+color W 4a2e1c
+color w 8a5a30
+color l c08a4c
+color 1 47302a
+color 2 2e1813
+color 4 220e09
+color 6 5a3722
+frame bough
+44.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+4114llllllllllllllllllllllllllllllllllllllllllll
+416wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+4266wwwWwwwwwwwwwwwwwwWwwwwwwwwwwwwwWwwwwwwwwwww
+4226wwwwwwwwwwwwwwWwwwwwwwwwwwwwwwwwwwwwkkkkkkkk
+4226wwWwwwwwwwwwwwwwwwwwwwwwwwwwkkkkkkkk........
+4266wwwwwwwwwwwwwwwwwwwwkkkkkkkk................
+4226wwwwwwWwwwwwkkkkkkkk........................
+4224wWwwkkkkkkkk................................
+444.kkkk........................................

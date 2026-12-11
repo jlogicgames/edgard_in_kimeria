@@ -152,11 +152,13 @@ class RoomTest {
         RoomLayout layout = new RoomLayout(map);
         List<String> order = List.of("forest-1-mob", "forest-1-deadfall", "forest-1-escalators", "forest-1-traps", "forest-1-lever", "forest-1-spider", "forest-1-bramble",
             "forest-1-climb", "forest-1-route", "forest-1-guard", "forest-1-hive", "forest-1-tree");
-        assertEquals(order.size(), layout.rooms.size());
+        assertEquals(order.size(), layout.linearCount);
         for (int i = 0; i < order.size(); i++) {
             assertEquals(order.get(i), layout.rooms.get(i).id(), "room " + i);
             if (i < order.size() - 1) assertNotNull(layout.rooms.get(i).exit(), order.get(i) + " leads on to " + order.get(i + 1));
         }
+        assertEquals(order.size() + 1, layout.rooms.size(), "one side room after the linear ones, the guard room's cave (#960, D205)");
+        assertEquals("forest-1-guard-cave", layout.rooms.get(order.size()).id());
         var spawn = map.layer("SpawnPoints").stream().filter(o -> "Player".equals(o.type)).findFirst().orElseThrow();
         assertEquals(new Vector2(spawn.x, spawn.y), layout.rooms.get(0).entrance());
         int last = order.size() - 1;

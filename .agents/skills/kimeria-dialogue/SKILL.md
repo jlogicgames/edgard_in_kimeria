@@ -65,7 +65,7 @@ conversation under the pause effect, and resume the same line/choice with holds 
 Restart/Exit must discard the conversation through the existing lifecycle cleanup.
 For post-boss scenes require the finished death animation AND automatic exit, never just
 a defeated boss. Route final advance through the normal completion/save operation once;
-retain level-only persistence and replace the scripted hero before gameplay resumes.
+add no save of its own (D226) and replace the scripted hero before gameplay resumes.
 See [rooms](../../../docs/ROOMS.md) and the room-state skill for lifecycle policy.
 
 Run `:core:test` (especially HealerDialogueTest, IntroInputTest, BossCombatTest and

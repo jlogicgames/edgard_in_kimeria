@@ -53,6 +53,9 @@ BOUNDS = {"jump.wav": (0.12, 0.20), "hit.wav": (0.22, 0.34), "bounce.wav": (0.17
           "flying_beetle_notice.wav": (0.24, 0.32), "flying_beetle_windup.wav": (0.35, 0.45),
           "flying_beetle_windup_long.wav": (0.75, 0.85), "flying_beetle_dive.wav": (0.21, 0.29),
           "mosquito_scatter.wav": (0.4, 0.5), "mosquito_die.wav": (0.65, 0.75),
+          "owl_notice.wav": (0.46, 0.54), "owl_lids.wav": (0.35, 0.45), "owl_lids_long.wav": (0.75, 0.85), "owl_dive.wav": (0.36, 0.44),
+          "snare_whip.wav": (0.26, 0.34), "snare_cut.wav": (0.26, 0.34), "snare_fray.wav": (0.46, 0.54),
+          "chase_rustle.wav": (0.35, 0.45), "chase_rustle_long.wav": (0.75, 0.85), "chase_creep.wav": (0.26, 0.34), "chase_lash.wav": (0.26, 0.34),
           "platform_crack.wav": (0.34, 0.42), "page.wav": (0.22, 0.30),
           "decoy_enter.wav": (0.46, 0.56), "decoy_return.wav": (0.26, 0.34),
           "portal_open.wav": (0.96, 1.04)}
@@ -73,6 +76,7 @@ VOICE_RMS_DB = {"jump.wav": -17.0, "hit.wav": -16.5, "bounce.wav": -17.5, "colle
                 "boss_stomp_blast.wav": -18.0,
                 "wolf_notice.wav": -19.0, "wolf_windup.wav": -19.4, "wolf_windup_long.wav": -19.4, "wolf_bite.wav": -18.0,
                 "wolf_read.wav": -19.4, "wolf_pounce.wav": -19.0, "wolf_flinch.wav": -19.4,
+                "owl_notice.wav": -19.0, "owl_lids.wav": -19.4, "owl_lids_long.wav": -19.4, "owl_dive.wav": -18.0,
                 "handover.wav": -19.4, "elixir.wav": -19.0,
                 "red_mob_notice.wav": -19.0, "yellow_mob_notice.wav": -19.0, "whip_windup.wav": -19.4, "whip_windup_long.wav": -19.4,
                 "boss_sweep_windup.wav": -19.4, "boss_sweep_windup_long.wav": -19.4,
@@ -90,6 +94,8 @@ AMBIENT_RMS_DB = {"wall_rumble.wav": -20.0, "grit_fall.wav": -30.0, "bramble_rus
                   "hedgehog_clink.wav": -21.0,
                   "flying_beetle_dive.wav": -21.0, "spore_puff.wav": -27.1, "puffball_burst.wav": -21.5, "wolf_lunge.wav": -21.0, "wolf_bay.wav": -22.0, "wolf_run.wav": -30.0, "wolf_leap.wav": -22.0,
                   "mosquito_scatter.wav": -31.0, "mosquito_die.wav": -31.0,
+                  "snare_whip.wav": -23.0, "snare_cut.wav": -22.0, "snare_fray.wav": -28.0,
+                  "chase_rustle.wav": -24.0, "chase_rustle_long.wav": -24.0, "chase_creep.wav": -25.0, "chase_lash.wav": -20.5,
                   "platform_crack.wav": -21.0, "page.wav": -24.0, "trunk_rumble.wav": -23.0, "trunk_break.wav": -20.0}
 AMBIENT_MAX_RMS_DB = -20.0
 VOICE_RMS_TOLERANCE_DB = 0.5
@@ -233,7 +239,8 @@ class GenerateSoundsTest(unittest.TestCase):
                                                                     "fireball_fizzle.wav", "remains_crumble.wav", "remains_burn.wav",
                                                                     "spider_leap.wav", "spider_drop.wav", "spider_reel.wav",
                                                                     "spider_snap.wav", "wolf_lunge.wav", "wolf_bay.wav",
-                                                                    "wolf_run.wav", "wolf_leap.wav", "platform_crack.wav", "page.wav", "trunk_rumble.wav", "trunk_break.wav"]:
+                                                                    "wolf_run.wav", "wolf_leap.wav", "platform_crack.wav", "page.wav", "trunk_rumble.wav", "trunk_break.wav", "snare_whip.wav", "snare_cut.wav", "snare_fray.wav",
+                                                                    "chase_rustle.wav", "chase_rustle_long.wav", "chase_creep.wav", "chase_lash.wav"]:
             x = [v / 32768.0 for v in read(ROOT / "assets/audio" / name)[3]]
             self.assertLess(max(abs(v) for v in x[:gs.n_samples(0.002)]), 0.1 * max(abs(v) for v in x), name)
 

@@ -80,6 +80,21 @@ FOREST_TRAP_SHEETS = {
     'deadfall-bough': ((112, 24), ('bough',)),
     # #949 (D221): the bough a magpie sits on, its root at the left edge (mirrored for a trunk on the right).
     'magpie-bough': ((48, 10), ('bough',)),
+    # #956 (D251): the snare. rest: the bent tree, its taut cord and the loop on the floor; the tree frames are 24 wide (the picture is mirrored for a
+    # right bend): whip, the tree in the middle of its spring, and up, the sprung tree; ring: the cord's ring round the hero's chest; stub: the cord's end
+    # hanging from the sprung tip, loop after a stone and cut after a hero; cord: a one-row tile the game stretches down the cord, and its fray.
+    'snare': ((40, 48), ('rest',)),
+    'snare-tree': ((24, 120), ('whip', 'up')),
+    'snare-ring': ((12, 6), ('ring',)),
+    'snare-stub': ((12, 22), ('loop', 'cut')),
+    'snare-cord': ((6, 1), ('cord', 'fray')),
+    # #957 (D252): the bramble chase. chase-cane: the four canes its front is stacked from the same gone pale for the warning, and the resting canes (`stem` runs back into the wall behind `lash`); chase-inner: the same four in
+    # the dark behind the front and the opaque dark tiled under them; chase-earth: the torn ground its resting canes reach, ending in a ridge.
+    'chase-cane': ((48, 24), ('arch', 'lunge', 'low', 'fork', 'pale-arch', 'pale-lunge', 'pale-low', 'pale-fork', 'lash', 'stem')),
+    'chase-inner': ((48, 24), ('arch', 'lunge', 'low', 'fork', 'fill')),
+    'chase-earth': ((48, 10), ('line',)),
+    # #955 (D250): the bough an owl sits on, its root at the left edge (mirrored for a trunk on the right).
+    'owl-bough': ((48, 10), ('bough',)),
     'deadfall-vine': ((24, 8), ('taut', 'tugged', 'cut')),
     'deadfall-rope': ((1, 8), ('rope',)),
     # #951 (D221): the rolling trunk, seen end on: four frames of its turn (the pattern turns, the contour and the light stay) and its stake.
@@ -154,6 +169,10 @@ MONSTER_SHEETS = {
     # (four 32x6 stages stacked, from small to full).
     'magpie': ((32, 24), ('hold', 'toss1', 'toss2', 'catch', 'cock', 'call', 'rear', 'throw', 'empty1', 'empty2', 'fall', 'dead', 'cone', 'shadow')),
     'magpie-body': ((32, 24), ('body',)),  # D101: the magpie's dead frame, wings open; live palette and rim (D117)
+    # #955 (D250): the owl. shut, lids, open: the clock (head to the front); look_shut, look_lids, look_open: the same with the head turned
+    # to the hero (drawn facing right, mirrored for a hero on the left); dive1, dive2: the dive; fall: dropped; dead: lying with one wing spread.
+    'owl': ((32, 32), ('shut', 'lids', 'open', 'look_shut', 'look_lids', 'look_open', 'dive1', 'dive2', 'fall', 'dead')),
+    'owl-body': ((32, 32), ('body',)),  # D101: the owl's dead frame; live palette and rim (D117)
     'flying-beetle': ((40, 32), ('fly1', 'fly2', 'fly3', 'clap', 'tip', 'brace', 'bright', 'white', 'dive', 'dead')),  # #330 (D145)
     'flying-beetle-body': ((40, 32), ('body',)),  # D101: the flying beetle's dead frame; live palette and rim (D117)
     'wolf': ((48, 24), ('stand', 'trot1', 'trot2', 'alert', 'hackle', 'scrape', 'run1', 'run2', 'run3', 'run4', 'skid', 'crouch',
@@ -284,7 +303,9 @@ HERO_CLIPS = (('idle', 11), ('run', 8), ('jump', 4), ('fall', 4), ('attack', 6),
               # drawn over the states by Player: carrying (the object in the free hand), the throw, the landing squat, and
               # #341's thread pull (tug, lift, land)
               ('carry_idle', 11), ('carry_run', 8), ('carry_jump', 4), ('carry_fall', 4), ('throw', 3), ('land', 1),
-              ('pull', 3))
+              ('pull', 3),
+              # #956 (D251): hanging in a snare's loop, the pack's fall frames 0 and 2
+              ('hang', 2))
 HERO_LADDER_CLIPS = (('up', 4), ('down', 4), ('hold', 1))  # back view, used by both facings
 HERO_SHEETS = {'right': HERO_CLIPS, 'left': HERO_CLIPS, 'ladder': HERO_LADDER_CLIPS}
 HERO_IMAGES = {name: (HERO_FRAME_WIDTH * max(count for _, count in clips), HERO_FRAME_HEIGHT * len(clips))

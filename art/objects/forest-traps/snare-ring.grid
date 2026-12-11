@@ -1,0 +1,11 @@
+# Snare ring (#956, D251), native 12x6: the cord's ring round the hero's chest, drawn over him; its middle is open (he shows through).
+size 12 6
+color c e6dcb8
+color C a89c78
+frame ring
+..cccccccc..
+.cC......Cc.
+cC........Cc
+cC........Cc
+.cC......Cc.
+..CCCCCCCC..

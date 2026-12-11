@@ -581,8 +581,8 @@ offering, revise income, prices or stock.
 
 Define required/optional-route income, elixir price, ammunition price/purchase
 limit and carrying cap per stage. Freely buying ammunition would undo “three per
-stage”; explicitly balance total stock including purchases. The current MVP's
-“every Forest coin” idea does not automatically become the full-game shop rule.
+stage”; explicitly balance total stock including purchases. The Forest's
+fixed price (D227) does not automatically become the full-game shop rule.
 
 Mobility changes the solution space: higher jumps can bypass supports and levers.
 Rapid strikes change safe windows and fight duration. **Proposal:** test consumable
@@ -686,7 +686,7 @@ below when the hero enters their awareness area (the hearing range).
 | Wolf | Fast runner, faster than the hero. Trots to and fro along its path, or leaps a route of steps and gaps. | Sees and hears the hero, sprints after them and bites in a long, low lunge; answers a jump and a swing; the most dangerous Forest monster. Built: the cards below (D115, D158). |
 | Mosquito swarm (author's request, 2026-11-25) | A cloud of mosquitoes. Flies like the Bat: straight to and fro along an authored horizontal or vertical trajectory; it does not react to the hero. Built at half the Bat's speed (the author's playtest, 2026-11-27). | Touching it kills, and so does landing on it (a stomp kills the hero, not the swarm). The sword only scatters it a little and it gathers back; only a thrown stone, a thrown torch (added with the card's approval) or a fireball kills it. Jump over it or go around it. Built: the card below (D151), met in `forest-hollow` ([#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)); it returns in the Swamp, [#646](https://github.com/jlogicgames/edgard_in_kimeria/issues/646). |
 
-Three more are designed for the longer Forest ([D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219)): the magpie, the hedgehog and the owl (cards below).
+Three more are designed for the longer Forest ([D221](DECISIONS.md#d221-six-new-forest-threats-2026-12-11-details-d219)): the magpie, the hedgehog and the owl (cards below). All three are built (D240, D241, D250); the owl's rooms come with [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958).
 
 The inherited RedMob and Bat keep their behaviour, frames, timing and boxes and were redrawn on 2026-11-21 in the danger
 family with a red of their own, apart from the bugs' crimson and rose (colours: [ART_DIRECTION.md](ART_DIRECTION.md), section 1,
@@ -1271,6 +1271,8 @@ From the 1994 Forest (the owl on the high branch, [ORIGINAL_TRAPS.md](ORIGINAL_T
 | Fits the rules? | one hit: yes. Room height: yes, it sits at y 96 and the moon is kept clear of it. It must not see farther than the player does, hence 256 px of the 320 in view |
 | Body (D101) | falls and lies with one wing spread, eyes shut |
 | First met | `forest-hush` (`forest-4`): the pocket is just out of its 256 px, the eyes in full view |
+
+**Built (#955, `Owl`, `OwlFx`, `OwlBough`, D250).** The bird is a 32x32 frame (body box 24x28) on its own bough sprite (`OwlBough`, 48x10, stays when the bird is gone); `trunk=left|right` is required and `check_branch_roots` lays the root 3 px over bark (D122). It never moves until it dives. The clock starts with the room (a retry, a revisit and an entry all restart it): shut 2.4 s, lids lifting for the shared `DEFAULT_WARNING_SECONDS` (0.4 s, 0.8 s with the assist, sampled each cycle), open 1.2 s. The optional `phase` property (seconds from 0 up to under 4.0, the cycle at the base warning, read strictly) starts the clock that far in, so two owls can alternate. It looks and hoots (0.5 s, not scaled by the assist, no mark over its head) the first time the hero's centre is within 256 px of its eyes and in its sight; the look changes nothing on the clock. Sight is a line from its eyes to his head, chest or feet that no solid cuts (a one-way platform hides nothing). While open, with the hero alive, in the same room, within 256 px and seen, and moving of his own (`Player.isMovingOfOwn`: in the air, walking, climbing a ladder, swinging, throwing, casting, pulling a lever, carrying or putting down) it dives for 0.35 s, homing on his centre every frame, and kills. Standing still (facing either way), crouching still, hanging still on a ladder and being carried standing by a lift, belt or moving platform are not movement. A dive begun goes on whatever he does; it is harmless if he died of something else meanwhile. The blade, a fireball, a stone or a torch kill it in the dive or on its bough; a dive's touch lands on the owl's next frame, so a hit on the frame of contact wins the tie and he lives; a stomp never kills it. It leaves a body (D101) that falls to the floor, one wing spread, eyes shut. Load checks (`Owl.problem`, mirrored by `owl_problems` in `tools/check_tiled_links.py`): the bird, its eyes and bough inside the room, no solid in its frame, a floor of at least 64 px under its feet, and no entrance, checkpoint or portal within 288 px (256 + 32) that its eyes see; one hidden by a solid is fine. The four sounds (`owl_notice`, `owl_lids`, `owl_lids_long`, `owl_dive`; the lids' creak is heard within 384 px) have not been heard by the author yet: tracked by [#955](https://github.com/jlogicgames/edgard_in_kimeria/issues/955). Gates: `OwlTest`, `OwlFxTest`, `RemainsTest`, `AllocationBudgetTest.owlThroughTheRealLevel`.
 
 ## Rooms, dangers and skill development
 

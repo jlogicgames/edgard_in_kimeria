@@ -14,7 +14,13 @@ import parallax_sprites as sprites
 TEXT = (game.TILES / 'forest-3.tmx').read_text(encoding='utf-8')
 CAVES = cave_rooms.caves(TEXT)
 ROOT = ET.fromstring(TEXT)
-FIRST = next(int(t.get('firstgid')) for t in ROOT.findall('tileset') if t.get('source').endswith('forest-cave.tsx'))
+
+
+def cave_first_gid(root):
+    return next(int(t.get('firstgid')) for t in root.findall('tileset') if t.get('source').endswith('forest-cave.tsx'))
+
+
+FIRST = cave_first_gid(ROOT)
 SPOTS = sprites.layout('forest/cave')[0]
 SHEET = sprites.sheet('forest/cave')[2].convert('RGBA')
 SHEET_COLUMNS = SHEET.width // pm.TILE
@@ -24,10 +30,6 @@ CEILING_ROWS = 3   # the solid ceiling of a cave (the author, 2026-12-07)
 def layer_of(text, name):
     layer = next(l for l in ET.fromstring(text).findall('layer') if l.get('name') == name)
     return [[int(v) for v in line.strip().rstrip(',').split(',')] for line in layer.find('data').text.strip().splitlines()]
-
-
-def grid(name):
-    return layer_of(TEXT, name)
 
 
 def piece_ids(prefix):
@@ -52,26 +54,32 @@ def lowest_opaque(tile_id):
 
 
 class CaveRoomsTest(unittest.TestCase):
+    TEXT, MAP, PIT = TEXT, 'forest-3', frozenset()   # PIT: the columns of a cave with no floor
+    CAVES, ROOT, FIRST = CAVES, ROOT, FIRST
+
+    def grid(self, name):
+        return layer_of(self.TEXT, name)
+
     def test_both_dens_are_caves(self):
-        self.assertEqual(['forest-copse-den', 'forest-fork-den'], sorted(cave[0] for cave in CAVES))
+        self.assertEqual(['forest-copse-den', 'forest-fork-den'], sorted(cave[0] for cave in self.CAVES))
 
     def test_the_binding_figures_of_the_card(self):
-        copse, fork = (cave_rooms.reach(TEXT, next(c for c in CAVES if c[0] == name)) for name in ('forest-copse-den', 'forest-fork-den'))
+        copse, fork = (cave_rooms.reach(self.TEXT, next(c for c in self.CAVES if c[0] == name)) for name in ('forest-copse-den', 'forest-fork-den'))
         self.assertEqual(240 - 28 - 77 - 12, min(copse[240:304]), 'the copse platforms')
         self.assertEqual(48, min(fork[432:496]), "the fork's high ledge: the rock stops at the solid ceiling, where the hero's head does")
         self.assertEqual(192 - 28 - 77 - 12, min(fork[240:336]), 'a spider platform')
 
     def test_no_roof_side_or_horn_pixel_comes_within_reach(self):
-        rock, mounds = grid('cave-rock'), piece_ids('mound-')
-        for cave in CAVES:
+        rock, mounds = self.grid('cave-rock'), piece_ids('mound-')
+        for cave in self.CAVES:
             name, x, _, width, _ = cave
-            limit = cave_rooms.reach(TEXT, cave)
+            limit = cave_rooms.reach(self.TEXT, cave)
             seen = 0
             for r, row in enumerate(rock):
                 for c in range(x // pm.TILE, (x + width) // pm.TILE):
-                    if not row[c] or row[c] - FIRST in mounds:
+                    if not row[c] or row[c] - self.FIRST in mounds:
                         continue   # the mounds stand on the floor in the back plane, the hero walks in front of them
-                    for dx, low in enumerate(lowest_opaque(row[c] - FIRST)):
+                    for dx, low in enumerate(lowest_opaque(row[c] - self.FIRST)):
                         if low:
                             seen += 1
                             bottom = (r - cave_rooms.ROWS_ABOVE) * pm.TILE + low
@@ -79,8 +87,8 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertGreater(seen, 0, name)
 
     def test_every_side_of_a_cave_has_rock(self):
-        rock = grid('cave-rock')
-        for name, x, _, width, _ in CAVES:
+        rock = self.grid('cave-rock')
+        for name, x, _, width, _ in self.CAVES:
             first, last = x // pm.TILE, (x + width) // pm.TILE - 1
             self.assertTrue(all(rock[cave_rooms.ROWS_ABOVE - 1][c] for c in range(first, last + 1)), f'{name}: the roof over its whole width')
             self.assertTrue(all(rock[cave_rooms.ROWS_ABOVE][c] for c in range(first, last + 1)), f'{name}: and on screen')
@@ -88,12 +96,12 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertTrue(rock[under][first + 1] and rock[under][last - 1], f'{name}: both buttresses, under the ceiling')
 
     def test_the_ceiling_is_solid_over_the_whole_width_and_the_walls_butt_into_it(self):
-        rows = game.background_rows(TEXT)[1]
-        floors = cave_rooms.floors(TEXT)
-        for name, x, _, width, _ in CAVES:
+        rows = game.background_rows(self.TEXT)[1]
+        floors = cave_rooms.floors(self.TEXT)
+        for name, x, _, width, _ in self.CAVES:
             first, last = x // pm.TILE, (x + width) // pm.TILE - 1
-            self.assertIn((first, width // pm.TILE, CEILING_ROWS), cave_rooms.ceiling_blocks(TEXT), name)
-            walls = [o for o in ROOT.find("objectgroup[@name='Collisions']") if o.get('type') == 'Wall' and x <= float(o.get('x')) < x + width]
+            self.assertIn((first, width // pm.TILE, CEILING_ROWS), cave_rooms.ceiling_blocks(self.TEXT), name)
+            walls = [o for o in self.ROOT.find("objectgroup[@name='Collisions']") if o.get('type') == 'Wall' and x <= float(o.get('x')) < x + width]
             self.assertEqual(2, len(walls), name)
             for wall in walls:
                 top, bottom = float(wall.get('y')), float(wall.get('y')) + float(wall.get('height'))
@@ -107,8 +115,8 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertEqual(game.CAVE_HEAD, (rows[CEILING_ROWS][first], rows[CEILING_ROWS][last]), f'{name}: each wall has its head')
 
     def test_the_back_wall_is_whole_and_nothing_of_the_cave_is_elsewhere(self):
-        wall, rock, face = grid('cave'), grid('cave-rock'), grid('cave-face') + grid('cave-far') + grid('cave-grain')
-        columns = {c for _, x, _, width, _ in CAVES
+        wall, rock, face = self.grid('cave'), self.grid('cave-rock'), self.grid('cave-face') + self.grid('cave-far') + self.grid('cave-grain')
+        columns = {c for _, x, _, width, _ in self.CAVES
                    for c in range(x // pm.TILE - cave_rooms.BLEED, (x + width) // pm.TILE + cave_rooms.BLEED)}
         for r, row in enumerate(wall):
             for c, gid in enumerate(row):
@@ -116,32 +124,36 @@ class CaveRoomsTest(unittest.TestCase):
         self.assertFalse([c for row in rock + face for c, gid in enumerate(row) if gid and c not in columns])
         opaque = SHEET.getchannel('A')
         for gid in {gid for row in wall for gid in row if gid}:
-            tile = gid - FIRST
+            tile = gid - self.FIRST
             left, top = tile % SHEET_COLUMNS * pm.TILE, tile // SHEET_COLUMNS * pm.TILE
             self.assertEqual((255, 255), opaque.crop((left, top, left + pm.TILE, top + pm.TILE)).getextrema(), f'tile {tile}')
 
     def test_no_grass_or_moss_in_a_cave(self):
-        rows = game.background_rows(TEXT)[1]
+        rows = game.background_rows(self.TEXT)[1]
         mossy = set(game.GROUND[0]) | set(game.ROCK_FOOT) | set(game.MOSSY_ROCK) | {game.INNER_UL, game.INNER_UR, game.INNER_ULR}
-        found = {(r, c, row[c]) for r, row in enumerate(rows) for c in cave_rooms.columns(TEXT) if row[c] in mossy}
+        found = {(r, c, row[c]) for r, row in enumerate(rows) for c in cave_rooms.columns(self.TEXT) if row[c] in mossy}
         self.assertEqual(set(), found)
 
     def test_the_floor_of_a_cave_is_bare_stone_all_the_way_down(self):
-        rows = game.background_rows(TEXT)[1] + grid('play-below')
-        floors = cave_rooms.floors(TEXT)
+        rows = game.background_rows(self.TEXT)[1] + self.grid('play-below')
+        floors = cave_rooms.floors(self.TEXT)
         stone = set(game.CAVE_LIP) | set(game.CAVE_STONE) | {game.CAVE_DEEP}
         for c, floor in floors.items():
+            if c in self.PIT:
+                self.assertEqual(set(), {rows[r][c] for r in range(floor, pm.ROWS) if rows[r][c]}, f'column {c}: an open pit')
+                self.assertEqual({game.CAVE_DEEP}, {rows[r][c] for r in range(pm.ROWS, len(rows))}, f'column {c}: dark under the room')
+                continue
             self.assertIn(rows[floor][c], set(game.CAVE_LIP) | set(game.CAVE_STONE), f'column {c}: the walk edge')
             self.assertEqual(set(), {rows[r][c] for r in range(floor, len(rows))} - stone, f'column {c}')
 
     def test_the_shipped_map_is_what_the_installer_builds(self):
-        self.assertEqual(TEXT, game.build(TEXT, 'forest-3'))
+        self.assertEqual(self.TEXT, game.build(self.TEXT, self.MAP))
 
     def test_what_stands_in_a_cave_never_moves_the_floor_decor_beyond_it(self):
-        bare = re.sub(r'  <object id="\d+" name="Falling Stone" type="FallingStone" x="(?:8[7-9]|9[0-3])\d\d" .*?</object>\n', '', TEXT, flags=re.S)
-        self.assertEqual(TEXT.count('type="FallingStone"') - 5, bare.count('type="FallingStone"'), "the copse den's five stones out")
-        shipped, without = game.build(TEXT, 'forest-3'), game.build(bare, 'forest-3')
-        inside = cave_rooms.columns(TEXT)
+        bare = re.sub(r'  <object id="\d+" name="Falling Stone" type="FallingStone" x="(?:8[7-9]|9[0-3])\d\d" .*?</object>\n', '', self.TEXT, flags=re.S)
+        self.assertEqual(self.TEXT.count('type="FallingStone"') - 5, bare.count('type="FallingStone"'), "the copse den's five stones out")
+        shipped, without = game.build(self.TEXT, 'forest-3'), game.build(bare, 'forest-3')
+        inside = cave_rooms.columns(self.TEXT)
         self.assertNotEqual(layer_of(shipped, 'floor-decor'), layer_of(without, 'floor-decor'), 'the stones do move the den\'s own pieces')
         for r, (a, b) in enumerate(zip(layer_of(shipped, 'floor-decor'), layer_of(without, 'floor-decor'))):
             self.assertEqual([v for c, v in enumerate(a) if c not in inside], [v for c, v in enumerate(b) if c not in inside], f'row {r}')
@@ -154,14 +166,14 @@ class CaveRoomsTest(unittest.TestCase):
             sprites.parse_text(head + 'piece one 1 1\n| 5a\n', 'runs')
 
     def test_the_wall_has_no_step(self):
-        wall = grid('cave')
-        for name, x, _, width, _ in CAVES:
+        wall = self.grid('cave')
+        for name, x, _, width, _ in self.CAVES:
             for r, row in enumerate(wall):
                 self.assertEqual(1, len(set(row[x // pm.TILE:(x + width) // pm.TILE])), f'{name}: row {r} is one band across the room')
 
     def test_the_wall_is_full_of_small_things_and_no_two_alike_stand_together(self):
         veins, pebbles = ({piece for piece, _ in pool} for pool in (cave_rooms.VEINS, cave_rooms.PEBBLES))
-        for cave in CAVES:
+        for cave in self.CAVES:
             name, width = cave[0], cave[3]
             typed = cave_rooms.ROOMS[name]['face']
             cells = [cell for feature in typed for cell in cave_rooms._cells(*feature)]
@@ -171,7 +183,7 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertEqual(len(set(behind)), len(behind), f'{name}: no far silhouette lies on another')
             self.assertEqual([], [(piece, row) for piece, _, row in cave_rooms.ROOMS[name]['far']
                                   if row > CEILING_ROWS and piece.startswith(('column', 'drop'))], f'{name}: what hangs starts behind the ceiling')
-            lane = cave_rooms.lanes(TEXT, cave)
+            lane = cave_rooms.lanes(self.TEXT, cave)
             strewn = cave_rooms.strew(name, width // pm.TILE, set(cells), game.variant, lane)
             more = [cell for feature in strewn for cell in cave_rooms._cells(*feature)]
             self.assertEqual(len(set(cells + more)), len(cells + more), f'{name}: no medium thing lies on another')
@@ -191,8 +203,8 @@ class CaveRoomsTest(unittest.TestCase):
                     self.assertEqual(1, len(near), f'{name}: {piece} stands twice near column {col}, row {row}')
 
     def test_the_rock_has_a_fine_grain_everywhere(self):
-        grain = grid('cave-grain')
-        for name, x, _, width, _ in CAVES:
+        grain = self.grid('cave-grain')
+        for name, x, _, width, _ in self.CAVES:
             columns = range(x // pm.TILE, (x + width) // pm.TILE)
             for r, row in enumerate(grain):
                 for c in columns:
@@ -204,14 +216,14 @@ class CaveRoomsTest(unittest.TestCase):
     def test_a_cave_floor_is_thick_with_mushrooms(self):
         shrooms = {name for name, _ in floor_decor.CAVE_PATTERN if floor_decor.family(name) == 'mushroom'}
         sizes = {name: (spot[2], spot[3]) for name, spot in sprites.layout('forest/floor')[0].items()}
-        placed = floor_decor.places(TEXT, game.background_rows(TEXT)[1], sizes)
-        for name, x, _, width, _ in CAVES:
+        placed = floor_decor.places(self.TEXT, game.background_rows(self.TEXT)[1], sizes)
+        for name, x, _, width, _ in self.CAVES:
             inside = [piece for piece, column, _ in placed if x // pm.TILE <= column < (x + width) // pm.TILE]
             self.assertGreaterEqual(sum(piece in shrooms for piece in inside), 9, f'{name}: {inside}')
 
     def test_a_cave_nobody_typed_is_refused(self):
         with self.assertRaises(ValueError):
-            cave_rooms.layers(TEXT.replace('forest-copse-den', 'forest-new-den'), lambda rows: None, game.variant)
+            cave_rooms.layers(self.TEXT.replace('forest-copse-den', 'forest-new-den'), lambda rows: None, game.variant)
 
     def test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave(self):
         # A blank cell of the sheet is not a free id: the bare tree picture's clear cells are drawn by forest-boss.
@@ -228,6 +240,69 @@ class CaveRoomsTest(unittest.TestCase):
                                          f'{path.name} {layer.get("name")} row {r} column {c}: cave tile {gid} outside a cave')
             for obj in ET.fromstring(text).iter('object'):
                 self.assertNotIn(int(obj.get('gid', 0)) & pm.GID_MASK, taken, f'{path.name}: object {obj.get("id")}')
+
+
+GUARD_TEXT = (game.TILES / 'forest-1.tmx').read_text(encoding='utf-8')
+
+
+class GuardCaveRoomsTest(CaveRoomsTest):
+    """forest-1-guard-cave (#960): every rule above, for the first cave with a pit and a running platform over it."""
+    TEXT, MAP = GUARD_TEXT, 'forest-1'
+    CAVES, ROOT = cave_rooms.caves(GUARD_TEXT), ET.fromstring(GUARD_TEXT)
+    FIRST = cave_first_gid(ROOT)
+    PIT = frozenset(range(550, 564))   # room x 160-384
+    test_both_dens_are_caves = test_the_binding_figures_of_the_card = None   # the dens' own figures
+    test_what_stands_in_a_cave_never_moves_the_floor_decor_beyond_it = None   # the copse den's stones
+    test_a_cave_nobody_typed_is_refused = None
+    test_the_grid_reader_only_copies_what_is_typed = test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave = None
+
+    def test_forest_1_has_one_cave(self):
+        self.assertEqual(['forest-1-guard-cave'], [cave[0] for cave in self.CAVES])
+
+    def test_no_mound_and_no_floor_decor_stands_over_the_pit(self):
+        rock, decor, mounds = self.grid('cave-rock'), self.grid('floor-decor'), piece_ids('mound-')
+        for c in self.PIT:
+            self.assertEqual([], [r for r, row in enumerate(rock) if row[c] and row[c] - self.FIRST in mounds], f'column {c}')
+            self.assertEqual([], [r for r, row in enumerate(decor) if row[c]], f'column {c}')
+
+
+class PlatformReachTest(unittest.TestCase):
+    """The roof rule reads a running platform's whole travel (#960): its surface is one the hero jumps off anywhere along it."""
+
+    ROOM = ('r', 0, 0, 640, 368)
+
+    def reach(self, platform, kind='Escalator'):
+        props = ''.join(f'<property name="{k}" value="{v}"/>' for k, v in platform.get('props', {}).items())
+        text = ('<map><objectgroup name="Collisions"><object x="0" y="304" width="640" height="64"/></objectgroup>'
+                f'<objectgroup name="SpawnPoints"><object type="{kind}" x="{platform["x"]}" y="{platform["y"]}" width="32" height="16">'
+                f'<properties>{props}</properties></object></objectgroup></map>')
+        return cave_rooms.reach(text, self.ROOM)
+
+    def at(self, top):
+        return top - cave_rooms.BODY - cave_rooms.APEX - cave_rooms.HEADROOM
+
+    def test_a_horizontal_platform_binds_the_rock_over_all_it_passes(self):
+        limit = self.reach({'x': 192, 'y': 168, 'props': {'offNeg': 1, 'offPos': 6}})   # 160 .. 416
+        low = self.at(168)
+        for px in (160 - cave_rooms.STEP_OUT, 192, 300, 416, 416 + cave_rooms.STEP_OUT - 1):
+            self.assertEqual(low, limit[px], f'x {px}')
+        floor = self.at(304)
+        self.assertEqual(floor, limit[0], 'far from the travel only the floor binds')
+        self.assertEqual(floor, limit[639])
+
+    def test_a_vertical_platform_binds_from_the_highest_place_it_reaches(self):
+        limit = self.reach({'x': 192, 'y': 200, 'props': {'isVertical': 'true', 'offNeg': 1.5, 'offPos': 1}})
+        self.assertEqual(self.at(200 - 48), limit[200])
+        self.assertEqual(self.at(304), limit[500])
+
+    def test_the_unit_of_travel_is_the_games(self):
+        source = (game.ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/Escalator.java').read_text(encoding='utf-8')
+        self.assertIn(f'TILE_SIZE = {cave_rooms.PLATFORM_UNIT}f', source)
+
+    def test_other_moving_surfaces_are_still_refused(self):
+        for kind in sorted(cave_rooms.CARRIERS):
+            with self.assertRaises(ValueError):
+                self.reach({'x': 192, 'y': 168}, kind)
 
 
 if __name__ == '__main__':

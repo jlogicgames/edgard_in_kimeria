@@ -294,6 +294,8 @@ only in the menu backdrop.
 
 *Amended by [D169](#d169-the-sword-hurts-only-after-a-02-s-wind-up-in-a-05-s-swing-729-2026-11-30-amends-d10-d13-d102-d151-d168) (2026-11-30): the hero's sword is dangerous only after its 0.2 s wind-up.*
 
+*Amended by [D251](#d251-the-snare-as-built-2026-12-11-details-d221) (2026-12-11): one trap, the snare, takes the hero's body off the floor (up to 64 px) and holds it still; the box and the picture still agree.*
+
 - **Status:** Accepted
 - **Decision:** Every actor follows the same rules, so a new enemy or item cannot reintroduce
   the "dies from nowhere / teleports at a wall" class of bug (#44).
@@ -1174,7 +1176,7 @@ Authored checkpoints cannot bypass boss defeat or its victory walk. See [BOSS.md
 ## D42. Forest trap set, explosive-trap choice and tutorial plan
 
 - **Status:** Accepted by the author, 2026-11-05 ([#188](https://github.com/jlogicgames/edgard_in_kimeria/issues/188), closed 2026-11-25); built by #230-#235 (D44-D48) and placed in the Forest maps; the current cards are in [TRAPS.md](TRAPS.md). Evidence: [ORIGINAL_TRAPS.md](ORIGINAL_TRAPS.md). It adds traps on top of D7 and keeps D7's rules.
-- **Framing:** the 1994 original's traps are history; the remake is a retro-styled new work for the 2020s. The spirit is simple organic hazards on the ground and overhead, with variety by **trigger family**; more traps are welcome. **All traps are lethal** (or a moving block); each kill is preceded by a readable telegraph (D7) and recovers by room retry (D3, D26).
+- **Framing:** the 1994 original's traps are history; the remake is a retro-styled new work for the 2020s. The spirit is simple organic hazards on the ground and overhead, with variety by **trigger family**; more traps are welcome. **All traps are lethal** (or a moving block; the one exception is the snare, D251, which never kills by itself); each kill is preceded by a readable telegraph (D7) and recovers by room retry (D3, D26).
 - **Forest trap set:**
 
   | Family | Trap | Behaviour |
@@ -7739,3 +7741,52 @@ points above are met where the text does not say, and what was added:
   The glade had 8 in `forest-2`; the room is the same, but the runner's seed is made from the map's and the room's names. They are reworked
   in [#953](https://github.com/jlogicgames/edgard_in_kimeria/issues/953) and [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954).
 - **The foreground of forest-ridge** lost the vine curtain that swept over the Bat's place (rule B of D108).
+
+## D250. The owl as built (2026-12-11, details D221)
+
+- **Status:** built by [#955](https://github.com/jlogicgames/edgard_in_kimeria/issues/955); the card is the author's (D221). The sounds and the look in the running game wait for the author's eyes and ears (#955).
+- **Decided (the card's open numbers):** sight is 256 px along x from the eyes, by a line to the hero's head, chest or feet that no solid cuts; the lids' creak is heard within 384 px; the cycle at the base warning is 4.0 s, which is where `phase` wraps; the dive is 0.35 s, homing, and the owl flies home in 0.6 s; the owl sits at least 64 px over its floor so its body can fall.
+- **Movement of his own** is one predicate, `Player.isMovingOfOwn`: in the air, walking, climbing, swinging, or within 0.4 s of a throw, a cast, a lever, a pick-up or a put-down. Standing, crouching or hanging still, and being carried standing, are not.
+- **Ties:** a dive's touch lands on the owl's next frame, so a kill on the frame of contact wins and the hero lives; a dive begun goes on when he freezes.
+- **No assist for the dive:** the lengthened lids (0.8 s) are the assist; the look, the hoot and the dive are not scaled.
+- **Not changed:** no test threshold was weakened. `OwlFx` pools are 72 soft and 160 hard after the first draft's 48 and 128 were found full by `OwlFxTest` (peaks 48 and 96).
+
+## D251. The snare as built (2026-12-11, details D221)
+
+- **Status:** built by [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956); the card is the author's (D221). The look and the sounds in the running game wait for the author's eyes and ears (#956); its room is not built yet (#956).
+- **Exceptions, named:** (1) to **D42**, "all traps are lethal": the snare **never kills by itself**; it holds the hero still for at most 3 s at a height where whatever else is in the room can kill him, and the trap's whole question comes after the catch. (2) to **D10**, the hero's body on the floor: while snared his body box (14x28, upright) is floor-92..floor-64, put there by the snare, not by physics; the box and the drawn pose agree, and it is never larger than the picture.
+- **Decided (the card's open numbers):** the loop is 24x6 px on the floor, caught by the body box while he is on the ground and alive; a jump clears it; a thrown stone or torch that reaches it springs it empty; a fireball and monsters do nothing. The lift is 0.2 s (a smoothstep, no teleport); he hangs 64 px up, under the loop's centre, **3.0 s**, the cord fraying (drawn and heard) for the last 0.5 s, then he is let down; **no assist changes it** (D84, nobody is stuck). The hanging box is floor-92..floor-64, which is the card's "y 212 to 240" for a floor at y 304.
+- **What he can do hanging:** turn, and swing the sword on keyboard, gamepad and touch with the normal attack press (the fresh-press rule holds: a button already down at the catch does not count). The cord is cut when the **blade goes live** (0.2 s after the press, D169), then he falls with normal gravity and control. He cannot walk, jump, climb, throw, shoot, pick up, put down or use a lever. A carried object stays in his hand. After a catch or a spring the snare stays up and harmless until the room is rebuilt.
+- **The owl (D250):** hanging still is not movement of his own; the lift, a swing and the fall after the cut are (`Player.isMovingOfOwn`). Hanging is not "grounded" for a stomp, quicksand, an escalator, a landing or the camera. Death, leaving the room, a retry, Restart Level, victory and the pause all release it cleanly.
+- **Load checks beyond the card:** a floor under the whole loop **and under the root of the tree** (7 to 2 px out on the bend side), and the tree's picture inside its room, so a tree is never drawn in a wall or over a pit (`Snare.problem`, mirrored by `snare_problems` in `tools/check_tiled_links.py`). A loop may not stand over the entrance, the exit or a checkpoint.
+- **Gate change, argued:** `TrapTeachingRoomTest` waives the room check of a catalogue row whose teaching room is **not shipped, has no card and whose cell holds `pending #NNN`** (the snare's room is #956); a shipped room is still checked in full, and the row is checked again the day the room exists. It carries no room that is built.
+- **Allocation:** `AllocationBudgetTest.snareThroughTheRealLevel` measures 416 B/frame, the hero's own `Player.update` in the harness (the same loop with nothing caught measured 176 to 416); the snare adds nothing measurable. Ceiling 460, not the 8 B of the monsters, because the hero's update is in the loop.
+- **Art:** hand-typed grids; the hero's hanging pose is the Hero Knight 2 fall frames through `tools/hero_knight_clips.py`, upright, never painted by code. A frame of the hero hanging is in `docs/references/forest-traps/snare-in-place-preview.png`.
+- **Not changed:** no test threshold was weakened; `SpriteSheetContractsTest` counts the hero sheet's rows (14 to 15) because a row was added.
+
+## D252. The bramble chase as built (2026-12-11, details D221)
+
+- **Status:** built by [#957](https://github.com/jlogicgames/edgard_in_kimeria/issues/957); the card is the author's (D221). The look and the sounds in the running game wait for the author's eyes and ears, its room `forest-flight` is not built yet, and the frame rate on the web and on Android is not measured (all #957).
+- **Placement:** the Tiled rectangle is the resting wall itself, over the room's whole left end; the only property is `start`, the world x of the line. The line counts the middle of the hero's body, in the air too, so a jump does not cheat it.
+- **Decided (the card's open numbers):** 104 px/s from a front drawn in by 8 px; the lethal line 8 px behind the front, which is where some drawn tip stands over any 28 px of height (a body's height); resting canes every 44 px, a 1.7 s cycle, 24 to 48 px; the torn earth is exactly the 48 px they may reach.
+- **Stops:** measured on a 1700 px room (front 56, `start` 220, exit 1640, one pit to jump): 4.6 s in all if spent at the far end, 2.05 s right after the line (`BrambleChaseTest`). The wall falls back 25 px for every second of even running.
+- **Thrown things** fly through it and land as anywhere; nothing is lost. The sword is not stopped, and there is no sound of a hit: it does not answer.
+- **The camera is the ordinary one.** From `start` 220 the wall is in view for about 4 s of even running, then falls behind the left edge; any stop brings it back. While it is off the screen `chase_creep` carries it: four steps of interval and volume by distance. No special camera was needed.
+- **Reset:** an exception to D7, argued in D221: it keeps no state, so every room rebuild puts it behind its line.
+- **More load checks than the card:** flat floor under the torn earth (a strip drawn in the air would lie), the exit after the line, no side room. The list of clocked types is one constant in `BrambleChase`, read by `tools/check_tiled_links.py`.
+- **Drawing:** the wall is drawn after the room, its monsters and its particles, and before the hero; only its on-screen rows. `AllocationBudgetTest.brambleChase` measures 0.0 B/frame.
+- **Not changed:** no test threshold was weakened and no gate exempted; the specks of its front take the usual particle entry of `tools/check_sprite_art.py`.
+
+## D260. Every cave's portal looks the same ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), 2026-12-11, amends D205, D219)
+
+- **Decision (the author):** all side rooms take one portal, so nothing outside tells the player whether a cave is easy or hard, or holds anything at all. It is the portal of D205 as built, red with a halo, with its
+  one sound and its one ripple. Some caves are **empty** on purpose, so that the player explores.
+- **Replaces** D219's blue portal without a halo for a soft cave: it was built on fixture maps, never shipped, and was taken out again on the same day. Red no longer means "hard to leave".
+- **Why no hint is needed (the author):** after 15 deaths in a row the way back opens, in every cave alike, and the level can always be restarted.
+
+## D261. A cave's width goes by its level ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), 2026-12-11, amends D205)
+
+- **Decision (the author):** a cave is one screen (640 px) in `forest-1`, one and a half (960 px) in `forest-2`, two (1280 px) in `forest-3` and `forest-4`. The crowd stays as dense as in the dens of today.
+- **Why:** in one screen the player sees at the door whether there is a treasure. Wider, he has to go in: the treasure lies past the first screen, and an empty cave looks like any other from its start.
+  So D205's "the way out is in view from the first frame" holds in one-screen caves only.
+- **Gate:** `check_tiled_links.py` (`side_room_width`) fails a side room wider than its level's width; a map of another name keeps 640 px. It is an upper limit: a narrower cave passes it, and the author sees the width on the card.

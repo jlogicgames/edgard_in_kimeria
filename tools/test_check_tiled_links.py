@@ -908,6 +908,16 @@ class BranchRootLinksTest(unittest.TestCase):
         self.assertEqual([], self.roots(self.trunk(170) + magpie('right')))  # root x 177, over the bark (167 to 189)
         self.assertIn('on its right', self.roots(self.trunk(100) + magpie('right'))[0])
 
+    def test_an_owl_bough_grows_from_the_trunk_on_its_side(self):
+        # #955 (D250): the bird's 32x32 frame at x 130, y 100; its bough starts 16 px before it (left) or ends 16 px after it (right)
+        def owl(side):
+            return (f'<object id="24" name="Owl" type="Owl" x="130" y="100" width="32" height="32">'
+                    f'<properties><property name="trunk" value="{side}"/></properties></object>')
+        self.assertEqual([], self.roots(self.trunk(100) + owl('left')))
+        self.assertIn('on its left', self.roots(self.trunk(60) + owl('left'))[0])
+        self.assertEqual([], self.roots(self.trunk(170) + owl('right')))
+        self.assertIn('on its right', self.roots(self.trunk(100) + owl('right'))[0])
+
     def test_the_root_must_meet_bark_not_the_cap_or_below_the_trunk(self):
         self.assertIn('lies 0 px', self.roots(self.trunk(100, 'snag', 200, 120), self.perch(116, y=192))[0])  # joint y 198, cap to 206
         self.assertEqual([], self.roots(self.trunk(100, 'snag', 200, 120), self.perch(116, y=208)))
@@ -955,6 +965,62 @@ class MagpieLinksTest(unittest.TestCase):
         self.assertIn('sees the checkpoint', self.problems(self.bird(), standing=[near])[0])
         self.assertEqual([], self.problems(self.bird(), standing=[('checkpoint', (900.0, 292.0, 16.0, 28.0))]))
         self.assertEqual([], self.problems(self.bird(), standing=[('exit', (600.0, 292.0, 16.0, 28.0))]))
+
+
+class OwlLinksTest(unittest.TestCase):
+    """#955 (D250): mirror of Owl.problem (trunk side, phase, room, free of solids, 64 px over its floor, no standing place in its sight)."""
+    ROOM = (0.0, 0.0, 1024.0, 368.0)
+    FLOOR = ET.fromstring('<object x="0" y="320" width="1024" height="48"/>')
+
+    @staticmethod
+    def bird(x=496, y=64, trunk='left', phase=None):
+        props = ''
+        if trunk:
+            props += f'<property name="trunk" value="{trunk}"/>'
+        if phase is not None:
+            props += f'<property name="phase" value="{phase}"/>'
+        return ET.fromstring(f'<object id="10" type="Owl" x="{x}" y="{y}" width="32" height="32"><properties>{props}</properties></object>')
+
+    def problems(self, bird, extra=(), standing=()):
+        return links.owl_problems(bird, [self.FLOOR, *extra], self.ROOM, list(standing))
+
+    def test_a_bird_on_a_high_bough_with_free_air_is_fine(self):
+        self.assertEqual([], self.problems(self.bird()))
+        self.assertEqual([], self.problems(self.bird(trunk='right', phase='1.6')))
+
+    def test_the_cycle_is_read_from_the_java_constants(self):
+        self.assertAlmostEqual(4.0, links.owl_cycle(), places=4)
+
+    def test_the_trunk_side_is_required(self):
+        self.assertIn('trunk property', self.problems(self.bird(trunk=''))[0])
+        self.assertIn('trunk property', self.problems(self.bird(trunk='up'))[0])
+
+    def test_the_phase_is_read_strictly(self):
+        for good in ('0', '3.9', ' 1.5 '):
+            self.assertEqual([], self.problems(self.bird(phase=good)), good)
+        for bad in ('4', '4.0', '-0.1', 'soon', 'nan', 'inf', '1,5'):
+            self.assertIn('phase property', self.problems(self.bird(phase=bad))[0], bad)
+
+    def test_the_floor_is_at_least_64_px_under_its_feet(self):
+        self.assertIn('at least 64 px', self.problems(self.bird(y=230))[0])   # feet 262, floor 320: 58
+        self.assertEqual([], self.problems(self.bird(y=224)))                # 64
+        self.assertIn('no floor', links.owl_problems(self.bird(), [], self.ROOM, [])[0])
+
+    def test_the_bird_and_bough_stay_in_the_room_and_clear_of_solids(self):
+        self.assertIn('leaving the room', self.problems(self.bird(x=8))[0])
+        self.assertIn('leaving the room', self.problems(self.bird(y=-4))[0])
+        block = ET.fromstring('<object x="500" y="70" width="16" height="16"/>')
+        self.assertIn('inside a solid', self.problems(self.bird(), [block])[0])
+
+    def test_a_standing_place_in_its_sight_fails_unless_a_solid_hides_it_and_the_exit_never_does(self):
+        near = ('checkpoint', (600.0, 292.0, 14.0, 28.0))
+        self.assertIn('sees the checkpoint', self.problems(self.bird(), standing=[near])[0])
+        self.assertEqual([], self.problems(self.bird(), standing=[('checkpoint', (900.0, 292.0, 14.0, 28.0))]))
+        self.assertEqual([], self.problems(self.bird(), standing=[('exit', (600.0, 292.0, 14.0, 28.0))]))
+        wall = ET.fromstring('<object x="560" y="96" width="16" height="224"/>')
+        self.assertEqual([], self.problems(self.bird(), [wall], standing=[near]))
+        low = ET.fromstring('<object x="560" y="270" width="16" height="50"/>')
+        self.assertIn('sees the checkpoint', self.problems(self.bird(), [low], standing=[near])[0])
 
 
 class StillDecorLinksTest(unittest.TestCase):
@@ -1695,6 +1761,116 @@ class LegHoldLinksTest(unittest.TestCase):
             self.assertEqual([], check(fixture.read_text(encoding='utf-8')), name)
 
 
+class SnareLinksTest(unittest.TestCase):
+    """#956 (D251): mirror of Snare.fromMap / problem and Level.snareFor."""
+    FLOOR = HangingHiveLinksTest.FLOOR
+    ROOM = HoneyFungusLinksTest.ROOM
+
+    @staticmethod
+    def snare(x=288, y=314, props='<property name="bend" value="left"/>', w=24, h=6):
+        body = f'<properties>{props}</properties>' if props else ''
+        return f'<object id="3" type="Snare" x="{x}" y="{y}" width="{w}" height="{h}">{body}</object>'
+
+    def run_map(self, trap, collisions=FLOOR):
+        return check(tmx(trap, collisions=collisions).replace('<objectgroup name="Spawn', self.ROOM + '<objectgroup name="Spawn', 1))
+
+    def test_a_snare_on_open_floor_passes_either_way(self):
+        self.assertEqual([], self.run_map(self.snare()))
+        self.assertEqual([], self.run_map(self.snare(props='<property name="bend" value="right"/>')))
+
+    def test_properties_and_size_are_strict(self):
+        self.assertIn('bend must be', self.run_map(self.snare(props=''))[0])
+        self.assertIn('bend must be', self.run_map(self.snare(props='<property name="bend" value="up"/>'))[0])
+        self.assertIn("unknown property 'zone'", self.run_map(self.snare(props='<property name="bend" value="left"/><property name="zone" value="2"/>'))[0])
+        self.assertIn('must be 24x6', self.run_map(self.snare(w=32))[0])
+
+    def test_floor_root_headroom_and_room(self):
+        self.assertIn('needs a floor', self.run_map(self.snare(y=290))[0])
+        self.assertIn('needs a floor', self.run_map(self.snare(), collisions='<object id="9" x="0" y="320" width="300" height="48"/>')[0])
+        self.assertIn('root of its tree', self.run_map(self.snare(), collisions='<object id="9" x="288" y="320" width="352" height="48"/>')[0])
+        platform = '<object id="9" type="Platform" x="200" y="320" width="200" height="16"/>'
+        self.assertEqual([], self.run_map(self.snare(), collisions=platform))
+        roof = self.FLOOR + '<object id="12" x="280" y="250" width="64" height="16"/>'
+        self.assertIn('free height', self.run_map(self.snare(), collisions=roof)[0])
+        overhead = self.FLOOR + '<object id="12" type="Platform" x="280" y="240" width="64" height="16"/>'
+        self.assertEqual([], self.run_map(self.snare(), collisions=overhead))
+        wide = '<object id="9" x="0" y="320" width="700" height="48"/>'
+        self.assertIn('inside the room', self.run_map(self.snare(x=612, props='<property name="bend" value="right"/>'), collisions=wide)[0])
+
+    def test_never_over_a_standing_place(self):
+        self.assertIn('covers the room entrance', self.run_map(self.snare(x=40))[0])
+        self.assertIn('covers the room exit', self.run_map(self.snare(x=590, props='<property name="bend" value="left"/>'))[0])
+
+    def test_the_java_fixtures_pass_the_mirror(self):
+        base = Path(__file__).resolve().parents[1] / 'core/src/test/resources/tiles'
+        for name in ('snare-test.tmx', 'snare-bat.tmx', 'snare-owl.tmx'):
+            self.assertEqual([], check((base / name).read_text(encoding='utf-8')), name)
+        for name in ('snare-bad-bend.tmx', 'snare-no-floor.tmx', 'snare-on-entrance.tmx'):
+            self.assertNotEqual([], check((base / name).read_text(encoding='utf-8')), name)
+
+
+class BrambleChaseLinksTest(unittest.TestCase):
+    """#957 (D252): mirror of BrambleChase.startOf / problem and Level.chaseFor."""
+    FLOOR = HangingHiveLinksTest.FLOOR
+    START = '<property name="start" value="240"/>'
+
+    @staticmethod
+    def chase(x=0, y=0, w=56, h=368, props=START, object_id=3):
+        body = f'<properties>{props}</properties>' if props else ''
+        return f'<object id="{object_id}" type="BrambleChase" x="{x}" y="{y}" width="{w}" height="{h}">{body}</object>'
+
+    def run_map(self, spawn, collisions=FLOOR, entrance=128, room='Room', room_exit='<object name="one" type="RoomExit" x="600" y="272" width="32" height="48"/>'):
+        rooms = (f'<objectgroup name="Rooms"><object name="one" type="{room}" x="0" y="0" width="640" height="368"/>'
+                 f'<object name="one" type="RoomStart" x="{entrance}" y="272"><point/></object>{room_exit}</objectgroup>')
+        return check(tmx(spawn, collisions=collisions).replace('<objectgroup name="Spawn', rooms + '<objectgroup name="Spawn', 1))
+
+    def fails(self, text, *args, **kwargs):
+        found = self.run_map(*args, **kwargs)
+        self.assertTrue(any('BrambleChase' in e and text in e for e in found), (text, found))
+
+    def test_a_chase_at_the_rooms_left_end_passes(self):
+        self.assertEqual([], self.run_map(self.chase()))
+        self.assertEqual([], self.run_map(self.chase() + '<object id="5" type="RollingTrunk" x="300" y="296" width="24" height="24"/>'))
+
+    def test_the_property_is_strict(self):
+        self.fails('needs the property start', self.chase(props=''))
+        self.fails("unknown property 'speed'", self.chase(props=self.START + '<property name="speed" value="90"/>'))
+        for bad in ('far', 'NaN', '1e400'):
+            self.fails('not a number', self.chase(props=f'<property name="start" value="{bad}"/>'))
+
+    def test_the_wall_fills_the_rooms_left_end(self):
+        for wall in (self.chase(x=16), self.chase(y=16), self.chase(h=320)):
+            self.fails('left end', wall)
+        self.fails('48 px wide', self.chase(w=40))
+
+    def test_the_line_the_exit_and_the_entrance(self):
+        self.fails('96 px past its front', self.chase(props='<property name="start" value="151"/>'))
+        self.fails('before the room exit', self.chase(props='<property name="start" value="600"/>'))
+        self.fails('needs an exit', self.chase(), room_exit='')
+        self.fails('reach the room entrance', self.chase(), entrance=80)
+        self.fails('before its start line', self.chase(), entrance=220)
+
+    def test_the_torn_earth_needs_floor(self):
+        self.fails('flat floor', self.chase(), collisions='<object id="9" x="90" y="320" width="550" height="48"/>')
+        self.assertEqual([], self.run_map(self.chase(), collisions='<object id="9" x="0" y="320" width="80" height="48"/><object id="10" x="80" y="320" width="560" height="48"/>'))
+
+    def test_alone_and_nothing_on_a_clock(self):
+        self.fails('not the only one', self.chase() + self.chase(object_id=4))
+        for clocked in links.CHASE_CLOCKED:
+            self.fails(f'a {clocked} [5] on a clock', self.chase() + f'<object id="5" type="{clocked}" x="400" y="250" width="16" height="16"/>')
+
+    def test_not_in_a_side_room(self):
+        self.fails('side room', self.chase(), room='SideRoom')
+
+    def test_the_lists_are_read_from_the_java(self):
+        self.assertEqual({'HangingHive', 'EmberFissure', 'LanceRoot', 'Bramble', 'Puffball', 'ThornVine', 'MosquitoSwarm', 'Bat', 'Owl', 'Escalator', 'BossLift'}, set(links.CHASE_CLOCKED))
+        self.assertEqual(('start',), links.CHASE_PROPERTIES)
+
+    def test_the_java_fixtures_pass_the_mirror(self):
+        base = Path(__file__).resolve().parents[1] / 'core/src/test/resources/tiles'
+        self.assertEqual([], check((base / 'chase-test.tmx').read_text(encoding='utf-8')))
+
+
 def decoy_map(rooms_extra='', spawn='', side_width=640, start='<object name="side" type="DecoyStart" x="400" y="208"><point/></object>',
               back='<object name="side" type="ReturnPortal" x="16" y="640" width="16" height="48"/>'):
     """A long room with a decoy on a ledge and a side room below it (D205), as core/src/test/resources/tiles/decoy-test.tmx has them."""
@@ -1764,9 +1940,12 @@ class DecoyLinksTest(unittest.TestCase):
         far = '<object id="5" name="spikes" type="ThornRoot" x="160" y="664" width="16" height="24"/>'
         self.assertEqual([], [e for e in check(decoy_map(spawn=far)) if "ReturnPortal" in e])
 
-    def test_a_side_room_is_one_screen(self):
+    def test_a_side_room_is_one_screen_unless_its_level_has_wider_caves(self):
         errors = check(decoy_map(side_width=700))
-        self.assertTrue(any("one screen" in e for e in errors), errors)
+        self.assertTrue(any("640 px at most" in e for e in errors), errors)
+        self.assertFalse(any("px at most" in e for e in check(decoy_map(side_width=700), 'forest-2.tmx')))
+        for stem, width in (('forest-1', 640), ('forest-2', 960), ('forest-3', 1280), ('forest-4', 1280)):
+            self.assertEqual(width, links.side_room_width(f'assets/tiles/{stem}.tmx'))
 
     def test_a_decoy_outside_every_long_room_fails(self):
         text = decoy_map().replace('x="480" y="208" width="32" height="48"', 'x="480" y="500" width="32" height="48"')

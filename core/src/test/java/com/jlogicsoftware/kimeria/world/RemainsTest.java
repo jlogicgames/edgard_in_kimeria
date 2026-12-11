@@ -9,6 +9,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.FallenEnemy;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.Remains;
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
@@ -72,35 +73,38 @@ class RemainsTest {
     private static final String BAT_SHEET = "assets/images/enemy/Bat.png", RED_SHEET = "assets/images/enemy/Mobs.png",
         YELLOW_SHEET = "assets/images/enemy/yellow_mob.png";
 
-    private static final Map<String, Case> CASES = Map.of(
+    private static final Map<String, Case> CASES = Map.ofEntries(
         // D145: killed in the air it falls to the floor and lies on its back, one wing spread flat.
-        "FlyingBeetle", new Case("flying-beetle-test", RemainsTest::flyingBeetle, "assets/images/objects/monster-flying-beetle.png", 40, 32,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-flying-beetle-body.png", 0, b -> ((FlyingBeetle) b).rockAngle()),
-        "Beetle", new Case("beetle-test", RemainsTest::beetle, "assets/images/objects/monster-beetle.png", 24, 16,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-beetle-body.png", 0, b -> ((Beetle) b).rockAngle()),
-        "Spider", new Case("spider-test", RemainsTest::spider, "assets/images/objects/monster-spider.png", 32, 16,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 9, 10}, 8, "assets/images/objects/monster-spider-body.png", 0, b -> ((Spider) b).rockAngle()),
+        Map.entry("FlyingBeetle", new Case("flying-beetle-test", RemainsTest::flyingBeetle, "assets/images/objects/monster-flying-beetle.png", 40, 32,
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-flying-beetle-body.png", 0, b -> ((FlyingBeetle) b).rockAngle())),
+        Map.entry("Beetle", new Case("beetle-test", RemainsTest::beetle, "assets/images/objects/monster-beetle.png", 24, 16,
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-beetle-body.png", 0, b -> ((Beetle) b).rockAngle())),
+        Map.entry("Spider", new Case("spider-test", RemainsTest::spider, "assets/images/objects/monster-spider.png", 32, 16,
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 9, 10}, 8, "assets/images/objects/monster-spider-body.png", 0, b -> ((Spider) b).rockAngle())),
         // The snail's cell 8 is its gob's two 8x8 frames, not a pose of the body: its live frames are 0 to 6.
-        "Snail", new Case("snail-test", RemainsTest::snail, "assets/images/objects/monster-snail.png", 24, 16,
-            new int[]{0, 1, 2, 3, 4, 5, 6}, 7, "assets/images/objects/monster-snail-body.png", 0, b -> ((Snail) b).rockAngle()),
+        Map.entry("Snail", new Case("snail-test", RemainsTest::snail, "assets/images/objects/monster-snail.png", 24, 16,
+            new int[]{0, 1, 2, 3, 4, 5, 6}, 7, "assets/images/objects/monster-snail-body.png", 0, b -> ((Snail) b).rockAngle())),
         // The hedgehog's live frames are 0 to 11 (soft and rolled up); frame 12 is its body, on its back.
-        "Hedgehog", new Case("hedgehog-test", RemainsTest::hedgehog, "assets/images/objects/monster-hedgehog.png", 24, 16,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, 12, "assets/images/objects/monster-hedgehog-body.png", 0, b -> ((Hedgehog) b).rockAngle()),
+        Map.entry("Hedgehog", new Case("hedgehog-test", RemainsTest::hedgehog, "assets/images/objects/monster-hedgehog.png", 24, 16,
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, 12, "assets/images/objects/monster-hedgehog-body.png", 0, b -> ((Hedgehog) b).rockAngle())),
         // The magpie's cell 12 is its cone's two 10x10 frames and cell 13 its shadow, not poses of the body: its live frames are 0 to 10.
-        "Magpie", new Case("magpie-test", RemainsTest::magpie, "assets/images/objects/monster-magpie.png", 32, 24,
-            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 11, "assets/images/objects/monster-magpie-body.png", 0, b -> ((Magpie) b).rockAngle()),
+        Map.entry("Magpie", new Case("magpie-test", RemainsTest::magpie, "assets/images/objects/monster-magpie.png", 32, 24,
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 11, "assets/images/objects/monster-magpie-body.png", 0, b -> ((Magpie) b).rockAngle())),
+        // The owl's frames 0 to 8 are its live poses (shut, lids, open, the head turned, the dive and the fall); frame 9 is the body, one wing spread, eyes shut.
+        Map.entry("Owl", new Case("owl-test", RemainsTest::owl, "assets/images/objects/monster-owl.png", 32, 32,
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}, 9, "assets/images/objects/monster-owl-body.png", 0, b -> ((Owl) b).rockAngle())),
         // The wolf's body lies on its side along the floor (frame 16, after its 16 live poses, 0 to 15): a big body twitches, 1 px, and never rocks.
-        "Wolf", new Case("wolf-test", RemainsTest::wolf, "assets/images/objects/monster-wolf.png", 48, 24,
+        Map.entry("Wolf", new Case("wolf-test", RemainsTest::wolf, "assets/images/objects/monster-wolf.png", 48, 24,
             new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}, 16, "assets/images/objects/monster-wolf-body.png",
-            0, b -> ((Wolf) b).twitch()),
+            0, b -> ((Wolf) b).twitch())),
         // #478: the bat's body is its own cell (4, 4) of its 5-frame-wide sheet; its live frames are the flaps (rows 0 to 3).
-        "Bat", new Case("bat-test", level -> first(level, Bat.class), BAT_SHEET, 16, 16,
-            new int[]{0, 1, 2, 3, 5, 10, 11, 12, 13, 15}, 24, BAT_SHEET, 24, b -> ((Bat) b).rockAngle()),
+        Map.entry("Bat", new Case("bat-test", level -> first(level, Bat.class), BAT_SHEET, 16, 16,
+            new int[]{0, 1, 2, 3, 5, 10, 11, 12, 13, 15}, 24, BAT_SHEET, 24, b -> ((Bat) b).rockAngle())),
         // The mobs' body is the last frame of the death clip (row 4, column 3); live: run (row 1), the whip (row 2), idle (row 5).
-        "RedMob", new Case("redmob-test", level -> first(level, RedMob.class), RED_SHEET, 48, 32,
-            new int[]{4, 5, 6, 7, 8, 9, 10, 11, 20, 21, 22, 23}, 19, RED_SHEET, 19, b -> ((RedMob) b).twitch()),
-        "YellowMob", new Case("yellowmob-test", level -> first(level, YellowMob.class), YELLOW_SHEET, 48, 32,
-            new int[]{4, 5, 6, 7, 20, 21, 22, 23}, 19, YELLOW_SHEET, 19, b -> ((YellowMob) b).twitch()));
+        Map.entry("RedMob", new Case("redmob-test", level -> first(level, RedMob.class), RED_SHEET, 48, 32,
+            new int[]{4, 5, 6, 7, 8, 9, 10, 11, 20, 21, 22, 23}, 19, RED_SHEET, 19, b -> ((RedMob) b).twitch())),
+        Map.entry("YellowMob", new Case("yellowmob-test", level -> first(level, YellowMob.class), YELLOW_SHEET, 48, 32,
+            new int[]{4, 5, 6, 7, 20, 21, 22, 23}, 19, YELLOW_SHEET, 19, b -> ((YellowMob) b).twitch())));
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
@@ -129,6 +133,11 @@ class RemainsTest {
 
     private static Enemy<?> magpie(Level level) {
         for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof Magpie m) return m;
+        return null;
+    }
+
+    private static Enemy<?> owl(Level level) {
+        for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof Owl o) return o;
         return null;
     }
 

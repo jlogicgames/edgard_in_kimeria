@@ -1,0 +1,176 @@
+# Cave drafts and the Forest's treasure table
+
+For the author's approval, then for the build ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). Only the first cave is in a map. A cave's draft moves to [ROOM_CARDS.md](ROOM_CARDS.md),
+measured, when its map is built; the page goes with the last one. Plan: [FOREST_PLAN.md](FOREST_PLAN.md).
+
+**For every cave (the author, 2026-12-11):**
+
+- **One portal for all**, today's red one, and the way back after 15 deaths in all (D260): the player learns what a cave holds, and how hard it is, only by going in.
+- **Width by level** (D261): 960 px in `forest-2`, 1280 px in `forest-3` and `forest-4`, as dense as today's dens. The treasure and the exit lie past the first screen; so does a ledge with nothing on it in the empty caves.
+- **One treasure a cave, or none.** No coin with a page, no fireball with a coin.
+- Solid ceiling down to y 48, floor top y 304, start (32, 256), return portal x 16-24, the exit on the floor against the right wall unless it says otherwise. No monster within 96 px of the start or the return portal.
+
+Positions are room-relative px and starting values. The aims of difficulty are in the order below. A wider
+cave is longer to survive at one go, so the figures may ask for fewer threats than drawn. **The pictures show the first screen only**: the treasure and the exit drawn in them have moved beyond it.
+
+## The order of the caves and how hard each is
+
+Difficulty climbs in a wave (the author, 2026-12-11): a hell den after every one or two milder caves, and each kind harder every time it comes
+again; caves 4 and 6 are simple by the author's word. Two hell dens never
+follow each other, nor do two empty caves, and a hell den is never empty. The last column is the aim, the share of imprecise tries that get out, measured when the cave is built; today's dens measured 9.9 % and 9.5 %
+on one screen.
+
+| # | Room, its place in the level | Cave | Kind | Holds | Aim |
+| ---: | --- | --- | --- | --- | ---: |
+| 1 | `forest-1-guard`, 10 of 12 | the ride | simple | a fireball | 75 % |
+| 2 | `forest-burrow`, forest-2, 11 of 14 | the snails' stair | hard | page 3 | 50 % |
+| 3 | `forest-verge`, forest-2, 14 of 14 | the jaws | hell | a coin | 15 % |
+| 4 | `forest-tumble`, forest-3, 7 of 16 | the gap | simple | page 4 | 70 % |
+| 5 | `forest-copse`, forest-3, 8 of 16 | today's den | hell | a coin | 12 % |
+| 6 | `forest-ruts`, forest-3, 9 of 16 | the bats and the puffballs | simple | nothing | 65 % |
+| 7 | `forest-fork`, forest-3, 12 of 16 | today's den | hell | a coin | 10 % |
+| 8 | `forest-thicket`, forest-3, 15 of 16 | over or under | hard | nothing | 40 % |
+| 9 | `forest-noose`, forest-4, 3 of 18 | between two | hell | a coin | 8 % |
+| 10 | `forest-roots`, forest-4, 5 of 18 | in step | hard | page 5 | 35 % |
+| 11 | `forest-logs`, forest-4, 10 of 18 | the hollows | hell | a coin | 7 % |
+| 12 | `forest-combs`, forest-4, 12 of 18 | which way | hard | nothing | 30 % |
+| 13 | `forest-scar`, forest-4, 13 of 18 | in the dark | hell | a coin | 5 % |
+| 14 | `forest-pale`, forest-4, 15 of 18 | the three storeys | hard | page 6 | 25 % |
+
+## The first cave, in `forest-1`
+
+**Built, 2026-12-11:** `forest-1-guard-cave`, the ride, one screen. Its card, with the draft's changes and the measured share (77.0 % of imprecise tries get out, the aim
+about 75 %), is in [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-guard-cave); the draft it was built from is [draft-guard.png](references/soft-caves/draft-guard.png).
+
+## Four caves with a page
+
+### `forest-burrow-cave` (`forest-2`): the snails' stair; when do I climb? ![draft](references/soft-caves/draft-burrow.png)
+
+- **Holds:** page 3, on the far ledge.
+- **First screen:** one-way ledges 160-240 @ 240, 272-352 @ 176, 400-480 @ 112, 528-608 @ 176; snail 520 on the floor, snail 566 on the ledge @ 176; plain falling stones 200 and 568.
+- **Beyond it:** ledges 704-784 @ 240 and 816-896 @ 176 with the page 856; a third snail 880 on the floor, plain falling stone 720.
+- **Passed by:** climb between shots, over the top, drop behind the lower snail; up again to the page between the third one's shots.
+
+### `forest-tumble-cave` (`forest-3`): the gap; where do I stop? ![draft](references/soft-caves/draft-tumble.png)
+
+- **Holds:** page 4, on a high log.
+- **First screen:** floor 0-128, islet 288-352 @ 272, floor 512-704, pits between; rotten logs 168 @ 288, 232 @ 280, 392 and 456 @ 288, 408 @ 208; bat 216, leading stone 320 over the islet, bat 440.
+- **Beyond it:** a second gap 704-1136 with an islet 880-960 @ 272 under a leading stone 920; logs 736 @ 288, 808 @ 280, 992 @ 288, 1064 @ 288, the high one 1016 @ 208 with the page; bat 1040; floor 1136-1280.
+- **Passed by:** run the logs, stop on the islet's near edge; the high log of the first gap is empty, that of the second has the page.
+
+### `forest-roots-cave` (`forest-4`): in step; can you walk to the roots' beat? ![draft](references/soft-caves/draft-roots.png)
+
+- **Holds:** page 5, on the far ledge.
+- **First screen:** lance roots 176, 296, 416, each a step behind the last; plain falling stones 236 and 356; ledges 240-352 @ 240, 384-464 @ 176, 512-576 @ 176; spider on the second.
+- **Beyond it:** lance roots 720, 840, 960, 1080 in a wave that comes towards him; plain falling stones 780 and 1020; ledges 864-944 @ 240 and 976-1056 @ 176 with the page 1020; spider on the last.
+- **Passed by:** go with the first wave and against the second; the stones do not let him rest between two roots.
+
+### `forest-pale-cave` (`forest-4`): the three storeys; can you find the way and keep your head? ![draft](references/soft-caves/draft-pale.png)
+
+- **Holds:** page 6, in a dead end.
+- **First screen:** floor @ 304, a storey 16-1184 @ 240, a storey 96-1264 @ 176, passages 48 px high; hedgehogs 300 and 545 in the low one, snail 120 in the middle one shooting right, leading stones 330 and 470 on top.
+- **Beyond it:** hedgehogs 820 and 1180 in the low passage, the page 1240 in its dead end past the last; the way up at 1184; snail 700 in the middle shooting left; bat 800 and leading stone 1010 on top. Exit at the right of the top.
+- **Passed by:** wait the hedgehogs soft, hop the shots towards the snail, stop under the top stones.
+
+## Four new hell dens
+
+One cave holds one treasure, one coin included, so six coins in hell dens need six dens: the two built ones and these four, **approved by the author, 2026-12-11**; the author approved them as one-screen dens, what lies
+beyond the first screen is new. The portal stands on a ledge off the required route of a room already planned; no room is added.
+
+### `forest-verge-den` (`forest-2`): the jaws; where can I stand at all? ![draft](references/soft-caves/draft-verge-den.png)
+
+- **Holds:** a coin, on the far ledge.
+- **First screen:** leg-holds 150, 290, 500; swarms 225 and 425 (y 200-290, out of step); ledge 320-400 @ 240; lance root 455; leading stone 555.
+- **Beyond it:** leg-holds 690 and 850; ledge 736-800 @ 240 with the coin 768, a swarm 768 (y 200-290) through it; lance root 800 under its far end; leading stone 890.
+- **Passed by:** jump the jaws when the swarm is high; the near ledge is empty, the far one has the coin.
+
+### `forest-noose-den` (`forest-4`): between two; the wolf below or the magpie above? ![draft](references/soft-caves/draft-noose-den.png)
+
+- **Holds:** a coin, on the highest log of the second arch.
+- **First screen:** wolf 330 on the floor; magpie 352; rotten logs 184 @ 248, 248 @ 208, 312 @ 168, 392 @ 208, 456 @ 248; thorn root 540.
+- **Beyond it:** magpie 872; rotten logs 704 @ 248, 768 @ 208, 832 @ 168, 912 @ 208, 976 @ 248, the coin 832; hedgehog 850 on the floor; thorn roots 1070 and 1160.
+- **Passed by:** over the logs at a run, changing pace so that the cone falls behind; the wolf follows under both arches as far as the thorn root.
+
+### `forest-logs-den` (`forest-4`): the hollows; which one is safe? ![draft](references/soft-caves/draft-logs-den.png)
+
+- **Holds:** a coin, in a hollow where a hedgehog lives.
+- **First screen:** hollows 144-176, 272-304, 400-432 @ 336; rolling trunk 548; hedgehog 296 in the middle hollow; snare 350; leading stone 222.
+- **Beyond it:** rolling trunk 1190; hollows 736-768, 864-896, 1008-1040 @ 336; hedgehog 884 in the middle one with the coin 872; snare 950, leg-hold 1100, leading stone 800.
+- **Passed by:** send the trunk and sit it out, the hedgehog soft; the first hollow with a hedgehog is empty. To be fitted to the trunk's own rule of one hollow ([#951](https://github.com/jlogicgames/edgard_in_kimeria/issues/951)).
+
+### `forest-scar-den` (`forest-4`): in the dark; can you stand still where nothing lets you? ![draft](references/soft-caves/draft-scar-den.png)
+
+- **Holds:** a coin, on the ledge under the second owl.
+- **First screen:** owl 320 at y 60; puffballs 170 and 460; brambles 250 and 390; ledge 272-368 @ 224; lance root 530.
+- **Beyond it:** owl 900, its clock half a cycle behind the first; puffballs 740 and 1050; brambles 820 and 980; ledge 860-940 @ 224 with the coin 900; lance root 1130.
+- **Passed by:** move only while the eyes over him are shut, and never end a run beside a puffball or under an arm.
+
+## The two hell dens of today
+
+`forest-copse-den` and `forest-fork-den` move with their rooms to `forest-3` and grow to 1280 px: today's room is the first screen, the second is as crowded again. The coin, one each, goes on
+the second screen; the copse den's fireball goes to the room `forest-copse`. Their escapes are searched and measured again.
+
+## Three empty caves
+
+So that the player does not know beforehand and has to explore (the author, 2026-12-11). The healer's way back never counts them. None in `forest-1` and none before the first caves with a treasure
+(the author: else players see no reason to go in). **Approved by the author, 2026-12-11**, with the four caves with a page; their places follow the order above.
+
+| Cave | Its question | What is inside | Passed by |
+| --- | --- | --- | --- |
+| `forest-ruts-cave` (`forest-3`) | can you hold your hand? | bats 180, 400, 760, 960 out of step; puffballs 290 and 860; an empty ledge 1060-1120 @ 240 | under the bats without touching or striking a puffball |
+| `forest-thicket-cave` (`forest-3`) | over or under? | brambles 200, 400, 780, 980; swarms 300 and 880 (y 200-290); leading stones 500 and 1100; an empty ledge 840-920 @ 240 | past the arms in their rest, under the swarm as it rises, stop once |
+| `forest-combs-cave` (`forest-4`) | which way do I look? | spiders 220 and 860 on ledges @ 240, beetles 380, 820 and 1020, lance roots 300, 500 and 1120; an empty ledge 900-980 @ 176 | no stop longer than a root's calm; the ledges are the slower, safer way |
+
+## The treasure of the whole Forest
+
+**The rule for coins (the author, 2026-12-11, newer than the plan's ten with six in caves):** about 75 % of the coins lie in the hell dens, and needing the dens for the elixir is
+intended. A few coins may lie up high or on the way. The price stays six.
+
+How hard: 1 is on the way, 2 needs care, 3 is a high ledge, 4 is a hell den. The player is told none of it (D260). "Step" is where the place comes from.
+
+| Room | Step | Coins | Page | Else | Where | How hard |
+| --- | --- | ---: | --- | --- | --- | ---: |
+| `forest-1-mob`, `-route` | today | | | a fireball each | off the way | 2 |
+| `forest-1-guard-cave` | 6 | | | a fireball | cave | 2 |
+| `forest-1-deadfall` (second room) | today | | 1 | | a safe ledge | 1 |
+| `forest-1-tree` | 3 | 1 | | | on the way | 1 |
+| `forest-fissure` | today | | 2 | | a safe ledge | 1 |
+| `forest-canopy` | 3 | 1 | | a fireball | high | 3 |
+| `forest-burrow-cave` | 6 | | 3 | | cave | 2 |
+| `forest-tumble-cave` | 6 | | 4 | | cave | 2 |
+| `forest-verge-den` | 6 | 1 | | | hell den | 4 |
+| `forest-copse-den` | 3, today three | 1 | | (its fireball moves to the room `forest-copse`) | hell den | 4 |
+| `forest-fork-den` | 3, today two | 1 | | | hell den | 4 |
+| `forest-noose-den` | 6 | 1 | | | hell den | 4 |
+| `forest-roots` | 5 | | | the Mushroom | a ledge | 3 |
+| `forest-roots-cave` | 6 | | 5 | | cave | 2 |
+| `forest-logs-den` | 6 | 1 | | | hell den | 4 |
+| `forest-gorge` | 5 | | | the Bat | high | 3 |
+| `forest-scar-den` | 6 | 1 | | | hell den | 4 |
+| `forest-pale-cave` | 6 | | 6 | | cave | 2 |
+
+| Sum | Coins |
+| --- | ---: |
+| On the way and up high | 2 |
+| Caves with a page | 0 |
+| Six hell dens, one each | 6 of 8, 75 % |
+| All, at a price of six | 8, two to spare |
+
+- **The elixir asks for four of the six dens** with both coins outside, or all six with neither.
+- **No coin in a cave with a page** (the author, 2026-12-11).
+- **One treasure a cave** (the author, 2026-12-11): a page in each of four caves, one coin in each of six hell dens, and nothing in the three empty caves. To keep it, proposed: the Mushroom lies on a ledge of the room
+  `forest-roots`, as step 5's drafts have it, and the copse den's fireball in the room `forest-copse`.
+- **Until the four dens are built** the two of today keep their three and two coins, or the price could not be met.
+- **Pages** go by the order they are met, so the page of `forest-fissure` becomes page 2 and the four caves hold 3 to 6. The book keeps found pages by their number, so an old save keeps its pages.
+
+Where it meets the other steps, for the author:
+
+1. **Step 4's drafts hold five high coins** (`forest-sieve`, `-swing`, `-perch`, `-cones`, `-thicket`) **and step 5's one** (`forest-gorge`). Kept, they make 14 coins, 8 of them outside the dens
+   (the dens' share 43 %, and no den needed), so the table leaves them out.
+2. **The healer's way back** (the author, 2026-12-11): it reaches as far back as makes sense, across levels. Worked out, for step 5
+   ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)): it leads to the **last room from which the elixir can still be gathered**: going back room by room from the boss, the first
+   where the Bat and the Mushroom are held or lie from there on, and the coins held with those lying from there on make six. A room stands for its cave too, and the offer after ten deaths uses the same rule.
+   - With this table, coins held and the dens untaken: missing one to three stays in `forest-4`, four or five leads into `forest-3`, six to the last room of `forest-2`. Dens already emptied push it further.
+   - **All gathered, the silver thread pulls him to the healer at once** (the author, 2026-12-11), on a return trip only. A thing lying in a room counts when taken; one from a cave when he has
+     carried it out.
+   - It needs each level's taken pickups kept, not only the present one's (D226), or a coin taken in `forest-3` would lie there again.

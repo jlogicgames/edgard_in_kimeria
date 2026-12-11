@@ -2756,6 +2756,251 @@ def trunk_break() -> list[float]:
     return finish_rms(out, TRUNK_BREAK_RMS_DB, TRUNK_PEAK_DB)
 
 
+# ---------------------------------------------------------------- forest owl (#955, D250)
+# A night bird, never the magpie's dry rattle or the wolf's bay: a soft low hoot and the dry creak of lids. Seeds 8501 to 8507.
+# Notice (owl_notice): "hoo ... hoo", two soft low /u/ hoots, the second a little lower, 0.5 s in all.
+OWL_HOOT_VOICES = (Voice(8501, 0.20, (330.0, 300.0), FORMANTS_U, FORMANTS_O, -19.0, asp_len=0.012, asp_level=0.25,
+                         attack=0.050, tau=0.14, release=0.060, jitter=0.01, vibrato=(5.0, 0.015), lowpass=2200.0),
+                   Voice(8502, 0.20, (300.0, 250.0), FORMANTS_U, FORMANTS_O, -19.0, asp_len=0.012, asp_level=0.25,
+                         attack=0.050, tau=0.14, release=0.100, jitter=0.01, vibrato=(5.0, 0.015), lowpass=2200.0))
+OWL_HOOT_OFFSETS = (0.04, 0.29)   # s, the starts of the two hoots
+OWL_HOOT_DURATION = 0.50
+OWL_NOTICE_RMS_DB = -19.0
+# Lids (owl_lids, owl_lids_long): the wind-up. A thin dry squeak that rises as the lids lift, over a slow ratchet of clicks that
+# speeds up, and a last soft click as the lids come up. A one-shot: once started it plays to its end (0.4 s and 0.8 s).
+OWL_LIDS_SEED = 8503
+OWL_LIDS_VOICES = {0.4: Voice(8504, 0.36, (520.0, 900.0), FORMANTS_I, FORMANTS_E, -19.4, asp_len=0.010, asp_level=0.2,
+                              attack=0.120, tau=0.5, release=0.040, jitter=0.03, rough=0.6, rough_start=0.2, lowpass=3000.0),
+                   0.8: Voice(8505, 0.76, (520.0, 900.0), FORMANTS_I, FORMANTS_E, -19.4, asp_len=0.010, asp_level=0.2,
+                              attack=0.300, tau=1.0, release=0.040, jitter=0.03, rough=0.6, rough_start=0.2, lowpass=3000.0)}
+OWL_LIDS_RATE = (9.0, 22.0)         # Hz, clicks per second from start to end
+OWL_LIDS_CLICK_LEN = 0.012
+OWL_LIDS_CLICK_BAND = (1500.0, 700.0)
+OWL_LIDS_CLICK_GAIN = 0.5
+OWL_LIDS_VOICE_GAIN = 0.7
+OWL_LIDS_LAST_CLICK = 0.04          # s before the end: the lids come up
+OWL_LIDS_RMS_DB = -19.4
+# Dive (owl_dive): a swift fall of air, a band sweeping down as the bird drops, with a short hard screech over it.
+OWL_DIVE_SEED = 8506
+OWL_DIVE_DURATION = 0.40
+OWL_DIVE_SWEEP = (3200.0, 900.0)
+OWL_DIVE_BANDWIDTH = 1400.0
+OWL_DIVE_ATTACK, OWL_DIVE_TAU = 0.060, 0.22
+OWL_DIVE_DRIVE = 1.6
+OWL_SCREECH_VOICE = Voice(8507, 0.22, (1100.0, 640.0), FORMANTS_AA, FORMANTS_E, -18.0, asp_len=0.008, asp_level=0.4,
+                          attack=0.012, tau=0.10, release=0.040, jitter=0.05, rough=0.8, rough_start=0.1, lowpass=3600.0)
+OWL_SCREECH_START = 0.03            # s
+OWL_SCREECH_GAIN = 0.6
+OWL_DIVE_RMS_DB = -18.0
+
+
+def owl_notice() -> list[float]:
+    out = [0.0] * n_samples(OWL_HOOT_DURATION)
+    for start, voice in zip(OWL_HOOT_OFFSETS, OWL_HOOT_VOICES):
+        _add_at(out, n_samples(start), render_voice(voice), 1.0)
+    return finish_rms(out, OWL_NOTICE_RMS_DB)
+
+
+def _owl_lids(seconds: float) -> list[float]:
+    voice = OWL_LIDS_VOICES[seconds]
+    rng = random.Random(OWL_LIDS_SEED + int(seconds * 10))
+    out = [OWL_LIDS_VOICE_GAIN * v for v in render_voice(voice)]
+    out += [0.0] * (n_samples(seconds) - len(out))
+    slow, fast = OWL_LIDS_RATE
+    t = 0.02
+    while t < seconds - OWL_LIDS_LAST_CLICK:   # the ratchet, the gap between clicks shrinking as the lids lift
+        _add_tick(rng, out, n_samples(t), n_samples(OWL_LIDS_CLICK_LEN), OWL_LIDS_CLICK_BAND, OWL_LIDS_CLICK_GAIN)
+        t += 1.0 / (slow + (fast - slow) * t / seconds)
+    _add_tick(rng, out, n_samples(seconds - OWL_LIDS_LAST_CLICK), n_samples(OWL_LIDS_CLICK_LEN * 1.5), OWL_LIDS_CLICK_BAND, OWL_LIDS_CLICK_GAIN * 1.4)
+    return finish_rms(out, OWL_LIDS_RMS_DB)
+
+
+def owl_lids() -> list[float]:
+    return _owl_lids(0.4)
+
+
+def owl_lids_long() -> list[float]:
+    return _owl_lids(0.8)
+
+
+def owl_dive() -> list[float]:
+    rng = random.Random(OWL_DIVE_SEED)
+    n = n_samples(OWL_DIVE_DURATION)
+    lo, hi = OWL_DIVE_SWEEP
+    swept = bandpass(noise(rng, n), lambda t: hi + (lo - hi) * t, OWL_DIVE_BANDWIDTH)
+    peak = max(abs(v) for v in swept) or 1.0
+    env = envelope(n, OWL_DIVE_ATTACK, OWL_DIVE_TAU)
+    out = [math.tanh(OWL_DIVE_DRIVE * v / peak) * e for v, e in zip(swept, env)]
+    _add_at(out, n_samples(OWL_SCREECH_START), render_voice(OWL_SCREECH_VOICE), OWL_SCREECH_GAIN)
+    return finish_rms(out, OWL_DIVE_RMS_DB)
+
+
+# ---------------------------------------------------------------- snare (#956, D251)
+# Rope, bough and air, never the leg-hold's wooden snap or the root's thrust. Seeds 8601 to 8603.
+# Consequence of the spring (snare_whip), hit or empty: the bent tree letting go, a low wooden "tok" under a fast rising swish of air
+# (700 -> 3800 Hz, quicker and thinner than root_thrust's 400 -> 2400 Hz), ending in a short thin whistle as the tip goes over.
+SNARE_WHIP_SEED = 8601
+SNARE_WHIP_DURATION = 0.30
+SNARE_WHIP_SWEEP = (700.0, 3800.0)
+SNARE_WHIP_BANDWIDTH = 1200.0
+SNARE_WHIP_ATTACK, SNARE_WHIP_TAU = 0.030, 0.10
+SNARE_WHIP_DRIVE = 1.5
+SNARE_TOK_HZ, SNARE_TOK_ATTACK, SNARE_TOK_TAU, SNARE_TOK_GAIN = 150.0, 0.012, 0.06, 0.6   # the tree letting go; gain relative to the swish's peak
+SNARE_WHISTLE_HZ = (1800.0, 2600.0)     # the thin whistle at the end, rising
+SNARE_WHISTLE_START, SNARE_WHISTLE_GAIN = 0.16, 0.12
+SNARE_WHISTLE_ATTACK, SNARE_WHISTLE_TAU = 0.030, 0.06
+SNARE_WHIP_RMS_DB, SNARE_WHIP_PEAK_DB = -23.0, -9.0
+# Cord parting (snare_cut): a bright "twang" of the taut cord, a 330 Hz string with its octave, falling a little as it dies away, over a
+# short fibre crack at the very start.
+SNARE_CUT_SEED = 8602
+SNARE_CUT_DURATION = 0.30
+SNARE_TWANG_HZ, SNARE_TWANG_DROP = 330.0, 0.06          # the string's pitch and the share it falls by over the sound
+SNARE_TWANG_OCTAVE_GAIN = 0.4
+SNARE_TWANG_ATTACK, SNARE_TWANG_TAU = 0.008, 0.11
+SNARE_CRACK_LEN, SNARE_CRACK_BAND, SNARE_CRACK_GAIN, SNARE_CRACK_DELAY = 0.012, (3000.0, 2400.0), 0.8, 0.006   # the delay: the twang rises first, no click
+SNARE_CUT_RMS_DB, SNARE_CUT_PEAK_DB = -22.0, -9.0
+# Warning of the end (snare_fray), the cord's last half second: a quiet dry creak of rope fibres, a band of noise around 600 Hz sinking to
+# 450 Hz, chopped into a stutter at 9 Hz; a background level so it never masks the room's other threats.
+SNARE_FRAY_SEED = 8603
+SNARE_FRAY_DURATION = 0.50
+SNARE_FRAY_SWEEP = (650.0, 450.0)
+SNARE_FRAY_BANDWIDTH = 220.0
+SNARE_FRAY_STUTTER_HZ, SNARE_FRAY_STUTTER_DEPTH = 9.0, 0.6
+SNARE_FRAY_ATTACK, SNARE_FRAY_TAU = 0.100, 1.2
+SNARE_FRAY_RMS_DB, SNARE_FRAY_PEAK_DB = -28.0, -9.0
+
+
+def snare_whip() -> list[float]:
+    rng = random.Random(SNARE_WHIP_SEED)
+    n = n_samples(SNARE_WHIP_DURATION)
+    lo, hi = SNARE_WHIP_SWEEP
+    swept = bandpass(noise(rng, n), lambda t: lo + (hi - lo) * t, SNARE_WHIP_BANDWIDTH)
+    peak = max(abs(v) for v in swept) or 1.0
+    env = envelope(n, SNARE_WHIP_ATTACK, SNARE_WHIP_TAU)
+    out = [math.tanh(SNARE_WHIP_DRIVE * v / peak) * e for v, e in zip(swept, env)]
+    tok = envelope(n, SNARE_TOK_ATTACK, SNARE_TOK_TAU)
+    for i in range(n):
+        out[i] += SNARE_TOK_GAIN * math.sin(2 * math.pi * SNARE_TOK_HZ * i / SAMPLE_RATE) * tok[i]
+    start = n_samples(SNARE_WHISTLE_START)
+    m = n - start
+    whistle = envelope(m, SNARE_WHISTLE_ATTACK, SNARE_WHISTLE_TAU)
+    phase = 0.0
+    for i in range(m):
+        phase += 2 * math.pi * (SNARE_WHISTLE_HZ[0] + (SNARE_WHISTLE_HZ[1] - SNARE_WHISTLE_HZ[0]) * i / m) / SAMPLE_RATE
+        out[start + i] += SNARE_WHISTLE_GAIN * math.sin(phase) * whistle[i]
+    return finish_rms(out, SNARE_WHIP_RMS_DB, SNARE_WHIP_PEAK_DB)
+
+
+def snare_cut() -> list[float]:
+    rng = random.Random(SNARE_CUT_SEED)
+    n = n_samples(SNARE_CUT_DURATION)
+    env = envelope(n, SNARE_TWANG_ATTACK, SNARE_TWANG_TAU)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        hz = SNARE_TWANG_HZ * (1.0 - SNARE_TWANG_DROP * i / n)
+        phase += 2 * math.pi * hz / SAMPLE_RATE
+        out.append((math.sin(phase) + SNARE_TWANG_OCTAVE_GAIN * math.sin(2 * phase)) * env[i])
+    _add_tick(rng, out, n_samples(SNARE_CRACK_DELAY), n_samples(SNARE_CRACK_LEN), SNARE_CRACK_BAND, SNARE_CRACK_GAIN)
+    return finish_rms(out, SNARE_CUT_RMS_DB, SNARE_CUT_PEAK_DB)
+
+
+def snare_fray() -> list[float]:
+    rng = random.Random(SNARE_FRAY_SEED)
+    n = n_samples(SNARE_FRAY_DURATION)
+    hi, lo = SNARE_FRAY_SWEEP
+    creak = bandpass(noise(rng, n), lambda t: hi + (lo - hi) * t, SNARE_FRAY_BANDWIDTH)
+    env = envelope(n, SNARE_FRAY_ATTACK, SNARE_FRAY_TAU)
+    depth = SNARE_FRAY_STUTTER_DEPTH
+    out = [v * e * (1.0 - depth + depth * (0.5 + 0.5 * math.sin(2 * math.pi * SNARE_FRAY_STUTTER_HZ * i / SAMPLE_RATE)))
+           for i, (v, e) in enumerate(zip(creak, env))]
+    return finish_rms(out, SNARE_FRAY_RMS_DB, SNARE_FRAY_PEAK_DB)
+
+
+# ---------------------------------------------------------------- bramble chase (#957, D252)
+# The creeping bramble's dry cane snaps grown to a whole wall: many more of them over a low groan of wood. Seeds 8701 to 8704.
+# Warning (chase_rustle 0.4 s, chase_rustle_long 0.8 s with the assist): the wall draws in; the snaps come thicker and the groan climbs.
+CHASE_RUSTLE_SEEDS = {0.4: 8701, 0.8: 8702}
+CHASE_RUSTLE_SNAPS_PER_S = 110      # at the end; a third of that at the start
+CHASE_SNAP_LEN = 0.014
+CHASE_SNAP_BAND = (2600.0, 1500.0)
+CHASE_GROAN_HZ = (70.0, 125.0)      # the groan, rising through the warning
+CHASE_GROAN_BAND = (320.0, 260.0)
+CHASE_GROAN_GAIN = 0.55
+CHASE_RUSTLE_ATTACK = 0.040
+CHASE_RUSTLE_RMS_DB, CHASE_RUSTLE_PEAK_DB = -24.0, -9.0
+# Creep (chase_creep): one heave of the coming wall, repeated by the game, louder and oftener as it nears: a short drag of earth under a burst of snaps.
+CHASE_CREEP_SEED = 8703
+CHASE_CREEP_DURATION = 0.30
+CHASE_CREEP_SNAPS = 16
+CHASE_DRAG_BAND = (240.0, 200.0)
+CHASE_DRAG_GAIN = 0.8
+CHASE_CREEP_ATTACK, CHASE_CREEP_TAU = 0.050, 0.12
+CHASE_CREEP_RMS_DB, CHASE_CREEP_PEAK_DB = -25.0, -9.0
+# Consequence (chase_lash): it catches him, a thick lash swept up like bramble_lash's but lower and heavier, closing on a wooden knock.
+CHASE_LASH_SEED = 8704
+CHASE_LASH_DURATION = 0.30
+CHASE_LASH_SWEEP = (600.0, 2800.0)
+CHASE_LASH_BANDWIDTH = 1100.0
+CHASE_LASH_ATTACK, CHASE_LASH_TAU = 0.020, 0.09
+CHASE_LASH_DRIVE = 3.0
+CHASE_KNOCK_HZ, CHASE_KNOCK_START, CHASE_KNOCK_ATTACK, CHASE_KNOCK_TAU, CHASE_KNOCK_GAIN = 105.0, 0.09, 0.008, 0.07, 0.9
+CHASE_LASH_RMS_DB, CHASE_LASH_PEAK_DB = -20.5, -9.0
+
+
+def _chase_rustle(seconds: float) -> list[float]:
+    rng = random.Random(CHASE_RUSTLE_SEEDS[seconds])
+    n = n_samples(seconds)
+    out, t = [0.0] * n, 0.012
+    while t < seconds - CHASE_SNAP_LEN - 0.01:   # the snaps, thicker towards the end
+        share = t / seconds
+        _add_tick(rng, out, n_samples(t), n_samples(CHASE_SNAP_LEN), CHASE_SNAP_BAND, rng.uniform(0.3, 1.0) * (0.4 + 0.6 * share))
+        t += rng.uniform(0.5, 1.5) / (CHASE_RUSTLE_SNAPS_PER_S * (1.0 + 2.0 * share) / 3.0)
+    lo, hi = CHASE_GROAN_HZ
+    phase, saw = 0.0, []
+    for i in range(n):                           # the groan: a rough low saw through one dark band
+        phase += (lo + (hi - lo) * i / n) * rng.uniform(0.85, 1.15) / SAMPLE_RATE
+        saw.append(2.0 * (phase % 1.0) - 1.0)
+    groan = bandpass(saw, *CHASE_GROAN_BAND)
+    gp = max(abs(v) for v in groan) or 1.0
+    na = n_samples(CHASE_RUSTLE_ATTACK)
+    mix = [(a + CHASE_GROAN_GAIN * g / gp) * min(1.0, i / na) for i, (a, g) in enumerate(zip(out, groan))]
+    return finish_rms(mix, CHASE_RUSTLE_RMS_DB, CHASE_RUSTLE_PEAK_DB)
+
+
+def chase_rustle() -> list[float]:
+    return _chase_rustle(0.4)
+
+
+def chase_rustle_long() -> list[float]:
+    return _chase_rustle(0.8)
+
+
+def chase_creep() -> list[float]:
+    rng = random.Random(CHASE_CREEP_SEED)
+    n = n_samples(CHASE_CREEP_DURATION)
+    env = envelope(n, CHASE_CREEP_ATTACK, CHASE_CREEP_TAU)
+    drag = bandpass(noise(rng, n), *CHASE_DRAG_BAND)
+    dp = max(abs(v) for v in drag) or 1.0
+    snaps = [0.0] * n
+    for _ in range(CHASE_CREEP_SNAPS):
+        _add_tick(rng, snaps, rng.randrange(n_samples(0.01), n - n_samples(CHASE_SNAP_LEN)), n_samples(CHASE_SNAP_LEN), CHASE_SNAP_BAND, rng.uniform(0.3, 0.9))
+    return finish_rms([(CHASE_DRAG_GAIN * d / dp + s) * e for d, s, e in zip(drag, snaps, env)], CHASE_CREEP_RMS_DB, CHASE_CREEP_PEAK_DB)
+
+
+def chase_lash() -> list[float]:
+    rng = random.Random(CHASE_LASH_SEED)
+    n = n_samples(CHASE_LASH_DURATION)
+    lo, hi = CHASE_LASH_SWEEP
+    swept = bandpass(noise(rng, n), lambda t: lo + (hi - lo) * t, CHASE_LASH_BANDWIDTH)
+    peak = max(abs(v) for v in swept) or 1.0
+    out = [math.tanh(CHASE_LASH_DRIVE * v / peak) * e for v, e in zip(swept, envelope(n, CHASE_LASH_ATTACK, CHASE_LASH_TAU))]
+    start = n_samples(CHASE_KNOCK_START)
+    knock = envelope(n - start, CHASE_KNOCK_ATTACK, CHASE_KNOCK_TAU)
+    _add_at(out, start, [math.sin(2 * math.pi * CHASE_KNOCK_HZ * i / SAMPLE_RATE) * e for i, e in enumerate(knock)], CHASE_KNOCK_GAIN)
+    return finish_rms(out, CHASE_LASH_RMS_DB, CHASE_LASH_PEAK_DB)
+
+
 GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.wav": collect,
                "disappear.wav": disappear, "boss_hit.wav": boss_hit, "boss_restore.wav": boss_restore,
                "button_click.wav": button_click, "dust_puff.wav": dust_puff, "wall_rumble.wav": wall_rumble,
@@ -2797,6 +3042,9 @@ GAME_SOUNDS = {"jump.wav": jump, "hit.wav": hit, "bounce.wav": bounce, "collect.
                "flying_beetle_notice.wav": flying_beetle_notice, "flying_beetle_windup.wav": flying_beetle_windup,
                "flying_beetle_windup_long.wav": flying_beetle_windup_long, "flying_beetle_dive.wav": flying_beetle_dive,
                "mosquito_scatter.wav": mosquito_scatter, "mosquito_die.wav": mosquito_die,
+               "owl_notice.wav": owl_notice, "owl_lids.wav": owl_lids, "owl_lids_long.wav": owl_lids_long, "owl_dive.wav": owl_dive,
+               "snare_whip.wav": snare_whip, "snare_cut.wav": snare_cut, "snare_fray.wav": snare_fray,
+               "chase_rustle.wav": chase_rustle, "chase_rustle_long.wav": chase_rustle_long, "chase_creep.wav": chase_creep, "chase_lash.wav": chase_lash,
                "platform_crack.wav": platform_crack, "page.wav": page,
                "decoy_enter.wav": decoy_enter, "decoy_return.wav": decoy_return, "portal_open.wav": portal_open}
 

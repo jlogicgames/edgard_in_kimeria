@@ -664,7 +664,7 @@ slow motion, and starts again from the beginning on every room entry, death and 
 
 ### Cave side rooms ([#873](https://github.com/jlogicgames/edgard_in_kimeria/issues/873), playtest 5 F6, the author's decision of 2026-12-06)
 
-**The rule.** Every side room (D205: `forest-copse-den`, `forest-fork-den`, and any later one) is a **cave**: no foliage, and thick,
+**The rule.** Every side room (D205: `forest-copse-den`, `forest-fork-den`, `forest-1-guard-cave`, and any later one) is a **cave**: no foliage, and thick,
 dense rock on all four sides, as in the boss chamber. A cave is a different place from the forest rooms around it, so the rules that
 exist to dress a forest (the foreground of D108 and D153, the crown of D162, the wind's glints of D163, the sky, moon and forest layers
 of D108) do not apply to it, each for a reason argued below; the rules about the hero and the crowd (D71, D76, D167, D205) apply in
@@ -678,6 +678,11 @@ protruding stones large and small). Still too empty, and a flowstone pattern was
 cracks, far more small and medium stones, as full as a forest room. Then, the same day: the whole ceiling lower by 3 tiles, "so
 that it is narrow and the stones more dangerous"; the ceiling as wide as the floor, the walls butting into it and never crossing
 it, as they butt into the floor; and about three times more medium stones and cracks on the wall.
+
+**A pit and a running platform ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), 2026-12-11).** `forest-1-guard-cave` is the first cave with a gap in its floor: the pit is the
+bare dark of the rock under it, no mound or floor decor stands over it, and the stone lip ends square at its sides. The hanging rock reads the platform's whole travel, so
+a jump from anywhere along it clears the rock (`tools/cave_rooms.py`, `platform_travel`). A bat killed over the pit can lie
+on the platform, so the contrast gate measures its body there too (`tools/check_contrast.py`, `platform_travel`). Built frame: [guard cave](references/soft-caves/built-guard-cave.png).
 
 **Status.** The author approved this card as written on 2026-12-06 (drawn thick walls with no collision change, the bare-stone floor
 lip, no light in the roof, the platforms as built), and both dens are built to it under #873. On 2026-12-07 the author replaced
@@ -1816,6 +1821,34 @@ A black-and-white bird in the night palette: back and wings dark blue-violet (`2
   ink and moon rim (D117).
 - **Effects** `effects.MagpieFx` (soft 72, hard 128): sparks shed along the cone, scales and dust at the burst, steam and scales
   where fire or a blade takes the cone, a poof and feathers at the bird's death; all particles on `KimeriaParticleSystem`.
+
+#### Snare (#956, D251)
+
+A young tree in the forest's bark browns (`4a2e1c`, `8a5a30`, `b88a50`, a few leaf-green tufts `3f5a1e`, `7a9a3a` on the bough) bent in a bow, a taut pale cord (`e6dcb8`, `a89c78`) from its tip and a loop of the same cord on the floor: the pale rope is the lightest thing on the floor, so it is not scenery. Moon rim on the tree's top edges only (D176).
+
+- **Sheets** (hand-typed grids in `art/objects/forest-traps/`, exported by `tools/forest_trap_sprites.py`): `trap-snare` 40x48 (`rest`), `trap-snare-tree` 24x120 x 2 (`whip`, `up`: the tree springing, tip 72 and 114 px up), `trap-snare-ring` 12x6, `trap-snare-stub` 12x22 x 2 (`loop`, `cut`: the empty or cut cord's end hanging from the tip) and `trap-snare-cord` 6x1 x 2 (`cord`, `fray`; stretched, never scaled in art). A right bend is the mirror.
+- **Contrast** (D76, active tier) over the flat `2c3f66`: rest 0.398, whip 0.331, up 0.318, ring 0.429, loop 0.396, cut 0.441 (the floor is 0.28); `tools/check_contrast.py` measures them at the placed snares.
+- **The hanging hero:** row 14 of `hero-right.png` and `hero-left.png` (`hang`, two frames), built by `tools/hero_knight_clips.py` from the pack's fall frames (legs dangling, arms up), upright, never painted by code. The two frames are alike, so the pose does not sway yet: tracked by [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956). The ring is drawn round his chest and the cord from the tip to it in front of his head, so the rope reads as tied to the ring.
+- **Check:** `docs/references/forest-traps/snare-in-place-preview.png` at 4x over `2c3f66`: at rest with the hero beside it, hanging, and after the cut; the contact sheets are `snare-preview.png` and its siblings.
+
+#### Bramble chase (#957, D252)
+
+A wall of thorns that will come, never a green hedge: thick violet-brown canes (`4e2a48`, `2e1830`, light `7a4a66`) reaching out of an almost black thicket, crimson at their ends (`a8285e`, `6e1650`, the creeping bramble's magenta gone dark), with big bone thorns and hooked bone tips (`efe6c4`, `a89c78`), all pointing the way it comes.
+
+- **Sheets** (hand-typed grids in `art/objects/forest-traps/`, exported by `tools/forest_trap_sprites.py`): `trap-chase-cane` 48x24 x 10 (four canes; the same four with tips and thorns gone pale, the warning; `lash` and `stem`, a resting cane and what it runs back into), `trap-chase-inner` 48x24 x 5 (the four canes dim, and `fill`, the opaque dark), `trap-chase-earth` 48x10 (the torn ground and its ridge).
+- **Built of rows:** a cane every 15 px in two layers, shifted and set back 0 to 4 px by a fixed pattern and heaving 0 to 2 px, so the front reads as a tangle and not as a comb; behind it the dim canes over the fill, so the eye stays on the front.
+- **Moon rim** on the canes' and the earth's top edges only (D176); none inside the thicket, where no light falls, nor on the canes' roots (ink `0b0813`, `RIM_KEEP`).
+- **Contrast** (D76, active tier) over the flat `2c3f66`, outline: canes 0.296, 0.303, 0.298, 0.315, pale the same; the torn earth 0.345. `tools/check_contrast.py` measures them at a placed wall.
+- **Check:** `docs/references/forest-traps/bramble-chase-in-place-preview.png` at 4x: at rest, in the warning, coming; the sheet at 6x is `bramble-chase-preview.png`.
+
+#### Owl (#955, D250)
+
+A grey-violet night owl in the forest palette: back and wings dark blue-violet (`3a2c4a`, `5c4a6e`), a pale breast (`b4a488`, shade `8c7c6c`), a face disc `6a5a7c`, a bill and talons in amber (`f0b92e`, `d08a3a`), and the eyes pale yellow (`fff3a8`) as the brightest pixels of the room. Moon rim on top edges only (D176).
+
+- **Sheet** `assets/images/objects/monster-owl.png`, ten 32x32 cells in one strip, drawn in `art/objects/monster/owl.grid` and exported by `tools/forest_trap_sprites.py monster:owl`: `shut`, `lids`, `open` (front view, mirrored), `look_shut`, `look_lids`, `look_open` (the head turned to the hero), `dive1`, `dive2`, `fall`, `dead`.
+- **Bough** `assets/images/objects/trap-owl-bough.png`, 48x10, `art/objects/forest-traps/owl-bough.grid`: as the magpie's, a bark collar over a trunk (D122), its own entity (`OwlBough`).
+- **Body (D101):** `assets/images/objects/monster-owl-body.png`, the `dead` frame (lying, one wing spread, eyes shut), live palette, ink and moon rim (D117); its silhouette differs from every live frame by at least a quarter (`RemainsTest`).
+- **Effects** `effects.OwlFx` (soft 72, hard 160; measured peaks 48 and 96 in `OwlFxTest`): feathers shed along the dive, a ring of feathers at the leap, a poof and feathers at its death; all on `KimeriaParticleSystem`.
 
 **Forest wolf, built (#331, #398, [D115](DECISIONS.md#d115-the-forest-wolf-it-sees-far-outruns-the-hero-and-lunges-along-a-line-jump-it-then-strike-331-240-398); the art approved by the author 2026-11-21, with the author's edits to `dead` and `bay`).** The body is an authored sprite; every
 effect is a particle on `KimeriaParticleSystem` (`effects.WolfFx`, one per `Level`; the body's crumble and burn in `effects.RemainsFx`).

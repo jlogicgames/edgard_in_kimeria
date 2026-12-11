@@ -455,7 +455,9 @@ class WindRoomsTest {
             int at = indexOf(batch, quad, level.glints().layerBaseX(d) + p.x(0) + p.glintRuns(0)[0],
                 level.glints().layerBaseY(d) + p.y(0) + p.glintRuns(0)[1]);
             assertTrue(at > lastOfLayer(batch, level, d == MID ? mid : grove), "depth " + d + " over its own layer");
-            assertTrue(at < firstOfLayer(batch, level, (d == MID ? mid : grove) + 1), "depth " + d + " under the next layer");
+            int next = (d == MID ? mid : grove) + 1;
+            while (level.map.sceneryLayers.get(next).name.startsWith("cave")) next++; // a forest room does not draw the cave's rock (#873, #960)
+            assertTrue(at < firstOfLayer(batch, level, next), "depth " + d + " under the next layer");
         }
     }
 

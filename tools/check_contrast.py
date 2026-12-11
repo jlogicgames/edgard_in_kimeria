@@ -249,6 +249,15 @@ SPRITES = {
     # D128, D197: the leg-hold's cue on its own: each bone tooth tip with the top row of its jaw arc under it (rows 6-11 of columns 9-11 and 20-22) in the rest frame, placed at the object's top + 6.
     'LegHold:tip': ('active', 'objects/trap-leghold.png', (9, 6, 3, 6), 1, 'top', FULL),
     'LegHold:tip2': ('active', 'objects/trap-leghold.png', (20, 6, 3, 6), 1, 'top', FULL),
+    # #956 (D251): the snare's frames as Snare draws them at the object: rest (40x48, the loop in its bottom six rows), the tree whipping and sprung (24x120), the cut and the empty stub, the ring.
+    'Snare': ('active', 'objects/trap-snare.png', (0, 0, 40, 48), 1, 'floor', FULL),
+    'Snare:whip': ('active', 'objects/trap-snare-tree.png', (0, 0, 24, 120), 1, 'floor', FULL),
+    'Snare:up': ('active', 'objects/trap-snare-tree.png', (24, 0, 24, 120), 1, 'floor', FULL),
+    'Snare:stub': ('active', 'objects/trap-snare-stub.png', (0, 0, 12, 22), 2, 'top', FULL),
+    # #957 (D252): the bramble chase at rest as BrambleChase draws it: the four canes its front is stacked from, the same gone pale in the warning, and the torn earth of its line.
+    'BrambleChase': ('active', 'objects/trap-chase-cane.png', (0, 0, 48, 24), 4, 'top', FULL),
+    'BrambleChase:pale': ('active', 'objects/trap-chase-cane.png', (192, 0, 48, 24), 4, 'top', FULL),
+    'BrambleChase:earth': ('active', 'objects/trap-chase-earth.png', (0, 0, 48, 10), 1, 'top', FULL),
     'HangingHive:fallen': ('active', 'objects/trap-hive.png', (144, 0, 24, 32), 1, 'top', FULL),
     'HangingHive:stingers': ('active', 'objects/trap-stingers.png', (0, 0, 8, 16), 2, 'top', FULL),
     'HoneyFungus': ('active', 'objects/trap-honey-fungus.png', (0, 0, 24, 16), 1, 'floor', GLOWS),
@@ -923,6 +932,40 @@ LEGHOLD_TIP_BOX = (3, 6)         # width and height of the crop of one bone toot
 LEGHOLD_TIPS = (('LegHold:tip', 9, 6), ('LegHold:tip2', 20, 6))   # key, column and row of each tip's crop in the frame
 
 
+SNARE_REST = (40, 48)   # Snare.REST_WIDTH, REST_HEIGHT: the rest picture, centred on the 24 px loop (8 px outside it on each side)
+SNARE_TREE = (24, 120)  # Snare.TREE_WIDTH, TREE_HEIGHT: the sprung and the whipping tree, on the side of the bend
+SNARE_LOOP = (24, 6)    # Snare.WIDTH, HEIGHT
+SNARE_PAD = 8           # Snare.PAD
+
+
+CHASE_CANE = (48, 24)  # BrambleChase.CANE_WIDTH, CANE_HEIGHT
+CHASE_ROW_PITCH = 15   # BrambleChase.ROW_PITCH
+CHASE_EARTH = (48, 10)  # BrambleChase.EARTH_WIDTH, EARTH_HEIGHT
+CHASE_EARTH_RISE = 4   # BrambleChase.EARTH_RISE
+
+
+def chase_parts(root, x, y, width, height):
+    """(key, left, top, width, height) of what BrambleChase draws at rest for a wall at (x, y): a cane on every row of its front, also in the warning's pale
+    colours, and the torn earth on every floor in front of it (the highest solid top is the one drawn; the others only cost a measurement)."""
+    front = x + width
+    for row in range(int((height - CHASE_CANE[1]) // CHASE_ROW_PITCH) + 1):
+        for key in ('BrambleChase', 'BrambleChase:pale'):
+            yield key, front - CHASE_CANE[0], y + row * CHASE_ROW_PITCH, *CHASE_CANE
+    tops = {float(c.get('y')) for g in root.findall('objectgroup') if g.get('name') == 'Collisions' for c in g.findall('object')
+            if float(c.get('x')) <= front < float(c.get('x')) + float(c.get('width')) and y < float(c.get('y')) < y + height}
+    for top in tops:
+        yield 'BrambleChase:earth', front, top - CHASE_EARTH_RISE, *CHASE_EARTH
+
+
+def snare_parts(x, y, bend):
+    """(key, left, top, width, height) of what Snare.render draws for a loop at (x, y): the rest picture, the whipping and the sprung tree
+    on the bend's side. A right bend draws them mirrored, which these unmirrored crops stand in for."""
+    floor = y + SNARE_LOOP[1]
+    tree_left = x - SNARE_PAD if bend == 'left' else x + SNARE_LOOP[0] + SNARE_PAD - SNARE_TREE[0]
+    return [('Snare', x - SNARE_PAD, floor - SNARE_REST[1], *SNARE_REST), ('Snare:whip', tree_left, floor - SNARE_TREE[1], *SNARE_TREE),
+            ('Snare:up', tree_left, floor - SNARE_TREE[1], *SNARE_TREE)]
+
+
 def leghold_parts(x, y):
     """(key, left, top, width, height) of the leg-hold's frame at the object and of each cue tip where the rest frame draws it."""
     return [('LegHold', x, y, *LEGHOLD_FRAME)] + [(key, x + dx, y + dy, *LEGHOLD_TIP_BOX) for key, dx, dy in LEGHOLD_TIPS]
@@ -1261,6 +1304,12 @@ def placements(errors, roots=None, flyers=True):
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'LegHold':
                     lx, ly = float(obj.get('x')), float(obj.get('y')) + offset_y
                     yield from ((name, *part) for part in leghold_parts(lx, ly))
+                    continue
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Snare':
+                    yield from ((name, *part) for part in snare_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, props.get('bend', 'left')))
+                    continue
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'BrambleChase':
+                    yield from ((name, *part) for part in chase_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y, float(obj.get('width')), float(obj.get('height'))))
                     continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'HangingHive':
                     yield from ((name, *part) for part in hive_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y))
@@ -1724,7 +1773,8 @@ def tile_report(roots):
 #   #594); every wall pose and every thread pose, set on the open side as Spider.die does and dropped to the floor below;
 # - magpie (#949, D221): its perch's position.x, on the first floor under its body column (it never moves; the load check keeps
 #   a free column to a floor 120 to 200 px under its feet);
-# - bat (#478): every position of its line (across, or up and down), dropped to the surface below; none over a pit;
+# - bat (#478): every position of its line (across, or up and down), dropped to the surface below; none over a pit but on a
+#   running platform that passes under it (#960);
 # - red and yellow mob (#478): every position.x it can walk to, from its authored place and over its range (it runs until its
 #   middle is at the hero's, who is inside the range), up to a solid in its way, dropped from its floor line.
 # Floor tops elsewhere (other rooms, ledges no monster of that kind reaches) carry nothing for this gate: no body can lie there.
@@ -1768,6 +1818,26 @@ def dynamic_blocks(root):
         offset_y = float(group.get('offsety', '0'))
         out += [(o.get('type'), float(o.get('x')), float(o.get('y')) + offset_y, float(o.get('width', TILE)), float(o.get('height', TILE)))
                 for o in group.findall('object') if o.get('type') in DYNAMIC_TYPES]
+    return out
+
+
+ESCALATOR_UNIT = java_number('core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/Escalator.java', 'TILE_SIZE')  # px per offNeg / offPos
+
+
+def platform_travel(root):
+    """(left, right, top) of every level running platform (a horizontal Escalator): the whole stretch it passes, in world px. A
+    body that nothing static catches can lie on it (CollideBody.checkVerticalCollisions reads the escalators)."""
+    out = []
+    for group in root.findall('objectgroup'):
+        offset_y = float(group.get('offsety', '0'))
+        for obj in group.findall('object'):
+            props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+            if obj.get('type') != 'Escalator' or props.get('isVertical') == 'true':
+                continue
+            x = float(obj.get('x'))
+            out.append((x - float(props.get('offNeg', 0)) * ESCALATOR_UNIT,
+                        x + float(obj.get('width', TILE)) + float(props.get('offPos', 0)) * ESCALATOR_UNIT,
+                        float(obj.get('y')) + offset_y))
     return out
 
 
@@ -1971,9 +2041,10 @@ def hitbox_of(kind):
     return tuple(int(v) for v in re.search(HITBOX, text).groups())
 
 
-def bat_body_spots(boxes, x, y, props, blocks=(), name='map', solids=()):
+def bat_body_spots(boxes, x, y, props, blocks=(), name='map', solids=(), platforms=()):
     """(position.x, frame bottom) of every place a bat's body can lie: dropped from every point of its line, across or up and
-    down; none over a pit. The body rests on row BAT_FLOOR_IN_FRAME - 1, so the frame's bottom is below its floor line."""
+    down; none over a pit, except on a running platform that passes under it (`platforms`, platform_travel). The body rests on
+    row BAT_FLOOR_IN_FRAME - 1, so the frame's bottom is below its floor line."""
     low, high = -float(props.get('offNeg', 0)) * TILE, float(props.get('offPos', 0)) * TILE
     vertical = props.get('isVertical') == 'true'
     lefts = [int(x)] if vertical else _steps(x + low, x + high)
@@ -1988,7 +2059,12 @@ def bat_body_spots(boxes, x, y, props, blocks=(), name='map', solids=()):
             overlapped = [by for bx, by, bw, bh in boxes if bx < left + BAT_FRAME and left < bx + bw and by < feet and by + bh > top + body_top
                           and ((bx, by, bw, bh) not in solids or feet - by <= by + bh - (top + body_top))]
             line = min(overlapped) if overlapped else drop(boxes, left, left + BAT_FRAME, feet)
-            check_static_column(blocks, name, 'Bat', left, left + BAT_FRAME, top, line)
+            if line is None:  # over a pit: the platform that passes there is the only thing that can catch it
+                line = min((at for x0, x1, at in platforms if x0 < left + BAT_FRAME and left < x1 and at >= feet - 1), default=None)
+                crossed = [(kind, bx, by, bw, bh) for kind, bx, by, bw, bh in blocks if not (kind == 'Escalator' and by == line)]
+            else:
+                crossed = blocks
+            check_static_column(crossed, name, 'Bat', left, left + BAT_FRAME, top, line)
             if line is not None:
                 spots.add((left, line + BAT_FRAME - BAT_FLOOR_IN_FRAME))
     return spots
@@ -2064,7 +2140,7 @@ def body_spot_placements(roots):
                     if line is not None:
                         check_static_column(blocks, name, kind, left_edge, left_edge + java_number(MAGPIE_JAVA, 'BODY_WIDTH'), feet, line)
                 elif kind == 'Bat':
-                    spots = bat_body_spots(boxes, x, y, props, blocks, name, spider_solids(root))
+                    spots = bat_body_spots(boxes, x, y, props, blocks, name, spider_solids(root), platform_travel(root))
                 elif kind in ('RedMob', 'YellowMob'):
                     spots = mob_body_spots(root, boxes, kind, x, y, props, blocks, name)
                 else:

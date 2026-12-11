@@ -85,6 +85,8 @@ WOLF_FLOOR_BEYOND = 12  # px of floor past the wolf's authored range end: its lu
 MOB_X = 320  # a bat's or a mob's authored x in the #478 body tests, over a floor from 0 to MOB_FLOOR_END
 MOB_OFF = 4  # tiles of range either side
 MOB_FLOOR_END = 352  # the floor ends inside the range: a pit beyond
+PLATFORM_REST = 200  # a running platform's authored place, this far past MOB_X (#960)
+PLATFORM_RANGE = 7  # its offNeg, in escalator units: it runs back over MOB_X
 MOB_WALL_X = 272  # a wall's left face left of the mob, inside its range
 FLOOR_DEPTH = 48.0  # how deep the test floor is
 SNAIL_FRAME_TOP = 304
@@ -784,6 +786,19 @@ class ClassificationTest(unittest.TestCase):
         under = gate.bat_body_spots(above, x, y, {}, solids=above)
         self.assertEqual({line for _, line in under}, {BODY_FLOOR + gate.BAT_FRAME - gate.BAT_FLOOR_IN_FRAME},
                          'underside nearer: it leaves below and falls on')
+
+    def test_a_bat_over_a_pit_lies_on_the_running_platform_that_passes_under_it(self):
+        """#960: the game settles a falling body on a running platform too, so over a pit that is the body's one place."""
+        rest, width = MOB_X + PLATFORM_REST, gate.TILE * 2
+        root = ET.fromstring(f'<map><objectgroup name="SpawnPoints"><object type="Escalator" x="{rest}" y="{BODY_FLOOR}" width="{width}">'
+                             f'<properties><property name="offNeg" value="{PLATFORM_RANGE}"/></properties></object></objectgroup></map>')
+        travel = gate.platform_travel(root)
+        self.assertEqual(travel, [(rest - PLATFORM_RANGE * gate.ESCALATOR_UNIT, rest + width, float(BODY_FLOOR))])
+        upright = {'offPos': str(MOB_OFF), 'isVertical': 'true'}
+        on_it = gate.bat_body_spots([], MOB_X, BODY_LEDGE, upright, gate.dynamic_blocks(root), platforms=travel)
+        self.assertEqual(on_it, {(MOB_X, BODY_FLOOR + gate.BAT_FRAME - gate.BAT_FLOOR_IN_FRAME)})
+        self.assertEqual(gate.bat_body_spots([], MOB_X - PLATFORM_REST, BODY_LEDGE, upright, platforms=travel), set(), 'past its travel')
+        self.assertEqual(gate.bat_body_spots([], MOB_X, BODY_FLOOR + gate.TILE, {}, platforms=travel), set(), 'it flies under it')
 
     def test_a_mob_body_lies_where_it_can_walk_up_to_a_wall(self):
         """#478: a mob runs until its middle is at the hero's, inside the range, and stops at a solid."""

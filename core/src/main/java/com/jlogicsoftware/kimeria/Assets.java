@@ -49,6 +49,9 @@ public class Assets implements Disposable {
         "wolf_bite", "wolf_bay", "wolf_run", "wolf_read", "wolf_pounce", "wolf_flinch", "wolf_leap", "handover", "elixir", "flying_beetle_notice", "flying_beetle_windup",
         "flying_beetle_windup_long", "flying_beetle_dive", "mosquito_scatter", "mosquito_die", "platform_crack",
         "trunk_rumble", "trunk_break",
+        "owl_notice", "owl_lids", "owl_lids_long", "owl_dive",
+        "snare_whip", "snare_cut", "snare_fray",
+        "chase_rustle", "chase_rustle_long", "chase_creep", "chase_lash",
         "red_mob_notice", "yellow_mob_notice", "whip_windup", "whip_windup_long",
         "boss_sweep_windup", "boss_sweep_windup_long",
         "boss_summon_call", "boss_summon_arrive", "page", "decoy_enter", "decoy_return", "portal_open"};

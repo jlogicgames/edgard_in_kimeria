@@ -30,6 +30,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class TrapTeachingRoomTest {
     private static final Pattern FIRST_BACKTICK = Pattern.compile("`([^`]+)`");
+    /** A built trap whose room is still to be built (#956, D251): "`room`, pending #NNN", with the room not yet shipped. */
+    private static final Pattern PENDING_ROOM = Pattern.compile("pending #\\d+");
     private static final int TYPE = 0, VISIBILITY = 2, TAUGHT = TrapCatalogTest.TRAP_COLUMNS.indexOf("Taught in");
 
     static List<String> problems(String trapsDoc, String cardsDoc, List<Room> rooms) {
@@ -42,6 +44,7 @@ class TrapTeachingRoomTest {
             if (!m.find()) { out.add(type + ": 'Taught in' must start with the teaching room in backticks"); continue; }
             String taught = m.group(1);
             int index = indexOf(rooms, taught);
+            if (index < 0 && !cards.containsKey(taught) && PENDING_ROOM.matcher(row.get(TAUGHT)).find()) continue;   // its room is a tracked issue, not yet built
             if (index < 0 || !cards.containsKey(taught)) {
                 out.add(type + ": teaching room '" + taught + "' is not a shipped room with a card in docs/ROOM_CARDS.md");
                 continue;
@@ -140,6 +143,15 @@ class TrapTeachingRoomTest {
     @Test void aTeachingRoomWithoutACardOrBackticksFails() {
         assertTrue(problems(traps(row("ThornTuft", "VISIBLE", "`forest-9`")), CARDS, ROOMS).get(0).contains("not a shipped room"));
         assertTrue(problems(traps(row("ThornTuft", "VISIBLE", "the tutorial")), CARDS, ROOMS).get(0).contains("must start with"));
+    }
+
+    /** The snare (#956, D251) is built before its first room: "pending #NNN" waives only a room that is not shipped and has no card. */
+    @Test void aRoomStillPendingOnAnOpenIssueIsWaivedButAShippedOneIsNot() {
+        assertEquals(List.of(), problems(traps(row("ThornTuft", "VISIBLE", "`forest-9`, pending #956")), CARDS, ROOMS));
+        assertTrue(problems(traps(row("ThornTuft", "VISIBLE", "`forest-9`")), CARDS, ROOMS).get(0).contains("not a shipped room"), "no issue, no waiver");
+        List<Room> rooms = List.of(new Room("a", java.util.Set.of("Trigger")), new Room("b", java.util.Set.of("Trigger")));
+        assertTrue(problems(traps(row("ThornTuft", "VISIBLE", "`b`, pending #956")), CARDS, rooms).stream().anyMatch(s -> s.contains("shows no 'thorn'")),
+            "a shipped room is still checked");
     }
 
     @Test void aRoomThatDoesNotShowTheElementFails() {

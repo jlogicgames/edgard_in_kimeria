@@ -97,6 +97,14 @@ first meeting is a safe pocket among known beats (among the first two beats or a
 object within 96 px), recorded under `First meeting` with its `pocket at x N` and pinned by a method of `FirstMeetingPocketTest` (hero
 there, never hit, the element seen acting), never a room of its own. A skill (a branch climb) never acts: its pocket shows the whole first obstacle in view while no lethal object in the room stirs (`skillPocket`, D109). A lesson outside the tutorial needs its own decision. `RoomCardsTest` checks it, and no shipped room is exempt: the rooms that were below it before D105 were all reworked (#500).
 
+## A room stops a blind runner (D228)
+
+Holding right and jumping at random must not pass the Forest: of 100 seeded blind tries at most 20 pass a room of `forest-1`, 5 of
+`forest-2`, 1 of `forest-3` and none of `forest-4` (the tutorial and the boss's room are not judged). `BlindRunnerTest` fails a
+room over its level's limit; a room that was over it already stands in the test's `RATCHET`, whose numbers may only go down. After
+building or changing a room, run it and read `core/build/reports/blind-runner.txt`: a room that lets runs through needs a threat
+where they get through, not a higher number (`docs/ROOMS.md`, "A room stops a blind runner").
+
 ## Passages are at least 48 px (D167)
 
 Every walkable passage is at least 48 px high, one-way and moving platforms included: a one-way platform over a floor stands

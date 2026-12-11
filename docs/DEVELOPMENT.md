@@ -193,7 +193,7 @@ Two different causes produce this same crash:
 - [x] Torch and firefly ambience; fog only in menus and between levels (since #903 the menus lie on the book, so it is seen while a level loads); a flat per-level background colour (map property `background`, D92)
 - [x] Shockwave/ripple/bomb-explosion shaders (ported to GLSL, see Assets below)
 - [x] HUD, main menu, About, Options, pause menu
-- [x] Continue / New Game with overwrite confirmation and automatic level-only saves
+- [x] Continue / New Game with overwrite confirmation and automatic saves on entering each room ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205))
       on desktop and web; finishing the last level shows the ending, then clears the run save
 - [x] Options → Accessibility → Longer warnings: an independent, persisted toggle (off by default), with no
       penalties. It makes every timed warning taken from `TrapWarnings.duration` twice as long, sampled when the warning
@@ -213,7 +213,7 @@ Two different causes produce this same crash:
 - [x] Shared local settings for language, display mode, sound, music, left-handed controls and
       longer-warnings assist; missing or invalid values use defaults (English on first launch, regardless
       of system locale). Settings use desktop preferences / browser local storage and keep
-      level-only saves in the same file without overwriting them.
+      the run's save in the same file without overwriting it.
 - [x] Desktop build starts fullscreen; Options → Video has a Display toggle to opt into a windowed
       1280x720 window; the mode is remembered across launches (`~/.prefs/edgard-in-kimeria`).
       Window size and position are not persisted.

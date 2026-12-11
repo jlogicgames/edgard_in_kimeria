@@ -32,6 +32,7 @@ import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
+import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
@@ -51,6 +52,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Hedgehog;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
+import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
@@ -257,6 +259,8 @@ class AllocationBudgetTest {
     static final double HEDGEHOG_CEILING = 8;
     /** Measured 0.0 B/frame (2026-12-11, #949, D221; the same 8 B ceiling as the other monsters; the harness does not play sounds): see {@code magpieThroughTheRealLevel}. */
     static final double MAGPIE_CEILING = 8;
+    /** Measured in 3 runs (2026-12-11, #955, D250; the same 8 B ceiling as the other monsters; the harness does not play sounds): see {@code owlThroughTheRealLevel}. */
+    static final double OWL_CEILING = 8;
     /** Measured 0.2, 0.6 and 0.6 B/frame in 3 runs before the floor re-check, and 0.0 in the one run after it (2026-11-21, #331, D115; the same 8 B ceiling as the other monsters; the harness does not play sounds): wolves trotting, sniffing, noticing, sprinting, skidding on a turn, winding up with their breath streaks, lunging, biting, recovering and baying under a hero out of reach, or killed in the lunge and leaving a body that twitches, crumbles and burns, through the real {@code Level} of wolf-test.tmx, update and render every frame; the numbers are in D115. */
     static final double WOLF_CEILING = 8;
     /** Measured 0.2, 0.2 and 0.2 B/frame in 3 runs (2026-11-27, #478, D101; the same 8 B ceiling as the other monsters; the harness does not play sounds): the bat, the red mob and the yellow mob alive, killed, falling, their bodies rocking or twitching, crumbling and burning; see {@link #inheritedMonsterBodiesThroughTheRealLevel}. */
@@ -1885,6 +1889,126 @@ class AllocationBudgetTest {
         assertFalse(level.player.isGotHit(), "every cone landed short of the hero or was broken");
         assertTrue(maxRock[0] > 0, "a killed magpie's body must rock when the hero walks up to it");
         assertWithinBudget("magpie toss, notice, wind-up, throw, cone, reload, death and body", MAGPIE_CEILING, bytes);
+    }
+
+    private static final int OWL_CYCLE_FRAMES = 420, OWL_KINDS = 3, OWL_KILL_FRAME = 230, OWL_PUSH_FRAME = 330, OWL_FINISH_FRAME = 380;
+    private static final float OWL_X = 512, OWL_Y = 64, OWL_FLOOR = 320, OWL_HERO_X = 560;
+
+    /**
+     * Owls in turn through the real {@code Level} of owl-test.tmx (#955, D250): each runs its clock (shut, lids, open), turns to the
+     * hero when he stands in range, and dives when he steps with the eyes open; the hero is invulnerable so the dive ends and the
+     * owl flies home. Then a bird killed (or burnt) while diving falls, lies, is walked up to and crumbles or burns.
+     * {@code update} and {@code render} of the owl, {@code Level.owlFx()} and {@code Level.remainsFx()} every frame.
+     */
+    @Test void owlThroughTheRealLevel() {
+        Level level = harness.roomOf("owl-test", 0);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        int cycles = (AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES) / OWL_CYCLE_FRAMES + 1;
+        Owl[] owls = new Owl[cycles];
+        for (int k = 0; k < cycles; k++) {
+            owls[k] = new Owl(harness.assets(), harness.game(), OWL_X, OWL_Y, 32, 32, true, 0);
+            owls[k].setPlayer(level.player);
+            owls[k].setLevel(level);
+        }
+        harness.invulnerable = true;
+        boolean[] seen = new boolean[Owl.State.values().length];
+        int[] peak = new int[1];
+        float[] maxRock = new float[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int k = i / OWL_CYCLE_FRAMES, f = i % OWL_CYCLE_FRAMES;
+            Owl o = owls[k];
+            // He stands in range, still, then steps back and forth through the open eyes.
+            if (f == 0) { level.player.position.set(OWL_HERO_X - HeroBody.CENTRE, OWL_FLOOR - 48); level.player.velocity().setZero(); }
+            // his own movement is what the owl reads: in the air on some frames through the open eyes (the hero is not updated, as in the other scenarios)
+            level.player.setOnGround(!(f > 150 && f < 215 && (f / 8) % 2 == 0));
+            if (f == OWL_KILL_FRAME && k % OWL_KINDS != 0) o.collidedWithActor(true);
+            if (f == OWL_PUSH_FRAME && k % OWL_KINDS != 0) level.player.position.set(o.centreX() + 18 - HeroBody.CENTRE, OWL_FLOOR - 48);
+            if (f == OWL_FINISH_FRAME && k % OWL_KINDS == 1) o.crumble();
+            if (f == OWL_FINISH_FRAME && k % OWL_KINDS == 2) o.burnUp();
+            if (!o.isRemoved()) {
+                o.update(STEP); o.render(batch); seen[o.state().ordinal()] = true;
+                maxRock[0] = Math.max(maxRock[0], Math.abs(o.rockAngle()));
+            }
+            level.owlFx().update(STEP);
+            level.owlFx().render(batch);
+            level.remainsFx().update(STEP);
+            level.remainsFx().render(batch);
+            peak[0] = Math.max(peak[0], level.owlFx().soft().count() + level.owlFx().hard().count());
+        });
+        for (Owl.State state : Owl.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
+        assertTrue(peak[0] > 0, "the owls must actually throw particles");
+        assertWithinBudget("owl clock, look, dive, return, death and body", OWL_CEILING, bytes);
+    }
+
+    /** Measured 416.2 B/frame in 3 runs (2026-12-11, #956, D251): the hero's own {@code Player.update} in the harness, a flat cost that the snare does not move. The same loop with the hero standing out of every loop measured 176.1 to 416.2 (the harness's jitter, as the 380 B of the forest-2 rooms), and a frame-by-frame trace of the cycle (catch, lift, 3 s hanging, a cut, the fall) stayed at 416 B on every frame, 420 on the swing's press and 440 on the one frame the cut lands (a rim and a state change in the hero's own code, one frame in 300). Ceiling = highest run + about 10 %. */
+    static final double SNARE_CEILING = 460;
+    private static final int SNARE_CYCLE_FRAMES = 300, SNARE_CUT_FRAME = 90;
+    private static final float SNARE_X = 224, SNARE_FLOOR = 320;
+
+    /**
+     * Snares in turn through the real {@code Level} of snare-test.tmx (#956, D251; its own snares removed, ours built before the probe; the hero's own {@code update} runs, not the level's, whose common cost is the room's, as in the owl scenario): the hero
+     * steps into the loop, is lifted, hangs, and on even cycles swings and cuts the cord (he falls), on odd ones the cord frays and he is let
+     * down at 3 s. {@code update} and {@code render} of the snare and the hero (cord, ring, fibres) every frame.
+     */
+    @Test void snareThroughTheRealLevel() {
+        Level level = harness.roomOf("snare-test", 0);
+        level.objects.removeIf(o -> o instanceof Snare);
+        for (int i = 0; i < BEETLE_SETTLE_FRAMES; i++) level.update(STEP);
+        int cycles = (AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES) / SNARE_CYCLE_FRAMES + 1;
+        Snare[] snares = new Snare[cycles];
+        for (int k = 0; k < cycles; k++) { snares[k] = new Snare(harness.assets(), SNARE_X, SNARE_FLOOR - Snare.HEIGHT, k % 4 < 2); snares[k].setPlayer(level.player); }
+        boolean[] seen = new boolean[Snare.Phase.values().length];
+        int[] caught = new int[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int k = i / SNARE_CYCLE_FRAMES, f = i % SNARE_CYCLE_FRAMES;
+            Snare s = snares[k];
+            if (f == 0) { level.player.position.set(SNARE_X + Snare.WIDTH / 2 - HeroBody.CENTRE, SNARE_FLOOR - 48); level.player.velocity().setZero(); level.player.setOnGround(true); }
+            harness.held.clear(); harness.pressed.clear();
+            if (f == SNARE_CUT_FRAME && k % 2 == 0) { harness.held.add(com.badlogic.gdx.Input.Keys.K); harness.pressed.add(com.badlogic.gdx.Input.Keys.K); }
+            seen[s.phase().ordinal()] = true;
+            s.update(STEP);
+            level.player.update(STEP);
+            if (level.player.isSnared()) caught[0]++;
+            seen[s.phase().ordinal()] = true;
+            s.render(batch);
+            level.player.render(batch);
+        });
+        for (Snare.Phase phase : Snare.Phase.values()) assertTrue(seen[phase.ordinal()], "the scenario must reach " + phase);
+        assertTrue(caught[0] > 100, "the hero must actually hang (" + caught[0] + " frames)");
+        assertWithinBudget("snare catch, lift, hang, fray, cut and fall", SNARE_CEILING, bytes);
+    }
+
+    /** The trap's own update, lethal check, particles and drawing (#957, D252): the same 8 B ceiling as the monsters. */
+    static final double CHASE_CEILING = 8;
+    private static final int CHASE_CYCLE_FRAMES = 420, CHASE_LINE_FRAME = 60;
+
+    /**
+     * Bramble chases in turn (#957, D252), built before the probe: each rests with its canes going out and back, warns when the hero passes the line,
+     * and comes across a 640 px view, its thicket filling the screen behind it. {@code update}, {@code lethalTo}, {@code render} and {@code renderWall} every frame.
+     */
+    @Test void brambleChase() {
+        com.jlogicsoftware.kimeria.tiled.TiledObject o = new com.jlogicsoftware.kimeria.tiled.TiledObject();
+        o.type = "BrambleChase"; o.width = 56; o.height = 368;
+        Rectangle room = new Rectangle(0, 0, 1700, 368), view = new Rectangle(0, 4, 640, 360), hero = new Rectangle(100, 276, HERO_WIDTH, HERO_HEIGHT);
+        int[] heard = new int[2], peak = new int[1];
+        com.jlogicsoftware.kimeria.entity.objects.BrambleChase.Listener listener = new com.jlogicsoftware.kimeria.entity.objects.BrambleChase.Listener() {
+            @Override public void warned(boolean assisted) { heard[0]++; }
+            @Override public void crept(float volume) { heard[1]++; }
+            @Override public void lashed() { }
+        };
+        var chases = new com.jlogicsoftware.kimeria.entity.objects.BrambleChase[(AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES) / CHASE_CYCLE_FRAMES + 1];
+        for (int k = 0; k < chases.length; k++) chases[k] = new com.jlogicsoftware.kimeria.entity.objects.BrambleChase(harness.assets(), o, 220, 304, room, harness.game().trapWarnings(), () -> hero, listener);
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            var c = chases[i / CHASE_CYCLE_FRAMES];
+            hero.x = i % CHASE_CYCLE_FRAMES < CHASE_LINE_FRAME ? 100 : 260;
+            c.update(STEP);
+            c.lethalTo(hero);
+            c.render(batch);
+            c.renderWall(batch, view);
+            peak[0] = Math.max(peak[0], c.specks().count());
+        });
+        assertTrue(heard[0] > 0 && heard[1] > 0 && peak[0] > 0, "the wall must warn, come and throw earth");
+        assertWithinBudget("bramble chase", CHASE_CEILING, bytes);
     }
 
     private static final int WOLF_CYCLE_FRAMES = 420, WOLF_SEEN_FRAME = 10, WOLF_PUSH_AFTER_KILL = 30, WOLF_FINISH_AFTER_KILL = 90;

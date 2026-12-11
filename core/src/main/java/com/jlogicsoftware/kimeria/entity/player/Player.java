@@ -24,6 +24,7 @@ import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.Trigger;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
+import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.input.KeyBindings;
 import com.jlogicsoftware.kimeria.input.GameplayInput;
 import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
@@ -51,7 +52,7 @@ import java.util.Set;
 
 /** Port of Dart's {@code Player}. */
 public class Player extends Actor<Player.State> implements CollideBody {
-    public enum State {IDLE, RUNNING, JUMPING, FALLING, HIT, ATTACKING, DISAPPEARING, LADDER}
+    public enum State {IDLE, RUNNING, JUMPING, FALLING, HIT, ATTACKING, DISAPPEARING, LADDER, HANGING}
 
     /**
      * Death and respawn, Katana Zero style, with the silver thread (#341, D81). DYING: the world slows to a crawl so
@@ -115,6 +116,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
     /** Halfway through an animation frame, away from both of its edges. */
     private static final float FRAME_MIDDLE = .5f;
     private static final float HIT_SECONDS = .2f;
+    /** Row 14 of the facing sheets: the pose of a hero hanging in a snare's loop (D251), the pack's fall frames 0 and 2 (tools/hero_knight_clips.py), swaying slowly. */
+    private static final int HANG_ROW = 14, HANG_FRAMES = 2;
+    private static final float HANG_FRAME_SECONDS = .3f, SMOOTHSTEP_THREE = 3f;
     /** Rows of hero-right.png and hero-left.png (tools/sprite_layouts.py HERO_CLIPS). */
     private static final Clip[] CLIPS = {
         new Clip(State.IDLE, 11, 0, 0, STEP_TIME, true), new Clip(State.RUNNING, 8, 1, 0, RUN_FRAME_SECONDS, true),
@@ -122,7 +126,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
         // The attack's frames are not equally long: attackFrame() picks one by the swing's clock, not by this frame time.
         new Clip(State.ATTACKING, ATTACK_FRAMES, 4, 0, WINDUP_FRAME_SECONDS, false),
         new Clip(State.HIT, HIT_FRAMES, 5, 0, HIT_SECONDS / HIT_FRAMES, false),
-        new Clip(State.DISAPPEARING, 4, 6, 0, STEP_TIME, true)
+        new Clip(State.DISAPPEARING, 4, 6, 0, STEP_TIME, true),
+        new Clip(State.HANGING, HANG_FRAMES, HANG_ROW, 0, HANG_FRAME_SECONDS, true)
     };
     /** Rows of hero-ladder.png, a back view used by both facings: climbing up, climbing down, holding still. */
     private static final int LADDER_UP_ROW = 0, LADDER_DOWN_ROW = 1, LADDER_HOLD_ROW = 2, LADDER_CLIMB_FRAMES = 4;
@@ -218,6 +223,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private boolean inQuickSand = false;
     private Escalator currentEscalator;
     private Ladder ladder;
+    /** The snare he hangs in (D251), or null; with {@link #hangFromX} and {@link #hangFromY}, the box's corner at the catch. */
+    private Snare snare;
+    private float hangFromX, hangFromY;
     private float ladderRegrabTimer = 0f;
     /** Up/Down that joined an Action press belongs to that action until released: it cannot grab or climb a ladder. */
     private boolean spentUp, spentDown;
@@ -351,7 +359,9 @@ public class Player extends Actor<Player.State> implements CollideBody {
     public void spawned() {
         carried = null;
         ladder = null;
+        snare = null;
         throwTime = landTime = OVERLAY_OFF;
+        gestureLeft = 0f;
         pullFrame = NO_PULL;
         carryHintVisible = false;
         resetJumpInput();
@@ -372,6 +382,25 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     /** True while a swing is in progress, its wind-up included. */
     public boolean isSwinging() { return isAttacking; }
+
+    /** How long an act of the hands (a throw, a cast, a lever, picking up or putting down) counts as a movement of his own (D250): the throw clip's length. */
+    private static final float GESTURE_SECONDS = THROW_SECONDS;
+    private float gestureLeft;
+
+    /**
+     * True while the hero moves of his own accord (D250, what the owl reads): he is in the air (a jump, or any fall, a crumbled log
+     * included), walks (a direction held on the ground), climbs a ladder up or down, swings the sword, or has just thrown, cast,
+     * pulled a lever or picked something up or put it down. Not moving: standing still (facing either way), hanging still on a
+     * ladder, and standing still while a lift, an escalator or a moving platform carries him, which moves his body but not him.
+     * A hero who cannot act (dying, arriving, at the checkpoint) is not moving.
+     */
+    public boolean isMovingOfOwn() {
+        if (!canFight()) return false;
+        if (isAttacking || gestureLeft > 0f) return true;
+        if (snare != null) return snare.heldSeconds() < Snare.LIFT_SECONDS; // hanging still is not moving; the lift is (D251)
+        if (ladder != null) return ladderDirection() != 0;
+        return !onGround || horizontalMovement != 0f;
+    }
 
     /** True from the end of the wind-up to the end of the swing: only then does the blade harm or touch anything (D169). */
     public boolean isBladeLive() { return isAttacking && attackFrame() >= ATTACK_WINDUP_FRAMES; }
@@ -395,6 +424,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     public boolean canFight() { return respawnPhase == RespawnPhase.NONE && !isReachedCheckpoint && !victoryWalk; }
 
     public void beginVictoryWalk() {
+        releaseSnare(Snare.Release.ENDED);
         victoryWalk = true;
         isAttacking = attackHitboxAdded = false;
         horizontalMovement = 0;
@@ -500,11 +530,14 @@ public class Player extends Actor<Player.State> implements CollideBody {
         float stepDt = Math.min(dt, 0.05f);
         previousFeetY = position.y + hitbox.offsetY + hitbox.height;
         previousBodyX = position.x + hitbox.offsetX;
+        if (snare != null && snare.heldSeconds() >= Snare.HANG_SECONDS) releaseSnare(Snare.Release.FRAYED); // the cord frays through (D251)
         checkAttackCollisions(stepDt);
+        if (snare != null && isBladeLive()) releaseSnare(Snare.Release.CUT); // the blade goes live: the cord parts, he falls (D251)
         if (victoryWalk) return;
         updatePlayerState();
         if (ladder != null) climbLadder(stepDt);
-        if (ladder == null) {
+        if (snare != null) holdInSnare();
+        if (ladder == null && snare == null) {
             updatePlayerMovement(stepDt);
             checkHorizontalCollisions(level);
             applyGravity(stepDt);
@@ -524,7 +557,55 @@ public class Player extends Actor<Player.State> implements CollideBody {
         tickOverlays(dt);
     }
 
+    /**
+     * True when a snare may catch him now (D251): alive and in play, standing on the ground, not already caught, not on a ladder. A
+     * swing in progress does not stop the catch; it is cut short.
+     */
+    public boolean canBeSnared() { return snare == null && canFight() && !isGotHit && onGround && ladder == null; }
+
+    /** True while he hangs in a snare (D251), the lift and the swing included. */
+    public boolean isSnared() { return snare != null; }
+
+    /**
+     * The tree whips up with him in its loop (D251): he is lifted to hang under the loop's x, feet {@value Snare#HANG_FEET} px over the floor, with
+     * a smooth {@value Snare#LIFT_SECONDS} s rise driven by the snare's clock. A swing in progress is cut short; a carried object stays in his hand.
+     */
+    public void hangOn(Snare caught) {
+        snare = caught;
+        caught.caught();
+        isAttacking = attackHitboxAdded = false;
+        horizontalMovement = 0;
+        velocity.setZero();
+        onGround = false;
+        inQuickSand = false;
+        currentEscalator = null;
+        hangFromX = position.x;
+        hangFromY = position.y;
+    }
+
+    /** Smoothstep from the catch to the hanging place: no teleport, no bounce. Runs every frame he hangs, so the pose also holds. */
+    private void holdInSnare() {
+        float progress = Math.min(1f, snare.heldSeconds() / Snare.LIFT_SECONDS), eased = progress * progress * (SMOOTHSTEP_THREE - 2f * progress);
+        float toX = snare.hangX() - BOX_SIZE / 2f, toY = snare.floorY() - Snare.HANG_FEET - BOX_SIZE;
+        position.x = hangFromX + (toX - hangFromX) * eased;
+        position.y = hangFromY + (toY - hangFromY) * eased;
+        velocity.setZero();
+        horizontalMovement = 0;
+        onGround = false;
+    }
+
+    /** Lets him down: the snare's tree stays up. The fall that follows is plain physics, with normal control. */
+    private void releaseSnare(Snare.Release why) {
+        if (snare == null) return;
+        Snare released = snare;
+        snare = null;
+        velocity.setZero();
+        onGround = false;
+        released.freed(why);
+    }
+
     private void tickOverlays(float dt) {
+        gestureLeft = Math.max(0f, gestureLeft - dt);
         if (throwTime != OVERLAY_OFF) throwTime = throwTime + dt >= THROW_SECONDS ? OVERLAY_OFF : throwTime + dt;
         // The squat counts from the first frame it shows (the landing frame may still be FALLING); leaving the ground ends it.
         if (landTime != OVERLAY_OFF && !onGround) landTime = OVERLAY_OFF;
@@ -570,7 +651,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     /** Held Up/Down takes hold, unless the press was spent on an interaction (D126). */
     private void tryGrabLadder() {
-        if (ladderRegrabTimer > 0 || isAttacking || !canFight()) return;
+        if (ladderRegrabTimer > 0 || isAttacking || !canFight() || snare != null) return;
         float vertical = ladderDirection();
         LadderEntry entry = ladderEntry();
         if (entry == null || vertical == 0 || (vertical < 0 && !entry.canClimbUp())
@@ -697,20 +778,22 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
         gameplayInput.update(game.leftHanded(), gamepad, touch);
         // D126: Up and Down interact on a fresh press, so a press that did something is spent until the key is released.
-        if (gameplayInput.upPressed() && !gameplayInput.down() && ladder == null) {
+        if (gameplayInput.upPressed() && !gameplayInput.down() && ladder == null && snare == null) {
             InteractionTarget target = selectedInteraction();
             if (target != null) {
                 if (target.carryable() != null) pickUp(target.carryable());
                 else level.activateTrigger(target.mechanism());
+                gestureLeft = GESTURE_SECONDS;
                 spentUp = true;
             }
         }
         // At a ladder top the ladder wins: Down then climbs down (with the object) instead of putting it down.
-        if (gameplayInput.downPressed() && !gameplayInput.up() && carried != null && !ladderTopEntryDown()) {
+        if (gameplayInput.downPressed() && !gameplayInput.up() && carried != null && !ladderTopEntryDown() && snare == null) {
             if (putDownCarried()) spentDown = true;
         }
-        if (gameplayInput.actionPressed() && !isAttacking && onGround && ladder == null && !jumpBuffer.pending()) isAttacking = true;
-        if (gameplayInput.rangedPressed()) shoot();
+        // D251: the one swing off the ground is the hanging hero's, the way out of a snare.
+        if (gameplayInput.actionPressed() && !isAttacking && (onGround || snare != null) && ladder == null && !jumpBuffer.pending()) isAttacking = true;
+        if (gameplayInput.rangedPressed() && snare == null) shoot();
     }
 
     public boolean canInteract() { return selectedMechanism() != null; }
@@ -782,7 +865,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             case RUNNING -> facingRight ? THROW_RUN_RIGHT : THROW_RUN_LEFT;
             case JUMPING -> facingRight ? THROW_JUMP_RIGHT : THROW_JUMP_LEFT;
             case LADDER -> THROW_LADDER;
-            case FALLING, HIT -> facingRight ? THROW_FALL_RIGHT : THROW_FALL_LEFT;
+            case FALLING, HIT, HANGING -> facingRight ? THROW_FALL_RIGHT : THROW_FALL_LEFT;
             default -> facingRight ? THROW_IDLE_RIGHT : THROW_IDLE_LEFT;
         };
         out.set(position.x + grip[0], position.y + grip[1]);
@@ -801,7 +884,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     /** True in the airborne states the carry clips draw over while an object is held. */
     private boolean airborne() {
-        return current == State.JUMPING || current == State.FALLING;
+        return current == State.JUMPING || current == State.FALLING || current == State.HANGING;
     }
 
     /**
@@ -826,7 +909,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         } else if (overlaid() && landTime != OVERLAY_OFF) {
             drawn = landClip.of(facingRight); drawnRow = LAND_ROW; drawnTime = landTime;
         } else if (airborne() && carried != null) {
-            Facing clip = current == State.JUMPING ? carryJump : carryFall;
+            Facing clip = current == State.JUMPING ? carryJump : carryFall; // a hanging hero holds it as in a fall
             drawn = clip.of(facingRight); drawnRow = clip.row();
         } else {
             drawn = facingRight ? animations.get(current) : leftAnimations.get(current);
@@ -882,9 +965,11 @@ public class Player extends Actor<Player.State> implements CollideBody {
             renderPull(batch);
             return;
         }
+        if (snare != null) snare.renderCord(batch, centerX(), position.y + hitbox.offsetY + Snare.RING_DROP); // the cord runs up behind his head, the ring lies over his chest (D251)
         TextureRegion frame = currentFrame();
         if (frame != null) batch.draw(frame, frameX(), frameY(), FRAME_WIDTH, FRAME_HEIGHT);
         if (carried != null) carried.renderHeld(batch);
+        if (snare != null) snare.renderRing(batch, centerX(), position.y + hitbox.offsetY + Snare.RING_DROP); // the ring over him (D251)
         if (drawsLandingPose()) {
             // The slack thread hangs from the landing frame's back wrist, on that wrist's side of the body (behind him,
             // facing right), and dissolves while the landing frame is drawn; it never outlives the hand that holds it.
@@ -997,6 +1082,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (level.blocksObject(place, true)) return false;
         carried.release(place.x, place.y, false, facingRight);
         carried = null;
+        gestureLeft = GESTURE_SECONDS;
         return true;
     }
 
@@ -1009,6 +1095,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private void pickUp(Carryable target) {
         if (!canFight() || target == null || isAttacking || ladder != null) return;
         carried = target;
+        gestureLeft = GESTURE_SECONDS;
         carryHintAnchor.set(centerX(), getY() + HINT_PLAYER_OFFSET_Y);
         cameraTarget(cameraFocusX, verticalFollow.focus(position.y), carryHintCameraAnchor);
         carryHintVisible = true;
@@ -1023,9 +1110,11 @@ public class Player extends Actor<Player.State> implements CollideBody {
             carried.throwFrom(throwScratch.x, throwScratch.y, facingRight);
             carried = null;
             throwTime = 0;
+            gestureLeft = GESTURE_SECONDS;
         } else if (level.rangedStock.spend()) {
             Rectangle body = hitboxBounds();
             level.queueSpawn(new Fireball(level, body.x + (body.width - Fireball.BODY_SIZE) / 2, body.y + FIREBALL_SPAWN_OFFSET_Y, facingRight));
+            gestureLeft = GESTURE_SECONDS;
         }
     }
 
@@ -1063,7 +1152,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
      */
     public String contextHint() {
         if (fullFireballRefill() != null) return Msg.FIREBALL_STOCK_FULL.t(game.language());
-        if (level == null || !canFight() || isAttacking) return "";
+        if (level == null || !canFight() || isAttacking || snare != null) return "";
         return controlHint();
     }
 
@@ -1230,6 +1319,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (velocity.y > 0) next = State.FALLING;
         if (velocity.y < 0) next = State.JUMPING;
         if (ladder != null) next = State.LADDER;
+        if (snare != null) next = State.HANGING;
         if (isAttacking) next = State.ATTACKING;
 
         setState(next);
@@ -1325,6 +1415,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
      */
     private void die(boolean showCause) {
         if (isGotHit || victoryWalk || game.invulnerable()) return;
+        releaseSnare(Snare.Release.ENDED);
         level.playerDied();
         if (game.playSounds()) game.playSound("hit");
         isGotHit = true;

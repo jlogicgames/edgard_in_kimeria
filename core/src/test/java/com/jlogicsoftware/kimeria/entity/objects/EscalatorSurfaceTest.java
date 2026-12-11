@@ -34,6 +34,27 @@ class EscalatorSurfaceTest {
     @BeforeEach void setUp() { harness.setUp(); }
     @AfterEach void tearDown() { harness.restoreGlobals(); }
 
+    /** #960: the map property {@code startNeg} turns the first leg toward the {@code offNeg} end; without it nothing changes. */
+    @Test void startNegSendsAPlatformFirstTowardItsNegativeEndAndItTurnsAsAnyOther() {
+        for (boolean vertical : new boolean[]{false, true}) {
+            Escalator usual = new Escalator(harness.assets(), 320, 224, 32, 16, vertical, 1, 1, "", true);
+            Escalator back = new Escalator(harness.assets(), 320, 224, 32, 16, vertical, 1, 1, "", true, true);
+            usual.update(STEP);
+            back.update(STEP);
+            float from = vertical ? 224 : 320;
+            assertTrue((vertical ? usual.getY() : usual.getX()) > from, "toward offPos by default, vertical " + vertical);
+            assertTrue((vertical ? back.getY() : back.getX()) < from, "toward offNeg with startNeg, vertical " + vertical);
+            assertEquals(vertical ? 0 : -back.moveSpeed(), back.riderVelocityX(), 0f);
+            float low = from;
+            for (int frame = 0; frame < RIDE_FRAMES; frame++) {
+                back.update(STEP);
+                low = Math.min(low, vertical ? back.getY() : back.getX());
+            }
+            assertEquals(from - 32, low, 1f, "it turns at the offNeg end, vertical " + vertical);
+            assertTrue((vertical ? back.getY() : back.getX()) <= from + 33, "and keeps to its range");
+        }
+    }
+
     @Test void theSurfaceRowIsThePlanksTopFaceInEveryFrame() {
         assertPlankAt("images/objects/GreyOff.png", 1);
         assertPlankAt("images/objects/GreyOn.png", ON_FRAMES);
