@@ -1096,7 +1096,7 @@ def check_map(path):
                           "(set the 'target' property, or give it exactly one same-named mechanism)")
     errors += check_gated_exits(groups)
     errors += check_falling_traps(root, groups)
-    errors += check_decoys(root, groups)
+    errors += check_decoys(root, groups, side_room_width(path))
     errors += check_caves(groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
@@ -2052,10 +2052,11 @@ def check_passages(path):
 
 # The decoy portal (D205, #854): mirrors RoomLayout (the markers and their names) and adds what only a map can show. The hero stands at DecoyStart on return
 # and on Continue, so his body there is clear of the decoy by DECOY_START_CLEAR (or the decoy would send him back at once), and no lethal object stands within
-# DECOY_LETHAL_CLEAR of him; the side room is one screen (the camera's 640 px, so the whole room, its portal back included, is in view from its start).
+# DECOY_LETHAL_CLEAR of him; the side room is no wider than its level's caves (D261, side_room_width).
 # Its ReturnPortal (#872), where the way back grows after 15 deaths in a row, lies inside it, clear of the room's start body by DECOY_START_CLEAR (a respawn must not
 # send the hero back at once) and of every lethal object by DECOY_LETHAL_CLEAR.
-DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_VIEW_WIDTH = 24.0, 96.0, 640.0
+DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_WIDTH = 24.0, 96.0, 640.0
+SIDE_ROOM_WIDTHS = {'forest-2': 960.0, 'forest-3': 1280.0, 'forest-4': 1280.0}   # D261; every other map: one screen
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
     'Deadfall', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
     'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Owl', 'Wolf', 'Boss'))
@@ -2074,7 +2075,12 @@ def check_caves(groups):
             for m in groups.get('Rooms', []) if kind(m) != 'SideRoom' and prop(m, 'cave') == 'true']
 
 
-def check_decoys(root, groups):
+def side_room_width(path):
+    """The widest side room a map may hold, in px (D261)."""
+    return SIDE_ROOM_WIDTHS.get(Path(str(path)).stem, SIDE_ROOM_WIDTH)
+
+
+def check_decoys(root, groups, width=SIDE_ROOM_WIDTH):
     """Every SideRoom has a RoomStart, a RoomExit, one DecoyPortal, one DecoyStart and one ReturnPortal of its name; the decoy and its start lie in one long room."""
     markers = groups.get('Rooms', [])
     sides = [m for m in markers if kind(m) == 'SideRoom']
@@ -2103,8 +2109,8 @@ def check_decoys(root, groups):
                 errors.append(f"{where}: expects exactly one {k} of its name, found {len(found)}")
         if any(len(found) != 1 for found in mine.values()):
             continue
-        if sw > SIDE_ROOM_VIEW_WIDTH:
-            errors.append(f"{where}: is {sw:g} px wide, a side room is one screen ({SIDE_ROOM_VIEW_WIDTH:g} px at most)")
+        if sw > width:
+            errors.append(f"{where}: is {sw:g} px wide, its level's caves are {width:g} px at most (D261)")
         start, exit_, decoy, decoy_start, back = (mine[k][0] for k in ('RoomStart', 'RoomExit', 'DecoyPortal', 'DecoyStart', 'ReturnPortal'))
         if not (sx <= _num(start, 'x') <= sx + sw and sy <= _num(start, 'y') <= sy + sh):
             errors.append(f"{where}: its RoomStart lies outside it")

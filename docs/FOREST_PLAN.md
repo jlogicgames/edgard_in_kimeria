@@ -121,16 +121,16 @@ Rooms 12 and 14 to 17 stand at the ceiling on their slowest start: they are cut,
 
 ## Coins, ingredients and pages
 
-**Amended by [D230](DECISIONS.md#d230-three-forest-coins-in-four-lie-in-the-hell-dens-2026-12-11-amends-d219) (2026-12-11):** the author puts about three coins in four **of the whole Forest** into the hard dens. Today's seven lie so: `forest-1-tree` one, `forest-canopy` one, `forest-copse-den` three, `forest-fork-den` two, price six. The coin row below and the count under it are the older split of ten and no longer hold; the caves ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) set it again. Set for `forest-4` (the author, 2026-12-11): one treasure a cave; `forest-scar` and `forest-logs` each have a hard den with one coin; the
-soft caves of `forest-roots` and `forest-pale` hold pages 5 and 6 and no coin; the Mushroom lies on a ledge of `forest-roots`.
+The caves and every place are set in the [cave drafts](FOREST_CAVES_DRAFTS.md) ([D230](DECISIONS.md#d230-three-forest-coins-in-four-lie-in-the-hell-dens-2026-12-11-amends-d219), D260, D261; approved by the author, 2026-12-11);
+where a room's row above names another cave or treasure, the drafts hold.
 
-| What | On the way | In caves |
+| What | On the way or high up | In caves |
 | --- | --- | --- |
-| Coins: ten, price six | four: `forest-1-tree` (today's), `forest-entry` (one of today's three), `forest-teeth`, `forest-gorge` | six, one in each cave: the soft caves of `forest-burrow`, `forest-tumble`, `forest-roots`, `forest-scar`, the hard dens of `forest-copse`, `forest-fork` |
-| Pages: six | two: page 1 in `forest-1-deadfall`, page 3 in `forest-fissure` | four: pages 2, 4, 5, 6 in the four soft caves |
-| Ingredients | the Bat, on a ledge of `forest-gorge` | the Mushroom, in the soft cave of `forest-roots` |
+| Coins: eight, price six | two: `forest-1-tree`, `forest-canopy` | six, one in each hell den |
+| Pages: six | two: page 1 in `forest-1-deadfall`, page 2 in `forest-fissure` | four: pages 3 to 6, in `forest-burrow`, `forest-tumble`, `forest-roots`, `forest-pale` |
+| Ingredients | the Bat on a ledge of `forest-gorge`, the Mushroom on a ledge of `forest-roots` | |
 
-With four coins on the way, no cave means no elixir; two caves are enough; a player who takes the four soft caves and skips both hard dens has eight.
+One cave of the fourteen holds a fireball and three hold nothing. The elixir asks for four of the six hell dens at least.
 The four pages that leave `forest-1-spider`, `forest-1-hive`, `forest-canopy` and `forest-hollow` free their ledges. The pages keep the order of the tale.
 
 **Why both ingredients lie in `forest-4` (the author, 2026-12-11).** In their rooms of today the Bat would end up in `forest-2` and the Mushroom in `forest-3`,
@@ -150,8 +150,8 @@ Each line: the clash, then what was decided on 2026-12-11, or a recommendation t
    for the Forest. *Recommendation:* the four left over buy nothing for now ([#137](https://github.com/jlogicgames/edgard_in_kimeria/issues/137)).
 4. **Pages in caves (D199).** A page lies on a safe ledge with nothing lethal within 96 px; a cave is the opposite. *Recommendation:* the rule stays for the
    two pages on the way; a cave page follows the cave's own rule, kept when carried out through the portal (D205).
-5. **What a soft cave looks like from outside (D71, D205).** Red with a halo means "hard to leave". **Decided:** the soft cave's portal is **blue,
-   without a halo**. The first one, in `forest-burrow`, then introduces the side-room portal instead of `forest-copse`.
+5. **What a soft cave looks like from outside (D71, D205).** Red with a halo meant "hard to leave". **Decided:** every cave has the same red portal (D260; a blue one was
+   decided first and dropped). The first one, in `forest-burrow`, then introduces the side-room portal instead of `forest-copse`.
 6. **Caves skip the density and novelty rules because they are late (D205).** `forest-burrow` is room 11 of `forest-2`, hardly late. *Recommendation:* keep the
    exemption: the cave is optional and its crowd is known monsters. No cave in `forest-1`.
 7. **The 15 s split (D105).** `forest-4` rooms replay for 14 to 20 s. Decided by the 20 s (D219); it binds `forest-0` to `forest-2` still.
