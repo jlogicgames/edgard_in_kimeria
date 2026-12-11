@@ -7817,3 +7817,24 @@ points above are met where the text does not say, and what was added:
 - **Why:** in one screen the player sees at the door whether there is a treasure. Wider, he has to go in: the treasure lies past the first screen, and an empty cave looks like any other from its start.
   So D205's "the way out is in view from the first frame" holds in one-screen caves only.
 - **Gate:** `check_tiled_links.py` (`side_room_width`) fails a side room wider than its level's width; a map of another name keeps 640 px. It is an upper limit: a narrower cave passes it, and the author sees the width on the card.
+
+## D270. Seventh playtest: the Forest asks for jumps and variety ([#971](https://github.com/jlogicgames/edgard_in_kimeria/issues/971) to [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975), 2026-12-11)
+
+- **Status:** all findings decided by the author on 2026-12-11; nothing built yet. The record and the measurements: [PLAYTEST_7.md](PLAYTEST_7.md).
+- **The round:** the author played the desktop build of `main` after PR 968 with a gamepad, `forest-0` to the boss, and liked it: "still not hard enough". The
+  blind-run gate (D228) is met everywhere, so the remark is about what a skilled player is asked to do. The run was not timed ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)).
+- **Decisions (the author):**
+  - **Every room asks for jumps ([#971](https://github.com/jlogicgames/edgard_in_kimeria/issues/971), F1, F2):** a new room rule with a gate. On the mastered route of every
+    ordinary room: at least 3 / 4 / 5 / 6 required jumps in `forest-1` / `forest-2` / `forest-3` / `forest-4` (a jump without which the hero falls in a pit, cannot climb a
+    ledge or steps on a floor trap), and from `forest-2` one chain of jumps in a row with a threat beside it, 2 jumps in `forest-2`, 3 from `forest-3`. More floor traps on the
+    route. Whether caves fall under it is open in #971. The rule gets its own D-number when it lands complete under D75.
+  - **No two rooms in a row share a shape ([#972](https://github.com/jlogicgames/edgard_in_kimeria/issues/972), F4):** a new room rule with a gate: each card names the room's
+    shape from a fixed list; no two rooms in a row of one shape, no shape more than twice in a level. Its own D-number when it lands.
+  - **Longer rooms, not more rooms (F3):** every room of `forest-1` to `forest-3` grows by about 2 to 4 s through its jumping stretch, never over 20 s at its slowest start
+    (D219), keeping D105's density (D218: no padding). Reworks: [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973) (`forest-1`),
+    [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974) (`forest-2`), [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) (`forest-3`, with its
+    repeated trunk rooms, the magpie's spread and copse against fork). `forest-4` is built to both rules from the start ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)).
+- **Rejected:** reworking the flat rooms without a rule; the rule for new rooms only; 4/6/8 or 2/3/4 jumps; more rooms instead of longer ones; waiting for `forest-4` and the
+  timed run; leaving the repeats.
+- **Not amended yet:** D105 (plain geometry stays out of the beat count), D220 (uneven ground with a trap) and D72 stand; the two new rules add to them when they land.
+- **Tracked in:** [#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942).
