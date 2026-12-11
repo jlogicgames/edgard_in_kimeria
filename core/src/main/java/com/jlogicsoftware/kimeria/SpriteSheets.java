@@ -112,8 +112,8 @@ public final class SpriteSheets {
     public static final Sheet MONSTER_HEDGEHOG = new Sheet("images/objects/monster-hedgehog.png", 24, 16);
     /** D101: the hedgehog's body, its dead frame (on its back, spines down) in its live palette and rim (D117; art/objects/monster/hedgehog-body.grid). */
     public static final Sheet MONSTER_HEDGEHOG_BODY = new Sheet("images/objects/monster-hedgehog-body.png", 24, 16);
-    // The forest magpie (#949, D221): twelve 32x24 frames, the cone's cell (two 10x10 tumble frames at its top-left) and the shadow's
-    // cell (four 32x6 stages stacked), one strip; tools/sprite_layouts.py MONSTER_SHEETS, art/objects/monster/magpie.grid.
+    // The forest magpie (#949, D221): twelve 32x24 frames and the cone's cell (two 10x10 tumble frames at its top-left), one strip;
+    // the cone's shadow is TRAP_SHADOW (D245); tools/sprite_layouts.py MONSTER_SHEETS, art/objects/monster/magpie.grid.
     public static final Sheet MONSTER_MAGPIE = new Sheet("images/objects/monster-magpie.png", 32, 24);
     /** D101: the magpie's body, lying with its wings open (its dead frame) in its live palette and rim (D117; art/objects/monster/magpie-body.grid). */
     public static final Sheet MONSTER_MAGPIE_BODY = new Sheet("images/objects/monster-magpie-body.png", 32, 24);

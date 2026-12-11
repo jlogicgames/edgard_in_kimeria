@@ -192,6 +192,8 @@ class Forest3NewRoomsTest {
     // -- forest-nest --
 
     private static final float NEST = 0;
+    /** Of {@link #SAMPLE} starts, how many let a hero run past the glade's live wolf. */
+    private static final int GLADE_PAST_THE_WOLF = 77;
 
     /** The hero who jumps the pit from {@code takeOff} at a run, with no eye for the magpie. */
     private Hero nestLeap(float takeOff) { return script(hop(NEST + takeOff, NEST + 1000), walkTo(NEST + 486)); }
@@ -782,6 +784,32 @@ class Forest3NewRoomsTest {
         return good;
     }
 
+    // -- forest-glade and forest-ridge --
+
+    private Hero walker(WolfPerchRoute route) { return (l, me) -> route.drive(l, h.held, h.pressed); }
+
+    @Test void gladeIsPassedFromEveryStart() {
+        assertAll(() -> assertEquals(8.82f, everyStart("forest-glade", l -> walker(new ForestGladeRoute(l)), false, 14.62f), PIN_MARGIN), () -> assertEquals(8.75f, everyStart("forest-glade", l -> walker(new ForestGladeRoute(l)), true, 14.55f), PIN_MARGIN));
+    }
+
+    @Test void theGladeKillsAHeroWhoLeavesOutAnyAnswer() {
+        assertAll(
+            () -> { for (float at = 4198; at <= 4226; at += 4) { float off = at; assertEquals(0, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.hasty(l, off))), "the stake jumped at a run from " + off + ": on under the stone"); } },
+            () -> assertEquals(0, goodOfSample("forest-glade", l -> walker(new ForestGladeRoute(l, false))), "no jump over the stake"),
+            () -> assertEquals(GLADE_PAST_THE_WOLF, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.careless(l, 0))), 3, "the wolf run past alive: about a quarter of the starts find it trotting away"));
+    }
+
+    @Test void ridgeIsPassedFromEveryStart() {
+        assertAll(() -> assertEquals(8.32f, everyStart("forest-ridge", l -> walker(new ForestRidgeRoute(l)), false, 13.63f), PIN_MARGIN), () -> assertEquals(9.25f, everyStart("forest-ridge", l -> walker(new ForestRidgeRoute(l)), true, 14.58f), PIN_MARGIN));
+    }
+
+    @Test void theRidgeKillsAHeroWhoLeavesOutAnyAnswer() {
+        assertAll(
+            () -> assertEquals(0, goodOfSample("forest-ridge", l -> walker(ForestRidgeRoute.hasty(l))), "no stop for the cones"),
+            () -> assertEquals(0, goodOfSample("forest-ridge", l -> walker(ForestRidgeRoute.hastyAtTheThorns(l))), "a stop at the mounds, none at the thorns"),
+            () -> assertEquals(0, goodOfSample("forest-ridge", l -> walker(ForestRidgeRoute.careless(l, 0))), "the wolf run past alive: he stops for the cone in its reach"));
+    }
+
     // -- forest-nest --
 
     @Test void nestIsPassedFromEveryStart() {
@@ -1000,7 +1028,7 @@ class Forest3NewRoomsTest {
 
     /** The entrance of each room is safe: a hero who stands at the start for 25 s is never hurt. */
     @Test void theEntrancesAreSafe() {
-        for (String room : new String[]{"forest-nest", "forest-perch", "forest-burr", "forest-quill", "forest-tumble", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow"}) {
+        for (String room : new String[]{"forest-nest", "forest-glade", "forest-ridge", "forest-perch", "forest-burr", "forest-quill", "forest-tumble", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow"}) {
             Level level = h.room("forest-3", room);
             level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
             for (int f = 0; f < 60 * 25; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); assertFalse(dead(level), room + ": the hero standing at the entrance is hurt at frame " + f); }

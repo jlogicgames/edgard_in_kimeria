@@ -522,9 +522,10 @@ class ClassificationTest(unittest.TestCase):
         self.assertEqual(hedgehogs[0], (SNAIL_LEFT_END, SNAIL_FRAME_TOP), 'from its left end, on the floor')
         self.assertEqual(hedgehogs[-1], (SNAIL_RIGHT_END, SNAIL_FRAME_TOP), 'to its right end')
 
-    def test_a_magpie_is_measured_at_its_perch_its_bough_its_cone_and_its_shadow(self):
-        """#949 (D221): the bird and its bough where Magpie draws them, the cone and the shadow stages on the floor in its sight, and its
-        body on the floor under its perch; a magpie in a map is classified (no unclassified failure), never silenced by a bare row."""
+    def test_a_magpie_is_measured_at_its_perch_its_bough_and_its_cone(self):
+        """#949 (D221): the bird and its bough where Magpie draws them, the cone on the floor in its sight, and its
+        body on the floor under its perch; a magpie in a map is classified (no unclassified failure), never silenced by a bare row. The cone's
+        shadow is the falling stone's own sheet and is measured for neither (D245)."""
         root = ET.fromstring(f'<map><objectgroup name="Collisions"><object x="0" y="{MAGPIE_FLOOR}" width="1024" height="{FLOOR_DEPTH}"/>'
                              f'<object x="{MAGPIE_SLAB_X}" y="{MAGPIE_SLAB_Y}" width="64" height="16"/></objectgroup>'
                              f'<objectgroup name="SpawnPoints"><object type="Magpie" x="{MAGPIE_X}" y="{MAGPIE_Y}" width="32" height="24">'
@@ -532,8 +533,10 @@ class ClassificationTest(unittest.TestCase):
         errors = []
         found = [(key, x, y, w, h) for _, key, x, y, w, h in gate.placements(errors, {'forest-9': root})]
         self.assertEqual(errors, [])
-        shadows = {f'Magpie:shadow{stage}' for stage in range(gate.MAGPIE_SHADOW_STAGES)}
-        self.assertEqual({key for key, *_ in found}, {'Magpie', 'MagpieBough', 'Magpie:cone'} | shadows)
+        self.assertEqual({key for key, *_ in found}, {'Magpie', 'MagpieBough', 'Magpie:cone'})
+        self.assertFalse([row for row in gate.SPRITES.values() if row[1] == 'objects/trap-shadow.png'], 'nor the stone')
+        for source in (gate.MAGPIE_JAVA, 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/FallingStone.java'):
+            self.assertIn('SpriteSheets.TRAP_SHADOW', (gate.ROOT / source).read_text(encoding='utf-8'), 'the two share one shadow sheet')
         n = lambda name: gate.java_number(gate.MAGPIE_JAVA, name)
         bough = lambda name: gate.java_number(gate.MAGPIE_BOUGH_JAVA, name)
         self.assertIn(('Magpie', MAGPIE_X, MAGPIE_Y, n('FRAME_WIDTH'), n('FRAME_HEIGHT')), found, 'the bird at its perch, whatever the Tiled size')
@@ -546,8 +549,6 @@ class ClassificationTest(unittest.TestCase):
         centre = MAGPIE_X + n('BODY_X') + n('BODY_WIDTH') / 2
         self.assertGreaterEqual(min(x for x, _ in cones) + cone / 2, centre - n('SIGHT_RANGE'))
         self.assertLessEqual(max(x for x, _ in cones) + cone / 2, centre + n('SIGHT_RANGE'))
-        floors = (MAGPIE_FLOOR, MAGPIE_SLAB_Y)
-        self.assertTrue(all(y + h in floors for key, _, y, _, h in found if key in shadows), 'the shadow lies on the floor line, its bottom edge on it')
         self.assertEqual([('Magpie:body', 'forest-9', MAGPIE_X, MAGPIE_FLOOR)], list(gate.body_spots({'forest-9': root})), 'its body lies on the floor under the perch')
         self.assertIn('Magpie:body', gate.BODY_SWEEP)
         self.assertEqual(MAGPIE_FRAMES, len(gate.frames('Magpie')))

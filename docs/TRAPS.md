@@ -637,7 +637,7 @@ A room is 368 px high, its floor usually at y 304, so 64 px of ground lie under 
 ### The stone that strikes ahead
 
 A change to the [falling stone](#falling-stone-fallingstone), not a new trap (D220). Today's stone lands behind a runner, so it only catches someone who stops.
-This one falls where the runner will be. Built in [#945](https://github.com/jlogicgames/edgard_in_kimeria/issues/945) (D229): the property `ahead` on a `FallingStone`; it stands in `forest-roost`, `forest-canopy`, `forest-gate`, `forest-copse` and, four times, in the two dens.
+This one falls where the runner will be. Built in [#945](https://github.com/jlogicgames/edgard_in_kimeria/issues/945) (D229): the property `ahead` on a `FallingStone`; it stands in `forest-roost`, `forest-canopy`, `forest-gate`, `forest-glade`, `forest-copse` and, four times, in the two dens.
 
 | Field | Value |
 | --- | --- |

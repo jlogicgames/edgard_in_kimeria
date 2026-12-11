@@ -50,7 +50,7 @@ RIM_SHEETS = frozenset({'ahead-roots', 'ahead-stone', 'bomb', 'bramble', 'branch
 # root edge, which lies on a trunk's bark at the frame's edge: a rim there would draw a pale cut across the joint. D130: the root's
 # ramp into the trunk's bark (keys `1` to `7`, typed in each grid) is kept whole, so the joint shows no pale line.
 RIM_KEEP = {'ahead-roots': '1234K', 'ahead-stone': 'K', 'fairy:glint': 'K', 'perch': '1234567', 'hive': '123467', 'deadfall-bough': '1246', 'rotten-perch': '1234567',
-            'branch': '1234567', 'magpie-bough': '1246', 'monster:magpie': 'xy', 'chase-cane': 'K', 'owl-bough': '1246'}  # D221: the bough's root as the deadfall's; the magpie's floor shadow (cell 13) is no sprite to rim; D250: the owl's bough root as the deadfall's
+            'branch': '1234567', 'magpie-bough': '1246', 'chase-cane': 'K', 'owl-bough': '1246'}  # D221: the bough's root as the deadfall's; D250: the owl's bough root as the deadfall's
 # The fairy (#338, D82, #236) is no moon-rimmed trap: she carries her own light. Her contour is lit from above in her lantern
 # white `f2fff4` (already in her palette, so no new entry), and only from above, so her sides and underside keep the ink:
 # half light, half dark reads both on the near-black play band (lifted by her own glow) and over the moon and the clouds.

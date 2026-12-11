@@ -10,6 +10,7 @@ import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.MagpieBough;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.physics.CollideBody;
@@ -61,7 +62,7 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     private static final float LYING_X = 7, LYING_Y = 14, LYING_WIDTH = 24, LYING_HEIGHT = 10;
     private static final int SIDES = 2;
     private static final int HOLD = 0, TOSS1 = 1, TOSS2 = 2, CATCH = 3, COCK = 4, CALL = 5, REAR = 6, THROW_FRAME = 7, EMPTY1 = 8, EMPTY2 = 9,
-        FALL = 10, DEAD_FRAME = 11, FRAMES = 11, CONE_CELL = 12, CONE_FRAMES = 2, SHADOW_CELL = 13, SHADOW_STAGES = 4;
+        FALL = 10, DEAD_FRAME = 11, FRAMES = 11, CONE_CELL = 12, CONE_FRAMES = 2;
 
     /** Sight, both ways: the hero's centre this far from the bird's centre along x, from {@link #SIGHT_ABOVE} px over its feet line down. */
     public static final float SIGHT_RANGE = 224, SIGHT_ABOVE = 24;
@@ -122,8 +123,9 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     private static final float JUMP_REACH = 77;
     /** The cone's flight is checked for solids in steps this long (px). */
     private static final float SOLID_STEP = 2;
-    /** The shadow on the floor at the spot: its stages are 32 px wide cells, 6 px tall, standing on the surface line (their bottom edge is on it); alpha as drawn. */
-    private static final float SHADOW_HEIGHT = 6, SHADOW_ALPHA = .8f, SHADOW_PROBE = .5f;
+    /** The shadow on the floor at the spot is the falling stone's own (D245): this big at its full growth, its bottom edge on the surface line. */
+    public static final float SHADOW_WIDTH = SpriteSheets.TRAP_SHADOW.width(), SHADOW_HEIGHT = SpriteSheets.TRAP_SHADOW.height();
+    private static final float SHADOW_PROBE = .5f;
 
     /** The death: the poof starts this long after the hit. The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101). */
     public static final float POOF_DELAY = .08f;
@@ -151,7 +153,7 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     private static final Hitbox STANDING_HITBOX = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT), LYING_HITBOX = Hitbox.rect(LYING_X, LYING_Y, LYING_WIDTH, LYING_HEIGHT);
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES + 1];
-    private final TextureRegion[] coneFrames = new TextureRegion[CONE_FRAMES], shadowStages = new TextureRegion[SHADOW_STAGES];
+    private final TextureRegion[] coneFrames = new TextureRegion[CONE_FRAMES], shadowFrames = new TextureRegion[FallingStone.SHADOW_FRAMES];
     private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
     private final boolean trunkLeft;
@@ -170,7 +172,7 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     // The spot, fixed at the commit, and the shadow that grows there (D71: seen in time to stop; it is the warning).
     private boolean shadowOn;
     private float spotX, spotY, shadowClock, shadowTotal;
-    /** The stretch of floor the shadow is drawn on: its cell, cut where the floor under the spot ends. */
+    /** The stretch of floor the grown shadow may cover, cut where the floor under the spot ends. */
     private float shadowFrom, shadowTo;
 
     // The cone, one per magpie (D221): plain fields, no allocation.
@@ -187,8 +189,7 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
         for (int i = 0; i <= FRAMES; i++) frames[i] = SpriteSheets.MONSTER_MAGPIE.frame(assets, i, 0);
         for (int i = 0; i < CONE_FRAMES; i++)
             coneFrames[i] = assets.region(SpriteSheets.MONSTER_MAGPIE.path(), (int) (CONE_CELL * FRAME_WIDTH + i * CONE_DRAW), 0, (int) CONE_DRAW, (int) CONE_DRAW);
-        for (int i = 0; i < SHADOW_STAGES; i++)
-            shadowStages[i] = assets.region(SpriteSheets.MONSTER_MAGPIE.path(), (int) (SHADOW_CELL * FRAME_WIDTH), (int) (i * SHADOW_HEIGHT), (int) FRAME_WIDTH, (int) SHADOW_HEIGHT);
+        for (int i = 0; i < FallingStone.SHADOW_FRAMES; i++) shadowFrames[i] = SpriteSheets.TRAP_SHADOW.frame(assets, i, 0);
         bodyFrame = SpriteSheets.MONSTER_MAGPIE_BODY.frame(assets, 0, 0);
         facingRight = trunkLeft;
         current = State.PLAY;
@@ -213,7 +214,7 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     /** Where the cone will land: the spot's x and the surface's y (valid while {@link #shadowOn()}). */
     public float spotX() { return spotX; }
     public float spotY() { return spotY; }
-    /** The stretch of floor the shadow is drawn on, at most 32 px about the spot (valid while {@link #shadowOn()}). */
+    /** The stretch of floor the shadow may cover, at most {@link #SHADOW_WIDTH} px about the spot (valid while {@link #shadowOn()}). */
     public float shadowFrom() { return shadowFrom; }
     public float shadowTo() { return shadowTo; }
     /** True while the landing's burst is lethal. */
@@ -404,7 +405,7 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
         float feet = hero.y + hero.height, vx = player.velocity.x, dir = Math.signum(vx), centre = hero.x + hero.width / 2f;
         Rectangle room = level != null ? level.currentRoomBounds() : null;
         float x = centre + vx * (TrapWarnings.DEFAULT_WARNING_SECONDS + FLIGHT_SECONDS) + dir * SPOT_LEAD;
-        if (room == null) { spotX = x; spotY = feet; shadowFrom = x - FRAME_WIDTH / 2f; shadowTo = x + FRAME_WIDTH / 2f; return; }
+        if (room == null) { spotX = x; spotY = feet; shadowFrom = x - SHADOW_WIDTH / 2f; shadowTo = x + SHADOW_WIDTH / 2f; return; }
         float low = room.x + SPOT_MARGIN, high = room.x + room.width - SPOT_MARGIN;
         x = MathUtils.clamp(x, low, high);
         Escalator ride = player.currentEscalator();
@@ -413,8 +414,8 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
             if (x >= ride.getX() + shift && x <= ride.getX() + ride.getWidth() + shift) {
                 spotX = x;
                 spotY = ride.getY();
-                shadowFrom = Math.max(x - FRAME_WIDTH / 2f, ride.getX() + shift);
-                shadowTo = Math.min(x + FRAME_WIDTH / 2f, ride.getX() + ride.getWidth() + shift);
+                shadowFrom = Math.max(x - SHADOW_WIDTH / 2f, ride.getX() + shift);
+                shadowTo = Math.min(x + SHADOW_WIDTH / 2f, ride.getX() + ride.getWidth() + shift);
                 return;
             }
         }
@@ -441,12 +442,12 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
         fitShadow();
     }
 
-    /** The shadow lies on the floor only: from the spot outwards as far as that floor goes, at most its own cell. The spot does not move. */
+    /** The shadow lies on the floor only: from the spot outwards as far as that floor goes, at most its full width. The spot does not move. */
     private void fitShadow() {
         shadowFrom = shadowTo = spotX;
-        if (!shadowFloorAt(spotX)) { shadowFrom -= FRAME_WIDTH / 2f; shadowTo += FRAME_WIDTH / 2f; return; }   // no floor anywhere: the whole warning is drawn
-        for (int i = 0; i < FRAME_WIDTH / 2f && shadowFloorAt(shadowFrom - 1); i++) shadowFrom--;
-        for (int i = 0; i < FRAME_WIDTH / 2f && shadowFloorAt(shadowTo + 1); i++) shadowTo++;
+        if (!shadowFloorAt(spotX)) { shadowFrom -= SHADOW_WIDTH / 2f; shadowTo += SHADOW_WIDTH / 2f; return; }   // no floor anywhere: the whole warning is drawn
+        for (int i = 0; i < SHADOW_WIDTH / 2f && shadowFloorAt(shadowFrom - 1); i++) shadowFrom--;
+        for (int i = 0; i < SHADOW_WIDTH / 2f && shadowFloorAt(shadowTo + 1); i++) shadowTo++;
     }
 
     /** True when the spot's floor goes on in column {@code x}: a standing surface at its height, with nothing solid on it. */
@@ -770,19 +771,19 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
         batch.draw(cone, x - CONE_DRAW / 2f, y - CONE_DRAW / 2f, CONE_DRAW, CONE_DRAW);
     }
 
-    /** The shadow on the floor at the spot: it grows through its stages over the wind-up and the flight, and is seen until the cone lands; the part of its cell past the floor's edge is left out. */
+    /**
+     * The falling stone's dark shadow (D245) on the floor at the spot: it grows as the stone's does, over the wind-up and the flight, and is
+     * seen until the cone lands; the part of it past the floor's edge is left out.
+     */
     private void renderShadow(Batch batch) {
-        int stage = Math.min(SHADOW_STAGES - 1, (int) (SHADOW_STAGES * Math.min(1f, shadowClock / shadowTotal)));
-        float saved = batch.getPackedColor();
-        batch.setColor(1, 1, 1, SHADOW_ALPHA);
-        TextureRegion cell = shadowStages[stage];
-        float left = spotX - FRAME_WIDTH / 2f, width = shadowTo - shadowFrom;
-        if (width >= FRAME_WIDTH) batch.draw(cell, left, spotY - SHADOW_HEIGHT, FRAME_WIDTH, SHADOW_HEIGHT);
-        else {
-            float texel = (cell.getU2() - cell.getU()) / FRAME_WIDTH, u = cell.getU() + (shadowFrom - left) * texel;
-            batch.draw(cell.getTexture(), shadowFrom, spotY - SHADOW_HEIGHT, width, SHADOW_HEIGHT, u, cell.getV2(), u + width * texel, cell.getV());
+        float progress = Math.min(1f, shadowClock / shadowTotal), full = SHADOW_WIDTH * FallingStone.shadowScale(progress);
+        TextureRegion frame = shadowFrames[FallingStone.shadowFrame(progress)];
+        float left = spotX - full / 2f, from = Math.max(left, shadowFrom), width = Math.min(left + full, shadowTo) - from;
+        if (left >= shadowFrom && left + full <= shadowTo) batch.draw(frame, left, spotY - SHADOW_HEIGHT, full, SHADOW_HEIGHT);
+        else if (width > 0) {
+            float texel = (frame.getU2() - frame.getU()) / full, u = frame.getU() + (from - left) * texel;
+            batch.draw(frame.getTexture(), from, spotY - SHADOW_HEIGHT, width, SHADOW_HEIGHT, u, frame.getV2(), u + width * texel, frame.getV());
         }
-        batch.setPackedColor(saved);
     }
 
     private void renderBody(Batch batch) {

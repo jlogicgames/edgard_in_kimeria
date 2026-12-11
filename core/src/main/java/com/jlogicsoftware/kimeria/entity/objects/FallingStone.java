@@ -47,7 +47,7 @@ public class FallingStone extends FallingTrap {
     public static java.util.Set<String> skinNames() { return SKINS.keySet(); }
     /** The shadow starts at this fraction of its full width and grows linearly to full by the end of the warning. */
     public static final float SHADOW_START_SCALE = 0.35f;
-    private static final int SHADOW_FRAMES = 3;
+    public static final int SHADOW_FRAMES = 3;
     private static final int LAST_SHADOW_FRAME = SHADOW_FRAMES - 1;
     private static final int STONE_FRAMES = 2;
     /** Lip frames (#360): 0 loose (the crown wedged in, at rest and through the warning), 1 broken (the empty socket). */
@@ -184,12 +184,16 @@ public class FallingStone extends FallingTrap {
     public boolean shadowVisible() { return state() == State.WARNING || state() == State.FALLING; }
 
     /** Shadow width as a fraction of the sheet's frame width: grows through the warning, full while falling. */
-    public float shadowScale() {
-        return SHADOW_START_SCALE + (1f - SHADOW_START_SCALE) * warningProgress();
-    }
+    public float shadowScale() { return shadowScale(warningProgress()); }
+
+    /** The shadow's width, as a fraction of its frame's, {@code progress} (0 to 1) through its growth; the magpie's cone has the same shadow (D245). */
+    public static float shadowScale(float progress) { return SHADOW_START_SCALE + (1f - SHADOW_START_SCALE) * progress; }
 
     /** Shadow frame: 0 small, 1 medium, 2 large by thirds of the warning. */
-    public int shadowFrame() { return Math.min(LAST_SHADOW_FRAME, (int) (warningProgress() * SHADOW_FRAMES)); }
+    public int shadowFrame() { return shadowFrame(warningProgress()); }
+
+    /** The shadow's frame, {@code progress} (0 to 1) through its growth (D245). */
+    public static int shadowFrame(float progress) { return Math.min(LAST_SHADOW_FRAME, (int) (progress * SHADOW_FRAMES)); }
 
     /** The stone stays hidden above the screen of the room while only the shadow warns. */
     public boolean stoneVisible() { return state() == State.FALLING || state() == State.SPENT; }

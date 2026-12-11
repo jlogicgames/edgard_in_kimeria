@@ -87,7 +87,7 @@ class RemainsTest {
         // The hedgehog's live frames are 0 to 11 (soft and rolled up); frame 12 is its body, on its back.
         Map.entry("Hedgehog", new Case("hedgehog-test", RemainsTest::hedgehog, "assets/images/objects/monster-hedgehog.png", 24, 16,
             new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, 12, "assets/images/objects/monster-hedgehog-body.png", 0, b -> ((Hedgehog) b).rockAngle())),
-        // The magpie's cell 12 is its cone's two 10x10 frames and cell 13 its shadow, not poses of the body: its live frames are 0 to 10.
+        // The magpie's cell 12 is its cone's two 10x10 frames, not poses of the body: its live frames are 0 to 10.
         Map.entry("Magpie", new Case("magpie-test", RemainsTest::magpie, "assets/images/objects/monster-magpie.png", 32, 24,
             new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 11, "assets/images/objects/monster-magpie-body.png", 0, b -> ((Magpie) b).rockAngle())),
         // The owl's frames 0 to 8 are its live poses (shut, lids, open, the head turned, the dive and the fall); frame 9 is the body, one wing spread, eyes shut.

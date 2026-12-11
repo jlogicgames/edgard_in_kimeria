@@ -316,14 +316,11 @@ SPRITES = {
     'Hedgehog': ('active', 'objects/monster-hedgehog.png', (0, 0, 24, 16), 13, 'floor', FULL),
     'Hedgehog:body': ('active', 'objects/monster-hedgehog-body.png', (0, 0, 24, 16), 1, 'floor', FULL),
     # #949 (D221): the magpie is measured where Magpie draws it (magpie_parts): its eleven frames at its perch, its bough, the cone
-    # (both wobble frames, cell 12) and the four stages of the shadow (cell 13, one 32x6 strip each) along the floor in its sight.
-    # A placement in a map is classified here, never silenced.
+    # (both wobble frames, cell 12) along the floor in its sight. A placement in a map is classified here, never silenced. The cone's
+    # shadow has no row (D245): it is the falling stone's own `trap-shadow.png`, a ground shadow, dark on the floor by the author's
+    # decision, which this gate measures for neither; the warning it measures is the bird's own wind-up frame.
     'Magpie': ('active', 'objects/monster-magpie.png', (0, 0, 32, 24), 11, 'top', FULL),
     'Magpie:cone': ('active', 'objects/monster-magpie.png', (384, 0, 10, 10), 2, 'top', FULL),
-    'Magpie:shadow0': ('active', 'objects/monster-magpie.png', (416, 0, 32, 6), 1, 'floor', FULL),
-    'Magpie:shadow1': ('active', 'objects/monster-magpie.png', (416, 6, 32, 6), 1, 'floor', FULL),
-    'Magpie:shadow2': ('active', 'objects/monster-magpie.png', (416, 12, 32, 6), 1, 'floor', FULL),
-    'Magpie:shadow3': ('active', 'objects/monster-magpie.png', (416, 18, 32, 6), 1, 'floor', FULL),
     'Magpie:body': ('active', 'objects/monster-magpie-body.png', (0, 0, 32, 24), 1, 'floor', FULL),  # D101, by BODY_SWEEP; D117
     'MagpieBough': ('active', 'objects/trap-magpie-bough.png', (0, 0, 48, 10), 1, 'top', FULL),  # the bough Level adds beside each magpie
     # #331 (D115): every frame of the wolf, and its body (D101); measured over its range in forest-glade (#331): live frames
@@ -814,8 +811,7 @@ def snail_parts(root, x, y, w, h, props):
 DEADFALL_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/DeadfallTrap.java'
 MAGPIE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/Magpie.java'
 MAGPIE_BOUGH_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/MagpieBough.java'
-MAGPIE_COLUMN_STEP = 16  # px between measured cone landings (and shadows) along the floor in its sight
-MAGPIE_SHADOW_STAGES = 4
+MAGPIE_COLUMN_STEP = 16  # px between measured cone landings along the floor in its sight
 
 
 def java_number(path, name):
@@ -827,14 +823,14 @@ def java_number(path, name):
 def magpie_parts(root, x, y, props):
     """(key, left, top, w, h) for the magpie at its perch (the 32x24 frame at the object's corner, whatever its Tiled size), its bough
     (MagpieBough: ROOT_TO_BIRD from the bird, a RISE above its feet line), and, every MAGPIE_COLUMN_STEP across its sight
-    (Magpie.SIGHT_RANGE either way), the cone where it lands on the first floor under that column and the shadow stages under it."""
+    (Magpie.SIGHT_RANGE either way), the cone where it lands on the first floor under that column. Its shadow is the falling stone's and is not measured (D245)."""
     n = lambda name: java_number(MAGPIE_JAVA, name)
     b = lambda name: java_number(MAGPIE_BOUGH_JAVA, name)
     fw, fh = n('FRAME_WIDTH'), n('FRAME_HEIGHT')
     yield 'Magpie', x, y, fw, fh
     left = x - b('ROOT_TO_BIRD') if props.get('trunk') == 'left' else x + fw + b('ROOT_TO_BIRD') - b('WIDTH')
     yield 'MagpieBough', left, y + fh - b('RISE'), b('WIDTH'), b('HEIGHT')
-    feet, cone, shadow = y + fh, n('CONE_DRAW'), n('SHADOW_HEIGHT')
+    feet, cone = y + fh, n('CONE_DRAW')
     boxes = landings(root)
     centre = x + n('BODY_X') + n('BODY_WIDTH') / 2
     reach = int(n('SIGHT_RANGE'))
@@ -845,8 +841,6 @@ def magpie_parts(root, x, y, props):
             continue
         floor = min(tops)
         yield 'Magpie:cone', column - cone / 2, floor - cone, cone, cone
-        for stage in range(MAGPIE_SHADOW_STAGES):
-            yield f'Magpie:shadow{stage}', column - fw / 2, floor - shadow, fw, shadow
 
 
 def deadfall_parts(x, y, swing_right):

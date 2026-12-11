@@ -51,7 +51,6 @@ class BlindRunnerTest {
     private static final int DELAY_FRAMES = 120, JUMP_MIN = 25, JUMP_SPAN = 60, JUMP_HOLD_FRAMES = 14;
     private static final int COLUMN_PX = 32, TOP_DEATH_COLUMNS = 5, TOP_STUCK_COLUMNS = 3;
     private static final String REPORT_FILE = "build/reports/blind-runner.txt";
-    private static final String REASON = "moved unchanged from forest-2, so held to forest-3's limit with another seed (the seed is made from the map's and the room's names, D243); not reworked yet: its rework is planned in docs/FOREST_PLAN.md";
     /** Object types that cannot hurt the hero or are not objects of the room's play: everything else counts as a threat in the report. */
     private static final Set<String> HARMLESS = Set.of("Decor", "Wall", "Platform", "Room", "RoomStart", "RoomExit", "Hint", "Collectable",
         "FallingPlatform", "Trigger", "Torch", "Stone", "Escalator", "Ladder", "FireballRefill", "Player", "Deadline", "Checkpoint",
@@ -59,10 +58,9 @@ class BlindRunnerTest {
 
     /** Passes of {@value #RUNS} allowed per level (D219, D228); a level absent here fails the test. */
     private static final Map<String, Integer> LIMITS = Map.of("forest-1", 20, "forest-2", 5, "forest-3", 1, "forest-4", 0);
-    /** Rooms over their limit today ("map/room" to passes measured, REASON). A ratchet only goes down; slack would hide a later rise. */
+    /** Rooms over their limit today ("map/room" to passes measured and why). A ratchet only goes down; slack would hide a later rise. */
     private record Row(int passes, String reason) { }
-    private static final Map<String, Row> RATCHET = Map.ofEntries(
-        Map.entry("forest-3/forest-glade", new Row(12, REASON)), Map.entry("forest-3/forest-ridge", new Row(4, REASON)));
+    private static final Map<String, Row> RATCHET = Map.of();
 
     private enum End { PASSED, DEAD, STUCK }
 

@@ -165,9 +165,9 @@ MONSTER_SHEETS = {
                          'dead')),  # D221, #950: soft (walk, look, huff, sniff), rolling up (curl), rolled up and lethal (ball), unrolling (open)
     'hedgehog-body': ((24, 16), ('body',)),  # D101: the hedgehog's dead frame, on its back, spines down; live palette and rim (D117)
     # #949 (D221): the magpie. toss1, toss2, catch: the play; cock, call: the notice; rear: the wind-up; throw; empty1, empty2: the reload;
-    # fall: dropped; dead: lying with its wings open. Cell 12 is the cone (two 10x10 tumble frames at its top-left), cell 13 the shadow
-    # (four 32x6 stages stacked, from small to full).
-    'magpie': ((32, 24), ('hold', 'toss1', 'toss2', 'catch', 'cock', 'call', 'rear', 'throw', 'empty1', 'empty2', 'fall', 'dead', 'cone', 'shadow')),
+    # fall: dropped; dead: lying with its wings open. Cell 12 is the cone (two 10x10 tumble frames at its top-left); its shadow is
+    # the falling stone's `shadow` (D245).
+    'magpie': ((32, 24), ('hold', 'toss1', 'toss2', 'catch', 'cock', 'call', 'rear', 'throw', 'empty1', 'empty2', 'fall', 'dead', 'cone')),
     'magpie-body': ((32, 24), ('body',)),  # D101: the magpie's dead frame, wings open; live palette and rim (D117)
     # #955 (D250): the owl. shut, lids, open: the clock (head to the front); look_shut, look_lids, look_open: the same with the head turned
     # to the hero (drawn facing right, mirrored for a hero on the left); dive1, dive2: the dive; fall: dropped; dead: lying with one wing spread.

@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 
 import java.util.Set;
 
@@ -28,12 +29,39 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     /** The back way: frames still to stand on the ledge and then on the floor; {@code floorWait} negative: he goes the front way. */
     private int ledgeWait, floorWait = -1;
 
-    ForestRidgeRoute(Level level) { super(level, true, 0); }
+    /** He has seen a shadow for this many frames when he answers it; it lies in his way within this many px ahead of him. */
+    private static final int REACT = 10;
+    private static final float IN_HIS_WAY = 160, ON_HIM = 12;
+    private final Magpie bird;
+    private final boolean stops;
+    /** He stands for no shadow from this room x on (the tuft's landing), or everywhere. */
+    private float stopsUntil = Float.MAX_VALUE;
+    private int shown;
 
-    private ForestRidgeRoute(Level level, int pause) { super(level, false, pause); }
+    ForestRidgeRoute(Level level) { this(level, true, 0, true); }
+
+    private ForestRidgeRoute(Level level, boolean patient, int pause, boolean stops) {
+        super(level, patient, pause);
+        this.stops = stops;
+        bird = level.objects.stream().filter(Magpie.class::isInstance).map(Magpie.class::cast).findFirst().orElse(null);
+    }
+
+    /** The mastered hero who runs on under the magpie (never the route). */
+    static ForestRidgeRoute hasty(Level level) { return new ForestRidgeRoute(level, true, 0, false); }
+
+    /** The mastered hero who stands for the cone at the trench and runs on past the thorns (never the route). */
+    static ForestRidgeRoute hastyAtTheThorns(Level level) { ForestRidgeRoute route = new ForestRidgeRoute(level); route.stopsUntil = TUFT_JUMP; return route; }
+
+    /** The magpie's shadow lies ahead of him, or on him: he stands until the cone has burst. */
+    @Override boolean stands(Level level) {
+        if (!stops || shown < REACT || !level.player.isOnGround()) return false;
+        Rectangle me = level.player.hitboxBounds();
+        if (me.x - ROOM_X > stopsUntil) return false;
+        return bird.spotX() > me.x - ON_HIM && bird.spotX() < me.x + me.width + IN_HIS_WAY;
+    }
 
     /** A hero who only walks forward and stops on the ledge for {@code pause} frames (never the route). */
-    static ForestRidgeRoute careless(Level level, int pause) { return new ForestRidgeRoute(level, pause); }
+    static ForestRidgeRoute careless(Level level, int pause) { return new ForestRidgeRoute(level, false, pause, true); }
 
     /**
      * A careless hero who leaves the ledge by its back (left) end: after {@code ledgeWait} frames on it he walks off to the left,
@@ -47,6 +75,7 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     }
 
     @Override void drive(Level level, Set<Integer> held, Set<Integer> pressed) {
+        shown = bird != null && bird.shadowOn() ? shown + 1 : 0;
         if (floorWait >= 0 && !down) {
             backing |= onPerch(level);
             if (backing) {

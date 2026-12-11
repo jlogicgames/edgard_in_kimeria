@@ -7740,6 +7740,7 @@ points above are met where the text does not say, and what was added:
 - **The blind runner's ratchet** (D228): forest-3's limit is 1 of 100. The moved rooms over it are listed with what was measured: glade 12, ridge 4, fork 2.
   The glade had 8 in `forest-2`; the room is the same, but the runner's seed is made from the map's and the room's names. They are reworked
   in [#953](https://github.com/jlogicgames/edgard_in_kimeria/issues/953) and [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954).
+  All three are reworked (glade 0, ridge 0 of 100 since 2026-12-11): the ratchet is empty.
 - **The foreground of forest-ridge** lost the vine curtain that swept over the Bat's place (rule B of D108).
 
 ## D244. Nothing behind a trunk's hollow saves a hero (2026-12-11, details D221, D242)
@@ -7753,6 +7754,20 @@ points above are met where the text does not say, and what was added:
   all 1200 starts (`Forest3NewRoomsTest.theTrunksLeaveNoPlaceBehindTheirHollows`), and nobody jumps back up (`theBanksBehindTheHollowsAreNotClimbedBack`). A new room
   with a trunk joins that test.
 - **Decor.** The floor decor now begins at y 240 (224 before) and mushrooms at y 272: on the high tops the lit sky and the crowns swallow them.
+
+## D245. The magpie's cone falls under the falling stone's shadow (2026-12-11, amends D221, D240)
+
+- **Decided by the author:** the spot the cone will hit is marked by the same solid dark shadow the falling stone has, "so that the traps are not
+  childishly simple". The pale rim of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) is gone.
+- **Built:** `Magpie.renderShadow` draws `trap-shadow.png` (`SpriteSheets.TRAP_SHADOW`) and grows it by the stone's own law
+  (`FallingStone.shadowScale`, `shadowFrame`). The spot, the timing and the cut at a floor's edge are unchanged. The four pale stages left the sheet; they
+  were its last cell, so no other cell moved.
+- **The gate.** `check_contrast.py` lost its rows `Magpie:shadow0` to `3`. At the magpie's spots the stone's shadow has an outline of 0.072, 0.080 and 0.079
+  (its three frames), where the active tier asks 0.28: a dark shadow on the dark floor can never meet it. The falling stone's shadow has never been
+  measured, so the magpie's is now the same category, the same picture treated the same way. What the rows carried is lost on purpose: no gate says the
+  shadow is easy to see. The bird at its perch, its bough and its cone are measured as before, with the same thresholds.
+- **D71 holds:** the trap shows itself before it acts by the bird: the notice, the rear-up of the wind-up with the cone in its beak, and the cone in the air.
+- **Tests:** `MagpieTest.theShadowIsTheFallingStonesAndGrowsOnTheFloorLineAtTheSpotWhileItShows`; `test_check_contrast.py` fails if the two stop sharing the picture.
 
 ## D250. The owl as built (2026-12-11, details D221)
 

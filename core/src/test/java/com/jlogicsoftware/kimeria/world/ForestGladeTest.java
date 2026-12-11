@@ -25,11 +25,11 @@ class ForestGladeTest {
     private static final float FLOOR = 304, BRANCH_TOP = 240, TRUNK_LEFT = 3856, TRUNK_RIGHT = 3888;
     private static final int SECOND = 60;
     /** Measured, pinned within 0.1 s: the death at the second thorn root on the mastered pace (the card's retry cost). */
-    private static final float SECOND_ROOT_DEATH_S = 8.03f;
+    private static final float SECOND_ROOT_DEATH_S = 7.28f;
     /** Measured, pinned: the bite on a hop down in front of the wolf (D158). */
     private static final float HOP_DEATH_S = 4.03f;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 8.47f, ASSIST_MASTERED_S = 7.98f, SLOWEST_START_S = 13.56f;
+    private static final float MASTERED_S = 9.50f, ASSIST_MASTERED_S = 9.43f, SLOWEST_START_S = 14.62f;
     /** Commit gaps (px, muzzle to the hero's near edge): at the muzzle and at the edge of its box. */
     private static final float AT_MUZZLE = 1, AT_BOX_EDGE = 71;
 
@@ -133,7 +133,7 @@ class ForestGladeTest {
      * and 4 before D167 raised the branch to 64 px and moved the trunk).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheBranchStompsItOnlyInItsRecoveryAndIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{37, 4, 35, 5}, {15, 26, 23, 17}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{37, 4, 35, 5}, {16, 25, 23, 17}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-glade", ForestGladeRoute::careless, -1), "assist " + (assist == 1));
@@ -341,8 +341,8 @@ class ForestGladeTest {
         return false;
     }
 
-    /** The card's D26 claim: the second root stands past the end of its longest lunge from the range end (D166: x 4373). */
-    @Test void theSecondThornRootStandsPastTheEndOfItsLungeFromTheRangeEnd() {
+    /** The knot: the second root stands past the box the wolf at its range end commits to, inside its lunge: one who runs on past a live wolf meets both. */
+    @Test void theSecondThornRootStandsInsideItsLungeFromTheRangeEnd() {
         Level level = level();
         Wolf w = wolf(level);
         w.position.x = w.rangePos();
@@ -350,7 +350,7 @@ class ForestGladeTest {
         float end = w.jawFrontX() + Wolf.LUNGE_REACH;
         ThornTrap second = level.objects.stream().filter(ThornTrap.class::isInstance).map(ThornTrap.class::cast)
             .max((a, b) -> Float.compare(a.getX(), b.getX())).orElseThrow();
-        assertTrue(second.getX() > end, "its footprint (x " + second.getX() + ") lies past x " + end);
+        assertTrue(second.getX() + second.size.x < end, "its footprint (x " + second.getX() + ") lies before x " + end);
     }
 
     @Test void theBranchAndTheTrunkTopAreRefugesTheWolfNeverCommitsTo() {

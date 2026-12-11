@@ -3,6 +3,8 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
+import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
+import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.items.Fireball;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -364,25 +366,27 @@ class MagpieTest {
         assertEquals(FLOOR, far.spotY, .01f);
     }
 
-    /** The shadow lies on floor only: at a lip its cell is cut at the edge, and on open floor it is whole; the spot does not move for it. */
+    /** The shadow lies on floor only: at a lip it is cut at the edge, and on open floor it is whole; the spot does not move for it. */
     @Test void theShadowIsCutWhereTheFloorEnds() {
         Run left = new Run("magpie-pit", 470, true, 60, -1);
         while (!left.commitSeen) left.step();
         assertEquals(640, left.magpie.shadowTo(), 1f, "cut at the pit's left lip");
-        assertEquals(left.spotX - Magpie.FRAME_WIDTH / 2, left.magpie.shadowFrom(), .01f, "whole on the floor's side");
+        assertEquals(left.spotX - Magpie.SHADOW_WIDTH / 2, left.magpie.shadowFrom(), .01f, "whole on the floor's side");
         NoopBatch batch = new NoopBatch();
+        while (left.magpie.warningRemaining() > 0 || left.magpie.coneY() < FLOOR - 60) left.step();   // grown to nearly its full width
         left.magpie.render(batch);
-        assertEquals(left.magpie.shadowTo() - left.magpie.shadowFrom(), batch.lastCroppedWidth(), .01f, "only that part is drawn");
+        float drawn = batch.lastCroppedWidth(), part = left.magpie.shadowTo() - left.magpie.shadowFrom();
+        assertTrue(drawn > part - 2 && drawn <= part, "only the part on the floor is drawn: " + drawn + " of " + part);
         harness.held.clear();
         Run right = new Run("magpie-pit", 496, true, 60, -1);
         while (!right.commitSeen) right.step();
         assertEquals(704, right.magpie.shadowFrom(), 1f, "cut at the pit's right lip");
         assertTrue(right.magpie.shadowFrom() >= 704);
-        assertEquals(right.spotX + Magpie.FRAME_WIDTH / 2, right.magpie.shadowTo(), .01f);
+        assertEquals(right.spotX + Magpie.SHADOW_WIDTH / 2, right.magpie.shadowTo(), .01f);
         harness.held.clear();
         Run open = new Run("magpie-test", 330, true, 60, -1);
         while (!open.commitSeen) open.step();
-        assertEquals(Magpie.FRAME_WIDTH, open.magpie.shadowTo() - open.magpie.shadowFrom(), .01f, "whole on open floor");
+        assertEquals(Magpie.SHADOW_WIDTH, open.magpie.shadowTo() - open.magpie.shadowFrom(), .01f, "whole on open floor");
     }
 
     @Test void aSpotIsClampedInsideTheRoom() {
@@ -795,25 +799,42 @@ class MagpieTest {
         assertTrue(alive(run.level), "and it throws nothing from the old throw");
     }
 
-    /** The shadow is drawn on the floor line at the spot: its bottom edge on the surface (world Y grows downward), centred on the spot, from the commit until the cone lands. */
-    @Test void theShadowIsDrawnOnTheFloorLineAtTheSpotWhileItShows() {
+    /**
+     * The shadow is the falling stone's own, dark and solid (D245), drawn on the floor line at the spot: its bottom edge on the surface
+     * (world Y grows downward), centred on the spot, growing from the commit until the cone lands as the stone's grows.
+     */
+    @Test void theShadowIsTheFallingStonesAndGrowsOnTheFloorLineAtTheSpotWhileItShows() {
+        assertEquals(SpriteSheets.TRAP_SHADOW.width(), Magpie.SHADOW_WIDTH);
         Run run = new Run("magpie-test", 330, true, 60, -1);
         NoopBatch batch = new NoopBatch();
         batch.record(16);
         run.magpie.render(batch);
         assertEquals(1, batch.drawnCount(), "before the commit only the bird is drawn");
         while (!run.commitSeen) run.step();
+        float first = 0, last = 0;
+        while (run.magpie.shadowOn()) {
+            batch.record(16);
+            run.magpie.render(batch);
+            int shadow = shadowDraw(batch);
+            assertTrue(shadow >= 0, "the shadow is drawn from the commit");
+            assertEquals(run.spotX, batch.drawnX(shadow) + batch.drawnWidth(shadow) / 2, .01f, "centred on the spot");
+            assertEquals(FLOOR, batch.drawnY(shadow) + batch.drawnHeight(shadow), .01f, "its bottom edge on the floor line, not under it");
+            assertTrue(batch.drawnWidth(shadow) >= last, "it only grows");
+            last = batch.drawnWidth(shadow);
+            if (first == 0) first = last;
+            run.step();
+        }
+        assertEquals(Magpie.SHADOW_WIDTH * FallingStone.SHADOW_START_SCALE, first, 1.5f, "it starts as small as the stone's");
+        assertEquals(Magpie.SHADOW_WIDTH, last, 1.5f, "and is as wide as the stone's when the cone lands");
         batch.record(16);
         run.magpie.render(batch);
-        int shadow = -1;
-        for (int i = 0; i < batch.drawnCount(); i++) if (batch.drawnWidth(i) == 32 && batch.drawnHeight(i) == 6) shadow = i;
-        assertTrue(shadow >= 0, "the shadow is drawn from the commit");
-        assertEquals(run.spotX - 16, batch.drawnX(shadow), .01f, "centred on the spot");
-        assertEquals(FLOOR, batch.drawnY(shadow) + batch.drawnHeight(shadow), .01f, "its bottom edge on the floor line, not under it");
-        while (run.magpie.shadowOn()) run.step();
-        batch.record(16);
-        run.magpie.render(batch);
-        for (int i = 0; i < batch.drawnCount(); i++) assertFalse(batch.drawnWidth(i) == 32 && batch.drawnHeight(i) == 6 && batch.drawnY(i) + 6 == FLOOR, "no shadow once the cone is gone");
+        assertEquals(-1, shadowDraw(batch), "no shadow once the cone is gone");
+    }
+
+    /** The index of the recorded draw that is the cone's shadow, or -1. */
+    private static int shadowDraw(NoopBatch batch) {
+        for (int i = 0; i < batch.drawnCount(); i++) if (batch.drawnHeight(i) == Magpie.SHADOW_HEIGHT && batch.drawnY(i) + Magpie.SHADOW_HEIGHT == FLOOR) return i;
+        return -1;
     }
 
     private static List<Rectangle> floors() { return List.of(new Rectangle(0, 320, 1024, 48)); }

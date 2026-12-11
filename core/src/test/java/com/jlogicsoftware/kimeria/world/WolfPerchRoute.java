@@ -47,6 +47,9 @@ abstract class WolfPerchRoute {
     /** The room's jumps for a hero walking right; true on the frame he presses jump. */
     abstract boolean jumps(Level level);
 
+    /** True while the room's other threats (a stone, a cone) ask a hero walking on to stand where he is; he presses nothing. */
+    boolean stands(Level level) { return false; }
+
     /** Adds this frame's keys to {@code held} (and {@code pressed} for a jump or a swing); the caller clears both every frame. */
     void drive(Level level, Set<Integer> held, Set<Integer> pressed) {
         if (!patient) {
@@ -75,6 +78,7 @@ abstract class WolfPerchRoute {
     private boolean pouncing() { return wolf.state() == Wolf.State.POUNCE_COIL || wolf.state() == Wolf.State.POUNCE; }
 
     private void walk(Level level, Set<Integer> held, Set<Integer> pressed) {
+        if (stands(level)) return;
         held.add(Input.Keys.D);
         if (jumps(level)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
     }

@@ -4,6 +4,7 @@ import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
+import com.jlogicsoftware.kimeria.entity.enemy.Magpie;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -26,7 +27,7 @@ class ForestRidgeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 8.47f, ASSIST_MASTERED_S = 7.80f, SLOWEST_START_S = 12.67f;
+    private static final float MASTERED_S = 9.65f, ASSIST_MASTERED_S = 10.33f, SLOWEST_START_S = 14.60f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -38,6 +39,15 @@ class ForestRidgeTest {
     private static Wolf wolf(Level level) {
         for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof Wolf w) return w;
         return null;
+    }
+
+    /**
+     * The wolf with no magpie over it: the sweeps of a hero who only walks on measure the wolf's answers (D158, D165). With the bird
+     * none of those heroes gets out ({@code Forest3NewRoomsTest.theRidgeKillsAHeroWhoLeavesOutAnyAnswer}).
+     */
+    private static Level alone(Level level) {
+        level.objects.removeIf(Magpie.class::isInstance);
+        return level;
     }
 
     private void setLonger(boolean longer) throws Exception {
@@ -108,7 +118,7 @@ class ForestRidgeTest {
         int[][] pins = {{23, 18, 19, 21}, {3, 38, 18, 22}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
-            assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", ForestRidgeRoute::careless, -1), "assist " + (assist == 1));
+            assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.careless(alone(level), wait), -1), "assist " + (assist == 1));
         }
     }
 
@@ -120,9 +130,9 @@ class ForestRidgeTest {
         int[][] walks = {{32, 9, 20, 20}, {27, 14, 16, 24}}, stands = {{26, 15, 20, 20}, {27, 14, 17, 23}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
-            assertArrayEquals(walks[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(level, wait, 0), -1),
+            assertArrayEquals(walks[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(alone(level), wait, 0), -1),
                 "walks on at once, assist " + (assist == 1));
-            assertArrayEquals(stands[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(level, 0, wait), -1),
+            assertArrayEquals(stands[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(alone(level), 0, wait), -1),
                 "stands on the floor first, assist " + (assist == 1));
         }
     }
@@ -136,7 +146,7 @@ class ForestRidgeTest {
         int[][] pins = {{41, 0, 40, 0}, {21, 20, 22, 18}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
-            assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(level, 0, wait), 0),
+            assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(alone(level), 0, wait), 0),
                 "assist " + (assist == 1));
         }
     }
@@ -152,7 +162,7 @@ class ForestRidgeTest {
             int bitten = 0, out = 0;
             for (int delay = 0; delay <= LAST_START; delay += START_STEP) {
                 Level level = level();
-                WolfRoomRuns.Run run = run(ForestRidgeRoute.careless(level, 0), level, delay, -1);
+                WolfRoomRuns.Run run = run(ForestRidgeRoute.careless(alone(level), 0), level, delay, -1);
                 assertTrue(run.killedIn() == null || run.killedIn() == Wolf.State.RECOVER, "no stomp outside its recovery: " + run);
                 if (run.out()) { out++; assertTrue(run.seconds() <= 8f, "out in " + run.seconds()); } else bitten++;
             }
@@ -171,7 +181,7 @@ class ForestRidgeTest {
             for (int delay = 0; delay <= LAST_START; delay += 12)
                 for (int after = 0; after < 60; after += 6) {
                     Level level = level();
-                    WolfRoomRuns.Run run = run(ForestRidgeRoute.careless(level, 0), level, delay, after);
+                    WolfRoomRuns.Run run = run(ForestRidgeRoute.careless(alone(level), 0), level, delay, after);
                     if (!run.out()) bitten++;
                     assertNull(run.killedIn(), "walking forward never kills it");
                 }
@@ -245,8 +255,8 @@ class ForestRidgeTest {
     /** The retry figures of the card: no jump over the first root, over the tuft, or over the second root. */
     @Test void aHeroWhoMissesAThornJumpIsHitAtTheCardsTimes() {
         assertEquals(.75f, -drive(0f, null), .1f, "the first root, the cheapest death");
-        assertEquals(7.13f, -drive(575f, null), .1f, "the tuft");
-        assertEquals(8.02f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
+        assertEquals(8.32f, -drive(575f, null), .1f, "the tuft");
+        assertEquals(9.20f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
     }
 
     /**

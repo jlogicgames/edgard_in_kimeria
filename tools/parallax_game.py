@@ -141,8 +141,8 @@ FOREST_3 = {
     'forest-tumble': (('near-fern', -88, 0),),
     'forest-ruts': (('near-fern', -88, 0),),
     'forest-cones': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
-    'forest-glade': (('near-fern', -88, 0), ('near-canopy', 732, 0), ('roots-curtain', 60, -16)),
-    'forest-ridge': (('near-fern', -88, 0), ('near-sprig', 822, 0)),   # none over the Bat above the ledge (x 248 to 264, D243)
+    'forest-glade': (('near-fern', -88, 0), ('roots-curtain', 60, -16)),   # a stone: no canopy (D113)
+    'forest-ridge': (('near-fern', -88, 0), ('near-sprig', 822, 0)),   # none over the Bat above the ledge (x 248 to 264, D243); a thrower: no canopy (D113)
     'forest-copse': (('near-fern', -88, 0), ('near-sprig', 1878, 0)),
     'forest-teeth': (('near-fern', -88, 0),),   # a stone or a thrower: no canopy (D113)
     'forest-chimes': (('near-fern', -88, 0),),
@@ -304,7 +304,7 @@ MORE_BOTTOM = {
                      ('clump-fern', 402, 304)),
     'forest-fissure': (('rise-reeds', 100, 130), ('clump-mixed', -96, 304), ('tuft', 80, 284), ('clump-fern', 175, 304),
                        ('tuft', 324, 296)),
-    'forest-glade': (('rise-reeds', 672, 130), ('rise-fern', 847, 112), ('clump-fern', -96, 304), ('clump-leaves', 53, 304),
+    'forest-glade': (('rise-fern', 847, 112), ('clump-fern', -96, 304), ('clump-leaves', 53, 304),
                      ('clump-grass', 216, 304), ('clump-mixed', 530, 304), ('clump-fern', 706, 304), ('tuft', 855, 284)),
     'forest-roost': (('clump-mixed', -96, 304), ('clump-fern', -24, 296), ('tuft', 383, 296), ('clump-mixed', 621, 304)),
     'forest-hollow': (('clump-mixed', -96, 304), ('clump-mixed', 443, 304), ('clump-fern', 764, 296)),
@@ -350,7 +350,7 @@ MIDDLE = {
     'forest-1-spider': (('vine-curtain', 500, -16), ('near-sprig', 888, 0)),
     'forest-1-route': (('near-canopy', 448, 0), ('rise-reeds', -58, 130)),
     'forest-entry': (('near-sprig', 464, 0), ('rise-reeds', -41, 130)),
-    'forest-glade': (('near-sprig', 452, 0), ('rise-reeds', -73, 130)),
+    'forest-glade': (('near-sprig', 452, 0), ('near-sprig', 657, 0), ('rise-reeds', -73, 130)),
     'forest-roost': (('near-fern', 336, 0), ('rise-fern', -244, 112), ('rise-fern', 694, 112)),
     'forest-hollow': (('near-sprig', 464, 0), ('rise-reeds', 516, 130)),
     'forest-scree': (('near-sprig', 606, 0), ('near-sprig', 460, 0), ('rise-reeds', 216, 130), ('rise-fern', 1052, 112)),

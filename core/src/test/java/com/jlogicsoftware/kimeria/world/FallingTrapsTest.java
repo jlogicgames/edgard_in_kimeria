@@ -611,13 +611,13 @@ class FallingTrapsTest {
         assertEquals(2, one.split("type=\"FallingBranch\"", -1).length - 1, "forest-1: two branches (#500)");
         assertEquals(4, one.split("type=\"FallingStone\"", -1).length - 1, "forest-1: three stones (#500) and the guard cave's (#960)");
         // #261 (D59): forest-2 has no branch; its stones are in forest-canopy, forest-roost (#330) and forest-gate (#947);
-        // forest-3 (D243) has one in forest-fork (#856), one in forest-copse, one each in forest-burr, forest-teeth and forest-wolfrun (#954) and nine in its two cave side rooms (#873).
+        // forest-3 (D243) has one in forest-fork (#856), one in forest-copse, one each in forest-glade, forest-burr, forest-teeth and forest-wolfrun (#954) and nine in its two cave side rooms (#873).
         String two = Gdx.files.internal("tiles/forest-2.tmx").readString();
         assertFalse(two.contains("FallingBranch"), "forest-2 has no branch");
         assertEquals(8, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: eight stones on the route (three, two in scree, one in weir and two in verge, #952)");
         String three = Gdx.files.internal("tiles/forest-3.tmx").readString();
         assertFalse(three.contains("FallingBranch"), "forest-3 has no branch");
-        assertEquals(14, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: five stones on the route (three in the rooms of #954), nine in its side rooms (#873)");
+        assertEquals(15, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: six stones on the route (four from #954), nine in its side rooms (#873)");
         String text = Gdx.files.internal("tiles/forest-0.tmx").readString();
         assertEquals(1, text.split("type=\"FallingBranch\"", -1).length - 1, "D48: one branch");
         assertEquals(1, text.split("type=\"FallingStone\"", -1).length - 1, "D48: one stone");
@@ -635,7 +635,7 @@ class FallingTrapsTest {
             }
             for (RoomLayout.Decoy decoy : load(map).roomLayout.decoys) stones += checkStonesStartAtTheirLips(map, sideRoom(map, decoy));
         }
-        assertEquals(27, stones, "forest-0 one, forest-1 three on the route and one in its side room (#960), forest-2 eight (#952), forest-3 five on the route (#954) and nine in its two side rooms (#873)");
+        assertEquals(28, stones, "forest-0 one, forest-1 three on the route and one in its side room (#960), forest-2 eight (#952), forest-3 six on the route (#954) and nine in its two side rooms (#873)");
     }
 
     private static int checkStonesStartAtTheirLips(String map, Level l) {
