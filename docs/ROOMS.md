@@ -568,6 +568,52 @@ whose numbers may only go down. After building or changing a room, run `./gradle
 `core/build/reports/blind-runner.txt`: it says where the runs die. A room most runs leave alive needs a threat where they get through,
 and one that kills them all at its first object leaves the rest of it unmeasured.
 
+## A room asks for jumps (D271)
+
+Every ordinary room makes the player jump on its mastered route: at least 3 required jumps in `forest-1`, 4 in `forest-2`, 5 in `forest-3` and 6 in
+`forest-4`. From `forest-2` on, one **chain** too: required jumps in a row with a threat beside them, 2 in `forest-2` and 3 in `forest-3` and
+`forest-4`. The tutorial, a `lesson`, the boss's room, a `rest` or `reward` room and the caves are outside it (what the exemption carries: a lesson and a
+calm room put nothing at stake; a cave is a side trip under D205, whether it should ask for jumps too is open on [#971](https://github.com/jlogicgames/edgard_in_kimeria/issues/971)).
+
+- **A jump is required** when without it the hero cannot be where he lands: he lands at least 12 px higher (a ledge or step; there is no step-up), a
+  block on the floor under the arc rises at least 12 px (a log), a column under the arc has no floor (a pit), or a floor trap stands under the arc. A hop on flat floor is not counted.
+- **A chain** is required jumps in a row, each take-off within 32 px of the last landing (no flat floor to stand on between them), with a lethal object
+  other than the thing jumped (a swarm, a thorn, a stone, a monster) within 96 px of the whole chain. The card names it (`Jump chain: N beside <id>`).
+- **Measured, not guessed.** The route test the card names calls `RouteJumps.observe(player)` once per frame, then asserts the counts
+  (`assertEquals(N, jumps.required(...), "jumps")`, `assertEquals(K, jumps.longestChain(...), "chain")`); `RoomRulesTest` reads the card and that source.
+  The route is the scripted mastered one that pins `Beat time`; a jump the script makes that nothing needs is not counted.
+- **Beside D105, D167 and D220.** Plain geometry still is not a beat (D105): a pit or a ledge gives a required jump, not a beat, so a room keeps its three
+  beats of two elements besides. A floor trap on the route is both: a beat and, when it must be jumped, a required jump. Passages stay at least 48 px (D167)
+  and uneven ground still comes with a trap (D220). A jumping stretch carries threats and is no padding (D218); the room stays under 20 s at its slowest start.
+- **The ratchet.** `RoomRulesTest.JUMP_RATCHET` lists the ordinary rooms that were below the rule when it landed; it may only shrink as
+  [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973), [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974) and
+  [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) rework `forest-1`, `forest-2` and `forest-3`, and a room that passes must leave it.
+  `forest-4` is built to the rule from its first room ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)).
+
+## A room's shape (D272)
+
+Each card names the room's **shape** from one fixed list. In a level, no two rooms in a row have the same shape and no shape is used more than twice
+(the boss's room and the caves are left out of the sequence; the tutorial is not judged). The list, each with what in the map makes a room that shape:
+
+| Shape | The test | Checked against the map |
+| --- | --- | --- |
+| `flat` | the ground has no pit and no step over 16 px | yes |
+| `ledges` | no pit, at least one step over 16 px, and the ground ends within 48 px of where it began | yes |
+| `rise` | the ground ends at least 48 px higher than it began | yes |
+| `descent` | the ground ends at least 48 px lower than it began | yes |
+| `pits` | at least one pit (a run of columns with no floor) | yes |
+| `bumps` | six or more steps in the ground: a rolling floor | yes |
+| `shelves` | two or more one-way platforms to stand on over a drop or a fall | yes (two platforms) |
+| `climb` | the route gains height by ladders, branches or a lift, not by the ground | card |
+| `shaft` | a tall, narrow room whose route is mostly vertical | card |
+| `tunnel` | a low ceiling over the route | card |
+| `arena` | the boss's room only | role |
+| `cave` | a side room only (D209) | role |
+
+A card writes the shape first, then a few words (`| Shape | pits, two gaps and a ledge |`); `RoomRulesTest` reads the first word. The ground is
+the top of the solid stack joined to the map's bottom per 16 px column, one-way platforms and walls left out (the same measure as `docs/PLAYTEST_7.md`). `RoomRulesTest.SHAPE_RATCHET` lists the levels whose rooms await the rework (`forest-1` to `forest-3`); it may only shrink, and a
+level that passes must leave it. The shape comes with the card, before the map (`kimeria-room-design`).
+
 ## Replay budget (#70)
 
 An ordinary room takes **5 to 10 seconds of mastered traversal between recovery

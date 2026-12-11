@@ -53,6 +53,9 @@ by a two-column table. Keys, in this order:
 | Beats | yes, outside `lesson`, `boss`, `rest`, `reward` | the required route's beats in rising map x, `id@x`, comma-separated: one placed instance of an element whose Beat kind counts, `x` inside that object's span (its box, a polyline's points, a horizontal patrol), each object backing one beat; a `skill` beat names its geometry's x; two instances of one element within 96 px are one beat, listed once (D105) |
 | Beat time | with Beats | `seconds (`TestClass`)`: the zero-charge mastered required time, the first time `Mastered route` states, pinned within 0.1 s in that test as a float literal (D105) |
 | First meeting | when a room outside `lesson` and `boss` introduces an element that counts as a beat | one entry per such element, separated by `;`: `id: beat k`, then `, retry R s` when it is not among the first two beats, then `pocket at x N` (the hero's centre at the safe spot just before that beat) and the test method that pins it in backticks (`FirstMeetingPocketTest.method`, whose body names the room, the element id and N); no `;` inside an entry (D105) |
+| Shape | yes, every card | one of `flat`, `ledges`, `rise`, `descent`, `pits`, `bumps`, `shelves`, `climb`, `shaft`, `tunnel`, then a few words; `arena` for the boss's room, `cave` for a side room; no two rooms in a row of one shape and none more than twice in a level (D272, [ROOMS.md](ROOMS.md#a-rooms-shape-d272)) |
+| Jumps | outside `lesson`, `boss`, `rest`, `reward`, side rooms and `forest-0`, unless the room stands in `JUMP_RATCHET` | ``N (`TestClass`)``: the required jumps of the mastered route, counted by the route test with `RouteJumps` and asserted there as `assertEquals(N, ..., "jumps")`; at least 3, 4, 5 and 6 in `forest-1` to `forest-4` (D271, [ROOMS.md](ROOMS.md#a-room-asks-for-jumps-d271)) |
+| Jump chain | from `forest-2`, same exemptions | ``N beside <element id> (`TestClass`)``: required jumps in a row with no flat floor between, the threat one of the card's Beats, asserted as `assertEquals(N, ..., "chain")`; at least 2 in `forest-2`, 3 in `forest-3` and `forest-4` (D271) |
 | Below density | none: no shipped room is exempt since #500 (the gate rejects the field) | the measured beats, time and pace, and the issue that reworks the room (D105) |
 | Optional | no | optional routes and rewards |
 | D26 | no | how every mandatory exit stays reachable |
@@ -161,6 +164,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 1 of 6 |
 | Role | lesson |
+| Shape | shelves |
 | Purpose | Cause and effect, safely: a lever starts and stops a lift beside it, which hangs above the walking line and never bars the exit (D127). |
 | Introduces | lever, lever-platform, honey-fungus |
 | Develops | - |
@@ -179,6 +183,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 2 of 6 |
 | Role | lesson |
+| Shape | rise |
 | Purpose | A lever changes the route: it lowers the ladder to the exit ledge. |
 | Introduces | ladder, proximity-thorn |
 | Develops | - |
@@ -198,6 +203,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 3 of 6 |
 | Role | lesson |
+| Shape | flat |
 | Purpose | A lever moves an obstacle: the wall across the corridor. |
 | Introduces | lever-wall, falling-branch |
 | Develops | - |
@@ -217,6 +223,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 4 of 6 |
 | Role | lesson |
+| Shape | rise |
 | Purpose | Ride a platform the lever starts and stops, up to the exit ledge. |
 | Introduces | falling-stone |
 | Develops | lever-platform: met as the lift of `forest-0-lever` (D127), now the only way up to the exit ledge |
@@ -236,6 +243,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 5 of 6 |
 | Role | lesson |
+| Shape | pits |
 | Purpose | Carry a stone and throw it at a lever out of reach across the chasm. |
 | Introduces | carry-throw, touch-explosive |
 | Develops | - |
@@ -255,6 +263,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 6 of 6 |
 | Role | lesson |
+| Shape | pits |
 | Purpose | A support that gives way: cross the falling platform before it drops. |
 | Introduces | crumble-support |
 | Develops | touch-explosive: the stump now stands on the walking route and is lit by touch, not by a throw |
@@ -275,6 +284,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-1, play order 2, room 1 of 12 (800 px, x 3520-4320: placed after the tree room on the map, first in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | pits |
 | Purpose | The first enemy: it walks its ground, notices you in half a second and charges, but a fallen log holds it; step up on the log and read its raised arm, then sword or stomp it (or run on past it); a loose branch, a pit and an exploding stump on the way to the refill, which gives a spent charge back. |
 | Introduces | redmob, fireball-refill |
 | Develops | - |
@@ -328,6 +338,7 @@ x    3520 3552     3712 3728-3760 3776    3872     3984     4112   4208 4256    
 | --- | --- |
 | Level | forest-1, play order 2, room 2 of 12 (640 px, one screen, x 4960-5600: appended after the lever room on the map, second in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | pits |
 | Purpose | A trap whose trigger is in plain sight: jump the trip vine, or trip it, stop and let the log swing by; then jump a pit, land right by a loose stone and keep walking, and beat the RedMob at the exit. |
 | Introduces | deadfall, lore-page |
 | Develops | - |
@@ -368,6 +379,7 @@ x    4960 4992  5092-5108   5182 --- 5282  5292   5392    5472   5544    5600
 | --- | --- |
 | Level | forest-1, play order 2, room 3 of 12 (640 px, one screen, x 0-640: the first half of the old trap course, split under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500), D110) |
 | Role | variation |
+| Shape | pits |
 | Purpose | Machinery that runs by itself: cross the crumbling platforms, pass the escalators that never stop, open the wall with its lever and jump the pit between the two escalators. |
 | Introduces | running-platform |
 | Develops | - |
@@ -390,6 +402,7 @@ x    4960 4992  5092-5108   5182 --- 5282  5292   5392    5472   5544    5600
 | --- | --- |
 | Level | forest-1, play order 2, room 4 of 12 (640 px, one screen, x 640-1280: the trap course, split from the escalators under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500), D110) |
 | Role | variation |
+| Shape | pits |
 | Purpose | A spore cloud that keeps its own time, read from the entrance and crossed in its calm; then the known RedMob and a log that crumbles over a lethal pit. |
 | Introduces | puffball |
 | Develops | crumble-support: the log crumbles over a lethal pit, not a recoverable drop |
@@ -425,6 +438,7 @@ x  656    784   896-1008    1024-1200       1248
 | --- | --- |
 | Level | forest-1, play order 2, room 5 of 12 (640 px, one screen) |
 | Role | lesson |
+| Shape | rise |
 | Purpose | One lever drives two mechanisms in opposite states: pulling it lowers the ladder and stops the lift, pulling again raises the ladder and restarts the lift; both are in view when it is pulled, and a wrong pull costs nothing. |
 | Introduces | - |
 | Develops | lever: one lever now drives two mechanisms at once, a ladder and a lift, so the player must read both effects, not one |
@@ -445,6 +459,7 @@ x  656    784   896-1008    1024-1200       1248
 | --- | --- |
 | Level | forest-1, play order 2, room 6 of 12 (1120 px, x 6880-8000: appended at the map's end, listed after `forest-1-lever` in the `Rooms` list, which sets the play order; widened from 640 px by #500) |
 | Role | variation |
+| Shape | shelves |
 | Purpose | Two monsters, one at a time, then two known traps: make the spider miss and strike it; step up out of the snail's line and watch it notice you, then jump its gob; keep going under a loose stone and over the rock behind it; jump a thorn tuft. |
 | Introduces | spider, snail |
 | Develops | - |
@@ -486,6 +501,7 @@ x    6880 6912     7136  7184  7232   7440-7472  7584 7600        7744       787
 | --- | --- |
 | Level | forest-1, play order 2, room 7 of 12 (640 px, one screen, x 5600-6240: appended at the map's end, listed after `forest-1-spider` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | flat |
 | Purpose | A thorn arm grows over a ladder top on a clock: jump a thorn root, walk under a loose branch, watch the arm from the ladder's foot, wait on the ladder, climb out when it pulls back. |
 | Introduces | bramble |
 | Develops | ladder: its top is now a place to wait and watch, and leaving it is timed |
@@ -525,6 +541,7 @@ x    5600 5760              5904 5920                    6160     6192 6208 6224
 | --- | --- |
 | Level | forest-1, play order 2, room 8 of 12 (640 px, one screen, x 8000-8640: at the map's end, listed after `forest-1-bramble` in the `Rooms` list, which sets the play order; moved 480 px right when `forest-1-spider` grew, #500) |
 | Role | combination |
+| Shape | climb |
 | Purpose | The hero must wait on the block for the lift: the snail on the block top makes him jump, the spider coming up the block's far face punishes him for standing still; finish the snail, bait the spider and strike it, shoot it as it tops the edge, or be bitten waiting. |
 | Introduces | - |
 | Develops | spider: the wall climb. It comes up the block's far face to a hero it cannot reach on the floor (it never strikes from a wall), so a block is no refuge: the hero must meet it on the block top |
@@ -578,6 +595,7 @@ x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512      
 | --- | --- |
 | Level | forest-1, play order 2, room 9 of 12 (832 px) |
 | Role | variation |
+| Shape | rise |
 | Purpose | A snail under the ladder slab fires along the entrance floor: jump its gob and finish it; then one lever, two supports in opposite states: choose the optional ladder or the mandatory lift, and pay a one-shot step for a refill; a spider on the ladder slab drops on its silk thread at anyone who stops under the slab's end; the bat guards the lift. |
 | Introduces | bat-enemy |
 | Develops | crumble-support: a one-shot step whose loss closes the optional refill until Restart Level; fireball-refill: the bat gives a reason to spend a charge, so the refill is worth something; spider: it drops from above on its thread at a hero under the slab's lip, so stepping back along the floor is no longer the answer: never stop under a lip, or step aside and strike it as it hangs |
@@ -601,6 +619,7 @@ x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512      
 | --- | --- |
 | Level | forest-1, play order 2, room 10 of 12 (768 px) |
 | Role | combination |
+| Shape | flat |
 | Purpose | A guard that cannot be jumped, under a spore cloud: time the sword, pay a charge, or take the roof route; then a beetle on the open floor past the tunnel: shoot it, lure it to commit and step back, or jump past it (D172). |
 | Introduces | beetle, decoy-portal |
 | Develops | redmob: a guard in a 48 px tunnel that still cannot be jumped or stomped (a jump there lifts the hero's feet to 8 px under the guard's head), so it must be beaten or avoided by the roof |
@@ -625,6 +644,7 @@ x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512      
 | --- | --- |
 | Level | forest-1, side room of `forest-1-guard` (640 px, one screen, x 8640-9280; not in the linear list, [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), [D261](DECISIONS.md#d261-a-caves-width-goes-by-its-level-960-2026-12-11-amends-d205)) |
 | Role | challenge |
+| Shape | cave |
 | Purpose | The first cave of the game, a simple one: a ride over a pit on a running platform, where the question is when to jump ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). |
 | Introduces | - |
 | Develops | - |
@@ -660,6 +680,7 @@ x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512      
 | --- | --- |
 | Level | forest-1, play order 2, room 11 of 12 (640 px, one screen, x 6240-6880: appended at the map's end, listed after `forest-1-guard` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | climb |
 | Purpose | Pass under the floor hive in its calm, climb through the ladder hive's curtain, then step off the ladder onto the ledge where a spider guards the exit: make it miss and strike it. |
 | Introduces | hanging-hive |
 | Develops | - |
@@ -702,6 +723,7 @@ x    6240 6272  6336        6424 6440-6464         6588 6604-6628 6624          
 | --- | --- |
 | Level | forest-1, play order 2, room 12 of 12 (640 px, one screen) |
 | Role | reward |
+| Shape | climb |
 | Purpose | The calm after the hive and the level's one reward room: nothing in it can kill. Walk to the first coin, then climb a tree by jumping up through its branches (a grey branch gives way and carries you down alive, so keep climbing) to the level's end on the crown. |
 | Introduces | branch-climb, coin |
 | Develops | crumble-support: on a climb a broken branch costs height, not life, and the escape is upward (the next branch), not across, and the rotten column falls behind the climber, so a stop rides him down to the floor |
@@ -725,6 +747,7 @@ x    6240 6272  6336        6424 6440-6464         6588 6604-6628 6624          
 | --- | --- |
 | Level | forest-2, play order 3, room 1 of 14 (x 0-736, 736 px, 1.15 screens) |
 | Role | variation |
+| Shape | pits |
 | Purpose | New ground, a new enemy and a new, hidden trap before any climbing: a YellowMob charges, is stopped by a low earth block and is stomped from it; climb the stair over the first pit past a Bat; on the floor after it a leg-hold trap lies under leaves (two tooth tips, sinew wraps and a peg show): stand short of it, let it snap empty and walk over it shut (or jump it); then jump the second pit from its edge, over a second leg-hold on the far lip, to the exit. |
 | Introduces | yellowmob, leg-hold |
 | Develops | - |
@@ -764,6 +787,7 @@ own floor.
 | --- | --- |
 | Level | forest-2, play order 3, room 2 of 14 (x 736-1296, 560 px, 0.875 screen; was 544 px, #794) |
 | Role | variation |
+| Shape | climb |
 | Purpose | The two tall walls cannot be climbed: climb the tree in front of them and wait on its top branch for the bat that flies up and down between the walls, then leap across the first wall on to the second while the bat sinks; drop from it on to the YellowMob, then the RedMob guards the exit. |
 | Introduces | - |
 | Develops | branch-climb: the climb is no longer the goal (the crown of `forest-1-tree`) but the run-up for a leap: from the top branch a run jump crosses the first wall and lands on the second wall's 16 px top |
@@ -814,6 +838,7 @@ y 304  ==================================
 | --- | --- |
 | Level | forest-2, play order 3, room 3 of 14 (640 px, one screen, x 3008-3648: appended at the map's end, listed after `forest-walls` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | rise |
 | Purpose | A burl on the floor lances a root up on a clock: watch the first one alone on open floor, pass as soon as it sinks and jump the pit right behind it to the branch, then climb through the branch the second one pierces, waiting on the branch for a thrust to end; on the ledge a beetle guards the exit: shoot it from the lip, lure it to commit and step back, or, with the assist only (D172), walk on past it. |
 | Introduces | clocked-column |
 | Develops | - |
@@ -858,6 +883,7 @@ x    3008 3040       3224-40           3312    3344-60 3376   3424      3508-356
 | --- | --- |
 | Level | forest-2, play order 3, room 4 of 14 (960 px, 1.5 screens, x 5952-6912: in the map's free stretch after `forest-hollow`, listed after `forest-fissure` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | pits |
 | Purpose | Meet the stone that strikes ahead of a runner in a room of its own, stop short of its shards and let it fall, then stop again for a second one on the lip of a pit, run the two rotten logs over the pit without a stop, jump a thorn root and beat the yellow mob. |
 | Introduces | - |
 | Develops | falling-stone: the stone strikes ahead of a runner (D229), so the hero stops short of the shards and lets it land before he walks on, and the second one lands on the pit's lip, where the logs behind it must be run without a stop: stop, and then do not |
@@ -888,6 +914,7 @@ x    3008 3040       3224-40           3312    3344-60 3376   3424      3508-356
 | --- | --- |
 | Level | forest-2, play order 3, room 5 of 14 (736 px, 1.15 screens, x 4480-5216: appended at the map's end, listed after `forest-fissure` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | flat |
 | Purpose | Meet the flying beetle from under a low ledge it cannot dive through, watch it hear the hero, fly up over the ledge and hang above him, then get away from where its dive points; a thorn root before it and, after it, a stone that strikes ahead of a runner (stop short and let it fall). |
 | Introduces | flying-beetle |
 | Develops | - |
@@ -935,6 +962,7 @@ y 304 ================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 6 of 14 (880 px, 1.4 screens, x 6912-7792: in the map's free stretch, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | pits |
 | Purpose | Stand still on a ledge before a leg-hold while the snail across the pit spits exactly there, hop the gob on the spot, cross the shut jaws and the wide pit behind them, and take the last pit while the bat flies high. |
 | Introduces | - |
 | Develops | - |
@@ -963,6 +991,7 @@ y 304 ================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 7 of 14 (736 px, 1.15 screens, x 5216-5952: appended at the map's end, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | shelves |
 | Purpose | Meet the mosquito swarm on open floor with a stone beside the hero, find that the sword cannot kill it, then jump a low swarm head on, jump a thorn root, and jump a second root and the rising swarm behind it in one leap while the swarm hangs low. |
 | Introduces | mosquito-swarm |
 | Develops | - |
@@ -1008,6 +1037,7 @@ y 304 ===============================================
 | --- | --- |
 | Level | forest-2, play order 3, room 8 of 14 (880 px, 1.4 screens, x 7792-8672: in the map's free stretch, listed after `forest-hollow` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | ledges |
 | Purpose | Stop for a stone that strikes ahead exactly where a low swarm crawls along the floor, so that the one who stands is stung and the one who hops on is struck; then beat a RedMob. |
 | Introduces | - |
 | Develops | - |
@@ -1036,6 +1066,7 @@ y 304 ===============================================
 | --- | --- |
 | Level | forest-2, play order 3, room 9 of 14 (x 1296-2480, 1184 px; x 1280-2464 before #794) |
 | Role | approach |
+| Shape | shelves |
 | Purpose | The forest's trap families one at a time before the boss. |
 | Introduces | thorn-vine, false-honey-fungus |
 | Develops | touch-explosive: the exploding root, with fireballs now in hand, makes the from-afar choice cost ammunition; crumble-support: the falling platforms hold an optional ascent to a coin that a bad landing spends; honey-fungus: its lethal look-alike twin |
@@ -1059,6 +1090,7 @@ y 304 ===============================================
 | --- | --- |
 | Level | forest-2, play order 3, room 10 of 14 (928 px, 1.45 screens, x 10176-11104: in the map's free stretch, listed after `forest-canopy` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | pits |
 | Purpose | One jump with three answers: over a pit, past a vertical swarm in the air and short of a thorn root where a running jump lands; then root and beetle in one jump, a second pit and a last root. |
 | Introduces | - |
 | Develops | - |
@@ -1087,6 +1119,7 @@ y 304 ===============================================
 | --- | --- |
 | Level | forest-2, play order 3, room 11 of 14 (928 px, 1.45 screens, x 11104-12032: at the map's end, listed after `forest-sieve` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | pits |
 | Purpose | A trap that asks for a jump where the jump is wrong: the beetle waits where a leap over the trip vine comes down. Trip it, step back, let both spend themselves; then a snail on a bank. |
 | Introduces | - |
 | Develops | - |
@@ -1115,6 +1148,7 @@ y 304 ===============================================
 | --- | --- |
 | Level | forest-2, play order 3, room 12 of 14 (800 px, 1.25 screens, x 9376-10176: listed after `forest-burrow` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | flat |
 | Purpose | A way out that is not there until you open it: walk a short gauntlet of known dangers to a lever beside a bare wall, pull it, and watch the exit portal grow from the middle of its oval; then walk into it. |
 | Introduces | lever-portal |
 | Develops | - |
@@ -1153,6 +1187,7 @@ y 304 ==================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 13 of 14 (832 px, 1.3 screens, x 3648-4480: in the map's free stretch after `forest-fissure`, listed after `forest-gate` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | pits |
 | Purpose | A platform that carries the hero into trouble: under the vine as it swings low, then to an islet as the hive rains. Walk against it, pass behind the vine, land on the islet's edge. |
 | Introduces | - |
 | Develops | - |
@@ -1181,6 +1216,7 @@ y 304 ==================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 14 of 14 (928 px, 1.45 screens, x 12032-12960: at the map's end, last in the `Rooms` list, which sets the play order; its `Checkpoint` ends the level) |
 | Role | challenge |
+| Shape | pits |
 | Purpose | One place to wait for a lance root, under a stone that strikes ahead and at the end of a swarm's line: draw the stone first, hop the swarm, wait, cross. Then a mob and a second stone past the last pit. |
 | Introduces | - |
 | Develops | - |
@@ -1214,6 +1250,7 @@ The wolf rooms with the side rooms of the last two, the first rooms of [#954](ht
 | --- | --- |
 | Level | forest-3, play order 4, room 1 of 17 (1040 px, 1.6 screens, x 0-1040): the first room of the level |
 | Role | variation |
+| Shape | pits |
 | Purpose | Meet the magpie, which throws at where a running hero will be: stop for its cone at a pit, and stop for it again where a snail shoots along the floor. |
 | Introduces | magpie |
 | Develops | - |
@@ -1242,6 +1279,7 @@ The wolf rooms with the side rooms of the last two, the first rooms of [#954](ht
 | --- | --- |
 | Level | forest-3, play order 4, room 2 of 17 (832 px, 1.3 screens, x 3648-4480: where it stood in `forest-2` until [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)) |
 | Role | variation |
+| Shape | ledges |
 | Purpose | Meet the wolf from a branch it cannot reach: jump a thorn root, hop on to a fallen trunk that hides you from the wolf, step out on the one-way branch, watch it notice you, sprint up, stand back and bay, then step off, dodge its bite and strike it; then a knot: a second thorn root stands in the reach of the wolf's lunge, and a stone that strikes ahead lands where the jump over it comes down. |
 | Introduces | wolf |
 | Develops | - |
@@ -1291,6 +1329,7 @@ y 304 ====================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 3 of 17 (976 px, 1.5 screens, x 1200-2176) |
 | Role | combination |
+| Shape | pits |
 | Purpose | The cone asks for a stop where only a rotten log bears him: send the magpie to throw at the edge, then run over the log and jump the pit while it reloads; the same again, with a bat in the way of the jump. |
 | Introduces | - |
 | Develops | - |
@@ -1319,6 +1358,7 @@ y 304 ====================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 4 of 17 (1024 px, 1.6 screens, x 4480-5504) |
 | Role | variation |
+| Shape | ledges |
 | Purpose | Meet the hedgehog from a step, then strike one at the mouth of a tunnel whose floor there fills with spores: wait outside until it is soft and the air clear; stop at the far mouth for a stone with another hedgehog past it. |
 | Introduces | hedgehog |
 | Develops | - |
@@ -1347,6 +1387,7 @@ y 304 ====================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 5 of 17 (864 px, 1.35 screens, x 5952-6816: where it stood in `forest-2` until D243) |
 | Role | variation |
+| Shape | flat |
 | Purpose | The wolf on a route: jump a thorn root, jump up to a one-way ledge and watch the wolf come down its two mounds, leaping a trench and a step, notice you, sprint up, stand back and bay; step off, dodge its bite and strike it; cross the mounds under a magpie, whose cones ask for a stop at the trench (where a wolf left alive catches him) and again between a thorn tuft and a second thorn root. |
 | Introduces | ingredient |
 | Develops | wolf |
@@ -1393,6 +1434,7 @@ y 304 ======================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 6 of 17 (912 px, 1.4 screens, x 12608-13520: in the map's free stretch, listed after `forest-ridge` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | ledges |
 | Purpose | A rolled hedgehog cannot be run through and the swarm over it cannot be jumped: wait and strike it soft; the second time a beetle stands before it, to be drawn from the bank first. |
 | Introduces | - |
 | Develops | - |
@@ -1420,6 +1462,7 @@ y 304 ======================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 7 of 17 (1024 px, 1.6 screens, x 13568-14592: at the map's end, listed after `forest-quill` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | bumps |
 | Purpose | Meet the rolling trunk: cross its line, go back and let it roll over the hollow you stand in; the second time a bat owns the way into the hollow and out of it. |
 | Introduces | rolling-trunk |
 | Develops | - |
@@ -1448,6 +1491,7 @@ y 304 ======================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 8 of 17 (1920 px, 3 screens, x 6816-8736: where it stood in `forest-2` until D243; its side room `forest-copse-den` is appended after it at x 8736-9376 and is not in the linear list) |
 | Role | combination |
+| Shape | pits |
 | Purpose | A long walk through the late Forest that combines two things the player already knows: a lance of root that sinks on a clock, with a flying beetle patrolling over the place where he must wait for it. Along the way a snail, a wolf, a low swarm, a spider, a pit, a thorn root and a 16 px step under the decoy's ledge; then a stone that strikes ahead falls where he would wait for the second burl, with a leg-hold trap right after it, before the exit. Two portals stand near the end; one is the exit, violet, the other, red with a red halo, is a choice that leads to a side room and is never on the route. |
 | Introduces | - |
 | Develops | - |
@@ -1494,6 +1538,7 @@ y 304 ====================================== ======================
 | --- | --- |
 | Level | forest-3, side room of `forest-copse` (640 px, one screen, x 8736-9376; not in the linear list, D205) |
 | Role | challenge |
+| Shape | cave |
 | Purpose | A gauntlet of known monsters between the hero and a portal he can see from the first frame, with a fireball charge as the prize. He fights or dodges his way across a floor of thorn roots, beetles and bats, and a pair of platforms with a spider on each, and the way out is a route he learns, never a roll. |
 | Introduces | - |
 | Develops | - |
@@ -1539,6 +1584,7 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 | --- | --- |
 | Level | forest-3, play order 4, room 9 of 17 (960 px, 1.5 screens, x 14592-15552) |
 | Role | combination |
+| Shape | bumps |
 | Purpose | Choose the hollow: the near one is full of spores, so run on past it to the clean one; then the only hollow has a lance of root in it, so send the trunk as the root sinks. |
 | Introduces | - |
 | Develops | - |
@@ -1566,6 +1612,7 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 | --- | --- |
 | Level | forest-3, play order 4, room 10 of 17 (1088 px, 1.7 screens, x 15552-16640) |
 | Role | combination |
+| Shape | ledges |
 | Purpose | A cone asks for a stop where a trip vine or a spider's thread punishes it: make the magpie throw at once, then do the other thing in its reload. |
 | Introduces | - |
 | Develops | - |
@@ -1593,6 +1640,7 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 | --- | --- |
 | Level | forest-3, play order 4, room 11 of 17 (1168 px, 1.8 screens, x 16640-17808) |
 | Role | challenge |
+| Shape | pits |
 | Purpose | Jaws on small islets, each with something over it: let them snap and cross them in the time they stay shut. The bat that sweeps the first islet is cut on landing; on the second the shut jaws are the only floor to stand on while the stone ahead falls. |
 | Introduces | - |
 | Develops | - |
@@ -1623,6 +1671,7 @@ It was the last ordinary room of the Forest until [#954](https://github.com/jlog
 | --- | --- |
 | Level | forest-3, play order 4, room 12 of 17 (1792 px, 2.8 screens, x 10176-11968: where it stood in `forest-2` until D243, after the rooms of [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855), listed after `forest-teeth` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | pits |
 | Purpose | One long walk through known obstacles, with two pits and a magpie over the lance root (the cone is spent first, then the root crossed in its calm inside the bird's reload), and with two portals in it: the real exit at the end, violet, and, before it, a red portal with a red halo on a ledge off the route. A walker who keeps to the floor passes the red portal and never touches it; the colour and the halo are the warning, and the player decides. |
 | Introduces | - |
 | Develops | - |
@@ -1662,6 +1711,7 @@ x      0          180    288     430       576       716   800    928  980  1080
 | --- | --- |
 | Level | forest-3, side room of `forest-fork` (one screen: 640 px wide, x 11968-12608, floor top y 304; appended after the linear rooms, D205) |
 | Role | challenge |
+| Shape | cave |
 | Purpose | A gauntlet of known monsters with the Mushroom as the prize and the way back in view from the first frame: it is escaped by one learned route, not by luck (D173). The crowd stands on the floor and on three platforms; the escape is the floor, the Mushroom a detour over the platforms. |
 | Introduces | - |
 | Develops | - |
@@ -1689,6 +1739,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | --- | --- |
 | Level | forest-3, play order 4, room 13 of 17 (864 px, 1.35 screens, x 17808-18672) |
 | Role | combination |
+| Shape | bumps |
 | Purpose | Two hollows to hide in from a trunk, each with its own clock: the first lies under a hive, the second under a swarm that sinks to its mouth. The trunk is sent at the moment that leaves the hollow safe. |
 | Introduces | - |
 | Develops | - |
@@ -1717,6 +1768,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | --- | --- |
 | Level | forest-3, play order 4, room 14 of 17 (1040 px, 1.6 screens, x 18672-19712) |
 | Role | combination |
+| Shape | pits |
 | Purpose | The wolf makes him run and the magpie punishes the run: fight the wolf standing. Then a pit with a stone on the near lip and a cone on the far one: two stops. |
 | Introduces | - |
 | Develops | - |
@@ -1745,6 +1797,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | --- | --- |
 | Level | forest-3, play order 4, room 15 of 17 (992 px, 1.55 screens, x 19712-20704) |
 | Role | combination |
+| Shape | pits |
 | Purpose | A hedgehog stands just past the reach of a thorn arm, in a trench 48 px high: wake it from outside, enter while the arm rests, strike it soft. Then a lift rises under a second arm, and is left while that arm rests. |
 | Introduces | - |
 | Develops | - |
@@ -1774,6 +1827,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | --- | --- |
 | Level | forest-3, play order 4, room 16 of 17 (880 px, 1.4 screens, x 20704-21584): the last room before the boss, so the healer's door is its exit (`Level.healerAhead`) |
 | Role | challenge |
+| Shape | bumps |
 | Purpose | The level's three new threats together: a trunk that sends the hero back to the hollow where the magpie's cone is about to fall, then a second trunk whose only hollow holds a hedgehog. |
 | Introduces | - |
 | Develops | - |
@@ -1802,6 +1856,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | --- | --- |
 | Level | forest-3, play order 4, room 17 of 17 (after `forest-brow`; x 2560-3008 as before D243; it moves on to `forest-4` with [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)) |
 | Role | boss |
+| Shape | arena |
 | Purpose | The Forest boss. |
 | Introduces | boss |
 | Develops | flying-beetle: summoned by the boss, it has no line to read, it follows the hero and dives one at a time, so the platforms are the shelter |
