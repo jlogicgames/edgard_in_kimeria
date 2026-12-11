@@ -474,7 +474,7 @@ class KimeriaGameRoomSaveTest {
     }
 
     /** Coins cross every level of the run, which is right only while every level is the Forest: a second stage must decide what the first one's coins buy. */
-    @Test void everyLevelIsTheForestAndTheForestHoldsACoinMoreThanThePrice() throws Exception {
+    @Test void everyLevelIsTheForestAndTheForestHoldsTwoCoinsMoreThanThePrice() throws Exception {
         for (String name : KimeriaGame.levelNames()) assertTrue(name.startsWith("forest-"), name);
         int total = 0;
         for (int index : new int[]{FOREST_1, FOREST_2, FOREST_3}) {
@@ -486,7 +486,7 @@ class KimeriaGameRoomSaveTest {
             }
             prefs.clear(); prefs.flush(); boot();
         }
-        assertEquals(PRICE + 1, total, "at most one coin may be skipped (D230)");
+        assertEquals(PRICE + 2, total, "two coins may be skipped: the Forest holds eight, the verge den's the eighth (#960, D230)");
     }
 
     @Test void anIngredientOfAnEarlierLevelCountsAndSurvivesTheQuit() throws Exception {
