@@ -1,6 +1,6 @@
 ---
 name: kimeria-progress-settings
-description: Implements and reviews Edgard in Kimeria persisted options, level-only saves, Continue/New Game and preference compatibility. Use when adding a setting, changing save validation or menu behavior, or fixing desktop/browser persistence without conflating it with in-memory room rollback.
+description: Implements and reviews Edgard in Kimeria persisted options, room saves, Continue/New Game and preference compatibility. Use when adding a setting, changing save validation or menu behavior, or fixing desktop/browser persistence without conflating it with in-memory room rollback.
 ---
 
 # kimeria-progress-settings (Claude Code pointer)

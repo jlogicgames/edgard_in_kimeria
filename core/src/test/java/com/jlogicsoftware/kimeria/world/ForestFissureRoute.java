@@ -11,19 +11,21 @@ import java.util.Set;
 
 /**
  * The mastered route of {@code forest-fissure} (#366, D91) with the ordinary controls, one frame at a time: walk to just
- * short of the floor fissure's column and go when a jet has ended; walk on to the foot of the branch and, when the branch
- * fissure's jet has ended, jump on to the branch, through its column and on to the ledge. There the beetle guards the exit
+ * short of the floor fissure's column and go when a jet has ended; jump the pit right behind it (x 3264-3328, #947) on to the
+ * branch and, unless the branch fissure is about to lance, go on through its column and on to the ledge. There the beetle guards the exit
  * (#327, D100): the free answer is the lure (walk at it until it commits, step back on to the ledge's lip out of its blast,
  * let it burst), or with a charge, one fireball from the lip; then walk to the exit. A beetle already gone (a collection
  * return) is walked past. Shared by {@code ForestFissureTest} (offsets, assist) and {@code RoomReplayTest} (D19 times).
  * World Y grows downward.
  */
 final class ForestFissureRoute {
-    /** The waiting places, in map x of the hero's body front (right edge), and the jump points (the fixture's recipe + 3008 - 640). */
-    static final float FLOOR_WAIT_GAP = 12f, BRANCH_WAIT = 3262f, BRANCH_JUMP = 3270f, LEDGE_JUMP = 3365f;
+    /** The waiting places, in map x of the hero's body front (right edge), and the jump points: over the pit from its lip (x 3264), off the branch. */
+    static final float FLOOR_WAIT_GAP = 12f, BRANCH_WAIT = 3340f, PIT_JUMP = 3258f, LEDGE_JUMP = 3365f;
     static final float BRANCH_TOP = 240f, LEDGE_TOP = 192f;
-    /** Go when the cycle is this young: a jet has just ended. */
-    static final float FLOOR_CUE = 1f, BRANCH_CUE = 0.5f;
+    /** At the floor fissure go when the cycle is this young: a jet has just ended. */
+    static final float FLOOR_CUE = 1f;
+    /** On the branch go when the jet is at least this far off: it takes 0.25 s from the waiting place to past the column. */
+    static final float BRANCH_LEAD = 0.5f;
     private static final float GROUND_SLACK = 0.5f;
     private final Rectangle blast = new Rectangle();
 
@@ -77,9 +79,9 @@ final class ForestFissureRoute {
         float floorColumn = floor.centerX() - EmberFissure.JET_WIDTH / 2f;
         if (!floorGo && front > floorColumn - FLOOR_WAIT_GAP) floorGo = justEnded(floor, FLOOR_CUE);
         boolean pastFloor = floorGo || front <= floorColumn - FLOOR_WAIT_GAP;
-        if (!branchGo && front >= BRANCH_WAIT) branchGo = justEnded(branch, BRANCH_CUE);
+        if (!branchGo && front >= BRANCH_WAIT) branchGo = !branch.jetActive() && branch.period() - branch.jetSeconds() - branch.cycleTime() >= BRANCH_LEAD;
         if (pastFloor && (branchGo || front < BRANCH_WAIT)) held.add(Input.Keys.D);
-        if (branchGo && !firstJump && ground && front >= BRANCH_JUMP) {
+        if (floorGo && !firstJump && ground && front >= PIT_JUMP) {
             held.add(Input.Keys.J); pressed.add(Input.Keys.J); firstJump = true;
         } else if (firstJump && !secondJump && ground && feet <= BRANCH_TOP + GROUND_SLACK && front >= LEDGE_JUMP) {
             held.add(Input.Keys.J); pressed.add(Input.Keys.J); secondJump = true;

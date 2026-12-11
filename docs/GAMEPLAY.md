@@ -131,9 +131,8 @@ until the page has had a user gesture, so the menu music waits for it. Other pla
 ## Rooms
 
 `forest-2` contains twelve rooms and two side rooms: the entry course (YellowMobs, Bats, two pits, the Bomb), a wall room
-with a tree to climb and a leap over two walls (split from the entry by #376, redesigned by #545), the fissure room (two ember fissures and a ledge beetle), the glade (the forest wolf,
-met from a one-way branch, #331), the roost (a thorn root, the flying beetle met from under a low ledge and a falling stone, #330), the hollow (two mosquito swarms around a thorn root, #645), the ridge (the wolf leaping two mounds, met from a one-way ledge, #525), the copse (a three-screen walk that combines the flying beetle with the clocked column among a falling stone, a snail, a wolf, a swarm, a spider and a leg-hold, with a red-ringed decoy portal on a ledge before the exit that leads to `forest-copse-den`, a one-screen gauntlet with a fireball charge as its prize, #855, D205), the gate (a thorn root, a RedMob and a leg-hold lead to a lever that opens the exit portal, which is not there until it is pulled, #852), a forest course with an ascending
-optional coin route, the fork (a three-screen walk through a bat, thorn roots, a leg-hold, a snail, a clocked column, a spider, a falling stone, a RedMob and a flying beetle, with a second, red portal with a red halo before the real exit, to a side room; its side room `forest-fork-den` is a full-crowd gauntlet with the Mushroom as its prize, #856, D205), and the authored boss chamber. The boss starts on a throne; sword
+with a tree to climb and a leap over two walls (split from the entry by #376, redesigned by #545), the fissure room (two lance roots on a clock: a pit right behind the first, the second through the branch that climbs to a ledge, and a beetle on it), the glade (the forest wolf,
+met from a one-way branch, #331), the roost (a thorn root, the flying beetle met from under a low ledge and a falling stone that strikes ahead of a runner, so he stops short of it, #330), the hollow (a low mosquito swarm, a thorn root, then a second root with a rising swarm behind it, both jumped at once while the swarm hangs low, #645), the ridge (the wolf leaping two mounds, met from a one-way ledge, #525), the copse (a three-screen walk that combines the flying beetle with the clocked column among a falling stone, a snail, a wolf, a swarm, a spider and a leg-hold, with a red-ringed decoy portal on a ledge before the exit that leads to `forest-copse-den`, a one-screen gauntlet with a fireball charge and three coins as its prizes, #855, D205), the gate (a RedMob, a leg-hold and a stone that strikes ahead lead to a lever that opens the exit portal, which is not there until it is pulled, #852), a forest course with an optional climb to one coin, the fork (a three-screen walk through a bat, thorn roots, a leg-hold, a snail, a clocked column, a spider, a falling stone, a RedMob and a flying beetle, with a second, red portal with a red halo before the real exit, to a side room; its side room `forest-fork-den` is a full-crowd gauntlet with the Mushroom and two coins as its prizes, #856, D205), and the authored boss chamber. The boss starts on a throne; sword
 and fireball hits can defeat him. Top contact bounces safely, up to three times in a row: after the third the boss tells
 (it stands still, its core flares white, specks are drawn in) and the fourth stomp is met by a lethal blast round its body
 (steer away, land elsewhere or hit it; [D204](DECISIONS.md#d204-the-forest-boss-answers-a-fourth-head-stomp-with-a-blast-2026-12-05-amends-d13-d157-d174)). The solid body blocks passage
@@ -193,18 +192,18 @@ coins; collected icons appear in one row beside the coin counter, without adding
 Items are provisional until the room/level exit or healer entry/return. Death restores
 only new provisional items;
 secured artifacts survive later deaths and level transitions. Restart Level restores its
-entry inventory. A new/continued run or exit to the main menu clears it.
-No artifact data is written to preferences or saves.
+entry inventory. A new run clears it. Entering a room saves what is secured, and Continue brings it back
+([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)).
 
 Artifacts alone give no boss bonus. The optional healer elixir (#84) grants **5x physical
 sword damage against the forest boss**; a magical fireball always removes 2 energy, with
 or without the elixir. The boss starts with 12 energy and six landed fireballs defeat it.
-The healer requires Bat, Mushroom and **all six unique coins authored in this forest**;
-prior-level coins do not count and are not spent. Payment consumes the two artifacts and
-forest coins; collection completion remains recorded separately. The elixir is drunk at once.
+The healer requires Bat, Mushroom and **six coins**, counted over every level of the Forest
+([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). Payment consumes the two artifacts and
+the six coins and leaves the rest; collection completion remains recorded separately. The elixir is drunk at once.
 It applies only to this boss, including retries until victory, and ends on boss defeat.
 Empowered sword hits produce 48 thicker blood droplets with longer trails and a mild screen shake.
-Restart Level, transition, New Game, Continue and leaving the run clear the effect.
+Restart Level, transition and New Game clear the effect; Continue in the boss's room keeps it (D226).
 
 Every monster dies from one hit. A monster killed by the sword also sprays a light burst of 12 crimson blood
 droplets away from the hero (#319); one killed by a fireball, a thrown stone or a stomp dies without any spray.

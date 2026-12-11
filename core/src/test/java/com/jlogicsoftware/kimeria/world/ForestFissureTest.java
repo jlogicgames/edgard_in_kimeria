@@ -204,8 +204,8 @@ class ForestFissureTest {
      * fireball from the entrance; the death in the burst from the entrance at start offset 0 and at worst over the offsets
      * (seconds from entering, the wait included); the mastered route over the offsets, fastest and slowest.
      */
-    private static final float LURE_S = 8.55f, FIREBALL_S = 8.18f, DEATH_S = 7.83f, DEATH_WORST_S = 11.22f, DEATH_WORST_AFTER_WAIT_S = 7.83f, ROUTE_FASTEST_S = 5.20f,
-        ROUTE_SLOWEST_S = 9.08f;
+    private static final float LURE_S = 7.17f, FIREBALL_S = 6.72f, DEATH_S = 6.25f, DEATH_WORST_S = 9.83f, DEATH_WORST_AFTER_WAIT_S = 6.43f, ROUTE_FASTEST_S = 4.78f,
+        ROUTE_SLOWEST_S = 7.67f;
     private static final float PIN_MARGIN = 0.1f;
 
     private float heroRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }

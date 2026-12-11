@@ -87,8 +87,8 @@ every mistake or use that target to erase a deliberate optional choice.
 Room changes belong to the live Level: forward exits and healer entry/collection
 returns secure them, revisit death rolls back to the latest secured state, and a
 first visit starts authored. Restart Level restores level-entry state under its
-existing inventory contract. Continue after closing the game still begins at the
-saved level's start; D26 adds no disk save for mutable objects.
+existing inventory contract. Continue after closing the game opens the last room entered as a death in it
+would ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)); mutable objects of the rooms behind it are not saved.
 
 The full game's length should come from developing mechanics, new enemies,
 combined obstacles, exploration and optional challenges. Repeating a long,
@@ -550,7 +550,7 @@ The original's seven remedy components helped lift the curse. In the remake's
 accepted direction, the tablet takes that mandatory role and ingredients offer
 help along the way. Seven does not become a mandatory future recipe size.
 
-The existing forest recipe is Bat + Mushroom + all six unique level coins. Its
+The existing forest recipe is Bat + Mushroom + six coins of the whole Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). Its
 elixir multiplies physical sword damage by five (ten before #874), reducing required swings from twelve to
 three. Magical fireballs always remove two boss energy, so six landed fireballs defeat a
 full-energy boss with or without the elixir. This does not increase starting ammunition.
@@ -582,7 +582,7 @@ offering, revise income, prices or stock.
 Define required/optional-route income, elixir price, ammunition price/purchase
 limit and carrying cap per stage. Freely buying ammunition would undo “three per
 stage”; explicitly balance total stock including purchases. The current MVP's
-“all unique level coins” recipe does not automatically become the full-game shop rule.
+“every Forest coin” idea does not automatically become the full-game shop rule.
 
 Mobility changes the solution space: higher jumps can bypass supports and levers.
 Rapid strikes change safe windows and fight duration. **Proposal:** test consumable
@@ -610,9 +610,9 @@ continuing after closing the application have different recovery boundaries.
 | First death of a New Game run | The healer's line that ties the silver thread, on the dialogue screen (`HEALER_FIRST_DEATH`, D81, D188). A flag is saved when it opens, so Continue never repeats it; New Game clears it; never on a later death, Restart Level or a collection return. A player who has not died by the first pre-boss meeting is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, D188), which sets the same flag. |
 | Fifth death of a New Game run | Once: the book opens on the child's drawing of Edgard lying dead and "No! Not like that!", and the page turns back, in place of the thread ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The room restores as on any death. |
 | Entering `forest-1-traps` or `forest-1-route` | The healer's one-line piece on the witch's traps or the fire gift, once per New Game, only on the room change (`tale` property, D188); a flag each is saved when it opens, like the first-death flag. |
-| Successful room exit | Secure results; remaining stock becomes the next room's starting stock. A room transition is not a persistent save. |
-| Level completion | Automatically save the next level. |
-| Continue after closing the game | Start the saved level from its beginning. Currently only the level index is saved. |
+| Successful room exit | Secure results; remaining stock becomes the next room's starting stock. Entering a room saves ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). |
+| Level completion | Automatically save the next level's start. |
+| Continue after closing the game | Open the last room entered, at its start, as a death in it would (D226). |
 | Restart Level | Restore level-entry state under the existing contract, distinct from a room retry. |
 
 A failed attempt rolls back ammunition expenditure and collection together with
@@ -639,14 +639,13 @@ hypothesis, including observation and attempts.
 Current persistence is documented in
 [D8](DECISIONS.md#d8-main-menu-has-continue-and-new-game) and
 [DEVELOPMENT.md](DEVELOPMENT.md#game-state-progress-and-saves).
-It does not save inventory or elixir. Besides the level, it saves the narrative state: whether this
-run's healer has said the first-death line (D81) and the witch and fire pieces (D188), how many deaths the run has had, up to the fifth (D217), and which spreads of the tale the run has been told, lore pages included (the bitmask behind "Tale so far", [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)). Stage → level → room hierarchy alone does
-not require mid-level saves or saving only at stage boundaries.
+It saves the room last entered with the inventory and, in the boss's room, the elixir (D226). Beside that, it saves the narrative state: whether this
+run's healer has said the first-death line (D81) and the witch and fire pieces (D188), how many deaths the run has had, up to the fifth (D217), and which spreads of the tale the run has been told, lore pages included (the bitmask behind "Tale so far", [D191](DECISIONS.md#d191-the-pause-menu-keeps-the-tale-so-far-775-2026-12-04-amends-d133-d186)). The save is written at every room entry ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)).
 
 **Open for the campaign:** persistent tablet progress and how Continue restores
 resources budgeted across several levels. Whether progress can be reconstructed
 from the reached level or needs a format extension is a separate decision.
-This design does not claim inventory persistence is implemented.
+Ingredients, coins and fireballs already survive a quit (D226); tablets do not exist.
 
 ## Later mechanism and enemy ideas (author requests, 2026-11-05)
 
@@ -1137,12 +1136,13 @@ wherever it is placed (`check_contrast.py`): outline 0.354 to 0.605 in `forest-h
 `FirstMeetingPocketTest.forestHollowTheSwarm`, `AllocationBudgetTest.mosquitoSwarmThroughTheRealLevel`.
 
 **Placement (built, [#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645)).** `forest-hollow`, forest-2's sixth
-room, between `forest-roost` and `forest-canopy`, 736 px, three beats among known ones, nothing else new: **a swarm on a low
-horizontal line** (jump it head on), **a thorn root** (known), **a swarm on a vertical line** between 10 and 58 px up (walk
-under it while it is high: its bottom is 30 px up or more for 2.2 s of each 3.8 s). The first meeting's pocket is on open floor just short of the first swarm's
+room, between `forest-roost` and `forest-ridge`, 736 px, four beats, nothing else new: **a swarm on a low
+horizontal line** (jump it head on), **a thorn root** (known), and, since [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), **a second thorn root
+just before a swarm on a vertical line** between 10 and 58 px up (jump both at once while the swarm hangs low, about 2.2 s of its
+cycle; before that root it was walked under while it was high). The first meeting's pocket is on open floor just short of the first swarm's
 line, with a **stone** beside the hero: the swarm is seen flying and cannot reach him, it can be thrown at from safety or
-jumped, and the second swarm is still off screen. A fireball works too; the route needs neither. Mastered route 9.08 s
-(scripted hero, `RoomReplayTest`, re-measured 2026-12-04). The author checked the room in the game and accepted it before the
+jumped, and the second swarm is still off screen. A fireball works too; the route needs neither. Mastered route 11.38 s
+(scripted hero, `RoomReplayTest`, 2026-12-11). The author checked the room in the game and accepted it before the
 re-tune (2026-11-28, #645). Card, sketch and measured times:
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-hollow).
 

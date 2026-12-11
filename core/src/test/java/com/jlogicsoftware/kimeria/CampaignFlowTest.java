@@ -208,7 +208,7 @@ class CampaignFlowTest {
         startNewGameOnTutorial(); finishScripted();
         game.loadNextLevel();
         assertEquals("HEALER", state()); assertEquals(HealerDialogue.Kind.TUTORIAL_END, healer().kind());
-        assertFalse(game.isGameStarted()); assertFalse(progress.exists(), "No save while the farewell is open");
+        assertFalse(game.isGameStarted()); assertEquals(0, progress.nextLevelIndex(), "The level is not completed while the farewell is open");
         HealerDialogue open = healer();
         game.loadNextLevel(); assertSame(open, healer(), "Repeated Checkpoint callbacks cannot restart or finish it");
         assertEquals("HEALER", state());
@@ -226,7 +226,7 @@ class CampaignFlowTest {
         assertEquals("PLAYING", state());
         game.loadNextLevel(); // finishing the tutorial again: the farewell was not lost
         assertEquals("HEALER", state()); assertEquals(HealerDialogue.Kind.TUTORIAL_END, healer().kind());
-        assertFalse(progress.exists());
+        assertEquals(0, progress.nextLevelIndex());
         finishScripted();
         assertEquals("LOADING", state()); assertEquals(1, get("currentLevelIndex"));
         assertEquals(1, progress.nextLevelIndex());
@@ -335,7 +335,7 @@ class CampaignFlowTest {
         }
     }
 
-    @Test void openingStartsTheFirstLevelAndOnlyFirstCompletionSavesTheBossLevel() throws Exception {
+    @Test void openingStartsTheFirstLevelAndEachCompletionSavesTheNextOne() throws Exception {
         // Order (D32): forest-0 (tutorial) -> forest-1 -> forest-2 (boss; named forest-3 until #262).
         assertEquals(List.of("forest-0", "forest-1", "forest-2"), get("LEVEL_NAMES"));
         call("newGame"); assertEquals("INTRO", state());
@@ -343,8 +343,8 @@ class CampaignFlowTest {
         assertEquals("LOADING", state()); assertEquals(0, get("currentLevelIndex"));
         call("loadLevel"); // forest-0, the first level
         assertEquals("forest-0", ((Level) get("level")).name);
-        game.loadNextLevel(); // D41: the tutorial's last room first opens the healer's farewell, saving nothing
-        assertEquals("HEALER", state()); assertFalse(progress.exists());
+        game.loadNextLevel(); // D41: the tutorial's last room first opens the healer's farewell; the save is still the tutorial's room (D226)
+        assertEquals("HEALER", state()); assertEquals(0, progress.nextLevelIndex());
         finishScripted(); // Checkpoint -> farewell -> forest-1
         assertEquals("LOADING", state()); assertEquals(1, get("currentLevelIndex"));
         assertEquals(1, new SavedProgress(prefs, 3).nextLevelIndex());

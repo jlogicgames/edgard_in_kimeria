@@ -14,15 +14,19 @@ import com.jlogicsoftware.kimeria.tiled.TiledObject;
  * tools/check_tiled_links.py mirrors these rules for maps.
  */
 final class FallingTrapLayout {
-    /** A validated trap: where it hangs, its trigger zone, the y its bottom lands on; a stone also the top of its lip (#360, #792). */
-    record Spec(Rectangle body, Rectangle zone, float landing, boolean stone, FallingStone.Skin skin, float lipTop) { }
+    /** A validated trap: where it hangs, its trigger zone, the y its bottom lands on; a stone also the top of its lip (#360, #792) and whether it strikes ahead (#945). */
+    record Spec(Rectangle body, Rectangle zone, float landing, boolean stone, FallingStone.Skin skin, float lipTop, boolean ahead) { }
 
     /** Removed stone property (#360, #792): the stone's own y is where its lip hangs; a map that still carries it fails the load. */
     static final String LIP_TOP = "lipTop";
     /** The most a stone may start above its lip (#792): the off-screen band of a room 8 px taller than the view; beyond it the stone would not leave from the lip. */
     static final float MAX_START_ABOVE_LIP = 8f;
+    /** Stone property (#945, D220): it strikes ahead of a hero who runs in from the left, and looks it. */
+    static final String AHEAD = "ahead";
+    /** A stone whose zone starts this far (px) or more before its column strikes ahead; nearer, it lands behind a runner. */
+    static final float AHEAD_LEAD = 96f;
     /** Every property a falling trap reads; any other key (a misspelling such as {@code liptop}) fails the load. */
-    static final java.util.Set<String> PROPERTIES = java.util.Set.of("zoneX", "zoneY", "zoneWidth", "zoneHeight", "skin");
+    static final java.util.Set<String> PROPERTIES = java.util.Set.of("zoneX", "zoneY", "zoneWidth", "zoneHeight", "skin", AHEAD);
 
     /**
      * The camera's top edge while the hero stands on the floor of {@code room}: {@code Player.cameraTarget} clamps it to the room's
@@ -55,6 +59,14 @@ final class FallingTrapLayout {
         }
         if (Float.isNaN(v) || Float.isInfinite(v)) throw bad(o, "property " + key + " '" + raw + "' is not a finite number");
         return v;
+    }
+
+    /** A true or false property, absent meaning false; anything else fails (a flag read as false would hide the mistake). */
+    private static boolean flag(TiledObject o, String key) {
+        String raw = o.properties.get(key);
+        if (raw == null || "false".equals(raw)) return false;
+        if (!"true".equals(raw)) throw bad(o, "property " + key + " '" + raw + "' is not true or false");
+        return true;
     }
 
     /** A collision block (not a one-way platform or quicksand) of the room ends at {@code top} over the stone's column. */
@@ -105,6 +117,13 @@ final class FallingTrapLayout {
         if (zone.x < room.x || zone.y < room.y || zone.x + zone.width > room.x + room.width
             || zone.y + zone.height > room.y + room.height) throw bad(o, "zone must lie inside its room");
 
+        boolean ahead = flag(o, AHEAD);
+        if (ahead && !stone) throw bad(o, "only a stone can strike " + AHEAD);
+        float lead = body.x - zone.x;
+        if (stone && ahead != (lead >= AHEAD_LEAD))
+            throw bad(o, "its zone starts " + lead + " px before its column, so " + (ahead
+                ? "it cannot carry '" + AHEAD + "': a stone that strikes ahead starts " + AHEAD_LEAD + " px before it or more"
+                : "it strikes ahead of a runner and must say so and look so: '" + AHEAD + "' (from " + AHEAD_LEAD + " px, #945)"));
         FallingStone.Skin skin = null;
         if (stone) skin = FallingStone.skin(o.prop("skin", FallingStone.DEFAULT_SKIN)); // Unknown skin fails loudly.
 
@@ -144,9 +163,9 @@ final class FallingTrapLayout {
             lipTop = Math.max(body.y, floorCameraTop(room, viewHeight));
             if (lipTop - body.y > MAX_START_ABOVE_LIP)
                 throw bad(o, "starts " + (lipTop - body.y) + " px above its lip (y " + lipTop + "): the stone would fall out of view, not from its lip; start it at the lip");
-            if (lipTop + skin.lip().height() > landing)
-                throw bad(o, "the lip (y " + lipTop + ", " + skin.lip().height() + " px) reaches below the floor it lands on (y " + landing + ")");
+            if (lipTop + skin.lipReach(ahead) > landing)
+                throw bad(o, "the lip (y " + lipTop + ", " + skin.lipReach(ahead) + " px) reaches below the floor it lands on (y " + landing + ")");
         }
-        return new Spec(body, zone, landing, stone, skin, lipTop);
+        return new Spec(body, zone, landing, stone, skin, lipTop, ahead);
     }
 }

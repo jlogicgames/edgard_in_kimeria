@@ -4,7 +4,7 @@ import com.badlogic.gdx.Preferences;
 import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 
-/** Level-only progress using the platform's Preferences backend. */
+/** The saved run, using the platform's Preferences backend: the level to play and the room the hero last entered in it (D226). */
 public final class SavedProgress {
     /** Levels inserted before the original first level (forest-1) since saves had no order key. */
     static final int LEGACY_INDEX_SHIFT = 1;
@@ -43,13 +43,14 @@ public final class SavedProgress {
         return nextLevel;
     }
 
-    /** Saves the next level and leaves the told spreads as they are ({@link #taleMask}). */
+    /** Saves the start of the next level, with nothing carried into it, and leaves the told spreads as they are ({@link #taleMask}). */
     public void save(int nextLevelIndex) {
         if (nextLevelIndex < 0 || nextLevelIndex >= levelCount) {
             throw new IllegalArgumentException("Invalid next level");
         }
         if (preferences != null) {
             preferences.remove(Settings.KEY_SIDE_TRIP); // a new level begins outside every side room (D205)
+            preferences.remove(Settings.KEY_ROOM_SAVE);
             preferences.putInteger(Settings.KEY_NEXT_LEVEL, nextLevelIndex);
             preferences.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
             preferences.flush();
@@ -80,6 +81,34 @@ public final class SavedProgress {
         }
         if (preferences != null) preferences.putInteger(Settings.KEY_PAGES_READ, pagesRead & TaleSpreads.ALL_PAGES);
         save(nextLevelIndex, taleMask);
+    }
+
+    /**
+     * The save of a room (D226): the level as above, and {@code room}, what Continue opens it with, in one flush. The hero is on the main
+     * route, so a side trip's mark goes.
+     */
+    public void save(int levelIndex, int taleMask, int pagesRead, RoomSave room) {
+        if (levelIndex < 0 || levelIndex >= levelCount) throw new IllegalArgumentException("Invalid level");
+        if (preferences != null) {
+            preferences.remove(Settings.KEY_SIDE_TRIP);
+            preferences.putInteger(Settings.KEY_PAGES_READ, pagesRead & TaleSpreads.ALL_PAGES);
+            preferences.putInteger(Settings.KEY_TALE_UNLOCKED, taleMask & TaleSpreads.ALL_MASK);
+            preferences.putString(Settings.KEY_ROOM_SAVE, room.encode());
+            preferences.putInteger(Settings.KEY_NEXT_LEVEL, levelIndex);
+            preferences.putInteger(Settings.KEY_LEVEL_ORDER, Settings.LEVEL_ORDER);
+            preferences.flush();
+        }
+        nextLevel = levelIndex;
+    }
+
+    /** The room the saved run last entered, or null: an absent or malformed value (an older save) starts the level from its beginning. */
+    public RoomSave room() {
+        if (preferences == null || !exists() || !preferences.contains(Settings.KEY_ROOM_SAVE)) return null;
+        try {
+            return RoomSave.decode(preferences.getString(Settings.KEY_ROOM_SAVE));
+        } catch (ClassCastException malformed) {
+            return null;
+        }
     }
 
     /** The lore pages the saved run has read; an absent or malformed value is none. */
@@ -135,10 +164,11 @@ public final class SavedProgress {
         }
     }
 
-    /** New Game removes the old run; no new save exists until a level is completed. */
+    /** New Game removes the old run; its first save is written as it enters its first room (D226). */
     public void clear() {
         if (preferences != null) {
             preferences.remove(Settings.KEY_NEXT_LEVEL);
+            preferences.remove(Settings.KEY_ROOM_SAVE);
             preferences.remove(Settings.KEY_SIDE_TRIP);
             preferences.remove(Settings.KEY_LEVEL_ORDER);
             preferences.remove(Settings.KEY_FIRST_DEATH_TOLD);
@@ -167,8 +197,8 @@ public final class SavedProgress {
     }
 
     /**
-     * Written at once (false when a New Game starts, true when the line opens), not with the level save: a death can
-     * come after Continue and before the next level is completed, and Continue must not repeat the line.
+     * Written at once (false when a New Game starts, true when the line opens), not with the room save: a death can
+     * come before the next room is entered, and Continue must not repeat the line.
      */
     public void setFirstDeathTold(boolean told) {
         if (preferences == null) return;

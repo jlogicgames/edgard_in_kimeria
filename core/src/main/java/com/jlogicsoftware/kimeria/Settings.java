@@ -47,11 +47,16 @@ public final class Settings {
      */
     public static final String KEY_PAGES_READ = "pages-read";
     /**
-     * The one point inside a level a save knows (D205, #854): the hero is in the side room of a decoy portal. {@code "<level index>:<side room name>"}, written when he goes
+     * The hero is in the side room of a decoy portal (D205, #854), which the room save (D226) does not tell. {@code "<level index>:<side room name>"}, written when he goes
      * in, removed when he comes back, when a level is completed, by a New Game and by Restart Level. Absent (every older save) means no side trip; Continue lands beside the
      * decoy in the long room only when the level index equals the saved next level and the map still has that side room.
      */
     public static final String KEY_SIDE_TRIP = "side-trip";
+    /**
+     * The room the hero last entered and what is secured there (D226, {@link RoomSave}): one text value, written at every room entry and
+     * with the level save. Absent or malformed (every older save) means Continue starts the saved next level.
+     */
+    public static final String KEY_ROOM_SAVE = "room-save";
     /**
      * Whether the healer's witch and fire tales (#773), told on entering rooms of forest-1, were shown in the current run: false
      * is written when a New Game starts and true when the piece opens. Absent (a save from before the tales) counts as told.

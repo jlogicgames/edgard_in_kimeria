@@ -393,7 +393,7 @@ class BossCombatTest {
         gameField(running, "assets", assets); gameField(running, "touchControls", touch);
         gameField(running, "currentLevelIndex", bossLevelIndex()); gameField(running, "playSounds", false);
         gameField(running, "player", new Player(assets, running, 0, 0));
-        var progress = new com.jlogicsoftware.kimeria.SavedProgress(null, 2);
+        var progress = new com.jlogicsoftware.kimeria.SavedProgress(null, KimeriaGame.levelNames().size());
         gameField(running, "savedProgress", progress);
         var load = KimeriaGame.class.getDeclaredMethod("loadLevel"); load.setAccessible(true); load.invoke(running);
         var field = KimeriaGame.class.getDeclaredField("level"); field.setAccessible(true);
@@ -432,7 +432,7 @@ class BossCombatTest {
         var healerField = KimeriaGame.class.getDeclaredField("healer"); healerField.setAccessible(true);
         var dialogue = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
         assertTrue(dialogue.postVictory()); assertFalse(running.isGameStarted());
-        assertFalse(progress.exists());
+        assertEquals(bossLevelIndex(), progress.nextLevelIndex(), "the run still stands in the boss level");
         for (int i = 0; i < 100; i++) world.update(REAL_STEP);
         assertSame(dialogue, healerField.get(running), "The completed exit sends only one callback");
     }
@@ -1259,14 +1259,27 @@ class BossCombatTest {
 
     /** The side trip for the Mushroom (D205, #856): in through the decoy of forest-fork, take it, out by the side room's own portal; the return secures it. */
     private void takeTheMushroomFromTheDen(Level world, KimeriaGame running) {
-        stand(world, world.roomLayout.decoyNamed("forest-fork-den").rect());
+        enterTheDen(world, running, "forest-fork-den");
+        world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast)
+            .filter(c -> c.type() == ItemType.MUSHROOM).forEach(Collectable::collideWithPlayer);
+        coinsHere(world).forEach(Collectable::collideWithPlayer);
+        leaveTheDen(world, running, "forest-fork-den");
+    }
+
+    private static List<Collectable> coinsHere(Level world) {
+        return world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.COIN).toList();
+    }
+
+    private void enterTheDen(Level world, KimeriaGame running, String den) {
+        stand(world, world.roomLayout.decoyNamed(den).rect());
         assertTrue(world.atDecoy());
         world.beginLeaving();
         world.enterNextRoom(new Player(assets, running, 0, 0));
         assertTrue(world.inSideRoom());
-        world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast)
-            .filter(c -> c.type() == ItemType.MUSHROOM).forEach(Collectable::collideWithPlayer);
-        stand(world, world.roomLayout.rooms.get(world.roomLayout.decoyNamed("forest-fork-den").sideRoom()).exit());
+    }
+
+    private void leaveTheDen(Level world, KimeriaGame running, String den) {
+        stand(world, world.roomLayout.rooms.get(world.roomLayout.decoyNamed(den).sideRoom()).exit());
         assertTrue(world.atRoomExit());
         world.beginLeaving();
         world.enterNextRoom(new Player(assets, running, 0, 0));
@@ -1294,9 +1307,6 @@ class BossCombatTest {
         choose.setAccessible(true);
         load.invoke(running);
         Level world = (Level) levelField.get(running);
-        Collectable securedCoin = world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast)
-            .filter(c -> c.type() == ItemType.COIN).findFirst().orElseThrow();
-        securedCoin.collideWithPlayer();
         enter.invoke(running); // forest-walls holds the Bat ingredient (#417).
         world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast)
             .filter(c -> c.type() == ItemType.BAT).forEach(Collectable::collideWithPlayer);
@@ -1305,7 +1315,10 @@ class BossCombatTest {
         enter.invoke(running); // forest-roost (#330) holds none either
         enter.invoke(running); // forest-hollow (#645) holds none either
         enter.invoke(running); // forest-ridge (#525) holds none either
-        enter.invoke(running); // forest-copse (#855) holds none either: the decoy is no pickup
+        enter.invoke(running); // forest-copse (#855) holds none either: the decoy is no pickup; its side room holds three coins (#947)
+        enterTheDen(world, running, "forest-copse-den");
+        coinsHere(world).get(0).collideWithPlayer();
+        leaveTheDen(world, running, "forest-copse-den");
         enter.invoke(running); // forest-gate (#852) holds none either
         enter.invoke(running); // forest-canopy
         world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).forEach(Collectable::collideWithPlayer);
@@ -1317,14 +1330,18 @@ class BossCombatTest {
             firstMeeting.completeText(com.jlogicsoftware.kimeria.localization.Language.ENGLISH));
         assertEquals(23, running.coinsCollected());
         choose.invoke(running, com.jlogicsoftware.kimeria.ui.HealerDialogue.Choice.RETURN);
-        world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).forEach(Collectable::collideWithPlayer);
+        for (int i = 0; i < 7; i++) enter.invoke(running); // walls, fissure, glade, roost, hollow, ridge, copse
+        enterTheDen(world, running, "forest-copse-den");
+        coinsHere(world).forEach(Collectable::collideWithPlayer);
         assertEquals(25, running.coinsCollected());
         rebuild.invoke(running, false);
         assertEquals(23, running.coinsCollected(), "Only this revisit's two provisional coins roll back");
-        assertEquals(2, world.objects.stream().filter(Collectable.class::isInstance).count());
+        assertEquals(2, coinsHere(world).size());
+        world.resetCurrentRoom(new Player(assets, running, 0, 0)); // the arrival after the reset is not played out here
         assertTrue(running.artifacts().hasFullSet("forest-2"));
-        world.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).forEach(Collectable::collideWithPlayer);
-        enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); enter.invoke(running); // walls, fissure, glade, roost, hollow, ridge, copse, gate, canopy, fork, the healer
+        coinsHere(world).forEach(Collectable::collideWithPlayer);
+        leaveTheDen(world, running, "forest-copse-den");
+        for (int i = 0; i < 4; i++) enter.invoke(running); // gate, canopy, fork, the healer
         var returningMeeting = (com.jlogicsoftware.kimeria.ui.HealerDialogue) healerField.get(running);
         var language = com.jlogicsoftware.kimeria.localization.Language.ENGLISH;
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HEALER_RETURN_GREETING.t(language), returningMeeting.completeText(language));
@@ -1354,7 +1371,9 @@ class BossCombatTest {
         assertTrue(running.artifacts().items().isEmpty());
         Level restarted = (Level) levelField.get(running);
         assertEquals(0, restarted.forestCoinsSecured());
-        assertEquals(3, restarted.objects.stream().filter(Collectable.class::isInstance).count(), "the entry room's three coins; the Bat is in forest-walls (#417)");
+        assertEquals(0, restarted.objects.stream().filter(Collectable.class::isInstance).count(), "the entry room holds nothing (#947); the Bat is in forest-walls (#417)");
+        for (int i = 0; i < 9; i++) enter.invoke(running);
+        assertEquals(1, coinsHere(restarted).size(), "the canopy's coin is back");
     }
 
     @Test void escapePausesTheDialogueWithoutAdvancingTextAndResumeKeepsItsState() throws Exception {

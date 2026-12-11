@@ -188,7 +188,8 @@ ROW_CAMERA = 4  # the steady camera x of a result (None where no scenery moves)
 GLOWS = (1.0, GLOW_MIN)
 ESCALATOR_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/Escalator.java'
 # key -> px the game draws a 'top' sprite above its object's top edge: the lift's plank lies on that edge, the rider's line.
-TOP_LIFT = {'Escalator': java_int(ESCALATOR_JAVA, 'SURFACE_ROW')}
+STONE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/FallingStone.java'
+TOP_LIFT = {'Escalator': java_int(ESCALATOR_JAVA, 'SURFACE_ROW'), 'FallingStone:ahead': int(java_float(STONE_JAVA, 'ROOTS_RISE_PX'))}
 
 # key -> (tier, sheet, frame (x, y, w, h), frame count to check, anchor, glow levels). Anchor 'floor': the frame's
 # bottom on the object's bottom edge; 'top': the frame's top on the object's top edge (world Y grows downward); 'view': as
@@ -222,6 +223,9 @@ SPRITES = {
     'Bramble': ('active', 'objects/trap-bramble.png', (0, 0, 16, 24), 6, 'floor', FULL),  # all six: rest, the rustle tell, the arm
     'FallingBranch': ('active', 'objects/trap-branch.png', (0, 0, 32, 16), 1, 'top', FULL),
     'FallingStone': ('active', 'objects/trap-stone-lip.png', (0, 0, 24, 8), 1, 'view', FULL),  # the loose overhang at rest (#360)
+    # #945 (D220): the stone that strikes ahead: the stone in its roots, and (shard_part) the shards always lying where it lands.
+    'FallingStone:ahead': ('active', 'objects/trap-ahead-roots.png', (0, 0, 32, 32), 1, 'view', FULL),
+    'FallingStone:shards': ('active', 'objects/trap-ahead-shards.png', (0, 0, 32, 8), 1, 'floor', FULL),
     'ExplosiveStump': ('active', 'objects/trap-stump.png', (0, 0, 16, 16), 4, 'floor', FULL),  # the idle tell loop (#346)
     'ExplosiveRoot': ('active', 'objects/trap-root.png', (0, 0, 16, 24), 4, 'floor', FULL),  # the idle tell loop (#346)
     'Bomb': ('active', 'objects/trap-bomb.png', (0, 0, 16, 16), 1, 'floor', FULL),
@@ -900,6 +904,17 @@ def hive_parts(root, x, y):
     return parts
 
 
+def shard_part(root, x, y, width, height):
+    """[(key, left, top, width, height)] of the shards (#945) where the stone at (x, y) lands: the first solid below it."""
+    floors = [float(c.get('y')) for group in root.findall('objectgroup') if group.get('name') == 'Collisions' for c in group.findall('object')
+              if c.get('type') != 'QuickSand' and float(c.get('y')) >= y + height
+              and float(c.get('x')) < x + width and float(c.get('x')) + float(c.get('width', 0)) > x]
+    if not floors:
+        return []  # the game refuses such a map; check_tiled_links says why
+    _, _, (*_, shards), *_ = SPRITES['FallingStone:shards']
+    return [('FallingStone:shards', x, min(floors) - shards, width, shards)]
+
+
 FISSURE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/EmberFissure.java'
 
 
@@ -1195,6 +1210,8 @@ def key_of(group, obj, props):
         return 'Collectable:' + (props.get('item') or obj.get('name') or 'Coin').title(), kind
     if kind == 'Bramble':
         return ('Bramble-right' if props.get('root') == 'right' else 'Bramble'), kind  # -right: drawn mirrored (Bramble.java)
+    if kind == 'FallingStone' and props.get('ahead') == 'true':
+        return 'FallingStone:ahead', kind
     if kind == 'FallingPlatform' and props.get('skin', 'log') == 'log':
         return 'FallingPlatform:log', kind
     if kind == 'FallingPlatform' and props.get('skin') == 'branch':
@@ -1289,6 +1306,8 @@ def placements(errors, roots=None, flyers=True):
                 if kind == 'Bramble':  # measure the clump where the game draws it, at the root end of the box
                     x, w = (x + w - BRAMBLE_CLUMP if key in MIRRORED else x), BRAMBLE_CLUMP
                 yield (name, key, x, float(obj.get('y')) + offset_y, w, float(obj.get('height', TILE)))
+                if key == 'FallingStone:ahead':
+                    yield from ((name, *part) for part in shard_part(root, x, float(obj.get('y')) + offset_y, w, float(obj.get('height', TILE))))
 
 
 FLIGHT_TYPES = ('Bat', 'FlyingBeetle', 'MosquitoSwarm')  # placed monsters that move through the air; the Boss summons beetles too

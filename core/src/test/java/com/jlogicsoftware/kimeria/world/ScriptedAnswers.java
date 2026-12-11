@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
+import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 
 import java.util.Set;
@@ -40,6 +41,18 @@ final class ScriptedAnswers {
     static ThornTrap tuft(Level l) {
         for (int i = 0; i < l.objects.size(); i++) if (l.objects.get(i) instanceof ThornTrap t) return t;
         return null;
+    }
+
+    /** How far short of an ahead stone's shards the hero stops (body edge to their edge). */
+    static final float SHARDS_STOP = 4;
+
+    /** True while a stone that strikes ahead (#945) hangs or falls over the shards just before the hero: he stands still until it has landed. */
+    static boolean shardsAhead(Level l) {
+        for (int i = 0; i < l.objects.size(); i++) if (l.objects.get(i) instanceof FallingStone s && s.ahead() && !s.isSpent()) {
+            float gap = s.shardBounds().x - (l.player.hitboxBoundsInto(ME).x + ME.width);
+            if (gap >= 0 && gap <= SHARDS_STOP) return true;
+        }
+        return false;
     }
 
     static void jump(Set<Integer> held, Set<Integer> pressed) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }

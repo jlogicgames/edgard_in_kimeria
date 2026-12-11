@@ -630,7 +630,7 @@ wind, in 640x360 px; captured before the fine-clump crowns of D162 returned and 
 
 | Room | Changed px at the peak, first glints to patches | Lit time per gust, patches | Largest channel difference |
 | --- | --- | --- | --- |
-| `forest-walls` (two crowns) | 24 to 860 | 3.2 to 3.7 s | 49 of 255 |
+| `forest-walls` (two crowns then, one since #947) | 24 to 860 | 3.2 to 3.7 s | 49 of 255 |
 | `forest-1-spider` (two crowns) | 27 to 1,106 | 2.8 to 3.9 s | 49 |
 | `forest-1-escalators` (no tree) | 3 to 80 | 0.8 to 1.7 s (the second gust cut by the capture) | 36 |
 
@@ -1126,12 +1126,12 @@ depends on it.
   tuft), red (danger), ember `ffd23a` and coin yellow (reserved for the coin and the pickups). **Loudness:** outline measured in the active
   tier (at least 0.28) on purpose: it must read as bright as a honey fungus for a moment, so it cannot live in the decor tier (D76).
   Measured on a flat night background: the clump 0.316, one flower 0.299, the tall flower 0.304, two flowers 0.311 (the honey fungus
-  0.462); at the 7 real placements 0.417 to 0.480 (`validateContrast`). They are quieter than the fungus because they have no
+  0.462); at the 7 placements of #840 0.417 to 0.480 (`validateContrast`). They are quieter than the fungus because they have no
   ink-and-rim cage: a full outline round small blossoms made them read as caps.
   **Placement (a few decoys, each one safe).** The author asked for the three variants and "six times as often" (#840, 2026-12-05), then
   for 14 flowers (the target of about 18 was not reachable). 7 are placed; the author's request was 14, and an independent review of the
   14 found three unsafe and holes in the gate, so the gate was tightened and safety decided the count: 4 in `forest-0`, 3 in `forest-1`,
-  none in `forest-2`. At most 8 per map (`FLOWERS_MAX_PER_MAP`; 4 is the most any map holds now); 32 px edge to edge between two flowers
+  none in `forest-2`; since [#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946) 2 in `forest-1`, 6 in all (a pit took the floor of `forest-1-escalators` x 352). At most 8 per map (`FLOWERS_MAX_PER_MAP`; 4 is the most any map holds now); 32 px edge to edge between two flowers
   (`FLOWERS_APART`); two flowers of one kind never neighbour in the rooms' play order or in x order; 64 px from a honey fungus (and its
   zone), the false honey fungus, the puffball, the healer's Mushroom pickup and every other pickup (Collectable, Stone, FireballRefill),
   so the real-or-false puzzle of D63 is never muddied; 48 px from every lethal area (route, patrol, zone, blast square, including the
@@ -1150,7 +1150,7 @@ depends on it.
   exit begins (the hero must walk through it to leave), and the rest of the map is closed by the running-jump rule, the 48 px lethal gap,
   monster reach or missing floor. `forest-0-lever` holds the first harmless honey fungus, so no flower stands there
   (`DecorTest.forestZeroMeetsTheHarmlessFungusBeforeTheFlowers`); allowing it would add places in `forest-0`. `forest-1-tree` keeps only
-  its one clump (`TreeClimbTest`). With 7 flowers against 3 honey fungi the decoys still outnumber the fungi.
+  its one clump (`TreeClimbTest`). With 6 flowers against 3 honey fungi the decoys still outnumber the fungi.
   A flower needs solid floor for one running jump (128 px) on each side (quicksand and a pit are not floor; only a wall the hero cannot get over, one at least `JUMP_RISE` high, stops the run, and a lower step is cleared so the floor must go on beyond it), and the 48 px lethal-gap rule sees the whole map: only the running-jump rule against lethal areas is limited to the flower's own room. A second independent review found these two holes; the floor rule removed the ledge flower of `forest-0-ladder` (x 1496, floor 176): it stood 56 px from its ledge's left edge, so a jump left lands over the drop. Two gaps of that review are closed (#842): a block lower than the jump's rise (`JUMP_RISE`, 74 px) is a step the hero clears, not a wall, so it no longer ends the run and the floor must go on beyond it (a ledge that ends behind a step is a jump off the ledge, named by the floor rule; only a wall at least `JUMP_RISE` high stops the jump), and the strike reach of a monster (`MONSTER_STRIKE`: the snail's spit range, the wolf's lunge; not the noticing, which keeps only the 48 px rule) counts as a danger area of the running-jump rule. A hero who lands on a lower floor needs no rule of its own: every drop within one jump is already a pit, a ledge a jump clears included.
   Built (`x` is the object's left edge; floor is the `y` of the surface it stands on, drawn at floor minus the sprite's height):
 
@@ -1160,11 +1160,10 @@ depends on it.
 | `forest-0` | `forest-0-wall` | `flower-two` | 2216 | 304 |
 | `forest-0` | `forest-0-wall` | `flower-tall` | 2400 | 304 |
 | `forest-0` | `forest-0-platform` | `flowers` | 3296 | 304 |
-| `forest-1` | `forest-1-escalators` | `flower-two` | 352 | 304 |
 | `forest-1` | `forest-1-tree` | `flowers` | 3344 | 304 |
 | `forest-1` | `forest-1-bramble` | `flower-one` | 5648 | 304 |
 
-  The clump twice, `flower-one` once, `flower-tall` twice, `flower-two` twice. Measured outline at these placements 0.417 to 0.480. Removed after the review: `forest-0-traps` x 5160 (in the run-clear
+  The clump twice, `flower-one` once, `flower-tall` twice, `flower-two` once. Measured outline at these placements 0.417 to 0.480. Removed after the review: `forest-0-traps` x 5160 (in the run-clear
   lane of exploding stump 73 and 12 px from Checkpoint 3), `forest-hollow` x 5808 (the rising swarm's reach with its scatter),
   `forest-1-guard` x 2280 (inside Ladder 64's travel area, 41 px from the room entrance, within a jump of puffball 77 and RedMob 69),
   `forest-0-stone` x 3952 (36 px from the Stone pickup, within a jump of a stump) and the `forest-entry` clump at x 680. Earlier picks
@@ -1238,12 +1237,12 @@ depends on it.
   |---|---|
   | forest-0 | 264 droop, 1056 round fine, 1984 droop m (kept, the falling branch's tree), 2760 round and 3480 round m fine (`forest-0-platform`, since #705), 3832 broad fine, 4680 droop |
   | forest-1 | 840 broad fine, 2472 droop, 3000 broad m fine, 3696 droop m, 4552 broad fine, 5292 round (kept), 5984 broad fine (kept), 6424 droop (kept), 7016 round m fine, 7320 droop; crownless kept trunks 3168, 3264 (the climbing tree) and 6588 (the hive's tree) |
-  | forest-2 | 136 round, 864 round fine (kept), 976 broad (kept), 1424 broad m fine, 2000 round m, 3152 broad fine, 3768 droop m, 4320 broad m fine, 4888 round, 5520 droop fine, 6168 broad (`forest-ridge`), 6940 round and 8630 round m (`forest-copse`; between them the crownless snag 7760), 10432 droop and 11864 round m (`forest-fork`, [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)) |
+  | forest-2 | 136 round, 864 round fine (kept), 1424 broad m fine, 2000 round m, 3152 broad fine, 3768 droop m, 4320 broad m fine, 4888 round, 5520 droop fine, 6168 broad (`forest-ridge`), 6940 round and 8630 round m (`forest-copse`; between them the crownless snag 7760), 10432 droop and 11864 round m (`forest-fork`, [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)) |
 
   Rules of the placement: no opaque crown pixel within 12 px of a gameplay object, its travel, patrol or fall column (traps,
   levers, pickups, monsters, branches, hives, falling stones, ladders, lifts, exits), none over a solid block or play tile (the
   crowns are drawn after the play tiles), the crown inside its room, the decor contrast limits at every camera; dead snags stay
-  crownless. **Accepted deviations (author, 2026-11-28; the copse, 2026-12-06):** `forest-copse`'s middle, x 7010 to 8560, takes a crownless snag at x 7760 instead of a crowned tree: every crown style measures a body over the 0.20 ceiling there (0.21 to 0.28) because the moon crosses it at some camera, while a snag passes at every x (the same ruling as forest-1-mob's snag at x 3968, below);  `forest-1-escalators`, `-climb`, `-route` and `forest-boss` have no
+  crownless. **Accepted deviations (author, 2026-11-28; the copse, 2026-12-06):** `forest-copse`'s middle, x 7010 to 8560, takes a crownless snag at x 7760 instead of a crowned tree: every crown style measures a body over the 0.20 ceiling there (0.21 to 0.28) because the moon crosses it at some camera, while a snag passes at every x (the same ruling as forest-1-mob's snag at x 3968, below); `forest-walls`' second tree (x 960) is a crownless snag since [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947): a bat flies where its crown hung;  `forest-1-escalators`, `-climb`, `-route` and `forest-boss` have no
   tree (every spot would cover gameplay or cross the moon past the 0.20 body ceiling), so forest-1 has a 1,632 px stretch without
   one (840 to 2472); `forest-0-platform` had none until the wider room of D166 (#705) took two, before its first ceiling block and over its ledge; the climbing tree's two trunks and the hive's trunk stay crownless (a
   crown would cover their branches or the hive); `forest-fork` (1,792 px) has a tree at each end and none between them (x 10432 to 11864, 1,432 px): at every trunk position the stone, the snail and the spider leave free, a crown fails the decor contrast limit against its backdrop (`check_contrast.py` scanned x 10576 to 11826 at the three shapes, mirrored or not, and the fine style: none passes), so the stretch is an accepted gap, carried by the foreground pieces (D153) and the floor decor ([#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856), the author's answer on the room's length, 2026-12-05; since the denser rooms of [#890](https://github.com/jlogicgames/edgard_in_kimeria/issues/890) those pieces include no tall rising stem in the middle of the fork or of the copse, [ROOMS.md](ROOMS.md#forest-fork-and-forest-fork-den-856-d205)); a crown edge crosses the moon at some cameras (spider, guard, roost, bramble), as

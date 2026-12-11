@@ -23,6 +23,10 @@ public final class SpriteSheets {
     public static final Sheet TRAP_SHADOW = new Sheet("images/objects/trap-shadow.png", 24, 8);
     // The falling stone's at-rest cue (#360): loose, broken.
     public static final Sheet TRAP_STONE_LIP = new Sheet("images/objects/trap-stone-lip.png", 24, 8);
+    // The stone that strikes ahead (#945): its roots (hung, broken), the stone (falling, landed), the shards where it lands.
+    public static final Sheet TRAP_AHEAD_ROOTS = new Sheet("images/objects/trap-ahead-roots.png", 32, 32);
+    public static final Sheet TRAP_AHEAD_STONE = new Sheet("images/objects/trap-ahead-stone.png", 16, 24);
+    public static final Sheet TRAP_AHEAD_SHARDS = new Sheet("images/objects/trap-ahead-shards.png", 32, 8);
     public static final Sheet TRAP_BRAMBLE = new Sheet("images/objects/trap-bramble.png", 16, 24);
     public static final Sheet TRAP_PUFFBALL = new Sheet("images/objects/trap-puffball.png", 16, 16);
     // The hanging hive (#365, D90): rest, shake1, shake2, release, bare, falling, fallen; its stinger curtain tile (fall1, fall2).

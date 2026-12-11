@@ -2895,16 +2895,46 @@ class AllocationBudgetTest {
      * An armed falling stone (#360): the loose-overhang lip drawn every frame and the grit trickle (four specks every 1.5 s on the
      * stone's own {@code KimeriaParticleSystem}), spawn, update and render through the batch; measured 0.0 to 0.1 B/frame in 4 runs, over the probe's 300 warm-up and 1,200 measured frames (16 trickles).
      */
-    @Test void fallingStoneLooseOverhang() {
-        Rectangle far = new Rectangle(FUNGUS_FAR_X, FUNGUS_FLOOR - HERO_HEIGHT, HERO_WIDTH, HERO_HEIGHT);
-        FallingStone stone = new FallingStone(harness.assets(), FallingStone.skin(FallingStone.DEFAULT_SKIN),
+    @Test void fallingStoneLooseOverhang() { assertStoneCueWithinBudget(false, "falling stone loose overhang"); }
+
+    /** The stone that strikes ahead (#945): its roots and its shards drawn every frame with the same trickle; measured 0.0 B/frame. */
+    @Test void fallingStoneThatStrikesAhead() { assertStoneCueWithinBudget(true, "falling stone that strikes ahead"); }
+
+    /** And the same stone through its warning, its fall and lying spent: the shadow, the broken roots, the drawn top. */
+    @Test void fallingStoneThatStrikesAheadThroughItsFall() {
+        Rectangle in = new Rectangle(0, FUNGUS_FLOOR - HERO_HEIGHT, HERO_WIDTH, HERO_HEIGHT);
+        FallingStone[] stones = new FallingStone[AHEAD_STONES];
+        for (int i = 0; i < stones.length; i++) stones[i] = cueStone(true, in);
+        int[] spent = new int[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            int index = i / AHEAD_FRAMES;
+            if (index >= stones.length) return;
+            FallingStone stone = stones[index];
+            stone.update(STEP);
+            stone.render(batch);
+            if (i % AHEAD_FRAMES == AHEAD_FRAMES - 1 && stone.isSpent()) spent[0]++;
+        });
+        assertTrue(spent[0] >= AHEAD_STONES / 2, "the falls must be measured: " + spent[0]);
+        assertWithinBudget("falling stone that strikes ahead, falling", FALLING_STONE_CUE_CEILING, bytes);
+    }
+
+    /** Frames one stone is run (its 0.4 s warning and its fall, then spent), and enough stones for the probe's frames. */
+    private static final int AHEAD_FRAMES = 100, AHEAD_STONES = 15;
+
+    private FallingStone cueStone(boolean ahead, Rectangle hero) {
+        return new FallingStone(harness.assets(), FallingStone.skin(FallingStone.DEFAULT_SKIN), ahead,
             new Rectangle(0, 0, TRAP_TILE, TRAP_TILE), new Rectangle(0, FUNGUS_FLOOR - FUNGUS_ZONE, FUNGUS_ZONE, FUNGUS_ZONE), FUNGUS_FLOOR, 0,
-            harness.game().trapWarnings(), () -> far, () -> true, () -> { });
+            harness.game().trapWarnings(), () -> hero, () -> true, () -> { });
+    }
+
+    private void assertStoneCueWithinBudget(boolean ahead, String what) {
+        Rectangle far = new Rectangle(FUNGUS_FAR_X, FUNGUS_FLOOR - HERO_HEIGHT, HERO_WIDTH, HERO_HEIGHT);
+        FallingStone stone = cueStone(ahead, far);
         int[] peak = new int[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> { stone.update(STEP); stone.render(batch); peak[0] = Math.max(peak[0], stone.grit().count()); });
         assertEquals(FallingTrap.State.ARMED, stone.state(), "the hero is far: the cue only");
         assertEquals(FallingStone.TRICKLE_SPECKS, peak[0], "the trickle must actually run in this scenario");
-        assertWithinBudget("falling stone loose overhang", FALLING_STONE_CUE_CEILING, bytes);
+        assertWithinBudget(what, FALLING_STONE_CUE_CEILING, bytes);
     }
 
     /**

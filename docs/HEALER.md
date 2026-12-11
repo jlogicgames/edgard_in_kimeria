@@ -48,7 +48,7 @@ its character inspiration from the supplied DOS screenshots recorded there.
 For the future campaign, required tablet fragments and optional ingredients/coins
 have distinct roles; see [collection design](GAME_DESIGN.md#collection-and-elixirs).
 The author has selected limited coins and a spending choice between boss elixirs
-and additional fireballs. Surplus coins are not part of that direction; prices,
+and additional fireballs. The Forest has a surplus over the price, to be tested ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)); later prices,
 income and purchase limits are still open. A second currency is unselected.
 See [campaign economy](GAME_DESIGN.md#economy-proposals) and
 [D18](DECISIONS.md#d18-directional-controls-steppe-double-jump-and-replay-target).
@@ -85,7 +85,7 @@ Leaving the window does not pause the dialogue, which already waits for a press;
 The pause glitch processes the frozen dialogue (portraits, current text and choices); the
 pause menu is drawn crisply above it. The underlying gameplay room is never shown.
 
-The checklist names Bat, Mushroom and current-forest unique coins, with `[+]`/`[-]` markers
+The checklist names Bat, Mushroom and the coins held of the price asked, with `[+]`/`[-]` markers
 and a collected/total count; since D132 (#540) each row has the item's HUD icon beside it (20 px, dimmed to a quarter brightness when the item is missing), rows 21 px apart from y 16. Refusal text distinguishes missing ingredients, insufficient
 payment and both. If the recipe is incomplete, offer return or an unempowered fight;
 return is the initial selection. On the first meeting, both recipe branches start with the
@@ -108,23 +108,22 @@ mechanics above are unchanged. Every line is at most 152 EN characters; how many
 
 The first unpaid pre-boss meeting uses the introduction above. After Edgard returns from a
 collection trip, the healer greets him as a returning visitor and restates the existing Bat,
-Mushroom and all-current-forest-coins recipe before checking what he brought. The following refusal,
+Mushroom and coins recipe before checking what he brought. The following refusal,
 ready line and choices use the currently secured inventory. Later returns repeat this recognition
 and check. Recognition belongs to the live `Level`: it survives collection return and room death,
 but a full level restart or a newly loaded level begins with the first-meeting introduction again.
-Preparation, paid acknowledgement and the post-victory guide do not count as meetings. No visit
-state is written to the level-only save.
+Preparation, paid acknowledgement and the post-victory guide do not count as meetings. The room save
+keeps that the healer was met ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)).
 
 ## Recipe, payment and encounter boundary
 
-- Require secured Bat and Mushroom from `forest-2` and every authored coin identity from that
-  level. The current map has six coins. Pending pickups become secured at healer entry;
-  prior-level currency cannot replace a missing forest coin. Empty authored coin sets never
-  qualify. Each pickup identity is counted once, including after repeated visits/deaths.
-- Consume Bat, Mushroom and exactly this forest's coin total once; keep prior-level currency.
+- Require a secured Bat and Mushroom and the price in coins, the map's `coinPrice` (6 in `forest-2`), counted over every
+  level of the Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). `forest-2` holds six coins and `forest-1` one. Provisional
+  pickups become secured at healer entry. A level with no price sells no elixir. Each pickup identity is counted once, including after repeated visits/deaths.
+- Consume Bat, Mushroom and exactly the price once; the surplus coins stay.
   Remove the two inventory icons, immediately drink the elixir and acknowledge payment. The state is settled before the paid screen opens; D132 (#541) only adds the picture: the three checklist icons, waiting in a column left of the "Paid" message, take off in turn and fly to the healer's portrait (0.5, 0.7, 0.9 s, 0.6 s each, a `handover` sound at each arrival), then the elixir flies from the healer to Edgard (1.7 s, 0.8 s, a soft green light, an `elixir` sound). Nothing waits for it, the pause freezes it, and with instant text there is no flight (one `elixir` sound). On the fairy piece (`HEALER_TALE_FAIRY`, the start of `forest-0`) the fairy twinkles in by the healer's portrait, flies to Edgard's and hovers beside his head until the tale closes (D132, #539).
   Spent artifact identities and the unique coin completion record remain separate from
-  remaining inventory/currency. No duplicate brewing or new persistent save fields exist.
+  remaining inventory/currency. No duplicate brewing exists: the save of the boss's room keeps the payment and the elixir together (D226).
 - The elixir strengthens physical sword strikes fivefold (#874; tenfold before) against this boss only; starting/max
   energy stays 12. Magical fireballs always remove exactly 2 energy, with or without elixir.
   Six landed fireballs defeat the boss from full energy if ammunition is available.
@@ -150,14 +149,15 @@ state is written to the level-only save.
   elixir drunk are never counted. The count and the schedule are run state: they restart on acceptance, on brewing, on Restart Level,
   New Game and on leaving the run or level, and are never written to the save.
 - Restart Level restores the level-entry inventory/currency and rebuilds the entire level.
-  New Game, Continue, leaving the live run and level transition clear the effect. Continue
-  still restores only the saved level, with no mid-level inventory or encounter persistence.
+  New Game and level transition clear the effect. Continue opens the last room entered as a death in it would
+  ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)): in the boss's room with the elixir if it was drunk and the coins paid; in the room
+  before it, after a quit between payment and fight, with neither.
 
 ## State policy
 
 Leaving a room secures its pickups, enemy defeats and trap state. Healer entry and return
 also secure the current room idempotently. Return teleports to the first entrance with a
-fresh idle hero and camera relocation; it does not invoke Restart Level or write a save.
+fresh idle hero and camera relocation; it does not invoke Restart Level. It saves, as every room entry does (D226).
 Rooms are then traversed forward again. No free backward-room navigation is added. The one return that rebuilds the world is the
 offer after repeated boss deaths (D183, above): it lifts the encounter lock and restores the mutable state of every room to authored,
 keeping only secured loot and killed monsters; the table below describes the ordinary collection return.
@@ -178,7 +178,7 @@ keeping only secured loot and killed monsters; the table below describes the ord
 | Pickup sparks and rings, old explosions, platform warning particles | Discarded; never replayed from a previous visit | Discarded |
 
 Falling platforms use the same one-snapshot-per-room rule as other mutable owners. A
-collapsed platform 115 can make the optional coin ascent unreachable until Restart Level (it also held Mushroom 95 until [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) moved it to the side room `forest-fork-den`); this is
+collapsed platform (115, 5493 or 5494) of the canopy can make its one coin unreachable until Restart Level (it also held Mushroom 95 until [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) moved it to the side room `forest-fork-den`); this is
 an accepted consequence of preserving the level as played (the return after repeated boss deaths, D183, is the exception:
 it restores the platform). The mandatory canopy exit and
 boss route must stay passable even when that optional route support is spent. Death restores

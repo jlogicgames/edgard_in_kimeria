@@ -21,15 +21,27 @@ import java.util.function.Supplier;
  * the stone's crown wedged in it and a grit trickle from the lip's two cracks. While the hero is in its zone the trickle
  * stops and a growing ground shadow shows where it will land; then it appears and falls and the lip shows the empty
  * socket; on impact it shows the cracked frame and stays as harmless scenery until the room is rebuilt.
+ *
+ * <p>A stone that strikes {@code ahead} (#945, D220) is triggered long before its column and lands where a runner will be, so it looks
+ * different: a long pointed stone tilted to the left in roots, and a bed of pale shards always lying where it lands. The fall, the
+ * warning, the trickle and the lethal box are the plain stone's.
  */
 public class FallingStone extends FallingTrap {
-    /** Stone, shadow and lip (the at-rest cue, #360) art for one world; add an entry to {@link #SKINS} for a new world. */
-    public record Skin(SpriteSheets.Sheet stone, SpriteSheets.Sheet shadow, SpriteSheets.Sheet lip) { }
+    /**
+     * Stone, shadow and lip (the at-rest cue, #360) art for one world, then the same for a stone that strikes ahead (#945) and its
+     * shards; add an entry to {@link #SKINS} for a new world.
+     */
+    public record Skin(SpriteSheets.Sheet stone, SpriteSheets.Sheet shadow, SpriteSheets.Sheet lip,
+                       SpriteSheets.Sheet aheadStone, SpriteSheets.Sheet aheadLip, SpriteSheets.Sheet shards) {
+        /** How far below the top of the lip the at-rest cue reaches. */
+        public float lipReach(boolean ahead) { return ahead ? aheadLip.height() - ROOTS_RISE_PX : lip.height(); }
+    }
 
     public static final String DEFAULT_SKIN = "forest";
     // tools/check_tiled_links.py reads the skin names from the string keys of this map: keep them literals.
     private static final java.util.Map<String, Skin> SKINS = java.util.Map.of(
-        "forest", new Skin(SpriteSheets.TRAP_STONE, SpriteSheets.TRAP_SHADOW, SpriteSheets.TRAP_STONE_LIP));
+        "forest", new Skin(SpriteSheets.TRAP_STONE, SpriteSheets.TRAP_SHADOW, SpriteSheets.TRAP_STONE_LIP,
+            SpriteSheets.TRAP_AHEAD_STONE, SpriteSheets.TRAP_AHEAD_ROOTS, SpriteSheets.TRAP_AHEAD_SHARDS));
 
     /** Names accepted by the {@code skin} property. */
     public static java.util.Set<String> skinNames() { return SKINS.keySet(); }
@@ -41,6 +53,8 @@ public class FallingStone extends FallingTrap {
     /** Lip frames (#360): 0 loose (the crown wedged in, at rest and through the warning), 1 broken (the empty socket). */
     public static final int LIP_LOOSE = 0, LIP_BROKEN = 1;
     private static final int LIP_FRAMES = 2;
+    /** ahead-roots.grid: its top rows reach this far up into the rock above the lip's top, and its stone hangs this far below it. */
+    public static final float ROOTS_RISE_PX = 4f, ROOTS_STONE_DROP_PX = 2f;
 
     // The grit trickle (#360): every TRICKLE_PERIOD s, TRICKLE_SPECKS specks TRICKLE_SPACING s apart from one crack, alternating.
     public static final float TRICKLE_PERIOD = 1.5f, TRICKLE_SPACING = 0.1f, TRICKLE_LIFE = 0.8f;
@@ -67,6 +81,8 @@ public class FallingStone extends FallingTrap {
     private final TextureRegion[] stoneFrames = new TextureRegion[STONE_FRAMES];
     private final TextureRegion[] shadowFrames = new TextureRegion[SHADOW_FRAMES];
     private final TextureRegion[] lipFrames = new TextureRegion[LIP_FRAMES];
+    private final TextureRegion shards;
+    private final boolean ahead;
     private final KimeriaParticleSystem grit;
     /**
      * The lip's top (world Y grows downward), from {@code FallingTrapLayout}: the stone's own start y (#792: the stone leaves from where its
@@ -77,21 +93,53 @@ public class FallingStone extends FallingTrap {
     private float trickleClock;
     private int trickleEmitted, trickles;
 
-    /** @param lipTop the world y of the lip's top edge (the stone's start y, lowered into view by {@code FallingTrapLayout}) */
+    /** A plain stone. */
     public FallingStone(Assets assets, Skin skin, Rectangle body, Rectangle zone, float landingBottom, float lipTop,
+                        TrapWarnings warnings, Supplier<Rectangle> hero, BooleanSupplier heroGrounded, Runnable kill) {
+        this(assets, skin, false, body, zone, landingBottom, lipTop, warnings, hero, heroGrounded, kill);
+    }
+
+    /**
+     * @param ahead  the stone strikes ahead of a runner and looks it (#945)
+     * @param lipTop the world y of the lip's top edge (the stone's start y, lowered into view by {@code FallingTrapLayout})
+     */
+    public FallingStone(Assets assets, Skin skin, boolean ahead, Rectangle body, Rectangle zone, float landingBottom, float lipTop,
                         TrapWarnings warnings, Supplier<Rectangle> hero, BooleanSupplier heroGrounded, Runnable kill) {
         super(body, zone, landingBottom, warnings, hero, heroGrounded, kill);
         this.skin = skin;
+        this.ahead = ahead;
         this.lipTop = lipTop;
-        for (int i = 0; i < STONE_FRAMES; i++) stoneFrames[i] = skin.stone().frame(assets, i, 0);
+        for (int i = 0; i < STONE_FRAMES; i++) stoneFrames[i] = stoneSheet().frame(assets, i, 0);
         for (int i = 0; i < SHADOW_FRAMES; i++) shadowFrames[i] = skin.shadow().frame(assets, i, 0);
-        for (int i = 0; i < LIP_FRAMES; i++) lipFrames[i] = skin.lip().frame(assets, i, 0);
+        for (int i = 0; i < LIP_FRAMES; i++) lipFrames[i] = lipSheet().frame(assets, i, 0);
+        shards = ahead ? skin.shards().frame(assets, 0, 0) : null;
         grit = new KimeriaParticleSystem(GRIT_CAPACITY, (Float.floatToIntBits(body.x) * SEED_MIX) ^ Float.floatToIntBits(body.y));
     }
 
-    /** Where the lip is drawn (for tests). */
+    /** True when it strikes ahead of a runner (#945). */
+    public boolean ahead() { return ahead; }
+
+    private SpriteSheets.Sheet stoneSheet() { return ahead ? skin.aheadStone() : skin.stone(); }
+    private SpriteSheets.Sheet lipSheet() { return ahead ? skin.aheadLip() : skin.lip(); }
+
+    /** Where the lip hangs, from its top down (for tests); the roots of a stone that strikes ahead also grow up into the rock. */
     public Rectangle lipBounds() {
-        return new Rectangle(centerX() - skin.lip().width() / 2f, lipTop, skin.lip().width(), skin.lip().height());
+        return new Rectangle(centerX() - lipSheet().width() / 2f, lipTop, lipSheet().width(), skin.lipReach(ahead));
+    }
+
+    /** Where the shards always lie (for tests), or null for a plain stone. */
+    public Rectangle shardBounds() {
+        return ahead ? new Rectangle(centerX() - skin.shards().width() / 2f, landingBottom() - skin.shards().height(),
+            skin.shards().width(), skin.shards().height()) : null;
+    }
+
+    /**
+     * The top of the stone's drawing: it stands on the bottom of the lethal box. The pointed stone is taller than the box, so it
+     * leaves the roots only once the box has fallen past its point, and never shows above where it hung.
+     */
+    public float stoneDrawTop() {
+        float top = position.y + size.y - stoneSheet().height();
+        return ahead ? Math.max(lipTop + ROOTS_STONE_DROP_PX, top) : top;
     }
 
     /** The trickle's particles (for tests). */
@@ -151,14 +199,21 @@ public class FallingStone extends FallingTrap {
 
     @Override
     public void render(Batch batch) {
-        SpriteSheets.Sheet lip = skin.lip();
-        batch.draw(lipFrames[lipFrame()], centerX() - lip.width() / 2f, lipTop, lip.width(), lip.height());
+        SpriteSheets.Sheet lip = lipSheet();
+        batch.draw(lipFrames[lipFrame()], centerX() - lip.width() / 2f, ahead ? lipTop - ROOTS_RISE_PX : lipTop, lip.width(), lip.height());
         if (grit.count() > 0) grit.render(batch, Shaders.whiteQuad());
         if (shadowVisible()) {
             SpriteSheets.Sheet sheet = skin.shadow();
             float w = sheet.width() * shadowScale(), h = sheet.height();
             batch.draw(shadowFrames[shadowFrame()], centerX() - w / 2f, landingBottom() - h, w, h);
         }
-        if (stoneVisible()) batch.draw(stoneFrames[stoneFrame()], position.x, position.y, size.x, size.y);
+        if (ahead) {
+            SpriteSheets.Sheet bed = skin.shards();
+            batch.draw(shards, centerX() - bed.width() / 2f, landingBottom() - bed.height(), bed.width(), bed.height());
+        }
+        if (!stoneVisible()) return;
+        if (!ahead) batch.draw(stoneFrames[stoneFrame()], position.x, position.y, size.x, size.y);
+        else batch.draw(stoneFrames[stoneFrame()], centerX() - skin.aheadStone().width() / 2f, stoneDrawTop(),
+            skin.aheadStone().width(), skin.aheadStone().height());
     }
 }

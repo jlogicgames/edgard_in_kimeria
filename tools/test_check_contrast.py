@@ -41,7 +41,7 @@ FLOWER_PLACEMENTS = {  # kind -> {(map, x)} of every flower of the shipped maps 
     'flowers': {('forest-0', 3296.0), ('forest-1', 3344.0)},
     'flower-one': {('forest-1', 5648.0)},
     'flower-tall': {('forest-0', 1312.0), ('forest-0', 2400.0)},
-    'flower-two': {('forest-0', 2216.0), ('forest-1', 352.0)},
+    'flower-two': {('forest-0', 2216.0)},
 }
 SOIL_BROWN = (0x22, 0x18, 0x0f, 255)  # terrain.grid key 2, the soil body
 OLD_BARK = (0x25, 0x1a, 0x10, 255)  # the trunk's bark key m before D130: the soil's own brown
