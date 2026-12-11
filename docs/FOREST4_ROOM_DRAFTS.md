@@ -111,7 +111,7 @@ when the room is entered again.
 
 - **Size, time:** 1450 px, 15-19 s
 - **Knots:** 1: a trunk in the owl's sight; the hollow hides him from both. 2: a thorn root at the edge of the sight. 3: a cone on a pit's lip.
-- **Passed by:** Cross the line as the eyes shut and go back into the hollow. A red portal to a hard den with four coins stands on the right ledge, instead of the plan's soft cave.
+- **Passed by:** Cross the line as the eyes shut and go back into the hollow. A red portal to a hard den with one coin stands on the right ledge, instead of the plan's soft cave.
 - **Ground:** 0-480 @ 304, 512-800 @ 304, 800-816 @ 288, 816-890 @ 272, 890-906 @ 288, 906-1090 @ 304, 1138-1450 @ 304; hollows 480-512; one-way 1330-1410 @ 240
 - **Objects:** owl 720 at y 88, rolling trunk 832 (hollow 496), thorn root 960, magpie 1060 (a cone near 1010), YellowMob 1240, decoy portal 1370
 
@@ -127,7 +127,7 @@ when the room is entered again.
 
 - **Size, time:** 1300 px, 16-20 s
 - **Knots:** 1: a bramble at a step. 2: a rotten log whose landing is under a second bramble. 3: a lance root at a pit's lip, a bat over the pit.
-- **Passed by:** Read the second arm from the first step and go as it draws in.
+- **Passed by:** Read the second arm from the first step and go as it draws in. The soft cave with page 6 ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) is entered from this room; its portal's ledge is not drawn below.
 - **Ground:** 0-380 @ 304, 380-500 @ 272, 660-760 @ 272, 760-860 @ 224, 860-1040 @ 304, 1088-1300 @ 304; rotten logs 556-604 @ 272
 - **Objects:** bramble 296 at y 304, bramble 700 at y 272, lance root 960, bat 1064 (y 190 to 290)
 
