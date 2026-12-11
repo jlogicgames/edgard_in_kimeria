@@ -214,6 +214,12 @@ def check_rhythm_traps(root, spawn):
         if kind(o) == 'LegHold':
             errors.extend(f"LegHold {describe(o)}: {e}" for e in leghold_problems(root, spawn, o))
             continue
+        if kind(o) == 'Snare':
+            errors.extend(f"Snare {describe(o)}: {e}" for e in snare_problems(root, spawn, o))
+            continue
+        if kind(o) == 'BrambleChase':
+            errors.extend(f"BrambleChase {describe(o)}: {e}" for e in chase_problems(root, spawn, o))
+            continue
         if kind(o) == 'Puffball':
             period, cloud = rhythm_number(o, 'period', 4.0, errors), rhythm_number(o, 'cloud', 1.0, errors)
             phase = rhythm_number(o, 'phase', 0.0, errors)
@@ -383,6 +389,103 @@ def leghold_problems(root, spawn, o):
                                  and room[1] <= arch[1] and floor <= room[1] + room[3]):
         return ["its danger area leaves the room"]
     return [f"its danger area covers the room {name}" for name, area in standing_places(root, spawn, o) if overlaps(arch, area)]
+
+
+def snare_problems(root, spawn, o):
+    """The snare's load checks (Snare.fromMap / problem, Level.snareFor): the `bend` property (left or right) and nothing else, the size, the
+    floor under the loop and under its tree's root, the headroom, the tree inside the room, the loop clear of the entrance, exit and checkpoints."""
+    unknown = sorted(k for k in props_of(o) if k not in SNARE_PROPERTIES)
+    if unknown:
+        return [f"unknown property '{unknown[0]}' (a snare reads {sorted(SNARE_PROPERTIES)})"]
+    bend = prop(o, 'bend')
+    if bend not in ('left', 'right'):
+        return [f"property bend must be 'left' or 'right', got {'none' if bend == '' else repr(bend)}"]
+    x, y, w, h = box(o)
+    if abs(w - SNARE_SIZE[0]) > SNARE_TOLERANCE or abs(h - SNARE_SIZE[1]) > SNARE_TOLERANCE:
+        return [f"must be {int(SNARE_SIZE[0])}x{int(SNARE_SIZE[1])} (the loop)"]
+    room = thorn_room(root, o)
+    floor = y + SNARE_SIZE[1]
+    collisions = [c for c in layers(root).get('Collisions', [])
+                  if room is None or not (box(c)[0] + box(c)[2] <= room[0] or box(c)[0] >= room[0] + room[2])]
+    floors = [box(c) for c in collisions if kind(c) != 'QuickSand']
+
+    def covered_span(start, end):
+        covered, progress = start, True
+        while covered < end - SNARE_TOLERANCE and progress:
+            progress = False
+            for sx, sy, sw, sh in floors:
+                if abs(sy - floor) <= SNARE_TOLERANCE and sx <= covered + SNARE_TOLERANCE and sx + sw > covered + SNARE_TOLERANCE:
+                    covered, progress = sx + sw, True
+        return covered >= end - SNARE_TOLERANCE
+
+    if not covered_span(x, x + SNARE_SIZE[0]):
+        return [f"needs a floor whose top is its bottom edge under all of its {int(SNARE_SIZE[0])} px"]
+    left = bend == 'left'
+    root_from = x - SNARE_ROOT_FROM if left else x + SNARE_SIZE[0] + SNARE_ROOT_TO
+    root_to = x - SNARE_ROOT_TO if left else x + SNARE_SIZE[0] + SNARE_ROOT_FROM
+    if not covered_span(root_from, root_to):
+        return [f"needs a floor under the root of its tree, on the {bend} ({int(SNARE_ROOT_FROM)} px out)"]
+    for c in collisions:
+        cx, cy, cw, ch = box(c)
+        if kind(c) not in ('Platform', 'QuickSand') and cx < x + SNARE_SIZE[0] and cx + cw > x \
+                and cy < floor - SNARE_TOLERANCE and cy + ch > floor - SNARE_HEADROOM:
+            return [f"needs {int(SNARE_HEADROOM)} px of free height over its loop (a solid block stands in it)"]
+    tree_left = x - SNARE_PAD if left else x
+    tree_right = x + SNARE_SIZE[0] if left else x + SNARE_SIZE[0] + SNARE_PAD
+    if room is not None and not (room[0] <= tree_left and tree_right <= room[0] + room[2]):
+        return ["its tree must lie inside the room"]
+    loop = (x, y, SNARE_SIZE[0], SNARE_SIZE[1])
+    return [f"its loop covers the room {name}" for name, area in standing_places(root, spawn, o) if overlaps(loop, area)]
+
+
+def chase_problems(root, spawn, o):
+    """The bramble chase's load checks (BrambleChase.startOf / problem, Level.chaseFor, D252): the `start` property and nothing else, the wall over its room's
+    whole left end, the start line, the entrance between the torn earth and the line, its floor, and alone in its room with nothing on a clock."""
+    unknown = sorted(k for k in props_of(o) if k not in CHASE_PROPERTIES)
+    if unknown:
+        return [f"unknown property '{unknown[0]}' (a bramble chase reads {sorted(CHASE_PROPERTIES)})"]
+    if prop(o, 'start').strip() == '':
+        return ["needs the property start, the world x of its start line"]
+    try:
+        start = number(o, 'start', 0.0)
+    except ValueError:
+        return [f"property start = '{prop(o, 'start')}' is not a number"]
+    x, y, w, h = box(o)
+    bounds = thorn_room(root, o)
+    if any(kind(r) == 'SideRoom' and list(box(r)) == list(bounds) for r in layers(root).get('Rooms', [])):
+        return ["may not stand in a side room"]
+    if any(abs(a - b) > CHASE_TOLERANCE for a, b in ((x, bounds[0]), (y, bounds[1]), (h, bounds[3]))):
+        return [f"must fill its room's left end from ceiling to floor (x {bounds[0]}, y {bounds[1]}, height {bounds[3]})"]
+    if w < CHASE_MIN_WIDTH:
+        return [f"must be at least {int(CHASE_MIN_WIDTH)} px wide"]
+    front = x + w
+    if start < front + CHASE_MIN_START_GAP:
+        return [f"its start line must stand at least {int(CHASE_MIN_START_GAP)} px past its front (x {front}), not at x {start}"]
+    places = standing_places(root, spawn, o)
+    exits = [area for name, area in places if name == 'exit']
+    if not exits:
+        return ["its room needs an exit to run to"]
+    if start >= exits[0][0]:
+        return ["its start line must stand before the room exit"]
+    entrance = next((area for name, area in places if name == 'entrance'), None)
+    if entrance is None:
+        return ["its room needs an entrance"]
+    if entrance[0] < front + CHASE_LASH_REACH:
+        return ["its resting canes reach the room entrance"]
+    if entrance[0] + entrance[2] > start:
+        return ["the room entrance must stand before its start line"]
+    solids = [box(c) for c in layers(root).get('Collisions', []) if kind(c) != 'QuickSand']
+    feet = entrance[1] + entrance[3]
+    if not any(top >= feet - CHASE_TOLERANCE and spans_cover([(sx, sx + sw) for sx, sy, sw, sh in solids if abs(sy - top) <= CHASE_TOLERANCE], front, front + CHASE_LASH_REACH, CHASE_TOLERANCE)
+               for top in {s[1] for s in solids}):
+        return [f"needs flat floor under its {int(CHASE_LASH_REACH)} px of torn earth, at the entrance's height or lower"]
+    for other in spawn:
+        if other is o or kind(other) not in ('BrambleChase',) + CHASE_CLOCKED or thorn_room(root, other) != bounds:
+            continue
+        if kind(other) == 'BrambleChase':
+            return ["is not the only one in its room"]
+        return [f"a {kind(other)} [{other.get('id')}] on a clock stands in its room"]
+    return []
 
 
 def props_of(o):
@@ -609,6 +712,18 @@ FISSURE_HEIGHT_STEP, FISSURE_MIN_COLUMN = java_constant(FISSURE_JAVA, 'HEIGHT_ST
 FISSURE_MIN_CALM, FISSURE_TOLERANCE = java_constant(FISSURE_JAVA, 'MIN_CALM_SECONDS'), java_constant(FISSURE_JAVA, 'SIZE_TOLERANCE')
 FISSURE_PROPERTIES = tuple(re.findall(r'"(\w+)"', re.search(r'PROPERTIES = Set\.of\(([^)]*)\)',
                                                              FISSURE_JAVA.read_text(encoding='utf-8')).group(1)))  # EmberFissure.PROPERTIES
+# Snare (#956, D251): mirror of Snare.fromMap / problem and Level.snareFor, its numbers read from Snare.java.
+SNARE_JAVA = OBJECTS_JAVA / 'Snare.java'
+SNARE_SIZE = (java_constant(SNARE_JAVA, 'WIDTH'), java_constant(SNARE_JAVA, 'HEIGHT'))
+SNARE_HEADROOM, SNARE_TOLERANCE, SNARE_PAD = (java_constant(SNARE_JAVA, name) for name in ('HEADROOM', 'SIZE_TOLERANCE', 'PAD'))
+SNARE_ROOT_FROM, SNARE_ROOT_TO = java_constant(SNARE_JAVA, 'ROOT_FROM'), java_constant(SNARE_JAVA, 'ROOT_TO')
+SNARE_PROPERTIES = tuple(re.findall(r'"(\w+)"', re.search(r'PROPERTIES = Set\.of\(([^)]*)\)', SNARE_JAVA.read_text(encoding='utf-8')).group(1)))
+# Bramble chase (#957, D252): mirror of BrambleChase.startOf / problem, its numbers and its list of clocked types read from BrambleChase.java.
+CHASE_JAVA = OBJECTS_JAVA / 'BrambleChase.java'
+CHASE_MIN_WIDTH, CHASE_MIN_START_GAP, CHASE_LASH_REACH, CHASE_TOLERANCE = (
+    java_constant(CHASE_JAVA, name) for name in ('MIN_WIDTH', 'MIN_START_GAP', 'LASH_REACH', 'TOLERANCE'))
+CHASE_PROPERTIES, CHASE_CLOCKED = (
+    tuple(re.findall(r'"(\w+)"', re.search(name + r' = Set\.of\(([^)]*)\)', CHASE_JAVA.read_text(encoding='utf-8')).group(1))) for name in ('PROPERTIES', 'CLOCKED_TYPES'))
 # Leg-hold trap (#561, D128): mirror of LegHold.fromMap / validate / problem and Level.legHoldFor, its numbers read from LegHold.java.
 LEGHOLD_JAVA = OBJECTS_JAVA / 'LegHold.java'
 LEGHOLD_SIZE = (java_constant(LEGHOLD_JAVA, 'WIDTH'), java_constant(LEGHOLD_JAVA, 'HEIGHT'))
@@ -683,6 +798,86 @@ def deadfall_problems(o, collisions, spawn, room, standing):
             return ['has its trip vine under the room entrance (the hero would start tripping it)']
         if overlaps(area, band):
             return [f'swings its log through the room {name}']
+    return []
+
+
+# The owl (#955, D250): mirrors Owl.problem. The bird is its own 32x32 frame whatever the object's size; the bough is 48 px wide and
+# starts 16 px before it (trunk=left) or ends 16 px after it (trunk=right).
+OWL_JAVA = OBJECTS_JAVA.parent / 'enemy' / 'Owl.java'
+OWL_BOUGH_JAVA = OBJECTS_JAVA / 'OwlBough.java'
+TRAP_WARNINGS_JAVA = OBJECTS_JAVA.parent.parent / 'TrapWarnings.java'
+
+
+def owl_constant(name):
+    return java_constant(OWL_JAVA, name)
+
+
+def owl_cycle():
+    """Owl.CYCLE_SECONDS: shut, the shared default warning and open (where `phase` wraps)."""
+    return owl_constant('SHUT_SECONDS') + java_constant(TRAP_WARNINGS_JAVA, 'DEFAULT_WARNING_SECONDS') + owl_constant('OPEN_SECONDS')
+
+
+def owl_phase_ok(text):
+    """Mirror of Owl.parsePhase: empty is 0, else a finite number of seconds from 0 up to (not including) the cycle."""
+    if not text:
+        return True
+    try:
+        value = float(text.strip())
+    except ValueError:
+        return False
+    return math.isfinite(value) and 0 <= value < owl_cycle()
+
+
+def owl_clear(frm, to, solids):
+    """Mirror of Owl.clear: no solid on the line, traced in steps of SIGHT_STEP with a 2 px probe."""
+    dx, dy = to[0] - frm[0], to[1] - frm[1]
+    steps = max(1, math.ceil(max(abs(dx), abs(dy)) / owl_constant('SIGHT_STEP')))
+    for i in range(1, steps):
+        px, py = frm[0] + dx * i / steps, frm[1] + dy * i / steps
+        if any(overlaps(sol, [px - 1, py - 1, 2, 2]) for sol in solids):
+            return False
+    return True
+
+
+def owl_problems(o, collisions, room, standing):
+    """Mirror of Owl.problem; `standing` is a list of (name, (x, y, w, h))."""
+    x, y, w, h = box(o)
+    if not (w > 0 and h > 0):
+        return ['needs positive bounds']
+    trunk = prop(o, 'trunk')
+    if trunk not in ('left', 'right'):
+        return ['needs a trunk property, left or right (the side its bough grows from)']
+    if not owl_phase_ok(prop(o, 'phase')):
+        return [f'has a phase property that is not a number of seconds from 0 to under {owl_cycle():g}']
+    fw, fh = owl_constant('FRAME_WIDTH'), owl_constant('FRAME_HEIGHT')
+    bw, root = java_constant(OWL_BOUGH_JAVA, 'WIDTH'), java_constant(OWL_BOUGH_JAVA, 'ROOT_TO_BIRD')
+    feet = y + fh
+    bough = x - root if trunk == 'left' else x + fw + root - bw
+    if room and (x < room[0] or x + fw > room[0] + room[2] or bough < room[0] or bough + bw > room[0] + room[2]
+                 or y < room[1] or feet > room[1] + room[3]):
+        return ['has its bird, eyes or bough leaving the room']
+    solids = [box(c) for c in collisions if kind(c) not in ('Platform', 'QuickSand')]
+    if any(overlaps(s, [x, y, fw, fh]) for s in solids):
+        return ['stands inside a solid']
+    body_x, body_w = owl_constant('BODY_X'), owl_constant('BODY_WIDTH')
+    left, right = x + body_x, x + body_x + body_w
+    tops = [box(c)[1] for c in collisions if kind(c) != 'QuickSand' and box(c)[0] < right and box(c)[0] + box(c)[2] > left
+            and box(c)[1] >= feet - 1.0]
+    if not tops:
+        return ['has no floor under its bough for its body to fall on']
+    low = owl_constant('MIN_HEIGHT')
+    if min(tops) - feet < low:
+        return [f'must sit at least {int(low)} px over its floor, not {int(min(tops) - feet)}']
+    eye = (x + owl_constant('EYE_X'), y + owl_constant('EYE_Y'))
+    reach = owl_constant('SIGHT_RANGE') + owl_constant('SPAWN_CLEARANCE')
+    head, foot = owl_constant('HEAD_INSET'), owl_constant('FEET_INSET')
+    for name, (px, py, pw, ph) in standing:
+        if name == 'exit' or abs(px + pw / 2 - eye[0]) > reach:
+            continue
+        hx = px + pw / 2
+        if (owl_clear(eye, (hx, py + ph / 2), solids) or owl_clear(eye, (hx, py + head), solids)
+                or owl_clear(eye, (hx, py + ph - foot), solids)):
+            return [f'sees the {name} (within {int(reach)} px, in the open)']
     return []
 
 
@@ -874,6 +1069,9 @@ def check_map(path):
     for o in (o for o in spawn if kind(o) == 'MosquitoSwarm'):
         errors.extend(f"MosquitoSwarm {describe(o)} {e}" for e in
                       swarm_problems(o, collisions, spawn, thorn_room(root, o), standing_places(root, spawn, o), view_height()))
+    for o in (o for o in spawn if kind(o) == 'Owl'):
+        errors.extend(f"Owl {describe(o)} {e}"
+                      for e in owl_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o)))
     for trigger in (o for o in spawn if kind(o) == 'Trigger'):
         target = prop(trigger, 'target').strip()
         if target:
@@ -1221,7 +1419,7 @@ MONSTER_REACH = {
 MUSHROOMS = ('HoneyFungus', 'FalseHoneyFungus', 'Puffball')  # what the flowers must not crowd: the mushrooms a player reads
 FLOWERS_LETHAL = THORNS + EXPLOSIVES + (
     'FalseHoneyFungus', 'Puffball', 'Bomb', 'FallingBranch', 'FallingStone', 'ThornVine', 'HangingHive', 'EmberFissure', 'LanceRoot',
-    'LegHold', 'Bramble', 'Deadfall', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Wolf', 'Boss')
+    'LegHold', 'Bramble', 'Deadfall', 'MosquitoSwarm', 'Bat', 'RedMob', 'YellowMob', 'Beetle', 'FlyingBeetle', 'Spider', 'Snail', 'Owl', 'Wolf', 'Boss')
 PATROL_TILE = 16.0  # Enemy.TILE_SIZE: offNeg and offPos are in tiles
 THORN_DEFAULT_ZONE = 80.0  # ThornTrap.DEFAULT_ZONE
 
@@ -1707,6 +1905,8 @@ def branch_root(o):
         return (x + 31, y + 6, 'right') if mirror else (x, y + 6, 'left')
     if t == 'Deadfall':  # deadfall-bough.grid: the collar at column 111 (0 for swing=right), rows 1-10
         return (x, y + 6, 'left') if prop(o, 'swing') == 'right' else (x + 111, y + 6, 'right')
+    if t == 'Owl':  # owl-bough.grid (48x10, joint row 3): the bough starts 16 px before the bird's 32 px frame (left) or ends 16 px after it, its top row is the frame's bottom (y + 32) less the 1 px rise
+        return (x - 16, y + 34, 'left') if prop(o, 'trunk') == 'left' else (x + 47, y + 34, 'right')
     return None
 
 
@@ -1858,7 +2058,7 @@ def check_passages(path):
 DECOY_START_CLEAR, DECOY_LETHAL_CLEAR, SIDE_ROOM_VIEW_WIDTH = 24.0, 96.0, 640.0
 LETHAL_KINDS = frozenset(THORNS + EXPLOSIVES + FUNGI + (
     'Deadfall', 'Puffball', 'ThornVine', 'Bramble', 'HangingHive', 'LegHold', 'LanceRoot', 'EmberFissure', 'FallingStone', 'FallingBranch',
-    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Wolf', 'Boss'))
+    'RedMob', 'YellowMob', 'Bat', 'Beetle', 'FlyingBeetle', 'MosquitoSwarm', 'Spider', 'Snail', 'Owl', 'Wolf', 'Boss'))
 
 
 def _gap(a, b):

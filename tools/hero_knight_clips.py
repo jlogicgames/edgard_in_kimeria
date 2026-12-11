@@ -504,6 +504,7 @@ def export():
     save('pull', out)
     grips['pull'] = w
     save('disappear', disappear(attack))
+    save('hang', [fall[0], fall[-1]])   # #956 (D251): the pack's fall frames, legs dangling, for a hero hanging in a snare
     up, down, hold = ladder(attack, idle)
     save('ladder_up', up)
     save('ladder_down', down)

@@ -1,0 +1,19 @@
+# The bramble chase's line (#957, D252), native 48x10, its fourth row from the bottom on the floor line: the ground its canes tear at rest, ending on the
+# right in a ridge of clods with a root end in it. No cane reaches past the ridge.
+size 48 10
+color k 0b0814
+color w 7a5236
+color W 4a2e1c
+color e 2a1a12
+color B a89c78
+frame line
+......................................kk........
+....................................kkwwk..kk...
+.......k...........kk..............kwwwWkkkwwk..
+..kk.kkwk...kk...kkwwk...kk....kk..kwWWWwwwWWk..
+kkwwkwwWWkkkwwkkkwwWWkkkwwkk.kkwwkkwWWWWWWWWWWk.
+wwWWWWWeeWWWWWWwWWeeWWWwWWWwkwWWWWwWWeeWBWWWeWk.
+WWeeWWeeeeWWeeWWeeeeeWWWeeWWWWeeWWWeeeeWBBeeeeWk
+eeeekkeeeeeekkeeeekkeeeeekkeeekkeeeeekkeeWBeekek
+ekk..kkeekkk..kekk..kkeek..kkk..kkeek..kkeek.kk.
+k......kk......k......kk..........kk.....kk.....

@@ -38,7 +38,11 @@ public final class HeadlessLevelHarness {
     public boolean screenShakeDisabled;
     public final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
     private TouchControls touch;
-    private final GamepadInput pad = new GamepadInput();
+    /** The Action button of the gamepad and of the touch controls, held by a test (the input-intent layer, GameplayInput, reads both devices' held state). */
+    public boolean padAction, touchAction;
+    private final GamepadInput pad = new GamepadInput() {
+        @Override public boolean actionHeld() { return padAction || super.actionHeld(); }
+    };
     private final TrapWarnings warnings = new TrapWarnings();
     private final ArtifactInventory artifacts = new ArtifactInventory();
     /** The empty region the stub assets give, which remembers the sheet and the cell it was cut from. */
@@ -147,7 +151,7 @@ public final class HeadlessLevelHarness {
                 case "equals" -> proxy == args[0];
                 default -> null;
             });
-        touch = new TouchControls(assets, game, null, 640, 360);
+        touch = actionTouch(false);
     }
 
     public void restoreGlobals() {
@@ -160,8 +164,14 @@ public final class HeadlessLevelHarness {
      * messages treat the player as guided by touch. Call after {@link #setUp()}, before building a level.
      */
     public TouchControls touchDevice() {
-        touch = new TouchControls(assets, game, null, 640, 360, true);
+        touch = actionTouch(true);
         return touch;
+    }
+
+    private TouchControls actionTouch(boolean device) {
+        return new TouchControls(assets, game, null, 640, 360, device) {
+            @Override public boolean actionHeld() { return touchAction || super.actionHeld(); }
+        };
     }
 
     public Assets assets() { return assets; }

@@ -108,6 +108,8 @@ order shows the type; and for a DISGUISED or HIDDEN trap that room's card introd
 | `LanceRoot` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-fissure`, seen lancing from the entrance over open floor, then under a branch it pierces | D91, D129 |
 | `EmberFissure` | rhythm | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-fissure` (the clocked column's room; no Forest room places the fissure since D129, it is kept for the Swamp geyser, #105, #399) | D91, D129 |
 | `DecoyPortal` | position | VISIBLE | none needed: the portal is drawn red from the first frame (the cue of the card below) | none: it never acts, it is a choice | `forest-copse` (`forest-2`), the first long room: the red portal is seen beside the real exit, with no teaching room (D205, the author, 2026-12-05) | D205 |
+| `Snare` | touch | VISIBLE | none needed | none: the bent tree is the warning, and the catch itself harms nobody (D251) | `forest-noose` (`forest-4`), pending #956: its room is not built yet; a loop on safe floor, nothing lethal within 96 px of the hanging hero, no hint text | D251 |
+| `BrambleChase` | position | VISIBLE | none needed | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s | `forest-flight` (`forest-4`), pending #957: its room is not built yet; the wall is seen heaving from the entrance and nothing happens short of the start line | D252 |
 <!-- trap-catalogue:end -->
 
 `FallingPlatform` with `skin=log` (the rotten log, D46; also the look of an object with no `skin`) or `skin=branch` (the rotten tree branch, D80) is the same type
@@ -139,6 +141,7 @@ and row: their rotten look is the cue. The plank skin (a lashed oak plank, forme
 | `MosquitoSwarm` | enemy | Enemy (D151): it flies a fixed line and never reacts to the hero, so it has no wind-up; the drawn cloud in motion is the warning, recorded in D151 and the mosquito swarm card of GAME_DESIGN.md, not a trap card. |
 | `FlyingBeetle` | enemy | Enemy (D145): its blast's warning is the shared `TrapWarnings` wind-up on its own body with specks gathering into it and running along the dive line, recorded in D145, D147 and the flying beetle card of GAME_DESIGN.md, not a trap card. |
 | `Snail` | enemy | Enemy (D106): its spit's warning is the shared `TrapWarnings` wind-up on its own body with specks drawn in along its firing line, recorded in D106 and the snail card of GAME_DESIGN.md, not a trap card. |
+| `Owl` | enemy | Enemy (D221, D250): its strike's warning is the shared `TrapWarnings` lids-lifting time on its own face (the eyes opening), recorded in D221, D250 and the owl card of GAME_DESIGN.md, not a trap card. |
 | `Spider` | enemy | Enemy (D102, D103): its bite's warning is the shared `TrapWarnings` bite wind-up on its own body with silk glints to the landing spot (on a floor) or down the drop column (at a lip, before the silk drop), recorded in D102, D103 and the spider card of GAME_DESIGN.md, not a trap card. |
 | `Wolf` | enemy | Enemy (D115): its bite's warning is the shared `TrapWarnings` bite wind-up on its own body with pale breath streaks along the whole line its lunge will cover, recorded in D115 and the wolf card of GAME_DESIGN.md, not a trap card. |
 | `Boss` | enemy | The boss ([BOSS.md](BOSS.md)). |
@@ -559,6 +562,57 @@ choice: it leads to a one-screen side room full of known monsters, with a prize,
 | Art and sound | no sprite: one more look of `PortalFx` (the third ramp of the portal, beside the violet and the amber of #605): the red ramp `6b0612 b30c1b f01b22 ff4f40 ff9a8a` over the portal's own two fixed pools, plus the halo's two fixed pools of 96 (soft light and sparks), so nothing allocates after the constructor. Measured peaks at 30, 60 and 144 fps (`PortalFxTest`): 184 motes of 256 and 27 lights of 48 as in every ramp, 60 halo dots of 96 and 47 sparks of 96, none over 75 %; 0.0, 0.0 and 0.0 (decoy fixture room) and 0.0, 0.0 and 0.0 (the side trip's ripple cycle) B/frame in `AllocationBudgetTest`; light only, measured by nothing in `check_contrast.py` (D76: light on the active tier's side). Consequence (D93): `decoy_enter`, `decoy_return`: two voice-synth sounds in the hero set's recipe (`tools/audio/generate_sounds.py`, [SOUND_DIRECTION.md](SOUND_DIRECTION.md)), the entry lower and darker than anything the hero says, the return a short rising "oh-ee"; the red leave ripple plays with the first, the leave through the side room's portal with the second |
 | Decision | D205 (amends D71, D72, D105, D123) |
 
+### Snare (`Snare`)
+
+Built by [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956) from the card the author approved on 2026-12-11 (D221), numbers settled in
+[D251](DECISIONS.md#d251-the-snare-as-built-2026-12-11-details-d221). A hunter's trap of a bent sapling and a cord: no plant is the danger (D42, D71), and it is the one trap that **never kills by itself**
+(an exception to D42, D251). World Y grows downward: the loop's bottom is the floor.
+
+| Field | Value |
+| --- | --- |
+| Family | touch |
+| Visibility (D71) | VISIBLE |
+| At rest | frame `rest` of `trap-snare` (40x48, bottom on the floor line): a young tree bent over in a bow (bark browns, a few leaf tufts on the bough), a taut pale cord hanging from its tip and a pale **loop of cord lying on the floor**, 24 px wide, 6 px high. Its tip is 34 px over the floor. `bend` says which side the tree stands on; a right bend is the mirror |
+| Reads from | ~320 px at game scale: the bow and the pale loop on the floor are legible as a picture (active tier, D76: outline 0.398 at rest over the flat `2c3f66`) |
+| Trigger | the hero's body box (14x28) overlaps the loop's box (24x6 px, the floor line up) while he stands **on the ground** and is alive (`Player.canBeSnared`). A jump over it (6 px high) is safe. A thrown stone or torch that reaches the loop springs it empty (`Carryable`); the fireball and every monster do nothing to it |
+| Telegraph (D7) | none after the touch: **the bent tree is the warning** (D71), and the catch harms nobody. The act itself is seen and heard: the tree whips up (frame `whip` for 0.1 s, then `up`) with `snare_whip`, the hero is lifted in 0.2 s (a smoothstep, no jump) |
+| Warning | none: the catch is not lethal. The cord's end is announced instead: it **frays** (fibres drawn on the cord) and `snare_fray` sounds in its last 0.5 s |
+| What it does | the hero hangs under the loop's centre, **feet 64 px over the floor** (his body box is floor-92..floor-64, upright, 14x28: y 212 to 240 over a floor at y 304), 3 s at most. Hanging is **harmless in itself**: it never hurts him. Everything else can kill him there (a swarm, a bat, an owl that sees movement, a monster's reach). While he hangs he cannot walk, jump, climb, throw, shoot, pick up, put down or use a lever; he can **turn** and **swing the sword** (the normal attack press, on keyboard, gamepad and touch; a button already down at the catch does not count, the usual fresh-press rule). A carried object stays in his hand |
+| Lethal part | none |
+| Counter | free (D26): jump the loop; spring it from afar with a thrown stone (free, D39); once caught, **cut the cord**: a swing cuts it the moment the blade goes live (0.2 s after the press, the normal wind-up, D169), `snare_cut` sounds and he falls 64 px with normal gravity and control; or do nothing and be let down when the cord frays at 3.0 s. No assist changes the 3 s (D84): nobody is stuck. The fireball and a stomp do nothing |
+| Owl interplay | hanging still is not movement of his own (D250); the lift, a swing and the fall after the cut are (`Player.isMovingOfOwn`). Hang still while its eyes are open, cut after they close |
+| Reset | death, leaving the room, a retry, Restart Level, victory and the pause menu all release or rebuild it: a retry and a re-entry set it again; a sprung snare stays up (harmless, a cut cord hanging from its tip) until the room is rebuilt |
+| Taught in | `forest-noose` (`forest-4`), pending [#956](https://github.com/jlogicgames/edgard_in_kimeria/issues/956): its room is not built yet. The first meeting is a loop on safe floor with nothing lethal within 96 px of the hanging hero, a miss costs 3 s, no hint text; the room card says so when it is written (D72, D105) |
+| Load checks | `Snare.fromMap` (the property `bend`, `left` or `right`, and no other; 24x6) and `Snare.problem` (a block or a one-way platform under all 24 px of the loop and under the tree's root, 7 to 2 px out on the bend side, merged within 0.5 px; no solid block in the 96 px over the loop; the tree's picture, 8 px outside the loop on the bend side, inside the room), `Level.snareFor` at load (the loop never over the entrance, the exit or a checkpoint); mirrored in `tools/check_tiled_links.py` (`snare_problems`, `SnareLinksTest`) |
+| Tests | `SnareTest` (never kills by itself; the catch at the right height, 3 s, then let down; a swing cuts at the live frame; attack on keyboard, gamepad and touch; a jump clears it; a stone springs it empty; killed while hanging; the owl; the held-press rule; a retry; the load rules), `AllocationBudgetTest.snareThroughTheRealLevel`, `TrapCatalogTest`, `TrapTeachingRoomTest` (the room still to be built, #956), `SnareLinksTest` |
+| Art and sound | `trap-snare` 40x48 (`rest`; `snare.grid`), `trap-snare-tree` 24x120 x 2 (`whip`, tip 72 px up; `up`, tip 114 px up; `snare-tree.grid`), `trap-snare-ring` 12x6 (the ring round the hero's chest), `trap-snare-stub` 12x22 x 2 (`loop`, the empty loop after a stone; `cut`, the cut end), `trap-snare-cord` 6x1 x 2 (`cord`, `fray`: stretched from the tip to the ring); moon rim on `rest` and the tree (`RIM_SHEETS`). Contrast (active tier, D76) over the flat `2c3f66`: rest 0.398, whip 0.331, up 0.318, ring 0.429, loop 0.396, cut 0.441. The hero's hanging pose is row 14 of `hero-right.png` (`hang`, two frames, the pack's fall frames, legs dangling; `tools/hero_knight_clips.py`). Consequence (D93): `snare_whip`, `snare_cut`, `snare_fray` (the tree springs, hit or empty; the cord parts at the cut and at the fray; the warning of the end) |
+| Decision | D251 (details D221) |
+
+### Bramble chase (`BrambleChase`)
+
+Built by [#957](https://github.com/jlogicgames/edgard_in_kimeria/issues/957) from the card the author approved on 2026-12-11 (D221), numbers settled in
+[D252](DECISIONS.md#d252-the-bramble-chase-as-built-2026-12-11-details-d221). The [creeping bramble](#creeping-bramble-bramble) is one arm on a clock, answered by waiting; here waiting is what kills.
+
+| Field | Value |
+| --- | --- |
+| Family | position |
+| Visibility (D71) | VISIBLE |
+| At rest | the left end of the room is a wall of thorn canes from its ceiling to its floor, at least 48 px wide, always heaving. Every 44 px of its height a short cane shoots out (24 to 48 px), holds and draws back once in 1.7 s, each on its own share of the cycle. On the floor in front of it lies a strip of **torn earth**, 48 px long and ending in a ridge of clods: no cane reaches past it |
+| Reads from | the whole screen: 368 px of pale hooked thorns and crimson tips on dark canes (active tier, D76: outline 0.296 to 0.315 over the flat `2c3f66`, in the warning too) |
+| Trigger | the middle of the hero's body reaches the map property `start` (a world x, at least 96 px past the wall's front), on the floor or in the air, alive. Until then he may stand past the torn earth and watch as long as he likes |
+| Telegraph (D7) | the wall draws in 8 px, its canes stop, its tips and thorns turn pale, and `chase_rustle` sounds (`chase_rustle_long` with the assist) |
+| Warning | `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s, sampled once at the trigger |
+| What it does | it comes to the room's right end at a steady **104 px/s** (the hero runs 129), drawn over blocks, pits, platforms, monsters and traps, which it passes without effect. Its way is heard: `chase_creep`, oftener and louder the nearer it is (every 0.8 s at 30 % volume from beyond 320 px, 0.35 s at full volume within 100 px), so it warns while it is off the screen |
+| Lethal part | everything left of a line 8 px behind its front, at any height, at rest too; a resting cane to 8 px behind its tip (D10: never ahead of the picture) |
+| Counter | free (D26): keep ahead. A hero at an even run is never caught. Sword, stomp, fireball and thrown things do nothing to it and pass through. **The stop budget** of a 1700 px room (front at 56, `start` 220, exit at 1640): **4.6 s** of standing still in all by the end of the room, but only **2.05 s** right after the line; jumps and climbs that slow him come out of it. With the assist 0.4 s more |
+| Reset | **every** room rebuild puts it behind its line: a retry, an entry, a revisit, the way back for a collection, Continue and Restart Level (the exception to D7's kept state, D221). In the hero's death beat it stands |
+| Taught in | `forest-flight` (`forest-4`), pending [#957](https://github.com/jlogicgames/edgard_in_kimeria/issues/957): its room is not built yet. It is the last room before the healer and the boss, and the wall's only room; the first meeting is the start line itself, short of which nothing happens |
+| What must not stand in it | anything on a clock (`BrambleChase.CLOCKED_TYPES`: the hive, the fissure, the lance root, the bramble, the puffball, the vine, the swarm, the bat, the owl, every `Escalator` and `BossLift`): the hero chooses when the chase starts, so on some starts the clock would leave no way through (D26). Traps that answer the hero's place are its partners: the stone that strikes ahead, the rolling trunk, a hedgehog in a tunnel |
+| Load checks | `BrambleChase.startOf` (the property `start`, and no other) and `problem` (the room's whole left end, at least 48 px wide; `start` 96 px or more past the front and before the exit, which must exist; the entrance past the 48 px of torn earth and before `start`; flat floor under the torn earth; the only one in its room; nothing on a clock; no side room), `Level.chaseFor` at load; mirrored in `tools/check_tiled_links.py` (`chase_problems`) |
+| Tests | `BrambleChaseTest` (30 s short of the line; the canes' reach; both warnings; the speed; nothing stops it; kills in the air; an even run; the stop budget; the resets; the load rules), `AllocationBudgetTest.brambleChase`, `TrapCatalogTest`, `TrapTeachingRoomTest` (the room still to be built, #957), `BrambleChaseLinksTest` |
+| Art and sound | `trap-chase-cane` 48x24 x 10, `trap-chase-inner` 48x24 x 5, `trap-chase-earth` 48x10 ([ART_DIRECTION.md](ART_DIRECTION.md), "Bramble chase"); `chase_rustle`, `chase_rustle_long` ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)). Consequence (D93): `chase_creep`, all the way it comes, whether it takes him or not, with earth and leaves thrown from its front; where it catches the hero it stands still, with `chase_lash` |
+| Decision | D252 (details D221) |
+
 ## Proposed traps (D71, not built)
 
 Chosen by the author on 2026-11-16, each with its own issue and an approved card before code. All four are built and
@@ -572,7 +626,7 @@ carnivorous plant and this is too close to one.
 
 ## Designed traps of the longer Forest (D221)
 
-The ideas were accepted by the author on 2026-12-10 and **these cards approved on 2026-12-11**. The first one, the stone that strikes ahead, is built (D229); the others are not in the game, so no row stands in the catalogue for them.
+The ideas were accepted by the author on 2026-12-10 and **these cards approved on 2026-12-11**. The stone that strikes ahead (D229), the snare (D251) and the bramble chase (D252) are built; nothing else here is in the game, so no other row stands in the catalogue.
 Every number is a starting value, tuned when the trap is built. The hero: body 14×28, run 129 px/s, a jump lifts the feet 77 px and lasts 0.9 s, one hit kills.
 A room is 368 px high, its floor usually at y 304, so 64 px of ground lie under it.
 
@@ -612,47 +666,6 @@ This one falls where the runner will be. Built in [#945](https://github.com/jlog
 | First met | `forest-tumble` (`forest-3`): the pocket is the hollow itself; stepping out sends the trunk, and from the hollow it rolls past overhead |
 | Load checks | solid floor along the roll except hollows of at most 32 px; a hollow before the trigger line; the roll never reaches the entrance, the exit or a checkpoint |
 | Sound (D93) | the stake's creak (warning), a rumble while it rolls, a crack when it breaks, hit or miss |
-
-### Snare (`Snare`)
-
-| Field | Value |
-| --- | --- |
-| Family | touch |
-| Visibility (D71) | VISIBLE |
-| What the player sees first | a young tree bent over in a bow, a taut pale cord from its tip and a loop lying on the floor, 24 px wide. No scenery is bent or tied |
-| Trigger | the hero's feet in the loop (24×6 px on the floor) |
-| Telegraph, warning | none after the touch: **the bent tree is the warning**, and the catch itself harms nobody |
-| What kills | **nothing of its own.** The tree springs up and the hero hangs with his feet 64 px above the floor, inside whatever flies or falls there. He can be killed while he hangs |
-| Every answer | jump the loop (6 px high); spring it from afar with a thrown stone; once caught, **cut the cord with the sword** (0.2 s until the blade, then 0.4 s of fall). A player who does nothing is let down when the cord frays after 3 s, so nobody is ever stuck (D26, D84). Stomp and fireball do nothing |
-| Why a blind runner fails | he is stopped for at least 0.6 s, for 3 s if he never swings, at the one height where the room's other threat passes. On empty floor the snare costs time and nothing more |
-| A good opposite | a hive or a swarm's upright line (hanging there kills: cut at once); **the owl** (the cut is a movement: hang still until its eyes close); a flying beetle (the cut drops him out of its dive) |
-| Is it a reskin? | no. The leg-hold kills at once and is passed by letting it snap; the snare never kills and the question comes **after** it caught him: cut now or hang still? |
-| Fits the rules? | one hit: yes, it does not hit. Room height: yes, a hanging hero spans y 212 to 240. Passages: it asks 96 px of free height over the loop |
-| Reset | the room rebuild sets it again; sprung, it stays up until then |
-| First met | `forest-noose` (`forest-4`): a loop on safe floor, with nothing lethal within 96 px of the hanging hero; a miss costs 3 s. No hint text |
-| Art | the hero needs one hanging pose, so this is not only a trap sheet |
-| Sound (D93) | a whip of the tree springing up, a twang at the cut or the fray |
-
-### Bramble chase (`BrambleChase`)
-
-| Field | Value |
-| --- | --- |
-| Family | position |
-| Visibility (D71) | VISIBLE |
-| What the player sees first | the left end of the room is a wall of thorns from floor to ceiling; it heaves and throws short canes out and back, up to 48 px, all the time, and never past a line of torn earth |
-| Trigger | the hero crosses a start line about 96 px on. Until then he may stand and watch as long as he likes |
-| Telegraph, warning (D7) | the wall draws in and its tips turn pale, `DEFAULT_WARNING_SECONDS` 0.4 / 0.8 s, with a long rustle; then it comes |
-| What kills | its front edge, floor to ceiling, at a steady 104 px/s (the hero runs 129) to the far end. Nothing stops it and nothing can be jumped over |
-| Every answer | keep ahead. In a room of 1600 px a hero who starts 96 px ahead has about **4 s of stops** to spend, less what the jumps and climbs take. Sword, stomp, fireball and thrown stone do nothing to it; monsters and traps on the way are answered as always |
-| Why a blind runner fails | the wall itself never catches a runner. **The stops inside do:** a stone that strikes ahead, a hedgehog in a tunnel, a trunk. He must stop, and may not stop long |
-| A good opposite | the stone that strikes ahead, the rolling trunk with a hollow, a hedgehog in a tunnel |
-| What must not stand in it | anything on a clock (hives, lance roots, swarms, lifts, the owl): the hero chooses when the chase starts, so on some starts the clock would leave no way through (D26). Traps here answer the hero's place only |
-| Is it a reskin? | no. The bramble is one arm on a clock, answered by **waiting**; here waiting is what kills |
-| Fits the rules? | one hit: yes. Room height: yes, it fills all 368 px. First meeting (D105): yes, through the start line |
-| Reset | **every** entry, retry and collection return starts it again behind its line (D221) |
-| With the longer-warnings assist | only the 0.4 s doubles: speed is never scaled (D7). It is the one threat the assist hardly eases; the recommendation is to leave it so and watch it in playtests |
-| First met | `forest-flight`, the last room of `forest-4` before the healer and the boss: its only room |
-| Sound (D93) | a rustle that grows as the wall nears, a lash when it catches him |
 
 ## Maintenance
 

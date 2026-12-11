@@ -1,0 +1,9 @@
+# Snare cord (#956, D251), native 6x1: a one-row tile the game stretches down the cord (a 2 px cord), and the fray of its last half second (the fibres start out
+# of it, drawn every 5 px down the cord over the plain tile).
+size 6 1
+color c e6dcb8
+color C a89c78
+frame cord
+..cC..
+frame fray
+c.cCc.

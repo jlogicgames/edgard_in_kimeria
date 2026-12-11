@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map width="140" height="23" tilewidth="16" tileheight="16">
+ <!-- As chase-test.tmx with the boss in room "after", for the way back for a collection (#957, D252). Room "run": 1700 px, the measure of the planned forest-flight, floor y 304 with a pit at x 900 to 948, the wall 56 px wide,
+      its line at x 220, a stone on the floor at x 180, a red mob at x 1200 and the exit at x 1640. Room "after" at x 1712: the next one, empty. -->
+ <properties>
+  <property name="healerBeforeBoss" type="bool" value="true"/>
+  <property name="background" type="color" value="#ff2c3f66"/>
+ </properties>
+ <objectgroup name="Rooms">
+  <object name="run" type="Room" x="0" y="0" width="1700" height="368"/>
+  <object name="run" type="RoomStart" x="120" y="256"><point/></object>
+  <object name="run" type="RoomExit" x="1640" y="256" width="32" height="48"/>
+  <object name="after" type="Room" x="1712" y="0" width="528" height="368"/>
+  <object name="after" type="RoomStart" x="1760" y="256"><point/></object>
+ </objectgroup>
+ <objectgroup name="SpawnPoints">
+  <object id="1" type="Player" x="120" y="256" width="48" height="48"/>
+  <object id="2" name="chase" type="BrambleChase" x="0" y="0" width="56" height="368">
+   <properties><property name="start" value="220"/></properties>
+  </object>
+  <object id="3" name="Stone" type="Stone" x="180" y="292" width="12" height="12"/>
+  <object id="4" type="RedMob" x="1200" y="256" width="48" height="48"/>
+  <object id="5" type="Boss" x="2000" y="272" width="32" height="32"/>
+  <object id="9" name="Deadline" type="Deadline" x="-1000" y="368" width="4000" height="16"/>
+ </objectgroup>
+ <objectgroup name="Collisions">
+  <object id="10" x="0" y="304" width="900" height="64"/>
+  <object id="11" x="948" y="304" width="764" height="64"/>
+  <object id="12" x="1712" y="304" width="528" height="64"/>
+ </objectgroup>
+</map>

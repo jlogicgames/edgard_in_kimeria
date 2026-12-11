@@ -15,6 +15,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Remains;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
+import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.world.Level;
@@ -192,6 +193,13 @@ public final class Carryable extends Entity {
             // #561 (D128): a thrown stone that reaches open leg-hold jaws snaps them empty, then drops (not consumed), as above. A fireball cannot: it flies over the 6 px litter.
             if (thrown && kind == Kind.STONE && level.player.canFight()) for (int o = 0; o < level.objects.size(); o++) {
                 if (level.objects.get(o) instanceof LegHold legHold && legHold.openBoxInto(trapBox).overlaps(bounds()) && legHold.snapFromAfar()) {
+                    velocity.x = 0; thrown = false;
+                    break;
+                }
+            }
+            // #956 (D251): a thrown stone or torch that reaches a snare's loop springs the tree empty, then drops (not consumed), as above. A fireball and the monsters do nothing.
+            if (thrown && level.player.canFight()) for (int o = 0; o < level.objects.size(); o++) {
+                if (level.objects.get(o) instanceof Snare snare && snare.loopBoxInto(trapBox).overlaps(bounds()) && snare.springFromAfar()) {
                     velocity.x = 0; thrown = false;
                     break;
                 }

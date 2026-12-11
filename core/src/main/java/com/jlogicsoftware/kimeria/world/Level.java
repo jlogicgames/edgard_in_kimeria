@@ -20,6 +20,7 @@ import com.jlogicsoftware.kimeria.effects.BossFx;
 import com.jlogicsoftware.kimeria.effects.RemainsFx;
 import com.jlogicsoftware.kimeria.effects.ParticleTextures;
 import com.jlogicsoftware.kimeria.effects.SnailFx;
+import com.jlogicsoftware.kimeria.effects.OwlFx;
 import com.jlogicsoftware.kimeria.effects.WolfFx;
 import com.jlogicsoftware.kimeria.effects.SpiderFx;
 import com.jlogicsoftware.kimeria.effects.EnvironmentFx;
@@ -47,6 +48,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
+import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.enemy.Boss;
@@ -72,12 +74,15 @@ import com.jlogicsoftware.kimeria.entity.objects.FallingBranch;
 import com.jlogicsoftware.kimeria.entity.objects.BossLift;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
+import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
+import com.jlogicsoftware.kimeria.entity.objects.OwlBough;
 import com.jlogicsoftware.kimeria.entity.objects.LethalHazard;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
+import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.entity.objects.FalseHoneyFungus;
 import com.jlogicsoftware.kimeria.entity.objects.FungusTrap;
 import com.jlogicsoftware.kimeria.entity.objects.HoneyFungus;
@@ -251,6 +256,9 @@ public class Level implements WorldObject {
     private static final long WOLF_FX_SEED_MIX = 0xFF51AFD7ED558CCDL;
     /** The wolves' wind-up breath, skid and bite dust, jaw glints and deaths (#331, D115): one for the level. Cleared with the room. */
     private final WolfFx wolfFx = new WolfFx(TimeUtils.nanoTime() ^ WOLF_FX_SEED_MIX);
+    private static final long OWL_FX_SEED_MIX = 0xA24BAED4963EE407L;
+    /** The owls' dive feathers and deaths (#955, D250): one for the level. Cleared with the room. */
+    private final OwlFx owlFx = new OwlFx(TimeUtils.nanoTime() ^ OWL_FX_SEED_MIX);
     /** Every monster body's crumble and burn (D101, #478): one for the level. Cleared with the room. */
     private final RemainsFx remainsFx = new RemainsFx(TimeUtils.nanoTime() ^ REMAINS_FX_SEED_MIX);
 
@@ -416,6 +424,17 @@ public class Level implements WorldObject {
     static final String ROOT_CREAK_SOUND = "root_creak", ROOT_THRUST_SOUND = "root_thrust";
     /** The leg-hold's sounds (#561, D128): the warning rattle and the snap. */
     static final String LEGHOLD_RATTLE_SOUND = "leghold_rattle", LEGHOLD_SNAP_SOUND = "leghold_snap";
+    /** The snare's sounds (#956, D251): the tree whipping up, the cord fraying in its last half second, the cord parting. */
+    static final String SNARE_WHIP_SOUND = "snare_whip", SNARE_FRAY_SOUND = "snare_fray", SNARE_CUT_SOUND = "snare_cut";
+    /** The bramble chase's sounds (#957, D252): the warning's rustle (and the assist's), its creep as it comes, the lash that takes the hero. */
+    static final String CHASE_RUSTLE_SOUND = "chase_rustle", CHASE_RUSTLE_LONG_SOUND = "chase_rustle_long", CHASE_CREEP_SOUND = "chase_creep", CHASE_LASH_SOUND = "chase_lash";
+    /** The room's bramble chase or null: its wall is drawn over everything else in the room, and it stands still once it has caught the hero. */
+    private BrambleChase chase;
+    private final BrambleChase.Listener chaseListener = new BrambleChase.Listener() {
+        @Override public void warned(boolean assisted) { if (game.playSounds()) game.playSound(assisted ? CHASE_RUSTLE_LONG_SOUND : CHASE_RUSTLE_SOUND); }
+        @Override public void crept(float volume) { if (game.playSounds()) game.playSound(CHASE_CREEP_SOUND, volume); }
+        @Override public void lashed() { if (game.playSounds()) game.playSound(CHASE_LASH_SOUND); }
+    };
     /** The fireball going out on terrain or at the end of its life (#397); the burn-out plays it quieter. */
     static final String FIREBALL_FIZZLE_SOUND = "fireball_fizzle";
     private static final float BURN_OUT_VOLUME = .6f;
@@ -450,7 +469,7 @@ public class Level implements WorldObject {
     /** Objects whose column or cloud must stay clear of falling leaves (#473): the traps. Package-private: {@code LeafRoomsTest} checks it covers every trap of the catalogue (docs/TRAPS.md). */
     static final java.util.Set<String> LEAF_AVOIDED = java.util.Set.of("FallingBranch", "FallingStone", "Deadfall",
         "HangingHive", "ThornVine", "Bramble", "EmberFissure", "LanceRoot", "LegHold", "ThornRoot", "ThornTuft", "ExplosiveStump", "ExplosiveRoot",
-        "FalseHoneyFungus", "HoneyFungus", "FallingPlatform", "Puffball", "Bomb");
+        "FalseHoneyFungus", "HoneyFungus", "FallingPlatform", "Puffball", "Bomb", "Snare", "BrambleChase");
     private static final float LEAF_AVOID_MARGIN_PX = 24;
     private void startLeaves() {
         RoomLayout.Room room = roomLayout.rooms.get(currentRoom);
@@ -471,7 +490,7 @@ public class Level implements WorldObject {
     /** The map property that blows the wind through a map's crowns (#593). */
     private static final String WIND_PROPERTY = "wind";
     /** Objects no crown glint starts near (#593): the lever and what it drives, escalators, the checkpoint, what can be picked up and every monster, at their placed boxes. */
-    static final java.util.Set<String> GLINT_PROTECTED = java.util.Set.of("Trigger", "Actionable", "Escalator", "Checkpoint", "Collectable",
+    static final java.util.Set<String> GLINT_PROTECTED = java.util.Set.of("Trigger", "Actionable", "Escalator", "Checkpoint", "Collectable", "Owl",
         "FireballRefill", "Stone", "CarryableTorch", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Wolf", "RedMob", "YellowMob", "Boss");
     /** The room's gusts (#593, D163) and the glints they light; both stay idle in a map without the {@value #WIND_PROPERTY} property. */
     private final Wind wind = new Wind(CrownGlintFx.FOREST_WIND);
@@ -921,8 +940,10 @@ public class Level implements WorldObject {
         fallingPlatforms.clear(); staticPlatforms.clear();
         pendingSpawns.clear(); if (!restoringTrip) pendingPickups.clear(); blood.clear(); fireballFx.clear(); pickupSparks.clear(); beetleFx.clear(); spiderFx.clear(); snailFx.clear(); wolfFx.clear(); remainsFx.clear(); bossFx.clear();
         startLeaves();
+        owlFx.clear();
         startWind();
         boss = null;
+        chase = null;
         roomEnemies.clear(); roomTraps.clear(); roomStateOwners.clear();
         victory = completionSent = false;
         clearCameraEffects();
@@ -1122,6 +1143,8 @@ public class Level implements WorldObject {
     public SnailFx snailFx() { return snailFx; }
     /** The wolves' breath, dust, jaw glints and deaths (#331, D115); {@code Wolf} writes into them, tests read them. */
     public WolfFx wolfFx() { return wolfFx; }
+    /** The owls' dive feathers and deaths (#955, D250); {@code Owl} writes into them, tests read them. */
+    public OwlFx owlFx() { return owlFx; }
     /** Every monster body's crumble and burn (D101, #478); the bodies write into them, tests read them. */
     public RemainsFx remainsFx() { return remainsFx; }
 
@@ -1174,6 +1197,8 @@ public class Level implements WorldObject {
             if ("HangingHive".equals(o.type)) hiveFor(o, owner); // D90: every room, at load.
             if ("EmberFissure".equals(o.type) || "LanceRoot".equals(o.type)) checkedFissures.put(o.id, fissureFor(o, owner)); // D91, D129: every room, at load.
             if ("LegHold".equals(o.type)) legHoldFor(o, owner); // D128: every room, at load.
+            if ("Snare".equals(o.type)) snareFor(o, owner); // D251: every room, at load.
+            if ("BrambleChase".equals(o.type)) chaseFor(o, owner); // D252: every room, at load.
             if ("Beetle".equals(o.type)) validateBeetle(o, owner); // D100: every room, at load.
             if ("Boss".equals(o.type)) validateBoss(o, owner); // D157, D175: every room, at load.
             if ("Spider".equals(o.type)) validateSpider(o, owner); // D102: every room, at load.
@@ -1181,6 +1206,7 @@ public class Level implements WorldObject {
             if ("Wolf".equals(o.type)) validateWolf(o, owner); // D115: every room, at load.
             if ("FlyingBeetle".equals(o.type)) validateFlyingBeetle(o, owner); // D145: every room, at load.
             if ("MosquitoSwarm".equals(o.type)) validateSwarm(o, owner); // D151: every room, at load.
+            if ("Owl".equals(o.type)) validateOwl(o, owner); // D250: every room, at load.
             if ("Trigger".equals(o.type) && !o.prop("target", "").isEmpty()) {
                 TiledObject target = findMechanism(o);
                 referencedMechanisms.add(target.id);
@@ -1500,6 +1526,15 @@ public class Level implements WorldObject {
                     objects.add(wolf);
                     roomEnemies.put(o.id, wolf);
                 }
+                case "Owl" -> {
+                    boolean trunkLeft = "left".equals(o.prop("trunk", ""));
+                    objects.add(new OwlBough(assets, o.x, o.y + Owl.FRAME_HEIGHT, Owl.FRAME_WIDTH, trunkLeft));
+                    Owl owl = new Owl(assets, game, o.x, o.y, o.width, o.height, trunkLeft, Owl.parsePhase(o.prop("phase", "")));
+                    owl.setPlayer(player);
+                    owl.setLevel(this);
+                    objects.add(owl);
+                    roomEnemies.put(o.id, owl);
+                }
                 case "YellowMob" -> {
                     YellowMob mob = new YellowMob(assets, game, o.x, o.y, o.width, o.height,
                         o.propFloat("offNeg", 0), o.propFloat("offPos", 0));
@@ -1618,6 +1653,15 @@ public class Level implements WorldObject {
                     legHold.onSnap(() -> legHoldSound(legHold, LEGHOLD_SNAP_SOUND));
                     objects.add(legHold);
                 }
+                case "Snare" -> {
+                    Snare snare = snareFor(o, currentRoom);
+                    snare.setPlayer(player);
+                    snare.onWhip(() -> snareSound(snare, SNARE_WHIP_SOUND));
+                    snare.onFray(() -> snareSound(snare, SNARE_FRAY_SOUND));
+                    snare.onCut(() -> snareSound(snare, SNARE_CUT_SOUND));
+                    objects.add(snare);
+                }
+                case "BrambleChase" -> objects.add(chase = chaseFor(o, currentRoom));
                 case "HoneyFungus" -> {
                     HoneyFungus fungus = HoneyFungus.fromMap(assets, game.trapWarnings(), o, this::fungusHero);
                     fungus.onBurst(this::sporePuff);
@@ -1878,6 +1922,50 @@ public class Level implements WorldObject {
         return legHold;
     }
 
+    /**
+     * The snare (#956, D251), built and checked for the room {@code owner}: {@link Snare#fromMap}'s strict properties and size, the floor, the
+     * headroom and the tree's picture inside the room of {@link Snare#problem}, and the loop never over the entrance, the exit or a checkpoint.
+     * The snare never kills, so these are about where it stands, not what it does. Called for every room at load and again at each spawn.
+     */
+    private Snare snareFor(TiledObject o, int owner) {
+        Rectangle room = roomLayout.rooms.get(owner).bounds();
+        List<TiledObject> collisions = new ArrayList<>();
+        for (TiledObject c : map.layer("Collisions")) if (c.x + c.width > room.x && c.x < room.x + room.width) collisions.add(c);
+        Snare snare = Snare.fromMap(assets, o, describe(o));
+        String problem = Snare.problem(o, snare.bendsLeft(), collisions, room);
+        if (problem != null) throw new IllegalArgumentException("Snare " + describe(o) + ": " + problem);
+        Rectangle loop = snare.loopBoxInto(new Rectangle());
+        RoomLayout.Room layout = roomLayout.rooms.get(owner);
+        var box = player.hitbox;
+        if (loop.overlaps(new Rectangle(layout.entrance().x + box.offsetX, layout.entrance().y + box.offsetY, box.width, box.height)))
+            throw new IllegalArgumentException("Snare " + describe(o) + ": its loop covers the room entrance");
+        if (layout.exit() != null && loop.overlaps(layout.exit())) throw new IllegalArgumentException("Snare " + describe(o) + ": its loop covers the room exit");
+        for (TiledObject other : map.layer("SpawnPoints"))
+            if ("Checkpoint".equals(other.type) && roomLayout.owner(other) == owner && loop.overlaps(new Rectangle(other.x, other.y, other.width, other.height)))
+                throw new IllegalArgumentException("Snare " + describe(o) + ": its loop covers a checkpoint");
+        return snare;
+    }
+
+    /** The bramble chase (#957, D252), built and checked for the room {@code owner}. Called for every room at load and again at each spawn. */
+    private BrambleChase chaseFor(TiledObject o, int owner) {
+        RoomLayout.Room room = roomLayout.rooms.get(owner);
+        List<TiledObject> others = new ArrayList<>();
+        for (TiledObject other : map.layer("SpawnPoints")) if (other != o && !"Deadline".equals(other.type) && roomLayout.owner(other) == owner) others.add(other);
+        var box = player.hitbox;
+        Rectangle entrance = new Rectangle(room.entrance().x + box.offsetX, room.entrance().y + box.offsetY, box.width, box.height);
+        float start = BrambleChase.startOf(o, describe(o));
+        String problem = BrambleChase.problem(o, start, room.bounds(), room.side(), entrance, room.exit(), others, map.layer("Collisions"));
+        if (problem != null) throw new IllegalArgumentException("BrambleChase " + describe(o) + ": " + problem);
+        return new BrambleChase(assets, o, start, BrambleChase.tornFloor(o.x + o.width, entrance, map.layer("Collisions")), room.bounds(), game.trapWarnings(),
+            () -> player.canLeaveRoom() ? player.hitboxBoundsInto(trapHeroScratch) : null, chaseListener);
+    }
+
+    /** The snare's sounds are heard only while its picture is inside the camera view (D93). */
+    private void snareSound(Snare snare, String sound) {
+        Rectangle view = visibleWorldRect.get();
+        if (game.playSounds() && view != null && view.width > 0 && view.height > 0 && snare.extentInto(fissureViewScratch).overlaps(view)) game.playSound(sound);
+    }
+
     /** The leg-hold's sounds are heard only while its frame or its specks' reach is inside the camera view (D93). */
     private void legHoldSound(LegHold legHold, String sound) {
         Rectangle view = visibleWorldRect.get();
@@ -1975,6 +2063,20 @@ public class Level implements WorldObject {
      * solid too tall to fly over, a hanging object or anything a moving one passes through, runs lower or higher than its
      * allowed height over a surface, or lets a burst or a dive reach a standing place.
      */
+    /**
+     * The owl (D250) fails at load without a {@code trunk} side or with a {@code phase} that is not a number of seconds in its cycle,
+     * when its bird, eyes or bough leave the room, when it stands in a solid, when its floor is less than 64 px under it, or when a
+     * spawn or a checkpoint of its room is within its sight and not hidden by a solid.
+     */
+    private void validateOwl(TiledObject o, int owner) {
+        Rectangle room = roomLayout.rooms.get(owner).bounds();
+        List<Rectangle> solids = new ArrayList<>();
+        for (TiledObject c : map.layer("Collisions"))
+            if (!"Platform".equals(c.type) && !"QuickSand".equals(c.type)) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
+        String problem = Owl.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), o.prop("phase", ""), monsterFloors(), solids, room, standingPlaces(owner));
+        if (problem != null) throw new IllegalArgumentException(o.type + " " + describe(o) + " " + problem);
+    }
+
     private void validateFlyingBeetle(TiledObject o, int owner) {
         Rectangle room = roomLayout.rooms.get(owner).bounds();
         List<Rectangle> blockers = monsterFloors();
@@ -2593,7 +2695,9 @@ public class Level implements WorldObject {
         Rectangle body = player.hitboxBoundsInto(lethalBodyScratch);
         for (int i = 0; i < objects.size(); i++) {
             if (objects.get(i) instanceof LethalHazard hazard && hazard.lethalTo(body)) {
+                boolean alive = !player.isGotHit();
                 player.collidedWithActor(false);
+                if (hazard == chase && alive && player.isGotHit()) chase.caught(); // D252: it stops where it caught him
                 return;
             }
         }
@@ -2618,6 +2722,7 @@ public class Level implements WorldObject {
         spiderFx.update(dt);
         snailFx.update(dt);
         wolfFx.update(dt);
+        owlFx.update(dt);
         remainsFx.update(dt);
         leafFx.update(dt);
         if (windy) updateWind(dt);
@@ -2708,9 +2813,11 @@ public class Level implements WorldObject {
         spiderFx.render(batch);
         snailFx.render(batch);
         wolfFx.render(batch);
+        owlFx.render(batch);
         remainsFx.render(batch);
         fx.render(batch);
         leafFx.render(batch);
+        if (chase != null) chase.renderWall(batch, visibleWorldRect); // D252: over the room and its monsters, under the hero
         // Fireflies are small lights: added onto the scene like the menu's, then the normal blend is restored.
         // Rooms without fireflies skip the switch, which would otherwise flush the batch twice a frame.
         if (!ambience.isEmpty()) {
