@@ -1754,7 +1754,7 @@ public class Level implements WorldObject {
 
     /**
      * FallingBranch / FallingStone (D45, #232). Properties: {@code zoneX, zoneY, zoneWidth, zoneHeight} (the
-     * trigger zone, absolute world px, required, inside this room); stone only: {@code skin} (default forest). A stone's y is where its lip hangs (#792); {@code lipTop} was removed.
+     * trigger zone, absolute world px, required, inside this room); stone only: {@code skin} (default forest) and {@code ahead} (it strikes ahead of a runner, #945). A stone's y is where its lip hangs (#792); {@code lipTop} was removed.
      * The object's own rectangle is the hanging position and the lethal footprint; it falls to the first solid
      * (Collisions layer, not QuickSand) below it. Traps are rebuilt with every room activation, so retry,
      * Restart Level and room re-entry all re-arm them.
@@ -1768,7 +1768,7 @@ public class Level implements WorldObject {
         float floor = spec.landing(), width = spec.body().width;
         FallingTrap trap;
         if (spec.stone()) {
-            trap = new FallingStone(assets, spec.skin(), spec.body(), spec.zone(), spec.landing(), spec.lipTop(), game.trapWarnings(), hero, grounded, kill);
+            trap = new FallingStone(assets, spec.skin(), spec.ahead(), spec.body(), spec.zone(), spec.landing(), spec.lipTop(), game.trapWarnings(), hero, grounded, kill);
             trap.onImpact(() -> {
                 groundShake(x, HangingVine.STONE_STRENGTH);
                 fx.stoneImpact(x, floor, width);

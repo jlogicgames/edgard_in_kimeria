@@ -54,6 +54,9 @@ class DeadfallTrapTest {
         if (jump) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
         frame(l);
     }
+    /** The pit past the trunk (#946), x 5328-5376: the hero jumps it from its lip. */
+    private static final float PIT_LEFT = 5328, PIT_RIGHT = 5376, PIT_TAKE_OFF = 12;
+    private boolean atThePit(Level l) { return l.player.isOnGround() && bodyRight(l) >= PIT_LEFT - PIT_TAKE_OFF && l.player.hitboxBounds().x < PIT_LEFT; }
     private boolean swinging;
     /** The sword for the RedMob at the exit: one fresh press when a live one is just ahead of the grounded hero (as RoomReplayTest does). */
     private boolean answerMob(Level l) {
@@ -232,6 +235,7 @@ class DeadfallTrapTest {
         for (int f = 0; f < 60 * 20; f++) {
             boolean jump = !jumped && bodyRight(l) >= VINE_LEFT - gap && l.player.isOnGround();
             jumped |= jump;
+            jump |= atThePit(l);
             held.clear();
             if (jump) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
             held.add(Input.Keys.D);
@@ -264,12 +268,13 @@ class DeadfallTrapTest {
     }
 
     /** Jumps the vine, walks on without a sword until body-left x {@code stopX} (or to the exit) and stands; seconds until hit, or -1. */
-    private float swordlessDeath(float stopX) {
+    private float swordlessDeath(float stopX, float pitTakeOff) {
         Level l = room();
-        boolean jumped = false;
+        boolean jumped = false, leapt = false;
         for (int f = 0; f < 60 * 20; f++) {
             boolean jump = !jumped && bodyRight(l) >= VINE_LEFT - 30 && l.player.isOnGround();
             jumped |= jump;
+            jump |= l.player.isOnGround() && !leapt && bodyRight(l) >= PIT_LEFT - pitTakeOff && (leapt = true);
             held.clear();
             if (jump) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
             if (l.player.position.x < stopX) held.add(Input.Keys.D);
@@ -279,10 +284,10 @@ class DeadfallTrapTest {
         return -1;
     }
 
-    /** The card's retry costs: standing under the stone is 4.35 s, walking on past the mob without a swing 3.43 s, walking into the swing 1.62 s. */
+    /** The card's retry costs: standing under the stone, past the pit (#946), is 4.10 s, walking on past the mob without a swing 3.43 s, walking into the swing 1.62 s. */
     @Test void theRetryCostsTheCardStates() throws Exception {
-        assertEquals(3.93f, swordlessDeath(5380), 0.1f, "standing under the stone");
-        assertEquals(3.43f, swordlessDeath(Float.MAX_VALUE), 0.1f, "walking on past the mob without a swing");
+        assertEquals(4.10f, swordlessDeath(5380, 30), 0.1f, "standing under the stone");
+        assertEquals(3.43f, swordlessDeath(Float.MAX_VALUE, PIT_TAKE_OFF), 0.1f, "walking on past the mob without a swing");
         Level l = room();
         int f = 0;
         while (alive(l) && !l.atRoomExit() && f++ < 60 * 20) step(l, true, false);
@@ -312,7 +317,7 @@ class DeadfallTrapTest {
         while (t.phase() == DeadfallTrap.Phase.TIED && f++ < 60 * 10) step(l, true, false);
         for (int i = 0; i < reactFrames; i++, f++) step(l, true, false);
         while (t.phase() != DeadfallTrap.Phase.CAUGHT && f++ < 60 * 10) { step(l, false, false); if (!alive(l)) return -1; }
-        while (!l.atRoomExit() && f++ < 60 * 30) { held.clear(); held.add(Input.Keys.D); answerMob(l); frame(l); if (!alive(l)) return -1; }
+        while (!l.atRoomExit() && f++ < 60 * 30) { held.clear(); held.add(Input.Keys.D); if (atThePit(l)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); } answerMob(l); frame(l); if (!alive(l)) return -1; }
         return l.atRoomExit() ? f : -1;
     }
 

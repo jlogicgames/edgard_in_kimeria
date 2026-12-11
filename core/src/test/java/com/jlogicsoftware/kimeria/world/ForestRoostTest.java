@@ -35,7 +35,7 @@ class ForestRoostTest {
     /** Where a hero on the mastered pace who stops walking dies: in the beetle's reach, and under the stone. */
     private static final float STOP_AT_BEETLE = 4870, STOP_AT_STONE = 5076;
     /** Measured, pinned within 0.1 s: the mastered route and the two deaths (the card's times). */
-    private static final float ROUTE_S = 5.17f, BEETLE_DEATH_S = 3.35f, STONE_DEATH_S = 5.37f; // #792: the stone leaves from its lip at y 96, 96 px lower (was 5.53)
+    private static final float ROUTE_S = 5.45f, ROUTE_ASSIST_S = 5.87f, BEETLE_DEATH_S = 3.35f, STONE_DEATH_S = 4.62f; // #947: the stone strikes ahead of a runner (5.17 and 5.37 before)
     /** Past one whole patrol to and fro (224 px at 40 px/s each way, 11.2 s), so a start delayed this long meets every phase. */
     private static final int ALL_PHASES = 12 * SECOND;
 
@@ -67,7 +67,7 @@ class ForestRoostTest {
         for (int f = 0; f < SECOND * 20; f++) {
             h.held.clear(); h.pressed.clear();
             float x = level.player.position.x;
-            if (f >= delay && !(x >= stopX)) h.held.add(Input.Keys.D);
+            if (f >= delay && !(x >= stopX) && !(Float.isNaN(stopX) && ScriptedAnswers.shardsAhead(level))) h.held.add(Input.Keys.D);
             if (!jumped && x >= ROOT_JUMP && level.player.isOnGround()) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); jumped = true; }
             level.update(STEP);
             if (level.player.isGotHit()) return -(f + 1) * STEP;
@@ -79,9 +79,10 @@ class ForestRoostTest {
     @Test void runningThroughClearsTheRoomAtEveryPhaseOfThePatrolWithAndWithoutTheAssist() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
-            assertEquals(ROUTE_S, run(0, Float.NaN), .1f, "the card's mastered time (assist " + longer + ")");
+            float route = longer ? ROUTE_ASSIST_S : ROUTE_S; // the stone he waits for falls later with the assist
+            assertEquals(route, run(0, Float.NaN), .1f, "the card's mastered time (assist " + longer + ")");
             for (int delay = 5; delay <= ALL_PHASES; delay += 5)
-                assertEquals(ROUTE_S + delay * STEP, run(delay, Float.NaN), .1f, "walked out of every blast, started " + delay + " frames late, assist " + longer);
+                assertEquals(route + delay * STEP, run(delay, Float.NaN), .1f, "walked out of every blast, started " + delay + " frames late, assist " + longer);
         }
     }
 
@@ -103,7 +104,7 @@ class ForestRoostTest {
             boolean jumped = false;
             for (int f = 0; f < SECOND * 20 && !level.atRoomExit(); f++) {
                 h.held.clear(); h.pressed.clear();
-                if (f >= delay) h.held.add(Input.Keys.D);
+                if (f >= delay && !ScriptedAnswers.shardsAhead(level)) h.held.add(Input.Keys.D);
                 if (!jumped && level.player.position.x >= ROOT_JUMP && level.player.isOnGround()) { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); jumped = true; }
                 level.update(STEP);
                 seen.add(b.state());
@@ -115,7 +116,7 @@ class ForestRoostTest {
 
     @Test void stoppingUnderTheBeetleOrTheStoneDiesAtTheCardsTimes() {
         assertEquals(-BEETLE_DEATH_S, run(0, STOP_AT_BEETLE), .1f, "stopped under the beetle");
-        assertEquals(-STONE_DEATH_S, run(0, STOP_AT_STONE), .1f, "stopped under the stone");
+        assertEquals(-STONE_DEATH_S, run(0, STOP_AT_STONE), .1f, "ran on under the stone");
     }
 
     /** Stands the hero with his centre at {@code centre} on {@code surface} and updates; with {@code leaves} he runs once it winds up. */

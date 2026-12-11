@@ -572,26 +572,26 @@ carnivorous plant and this is too close to one.
 
 ## Designed traps of the longer Forest (D221)
 
-The ideas were accepted by the author on 2026-12-10 and **these cards approved on 2026-12-11**. Nothing here is in the game, so no row stands in the catalogue.
+The ideas were accepted by the author on 2026-12-10 and **these cards approved on 2026-12-11**. The first one, the stone that strikes ahead, is built (D229); the others are not in the game, so no row stands in the catalogue for them.
 Every number is a starting value, tuned when the trap is built. The hero: body 14×28, run 129 px/s, a jump lifts the feet 77 px and lasts 0.9 s, one hit kills.
 A room is 368 px high, its floor usually at y 304, so 64 px of ground lie under it.
 
 ### The stone that strikes ahead
 
 A change to the [falling stone](#falling-stone-fallingstone), not a new trap (D220). Today's stone lands behind a runner, so it only catches someone who stops.
-This one falls where the runner will be. Four stones in the two dens already do it and **look like the others**; they take the new look too.
+This one falls where the runner will be. Built in [#945](https://github.com/jlogicgames/edgard_in_kimeria/issues/945) (D229): the property `ahead` on a `FallingStone`; it stands in `forest-roost`, `forest-canopy`, `forest-gate` and, four times, in the two dens.
 
 | Field | Value |
 | --- | --- |
 | What the player sees first | a long, pointed stone hanging tilted toward the side the hero comes from, in roots instead of a lip, and a bed of pale shards on the floor where it lands. Both are always drawn, from about 300 px away. The plain stone keeps its round crown and its lip and has no shards |
 | What kills | as the falling stone: the stone while it falls and at the landing |
-| Trigger | its zone starts about 136 px before the column (0.4 s of warning and 0.73 s of fall are 1.13 s, or 146 px of running) |
+| Trigger | its zone starts 116 px before the column for a drop of 192 px, 126 for 240, 136 for 288: 129 px/s × (0.4 s of warning + the fall − 0.04 s) − 15 px. On the main route the zone is **tall** (world y 128 to 304), so a hero in the middle of a jump sets it off too; 32 px, as in the dens, misses a jumper |
 | Every answer | **stop for about 0.3 s**, or wait short of the shards, or step back. Sword, stomp, fireball and thrown stone do nothing. Jumping does not help: the hero flies on at the same speed |
 | Why a blind runner fails | at an even run he is under the column when it lands |
-| With the longer-warnings assist | it lands 1.53 s after the trigger, behind a runner (D220) |
+| With the longer-warnings assist | the warning is 0.4 s longer, so it lands behind a runner (D220) |
 | A good opposite | anything that punishes the stop: a low swarm drifting up from behind, a log that crumbles under the feet, a committed beetle |
 | Is it a reskin? | no: the answer is the reverse of the plain stone's ("keep walking"), which is why the look must differ. Under D72 it is a **develop** of `falling-stone` |
-| Load check | a property says the stone strikes ahead; a zone starting 96 px or more before the column without it, or it without such a zone, fails the load, so the look cannot lie |
+| Load check | `ahead` says the stone strikes ahead (`FallingTrapLayout`, `check_tiled_links.py`); a zone starting 96 px or more before the column without it, or it without such a zone, fails the load, so the look cannot lie |
 
 ### Rolling trunk (`RollingTrunk`)
 

@@ -204,9 +204,9 @@ class DecorTest {
 
     // ---- The flower decoys (#833, #840, D202): the four flower kinds, bright and harmless, brush like the bush and are rare ----
 
-    /** Flower objects authored per shipped map, all four kinds together (docs/ART_DIRECTION.md, "The flower decoy"): 7 in the whole forest. */
-    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 4, "forest-1", 3, "forest-2", 0);
-    private static final int TOTAL_FLOWERS = 7;
+    /** Flower objects authored per shipped map, all four kinds together (docs/ART_DIRECTION.md, "The flower decoy"): 6 in the whole forest (#946 took the one of forest-1-escalators: a pit stands there). */
+    private static final Map<String, Integer> FLOWERS = Map.of("forest-0", 4, "forest-1", 2, "forest-2", 0);
+    private static final int TOTAL_FLOWERS = 6;
     private static final int MAX_FLOWERS_PER_LEVEL = 8; // tools/check_tiled_links.py FLOWERS_MAX_PER_MAP
     private static final float FLOWERS_LETHAL_GAP = 48f; // tools/check_tiled_links.py FLOWERS_LETHAL_GAP
     private static final float FLOWERS_APART = 32f;      // tools/check_tiled_links.py FLOWERS_APART
@@ -446,7 +446,7 @@ class DecorTest {
             assertEquals(expected, found, map + ": flowers authored");
             assertTrue(found <= MAX_FLOWERS_PER_LEVEL, map + ": at most eight per map");
         });
-        assertEquals(TOTAL_FLOWERS, FLOWERS.values().stream().mapToInt(Integer::intValue).sum(), "seven flowers of the four kinds in the whole forest");
+        assertEquals(TOTAL_FLOWERS, FLOWERS.values().stream().mapToInt(Integer::intValue).sum(), "six flowers of the four kinds in the whole forest");
         assertEquals(java.util.Set.of("flowers", "flower-one", "flower-tall", "flower-two"), perKind.keySet(), "every kind is met in the shipped forest");
         assertEquals(TOTAL_FLOWERS, perKind.values().stream().mapToInt(Integer::intValue).sum());
     }
@@ -576,7 +576,7 @@ class DecorTest {
      * Crowns per shipped map (#635, D162; docs/ART_DIRECTION.md, decor tier): about one tree per screen. forest-2's two side rooms
      * are caves and hold none (#873): 16, not the 18 it had while each had a tree.
      */
-    private static final Map<String, Integer> CROWNS = Map.of("forest-0", 7, "forest-1", 10, "forest-2", 16);
+    private static final Map<String, Integer> CROWNS = Map.of("forest-0", 7, "forest-1", 10, "forest-2", 15);
     private static final Map<String, SpriteSheets.Sheet> CROWN_SHEETS = Map.of("crown-droop", SpriteSheets.DECOR_CROWN_DROOP,
         "crown-broad", SpriteSheets.DECOR_CROWN_BROAD, "crown-round", SpriteSheets.DECOR_CROWN_ROUND,
         "crown-droop-fine", SpriteSheets.DECOR_CROWN_DROOP_FINE, "crown-broad-fine", SpriteSheets.DECOR_CROWN_BROAD_FINE,

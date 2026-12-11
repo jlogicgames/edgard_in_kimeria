@@ -178,7 +178,7 @@ keeping only secured loot and killed monsters; the table below describes the ord
 | Pickup sparks and rings, old explosions, platform warning particles | Discarded; never replayed from a previous visit | Discarded |
 
 Falling platforms use the same one-snapshot-per-room rule as other mutable owners. A
-collapsed platform 115 can make the optional coin ascent unreachable until Restart Level (it also held Mushroom 95 until [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) moved it to the side room `forest-fork-den`); this is
+collapsed platform (115, 5493 or 5494) of the canopy can make its one coin unreachable until Restart Level (it also held Mushroom 95 until [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) moved it to the side room `forest-fork-den`); this is
 an accepted consequence of preserving the level as played (the return after repeated boss deaths, D183, is the exception:
 it restores the platform). The mandatory canopy exit and
 boss route must stay passable even when that optional route support is spent. Death restores

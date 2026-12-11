@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class KimeriaGameRoomSaveTest {
     private static final int FOREST_1 = 1, FOREST_2 = 2, PRICE = 6;
+    /** The coins of forest-2 (#947): three in the copse's side room and one in the canopy are in hand at the fork, two more lie in the fork's side room. */
+    private static final int COPSE_COINS = 3, FORK_DEN_COINS = 2, COINS_AT_THE_FORK = PRICE - FORK_DEN_COINS;
+    private static final String COPSE_DEN = "forest-copse-den", FORK_DEN = "forest-fork-den";
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -98,35 +101,50 @@ class KimeriaGameRoomSaveTest {
         m.invoke(game, false);
     }
 
-    /** Through forest-fork's portal to its side room, taking the Mushroom, and back (D205). */
+    /** Through forest-fork's portal to its side room, taking the Mushroom and the two coins, and back (D205). */
     private void mushroomTrip() throws Exception {
-        enterDen();
+        enterDen(FORK_DEN);
         assertEquals(1, take(ItemType.MUSHROOM));
-        Level level = level();
-        standIn(level, level.roomLayout.rooms.get(level.roomLayout.decoyNamed("forest-fork-den").sideRoom()).exit());
-        level.beginLeaving();
-        call("enterNextRoom");
+        take(ItemType.COIN);
+        leaveDen(FORK_DEN);
         assertEquals("forest-fork", room());
     }
 
-    private void enterDen() throws Exception {
+    /** Through forest-copse's portal to its side room, taking the first {@code coins} coins found there, and back. */
+    private void copseTrip(int coins) throws Exception {
+        enterDen(COPSE_DEN);
+        List<Collectable> found = collectables(ItemType.COIN);
+        for (int i = 0; i < coins; i++) found.get(i).collideWithPlayer();
+        leaveDen(COPSE_DEN);
+        assertEquals("forest-copse", room());
+    }
+
+    private void enterDen(String den) throws Exception {
         Level level = level();
-        standIn(level, level.roomLayout.decoyNamed("forest-fork-den").rect());
+        standIn(level, level.roomLayout.decoyNamed(den).rect());
         level.beginLeaving();
         assertTrue(level.decoyLeaving());
         call("enterNextRoom");
         assertTrue(level.inSideRoom());
     }
 
+    private void leaveDen(String den) throws Exception {
+        Level level = level();
+        standIn(level, level.roomLayout.rooms.get(level.roomLayout.decoyNamed(den).sideRoom()).exit());
+        level.beginLeaving();
+        call("enterNextRoom");
+    }
+
     private static void standIn(Level level, com.badlogic.gdx.math.Rectangle r) {
         level.player.position.set(r.x + r.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, r.y + r.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
     }
 
-    /** Every room of forest-2 up to the fork, everything taken on the way. */
+    /** Every room of forest-2 up to the fork, everything taken on the way, the copse's side room included. */
     private void gatherToTheFork() throws Exception {
         while (!"forest-fork".equals(room())) {
             take(ItemType.COIN);
             take(ItemType.BAT);
+            if ("forest-copse".equals(room())) copseTrip(level().forestCoinsSecured() >= COPSE_COINS ? 0 : COPSE_COINS);
             call("enterNextRoom");
         }
     }
@@ -171,33 +189,76 @@ class KimeriaGameRoomSaveTest {
 
     @Test void whatTheLastRoomChangeSecuredStaysAndTheRestIsLostAndNothingIsTakenTwice() throws Exception {
         startAt(FOREST_2);
-        int first = take(ItemType.COIN);
         assertTrue(stock().spend());
         call("enterNextRoom"); // forest-walls
         take(ItemType.BAT); // in the room that is left: provisional
         assertTrue(stock().spend());
         quitAndContinue();
         assertEquals("forest-walls", room());
-        assertEquals(first, game.coinsCollected());
+        assertEquals(0, game.coinsCollected());
         assertEquals(RangedStock.CAPACITY - 1, stock().count(), "the fireballs as the room was entered");
         assertTrue(game.artifacts().items().isEmpty());
         assertEquals(1, collectables(ItemType.BAT).size(), "back in its place");
         take(ItemType.BAT);
-        call("enterNextRoom");
+        walkTo("forest-copse");
+        copseTrip(COPSE_COINS); // carried out of the side room, so secured in the room that is left as well (D205)
+        call("enterNextRoom"); // forest-gate
         quitAndContinue();
         quitAndContinue(); // twice in a row changes nothing
         assertTrue(game.artifacts().hasIngredient(ItemType.BAT));
-        assertEquals(first, game.coinsCollected());
+        assertEquals(COPSE_COINS, game.coinsCollected());
         gatherToTheFork();
+        assertEquals(COINS_AT_THE_FORK, game.coinsCollected());
+        mushroomTrip();
         call("enterNextRoom"); // the healer
         choose(HealerDialogue.Choice.RETURN);
         assertEquals("forest-entry", room());
         quitAndContinue();
         assertEquals("forest-entry", room(), "the collection trip is saved as it begins");
-        assertTrue(collectables(ItemType.COIN).isEmpty(), "no coin of an earlier room is there again");
         call("enterNextRoom");
         assertTrue(collectables(ItemType.BAT).isEmpty());
         assertEquals(PRICE, game.coinsCollected());
+        walkTo("forest-copse");
+        enterDen(COPSE_DEN);
+        assertTrue(collectables(ItemType.COIN).isEmpty(), "no coin carried out is there again");
+        leaveDen(COPSE_DEN);
+        walkTo("forest-canopy");
+        assertTrue(collectables(ItemType.COIN).isEmpty(), "nor the canopy's");
+        walkTo("forest-fork");
+        enterDen(FORK_DEN);
+        assertTrue(collectables(ItemType.COIN).isEmpty());
+        assertEquals(PRICE, game.coinsCollected());
+    }
+
+    /** The side rooms' coins one at a time (#947): each trip secures what it carried out, a death in the den rolls back only that visit's coin, and neither a Continue nor the next visit gives one twice. */
+    @Test void theDensCoinsAreTakenOneAtATimeAndNeverTwice() throws Exception {
+        startAt(FOREST_2);
+        walkTo("forest-copse");
+        copseTrip(1);
+        assertEquals(1, game.coinsCollected());
+        enterDen(COPSE_DEN);
+        assertEquals(COPSE_COINS - 1, collectables(ItemType.COIN).size(), "the second visit finds the other two");
+        collectables(ItemType.COIN).get(0).collideWithPlayer();
+        die();
+        assertTrue(level().inSideRoom(), "a death in the den starts the den again (D3)");
+        assertEquals(1, game.coinsCollected(), "the second coin is rolled back, the first kept");
+        assertEquals(COPSE_COINS - 1, collectables(ItemType.COIN).size());
+        collectables(ItemType.COIN).get(0).collideWithPlayer();
+        quitAndContinue(); // quitting inside the den: the coin in hand there was not carried out
+        assertEquals("forest-copse", room());
+        assertEquals(1, game.coinsCollected());
+        copseTrip(1);
+        quitAndContinue();
+        assertEquals(2, game.coinsCollected());
+        assertEquals(2, level().forestCoinsSecured());
+        enterDen(COPSE_DEN);
+        assertEquals(1, collectables(ItemType.COIN).size());
+        take(ItemType.COIN);
+        leaveDen(COPSE_DEN);
+        quitAndContinue();
+        assertEquals(COPSE_COINS, game.coinsCollected());
+        enterDen(COPSE_DEN);
+        assertTrue(collectables(ItemType.COIN).isEmpty());
     }
 
     @Test void killedMonstersOfTheRoomsBehindStayDeadAndTheLoadedRoomsOwnAreAlive() throws Exception {
@@ -221,11 +282,13 @@ class KimeriaGameRoomSaveTest {
 
     @Test void aDeathAfterAContinueIsADeathInThatRoom() throws Exception {
         startAt(FOREST_2);
-        take(ItemType.COIN);
+        walkTo("forest-copse");
+        copseTrip(COPSE_COINS);
         walkTo("forest-canopy");
         quitAndContinue();
         int held = game.coinsCollected();
-        assertTrue(take(ItemType.COIN) > 0);
+        assertEquals(COPSE_COINS, held);
+        assertEquals(1, take(ItemType.COIN));
         assertTrue(stock().spend());
         die();
         assertEquals("forest-canopy", room());
@@ -243,22 +306,24 @@ class KimeriaGameRoomSaveTest {
         quitAndContinue();
         assertEquals("forest-entry", room());
         assertEquals(1, game.coinsCollected());
-        take(ItemType.COIN);
-        call("enterNextRoom");
+        walkTo("forest-walls");
         take(ItemType.BAT);
-        call("enterNextRoom");
+        walkTo("forest-copse");
+        copseTrip(COPSE_COINS);
         quitAndContinue();
-        assertEquals(4, game.coinsCollected());
+        assertEquals(1 + COPSE_COINS, game.coinsCollected());
         call("restartLevel");
         play();
         assertEquals("forest-entry", room());
         assertEquals(1, game.coinsCollected());
         assertTrue(game.artifacts().items().isEmpty());
-        assertEquals(3, collectables(ItemType.COIN).size());
+        assertEquals(0, level().forestCoinsSecured());
         quitAndContinue();
         assertEquals("forest-entry", room());
         assertEquals(1, game.coinsCollected());
-        assertEquals(3, collectables(ItemType.COIN).size());
+        walkTo("forest-copse");
+        enterDen(COPSE_DEN);
+        assertEquals(COPSE_COINS, collectables(ItemType.COIN).size(), "Restart Level gives the side room's coins back");
     }
 
     @Test void aPageOfThisLevelIsKeptByAContinueAndDroppedByRestartLevel() throws Exception {
@@ -281,20 +346,23 @@ class KimeriaGameRoomSaveTest {
     @Test void theDenAndTheSideTripKeepWorking() throws Exception {
         startAt(FOREST_2);
         gatherToTheFork();
-        enterDen();
+        enterDen(FORK_DEN);
         take(ItemType.MUSHROOM);
+        assertEquals(FORK_DEN_COINS, take(ItemType.COIN));
         quitAndContinue(); // quitting inside the den
         assertEquals("forest-fork", room());
         assertEquals(level().roomLayout.decoyNamed("forest-fork-den").start(), level().player.position, "beside the portal (D205)");
-        assertEquals(PRICE, game.coinsCollected(), "with what the fork was entered with");
+        assertEquals(COINS_AT_THE_FORK, game.coinsCollected(), "with what the fork was entered with");
         assertFalse(game.artifacts().hasIngredient(ItemType.MUSHROOM), "the den's Mushroom was not carried out");
         mushroomTrip();
         quitAndContinue();
         assertEquals("forest-fork", room());
         assertNotEquals(level().roomLayout.decoyNamed("forest-fork-den").start(), level().player.position, "the trip is over: the room's start");
         assertTrue(game.artifacts().hasIngredient(ItemType.MUSHROOM));
-        enterDen();
+        assertEquals(PRICE, game.coinsCollected());
+        enterDen(FORK_DEN);
         assertTrue(collectables(ItemType.MUSHROOM).isEmpty(), "and it is not there twice");
+        assertTrue(collectables(ItemType.COIN).isEmpty(), "nor are the coins");
     }
 
     @Test void thePaymentIsNeitherLostNorRepeatedByReloading() throws Exception {
@@ -327,7 +395,8 @@ class KimeriaGameRoomSaveTest {
         play();
         assertEquals(0, game.coinsCollected());
         assertFalse(game.artifacts().bossElixirActive("forest-2"));
-        assertEquals(3, collectables(ItemType.COIN).size(), "Restart Level gives the level back");
+        walkTo("forest-canopy");
+        assertEquals(1, collectables(ItemType.COIN).size(), "Restart Level gives the level back");
     }
 
     @Test void theBossWithoutTheElixirCanStillSendHimBackAfterAContinue() throws Exception {
@@ -343,10 +412,10 @@ class KimeriaGameRoomSaveTest {
         choose(HealerDialogue.Choice.GATHER);
         quitAndContinue();
         assertEquals("forest-entry", room());
-        assertEquals(PRICE, game.coinsCollected());
-        assertTrue(collectables(ItemType.COIN).isEmpty());
+        assertEquals(COINS_AT_THE_FORK, game.coinsCollected());
         walkTo("forest-fork");
         mushroomTrip();
+        assertEquals(PRICE, game.coinsCollected());
         assertTrue(level().healerAhead());
         call("enterNextRoom");
         assertTrue(level().canBrew());

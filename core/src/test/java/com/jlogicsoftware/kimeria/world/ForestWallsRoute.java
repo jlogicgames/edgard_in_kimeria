@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 
 import java.util.Set;
 
@@ -9,7 +10,7 @@ import java.util.Set;
  * The mastered route of {@code forest-walls} (#545, D116) with the ordinary controls, one frame at a time and no wall jump: climb the
  * three branches of the tree in front of the first wall (A1 x 848-880 y 240, A2 x 800-832 y 208, A3 x 848-880 y 144; the whole climb
  * stands 16 px higher since D167, so a branch over the floor leaves a 48 px passage), then leap from
- * A3's top branch across the first wall (x 880-896) on to the second wall's top (x 976-992, y 192), where the Bat lies; walk off its
+ * A3's top branch, as the bat that flies up and down between the walls (#947) sinks, across the first wall (x 880-896) on to the second wall's top (x 976-992, y 192), where the Bat lies; walk off its
  * end on to the YellowMob (a stomp) and on to the RedMob and the exit. A second route climbs out of the gap between the walls by tree B
  * (branch B1 x 920-952 y 240). Shared by {@code ForestWallsTest} and {@code RoomReplayTest}. World Y grows downward; positions are
  * the body's centre x and its feet y (the body is 14 x 28 px).
@@ -21,12 +22,14 @@ final class ForestWallsRoute {
     static final float A1_LAND = 864f, A2_LAND = 816f, A3_LAND = 864f;
     /** The platform tops: A1, A2, A3, wall 2, and B1. */
     static final float A1_TOP = 240f, A2_TOP = 208f, A3_TOP = 144f, WALL2_TOP = 192f, B1_TOP = 240f;
-    private static final float SLACK = 0.5f;
+    private static final float SLACK = 0.5f, BAT_CLEAR_Y = 75f, BAT_CLEAR_LOW_Y = 135f;
 
     private final boolean fromGap;
     private final float leap;
     private int step;
     private boolean airborne;
+    private float batWas = Float.NaN;
+    private boolean batSinks;
 
     /** {@code fromGap}: the hero stands in the gap between the walls and climbs out by tree B instead. */
     ForestWallsRoute(boolean fromGap) { this(fromGap, LEAP); }
@@ -44,11 +47,15 @@ final class ForestWallsRoute {
         Rectangle b = level.player.hitboxBounds();
         float cx = b.x + b.width / 2, feet = b.y + b.height;
         boolean ground = level.player.isOnGround();
+        watchTheBat(level);
         switch (step) {
             case 0 -> go(held, pressed, ground, cx, feet, FLOOR_JUMP, A1_LAND, A1_TOP, false);
             case 1 -> go(held, pressed, ground, cx, feet, A1_JUMP, A2_LAND, A2_TOP, false);
             case 2 -> go(held, pressed, ground, cx, feet, A2_JUMP, A3_LAND, A3_TOP, false);
-            case 3 -> go(held, pressed, ground, cx, feet, leap, Float.NaN, WALL2_TOP, true);
+            case 3 -> {
+                if (!airborne && ground && cx >= leap && !batSinks) return; // wait on the branch
+                go(held, pressed, ground, cx, feet, leap, Float.NaN, WALL2_TOP, true);
+            }
             case 10 -> go(held, pressed, ground, cx, feet, 912f, 936f, B1_TOP, false);
             case 11 -> go(held, pressed, ground, cx, feet, 948f, 984f, WALL2_TOP, false);
             default -> held.add(Input.Keys.D);
@@ -74,6 +81,15 @@ final class ForestWallsRoute {
         // Never touch a wall face in the air (it would be a wall grab): hold toward the second wall only once the feet are above its top.
         if (step == 11 && feet > WALL2_TOP) return;
         steer(held, cx, landX, right);
+    }
+
+    /** The leap is clear while the bat sinks, through the middle of its flight (from y 48 to 144), and always once it is gone; while it rises it meets him over the gap. */
+    private void watchTheBat(Level level) {
+        batSinks = true;
+        for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof Bat bat && !bat.isDefeated()) {
+            batSinks = bat.getY() > batWas && batWas >= BAT_CLEAR_Y && batWas <= BAT_CLEAR_LOW_Y;
+            batWas = bat.getY();
+        }
     }
 
     private static void steer(Set<Integer> held, float cx, float landX, boolean right) {

@@ -7680,3 +7680,17 @@ points above are met where the text does not say, and what was added:
 - **The ratchet:** a room over its limit is listed in the test with its measured passes and the reason (reworked in step 3). The number may only go down: a rise fails, a fall asks for the lower number, and a room within its limit must leave the list.
 - **Left out:** the tutorial `forest-0`, whose job is to be passable, and the boss's room, which has no exit to run to. **A room with nothing lethal is not left out:** one a blind runner passes is what the check is for, and one it cannot pass costs nothing to keep.
 - **Where the runs die** goes to `core/build/reports/blind-runner.txt`, by 32 px column and the nearest trap or monster, for the room designer.
+
+## D229. The stone that strikes ahead, and the knots of today's rooms (2026-12-11, details D220, D228)
+
+- **Status:** the eleven room cards, the stone's look and the coins (D230) are the author's, 2026-12-11. Built as step 3 of the longer Forest ([#945](https://github.com/jlogicgames/edgard_in_kimeria/issues/945), [#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947)).
+- **The stone:** a `FallingStone` with the property `ahead` hangs tilted in roots over a bed of pale shards. Its zone starts 96 px or more before its column; the property without such a zone, or the zone without the property, fails the load. The lead and the tall zone are in [TRAPS.md](TRAPS.md#the-stone-that-strikes-ahead).
+- **Blind passes of 100, before and after:** `forest-1` (limit 20): mob 57 to 18, escalators 57 to 19, deadfall 33 to 10, spider 26 to 16. `forest-2` (limit 5): entry 6 to 5, walls 0, fissure 6 to 3, roost 42 to 0, hollow 8 to 4, canopy 9 to 0, gate 1 to 0. Only `forest-glade` is left on the list of D228; it is reworked with `forest-3`.
+- **What gave way:** the mob room lost one fire flower, so `forest-1` and `forest-2` carry six, not the seven D202 counted; `forest-walls` lost its second crown, which hung in the Bat's flight, and keeps the trunk as a snag (D162); `forest-gate` lost its first thorn root (the author, 2026-12-11), because the new stone made it denser than D105 allows.
+
+## D230. Three Forest coins in four lie in the hell dens (2026-12-11, amends D219)
+
+- **Status:** decided by the author on 2026-12-11 ("75 % of the coins there too"; asked again the same day, the author said it holds for the whole Forest), built with [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947).
+- **The places of today's seven:** one on the floor of `forest-1-tree`; one high in `forest-canopy`, over rotten logs past the vine; three in `forest-copse-den`; two in `forest-fork-den`. None is on a required route, and the blind runner never took the canopy's in 100 runs. In the dens each lies off the learned escape, so a coin is a detour under fire, and one visit may bring one out. The save ids are kept.
+- **What it means for the elixir:** the price stays six (D227), so one coin may be skipped and at least four must come out of the dens. A player who leaves the dens alone meets the boss without the elixir.
+- **The longer Forest** keeps the rule: about three of every four coins of the whole Forest lie in the hell dens, not in the soft caves or on the way. The places in [FOREST_PLAN.md](FOREST_PLAN.md#coins-ingredients-and-pages) are set with the caves, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960).

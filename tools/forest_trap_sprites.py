@@ -40,7 +40,7 @@ FIRST_LINE = 1
 LEAVES_KEYWORD = 'leaves'
 # Sheets exported with the moon rim (D92, tools/moon_rim.py), by `layout` name: the active sheets whose ink contour falls
 # under the active floor on the night background (check_contrast.py), plus the false honey fungus so the pair stays alike.
-RIM_SHEETS = frozenset({'bomb', 'bramble', 'branch', 'deadfall', 'deadfall-bough', 'false-honey-fungus',
+RIM_SHEETS = frozenset({'ahead-roots', 'ahead-stone', 'bomb', 'bramble', 'branch', 'deadfall', 'deadfall-bough', 'false-honey-fungus',
                         'hive', 'honey-fungus', 'leghold', 'lance-root', 'log', 'monster:beetle', 'monster:beetle-body', 'monster:flying-beetle', 'monster:flying-beetle-body', 'monster:spider', 'monster:spider-body', 'monster:spider-wall', 'monster:snail',
                         'monster:snail-body', 'monster:wolf', 'monster:wolf-body', 'perch', 'puffball', 'root', 'rotten-perch', 'stone-lip', 'stump',
                         'thorn-root', 'thorn-tuft', 'fairy:body', 'fairy:glint'})
@@ -48,7 +48,7 @@ RIM_SHEETS = frozenset({'bomb', 'bramble', 'branch', 'deadfall', 'deadfall-bough
 # small glint's side points (`K`, the ink), so its rim is the top point alone and half its contour stays dark. D122: a branch's
 # root edge, which lies on a trunk's bark at the frame's edge: a rim there would draw a pale cut across the joint. D130: the root's
 # ramp into the trunk's bark (keys `1` to `7`, typed in each grid) is kept whole, so the joint shows no pale line.
-RIM_KEEP = {'fairy:glint': 'K', 'perch': '1234567', 'hive': '123467', 'deadfall-bough': '1246', 'rotten-perch': '1234567',
+RIM_KEEP = {'ahead-roots': '1234K', 'ahead-stone': 'K', 'fairy:glint': 'K', 'perch': '1234567', 'hive': '123467', 'deadfall-bough': '1246', 'rotten-perch': '1234567',
             'branch': '1234567'}
 # The fairy (#338, D82, #236) is no moon-rimmed trap: she carries her own light. Her contour is lit from above in her lantern
 # white `f2fff4` (already in her palette, so no new entry), and only from above, so her sides and underside keep the ink:
@@ -57,7 +57,11 @@ FAIRY_RIM = (0xf2, 0xff, 0xf4)
 # Monsters and their bodies (D101, D117) are lit from above only, as the hero (D176): the back, head and limbs take the rim
 # where nothing is above them, the sides and underside keep their ink. A full rim (up, left, right) outlines a figure in pale
 # blue, against the moon's direction.
-RIM_STYLE = {'fairy:body': (FAIRY_RIM, moon_rim.UP_SIDE), 'fairy:glint': (FAIRY_RIM, moon_rim.UP_SIDE)}
+# The stone that strikes ahead (#945) leans left under a moon up on the right: its leaning underside keeps its ink, the steps of
+# its left edge too (key `K` in its grids: RIM_KEEP), since each step's top would take a rim of its own.
+UP_RIGHT = ((0, -1), (1, 0))
+RIM_STYLE = {'ahead-roots': (moon_rim.RIM, UP_RIGHT), 'ahead-stone': (moon_rim.RIM, UP_RIGHT),
+             'fairy:body': (FAIRY_RIM, moon_rim.UP_SIDE), 'fairy:glint': (FAIRY_RIM, moon_rim.UP_SIDE)}
 BACKGROUNDS = ((0x0c, 0x0a, 0x1e), (0x3a, 0x12, 0x4e), (0x16, 0x3c, 0x44))  # night, canopy, trunk
 
 

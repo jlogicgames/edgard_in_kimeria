@@ -43,7 +43,7 @@ the test's figures hold, and a room over its limit gets a change when it is rebu
 
 | # | Room | Role | Threats | Knot | Ground | Time | New (D72) | Side room, finds |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `forest-entry` (today) | variation | YellowMob, Bat, leg-hold | a second leg-hold on the lip of the last pit, the Bat crossing at jump height | stair, two pits | 5.5 s (7) | introduces YellowMob, leg-hold | a coin on the way |
+| 1 | `forest-entry` (today) | variation | YellowMob, Bat, leg-hold | a second leg-hold on the lip of the last pit, the Bat crossing at jump height | stair, two pits | 5.5 s (6) | introduces YellowMob, leg-hold | no coin (D230) |
 | 2 | `forest-walls` (today) | variation | YellowMob, RedMob | a Bat across the leap to the second wall: wait on the top branch | climb, two walls | 5.8 s (7) | develops the branch climb | the Bat ingredient leaves |
 | 3 | `forest-fissure` (today) | variation | two lance roots, beetle | the root lances through the branch, the beetle waits above | climb to a ledge | 8.6 s (9) | introduces the lance root | page 3 on the way |
 | 4 | `forest-scree` (new) | variation | leading stone, thorn root, YellowMob | a leading stone, then a log that crumbles: stop, and then do not | first bumps of 16 px | 8 s (8) | develops the falling stone: it strikes ahead | |
@@ -51,10 +51,10 @@ the test's figures hold, and a room over its limit gets a change when it is rebu
 | 6 | `forest-ditch` (new) | combination | leg-hold, Bat, snail | a leg-hold between two pits, the gob coming along the floor | three short pits | 8 s (9) | combines leg-hold + snail: no standing still for the jaws | |
 | 7 | `forest-hollow` (today) | variation | two swarms, thorn root | the second swarm sinks over a second root | flat | 9.1 s (11.7) | introduces the swarm | |
 | 8 | `forest-weir` (new) | combination | leading stone, swarm, RedMob | **stone, then swarm**: stop for one, go for the other | a step up, a step down | 9 s (11) | combines leading stone + swarm | |
-| 9 | `forest-canopy` (today, earlier) | challenge | RedMob, false fungus, vine, root, stone | a leading stone beside the exploding root | platforms over a drop | 8.2 s (9) | introduces the vine, the false fungus | page 5 and three coins leave |
+| 9 | `forest-canopy` (today, earlier) | challenge | RedMob, false fungus, vine, root, stone | a leading stone beside the exploding root | platforms over a drop | 8.2 s (9) | introduces the vine, the false fungus | page 5 leaves; one coin high over the vine (D230) |
 | 10 | `forest-sieve` (new) | combination | thorn root, swarm, beetle | **pit, stake and swarm** in one jump | two pits with a stake on the far lip | 8 s (11) | combines proximity thorn + swarm over a pit | |
 | 11 | `forest-burrow` (new) | variation | deadfall, beetle, snail | the trip vine asks to stop, the beetle to leave | a bank of 32 px | 9 s (9) | introduces the side-room portal | **soft cave**: page 2, a coin |
-| 12 | `forest-gate` (today) | variation | thorn root, RedMob, leg-hold | a leading stone over the snapped leg-hold | flat | 6.5 s (7.5) | introduces the lever portal | |
+| 12 | `forest-gate` (today) | variation | RedMob, leg-hold | a leading stone over the snapped leg-hold | flat | 6.5 s (7.5) | introduces the lever portal | |
 | 13 | `forest-swing` (new) | combination | vine, hive, running platform | a platform that carries him under the hive as the vine comes back | a wide pit | 9 s (11) | combines vine + running platform | |
 | 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm | the root's clock, a leading stone at its foot | pits and bumps | 10 s (11) | combines lance root + leading stone | |
 
@@ -118,6 +118,8 @@ Rooms 12 and 14 to 17 stand at the ceiling on their slowest start: they are cut,
 | bramble chase | `forest-4`, `forest-flight` | before the start line: the wall heaves and does not come |
 
 ## Coins, ingredients and pages
+
+**Amended by [D230](DECISIONS.md#d230-three-forest-coins-in-four-lie-in-the-hell-dens-2026-12-11-amends-d219) (2026-12-11):** the author puts about three coins in four **of the whole Forest** into the hard dens. Today's seven lie so: `forest-1-tree` one, `forest-canopy` one, `forest-copse-den` three, `forest-fork-den` two, price six. The coin row below and the count under it are the older split of ten and no longer hold; the caves ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) set it again.
 
 | What | On the way | In caves |
 | --- | --- | --- |

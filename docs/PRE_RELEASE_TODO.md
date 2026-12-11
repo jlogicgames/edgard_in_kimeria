@@ -111,11 +111,13 @@ Sources: [rooms](ROOMS.md), [healer state policy](HEALER.md).
   exit and verify the ripple with the hero going into the portal, fade out, a black
   midpoint, fade in at the second entrance without the hero, then on the clear screen
   the ripple there with an idle hero appearing out of it, control only after that, and
-  no camera travel. Walk the ascending platforms in room two
-  and check its optional coins. Collect a coin and die: the hero must
-  return to room two, provisional pickups must roll back, and mutable mechanisms/platforms
+  no camera travel. In `forest-canopy` climb the rotten
+  logs past the vine to the room's one coin, take it and die: the hero must
+  return to that room's entrance, the coin must lie in its place again, and mutable mechanisms/platforms
   must match the room-entry baseline (authored on first visit, latest secured on revisit);
-  room one's coin count must remain. Check [D26](DECISIONS.md#d26-observe-plan-before-committing):
+  the coins secured before it must remain. Then enter the red portals of `forest-copse` and `forest-fork`:
+  a coin of the side room (three in the first, two in the second) must come back on a death there
+  and count once it is carried out through the portal. Check [D26](DECISIONS.md#d26-observe-plan-before-committing):
   a spent support may close an optional pickup route until Restart Level, but never the
   required exit/boss route, and its consequence must be readable before commitment. Verify
   Restart Level restores authored state. Repeat a death, meet the healer, choose to enter the third room, defeat the boss, and watch the
@@ -141,7 +143,7 @@ Sources: [rooms](ROOMS.md), [healer state policy](HEALER.md).
 - [ ] Check the revised teaching layout (`9d5e630`, #73/#75) with Assist off and on:
   the 64 px runway after the bomb must let the player escape without meeting the mob;
   the shortened bat patrol over the second pit (x 496-608, pit x 560-608) must remain readable; assess
-  the optional canopy collapse on the way to the coins. Ask the player to explain
+  the optional collapse of the canopy's logs on the way to its one coin. Ask the player to explain
   failures involving stomp, sword, bomb and falling platform without prompting.
   Earlier acceptance of the previous layout and automated route success do not
   establish readability of these changed placements.

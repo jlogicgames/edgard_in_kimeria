@@ -26,8 +26,8 @@ class ForestWallsTest {
     private static final float WALL1_X = 880, WALL1_TOP = 128;
     /** A late take-off from the top branch (body centre x): it overshoots the second wall and lands in the YellowMob's range. */
     private static final float LATE_LEAP = 873;
-    /** Pinned: that leap's death for a hero who does not swing (3.90 s with the old wall, from a take-off at x 857 that came down on the bite; 3.83 s before the room was lengthened 16 px, #794, D193). */
-    private static final float LATE_LEAP_DEATH_S = 4.00f;
+    /** Pinned: that leap's death for a hero who does not swing (3.90 s with the old wall, from a take-off at x 857 that came down on the bite; 3.83 s before the room was lengthened 16 px, #794, D193; 4.00 s before he waited on the branch for the bat, #947). */
+    private static final float LATE_LEAP_DEATH_S = 4.83f;
     private float redMobAt;
     /** How each mob died in the last drive: its class name to {@code stomp} (the bounce, the hero in the air) or {@code sword}. */
     private final java.util.Map<String, String> killedBy = new java.util.HashMap<>();
@@ -37,6 +37,9 @@ class ForestWallsTest {
     @AfterEach void tearDown() { h.restoreGlobals(); }
 
     private Level level() { return h.room("forest-2", "forest-walls"); }
+
+    /** Frames of one whole flight of the bat between the walls, down and up (#947: y 48 to 144 and back at 50 px/s), and the step its moments are tried at. */
+    private static final int BAT_CYCLE = 230, BAT_STEP = 4;
 
     private static float cx(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width / 2; }
     private static float feet(Level level) { Rectangle b = level.player.hitboxBounds(); return b.y + b.height; }
@@ -91,9 +94,9 @@ class ForestWallsTest {
         float seconds = drive(new ForestWallsRoute(false), level, out);
         System.out.printf("walls mastered route: %.2f s, the RedMob's place passed at %.2f s%n", seconds, redMobAt);
         assertTrue(seconds > 0 && seconds <= 20, "reached the exit alive within D19's 20 s: " + seconds);
-        assertEquals(5.77f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
-        assertEquals(4.83f, redMobAt, .1f, "the RedMob's place (x 1152) is passed this far into the route");
-        assertEquals(java.util.Map.of("YellowMob", "stomp", "RedMob", "stomp"), killedBy, "what kills each mob on the route");
+        assertEquals(6.90f, seconds, .1f, "the card's beat time (RoomReplayTest pins the same)");
+        assertEquals(5.70f, redMobAt, .1f, "the RedMob's place (x 1152) is passed this far into the route");
+        assertEquals(java.util.Map.of("YellowMob", "stomp", "RedMob", "sword"), killedBy, "what kills each mob on the route"); // #947: he lands 1.1 s later, the RedMob no longer comes under his bounce
         assertTrue(out[1], "the leap lands on the second wall's top, on the Bat");
     }
 
@@ -168,8 +171,7 @@ class ForestWallsTest {
 
     /**
      * Since the review of D166 wall 1's top (y 128 since D167, 144 before) stands 16 px over the top branch, so a walker on the branch stops at the wall's
-     * face (a take-off from there, x 873, is the latest); one who walks off the wall's top drops into the gap (and climbs out by the
-     * second tree, below), and the latest leap from the branch overshoots the second wall on to the floor in the YellowMob's range.
+     * face (a take-off from there, x 873, is the latest), and the latest leap from the branch overshoots the second wall on to the floor in the YellowMob's range.
      */
     @Test void aWalkerOnTheTopBranchStopsAtWallOneAndTheLatestLeapOvershootsToTheYellowMob() {
         Level onBranch = level();
@@ -177,13 +179,6 @@ class ForestWallsTest {
         for (int f = 0; f < 60; f++) { h.held.clear(); h.held.add(Input.Keys.D); onBranch.update(STEP); }
         assertEquals(A3_TOP, feet(onBranch), 0.6f, "the walker stays on the branch");
         assertEquals(WALL1_X - HeroBody.HALF, cx(onBranch), 0.6f, "stopped at wall 1's face");
-        Level level = level();
-        place(level, WALL1_X + 8, WALL1_TOP);
-        for (int f = 0; f < 10; f++) level.update(STEP);
-        for (int f = 0; f < 150; f++) { h.held.clear(); h.held.add(Input.Keys.D); level.update(STEP); if (feet(level) > 240 && level.player.isOnGround()) break; }
-        System.out.printf("walk off wall 1: lands x %.1f feet %.1f%n", cx(level), feet(level));
-        assertEquals(FLOOR, feet(level), 0.6f, "on the gap's floor");
-        assertTrue(cx(level) > 896 && cx(level) < 976, "between the walls");
         String late = leap(LATE_LEAP);
         assertTrue(late.equals("hit") || late.endsWith("/" + (int) FLOOR) && Float.parseFloat(late.split("/")[0]) >= 1016,
             "the latest leap overshoots the second wall into the YellowMob's range: " + late);
@@ -209,21 +204,57 @@ class ForestWallsTest {
         assertEquals(LATE_LEAP_DEATH_S, seconds, .1f, "the card's cheapest death: the climb, the late leap and the bite");
     }
 
+    /** Walks off wall 1's top after standing there for {@code wait} frames: 'x' the bat takes him on the way down, 's' he lands on the bat, kills it and bounces on, 'o' he stands on the gap's floor. */
+    private char walkOff(Level level, int wait) {
+        level.resetCurrentRoom(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0));
+        place(level, WALL1_X + 8, WALL1_TOP);
+        for (int f = 0; f < wait; f++) { level.update(STEP); assertFalse(level.player.isGotHit(), "the wall's top is out of the bat's reach, frame " + f); }
+        assertTrue(level.player.isOnGround() && feet(level) <= WALL1_TOP + 0.6f, "he waits on the wall's top at " + level.player.position);
+        for (int f = 0; f < 150; f++) {
+            h.held.clear(); h.held.add(Input.Keys.D);
+            level.update(STEP);
+            if (level.player.isGotHit()) return 'x';
+            if (feet(level) > 180 && level.player.isOnGround() || level.player.hitboxBounds().x > 1000) {
+                if (level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Bat bat && !bat.isDefeated())) return 's';
+                assertEquals(FLOOR, feet(level), 0.6f, "on the gap's floor");
+                assertTrue(cx(level) > 896 && cx(level) < 976, "between the walls");
+                return 'o';
+            }
+        }
+        throw new AssertionError("never landed: " + level.player.position);
+    }
+
+    /** One who walks off wall 1's top drops into the gap. The bat catches some of the moments; he can wait on the wall, and in every flight of it a second and more is safe. */
+    @Test void aHeroOnWallOneCanWaitForASafeMomentToDropIntoTheGap() {
+        Level level = level();
+        for (int cycle = 0; cycle < 3; cycle++) {
+            StringBuilder moments = new StringBuilder();
+            for (int wait = 10 + cycle * BAT_CYCLE; wait < 10 + (cycle + 1) * BAT_CYCLE; wait += BAT_STEP) moments.append(walkOff(level, wait));
+            System.out.println("walls walk off wall 1 by the bat's phase, 0.07 s steps: " + moments);
+            assertTrue(moments.toString().contains("o".repeat(Math.round(1f / (BAT_STEP * STEP)))), "a second of safe moments in a row: " + moments);
+            assertTrue(moments.indexOf("x") >= 0, "the bat is a threat to him: " + moments);
+        }
+    }
+
+    /** The way out of the gap by the second tree; the bat is there, and the climb does not meet it at whatever moment of its flight the hero sets off. */
     @Test void aHeroWhoDropsIntoTheGapClimbsOutByTheSecondTreeToTheTopOfTheSecondWall() {
         Level level = level();
-        place(level, 918, FLOOR);
-        ForestWallsRoute route = new ForestWallsRoute(true);
-        int frames = 0;
-        for (int f = 0; f < 60 * 10 && !route.onWall2(); f++) {
-            h.held.clear(); h.pressed.clear();
-            route.drive(level, h.held, h.pressed);
-            assertTrue(!h.pressed.contains(Input.Keys.J) || level.player.isOnGround(), "J is pressed only while grounded");
-            level.update(STEP);
-            frames = f + 1;
-            assertFalse(level.player.isGotHit());
+        StringBuilder moments = new StringBuilder();
+        for (int wait = 0; wait < BAT_CYCLE; wait += BAT_STEP) {
+            level.resetCurrentRoom(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0));
+            place(level, 918, FLOOR);
+            for (int f = 0; f < wait; f++) { level.update(STEP); assertFalse(level.player.isGotHit(), "the gap's floor is out of the bat's reach"); }
+            ForestWallsRoute route = new ForestWallsRoute(true);
+            for (int f = 0; f < 60 * 10 && !route.onWall2() && !level.player.isGotHit(); f++) {
+                h.held.clear(); h.pressed.clear();
+                route.drive(level, h.held, h.pressed);
+                assertTrue(!h.pressed.contains(Input.Keys.J) || level.player.isOnGround(), "J is pressed only while grounded");
+                level.update(STEP);
+            }
+            moments.append(route.onWall2() && !level.player.isGotHit() ? 'o' : 'x');
+            if (route.onWall2()) assertEquals(WALL2_TOP, feet(level), 0.6f);
         }
-        System.out.printf("gap climb: %.2f s%n", frames * STEP);
-        assertTrue(route.onWall2(), "out of the gap by branch B1 at " + level.player.position + " step " + route.step());
-        assertEquals(WALL2_TOP, feet(level), 0.6f);
+        System.out.println("walls gap climb by the bat's phase, 0.07 s steps: " + moments);
+        assertFalse(moments.toString().contains("x"), "out of the gap by branch B1 at any moment: " + moments);
     }
 }

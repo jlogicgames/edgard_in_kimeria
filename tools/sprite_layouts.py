@@ -60,6 +60,10 @@ FOREST_TRAP_SHEETS = {
     'stone': ((16, 16), ('stone', 'cracked')),
     'shadow': ((24, 8), ('small', 'medium', 'large')),
     'stone-lip': ((24, 8), ('loose', 'broken')),  # #360: the stone's at-rest cue, the loose overhang over its start point
+    # #945 (D220): the stone that strikes ahead: its claw of roots (with the stone, empty), the stone, the shards where it lands.
+    'ahead-roots': ((32, 32), ('hung', 'broken')),
+    'ahead-stone': ((16, 24), ('falling', 'landed')),
+    'ahead-shards': ((32, 8), ('bed',)),
     'puffball': ((16, 16), ('idle1', 'idle2', 'swell1', 'swell2', 'burst', 'spent')),
     'vine': ((24, 40), ('hang', 'swing-left', 'swing-right')),
     'log': ((32, 16), ('intact', 'crumble1', 'crumble2')),

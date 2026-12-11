@@ -221,10 +221,10 @@ class BossRetryOfferTest {
     }
 
     /**
-     * The collapsed platform 115 hid the coins of the canopy's optional ascent until Restart Level (D26; before #856 it hid Mushroom 95 as
+     * The collapsed platform 115 closes the climb to the canopy's coin until Restart Level (D26; before #856 it hid Mushroom 95 as
      * well, which now lies in the decoy's side room, off every one-shot support); after the offer is accepted the canopy is as authored again.
      */
-    @Test void acceptingRestoresTheCollapsedPlatformSoTheCoinsOnTheAscentAreReachableAgain() throws Exception {
+    @Test void acceptingRestoresTheCollapsedPlatformSoTheCoinOnTheAscentIsReachableAgain() throws Exception {
         Level level = forest();
         for (int room = 0; room < CANOPY; room++) level.enterNextRoom(player());
         var platform = (FallingPlatform) roomOwner(level, 115);
@@ -249,7 +249,7 @@ class BossRetryOfferTest {
         assertFalse(restored.isFalling());
         assertTrue(level.fallingPlatforms.contains(restored), "back among the live platforms");
         assertTrue(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN),
-            "the coins on the ascent are still there to collect");
+            "the coin on the ascent is still there to collect");
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.MUSHROOM),
             "#856: the Mushroom is no longer in the canopy, it lies in the decoy's side room");
     }
@@ -288,9 +288,10 @@ class BossRetryOfferTest {
         assertTrue(roomOwner(level, 2002).isRemoved(), "the door is open");
         var movedLift = level.escalators.get(0);
         assertEquals(Escalator.State.IDLE, movedLift.getState(), "the lever stopped the lift");
-        collect(level, ItemType.COIN);
         level.enterNextRoom(player());
         collect(level, ItemType.BAT); // the Bat ingredient (#417)
+        while (currentRoom(level) < CANOPY) level.enterNextRoom(player());
+        collect(level, ItemType.COIN); // the linear rooms' only coin (#947)
         commitAndEnterBossRoom(level);
         assertTrue(artifacts.hasIngredient(ItemType.BAT), "secured on the way");
         int coinsKept = coins.get(), securedCoins = level.forestCoinsSecured();
@@ -302,8 +303,6 @@ class BossRetryOfferTest {
 
         assertEquals(coinsKept, coins.get(), "no coin is taken back or paid twice");
         assertTrue(artifacts.hasIngredient(ItemType.BAT), "the secured ingredient stays in the inventory");
-        assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN),
-            "the secured coins stay collected");
         assertFalse(level.objects.contains(killed), "the killed monster stays killed");
         assertEquals(1, level.objects.stream().filter(Enemy.class::isInstance).count(), "only the one that was never killed is back");
         Enemy<?> back = bat(level);
@@ -322,6 +321,7 @@ class BossRetryOfferTest {
         assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.BAT),
             "the secured Bat is not on the wall again");
         assertEquals(securedCoins, level.forestCoinsSecured(), "collected identities stay collected");
-        assertEquals(List.of(), level.objects.stream().filter(o -> o instanceof Collectable c && c.type() == ItemType.COIN).toList());
+        while (currentRoom(level) < CANOPY) level.enterNextRoom(player());
+        assertEquals(List.of(), level.objects.stream().filter(o -> o instanceof Collectable c && c.type() == ItemType.COIN).toList(), "the secured coin stays collected");
     }
 }

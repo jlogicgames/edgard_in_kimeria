@@ -42,8 +42,8 @@ class Forest1MobTest {
     }
     private RedMob mob(Level l) { return l.objects.stream().filter(RedMob.class::isInstance).map(RedMob.class::cast).findFirst().orElse(null); }
     private FireballRefill refill(Level l) { return l.objects.stream().filter(FireballRefill.class::isInstance).map(FireballRefill.class::cast).findFirst().orElse(null); }
-    /** Take-off x (hero frame position) for the log (x 3728-3760) and for the stump (x 4112); the mastered route jumps both (D105). */
-    private static final float[] JUMPS = {3660, 4050};
+    /** Take-off x (hero frame position) for the log (x 3728-3760), the pit (x 4032-4080, #946) and the stump (x 4144); the mastered route jumps all three (D105). */
+    private static final float[] JUMPS = {3660, 3960, 4080};
     private int nextJump;
     private void jumpAt(Level l) {
         if (nextJump < JUMPS.length && l.player.position.x >= JUMPS[nextJump] && l.player.isOnGround()) { held.add(Input.Keys.J); nextJump++; }
@@ -54,7 +54,7 @@ class Forest1MobTest {
         nextJump = 0;
         for (int f = 0; f < 60 * 20; f++) {
             held.clear(); pressed.clear();
-            if (l.player.position.x < stopX) { held.add(Input.Keys.D); if (nextJump == 0) jumpAt(l); }
+            if (l.player.position.x < stopX) { held.add(Input.Keys.D); if (nextJump < 2) jumpAt(l); }
             l.update(STEP);
             if (l.player.isGotHit()) return (f + 1) * STEP;
         }
@@ -68,7 +68,7 @@ class Forest1MobTest {
     @Test void theRetryCostsTheCardStates() {
         assertEquals(2.08f, standAt(3730), 0.1f, "on the log, inside the whip");
         assertEquals(-1f, standAt(3745), 0.0f, "on the middle of the log: he comes down on the mob");
-        assertEquals(4.53f, standAt(4100), 0.1f, "beside the stump when it blows");
+        assertEquals(4.78f, standAt(4132), 0.1f, "beside the stump when it blows");
         assertEquals(-1f, standAt(3700), 0.0f, "short of the log nothing reaches him");
     }
     /** The card's "same 5.23 s for a hero who never swings": he jumps the log and the stump and is never hit. */

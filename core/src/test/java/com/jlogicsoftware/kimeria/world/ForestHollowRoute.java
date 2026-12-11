@@ -9,8 +9,8 @@ import java.util.Set;
 /**
  * The mastered route of {@code forest-hollow} (#645, D151) with the ordinary controls, one frame at a time, with no ammunition and
  * the stone left where it lies: wait short of the low swarm's line until it comes towards the hero, jump it head on, walk on, jump
- * the thorn root, wait short of the rising swarm until it is high enough, and walk under it to the exit. On a pass where the swarms
- * are gone it walks straight through. Shared by {@code ForestHollowTest} and {@code RoomReplayTest} (D19 time). World Y grows
+ * the thorn root, wait short of the second root (#947) until the rising swarm behind it hangs low, and jump root and swarm together to
+ * the exit. On a pass where the swarms are gone it jumps the two roots. Shared by {@code ForestHollowTest} and {@code RoomReplayTest} (D19 time). World Y grows
  * downward.
  */
 final class ForestHollowRoute {
@@ -21,11 +21,13 @@ final class ForestHollowRoute {
      * edge is, coming towards him, when he jumps.
      */
     static final float LOW_WAIT = 5386f, TAKE_OFF_FROM = 5420f, TAKE_OFF_TO = 5450f;
-    /** Where he waits for the high swarm, and the swarm's top at or above which he walks under it while it still rises. */
-    static final float HIGH_WAIT = 5852f, HIGH_ENOUGH = 256f;
+    /** Hero frame x of the take-off over the second root (x 5836) and the swarm behind it (x 5872 to 5894): the middle of the jump lies over both. */
+    static final float KNOT_JUMP = 5782f;
+    /** The swarm's top from which he jumps it: sinking past the first (it turns at 276), or barely risen past the second. */
+    static final float LOW_SINKING = 250f, LOW_RISING = 274f;
 
     private final MosquitoSwarm low, high;
-    private boolean lowJumped, rootJumped, passingHigh;
+    private boolean lowJumped, rootJumped, knotJumped;
     private float lowBefore = Float.NaN, highBefore = Float.NaN;
 
     ForestHollowRoute(Level level) {
@@ -46,16 +48,16 @@ final class ForestHollowRoute {
         float front = b.x + b.width, x = level.player.position.x;
         boolean ground = level.player.isOnGround();
         boolean coming = alive(low) && low.position.x < lowBefore;
-        boolean rising = alive(high) && high.position.y < highBefore;
+        boolean sinking = alive(high) && high.position.y > highBefore;
         if (alive(low)) lowBefore = low.position.x;
         if (alive(high)) highBefore = high.position.y;
         if (alive(low) && !lowJumped && front >= LOW_WAIT) {
             if (!(ground && coming && low.position.x >= TAKE_OFF_FROM && low.position.x <= TAKE_OFF_TO)) return; // wait for it to come
             held.add(Input.Keys.J); pressed.add(Input.Keys.J); lowJumped = true;
         }
-        if (alive(high) && !passingHigh && front >= HIGH_WAIT) {
-            if (!(rising && high.position.y <= HIGH_ENOUGH)) return; // wait until it is high and still going up
-            passingHigh = true;
+        if (!knotJumped && x >= KNOT_JUMP && ground) {
+            if (alive(high) && high.position.y < (sinking ? LOW_SINKING : LOW_RISING)) return; // wait until it is low: the jump goes over root and swarm
+            held.add(Input.Keys.J); pressed.add(Input.Keys.J); knotJumped = true;
         }
         held.add(Input.Keys.D);
         if (!rootJumped && x >= ROOT_JUMP && ground) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); rootJumped = true; }

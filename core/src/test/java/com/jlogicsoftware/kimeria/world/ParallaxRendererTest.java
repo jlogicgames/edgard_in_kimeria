@@ -244,9 +244,9 @@ class ParallaxRendererTest {
         }
     }
 
-    /** The first piece standing 250 to 500 px into the room: on screen at the room's first camera and 100 px along. */
+    /** The first piece standing 150 to 500 px into the room (none stands at 250 since the pit of #946): on screen at the room's first camera and 100 px along. */
     private static int onScreenPiece(ForegroundGroup group) {
-        for (int i = 0; i < group.count; i++) if (group.x[i] >= 250 && group.x[i] <= 500) return i;
+        for (int i = 0; i < group.count; i++) if (group.x[i] >= 150 && group.x[i] <= 500) return i;
         throw new AssertionError("no piece of " + group.name + " in the middle of the room");
     }
 
