@@ -109,7 +109,10 @@ class FairyOffscreenTest {
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Snail.class::isInstance);
         // The stretch between the bat and the lift is 352 px wide since #973; the cue cases below are about angles and distances between the four mechanisms,
         // written for the lift 400 px right of the ladder foot, so the lift stands where it stood relative to the lever (x 1936 + OFF).
-        // It also starts at the top of its run, moving down, as before #973 (the room's lift now starts at the bottom, so that the hero meets it at the floor): these cases pin how the fairy hops while a lift moves her target's angle.
+        // It also starts at the top of its run (y 160), moving down, as before #973. The map's real start is x 12752 (352 px further right), y 288,
+        // the bottom of its run and going up, so that the hero meets it at the floor. The hand-set start is needed here: every case below fixes the three
+        // mechanisms' angles about the view's centre, and the order the fairy serves them in (nearest first, then clockwise through the +-pi seam) turns on the lift
+        // standing at 1936 + OFF, y 160 (tried with only x moved: six of the order cases fail). The real start is pinned by Forest1RouteTest.
         lift(level).position.set(1936 + OFF, 160);
         followCamera = true;
         return level;

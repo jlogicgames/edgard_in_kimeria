@@ -744,7 +744,7 @@ floor ============== .......... ===== ===== ==== ======= ==== ======= ..........
 | --- | --- |
 | Level | forest-1, play order 2, room 12 of 12 (640 px, one screen, x 3360-4000: since #973 it stands 480 px right of where it was, x 2880-3520, behind the longer `forest-1-guard`) |
 | Role | reward |
-| Shape | shaft, the tree is the way up (a shaft, as the drafts name it; no more than two rooms share a shape) |
+| Shape | shaft, the tree is the way up (no more than two rooms of the level share a shape) |
 | Purpose | The calm after the hive and the level's one reward room: nothing in it can kill. Walk to the first coin, then climb a tree by jumping up through its branches (a grey branch gives way and carries you down alive, so keep climbing) to the level's end on the crown. |
 | Introduces | branch-climb, coin |
 | Develops | crumble-support: on a climb a broken branch costs height, not life, and the escape is upward (the next branch), not across, and the rotten column falls behind the climber, so a stop rides him down to the floor |
