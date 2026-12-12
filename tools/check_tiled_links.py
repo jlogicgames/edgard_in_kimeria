@@ -2441,11 +2441,33 @@ def check_decoys(root, groups, width=SIDE_ROOM_WIDTH):
     return errors
 
 
+def check_deadline(path):
+    """A pit must kill: the Deadline strip must lie under the whole map, from x 0 to the map's right edge.
+
+    A room moved or a map widened past the end of the strip leaves its pits bottomless: the hero falls for ever and the
+    room cannot be retried (#973: six forest-1 rooms moved to the map's end past a strip that stopped at x 9280).
+    """
+    root = ET.parse(path).getroot()
+    apply_layer_offsets(root)
+    edge = int(root.get('width', 0)) * int(root.get('tilewidth', 16))
+    strips = [_rect(o) for objs in layers(root).values() for o in objs if o.get('type') == 'Deadline']
+    if not strips:
+        return []
+    errors = []
+    covered = 0.0
+    for x, _, w, _ in sorted(strips):
+        if x <= covered:
+            covered = max(covered, x + w)
+    if covered < edge:
+        errors.append('%s: the Deadline strip reaches x %d but the map ends at x %d: a pit past it never kills' % (path.name, covered, edge))
+    return errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('maps', nargs='*', type=Path, help='maps to check (default: assets/tiles/*.tmx)')
     args = parser.parse_args(argv)
-    errors = [e for m in (args.maps or sorted(MAPS.glob('*.tmx'))) for e in check_map(m) + check_branch_roots(m) + check_passages(m)]
+    errors = [e for m in (args.maps or sorted(MAPS.glob('*.tmx'))) for e in check_map(m) + check_branch_roots(m) + check_passages(m) + check_deadline(m)]
     for e in errors:
         print(e, file=sys.stderr)
     return 1 if errors else 0

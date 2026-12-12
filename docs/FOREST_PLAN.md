@@ -17,7 +17,7 @@ strikes ahead is written *leading stone*.
 | Level | Rooms | Of them new | Knots a room | Clean run, whole level | New here |
 | --- | ---: | ---: | ---: | ---: | --- |
 | `forest-0` | 6 | 0 | none | about 43 s | unchanged |
-| `forest-1` | 12 | 0 | 0 to 1 | about 83 s | order unchanged; four rooms changed against blind running |
+| `forest-1` | 12 | 0 | 0 to 1 | about 114 s | order unchanged; four rooms changed against blind running (#946), ten grown by 3 to 4 s each with jumps (#973) |
 | `forest-2` | 14 | 7 | 1 | about 2 min | leading stone; the first soft cave |
 | `forest-3` | 16 | 12 | 2 | about 3 min 45 s | magpie, hedgehog, trunk, wolf; a soft cave and both hard dens |
 | `forest-4` | 18 and the boss | 18 | 3 | about 5 min | owl, snare, bramble chase; two soft caves and two hard dens; healer and boss |
@@ -40,6 +40,13 @@ Order and number stay. Four rooms let a blind run through too often (the limit i
 | `forest-1-escalators` | 57 to 19 | a pit |
 | `forest-1-deadfall` | 33 to 10 | a pit |
 | `forest-1-spider` | 26 to 16 | a rock behind the loose stone |
+
+[#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973) then made ten of the twelve rooms ask for jumps (D271) and
+grow (the lever room and the reward tree stay as they were). Mastered route, before and after, in seconds, with the required
+jumps: mob 5.2 to 8.2 (5), deadfall 4.6 to 8.2 (5), escalators 4.9 to 8.7 (6), traps 4.9 to 8.6 (5), spider 9.1 to 12.3 (7),
+bramble 9.0 to 11.3 (7), climb 10.1 to 12.5 (7), route 10.7 to 13.3 (5), guard 5.0 to 8.8 (4, a pit bat on the leap), hive 7.9 to 10.7 (6); the whole
+level grows by about 31 s. The shapes follow D272. No human has played them yet: they were checked with a scripted hero and the
+blind runner (every room at most 11 passes of 100).
 
 ## forest-2: 14 rooms, one knot each
 

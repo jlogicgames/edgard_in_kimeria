@@ -2,6 +2,8 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
+import com.jlogicsoftware.kimeria.testsupport.RouteStretch;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
@@ -31,23 +33,30 @@ import static org.junit.jupiter.api.Assertions.*;
  * map. Times are author (mastered) measurements of a scripted hero, not novice playtests. Recipe: docs/ROOMS.md.
  *
  * <p>Y grows downward: the floor top is y 320, the slab 112 px high has its top at y 208, the one-shot step y 168, the refill pad y 128 and the lift runs between
- * y 304 (bottom) and y 176 (top); the exit ledge's top is y 144, 32 px above the lift's top. Everything below is a map coordinate (room 2 starts at x 1280).
+ * y 304 (bottom) and y 176 (top); the exit ledge's top is y 144, 32 px above the lift's top. Everything below is a map coordinate (see SHIFT).
  */
 class Forest1RouteTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 1280, ROOM_END = 2112, START_X = 1288, FLOOR = 304;
-    private static final float LEVER_X = 1440, LADDER_X = 1536, SLAB_X = 1552, SLAB_END = 1632, SLAB_TOP = 192;
-    /** The one-shot step (a falling platform, y 168) and the refill pad above it (x 1696-1744, top y 128, refill at x 1712). */
-    private static final float STEP_X = 1648, STEP_END = 1680, STEP_TOP = 152, PAD_X = 1696, PAD_END = 1744, PAD_TOP = 112, REFILL_X = 1712;
-    private static final float LIFT_X = 1936, LIFT_RIGHT = 1968, BOTTOM = 288, TOP = 160, LEDGE_X = 1968, LEDGE_TOP = 128, CHECKPOINT_X = 2048;
-    /** The bat's beat (x of the body; the part that hurts is x + 3 .. x + 13): 1856 to 1904. */
-    private static final float BAT_X = 1856, BAT_END = 1904;
+    /**
+     * #973 (D271): the room stands at the end of the map (x 11744), and a 352 px stretch of three 32 px steps and a thorn tuft lies between the bat and the
+     * lift. The numbers below are written as they were measured (room 2 at x 1280); {@link #SHIFT} is what the move added to everything left of the stretch
+     * and {@link #SHIFT_R} what it added to the lift, the exit ledge and the exit on the other side of it.
+     */
+    private static final float ROOM_X = 11744, STRETCH = 352, SHIFT = ROOM_X - 1280, SHIFT_R = SHIFT + STRETCH, ROOM_END = ROOM_X + 832 + STRETCH, START_X = ROOM_X + 8, FLOOR = 304;
+    /** The stretch (room x + 640): step 1 (x 688-736, top 272), step 2 (736-880, top 240) with the tuft in its middle (800-816: 64 px of level floor each side), step 3 (880-928, top 208). */
+    private static final float STEP1_X = ROOM_X + 688, STEP2_X = ROOM_X + 736, STEP3_X = ROOM_X + 912, STEP3_END = ROOM_X + 960, TUFT_X = ROOM_X + 832;
+    private static final float LEVER_X = 1440 + SHIFT, LADDER_X = 1536 + SHIFT, SLAB_X = 1552 + SHIFT, SLAB_END = 1632 + SHIFT, SLAB_TOP = 192;
+    /** The one-shot step (a falling platform, y 168) and the refill pad above it (x 1696-1744, top y 128, refill at x 1712; old numbers). */
+    private static final float STEP_X = 1648 + SHIFT, STEP_END = 1680 + SHIFT, STEP_TOP = 152, PAD_X = 1696 + SHIFT, PAD_END = 1744 + SHIFT, PAD_TOP = 112, REFILL_X = 1712 + SHIFT;
+    private static final float LIFT_X = 1936 + SHIFT_R, LIFT_RIGHT = 1968 + SHIFT_R, BOTTOM = 288, TOP = 160, LEDGE_X = 1968 + SHIFT_R, LEDGE_TOP = 128, CHECKPOINT_X = 2048 + SHIFT_R;
+    /** The bat's beat (x of the body; the part that hurts is x + 3 .. x + 13): 1856 to 1904 (old numbers). */
+    private static final float BAT_X = 1856 + SHIFT, BAT_END = 1904 + SHIFT;
     /** The snail under the slab and the stump that ends its line to the right (#500). */
-    private static final float SNAIL_X = 1576, STUMP_X = 1600;
+    private static final float SNAIL_X = 1576 + SHIFT, STUMP_X = 1600 + SHIFT;
     /** The budget for a mastered route (D19, ROOMS.md "Replay budget"): about 20 s. */
     private static final float BUDGET = 20f;
     /** The required route, sword only: the room card's beat time (D105). */
-    static final float REQUIRED_S = 10.72f;
+    static final float REQUIRED_S = 13.27f;
     /**
      * #484: the death on the detour, from the entrance. Since D170 (accepted by the author on 2026-11-30) a hero walking on along the
      * slab is bitten before its middle; with the assist, as before D170, he gets there and is bitten once he stops.
@@ -92,7 +101,17 @@ class Forest1RouteTest {
         return level;
     }
 
-    private void frame(Level level) { hopTheStump(level); level.update(STEP); pressed.clear(); }
+    /** When set, the scripted hero's jumps are counted by D271's rule (the jumps test below). */
+    private RouteJumps watch;
+
+    private void frame(Level level) { hopTheStump(level); crossTheStretch(level); level.update(STEP); pressed.clear(); if (watch != null) watch.observe(level.player); }
+
+    /** The scripted hero walking right takes the stretch's three steps and its tuft (#973); it is {@link RouteStretch}'s, one script for every route test. */
+    private void crossTheStretch(Level level) {
+        if (!held.contains(Input.Keys.D) || held.contains(Input.Keys.A)) return;
+        if (RouteStretch.back(level.player.hitboxBounds(), level.player.isOnGround())) { held.remove(Input.Keys.D); held.add(Input.Keys.A); return; }
+        if (RouteStretch.jump(level.player.hitboxBounds(), level.player.isOnGround())) jump();
+    }
 
     /** The scripted hero hops the 16 px stump (x 1600-1616, #500) that ends the snail's line, walking either way along the floor. */
     private void hopTheStump(Level level) {
@@ -118,7 +137,7 @@ class Forest1RouteTest {
     /** The room's bat, remembered at load because a slain bat leaves the object list. */
     private Bat bat(Level level) { return level.objects.stream().filter(Bat.class::isInstance).map(Bat.class::cast).findFirst().orElse(theBat); }
     /** Geometry sweeps teleport the hero all over the floor; the bat and the snail have their own tests. */
-    private void withoutTheBat(Level level) { level.objects.removeIf(o -> o instanceof Bat || o instanceof Snail); }
+    private void withoutTheBat(Level level) { level.objects.removeIf(o -> o instanceof Bat || o instanceof Snail || o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap); }
     private Snail snail(Level level) { return ScriptedAnswers.snail(level, ROOM_X, ROOM_END); }
 
     /**
@@ -298,7 +317,7 @@ class Forest1RouteTest {
     @Test void theRoomOffersOneLeverOneRaisedLadderOneRunningLiftAndOneRefillAndNothingElse() {
         Level level = room();
         assertEquals("forest-1-route", level.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, 832, 368), level.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), level.currentRoomBounds());
         assertEquals(1, level.triggers.size());
         assertEquals(1, level.objects.stream().filter(Lever.class::isInstance).count());
         assertEquals(1, level.ladders.size());
@@ -312,13 +331,17 @@ class Forest1RouteTest {
         assertEquals(SNAIL_X, snail(level).rangePos(), 0.01f);
         assertEquals(1, level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Spider.class::isInstance).count());
         assertEquals(1, level.objects.stream().filter(Bat.class::isInstance).count());
-        assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.LethalHazard), "no hazards in the route room");
+        assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.LethalHazard), "no hazards in the route room but the stretch's thorn tuft");
+        var tufts = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class::isInstance).map(com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class::cast).toList();
+        assertEquals(1, tufts.size(), "one thorn tuft (#973): the stretch's, on step 2");
+        assertEquals(TUFT_X, tufts.get(0).getX(), 0.01f);
+        assertEquals(STEP2_X, STEP3_X - 176, 0.01f, "step 2 is 176 px wide: the tuft's 64 px either side lie on it");
         assertEquals(0, level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.environment.Checkpoint.class::isInstance).count(), "the level checkpoint moved to the guard room (#104)");
         // Authored state: the ladder is raised, the lift runs from the bottom, the lever shows "down".
         assertFalse(ladder(level).isLowered());
         assertTrue(lift(level).isRunning());
         assertTrue(lift(level).isVertical);
-        assertEquals(TOP, lift(level).getY(), 0.01f);
+        assertEquals(BOTTOM, lift(level).getY(), 0.01f, "the lift starts at its bottom and first rises (#973: that sets when it is next at the floor)");
         assertEquals(LIFT_X, lift(level).getX(), 0.01f);
         assertFalse(lever(level).isUp());
         assertEquals(LADDER_X, ladder(level).getX(), 0.01f);
@@ -459,8 +482,24 @@ class Forest1RouteTest {
         assertTrue(lift(level).isRunning() && !ladder(level).isLowered(), "the lever was never touched");
         assertTrue(bat(level).isDefeated(), "the scripted hero beat the bat with the sword, no fireball");
         assertTrue(snail(level).isDefeated(), "and the snail under the slab (#500)");
-        assertTrue(seconds <= 12f, "required route " + seconds + " s: the measured value plus the lift's schedule, well inside the 20 s budget");
+        assertTrue(seconds <= 14f, "required route " + seconds + " s: the measured value plus the lift's schedule, well inside the 20 s budget");
         assertEquals(REQUIRED_S, seconds, 0.1f, "the required route (D105's beat time), pinned within 0.1 s");
+    }
+
+    /**
+     * D271 (#973): the mastered route asks for jumps, counted by {@link RouteJumps}: the 16 px stump, the floor onto step 2, the tuft onto step 3, the floor onto the lift and the lift onto the ledge.
+     */
+    @Test void theMasteredRouteMakesTheCountedRequiredJumps() {
+        watch = new RouteJumps();
+        Level level = room();
+        int frames = mandatory(level);
+        assertEquals(REQUIRED_S, frames * STEP, 0.1f, "the same route as the beat time");
+        java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
+        for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap t) floorTraps.add(new Rectangle(t.getX(), t.getY(), t.getWidth(), t.getHeight()));
+        assertEquals(1, floorTraps.size(), "the one thorn tuft");
+        assertEquals(5, watch.required(solids, floorTraps), "jumps");
+        watch = null;
     }
 
     @Test void theRequiredRouteTakesTheSameTimeOnThreeAttemptsAfterRetriesAndTheRefillIsLeftBehind() {
@@ -646,7 +685,7 @@ class Forest1RouteTest {
         assertFalse(refillGone(level), "and puts the refill back");
         assertFalse(ladder(level).isLowered());
         assertTrue(lift(level).isRunning());
-        assertEquals(TOP, lift(level).getY(), 0.01f);
+        assertEquals(BOTTOM, lift(level).getY(), 0.01f);
         assertFalse(lever(level).isUp());
         assertEquals(START_X, level.player.position.x, 0.01f, "the hero restarts at the room's entrance");
         assertEquals("forest-1-route", level.currentRoomName(), "not in the trap course");
@@ -856,7 +895,8 @@ class Forest1RouteTest {
         settle(level, 10);
         assertPadClosed(level);
         // ... and the step is not walkable from the ladder foot or the floor either (the pad is 192 px up).
-        for (float x = ROOM_X + 24; x < LIFT_X - 8; x += 8) {
+        // Up to the stretch (x ROOM_X + 640): its steps are the hero's own 32 px climbs 450 px right of the pad, and a jump off the top one peaks above the pad's level without any pad near.
+        for (float x = ROOM_X + 24; x < ROOM_X + 640; x += 8) {
             level.player.position.set(x - 24, 256);
             for (int i = 0; i < 60; i++) {
                 held.clear(); held.add(Input.Keys.D);

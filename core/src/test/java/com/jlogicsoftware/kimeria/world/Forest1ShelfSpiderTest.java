@@ -15,7 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * forest-1-route's spider (#484, D103): the silk drop's first room. The spider lives on the ladder slab (x 1552-1632, top y 208)
- * and hangs its thread from the slab's right lip (x 1632) down over the mandatory floor (y 320). The rest of the room is
+ * and hangs its thread from the slab's right lip (x 1632) down over the mandatory floor (y 320). Those numbers are the room's as it was at x 1280; since #973 the
+ * room lies at x 11744 and everything left of its bat is {@link #SHIFT} px further on. The rest of the room is
  * {@link Forest1RouteTest}'s. Y grows downward. Scripted hero at 60 frames per second. Since #500 a snail stands under the slab (x 1576)
  * with a 16 px stump right of it (x 1600-1616): the hero meets it first, so each walk here answers it as the mastered route does
  * (jump its gob, finish it with the sword) and hops the stump; the snail's own times are {@link Forest1RouteTest}'s.
@@ -23,9 +24,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1ShelfSpiderTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-route";
-    private static final float SLAB_X = 1552, LIP_X = 1632, SLAB_TOP = 192, FLOOR = 304, THREAD_X = 1638, THREAD_END = FLOOR - 4 - 16;
+    private static final float SHIFT = 11744 - 1280;
+    private static final float SLAB_X = 1552 + SHIFT, LIP_X = 1632 + SHIFT, SLAB_TOP = 192, FLOOR = 304, THREAD_X = 1638 + SHIFT, THREAD_END = FLOOR - 4 - 16;
     /** The drop box: 8 px of fang column under the thread (D103). */
-    private static final float BOX_LEFT = 1635, BOX_RIGHT = 1643;
+    private static final float BOX_LEFT = 1635 + SHIFT, BOX_RIGHT = 1643 + SHIFT;
     /** Pinned (scripted, 60 fps): a hero who stops under the lip is bitten this long after the entrance; the room's other deaths are Forest1RouteTest's. */
     static final float DEATH_S = 3.28f;
     private static final float TOLERANCE = 6 * STEP;
@@ -40,12 +42,12 @@ class Forest1ShelfSpiderTest {
     private static Spider spider(Level l) { return Forest1SpiderTest.spider(l); }
     private void frame(Level l) { l.update(STEP); pressed.clear(); }
     private float centreX(Level l) { Rectangle b = l.player.hitboxBounds(); return b.x + b.width / 2; }
-    private static final float STUMP_X = 1600, STUMP_W = 16;
+    private static final float STUMP_X = 1600 + SHIFT, STUMP_W = 16;
     private boolean snailSwing;
 
     /** Walking right along the floor: answer the snail (jump its gob, swing when in reach) and hop the stump. */
     private void walkRight(Level l) {
-        var snail = ScriptedAnswers.snail(l, 1280, 2112);
+        var snail = ScriptedAnswers.snail(l, 1280 + SHIFT, 2112 + SHIFT);
         snailSwing = ScriptedAnswers.walkRight(l, snail, null, snailSwing, held, pressed);
         Rectangle b = l.player.hitboxBounds();
         if (l.player.isOnGround() && b.x + b.width >= STUMP_X - 6 && b.x + b.width <= STUMP_X) ScriptedAnswers.jump(held, pressed);
@@ -82,7 +84,7 @@ class Forest1ShelfSpiderTest {
                 for (int i = 0; i < wait; i++) frame(l);
                 h.sounds.clear();
                 boolean dropped = false;
-                for (int f = 0; f < 60 * 8 && centreX(l) < 1780; f++) {
+                for (int f = 0; f < 60 * 8 && centreX(l) < 1780 + SHIFT; f++) {
                     held.clear(); walkRight(l);
                     frame(l);
                     assertFalse(l.player.isGotHit(), "bitten walking on (wait " + wait + ", assist " + longer + ")");

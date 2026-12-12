@@ -1062,7 +1062,7 @@ class AllocationBudgetTest {
             org.junit.jupiter.api.Assertions.assertSame(escalator, level.player.currentEscalator(), "the hero rides");
         };
         Runnable stand = () -> {
-            level.player.position.set(570, 256); // plain floor, no escalator
+            level.player.position.set(12928 + 600, 256); // plain floor between ledge 1 and the RedMob (the room lies at x 12928 since #973), no escalator
             for (int i = 0; i < 5; i++) { escalator.update(STEP); level.player.update(STEP); }
             org.junit.jupiter.api.Assertions.assertNull(level.player.currentEscalator(), "the baseline stands on the floor");
         };
@@ -3390,7 +3390,8 @@ class AllocationBudgetTest {
         assertWithinBudget("fairy guide with passive glows", FAIRY_GUIDE_CEILING, bytes);
     }
 
-    private static final float ROUTE_LEVER_X = 1440, ROUTE_FLOOR_Y = 272;
+    /** #973: the route room moved to x 11744, so its lever (x 1440) stands 10464 px on. */
+    private static final float ROUTE_LEVER_X = 1440 + 10464, ROUTE_FLOOR_Y = 272;
     private static final int PULL_CUE_FRAMES = 60, SELECT_FRAMES = 30;
 
     /**

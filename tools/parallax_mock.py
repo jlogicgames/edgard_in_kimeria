@@ -398,9 +398,10 @@ def play_above(rows):
 # from the bottom past the floor line; the big shapes hang from the top: the vine curtain over the middle, the root curtain at the
 # room's end (deepest, there the camera never carries it over an object), leaves and a bough in the top-left corner. Low clumps
 # lie on the floor line with open ground between them.
+# #973: the room is 1120 px wide since the bumps and the second puffball moved its exit to room x 1088, so the root curtain moved 1208 -> 1150 (at 1208 it covered the exit at some camera).
 FOREGROUND = (('hang-leaves-l', -80, 0), ('trunk-near', -48, 0), ('clump-fern', 32, 304), ('tuft', 112, 296),
               ('clump-leaves', 272, 304), ('vine-curtain', 600, 0), ('clump-grass', 608, 304), ('clump-mixed', 832, 304),
-              ('roots-curtain', 1208, 0), ('edge-leaves', 1568, 311), ('edge-fern', 1600, 311))
+              ('roots-curtain', 1150, 0), ('edge-leaves', 1568, 311), ('edge-fern', 1600, 311))
 
 
 
@@ -408,9 +409,10 @@ FOREGROUND = (('hang-leaves-l', -80, 0), ('trunk-near', -48, 0), ('clump-fern', 
 # (a red mob at x 192, a falling branch at 464 and an explosive stump at 592 on the route): the middle stretch the first sketch
 # put the tall pieces in is protected now, so only two tall pieces still fit where no camera carries them over an object: the
 # reeds at the left end and the fern fan at the right end; the vine curtain hangs over the left third, a leaf bough enters at
-# the top-left, low clumps sit on the floor line (the near trunk found no x: every column crosses a protected rect).
+# the top-left, low clumps sit on the floor line (the near trunk found no x: every column crosses a protected rect). #973: the room grew to 1184 px with
+# two pits, a ledge and the stump farther on, so the fern fan at the right end (it swept over the stump, the refill and the exit) is gone.
 CALM_FOREGROUND = (('hang-leaves-l', -80, 0), ('vine-curtain', 120, 0), ('rise-reeds', -50, 128), ('clump-grass', 288, 304),
-                   ('rise-fern', 780, 112), ('clump-mixed', 744, 304), ('clump-fern', 832, 304))
+                   ('clump-mixed', 380, 304), ('clump-fern', 640, 304))
 
 
 TOP_OVERLAP = 8                         # a `-top` piece's last row is the piece's y 7: it reaches 8 px into the piece

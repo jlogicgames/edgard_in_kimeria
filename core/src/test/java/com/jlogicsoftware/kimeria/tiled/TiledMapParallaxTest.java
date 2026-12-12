@@ -17,7 +17,7 @@ class TiledMapParallaxTest {
     private static final int FOREST_TILE_COUNT = 140;
     private static final int BURIED_GIDS_FIRST = 71, BURIED_GIDS_LAST = 73;
     private static final double FOREGROUND_FACTOR = 1.6, NEAR_FACTOR = 2.2;
-    private static final float MOB_ROOM_X = 3520;
+    private static final float MOB_ROOM_X = 10560;   // #973: the mob room lies at the end of the map
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private TiledMapData map;
 
@@ -72,14 +72,14 @@ class TiledMapParallaxTest {
     @Test void oneForegroundGroupPerRoomWithTopEdgesAndSizes() {
         assertEquals(24, map.foregroundGroups.size(), "every room of forest-1 has a sharp group and a near one (D143): all twelve sharp groups first, the escalators, the traps (split from the old course, #500, D110) and the mob room first (#236)");
         ForegroundGroup escalators = map.foregroundGroups.get(0), traps = map.foregroundGroups.get(1), mob = map.foregroundGroups.get(2);
-        assertEquals(0f, escalators.roomX); assertEquals(640f, traps.roomX); assertEquals(MOB_ROOM_X, mob.roomX);
+        assertEquals(12928f, escalators.roomX, "the escalators room lies at the end of the map since #973"); assertEquals(640f, traps.roomX); assertEquals(MOB_ROOM_X, mob.roomX);
         assertEquals(FOREGROUND_FACTOR, mob.factorX); assertEquals(FOREGROUND_FACTOR, mob.factorY);
         int canopy = indexOf(mob, "near-canopy");
         assertEquals(-88f, mob.x[canopy]); assertEquals(0f, mob.y[canopy], "Tiled stores the bottom edge (112), the parser keeps the top (0)");
         assertEquals(224f, mob.width[canopy]); assertEquals(112f, mob.height[canopy]);
         assertNotNull(mob.regions[canopy]);
         assertEquals(-88f, escalators.x[indexOf(escalators, "near-canopy")], "the escalators' canopy is in the start corner");
-        assertEquals(540f, traps.x[indexOf(traps, "near-canopy")], "the traps room's canopy is its own, at the end corner");
+        assertEquals(1020f, traps.x[indexOf(traps, "near-canopy")], "the traps room's canopy is its own, at the end corner (1120 px wide since #973)");
         assertTrue(indexOf(mob, "vine-curtain") >= 0);
         assertEquals(-1, indexOf(escalators, "vine-curtain"), "the pieces of one room are not in another's group");
         for (int i = 0; i < mob.count; i++) assertNotNull(mob.regions[i], mob.names[i]);

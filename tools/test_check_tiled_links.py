@@ -853,6 +853,21 @@ class PassageHeightTest(unittest.TestCase):
         for m in sorted(links.MAPS.glob('*.tmx')):
             self.assertEqual([], links.check_passages(m), m.name)
 
+    def test_the_shipped_maps_have_a_deadline_under_the_whole_map(self):
+        for m in sorted(links.MAPS.glob('*.tmx')):
+            self.assertEqual([], links.check_deadline(m), m.name)
+
+    def test_a_deadline_that_stops_short_of_the_map_fails(self):
+        text = (links.MAPS / 'forest-1.tmx').read_text(encoding='utf-8')
+        short = text.replace('type="Deadline" x="-1728" y="384" width="18384"', 'type="Deadline" x="-1728" y="384" width="11008"')
+        self.assertNotEqual(text, short)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'm.tmx'
+            path.write_text(short, encoding='utf-8')
+            errors = links.check_deadline(path)
+        self.assertEqual(1, len(errors))
+        self.assertIn('never kills', errors[0])
+
 
 class PitDeadlineLinksTest(unittest.TestCase):
     """#975 (PR 996 review): a pit in a long room lies over a Deadline, or the hero who falls in it never dies."""

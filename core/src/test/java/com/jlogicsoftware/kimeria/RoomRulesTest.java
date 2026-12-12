@@ -38,10 +38,8 @@ class RoomRulesTest {
      * may never be added, and a row whose room passes must be removed ({@link #theJumpRatchetOnlyShrinks}).
      */
     static final Set<String> JUMP_RATCHET = Set.of(
-        "forest-1-mob", "forest-1-deadfall", "forest-1-escalators", "forest-1-traps", "forest-1-spider", "forest-1-bramble", "forest-1-climb",
-        "forest-1-route", "forest-1-guard", "forest-1-hive",
         "forest-roost");
-    private static final int JUMP_RATCHET_AT_D271 = 24;
+    private static final int JUMP_RATCHET_AT_D271 = 1;
 
     private static final Pattern JUMPS = Pattern.compile("^(\\d+) \\(`(\\w+)`\\)$");
     private static final Pattern CHAIN = Pattern.compile("^(\\d+) beside ([\\w-]+) \\(`(\\w+)`\\)$");
@@ -113,8 +111,8 @@ class RoomRulesTest {
     /** Levels where the rule applies (the tutorial is not judged). */
     static final Set<String> SHAPE_LEVELS = Set.of("forest-1", "forest-2", "forest-3", "forest-4");
     /** Levels whose rooms were not yet reworked to the rule; rows leave as #973, #974 and #975 land and may never be added. */
-    static final Set<String> SHAPE_RATCHET = Set.of("forest-1");
-    private static final int SHAPE_RATCHET_AT_D272 = 2;
+    static final Set<String> SHAPE_RATCHET = Set.of();
+    private static final int SHAPE_RATCHET_AT_D272 = 0;
 
     static String level(Map<String, String> card) {
         String level = card.getOrDefault("Level", "");
