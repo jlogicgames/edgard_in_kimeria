@@ -21,9 +21,9 @@ containing an ordered chain of rooms. This is the Forest's legacy shape: a long 
 is slow to open and edit, and two rooms of one level cannot be edited in parallel (widening one moves every object to its right). The Forest is to be split
 into one map per room, after the current room reworks ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)). **Every later world is authored one map per room from the start**
 (each room its own `.tmx` with its own coordinates from 0, side caves included, plus a small per-level list of the rooms in play order); never open a new
-world as one long map. `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (640 px),
-`forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (736 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
-optional climb to one coin), `forest-sieve` (928 px), `forest-burrow` (928 px), `forest-gate` (800 px, with the lever-gated portal), `forest-swing` (832 px) and
+world as one long map. `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (832 px),
+`forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (928 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
+optional climb to one coin), `forest-sieve` (928 px), `forest-burrow` (1152 px), `forest-gate` (800 px, with the lever-gated portal), `forest-swing` (832 px) and
 `forest-verge` (928 px), whose checkpoint ends the level. `forest-3` has seventeen: `forest-nest` (1152 px), `forest-glade` (1056 px), `forest-perch` (1216 px), `forest-burr` (1064 px), `forest-ridge` (1224 px), `forest-quill` (1072 px), `forest-tumble` (1024 px), `forest-copse` (1920 px), `forest-ruts` (960 px), `forest-cones` (1296 px), `forest-teeth` (1360 px), `forest-fork` (1792 px), `forest-chimes` (864 px), `forest-wolfrun` (1040 px), `forest-thicket` (992 px), `forest-brow` (880 px) and the authored
 448 px boss chamber, and the side rooms `forest-copse-den` and `forest-fork-den` (640 px each), kept out of the list (D205). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
 `forest-2` until D243 and kept their x, object ids and play; the dated sections below that name them were written then. The boss and the healer stay in `forest-3`
@@ -1665,25 +1665,30 @@ Object positions are on the room card.
 
 ## forest-2 hollow room (#645, D151)
 
-`forest-hollow`, x 5216-5952 (736 px), floor top y 304, side walls at x 5216-5232 and x 5936-5952 (down to the floor). It is
-appended at the map's end (forest-2 grew from 326 to 372 tiles) and listed after `forest-roost` in `Rooms`, so it is played
-between the roost and the canopy. The `Deadline` is unchanged: the room has no pit. Room card:
+`forest-hollow`, x 16960-17888 (928 px), floor top y 304, side walls at x 16960-16976 and x 17872-17888 (down to the floor). It is
+stored at the map's end and listed after `forest-roost` in `Rooms`, so it is played between the roost and the canopy. It was first
+appended at x 5216-5952 (736 px); for the jump rule (D271, [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974)) it
+moved behind `forest-burrow` and gained 192 px before its exit, with two steps (16 px, then 32 px) in that stretch. The `Deadline` is unchanged: the room has no pit. Room card:
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-hollow); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#mosquito-swarm-card-built-d151-645).
 Object positions are on the room card.
 
-- **The pocket:** on open floor at x 5350, 40 px short of the low swarm's sweep (its line with the 12 px of scatter), the stone at
+- **The pocket:** on open floor at x 17094, 40 px short of the low swarm's sweep (its line with the 12 px of scatter), the stone at
   his side. The second swarm stands far enough right that the camera does not show it from there.
-- **Recipe (the mastered route):** wait with the body's right edge near x 5386, jump when the swarm comes (its left edge between
-  x 5450 and 5420), walk on, jump the thorn root (take-off at frame x 5574), wait short of the second root (x 5836) and jump it and the
-  second swarm in one leap while the swarm hangs low (`ForestHollowRoute`; [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), before it he walked under the swarm while it was high).
-- Foreground: `tools/parallax_game.py` (`forest-hollow` entries): fewer low pieces than the other rooms, and the last giant clump
-  stands further right, because they would cover a swarm's line (rule B). The start corner takes a `near-fern` instead of the
+- **Recipe (the mastered route):** wait with the body's right edge near x 17130, jump when the swarm comes (its left edge between
+  x 17194 and 17164), walk on, jump the thorn root (take-off at frame x 17318), wait short of the second root (x 17580) and jump it and the
+  second swarm in one leap while the swarm hangs low, then jump the two steps one after the other (x 17712 and x 17760: the hero lets go of the
+  key in the air, so each jump lands on its own step) (`ForestHollowRoute`; [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), before it he walked under the swarm while it was high).
+  The room asks for 4 required jumps and a chain of 2 beside the second swarm (D271, `RoomReplayTest.forestHollowAsksForItsJumps`).
+- Foreground: `tools/parallax_game.py` (`forest-hollow` entries): fewer low pieces than the other rooms, and no clump or fern over
+  either swarm's line, because they would cover it (rule B); the second clump stands at room offset 443 and the right fern at 884. The start corner takes a `near-fern` instead of the
   canopy (a thrown stone, D113), the middle a sprig at x 464 with reeds at x 516, and a `rise-fern` stands partly out of view at the
   start (x -210, D153, #664).
 - Measured (`RoomReplayTest`, `ForestHollowTest`, `FirstMeetingPocketTest`, 2026-11-27, scripted hero, forest-2.tmx SHA-256
   `6c3ec8568e4b45046f134e128b27ce8d4d78555fd8132e04c0e61f87515fbe74`): the mastered route 10.08 s (three identical attempts, 3.36 s per beat), 6.43 to 13.35 s over start delays of 5 frames
   at a time through 12 s, with and without the assist, 6.43 s on a collection return. Evidence limit: a scripted hero, no novice
   playtest ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
+- Measured after the steps (2026-12-12, same tests): the mastered route 14.10 s, 7.70 to 14.12 s over the start delays. The room is
+  longer by design (D271); the route stays under the 20 s of D19.
 - D26: no lever, support or one-shot object on the route; both swarms are passed by timing; the stone and charges are optional;
   a retry rebuilds both swarms at their spawns.
 

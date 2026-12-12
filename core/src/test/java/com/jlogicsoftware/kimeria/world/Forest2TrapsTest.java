@@ -157,11 +157,12 @@ class Forest2TrapsTest {
     private Run run(Level l, Plan plan, int maxFrames, float stopRight) {
         Player p = l.player;
         int lastJump = -2;
-        boolean jumpedStep = p.position.x > 1516, jumpedFungus = p.position.x > FUNGUS_JUMP_X, actionWasDown = false, wasMechanism = false;
+        boolean jumpedHurdle = p.position.x > 1360, jumpedStep = p.position.x > 1516, jumpedFungus = p.position.x > FUNGUS_JUMP_X, actionWasDown = false, wasMechanism = false;
         for (int f = 0; f < maxFrames; f++) {
             held.clear(); pressed.clear();
             float r = bodyRight(l);
             boolean doJump = false, right = r < stopRight && f >= plan.delayFrames && !ScriptedAnswers.shardsAhead(l); // #947: he stops short of the stone that strikes ahead
+            if (!jumpedHurdle && p.position.x >= 1300 && p.isOnGround()) { doJump = true; jumpedHurdle = true; } // the block at x 1376-1408 (D271)
             if (!jumpedStep && p.position.x >= 1416 && p.isOnGround()) { doJump = true; jumpedStep = true; }
             if (!jumpedFungus && p.position.x >= FUNGUS_JUMP_X && p.isOnGround()) { doJump = true; jumpedFungus = true; }
             if (plan.jumpRoot && r >= plan.rootJumpRight && r < plan.rootJumpRight + 6 && p.isOnGround() && f - lastJump > 1) doJump = true;

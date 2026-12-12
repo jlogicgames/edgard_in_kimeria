@@ -216,7 +216,7 @@ class Scene:
         self.columns = self.play_columns + PAD_COLUMNS
         self.cameras = room_cameras(self.width)
         start = hero_boxes(self)['RoomStart']
-        self.floor = start[1] + start[BOX_H]
+        self.floor = max(start[1] + start[BOX_H], ground_line(self))   # a start on a terrace (D272 'descent', 'ledges') still has the room's floor
 
 
 def room_cameras(width):
@@ -629,6 +629,22 @@ def room_objects(scene):
             result.append((obj.get('type'), props, x, float(obj.get('y', 0)) + offset_y, w,
                            float(obj.get('height', 0)), line.get('points') if line is not None else ''))
     return result
+
+
+def ground_line(scene):
+    """The room's ground line: the top of the solid that carries most of its width (a floor block under the room's start can stand
+    higher than the rest, a terrace or a step, and the start's own line would then read the room's floor too high)."""
+    width = {}
+    for group in scene.root.iter('objectgroup'):
+        if group.get('name') != 'Collisions':
+            continue
+        for o in group.findall('object'):
+            if o.get('type') in ('Platform', 'QuickSand', 'Wall') or float(o.get('y')) <= 0:   # a wall or a cave's ceiling hangs from the top
+                continue
+            left, right = max(float(o.get('x')), scene.x), min(float(o.get('x')) + float(o.get('width', 0)), scene.x + scene.width)
+            if right > left:
+                width[float(o.get('y'))] = width.get(float(o.get('y')), 0) + right - left
+    return max(width, key=width.get) if width else 0
 
 
 def hero_boxes(scene):

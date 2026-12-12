@@ -355,11 +355,11 @@ class FirstMeetingPocketTest {
     }
 
     /**
-     * On open floor just short of the low swarm's sweep (x 5396), the stone beside him: the swarm flies to and fro in front of him
+     * On open floor just short of the low swarm's sweep (x 17140), the stone beside him: the swarm flies to and fro in front of him
      * and cannot reach him; the second swarm is out of view (#645, D151; {@code ForestHollowTest.theSecondSwarmIsOutOfViewFromThePocket}).
      */
-    @Test void forestHollowTheSwarm() { pocket("forest-2", "forest-hollow", "mosquito-swarm", MosquitoSwarm.class, 5350, MOVES); }
-    @Test void forestFissureTheFirstFissure() { pocket("forest-2", "forest-fissure", "clocked-column", EmberFissure.class, 3200, "JET"); }
+    @Test void forestHollowTheSwarm() { pocket("forest-2", "forest-hollow", "mosquito-swarm", MosquitoSwarm.class, 17094, MOVES); }
+    @Test void forestFissureTheFirstFissure() { pocket("forest-2", "forest-fissure", "clocked-column", EmberFissure.class, 15360, "JET"); }
     /**
      * On the one-way branch (x 3888-4016, 64 px above the wolf's floor, D167), where the trunk's face does not cut its sight (a platform is not a
      * solid): it notices him, sprints up, stands back, bays and gives up, and he is never committed to or leapt at (D115, D165,

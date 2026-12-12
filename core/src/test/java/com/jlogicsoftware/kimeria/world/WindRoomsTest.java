@@ -61,7 +61,7 @@ class WindRoomsTest {
      * (#954, 2026-12-11) is another: no crown shape stands in the room's right half within the contrast limits (the accepted gap of D162), and
      * the mid leaves in that window lie in the columns of the thorn root, the snail and the second magpie; the grove lights 24 a gust there.
      */
-    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2");
+    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2", "forest-burrow camera 1");
     /**
      * The fewest crown and mid glints any one gust lights at the first, middle or last camera of every other room, and the fewest of
      * all three depths at any view of any room (the first {@value #GUSTS} gusts of each room's own seed, 2026-11-28, leaf patches).

@@ -38,8 +38,8 @@ class Forest2LorePagesTest {
     private static final int PHASES = 13;
     private static final float CLEAR = 96;
     private static final String FISSURE = "forest-fissure", HOLLOW = "forest-hollow", CANOPY = "forest-canopy";
-    /** The first-meeting pocket of the low swarm (x 5350, the card's safe spot) and the first lance column's left edge. */
-    private static final float SWARM_POCKET = 5350, COLUMN_LEFT = 3224, JUMP_ENVELOPE = 64;
+    /** The first-meeting pocket of the low swarm (x 17094, the card's safe spot) and the first lance column's left edge. */
+    private static final float SWARM_POCKET = 17094, COLUMN_LEFT = 15384, JUMP_ENVELOPE = 64;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -49,9 +49,9 @@ class Forest2LorePagesTest {
     /** One jump of a chain: the centre the hero walks to before it (the first jump only) and the one he steers to in the air. */
     private record Leg(float takeoff, float target, float surface) { }
 
-    /** The chains: the entrance's centre is the start (fissure 3064, hollow 5272). */
-    private static final Leg[] FISSURE_CHAIN = {new Leg(3064, 3040, LOW_PLANK)};
-    private static final Leg[] HOLLOW_CHAIN = {new Leg(5256, 5256, LOW_PLANK), new Leg(0, 5248, HIGH_PLANK)};
+    /** The chains: the entrance's centre is the start (fissure 15032, hollow 17016). */
+    private static final Leg[] FISSURE_CHAIN = {new Leg(15032, 15008, LOW_PLANK)};
+    private static final Leg[] HOLLOW_CHAIN = {new Leg(17000, 17000, LOW_PLANK), new Leg(0, 16992, HIGH_PLANK)};
     /** The canopy's entrance centre is 1336, under the plank (x 1312-1344, against the room's wall): he steps 8 px left and jumps. */
     private static final Leg[] CANOPY_CHAIN = {new Leg(1328, 1328, LOW_PLANK)};
     /** The RedMob (x 1488) walks 4 tiles left and 1 right of its place (offNeg 4, offPos 1): its patrol range starts here, and its hitbox 6 px in, its whip at most to x 1536. */
@@ -173,7 +173,7 @@ class Forest2LorePagesTest {
 
     /** The pages sit where the cards say: a 16 px box on a plank (its top is the box's bottom). */
     @Test void thePagesLieWhereTheCardsSay() {
-        Object[][] expected = {{FISSURE, 3032f, 224f}, {CANOPY, 1320f, 224f}, {HOLLOW, 5240f, 160f}};
+        Object[][] expected = {{FISSURE, 15000f, 224f}, {CANOPY, 1320f, 224f}, {HOLLOW, 16984f, 160f}};
         for (Object[] e : expected) {
             Collectable page = page(room((String) e[0], 0));
             assertEquals((float) e[1], page.getX(), 0, e[0] + " page x");
@@ -190,8 +190,8 @@ class Forest2LorePagesTest {
      * low swarm's line, the thorn root, the rising swarm's column.
      */
     @Test void noLethalReachLiesWithin96PxOfAPage() {
-        float[][] fissure = {{3224, 208, 3240, 304}, {3344, 192, 3360, 304}, {3480, 160, 3592, 192}};
-        float[][] hollow = {{5408, 282, 5510, 300}, {5632, 280, 5648, 304}, {5872, 228, 5894, 304}};
+        float[][] fissure = {{15384, 208, 15400, 304}, {15504, 192, 15520, 304}, {15640, 160, 15752, 192}};
+        float[][] hollow = {{17152, 282, 17254, 300}, {17376, 280, 17392, 304}, {17616, 228, 17638, 304}};
         float[][] canopy = {{MOB_BODY_LEFT, 276, 1540, 304}, {1688, 288, 1712, 304}, {1816, 236, 1940, 292}, {2144, 280, 2160, 304}, {2304, 16, 2320, 304}};
         Object[][] rooms = {{FISSURE, fissure}, {CANOPY, canopy}, {HOLLOW, hollow}};
         for (Object[] r : rooms) {
@@ -218,14 +218,14 @@ class Forest2LorePagesTest {
     }
 
     @Test void aStripOfTakeoffsReachesTheFirstPlankInEveryRoom() {
-        takeoffStrip(FISSURE, FISSURE_CHAIN[0], 3031, 3120, 40);
-        takeoffStrip(HOLLOW, HOLLOW_CHAIN[0], 5239, 5330, 40);
+        takeoffStrip(FISSURE, FISSURE_CHAIN[0], 14999, 15088, 40);
+        takeoffStrip(HOLLOW, HOLLOW_CHAIN[0], 16983, 17074, 40);
         takeoffStrip(CANOPY, CANOPY_CHAIN[0], 1319, 1400, 40);
     }
 
     /** The second jump of a chain, from every standing place on the lower plank, reaches the upper one. */
     @Test void everyStandingPlaceOnTheLowerPlankReachesTheUpperOne() {
-        Object[][] cases = {{HOLLOW, 5239f, 5277f, HOLLOW_CHAIN[1]}};
+        Object[][] cases = {{HOLLOW, 16983f, 17021f, HOLLOW_CHAIN[1]}};
         for (Object[] c : cases) {
             int ok = 0, total = 0;
             for (float x = (float) c[1]; x <= (float) c[2]; x++) {
@@ -246,7 +246,7 @@ class Forest2LorePagesTest {
      * is held until he is in the air, and let go when he stands again.
      */
     @Test void aWalkOffAnEdgeOfTheChainLandsSafelyAtEveryPhase() {
-        Object[][] places = {{FISSURE, 3040f, LOW_PLANK}, {CANOPY, 1328f, LOW_PLANK}, {CANOPY, 1344f, LOW_PLANK}, {HOLLOW, 5256f, LOW_PLANK}, {HOLLOW, 5248f, HIGH_PLANK}};
+        Object[][] places = {{FISSURE, 15008f, LOW_PLANK}, {CANOPY, 1328f, LOW_PLANK}, {CANOPY, 1344f, LOW_PLANK}, {HOLLOW, 17000f, LOW_PLANK}, {HOLLOW, 16992f, HIGH_PLANK}};
         for (Object[] p : places)
             for (int delay = 0; delay < PHASES * 60; delay += 45)
                 for (int key : new int[]{Input.Keys.A, Input.Keys.D}) {
@@ -267,20 +267,20 @@ class Forest2LorePagesTest {
                     float feet = feet(level);
                     assertTrue(level.player.isOnGround(), p[0] + ": standing again at " + level.player.position);
                     boolean heldByTheWall = !fell && feet == (float) p[2];   // against the left wall: a walk left cannot leave the plank
-                    assertTrue(feet == FLOOR || feet == LOW_PLANK || heldByTheWall, p[0] + ": on the floor or the lower plank, at " + feet);
+                    assertTrue(feet == FLOOR || feet == LOW_PLANK || heldByTheWall || (p[0].equals(CANOPY) && feet == BLOCK_TOP), p[0] + ": on the floor, the lower plank or (canopy) the hurdle block of D271, at " + feet);
                 }
     }
 
     /**
      * A walk off the right end with the key held for the whole fall (the worst, a hero who means to go on) lands no nearer to the next
-     * lethal reach than the card's own safe spot: the hollow's first-meeting pocket (x 5350, 40 px short of the low swarm's sweep), and
+     * lethal reach than the card's own safe spot: the hollow's first-meeting pocket (x 17094, 40 px short of the low swarm's sweep), and
      * the fissure's jump envelope (64 px of floor short of the first column) and the canopy's RedMob range (a hero who lands is still
      * outside its patrol range, so it never chases him, and short of its body).
      */
     @Test void aWalkOffTheRightEndLandsAsFarShortOfTheNextReachAsTheCardsPocket() {
-        Object[][] places = {{FISSURE, 3040f, LOW_PLANK, COLUMN_LEFT - HeroBody.HALF - JUMP_ENVELOPE},
+        Object[][] places = {{FISSURE, 15008f, LOW_PLANK, COLUMN_LEFT - HeroBody.HALF - JUMP_ENVELOPE},
             {CANOPY, 1328f, LOW_PLANK, MOB_RANGE_LEFT}, {CANOPY, 1344f, LOW_PLANK, MOB_RANGE_LEFT},
-            {HOLLOW, 5256f, LOW_PLANK, SWARM_POCKET}, {HOLLOW, 5248f, HIGH_PLANK, SWARM_POCKET}};
+            {HOLLOW, 17000f, LOW_PLANK, SWARM_POCKET}, {HOLLOW, 16992f, HIGH_PLANK, SWARM_POCKET}};
         for (Object[] p : places) {
             Level level = room((String) p[0], 0);
             stand(level, (float) p[1], (float) p[2]);
@@ -298,19 +298,19 @@ class Forest2LorePagesTest {
     }
 
     /**
-     * The fissure's plank is no vault past its first column (x 3224-3240, 96 px high, a clocked beat): the farthest a jump from it
+     * The fissure's plank is no vault past its first column (x 15384-15400, 96 px high, a clocked beat): the farthest a jump from it
      * lands is a body's width clear of the column, so a jump neither clears it nor lands in it.
      */
     @Test void noJumpFromTheFissurePlankReachesTheFirstColumn() {
         float farthest = 0;
-        for (float x = 3026; x <= 3062; x++) {
+        for (float x = 14994; x <= 15030; x++) {
             Level level = room(FISSURE, 0);
             stand(level, x, LOW_PLANK);
             float landed = leap(level, Input.Keys.D);
             assertFalse(Float.isNaN(landed), "leap from " + x);
             farthest = Math.max(farthest, landed);
         }
-        assertTrue(farthest + HeroBody.W < 3224, "the farthest landing centre " + farthest + " keeps the body clear of the column at x 3224");
+        assertTrue(farthest + HeroBody.W < 15384, "the farthest landing centre " + farthest + " keeps the body clear of the column at x 15384");
     }
 
     // -- forest-canopy: page 5 --

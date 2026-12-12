@@ -148,13 +148,13 @@ class Forest2CavesTest {
     @Test void noJumpAcrossTheBurrowsPitEntersItsPortal() {
         Level level = room("forest-burrow");
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-        for (float x = 11560; x <= 11760; x += 2) {
+        for (float x = 16264; x <= 16464; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-            assertFalse(entersThePortal(level, 11540, 272, x, true), "a jump from the bank at " + x);
+            assertFalse(entersThePortal(level, 16244, 272, x, true), "a jump from the bank at " + x);
         }
         level.resetCurrentRoom(fresh());
-        level.player.position.set(11896 - HeroBody.CENTRE, 240 - HeroBody.FEET);   // the control: standing on the ledge he is in it
+        level.player.position.set(16824 - HeroBody.CENTRE, 240 - HeroBody.FEET);   // the control: standing on the ledge he is in it
         boolean in = false;
         for (int f = 0; f < 10; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); in |= level.atDecoy(); }
         assertTrue(in, level.currentRoomName() + " " + level.player.position + " " + level.player.canLeaveRoom() + " " + level.roomLayout.decoyNamed(BURROW).rect());

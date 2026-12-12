@@ -69,16 +69,92 @@ class Forest2NewRoomsTest {
         h.held.clear(); h.pressed.clear();
         for (int f = 0; f < delay; f++) { level.update(STEP); if (dead(level)) { ended = "at the entrance"; return -1; } }
         Hero script = hero.apply(level);
+        var meter = new com.jlogicsoftware.kimeria.testsupport.RouteJumps();
+        lastMeter = meter;
         for (int f = 1; f <= RUN_FRAMES; f++) {
             h.held.clear(); h.pressed.clear();
             script.act(level, level.player.hitboxBounds());
             level.update(STEP);
             Rectangle me = level.player.hitboxBounds();
             ended = String.format(Locale.ROOT, "%s right %.0f feet %.0f frame %d", dead(level) ? "dead" : "alive", right(me) - level.currentRoomBounds().x, feet(me), f);
+            meter.observe(level.player);
             if (dead(level)) return -1;
-            if (level.atRoomExit() || level.player.getState() == Player.State.DISAPPEARING) return f; // the last room ends the level on its Checkpoint
+            if (level.atRoomExit() || level.player.getState() == Player.State.DISAPPEARING) {
+                for (int settle = 0; settle < 120 && !level.player.isOnGround(); settle++) { h.held.clear(); h.pressed.clear(); level.update(STEP); meter.observe(level.player); }
+                return f; // the last room ends the level on its Checkpoint
+            }
         }
         return -1;
+    }
+
+    /** The jump meter of the last {@link #run}. */
+    private com.jlogicsoftware.kimeria.testsupport.RouteJumps lastMeter;
+
+    /**
+     * D271: {required jumps, longest chain} of the last run, by the definitions of {@code RouteJumps}: floor traps are the hero's
+     * ground hazards, threats every monster and falling hazard of the room's map (a chain needs one within 96 px).
+     */
+    private int[] jumpCounts(Level level) {
+        java.util.List<Rectangle> solids = new java.util.ArrayList<>(), traps = new java.util.ArrayList<>(), threats = new java.util.ArrayList<>();
+        java.util.Set<String> trapTypes = java.util.Set.of("LegHold", "ThornRoot", "ThornTuft", "LanceRoot", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus", "Puffball", "Snare");
+        java.util.Set<String> threatTypes = java.util.Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie");
+        for (var o : level.map.layer("Collisions")) if (!"Wall".equals(o.type)) solids.add(new Rectangle(o.x, o.y, o.width, o.height));
+        for (var o : level.map.layer("SpawnPoints")) {
+            if (trapTypes.contains(o.type)) traps.add(new Rectangle(o.x, o.y, o.width, o.height));
+            if (threatTypes.contains(o.type)) threats.add(new Rectangle(o.x, o.y, o.width, o.height));
+        }
+        return new int[]{lastMeter.required(solids, traps), lastMeter.longestChain(solids, traps, threats)};
+    }
+
+    /** One mastered run from the entrance of {@code room}, then its D271 counts. */
+    private int[] jumpsOf(String room, Function<Level, Hero> hero) {
+        Level level = h.room("forest-2", room);
+        assertTrue(run(level, 0, hero) > 0, room + ": the mastered run reaches the exit");
+        return jumpCounts(level);
+    }
+
+    // -- D271: the jumps each room asks of the mastered route (#974) --
+
+    @Test void screeAsksForItsJumps() {
+        int[] j = jumpsOf("forest-scree", l -> screeHero(true, true));
+        assertEquals(5, j[0], "jumps of the mastered route (D271)");
+        assertEquals(3, j[1], "the chain of required jumps beside a threat (D271)");
+    }
+
+    @Test void weirAsksForItsJumps() {
+        int[] j = jumpsOf("forest-weir", l -> weirHero(l, true, true));
+        assertEquals(4, j[0], "jumps of the mastered route (D271)");
+        assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
+    }
+
+    @Test void burrowAsksForItsJumps() {
+        int[] j = jumpsOf("forest-burrow", l -> burrowHero(l, 0, true));
+        assertEquals(5, j[0], "jumps of the mastered route (D271)");
+        assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
+    }
+
+    @Test void vergeAsksForItsJumps() {
+        int[] j = jumpsOf("forest-verge", l -> vergeHero(l, true, true, true, true));
+        assertEquals(4, j[0], "jumps of the mastered route (D271)");
+        assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
+    }
+
+    @Test void ditchAsksForItsJumps() {
+        int[] j = jumpsOf("forest-ditch", l -> ditchHero(l, true, true, true));
+        assertEquals(4, j[0], "jumps of the mastered route (D271)");
+        assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
+    }
+
+    @Test void sieveAsksForItsJumps() {
+        int[] j = jumpsOf("forest-sieve", l -> sieveHero(l, true, true));
+        assertEquals(4, j[0], "jumps of the mastered route (D271)");
+        assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
+    }
+
+    @Test void swingAsksForItsJumps() {
+        int[] j = jumpsOf("forest-swing", l -> swingHero(l, true, true));
+        assertEquals(4, j[0], "jumps of the mastered route (D271)");
+        assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
     }
 
     // -- a tiny script language: steps are run in order, a step returns true when it has finished and issues no key --
@@ -213,7 +289,8 @@ class Forest2NewRoomsTest {
         Predicate<Level> clear = l -> !swarm || watch.in(.75f, MosquitoSwarm.SPEED, SWARM_LO, SWARM_HI) < WEIR + 316 && watch.in(1.7f, MosquitoSwarm.SPEED, SWARM_LO, SWARM_HI) < WEIR + 316;
         Hero route = script(
             hop(WEIR + 92, WEIR + 116), walkTo(WEIR + 190), hop(swarm ? WEIR + 254 : WEIR + 190, stone ? SHARDS - 5 : WEIR + 1000, clear),
-            walkTo(WEIR + 474, l -> stone && shards(l, WEIR, WEIR + 1000)), hop(WEIR + 474, WEIR + 500), walkTo(WEIR + 880));
+            walkTo(WEIR + 474, l -> stone && shards(l, WEIR, WEIR + 1000)), hop(WEIR + 474, WEIR + 500),
+            hop(WEIR + 764, WEIR + 800), hop(WEIR + 800, WEIR + 848), walkTo(WEIR + 856)); // the two steps before the exit (#974)
         return (l, me) -> { watch.see(cloud.position.x); route.act(l, me); sword.answer(l, me); };
     }
 
@@ -244,7 +321,7 @@ class Forest2NewRoomsTest {
 
     // -- forest-burrow --
 
-    private static final float BURROW = 11104, VINE = BURROW + 188, BANK = BURROW + 416;
+    private static final float BURROW = 15808, VINE = BURROW + 188, BANK = BURROW + 416;
 
     /** The burrow hero: {@code takeOff} 0 he trips the vine on foot, else he jumps it with his right edge there, {@code back} he steps back from the log and from a beetle that has committed. */
     private Hero burrowHero(Level start, float takeOff, boolean back) {
@@ -268,7 +345,8 @@ class Forest2NewRoomsTest {
             walk(true);
             return false;
         };
-        Hero route = script(jumpVine, past, hop(BANK - 14, BANK + 30), onBank, hop(BURROW + 602, BURROW + 720), walkTo(BURROW + 940));
+        Hero route = script(jumpVine, past, hop(BANK - 14, BANK + 30), onBank, hop(BURROW + 602, BURROW + 720), walkTo(BURROW + 828),
+            hop(BURROW + 828, BURROW + 868), hop(BURROW + 868, BURROW + 916), walkTo(BURROW + 1152)); // the YellowMob and the two steps after the pit (#974)
         return (l, me) -> { route.act(l, me); sword.answer(l, me); };
     }
 
@@ -305,7 +383,7 @@ class Forest2NewRoomsTest {
         };
         Predicate<Level> dry = l -> { float c = hive.cycleTime(); return c > .62f && c < 2.3f; };
         Hero route = script(board, hold, hop(SWING + 440, calm ? SWING + 526 : SWING + 1000), waitFor(l -> !calm || dry.test(l)),
-            hop(SWING + 570, SWING + 636), hop(SWING + 690, SWING + 790), walkTo(SWING + 832));
+            hop(SWING + 548, SWING + 660), hop(SWING + 690, SWING + 790), walkTo(SWING + 832)); // the leap off the islet follows the landing at once, held to the far floor (D271, #974)
         return (l, me) -> {
             float d = raft.getX() - last[0]; if (d != 0) last[1] = d; last[0] = raft.getX();
             float a = vine.angle() - swung[0]; if (a != 0) swung[1] = a; swung[0] = vine.angle();
@@ -335,6 +413,7 @@ class Forest2NewRoomsTest {
         Predicate<Level> opens = l -> { float at = watch.in(.3f, MosquitoSwarm.SPEED, CLOUD_LO, CLOUD_HI), land = watch.in(.88f, MosquitoSwarm.SPEED, CLOUD_LO, CLOUD_HI); return at < VERGE + 218 && land < VERGE + 218; };
         Step clear = waitFor(l -> !calm || root.currentPhase() == LanceRoot.Phase.CALM);
         Hero route = script(
+            hop(VERGE + 58, VERGE + 90), hop(VERGE + 96, VERGE + 138), // the two steps of the entrance (#974)
             draw, walkTo(VERGE + 164), hops ? hop(VERGE + 164, draws ? VERGE + 272 : VERGE + 1000, opens) : walkTo(VERGE + 272),
             calm ? walkTo(VERGE + 288) : walkTo(VERGE + 272), clear,
             hop(VERGE + 344, VERGE + 440), walkTo(VERGE + 510), hop(VERGE + 676, VERGE + 780, l -> !second || stones[1].isSpent()), walkTo(VERGE + 928));
@@ -397,7 +476,7 @@ class Forest2NewRoomsTest {
     }
 
     @Test void weirIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(8.33f, everyStart("forest-weir", l -> weirHero(l, true, true), false, 10.57f), PIN_MARGIN), () -> assertEquals(8.75f, everyStart("forest-weir", l -> weirHero(l, true, true), true, 10.98f), PIN_MARGIN));
+        assertAll(() -> assertEquals(9.28f, everyStart("forest-weir", l -> weirHero(l, true, true), false, 11.52f), PIN_MARGIN), () -> assertEquals(9.70f, everyStart("forest-weir", l -> weirHero(l, true, true), true, 11.93f), PIN_MARGIN));
     }
 
     @Test void theWeirKillsAHeroWhoLeavesOutAnyAnswer() {
@@ -427,7 +506,7 @@ class Forest2NewRoomsTest {
     }
 
     @Test void burrowIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(10.98f, everyStart("forest-burrow", l -> burrowHero(l, 0, true), false, 10.98f), PIN_MARGIN), () -> assertEquals(10.15f, everyStart("forest-burrow", l -> burrowHero(l, 0, true), true, 10.15f), PIN_MARGIN));
+        assertAll(() -> assertEquals(13.47f, everyStart("forest-burrow", l -> burrowHero(l, 0, true), false, 13.97f), PIN_MARGIN), () -> assertEquals(14.72f, everyStart("forest-burrow", l -> burrowHero(l, 0, true), true, 15.22f), PIN_MARGIN));
     }
 
     @Test void theBurrowKillsAHeroWhoLeavesOutAnyAnswer() {
@@ -437,7 +516,7 @@ class Forest2NewRoomsTest {
     }
 
     @Test void swingIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(8.35f, everyStart("forest-swing", l -> swingHero(l, true, true), false, 16.07f), PIN_MARGIN), () -> assertEquals(8.35f, everyStart("forest-swing", l -> swingHero(l, true, true), true, 16.07f), PIN_MARGIN));
+        assertAll(() -> assertEquals(8.00f, everyStart("forest-swing", l -> swingHero(l, true, true), false, 15.70f), PIN_MARGIN), () -> assertEquals(8.00f, everyStart("forest-swing", l -> swingHero(l, true, true), true, 15.70f), PIN_MARGIN));
     }
 
     @Test void theSwingKillsAHeroWhoLeavesOutAnyAnswer() {
@@ -447,7 +526,7 @@ class Forest2NewRoomsTest {
     }
 
     @Test void vergeIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(9.48f, everyStart("forest-verge", l -> vergeHero(l, true, true, true, true), false, 13.12f), PIN_MARGIN), () -> assertEquals(10.32f, everyStart("forest-verge", l -> vergeHero(l, true, true, true, true), true, 13.95f), PIN_MARGIN));
+        assertAll(() -> assertEquals(10.67f, everyStart("forest-verge", l -> vergeHero(l, true, true, true, true), false, 14.25f), PIN_MARGIN), () -> assertEquals(11.50f, everyStart("forest-verge", l -> vergeHero(l, true, true, true, true), true, 15.08f), PIN_MARGIN));
     }
 
     @Test void theVergeKillsAHeroWhoLeavesOutAnyAnswer() {

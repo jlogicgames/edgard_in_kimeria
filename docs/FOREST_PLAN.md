@@ -51,14 +51,14 @@ Order and number stay. Four rooms let a blind run through too often (the limit i
 | 4 | `forest-scree` (new) | variation | leading stone, thorn root, YellowMob | a leading stone, then a log that crumbles: stop, and then do not | first bumps of 16 px | 9.5 s (10) | develops the falling stone: it strikes ahead | |
 | 5 | `forest-roost` (today) | variation | thorn root, flying beetle, stone | the beetle dives, and its stone becomes a leading one | flat, one ledge | 5.2 s (7) | introduces the flying beetle | |
 | 6 | `forest-ditch` (new) | combination | leg-hold, Bat, snail | a leg-hold between two pits, the gob coming along the floor | two short pits, one of 80 px | 8.4 s (10.5) | combines leg-hold + snail: no standing still for the jaws | |
-| 7 | `forest-hollow` (today) | variation | two swarms, thorn root | the second swarm sinks over a second root | flat | 9.1 s (11.7) | introduces the swarm | |
-| 8 | `forest-weir` (new) | combination | leading stone, swarm, RedMob | **stone, then swarm**: stop for one, go for the other | a step up, a step down | 8.3 s (10.6) | combines leading stone + swarm | |
+| 7 | `forest-hollow` (today) | variation | two swarms, thorn root | the second swarm sinks over a second root; two steps before the exit, the second swarm beside the climb | flat, two steps at the exit | 14.1 s (14.2) | introduces the swarm | |
+| 8 | `forest-weir` (new) | combination | leading stone, swarm, RedMob | **stone, then swarm**: stop for one, go for the other | a step up, a step down, two steps at the exit | 9.3 s (11.5) | combines leading stone + swarm | |
 | 9 | `forest-canopy` (today, earlier) | challenge | RedMob, false fungus, vine, root, stone | a leading stone beside the exploding root | platforms over a drop | 8.2 s (9) | introduces the vine, the false fungus | page 5 leaves; one coin high over the vine (D230) |
 | 10 | `forest-sieve` (new) | combination | thorn root, swarm, beetle | **pit, stake and swarm** in one jump | two pits with a stake past the lip | 7.3 s (12) | combines proximity thorn + swarm over a pit | |
-| 11 | `forest-burrow` (new) | variation | deadfall, beetle, snail | a jump over the trip vine comes down on the beetle, running on meets the log | a bank of 32 px, a pit | 11 s (11) | introduces the side-room portal | **soft cave**: page 2, a coin |
+| 11 | `forest-burrow` (new) | variation | deadfall, beetle, snail | a jump over the trip vine comes down on the beetle, running on meets the log | a bank of 32 px, a pit, two steps with a YellowMob over them | 14.2 s (14.7) | introduces the side-room portal | **soft cave**: page 2, a coin |
 | 12 | `forest-gate` (today) | variation | RedMob, leg-hold | a leading stone over the snapped leg-hold | flat | 6.5 s (7.5) | introduces the lever portal | |
 | 13 | `forest-swing` (new) | combination | vine, hive, running platform | a platform that carries him under the vine, to an islet under the hive | a wide pit | 8.4 s (16.1) | combines vine + running platform | |
-| 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm | the root's clock, a leading stone at its foot, a swarm behind | two pits, a step | 9.5 s (13.1) | combines lance root + leading stone | |
+| 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm | the root's clock, a leading stone at its foot, a swarm behind | two pits, a step, two steps in the entrance | 10.6 s (14.3) | combines lance root + leading stone | |
 
 ## forest-3: 16 rooms, two knots each
 
