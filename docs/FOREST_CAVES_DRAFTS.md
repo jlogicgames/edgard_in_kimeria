@@ -17,7 +17,7 @@ cave is longer to survive at one go, so the figures may ask for fewer threats th
 
 Difficulty climbs in a wave (the author, 2026-12-11): a hell den after every one or two milder caves, and each kind harder every time it comes
 again; caves 4 and 6 are simple by the author's word. Two hell dens never
-follow each other, nor do two empty caves, and a hell den is never empty. The last column is the aim, the share of imprecise tries that get out, measured when the cave is built; today's dens measured 9.9 % and 9.5 %
+follow each other, nor do two empty caves, and a hell den is never empty. The last column is the aim, the share of imprecise tries that get out, measured when the cave is built; an aim is a band, met within ±2 points and ±3 still accepted ([D277](DECISIONS.md#d277-a-caves-aim-is-a-band-not-a-point-960-1000-2026-12-12-details-d205-d261)); today's dens measured 9.9 % and 9.5 %
 on one screen.
 
 | # | Room, its place in the level | Cave | Kind | Holds | Aim |
