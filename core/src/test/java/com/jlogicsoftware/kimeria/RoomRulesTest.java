@@ -38,13 +38,13 @@ class RoomRulesTest {
      * may never be added, and a row whose room passes must be removed ({@link #theJumpRatchetOnlyShrinks}).
      */
     static final Set<String> JUMP_RATCHET = Set.of(
-        "forest-1-mob", "forest-1-deadfall", "forest-1-escalators", "forest-1-traps", "forest-1-spider", "forest-1-bramble", "forest-1-climb",
+        "forest-1-mob", "forest-1-deadfall", "forest-1-escalators", "forest-1-traps", "forest-1-spider", "forest-1-bramble",
         "forest-1-route", "forest-1-guard", "forest-1-hive",
         "forest-entry", "forest-walls", "forest-fissure", "forest-scree", "forest-roost", "forest-ditch", "forest-hollow", "forest-weir", "forest-canopy",
         "forest-sieve", "forest-burrow", "forest-gate", "forest-swing", "forest-verge",
         "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts",
         "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow");
-    private static final int JUMP_RATCHET_AT_D271 = 40;
+    private static final int JUMP_RATCHET_AT_D271 = 39;
 
     private static final Pattern JUMPS = Pattern.compile("^(\\d+) \\(`(\\w+)`\\)$");
     private static final Pattern CHAIN = Pattern.compile("^(\\d+) beside ([\\w-]+) \\(`(\\w+)`\\)$");

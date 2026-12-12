@@ -185,7 +185,7 @@ NEAR = {
                         ('edge-giant-low-c', 1536, 272)),
     'forest-1-bramble': (('edge-giant-left', -112, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
                          ('edge-giant-low-c', 352, 272)),
-    'forest-1-climb': (('edge-giant-left', -128, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 96, 304),
+    'forest-1-climb': (('edge-giant-left', -128, 48), ('edge-giant-low-a', -96, 280), ('edge-giant-low-b', 128, 304),
                        ('edge-giant-low-d', 576, 272)),
     'forest-1-route': (('edge-giant-left', -170, 48), ('edge-giant-right', 902, 112), ('edge-giant-low-a', -80, 280),
                        ('edge-giant-low-b', 612, 304), ('edge-giant-low-c', 873, 272), ('edge-giant-low-a', 64, 304)),
