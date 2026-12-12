@@ -1399,6 +1399,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             hud.render(batch, level != null ? level.boss() : null,
                 level != null && artifacts.bossWeaponDamageMultiplier(level.name) > 1f, player, fpsText);
             flights.render(batch); // over the HUD, under the hint and the touch controls
+            if (uiState == UiState.PLAYING && player != null) hud.renderLevelEnd(batch, player); // the salute's count of finds (D274): not in a pause, a menu or a death
             if (uiState == UiState.PLAYING && !roomFade.active() && !deathFade.active() && player != null) hud.renderInteractionHint(batch, player, camera, dt);
             if (uiState == UiState.PLAYING) touchControls.render(batch);
         }
