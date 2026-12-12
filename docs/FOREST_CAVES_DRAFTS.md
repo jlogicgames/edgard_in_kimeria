@@ -121,8 +121,15 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 
 ## The two hell dens of today
 
-`forest-copse-den` and `forest-fork-den` move with their rooms to `forest-3` and grow to 1280 px: today's room is the first screen, the second is as crowded again. The coin, one each, goes on
-the second screen; the copse den's fireball goes to the room `forest-copse`. Their escapes are searched and measured again.
+`forest-copse-den` and `forest-fork-den` move with their rooms to `forest-3` and were planned to grow to 1280 px: today's room is the first screen, the second as crowded again, the coins on
+the second screen, the copse den's fireball in the room `forest-copse`.
+
+- **`forest-copse-den`: built 2026-12-12** ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000); [built frame](references/soft-caves/built-copse-den.png), a scripted picture, not played).
+  1280 px, the first screen unchanged, the second the same crowd 640 px on (stationary beetles, jumped roots, bats and flying beetles above a hero on the floor, five more falling stones).
+  **Escape: 12 of 121 start moments = 9.9 %** (aim about 12 %: inside the accepted ±3 of [D277](DECISIONS.md#d277-a-caves-aim-is-a-band-not-a-point-960-1000-2026-12-12-details-d205-d261), 9 to 15 %, outside ±2;
+  the first screen alone measures the same). `ForestCopseDenTest` pins 12 and the band 11 to 15 of 121. Its three coins (ids 37, 39, 57; room x 776, 1104, 1228) ride the learned escape and are earned by mastering the den:
+  [D278](DECISIONS.md#d278-a-coin-on-a-hell-dens-second-screen-is-earned-by-mastering-the-den-1000-960-2026-12-12-amends-d227s-hard-not-frame-exact-details-d205-d277). The fireball lies on the floor of `forest-copse` at x 7376.
+- **`forest-fork-den` is not grown now (the author, 2026-12-12): it stays 640 px with its two coins until after the playtest.** [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000) stays open for it; when it is grown its escape and its coin ways are searched and measured again, and this note and its card are revised.
 
 ## Three empty caves
 
@@ -171,7 +178,7 @@ How hard: 1 is on the way, 2 needs care, 3 is a high ledge, 4 is a hell den. The
 | `forest-scar-den` | 6 | 1 | | | hell den | 4 |
 | `forest-pale-cave` | 6 | | 6 | | cave | 2 |
 
-**Coins while the dens stay as they are.** `forest-copse-den` keeps its three coins and `forest-fork-den` its two (the grown dens put them on their second screens), because `forest-4` has no dens yet to hold the rest of the elixir's price:
+**Coins while the dens stay as they are.** `forest-copse-den` keeps its three coins and `forest-fork-den` its two (the copse den's are on its second screen since 2026-12-12; the fork den has not grown, #1000), because `forest-4` has no dens yet to hold the rest of the elixir's price:
 `KimeriaGameRoomSaveTest` (the price plus two) stays green unchanged. Each den drops to one coin when `forest-4`'s dens are built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); the dens' growth is [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000).
 
 | Sum | Coins |

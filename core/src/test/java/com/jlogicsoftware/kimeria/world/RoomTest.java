@@ -80,10 +80,10 @@ class RoomTest {
         Level level = forestThree();
         level.rangedStock.restore(1);
         to(level, "forest-copse");
-        enterTheDen(level, "forest-copse-den"); // the level's one refill lies in the copse's side room (#947)
+        // the level's one refill lies on the floor of the copse itself (#960: it left the den when the den grew to two screens)
         var first = refill(level);
-        assertEquals(9076, first.getX());
-        assertEquals(204, first.getY(), "SpawnPoints layer offset applies to the refill too");
+        assertEquals(7376, first.getX());
+        assertEquals(288, first.getY(), "SpawnPoints layer offset applies to the refill too");
         first.collideWithPlayer(); first.collideWithPlayer();
         assertEquals(2, level.rangedStock.count(), "One authored refill grants exactly one charge");
         assertTrue(artifacts.items().isEmpty(), "Ammunition is not a recipe ingredient");
@@ -92,17 +92,14 @@ class RoomTest {
         assertFalse(refill(level).isRemoved());
         assertFalse(level.keptPickups().contains(3037));
         refill(level).collideWithPlayer();
-        leaveTheDen(level, "forest-copse-den");
         to(level, "forest-brow"); // the room before the boss, where the healer stands
         level.prepareHealer();
         assertTrue(level.keptPickups().contains(3037));
         for (int visit = 0; visit < 3; visit++) {
             level.returnForCollection(player()); to(level, "forest-glade");
             to(level, "forest-copse");
-            enterTheDen(level, "forest-copse-den");
             assertTrue(level.objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::isInstance));
             assertEquals(2, level.rangedStock.count(), "Secured refill cannot be farmed");
-            leaveTheDen(level, "forest-copse-den");
             to(level, "forest-brow"); // the healer's room, so the next return is open
         }
         to(level, "forest-boss");
@@ -113,7 +110,6 @@ class RoomTest {
         stock.restartLevel();
         Level restarted = new Level(assets, game, player(), "forest-3", Rectangle::new, stock);
         to(restarted, "forest-copse");
-        enterTheDen(restarted, "forest-copse-den");
         assertFalse(refill(restarted).isRemoved(), "Restart rebuilds the authored opportunity");
         assertEquals(3, stock.count(), "Restart restores level-entry stock, not collected charges");
     }

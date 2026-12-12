@@ -60,15 +60,12 @@ MOUNDS = {'mound-s': (1, 2), 'mound-m': (2, 4), 'mound-l': (3, 5)}
 # features on the wall (piece, column, row): the two rooms arrange them differently.
 ROOMS = {
     'forest-copse-den': {
-        'roof': (3, 3, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 3, 3, 3, 3),
-        'horns': ((6, 'horn-l'), (11, 'horn-s'), (15, 'horn-m'), (17, 'horn-s'), (21, 'horn-l'), (26, 'horn-m'), (31, 'horn-l'), (35, 'horn-s')),
-        'mounds': (('mound-l', 6), ('mound-m', 14), ('mound-m', 24), ('mound-l', 31), ('mound-s', 36)),
+        'roof': (2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
+        'horns': ((3, 'horn-m'), (9, 'horn-l'), (16, 'horn-s'), (22, 'horn-m'), (29, 'horn-s'), (33, 'horn-m'), (39, 'horn-s'), (46, 'horn-m'), (50, 'horn-m'), (55, 'horn-m'), (59, 'horn-s'), (66, 'horn-m'), (71, 'horn-s')),
+        'mounds': (('mound-s', 7), ('mound-m', 27), ('mound-m', 47), ('mound-m', 71)),
         'sides': (150, 150),
-        'face': (('rock-m1', 14, 7), ('fissure-a', 27, 6), ('rock-m2', 32, 7), ('seam-a', 17, 7), ('rock-l1', 3, 8), ('rock-m3', 10, 7),
-                 ('crack-l', 15, 9), ('fissure-b', 20, 9), ('rock-m4', 23, 9), ('seam-b', 31, 9), ('rock-m3', 29, 8), ('seam-c', 9, 12),
-                 ('rock-l2', 25, 12), ('rock-m1', 36, 11)),
-        'far': (('column', 6, 0), ('drop-long', 12, 3), ('drop-b', 24, 3), ('drop-long', 29, 3), ('drop-a', 36, 3),
-                ('spire-c', 3, 15), ('spire-b', 11, 15), ('spire-c', 22, 15), ('spire-a', 33, 13)),
+        'face': (('seam-a', 23, 6), ('rock-m2', 10, 7), ('seam-c', 46, 7), ('fissure-a', 28, 10), ('fissure-a', 3, 8), ('fissure-a', 13, 10), ('seam-b', 61, 10), ('rock-m3', 68, 8), ('rock-m4', 5, 7), ('seam-c', 27, 9), ('rock-l2', 54, 9), ('rock-m3', 33, 9), ('rock-l2', 30, 6), ('rock-m2', 35, 6), ('seam-b', 21, 7), ('rock-l1', 41, 6), ('crack-l', 6, 9), ('rock-m1', 1, 7), ('crack-l', 18, 8), ('rock-m4', 49, 10), ('rock-m1', 14, 7), ('crack-l', 71, 8), ('seam-a', 36, 10), ('rock-m4', 66, 9), ('rock-m4', 25, 9), ('rock-m2', 68, 12), ('fissure-b', 1, 10), ('rock-m3', 15, 6), ('rock-l1', 42, 11), ('rock-m1', 66, 11), ('rock-m3', 42, 10), ('seam-b', 31, 10), ('seam-a', 18, 13), ('rock-l1', 59, 6), ('fissure-b', 21, 10), ('rock-m2', 51, 9), ('seam-c', 9, 6), ('rock-m1', 66, 6), ('rock-l2', 37, 11), ('fissure-b', 9, 11)),
+        'far': (('column', 31, 0), ('column', 42, 0), ('column', 53, 0), ('column', 74, 0), ('drop-a', 28, 3), ('drop-a', 20, 3), ('drop-a', 9, 3), ('drop-a', 7, 3), ('drop-b', 15, 3), ('drop-long', 1, 3), ('drop-long', 63, 3), ('drop-a', 66, 3), ('drop-a', 23, 3), ('drop-b', 34, 3), ('drop-a', 11, 3), ('spire-a', 70, 13), ('spire-c', 30, 15), ('spire-b', 36, 15), ('spire-c', 6, 15), ('spire-a', 4, 13), ('spire-c', 67, 15), ('spire-b', 50, 15), ('spire-a', 46, 13), ('spire-a', 64, 13), ('spire-b', 13, 15)),
     },
     'forest-fork-den': {
         'roof': (3, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3),

@@ -28,8 +28,8 @@ class ForestCopseDenTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float ROOM_X = ForestCopseDenRoute.ROOM_X;
     private static final int START_STEP = 6, LAST_START = 720;
-    /** Measured, pinned (2026-12-06, #855): the escapes of the 121 start moments 0-12 s, 0.1 s apart, and the band the card promises. */
-    private static final int ESCAPES = 12, SWEEP_RUNS = 121, BAND_LOW = 8, BAND_HIGH = 16;
+    /** Measured, pinned (2026-12-12, #960): the escapes of the 121 start moments 0-12 s, 0.1 s apart (9.9 %), and the band the card promises: D277's ±3 points around the measured 9.9 % (6.9 to 12.9 %) inside the aim's 9 to 15 %, 11 to 15 of 121. */
+    private static final int ESCAPES = 12, SWEEP_RUNS = 121, BAND_LOW = 11, BAND_HIGH = 15;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -59,24 +59,22 @@ class ForestCopseDenTest {
         return found;
     }
 
-    private static FireballRefill prize(Level level) { return all(level, FireballRefill.class).get(0); }
-
-    @Test void theDenIsAOneScreenSideRoomWithTheCardsCrowd() {
+    @Test void theDenIsATwoScreenSideRoomWithTheCardsCrowd() {
         Level level = den();
         assertTrue(level.inSideRoom());
         assertEquals("forest-copse-den", level.sideRoomName());
         Rectangle room = level.currentRoomBounds();
         assertEquals(ROOM_X, room.x, 0.01f);
-        assertEquals(640, room.width, 0.01f, "one screen wide: the return portal is in view from the start");
-        assertEquals(2, all(level, Beetle.class).size());
-        assertEquals(2, all(level, FlyingBeetle.class).size());
-        assertEquals(2, all(level, Spider.class).size());
-        assertEquals(2, all(level, Bat.class).size());
-        assertEquals(1, all(level, FireballRefill.class).size());
-        assertEquals(2, all(level, com.jlogicsoftware.kimeria.entity.items.Carryable.class).size(), "two stones");
-        assertEquals(3, all(level, com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class).size(), "three thorn roots");
-        assertEquals(5, all(level, com.jlogicsoftware.kimeria.entity.objects.FallingStone.class).size(), "five falling stones (#873)");
-        assertTrue(level.roomLayout.rooms.get(level.roomLayout.linearCount).exit().x - ROOM_X < 640);
+        assertEquals(1280, room.width, 0.01f, "two screens wide (#960): the portal is out of view from the start");
+        assertEquals(4, all(level, Beetle.class).size());
+        assertEquals(4, all(level, FlyingBeetle.class).size());
+        assertEquals(4, all(level, Spider.class).size());
+        assertEquals(4, all(level, Bat.class).size());
+        assertEquals(0, all(level, FireballRefill.class).size(), "the fireball lies in the long room now (#960)");
+        assertEquals(4, all(level, com.jlogicsoftware.kimeria.entity.items.Carryable.class).size(), "two stones a screen");
+        assertEquals(6, all(level, com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class).size(), "three thorn roots a screen");
+        assertEquals(10, all(level, com.jlogicsoftware.kimeria.entity.objects.FallingStone.class).size(), "five falling stones a screen (#873)");
+        assertTrue(level.roomLayout.rooms.get(level.roomLayout.linearCount).exit().x - ROOM_X > 1200);
     }
 
     /** One run of the learned route keys from {@code delay} frames after the start; the seconds to the portal, or the negative seconds to the hit. */
@@ -124,7 +122,7 @@ class ForestCopseDenTest {
     @Test void aHeroWhoReplaysTheLearnedEscapeFromAnyStartMomentGetsOutAboutOnceInTen() {
         List<int[]> keys = learned(KEYS);
         float zero = replay(keys, KEYS, 0);
-        assertTrue(zero > 0 && zero < 8, "the learned run itself gets out, in " + zero + " s");
+        assertTrue(zero > 0 && zero < 12, "the learned run itself gets out, in " + zero + " s");
         int out = 0, runs = 0;
         for (int delay = 0; delay <= LAST_START; delay += START_STEP) { runs++; if (replay(keys, KEYS, delay) > 0) out++; }
         assertEquals(SWEEP_RUNS, runs);
@@ -144,16 +142,6 @@ class ForestCopseDenTest {
             }
             assertFalse(out, "walking in a line gets nobody out: start " + delay / 60f + " s");
         }
-    }
-
-    @Test void theLearnedEscapeNeverTakesThePrize() {
-        Level level = den();
-        ForestCopseDenRoute route = new ForestCopseDenRoute(level, 100, 100);
-        int before = level.rangedStock.count();
-        for (int f = 0; f < 60 * 40 && !level.atRoomExit(); f++) { h.held.clear(); h.pressed.clear(); route.drive(level, h.held, h.pressed); level.update(STEP); }
-        assertTrue(level.atRoomExit());
-        assertFalse(prize(level).isRemoved(), "the way out never touches the prize");
-        assertEquals(before, level.rangedStock.count(), "the way out never needs the charge");
     }
 
     /** Continue with a saved side-trip mark (D205) on the real map: the long room opens with the hero on the decoy's ledge at its {@code DecoyStart}, beside the decoy and not in it. */
@@ -177,25 +165,13 @@ class ForestCopseDenTest {
         assertEquals(256f, level.player.position.y, 0.01f);
     }
 
-    @Test void theFireballChargeWonInTheDenIsRolledBackByADeathThereAndKeptOnTheReturn() {
-        Level level = den();
-        int before = level.rangedStock.count();
-        prize(level).collideWithPlayer();
-        assertEquals(before + 1, level.rangedStock.count());
-        level.resetCurrentRoom(fresh());
-        assertEquals("forest-copse-den", level.currentRoomName(), "a death in the den stays in the den");
-        assertEquals(before, level.rangedStock.count(), "the charge is rolled back with the room");
-        assertFalse(prize(level).isRemoved(), "and is there to be fetched again");
-        prize(level).collideWithPlayer();
-        var exit = level.roomLayout.rooms.get(level.roomLayout.linearCount).exit();
-        level.player.position.set(exit.x + exit.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, exit.y + exit.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
-        assertTrue(level.atRoomExit());
-        level.beginLeaving();
-        level.enterNextRoom(fresh());
-        assertEquals("forest-copse", level.currentRoomName());
-        assertEquals(before + 1, level.rangedStock.count(), "the charge is his on the return");
+    /** The fireball charge of #855 left the den (#960): it is a floor pickup on the required route of the long room, so a hero who comes back through the decoy still has it from there. */
+    @Test void theFireballLiesInTheLongRoomOnTheRequiredRoute() {
+        Level level = longRoom();
+        List<FireballRefill> refills = all(level, FireballRefill.class);
+        assertEquals(1, refills.size());
+        assertEquals(304 - 16, refills.get(0).position.y, 0.01f, "it rests on the floor");
         Rectangle decoy = level.roomLayout.decoys.get(0).rect();
-        assertTrue(level.player.centerX() < decoy.x, "he stands beside the decoy, at the marker, not in it");
-        assertFalse(level.atDecoy());
+        assertTrue(refills.get(0).position.x < decoy.x - 400, "it lies well before the decoy, on the way");
     }
 }

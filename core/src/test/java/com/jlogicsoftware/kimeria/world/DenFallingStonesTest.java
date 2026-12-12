@@ -18,8 +18,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The falling stones of the two cave side rooms (#873, the author's addition of 2026-12-06): five in {@code forest-copse-den},
- * four in {@code forest-fork-den}, all landing on the floor, none by the start or the portals. The two far stones of each den
+ * The falling stones of the two cave side rooms (#873, the author's addition of 2026-12-06): ten in {@code forest-copse-den} (five a screen, #960),
+ * four in {@code forest-fork-den}, all landing on the floor, none by the start or the portals. The far stones of each den (two on a screen)
  * lead (the author's decision of 2026-12-07): their zone starts {@link #LEAD} px before the column, so they catch a hero who
  * keeps running; the others start 16 px before it and catch only one who stops. The monsters and roots are taken out of the
  * room here, so a death is a stone's. World Y grows downward: the room top is y 0, the underside of the solid ceiling y 48 (the
@@ -31,8 +31,8 @@ class DenFallingStonesTest {
     private static final float CLEAR_OF_START = 48;
     /** How far before its column a zone starts: a leading stone's and any other's. The zone ends at the column's far side. */
     private static final float LEAD = 136, SHORT = 16, STONE = 16;
-    private static final int[] COPSE = {128, 216, 312, 440, 520}, FORK = {128, 216, 352, 496};
-    private static final int[] COPSE_LEADING = {440, 520}, FORK_LEADING = {352, 496};
+    private static final int[] COPSE = {128, 216, 312, 440, 520, 768, 856, 952, 1080, 1160}, FORK = {128, 216, 352, 496};
+    private static final int[] COPSE_LEADING = {440, 520, 1080, 1160}, FORK_LEADING = {352, 496};
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }
@@ -124,9 +124,9 @@ class DenFallingStonesTest {
         field.setBoolean(h.game().trapWarnings(), longer);
     }
 
-    /** Walks right from the start until the portal, a hit or ten seconds, standing for the frames {@code stand} answers. */
+    /** Walks right from the start until the portal, a hit or fourteen seconds, standing for the frames {@code stand} answers. */
     private void walk(Level level, java.util.function.BooleanSupplier stand) {
-        for (int f = 0; f < 60 * 10 && !level.atRoomExit() && !level.player.isGotHit(); f++) {
+        for (int f = 0; f < 60 * 14 && !level.atRoomExit() && !level.player.isGotHit(); f++) {
             h.held.clear();
             h.pressed.clear();
             if (!stand.getAsBoolean()) h.held.add(Input.Keys.D);

@@ -18,17 +18,17 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The coins of the two side rooms of forest-2 (#947): three in {@code forest-copse-den}, two in {@code forest-fork-den}, each off the way the
+ * The coins of the two side rooms of forest-3 (#947, #960): three on the second screen of {@code forest-copse-den}, two in {@code forest-fork-den}, each off the way the
  * learned escape takes. Every coin has a scripted hero here (ordinary controls, no charge, keys replayed frame by frame as in
  * {@link ForkDenRoute}) who takes it and leaves by the portal alive; how often he does from each of the 121 start moments 0-12 s, 0.1 s
  * apart, is pinned, and so is how much his hand may shake ({@link #everyCoinsWayForgivesAnImpreciseHand}): a coin is a hard detour, not a
- * frame-exact one, for four of the five are needed for the elixir (D227). What a death, a Continue and a second visit do with a coin is in {@code KimeriaGameRoomSaveTest}. Scripted measurements,
+ * frame-exact one, for four of the five are needed for the elixir (D227; except the copse den's, which are earned by mastering the den, D278). What a death, a Continue and a second visit do with a coin is in {@code KimeriaGameRoomSaveTest}. Scripted measurements,
  * not playtests. World Y grows downward.
  */
 class DenCoinsTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int START_STEP = 6, LAST_START = 720, TAIL = 120;
-    private static final int R = ForkDenRoute.RIGHT, L = ForkDenRoute.LEFT, J = ForkDenRoute.JUMP;
+    private static final int R = ForkDenRoute.RIGHT, L = ForkDenRoute.LEFT, J = ForkDenRoute.JUMP, PICK = ForkDenRoute.PICK, THROW = ForkDenRoute.THROW;
     private static final String COPSE = "forest-copse", FORK = "forest-fork", DEN = "-den";
 
     /** The runs of one shaken sweep, the shifts of its keys in frames, and the tightest window a key may have (3 frames, 50 ms). */
@@ -38,20 +38,28 @@ class DenCoinsTest {
     private static final double FLOOR_SHAKEN = 0.50, FLOOR_ANY = 0.05;
 
     /**
+     * D278 (the author, 2026-12-12): the coins of {@code forest-copse-den}'s second screen ride the den's learned escape (12 of 121 starts, a gamble by design), so a
+     * coin there is earned by mastering the den. They answer only to their own floors for the 2-frame shake, set just under the measured shares (8.3 to 12.8 %); **the
+     * sweep from any start is not gated for them at all** (they measured at most 0.8 %, 0.0 % on seed 4242, so no positive floor fits: such a coin is not taken by a
+     * careless hand); every other coin keeps the floors above.
+     */
+    private static boolean earnedByTheDen(Way way) { return way.room.equals(COPSE); }
+
+    /**
      * The coin's object id, its long room, how many of the 121 start moments carry it out alive, the best of them in frames, and the least shares of
      * the two sweeps in hundredths (set under the measured ones by more than the draw of a seed), then the keys.
      */
     private record Way(int coin, String room, int wins, int start, int shaken, int any, int[][] keys) { }
 
     /** Where each coin lies in the map, by its object id. */
-    private static final java.util.Map<Integer, Vector2> PLACES = java.util.Map.of(37, new Vector2(8952, 136), 39, new Vector2(9080, 256),
-        57, new Vector2(9184, 288), 63, new Vector2(12312, 288), 87, new Vector2(12440, 232));
+    private static final java.util.Map<Integer, Vector2> PLACES = java.util.Map.of(37, new Vector2(9512, 288), 39, new Vector2(9840, 288),
+        57, new Vector2(9964, 288), 63, new Vector2(12312, 288), 87, new Vector2(12440, 232));
 
     /** The routes were found by a search against the real level, which is not part of the game. */
     private static final List<Way> WAYS = List.of(
-        new Way(37, COPSE, 74, 7, 80, 14, new int[][]{{12, R}, {39, R | J}, {31, R}, {6, 0}, {7, R | J}, {7, 0}, {15, R | J}, {6, 0}, {34, L | J}, {135, R}, {60, R | J}}),
-        new Way(39, COPSE, 15, 36, 80, 14, new int[][]{{13, R | J}, {78, 0}, {76, R | J}, {50, R}, {6, R | J}}),
-        new Way(57, COPSE, 57, 15, 80, 60, new int[][]{{17, R}, {6, R | J}, {108, R}, {38, R | J}, {111, 0}, {23, R}, {44, 0}, {20, R | J}, {100, R}}),
+        new Way(37, COPSE, 12, 0, 10, 0, new int[][]{{3, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {32, R}, {1, R | J}, {129, R}, {1, R | J}, {61, R}, {1, R | J}, {42, R}}),
+        new Way(39, COPSE, 12, 0, 9, 0, new int[][]{{3, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {9, R}, {1, R | J}, {167, R}, {1, R | J}, {53, R}, {1, R | J}, {42, R}}),
+        new Way(57, COPSE, 12, 0, 7, 0, new int[][]{{3, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {9, R}, {1, R | J}, {152, R}, {1, R | J}, {81, R}}),
         new Way(63, FORK, 17, 5, 80, 60, new int[][]{{15, R | J}, {46, R}, {31, R | J}, {44, R}, {55, 0}, {9, J}, {58, R}}),
         new Way(87, FORK, 27, 3, 80, 60, new int[][]{{8, R | J}, {70, R}, {6, R | J}, {25, R}, {43, 0}, {65, R}, {6, R | J}}));
 
@@ -190,14 +198,17 @@ class DenCoinsTest {
                     for (int k = 0; k < shifts.length; k++) shifts[k] = shift(rnd, SHAKE);
                     if (carries(level, way, moved(way.keys, shifts), Math.max(0, way.start + shifts[0]), null)) shaken++;
                 }
+                double near = shaken / (double) SAMPLE;
+                System.out.printf(java.util.Locale.ROOT, "DENCOIN %d, seed %d: shaken by 2 frames %.1f %%%n", way.coin, seed, 100 * near);
+                assertTrue(near >= (earnedByTheDen(way) ? way.shaken / 100.0 : Math.max(FLOOR_SHAKEN, way.shaken / 100.0)), "coin " + way.coin + " shaken by 2 frames: " + near);
+                if (earnedByTheDen(way)) continue;   // D278: the sweep from any start is not gated for these coins
                 for (int i = 0; i < SAMPLE; i++) {
                     int[] shifts = new int[ForkDenRoute.actions(way.keys).size()];
                     for (int k = 0; k < shifts.length; k++) shifts[k] = shift(rnd, ForkDenEscapeTest.JITTER);
                     if (carries(level, way, way.keys, rnd.nextInt(ForkDenEscapeTest.DELAYS), shifts)) any++;
                 }
-                double near = shaken / (double) SAMPLE, far = any / (double) SAMPLE;
-                System.out.printf(java.util.Locale.ROOT, "DENCOIN %d, seed %d: shaken by 2 frames %.1f %%, by 12 from any start %.1f %%%n", way.coin, seed, 100 * near, 100 * far);
-                assertTrue(near >= Math.max(FLOOR_SHAKEN, way.shaken / 100.0), "coin " + way.coin + " shaken by 2 frames: " + near);
+                double far = any / (double) SAMPLE;
+                System.out.printf(java.util.Locale.ROOT, "DENCOIN %d, seed %d: shaken by 12 from any start %.1f %%%n", way.coin, seed, 100 * far);
                 assertTrue(far >= Math.max(FLOOR_ANY, way.any / 100.0), "coin " + way.coin + " shaken by 12 frames from any start: " + far);
             }
         }
@@ -267,13 +278,23 @@ class DenCoinsTest {
         level.enterNextRoom(fresh());
     }
 
-    /** The prizes of a visit: the camera at the start of each den shows every coin (one screen), so a player sees what he is risking. */
-    @Test void everyCoinIsInViewFromTheDoor() {
+    /** The coins lie on the second screen of the grown copse den (#960): out of view from the door, so the player finds them on his way, and past the first screen's crowd. */
+    @Test void theCopseDensCoinsLieOnItsSecondScreen() {
         Vector2 view = h.game().logicalResolution();
-        for (String room : new String[]{COPSE, FORK}) {
-            Level level = den(room);
-            Vector2 camera = level.player.roomCameraTarget();
-            for (Collectable c : coins(level)) assertTrue(c.position.x >= camera.x && c.position.x + 16 <= camera.x + view.x, "coin " + id(c) + " at " + c.position);
+        Level level = den(COPSE);
+        Vector2 camera = level.player.roomCameraTarget();
+        float room = level.currentRoomBounds().x;
+        for (Collectable c : coins(level)) {
+            assertTrue(c.position.x >= room + 640, "coin " + id(c) + " lies on the second screen: " + c.position);
+            assertTrue(c.position.x + 16 > camera.x + view.x, "coin " + id(c) + " is out of view from the door");
         }
+    }
+
+    /** The fork den has not grown yet (#1000): its two coins are in view from the door. */
+    @Test void theForkDensCoinsAreInViewFromTheDoor() {
+        Vector2 view = h.game().logicalResolution();
+        Level level = den(FORK);
+        Vector2 camera = level.player.roomCameraTarget();
+        for (Collectable c : coins(level)) assertTrue(c.position.x >= camera.x && c.position.x + 16 <= camera.x + view.x, "coin " + id(c) + " at " + c.position);
     }
 }
