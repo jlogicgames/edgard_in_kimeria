@@ -54,14 +54,26 @@ def lowest_opaque(tile_id):
 
 
 class CaveRoomsTest(unittest.TestCase):
-    TEXT, MAP, PIT = TEXT, 'forest-3', frozenset()   # PIT: the columns of a cave with no floor
+    TEXT, MAP = TEXT, 'forest-3'
+    # PIT: the columns of a cave with no floor: the tumble cave's two gaps (room x 128-288, 352-512, 704-880 and 960-1136 from column 1680)
+    PIT = frozenset(range(1688, 1698)) | frozenset(range(1702, 1712)) | frozenset(range(1724, 1735)) | frozenset(range(1740, 1751))
     CAVES, ROOT, FIRST = CAVES, ROOT, FIRST
 
     def grid(self, name):
         return layer_of(self.TEXT, name)
 
     def test_both_dens_are_caves(self):
-        self.assertEqual(['forest-copse-den', 'forest-fork-den'], sorted(cave[0] for cave in self.CAVES))
+        """forest-3's caves (#960): the two dens and the new caves, one more with every step of the build."""
+        self.assertEqual(['forest-copse-den', 'forest-fork-den', 'forest-ruts-cave', 'forest-thicket-cave', 'forest-tumble-cave'], sorted(cave[0] for cave in self.CAVES))
+
+    def test_no_two_caves_share_a_wall(self):
+        """Each cave has a wall of its own: no four typed face or far pieces in common (#960)."""
+        walls = {name: (set(cave_rooms.ROOMS[name]['face']), set(cave_rooms.ROOMS[name]['far'])) for name in cave_rooms.ROOMS}
+        names = sorted(walls)
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                for kind, label in ((0, 'face'), (1, 'far')):
+                    self.assertLess(len(walls[a][kind] & walls[b][kind]), 4, f'{a} and {b} share their {label} pieces')
 
     def test_the_binding_figures_of_the_card(self):
         copse, fork = (cave_rooms.reach(self.TEXT, next(c for c in self.CAVES if c[0] == name)) for name in ('forest-copse-den', 'forest-fork-den'))
@@ -322,6 +334,14 @@ class PlatformReachTest(unittest.TestCase):
     def test_the_unit_of_travel_is_the_games(self):
         source = (game.ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/Escalator.java').read_text(encoding='utf-8')
         self.assertIn(f'TILE_SIZE = {cave_rooms.PLATFORM_UNIT}f', source)
+
+    def test_a_rotten_log_binds_the_rock_at_its_resting_top(self):
+        """A FallingPlatform only drops from where it is authored (#960): the hero jumps off it before it gives way, so its top is the surface."""
+        limit = self.reach({'x': 192, 'y': 208}, cave_rooms.FALLING)
+        for px in (192 - cave_rooms.STEP_OUT, 192, 223, 224 + cave_rooms.STEP_OUT - 1):
+            self.assertEqual(self.at(208), limit[px], f'x {px}')
+        self.assertEqual(self.at(304), limit[500], 'far from the log only the floor binds')
+        self.assertNotIn(cave_rooms.FALLING, cave_rooms.CARRIERS)
 
     def test_other_moving_surfaces_are_still_refused(self):
         for kind in sorted(cave_rooms.CARRIERS):
