@@ -143,7 +143,7 @@ class Forest2KnotRoomsTest {
         Sword sword = new Sword();
         LegHold first = start.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast)
             .min(java.util.Comparator.comparingDouble(LegHold::getX)).orElseThrow();
-        float[] takeOffs = {97, 242, 552};
+        float[] takeOffs = {97, 242, 552, 662};
         int[] next = {0};
         return (level, me) -> {
             float teeth = first.openBoxInto(new Rectangle()).x;
@@ -163,11 +163,12 @@ class Forest2KnotRoomsTest {
         for (var o : level.objects) if (o instanceof LegHold trap && trap.getX() < x) trap.snapFromAfar();
         for (int f = 0; f < 12; f++) level.update(STEP);
         place(level, x, FLOOR);
-        boolean jumped = false;
+        boolean jumped = false, terraced = false;
         for (int f = 0; f < 120; f++) {
             h.held.clear(); h.pressed.clear();
             if (f > 5) walk(true);
             if (f > 5 && !jumped) { jump(); jumped = true; }
+            else if (jumped && !terraced && level.player.isOnGround() && level.player.hitboxBounds().x >= 662) { jump(); terraced = true; } // the terrace at the exit (#974)
             level.update(STEP);
             if (dead(level)) return false;
             if (level.atRoomExit()) return true;
@@ -264,20 +265,20 @@ class Forest2KnotRoomsTest {
         assertTrue(moments.toString().contains("ooooo"), "half a second of good starts in a row: " + moments);
     }
 
-    // -- forest-fissure: the first root, the pit (x 3264-3328), the branch the second root pierces --
+    // -- forest-fissure: the first root, the pit (x 15424-15488), the branch the second root pierces --
 
     private Hero fissureHero(Level start) {
         ForestFissureRoute route = new ForestFissureRoute(start);
         return (level, me) -> route.drive(level, h.held, h.pressed);
     }
 
-    @Test void theFissureRoomIsPassedFromEveryStart() { everyStart("forest-fissure", 7.3f, 7.7f, STARTS, 3356, 6f, this::fissureHero); }
+    @Test void theFissureRoomIsPassedFromEveryStart() { everyStart("forest-fissure", 8.97f, 9.38f, STARTS, 15516, 6f, this::fissureHero); }
 
     /** One unbroken run from beside the first root, setting off {@code wait} frames after it has sunk: lives on to the ledge. */
     private boolean rushLives(Level level, int wait) {
         level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
         EmberFissure root = ForestFissureRoute.fissures(level).get(0);
-        place(level, 3200, FLOOR);
+        place(level, 15360, FLOOR);
         boolean jetted = false;
         for (int f = 0; f < 60 * 8 && !(jetted && !root.jetActive()); f++) { jetted |= root.jetActive(); level.update(STEP); }
         for (int f = 0; f < wait; f++) level.update(STEP);
@@ -308,7 +309,7 @@ class Forest2KnotRoomsTest {
     /** The second root's column never reaches a hero who stands on the branch's left end, where he lands: a missed window costs a wait, not the room. */
     @Test void theBranchHasAPlaceToWait() {
         Level level = h.room("forest-2", "forest-fissure");
-        place(level, 3340 - HeroBody.W, ForestFissureRoute.BRANCH_TOP);
+        place(level, 15500 - HeroBody.W, ForestFissureRoute.BRANCH_TOP);
         for (int f = 0; f < 60 * 10; f++) { level.update(STEP); assertFalse(dead(level), "frame " + f); }
         assertEquals(ForestFissureRoute.BRANCH_TOP, feet(level.player.hitboxBounds()), 0.5f);
     }
@@ -387,21 +388,21 @@ class Forest2KnotRoomsTest {
         assertEquals(0, inZone);
     }
 
-    // -- forest-hollow: the second root (x 5836) and the rising swarm behind it (x 5872-5894), one jump over both --
+    // -- forest-hollow: the second root (x 17580) and the rising swarm behind it (x 17616-17638), one jump over both --
 
-    private static final float KNOT_LEFT = 5836, SWARM_RIGHT = 5894;
+    private static final float KNOT_LEFT = 17580, SWARM_RIGHT = 17638;
 
     private Hero hollowHero(Level start) {
         ForestHollowRoute route = new ForestHollowRoute(start);
         return (level, me) -> route.drive(level, h.held, h.pressed);
     }
 
-    @Test void theHollowRoomIsPassedFromEveryStart() { everyStart("forest-hollow", 11.43f, 11.43f, STARTS, SWARM_RIGHT, 1f, this::hollowHero); }
+    @Test void theHollowRoomIsPassedFromEveryStart() { everyStart("forest-hollow", 14.15f, 14.15f, STARTS, SWARM_RIGHT, 2.9f, this::hollowHero); }
 
     /** The jump over the second root, standing before it, {@code wait} frames in: 'o' he lives to the exit, 'x' he does not; {@code walk}: he runs at the root without a jump. */
     private char overTheSecondRoot(Level level, int wait, boolean walk) {
         level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-        place(level, 5800, FLOOR);
+        place(level, 17544, FLOOR);
         for (int f = 0; f < wait; f++) { level.update(STEP); assertFalse(dead(level), "the place before the root is safe, frame " + f); }
         for (int f = 0; f < 120; f++) {
             h.held.clear(); h.pressed.clear();
@@ -409,7 +410,7 @@ class Forest2KnotRoomsTest {
             if (f == 0 && !walk) jump();
             level.update(STEP);
             if (dead(level)) return 'x';
-            if (level.atRoomExit()) return 'o';
+            if (level.player.hitboxBounds().x > SWARM_RIGHT + 16 && level.player.isOnGround()) return 'o'; // past the root and the swarm, on the floor before the steps (#974)
         }
         return 'x';
     }
@@ -438,10 +439,10 @@ class Forest2KnotRoomsTest {
         return (level, me) -> route.drive(level, h.held, h.pressed);
     }
 
-    @Test void theCanopyRoomIsPassedFromEveryStart() { everyStart("forest-canopy", 9.95f, 10.37f, 360, CANOPY_STONE_RIGHT, 1f, level -> canopyHero(false)); }
+    @Test void theCanopyRoomIsPassedFromEveryStart() { everyStart("forest-canopy", 9.62f, 10.03f, 360, CANOPY_STONE_RIGHT, 1f, level -> canopyHero(false)); }
 
     /** The optional climb to the coin (#947): from every start, and back down and out alive. */
-    @Test void theCanopysCoinIsReachedFromEveryStart() { everyStart("forest-canopy", 12.85f, 13.27f, STARTS, CANOPY_STONE_RIGHT, 1.5f, level -> canopyHero(true)); }
+    @Test void theCanopysCoinIsReachedFromEveryStart() { everyStart("forest-canopy", 12.40f, 12.82f, STARTS, CANOPY_STONE_RIGHT, 1.5f, level -> canopyHero(true)); }
 
     /** The same hero without looking: the stone comes down on him, on the floor or in a jump. */
     @Test void anEvenRunThroughTheCanopysEndIsHitByTheStone() {
@@ -481,17 +482,20 @@ class Forest2KnotRoomsTest {
     /** Jumps the thorn root, strikes the RedMob, lets the leg-hold snap empty, stands short of the shards, holds Up by the lever and walks to the portal. */
     private Hero gateHero(boolean looks) {
         Sword sword = new Sword();
+        float[] takeOffs = {9437, 9512, 9912, 10087}; // the two blocks before the RedMob, the block after the jaws, the terrace at the portal (#974)
+        int[] next = {0};
         return (level, me) -> {
             LegHold trap = level.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast).findFirst().orElseThrow();
             float teeth = trap.openBoxInto(new Rectangle()).x;
             boolean waits = right(me) < teeth && right(me) > teeth - 16 && trap.phase() != LegHold.Phase.SHUT;
             if (!waits && !(looks && ScriptedAnswers.shardsAhead(level))) walk(true);
+            if (next[0] < takeOffs.length && me.x >= takeOffs[next[0]] && level.player.isOnGround()) { jump(); next[0]++; }
             if (level.player.canInteract()) h.held.add(Input.Keys.W);
             sword.answer(level, me);
         };
     }
 
-    @Test void theGateRoomIsPassedFromEveryStart() { everyStart("forest-gate", 7.95f, 8.78f, STARTS, GATE_STONE_RIGHT, 3f, level -> gateHero(true)); }
+    @Test void theGateRoomIsPassedFromEveryStart() { everyStart("forest-gate", 8.40f, 9.23f, STARTS, GATE_STONE_RIGHT, 3f, level -> gateHero(true)); }
 
     @Test void anEvenRunOverTheGatesShutJawsIsHitByTheStone() {
         Level level = h.room("forest-2", "forest-gate");

@@ -157,6 +157,12 @@ class RoomReplayTest {
         }
     }
 
+    @Test void forestEntryAsksForItsJumps() {
+        measure("forest-entry", 0, ENTRY_JUMPS);
+        assertEquals(4, jumpCounts("forest-entry")[0], "jumps of the mastered route (D271)");
+        assertEquals(2, jumpCounts("forest-entry")[1], "the chain of required jumps beside a threat (D271)");
+    }
+
     @Test void forestEntryRequiredRouteFitsTwentySeconds() {
         assertEquals(ENTRY_S, measure("forest-entry", 0, ENTRY_JUMPS), PIN_MARGIN, "the card's beat time (D105)");
     }
@@ -165,6 +171,24 @@ class RoomReplayTest {
         assertEquals(WALLS_S, measure("forest-walls", 1, WALLS_JUMPS), PIN_MARGIN, "the card's beat time (D105)");
     }
     /** #366: wait short of each fissure until a jet ends; jump on to the branch through the second jet and on to the ledge. */
+    @Test void forestWallsAsksForItsJumps() {
+        measure("forest-walls", 1, WALLS_JUMPS);
+        assertEquals(4, jumpCounts("forest-walls")[0], "jumps of the mastered route (D271)");
+        assertEquals(4, jumpCounts("forest-walls")[1], "the chain of required jumps beside a threat (D271)");
+    }
+
+    @Test void forestFissureAsksForItsJumps() {
+        measure("forest-fissure", 2, new float[]{});
+        assertEquals(4, jumpCounts("forest-fissure")[0], "jumps of the mastered route (D271)");
+        assertEquals(2, jumpCounts("forest-fissure")[1], "the chain of required jumps beside a threat (D271)");
+    }
+
+    @Test void forestHollowAsksForItsJumps() {
+        measure("forest-hollow", 6, new float[]{});
+        assertEquals(4, jumpCounts("forest-hollow")[0], "jumps of the mastered route (D271)");
+        assertEquals(2, jumpCounts("forest-hollow")[1], "the chain of required jumps beside a threat (D271)");
+    }
+
     @Test void forestFissureRequiredRouteFitsTwentySeconds() {
         assertEquals(FISSURE_S, measure("forest-fissure", 2, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
     }
@@ -189,11 +213,23 @@ class RoomReplayTest {
     }
 
     /** #852 (D206): jump the thorn root, beat the RedMob, stand short of the leg-hold until it snaps empty and walk over it shut, pull the lever (the shared route holds Up beside it) and walk to the portal, which is live a second after the pull. */
+    @Test void forestGateAsksForItsJumps() {
+        measure("forest-gate", 11, GATE_JUMPS);
+        assertEquals(4, jumpCounts("forest-gate")[0], "jumps of the mastered route (D271)");
+        assertEquals(2, jumpCounts("forest-gate")[1], "the chain of required jumps beside a threat (D271)");
+    }
+
     @Test void forestGateRequiredRouteFitsTwentySeconds() {
         assertEquals(GATE_S, measure("forest-gate", 11, GATE_JUMPS), PIN_MARGIN, "the card's beat time (D105)");
     }
+    @Test void forestCanopyAsksForItsJumps() {
+        measure("forest-canopy", 8, new float[]{1290, 1416, FUNGUS_JUMP, ROOT_JUMP});
+        assertEquals(4, jumpCounts("forest-canopy")[0], "jumps of the mastered route (D271)");
+        assertEquals(2, jumpCounts("forest-canopy")[1], "the chain of required jumps beside a threat (D271)");
+    }
+
     @Test void forestCanopyRequiredRouteFitsTwentySeconds() {
-        assertEquals(CANOPY_S, measure("forest-canopy", 8, new float[]{1416, FUNGUS_JUMP, ROOT_JUMP}), PIN_MARGIN, "the card's beat time (D105)");
+        assertEquals(CANOPY_S, measure("forest-canopy", 8, new float[]{1290, 1416, FUNGUS_JUMP, ROOT_JUMP}), PIN_MARGIN, "the card's beat time (D105)");
     }
     @Test void forestForkRequiredRouteFitsTwentySeconds() {
         assertEquals(FORK_S, measure("forest-fork", 11, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
@@ -220,13 +256,13 @@ class RoomReplayTest {
     private static final float LEGHOLD_FLOOR_BELOW = 284;
     /** Seconds from the room's start at which the mastered route first stands short of the leg-hold's open teeth: the soonest a death at them can replay from (D105's retry), -1 before it. */
     private float legHoldArrival = -1;
-    private static final float[] ENTRY_JUMPS = {80, 225, 540}, WALLS_JUMPS = {}, ROOST_JUMPS = {4554};
+    private static final float[] ENTRY_JUMPS = {80, 225, 540, 645}, WALLS_JUMPS = {}, ROOST_JUMPS = {4554};
     /** #947: the gate room's thorn root is gone, so nothing in it is jumped. */
-    private static final float[] GATE_JUMPS = {};
+    private static final float[] GATE_JUMPS = {9420, 9495, 9895, 10070};
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
-    private static final float GATE_LEGHOLD_ARRIVAL_S = 3.77f;
+    private static final float GATE_LEGHOLD_ARRIVAL_S = 4.28f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.93f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 6.90f, FISSURE_S = 7.17f, GLADE_S = 9.50f, ROOST_S = 5.45f, HOLLOW_S = 11.38f, RIDGE_S = 9.65f, COPSE_S = 17.25f, GATE_S = 6.95f, CANOPY_S = 8.48f, FORK_S = 16.53f;
+    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.93f, MOB_S = 5.23f, ENTRY_S = 5.50f, WALLS_S = 6.90f, FISSURE_S = 7.15f, GLADE_S = 9.50f, ROOST_S = 5.45f, HOLLOW_S = 14.10f, RIDGE_S = 9.65f, COPSE_S = 17.25f, GATE_S = 7.50f, CANOPY_S = 8.57f, FORK_S = 16.53f;
     private static final float PIN_MARGIN = 0.1f;
     /** #331: the glade on a collection return, the wolf gone with its body (D101). */
     private static final float GLADE_RETURN_S = 7.33f;
@@ -357,7 +393,7 @@ class RoomReplayTest {
         Level level = new Level(assets, game, player(), "forest-2", Rectangle::new);
         while (!level.currentRoomName().equals("forest-canopy")) { secureCombatAndCoins(level); level.enterNextRoom(player()); }
         secureCombatAndCoins(level);
-        float firstPass = replay(level, "forest-canopy", new float[]{1386, 1476, 1571, ROOT_JUMP});
+        float firstPass = canopyCoinRoute(level); // the climb over block, branch and the rotten logs (D271 put a hurdle block before the RedMob, so the fixed jump list no longer reaches log 115)
         within("firstPass", firstPass, COLLECTION_LIMIT);
         var firstPlatform = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 115);
         assertTrue(firstPlatform.isFalling(), "Real movement and jumps must touch platform 115");
@@ -601,6 +637,8 @@ class RoomReplayTest {
 
     private float replay(Level level, String route, float[] jumps, boolean artifactsRoute) {
         Player player = level.player;
+        com.jlogicsoftware.kimeria.testsupport.RouteJumps meter = new com.jlogicsoftware.kimeria.testsupport.RouteJumps();
+        lastMeter = meter;
         int jump = 0, lastJumpFrame = -2;
         boolean actionWasDown = false, wasMechanism = false;
         // #366: the fissure room is passed by timing, not at fixed x: the shared route waits for each jet to end.
@@ -673,14 +711,40 @@ class RoomReplayTest {
             actionWasDown = action;
             // Match KimeriaGame.render: scale the world step, but keep keyboard buffering on real time.
             level.update(REAL_STEP * timeScale);
+            meter.observe(player);
             assertFalse(player.isGotHit(), route + " died at frame " + frame + " at " + player.position);
             // Stop this pickup exercise before Checkpoint secures it, so retries test rollback.
             if (artifactsRoute && route.startsWith("forest-1") && level.rangedStock.count() == 3)
                 return (frame + 1) * REAL_STEP;
-            if (level.atRoomExit() || player.getState() == Player.State.DISAPPEARING)
+            if (level.atRoomExit() || player.getState() == Player.State.DISAPPEARING) {
+                // the exit may be reached in the air (a jump onto a terrace): let the jump land so the meter counts it, the time stays the frame of the exit
+                held.clear(); pressed.clear();
+                for (int settle = 0; settle < 120 && !player.isOnGround(); settle++) { level.update(REAL_STEP * timeScale); meter.observe(player); }
                 return (frame + 1) * REAL_STEP;
+            }
         }
         fail(route + " failed to reach its actual exit within 30 seconds; position=" + player.position);
         return 0;
+    }
+
+    /** The route test's jump meter of the last {@link #measure}. */
+    private com.jlogicsoftware.kimeria.testsupport.RouteJumps lastMeter;
+
+    /**
+     * D271: {required jumps, longest chain} of the last measured route, by the definitions of {@code RouteJumps}: floor traps are the
+     * hero's own ground hazards, threats every monster and falling hazard of the map (the chain needs one within 96 px).
+     */
+    private int[] jumpCounts(String route) {
+        String mapName = route.startsWith("forest-1") ? "forest-1" : Set.of("forest-glade", "forest-ridge", "forest-copse", "forest-fork").contains(route) ? "forest-3" : "forest-2";
+        var map = com.jlogicsoftware.kimeria.tiled.TiledMapData.load("tiles/" + mapName + ".tmx", assets);
+        java.util.List<Rectangle> solids = new java.util.ArrayList<>(), traps = new java.util.ArrayList<>(), threats = new java.util.ArrayList<>();
+        Set<String> trapTypes = Set.of("LegHold", "ThornRoot", "ThornTuft", "LanceRoot", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus", "Puffball", "Snare");
+        Set<String> threatTypes = Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie");
+        for (var o : map.layer("Collisions")) if (!"Wall".equals(o.type)) solids.add(new Rectangle(o.x, o.y, o.width, o.height));
+        for (var o : map.layer("SpawnPoints")) {
+            if (trapTypes.contains(o.type)) traps.add(new Rectangle(o.x, o.y, o.width, o.height));
+            if (threatTypes.contains(o.type)) threats.add(new Rectangle(o.x, o.y, o.width, o.height));
+        }
+        return new int[]{lastMeter.required(solids, traps), lastMeter.longestChain(solids, traps, threats)};
     }
 }
