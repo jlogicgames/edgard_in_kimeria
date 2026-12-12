@@ -138,8 +138,8 @@ FOREST_3 = {
     'forest-perch': (('near-fern', -88, 0),),   # a thrower, rotten logs or a stone: no canopy (D113)
     'forest-burr': (('near-fern', -88, 0),),   # a thrower, rotten logs or a stone: no canopy (D113)
     'forest-quill': (('near-fern', -88, 0),),
-    'forest-tumble': (('near-fern', -88, 0),),
-    'forest-ruts': (('near-fern', -88, 0),),
+    'forest-tumble': (('near-fern', -200, 0),),
+    'forest-ruts': (('near-fern', -330, 0),),
     'forest-cones': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
     # a stone: no canopy (D113)
     'forest-glade': (('near-fern', -88, 0), ('roots-curtain', 60, -16)),
@@ -149,7 +149,7 @@ FOREST_3 = {
     'forest-teeth': (('near-fern', -88, 0),),   # a stone or a thrower: no canopy (D113)
     'forest-chimes': (('near-fern', -88, 0),),
     'forest-wolfrun': (('near-fern', -88, 0),),   # a stone or a thrower: no canopy (D113)
-    'forest-thicket': (('near-fern', -88, 0),),
+    'forest-thicket': (('near-fern', -200, 0),),
     'forest-brow': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
     'forest-fork': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113), and no hanging piece right of it in this list (it would sweep over the stone's column; MIDDLE's are measured)
     'forest-boss': (('rise-reeds', 426, 130),),
@@ -170,6 +170,9 @@ FOREST_3 = {
 # The lore-page chains (#777, D199) stand in the left 100 px of forest-1-deadfall, -spider and -hive: their giant left leaf moved from -128 to -205,
 # and the spider room's roots-curtain 96 to 164 and its reeds 144 to 172, so that no piece covers a step or a page (rule B).
 # The lore-page step of forest-canopy (#777, D199) stands at room x 24 to 56 (the page over it at 24 to 40): its reeds moved from -58 to -75 for the same reason.
+# The portals of the forest-3 caves (#960) stand on stacked one-way ledges over the entrance of forest-tumble, forest-ruts and forest-thicket, in the
+# room's left 150 px and up to 230 px down: the pieces that reached them moved left, the least that clears them (near-fern -88 to -200, and to -330 in
+# forest-ruts, whose ledges stand under it; forest-thicket's rise-reeds -58 to -160), so that no piece covers a ledge (rule B).
 NEAR = {
     'forest-1-escalators': (('edge-giant-left', -160, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
                             ('edge-giant-low-c', 560, 288)),
@@ -371,7 +374,7 @@ MIDDLE = {
     'forest-teeth': (('near-sprig', 664, 0), ('near-sprig', 336, 0), ('rise-reeds', 190, 130), ('near-sprig', 1471, 0), ('near-sprig', 1114, 0), ('rise-reeds', 1525, 130)),
     'forest-chimes': (('near-sprig', 503, 0), ('near-sprig', 255, 0), ('near-sprig', 750, 0), ('rise-reeds', 610, 130)),
     'forest-wolfrun': (('rise-reeds', -58, 130), ('near-sprig', 580, 0), ('near-sprig', 294, 0), ('near-sprig', 930, 0), ('near-sprig', 1169, 0)),
-    'forest-thicket': (('near-sprig', 605, 0), ('near-sprig', 306, 0), ('near-sprig', 904, 0), ('rise-reeds', -58, 130), ('rise-fern', 1103, 112)),
+    'forest-thicket': (('near-sprig', 605, 0), ('near-sprig', 306, 0), ('near-sprig', 904, 0), ('rise-reeds', -160, 130), ('rise-fern', 1103, 112)),
     'forest-brow': (('near-sprig', 554, 0), ('near-sprig', 281, 0), ('near-sprig', 789, 0), ('rise-reeds', 184, 130)),
     'forest-fork': (('near-sprig', 1359, 0), ('near-sprig', 797, 0), ('near-sprig', 516, 0), ('near-sprig', 1078, 0), ('near-sprig', 1921, 0), ('near-sprig', 1640, 0), ('near-sprig', 2202, 0), ('rise-reeds', 107, 130), ('rise-reeds', 2468, 130)),
 }

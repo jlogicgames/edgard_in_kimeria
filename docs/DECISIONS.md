@@ -3874,6 +3874,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   with no measured body fails; a map with more than one non-scenery tile layer fails (the game overwrites layer by layer, last wins); the 128 px body camera step
   is enough because a 4 px sweep gave identical results for every kind and map (measured).
 
+- **Update ([#1001](https://github.com/jlogicgames/edgard_in_kimeria/issues/1001), 2026-12-12, the author keeps it):** `tools/check_contrast.py` (`bodiless_bats`) exempts a `Bat` that has no measured body spot because every column it flies in is an open pit, in a map with a `Deadline`: a body there falls out of the room and is never at rest on the screen, so it carries no pixels to measure (`FallenEnemy`, `Bat`). A bat with a floor under it, or in a map with no `Deadline`, is measured as before, and a dynamic block in its column still fails the gate. `forest-tumble-cave` hangs three bats over its two gaps (the first user); to be judged again after the playtest.
+
 - **Update ([#571](https://github.com/jlogicgames/edgard_in_kimeria/issues/571), 2026-11-21, [D117](#d117-a-monster-body-keeps-its-live-palette-ink-and-moon-rim-the-pose-is-the-cue-571-2026-11-21)):** the monster bodies are no longer held in the decor band
   (outline 0.08 to 0.20): they keep their live palette and are measured as active at every spot of `BODY_SWEEP`.
 
@@ -7925,3 +7927,12 @@ points above are met where the text does not say, and what was added:
 - **Built:** `KimeriaGame.roomDeaths`, an `int[]` made at level load (`Level.roomCount`), indexed by `Level.currentRoomIndex` and capped at `FifthDeathPage.DEATH` once the page has shown; a death allocates nothing. The long room and the cave it opens keep separate counts. Nothing is saved: Continue and Restart Level count a room again from zero (the author's decision was "once per room"; a restart is a new attempt at the level), the `run-deaths` key is no longer written and `SavedProgress.clear` still removes it from an older save. `SavedProgress.runDeaths` and `setRunDeaths` are gone.
 - **Gate:** `KimeriaGameDeathTimingTest` (`thePageComesOncePerRoomAndEveryRoomCountsItsOwn`, `deathsInDifferentRoomsDoNotAddUpAndARestartOrContinueStartsTheCountAgain`), `SavedProgressTest`.
 - **Amended:** D217 (its fifth-death rule). Not amended: the page's look, text and length.
+
+## D277. A cave's aim is a band, not a point ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000), 2026-12-12, details D205, D261)
+
+- **Rule (the author, 2026-12-12):** the aim of a cave, the share of imprecise tries that get out, is met within **±2 percentage points**, and ±3 is also accepted.
+  An aim of about 12 % is met anywhere from 10 to 14 %, and 9 to 15 % is still fine; about 50 % is met from 48 to 52 %, and 47 to 53 % is still fine.
+- **Why:** the share is measured with scripted heroes on a few seeds and moves by a point or two from seed to seed; a cave is not to be retuned or redrawn to chase the
+  exact number. The forest-3 hell dens could not hit 12 % exactly with today's first screen (#1000), which they already meet inside the band.
+- **How to apply:** build to the aim, measure on four seeds, and stop once every seed lies within ±3 points; the card states the aim, the measured range and the band. A
+  cave's test pins the band it measured (for example 45 to 55 % for an aim of 50), never wider than ±3 points around the measured range without a decision.

@@ -48,7 +48,7 @@ class CaveSideRoomTest {
                 if (layout.isSide(i)) sides++;
             }
         }
-        assertEquals(5, sides, "the guard cave, the copse den, the fork den, the burrow cave and the verge den");
+        assertEquals(8, sides, "the guard cave, the copse den, the fork den, the tumble cave, the ruts cave, the thicket cave, the burrow cave and the verge den");
     }
 
     @Test void onlyASideRoomMayBeACave() {

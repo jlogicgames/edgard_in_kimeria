@@ -1583,7 +1583,7 @@ y 304 ======================================================
 | Beats | rolling-trunk@14000, proximity-thorn@14128, bat-enemy@14240, rolling-trunk@14470 |
 | Beat time | 15.82 (`Forest3TrunkARoomsTest`) |
 | First meeting | rolling-trunk: beat 1, pocket at x 13744, the hollow itself (floor y 352): he sets the trunk off at its line, and it rolls over him and breaks (`FirstMeetingPocketTest.forestTumbleTheTrunk`) |
-| Optional | none; no coin and no page |
+| Optional | the tumble cave's decoy portal on the ledges over the entrance (#960); no coin and no page on the route |
 | D26 | the exit is reachable: each trunk rolls once and is gone, a hollow can be jumped out of, and the bat never stops |
 | Hints | none (forest-3 has none, D33) |
 | Landmark | the trunk rolling over the hero's head |
@@ -1593,6 +1593,113 @@ y 304 ======================================================
 - `Room` (id 7272, `leaves` 10), `RoomStart` (id 7273) (13576, 176), `RoomExit` (id 7274) x 14560-14576, y 256-304.
 - Floors (ids 7254-7265): the bank x 13568-13648 top y 224, x 13648-13728 and x 13760-13888 top y 304, the first hollow x 13728-13760 (floor y 352), the hill's steps (ids 8290-8293) x 13888-13952 top y 288 to 240, its top x 13952-14016 y 224, x 14016-14224 top y 304, the second hollow x 14224-14256, x 14256-14432 top y 304, the second bump x 14432-14528 top y 288 and 272, x 14528-14592 top y 304; walls (ids 7266, 7267).
 - `RollingTrunk` (id 7268) x 13960, line x 13824; `ThornRoot` (id 7269) x 14120, top y 280; `Bat` (id 7270) x 14232, top y 220, `offPos` 4.375, vertical; `RollingTrunk` (id 7271) x 14456, line x 14320.
+
+### forest-tumble-cave
+
+| Field | Value |
+| --- | --- |
+| Level | forest-3, side room of `forest-tumble` (1280 px, x 26880-28160; not in the linear list, [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), [D261](DECISIONS.md#d261-a-caves-width-goes-by-its-level-960-2026-12-11-amends-d205)) |
+| Role | challenge |
+| Shape | cave |
+| Purpose | The gap, a simple cave with a page ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)): two gaps in the floor crossed on rotten logs that give way, an islet in each where the hero stops while a stone falls, and a bat over the logs. |
+| Introduces | - |
+| Develops | - |
+| Combines | - |
+| Repeats | crumble-support, falling-stone, bat-enemy, lore-page |
+| Mastered route | the escape, measured, not a time budget (D173): **68.35 to 69.4 % of 2000 imprecise tries get out** on each of four seeds (the aim is 70 %, met within D277's band of 2 points; `Forest3CavesTest` runs 1000 on each seed and holds the mean of the four within 3 points of it). A try that falls or is hit ends there; no hop is "missed and played on" here, a hop either lands on a log or the hero falls. The learned route is 19.1 s from the entrance (1148 frames, three waits for a bat in them): to the floor's end and wait for the first bat to be low (it is crossed 64 frames after the take-off), run the logs (take-offs at body-centre x 112, 190 and 256 for the first, second and the islet; steer to the near half of each log), stop on the islet's near end (x 298) while its stone falls (the stone is drawn first, the hero waits for it to be spent), then the three hops of the second half of the gap (340, 404 and 468), a walk over the floor, the second gap in the same way (692, 770 and 846), a stop on its islet while the second stone falls and the last bat is low, and three hops over its logs to the floor (950 or 956, 1012, 1084). The imprecise hero is the dens' one: started up to 1 s late, and each of the 17 timed actions (twelve take-offs, five waits) moved by up to 12 frames (26 px). A log is 32 px wide and gives way 0.5 s after it is landed on, so a late take-off walks him off its end: what costs the tries is the late hop, and the bat that is low there |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole side room, instantly (D3): the hero stays in it and the logs, the bats and the stones are rebuilt. A try is up to about 21 s (a start up to 1 s late and the waits; a cave may run over 20 s, the author, 2026-12-11, D230). After **15 deaths in a row** in one stay a violet return portal opens at the left (`ReturnPortal`, room x 16-24, y 256-304; [TRAPS.md](TRAPS.md#decoy-portal-decoyportal)). The pause menu's Restart Level always works |
+| Optional | lore page 4 ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) on the high log of the second gap (a `Collectable`, `page` 4, room x 1024, map y 192, top y 176; the SpawnPoints layer is drawn 16 px up): from the islet's near end the hero hops up onto the log (take-off 950, landing 1026, 64 px up), takes the page and drops over the last log to the floor; 19.8 s (1190 frames). The first gap's high log (x 408) is empty. A death in the cave loses the page, carried out it is the hero's (D26, D199; `Forest3CavesTest`). **Open: two caves hold page 4** (`forest-2`'s page 4, id 1767, stays until the pages move; [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) tracks it) |
+| D26 | nothing one-shot closes the way out: the portal back is on the floor against the right wall, a fallen log never carries him, and no answer needs ammunition. A hero who falls dies at the room's Deadline and begins again at the entrance |
+| Hints | none |
+| Landmark | the gap with the logs hanging over it |
+| Look | a **cave** ([ART_DIRECTION.md](ART_DIRECTION.md#cave-side-rooms-873-playtest-5-f6-the-authors-decision-of-2026-12-06)): the hanging rock is typed in `tools/cave_rooms.py`; its wall (face and far pieces) is its own. A rotten log moves nothing the roof rule reads: the rule takes its resting top as the surface (`PlatformReachTest.test_a_rotten_log_binds_the_rock_at_its_resting_top`). Built frame: [tumble cave](references/soft-caves/built-tumble-cave.png) |
+| Side of | forest-tumble |
+| Status | built 2026-12-12 ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) from the draft in [FOREST_CAVES_DRAFTS.md](FOREST_CAVES_DRAFTS.md); measured with scripted heroes, not played by a person yet. As drafted: the floor, two islets, ten logs, three bats, two "ahead" stones, the page. The portal does not stand where `forest-tumble` has room for it on the ground: every stretch of its floor lies within 96 px of a rolling trunk's whole roll, a thorn root or the bat, and the way back must stand clear of them (`check_tiled_links.py`, `check_decoys`). It stands on the upper of two stacked one-way ledges over the entrance (x 13584-13648 @152 and x 13600-13728 @80, 72 px apart), the way back on the upper one at x 13690: a hero who comes back stands above the entrance, out of every trunk's roll. No running jump from the entrance ledge and no jump over the first hollow enters it (`Forest3CavesTest`) |
+| Decisions | D3, D26, D45, D167, D173, D199, D205, D209, D260, D261 |
+
+| Object | Place (x from the room's left edge) | Note |
+| --- | --- | --- |
+| `RoomStart` | x 32, floor | |
+| floor | x 0-128, 512-704 and 1136-1280, top y 304 | between them two gaps with the Deadline under them |
+| islets | x 288-352 and x 880-960, top y 272 | solid |
+| rotten logs (`FallingPlatform`, `skin` log, 32 x 16) | x 168 @288, 232 @280, 392 @288, 456 @288 and 408 @208; 736 @288, 808 @280, 992 @288, 1064 @288 and 1016 @208 | the high ones (@208) are the optional stops |
+| `Bat` (vertical) | x 216, 440 and 1048, map y 240, `offNeg` 2, `offPos` 2 | the three are in step; the third hangs 8 px right of the draft, clear of the high log (`tools/check_contrast.py` cannot vouch for a bat over a rotten log). **No slack:** its 16 px column (x 1048-1064) touches the high log (1016-1048) and the low log (1064-1096) exactly at their edges, and the gap between those logs is as wide as the bat; the gate passes only because its bounds are strict. Move the bat or either log by 1 px and `validateContrast` fails on the `FallingPlatform`: re-measure then |
+| `FallingStone` ("ahead") | x 312 and x 912, lip top y 48, zones x 200-336 and 800-936, y 128-304 | the stone lands on the islet's far half; the near end is safe |
+| `Collectable` (page 4) | x 1024, map y 192 | on the high log of the second gap |
+| `RoomExit` (portal) | x 1248-1264, y 256-304 | |
+| `DecoyPortal` (in `forest-tumble`) | x 13608-13640, y 32-80 | on the upper ledge; the ledges are `Platform`s at x 13584 @152 (64 px) and x 13600 @80 (128 px) |
+
+### forest-ruts-cave
+
+| Field | Value |
+| --- | --- |
+| Level | forest-3, side room of `forest-ruts` (1280 px, x 28256-29536; not in the linear list, [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), [D261](DECISIONS.md#d261-a-caves-width-goes-by-its-level-960-2026-12-11-amends-d205)) |
+| Role | challenge |
+| Shape | cave |
+| Purpose | The spore run, a simple cave with nothing to take ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)): four bats bobbing over the floor out of step and two puffballs between them; can you hold your hand? |
+| Introduces | - |
+| Develops | - |
+| Combines | - |
+| Repeats | bat-enemy, puffball |
+| Mastered route | the escape, measured, not a time budget (D173): **65.8 to 68.2 % of 2000 imprecise tries get out** on each of four seeds (the aim is 65 %; the mean of the four seeds is 66.6 %, inside D277's band of 2 points, though the seed 31337 alone is 68.2 %; `Forest3CavesTest` runs 1000 on each seed and holds the mean within 3 points of the aim). A try that is hit ends there. The learned route is 12.8 s from the entrance (770 frames, four waits for a bat in them): to a bat's column and wait there until it has risen out of the way, run under it, jump the puffball's cloud at x 260 and again at 828 (a running jump from 28 px before the cloud clears it by half its apex, whatever the puffball's breath), and on to the exit. The imprecise hero is the dens' one: started up to 1 s late, and each of the 6 timed actions (four waits, two take-offs) moved by up to 12 frames (26 px). What costs the tries is the late wait under a bat (the bat is low again within about half a second of rising clear: its box top ranges from 244 to 249 down to 288, the head of a standing hero is at 276 and the bat's body (its box top plus 15) is clear of it above 261) and the late take-off at a puffball (a hop begun after the hero is over the cloud's edge, which breathes 0.9 s in 2.5 s). Nothing is "missed and played on" here: a hit ends the try |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole side room, instantly (D3): the hero stays in it and the bats and the puffballs are rebuilt (a puffball restarts at its authored phase). A try is about 14 s. After **15 deaths in a row** in one stay a violet return portal opens at the left (`ReturnPortal`, room x 16-24, y 256-304; [TRAPS.md](TRAPS.md#decoy-portal-decoyportal)). The pause menu's Restart Level always works |
+| Optional | none: no coin, no page, no fireball. The one-way ledge at x 1056-1120 @240 is empty (it is a way over the last bat, and a place to stand, nothing more). In `forest-ruts` the cave's decoy portal ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)) stands on two stacked one-way ledges over the entrance (x 14608-14672 @152 and x 14608-14736 @80), nothing is on them |
+| D26 | nothing one-shot closes the way out: the portal back is on the floor against the right wall and no answer needs ammunition |
+| Hints | none |
+| Landmark | the four bats bobbing over the floor, the puffballs on it |
+| Look | a **cave** ([ART_DIRECTION.md](ART_DIRECTION.md#cave-side-rooms-873-playtest-5-f6-the-authors-decision-of-2026-12-06)): the hanging rock is typed in `tools/cave_rooms.py`; its wall (face and far pieces) is its own. Built frame: [ruts cave](references/soft-caves/built-ruts-cave.png) |
+| Side of | forest-ruts |
+| Status | built 2026-12-12 ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) from the draft in [FOREST_CAVES_DRAFTS.md](FOREST_CAVES_DRAFTS.md); measured with scripted heroes, not played by a person yet. As drafted: a full-width floor, four vertical bats, two puffballs (period 2.5 s, cloud 0.9 s, the second a half period behind the first) and the empty ledge. The bats' ranges differ (box top 244 to 249, bottom 288) so that they are out of step and each rises 12 to 17 px above the clear line (261), the width of the windows that set the share. The portal stands on the upper of two stacked one-way ledges over the entrance of `forest-ruts` (x 14608-14672 @152 and x 14608-14736 @80, 72 px apart, clear of the room's wall; the bank is 72 px under the first), the way back on the upper one at x 14672, out of every trunk's roll (`check_tiled_links.py`, `check_decoys`: a way back must stand 96 px clear of every lethal reach). Two hops up from the entrance bank take him in; no running jump from the bank and no jump from the floor does (`Forest3CavesTest`) |
+| Decisions | D3, D26, D45, D167, D173, D205, D209, D260, D261 |
+
+| Object | Place (x from the room's left edge) | Note |
+| --- | --- | --- |
+| `RoomStart` | x 32, floor | |
+| floor | x 0-1280, top y 304 | no gaps |
+| `Bat` (vertical) | x 180 y 248 (`offPos` 2.5), x 400 y 247 (2.5625), x 760 y 249 (2.4375), x 960 y 244 (2.75); `offNeg` 0 | out of step; box top at its highest 244 to 249, 288 at its lowest |
+| `Puffball` | x 290 and x 860, floor, 16 x 16; `period` 2.5, `cloud` 0.9, `phase` 0 and 1.25 | the second is half a period behind the first |
+| one-way ledge | x 1056-1120 @ 240 | empty |
+| `DecoyPortal` (in `forest-ruts`) | x 14608-14640, y 32-80 | on the upper ledge; the ledges are `Platform`s at x 14608 @152 (64 px) and x 14608 @80 (128 px) |
+| `RoomExit` | x 1248, floor | |
+| `ReturnPortal` | x 16, floor | opens after 15 deaths |
+
+### forest-thicket-cave
+
+| Field | Value |
+| --- | --- |
+| Level | forest-3, side room of `forest-thicket` (1280 px, x 29632-30912; not in the linear list, [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), [D261](DECISIONS.md#d261-a-caves-width-goes-by-its-level-960-2026-12-11-amends-d205)) |
+| Role | challenge |
+| Shape | cave |
+| Purpose | The briar run, a hard cave with nothing to take ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)): two pairs of brambles face each other across a stretch of floor with a swarm bobbing over it, and a stone that falls ahead of him after each pair; over or under? |
+| Introduces | - |
+| Develops | - |
+| Combines | - |
+| Repeats | bramble, mosquito-swarm, falling-stone |
+| Mastered route | the escape, measured, not a time budget (D173): **39.45 to 41.45 % of 2000 imprecise tries get out** on each of four seeds, mean 40.3 % (the aim is 40 %, met within D277's band of 2 points; `Forest3CavesTest` runs 1000 on each seed and holds the mean of the four within 3 points of it). A try that is hit ends there. The learned route is about 21 s from the entrance (about 1250 frames, with its waits; a cave may run over 20 s, the author, 2026-12-11, D230): to the first root, wait there until the first arm has just withdrawn, hop its pillar and arm in one jump (take-off at body-centre x 140), stand in the gap (x 269) until the swarm is near its top and go under it, wait at the second arm (x 337) until it has withdrawn and hop its arm and root (337), stand still while the stone that its far side wakes falls, and the same again: the third arm (take-off 714), the gap (845), the second swarm, the fourth arm (913), the second stone, and out. Every place where he waits stands at least 16 px clear of an arm's tip and of a swarm's column on both sides, so that a hero who stops a few pixels off is still safe. The imprecise hero is the dens' one: started up to 1 s late, and each of the 12 timed actions (four waits for an arm, four take-offs, two waits for a swarm, two for a stone) moved by up to 12 frames (26 px). What costs the tries is the late go under a swarm: it bobs between y 251 and 284 (box top), is clear of his head only above 258, so it is high enough for about half a second of each bob, and the walk under its 22 px column takes 0.3 s |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole side room, instantly (D3): the hero stays in it and the arms, the swarms and the stones are rebuilt (an arm restarts at its authored phase). A try is up to about 23 s. After **15 deaths in a row** in one stay a violet return portal opens at the left (`ReturnPortal`, room x 16-24, y 256-304; [TRAPS.md](TRAPS.md#decoy-portal-decoyportal)). The pause menu's Restart Level always works |
+| Optional | none: no coin, no page, no fireball. The one-way ledge at x 608-704 @240 is empty, clear of every swarm and stone (the draft's x 840-920 lay under the second swarm, which does not fly through a ledge: the map gate forbids it). In `forest-thicket` the cave's decoy portal ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123)) stands on three stacked one-way ledges over the entrance (x 19728-19792 @232, x 19728-19824 @160 and x 19728-19856 @88), nothing is on them |
+| D26 | nothing one-shot closes the way out: the portal back is on the floor against the right wall and no answer needs ammunition |
+| Hints | none |
+| Landmark | the four pillars with a bramble at the foot of each, a swarm in each gap |
+| Look | a **cave** ([ART_DIRECTION.md](ART_DIRECTION.md#cave-side-rooms-873-playtest-5-f6-the-authors-decision-of-2026-12-06)): the hanging rock is typed in `tools/cave_rooms.py`; its wall (face and far pieces) is its own. Built frame: [thicket cave](references/soft-caves/built-thicket-cave.png) |
+| Side of | forest-thicket |
+| Status | built 2026-12-12 ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) from the draft in [FOREST_CAVES_DRAFTS.md](FOREST_CAVES_DRAFTS.md); measured with scripted heroes, not played by a person yet. Changes from the draft: a bramble must be rooted in a solid face over its band (`Bramble.placementProblem`), so each stands against a 16 x 32 px pillar the hero hops, and the roots moved to tile columns (x 192, 368, 768 and 944, arms of 48 px, the shortest the bramble allows, not 200, 400, 780 and 980 of 64 px: the pairs are spread so that every waiting place is 16 px clear of each arm and swarm); the swarms hang at x 292 and 868 and bob between y 251 and 284 (the draft's y 200-290 reached the floor, which the map gate forbids); the pairs' phases are 0 and 1.6 s, 0.8 and 2.4 s, so no two arms are out together. The portal stands on the top of three stacked one-way ledges over the entrance of `forest-thicket` (x 19728-19792 @232, x 19728-19824 @160 and x 19728-19856 @88, 72 px apart, clear of the room's wall), the way back on the top one at x 19800 (`check_decoys`: 96 px clear of every lethal reach). Three hops up from the start floor take him in; no running jump from it does (`Forest3CavesTest`) |
+| Decisions | D3, D26, D45, D167, D173, D205, D209, D230, D260, D261 |
+
+| Object | Place (x from the room's left edge) | Note |
+| --- | --- | --- |
+| `RoomStart` | x 32, floor | |
+| floor | x 0-1280, top y 304 | no gaps |
+| pillars (solid, 16 x 32) | x 176, 416, 752 and 992, top y 272 | the roots' faces |
+| `Bramble` | x 192 (root left), x 368 (root right), x 768 (root left), x 944 (root right); reach 48, `period` 3.25, `hold` 0.9, `phase` 0, 1.6, 0.8 and 2.4 | each rooted at a pillar's face |
+| `MosquitoSwarm` (vertical) | x 292 and x 868, box top 251 to 284 | between the arms of a pair |
+| `FallingStone` (ahead) | x 500 (zone x 388-524) and x 1100 (zone x 988-1124), lip y 48 | wakes when he comes within its zone |
+| one-way ledge | x 608-704 @ 240 | empty |
+| `RoomExit` | x 1248, floor | |
+| `ReturnPortal` | x 16, floor | opens after 15 deaths |
 
 ### forest-copse
 

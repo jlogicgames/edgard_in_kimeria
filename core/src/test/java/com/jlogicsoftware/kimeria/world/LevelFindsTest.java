@@ -68,12 +68,12 @@ class LevelFindsTest {
 
     private Level level(String map) { return h.roomOf(map, 0); }
 
-    @Test void theTutorialAndTheBossLevelHoldNoPagesAndTheTutorialNoCoin() {
+    @Test void theTutorialHoldsNothingAndTheBossLevelOnlyItsCaves() {
         LevelFinds tutorial = level("forest-0").finds();
         assertEquals(new LevelFinds(0, 0, 0, 0), tutorial);
         assertFalse(tutorial.any(), "forest-0 has nothing to count, so the salute shows nothing");
         LevelFinds boss = level("forest-3").finds();
-        assertEquals(0, boss.pagesTotal());
+        assertEquals(1, boss.pagesTotal(), "page 4 lies in the tumble cave (#960); the level has no salute and shows no count");
         assertEquals(5, boss.coinsTotal(), "its five coins lie in the two dens (D243); the level has no salute and shows no count");
         assertTrue(level("forest-3").hasBossEncounter());
     }

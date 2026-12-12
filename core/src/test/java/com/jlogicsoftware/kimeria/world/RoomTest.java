@@ -177,8 +177,8 @@ class RoomTest {
         assertTrue(spawns.stream().noneMatch(o -> "Boss".equals(o.type)));
     }
     /** The wolf rooms and the new rooms of #954, the boss last (D243), and the two side rooms of the decoys (D205), kept out of the linear list. */
-    @Test void forestThreeRunsFromTheNestToTheBossWithTwoSideRooms() {
-        RoomLayout layout = layout("forest-3", 17, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow", "forest-boss", "forest-copse-den", "forest-fork-den");
+    @Test void forestThreeRunsFromTheNestToTheBossWithFiveSideRooms() {
+        RoomLayout layout = layout("forest-3", 17, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow", "forest-boss", "forest-copse-den", "forest-fork-den", "forest-tumble-cave", "forest-ruts-cave", "forest-thicket-cave");
         var spawns = map("forest-3").layer("SpawnPoints");
         assertTrue(spawns.stream().noneMatch(o -> "Checkpoint".equals(o.type)), "the boss ends the level");
         assertEquals(16, layout.owner(spawns.stream().filter(o -> "Boss".equals(o.type)).findFirst().orElseThrow()));

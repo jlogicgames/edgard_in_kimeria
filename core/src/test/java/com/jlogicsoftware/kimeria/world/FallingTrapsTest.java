@@ -617,7 +617,7 @@ class FallingTrapsTest {
         assertEquals(12, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: eight stones on the route (three, two in scree, one in weir and two in verge, #952) and four in its two side rooms (two in the burrow cave, two in the verge den, #960)");
         String three = Gdx.files.internal("tiles/forest-3.tmx").readString();
         assertFalse(three.contains("FallingBranch"), "forest-3 has no branch");
-        assertEquals(15, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: six stones on the route (four from #954), nine in its side rooms (#873)");
+        assertEquals(19, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: six stones on the route (four from #954), nine in its two dens (#873), two in the tumble cave and two in the thicket cave (#960)");
         String text = Gdx.files.internal("tiles/forest-0.tmx").readString();
         assertEquals(1, text.split("type=\"FallingBranch\"", -1).length - 1, "D48: one branch");
         assertEquals(1, text.split("type=\"FallingStone\"", -1).length - 1, "D48: one stone");
@@ -635,7 +635,7 @@ class FallingTrapsTest {
             }
             for (RoomLayout.Decoy decoy : load(map).roomLayout.decoys) stones += checkStonesStartAtTheirLips(map, sideRoom(map, decoy));
         }
-        assertEquals(32, stones, "forest-0 one, forest-1 three on the route and one in its side room (#960), forest-2 eight (#952) and four in its two side rooms (#960), forest-3 six on the route (#954) and nine in its two side rooms (#873)");
+        assertEquals(36, stones, "forest-0 one, forest-1 three on the route and one in its side room (#960), forest-2 eight (#952) and four in its two side rooms (#960), forest-3 six on the route (#954), nine in its two dens (#873), two in the tumble cave and two in the thicket cave (#960)");
     }
 
     private static int checkStonesStartAtTheirLips(String map, Level l) {
