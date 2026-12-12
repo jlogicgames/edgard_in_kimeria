@@ -7685,7 +7685,7 @@ points above are met where the text does not say, and what was added:
 
 ## D229. The stone that strikes ahead, and the knots of today's rooms (2026-12-11, details D220, D228)
 
-- **Status:** the eleven room cards, the stone's look and the coins (D230) are the author's, 2026-12-11. Built as step 3 of the longer Forest ([#945](https://github.com/jlogicgames/edgard_in_kimeria/issues/945), [#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947)).
+- **Status:** the eleven room cards, the stone's look and the coins (D230) are the author's, 2026-12-11; the stone, seen in the running game and told apart from a plain one, was approved by the author on 2026-12-12. Built as step 3 of the longer Forest ([#945](https://github.com/jlogicgames/edgard_in_kimeria/issues/945), [#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947)).
 - **The stone:** a `FallingStone` with the property `ahead` hangs tilted in roots over a bed of pale shards. Its zone starts 96 px or more before its column; the property without such a zone, or the zone without the property, fails the load. The lead and the tall zone are in [TRAPS.md](TRAPS.md#the-stone-that-strikes-ahead).
 - **Blind passes of 100, before and after:** `forest-1` (limit 20): mob 57 to 18, escalators 57 to 19, deadfall 33 to 10, spider 26 to 16. `forest-2` (limit 5): entry 6 to 5, walls 0, fissure 6 to 3, roost 42 to 0, hollow 8 to 4, canopy 9 to 0, gate 1 to 0. Only `forest-glade` is left on the list of D228; it is reworked with `forest-3`.
 - **What gave way:** the mob room lost one fire flower, so `forest-1` and `forest-2` carry six, not the seven D202 counted; `forest-walls` lost its second crown, which hung in the Bat's flight, and keeps the trunk as a snag (D162); `forest-gate` lost its first thorn root (the author, 2026-12-11), because the new stone made it denser than D105 allows.
@@ -7701,7 +7701,7 @@ points above are met where the text does not say, and what was added:
 
 ## D240. The magpie as built: its cone stops at rock and hunts a rider ([#949](https://github.com/jlogicgames/edgard_in_kimeria/issues/949), 2026-12-11, details D221)
 
-- **Status:** built to the author's approved card. The points below are the builder's reading of it.
+- **Status:** built to the author's approved card, and seen in the running game and approved by the author on 2026-12-12. The points below are the builder's reading of it.
 - **The cone bursts on the first solid it meets.** Without that it flew through a rock ledge and killed a hero who had taken shelter under it.
 - **A step up does not save a blind runner.** The spot is searched from a jump's height above his feet down, so it may lie on higher ground ahead.
 - **A hero carried by a running platform counts as moving,** and the spot is on the platform: [FOREST_PLAN.md](FOREST_PLAN.md) asks `forest-gorge` for "a cone on
@@ -7711,7 +7711,7 @@ points above are met where the text does not say, and what was added:
 
 ## D241. The hedgehog as built: hearing, shielding and the longer-warnings assist ([#950](https://github.com/jlogicgames/edgard_in_kimeria/issues/950), 2026-12-11, details D221)
 
-- **Status:** built to the author's approved card. The points below are the builder's reading of it.
+- **Status:** built to the author's approved card, and seen in the running game and approved by the author on 2026-12-12. The points below are the builder's reading of it.
 - **No entrance, checkpoint or return portal within 160 px of it.** A hero who starts inside its hearing reaches it before the spines are out, which is a free pass.
 - **A ball stops the sword only for what stands behind it.** The sword used to stop at the first monster in the map's list; a hit that kills nothing now
   shields only targets farther from the hero. The rule is the same for every monster.
@@ -7721,7 +7721,7 @@ points above are met where the text does not say, and what was added:
 
 ## D242. The rolling trunk as built: the hollow and the distance ([#951](https://github.com/jlogicgames/edgard_in_kimeria/issues/951), 2026-12-11, details D221)
 
-- **Status:** built to the author's approved card. The points below are the builder's reading of it.
+- **Status:** built to the author's approved card, and seen in the running game and approved by the author on 2026-12-12. The points below are the builder's reading of it.
 - **A shelter hollow is exactly 32 px wide and 48 px deep.** It saves the hero and the trunk rolls over it; a wider gap or a step at its far lip would stop the trunk.
 - **The line that frees the trunk lies at most 288 px from it,** so the trunk is on the screen when it starts (D71). No hollow lies between the two.
 - **Two trunks rolling the same way never share a hollow.** The second trunk's roll would meet the first one's bump.
