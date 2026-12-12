@@ -50,7 +50,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest3TrunkARoomsTest {
     private static final float STEP = HeadlessLevelHarness.STEP, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f;
-    private static final int STARTS = System.getenv("STARTS") == null ? 1200 : Integer.parseInt(System.getenv("STARTS")), STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
+    private static final int STARTS = 1200, STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -76,7 +76,6 @@ class Forest3TrunkARoomsTest {
 
     /** Where the last run of {@link #run} ended, for a failure's message: the hero's right edge and his feet in the map, the frame. */
     private String ended = "";
-    private static final boolean TRACE = System.getenv("TRACE") != null;
     /** The jump counter of D271 while a route is run for it, else null. */
     private RouteJumps watching;
 
@@ -93,7 +92,6 @@ class Forest3TrunkARoomsTest {
             if (watching != null) watching.observe(level.player);
             Rectangle me = level.player.hitboxBounds();
             ended = String.format(Locale.ROOT, "%s right %.0f feet %.0f frame %d", dead(level) ? "dead" : "alive", right(me) - level.currentRoomBounds().x, feet(me), f);
-            if (TRACE && delay == 0 && f % 30 == 0) System.out.println("TRACE " + f + " " + ended);
             if (dead(level)) return -1;
             if (level.atRoomExit() || level.player.getState() == Player.State.DISAPPEARING) return f; // the last room ends the level on its Checkpoint
         }
@@ -389,7 +387,6 @@ class Forest3TrunkARoomsTest {
         int frames = run(level, 0, hero);
         RouteJumps counted = watching;
         watching = null;
-        for (RouteJumps.Jump j : counted.jumps()) System.out.printf(Locale.ROOT, "JUMP %s from %.0f,%.0f to %.0f,%.0f rel %.0f required %s%n", room, j.fromX(), j.fromY(), j.toX(), j.toY(), j.fromX() - bounds.x, RouteJumps.isRequired(j, solids, traps));
         assertTrue(frames > 0, room + ": the mastered route passes: " + ended);
         return new int[]{counted.required(solids, traps), JumpChains.longest(counted.jumps(), solids, traps, threats)};
     }
@@ -454,25 +451,4 @@ class Forest3TrunkARoomsTest {
             for (int f = 0; f < 60 * 25; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); assertFalse(dead(level), room + ": the hero standing at the entrance is hurt at frame " + f); }
         }
     }
-
-    // zzMeasure: the numbers to pin (STARTS=1200), run by hand
-    private void measure(String room, Function<Level, Hero> hero) {
-        for (boolean longer : new boolean[]{false, true}) {
-            setLonger(longer);
-            Level level = h.room("forest-3", room);
-            level.rangedStock.restore(0);
-            int best = Integer.MAX_VALUE, worst = 0, failed = 0;
-            String first = "";
-            for (int d = 0; d < STARTS; d++) {
-                int frames = run(level, d, hero);
-                if (frames < 0) { if (failed++ < 3) first += " [" + d + ": " + ended + "]"; continue; }
-                best = Math.min(best, frames); worst = Math.max(worst, frames);
-            }
-            setLonger(false);
-            System.out.printf(Locale.ROOT, "MEASURE %s longer=%s fastest %.2f slowest %.2f fail %d%s%n", room, longer, best * STEP, worst * STEP, failed, first);
-        }
-    }
-
-    @Test void zzMeasureTumble() { measure("forest-tumble", l -> tumbleHero(l, true, true, true)); }
-    @Test void zzMeasureRuts() { measure("forest-ruts", l -> rutsHero(l, true, true, true)); }
 }

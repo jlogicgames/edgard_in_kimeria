@@ -1349,6 +1349,8 @@ def check_map(path):
     errors += check_falling_traps(root, groups)
     errors += check_decoys(root, groups, side_room_width(path))
     errors += check_caves(groups)
+    if Path(str(path)).resolve().parent == (ROOT / 'assets' / 'tiles').resolve():   # a shipped map; the fixtures of the tests are bare rooms
+        errors += check_pits_have_deadline(groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
     errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, path.stem,
@@ -2334,6 +2336,31 @@ def check_caves(groups):
     """Only a side room can be a cave (#873): the main route stays a forest."""
     return [f"{kind(m)} {describe(m)}: only a SideRoom takes the property 'cave'"
             for m in groups.get('Rooms', []) if kind(m) != 'SideRoom' and prop(m, 'cave') == 'true']
+
+
+PIT_PROBE_Y, PIT_COLUMN = 312.0, 16.0
+
+
+def check_pits_have_deadline(groups):
+    """#975 (PR 996 review): every pit column of a long room lies over a Deadline, or a hero who falls in it never dies.
+
+    A column of a room is a pit when no solid block (a one-way Platform is no floor) holds the point 8 px under the floor line
+    (y 312) and no Deadline covers it; a hollow with its own floor deeper down holds that point too and is not a pit."""
+    deadlines = [box(o) for o in groups.get('SpawnPoints', []) if kind(o) == 'Deadline']
+    solids = [box(o) for o in groups.get('Collisions', []) if kind(o) != 'Platform']
+    errors = []
+    for room in (m for m in groups.get('Rooms', []) if kind(m) == 'Room'):
+        left, _, width, _ = box(room)
+        x, uncovered = left + PIT_COLUMN / 2, []
+        while x < left + width:
+            if not any(s[0] <= x < s[0] + s[2] and s[1] <= PIT_PROBE_Y < s[1] + s[3] for s in solids) \
+                    and not any(d[0] <= x < d[0] + d[2] for d in deadlines):
+                uncovered.append(x)
+            x += PIT_COLUMN
+        if uncovered:
+            errors.append(f"Room {describe(room)}: the pit at x {uncovered[0] - PIT_COLUMN / 2:g} to {uncovered[-1] + PIT_COLUMN / 2:g} "
+                          "lies over no Deadline (a hero who falls in it never dies)")
+    return errors
 
 
 def _reach_rect(o, groups, markers):

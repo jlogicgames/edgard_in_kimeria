@@ -327,7 +327,7 @@ class RoomTest {
         level.enterNextRoom(player());
         assertEquals(new Vector2(4488, 256), level.player.position, "forest-burr entrance (#954)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(5601, 256), level.player.position, "forest-ridge entrance (#525; 7 px left since #719)");
+        assertEquals(new Vector2(5600, 256), level.player.position, "forest-ridge entrance (#525; 7 px left since #719; 1 px more for #975, so that the hero box clears the first log)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(22920, 256), level.player.position, "forest-quill entrance (#954)");
         level.enterNextRoom(player());

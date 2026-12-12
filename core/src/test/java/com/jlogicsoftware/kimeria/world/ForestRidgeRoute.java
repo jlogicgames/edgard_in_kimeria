@@ -19,7 +19,7 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     static final float LEDGE_LEFT = 6176, LEDGE_RIGHT = 6240, MOUND_LEFT = 6400;
     /** Take-offs: the first root, the ledge, the thorn tuft, the second root. */
     /** Take-offs of the hurdle row #975 added at the entrance, room x from {@link #ROOM_X} (negative: the room starts 360 px left of it): a log, the leg-hold, a log. */
-    private static final float HURDLE1 = -340, HURDLE2 = -234, HURDLE3 = -124;
+    private static final float HURDLE1 = -352, HURDLE2 = -234, HURDLE3 = -108;
     private static final float ROOT_JUMP = 41, LEDGE_JUMP = 133, TUFT_JUMP = 558, ROOT2_JUMP = 697;
     /**
      * The body's front edge, room-relative, from which he jumps up the first mound and out of the trench; each window ends past

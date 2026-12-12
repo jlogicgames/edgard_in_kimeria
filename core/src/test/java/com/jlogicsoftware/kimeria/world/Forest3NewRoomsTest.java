@@ -50,7 +50,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest3NewRoomsTest {
     private static final float STEP = HeadlessLevelHarness.STEP, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f;
-    private static final int STARTS = System.getenv("STARTS") == null ? 1200 : Integer.parseInt(System.getenv("STARTS")), STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
+    private static final int STARTS = 1200, STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 

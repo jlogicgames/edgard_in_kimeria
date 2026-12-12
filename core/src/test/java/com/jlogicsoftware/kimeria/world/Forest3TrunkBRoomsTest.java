@@ -51,7 +51,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest3TrunkBRoomsTest {
     private static final float STEP = HeadlessLevelHarness.STEP, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f;
-    private static final int STARTS = System.getenv("STARTS") == null ? 1200 : Integer.parseInt(System.getenv("STARTS")), STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
+    private static final int STARTS = 1200, STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -431,7 +431,6 @@ class Forest3TrunkBRoomsTest {
         int frames = run(level, 0, hero);
         RouteJumps counted = watching;
         watching = null;
-        for (RouteJumps.Jump j : counted.jumps()) System.out.printf(Locale.ROOT, "JUMP %s from %.0f,%.0f to %.0f,%.0f rel %.0f required %s%n", room, j.fromX(), j.fromY(), j.toX(), j.toY(), j.fromX() - bounds.x, RouteJumps.isRequired(j, solids, traps));
         assertTrue(frames > 0, room + ": the mastered route passes: " + ended);
         return new int[]{counted.required(solids, traps), JumpChains.longest(counted.jumps(), solids, traps, threats)};
     }

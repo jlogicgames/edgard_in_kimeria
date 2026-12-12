@@ -164,7 +164,8 @@ class ForestRidgeTest {
                 Level level = level();
                 WolfRoomRuns.Run run = run(ForestRidgeRoute.careless(alone(level), 0), level, delay, -1);
                 assertTrue(run.killedIn() == null || run.killedIn() == Wolf.State.RECOVER, "no stomp outside its recovery: " + run);
-                if (run.out()) { out++; assertTrue(run.seconds() <= 10f, "out in " + run.seconds()); } else bitten++;
+                // 8 s before #975 lengthened the entrance by 360 px; every start that gets out measures 8.95 s (D270)
+                if (run.out()) { out++; assertTrue(run.seconds() <= 9f, "out in " + run.seconds()); } else bitten++;
             }
             assertArrayEquals(pins[assist], new int[]{bitten, out}, "assist " + (assist == 1));
         }
