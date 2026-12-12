@@ -30,7 +30,8 @@ CEILING = 'cave-ceiling'   # the name of the solid block that lowers a cave's ro
 FLIERS = frozenset(('Bat', 'FlyingBeetle', 'MosquitoSwarm'))
 PLATFORM = 'Escalator'     # a running platform: a surface the hero jumps off anywhere along its travel
 PLATFORM_UNIT = 32         # px of travel per unit of its offNeg / offPos (Escalator.java; a flier's unit is TILE)
-CARRIERS = frozenset(('FallingPlatform', 'BossLift'))   # other surfaces that move: the rule does not read their travel, so no cave takes one yet
+FALLING = 'FallingPlatform'  # a rotten log or branch: it only ever drops from where it is authored, so its resting top is the highest it reaches
+CARRIERS = frozenset(('BossLift',))   # other surfaces that move: the rule does not read their travel, so no cave takes one yet
 LINTEL_PX = 11             # the opaque depth of the `lintel` piece
 SIDE_PX, SIDE_POWER = 78, 1.2   # a buttress is SIDE_PX thick at the top and thins to nothing at its room's `sides` depth
 BANDS = 18                 # the wall's gradient has a piece for each of this many room tile rows; deeper rows take `band-deep`
@@ -107,6 +108,30 @@ ROOMS = {
         'face': (('rock-l1', 50, 9), ('rock-l2', 2, 14), ('rock-m1', 28, 7), ('rock-m1', 34, 13), ('rock-m2', 9, 8), ('rock-m3', 18, 7), ('rock-m3', 40, 13), ('rock-m4', 2, 11), ('seam-a', 33, 7), ('seam-b', 43, 7), ('seam-c', 48, 14), ('crack-l', 43, 10), ('fissure-a', 6, 8), ('fissure-b', 28, 10), ('rock-l1', 37, 9), ('rock-l2', 53, 14), ('rock-m1', 25, 7), ('rock-m1', 11, 12), ('rock-m2', 1, 8), ('rock-m3', 53, 7), ('rock-m3', 20, 12), ('rock-m4', 16, 12), ('seam-a', 1, 6), ('seam-c', 55, 12), ('crack-l', 24, 10), ('fissure-a', 31, 9)),
         'far': (('column', 31, 0), ('drop-long', 36, 3), ('drop-b', 10, 3), ('drop-a', 12, 3), ('drop-long', 21, 3), ('column', 50, 0), ('drop-b', 34, 3), ('spire-b', 8, 15), ('spire-c', 55, 15), ('spire-a', 53, 13), ('spire-c', 21, 15), ('spire-b', 18, 15), ('spire-a', 46, 13)),
     },
+    'forest-tumble-cave': {
+        'roof': (3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3),
+        'horns': ((2, 'horn-l'), (6, 'horn-s'), (10, 'horn-m'), (14, 'horn-l'), (21, 'horn-s'), (25, 'horn-s'), (30, 'horn-m'), (34, 'horn-m'), (41, 'horn-m'), (48, 'horn-s'), (53, 'horn-l'), (59, 'horn-s'), (65, 'horn-l'), (69, 'horn-m'), (73, 'horn-m')),
+        'mounds': (('mound-m', 3), ('mound-s', 34), ('mound-m', 73)),
+        'sides': (150, 150),
+        'face': (('rock-l1', 48, 10), ('rock-m2', 59, 7), ('rock-m3', 62, 8), ('rock-m4', 50, 7), ('rock-m3', 20, 10), ('seam-a', 30, 9), ('rock-m3', 71, 9), ('rock-m2', 11, 9), ('rock-m4', 7, 6), ('fissure-a', 14, 6), ('rock-m4', 66, 8), ('crack-l', 36, 7), ('fissure-b', 27, 11), ('rock-m1', 3, 6), ('fissure-b', 74, 7), ('seam-a', 12, 11), ('rock-l1', 67, 10), ('rock-l2', 40, 6), ('rock-l2', 3, 10), ('fissure-b', 9, 11), ('rock-m1', 18, 6), ('rock-m4', 17, 12), ('crack-l', 54, 8), ('rock-l2', 59, 9), ('rock-l1', 40, 10), ('seam-b', 2, 8), ('rock-m2', 22, 12), ('rock-m3', 44, 13), ('fissure-a', 64, 7), ('crack-l', 45, 6), ('seam-c', 22, 7), ('rock-l1', 10, 6), ('rock-m2', 36, 12), ('seam-b', 26, 7), ('seam-b', 71, 10), ('rock-l2', 69, 6), ('seam-a', 69, 13), ('seam-c', 61, 13), ('rock-m1', 64, 11), ('rock-m1', 33, 11), ('seam-c', 41, 9), ('fissure-a', 48, 6)),
+        'far': (('column', 8, 0), ('column', 26, 0), ('column', 55, 0), ('drop-long', 47, 3), ('drop-b', 52, 3), ('drop-a', 22, 3), ('drop-long', 66, 3), ('drop-long', 42, 3), ('drop-b', 34, 3), ('drop-b', 15, 3), ('drop-a', 24, 3), ('drop-b', 61, 3), ('spire-a', 2, 13), ('spire-c', 7, 15), ('spire-b', 35, 15), ('spire-c', 44, 15), ('spire-b', 52, 15), ('spire-b', 69, 15), ('spire-a', 50, 13), ('spire-a', 15, 13), ('spire-a', 31, 13), ('spire-b', 65, 15)),
+    },
+    'forest-ruts-cave': {
+        'roof': (3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3),
+        'horns': ((2, 'horn-s'), (6, 'horn-m'), (10, 'horn-m'), (17, 'horn-m'), (21, 'horn-s'), (26, 'horn-s'), (33, 'horn-m'), (40, 'horn-l'), (44, 'horn-s'), (51, 'horn-l'), (56, 'horn-m'), (60, 'horn-s'), (64, 'horn-m'), (71, 'horn-s')),
+        'mounds': (('mound-m', 15), ('mound-m', 31), ('mound-m', 38), ('mound-m', 49), ('mound-m', 55)),
+        'sides': (150, 150),
+        'face': (('crack-l', 20, 7), ('rock-l1', 66, 10), ('rock-l1', 23, 9), ('crack-l', 10, 6), ('fissure-b', 46, 7), ('seam-b', 52, 8), ('rock-m3', 37, 8), ('seam-c', 34, 12), ('rock-m1', 30, 12), ('rock-m4', 16, 12), ('rock-m2', 36, 10), ('rock-m1', 52, 12), ('seam-b', 31, 6), ('rock-m4', 57, 7), ('rock-m3', 62, 8), ('rock-m1', 64, 9), ('seam-c', 73, 12), ('rock-l2', 69, 6), ('crack-l', 40, 6), ('seam-a', 39, 12), ('rock-l1', 57, 11), ('rock-m4', 48, 10), ('seam-b', 23, 6), ('fissure-b', 3, 7), ('seam-c', 7, 12), ('rock-l1', 48, 6), ('seam-a', 23, 13), ('rock-m2', 54, 11), ('rock-m4', 73, 10), ('fissure-b', 61, 10), ('rock-l2', 15, 8), ('rock-l2', 28, 8), ('fissure-a', 13, 6), ('rock-m3', 61, 13), ('rock-m2', 28, 6), ('fissure-a', 43, 6), ('rock-m3', 71, 10), ('fissure-a', 3, 10), ('rock-m1', 14, 11), ('seam-a', 67, 9), ('rock-m2', 5, 9)),
+        'far': (('column', 25, 0), ('column', 41, 0), ('column', 45, 0), ('column', 59, 0), ('drop-long', 7, 3), ('drop-long', 55, 3), ('drop-a', 71, 3), ('drop-b', 2, 3), ('drop-b', 3, 3), ('drop-b', 66, 3), ('drop-long', 17, 3), ('drop-a', 51, 3), ('spire-b', 51, 15), ('spire-a', 38, 13), ('spire-b', 63, 15), ('spire-c', 3, 15), ('spire-b', 6, 15), ('spire-c', 68, 15), ('spire-a', 57, 13), ('spire-a', 72, 13), ('spire-a', 14, 13), ('spire-c', 9, 15), ('spire-b', 11, 15)),
+    },
+    'forest-thicket-cave': {
+        'roof': (2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3),
+        'horns': ((4, 'horn-s'), (10, 'horn-m'), (14, 'horn-m'), (18, 'horn-l'), (24, 'horn-m'), (31, 'horn-s'), (37, 'horn-l'), (41, 'horn-m'), (45, 'horn-m'), (49, 'horn-m'), (53, 'horn-m'), (58, 'horn-s'), (64, 'horn-s'), (70, 'horn-s'), (74, 'horn-m')),
+        'mounds': (('mound-l', 10), ('mound-m', 25), ('mound-m', 45), ('mound-l', 64)),
+        'sides': (150, 150),
+        'face': (('rock-m4', 30, 10), ('rock-m2', 47, 10), ('rock-m2', 15, 8), ('rock-l2', 42, 9), ('rock-m3', 19, 6), ('seam-a', 11, 12), ('rock-l1', 52, 9), ('rock-m2', 74, 11), ('rock-l2', 65, 9), ('rock-l2', 29, 7), ('fissure-a', 21, 7), ('fissure-a', 1, 8), ('rock-m4', 40, 6), ('rock-l1', 25, 10), ('rock-l2', 3, 6), ('rock-m3', 51, 6), ('seam-a', 40, 12), ('crack-l', 37, 6), ('fissure-b', 10, 7), ('rock-m1', 72, 6), ('seam-c', 21, 12), ('seam-b', 48, 7), ('rock-m4', 75, 8), ('seam-c', 34, 12), ('rock-m1', 23, 9), ('rock-m3', 58, 13), ('rock-l1', 61, 8), ('fissure-b', 56, 6), ('rock-m2', 64, 6), ('seam-a', 44, 6), ('crack-l', 70, 8), ('rock-m1', 58, 7), ('rock-m1', 3, 12), ('rock-l1', 6, 9), ('fissure-b', 34, 6), ('seam-c', 17, 7), ('seam-b', 57, 11), ('rock-m4', 19, 8), ('seam-b', 13, 10), ('rock-m3', 38, 12)),
+        'far': (('column', 7, 0), ('column', 19, 0), ('column', 53, 0), ('column', 58, 0), ('drop-a', 48, 3), ('drop-long', 3, 3), ('drop-b', 6, 3), ('drop-long', 16, 3), ('drop-b', 35, 3), ('drop-a', 37, 3), ('drop-b', 40, 3), ('drop-long', 30, 3), ('drop-a', 14, 3), ('spire-b', 14, 15), ('spire-c', 32, 15), ('spire-a', 37, 13), ('spire-b', 75, 15), ('spire-c', 25, 15), ('spire-b', 22, 15), ('spire-b', 29, 15), ('spire-a', 65, 13), ('spire-a', 39, 13), ('spire-c', 1, 15)),
+    },
 }
 
 
@@ -173,6 +198,8 @@ def reach(text, room):
             elif kind == PLATFORM and 0 <= x < width:
                 x0, x1, top = platform_travel(x, y, w, _props(obj))
                 bounds.append((x0 - STEP_OUT, x1 + STEP_OUT, top - BODY - APEX - HEADROOM))
+            elif kind == FALLING and 0 <= x < width:   # the hero jumps off it at its resting top, before it drops
+                bounds.append((x - STEP_OUT, x + w + STEP_OUT, y - BODY - APEX - HEADROOM))
             elif kind in CARRIERS and 0 <= x < width:
                 raise ValueError(f'cave room {room[0]}: a {kind} moves the hero, and the reach rule does not read its travel yet')
             elif kind in FLIERS and 0 <= x < width:

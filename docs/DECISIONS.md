@@ -3874,6 +3874,8 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   with no measured body fails; a map with more than one non-scenery tile layer fails (the game overwrites layer by layer, last wins); the 128 px body camera step
   is enough because a 4 px sweep gave identical results for every kind and map (measured).
 
+- **Update ([#1001](https://github.com/jlogicgames/edgard_in_kimeria/issues/1001), 2026-12-12, the author keeps it):** `tools/check_contrast.py` (`bodiless_bats`) exempts a `Bat` that has no measured body spot because every column it flies in is an open pit, in a map with a `Deadline`: a body there falls out of the room and is never at rest on the screen, so it carries no pixels to measure (`FallenEnemy`, `Bat`). A bat with a floor under it, or in a map with no `Deadline`, is measured as before, and a dynamic block in its column still fails the gate. `forest-tumble-cave` hangs three bats over its two gaps (the first user); to be judged again after the playtest.
+
 - **Update ([#571](https://github.com/jlogicgames/edgard_in_kimeria/issues/571), 2026-11-21, [D117](#d117-a-monster-body-keeps-its-live-palette-ink-and-moon-rim-the-pose-is-the-cue-571-2026-11-21)):** the monster bodies are no longer held in the decor band
   (outline 0.08 to 0.20): they keep their live palette and are measured as active at every spot of `BODY_SWEEP`.
 
