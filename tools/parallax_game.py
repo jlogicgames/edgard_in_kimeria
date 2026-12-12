@@ -105,8 +105,8 @@ FOREST_1 = {
     # forest-1-route (#973): the room is 1184 px wide since a 352 px stretch (three steps and a tuft) lies between the bat and the lift; a foreground piece moves 1.6 times
     # the camera, so the pieces over the lift and the exit moved 1.6 x 352 = 563 px (the giants 2.2 x 352 = 774 px), which keeps them where the last camera saw them
     'forest-1-route': (('near-fern', -88, 0), ('near-canopy', 1421, 0)),
-    # forest-1-guard (#973): the room is 1248 px wide (a 48 px pit, a floor and a 256 px pit crossed by two shelves after the beetle, D271): the far-end fern moved +480
-    'forest-1-guard': (('near-canopy', -88, 0), ('near-fern', 1224, 0), ('near-sprig', 344, 0)),
+    # forest-1-guard (#973): the room is 1248 px wide (a 48 px pit, a floor and a 256 px pit crossed by two shelves after the beetle, D271): the far-end fern moved +480 (the fern moved a further +176, 1224 to 1400: the pit bat's trip, x 1003-1013, y 34-182, is crossed by a piece of the 1.6 foreground when its extent meets x 1000 to 1365, `parallax_mock.py` rule B)
+    'forest-1-guard': (('near-canopy', -88, 0), ('near-fern', 1400, 0), ('near-sprig', 344, 0)),
     # forest-1-hive (#973): the room is 960 px wide (a pit, the stump and 320 px more floor before the rock): the end sprig moved 540 -> 1052 (1.6 x 320), the stem over the old floor is gone (it stood over the stump)
     'forest-1-hive': (('near-fern', -88, 0), ('near-sprig', 1257, 0)),
     'forest-1-tree': (('near-canopy', -88, 0), ('near-fern', 540, 0), ('roots-curtain', 40, -16)),

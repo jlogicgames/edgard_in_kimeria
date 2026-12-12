@@ -64,16 +64,14 @@ class WindRoomsTest {
      * ledge, stump and exit) takes no crown, because the moon crosses any crown or trunk there at some camera (all five crown shapes measure a
      * body of 0.219 to 0.284 over the 0.20 ceiling at trunk x 11200 to 11420, check_contrast.py); the mid leaves in that window light 3 in the first gust and the grove
      * still shows the gusts ({@code ANY_PER_GUST} holds). The first and middle cameras keep the floor (two trees, room x 176 and 360).
-     * The first camera of {@code forest-1-route} (#973, 2026-12-12) is a narrower case: the room is crownless (the accepted gap of D162, {@code docs/ART_DIRECTION.md}),
-     * so its near glints are the mid leaves alone, and since the room moved to x 11744 the first camera's mid leaves light 11 near in the first gust and 7 in the second
-     * (the floor is {@value #NEAR_PER_GUST}, measured with the first failing gust only); the room's other two cameras keep the floor (12 to 22 measured) and the first still lights
-     * 24 or more in every gust it showed ({@code ANY_PER_GUST} holds). Only this camera is listed, not the room. A tree for the room (the other way to light it) was not tried.
+     * {@code forest-1-route} is not listed (#973, 2026-12-12): its first camera lit 11 near in the first gust and 7 in the second from the mid leaves alone, so the room took a
+     * tree in its entry stretch (a {@code crown-round} over a {@code trunk-knot} at x 11864, see {@code docs/ART_DIRECTION.md}) and the camera now lights 35.8 crown and 9.0 mid glints a gust.
      * The last camera of {@code forest-1-traps} (#973, 2026-12-12) is the same case again: the room is 1,120 px wide since the bumps and the second puffball, its one tree stands at x 840, and the
      * stretch right of the second bump takes no crown (every shape and trunk x from 1068 to 1612 measures a body over the 0.20 ceiling against the moon at some camera, check_contrast.py's measure_placement;
      * the accepted gap of D162 in {@code docs/ART_DIRECTION.md}, proposed to the author), so that camera's near glints are the mid leaves alone: 2 in the first gust, 2.8 a gust on average, the grove
      * lighting 17.8; the first and middle cameras keep the floor (33 and 20 crown glints a gust) and {@code ANY_PER_GUST} holds at all three. Only this camera is listed, not the room.
      */
-    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2", "forest-1-mob camera 2", "forest-1-route camera 0", "forest-1-traps camera 2");
+    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2", "forest-1-mob camera 2", "forest-1-traps camera 2");
     /**
      * The fewest crown and mid glints any one gust lights at the first, middle or last camera of every other room, and the fewest of
      * all three depths at any view of any room (the first {@value #GUSTS} gusts of each room's own seed, 2026-11-28, leaf patches).

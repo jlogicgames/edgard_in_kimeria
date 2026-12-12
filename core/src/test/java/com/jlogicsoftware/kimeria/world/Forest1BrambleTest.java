@@ -189,7 +189,6 @@ class Forest1BrambleTest {
         for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap t) floorTraps.add(new Rectangle(t.getX(), t.getY(), t.getWidth(), t.getHeight()));
         assertEquals(3, floorTraps.size(), "two thorn roots on the floor and the tuft on the shelf");
-        System.out.println("bramble jumps: " + watch.jumps());
         assertEquals(7, watch.required(solids, floorTraps), "jumps");
         watch = null;
     }

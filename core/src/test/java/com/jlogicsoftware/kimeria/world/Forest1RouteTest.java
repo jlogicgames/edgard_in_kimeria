@@ -498,7 +498,6 @@ class Forest1RouteTest {
         for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap t) floorTraps.add(new Rectangle(t.getX(), t.getY(), t.getWidth(), t.getHeight()));
         assertEquals(1, floorTraps.size(), "the one thorn tuft");
-        System.out.println("route jumps: " + watch.jumps());
         assertEquals(5, watch.required(solids, floorTraps), "jumps");
         watch = null;
     }

@@ -304,6 +304,9 @@ class ForestGuardCaveTest {
         walkOnToTheExit(level);
     }
 
+    /** The guard room's pit bat, watched by the stretch's script (#973). */
+    private final GuardStretch.BatWatch batWatch = new GuardStretch.BatWatch();
+
     /** From beside the portal (D205): standing there takes him nowhere, and holding right ends at the room's exit, not in the portal again. */
     private void walkOnToTheExit(Level level) {
         assertEquals("forest-1-guard", level.currentRoomName());
@@ -318,7 +321,10 @@ class ForestGuardCaveTest {
             harness.held.clear();
             harness.held.add(Input.Keys.D);
             // since #973 the pit-and-shelves stretch lies between the roof's drop and the exit
-            if (GuardStretch.jump(level.player.hitboxBounds(), level.player.isOnGround(), Float.NaN, false)) { harness.held.add(Input.Keys.J); harness.pressed.add(Input.Keys.J); }
+            batWatch.observe(level);
+            boolean clear = batWatch.clear();
+            if (GuardStretch.holds(level.player.hitboxBounds(), level.player.isOnGround(), clear)) harness.held.remove(Input.Keys.D); // the pit bat's window (#973)
+            if (GuardStretch.jump(level.player.hitboxBounds(), level.player.isOnGround(), Float.NaN, false, clear)) { harness.held.add(Input.Keys.J); harness.pressed.add(Input.Keys.J); }
             level.update(STEP);
             harness.pressed.clear();
             assertFalse(level.atDecoy());

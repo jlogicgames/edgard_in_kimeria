@@ -314,7 +314,6 @@ class Forest1ClimbTest {
         List<Rectangle> floorTraps = new ArrayList<>();
         for (var o : l.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap t) floorTraps.add(new Rectangle(t.getX(), t.getY(), t.getWidth(), t.getHeight()));
         assertEquals(1, floorTraps.size(), "the deck's tuft");
-        System.out.println("climb jumps: " + watch.jumps());
         assertEquals(7, watch.required(solids, floorTraps), "jumps");
         watch = null;
     }

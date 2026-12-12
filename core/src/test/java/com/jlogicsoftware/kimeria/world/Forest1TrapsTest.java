@@ -403,7 +403,6 @@ class Forest1TrapsTest {
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
         for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         for (Puffball p : puffs(l)) floorTraps.add(new Rectangle(p.getX() + p.getWidth() / 2f - 12, 280, 24, 24));
-        System.out.println("traps jumps: " + watch.jumps());
         assertEquals(5, watch.required(solids, floorTraps), "jumps");
         assertEquals(5, watch.required(solids, java.util.List.of()), "jumps, with no puffball counted as a floor trap: none of the five is over a cloud");
         watch = null;

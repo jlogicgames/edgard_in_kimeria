@@ -114,7 +114,6 @@ class Forest1MobTest {
         List<Rectangle> solids = new ArrayList<>(), floorTraps = new ArrayList<>();
         for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         floorTraps.add(new Rectangle(ROOM_X + 1008, 288, 16, 16));
-        System.out.println("mob jumps: " + watch.jumps());
         assertEquals(5, watch.required(solids, floorTraps), "jumps");
     }
 

@@ -113,7 +113,6 @@ class Forest1EscalatorsTest {
         assertFalse(r.stumpFired, "the stump is never lit by the mastered route");
         List<Rectangle> floorTraps = new ArrayList<>();
         floorTraps.add(new Rectangle(STUMP, 256, 16, 16));
-        System.out.println("escalators jumps: " + r.watch.jumps());
         assertEquals(6, r.watch.required(solids(r.level), floorTraps), "jumps");
     }
 

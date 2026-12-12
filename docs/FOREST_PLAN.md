@@ -44,7 +44,7 @@ Order and number stay. Four rooms let a blind run through too often (the limit i
 [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973) then made ten of the twelve rooms ask for jumps (D271) and
 grow (the lever room and the reward tree stay as they were). Mastered route, before and after, in seconds, with the required
 jumps: mob 5.2 to 8.2 (5), deadfall 4.6 to 8.2 (5), escalators 4.9 to 8.7 (6), traps 4.9 to 8.6 (5), spider 9.1 to 12.3 (7),
-bramble 9.0 to 11.3 (7), climb 10.1 to 12.5 (7), route 10.7 to 13.3 (5), guard 5.0 to 8.8 (4), hive 7.9 to 10.7 (6); the whole
+bramble 9.0 to 11.3 (7), climb 10.1 to 12.5 (7), route 10.7 to 13.3 (5), guard 5.0 to 8.8 (4, a pit bat on the leap), hive 7.9 to 10.7 (6); the whole
 level grows by about 31 s. The shapes follow D272. No human has played them yet: they were checked with a scripted hero and the
 blind runner (every room at most 11 passes of 100).
 

@@ -222,7 +222,6 @@ class Forest1SpiderTest {
         List<Rectangle> solids = new ArrayList<>(), floorTraps = new ArrayList<>();
         for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
         for (ThornTrap tuft : tufts(l)) floorTraps.add(new Rectangle(tuft.getX(), tuft.getY(), 16, 16));
-        System.out.println("spider jumps: " + watch.jumps());
         assertEquals(7, watch.required(solids, floorTraps), "jumps");
         assertFalse(snail(l).isDefeated(), "no jump of his was a stomp");
     }

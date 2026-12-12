@@ -6,6 +6,7 @@ import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.RangedStock;
+import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
@@ -58,7 +59,12 @@ class Forest1CombatTest {
     private float leaveFirst = Float.NaN;
     /** A hero who does not jump the second pit (the retry-cost test): he walks into it. */
     private boolean skipShelves;
+    /** A hero who leaves the second shelf when the bat is high instead of low (the retry-cost test). */
+    private boolean unluckyLeap;
+    private static final float UNLUCKY_Y = 100;
     private RouteJumps watch;
+    /** The pit bat's direction and place, seen once per frame by {@link #answerStretch}. */
+    private final GuardStretch.BatWatch batWatch = new GuardStretch.BatWatch();
     /** The guard's art x (its body is x + 6 .. x + 26); it never moves (range 0). The puffball (16 x 16 at x 2375) casts a cloud x 2373-2393. */
     private static final float GUARD_X = 2394, PUFF_X = 2375, CLOUD_LEFT = 2373, CLOUD_RIGHT = 2393;
     /** The hero waits (patient policies) with his centre at or left of this x, outside the cloud (its left edge is 2373; his body is 11 px wide). */
@@ -70,7 +76,7 @@ class Forest1CombatTest {
     private static final float BUDGET = 20f;
     /** Pinned measurements (D68): scripted hero, 60 frames per second. A route may differ from these by at most this much (6 frames). */
     private static final float PIN_MARGIN = 0.1f;
-    private static final float MELEE_S = 8.77f, SHOT_S = 8.27f, ROOF_S = 9.77f;
+    private static final float MELEE_S = 8.77f, SHOT_S = 8.40f, ROOF_S = 9.77f;
     private static final int IMPATIENT_OK = 33;
     private static final int RUNS = 108;
 
@@ -165,7 +171,10 @@ class Forest1CombatTest {
 
     /** Presses a fresh jump when the grounded hero stands at one of the stretch's take-off points (see {@link #PIT1_LEFT}). */
     private void answerStretch(Level level) {
-        if (GuardStretch.jump(level.player.hitboxBounds(), level.player.isOnGround(), leaveFirst, skipShelves)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+        batWatch.observe(level);
+        boolean clear = unluckyLeap ? batWatch.y() < UNLUCKY_Y : batWatch.clear();
+        if (GuardStretch.holds(level.player.hitboxBounds(), level.player.isOnGround(), clear)) held.remove(Input.Keys.D); // waits on the second shelf for the bat
+        if (GuardStretch.jump(level.player.hitboxBounds(), level.player.isOnGround(), leaveFirst, skipShelves, clear)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
     }
 
     private void answerBeetle(Level level) {
@@ -279,7 +288,8 @@ class Forest1CombatTest {
         assertEquals(1, level.ladders.size());
         assertEquals(0, level.escalators.size());
         assertEquals(0, level.fallingPlatforms.size(), "no one-shot support: the lever is a reversible toggle");
-        assertEquals(2, level.objects.stream().filter(o -> o instanceof Enemy<?>).count(), "two monsters: the RedMob and, past the tunnel, the beetle (#327)");
+        assertEquals(3, level.objects.stream().filter(o -> o instanceof Enemy<?>).count(), "three monsters: the RedMob, past the tunnel the beetle (#327) and over the second pit the bat (#973)");
+        assertEquals(1, level.objects.stream().filter(Bat.class::isInstance).count());
         assertEquals(1, level.objects.stream().filter(Beetle.class::isInstance).count());
         assertEquals(1, level.objects.stream().filter(Puffball.class::isInstance).count(), "one trap, the spore puffball: no thorns");
         assertEquals(1, level.objects.stream().filter(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.LethalHazard).count());
@@ -869,7 +879,7 @@ class Forest1CombatTest {
     /** Where a hero stands in the tunnel's mouth: his centre, 2.5 px of hitbox short of the tunnel's end (x 2560). */
     private static final float MOUTH_CENTRE = 2550;
     /** Pinned measurements (#327), scripted hero at 60 frames per second, held to {@link #PIN_MARGIN} like the D68 routes. */
-    private static final float BEETLE_FIREBALL_S = 6.80f, BEETLE_LURE_S = 7.23f, BEETLE_DEATH_S = 4.28f, PIT_DEATH_S = 6.72f;
+    private static final float BEETLE_FIREBALL_S = 8.35f, BEETLE_LURE_S = 8.35f, BEETLE_DEATH_S = 4.28f, PIT_DEATH_S = 6.72f, BAT_DEATH_S = 9.50f;
 
     private Beetle beetle(Level level) { return level.objects.stream().filter(Beetle.class::isInstance).map(Beetle.class::cast).findFirst().orElse(null); }
     private float heroRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
@@ -1082,9 +1092,58 @@ class Forest1CombatTest {
         assertEquals(MELEE_S, frames * STEP, PIN_MARGIN, "the same route as the beat time");
         List<Rectangle> solids = new ArrayList<>();
         for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
-        System.out.println("forest-1 guard room jumps: " + watch.jumps());
-        assertEquals(4, watch.required(solids, List.of()), "jumps");
+        assertEquals(4, watch.required(solids, List.of()), "jumps: " + watch.jumps());
         watch = null;
+    }
+
+    /**
+     * The pit bat (id 5611, #973; x 3112, bobbing between y 34 and 166, one trip every 5.3 s) hangs over the leap from the second shelf, and a hero who leaves
+     * the shelf while it is high is hit (a third of the phases). The scripted hero waits on the shelf for {@link GuardStretch.BatWatch#clear} and crosses at
+     * every phase of the bat: swept over a whole trip, he lands on the far floor every time, never stomps the bat and never waits more than 3.7 s (a trip is 5.3 s, the window 1.7 s).
+     */
+    @Test void aHeroWhoWaitsOnTheSecondShelfForTheBatCrossesAtEveryPhaseOfItsTrip() {
+        int longest = 0, stomps = 0;
+        for (int phase = 0; phase < 320; phase++) {
+            Level level = room(0);
+            Bat bat = level.objects.stream().filter(Bat.class::isInstance).map(Bat.class::cast).findFirst().orElseThrow();
+            putHero(level, 2900, 256);
+            for (int f = 0; f < phase; f++) { held.clear(); frame(level); }
+            int frames = 0;
+            boolean landed = false;
+            while (frames < 60 * 14 && !dead(level) && !landed) {
+                held.clear(); held.add(Input.Keys.D);
+                answerStretch(level);
+                frame(level);
+                frames++;
+                landed = level.player.isOnGround() && centerX(level) > PIT2_RIGHT;
+            }
+            assertTrue(landed && !dead(level), "crossed at bat phase " + phase + " frames, at " + level.player.position);
+            if (bat.isDefeated()) stomps++;
+            longest = Math.max(longest, frames);
+        }
+        assertEquals(0, stomps, "no phase stomps the bat");
+        assertTrue((longest - 161) * STEP <= 3.7f, "the longest wait on the shelf: " + (longest - 161) * STEP + " s");
+    }
+
+    /** A hero who does not wait (holds right and jumps at the leaving point whatever the bat does) is hit in a good part of the phases (the blind runner's price). */
+    @Test void aHeroWhoLeavesTheSecondShelfWithoutWatchingTheBatIsHitInAboutAThirdToTwoThirdsOfItsPhases() {
+        int hit = 0, tried = 0;
+        for (int phase = 0; phase < 320; phase += 4) {
+            Level level = room(0);
+            putHero(level, 2900, 256);
+            for (int f = 0; f < phase; f++) { held.clear(); frame(level); }
+            tried++;
+            for (int f = 0; f < 60 * 8 && !dead(level); f++) {
+                held.clear(); held.add(Input.Keys.D);
+                Rectangle b = level.player.hitboxBounds();
+                boolean onB = level.player.isOnGround() && Math.abs(b.y + b.height - SHELF_B_TOP) < 1;
+                if (GuardStretch.jump(b, level.player.isOnGround(), leaveFirst, skipShelves, true)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+                frame(level);
+                if (level.player.isOnGround() && centerX(level) > PIT2_RIGHT) break;
+            }
+            if (dead(level)) hit++;
+        }
+        assertTrue(hit * 3 >= tried && hit * 3 <= tried * 2, "hit in " + hit + " of " + tried + " phases");
     }
 
     /** Hero put on the 80 px of floor between the pits, with the beetle long behind him: runs on with the stretch's jumps; true when he crosses the second pit. */
@@ -1183,5 +1242,31 @@ class Forest1CombatTest {
         assertTrue(centerX(level) > PIT2_LEFT && centerX(level) < PIT2_RIGHT, "he fell into the second pit: " + level.player.position);
         System.out.printf(Locale.ROOT, "forest-1 guard room, fall into the second pit after the mastered melee: %.2f s from the entrance%n", frames * STEP);
         assertEquals(PIT_DEATH_S, frames * STEP, PIN_MARGIN);
+    }
+
+    /**
+     * The card's retry cost for the bat: the mastered melee, the beetle jumped, both pits and both shelves cleared, then a leap from the second shelf at the first
+     * moment the bat is high instead of low. The time is from the entrance to the death.
+     */
+    @Test void aHitByThePitBatAfterTheMasteredMeleeCostsTheWholeRoomAgain() {
+        unluckyLeap = true;
+        Level level = room(0);
+        int frames = 0;
+        actionWasDown = false;
+        while (!dead(level)) {
+            held.clear(); held.add(Input.Keys.D);
+            boolean atWait = centerX(level) >= WAIT_CENTRE && centerX(level) <= WAIT_CENTRE + 4;
+            if (atWait && !calmFor(level, theMob.isDefeated() ? NEED_CROSS : NEED_MELEE)) held.clear();
+            boolean melee = enemyAhead(level, 16);
+            if (melee && !actionWasDown) pressed.add(Input.Keys.K);
+            actionWasDown = melee;
+            answerBeetle(level);
+            answerStretch(level);
+            frame(level);
+            assertTrue(++frames < 60 * 30, "never died at " + level.player.position);
+        }
+        unluckyLeap = false;
+        assertTrue(centerX(level) > 3080 && centerX(level) < PIT2_RIGHT, "he was hit over the second pit: " + level.player.position);
+        assertEquals(BAT_DEATH_S, frames * STEP, PIN_MARGIN, "from the entrance to the bat's hit");
     }
 }

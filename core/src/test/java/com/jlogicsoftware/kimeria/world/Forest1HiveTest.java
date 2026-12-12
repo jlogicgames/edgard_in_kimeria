@@ -203,7 +203,6 @@ class Forest1HiveTest {
         assertEquals(MASTERED_S, t, 0.1f, "the same route as the beat time");
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
         for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
-        System.out.println("hive jumps: " + watch.jumps());
         floorTraps.add(new Rectangle(STUMP_X, 288, 16, 16));
         assertEquals(6, watch.required(solids, floorTraps), "jumps");
         watch = null;
