@@ -18,6 +18,8 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     /** The ledge, and the first mound's left edge. */
     static final float LEDGE_LEFT = 6176, LEDGE_RIGHT = 6240, MOUND_LEFT = 6400;
     /** Take-offs: the first root, the ledge, the thorn tuft, the second root. */
+    /** Take-offs of the hurdle row #975 added at the entrance, room x from {@link #ROOM_X} (negative: the room starts 360 px left of it): a log, the leg-hold, a log. */
+    private static final float HURDLE1 = -340, HURDLE2 = -234, HURDLE3 = -124;
     private static final float ROOT_JUMP = 41, LEDGE_JUMP = 133, TUFT_JUMP = 558, ROOT2_JUMP = 697;
     /**
      * The body's front edge, room-relative, from which he jumps up the first mound and out of the trench; each window ends past
@@ -25,6 +27,8 @@ final class ForestRidgeRoute extends WolfPerchRoute {
      */
     private static final float MOUND_FROM = 432, MOUND_TO = 448.5f, TRENCH_FROM = 516, TRENCH_TO = 528.5f;
 
+    /** The hurdles he has passed, and the one he walks into instead of jumping ({@code skipped}; -2 all of them, -1 none; never the route). */
+    private int hurdles, skipped = -1;
     private boolean rootJumped, ledgeJumped, tuftJumped, root2Jumped, backing, down;
     /** The back way: frames still to stand on the ledge and then on the floor; {@code floorWait} negative: he goes the front way. */
     private int ledgeWait, floorWait = -1;
@@ -52,9 +56,16 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     /** The mastered hero who stands for the cone at the trench and runs on past the thorns (never the route). */
     static ForestRidgeRoute hastyAtTheThorns(Level level) { ForestRidgeRoute route = new ForestRidgeRoute(level); route.stopsUntil = TUFT_JUMP; return route; }
 
-    /** The magpie's shadow lies ahead of him, or on him: he stands until the cone has burst. */
+    /** The mastered hero who leaves out hurdle {@code which} of the row at the entrance (0 the first log, 1 the leg-hold, 2 the second log; -2 all). */
+    static ForestRidgeRoute unhurdled(Level level, int which) {
+        ForestRidgeRoute route = new ForestRidgeRoute(level);
+        route.skipped = which;
+        return route;
+    }
+
+    /** The magpie's shadow lies ahead of him, or on him: he stands until the cone has burst (the magpie left the room with #975: none then). */
     @Override boolean stands(Level level) {
-        if (!stops || shown < REACT || !level.player.isOnGround()) return false;
+        if (bird == null || !stops || shown < REACT || !level.player.isOnGround()) return false;
         Rectangle me = level.player.hitboxBounds();
         if (me.x - ROOM_X > stopsUntil) return false;
         return bird.spotX() > me.x - ON_HIM && bird.spotX() < me.x + me.width + IN_HIS_WAY;
@@ -98,6 +109,11 @@ final class ForestRidgeRoute extends WolfPerchRoute {
         if (!level.player.isOnGround()) return false;
         Rectangle b = level.player.hitboxBounds();
         float x = level.player.position.x - ROOM_X, front = b.x + b.width - ROOM_X;
+        if (hurdles < 3) {
+            if (x < (hurdles == 0 ? HURDLE1 : hurdles == 1 ? HURDLE2 : HURDLE3)) return false;
+            int at = hurdles++;
+            return skipped != -2 && skipped != at;
+        }
         if (!rootJumped && x >= ROOT_JUMP) return rootJumped = true;
         if (rootJumped && !ledgeJumped && x >= LEDGE_JUMP) return ledgeJumped = true;
         if (!ledgeJumped || !onFeet(level, FLOOR)) return false;

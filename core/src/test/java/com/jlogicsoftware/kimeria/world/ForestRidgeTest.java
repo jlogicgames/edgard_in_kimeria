@@ -27,7 +27,7 @@ class ForestRidgeTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 9.65f, ASSIST_MASTERED_S = 10.33f, SLOWEST_START_S = 14.60f;
+    private static final float MASTERED_S = 10.02f, ASSIST_MASTERED_S = 9.52f, SLOWEST_START_S = 15.33f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -115,7 +115,7 @@ class ForestRidgeTest {
      * D170).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheLedgeStompsItOnlyInItsRecoveryAndIsMostlySafeAfterALongWait() throws Exception {
-        int[][] pins = {{23, 18, 19, 21}, {3, 38, 18, 22}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{24, 17, 17, 23}, {18, 23, 5, 35}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.careless(alone(level), wait), -1), "assist " + (assist == 1));
@@ -127,7 +127,7 @@ class ForestRidgeTest {
      * a stand on the floor for 0 to 8 s ({@code backWay(0, wait)}).
      */
     @Test void aHeroWhoLeavesTheLedgeByItsBackEndIsBittenAsMeasured() throws Exception {
-        int[][] walks = {{32, 9, 20, 20}, {27, 14, 16, 24}}, stands = {{26, 15, 20, 20}, {27, 14, 17, 23}};
+        int[][] walks = {{28, 13, 25, 15}, {17, 24, 27, 13}}, stands = {{41, 0, 40, 0}, {17, 24, 28, 12}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(walks[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(alone(level), wait, 0), -1),
@@ -143,7 +143,7 @@ class ForestRidgeTest {
      * 2026-11-30; none before it: its bite now arrives after the 0.5 s wind-up of before D170).
      */
     @Test void aHeroWhoLeavesTheBackEndAsItBaysAndWaitsOnTheFloorIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{41, 0, 40, 0}, {21, 20, 22, 18}};
+        int[][] pins = {{41, 0, 40, 0}, {17, 24, 28, 12}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(alone(level), 0, wait), 0),
@@ -156,7 +156,7 @@ class ForestRidgeTest {
      * moved the entrance; 88 and none before D170; 69 before D167).
      */
     @Test void aHeroWhoDoesNotWaitIsMostlyBittenAndNeverStompsItOutsideItsRecovery() throws Exception {
-        int[][] pins = {{87, 34}, {30, 91}};   // {bitten, out}: without the assist, with it
+        int[][] pins = {{79, 42}, {40, 81}};   // {bitten, out}: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             int bitten = 0, out = 0;
@@ -164,7 +164,7 @@ class ForestRidgeTest {
                 Level level = level();
                 WolfRoomRuns.Run run = run(ForestRidgeRoute.careless(alone(level), 0), level, delay, -1);
                 assertTrue(run.killedIn() == null || run.killedIn() == Wolf.State.RECOVER, "no stomp outside its recovery: " + run);
-                if (run.out()) { out++; assertTrue(run.seconds() <= 8f, "out in " + run.seconds()); } else bitten++;
+                if (run.out()) { out++; assertTrue(run.seconds() <= 10f, "out in " + run.seconds()); } else bitten++;
             }
             assertArrayEquals(pins[assist], new int[]{bitten, out}, "assist " + (assist == 1));
         }
@@ -244,7 +244,7 @@ class ForestRidgeTest {
                 assertEquals(Boolean.TRUE, escapesTheBackEndLeap(ledgeWait, delay, Answer.JUMP), "jumps: wait " + ledgeWait + ", delay " + delay);
             }
         }
-        assertEquals(16, gathers, "as it bays, and the ledge waits from which it gathers (18 before D167)");
+        assertEquals(14, gathers, "as it bays, and the ledge waits from which it gathers (18 before D167)");
     }
 
     @Test void aHeroWhoJumpsOnTheLedgeAndLandsBackOnItIsNeverBitten() {
@@ -254,9 +254,9 @@ class ForestRidgeTest {
 
     /** The retry figures of the card: no jump over the first root, over the tuft, or over the second root. */
     @Test void aHeroWhoMissesAThornJumpIsHitAtTheCardsTimes() {
-        assertEquals(.75f, -drive(0f, null), .1f, "the first root, the cheapest death");
-        assertEquals(8.32f, -drive(575f, null), .1f, "the tuft");
-        assertEquals(9.20f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
+        assertEquals(3.55f, -drive(0f, null), .1f, "the first root, the cheapest death (after the hurdles of the entrance, #975)");
+        assertEquals(8.68f, -drive(575f, null), .1f, "the tuft");
+        assertEquals(9.58f, -drive(650f, null), .1f, "the second root, the most expensive: the whole room, under D105's 15 s");
     }
 
     /**
@@ -268,6 +268,7 @@ class ForestRidgeTest {
         setLonger(true);
         for (float dt : new float[]{1f / 60f, 1f / 30f, 1f / 144f, .05f}) {
             Level level = level();
+            level.player.position.x = 5961f;   // the entrance before #975 put a row of hurdles in front of it: he walks on from there
             ThornTrap root = firstRoot(level);
             float columnLeft = root.position.x + 5, columnRight = root.position.x + root.size.x - 5;
             float t = 0, entered = -1, risen = -1;

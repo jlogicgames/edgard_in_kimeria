@@ -13,6 +13,8 @@ import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 final class ForestGladeRoute extends WolfPerchRoute {
     /** Hero frame x (the body's left edge is 17 px right of it, D166) of the two ground take-offs: the thorn root, the trunk. */
     static final float ROOT_JUMP = 3718f, TRUNK_JUMP = 3816f;
+    /** Hero frame x of the take-offs of the stretch #975 added at the entrance (D271): the leg-hold (x 3512), the log (x 3664). */
+    static final float LEG_JUMP = 3457f, LOG_JUMP = 3609f;
     /** Where the second thorn root (x 4288-4304) is jumped (hero frame x: the body's right edge is 31 px on, 40 px short of the footprint). */
     static final float ROOT2_JUMP = 4218f;
     /** The tops of the trunk and the branch. */
@@ -22,7 +24,9 @@ final class ForestGladeRoute extends WolfPerchRoute {
     private final boolean jumpsSecondRoot, waitsForStone;
     private final FallingStone stone;
     private float root2Jump = ROOT2_JUMP;
-    private boolean rootJumped, trunkJumped, root2Jumped;
+    /** The hurdles at the entrance he leaves out: the leg-hold, the log (never the route). */
+    private boolean skipLeg, skipLog;
+    private boolean legJumped, logJumped, rootJumped, trunkJumped, root2Jumped;
 
     ForestGladeRoute(Level level) { this(level, true, 0, true, true); }
 
@@ -34,6 +38,14 @@ final class ForestGladeRoute extends WolfPerchRoute {
         this.jumpsSecondRoot = jumpsSecondRoot;
         this.waitsForStone = waitsForStone;
         stone = level.objects.stream().filter(FallingStone.class::isInstance).map(FallingStone.class::cast).findFirst().orElseThrow();
+    }
+
+    /** The mastered hero who walks into the leg-hold ({@code leg}) or the log ({@code log}) instead of jumping it (never the route). */
+    static ForestGladeRoute unhurdled(Level level, boolean leg, boolean log) {
+        ForestGladeRoute route = new ForestGladeRoute(level);
+        route.skipLeg = leg;
+        route.skipLog = log;
+        return route;
     }
 
     /** A hero who only walks forward and stops on the branch for {@code pause} frames (never the route). */
@@ -61,7 +73,9 @@ final class ForestGladeRoute extends WolfPerchRoute {
     @Override boolean jumps(Level level) {
         float x = level.player.position.x;
         if (!level.player.isOnGround()) return false;
-        if (!rootJumped && x >= ROOT_JUMP) return rootJumped = true;
+        if (!legJumped && x >= LEG_JUMP) { legJumped = true; if (!skipLeg) return true; }
+        if (legJumped && !logJumped && x >= LOG_JUMP) { logJumped = true; if (!skipLog) return true; }
+        if (logJumped && !rootJumped && x >= ROOT_JUMP) return rootJumped = true;
         if (rootJumped && !trunkJumped && x >= TRUNK_JUMP) return trunkJumped = true;
         if (jumpsSecondRoot && trunkJumped && !root2Jumped && x >= root2Jump) return root2Jumped = true;
         return false;

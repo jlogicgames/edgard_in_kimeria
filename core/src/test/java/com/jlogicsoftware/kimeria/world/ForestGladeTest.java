@@ -25,11 +25,11 @@ class ForestGladeTest {
     private static final float FLOOR = 304, BRANCH_TOP = 240, TRUNK_LEFT = 3856, TRUNK_RIGHT = 3888;
     private static final int SECOND = 60;
     /** Measured, pinned within 0.1 s: the death at the second thorn root on the mastered pace (the card's retry cost). */
-    private static final float SECOND_ROOT_DEATH_S = 7.28f;
+    private static final float SECOND_ROOT_DEATH_S = 8.60f;
     /** Measured, pinned: the bite on a hop down in front of the wolf (D158). */
-    private static final float HOP_DEATH_S = 4.03f;
+    private static final float HOP_DEATH_S = 5.85f;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
-    private static final float MASTERED_S = 9.50f, ASSIST_MASTERED_S = 9.43f, SLOWEST_START_S = 14.62f;
+    private static final float MASTERED_S = 10.82f, ASSIST_MASTERED_S = 10.75f, SLOWEST_START_S = 16.42f;
     /** Commit gaps (px, muzzle to the hero's near edge): at the muzzle and at the edge of its box. */
     private static final float AT_MUZZLE = 1, AT_BOX_EDGE = 71;
 
@@ -133,7 +133,7 @@ class ForestGladeTest {
      * and 4 before D167 raised the branch to 64 px and moved the trunk).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheBranchStompsItOnlyInItsRecoveryAndIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{37, 4, 35, 5}, {16, 25, 23, 17}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{35, 6, 34, 6}, {20, 21, 18, 22}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-glade", ForestGladeRoute::careless, -1), "assist " + (assist == 1));
@@ -191,7 +191,7 @@ class ForestGladeTest {
             h.held.add(Input.Keys.D);
             level.update(STEP);
             if (!alive(level)) {
-                assertEquals(.82f, (f + 1) * STEP, .1f, "the first root is the cheapest death of the room");
+                assertEquals(.48f, (f + 1) * STEP, .1f, "the leg-hold at the entrance (#975) is the cheapest death of the room");
                 assertTrue((f + 1) * STEP <= 6f);
                 return;
             }
