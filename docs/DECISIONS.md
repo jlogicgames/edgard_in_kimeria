@@ -7856,3 +7856,21 @@ points above are met where the text does not say, and what was added:
 - **Rule:** every card names a **shape** from a fixed list (`flat`, `ledges`, `rise`, `descent`, `pits`, `bumps`, `shelves`, `climb`, `shaft`, `tunnel`, plus `arena` for the boss and `cave` for side rooms); in a level no two rooms in a row share one and none is used more than twice. The list and the test of each: [ROOMS.md, "A room's shape"](ROOMS.md#a-rooms-shape-d272).
 - **Gate:** `RoomRulesTest` fails a missing or unknown shape, two in a row, a third use, and a card whose shape the ground contradicts (flat, ledges, rise, descent, pits, bumps, shelves are read off the map). The levels awaiting their rework, `forest-1` to `forest-3`, stand in `SHAPE_RATCHET`, which only shrinks (#973, #974, #975); the shapes written on their cards today are read off the maps as built, so the repeats are visible.
 - **Not amended:** D72 keeps threats from repeating; this adds the comparison of shapes.
+
+## D273. Eighth playtest: keys once, volume, finds at the level end, tall caves ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969), [#970](https://github.com/jlogicgames/edgard_in_kimeria/issues/970), [#979](https://github.com/jlogicgames/edgard_in_kimeria/issues/979) to [#981](https://github.com/jlogicgames/edgard_in_kimeria/issues/981), 2026-12-12)
+
+- **Status:** all findings decided by the author on 2026-12-11 and 2026-12-12; nothing built yet. The record: [PLAYTEST_8.md](PLAYTEST_8.md).
+- **The round:** an external player new to the game played the web build of 2026-12-10 in a PC browser with the keyboard, the video modes off, and liked it as a game
+  to unwind with; "a bit easy". Written in Ukrainian.
+- **Decisions (the author):**
+  - **Each key once ([#979](https://github.com/jlogicgames/edgard_in_kimeria/issues/979), F9):** jump, throw and the sword are named over the hero at their first use, then
+    never again; the sword at the start of `forest-1`, so no text stands at a monster (D100). D97 is unchanged; the card gets its own D-number when it lands.
+  - **Volume ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969), F8):** Sound and Music become levels of 0 to 100 % in steps of 10; amends D141 and D216 when it lands.
+  - **Sharp giant leaves, on trial ([#970](https://github.com/jlogicgames/edgard_in_kimeria/issues/970), F6):** the author chooses on before and after frames; D143 changes only if the author picks sharp.
+  - **Finds at the level end ([#980](https://github.com/jlogicgames/edgard_in_kimeria/issues/980), F5):** pages and coins as "found / total" during the salute (D189); no
+    percentage. The way back to a level waits for the world map ([#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94)).
+  - **Tall caves, no tall forest rooms ([#981](https://github.com/jlogicgames/edgard_in_kimeria/issues/981), F3):** a cave's height grows by level in the steps of its width (D261),
+    entered at the bottom or the top, its crowd grown to keep it as hard, its ceiling free to step down with falling stones; amends D154, D209 and D261 when it lands.
+  - **Difficulty (F1):** no change now; looked at again after a later playtest of the reworked Forest ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)).
+  - **Pages too easy to see (F4):** covered by [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) and [#940](https://github.com/jlogicgames/edgard_in_kimeria/issues/940).
+- **Not adopted:** a percentage of finds (F5); a change for touch play (F7) or for the video modes (F10, off by default under D214).
