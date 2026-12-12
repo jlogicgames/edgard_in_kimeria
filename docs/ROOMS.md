@@ -132,6 +132,11 @@ Every passage is at least **48 px** high ([#704](https://github.com/jlogicgames/
 - **Gate:** `tools/check_tiled_links.py` (`check_passages`) fails a map with a lower passage and names the two objects;
   `test_check_tiled_links.PassageHeightTest` pins the rule and the shipped maps in CI, and the style hook runs it on every map
   edit.
+- **Every pit has a Deadline (#975, PR 996 review):** `check_tiled_links.py` (`check_pits_have_deadline`) fails a shipped map in
+  which a column of a `Room` has no solid block 8 px under the floor line (y 312, a one-way `Platform` is no floor) and no `Deadline`
+  over it, because a hero who falls there never dies. The `forest-3` `Deadline` (id 125) spans the whole map (x -608, 27408 px wide),
+  since rooms moved to the map's far end by D243 lay pits (`forest-perch`, `forest-cones`, `forest-teeth`) past the old end of it;
+  `test_check_tiled_links.py` pins the check.
 
 ### Hint zones (#195, D33)
 
