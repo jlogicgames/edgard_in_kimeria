@@ -721,18 +721,20 @@ The portal's `disappear` after the boss is unchanged.
 - **Status:** generated and gated; the author auditioned it when it shipped (#770), then reported it silent with Music off ([#793](https://github.com/jlogicgames/edgard_in_kimeria/issues/793)): fixed by D189 and heard again by the author in the game on desktop, web and a phone, 2026-12-05 (#793). What to hear: finish the
   first level and stand at the checkpoint: the fanfare should rise and land on the last chord as the salute ends.
 
-## The Sound and Music switches ([D141](DECISIONS.md#d141-options-has-a-sound-switch-and-a-music-switch-494-2026-11-25), #494)
+## The Sound and Music levels ([D141](DECISIONS.md#d141-options-has-a-sound-switch-and-a-music-switch-494-2026-11-25), #494)
 
-Options → Audio ([D216](DECISIONS.md#d216-sound-and-music-have-their-own-audio-screen-2026-12-09-amends-d141-and-d214)) has two independent switches, both on by default and saved in the player's preferences.
+Options → Audio ([D216](DECISIONS.md#d216-sound-and-music-have-their-own-audio-screen-2026-12-09-amends-d141-and-d214)) has two independent levels (#969, D273), each 0 to 100 % in steps of 10, 100 % by default, 0 is off, saved in the player's preferences under `sound-volume` and `music-volume`.
+A save from before the levels (the keys `sound` and `music`) keeps its choice: Off reads as 0 %, On as 100 %; the old keys are never written again. A press on the row steps the level up by 10 %, and a press at 100 % goes to Off.
 
-| Switch | Silences | Where it is read |
+| Level | Scales and silences | Where it is read |
 | --- | --- | --- |
-| **Sound** | every `.wav` effect played as a libGDX `Sound`: one-shots, loops (`wall_rumble`), the menu hover and click, the desktop keep-alive loop, and the exit fanfare `exit_fanfare.wav` (a one-shot cue played as a stream, D189) | `KimeriaGame.playSounds()` and the play methods behind it, `playFanfare` |
-| **Music** | the looping streamed tracks: `main_menu.mp3` and the story track `intro.wav` | `updateMenuMusic`, `updateIntroMusic` |
+| **Sound** | every `.wav` effect (`soundVolume` times the cue's own scale) played as a libGDX `Sound`: one-shots, loops (`wall_rumble`), the menu hover and click, the desktop keep-alive loop, and the exit fanfare `exit_fanfare.wav` (a one-shot cue played as a stream, D189) | `KimeriaGame.playSounds()` and the play methods behind it, `playFanfare` |
+| **Music** | the looping streamed tracks, at `musicGain`: `main_menu.mp3` and the story track `intro.wav` | `updateMenuMusic`, `updateIntroMusic` |
 
-Switching applies at once: Sound off also ends the running loops and a fanfare in the air, Music off stops the track with no fade. A one-shot already
-playing (the click of the press that switched Sound off) ends by itself. A new effect goes through `KimeriaGame.playSound`
-or `loopSound`; a new music track reads the Music switch.
+A change applies at once: a running loop and a fanfare in the air take the new Sound level, and Sound at 0 also ends every loop, the desktop keep-alive included, and the fanfare; the keep-alive's
+own volume (`KEEPALIVE_VOLUME`) never follows the level. Music at 0 stops the track with no fade, and a higher level glides up. A one-shot already playing
+(the click of the press) ends by itself, and a press of the Sound row plays a click at the new level so the player hears it. A new effect goes through `KimeriaGame.playSound`
+or `loopSound`; a new music track reads `musicGain`.
 
 ## Making a new sound
 

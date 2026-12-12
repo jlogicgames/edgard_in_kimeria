@@ -218,8 +218,9 @@ Two different causes produce this same crash:
       1280x720 window; the mode is remembered across launches (`~/.prefs/edgard-in-kimeria`).
       Window size and position are not persisted.
 - [x] Main-menu music with fade in/out, button click/hover sounds, gameplay SFX
-- [x] Options → Audio: Sound and Music (D141, #494; their own screen since D216), two persisted On/Off switches, on by default. Sound silences every effect,
-      loops and the exit fanfare included (D189, #793); Music silences the menu and story tracks ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)).
+- [x] Options → Audio: Sound and Music (D141, #494; their own screen since D216), two persisted levels (#969, D273) of 0 to 100 % in steps of 10, 100 % by default, 0 is off; a press steps the
+      level up by 10 % and past 100 % to Off. A save with the old On/Off keys keeps its choice (Off is 0 %, On 100 %). Sound scales and silences every effect,
+      loops and the exit fanfare included (D189, #793); Music the menu and story tracks ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)).
 - [x] Options → Video ([#905](https://github.com/jlogicgames/edgard_in_kimeria/issues/905), D214): Display (where the host has it), a colour palette (off, three CGA palettes, 16
       colours), a CRT monitor look and how much of them the text takes; all saved, all off by default. Card:
       [ART_DIRECTION.md](ART_DIRECTION.md#video-modes-d214-905).

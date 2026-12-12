@@ -4799,6 +4799,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Tolerances:** none raised, no allowlist entry.
 - **Amended by [D189](#d189-the-exit-fanfare-follows-the-sound-switch-not-music-793-2026-12-04-amends-d141) (#793):** the exit fanfare, first built under Music, follows Sound; Music governs only the menu and story tracks.
 - **Amended by [D216](#d216-sound-and-music-have-their-own-audio-screen-2026-12-09-amends-d141-and-d214):** the two switches moved from Options to its Audio screen; their behaviour, keys and defaults are unchanged.
+- **Amended by [D273](#d273-eighth-playtest-keys-once-volume-finds-at-the-level-end-tall-caves-969-970-979-to-981-2026-12-12) ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969)):** the two On/Off switches are levels of 0 to 100 % in steps of 10 (0 is off, 100 % the default) under the keys `sound-volume` and `music-volume`; the keys `sound` and `music` are only read, as below. The rest stands: what each channel silences, that a change applies at once, that they are independent.
 
 ## D142. The dialogue screen stands still: centred names, an even text box, a darker listener ([#616](https://github.com/jlogicgames/edgard_in_kimeria/issues/616), amends D78, D134, 2026-11-25)
 
@@ -6976,6 +6977,7 @@ points above are met where the text does not say, and what was added:
 - **Rule:** the fanfare is a one-shot cue of the event, not background music: it plays while Sound is on, whatever Music says, and switching Sound off ends one in the air. It stays a streamed `Music` track in code; only the switch it reads changed. The Music switch now governs only the looping tracks (the menu and the story).
 - **Amends D141:** the table of what each switch silences moves `exit_fanfare` from Music to Sound.
 - **Test:** `AudioSwitchTest.theExitFanfareFollowsTheSoundSwitchOnly` replaces the Music-only test; no threshold changed.
+- **Amended by D273 ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969)):** the fanfare plays at the Sound level (it was at full volume while Sound was on), follows a change of level while it plays and ends at 0. Music still does not touch it. The test is now `AudioSwitchTest.theExitFanfareFollowsTheSoundLevelOnly`.
 
 ## D190. Fourth external playtest: findings and open decisions ([#796](https://github.com/jlogicgames/edgard_in_kimeria/issues/796) to [#800](https://github.com/jlogicgames/edgard_in_kimeria/issues/800), 2026-12-04)
 
@@ -7480,6 +7482,7 @@ points above are met where the text does not say, and what was added:
 - **Unchanged:** what each switch silences (D141, D189), that a switch applies at once, the preference keys `sound` and `music`, and both defaults (on). A player's saved choice stays.
 - **Amends D141:** the two rows are no longer on Options, and the Audio submenu that D141 rejected is now the layout.
 - **Amends D214:** its layout kept Sound and Music on a seven-row Options. Options keeps D214's compact rows and its place between the title and the menu hint.
+- **Amended by D273 ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969)):** the two rows show a level, "100%" down to "Off", not On and Off; a press steps the level up by 10 % and a press at 100 % goes to Off, by keyboard, gamepad, mouse and touch alike (left and right still never change a value, D217). No string changed: the labels stay `SOUND_LABEL` and `MUSIC_LABEL`, a level is a number and "Off" is the existing `OFF`.
 - **Tests:** `AudioSwitchTest` (the switches sit on the Audio screen and not on Options; the six Options rows fit between the title and the menu hint in five languages), `KimeriaGameBackTest.everyWayOutOfTheAudioScreenReturnsToOptionsOnItsRow`, `LocalizationLayoutTest`, `CampaignFlowTest`, and the Audio screen in `AllocationBudgetTest.menuFrame` (ceiling 8 B/frame, unchanged).
 - **Tolerances:** none raised, no allowlist entry.
 
@@ -7859,13 +7862,15 @@ points above are met where the text does not say, and what was added:
 
 ## D273. Eighth playtest: keys once, volume, finds at the level end, tall caves ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969), [#970](https://github.com/jlogicgames/edgard_in_kimeria/issues/970), [#979](https://github.com/jlogicgames/edgard_in_kimeria/issues/979) to [#981](https://github.com/jlogicgames/edgard_in_kimeria/issues/981), 2026-12-12)
 
-- **Status:** all findings decided by the author on 2026-12-11 and 2026-12-12; nothing built yet. The record: [PLAYTEST_8.md](PLAYTEST_8.md).
+- **Status:** all findings decided by the author on 2026-12-11 and 2026-12-12; volume ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969)) is built, the rest not yet. The record: [PLAYTEST_8.md](PLAYTEST_8.md).
 - **The round:** an external player new to the game played the web build of 2026-12-10 in a PC browser with the keyboard, the video modes off, and liked it as a game
   to unwind with; "a bit easy". Written in Ukrainian.
 - **Decisions (the author):**
   - **Each key once ([#979](https://github.com/jlogicgames/edgard_in_kimeria/issues/979), F9):** jump, throw and the sword are named over the hero at their first use, then
     never again; the sword at the start of `forest-1`, so no text stands at a monster (D100). D97 is unchanged; the card gets its own D-number when it lands.
-  - **Volume ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969), F8):** Sound and Music become levels of 0 to 100 % in steps of 10; amends D141 and D216 when it lands.
+  - **Volume ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969), F8):** Sound and Music become levels of 0 to 100 % in steps of 10; amends D141, D189 and D216.
+    Built: both rows are levels, 100 % by default, 0 is off. A save from before keeps its choice (Off reads as 0 %, On as 100 %; a level once chosen wins). The exit fanfare follows the Sound level.
+    A running loop and a fanfare in the air take a new level at once; at 0 % of Sound no loop runs, the desktop keep-alive included, and the keep-alive's own volume does not follow the level.
   - **Sharp giant leaves, on trial ([#970](https://github.com/jlogicgames/edgard_in_kimeria/issues/970), F6):** the author chooses on before and after frames; D143 changes only if the author picks sharp.
   - **Finds at the level end ([#980](https://github.com/jlogicgames/edgard_in_kimeria/issues/980), F5):** pages and coins as "found / total" during the salute (D189); no
     percentage. The way back to a level waits for the world map ([#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94)).
