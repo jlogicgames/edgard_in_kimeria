@@ -404,6 +404,8 @@ public class Level implements WorldObject {
     private final Map<Integer, WorldObject> roomStateOwners = new HashMap<>();
     private boolean revisiting, fightCommitted, brewed, healerMet;
     private final Set<Integer> authoredCoins = new HashSet<>();
+    /** The ids of the lore pages the map holds, its cave side rooms' among them (D274). */
+    private final Set<Integer> authoredPages = new HashSet<>();
     /** Ids of mechanisms that some Trigger points at through its {@code target} object property. */
     private final Set<Integer> referencedMechanisms = new HashSet<>();
     /** What the healer asks in coins, the map's {@code coinPrice} (D227); 0 in a level that sells no elixir. */
@@ -658,6 +660,10 @@ public class Level implements WorldObject {
     public String currentRoomName() { return roomLayout.rooms.get(currentRoom).id(); }
     /** The current room's place in the level's straight list, counted from 1 (the label of #869); in a side room, the number of the room it hangs off is not meaningful. */
     public int currentRoomNumber() { return currentRoom + 1; }
+    /** The current location's index in {@link RoomLayout#rooms}: a room of the straight list or a side room (cave), each its own (D276). */
+    public int currentRoomIndex() { return currentRoom; }
+    /** How many locations the level holds, side rooms counted. */
+    public int roomCount() { return roomLayout.rooms.size(); }
     /** How many rooms the level's straight list holds, side rooms not counted. */
     public int linearRoomCount() { return roomLayout.linearCount; }
     /** The healer's short tale the current room opens on entering (#773: {@code "witch"}, {@code "fire"}), or an empty string; a stored value, nothing is built. */
@@ -1260,6 +1266,8 @@ public class Level implements WorldObject {
         for (TiledObject o : map.layer("SpawnPoints")) {
             if ("Collectable".equals(o.type) && ItemType.fromMapName(o.name) == ItemType.COIN)
                 authoredCoins.add(o.id);
+            else if ("Collectable".equals(o.type) && ItemType.fromMapName(o.name) == ItemType.PAGE)
+                authoredPages.add(o.id);
         }
         spawnObjects();
         addCollisions();
@@ -1338,6 +1346,14 @@ public class Level implements WorldObject {
     public boolean priceMet() { return coinPrice > 0 && coinsHeld() >= coinPrice; }
     /** The coins this level's map holds and how many of them are secured, for tests; the healer counts {@link #coinsHeld} (D227). */
     public int forestCoinTotal() { return authoredCoins.size(); }
+    /**
+     * The level-end count (D274, #980): the pages and the coins of this map, its cave side rooms included, and how many are secured. Call it after
+     * {@link #keepPickups}, as the salute does, so that what was picked up on the way to the checkpoint counts. Coins come from the secured pickups, so
+     * coins paid to the healer still count as found. Allocates once: the salute takes it once, never per frame.
+     */
+    public LevelFinds finds() {
+        return new LevelFinds(game.artifacts().pagesSecured(name, authoredPages), authoredPages.size(), forestCoinsSecured(), authoredCoins.size());
+    }
     public int forestCoinsSecured() {
         return (int) authoredCoins.stream().filter(keptPickups::contains).count();
     }

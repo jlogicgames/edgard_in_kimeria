@@ -35,8 +35,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The Sound and Music switches (#494), on Options, Audio (D216), on the real {@link KimeriaGame}: each is applied at once and after a relaunch,
- * a switched-off channel starts nothing, and neither switch touches the other channel. The audio backend records every call.
+ * The Sound and Music levels (#494, #969), on Options, Audio (D216), on the real {@link KimeriaGame}: each is applied at once and after a relaunch,
+ * a channel at 0 starts nothing, and neither level touches the other channel. The audio backend records every call.
  */
 class AudioSwitchTest {
     @TempDir Path directory;
@@ -45,6 +45,8 @@ class AudioSwitchTest {
     private KimeriaGame game;
     /** Every Sound call that makes noise ({@code play}, {@code loop}) and every {@code stop}, in order. */
     private final List<String> effects = new ArrayList<>(), effectStops = new ArrayList<>();
+    /** The volume of every effect that made noise, in order ({@code "play jump 0.5"}), and every change of a running loop's volume. */
+    private final List<String> effectVolumes = new ArrayList<>(), loopVolumes = new ArrayList<>();
     private final List<String> menuTrack = new ArrayList<>(), storyTrack = new ArrayList<>(), fanfareTrack = new ArrayList<>();
     private float menuVolume, storyVolume, fanfareVolume;
 
@@ -76,8 +78,9 @@ class AudioSwitchTest {
             String name = ((FileHandle) a[0]).nameWithoutExtension();
             return Proxy.newProxyInstance(Sound.class.getClassLoader(), new Class<?>[]{Sound.class}, (sound, method, args) -> {
                 switch (method.getName()) {
-                    case "play", "loop" -> effects.add(method.getName() + " " + name);
+                    case "play", "loop" -> { effects.add(method.getName() + " " + name); effectVolumes.add(method.getName() + " " + name + " " + args[0]); }
                     case "stop" -> effectStops.add(name);
+                    case "setVolume" -> loopVolumes.add(name + " " + args[1]);
                 }
                 return method.getReturnType() == long.class ? 1L : null;
             });
@@ -85,7 +88,7 @@ class AudioSwitchTest {
         build();
     }
 
-    /** A game as {@code create} leaves it for audio: settings loaded from disk, both switches applied, menus built. */
+    /** A game as {@code create} leaves it for audio: settings loaded from disk, both levels applied, menus built. */
     private void build() throws Exception {
         game = new KimeriaGame();
         set("assets", harness.assets());
@@ -109,6 +112,12 @@ class AudioSwitchTest {
         fail("no Audio row " + label);
     }
     private List<String> labels() throws Exception { return audio().items.stream().map(item -> item.label.get()).toList(); }
+    /** Presses the row until it shows {@code percent} (0 reads "Off"), at most a full turn. */
+    private void level(Msg label, int percent) throws Exception {
+        String shown = label.t(Language.ENGLISH) + ": " + (percent == 0 ? "Off" : percent + "%");
+        for (int press = 0; press < 12 && !labels().contains(shown); press++) press(label);
+        assertTrue(labels().contains(shown), shown + " in " + labels());
+    }
 
     /** Every way the game starts an effect: one-shot, scaled, looped, the menu hover blip and the desktop keep-alive loop. */
     private void everyEffect() throws Exception {
@@ -120,31 +129,63 @@ class AudioSwitchTest {
         call("updateAudioKeepAlive");
     }
 
-    @Test void theSwitchesSitOnTheAudioScreenAndNotOnOptions() throws Exception {
-        assertEquals(List.of("Sound: On", "Music: On", "Back"), labels());
+    @Test void theLevelsSitOnTheAudioScreenAndNotOnOptions() throws Exception {
+        assertEquals(List.of("Sound: 100%", "Music: 100%", "Back"), labels());
         List<String> onOptions = options().items.stream().map(item -> item.label.get()).toList();
         assertTrue(onOptions.contains("Audio"), onOptions.toString());
         assertTrue(onOptions.stream().noneMatch(label -> label.startsWith("Sound") || label.startsWith("Music")), onOptions.toString());
     }
 
-    @Test void bothAreOnAtFirstStartAndBothChannelsPlay() throws Exception {
-        assertTrue(labels().containsAll(List.of("Sound: On", "Music: On")), labels().toString());
-        assertTrue(game.playSounds());
-        everyEffect();
-        assertEquals(List.of("play jump", "play collect", "loop wall_rumble", "play button_click", "loop keepalive"), effects);
-        menuMusic(1f);
-        assertEquals(List.of("play"), menuTrack);
+    @Test void aPressStepsByTenPercentAndPastFullTheChannelGoesOff() throws Exception {
+        List<String> seen = new ArrayList<>();
+        for (int press = 0; press < 11; press++) { press(Msg.SOUND_LABEL); seen.add(labels().get(0)); }
+        assertEquals(List.of("Sound: Off", "Sound: 10%", "Sound: 20%", "Sound: 30%", "Sound: 40%", "Sound: 50%", "Sound: 60%",
+            "Sound: 70%", "Sound: 80%", "Sound: 90%", "Sound: 100%"), seen);
+        assertEquals("Music: 100%", labels().get(1), "Sound does not step Music");
+        for (int press = 0; press < 3; press++) press(Msg.MUSIC_LABEL);
+        assertEquals(List.of("Sound: 100%", "Music: 20%", "Back"), labels());
     }
 
-    @Test void soundOffPlaysNoEffectEndsRunningLoopsAndLeavesTheMusic() throws Exception {
+    @Test void bothAreFullAtFirstStartAndBothChannelsPlay() throws Exception {
+        assertTrue(game.playSounds());
+        assertEquals(1f, game.soundVolume());
+        everyEffect();
+        assertEquals(List.of("play jump", "play collect", "loop wall_rumble", "play button_click", "loop keepalive"), effects);
+        menuMusic(3f);
+        assertEquals(List.of("play"), menuTrack);
+        assertEquals(1f, menuVolume);
+    }
+
+    @Test void theSoundLevelScalesEveryEffectButNotTheKeepAlive() throws Exception {
+        level(Msg.SOUND_LABEL, 50);
+        assertEquals(.5f, game.soundVolume());
+        effectVolumes.clear();
+        everyEffect();
+        assertEquals(List.of("play jump 0.5", "play collect 0.25", "loop wall_rumble 0.5", "play button_click 0.175",
+            "loop keepalive " + KimeriaGame.KEEPALIVE_VOLUME), effectVolumes, "each effect at the level, the keep-alive at its own");
+    }
+
+    @Test void aSoundLevelChangeReachesTheRunningLoopsAtOnce() throws Exception {
+        level(Msg.SOUND_LABEL, 50); // a press goes through Off on the way from 100 %: reach the level before the loops start
+        game.setAudioKeepAlive(true);
+        call("updateAudioKeepAlive");
+        game.loopSound("wall_rumble");
+        press(Msg.SOUND_LABEL);
+        assertEquals(.6f, game.soundVolume());
+        assertEquals(List.of("wall_rumble 0.6"), loopVolumes);
+        assertTrue(loopVolumes.stream().noneMatch(change -> change.startsWith("keepalive")), "the keep-alive does not follow the level: " + loopVolumes);
+        assertEquals(List.of(), effectStops, "no loop ends while the level is above 0");
+    }
+
+    @Test void soundAtZeroPlaysNoEffectEndsRunningLoopsAndLeavesTheMusic() throws Exception {
         everyEffect();
         effects.clear();
-        press(Msg.SOUND_LABEL);
-        assertTrue(labels().containsAll(List.of("Sound: Off", "Music: On")), labels().toString());
+        level(Msg.SOUND_LABEL, 0);
+        assertTrue(labels().containsAll(List.of("Sound: Off", "Music: 100%")), labels().toString());
         assertFalse(game.playSounds());
-        assertEquals(List.of("keepalive", "wall_rumble"), effectStops.stream().sorted().toList(), "the loops end at once");
+        assertEquals(List.of("keepalive", "wall_rumble"), effectStops.stream().sorted().toList(), "the loops end at once, the keep-alive too");
         everyEffect();
-        assertEquals(List.of(), effects);
+        assertEquals(List.of(), effects, "not even the keep-alive runs at 0");
         menuMusic(1f);
         assertEquals(List.of("play"), menuTrack);
         assertTrue(menuVolume > 0f);
@@ -153,16 +194,51 @@ class AudioSwitchTest {
         assertTrue(labels().contains("Sound: Off"));
         everyEffect();
         assertEquals(List.of(), effects, "still silent after a relaunch");
-        press(Msg.SOUND_LABEL);
+        level(Msg.SOUND_LABEL, 70);
+        effectVolumes.clear();
         game.playSound("jump");
-        assertEquals(List.of("play jump"), effects, "back on at once");
-        assertTrue(new Settings(preferences()).get(Settings.SOUND));
+        assertEquals(List.of("play jump 0.7"), effectVolumes, "back on at once, at the new level");
+        assertEquals(70, new Settings(preferences()).get(Settings.SOUND_VOLUME));
     }
 
-    @Test void musicOffStopsTheMenuTrackAtOnceAndLeavesTheEffects() throws Exception {
-        menuMusic(1f);
+    @Test void aLevelIsKeptAfterARelaunch() throws Exception {
+        level(Msg.SOUND_LABEL, 50);
+        level(Msg.MUSIC_LABEL, 20);
+        build();
+        assertEquals(List.of("Sound: 50%", "Music: 20%", "Back"), labels());
+        assertEquals(.5f, game.soundVolume());
+        menuMusic(3f);
+        assertEquals(.2f, menuVolume, 1e-6);
+    }
+
+    @Test void aSaveFromBeforeTheLevelsKeepsItsSwitches() throws Exception {
+        Preferences old = preferences();
+        old.putBoolean(Settings.KEY_SOUND_ENABLED, false);
+        old.putBoolean(Settings.KEY_MUSIC, true);
+        old.flush();
+        build();
+        assertEquals(List.of("Sound: Off", "Music: 100%", "Back"), labels());
+        assertFalse(game.playSounds());
+    }
+
+    @Test void musicPlaysAtItsLevelAndAHigherLevelGlidesUpToIt() throws Exception {
+        level(Msg.MUSIC_LABEL, 20);
+        menuMusic(5f);
+        assertEquals(.2f, menuVolume, 1e-6);
         press(Msg.MUSIC_LABEL);
-        assertTrue(labels().containsAll(List.of("Sound: On", "Music: Off")), labels().toString());
+        menuMusic(1f / 60f); // one frame: on its way, no jump
+        assertTrue(menuVolume > .2f && menuVolume < .3f, "volume " + menuVolume);
+        menuMusic(5f);
+        assertEquals(.3f, menuVolume, 1e-6);
+        assertEquals(List.of("play"), menuTrack, "the track runs on");
+        game.playSound("jump");
+        assertEquals(List.of("play jump"), effects, "Music does not touch the effects");
+    }
+
+    @Test void musicAtZeroStopsTheMenuTrackAtOnceAndLeavesTheEffects() throws Exception {
+        menuMusic(1f);
+        level(Msg.MUSIC_LABEL, 0);
+        assertTrue(labels().containsAll(List.of("Sound: 100%", "Music: Off")), labels().toString());
         menuMusic(1f / 60f); // one frame: no fade out
         assertEquals(List.of("play", "stop"), menuTrack);
         assertEquals(0f, menuVolume);
@@ -175,24 +251,29 @@ class AudioSwitchTest {
         build(); // relaunch
         for (int frame = 0; frame < 60; frame++) menuMusic(1f / 60f);
         assertEquals(List.of(), menuTrack, "never started after a relaunch");
-        press(Msg.MUSIC_LABEL);
+        level(Msg.MUSIC_LABEL, 10);
         menuMusic(1f);
         assertEquals(List.of("play"), menuTrack, "back on at once");
-        assertTrue(menuVolume > 0f);
+        assertEquals(.1f, menuVolume, 1e-6);
     }
 
-    @Test void theStoryTrackFollowsTheMusicSwitchOnly() throws Exception {
+    @Test void theStoryTrackFollowsTheMusicLevelOnly() throws Exception {
         Overlay overlay = new Overlay(new Assets() {
             @Override public BitmapFont font(int size) { return new MetricsFont(size); }
         }, 640, 360, null);
         IntroScreen story = IntroScreen.openEnding(Language.ENGLISH, overlay, harness.assets(), 640, false, null);
         story.update(2f); // faded in
-        assertTrue(story.volume() > 0f);
+        float faded = story.volume();
+        assertTrue(faded > 0f);
         set("intro", story);
-        press(Msg.SOUND_LABEL); // effects off: the story still has its music
+        level(Msg.SOUND_LABEL, 0); // effects off: the story still has its music
         call("updateIntroMusic");
         assertEquals(List.of("play"), storyTrack);
-        press(Msg.MUSIC_LABEL);
+        assertEquals(faded, storyVolume, 1e-6);
+        level(Msg.MUSIC_LABEL, 50);
+        call("updateIntroMusic");
+        assertEquals(faded * .5f, storyVolume, 1e-6, "the story track at the music level");
+        level(Msg.MUSIC_LABEL, 0);
         call("updateIntroMusic");
         assertEquals(List.of("play", "stop"), storyTrack);
         assertEquals(0f, storyVolume);
@@ -200,24 +281,33 @@ class AudioSwitchTest {
         assertEquals(List.of("play", "stop"), storyTrack);
     }
 
-    /** The exit fanfare (the checkpoint's salute) is a one-shot cue: Music off leaves it, Sound off silences it at once and after a relaunch (D189, #793). */
-    @Test void theExitFanfareFollowsTheSoundSwitchOnly() throws Exception {
-        press(Msg.MUSIC_LABEL); // music off: the fanfare still plays, as it did for the player who reported #793
+    /** The exit fanfare (the checkpoint's salute) is a one-shot cue: Music off leaves it, the Sound level scales it and 0 silences it at once and after a relaunch (D189, #793). */
+    @Test void theExitFanfareFollowsTheSoundLevelOnly() throws Exception {
+        level(Msg.MUSIC_LABEL, 0); // music off: the fanfare still plays, as it did for the player who reported #793
         game.playFanfare();
         assertEquals(List.of("stop", "play"), fanfareTrack, "a fresh start of the track");
         assertEquals(1f, fanfareVolume, "at the sound volume");
         assertEquals(List.of(), effects, "a track, never a Sound");
-        press(Msg.SOUND_LABEL); // a fanfare in the air ends at once
+        press(Msg.SOUND_LABEL); // 100 % to Off: the fanfare ends at once
+        assertEquals(List.of("stop", "play", "stop"), fanfareTrack);
+        level(Msg.SOUND_LABEL, 40);
+        fanfareTrack.clear();
+        game.playFanfare();
+        press(Msg.SOUND_LABEL); // a fanfare in the air follows the level at once
+        assertEquals(.5f, fanfareVolume, 1e-6);
+        assertEquals(List.of("stop", "play"), fanfareTrack, "it plays on");
+        level(Msg.SOUND_LABEL, 0); // and ends at once at 0
         assertEquals(List.of("stop", "play", "stop"), fanfareTrack);
         game.playFanfare();
-        assertEquals(List.of("stop", "play", "stop"), fanfareTrack, "nothing starts while Sound is off");
+        assertEquals(List.of("stop", "play", "stop"), fanfareTrack, "nothing starts while Sound is 0");
         build(); // relaunch: the choice was saved
         fanfareTrack.clear();
         game.playFanfare();
         assertEquals(List.of(), fanfareTrack, "still silent after a relaunch");
-        press(Msg.SOUND_LABEL);
+        level(Msg.SOUND_LABEL, 80);
         game.playFanfare();
         assertEquals(List.of("stop", "play"), fanfareTrack, "back on at once");
+        assertEquals(.8f, fanfareVolume, 1e-6);
     }
 
     /**

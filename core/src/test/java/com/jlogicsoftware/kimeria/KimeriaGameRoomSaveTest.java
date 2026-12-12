@@ -31,6 +31,8 @@ class KimeriaGameRoomSaveTest {
     private static final int FOREST_1 = 1, FOREST_2 = 2, FOREST_3 = 3, PRICE = 6;
     /** The coins of forest-3 (#947, D243): three in the copse's side room are in hand at the fork, two more lie in the fork's side room; the sixth of the price comes from an earlier level. */
     private static final int COPSE_COINS = 3, FORK_DEN_COINS = 2, COINS_AT_THE_FORK = COPSE_COINS, LEVEL_COINS = COPSE_COINS + FORK_DEN_COINS;
+    /** The object id of the lore page in the burrow cave of forest-2 (the map's fourth page). */
+    private static final int BURROW_CAVE_PAGE = 6776;
     private static final String COPSE_DEN = "forest-copse-den", FORK_DEN = "forest-fork-den";
 
     @TempDir Path directory;
@@ -474,7 +476,7 @@ class KimeriaGameRoomSaveTest {
     }
 
     /** Coins cross every level of the run, which is right only while every level is the Forest: a second stage must decide what the first one's coins buy. */
-    @Test void everyLevelIsTheForestAndTheForestHoldsACoinMoreThanThePrice() throws Exception {
+    @Test void everyLevelIsTheForestAndTheForestHoldsTwoCoinsMoreThanThePrice() throws Exception {
         for (String name : KimeriaGame.levelNames()) assertTrue(name.startsWith("forest-"), name);
         int total = 0;
         for (int index : new int[]{FOREST_1, FOREST_2, FOREST_3}) {
@@ -486,7 +488,7 @@ class KimeriaGameRoomSaveTest {
             }
             prefs.clear(); prefs.flush(); boot();
         }
-        assertEquals(PRICE + 1, total, "at most one coin may be skipped (D230)");
+        assertEquals(PRICE + 2, total, "two coins may be skipped: the Forest holds eight, the verge den's the eighth (#960, D230)");
     }
 
     @Test void anIngredientOfAnEarlierLevelCountsAndSurvivesTheQuit() throws Exception {
@@ -674,5 +676,73 @@ class KimeriaGameRoomSaveTest {
         quitAndContinue();
         assertEquals("forest-boss", room());
         assertNotNull(level().boss());
+    }
+
+    // -- the level-end count of finds (D274, #980) --
+
+    /** Everything in the room the hero is in: its coins and pages, then its side room's if it has one (D205); the pickups stay provisional until the room is left. */
+    private void takeEverythingHere() throws Exception {
+        take(ItemType.COIN);
+        take(ItemType.PAGE);
+        var decoy = level().roomLayout.decoyIn(level().currentRoomNumber() - 1);
+        if (decoy == null) return;
+        enterDen(decoy.side());
+        take(ItemType.COIN);
+        take(ItemType.PAGE);
+        leaveDen(decoy.side());
+    }
+
+    /** Takes everything in each room from here through {@code room}, secures it by leaving that room, and stands in the next. */
+    private void gatherThrough(String room) throws Exception {
+        for (boolean last = false; !last; ) { last = room.equals(room()); takeEverythingHere(); call("enterNextRoom"); }
+    }
+
+    /** The salute of the last room, started as the checkpoint starts it, and the counts it took. */
+    private com.jlogicsoftware.kimeria.world.LevelFinds salute() throws Exception {
+        Player hero = level().player;
+        hero.debugTriggerCheckpoint();
+        assertTrue(hero.saluteElapsed() >= 0f);
+        return hero.saluteFinds();
+    }
+
+    @Test void theLevelEndCountOfForestOneSurvivesAContinueAndIsTakenAtTheSalute() throws Exception {
+        startAt(FOREST_1);
+        set("gameStarted", true);
+        gatherThrough("forest-1-hive");
+        int found = level().finds().pagesFound();
+        assertTrue(found >= 1, "the hive's page at the least");
+        quitAndContinue();
+        assertEquals(found, level().finds().pagesFound(), "a Continue brings this level's pages back per level, from the room save");
+        assertEquals(3, level().finds().pagesTotal());
+        while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
+        takeEverythingHere();
+        assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(3, 3, 1, 1), salute(), "the page found before the Continue is counted once, with the others");
+    }
+
+    @Test void aCoinSpentAtTheHealerStillCountsAsFound() throws Exception {
+        startForestThreeWithACoin();
+        gatherToTheFork();
+        mushroomTrip();
+        toTheHealer();
+        assertEquals(LEVEL_COINS, level().finds().coinsFound());
+        choose(HealerDialogue.Choice.BREW);
+        assertEquals(0, game.coinsCollected(), "the purse is empty");
+        assertEquals(LEVEL_COINS, level().finds().coinsFound(), "the pickups found are not the purse");
+        assertEquals(LEVEL_COINS, level().finds().coinsTotal());
+    }
+
+    @Test void theLevelEndCountOfForestTwoIncludesItsCavesAcrossAContinue() throws Exception {
+        startAt(FOREST_2);
+        set("gameStarted", true);
+        while (!"forest-burrow".equals(room())) { takeEverythingHere(); call("enterNextRoom"); }
+        takeEverythingHere(); // the burrow cave's page
+        int pages = level().finds().pagesFound();
+        assertTrue(pages >= 1, "the cave's page is secured on the way out");
+        quitAndContinue();
+        assertEquals(pages, level().finds().pagesFound(), "the cave's page survives the Continue");
+        assertTrue(game.artifacts().contains("forest-2", BURROW_CAVE_PAGE), "and it is the burrow cave's page that is held");
+        while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
+        takeEverythingHere();
+        assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(4, 4, 2, 2), salute());
     }
 }

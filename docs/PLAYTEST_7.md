@@ -34,6 +34,8 @@ The author played every room of `forest-1` to `forest-3` through. The remarks sa
 | [#953](https://github.com/jlogicgames/edgard_in_kimeria/issues/953) | `forest-2` leads into `forest-3`, and Continue works in both | the author's run, accepted by the author |
 | [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) | Every new `forest-3` room is played through, every danger seen before it kills (D71) | the author's run, accepted by the author |
 
+**Checked again on 2026-12-12.** The author went through [#945](https://github.com/jlogicgames/edgard_in_kimeria/issues/945), [#949](https://github.com/jlogicgames/edgard_in_kimeria/issues/949), [#950](https://github.com/jlogicgames/edgard_in_kimeria/issues/950) and [#951](https://github.com/jlogicgames/edgard_in_kimeria/issues/951) in the running game, saw each in play and approved it: the stone that strikes ahead is told apart from a plain stone before it falls (#945, the one box that waited for a player), and the three boxes above are now the author's own sight, no longer an acceptance by silence. The four issues are closed.
+
 The box of [#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942), "the author plays the whole Forest through", stays open: `forest-4` is not built.
 
 ## How the rooms were measured
@@ -42,7 +44,7 @@ The analysis below is measured on the maps (`assets/tiles/forest-1.tmx` to `fore
 
 - **Ground:** for every 16 px column of a room, the top of the solid stack joined to the map's bottom (one-way platforms and room walls left out). A **step** is a change of that height; a **pit** is a run of columns with no such stack. The jump reaches 77 px (GAME_DESIGN, hero), and there is no step-up: every rise needs a jump.
 - **Floor traps:** `LegHold`, `ThornRoot`, `ThornTuft`, `LanceRoot`, `Deadfall`, `ExplosiveRoot`, `ExplosiveStump`, `FalseHoneyFungus`, `Puffball`.
-- **Mastered time:** the `Beat time` of each card. `forest-1` (its ten carded rooms with a time) 71 s, `forest-2` 114 s, `forest-3` 204 s; with `forest-0` (about 43 s) and the boss (29 s), about 7.7 minutes. `forest-4` adds about 5 minutes by its plan ([FOREST_PLAN.md](FOREST_PLAN.md)).
+- **Mastered time:** the `Beat time` of each card. `forest-1` (its ten carded rooms with a time) 71 s, `forest-2` 114 s (about 120 s after [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974)), `forest-3` 204 s; with `forest-0` (about 43 s) and the boss (29 s), about 7.7 minutes. `forest-4` adds about 5 minutes by its plan ([FOREST_PLAN.md](FOREST_PLAN.md)).
 - **Blind runs** (`BlindRunnerTest`, `core/build/reports/blind-runner.txt`): every room is within its level's limit; no room of `forest-3` lets a blind run through (0 of 100), and `forest-2`'s worst is 5 of 100.
 
 | Level | Rooms with no step and no pit | Rooms with only 16 px steps or one pit | Rooms with 0 or 1 floor trap | Rooms with a run of 3 or more jumps |
@@ -70,6 +72,11 @@ The feedback arrived in Russian; it is translated here. F-numbers follow the ord
 
 - **`forest-4`** ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)): its rooms are built to both rules now (6 required jumps, a chain of 3, a shape on each card, more floor traps), so they need no rework later; a comment on #958 says so.
 - **The caves** ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)): exempt from D72 and D105 (D205); whether the jump rule applies is open in #971, and a comment on #960 says so.
+
+## Where the reworks stand
+
+- **`forest-2`** ([#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974), 2026-12-12): thirteen of fourteen rooms ask for at least 4 required jumps and a chain of 2 beside a threat, each card carries its `Shape`, `Jumps` and `Jump chain`, and `forest-2` is out of `SHAPE_RATCHET`. `forest-roost` stays in `JUMP_RATCHET` by the author's decision: widening it fails the D76 contrast gate. The level's mastered time grows from 114 s to about 120 s, less than the 2 to 4 s a room the author asked for (`DECISIONS.md`). Blind runs: no room over 5 of 100. Every number is a scripted hero's, none was played by a person, so the issue stays open until the author plays the level. Landed in [PR 998](https://github.com/jlogicgames/edgard_in_kimeria/pull/998).
+- **`forest-3`** ([#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975), 2026-12-12): all sixteen ordinary rooms are rebuilt to D271 and D272 and each card carries its `Shape`, `Jumps` and `Jump chain`; the level's mastered time grows from about 3 min 24 s to about 3 min 45 s (`docs/FOREST_PLAN.md`). The four trunk rooms now differ in ground, the magpie leaves `forest-ridge` and `forest-wolfrun` (it stood in 7 of 16 rooms), and no room is over 20 s at its slowest start in either setting of the longer-warnings assist. Every number is a scripted hero's, none was played by a person, so the issue stays open until the author plays the level. Landed in [PR 996](https://github.com/jlogicgames/edgard_in_kimeria/pull/996); the decision and the one pin that moved (`DecorTest`, crowns of `forest-3` 24 to 25) are in [D270](DECISIONS.md#d270-seventh-playtest-the-forest-asks-for-jumps-and-variety-971-to-975-2026-12-11).
 
 ## Patterns
 

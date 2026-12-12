@@ -71,7 +71,7 @@ class WindRoomsTest {
      * the accepted gap of D162 in {@code docs/ART_DIRECTION.md}, proposed to the author), so that camera's near glints are the mid leaves alone: 2 in the first gust, 2.8 a gust on average, the grove
      * lighting 17.8; the first and middle cameras keep the floor (33 and 20 crown glints a gust) and {@code ANY_PER_GUST} holds at all three. Only this camera is listed, not the room.
      */
-    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2", "forest-1-mob camera 2", "forest-1-traps camera 2");
+    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2", "forest-burrow camera 1", "forest-1-mob camera 2", "forest-1-traps camera 2");
     /**
      * The fewest crown and mid glints any one gust lights at the first, middle or last camera of every other room, and the fewest of
      * all three depths at any view of any room (the first {@value #GUSTS} gusts of each room's own seed, 2026-11-28, leaf patches).

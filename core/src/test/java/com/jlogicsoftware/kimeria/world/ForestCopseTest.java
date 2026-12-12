@@ -57,7 +57,7 @@ class ForestCopseTest {
         Rectangle room = level.currentRoomBounds();
         assertEquals(6816, room.x, 0.01f);
         assertEquals(1920, room.width, 0.01f);
-        assertEquals(2, level.roomLayout.decoys.size(), "the copse and the fork (#856) each hold one decoy");
+        assertEquals(5, level.roomLayout.decoys.size(), "the copse, the fork (#856), the tumble, the ruts and the thicket (#960) each hold one decoy");
         var decoy = level.roomLayout.decoys.get(0);
         assertEquals("forest-copse-den", level.roomLayout.rooms.get(decoy.sideRoom()).id());
         assertEquals(8392, decoy.rect().x, 0.01f);

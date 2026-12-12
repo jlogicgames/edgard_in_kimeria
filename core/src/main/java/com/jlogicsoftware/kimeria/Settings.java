@@ -31,9 +31,8 @@ public final class Settings {
      */
     public static final String KEY_FIRST_DEATH_TOLD = "first-death-told";
     /**
-     * How many times the hero has died in the current run, counted no further than the death that opens the child's page (#904,
-     * D217): zero is written when a New Game starts and the new count at each death. Absent (a save from before the page) counts
-     * as past it.
+     * Legacy (#904, D217, D276): the run's death count, kept by the first build of the child's page. The count is now per location and
+     * lives in memory, so nothing writes this key; a New Game's clear still removes it from a save that has it.
      */
     public static final String KEY_RUN_DEATHS = "run-deaths";
     /**
@@ -94,15 +93,19 @@ public final class Settings {
     public static final boolean DEFAULT_INSTANT_TEXT = false;
 
     /**
-     * Sound effects (Options, #494): every {@code Sound} the game plays, one-shot or looped. On by default. Not named
-     * {@code KEY_SOUND}: {@code SoundPreloadTest} reads every {@code *_SOUND} string constant as an effect's file name.
+     * Sound effects (Options, Audio; #494, #969): every {@code Sound} the game plays, one-shot or looped, and the exit fanfare, as a level in
+     * percent, 0 to 100 in steps of 10, 100 by default; 0 is off. Not named {@code KEY_SOUND}: {@code SoundPreloadTest} reads every
+     * {@code *_SOUND} string constant as an effect's file name.
      */
-    public static final String KEY_SOUND_ENABLED = "sound";
-    public static final boolean DEFAULT_SOUND = true;
-
-    /** Music (Options, #494): the menu track and the story track. On by default, independent of the sound effects. */
-    public static final String KEY_MUSIC = "music";
-    public static final boolean DEFAULT_MUSIC = true;
+    public static final String KEY_SOUND_VOLUME = "sound-volume";
+    /** Music (Options, Audio; #494, #969): the menu track and the story track, a level as the sound's, independent of it. */
+    public static final String KEY_MUSIC_VOLUME = "music-volume";
+    public static final int DEFAULT_VOLUME = 100, VOLUME_STEP = 10;
+    /**
+     * The two On/Off switches before volume (#494, D141): a save that has no level yet keeps its choice, Off as 0 and On as 100 (#969).
+     * Nothing writes these keys any more.
+     */
+    public static final String KEY_SOUND_ENABLED = "sound", KEY_MUSIC = "music";
 
     /**
      * The video modes (Options, #905): the colour palette, the CRT monitor look and how much of them the text takes. All off by default:
@@ -130,8 +133,8 @@ public final class Settings {
         bool(KEY_LONGER_TRAP_WARNINGS, DEFAULT_LONGER_TRAP_WARNINGS);
     public static final Option<Boolean> SCREEN_SHAKE = bool(KEY_SCREEN_SHAKE, DEFAULT_SCREEN_SHAKE);
     public static final Option<Boolean> INSTANT_TEXT = bool(KEY_INSTANT_TEXT, DEFAULT_INSTANT_TEXT);
-    public static final Option<Boolean> SOUND = bool(KEY_SOUND_ENABLED, DEFAULT_SOUND);
-    public static final Option<Boolean> MUSIC = bool(KEY_MUSIC, DEFAULT_MUSIC);
+    public static final Option<Integer> SOUND_VOLUME = volume(KEY_SOUND_VOLUME, KEY_SOUND_ENABLED);
+    public static final Option<Integer> MUSIC_VOLUME = volume(KEY_MUSIC_VOLUME, KEY_MUSIC);
     public static final Option<VideoPalette> VIDEO_PALETTE = new Option<>(KEY_VIDEO_PALETTE, DEFAULT_VIDEO_PALETTE,
         value -> VideoPalette.valueOf((String) value));
     public static final Option<Boolean> VIDEO_CRT = bool(KEY_VIDEO_CRT, DEFAULT_VIDEO_CRT);
@@ -143,11 +146,20 @@ public final class Settings {
         private final String key;
         private final T fallback;
         private final Function<Object, T> decode;
+        /** An older key that stands in while this one is absent, and how its value reads as this option's; null for none. */
+        private final String legacyKey;
+        private final Function<Object, T> legacyDecode;
 
         private Option(String key, T fallback, Function<Object, T> decode) {
+            this(key, fallback, decode, null, null);
+        }
+
+        private Option(String key, T fallback, Function<Object, T> decode, String legacyKey, Function<Object, T> legacyDecode) {
             this.key = key;
             this.fallback = fallback;
             this.decode = decode;
+            this.legacyKey = legacyKey;
+            this.legacyDecode = legacyDecode;
         }
     }
 
@@ -184,9 +196,20 @@ public final class Settings {
 
     public <T> T get(Option<T> option) {
         Object value = values.get(option.key);
-        if (value == null) return option.fallback;
+        if (value == null) return legacy(option);
         try {
             return option.decode.apply(value);
+        } catch (RuntimeException invalidValue) {
+            return option.fallback;
+        }
+    }
+
+    /** What an older key says while the option's own is absent; the option's default when there is none or it is unreadable. */
+    private <T> T legacy(Option<T> option) {
+        Object old = option.legacyKey == null ? null : values.get(option.legacyKey);
+        if (old == null) return option.fallback;
+        try {
+            return option.legacyDecode.apply(old);
         } catch (RuntimeException invalidValue) {
             return option.fallback;
         }
@@ -227,5 +250,16 @@ public final class Settings {
             if (Boolean.FALSE.equals(value) || "false".equals(value)) return false;
             throw new IllegalArgumentException("Invalid boolean setting");
         });
+    }
+
+    /** A volume in percent, a multiple of 10 from 0 to 100; anything else is unreadable. The old On/Off key reads as 100 and 0. */
+    private static Option<Integer> volume(String key, String legacyKey) {
+        Option<Boolean> legacySwitch = bool(legacyKey, true);
+        return new Option<>(key, DEFAULT_VOLUME, value -> {
+            // Desktop/mobile backends may return strings, while web returns typed values.
+            int percent = value instanceof Number number ? number.intValue() : Integer.parseInt((String) value);
+            if (percent < 0 || percent > 100 || percent % VOLUME_STEP != 0) throw new IllegalArgumentException("Invalid volume setting");
+            return percent;
+        }, legacyKey, value -> legacySwitch.decode.apply(value) ? DEFAULT_VOLUME : 0);
     }
 }

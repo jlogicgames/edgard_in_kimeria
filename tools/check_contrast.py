@@ -2091,9 +2091,28 @@ def mob_body_spots(root, boxes, kind, x, y, props, blocks=(), name='map'):
 
 
 def placed_body_placements(roots):
-    """(BODY_SWEEP key, map, object index) of every monster placed in `roots`: each must yield a measured body."""
-    return {(obj.get('type') + ':body', name, index) for name, root in roots.items() for group in root.findall('objectgroup')
-            if group.get('name') == 'SpawnPoints' for index, obj in enumerate(group.findall('object')) if obj.get('type') + ':body' in BODY_SWEEP}
+    """(BODY_SWEEP key, map, object index) of every monster placed in `roots`: each must yield a measured body, but a bat that falls out
+    of the map (see `bodiless_bats`)."""
+    placed = {(obj.get('type') + ':body', name, index) for name, root in roots.items() for group in root.findall('objectgroup')
+              if group.get('name') == 'SpawnPoints' for index, obj in enumerate(group.findall('object')) if obj.get('type') + ':body' in BODY_SWEEP}
+    return placed - bodiless_bats(roots)
+
+
+def bodiless_bats(roots):
+    """(key, map, index) of every bat whose body has no place to lie in any column it can die in: each lies over an open pit with no solid,
+    running platform or rotten log under it, and the map has a Deadline (#960, the tumble cave's bats over its gaps). Its body falls out of
+    the room and is never at rest on the screen, so there is nothing to measure; it carries no pixels, which is what separates it from a
+    body the gate has merely not found a place for (a bat over a floor it cannot read still fails). A map with no Deadline gets no exemption."""
+    placed = {(key, name, index) for key, name, index, _, _ in body_spot_placements(roots)}
+    out = set()
+    for name, root in roots.items():
+        if not any(o.get('type') == 'Deadline' for group in root.findall('objectgroup') for o in group.findall('object')):
+            continue
+        for group in root.findall('objectgroup'):
+            if group.get('name') == 'SpawnPoints':
+                out |= {('Bat:body', name, index) for index, obj in enumerate(group.findall('object'))
+                        if obj.get('type') == 'Bat' and ('Bat:body', name, index) not in placed}
+    return out
 
 
 def body_spots(roots):

@@ -25,7 +25,7 @@ final class ForestCanopyRoute {
 
     private final boolean coin;
     private final boolean[] jumped = new boolean[CLIMB.length];
-    private boolean fungusJumped, rootJumped, swinging;
+    private boolean hurdled, fungusJumped, rootJumped, swinging;
     private float landing = Float.MAX_VALUE, batBefore = Float.NaN;
 
     ForestCanopyRoute(boolean coin) { this.coin = coin; }
@@ -55,6 +55,7 @@ final class ForestCanopyRoute {
         swinging = ahead;
         if (ScriptedAnswers.shardsAhead(level)) return;
         if (coin && ground && Math.abs(feet - PERCH) < 1 && x >= PERCH_WAIT && bat != null && !bat.isDefeated() && (!batRight || bat.getX() - ROOM_X < BAT_FROM)) return;
+        if (!hurdled && ground && x >= 20 && feet > FLOOR - 1) { jump(held, pressed); hurdled = true; } // the block at x 80-112 (D271): the first jump, landing short of the RedMob
         for (int i = 0; i < (coin ? CLIMB.length : 1); i++) if (ground && !jumped[i] && Math.abs(feet - TOPS[i]) < 1 && x >= CLIMB[i] - 1) {
             jump(held, pressed);
             jumped[i] = true;

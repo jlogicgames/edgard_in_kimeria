@@ -1,7 +1,6 @@
 package com.jlogicsoftware.kimeria;
 
 import com.badlogic.gdx.Preferences;
-import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
 
 /** The saved run, using the platform's Preferences backend: the level to play and the room the hero last entered in it (D226). */
@@ -218,27 +217,6 @@ public final class SavedProgress {
     public void setFirstDeathTold(boolean told) {
         if (preferences == null) return;
         preferences.putBoolean(Settings.KEY_FIRST_DEATH_TOLD, told);
-        preferences.flush();
-    }
-
-    /**
-     * The deaths of this run (#904), from zero to {@link FifthDeathPage#DEATH}; absent or malformed counts as the last, so the
-     * child's page never opens in a run that began before it.
-     */
-    public int runDeaths() {
-        if (preferences == null || !preferences.contains(Settings.KEY_RUN_DEATHS)) return FifthDeathPage.DEATH;
-        try {
-            int deaths = preferences.getInteger(Settings.KEY_RUN_DEATHS, FifthDeathPage.DEATH);
-            return deaths < 0 || deaths > FifthDeathPage.DEATH ? FifthDeathPage.DEATH : deaths;
-        } catch (RuntimeException malformed) {
-            return FifthDeathPage.DEATH;
-        }
-    }
-
-    /** Written at once: zero when a New Game starts, then at each death. */
-    public void setRunDeaths(int deaths) {
-        if (preferences == null) return;
-        preferences.putInteger(Settings.KEY_RUN_DEATHS, deaths);
         preferences.flush();
     }
 

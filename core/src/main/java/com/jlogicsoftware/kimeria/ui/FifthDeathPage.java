@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.jlogicsoftware.kimeria.Assets;
 
 /**
- * The fifth death of a New Game run, once (#904, D217): the little reader will not have it. In place of the silver thread the book
+ * The fifth death in a room, once per room (#904, D217, D276): the little reader will not have it. In place of the silver thread the book
  * lies over the death, open on the child's drawing of Edgard lying dead with the child's words beside it in red, and then the page
  * turns back. It has its own clock of real seconds from the killing blow and is gone before the hero takes input again. The
  * rollback is a usual death's (D81), which the game still runs underneath, held back by {@link #HOLD_SECONDS} so that the words
