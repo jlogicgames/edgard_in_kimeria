@@ -105,8 +105,8 @@ FOREST_1 = {
     # forest-1-route (#973): the room is 1184 px wide since a 352 px stretch (three steps and a tuft) lies between the bat and the lift; a foreground piece moves 1.6 times
     # the camera, so the pieces over the lift and the exit moved 1.6 x 352 = 563 px (the giants 2.2 x 352 = 774 px), which keeps them where the last camera saw them
     'forest-1-route': (('near-fern', -88, 0), ('near-canopy', 1421, 0)),
-    # forest-1-guard (#973): the room is 1248 px wide (a 48 px pit, a floor and a 256 px pit crossed by two shelves after the beetle, D271): the far-end fern moved +480 (the fern moved a further +176, 1224 to 1400: the pit bat's trip, x 1003-1013, y 34-182, is crossed by a piece of the 1.6 foreground when its extent meets x 1000 to 1365, `parallax_mock.py` rule B)
-    'forest-1-guard': (('near-canopy', -88, 0), ('near-fern', 1400, 0), ('near-sprig', 344, 0)),
+    # forest-1-guard (#973): the room is 1248 px wide (a 48 px pit, a floor and a 256 px pit crossed by two shelves after the beetle, D271): the far-end fern moved +480 (the fern moved a further +276, 1224 to 1500, and a hanging sprig stands at 1220: the pit bat's trip, room x 1123-1133 at y 140-283, is crossed by a piece of the 1.6 foreground whose extent meets x 1120 to 1485 and whose y meets that band, `parallax_mock.py` rule B)
+    'forest-1-guard': (('near-canopy', -88, 0), ('near-fern', 1500, 0), ('near-sprig', 344, 0)),
     # forest-1-hive (#973): the room is 960 px wide (a pit, the stump and 320 px more floor before the rock): the end sprig moved 540 -> 1052 (1.6 x 320), the stem over the old floor is gone (it stood over the stump)
     'forest-1-hive': (('near-fern', -88, 0), ('near-sprig', 1257, 0)),
     'forest-1-tree': (('near-canopy', -88, 0), ('near-fern', 540, 0), ('roots-curtain', 40, -16)),
@@ -393,7 +393,7 @@ MIDDLE = {
     'forest-fork': (('near-sprig', 1359, 0), ('near-sprig', 797, 0), ('near-sprig', 516, 0), ('near-sprig', 1078, 0), ('near-sprig', 1921, 0), ('near-sprig', 1640, 0), ('near-sprig', 2202, 0), ('rise-reeds', 107, 130), ('rise-reeds', 2468, 130)),
     # forest-1-deadfall (#973): the wide room's middle: a hanging piece at 640 and one out of view at 1166, a stem out of view at 1274 (none fits over the far bank)
     # forest-1-guard (#973): the wide room's middle: two hanging pieces (640, 940) and a stem out of view at 1546; no stem or right giant fits (their sweep, 1.6 and 2.2 times the camera, covers the shelves, the beetle or the exit)
-    'forest-1-guard': (('near-sprig', 640, 0), ('near-sprig', 940, 0), ('rise-reeds', 1546, 130)),
+    'forest-1-guard': (('near-sprig', 640, 0), ('near-sprig', 940, 0), ('near-sprig', 1220, 0), ('rise-reeds', 1546, 130)),
     # forest-1-traps (#973): the wide room's middle: two hanging pieces (420, 760), a stem at 416 and one out of view at 1340 (none fits over the pit)
     'forest-1-traps': (('near-sprig', 420, 0), ('near-sprig', 760, 0), ('rise-reeds', 416, 130), ('rise-fern', 1340, 112)),
     'forest-1-deadfall': (('near-sprig', 640, 0), ('near-sprig', 1166, 0), ('rise-fern', 1274, 112)),

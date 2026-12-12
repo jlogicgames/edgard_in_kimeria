@@ -9,17 +9,18 @@ import com.jlogicsoftware.kimeria.world.Level;
  * 256 px pit (x 2944-3200) crossed by two stacked one-way shelves (tops y 240 and 176, 64 px apart; x 2984-3016 and 3056-3088) and the far floor with the
  * exit. The hero jumps the first pit from its lip, the floor to the first shelf from {@link #SHELF_A_TAKE_OFF}, the first shelf to the second from
  * {@link #SHELF_B_TAKE_OFF} and leaves the second from {@link #LEAVE_TAKE_OFF} (body centre x), always with a fresh jump press. The pit bat (id 5611,
- * bobbing at x 3112 between y 34 and 166, over the leap) is crossed in its window: the hero waits on the second shelf until {@link BatWatch#clear}.
+ * bobbing at x 3232 between y 140 and 270, over the landing of the leap) is crossed in its window: the hero waits on the second shelf until {@link BatWatch#clear}.
  */
 public final class GuardStretch {
     public static final float FLOOR = 304, PIT1_LEFT = 2816, PIT1_TAKE_OFF = 12, PIT2_LEFT = 2944, PIT2_RIGHT = 3200, SHELF_A_TOP = 240, SHELF_B_TOP = 176;
     public static final float SHELF_A_TAKE_OFF = 2908, SHELF_B_TAKE_OFF = 3004, LEAVE_TAKE_OFF = 3078;
 
     /**
-     * The bat's clear window for the leap from the second shelf (found by sweeping every phase, {@code Forest1CombatTest}): its body's top y at least {@link #CLEAR_DOWN_Y}
-     * while it sinks, {@link #CLEAR_UP_Y} while it rises, i.e. it hangs low. World Y grows downward.
+     * The bat's clear window for the leap from the second shelf (found by sweeping every phase, {@code Forest1CombatTest}): the hero comes down through the bat's
+     * column 1.2 s after he leaves the shelf, so the bat must be above his body then. It is when the bat rises (it will be 60 px higher by then) or sinks while
+     * its body top is at most {@link #CLEAR_SINKING_Y}. World Y grows downward.
      */
-    public static final float CLEAR_DOWN_Y = 118, CLEAR_UP_Y = 135;
+    public static final float CLEAR_SINKING_Y = 160;
     /** How far before the leaving point (body centre x) a hero who waits for the bat stops on the second shelf. */
     public static final float WAIT_BEFORE = 4;
 
@@ -43,8 +44,11 @@ public final class GuardStretch {
         /** The bat's body top y in the last frame observed (NaN before the first). */
         public float y() { return y; }
 
-        /** True when the leap from the second shelf will not meet the bat: it is gone, or it hangs low in its bobbing ({@link #CLEAR_DOWN_Y}, {@link #CLEAR_UP_Y}). */
-        public boolean clear() { return !present || y >= (sinking ? CLEAR_DOWN_Y : CLEAR_UP_Y); }
+        /** True while the bat sinks (its y grows). */
+        public boolean sinking() { return sinking; }
+
+        /** True when the leap from the second shelf will not meet the bat: it is gone, or it rises or still sinks high ({@link #CLEAR_SINKING_Y}). */
+        public boolean clear() { return !present || !sinking || y <= CLEAR_SINKING_Y; }
     }
 
     /**
