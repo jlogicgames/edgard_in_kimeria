@@ -116,7 +116,7 @@ public interface GameContext {
     default void beginDeathFade() { resetRoom(); }
 
     /**
-     * The hero has just been killed (#904, D217): true on the one death of a run that the child's page takes, and then the caller
+     * The hero has just been killed (#904, D217): true on the fifth death in a room, once per room (D276), that the child's page takes, and then the caller
      * shows no silver thread and keeps the time of a death by a blow, whatever killed it. A context without the page never
      * claims one.
      */

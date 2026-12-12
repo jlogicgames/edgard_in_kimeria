@@ -209,7 +209,6 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * a save without the key counts as told. Never on a later death, Restart Level or a collection return.
      */
     private boolean firstDeathTold = true;
-    /** The deaths of this run, counted as far as the one that opens the child's page (#904); saved at once, like the flags. */
     /** The deaths in each location of the level, by {@link Level#currentRoomIndex} and capped at {@link FifthDeathPage#DEATH} once its page was shown (#904, D217, D276). Not saved: a Continue starts the room's count again. */
     private int[] roomDeaths = new int[0];
     /** The child's page over the fifth death (#904, D217). */

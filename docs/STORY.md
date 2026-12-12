@@ -257,8 +257,8 @@ A child is reading the book the healer's tale is written in. The pages lost in t
 healer helps him. In the tale it is a silver thread: the healer tied it about Edgard's wrist
 and holds the other end. When the night swallows Edgard, the healer draws the thread and Edgard
 rises again at the edge of the path. The returning is certain ("you will rise"), and the healer
-may name the fall ("when the night swallows you"). Once in a run, on the fifth
-death, a page of the book turns back in place of the thread ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)). This is narrative only: it adds no
+may name the fall ("when the night swallows you"). Once in each room (a cave counts
+as its own), on the fifth death there, a page of the book turns back in place of the thread ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), [D276](DECISIONS.md#d276-the-childs-page-comes-on-the-fifth-death-in-each-room-992-2026-12-12-amends-d217), [#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904)). This is narrative only: it adds no
 checkpoint, resurrection, healing or persistence mechanic and changes no rule in
 [HEALER.md](HEALER.md#state-policy). The healer's name, origin and powers beyond this image stay
 undecided.
