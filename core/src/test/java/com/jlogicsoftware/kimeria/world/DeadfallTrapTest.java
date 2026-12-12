@@ -7,9 +7,11 @@ import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
+import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,14 +26,14 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The trip-line deadfall (#363, D88) and its teaching room {@code forest-1-deadfall} (room 2 of forest-1, x 4960-5600).
- * World Y grows downward: the floor's top is y 304, the rope knot P is at (5232, 230), 74 px above it; the log swings
- * left, at a hero coming from the entrance; the trip vine's box is x 5092-5108, y 299-304.
+ * The trip-line deadfall (#363, D88) and its teaching room {@code forest-1-deadfall} (room 2 of forest-1, x 9312-10336, 1024 px wide since #973).
+ * World Y grows downward: the floor's top is y 304, the rope knot P is at (9584, 230), 74 px above it; the log swings
+ * left, at a hero coming from the entrance; the trip vine's box is x 9444-9460, y 299-304.
  */
 class DeadfallTrapTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 4960, ROOM_END = 5600, START_X = 4992, EXIT_X = 5544, FLOOR = 304;
-    private static final float P_X = 5232, P_Y = 230, VINE_LEFT = 5092, VINE_RIGHT = 5108;
+    private static final float ROOM_X = 9312, ROOM_END = 10416, START_X = 9344, EXIT_X = 10360, FLOOR = 304;
+    private static final float P_X = 9584, P_Y = 230, VINE_LEFT = 9444, VINE_RIGHT = 9460;
     /** Player hitbox offset and size (Player.hitbox): body left = position.x + 18, body bottom = position.y + 48. */
     private static final float BODY_OFFSET_X = HeroBody.LEFT, BODY_W = HeroBody.W, BODY_H = HeroBody.H, BODY_BOTTOM = 48, VIEW_W = 640;
     private static final float HEAD = FLOOR - BODY_H;
@@ -54,9 +56,32 @@ class DeadfallTrapTest {
         if (jump) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
         frame(l);
     }
-    /** The pit past the trunk (#946), x 5328-5376: the hero jumps it from its lip. */
-    private static final float PIT_LEFT = 5328, PIT_RIGHT = 5376, PIT_TAKE_OFF = 12;
+    /** The first pit past the trunk (#946), x 9680-9728: the hero jumps it from its lip. */
+    private static final float PIT_LEFT = 9680, PIT_RIGHT = 9728, PIT_TAKE_OFF = 12;
     private boolean atThePit(Level l) { return l.player.isOnGround() && bodyRight(l) >= PIT_LEFT - PIT_TAKE_OFF && l.player.hitboxBounds().x < PIT_LEFT; }
+    /** The exploding stump (#973), 16 px wide at x 9824, 96 px past the pit: the hero jumps it from a few px before it (a window, swept below). */
+    private static final float STUMP_X = 9824;
+    private float stumpTakeOff = 24;
+    private boolean atTheStump(Level l) { return l.player.isOnGround() && bodyRight(l) >= STUMP_X - stumpTakeOff && l.player.hitboxBounds().x < STUMP_X; }
+    /**
+     * The second pit (x 9936-10112, 176 px, more than a jump, D166) is crossed by two stacked one-way shelves (#973, D271), 64 px apart: tops y 240 and 176,
+     * x 9976-10008 and 10000-10032. The hero jumps from the floor to the first, from it to the second and from the second out to the far floor.
+     */
+    private static final float PIT2_LEFT = 9936, PIT2_RIGHT = 10192, SHELF1_TOP = 240, SHELF2_TOP = 176;
+    /** Body centre x from which the hero leaves the second shelf (a drop of 128 px to the far floor). */
+    private float shelf2LeaveTakeOff = 10070;
+    /** Body centre x from which the hero jumps from the floor to the first shelf, and from the first to the second (the sweep below moves the first). */
+    private float shelf1TakeOff = 9900, shelf2TakeOff = 9996, leaveFirst = Float.NaN;
+    private boolean atTheShelves(Level l) {
+        if (!l.player.isOnGround()) return false;
+        Rectangle b = l.player.hitboxBounds();
+        float feet = b.y + b.height, c = b.x + b.width / 2f;
+        if (feet > FLOOR - 1) return c >= shelf1TakeOff && c < PIT2_RIGHT;
+        if (Math.abs(feet - SHELF1_TOP) < 1) return !Float.isNaN(leaveFirst) ? c >= leaveFirst : c >= shelf2TakeOff;
+        if (Math.abs(feet - SHELF2_TOP) < 1) return c >= shelf2LeaveTakeOff;
+        return false;
+    }
+    private void walkTowardsTheExit() { held.add(Input.Keys.D); }
     private boolean swinging;
     /** The sword for the RedMob at the exit: one fresh press when a live one is just ahead of the grounded hero (as RoomReplayTest does). */
     private boolean answerMob(Level l) {
@@ -105,13 +130,16 @@ class DeadfallTrapTest {
         assertEquals("forest-1-traps", l.currentRoomName(), "the trap course follows");
     }
 
-    /** One screen: the vine, the tied log and the exit are all in the camera's view from the entrance (D84). */
-    @Test void theTrapAndTheExitAreInViewFromTheEntrance() {
+    /**
+     * One screen: the vine and the tied log, the trap this room teaches, are both in the camera's view from the entrance (D84). Since #973 the room is
+     * 1024 px wide (a second pit, two shelves and the stump follow the trap), so the exit is no longer in that first view: the player walks on to it.
+     */
+    @Test void theTrapIsInViewFromTheEntrance() {
         Level l = room();
         Vector2 cam = l.player.roomCameraTarget();
         Rectangle tied = trap(l).logBoxAt(DeadfallTrap.TIED_DEGREES, new Rectangle());
-        assertTrue(cam.x <= VINE_LEFT && tied.x + tied.width <= cam.x + VIEW_W && EXIT_X + 32 <= cam.x + VIEW_W,
-            "camera x " + cam.x + " shows the vine, the tied log and the exit");
+        assertTrue(cam.x <= VINE_LEFT && tied.x + tied.width <= cam.x + VIEW_W,
+            "camera x " + cam.x + " shows the vine and the tied log");
     }
 
     // -- trigger and warning --
@@ -229,18 +257,22 @@ class DeadfallTrapTest {
 
     // -- the counters, played through the room --
 
+    /** When set, {@link #jumpRun} hands every frame to D271's jump counter (the route test below). */
+    private RouteJumps watch;
+
     /** Walks right from the entrance, jumping once when the body's right edge is {@code gap} px before the vine; frames to the exit, or -1 on death. */
     private int jumpRun(Level l, float gap) {
         boolean jumped = false;
         for (int f = 0; f < 60 * 20; f++) {
             boolean jump = !jumped && bodyRight(l) >= VINE_LEFT - gap && l.player.isOnGround();
             jumped |= jump;
-            jump |= atThePit(l);
+            jump |= atThePit(l) || atTheStump(l) || atTheShelves(l);
             held.clear();
             if (jump) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
-            held.add(Input.Keys.D);
+            walkTowardsTheExit();
             answerMob(l);
             frame(l);
+            if (watch != null) watch.observe(l.player);
             if (!alive(l)) return -1;
             if (l.atRoomExit()) return f + 1;
         }
@@ -248,7 +280,7 @@ class DeadfallTrapTest {
     }
 
     /** The mastered route, jumping the vine, from the entrance to the exit: the room card's beat time (D105). */
-    static final float MASTERED_S = 4.55f;
+    static final float MASTERED_S = 8.15f;
 
     @Test void jumpingTheVineFiresNothingAndReachesTheExitFromAWideTakeOffWindow() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
@@ -267,14 +299,90 @@ class DeadfallTrapTest {
         }
     }
 
-    /** Jumps the vine, walks on without a sword until body-left x {@code stopX} (or to the exit) and stands; seconds until hit, or -1. */
-    private float swordlessDeath(float stopX, float pitTakeOff) {
+    /**
+     * D271 (#973): the mastered route asks for five counted jumps, seen by {@link RouteJumps}: the 48 px pit (x 9680-9728), the exploding stump (x 9824, listed
+     * as a floor trap), the two stacked shelves (x 9976 and 10048, tops y 240 and 176, 64 px apart) and the leap from the upper shelf over the rest of the
+     * 256 px pit (x 9936-10192). The vine is jumped too, but a hero may trip it and wait, so it is no required jump and no floor trap is listed for it.
+     */
+    @Test void theMasteredRouteMakesFiveCountedRequiredJumps() {
+        watch = new RouteJumps();
         Level l = room();
-        boolean jumped = false, leapt = false;
+        int frames = jumpRun(l, 30);
+        assertTrue(frames > 0, "the route reaches the exit");
+        assertEquals(MASTERED_S, frames * STEP, 0.1f, "the same route as the beat time");
+        List<Rectangle> solids = new ArrayList<>(), floorTraps = new ArrayList<>();
+        for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        floorTraps.add(new Rectangle(STUMP_X, FLOOR - 16, 16, 16));
+        System.out.println("deadfall jumps: " + watch.jumps());
+        assertEquals(5, watch.required(solids, floorTraps), "jumps");
+        watch = null;
+    }
+
+    /**
+     * Both shelves are needed: the pit is 256 px, and no jump from the first shelf (64 px up) crosses it, so every hero who gets over it has stood on the
+     * second shelf. Swept over every take-off along the first shelf.
+     */
+    @Test void noJumpFromTheFirstShelfCrossesThePitWithoutTheSecond() {
+        for (float leave = 9980; leave <= 10020; leave += 2) {
+            Level l = room();
+            leaveFirst = leave;
+            boolean crossed = false, onSecond = false;
+            for (int f = 0; f < 60 * 14 && alive(l) && !crossed; f++) {
+                held.clear();
+                if (atThePit(l) || atTheStump(l) || atTheShelves(l) || f < 400 && bodyRight(l) >= VINE_LEFT - 30 && l.player.isOnGround() && centre(l) < VINE_LEFT) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+                walkTowardsTheExit(); answerMob(l); frame(l);
+                Rectangle b = l.player.hitboxBounds();
+                if (l.player.isOnGround() && Math.abs(b.y + b.height - SHELF2_TOP) < 1) onSecond = true;
+                crossed = l.player.isOnGround() && centre(l) > PIT2_RIGHT;
+            }
+            assertTrue(!crossed || onSecond, "crossed the pit without the second shelf, leaving the first at " + leave);
+        }
+        leaveFirst = Float.NaN;
+    }
+
+    /** The first step is not a knife edge: jumping from the floor at any body-centre x of the window reaches the exit, with the longer-warnings assist too. */
+    @Test void theFirstShelfIsReachedFromAWindowOfTheFloor() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            float lo = Float.NaN, hi = Float.NaN;
+            for (float x = 9840; x <= 9940; x += 1) {
+                shelf1TakeOff = x;
+                if (jumpRun(room(), 30) > 0) { if (Float.isNaN(lo)) lo = x; hi = x; }
+            }
+            System.out.printf(java.util.Locale.ROOT, "deadfall: the first shelf is reached from body centre x %.0f to %.0f (longer=%s)%n", lo, hi, longer);
+            assertTrue(hi - lo >= 30, "a take-off window of at least 30 px for the first shelf: " + lo + " to " + hi);
+        }
+    }
+
+    /** The stump is not a knife edge either: from {@code stumpTakeOff} 0 to the window's end px before it the jump clears it, never touching the trigger, with either warning. */
+    @Test void theStumpIsJumpedFromAWindowAndNeverTouched() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            float lo = Float.NaN, hi = Float.NaN;
+            for (float t = 0; t <= 80; t += 1) {
+                stumpTakeOff = t;
+                Level l = room();
+                int frames = jumpRun(l, 30);
+                boolean clean = frames > 0 && stump(l).isIntact();
+                if (clean) { if (Float.isNaN(lo)) lo = t; hi = t; }
+            }
+            System.out.printf(java.util.Locale.ROOT, "deadfall: the stump is jumped from %.0f to %.0f px before it (longer=%s)%n", lo, hi, longer);
+            assertTrue(hi - lo >= 20, "a take-off window of at least 20 px for the stump: " + lo + " to " + hi);
+        }
+    }
+    private ExplosiveTrap stump(Level l) { return l.objects.stream().filter(ExplosiveTrap.class::isInstance).map(ExplosiveTrap.class::cast).findFirst().orElseThrow(); }
+
+    /**
+     * Walks the mastered route without the sword (the vine, the pit, the stump and the shelves jumped) until the hero frame's x reaches {@code stopX}
+     * and stands; with {@code stumpJumped} false he does not jump the stump. Seconds until he is hit, or -1 after 20 s.
+     */
+    private float swordlessDeath(float stopX, boolean stumpJumped) {
+        Level l = room();
+        boolean jumped = false;
         for (int f = 0; f < 60 * 20; f++) {
             boolean jump = !jumped && bodyRight(l) >= VINE_LEFT - 30 && l.player.isOnGround();
             jumped |= jump;
-            jump |= l.player.isOnGround() && !leapt && bodyRight(l) >= PIT_LEFT - pitTakeOff && (leapt = true);
+            jump |= atThePit(l) || stumpJumped && atTheStump(l) || atTheShelves(l);
             held.clear();
             if (jump) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
             if (l.player.position.x < stopX) held.add(Input.Keys.D);
@@ -284,16 +392,25 @@ class DeadfallTrapTest {
         return -1;
     }
 
-    /** The card's retry costs: standing under the stone, past the pit (#946), is 4.10 s, walking on past the mob without a swing 3.43 s, walking into the swing 1.62 s. */
+    /**
+     * The card's retry costs: standing against the stump when it blows, standing under the stone past the second pit, walking on past the mob without a
+     * swing, and walking into the swing at the entrance.
+     */
     @Test void theRetryCostsTheCardStates() throws Exception {
-        assertEquals(4.10f, swordlessDeath(5380, 30), 0.1f, "standing under the stone");
-        assertEquals(3.43f, swordlessDeath(Float.MAX_VALUE, PIT_TAKE_OFF), 0.1f, "walking on past the mob without a swing");
+        float stump = swordlessDeath(STUMP_X - BODY_OFFSET_X - BODY_W + 6, false);
+        float stone = swordlessDeath(PIT2_RIGHT + 30 - BODY_OFFSET_X, true);
+        float mob = swordlessDeath(Float.MAX_VALUE, true);
+        System.out.printf(java.util.Locale.ROOT, "deadfall retry costs: stump %.2f s, stone %.2f s, mob %.2f s%n", stump, stone, mob);
+        assertEquals(RETRY_STUMP, stump, 0.1f, "standing against the stump when it blows");
+        assertEquals(RETRY_STONE, stone, 0.1f, "standing under the stone");
+        assertEquals(RETRY_MOB, mob, 0.1f, "walking on past the mob without a swing");
         Level l = room();
         int f = 0;
         while (alive(l) && !l.atRoomExit() && f++ < 60 * 20) step(l, true, false);
         assertFalse(alive(l));
         assertEquals(1.30f, f * STEP, 0.1f, "walking into the swing");
     }
+    private static final float RETRY_STUMP = 3.92f, RETRY_STONE = 7.85f, RETRY_MOB = 6.95f;
 
     @Test void aWalkerWhoTripsTheVineAndKeepsGoingIsHitWithEitherWarning() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
@@ -317,7 +434,7 @@ class DeadfallTrapTest {
         while (t.phase() == DeadfallTrap.Phase.TIED && f++ < 60 * 10) step(l, true, false);
         for (int i = 0; i < reactFrames; i++, f++) step(l, true, false);
         while (t.phase() != DeadfallTrap.Phase.CAUGHT && f++ < 60 * 10) { step(l, false, false); if (!alive(l)) return -1; }
-        while (!l.atRoomExit() && f++ < 60 * 30) { held.clear(); held.add(Input.Keys.D); if (atThePit(l)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); } answerMob(l); frame(l); if (!alive(l)) return -1; }
+        while (!l.atRoomExit() && f++ < 60 * 30) { held.clear(); if (atThePit(l) || atTheStump(l) || atTheShelves(l)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); } walkTowardsTheExit(); answerMob(l); frame(l); if (!alive(l)) return -1; }
         return l.atRoomExit() ? f : -1;
     }
 
@@ -335,7 +452,7 @@ class DeadfallTrapTest {
                 assertEquals(DeadfallTrap.Phase.CAUGHT, trap(l).phase());
                 if (react == 0) {
                     System.out.printf(java.util.Locale.ROOT, "deadfall trip-and-stop route %.2f s (longer=%s)%n", frames * STEP, longer);
-                    assertEquals(longer ? 5.85f : 5.45f, frames * STEP, 0.1f, "the card's trip-and-stop route, longer=" + longer);
+                    assertEquals(longer ? 9.45f : 9.05f, frames * STEP, 0.1f, "the card's trip-and-stop route, longer=" + longer);
                 }
             }
         }

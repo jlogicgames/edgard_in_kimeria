@@ -9,24 +9,28 @@ import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.items.FireballRefill;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * forest-1's first room (#375, D72, reworked under #500 for D105): the first RedMob held behind a fallen log, then a falling branch and
- * an exploding stump (both met in forest-0), then the refill. The room lies after the tree
- * room on the map (x 3520-4320) and is first in the Rooms list, which sets the play order. Y grows downward: floor top y 320.
+ * forest-1's first room (#375, D72, reworked under #500 for D105 and under #973 for D271): the first RedMob held behind a fallen log, a
+ * pit, a second pit with a falling branch over its landing, a 32 px ledge and an exploding stump (both met in forest-0), then the refill.
+ * The room lies at the end of the map (x {@link #ROOM_X}, 1184 px wide, moved there by #973 so that nothing after it had to move) and is
+ * first in the Rooms list, which sets the play order. Y grows downward: floor top y 304.
  */
 class Forest1MobTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 3520, ROOM_END = 4320, START_X = 3552, MOB_X = 3776, REFILL_X = 4208, EXIT_X = 4256, FLOOR = 304;
-    /** The hero's centre wakes the mob in x 3728-3824 (offNeg/offPos 3 tiles around 3776). */
-    private static final float WAKE_LEFT = 3728, WAKE_RIGHT = 3824, VIEW_W = 640;
+    static final float ROOM_X = 10560, ROOM_END = ROOM_X + 1184, START_X = ROOM_X + 32, MOB_X = ROOM_X + 256, REFILL_X = ROOM_X + 1072, EXIT_X = ROOM_X + 1120, FLOOR = 304;
+    /** The hero's centre wakes the mob in x ROOM_X + 208..304 (offNeg/offPos 3 tiles around its x). */
+    private static final float WAKE_LEFT = ROOM_X + 208, WAKE_RIGHT = ROOM_X + 304, VIEW_W = 640;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
     private final Set<Integer> held = h.held, pressed = h.pressed;
@@ -42,8 +46,11 @@ class Forest1MobTest {
     }
     private RedMob mob(Level l) { return l.objects.stream().filter(RedMob.class::isInstance).map(RedMob.class::cast).findFirst().orElse(null); }
     private FireballRefill refill(Level l) { return l.objects.stream().filter(FireballRefill.class::isInstance).map(FireballRefill.class::cast).findFirst().orElse(null); }
-    /** Take-off x (hero frame position) for the log (x 3728-3760), the pit (x 4032-4080, #946) and the stump (x 4144); the mastered route jumps all three (D105). */
-    private static final float[] JUMPS = {3660, 3960, 4080};
+    /**
+     * Take-off x (hero frame position) for the log (room x 208-240), pit one (512-560, #946), pit two (736-800), the ledge (864-912, 32 px) and the
+     * stump (1008); the mastered route jumps all five (D105, D271).
+     */
+    static final float[] JUMPS = {ROOM_X + 140, ROOM_X + 440, ROOM_X + 684, ROOM_X + 803, ROOM_X + 944};
     private int nextJump;
     private void jumpAt(Level l) {
         if (nextJump < JUMPS.length && l.player.position.x >= JUMPS[nextJump] && l.player.isOnGround()) { held.add(Input.Keys.J); nextJump++; }
@@ -54,7 +61,7 @@ class Forest1MobTest {
         nextJump = 0;
         for (int f = 0; f < 60 * 20; f++) {
             held.clear(); pressed.clear();
-            if (l.player.position.x < stopX) { held.add(Input.Keys.D); if (nextJump < 2) jumpAt(l); }
+            if (l.player.position.x < stopX) { held.add(Input.Keys.D); if (nextJump < 4) jumpAt(l); }
             l.update(STEP);
             if (l.player.isGotHit()) return (f + 1) * STEP;
         }
@@ -66,12 +73,12 @@ class Forest1MobTest {
      * 2.07 s before).
      */
     @Test void theRetryCostsTheCardStates() {
-        assertEquals(2.08f, standAt(3730), 0.1f, "on the log, inside the whip");
-        assertEquals(-1f, standAt(3745), 0.0f, "on the middle of the log: he comes down on the mob");
-        assertEquals(4.78f, standAt(4132), 0.1f, "beside the stump when it blows");
-        assertEquals(-1f, standAt(3700), 0.0f, "short of the log nothing reaches him");
+        assertEquals(2.08f, standAt(ROOM_X + 210), 0.1f, "on the log, inside the whip");
+        assertEquals(-1f, standAt(ROOM_X + 225), 0.0f, "on the middle of the log: he comes down on the mob");
+        assertEquals(7.75f, standAt(ROOM_X + 992), 0.1f, "beside the stump when it blows");
+        assertEquals(-1f, standAt(ROOM_X + 180), 0.0f, "short of the log nothing reaches him");
     }
-    /** The card's "same 5.23 s for a hero who never swings": he jumps the log and the stump and is never hit. */
+    /** The card's "same 8.20 s for a hero who never swings": he jumps the log and the stump and is never hit. */
     @Test void aHeroWhoNeverSwingsStillReachesTheExitInTheMasteredTime() {
         Level l = room(0);
         nextJump = 0;
@@ -84,12 +91,36 @@ class Forest1MobTest {
             assertFalse(l.player.isGotHit(), "never hit at " + f * STEP + " s");
         }
         assertTrue(l.atRoomExit());
-        assertEquals(5.23f, f * STEP, 0.1f);
+        assertEquals(8.20f, f * STEP, 0.1f);
         assertTrue(mob(l) == null || mob(l).isDefeated(), "he came down on the mob");
     }
+    /**
+     * D271 (#973): the log, pit one, pit two, the 32 px ledge and the exploding stump are the five jumps the room asks for; the exit is
+     * reached without a sixth. The counts come from {@link RouteJumps} watching the same scripted hero as the beat time.
+     */
+    @Test void theMasteredRouteMakesFiveCountedRequiredJumps() {
+        Level l = room(0);
+        RouteJumps watch = new RouteJumps();
+        nextJump = 0;
+        int f = 0;
+        while (!l.atRoomExit() && f++ < 60 * 20) {
+            held.clear(); pressed.clear();
+            held.add(Input.Keys.D);
+            jumpAt(l);
+            l.update(STEP);
+            watch.observe(l.player);
+        }
+        assertTrue(l.atRoomExit());
+        List<Rectangle> solids = new ArrayList<>(), floorTraps = new ArrayList<>();
+        for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        floorTraps.add(new Rectangle(ROOM_X + 1008, 288, 16, 16));
+        System.out.println("mob jumps: " + watch.jumps());
+        assertEquals(5, watch.required(solids, floorTraps), "jumps");
+    }
+
     /** The log is cover only (#375): from any spot on the floor short of it the sword stops short of the mob held at its far face, so the hero must go over it. */
     @Test void fromTheFloorShortOfTheLogTheSwordNeverReachesTheMob() {
-        for (float stopX = 3640; stopX <= 3694; stopX += 2) {
+        for (float stopX = ROOM_X + 120; stopX <= ROOM_X + 174; stopX += 2) {
             Level l = room(0);
             for (int f = 0; f < 60 * 8; f++) {
                 held.clear(); pressed.clear();
@@ -98,7 +129,7 @@ class Forest1MobTest {
                 l.update(STEP);
             }
             Rectangle me = l.player.hitboxBounds();
-            assertTrue(me.x + me.width <= 3728, "short of the log at " + stopX);
+            assertTrue(me.x + me.width <= ROOM_X + 208, "short of the log at " + stopX);
             assertFalse(l.player.isGotHit(), "the whip does not reach him at " + stopX);
             assertFalse(mob(l).isDefeated(), "the sword reached the mob from cover at " + stopX);
         }

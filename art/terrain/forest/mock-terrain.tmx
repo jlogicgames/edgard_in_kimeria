@@ -263,8 +263,8 @@
   <object id="23" name="clump-grass-foot" gid="3386" x="576" y="384" width="208" height="32"/>
   <object id="24" name="clump-mixed" gid="3373" x="832" y="352" width="208" height="48"/>
   <object id="25" name="clump-mixed-foot" gid="3387" x="800" y="384" width="272" height="32"/>
-  <object id="26" name="roots-curtain" gid="3379" x="1208" y="304" width="240" height="304"/>
-  <object id="27" name="roots-curtain-top" gid="3391" x="1176" y="8" width="304" height="32"/>
+  <object id="26" name="roots-curtain" gid="3379" x="1150" y="304" width="240" height="304"/>
+  <object id="27" name="roots-curtain-top" gid="3391" x="1118" y="8" width="304" height="32"/>
   <object id="28" name="edge-leaves" gid="3374" x="1568" y="375" width="144" height="64"/>
   <object id="29" name="edge-fern" gid="3375" x="1600" y="375" width="128" height="64"/>
  </objectgroup>

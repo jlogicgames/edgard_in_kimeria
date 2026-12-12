@@ -18,6 +18,7 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
+import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
@@ -37,9 +38,11 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The trap course of forest-1 (x 640-1280, one screen): a spore puffball, the second RedMob and a rotten log over a pit.
+ * The trap course of forest-1 (x 640-1760, 1120 px): a spore puffball, three bumps with a second puffball in the hollow between the
+ * second and the third, the second RedMob and a rotten log over a pit.
  * #260 (D58) placed them in one 1280 px room with a thorn tuft; #500 (D110) split that room at x 640, moved the escalators
- * and their lever into {@code forest-1-escalators}, removed the tuft and put the puffball first. Ordinary keyboard input drives the hero
+ * and their lever into {@code forest-1-escalators}, removed the tuft and put the puffball first; #973 (D271, D272) widened it
+ * from 640 to 1120 px in place with the rolling floor and the second puffball. Ordinary keyboard input drives the hero
  * through the real shipped map. Times are author
  * (mastered) measurements of a scripted hero, not novice playtests. Plan and numbers: docs/ROOMS.md.
  *
@@ -48,13 +51,19 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1TrapsTest {
     private static final float STEP = 1f / 60f;
     /** Pinned measurements (D105, #500): scripted hero, 60 frames per second, within 0.1 s. */
-    private static final float PIN_MARGIN = 0.1f, COURSE_S = 4.85f, RETRY_AT_LOG_S = 5.10f;
+    private static final float PIN_MARGIN = 0.1f, COURSE_S = 8.58f, RETRY_AT_LOG_S = 8.83f;
     // Authored geometry (docs/ROOMS.md, "forest-1 trap placement plan").
-    static final float START_X = 656, MOB_X = 928, PUFF_X = 784, LIP = 1024, PIT_END = 1200, LOG_X = 1104, LOG_END = 1136;
-    static final float CHECKPOINT_X = 1248; // x of the room exit (16 px wide; 32 px more pit since D166, #705)
-    private static final float WALL_X = 480; // the escalator room's lever wall (id 14)
+    static final float ROOM_X = 640, ROOM_W = 1120, START_X = 656, MOB_X = 1408, PUFF_X = 784, PUFF2_X = 1128, LIP = 1504, PIT_END = 1680, LOG_X = 1584, LOG_END = 1616;
+    static final float CHECKPOINT_X = 1728; // x of the room exit (16 px wide, 48 px clear of the pit)
+    /** The three bumps (#973): x of the face, width and height over the floor (y 304); the hero takes off this far before each face (body right edge). */
+    static final float[][] BUMPS = {{864, 48, 16}, {992, 64, 32}, {1232, 64, 32}};
+    static final float[] TAKE_OFF_BEFORE = {12, 20, 20};
+    /** The escalator room lies at the end of the map since #973 (D271), 1072 px wide from x 12928; its lever wall (id 14) is at room x 480. */
+    private static final float ESC_X = 12928, WALL_X = ESC_X + 480;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
+    /** D271 (#973): watches the scripted route's jumps when a test sets it. */
+    private RouteJumps watch;
     private TrapWarnings warnings = new TrapWarnings();
     private final ArtifactInventory artifacts = new ArtifactInventory();
     private TouchControls touch;
@@ -123,10 +132,16 @@ class Forest1TrapsTest {
 
     private void frame(Level level) { level.update(STEP); pressed.clear(); }
 
-    private Puffball puff(Level l) { return l.objects.stream().filter(Puffball.class::isInstance).map(Puffball.class::cast).findFirst().orElseThrow(); }
+    /** The first puffball (x 784), met at the entrance. */
+    private Puffball puff(Level l) { return puffs(l).get(0); }
+    /** The second puffball (x 1128), in the 176 px hollow between the second and the third bump (#973). */
+    private Puffball puff2(Level l) { return puffs(l).get(1); }
+    private java.util.List<Puffball> puffs(Level l) {
+        return l.objects.stream().filter(Puffball.class::isInstance).map(Puffball.class::cast).sorted((a, b) -> Float.compare(a.getX(), b.getX())).toList();
+    }
     private FallingPlatform theLog;
     private FallingPlatform log(Level l) { return theLog; }
-    /** The new RedMob (the one authored at x 928), remembered at load because a slain mob leaves the list. */
+    /** The new RedMob (the one authored at x 1408), remembered at load because a slain mob leaves the list. */
     private RedMob mob;
     private RedMob newMob(Level l) { return mob; }
     private void rememberMob(Level l) {
@@ -145,10 +160,13 @@ class Forest1TrapsTest {
 
     /** What the scripted hero does about the traps; the early lever, block and wall part is the same for all. */
     private static final class Plan {
-        boolean killMob = true, waitForPuff = true, crossLog = true;
+        boolean killMob = true, waitForPuff = true, crossLog = true, jumpBumps = true;
         float logStand = 0;
         int dawdleOnLog = 0, waitedFrames = 0;
         float stopAtRight = Float.MAX_VALUE;
+        /** The second puffball (#973): seconds the hero first and last stands in its cloud column, whether it was not calm then, and the hero's x when its cloud was first out. */
+        float column2First = -1, column2Last = -1, cloud2SeenAtX = -1;
+        boolean column2NotCalm;
     }
 
     /** Result of a run: frames used, and why it stopped. */
@@ -164,8 +182,7 @@ class Forest1TrapsTest {
     }
 
     /** Safe to start across the cloud: calm now and enough calm left to clear the 24 px column with a wide margin. */
-    private boolean puffClear(Level l) {
-        Puffball p = puff(l);
+    private boolean puffClear(Level l, Puffball p) {
         return p.currentPhase() == Puffball.Phase.CALM && p.cycleTime() + 0.6f < p.period() - p.cloudSeconds() - p.swellSeconds();
     }
 
@@ -177,8 +194,13 @@ class Forest1TrapsTest {
             held.clear(); pressed.clear();
             float r = bodyRight(l);
             boolean right = true, doJump = false;
-            // Wait in front of the cloud column (x 780-804; body right <= 778) until the calm is long enough.
-            if (plan.waitForPuff && r > 768 && r <= 778 && !puffClear(l)) { right = false; plan.waitedFrames++; }
+            // Wait in front of a cloud column (x 780-804, 1124-1148; body right <= 778, 1122) until the calm is long enough.
+            if (plan.waitForPuff && r > 768 && r <= 778 && !puffClear(l, puff(l))) { right = false; plan.waitedFrames++; }
+            if (plan.waitForPuff && r > 1112 && r <= 1122 && !puffClear(l, puff2(l))) { right = false; plan.waitedFrames++; }
+            if (plan.jumpBumps) for (int i = 0; i < BUMPS.length; i++) {
+                float takeOff = BUMPS[i][0] - TAKE_OFF_BEFORE[i];
+                if (r >= takeOff && r < takeOff + 6 && p.isOnGround() && f - lastJump > 1) doJump = true;
+            }
             if (plan.crossLog) {
                 if (r >= LIP - 2 && r < LIP + 8 && p.isOnGround() && f - lastJump > 1) doJump = true;
                 if (r >= LOG_END - 2 && r < LOG_END + 18 && p.isOnGround() && f - lastJump > 1) {
@@ -195,6 +217,14 @@ class Forest1TrapsTest {
             if (action && (!actionWasDown || wasMechanism != mechanism)) pressed.add(Input.Keys.K);
             wasMechanism = mechanism; actionWasDown = action;
             frame(l);
+            if (watch != null) watch.observe(p);
+            Puffball q2 = puff2(l);
+            if (plan.cloud2SeenAtX < 0 && q2.currentPhase() == Puffball.Phase.CLOUD) plan.cloud2SeenAtX = bodyRight(l);
+            if (bodyRight(l) > PUFF2_X + 8 - 12 && bodyLeft(l) < PUFF2_X + 8 + 12) {
+                if (plan.column2First < 0) plan.column2First = (f + 1) * STEP;
+                plan.column2Last = (f + 1) * STEP;
+                if (q2.currentPhase() != Puffball.Phase.CALM) plan.column2NotCalm = true;
+            }
             if (dead(l)) return new Run(f + 1, false, true, p.position.x);
             if (won(l)) return new Run(f + 1, true, false, p.position.x);
         }
@@ -203,14 +233,23 @@ class Forest1TrapsTest {
 
     // ---- geometry and census ----
 
-    @Test void theCourseHoldsExactlyThePuffballTheSecondRedMobAndTheLogAtTheirAuthoredPlaces() {
+    @Test void theCourseHoldsExactlyTheTwoPuffballsTheThreeBumpsTheSecondRedMobAndTheLogAtTheirAuthoredPlaces() {
         Level l = level();
         assertEquals("forest-1-traps", l.currentRoomName());
-        assertEquals(new Rectangle(640, 0, 640, 368), l.currentRoomBounds(), "exactly one 640 px screen: the whole course is in view at once (D84)");
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_W, 368), l.currentRoomBounds(), "1120 px since #973 (it was one 640 px screen)");
         assertEquals(0, l.objects.stream().filter(ThornTrap.class::isInstance).count(), "the thorn tuft left with the split (#500, D110)");
-        assertEquals(1, l.objects.stream().filter(Puffball.class::isInstance).count(), "one puffball");
+        assertEquals(2, l.objects.stream().filter(Puffball.class::isInstance).count(), "two puffballs (#973): the first met at the entrance, the second in the hollow");
         assertEquals(304, puff(l).getY() + puff(l).getHeight(), .01f);
+        assertEquals(304, puff2(l).getY() + puff2(l).getHeight(), .01f, "the second sac stands on the floor of the hollow");
         assertEquals(PUFF_X, puff(l).getX(), .01f);
+        assertEquals(PUFF2_X, puff2(l).getX(), .01f);
+        // the three bumps: solid blocks standing on the floor (y 304), 16, 32 and 32 px high, and no other block rises over the floor between the walls
+        for (float[] b : BUMPS) {
+            boolean found = false;
+            for (var block : l.collisionBlocks)
+                if (block.getX() == b[0] && block.getWidth() == b[1] && block.getHeight() == b[2] && block.getY() == 304 - b[2]) found = true;
+            assertTrue(found, "a bump at x " + b[0] + ", " + b[1] + " x " + b[2]);
+        }
         assertEquals(1, l.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).count(), "one log");
         assertEquals(0, l.escalators.size(), "the escalators and their lever are in the escalator room");
         assertEquals(LOG_X, log(l).getX(), .01f);
@@ -223,13 +262,16 @@ class Forest1TrapsTest {
             assertFalse(pit.overlaps(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight())), "a floor in the pit");
     }
 
-    /** The escalator room after the split (#500, D110): its four falling platforms, two escalators, the wall and the lever that opens it, and nothing lethal. */
-    @Test void theEscalatorRoomHoldsItsFourPlatformsTwoEscalatorsWallAndLeverAndNothingElse() {
+    /**
+     * The escalator room after the split (#500, D110) and the rework (#973, D271): its four falling platforms, two escalators, the wall and the lever that opens it,
+     * and past the wall the RedMob and the exploding stump on the middle ledge; no puffball, no thorn.
+     */
+    @Test void theEscalatorRoomHoldsItsFourPlatformsTwoEscalatorsWallAndLeverTheRedMobAndTheStump() {
         Level l = new Level(assets, game, player(), "forest-1", Rectangle::new, emptyStock());
         l.enterNextRoom(player());
         l.enterNextRoom(player());
         assertEquals("forest-1-escalators", l.currentRoomName());
-        assertEquals(new Rectangle(0, 0, 640, 368), l.currentRoomBounds());
+        assertEquals(new Rectangle(ESC_X, 0, 1072, 368), l.currentRoomBounds());
         assertEquals(4, l.fallingPlatforms.stream().filter(f -> f.skin() == FallingPlatform.Skin.LOG).count(), "the four falling platforms, rotten logs");
         assertEquals(4, l.fallingPlatforms.size(), "and nothing else that falls");
         assertEquals(2, l.escalators.size(), "two escalators: lever 33 and its overhead escalator 34 are gone");
@@ -237,8 +279,10 @@ class Forest1TrapsTest {
         assertEquals(1, l.escalators.stream().filter(e -> !e.isVertical).count());
         assertEquals(1, l.triggers.size(), "one lever");
         assertEquals(1, l.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Actionable.class::isInstance).count(), "and the wall it opens");
-        assertEquals(0, l.objects.stream().filter(o -> o instanceof Puffball || o instanceof RedMob || o instanceof ThornTrap).count(), "nothing that kills");
-        assertEquals(0, l.player.position.x, .01f);
+        assertEquals(0, l.objects.stream().filter(o -> o instanceof Puffball || o instanceof ThornTrap).count(), "no puffball and no thorn");
+        assertEquals(1, l.objects.stream().filter(RedMob.class::isInstance).count(), "the RedMob between ledge 1 and ledge 2 (#973)");
+        assertEquals(1, l.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap.class::isInstance).count(), "the stump on the middle ledge (#973)");
+        assertEquals(ESC_X, l.player.position.x, .01f);
         assertEquals(256, l.player.position.y, .01f);
     }
 
@@ -263,7 +307,7 @@ class Forest1TrapsTest {
                     held.clear(); pressed.clear();
                     l.resetCurrentRoom(player());
                     var ride = l.escalators.stream().filter(e -> e.isVertical == vertical).findFirst().orElseThrow();
-                    l.player.position.set(0, 256);
+                    l.player.position.set(ESC_X, 256);
                     for (float t = 0; t < phase; t += step) { l.update(step); pressed.clear(); }
                     // The body's left edge from half over the platform's left end to half over its right end.
                     l.player.position.set(ride.getX() - HeroBody.CENTRE + spot * ride.getWidth(), ride.getY() - HeroBody.FEET);
@@ -303,12 +347,14 @@ class Forest1TrapsTest {
         Level l = level();
         Rectangle mobWorst = mobReach(l);
         Rectangle cloud = new Rectangle(puff(l).getX() + puff(l).getWidth() / 2f - 12, 272, 24, 32);
+        Rectangle cloud2 = new Rectangle(puff2(l).getX() + puff2(l).getWidth() / 2f - 12, 272, 24, 32);
         Rectangle pit = new Rectangle(LIP, 284, PIT_END - LIP, 80);
         Rectangle checkpoint = new Rectangle(CHECKPOINT_X, 256, 16, 48); // the RoomExit
-        Rectangle[] areas = {cloud, mobWorst, pit};
+        Rectangle[] areas = {cloud, cloud2, mobWorst, pit};
         for (int i = 0; i < areas.length; i++) for (int j = i + 1; j < areas.length; j++)
             assertFalse(areas[i].overlaps(areas[j]), "areas " + i + " and " + j + " overlap: " + areas[i] + " " + areas[j]);
-        assertTrue(mobWorst.x - (cloud.x + cloud.width) >= 24, "24 px between the cloud and the mob's reach: " + (mobWorst.x - (cloud.x + cloud.width)));
+        assertTrue(mobWorst.x - (cloud2.x + cloud2.width) >= 24, "24 px between the second cloud and the mob's reach: " + (mobWorst.x - (cloud2.x + cloud2.width)));
+        assertTrue(cloud2.x - (cloud.x + cloud.width) >= 96, "the two puffballs are two beats, more than 96 px apart (D105): " + (cloud2.x - (cloud.x + cloud.width)));
         assertTrue(pit.x - (mobWorst.x + mobWorst.width) >= 48, "a run-up between the mob's reach and the lip: " + (pit.x - (mobWorst.x + mobWorst.width)));
         assertTrue(checkpoint.x - (pit.x + pit.width) >= 48, "D44-D47: the room exit is 48 px clear of the pit");
         // The entrance is far away from everything (the loader also enforces this).
@@ -318,9 +364,9 @@ class Forest1TrapsTest {
 
     /** The mob's worst-case reach: where its body and the whip can be while it chases inside its patrol range. */
     private Rectangle mobReach(Level l) {
-        // offNeg 2 / offPos 2 tiles around x 928: the hero's centre must be in x 896-960; the body centre follows it,
+        // offNeg 2 / offPos 2 tiles around x 1408: the hero's centre must be in x 1376-1440; the body centre follows it,
         // the body is 20 px wide and the whip reaches 6 px past the body.
-        float left = 896 - 10 - 6, right = 960 + 10 + 6;
+        float left = MOB_X - 32 - 10 - 6, right = MOB_X + 32 + 10 + 6;
         return new Rectangle(left, 272, right - left, 32);
     }
 
@@ -340,6 +386,122 @@ class Forest1TrapsTest {
         assertTrue(l.objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.items.Fireball.class::isInstance), "no projectile");
         assertEquals(0, l.rangedStock.count());
         assertTrue(newMob(l).isDefeated(), "the sword took the second RedMob");
+    }
+
+    /**
+     * D271 (#973): the mastered route asks for five jumps, counted by {@link RouteJumps}: the three bumps (blocks of 16, 32 and 32 px standing on the floor under the
+     * arc, none walked up: there is no step-up), the pit from its lip onto the log and the pit again from the log to the far floor. The puffballs are
+     * clouds in the air above the floor and the route never jumps over either of them.
+     */
+    @Test void theMasteredRouteMakesFiveCountedRequiredJumps() {
+        watch = new RouteJumps();
+        Level l = level();
+        Run r = run(l, new Plan(), 60 * 30);
+        assertTrue(r.won, "the route reaches the exit: " + r);
+        // the exit is touched in the air at the end of the last leap: let him land so that the jump is seen
+        for (int i = 0; i < 60 && !l.player.isOnGround(); i++) { held.clear(); held.add(Input.Keys.D); frame(l); watch.observe(l.player); }
+        java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
+        for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (Puffball p : puffs(l)) floorTraps.add(new Rectangle(p.getX() + p.getWidth() / 2f - 12, 280, 24, 24));
+        System.out.println("traps jumps: " + watch.jumps());
+        assertEquals(5, watch.required(solids, floorTraps), "jumps");
+        assertEquals(5, watch.required(solids, java.util.List.of()), "jumps, with no puffball counted as a floor trap: none of the five is over a cloud");
+        watch = null;
+    }
+
+    /**
+     * The rolling floor needs its jumps: a hero who only walks stands against the first bump's face and goes no further (there is no step-up),
+     * alive, and one who has jumped the first still stands against the second.
+     */
+    @Test void aHeroWhoNeverJumpsStopsAtTheFirstBump() {
+        Level l = level();
+        Plan plan = new Plan(); plan.jumpBumps = false; plan.crossLog = false;
+        Run r = run(l, plan, 60 * 12);
+        assertFalse(r.won || r.died, "he is neither through nor dead: " + r);
+        assertEquals(BUMPS[0][0], bodyRight(l), 1f, "stopped against the first bump's face");
+    }
+
+    /**
+     * Each bump is jumped from a window of the floor, not a knife edge (swept one pixel at a time): the body's right edge may leave this far before the face
+     * (nearer than the rise of the arc needs, he hits the face of a 32 px bump; much earlier he lands in front of it, where the sweep starts). The
+     * measured windows are pinned from below: a hero who took off in them is past the bump (body left beyond its far edge) on the floor, alive, within 1.5 s.
+     */
+    @Test void eachBumpIsJumpedFromAWindowOfTheFloor() {
+        int[] minimum = {20, 20, 20};
+        float[] startRight = {826, 928, 1120};
+        for (int i = 0; i < BUMPS.length; i++) {
+            float face = BUMPS[i][0], far = face + BUMPS[i][1];
+            int ok = 0; float lo = Float.NaN, hi = Float.NaN;
+            for (float take = startRight[i] + 4; take < face; take += 1) {
+                Level l = level();
+                place(l, startRight[i]);
+                boolean jumped = false, past = false;
+                for (int f = 0; f < 90 && !dead(l) && !past; f++) {
+                    held.clear(); pressed.clear();
+                    held.add(Input.Keys.D);
+                    if (!jumped && l.player.isOnGround() && bodyRight(l) >= take) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; }
+                    frame(l);
+                    past = !dead(l) && jumped && l.player.isOnGround() && bodyLeft(l) >= far; // stops there: the next object is not this test's
+                }
+                if (past) { ok++; if (Float.isNaN(lo)) lo = take; hi = take; }
+            }
+            System.out.printf(java.util.Locale.ROOT, "forest-1 bump %d (face %.0f): take-off window %d px, body right %.0f to %.0f%n", i + 1, face, ok, lo, hi);
+            assertTrue(ok >= minimum[i], "bump " + (i + 1) + ": a take-off window of " + ok + " px, at least " + minimum[i]);
+        }
+    }
+
+    /**
+     * The hollow has to be walked: the second bump's top is 176 px short of the third's, and no jump from it (running right, taking off from 24 px before the
+     * edge to 14 px past it, or walking off and jumping up to 15 frames later, the coyote and the buffer) lands on the third bump or beyond: the first landing is
+     * on the floor of the hollow, where the puffball stands.
+     */
+    @Test void noJumpFromTheSecondBumpCrossesTheHollowToTheThird() {
+        float edge = BUMPS[1][0] + BUMPS[1][1], third = BUMPS[2][0];
+        int tries = 0;
+        for (float takeoff = edge - 24; takeoff <= edge + 14; takeoff += 2) for (int late = -1; late <= 15; late++) {
+            Level l = level();
+            l.player.position.set(edge - 30 - HeroBody.RIGHT, 304 - BUMPS[1][2] - HeroBody.FEET); settle(l, 3);
+            assertEquals(304 - BUMPS[1][2], l.player.hitboxBounds().y + l.player.hitboxBounds().height, .5f, "he stands on the second bump");
+            int off = -1; boolean jumped = false;
+            for (int f = 0; f < 60 * 3 && !dead(l); f++) {
+                held.clear(); pressed.clear();
+                held.add(Input.Keys.D);
+                if (off < 0 && bodyLeft(l) >= edge) off = f;
+                boolean go = !jumped && (late < 0 ? bodyRight(l) >= takeoff : off >= 0 && f == off + late);
+                if (go) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumped = true; }
+                frame(l);
+                if (jumped && l.player.isOnGround() && f > 2) {
+                    float feet = l.player.hitboxBounds().y + l.player.hitboxBounds().height;
+                    assertEquals(304, feet, .5f, "the first landing is on the hollow's floor: take-off " + takeoff + " late " + late + " body left " + bodyLeft(l));
+                    assertTrue(bodyLeft(l) < third, "short of the third bump: " + bodyLeft(l));
+                    tries++;
+                    break;
+                }
+            }
+        }
+        assertTrue(tries > 100, "the sweep landed: " + tries);
+    }
+
+    /**
+     * The second puffball (#973, D71): its cloud is out while the mastered hero is still short of the second bump, so it is seen acting before it is reached (it
+     * rings its cycle at phase 2.0: swell at 0.6 s, cloud from 1.0 to 2.0 s, calm again from 2.0 s); the hero crosses its column in the calm (3.1 to 3.4 s, no wait),
+     * with the default warning and with the longer-warnings assist.
+     */
+    @Test void theSecondPuffballIsSeenInItsCloudBeforeItIsReachedAndCrossedInTheCalm() {
+        for (boolean assist : new boolean[]{false, true}) {
+            warnings = new TrapWarnings();
+            if (assist) setLonger(true);
+            Level l = level();
+            Plan plan = new Plan();
+            Run r = run(l, plan, 60 * 30);
+            assertTrue(r.won, "assist " + assist + ": " + r);
+            System.out.printf(java.util.Locale.ROOT, "forest-1 second puffball (assist %b): cloud first seen with the hero at x %.0f, in its column %.2f to %.2f s, waited %d frames%n",
+                assist, plan.cloud2SeenAtX, plan.column2First, plan.column2Last, plan.waitedFrames);
+            assertTrue(plan.cloud2SeenAtX > 0 && plan.cloud2SeenAtX < BUMPS[1][0] - 40, "its cloud is out while the hero is short of the second bump: " + plan.cloud2SeenAtX);
+            assertTrue(plan.column2First > 0, "the hero crosses its column");
+            assertFalse(plan.column2NotCalm, "and does it in the calm");
+            assertEquals(0, plan.waitedFrames, "without waiting");
+        }
     }
 
     @Test void aRetryRebuildsEveryTrapAndTheSameRoutePassesWithTheSameTime() {
@@ -378,7 +540,7 @@ class Forest1TrapsTest {
     @Test void theSecondRedMobCanBeSteppedOnOrSlainAndNeverNeedsAmmunition() {
         // Sword: the default plan. Stomp: jump on its head.
         Level l = level();
-        place(l, 906);
+        place(l, MOB_X - 22);
         RedMob mob = newMob(l);
         assertFalse(mob.isDefeated());
         Plan sword = new Plan(); sword.crossLog = false;
@@ -394,7 +556,7 @@ class Forest1TrapsTest {
         int ok = 0;
         for (int gap = 8; gap <= 90; gap += 2) {
             Level s = level();
-            place(s, 824); // just past the cloud column
+            place(s, MOB_X - 96); // short of the mob's reach
             RedMob m2 = newMob(s);
             for (int i = 0; i < 60 * 4 && !m2.isDefeated() && !dead(s); i++) {
                 held.clear(); pressed.clear();
@@ -411,7 +573,7 @@ class Forest1TrapsTest {
 
     @Test void theMobStaysInsideItsPatrolAndOutsideTheCloudColumnAndShortOfThePit() {
         Level l = level();
-        place(l, 906); // hero inside the mob's range on its left edge, mob never killed, hero stands still
+        place(l, MOB_X - 22); // hero inside the mob's range on its left edge, mob never killed, hero stands still
         float minX = Float.MAX_VALUE, maxX = -1;
         for (int i = 0; i < 60 * 10 && !dead(l); i++) {
             held.clear();
@@ -422,7 +584,7 @@ class Forest1TrapsTest {
             Rectangle reach = mobReach(l);
             assertTrue(b.x >= reach.x && b.x + b.width <= reach.x + reach.width, "mob body " + b + " inside the reach " + reach);
         }
-        assertTrue(minX > puff(l).getX() + puff(l).getWidth() / 2f + 12, "the mob never reaches the cloud column: " + minX);
+        assertTrue(minX > puff2(l).getX() + puff2(l).getWidth() / 2f + 12, "the mob never reaches the second cloud column: " + minX);
         assertTrue(maxX < LIP, "the mob never reaches the pit's lip: " + maxX);
     }
 

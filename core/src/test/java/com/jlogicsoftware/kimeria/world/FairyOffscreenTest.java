@@ -27,7 +27,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class FairyOffscreenTest {
     private static final float STEP = HeadlessLevelHarness.STEP, VIEW_W = 640, VIEW_H = 360, EDGE = FairyGuide.EDGE_MARGIN;
-    private static final float LEVER_X = 1440, EPS = 1e-3f;
+    /** #973: the route room moved to the end of the map (x 11744; a stretch of steps and a tuft between its bat and its lift is Forest1RouteTest's), so its lever (x 1440) stands 10464 px on. */
+    private static final float OLD_X = 11744, OFF = OLD_X - 1280, LEVER_X = 1440 + OFF, EPS = 1e-3f;
     private static final int PULL_FRAMES = 90, SETTLE = 90;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -106,6 +107,10 @@ class FairyOffscreenTest {
         level.enterNextRoom(new Player(h.assets(), h.game(), 0, 0)); // -> forest-1-route
         // The snail under the slab (#500) fires along the lever's floor; these cases are about the fairy's cue, so it is taken out.
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Snail.class::isInstance);
+        // The stretch between the bat and the lift is 352 px wide since #973; the cue cases below are about angles and distances between the four mechanisms,
+        // written for the lift 400 px right of the ladder foot, so the lift stands where it stood relative to the lever (x 1936 + OFF).
+        // It also starts at the top of its run, moving down, as before #973 (the room's lift now starts at the bottom, so that the hero meets it at the floor): these cases pin how the fairy hops while a lift moves her target's angle.
+        lift(level).position.set(1936 + OFF, 160);
         followCamera = true;
         return level;
     }
@@ -231,7 +236,7 @@ class FairyOffscreenTest {
     @Test void withEveryLinkedMechanismInViewNothingChangesButThePostPullGlow() {
         Level level = route();
         walkToLever(level);
-        view.set(1280, 0, 1000, 600); // a view wide enough for the whole room
+        view.set(OLD_X + 200, 0, 1000, 600); // a view wide enough for the lever, the ladder and the lift (the room is 1184 px wide now)
         followCamera = false;
         held.add(Input.Keys.W);
         settle(level, SETTLE);
@@ -279,10 +284,10 @@ class FairyOffscreenTest {
         settle(level, 5);
         var fairy = level.fairy();
         assertSame(ladder(level), fairy.offscreenTarget(), "the ladder is nearer to the view centre than the lift");
-        view.set(1990, 0, VIEW_W, VIEW_H); // now the lift is the nearer, both still off screen (to the left)
+        view.set(1990 + OFF, 0, VIEW_W, VIEW_H); // now the lift is the nearer, both still off screen (to the left)
         settle(level, 5);
         assertSame(ladder(level), fairy.offscreenTarget(), "she stays with the ladder: no flip-flop");
-        view.set(1500, 0, VIEW_W, VIEW_H); // both come into view
+        view.set(1500 + OFF, 0, VIEW_W, VIEW_H); // both come into view
         settle(level, 5);
         assertNull(fairy.offscreenTarget());
     }
@@ -293,11 +298,11 @@ class FairyOffscreenTest {
         followCamera = false;
         held.add(Input.Keys.W);
         var fairy = level.fairy();
-        view.set(1300, 1000, VIEW_W, VIEW_H); // the whole room has smaller y than this view: the mechanisms are above it
+        view.set(1300 + OFF, 1000, VIEW_W, VIEW_H); // the whole room has smaller y than this view: the mechanisms are above it
         settle(level, SETTLE);
         assertNotNull(fairy.offscreenTarget());
         assertEquals(view.y + EDGE, fairy.goalY(), 3f, "above the view is its top edge");
-        view.set(1300, -1000, VIEW_W, VIEW_H); // the room is below this view
+        view.set(1300 + OFF, -1000, VIEW_W, VIEW_H); // the room is below this view
         settle(level, SETTLE);
         assertEquals(view.y + view.height - EDGE, fairy.goalY(), 3f, "below the view is its bottom edge");
     }
@@ -368,7 +373,7 @@ class FairyOffscreenTest {
     }
 
     /** A view below and right of the three: all off screen, edge points on the top edge, left to right ladder, refill, lift. */
-    private void farView() { followCamera = false; view.set(1700, 600, 640, 360); }
+    private void farView() { followCamera = false; view.set(1700 + OFF, 600, 640, 360); }
 
     private void markThree(Level level) {
         var changed = level.fairy().beginChanged();
@@ -462,11 +467,11 @@ class FairyOffscreenTest {
     @Test void aTargetThatLeavesTheViewJoinsAtTheNextHopNotMidDwell() {
         Level level = route();
         followCamera = false;
-        view.set(1650, 50, 200, 100); // the refill (x 1712, y 112) and the lift are in view; only the ladder is off screen
+        view.set(1650 + OFF, 50, 200, 100); // the refill (x 1712, y 112) and the lift are in view; only the ladder is off screen
         markThree(level);
         var fairy = level.fairy();
         waitForTwinkleAt(level, ladder(level));
-        view.set(1650, 500, 200, 100); // now the refill and the lift are off screen too
+        view.set(1650 + OFF, 500, 200, 100); // now the refill and the lift are off screen too
         for (int i = 0; i < 20; i++) { frame(level); assertSame(ladder(level), fairy.offscreenTarget(), "no switch in the middle of the dwell"); }
         Trace t = trace(level, 120);
         boolean sawRefill = false, sawLift = false;
@@ -486,7 +491,7 @@ class FairyOffscreenTest {
         assertNull(fairy.offscreenTarget(), "and over by 3.9 s");
         Level one = route(); // one off screen: the D87 window
         followCamera = false;
-        view.set(1650, 50, 200, 100);
+        view.set(1650 + OFF, 50, 200, 100);
         one.fairy().beginChanged().add(ladder(one));
         settle(one, 85);
         assertNotNull(one.fairy().offscreenTarget(), "one target: 1.4 s still on");
@@ -547,8 +552,8 @@ class FairyOffscreenTest {
     @Test void aSetThatCrossesThePlusMinusPiSeamIsVisitedClockwiseThroughIt() {
         Level level = route();
         followCamera = false;
-        view.set(980, 520, 640, 360); // centre (1300, 700); the lift stays at its place, centre (1952, 184): above right, -0.67
-        place(level, 492, 724, 1292, 1492); // ladder left and a little below (+3.04), refill below (+1.57)
+        view.set(980 + OFF, 520, 640, 360); // centre (1300, 700); the lift stays at its place, centre (1952, 184): above right, -0.67
+        place(level, 492 + OFF, 724, 1292 + OFF, 1492); // ladder left and a little below (+3.04), refill below (+1.57)
         markStatic(level);
         Trace t = trace(level, 215);
         assertTrue(t.n >= 3, "three shown: " + t.n);
@@ -560,8 +565,8 @@ class FairyOffscreenTest {
     @Test void targetsOnOneRayAreVisitedByIncreasingX() {
         Level level = route();
         followCamera = false;
-        view.set(0, 4, 640, 360); // centre (320, 184): all three on the horizontal ray to the right, the lift (centre y 184) at x 1952
-        place(level, 1492, 176, 992, 176);
+        view.set(OFF, 4, 640, 360); // centre (320, 184): all three on the horizontal ray to the right, the lift (centre y 184) at x 1952
+        place(level, 1492 + OFF, 176, 992 + OFF, 176);
         markStatic(level);
         Trace t = trace(level, 215);
         assertTrue(t.n >= 3, "three shown: " + t.n);
@@ -605,8 +610,8 @@ class FairyOffscreenTest {
     @Test void aLiftSwingingPastAStaticTargetsAngleDuringItsDwellDoesNotMakeTheNextHopSkipIt() {
         Level level = route();
         followCamera = false;
-        view.set(0, 0, 640, 360); // centre (320, 180)
-        place(level, 1536, 144, 1692, 162); // ladder a=-0.023 (nearest), refill a=-0.007, the lift (a=+0.002) where it is
+        view.set(OFF, 0, 640, 360); // centre (320, 180) as drawn before the room moved: x + OFF
+        place(level, 1536 + OFF, 144, 1692 + OFF, 162); // ladder a=-0.023 (nearest), refill a=-0.007, the lift (a=+0.002) where it is
         markStatic(level);
         var fairy = level.fairy();
         waitForTwinkleAt(level, refill(level));

@@ -2,11 +2,13 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.entity.items.Fireball;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
+import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
@@ -22,7 +24,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The teaching room of the hanging hive, {@code forest-1-hive} (#365, D90, D72): room 7 of forest-1, after the guard room.
- * A hive over open floor (with a stone near the entrance), then a hive over the ladder up to the exit ledge. Scripted heroes
+ * A hive over open floor (with a stone, and since D271, #973: a 48 px pit and an exploding stump after the entrance corner and a 32 px rock before the hive), a
+ * 48 px pit, then a hive over the ladder up to the exit ledge: six required jumps with the ladder's top. Scripted heroes
  * with the ordinary controls measure the mastered route (D19), sweep every start offset (D26) and the optional knock-downs.
  * World Y grows downward.
  */
@@ -30,6 +33,21 @@ class Forest1HiveTest {
     private static final float STEP = 1f / 60f;
     private static final String HIVE_ROOM = "forest-1-hive";
     private static final float LEDGE_TOP = 192f;
+    /**
+     * D271 (#973): the room lies at the end of the map since it was lengthened (x 14000-15088, 1088 px; it was 640 px at x 6240). In its floor: a first 48 px pit (x 14160-14208),
+     * an exploding stump 96 px past it (x 14304, 16 px wide, floor y 304), a 32 px rock before the floor hive (x 14416-14448) and, after the hive's band, a second rock (x 14576-14608) and a second 48 px pit (x 14704-14752)
+     * before the ladder hive's trunk.
+     */
+    static final float ROOM_X = 14000, PIT1_X = 14160, PIT1_W = 48, STUMP_X = 14304, ROCK_X = 14416, ROCK2_X = 14576, PIT_X = 14704, PIT_W = 48;
+    /** The body's right edge is at most this far short of the rock's or a pit's lip when the scripted hero takes off; the stump is jumped from a window (swept below). */
+    static final float ROCK_TAKE_OFF = 2, PIT_TAKE_OFF = 2;
+    private float stumpTakeOff = 24;
+    private boolean atTheStump(Level level) {
+        Rectangle me = level.player.hitboxBounds();
+        return level.player.isOnGround() && me.x + me.width >= STUMP_X - stumpTakeOff && me.x < STUMP_X;
+    }
+    /** When set, the scripted hero of {@link #route} is watched for the jumps he makes (D271). */
+    private RouteJumps watch;
     /** The climber's cue: start up the ladder right after a curtain, while the cycle is still this young. */
     private static final float CLIMB_CUE_SECONDS = 1.2f;
 
@@ -75,21 +93,30 @@ class Forest1HiveTest {
         assertEquals(304f, floor.floorY(), 0.01f);
         assertEquals(62f, floor.floorY() - floor.mouthY(), 0.01f, "the floor hive's band");
         assertEquals(304f, ladder.floorY(), 0.01f, "a ladder is not solid: the band runs down it to the floor");
-        assertEquals(182f, ladder.floorY() - ladder.mouthY(), 0.01f, "the ladder hive keeps its bough and the floor rose 16 px (D144)");
+        assertEquals(166f, ladder.floorY() - ladder.mouthY(), 0.01f, "the ladder hive hangs 16 px lower since #973 (y 112: at y 96 its body met the moon at some camera of the lengthened room)");
         Ladder l = level.objects.stream().filter(Ladder.class::isInstance).map(Ladder.class::cast).findFirst().orElseThrow();
         Rectangle band = ladder.columnInto(new Rectangle());
         assertTrue(band.x >= l.getX() && band.x + band.width <= l.getX() + l.getWidth(), "the band runs down the ladder");
         assertEquals(1, level.objects.stream().filter(Carryable.class::isInstance).count(), "one stone");
         Rectangle room = level.currentRoomBounds();
         float entrance = room.x + 32;
-        assertTrue(floor.centerX() - entrance < 320, "the floor hive is in view from the entrance");
-        assertTrue(ladder.centerX() - entrance < 640, "the ladder hive is in the same screen");
+        assertTrue(floor.centerX() - entrance < 600, "the floor hive is in view from the entrance (it stood within 320 px before the room was lengthened, #973)");
+        assertTrue(ladder.centerX() - floor.centerX() < 320, "the ladder hive is seen from the floor hive's waiting strip: both are in the same screen there (the lengthened room, #973)");
+        ExplosiveTrap stump = level.objects.stream().filter(ExplosiveTrap.class::isInstance).map(ExplosiveTrap.class::cast).findFirst().orElseThrow();
+        assertEquals(STUMP_X, stump.getX(), 0.01f);
     }
 
     // -- the route --
 
+    /** The grounded hero's body edge is at most {@code takeOff} px short of an edge (the rock's left face or the pit's lip) and no more than 8 px past that. */
+    private static boolean lipAhead(Level level, float edge, float takeOff) {
+        Rectangle me = level.player.hitboxBounds();
+        float gap = edge - (me.x + me.width);
+        return level.player.isOnGround() && gap <= takeOff && gap > takeOff - 8;
+    }
+
     /** The card's retry cost for the spider: a hero who walks on along the ledge without baiting it is bitten this long after the entrance. */
-    static final float SPIDER_DEATH_S = 5.87f;
+    static final float SPIDER_DEATH_S = 8.68f;
     private boolean blindOnLedge;
     private float diedAt;
 
@@ -125,8 +152,10 @@ class Forest1HiveTest {
             } else
             if (!climbing && right <= floorBand - 2f) {
                 if (!(right >= floorBand - 12f && dangerous(floor))) held.add(Input.Keys.D);
+                if (lipAhead(level, PIT1_X, PIT_TAKE_OFF) || atTheStump(level) || lipAhead(level, ROCK_X, ROCK_TAKE_OFF)) ScriptedAnswers.jump(held, pressed);
             } else if (!climbing && right < ladderBand - 6f) {
                 held.add(Input.Keys.D);
+                if (lipAhead(level, ROCK2_X, ROCK_TAKE_OFF) || lipAhead(level, PIT_X, PIT_TAKE_OFF)) ScriptedAnswers.jump(held, pressed);
             } else if (!climbing) {
                 if (!dangerous(ladder) && ladder.cycleTime() <= CLIMB_CUE_SECONDS) { climbing = true; held.add(Input.Keys.D); }
             } else {
@@ -135,6 +164,7 @@ class Forest1HiveTest {
                 if (level.player.position.y + 48 <= LEDGE_TOP + 1 && !level.player.onLadder()) held.remove(Input.Keys.W);
             }
             frame(level);
+            if (watch != null) watch.observe(level.player);
             if (!alive(level)) { diedAt = (frames + 1) * STEP + delay; return -1; }
             assertTrue(++frames < 60 * 40, "stuck at " + level.player.position);
         }
@@ -143,7 +173,7 @@ class Forest1HiveTest {
     }
 
     /** The mastered route from a fresh start: the room card's beat time (D105). */
-    static final float MASTERED_S = 7.88f;
+    static final float MASTERED_S = 10.70f;
 
     @Test void theMasteredRouteIsMeasuredAndEveryStartOffsetReachesTheExitWithAndWithoutTheAssist() throws Exception {
         float first = route(room(), 0f);
@@ -160,6 +190,49 @@ class Forest1HiveTest {
         }
         System.out.println("forest-1-hive route: from the entrance " + first + " s; over start offsets 0-9 s " + fastest + " to " + slowest + " s");
         assertTrue(slowest < 20f, "D19: the mastered route stays about 20 s at worst (" + slowest + ")");
+    }
+
+    /**
+     * D271 (#973): the mastered route asks for six required jumps: the first 48 px pit (x 14160-14208), the exploding stump 96 px past it (a floor trap), the rock before the
+     * floor hive (a 32 px block on the floor), the second rock (x 14576-14608) and the second 48 px pit (x 14704-14752) after the hive's band and the ladder's top onto the ledge.
+     */
+    @Test void theMasteredRouteMakesTheRequiredJumps() {
+        watch = new RouteJumps();
+        Level level = room();
+        float t = route(level, 0f);
+        assertEquals(MASTERED_S, t, 0.1f, "the same route as the beat time");
+        java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
+        for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        System.out.println("hive jumps: " + watch.jumps());
+        floorTraps.add(new Rectangle(STUMP_X, 288, 16, 16));
+        assertEquals(6, watch.required(solids, floorTraps), "jumps");
+        watch = null;
+    }
+
+    /** The stump is not a knife edge: from 0 to the window's end px before it the jump clears it and never touches the trigger, with either warning (the pit's landing is 49 px short of it). */
+    @Test void theStumpIsJumpedFromAWindowAndNeverTouched() throws Exception {
+        for (boolean longer : new boolean[]{false, true}) {
+            setLonger(longer);
+            float lo = Float.NaN, hi = Float.NaN;
+            for (float t = 0; t <= 80; t += 1) {
+                stumpTakeOff = t;
+                Level level = room();
+                held.clear();
+                int frames = 0;
+                while (alive(level) && body(level).x < STUMP_X + 48 && frames < 60 * 10) {
+                    held.clear(); held.add(Input.Keys.D);
+                    if (lipAhead(level, PIT1_X, PIT_TAKE_OFF) || atTheStump(level)) ScriptedAnswers.jump(held, pressed);
+                    frame(level); frames++;
+                }
+                boolean clean = alive(level) && body(level).x >= STUMP_X + 48 && level.objects.stream().filter(ExplosiveTrap.class::isInstance)
+                    .map(ExplosiveTrap.class::cast).allMatch(ExplosiveTrap::isIntact);
+                if (clean) { if (Float.isNaN(lo)) lo = t; hi = t; }
+            }
+            held.clear();
+            System.out.printf(java.util.Locale.ROOT, "forest-1-hive: the stump is jumped from %.0f to %.0f px before it (longer=%s)%n", lo, hi, longer);
+            assertTrue(hi - lo >= 20, "a take-off window of at least 20 px for the stump: " + lo + " to " + hi);
+        }
+        stumpTakeOff = 24;
     }
 
     /** The spider's retry cost: the mastered climb, then walking on along the ledge without baiting it: bitten (measured, the card's worst case). */
@@ -184,6 +257,7 @@ class Forest1HiveTest {
             int frames = 0;
             while (alive(level) && !level.atRoomExit() && frames < 60 * 30) {
                 held.clear(); held.add(Input.Keys.D); held.add(Input.Keys.W);
+                if (lipAhead(level, PIT1_X, PIT_TAKE_OFF) || atTheStump(level) || lipAhead(level, ROCK_X, ROCK_TAKE_OFF) || lipAhead(level, ROCK2_X, ROCK_TAKE_OFF) || lipAhead(level, PIT_X, PIT_TAKE_OFF)) ScriptedAnswers.jump(held, pressed);
                 frame(level); frames++;
             }
             if (!alive(level)) {
@@ -205,7 +279,7 @@ class Forest1HiveTest {
     @Test void theStoneByTheEntranceKnocksTheFloorHiveDownWithAJumpThrowAndThePassIsFreeAfterwards() {
         int hits = 0;
         float near = Float.MAX_VALUE, far = 0;
-        for (float from = 6330; from <= 6440; from += 4) {
+        for (float from = 14410; from <= 14520; from += 4) {
             Level level = room();
             HangingHive floor = hives(level).get(0);
             Carryable stone = level.objects.stream().filter(Carryable.class::isInstance).map(Carryable.class::cast).findFirst().orElseThrow();
@@ -216,9 +290,11 @@ class Forest1HiveTest {
             held.clear(); frame(level); held.add(Input.Keys.W); frame(level); // Up alone interacts (D126)
             held.clear(); frame(level);
             assertSame(stone, level.player.carriedObject(), "picked up the stone");
-            int f = 0;
-            while (body(level).x + body(level).width < from && f++ < 600) { held.clear(); held.add(Input.Keys.D); frame(level); }
+            // the rock (x 14416-14448) now stands between the stone and the hive: the thrower is set down at each throw point, carrying it
+            level.player.position.set(from - HeroBody.RIGHT, 256);
+            level.player.velocity().setZero();
             held.clear(); settle(level, 20);
+            assertSame(stone, level.player.carriedObject(), "still carrying the stone at " + from);
             held.add(Input.Keys.J); pressed.add(Input.Keys.J); frame(level); held.clear(); settle(level, 10);
             held.add(Input.Keys.L); pressed.add(Input.Keys.L); frame(level); held.clear();
             settle(level, 60);
@@ -236,7 +312,7 @@ class Forest1HiveTest {
         for (int lead = 6; lead <= 30; lead += 2) {
             Level level = room();
             HangingHive floor = hives(level).get(0);
-            level.player.position.set(6360 - HeroBody.RIGHT, 256);
+            level.player.position.set(14480 - HeroBody.RIGHT, 256);   // on the floor past the rock (x 14416-14448), 40 px short of the hive (#973)
             level.player.velocity().setZero();
             level.player.facingRight = true;
             settle(level, 20);

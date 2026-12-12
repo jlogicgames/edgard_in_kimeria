@@ -31,9 +31,9 @@ class Forest1LorePagesTest {
     private static final float DEADFALL_SWEEP_HALF = 68;
 
     /** Each room's chain: {take-off x, steered landing x (body centres), top of the step it ends on}. */
-    private static final float[][] DEADFALL_CHAIN = {{4995, 4992, A_TOP}, {4998, 5014, B_TOP}};
-    private static final float[][] SPIDER_CHAIN = {{6948, 6950, A_TOP}, {6932, 6918, B_TOP}};
-    private static final float[][] HIVE_CHAIN = {{6270, 6270, A_TOP}, {6284, 6296, B_TOP}};
+    private static final float[][] DEADFALL_CHAIN = {{9347, 9344, A_TOP}, {9350, 9366, B_TOP}};
+    private static final float[][] SPIDER_CHAIN = {{15188, 15190, A_TOP}, {15172, 15158, B_TOP}};
+    private static final float[][] HIVE_CHAIN = {{14030, 14030, A_TOP}, {14044, 14056, B_TOP}};
     /** The narrowest take-off strip a hop may have, in px: the hero's body is 14 wide and the walk 2.15 px a frame. */
     private static final float MIN_STRIP = 14;
 
@@ -151,7 +151,7 @@ class Forest1LorePagesTest {
     @Test void theDeadfallPageIsReachedByTwoHopsFromTheEntranceAndNothingLethalIsNear() {
         Level level = h.room("forest-1", "forest-1-deadfall");
         Collectable page = page(level);
-        assertEquals(new Rectangle(5008, 160, 16, 16), pageBox(page), "page 1 stands on step B (x 5000-5032, top y 176)");
+        assertEquals(new Rectangle(9360, 160, 16, 16), pageBox(page), "page 1 stands on step B (x 9352-9384, top y 176)");
         assertTrue(overlapsAnyStep(level, pageBox(page), B_TOP) && !page.isCollected());
         DeadfallTrap trap = level.objects.stream().filter(DeadfallTrap.class::isInstance).map(DeadfallTrap.class::cast).findFirst().orElseThrow();
         Rectangle lethal = new Rectangle(trap.pivotX() - DEADFALL_SWEEP_HALF, trap.pivotY(), 2 * DEADFALL_SWEEP_HALF, FLOOR - trap.pivotY());
@@ -164,7 +164,7 @@ class Forest1LorePagesTest {
         fallOffTo(level, true);
     }
 
-    private static final float DeadfallVineLeft = 5092;
+    private static final float DeadfallVineLeft = 9444;
 
     @Test void theDeadfallPageIsLostWithTheRoomOnADeathAndComesBack() {
         Level level = h.room("forest-1", "forest-1-deadfall");
@@ -180,10 +180,10 @@ class Forest1LorePagesTest {
     @Test void theSpiderPageIsReachedByTwoHopsFromTheEntranceAndTheSpiderNeverReachesIt() {
         Level level = h.room("forest-1", "forest-1-spider");
         Collectable page = page(level);
-        assertEquals(new Rectangle(6912, 160, 16, 16), pageBox(page), "page 2 stands on step B (x 6904-6936, top y 176)");
+        assertEquals(new Rectangle(15152, 160, 16, 16), pageBox(page), "page 2 stands on step B (x 15144-15176, top y 176)");
         assertTrue(overlapsAnyStep(level, pageBox(page), B_TOP) && !page.isCollected());
         Spider spider = level.objects.stream().filter(Spider.class::isInstance).map(Spider.class::cast).findFirst().orElseThrow();
-        // the fangs reach Spider.POUNCE_REACH past a range end, plus the fang box (24 px is generous): the card gives x 7089
+        // the fangs reach Spider.POUNCE_REACH past a range end, plus the fang box (24 px is generous): the card gives x 15329
         float reachLeft = spider.rangeNeg() - Spider.POUNCE_REACH - 24, reachRight = spider.rangePos() + Spider.FRAME_WIDTH + Spider.POUNCE_REACH + 24;
         Rectangle reach = new Rectangle(reachLeft, 288, reachRight - reachLeft, 16);
         assertTrue(gap(pageBox(page), reach) >= MIN_CLEAR, "the page is " + gap(pageBox(page), reach) + " px from the spider's reach");
@@ -199,7 +199,7 @@ class Forest1LorePagesTest {
     @Test void theHivePageIsReachedByTwoHopsFromTheEntranceAndTheHiveIsFarOff() {
         Level level = h.room("forest-1", "forest-1-hive");
         Collectable page = page(level);
-        assertEquals(new Rectangle(6288, 160, 16, 16), pageBox(page), "page 3 stands on step B (x 6280-6312, top y 176)");
+        assertEquals(new Rectangle(14048, 160, 16, 16), pageBox(page), "page 3 stands on step B (x 14040-14072, top y 176)");
         assertTrue(overlapsAnyStep(level, pageBox(page), B_TOP) && !page.isCollected());
         HangingHive hive = level.objects.stream().filter(HangingHive.class::isInstance).map(HangingHive.class::cast)
             .min(java.util.Comparator.comparingDouble(HangingHive::getX)).orElseThrow();

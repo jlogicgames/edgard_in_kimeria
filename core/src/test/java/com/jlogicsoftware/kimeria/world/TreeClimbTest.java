@@ -36,16 +36,16 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>Y grows downward: the floor top is y 304; the branch tops are y 240, 176 and 112, 64 px apart so that every passage under a branch is 48 px
  * (D167; a jump rises about 77 px, D166), and the crown's top is y 64.
- * Everything below is a map coordinate (room 4 starts at x 2880).
+ * Everything below is a map coordinate (room 4 starts at x 3360 since #973: the guard room grew 480 px, the tree room moved with its tail).
  */
 class TreeClimbTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 2880, ROOM_W = 640, START_X = 2912, FLOOR = 304;
-    /** The rotten column (right of trunk 3168) and the sound tree (trunk 3264): left branches x 3232, right ones x 3280. */
-    private static final float ROTTEN_X = 3184, SOUND_LEFT_X = 3232, SOUND_RIGHT_X = 3280, BRANCH_W = 32;
+    private static final float ROOM_X = 3360, ROOM_W = 640, START_X = 3392, FLOOR = 304;
+    /** The rotten column (right of trunk 3648) and the sound tree (trunk 3744): left branches x 3712, right ones x 3760. */
+    private static final float ROTTEN_X = 3664, SOUND_LEFT_X = 3712, SOUND_RIGHT_X = 3760, BRANCH_W = 32;
     private static final float[] TOPS = {240, 176, 112};
     /** The crown: the sound tree's top branch (left of its trunk), reached from the rotten column's top or the zig-zag's; the checkpoint stands on it. */
-    private static final float CROWN_X = 3232, CROWN = 64, CHECKPOINT_X = 3240;
+    private static final float CROWN_X = 3712, CROWN = 64, CHECKPOINT_X = 3720;
     /** D19: about 20 s for a mastered route. */
     private static final float BUDGET = 20f;
     /** The fast line by the rotten column: the room card's beat time (D105). */
@@ -174,12 +174,12 @@ class TreeClimbTest {
             assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.isPlatform() && b.getX() == s.getX() && b.getY() == s.getY()),
                 "a sound branch is a one-way platform");
         }
-        // The two climbing trees, and the forest's tree at x 3000 (#635, D162), whose crown ends left of the rotten column.
+        // The two climbing trees, and the forest's tree at x 3480 (#635, D162), whose crown ends left of the rotten column.
         List<Decor> trunks = level.decor.stream().filter(Decor::behindTiles).toList();
         List<Decor> crowns = level.decor.stream().filter(d -> d.kind().startsWith("crown")).toList();
-        // The one harmless flower decoy of forest-1 (#833, D202) stands here: the calm room, where doubting it costs nothing. It is not a crown, a trunk or a hazard.
-        assertEquals(List.of("flowers"), level.decor.stream().filter(d -> !d.behindTiles() && !d.kind().startsWith("crown")).map(Decor::kind).toList());
-        assertEquals(List.of(3000f, 3168f, 3264f), trunks.stream().map(Decor::getX).sorted().toList());
+        // The harmless flower decoys of forest-1 (#833, D202) stand here: the calm room, where doubting them costs nothing; the single flower came from forest-1-bramble (x 5648, #973: no standing place was left there, x 3904 is the first legal one). They are no crown, trunk or hazard.
+        assertEquals(List.of("flowers", "flower-one"), level.decor.stream().filter(d -> !d.behindTiles() && !d.kind().startsWith("crown")).map(Decor::kind).toList());
+        assertEquals(List.of(3480f, 3648f, 3744f), trunks.stream().map(Decor::getX).sorted().toList());
         assertEquals(1, crowns.size());
         assertEquals("crown-broad-fine", crowns.get(0).kind());
         assertTrue(crowns.get(0).getX() + crowns.get(0).getWidth() < ROTTEN_X, "no leaf over the climb");
@@ -200,7 +200,7 @@ class TreeClimbTest {
         assertEquals(1, coins.size(), "#417 (D96): one first coin, nothing else to collect");
         assertEquals(com.jlogicsoftware.kimeria.entity.items.ItemType.COIN, coins.get(0).type());
         assertEquals(FLOOR, coins.get(0).getY() + coins.get(0).getHeight(), 0.01f, "on the floor line");
-        assertTrue(coins.get(0).getX() < 3168 - 16, "off the climb: left of the first trunk");
+        assertTrue(coins.get(0).getX() < 3648 - 16, "off the climb: left of the first trunk");
         assertEquals("", level.player.zoneHint(), "no hints");
     }
 

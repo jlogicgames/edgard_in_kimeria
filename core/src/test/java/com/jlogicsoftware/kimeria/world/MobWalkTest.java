@@ -24,14 +24,14 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * #240, D173: a calm Forest mob walks and stands on its ground in a fixed rhythm, notices the hero for half a second in its
  * own voice, runs, stays alert for a second after losing him, and the RedMob's whip cuts all of that short. The shipped mob of
- * forest-1-mob (range x 3712-3824, a solid log at x 3728-3760) and of forest-entry; the hero is placed by hand. Y grows
+ * forest-1-mob (range room x 192-352, a solid log at room x 208-240, the room at {@link Forest1MobTest#ROOM_X}) and of forest-entry; the hero is placed by hand. Y grows
  * downward: floor top y 304.
  */
 class MobWalkTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float MOB_X = 3776, RANGE_LEFT = 3712, RANGE_RIGHT = 3824, LOG_RIGHT = 3760, BODY_LEFT = 6;
+    private static final float MOB_X = Forest1MobTest.ROOM_X + 256, RANGE_LEFT = Forest1MobTest.ROOM_X + 192, RANGE_RIGHT = Forest1MobTest.ROOM_X + 304, LOG_RIGHT = Forest1MobTest.ROOM_X + 240, BODY_LEFT = 6;
     /** Hero frame positions on the floor: far from every range, and behind the log inside it. */
-    private static final float FAR = 3552, POCKET = 3702, HERO_Y = 256;
+    private static final float FAR = Forest1MobTest.ROOM_X + 32, POCKET = Forest1MobTest.ROOM_X + 182, HERO_Y = 256;
     private static final int THIRTY_SECONDS = 1800;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();

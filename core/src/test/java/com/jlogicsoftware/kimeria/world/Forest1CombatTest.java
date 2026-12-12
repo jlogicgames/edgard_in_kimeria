@@ -1,7 +1,9 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
+import com.jlogicsoftware.kimeria.testsupport.GuardStretch;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
@@ -19,6 +21,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -36,11 +40,25 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest1CombatTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 2112, ROOM_END = 2880, START_X = 2208, FLOOR = 304, DECK = 192, TUNNEL_CEILING = 256;
-    private static final float LEVER_X = 2240, LADDER_X = 2288, LADDER_CENTRE = 2296, CHECKPOINT_X = 2800, SLAB_END = 2704;
+    private static final float ROOM_X = 2112, ROOM_END = 3360, START_X = 2208, FLOOR = 304, DECK = 192, TUNNEL_CEILING = 256;
+    private static final float LEVER_X = 2240, LADDER_X = 2288, LADDER_CENTRE = 2296, CHECKPOINT_X = 3280, SLAB_END = 2704;
     /** The one-way ledge 64 px over the roof and the portal standing on it (32 x 48). */
     private static final float LEDGE_X = 2596, LEDGE_Y = 128, LEDGE_WIDTH = 64, PORTAL_X = 2612, PORTAL_Y = 80;
     private static final float ROOF_LEFT = 2304, ROOF_RIGHT = 2560;
+    /**
+     * The stretch past the beetle's blast (#973, D271): a 48 px pit (x 2816-2864), 80 px of floor, then a 256 px pit (x 2944-3200) crossed by two stacked
+     * one-way shelves (tops y 240 and 176, 64 px apart; x 2984-3016 and 3056-3088) and the far floor with the exit. The scripted hero jumps the first pit
+     * from its lip, the floor to the first shelf from {@value #SHELF_A_TAKE_OFF}, the first shelf to the second from {@value #SHELF_B_TAKE_OFF} and
+     * leaves the second from {@value #LEAVE_TAKE_OFF} (body centre x): every route that reaches the exit makes these four jumps after the beetle.
+     */
+    private static final float PIT1_LEFT = GuardStretch.PIT1_LEFT, PIT1_TAKE_OFF = GuardStretch.PIT1_TAKE_OFF, PIT2_LEFT = GuardStretch.PIT2_LEFT, PIT2_RIGHT = GuardStretch.PIT2_RIGHT;
+    private static final float SHELF_A_TOP = GuardStretch.SHELF_A_TOP, SHELF_B_TOP = GuardStretch.SHELF_B_TOP;
+    private static final float SHELF_A_TAKE_OFF = GuardStretch.SHELF_A_TAKE_OFF, SHELF_B_TAKE_OFF = GuardStretch.SHELF_B_TAKE_OFF, LEAVE_TAKE_OFF = GuardStretch.LEAVE_TAKE_OFF;
+    /** Where the hero leaves the first shelf (a sweep changes it) and the jump counter of the route test; NaN and null are the ordinary route. */
+    private float leaveFirst = Float.NaN;
+    /** A hero who does not jump the second pit (the retry-cost test): he walks into it. */
+    private boolean skipShelves;
+    private RouteJumps watch;
     /** The guard's art x (its body is x + 6 .. x + 26); it never moves (range 0). The puffball (16 x 16 at x 2375) casts a cloud x 2373-2393. */
     private static final float GUARD_X = 2394, PUFF_X = 2375, CLOUD_LEFT = 2373, CLOUD_RIGHT = 2393;
     /** The hero waits (patient policies) with his centre at or left of this x, outside the cloud (its left edge is 2373; his body is 11 px wide). */
@@ -52,7 +70,7 @@ class Forest1CombatTest {
     private static final float BUDGET = 20f;
     /** Pinned measurements (D68): scripted hero, 60 frames per second. A route may differ from these by at most this much (6 frames). */
     private static final float PIN_MARGIN = 0.1f;
-    private static final float MELEE_S = 5.03f, SHOT_S = 4.53f, ROOF_S = 6.05f;
+    private static final float MELEE_S = 8.77f, SHOT_S = 8.27f, ROOF_S = 9.77f;
     private static final int IMPATIENT_OK = 33;
     private static final int RUNS = 108;
 
@@ -145,6 +163,11 @@ class Forest1CombatTest {
     private static final int BEETLE_JUMP_FRAME = 8, LAST_LIVING_BEETLE_JUMP = 19;
     private int beetleJumpFrame = BEETLE_JUMP_FRAME, committedFrames;
 
+    /** Presses a fresh jump when the grounded hero stands at one of the stretch's take-off points (see {@link #PIT1_LEFT}). */
+    private void answerStretch(Level level) {
+        if (GuardStretch.jump(level.player.hitboxBounds(), level.player.isOnGround(), leaveFirst, skipShelves)) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+    }
+
     private void answerBeetle(Level level) {
         Beetle b = beetle(level);
         if (b == null || !b.isCommitted()) { committedFrames = 0; return; }
@@ -169,7 +192,9 @@ class Forest1CombatTest {
             if (melee && !actionWasDown) pressed.add(Input.Keys.K);
             actionWasDown = melee;
             answerBeetle(level);
+            answerStretch(level);
             frame(level);
+            if (watch != null) watch.observe(level.player);
             assertTrue(++frames < 60 * 40, "the room exit was not reached from " + level.player.position);
         }
         held.clear();
@@ -191,6 +216,7 @@ class Forest1CombatTest {
             boolean atWait = centerX(level) >= WAIT_CENTRE && centerX(level) <= WAIT_CENTRE + 4;
             if (atWait && (up || !calmFor(level, NEED_CROSS))) held.clear();
             answerBeetle(level);
+            answerStretch(level);
             frame(level); frames++;
             assertTrue(frames < 60 * 40, "shot route stuck at " + level.player.position);
         }
@@ -232,6 +258,7 @@ class Forest1CombatTest {
         held.clear(); frame(level); frames++;
         while (!won(level)) {
             held.clear(); held.add(Input.Keys.D);
+            answerStretch(level);
             frame(level); alive(level);
             assertFalse(level.atDecoy(), "walking the roof never takes him in: " + level.player.position);
             assertTrue(++frames < 60 * 40, "roof walk stuck at " + level.player.position);
@@ -245,7 +272,7 @@ class Forest1CombatTest {
     @Test void theRoomHoldsOneLeverOneRaisedLadderOneTunnelWithAGuardAndAPuffballTheDecoyPortalAndTheRoomExitAndNothingElse() {
         Level level = room(0);
         assertEquals("forest-1-guard", level.currentRoomName());
-        assertEquals(new Rectangle(ROOM_X, 0, 768, 368), level.currentRoomBounds());
+        assertEquals(new Rectangle(ROOM_X, 0, ROOM_END - ROOM_X, 368), level.currentRoomBounds());
         assertTrue(level.hasNextRoom(), "the tree room follows (#349): the guard room's checkpoint became its RoomExit");
         assertEquals(1, level.triggers.size());
         assertEquals(1, level.objects.stream().filter(Lever.class::isInstance).count());
@@ -283,7 +310,7 @@ class Forest1CombatTest {
         assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.isPlatform() && b.getX() == LEDGE_X && b.getY() == LEDGE_Y && b.getWidth() == LEDGE_WIDTH), "a one-way ledge");
         assertEquals(48, DECK - (LEDGE_Y + 16), 0f, "the roof walker's passage under it (D167)");
         Rectangle exit = new RoomLayout(com.jlogicsoftware.kimeria.tiled.TiledMapData.load("tiles/forest-1.tmx", h.assets())).rooms.get(9).exit(); // room 10 since #500 (D110), #375, #418, #363, #364 and #484
-        assertEquals(CHECKPOINT_X, exit.x, 0.01f, "the exit stands where the checkpoint stood, so the route times keep their meaning");
+        assertEquals(CHECKPOINT_X, exit.x, 0.01f, "the exit stands 480 px right of where the checkpoint stood: the pit-and-shelves stretch of #973 lies before it");
         assertEquals(FLOOR, exit.y + exit.height, 0.01f, "it stands on the floor");
         assertEquals(START_X, level.player.position.x, 0.01f);
         assertEquals("", level.player.zoneHint(), "no hints");
@@ -842,7 +869,7 @@ class Forest1CombatTest {
     /** Where a hero stands in the tunnel's mouth: his centre, 2.5 px of hitbox short of the tunnel's end (x 2560). */
     private static final float MOUTH_CENTRE = 2550;
     /** Pinned measurements (#327), scripted hero at 60 frames per second, held to {@link #PIN_MARGIN} like the D68 routes. */
-    private static final float BEETLE_FIREBALL_S = 3.08f, BEETLE_LURE_S = 3.52f, BEETLE_DEATH_S = 4.28f;
+    private static final float BEETLE_FIREBALL_S = 6.80f, BEETLE_LURE_S = 7.23f, BEETLE_DEATH_S = 4.28f, PIT_DEATH_S = 6.72f;
 
     private Beetle beetle(Level level) { return level.objects.stream().filter(Beetle.class::isInstance).map(Beetle.class::cast).findFirst().orElse(null); }
     private float heroRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
@@ -869,7 +896,7 @@ class Forest1CombatTest {
     private int walkToTheExit(Level level) {
         int frames = 0;
         while (!won(level)) {
-            held.clear(); held.add(Input.Keys.D); frame(level); alive(level);
+            held.clear(); held.add(Input.Keys.D); answerStretch(level); frame(level); alive(level);
             assertTrue(++frames < 60 * 20, "exit not reached from " + level.player.position);
         }
         held.clear();
@@ -1028,6 +1055,7 @@ class Forest1CombatTest {
         boolean committed = false, heard = false;
         while (!won(level)) {
             held.clear(); held.add(Input.Keys.D);
+            answerStretch(level);
             frame(level); alive(level);
             assertFalse(level.atDecoy(), "walking the roof never takes him in: " + level.player.position);
             committed |= b.isCommitted();
@@ -1039,5 +1067,121 @@ class Forest1CombatTest {
         assertEquals(0, stock.count());
         System.out.printf(Locale.ROOT, "forest-1 guard room, roof route past the beetle (heard %s): %.2f s%n", heard, frames * STEP);
         assertEquals(ROOF_S, frames * STEP, PIN_MARGIN);
+    }
+
+    // ---- the pit-and-shelves stretch after the beetle (#973, D271) ----
+
+    /**
+     * D271 (#973): the mastered melee asks for four counted jumps, seen by {@link RouteJumps}: the 48 px pit (x 2816-2864), the first shelf (top y 240), the
+     * second (y 176, 64 px higher) and the leap from it over the rest of the 256 px pit (x 2944-3200). The hop over the beetle is on flat floor and not counted.
+     */
+    @Test void theMasteredRouteMakesFourCountedRequiredJumps() {
+        watch = new RouteJumps();
+        Level level = room(0);
+        int frames = meleeRoute(level);
+        assertEquals(MELEE_S, frames * STEP, PIN_MARGIN, "the same route as the beat time");
+        List<Rectangle> solids = new ArrayList<>();
+        for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        System.out.println("forest-1 guard room jumps: " + watch.jumps());
+        assertEquals(4, watch.required(solids, List.of()), "jumps");
+        watch = null;
+    }
+
+    /** Hero put on the 80 px of floor between the pits, with the beetle long behind him: runs on with the stretch's jumps; true when he crosses the second pit. */
+    private boolean crossesFrom(float centreX, boolean[] onSecond) {
+        Level level = room(0);
+        putHero(level, centreX, 256);
+        settle(level, 4);
+        for (int f = 0; f < 60 * 10 && !dead(level); f++) {
+            held.clear(); held.add(Input.Keys.D);
+            answerStretch(level);
+            frame(level);
+            Rectangle b = level.player.hitboxBounds();
+            if (level.player.isOnGround() && Math.abs(b.y + b.height - SHELF_B_TOP) < 1) onSecond[0] = true;
+            if (level.player.isOnGround() && centerX(level) > PIT2_RIGHT) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Both shelves are needed: the pit is 256 px, and no jump from the first shelf (64 px up) crosses it, so every hero who gets over it has stood on the
+     * second shelf. Swept over every take-off along the first shelf.
+     */
+    @Test void noJumpFromTheFirstShelfCrossesThePitWithoutTheSecond() {
+        for (float leave = 2988; leave <= 3012; leave += 2) {
+            leaveFirst = leave;
+            boolean[] onSecond = {false};
+            boolean crossed = crossesFrom(2900, onSecond);
+            assertTrue(!crossed || onSecond[0], "crossed the pit without the second shelf, leaving the first at " + leave);
+        }
+        leaveFirst = Float.NaN;
+    }
+
+    /** The first shelf is not a knife edge: a jump from the floor at any body-centre x of a window gets him over, and the pit's lip is a window too. */
+    @Test void theFirstPitAndTheFirstShelfAreJumpedFromWindows() {
+        float lo = Float.NaN, hi = Float.NaN;
+        for (float x = 2860; x <= 2944; x += 1) {
+            Level level = room(0);
+            putHero(level, 2880, 256);
+            settle(level, 4);
+            boolean ok = false;
+            for (int f = 0; f < 60 * 10 && !dead(level) && !ok; f++) {
+                held.clear(); held.add(Input.Keys.D);
+                Rectangle b = level.player.hitboxBounds();
+                boolean floor = level.player.isOnGround() && b.y + b.height > FLOOR - 1;
+                if (floor && b.x + b.width / 2f >= x && b.x + b.width / 2f < PIT2_RIGHT) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+                else answerStretch(level);
+                frame(level);
+                ok = level.player.isOnGround() && centerX(level) > PIT2_RIGHT;
+            }
+            if (ok) { if (Float.isNaN(lo)) lo = x; hi = x; }
+        }
+        System.out.printf(Locale.ROOT, "forest-1 guard room: the first shelf is reached from body centre x %.0f to %.0f%n", lo, hi);
+        assertTrue(hi - lo >= 20, "a take-off window of at least 20 px for the first shelf: " + lo + " to " + hi);
+        float pitLo = Float.NaN, pitHi = Float.NaN;
+        for (float t = 0; t <= 60; t += 1) {
+            Level level = room(0);
+            putHero(level, 2740, 256);
+            settle(level, 4);
+            boolean ok = false;
+            for (int f = 0; f < 60 * 10 && !dead(level) && !ok; f++) {
+                held.clear(); held.add(Input.Keys.D);
+                Rectangle b = level.player.hitboxBounds();
+                if (level.player.isOnGround() && b.y + b.height > FLOOR - 1 && b.x + b.width >= PIT1_LEFT - t && b.x < PIT1_LEFT) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+                else if (b.x + b.width / 2f > PIT1_LEFT + 48) answerStretch(level);
+                frame(level);
+                ok = level.player.isOnGround() && centerX(level) > PIT2_RIGHT;
+            }
+            if (ok) { if (Float.isNaN(pitLo)) pitLo = t; pitHi = t; }
+        }
+        System.out.printf(Locale.ROOT, "forest-1 guard room: the first pit is jumped from %.0f to %.0f px before its lip%n", pitLo, pitHi);
+        assertTrue(pitHi - pitLo >= 20, "a take-off window of at least 20 px for the first pit: " + pitLo + " to " + pitHi);
+    }
+
+    /**
+     * The card's retry cost for the stretch: the mastered melee, the beetle jumped and the first pit cleared, then a hero who does not jump the second pit
+     * and falls in. The time is from the entrance to the death.
+     */
+    @Test void aFallIntoTheSecondPitAfterTheMasteredMeleeCostsTheRouteUpToIt() {
+        skipShelves = true;
+        Level level = room(0);
+        int frames = 0;
+        actionWasDown = false;
+        while (!dead(level)) {
+            held.clear(); held.add(Input.Keys.D);
+            boolean atWait = centerX(level) >= WAIT_CENTRE && centerX(level) <= WAIT_CENTRE + 4;
+            if (atWait && !calmFor(level, theMob.isDefeated() ? NEED_CROSS : NEED_MELEE)) held.clear();
+            boolean melee = enemyAhead(level, 16);
+            if (melee && !actionWasDown) pressed.add(Input.Keys.K);
+            actionWasDown = melee;
+            answerBeetle(level);
+            answerStretch(level);
+            frame(level);
+            assertTrue(++frames < 60 * 30, "never died at " + level.player.position);
+        }
+        skipShelves = false;
+        assertTrue(centerX(level) > PIT2_LEFT && centerX(level) < PIT2_RIGHT, "he fell into the second pit: " + level.player.position);
+        System.out.printf(Locale.ROOT, "forest-1 guard room, fall into the second pit after the mastered melee: %.2f s from the entrance%n", frames * STEP);
+        assertEquals(PIT_DEATH_S, frames * STEP, PIN_MARGIN);
     }
 }

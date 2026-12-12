@@ -38,8 +38,8 @@ SPRITE_TIER = 0  # the columns of a gate.SPRITES row used below: tier
 SPRITE_FRAME_COUNT = 3  # and the frames to check
 BRUSH_FRAMES = 4  # idle, brush1, brush2, settle
 FLOWER_PLACEMENTS = {  # kind -> {(map, x)} of every flower of the shipped maps (#833 the clump, #840 the three single flowers)
-    'flowers': {('forest-0', 3296.0), ('forest-1', 3344.0)},
-    'flower-one': {('forest-1', 5648.0)},
+    'flowers': {('forest-0', 3296.0), ('forest-1', 3824.0)},
+    'flower-one': {('forest-1', 3904.0)},
     'flower-tall': {('forest-0', 1312.0), ('forest-0', 2400.0)},
     'flower-two': {('forest-0', 2216.0)},
 }
@@ -1159,7 +1159,7 @@ EXPECTED_HIGH_SHIFT = 2
 VIEW_TOP = 8               # the steady camera top of a 368 px room
 VIEW_BOTTOM = 368
 VIEW_BOX = (0, VIEW_TOP, 640, VIEW_BOTTOM)
-FAR_ROOM_X = 4960          # forest-1-deadfall: a room that does not start at the map's left edge
+FAR_ROOM_X = 9312          # forest-1-deadfall: a room that does not start at the map's left edge
 FAR_ROOM_WIDTH = 640
 SAMPLE_Y = 100
 PLAY_TILES = 20

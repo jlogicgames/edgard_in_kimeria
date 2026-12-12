@@ -422,7 +422,7 @@ earlier in the level. Times are the zero-charge mastered routes of the room test
   property `rhythm` 9, which keeps the room's 5.23 s route (the table above keeps the times of #500;
   current ones: [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-mob)).
 - Since [#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946) (2026-12-11) four of `forest-1`'s rooms stop a hero who runs blind (`BlindRunnerTest`, at most 20 of 100 tries): a pit
-  in `forest-1-mob` (x 4032-4080, its stump now at x 4144), in `forest-1-deadfall` (x 5328-5376) and in `forest-1-escalators` (x 352-416),
+  in `forest-1-mob` (x 4032-4080, its stump now at x 4144), in `forest-1-deadfall` (x 5328-5376) and, until [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973), in `forest-1-escalators` (x 352-416; D271's `ledges` shape has no pit, so a RedMob at the face of ledge 2 and the ledges stop the blind runner there now: 2 of 100 pass, `BlindRunnerTest`),
   and a rock behind the loose stone of `forest-1-spider` (x 7760-7792). Their routes from every start: `Forest1PitRoomsTest`.
 - Since [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947) (2026-12-11) seven of `forest-2`'s rooms hold one knot each, a spot where the floor and the air are both dangerous and a
   short window lets the hero through: a second leg-hold on the far lip of `forest-entry`'s last pit (x 624), a bat between the walls of
@@ -668,13 +668,13 @@ coins. The `forest-1` trap course has no collectables, so it needs no separate d
 
 | Level / room | Width | Required route | All room coins | Result |
 | --- | ---: | ---: | ---: | --- |
-| `forest-1` / `forest-1-mob` (room 1 since #375, D85, 2026-11-17) | 800 px | 5.23 s since D166, log jumped onto the mob, pit ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11) and stump jumped (6.75 s before D166) | None (one fireball refill) | Within 20 s |
+| `forest-1` / `forest-1-mob` (room 1 since #375, D85, 2026-11-17) | 1184 px since #973 (800 px before) | 8.20 s since #973 (D271: a second pit, a ledge, the stump and the refill 320 px farther), 5.23 s since D166, log jumped onto the mob, pit ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11) and stump jumped (6.75 s before D166) | None (one fireball refill) | Within 20 s |
 | `forest-1` / unmarked room (the old 1280 px trap course, 12.27 s since the D58 traps, split by #500, D110) | 1280 px | 11.58 s (historical) | None | Within 20 s |
-| `forest-1` / `forest-1-escalators` (room 3 since #500, D110) | 640 px | 4.93 s since the pit ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11), 4.68 s before (5.48 s before D166) | None | Within 20 s |
-| `forest-1` / `forest-1-traps` (room 4 since #500, D110) | 640 px | 5.03 s (6.00 s before D166) | None | Within 20 s |
+| `forest-1` / `forest-1-escalators` (room 3 since #500, D110) | 1072 px since #973 (640 px before; at the end of the map, x 12928) | 8.67 s since #973 (D271: three 32 px ledges, the RedMob and the stump, +3.74 s), 4.93 s with the pit ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11), 4.68 s before (5.48 s before D166) | None | Within 20 s |
+| `forest-1` / `forest-1-traps` (room 4 since #500, D110) | 1120 px since #973 (640 px before) | 8.58 s since #973 (D271: three bumps and a second puffball, +3.73 s), 4.85 s before, 5.03 s (6.00 s before D166) | None | Within 20 s |
 | `forest-1` / `forest-1-lever` (room 3 since #418, D86, 2026-11-17) | 640 px | 7.48 s since D166 (8.43 s before; ride, pull, drop, climb) | None | Within 20 s |
 | `forest-1` / `forest-1-route` (room 4 since #418; #187, D67, 2026-11-15) | 832 px | 10.72 s since D166, bat by sword (16.90 s with the refill detour) | None (one fireball refill) | Within 20 s |
-| `forest-1` / `forest-1-guard` (room 5 since #418; #104, D68, 2026-11-15) | 768 px | 5.22 s timed melee (the floor); fireball 4.53 s; roof 6.05 s since D166 (6.50, 5.82 and 7.33 s before) | None (the roof's refill moved into its cave, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) | Within 20 s |
+| `forest-1` / `forest-1-guard` (room 5 since #418; #104, D68, 2026-11-15) | 1248 px since #973 (768 px before) | 8.77 s timed melee (the floor) since #973 (D271: a 48 px pit and two shelves over a 256 px pit after the beetle, +3.74 s); fireball 8.27 s; roof 9.77 s (5.03, 4.53 and 6.05 s before #973; 5.22 s since D166) | None (the roof's refill moved into its cave, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) | Within 20 s |
 | `forest-3` (now `forest-2`) / `forest-entry` | 1280 px | 17.60 s | 20.27 s | Within 20 / 30 s |
 | `forest-3` (now `forest-2`) / `forest-canopy` | 672 px | 5.17 s | 5.47 s | Within 20 / 30 s |
 
@@ -963,7 +963,7 @@ These timings were rechecked on the teaching layout during the merge review on
 | Level / room | Required route | All room coins |
 | --- | ---: | ---: |
 | `forest-1` / unmarked (the old trap course; 12.27 s since D58, split by #500, D110) | 11.58 s (historical) | No coins |
-| `forest-1` / `forest-1-escalators`, `forest-1-traps` (#500, D110) | 4.93 s ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11), 5.03 s (D166) | No coins |
+| `forest-1` / `forest-1-escalators`, `forest-1-traps` (#500, D110) | 8.67 s and 8.58 s since #973 (4.93 s and 5.03 s before), 4.93 s ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11), 5.03 s (D166) | No coins |
 | `forest-1` / `forest-1-lever` (room 3, #418) | 7.48 s (D166) | No coins |
 | `forest-1` / `forest-1-route` (room 4 since #418, #187) | 10.72 s (D166) | No coins (refill detour: whole room 16.90 s) |
 | `forest-1` / `forest-1-guard` (room 5 since #418, #104) | 5.22 s (timed melee; roof 6.05 s; D166) | No coins |
@@ -1419,6 +1419,7 @@ card: [TRAPS.md](TRAPS.md#creeping-bramble-bramble).
 
 - RoomStart (5760, 272; 5632 until #500 moved it 128 px right); RoomExit (5920, 176, 32 x 32) on the shelf's left end.
 - A solid shelf x 5904-6192, top y 208 (16 px thick, tiles row 13), with the floor running under it.
+- #973 (D271, 2026-12-12): the shelf runs on to the left as a one-way deck (`Platform`) x 5616-5904 at the same height, over the pit and the two thorn roots; a `ThornTuft` x 6032 on the shelf and two `Rock`s x 5840 and x 5728 on the deck; `RoomExit` x 5632. The room's added 2.2 s lie after the arm, so the blind climb's retry (5.40 s) stays under D105's 6 s for the bramble as beat 5.
 - A static `Ladder` x 6192-6208, y 208-320 (no lever, no `dropDistance`), one tile off the right wall; the 16 px between
   it and the wall are open down to the floor.
 - `Bramble` x 6160, y 184, 64 x 24, `root=right`: rooted in the right wall's face, the band y 190-206 (Y down: 18 to 2 px
@@ -1491,7 +1492,7 @@ placement (historical); the rooms now are:
   pocket: in its sight, above its line), a `FallingStone` (id 170) x 7744 (zone x 7728-7776), a `ThornTuft` (id 171) x 7872;
   the exit at x 7920. 11.53 s, 2.88 s per beat; retry 11.23 s (`Forest1SpiderTest`). The snail is out of view while the spider is met.
 - **`forest-1-climb`** (since the D166 review a root (a plain post until [#727](https://github.com/jlogicgames/edgard_in_kimeria/issues/727)) also hangs from the ceiling at x 8160-8176 down to y 192, where the snail's 227 px gob splats; see the room card), x 8000-8640: a `FallingStone` (id 172) x 8112 (zone x 8096-8144) over the approach and a `Snail` (id 173)
-  on the block top x 8336, `offNeg` 0, `offPos` 1. 13.33 s, 3.33 s per beat; retry 6.65 s (`Forest1ClimbTest`).
+  on the block top x 8336, `offNeg` 0, `offPos` 1. 13.33 s, 3.33 s per beat; retry 6.65 s (`Forest1ClimbTest`). Since [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973) the room lies at x 6240-7120 (880 px; every x above is 1760 px less) with an exit deck of two rocks and a tuft after the lift: 12.52 s, 2.5 s per beat, dearest retry 10.87 s (the deck's tuft); see the card.
 - **`forest-1-route`**: a `Snail` (id 174) x 1576, y 304, with no patrol, under the slab, and a solid 16 x 16 stump (id 175, one
   tile) at x 1600-1616 that ends its line and sight to the right. 11.02 s, 2.76 s per beat; the bat, now beat 3, kills 5.43 s in
   (`Forest1RouteTest`). Load checks hold (`Snail.problem`: every line ends on floor or the stump, clear of the entrance and the exit).
@@ -1500,7 +1501,7 @@ placement (historical); the rooms now are:
 
 `forest-1-hive`, x 6240-6880 (640 px, one camera view), floor top y 320, walls at x 6240-6256 and 6864-6880. It is
 appended at the map's end (forest-1 grew from 390 to 430 tiles) and listed after `forest-1-guard` in `Rooms`, so it is
-played between the guard room and the tree room. Room card: [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-hive); trap card:
+played between the guard room and the tree room. Since [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973) (D271) it is 1088 px wide and stands at x 14000-15088, at the end of the map, with two pits, an exploding stump and two rocks before the ladder; the coordinates below are those of the first build, the card has the current ones. Room card: [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-hive); trap card:
 [TRAPS.md](TRAPS.md#hanging-hive-hanginghive).
 
 - RoomStart (6272, 272); RoomExit (6832, 160, 32 x 48) on the ledge. A solid ledge x 6624-6864, top y 208 (tiles rows
@@ -1811,7 +1812,7 @@ y320        ====================================================
 
 | What | Object | x (px) | y (px) | Size | Properties | Role |
 | --- | --- | ---: | ---: | --- | --- | --- |
-| Room 2 (room 1 before #375), `forest-1-traps` | `Room`, `RoomStart` (32, 272), `RoomExit` | 0 | 0 | 1280 x 368; exit 1216, 272, 32 x 48 | none | the trap course; the exit replaces its checkpoint. Since #500 batch 3 (D110) it is x 640-1280 (start 656) and the escalators are `forest-1-escalators`, x 0-640 |
+| Room 2 (room 1 before #375), `forest-1-traps` | `Room`, `RoomStart` (32, 272), `RoomExit` | 0 | 0 | 1280 x 368; exit 1216, 272, 32 x 48 | none | the trap course; the exit replaces its checkpoint. Since #500 batch 3 (D110) it is x 640-1280 (start 656) and the escalators are `forest-1-escalators`, x 0-640; since #973 it is x 640-1760 (1120 px, exit x 1728) |
 | Room 3 (room 2 before #375), `forest-1-route` | `Room` (id 46), `RoomStart` (id 47) | 1280 | 0 | 832 x 368; start 1344, 272 | none | third room since #375; safe entrance, floor under it, nothing in reach; ends at the `RoomExit` below |
 | Lever | `Trigger` `Route` (id 48) | 1440 | 304 | 16 x 16 | none (legacy name link) | pulled with Up, only on the floor |
 | Ladder | `Ladder` `Route` (id 49) | 1536 | 96 | 16 x 112 | `dropDistance` 112 | starts raised, foot 112 px above the floor; lowered y 208-320; optional route |
@@ -1886,7 +1887,7 @@ y320        ================================================   floor; end walls 
 | What | Object | x (px) | y (px) | Size | Properties | Role |
 | --- | --- | ---: | ---: | --- | --- | --- |
 | Room 2 exit | `RoomExit` (id 75), room `forest-1-route` | 2048 | 112 | 48 x 32 | none | the route room's checkpoint became this exit (D67 times unchanged) |
-| Room 3, `forest-1-guard` | `Room` (id 60), `RoomStart` (id 61) | 2112 | 0 | 768 x 368; start 2208, 272 (2176 before #500, D110) | none | third room; safe entrance, floor under it, nothing in reach; the start point is the top-left of the hero's 48 x 48 square |
+| Room 3, `forest-1-guard` | `Room` (id 60), `RoomStart` (id 61) | 2112 | 0 | 1248 x 368 since #973 (768 before); start 2208, 272 (2176 before #500, D110) | none | third room; safe entrance, floor under it, nothing in reach; the start point is the top-left of the hero's 48 x 48 square |
 | Lever | `Trigger` `Bridge` (id 63) | 2240 | 304 | 16 x 16 | none (legacy name link) | pulled with Up, only on the floor; reach x 2230.5-2265.5 (x 2256 before D126, which keeps the hand-operated lever 32 px from the ladder at x 2288; x 2224 before #500, D110) |
 | Ladder | `Ladder` `Bridge` (id 64) | 2288 | 96 | 16 x 112 | `dropDistance` 112 | starts raised, foot 112 px above the floor; lowered y 208-320; leads to the roof |
 | Slab (roof) | collision (id 73) | 2304 | 208 | 400 x 16 | plain collision, one piece | the roof route: up from the ladder, 112 px above the floor, over the tunnel, ends at x 2704 |
@@ -1895,7 +1896,7 @@ y320        ================================================   floor; end walls 
 | Guard | `RedMob` (id 69) | 2394 | 288 | 48 x 32 | `offNeg` 0, `offPos` 0 | in the tunnel on the floor; never moves; faces left; strikes only within 6 px of its body (x 2400-2420); the sword reaches it from a gap of up to 22 px (D166; 17 before) |
 | Refill | `FireballRefill` (id 76) | 2640 | 192 | 16 x 16 | none | one charge (D27) on the roof's far part; not a coin |
 | Beetle | `Beetle` (id 146, #327) | 2632 | 304 | 24 x 16 | `offNeg` 2, `offPos` 2 | the beetle's first room (D100): its centre crawls x 2612-2676 on the floor past the tunnel, in view from the entrance; its blast covers x 2572-2716 at most, so it never reaches the tunnel (a shelter), the roof's drop (its trigger ends at x 2696) or the exit |
-| Room 3 exit | `RoomExit` (id 82), room `forest-1-guard` | 2800 | 272 | 16 x 48 | none | on the floor, 96 px past the slab's end, 48 px from the right wall; where the level `Checkpoint` (id 7) stood until #349 moved it to the tree room (same x: same times) |
+| Room 3 exit | `RoomExit` (id 82), room `forest-1-guard` | 3280 | 272 | 16 x 48 | none | on the floor, 80 px past the second pit (since #973 it stands 480 px right of the x 2800 where the level `Checkpoint` (id 7) stood until #349 moved it to the tree room) |
 | Floor, walls | collisions 72, 70, 71 | 2112 | 320 | 768 x 48; walls 16 x 320 at x 2112 and 2864 | | closed room; the invisible ceiling (D38) is added by the loader (`RoomCeilingTest` covers this room) |
 
 Tiles: the floor and the two end columns copy room 2's (ids 22-24, 42-44, 62-64, wall columns 79/99/105/119/139); the slab uses the platform block ids 26-28 that `forest-1` already uses (25 tiles, columns 144-168); the roof block uses the ledge ids 42/43/44 of room 2's exit ledge (rows 14-17, columns 144-159). No new art, no hint, one monster, one trap, no falling platform. Rooms 1 and 2 are unchanged except for the route room's exit.
@@ -1999,7 +2000,7 @@ y320        ========================================   floor; end walls at x 288
 
 | What | Object | x (px) | y (px) | Size | Properties | Role |
 | --- | --- | ---: | ---: | --- | --- | --- |
-| Room 4, `forest-1-tree` | `Room` (id 83), `RoomStart` (id 84) | 2880 | 0 | 640 x 368; start 2912, 272 | none | last room; safe entrance on the floor, both trees in view from it |
+| Room 4, `forest-1-tree` | `Room` (id 83), `RoomStart` (id 84) | 3360 (2880 before #973) | 0 | 640 x 368; start 3392, 272 | none | last room; safe entrance on the floor, both trees in view from it |
 | Rotten branches | `FallingPlatform` (ids 85-89) | 3184 | 272, 224, 176, 128, 80 | 32 x 16 each | `skin` branch | the fast line, right of trunk T1; each gives way 1.0 s after it is landed on and falls 200 px |
 | Sound branches | `Platform` collisions (ids 90-94) | 3280 / 3232 | 272, 224, 176, 128, 80 | 32 x 16 each | `skin` branch; `mirror` on the left ones (x 3232) | the sure line: right of trunk T2 first (the far side), then left, in turn |
 | Crown | `Platform` collision (id 97) | 3232 | 32 | 32 x 16 | `skin` branch, `mirror` | where both lines meet: 48 px above the rotten column's top (16 px to its right) and the zig-zag's top (16 px to its left) |

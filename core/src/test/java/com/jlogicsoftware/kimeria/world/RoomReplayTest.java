@@ -25,6 +25,7 @@ import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import com.jlogicsoftware.kimeria.testsupport.EscalatorStretch;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
@@ -115,17 +116,20 @@ class RoomReplayTest {
         Gdx.input = previousInput; Gdx.files = previousFiles;
     }
 
-    /** #260 (D58), split under #500 (D110): the trap course is the second half of the old one-room course, x 640-1280; 993 leaves the pit lip for the log, 1105 leaves the log. */
+    /**
+     * #260 (D58), split under #500 (D110), widened to 1120 px under #973 (D271): the trap course, x 640-1760. The hero's x (box left) at each take-off: 823, 943 and 1183 over the three
+     * bumps (body right 852, 972, 1212), 1473 leaves the pit lip for the log, 1585 leaves the log.
+     */
     @Test void singleRoomSecondLevelRequiredRouteFitsTwentySeconds() {
-        assertEquals(TRAPS_S, measure("forest-1-traps", 3, new float[]{993, 1105}), PIN_MARGIN, "the card's beat time (D105)");
+        assertEquals(TRAPS_S, measure("forest-1-traps", 3, new float[]{823, 943, 1183, 1473, 1585}), PIN_MARGIN, "the card's beat time (D105)");
     }
-    /** #500 (D110): the first half of the old course, x 0-640: 125 and 260 hop the falling platforms and the step block, 330 leaves the block over the pit (#946); the lever and the wall are worked by the shared route. */
+    /** #500 (D110), widened to 1072 px at the end of the map under #973 (D271): the room's x 125 and 260 hop the falling platforms and the step block, then the three ledges and the stump's hop (`EscalatorStretch.JUMPS`, absolute x); the lever and the wall are worked by the shared route. */
     @Test void forestOneEscalatorsRoomRequiredRouteFitsTwentySeconds() {
-        assertEquals(ESCALATORS_S, measure("forest-1-escalators", 2, new float[]{125, 260, 330}), PIN_MARGIN, "the card's beat time (D105)");
+        assertEquals(ESCALATORS_S, measure("forest-1-escalators", 2, EscalatorStretch.JUMPS), PIN_MARGIN, "the card's beat time (D105)");
     }
-    /** #375, reworked under #500 (D105): the RedMob held behind a log, a falling branch, an exploding stump, then the refill; the route jumps the log (3660), coming down on the mob, the pit (3960, #946) and the stump (4080). */
+    /** #375, reworked under #500 (D105): the RedMob held behind a log, a falling branch, an exploding stump, then the refill; the route jumps the log, coming down on the mob, pit one (#946), pit two, the ledge and the stump (D271, #973: `Forest1MobTest.JUMPS`). */
     @Test void forestOneMobRoomRequiredRouteFitsTwentySeconds() {
-        assertEquals(MOB_S, measure("forest-1-mob", 0, new float[]{3660, 3960, 4080}), PIN_MARGIN, "the card's beat time (D105)");
+        assertEquals(MOB_S, measure("forest-1-mob", 0, Forest1MobTest.JUMPS), PIN_MARGIN, "the card's beat time (D105)");
     }
     /** D128: the leg-hold is beat 3 and a death at its teeth replays about 3.3 s, well inside D105's 6 s for a first meeting that is not among the first two beats. */
     @Test void theLegHoldRetryIsAboutThreeSeconds() {
@@ -226,7 +230,7 @@ class RoomReplayTest {
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
     private static final float GATE_LEGHOLD_ARRIVAL_S = 3.77f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.93f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 6.90f, FISSURE_S = 7.17f, GLADE_S = 9.50f, ROOST_S = 5.45f, HOLLOW_S = 11.38f, RIDGE_S = 9.65f, COPSE_S = 17.25f, GATE_S = 6.95f, CANOPY_S = 8.48f, FORK_S = 16.53f;
+    static final float TRAPS_S = 8.58f, ESCALATORS_S = 8.67f, MOB_S = 8.20f, ENTRY_S = 5.45f, WALLS_S = 6.90f, FISSURE_S = 7.17f, GLADE_S = 9.50f, ROOST_S = 5.45f, HOLLOW_S = 11.38f, RIDGE_S = 9.65f, COPSE_S = 17.25f, GATE_S = 6.95f, CANOPY_S = 8.48f, FORK_S = 16.53f;
     private static final float PIN_MARGIN = 0.1f;
     /** #331: the glade on a collection return, the wolf gone with its body (D101). */
     private static final float GLADE_RETURN_S = 7.33f;
@@ -563,7 +567,7 @@ class RoomReplayTest {
         for (int attempt = 0; attempt < 3; attempt++) {
             held.clear(); pressed.clear(); timeScale = 1;
             if (attempt > 0) level.resetCurrentRoom(player());
-            float seconds = replay(level, "forest-1-mob", new float[]{3660, 3960, 4080}, true);
+            float seconds = replay(level, "forest-1-mob", Forest1MobTest.JUMPS, true);
             assertEquals(3, level.rangedStock.count());
             assertTrue(level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.items.FireballRefill && !o.isRemoved()));
             within("second-level required route", seconds, REQUIRED_LIMIT);

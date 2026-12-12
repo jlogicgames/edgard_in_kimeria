@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.items.FireballRefill;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.GuardStretch;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -313,10 +314,13 @@ class ForestGuardCaveTest {
         Rectangle portal = level.roomLayout.decoyNamed(SIDE).rect();
         assertTrue(level.player.hitboxBounds().x >= portal.x + portal.width + 24, "24 px past it");
         assertEquals(ROOF_TOP, level.player.hitboxBounds().y + level.player.hitboxBounds().height, 0.5f, "on the roof, under the portal's ledge");
-        for (int f = 0; f < 60 * 6 && !level.atRoomExit(); f++) {
+        for (int f = 0; f < 60 * 12 && !level.atRoomExit(); f++) {
             harness.held.clear();
             harness.held.add(Input.Keys.D);
+            // since #973 the pit-and-shelves stretch lies between the roof's drop and the exit
+            if (GuardStretch.jump(level.player.hitboxBounds(), level.player.isOnGround(), Float.NaN, false)) { harness.held.add(Input.Keys.J); harness.pressed.add(Input.Keys.J); }
             level.update(STEP);
+            harness.pressed.clear();
             assertFalse(level.atDecoy());
             assertFalse(level.player.isGotHit(), "at " + level.player.position);
         }
