@@ -226,12 +226,12 @@ class RoomReplayTest {
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
     private static final float GATE_LEGHOLD_ARRIVAL_S = 3.77f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.93f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 6.90f, FISSURE_S = 7.17f, GLADE_S = 9.50f, ROOST_S = 5.45f, HOLLOW_S = 11.38f, RIDGE_S = 9.65f, COPSE_S = 17.25f, GATE_S = 6.95f, CANOPY_S = 8.48f, FORK_S = 16.53f;
+    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.93f, MOB_S = 5.23f, ENTRY_S = 5.45f, WALLS_S = 6.90f, FISSURE_S = 7.17f, GLADE_S = 10.82f, ROOST_S = 5.45f, HOLLOW_S = 11.38f, RIDGE_S = 10.02f, COPSE_S = 17.25f, GATE_S = 6.95f, CANOPY_S = 8.48f, FORK_S = 16.50f;
     private static final float PIN_MARGIN = 0.1f;
     /** #331: the glade on a collection return, the wolf gone with its body (D101). */
-    private static final float GLADE_RETURN_S = 7.33f;
+    private static final float GLADE_RETURN_S = 9.13f;
     /** #525: the ridge on a collection return, the wolf gone with its body. */
-    private static final float RIDGE_RETURN_S = 6.05f;
+    private static final float RIDGE_RETURN_S = 8.95f;
     /** #855, #890: the copse on a collection return, its monsters (flying beetle, snail, wolf, swarm, spider) gone; the pit, the step and the leg-hold are still jumped and the stone waited for (pinned, D68). */
     private static final float COPSE_RETURN_S = 15.23f;
 
@@ -300,6 +300,8 @@ class RoomReplayTest {
         Collectable bat = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.BAT).findFirst().orElseThrow();
         Player hero = level.player;
         boolean rooted = false, ledged = false, hopped = false;
+        float[] hurdle = {-340, -234, -124};   // #975: the log, the leg-hold and the log of the entrance, jumped from x relative to ROOM_X
+        int hurdled = 0;
         for (int frame = 1; frame <= 60 * COLLECTION_LIMIT; frame++) {
             held.clear(); pressed.clear();
             float x = hero.position.x - ForestRidgeRoute.ROOM_X;
@@ -309,7 +311,8 @@ class RoomReplayTest {
             if (hopped) held.add(Input.Keys.J);
             else if (body.x + body.width / 2 < bat.centerX()) held.add(Input.Keys.D);
             else held.add(Input.Keys.A);
-            if (!rooted && x >= 41) { rooted = true; held.add(Input.Keys.J); }
+            if (hurdled < 3 && hero.isOnGround() && x >= hurdle[hurdled]) { hurdled++; held.add(Input.Keys.J); }
+            else if (hurdled == 3 && !rooted && x >= 41) { rooted = true; held.add(Input.Keys.J); }
             else if (rooted && !ledged && hero.isOnGround() && x >= 133) { ledged = true; held.add(Input.Keys.J); }
             level.update(REAL_STEP);
             assertFalse(hero.isGotHit(), "died on the way to the Bat at " + hero.position);

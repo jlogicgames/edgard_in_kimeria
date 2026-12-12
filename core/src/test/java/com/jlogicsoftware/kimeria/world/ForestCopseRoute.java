@@ -36,8 +36,8 @@ final class ForestCopseRoute {
     static final float SWARM_WAIT = 7860f, SWARM_HIGH_ENOUGH = 256f;
     /** The pit past the spider (x 8064-8112): where the body's right edge takes off, and where he lets go in the air to land short of the root. */
     static final float PIT_JUMP = 8034f, PIT_LAND = 8128f;
-    /** The 16 px step under the decoy's ledge (its face at x 8304): where the body's right edge takes off. */
-    static final float STEP_JUMP = 8290f;
+    /** The 16 px step under the decoy's ledge (its face at x 8288 since #975, D271: the pit, the second root and the step are one chain of jumps): where the body's right edge takes off. */
+    static final float STEP_JUMP = 8274f;
     /** The second burl: the body's right edge waits here, 28 px short of its column. */
     static final float BURL_B_WAIT = 8512f;
 

@@ -321,15 +321,15 @@ class RoomTest {
         level = forestThreeStart();
         assertEquals(new Vector2(8, 256), level.player.position, "forest-nest entrance (#954)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(3648, 256), level.player.position, "forest-glade entrance (#331)");
+        assertEquals(new Vector2(3424, 256), level.player.position, "forest-glade entrance (#331)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(1208, 256), level.player.position, "forest-perch entrance (#954)");
+        assertEquals(new Vector2(21640, 256), level.player.position, "forest-perch entrance (#954)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(4488, 256), level.player.position, "forest-burr entrance (#954)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(5961, 256), level.player.position, "forest-ridge entrance (#525; 7 px left since #719)");
+        assertEquals(new Vector2(5600, 256), level.player.position, "forest-ridge entrance (#525; 7 px left since #719; 1 px more for #975, so that the hero box clears the first log)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(12616, 256), level.player.position, "forest-quill entrance (#954)");
+        assertEquals(new Vector2(22920, 256), level.player.position, "forest-quill entrance (#954)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(13576, 176), level.player.position, "forest-tumble entrance (#954)");
         level.enterNextRoom(player());
@@ -832,7 +832,7 @@ class RoomTest {
         assertEquals(5, level.forestCoinsSecured());
         for (int trip = 0; trip < 3; trip++) {
             level.returnForCollection(player()); to(level, "forest-glade");
-            assertEquals(new Vector2(3648, 256), level.player.position);
+            assertEquals(new Vector2(3424, 256), level.player.position);
             assertEquals(5, coins.get());
             assertFalse(level.objects.contains(killed));
             if (trip == 0) {
