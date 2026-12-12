@@ -58,7 +58,7 @@ Order and number stay. Four rooms let a blind run through too often (the limit i
 | 11 | `forest-burrow` (new) | variation | deadfall, beetle, snail, YellowMob | a jump over the trip vine comes down on the beetle, running on meets the log | a bank of 32 px, a pit, two steps with a YellowMob on the first | 13.1 s (13.9) | introduces the side-room portal | **soft cave**: page 2, a coin |
 | 12 | `forest-gate` (today) | variation | RedMob, leg-hold | a leading stone over the snapped leg-hold | a 16 px start step, blocks, a 48 px terrace | 7.5 s (8.0) | introduces the lever portal | |
 | 13 | `forest-swing` (new) | combination | vine, hive, running platform | a platform that carries him under the vine, to an islet under the hive | a 48 px start terrace that steps down to where the platform is boarded, a wide pit | 8.0 s (15.7) | combines vine + running platform | |
-| 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm | the root's clock, a leading stone at its foot, a swarm behind | two pits, a step, two steps in the entrance | 10.6 s (14.3) | combines lance root + leading stone | |
+| 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm | the root's clock, a leading stone at its foot, a swarm behind | two pits, a step, two steps in the entrance | 10.7 s (14.3) | combines lance root + leading stone | |
 
 ## forest-3: 16 rooms, two knots each
 

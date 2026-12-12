@@ -596,7 +596,7 @@ calm room put nothing at stake; a cave is a side trip under D205, whether it sho
   and uneven ground still comes with a trap (D220). A jumping stretch carries threats and is no padding (D218); the room stays under 20 s at its slowest start.
 - **The ratchet.** `RoomRulesTest.JUMP_RATCHET` lists the ordinary rooms that were below the rule when it landed; it may only shrink as
   [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973), [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974) and
-  [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) rework `forest-1`, `forest-2` and `forest-3`, and a room that passes must leave it (the rooms of `forest-3` have left it, #975).
+  [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) rework `forest-1`, `forest-2` and `forest-3`, and a room that passes must leave it (the rooms of `forest-3` have left it, #975; so have those of `forest-2`, #974, but `forest-roost`, [#1004](https://github.com/jlogicgames/edgard_in_kimeria/issues/1004)).
   `forest-4` is built to the rule from its first room ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)).
 
 ## A tread under floor decor is one column wide when a stick on it would read too dark (D177, #975)
@@ -630,7 +630,7 @@ Each card names the room's **shape** from one fixed list. In a level, no two roo
 | `cave` | a side room only (D209) | role |
 
 A card writes the shape first, then a few words (`| Shape | pits, two gaps and a ledge |`); `RoomRulesTest` reads the first word. The ground is
-the top of the solid stack joined to the map's bottom per 16 px column, one-way platforms and walls left out (the same measure as `docs/PLAYTEST_7.md`). `RoomRulesTest.SHAPE_RATCHET` lists the levels whose rooms await the rework (`forest-1` and `forest-2`; `forest-3` left it with #975); it may only shrink, and a
+the top of the solid stack joined to the map's bottom per 16 px column, one-way platforms and walls left out (the same measure as `docs/PLAYTEST_7.md`). `RoomRulesTest.SHAPE_RATCHET` lists the levels whose rooms await the rework (`forest-1`; `forest-2` left it with #974 and `forest-3` with #975); it may only shrink, and a
 level that passes must leave it. The shape comes with the card, before the map (`kimeria-room-design`).
 
 ## Replay budget (#70)
