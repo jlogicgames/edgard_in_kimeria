@@ -290,7 +290,7 @@ class Forest2NewRoomsTest {
         Hero route = script(
             hop(WEIR + 92, WEIR + 116), walkTo(WEIR + 190), hop(swarm ? WEIR + 254 : WEIR + 190, stone ? SHARDS - 5 : WEIR + 1000, clear),
             walkTo(WEIR + 474, l -> stone && shards(l, WEIR, WEIR + 1000)), hop(WEIR + 474, WEIR + 500),
-            hop(WEIR + 764, WEIR + 800), hop(WEIR + 800, WEIR + 848), walkTo(WEIR + 856)); // the two steps before the exit (#974)
+            hop(WEIR + 700, WEIR + 812), hop(WEIR + 814, WEIR + 848), walkTo(WEIR + 856)); // the two steps before the exit (#974): step A is 112 px, no jump from the floor reaches B
         return (l, me) -> { watch.see(cloud.position.x); route.act(l, me); sword.answer(l, me); };
     }
 
@@ -345,8 +345,8 @@ class Forest2NewRoomsTest {
             walk(true);
             return false;
         };
-        Hero route = script(jumpVine, past, hop(BANK - 14, BANK + 30), onBank, hop(BURROW + 602, BURROW + 720), walkTo(BURROW + 828),
-            hop(BURROW + 828, BURROW + 868), hop(BURROW + 868, BURROW + 916), walkTo(BURROW + 1152)); // the YellowMob and the two steps after the pit (#974)
+        Hero route = script(jumpVine, past, hop(BANK - 14, BANK + 100), hop(BURROW + 526, BURROW + 560), onBank, hop(BURROW + 602, BURROW + 720), walkTo(BURROW + 764),
+            hop(BURROW + 764, BURROW + 860), hop(BURROW + 876, BURROW + 916), walkTo(BURROW + 1152)); // the 112 px lead-in, the bank; the 112 px step with the YellowMob on it, the second step (#974)
         return (l, me) -> { route.act(l, me); sword.answer(l, me); };
     }
 
@@ -476,7 +476,7 @@ class Forest2NewRoomsTest {
     }
 
     @Test void weirIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(9.28f, everyStart("forest-weir", l -> weirHero(l, true, true), false, 11.52f), PIN_MARGIN), () -> assertEquals(9.70f, everyStart("forest-weir", l -> weirHero(l, true, true), true, 11.93f), PIN_MARGIN));
+        assertAll(() -> assertEquals(8.40f, everyStart("forest-weir", l -> weirHero(l, true, true), false, 11.43f), PIN_MARGIN), () -> assertEquals(8.82f, everyStart("forest-weir", l -> weirHero(l, true, true), true, 11.85f), PIN_MARGIN));
     }
 
     @Test void theWeirKillsAHeroWhoLeavesOutAnyAnswer() {
@@ -506,7 +506,7 @@ class Forest2NewRoomsTest {
     }
 
     @Test void burrowIsPassedFromEveryStart() {
-        assertAll(() -> assertEquals(13.47f, everyStart("forest-burrow", l -> burrowHero(l, 0, true), false, 13.97f), PIN_MARGIN), () -> assertEquals(14.72f, everyStart("forest-burrow", l -> burrowHero(l, 0, true), true, 15.22f), PIN_MARGIN));
+        assertAll(() -> assertEquals(13.08f, everyStart("forest-burrow", l -> burrowHero(l, 0, true), false, 13.08f), PIN_MARGIN), () -> assertEquals(13.92f, everyStart("forest-burrow", l -> burrowHero(l, 0, true), true, 13.92f), PIN_MARGIN));
     }
 
     @Test void theBurrowKillsAHeroWhoLeavesOutAnyAnswer() {

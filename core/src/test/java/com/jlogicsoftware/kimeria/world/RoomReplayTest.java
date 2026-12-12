@@ -262,7 +262,7 @@ class RoomReplayTest {
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
     private static final float GATE_LEGHOLD_ARRIVAL_S = 4.28f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */
-    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.93f, MOB_S = 5.23f, ENTRY_S = 5.50f, WALLS_S = 6.90f, FISSURE_S = 7.15f, GLADE_S = 10.82f, ROOST_S = 5.45f, HOLLOW_S = 14.10f, RIDGE_S = 10.02f, COPSE_S = 17.25f, GATE_S = 7.50f, CANOPY_S = 8.57f, FORK_S = 16.50f;
+    static final float TRAPS_S = 4.85f, ESCALATORS_S = 4.93f, MOB_S = 5.23f, ENTRY_S = 5.50f, WALLS_S = 6.90f, FISSURE_S = 7.15f, GLADE_S = 10.82f, ROOST_S = 5.45f, HOLLOW_S = 13.52f, RIDGE_S = 10.02f, COPSE_S = 17.25f, GATE_S = 7.50f, CANOPY_S = 8.57f, FORK_S = 16.50f;
     private static final float PIN_MARGIN = 0.1f;
     /** #331: the glade on a collection return, the wolf gone with its body (D101). */
     private static final float GLADE_RETURN_S = 9.13f;

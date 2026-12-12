@@ -1007,13 +1007,13 @@ y 304 ================================================
 | Develops | - |
 | Combines | - |
 | Repeats | proximity-thorn |
-| Mastered route | 14.10 s from the entrance (`RoomReplayTest`, three identical attempts), with no charge and the stone left lying: wait short of the low swarm until it comes, jump it, jump the thorn root, wait before the second root until the rising swarm has sunk and jump both at once, then up the two steps (16 px, then 32 px, #974) before the exit; 11.38 s before the steps; 7.70 to 14.12 s over every start delay through 12 s, the same with and without the longer-warnings assist (`ForestHollowTest`), at most 14.15 s over 720 starts one frame apart (`Forest2KnotRoomsTest`); 7.70 s on a collection return, the swarms gone if killed (`RoomReplayTest`) |
+| Mastered route | 13.52 s from the entrance (`RoomReplayTest`, three identical attempts), with no charge and the stone left lying: wait short of the low swarm until it comes, jump it, jump the thorn root, wait before the second root until the rising swarm has sunk and jump both at once, which lands him on the first of the two steps (16 px high and 176 px wide), jump the thorn tuft on it and on to the second (32 px, #974) with the exit; 11.38 s before the steps (14.10 s while the first step was 48 px wide and bare); 7.12 to 13.53 s over every start delay through 12 s, the same with and without the longer-warnings assist (`ForestHollowTest`), at most 13.57 s over 720 starts one frame apart (`Forest2KnotRoomsTest`); 7.70 s on a collection return, the swarms gone if killed (`RoomReplayTest`) |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
-| Retry cost | the whole room, at most about 14 s (a fall at the steps, #974, costs the whole route, about 13 s): walking blind into the low swarm costs 1.28 s, into the thorn root 2.80 s; jumping the second root blind meets the rising swarm at 64 of 145 start moments, the soonest after 4.70 s (`ForestHollowTest`) |
-| Beats | mosquito-swarm@17184, proximity-thorn@17376, proximity-thorn@17580, mosquito-swarm@17620 |
-| Beat time | 14.10 (`RoomReplayTest`) |
+| Retry cost | the whole room, at most about 14 s (a death at the tuft on the first step, the review of #974, costs the whole route, about 13 s): walking blind into the low swarm costs 1.28 s, into the thorn root 2.80 s; jumping the second root blind meets the rising swarm at 64 of 145 start moments, the soonest after 4.70 s (`ForestHollowTest`) |
+| Beats | mosquito-swarm@17184, proximity-thorn@17376, proximity-thorn@17580, mosquito-swarm@17620, proximity-thorn@17728 |
+| Beat time | 13.52 (`RoomReplayTest`) |
 | Jumps | 4 (`RoomReplayTest`) |
-| Jump chain | 2 beside mosquito-swarm (`RoomReplayTest`) |
+| Jump chain | 2 beside proximity-thorn (`RoomReplayTest`) |
 | First meeting | mosquito-swarm: beat 1, pocket at x 17094, on open floor 40 px short of the swarm's sweep (x 17140), the stone beside him: the swarm flies to and fro in front of him and cannot reach him, and the second swarm is out of the camera's view (`FirstMeetingPocketTest.forestHollowTheSwarm`) |
 | Optional | kill a swarm with the stone in the pocket (21 of 32 throws sampled over its period reach the low one) or with a fireball (every sampled cast); a missed stone can be picked up again. Lore page 6 of 6 ([D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132), [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)): a rolled page at x 16984, y 160 (16 x 16) on the upper of two plain one-way `Platform`s in the entrance corner (ids 1771, 1772): the lower x 16984-17016, top y 240, 64 px over the floor, the upper x 16976-17008, top y 176, 64 px higher and straight over it against the left wall: two hops of the 77 px jump from the entrance (take-off strip of 92 px for the lower plank, every body centre x 16983-17074; every standing place on it, x 16983-17022, reaches the upper, `Forest2LorePagesTest`). Off the route (it walks the floor; the stone lies at x 17060, clear of the planks, and the pocket at x 17094 is unchanged), 185 px from the low swarm's line (x 17152-17254, y 282-300: 152 across, 106 down) and farther from the thorn roots and the rising swarm. A miss or a walk off lands on the floor or the lower plank, unhurt, at every phase of both swarms; a walk off the right end with the key held lands at body centre x 17075 (lower plank) or x 17089 (upper), 63 px or more short of the swarm's line and no nearer than the pocket (x 17094, `Forest2LorePagesTest`). No beat: `Beats` and `Beat time` are unchanged (`ForestHollowTest`, `RoomReplayTest`) |
 | D26 | the exit is always reachable: nothing in the room is one-shot, both swarms have a free way past at every phase (checked at load and swept in `ForestHollowTest`), no ammunition or stone is needed |
@@ -1032,7 +1032,7 @@ y 288 |  @   o     <mm..m>       ^           ^  m     ######     |
 y 304 ============================================================
 ```
 
-- `Room` (`leaves` 10), `RoomStart` (16992, 256), `RoomExit` x 17856-17872, y 256-304, on the floor against the right wall. Since #974 (D271) two steps stand before it, after the rising swarm (`#` in the sketch): x 17712-17760 up to y 288 (16 px) and x 17760-17808 up to y 272 (32 px), the hero's third and fourth required jumps, the last two in a row with the rising swarm (x 17616-17638) within 96 px; the room is 192 px wider than before, all of it floor before the exit (the sketch shows the room as it is).
+- `Room` (`leaves` 10), `RoomStart` (16992, 256), `RoomExit` x 17856-17872, y 256-304, on the floor against the right wall. Since #974 (D271) two steps stand before it, after the rising swarm (`#` in the sketch): x 17664-17840 up to y 288 (16 px) and x 17840-17872 up to y 272 (32 px), against the wall, with the exit on the second. Since the review of #974 a `ThornTuft` (id 9126, x 17728, `zone` 64, a known trap, proximity-thorn) stands on the first step, so the steps are no longer bare ground (D220): the leap over the second root and the rising swarm comes down on the first step, short of the tuft, and the hero jumps the tuft and then the second step, the last two in a row with the tuft and the rising swarm (x 17616-17638) within 96 px. The first step is 176 px wide, more than a running jump carries from its foot (at most 97 px to the body's front), so no jump from the floor lands on the second; the room is 192 px wider than before (the sketch shows the room before the steps).
 - Walls x 16960-16976 and x 17872-17888, y 0-304; floor x 16960-17888, y 304-368, gapless.
 - `MosquitoSwarm` (id 596) x 17152, y 298 in the map (the SpawnPoints layer is drawn 16 px up: top y 282, its bottom 4 px over the floor), `offPos` 5: it flies x 17152-5488.
 - `ThornRoot` (id 597) x 17376, y 296 in the map, `zone` 88 (80 with the first D166 re-tune, 64 before).
@@ -1052,11 +1052,11 @@ y 304 ============================================================
 | Develops | - |
 | Combines | mosquito-swarm + falling-stone: the whole ground on which the stone must be waited for is the swarm's line, which ends at the shards. The swarm asks for a hop forward, which lands under the stone, and the stone asks for a stop, which the swarm crawls on to. He waits out of its reach by the step, hops it as it turns back, and lets go of the jump short of the shards |
 | Repeats | redmob |
-| Mastered route | 9.28 s from the entrance (`Forest2NewRoomsTest.weirIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes; at most 11.52 s from any of them, and 9.70 to 11.93 s with the longer-warnings assist, the wait for the swarm included): over the 32 px step, stand by it until the swarm will be at its near end, hop it short of the shards, stand until the stone has landed, over the 16 px bump, beat the RedMob and climb the two steps (16 px, then 32 px, #974) to the exit on the second; 8.33 s before the steps; far under the 20 s of D19 |
+| Mastered route | 8.40 s from the entrance (`Forest2NewRoomsTest.weirIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes; at most 11.43 s from any of them, and 8.82 to 11.85 s with the longer-warnings assist, the wait for the swarm included): over the 32 px step, stand by it until the swarm will be at its near end, hop it short of the shards, stand until the stone has landed, over the 16 px bump, jump on to the first of the two steps (16 px high and 112 px wide), where the RedMob walks, beat it there and climb the second (32 px, #974) to the exit; 8.33 s before the steps; far under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the most expensive death is at the RedMob, about 8 s into the route; a hero who hops the swarm and does not stop dies at every start (0 of 300 pass), so does one who waits for the stone on foot without a hop, and one who lands short of the shards with no look at the swarm passes 48 (`Forest2NewRoomsTest.theWeirKillsAHeroWhoLeavesOutAnyAnswer`) |
-| Beats | mosquito-swarm@8124, falling-stone@8160, redmob@8472 |
-| Beat time | 9.28 (`Forest2NewRoomsTest`) |
+| Beats | mosquito-swarm@8124, falling-stone@8160, redmob@8544 |
+| Beat time | 8.40 (`Forest2NewRoomsTest`) |
 | Jumps | 4 (`Forest2NewRoomsTest`) |
 | Jump chain | 2 beside redmob (`Forest2NewRoomsTest`) |
 | First meeting | none required: nothing is introduced; the swarm (`forest-hollow`) and the stone are known |
@@ -1068,9 +1068,9 @@ y 304 ============================================================
 | Decisions | D72, D105, D151, D167, D194, D229 |
 
 - `Room` (id 6151, `leaves` 10), `RoomStart` (id 6152) (7800, 256), `RoomExit` (id 6153) x 8640-8656, y 256-304.
-- #974 (D271): after the RedMob two steps stand against each other at the end of the room, 48 px wide each: x 8560-8608 up to y 288 (16 px) and x 8608-8656 up to y 272 (32 px), and the exit (id 6153, now a thin box x 8640-8656, y 264-272) lies on the second: the hero's third and fourth required jumps, the last two in a row (the second take-off at the first landing) with the RedMob (x 8472-8520, patrol to x 8552) within 96 px. The room's width stays 880 px, and nothing stands in the swarm's, the stone's or the RedMob's ground (the steps begin 8 px past the RedMob's patrol).
+- #974 (D271): after the RedMob two steps stand against each other at the end of the room: x 8496-8608 up to y 288 (16 px, 112 px wide, more than a running jump carries from its foot, so no jump from the floor reaches the second) and x 8608-8656 up to y 272 (32 px), and the exit (id 6153, now a thin box x 8640-8656, y 264-272) lies on the second: the hero's third and fourth required jumps, the last two in a row (the second take-off at the first landing). Since the review of #974 the RedMob walks on the first step (x 8544-8592, patrol x 8528-8608), so the chain is made beside a living RedMob, not beside one beaten on the floor before it. The room's width stays 880 px, and nothing stands in the swarm's or the stone's ground.
 - Walls (ids 6136, 6137) x 7792-7808 and x 8656-8672; floors (ids 6138, 6140, 6142) x 7792-7888, x 7984-8272 and x 8352-8672; the step (id 6139) x 7888-7984 up to y 272 and the bump (id 6141) x 8272-8352 up to y 288.
-- `MosquitoSwarm` (id 6145) x 8124, y 302 in the map (top y 286), `offNeg` 4: it flies x 8060-8124; `FallingStone` (id 6144) x 8160, y 146 in the map (lip top y 130), `ahead`, zone x 8056-8176, y 128-304, under the rock (id 6143) x 8144-8208; `RedMob` (id 6146) x 8472, y 288 in the map, `offNeg` 2, `offPos` 2.
+- `MosquitoSwarm` (id 6145) x 8124, y 302 in the map (top y 286), `offNeg` 4: it flies x 8060-8124; `FallingStone` (id 6144) x 8160, y 146 in the map (lip top y 130), `ahead`, zone x 8056-8176, y 128-304, under the rock (id 6143) x 8144-8208; `RedMob` (id 6146) x 8544, y 272 in the map (on the first step), `offNeg` 1, `offPos` 1.
 
 ### forest-canopy
 
@@ -1104,7 +1104,7 @@ y 304 ============================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 10 of 14 (928 px, 1.45 screens, x 10176-11104: in the map's free stretch, listed after `forest-canopy` in the `Rooms` list, which sets the play order) |
 | Role | combination |
-| Shape | descent, a 48 px start terrace that steps down in three 16 px steps (D272) |
+| Shape | descent, a 48 px start terrace that steps down in three 16 px steps to the first threat (D272, D220) |
 | Purpose | One jump with three answers: over a pit, past a vertical swarm in the air and short of a thorn root where a running jump lands; then root and beetle in one jump, a second pit and a last root. |
 | Introduces | - |
 | Develops | - |
@@ -1126,7 +1126,7 @@ y 304 ============================================================
 | Decisions | D72, D100, D105, D151, D167 |
 
 - `Room` (id 6167, `leaves` 10), `RoomStart` (id 6168) (10184, 256), `RoomExit` (id 6169) x 11072-11088, y 256-304.
-- Walls (ids 6154, 6155) x 10176-10192 and x 11088-11104; floors (ids 6156 to 6158) x 10176-10432, x 10480-10720 and x 10768-11104; the pits x 10432-10480 and x 10720-10768 (48 px).
+- Walls (ids 6154, 6155) x 10176-10192 and x 11088-11104; floors (ids 6156 to 6158) x 10176-10432, x 10480-10720 and x 10768-11104; the pits x 10432-10480 and x 10720-10768 (48 px). The start terrace (ids 8835 to 8837) is 48 px high at x 10192-10224 and steps down at x 10224 (y 272, 64 px wide) and x 10288 (y 288, 96 px wide) to the floor at x 10384, 48 px short of the first pit under the swarm (the review of #974: it stood alone at x 10192-10288 before, D220).
 - `MosquitoSwarm` (id 6159) x 10492, y 192 in the map, `isVertical`, `offPos` 4 (y 176 to 240); `ThornRoot` (id 6160) x 10544, `zone` 64; `Beetle` (id 6161) x 10604, `offNeg` 2; `ThornRoot` (id 6162) x 10832, `zoneLeft` 64, `zoneRight` 88.
 
 ### forest-burrow
@@ -1135,17 +1135,17 @@ y 304 ============================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 11 of 14 (1152 px, 1.8 screens, x 15808-16960: moved to the map's end behind `forest-fissure` and widened by 224 px after the pit for the jump rule, [D271](DECISIONS.md), [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974); listed after `forest-sieve` in the `Rooms` list, which sets the play order) |
 | Role | combination |
-| Shape | bumps, a 16 px lead-in step before the bank makes six steps in the ground (D272) |
+| Shape | bumps, a 16 px lead-in step (112 px wide) before the bank makes six steps in the ground (D272) |
 | Purpose | A trap that asks for a jump where the jump is wrong: the beetle waits where a leap over the trip vine comes down. Trip it, step back, let both spend themselves; then a snail on a bank. |
 | Introduces | - |
 | Develops | - |
 | Combines | deadfall + beetle: the vine is jumped in safety everywhere else, here the landing is on the beetle and it bursts at once, while the hero who trips the vine and runs on meets the log, so he trips it, steps back, and lets the log swing and the beetle burst |
 | Repeats | snail, yellowmob |
-| Mastered route | 13.47 s from the entrance (14.22 s before the lead-in step of D272; `Forest2NewRoomsTest.burrowIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes; 13.97 s from the slowest, and 14.72 to 15.22 s with the longer-warnings assist): trip the vine on foot, step back from the log, run at the beetle and step back once it has committed, hop the 16 px lead-in step, jump on to the bank, hop the gob, cut the snail, jump the pit, cut the YellowMob that stands on the new floor behind it and climb the two steps (16 px, then 32 px, #974); 10.98 s before the new stretch; under the 20 s of D19 |
+| Mastered route | 13.08 s from the entrance (13.47 s with the 48 px steps, 14.22 s before the lead-in step of D272; `Forest2NewRoomsTest.burrowIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes; 13.08 s from the slowest, and 13.92 s with the longer-warnings assist): trip the vine on foot, step back from the log, run at the beetle and step back once it has committed, hop the 16 px lead-in step (112 px wide, so no jump from the floor reaches the bank), jump on to the bank, hop the gob, cut the snail, jump the pit, jump on to the first of the two steps (16 px and 112 px wide) where the YellowMob walks, beat it and climb the second (32 px, #974); 10.98 s before the new stretch; under the 20 s of D19 |
 | First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 | Retry cost | the whole room: the most expensive death is at the YellowMob or the steps, about 12 s into the route (at the pit, about 8 s); a hero who jumps the vine from 4 to 36 px short of it and runs on passes none of 300 starts, one who trips it and runs on none (`Forest2NewRoomsTest.theBurrowKillsAHeroWhoLeavesOutAnyAnswer`) |
-| Beats | beetle@16066, deadfall@16088, snail@16358, yellowmob@16572 |
-| Beat time | 13.47 (`Forest2NewRoomsTest`) |
+| Beats | beetle@16066, deadfall@16088, snail@16358, yellowmob@16592 |
+| Beat time | 13.08 (`Forest2NewRoomsTest`) |
 | Jumps | 5 (`Forest2NewRoomsTest`) |
 | Jump chain | 2 beside yellowmob (`Forest2NewRoomsTest`) |
 | First meeting | none required: nothing is introduced; the deadfall, the beetle and the snail are known |
@@ -1157,8 +1157,8 @@ y 304 ============================================================
 | Decisions | D72, D88, D100, D105, D167 |
 
 - `Room` (id 6430, `leaves` 10), `RoomStart` (id 6431) (15816, 256), `RoomExit` (id 6432) x 16928-16944, y 256-304.
-- Floors x 15808-16224 and 16480-16960 at y 304, the lead-in step x 16224-16256 at y 288 (16 px, D272), the bank x 16256-16416 at y 272, the pit x 16416-16480; the two steps x 16640-16688 (up to y 288) and x 16688-16736 (up to y 272); one-way platform (id 6421) x 16752-16848, y 240.
-- `Deadfall` (id 6422) x 16088, y 221; `Beetle` (id 6423) x 16066, `offNeg` 1; `Snail` (id 6424) x 16358 on the bank, its gobs fly at y 265; `YellowMob` x 16572 on the new floor, `offPos` 1.
+- Floors x 15808-16224 and 16480-16960 at y 304, the lead-in step x 16224-16336 at y 288 (16 px, D272; 112 px wide since the review of #974), the bank x 16336-16416 at y 272 (80 px), the pit x 16416-16480; the two steps x 16576-16688 (up to y 288, 112 px wide) and x 16688-16736 (up to y 272); one-way platform (id 6421) x 16752-16848, y 240.
+- `Deadfall` (id 6422) x 16088, y 221; `Beetle` (id 6423) x 16066, `offNeg` 1; `Snail` (id 6424) x 16358 on the bank, its gobs fly at y 265; `YellowMob` x 16592 on the first step (its top y 272 in the map), `offPos` 1: it walks x 16592-16656 of the step, so the hero lands on the step beside it.
 
 ### forest-burrow-cave
 
@@ -1242,7 +1242,7 @@ y 304 ==================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 13 of 14 (832 px, 1.3 screens, x 3648-4480: in the map's free stretch after `forest-fissure`, listed after `forest-gate` in the `Rooms` list, which sets the play order) |
 | Role | combination |
-| Shape | descent, a 48 px start terrace that steps down in three 16 px steps (D272) |
+| Shape | descent, a 48 px start terrace that steps down in three 16 px steps to the first threat (D272, D220) |
 | Purpose | A platform that carries the hero into trouble: under the vine as it swings low, then to an islet as the hive rains. Walk against it, pass behind the vine, land on the islet's edge. |
 | Introduces | - |
 | Develops | - |
@@ -1264,7 +1264,7 @@ y 304 ==================================================
 | Decisions | D72, D90, D105, D167 |
 
 - `Room` (id 6448, `leaves` 10), `RoomStart` (id 6449) (3656, 256), `RoomExit` (id 6450) x 4448-4464, y 256-304.
-- Floors x 3648-3872, 4160-4224 (the islet) and 4272-4480, all at y 304, with the start terrace x 3664-3760 stepping down 48 px in three 16 px steps (D272; `RoomStart` y 208); the vine's rock (id 6438) x 4016-4080, y 0-192.
+- Floors x 3648-3872, 4160-4224 (the islet) and 4272-4480, all at y 304, with the start terrace stepping down 48 px in three 16 px steps (D272; `RoomStart` y 208): x 3664-3696 at y 256, x 3696-3760 at y 272 and x 3760-3824 at y 288, so the last step comes down 48 px short of where the running platform is boarded over the pit (the review of #974: it stood alone at x 3664-3760 before, D220); the vine's rock (id 6438) x 4016-4080, y 0-192.
 - `Escalator` (id 6439) x 3888, y 272, 64 px wide, `offPos` 6 (its left edge runs to x 4080); `ThornVine` (id 6440) x 4042, y 204, `amplitude` 50, `period` 3.85, `phase` 3.44, `tether` 12; `HangingHive` (id 6441) x 4192, y 150, `period` 3.85, `phase` 3.68, `curtain` 1.6; `ThornRoot` (id 6442) x 4360, `zone` 88.
 
 ### forest-verge

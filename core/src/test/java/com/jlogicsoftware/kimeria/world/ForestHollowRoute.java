@@ -10,7 +10,7 @@ import java.util.Set;
  * The mastered route of {@code forest-hollow} (#645, D151) with the ordinary controls, one frame at a time, with no ammunition and
  * the stone left where it lies: wait short of the low swarm's line until it comes towards the hero, jump it head on, walk on, jump
  * the thorn root, wait short of the second root (#947) until the rising swarm behind it hangs low, and jump root and swarm together, then climb the two steps to
- * the exit. On a pass where the swarms are gone it jumps the two roots. Shared by {@code ForestHollowTest} and {@code RoomReplayTest} (D19 time). World Y grows
+ * the exit, jumping the thorn tuft on the first if he has landed short of it. On a pass where the swarms are gone it jumps the two roots. Shared by {@code ForestHollowTest} and {@code RoomReplayTest} (D19 time). World Y grows
  * downward.
  */
 final class ForestHollowRoute {
@@ -23,13 +23,14 @@ final class ForestHollowRoute {
     static final float LOW_WAIT = 17130f, TAKE_OFF_FROM = 17164f, TAKE_OFF_TO = 17194f;
     /** Hero frame x of the take-off over the second root (x 17580) and the swarm behind it (x 17616 to 17638): the middle of the jump lies over both. */
     static final float KNOT_JUMP = 17526f;
-    /** The left edges of the two steps after them (#974, D271), 16 px and 32 px high: he jumps each from its foot. */
-    static final float STEP_A = 17712f, STEP_B = 17760f;
+    /** The left edges of the two steps after them (#974, D271), 16 px and 32 px high, and of the thorn tuft on step A (the review of #974): he jumps
+     * each from its foot. Step A is 176 px wide, wider than a jump carries from its foot, so no jump from the floor reaches step B. */
+    static final float STEP_A = 17664f, TUFT = 17728f, STEP_B = 17840f, ON_A = 288f;
     /** The swarm's top from which he jumps it: sinking past the first (it turns at 276), or barely risen past the second. */
     static final float LOW_SINKING = 250f, LOW_RISING = 274f;
 
     private final MosquitoSwarm low, high;
-    private boolean lowJumped, rootJumped, knotJumped, stepAJumped, stepBJumped;
+    private boolean lowJumped, rootJumped, knotJumped, stepAJumped, tuftJumped, stepBJumped;
     private float lowBefore = Float.NaN, highBefore = Float.NaN;
 
     ForestHollowRoute(Level level) {
@@ -61,10 +62,13 @@ final class ForestHollowRoute {
             if (alive(high) && high.position.y < (sinking ? LOW_SINKING : LOW_RISING)) return; // wait until it is low: the jump goes over root and swarm
             held.add(Input.Keys.J); pressed.add(Input.Keys.J); knotJumped = true;
         }
-        boolean landsOnA = stepAJumped && !stepBJumped && !ground && front >= STEP_A + 26, landsOnB = stepBJumped && !ground && front >= STEP_B + 26 && front < STEP_B + 48;
-        if (!landsOnA && !landsOnB) held.add(Input.Keys.D);   // he lets go of the key in the air so that each jump comes down on its own step
+        held.add(Input.Keys.D);   // he holds right all the way: no jump reaches step B from the floor, and B stands against the wall
+        boolean onA = ground && Math.abs(b.y + b.height - ON_A) < 1f && front > STEP_A;
+        if (onA) stepAJumped = true;
+        if (onA && front > TUFT + 16) tuftJumped = true;   // a jump on to step A that came down past the tuft has cleared it
         if (knotJumped && ground && !stepAJumped && front >= STEP_A - 6) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); stepAJumped = true; }
-        else if (stepAJumped && ground && !stepBJumped && front >= STEP_B - 1) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); stepBJumped = true; }
+        else if (onA && !tuftJumped && front >= TUFT - 30) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); tuftJumped = true; }
+        else if (onA && tuftJumped && !stepBJumped && front >= STEP_B - 1) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); stepBJumped = true; }
         if (!rootJumped && x >= ROOT_JUMP && ground) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); rootJumped = true; }
     }
 }

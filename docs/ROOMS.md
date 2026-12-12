@@ -1668,7 +1668,7 @@ Object positions are on the room card.
 `forest-hollow`, x 16960-17888 (928 px), floor top y 304, side walls at x 16960-16976 and x 17872-17888 (down to the floor). It is
 stored at the map's end and listed after `forest-roost` in `Rooms`, so it is played between the roost and the canopy. It was first
 appended at x 5216-5952 (736 px); for the jump rule (D271, [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974)) it
-moved behind `forest-burrow` and gained 192 px before its exit, with two steps (16 px, then 32 px) in that stretch. The `Deadline` is unchanged: the room has no pit. Room card:
+moved behind `forest-burrow` and gained 192 px before its exit, with two steps (16 px and 112 px wide, then 32 px against the wall, the exit on it) in that stretch. The `Deadline` is unchanged: the room has no pit. Room card:
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-hollow); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#mosquito-swarm-card-built-d151-645).
 Object positions are on the room card.
 
@@ -1676,18 +1676,18 @@ Object positions are on the room card.
   his side. The second swarm stands far enough right that the camera does not show it from there.
 - **Recipe (the mastered route):** wait with the body's right edge near x 17130, jump when the swarm comes (its left edge between
   x 17194 and 17164), walk on, jump the thorn root (take-off at frame x 17318), wait short of the second root (x 17580) and jump it and the
-  second swarm in one leap while the swarm hangs low, then jump the two steps one after the other (x 17712 and x 17760: the hero lets go of the
-  key in the air, so each jump lands on its own step) (`ForestHollowRoute`; [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), before it he walked under the swarm while it was high).
+  second swarm in one leap while the swarm hangs low, land on the first of the two steps (x 17664, 176 px wide, wider than a running jump carries from its foot), jump the
+  thorn tuft on it (x 17728) and then the second step (x 17840), so each jump lands on its own step (`ForestHollowRoute`; [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), before it he walked under the swarm while it was high).
   The room asks for 4 required jumps and a chain of 2 beside the second swarm (D271, `RoomReplayTest.forestHollowAsksForItsJumps`).
 - Foreground: `tools/parallax_game.py` (`forest-hollow` entries): fewer low pieces than the other rooms, and no clump or fern over
   either swarm's line, because they would cover it (rule B); the second clump stands at room offset 443 and the right fern at 884. The start corner takes a `near-fern` instead of the
-  canopy (a thrown stone, D113), the middle a sprig at x 464 with reeds at x 516, and a `rise-fern` stands partly out of view at the
+  canopy (a thrown stone, D113), the middle a sprig at x 464 with a `rise-fern` at x 1001 (the reeds at x 853 covered the tuft), and a `rise-fern` stands partly out of view at the
   start (x -210, D153, #664).
 - Measured (`RoomReplayTest`, `ForestHollowTest`, `FirstMeetingPocketTest`, 2026-11-27, scripted hero, forest-2.tmx SHA-256
   `6c3ec8568e4b45046f134e128b27ce8d4d78555fd8132e04c0e61f87515fbe74`): the mastered route 10.08 s (three identical attempts, 3.36 s per beat), 6.43 to 13.35 s over start delays of 5 frames
   at a time through 12 s, with and without the assist, 6.43 s on a collection return. Evidence limit: a scripted hero, no novice
   playtest ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
-- Measured after the steps (2026-12-12, same tests): the mastered route 14.10 s, 7.70 to 14.12 s over the start delays. The room is
+- Measured after the steps (2026-12-12, same tests): the mastered route 13.52 s, 7.12 to 13.53 s over the start delays (14.10 s while the first step was 48 px wide and bare). The room is
   longer by design (D271); the route stays under the 20 s of D19.
 - D26: no lever, support or one-shot object on the route; both swarms are passed by timing; the stone and charges are optional;
   a retry rebuilds both swarms at their spawns.

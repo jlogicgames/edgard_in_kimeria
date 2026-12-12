@@ -397,7 +397,7 @@ class Forest2KnotRoomsTest {
         return (level, me) -> route.drive(level, h.held, h.pressed);
     }
 
-    @Test void theHollowRoomIsPassedFromEveryStart() { everyStart("forest-hollow", 14.15f, 14.15f, STARTS, SWARM_RIGHT, 2.9f, this::hollowHero); }
+    @Test void theHollowRoomIsPassedFromEveryStart() { everyStart("forest-hollow", 13.57f, 13.57f, STARTS, SWARM_RIGHT, 2.9f, this::hollowHero); }
 
     /** The jump over the second root, standing before it, {@code wait} frames in: 'o' he lives to the exit, 'x' he does not; {@code walk}: he runs at the root without a jump. */
     private char overTheSecondRoot(Level level, int wait, boolean walk) {

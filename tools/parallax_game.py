@@ -349,10 +349,10 @@ MIDDLE = {
     'forest-entry': (('near-sprig', 464, 0), ('rise-reeds', -41, 130)),
     'forest-glade': (('near-sprig', 810, 0), ('near-sprig', 1015, 0), ('rise-reeds', -73, 130), ('near-sprig', 491, 0), ('rise-reeds', 279, 130)),
     'forest-roost': (('near-fern', 336, 0), ('rise-fern', -244, 112), ('rise-fern', 694, 112)),
-    'forest-hollow': (('near-sprig', 464, 0), ('rise-reeds', 853, 130)),
+    'forest-hollow': (('near-sprig', 464, 0), ('rise-fern', 1001, 112)),   # review of #974: the reeds would cover the tuft on step A
     'forest-scree': (('near-sprig', 606, 0), ('near-sprig', 460, 0), ('rise-reeds', 216, 130), ('rise-fern', 1052, 112)),
     'forest-ditch': (('near-sprig', 422, 0), ('rise-reeds', 153, 130), ('rise-fern', 924, 112)),
-    'forest-weir': (('near-sprig', 354, 0), ('rise-reeds', 196, 130), ('rise-reeds', 575, 130), ('near-sprig', 675, 0)),
+    'forest-weir': (('near-sprig', 354, 0), ('rise-reeds', 196, 130), ('rise-reeds', 610, 130), ('near-sprig', 675, 0)),   # review of #974: the RedMob walks on step A (x 736-816)
     'forest-sieve': (('near-sprig', 354, 0), ('rise-reeds', 842, 130), ('near-sprig', 619, 0), ('rise-reeds', 207, 130)),
     'forest-burrow': (('near-sprig', 416, 0), ('rise-reeds', 114, 130), ('near-sprig', 770, 0), ('near-sprig', 1247, 0), ('rise-fern', 1359, 112)),
     'forest-swing': (('near-sprig', 398, 0), ('rise-reeds', 167, 130), ('rise-fern', 847, 112)),

@@ -81,7 +81,7 @@ class ForestHollowTest {
         assertEquals(276, swarms.get(1).rangePos(), 0, "and 10 px up");
         var roots = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class::isInstance)
             .map(o -> ((com.jlogicsoftware.kimeria.entity.objects.ThornTrap) o).getX()).sorted().toList();
-        assertEquals(List.of(17376f, 17580f), roots, "the second root stands just before the rising swarm (#947)");
+        assertEquals(List.of(17376f, 17580f, 17728f), roots, "the second root stands just before the rising swarm (#947), the tuft on step A (the review of #974)");
         assertEquals(new Vector2(16992, 256), level.player.position);
     }
 
@@ -96,8 +96,8 @@ class ForestHollowTest {
                 longest = Math.max(longest, seconds);
             }
             System.out.printf(java.util.Locale.ROOT, "HOLLOW route over start delays (assist %b): %.2f to %.2f s%n", longer, shortest, longest);
-            assertEquals(7.70f, shortest, .1f, "the shortest start");
-            assertEquals(14.12f, longest, .1f, "the longest wait");
+            assertEquals(7.12f, shortest, .1f, "the shortest start");
+            assertEquals(13.53f, longest, .1f, "the longest wait");
         }
         setLonger(false);
     }
@@ -244,6 +244,7 @@ class ForestHollowTest {
                     }
                 }
                 level.update(STEP);
+                if (level.player.position.x >= ForestHollowRoute.STEP_A) break;   // past the swarm: the tuft on step A is not what this measures
                 if (!alive(level)) { died++; soonest = Math.min(soonest, (f + 1 - delay) * STEP); break; }
                 if (level.atRoomExit()) break;
             }
