@@ -7862,7 +7862,7 @@ points above are met where the text does not say, and what was added:
 
 ## D273. Eighth playtest: keys once, volume, finds at the level end, tall caves ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969), [#970](https://github.com/jlogicgames/edgard_in_kimeria/issues/970), [#979](https://github.com/jlogicgames/edgard_in_kimeria/issues/979) to [#981](https://github.com/jlogicgames/edgard_in_kimeria/issues/981), 2026-12-12)
 
-- **Status:** all findings decided by the author on 2026-12-11 and 2026-12-12; volume ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969)) is built, the rest not yet. The record: [PLAYTEST_8.md](PLAYTEST_8.md).
+- **Status:** all findings decided by the author on 2026-12-11 and 2026-12-12; volume ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969)) is built, merged ([PR 985](https://github.com/jlogicgames/edgard_in_kimeria/pull/985)) and heard in the running game by the author on desktop and web, 2026-12-12 (touch not heard separately); the other findings are tracked by their own issues. The record: [PLAYTEST_8.md](PLAYTEST_8.md).
 - **The round:** an external player new to the game played the web build of 2026-12-10 in a PC browser with the keyboard, the video modes off, and liked it as a game
   to unwind with; "a bit easy". Written in Ukrainian.
 - **Decisions (the author):**
@@ -7870,7 +7870,7 @@ points above are met where the text does not say, and what was added:
     never again; the sword at the start of `forest-1`, so no text stands at a monster (D100). D97 is unchanged; the card gets its own D-number when it lands.
   - **Volume ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969), F8):** Sound and Music become levels of 0 to 100 % in steps of 10; amends D141, D189 and D216.
     Built: both rows are levels, 100 % by default, 0 is off. A save from before keeps its choice (Off reads as 0 %, On as 100 %; a level once chosen wins). The exit fanfare follows the Sound level.
-    A running loop and a fanfare in the air take a new level at once; at 0 % of Sound no loop runs, the desktop keep-alive included, and the keep-alive's own volume does not follow the level.
+    A running loop and a fanfare in the air take a new level at once; at 0 % of Sound no loop runs, the desktop keep-alive included, and the keep-alive's own volume does not follow the level. Accepted by the author after listening on desktop and web, 2026-12-12.
   - **Sharp giant leaves, on trial ([#970](https://github.com/jlogicgames/edgard_in_kimeria/issues/970), F6):** the author chooses on before and after frames; D143 changes only if the author picks sharp.
   - **Finds at the level end ([#980](https://github.com/jlogicgames/edgard_in_kimeria/issues/980), F5):** pages and coins as "found / total" during the salute (D189); no
     percentage. The way back to a level waits for the world map ([#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94)).
