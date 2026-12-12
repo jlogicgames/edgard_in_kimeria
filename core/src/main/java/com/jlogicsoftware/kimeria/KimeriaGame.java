@@ -263,8 +263,17 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final Vector2 panFrom = new Vector2(), panTo = new Vector2();
     private float panDuration = 0f, panElapsed = 0f;
     private boolean cameraPanning = false;
-    /** The Options switches (#494): sound effects and music, loaded in {@link #create} and applied at once. */
-    private boolean playSounds = Settings.DEFAULT_SOUND, playMusic = Settings.DEFAULT_MUSIC;
+    /**
+     * The Options, Audio levels (#494, #969) in percent, loaded in {@link #create} and applied at once; {@code playSounds} and
+     * {@code playMusic} are true while the level is above 0 (0 is off), and {@code soundVolume} and {@code musicGain} are the levels as 0..1.
+     */
+    private int soundPercent = Settings.DEFAULT_VOLUME, musicPercent = Settings.DEFAULT_VOLUME;
+    private boolean playSounds = true, playMusic = true;
+    /** The Audio rows' values for 10 to 100 %, written once so the menu can ask for them every frame without building text. */
+    private static final String[] PERCENT_TEXT = new String[Settings.DEFAULT_VOLUME / Settings.VOLUME_STEP + 1];
+    static {
+        for (int step = 1; step < PERCENT_TEXT.length; step++) PERCENT_TEXT[step] = step * Settings.VOLUME_STEP + "%";
+    }
     /** Name of the near-silent loop that keeps the audio output awake (#316); see {@link #updateAudioKeepAlive}. */
     static final String KEEPALIVE_SOUND = "keepalive";
     private static final String KEEPALIVE_PATH = "audio/keepalive.wav";
@@ -273,7 +282,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** Desktop-only switch (set by the LWJGL3 launcher): a sleeping output device swallows the start of a sound. */
     private boolean audioKeepAlive = false;
     private final Set<String> firstPlayLogged = new HashSet<>();
-    private float soundVolume = 1f;
+    private float soundVolume = 1f, musicGain = 1f;
     private boolean debugDraw = false;
     private boolean invulnerable = false;
     private Settings settings;
@@ -502,14 +511,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         videoItems.add(new MenuItem(() -> Msg.BACK.t(language), this::backToOptions));
         videoMenu = new Menu(() -> Msg.VIDEO.t(language), null, videoItems, this::backToOptions);
 
-        // The Sound and Music switches (D141) have their own screen too (D216).
+        // The Sound and Music levels (D141, D274) have their own screen too (D216); a press steps the level up by 10 %, 100 % to Off.
         audioMenu = new Menu(() -> Msg.AUDIO.t(language), null, List.of(
             new MenuItem(
-                new ValueLabel(() -> Msg.SOUND_LABEL.t(language), () -> (playSounds ? Msg.ON : Msg.OFF).t(language)),
-                this::toggleSound),
+                new ValueLabel(() -> Msg.SOUND_LABEL.t(language), () -> volumeText(soundPercent)),
+                this::stepSound),
             new MenuItem(
-                new ValueLabel(() -> Msg.MUSIC_LABEL.t(language), () -> (playMusic ? Msg.ON : Msg.OFF).t(language)),
-                this::toggleMusic),
+                new ValueLabel(() -> Msg.MUSIC_LABEL.t(language), () -> volumeText(musicPercent)),
+                this::stepMusic),
             new MenuItem(() -> Msg.BACK.t(language), this::backToOptions)
         ), this::backToOptions);
 
@@ -597,31 +606,65 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         settings.set(Settings.LANGUAGE, language);
     }
 
-    /** The saved Sound and Music switches (#494), applied before anything plays. */
+    /** The saved Sound and Music levels (#494, #969), applied before anything plays. */
     private void loadAudioSwitches() {
-        playSounds = settings.get(Settings.SOUND);
-        playMusic = settings.get(Settings.MUSIC);
+        applySoundPercent(settings.get(Settings.SOUND_VOLUME));
+        applyMusicPercent(settings.get(Settings.MUSIC_VOLUME));
     }
 
-    /** Switches the sound effects and remembers the choice (#494). Off also ends every running loop. */
-    private void toggleSound() {
-        playSounds = !playSounds;
-        settings.set(Settings.SOUND, playSounds);
+    /** A level as an Audio row shows it: "Off" at 0, else the percent (no new string: the number needs no translation). */
+    private String volumeText(int percent) {
+        return percent == 0 ? Msg.OFF.t(language) : PERCENT_TEXT[percent / Settings.VOLUME_STEP];
+    }
+
+    /** The level a press leads to: 10 % more, and past 100 % the channel goes off. */
+    private static int nextPercent(int percent) {
+        return percent >= Settings.DEFAULT_VOLUME ? 0 : percent + Settings.VOLUME_STEP;
+    }
+
+    /** Steps the sound effects' level and remembers it (#494, #969), then plays a click so the new level is heard. */
+    private void stepSound() {
+        applySoundPercent(nextPercent(soundPercent));
+        settings.set(Settings.SOUND_VOLUME, soundPercent);
+        playSound("button_click");
+    }
+
+    /**
+     * Puts a sound level in force at once: every running loop (the keep-alive is not one the level scales) and a fanfare in the air
+     * take it, and Off also ends every loop and the fanfare, as a loop of a silent channel never runs (D141).
+     */
+    private void applySoundPercent(int percent) {
+        soundPercent = percent;
+        soundVolume = percent / 100f;
+        playSounds = percent > 0;
         if (!playSounds) {
             while (!loops.isEmpty()) stopSound(loops.keySet().iterator().next());
-            fanfareMusic.stop(); // a fanfare in the air ends at once, as the loops do
+            if (fanfareMusic != null) fanfareMusic.stop();
+            return;
         }
+        for (Map.Entry<String, Long> loop : loops.entrySet()) {
+            if (!KEEPALIVE_SOUND.equals(loop.getKey())) assets.sound("audio/" + loop.getKey() + ".wav").setVolume(loop.getValue(), soundVolume);
+        }
+        if (fanfareMusic != null) fanfareMusic.setVolume(soundVolume);
     }
 
-    /** Switches the music and remembers the choice (#494); the next {@link #updateMenuMusic} stops or starts the track. */
-    private void toggleMusic() {
-        playMusic = !playMusic;
-        settings.set(Settings.MUSIC, playMusic);
+    /** Steps the music's level and remembers it (#494, #969); the next {@link #updateMenuMusic} stops or starts the track. */
+    private void stepMusic() {
+        applyMusicPercent(nextPercent(musicPercent));
+        settings.set(Settings.MUSIC_VOLUME, musicPercent);
+    }
+
+    /** A music level below what plays now (Off, in a press) is heard at once, with no fade; a higher one glides up in {@link #updateMenuMusic}. */
+    private void applyMusicPercent(int percent) {
+        musicPercent = percent;
+        musicGain = percent / 100f;
+        playMusic = percent > 0;
+        musicVolume = Math.min(musicVolume, musicGain);
     }
 
     /**
      * The exit fanfare (the checkpoint's raised-sword salute): a one-shot cue of the event like the voice effect it replaced, so
-     * it plays while the Sound switch is on and Music does not govern it (D189, #793).
+     * it plays at the Sound level and Music does not govern it (D189, #793).
      */
     @Override
     public void playFanfare() {
@@ -1678,7 +1721,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     private void updateIntroMusic() {
-        float volume = playMusic ? soundVolume * intro.volume() : 0f;
+        float volume = playMusic ? musicGain * intro.volume() : 0f;
         introMusic.setVolume(volume);
         if (volume > 0f && !introMusicPlaying) {
             introMusic.play();
@@ -1690,7 +1733,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     private void updateMenuMusic(float dt, boolean want) {
-        musicVolumeTarget = (want && playMusic) ? soundVolume : 0f;
+        musicVolumeTarget = (want && playMusic) ? musicGain : 0f;
         if (!playMusic) musicVolume = 0f; // a switched-off channel is silent at once, with no fade (#494)
         if (musicVolume < musicVolumeTarget) {
             musicVolume = Math.min(musicVolumeTarget, musicVolume + (1f / MUSIC_FADE_IN) * dt);
