@@ -17,10 +17,14 @@ moved for density (#617, D172)" below).
 
 The Forest levels are the tutorial `forest-0`, then `forest-1`, `forest-2` and the boss level `forest-3`
 ([D32](DECISIONS.md#d32-forest-level-order-and-identity), [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)). A level is one TMX map
-containing an ordered chain of rooms. `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (640 px),
+containing an ordered chain of rooms. This is the Forest's legacy shape: a long corridor
+is slow to open and edit, and two rooms of one level cannot be edited in parallel (widening one moves every object to its right). The Forest is to be split
+into one map per room, after the current room reworks ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)). **Every later world is authored one map per room from the start**
+(each room its own `.tmx` with its own coordinates from 0, side caves included, plus a small per-level list of the rooms in play order); never open a new
+world as one long map. `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (832 px),
 `forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (928 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
 optional climb to one coin), `forest-sieve` (928 px), `forest-burrow` (1152 px), `forest-gate` (800 px, with the lever-gated portal), `forest-swing` (832 px) and
-`forest-verge` (928 px), whose checkpoint ends the level. `forest-3` has seventeen: `forest-nest` (1040 px), `forest-glade` (832 px), `forest-perch` (976 px), `forest-burr` (1024 px), `forest-ridge` (864 px), `forest-quill` (912 px), `forest-tumble` (1024 px), `forest-copse` (1920 px), `forest-ruts` (960 px), `forest-cones` (1088 px), `forest-teeth` (1168 px), `forest-fork` (1792 px), `forest-chimes` (864 px), `forest-wolfrun` (1040 px), `forest-thicket` (992 px), `forest-brow` (880 px) and the authored
+`forest-verge` (928 px), whose checkpoint ends the level. `forest-3` has seventeen: `forest-nest` (1152 px), `forest-glade` (1056 px), `forest-perch` (1216 px), `forest-burr` (1064 px), `forest-ridge` (1224 px), `forest-quill` (1072 px), `forest-tumble` (1024 px), `forest-copse` (1920 px), `forest-ruts` (960 px), `forest-cones` (1296 px), `forest-teeth` (1360 px), `forest-fork` (1792 px), `forest-chimes` (864 px), `forest-wolfrun` (1040 px), `forest-thicket` (992 px), `forest-brow` (880 px) and the authored
 448 px boss chamber, and the side rooms `forest-copse-den` and `forest-fork-den` (640 px each), kept out of the list (D205). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
 `forest-2` until D243 and kept their x, object ids and play; the dated sections below that name them were written then. The boss and the healer stay in `forest-3`
 until `forest-4` is built ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)). The `forest-brow` RoomExit
@@ -128,6 +132,11 @@ Every passage is at least **48 px** high ([#704](https://github.com/jlogicgames/
 - **Gate:** `tools/check_tiled_links.py` (`check_passages`) fails a map with a lower passage and names the two objects;
   `test_check_tiled_links.PassageHeightTest` pins the rule and the shipped maps in CI, and the style hook runs it on every map
   edit.
+- **Every pit has a Deadline (#975, PR 996 review):** `check_tiled_links.py` (`check_pits_have_deadline`) fails a shipped map in
+  which a column of a `Room` has no solid block 8 px under the floor line (y 312, a one-way `Platform` is no floor) and no `Deadline`
+  over it, because a hero who falls there never dies. The `forest-3` `Deadline` (id 125) spans the whole map (x -608, 27408 px wide),
+  since rooms moved to the map's far end by D243 lay pits (`forest-perch`, `forest-cones`, `forest-teeth`) past the old end of it;
+  `test_check_tiled_links.py` pins the check.
 
 ### Hint zones (#195, D33)
 
@@ -587,8 +596,18 @@ calm room put nothing at stake; a cave is a side trip under D205, whether it sho
   and uneven ground still comes with a trap (D220). A jumping stretch carries threats and is no padding (D218); the room stays under 20 s at its slowest start.
 - **The ratchet.** `RoomRulesTest.JUMP_RATCHET` lists the ordinary rooms that were below the rule when it landed; it may only shrink as
   [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973), [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974) and
-  [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) rework `forest-1`, `forest-2` and `forest-3`, and a room that passes must leave it.
+  [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) rework `forest-1`, `forest-2` and `forest-3`, and a room that passes must leave it (the rooms of `forest-3` have left it, #975).
   `forest-4` is built to the rule from its first room ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)).
+
+## A tread under floor decor is one column wide when a stick on it would read too dark (D177, #975)
+
+The floor decor installer (`tools/floor_decor.py`) lays mushrooms and sticks on the floors by a typed pattern, the floors of the rows y 240 and y 256 first. A two-high stick
+on a tread at one of those heights can measure a body under the decor floor of 0.08 against the far scenery (`check_contrast.py`, `validateContrast`: 0.070 to 0.077 for
+a curled and a forked twig in `forest-tumble`, `forest-wolfrun` and `forest-quill`). Where a stair of the rework would carry one, that tread is **one column wide (16 px)**:
+the 14 px hero still stands on it and the installer lays nothing there. No gate is relaxed and no piece is exempted. Built this way: the third tread of the stairs of
+`forest-tumble` (x 13920) and `forest-wolfrun` (x 19632), and the first step of `forest-quill` (x 832 to 848 of the room); a hero may also hop over such a tread, as the scripted
+route of `forest-wolfrun` does. The installer's turn counter moves every later stick when one is placed or lost, so after any change of a floor run `python3 tools/floor_decor.py`
+and `validateContrast` again and read the floor pieces by name, not only the room that changed.
 
 ## A room's shape (D272)
 
@@ -611,7 +630,7 @@ Each card names the room's **shape** from one fixed list. In a level, no two roo
 | `cave` | a side room only (D209) | role |
 
 A card writes the shape first, then a few words (`| Shape | pits, two gaps and a ledge |`); `RoomRulesTest` reads the first word. The ground is
-the top of the solid stack joined to the map's bottom per 16 px column, one-way platforms and walls left out (the same measure as `docs/PLAYTEST_7.md`). `RoomRulesTest.SHAPE_RATCHET` lists the levels whose rooms await the rework (`forest-1` to `forest-3`); it may only shrink, and a
+the top of the solid stack joined to the map's bottom per 16 px column, one-way platforms and walls left out (the same measure as `docs/PLAYTEST_7.md`). `RoomRulesTest.SHAPE_RATCHET` lists the levels whose rooms await the rework (`forest-1` and `forest-2`; `forest-3` left it with #975); it may only shrink, and a
 level that passes must leave it. The shape comes with the card, before the map (`kimeria-room-design`).
 
 ## Replay budget (#70)
@@ -1577,7 +1596,7 @@ Room card: [ROOM_CARDS.md](ROOM_CARDS.md#forest-fissure); trap card: [TRAPS.md](
 
 As built; since D167 the trunk, branch, first root and entrance stand elsewhere ([the table](#passages-raised-to-48-px-704-d167-2026-11-29), the room card).
 
-`forest-glade`, x 3648-4480 (832 px, 1.3 camera views), floor top y 320, a left wall at x 3648-3664 and a right wall at x 4464-4480
+`forest-glade`, x 3424-4480 (1056 px since #975, was 832 px at x 3648; 1.7 camera views), floor top y 320, a left wall at x 3424-3440 and a right wall at x 4464-4480
 (down to the floor). It is appended at the map's end (forest-2 grew from 228 to 280 tiles) and listed after
 `forest-fissure` in `Rooms`, so it is played between the fissure room and the canopy. The `Deadline` is unchanged: the room has no
 pit. Room card: [ROOM_CARDS.md](ROOM_CARDS.md#forest-glade); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#wolf-card-built-d115-331).
@@ -1675,7 +1694,7 @@ Object positions are on the room card.
 
 ## forest-2 ridge room (#525, D158, D165)
 
-`forest-ridge`, x 5952-6816 (864 px), floor top y 304, side walls at x 5952-5968 and x 6800-6816 (down to the floor). It is
+`forest-ridge`, x 5592-6816 (1224 px since #975, was 864 px at x 5952), floor top y 304, side walls at x 5592-5608 and x 6800-6816 (down to the floor). It is
 appended at the map's end (forest-2 grew from 372 to 426 tiles) and listed after `forest-hollow` in `Rooms`, so it is played
 between the hollow and the canopy. The `Deadline` is unchanged: the room has no pit. Since [#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719) the entrance is at x 5961 (5968) and the first root's left zone 88 px (80); the current figures are on the room card, the ones below are of their date. Room card:
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-ridge); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#wolf-develop-card-built-d158-525).

@@ -83,6 +83,12 @@ introduces, develops or combines, D19 times, retry cost) and keep `RoomCardsTest
 a registry row in the same change. Rule and workflow: `docs/ROOMS.md`, "Every room gives something new (D72)".
 A trap's teaching room in `docs/TRAPS.md` must match the room cards (`TrapTeachingRoomTest`).
 
+## One map per room (#977)
+
+A new world is authored one Tiled map per room, each with its own coordinates from 0 and a small per-level list of the rooms in play
+order; never one long corridor per level, so rooms can be edited in parallel. The Forest still has one map per level until
+[#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977) splits it. `docs/ROOMS.md`, the opening of "Rooms".
+
 ## Rooms are dense (D105)
 
 An ordinary room is short: 5 to 10 s mastered, up to about 17 s in a large combination, never over 20 s; a level is about 12
@@ -111,15 +117,15 @@ On the mastered route of every ordinary room (not the tutorial, a lesson, the bo
 `forest-1`, 4 in `forest-2`, 5 in `forest-3` and 6 in `forest-4`; from `forest-2` one chain of required jumps in a row beside a threat, 2 in `forest-2`, 3 in
 `forest-3` and `forest-4`. A jump is required when the hero lands 12 px higher, clears a block or log on the floor, crosses a pit or passes over a floor trap; a hop on flat floor is not counted.
 The card's `Jumps` and `Jump chain` are counted by the route test it names with `testsupport.RouteJumps`, never guessed from the map, and
-`RoomRulesTest` fails a room under its numbers; rooms below the rule stand in its shrink-only `JUMP_RATCHET` (#973 to #975). Plain geometry is still no
+`RoomRulesTest` fails a room under its numbers; rooms below the rule stand in its shrink-only `JUMP_RATCHET` (#973 and #974; #975 has landed). Plain geometry is still no
 beat (D105). `docs/ROOMS.md`, "A room asks for jumps".
 
 ## No two rooms in a row share a shape (D272)
 
 Every card has a `Shape` from the fixed list in `docs/ROOMS.md` ("A room's shape": flat, ledges, rise, descent, pits, bumps, shelves, climb, shaft, tunnel;
 arena for the boss, cave for side rooms). In a level no two rooms in a row have one shape and none is used more than twice; `RoomRulesTest` checks the
-sequence and reads flat, ledges, rise, descent, pits, bumps and shelves off the map. Write the shape on the card before the map. `forest-1` to
-`forest-3` stand in the shrink-only `SHAPE_RATCHET` until their reworks land.
+sequence and reads flat, ledges, rise, descent, pits, bumps and shelves off the map. Write the shape on the card before the map. `forest-3` has left the
+shrink-only `SHAPE_RATCHET` (#975); `forest-1` and `forest-2` stand in it until their reworks land.
 
 ## Passages are at least 48 px (D167)
 

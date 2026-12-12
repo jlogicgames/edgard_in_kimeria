@@ -321,7 +321,7 @@ class FirstMeetingPocketTest {
 
     /** #954: from the step it hears him, rolls up and unrolls below, and stays where it stands. */
     @Test void forestBurrTheHedgehog() {
-        Set<String> seen = pocket("forest-3", "forest-burr", "hedgehog", Hedgehog.class, 4680, 272, "ROLLED");
+        Set<String> seen = pocket("forest-3", "forest-burr", "hedgehog", Hedgehog.class, 4720, 272, "ROLLED");
         assertTrue(seen.contains(Hedgehog.State.SNIFF.name()), "it unrolls again: " + seen);
     }
 

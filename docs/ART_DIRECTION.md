@@ -194,7 +194,7 @@ carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3)
 
 Every death with a visible cause shows the silver thread of #228 pulling Edgard back to the room start
 ([D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)).
-The one exception is the fifth death of a run, which the book takes ([The book tells the tale](#the-book-tells-the-tale-d217-903-904)).
+The one exception is the fifth death in a room, which the book takes ([The book tells the tale](#the-book-tells-the-tale-d217-903-904)).
 
 - **Art:** `art/objects/silver-thread.grid` -> `assets/images/objects/silver-thread.png` (6 x 5, exported exactly by
   `tools/silver_thread_sprites.py`): the 1 x 2 strand, silver `d8dee9` over ink `0b0d18`, and a 5 px glint star (the
@@ -1243,7 +1243,7 @@ depends on it.
   | forest-0 | 264 droop, 1056 round fine, 1984 droop m (kept, the falling branch's tree), 2760 round and 3480 round m fine (`forest-0-platform`, since #705), 3832 broad fine, 4680 droop |
   | forest-1 | 840 broad fine, 2472 droop, 3000 broad m fine, 3696 droop m, 4552 broad fine, 5292 round (kept), 5984 broad fine (kept), 6424 droop (kept), 7016 round m fine, 7320 droop; crownless kept trunks 3168, 3264 (the climbing tree) and 6588 (the hive's tree) |
   | forest-2 | 136 round, 864 round fine (kept), 1424 broad m fine, 2000 round m, 3152 broad fine, 4888 round, 5520 droop fine |
-  | forest-3 | 164 broad, 1348 droop m fine and 2036 broad m, 4860 droop, 12852 broad m fine, 14080 broad (`forest-tumble`), 14816 round fine and 15328 broad (`forest-ruts`), 15728 round and 16536 round m (`forest-cones`), 16960 broad m fine and 17688 round (`forest-teeth`), 18072 round (`forest-chimes`), 18848 round m fine and 19600 round m (`forest-wolfrun`), 20144 broad fine (`forest-thicket`), 21000 broad m (`forest-brow`) (the new rooms of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954); with the crownless snags of the boughs 300, 840, 1708, 11204, 15820, 16036, 16396, 17908, 18952, 19496 and 21231); 3768 droop m, 4048 round m fine, 6168 broad (`forest-ridge`, with the crownless snag 6528), 6940 round and 8630 round m (`forest-copse`; between them the crownless snag 7760), 10432 droop and 11864 round m (`forest-fork`, [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)) |
+  | forest-3 | 164 broad (`forest-nest`), 3544 droop m and 3824 round fine m (`forest-glade`), 4852 droop (`forest-burr`), 5860 broad and 6712 round m (`forest-ridge`, with the crownless snag 6528; the second tree stands at the room's right end so that its last camera lights a crown, `WindRoomsTest`), 6940 round and 8630 round m (`forest-copse`), 10432 droop and 11864 round m (`forest-fork`, [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856)), 14072 droop m (`forest-tumble`, a drooping crown since #975: more leaf boxes than the broad one, for the wind floors), 14816 round fine and 15328 broad (`forest-ruts`), 18048 round (`forest-chimes`), 18848 round fine m and 19596 round m (`forest-wolfrun`), 20184 broad fine (`forest-thicket`), 20928 broad m (`forest-brow`), 21780 droop fine m and 22476 round m (`forest-perch`), 23268 broad fine m (`forest-quill`), 24240 round and 25048 round m (`forest-cones`), 25728 broad fine m and 26664 round m (`forest-teeth`); the crownless snags of the boughs 300, 840, 11204, 17908, 18952, 19496, 21231, 22140, 24332, 24548 and 24908 (positions after the rework of [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975), PR 996; `DecorTest` pins 25 crowns) |
 
   Rules of the placement: no opaque crown pixel within 12 px of a gameplay object, its travel, patrol or fall column (traps,
   levers, pickups, monsters, branches, hives, falling stones, ladders, lifts, exits), none over a solid block or play tile (the
@@ -2247,7 +2247,7 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 | About | the title and two paragraphs | two paragraphs and Back |
 | A healer scene | both portraits in their frames, side by side, the names and the thread under them | the speaker's words, a page at a time |
 | The pre-boss choice | the three ingredients in a row under the thread | the healer's words, then in their place the choices |
-| Fifth death | "No! Not like that!" in red | the child's drawing of Edgard lying dead, in red pencil; then the right leaf turns back |
+| Fifth death in a room | "No! Not like that!" in red | the child's drawing of Edgard lying dead, in red pencil; then the right leaf turns back |
 | Ending | two spreads: two leaves of text, then the arms and the last paragraph | |
 | Endpaper | "The End" and the child's drawings | the inside of the cover with the library card in its pocket |
 
@@ -2308,6 +2308,10 @@ phone); the silver thread (#228), once the healer has tied it (#495), hangs unde
   [dialogue-frame-art.png](references/dialogue-frame-art.png)); the tool test fails when an export is stale.
 - **Portrait facing:** both portraits face the viewer for now (author, 2026-11-16); the healer is never mirrored, since
   that would move his staff to the other hand.
+
+## The finds count at the level end (D274, [#980](https://github.com/jlogicgames/edgard_in_kimeria/issues/980))
+
+HUD art that is not a HUD sprite: during the 3 s level-end salute the picture shows a page and a coin with "found/total" beside each (D189, D273), on a frame (the author's correction after playing the first build, 2026-12-12). No art was authored for it. The frame is the **lit frame of the healer dialogue's portrait window**, `images/ui/dialogue-window.png` (D78/D134: a carved walnut band, gilt corners, a dusk-blue opening `3d4a68`), drawn by the same nine-patch (`HealerDialogueView.Patch`, 32 px frame, 12 px insets) round the block: the block's bounds plus 12 px on every side, so two rows span 88 to 180 px, and the icons and digits stay where they were (digits white on the opening, about 8.8 to 1). It lies behind the icons and fades with them. It is for contrast on a busy, colourful background. The icons are the **world sprites**, frame 0 of `images/objects/page.png` and `images/objects/coin.png` (16 x 16), drawn at **2x (32 px) with the Nearest filter**, so they stay whole pixels (the coin's 128 px HUD image is linear-filtered and is not used here). The digits are the 24 px `KimeriaChip` tier (D185) with the hints' one-pixel shadow. The rows sit 100 px down the 640 x 360 picture, centred, 32 px high and 4 px apart; they fade with the salute (0.3 s clear, 0.3 s in, 0.4 s out). A kind the level does not hold is not drawn, and the book is not used (D217: the HUD and the salute are not the book). The author may later want detailed HUD icons for this block (the coin already has one in `images/HUD/`, the page has none, D200); that would be new art under `kimeria-art-direction`, not a change to this block's code. The first build (no frame) was played by the author and works; the framed build is judged by measurement only (`LevelEndFinds` tests) and has not been seen by him over a real hero and room, which the open box of #980 keeps.
 
 ## HUD touch art (D55, D138, D139, D140)
 
