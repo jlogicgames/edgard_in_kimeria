@@ -167,9 +167,9 @@ class RoomTest {
         assertEquals(1, checkpoint.size());
         assertEquals(last, layout.owner(checkpoint.get(0)));
     }
-    /** Fourteen linear rooms (D243: the wolf rooms and the boss moved to forest-3; #952: seven new ones); the verge is last, its Checkpoint the level's only one. */
+    /** Fourteen linear rooms (D243: the wolf rooms and the boss moved to forest-3; #952: seven new ones); the verge is last, its Checkpoint the level's only one; then the two side rooms of the decoys (D205, #960), kept out of the linear list. */
     @Test void forestTwoRunsFromTheEntryToTheVergeWithTheCheckpointInPlayOrder() {
-        RoomLayout layout = layout("forest-2", 14, "forest-entry", "forest-walls", "forest-fissure", "forest-scree", "forest-roost", "forest-ditch", "forest-hollow", "forest-weir", "forest-canopy", "forest-sieve", "forest-burrow", "forest-gate", "forest-swing", "forest-verge");
+        RoomLayout layout = layout("forest-2", 14, "forest-entry", "forest-walls", "forest-fissure", "forest-scree", "forest-roost", "forest-ditch", "forest-hollow", "forest-weir", "forest-canopy", "forest-sieve", "forest-burrow", "forest-gate", "forest-swing", "forest-verge", "forest-burrow-cave", "forest-verge-den");
         var spawns = map("forest-2").layer("SpawnPoints");
         var checkpoints = spawns.stream().filter(o -> "Checkpoint".equals(o.type)).toList();
         assertEquals(1, checkpoints.size());

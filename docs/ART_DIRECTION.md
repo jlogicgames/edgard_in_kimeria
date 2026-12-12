@@ -194,7 +194,7 @@ carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3)
 
 Every death with a visible cause shows the silver thread of #228 pulling Edgard back to the room start
 ([D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)).
-The one exception is the fifth death of a run, which the book takes ([The book tells the tale](#the-book-tells-the-tale-d217-903-904)).
+The one exception is the fifth death in a room, which the book takes ([The book tells the tale](#the-book-tells-the-tale-d217-903-904)).
 
 - **Art:** `art/objects/silver-thread.grid` -> `assets/images/objects/silver-thread.png` (6 x 5, exported exactly by
   `tools/silver_thread_sprites.py`): the 1 x 2 strand, silver `d8dee9` over ink `0b0d18`, and a 5 px glint star (the
@@ -2247,7 +2247,7 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 | About | the title and two paragraphs | two paragraphs and Back |
 | A healer scene | both portraits in their frames, side by side, the names and the thread under them | the speaker's words, a page at a time |
 | The pre-boss choice | the three ingredients in a row under the thread | the healer's words, then in their place the choices |
-| Fifth death | "No! Not like that!" in red | the child's drawing of Edgard lying dead, in red pencil; then the right leaf turns back |
+| Fifth death in a room | "No! Not like that!" in red | the child's drawing of Edgard lying dead, in red pencil; then the right leaf turns back |
 | Ending | two spreads: two leaves of text, then the arms and the last paragraph | |
 | Endpaper | "The End" and the child's drawings | the inside of the cover with the library card in its pocket |
 
@@ -2308,6 +2308,10 @@ phone); the silver thread (#228), once the healer has tied it (#495), hangs unde
   [dialogue-frame-art.png](references/dialogue-frame-art.png)); the tool test fails when an export is stale.
 - **Portrait facing:** both portraits face the viewer for now (author, 2026-11-16); the healer is never mirrored, since
   that would move his staff to the other hand.
+
+## The finds count at the level end (D274, [#980](https://github.com/jlogicgames/edgard_in_kimeria/issues/980))
+
+HUD art that is not a HUD sprite: during the 3 s level-end salute the picture shows a page and a coin with "found/total" beside each (D189, D273), on a frame (the author's correction after playing the first build, 2026-12-12). No art was authored for it. The frame is the **lit frame of the healer dialogue's portrait window**, `images/ui/dialogue-window.png` (D78/D134: a carved walnut band, gilt corners, a dusk-blue opening `3d4a68`), drawn by the same nine-patch (`HealerDialogueView.Patch`, 32 px frame, 12 px insets) round the block: the block's bounds plus 12 px on every side, so two rows span 88 to 180 px, and the icons and digits stay where they were (digits white on the opening, about 8.8 to 1). It lies behind the icons and fades with them. It is for contrast on a busy, colourful background. The icons are the **world sprites**, frame 0 of `images/objects/page.png` and `images/objects/coin.png` (16 x 16), drawn at **2x (32 px) with the Nearest filter**, so they stay whole pixels (the coin's 128 px HUD image is linear-filtered and is not used here). The digits are the 24 px `KimeriaChip` tier (D185) with the hints' one-pixel shadow. The rows sit 100 px down the 640 x 360 picture, centred, 32 px high and 4 px apart; they fade with the salute (0.3 s clear, 0.3 s in, 0.4 s out). A kind the level does not hold is not drawn, and the book is not used (D217: the HUD and the salute are not the book). The author may later want detailed HUD icons for this block (the coin already has one in `images/HUD/`, the page has none, D200); that would be new art under `kimeria-art-direction`, not a change to this block's code. The first build (no frame) was played by the author and works; the framed build is judged by measurement only (`LevelEndFinds` tests) and has not been seen by him over a real hero and room, which the open box of #980 keeps.
 
 ## HUD touch art (D55, D138, D139, D140)
 

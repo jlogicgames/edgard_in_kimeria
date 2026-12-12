@@ -242,6 +242,7 @@ class CaveRoomsTest(unittest.TestCase):
                 self.assertNotIn(int(obj.get('gid', 0)) & pm.GID_MASK, taken, f'{path.name}: object {obj.get("id")}')
 
 
+FOREST2_TEXT = (game.TILES / 'forest-2.tmx').read_text(encoding='utf-8')
 GUARD_TEXT = (game.TILES / 'forest-1.tmx').read_text(encoding='utf-8')
 
 
@@ -264,6 +265,29 @@ class GuardCaveRoomsTest(CaveRoomsTest):
         for c in self.PIT:
             self.assertEqual([], [r for r, row in enumerate(rock) if row[c] and row[c] - self.FIRST in mounds], f'column {c}')
             self.assertEqual([], [r for r, row in enumerate(decor) if row[c]], f'column {c}')
+
+
+class Forest2CaveRoomsTest(CaveRoomsTest):
+    """forest-burrow-cave and forest-verge-den (#960): every rule above, each cave with a wall of its own."""
+    TEXT, MAP = FOREST2_TEXT, 'forest-2'
+    CAVES, ROOT = cave_rooms.caves(FOREST2_TEXT), ET.fromstring(FOREST2_TEXT)
+    FIRST = cave_first_gid(ROOT)
+    test_both_dens_are_caves = test_the_binding_figures_of_the_card = None   # the forest-3 dens' own figures
+    test_what_stands_in_a_cave_never_moves_the_floor_decor_beyond_it = None   # the copse den's stones
+    test_a_cave_nobody_typed_is_refused = None
+    test_the_grid_reader_only_copies_what_is_typed = test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave = None
+
+    def test_forest_2_has_two_caves(self):
+        self.assertEqual(['forest-burrow-cave', 'forest-verge-den'], sorted(cave[0] for cave in self.CAVES))
+
+    def test_no_two_caves_share_a_wall(self):
+        """The first 40 columns of the burrow's face and far pieces were once the guard cave's, and the den's the burrow's mirrored."""
+        walls = {name: (set(cave_rooms.ROOMS[name]['face']), set(cave_rooms.ROOMS[name]['far'])) for name in cave_rooms.ROOMS}
+        names = sorted(walls)
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                for kind, label in ((0, 'face'), (1, 'far')):
+                    self.assertLess(len(walls[a][kind] & walls[b][kind]), 4, f'{a} and {b} share their {label} pieces')
 
 
 class PlatformReachTest(unittest.TestCase):

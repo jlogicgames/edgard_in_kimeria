@@ -358,7 +358,7 @@ MIDDLE = {
     'forest-sieve': (('near-sprig', 354, 0), ('rise-reeds', 842, 130), ('near-sprig', 619, 0), ('rise-reeds', 207, 130)),
     'forest-burrow': (('near-sprig', 416, 0), ('rise-reeds', 114, 130), ('rise-fern', 1004, 112)),
     'forest-swing': (('near-sprig', 398, 0), ('rise-reeds', 167, 130), ('rise-fern', 847, 112)),
-    'forest-verge': (('near-sprig', 446, 0), ('near-sprig', 673, 0), ('rise-reeds', 502, 130), ('rise-reeds', -58, 130), ('rise-fern', 1001, 112)),
+    'forest-verge': (('near-sprig', 446, 0), ('near-sprig', 673, 0), ('rise-reeds', 502, 130), ('rise-reeds', -58, 130), ('rise-fern', 1090, 112)),
     # no stem over the wolf's mounds
     'forest-ridge': (('near-sprig', 1016, 0), ('rise-fern', -231, 112), ('rise-fern', 1474, 112), ('near-sprig', 512, 0), ('near-sprig', 260, 0), ('near-sprig', 764, 0), ('rise-reeds', 375, 130)),
     'forest-gate': (('near-sprig', 464, 0), ('rise-reeds', -42, 130), ('rise-reeds', 231, 130), ('rise-fern', 796, 112)),

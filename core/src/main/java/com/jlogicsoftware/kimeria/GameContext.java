@@ -57,9 +57,10 @@ public interface GameContext {
 
     void setDebugDraw(boolean value);
 
-    /** The Options "Sound" switch (#494): false when sound effects are off. Music has its own switch and is not read here. */
+    /** The Options "Sound" level above 0 (#494, #969): false when sound effects are off. Music has its own level and is not read here. */
     boolean playSounds();
 
+    /** The Options "Sound" level as 0..1 (1 by default). */
     float soundVolume();
 
     /** name is one of: jump, bounce, collect, hit, disappear, boss_hit, boss_restore, explosion */
@@ -75,8 +76,8 @@ public interface GameContext {
     void stopSound(String name);
 
     /**
-     * Plays the exit fanfare (the hero's raised-sword salute at a level's end, 3 s): a streamed music track, so the Options
-     * "Music" switch governs it and the "Sound" switch does not. The default plays nothing.
+     * Plays the exit fanfare (the hero's raised-sword salute at a level's end, 3 s): a streamed track that follows the Options
+     * "Sound" level (D189) and not "Music". The default plays nothing.
      */
     default void playFanfare() { }
 
@@ -115,7 +116,7 @@ public interface GameContext {
     default void beginDeathFade() { resetRoom(); }
 
     /**
-     * The hero has just been killed (#904, D217): true on the one death of a run that the child's page takes, and then the caller
+     * The hero has just been killed (#904, D217): true on the fifth death in a room, once per room (D276), that the child's page takes, and then the caller
      * shows no silver thread and keeps the time of a death by a blow, whatever killed it. A context without the page never
      * claims one.
      */

@@ -83,6 +83,12 @@ introduces, develops or combines, D19 times, retry cost) and keep `RoomCardsTest
 a registry row in the same change. Rule and workflow: `docs/ROOMS.md`, "Every room gives something new (D72)".
 A trap's teaching room in `docs/TRAPS.md` must match the room cards (`TrapTeachingRoomTest`).
 
+## One map per room (#977)
+
+A new world is authored one Tiled map per room, each with its own coordinates from 0 and a small per-level list of the rooms in play
+order; never one long corridor per level, so rooms can be edited in parallel. The Forest still has one map per level until
+[#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977) splits it. `docs/ROOMS.md`, the opening of "Rooms".
+
 ## Rooms are dense (D105)
 
 An ordinary room is short: 5 to 10 s mastered, up to about 17 s in a large combination, never over 20 s; a level is about 12

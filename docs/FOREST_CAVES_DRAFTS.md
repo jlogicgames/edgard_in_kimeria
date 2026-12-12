@@ -42,9 +42,17 @@ on one screen.
 **Built, 2026-12-11:** `forest-1-guard-cave`, the ride, one screen. Its card, with the draft's changes and the measured share (77.0 % of imprecise tries get out, the aim
 about 75 %), is in [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-guard-cave); the draft it was built from is [draft-guard.png](references/soft-caves/draft-guard.png).
 
+**Built, 2026-12-11:** the two caves of `forest-2`, 960 px each, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960). Their cards, with the draft's changes, are in
+[ROOM_CARDS.md](ROOM_CARDS.md#forest-burrow-cave) and [ROOM_CARDS.md](ROOM_CARDS.md#forest-verge-den):
+the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; [built frame](references/soft-caves/built-burrow-cave.png)), and the jaws,
+12.2 to 13.8 % (aim about 15 %; [built frame](references/soft-caves/built-verge-den.png)). Both were measured with scripted heroes (2000 tries on each of four seeds; `Forest2CavesTest` runs 1000 and holds 45 to 55 % and 11 to 17 %), not played by a person yet.
+**Open:** two caves hold page 3, the burrow's and `forest-1-hive`'s (id 1772); the hive's page 3 is removed when the pages move, and the box for it stays open in [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) until then; no uniqueness test yet.
+
 ## Four caves with a page
 
 ### `forest-burrow-cave` (`forest-2`): the snails' stair; when do I climb? ![draft](references/soft-caves/draft-burrow.png)
+
+**Built, 2026-12-11** (the card has what changed): 48.4 to 50.6 % get out. The ledges are 64 px wide, the snails stand at 520 and 690 on the floor and 578 on the fourth ledge, two stones remain.
 
 - **Holds:** page 3, on the far ledge.
 - **First screen:** one-way ledges 160-240 @ 240, 272-352 @ 176, 400-480 @ 112, 528-608 @ 176; snail 520 on the floor, snail 566 on the ledge @ 176; plain falling stones 200 and 568.
@@ -78,6 +86,8 @@ One cave holds one treasure, one coin included, so six coins in hell dens need s
 beyond the first screen is new. The portal stands on a ledge off the required route of a room already planned; no room is added.
 
 ### `forest-verge-den` (`forest-2`): the jaws; where can I stand at all? ![draft](references/soft-caves/draft-verge-den.png)
+
+**Built, 2026-12-11** (the card has what changed): 12.2 to 13.8 % get out; the leg-holds come in pairs; the portal stands at the end of `forest-verge`; the route is 21.35 s, which the author allows.
 
 - **Holds:** a coin, on the far ledge.
 - **First screen:** leg-holds 150, 290, 500; swarms 225 and 425 (y 200-290, out of step); ledge 320-400 @ 240; lance root 455; leading stone 555.

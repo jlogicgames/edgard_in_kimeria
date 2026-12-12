@@ -539,6 +539,8 @@ See the recovery boundary below.
 | Ingredients | Optional. | Healer elixirs that shorten boss fights. |
 | Coins | Optional. | Payment for elixirs and, in the planned campaign economy, extra fireballs. |
 
+**Finds count at the level end (D274, [#980](https://github.com/jlogicgames/edgard_in_kimeria/issues/980), the author, 2026-12-12):** while the hero salutes at a level's end (D189) the picture shows how many of the level's lore pages and coins the run found, as "found/total" next to a page and a coin: for example page 1/3, coin 2/2. The total is shown on purpose: it tells the player that something was missed, at the cost of telling that the level holds a secret. Digits and icons only, standing on the portrait window's frame so they read on any background (the author's correction after playing it); no percentage, deaths or time; a kind the level lacks is left out, and the tutorial and the boss's level show nothing. It counts the level's cave side rooms with the level, and a coin spent at the healer is still a coin found. The way back to a level for what it missed comes with the world map ([#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94)). The hero is safe from the moment he reaches the exit: nothing kills him during the salute, which always ends in the next level ([D275](DECISIONS.md#d275-the-hero-is-safe-during-the-level-end-salute-987-2026-12-12-details-d189-d274), [#987](https://github.com/jlogicgames/edgard_in_kimeria/issues/987)).
+
 **Accepted choice:** exploration and collection lengthen the route to a boss but
 shorten the fight. Skip collection to reach it sooner and fight longer. An elixir
 is not a condition for victory or story progress.
@@ -606,9 +608,9 @@ continuing after closing the application have different recovery boundaries.
 
 | Event | Rule |
 | --- | --- |
-| Death in a room | Restore its retry state, including ranged stock. Roll back this attempt's pickups; retain earlier secured progress. The silver thread pulls Edgard back to the room entrance under a death fade, except on the fifth death of a New Game run, where a page of the book turns back instead ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142); [D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)). |
+| Death in a room | Restore its retry state, including ranged stock. Roll back this attempt's pickups; retain earlier secured progress. The silver thread pulls Edgard back to the room entrance under a death fade, except on the fifth death in a room, where a page of the book turns back instead ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142); [D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)). |
 | First death of a New Game run | The healer's line that ties the silver thread, on the dialogue screen (`HEALER_FIRST_DEATH`, D81, D188). A flag is saved when it opens, so Continue never repeats it; New Game clears it; never on a later death, Restart Level or a collection return. A player who has not died by the first pre-boss meeting is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, D188), which sets the same flag. |
-| Fifth death of a New Game run | Once: the book opens on the child's drawing of Edgard lying dead and "No! Not like that!", and the page turns back, in place of the thread ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The room restores as on any death. |
+| Fifth death in a room | Once per room or cave (the locations between portals; each counts its own deaths, in memory only: Restart Level and Continue count again, deaths in different rooms never add up): the book opens on the child's drawing of Edgard lying dead and "No! Not like that!", and the page turns back, in place of the thread ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142), [D276](DECISIONS.md#d276-the-childs-page-comes-on-the-fifth-death-in-each-room-992-2026-12-12-amends-d217)). The room restores as on any death. |
 | Entering `forest-1-traps` or `forest-1-route` | The healer's one-line piece on the witch's traps or the fire gift, once per New Game, only on the room change (`tale` property, D188); a flag each is saved when it opens, like the first-death flag. |
 | Successful room exit | Secure results; remaining stock becomes the next room's starting stock. Entering a room saves ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). |
 | Level completion | Automatically save the next level's start. |
@@ -622,7 +624,7 @@ rather than unconditionally resetting the entire previously traversed level.
 
 Death to control (D3, measured and pinned by `KimeriaGameDeathTimingTest`, [D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)):
 a death with a visible cause gives control back after **0.967 s** (58 frames at 60 Hz; it was 1.117 s
-before the thread), a fall into a pit after **0.417 s** (unchanged), except that the fifth death of a run, a blow or a pit, takes **1.883 s** once, for the page to be read ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The thread replaced the camera pan
+before the thread), a fall into a pit after **0.417 s** (unchanged), except that the fifth death in a room, a blow or a pit, takes **1.883 s** once per room, for the page to be read ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The thread replaced the camera pan
 and the appear clip; it adds no time.
 
 Updated [D3](DECISIONS.md#d3-death-resets-the-current-room-and-respawn-is-instant)

@@ -17,7 +17,11 @@ moved for density (#617, D172)" below).
 
 The Forest levels are the tutorial `forest-0`, then `forest-1`, `forest-2` and the boss level `forest-3`
 ([D32](DECISIONS.md#d32-forest-level-order-and-identity), [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)). A level is one TMX map
-containing an ordered chain of rooms. `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (640 px),
+containing an ordered chain of rooms. This is the Forest's legacy shape: a long corridor
+is slow to open and edit, and two rooms of one level cannot be edited in parallel (widening one moves every object to its right). The Forest is to be split
+into one map per room, after the current room reworks ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)). **Every later world is authored one map per room from the start**
+(each room its own `.tmx` with its own coordinates from 0, side caves included, plus a small per-level list of the rooms in play order); never open a new
+world as one long map. `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (640 px),
 `forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (736 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
 optional climb to one coin), `forest-sieve` (928 px), `forest-burrow` (928 px), `forest-gate` (800 px, with the lever-gated portal), `forest-swing` (832 px) and
 `forest-verge` (928 px), whose checkpoint ends the level. `forest-3` has seventeen: `forest-nest` (1152 px), `forest-glade` (1056 px), `forest-perch` (1216 px), `forest-burr` (1064 px), `forest-ridge` (1224 px), `forest-quill` (1072 px), `forest-tumble` (1024 px), `forest-copse` (1920 px), `forest-ruts` (960 px), `forest-cones` (1296 px), `forest-teeth` (1360 px), `forest-fork` (1792 px), `forest-chimes` (864 px), `forest-wolfrun` (1040 px), `forest-thicket` (992 px), `forest-brow` (880 px) and the authored

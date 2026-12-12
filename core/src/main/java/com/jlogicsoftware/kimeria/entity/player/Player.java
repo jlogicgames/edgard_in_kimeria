@@ -43,6 +43,7 @@ import com.jlogicsoftware.kimeria.effects.Torch;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.LevelFinds;
 import com.jlogicsoftware.kimeria.world.RoomFade;
 
 import java.util.EnumMap;
@@ -267,6 +268,10 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private boolean isReachedCheckpoint = false;
     private RespawnPhase respawnPhase = RespawnPhase.NONE;
     private float checkpointTimer = 0f;
+    /** The length of the level-end salute, the hero's raised sword and the fanfare (D189): the level changes when it is over. */
+    public static final float SALUTE_SECONDS = 3f;
+    /** The level's finds, counted once when the salute starts (D274); null until a salute has begun. */
+    private LevelFinds saluteFinds;
     private float deathTimer = 0f;
     /** This death is the one the child's page shows (#904): no silver thread. */
     private boolean diedUnderBook;
@@ -1414,7 +1419,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
      *                  pit has nothing to look at (the player is off screen), so it resets at once.
      */
     private void die(boolean showCause) {
-        if (isGotHit || victoryWalk || game.invulnerable()) return;
+        if (isGotHit || victoryWalk || isReachedCheckpoint || game.invulnerable()) return; // at the exit the hero is safe: the salute always ends in the next level (D275)
         releaseSnare(Snare.Release.ENDED);
         level.playerDied();
         if (game.playSounds()) game.playSound("hit");
@@ -1532,6 +1537,12 @@ public class Player extends Actor<Player.State> implements CollideBody {
         if (arrivalTimer >= LANDING_POSE_SECONDS) showPull(NO_PULL);
     }
 
+    /** Seconds since the level-end salute began (0 on its first frame), or -1 when the hero is not saluting, or is dying mid-salute (D274). */
+    public float saluteElapsed() { return isReachedCheckpoint && respawnPhase == RespawnPhase.NONE ? SALUTE_SECONDS - checkpointTimer : -1f; }
+
+    /** What the level held and what the run found of it, counted when the salute began; read only while {@link #saluteElapsed} is not negative. */
+    public LevelFinds saluteFinds() { return saluteFinds; }
+
     /** F5 dev hotkey: reach a checkpoint without walking to one. */
     public void debugTriggerCheckpoint() {
         if (!isReachedCheckpoint && respawnPhase == RespawnPhase.NONE) {
@@ -1542,10 +1553,11 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private void reachedCheckpoint() {
         if (level.hasBossEncounter()) return;
         level.keepPickups();
+        saluteFinds = level.finds(); // after keepPickups: the pickups of this walk are secured, so they count (D274)
         isReachedCheckpoint = true;
         game.playFanfare(); // the salute has its own music, no longer the "disappear" voice
         setState(State.DISAPPEARING);
-        checkpointTimer = 3f;
+        checkpointTimer = SALUTE_SECONDS;
     }
 
     /**

@@ -86,6 +86,18 @@ public final class ArtifactInventory {
         return pagesCache;
     }
 
+    /**
+     * The lore pages of {@code level} that are secured (found and kept past a room exit, a checkpoint or a level change), for the level-end count (D274).
+     * Counted per level from the pickups (a Continue brings them back with the room save, D226), not from {@link #pagesMask}, which is global and
+     * says only which of the six pages the run holds. Not per frame.
+     */
+    public int pagesSecured(String level, java.util.Set<Integer> mapPages) {
+        int count = 0;
+        for (Pickup pickup : kept.values())
+            if (pickup.type() == ItemType.PAGE && pickup.level().equals(level) && mapPages.contains(pickup.objectId())) count++; // only pages the map still holds: a stale id in a save never makes found exceed total
+        return count;
+    }
+
     /** The pages that survive a death: what a level save writes. Allocation free. */
     public int securedPagesMask() {
         if (securedCache < 0) securedCache = restoredPages | pagesOf(kept);

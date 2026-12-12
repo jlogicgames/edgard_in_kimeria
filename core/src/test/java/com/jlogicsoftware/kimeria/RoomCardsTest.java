@@ -610,7 +610,7 @@ class RoomCardsTest {
 
     @Test void everyShippedRoomHasACardThatGivesTheEnforcedNovelty() throws IOException {
         List<Room> rooms = shippedRooms();
-        assertEquals(52, rooms.size(), "forest-0 has six rooms, forest-1 twelve and one side room, forest-2 fourteen, forest-3 seventeen and two side rooms (D243, #954, #960): update this count with a new card");
+        assertEquals(54, rooms.size(), "forest-0 has six rooms, forest-1 twelve and one side room, forest-2 fourteen and two side rooms, forest-3 seventeen and two side rooms (D243, #954, #960): update this count with a new card");
         List<String> problems = problems(shippedCards(), rooms);
         assertTrue(problems.isEmpty(), "docs/ROOM_CARDS.md is out of step with the maps (D72):\n  " + String.join("\n  ", problems));
     }

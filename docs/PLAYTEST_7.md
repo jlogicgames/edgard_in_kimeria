@@ -34,6 +34,8 @@ The author played every room of `forest-1` to `forest-3` through. The remarks sa
 | [#953](https://github.com/jlogicgames/edgard_in_kimeria/issues/953) | `forest-2` leads into `forest-3`, and Continue works in both | the author's run, accepted by the author |
 | [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) | Every new `forest-3` room is played through, every danger seen before it kills (D71) | the author's run, accepted by the author |
 
+**Checked again on 2026-12-12.** The author went through [#945](https://github.com/jlogicgames/edgard_in_kimeria/issues/945), [#949](https://github.com/jlogicgames/edgard_in_kimeria/issues/949), [#950](https://github.com/jlogicgames/edgard_in_kimeria/issues/950) and [#951](https://github.com/jlogicgames/edgard_in_kimeria/issues/951) in the running game, saw each in play and approved it: the stone that strikes ahead is told apart from a plain stone before it falls (#945, the one box that waited for a player), and the three boxes above are now the author's own sight, no longer an acceptance by silence. The four issues are closed.
+
 The box of [#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942), "the author plays the whole Forest through", stays open: `forest-4` is not built.
 
 ## How the rooms were measured

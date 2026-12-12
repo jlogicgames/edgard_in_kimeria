@@ -71,6 +71,8 @@ public class Hud {
     private final GlyphLayout measureLayout = new GlyphLayout(), shadowLayout = new GlyphLayout(), textLayout = new GlyphLayout(),
         fpsLayout = new GlyphLayout(), coinLayout = new GlyphLayout();
     private final Matrix4 previousProjection = new Matrix4();
+    /** The count of pages and coins found, drawn during the level-end salute only (D274). */
+    private final LevelEndFinds levelEnd;
     /** The width of {@link #FPS_WIDTH_SAMPLE}, measured once on first use (NaN until then). */
     private float fpsSampleWidth = Float.NaN;
     /** The coin count as text, rebuilt only when the count changes (the text and its layout are an event, not a frame). */
@@ -96,6 +98,7 @@ public class Hud {
         textCamera.update();
         textProjection = textCamera.combined.cpy();
         bossHud = new BossHud(assets, game, textProjection, logicalWidth, logicalHeight);
+        levelEnd = new LevelEndFinds(assets, textProjection, logicalWidth, logicalHeight);
     }
 
     /**
@@ -161,6 +164,14 @@ public class Hud {
         batch.setProjectionMatrix(previousProjection);
         bossHud.render(batch, boss, empowered);
     }
+
+    /** The level-end count (D274): drawn only while {@code player} salutes at a level's end, in the salute's own time, over the world and under the hints and the touch controls. */
+    public void renderLevelEnd(Batch batch, Player player) {
+        levelEnd.render(batch, player.saluteElapsed(), player.saluteFinds());
+    }
+
+    /** The level-end count's layout, for the layout tests. */
+    public LevelEndFinds levelEnd() { return levelEnd; }
 
     /**
      * Two independent hint channels (#211): the map-authored zone message (delayed, animated, lingering) and
