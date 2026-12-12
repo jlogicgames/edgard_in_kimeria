@@ -539,6 +539,8 @@ See the recovery boundary below.
 | Ingredients | Optional. | Healer elixirs that shorten boss fights. |
 | Coins | Optional. | Payment for elixirs and, in the planned campaign economy, extra fireballs. |
 
+**Finds count at the level end (D274, [#980](https://github.com/jlogicgames/edgard_in_kimeria/issues/980), the author, 2026-12-12):** while the hero salutes at a level's end (D189) the picture shows how many of the level's lore pages and coins the run found, as "found/total" next to a page and a coin: for example page 1/3, coin 2/2. The total is shown on purpose: it tells the player that something was missed, at the cost of telling that the level holds a secret. Digits and icons only; no percentage, deaths or time; a kind the level lacks is left out, and the tutorial and the boss's level show nothing. It counts the level's cave side rooms with the level, and a coin spent at the healer is still a coin found. The way back to a level for what it missed comes with the world map ([#94](https://github.com/jlogicgames/edgard_in_kimeria/issues/94)).
+
 **Accepted choice:** exploration and collection lengthen the route to a boss but
 shorten the fight. Skip collection to reach it sooner and fight longer. An elixir
 is not a condition for victory or story progress.

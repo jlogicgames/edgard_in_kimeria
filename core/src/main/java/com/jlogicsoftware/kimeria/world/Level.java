@@ -404,6 +404,8 @@ public class Level implements WorldObject {
     private final Map<Integer, WorldObject> roomStateOwners = new HashMap<>();
     private boolean revisiting, fightCommitted, brewed, healerMet;
     private final Set<Integer> authoredCoins = new HashSet<>();
+    /** The ids of the lore pages the map holds, its cave side rooms' among them (D274). */
+    private final Set<Integer> authoredPages = new HashSet<>();
     /** Ids of mechanisms that some Trigger points at through its {@code target} object property. */
     private final Set<Integer> referencedMechanisms = new HashSet<>();
     /** What the healer asks in coins, the map's {@code coinPrice} (D227); 0 in a level that sells no elixir. */
@@ -1260,6 +1262,8 @@ public class Level implements WorldObject {
         for (TiledObject o : map.layer("SpawnPoints")) {
             if ("Collectable".equals(o.type) && ItemType.fromMapName(o.name) == ItemType.COIN)
                 authoredCoins.add(o.id);
+            else if ("Collectable".equals(o.type) && ItemType.fromMapName(o.name) == ItemType.PAGE)
+                authoredPages.add(o.id);
         }
         spawnObjects();
         addCollisions();
@@ -1338,6 +1342,14 @@ public class Level implements WorldObject {
     public boolean priceMet() { return coinPrice > 0 && coinsHeld() >= coinPrice; }
     /** The coins this level's map holds and how many of them are secured, for tests; the healer counts {@link #coinsHeld} (D227). */
     public int forestCoinTotal() { return authoredCoins.size(); }
+    /**
+     * The level-end count (D274, #980): the pages and the coins of this map, its cave side rooms included, and how many are secured. Call it after
+     * {@link #keepPickups}, as the salute does, so that what was picked up on the way to the checkpoint counts. Coins come from the secured pickups, so
+     * coins paid to the healer still count as found. Allocates once: the salute takes it once, never per frame.
+     */
+    public LevelFinds finds() {
+        return new LevelFinds(game.artifacts().pagesSecured(name, authoredPages), authoredPages.size(), forestCoinsSecured(), authoredCoins.size());
+    }
     public int forestCoinsSecured() {
         return (int) authoredCoins.stream().filter(keptPickups::contains).count();
     }

@@ -2309,6 +2309,10 @@ phone); the silver thread (#228), once the healer has tied it (#495), hangs unde
 - **Portrait facing:** both portraits face the viewer for now (author, 2026-11-16); the healer is never mirrored, since
   that would move his staff to the other hand.
 
+## The finds count at the level end (D274, [#980](https://github.com/jlogicgames/edgard_in_kimeria/issues/980))
+
+HUD art that is not a HUD sprite: during the 3 s level-end salute the picture shows a page and a coin with "found/total" beside each (D189, D273). No art was authored for it. The icons are the **world sprites**, frame 0 of `images/objects/page.png` and `images/objects/coin.png` (16 x 16), drawn at **2x (32 px) with the Nearest filter**, so they stay whole pixels (the coin's 128 px HUD image is linear-filtered and is not used here). The digits are the 24 px `KimeriaChip` tier (D185) with the hints' one-pixel shadow. The rows sit 100 px down the 640 x 360 picture, centred, 32 px high and 4 px apart; they fade with the salute (0.3 s clear, 0.3 s in, 0.4 s out). A kind the level does not hold is not drawn, and the book is not used (D217: the HUD and the salute are not the book). The author may later want detailed HUD icons for this block (the coin already has one in `images/HUD/`, the page has none, D200); that would be new art under `kimeria-art-direction`, not a change to this block's code. Judged by measurement only (`LevelEndFinds` tests); not seen over a real hero and room in the running game, which the open box of #980 keeps.
+
 ## HUD touch art (D55, D138, D139, D140)
 
 The touch controls are HUD art (separate 64x64 and 32x32 baked sprites, linear filter, never a world sprite). Source grids live in
