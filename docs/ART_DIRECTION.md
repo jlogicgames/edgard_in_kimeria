@@ -194,7 +194,7 @@ carry idle 11, carry run 8, carry jump 4, carry fall 4, throw 3, land 1, pull 3)
 
 Every death with a visible cause shows the silver thread of #228 pulling Edgard back to the room start
 ([D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16)).
-The one exception is the fifth death of a run, which the book takes ([The book tells the tale](#the-book-tells-the-tale-d217-903-904)).
+The one exception is the fifth death in a room, which the book takes ([The book tells the tale](#the-book-tells-the-tale-d217-903-904)).
 
 - **Art:** `art/objects/silver-thread.grid` -> `assets/images/objects/silver-thread.png` (6 x 5, exported exactly by
   `tools/silver_thread_sprites.py`): the 1 x 2 strand, silver `d8dee9` over ink `0b0d18`, and a 5 px glint star (the
@@ -2247,7 +2247,7 @@ game on a placed ledge ([#777](https://github.com/jlogicgames/edgard_in_kimeria/
 | About | the title and two paragraphs | two paragraphs and Back |
 | A healer scene | both portraits in their frames, side by side, the names and the thread under them | the speaker's words, a page at a time |
 | The pre-boss choice | the three ingredients in a row under the thread | the healer's words, then in their place the choices |
-| Fifth death | "No! Not like that!" in red | the child's drawing of Edgard lying dead, in red pencil; then the right leaf turns back |
+| Fifth death in a room | "No! Not like that!" in red | the child's drawing of Edgard lying dead, in red pencil; then the right leaf turns back |
 | Ending | two spreads: two leaves of text, then the arms and the last paragraph | |
 | Endpaper | "The End" and the child's drawings | the inside of the cover with the library card in its pocket |
 

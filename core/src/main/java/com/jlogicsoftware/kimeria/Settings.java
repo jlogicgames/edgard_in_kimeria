@@ -31,9 +31,8 @@ public final class Settings {
      */
     public static final String KEY_FIRST_DEATH_TOLD = "first-death-told";
     /**
-     * How many times the hero has died in the current run, counted no further than the death that opens the child's page (#904,
-     * D217): zero is written when a New Game starts and the new count at each death. Absent (a save from before the page) counts
-     * as past it.
+     * Legacy (#904, D217, D276): the run's death count, kept by the first build of the child's page. The count is now per location and
+     * lives in memory, so nothing writes this key; a New Game's clear still removes it from a save that has it.
      */
     public static final String KEY_RUN_DEATHS = "run-deaths";
     /**
