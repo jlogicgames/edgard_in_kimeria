@@ -17,7 +17,7 @@ import com.badlogic.gdx.Input;
  * </ul>
  */
 public final class ForkDenRoute {
-    public static final int RIGHT = 1, LEFT = 2, JUMP = 4, SWORD = 8;
+    public static final int RIGHT = 1, LEFT = 2, JUMP = 4, SWORD = 8, PICK = 16, THROW = 32;
 
     /** The fastest escape the search found, without the Mushroom. */
     public static final int[][] ESCAPE = {
@@ -88,6 +88,8 @@ public final class ForkDenRoute {
         if ((m & LEFT) != 0) held.add(Input.Keys.A);
         if ((m & JUMP) != 0) { held.add(Input.Keys.J); if (fresh[frame]) pressed.add(Input.Keys.J); }
         if ((m & SWORD) != 0 && fresh[frame]) pressed.add(Input.Keys.K);
+        if ((m & PICK) != 0 && fresh[frame]) { held.add(Input.Keys.W); pressed.add(Input.Keys.W); }   // pick up or put down (#960: the copse den's stones)
+        if ((m & THROW) != 0 && fresh[frame]) { held.add(Input.Keys.L); pressed.add(Input.Keys.L); }
     }
 
     /** The segments a human cannot time to the frame: the end of a first wait, the start of every jump and of every sword press. */
