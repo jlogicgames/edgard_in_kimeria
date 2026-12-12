@@ -20,7 +20,9 @@ import java.util.Set;
  */
 final class ForestFissureRoute {
     /** The waiting places, in map x of the hero's body front (right edge), and the jump points: over the pit from its lip (x 3264), off the branch. */
-    static final float FLOOR_WAIT_GAP = 12f, BRANCH_WAIT = 3340f, PIT_JUMP = 3258f, LEDGE_JUMP = 3365f;
+    static final float FLOOR_WAIT_GAP = 12f, BRANCH_WAIT = 15500f, PIT_JUMP = 15418f, LEDGE_JUMP = 15525f;
+    /** The two blocks before the first root (#974): the faces the hero jumps from, in map x of his front. */
+    static final float[] HOP_FACES = {15104f, 15216f};
     static final float BRANCH_TOP = 240f, LEDGE_TOP = 192f;
     /** At the floor fissure go when the cycle is this young: a jet has just ended. */
     static final float FLOOR_CUE = 1f;
@@ -33,6 +35,7 @@ final class ForestFissureRoute {
     private final Beetle beetle;
     private final boolean fire;
     private boolean floorGo, branchGo, firstJump, secondJump, fired;
+    private int hops;
 
     /** The lure: the answer that needs no charge. */
     ForestFissureRoute(Level level) { this(level, false); }
@@ -76,6 +79,10 @@ final class ForestFissureRoute {
             }
             return;
         }
+        if (hops < HOP_FACES.length && ground && feet > 300f && front >= HOP_FACES[hops] - 1f) {
+            held.add(Input.Keys.D); held.add(Input.Keys.J); pressed.add(Input.Keys.J); hops++; return;
+        }
+        if (hops > 0 && !ground && !firstJump) { held.add(Input.Keys.D); held.add(Input.Keys.J); return; }
         float floorColumn = floor.centerX() - EmberFissure.JET_WIDTH / 2f;
         if (!floorGo && front > floorColumn - FLOOR_WAIT_GAP) floorGo = justEnded(floor, FLOOR_CUE);
         boolean pastFloor = floorGo || front <= floorColumn - FLOOR_WAIT_GAP;

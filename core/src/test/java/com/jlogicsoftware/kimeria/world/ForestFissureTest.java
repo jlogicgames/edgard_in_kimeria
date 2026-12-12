@@ -78,7 +78,8 @@ class ForestFissureTest {
         assertTrue(level.staticPlatforms().stream().noneMatch(p -> p.getX() <= floor.centerX() && floor.centerX() <= p.getX() + p.getWidth()),
             "the first fissure is met alone, on open floor");
         Rectangle room = level.currentRoomBounds();
-        assertEquals(640f, room.width, 0.01f, "one screen: both fissures are in view from the entrance");
+        assertEquals(832f, room.width, 0.01f, "a screen and a third (#974)");
+        assertTrue(branch.centerX() + EmberFissure.JET_WIDTH < room.x + 640f, "both fissures are in view from the entrance");
         assertEquals(2, level.objects.stream().filter(o -> o instanceof com.jlogicsoftware.kimeria.entity.objects.LethalHazard).count(), "no other trap");
         assertEquals(1, level.objects.stream().filter(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>).count(),
             "one monster: the beetle on the ledge (#327)");
@@ -128,6 +129,7 @@ class ForestFissureTest {
         for (float delay = 0f; delay < CYCLE; delay += OFFSET_STEP) {
             Level level = room();
             float floorColumn = ForestFissureRoute.fissures(level).get(0).centerX() + EmberFissure.JET_WIDTH;
+            level.player.position.set(15300f - level.player.hitbox.offsetX, level.player.position.y); // past the two blocks (#974)
             held.clear();
             settle(level, Math.round(delay * 60));
             int frames = 0;
@@ -167,7 +169,7 @@ class ForestFissureTest {
         int landed = 0;
         ForestFissureRoute.fissures(room()).get(1).columnInto(column);
         // Every take-off that has not yet passed the column: from the branch's left end to the body just short of it.
-        for (float x = 3300f; x <= column.x - 14f; x++) for (int walk = 0; walk <= 40; walk++) {
+        for (float x = 15460f; x <= column.x - 14f; x++) for (int walk = 0; walk <= 40; walk++) {
             Level level = room();
             level.player.position.set(x - level.player.hitbox.offsetX, ForestFissureRoute.BRANCH_TOP - 48);
             level.player.velocity().setZero();
@@ -196,16 +198,16 @@ class ForestFissureTest {
 
     // -- the beetle on the ledge (#327, D100, D101) --
 
-    /** The beetle (24 x 16, map x 3508, offNeg 0, offPos 2): its centre crawls x 3520-3552, so its blast covers at most x 3480-3592. */
-    private static final float BEETLE_X = 3508, BEETLE_CENTRE_MIN = 3520, BEETLE_CENTRE_MAX = 3552;
-    private static final float LEDGE_LIP = 3424, EXIT_X = 3600, LIP_CENTRE = 3440;
+    /** The beetle (24 x 16, map x 15668, offNeg 0, offPos 2): its centre crawls x 15680-15712, so its blast covers at most x 15640-15752. */
+    private static final float BEETLE_X = 15668, BEETLE_CENTRE_MIN = 15680, BEETLE_CENTRE_MAX = 15712;
+    private static final float LEDGE_LIP = 15584, EXIT_X = 15760, LIP_CENTRE = 15600;
     /**
      * Pinned measurements (#327), scripted hero at 60 frames per second, held to {@link #PIN_MARGIN} (D68): the lure and the
      * fireball from the entrance; the death in the burst from the entrance at start offset 0 and at worst over the offsets
      * (seconds from entering, the wait included); the mastered route over the offsets, fastest and slowest.
      */
-    private static final float LURE_S = 7.17f, FIREBALL_S = 6.72f, DEATH_S = 6.25f, DEATH_WORST_S = 9.83f, DEATH_WORST_AFTER_WAIT_S = 6.43f, ROUTE_FASTEST_S = 4.78f,
-        ROUTE_SLOWEST_S = 7.67f;
+    private static final float LURE_S = 7.15f, FIREBALL_S = 6.70f, DEATH_S = 6.23f, DEATH_WORST_S = 9.85f, DEATH_WORST_AFTER_WAIT_S = 8.15f, ROUTE_FASTEST_S = 6.47f,
+        ROUTE_SLOWEST_S = 9.35f;
     private static final float PIN_MARGIN = 0.1f;
 
     private float heroRight(Level level) { Rectangle b = level.player.hitboxBounds(); return b.x + b.width; }
@@ -379,7 +381,7 @@ class ForestFissureTest {
             assertEquals(longer ? "o".repeat(phases.length()) : WALK_PAST_PHASES, phases.toString(), "assist " + longer);
         }
     }
-    private static final String WALK_PAST_PHASES = "ooxxxxxxxxxxxxxxxxxxxxxxxxoo";
+    private static final String WALK_PAST_PHASES = "ooxxxxxxxxxxxxxxxxxxxxxxxooo";
 
     @Test void aRetryRebuildsTheBeetleAtItsSpawn() {
         Level level = room();

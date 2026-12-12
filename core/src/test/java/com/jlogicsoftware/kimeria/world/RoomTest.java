@@ -297,7 +297,7 @@ class RoomTest {
         level.enterNextRoom(player());
         assertEquals(new Vector2(6920, 256), level.player.position, "forest-ditch entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(5248, 256), level.player.position, "forest-hollow entrance (#645)");
+        assertEquals(new Vector2(16992, 256), level.player.position, "forest-hollow entrance (#645)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(7800, 256), level.player.position, "forest-weir entrance (#952)");
         level.enterNextRoom(player());
@@ -309,13 +309,13 @@ class RoomTest {
         assertFalse(level.objects.stream().anyMatch(Checkpoint.class::isInstance));
         assertTrue(enemy.isRemoved());
         level.enterNextRoom(player());
-        assertEquals(new Vector2(10184, 256), level.player.position, "forest-sieve entrance (#952)");
+        assertEquals(new Vector2(10184, 208), level.player.position, "forest-sieve entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(11112, 256), level.player.position, "forest-burrow entrance (#952)");
+        assertEquals(new Vector2(15816, 256), level.player.position, "forest-burrow entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(9408, 256), level.player.position, "forest-gate entrance (#852)");
+        assertEquals(new Vector2(9408, 240), level.player.position, "forest-gate entrance (#852)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(3656, 256), level.player.position, "forest-swing entrance (#952)");
+        assertEquals(new Vector2(3656, 208), level.player.position, "forest-swing entrance (#952)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(12040, 256), level.player.position, "forest-verge entrance (#952)");
         level = forestThreeStart();

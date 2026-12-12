@@ -45,20 +45,20 @@ Order and number stay. Four rooms let a blind run through too often (the limit i
 
 | # | Room | Role | Threats | Knot | Ground | Time | New (D72) | Side room, finds |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `forest-entry` (today) | variation | YellowMob, Bat, leg-hold | a second leg-hold on the lip of the last pit, the Bat crossing at jump height | stair, two pits | 5.5 s (6) | introduces YellowMob, leg-hold | no coin (D230) |
-| 2 | `forest-walls` (today) | variation | YellowMob, RedMob | a Bat across the leap to the second wall: wait on the top branch | climb, two walls | 5.8 s (7) | develops the branch climb | the Bat ingredient leaves |
-| 3 | `forest-fissure` (today) | variation | two lance roots, beetle | the root lances through the branch, the beetle waits above | climb to a ledge | 8.6 s (9) | introduces the lance root | page 3 on the way |
+| 1 | `forest-entry` (today) | variation | YellowMob, Bat, leg-hold | a second leg-hold on the lip of the last pit, the Bat crossing at jump height | stair, two pits, a 48 px terrace at the exit | 5.5 s (6) | introduces YellowMob, leg-hold | no coin (D230) |
+| 2 | `forest-walls` (today) | variation | YellowMob, RedMob | a Bat across the leap to the second wall: wait on the top branch | climb, two walls | 6.9 s (8.7) | develops the branch climb | the Bat ingredient leaves |
+| 3 | `forest-fissure` (today) | variation | two lance roots, beetle | the root lances through the branch, the beetle waits above | climb to a ledge, two 32 px blocks before the first root | 7.2 s (9.4) | introduces the lance root | page 3 on the way |
 | 4 | `forest-scree` (new) | variation | leading stone, thorn root, YellowMob | a leading stone, then a log that crumbles: stop, and then do not | first bumps of 16 px | 9.5 s (10) | develops the falling stone: it strikes ahead | |
-| 5 | `forest-roost` (today) | variation | thorn root, flying beetle, stone | the beetle dives, and its stone becomes a leading one | flat, one ledge | 5.2 s (7) | introduces the flying beetle | |
+| 5 | `forest-roost` (today) | variation | thorn root, flying beetle, stone | the beetle dives, and its stone becomes a leading one | flat, one ledge | 5.5 s (7) | introduces the flying beetle | |
 | 6 | `forest-ditch` (new) | combination | leg-hold, Bat, snail | a leg-hold between two pits, the gob coming along the floor | two short pits, one of 80 px | 8.4 s (10.5) | combines leg-hold + snail: no standing still for the jaws | |
-| 7 | `forest-hollow` (today) | variation | two swarms, thorn root | the second swarm sinks over a second root | flat | 9.1 s (11.7) | introduces the swarm | |
-| 8 | `forest-weir` (new) | combination | leading stone, swarm, RedMob | **stone, then swarm**: stop for one, go for the other | a step up, a step down | 8.3 s (10.6) | combines leading stone + swarm | |
-| 9 | `forest-canopy` (today, earlier) | challenge | RedMob, false fungus, vine, root, stone | a leading stone beside the exploding root | platforms over a drop | 8.2 s (9) | introduces the vine, the false fungus | page 5 leaves; one coin high over the vine (D230) |
-| 10 | `forest-sieve` (new) | combination | thorn root, swarm, beetle | **pit, stake and swarm** in one jump | two pits with a stake past the lip | 7.3 s (12) | combines proximity thorn + swarm over a pit | |
-| 11 | `forest-burrow` (new) | variation | deadfall, beetle, snail | a jump over the trip vine comes down on the beetle, running on meets the log | a bank of 32 px, a pit | 11 s (11) | introduces the side-room portal | **soft cave**: page 2, a coin |
-| 12 | `forest-gate` (today) | variation | RedMob, leg-hold | a leading stone over the snapped leg-hold | flat | 6.5 s (7.5) | introduces the lever portal | |
-| 13 | `forest-swing` (new) | combination | vine, hive, running platform | a platform that carries him under the vine, to an islet under the hive | a wide pit | 8.4 s (16.1) | combines vine + running platform | |
-| 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm | the root's clock, a leading stone at its foot, a swarm behind | two pits, a step | 9.5 s (13.1) | combines lance root + leading stone | |
+| 7 | `forest-hollow` (today) | variation | two swarms, thorn root, thorn tuft | the second swarm sinks over a second root; the leap over both lands on a step with a thorn tuft before the exit | flat, two steps at the exit | 13.5 s (13.6) | introduces the swarm | |
+| 8 | `forest-weir` (new) | combination | leading stone, swarm, RedMob | **stone, then swarm**: stop for one, go for the other | a step up, a step down, two steps at the exit, the RedMob on the first | 8.4 s (11.9) | combines leading stone + swarm | |
+| 9 | `forest-canopy` (today, earlier) | challenge | RedMob, false fungus, vine, root, stone | a leading stone beside the exploding root | platforms over a drop, a hurdle block at the start | 8.6 s (9.6) | introduces the vine, the false fungus | page 5 leaves; one coin high over the vine (D230) |
+| 10 | `forest-sieve` (new) | combination | thorn root, swarm, beetle | **pit, stake and swarm** in one jump | a 48 px start terrace that steps down to the first pit, two pits with a stake past the lip | 7.3 s (12) | combines proximity thorn + swarm over a pit | |
+| 11 | `forest-burrow` (new) | variation | deadfall, beetle, snail, YellowMob | a jump over the trip vine comes down on the beetle, running on meets the log | a bank of 32 px, a pit, two steps with a YellowMob on the first | 13.1 s (13.9) | introduces the side-room portal | **soft cave**: page 2, a coin |
+| 12 | `forest-gate` (today) | variation | RedMob, leg-hold | a leading stone over the snapped leg-hold | a 16 px start step, blocks, a 48 px terrace | 7.5 s (8.0) | introduces the lever portal | |
+| 13 | `forest-swing` (new) | combination | vine, hive, running platform | a platform that carries him under the vine, to an islet under the hive | a 48 px start terrace that steps down to where the platform is boarded, a wide pit | 8.0 s (15.7) | combines vine + running platform | |
+| 14 | `forest-verge` (new) | challenge | leading stone, lance root, YellowMob, swarm | the root's clock, a leading stone at its foot, a swarm behind | two pits, a step, two steps in the entrance | 10.7 s (14.3) | combines lance root + leading stone | |
 
 ## forest-3: 16 rooms, two knots each
 
