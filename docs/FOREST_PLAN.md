@@ -25,7 +25,7 @@ strikes ahead is written *leading stone*.
 A clean run of all of it is about 12 minutes, three times today's. 37 new rooms; new caves: four soft ones and, in `forest-4`, two hard dens. The Forest grows from 29 rooms and the boss to 66 and the boss.
 It is the shortest stage: the Swamp, the Steppe and the Fortress have five, six and seven levels (D219).
 
-Built so far (2026-12-11): `forest-3` holds all sixteen rooms of its table (today's four reworked, and nest, perch, burr, quill, tumble, ruts, cones, teeth, chimes, wolfrun, thicket and brow of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954), measured), the two dens and, until `forest-4` is built ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)), the healer, the
+Built so far (2026-12-11; `forest-3` reworked to the jump and shape rules on 2026-12-12, [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975), the times of its table are the reworked ones): `forest-3` holds all sixteen rooms of its table (today's four reworked, and nest, perch, burr, quill, tumble, ruts, cones, teeth, chimes, wolfrun, thicket and brow of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954), measured), the two dens and, until `forest-4` is built ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)), the healer, the
 boss and the Bat; `forest-2` has all fourteen rooms of its table ([#952](https://github.com/jlogicgames/edgard_in_kimeria/issues/952), the times of the new ones are measured), without the soft cave ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960); [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
 
 ## forest-1: which rooms changed

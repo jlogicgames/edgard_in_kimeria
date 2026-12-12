@@ -75,7 +75,7 @@ The feedback arrived in Russian; it is translated here. F-numbers follow the ord
 
 ## Where the reworks stand
 
-- **`forest-3`** ([#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975), 2026-12-12): all sixteen ordinary rooms are rebuilt to D271 and D272 and each card carries its `Shape`, `Jumps` and `Jump chain`; the level's mastered time grows from about 3 min 24 s to about 3 min 45 s (`docs/FOREST_PLAN.md`). The four trunk rooms now differ in ground, the magpie leaves `forest-ridge` and `forest-wolfrun` (it stood in 7 of 16 rooms), and no room is over 20 s at its slowest start in either setting of the longer-warnings assist. Every number is a scripted hero's, none was played by a person, so the issue stays open until the author plays the level.
+- **`forest-3`** ([#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975), 2026-12-12): all sixteen ordinary rooms are rebuilt to D271 and D272 and each card carries its `Shape`, `Jumps` and `Jump chain`; the level's mastered time grows from about 3 min 24 s to about 3 min 45 s (`docs/FOREST_PLAN.md`). The four trunk rooms now differ in ground, the magpie leaves `forest-ridge` and `forest-wolfrun` (it stood in 7 of 16 rooms), and no room is over 20 s at its slowest start in either setting of the longer-warnings assist. Every number is a scripted hero's, none was played by a person, so the issue stays open until the author plays the level. Landed in [PR 996](https://github.com/jlogicgames/edgard_in_kimeria/pull/996); the decision and the one pin that moved (`DecorTest`, crowns of `forest-3` 24 to 25) are in [D270](DECISIONS.md#d270-seventh-playtest-the-forest-asks-for-jumps-and-variety-971-to-975-2026-12-11).
 
 ## Patterns
 

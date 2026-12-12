@@ -7842,6 +7842,12 @@ points above are met where the text does not say, and what was added:
 - **Rejected:** reworking the flat rooms without a rule; the rule for new rooms only; 4/6/8 or 2/3/4 jumps; more rooms instead of longer ones; waiting for `forest-4` and the
   timed run; leaving the repeats.
 - **Not amended yet:** D105 (plain geometry stays out of the beat count), D220 (uneven ground with a trap) and D72 stand; the two new rules add to them when they land.
+- **Landed for `forest-3` ([#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975), PR 996, 2026-12-12):** all sixteen ordinary rooms are rebuilt to D271 and D272, their cards carry `Shape`, `Jumps` and `Jump chain`, and
+  no `forest-3` room stands in `JUMP_RATCHET` or `SHAPE_RATCHET` any more. Mastered time grew from about 3 min 24 s to about 3 min 45 s; no room is over 20 s at its slowest start in either setting of the longer-warnings
+  assist; `BlindRunnerTest` passes 0 of 100 in every room. **Pin changed, with the measured value:** `DecorTest` crowns of `forest-3` 24 to 25 (a second tree at the right end of `forest-ridge`, the only place in
+  x 6256 to 6700 that passes D76, so that the last camera lights a crown for `WindRoomsTest`; the `forest-tumble` tree became a drooping crown for the same floors). No tolerance or floor of any gate was lowered.
+  **A rule learned:** a stick on a two-column tread at y 240 or y 256 can fall under the decor floor of 0.08 (0.070 to 0.077 measured), so such a tread is one column wide (`docs/ROOMS.md`, "A tread under floor decor").
+  Every time is a scripted hero's: no person has played the rooms, so the box "check in the running game" of #975 stays open.
 - **Tracked in:** [#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942).
 
 
@@ -7849,7 +7855,7 @@ points above are met where the text does not say, and what was added:
 
 - **Status:** the numbers are the author's (D270); the definitions below (what counts as required, a chain, the exemptions) are proposed and wait for the author's approval. Built with `RoomRulesTest` and `testsupport.RouteJumps`.
 - **Rule:** on the mastered route of every ordinary room at least 3 / 4 / 5 / 6 required jumps in `forest-1` / `forest-2` / `forest-3` / `forest-4`; from `forest-2` one chain of required jumps in a row beside a threat, 2 in `forest-2`, 3 in `forest-3` and `forest-4`. Details, measure and exemptions: [ROOMS.md, "A room asks for jumps"](ROOMS.md#a-room-asks-for-jumps-d271).
-- **Gate:** the card fields `Jumps` and `Jump chain` are pinned by the route test they name, which counts them with `RouteJumps`; `RoomRulesTest` fails a room under its level's numbers. Rooms below the rule today stand in `JUMP_RATCHET`, which only shrinks (#973, #974, #975).
+- **Gate:** the card fields `Jumps` and `Jump chain` are pinned by the route test they name, which counts them with `RouteJumps`; `RoomRulesTest` fails a room under its level's numbers. Rooms below the rule today stand in `JUMP_RATCHET`, which only shrinks (#973 and #974; the rooms of `forest-3` left it with #975).
 - **Exempt:** the tutorial, a `lesson`, the boss's room, a `rest` or `reward` room, and the caves (open on #971: the author's choice of 2026-12-11 left them out of the question).
 - **Not amended:** D105 (plain geometry is still no beat), D167 (passages), D220 (uneven ground with a trap) and D72 stand.
 
@@ -7857,7 +7863,7 @@ points above are met where the text does not say, and what was added:
 
 - **Status:** the rule is the author's (D270); the list of shapes and their tests are proposed and wait for the author's approval. Built with `RoomRulesTest`.
 - **Rule:** every card names a **shape** from a fixed list (`flat`, `ledges`, `rise`, `descent`, `pits`, `bumps`, `shelves`, `climb`, `shaft`, `tunnel`, plus `arena` for the boss and `cave` for side rooms); in a level no two rooms in a row share one and none is used more than twice. The list and the test of each: [ROOMS.md, "A room's shape"](ROOMS.md#a-rooms-shape-d272).
-- **Gate:** `RoomRulesTest` fails a missing or unknown shape, two in a row, a third use, and a card whose shape the ground contradicts (flat, ledges, rise, descent, pits, bumps, shelves are read off the map). The levels awaiting their rework, `forest-1` to `forest-3`, stand in `SHAPE_RATCHET`, which only shrinks (#973, #974, #975); the shapes written on their cards today are read off the maps as built, so the repeats are visible.
+- **Gate:** `RoomRulesTest` fails a missing or unknown shape, two in a row, a third use, and a card whose shape the ground contradicts (flat, ledges, rise, descent, pits, bumps, shelves are read off the map). The levels awaiting their rework, `forest-1` and `forest-2`, stand in `SHAPE_RATCHET`, which only shrinks (#973, #974; `forest-3` left it with #975); the shapes written on their cards today are read off the maps as built, so the repeats are visible.
 - **Not amended:** D72 keeps threats from repeating; this adds the comparison of shapes.
 
 ## D273. Eighth playtest: keys once, volume, finds at the level end, tall caves ([#969](https://github.com/jlogicgames/edgard_in_kimeria/issues/969), [#970](https://github.com/jlogicgames/edgard_in_kimeria/issues/970), [#979](https://github.com/jlogicgames/edgard_in_kimeria/issues/979) to [#981](https://github.com/jlogicgames/edgard_in_kimeria/issues/981), 2026-12-12)
