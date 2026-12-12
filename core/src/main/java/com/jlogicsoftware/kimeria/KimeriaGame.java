@@ -210,7 +210,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      */
     private boolean firstDeathTold = true;
     /** The deaths of this run, counted as far as the one that opens the child's page (#904); saved at once, like the flags. */
-    private int runDeaths = FifthDeathPage.DEATH;
+    /** The deaths in each location of the level, by {@link Level#currentRoomIndex} and capped at {@link FifthDeathPage#DEATH} once its page was shown (#904, D217, D276). Not saved: a Continue starts the room's count again. */
+    private int[] roomDeaths = new int[0];
     /** The child's page over the fifth death (#904, D217). */
     private final FifthDeathPage deathPage = new FifthDeathPage();
     /**
@@ -965,13 +966,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         tutorialOutroShown = false;
         if (data.newRun() && savedProgress != null) {
             savedProgress.setFirstDeathTold(false);
-            savedProgress.setRunDeaths(0);
             savedProgress.setWitchTaleTold(false);
             savedProgress.setFireTaleTold(false);
             savedProgress.setForestChapterTold(false);
         }
         firstDeathTold = savedProgress != null ? savedProgress.firstDeathTold() : !data.newRun();
-        runDeaths = savedProgress != null ? savedProgress.runDeaths() : data.newRun() ? 0 : FifthDeathPage.DEATH;
         witchTaleTold = savedProgress != null ? savedProgress.witchTaleTold() : !data.newRun();
         fireTaleTold = savedProgress != null ? savedProgress.fireTaleTold() : !data.newRun();
         forestChapterTold = savedProgress != null ? savedProgress.forestChapterTold() : !data.newRun();
@@ -1016,6 +1015,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         roomStartCoins = coinsCollected;
         Rectangle visible = new Rectangle();
         level = new Level(assets, this, player, LEVEL_NAMES.get(currentLevelIndex), () -> visibleWorldRect(visible), rangedStock);
+        roomDeaths = new int[level.roomCount()]; // a level load may allocate; a death never does
         if (continueRoom != null) restoreRoom(continueRoom);
         if (!continueSide.isEmpty()) level.startAtDecoy(continueSide, player); // false when the map lost that side room: the hero stays where the room save put him
         continueRoom = null;
@@ -2307,10 +2307,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     @Override
     public boolean claimDeathBook() {
-        if (runDeaths >= FifthDeathPage.DEATH) return false;
-        runDeaths++;
-        if (savedProgress != null) savedProgress.setRunDeaths(runDeaths);
-        if (runDeaths < FifthDeathPage.DEATH) return false;
+        int room = level.currentRoomIndex();
+        if (room < 0 || room >= roomDeaths.length || roomDeaths[room] >= FifthDeathPage.DEATH) return false;
+        if (++roomDeaths[room] < FifthDeathPage.DEATH) return false;
         flights.clear(); // nothing flies over the page
         deathPage.start();
         return true;

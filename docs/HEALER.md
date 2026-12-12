@@ -435,8 +435,8 @@ is scripted like the tales (`HealerDialogue.Kind.FIRST_DEATH`: no checklist, no 
 fade, after the room is rebuilt (after a pit, on the rebuild frame); `Next >` returns to play and the fade-in continues. It is consumed on
 opening. Unlike the fairy piece it is saved at once (`Settings.KEY_FIRST_DEATH_TOLD`), because a death can come after Continue: New Game
 writes it false, the line writes it true, a save without the key counts as told. Never on a later death, Restart Level or a collection
-return, which is not a death. Once in a run the fifth death shows the little reader's page instead, a drawing and "No! Not like that!"
-([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904), D217; see GAME_DESIGN.md). A player who reaches the first pre-boss meeting without dying is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, see "Dialogue and choices"), which also marks it told, so a death in the boss fight does not open this line. It takes three lines of the text box in all five languages (two before D188). Rule and measurements:
+return, which is not a death. The fifth death in a room (a cave counts as its own) shows the little reader's page instead, once per room, a drawing and "No! Not like that!"
+([#904](https://github.com/jlogicgames/edgard_in_kimeria/issues/904), D217, D276; see GAME_DESIGN.md). A player who reaches the first pre-boss meeting without dying is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, see "Dialogue and choices"), which also marks it told, so a death in the boss fight does not open this line. It takes three lines of the text box in all five languages (two before D188). Rule and measurements:
 [D81](DECISIONS.md#d81-the-silver-thread-pulls-edgard-back-on-every-death-the-healer-speaks-on-the-first-playtest-f7-f9-341-2026-11-16) and
 [D188](DECISIONS.md#d188-the-start-tale-is-cut-into-short-pieces-told-in-play-773-2026-12-04-amends-d41-d81-d82).
 
