@@ -107,9 +107,9 @@ public final class HealerDialogueView {
     static final float WINDOWS_OPEN = .5f, THREAD_START = .33f;
 
     static final Color HINT = new Color(.67f, .69f, .75f, 1f);
-    private static final String UI = "images/ui/dialogue-";
+    static final String UI = "images/ui/dialogue-";
     /** Frame size of the authored window strip (tools/sprite_layouts.py DIALOGUE_SHEETS); the dim frame starts one width in. */
-    private static final float WINDOW_ART = 32f;
+    static final float WINDOW_ART = 32f;
     private static final int MAX_CHOICES = 2;
 
     private final Assets assets;

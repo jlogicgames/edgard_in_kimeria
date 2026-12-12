@@ -30,11 +30,21 @@ class LevelEndFindsTest {
 
     private LevelEndFinds finds() { return new LevelEndFinds(harness.assets(), new Matrix4(), W, H); }
 
+    private static final String WINDOW = "images/ui/dialogue-window.png";
+
+    /** Draws and returns the number of icons drawn (the page and the coin); the frame's nine parts are counted by {@link #frameParts()}. */
     private int drawn(LevelEndFinds block, float elapsed, LevelFinds counts) {
         batch.record(16);
         block.render(batch, elapsed, counts);
-        return batch.drawnCount();
+        return batch.drawnCount() - frameParts();
     }
+
+    private boolean isFrame(int i) { return batch.drawnRegion(i) instanceof HeadlessLevelHarness.CellRegion c && WINDOW.equals(c.path); }
+
+    private int frameParts() { int n = 0; for (int i = 0; i < batch.drawnCount(); i++) if (isFrame(i)) n++; return n; }
+
+    /** The index in the draw log of the n-th icon: the frame's parts are drawn first, behind everything. */
+    private int icon(int n) { int seen = 0; for (int i = 0; i < batch.drawnCount(); i++) if (!isFrame(i) && seen++ == n) return i; throw new AssertionError("no icon " + n); }
 
     @Test void theOpacityIsZeroAtTheStartFullInTheMiddleAndZeroAtTheEnd() {
         assertEquals(0f, LevelEndFinds.alpha(0f, SALUTE), 0f, "the salute's first frame");
@@ -77,19 +87,20 @@ class LevelEndFindsTest {
     @Test void theIconsAreTheWorldSpritesOfThePageAndTheCoinAtTwiceTheirSize() {
         LevelEndFinds block = finds();
         drawn(block, 1.5f, new LevelFinds(1, 3, 0, 1));
-        var page = (HeadlessLevelHarness.CellRegion) batch.drawnRegion(0);
-        var coin = (HeadlessLevelHarness.CellRegion) batch.drawnRegion(1);
+        int p = icon(0), c = icon(1);
+        var page = (HeadlessLevelHarness.CellRegion) batch.drawnRegion(p);
+        var coin = (HeadlessLevelHarness.CellRegion) batch.drawnRegion(c);
         assertEquals(ItemType.PAGE.sheet, page.path);
         assertEquals(ItemType.COIN.sheet, coin.path);
         assertEquals(0f, page.sheetX, 0f, "frame 0 of the strip");
         assertEquals(0f, coin.sheetX, 0f);
-        for (int i = 0; i < 2; i++) {
+        for (int i : new int[]{p, c}) {
             assertEquals(2 * LevelEndFinds.FRAME, batch.drawnWidth(i), 0f, "16 px frames drawn at 2x: whole pixels");
             assertEquals(2 * LevelEndFinds.FRAME, batch.drawnHeight(i), 0f);
         }
-        assertEquals(LevelEndFinds.TOP, batch.drawnY(0), 0f, "pages above coins");
-        assertEquals(LevelEndFinds.TOP + LevelEndFinds.ICON_SIZE + LevelEndFinds.ROW_GAP, batch.drawnY(1), 0f);
-        assertEquals(batch.drawnX(0), batch.drawnX(1), 0f, "one column of icons");
+        assertEquals(LevelEndFinds.TOP, batch.drawnY(p), 0f, "pages above coins");
+        assertEquals(LevelEndFinds.TOP + LevelEndFinds.ICON_SIZE + LevelEndFinds.ROW_GAP, batch.drawnY(c), 0f);
+        assertEquals(batch.drawnX(p), batch.drawnX(c), 0f, "one column of icons");
         assertEquals("1/3", block.rowText(LevelEndFinds.PAGES));
         assertEquals("0/1", block.rowText(LevelEndFinds.COINS));
     }
@@ -97,7 +108,7 @@ class LevelEndFindsTest {
     @Test void aKindTheLevelDoesNotHoldIsNotShown() {
         LevelEndFinds block = finds();
         assertEquals(1, drawn(block, 1.5f, new LevelFinds(0, 0, 1, 1)), "coins alone");
-        assertEquals(LevelEndFinds.TOP, batch.drawnY(0), 0f, "the one row takes the first place");
+        assertEquals(LevelEndFinds.TOP, batch.drawnY(icon(0)), 0f, "the one row takes the first place");
         assertEquals(1, block.rows());
         assertEquals("", block.rowText(LevelEndFinds.PAGES));
         assertEquals(1, drawn(block, 1.5f, new LevelFinds(2, 4, 0, 0)), "pages alone");
@@ -120,6 +131,51 @@ class LevelEndFindsTest {
         drawn(block, 1.5f, new LevelFinds(3, 3, 1, 1));
         assertEquals(LevelEndFinds.TOP + 2 * LevelEndFinds.ICON_SIZE + LevelEndFinds.ROW_GAP, block.blockBottom(), 0f);
         assertEquals(LevelEndFinds.BLOCK_BOTTOM, block.blockBottom(), 0f);
+    }
+
+    @Test void theFrameIsTheBlockPlusTheWindowsInsetOnEverySideAndClearOfTheHudTheHintBandAndTheRoomLabel() {
+        LevelEndFinds block = finds();
+        assertEquals(12f, LevelEndFinds.FRAME_PADDING, 0f, "the portrait window's nine-patch inset");
+        for (LevelFinds counts : new LevelFinds[]{new LevelFinds(3, 3, 1, 1), new LevelFinds(0, 4, 0, 2), new LevelFinds(10, 99, 10, 99), new LevelFinds(0, 0, 4, 5), new LevelFinds(2, 4, 0, 0)}) {
+            drawn(block, 1.5f, counts);
+            float pad = LevelEndFinds.FRAME_PADDING;
+            assertEquals(block.blockLeft() - pad, block.frameLeft(), 0f, "padding on the left: " + counts);
+            assertEquals(block.blockWidth() + 2 * pad, block.frameWidth(), 0f, "and the right");
+            assertEquals(block.blockTop() - pad, block.frameTop(), 0f, "the top");
+            assertEquals(block.blockBottom() + pad, block.frameTop() + block.frameHeight(), 0f, "the bottom");
+            assertEquals(W / 2, block.frameLeft() + block.frameWidth() / 2, 1f, "centred on the picture");
+            assertTrue(block.frameLeft() >= 0 && block.frameLeft() + block.frameWidth() <= W, "inside the picture");
+            assertTrue(block.frameTop() >= Hud.TOP_ROW_BOTTOM, "the frame is below the top row of icons");
+            assertTrue(block.frameTop() >= HintLayout.TOP_MARGIN, "below the 52 px the hints own");
+            assertTrue(block.frameTop() + block.frameHeight() <= Hud.ROOM_LABEL_TOP, "above the room label");
+            assertTrue(block.frameTop() + block.frameHeight() <= H - HintLayout.BOTTOM_MARGIN, "above the hints' bottom margin");
+        }
+        drawn(block, 1.5f, new LevelFinds(3, 3, 1, 1));
+        assertEquals(88f, block.frameTop(), 0f, "two rows: the frame spans 88 to 180");
+        assertEquals(180f, block.frameTop() + block.frameHeight(), 0f);
+    }
+
+    @Test void theFrameIsTheLitPortraitWindowDrawnBehindTheIconsAndFadesWithTheBlock() {
+        LevelEndFinds block = finds();
+        LevelFinds counts = new LevelFinds(1, 3, 1, 1);
+        for (float elapsed : new float[]{0.45f, 1.5f, 2.8f}) {
+            drawn(block, elapsed, counts);
+            float alpha = LevelEndFinds.alpha(elapsed, SALUTE);
+            assertEquals(9, frameParts(), "the nine-patch's nine parts at " + elapsed);
+            for (int i = 0; i < batch.drawnCount(); i++) {
+                assertEquals(alpha, batch.drawnAlpha(i), 1e-5f, "the frame and the icons share the block's opacity, draw " + i);
+                if (isFrame(i)) {
+                    var part = (HeadlessLevelHarness.CellRegion) batch.drawnRegion(i);
+                    assertTrue(part.sheetX < 32f, "the lit frame (x 0), not the dim one at x 32");
+                    assertTrue(i < icon(0), "the frame is behind the icons");
+                    assertTrue(batch.drawnX(i) >= block.frameLeft() - 1e-3f && batch.drawnX(i) + batch.drawnWidth(i) <= block.frameLeft() + block.frameWidth() + 1e-3f);
+                    assertTrue(batch.drawnY(i) >= block.frameTop() - 1e-3f && batch.drawnY(i) + batch.drawnHeight(i) <= block.frameTop() + block.frameHeight() + 1e-3f);
+                }
+            }
+        }
+        assertEquals(0, drawn(block, 0.1f, counts) + frameParts(), "invisible: no frame either");
+        assertEquals(0, drawn(block, 1.5f, new LevelFinds(0, 0, 0, 0)) + frameParts(), "nothing found to count: no frame");
+        assertEquals(0, drawn(block, -1f, counts) + frameParts(), "outside the salute: no frame");
     }
 
     /** The alpha of the first vertex of the text the font's cache holds: the last text drawn, which is the coin row's digits. */
@@ -198,7 +254,8 @@ class LevelEndFindsTest {
         for (int f = 0; f < 60; f++) level.update(STEP); // a second in: full
         batch.record(16);
         hud.renderLevelEnd(batch, hero);
-        assertEquals(2, batch.drawnCount(), "forest-1 holds both kinds: two icons");
+        assertEquals(2, batch.drawnCount() - frameParts(), "forest-1 holds both kinds: two icons");
+        assertEquals(9, frameParts(), "on the portrait window's frame");
         for (int f = 0; f < 60 * 3; f++) level.update(STEP);
         batch.record(16);
         hud.renderLevelEnd(batch, hero);
@@ -213,6 +270,6 @@ class LevelEndFindsTest {
         assertTrue(level.player.saluteElapsed() > 0.9f);
         batch.record(16);
         hud.renderLevelEnd(batch, level.player);
-        assertEquals(0, batch.drawnCount(), "forest-0 holds no page and no coin");
+        assertEquals(0, batch.drawnCount(), "forest-0 holds no page and no coin: no icon and no frame");
     }
 }

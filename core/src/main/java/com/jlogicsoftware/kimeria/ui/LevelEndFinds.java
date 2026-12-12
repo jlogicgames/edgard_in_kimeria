@@ -15,7 +15,9 @@ import com.jlogicsoftware.kimeria.world.LevelFinds;
 /**
  * The count of what the run found, shown during the level-end salute (D274, #980, after D189 and D273): up to two rows, centred on the picture,
  * a lore page and a coin (the world sprites, frame 0, at twice their size) each with "found/total" in digits at the 24 px tier (D185), no
- * words and so no catalog entry. A kind with total 0 is not shown, and a level with neither (the tutorial; the boss's level has no salute) draws
+ * words and so no catalog entry. The block stands on the lit frame of the healer dialogue's portrait window (the authored
+ * {@code images/ui/dialogue-window.png}, D78/D134, no new art), {@link #FRAME_PADDING} px round it, so the digits and icons read against a busy
+ * background; the frame fades with the block. A kind with total 0 is not shown, and a level with neither (the tutorial; the boss's level has no salute) draws
  * nothing. The block fades in {@link #FADE_DELAY} s after the salute begins over {@link #FADE_IN} s, holds, and fades out over the last
  * {@link #FADE_OUT} s of {@link Player#SALUTE_SECONDS}: it is never on the screen outside the salute.
  *
@@ -37,6 +39,8 @@ public final class LevelEndFinds {
      * ({@link HintLayout#TOP_MARGIN}) and the room label ({@link Hud#ROOM_LABEL_TOP}).
      */
     public static final float TOP = 100, BLOCK_BOTTOM = TOP + 2 * ICON_SIZE + ROW_GAP;
+    /** The portrait window's nine-patch inset (D134): the frame's edge is this far outside the block, its opening is the block's bounds. */
+    public static final float FRAME_PADDING = HealerDialogueView.WINDOW_INSET;
     private static final float SHADOW_OFFSET = 1;
     /** The layout's colour table: (glyph index, colour) pairs, the colour an ABGR8888 int whose top byte is the alpha. */
     private static final int COLOR_PAIR = 2, COLOR_VALUE = 1, ALPHA_SHIFT = 24, RGB_MASK = 0x00FFFFFF;
@@ -49,6 +53,7 @@ public final class LevelEndFinds {
     private final Assets assets;
     private final Matrix4 textProjection;
     private final float logicalWidth, logicalHeight;
+    private final HealerDialogueView.Patch frame;
     private final TextureRegion[] icons = new TextureRegion[ROWS];
     private final String[] texts = new String[ROWS];
     private final GlyphLayout[] layouts = new GlyphLayout[ROWS], shadows = new GlyphLayout[ROWS];
@@ -72,6 +77,9 @@ public final class LevelEndFinds {
         assets.region(COIN_SHEET, Texture.TextureFilter.Nearest);
         icons[PAGES] = assets.region(PAGE_SHEET, 0, 0, FRAME, FRAME);
         icons[COINS] = assets.region(COIN_SHEET, 0, 0, FRAME, FRAME);
+        // The lit frame of the dialogue's portrait window, cut once here (nine regions); drawn behind the icons.
+        frame = new HealerDialogueView.Patch(assets, HealerDialogueView.UI + "window.png", 0, HealerDialogueView.WINDOW_ART,
+            HealerDialogueView.WINDOW_ART, HealerDialogueView.WINDOW_INSET, HealerDialogueView.WINDOW_INSET);
         for (int i = 0; i < ROWS; i++) { layouts[i] = new GlyphLayout(); shadows[i] = new GlyphLayout(); }
     }
 
@@ -96,6 +104,7 @@ public final class LevelEndFinds {
 
         float previousColor = batch.getPackedColor();
         batch.setColor(1, 1, 1, alpha);
+        frame.draw(batch, frameLeft(), frameTop(), frameWidth(), frameHeight());
         float y = TOP;
         for (int i = 0; i < ROWS; i++) {
             if (!visible[i]) continue;
@@ -164,6 +173,11 @@ public final class LevelEndFinds {
     public float blockWidth() { return ICON_SIZE + ICON_TEXT_GAP + textWidth; }
     public float blockTop() { return TOP; }
     public float blockBottom() { return TOP + rows * ICON_SIZE + (rows - 1) * ROW_GAP; }
+    /** The frame's bounds: the block's, {@link #FRAME_PADDING} px further out on every side (so the content stays where it is). */
+    public float frameLeft() { return left - FRAME_PADDING; }
+    public float frameWidth() { return blockWidth() + 2 * FRAME_PADDING; }
+    public float frameTop() { return blockTop() - FRAME_PADDING; }
+    public float frameHeight() { return blockBottom() - blockTop() + 2 * FRAME_PADDING; }
     public int rows() { return rows; }
     public String rowText(int kind) { return visible[kind] ? texts[kind] : ""; }
 }
