@@ -225,6 +225,21 @@ class LevelEndFindsTest {
         assertEquals(-1f, hero.saluteElapsed(), 0f, "over: the level has changed, no salute");
     }
 
+    @Test void aHeroInTheSaluteCannotBeKilledAndTheLevelEndStillComes() {
+        Level level = levelWithHero("forest-1", 0);
+        Player hero = level.player;
+        hero.debugTriggerCheckpoint();
+        int fanfares = harness.fanfares;
+        for (int f = 0; f < 30; f++) {
+            level.update(STEP);
+            hero.collidedWithActor(true); // what every killer calls
+        }
+        assertTrue(hero.saluteElapsed() > 0f, "still saluting, not dying");
+        assertEquals(fanfares, harness.fanfares, "no second fanfare");
+        for (int f = 0; f < 60 * 3; f++) { level.update(STEP); hero.collidedWithActor(true); }
+        assertEquals(-1f, hero.saluteElapsed(), 0f, "over: the level has changed");
+    }
+
     @Test void aPickupOfTheWalkToTheCheckpointCountsInTheSalute() {
         Level level = levelWithHero("forest-1", 0);
         for (;;) {

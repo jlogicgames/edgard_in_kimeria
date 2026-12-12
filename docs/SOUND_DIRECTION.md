@@ -694,7 +694,7 @@ open). It is never played by gameplay code and does not count as a sound effect 
 
 ## Exit fanfare (music, `tools/audio/generate_music.py`, seed 9401)
 
-A level's end (the checkpoint, `Player.reachedCheckpoint`): the hero holds the raised sword as a salute for 3 s (the `disappear`
+A level's end (the checkpoint, `Player.reachedCheckpoint`; the hero cannot die during it, so the fanfare is never cut by a death, D275): the hero holds the raised sword as a salute for 3 s (the `disappear`
 clip of D79), and a short heroic fanfare plays over it, in the manner of the DOS adventure era, instead of the voice effect that
 played before. It is a **one-shot cue of the event**, like the voice effect it replaced, played as a streamed `Music` track
 (`KimeriaGame.playFanfare`, through `GameContext`) because a 3 s tune is better streamed than preloaded. The **Sound switch governs

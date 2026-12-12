@@ -1419,7 +1419,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
      *                  pit has nothing to look at (the player is off screen), so it resets at once.
      */
     private void die(boolean showCause) {
-        if (isGotHit || victoryWalk || game.invulnerable()) return;
+        if (isGotHit || victoryWalk || isReachedCheckpoint || game.invulnerable()) return; // at the exit the hero is safe: the salute always ends in the next level (D275)
         releaseSnare(Snare.Release.ENDED);
         level.playerDied();
         if (game.playSounds()) game.playSound("hit");
