@@ -1678,7 +1678,7 @@ public class Level implements WorldObject {
                 }
                 case "Magpie" -> {
                     boolean trunkLeft = "left".equals(o.prop("trunk", ""));
-                    objects.add(new MagpieBough(assets, o.x, o.y + Magpie.FRAME_HEIGHT, Magpie.FRAME_WIDTH, trunkLeft));
+                    objects.add(new MagpieBough(assets, o.x, o.y + Magpie.FRAME_HEIGHT, Magpie.FRAME_WIDTH, trunkLeft, Magpie.PERCH_ROCK.equals(o.prop("perch", ""))));
                     Magpie magpie = new Magpie(assets, game, o.x, o.y, o.width, o.height, trunkLeft);
                     magpie.setPlayer(player);
                     magpie.setLevel(this);
@@ -1695,7 +1695,7 @@ public class Level implements WorldObject {
                 }
                 case "Owl" -> {
                     boolean trunkLeft = "left".equals(o.prop("trunk", ""));
-                    objects.add(new OwlBough(assets, o.x, o.y + Owl.FRAME_HEIGHT, Owl.FRAME_WIDTH, trunkLeft));
+                    if (!Owl.PERCH_ROCK.equals(o.prop("perch", ""))) objects.add(new OwlBough(assets, o.x, o.y + Owl.FRAME_HEIGHT, Owl.FRAME_WIDTH, trunkLeft));
                     Owl owl = new Owl(assets, game, o.x, o.y, o.width, o.height, trunkLeft, Owl.parsePhase(o.prop("phase", "")));
                     owl.setPlayer(player);
                     owl.setLevel(this);
@@ -2261,7 +2261,8 @@ public class Level implements WorldObject {
         List<Rectangle> solids = new ArrayList<>();
         for (TiledObject c : map.layer("Collisions"))
             if (!"Platform".equals(c.type) && !"QuickSand".equals(c.type)) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
-        String problem = Owl.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), o.prop("phase", ""), monsterFloors(), solids, room, standingPlaces(owner));
+        String problem = Owl.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), o.prop("phase", ""), o.prop("perch", ""),
+            roomLayout.rooms.get(owner).cave(), monsterFloors(), solids, room, standingPlaces(owner));
         if (problem != null) throw new IllegalArgumentException(o.type + " " + describe(o) + " " + problem);
     }
 
@@ -2347,7 +2348,8 @@ public class Level implements WorldObject {
         List<Rectangle> solids = new ArrayList<>();
         for (TiledObject c : map.layer("Collisions"))
             if (!"Platform".equals(c.type) && !"QuickSand".equals(c.type)) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
-        String problem = Magpie.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), monsterFloors(), solids, room, standingPlaces(owner));
+        String problem = Magpie.perchProblem(o.prop("perch", ""), roomLayout.rooms.get(owner).cave());
+        if (problem == null) problem = Magpie.problem(o.x, o.y, o.width, o.height, o.prop("trunk", ""), monsterFloors(), solids, room, standingPlaces(owner));
         if (problem != null) throw new IllegalArgumentException(o.type + " " + describe(o) + " " + problem);
     }
 

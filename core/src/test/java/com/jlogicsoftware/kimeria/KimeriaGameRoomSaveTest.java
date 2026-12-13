@@ -29,11 +29,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class KimeriaGameRoomSaveTest {
     private static final int FOREST_1 = 1, FOREST_2 = 2, FOREST_3 = 3, FOREST_4 = 4, PRICE = 6;
-    /** The coins of forest-3 (#947, D243): three in the copse's side room are in hand at the fork, two more lie in the fork's side room; forest-4, which sells the elixir, holds none, and the sixth of the price comes from an earlier level. */
+    /** The coins of forest-3 (#947, D243): three in the copse's side room are in hand at the fork, two more lie in the fork's side room; forest-4, which sells the elixir, holds three in its own caves (D282), and the sixth of the price comes from an earlier level. */
     private static final int COPSE_COINS = 3, FORK_DEN_COINS = 2, COINS_AT_THE_FORK = COPSE_COINS, LEVEL_COINS = COPSE_COINS + FORK_DEN_COINS;
-    /** The object id of the lore page in the burrow cave of forest-2 (the map's fourth page). */
+    /** The object id of the lore page in the burrow cave of forest-2 (the map's second page, the third of the Forest). */
     private static final int BURROW_CAVE_PAGE = 6776;
-    private static final String COPSE_DEN = "forest-copse-den", FORK_DEN = "forest-fork-den";
+    private static final String COPSE_DEN = "forest-copse-den", FORK_DEN = "forest-fork-den", NOOSE_DEN = "forest-noose-den";
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -78,7 +78,7 @@ class KimeriaGameRoomSaveTest {
         play();
     }
 
-    /** A run at the start of forest-4, the healer's level, holding {@code coins} of the earlier levels (it holds none of its own, D230). */
+    /** A run at the start of forest-4, the healer's level, holding {@code coins} of the earlier levels (its caves hold three more, D282). */
     private void startForestFourWithCoins(int coins) throws Exception {
         progress.save(FOREST_4, 0, 0, RoomSave.levelStart("forest-4", coins, RangedStock.CAPACITY, List.of()));
         call("continueGame");
@@ -352,7 +352,7 @@ class KimeriaGameRoomSaveTest {
 
     @Test void aPageOfThisLevelIsKeptByAContinueAndDroppedByRestartLevel() throws Exception {
         startAt(FOREST_1);
-        walkTo("forest-1-hive");
+        walkTo("forest-1-deadfall");
         assertEquals(1, take(ItemType.PAGE));
         call("enterNextRoom");
         int held = game.artifacts().pagesMask();
@@ -363,7 +363,7 @@ class KimeriaGameRoomSaveTest {
         call("restartLevel");
         play();
         assertEquals(0, game.artifacts().pagesMask());
-        walkTo("forest-1-hive");
+        walkTo("forest-1-deadfall");
         assertEquals(1, collectables(ItemType.PAGE).size());
     }
 
@@ -443,18 +443,27 @@ class KimeriaGameRoomSaveTest {
         assertTrue(level().canBrew());
     }
 
-    /** A run that holds one coin at the start of forest-3 and takes the fork's two only: the copse's three are left, so the price is three short at the healer. */
+    /**
+     * A run that holds no coin at the start of forest-3 and takes the fork's two only, then one coin of forest-4's noose den: the copse's three
+     * are left in forest-3, and forest-4's other two caves hold two more, which do not make up the price (3 short, 2 left here): the way back
+     * leaves forest-4 (D282: forest-4 now holds three coins of its own).
+     */
     private void toTheHealerShortOfThreeCoins() throws Exception {
-        progress.save(FOREST_3, 0, 0, RoomSave.levelStart("forest-3", 1, RangedStock.CAPACITY, List.of()));
+        progress.save(FOREST_3, 0, 0, RoomSave.levelStart("forest-3", 0, RangedStock.CAPACITY, List.of()));
         call("continueGame");
         play();
         walkTo("forest-fork");
         forkTrip();
-        assertEquals(1 + FORK_DEN_COINS, game.coinsCollected());
+        assertEquals(FORK_DEN_COINS, game.coinsCollected());
         while (level().hasNextRoom()) call("enterNextRoom");
         game.loadNextLevel();
         call("loadLevel");
         assertEquals("forest-4", level().name);
+        walkTo("forest-noose");
+        enterDen(NOOSE_DEN);
+        assertEquals(1, take(ItemType.COIN));
+        leaveDen(NOOSE_DEN);
+        assertEquals(1 + FORK_DEN_COINS, game.coinsCollected());
         gatherToTheHealer();
         toTheHealer();
         assertFalse(level().priceMet());
@@ -465,7 +474,7 @@ class KimeriaGameRoomSaveTest {
         choose(HealerDialogue.Choice.RETURN);
         call("loadLevel");
         call("beginLevelPlay");
-        assertEquals("forest-3", level().name, "forest-4 holds no coin: the way back leaves it");
+        assertEquals("forest-3", level().name, "forest-4's two coins still lying do not make up the three missing: the way back leaves it");
         assertEquals("forest-copse", room(), "the last room from which the three missing coins can still be gathered");
         assertEquals(1 + FORK_DEN_COINS, game.coinsCollected());
         assertEquals(FORK_DEN_COINS, level().forestCoinsSecured(), "the fork's coins, taken on the first pass, are taken: never twice");
@@ -475,6 +484,17 @@ class KimeriaGameRoomSaveTest {
         walkTo("forest-fork");
         enterDen(FORK_DEN);
         assertTrue(collectables(ItemType.COIN).isEmpty(), "the fork's den holds nothing the second time");
+    }
+
+    /** The author's decision of 2026-12-13 (D282, amends D230, D243): the way back leads to the room from which what the elixir still needs can be gathered, forest-4's own caves included. */
+    @Test void theWayBackStaysInTheHealersLevelWhenItsOwnCavesCanMakeUpTheCoins() throws Exception {
+        startForestFourWithCoins(PRICE - 2);
+        gatherToTheHealer();
+        toTheHealer();
+        assertFalse(level().priceMet());
+        choose(HealerDialogue.Choice.RETURN);
+        assertEquals("forest-4", level().name, "two missing, three lie in forest-4's caves: the way back stays here");
+        assertTrue(java.util.List.of("forest-noose", "forest-logs", "forest-scar").contains(room()), "a room that holds a cave with a coin: " + room());
     }
 
     @Test void theWayBackAcrossLevelsSurvivesAQuit() throws Exception {
@@ -632,11 +652,11 @@ class KimeriaGameRoomSaveTest {
             if (index == FOREST_3) assertEquals(LEVEL_COINS, level().forestCoinTotal());
             if (index == FOREST_4) {
                 assertEquals(PRICE, level().coinPrice());
-                assertEquals(0, level().forestCoinTotal(), "the healer's level holds no coin: the coins come from the levels behind it (D230, D243)");
+                assertEquals(3, level().forestCoinTotal(), "the healer's level holds three coins in its caves, none of them needed for the price (D282)");
             }
             prefs.clear(); prefs.flush(); boot();
         }
-        assertEquals(PRICE + 2, total, "two coins may be skipped: the Forest holds eight, the verge den's the eighth (#960, D230)");
+        assertEquals(PRICE + 2 + 3, total, "the earlier levels hold eight, two may be skipped (D230, D243); forest-4's three caves hold three more beyond the price (D282)");
     }
 
     @Test void anIngredientOfAnEarlierLevelCountsAndSurvivesTheQuit() throws Exception {
@@ -760,7 +780,7 @@ class KimeriaGameRoomSaveTest {
         call("restartLevel");
         play();
         assertEquals("forest-hush", room());
-        assertEquals(5, game.coinsCollected(), "forest-4 holds no coin: its start holds every coin of the run");
+        assertEquals(5, game.coinsCollected(), "the run starts forest-4 holding every coin it took before");
         assertTrue(game.artifacts().items().isEmpty(), "and the two ingredients lie in the roots and the gorge again");
     }
 
@@ -772,7 +792,7 @@ class KimeriaGameRoomSaveTest {
         assertEquals("forest-4", level().name);
         Method back = KimeriaGame.class.getDeclaredMethod("goBackAcrossLevels");
         back.setAccessible(true);
-        assertTrue((boolean) back.invoke(game), "forest-4 holds no coin: the way back leads into forest-3");
+        assertTrue((boolean) back.invoke(game), "forest-4's three lying coins fall one short of the four missing: the way back leads into forest-3");
         assertEquals(FOREST_3, get("currentLevelIndex"));
         play();
         assertEquals("forest-3", level().name);
@@ -780,15 +800,15 @@ class KimeriaGameRoomSaveTest {
         assertTrue(level().keptPickups().contains(39), "what he took stays taken: never twice");
     }
 
-    /** An old save made in forest-2's boss room: the way back counts forest-3's coins and the coin still lying in forest-2 (id 64). */
+    /** An old save made in forest-2's boss room: the way back counts forest-4's three coins, forest-3's and the coin still lying in forest-2 (id 64). */
     @Test void anOldSaveInForestTwosBossRoomShortOfCoinsReachesForestTwosUntakenCoin() throws Exception {
         for (boolean tookTheCoin : new boolean[]{false, true}) {
-            oldSave("forest-boss", 2, false, tookTheCoin ? Set.of(39, 63, 64, 96, 6806) : Set.of(39, 63, 96, 6806), Set.of(), List.of(OLD_BAT, OLD_MUSHROOM));
+            oldSave("forest-boss", 0, false, tookTheCoin ? Set.of(37, 39, 63, 64, 96, 6806) : Set.of(37, 39, 63, 96, 6806), Set.of(), List.of(OLD_BAT, OLD_MUSHROOM));
             quitAndContinue();
             assertEquals("forest-4", level().name);
             Method back = KimeriaGame.class.getDeclaredMethod("goBackAcrossLevels");
             back.setAccessible(true);
-            // forest-3 still holds 37, 57 and 95 (3 coins); the price needs 4 more: only forest-2's coin 64 makes it, and only when untaken (6806, the verge den's coin, is taken in both saves so that 64 is the one coin left to decide)
+            // the run holds none; forest-4 holds 3 coins in its caves (D282) and forest-3 still holds 57 and 95 (2 coins; 37 is taken): the price needs 1 more, which only forest-2's coin 64 makes up, and only when untaken (6806, the verge den's coin, is taken in both saves so that 64 is the one coin left to decide)
             assertEquals(!tookTheCoin, (boolean) back.invoke(game), "taken coin 64: " + tookTheCoin);
             if (!tookTheCoin) {
                 assertEquals(FOREST_2, get("currentLevelIndex"));
@@ -883,7 +903,7 @@ class KimeriaGameRoomSaveTest {
         assertTrue(game.artifacts().items().isEmpty());
         call("restartLevel");
         play();
-        assertEquals(1 + PRICE, game.coinsCollected(), "the coin he holds and the six he paid: forest-4 holds none, so its start has them all");
+        assertEquals(1 + PRICE, game.coinsCollected(), "the coin he holds and the six he paid: the start of forest-4 has them all");
     }
 
     @Test void anOldSideTripMarkOfAMovedDenContinuesBesideItsPortal() throws Exception {
@@ -974,13 +994,13 @@ class KimeriaGameRoomSaveTest {
         set("gameStarted", true);
         gatherThrough("forest-1-hive");
         int found = level().finds().pagesFound();
-        assertTrue(found >= 1, "the hive's page at the least");
+        assertTrue(found >= 1, "the deadfall's page at the least");
         quitAndContinue();
         assertEquals(found, level().finds().pagesFound(), "a Continue brings this level's pages back per level, from the room save");
-        assertEquals(3, level().finds().pagesTotal());
+        assertEquals(1, level().finds().pagesTotal());
         while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
         takeEverythingHere();
-        assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(3, 3, 1, 1), salute(), "the page found before the Continue is counted once, with the others");
+        assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(1, 1, 1, 1), salute(), "the page found before the Continue is counted once, with the others");
     }
 
     /** A coin picked up in forest-3 and spent at the healer in forest-4 is still a find of forest-3: its count survives the payment, the level change and a Continue (the intent of #980, D262). */
@@ -1001,7 +1021,7 @@ class KimeriaGameRoomSaveTest {
         toTheHealer();
         choose(HealerDialogue.Choice.BREW);
         assertEquals(0, game.coinsCollected(), "the purse is empty");
-        assertEquals(0, level().finds().coinsFound(), "forest-4 holds no coin of its own: nothing found here");
+        assertEquals(0, level().finds().coinsFound(), "forest-4's own three coins lie untaken in its caves: nothing found here");
         for (boolean continued : new boolean[]{false, true}) {
             if (continued) quitAndContinue();
             set("currentLevelIndex", FOREST_3);
@@ -1012,7 +1032,7 @@ class KimeriaGameRoomSaveTest {
         }
     }
 
-    /** The healer stands in forest-4, which holds no coin of its own (D230): the coins of the earlier levels in the purse are not finds of that level, spent or not (D262, #959). */
+    /** The healer stands in forest-4, whose own three coins lie in its caves and are not needed for the price (D282): the coins of the earlier levels in the purse are not finds of that level, spent or not (D262, #959). */
     @Test void aCoinSpentAtTheHealerIsNotAFindOfTheHealersLevel() throws Exception {
         startForestFourWithCoins(PRICE);
         gatherToTheHealer();
@@ -1021,7 +1041,7 @@ class KimeriaGameRoomSaveTest {
         choose(HealerDialogue.Choice.BREW);
         assertEquals(0, game.coinsCollected(), "the purse is empty");
         assertEquals(0, level().finds().coinsFound(), "the coins spent do not turn into finds of this level");
-        assertEquals(0, level().finds().coinsTotal(), "forest-4 holds no coin of its own");
+        assertEquals(3, level().finds().coinsTotal(), "forest-4's three coins lie in its caves, none of them taken");
     }
 
     @Test void theLevelEndCountOfForestTwoIncludesItsCavesAcrossAContinue() throws Exception {
@@ -1036,6 +1056,6 @@ class KimeriaGameRoomSaveTest {
         assertTrue(game.artifacts().contains("forest-2", BURROW_CAVE_PAGE), "and it is the burrow cave's page that is held");
         while (level().hasNextRoom()) { takeEverythingHere(); call("enterNextRoom"); }
         takeEverythingHere();
-        assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(4, 4, 2, 2), salute());
+        assertEquals(new com.jlogicsoftware.kimeria.world.LevelFinds(2, 2, 2, 2), salute());
     }
 }

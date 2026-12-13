@@ -213,7 +213,7 @@ class LevelEndFindsTest {
         hero.debugTriggerCheckpoint();
         assertEquals(fanfares + 1, harness.fanfares);
         assertEquals(0f, hero.saluteElapsed(), 1e-5f, "the first frame of the salute");
-        assertEquals(new LevelFinds(0, 3, 0, 1), hero.saluteFinds());
+        assertEquals(new LevelFinds(0, 1, 0, 1), hero.saluteFinds());
         float last = 0;
         for (int f = 0; f < 60 * 3 - 2; f++) {
             level.update(STEP);

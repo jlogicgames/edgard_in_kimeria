@@ -814,6 +814,16 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
      * hero is never seen the moment he appears. {@code floors}: every collision box a body can land on; {@code solids}: those that
      * stop a body or a line (not one-way platforms). Null when the magpie is fine, else what is wrong.
      */
+    /** The one perch other than a bough on a trunk: a shelf of rock, in a cave only (D209: no tree grows there). */
+    public static final String PERCH_ROCK = "rock";
+
+    /** Null when the magpie's {@code perch} is allowed here: empty (a bough on a trunk), or {@link #PERCH_ROCK} in a cave. */
+    public static String perchProblem(String perch, boolean cave) {
+        if (perch.isEmpty()) return null;
+        if (!PERCH_ROCK.equals(perch)) return "has a perch property that is neither empty nor " + PERCH_ROCK;
+        return cave ? null : "perches on rock only in a cave (no tree grows there; a forest magpie needs its bough on a trunk)";
+    }
+
     public static String problem(float x, float y, float w, float h, String trunk, List<Rectangle> floors, List<Rectangle> solids,
                                  Rectangle room, Map<String, Rectangle> standing) {
         if (!(w > 0) || !(h > 0)) return "needs positive bounds";

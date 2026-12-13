@@ -1,0 +1,25 @@
+# Magpie rock perch (cave counterpart of the magpie bough, D209, D221, D122), native 48x10, one frame. A grey-blue stone shelf, flat on top
+# so the bird stands on it (its feet line is row 0), a blunt squared end with a stepped underside. The root is on the left edge: it
+# swells into a dark stone collar (keys 1 2 4 6, kept out of the moon rim) open at the frame's edge, so it grows out of a far
+# column of the cave (tools/cave_rooms.py `far` column), never from a tree. Mirrored in the game for a column on the right.
+# Rows 0-9 of columns 0-3 are the joint.
+size 48 10
+color k 0b0814
+color W 3f4668
+color w 56608a
+color l 8e98c2
+color 1 3c4570
+color 2 262b48
+color 4 1c2038
+color 6 333a5a
+frame rock
+44.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+4114llllllllllllllllllllllllllllllllllllllllllll
+416wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+4266wwwWwwwwwwwwwwwwwwWwwwwwwwwwwwwwWwwwwwwwwwww
+4226wwwwwwwwwwwwwwWwwwwwwwwwwwwwwwwwwwwwwwwwwwWk
+4226wWwwwwwwwwwwwwwwwwwwwwwwwwwwwWwwwwwWWWWkkkk.
+4266wwwwwwwwwwwWWWWWWWWWWWWWWkkkkkkkkkkkkkk.....
+4226WWWWWWWWWWWkkkkkkkkkkkkkk...................
+4224kkkkkkkkkk..................................
+444.............................................

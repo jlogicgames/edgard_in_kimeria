@@ -1,6 +1,6 @@
 # Cave drafts and the Forest's treasure table
 
-For the author's approval, then for the build ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). Only the first cave is in a map. A cave's draft moves to [ROOM_CARDS.md](ROOM_CARDS.md),
+For the author's approval, then for the build ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). All fourteen caves are built (the last six, those of `forest-4`, on 2026-12-13). A cave's draft moves to [ROOM_CARDS.md](ROOM_CARDS.md),
 measured, when its map is built; the page goes with the last one. Plan: [FOREST_PLAN.md](FOREST_PLAN.md).
 
 **For every cave (the author, 2026-12-11):**
@@ -46,7 +46,7 @@ about 75 %), is in [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-guard-cave); the draft
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-burrow-cave) and [ROOM_CARDS.md](ROOM_CARDS.md#forest-verge-den):
 the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; [built frame](references/soft-caves/built-burrow-cave.png)), and the jaws,
 12.2 to 13.8 % (aim about 15 %; [built frame](references/soft-caves/built-verge-den.png)). Both were measured with scripted heroes (2000 tries on each of four seeds; `Forest2CavesTest` runs 1000 and holds 45 to 55 % and 11 to 17 %), not played by a person yet.
-**Open:** two caves hold page 3, the burrow's and `forest-1-hive`'s (id 1772); the hive's page 3 is removed when the pages move, and the box for it stays open in [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) until then; no uniqueness test yet.
+**Pages (2026-12-13):** each page lies in one place: the old pages 3 to 6 (`forest-1-hive`, `forest-fissure`, `forest-canopy`, `forest-hollow`) and their ledges were taken out, 1 stays in `forest-1` and 2 in `forest-fissure`, and `ForestPagesOnceTest` pins it.
 
 ## Four caves with a page
 
@@ -67,7 +67,7 @@ the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; [b
 - **Passed by:** run the logs, stop on the islet's near edge; the high log of the first gap is empty, that of the second has the page.
 
 **Built, 2026-12-12** (the card has what changed): 68.8 % of imprecise tries get out (68.35 to 69.4 % over four seeds of 2000; `Forest3CavesTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 70 %,
-by a scripted hero, not yet by a person. The portal stands on two stacked ledges over the entrance of `forest-tumble`, because every ground stretch of that room lies within 96 px of a rolling trunk's roll, a thorn or a bat.
+by a scripted hero. The portal stands on two stacked ledges over the entrance of `forest-tumble`, because every ground stretch of that room lies within 96 px of a rolling trunk's roll, a thorn or a bat.
 The cave holds page 4, so `forest-3` now counts one page (`LevelFindsTest` pins it) ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-tumble-cave.png).
 
 ### `forest-roots-cave` (`forest-4`): in step; can you walk to the roots' beat? ![draft](references/soft-caves/draft-roots.png)
@@ -77,12 +77,16 @@ The cave holds page 4, so `forest-3` now counts one page (`LevelFindsTest` pins 
 - **Beyond it:** lance roots 720, 840, 960, 1080 in a wave that comes towards him; plain falling stones 780 and 1020; ledges 864-944 @ 240 and 976-1056 @ 176 with the page 1020; spider on the last.
 - **Passed by:** go with the first wave and against the second; the stones do not let him rest between two roots.
 
+**Built, 2026-12-13, reworked the same day** (the card has what changed): 35.0 % of imprecise tries get out (35.7, 36.9, 33.2 and 34.0 % on four seeds of 1000; `Forest4RootsCaveTest` holds the mean within 3 points of the aim 35 %, D277), by a scripted hero, not yet by a person. The author's rule: every wait and jump window the route must hit is at least 15 frames (a wait of 4 to 5 frames is not for a person). The first build set the share by 4 to 5 frame waits between the roots' thrusts; now each wait leaves 36 to 80 frames, so the imprecise hero never fails a wait, and the share comes from three pits crossed from their edge, each a take-off window of 16, 16 and 21 frames. The cave has five roots (the first wave's third and the second wave's first are gone), three pits (x 96-226, 496-626 and 650-780) and no spiders; page 5 lies on the high ledge and the portal stands on three stacked ledges over the entrance of `forest-roots`; the room's tree moved right to make room for them ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)).
+
 ### `forest-pale-cave` (`forest-4`): the three storeys; can you find the way and keep your head? ![draft](references/soft-caves/draft-pale.png)
 
 - **Holds:** page 6, in a dead end.
-- **First screen:** floor @ 304, a storey 16-1184 @ 240, a storey 96-1264 @ 176, passages 48 px high; hedgehogs 300 and 545 in the low one, snail 120 in the middle one shooting right, leading stones 330 and 470 on top.
+- **First screen:** floor @ 304, a storey 16-1184 @ 240, a storey 96-1264 @ 176, passages 48 px high; hedgehogs 300 and 545 in the low one, snail 120 in the middle one shooting right, leading stones 330 and 470 on top (the draft, before the shortening above).
 - **Beyond it:** hedgehogs 820 and 1180 in the low passage, the page 1240 in its dead end past the last; the way up at 1184; snail 700 in the middle shooting left; bat 800 and leading stone 1010 on top. Exit at the right of the top.
 - **Passed by:** wait the hedgehogs soft, hop the shots towards the snail, stop under the top stones.
+
+**Built, 2026-12-13, shortened the same day** (its card has what changed): the first build's learned route was 40.2 s (three storeys of 1170 px, back and forth), far too long to replay again and again, so the author asked for an ordinary room's length. The way now climbs only to the right through two shafts (low passage: hedgehog and snail, 400 px; middle: two hedgehogs, 300 px; top: two bats and a leading stone, 260 px). 26.15 % of imprecise tries get out (26.1, 26.1, 26.0 and 26.4 % on four seeds of 1000), aim 25 %, by a scripted hero only, a person has not played it; the learned route is 16.1 s (18.0 s with the page). Page 6 lies in a 100 px dead end off the first shaft, so `forest-4` counts two pages and three coins (`LevelFindsTest`). The portal stands on two stacked ledges over the 224 px block of `forest-pale`, not over the entrance.
 
 ## Four new hell dens
 
@@ -105,6 +109,8 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 - **Beyond it:** magpie 872; rotten logs 704 @ 248, 768 @ 208, 832 @ 168, 912 @ 208, 976 @ 248, the coin 832; hedgehog 850 on the floor; thorn roots 1070 and 1160.
 - **Passed by:** over the logs at a run, changing pace so that the cone falls behind; the wolf follows under both arches as far as the thorn root.
 
+**Built, 2026-12-13** (its card has what changed): 8.3 % of imprecise tries get out (7.9, 7.9, 9.3 and 8.0 % on four seeds of 1000; `Forest4NooseDenTest` holds the mean within 3 points of the aim 8 %, D277), by a scripted hero. The logs stand 40 px higher at a pitch of about 139 px (the draft's 64 let 60 to 70 % through), a pit lies under each arch, one thorn root, the wolf ranges 346-602, the magpies perch on stone shelves rooted in far columns of the rock (no tree grows in a cave, `perch=rock`). The coin lies on the middle log of the second arch; the portal stands on three stacked ledges over the entrance of `forest-noose` ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)).
+
 ### `forest-logs-den` (`forest-4`): the hollows; which one is safe? ![draft](references/soft-caves/draft-logs-den.png)
 
 - **Holds:** a coin, in a hollow where a hedgehog lives.
@@ -112,12 +118,16 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 - **Beyond it:** rolling trunk 1190; hollows 736-768, 864-896, 1008-1040 @ 336; hedgehog 884 in the middle one with the coin 872; snare 950, leg-hold 1100, leading stone 800.
 - **Passed by:** send the trunk and sit it out, the hedgehog soft; the first hollow with a hedgehog is empty. To be fitted to the trunk's own rule of one hollow ([#951](https://github.com/jlogicgames/edgard_in_kimeria/issues/951)).
 
+**Built, 2026-12-13, shortened the same day** (its card has what changed): 8.8 % of imprecise tries get out (9.3, 9.6, 8.6 and 7.8 % on four seeds of 1000; `Forest4LogsDenTest` holds the mean within 3 points of the aim 7 %, D277); the learned route is 16.3 s, down from 35.2 s with two trunks (the author's decision: a den's route is replayed again and again). One rolling trunk, loosed by a line on its one-tread hill and sat out in the one empty hollow behind two hedgehogs, with a leg-hold between the line and the hollows; the coin lies in the middle hollow beside a hedgehog, and the exit stands at x 704 right after the hill. The snares were cut (a hero hung on one is safe from the trunk, a second answer) and the trunk rolls left, toward the line's side. The portal stands on two stacked ledges over the entrance bank of `forest-logs`.
+
 ### `forest-scar-den` (`forest-4`): in the dark; can you stand still where nothing lets you? ![draft](references/soft-caves/draft-scar-den.png)
 
 - **Holds:** a coin, on the ledge under the second owl.
 - **First screen:** owl 320 at y 60; puffballs 170 and 460; brambles 250 and 390; ledge 272-368 @ 224; lance root 530.
 - **Beyond it:** owl 900, its clock half a cycle behind the first; puffballs 740 and 1050; brambles 820 and 980; ledge 860-940 @ 224 with the coin 900; lance root 1130.
 - **Passed by:** move only while the eyes over him are shut, and never end a run beside a puffball or under an arm.
+
+**Built, 2026-12-13** (its card has what changed): 5.4 % of imprecise tries get out (5.4, 6.1, 6.0 and 4.1 % on four seeds of 1000; `Forest4ScarDenTest`), aim 5 %, by a scripted hero. Two owls, four puffballs, four brambles and two lance roots on one 4.0 s clock; the coin lies on the ledge x 868-932 @240 under the second owl; the learned route is 17.3 s. Each owl stands on a ledge of rock (`perch` `rock`; no tree grows in a cave, D209). The portal stands on two stacked ledges over the entrance of `forest-scar`.
 
 ## The two hell dens of today
 
@@ -143,12 +153,14 @@ So that the player does not know beforehand and has to explore (the author, 2026
 | `forest-combs-cave` (`forest-4`) | which way do I look? | spiders 220 and 860 on ledges @ 240, beetles 380, 820 and 1020, lance roots 300, 500 and 1120; an empty ledge 900-980 @ 176 | no stop longer than a root's calm; the ledges are the slower, safer way |
 
 **`forest-ruts-cave` built, 2026-12-12** (its card has what changed): 66.6 % of imprecise tries get out (65.8 to 68.2 % over four seeds of 2000; `Forest3CavesTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 65 %,
-by a scripted hero, not yet by a person. The bats' ranges differ a little (box top 244 to 249) so that they are out of step and set the windows that make the share; the portal stands on two stacked
+by a scripted hero. The bats' ranges differ a little (box top 244 to 249) so that they are out of step and set the windows that make the share; the portal stands on two stacked
 ledges over the entrance of `forest-ruts` for the reason the tumble's does ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-ruts-cave.png).
 
 **`forest-thicket-cave` built, 2026-12-12** (its card has what changed): 40.3 % of imprecise tries get out (39.45 to 41.45 % over four seeds of 2000; `Forest3CavesTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 40 %,
-by a scripted hero, not yet by a person. A bramble must be rooted in a solid face, so each arm stands at a 16 x 32 px pillar the hero hops and the roots moved to tile columns; the swarms bob between y 251 and 284 so that the floor does not touch them; the arms are 48 px and the pairs are spread so that every place where the hero waits is 16 px clear of an arm and a swarm;
+by a scripted hero. A bramble must be rooted in a solid face, so each arm stands at a 16 x 32 px pillar the hero hops and the roots moved to tile columns; the swarms bob between y 251 and 284 so that the floor does not touch them; the arms are 48 px and the pairs are spread so that every place where the hero waits is 16 px clear of an arm and a swarm;
 the empty ledge moved to x 608-704 so that no swarm flies through it. The portal stands on three stacked ledges over the entrance of `forest-thicket` ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-thicket-cave.png).
+
+**`forest-combs-cave` built, 2026-12-13, reworked twice the same day** (its card has what changed): 30.15 % of imprecise tries get out (30.7, 29.4, 30.8 and 29.7 % on four seeds of 1000; `Forest4CombsCaveTest` holds the mean within 3 points of the aim 30 %, D277), by a scripted hero. "Which way do I look" is three stations of one pattern: a lip spider's silk column, a stationary beetle, and a comb of ten lance roots on one clock, about 19 px apart, that fills the floor from the stand to the far side of the last root, whose thrust the hero outruns from the moment it sinks. The spiders are three (one per station) and the shelves are guarded, so the ledges are not the safer way; the empty ledge lies over the third shelf. The comb (the author's decision of 2026-12-13) leaves no ground close to the root: a hero who baits the beetle, one who sets the spiders off first, one who hops the beetle and waits where he lands (every landing from 14 to 154 px past the take-off), one who runs through without waiting and one who waits on the shelf with every monster dead get out of 0.0, 0.0, 0.0, 0.0 and 34.1 % of their tries (the limit is 35 %). The playtest decides whether the thirty roots and the beetle drawn over the comb read well. The portal stands on three stacked ledges over the entrance of `forest-combs` ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)).
 
 ## The treasure of the whole Forest
 
@@ -178,7 +190,7 @@ How hard: 1 is on the way, 2 needs care, 3 is a high ledge, 4 is a hell den. The
 | `forest-scar-den` | 6 | 1 | | | hell den | 4 |
 | `forest-pale-cave` | 6 | | 6 | | cave | 2 |
 
-**Coins while the dens stay as they are.** `forest-copse-den` keeps its three coins and `forest-fork-den` its two (the copse den's are on its second screen since 2026-12-12; the fork den has not grown, #1000), because `forest-4` has no dens yet to hold the rest of the elixir's price:
+**Coins while the dens stay as they are** ([#1008](https://github.com/jlogicgames/edgard_in_kimeria/issues/1008) moves them into more caves). `forest-copse-den` keeps its three coins and `forest-fork-den` its two (the copse den's are on its second screen since 2026-12-12; the fork den has not grown, #1000), because `forest-4` has no dens yet to hold the rest of the elixir's price:
 `KimeriaGameRoomSaveTest` (the price plus two) stays green unchanged. Each den drops to one coin when `forest-4`'s dens are built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); the dens' growth is [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000).
 
 | Sum | Coins |

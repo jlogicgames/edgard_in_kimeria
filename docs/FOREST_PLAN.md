@@ -140,7 +140,7 @@ where a room's row above names another cave or treasure, the drafts hold.
 
 | What | On the way or high up | In caves |
 | --- | --- | --- |
-| Coins: eight, price six | two: `forest-1-tree`, `forest-canopy` | six, one in each hell den |
+| Coins: eleven as built, price six (D282) | `forest-1` 1, `forest-2` 2 (`forest-canopy` and one more), as the map holds them | `forest-3` 5 (copse den 3, fork den 2, the plan's one each is open for the author), `forest-4` 3 (noose, logs and scar dens, one each) |
 | Pages: six | two: page 1 in `forest-1-deadfall`, page 2 in `forest-fissure` | four: pages 3 to 6, in `forest-burrow`, `forest-tumble`, `forest-roots`, `forest-pale` |
 | Ingredients | the Bat on a shelf of `forest-gorge`, the Mushroom on a shelf of `forest-roots` (built, [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)) | |
 
@@ -171,7 +171,7 @@ Each line: the clash, then what was decided on 2026-12-11, or a recommendation t
    included. **Decided:** the return leads to the room where the nearest missing thing lies. **Refined (the author, 2026-12-11):** it reaches across levels, to the last
    room before the boss from which the elixir can still be gathered ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)).
    **Built (2026-12-13):** `Level.wayBackWithinLevel` picks the room inside the healer's level; when the coins that still lie there cannot make up the price
-   (forest-4 holds none), `KimeriaGame.goBackAcrossLevels` leads into the nearest earlier level, to the last room from which they can. The run remembers each level
+   (forest-4 holds the three coins of its caves, D282), `KimeriaGame.goBackAcrossLevels` leads into the nearest earlier level, to the last room from which they can. The run remembers each level
    it leaves (`RoomSave.earlier`: the coins taken there, a record mark, the healer met and his price), so no coin is taken twice and Restart Level does not give one
    back; a level with no record (a save from before it) is never gone back to. When the price and every ingredient are held, the silver thread pulls the hero to the
    healer's room (the black of the death fade, no blow) and the healer opens at once.

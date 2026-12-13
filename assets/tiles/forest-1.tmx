@@ -542,16 +542,6 @@
     <property name="page" type="int" value="1"/>
    </properties>
   </object>
-  <object id="1771" name="Page" type="Collectable" x="15152" y="160" width="16" height="16">
-   <properties>
-    <property name="page" type="int" value="2"/>
-   </properties>
-  </object>
-  <object id="1772" name="Page" type="Collectable" x="14048" y="160" width="16" height="16">
-   <properties>
-    <property name="page" type="int" value="3"/>
-   </properties>
-  </object>
   <object id="146" name="Guard Beetle" type="Beetle" x="2632" y="288" width="24" height="16">
    <properties>
     <property name="offNeg" type="float" value="2"/>
@@ -1109,10 +1099,6 @@
   <object id="1765" name="Page Step" type="Platform" x="9352" y="176" width="32" height="16"/>
   <object id="2963" name="Shelf" type="Platform" x="10048" y="176" width="32" height="16"/>
   <object id="2962" name="Shelf" type="Platform" x="9976" y="240" width="32" height="16"/>
-  <object id="1766" name="Page Step" type="Platform" x="15176" y="240" width="32" height="16"/>
-  <object id="1767" name="Page Step" type="Platform" x="15144" y="176" width="32" height="16"/>
-  <object id="1768" name="Page Step" type="Platform" x="14016" y="240" width="32" height="16"/>
-  <object id="1769" name="Page Step" type="Platform" x="14040" y="176" width="32" height="16"/>
   <object id="2926" name="cave-ceiling" x="8640" y="0" width="640" height="48"/>
   <object id="2927" name="Wall" type="Wall" x="8640" y="48" width="16" height="256"/>
   <object id="2928" name="Wall" type="Wall" x="9264" y="48" width="16" height="256"/>

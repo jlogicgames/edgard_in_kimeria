@@ -109,6 +109,14 @@ class MagpieTest {
 
     // ---- the perch, the sight, the notice -------------------------------------------------------------------------------
 
+    @Test void aMagpiePerchesOnRockOnlyInACaveAndOnlyThatPerch() {
+        assertNull(Magpie.perchProblem("", false));
+        assertNull(Magpie.perchProblem("", true));
+        assertNull(Magpie.perchProblem(Magpie.PERCH_ROCK, true));
+        assertTrue(Magpie.perchProblem(Magpie.PERCH_ROCK, false).contains("only in a cave"));
+        assertTrue(Magpie.perchProblem("Rock", true).contains("neither empty nor"));
+    }
+
     @Test void itPlaysWithItsConeOnItsBoughSilentlyAndNeverLeavesIt() {
         Level level = level("magpie-test");
         Magpie m = magpie(level);
