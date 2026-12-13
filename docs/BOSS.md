@@ -10,7 +10,7 @@ until the planned gameplay mechanics have been added and are tracked only in
 Current MVP order: `forest-1` (seven rooms: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-3`
 is the **last** level. After the boss's death, automatic exit and the healer guide dialogue, the
 ending returns to the menu and clears progress; the campaign no longer wraps. The intended
-order is `forest-0` → `forest-1` → `forest-2` → `forest-3` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity)). See [MVP.md](MVP.md).
+order is `forest-0` → `forest-1` → `forest-2` → `forest-3` → `forest-4` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity)). See [MVP.md](MVP.md).
 Historical wrap references in the validation notes below describe earlier builds.
 
 `forest-boss` is the authored third forest room (448 × 368, entrance 2640,256, hero feet on the 304 floor line (#572; raised from 320 by D144); the room was moved +448 px by #261/D59, nothing inside it changed).

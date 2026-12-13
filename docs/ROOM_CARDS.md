@@ -1241,7 +1241,7 @@ y 304 ==================================================
 
 ## forest-3 (play order 4)
 
-The wolf rooms with the side rooms of the last two, the first rooms of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) and, until `forest-4` is built ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)), the healer and the boss: [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206). Object ids, x and play of the wolf rooms and the boss's are those they had in
+The wolf rooms with the side rooms of the last two, the first rooms of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) and, until [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959) moved them to `forest-4` (D262), the healer and the boss: [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206). Object ids, x and play of the wolf rooms and the boss's are those they had in
 `forest-2`.
 
 ### forest-nest
@@ -1665,7 +1665,7 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 ### forest-fork
 
 Part of [#853](https://github.com/jlogicgames/edgard_in_kimeria/issues/853), built under [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856), mechanism [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123).
-It was the last ordinary room of the Forest until [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) put four rooms after it; the healer's door is now `forest-brow`'s exit.
+It was the last ordinary room of the Forest until [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) put four rooms after it; the healer's door was `forest-brow`'s exit until the healer moved to `forest-4` (D262).
 
 | Field | Value |
 | --- | --- |
@@ -1825,7 +1825,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 16 of 17 (880 px, 1.4 screens, x 20704-21584): the last room before the boss, so the healer's door is its exit (`Level.healerAhead`) |
+| Level | forest-3, play order 4, room 16 of 17 (880 px, 1.4 screens, x 20704-21584): the last room of the level, whose checkpoint ends it; before D262 it was the last room before the boss, so the healer's door was its exit |
 | Role | challenge |
 | Shape | bumps |
 | Purpose | The level's three new threats together: a trunk that sends the hero back to the hollow where the magpie's cone is about to fall, then a second trunk whose only hollow holds a hedgehog. |
@@ -1854,7 +1854,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 
 | Field | Value |
 | --- | --- |
-| Level | forest-3, play order 4, room 17 of 17 (after `forest-brow`; x 2560-3008 as before D243; it moves on to `forest-4` with [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)) |
+| Level | forest-4, play order 5, room 19 of 19 (after `forest-flight`; x 2560-3008 as before D243; moved from `forest-3` with [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959), D262; the healer's door is the exit of `forest-flight`) |
 | Role | boss |
 | Shape | arena |
 | Purpose | The Forest boss. |

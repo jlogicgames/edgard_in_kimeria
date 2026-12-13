@@ -20,13 +20,15 @@ strikes ahead is written *leading stone*.
 | `forest-1` | 12 | 0 | 0 to 1 | about 83 s | order unchanged; four rooms changed against blind running |
 | `forest-2` | 14 | 7 | 1 | about 2 min | leading stone; the first soft cave |
 | `forest-3` | 16 | 12 | 2 | about 3 min 15 s | magpie, hedgehog, trunk, wolf; a soft cave and both hard dens |
-| `forest-4` | 18 and the boss | 18 | 3 | about 5 min | owl, snare, bramble chase; two soft caves and two hard dens; healer and boss |
+| `forest-4` | 18 and the boss | 18 | 3 | about 4 min (the cards' routes, 239 s; planned 5 min) | owl, snare, bramble chase; healer and boss; its two soft caves and two hard dens wait for [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) |
 
-A clean run of all of it is about 12 minutes, three times today's. 37 new rooms; new caves: four soft ones and, in `forest-4`, two hard dens. The Forest grows from 29 rooms and the boss to 66 and the boss.
+A clean run of all of it was planned at about 12 minutes, three times the first build's; built, the cards of `forest-4` add up to about 4 minutes, not 5. 37 new rooms; new caves: four soft ones and, in `forest-4`, two hard dens. The Forest grows from 29 rooms and the boss to 66 and the boss.
 It is the shortest stage: the Swamp, the Steppe and the Fortress have five, six and seven levels (D219).
 
-Built so far (2026-12-11): `forest-3` holds all sixteen rooms of its table (today's four reworked, and nest, perch, burr, quill, tumble, ruts, cones, teeth, chimes, wolfrun, thicket and brow of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954), measured), the two dens and, until `forest-4` is built ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)), the healer, the
-boss and the Bat; `forest-2` has all fourteen rooms of its table ([#952](https://github.com/jlogicgames/edgard_in_kimeria/issues/952), the times of the new ones are measured), without the soft cave ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960); [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
+Built so far (2026-12-13): `forest-4` holds all eighteen rooms of its table ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958), measured with a scripted hero) and the healer, the boss and both ingredients
+([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959), D262; the way back across levels and the silver thread are built too, see the plan's meeting with older rules, line 1); `forest-3` holds all sixteen rooms of its table (today's four reworked, and nest, perch, burr, quill, tumble, ruts, cones, teeth, chimes, wolfrun, thicket and brow of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954), measured) and the two dens;
+`forest-2` has all fourteen rooms of its table ([#952](https://github.com/jlogicgames/edgard_in_kimeria/issues/952), the times of the new ones are measured), without the soft cave ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960); [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
+No cave of `forest-4` is built: the portals of `forest-roots`, `forest-logs`, `forest-scar` and `forest-pale` wait for [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), and with them the two coins of its dens.
 
 ## forest-1: which rooms changed
 
@@ -83,32 +85,34 @@ Order and number stay. Four rooms let a blind run through too often (the limit i
 
 ## forest-4: 18 rooms, three knots each, then the healer and the boss
 
-The room drafts and the move of the healer and the boss are in [FOREST4_ROOM_DRAFTS.md](FOREST4_ROOM_DRAFTS.md), approved by the author on 2026-12-11; where they
-differ from this table, the drafts win. The owl, the snare and the bramble chase are built (D250 to D252); the rooms are [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958).
+**Built, 2026-12-13** ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)). The table is the built level: the rooms in play order, the threats and times of the cards in [ROOM_CARDS.md](ROOM_CARDS.md) (time: the fastest start, then in brackets the slowest, with the default warnings),
+the shapes of D272. How each room differs from the approved drawing is in [FOREST4_ROOM_DRAFTS.md](FOREST4_ROOM_DRAFTS.md), room by room. The owl, the snare and the bramble chase are D250 to D252. Every room has at least 6 required jumps
+and a chain of 3 beside a threat (D271), and a hero who ran blind passed none of 100 tries (D228). Two things changed the plan across the level: the magpie is cut (its snag reaches the moon), and the rolling trunk and its hollow stay only
+in `forest-logs` and `forest-scar` (a hollow is a step, so a trunk cannot stand in a `flat` room).
 
-| # | Room | Role | Threats | Knots | Ground | Time | New (D72) | Side room, finds |
+| # | Room | Role | Threats | Knots | Shape | Time | New (D72) | Side room, finds |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `forest-hush` (new) | variation | **owl**, stones, thorn roots | the owl over a pit; over a stake; over a low bank that hides him | pits, a bank | 14 s (17) | **introduces the owl**: pocket out of its sight | |
-| 2 | `forest-eaves` (new) | combination | owl, crumbling logs, Bat | three logs under the owl: each holds half a second, the owl looks for more | logs over a drop | 14 s (18) | combines owl + crumbling support | |
-| 3 | `forest-noose` (new) | variation | **snare**, hive, leg-hold | a snare under a hive; between two leg-holds; under a Bat | steps | 14 s (17) | **introduces the snare**: first on safe floor | |
-| 4 | `forest-pebble` (new) | combination | owl, plain and leading stones | stop for the owl, and the stone falls on the one who stands; then the other way round | bumps | 14 s (17) | combines owl + falling stone | |
-| 5 | `forest-roots` (new) | combination | lance roots, owl, beetle | two roots out of step under the owl; a beetle in the gap | hollows | 15 s (19) | combines owl + lance root | **soft cave**: page 5; the Mushroom on a ledge |
-| 6 | `forest-midges` (new) | combination | snare, swarms, snail | a swarm rising through the place he hangs in; a gob under it | a trench | 15 s (19) | combines snare + swarm | |
-| 7 | `forest-gorge` (new) | challenge | magpie, vine, running platforms | a cone on the platform; a vine at its end; a Bat at the landing | one wide gorge | 15 s (19) | combines magpie + running platform | the Bat on a ledge |
-| 8 | `forest-warren` (new) | combination | hedgehog, flying beetle, leg-hold | the tunnel's far mouth under a dive; jaws at its near mouth | tunnels | 15 s (18) | combines hedgehog + flying beetle | |
-| 9 | `forest-pack` (new) | combination | wolf, snare, leading stone | a wolf that sees him hang; a perch under a stone | ledges, a trench | 15 s (18) | combines wolf + snare | |
-| 10 | `forest-logs` (new) | combination | trunks, snare, thorn root | a snare on the hollow's lip; two trunks, one after the other | bumps, hollows | 15 s (17) | combines trunk + snare | **hard den**: a coin |
-| 11 | `forest-hook` (new) | combination | owl, snare, puffball | hang still or cut? the owl decides, the spores do not wait | a bank | 15 s (19) | combines owl + snare | |
-| 12 | `forest-combs` (new) | challenge | hives, lift, spider | a lift through two hives, a spider on the shelf | a shaft, a shelf | 16 s (20) | combines hive + lift | |
-| 13 | `forest-scar` (new) | combination | owl, trunk, magpie | the hollow hides him from the trunk **and** the owl: get in before the eyes open | deep ruts | 15 s (19) | combines owl + trunk | **hard den**: a coin |
-| 14 | `forest-spines` (new) | combination | hedgehogs, swarm, magpie | two hedgehogs out of step; a swarm above; a cone on the way out | a tunnel, pits | 16 s (20) | combines hedgehog + magpie | |
-| 15 | `forest-pale` (new) | combination | brambles, lance root, crumbling logs | two arms and a log between them | shelves over a drop | 16 s (20) | combines bramble + crumbling support | **soft cave**: page 6 |
-| 16 | `forest-watch` (new) | challenge | two owls, hive, leading stone | their eyes open in turn; a bank hides him from one at a time | banks, pits | 16 s (20) | develops the owl: two of them | |
-| 17 | `forest-wake` (new) | challenge | owl, snare, trunk, hedgehog | the level's threats, one knot each | everything | 16 s (20) | combines owl + snare + trunk | |
-| 18 | `forest-flight` (new) | challenge | **bramble chase**, leading stone, thorn root, a snag with two branches | a stump, a pit, a thorn root and a leading stone; then the climb up the snag onto the ledge and the exit: all with the thorns coming (built: shape `climb`, the trunk and the hollow cut, author 2026-12-13) | climb | 10.3 s (15) | **introduces the bramble chase**: pocket before its start line | the healer opens at its exit |
-| 19 | `forest-boss` (today) | boss | the guardian | not judged | as today | 29 s | introduces the boss | |
+| 1 | `forest-hush` | combination | **owl**, thorn root, snail, leading stone, YellowMob | a ledge and a thorn root in the owl's sight; a stair under the snail's line, a stone behind | ledges | 15.0 s (18.2) | **introduces the owl**: pocket out of its sight | |
+| 2 | `forest-eaves` | combination | owl, rotten logs, swarm, low bat | two logs in one dark spell; the swarm over the islet; a low bat | pits | 12.7 s (19.6) | combines owl + crumbling support | |
+| 3 | `forest-noose` | combination | **snare**, hive, leg-hold, low bat | a snare under a hive; beside the jaws; before a low bat | bumps | 13.4 s (18.2) | **introduces the snare**: first on safe floor | |
+| 4 | `forest-pebble` | combination | owl, plain and leading stones, thorn roots | stop for the owl and the stone falls on the one who stands; the other way round | pits | 11.8 s (15.8) | combines owl + falling stone | |
+| 5 | `forest-roots` | combination | lance roots, owl, beetle, vertical bat | a lance root out of the owl's sight; a beetle drawn from outside; a bat over a pit's edge | shelves | 12.3 s (16.3) | combines beetle + lance root | the Mushroom on a shelf; the soft cave (page 5) waits for [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) |
+| 6 | `forest-gorge` | challenge | running platform, thorn vine, rotten log, vertical bat | the vine swings through the platform's ride; a log under a bat | rise | 14.4 s (19.1) | combines running platform + vine | the Bat on a shelf |
+| 7 | `forest-midges` | combination | snare, swarms, snail, leg-hold | a swarm sinking through the hanging place; a snare in the snail's line; a low swarm | descent | 12.8 s (17.1) | combines snare + swarm | |
+| 8 | `forest-warren` | combination | hedgehogs, flying beetle, leg-hold | jaws before the tunnel; a beetle's line between two tunnels | tunnel | 15.5 s (16.2) | combines hedgehog + flying beetle | |
+| 9 | `forest-pack` | combination | wolf, thorn root, leading stone, YellowMob | the wolf's lunge runs under a jump into a stump; a stone before the steps | rise | 12.4 s (17.9) | combines wolf + proximity thorn | |
+| 10 | `forest-logs` | combination | rolling trunk, snare, leg-hold, thorn root, leading stone | one trunk and its hollow, a snare on the road to it | bumps | 17.7 s (17.7) | combines trunk + snare | the hard den waits for [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) |
+| 11 | `forest-hook` | combination | owl, snare, puffball, leading stone, YellowMob | a snare and spores 40 px apart in the owl's sight: one hop in the dark | ledges | 13.1 s (16.6) | combines owl + snare | |
+| 12 | `forest-combs` | challenge | lifts, hive, spider, leg-hold, leading stone, RedMob | a lift arrives under a hive; jaws in a spider's reach | shaft | 12.9 s (17.3) | combines hive + lift | |
+| 13 | `forest-scar` | combination | owl, rolling trunk, thorn root, YellowMob | the hollow hides him from the trunk; the owl's sight begins where the hill ends | descent | 14.2 s (17.9) | combines owl + trunk | the hard den waits for [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) |
+| 14 | `forest-spines` | combination | hedgehogs, swarm, YellowMob | a hedgehog under a swarm; a hedgehog in a tunnel | tunnel | 13.5 s (14.5) | combines hedgehog + swarm | |
+| 15 | `forest-wake` | challenge | owl, leg-hold, snare, hedgehog, thorn root, low bat | jaws and snare in one dark spell; a hedgehog under a roof | flat | 13.0 s (16.4) | combines owl + hedgehog | |
+| 16 | `forest-pale` | combination | two brambles, rotten log, lance root, vertical bat | two arms and a log between them; a lance root at a pit's lip | shelves | 11.5 s (17.9) | combines bramble + crumbling support | the soft cave (page 6) waits for [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) |
+| 17 | `forest-watch` | challenge | two owls, leg-hold, snares | their eyes open in turn; a slab hides him from both | flat | 12.4 s (16.4) | develops the owl: two of them | |
+| 18 | `forest-flight` | challenge | **bramble chase**, leading stone, thorn root, a snag with two branches | a stump, a pit, a thorn root and a leading stone, then the climb up the snag to the exit, all with the thorns coming | climb | 10.3 s (10.3) | **introduces the bramble chase**: pocket before its start line | the healer opens at its exit |
+| 19 | `forest-boss` (today) | boss | the guardian | not judged | arena | 29 s | introduces the boss | moved here from `forest-3` (D262) |
 
-Rooms 12 and 14 to 17 stand at the ceiling on their slowest start: they are cut, not excused, when they measure over 20 s.
+Rooms 16 and 17 follow the order of D272: wake stands before pale so that the two `flat` rooms, wake and watch, are not neighbours. No room measures over 20 s at its slowest start.
 
 ## Where each threat is first met
 
@@ -131,7 +135,7 @@ where a room's row above names another cave or treasure, the drafts hold.
 | --- | --- | --- |
 | Coins: eight, price six | two: `forest-1-tree`, `forest-canopy` | six, one in each hell den |
 | Pages: six | two: page 1 in `forest-1-deadfall`, page 2 in `forest-fissure` | four: pages 3 to 6, in `forest-burrow`, `forest-tumble`, `forest-roots`, `forest-pale` |
-| Ingredients | the Bat on a ledge of `forest-gorge`, the Mushroom on a ledge of `forest-roots` | |
+| Ingredients | the Bat on a shelf of `forest-gorge`, the Mushroom on a shelf of `forest-roots` (built, [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)) | |
 
 One cave of the fourteen holds a fireball and three hold nothing. The elixir asks for four of the six hell dens at least.
 The four pages that leave `forest-1-spider`, `forest-1-hive`, `forest-canopy` and `forest-hollow` free their ledges. The pages keep the order of the tale.

@@ -274,7 +274,8 @@ Measure these separately:
 | One level | about 12 | about 1.5 to 2 min | about 12 min |
 | One stage: five levels | about 60 | about 8 to 10 min | about 1 h |
 | Campaign: four stages | about 240 | about 30 to 40 min | about 4 h |
-| The forest as built, 2026-12-10 (tutorial 6, `forest-1` 12, `forest-2` and `forest-3` 12) | 30 | 4 min 13 s | about 29 min and the boss |
+| The forest as built, 2026-12-10, before the longer Forest (tutorial 6, `forest-1` 12, `forest-2` and `forest-3` 12) | 30 | 4 min 13 s | about 29 min and the boss |
+| The longer Forest, built 2026-12-13 (tutorial 6, `forest-1` 12, `forest-2` 14, `forest-3` 16, `forest-4` 18) | 66 and the boss | about 12 min by the plan ([FOREST_PLAN.md](FOREST_PLAN.md), D219) | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
 
 The forest's mastered time is the sum of the routes on the [room cards](ROOM_CARDS.md): scripted, with no deaths,
 story scenes, transitions, optional pickups or side rooms; the boss is counted without the elixir (29.32 s).
@@ -553,7 +554,9 @@ help along the way. Seven does not become a mandatory future recipe size.
 The existing forest recipe is Bat + Mushroom + six coins of the whole Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). Its
 elixir multiplies physical sword damage by five (ten before #874), reducing required swings from twelve to
 three. Magical fireballs always remove two boss energy, so six landed fireballs defeat a
-full-energy boss with or without the elixir. This does not increase starting ammunition.
+full-energy boss with or without the elixir. This does not increase starting ammunition. Since [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959) (D262) the healer and the boss stand at the end of `forest-4`, the last level, and
+both ingredients lie in it (the Bat in `forest-gorge`, the Mushroom in `forest-roots`); the coins lie in the earlier levels, so the healer's way back reaches across levels, and the silver thread pulls a
+hero who has gathered everything straight to him ([HEALER.md](HEALER.md#the-way-back-across-levels-and-the-threads-pull-959-d262)).
 These are current test-encounter values in [HEALER.md](HEALER.md) and
 [BOSS.md](BOSS.md), not universal campaign values.
 
@@ -610,6 +613,7 @@ continuing after closing the application have different recovery boundaries.
 | First death of a New Game run | The healer's line that ties the silver thread, on the dialogue screen (`HEALER_FIRST_DEATH`, D81, D188). A flag is saved when it opens, so Continue never repeats it; New Game clears it; never on a later death, Restart Level or a collection return. A player who has not died by the first pre-boss meeting is told the thread there instead (`HEALER_TALE_THREAD_BOSS`, D188), which sets the same flag. |
 | Fifth death of a New Game run | Once: the book opens on the child's drawing of Edgard lying dead and "No! Not like that!", and the page turns back, in place of the thread ([D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)). The room restores as on any death. |
 | Entering `forest-1-traps` or `forest-1-route` | The healer's one-line piece on the witch's traps or the fire gift, once per New Game, only on the room change (`tale` property, D188); a flag each is saved when it opens, like the first-death flag. |
+| Healer's way back, the thread's pull | A collection return or the offer after ten boss deaths leads to the last room, in this level or an earlier one, from which what is lacking can still be gathered, not to the first room; the run remembers the coins it took in each level it left (`RoomSave.earlier`). Once the price and both ingredients are secured, the silver thread pulls the hero to the healer on entering the next main-route room, under the black of the death fade, with no blow ([HEALER.md](HEALER.md#the-way-back-across-levels-and-the-threads-pull-959-d262), D262). |
 | Successful room exit | Secure results; remaining stock becomes the next room's starting stock. Entering a room saves ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). |
 | Level completion | Automatically save the next level's start. |
 | Continue after closing the game | Open the last room entered, at its start, as a death in it would (D226). |
