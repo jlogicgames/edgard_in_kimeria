@@ -7842,7 +7842,7 @@ points above are met where the text does not say, and what was added:
 
 - **Status:** all findings decided by the author on 2026-12-11; `forest-4` is built to both new rules (D271, D272; [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)), the reworks of `forest-1` to `forest-3` have landed ([#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973) to [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975)). The record and the measurements: [PLAYTEST_7.md](PLAYTEST_7.md).
 - **The round:** the author played the desktop build of `main` after PR 968 with a gamepad, `forest-0` to the boss, and liked it: "still not hard enough". The
-  blind-run gate (D228) is met everywhere, so the remark is about what a skilled player is asked to do. The run was not timed ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)).
+  blind-run gate (D228) is met everywhere, so the remark is about what a skilled player is asked to do. The run was not timed ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)); a later run (2026-12-13, `main` after PR 1007, desktop on macOS with the keyboard) took about 36.5 minutes of play, about 3 times the clean run, and the author asked for more traps in the whole Forest (PLAYTEST_7 F6, [#1013](https://github.com/jlogicgames/edgard_in_kimeria/issues/1013)).
 - **Decisions (the author):**
   - **Every room asks for jumps ([#971](https://github.com/jlogicgames/edgard_in_kimeria/issues/971), F1, F2):** a new room rule with a gate. On the mastered route of every
     ordinary room: at least 3 / 4 / 5 / 6 required jumps in `forest-1` / `forest-2` / `forest-3` / `forest-4` (a jump without which the hero falls in a pit, cannot climb a
