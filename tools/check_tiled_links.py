@@ -965,8 +965,13 @@ def magpie_constant(name):
     return java_constant(MAGPIE_JAVA, name)
 
 
-def magpie_problems(o, collisions, room, standing):
-    """Mirror of Magpie.problem; `standing` is a list of (name, (x, y, w, h))."""
+def magpie_problems(o, collisions, room, standing, cave=False):
+    """Mirror of Magpie.perchProblem and Magpie.problem; `standing` is a list of (name, (x, y, w, h)); `cave` says the room is a cave (perch=rock is allowed only there)."""
+    perch = prop(o, 'perch')
+    if perch and perch != 'rock':
+        return ['has a perch property that is neither empty nor rock']
+    if perch == 'rock' and not cave:
+        return ['perches on rock only in a cave (no tree grows there; a forest magpie needs its bough on a trunk)']
     x, y, w, h = box(o)
     if not (w > 0 and h > 0):
         return ['needs positive bounds']
@@ -1041,21 +1046,27 @@ def owl_clear(frm, to, solids):
     return True
 
 
-def owl_problems(o, collisions, room, standing):
-    """Mirror of Owl.problem; `standing` is a list of (name, (x, y, w, h))."""
+def owl_problems(o, collisions, room, standing, cave=False):
+    """Mirror of Owl.problem; `standing` is a list of (name, (x, y, w, h)); `cave` says the room is a cave (perch=rock is allowed only there)."""
     x, y, w, h = box(o)
     if not (w > 0 and h > 0):
         return ['needs positive bounds']
     trunk = prop(o, 'trunk')
     if trunk not in ('left', 'right'):
         return ['needs a trunk property, left or right (the side its bough grows from)']
+    perch = prop(o, 'perch')
+    rock = perch == 'rock'
+    if perch and not rock:
+        return ['has a perch property that is neither empty nor rock']
+    if rock and not cave:
+        return ['perches on rock only in a cave (no tree grows there, so its bough is the ledge; a forest owl needs a trunk)']
     if not owl_phase_ok(prop(o, 'phase')):
         return [f'has a phase property that is not a number of seconds from 0 to under {owl_cycle():g}']
     fw, fh = owl_constant('FRAME_WIDTH'), owl_constant('FRAME_HEIGHT')
     bw, root = java_constant(OWL_BOUGH_JAVA, 'WIDTH'), java_constant(OWL_BOUGH_JAVA, 'ROOT_TO_BIRD')
     feet = y + fh
     bough = x - root if trunk == 'left' else x + fw + root - bw
-    if room and (x < room[0] or x + fw > room[0] + room[2] or bough < room[0] or bough + bw > room[0] + room[2]
+    if room and (x < room[0] or x + fw > room[0] + room[2] or (not rock and (bough < room[0] or bough + bw > room[0] + room[2]))
                  or y < room[1] or feet > room[1] + room[3]):
         return ['has its bird, eyes or bough leaving the room']
     solids = [box(c) for c in collisions if kind(c) not in ('Platform', 'QuickSand')]
@@ -1063,8 +1074,14 @@ def owl_problems(o, collisions, room, standing):
         return ['stands inside a solid']
     body_x, body_w = owl_constant('BODY_X'), owl_constant('BODY_WIDTH')
     left, right = x + body_x, x + body_x + body_w
-    tops = [box(c)[1] for c in collisions if kind(c) != 'QuickSand' and box(c)[0] < right and box(c)[0] + box(c)[2] > left
-            and box(c)[1] >= feet - 1.0]
+    under = [box(c) for c in collisions if kind(c) != 'QuickSand' and box(c)[0] < right and box(c)[0] + box(c)[2] > left
+             and box(c)[1] >= feet - 1.0]
+    if rock:  # the ledge: boxes whose top lies on the feet line; together they must carry the whole body
+        ledge = [b for b in under if b[1] <= feet + 1.0]
+        if not ledge or min(b[0] for b in ledge) > left or max(b[0] + b[2] for b in ledge) < right:
+            return ['has no ledge of rock under its feet for its whole body to stand on']
+        under = [b for b in under if b[1] > feet + 1.0]
+    tops = [b[1] for b in under]
     if not tops:
         return ['has no floor under its bough for its body to fall on']
     low = owl_constant('MIN_HEIGHT')
@@ -1232,6 +1249,17 @@ def thorn_room(root, o):
     return None
 
 
+def in_cave(root, o):
+    """True when the object lies in a SideRoom marked cave (the property RoomLayout.CAVE)."""
+    cx, cy = float(o.get('x', 0)) + float(o.get('width', 0)) / 2, float(o.get('y', 0)) + float(o.get('height', 0)) / 2
+    for r in layers(root).get('Rooms', []):
+        if kind(r) == 'SideRoom' and prop(r, 'cave') == 'true':
+            rx, ry, rw, rh = box(r)
+            if rx <= cx < rx + rw and ry <= cy < ry + rh:
+                return True
+    return False
+
+
 def apply_layer_offsets(root):
     """Fold each object group's offsetx/offsety into its objects, as the game's loader does (forest-2's SpawnPoints is offset by -16)."""
     for group in root.findall('objectgroup'):
@@ -1319,10 +1347,10 @@ def check_map(path):
                       hedgehog_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o)))
     for o in (o for o in spawn if kind(o) == 'Magpie'):
         errors.extend(f"Magpie {describe(o)} {e}"
-                      for e in magpie_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o)))
+                      for e in magpie_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o), in_cave(root, o)))
     for o in (o for o in spawn if kind(o) == 'Owl'):
         errors.extend(f"Owl {describe(o)} {e}"
-                      for e in owl_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o)))
+                      for e in owl_problems(o, collisions, thorn_room(root, o), standing_places(root, spawn, o), in_cave(root, o)))
     for trigger in (o for o in spawn if kind(o) == 'Trigger'):
         target = prop(trigger, 'target').strip()
         if target:
@@ -2166,8 +2194,12 @@ def branch_root(o):
         return (x + 31, y + 6, 'right') if mirror else (x, y + 6, 'left')
     if t == 'Deadfall':  # deadfall-bough.grid: the collar at column 111 (0 for swing=right), rows 1-10
         return (x, y + 6, 'left') if prop(o, 'swing') == 'right' else (x + 111, y + 6, 'right')
+    if t == 'Magpie' and prop(o, 'perch') == 'rock':  # D209: a cave has no tree; the shelf grows from a far column of the rock (tools/cave_rooms.py), no Decor trunk
+        return None
     if t == 'Magpie':  # magpie-bough.grid (48x10, joint row 3): the bough starts 16 px before the bird's 32 px frame (left) or ends 16 px after it, its feet line is the frame's bottom, the top row one above
         return (x - 16, y + 26, 'left') if prop(o, 'trunk') == 'left' else (x + 47, y + 26, 'right')
+    if t == 'Owl' and prop(o, 'perch') == 'rock':  # a cave owl stands on a ledge of rock: no bough, no trunk (Level adds no OwlBough)
+        return None
     if t == 'Owl':  # owl-bough.grid (48x10, joint row 3): the bough starts 16 px before the bird's 32 px frame (left) or ends 16 px after it, its top row is the frame's bottom (y + 32) less the 1 px rise
         return (x - 16, y + 34, 'left') if prop(o, 'trunk') == 'left' else (x + 47, y + 34, 'right')
     return None

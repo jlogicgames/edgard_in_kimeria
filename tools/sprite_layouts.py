@@ -80,6 +80,8 @@ FOREST_TRAP_SHEETS = {
     'deadfall-bough': ((112, 24), ('bough',)),
     # #949 (D221): the bough a magpie sits on, its root at the left edge (mirrored for a trunk on the right).
     'magpie-bough': ((48, 10), ('bough',)),
+    # D209, D221: the cave's counterpart: the stone shelf a magpie sits on in a cave, its root over a far column (no tree in a cave).
+    'magpie-rock': ((48, 10), ('rock',)),
     # #956 (D251): the snare. rest: the bent tree, its taut cord and the loop on the floor; the tree frames are 24 wide (the picture is mirrored for a
     # right bend): whip, the tree in the middle of its spring, and up, the sprung tree; ring: the cord's ring round the hero's chest; stub: the cord's end
     # hanging from the sprung tip, loop after a stone and cut after a hero; cord: a one-row tile the game stretches down the cord, and its fray.

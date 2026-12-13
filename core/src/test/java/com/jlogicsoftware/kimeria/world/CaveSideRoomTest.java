@@ -41,14 +41,14 @@ class CaveSideRoomTest {
 
     @Test void everySideRoomOfTheForestIsACaveAndNoRoomOfTheRoute() {
         int sides = 0;
-        for (String name : new String[]{"forest-0", "forest-1", "forest-2", "forest-3"}) {
+        for (String name : new String[]{"forest-0", "forest-1", "forest-2", "forest-3", "forest-4"}) {
             RoomLayout layout = new RoomLayout(map(name));
             for (int i = 0; i < layout.rooms.size(); i++) {
                 assertEquals(layout.isSide(i), layout.rooms.get(i).cave(), layout.rooms.get(i).id());
                 if (layout.isSide(i)) sides++;
             }
         }
-        assertEquals(8, sides, "the guard cave, the copse den, the fork den, the tumble cave, the ruts cave, the thicket cave, the burrow cave and the verge den");
+        assertEquals(14, sides, "the guard cave, the copse den, the fork den, the tumble cave, the ruts cave, the thicket cave, the burrow cave, the verge den and the six of forest-4 (noose, roots, logs, combs, scar, pale)");
     }
 
     @Test void onlyASideRoomMayBeACave() {
@@ -100,7 +100,7 @@ class CaveSideRoomTest {
     }
 
     @Test void aCaveDrawsItsRockAndNoForestLayerAndAForestRoomDrawsNoRock() {
-        for (String name : new String[]{"forest-1", "forest-2", "forest-3"}) drawsItsRockOnly(name);
+        for (String name : new String[]{"forest-1", "forest-2", "forest-3", "forest-4"}) drawsItsRockOnly(name);
     }
 
     private void drawsItsRockOnly(String mapName) {

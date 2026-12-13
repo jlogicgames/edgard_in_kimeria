@@ -326,6 +326,7 @@ SPRITES = {
     'Magpie:cone': ('active', 'objects/monster-magpie.png', (384, 0, 10, 10), 2, 'top', FULL),
     'Magpie:body': ('active', 'objects/monster-magpie-body.png', (0, 0, 32, 24), 1, 'floor', FULL),  # D101, by BODY_SWEEP; D117
     'MagpieBough': ('active', 'objects/trap-magpie-bough.png', (0, 0, 48, 10), 1, 'top', FULL),  # the bough Level adds beside each magpie
+    'MagpieRock': ('active', 'objects/trap-magpie-rock.png', (0, 0, 48, 10), 1, 'top', FULL),  # the stone shelf of a magpie with `perch=rock` (a cave, D209)
     # D250: the owl is measured where it perches (owl_parts): its ten frames at the object's corner and its bough. Its dive and its
     # lying body are not measured yet (the dive is a flight over the hero's line, the body lies where it is killed).
     'Owl': ('active', 'objects/monster-owl.png', (0, 0, 32, 32), 10, 'top', FULL),
@@ -834,6 +835,8 @@ def owl_parts(x, y, props):
     fw, fh = java_number(OWL_JAVA, 'FRAME_WIDTH'), java_number(OWL_JAVA, 'FRAME_HEIGHT')
     b = lambda name: java_number(OWL_BOUGH_JAVA, name)
     yield 'Owl', x, y, fw, fh
+    if props.get('perch') == 'rock':  # a cave owl stands on a ledge of rock and has no bough (Level adds no OwlBough)
+        return
     left = x - b('ROOT_TO_BIRD') if props.get('trunk') == 'left' else x + fw + b('ROOT_TO_BIRD') - b('WIDTH')
     yield 'OwlBough', left, y + fh - b('RISE'), b('WIDTH'), b('HEIGHT')
 
@@ -847,7 +850,7 @@ def magpie_parts(root, x, y, props):
     fw, fh = n('FRAME_WIDTH'), n('FRAME_HEIGHT')
     yield 'Magpie', x, y, fw, fh
     left = x - b('ROOT_TO_BIRD') if props.get('trunk') == 'left' else x + fw + b('ROOT_TO_BIRD') - b('WIDTH')
-    yield 'MagpieBough', left, y + fh - b('RISE'), b('WIDTH'), b('HEIGHT')
+    yield 'MagpieRock' if props.get('perch') == 'rock' else 'MagpieBough', left, y + fh - b('RISE'), b('WIDTH'), b('HEIGHT')
     feet, cone = y + fh, n('CONE_DRAW')
     boxes = landings(root)
     centre = x + n('BODY_X') + n('BODY_WIDTH') / 2

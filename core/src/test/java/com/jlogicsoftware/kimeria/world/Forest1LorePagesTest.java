@@ -2,11 +2,9 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
-import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,12 +16,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The three lore pages of {@code forest-1} (#777, D199), each on an optional ledge at the end of a two-jump chain of one-way steps
- * (the plain 32x16 {@code Platform}, one jump of 64 px each, the 77 px jump of the ladder rooms): page 1 in {@code forest-1-deadfall},
- * page 2 in {@code forest-1-spider}, page 3 in {@code forest-1-hive}. Through the real shipped map and real Level updates with
+ * The one lore page of {@code forest-1} left on its ledges (#777, D199; page 3 moved into {@code forest-burrow-cave}, #960), on an optional ledge at the end of a two-jump chain of one-way steps
+ * (the plain 32x16 {@code Platform}, one jump of 64 px each, the 77 px jump of the ladder rooms): page 1 in {@code forest-1-deadfall}. Through the real shipped map and real Level updates with
  * ordinary controls, one frame at a time. World Y grows downward: the floor top is y 304, step A's top y 240, step B's top y 176, and
  * a page stands 16 px over B (box y 160-176). The required routes, their beats and their times are pinned where they always were
- * ({@code DeadfallTrapTest}, {@code Forest1SpiderTest}, {@code Forest1HiveTest}); a page is a pickup, never a beat (D105).
+ * ({@code DeadfallTrapTest}); a page is a pickup, never a beat (D105).
  */
 class Forest1LorePagesTest {
     private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, A_TOP = 240, B_TOP = 176, MIN_CLEAR = 96;
@@ -32,8 +29,6 @@ class Forest1LorePagesTest {
 
     /** Each room's chain: {take-off x, steered landing x (body centres), top of the step it ends on}. */
     private static final float[][] DEADFALL_CHAIN = {{9347, 9344, A_TOP}, {9350, 9366, B_TOP}};
-    private static final float[][] SPIDER_CHAIN = {{15188, 15190, A_TOP}, {15172, 15158, B_TOP}};
-    private static final float[][] HIVE_CHAIN = {{14030, 14030, A_TOP}, {14044, 14056, B_TOP}};
     /** The narrowest take-off strip a hop may have, in px: the hero's body is 14 wide and the walk 2.15 px a frame. */
     private static final float MIN_STRIP = 14;
 
@@ -175,45 +170,8 @@ class Forest1LorePagesTest {
         assertFalse(page(level).isCollected(), "and the retry puts it back");
     }
 
-    // -- forest-1-spider: page 2 --
-
-    @Test void theSpiderPageIsReachedByTwoHopsFromTheEntranceAndTheSpiderNeverReachesIt() {
-        Level level = h.room("forest-1", "forest-1-spider");
-        Collectable page = page(level);
-        assertEquals(new Rectangle(15152, 160, 16, 16), pageBox(page), "page 2 stands on step B (x 15144-15176, top y 176)");
-        assertTrue(overlapsAnyStep(level, pageBox(page), B_TOP) && !page.isCollected());
-        Spider spider = level.objects.stream().filter(Spider.class::isInstance).map(Spider.class::cast).findFirst().orElseThrow();
-        // the fangs reach Spider.POUNCE_REACH past a range end, plus the fang box (24 px is generous): the card gives x 15329
-        float reachLeft = spider.rangeNeg() - Spider.POUNCE_REACH - 24, reachRight = spider.rangePos() + Spider.FRAME_WIDTH + Spider.POUNCE_REACH + 24;
-        Rectangle reach = new Rectangle(reachLeft, 288, reachRight - reachLeft, 16);
-        assertTrue(gap(pageBox(page), reach) >= MIN_CLEAR, "the page is " + gap(pageBox(page), reach) + " px from the spider's reach");
-        for (float[] hop : SPIDER_CHAIN) hop(level, hop[0], hop[1], hop[2]);
-        assertTrue(page.isCollected(), "standing on step B takes the page");
-        assertEquals(0b000010, h.game().artifacts().pagesMask(), "page 2");
-        assertPathClearOf(reach, "the spider's reach");
-        fallOffTo(level, true);
-    }
-
-    // -- forest-1-hive: page 3 --
-
-    @Test void theHivePageIsReachedByTwoHopsFromTheEntranceAndTheHiveIsFarOff() {
-        Level level = h.room("forest-1", "forest-1-hive");
-        Collectable page = page(level);
-        assertEquals(new Rectangle(14048, 160, 16, 16), pageBox(page), "page 3 stands on step B (x 14040-14072, top y 176)");
-        assertTrue(overlapsAnyStep(level, pageBox(page), B_TOP) && !page.isCollected());
-        HangingHive hive = level.objects.stream().filter(HangingHive.class::isInstance).map(HangingHive.class::cast)
-            .min(java.util.Comparator.comparingDouble(HangingHive::getX)).orElseThrow();
-        Rectangle lethal = hive.extentInto(new Rectangle());
-        assertTrue(gap(pageBox(page), lethal) >= MIN_CLEAR, "the page is " + gap(pageBox(page), lethal) + " px from the floor hive");
-        for (float[] hop : HIVE_CHAIN) hop(level, hop[0], hop[1], hop[2]);
-        assertTrue(page.isCollected(), "standing on step B takes the page");
-        assertEquals(0b000100, h.game().artifacts().pagesMask(), "page 3");
-        assertPathClearOf(lethal, "the floor hive");
-        fallOffTo(level, true);
-    }
-
     @Test void everyHopHasATakeOffStripAPlayerCanHit() {
-        for (var chain : new Object[][]{{"forest-1-deadfall", DEADFALL_CHAIN}, {"forest-1-spider", SPIDER_CHAIN}, {"forest-1-hive", HIVE_CHAIN}})
+        for (var chain : new Object[][]{{"forest-1-deadfall", DEADFALL_CHAIN}})
             for (int i = 0; i < 2; i++) {
                 float[][] hops = (float[][]) chain[1];
                 float[] strip = takeOffStrip((String) chain[0], hops, i);

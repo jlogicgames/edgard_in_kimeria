@@ -119,6 +119,8 @@ public final class SpriteSheets {
     public static final Sheet MONSTER_MAGPIE_BODY = new Sheet("images/objects/monster-magpie-body.png", 32, 24);
     /** The bough a magpie sits on (D221, D122): one 48x10 frame, its root on a trunk (art/objects/forest-traps/magpie-bough.grid). */
     public static final Sheet TRAP_MAGPIE_BOUGH = new Sheet("images/objects/trap-magpie-bough.png", 48, 10);
+    /** The stone shelf of a magpie in a cave (D209: no tree grows there), its root over a far column. */
+    public static final Sheet TRAP_MAGPIE_ROCK = new Sheet("images/objects/trap-magpie-rock.png", 48, 10);
     // The forest owl (#955, D250): ten 32x32 frames (the clock's three, the same three with the head turned to the hero, two dive frames, the
     // fall and the dead one), one strip; tools/sprite_layouts.py MONSTER_SHEETS, art/objects/monster/owl.grid.
     public static final Sheet MONSTER_OWL = new Sheet("images/objects/monster-owl.png", 32, 32);

@@ -629,6 +629,27 @@ class OwlTest {
         assertTrue(Owl.problem(496, 64, 32, 32, "left", "", none, none, new Rectangle(0, 0, 1024, 368), standing(81)).contains("no floor"));
     }
 
+    /** A cave owl (D209: no tree grows there) stands on a ledge of rock whose top lies on its feet line (y 96) under its whole body; only in a cave. */
+    @Test void aCaveOwlPerchesOnALedgeOfRockAndNoWhereElse() {
+        Rectangle room = new Rectangle(0, 0, 1024, 368);
+        List<Rectangle> floors = new ArrayList<>(floors());
+        List<Rectangle> solids = new ArrayList<>(floors());
+        floors.add(new Rectangle(480, 96, 64, 16)); // a one-way ledge: a floor for the body, no solid for the sight
+        assertNull(Owl.problem(496, 64, 32, 32, "right", "", "rock", true, floors, solids, room, standing(81)), "on its ledge in a cave");
+        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", "rock", false, floors, solids, room, standing(81)).contains("only in a cave"), "a forest owl needs a trunk");
+        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", "oak", true, floors, solids, room, standing(81)).contains("perch"), "an unknown perch");
+        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", "rock", true, floors(), floors(), room, standing(81)).contains("no ledge"), "no ledge under it");
+        List<Rectangle> short_ = new ArrayList<>(floors());
+        short_.add(new Rectangle(480, 96, 24, 16));
+        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", "rock", true, short_, floors(), room, standing(81)).contains("no ledge"), "a ledge that leaves half the body in the air");
+        List<Rectangle> high = new ArrayList<>(floors());
+        high.add(new Rectangle(480, 90, 64, 16));
+        assertTrue(Owl.problem(496, 64, 32, 32, "right", "", "rock", true, high, floors(), room, standing(81)).contains("no ledge"), "a ledge above its feet line is not under its feet");
+        assertTrue(Owl.problem(496, 270, 32, 32, "right", "", "rock", true, floors, solids, room, standing(81)).contains("no ledge"), "no ledge at its height");
+        assertNull(Owl.problem(2, 64, 32, 32, "right", "", "rock", true, List.of(new Rectangle(0, 96, 64, 16), floors().get(0)), floors(), room,
+            standing(900)), "no bough to leave the room, so it may stand at the wall");
+    }
+
     @Test void aSpawnInItsRangeIsFineWhenASolidHidesItAndFailsWhenNot() {
         // the entrance 159 px from its eyes, hidden by a wall from y 96 to the floor at x 152..168 (owl-hidden-entrance.tmx)
         Rectangle wall = new Rectangle(152, 96, 16, 224);

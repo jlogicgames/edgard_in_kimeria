@@ -328,12 +328,12 @@ No new lore: the guardian keeps the road (`HEALER_GREETING`) and the wood breath
 | Page | Room | EN text | Fact it keeps |
 | --- | --- | --- | --- |
 | 1 | `forest-1-deadfall` | Beyond the dark woods lay Kimeria, and Rufardus the Wise kept it well. No one wanted for a fire or a roof. | The kingdom and its king (the wording of the roof and the fire is the one place that goes a little beyond the opening: the author decides whether to keep or cut it) |
-| 2 | `forest-1-spider` | A neighbouring land had cast out the witch L'Kardina, and she came wandering to Kimeria's border. | The witch was banished from a neighbouring kingdom |
-| 3 | `forest-1-hive` | Rufardus would not keep her, and bade her go. She did not take it kindly. | Kimeria's attempt to expel her |
-| 4 | `forest-2` `forest-fissure` | She answered with a curse: the sun would shine on Kimeria no more, and the night would have no end. | The curse of eternal night |
-| 5 | `forest-2` `forest-canopy` | Word of the endless night reached a wandering warrior, Edgard, and he took up his sword. | Edgard hears of it and sets out |
-| 6 | `forest-2` `forest-hollow` | On the road an old healer waited, and gave him three gifts for the dark: a thread, a spark and a fairy. | The meeting with the healer and the three gifts |
+| 2 | `forest-2` `forest-fissure` | A neighbouring land had cast out the witch L'Kardina, and she came wandering to Kimeria's border. | The witch was banished from a neighbouring kingdom |
+| 3 | `forest-2` `forest-burrow-cave` | Rufardus would not keep her, and bade her go. She did not take it kindly. | Kimeria's attempt to expel her |
+| 4 | `forest-3` `forest-tumble-cave` | She answered with a curse: the sun would shine on Kimeria no more, and the night would have no end. | The curse of eternal night |
+| 5 | `forest-4` `forest-roots-cave` | Word of the endless night reached a wandering warrior, Edgard, and he took up his sword. | Edgard hears of it and sets out |
+| 6 | `forest-4` `forest-pale-cave` | On the road an old healer waited, and gave him three gifts for the dark: a thread, a spark and a fairy. | The meeting with the healer and the three gifts |
 
-Page 5 lies in `forest-canopy`, not in `forest-roost` as first drawn: the roost has no fair ledge (a plank there puts a walk off under the thorn root or the falling stone), and the canopy's entrance corner has one ([ROOM_CARDS.md](ROOM_CARDS.md#forest-canopy)). The text and the fact it keeps are unchanged.
+Pages 3 to 6 lie in caves since [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) (D283), each page in one place (`ForestPagesOnceTest`); page 2 lies in `forest-fissure`, where the plan put it. A run that already held a page from its old place can take it again in its cave: the book does not change and the level-end count counts it as found there. The text and the fact it keeps are unchanged.
 
 The limit is EN 300 characters a page (TEXT_STYLE.md, section 3), and these are under 140. The five catalogs follow (`kimeria-game-text`).

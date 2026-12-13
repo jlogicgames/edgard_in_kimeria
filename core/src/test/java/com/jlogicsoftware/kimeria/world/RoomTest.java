@@ -194,9 +194,10 @@ class RoomTest {
         assertEquals(15, layout.owner(checkpoints.get(0)), "the brow ends the level");
     }
     /** The new rooms before the boss, the boss last (D243); the healer stands before it. More rooms go in before the boss. */
-    @Test void forestFourRunsFromTheHushToTheBoss() {
+    @Test void forestFourRunsFromTheHushToTheBossWithSixCaves() {
         RoomLayout layout = layout("forest-4", 19, "forest-hush", "forest-eaves", "forest-noose", "forest-pebble", "forest-roots", "forest-gorge", "forest-midges", "forest-warren", "forest-pack", "forest-logs",
-            "forest-hook", "forest-combs", "forest-scar", "forest-spines", "forest-wake", "forest-pale", "forest-watch", "forest-flight", "forest-boss");
+            "forest-hook", "forest-combs", "forest-scar", "forest-spines", "forest-wake", "forest-pale", "forest-watch", "forest-flight", "forest-boss",
+            "forest-noose-den", "forest-roots-cave", "forest-logs-den", "forest-combs-cave", "forest-scar-den", "forest-pale-cave");
         var spawns = map("forest-4").layer("SpawnPoints");
         assertTrue(spawns.stream().noneMatch(o -> "Checkpoint".equals(o.type)), "the boss ends the level");
         assertEquals(layout.linearCount - 1, layout.owner(spawns.stream().filter(o -> "Boss".equals(o.type)).findFirst().orElseThrow()));
@@ -742,9 +743,9 @@ class RoomTest {
     }
 
     @Test void healerTakesThePriceOnceAndLeavesTheSurplus() {
-        coins.set(20); // Coins of the earlier Forest levels count (D227): forest-4 holds none of its own.
+        coins.set(20); // Coins of the earlier Forest levels count (D227): forest-4 holds three in its dens (#960).
         Level level = forestFour();
-        assertEquals(0, level.forestCoinTotal());
+        assertEquals(3, level.forestCoinTotal());
         to(level, MUSHROOM_ROOM);
         collect(level, ItemType.MUSHROOM);
         to(level, BAT_ROOM);

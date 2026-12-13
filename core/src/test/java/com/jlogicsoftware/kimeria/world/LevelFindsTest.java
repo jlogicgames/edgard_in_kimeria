@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The level-end count of what was found (D274, #980) on the real shipped maps: what each level holds, what a walk through its rooms finds, and
- * that the caves (side rooms of the same map, D209) are counted with their level. The totals are read off the maps: forest-1 holds 3 pages and 1
- * coin, forest-2 4 pages (the fourth in the burrow cave) and 2 coins (the second in the verge den), forest-0 none, forest-3 5 coins in its two dens
+ * that the caves (side rooms of the same map, D209) are counted with their level. The totals are read off the maps: forest-1 holds 1 page and 1
+ * coin, forest-2 2 pages (the fissure's, and the burrow cave's) and 2 coins (the second in the verge den), forest-0 none, forest-3 5 coins in its two dens
  * and no page. The room save's round trip and the healer's payment are checked on the real game in {@code KimeriaGameRoomSaveTest}.
  */
 class LevelFindsTest {
@@ -73,30 +73,30 @@ class LevelFindsTest {
         assertEquals(new LevelFinds(0, 0, 0, 0), tutorial);
         assertFalse(tutorial.any(), "forest-0 has nothing to count, so the salute shows nothing");
         LevelFinds boss = level("forest-4").finds();
-        assertEquals(new LevelFinds(0, 0, 0, 0), boss, "forest-4 holds no page and no coin of its own (D230) and its caves are not built (#960); the level has no salute and shows no count");
+        assertEquals(new LevelFinds(0, 2, 0, 3), boss, "forest-4 holds pages 5 and 6 in its roots and pale caves and three coins in the noose, logs and scar dens (#960, D230); the level has no salute and shows no count");
         assertTrue(level("forest-4").hasBossEncounter());
     }
 
     @Test void theTotalsAreWhatTheMapsHold() {
-        assertEquals(new LevelFinds(0, 3, 0, 1), level("forest-1").finds());
-        assertEquals(new LevelFinds(0, 4, 0, 2), level("forest-2").finds());
+        assertEquals(new LevelFinds(0, 1, 0, 1), level("forest-1").finds());
+        assertEquals(new LevelFinds(0, 2, 0, 2), level("forest-2").finds());
         assertTrue(level("forest-1").finds().showsPages() && level("forest-1").finds().showsCoins());
     }
 
     @Test void aLevelWalkedAndEmptiedCountsEverything() {
         Level one = level("forest-1");
         walkAndTake(one, true);
-        assertEquals(new LevelFinds(3, 3, 1, 1), one.finds());
+        assertEquals(new LevelFinds(1, 1, 1, 1), one.finds());
     }
 
     @Test void theCavesAreCountedWithTheirLevel() {
         Level without = level("forest-2");
         walkAndTake(without, false);
-        assertEquals(new LevelFinds(3, 4, 1, 2), without.finds(), "the burrow cave's page and the verge den's coin are not on the main way");
+        assertEquals(new LevelFinds(1, 2, 1, 2), without.finds(), "the burrow cave's page and the verge den's coin are not on the main way");
         h.game().artifacts().clear();
         Level with = level("forest-2");
         walkAndTake(with, true);
-        assertEquals(new LevelFinds(4, 4, 2, 2), with.finds(), "with the side rooms taken the level is whole");
+        assertEquals(new LevelFinds(2, 2, 2, 2), with.finds(), "with the side rooms taken the level is whole");
     }
 
     @Test void whatIsFoundChangesAsThingsAreTaken() {
@@ -112,7 +112,7 @@ class LevelFindsTest {
             level.enterNextRoom(fresh());
             rooms++;
         }
-        assertEquals(3, pages[0]);
+        assertEquals(1, pages[0]);
         assertEquals(0, level.finds().coinsFound(), "no coin was taken");
     }
 
@@ -127,9 +127,9 @@ class LevelFindsTest {
     @Test void aNewLevelStartsAtNothingEvenWithEarlierPagesHeld() {
         Level one = level("forest-1");
         walkAndTake(one, true);
-        assertEquals(3, one.finds().pagesFound());
+        assertEquals(1, one.finds().pagesFound());
         Level two = level("forest-2");
-        assertEquals(0, two.finds().pagesFound(), "forest-1's pages are not forest-2's");
+        assertEquals(0, two.finds().pagesFound(), "forest-1's page is not forest-2's");
     }
 
     @Test void aStalePageIdInTheSaveNeverMakesFoundExceedTotal() {

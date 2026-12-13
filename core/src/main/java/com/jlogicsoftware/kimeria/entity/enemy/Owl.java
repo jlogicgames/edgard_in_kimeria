@@ -92,6 +92,8 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
     public static final float MIN_HEIGHT = 64;
     /** The load check: a standing place (a spawn) within the sight plus this much, and not hidden by a solid, fails (px). */
     public static final float SPAWN_CLEARANCE = 32;
+    /** The {@code perch} property of an owl that stands on a ledge of rock instead of a bough (a cave, where no tree grows, D209). */
+    public static final String PERCH_ROCK = "rock";
 
     static final String NOTICE_SOUND = "owl_notice", LIDS_SOUND = "owl_lids", LIDS_LONG_SOUND = "owl_lids_long", DIVE_SOUND = "owl_dive",
         DEATH_SOUND = "bounce";
@@ -544,17 +546,38 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
      */
     public static String problem(float x, float y, float w, float h, String trunk, String phase, List<Rectangle> floors, List<Rectangle> solids,
                                  Rectangle room, Map<String, Rectangle> standing) {
+        return problem(x, y, w, h, trunk, phase, "", false, floors, solids, room, standing);
+    }
+
+    /**
+     * The same with the owl's {@code perch}: empty (a bough rooted on a trunk, the forest's) or {@link #PERCH_ROCK} (a cave: no tree grows
+     * there, D162/D209, so the bird stands on a ledge of rock, a collision box whose top lies on its feet line under its whole body, and no
+     * bough is drawn). Rock is allowed only in a cave ({@code cave}); the ledge is not the floor its body must fall to (it lands on the
+     * ledge or past it, and the floor under the ledge is still {@link #MIN_HEIGHT} px lower). {@code trunk} then only says which way it faces.
+     */
+    public static String problem(float x, float y, float w, float h, String trunk, String phase, String perch, boolean cave, List<Rectangle> floors,
+                                 List<Rectangle> solids, Rectangle room, Map<String, Rectangle> standing) {
         if (!(w > 0) || !(h > 0)) return "needs positive bounds";
         boolean left = "left".equals(trunk);
         if (!left && !"right".equals(trunk)) return "needs a trunk property, left or right (the side its bough grows from)";
+        boolean rock = PERCH_ROCK.equals(perch);
+        if (!rock && !perch.isEmpty()) return "has a perch property that is neither empty nor " + PERCH_ROCK;
+        if (rock && !cave) return "perches on rock only in a cave (no tree grows there, so its bough is the ledge; a forest owl needs a trunk)";
         if (Float.isNaN(parsePhase(phase))) return "has a phase property that is not a number of seconds from 0 to under " + CYCLE_SECONDS;
         float feet = y + FRAME_HEIGHT, boughLeft = left ? x - OwlBough.ROOT_TO_BIRD : x + FRAME_WIDTH + OwlBough.ROOT_TO_BIRD - OwlBough.WIDTH;
-        if (x < room.x || x + FRAME_WIDTH > room.x + room.width || boughLeft < room.x || boughLeft + OwlBough.WIDTH > room.x + room.width
+        if (x < room.x || x + FRAME_WIDTH > room.x + room.width || (!rock && (boughLeft < room.x || boughLeft + OwlBough.WIDTH > room.x + room.width))
             || y < room.y || feet > room.y + room.height)
             return "has its bird, eyes or bough leaving the room";
         if (hits(new Rectangle(x, y, FRAME_WIDTH, FRAME_HEIGHT), solids)) return "stands inside a solid";
         float columnLeft = x + BODY_X, columnRight = x + BODY_X + BODY_WIDTH, top = Float.MAX_VALUE;
-        for (Rectangle f : floors) if (f.x < columnRight && f.x + f.width > columnLeft && f.y >= feet - 1f) top = Math.min(top, f.y);
+        boolean ledge = false;
+        float ledgeLeft = Float.MAX_VALUE, ledgeRight = -Float.MAX_VALUE;
+        for (Rectangle f : floors) {
+            if (!(f.x < columnRight && f.x + f.width > columnLeft && f.y >= feet - 1f)) continue;
+            if (rock && f.y <= feet + 1f) { ledge = true; ledgeLeft = Math.min(ledgeLeft, f.x); ledgeRight = Math.max(ledgeRight, f.x + f.width); continue; }
+            top = Math.min(top, f.y);
+        }
+        if (rock && (!ledge || ledgeLeft > columnLeft || ledgeRight < columnRight)) return "has no ledge of rock under its feet for its whole body to stand on";
         if (top == Float.MAX_VALUE) return "has no floor under its bough for its body to fall on";
         if (top - feet < MIN_HEIGHT) return "must sit at least " + (int) MIN_HEIGHT + " px over its floor, not " + (int) (top - feet);
         float eyeX = x + EYE_X, eyeY = y + EYE_Y, reach = SIGHT_RANGE + SPAWN_CLEARANCE;

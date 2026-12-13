@@ -1819,6 +1819,7 @@ A black-and-white bird in the night palette: back and wings dark blue-violet (`2
 - **Bough** `assets/images/objects/trap-magpie-bough.png`, 48x10, `art/objects/forest-traps/magpie-bough.grid`: a bark bough whose
   root is a dark bark collar (keys `1246`, kept out of the rim) over a trunk (D122), mirrored for a trunk on the right. It is its own
   entity (`MagpieBough`) and stays when the bird is gone.
+- **Rock shelf (D209):** no tree grows in a cave, so a cave magpie carries `perch=rock` and the same entity draws `assets/images/objects/trap-magpie-rock.png`, 48x10, `art/objects/forest-traps/magpie-rock.grid`: a grey-blue stone shelf, flat on top, whose root collar (keys `1246`, kept out of the rim) lies over a far column of the cave's rock (`far` in `tools/cave_rooms.py`), never a Decor trunk (`check_branch_roots` skips it).
 - **Body (D101):** `assets/images/objects/monster-magpie-body.png`, the `dead` frame (lying with its wings open) in the live palette,
   ink and moon rim (D117).
 - **Effects** `effects.MagpieFx` (soft 72, hard 128): sparks shed along the cone, scales and dust at the burst, steam and scales
