@@ -1128,7 +1128,7 @@
   <object id="100" name="forest-1-mob" type="RoomExit" x="11680" y="256" width="32" height="48"/>
   <object id="120" name="forest-1-deadfall" type="Room" x="9312" y="0" width="1104" height="368">
     <properties>
-     <property name="leaves" type="int" value="10"/>
+     <property name="leaves" type="int" value="30"/>
     </properties>
    </object>
   <object id="121" name="forest-1-deadfall" type="RoomStart" x="9344" y="256">
@@ -1185,7 +1185,7 @@
   <object id="82" name="forest-1-guard" type="RoomExit" x="3280" y="256" width="16" height="48"/>
   <object id="132" name="forest-1-hive" type="Room" x="14000" y="0" width="1088" height="368">
     <properties>
-     <property name="leaves" type="int" value="10"/>
+     <property name="leaves" type="int" value="30"/>
     </properties>
    </object>
   <object id="133" name="forest-1-hive" type="RoomStart" x="14032" y="256">
@@ -1194,7 +1194,7 @@
   <object id="134" name="forest-1-hive" type="RoomExit" x="15040" y="144" width="32" height="48"/>
   <object id="83" name="forest-1-tree" type="Room" x="3360" y="0" width="640" height="368">
     <properties>
-     <property name="leaves" type="int" value="10"/>
+     <property name="leaves" type="int" value="30"/>
     </properties>
    </object>
   <object id="84" name="forest-1-tree" type="RoomStart" x="3392" y="256">
