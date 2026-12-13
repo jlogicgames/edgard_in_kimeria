@@ -337,36 +337,45 @@ class KimeriaGameDeathTimingTest {
         assertFalse(page().active());
     }
 
-    @Test void thePageComesOncePerRunAndTheCountIsSavedAtEveryDeath() throws Exception {
+    private void enterNextRoom() throws Exception { call("enterNextRoom"); }
+
+    /** D276: every location counts its own deaths; the fifth in one opens the page there, once, and the next room starts from zero. */
+    @Test void thePageComesOncePerRoomAndEveryRoomCountsItsOwn() throws Exception {
         build(HZ); start(true);
-        assertEquals(0, progress.runDeaths(), "New Game starts the count");
-        dieAndRebuild(true);
-        dieAndRebuild(false);
-        assertEquals(2, progress.runDeaths());
-        call("restartLevel"); call("loadLevel"); call("beginLevelPlay");
-        assertEquals(2, progress.runDeaths(), "Restart Level is not a death and forgets none");
-        build(HZ); start(false); // the app was closed, then Continue
-        dieAndRebuild(true);
-        dieAndRebuild(true);
+        dieUpToTheFourth();
+        enterNextRoom();
+        dieUpToTheFourth(); // four in the next room: its own count, not the run's
+        Player dying = player();
+        die(true);
+        assertTrue(page().active(), "the fifth death in this room");
+        for (int f = 0; f < MAX_SECONDS / step && player() == dying; f++) frame();
+        frames(Math.round(FifthDeathPage.GONE_AT * HZ) + Math.round(SETTLE_SECONDS / step));
         assertFalse(page().active());
         die(true);
-        assertTrue(page().active(), "the fifth of the run, across Continue");
-        assertEquals(FifthDeathPage.DEATH, progress.runDeaths(), "written as it opens");
-        build(HZ); start(false); // closed over the page, then Continue
+        assertFalse(page().active(), "once for this room");
+        enterNextRoom();
+        dieUpToTheFourth();
         die(true);
-        assertFalse(page().active(), "never again in this run");
-        assertEquals(FifthDeathPage.DEATH, progress.runDeaths(), "the count goes no further");
-        build(HZ); start(true);
-        assertEquals(0, progress.runDeaths(), "a New Game is a new run");
+        assertTrue(page().active(), "the room after it counts again");
     }
 
-    @Test void aRunSavedBeforeThePageNeverShowsIt() throws Exception {
-        build(HZ);
-        progress.save(LEVEL);
-        assertEquals(FifthDeathPage.DEATH, progress.runDeaths());
-        start(false);
+    /** D276: deaths spread over rooms never add up; Restart Level and Continue count a room from zero. */
+    @Test void deathsInDifferentRoomsDoNotAddUpAndARestartOrContinueStartsTheCountAgain() throws Exception {
+        build(HZ); start(true);
+        for (int room = 0; room < 3; room++) { // six deaths in all, never five in one room
+            dieAndRebuild(true);
+            dieAndRebuild(true);
+            assertFalse(page().active(), "two deaths in room " + room);
+            enterNextRoom();
+        }
+        build(HZ); start(true);
+        dieUpToTheFourth();
+        call("restartLevel"); call("loadLevel"); call("beginLevelPlay");
+        dieUpToTheFourth(); // Restart Level counts the room again
+        build(HZ); start(false); // the app was closed, then Continue
+        dieUpToTheFourth();
         die(true);
-        assertFalse(page().active());
+        assertTrue(page().active(), "a Continue counts the room again from zero");
     }
 
     @Test void aPauseHoldsThePage() throws Exception {

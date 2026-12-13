@@ -576,7 +576,8 @@ class DecorTest {
      * Crowns per shipped map (#635, D162; docs/ART_DIRECTION.md, decor tier): about one tree per screen. forest-3's two side rooms
      * are caves and hold none (#873).
      */
-    private static final Map<String, Integer> CROWNS = Map.of("forest-0", 7, "forest-1", 10, "forest-2", 20, "forest-3", 24);
+    /** forest-1: 13 since #973 (the mob room, 1184 px, has a second tree between its two pits; the spider room, 1504 px, a second tree in its added stretch; the route room a tree in its entry stretch, trunk x 11864). */
+    private static final Map<String, Integer> CROWNS = Map.of("forest-0", 7, "forest-1", 13, "forest-2", 20, "forest-3", 25);
     private static final Map<String, SpriteSheets.Sheet> CROWN_SHEETS = Map.of("crown-droop", SpriteSheets.DECOR_CROWN_DROOP,
         "crown-broad", SpriteSheets.DECOR_CROWN_BROAD, "crown-round", SpriteSheets.DECOR_CROWN_ROUND,
         "crown-droop-fine", SpriteSheets.DECOR_CROWN_DROOP_FINE, "crown-broad-fine", SpriteSheets.DECOR_CROWN_BROAD_FINE,

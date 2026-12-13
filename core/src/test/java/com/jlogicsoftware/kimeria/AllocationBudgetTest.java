@@ -84,6 +84,7 @@ import com.jlogicsoftware.kimeria.ui.TouchLayout;
 import com.jlogicsoftware.kimeria.ui.TouchGlyph;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.jlogicsoftware.kimeria.ui.Hud;
+import com.jlogicsoftware.kimeria.ui.LevelEndFinds;
 import com.jlogicsoftware.kimeria.ui.MenuBackdrop;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.controllers.Controller;
@@ -1061,7 +1062,7 @@ class AllocationBudgetTest {
             org.junit.jupiter.api.Assertions.assertSame(escalator, level.player.currentEscalator(), "the hero rides");
         };
         Runnable stand = () -> {
-            level.player.position.set(570, 256); // plain floor, no escalator
+            level.player.position.set(12928 + 600, 256); // plain floor between ledge 1 and the RedMob (the room lies at x 12928 since #973), no escalator
             for (int i = 0; i < 5; i++) { escalator.update(STEP); level.player.update(STEP); }
             org.junit.jupiter.api.Assertions.assertNull(level.player.currentEscalator(), "the baseline stands on the floor");
         };
@@ -3276,6 +3277,8 @@ class AllocationBudgetTest {
      * in all three. Measured 0.0 B/frame in 10 isolated runs. The same 8 B ceiling as the other isolated paths.
      */
     static final double PLATFORM_BREAK_CEILING = 8;
+    /** The level-end count of finds over a 3 s salute (D274): same 8 B ceiling as the other isolated HUD paths; the measurement is in the test's output and the report. */
+    static final double LEVEL_END_FINDS_CEILING = 8;
     static final double EXPLOSIVE_IDLE_TELL_CEILING = 8, FALLING_STONE_CUE_CEILING = 8, STONE_FIREBALL_CEILING = 8, FAIRY_GUIDE_CEILING = 8, HUD_CEILING = 8, HUD_HINT_CEILING = 8,
         CHECKLIST_CEILING = 8, FPS_LABEL_CEILING = 8, GAMEPAD_CEILING = 8, MENU_BACKDROP_CEILING = 8;
     /**
@@ -3387,7 +3390,8 @@ class AllocationBudgetTest {
         assertWithinBudget("fairy guide with passive glows", FAIRY_GUIDE_CEILING, bytes);
     }
 
-    private static final float ROUTE_LEVER_X = 1440, ROUTE_FLOOR_Y = 272;
+    /** #973: the route room moved to x 11744, so its lever (x 1440) stands 10464 px on. */
+    private static final float ROUTE_LEVER_X = 1440 + 10464, ROUTE_FLOOR_Y = 272;
     private static final int PULL_CUE_FRAMES = 60, SELECT_FRAMES = 30;
 
     /**
@@ -3491,6 +3495,28 @@ class AllocationBudgetTest {
         Level level = bossRoom();
         double bytes = AllocationProbe.bytesPerFrame(i -> hud.render(batch, level.boss(), true, level.player, "60 FPS"));
         assertWithinBudget("Hud.render", HUD_CEILING, bytes);
+    }
+
+    /**
+     * The level-end count of finds (D274, #980): the whole 3 s salute drawn again and again at 60 frames a second (the invisible 0.3 s, the fade in,
+     * the hold, the fade out), with both rows (a page and a coin) and the 24 px digits. The counts are taken once per salute (an event), so the same
+     * {@code LevelFinds} is drawn on every cycle, as it is during one salute; the text is laid out again only while the opacity moves.
+     */
+    @Test void levelEndFindsDuringTheSalute() {
+        harness.font = new MetricsFont(FontSizes.FINDS);
+        LevelEndFinds block = new LevelEndFinds(harness.assets(), new Matrix4(), 640, 360);
+        com.jlogicsoftware.kimeria.world.LevelFinds finds = new com.jlogicsoftware.kimeria.world.LevelFinds(2, 4, 1, 2);
+        int cycle = Math.round(com.jlogicsoftware.kimeria.entity.player.Player.SALUTE_SECONDS / STEP);
+        int[] seen = new int[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            float elapsed = (i % cycle) * STEP;
+            if (LevelEndFinds.alpha(elapsed, com.jlogicsoftware.kimeria.entity.player.Player.SALUTE_SECONDS) > 0) seen[0]++;
+            block.render(batch, elapsed, finds);
+        });
+        assertTrue(seen[0] > 0.7 * (AllocationProbe.WARMUP_FRAMES + AllocationProbe.MEASURED_FRAMES), "most frames of the cycle draw the block: " + seen[0]);
+        assertEquals(2, block.rows());
+        System.out.printf("ALLOCATION level-end finds: %.1f B/frame over the whole salute%n", bytes);
+        assertWithinBudget("LevelEndFinds.render over a salute", LEVEL_END_FINDS_CEILING, bytes);
     }
 
     /** A hero whose two hint channels are fixed texts, so the scenario measures the HUD's own layout and drawing, not the hero's hint derivation. */

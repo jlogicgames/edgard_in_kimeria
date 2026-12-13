@@ -1349,6 +1349,8 @@ def check_map(path):
     errors += check_falling_traps(root, groups)
     errors += check_decoys(root, groups, side_room_width(path))
     errors += check_caves(groups)
+    if Path(str(path)).resolve().parent == (ROOT / 'assets' / 'tiles').resolve():   # a shipped map; the fixtures of the tests are bare rooms
+        errors += check_pits_have_deadline(groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
     errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, path.stem,
@@ -2336,6 +2338,31 @@ def check_caves(groups):
             for m in groups.get('Rooms', []) if kind(m) != 'SideRoom' and prop(m, 'cave') == 'true']
 
 
+PIT_PROBE_Y, PIT_COLUMN = 312.0, 16.0
+
+
+def check_pits_have_deadline(groups):
+    """#975 (PR 996 review): every pit column of a long room lies over a Deadline, or a hero who falls in it never dies.
+
+    A column of a room is a pit when no solid block (a one-way Platform is no floor) holds the point 8 px under the floor line
+    (y 312) and no Deadline covers it; a hollow with its own floor deeper down holds that point too and is not a pit."""
+    deadlines = [box(o) for o in groups.get('SpawnPoints', []) if kind(o) == 'Deadline']
+    solids = [box(o) for o in groups.get('Collisions', []) if kind(o) != 'Platform']
+    errors = []
+    for room in (m for m in groups.get('Rooms', []) if kind(m) == 'Room'):
+        left, _, width, _ = box(room)
+        x, uncovered = left + PIT_COLUMN / 2, []
+        while x < left + width:
+            if not any(s[0] <= x < s[0] + s[2] and s[1] <= PIT_PROBE_Y < s[1] + s[3] for s in solids) \
+                    and not any(d[0] <= x < d[0] + d[2] for d in deadlines):
+                uncovered.append(x)
+            x += PIT_COLUMN
+        if uncovered:
+            errors.append(f"Room {describe(room)}: the pit at x {uncovered[0] - PIT_COLUMN / 2:g} to {uncovered[-1] + PIT_COLUMN / 2:g} "
+                          "lies over no Deadline (a hero who falls in it never dies)")
+    return errors
+
+
 def _reach_rect(o, groups, markers):
     """The rectangle a lethal object keeps clear: its own box, or for a rolling trunk its whole roll."""
     return tuple(trunk_sweep(o, groups.get('Collisions', []), markers)) if kind(o) == 'RollingTrunk' else _rect(o)
@@ -2414,11 +2441,33 @@ def check_decoys(root, groups, width=SIDE_ROOM_WIDTH):
     return errors
 
 
+def check_deadline(path):
+    """A pit must kill: the Deadline strip must lie under the whole map, from x 0 to the map's right edge.
+
+    A room moved or a map widened past the end of the strip leaves its pits bottomless: the hero falls for ever and the
+    room cannot be retried (#973: six forest-1 rooms moved to the map's end past a strip that stopped at x 9280).
+    """
+    root = ET.parse(path).getroot()
+    apply_layer_offsets(root)
+    edge = int(root.get('width', 0)) * int(root.get('tilewidth', 16))
+    strips = [_rect(o) for objs in layers(root).values() for o in objs if o.get('type') == 'Deadline']
+    if not strips:
+        return []
+    errors = []
+    covered = 0.0
+    for x, _, w, _ in sorted(strips):
+        if x <= covered:
+            covered = max(covered, x + w)
+    if covered < edge:
+        errors.append('%s: the Deadline strip reaches x %d but the map ends at x %d: a pit past it never kills' % (path.name, covered, edge))
+    return errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('maps', nargs='*', type=Path, help='maps to check (default: assets/tiles/*.tmx)')
     args = parser.parse_args(argv)
-    errors = [e for m in (args.maps or sorted(MAPS.glob('*.tmx'))) for e in check_map(m) + check_branch_roots(m) + check_passages(m)]
+    errors = [e for m in (args.maps or sorted(MAPS.glob('*.tmx'))) for e in check_map(m) + check_branch_roots(m) + check_passages(m) + check_deadline(m)]
     for e in errors:
         print(e, file=sys.stderr)
     return 1 if errors else 0

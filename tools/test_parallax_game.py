@@ -40,7 +40,7 @@ class InstalledMapTest(unittest.TestCase):
         text = (game.TILES / 'forest-1.tmx').read_text(encoding='utf-8')
         _, rows = game.background_rows(text)
         roots = game.hanging_roots(text)
-        self.assertEqual([(480 // pm.TILE, 14), (4688 // pm.TILE, 16), (8160 // pm.TILE, 12)], sorted(roots),
+        self.assertEqual([(4688 // pm.TILE, 16), (6400 // pm.TILE, 12), (13408 // pm.TILE, 14)], sorted(roots),
                          'forest-1-escalators, forest-1-lever and forest-1-climb')
         above = [int(v) for v in ET.fromstring(text).find("layer[@name='play-above']/data").text.replace('\n', '').split(',')]
         for c, height in roots:
@@ -371,11 +371,12 @@ class MiddleCheckTest(unittest.TestCase):
                 self.assertLessEqual(abs(2 * xs[0] + 128 - 2 * stretch[0] - stretch[1]), 1, 'the most central x comes first')
 
     def test_a_stem_partly_out_of_view_at_a_room_end_is_asked_for(self):
-        # forest-ridge's own stem stands at x -231 since the 40 px hero (D168): the check asks for a stem back at the room's end
-        # (forest-hollow's, at x -215, left its end when its lore-page plank came into that corner, #777, D199)
-        passed, report = self.middle('forest-ridge', drop=(('rise-fern', -231),))
+        # forest-roost's own stem stands at x -244 (the 40 px hero, D168): the check asks for a stem back at the room's end
+        # (forest-hollow's, at x -215, left its end when its lore-page plank came into that corner, #777, D199; forest-ridge's, at x -231,
+        # stopped being needed when the room grew 360 px to the left for #975 and its middle came to hold other pieces)
+        passed, report = self.middle('forest-roost', drop=(('rise-fern', -244),))
         self.assertFalse(passed)
-        self.assertIn('898 px from x 0 without a tall rising piece (limit 480): rise-reeds fits at x -58', report)
+        self.assertIn('694 px from x 0 without a tall rising piece (limit 480): rise-reeds fits at x -58', report)
 
     def test_a_suggested_piece_passes_the_other_rules_and_each_of_them_can_refuse_it(self):
         scene, groups, pieces = GameCheckTest.scene_groups('forest-1-spider')
@@ -421,7 +422,7 @@ class MiddleCheckTest(unittest.TestCase):
     def test_a_long_room_without_its_middle_hanging_pieces_fails_where_one_fits(self):
         passed, report = self.middle('forest-1-spider', drop=(('vine-curtain', 500), ('near-sprig', 888)))
         self.assertFalse(passed)
-        self.assertIn('904 px from x 404 without a hanging piece', report)
+        self.assertIn('1001 px from x 404 without a hanging piece', report)   # #973: 904 px before the spider room grew to 1504 px
         self.assertIn('fits at x', report)
         self.assertNotIn('near-canopy fits', report, 'a room with a falling stone is never asked for a canopy')
 
@@ -448,7 +449,8 @@ class MiddleCheckTest(unittest.TestCase):
                 self.assertIn('in a room with a stone (D113)', report)
 
     def test_a_short_room_has_no_limit_on_its_bare_stretches(self):
-        passed, report = self.middle('forest-1-traps', drop=(('near-fern', -88), ('near-canopy', 540)))
+        # #973: forest-1-traps was the short room here until it grew to 1120 px (it is a long room now, with its own pieces); forest-1-bramble has the same two pieces at 640 px
+        passed, report = self.middle('forest-1-bramble', drop=(('near-fern', -88), ('near-canopy', 540)))
         self.assertTrue(passed, report)
 
     def test_open_sky_is_the_widest_gap_of_the_worst_view(self):

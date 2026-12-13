@@ -164,6 +164,7 @@ class LocalizationLayoutTest {
                         : name == Msg.DISPLAY_LABEL ? new String[]{Msg.FULLSCREEN.t(language), Msg.WINDOWED.t(language)}
                         : name == Msg.VIDEO_COLOURS ? Arrays.stream(VideoPalette.values()).map(v -> v.label().t(language)).toArray(String[]::new)
                         : name == Msg.VIDEO_TEXT_FILTER ? Arrays.stream(VideoText.values()).map(v -> v.label().t(language)).toArray(String[]::new)
+                        : name == Msg.SOUND_LABEL || name == Msg.MUSIC_LABEL ? new String[]{"100%", "50%", Msg.OFF.t(language)} // the levels (#969)
                         : new String[]{Msg.ON.t(language), Msg.OFF.t(language)};
                     for (String value : values)
                         assertTrue(new GlyphLayout(title, value).width <= BookPage.ROW_TEXT_W, prefix + name + " / " + value);

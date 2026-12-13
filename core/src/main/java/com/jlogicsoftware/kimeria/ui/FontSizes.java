@@ -26,6 +26,8 @@ public final class FontSizes {
     public static final int BODY = TEXT;
     /** A dialogue's words, choices and counts, at the story's size so they read on a phone (D217, the author 2026-12-10). */
     public static final int DIALOGUE = LARGE;
+    /** The level-end count of pages and coins found (D274): digits at the 24 px tier, drawn beside 32 px icons. */
+    public static final int FINDS = LARGE;
     /** The portrait strip's "rotate the phone" prompt (D140, #493), the one text left in the touch controls (D138, #492), drawn in the strip's own units. */
     public static final int ROTATE_PROMPT = LARGE;
     /** Menu buttons and the coin count. */

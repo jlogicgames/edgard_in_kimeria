@@ -160,7 +160,7 @@ when the room is entered again.
 - **Passed by:** From cover to cover; the slab hides him from both. The owls' clocks are half a cycle apart.
 - **Ground:** 0-360 @ 304, 408-820 @ 304, 868-1500 @ 304; solid blocks x 668-740 y 240-256
 - **Objects:** owl 480 at y 96, owl 900 at y 96, hive 570 at y 56, leading stone 1060, YellowMob 1260
-- **Built:** room 17, 1100 px, shape flat, 12.43 / 16.42 s (longer 13.17 / 17.55). The draft's pits are a leg-hold and snares (the author, 2026-12-13: shape flat); the hive, the leading stone and the YellowMob are cut; the owls stand 330 px apart so that their sights overlap by 182 px, and a slab 200 px long and 80 px high hides the hero from both there (a slab of 16 px high needed 41 decor exemptions, D275); two 16 px stumps; the room stands 16 px further left than the draft's place so that the fairy's glint in its middle clears the moon's disc.
+- **Built:** room 17, 1100 px, shape flat, 12.43 / 16.42 s (longer 13.17 / 17.55). The draft's pits are a leg-hold and snares (the author, 2026-12-13: shape flat); the hive, the leading stone and the YellowMob are cut; the owls stand 330 px apart so that their sights overlap by 182 px, and a slab 200 px long and 80 px high hides the hero from both there (a slab of 16 px high needed 41 decor exemptions, D281); two 16 px stumps; the room stands 16 px further left than the draft's place so that the fairy's glint in its middle clears the moon's disc.
 
 ### forest-wake
 

@@ -13,17 +13,18 @@ import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import java.util.Set;
 
 /**
- * The mastered route of {@code forest-fork} (#856), with the ordinary controls, one frame at a time, no ammunition and no stone
- * carried: strike the low bat with the sword, jump the first thorn root, let the leg-hold snap empty and walk over it, jump the
- * second root (a take-off that also lands clear of the snail's line), jump the snail's gob as soon as it rears (and again if the
- * passed snail spits after him), jump the pit, step back by the burl so the magpie spends its cone behind him, cross in the burl's
- * calm inside the bird's reload, standing while a cone's shadow lies ahead, jump the second pit (never onto a lip the cone falls on), stand at the blade's length from the committed spider and strike as it
- * leaps (D170), walk under the falling stone, strike the red mob, step back from the flying beetle while a cone falls ahead, and walk past it to the exit. It never climbs to
- * the decoy's ledge. World Y grows downward; the take-offs are measured from the room's left edge.
+ * The mastered route of {@code forest-fork} (#856, reworked for #975, D271), with the ordinary controls, one frame at a time, no ammunition and no stone
+ * carried: strike the low bat with the sword, then four jumps in a row with no flat floor between them (the first thorn root, the
+ * leg-hold, the second thorn root, and up onto the one-way shelf in front of the gate snail, whose gob flies under him), walk off the shelf's
+ * end, jump the pit, step back by the burl so the magpie spends its cone behind him, cross in the burl's calm inside the bird's
+ * reload, standing while a cone's shadow lies ahead, jump the second pit (never onto a lip the cone falls on), stand at the blade's
+ * length from the committed spider and strike as it leaps (D170), walk under the falling stone, strike the red mob, step back from
+ * the flying beetle while a cone falls ahead, and walk past it to the exit. It never climbs to the decoy's ledge. World Y grows
+ * downward; the take-offs are measured from the room's left edge.
  */
 final class ForestForkRoute {
-    /** Hero frame x (from the room's left edge) of the take-offs over the first and the second thorn root (a window of 190 to 240 and of 476 to 536). */
-    static final float ROOT1_JUMP = 200, ROOT2_JUMP = 500;
+    /** Hero frame x (from the room's left edge) of the take-offs over the first thorn root, the leg-hold, the second thorn root and onto the shelf: each lands within 32 px of the next take-off (D271). */
+    static final float ROOT1_JUMP = 200, LEG_JUMP = 328, ROOT2_JUMP = 456, SHELF_JUMP = 585;
     /** The gap (body edge to body edge) at which the committed spider is struck: 26 to 45 px win (see {@code Forest1SpiderTest}). */
     static final float SWORD_GAP = 60;
     /** The committed spider is swung at when its wind-up has this much left, so the blade is out as it arrives. */
@@ -46,6 +47,8 @@ final class ForestForkRoute {
 
     /** The wrong answers: a hero with no eye for the magpie, and one who does not wait for the burl. */
     boolean watchesBird = true, waitsForCalm = true;
+    /** The wrong answer to the leg-hold: he does not jump it but walks on into its open jaws. */
+    boolean jumpsTheTeeth = true;
 
     private final float roomX;
     private final Snail snail;
@@ -58,7 +61,7 @@ final class ForestForkRoute {
     private int shadow;
     private float lastFeet;
     private final Rectangle scratch = new Rectangle();
-    private boolean root1, root2, gob, crossed, leaps, back, retreats;
+    private boolean root1, leg, root2, shelf, gob, crossed, leaps, back, retreats;
 
     ForestForkRoute(Level level) {
         roomX = level.currentRoomBounds().x;
@@ -101,7 +104,7 @@ final class ForestForkRoute {
         if (ground && retreats && shadow != 0) return;
         retreats = false;
         if ((ground || overLip(front)) && coneAhead(me)) return; // over the far lip he lets go, and lands short of the cone
-        if (ground && waitsForTeeth(front) || waitsForBurl(front)) return; // the burl is waited for in the air too: a jump never carries him in
+        if (waitsForBurl(front)) return; // the burl is waited for in the air too: a jump never carries him in
         if (back && bird.state() != Magpie.State.AIM) back = false;
         if (ground && bird != null && (back || over(front, PIT2_JUMP))) { // a cone for the lip, or a bird about to throw one there: he waits, or steps back and draws it
             if (bird.state() == Magpie.State.AIM) { back = true; held.add(Input.Keys.A); return; }
@@ -116,7 +119,9 @@ final class ForestForkRoute {
         if (!ground && crossed && spider != null && !spider.isDefeated() && spider.hitboxBounds().x - front > 0 && spider.hitboxBounds().x - front < SPIDER_LANDING) return; // a hop over a gob never lands him by the spider
         held.add(Input.Keys.D);
         if (ground && !root1 && x >= ROOT1_JUMP) { jump(held, pressed); root1 = true; }
-        else if (ground && root1 && !root2 && x >= ROOT2_JUMP) { jump(held, pressed); root2 = true; }
+        else if (ground && root1 && !leg && x >= LEG_JUMP) { if (jumpsTheTeeth) jump(held, pressed); leg = true; }
+        else if (ground && leg && !root2 && x >= ROOT2_JUMP) { jump(held, pressed); root2 = true; }
+        else if (ground && root2 && !shelf && x >= SHELF_JUMP) { jump(held, pressed); shelf = true; gob = true; }
         else if (ground && (over(front, PIT1_JUMP) || over(front, PIT2_JUMP))) { jump(held, pressed); leaps = true; }
         else if (ground && root2 && !gob && snail != null && !snail.isDefeated() && snail.getX() > front - 20 && snail.getState() == Snail.State.WINDUP) { jump(held, pressed); gob = true; }
     }
@@ -125,13 +130,6 @@ final class ForestForkRoute {
         if (snail == null || !snail.isBreakable() || me.x > roomX + GOB_END) return false;
         float gap = me.x - (snail.breakableInto(scratch).x + scratch.width);
         return gap >= 0 && gap <= GOB_BEHIND;
-    }
-
-    /** True while he stands short of the open jaws and they are not yet shut (D128): they snap empty and he walks over them. */
-    private boolean waitsForTeeth(float front) {
-        if (legHold == null || legHold.phase() == LegHold.Phase.SHUT) return false;
-        float teeth = legHold.openBoxInto(scratch).x;
-        return front < teeth && front > teeth - TEETH_WAIT;
     }
 
     private boolean over(float front, float takeOff) { return front >= roomX + takeOff && front < roomX + takeOff + 18; }

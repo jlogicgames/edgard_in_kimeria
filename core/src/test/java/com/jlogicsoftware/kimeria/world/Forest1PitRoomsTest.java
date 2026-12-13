@@ -9,6 +9,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.EscalatorStretch;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,7 +29,7 @@ class Forest1PitRoomsTest {
     private static final int STARTS = 720;
     private static final int RUN_FRAMES = 60 * 30;
     /** The slowest start of each room, pinned within 0.1 s. */
-    private static final float SLOWEST_MOB_S = 6.03f, SLOWEST_DEADFALL_S = 4.80f, SLOWEST_ESCALATORS_S = 7.68f, SLOWEST_SPIDER_S = 9.63f, SLOWEST_SPIDER_ASSIST_S = 9.88f, ESCALATORS_PIT_DEATH_S = 3.90f;
+    private static final float SLOWEST_MOB_S = 8.98f, SLOWEST_DEADFALL_S = 8.65f, SLOWEST_ESCALATORS_S = 10.53f, SLOWEST_SPIDER_S = 14.25f, SLOWEST_SPIDER_ASSIST_S = 14.92f;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -114,100 +115,91 @@ class Forest1PitRoomsTest {
         };
     }
 
-    // -- forest-1-mob: the log, the pit (x 4032-4080), the stump (x 4144) --
+    /**
+     * The deadfall's hero (#973): jumps the vine, the first pit and the stump, swings at the mob, and crosses the 256 px second pit by its two stacked
+     * shelves: the floor to the first shelf (body centre x 9900 on), the first to the second (x 9996 on) and from the second out to the far floor (x 10070 on).
+     */
+    private Hero deadfallWalker() {
+        Sword sword = new Sword();
+        float[] takeOffs = {9414, 9670, 9800};
+        int[] next = {0};
+        return (level, me) -> {
+            boolean ground = level.player.isOnGround(), jump = false;
+            float c = me.x + me.width / 2f, f = feet(me);
+            if (next[0] < takeOffs.length) { if (right(me) >= takeOffs[next[0]] && ground) { jump = true; next[0]++; } }
+            else if (ground) {
+                if (f > FLOOR - 1) jump = c >= 9900 && c < 10192;
+                else if (Math.abs(f - 240) < 1) jump = c >= 9996;
+                else if (Math.abs(f - 176) < 1) jump = c >= 10070;
+            }
+            walk(true);
+            if (jump) jump();
+            sword.answer(level, me);
+        };
+    }
 
-    @Test void theMobRoomIsPassedFromEveryStart() { everyStart("forest-1-mob", SLOWEST_MOB_S, SLOWEST_MOB_S, 690, level -> walker(3691, 3991, 4111)); }
+    // -- forest-1-mob (#973: room x 0 at Forest1MobTest.ROOM_X): the log, pit one (512-560), pit two (736-800), the ledge (864-912), the stump (1008) --
 
-    /** The branch's column ends 16 px short of the pit and the stump stands 64 px past it: a take-off strip and a landing strip. */
+    @Test void theMobRoomIsPassedFromEveryStart() { everyStart("forest-1-mob", SLOWEST_MOB_S, SLOWEST_MOB_S, 690, level -> walker(Forest1MobTest.ROOM_X + 171, Forest1MobTest.ROOM_X + 471, Forest1MobTest.ROOM_X + 715, Forest1MobTest.ROOM_X + 834, Forest1MobTest.ROOM_X + 975)); }
+
+    /** Pit one has a take-off strip (the mob's floor) and a landing strip of flat floor before pit two: both are at least 60 px. */
     @Test void theMobRoomsPitLeavesATakeOffStripOfAtLeastSixtyPixels() {
         float lo = Float.NaN, hi = Float.NaN;
         Level level = h.room("forest-1", "forest-1-mob");
-        for (float x = 3950; x <= 4060; x += 2) {
+        for (float x = Forest1MobTest.ROOM_X + 430; x <= Forest1MobTest.ROOM_X + 540; x += 2) {
             float takeOff = x;
-            if (run(level, 0, l -> walker(3691, takeOff, 4111)) > 0) { if (Float.isNaN(lo)) lo = x; hi = x; }
+            if (run(level, 0, l -> walker(Forest1MobTest.ROOM_X + 171, takeOff, Forest1MobTest.ROOM_X + 715, Forest1MobTest.ROOM_X + 834, Forest1MobTest.ROOM_X + 975)) > 0) { if (Float.isNaN(lo)) lo = x; hi = x; }
         }
         assertTrue(hi - lo >= 60, "the take-off strip of the pit: " + lo + " to " + hi);
     }
 
-    // -- forest-1-deadfall: the vine, the pit (x 5328-5376), the stone, the mob --
+    // -- forest-1-deadfall (x 9312-10416): the vine, the pit (x 9680-9728), the stump (9824), the shelves over the 256 px pit (9936-10192), the stone, the mob --
 
-    @Test void theDeadfallRoomIsPassedFromEveryStart() { everyStart("forest-1-deadfall", SLOWEST_DEADFALL_S, SLOWEST_DEADFALL_S, 660, level -> walker(5062, 5318)); }
+    @Test void theDeadfallRoomIsPassedFromEveryStart() { everyStart("forest-1-deadfall", SLOWEST_DEADFALL_S, SLOWEST_DEADFALL_S, 660, level -> deadfallWalker()); }
 
-    // -- forest-1-escalators: the lever, the step block, the pit (x 352-416) --
+    // -- forest-1-escalators (#973: room x 0 at EscalatorStretch.ROOM_X): the lever, the step block, then the three ledges, the RedMob and the stump --
 
     /**
-     * Pulls the lever and sees the wall move, hops onto the step block (x 304-352), jumps the pit from the block's end; carried by the running
-     * escalator he jumps from its leading end once the wall is open, and goes back left if it is not.
+     * Pulls the lever and sees the wall move, hops onto the falling platforms and the step block (x 304-352); carried by the running escalator he jumps from its
+     * leading end once the wall is open, and goes back left if it is not. Past the wall he takes {@link EscalatorStretch#JUMPS} (ledge 1, ledge 2, the stump's
+     * hop, ledge 3 from the floor) and swings at the RedMob. #973 took out the pit (x 352-416) of #946: the RedMob and the ledges stop a blind runner now.
      */
     private Hero escalatorHero(Level start) {
         Wall wall = (Wall) start.objects.stream().filter(Wall.class::isInstance).findFirst().orElseThrow();
-        float shut = wall.getY();
+        float shut = wall.getY(), x0 = EscalatorStretch.ROOM_X;
         boolean[] pulled = {false};
-        float[] from = {Float.MAX_VALUE};
+        int[] next = {2};
+        Sword sword = new Sword();
         return (level, me) -> {
             Player p = level.player;
             boolean open = wall.getY() != shut, ground = p.isOnGround(), up = false;
             Escalator ride = p.currentEscalator() != null && !p.currentEscalator().isVertical ? p.currentEscalator() : null;
+            float rx = right(me) - x0;
             if (!open && p.canInteract()) { if (!pulled[0]) h.held.add(Input.Keys.W); pulled[0] = !pulled[0]; return; }
-            boolean back = !open && (me.x >= 289 || ride != null && right(me) > 262);
-            boolean overTheBlock = open && !ground && from[0] < 295 && me.x >= 298 && me.x < 330;
-            if (!overTheBlock) walk(!back);
+            boolean back = !open && (rx >= 289 || ride != null && rx > 262);
+            walk(!back);
             if (ground && !back) {
-                up = right(me) >= 150 && right(me) < 160 && feet(me) > FLOOR - 4                      // onto the falling platforms
-                    || open && right(me) >= 303 && right(me) <= 305 && feet(me) > FLOOR - 4           // onto the step block
-                    || me.x > 290 && right(me) >= 338 && feet(me) > FLOOR - 24 && feet(me) < FLOOR - 4 // off it, over the pit
-                    || open && ride != null && right(me) >= ride.getX() + 28;
+                boolean ledge = open && rx > 490 && next[0] < EscalatorStretch.JUMPS.length && p.position.x >= EscalatorStretch.JUMPS[next[0]]
+                    && (next[0] < EscalatorStretch.JUMPS.length - 1 || feet(me) > FLOOR - 1);  // the ledges and the stump's hop; the last from the floor of the gap
+                if (ledge) next[0]++;
+                up = ledge
+                    || rx >= 150 && rx < 160 && feet(me) > FLOOR - 4                      // onto the falling platforms
+                    || open && rx >= 303 && rx <= 305 && feet(me) > FLOOR - 4             // onto the step block
+                    || open && ride != null && right(me) >= ride.getX() + 28;             // off the escalator
             }
-            if (up) { jump(); from[0] = me.x; }
+            if (up) jump();
+            sword.answer(level, me);
         };
     }
 
     @Test void theEscalatorRoomIsPassedFromEveryStart() { everyStart("forest-1-escalators", SLOWEST_ESCALATORS_S, SLOWEST_ESCALATORS_S, STARTS, this::escalatorHero); }
 
-    /** The card's retry cost of the escalator room: working the lever and walking on over the block's end without a jump is the pit. */
-    @Test void walkingOnOverTheEscalatorRoomsPitIsItsDeath() {
-        Level level = h.room("forest-1", "forest-1-escalators");
-        Hero hero = escalatorHero(level);
-        int f = 0;
-        while (!level.player.isGotHit()) {
-            assertTrue(++f < 60 * 20, "never fell");
-            h.held.clear(); h.pressed.clear();
-            Rectangle me = level.player.hitboxBounds();
-            hero.act(level, me);
-            if (me.x > 298 && (level.player.isOnGround() || feet(me) > FLOOR - 16)) { h.held.clear(); h.pressed.clear(); walk(true); }
-            level.update(STEP);
-        }
-        System.out.printf(java.util.Locale.ROOT, "PITROOM escalators pit death %.2f s%n", f * STEP);
-        assertEquals(ESCALATORS_PIT_DEATH_S, f * STEP, PIN_MARGIN, "the card's retry cost");
-    }
+    // -- forest-1-spider: the spider, the snail, the stone with the rock behind it (x 16000-16032), the tuft, then (#973) the third pit, a second rock and a second tuft --
 
-    /** A hero who crossed the pit with the wall still down goes back for the lever: a jump to the left from the far bank ends on the near one, by the running escalator or straight. */
-    @Test void theEscalatorPitIsJumpedBackToTheLever() {
-        Level level = h.room("forest-1", "forest-1-escalators");
-        for (float left = 418; left <= 430; left += 4) {
-            level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-            level.player.position.set(left - com.jlogicsoftware.kimeria.testsupport.HeroBody.LEFT, 256);
-            boolean jumped = false, landed = false;
-            for (int f = 0; f < 600 && !landed; f++) {
-                h.held.clear(); h.pressed.clear();
-                walk(false);
-                Rectangle me = level.player.hitboxBounds();
-                if (!jumped && level.player.isOnGround() && me.x <= left) { jump(); jumped = true; }
-                level.update(STEP);
-                assertFalse(level.player.isGotHit(), "into the pit from x " + left);
-                landed = jumped && level.player.isOnGround() && feet(level.player.hitboxBounds()) > FLOOR - 24 && right(level.player.hitboxBounds()) <= 352;
-            }
-            assertTrue(landed, "back on the near bank from x " + left + ": " + level.player.position);
-        }
-    }
-
-    // -- forest-1-spider: the spider, the snail, the stone with the rock behind it (x 7760-7792), the tuft --
-
-    /** Baits the spider, strikes it in its recovery, jumps the gob, the rock before the stone's column, and the tuft. */
+    /** Baits the spider, strikes it in its recovery, jumps the two pits (the second with the gob), the rock before the stone's column, the tuft, the third pit, the second rock and the second tuft. */
     private Hero spiderHero(Level start) {
         Spider s = Forest1SpiderTest.spider(start);
         Snail n = Forest1SpiderTest.snail(start);
-        var tuft = ScriptedAnswers.tuft(start);
         int[] back = {-1};
         boolean[] committed = {false}, swung = {false};
         Sword sword = new Sword();
@@ -222,8 +214,8 @@ class Forest1PitRoomsTest {
                 if (committed[0] && s.state() == Spider.State.RECOVER && b.x >= me.x && b.x - right(me) < 8 && !swung[0]) { h.pressed.add(Input.Keys.K); swung[0] = true; }
                 return;
             }
-            walk(true);
-            if (ScriptedAnswers.gobClose(level, n) || ScriptedAnswers.tuftAhead(level, tuft) || Forest1SpiderTest.rockAhead(level)) jump();
+            if (!Forest1SpiderTest.waitsAtPitTwo(level, n)) walk(true);
+            if (Forest1SpiderTest.pitOneAhead(level) || Forest1SpiderTest.pitThreeAhead(level) || ScriptedAnswers.gobClose(level, n) || Forest1SpiderTest.tuftAhead(level) || Forest1SpiderTest.rockAhead(level)) jump();
             sword.answer(level, me);
         };
     }

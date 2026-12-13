@@ -10,35 +10,49 @@ import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * forest-1-spider (#484, D72, D102; reworked under D105 with the snail, #500, D106): the first room of the spider and of the snail.
- * x 6880-8000 (1120 px, fifth in the Rooms list), flat floor top y 320 (Y grows downward). Beats in route order: the floor spider
- * (a D102 box, x 7184, offNeg and offPos 3 tiles), the snail (x 7600, range 7584-7616) behind a one-way step (x 7440-7472, top
- * y 288) that is its pocket, a falling stone (column x 7744) and a thorn tuft (x 7872); the exit at x 7920. Scripted hero at 60
+ * x 15120-16624 (1504 px, at the end of the map since #973 and sixth in the Rooms list), flat floor top y 304 (Y grows downward). Beats in route order: the floor spider
+ * (a D102 box, x 15424, offNeg and offPos 3 tiles), the snail (x 15840, range 15824-15840) behind a one-way step (x 15680-15712, top
+ * y 240) that is its pocket, a falling stone (column x 15984), a thorn tuft (x 16112) and, in the stretch added under #973, a second
+ * tuft (x 16496); the exit at x 16576. Scripted hero at 60
  * frames per second: these are author (mastered) measurements, not playtests.
  */
 class Forest1SpiderTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-spider";
-    private static final float ROOM_X = 6880, ROOM_END = 8000, START_X = 6912, SPIDER_X = 7184, EXIT_X = 7952, VIEW_W = 640;
-    private static final float SNAIL_X = 7600, SNAIL_LEFT = 7584, SNAIL_RIGHT = 7600, STEP_X = 7440, STEP_TOP = 288, STONE_X = 7744, TUFT_X = 7872, ROCK_X = 7760, ROCK_TAKE_OFF = 30;
-    private static final float RANGE_LEFT = 7136, RANGE_RIGHT = 7232;
+    private static final float ROOM_X = 15120, ROOM_END = 16624, START_X = 15152, SPIDER_X = 15424, EXIT_X = 16576, VIEW_W = 640;
+    private static final float SNAIL_X = 15840, SNAIL_LEFT = 15824, SNAIL_RIGHT = 15840, STEP_X = 15680, STEP_TOP = 288, STONE_X = 15984, TUFT_X = 16112, ROCK_X = 16000, ROCK_TAKE_OFF = 30;
+    /** #973 (D271): the stretch added to the room, 384 px: a third pit (48 px), a second rock and a second tuft. */
+    static final float PIT_THREE_X = 16256, PIT_THREE_W = 48, ROCK_TWO_X = 16384, TUFT_TWO_X = 16496;
+    private static final float RANGE_LEFT = 15376, RANGE_RIGHT = 15472;
     /** Gap from the hero's body to the spider's at which the scripted hero swings once (the blade reaches it from closer than 22 px). */
     private static final float SWORD_GAP = 8;
     private static final int RUSH_SWING_GAP = 30;
     /**
      * Pinned (scripted, 60 fps): the bait-and-punish route, a fireball at the spider from afar, rushing it with the sword (each then
      * answering the snail, the stone and the tuft on foot), and the deaths: the spider's bite, the gob, the stone, the tuft.
+     * Re-measured under #973 with the two pits (D271): the bait route 9.13 to 9.28 s (the hero over the first pit is above the snail's
+     * sight band, so it notices him a little later, and he stands 8 frames at the second lip for the gob), the two rushes and the fireball,
+     * which reach the second pit before the snail has spat, now stand there for it and end together: fireball 7.83 to 8.92 s, rush 8.33 to
+     * 8.92 s, assisted rush 8.48 to 9.33 s; the gob death 5.95 to 6.02 s, the stone death 8.58 to 8.73 s, the tuft death 8.55 to 8.70 s.
+     * Re-measured again under #973 with the 384 px stretch (a third pit, a second rock and a second tuft; the author decided on 2026-12-12 that a room may
+     * grow 2 to 4 s when the added stretch is real work): bait route 9.28 to 12.27 s (+2.99 s, the walk and three more jumps), fireball and rush
+     * 8.92 to 11.90 s, assisted rush 9.33 to 12.32 s; the deaths before the stretch are as before (the tuft death 8.70 to 8.68 s, the same tuft, a frame of rounding at the
+     * far end of the map), and a hero who answers everything but the second tuft dies at {@link #TUFT_TWO_DEATH_S} s.
      */
-    static final float BAIT_S = 9.13f, FIREBALL_S = 7.83f, RUSH_S = 8.33f, ASSIST_RUSH_S = 8.48f, DEATH_S = 1.80f, GOB_DEATH_S = 5.95f, STONE_DEATH_S = 8.58f, TUFT_DEATH_S = 8.55f;
+    static final float BAIT_S = 12.27f, FIREBALL_S = 11.90f, RUSH_S = 11.90f, ASSIST_RUSH_S = 12.32f, DEATH_S = 1.80f, GOB_DEATH_S = 6.02f, STONE_DEATH_S = 8.73f, TUFT_DEATH_S = 8.68f, TUFT_TWO_DEATH_S = 11.77f;
     private static final float TOLERANCE = 6 * STEP;
     /**
      * Frames the rushing hero stands after his strike before he walks on (D169): the swing is over 0.2 s sooner than before, and a
@@ -48,12 +62,25 @@ class Forest1SpiderTest {
      */
     private static final int RUSH_BEAT_FRAMES = 26;
     private static final boolean DEBUG = false;
+    /**
+     * D271 (#973): two pits in the floor between the spider and the snail, x 15584-15632 (48 px, on the heels of the spider's pounce: its
+     * fangs reach x 15543) and x 15760-15824 (64 px, ending at the snail's range). The scripted hero jumps the first from
+     * {@value #PIT_ONE_TAKE_OFF} px short of its lip (the body's right edge). He stands at the second, his body's right edge
+     * {@value #PIT_TWO_STAND} px past its lip (the left edge of the body still 10 px on the floor), until the snail's gob is close, and jumps
+     * it then: the take-off of the gob jump of before (a close gob at 15749), so one arc clears the pit, the gob and the snail. Measured: a
+     * take-off from the body's right edge 15763 or sooner lands on the snail's back, a stomp that kills it (a hero who jumps the pit before the
+     * snail has spat); the standing wait is time the route spends only where the snail is slower than the walk (the rush routes).
+     */
+    static final float PIT_ONE_X = 15584, PIT_ONE_W = 48, PIT_TWO_X = 15760, PIT_TWO_W = 64, PIT_ONE_TAKE_OFF = 4, PIT_TWO_STAND = -4;
+
+    /** When set, the scripted hero of {@link #baitAndStrike} and {@link #onToTheExit} is watched for the jumps he makes (D271). */
+    private static RouteJumps watch;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
     private final Set<Integer> held = h.held, pressed = h.pressed;
 
     @BeforeEach void setUp() { h.setUp(); h.playSounds = true; }
-    @AfterEach void restoreGlobals() { h.restoreGlobals(); }
+    @AfterEach void restoreGlobals() { h.restoreGlobals(); watch = null; }
 
     private Level room() { return h.room("forest-1", ROOM); }
     static Spider spider(Level l) {
@@ -61,7 +88,7 @@ class Forest1SpiderTest {
         return null;
     }
     static Snail snail(Level l) { return ScriptedAnswers.snail(l, ROOM_X, ROOM_END_X); }
-    private static final float ROOM_END_X = 8000;
+    private static final float ROOM_END_X = 16624;
     static FallingStone stone(Level l) {
         for (int i = 0; i < l.objects.size(); i++) if (l.objects.get(i) instanceof FallingStone s) return s;
         return null;
@@ -92,6 +119,7 @@ class Forest1SpiderTest {
         assertEquals(SNAIL_RIGHT, n.rangePos(), 0.01f);
         assertEquals(STONE_X, stone(l).getX(), 0.01f);
         assertEquals(TUFT_X, ScriptedAnswers.tuft(l).getX(), 0.01f);
+        assertEquals(List.of(TUFT_X, TUFT_TWO_X), tufts(l).stream().map(t -> t.getX()).toList(), "two tufts, the second in the stretch of #973");
         assertTrue(l.ladders.isEmpty() && l.escalators.isEmpty() && l.fallingPlatforms.isEmpty() && l.triggers.isEmpty(), "nothing else");
         assertEquals("", l.player.zoneHint(), "no hint for a monster (D100)");
         l.enterNextRoom(new Player(h.assets(), h.game(), 0, 0));
@@ -129,13 +157,13 @@ class Forest1SpiderTest {
      */
     static int onToTheExit(Level l, Set<Integer> held, Set<Integer> pressed, int f) {
         Snail n = snail(l);
-        ThornTrap tuft = ScriptedAnswers.tuft(l);
         boolean spat = false;
         while (!l.atRoomExit()) {
             assertTrue(++f < 60 * 40, "the route never reached the exit at " + l.player.position);
             held.clear(); pressed.clear();
-            walkOn(l, n, tuft, held, pressed);
+            walkOn(l, n, true, held, pressed);
             l.update(STEP);
+            if (watch != null) watch.observe(l.player);
             spat |= n.gobActive();
             assertFalse(l.player.isGotHit(), "the mastered route is never hit (snail " + n.state() + ") at " + l.player.position);
             if (DEBUG && f % 6 == 0) System.out.printf(java.util.Locale.ROOT, "f %d hero %.0f,%.0f snail %s x %.0f gob %b %.0f%n", f, l.player.hitboxBounds().x, l.player.hitboxBounds().y, n.state(), n.position.x, n.gobActive(), n.gobX());
@@ -161,6 +189,7 @@ class Forest1SpiderTest {
                 if (wasCommitted && s.state() == Spider.State.RECOVER && inSwordReach(l, s) && !swung) { pressed.add(Input.Keys.K); swung = true; }
             }
             l.update(STEP);
+            if (watch != null) watch.observe(l.player);
             assertFalse(l.player.isGotHit(), "the mastered route is never bitten (" + s.state() + ")");
         }
         return onToTheExit(l, held, pressed, f);
@@ -177,6 +206,26 @@ class Forest1SpiderTest {
         assertEquals(f, baitAndStrike(again, held, pressed), "a retry plays the same (D7)");
     }
 
+    /**
+     * D271 (#973): the mastered route asks for four jumps: pit one on the heels of the pounce, pit two with the gob (one arc over the pit, the
+     * gob and the snail), the rock before the stone's column (a 32 px block on the floor) and the tuft (a floor trap; he lands just past the exit). The room has no
+     * ledge to climb: the step (x 15680-15712) is a perch the route walks under.
+     */
+    @Test void theMasteredRouteMakesFourRequiredJumps() {
+        watch = new RouteJumps();
+        Level l = room();
+        int f = baitAndStrike(l, held, pressed);
+        assertEquals(BAIT_S, f * STEP, TOLERANCE, "the same route as the beat time");
+        // the tuft's jump is still in the air at the exit (x 16576): let it land, so that the watch sees it
+        for (int i = 0; i < 60 && !l.player.isOnGround(); i++) { held.clear(); pressed.clear(); held.add(Input.Keys.D); l.update(STEP); watch.observe(l.player); }
+        assertTrue(l.player.isOnGround(), "he lands past the tuft");
+        List<Rectangle> solids = new ArrayList<>(), floorTraps = new ArrayList<>();
+        for (var b : l.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (ThornTrap tuft : tufts(l)) floorTraps.add(new Rectangle(tuft.getX(), tuft.getY(), 16, 16));
+        assertEquals(7, watch.required(solids, floorTraps), "jumps");
+        assertFalse(snail(l).isDefeated(), "no jump of his was a stomp");
+    }
+
     @Test void aFireballFromAfarKillsTheSpiderBeforeItHears() {
         Level l = room();
         Spider s = spider(l);
@@ -186,7 +235,7 @@ class Forest1SpiderTest {
             assertTrue(++f < 60 * 30);
             held.clear(); pressed.clear();
             held.add(Input.Keys.D);
-            if (!shot && l.player.hitboxBounds().x >= 7000) { pressed.add(Input.Keys.L); shot = true; }
+            if (!shot && l.player.hitboxBounds().x >= 15240) { pressed.add(Input.Keys.L); shot = true; }
             l.update(STEP);
             assertFalse(l.player.isGotHit());
         }
@@ -220,7 +269,9 @@ class Forest1SpiderTest {
         int f = rush(l, SWORD_GAP);
         assertTrue(f > 0, "with the assist the close press still wins");
         for (int i = 0; i < RUSH_BEAT_FRAMES; i++) { held.clear(); pressed.clear(); l.update(STEP); f++; }
-        assertEquals(ASSIST_RUSH_S, onToTheExit(l, held, pressed, f) * STEP, TOLERANCE);
+        f = onToTheExit(l, held, pressed, f);
+        System.out.printf(java.util.Locale.ROOT, "forest-1-spider assisted rush route: %.2f s%n", f * STEP);
+        assertEquals(ASSIST_RUSH_S, f * STEP, TOLERANCE);
         field.setBoolean(h.game().trapWarnings(), false);
     }
 
@@ -274,6 +325,7 @@ class Forest1SpiderTest {
         while (!l.player.isGotHit()) {
             assertTrue(++f < 60 * 20, "never hit");
             held.clear(); pressed.clear(); held.add(Input.Keys.D);
+            if (pitOneAhead(l)) ScriptedAnswers.jump(held, pressed);
             l.update(STEP);
         }
         System.out.printf(java.util.Locale.ROOT, "forest-1-spider gob death: %.2f s at x %.0f, snail %s%n", f * STEP, l.player.hitboxBounds().x, n.state());
@@ -295,7 +347,7 @@ class Forest1SpiderTest {
             assertTrue(++f < 60 * 20, "never struck");
             held.clear(); pressed.clear();
             if (stone.state() == com.jlogicsoftware.kimeria.entity.objects.FallingTrap.State.ARMED
-                || l.player.hitboxBounds().x + 6 < STONE_X) walkOn(l, n, null, held, pressed);
+                || l.player.hitboxBounds().x + 6 < STONE_X) walkOn(l, n, false, held, pressed);
             l.update(STEP);
         }
         System.out.printf(java.util.Locale.ROOT, "forest-1-spider stone death: %.2f s%n", f * STEP);
@@ -311,7 +363,7 @@ class Forest1SpiderTest {
         while (!l.player.isGotHit()) {
             assertTrue(++f < 60 * 20, "never hit");
             held.clear(); pressed.clear();
-            walkOn(l, n, null, held, pressed);
+            walkOn(l, n, false, held, pressed);
             l.update(STEP);
         }
         System.out.printf(java.util.Locale.ROOT, "forest-1-spider tuft death: %.2f s at x %.0f%n", f * STEP, l.player.position.x);
@@ -319,19 +371,72 @@ class Forest1SpiderTest {
         assertEquals(TUFT_DEATH_S, f * STEP, TOLERANCE, "retry cost of the tuft");
     }
 
-    private int framesSoFar;
-
-    /** The grounded hero is at the rock past the stone (#946, x 7760-7792, 32 px high): he jumps it before the stone's column, without stopping. */
-    static boolean rockAhead(Level l) {
-        Rectangle me = l.player.hitboxBounds();
-        float gap = ROCK_X - (me.x + me.width);
-        return l.player.isOnGround() && gap >= 0 && gap <= ROCK_TAKE_OFF;
+    /** Everything answered, the first tuft too, but the second tuft (#973), which the hero walks into once it has bristled: the room's dearest death. */
+    @Test void walkingIntoTheSecondTuftIsItsDeath() {
+        Level l = room();
+        baitOnly(l);
+        int f = framesSoFar;
+        Snail n = snail(l);
+        while (!l.player.isGotHit()) {
+            assertTrue(++f < 60 * 20, "never hit");
+            held.clear(); pressed.clear();
+            walkOn(l, n, true, held, pressed);
+            if (l.player.hitboxBounds().x + l.player.hitboxBounds().width > TUFT_TWO_X - ScriptedAnswers.TUFT_TAKE_OFF - 2) { held.remove(Input.Keys.J); pressed.remove(Input.Keys.J); }
+            l.update(STEP);
+        }
+        System.out.printf(java.util.Locale.ROOT, "forest-1-spider second tuft death: %.2f s at x %.0f%n", f * STEP, l.player.position.x);
+        assertTrue(l.player.hitboxBounds().x > TUFT_X, "past the first tuft, at the second");
+        assertEquals(TUFT_TWO_DEATH_S, f * STEP, TOLERANCE, "retry cost of the second tuft");
     }
 
-    /** One frame of the mastered walk on past the snail: right, jumping a close gob (and the tuft, when given); no swing. */
-    private static void walkOn(Level l, Snail n, ThornTrap tuft, Set<Integer> held, Set<Integer> pressed) {
-        held.add(Input.Keys.D);
-        if (ScriptedAnswers.gobClose(l, n) || ScriptedAnswers.tuftAhead(l, tuft) || rockAhead(l)) ScriptedAnswers.jump(held, pressed);
+    private int framesSoFar;
+
+    /** The grounded hero is at the rock past the stone (#946, x 16000-16032, 32 px high): he jumps it before the stone's column, without stopping. */
+    static boolean rockAhead(Level l) {
+        Rectangle me = l.player.hitboxBounds();
+        float gap = ROCK_X - (me.x + me.width), gapTwo = ROCK_TWO_X - (me.x + me.width);
+        return l.player.isOnGround() && (gap >= 0 && gap <= ROCK_TAKE_OFF || gapTwo >= 0 && gapTwo <= ROCK_TAKE_OFF);
+    }
+
+    /** Both tufts of the room, in map order (#973: the second stands in the added stretch). */
+    static List<ThornTrap> tufts(Level l) {
+        List<ThornTrap> out = new ArrayList<>();
+        for (int i = 0; i < l.objects.size(); i++) if (l.objects.get(i) instanceof ThornTrap t) out.add(t);
+        return out;
+    }
+
+    /** True while a tuft is {@link ScriptedAnswers#TUFT_TAKE_OFF} px or closer ahead of the grounded hero. */
+    static boolean tuftAhead(Level l) {
+        for (ThornTrap t : tufts(l)) if (ScriptedAnswers.tuftAhead(l, t)) return true;
+        return false;
+    }
+
+    /** The grounded hero's body edge is {@value #PIT_ONE_TAKE_OFF} px or less short of the third pit's lip (and no more than 8 px past it). */
+    static boolean pitThreeAhead(Level l) {
+        Rectangle me = l.player.hitboxBounds();
+        float gap = PIT_THREE_X - (me.x + me.width);
+        return l.player.isOnGround() && gap <= PIT_ONE_TAKE_OFF && gap > PIT_ONE_TAKE_OFF - 8;
+    }
+
+    /** The grounded hero's body edge is {@value #PIT_ONE_TAKE_OFF} px or less short of the first pit's lip (and no more than 8 px past it). */
+    static boolean pitOneAhead(Level l) {
+        Rectangle me = l.player.hitboxBounds();
+        float gap = PIT_ONE_X - (me.x + me.width);
+        return l.player.isOnGround() && gap <= PIT_ONE_TAKE_OFF && gap > PIT_ONE_TAKE_OFF - 8;
+    }
+
+    /** True while the grounded hero stands at the second pit's lip with the snail alive and its gob not yet close: he waits for it. */
+    static boolean waitsAtPitTwo(Level l, Snail n) {
+        if (n == null || n.isDefeated() || ScriptedAnswers.gobClose(l, n) || !l.player.isOnGround()) return false;
+        Rectangle me = l.player.hitboxBounds();
+        float gap = PIT_TWO_X - (me.x + me.width);
+        return gap <= PIT_TWO_STAND && gap > PIT_TWO_STAND - 8;
+    }
+
+    /** One frame of the mastered walk on past the snail: right, jumping the pits, a close gob (and the tuft, when given); no swing. */
+    private static void walkOn(Level l, Snail n, boolean answersTufts, Set<Integer> held, Set<Integer> pressed) {
+        if (!waitsAtPitTwo(l, n)) held.add(Input.Keys.D);
+        if (pitOneAhead(l) || pitThreeAhead(l) || ScriptedAnswers.gobClose(l, n) || answersTufts && tuftAhead(l) || rockAhead(l)) ScriptedAnswers.jump(held, pressed);
     }
 
     /** The spider by bait and strike only, leaving the hero just past it. */

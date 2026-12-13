@@ -65,23 +65,55 @@ class SettingsTest {
     }
 
     @Test
-    void soundAndMusicAreOnByDefaultAndRoundTripIndependently() {
+    void soundAndMusicAreAtFullLevelByDefaultAndRoundTripIndependently() {
+        assertEquals("sound-volume", Settings.KEY_SOUND_VOLUME);
+        assertEquals("music-volume", Settings.KEY_MUSIC_VOLUME);
+        Settings settings = new Settings(preferences());
+        assertEquals(100, settings.get(Settings.SOUND_VOLUME));
+        assertEquals(100, settings.get(Settings.MUSIC_VOLUME));
+        settings.set(Settings.SOUND_VOLUME, 50);
+        assertEquals(50, Settings.load(this::preferences).get(Settings.SOUND_VOLUME));
+        assertEquals(100, Settings.load(this::preferences).get(Settings.MUSIC_VOLUME), "Sound does not change Music");
+        settings.set(Settings.MUSIC_VOLUME, 20);
+        settings.set(Settings.SOUND_VOLUME, 0);
+        assertEquals(0, Settings.load(this::preferences).get(Settings.SOUND_VOLUME), "0 is off");
+        assertEquals(20, Settings.load(this::preferences).get(Settings.MUSIC_VOLUME));
+        assertNull(preferences().get().get(Settings.KEY_SOUND_ENABLED), "the old switches are never written again");
+    }
+
+    @Test
+    void anUnreadableLevelFallsBackToFull() {
+        for (Object bad : new Object[]{"loud", "55", "110", "-10", true}) {
+            Preferences broken = preferences();
+            if (bad instanceof Boolean flag) broken.putBoolean(Settings.KEY_MUSIC_VOLUME, flag);
+            else broken.putString(Settings.KEY_MUSIC_VOLUME, (String) bad);
+            assertEquals(100, new Settings(broken).get(Settings.MUSIC_VOLUME), String.valueOf(bad));
+        }
+        Preferences numeric = preferences();
+        numeric.putString(Settings.KEY_MUSIC_VOLUME, "30");
+        assertEquals(30, new Settings(numeric).get(Settings.MUSIC_VOLUME), "a backend that returns text reads too");
+        numeric.putInteger(Settings.KEY_MUSIC_VOLUME, 40);
+        assertEquals(40, new Settings(numeric).get(Settings.MUSIC_VOLUME));
+    }
+
+    /** A save from before the levels keeps its choice (#969): Off loads as 0 %, On as 100 %; a level, once chosen, wins over it. */
+    @Test
+    void aSaveFromBeforeTheLevelsKeepsItsSwitches() {
         assertEquals("sound", Settings.KEY_SOUND_ENABLED);
         assertEquals("music", Settings.KEY_MUSIC);
-        Settings settings = new Settings(preferences());
-        assertTrue(settings.get(Settings.SOUND));
-        assertTrue(settings.get(Settings.MUSIC));
-        settings.set(Settings.SOUND, false);
-        assertFalse(preferences().getBoolean(Settings.KEY_SOUND_ENABLED, true));
-        assertFalse(Settings.load(this::preferences).get(Settings.SOUND));
-        assertTrue(Settings.load(this::preferences).get(Settings.MUSIC), "Sound does not switch Music");
-        settings.set(Settings.MUSIC, false);
-        settings.set(Settings.SOUND, true);
-        assertTrue(Settings.load(this::preferences).get(Settings.SOUND));
-        assertFalse(Settings.load(this::preferences).get(Settings.MUSIC));
-        Preferences broken = preferences();
-        broken.putString(Settings.KEY_MUSIC, "maybe");
-        assertTrue(new Settings(broken).get(Settings.MUSIC), "an unreadable value falls back to on");
+        Preferences old = preferences();
+        old.putBoolean(Settings.KEY_SOUND_ENABLED, false);
+        old.putBoolean(Settings.KEY_MUSIC, true);
+        Settings settings = new Settings(old);
+        assertEquals(0, settings.get(Settings.SOUND_VOLUME));
+        assertEquals(100, settings.get(Settings.MUSIC_VOLUME));
+        Preferences strings = preferences();
+        strings.putString(Settings.KEY_SOUND_ENABLED, "false"); // the desktop backend may hand text back
+        strings.putString(Settings.KEY_MUSIC, "maybe");
+        assertEquals(0, new Settings(strings).get(Settings.SOUND_VOLUME));
+        assertEquals(100, new Settings(strings).get(Settings.MUSIC_VOLUME), "an unreadable old value falls back to full");
+        settings.set(Settings.SOUND_VOLUME, 30);
+        assertEquals(30, new Settings(old).get(Settings.SOUND_VOLUME), "the new key wins over the old switch");
     }
 
     @Test

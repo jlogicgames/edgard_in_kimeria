@@ -216,7 +216,7 @@ class Scene:
         self.columns = self.play_columns + PAD_COLUMNS
         self.cameras = room_cameras(self.width)
         start = hero_boxes(self)['RoomStart']
-        self.floor = start[1] + start[BOX_H]
+        self.floor = max(start[1] + start[BOX_H], ground_line(self))   # a start on a terrace (D272 'descent', 'ledges') still has the room's floor
 
 
 def room_cameras(width):
@@ -398,9 +398,10 @@ def play_above(rows):
 # from the bottom past the floor line; the big shapes hang from the top: the vine curtain over the middle, the root curtain at the
 # room's end (deepest, there the camera never carries it over an object), leaves and a bough in the top-left corner. Low clumps
 # lie on the floor line with open ground between them.
+# #973: the room is 1120 px wide since the bumps and the second puffball moved its exit to room x 1088, so the root curtain moved 1208 -> 1150 (at 1208 it covered the exit at some camera).
 FOREGROUND = (('hang-leaves-l', -80, 0), ('trunk-near', -48, 0), ('clump-fern', 32, 304), ('tuft', 112, 296),
               ('clump-leaves', 272, 304), ('vine-curtain', 600, 0), ('clump-grass', 608, 304), ('clump-mixed', 832, 304),
-              ('roots-curtain', 1208, 0), ('edge-leaves', 1568, 311), ('edge-fern', 1600, 311))
+              ('roots-curtain', 1150, 0), ('edge-leaves', 1568, 311), ('edge-fern', 1600, 311))
 
 
 
@@ -408,9 +409,10 @@ FOREGROUND = (('hang-leaves-l', -80, 0), ('trunk-near', -48, 0), ('clump-fern', 
 # (a red mob at x 192, a falling branch at 464 and an explosive stump at 592 on the route): the middle stretch the first sketch
 # put the tall pieces in is protected now, so only two tall pieces still fit where no camera carries them over an object: the
 # reeds at the left end and the fern fan at the right end; the vine curtain hangs over the left third, a leaf bough enters at
-# the top-left, low clumps sit on the floor line (the near trunk found no x: every column crosses a protected rect).
+# the top-left, low clumps sit on the floor line (the near trunk found no x: every column crosses a protected rect). #973: the room grew to 1184 px with
+# two pits, a ledge and the stump farther on, so the fern fan at the right end (it swept over the stump, the refill and the exit) is gone.
 CALM_FOREGROUND = (('hang-leaves-l', -80, 0), ('vine-curtain', 120, 0), ('rise-reeds', -50, 128), ('clump-grass', 288, 304),
-                   ('rise-fern', 780, 112), ('clump-mixed', 744, 304), ('clump-fern', 832, 304))
+                   ('clump-mixed', 380, 304), ('clump-fern', 640, 304))
 
 
 TOP_OVERLAP = 8                         # a `-top` piece's last row is the piece's y 7: it reaches 8 px into the piece
@@ -629,6 +631,22 @@ def room_objects(scene):
             result.append((obj.get('type'), props, x, float(obj.get('y', 0)) + offset_y, w,
                            float(obj.get('height', 0)), line.get('points') if line is not None else ''))
     return result
+
+
+def ground_line(scene):
+    """The room's ground line: the top of the solid that carries most of its width (a floor block under the room's start can stand
+    higher than the rest, a terrace or a step, and the start's own line would then read the room's floor too high)."""
+    width = {}
+    for group in scene.root.iter('objectgroup'):
+        if group.get('name') != 'Collisions':
+            continue
+        for o in group.findall('object'):
+            if o.get('type') in ('Platform', 'QuickSand', 'Wall') or float(o.get('y')) <= 0:   # a wall or a cave's ceiling hangs from the top
+                continue
+            left, right = max(float(o.get('x')), scene.x), min(float(o.get('x')) + float(o.get('width', 0)), scene.x + scene.width)
+            if right > left:
+                width[float(o.get('y'))] = width.get(float(o.get('y')), 0) + right - left
+    return max(width, key=width.get) if width else 0
 
 
 def hero_boxes(scene):

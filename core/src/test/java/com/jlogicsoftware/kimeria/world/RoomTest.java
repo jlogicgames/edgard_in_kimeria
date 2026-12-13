@@ -175,9 +175,9 @@ class RoomTest {
         assertEquals(1, checkpoint.size());
         assertEquals(last, layout.owner(checkpoint.get(0)));
     }
-    /** Fourteen linear rooms (D243: the wolf rooms and the boss moved to forest-3; #952: seven new ones); the verge is last, its Checkpoint the level's only one. */
+    /** Fourteen linear rooms (D243: the wolf rooms and the boss moved to forest-3; #952: seven new ones); the verge is last, its Checkpoint the level's only one; then the two side rooms of the decoys (D205, #960), kept out of the linear list. */
     @Test void forestTwoRunsFromTheEntryToTheVergeWithTheCheckpointInPlayOrder() {
-        RoomLayout layout = layout("forest-2", 14, "forest-entry", "forest-walls", "forest-fissure", "forest-scree", "forest-roost", "forest-ditch", "forest-hollow", "forest-weir", "forest-canopy", "forest-sieve", "forest-burrow", "forest-gate", "forest-swing", "forest-verge");
+        RoomLayout layout = layout("forest-2", 14, "forest-entry", "forest-walls", "forest-fissure", "forest-scree", "forest-roost", "forest-ditch", "forest-hollow", "forest-weir", "forest-canopy", "forest-sieve", "forest-burrow", "forest-gate", "forest-swing", "forest-verge", "forest-burrow-cave", "forest-verge-den");
         var spawns = map("forest-2").layer("SpawnPoints");
         var checkpoints = spawns.stream().filter(o -> "Checkpoint".equals(o.type)).toList();
         assertEquals(1, checkpoints.size());
@@ -185,8 +185,8 @@ class RoomTest {
         assertTrue(spawns.stream().noneMatch(o -> "Boss".equals(o.type)));
     }
     /** The wolf rooms and the new rooms of #954, the boss last (D243), and the two side rooms of the decoys (D205), kept out of the linear list. */
-    @Test void forestThreeRunsFromTheNestToTheBrowWithTwoSideRooms() {
-        RoomLayout layout = layout("forest-3", 16, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow", "forest-copse-den", "forest-fork-den");
+    @Test void forestThreeRunsFromTheNestToTheBrowWithFiveSideRooms() {
+        RoomLayout layout = layout("forest-3", 16, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow", "forest-copse-den", "forest-fork-den", "forest-tumble-cave", "forest-ruts-cave", "forest-thicket-cave");
         var spawns = map("forest-3").layer("SpawnPoints");
         assertTrue(spawns.stream().noneMatch(o -> "Boss".equals(o.type)), "the boss moved to forest-4");
         var checkpoints = spawns.stream().filter(o -> "Checkpoint".equals(o.type)).toList();
@@ -315,7 +315,7 @@ class RoomTest {
         level.enterNextRoom(player());
         assertEquals(new Vector2(6920, 256), level.player.position, "forest-ditch entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(5248, 256), level.player.position, "forest-hollow entrance (#645)");
+        assertEquals(new Vector2(16992, 256), level.player.position, "forest-hollow entrance (#645)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(7800, 256), level.player.position, "forest-weir entrance (#952)");
         level.enterNextRoom(player());
@@ -327,27 +327,27 @@ class RoomTest {
         assertFalse(level.objects.stream().anyMatch(Checkpoint.class::isInstance));
         assertTrue(enemy.isRemoved());
         level.enterNextRoom(player());
-        assertEquals(new Vector2(10184, 256), level.player.position, "forest-sieve entrance (#952)");
+        assertEquals(new Vector2(10184, 208), level.player.position, "forest-sieve entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(11112, 256), level.player.position, "forest-burrow entrance (#952)");
+        assertEquals(new Vector2(15816, 256), level.player.position, "forest-burrow entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(9408, 256), level.player.position, "forest-gate entrance (#852)");
+        assertEquals(new Vector2(9408, 240), level.player.position, "forest-gate entrance (#852)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(3656, 256), level.player.position, "forest-swing entrance (#952)");
+        assertEquals(new Vector2(3656, 208), level.player.position, "forest-swing entrance (#952)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(12040, 256), level.player.position, "forest-verge entrance (#952)");
         level = forestThreeStart();
         assertEquals(new Vector2(8, 256), level.player.position, "forest-nest entrance (#954)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(3648, 256), level.player.position, "forest-glade entrance (#331)");
+        assertEquals(new Vector2(3424, 256), level.player.position, "forest-glade entrance (#331)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(1208, 256), level.player.position, "forest-perch entrance (#954)");
+        assertEquals(new Vector2(21640, 256), level.player.position, "forest-perch entrance (#954)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(4488, 256), level.player.position, "forest-burr entrance (#954)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(5961, 256), level.player.position, "forest-ridge entrance (#525; 7 px left since #719)");
+        assertEquals(new Vector2(5600, 256), level.player.position, "forest-ridge entrance (#525; 7 px left since #719; 1 px more for #975, so that the hero box clears the first log)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(12616, 256), level.player.position, "forest-quill entrance (#954)");
+        assertEquals(new Vector2(22920, 256), level.player.position, "forest-quill entrance (#954)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(13576, 176), level.player.position, "forest-tumble entrance (#954)");
         level.enterNextRoom(player());

@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** The parallax maths (docs/ART_DIRECTION.md, "Forest look and parallax layers") and the draw order of a real forest-1 frame (#236). */
 class ParallaxRendererTest {
-    private static final float VIEW_W = 640, VIEW_H = 360, FLOOR_CAMERA_TOP = 8, MOB_X = 3520, CAVE_X = 8640;
+    private static final float VIEW_W = 640, VIEW_H = 360, FLOOR_CAMERA_TOP = 8, MOB_X = Forest1MobTest.ROOM_X, CAVE_X = 8640;
     private static final double FOREGROUND = 1.6, NEAR = 2.2, MID = 0.4, FAR = 0.15, GROVE = 0.25;
     private static final int DRAW_LOG = 200_000;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -51,8 +51,8 @@ class ParallaxRendererTest {
     }
 
     @Test void screenXAndYFollowTheCardFormulas() {
-        // screenX = (x - roomX) - f * (camX - roomX): the foreground of the room at x 3520, camera 3600, an object 120 px into the room
-        int camX = 3600;
+        // screenX = (x - roomX) - f * (camX - roomX): the foreground of the mob room (x 10560), a camera 80 px into it, an object 120 px into the room
+        int camX = (int) MOB_X + 80;
         float screen = ParallaxRenderer.worldX(120, FOREGROUND, camX, MOB_X) - camX;
         assertEquals(120 - 1.6 * (camX - MOB_X), screen, 1e-3);
         assertEquals(-8f, screen);

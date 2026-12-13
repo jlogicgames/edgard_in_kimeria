@@ -17,7 +17,7 @@ cave is longer to survive at one go, so the figures may ask for fewer threats th
 
 Difficulty climbs in a wave (the author, 2026-12-11): a hell den after every one or two milder caves, and each kind harder every time it comes
 again; caves 4 and 6 are simple by the author's word. Two hell dens never
-follow each other, nor do two empty caves, and a hell den is never empty. The last column is the aim, the share of imprecise tries that get out, measured when the cave is built; today's dens measured 9.9 % and 9.5 %
+follow each other, nor do two empty caves, and a hell den is never empty. The last column is the aim, the share of imprecise tries that get out, measured when the cave is built; an aim is a band, met within ±2 points and ±3 still accepted ([D277](DECISIONS.md#d277-a-caves-aim-is-a-band-not-a-point-960-1000-2026-12-12-details-d205-d261)); today's dens measured 9.9 % and 9.5 %
 on one screen.
 
 | # | Room, its place in the level | Cave | Kind | Holds | Aim |
@@ -42,9 +42,17 @@ on one screen.
 **Built, 2026-12-11:** `forest-1-guard-cave`, the ride, one screen. Its card, with the draft's changes and the measured share (77.0 % of imprecise tries get out, the aim
 about 75 %), is in [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-guard-cave); the draft it was built from is [draft-guard.png](references/soft-caves/draft-guard.png).
 
+**Built, 2026-12-11:** the two caves of `forest-2`, 960 px each, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960). Their cards, with the draft's changes, are in
+[ROOM_CARDS.md](ROOM_CARDS.md#forest-burrow-cave) and [ROOM_CARDS.md](ROOM_CARDS.md#forest-verge-den):
+the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; [built frame](references/soft-caves/built-burrow-cave.png)), and the jaws,
+12.2 to 13.8 % (aim about 15 %; [built frame](references/soft-caves/built-verge-den.png)). Both were measured with scripted heroes (2000 tries on each of four seeds; `Forest2CavesTest` runs 1000 and holds 45 to 55 % and 11 to 17 %), not played by a person yet.
+**Open:** two caves hold page 3, the burrow's and `forest-1-hive`'s (id 1772); the hive's page 3 is removed when the pages move, and the box for it stays open in [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) until then; no uniqueness test yet.
+
 ## Four caves with a page
 
 ### `forest-burrow-cave` (`forest-2`): the snails' stair; when do I climb? ![draft](references/soft-caves/draft-burrow.png)
+
+**Built, 2026-12-11** (the card has what changed): 48.4 to 50.6 % get out. The ledges are 64 px wide, the snails stand at 520 and 690 on the floor and 578 on the fourth ledge, two stones remain.
 
 - **Holds:** page 3, on the far ledge.
 - **First screen:** one-way ledges 160-240 @ 240, 272-352 @ 176, 400-480 @ 112, 528-608 @ 176; snail 520 on the floor, snail 566 on the ledge @ 176; plain falling stones 200 and 568.
@@ -57,6 +65,10 @@ about 75 %), is in [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-guard-cave); the draft
 - **First screen:** floor 0-128, islet 288-352 @ 272, floor 512-704, pits between; rotten logs 168 @ 288, 232 @ 280, 392 and 456 @ 288, 408 @ 208; bat 216, leading stone 320 over the islet, bat 440.
 - **Beyond it:** a second gap 704-1136 with an islet 880-960 @ 272 under a leading stone 920; logs 736 @ 288, 808 @ 280, 992 @ 288, 1064 @ 288, the high one 1016 @ 208 with the page; bat 1040; floor 1136-1280.
 - **Passed by:** run the logs, stop on the islet's near edge; the high log of the first gap is empty, that of the second has the page.
+
+**Built, 2026-12-12** (the card has what changed): 68.8 % of imprecise tries get out (68.35 to 69.4 % over four seeds of 2000; `Forest3CavesTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 70 %,
+by a scripted hero, not yet by a person. The portal stands on two stacked ledges over the entrance of `forest-tumble`, because every ground stretch of that room lies within 96 px of a rolling trunk's roll, a thorn or a bat.
+The cave holds page 4, so `forest-3` now counts one page (`LevelFindsTest` pins it) ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-tumble-cave.png).
 
 ### `forest-roots-cave` (`forest-4`): in step; can you walk to the roots' beat? ![draft](references/soft-caves/draft-roots.png)
 
@@ -78,6 +90,8 @@ One cave holds one treasure, one coin included, so six coins in hell dens need s
 beyond the first screen is new. The portal stands on a ledge off the required route of a room already planned; no room is added.
 
 ### `forest-verge-den` (`forest-2`): the jaws; where can I stand at all? ![draft](references/soft-caves/draft-verge-den.png)
+
+**Built, 2026-12-11** (the card has what changed): 12.2 to 13.8 % get out; the leg-holds come in pairs; the portal stands at the end of `forest-verge`; the route is 21.35 s, which the author allows.
 
 - **Holds:** a coin, on the far ledge.
 - **First screen:** leg-holds 150, 290, 500; swarms 225 and 425 (y 200-290, out of step); ledge 320-400 @ 240; lance root 455; leading stone 555.
@@ -107,8 +121,15 @@ beyond the first screen is new. The portal stands on a ledge off the required ro
 
 ## The two hell dens of today
 
-`forest-copse-den` and `forest-fork-den` move with their rooms to `forest-3` and grow to 1280 px: today's room is the first screen, the second is as crowded again. The coin, one each, goes on
-the second screen; the copse den's fireball goes to the room `forest-copse`. Their escapes are searched and measured again.
+`forest-copse-den` and `forest-fork-den` move with their rooms to `forest-3` and were planned to grow to 1280 px: today's room is the first screen, the second as crowded again, the coins on
+the second screen, the copse den's fireball in the room `forest-copse`.
+
+- **`forest-copse-den`: built 2026-12-12** ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000); [built frame](references/soft-caves/built-copse-den.png), a scripted picture, not played).
+  1280 px, the first screen unchanged, the second the same crowd 640 px on (stationary beetles, jumped roots, bats and flying beetles above a hero on the floor, five more falling stones).
+  **Escape: 12 of 121 start moments = 9.9 %** (aim about 12 %: inside the accepted ±3 of [D277](DECISIONS.md#d277-a-caves-aim-is-a-band-not-a-point-960-1000-2026-12-12-details-d205-d261), 9 to 15 %, outside ±2;
+  the first screen alone measures the same). `ForestCopseDenTest` pins 12 and the band 11 to 15 of 121. Its three coins (ids 37, 39, 57; room x 776, 1104, 1228) ride the learned escape and are earned by mastering the den:
+  [D278](DECISIONS.md#d278-a-coin-on-a-hell-dens-second-screen-is-earned-by-mastering-the-den-1000-960-2026-12-12-amends-d227s-hard-not-frame-exact-details-d205-d277). The fireball lies on the floor of `forest-copse` at x 7376.
+- **`forest-fork-den` is not grown now (the author, 2026-12-12): it stays 640 px with its two coins until after the playtest.** [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000) stays open for it; when it is grown its escape and its coin ways are searched and measured again, and this note and its card are revised.
 
 ## Three empty caves
 
@@ -120,6 +141,14 @@ So that the player does not know beforehand and has to explore (the author, 2026
 | `forest-ruts-cave` (`forest-3`) | can you hold your hand? | bats 180, 400, 760, 960 out of step; puffballs 290 and 860; an empty ledge 1060-1120 @ 240 | under the bats without touching or striking a puffball |
 | `forest-thicket-cave` (`forest-3`) | over or under? | brambles 200, 400, 780, 980; swarms 300 and 880 (y 200-290); leading stones 500 and 1100; an empty ledge 840-920 @ 240 | past the arms in their rest, under the swarm as it rises, stop once |
 | `forest-combs-cave` (`forest-4`) | which way do I look? | spiders 220 and 860 on ledges @ 240, beetles 380, 820 and 1020, lance roots 300, 500 and 1120; an empty ledge 900-980 @ 176 | no stop longer than a root's calm; the ledges are the slower, safer way |
+
+**`forest-ruts-cave` built, 2026-12-12** (its card has what changed): 66.6 % of imprecise tries get out (65.8 to 68.2 % over four seeds of 2000; `Forest3CavesTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 65 %,
+by a scripted hero, not yet by a person. The bats' ranges differ a little (box top 244 to 249) so that they are out of step and set the windows that make the share; the portal stands on two stacked
+ledges over the entrance of `forest-ruts` for the reason the tumble's does ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-ruts-cave.png).
+
+**`forest-thicket-cave` built, 2026-12-12** (its card has what changed): 40.3 % of imprecise tries get out (39.45 to 41.45 % over four seeds of 2000; `Forest3CavesTest` runs 1000 on each seed and holds the mean within 3 points of the aim, D277), aim 40 %,
+by a scripted hero, not yet by a person. A bramble must be rooted in a solid face, so each arm stands at a 16 x 32 px pillar the hero hops and the roots moved to tile columns; the swarms bob between y 251 and 284 so that the floor does not touch them; the arms are 48 px and the pairs are spread so that every place where the hero waits is 16 px clear of an arm and a swarm;
+the empty ledge moved to x 608-704 so that no swarm flies through it. The portal stands on three stacked ledges over the entrance of `forest-thicket` ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); [built frame](references/soft-caves/built-thicket-cave.png).
 
 ## The treasure of the whole Forest
 
@@ -148,6 +177,9 @@ How hard: 1 is on the way, 2 needs care, 3 is a high ledge, 4 is a hell den. The
 | `forest-gorge` | 5 | | | the Bat | high | 3 |
 | `forest-scar-den` | 6 | 1 | | | hell den | 4 |
 | `forest-pale-cave` | 6 | | 6 | | cave | 2 |
+
+**Coins while the dens stay as they are.** `forest-copse-den` keeps its three coins and `forest-fork-den` its two (the copse den's are on its second screen since 2026-12-12; the fork den has not grown, #1000), because `forest-4` has no dens yet to hold the rest of the elixir's price:
+`KimeriaGameRoomSaveTest` (the price plus two) stays green unchanged. Each den drops to one coin when `forest-4`'s dens are built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); the dens' growth is [#1000](https://github.com/jlogicgames/edgard_in_kimeria/issues/1000).
 
 | Sum | Coins |
 | --- | ---: |

@@ -640,8 +640,8 @@ class Forest1LeverLessonTest {
         level.enterNextRoom(player()); // the climb room's exit leads to the route room, back near the start of the map
         assertEquals("forest-1-route", level.currentRoomName());
         Rectangle route = level.currentRoomBounds();
-        assertEquals(1280, route.x, 0.01f);
-        assertEquals(1288, level.player.position.x, 0.01f, "the route room's RoomStart");
+        assertEquals(11744, route.x, 0.01f, "the route room lies at the end of the map since #973");
+        assertEquals(11752, level.player.position.x, 0.01f, "the route room's RoomStart");
         Vector2 cam2 = level.player.roomCameraTarget();
         assertTrue(cam2.x >= route.x && cam2.x + VIEW_W <= route.x + route.width, "the camera lies inside the route room: " + cam2);
         settle(level, 60);

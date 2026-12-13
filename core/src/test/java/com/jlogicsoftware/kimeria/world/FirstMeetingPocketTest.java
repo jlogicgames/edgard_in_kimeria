@@ -276,29 +276,29 @@ class FirstMeetingPocketTest {
 
     /** The snail sees him on the one-way step (inside its sight, above its firing line): it notices and watches, never spits (D106). */
     @Test void forest1SpiderTheSnail() {
-        Set<String> seen = pocket("forest-1", "forest-1-spider", "snail", Snail.class, 7456, 240, "NOTICE");
+        Set<String> seen = pocket("forest-1", "forest-1-spider", "snail", Snail.class, 15696, 240, "NOTICE");
         for (Snail.State never : new Snail.State[]{Snail.State.WINDUP, Snail.State.SPIT, Snail.State.RELOAD})
             assertFalse(seen.contains(never.name()), "the snail never spits at the hero on the step: it showed " + seen);
         assertTrue(seen.contains(Snail.State.WATCH.name()), "it watches him after the notice: " + seen);
     }
-    /** Behind the log (x 3728-3760) inside the RedMob's range: it notices him, runs and is stopped by the log, its whip short of him (D105). */
-    @Test void forest1MobTheRedMob() { pocket("forest-1", "forest-1-mob", "redmob", RedMob.class, 3716, "RUN"); }
+    /** Behind the log (x 10768-10800, room x 208-240) inside the RedMob's range: it notices him, runs and is stopped by the log, its whip short of him (D105). */
+    @Test void forest1MobTheRedMob() { pocket("forest-1", "forest-1-mob", "redmob", RedMob.class, 10756, "RUN"); }
     /**
-     * On the trip vine (x 5092-5108): he trips it and stands, 75 px short of the swing band (x 5182-5282), and sees the log slip and
+     * On the trip vine (x 9444-9460): he trips it and stands, 75 px short of the swing band (x 9534-9634), and sees the log slip and
      * swing past. Only for a touch trap whose trigger lies outside its lethal band, measured by {@link #tripAndStand} (D88, D105, D109); the
      * stump, the root and the Bomb, whose trigger lies inside their blast, fail it and have no such pocket.
      */
-    @Test void forest1DeadfallTheDeadfall() { tripAndStand("forest-1", "forest-1-deadfall", DeadfallTrap.class, 5100); pocket("forest-1", "forest-1-deadfall", "deadfall", DeadfallTrap.class, 5100, "SWING"); }
-    /** Between the falling platforms (x 96-224) and the first escalator's patrol (x 256-384): the platform is seen running (D105, D107). */
-    @Test void forest1EscalatorsTheEscalator() { pocket("forest-1", "forest-1-escalators", "running-platform", Escalator.class, 240, MOVES); }
+    @Test void forest1DeadfallTheDeadfall() { tripAndStand("forest-1", "forest-1-deadfall", DeadfallTrap.class, 9452); pocket("forest-1", "forest-1-deadfall", "deadfall", DeadfallTrap.class, 9452, "SWING"); }
+    /** Between the falling platforms (x 96-224) and the first escalator's patrol (x 256-384), room x, the room lying at x 12928 since #973: the platform is seen running (D105, D107). */
+    @Test void forest1EscalatorsTheEscalator() { pocket("forest-1", "forest-1-escalators", "running-platform", Escalator.class, 13168, MOVES); }
     /** Between the entrance and the cloud (x 766-786): the cloud is out at the entry and sinks, then swells (D110, #500); the RedMob (span x 896-1008) is far off and never wakes. */
     @Test void forest1TrapsThePuffball() { pocket("forest-1", "forest-1-traps", "puffball", Puffball.class, 744, "CLOUD"); }
     /** The tunnel's mouth under the roof: the beetle hears him, notices, chases and waits at its range end, never committing; its blast stops short of the tunnel (D105, #500). */
     @Test void forest1GuardTheBeetle() { pocket("forest-1", "forest-1-guard", "beetle", Beetle.class, 2550, "NOTICE"); }
-    @Test void forest1SpiderTheSpider() { pocket("forest-1", "forest-1-spider", "spider", Spider.class, 7030, "NOTICE"); }
+    @Test void forest1SpiderTheSpider() { pocket("forest-1", "forest-1-spider", "spider", Spider.class, 15270, "NOTICE"); }
     @Test void forest1BrambleTheBramble() { pocket("forest-1", "forest-1-bramble", "bramble", Bramble.class, 6170, "GROW"); }
-    @Test void forest1RouteTheBat() { pocket("forest-1", "forest-1-route", "bat-enemy", Bat.class, 1760, MOVES); }
-    @Test void forest1HiveTheFloorHive() { pocket("forest-1", "forest-1-hive", "hanging-hive", HangingHive.class, 6420, "RELEASE"); }
+    @Test void forest1RouteTheBat() { pocket("forest-1", "forest-1-route", "bat-enemy", Bat.class, 12224, MOVES); }
+    @Test void forest1HiveTheFloorHive() { pocket("forest-1", "forest-1-hive", "hanging-hive", HangingHive.class, 14500, "RELEASE"); }
     /** Behind the cover (x 112-144) inside the YellowMob's range: it wakes, runs at him and is stopped by the cover (D105). */
     @Test void forestEntryTheYellowMob() { pocket("forest-2", "forest-entry", "yellowmob", YellowMob.class, 100, "RUN"); }
     /** D128: the leg-hold's pocket is on the floor after the stair, in the zone and 16 px clear of the teeth; it rattles, snaps empty and shuts (#561). */
@@ -341,7 +341,7 @@ class FirstMeetingPocketTest {
 
     /** #954: from the step it hears him, rolls up and unrolls below, and stays where it stands. */
     @Test void forestBurrTheHedgehog() {
-        Set<String> seen = pocket("forest-3", "forest-burr", "hedgehog", Hedgehog.class, 4680, 272, "ROLLED");
+        Set<String> seen = pocket("forest-3", "forest-burr", "hedgehog", Hedgehog.class, 4720, 272, "ROLLED");
         assertTrue(seen.contains(Hedgehog.State.SNIFF.name()), "it unrolls again: " + seen);
     }
 
@@ -375,11 +375,11 @@ class FirstMeetingPocketTest {
     }
 
     /**
-     * On open floor just short of the low swarm's sweep (x 5396), the stone beside him: the swarm flies to and fro in front of him
+     * On open floor just short of the low swarm's sweep (x 17140), the stone beside him: the swarm flies to and fro in front of him
      * and cannot reach him; the second swarm is out of view (#645, D151; {@code ForestHollowTest.theSecondSwarmIsOutOfViewFromThePocket}).
      */
-    @Test void forestHollowTheSwarm() { pocket("forest-2", "forest-hollow", "mosquito-swarm", MosquitoSwarm.class, 5350, MOVES); }
-    @Test void forestFissureTheFirstFissure() { pocket("forest-2", "forest-fissure", "clocked-column", EmberFissure.class, 3200, "JET"); }
+    @Test void forestHollowTheSwarm() { pocket("forest-2", "forest-hollow", "mosquito-swarm", MosquitoSwarm.class, 17094, MOVES); }
+    @Test void forestFissureTheFirstFissure() { pocket("forest-2", "forest-fissure", "clocked-column", EmberFissure.class, 15360, "JET"); }
     /**
      * On the one-way branch (x 3888-4016, 64 px above the wolf's floor, D167), where the trunk's face does not cut its sight (a platform is not a
      * solid): it notices him, sprints up, stands back, bays and gives up, and he is never committed to or leapt at (D115, D165,

@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1BrambleTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String ROOM_NAME = "forest-1-bramble";
-    private static final float ROOM_X = 5600, START_X = 5760, SHELF_TOP = 192, FLOOR = 304, LADDER_X = 6192, VIEW_W = 640, VIEW_H = 360;
+    private static final float ROOM_X = 5600, START_X = 5632, SHELF_TOP = 192, FLOOR = 304, LADDER_X = 6192, VIEW_W = 640, VIEW_H = 360;
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
     @TempDir Path directory;
 
@@ -37,18 +38,36 @@ class Forest1BrambleTest {
     @AfterEach void tearDown() { h.restoreGlobals(); }
 
     private Level room() { return h.room("forest-1", ROOM_NAME); }
-    private void frame(Level level) { level.update(STEP); h.pressed.clear(); }
+    private void frame(Level level) { level.update(STEP); h.pressed.clear(); if (watch != null) watch.observe(level.player); }
     private void hold(int... keys) { h.held.clear(); for (int k : keys) h.held.add(k); }
     private static Bramble bramble(Level level) {
         return level.objects.stream().filter(Bramble.class::isInstance).map(Bramble.class::cast).findFirst().orElseThrow();
     }
-    /** The thorn root (x 5872) is jumped from 30 px before it (its window is 7 to 63 px, ROOMS.md). */
-    private static final float ROOT_X = 5872, ROOT_TAKE_OFF = 30;
-    private boolean jumpedRoot;
+    /**
+     * The route's three jumps (#973, D271): the 48 px pit (x 5664-5712), taken from its lip; the new thorn root (x 5776) and the old one
+     * (x 5896), each from {@link #ROOT_TAKE_OFF} px before it (its window is 7 to 63 px, ROOMS.md). Each take-off waits for the ground.
+     */
+    private static final float PIT_X = 5664, ROOT_TWO_X = 5776, ROOT_ONE_X = 5896, ROOT_TAKE_OFF = 30;
+    private final float[] TAKE_OFFS = {PIT_X, ROOT_TWO_X - ROOT_TAKE_OFF, ROOT_ONE_X - ROOT_TAKE_OFF};
+    /**
+     * The deck's three jumps (#973, D271): the thorn tuft on the shelf (x 6032-6048), then the two rocks on the one-way deck (x 5840-5872 and
+     * x 5728-5760), each from {@link #DECK_TAKE_OFF} px short of the near edge, running left. The exit stands at the deck's far end (x 5632).
+     */
+    private static final float DECK_TAKE_OFF = 30;
+    private final float[] DECK_TAKE_OFFS = {6048 + DECK_TAKE_OFF, 5872 + DECK_TAKE_OFF, 5760 + DECK_TAKE_OFF};
+    private int jumped, deckJumped;
+    /** When set, the scripted hero's jumps are counted by D271's rule (the route test below). */
+    private RouteJumps watch;
     private void walkRight(Level level) {
         Rectangle me = level.player.hitboxBounds();
-        boolean jump = !jumpedRoot && me.x + me.width >= ROOT_X - ROOT_TAKE_OFF && level.player.isOnGround();
-        if (jump) { jumpedRoot = true; hold(Input.Keys.D, Input.Keys.J); h.pressed.add(Input.Keys.J); } else hold(Input.Keys.D);
+        boolean jump = jumped < TAKE_OFFS.length && me.x + me.width >= TAKE_OFFS[jumped] && level.player.isOnGround();
+        if (jump) { jumped++; hold(Input.Keys.D, Input.Keys.J); h.pressed.add(Input.Keys.J); } else hold(Input.Keys.D);
+    }
+    /** On the shelf and the deck the hero runs left and jumps the tuft and the rocks; on the ladder he climbs. */
+    private void walkLeft(Level level, boolean up) {
+        Rectangle me = level.player.hitboxBounds();
+        boolean jump = !up && deckJumped < DECK_TAKE_OFFS.length && me.x <= DECK_TAKE_OFFS[deckJumped] && level.player.isOnGround();
+        if (jump) { deckJumped++; hold(Input.Keys.A, Input.Keys.J); h.pressed.add(Input.Keys.J); } else hold(up ? Input.Keys.W : Input.Keys.A);
     }
     private static float feet(Level level) { Rectangle b = level.player.hitboxBounds(); return b.y + b.height; }
 
@@ -61,7 +80,8 @@ class Forest1BrambleTest {
     /** Walk to the ladder, climb to the waiting place, wait for the arm to come back, climb out, run to the exit; frames. */
     private int solve(Level level) {
         int frames = 0;
-        jumpedRoot = false;
+        jumped = 0;
+        deckJumped = 0;
         while (level.player.hitboxBounds().x + level.player.hitboxBounds().width / 2 < LADDER_X + 1) {
             walkRight(level); frame(level); frames++;
             assertFalse(level.player.isGotHit(), "died on the floor at " + level.player.position);
@@ -82,8 +102,8 @@ class Forest1BrambleTest {
         }
         while (!level.atRoomExit()) {
             boolean up = level.player.onLadder() || feet(level) > SHELF_TOP + 1;
-            hold(up ? Input.Keys.W : Input.Keys.A); frame(level); frames++;
-            assertFalse(level.player.isGotHit(), "the bramble caught the climb-out at " + level.player.position);
+            walkLeft(level, up); frame(level); frames++;
+            assertFalse(level.player.isGotHit(), "the bramble or the deck caught the climb-out at " + level.player.position);
             assertTrue(frames < 60 * 40, "exit unreachable from " + level.player.position);
         }
         hold();
@@ -139,7 +159,7 @@ class Forest1BrambleTest {
     }
 
     /** The mastered route from a fresh start: the room card's beat time (D105). */
-    static final float MASTERED_S = 9.02f;
+    static final float MASTERED_S = 11.25f;
 
     @Test void theMasteredRouteAndItsTimes() {
         float plain = solve(room()) * STEP;
@@ -150,6 +170,47 @@ class Forest1BrambleTest {
         assertTrue(plain < 20f, "D19 mastered target about 20 s: " + plain);
         assertEquals(MASTERED_S, plain, 0.1f, "the mastered route (D105's beat time), pinned within 0.1 s");
         assertTrue(assisted < 20f, "with the assist: " + assisted);
+    }
+
+    /**
+     * D271 (#973): the mastered route asks for seven jumps, counted by {@link RouteJumps}: the 48 px pit, the new thorn root (x 5776) and the old
+     * one (x 5896, moved 24 px right for the 96 px between roots), the ladder's foot (the hero leaves the floor and lands 112 px higher on the
+     * shelf, which is how the rule reads a climb), then on the way out the thorn tuft on the shelf (x 6032) and the two rocks on the deck (x 5840,
+     * x 5728). The three floor jumps follow each other with no flat floor between (a chain; forest-1 asks for none), the two rocks form a chain of
+     * two. The deck, a one-way platform (x 5616-5904), carries the room's added length (+2.23 s): it is walked after the arm, so the blind climb's
+     * retry stays at {@link #BLIND_CLIMB_DEATH_S}, which D105 admits for the bramble as beat 4 only at 6 s or less.
+     */
+    @Test void theMasteredRouteMakesSevenRequiredJumps() {
+        watch = new RouteJumps();
+        Level level = room();
+        int frames = solve(level);
+        assertEquals(MASTERED_S, frames * STEP, 0.1f, "the same route as the beat time");
+        java.util.List<Rectangle> solids = new java.util.ArrayList<>(), floorTraps = new java.util.ArrayList<>();
+        for (var b : level.collisionBlocks) if (!b.isWall()) solids.add(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()));
+        for (var o : level.objects) if (o instanceof com.jlogicsoftware.kimeria.entity.objects.ThornTrap t) floorTraps.add(new Rectangle(t.getX(), t.getY(), t.getWidth(), t.getHeight()));
+        assertEquals(3, floorTraps.size(), "two thorn roots on the floor and the tuft on the shelf");
+        assertEquals(7, watch.required(solids, floorTraps), "jumps");
+        watch = null;
+    }
+
+    /**
+     * The floor jumps are not a knife edge: the pit's take-off front edge x runs from the entrance (x 5649) to its lip (x 5664); every one
+     * of them clears the pit and then both roots with the later take-offs at 30 px before each root (D44's window is 7 to 63 px). Counted
+     * per pixel, with and without the longer-warnings assist; a death anywhere in the window fails the test.
+     */
+    @Test void thePitTakeOffWindowReachesTheLadderFromEveryPixel() {
+        int tried = 0;
+        for (boolean on : new boolean[] {false, true}) {
+            assist(on);
+            for (float x = START_X + 17; x <= PIT_X; x += 1f) {
+                TAKE_OFFS[0] = x;
+                solve(room());   // fails on a death before the ladder top or in the climb-out
+                tried++;
+            }
+        }
+        assist(false);
+        System.out.printf("BRAMBLE ROOM the pit take-off window: %d runs, none died%n", tried);
+        assertTrue(tried >= 2 * 16);
     }
 
     @Test void theWaitingRouteReachesTheExitFromEveryStartOffset() {
@@ -167,12 +228,13 @@ class Forest1BrambleTest {
     }
 
     /** The retry cost on the card: a blind climb from a fresh start is caught this long after the entrance. */
-    static final float BLIND_CLIMB_DEATH_S = 5.15f;
+    static final float BLIND_CLIMB_DEATH_S = 5.40f;
 
     @Test void aDeathAtTheLadderTopRetriesTheRoomFromItsEntrance() {
         Level level = room();
         int frames = 0;
-        jumpedRoot = false;
+        jumped = 0;
+        deckJumped = 0;
         while (level.player.hitboxBounds().x + level.player.hitboxBounds().width / 2 < LADDER_X + 1) { walkRight(level); frame(level); frames++; }
         // Climb straight out without looking; keep climbing and running until the arm catches the hero.
         while (!level.player.isGotHit() && !level.atRoomExit()) {
@@ -187,7 +249,7 @@ class Forest1BrambleTest {
         level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
         assertEquals("forest-1-bramble", level.currentRoomName());
         assertEquals(START_X, level.player.position.x, 0.01f);
-        assertEquals(1.28f, bramble(level).cycleTime(), 1e-4f, "the retry restarts the clock at the authored phase (1.28 s: the entrance is 128 px nearer, D105)");
+        assertEquals(1.28f, bramble(level).cycleTime(), 1e-4f, "the retry restarts the clock at the authored phase (1.28 s, unchanged by the pit and the second root)");
         assertTrue(frames * STEP < 20f, "a death costs at most the walk to the ladder and the climb");
     }
 }

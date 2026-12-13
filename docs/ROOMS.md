@@ -17,11 +17,15 @@ moved for density (#617, D172)" below).
 
 The Forest levels are the tutorial `forest-0`, then `forest-1`, `forest-2`, `forest-3` and the boss level `forest-4`
 ([D32](DECISIONS.md#d32-forest-level-order-and-identity), [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)). A level is one TMX map
-containing an ordered chain of rooms. `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (640 px),
-`forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (736 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
-optional climb to one coin), `forest-sieve` (928 px), `forest-burrow` (928 px), `forest-gate` (800 px, with the lever-gated portal), `forest-swing` (832 px) and
-`forest-verge` (928 px), whose checkpoint ends the level. `forest-3` has sixteen: `forest-nest` (1040 px), `forest-glade` (832 px), `forest-perch` (976 px), `forest-burr` (1024 px), `forest-ridge` (864 px), `forest-quill` (912 px), `forest-tumble` (1024 px), `forest-copse` (1920 px), `forest-ruts` (960 px), `forest-cones` (1088 px), `forest-teeth` (1168 px), `forest-fork` (1792 px), `forest-chimes` (864 px), `forest-wolfrun` (1040 px), `forest-thicket` (992 px), and `forest-brow` (880 px), whose checkpoint ends the level, and the side rooms `forest-copse-den` and `forest-fork-den` (640 px each), kept out of the list (D205). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
-`forest-2` until D243 and kept their x, object ids and play; the dated sections below that name them were written then. `forest-4` has eighteen rooms and the authored 448 px boss chamber, in play order `forest-hush`, `forest-eaves`, `forest-noose`, `forest-pebble`, `forest-roots`, `forest-gorge`, `forest-midges`, `forest-warren`,
+containing an ordered chain of rooms. This is the Forest's legacy shape: a long corridor
+is slow to open and edit, and two rooms of one level cannot be edited in parallel (widening one moves every object to its right). The Forest is to be split
+into one map per room, after the current room reworks ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)). **Every later world is authored one map per room from the start**
+(each room its own `.tmx` with its own coordinates from 0, side caves included, plus a small per-level list of the rooms in play order); never open a new
+world as one long map. `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (832 px),
+`forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (928 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
+optional climb to one coin), `forest-sieve` (928 px), `forest-burrow` (1152 px), `forest-gate` (800 px, with the lever-gated portal), `forest-swing` (832 px) and
+`forest-verge` (928 px), whose checkpoint ends the level. `forest-3` has sixteen: `forest-nest` (1152 px), `forest-glade` (1056 px), `forest-perch` (1216 px), `forest-burr` (1064 px), `forest-ridge` (1224 px), `forest-quill` (1072 px), `forest-tumble` (1024 px), `forest-copse` (1920 px), `forest-ruts` (960 px), `forest-cones` (1296 px), `forest-teeth` (1360 px), `forest-fork` (1792 px), `forest-chimes` (864 px), `forest-wolfrun` (1040 px), `forest-thicket` (992 px), `forest-brow` (880 px), whose checkpoint ends the level, and the side rooms `forest-copse-den` and `forest-fork-den` (640 px each), kept out of the list (D205). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
+`forest-2` until D243 and kept their x, object ids and play; the dated sections below that name them were written then.  `forest-4` has eighteen rooms and the authored 448 px boss chamber, in play order `forest-hush`, `forest-eaves`, `forest-noose`, `forest-pebble`, `forest-roots`, `forest-gorge`, `forest-midges`, `forest-warren`,
 `forest-pack`, `forest-logs`, `forest-hook`, `forest-combs`, `forest-scar`, `forest-spines`, `forest-wake`, `forest-pale`, `forest-watch` and `forest-flight` (widths and times on the [cards](ROOM_CARDS.md); the drafts: [FOREST4_ROOM_DRAFTS.md](FOREST4_ROOM_DRAFTS.md)). The boss and the healer moved there with [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959) (D262); the `forest-flight` RoomExit
 leads into forest-boss, and the healer stands at that exit. Boss death and the automatic victory walk lead to the post-boss healer dialogue (#86);
 its final advance completes the level; as the last level it opens the ending scroll and then the menu, with the save cleared.
@@ -127,6 +131,11 @@ Every passage is at least **48 px** high ([#704](https://github.com/jlogicgames/
 - **Gate:** `tools/check_tiled_links.py` (`check_passages`) fails a map with a lower passage and names the two objects;
   `test_check_tiled_links.PassageHeightTest` pins the rule and the shipped maps in CI, and the style hook runs it on every map
   edit.
+- **Every pit has a Deadline (#975, PR 996 review):** `check_tiled_links.py` (`check_pits_have_deadline`) fails a shipped map in
+  which a column of a `Room` has no solid block 8 px under the floor line (y 312, a one-way `Platform` is no floor) and no `Deadline`
+  over it, because a hero who falls there never dies. The `forest-3` `Deadline` (id 125) spans the whole map (x -608, 27408 px wide),
+  since rooms moved to the map's far end by D243 lay pits (`forest-perch`, `forest-cones`, `forest-teeth`) past the old end of it;
+  `test_check_tiled_links.py` pins the check.
 
 ### Hint zones (#195, D33)
 
@@ -421,7 +430,7 @@ earlier in the level. Times are the zero-charge mastered routes of the room test
   property `rhythm` 9, which keeps the room's 5.23 s route (the table above keeps the times of #500;
   current ones: [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-mob)).
 - Since [#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946) (2026-12-11) four of `forest-1`'s rooms stop a hero who runs blind (`BlindRunnerTest`, at most 20 of 100 tries): a pit
-  in `forest-1-mob` (x 4032-4080, its stump now at x 4144), in `forest-1-deadfall` (x 5328-5376) and in `forest-1-escalators` (x 352-416),
+  in `forest-1-mob` (x 4032-4080, its stump now at x 4144), in `forest-1-deadfall` (x 5328-5376) and, until [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973), in `forest-1-escalators` (x 352-416; D271's `ledges` shape has no pit, so a RedMob at the face of ledge 2 and the ledges stop the blind runner there now: 2 of 100 pass, `BlindRunnerTest`),
   and a rock behind the loose stone of `forest-1-spider` (x 7760-7792). Their routes from every start: `Forest1PitRoomsTest`.
 - Since [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947) (2026-12-11) seven of `forest-2`'s rooms hold one knot each, a spot where the floor and the air are both dangerous and a
   short window lets the hero through: a second leg-hold on the far lip of `forest-entry`'s last pit (x 624), a bat between the walls of
@@ -586,8 +595,18 @@ calm room put nothing at stake; a cave is a side trip under D205, whether it sho
   and uneven ground still comes with a trap (D220). A jumping stretch carries threats and is no padding (D218); the room stays under 20 s at its slowest start.
 - **The ratchet.** `RoomRulesTest.JUMP_RATCHET` lists the ordinary rooms that were below the rule when it landed; it may only shrink as
   [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973), [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974) and
-  [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) rework `forest-1`, `forest-2` and `forest-3`, and a room that passes must leave it.
+  [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) rework `forest-1`, `forest-2` and `forest-3`, and a room that passes must leave it (the rooms of `forest-1` have left it, #973, and those of `forest-3`, #975; so have those of `forest-2`, #974, but `forest-roost`, [#1004](https://github.com/jlogicgames/edgard_in_kimeria/issues/1004)).
   `forest-4` is built to the rule from its first room ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)).
+
+## A tread under floor decor is one column wide when a stick on it would read too dark (D177, #975)
+
+The floor decor installer (`tools/floor_decor.py`) lays mushrooms and sticks on the floors by a typed pattern, the floors of the rows y 240 and y 256 first. A two-high stick
+on a tread at one of those heights can measure a body under the decor floor of 0.08 against the far scenery (`check_contrast.py`, `validateContrast`: 0.070 to 0.077 for
+a curled and a forked twig in `forest-tumble`, `forest-wolfrun` and `forest-quill`). Where a stair of the rework would carry one, that tread is **one column wide (16 px)**:
+the 14 px hero still stands on it and the installer lays nothing there. No gate is relaxed and no piece is exempted. Built this way: the third tread of the stairs of
+`forest-tumble` (x 13920) and `forest-wolfrun` (x 19632), and the first step of `forest-quill` (x 832 to 848 of the room); a hero may also hop over such a tread, as the scripted
+route of `forest-wolfrun` does. The installer's turn counter moves every later stick when one is placed or lost, so after any change of a floor run `python3 tools/floor_decor.py`
+and `validateContrast` again and read the floor pieces by name, not only the room that changed.
 
 ## A room's shape (D272)
 
@@ -610,7 +629,7 @@ Each card names the room's **shape** from one fixed list. In a level, no two roo
 | `cave` | a side room only (D209) | role |
 
 A card writes the shape first, then a few words (`| Shape | pits, two gaps and a ledge |`); `RoomRulesTest` reads the first word. The ground is
-the top of the solid stack joined to the map's bottom per 16 px column, one-way platforms and walls left out (the same measure as `docs/PLAYTEST_7.md`). `RoomRulesTest.SHAPE_RATCHET` lists the levels whose rooms await the rework (`forest-1` to `forest-3`); it may only shrink, and a
+the top of the solid stack joined to the map's bottom per 16 px column, one-way platforms and walls left out (the same measure as `docs/PLAYTEST_7.md`). `RoomRulesTest.SHAPE_RATCHET` lists the levels whose rooms await the rework (none: `forest-1` left it with #973, `forest-2` with #974 and `forest-3` with #975); it may only shrink, and a
 level that passes must leave it. The shape comes with the card, before the map (`kimeria-room-design`).
 
 ## Replay budget (#70)
@@ -667,13 +686,13 @@ coins. The `forest-1` trap course has no collectables, so it needs no separate d
 
 | Level / room | Width | Required route | All room coins | Result |
 | --- | ---: | ---: | ---: | --- |
-| `forest-1` / `forest-1-mob` (room 1 since #375, D85, 2026-11-17) | 800 px | 5.23 s since D166, log jumped onto the mob, pit ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11) and stump jumped (6.75 s before D166) | None (one fireball refill) | Within 20 s |
+| `forest-1` / `forest-1-mob` (room 1 since #375, D85, 2026-11-17) | 1184 px since #973 (800 px before) | 8.20 s since #973 (D271: a second pit, a ledge, the stump and the refill 320 px farther), 5.23 s since D166, log jumped onto the mob, pit ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11) and stump jumped (6.75 s before D166) | None (one fireball refill) | Within 20 s |
 | `forest-1` / unmarked room (the old 1280 px trap course, 12.27 s since the D58 traps, split by #500, D110) | 1280 px | 11.58 s (historical) | None | Within 20 s |
-| `forest-1` / `forest-1-escalators` (room 3 since #500, D110) | 640 px | 4.93 s since the pit ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11), 4.68 s before (5.48 s before D166) | None | Within 20 s |
-| `forest-1` / `forest-1-traps` (room 4 since #500, D110) | 640 px | 5.03 s (6.00 s before D166) | None | Within 20 s |
+| `forest-1` / `forest-1-escalators` (room 3 since #500, D110) | 1072 px since #973 (640 px before; at the end of the map, x 12928) | 8.67 s since #973 (D271: three 32 px ledges, the RedMob and the stump, +3.74 s), 4.93 s with the pit ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11), 4.68 s before (5.48 s before D166) | None | Within 20 s |
+| `forest-1` / `forest-1-traps` (room 4 since #500, D110) | 1120 px since #973 (640 px before) | 8.58 s since #973 (D271: three bumps and a second puffball, +3.73 s), 4.85 s before, 5.03 s (6.00 s before D166) | None | Within 20 s |
 | `forest-1` / `forest-1-lever` (room 3 since #418, D86, 2026-11-17) | 640 px | 7.48 s since D166 (8.43 s before; ride, pull, drop, climb) | None | Within 20 s |
 | `forest-1` / `forest-1-route` (room 4 since #418; #187, D67, 2026-11-15) | 832 px | 10.72 s since D166, bat by sword (16.90 s with the refill detour) | None (one fireball refill) | Within 20 s |
-| `forest-1` / `forest-1-guard` (room 5 since #418; #104, D68, 2026-11-15) | 768 px | 5.22 s timed melee (the floor); fireball 4.53 s; roof 6.05 s since D166 (6.50, 5.82 and 7.33 s before) | None (the roof's refill moved into its cave, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) | Within 20 s |
+| `forest-1` / `forest-1-guard` (room 5 since #418; #104, D68, 2026-11-15) | 1248 px since #973 (768 px before) | 8.77 s timed melee (the floor) since #973 (D271: a 48 px pit and two shelves over a 256 px pit after the beetle, +3.74 s); fireball 8.27 s; roof 9.77 s (5.03, 4.53 and 6.05 s before #973; 5.22 s since D166) | None (the roof's refill moved into its cave, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) | Within 20 s |
 | `forest-3` (now `forest-2`) / `forest-entry` | 1280 px | 17.60 s | 20.27 s | Within 20 / 30 s |
 | `forest-3` (now `forest-2`) / `forest-canopy` | 672 px | 5.17 s | 5.47 s | Within 20 / 30 s |
 
@@ -962,7 +981,7 @@ These timings were rechecked on the teaching layout during the merge review on
 | Level / room | Required route | All room coins |
 | --- | ---: | ---: |
 | `forest-1` / unmarked (the old trap course; 12.27 s since D58, split by #500, D110) | 11.58 s (historical) | No coins |
-| `forest-1` / `forest-1-escalators`, `forest-1-traps` (#500, D110) | 4.93 s ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11), 5.03 s (D166) | No coins |
+| `forest-1` / `forest-1-escalators`, `forest-1-traps` (#500, D110) | 8.67 s and 8.58 s since #973 (4.93 s and 5.03 s before), 4.93 s ([#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946), 2026-12-11), 5.03 s (D166) | No coins |
 | `forest-1` / `forest-1-lever` (room 3, #418) | 7.48 s (D166) | No coins |
 | `forest-1` / `forest-1-route` (room 4 since #418, #187) | 10.72 s (D166) | No coins (refill detour: whole room 16.90 s) |
 | `forest-1` / `forest-1-guard` (room 5 since #418, #104) | 5.22 s (timed melee; roof 6.05 s; D166) | No coins |
@@ -1418,6 +1437,7 @@ card: [TRAPS.md](TRAPS.md#creeping-bramble-bramble).
 
 - RoomStart (5760, 272; 5632 until #500 moved it 128 px right); RoomExit (5920, 176, 32 x 32) on the shelf's left end.
 - A solid shelf x 5904-6192, top y 208 (16 px thick, tiles row 13), with the floor running under it.
+- #973 (D271, 2026-12-12): the shelf runs on to the left as a one-way deck (`Platform`) x 5616-5904 at the same height, over the pit and the two thorn roots; a `ThornTuft` x 6032 on the shelf and two `Rock`s x 5840 and x 5728 on the deck; `RoomExit` x 5632. The room's added 2.2 s lie after the arm, so the blind climb's retry (5.40 s) stays under D105's 6 s for the bramble as beat 5.
 - A static `Ladder` x 6192-6208, y 208-320 (no lever, no `dropDistance`), one tile off the right wall; the 16 px between
   it and the wall are open down to the floor.
 - `Bramble` x 6160, y 184, 64 x 24, `root=right`: rooted in the right wall's face, the band y 190-206 (Y down: 18 to 2 px
@@ -1490,7 +1510,7 @@ placement (historical); the rooms now are:
   pocket: in its sight, above its line), a `FallingStone` (id 170) x 7744 (zone x 7728-7776), a `ThornTuft` (id 171) x 7872;
   the exit at x 7920. 11.53 s, 2.88 s per beat; retry 11.23 s (`Forest1SpiderTest`). The snail is out of view while the spider is met.
 - **`forest-1-climb`** (since the D166 review a root (a plain post until [#727](https://github.com/jlogicgames/edgard_in_kimeria/issues/727)) also hangs from the ceiling at x 8160-8176 down to y 192, where the snail's 227 px gob splats; see the room card), x 8000-8640: a `FallingStone` (id 172) x 8112 (zone x 8096-8144) over the approach and a `Snail` (id 173)
-  on the block top x 8336, `offNeg` 0, `offPos` 1. 13.33 s, 3.33 s per beat; retry 6.65 s (`Forest1ClimbTest`).
+  on the block top x 8336, `offNeg` 0, `offPos` 1. 13.33 s, 3.33 s per beat; retry 6.65 s (`Forest1ClimbTest`). Since [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973) the room lies at x 6240-7120 (880 px; every x above is 1760 px less) with an exit deck of two rocks and a tuft after the lift: 12.52 s, 2.5 s per beat, dearest retry 10.87 s (the deck's tuft); see the card.
 - **`forest-1-route`**: a `Snail` (id 174) x 1576, y 304, with no patrol, under the slab, and a solid 16 x 16 stump (id 175, one
   tile) at x 1600-1616 that ends its line and sight to the right. 11.02 s, 2.76 s per beat; the bat, now beat 3, kills 5.43 s in
   (`Forest1RouteTest`). Load checks hold (`Snail.problem`: every line ends on floor or the stump, clear of the entrance and the exit).
@@ -1499,7 +1519,7 @@ placement (historical); the rooms now are:
 
 `forest-1-hive`, x 6240-6880 (640 px, one camera view), floor top y 320, walls at x 6240-6256 and 6864-6880. It is
 appended at the map's end (forest-1 grew from 390 to 430 tiles) and listed after `forest-1-guard` in `Rooms`, so it is
-played between the guard room and the tree room. Room card: [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-hive); trap card:
+played between the guard room and the tree room. Since [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973) (D271) it is 1088 px wide and stands at x 14000-15088, at the end of the map, with two pits, an exploding stump and two rocks before the ladder; the coordinates below are those of the first build, the card has the current ones. Room card: [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-hive); trap card:
 [TRAPS.md](TRAPS.md#hanging-hive-hanginghive).
 
 - RoomStart (6272, 272); RoomExit (6832, 160, 32 x 48) on the ledge. A solid ledge x 6624-6864, top y 208 (tiles rows
@@ -1576,7 +1596,7 @@ Room card: [ROOM_CARDS.md](ROOM_CARDS.md#forest-fissure); trap card: [TRAPS.md](
 
 As built; since D167 the trunk, branch, first root and entrance stand elsewhere ([the table](#passages-raised-to-48-px-704-d167-2026-11-29), the room card).
 
-`forest-glade`, x 3648-4480 (832 px, 1.3 camera views), floor top y 320, a left wall at x 3648-3664 and a right wall at x 4464-4480
+`forest-glade`, x 3424-4480 (1056 px since #975, was 832 px at x 3648; 1.7 camera views), floor top y 320, a left wall at x 3424-3440 and a right wall at x 4464-4480
 (down to the floor). It is appended at the map's end (forest-2 grew from 228 to 280 tiles) and listed after
 `forest-fissure` in `Rooms`, so it is played between the fissure room and the canopy. The `Deadline` is unchanged: the room has no
 pit. Room card: [ROOM_CARDS.md](ROOM_CARDS.md#forest-glade); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#wolf-card-built-d115-331).
@@ -1645,31 +1665,36 @@ Object positions are on the room card.
 
 ## forest-2 hollow room (#645, D151)
 
-`forest-hollow`, x 5216-5952 (736 px), floor top y 304, side walls at x 5216-5232 and x 5936-5952 (down to the floor). It is
-appended at the map's end (forest-2 grew from 326 to 372 tiles) and listed after `forest-roost` in `Rooms`, so it is played
-between the roost and the canopy. The `Deadline` is unchanged: the room has no pit. Room card:
+`forest-hollow`, x 16960-17888 (928 px), floor top y 304, side walls at x 16960-16976 and x 17872-17888 (down to the floor). It is
+stored at the map's end and listed after `forest-roost` in `Rooms`, so it is played between the roost and the canopy. It was first
+appended at x 5216-5952 (736 px); for the jump rule (D271, [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974)) it
+moved behind `forest-burrow` and gained 192 px before its exit, with two steps (16 px and 112 px wide, then 32 px against the wall, the exit on it) in that stretch. The `Deadline` is unchanged: the room has no pit. Room card:
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-hollow); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#mosquito-swarm-card-built-d151-645).
 Object positions are on the room card.
 
-- **The pocket:** on open floor at x 5350, 40 px short of the low swarm's sweep (its line with the 12 px of scatter), the stone at
+- **The pocket:** on open floor at x 17094, 40 px short of the low swarm's sweep (its line with the 12 px of scatter), the stone at
   his side. The second swarm stands far enough right that the camera does not show it from there.
-- **Recipe (the mastered route):** wait with the body's right edge near x 5386, jump when the swarm comes (its left edge between
-  x 5450 and 5420), walk on, jump the thorn root (take-off at frame x 5574), wait short of the second root (x 5836) and jump it and the
-  second swarm in one leap while the swarm hangs low (`ForestHollowRoute`; [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), before it he walked under the swarm while it was high).
-- Foreground: `tools/parallax_game.py` (`forest-hollow` entries): fewer low pieces than the other rooms, and the last giant clump
-  stands further right, because they would cover a swarm's line (rule B). The start corner takes a `near-fern` instead of the
-  canopy (a thrown stone, D113), the middle a sprig at x 464 with reeds at x 516, and a `rise-fern` stands partly out of view at the
+- **Recipe (the mastered route):** wait with the body's right edge near x 17130, jump when the swarm comes (its left edge between
+  x 17194 and 17164), walk on, jump the thorn root (take-off at frame x 17318), wait short of the second root (x 17580) and jump it and the
+  second swarm in one leap while the swarm hangs low, land on the first of the two steps (x 17664, 176 px wide, wider than a running jump carries from its foot), jump the
+  thorn tuft on it (x 17728) and then the second step (x 17840), so each jump lands on its own step (`ForestHollowRoute`; [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), before it he walked under the swarm while it was high).
+  The room asks for 4 required jumps and a chain of 2 beside the second swarm (D271, `RoomReplayTest.forestHollowAsksForItsJumps`).
+- Foreground: `tools/parallax_game.py` (`forest-hollow` entries): fewer low pieces than the other rooms, and no clump or fern over
+  either swarm's line, because they would cover it (rule B); the second clump stands at room offset 443 and the right fern at 884. The start corner takes a `near-fern` instead of the
+  canopy (a thrown stone, D113), the middle a sprig at x 464 with a `rise-fern` at x 1001 (the reeds at x 853 covered the tuft), and a `rise-fern` stands partly out of view at the
   start (x -210, D153, #664).
 - Measured (`RoomReplayTest`, `ForestHollowTest`, `FirstMeetingPocketTest`, 2026-11-27, scripted hero, forest-2.tmx SHA-256
   `6c3ec8568e4b45046f134e128b27ce8d4d78555fd8132e04c0e61f87515fbe74`): the mastered route 10.08 s (three identical attempts, 3.36 s per beat), 6.43 to 13.35 s over start delays of 5 frames
   at a time through 12 s, with and without the assist, 6.43 s on a collection return. Evidence limit: a scripted hero, no novice
   playtest ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)).
+- Measured after the steps (2026-12-12, same tests): the mastered route 13.52 s, 7.12 to 13.53 s over the start delays (14.10 s while the first step was 48 px wide and bare). The room is
+  longer by design (D271); the route stays under the 20 s of D19.
 - D26: no lever, support or one-shot object on the route; both swarms are passed by timing; the stone and charges are optional;
   a retry rebuilds both swarms at their spawns.
 
 ## forest-2 ridge room (#525, D158, D165)
 
-`forest-ridge`, x 5952-6816 (864 px), floor top y 304, side walls at x 5952-5968 and x 6800-6816 (down to the floor). It is
+`forest-ridge`, x 5592-6816 (1224 px since #975, was 864 px at x 5952), floor top y 304, side walls at x 5592-5608 and x 6800-6816 (down to the floor). It is
 appended at the map's end (forest-2 grew from 372 to 426 tiles) and listed after `forest-hollow` in `Rooms`, so it is played
 between the hollow and the canopy. The `Deadline` is unchanged: the room has no pit. Since [#719](https://github.com/jlogicgames/edgard_in_kimeria/issues/719) the entrance is at x 5961 (5968) and the first root's left zone 88 px (80); the current figures are on the room card, the ones below are of their date. Room card:
 [ROOM_CARDS.md](ROOM_CARDS.md#forest-ridge); monster card: [GAME_DESIGN.md](GAME_DESIGN.md#wolf-develop-card-built-d158-525).
@@ -1810,7 +1835,7 @@ y320        ====================================================
 
 | What | Object | x (px) | y (px) | Size | Properties | Role |
 | --- | --- | ---: | ---: | --- | --- | --- |
-| Room 2 (room 1 before #375), `forest-1-traps` | `Room`, `RoomStart` (32, 272), `RoomExit` | 0 | 0 | 1280 x 368; exit 1216, 272, 32 x 48 | none | the trap course; the exit replaces its checkpoint. Since #500 batch 3 (D110) it is x 640-1280 (start 656) and the escalators are `forest-1-escalators`, x 0-640 |
+| Room 2 (room 1 before #375), `forest-1-traps` | `Room`, `RoomStart` (32, 272), `RoomExit` | 0 | 0 | 1280 x 368; exit 1216, 272, 32 x 48 | none | the trap course; the exit replaces its checkpoint. Since #500 batch 3 (D110) it is x 640-1280 (start 656) and the escalators are `forest-1-escalators`, x 0-640; since #973 it is x 640-1760 (1120 px, exit x 1728) |
 | Room 3 (room 2 before #375), `forest-1-route` | `Room` (id 46), `RoomStart` (id 47) | 1280 | 0 | 832 x 368; start 1344, 272 | none | third room since #375; safe entrance, floor under it, nothing in reach; ends at the `RoomExit` below |
 | Lever | `Trigger` `Route` (id 48) | 1440 | 304 | 16 x 16 | none (legacy name link) | pulled with Up, only on the floor |
 | Ladder | `Ladder` `Route` (id 49) | 1536 | 96 | 16 x 112 | `dropDistance` 112 | starts raised, foot 112 px above the floor; lowered y 208-320; optional route |
@@ -1885,7 +1910,7 @@ y320        ================================================   floor; end walls 
 | What | Object | x (px) | y (px) | Size | Properties | Role |
 | --- | --- | ---: | ---: | --- | --- | --- |
 | Room 2 exit | `RoomExit` (id 75), room `forest-1-route` | 2048 | 112 | 48 x 32 | none | the route room's checkpoint became this exit (D67 times unchanged) |
-| Room 3, `forest-1-guard` | `Room` (id 60), `RoomStart` (id 61) | 2112 | 0 | 768 x 368; start 2208, 272 (2176 before #500, D110) | none | third room; safe entrance, floor under it, nothing in reach; the start point is the top-left of the hero's 48 x 48 square |
+| Room 3, `forest-1-guard` | `Room` (id 60), `RoomStart` (id 61) | 2112 | 0 | 1248 x 368 since #973 (768 before); start 2208, 272 (2176 before #500, D110) | none | third room; safe entrance, floor under it, nothing in reach; the start point is the top-left of the hero's 48 x 48 square |
 | Lever | `Trigger` `Bridge` (id 63) | 2240 | 304 | 16 x 16 | none (legacy name link) | pulled with Up, only on the floor; reach x 2230.5-2265.5 (x 2256 before D126, which keeps the hand-operated lever 32 px from the ladder at x 2288; x 2224 before #500, D110) |
 | Ladder | `Ladder` `Bridge` (id 64) | 2288 | 96 | 16 x 112 | `dropDistance` 112 | starts raised, foot 112 px above the floor; lowered y 208-320; leads to the roof |
 | Slab (roof) | collision (id 73) | 2304 | 208 | 400 x 16 | plain collision, one piece | the roof route: up from the ladder, 112 px above the floor, over the tunnel, ends at x 2704 |
@@ -1894,7 +1919,8 @@ y320        ================================================   floor; end walls 
 | Guard | `RedMob` (id 69) | 2394 | 288 | 48 x 32 | `offNeg` 0, `offPos` 0 | in the tunnel on the floor; never moves; faces left; strikes only within 6 px of its body (x 2400-2420); the sword reaches it from a gap of up to 22 px (D166; 17 before) |
 | Refill | `FireballRefill` (id 76) | 2640 | 192 | 16 x 16 | none | one charge (D27) on the roof's far part; not a coin |
 | Beetle | `Beetle` (id 146, #327) | 2632 | 304 | 24 x 16 | `offNeg` 2, `offPos` 2 | the beetle's first room (D100): its centre crawls x 2612-2676 on the floor past the tunnel, in view from the entrance; its blast covers x 2572-2716 at most, so it never reaches the tunnel (a shelter), the roof's drop (its trigger ends at x 2696) or the exit |
-| Room 3 exit | `RoomExit` (id 82), room `forest-1-guard` | 2800 | 272 | 16 x 48 | none | on the floor, 96 px past the slab's end, 48 px from the right wall; where the level `Checkpoint` (id 7) stood until #349 moved it to the tree room (same x: same times) |
+| Pit bat | `Bat` (id 5611, #973) | 3232 | 222 | 16 x 16 | `isVertical` true, `offNeg` 5.125, `offPos` 3 | over the landing of the leap from the second shelf, above the far floor (a body needs a floor under the route; the moon at screen x 468 to 484, y 97 forbids x 3112 and 3200 and every y under it, D76): bobs between y 140 and 270 (one trip every 5.2 s) in the column x 3235-3245; the hero comes down through it 1.2 s after leaving the shelf, so he leaves while the bat will be above his body then (it rises, or sinks while still high: a 3.0 s window) or is hit or lands on it; known (D173: its constant bobbing is its warning), the room's fourth beat; `Forest1CombatTest` |
+| Room 3 exit | `RoomExit` (id 82), room `forest-1-guard` | 3280 | 272 | 16 x 48 | none | on the floor, 80 px past the second pit (since #973 it stands 480 px right of the x 2800 where the level `Checkpoint` (id 7) stood until #349 moved it to the tree room) |
 | Floor, walls | collisions 72, 70, 71 | 2112 | 320 | 768 x 48; walls 16 x 320 at x 2112 and 2864 | | closed room; the invisible ceiling (D38) is added by the loader (`RoomCeilingTest` covers this room) |
 
 Tiles: the floor and the two end columns copy room 2's (ids 22-24, 42-44, 62-64, wall columns 79/99/105/119/139); the slab uses the platform block ids 26-28 that `forest-1` already uses (25 tiles, columns 144-168); the roof block uses the ledge ids 42/43/44 of room 2's exit ledge (rows 14-17, columns 144-159). No new art, no hint, one monster, one trap, no falling platform. Rooms 1 and 2 are unchanged except for the route room's exit.
@@ -1998,7 +2024,7 @@ y320        ========================================   floor; end walls at x 288
 
 | What | Object | x (px) | y (px) | Size | Properties | Role |
 | --- | --- | ---: | ---: | --- | --- | --- |
-| Room 4, `forest-1-tree` | `Room` (id 83), `RoomStart` (id 84) | 2880 | 0 | 640 x 368; start 2912, 272 | none | last room; safe entrance on the floor, both trees in view from it |
+| Room 4, `forest-1-tree` | `Room` (id 83), `RoomStart` (id 84) | 3360 (2880 before #973) | 0 | 640 x 368; start 3392, 272 | none | last room; safe entrance on the floor, both trees in view from it |
 | Rotten branches | `FallingPlatform` (ids 85-89) | 3184 | 272, 224, 176, 128, 80 | 32 x 16 each | `skin` branch | the fast line, right of trunk T1; each gives way 1.0 s after it is landed on and falls 200 px |
 | Sound branches | `Platform` collisions (ids 90-94) | 3280 / 3232 | 272, 224, 176, 128, 80 | 32 x 16 each | `skin` branch; `mirror` on the left ones (x 3232) | the sure line: right of trunk T2 first (the far side), then left, in turn |
 | Crown | `Platform` collision (id 97) | 3232 | 32 | 32 x 16 | `skin` branch, `mirror` | where both lines meet: 48 px above the rotten column's top (16 px to its right) and the zig-zag's top (16 px to its left) |

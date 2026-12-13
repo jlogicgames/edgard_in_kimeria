@@ -24,16 +24,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class ForkRoomTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** The zero-charge required route (D105's beat time), from the entrance to the exit, pinned within 0.1 s. */
-    static final float REQUIRED_S = 16.53f;
+    static final float REQUIRED_S = 16.50f;
     /** Measured, pinned (2026-12-11, #954): the slowest route over the start delays below, without and with the longer-warnings assist. */
-    private static final float SLOWEST_S = 18.33f, SLOWEST_ASSIST_S = 19.60f;
+    private static final float SLOWEST_S = 18.92f, SLOWEST_ASSIST_S = 19.05f;
     /** The longest route the room's replay budget allows (D19: about 20 s for the required route). */
     private static final float BUDGET_S = 20f;
     /** Where the last beat, the flying beetle, stands: a death there is the worst retry (D105: about 15 s at most). */
     private static final float LAST_BEAT_X = 1430;
     private static final float WORST_RETRY_LIMIT_S = 15f;
     /** Measured, pinned within 0.1 s: from the entrance to the last beat on the route started at once, as a retry is. */
-    private static final float WORST_RETRY_S = 14.22f;
+    private static final float WORST_RETRY_S = 14.18f;
     /** The long room in play order (0-based). */
     private static final int FORK = 11;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();

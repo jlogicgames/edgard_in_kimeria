@@ -853,6 +853,42 @@ class PassageHeightTest(unittest.TestCase):
         for m in sorted(links.MAPS.glob('*.tmx')):
             self.assertEqual([], links.check_passages(m), m.name)
 
+    def test_the_shipped_maps_have_a_deadline_under_the_whole_map(self):
+        for m in sorted(links.MAPS.glob('*.tmx')):
+            self.assertEqual([], links.check_deadline(m), m.name)
+
+    def test_a_deadline_that_stops_short_of_the_map_fails(self):
+        text = (links.MAPS / 'forest-1.tmx').read_text(encoding='utf-8')
+        short = text.replace('type="Deadline" x="-1728" y="384" width="18384"', 'type="Deadline" x="-1728" y="384" width="11008"')
+        self.assertNotEqual(text, short)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'm.tmx'
+            path.write_text(short, encoding='utf-8')
+            errors = links.check_deadline(path)
+        self.assertEqual(1, len(errors))
+        self.assertIn('never kills', errors[0])
+
+
+class PitDeadlineLinksTest(unittest.TestCase):
+    """#975 (PR 996 review): a pit in a long room lies over a Deadline, or the hero who falls in it never dies."""
+
+    @staticmethod
+    def level(deadline_width):
+        deadline = f'<object id="9" name="Deadline" type="Deadline" x="0" y="384" width="{deadline_width}" height="16"/>'
+        floor = ('<object id="1" x="0" y="304" width="96" height="64"/>'
+                 '<object id="2" x="160" y="304" width="96" height="64"/>')
+        text = ('<?xml version="1.0"?><map><objectgroup name="SpawnPoints">' + deadline + '</objectgroup>'
+                '<objectgroup name="Collisions">' + floor + '</objectgroup>'
+                '<objectgroup name="Rooms"><object id="3" name="r" type="Room" x="0" y="0" width="256" height="368"/></objectgroup></map>')
+        return links.check_pits_have_deadline(links.layers(ET.fromstring(text)))
+
+    def test_a_pit_over_a_deadline_is_clean(self):
+        self.assertEqual([], self.level(256))
+
+    def test_a_pit_past_the_end_of_the_deadline_is_named(self):
+        errors = self.level(96)
+        self.assertEqual(1, len(errors)); self.assertIn('x 96 to 160', errors[0])
+
 
 if __name__ == '__main__':
     unittest.main()
