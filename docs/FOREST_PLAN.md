@@ -105,7 +105,7 @@ differ from this table, the drafts win. The owl, the snare and the bramble chase
 | 15 | `forest-pale` (new) | combination | brambles, lance root, crumbling logs | two arms and a log between them | shelves over a drop | 16 s (20) | combines bramble + crumbling support | **soft cave**: page 6 |
 | 16 | `forest-watch` (new) | challenge | two owls, hive, leading stone | their eyes open in turn; a bank hides him from one at a time | banks, pits | 16 s (20) | develops the owl: two of them | |
 | 17 | `forest-wake` (new) | challenge | owl, snare, trunk, hedgehog | the level's threats, one knot each | everything | 16 s (20) | combines owl + snare + trunk | |
-| 18 | `forest-flight` (new) | challenge | **bramble chase**, leading stones, trunk, hedgehog | a leading stone; a hollow and a trunk; a tunnel: all with the thorns coming | bumps, pits, a tunnel | 15 s (15) | **introduces the bramble chase**: pocket before its start line | the healer opens at its exit |
+| 18 | `forest-flight` (new) | challenge | **bramble chase**, leading stone, thorn root, a snag with two branches | a stump, a pit, a thorn root and a leading stone; then the climb up the snag onto the ledge and the exit: all with the thorns coming (built: shape `climb`, the trunk and the hollow cut, author 2026-12-13) | climb | 10.3 s (15) | **introduces the bramble chase**: pocket before its start line | the healer opens at its exit |
 | 19 | `forest-boss` (today) | boss | the guardian | not judged | as today | 29 s | introduces the boss | |
 
 Rooms 12 and 14 to 17 stand at the ceiling on their slowest start: they are cut, not excused, when they measure over 20 s.
@@ -147,6 +147,11 @@ Each line: the clash, then what was decided on 2026-12-11, or a recommendation t
 1. **The way back from the healer (D6).** A collection return goes to the first room of the level: in `forest-4` that is 18 rooms, about 5 minutes, the chase
    included. **Decided:** the return leads to the room where the nearest missing thing lies. **Refined (the author, 2026-12-11):** it reaches across levels, to the last
    room before the boss from which the elixir can still be gathered ([the drafts](FOREST4_ROOM_DRAFTS.md#the-healer-the-ingredients-and-the-boss-959), [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)).
+   **Built (2026-12-13):** `Level.wayBackWithinLevel` picks the room inside the healer's level; when the coins that still lie there cannot make up the price
+   (forest-4 holds none), `KimeriaGame.goBackAcrossLevels` leads into the nearest earlier level, to the last room from which they can. The run remembers each level
+   it leaves (`RoomSave.earlier`: the coins taken there, a record mark, the healer met and his price), so no coin is taken twice and Restart Level does not give one
+   back; a level with no record (a save from before it) is never gone back to. When the price and every ingredient are held, the silver thread pulls the hero to the
+   healer's room (the black of the death fade, no blow) and the healer opens at once.
 2. **Continue (D6, D8).** Coins and ingredients are forgotten when the game is closed. Over five levels that would cost the elixir to anyone who plays on two
    evenings. **Built:** the game saves on entering each room and keeps them, with the pages ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)).
 3. **Surplus coins (GAME_DESIGN, economy; D18).** "Full collection should not create enough surplus" was the direction. The author's ten for six replaces it

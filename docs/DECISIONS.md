@@ -7817,3 +7817,64 @@ points above are met where the text does not say, and what was added:
 - **Why:** in one screen the player sees at the door whether there is a treasure. Wider, he has to go in: the treasure lies past the first screen, and an empty cave looks like any other from its start.
   So D205's "the way out is in view from the first frame" holds in one-screen caves only.
 - **Gate:** `check_tiled_links.py` (`side_room_width`) fails a side room wider than its level's width; a map of another name keeps 640 px. It is an upper limit: a narrower cave passes it, and the author sees the width on the card.
+
+## D262. The boss, the healer and both ingredients move to forest-4 ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959), 2026-12-11, amends D226 to D230)
+
+- **Move:** the boss room, the healer's props and the two ingredients leave `forest-3` for the end of `forest-4`; the Bat lies in `forest-gorge`, the Mushroom in `forest-roots`; the Forest is five levels (`LEVEL_NAMES` gains `forest-4`), the chapter seam stays at `forest-3`. `forest-3` ends on a checkpoint after `forest-brow`.
+- **The way back** (`Level.wayBackRoom`) reaches the last room of the level that still holds what is lacking (an ingredient the hero does not hold, or the coins of the price), and the first room when nothing is lacking. Old saves: `MovedRooms` moves a save in the boss room from `forest-2` or `forest-3` to `forest-4`, re-homes the pickups 94 and 95 to `forest-4` and adds the paid price to the level's start coins.
+- **The den's treasure:** the Mushroom's detour ledge in `forest-fork-den` now holds coin 95 (the fork den's old coin 87 is gone), hanging at x 408 clear of the practised escape (`ForkDenRoute.PATIENT` crosses the whole ledge; measured on a grid of 8 px, only this spot is taken by the detour and never by the practised way). `DenCoinsTest` pins it: 55 of 121 starts, shaken by 2 frames 100 %, by 12 frames 61.7 and 63.5 % from any start, against the floors of the test, which were not changed.
+- **Pins that no longer exist (`RoomReplayTest`), none loosened:** `GLADE_RETURN_S` 7.33 s, `RIDGE_RETURN_S` 6.05 s and `COPSE_RETURN_S` 15.23 s measured the replay time of a collection return through `forest-glade`, `forest-ridge` and `forest-copse` back to the healer; `forest-3` has no healer any more, so those rooms are no longer walked on a return. `takeTheBat` was the scripted ledge route over `forest-ridge` to the old Bat, and `theBatIsOutOfReachOfEveryJumpFromTheRidgesFloor` proved that Bat unreachable from the floor; the gorge Bat is reached by logs and lifts by design, so that statement has no counterpart. Their replacement: `theWayBackLeadsToTheLastRoomThatStillHoldsWhatIsLacking`, and the reach of the roots and gorge ledges is proven in `Forest4RoomsTest`.
+- **Re-pinned:** `PortalPerExitTest` counts exits per map (forest-0 5, forest-1 11, forest-2 13, forest-3 15, forest-4 6; the total was 45, now 50); `DecorTest` bushes forest-3 0, forest-4 1 (the boss room's bush); the old-save test of `KimeriaGameRoomSaveTest` counts 1 coin secured on `forest-3` (coin 87 no longer lies on the map).
+- **Not changed:** no tolerance, threshold or gate was raised or exempted.
+
+
+## D270. Seventh playtest: the Forest asks for jumps and variety ([#971](https://github.com/jlogicgames/edgard_in_kimeria/issues/971) to [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975), 2026-12-11)
+
+- **Status:** all findings decided by the author on 2026-12-11; nothing built yet. The record and the measurements: [PLAYTEST_7.md](PLAYTEST_7.md).
+- **The round:** the author played the desktop build of `main` after PR 968 with a gamepad, `forest-0` to the boss, and liked it: "still not hard enough". The
+  blind-run gate (D228) is met everywhere, so the remark is about what a skilled player is asked to do. The run was not timed ([#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942)).
+- **Decisions (the author):**
+  - **Every room asks for jumps ([#971](https://github.com/jlogicgames/edgard_in_kimeria/issues/971), F1, F2):** a new room rule with a gate. On the mastered route of every
+    ordinary room: at least 3 / 4 / 5 / 6 required jumps in `forest-1` / `forest-2` / `forest-3` / `forest-4` (a jump without which the hero falls in a pit, cannot climb a
+    ledge or steps on a floor trap), and from `forest-2` one chain of jumps in a row with a threat beside it, 2 jumps in `forest-2`, 3 from `forest-3`. More floor traps on the
+    route. Whether caves fall under it is open in #971. The rule gets its own D-number when it lands complete under D75.
+  - **No two rooms in a row share a shape ([#972](https://github.com/jlogicgames/edgard_in_kimeria/issues/972), F4):** a new room rule with a gate: each card names the room's
+    shape from a fixed list; no two rooms in a row of one shape, no shape more than twice in a level. Its own D-number when it lands.
+  - **Longer rooms, not more rooms (F3):** every room of `forest-1` to `forest-3` grows by about 2 to 4 s through its jumping stretch, never over 20 s at its slowest start
+    (D219), keeping D105's density (D218: no padding). Reworks: [#973](https://github.com/jlogicgames/edgard_in_kimeria/issues/973) (`forest-1`),
+    [#974](https://github.com/jlogicgames/edgard_in_kimeria/issues/974) (`forest-2`), [#975](https://github.com/jlogicgames/edgard_in_kimeria/issues/975) (`forest-3`, with its
+    repeated trunk rooms, the magpie's spread and copse against fork). `forest-4` is built to both rules from the start ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)).
+- **Rejected:** reworking the flat rooms without a rule; the rule for new rooms only; 4/6/8 or 2/3/4 jumps; more rooms instead of longer ones; waiting for `forest-4` and the
+  timed run; leaving the repeats.
+- **Not amended yet:** D105 (plain geometry stays out of the beat count), D220 (uneven ground with a trap) and D72 stand; the two new rules add to them when they land.
+- **Tracked in:** [#942](https://github.com/jlogicgames/edgard_in_kimeria/issues/942).
+
+
+## D271. A room asks for jumps ([#971](https://github.com/jlogicgames/edgard_in_kimeria/issues/971), 2026-12-11, details D105, D167, D220)
+
+- **Status:** the numbers are the author's (D270); the definitions below (what counts as required, a chain, the exemptions) are proposed and wait for the author's approval. Built with `RoomRulesTest` and `testsupport.RouteJumps`.
+- **Rule:** on the mastered route of every ordinary room at least 3 / 4 / 5 / 6 required jumps in `forest-1` / `forest-2` / `forest-3` / `forest-4`; from `forest-2` one chain of required jumps in a row beside a threat, 2 in `forest-2`, 3 in `forest-3` and `forest-4`. Details, measure and exemptions: [ROOMS.md, "A room asks for jumps"](ROOMS.md#a-room-asks-for-jumps-d271).
+- **Gate:** the card fields `Jumps` and `Jump chain` are pinned by the route test they name, which counts them with `RouteJumps`; `RoomRulesTest` fails a room under its level's numbers. Rooms below the rule today stand in `JUMP_RATCHET`, which only shrinks (#973, #974, #975).
+- **Exempt:** the tutorial, a `lesson`, the boss's room, a `rest` or `reward` room, and the caves (open on #971: the author's choice of 2026-12-11 left them out of the question).
+- **Not amended:** D105 (plain geometry is still no beat), D167 (passages), D220 (uneven ground with a trap) and D72 stand.
+
+## D272. No two rooms in a row share a shape ([#972](https://github.com/jlogicgames/edgard_in_kimeria/issues/972), 2026-12-11, details D72)
+
+- **Status:** the rule is the author's (D270); the list of shapes and their tests are proposed and wait for the author's approval. Built with `RoomRulesTest`.
+- **Rule:** every card names a **shape** from a fixed list (`flat`, `ledges`, `rise`, `descent`, `pits`, `bumps`, `shelves`, `climb`, `shaft`, `tunnel`, plus `arena` for the boss and `cave` for side rooms); in a level no two rooms in a row share one and none is used more than twice. The list and the test of each: [ROOMS.md, "A room's shape"](ROOMS.md#a-rooms-shape-d272).
+- **Gate:** `RoomRulesTest` fails a missing or unknown shape, two in a row, a third use, and a card whose shape the ground contradicts (flat, ledges, rise, descent, pits, bumps, shelves are read off the map). The levels awaiting their rework, `forest-1` to `forest-3`, stand in `SHAPE_RATCHET`, which only shrinks (#973, #974, #975); the shapes written on their cards today are read off the maps as built, so the repeats are visible.
+- **Not amended:** D72 keeps threats from repeating; this adds the comparison of shapes.
+
+## D273. The bramble chase wall is exempt from the outline floor in forest-4 ([#957](https://github.com/jlogicgames/edgard_in_kimeria/issues/957), [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958), 2026-12-13, amends D252)
+
+- **Status:** decided by the author (2026-12-13): keep the wall's art and record an exception instead of redrawing the cane.
+- **Measured:** `tools/check_contrast.py` puts `BrambleChase` and `BrambleChase:pale` (the cane the wall is stacked from, `trap-chase-cane`) at an outline of 0.229 to 0.28 over forest-4's real backdrop (0.229 at x 24896, the flight room's start, against the active floor 0.28); D252 measured 0.296 to 0.315, but only over the flat colour `2c3f66`. Nearly every row of the wall measures 0.24 to 0.28 over the forest-4 scenery. Shifting the room by 16 to 208 px gave 0.21 to 0.24 at every shift, and leaving the left wall unpainted gave 0.202.
+- **Reason (the author's):** the wall is large and it moves, so the player sees it as a mass without reading its outline; a cane with a brighter outline would be an art change for a figure that already reads.
+- **Rule:** `OUTLINE_EXEMPT` in `tools/check_contrast.py` holds the two pairs (`BrambleChase`, `forest-4`) and (`BrambleChase:pale`, `forest-4`) and nothing else; the same sprite in any other map, and every other active sprite, keeps the floor of 0.28. `RuleTest.test_only_the_bramble_chase_of_forest_4_is_exempt_from_the_outline_floor` pins that. No limit changed.
+
+## D274. The leading stone's ink goes to pure black so it reads over forest-4's sky ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958), 2026-12-13, amends D220)
+
+- **Status:** decided by the author (2026-12-13): lift the stone's outline in the art, no gate change, no room change. The measurement chose how.
+- **Measured:** `FallingStone:ahead` (`trap-ahead-roots`, ink `0b0814`, OKLab L 0.146) measured 0.246 to 0.284 over forest-4's backdrop in 8 of 9 rooms (active floor 0.28); forest-2 and forest-3 measured 0.282 to 0.313. At the worst cameras the sky sits at L about 0.25, close to the ink, so the dark left and underside edges carry almost nothing. Painting those edges pale made it worse (left edge `c4cfe8`: 0.233; `ffffff`: 0.261) because over a bright sky they lose the same way; only a darker ink raised the mean (`020106`, the fairy's ink: 0.266; `000000`: 0.291 at the worst, pack x 14712; every other forest-4 stone 0.30 or more).
+- **Change:** keys `k` and `K` of `ahead-stone.grid` and `ahead-roots.grid` are `000000` (were `0b0814`); the moon rim from the upper right (D176) on the top and right edges is unchanged, no halo, no body recolour. forest-2, forest-3 and forest-4 stones all measure 0.291 or more after the change. Before/after: `stone-before-after.png` in the session notes.
+- **Rule:** no limit changed; the world palette gains `000000` (16 colour entries, still within `WORLD_PALETTE_SIZE`). The landed shards keep `0b0814` (they are measured on the floor, not against the sky).

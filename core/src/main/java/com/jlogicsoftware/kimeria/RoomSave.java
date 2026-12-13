@@ -22,18 +22,56 @@ import java.util.Set;
  * @param taken the secured pickups of this level, by map object id: never collectable again
  * @param defeated the killed monsters of the rooms left behind, by map object id
  * @param pickups the ingredients held from any level, those the elixir took among them, and the lore pages found in this level
+ * @param earlier what the run remembers of the levels it has left (#959): {@code level:id} for each coin taken there, {@code level:n} for a level
+ *                that was recorded at all, {@code level:h<price>} for the healer met in it. Only with this can the healer's way back lead into an earlier
+ *                level without a coin being taken twice; a level with no {@code :n} mark (a save from before it existed) is never gone back to
  */
 public record RoomSave(String level, String room, int levelCoins, int coins, int levelAmmo, int ammo, boolean healerMet, boolean elixir,
-                       Set<Integer> taken, Set<Integer> defeated, List<ArtifactInventory.Pickup> pickups) {
+                       Set<Integer> taken, Set<Integer> defeated, List<ArtifactInventory.Pickup> pickups, Set<String> earlier) {
     /** The first field; a value written by a later, different format is not read. */
     private static final String FORMAT = "1";
     private static final String FIELD = "|", ITEM = ",", PART = ":";
-    private static final int FIELDS = 12, PARTS = 4, TYPE = 2, PAGE = 3;
+    private static final int FIELDS = 12, FIELDS_WITH_MEMORY = 13, PARTS = 4, TYPE = 2, PAGE = 3;
+    /** The marks of {@link #earlier}: a level recorded, and the healer met (followed by the price). */
+    public static final String RECORDED = "n", HEALER = "h";
     private static final String YES = "1", NO = "0";
+
+    /** A room save that remembers nothing of earlier levels. */
+    public RoomSave(String level, String room, int levelCoins, int coins, int levelAmmo, int ammo, boolean healerMet, boolean elixir,
+                    Set<Integer> taken, Set<Integer> defeated, List<ArtifactInventory.Pickup> pickups) {
+        this(level, room, levelCoins, coins, levelAmmo, ammo, healerMet, elixir, taken, defeated, pickups, Set.of());
+    }
 
     /** The room save of a level that has just begun, with nothing of its own done yet. */
     public static RoomSave levelStart(String level, int coins, int ammo, List<ArtifactInventory.Pickup> secured) {
-        return new RoomSave(level, "", coins, coins, ammo, ammo, false, false, Set.of(), Set.of(), secured);
+        return levelStart(level, coins, ammo, secured, Set.of());
+    }
+
+    public static RoomSave levelStart(String level, int coins, int ammo, List<ArtifactInventory.Pickup> secured, Set<String> earlier) {
+        return new RoomSave(level, "", coins, coins, ammo, ammo, false, false, Set.of(), Set.of(), secured, earlier);
+    }
+
+    /** The coins the run took in {@code level} on a visit it has left. */
+    public Set<Integer> coinsOf(String level) {
+        Set<Integer> out = new LinkedHashSet<>();
+        for (String token : earlier) {
+            int at = token.indexOf(PART);
+            String what = token.substring(at + 1);
+            if (token.substring(0, at).equals(level) && !RECORDED.equals(what) && !what.startsWith(HEALER)) out.add(Integer.parseInt(what));
+        }
+        return Set.copyOf(out);
+    }
+
+    /** The run remembers {@code level}: its coins taken are known, so a way back may lead into it. */
+    public boolean recorded(String level) { return earlier.contains(level + PART + RECORDED); }
+
+    /** The price the healer of {@code level} asked when he was met there, or 0 if he was not. */
+    public int healerPrice(String level) {
+        for (String token : earlier) {
+            int at = token.indexOf(PART);
+            if (token.substring(0, at).equals(level) && token.startsWith(HEALER, at + 1)) return Integer.parseInt(token.substring(at + 1 + HEALER.length()));
+        }
+        return 0;
     }
 
     /** The ingredients brought from earlier levels: what Restart Level keeps. */
@@ -53,20 +91,22 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
             if (items.length() > 0) items.append(ITEM);
             items.append(p.level()).append(PART).append(p.objectId()).append(PART).append(p.type().name()).append(PART).append(p.page());
         }
-        return String.join(FIELD, FORMAT, level, room, String.valueOf(levelCoins), String.valueOf(coins), String.valueOf(levelAmmo),
-            String.valueOf(ammo), healerMet ? YES : NO, elixir ? YES : NO, ids(taken), ids(defeated), items.toString());
+        List<String> fields = new ArrayList<>(List.of(FORMAT, level, room, String.valueOf(levelCoins), String.valueOf(coins), String.valueOf(levelAmmo),
+            String.valueOf(ammo), healerMet ? YES : NO, elixir ? YES : NO, ids(taken), ids(defeated), items.toString()));
+        if (!earlier.isEmpty()) fields.add(String.join(ITEM, new java.util.TreeSet<>(earlier))); // the 13th field only when there is something to remember: older text stays as it was
+        return String.join(FIELD, fields);
     }
 
     /** The room save {@code text} holds, or null when it is not one. */
     public static RoomSave decode(String text) {
         if (text == null) return null;
         List<String> f = split(text, FIELD);
-        if (f.size() != FIELDS || !FORMAT.equals(f.get(0)) || f.get(1).isEmpty()) return null;
+        if ((f.size() != FIELDS && f.size() != FIELDS_WITH_MEMORY) || !FORMAT.equals(f.get(0)) || f.get(1).isEmpty()) return null;
         try {
             int i = 1;
             return new RoomSave(f.get(i++), f.get(i++), count(f.get(i++), Integer.MAX_VALUE), count(f.get(i++), Integer.MAX_VALUE),
                 count(f.get(i++), RangedStock.CAPACITY), count(f.get(i++), RangedStock.CAPACITY), flag(f.get(i++)), flag(f.get(i++)),
-                readIds(f.get(i++)), readIds(f.get(i++)), readPickups(f.get(i)));
+                readIds(f.get(i++)), readIds(f.get(i++)), readPickups(f.get(i)), f.size() == FIELDS_WITH_MEMORY ? readEarlier(f.get(FIELDS)) : Set.of());
         } catch (IllegalArgumentException malformed) { // NumberFormatException and an unknown item type among them
             return null;
         }
@@ -81,6 +121,19 @@ public record RoomSave(String level, String room, int levelCoins, int coins, int
     private static Set<Integer> readIds(String text) {
         Set<Integer> out = new LinkedHashSet<>();
         if (!text.isEmpty()) for (String id : split(text, ITEM)) out.add(Integer.parseInt(id));
+        return Set.copyOf(out);
+    }
+
+    private static Set<String> readEarlier(String text) {
+        Set<String> out = new LinkedHashSet<>();
+        if (text.isEmpty()) throw new IllegalArgumentException("An empty memory is not written");
+        for (String token : split(text, ITEM)) {
+            int at = token.indexOf(PART);
+            if (at <= 0 || at == token.length() - 1) throw new IllegalArgumentException("Not a memory: " + token);
+            String what = token.substring(at + 1);
+            if (!RECORDED.equals(what)) count(what.startsWith(HEALER) ? what.substring(HEALER.length()) : what, Integer.MAX_VALUE);
+            out.add(token);
+        }
         return Set.copyOf(out);
     }
 

@@ -695,7 +695,7 @@ class HangingVineLinksTest(unittest.TestCase):
 
     def test_the_shipped_vines_pass_in_every_map(self):
         shipped = sorted((links.ROOT / 'assets' / 'tiles').glob('forest-*.tmx'))
-        self.assertEqual(4, len(shipped))
+        self.assertEqual(5, len(shipped))  # forest-0 to forest-4: the count of shipped maps, so a map that vanishes (or arrives unchecked) is seen
         for path in shipped:
             self.assertEqual([], [e for e in links.check_map(path) if 'HangingVine' in e], path.name)
 

@@ -49,6 +49,11 @@ Work from the repository root. The substance is in the docs; this skill is the o
    first obstacle in the camera view while no enemy, lethal hazard or trap of the room changes state, pinned by `skillPocket` (D109).
    Clearance counts what can kill (D107): a crumble support over a floor is not a lethal neighbour, only one over a pit
    is, and an object of the first-met skill's own geometry is not its own neighbour.
+   **Jumps and shape (D271, D272):** write `Shape` from the fixed list (no two rooms in a row alike, none more than twice in the level; the card of the
+   room before and after decide), and plan the required jumps (3 / 4 / 5 / 6 by level) and, from `forest-2`, the chain beside a threat (2 / 3 / 3). A
+   required jump is a pit, a ledge or a floor trap on the route; the route test counts it with `RouteJumps` and pins `Jumps` and `Jump chain` on the card.
+   The jumping stretch carries threats and is no padding. See [ROOMS.md](../../../docs/ROOMS.md#a-room-asks-for-jumps-d271) and
+   [ROOMS.md](../../../docs/ROOMS.md#a-rooms-shape-d272).
 6. **Cost:** mastered route typically 5 to 10 s, up to about 17 s in a large combination, 20 s at most (D218), first learning about 60 s (a hypothesis, D19), and the retry cost of the
    most expensive death. A long retry is a reason to split, not to pad or trim the timing targets.
 7. **No guesswork (D84):** is every new rule or combination shown safely before it gates progress, and is every
@@ -64,7 +69,7 @@ Work from the repository root. The substance is in the docs; this skill is the o
   first-learning time without an observed player (#135).
 - A room stops a blind runner ([D228](../../../docs/ROOMS.md#a-room-stops-a-blind-runner-d228)): run `./gradlew :core:test --tests '*BlindRunnerTest'`
   and read `core/build/reports/blind-runner.txt`; add a threat where the runs get through, never raise a number.
-- Run `./gradlew :core:test --tests '*RoomCardsTest'`, then the full `:core:test`. Fix the card or the room; never
+- Run `./gradlew :core:test --tests '*RoomCardsTest' --tests '*RoomRulesTest'`, then the full `:core:test`. Fix the card or the room; never
   loosen the gate (AGENTS.md: gate exemptions must be argued).
 - For an audit, fill the card's `Status` with the verdict (keep, change, merge, cut) and the reason; a change becomes a
   proposed issue, one per level.

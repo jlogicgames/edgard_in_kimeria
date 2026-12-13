@@ -53,6 +53,9 @@ by a two-column table. Keys, in this order:
 | Beats | yes, outside `lesson`, `boss`, `rest`, `reward` | the required route's beats in rising map x, `id@x`, comma-separated: one placed instance of an element whose Beat kind counts, `x` inside that object's span (its box, a polyline's points, a horizontal patrol), each object backing one beat; a `skill` beat names its geometry's x; two instances of one element within 96 px are one beat, listed once (D105) |
 | Beat time | with Beats | `seconds (`TestClass`)`: the zero-charge mastered required time, the first time `Mastered route` states, pinned within 0.1 s in that test as a float literal (D105) |
 | First meeting | when a room outside `lesson` and `boss` introduces an element that counts as a beat | one entry per such element, separated by `;`: `id: beat k`, then `, retry R s` when it is not among the first two beats, then `pocket at x N` (the hero's centre at the safe spot just before that beat) and the test method that pins it in backticks (`FirstMeetingPocketTest.method`, whose body names the room, the element id and N); no `;` inside an entry (D105) |
+| Shape | yes, every card | one of `flat`, `ledges`, `rise`, `descent`, `pits`, `bumps`, `shelves`, `climb`, `shaft`, `tunnel`, then a few words; `arena` for the boss's room, `cave` for a side room; no two rooms in a row of one shape and none more than twice in a level (D272, [ROOMS.md](ROOMS.md#a-rooms-shape-d272)) |
+| Jumps | outside `lesson`, `boss`, `rest`, `reward`, side rooms and `forest-0`, unless the room stands in `JUMP_RATCHET` | ``N (`TestClass`)``: the required jumps of the mastered route, counted by the route test with `RouteJumps` and asserted there as `assertEquals(N, ..., "jumps")`; at least 3, 4, 5 and 6 in `forest-1` to `forest-4` (D271, [ROOMS.md](ROOMS.md#a-room-asks-for-jumps-d271)) |
+| Jump chain | from `forest-2`, same exemptions | ``N beside <element id> (`TestClass`)``: required jumps in a row with no flat floor between, the threat one of the card's Beats, asserted as `assertEquals(N, ..., "chain")`; at least 2 in `forest-2`, 3 in `forest-3` and `forest-4` (D271) |
 | Below density | none: no shipped room is exempt since #500 (the gate rejects the field) | the measured beats, time and pace, and the issue that reworks the room (D105) |
 | Optional | no | optional routes and rewards |
 | D26 | no | how every mandatory exit stays reachable |
@@ -161,6 +164,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 1 of 6 |
 | Role | lesson |
+| Shape | shelves |
 | Purpose | Cause and effect, safely: a lever starts and stops a lift beside it, which hangs above the walking line and never bars the exit (D127). |
 | Introduces | lever, lever-platform, honey-fungus |
 | Develops | - |
@@ -179,6 +183,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 2 of 6 |
 | Role | lesson |
+| Shape | rise |
 | Purpose | A lever changes the route: it lowers the ladder to the exit ledge. |
 | Introduces | ladder, proximity-thorn |
 | Develops | - |
@@ -198,6 +203,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 3 of 6 |
 | Role | lesson |
+| Shape | flat |
 | Purpose | A lever moves an obstacle: the wall across the corridor. |
 | Introduces | lever-wall, falling-branch |
 | Develops | - |
@@ -217,6 +223,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 4 of 6 |
 | Role | lesson |
+| Shape | rise |
 | Purpose | Ride a platform the lever starts and stops, up to the exit ledge. |
 | Introduces | falling-stone |
 | Develops | lever-platform: met as the lift of `forest-0-lever` (D127), now the only way up to the exit ledge |
@@ -236,6 +243,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 5 of 6 |
 | Role | lesson |
+| Shape | pits |
 | Purpose | Carry a stone and throw it at a lever out of reach across the chasm. |
 | Introduces | carry-throw, touch-explosive |
 | Develops | - |
@@ -255,6 +263,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-0, play order 1, room 6 of 6 |
 | Role | lesson |
+| Shape | pits |
 | Purpose | A support that gives way: cross the falling platform before it drops. |
 | Introduces | crumble-support |
 | Develops | touch-explosive: the stump now stands on the walking route and is lit by touch, not by a throw |
@@ -275,6 +284,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | --- | --- |
 | Level | forest-1, play order 2, room 1 of 12 (800 px, x 3520-4320: placed after the tree room on the map, first in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | pits |
 | Purpose | The first enemy: it walks its ground, notices you in half a second and charges, but a fallen log holds it; step up on the log and read its raised arm, then sword or stomp it (or run on past it); a loose branch, a pit and an exploding stump on the way to the refill, which gives a spent charge back. |
 | Introduces | redmob, fireball-refill |
 | Develops | - |
@@ -328,6 +338,7 @@ x    3520 3552     3712 3728-3760 3776    3872     3984     4112   4208 4256    
 | --- | --- |
 | Level | forest-1, play order 2, room 2 of 12 (640 px, one screen, x 4960-5600: appended after the lever room on the map, second in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | pits |
 | Purpose | A trap whose trigger is in plain sight: jump the trip vine, or trip it, stop and let the log swing by; then jump a pit, land right by a loose stone and keep walking, and beat the RedMob at the exit. |
 | Introduces | deadfall, lore-page |
 | Develops | - |
@@ -368,6 +379,7 @@ x    4960 4992  5092-5108   5182 --- 5282  5292   5392    5472   5544    5600
 | --- | --- |
 | Level | forest-1, play order 2, room 3 of 12 (640 px, one screen, x 0-640: the first half of the old trap course, split under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500), D110) |
 | Role | variation |
+| Shape | pits |
 | Purpose | Machinery that runs by itself: cross the crumbling platforms, pass the escalators that never stop, open the wall with its lever and jump the pit between the two escalators. |
 | Introduces | running-platform |
 | Develops | - |
@@ -390,6 +402,7 @@ x    4960 4992  5092-5108   5182 --- 5282  5292   5392    5472   5544    5600
 | --- | --- |
 | Level | forest-1, play order 2, room 4 of 12 (640 px, one screen, x 640-1280: the trap course, split from the escalators under [#500](https://github.com/jlogicgames/edgard_in_kimeria/issues/500), D110) |
 | Role | variation |
+| Shape | pits |
 | Purpose | A spore cloud that keeps its own time, read from the entrance and crossed in its calm; then the known RedMob and a log that crumbles over a lethal pit. |
 | Introduces | puffball |
 | Develops | crumble-support: the log crumbles over a lethal pit, not a recoverable drop |
@@ -425,6 +438,7 @@ x  656    784   896-1008    1024-1200       1248
 | --- | --- |
 | Level | forest-1, play order 2, room 5 of 12 (640 px, one screen) |
 | Role | lesson |
+| Shape | rise |
 | Purpose | One lever drives two mechanisms in opposite states: pulling it lowers the ladder and stops the lift, pulling again raises the ladder and restarts the lift; both are in view when it is pulled, and a wrong pull costs nothing. |
 | Introduces | - |
 | Develops | lever: one lever now drives two mechanisms at once, a ladder and a lift, so the player must read both effects, not one |
@@ -445,6 +459,7 @@ x  656    784   896-1008    1024-1200       1248
 | --- | --- |
 | Level | forest-1, play order 2, room 6 of 12 (1120 px, x 6880-8000: appended at the map's end, listed after `forest-1-lever` in the `Rooms` list, which sets the play order; widened from 640 px by #500) |
 | Role | variation |
+| Shape | shelves |
 | Purpose | Two monsters, one at a time, then two known traps: make the spider miss and strike it; step up out of the snail's line and watch it notice you, then jump its gob; keep going under a loose stone and over the rock behind it; jump a thorn tuft. |
 | Introduces | spider, snail |
 | Develops | - |
@@ -486,6 +501,7 @@ x    6880 6912     7136  7184  7232   7440-7472  7584 7600        7744       787
 | --- | --- |
 | Level | forest-1, play order 2, room 7 of 12 (640 px, one screen, x 5600-6240: appended at the map's end, listed after `forest-1-spider` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | flat |
 | Purpose | A thorn arm grows over a ladder top on a clock: jump a thorn root, walk under a loose branch, watch the arm from the ladder's foot, wait on the ladder, climb out when it pulls back. |
 | Introduces | bramble |
 | Develops | ladder: its top is now a place to wait and watch, and leaving it is timed |
@@ -525,6 +541,7 @@ x    5600 5760              5904 5920                    6160     6192 6208 6224
 | --- | --- |
 | Level | forest-1, play order 2, room 8 of 12 (640 px, one screen, x 8000-8640: at the map's end, listed after `forest-1-bramble` in the `Rooms` list, which sets the play order; moved 480 px right when `forest-1-spider` grew, #500) |
 | Role | combination |
+| Shape | climb |
 | Purpose | The hero must wait on the block for the lift: the snail on the block top makes him jump, the spider coming up the block's far face punishes him for standing still; finish the snail, bait the spider and strike it, shoot it as it tops the edge, or be bitten waiting. |
 | Introduces | - |
 | Develops | spider: the wall climb. It comes up the block's far face to a hero it cannot reach on the floor (it never strikes from a wall), so a block is no refuge: the hero must meet it on the block top |
@@ -578,6 +595,7 @@ x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512      
 | --- | --- |
 | Level | forest-1, play order 2, room 9 of 12 (832 px) |
 | Role | variation |
+| Shape | rise |
 | Purpose | A snail under the ladder slab fires along the entrance floor: jump its gob and finish it; then one lever, two supports in opposite states: choose the optional ladder or the mandatory lift, and pay a one-shot step for a refill; a spider on the ladder slab drops on its silk thread at anyone who stops under the slab's end; the bat guards the lift. |
 | Introduces | bat-enemy |
 | Develops | crumble-support: a one-shot step whose loss closes the optional refill until Restart Level; fireball-refill: the bat gives a reason to spend a charge, so the refill is worth something; spider: it drops from above on its thread at a hero under the slab's lip, so stepping back along the floor is no longer the answer: never stop under a lip, or step aside and strike it as it hangs |
@@ -601,6 +619,7 @@ x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512      
 | --- | --- |
 | Level | forest-1, play order 2, room 10 of 12 (768 px) |
 | Role | combination |
+| Shape | flat |
 | Purpose | A guard that cannot be jumped, under a spore cloud: time the sword, pay a charge, or take the roof route; then a beetle on the open floor past the tunnel: shoot it, lure it to commit and step back, or jump past it (D172). |
 | Introduces | beetle, decoy-portal |
 | Develops | redmob: a guard in a 48 px tunnel that still cannot be jumped or stomped (a jump there lifts the hero's feet to 8 px under the guard's head), so it must be beaten or avoided by the roof |
@@ -625,6 +644,7 @@ x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512      
 | --- | --- |
 | Level | forest-1, side room of `forest-1-guard` (640 px, one screen, x 8640-9280; not in the linear list, [D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), [D261](DECISIONS.md#d261-a-caves-width-goes-by-its-level-960-2026-12-11-amends-d205)) |
 | Role | challenge |
+| Shape | cave |
 | Purpose | The first cave of the game, a simple one: a ride over a pit on a running platform, where the question is when to jump ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). |
 | Introduces | - |
 | Develops | - |
@@ -660,6 +680,7 @@ x    8000 8032  8112 8160 8208  8240  8288 8336 8384-8416 8432        8512      
 | --- | --- |
 | Level | forest-1, play order 2, room 11 of 12 (640 px, one screen, x 6240-6880: appended at the map's end, listed after `forest-1-guard` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | climb |
 | Purpose | Pass under the floor hive in its calm, climb through the ladder hive's curtain, then step off the ladder onto the ledge where a spider guards the exit: make it miss and strike it. |
 | Introduces | hanging-hive |
 | Develops | - |
@@ -702,6 +723,7 @@ x    6240 6272  6336        6424 6440-6464         6588 6604-6628 6624          
 | --- | --- |
 | Level | forest-1, play order 2, room 12 of 12 (640 px, one screen) |
 | Role | reward |
+| Shape | climb |
 | Purpose | The calm after the hive and the level's one reward room: nothing in it can kill. Walk to the first coin, then climb a tree by jumping up through its branches (a grey branch gives way and carries you down alive, so keep climbing) to the level's end on the crown. |
 | Introduces | branch-climb, coin |
 | Develops | crumble-support: on a climb a broken branch costs height, not life, and the escape is upward (the next branch), not across, and the rotten column falls behind the climber, so a stop rides him down to the floor |
@@ -725,6 +747,7 @@ x    6240 6272  6336        6424 6440-6464         6588 6604-6628 6624          
 | --- | --- |
 | Level | forest-2, play order 3, room 1 of 14 (x 0-736, 736 px, 1.15 screens) |
 | Role | variation |
+| Shape | pits |
 | Purpose | New ground, a new enemy and a new, hidden trap before any climbing: a YellowMob charges, is stopped by a low earth block and is stomped from it; climb the stair over the first pit past a Bat; on the floor after it a leg-hold trap lies under leaves (two tooth tips, sinew wraps and a peg show): stand short of it, let it snap empty and walk over it shut (or jump it); then jump the second pit from its edge, over a second leg-hold on the far lip, to the exit. |
 | Introduces | yellowmob, leg-hold |
 | Develops | - |
@@ -764,6 +787,7 @@ own floor.
 | --- | --- |
 | Level | forest-2, play order 3, room 2 of 14 (x 736-1296, 560 px, 0.875 screen; was 544 px, #794) |
 | Role | variation |
+| Shape | climb |
 | Purpose | The two tall walls cannot be climbed: climb the tree in front of them and wait on its top branch for the bat that flies up and down between the walls, then leap across the first wall on to the second while the bat sinks; drop from it on to the YellowMob, then the RedMob guards the exit. |
 | Introduces | - |
 | Develops | branch-climb: the climb is no longer the goal (the crown of `forest-1-tree`) but the run-up for a leap: from the top branch a run jump crosses the first wall and lands on the second wall's 16 px top |
@@ -814,6 +838,7 @@ y 304  ==================================
 | --- | --- |
 | Level | forest-2, play order 3, room 3 of 14 (640 px, one screen, x 3008-3648: appended at the map's end, listed after `forest-walls` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | rise |
 | Purpose | A burl on the floor lances a root up on a clock: watch the first one alone on open floor, pass as soon as it sinks and jump the pit right behind it to the branch, then climb through the branch the second one pierces, waiting on the branch for a thrust to end; on the ledge a beetle guards the exit: shoot it from the lip, lure it to commit and step back, or, with the assist only (D172), walk on past it. |
 | Introduces | clocked-column |
 | Develops | - |
@@ -858,6 +883,7 @@ x    3008 3040       3224-40           3312    3344-60 3376   3424      3508-356
 | --- | --- |
 | Level | forest-2, play order 3, room 4 of 14 (960 px, 1.5 screens, x 5952-6912: in the map's free stretch after `forest-hollow`, listed after `forest-fissure` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | pits |
 | Purpose | Meet the stone that strikes ahead of a runner in a room of its own, stop short of its shards and let it fall, then stop again for a second one on the lip of a pit, run the two rotten logs over the pit without a stop, jump a thorn root and beat the yellow mob. |
 | Introduces | - |
 | Develops | falling-stone: the stone strikes ahead of a runner (D229), so the hero stops short of the shards and lets it land before he walks on, and the second one lands on the pit's lip, where the logs behind it must be run without a stop: stop, and then do not |
@@ -888,6 +914,7 @@ x    3008 3040       3224-40           3312    3344-60 3376   3424      3508-356
 | --- | --- |
 | Level | forest-2, play order 3, room 5 of 14 (736 px, 1.15 screens, x 4480-5216: appended at the map's end, listed after `forest-fissure` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | flat |
 | Purpose | Meet the flying beetle from under a low ledge it cannot dive through, watch it hear the hero, fly up over the ledge and hang above him, then get away from where its dive points; a thorn root before it and, after it, a stone that strikes ahead of a runner (stop short and let it fall). |
 | Introduces | flying-beetle |
 | Develops | - |
@@ -935,6 +962,7 @@ y 304 ================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 6 of 14 (880 px, 1.4 screens, x 6912-7792: in the map's free stretch, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | pits |
 | Purpose | Stand still on a ledge before a leg-hold while the snail across the pit spits exactly there, hop the gob on the spot, cross the shut jaws and the wide pit behind them, and take the last pit while the bat flies high. |
 | Introduces | - |
 | Develops | - |
@@ -963,6 +991,7 @@ y 304 ================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 7 of 14 (736 px, 1.15 screens, x 5216-5952: appended at the map's end, listed after `forest-roost` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | shelves |
 | Purpose | Meet the mosquito swarm on open floor with a stone beside the hero, find that the sword cannot kill it, then jump a low swarm head on, jump a thorn root, and jump a second root and the rising swarm behind it in one leap while the swarm hangs low. |
 | Introduces | mosquito-swarm |
 | Develops | - |
@@ -1008,6 +1037,7 @@ y 304 ===============================================
 | --- | --- |
 | Level | forest-2, play order 3, room 8 of 14 (880 px, 1.4 screens, x 7792-8672: in the map's free stretch, listed after `forest-hollow` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | ledges |
 | Purpose | Stop for a stone that strikes ahead exactly where a low swarm crawls along the floor, so that the one who stands is stung and the one who hops on is struck; then beat a RedMob. |
 | Introduces | - |
 | Develops | - |
@@ -1036,6 +1066,7 @@ y 304 ===============================================
 | --- | --- |
 | Level | forest-2, play order 3, room 9 of 14 (x 1296-2480, 1184 px; x 1280-2464 before #794) |
 | Role | approach |
+| Shape | shelves |
 | Purpose | The forest's trap families one at a time before the boss. |
 | Introduces | thorn-vine, false-honey-fungus |
 | Develops | touch-explosive: the exploding root, with fireballs now in hand, makes the from-afar choice cost ammunition; crumble-support: the falling platforms hold an optional ascent to a coin that a bad landing spends; honey-fungus: its lethal look-alike twin |
@@ -1059,6 +1090,7 @@ y 304 ===============================================
 | --- | --- |
 | Level | forest-2, play order 3, room 10 of 14 (928 px, 1.45 screens, x 10176-11104: in the map's free stretch, listed after `forest-canopy` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | pits |
 | Purpose | One jump with three answers: over a pit, past a vertical swarm in the air and short of a thorn root where a running jump lands; then root and beetle in one jump, a second pit and a last root. |
 | Introduces | - |
 | Develops | - |
@@ -1087,6 +1119,7 @@ y 304 ===============================================
 | --- | --- |
 | Level | forest-2, play order 3, room 11 of 14 (928 px, 1.45 screens, x 11104-12032: at the map's end, listed after `forest-sieve` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | pits |
 | Purpose | A trap that asks for a jump where the jump is wrong: the beetle waits where a leap over the trip vine comes down. Trip it, step back, let both spend themselves; then a snail on a bank. |
 | Introduces | - |
 | Develops | - |
@@ -1115,6 +1148,7 @@ y 304 ===============================================
 | --- | --- |
 | Level | forest-2, play order 3, room 12 of 14 (800 px, 1.25 screens, x 9376-10176: listed after `forest-burrow` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | flat |
 | Purpose | A way out that is not there until you open it: walk a short gauntlet of known dangers to a lever beside a bare wall, pull it, and watch the exit portal grow from the middle of its oval; then walk into it. |
 | Introduces | lever-portal |
 | Develops | - |
@@ -1153,6 +1187,7 @@ y 304 ==================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 13 of 14 (832 px, 1.3 screens, x 3648-4480: in the map's free stretch after `forest-fissure`, listed after `forest-gate` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | pits |
 | Purpose | A platform that carries the hero into trouble: under the vine as it swings low, then to an islet as the hive rains. Walk against it, pass behind the vine, land on the islet's edge. |
 | Introduces | - |
 | Develops | - |
@@ -1181,6 +1216,7 @@ y 304 ==================================================
 | --- | --- |
 | Level | forest-2, play order 3, room 14 of 14 (928 px, 1.45 screens, x 12032-12960: at the map's end, last in the `Rooms` list, which sets the play order; its `Checkpoint` ends the level) |
 | Role | challenge |
+| Shape | pits |
 | Purpose | One place to wait for a lance root, under a stone that strikes ahead and at the end of a swarm's line: draw the stone first, hop the swarm, wait, cross. Then a mob and a second stone past the last pit. |
 | Introduces | - |
 | Develops | - |
@@ -1214,6 +1250,7 @@ The wolf rooms with the side rooms of the last two, the first rooms of [#954](ht
 | --- | --- |
 | Level | forest-3, play order 4, room 1 of 17 (1040 px, 1.6 screens, x 0-1040): the first room of the level |
 | Role | variation |
+| Shape | pits |
 | Purpose | Meet the magpie, which throws at where a running hero will be: stop for its cone at a pit, and stop for it again where a snail shoots along the floor. |
 | Introduces | magpie |
 | Develops | - |
@@ -1242,6 +1279,7 @@ The wolf rooms with the side rooms of the last two, the first rooms of [#954](ht
 | --- | --- |
 | Level | forest-3, play order 4, room 2 of 17 (832 px, 1.3 screens, x 3648-4480: where it stood in `forest-2` until [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)) |
 | Role | variation |
+| Shape | ledges |
 | Purpose | Meet the wolf from a branch it cannot reach: jump a thorn root, hop on to a fallen trunk that hides you from the wolf, step out on the one-way branch, watch it notice you, sprint up, stand back and bay, then step off, dodge its bite and strike it; then a knot: a second thorn root stands in the reach of the wolf's lunge, and a stone that strikes ahead lands where the jump over it comes down. |
 | Introduces | wolf |
 | Develops | - |
@@ -1291,6 +1329,7 @@ y 304 ====================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 3 of 17 (976 px, 1.5 screens, x 1200-2176) |
 | Role | combination |
+| Shape | pits |
 | Purpose | The cone asks for a stop where only a rotten log bears him: send the magpie to throw at the edge, then run over the log and jump the pit while it reloads; the same again, with a bat in the way of the jump. |
 | Introduces | - |
 | Develops | - |
@@ -1319,6 +1358,7 @@ y 304 ====================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 4 of 17 (1024 px, 1.6 screens, x 4480-5504) |
 | Role | variation |
+| Shape | ledges |
 | Purpose | Meet the hedgehog from a step, then strike one at the mouth of a tunnel whose floor there fills with spores: wait outside until it is soft and the air clear; stop at the far mouth for a stone with another hedgehog past it. |
 | Introduces | hedgehog |
 | Develops | - |
@@ -1347,6 +1387,7 @@ y 304 ====================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 5 of 17 (864 px, 1.35 screens, x 5952-6816: where it stood in `forest-2` until D243) |
 | Role | variation |
+| Shape | flat |
 | Purpose | The wolf on a route: jump a thorn root, jump up to a one-way ledge and watch the wolf come down its two mounds, leaping a trench and a step, notice you, sprint up, stand back and bay; step off, dodge its bite and strike it; cross the mounds under a magpie, whose cones ask for a stop at the trench (where a wolf left alive catches him) and again between a thorn tuft and a second thorn root. |
 | Introduces | ingredient |
 | Develops | wolf |
@@ -1393,6 +1434,7 @@ y 304 ======================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 6 of 17 (912 px, 1.4 screens, x 12608-13520: in the map's free stretch, listed after `forest-ridge` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | ledges |
 | Purpose | A rolled hedgehog cannot be run through and the swarm over it cannot be jumped: wait and strike it soft; the second time a beetle stands before it, to be drawn from the bank first. |
 | Introduces | - |
 | Develops | - |
@@ -1420,6 +1462,7 @@ y 304 ======================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 7 of 17 (1024 px, 1.6 screens, x 13568-14592: at the map's end, listed after `forest-quill` in the `Rooms` list, which sets the play order) |
 | Role | variation |
+| Shape | bumps |
 | Purpose | Meet the rolling trunk: cross its line, go back and let it roll over the hollow you stand in; the second time a bat owns the way into the hollow and out of it. |
 | Introduces | rolling-trunk |
 | Develops | - |
@@ -1448,6 +1491,7 @@ y 304 ======================================================
 | --- | --- |
 | Level | forest-3, play order 4, room 8 of 17 (1920 px, 3 screens, x 6816-8736: where it stood in `forest-2` until D243; its side room `forest-copse-den` is appended after it at x 8736-9376 and is not in the linear list) |
 | Role | combination |
+| Shape | pits |
 | Purpose | A long walk through the late Forest that combines two things the player already knows: a lance of root that sinks on a clock, with a flying beetle patrolling over the place where he must wait for it. Along the way a snail, a wolf, a low swarm, a spider, a pit, a thorn root and a 16 px step under the decoy's ledge; then a stone that strikes ahead falls where he would wait for the second burl, with a leg-hold trap right after it, before the exit. Two portals stand near the end; one is the exit, violet, the other, red with a red halo, is a choice that leads to a side room and is never on the route. |
 | Introduces | - |
 | Develops | - |
@@ -1494,6 +1538,7 @@ y 304 ====================================== ======================
 | --- | --- |
 | Level | forest-3, side room of `forest-copse` (640 px, one screen, x 8736-9376; not in the linear list, D205) |
 | Role | challenge |
+| Shape | cave |
 | Purpose | A gauntlet of known monsters between the hero and a portal he can see from the first frame, with a fireball charge as the prize. He fights or dodges his way across a floor of thorn roots, beetles and bats, and a pair of platforms with a spider on each, and the way out is a route he learns, never a roll. |
 | Introduces | - |
 | Develops | - |
@@ -1539,6 +1584,7 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 | --- | --- |
 | Level | forest-3, play order 4, room 9 of 17 (960 px, 1.5 screens, x 14592-15552) |
 | Role | combination |
+| Shape | bumps |
 | Purpose | Choose the hollow: the near one is full of spores, so run on past it to the clean one; then the only hollow has a lance of root in it, so send the trunk as the root sinks. |
 | Introduces | - |
 | Develops | - |
@@ -1566,6 +1612,7 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 | --- | --- |
 | Level | forest-3, play order 4, room 10 of 17 (1088 px, 1.7 screens, x 15552-16640) |
 | Role | combination |
+| Shape | ledges |
 | Purpose | A cone asks for a stop where a trip vine or a spider's thread punishes it: make the magpie throw at once, then do the other thing in its reload. |
 | Introduces | - |
 | Develops | - |
@@ -1593,6 +1640,7 @@ The crowd, the stones, the roots and the prize: **2 flying beetles, 2 crawling b
 | --- | --- |
 | Level | forest-3, play order 4, room 11 of 17 (1168 px, 1.8 screens, x 16640-17808) |
 | Role | challenge |
+| Shape | pits |
 | Purpose | Jaws on small islets, each with something over it: let them snap and cross them in the time they stay shut. The bat that sweeps the first islet is cut on landing; on the second the shut jaws are the only floor to stand on while the stone ahead falls. |
 | Introduces | - |
 | Develops | - |
@@ -1623,6 +1671,7 @@ It was the last ordinary room of the Forest until [#954](https://github.com/jlog
 | --- | --- |
 | Level | forest-3, play order 4, room 12 of 17 (1792 px, 2.8 screens, x 10176-11968: where it stood in `forest-2` until D243, after the rooms of [#855](https://github.com/jlogicgames/edgard_in_kimeria/issues/855), listed after `forest-teeth` in the `Rooms` list, which sets the play order) |
 | Role | combination |
+| Shape | pits |
 | Purpose | One long walk through known obstacles, with two pits and a magpie over the lance root (the cone is spent first, then the root crossed in its calm inside the bird's reload), and with two portals in it: the real exit at the end, violet, and, before it, a red portal with a red halo on a ledge off the route. A walker who keeps to the floor passes the red portal and never touches it; the colour and the halo are the warning, and the player decides. |
 | Introduces | - |
 | Develops | - |
@@ -1662,6 +1711,7 @@ x      0          180    288     430       576       716   800    928  980  1080
 | --- | --- |
 | Level | forest-3, side room of `forest-fork` (one screen: 640 px wide, x 11968-12608, floor top y 304; appended after the linear rooms, D205) |
 | Role | challenge |
+| Shape | cave |
 | Purpose | A gauntlet of known monsters with the Mushroom as the prize and the way back in view from the first frame: it is escaped by one learned route, not by luck (D173). The crowd stands on the floor and on three platforms; the escape is the floor, the Mushroom a detour over the platforms. |
 | Introduces | - |
 | Develops | - |
@@ -1689,6 +1739,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | --- | --- |
 | Level | forest-3, play order 4, room 13 of 17 (864 px, 1.35 screens, x 17808-18672) |
 | Role | combination |
+| Shape | bumps |
 | Purpose | Two hollows to hide in from a trunk, each with its own clock: the first lies under a hive, the second under a swarm that sinks to its mouth. The trunk is sent at the moment that leaves the hollow safe. |
 | Introduces | - |
 | Develops | - |
@@ -1717,6 +1768,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | --- | --- |
 | Level | forest-3, play order 4, room 14 of 17 (1040 px, 1.6 screens, x 18672-19712) |
 | Role | combination |
+| Shape | pits |
 | Purpose | The wolf makes him run and the magpie punishes the run: fight the wolf standing. Then a pit with a stone on the near lip and a cone on the far one: two stops. |
 | Introduces | - |
 | Develops | - |
@@ -1745,6 +1797,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | --- | --- |
 | Level | forest-3, play order 4, room 15 of 17 (992 px, 1.55 screens, x 19712-20704) |
 | Role | combination |
+| Shape | pits |
 | Purpose | A hedgehog stands just past the reach of a thorn arm, in a trench 48 px high: wake it from outside, enter while the arm rests, strike it soft. Then a lift rises under a second arm, and is left while that arm rests. |
 | Introduces | - |
 | Develops | - |
@@ -1774,6 +1827,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | --- | --- |
 | Level | forest-3, play order 4, room 16 of 17 (880 px, 1.4 screens, x 20704-21584): the last room before the boss, so the healer's door is its exit (`Level.healerAhead`) |
 | Role | challenge |
+| Shape | bumps |
 | Purpose | The level's three new threats together: a trunk that sends the hero back to the hollow where the magpie's cone is about to fall, then a second trunk whose only hollow holds a hedgehog. |
 | Introduces | - |
 | Develops | - |
@@ -1802,6 +1856,7 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | --- | --- |
 | Level | forest-3, play order 4, room 17 of 17 (after `forest-brow`; x 2560-3008 as before D243; it moves on to `forest-4` with [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)) |
 | Role | boss |
+| Shape | arena |
 | Purpose | The Forest boss. |
 | Introduces | boss |
 | Develops | flying-beetle: summoned by the boss, it has no line to read, it follows the hero and dives one at a time, so the platforms are the shelter |
@@ -1811,3 +1866,574 @@ The room's objects (x from the room's left edge, floor top y 304): `RoomStart` (
 | Retry cost | the whole fight, from the chamber entrance with the boss on its throne (29.32 s scripted, unempowered) |
 | Status | D72 audit 2026-11-16: keep. 2026-11-28: the boss gained three attacks and poise (#625, D157). 2026-12-01: the boss became a treant at twice the size with a fourth attack, the platform lift; the four platforms are `BossLift` objects (#699, D174). 2026-12-01: every third special is a summon of three flying beetles (#713, D175) |
 | Decisions | BOSS.md, D243, D157, D174, D175 |
+
+## forest-4 (play order 5)
+
+### forest-hush
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 1 of 18 (1200 px, 1.9 screens, x 3200-4400) |
+| Role | combination |
+| Shape | ledges, a ledge 32 px high in the owl's sight and a stair of three 16 px steps beside the snail |
+| Purpose | Meet the owl: cross its sight in two hops made while its eyes are shut, freeze when the lids stir, then climb a stair of three steps under the snail's line and wait out a leading stone. |
+| Introduces | owl |
+| Develops | - |
+| Combines | owl + proximity-thorn: the ledge and the thorn root both stand in the owl's sight, so every move is made in a spell of dark and the root's trigger is taken in one of them; snail + falling-stone: the stair stands in the snail's line, so it is climbed in the reload, and the leading stone's shards lie beyond the stair |
+| Repeats | yellowmob |
+| Mastered route | 14.98 s from the entrance (`Forest4RoomsTest.hushIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.23 s from any of them, and 15.40 to 19.05 s with the longer-warnings assist): a stop short of the owl's sight, two hops in its dark spells, the stair in the snail's reload, the wait for the leading stone, the yellow mob struck down |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who does not look at the owl dies at every start (0 of 300) and one who walks on under the leading stone dies at every start (0 of 300) (`Forest4RoomsTest.hushKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | owl@3590, proximity-thorn@3718, snail@3900, falling-stone@4170, yellowmob@4330 |
+| Beat time | 14.98 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside snail (`Forest4RoomsTest`) |
+| First meeting | owl: beat 1, pocket at x 3264, on the entrance floor, 362 px from the bird, out of its 256 px of sight: it stands on its bough with its eyes shut and open in turn and never dives (`FirstMeetingPocketTest.forest4HushTheOwl`, acting `OPEN`) |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: the owl shuts its eyes every 4 s, the stone falls once and is spent, the snail reloads, and the yellow mob is struck down |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the owl on its bough over the first ledge |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1200 px instead of 1350 (the draft measured over 20 s with the jumps D271 asks for); the pit in the owl's sight is a ledge 32 px high and the slab over the snail's line is 68 px wide, 64 px clear of the thorn root; a stair of three 16 px steps stands beside the snail, and a stump block 32x24 before the last stone, for the jumps and the shape; the owl stands at x 390 (the draft's x 560) so that the entrance is out of its sight, and the thorn root at x 518 (the draft's 640 less the shift) lies 96 px from the owl's body for the pocket of the first meeting (D105). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 3330. |
+| Decisions | D72, D105, D220, D221, D228, D250, D271, D272 |
+
+- `Room` (id 9300, `leaves` 10), `RoomStart` (id 9301) (3208, 256), `RoomExit` (id 9302) x 4368-4384, y 256-304.
+- Floors: x 3200-3470 top y 304, the ledge x 3470-3566 top y 272, x 3566-3930 top y 304, the stair x 3930-3978 top y 288, x 3978-4026 top y 272 and x 4026-4074 top y 256, x 4074-4400 top y 304; the slab x 3798-3866, y 240-256; the stump x 4240-4272 top y 280; walls (ids 9303, 9304).
+- `Owl` (id 9314) x 3590, y 112, on the snag (id 9315) x 3558; `ThornRoot` (id 9316) x 3718; `Snail` (id 9317) x 3900; `FallingStone` (id 9318) x 4170, `ahead`; `YellowMob` (id 9319) x 4330, `offNeg` 2, `offPos` 2.
+- A tree: the trunk (id 9320) x 3330 under a broad crown (id 9321).
+
+### forest-eaves
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 2 of 18 (1200 px, 1.9 screens, x 4560-5760) |
+| Role | combination |
+| Shape | pits, two pits crossed by a rotten log each, with an islet between |
+| Purpose | Cross two pits on rotten logs in the owl's dark, freeze on an islet under a swarm that rises and falls, jump a low bat and wait for a leading stone. |
+| Introduces | - |
+| Develops | owl: the sight is crossed by hops from log to islet and from islet to log, two in a spell of dark, never a wait on a log |
+| Combines | owl + crumble-support: a log gives way under a hero who stands on it, so the hops run in one spell of dark and every stop is on the ground or the islet; mosquito-swarm + owl: the swarm rises over the islet, so the hero stands on its left half and crosses while it is high; bat-enemy + falling-stone: the low bat is jumped, and a leading stone lands beyond it |
+| Mastered route | 12.70 s from the entrance (`Forest4RoomsTest.eavesIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 19.60 s from any of them, and 12.92 to 19.80 s with the longer-warnings assist, the waits for the owl and the swarm included): a stop on the ground short of the pit, log and islet in one spell of dark, a wait for the swarm, islet and log and ground in the next, two blocks, the low bat jumped, the leading stone |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the last jump is made about 15 s into the route. A hero who does not look at the owl dies at every start (0 of 300) and one who walks into the low bat dies at every start (0 of 300) (`Forest4RoomsTest.eavesKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | owl@4890, crumble-support@4968, mosquito-swarm@5140, crumble-support@5232, bat-enemy@5440, falling-stone@5680 |
+| Beat time | 12.70 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside mosquito-swarm (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the logs in `forest-2`, the swarm in `forest-hollow` |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: the owl shuts its eyes every 4 s, the swarm rises and falls without end, the logs stand again when the room is entered again, and the stone falls once and is spent |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the owl over two rotten logs and a swarm over the islet |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1200 px instead of 1250; two rotten logs instead of four (a dark spell holds two jumps at most and a jump takes 0.9 s); the islet is 120 px wide; the owl stands at x 330 (the draft's x 640) so that the second chain is out of its sight and the entrance holds a pocket; the swarm hangs over the islet's right half; the vertical bat became a low horizontal one that is jumped (the vertical bat kept the owl's phase and never killed a walker); two blocks 32x24 were added for the jumps of D271; the RedMob at the end is cut (time). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 4710. |
+| Decisions | D72, D105, D220, D221, D228, D250, D271, D272 |
+
+- `Room` (id 9322, `leaves` 10), `RoomStart` (id 9323) (4568, 256), `RoomExit` (id 9324) x 5728-5744, y 256-304.
+- Floors: x 4560-4900 and x 5088-5208 (the islet) and x 5308-5760 top y 304, the pits between; blocks 32x24 at x 5344 and x 5532 (top y 280); walls (ids 9325, 9326).
+- `FallingPlatform` (ids 9332, 9333) x 4968 and x 5232, y 320, logs; `Owl` (id 9334) x 4890, y 104, on the snag (id 9335) x 4858; `MosquitoSwarm` (id 9336) x 5140, `isVertical`, `offPos` 5.25; `Bat` (id 9337) x 5440, y 288, horizontal, `offPos` 3; `FallingStone` (id 9338) x 5680, `ahead`.
+- A tree: the trunk (id 9339) x 4710 under a broad crown (id 9340).
+
+### forest-noose
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 3 of 18 (1250 px, 2 screens, x 5920-7170) |
+| Role | combination |
+| Shape | bumps, two stumps and a step 16 px up over the floor |
+| Purpose | Meet the snare: jump the loop, jump the loop under the hive's curtain in its calm, and hold for the jaws; the last snare lies behind a low bat that is jumped. |
+| Introduces | snare |
+| Develops | - |
+| Combines | snare + hanging-hive: a hero hung in the loop under the hive is stung, so the loop is jumped in the hive's calm and never walked into; snare + leg-hold: the loop lies a stride from the jaws, so the landing waits for the jaws to shut; bat-enemy + snare: the low bat flies over the loop's approach and is jumped |
+| Mastered route | 13.35 s from the entrance (`Forest4RoomsTest.nooseIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 18.20 s from any of them, and 14.18 to 19.10 s with the longer-warnings assist, the waits for the hive, the jaws and the bat included): the first loop jumped, the hive's calm and the second loop, a stump and a step up, the jaws, the bat and the last loop |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who walks into the loop under the hive dies at every start (0 of 300), one who does not wait for the jaws dies at every start (0 of 300) and one who walks into the bat dies at every start (0 of 300) (`Forest4RoomsTest.nooseKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | snare@6120, snare@6402, hanging-hive@6402, leg-hold@6600, snare@6672, leg-hold@6750, bat-enemy@6920, snare@7000 |
+| Beat time | 13.35 (`Forest4RoomsTest`) |
+| Jumps | 7 (`Forest4RoomsTest`) |
+| Jump chain | 4 beside snare (`Forest4RoomsTest`) |
+| First meeting | snare: beat 1, pocket at x 6132, standing in the first loop on safe floor, nothing lethal within 96 px (the pit is 188 px away): the tree whips up and holds him, harmless, and lets him down at 3 s (`FirstMeetingPocketTest.forest4NooseTheSnare`, acting `HELD`) |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: the snare never kills by itself and a hung hero is let down at 3 s (D251), the hive and the jaws run on their clocks, and the bat never stops |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the hive over the bent tree |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1250 px instead of 1300; two stump blocks 32x24, one after the loop under the hive (the chain pit, loop, stump, step) and one that the last loop is jumped onto (x 7050); the hive's period is 3.6 s and its curtain 0.9 s and it hangs at y 104 (higher, it read against the cloud at the contrast gate); the bat is low and horizontal at x 6920-6984 and is jumped before the last snare (the draft's bat at hanging height could not be dodged by a jump). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 6394. |
+| Decisions | D72, D105, D220, D221, D228, D251, D271, D272 |
+
+- `Room` (id 9341, `leaves` 10), `RoomStart` (id 9342) (5928, 256), `RoomExit` (id 9343) x 7138-7154, y 256-304.
+- Floors: x 5920-6320 top y 304, the pit x 6320-6368, x 6368-6540 top y 304, x 6540-6820 top y 288, x 6820-7170 top y 304; the stump x 6460-6492 and x 7050-7082 top y 280; walls (ids 9344, 9345).
+- `Snare` (ids 9352, 9353, 9357, 9359) x 6120, 6402, 6672 and 7000, bend left; `HangingHive` (id 9354) x 6402, y 104, `period` 3.6, `curtain` 0.9; `LegHold` (ids 9356, 9358) x 6600 and x 6750; `Bat` (id 9360) x 6920, y 288, horizontal, `offPos` 4.
+- A tree: the trunk (id 9355) x 6394.
+
+### forest-pebble
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 4 of 18 (1100 px, 1.7 screens, x 7344-8444) |
+| Role | combination |
+| Shape | pits, two steps and a gap before a ledge |
+| Purpose | Cross the owl's sight in two spells of dark with a plain stone in the way of every stop, then stop short of a leading stone's shards, outside the column of the plain stone that stands over the place one would stand. |
+| Introduces | - |
+| Develops | - |
+| Combines | owl + falling-stone: the owl forbids movement while its eyes are open and the plain stone forbids standing in its column, so the hero stands only on the safe floor between the columns; falling-stone + falling-stone: the leading stone's shards lie beside a plain stone's column, so the place to wait for it is short of that column |
+| Mastered route | 11.80 s from the entrance (`Forest4RoomsTest.pebbleIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 15.78 s from any of them, and 12.20 to 16.58 s with the longer-warnings assist): two hops up the steps outside the owl's sight, the gap and the first two stones in the first spell of dark, the thorn root and the step in the second, a stop short of the plain stone while the leading one lands, the last thorn root |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the second spell of dark ends about 9 s into the route. A hero who does not look at the owl dies at every start (0 of 300), one who runs on into the leading stone dies at every start (0 of 300) and one who stands under the plain stone beside its shards dies at every start (0 of 300) (`Forest4RoomsTest.pebbleKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | falling-stone@7694, owl@7860, proximity-thorn@7994, falling-stone@8194, proximity-thorn@8336 |
+| Beat time | 11.80 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside falling-stone (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the stones in `forest-0-stone` and `forest-gate` |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: a stone falls once and is spent, the owl shuts its eyes every 4 s, and every stop the route needs lies between the columns |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the owl over a floor of stone columns |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1100 px instead of 1300 and the beetle at its end is cut (a beetle that bursts after a runner has gone by is no obstacle, and the room had no time for it); the pit at the entrance is three steps and a gap (the chain of three jumps D271 asks for stands outside the owl's sight, so it costs no spell of dark); the owl stands at x 510 so that its sight (x 270 to 782) is crossed in two spells; two thorn roots instead of the stone at the pit, to give the jumps; the leading stone's zone starts 136 px before its column (a drop of 288 px, `docs/TRAPS.md`). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 7448. |
+| Decisions | D72, D105, D220, D228, D229, D250, D271, D272 |
+
+- `Room` (id 9361, `leaves` 10), `RoomStart` (id 9362) (7352, 256), `RoomExit` (id 9363) x 8412-8428, y 256-304.
+- Floors: x 7344-7534 top y 304, the steps x 7534-7566 top y 288 and x 7566-7598 top y 272, the gap x 7598-7646, the floor x 7646-8104 top y 304, the ledge x 8104-8244 top y 288, x 8244-8444 top y 304; walls (ids 9364, 9365).
+- `Owl` (id 9372) x 7854, y 136, on the snag (id 9373) x 7822; `FallingStone` (ids 9374, 9375) x 7694 and x 7794, plain; `ThornRoot` (id 9376) x 7994; `FallingStone` (id 9377) x 8194, plain, and (id 9378) x 8224, `ahead`; `ThornRoot` (id 9379) x 8336.
+- A tree: the trunk (id 9380) x 7448 under a broad crown.
+
+### forest-roots
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 5 of 18 (1160 px, 1.8 screens, x 8608-9768) |
+| Role | combination |
+| Shape | shelves, two one-way shelves above the floor for the Mushroom |
+| Purpose | Cross the owl's sight in two spells of dark by a row of three stumps, draw a beetle from the near side of a lance root, jump the pit under the bat when it is low and the thorn root after it. |
+| Introduces | - |
+| Develops | owl: the sight is crossed by jumps from stump to stump, three in a row between two stops, not by walking |
+| Combines | beetle + clocked-column: the way back from a committed beetle ends at a lance root, so the beetle is drawn from the near side of the burl and the burl's column is left clear |
+| Mastered route | 12.25 s from the entrance (`Forest4RoomsTest.rootsIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.27 s from any of them, and 14.25 to 19.70 s with the longer-warnings assist, the waits for the lance root and the bat included): a stump, then three stumps in one spell of dark, the lance root in its calm, the beetle drawn and left to burst, the pit when the bat is low, the thorn root |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the last jump is made about 12 s into the route. A hero who does not look at the owl dies at every start (0 of 300), one who goes past the beetle undrawn dies at every start (0 of 300), and one who jumps the pit without a look at the bat dies from about half of the moments tried (1800 of 3600 pass, a rhythm obstacle as the lance root is) (`Forest4RoomsTest.rootsKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | owl@9020, clocked-column@9348, beetle@9428, bat-enemy@9528, proximity-thorn@9648 |
+| Beat time | 12.25 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside owl (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the lance root in `forest-fissure`, the beetle in `forest-quill`, the bat and the thorn root earlier still |
+| Optional | the Mushroom (id 95) on the lower shelf, x 9336 (y 160), reached from the floor by a rotten log and that shelf (`Forest4RoomsTest.rootsMushroomIsReachable`, from sixteen starts); not on the required route; what crumbles on the way stands again when the room is entered again |
+| D26 | the exit is reachable: each stone and stump is solid, the lance root sinks every period, the beetle bursts once and the bat never stops; the Mushroom is a pickup, never required |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the row of three stumps under the owl, and the Mushroom on the high shelf over the beetle |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1160 px instead of 1350; the lance root stands out of the owl's sight (a root and an owl keep different clocks, so a crossing in its calm would stop the hero in the owl's open eyes under the longer-warnings assist); the pit under the owl is three stumps (the D271 chain); the beetle stands between the lance root and the pit, not between two roots; the owl stands at x 400 so that its sight (x 160 to 672) is crossed in two spells; the Mushroom lies on the lower of two one-way shelves (the upper holds nothing: the moon of the sky layer, fixed at the screen's right edge, lowers a pickup's outline there at the contrast gate), reached by a rotten log (the draft's three logs would put a second crumbling step in the way); the portal of the cave on the right ledge is not built here. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 8712. |
+| Decisions | D72, D105, D220, D228, D229, D250, D271, D272 |
+
+- `Room` (id 9382, `leaves` 10), `RoomStart` (id 9383) (8616, 256), `RoomExit` (id 9384) x 9736-9752, y 256-304.
+- Floors: x 8608-9488 top y 304, the pit x 9488-9536, x 9536-9768 top y 304; stumps (blocks) 32x24 at x 8808, 9048, 9138 and 9228; shelves (`Platform`, ids 9393, 9394) x 9320-9384 top y 176 and x 9400-9464 top y 112; walls (ids 9385, 9386).
+- `Owl` (id 9395) x 9008, y 96, on the snag (id 9396) x 8976; `Lance Root` (id 9397) x 9348, period 4.0; `Beetle` (id 9398) x 9428, `offPos` 2; `FallingPlatform` (id 9399) x 9276, y 240, a log; `Bat` (id 9400) x 9528, y 190 to 290; `ThornRoot` (id 9401) x 9648; the Mushroom (id 95) x 9336, y 160.
+- A tree: the trunk (id 9402) x 8712 under a broad crown.
+
+### forest-gorge
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 6 of 18 (1168 px, 1.8 screens, x 9936-11104) |
+| Role | combination |
+| Shape | rise, three steps up from the floor after the platform, so the room ends 48 px higher than it began |
+| Purpose | Ride a running platform under a swinging thorn vine by walking back from the vine, climb the steps, and cross a pit by a rotten log when the bat under it is low. |
+| Introduces | - |
+| Develops | - |
+| Combines | running-platform + thorn-vine: the vine swings through the platform's whole ride, so the hero boards at the near end, walks on the plank with the vine's swing and leaves at the far end; crumble-support + bat-enemy: the rotten log gives only a moment to leave, so the hero takes the log only when the bat under it is low |
+| Repeats | bat-enemy, proximity-thorn |
+| Mastered route | 14.40 s from the entrance (`Forest4RoomsTest.gorgeIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 19.05 s from any of them, the same with the longer-warnings assist, the waits for the platform and the bat included): board the platform as it comes back, walk back from the vine, leave at the far end, three steps, the pit by the log when the bat is low, the thorn root |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who rides the platform standing dies at every start (0 of 300) and one who leaves the log without a look at the bat dies from two starts in three (94 of 300 pass: a rhythm obstacle, as the bat of `forest-roots`) (`Forest4RoomsTest.gorgeKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | running-platform@10220, thorn-vine@10304, crumble-support@10732, bat-enemy@10828, proximity-thorn@10976 |
+| Beat time | 14.40 (`Forest4RoomsTest`) |
+| Jumps | 8 (`Forest4RoomsTest`) |
+| Jump chain | 4 beside thorn-vine (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the platform, the vine, the rotten log, the bat and the thorn root were all met in `forest-1` to `forest-3` |
+| Optional | the Bat ingredient (id 94) on the one-way shelf, x 10672, reached from the floor by a rotten log and the shelf (`Forest4RoomsTest.gorgeBatIsReachable`, from sixteen starts); not on the required route; what crumbles on the way stands again when the room is entered again |
+| D26 | the exit is reachable: the platform and the vine repeat for ever and the platform comes back to the near bank, the steps are solid and the bat never stops; the Bat is a pickup, never required |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the vine swinging over the platform, and the Bat on the high shelf over the steps |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: the magpie is cut (a magpie's snag stands 200 px tall, so on the steps' floor its top lies at y 56 and reads against the moon at the screen's edge, which the contrast gate refuses at every x tried, and a magpie nearer the start would throw its cone on the moving plank); 1168 px instead of 1400; one running platform instead of two, 96 px of travel, and the vine hangs 204 px high over it as in `forest-swing` (the draft's vine at y 40 hung out of reach); the vine's period equals the platform's cycle (3.84 s) so that a hero who stands on the plank meets it at every start; one rotten log with a vertical bat over the pit instead of two logs (the draft's bat crossed the log's column, which the contrast gate refuses); three 16 px steps up (shape rise and the D271 jumps); the Bat lies on a one-way shelf over the steps, reached by a rotten log. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 10040. |
+| Decisions | D72, D105, D220, D228, D229, D271, D272 |
+
+- `Room` (id 9404, `leaves` 10), `RoomStart` (id 9405) (9944, 256), `RoomExit` (id 9406) x 11072-11088, y 208-256.
+- Floors: x 9936-10204 top y 304, the pit x 10204-10396, x 10396-10444 top y 304, the steps x 10444-10492 top y 288 and x 10492-10540 top y 272, x 10540-10716 top y 256, the pit x 10716-10836, x 10836-11104 top y 256; the vine's rock x 10276-10356, y 0-192; walls (ids 9407, 9408).
+- `Escalator` (id 9417) x 10220, y 272, 64 px wide, `offPos` 3 (its left edge runs to x 10316); `ThornVine` (id 9418) x 10304, y 204, `amplitude` 50, `period` 3.84, `phase` 2.3, `tether` 12; `FallingPlatform` (id 9419) x 10628, y 192, a log, and (id 9420) x 10732, y 256, a log; `Bat` (id 9421) x 10828, y 142 to 242; `ThornRoot` (id 9422) x 10976; the Bat ingredient (id 94) x 10696, y 112 on the one-way shelf (id 9416) x 10672-10736, top y 128.
+- A tree: the trunk (id 9423) x 10040 under a broad crown.
+
+### forest-midges
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 7 of 18 (1300 px, 2 screens, x 11264-12564) |
+| Role | combination |
+| Shape | descent, the floor steps down 32 px after the stump and ends 48 px lower than it began |
+| Purpose | Jump the first loop only while the swarm that sinks through the hanging place is low, jump the loop in the snail's sight, hop the low swarm and the last loop, then the pit. |
+| Introduces | - |
+| Develops | - |
+| Combines | snare + mosquito-swarm: a hero hung in the loop is stung when the swarm sinks through the hanging place, and a hero in the air over the loop is stung when it is high, so the loop is jumped while the swarm is low; snare + snail: the second loop lies in the snail's sight, a hero hung in it hangs above the gob and is let down at 3 s; mosquito-swarm + snail: the low swarm lies beyond the snail, so the snail is killed from a safe stand before the swarm is hopped |
+| Repeats | snare, mosquito-swarm, snail, leg-hold |
+| Mastered route | 12.77 s from the entrance (`Forest4RoomsTest.midgesIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.07 s from any of them, and 13.60 to 17.90 s with the longer-warnings assist, the wait for the swarm, the gob and the snail included): the first loop when the swarm is low, a stump, the second loop, the snail from a stand where its gob can be hopped, the low swarm, the last loop, the pit and the jaws, which are crossed shut |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the last jump is made about 13 s into the route. A hero who walks into the loops dies at every start (0 of 300), one who walks into the low swarm dies at every start (0 of 300), one who does not wait for the jaws dies at every start (0 of 300), and one who jumps the first loop without a look at the sinking swarm passes 188 of 300 starts, a rhythm obstacle (`Forest4RoomsTest.midgesKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | snare@11560, mosquito-swarm@11564, snare@11764, snail@11994, mosquito-swarm@12084, snare@12254, leg-hold@12474 |
+| Beat time | 12.77 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside mosquito-swarm (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the snare was met in `forest-noose`, the swarm in `forest-hollow` and the snail in `forest-1` |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: the snare never kills by itself and a hung hero is let down at 3 s (D251), the swarm and the snail run on their own clocks, and the pit is 48 px wide |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the swarm over the first loop |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1300 px as drafted, the floor 288, 320 and 336 high (descent) instead of 304 and 336; two stump blocks 32x24 (x 11364 and x 11624) for the jumps of D271 and a leg-hold at x 12474 after the pit, crossed shut (a hero who ran blind passed 2 of 100 tries without it); the swarm over the first loop sinks only 72 px (y 184 to 256) so that a hero hung in the loop is always stung within the 3 s of the hold; the third swarm is a low horizontal one at x 12084 to 12100 that is hopped, instead of one at the hanging height (a swarm that hangs over the last loop cannot be crossed by a jump); the draft's loop at y 336 and the YellowMob are cut for time. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 11368. |
+| Decisions | D72, D105, D220, D228, D271, D272 |
+
+- `Room` (id 9425, `leaves` 10), `RoomStart` (id 9426) (11272, 240), `RoomExit` (id 9427) x 12532-12548, y 288-336.
+- Floors: x 11264-11724 top y 288, x 11724-12354 top y 320, the pit x 12354-12402, x 12402-12564 top y 336; the stumps x 11364-11396 and x 11624-11656 top y 264; walls (ids 9428, 9429).
+- `Snare` (ids 9435, 9437, 9440) x 11560, 11764 and 12254, bend left; `MosquitoSwarm` (id 9436) x 11564, y 184 to 256, vertical, and (id 9439) x 12084, y 296, horizontal, `offPos` 1; `Snail` (id 9438) x 11994; `LegHold` (id 9441) x 12474, y 320.
+- A tree: the trunk (id 9442) x 11368 under a broad crown (id 9443).
+
+### forest-warren
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 8 of 18 (1290 px, 2 screens, x 12736-14026) |
+| Role | combination |
+| Shape | tunnel, two ceilings 48 px over the floor (x 13096-13256 and x 13556-13716) with a hedgehog under each |
+| Purpose | Cross shut jaws, strike a hedgehog soft under a low ceiling, hop stump and pit under the flying beetle's line, strike the second hedgehog, wait for the leading stone, and jump the last pit. |
+| Introduces | - |
+| Develops | - |
+| Combines | leg-hold + hedgehog: the jaws lie at the first tunnel's mouth, so the hero crosses them shut and then strikes the hedgehog as it unrolls, where the ceiling leaves no room to jump; flying-beetle + hedgehog: the beetle's line lies between the two tunnels, over a stump and a pit, so the hero hops them in its sight and never stands still under it |
+| Repeats | leg-hold, hedgehog, flying-beetle, falling-stone |
+| Mastered route | 15.50 s from the entrance (`Forest4RoomsTest.warrenIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.18 s from any of them, and 17.17 to 17.18 s with the longer-warnings assist, the waits for the jaws, the hedgehogs and the stone included): a stump and a pit, the jaws, the first hedgehog, a stump, a pit and a stump, the second hedgehog, the leading stone and the last pit |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the last jump is made about 15 s into the route. A hero who does not wait for the jaws, one who walks on into the hedgehogs, one who does not wait for the leading stone and one who stands in the flying beetle's line all die at every start (0 of 300 each, `Forest4RoomsTest.warrenKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | leg-hold@13026, hedgehog@13186, flying-beetle@13436, hedgehog@13636, falling-stone@13846 |
+| Beat time | 15.50 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside flying-beetle (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the leg-hold, the hedgehog, the flying beetle and the stone were met in `forest-1` to `forest-3` |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: the jaws shut, the hedgehogs unroll in their cycle, the beetle is a dive that a hero who keeps moving leaves behind, the stone falls once, and the pits are 48 px wide |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the low ceilings with a hedgehog under each |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1290 px instead of 1300; the ground is no longer flat: two pits (x 12906-12954 and x 13376-13424, then x 13886-13934) and three stump blocks 32x24 give the jumps of D271, both tunnels are 160 px long (the draft's first was 200); the flying beetle's line is 48 px (shorter lines read against the stump or the crown at the contrast gate), over the stretch between the tunnels (not at a tunnel's mouth, where its frame would cross the ceiling), and it hangs 64 px over the floor, lower than the draft's y 228; the YellowMob is cut for time; the leading stone's zone is 152 px (a shorter one let a hero walk on at every start). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 13036. |
+| Decisions | D72, D105, D220, D228, D271, D272 |
+
+- `Room` (id 9444, `leaves` 10), `RoomStart` (id 9445) (12744, 256), `RoomExit` (id 9446) x 13994-14010, y 256-304.
+- Floors: x 12736-12906, x 12954-13376, x 13424-13886 and x 13934-14026 top y 304, the pits between them; the stumps x 12806-12838, x 13286-13318 and x 13478-13510 top y 280; the ceilings x 13096-13256 and x 13556-13716, y 176-256; walls (ids 9447, 9448).
+- `LegHold` (id 9458) x 13026; `Hedgehog` (ids 9459, 9461) x 13186 and x 13636; `FlyingBeetle` (id 9460) x 13436, y 208, `offNeg` 3; `FallingStone` (id 9462) x 13846, striking ahead.
+- A tree: the trunk (id 9463) x 13036 under a broad crown (id 9464).
+
+### forest-pack
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 9 of 18 (1000 px, 2 screens, x 14192-15192) |
+| Role | combination |
+| Shape | rise, the floor climbs 64 px in four 16 px steps at the end (y 304 to 240) |
+| Purpose | Jump a thorn root, stop in front of a stump with a wolf that answers a swing, jump its lunge so it runs under the hero into the stump and land on its back while it recovers, wait for the leading stone, climb four steps and strike the YellowMob. |
+| Introduces | - |
+| Develops | wolf: the stump behind the hero stops the lunge where he can land on the wolf's back (D165), the answer the plain floor does not give (it runs on 118 px past him) |
+| Combines | wolf + proximity-thorn: the root lies before the stump, so he jumps it and then must stand still, in the wolf's sight, for the fight |
+| Repeats | proximity-thorn, wolf, falling-stone, yellowmob |
+| Mastered route | 12.35 s from the entrance (`Forest4RoomsTest.packIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.85 s from any of them, and 12.77 to 18.27 s with the longer-warnings assist, the wait for the wolf and for the stone included; how long he waits depends on where the wolf trots when he arrives): the root, the stump, the stand, the jump of the lunge and the stomp, the leading stone, four steps and the YellowMob |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the last step is made about 12 s into the route. A hero who stands and does not jump the lunge, one who runs on past the wolf, one who does not wait for the leading stone and one who walks into the thorn root all die at every start (0 of 300 each, `Forest4RoomsTest.packKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | proximity-thorn@14342, wolf@14650, falling-stone@14712, yellowmob@15132 |
+| Beat time | 12.35 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 4 beside yellowmob (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the wolf, the thorn root, the stone and the YellowMob were met in `forest-1` to `forest-3` |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: the wolf's lunge is a fixed line that a jump clears and the stump stops, its recovery lasts 0.5 s, the stone falls once, and the steps are 16 px |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the stump with the wolf's range beyond it |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1000 px instead of 1350 (the wolf's wait made the draft 23 s); the wolf's range is x 14522-14682 (the draft's 420) and the plain stone, the perch, the pit and both snares are cut: a snare under a wolf that bays out of reach was not lethal (the hung hero passed 300 of 300), and the second beat is a thorn root instead; a stump 32x24 stands 66 px short of the wolf's range, the answer the draft's flat floor lacked (the wolf runs 118 px past a hero who jumps its lunge and the swing at its wind-up makes it hop back: 364 of 1200 starts hung for ever); the floor climbs 64 px in four steps (D271 jumps) and the YellowMob stands on top. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 14296. |
+| Decisions | D72, D105, D115, D158, D165, D220, D228, D271, D272 |
+
+- `Room` (id 9465, `leaves` 10), `RoomStart` (id 9466) (14200, 256), `RoomExit` (id 9467) x 15160-15176, y 192-240.
+- Floors: x 14192-14944 top y 304, then four steps x 14944-14992 top y 288, x 14992-15040 top y 272, x 15040-15088 top y 256 and x 15088-15192 top y 240; the stump x 14424-14456 top y 280; walls (ids 9468, 9469).
+- `ThornRoot` (id 9476) x 14342; `Wolf` (id 9477) x 14650, range x 14522-14682 (`offNeg` 8, `offPos` 2); `FallingStone` (id 9478) x 14712, striking ahead; `YellowMob` (id 9479) x 15132, y 240.
+- A tree: the trunk (id 9480) x 14296 under a broad crown (id 9481).
+
+### forest-logs
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 10 of 18 (960 px, 1.5 screens, x 15360-16320) |
+| Role | combination |
+| Shape | bumps, a bank at the start, a hollow, then a hill of three steps up and two down (y 304 to 256) |
+| Purpose | Cross the trunk's line from behind a snare, go back over the snare into the hollow and let the trunk roll over, climb the hill it came from, wait for the jaws, jump the thorn root and wait for the leading stone. |
+| Introduces | - |
+| Develops | rolling-trunk: the snare lies between the hollow and the line, so the way back is a jump over the loop and then the drop into the hollow (a hero hung in the loop is safe under the trunk, and so a hero who is caught has no better answer than to jump) |
+| Combines | rolling-trunk + snare: the loop is on the road to the hollow, both ways; rolling-trunk + proximity-thorn + leg-hold: after the hill he waits for the jaws and jumps the root |
+| Repeats | snare, rolling-trunk, leg-hold, proximity-thorn, falling-stone |
+| Mastered route | 17.70 s from the entrance, 18.95 s with the longer-warnings assist (`Forest4RoomsTest.logsIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes in the same time, the trunk and the jaws are on fixed clocks): the hollow, the snare, the line, back over the snare into the hollow, out when the trunk is broken, the three steps up, the jaws shut, the thorn root, the stone, the exit; under the 20 s of D19 |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the trunk comes about 2.4 s in, the stone about 14 s in. A hero who stands where he crossed the line, one who does not wait for the jaws, one who does not wait for the leading stone and one who walks into the thorn root all die at every start (0 of 300 each, `Forest4RoomsTest.logsKillsAHeroWhoLeavesOutAnAnswer`), and a hero who runs back past the hollow and stands behind it dies at every one (`Forest4RoomsTest.logsLeavesNoPlaceBehindTheHollow`) |
+| Beats | snare@15510, rolling-trunk@15686, leg-hold@15860, proximity-thorn@16000, falling-stone@16200 |
+| Beat time | 17.70 (`Forest4RoomsTest`) |
+| Jumps | 7 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside rolling-trunk (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the trunk, the snare, the jaws, the root and the stone were met in `forest-3` and earlier in `forest-4` |
+| Optional | none; no coin and no page (the draft's cave portal `logs-den` waits for [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), as in `forest-roots`) |
+| D26 | the exit is reachable: the trunk rolls once and is gone, the hollow can be jumped out of, the steps are 16 px, the jaws shut for 2 s and the stone falls once |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the trunk on top of the hill with the snare before it |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 960 px instead of 1400 and ONE trunk, not two (two trunks, with the waits at each, ran to 22 s); the second hollow, the second snare line and the leg-hold between a line and a hollow are cut, the leg-hold stands after the hill; the thorn root stands on the flat after the hill, not on the bump (a thorn root needs 152 px of flat floor); the hill has three 24 px steps up so the climb is the chain of three required jumps beside the trunk (D271), and a bank 80 px high at the start stops the trunk (D244). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 15610. |
+| Decisions | D72, D105, D115, D221, D228, D244, D271, D272 |
+
+- `Room` (id 9482, `leaves` 10), `RoomStart` (id 9483) (15368, 176), `RoomExit` (id 9484) x 16288-16304, y 256-304.
+- Floors: the bank x 15360-15408 top y 224, x 15408-15440 top y 304, the hollow x 15440-15472 (floor y 352), x 15472-15638 top y 304, the hill's steps x 15638-15662 top y 288, x 15662-15686 top y 272, its top x 15686-15750 top y 256, then x 15750-15774 top y 272, x 15774-15798 top y 288, x 15798-16320 top y 304; walls (ids 9485, 9486).
+- `Snare` (id 9497) x 15510; `RollingTrunk` (id 9498) x 15686, line x 15550; `LegHold` (id 9499) x 15860; `ThornRoot` (id 9500) x 16000; `FallingStone` (id 9501) x 16200, striking ahead.
+- A tree: the trunk (id 9502) x 15610 under a broad crown (id 9503).
+
+### forest-hook
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 11 of 18 (1110 px, 1.7 screens, x 16480-17590) |
+| Role | combination |
+| Shape | ledges, a ledge 32 px high in the owl's sight, a stump after the leading stone and a stair of three 16 px rises (its two lower steps 32 px wide) to the yellow mob and a last drop of 16 px |
+| Purpose | Hop a snare and a puffball in one spell of the owl's dark, climb the ledge in the next, wait for the leading stone, hop the stump, climb the stair and strike the yellow mob. |
+| Introduces | - |
+| Develops | owl: the first thing in its sight is a floor trap to hop, so the hop must be made in one dark spell with a take-off and a landing clear of both traps |
+| Combines | owl + snare + puffball: the snare and the puffball stand 40 px apart in the owl's sight, one hop in the dark clears both and a hero who stands on either is seen; yellowmob + falling-stone: the stump and the stair lie in the stone's shards and the mob waits on top |
+| Repeats | owl, snare, puffball, falling-stone, yellowmob |
+| Mastered route | 13.07 s from the entrance (`Forest4RoomsTest.hookIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.57 s from any of them, and 13.48 to 17.38 s with the longer-warnings assist, the waits for the owl's dark and for the stone included): a stop short of the owl's sight, the hop over the snare and the puffball, the ledge, the wait for the leading stone, the stump, the stair and the yellow mob struck down; under the 20 s of D19 |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the last step is made about 13 s into the route. A hero who does not look at the owl and one who walks on under the leading stone die at every start (0 of 300 each, `Forest4RoomsTest.hookKillsAHeroWhoLeavesOutAnAnswer`); one who walks into the snare and the puffball passes half the starts, a rhythm obstacle (asserted under three quarters of the sample) |
+| Beats | snare@16780, puffball@16820, owl@16860, falling-stone@17240, yellowmob@17470 |
+| Beat time | 13.07 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 4 beside yellowmob (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the snare in `forest-noose`, the puffball in `forest-1`, the stone and the mob earlier |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: the owl shuts its eyes every 4 s, the snare and the puffball can be hopped, the stone falls once and is spent, the steps are 16 px and the yellow mob is struck down |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the owl over the snare and the puffball |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1110 px instead of 1300 (an owl's waits made the draft's route run past 20 s with the jumps D271 asks for); the bank that hides the hero from the owl and the second snare behind it are cut, and so are the low swarm and the cut of the snare in the dark (a hung hero who waits for the dark is a second answer the script does not measure); the bank became a ledge 32 px high in the owl's sight, and a stump and a stair of 16 px steps came instead of the swarm so that the room asks for 6 jumps and a chain of 4, and the last floor drops 16 px so that the ground ends within 48 px of where it began (the shape `ledges`, D272). A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 104. |
+| Decisions | D72, D105, D115, D220, D221, D228, D250, D271, D272 |
+
+- `Room` (id 9504, `leaves` 10), `RoomStart` (id 9505) (16488, 256), `RoomExit` (id 9506) x 17558-17574, y 224-272.
+- Floors: x 16480-17000 top y 304, the ledge x 17000-17080 top y 272, x 17080-17360 top y 304, the stair x 17360-17392 top y 288, x 17392-17424 top y 272 and x 17424-17550 top y 256 and the last drop x 17550-17590 top y 272; the stump x 17280-17312 top y 280; walls (ids 9507, 9508).
+- `Snare` (id 9519) x 16780; `Puffball` (id 9520) x 16820; `Owl` (id 9517) x 16860, y 104, on the snag (id 9518) x 16828; `FallingStone` (id 9521) x 17240, `ahead`; `YellowMob` (id 9522) x 17470, `offNeg` 2, `offPos` 2.
+- A tree: the trunk (id 9523) x 16584 under a broad crown (id 9524).
+
+### forest-combs
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 12 of 18 (950 px, 1.5 screens, x 17760-18710) |
+| Role | combination |
+| Shape | shaft, two lifts take the hero 56 and 56 px up by a route that is mostly vertical, and a drop of 112 px brings him back to the floor |
+| Purpose | Board a lift, leave it at the top only while the hive over the landing is clear, take a second lift higher, drop to the floor, strike the spider as it recovers, wait for the jaws, wait for the leading stone and strike the red mob. |
+| Introduces | - |
+| Develops | - |
+| Combines | running-platform + hanging-hive: the first lift tops out where the hive's band falls, so the hop off it is made only in the hive's calm, and the hop onto the second lift follows within a step; leg-hold + spider: the jaws stand inside the spider's range, so a hero who waits for them without striking it is bitten |
+| Repeats | running-platform, hanging-hive, spider, leg-hold, falling-stone, redmob |
+| Mastered route | 12.92 s from the entrance (`Forest4RoomsTest.combsIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.28 s from any of them, and 13.58 to 18.87 s with the longer-warnings assist, the waits for the lifts and the hives included): a stump, the hop onto the first lift, the hop off it in the hive's calm, a stump, the second lift, the drop, the spider baited and struck in its recovery, the jaws shut, the thorn root and the red mob struck down; under the 20 s of D19 |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the last jump is made about 12 s into the route. A hero who walks into the spider, one who does not strike the red mob and one who walks into the thorn root die at every start (0 of 300 each, `Forest4RoomsTest.combsKillsAHeroWhoLeavesOutAnAnswer`); one who hops off the first lift with no look at the hive and one who crosses the jaws without waiting pass part of the starts, rhythm obstacles (asserted under three quarters of the sample) |
+| Beats | running-platform@17928, hanging-hive@18014, running-platform@18120, leg-hold@18420, spider@18460, falling-stone@18570, redmob@18640 |
+| Beat time | 12.92 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 5 beside hanging-hive (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the lift, the hive, the spider, the leg-hold, the stone and the red mob were all met earlier |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: the lifts run all the time, the hive is calm most of its cycle, the spider can be struck, the jaws shut and the leading stone falls once and is spent |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the two lifts and the hive over the first |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 950 px instead of 1150 and rises of 56 px instead of 88 and 80 (a lift costs a wait and a ride, and the draft's route ran past 20 s); no ceiling block and no thread drop: a floor spider with a range stands over the jaws instead, and a leading stone before the red mob stops a runner who passes the rest, the second hive of the draft is cut (its trunk stood over the moon where the contrast gate refuses a trunk, and a second wait cost 2 s of the 20); the hives hang over the landings of the lifts. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 104. |
+| Decisions | D72, D105, D115, D220, D221, D228, D250, D271, D272 |
+
+- `Room` (id 9525, `leaves` 10), `RoomStart` (id 9526) (17768, 256), `RoomExit` (id 9527) x 18678, y 256.
+- Floors: x 17760-17912 top y 304, the ledge x 18000-18112 top y 248, the platform x 18192-18272 top y 192, x 18272-18710 top y 304; stumps x 17824-17856 and x 18060-18092 (top y 280 and 224) and a hidden block x 18000-18032, y 288-304 inside the ledge, on which the hive's trunk stands (its top must lie in the room, D162); walls (ids 9528, 9529).
+- `Escalator` (ids 9537, 9538) x 17928 and x 18120, vertical, 48 px of travel up; `HangingHive` (id 9539) x 18014, y 104, on its trunk (id 9540), `period` 3.6, `curtain` 0.9; `Spider` (id 9541) x 18460, `offNeg` 2; `LegHold` (id 9542) x 18420; `FallingStone` (id 9543) x 18570, `ahead`; `RedMob` (id 9544) x 18640.
+- A tree: the trunk (id 9545) x 17864 under a broad crown (id 9546).
+
+### forest-scar
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 13 of 18 (840 px, 1.3 screens, x 18880-19720) |
+| Role | combination |
+| Shape | descent, a bank 80 px high at the start, a hollow, a hill of three steps up and two down, the floor 80 px lower than the bank and a ledge of 16 px at the exit |
+| Purpose | Cross the trunk's line, go back into the hollow and let the trunk roll over, climb the hill it came from, then cross the owl's sight in its dark spells: hop a stump, jump the thorn root, strike the yellow mob and climb the last ledge. |
+| Introduces | - |
+| Develops | rolling-trunk: the hero meets the trunk with no snare and no leg-hold, so the whole answer is the hollow and the way out of it; owl: its sight begins where the hill ends, so the climb is made unseen and the walk that follows is made only in the dark |
+| Combines | owl + rolling-trunk: the trunk's hill ends where the owl's sight begins, a hero who waits out the trunk in the hollow arrives at the edge of the eyes with the clock of the owl already running; owl + proximity-thorn + yellowmob: the stump, the root and the mob stand in its sight, and the stroke at the mob is made only in the dark |
+| Repeats | rolling-trunk, owl, proximity-thorn, yellowmob |
+| Mastered route | 14.23 s from the entrance (`Forest4RoomsTest.scarIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.93 s from any of them, and 14.65 to 18.00 s with the longer-warnings assist, the waits for the trunk and for the owl's dark included): the hop over the hollow, the line, back into the hollow, out when the trunk is broken, the three steps up, a stop short of the owl's sight, the stump, the thorn root, the yellow mob struck down in the dark and the ledge; under the 20 s of D19 |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the trunk comes about 4 s in, the owl's sight about 9 s in. A hero who does not look at the owl, one who stands where he crossed the line, one who walks into the thorn root and one who does not strike the mob die at every start (0 of 300 each, `Forest4RoomsTest.scarKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | rolling-trunk@19206, proximity-thorn@19520, owl@19540, yellowmob@19610 |
+| Beat time | 14.23 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside rolling-trunk (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the trunk, the owl, the root and the mob were met earlier in `forest-4` and in `forest-3` |
+| Optional | none; no coin and no page (the draft's hard den with one coin waits for [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), as in `forest-roots` and `forest-logs`) |
+| D26 | the exit is reachable: the trunk rolls once and is gone, the hollow can be jumped out of, the owl shuts its eyes every 4 s for longer than a hop, the root pops and sinks and the mob is struck down |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the hollow under the hill with the trunk on top of it |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 840 px instead of 1450 (a route with the trunk, the hollow and the owl over the whole of it ran to 23 s with the waits); the owl no longer watches the trunk's line, its sight begins where the hill ends, so the hollow does not hide the hero from the owl and the owl's part is a separate beat; the magpie and its cone are cut (its snag is 200 px tall and reaches the moon on any floor above 304, as in `forest-gorge`); the hard den's portal is not built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); a hill of three steps (as in `forest-logs`) stands under the trunk for the jumps D271 asks for, and a stump and a ledge of 16 px at the exit; the yellow mob stands on the floor before the ledge. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 19130. |
+| Decisions | D72, D105, D115, D221, D228, D244, D250, D271, D272 |
+
+- `Room` (id 9547, `leaves` 10), `RoomStart` (id 9548) (18888, 176), `RoomExit` (id 9549) x 19688-19704, y 240-288.
+- Floors: the bank x 18880-18928 top y 224, x 18928-18960 top y 304, the hollow x 18960-18992 (floor y 352), x 18992-19158 top y 304, the hill's steps x 19158-19182 top y 288, x 19182-19206 top y 272, its top x 19206-19270 top y 256, then x 19270-19294 top y 272, x 19294-19318 top y 288, x 19318-19672 top y 304, the ledge x 19672-19720 top y 288; the stump x 19360-19392 top y 280; walls (ids 9550, 9551).
+- `RollingTrunk` (id 9566) x 19206, line x 19070; `Owl` (id 9564) x 19540, y 104, on the snag (id 9565) x 19588; `ThornRoot` (id 9567) x 19520; `YellowMob` (id 9568) x 19610.
+- A tree: the trunk (id 9569) x 19130 under a broad crown (id 9570).
+
+### forest-spines
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 14 of 18 (1066 px, 1.7 screens, x 19888-20954) |
+| Role | combination |
+| Shape | tunnel, one ceiling 48 px over the floor (x 20394-20554) with a hedgehog under it, and a stretch of open floor under a swarm before it |
+| Purpose | Strike a hedgehog soft where a swarm hangs over the hop that would clear it, hop a stump, strike the second hedgehog under a low ceiling, hop stump, pit and stump in a row, and strike the yellow mob that waits at the end. |
+| Introduces | - |
+| Develops | - |
+| Combines | hedgehog + mosquito-swarm: the swarm sweeps 64 px over the first hedgehog at a height a walker passes under and a jumper does not, so the hop that would clear the hedgehog meets the swarm and the hero waits for it to unroll; hedgehog + yellowmob: the hedgehog's wait is learned twice and the mob at the end is the one that is struck at once |
+| Repeats | hedgehog, mosquito-swarm, yellowmob |
+| Mastered route | 13.45 s from the entrance (`Forest4RoomsTest.spinesIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 14.45 s from any of them, and 14.28 to 15.28 s with the longer-warnings assist, the waits for the hedgehogs included): a stump and a pit, the first hedgehog struck as it unrolls under the swarm, a stump, the second hedgehog struck in the tunnel, a stump, a pit and a stump, the yellow mob |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the second hedgehog is met about 7 s in. A hero who walks on into the hedgehogs, one who hops the first hedgehog under the swarm and one who does not strike the mob die at every start (0 of 300 each, `Forest4RoomsTest.spinesKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | mosquito-swarm@20184, hedgehog@20218, hedgehog@20464, yellowmob@20874 |
+| Beat time | 13.45 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside yellowmob (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the hedgehog, the swarm and the mob were met in `forest-3` and earlier in `forest-4` |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: the hedgehogs unroll in their cycle and are struck soft, the swarm hangs above a walker's head, the pit is 48 px wide and the mob is struck down |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the swarm over the first hedgehog and the low ceiling over the second |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1066 px instead of 1450 (the route is 13.5 to 15.3 s); the snail and its line are cut (a third wait did not fit, and the second hedgehog already stands in a tunnel); the magpie and its cone are cut (its snag is 200 px tall and reaches the moon on any floor above 304, as in `forest-gorge`); the two hedgehogs are no longer out of step side by side: the first stands under a swarm on open floor, the second in a tunnel; four stumps and two pits (x 20058-20106 and x 20664-20712) give the jumps of D271. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 20018. |
+| Decisions | D72, D105, D220, D221, D228, D271, D272 |
+
+- `Room` (id 9571, `leaves` 10), `RoomStart` (id 9572) (19896, 240), `RoomExit` (id 9573) x 20922-20938, y 256-304.
+- Floors: x 19888-20058, x 20106-20664 and x 20712-20954 top y 304, the pits between them; the stumps x 19958-19990, x 20304-20336, x 20576-20608 and x 20766-20798 top y 280; the ceiling x 20394-20554, y 176-256; walls (ids 9574, 9575).
+- `Hedgehog` (ids 9584, 9586) x 20218 and x 20464; `MosquitoSwarm` (id 9585) x 20184, y 226, horizontal, `offPos` 4; `YellowMob` (id 9587) x 20874.
+- A tree: the trunk (id 9588) x 20018 under a broad crown (id 9589).
+
+### forest-wake
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 15 of 18 (1090 px, 1.7 screens, x 21120-22210) |
+| Role | combination |
+| Shape | flat, one floor from end to end with no pit and no step over 16 px (a 16 px stump at x 70 and x 802), and a ceiling 208 px long, 48 px over the floor, in the middle |
+| Purpose | Hop a leg-hold and a snare in one dark spell of the owl, slip under the ceiling that hides him from it, strike the hedgehog when it has unrolled, hop the thorn root and the stump, jump the low bat and hop the last jaws. |
+| Introduces | - |
+| Develops | owl: the owl watches only the first stretch, and the ceiling is the place the hero reaches in its dark and rests in |
+| Combines | owl + leg-hold: the jaws and the snare stand in the owl's sight, one dark spell holds both hops, and a hero who walks into the owl's open eyes is seen, hedgehog + ceiling: the hedgehog stands under a 48 px roof where it cannot be hopped, and it rolls up as the hero comes, so he waits for it to unroll and strikes it soft, bat-enemy + thorn-root: the root and the stump come first and the low bat after them is jumped as it turns |
+| Repeats | owl, leg-hold, snare, hedgehog, proximity-thorn, bat-enemy |
+| Mastered route | 12.95 s from the entrance (`Forest4RoomsTest.wakeIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.35 s from any of them, and 12.03 to 16.05 s with the longer-warnings assist, the waits for the owl's dark and for the hedgehog included): the stump, a stop short of the owl's sight, the hops over the jaws and the snare, the walk under the ceiling, the hedgehog struck when it has unrolled, the thorn root, the stump, the low bat jumped as it turns and the last jaws; under the 20 s of D19 |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the hedgehog is met about 6 s in. A hero who walks on into the hedgehog and one who walks into the low bat die at every start (0 of 300 each) and one who does not look at the owl dies at all but 5 of 300 (`Forest4RoomsTest.wakeKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | leg-hold@21270, snare@21365, owl@21490, hedgehog@21680, proximity-thorn@21830, bat-enemy@21980, leg-hold@22090 |
+| Beat time | 12.95 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside owl (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the hedgehog in `forest-3`, the thorn root, the leg-hold and the snare earlier |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: the owl shuts its eyes every 4 s for 2.8 s, the hedgehog unrolls every cycle and is soft when struck, the root, the stump and the jaws can be hopped and the bat turns |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the ceiling over the hedgehog |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft). Deviations from the draft, decided by the author 2026-12-13: the shape is `flat`, so the draft's pit and hollow are floor traps (a leg-hold and a snare, a thorn root and a stump) and the rolling trunk and its hollow are cut (a trunk needs a 48 px hollow, which is a step), the thorn root stands in its place. 1090 px instead of 1500, the red mob is cut, the room stands before `forest-pale` and not after `forest-watch` (the author, 2026-12-13: two `flat` rooms may not be neighbours, D272), the hedgehog stands under a 208 px ceiling out of the owl's sight (on open floor it is passed while soft and was no obstacle), the bat is low and horizontal and is jumped. Built, measured with a scripted hero, not yet played. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 104. |
+| Decisions | D72, D105, D220, D221, D228, D250, D271, D272 |
+
+- `Room` (id 9590, `leaves` 10), `RoomStart` (id 9591) (21128, 256), `RoomExit` (id 9592) x 22178-22194, y 256-304.
+- Floor: x 21120-22210 top y 304 (id 9595), stumps (ids 9596, 9598) x 21190-21222 and x 21922-21954, top y 288, ceiling (id 9597) x 21530-21738, y 176-256, walls (ids 9593, 9594).
+- `Owl` (id 9599) x 21490, snag (id 9600), `LegHold` (ids 9601, 9606) x 21270 and x 22090, `Snare` (id 9602) x 21365, `Hedgehog` (id 9603) x 21680, `ThornRoot` (id 9604) x 21830, `Bat` (id 9605) x 21980, horizontal, 48 px.
+
+### forest-pale
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 16 of 18 (1080 px, 1.7 screens, x 22384-23464) |
+| Role | combination |
+| Shape | shelves, two one-way stones flush with the floor over the last pit (the room also has two pits and a 32 px and a 48 px step up) |
+| Purpose | Cross a bramble's lane to a 32 px ledge in its rest, hop a rotten log over a pit to land beside a second arm and cross that in its rest to the next ledge, pass a lance root in its calm, and hop the last pit over its stones as the bat rises and falls. |
+| Introduces | - |
+| Develops | - |
+| Combines | bramble + crumble-support: the log holds only moments, so the hero cannot wait on it and lands beside the second arm, whose clock he has read from the first ledge; clocked-column + bat-enemy: a lance root at the last pit's lip and a bat over its stones, both read before the hop |
+| Repeats | bramble, crumble-support, clocked-column, bat-enemy |
+| Mastered route | 11.47 s from the entrance (`Forest4RoomsTest.paleIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 17.87 s from any of them, and the same with the longer-warnings assist, the waits included): wait for the first arm's rest and hop the 32 px step, hop the log and the pit as the second arm rests, cross its lane and hop up the ledge, drop to the floor, pass the lance root in its calm, hop the stone and the pit as the bat is low |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the second arm is met about 4 s in. A hero who does not wait for the lance root dies at every start (0 of 300), one who crosses the arms without looking passes 73 of 300 and one who does not look at the bat 136 of 300 (rhythm obstacles, asserted under a third and under a half, `Forest4RoomsTest.paleKillsAHeroWhoLeavesOutAnAnswer`) |
+| Beats | bramble@22620, crumble-support@22828, bramble@22932, clocked-column@23252, bat-enemy@23368 |
+| Beat time | 11.47 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside bramble (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the bramble was met in `forest-3`, the lance root, the rotten log and the bat earlier in `forest-4` |
+| Optional | none; no coin and no page; the soft cave of the draft ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) is not built |
+| D26 | the exit is reachable: both arms have a rest in every cycle, the log holds long enough for the hop onto the ledge, the lance root has a calm and the bat is low for the hop |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the second arm over the landing beyond the log and the stones over the last pit |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1080 px instead of 1300; the ground steps up 32 px and 48 px (the arms stand at the faces) and drops 80 px after the second ledge; the lance root's jet lasts 1.5 s of a 3.2 s cycle; two one-way stones lie over the last pit; the cave portal is not built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)) |
+| Decisions | D72, D105, D220, D221, D228, D271, D272 |
+
+- `Room` (id 9609, `leaves` 10), `RoomStart` (id 9610) (22392, 256), `RoomExit` (id 9611) x 23432-23448, y 256-304.
+- Floors: x 22384-22684 top y 304 (id 9614), x 22684-22794 and x 22904-23024 top y 272 (ids 9615, 9616, the pit between them x 22794-22904 with the log), x 23024-23124 top y 224 (id 9617, the ledge), x 23124-23304 top y 304 (id 9618) and x 23400-23464 top y 304 (id 9619); one-way stones (ids 9620, 9621) x 23312-23344 and x 23360-23392, top y 304; walls (ids 9612, 9613).
+- `Bramble` (ids 9622, 9624) x 22620 (floor 304, root right at the ledge face x 22684, 64 px) and x 22932 (floor 272, root right at x 23024, 92 px); `FallingPlatform` log (id 9623) x 22828; `LanceRoot` (id 9625) x 23252; `Bat` (id 9626) x 23368, vertical, 100 px.
+
+### forest-watch
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 17 of 18 (1100 px, 1.7 screens, x 23616-24716) |
+| Role | combination |
+| Shape | flat, one floor from end to end with no pit and no step over 16 px (a 16 px stump at each end), and a slab 200 px long, 48 px over the floor, in the middle |
+| Purpose | Hop a leg-hold and a snare in one dark spell of the first owl, cross the slab that hides him from both owls, and when the second owl, half a cycle behind the first, has its eyes shut, hop a snare and a leg-hold in its dark and the last stump out of its sight. |
+| Introduces | - |
+| Develops | owl: two owls watch the room and their clocks are half a cycle apart, so the dark of one is the open eyes of the other, and the slab between their sights is where the hero rests and waits for the second owl's dark |
+| Combines | owl + leg-hold: the jaws stand in the owl's sight and the hop over them is made in one dark spell; owl + snare: the snare stands 95 px after the first jaws so both hops fit one spell (1.9 s of the 2.8 s), and the same pair is met again under the second owl |
+| Repeats | owl, leg-hold, snare |
+| Mastered route | 12.43 s from the entrance (`Forest4RoomsTest.watchIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes, at most 16.42 s from any of them, and 13.17 to 17.55 s with the longer-warnings assist, the waits for the owls' dark included): the stump, then a stop short of the first owl's sight until its eyes are shut, the hop over the jaws and the snare, the walk under the slab, a wait there until the second owl has shut its eyes, the snare, the jaws and the last stump; under the 20 s of D19 |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room: the second owl is met about 6 s in. A hero who does not look at the owls dies at every start (0 of 300) and one who leaves the slab without a look at the second owl passes 40 of 300 (a rhythm obstacle, asserted under half, `Forest4RoomsTest.watchKillsAHeroWhoDoesNotLook`) |
+| Beats | leg-hold@23766, snare@23851, owl@23986, snare@24306, owl@24316, leg-hold@24386 |
+| Beat time | 12.43 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside owl (`Forest4RoomsTest`) |
+| First meeting | none required: nothing is introduced; the owl was met in `forest-hush`, the snare in `forest-noose`, the leg-hold in `forest-3` |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: each owl shuts its eyes every 4 s for 2.8 s, the slab hides the hero from both, the jaws and the snares can be hopped and the stumps are 16 px |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the slab between the two owls |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author 2026-12-11 as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: 1100 px instead of 1500 (the draft's 16-20 s did not fit with the jumps D271 asks for); decided by the author 2026-12-13 the shape is `flat`: the draft's two pits are floor traps (leg-hold and snare, twice) and the hive, the leading stone and the yellow mob are cut; the slab is 200 px long, 80 px thick, and covers the whole stretch where both owls see (the owls stand 330 px apart so that the two sights overlap by 182 px only), the room stands after `forest-pale` (the author, 2026-12-13: two `flat` rooms may not be neighbours, D272), so there is no stretch to cross in the dark of both; the stumps give the jumps D271 asks for. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). One crowned tree (D162), x 104. |
+| Decisions | D72, D105, D220, D221, D228, D250, D271, D272 |
+
+- `Room` (id 9629, `leaves` 10), `RoomStart` (id 9630) (23624, 256), `RoomExit` (id 9631) x 24684-24700, y 256-304.
+- Floor: x 23616-24716 top y 304 (id 9634); stumps (ids 9635, 9637) x 23686-23718 and x 24496-24528, top y 288; the slab (id 9636) x 24066-24266, y 176-256; walls (ids 9632, 9633).
+- `Owl` (ids 9638, 9642) x 23986 and x 24316 (the second 2.0 s behind), snags (ids 9639, 9643); `LegHold` (ids 9640, 9645) x 23766 and x 24386; `Snare` (ids 9641, 9644) x 23851 and x 24306.
+
+### forest-flight
+
+| Field | Value |
+| --- | --- |
+| Level | forest-4, play order 5, room 18 of 18 (1200 px, 1.9 screens, x 24896-26096) |
+| Role | challenge |
+| Shape | climb, the floor stays flat and the route gains its 192 px by a tree: two one-way branches (64 px apart) up to a stone ledge, with the exit on the ledge |
+| Purpose | Run from a wall of thorns that comes once the hero crosses its line: jump a stump, a pit and a thorn root, stop for the leading stone, then climb the snag by its two branches onto the ledge and the way out before the wall takes him. |
+| Introduces | bramble-chase |
+| Develops | - |
+| Combines | bramble-chase + falling-stone: the stone stands 36 px short of the climb, so the one stop of the room is made with the wall coming; bramble-chase + branch-climb: the climb is three jumps in a row with the wall behind |
+| Repeats | proximity-thorn, falling-stone, branch-climb |
+| Mastered route | 10.30 s from the entrance (`Forest4RoomsTest.flightIsPassedFromEveryStart`, 1200 start moments one frame apart, every one passes in the same time, there is nothing on a clock; 10.72 s with the longer-warnings assist, the stone's wait is longer): 290 px of floor to the line, the stump, the pit, the thorn root, the leading stone, the two branches and the ledge. The wall is never closer than 209 px (2 s) to the hero's back |
+| First learning | not measured ([#135](https://github.com/jlogicgames/edgard_in_kimeria/issues/135)) |
+| Retry cost | the whole room, 10 s: the wall is met from the entrance and the climb ends it. A hero who stands 2.5 s anywhere on the way, one who does not wait for the leading stone and one who stays on the floor under the tree all die at every start (0 of 300 each, `Forest4RoomsTest.flightKillsAHeroWhoLeavesOutAnAnswer`); a stop of 2.0 s passes |
+| Beats | bramble-chase@24896, proximity-thorn@25516, falling-stone@25726, branch-climb@25826 |
+| Beat time | 10.30 (`Forest4RoomsTest`) |
+| Jumps | 6 (`Forest4RoomsTest`) |
+| Jump chain | 3 beside falling-stone (`Forest4RoomsTest`) |
+| First meeting | bramble-chase: beat 1, pocket at x 25146, short of its start line (x 25192) and 98 px past the torn earth, nothing lethal within 96 px of it: the wall heaves and throws its canes out and back, never past its 48 px of torn earth, and does not come (`FirstMeetingPocketTest.forest4FlightTheBrambleChase`, acting `LASH`) |
+| Optional | none; no coin and no page |
+| D26 | the exit is reachable: nothing in the room is on a clock, the hero chooses when the wall starts, the stone falls once, the branches are 64 px apart and the ledge 64 px over the upper one, and a 2 s stop is within the wall's lead |
+| Hints | none (forest-4 has none, D33) |
+| Landmark | the snag with its two branches at the foot of the ledge |
+| Status | new, [#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958) (card approved by the author as a draft; built, measured with a scripted hero, not yet played). Deviations from the draft: decided by the author 2026-12-13 the shape is `climb` and the trunk and the hollow go (a rolling trunk needs a 48 px hollow, which is a step), so the hedgehog's tunnel and the pit-and-hollow ground go with them; 1200 px instead of 1700 (the draft's 15 s); the way on is up a snag by two branches onto a ledge; the leading stone stands beside the climb (the threat of its chain); a stump, a pit and a thorn root give the jumps D271 asks for. A hero who ran blind passed 0 of 100 tries (`BlindRunnerTest`). |
+| Decisions | D72, D105, D220, D221, D228, D252, D271, D272 |
+
+- `Room` (id 9648, `leaves` 10), `RoomStart` (id 9649) (25000, 256), `RoomExit` (id 9650) x 26064-26080, y 64-112.
+- Floors: x 24896-25366 and x 25414-25912 top y 304 (ids 9653, 9654, the pit between them), the ledge x 25912-26096 top y 112 (id 9655); the stump (id 9656) x 25226-25258 top y 280; walls (ids 9651, 9652).
+- `BrambleChase` (id 9659) x 24896-24944, `start` x 25192; `ThornRoot` (id 9660) x 25516; `FallingStone` (id 9661) x 25726, striking ahead.
+- A snag (id 9662) x 25856 with two one-way branches (ids 9657, 9658) x 25826 (mirrored, y 240) and x 25872 (y 176); no crown (a snag stays crownless, D162).

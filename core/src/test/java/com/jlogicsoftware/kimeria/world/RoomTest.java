@@ -54,13 +54,18 @@ class RoomTest {
         return TiledMapData.load("tiles/" + name + ".tmx", assets);
     }
     private Player player() { return new Player(assets, game, 0, 0); }
-    /** The wolf rooms, the healer and the boss (D243). */
     /** forest-3 as entered, in its first room (#954). */
     private Level forestThreeStart() { map("forest-3"); return new Level(assets, game, player(), "forest-3", Rectangle::new); }
     /** forest-3 in {@code forest-glade}, the second room: most of these tests work in it. */
     private Level forestThree() { Level level = forestThreeStart(); to(level, "forest-glade"); return level; }
     /** Through the rooms to {@code room}, securing each on the way; no step when the hero is in it. */
     private void to(Level level, String room) { while (!level.currentRoomName().equals(room)) level.enterNextRoom(player()); }
+    /** forest-4 as entered, in its first room: the healer, the two ingredients and the boss (D243). */
+    private Level forestFour() { map("forest-4"); return new Level(assets, game, player(), "forest-4", Rectangle::new); }
+    /** Through the rooms to the one before the boss, where the healer stands; returns how many rooms the hero has been in, the first one too. */
+    private int toTheHealer(Level level) { int walked = 1; while (!level.healerAhead()) { level.enterNextRoom(player()); walked++; } return walked; }
+    /** forest-4's ingredient rooms: the Mushroom on a high ledge of the roots, the Bat on one of the gorge. */
+    private static final String MUSHROOM_ROOM = "forest-roots", BAT_ROOM = "forest-gorge";
     private Level forest() { map("forest-2"); return new Level(assets, game, player(), "forest-2", Rectangle::new); }
     /**
      * Test resource {@code tiles/practice-test.tmx}: forest-2's D24 practice stone, carryable torch and lever-lit torch
@@ -76,34 +81,37 @@ class RoomTest {
             .map(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::cast).findFirst().orElseThrow();
     }
 
+    private static com.jlogicsoftware.kimeria.tiled.TiledObject refillAt(Level level) {
+        var refill = new com.jlogicsoftware.kimeria.tiled.TiledObject(); // forest-4 authors none: one of the level's own kind, in its second room
+        refill.id = 2030; refill.type = "FireballRefill"; refill.name = "Fireball"; refill.x = 5000; refill.y = 204; // added after load: the layer offset is already in it refill.width = 16; refill.height = 16;
+        level.map.layer("SpawnPoints").add(refill);
+        return refill;
+    }
+
     @Test void fireballRefillsRollbackOnDeathAndStayConsumedOnSecuredCollectionReturns() {
-        Level level = forestThree();
+        Level level = forestFour();
+        refillAt(level);
         level.rangedStock.restore(1);
-        to(level, "forest-copse");
-        enterTheDen(level, "forest-copse-den"); // the level's one refill lies in the copse's side room (#947)
+        to(level, "forest-eaves");
         var first = refill(level);
-        assertEquals(9076, first.getX());
-        assertEquals(204, first.getY(), "SpawnPoints layer offset applies to the refill too");
+        assertEquals(5000, first.getX());
+        assertEquals(204, first.getY(), "placed where its object says");
         first.collideWithPlayer(); first.collideWithPlayer();
         assertEquals(2, level.rangedStock.count(), "One authored refill grants exactly one charge");
         assertTrue(artifacts.items().isEmpty(), "Ammunition is not a recipe ingredient");
         level.resetCurrentRoom(player());
         assertEquals(1, level.rangedStock.count());
         assertFalse(refill(level).isRemoved());
-        assertFalse(level.keptPickups().contains(3037));
+        assertFalse(level.keptPickups().contains(2030));
         refill(level).collideWithPlayer();
-        leaveTheDen(level, "forest-copse-den");
-        to(level, "forest-brow"); // the room before the boss, where the healer stands
+        toTheHealer(level); // the room before the boss, where the healer stands
         level.prepareHealer();
-        assertTrue(level.keptPickups().contains(3037));
+        assertTrue(level.keptPickups().contains(2030));
         for (int visit = 0; visit < 3; visit++) {
-            level.returnForCollection(player()); to(level, "forest-glade");
-            to(level, "forest-copse");
-            enterTheDen(level, "forest-copse-den");
+            level.returnForCollection(player()); to(level, "forest-eaves"); // the way back (#959) is the first room: no coin or ingredient is held
             assertTrue(level.objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.items.FireballRefill.class::isInstance));
             assertEquals(2, level.rangedStock.count(), "Secured refill cannot be farmed");
-            leaveTheDen(level, "forest-copse-den");
-            to(level, "forest-brow"); // the healer's room, so the next return is open
+            toTheHealer(level); // the healer's room, so the next return is open
         }
         to(level, "forest-boss");
         level.rangedStock.spend();
@@ -111,9 +119,9 @@ class RoomTest {
         assertEquals(2, level.rangedStock.count(), "Boss death restores its entry stock");
         var stock = level.rangedStock;
         stock.restartLevel();
-        Level restarted = new Level(assets, game, player(), "forest-3", Rectangle::new, stock);
-        to(restarted, "forest-copse");
-        enterTheDen(restarted, "forest-copse-den");
+        Level restarted = new Level(assets, game, player(), "forest-4", Rectangle::new, stock);
+        refillAt(restarted);
+        to(restarted, "forest-eaves");
         assertFalse(refill(restarted).isRemoved(), "Restart rebuilds the authored opportunity");
         assertEquals(3, stock.count(), "Restart restores level-entry stock, not collected charges");
     }
@@ -177,11 +185,21 @@ class RoomTest {
         assertTrue(spawns.stream().noneMatch(o -> "Boss".equals(o.type)));
     }
     /** The wolf rooms and the new rooms of #954, the boss last (D243), and the two side rooms of the decoys (D205), kept out of the linear list. */
-    @Test void forestThreeRunsFromTheNestToTheBossWithTwoSideRooms() {
-        RoomLayout layout = layout("forest-3", 17, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow", "forest-boss", "forest-copse-den", "forest-fork-den");
+    @Test void forestThreeRunsFromTheNestToTheBrowWithTwoSideRooms() {
+        RoomLayout layout = layout("forest-3", 16, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow", "forest-copse-den", "forest-fork-den");
         var spawns = map("forest-3").layer("SpawnPoints");
+        assertTrue(spawns.stream().noneMatch(o -> "Boss".equals(o.type)), "the boss moved to forest-4");
+        var checkpoints = spawns.stream().filter(o -> "Checkpoint".equals(o.type)).toList();
+        assertEquals(1, checkpoints.size());
+        assertEquals(15, layout.owner(checkpoints.get(0)), "the brow ends the level");
+    }
+    /** The new rooms before the boss, the boss last (D243); the healer stands before it. More rooms go in before the boss. */
+    @Test void forestFourRunsFromTheHushToTheBoss() {
+        RoomLayout layout = layout("forest-4", 19, "forest-hush", "forest-eaves", "forest-noose", "forest-pebble", "forest-roots", "forest-gorge", "forest-midges", "forest-warren", "forest-pack", "forest-logs",
+            "forest-hook", "forest-combs", "forest-scar", "forest-spines", "forest-wake", "forest-pale", "forest-watch", "forest-flight", "forest-boss");
+        var spawns = map("forest-4").layer("SpawnPoints");
         assertTrue(spawns.stream().noneMatch(o -> "Checkpoint".equals(o.type)), "the boss ends the level");
-        assertEquals(16, layout.owner(spawns.stream().filter(o -> "Boss".equals(o.type)).findFirst().orElseThrow()));
+        assertEquals(layout.linearCount - 1, layout.owner(spawns.stream().filter(o -> "Boss".equals(o.type)).findFirst().orElseThrow()));
     }
     /** {@code name} holds exactly {@code rooms}, the first {@code linear} of them in play order; all but the last of those lead on, and so does every side room. */
     private RoomLayout layout(String name, int linear, String... rooms) {
@@ -203,7 +221,7 @@ class RoomTest {
         }
         assertEquals(3, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-traps"), "room 4 of 12 (0-based 3)");
         assertEquals(8, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-route"), "room 9 of 12 (0-based 8)");
-        for (String level : List.of("forest-0", "forest-2", "forest-3")) for (RoomLayout.Room room : new RoomLayout(map(level)).rooms)
+        for (String level : List.of("forest-0", "forest-2", "forest-3", "forest-4")) for (RoomLayout.Room room : new RoomLayout(map(level)).rooms)
             assertEquals("", room.tale(), level + " " + room.id() + ": only forest-1 tells in rooms");
     }
     @Test void anUnknownTaleNameFailsAtLoad() {
@@ -334,6 +352,8 @@ class RoomTest {
         assertEquals(new Vector2(13576, 176), level.player.position, "forest-tumble entrance (#954)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(6840, 256), level.player.position, "forest-copse entrance (#855)");
+        level = forestFour();
+        assertEquals(new Vector2(3208, 256), level.player.position, "forest-hush entrance");
         level.player.debugTriggerCheckpoint();
         assertEquals(Player.State.IDLE, level.player.getState(), "Debug checkpoint cannot bypass boss");
     }
@@ -387,16 +407,16 @@ class RoomTest {
         assertEquals(0, level.pickupSparks().sparks().count(), "cleared with the room");
         level.update(1f);
         assertEquals(0, level.pickupSparks().sparks().count(), "the coin that returns after the death replays nothing");
-        level = forestThree();
-        to(level, "forest-ridge");
+        level = forestFour();
+        to(level, BAT_ROOM);
         Collectable bat = artifact(level, ItemType.BAT);
         bat.collideWithPlayer();
         assertEquals(PickupSparksFx.SPARKS, level.pickupSparks().sparks().count(), "the same burst for an ingredient");
     }
 
     @Test void artifactPickupIsProvisionalAndDeathRestoresItWithoutChangingCoins() {
-        Level level = forestThree();
-        to(level, "forest-ridge");
+        Level level = forestFour();
+        to(level, BAT_ROOM);
         Collectable bat = artifact(level, ItemType.BAT);
         bat.collideWithPlayer();
         bat.collideWithPlayer();
@@ -404,46 +424,46 @@ class RoomTest {
         assertEquals(ItemType.BAT, artifacts.items().get(0).type());
         assertEquals(0, coins.get());
         assertTrue(bat.isRemoved());
-        assertEquals(1f, artifacts.bossWeaponDamageMultiplier("forest-3"));
+        assertEquals(1f, artifacts.bossWeaponDamageMultiplier("forest-4"));
         level.resetCurrentRoom(player());
         assertTrue(artifacts.items().isEmpty());
         assertFalse(artifact(level, ItemType.BAT).isCollected());
     }
 
     @Test void roomExitsKeepArtifactsWithoutAutomaticCombatBonus() {
-        Level level = forestThree();
-        to(level, "forest-ridge");
-        artifact(level, ItemType.BAT).collideWithPlayer();
-        to(level, "forest-fork");
-        enterTheDen(level); // the Mushroom lies in its side room, off the way to the exit
+        Level level = forestFour();
+        to(level, MUSHROOM_ROOM);
         artifact(level, ItemType.MUSHROOM).collideWithPlayer();
-        assertEquals(2, artifacts.items().size());
-        assertEquals(1f, artifacts.bossWeaponDamageMultiplier("forest-3"), "Mushroom is still provisional");
-        level.resetCurrentRoom(player()); // a death in the den: the hero stays in it and the Mushroom is rolled back (D3, D205)
-        assertTrue(level.inSideRoom());
         assertEquals(1, artifacts.items().size());
-        assertEquals(ItemType.BAT, artifacts.items().get(0).type());
+        level.resetCurrentRoom(player()); // a death before leaving the room: the Mushroom is rolled back (D3)
+        assertTrue(artifacts.items().isEmpty());
         artifact(level, ItemType.MUSHROOM).collideWithPlayer();
-        leaveTheDen(level); // back in the long room: what the den won is secured
-        assertEquals(2, artifacts.items().size());
+        to(level, BAT_ROOM); // leaving the room secures what it held
         level.resetCurrentRoom(player());
-        assertEquals(2, artifacts.items().size(), "a death in forest-fork after the trip keeps the Mushroom");
+        assertEquals(1, artifacts.items().size(), "a death in the gorge keeps the Mushroom of the room behind");
+        artifact(level, ItemType.BAT).collideWithPlayer();
+        assertEquals(2, artifacts.items().size());
+        assertEquals(1f, artifacts.bossWeaponDamageMultiplier("forest-4"), "Bat is still provisional");
+        level.resetCurrentRoom(player());
+        assertEquals(1, artifacts.items().size());
+        assertEquals(ItemType.MUSHROOM, artifacts.items().get(0).type());
+        artifact(level, ItemType.BAT).collideWithPlayer();
         to(level, "forest-boss");
-        assertTrue(artifacts.hasFullSet("forest-3"));
-        assertEquals(1f, artifacts.bossWeaponDamageMultiplier("forest-3"));
+        assertTrue(artifacts.hasFullSet("forest-4"));
+        assertEquals(1f, artifacts.bossWeaponDamageMultiplier("forest-4"));
         level.resetCurrentRoom(player());
         assertFalse(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.MUSHROOM));
         assertEquals(2, artifacts.items().size());
     }
 
     @Test void bossRoomCanBeEnteredWithoutAnyArtifacts() {
-        Level level = forestThree();
+        Level level = forestFour();
         while (level.hasNextRoom()) level.enterNextRoom(player());
         assertNotNull(level.boss());
         level.player.debugTriggerCheckpoint();
         assertEquals(Player.State.IDLE, level.player.getState(), "Debug checkpoint cannot bypass boss");
         assertTrue(artifacts.items().isEmpty());
-        assertEquals(1f, artifacts.bossWeaponDamageMultiplier("forest-3"));
+        assertEquals(1f, artifacts.bossWeaponDamageMultiplier("forest-4"));
     }
 
     @Test void retryRebuildsDestroyedWallsAndMovingTrapsWithoutStaleCollisionReferences() {
@@ -507,12 +527,7 @@ class RoomTest {
         fade.start(); fade.cancel(); fade.update(1, switches::incrementAndGet);
         assertEquals(1, switches.get());
     }
-    /**
-     * #856 (D205): the Mushroom lies in the side room of {@code forest-fork}, through its decoy portal. From the long room: puts the
-     * hero on the decoy and goes in (the side room is built fresh, the long room waits as it was left).
-     */
-    private void enterTheDen(Level level) { enterTheDen(level, "forest-fork-den"); }
-
+    /** #856 (D205): from the long room, puts the hero on the decoy of {@code den} and goes in (the side room is built fresh, the long room waits as it was left). */
     private void enterTheDen(Level level, String den) {
         var decoy = level.roomLayout.decoyNamed(den);
         stand(level, decoy.rect());
@@ -523,28 +538,12 @@ class RoomTest {
     }
 
     /** From inside the side room: its own portal leads back to the long room, beside the decoy, and secures what was won there. */
-    private void leaveTheDen(Level level) { leaveTheDen(level, "forest-fork-den"); }
-
     private void leaveTheDen(Level level, String den) {
         stand(level, level.roomLayout.rooms.get(level.roomLayout.decoyNamed(den).sideRoom()).exit());
         assertTrue(level.atRoomExit(), "the side room's own portal");
         level.beginLeaving();
         level.enterNextRoom(player());
         assertFalse(level.inSideRoom());
-    }
-
-    /** From forest-copse: the trip into its side room for the three coins (#947). */
-    private void takeTheCoinsOfTheCopseDen(Level level) {
-        enterTheDen(level, "forest-copse-den");
-        collect(level, ItemType.COIN);
-        leaveTheDen(level, "forest-copse-den");
-    }
-
-    /** The side trip as a player makes it for the Mushroom: in through the decoy, take it, out through the side room's portal. */
-    private void takeTheMushroomFromTheDen(Level level) {
-        enterTheDen(level);
-        collect(level, ItemType.MUSHROOM);
-        leaveTheDen(level);
     }
 
     /** Puts the hero's body centre on the middle of {@code r}. */
@@ -717,45 +716,43 @@ class RoomTest {
             "The full carryable footprint needs stable collision support");
     }
 
-    @Test void forestThreeRegistersBatAndMushroomAsItsOptionalIngredients() {
-        Level level = forestThree();
-        to(level, "forest-ridge");
-        assertEquals(java.util.Set.of(ItemType.BAT, ItemType.MUSHROOM), artifacts.requiredForLevel("forest-3"));
-        assertNotNull(artifact(level, ItemType.BAT)); // The Mushroom lives in a later room; the route replays collect it.
+    @Test void forestFourRegistersBatAndMushroomAsItsOptionalIngredients() {
+        Level level = forestFour();
+        to(level, MUSHROOM_ROOM);
+        assertEquals(java.util.Set.of(ItemType.BAT, ItemType.MUSHROOM), artifacts.requiredForLevel("forest-4"));
+        assertNotNull(artifact(level, ItemType.MUSHROOM));
+        assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.BAT), "the Bat lies in a later room");
+        to(level, BAT_ROOM);
+        assertNotNull(artifact(level, ItemType.BAT));
+        assertTrue(artifacts.requiredForLevel("forest-3").isEmpty(), "forest-3 no longer sells an elixir: its ingredients, price and healer moved");
     }
 
     @Test void canBrewFollowsTheLevelsIngredientsRegistry() {
         coins.set(25);
-        Level level = forestThree();
-        to(level, "forest-ridge");
+        Level level = forestFour();
+        to(level, BAT_ROOM);
         collect(level, ItemType.BAT);
-        to(level, "forest-brow");
+        toTheHealer(level);
         level.prepareHealer();
-        assertFalse(level.canBrew(), "forest-3 requires Bat and Mushroom");
-        artifacts.requireForLevel("forest-3", java.util.Set.of(ItemType.BAT));
+        assertFalse(level.canBrew(), "forest-4 requires Bat and Mushroom");
+        artifacts.requireForLevel("forest-4", java.util.Set.of(ItemType.BAT));
         assertTrue(level.canBrew(), "A level whose ingredients are only Bat is gated by that");
-        artifacts.requireForLevel("forest-3", java.util.Set.of());
+        artifacts.requireForLevel("forest-4", java.util.Set.of());
         assertFalse(level.canBrew(), "No required ingredients never qualifies");
     }
 
     @Test void healerTakesThePriceOnceAndLeavesTheSurplus() {
-        coins.set(20); // Coins from an earlier Forest level: they count too (D227).
-        Level level = forestThree();
-        to(level, "forest-ridge");
+        coins.set(20); // Coins of the earlier Forest levels count (D227): forest-4 holds none of its own.
+        Level level = forestFour();
+        assertEquals(0, level.forestCoinTotal());
+        to(level, MUSHROOM_ROOM);
+        collect(level, ItemType.MUSHROOM);
+        to(level, BAT_ROOM);
         collect(level, ItemType.BAT);
-        to(level, "forest-copse");
-        takeTheCoinsOfTheCopseDen(level);
-        to(level, "forest-fork");
-        enterTheDen(level);
-        collect(level, ItemType.MUSHROOM, ItemType.COIN);
-        assertEquals(5, level.forestCoinTotal());
-        assertEquals(3, level.forestCoinsSecured(), "the two coins of this side room are not carried out yet (#947)");
-        assertFalse(level.canBrew(), "Current-room pickups must first be secured: the side room's Mushroom counts only after its portal back (D205)");
-        leaveTheDen(level);
-        to(level, "forest-brow");
+        assertFalse(level.canBrew(), "no healer ahead of the gorge's ledge yet, and the Bat is not secured");
+        toTheHealer(level);
         level.prepareHealer();
-        assertEquals(5, level.forestCoinsSecured());
-        assertEquals(25, coins.get());
+        assertEquals(20, coins.get());
         assertEquals(6, level.coinPrice());
         coins.set(5);
         assertFalse(level.canBrew(), "one coin short");
@@ -768,8 +765,8 @@ class RoomTest {
         assertTrue(level.brewElixir());
         assertEquals(19, coins.get());
         assertTrue(artifacts.items().isEmpty());
-        assertTrue(artifacts.hasFullSet("forest-3"), "Payment must not erase the collection result");
-        assertEquals(5, artifacts.bossWeaponDamageMultiplier("forest-3"));
+        assertTrue(artifacts.hasFullSet("forest-4"), "Payment must not erase the collection result");
+        assertEquals(5, artifacts.bossWeaponDamageMultiplier("forest-4"));
         assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-1"));
         assertFalse(level.brewElixir());
         assertEquals(19, coins.get());
@@ -777,94 +774,87 @@ class RoomTest {
         assertThrows(IllegalStateException.class, () -> level.returnForCollection(player()));
         to(level, "forest-boss");
         level.resetCurrentRoom(player());
-        assertEquals(5, artifacts.bossWeaponDamageMultiplier("forest-3"));
+        assertEquals(5, artifacts.bossWeaponDamageMultiplier("forest-4"));
         assertFalse(level.healerAhead());
         level.bossDefeated();
-        assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-3"));
+        assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-4"));
     }
 
     @Test void coinsCannotReplaceAMissingIngredient() {
         for (ItemType missing : new ItemType[]{ItemType.BAT, ItemType.MUSHROOM}) {
             artifacts.clear(); coins.set(999);
-            Level level = forestThree();
+            Level level = forestFour();
             ItemType[] wanted = java.util.Arrays.stream(ItemType.values())
                 .filter(t -> t != missing).toArray(ItemType[]::new);
             collect(level, wanted);
-            to(level, "forest-ridge");
-            collect(level, wanted); // the Bat
-            to(level, "forest-fork");
-            enterTheDen(level);
-            collect(level, wanted);
-            leaveTheDen(level);
-            to(level, "forest-brow");
+            to(level, MUSHROOM_ROOM);
+            collect(level, wanted); // the Mushroom, unless it is the missing one
+            to(level, BAT_ROOM);
+            collect(level, wanted); // the Bat, unless it is the missing one
+            toTheHealer(level);
             level.prepareHealer();
             assertFalse(level.canBrew(), "Missing " + missing);
             assertFalse(level.brewElixir());
-            assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-3"));
+            assertEquals(1, artifacts.bossWeaponDamageMultiplier("forest-4"));
         }
     }
 
     @Test void collectionTripsKeepKillsTrapsAndUniqueCoinsAndRollbackOnlyNewPickups() throws Exception {
-        Level level = forestThree();
-        var bat = new com.jlogicsoftware.kimeria.tiled.TiledObject(); // a survivor beside the shipped room's wolf
+        Level level = forestFour();
+        var bat = new com.jlogicsoftware.kimeria.tiled.TiledObject(); // a survivor beside the shipped room's own monsters
         bat.id = 2020; bat.type = "Bat"; bat.x = 4100; bat.y = 160; bat.width = 16; bat.height = 16;
         bat.properties.put("isVertical", "true"); bat.properties.put("offNeg", "1"); bat.properties.put("offPos", "1");
         level.map.layer("SpawnPoints").add(bat);
+        var coin = new com.jlogicsoftware.kimeria.tiled.TiledObject(); // the level authors no coin: one of its own kind in the first room
+        coin.id = 2021; coin.type = "Collectable"; coin.name = "Coin"; coin.x = 3400; coin.y = 272; coin.width = 16; coin.height = 16;
+        level.map.layer("SpawnPoints").add(coin);
         level.resetCurrentRoom(player());
         var enemies = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance)
             .map(o -> (com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>) o).toList();
-        // The Bat survives (it keeps the place it is moved to); the wolf is defeated.
+        // The Bat survives (it keeps the place it is moved to); the yellow mob is defeated.
         var surviving = enemies.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Bat.class::isInstance).findFirst().orElseThrow();
-        var killed = enemies.stream().filter(e -> e != surviving).findFirst().orElseThrow();
+        var killed = enemies.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.YellowMob.class::isInstance).findFirst().orElseThrow();
+        long enemiesLeft = enemies.size() - 1;
         killed.collidedWithActor(true); // Secure a real defeat before its death animation ends.
         surviving.position.x += 8;
         float survivorX = surviving.getX();
-        // Deliberately miss Bat. (The forest no longer holds a Bomb, D128: its secured state is tested on bomb-rooms-test.)
-        to(level, "forest-copse");
-        takeTheCoinsOfTheCopseDen(level);
-        to(level, "forest-fork");
-        enterTheDen(level);
         collect(level, ItemType.COIN);
-        leaveTheDen(level);
-        to(level, "forest-brow");
+        assertEquals(1, coins.get());
+        // Deliberately miss the Mushroom and the Bat. (The forest no longer holds a Bomb, D128: its secured state is tested on bomb-rooms-test.)
+        int visited = toTheHealer(level);
         level.prepareHealer();
         assertFalse(level.canBrew());
-        assertEquals(5, level.forestCoinsSecured());
+        assertTrue(level.keptPickups().contains(2021));
         for (int trip = 0; trip < 3; trip++) {
-            level.returnForCollection(player()); to(level, "forest-glade");
-            assertEquals(new Vector2(3648, 256), level.player.position);
-            assertEquals(5, coins.get());
+            level.returnForCollection(player());
+            assertEquals(new Vector2(3208, 256), level.player.position, "the way back (#959): no coin or ingredient is held enough, so the first room");
+            assertEquals(1, coins.get());
             assertFalse(level.objects.contains(killed));
             if (trip == 0) {
                 assertTrue(level.objects.contains(surviving));
                 assertEquals(survivorX, surviving.getX());
             }
+            assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN), "the coin carried out is gone for good");
             level.resetCurrentRoom(player()); // Old coins and kills are secured; nothing here is provisional.
-            assertEquals(1, level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance).count());
-            to(level, "forest-ridge");
-            collect(level, ItemType.BAT);
+            assertEquals(enemiesLeft, level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance).count());
+            to(level, MUSHROOM_ROOM);
+            collect(level, ItemType.MUSHROOM);
             assertEquals(1, artifacts.items().size());
-            level.resetCurrentRoom(player()); // The new Bat is provisional.
+            level.resetCurrentRoom(player()); // The new Mushroom is provisional.
             assertTrue(artifacts.items().isEmpty());
-            assertNotNull(artifact(level, ItemType.BAT));
-            to(level, "forest-copse");
-            enterTheDen(level, "forest-copse-den");
-            assertFalse(level.objects.stream().anyMatch(o -> o instanceof Collectable c && c.type() == ItemType.COIN), "the coins carried out are gone for good");
-            leaveTheDen(level, "forest-copse-den");
-            to(level, "forest-brow");
+            assertNotNull(artifact(level, ItemType.MUSHROOM));
+            toTheHealer(level);
             level.prepareHealer();
-            assertEquals(5, level.forestCoinsSecured());
             var visitsField = Level.class.getDeclaredField("visits");
             visitsField.setAccessible(true);
-            assertEquals(16, ((java.util.Map<?, ?>) visitsField.get(level)).size(),
-                "Secured snapshots remain bounded to the sixteen visited rooms (a side room leaves none) across repeated returns");
+            assertEquals(visited, ((java.util.Map<?, ?>) visitsField.get(level)).size(),
+                "Secured snapshots remain bounded to the visited rooms (the boss's is not among them) across repeated returns");
         }
-        level.returnForCollection(player()); to(level, "forest-glade");
-        to(level, "forest-ridge");
+        level.returnForCollection(player()); to(level, MUSHROOM_ROOM);
+        collect(level, ItemType.MUSHROOM);
+        to(level, BAT_ROOM);
         collect(level, ItemType.BAT);
-        to(level, "forest-fork");
-        takeTheMushroomFromTheDen(level);
-        to(level, "forest-brow");
+        toTheHealer(level);
         level.prepareHealer();
         assertFalse(level.canBrew(), "the sixth coin lies in an earlier level (D230, D243)");
         coins.set(6);
@@ -884,11 +874,11 @@ class RoomTest {
     }
 
     @Test void healerRecognitionBelongsToLiveLevelAcrossReturnAndRoomDeath() {
-        Level level = forestThree();
+        Level level = forestFour();
         assertThrows(IllegalStateException.class, level::beginPreBossHealerMeeting);
-        to(level, "forest-ridge");
-        assertThrows(IllegalStateException.class, level::beginPreBossHealerMeeting, "forest-walls is not before the healer");
-        to(level, "forest-brow");
+        to(level, MUSHROOM_ROOM);
+        assertThrows(IllegalStateException.class, level::beginPreBossHealerMeeting, "the roots are not before the healer");
+        toTheHealer(level);
         assertTrue(level.healerAhead());
         level.prepareHealer(); // Preparation alone does not consume the first meeting.
         assertFalse(level.beginPreBossHealerMeeting());
@@ -896,13 +886,13 @@ class RoomTest {
         level.resetCurrentRoom(player());
         level.prepareHealer();
         assertTrue(level.beginPreBossHealerMeeting(), "A room death keeps recognition for the live level");
-        level.returnForCollection(player()); to(level, "forest-glade");
-        to(level, "forest-brow");
+        level.returnForCollection(player());
+        toTheHealer(level);
         level.prepareHealer();
         assertTrue(level.beginPreBossHealerMeeting(), "Collection return keeps recognition");
 
-        Level restarted = forestThree();
-        to(restarted, "forest-brow");
+        Level restarted = forestFour();
+        toTheHealer(restarted);
         restarted.prepareHealer();
         assertFalse(restarted.beginPreBossHealerMeeting(), "A fresh Level starts a new encounter");
     }
@@ -939,8 +929,8 @@ class RoomTest {
     }
 
     @Test void burnedBatApproachAndSwitchChainsAreRestoredOnEveryCollectionTrip() throws Exception {
-        Level level = forestThree();
-        // Exercise a linked chain beside the shipped Bat route, without exempting any state.
+        Level level = forestFour();
+        // Exercise a linked chain in the first room, where the way back leads (#959), without exempting any state.
         var platform = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         platform.id = 2000; platform.type = "FallingPlatform";
         platform.x = 4064; platform.y = 256; platform.width = 32; platform.height = 16;
@@ -962,7 +952,7 @@ class RoomTest {
         level.resetCurrentRoom(player());
         var initialFalling = level.fallingPlatforms.get(0);
         assertEquals(256, initialFalling.getY());
-        assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.BAT), "the Bat lies in the ridge");
+        assertTrue(level.objects.stream().noneMatch(o -> o instanceof Collectable c && c.type() == ItemType.BAT), "the Bat lies in the gorge");
         var initialDoor = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Wall.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.items.Wall.class::cast).findFirst().orElseThrow();
         var initialLift = level.escalators.get(0);
@@ -979,10 +969,8 @@ class RoomTest {
         var expectedLiftSnapshot = initialLift.snapshot();
         initialFalling.collideWithActor(); initialFalling.update(2); initialFalling.update(2);
         assertTrue(initialFalling.isRemoved());
-        to(level, "forest-copse"); takeTheCoinsOfTheCopseDen(level); to(level, "forest-fork");
-        enterTheDen(level); collect(level, ItemType.COIN); leaveTheDen(level);
-        to(level, "forest-brow");
-        level.prepareHealer(); level.returnForCollection(player()); to(level, "forest-glade");
+        toTheHealer(level);
+        level.prepareHealer(); level.returnForCollection(player()); to(level, "forest-hush");
         assertTrue(roomOwner(level, 2002).isRemoved());
         assertFalse(level.collisionBlocks.contains(roomOwner(level, 2002)), "The removed wall must not block collision");
         assertTrue(roomOwner(level, 2000).isRemoved(), "A spent one-shot platform remains spent after collection return");
@@ -1003,9 +991,9 @@ class RoomTest {
             restoredLift.update(.2f);
             savedLiftX = restoredLift.getX();
             expectedLiftSnapshot = restoredLift.snapshot();
-            to(level, "forest-brow");
+            toTheHealer(level);
             level.prepareHealer();
-            level.returnForCollection(player()); to(level, "forest-glade");
+            level.returnForCollection(player()); to(level, "forest-hush");
             restoredLift = level.escalators.get(0);
             assertTrue(roomOwner(level, 2002).isRemoved());
             assertTrue(roomOwner(level, 2000).isRemoved());
@@ -1013,14 +1001,13 @@ class RoomTest {
             assertEquals(expectedLiftState, restoredLift.getState());
             assertEquals(savedLiftX, restoredLift.getX());
             assertEquals(expectedLiftSnapshot, restoredLift.snapshot(), "The latest bounded room snapshot wins after each trip");
-            assertEquals(5, level.forestCoinsSecured());
         }
-        assertEquals(5, coins.get());
+        assertEquals(0, coins.get());
         assertTrue(artifacts.items().isEmpty());
     }
 
     @Test void collapsedOneShotPlatformRemainsCollapsedOnCollectionReturnAndDeath() throws Exception {
-        Level level = forestThree();
+        Level level = forestFour();
         var platformObject = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         platformObject.id = 2010; platformObject.type = "FallingPlatform";
         platformObject.x = 4064; platformObject.y = 256; platformObject.width = 32; platformObject.height = 16;
@@ -1030,9 +1017,9 @@ class RoomTest {
         first.collideWithActor(); first.update(8f); first.update(2f);
         assertTrue(first.isRemoved());
 
-        to(level, "forest-brow");
+        toTheHealer(level);
         level.prepareHealer();
-        level.returnForCollection(player()); to(level, "forest-glade");
+        level.returnForCollection(player()); to(level, "forest-hush");
         var afterReturn = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2010);
         assertNotSame(first, afterReturn);
         assertTrue(afterReturn.isRemoved());
@@ -1048,7 +1035,7 @@ class RoomTest {
     }
 
     @Test void fallingPlatformWarningSnapshotResumesFreshAndFreezesWhileInactive() throws Exception {
-        Level level = forestThree();
+        Level level = forestFour();
         var platformObject = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         platformObject.id = 2011; platformObject.type = "FallingPlatform";
         platformObject.x = 4064; platformObject.y = 256; platformObject.width = 32; platformObject.height = 16;
@@ -1058,12 +1045,12 @@ class RoomTest {
         first.collideWithActor();
         first.update(.2f);
         var securedWarning = first.snapshot();
-        to(level, "forest-brow");
+        toTheHealer(level);
         for (int frame = 0; frame < 90; frame++) level.update(1f / 60f);
         assertEquals(securedWarning, first.snapshot(), "Inactive room objects do not advance");
 
         level.prepareHealer();
-        level.returnForCollection(player()); to(level, "forest-glade");
+        level.returnForCollection(player()); to(level, "forest-hush");
         var warningResume = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
         assertNotSame(first, warningResume);
         assertEquals(securedWarning, warningResume.snapshot());
@@ -1076,8 +1063,8 @@ class RoomTest {
         warningResume.update(.4f);
         var midFall = warningResume.snapshot();
         assertTrue(midFall.fallSeconds() > 0f);
-        to(level, "forest-brow");
-        level.returnForCollection(player()); to(level, "forest-glade");
+        toTheHealer(level);
+        level.returnForCollection(player()); to(level, "forest-hush");
         var midFallResume = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
         assertEquals(midFall, midFallResume.snapshot(), "Mid-fall progress resumes without old torch state");
         assertFalse(level.objects.stream().anyMatch(o -> o instanceof Torch torch && !torch.isRemoved()
@@ -1089,8 +1076,8 @@ class RoomTest {
 
         for (int frame = 0; frame < 180 && !afterDeath.isRemoved(); frame++) afterDeath.update(1f / 60f);
         assertTrue(afterDeath.isRemoved());
-        to(level, "forest-brow");
-        level.returnForCollection(player()); to(level, "forest-glade");
+        toTheHealer(level);
+        level.returnForCollection(player()); to(level, "forest-hush");
         var removedResume = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
         assertTrue(removedResume.isRemoved());
         assertFalse(level.fallingPlatforms.contains(removedResume), "Removed owner is pruned after restore");

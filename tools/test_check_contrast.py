@@ -325,11 +325,24 @@ class VectorizedTest(unittest.TestCase):
                                      reference_swept_outline(pairs, under, *SYNTHETIC_SWEEP, size, xs=xs))
 
 
+BELOW_FLOOR = 0.05   # an outline this far under the active floor
+WALL_X = 24896.0     # forest-4's chase wall
+OTHER_X = 1.0
+BODY = 0.3
+
+
 class RuleTest(unittest.TestCase):
     def test_an_active_sprite_under_the_floor_fails_and_names_the_place(self):
         errors = gate.check_sprite('Bomb', [('forest-9', 100.0, gate.ACTIVE_OUTLINE_MIN - 0.01, 0.3)])
         self.assertEqual(len(errors), 1)
         self.assertIn('forest-9 x 100', errors[0])
+
+    def test_only_the_bramble_chase_of_forest_4_is_exempt_from_the_outline_floor(self):
+        low = gate.ACTIVE_OUTLINE_MIN - BELOW_FLOOR
+        for key in ('BrambleChase', 'BrambleChase:pale'):
+            self.assertEqual(gate.check_sprite(key, [('forest-4', WALL_X, low, BODY)]), [])
+            self.assertEqual(len(gate.check_sprite(key, [('forest-3', OTHER_X, low, BODY)])), 1)
+        self.assertEqual(len(gate.check_sprite('Bomb', [('forest-4', OTHER_X, low, BODY)])), 1)
 
     def test_an_active_sprite_on_the_floor_passes(self):
         self.assertEqual(gate.check_sprite('Bomb', [('forest-9', 1.0, gate.ACTIVE_OUTLINE_MIN, 0.3)]), [])
@@ -631,7 +644,7 @@ class ClassificationTest(unittest.TestCase):
         import tempfile
         from pathlib import Path
         roots = gate.map_roots()
-        scenes = {name: gate.Scene(name, root) for name, root in roots.items() if name == 'forest-3'}
+        scenes = {name: gate.Scene(name, root) for name, root in roots.items() if name == 'forest-4'}
         errors, report = gate.check_boss_hud(scenes, roots)
         self.assertEqual([], errors)
         self.assertGreaterEqual(report[gate.BOSS_HUD_NAME], gate.ACTIVE_OUTLINE_MIN)
@@ -936,18 +949,18 @@ class FlightTest(unittest.TestCase):
         self.assertEqual([left for _, left, _, _, _ in parts], list(range(low, high + 1)))
 
     def test_the_boss_summons_are_measured_at_every_pixel_where_they_hang_facing_either_way(self):
-        root = gate.map_roots()['forest-3']
+        root = gate.map_roots()['forest-4']
         boss = next(o for o in root.iter('object') if o.get('type') == 'Boss')
         group = next(g for g in root.findall('objectgroup') if boss in g.findall('object'))
         floor = float(boss.get('y')) + float(group.get('offsety', '0')) + gate.BOSS_FEET_BELOW_MARKER
         top = floor - sum(gate.java_number(gate.FLYING_JAVA, name) for name in ('SUMMON_HEIGHT', 'BODY_Y', 'BODY_HEIGHT'))
         room_x, _, room_w, _ = gate.room_of(root, float(boss.get('x')), float(boss.get('y')))
         wall_to_wall = set(range(int(room_x), int(room_x + room_w - gate.FLYING_FRAME[0]) + 1))
-        parts = next(parts for _, ident, parts in gate.flight_routes({'forest-3': root}) if ident == boss.get('id'))
+        parts = next(parts for _, ident, parts in gate.flight_routes({'forest-4': root}) if ident == boss.get('id'))
         for facing, shift in (('FlyingBeetle', 0), ('FlyingBeetle-left', FLYING_MIRROR_SHIFT)):
             hanging = {left - shift for key, left, at, _, _ in parts if key == facing and at == top}
             self.assertLessEqual(wall_to_wall, hanging, facing)
-        beetles = lambda **kwargs: [p for p in gate.placements([], {'forest-3': root}, **kwargs) if p[1] == 'FlyingBeetle']
+        beetles = lambda **kwargs: [p for p in gate.placements([], {'forest-4': root}, **kwargs) if p[1] == 'FlyingBeetle']
         summoned = [(left, at) for _, left, at, _, _ in
                     gate.summoned_beetle_parts(root, floor - gate.BOSS_FEET_BELOW_MARKER, gate.FLYING_STEP)]
         self.assertLessEqual(set(summoned), {(left, at) for _, _, left, at, _, _ in beetles()}, 'the parallax gate sees them')

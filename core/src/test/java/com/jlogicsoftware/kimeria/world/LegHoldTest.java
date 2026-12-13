@@ -193,15 +193,15 @@ class LegHoldTest {
     }
 
     @Test void aRoomReEntryByTheHealerReturnRebuildsItOpen() {
-        Level level = h.room("forest-3", "forest-copse", () -> view);
+        Level level = h.room("forest-4", "forest-noose", () -> view);
         LegHold first = level.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast).findFirst().orElseThrow();
         assertTrue(first.snapFromAfar());
         for (int i = 0; i < 30; i++) level.update(STEP);
         assertEquals(LegHold.Phase.SHUT, first.phase());
-        while (!level.currentRoomName().equals("forest-brow")) level.enterNextRoom(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0)); // the room before the boss (D243)
+        while (!level.healerAhead()) level.enterNextRoom(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0)); // the room before the boss (D243)
         level.prepareHealer();
         level.returnForCollection(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0));
-        while (!level.currentRoomName().equals("forest-copse")) level.enterNextRoom(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0));
+        while (!level.currentRoomName().equals("forest-noose")) level.enterNextRoom(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0));
         LegHold again = level.objects.stream().filter(LegHold.class::isInstance).map(LegHold.class::cast).findFirst().orElseThrow();
         assertEquals(LegHold.Phase.OPEN, again.phase(), "re-entering the room rebuilds it open: it keeps no secured state");
     }

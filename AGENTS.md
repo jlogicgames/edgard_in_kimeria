@@ -105,6 +105,22 @@ room over its level's limit; a room that was over it already stands in the test'
 building or changing a room, run it and read `core/build/reports/blind-runner.txt`: a room that lets runs through needs a threat
 where they get through, not a higher number (`docs/ROOMS.md`, "A room stops a blind runner").
 
+## A room asks for jumps (D271)
+
+On the mastered route of every ordinary room (not the tutorial, a lesson, the boss, a rest or reward room, a cave) the hero must jump at least 3 times in
+`forest-1`, 4 in `forest-2`, 5 in `forest-3` and 6 in `forest-4`; from `forest-2` one chain of required jumps in a row beside a threat, 2 in `forest-2`, 3 in
+`forest-3` and `forest-4`. A jump is required when the hero lands 12 px higher, clears a block or log on the floor, crosses a pit or passes over a floor trap; a hop on flat floor is not counted.
+The card's `Jumps` and `Jump chain` are counted by the route test it names with `testsupport.RouteJumps`, never guessed from the map, and
+`RoomRulesTest` fails a room under its numbers; rooms below the rule stand in its shrink-only `JUMP_RATCHET` (#973 to #975). Plain geometry is still no
+beat (D105). `docs/ROOMS.md`, "A room asks for jumps".
+
+## No two rooms in a row share a shape (D272)
+
+Every card has a `Shape` from the fixed list in `docs/ROOMS.md` ("A room's shape": flat, ledges, rise, descent, pits, bumps, shelves, climb, shaft, tunnel;
+arena for the boss, cave for side rooms). In a level no two rooms in a row have one shape and none is used more than twice; `RoomRulesTest` checks the
+sequence and reads flat, ledges, rise, descent, pits, bumps and shelves off the map. Write the shape on the card before the map. `forest-1` to
+`forest-3` stand in the shrink-only `SHAPE_RATCHET` until their reworks land.
+
 ## Passages are at least 48 px (D167)
 
 Every walkable passage is at least 48 px high, one-way and moving platforms included: a one-way platform over a floor stands

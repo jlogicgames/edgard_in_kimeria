@@ -33,6 +33,23 @@ class RoomSaveTest {
         assertTrue(RoomSave.decode(save.encode()).pickups().isEmpty());
     }
 
+    @Test void whatTheRunRemembersOfLevelsLeftBehindComesBackAndOldTextHasNone() {
+        RoomSave save = new RoomSave("forest-4", "forest-gorge", 6, 6, 3, 3, true, false, Set.of(), Set.of(), List.of(),
+            Set.of("forest-3:n", "forest-3:2137", "forest-3:2139", "forest-4:h6"));
+        RoomSave back = RoomSave.decode(save.encode());
+        assertEquals(save, back);
+        assertTrue(back.recorded("forest-3"));
+        assertFalse(back.recorded("forest-2"));
+        assertEquals(Set.of(2137, 2139), back.coinsOf("forest-3"));
+        assertEquals(6, back.healerPrice("forest-4"));
+        assertEquals(0, back.healerPrice("forest-3"));
+        assertEquals(Set.of(), RoomSave.decode(full().encode()).earlier(), "a save without the field has no memory, and never gains one from decoding");
+        assertEquals(12, full().encode().split("\\|", -1).length, "no memory, no 13th field: the text is what it was");
+        for (String bad : new String[]{full().encode() + "|", full().encode() + "|forest-3", full().encode() + "|forest-3:x", full().encode() + "|:5",
+            full().encode() + "|forest-3:hx"})
+            assertNull(RoomSave.decode(bad), bad);
+    }
+
     @Test void anythingMalformedIsNoSave() {
         String good = full().encode();
         for (String bad : new String[]{null, "", "1", "|||||||||||", good + "|", "2" + good.substring(1), good.replace("|3|2|", "|3|4|"),
