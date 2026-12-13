@@ -54,6 +54,7 @@ import com.jlogicsoftware.kimeria.ui.Hud;
 import com.jlogicsoftware.kimeria.ui.PlayfieldViewport;
 import com.jlogicsoftware.kimeria.ui.TaleReader;
 import com.jlogicsoftware.kimeria.ui.TaleSpreads;
+import com.jlogicsoftware.kimeria.ui.KeyCoach;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import com.jlogicsoftware.kimeria.ui.TouchGlyph;
@@ -2233,6 +2234,11 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     @Override
     public String rangedPrompt() { return player == null || level == null ? "" : player.rangedPrompt(); }
+
+    private final KeyCoach keyCoach = new KeyCoach();
+
+    @Override
+    public KeyCoach keyCoach() { return keyCoach; }
 
     @Override
     public void coachSignals(TouchCoach.Signals out) { if (player != null && level != null) player.coachSignals(out); }

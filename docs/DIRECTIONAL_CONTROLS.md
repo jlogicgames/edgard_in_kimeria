@@ -362,3 +362,9 @@ lines; the upper span and bottom accept Up, while the top surface accepts Down. 
 (for a stick, D179) releases the ladder, and the climbing animation advances only during vertical movement.
 These follow-up changes were not exercised by
 the automated or physical-device checks recorded above.
+
+## Key prompts at first use (#979, D282)
+
+On a keyboard or a gamepad the label above the hero names each of walk, jump, throw and sword once, where it is first used, and never after the action is done
+("A / D: Move", "J: Jump", "L: Throw", "K: Sword"; left-handed and gamepad names follow the device). Armed by the `coach` values `key-move`, `key-jump`, `key-throw` and
+`key-sword` of a `Hint`; a touch player sees the touch coach (D139) instead. `ui.KeyCoach`, [D282](DECISIONS.md#d282-each-key-is-shown-once-at-its-first-use-979-2026-12-13-amends-d97-details-d100-d138-d139-d273).

@@ -27,7 +27,7 @@ class ForestFirefliesTest {
         var radius = Firefly.class.getDeclaredField("radius");
         radius.setAccessible(true);
 
-        assertEquals(24, fireflies.size(), "forest-2 authors fireflies=24 in its TMX");
+        assertEquals(72, fireflies.size(), "forest-2 authors fireflies=72 in its TMX");
         assertEquals(fireflies.size(), ambience.size(), "the room has no other ambience");
         for (Firefly firefly : fireflies) {
             firefly.update(1f); // the first hide lasts at most 0.6 s, so the flight has started

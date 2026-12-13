@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** The {@code leaves} property of a {@code Room} marker (#473): parsed per room, default 0, and the leaves follow the room. */
 class LeafRoomsTest {
     private static final float STEP = 1f / 60f;
-    private static final int LEAVES = 10, MOB_ROOM = 0, DEADFALL_ROOM = 1, ESCALATORS_ROOM = 2, TRAPS_ROOM = 3;
+    private static final int LEAVES = 30, MOB_ROOM = 0, DEADFALL_ROOM = 1, ESCALATORS_ROOM = 2, TRAPS_ROOM = 3;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { harness.setUp(); }

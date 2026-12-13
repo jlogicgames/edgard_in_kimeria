@@ -160,7 +160,7 @@ levels before it. So the collection return (and the "go back and gather" of D183
 
 - `Level.wayBackWithinLevel` picks the last room of the healer's level from which what is lacking can still be gathered (an ingredient the hero does not hold and that lies there, or coins
   that still lie there); with nothing lacking it is the room of the healer, which stays the one the hero walks on from.
-- When the coins that still lie in this level cannot make up the price (`forest-4` holds its caves' three coins, D282), `KimeriaGame.goBackAcrossLevels` leads into the nearest earlier level, to the last room
+- When the coins that still lie in this level cannot make up the price (`forest-4` holds its caves' three coins, D283), `KimeriaGame.goBackAcrossLevels` leads into the nearest earlier level, to the last room
   from which they can. The run remembers every level it leaves, in the 13th optional field of `RoomSave`, `earlier` (the coins taken there, a mark that the level was recorded, the healer met and his price), so no coin
   is taken twice and Restart Level does not give one back. A level with no such mark (a save from before it; `forest-0` and `forest-1` were never written down) is never gone back to.
   `MovedRooms` writes the marks of `forest-2` and `forest-3` for a save that moves out of them. Old text of 12 fields still loads.

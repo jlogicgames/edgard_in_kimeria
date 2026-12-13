@@ -26,8 +26,10 @@ import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.Snare;
 import com.jlogicsoftware.kimeria.input.KeyBindings;
+import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.input.GameplayInput;
 import com.jlogicsoftware.kimeria.ui.FifthDeathPage;
+import com.jlogicsoftware.kimeria.ui.KeyCoach;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
 import com.jlogicsoftware.kimeria.ui.TouchGlyph;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
@@ -235,6 +237,12 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     public float horizontalMovement = 0f;
     private final JumpBuffer jumpBuffer = new JumpBuffer();
+    /** The cached text of the keyboard tutorial's label and what it was built for (#979, D282). */
+    private String keyPromptText = "";
+    private KeyCoach.Step keyPromptStep;
+    private GameplayInput.Device keyPromptDevice;
+    private boolean keyPromptLeft;
+    private Language keyPromptLanguage;
     private final GameplayInput gameplayInput = new GameplayInput();
     private Carryable carried;
     private final Vector2 carryHintAnchor = new Vector2();
@@ -797,7 +805,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             if (putDownCarried()) spentDown = true;
         }
         // D251: the one swing off the ground is the hanging hero's, the way out of a snare.
-        if (gameplayInput.actionPressed() && !isAttacking && (onGround || snare != null) && ladder == null && !jumpBuffer.pending()) isAttacking = true;
+        if (gameplayInput.actionPressed() && !isAttacking && (onGround || snare != null) && ladder == null && !jumpBuffer.pending()) { isAttacking = true; endKeyStep(KeyCoach.Step.SWORD); }
         if (gameplayInput.rangedPressed() && snare == null) shoot();
     }
 
@@ -1114,6 +1122,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
             throwOrigin(throwScratch);
             carried.throwFrom(throwScratch.x, throwScratch.y, facingRight);
             carried = null;
+            endKeyStep(KeyCoach.Step.THROW);
             throwTime = 0;
             gestureLeft = GESTURE_SECONDS;
         } else if (level.rangedStock.spend()) {
@@ -1158,7 +1167,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
     public String contextHint() {
         if (fullFireballRefill() != null) return Msg.FIREBALL_STOCK_FULL.t(game.language());
         if (level == null || !canFight() || isAttacking || snare != null) return "";
-        return controlHint();
+        String control = controlHint();
+        return control.isEmpty() ? keyCoachHint() : control;
     }
 
     /**
@@ -1190,6 +1200,35 @@ public class Player extends Actor<Player.State> implements CollideBody {
         out.respawning = respawnPhase != RespawnPhase.NONE;
         out.threw = gameplayInput.rangedPressed();
         out.interacted = gameplayInput.upPressed();
+    }
+
+    /**
+     * The key of the control being taught (#979, D282): "A / D: Move", "J: Jump", "L: Throw" or "K: Sword" in the label above the hero while
+     * a tutorial zone of the map holds him and the action is not yet done. Only on a keyboard or a gamepad: a touch player has the touch coach.
+     * The text is rebuilt only when the step, the device, the handedness or the language changes, so a frame allocates nothing.
+     */
+    private String keyCoachHint() {
+        KeyCoach coach = game.keyCoach();
+        if (coach == null || level == null) return "";
+        if (gameplayInput.device() == GameplayInput.Device.TOUCH || (game.touch() != null && game.touch().touchGuided())) return "";
+        KeyCoach.Step step = coach.update(level.keyCoachZones(), centerX(), carried != null);
+        if (step == null) return "";
+        GameplayInput.Device device = gameplayInput.device();
+        if (step != keyPromptStep || device != keyPromptDevice || game.leftHanded() != keyPromptLeft || game.language() != keyPromptLanguage) {
+            keyPromptStep = step; keyPromptDevice = device; keyPromptLeft = game.leftHanded(); keyPromptLanguage = game.language();
+            Language l = keyPromptLanguage;
+            KeyBindings keys = KeyBindings.of(keyPromptLeft);
+            boolean pad = device == GameplayInput.Device.GAMEPAD;
+            String binding = switch (step) {
+                case MOVE -> pad ? (keyPromptLeft ? Msg.RIGHT_STICK : Msg.LEFT_STICK).t(l) + (keyPromptLeft ? "" : " / " + Msg.PAD_DPAD.t(l)) : keys.moveName();
+                case JUMP -> pad ? (keyPromptLeft ? Msg.PAD_DPAD.t(l) + " " + Msg.DOWN.t(l) : "A") : keys.jumpName();
+                case THROW -> actionBinding(true);
+                case SWORD -> actionBinding(false);
+            };
+            Msg label = switch (step) { case MOVE -> Msg.MOVE; case JUMP -> Msg.JUMP; case THROW -> Msg.THROW; case SWORD -> Msg.ATTACK; };
+            keyPromptText = binding + ": " + label.t(l);
+        }
+        return keyPromptText;
     }
 
     private String controlHint() {
@@ -1402,7 +1441,13 @@ public class Player extends Actor<Player.State> implements CollideBody {
     private void tryJump(float dt) {
         if (jumpBuffer.consume(!isAttacking && respawnPhase == RespawnPhase.NONE && (onGround || ladder != null))) {
             playerJump(dt);
+            endKeyStep(KeyCoach.Step.JUMP);
         }
+    }
+
+    private void endKeyStep(KeyCoach.Step step) {
+        KeyCoach coach = game.keyCoach();
+        if (coach != null) coach.done(step);
     }
 
     /** Used at gameplay boundaries so held or queued menu/death input cannot jump. */

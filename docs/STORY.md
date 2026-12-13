@@ -334,6 +334,6 @@ No new lore: the guardian keeps the road (`HEALER_GREETING`) and the wood breath
 | 5 | `forest-4` `forest-roots-cave` | Word of the endless night reached a wandering warrior, Edgard, and he took up his sword. | Edgard hears of it and sets out |
 | 6 | `forest-4` `forest-pale-cave` | On the road an old healer waited, and gave him three gifts for the dark: a thread, a spark and a fairy. | The meeting with the healer and the three gifts |
 
-Pages 3 to 6 lie in caves since [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) (D282), each page in one place (`ForestPagesOnceTest`); page 2 lies in `forest-fissure`, where the plan put it. A run that already held a page from its old place can take it again in its cave: the book does not change and the level-end count counts it as found there. The text and the fact it keeps are unchanged.
+Pages 3 to 6 lie in caves since [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) (D283), each page in one place (`ForestPagesOnceTest`); page 2 lies in `forest-fissure`, where the plan put it. A run that already held a page from its old place can take it again in its cave: the book does not change and the level-end count counts it as found there. The text and the fact it keeps are unchanged.
 
 The limit is EN 300 characters a page (TEXT_STYLE.md, section 3), and these are under 140. The five catalogs follow (`kimeria-game-text`).

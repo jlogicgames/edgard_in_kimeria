@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.localization.Language;
+import com.jlogicsoftware.kimeria.ui.KeyCoach;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
 import com.jlogicsoftware.kimeria.ui.TouchGlyph;
@@ -46,6 +47,8 @@ public interface GameContext {
     default String rangedPrompt() { return ""; }
     /** Fills the touch tutorial's signals from the hero and the room (D139); the default (no level) leaves them cleared. */
     default void coachSignals(TouchCoach.Signals out) { }
+    /** The keyboard and gamepad tutorial, one per game so a step that ended stays ended (#979, D282); the default has none. */
+    default KeyCoach keyCoach() { return null; }
 
     /** Debug aid (F2): ignores lethal damage so a level can be walked end to end. */
     boolean invulnerable();
