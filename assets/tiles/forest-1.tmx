@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="1041" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="66" nextobjectid="5923">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="1041" height="23" tilewidth="16" tileheight="16" infinite="0" parallaxoriginx="320" parallaxoriginy="188" nextlayerid="66" nextobjectid="6235">
  <properties>
   <property name="background" type="color" value="#ff2c3f66"/>
   <property name="wind" type="bool" value="true"/>
@@ -1216,6 +1216,11 @@
   <object id="2936" name="forest-1-guard-cave" type="ReturnPortal" x="8656" y="256" width="8" height="48"/>
  </objectgroup>
  <objectgroup id="26" name="Hints">
+  <object id="5923" name="forest-1-key-sword" type="Hint" x="10560" y="0" width="1184" height="368">
+   <properties>
+    <property name="coach" value="key-sword"/>
+   </properties>
+  </object>
   <object id="292" name="forest-1-lever-both" type="Hint" x="4320" y="0" width="640" height="368">
    <properties>
     <property name="textY" type="float" value="112"/>
@@ -1225,385 +1230,385 @@
  </objectgroup>
  <objectgroup id="42" name="foreground-forest-1-escalators" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="12928"/></properties>
-  <object id="5612" name="near-canopy" gid="3255" x="-88" y="112" width="224" height="112"/>
-  <object id="5613" name="near-canopy-top" gid="3256" x="-120" y="8" width="288" height="32"/>
-  <object id="5614" name="near-fern" gid="3257" x="972" y="128" width="224" height="128"/>
-  <object id="5615" name="near-fern-top" gid="3258" x="940" y="8" width="288" height="32"/>
-  <object id="5616" name="near-sprig" gid="3259" x="360" y="112" width="128" height="112"/>
-  <object id="5617" name="near-sprig-top" gid="3260" x="328" y="8" width="192" height="32"/>
-  <object id="5618" name="near-sprig" gid="3259" x="770" y="112" width="128" height="112"/>
-  <object id="5619" name="near-sprig-top" gid="3260" x="738" y="8" width="192" height="32"/>
-  <object id="5620" name="near-sprig" gid="3259" x="820" y="112" width="128" height="112"/>
-  <object id="5621" name="near-sprig-top" gid="3260" x="788" y="8" width="192" height="32"/>
-  <object id="5622" name="rise-reeds" gid="3242" x="-58" y="354" width="96" height="224"/>
-  <object id="5623" name="rise-reeds-foot" gid="3254" x="-90" y="386" width="160" height="32"/>
-  <object id="5624" name="rise-reeds" gid="3242" x="1122" y="354" width="96" height="224"/>
-  <object id="5625" name="rise-reeds-foot" gid="3254" x="1090" y="386" width="160" height="32"/>
-  <object id="5626" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
-  <object id="5627" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
-  <object id="5628" name="clump-fern" gid="3231" x="80" y="344" width="176" height="48"/>
-  <object id="5629" name="clump-fern-foot" gid="3245" x="48" y="376" width="240" height="32"/>
-  <object id="5630" name="tuft" gid="3229" x="229" y="360" width="112" height="64"/>
-  <object id="5631" name="tuft-foot" gid="3243" x="197" y="392" width="176" height="32"/>
-  <object id="5632" name="clump-mixed" gid="3233" x="443" y="352" width="208" height="48"/>
-  <object id="5633" name="clump-mixed-foot" gid="3247" x="411" y="384" width="272" height="32"/>
+  <object id="5924" name="near-canopy" gid="3255" x="-88" y="112" width="224" height="112"/>
+  <object id="5925" name="near-canopy-top" gid="3256" x="-120" y="8" width="288" height="32"/>
+  <object id="5926" name="near-fern" gid="3257" x="972" y="128" width="224" height="128"/>
+  <object id="5927" name="near-fern-top" gid="3258" x="940" y="8" width="288" height="32"/>
+  <object id="5928" name="near-sprig" gid="3259" x="360" y="112" width="128" height="112"/>
+  <object id="5929" name="near-sprig-top" gid="3260" x="328" y="8" width="192" height="32"/>
+  <object id="5930" name="near-sprig" gid="3259" x="770" y="112" width="128" height="112"/>
+  <object id="5931" name="near-sprig-top" gid="3260" x="738" y="8" width="192" height="32"/>
+  <object id="5932" name="near-sprig" gid="3259" x="820" y="112" width="128" height="112"/>
+  <object id="5933" name="near-sprig-top" gid="3260" x="788" y="8" width="192" height="32"/>
+  <object id="5934" name="rise-reeds" gid="3242" x="-58" y="354" width="96" height="224"/>
+  <object id="5935" name="rise-reeds-foot" gid="3254" x="-90" y="386" width="160" height="32"/>
+  <object id="5936" name="rise-reeds" gid="3242" x="1122" y="354" width="96" height="224"/>
+  <object id="5937" name="rise-reeds-foot" gid="3254" x="1090" y="386" width="160" height="32"/>
+  <object id="5938" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
+  <object id="5939" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
+  <object id="5940" name="clump-fern" gid="3231" x="80" y="344" width="176" height="48"/>
+  <object id="5941" name="clump-fern-foot" gid="3245" x="48" y="376" width="240" height="32"/>
+  <object id="5942" name="tuft" gid="3229" x="229" y="360" width="112" height="64"/>
+  <object id="5943" name="tuft-foot" gid="3243" x="197" y="392" width="176" height="32"/>
+  <object id="5944" name="clump-mixed" gid="3233" x="443" y="352" width="208" height="48"/>
+  <object id="5945" name="clump-mixed-foot" gid="3247" x="411" y="384" width="272" height="32"/>
  </objectgroup>
  <objectgroup id="43" name="foreground-forest-1-traps" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="640"/></properties>
-  <object id="5634" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
-  <object id="5635" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
-  <object id="5636" name="near-canopy" gid="3255" x="1020" y="112" width="224" height="112"/>
-  <object id="5637" name="near-canopy-top" gid="3256" x="988" y="8" width="288" height="32"/>
-  <object id="5638" name="near-sprig" gid="3259" x="420" y="112" width="128" height="112"/>
-  <object id="5639" name="near-sprig-top" gid="3260" x="388" y="8" width="192" height="32"/>
-  <object id="5640" name="near-sprig" gid="3259" x="760" y="112" width="128" height="112"/>
-  <object id="5641" name="near-sprig-top" gid="3260" x="728" y="8" width="192" height="32"/>
-  <object id="5642" name="rise-reeds" gid="3242" x="416" y="354" width="96" height="224"/>
-  <object id="5643" name="rise-reeds-foot" gid="3254" x="384" y="386" width="160" height="32"/>
-  <object id="5644" name="rise-fern" gid="3240" x="1340" y="352" width="320" height="240"/>
-  <object id="5645" name="rise-fern-foot" gid="3252" x="1308" y="384" width="384" height="32"/>
-  <object id="5646" name="rise-reeds" gid="3242" x="330" y="354" width="96" height="224"/>
-  <object id="5647" name="rise-reeds-foot" gid="3254" x="298" y="386" width="160" height="32"/>
-  <object id="5648" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
-  <object id="5649" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
-  <object id="5650" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>
-  <object id="5651" name="clump-fern-foot" gid="3245" x="48" y="384" width="240" height="32"/>
-  <object id="5652" name="tuft" gid="3229" x="229" y="360" width="112" height="64"/>
-  <object id="5653" name="tuft-foot" gid="3243" x="197" y="392" width="176" height="32"/>
-  <object id="5654" name="clump-mixed" gid="3233" x="900" y="352" width="208" height="48"/>
-  <object id="5655" name="clump-mixed-foot" gid="3247" x="868" y="384" width="272" height="32"/>
+  <object id="5946" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
+  <object id="5947" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
+  <object id="5948" name="near-canopy" gid="3255" x="1020" y="112" width="224" height="112"/>
+  <object id="5949" name="near-canopy-top" gid="3256" x="988" y="8" width="288" height="32"/>
+  <object id="5950" name="near-sprig" gid="3259" x="420" y="112" width="128" height="112"/>
+  <object id="5951" name="near-sprig-top" gid="3260" x="388" y="8" width="192" height="32"/>
+  <object id="5952" name="near-sprig" gid="3259" x="760" y="112" width="128" height="112"/>
+  <object id="5953" name="near-sprig-top" gid="3260" x="728" y="8" width="192" height="32"/>
+  <object id="5954" name="rise-reeds" gid="3242" x="416" y="354" width="96" height="224"/>
+  <object id="5955" name="rise-reeds-foot" gid="3254" x="384" y="386" width="160" height="32"/>
+  <object id="5956" name="rise-fern" gid="3240" x="1340" y="352" width="320" height="240"/>
+  <object id="5957" name="rise-fern-foot" gid="3252" x="1308" y="384" width="384" height="32"/>
+  <object id="5958" name="rise-reeds" gid="3242" x="330" y="354" width="96" height="224"/>
+  <object id="5959" name="rise-reeds-foot" gid="3254" x="298" y="386" width="160" height="32"/>
+  <object id="5960" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
+  <object id="5961" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
+  <object id="5962" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>
+  <object id="5963" name="clump-fern-foot" gid="3245" x="48" y="384" width="240" height="32"/>
+  <object id="5964" name="tuft" gid="3229" x="229" y="360" width="112" height="64"/>
+  <object id="5965" name="tuft-foot" gid="3243" x="197" y="392" width="176" height="32"/>
+  <object id="5966" name="clump-mixed" gid="3233" x="900" y="352" width="208" height="48"/>
+  <object id="5967" name="clump-mixed-foot" gid="3247" x="868" y="384" width="272" height="32"/>
  </objectgroup>
  <objectgroup id="44" name="foreground-forest-1-mob" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="10560"/></properties>
-  <object id="5656" name="near-canopy" gid="3255" x="-88" y="112" width="224" height="112"/>
-  <object id="5657" name="near-canopy-top" gid="3256" x="-120" y="8" width="288" height="32"/>
-  <object id="5658" name="near-fern" gid="3257" x="1180" y="128" width="224" height="128"/>
-  <object id="5659" name="near-fern-top" gid="3258" x="1148" y="8" width="288" height="32"/>
-  <object id="5660" name="vine-curtain" gid="3238" x="120" y="208" width="288" height="208"/>
-  <object id="5661" name="vine-curtain-top" gid="3250" x="88" y="8" width="352" height="32"/>
-  <object id="5662" name="near-sprig" gid="3259" x="1201" y="112" width="128" height="112"/>
-  <object id="5663" name="near-sprig-top" gid="3260" x="1169" y="8" width="192" height="32"/>
-  <object id="5664" name="near-canopy" gid="3255" x="700" y="112" width="224" height="112"/>
-  <object id="5665" name="near-canopy-top" gid="3256" x="668" y="8" width="288" height="32"/>
-  <object id="5666" name="near-sprig" gid="3259" x="536" y="112" width="128" height="112"/>
-  <object id="5667" name="near-sprig-top" gid="3260" x="504" y="8" width="192" height="32"/>
-  <object id="5668" name="rise-reeds" gid="3242" x="-43" y="354" width="96" height="224"/>
-  <object id="5669" name="rise-reeds-foot" gid="3254" x="-75" y="386" width="160" height="32"/>
-  <object id="5670" name="rise-reeds" gid="3242" x="804" y="354" width="96" height="224"/>
-  <object id="5671" name="rise-reeds-foot" gid="3254" x="772" y="386" width="160" height="32"/>
-  <object id="5672" name="rise-reeds" gid="3242" x="569" y="354" width="96" height="224"/>
-  <object id="5673" name="rise-reeds-foot" gid="3254" x="537" y="386" width="160" height="32"/>
-  <object id="5674" name="clump-fern" gid="3231" x="-96" y="352" width="176" height="48"/>
-  <object id="5675" name="clump-fern-foot" gid="3245" x="-128" y="384" width="240" height="32"/>
-  <object id="5676" name="clump-leaves" gid="3230" x="53" y="352" width="192" height="48"/>
-  <object id="5677" name="clump-leaves-foot" gid="3244" x="21" y="384" width="256" height="32"/>
-  <object id="5678" name="tuft" gid="3229" x="216" y="360" width="112" height="64"/>
-  <object id="5679" name="tuft-foot" gid="3243" x="184" y="392" width="176" height="32"/>
-  <object id="5680" name="clump-mixed" gid="3233" x="1000" y="352" width="208" height="48"/>
-  <object id="5681" name="clump-mixed-foot" gid="3247" x="968" y="384" width="272" height="32"/>
-  <object id="5682" name="rise-reeds" gid="3242" x="1475" y="354" width="96" height="224"/>
-  <object id="5683" name="rise-reeds-foot" gid="3254" x="1443" y="386" width="160" height="32"/>
+  <object id="5968" name="near-canopy" gid="3255" x="-88" y="112" width="224" height="112"/>
+  <object id="5969" name="near-canopy-top" gid="3256" x="-120" y="8" width="288" height="32"/>
+  <object id="5970" name="near-fern" gid="3257" x="1180" y="128" width="224" height="128"/>
+  <object id="5971" name="near-fern-top" gid="3258" x="1148" y="8" width="288" height="32"/>
+  <object id="5972" name="vine-curtain" gid="3238" x="120" y="208" width="288" height="208"/>
+  <object id="5973" name="vine-curtain-top" gid="3250" x="88" y="8" width="352" height="32"/>
+  <object id="5974" name="near-sprig" gid="3259" x="1201" y="112" width="128" height="112"/>
+  <object id="5975" name="near-sprig-top" gid="3260" x="1169" y="8" width="192" height="32"/>
+  <object id="5976" name="near-canopy" gid="3255" x="700" y="112" width="224" height="112"/>
+  <object id="5977" name="near-canopy-top" gid="3256" x="668" y="8" width="288" height="32"/>
+  <object id="5978" name="near-sprig" gid="3259" x="536" y="112" width="128" height="112"/>
+  <object id="5979" name="near-sprig-top" gid="3260" x="504" y="8" width="192" height="32"/>
+  <object id="5980" name="rise-reeds" gid="3242" x="-43" y="354" width="96" height="224"/>
+  <object id="5981" name="rise-reeds-foot" gid="3254" x="-75" y="386" width="160" height="32"/>
+  <object id="5982" name="rise-reeds" gid="3242" x="804" y="354" width="96" height="224"/>
+  <object id="5983" name="rise-reeds-foot" gid="3254" x="772" y="386" width="160" height="32"/>
+  <object id="5984" name="rise-reeds" gid="3242" x="569" y="354" width="96" height="224"/>
+  <object id="5985" name="rise-reeds-foot" gid="3254" x="537" y="386" width="160" height="32"/>
+  <object id="5986" name="clump-fern" gid="3231" x="-96" y="352" width="176" height="48"/>
+  <object id="5987" name="clump-fern-foot" gid="3245" x="-128" y="384" width="240" height="32"/>
+  <object id="5988" name="clump-leaves" gid="3230" x="53" y="352" width="192" height="48"/>
+  <object id="5989" name="clump-leaves-foot" gid="3244" x="21" y="384" width="256" height="32"/>
+  <object id="5990" name="tuft" gid="3229" x="216" y="360" width="112" height="64"/>
+  <object id="5991" name="tuft-foot" gid="3243" x="184" y="392" width="176" height="32"/>
+  <object id="5992" name="clump-mixed" gid="3233" x="1000" y="352" width="208" height="48"/>
+  <object id="5993" name="clump-mixed-foot" gid="3247" x="968" y="384" width="272" height="32"/>
+  <object id="5994" name="rise-reeds" gid="3242" x="1475" y="354" width="96" height="224"/>
+  <object id="5995" name="rise-reeds-foot" gid="3254" x="1443" y="386" width="160" height="32"/>
  </objectgroup>
  <objectgroup id="45" name="foreground-forest-1-lever" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="4320"/></properties>
-  <object id="5684" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
-  <object id="5685" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
-  <object id="5686" name="near-canopy" gid="3255" x="540" y="112" width="224" height="112"/>
-  <object id="5687" name="near-canopy-top" gid="3256" x="508" y="8" width="288" height="32"/>
-  <object id="5688" name="vine-curtain" gid="3238" x="56" y="208" width="288" height="208"/>
-  <object id="5689" name="vine-curtain-top" gid="3250" x="24" y="8" width="352" height="32"/>
-  <object id="5690" name="rise-reeds" gid="3242" x="240" y="354" width="96" height="224"/>
-  <object id="5691" name="rise-reeds-foot" gid="3254" x="208" y="386" width="160" height="32"/>
-  <object id="5692" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
-  <object id="5693" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
-  <object id="5694" name="clump-fern" gid="3231" x="80" y="344" width="176" height="48"/>
-  <object id="5695" name="clump-fern-foot" gid="3245" x="48" y="376" width="240" height="32"/>
-  <object id="5696" name="tuft" gid="3229" x="229" y="360" width="112" height="64"/>
-  <object id="5697" name="tuft-foot" gid="3243" x="197" y="392" width="176" height="32"/>
-  <object id="5698" name="tuft" gid="3229" x="324" y="360" width="112" height="64"/>
-  <object id="5699" name="tuft-foot" gid="3243" x="292" y="392" width="176" height="32"/>
-  <object id="5700" name="clump-grass" gid="3232" x="539" y="352" width="144" height="48"/>
-  <object id="5701" name="clump-grass-foot" gid="3246" x="507" y="384" width="208" height="32"/>
+  <object id="5996" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
+  <object id="5997" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
+  <object id="5998" name="near-canopy" gid="3255" x="540" y="112" width="224" height="112"/>
+  <object id="5999" name="near-canopy-top" gid="3256" x="508" y="8" width="288" height="32"/>
+  <object id="6000" name="vine-curtain" gid="3238" x="56" y="208" width="288" height="208"/>
+  <object id="6001" name="vine-curtain-top" gid="3250" x="24" y="8" width="352" height="32"/>
+  <object id="6002" name="rise-reeds" gid="3242" x="240" y="354" width="96" height="224"/>
+  <object id="6003" name="rise-reeds-foot" gid="3254" x="208" y="386" width="160" height="32"/>
+  <object id="6004" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
+  <object id="6005" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
+  <object id="6006" name="clump-fern" gid="3231" x="80" y="344" width="176" height="48"/>
+  <object id="6007" name="clump-fern-foot" gid="3245" x="48" y="376" width="240" height="32"/>
+  <object id="6008" name="tuft" gid="3229" x="229" y="360" width="112" height="64"/>
+  <object id="6009" name="tuft-foot" gid="3243" x="197" y="392" width="176" height="32"/>
+  <object id="6010" name="tuft" gid="3229" x="324" y="360" width="112" height="64"/>
+  <object id="6011" name="tuft-foot" gid="3243" x="292" y="392" width="176" height="32"/>
+  <object id="6012" name="clump-grass" gid="3232" x="539" y="352" width="144" height="48"/>
+  <object id="6013" name="clump-grass-foot" gid="3246" x="507" y="384" width="208" height="32"/>
  </objectgroup>
  <objectgroup id="46" name="foreground-forest-1-spider" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="15120"/></properties>
-  <object id="5702" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
-  <object id="5703" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
-  <object id="5704" name="near-sprig" gid="3259" x="1922" y="112" width="128" height="112"/>
-  <object id="5705" name="near-sprig-top" gid="3260" x="1890" y="8" width="192" height="32"/>
-  <object id="5706" name="roots-curtain" gid="3239" x="164" y="288" width="240" height="304"/>
-  <object id="5707" name="roots-curtain-top" gid="3251" x="132" y="-8" width="304" height="32"/>
-  <object id="5708" name="vine-curtain" gid="3238" x="500" y="192" width="288" height="208"/>
-  <object id="5709" name="vine-curtain-top" gid="3250" x="468" y="-8" width="352" height="32"/>
-  <object id="5710" name="near-sprig" gid="3259" x="888" y="112" width="128" height="112"/>
-  <object id="5711" name="near-sprig-top" gid="3260" x="856" y="8" width="192" height="32"/>
-  <object id="5712" name="near-sprig" gid="3259" x="1405" y="112" width="128" height="112"/>
-  <object id="5713" name="near-sprig-top" gid="3260" x="1373" y="8" width="192" height="32"/>
-  <object id="5714" name="near-sprig" gid="3259" x="1663" y="112" width="128" height="112"/>
-  <object id="5715" name="near-sprig-top" gid="3260" x="1631" y="8" width="192" height="32"/>
-  <object id="5716" name="rise-reeds" gid="3242" x="1523" y="354" width="96" height="224"/>
-  <object id="5717" name="rise-reeds-foot" gid="3254" x="1491" y="386" width="160" height="32"/>
-  <object id="5718" name="rise-reeds" gid="3242" x="172" y="354" width="96" height="224"/>
-  <object id="5719" name="rise-reeds-foot" gid="3254" x="140" y="386" width="160" height="32"/>
-  <object id="5720" name="rise-fern" gid="3240" x="1922" y="352" width="320" height="240"/>
-  <object id="5721" name="rise-fern-foot" gid="3252" x="1890" y="384" width="384" height="32"/>
-  <object id="5722" name="clump-fern" gid="3231" x="-96" y="352" width="176" height="48"/>
-  <object id="5723" name="clump-fern-foot" gid="3245" x="-128" y="384" width="240" height="32"/>
-  <object id="5724" name="clump-leaves" gid="3230" x="53" y="342" width="192" height="48"/>
-  <object id="5725" name="clump-leaves-foot" gid="3244" x="21" y="374" width="256" height="32"/>
-  <object id="5726" name="clump-grass" gid="3232" x="216" y="352" width="144" height="48"/>
-  <object id="5727" name="clump-grass-foot" gid="3246" x="184" y="384" width="208" height="32"/>
-  <object id="5728" name="clump-mixed" gid="3233" x="338" y="352" width="208" height="48"/>
-  <object id="5729" name="clump-mixed-foot" gid="3247" x="306" y="384" width="272" height="32"/>
-  <object id="5730" name="clump-fern" gid="3231" x="1809" y="352" width="176" height="48"/>
-  <object id="5731" name="clump-fern-foot" gid="3245" x="1777" y="384" width="240" height="32"/>
+  <object id="6014" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
+  <object id="6015" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
+  <object id="6016" name="near-sprig" gid="3259" x="1922" y="112" width="128" height="112"/>
+  <object id="6017" name="near-sprig-top" gid="3260" x="1890" y="8" width="192" height="32"/>
+  <object id="6018" name="roots-curtain" gid="3239" x="164" y="288" width="240" height="304"/>
+  <object id="6019" name="roots-curtain-top" gid="3251" x="132" y="-8" width="304" height="32"/>
+  <object id="6020" name="vine-curtain" gid="3238" x="500" y="192" width="288" height="208"/>
+  <object id="6021" name="vine-curtain-top" gid="3250" x="468" y="-8" width="352" height="32"/>
+  <object id="6022" name="near-sprig" gid="3259" x="888" y="112" width="128" height="112"/>
+  <object id="6023" name="near-sprig-top" gid="3260" x="856" y="8" width="192" height="32"/>
+  <object id="6024" name="near-sprig" gid="3259" x="1405" y="112" width="128" height="112"/>
+  <object id="6025" name="near-sprig-top" gid="3260" x="1373" y="8" width="192" height="32"/>
+  <object id="6026" name="near-sprig" gid="3259" x="1663" y="112" width="128" height="112"/>
+  <object id="6027" name="near-sprig-top" gid="3260" x="1631" y="8" width="192" height="32"/>
+  <object id="6028" name="rise-reeds" gid="3242" x="1523" y="354" width="96" height="224"/>
+  <object id="6029" name="rise-reeds-foot" gid="3254" x="1491" y="386" width="160" height="32"/>
+  <object id="6030" name="rise-reeds" gid="3242" x="172" y="354" width="96" height="224"/>
+  <object id="6031" name="rise-reeds-foot" gid="3254" x="140" y="386" width="160" height="32"/>
+  <object id="6032" name="rise-fern" gid="3240" x="1922" y="352" width="320" height="240"/>
+  <object id="6033" name="rise-fern-foot" gid="3252" x="1890" y="384" width="384" height="32"/>
+  <object id="6034" name="clump-fern" gid="3231" x="-96" y="352" width="176" height="48"/>
+  <object id="6035" name="clump-fern-foot" gid="3245" x="-128" y="384" width="240" height="32"/>
+  <object id="6036" name="clump-leaves" gid="3230" x="53" y="342" width="192" height="48"/>
+  <object id="6037" name="clump-leaves-foot" gid="3244" x="21" y="374" width="256" height="32"/>
+  <object id="6038" name="clump-grass" gid="3232" x="216" y="352" width="144" height="48"/>
+  <object id="6039" name="clump-grass-foot" gid="3246" x="184" y="384" width="208" height="32"/>
+  <object id="6040" name="clump-mixed" gid="3233" x="338" y="352" width="208" height="48"/>
+  <object id="6041" name="clump-mixed-foot" gid="3247" x="306" y="384" width="272" height="32"/>
+  <object id="6042" name="clump-fern" gid="3231" x="1809" y="352" width="176" height="48"/>
+  <object id="6043" name="clump-fern-foot" gid="3245" x="1777" y="384" width="240" height="32"/>
  </objectgroup>
  <objectgroup id="47" name="foreground-forest-1-bramble" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="5600"/></properties>
-  <object id="5732" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
-  <object id="5733" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
-  <object id="5734" name="near-canopy" gid="3255" x="540" y="112" width="224" height="112"/>
-  <object id="5735" name="near-canopy-top" gid="3256" x="508" y="8" width="288" height="32"/>
-  <object id="5736" name="clump-fern" gid="3231" x="-48" y="352" width="176" height="48"/>
-  <object id="5737" name="clump-fern-foot" gid="3245" x="-80" y="384" width="240" height="32"/>
-  <object id="5738" name="tuft" gid="3229" x="264" y="360" width="112" height="64"/>
-  <object id="5739" name="tuft-foot" gid="3243" x="232" y="392" width="176" height="32"/>
-  <object id="5740" name="clump-mixed" gid="3233" x="431" y="352" width="208" height="48"/>
-  <object id="5741" name="clump-mixed-foot" gid="3247" x="399" y="384" width="272" height="32"/>
+  <object id="6044" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
+  <object id="6045" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
+  <object id="6046" name="near-canopy" gid="3255" x="540" y="112" width="224" height="112"/>
+  <object id="6047" name="near-canopy-top" gid="3256" x="508" y="8" width="288" height="32"/>
+  <object id="6048" name="clump-fern" gid="3231" x="-48" y="352" width="176" height="48"/>
+  <object id="6049" name="clump-fern-foot" gid="3245" x="-80" y="384" width="240" height="32"/>
+  <object id="6050" name="tuft" gid="3229" x="264" y="360" width="112" height="64"/>
+  <object id="6051" name="tuft-foot" gid="3243" x="232" y="392" width="176" height="32"/>
+  <object id="6052" name="clump-mixed" gid="3233" x="431" y="352" width="208" height="48"/>
+  <object id="6053" name="clump-mixed-foot" gid="3247" x="399" y="384" width="272" height="32"/>
  </objectgroup>
  <objectgroup id="48" name="foreground-forest-1-climb" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="6240"/></properties>
-  <object id="5742" name="near-fern" gid="3257" x="-116" y="128" width="224" height="128"/>
-  <object id="5743" name="near-fern-top" gid="3258" x="-148" y="8" width="288" height="32"/>
-  <object id="5744" name="near-sprig" gid="3259" x="1060" y="112" width="128" height="112"/>
-  <object id="5745" name="near-sprig-top" gid="3260" x="1028" y="8" width="192" height="32"/>
-  <object id="5746" name="rise-reeds" gid="3242" x="758" y="354" width="96" height="224"/>
-  <object id="5747" name="rise-reeds-foot" gid="3254" x="726" y="386" width="160" height="32"/>
-  <object id="5748" name="rise-reeds" gid="3242" x="-42" y="354" width="96" height="224"/>
-  <object id="5749" name="rise-reeds-foot" gid="3254" x="-74" y="386" width="160" height="32"/>
-  <object id="5750" name="near-sprig" gid="3259" x="512" y="112" width="128" height="112"/>
-  <object id="5751" name="near-sprig-top" gid="3260" x="480" y="8" width="192" height="32"/>
-  <object id="5752" name="near-sprig" gid="3259" x="292" y="112" width="128" height="112"/>
-  <object id="5753" name="near-sprig-top" gid="3260" x="260" y="8" width="192" height="32"/>
-  <object id="5754" name="near-sprig" gid="3259" x="768" y="112" width="128" height="112"/>
-  <object id="5755" name="near-sprig-top" gid="3260" x="736" y="8" width="192" height="32"/>
-  <object id="5756" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
-  <object id="5757" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
-  <object id="5758" name="clump-fern" gid="3231" x="40" y="344" width="176" height="48"/>
-  <object id="5759" name="clump-fern-foot" gid="3245" x="8" y="376" width="240" height="32"/>
-  <object id="5760" name="tuft" gid="3229" x="229" y="360" width="112" height="64"/>
-  <object id="5761" name="tuft-foot" gid="3243" x="197" y="392" width="176" height="32"/>
-  <object id="5762" name="clump-mixed" gid="3233" x="800" y="352" width="208" height="48"/>
-  <object id="5763" name="clump-mixed-foot" gid="3247" x="768" y="384" width="272" height="32"/>
+  <object id="6054" name="near-fern" gid="3257" x="-116" y="128" width="224" height="128"/>
+  <object id="6055" name="near-fern-top" gid="3258" x="-148" y="8" width="288" height="32"/>
+  <object id="6056" name="near-sprig" gid="3259" x="1060" y="112" width="128" height="112"/>
+  <object id="6057" name="near-sprig-top" gid="3260" x="1028" y="8" width="192" height="32"/>
+  <object id="6058" name="rise-reeds" gid="3242" x="758" y="354" width="96" height="224"/>
+  <object id="6059" name="rise-reeds-foot" gid="3254" x="726" y="386" width="160" height="32"/>
+  <object id="6060" name="rise-reeds" gid="3242" x="-42" y="354" width="96" height="224"/>
+  <object id="6061" name="rise-reeds-foot" gid="3254" x="-74" y="386" width="160" height="32"/>
+  <object id="6062" name="near-sprig" gid="3259" x="512" y="112" width="128" height="112"/>
+  <object id="6063" name="near-sprig-top" gid="3260" x="480" y="8" width="192" height="32"/>
+  <object id="6064" name="near-sprig" gid="3259" x="292" y="112" width="128" height="112"/>
+  <object id="6065" name="near-sprig-top" gid="3260" x="260" y="8" width="192" height="32"/>
+  <object id="6066" name="near-sprig" gid="3259" x="768" y="112" width="128" height="112"/>
+  <object id="6067" name="near-sprig-top" gid="3260" x="736" y="8" width="192" height="32"/>
+  <object id="6068" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
+  <object id="6069" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
+  <object id="6070" name="clump-fern" gid="3231" x="40" y="344" width="176" height="48"/>
+  <object id="6071" name="clump-fern-foot" gid="3245" x="8" y="376" width="240" height="32"/>
+  <object id="6072" name="tuft" gid="3229" x="229" y="360" width="112" height="64"/>
+  <object id="6073" name="tuft-foot" gid="3243" x="197" y="392" width="176" height="32"/>
+  <object id="6074" name="clump-mixed" gid="3233" x="800" y="352" width="208" height="48"/>
+  <object id="6075" name="clump-mixed-foot" gid="3247" x="768" y="384" width="272" height="32"/>
  </objectgroup>
  <objectgroup id="49" name="foreground-forest-1-route" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="11744"/></properties>
-  <object id="5764" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
-  <object id="5765" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
-  <object id="5766" name="near-canopy" gid="3255" x="1421" y="112" width="224" height="112"/>
-  <object id="5767" name="near-canopy-top" gid="3256" x="1389" y="8" width="288" height="32"/>
-  <object id="5768" name="near-sprig" gid="3259" x="160" y="112" width="128" height="112"/>
-  <object id="5769" name="near-sprig-top" gid="3260" x="128" y="8" width="192" height="32"/>
-  <object id="5770" name="near-canopy" gid="3255" x="700" y="112" width="224" height="112"/>
-  <object id="5771" name="near-canopy-top" gid="3256" x="668" y="8" width="288" height="32"/>
-  <object id="5772" name="near-sprig" gid="3259" x="1108" y="112" width="128" height="112"/>
-  <object id="5773" name="near-sprig-top" gid="3260" x="1076" y="8" width="192" height="32"/>
-  <object id="5774" name="rise-reeds" gid="3242" x="-58" y="354" width="96" height="224"/>
-  <object id="5775" name="rise-reeds-foot" gid="3254" x="-90" y="386" width="160" height="32"/>
-  <object id="5776" name="rise-fern" gid="3240" x="1379" y="352" width="320" height="240"/>
-  <object id="5777" name="rise-fern-foot" gid="3252" x="1347" y="384" width="384" height="32"/>
-  <object id="5778" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
-  <object id="5779" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
-  <object id="5780" name="clump-fern" gid="3231" x="1251" y="352" width="176" height="48"/>
-  <object id="5781" name="clump-fern-foot" gid="3245" x="1219" y="384" width="240" height="32"/>
+  <object id="6076" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
+  <object id="6077" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
+  <object id="6078" name="near-canopy" gid="3255" x="1421" y="112" width="224" height="112"/>
+  <object id="6079" name="near-canopy-top" gid="3256" x="1389" y="8" width="288" height="32"/>
+  <object id="6080" name="near-sprig" gid="3259" x="160" y="112" width="128" height="112"/>
+  <object id="6081" name="near-sprig-top" gid="3260" x="128" y="8" width="192" height="32"/>
+  <object id="6082" name="near-canopy" gid="3255" x="700" y="112" width="224" height="112"/>
+  <object id="6083" name="near-canopy-top" gid="3256" x="668" y="8" width="288" height="32"/>
+  <object id="6084" name="near-sprig" gid="3259" x="1108" y="112" width="128" height="112"/>
+  <object id="6085" name="near-sprig-top" gid="3260" x="1076" y="8" width="192" height="32"/>
+  <object id="6086" name="rise-reeds" gid="3242" x="-58" y="354" width="96" height="224"/>
+  <object id="6087" name="rise-reeds-foot" gid="3254" x="-90" y="386" width="160" height="32"/>
+  <object id="6088" name="rise-fern" gid="3240" x="1379" y="352" width="320" height="240"/>
+  <object id="6089" name="rise-fern-foot" gid="3252" x="1347" y="384" width="384" height="32"/>
+  <object id="6090" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
+  <object id="6091" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
+  <object id="6092" name="clump-fern" gid="3231" x="1251" y="352" width="176" height="48"/>
+  <object id="6093" name="clump-fern-foot" gid="3245" x="1219" y="384" width="240" height="32"/>
  </objectgroup>
  <objectgroup id="50" name="foreground-forest-1-guard" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="2112"/></properties>
-  <object id="5782" name="near-canopy" gid="3255" x="-88" y="112" width="224" height="112"/>
-  <object id="5783" name="near-canopy-top" gid="3256" x="-120" y="8" width="288" height="32"/>
-  <object id="5784" name="near-fern" gid="3257" x="1500" y="128" width="224" height="128"/>
-  <object id="5785" name="near-fern-top" gid="3258" x="1468" y="8" width="288" height="32"/>
-  <object id="5786" name="near-sprig" gid="3259" x="344" y="112" width="128" height="112"/>
-  <object id="5787" name="near-sprig-top" gid="3260" x="312" y="8" width="192" height="32"/>
-  <object id="5788" name="near-sprig" gid="3259" x="640" y="112" width="128" height="112"/>
-  <object id="5789" name="near-sprig-top" gid="3260" x="608" y="8" width="192" height="32"/>
-  <object id="5790" name="near-sprig" gid="3259" x="940" y="112" width="128" height="112"/>
-  <object id="5791" name="near-sprig-top" gid="3260" x="908" y="8" width="192" height="32"/>
-  <object id="5792" name="near-sprig" gid="3259" x="1220" y="112" width="128" height="112"/>
-  <object id="5793" name="near-sprig-top" gid="3260" x="1188" y="8" width="192" height="32"/>
-  <object id="5794" name="rise-reeds" gid="3242" x="1546" y="354" width="96" height="224"/>
-  <object id="5795" name="rise-reeds-foot" gid="3254" x="1514" y="386" width="160" height="32"/>
-  <object id="5796" name="rise-reeds" gid="3242" x="0" y="354" width="96" height="224"/>
-  <object id="5797" name="rise-reeds-foot" gid="3254" x="-32" y="386" width="160" height="32"/>
-  <object id="5798" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
-  <object id="5799" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
-  <object id="5800" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>
-  <object id="5801" name="clump-fern-foot" gid="3245" x="48" y="384" width="240" height="32"/>
-  <object id="5802" name="tuft" gid="3229" x="229" y="360" width="112" height="64"/>
-  <object id="5803" name="tuft-foot" gid="3243" x="197" y="392" width="176" height="32"/>
-  <object id="5804" name="clump-fern" gid="3231" x="444" y="352" width="176" height="48"/>
-  <object id="5805" name="clump-fern-foot" gid="3245" x="412" y="384" width="240" height="32"/>
-  <object id="5806" name="clump-leaves" gid="3230" x="593" y="352" width="192" height="48"/>
-  <object id="5807" name="clump-leaves-foot" gid="3244" x="561" y="384" width="256" height="32"/>
+  <object id="6094" name="near-canopy" gid="3255" x="-88" y="112" width="224" height="112"/>
+  <object id="6095" name="near-canopy-top" gid="3256" x="-120" y="8" width="288" height="32"/>
+  <object id="6096" name="near-fern" gid="3257" x="1500" y="128" width="224" height="128"/>
+  <object id="6097" name="near-fern-top" gid="3258" x="1468" y="8" width="288" height="32"/>
+  <object id="6098" name="near-sprig" gid="3259" x="344" y="112" width="128" height="112"/>
+  <object id="6099" name="near-sprig-top" gid="3260" x="312" y="8" width="192" height="32"/>
+  <object id="6100" name="near-sprig" gid="3259" x="640" y="112" width="128" height="112"/>
+  <object id="6101" name="near-sprig-top" gid="3260" x="608" y="8" width="192" height="32"/>
+  <object id="6102" name="near-sprig" gid="3259" x="940" y="112" width="128" height="112"/>
+  <object id="6103" name="near-sprig-top" gid="3260" x="908" y="8" width="192" height="32"/>
+  <object id="6104" name="near-sprig" gid="3259" x="1220" y="112" width="128" height="112"/>
+  <object id="6105" name="near-sprig-top" gid="3260" x="1188" y="8" width="192" height="32"/>
+  <object id="6106" name="rise-reeds" gid="3242" x="1546" y="354" width="96" height="224"/>
+  <object id="6107" name="rise-reeds-foot" gid="3254" x="1514" y="386" width="160" height="32"/>
+  <object id="6108" name="rise-reeds" gid="3242" x="0" y="354" width="96" height="224"/>
+  <object id="6109" name="rise-reeds-foot" gid="3254" x="-32" y="386" width="160" height="32"/>
+  <object id="6110" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
+  <object id="6111" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
+  <object id="6112" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>
+  <object id="6113" name="clump-fern-foot" gid="3245" x="48" y="384" width="240" height="32"/>
+  <object id="6114" name="tuft" gid="3229" x="229" y="360" width="112" height="64"/>
+  <object id="6115" name="tuft-foot" gid="3243" x="197" y="392" width="176" height="32"/>
+  <object id="6116" name="clump-fern" gid="3231" x="444" y="352" width="176" height="48"/>
+  <object id="6117" name="clump-fern-foot" gid="3245" x="412" y="384" width="240" height="32"/>
+  <object id="6118" name="clump-leaves" gid="3230" x="593" y="352" width="192" height="48"/>
+  <object id="6119" name="clump-leaves-foot" gid="3244" x="561" y="384" width="256" height="32"/>
  </objectgroup>
  <objectgroup id="51" name="foreground-forest-1-hive" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="14000"/></properties>
-  <object id="5808" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
-  <object id="5809" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
-  <object id="5810" name="near-sprig" gid="3259" x="1257" y="112" width="128" height="112"/>
-  <object id="5811" name="near-sprig-top" gid="3260" x="1225" y="8" width="192" height="32"/>
-  <object id="5812" name="near-sprig" gid="3259" x="491" y="112" width="128" height="112"/>
-  <object id="5813" name="near-sprig-top" gid="3260" x="459" y="8" width="192" height="32"/>
-  <object id="5814" name="near-sprig" gid="3259" x="249" y="112" width="128" height="112"/>
-  <object id="5815" name="near-sprig-top" gid="3260" x="217" y="8" width="192" height="32"/>
-  <object id="5816" name="near-sprig" gid="3259" x="715" y="112" width="128" height="112"/>
-  <object id="5817" name="near-sprig-top" gid="3260" x="683" y="8" width="192" height="32"/>
-  <object id="5818" name="near-sprig" gid="3259" x="1056" y="112" width="128" height="112"/>
-  <object id="5819" name="near-sprig-top" gid="3260" x="1024" y="8" width="192" height="32"/>
-  <object id="5820" name="rise-reeds" gid="3242" x="184" y="354" width="96" height="224"/>
-  <object id="5821" name="rise-reeds-foot" gid="3254" x="152" y="386" width="160" height="32"/>
-  <object id="5822" name="rise-fern" gid="3240" x="1269" y="352" width="320" height="240"/>
-  <object id="5823" name="rise-fern-foot" gid="3252" x="1237" y="384" width="384" height="32"/>
-  <object id="5824" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
-  <object id="5825" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
-  <object id="5826" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>
-  <object id="5827" name="clump-fern-foot" gid="3245" x="48" y="384" width="240" height="32"/>
-  <object id="5828" name="tuft" gid="3229" x="150" y="348" width="112" height="64"/>
-  <object id="5829" name="tuft-foot" gid="3243" x="118" y="380" width="176" height="32"/>
-  <object id="5830" name="clump-mixed" gid="3233" x="1305" y="352" width="208" height="48"/>
-  <object id="5831" name="clump-mixed-foot" gid="3247" x="1273" y="384" width="272" height="32"/>
+  <object id="6120" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
+  <object id="6121" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
+  <object id="6122" name="near-sprig" gid="3259" x="1257" y="112" width="128" height="112"/>
+  <object id="6123" name="near-sprig-top" gid="3260" x="1225" y="8" width="192" height="32"/>
+  <object id="6124" name="near-sprig" gid="3259" x="491" y="112" width="128" height="112"/>
+  <object id="6125" name="near-sprig-top" gid="3260" x="459" y="8" width="192" height="32"/>
+  <object id="6126" name="near-sprig" gid="3259" x="249" y="112" width="128" height="112"/>
+  <object id="6127" name="near-sprig-top" gid="3260" x="217" y="8" width="192" height="32"/>
+  <object id="6128" name="near-sprig" gid="3259" x="715" y="112" width="128" height="112"/>
+  <object id="6129" name="near-sprig-top" gid="3260" x="683" y="8" width="192" height="32"/>
+  <object id="6130" name="near-sprig" gid="3259" x="1056" y="112" width="128" height="112"/>
+  <object id="6131" name="near-sprig-top" gid="3260" x="1024" y="8" width="192" height="32"/>
+  <object id="6132" name="rise-reeds" gid="3242" x="184" y="354" width="96" height="224"/>
+  <object id="6133" name="rise-reeds-foot" gid="3254" x="152" y="386" width="160" height="32"/>
+  <object id="6134" name="rise-fern" gid="3240" x="1269" y="352" width="320" height="240"/>
+  <object id="6135" name="rise-fern-foot" gid="3252" x="1237" y="384" width="384" height="32"/>
+  <object id="6136" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
+  <object id="6137" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
+  <object id="6138" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>
+  <object id="6139" name="clump-fern-foot" gid="3245" x="48" y="384" width="240" height="32"/>
+  <object id="6140" name="tuft" gid="3229" x="150" y="348" width="112" height="64"/>
+  <object id="6141" name="tuft-foot" gid="3243" x="118" y="380" width="176" height="32"/>
+  <object id="6142" name="clump-mixed" gid="3233" x="1305" y="352" width="208" height="48"/>
+  <object id="6143" name="clump-mixed-foot" gid="3247" x="1273" y="384" width="272" height="32"/>
  </objectgroup>
  <objectgroup id="52" name="foreground-forest-1-tree" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="3360"/></properties>
-  <object id="5832" name="near-canopy" gid="3255" x="-88" y="112" width="224" height="112"/>
-  <object id="5833" name="near-canopy-top" gid="3256" x="-120" y="8" width="288" height="32"/>
-  <object id="5834" name="near-fern" gid="3257" x="540" y="128" width="224" height="128"/>
-  <object id="5835" name="near-fern-top" gid="3258" x="508" y="8" width="288" height="32"/>
-  <object id="5836" name="roots-curtain" gid="3239" x="40" y="288" width="240" height="304"/>
-  <object id="5837" name="roots-curtain-top" gid="3251" x="8" y="-8" width="304" height="32"/>
-  <object id="5838" name="rise-reeds" gid="3242" x="192" y="354" width="96" height="224"/>
-  <object id="5839" name="rise-reeds-foot" gid="3254" x="160" y="386" width="160" height="32"/>
-  <object id="5840" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
-  <object id="5841" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
-  <object id="5842" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>
-  <object id="5843" name="clump-fern-foot" gid="3245" x="48" y="384" width="240" height="32"/>
-  <object id="5844" name="tuft" gid="3229" x="229" y="348" width="112" height="64"/>
-  <object id="5845" name="tuft-foot" gid="3243" x="197" y="380" width="176" height="32"/>
-  <object id="5846" name="tuft" gid="3229" x="324" y="360" width="112" height="64"/>
-  <object id="5847" name="tuft-foot" gid="3243" x="292" y="392" width="176" height="32"/>
-  <object id="5848" name="clump-mixed" gid="3233" x="443" y="352" width="208" height="48"/>
-  <object id="5849" name="clump-mixed-foot" gid="3247" x="411" y="384" width="272" height="32"/>
+  <object id="6144" name="near-canopy" gid="3255" x="-88" y="112" width="224" height="112"/>
+  <object id="6145" name="near-canopy-top" gid="3256" x="-120" y="8" width="288" height="32"/>
+  <object id="6146" name="near-fern" gid="3257" x="540" y="128" width="224" height="128"/>
+  <object id="6147" name="near-fern-top" gid="3258" x="508" y="8" width="288" height="32"/>
+  <object id="6148" name="roots-curtain" gid="3239" x="40" y="288" width="240" height="304"/>
+  <object id="6149" name="roots-curtain-top" gid="3251" x="8" y="-8" width="304" height="32"/>
+  <object id="6150" name="rise-reeds" gid="3242" x="192" y="354" width="96" height="224"/>
+  <object id="6151" name="rise-reeds-foot" gid="3254" x="160" y="386" width="160" height="32"/>
+  <object id="6152" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
+  <object id="6153" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
+  <object id="6154" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>
+  <object id="6155" name="clump-fern-foot" gid="3245" x="48" y="384" width="240" height="32"/>
+  <object id="6156" name="tuft" gid="3229" x="229" y="348" width="112" height="64"/>
+  <object id="6157" name="tuft-foot" gid="3243" x="197" y="380" width="176" height="32"/>
+  <object id="6158" name="tuft" gid="3229" x="324" y="360" width="112" height="64"/>
+  <object id="6159" name="tuft-foot" gid="3243" x="292" y="392" width="176" height="32"/>
+  <object id="6160" name="clump-mixed" gid="3233" x="443" y="352" width="208" height="48"/>
+  <object id="6161" name="clump-mixed-foot" gid="3247" x="411" y="384" width="272" height="32"/>
  </objectgroup>
  <objectgroup id="53" name="foreground-forest-1-deadfall" parallaxx="1.6" parallaxy="1.6">
   <properties><property name="roomx" type="float" value="9312"/></properties>
-  <object id="5850" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
-  <object id="5851" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
-  <object id="5852" name="near-sprig" gid="3259" x="900" y="112" width="128" height="112"/>
-  <object id="5853" name="near-sprig-top" gid="3260" x="868" y="8" width="192" height="32"/>
-  <object id="5854" name="vine-curtain" gid="3238" x="120" y="208" width="288" height="208"/>
-  <object id="5855" name="vine-curtain-top" gid="3250" x="88" y="8" width="352" height="32"/>
-  <object id="5856" name="near-sprig" gid="3259" x="640" y="112" width="128" height="112"/>
-  <object id="5857" name="near-sprig-top" gid="3260" x="608" y="8" width="192" height="32"/>
-  <object id="5858" name="near-sprig" gid="3259" x="1166" y="112" width="128" height="112"/>
-  <object id="5859" name="near-sprig-top" gid="3260" x="1134" y="8" width="192" height="32"/>
-  <object id="5860" name="rise-fern" gid="3240" x="1274" y="352" width="320" height="240"/>
-  <object id="5861" name="rise-fern-foot" gid="3252" x="1242" y="384" width="384" height="32"/>
-  <object id="5862" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
-  <object id="5863" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
-  <object id="5864" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>
-  <object id="5865" name="clump-fern-foot" gid="3245" x="48" y="384" width="240" height="32"/>
-  <object id="5866" name="tuft" gid="3229" x="300" y="348" width="112" height="64"/>
-  <object id="5867" name="tuft-foot" gid="3243" x="268" y="380" width="176" height="32"/>
-  <object id="5868" name="clump-mixed" gid="3233" x="443" y="352" width="208" height="48"/>
-  <object id="5869" name="clump-mixed-foot" gid="3247" x="411" y="384" width="272" height="32"/>
+  <object id="6162" name="near-fern" gid="3257" x="-88" y="128" width="224" height="128"/>
+  <object id="6163" name="near-fern-top" gid="3258" x="-120" y="8" width="288" height="32"/>
+  <object id="6164" name="near-sprig" gid="3259" x="900" y="112" width="128" height="112"/>
+  <object id="6165" name="near-sprig-top" gid="3260" x="868" y="8" width="192" height="32"/>
+  <object id="6166" name="vine-curtain" gid="3238" x="120" y="208" width="288" height="208"/>
+  <object id="6167" name="vine-curtain-top" gid="3250" x="88" y="8" width="352" height="32"/>
+  <object id="6168" name="near-sprig" gid="3259" x="640" y="112" width="128" height="112"/>
+  <object id="6169" name="near-sprig-top" gid="3260" x="608" y="8" width="192" height="32"/>
+  <object id="6170" name="near-sprig" gid="3259" x="1166" y="112" width="128" height="112"/>
+  <object id="6171" name="near-sprig-top" gid="3260" x="1134" y="8" width="192" height="32"/>
+  <object id="6172" name="rise-fern" gid="3240" x="1274" y="352" width="320" height="240"/>
+  <object id="6173" name="rise-fern-foot" gid="3252" x="1242" y="384" width="384" height="32"/>
+  <object id="6174" name="clump-mixed" gid="3233" x="-96" y="352" width="208" height="48"/>
+  <object id="6175" name="clump-mixed-foot" gid="3247" x="-128" y="384" width="272" height="32"/>
+  <object id="6176" name="clump-fern" gid="3231" x="80" y="352" width="176" height="48"/>
+  <object id="6177" name="clump-fern-foot" gid="3245" x="48" y="384" width="240" height="32"/>
+  <object id="6178" name="tuft" gid="3229" x="300" y="348" width="112" height="64"/>
+  <object id="6179" name="tuft-foot" gid="3243" x="268" y="380" width="176" height="32"/>
+  <object id="6180" name="clump-mixed" gid="3233" x="443" y="352" width="208" height="48"/>
+  <object id="6181" name="clump-mixed-foot" gid="3247" x="411" y="384" width="272" height="32"/>
  </objectgroup>
  <objectgroup id="54" name="foreground-near-forest-1-escalators" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="12928"/></properties>
-  <object id="5870" name="edge-giant-left" gid="3261" x="-160" y="400" width="208" height="352"/>
-  <object id="5871" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
-  <object id="5872" name="edge-giant-low-b" gid="3264" x="160" y="416" width="144" height="112"/>
+  <object id="6182" name="edge-giant-left" gid="3261" x="-160" y="400" width="208" height="352"/>
+  <object id="6183" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
+  <object id="6184" name="edge-giant-low-b" gid="3264" x="160" y="416" width="144" height="112"/>
  </objectgroup>
  <objectgroup id="55" name="foreground-near-forest-1-traps" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="640"/></properties>
-  <object id="5873" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
-  <object id="5874" name="edge-giant-low-b" gid="3264" x="180" y="416" width="144" height="112"/>
-  <object id="5875" name="edge-giant-low-a" gid="3263" x="64" y="416" width="144" height="112"/>
+  <object id="6185" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
+  <object id="6186" name="edge-giant-low-b" gid="3264" x="180" y="416" width="144" height="112"/>
+  <object id="6187" name="edge-giant-low-a" gid="3263" x="64" y="416" width="144" height="112"/>
  </objectgroup>
  <objectgroup id="56" name="foreground-near-forest-1-mob" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="10560"/></properties>
-  <object id="5876" name="edge-giant-left" gid="3261" x="-128" y="400" width="208" height="352"/>
-  <object id="5877" name="edge-giant-low-a" gid="3263" x="-56" y="416" width="144" height="112"/>
-  <object id="5878" name="edge-giant-low-b" gid="3264" x="170" y="416" width="144" height="112"/>
+  <object id="6188" name="edge-giant-left" gid="3261" x="-128" y="400" width="208" height="352"/>
+  <object id="6189" name="edge-giant-low-a" gid="3263" x="-56" y="416" width="144" height="112"/>
+  <object id="6190" name="edge-giant-low-b" gid="3264" x="170" y="416" width="144" height="112"/>
  </objectgroup>
  <objectgroup id="57" name="foreground-near-forest-1-lever" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="4320"/></properties>
-  <object id="5879" name="edge-giant-left" gid="3261" x="-128" y="400" width="208" height="352"/>
-  <object id="5880" name="edge-giant-right" gid="3262" x="416" y="464" width="240" height="288"/>
-  <object id="5881" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
-  <object id="5882" name="edge-giant-low-b" gid="3264" x="160" y="416" width="144" height="112"/>
-  <object id="5883" name="edge-giant-low-c" gid="3265" x="376" y="384" width="192" height="112"/>
+  <object id="6191" name="edge-giant-left" gid="3261" x="-128" y="400" width="208" height="352"/>
+  <object id="6192" name="edge-giant-right" gid="3262" x="416" y="464" width="240" height="288"/>
+  <object id="6193" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
+  <object id="6194" name="edge-giant-low-b" gid="3264" x="160" y="416" width="144" height="112"/>
+  <object id="6195" name="edge-giant-low-c" gid="3265" x="376" y="384" width="192" height="112"/>
  </objectgroup>
  <objectgroup id="58" name="foreground-near-forest-1-spider" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="15120"/></properties>
-  <object id="5884" name="edge-giant-left" gid="3261" x="-205" y="400" width="208" height="352"/>
-  <object id="5885" name="edge-giant-right" gid="3262" x="2445" y="464" width="240" height="288"/>
-  <object id="5886" name="edge-giant-low-a" gid="3263" x="-56" y="416" width="144" height="112"/>
-  <object id="5887" name="edge-giant-low-b" gid="3264" x="204" y="416" width="144" height="112"/>
-  <object id="5888" name="edge-giant-low-c" gid="3265" x="120" y="416" width="192" height="112"/>
-  <object id="5889" name="edge-giant-low-b" gid="3264" x="2265" y="416" width="144" height="112"/>
-  <object id="5890" name="edge-giant-low-a" gid="3263" x="48" y="416" width="144" height="112"/>
-  <object id="5891" name="edge-giant-low-c" gid="3265" x="2461" y="384" width="192" height="112"/>
-  <object id="5892" name="edge-giant-low-a" gid="3263" x="2221" y="416" width="144" height="112"/>
+  <object id="6196" name="edge-giant-left" gid="3261" x="-205" y="400" width="208" height="352"/>
+  <object id="6197" name="edge-giant-right" gid="3262" x="2445" y="464" width="240" height="288"/>
+  <object id="6198" name="edge-giant-low-a" gid="3263" x="-56" y="416" width="144" height="112"/>
+  <object id="6199" name="edge-giant-low-b" gid="3264" x="204" y="416" width="144" height="112"/>
+  <object id="6200" name="edge-giant-low-c" gid="3265" x="120" y="416" width="192" height="112"/>
+  <object id="6201" name="edge-giant-low-b" gid="3264" x="2265" y="416" width="144" height="112"/>
+  <object id="6202" name="edge-giant-low-a" gid="3263" x="48" y="416" width="144" height="112"/>
+  <object id="6203" name="edge-giant-low-c" gid="3265" x="2461" y="384" width="192" height="112"/>
+  <object id="6204" name="edge-giant-low-a" gid="3263" x="2221" y="416" width="144" height="112"/>
  </objectgroup>
  <objectgroup id="59" name="foreground-near-forest-1-bramble" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="5600"/></properties>
-  <object id="5893" name="edge-giant-left" gid="3261" x="-205" y="400" width="208" height="352"/>
-  <object id="5894" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
-  <object id="5895" name="edge-giant-low-b" gid="3264" x="160" y="416" width="144" height="112"/>
-  <object id="5896" name="edge-giant-low-c" gid="3265" x="352" y="384" width="192" height="112"/>
+  <object id="6205" name="edge-giant-left" gid="3261" x="-205" y="400" width="208" height="352"/>
+  <object id="6206" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
+  <object id="6207" name="edge-giant-low-b" gid="3264" x="160" y="416" width="144" height="112"/>
+  <object id="6208" name="edge-giant-low-c" gid="3265" x="352" y="384" width="192" height="112"/>
  </objectgroup>
  <objectgroup id="60" name="foreground-near-forest-1-climb" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="6240"/></properties>
-  <object id="5897" name="edge-giant-left" gid="3261" x="-128" y="400" width="208" height="352"/>
-  <object id="5898" name="edge-giant-low-a" gid="3263" x="-96" y="392" width="144" height="112"/>
-  <object id="5899" name="edge-giant-low-d" gid="3266" x="960" y="384" width="112" height="112"/>
+  <object id="6209" name="edge-giant-left" gid="3261" x="-128" y="400" width="208" height="352"/>
+  <object id="6210" name="edge-giant-low-a" gid="3263" x="-96" y="392" width="144" height="112"/>
+  <object id="6211" name="edge-giant-low-d" gid="3266" x="960" y="384" width="112" height="112"/>
  </objectgroup>
  <objectgroup id="61" name="foreground-near-forest-1-route" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="11744"/></properties>
-  <object id="5900" name="edge-giant-left" gid="3261" x="-170" y="400" width="208" height="352"/>
-  <object id="5901" name="edge-giant-right" gid="3262" x="1676" y="400" width="240" height="288"/>
-  <object id="5902" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
-  <object id="5903" name="edge-giant-low-b" gid="3264" x="1386" y="416" width="144" height="112"/>
-  <object id="5904" name="edge-giant-low-c" gid="3265" x="1647" y="384" width="192" height="112"/>
-  <object id="5905" name="edge-giant-low-a" gid="3263" x="64" y="416" width="144" height="112"/>
+  <object id="6212" name="edge-giant-left" gid="3261" x="-170" y="400" width="208" height="352"/>
+  <object id="6213" name="edge-giant-right" gid="3262" x="1676" y="400" width="240" height="288"/>
+  <object id="6214" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
+  <object id="6215" name="edge-giant-low-b" gid="3264" x="1386" y="416" width="144" height="112"/>
+  <object id="6216" name="edge-giant-low-c" gid="3265" x="1647" y="384" width="192" height="112"/>
+  <object id="6217" name="edge-giant-low-a" gid="3263" x="64" y="416" width="144" height="112"/>
  </objectgroup>
  <objectgroup id="62" name="foreground-near-forest-1-guard" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="2112"/></properties>
-  <object id="5906" name="edge-giant-left" gid="3261" x="-112" y="400" width="208" height="352"/>
-  <object id="5907" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
-  <object id="5908" name="edge-giant-low-b" gid="3264" x="176" y="416" width="144" height="112"/>
-  <object id="5909" name="edge-giant-low-c" gid="3265" x="409" y="400" width="192" height="112"/>
-  <object id="5910" name="edge-giant-low-a" gid="3263" x="64" y="416" width="144" height="112"/>
+  <object id="6218" name="edge-giant-left" gid="3261" x="-112" y="400" width="208" height="352"/>
+  <object id="6219" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
+  <object id="6220" name="edge-giant-low-b" gid="3264" x="176" y="416" width="144" height="112"/>
+  <object id="6221" name="edge-giant-low-c" gid="3265" x="409" y="400" width="192" height="112"/>
+  <object id="6222" name="edge-giant-low-a" gid="3263" x="64" y="416" width="144" height="112"/>
  </objectgroup>
  <objectgroup id="63" name="foreground-near-forest-1-hive" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="14000"/></properties>
-  <object id="5911" name="edge-giant-left" gid="3261" x="-205" y="400" width="208" height="352"/>
-  <object id="5912" name="edge-giant-right" gid="3262" x="1386" y="496" width="240" height="288"/>
-  <object id="5913" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
+  <object id="6223" name="edge-giant-left" gid="3261" x="-205" y="400" width="208" height="352"/>
+  <object id="6224" name="edge-giant-right" gid="3262" x="1386" y="496" width="240" height="288"/>
+  <object id="6225" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
  </objectgroup>
  <objectgroup id="64" name="foreground-near-forest-1-tree" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="3360"/></properties>
-  <object id="5914" name="edge-giant-left" gid="3261" x="-128" y="400" width="208" height="352"/>
-  <object id="5915" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
-  <object id="5916" name="edge-giant-low-b" gid="3264" x="160" y="416" width="144" height="112"/>
-  <object id="5917" name="edge-giant-low-c" gid="3265" x="376" y="400" width="192" height="112"/>
-  <object id="5918" name="edge-giant-low-d" gid="3266" x="272" y="384" width="112" height="112"/>
-  <object id="5919" name="edge-giant-low-d" gid="3266" x="582" y="384" width="112" height="112"/>
+  <object id="6226" name="edge-giant-left" gid="3261" x="-128" y="400" width="208" height="352"/>
+  <object id="6227" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
+  <object id="6228" name="edge-giant-low-b" gid="3264" x="160" y="416" width="144" height="112"/>
+  <object id="6229" name="edge-giant-low-c" gid="3265" x="376" y="400" width="192" height="112"/>
+  <object id="6230" name="edge-giant-low-d" gid="3266" x="272" y="384" width="112" height="112"/>
+  <object id="6231" name="edge-giant-low-d" gid="3266" x="582" y="384" width="112" height="112"/>
  </objectgroup>
  <objectgroup id="65" name="foreground-near-forest-1-deadfall" parallaxx="2.2" parallaxy="2.2">
   <properties><property name="roomx" type="float" value="9312"/></properties>
-  <object id="5920" name="edge-giant-left" gid="3261" x="-205" y="400" width="208" height="352"/>
-  <object id="5921" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
-  <object id="5922" name="edge-giant-low-b" gid="3264" x="160" y="416" width="144" height="112"/>
+  <object id="6232" name="edge-giant-left" gid="3261" x="-205" y="400" width="208" height="352"/>
+  <object id="6233" name="edge-giant-low-a" gid="3263" x="-80" y="392" width="144" height="112"/>
+  <object id="6234" name="edge-giant-low-b" gid="3264" x="160" y="416" width="144" height="112"/>
  </objectgroup>
 </map>

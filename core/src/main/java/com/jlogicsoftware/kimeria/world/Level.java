@@ -41,6 +41,7 @@ import com.jlogicsoftware.kimeria.effects.Torch;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.ui.FairyGuide;
+import com.jlogicsoftware.kimeria.ui.KeyCoach;
 import com.jlogicsoftware.kimeria.ui.TouchCoach;
 import com.jlogicsoftware.kimeria.physics.CollisionUtils;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
@@ -311,7 +312,7 @@ public class Level implements WorldObject {
      * message hangs 45 % down the zone (D33). A zone keeps covering the whole room height so every standing place is inside it, so
      * a message that would hide a ledge, wall or lever takes its own {@code textY} above the object (D181, #726).
      */
-    public record HintZone(String id, Rectangle bounds, Msg message, boolean controls, Msg touchMessage, TouchCoach.Step coach, float textY) {
+    public record HintZone(String id, Rectangle bounds, Msg message, boolean controls, Msg touchMessage, TouchCoach.Step coach, KeyCoach.Step keyCoach, float textY) {
         /** The world y of the message's top edge: the authored {@code textY}, or 45 % down the zone (D33) when none is set (#726). */
         public float anchorY(float defaultFraction) { return Float.isNaN(textY) ? bounds.y + bounds.height * defaultFraction : textY; }
     }
@@ -348,6 +349,17 @@ public class Level implements WorldObject {
         }
     }
 
+    /** One bit per keyboard tutorial step whose zone holds the hero (#979, D282); allocation free. */
+    public int keyCoachZones() {
+        Rectangle body = player.hitboxBoundsInto(hintBodyScratch);
+        int zones = 0;
+        for (int i = 0; i < hintZones.size(); i++) {
+            HintZone zone = hintZones.get(i);
+            if (zone.keyCoach != null && insideZone(zone, body)) zones |= KeyCoach.zoneBit(zone.keyCoach);
+        }
+        return zones;
+    }
+
     private void loadHintZones() {
         Set<String> ids = new HashSet<>();
         for (TiledObject o : map.layer("Hints")) {
@@ -366,9 +378,10 @@ public class Level implements WorldObject {
                 throw new IllegalArgumentException("Hint needs a message, controls or a coach step: " + describe(o));
             if (!touchMessage.isEmpty() && message.isEmpty())
                 throw new IllegalArgumentException("Hint touchMessage needs a message to replace: " + describe(o));
+            KeyCoach.Step keyStep = KeyCoach.Step.find(coach); // key-move, key-jump, key-throw, key-sword (#979); other values are touch steps
             Msg msg = message.isEmpty() ? null : Msg.valueOf(message); // A mistyped key fails loudly.
             Msg touchMsg = touchMessage.isEmpty() ? null : Msg.valueOf(touchMessage);
-            hintZones.add(new HintZone(o.name, zone, msg, controls, touchMsg, coach.isEmpty() ? null : TouchCoach.Step.parse(coach),
+            hintZones.add(new HintZone(o.name, zone, msg, controls, touchMsg, keyStep != null || coach.isEmpty() ? null : TouchCoach.Step.parse(coach), keyStep,
                 o.properties.containsKey("textY") ? o.propFloat("textY", Float.NaN) : Float.NaN));
         }
     }
