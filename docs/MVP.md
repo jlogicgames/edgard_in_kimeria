@@ -32,7 +32,7 @@ or full-set reward in this MVP.
 2. Level 0, `forest-0`: the tutorial skeleton (D33); then level 1, `forest-1`, the trap
    course followed by the route room and the guard room (three rooms, #187/D67 and #104/D68). Completing a level saves the next index and loads it with a fresh hero.
 3. Level 2, `forest-2`: fourteen rooms, from the forest entry to the verge (the gate among them, whose lever opens its portal). Then `forest-3`: nest → glade → perch → burr → ridge → quill → tumble → copse → ruts → cones → teeth → fork → chimes → wolfrun → thicket → brow (the copse and the fork with
-   an optional side room) → the last level, `forest-4`: eighteen rooms from `forest-hush` to `forest-flight` ([FOREST4_ROOM_DRAFTS.md](FOREST4_ROOM_DRAFTS.md), D262) → pre-boss healer → forest boss ([D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
+   an optional side room) → the last level, `forest-4`: eighteen rooms from `forest-hush` to `forest-flight` ([ROOM_CARDS.md](ROOM_CARDS.md), D262) → pre-boss healer → forest boss ([D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
    Existing collection returns, optional elixir, room retries and boss rules remain.
 4. Boss death animation → protected automatic exit → post-boss healer guide scene.
    Its final advance, as the last level's completion, opens the ending instead of wrapping.

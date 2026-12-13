@@ -132,6 +132,8 @@ only in the menu backdrop.
 - **Decision:**
   - Hearts are removed, since there is nothing for them to restore.
   - **Amended by [D227](#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6) (2026-12-11):** the healer asks a fixed price and counts the coins of every Forest level; "every forest coin" below is history.
+  - **Amended by [D262](#d262-the-boss-the-healer-and-both-ingredients-move-to-forest-4-959-2026-12-11-amends-d226-to-d230) (2026-12-13):** the healer, the boss and both ingredients stand in `forest-4`, and the coins count across the Forest (a coin taken in an earlier level stays counted; the way back reaches one still missing). "`forest-3`" in the two lines below names the level of the old map; BOSS.md has the boss as built.
+  - **Also superseded by D43, D227 and D262:** the ingredients are the Bat and the Mushroom (not Chicken and Key), the healer takes the fixed price in coins of the whole Forest (not "every unique authored forest coin, never prior-level currency"), and the collection return goes to the room of the way back, across levels when needed (not "the first room"). The bullets below keep the original wording as history.
   - Coins are optional healer payment in `forest-3` (now `forest-2`) (#82/#84); collection is never required.
     Dialogue, payment and collection returns are described in [HEALER.md](HEALER.md);
     boss combat is described in [BOSS.md](BOSS.md).
@@ -7867,7 +7869,7 @@ points above are met where the text does not say, and what was added:
 
 ## D271. A room asks for jumps ([#971](https://github.com/jlogicgames/edgard_in_kimeria/issues/971), 2026-12-11, details D105, D167, D220)
 
-- **Status:** the numbers are the author's (D270); the definitions below (what counts as required, a chain, the exemptions) are proposed and wait for the author's approval. Built with `RoomRulesTest` and `testsupport.RouteJumps`.
+- **Status:** accepted by the author, 2026-12-13: the numbers (D270) and the definitions below (what counts as required, a chain, the exemptions). Built with `RoomRulesTest` and `testsupport.RouteJumps`.
 - **Rule:** on the mastered route of every ordinary room at least 3 / 4 / 5 / 6 required jumps in `forest-1` / `forest-2` / `forest-3` / `forest-4`; from `forest-2` one chain of required jumps in a row beside a threat, 2 in `forest-2`, 3 in `forest-3` and `forest-4`. Details, measure and exemptions: [ROOMS.md, "A room asks for jumps"](ROOMS.md#a-room-asks-for-jumps-d271).
 - **Gate:** the card fields `Jumps` and `Jump chain` are pinned by the route test they name, which counts them with `RouteJumps`; `RoomRulesTest` fails a room under its level's numbers. Rooms below the rule today stand in `JUMP_RATCHET`, which only shrinks (`forest-1` left it with #973, `forest-3` with #975, and `forest-2` with #974 but for `forest-roost`, [#1004](https://github.com/jlogicgames/edgard_in_kimeria/issues/1004)).
 - **Exempt:** the tutorial, a `lesson`, the boss's room, a `rest` or `reward` room, and the caves (open on #971: the author's choice of 2026-12-11 left them out of the question).
@@ -7889,7 +7891,7 @@ points above are met where the text does not say, and what was added:
 
 ## D272. No two rooms in a row share a shape ([#972](https://github.com/jlogicgames/edgard_in_kimeria/issues/972), 2026-12-11, details D72)
 
-- **Status:** the rule is the author's (D270); the list of shapes and their tests are proposed and wait for the author's approval. Built with `RoomRulesTest`.
+- **Status:** accepted by the author, 2026-12-13: the rule (D270), the list of shapes and their tests. Built with `RoomRulesTest`.
 - **Rule:** every card names a **shape** from a fixed list (`flat`, `ledges`, `rise`, `descent`, `pits`, `bumps`, `shelves`, `climb`, `shaft`, `tunnel`, plus `arena` for the boss and `cave` for side rooms); in a level no two rooms in a row share one and none is used more than twice. The list and the test of each: [ROOMS.md, "A room's shape"](ROOMS.md#a-rooms-shape-d272).
 - **Gate:** `RoomRulesTest` fails a missing or unknown shape, two in a row, a third use, and a card whose shape the ground contradicts (flat, ledges, rise, descent, pits, bumps, shelves are read off the map). No level stands in `SHAPE_RATCHET` any more (`forest-1` left it with #973, `forest-2` with #974 and `forest-3` with #975); the shapes written on their cards today are read off the maps as built, so the repeats are visible.
 - **Not amended:** D72 keeps threats from repeating; this adds the comparison of shapes.

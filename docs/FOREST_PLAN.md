@@ -93,7 +93,7 @@ blind runner (every room at most 11 passes of 100).
 ## forest-4: 18 rooms, three knots each, then the healer and the boss
 
 **Built, 2026-12-13** ([#958](https://github.com/jlogicgames/edgard_in_kimeria/issues/958)). The table is the built level: the rooms in play order, the threats and times of the cards in [ROOM_CARDS.md](ROOM_CARDS.md) (time: the fastest start, then in brackets the slowest, with the default warnings),
-the shapes of D272. How each room differs from the approved drawing is in [FOREST4_ROOM_DRAFTS.md](FOREST4_ROOM_DRAFTS.md), room by room. The owl, the snare and the bramble chase are D250 to D252. Every room has at least 6 required jumps
+the shapes of D272. How each room differs from the approved drawing is in its card's "Differs from the drawing" row. The owl, the snare and the bramble chase are D250 to D252. Every room has at least 6 required jumps
 and a chain of 3 beside a threat (D271), and a hero who ran blind passed none of 100 tries (D228). Two things changed the plan across the level: the magpie is cut (its snag reaches the moon), and the rolling trunk and its hollow stay only
 in `forest-logs` and `forest-scar` (a hollow is a step, so a trunk cannot stand in a `flat` room).
 
@@ -149,7 +149,19 @@ The four pages that leave `forest-1-spider`, `forest-1-hive`, `forest-canopy` an
 
 **Why both ingredients lie in `forest-4` (the author, 2026-12-11).** In their rooms of today the Bat would end up in `forest-2` and the Mushroom in `forest-3`,
 while the healer, at the end of `forest-4`, would send a player back only within `forest-4`: whoever missed either could never get the elixir in that run. The way back
-now reaches across levels ([the drafts](FOREST4_ROOM_DRAFTS.md#the-healer-the-ingredients-and-the-boss-959)); both ingredients still lie in `forest-4`.
+now reaches across levels (item 1 below); both ingredients still lie in `forest-4`.
+
+**Saves after the move ([D262](DECISIONS.md#d262-the-boss-the-healer-and-both-ingredients-move-to-forest-4-959-2026-12-11-amends-d226-to-d230)).** The chapter page about the guardian (`FOREST_CHAPTER_SEAM`) stays after `forest-1` (the author, 2026-12-13).
+
+| A save made | Opens |
+| --- | --- |
+| in a room that stays | that room, as today |
+| in a room that moved to another level, the boss's old room included | the start of the level it was saved in, with what that start held: coins paid to the healer come back, the elixir is not drunk, so nothing is lost and nothing is paid twice |
+| in `forest-boss` of `forest-4`, after paying | the fight; the coins and ingredients are spent and the elixir drunk |
+| at the healer, after paying and before the fight | the start of `forest-flight`, with everything still unpaid (D226) |
+| after the boss fell, before the ending ended | the boss's room (D226) |
+
+`MovedRooms` moves an old save and writes the `earlier` records of the levels it left; the tests are `KimeriaGameRoomSaveTest` and `RoomSaveTest`.
 
 ## Where the plan meets older rules
 
@@ -157,7 +169,7 @@ Each line: the clash, then what was decided on 2026-12-11, or a recommendation t
 
 1. **The way back from the healer (D6).** A collection return goes to the first room of the level: in `forest-4` that is 18 rooms, about 5 minutes, the chase
    included. **Decided:** the return leads to the room where the nearest missing thing lies. **Refined (the author, 2026-12-11):** it reaches across levels, to the last
-   room before the boss from which the elixir can still be gathered ([the drafts](FOREST4_ROOM_DRAFTS.md#the-healer-the-ingredients-and-the-boss-959), [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)).
+   room before the boss from which the elixir can still be gathered ([#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959)).
    **Built (2026-12-13):** `Level.wayBackWithinLevel` picks the room inside the healer's level; when the coins that still lie there cannot make up the price
    (forest-4 holds none), `KimeriaGame.goBackAcrossLevels` leads into the nearest earlier level, to the last room from which they can. The run remembers each level
    it leaves (`RoomSave.earlier`: the coins taken there, a record mark, the healer met and his price), so no coin is taken twice and Restart Level does not give one

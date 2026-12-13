@@ -7,13 +7,13 @@ test version by author decision. Remaining release acceptance checks are deferre
 until the planned gameplay mechanics have been added and are tracked only in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md). Deferral does not mean those checks passed.
 
-Current MVP order: `forest-1` (seven rooms: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-3`
-is the **last** level. After the boss's death, automatic exit and the healer guide dialogue, the
+Current MVP order: `forest-1` (seven rooms: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-4`
+(eighteen rooms, the boss's room after the healer, D262, #959) is the **last** level. After the boss's death, automatic exit and the healer guide dialogue, the
 ending returns to the menu and clears progress; the campaign no longer wraps. The intended
 order is `forest-0` → `forest-1` → `forest-2` → `forest-3` → `forest-4` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity)). See [MVP.md](MVP.md).
 Historical wrap references in the validation notes below describe earlier builds.
 
-`forest-boss` is the authored third forest room (448 × 368, entrance 2640,256, hero feet on the 304 floor line (#572; raised from 320 by D144); the room was moved +448 px by #261/D59, nothing inside it changed).
+`forest-boss` is the last room of `forest-4`, after the healer who opens at the exit of `forest-flight` (D262, #959; it was the third room of `forest-3` before, and its tiles and coordinates did not change in the move) (448 × 368, entrance 2640,256, hero feet on the 304 floor line (#572; raised from 320 by D144); the room was moved +448 px by #261/D59, nothing inside it changed).
 The author-owned Boss object is at (2912,288); the `SpawnPoints` group offset (-16) loads it at y 272, and the boss's
 96 × 96 frame stands with its body centred on the marker and its feet on y=304 from the first frame. Since 2026-12-01 the boss
 is an ancient treant ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157),
@@ -604,8 +604,8 @@ measures the summoned beetles where they hang and where they come out (D175).
 
 Death rebuilds the boss at full energy and throne, respawning the hero at 2640,256 with
 the existing arrival animation. Consumed elixir is run-only inventory state, outside room
-rollback. The healer consumes Bat, Mushroom and all unique forest coins after verification,
-then calls `drinkBossElixir("forest-3")`; no automatic artifact activation occurs.
+rollback. The healer, who stands in `forest-4`, takes the Bat, the Mushroom and the fixed price in coins (six) after verification; the coins are those of the whole Forest, counted from the first level on (D227, #959), and an ingredient or a coin left in an earlier level is reached by the healer's way back across levels (D262),
+then calls `drinkBossElixir("forest-4")`; no automatic artifact activation occurs.
 [HEALER.md](HEALER.md) describes the implemented dialogue and collection-return policy.
 The encounter locks on choosing the fight: no return or onward passage until boss defeat,
 and no repeated bargain on retry, with one way out ([D183](DECISIONS.md#d183-after-repeated-deaths-in-the-boss-fight-without-the-elixir-the-healer-offers-the-way-back-763-2026-12-02-amends-d26),
@@ -613,7 +613,7 @@ and no repeated bargain on retry, with one way out ([D183](DECISIONS.md#d183-aft
 the death fade and offers to send Edgard back to gather what is missing ("Go back and gather") or to fight on. After a refusal the next
 offer comes after 15 more deaths counted from the refusal, then 20, 25 and so on, never stopping. Accepting lifts the lock, resets the
 guardian and the level's mutable world to authored (keeping the loot already secured and the monsters already killed) and returns
-Edgard to the first room; the count restarts from 10 if he fights again without the elixir. The count is run state only, never saved.
+Edgard along the healer's way back (the room where the nearest missing thing lies, across levels when it must; [D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6), D262, [HEALER.md](HEALER.md)); the count restarts from 10 if he fights again without the elixir. The count is run state only, never saved.
 The effect applies only to this boss and ends immediately
 on its defeat; Restart Level, next level, New Game, Continue and exit also clear it.
 The removed `bossEnergyMultiplier` must not be restored or combined with this multiplier.
@@ -662,7 +662,7 @@ energy, interrupting wind-up/active/completion frames, historical counter damage
 jump-and-retreat after full sword recovery at 30/60/120 steps per second, top/body contact,
 missed-attack shake, reset/arrival with retained elixir, lethal counter damage and exactly-once
 completion after the protected walk. `ArtifactInventoryTest` covers clearing the effect at
-run/level boundaries. Room tests now match the authored three-room map and reject the old
+run/level boundaries. Room tests matched the authored three-room map of that time (the boss's room has stood in `forest-4` since D262) and reject the old
 automatic artifact bonus.
 
 2026-10-15 local checks:
@@ -758,8 +758,8 @@ The lethal axe boxes follow the newly assigned rows.
 
 **F6** starts the normal fade into the next room, securing pickups just like the room exit.
 It ignores paused gameplay, an active fade, death/arrival, victory and the last room. It
-never completes a level or writes a save. For a fresh run: **F4** reaches `forest-3`, then
-**F6 sixteen times** (fifteen rooms on, then out of `forest-brow`) opens the healer; choose the fight to enter forest-boss. F5 remains blocked on the boss map.
+never completes a level or writes a save. For a fresh run: **F4** reaches `forest-4`, then
+**F6 eighteen times** (seventeen rooms on, then out of `forest-flight`) opens the healer; choose the fight to enter forest-boss. F5 remains blocked on the boss map.
 
 Regression checks cover actual F6 input dispatch and fade from room to room, no-op in the
 last room/while paused, exact one-based art rows for every attack pose, accelerated durations,
