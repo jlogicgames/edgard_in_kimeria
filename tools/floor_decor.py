@@ -41,6 +41,11 @@ TRIES = 4             # pattern entries tried at one column before it is left em
 # The turns each den's floor took while it was a forest room (measured on the maps before #873): the rooms beyond keep their
 # decor. A cave built as a cave is not listed and takes none.
 CAVE_TURNS = {'forest-copse-den': 14, 'forest-fork-den': 5}
+# Places the contrast gate measured out of the decor tier against the backdrop behind them (a twig whose body falls under 0.08 at
+# some camera, a lit cluster over 0.2 on the low floor): the walk leaves the place for the next piece of the pattern. A piece here
+# carries nothing a hero reads (D177: scenery only), so leaving it out loses nothing and the gate's limits stay as they are.
+# {map: {(piece without its mirror mark, column)}}; re-measure with `check_contrast.py` after a room moves.
+OUT_OF_TIER = {'forest-4': frozenset((('twig-curl', 238), ('twig-low', 238), ('twig-curl', 239), ('twig-low', 239), ('twig-curl', 252), ('twig-low', 252), ('twig-snag', 252), ('twig-curl', 659), ('twig-low', 659), ('twig-snag', 659), ('twig-curl', 660), ('twig-snag', 660), ('twig-curl', 661), ('twig-low', 660), ('twig-curl', 940), ('twig-low', 680), ('shroom-cluster', 747), ('twig-low', 679), ('twig-low', 678), ('twig-snag', 941), ('shroom-cluster', 739), ('shroom-cluster', 743), ('twig-curl', 941), ('twig-low', 661), ('twig-snag', 940), ('shroom-cluster', 738), ('shroom-cluster', 740), ('twig-curl', 678), ('twig-snag', 678), ('twig-curl', 679), ('twig-snag', 679), ('twig-curl', 680), ('twig-snag', 680), ('shroom-cluster', 733), ('shroom-cluster', 744), ('shroom-cluster', 745), ('shroom-cluster', 746), ('shroom-cluster', 753), ('shroom-cluster', 769), ('shroom-cluster', 770), ('shroom-cluster', 771), ('shroom-cluster', 760), ('shroom-cluster', 762), ('shroom-cluster', 763), ('shroom-cluster', 761)))}
 FALLING = frozenset(('FallingStone', 'FallingBranch', 'HangingHive', 'Deadfall', 'FallingPlatform'))
 UNREAD = frozenset(('Decor', 'HangingVine', 'Room', 'SideRoom', 'Hint', 'Deadline'))     # spawn objects the clearance ignores
 FUNGI = frozenset(('HoneyFungus', 'FalseHoneyFungus', 'Puffball'))
@@ -145,7 +150,7 @@ class Map:
         return kind in FALLING or floor - NEAR_FLOOR < y + h and y < floor + TILE
 
 
-def places(text, rows, sizes):
+def places(text, rows, sizes, out=frozenset()):
     """[(piece, column, top row)] of the map; `sizes` maps a piece to its (wide, high) in tiles. Deterministic."""
     area, result, at = Map(text, rows), [], 0
     for row, columns in area.floors().items():
@@ -165,7 +170,7 @@ def places(text, rows, sizes):
             for skip in range(TRIES):
                 piece, gap = pattern[(turn + skip) % len(pattern)]
                 wide, high = sizes[piece]
-                if family(piece) == 'mushroom' and row * TILE < MUSHROOM_FLOOR_Y:
+                if (piece.removesuffix('-m'), column) in out or family(piece) == 'mushroom' and row * TILE < MUSHROOM_FLOOR_Y:
                     continue
                 if all(c in have for c in range(column, column + wide)) and area.free(piece, column, row, wide, high) \
                         and not _overlaps(result, sizes, column, row - high, wide, high):
@@ -184,11 +189,11 @@ def _overlaps(result, sizes, column, top, wide, high):
                for p, c, t in result)
 
 
-def layer_grid(text, rows, first_gid, spots, blank, sheet_columns, height):
+def layer_grid(text, rows, first_gid, spots, blank, sheet_columns, height, out=frozenset()):
     """The gid rows of the `floor-decor` layer: `height` x the play layer's width. `spots`: piece -> (col, row, w, h); `blank`: the sheet's empty tile ids."""
     sizes = {name: (spot[2], spot[3]) for name, spot in spots.items()}
     grid = [[0] * len(rows[0]) for _ in range(height)]
-    for piece, column, top in places(text, rows, sizes):
+    for piece, column, top in places(text, rows, sizes, out):
         sheet_column, sheet_row, wide, high = spots[piece]
         for dy in range(high):
             for dx in range(wide):

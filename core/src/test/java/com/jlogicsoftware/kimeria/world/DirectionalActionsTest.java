@@ -642,7 +642,7 @@ class DirectionalActionsTest {
         mob.setPlayer(level.player); mob.setLevel(level); level.objects.add(mob);
         tap(ranged()); frames(20);
         assertTrue(mob.isDefeated());
-        level = new Level(assets, game, player(), "forest-3", Rectangle::new);
+        level = new Level(assets, game, player(), "forest-4", Rectangle::new);
         while (level.hasNextRoom()) level.enterNextRoom(player()); // the boss room is the last linear room (D243)
         frames(2);
         var boss = level.boss();

@@ -6,7 +6,7 @@ until the planned gameplay mechanics have been added and are tracked only in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md). Deferral does not mean those checks passed.
 
 The same healer who narrates the opening meets Edgard before `forest-boss`. The meeting
-opens at the black midpoint of the exit fade of the last room before the boss (`forest-brow` since [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954); `forest-fork` and `forest-canopy` before), before entering the boss room.
+opens at the black midpoint of the exit fade of the last room before the boss (`forest-flight` since [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959), when the boss and the healer moved to `forest-4`; `forest-brow`, `forest-fork` and `forest-canopy` before), before entering the boss room.
 The world, player input and gameplay effects stop. The dialogue screen
 ([D78](DECISIONS.md#d78-the-dialogue-is-a-codec-style-storybook-screen-playtest-f3f10-337-2026-11-16),
 #337, playtest F3/F10; a spread of the book since [#903](https://github.com/jlogicgames/edgard_in_kimeria/issues/903), [D217](DECISIONS.md#d217-the-book-tells-the-tale-903-904-2026-12-09-amends-d78-d95-d133-d142)) shows two portrait windows, Edgard
@@ -117,8 +117,8 @@ keeps that the healer was met ([D226](DECISIONS.md#d226-entering-a-room-saves-th
 
 ## Recipe, payment and encounter boundary
 
-- Require a secured Bat and Mushroom and the price in coins, the map's `coinPrice` (6 in `forest-3`), counted over every
-  level of the Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). `forest-3` holds five coins, `forest-2` one and `forest-1` one, so at least one is brought from an earlier level (D243). Provisional
+- Require a secured Bat and Mushroom and the price in coins, the map's `coinPrice` (6 in `forest-4`), counted over every
+  level of the Forest ([D227](DECISIONS.md#d227-the-healer-asks-a-fixed-price-in-coins-of-the-whole-forest-2026-12-11-amends-d6)). `forest-3` holds five coins, `forest-2` one and `forest-1` one, and `forest-4` none until its dens are built ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)), so every coin is brought from an earlier level; the Bat lies in `forest-gorge` and the Mushroom in `forest-roots`, both rooms of `forest-4` (D262). Provisional
   pickups become secured at healer entry. A level with no price sells no elixir. Each pickup identity is counted once, including after repeated visits/deaths.
 - Consume Bat, Mushroom and exactly the price once; the surplus coins stay.
   Remove the two inventory icons, immediately drink the elixir and acknowledge payment. The state is settled before the paid screen opens; D132 (#541) only adds the picture: the three checklist icons, waiting in a column left of the "Paid" message, take off in turn and fly to the healer's portrait (0.5, 0.7, 0.9 s, 0.6 s each, a `handover` sound at each arrival), then the elixir flies from the healer to Edgard (1.7 s, 0.8 s, a soft green light, an `elixir` sound). Nothing waits for it, the pause freezes it, and with instant text there is no flight (one `elixir` sound). On the fairy piece (`HEALER_TALE_FAIRY`, the start of `forest-0`) the fairy twinkles in by the healer's portrait, flies to Edgard's and hovers beside his head until the tale closes (D132, #539).
@@ -142,7 +142,7 @@ keeps that the healer was met ([D226](DECISIONS.md#d226-entering-a-room-saves-th
   `HEALER_RETRY_GO_BACK` ("Go back and gather", `Choice.GATHER`) and `HEALER_RETRY_FIGHT_ON` ("Fight on", `Choice.FIGHT_ON`), navigated
   exactly like the pre-boss choices. No checklist, no payment. "Fight on" keeps the lock and the next offer comes after 15 more deaths
   counted from the refusal, then 20, 25 and so on (+5 each time), never stopping. "Go back and gather" calls
-  `Level.returnAfterBossRetryOffer`: the lock is lifted, Edgard returns to the first entrance like a collection return, and the
+  `Level.returnAfterBossRetryOffer`: the lock is lifted, Edgard goes back like a collection return (the way back, below), and the
   level's mutable world is rebuilt as authored (platforms, traps, levers, doors, carried objects, surviving monsters) while the secured
   loot (coins, ingredients, the coin count, fireball stock and refills) and the killed monsters stay as they are. He then walks forward
   to the usual pre-boss meeting (a returning visit); fighting again without the elixir restarts the count from 10. Deaths with the
@@ -153,10 +153,28 @@ keeps that the healer was met ([D226](DECISIONS.md#d226-entering-a-room-saves-th
   ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)): in the boss's room with the elixir if it was drunk and the coins paid; in the room
   before it, after a quit between payment and fight, with neither.
 
+## The way back across levels and the thread's pull (#959, D262)
+
+**Built, 2026-12-13.** The healer stands at the end of `forest-4`, 18 rooms long, and the Bat and the Mushroom lie in it, but the coins of the price lie mostly in the
+levels before it. So the collection return (and the "go back and gather" of D183) no longer leads to the first room of the healer's level:
+
+- `Level.wayBackWithinLevel` picks the last room of the healer's level from which what is lacking can still be gathered (an ingredient the hero does not hold and that lies there, or coins
+  that still lie there); with nothing lacking it is the room of the healer, which stays the one the hero walks on from.
+- When the coins that still lie in this level cannot make up the price (`forest-4` holds none), `KimeriaGame.goBackAcrossLevels` leads into the nearest earlier level, to the last room
+  from which they can. The run remembers every level it leaves, in the 13th optional field of `RoomSave`, `earlier` (the coins taken there, a mark that the level was recorded, the healer met and his price), so no coin
+  is taken twice and Restart Level does not give one back. A level with no such mark (a save from before it; `forest-0` and `forest-1` were never written down) is never gone back to.
+  `MovedRooms` writes the marks of `forest-2` and `forest-3` for a save that moves out of them. Old text of 12 fields still loads.
+- **The thread's pull (the author, 2026-12-11).** When the healer has been met, the price is held and both ingredients are secured, the silver thread pulls the hero to the healer's room at the next
+  main-route room he enters: the black of the death fade, no blow, no new art, text or sound, then the healer opens with the returning greeting. It never fires in a cave, on the way out of a
+  cave, in the boss's room, at the healer or under the elixir, and the world stands still under it, so nothing can hit the hero during the pull. A level restart forgets a meeting held in that level.
+- Tests: `KimeriaGameRoomSaveTest` (`theWayBackCrossesIntoAnEarlierLevelForTheCoinsStillMissing`, `theWayBackAcrossLevelsSurvivesAQuit`, `theSilverThreadPullsTheHeroToTheHealerWhenEverythingIsGathered`,
+  `theSilverThreadsGreetingSurvivesAQuitDuringTheMeeting`, `theThreadPullsOnEnteringARoomNeverBesideACavesPortal`, `aWayBackThatFindsNoLevelWritesNothingIntoTheRunsMemory`),
+  `RoomSaveTest.whatTheRunRemembersOfLevelsLeftBehindComesBackAndOldTextHasNone`, `RoomReplayTest.theWayBackLeadsToTheLastRoomThatStillHoldsWhatIsLacking`. Not yet checked in the running game: [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959) (its "check in the running game" box).
+
 ## State policy
 
 Leaving a room secures its pickups, enemy defeats and trap state. Healer entry and return
-also secure the current room idempotently. Return teleports to the first entrance with a
+also secure the current room idempotently. Return teleports to the room the way back picks (below) with a
 fresh idle hero and camera relocation; it does not invoke Restart Level. It saves, as every room entry does (D226).
 Rooms are then traversed forward again. No free backward-room navigation is added. The one return that rebuilds the world is the
 offer after repeated boss deaths (D183, above): it lifts the encounter lock and restores the mutable state of every room to authored,
@@ -195,7 +213,7 @@ tool available in that room after a transition.
 
 The shipped forest has falling platform 115 at x=1568, y=240 and Mushroom 95 at x=1728, y=192 (map values, before the `SpawnPoints` -16 offset).
 The real-input replay collapses 115, returns from the healer, and confirms the mandatory canopy exit remains reachable.
-Since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) Mushroom 95 no longer lies in the canopy (it lies in the side room of `forest-fork`; the healer's door is the exit of `forest-brow`, the last room before the boss),
+Since [#856](https://github.com/jlogicgames/edgard_in_kimeria/issues/856) Mushroom 95 no longer lies in the canopy (it lies in the side room of `forest-fork`; the healer's door was then the exit of `forest-brow`, and is the exit of `forest-flight` since the move to `forest-4`, D262),
 and the replay asserts that no run of the canopy, spent platform or fresh, holds or collects it. A fresh Level restores the authored platform. Synthetic fixtures separately cover linked walls, escalators, falling
 platform phases and shared target names; the `forest-1` wall trigger remains operable. No
 map geometry or author art is changed for this feature.
@@ -355,7 +373,7 @@ in the five `assets/localization/*.json` catalogs, addressed by typed `Msg` keys
 no new destination, quest or explanation of the darkness is added.
 
 A fresh final advance emits CONTINUE once. KimeriaGame then performs its existing
-level completion: secures pickups, and, as `forest-3` is the last level, opens the ending
+level completion: secures pickups, and, as `forest-4` is the last level, opens the ending
 scroll instead of wrapping. No save is written at dialogue entry,
 and no dialogue/checkpoint flag is persisted; see [MVP.md](MVP.md).
 Paused Restart Level still restarts the

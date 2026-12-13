@@ -13,9 +13,9 @@ A 2D platformer, ported to Java and [libGDX](https://libgdx.com/) from the proje
 Flutter/Flame version (with reference to its separate Rust/Bevy version for feature parity —
 full menu system, localization, gamepad support, dev hotkeys).
 
-The test build has four playable levels: the tutorial **forest-0** (six rooms), **forest-1** (twelve rooms, from the first RedMob behind a log to a tree to climb),
-**forest-2** (fourteen rooms) and **forest-3** (seventeen: sixteen rooms and the boss chamber, with the healer before it). The Forest order is
-`forest-0` → `forest-1` → `forest-2` → `forest-3` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity), [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)). After the last level, an ending screen in the opening's page style ([D77](DECISIONS.md#d77-story-screens-are-static-pages-playtest-f2-336-2026-11-16)) uses the opening
+The test build has five playable levels: the tutorial **forest-0** (six rooms), **forest-1** (twelve rooms, from the first RedMob behind a log to a tree to climb),
+**forest-2** (fourteen rooms) and **forest-3** (sixteen rooms) and **forest-4** (eighteen rooms and the boss chamber, with the healer before it). The Forest order is
+`forest-0` → `forest-1` → `forest-2` → `forest-3` → `forest-4` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity), [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)). After the last level, an ending screen in the opening's page style ([D77](DECISIONS.md#d77-story-screens-are-static-pages-playtest-f2-336-2026-11-16)) uses the opening
 music, celebrates the kingdom's liberation and returns to the menu with the run save
 removed. Future mechanics will expand these same levels. See [MVP](MVP.md).
 The current implementation/review stages are complete for the test version; remaining
@@ -79,7 +79,7 @@ F3 effects, F4 next level, F5 checkpoint, F6 next room work in every build hande
 ([D222](DECISIONS.md#d222-every-build-handed-out-is-a-testers-build-2026-12-11-amends-d178-d208-and-the-release-contract-of-153)), as does the FPS counter. F8, F9 and F10 step the
 [video modes](ART_DIRECTION.md#video-modes-d214-905): palette, CRT and text treatment; they never change the saved choice, and the Video screen shows the saved one (the keys do nothing there). The one thing that stays in the public release
 is a small level and room label at the bottom centre, in every build, so a player can quote where they were: `forest-2 | room 5/14 | forest-roost`,
-`forest-3 | side | forest-fork-den` in a side room, `forest-3 | room 17/17 | forest-boss` in the boss chamber
+`forest-3 | side | forest-fork-den` in a side room, `forest-4 | room 19/19 | forest-boss` in the boss chamber
 ([#869](https://github.com/jlogicgames/edgard_in_kimeria/issues/869), [D208](DECISIONS.md#d208-fifth-external-playtest-findings-and-direction-868-to-874-2026-12-06); frames: `docs/references/room-label/`).
 It is hidden wherever the FPS label is hidden. Over the pause menu the menus' key list ends 4 px above it, so the two never overlap ([#902](https://github.com/jlogicgames/edgard_in_kimeria/issues/902)). Under `./gradlew runDev`
 alone, F7 restarts the hosted game ([Live editing](DEVELOPMENT.md#live-editing-gradlew-rundev)); it is not a game key.

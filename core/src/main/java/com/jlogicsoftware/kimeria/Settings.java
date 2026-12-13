@@ -100,7 +100,7 @@ public final class Settings {
     public static final String KEY_SOUND_VOLUME = "sound-volume";
     /** Music (Options, Audio; #494, #969): the menu track and the story track, a level as the sound's, independent of it. */
     public static final String KEY_MUSIC_VOLUME = "music-volume";
-    public static final int DEFAULT_VOLUME = 100, VOLUME_STEP = 10;
+    public static final int DEFAULT_VOLUME = 100, MAX_VOLUME = 100, VOLUME_STEP = 10;
     /**
      * The two On/Off switches before volume (#494, D141): a save that has no level yet keeps its choice, Off as 0 and On as 100 (#969).
      * Nothing writes these keys any more.
@@ -258,7 +258,7 @@ public final class Settings {
         return new Option<>(key, DEFAULT_VOLUME, value -> {
             // Desktop/mobile backends may return strings, while web returns typed values.
             int percent = value instanceof Number number ? number.intValue() : Integer.parseInt((String) value);
-            if (percent < 0 || percent > 100 || percent % VOLUME_STEP != 0) throw new IllegalArgumentException("Invalid volume setting");
+            if (percent < 0 || percent > MAX_VOLUME || percent % VOLUME_STEP != 0) throw new IllegalArgumentException("Invalid volume setting");
             return percent;
         }, legacyKey, value -> legacySwitch.decode.apply(value) ? DEFAULT_VOLUME : 0);
     }

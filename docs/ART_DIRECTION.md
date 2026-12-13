@@ -341,6 +341,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
   floor and of anything that falls, 64 px between mushrooms and fungi (and the healer's mushroom) and between sticks and root
   traps, never over a trunk or bush and never in the column beside a bare tile tree (a cave side room has its own clearance and pattern, "Cave side rooms" below). About one piece per 70 px of floor. Measured over every camera: outline at most 0.195, body
   0.083 to 0.198.
+  Places the contrast gate measured out of the decor tier in forest-4 are left empty (`OUT_OF_TIER` in `tools/floor_decor.py`, [D281](DECISIONS.md)); the limits are unchanged.
 - **Shared sky objects (author, 2026-11-19).** One moon and one set of clouds serve every world (Forest, Swamp, Steppe, Castle); in the
   Castle they are seen through the windows. The moon is fixed on screen (factor 0 in x and y): it never moves with the camera and sits
   at the same screen position in every room. The clouds drift continuously over time at a constant speed per cloud layer, independent of

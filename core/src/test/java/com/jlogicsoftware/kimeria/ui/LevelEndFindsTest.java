@@ -251,7 +251,7 @@ class LevelEndFindsTest {
     }
 
     @Test void theBossLevelHasNoSaluteAndSoNoCount() {
-        Level level = harness.room("forest-3", "forest-boss");
+        Level level = harness.room("forest-4", "forest-boss");
         assertTrue(level.hasBossEncounter());
         level.player.debugTriggerCheckpoint();
         assertEquals(-1f, level.player.saluteElapsed(), 0f);

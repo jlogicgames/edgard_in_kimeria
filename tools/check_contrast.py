@@ -48,8 +48,11 @@ import parallax_sprites as sprites
 from check_tiled_links import decor_trunk_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
-MAPS = ('forest-0', 'forest-1', 'forest-2', 'forest-3')
+MAPS = ('forest-0', 'forest-1', 'forest-2', 'forest-3', 'forest-4')
 ACTIVE_OUTLINE_MIN = 0.28
+# D279 (#957): the bramble chase wall measures 0.229..0.28 over forest-4's backdrop (0.296..0.315 over forest-3's flat colour, D252): the author keeps
+# the art; the wall is large and moves, so it is seen without its outline. The one exemption of the active tier: (sprite key, map) pairs.
+OUTLINE_EXEMPT = frozenset({('BrambleChase', 'forest-4'), ('BrambleChase:pale', 'forest-4')})
 DECOR_OUTLINE_MAX = 0.20
 DECOR_BODY_MIN, DECOR_BODY_MAX = 0.08, 0.20
 DECOR_CHROMA_MAX = 0.10
@@ -323,6 +326,10 @@ SPRITES = {
     'Magpie:cone': ('active', 'objects/monster-magpie.png', (384, 0, 10, 10), 2, 'top', FULL),
     'Magpie:body': ('active', 'objects/monster-magpie-body.png', (0, 0, 32, 24), 1, 'floor', FULL),  # D101, by BODY_SWEEP; D117
     'MagpieBough': ('active', 'objects/trap-magpie-bough.png', (0, 0, 48, 10), 1, 'top', FULL),  # the bough Level adds beside each magpie
+    # D250: the owl is measured where it perches (owl_parts): its ten frames at the object's corner and its bough. Its dive and its
+    # lying body are not measured yet (the dive is a flight over the hero's line, the body lies where it is killed).
+    'Owl': ('active', 'objects/monster-owl.png', (0, 0, 32, 32), 10, 'top', FULL),
+    'OwlBough': ('active', 'objects/trap-owl-bough.png', (0, 0, 48, 10), 1, 'top', FULL),
     # #331 (D115): every frame of the wolf, and its body (D101); measured over its range in forest-glade (#331): live frames
     # outline 0.411 to 0.542; its body, active since D117, 0.460 at worst (2026-11-27, #594).
     'Wolf': ('active', 'objects/monster-wolf.png', (0, 0, 48, 24), 20, 'floor', FULL),
@@ -811,6 +818,8 @@ def snail_parts(root, x, y, w, h, props):
 DEADFALL_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/DeadfallTrap.java'
 MAGPIE_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/Magpie.java'
 MAGPIE_BOUGH_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/MagpieBough.java'
+OWL_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/Owl.java'
+OWL_BOUGH_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/OwlBough.java'
 MAGPIE_COLUMN_STEP = 16  # px between measured cone landings along the floor in its sight
 
 
@@ -818,6 +827,15 @@ def java_number(path, name):
     """A numeric constant with or without the `f` suffix, one of several declared on a line too."""
     text = (ROOT / path).read_text(encoding='utf-8')
     return float(re.search(rf'\b{name}\s*=\s*(-?[0-9.]+)f?\s*[;,]', text).group(1))
+
+
+def owl_parts(x, y, props):
+    """(key, left, top, w, h) for the owl at its perch (the 32x32 frame at the object's corner) and its bough (OwlBough: ROOT_TO_BIRD from the bird, a RISE above its feet line)."""
+    fw, fh = java_number(OWL_JAVA, 'FRAME_WIDTH'), java_number(OWL_JAVA, 'FRAME_HEIGHT')
+    b = lambda name: java_number(OWL_BOUGH_JAVA, name)
+    yield 'Owl', x, y, fw, fh
+    left = x - b('ROOT_TO_BIRD') if props.get('trunk') == 'left' else x + fw + b('ROOT_TO_BIRD') - b('WIDTH')
+    yield 'OwlBough', left, y + fh - b('RISE'), b('WIDTH'), b('HEIGHT')
 
 
 def magpie_parts(root, x, y, props):
@@ -1327,6 +1345,10 @@ def placements(errors, roots=None, flyers=True):
                     for key, left, top, w, h in trunk_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, float(props.get('trigger', 0))):
                         yield name, key, left, top, w, h
                     continue
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Owl':
+                    for key, left, top, w, h in owl_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, props):
+                        yield name, key, left, top, w, h
+                    continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Magpie':
                     for key, left, top, w, h in magpie_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y, props):
                         yield name, key, left, top, w, h
@@ -1568,6 +1590,8 @@ def check_sprite(key, results):
     if tier == 'active':
         worst = {}  # every failing flyer route is named, everything else once
         for row in results:
+            if (key, row[0]) in OUTLINE_EXEMPT:
+                continue
             route = (row[0], row[ROW_ROUTE]) if len(row) > ROW_ROUTE else None
             if row[ROW_OUTLINE] < ACTIVE_OUTLINE_MIN and (route not in worst or row[ROW_OUTLINE] < worst[route][ROW_OUTLINE]):
                 worst[route] = row

@@ -161,7 +161,6 @@ FOREST_3 = {
     'forest-thicket': (('near-fern', -200, 0),),
     'forest-brow': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
     'forest-fork': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113), and no hanging piece right of it in this list (it would sweep over the stone's column; MIDDLE's are measured)
-    'forest-boss': (('rise-reeds', 426, 130),),
 }
 # The giant near leaves of every room (#597, D143): blurred, in the room's own nearer group `foreground-near-<room>` at
 # `parallax_mock.NEAR_FACTOR`. `edge-giant-left` and `-right` are tall masses on the screen's side edges at the first and the last
@@ -401,9 +400,14 @@ MIDDLE = {
     # forest-1-escalators (#973): the wide room's middle
     'forest-1-escalators': (('near-sprig', 360, 0), ('near-sprig', 770, 0), ('near-sprig', 820, 0)),
 }
+# forest-4's rooms (#958): written by hand from a first rule, in their own module
+from forest4_foreground import FOREST_4, MIDDLE_4, NEAR_4, MORE_BOTTOM_4
+MIDDLE.update(MIDDLE_4)
+NEAR.update({room: pieces for room, pieces in NEAR_4.items()})
+MORE_BOTTOM.update(MORE_BOTTOM_4)
 # every forest map and its rooms' sharp foreground
 MAPS = {name: {room: pieces + MIDDLE.get(room, ()) + MORE_BOTTOM[room] for room, pieces in rooms.items()}
-        for name, rooms in (('forest-0', FOREST_0), ('forest-1', FOREST_1), ('forest-2', FOREST_2), ('forest-3', FOREST_3))}
+        for name, rooms in (('forest-0', FOREST_0), ('forest-1', FOREST_1), ('forest-2', FOREST_2), ('forest-3', FOREST_3), ('forest-4', FOREST_4))}
 GAME_FOREGROUND = {room: pieces for rooms in MAPS.values() for room, pieces in rooms.items()}
 
 
@@ -680,7 +684,7 @@ def build(text, map_name='forest-1'):
             layer(name, len(grid[0]), grid, f' offsety="{-cave_rooms.ROWS_ABOVE * pm.TILE}"', scenery + cave)
     first_floor, floor_spots, floor_blank = info['forest/floor']   # mushrooms and sticks on the floors (D177)
     layer('floor-decor', map_columns, floor_decor.layer_grid(text, rows, first_floor, floor_spots, floor_blank,
-                                                             sprites.SHEET_COLUMNS, len(rows)), props=scenery)
+                                                             sprites.SHEET_COLUMNS, len(rows), floor_decor.OUT_OF_TIER.get(map_name, frozenset())), props=scenery)
     layer('play-above', map_columns, pm.play_above(rows), f' offsety="{-pm.PLAY_ABOVE * pm.TILE}"', scenery)
     layer('play-below', map_columns, bled[pm.ROWS:], f' offsety="{pm.ROOM_H}"', scenery)
     text = text[:match.start(2)] + pm.csv(rows) + '\n' + text[match.end(2):]

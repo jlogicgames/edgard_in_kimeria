@@ -589,9 +589,9 @@ class AllocationBudgetTest {
         assertWithinBudget("one empowered blood spray", BLOOD_EMPOWERED_SPRAY_CEILING, blood(true));
     }
 
-    /** forest-3's boss room, by name so a room inserted before it cannot move these scenarios elsewhere; fails without a boss. */
+    /** forest-4's boss room, by name so a room inserted before it cannot move these scenarios elsewhere; fails without a boss. */
     private Level bossRoom() {
-        Level level = harness.room("forest-3", "forest-boss");
+        Level level = harness.room("forest-4", "forest-boss");
         assertNotNull(level.boss(), "the boss room holds the boss: without it the boss bar draws nothing");
         return level;
     }

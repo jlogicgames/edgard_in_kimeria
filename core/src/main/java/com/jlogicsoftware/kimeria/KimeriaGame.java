@@ -112,7 +112,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private static final float[] STRIP_CLEAR = {TouchLayout.STRIP_RED, TouchLayout.STRIP_GREEN, TouchLayout.STRIP_BLUE};
     /** Black tint drawn over the menu backdrop of the Loading screen. */
     private static final float MENU_TINT_ALPHA = 0.2f;
-    private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2", "forest-3");
+    private static final List<String> LEVEL_NAMES = List.of("forest-0", "forest-1", "forest-2", "forest-3", "forest-4");
     /** The level whose exit opens the book's chapter spread about the forest guardian before the next level loads (#776, D192). */
     private static final String FOREST_CHAPTER_SEAM = "forest-1";
     /** Play order of the shipped levels; read by {@code RoomCardsTest} (D72). */
@@ -243,6 +243,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private final RangedStock rangedStock = new RangedStock();
     /** Coin count when the level began; Restart Level goes back to it. */
     private int levelStartCoins = 0;
+    /** What the run remembers of the levels it has left (#959): their coins taken, the healer met; see {@link RoomSave#earlier()}. */
+    private final Set<String> memory = new HashSet<>();
+    /** The level whose healer has been met and the price he asked, for the silver thread's pull (#959); null before the first meeting. */
+    private String metHealerLevel;
+    private int metHealerPrice;
+    /** The silver thread is to be looked at once the hero stands in a room; the pull in flight; and the healer to open on arrival. */
+    private boolean threadPending, threadPull, healerOnArrival;
     private int roomStartCoins = 0;
     private final RoomFade roomFade = new RoomFade();
     /** The death fade under the silver thread's pull (#341, D81): the room is rebuilt at its black midpoint. */
@@ -635,7 +642,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      */
     private void applySoundPercent(int percent) {
         soundPercent = percent;
-        soundVolume = percent / 100f;
+        soundVolume = percent / (float) Settings.MAX_VOLUME;
         playSounds = percent > 0;
         if (!playSounds) {
             while (!loops.isEmpty()) stopSound(loops.keySet().iterator().next());
@@ -657,7 +664,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     /** A music level below what plays now (Off, in a press) is heard at once, with no fade; a higher one glides up in {@link #updateMenuMusic}. */
     private void applyMusicPercent(int percent) {
         musicPercent = percent;
-        musicGain = percent / 100f;
+        musicGain = percent / (float) Settings.MAX_VOLUME;
         playMusic = percent > 0;
         musicVolume = Math.min(musicVolume, musicGain);
     }
@@ -752,6 +759,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         // A farewell cut off by Restart Level is replayed when the tutorial is finished again.
         if (TUTORIAL_LEVEL.equals(LEVEL_NAMES.get(currentLevelIndex))) tutorialOutroShown = false;
         coinsCollected = levelStartCoins;
+        metHealerLevel = null; // the rebuilt level has not met its healer: loadLevel's rememberHealer finds only the meetings of levels left behind
+        threadPending = threadPull = false;
         pauseMenu.selected = 0; // so the next pause does not open on Restart Level
         if (savedProgress != null) saveLevelStart(); // which also drops a side trip's mark (D205)
         continueSide = "";
@@ -806,6 +815,8 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         continueRoom = room;
         int pages = TaleSpreads.pagesOf(saved); // the pages of the levels already done, secured (startGame emptied the inventory)
         if (room != null) {
+            memory.addAll(room.earlier());
+            rememberHealer();
             rangedStock.restore(room.levelAmmo());
             artifacts.restoreSecured(room.earlierPickups());
             for (ArtifactInventory.Pickup p : room.levelPickups())
@@ -960,6 +971,9 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         tripLongStartCoins = tripSideEntryCoins = 0;
         artifacts.clear();
         rangedStock.reset();
+        memory.clear();
+        metHealerLevel = null;
+        threadPending = threadPull = healerOnArrival = false;
         currentLevelIndex = Math.floorMod(data.levelIndex(), LEVEL_NAMES.size());
         tutorialIntroPending = data.newRun() && TUTORIAL_LEVEL.equals(LEVEL_NAMES.get(currentLevelIndex));
         tutorialOutroShown = false;
@@ -1014,8 +1028,12 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         roomStartCoins = coinsCollected;
         Rectangle visible = new Rectangle();
         level = new Level(assets, this, player, LEVEL_NAMES.get(currentLevelIndex), () -> visibleWorldRect(visible), rangedStock);
+        RoomSave known = remembered();
+        level.seedEarlier(known.coinsOf(level.name), known.healerPrice(level.name) > 0); // a level visited again: its coins are taken already (#959)
         roomDeaths = new int[level.roomCount()]; // a level load may allocate; a death never does
         if (continueRoom != null) restoreRoom(continueRoom);
+        rememberHealer();
+        threadPending = true; // the thread looks once the hero stands in the room
         if (!continueSide.isEmpty()) level.startAtDecoy(continueSide, player); // false when the map lost that side room: the hero stays where the room save put him
         continueRoom = null;
         continueSide = "";
@@ -1042,13 +1060,13 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (savedProgress == null || level.inSideRoom()) return;
         savedProgress.save(currentLevelIndex, savedTale(), pagesRead, new RoomSave(level.name, level.currentRoomName(), levelStartCoins, roomStartCoins,
             rangedStock.levelEntry(), level.roomStartAmmo(), level.healerMet(), artifacts.bossElixirActive(level.name), level.keptPickups(),
-            level.defeatedIds(), artifacts.secured()));
+            level.defeatedIds(), artifacts.secured(), Set.copyOf(memory)));
     }
 
     /** The save of the current level's start, before the level is built: at the end of the one before it and at Restart Level (D226). */
     private void saveLevelStart() {
         savedProgress.save(currentLevelIndex, savedTale(), pagesRead,
-            RoomSave.levelStart(LEVEL_NAMES.get(currentLevelIndex), coinsCollected, rangedStock.count(), artifacts.secured()));
+            RoomSave.levelStart(LEVEL_NAMES.get(currentLevelIndex), coinsCollected, rangedStock.count(), artifacts.secured(), Set.copyOf(memory)));
     }
 
     /** The spreads a save writes: those told, and the pages that survive a death. */
@@ -1058,6 +1076,14 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void beginLevelPlay() {
         gameStarted = true;
         uiState = UiState.PLAYING;
+        if (healerOnArrival) { // the silver thread brought the hero to the healer (#959)
+            healerOnArrival = false;
+            level.prepareHealer();
+            roomStartCoins = coinsCollected;
+            player.arriveUnderThread();
+            openHealer(false, level.beginPreBossHealerMeeting());
+            return;
+        }
         if (tutorialIntroPending && TUTORIAL_LEVEL.equals(level.name)) {
             tutorialIntroPending = false;
             openScriptedHealer(HealerDialogue.taleFairy(firstDeathTold));
@@ -1080,6 +1106,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
      * repeated deaths in the boss fight (#763), when the first-death line is not due.
      */
     private void rebuildRoom(boolean underBlack) {
+        if (threadPull) { pullToHealer(); return; }
         flights.clear();
         roomResetPending = false;
         coinsCollected = roomStartCoins;
@@ -1117,6 +1144,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
 
     private void enterNextRoom() {
         flights.clear();
+        boolean backFromSide = level.inSideRoom();
         if (level.healerAhead()) {
             roomFade.cancel();
             level.cancelLeaving();
@@ -1141,6 +1169,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         gamepad.suppressJumpUntilRelease();
         saveRoom();
         openRoomTale();
+        threadPending = !backFromSide && !level.inSideRoom(); // the thread pulls on entering a main-route room, never mid-room beside a cave's portal
     }
 
     /**
@@ -1161,7 +1190,100 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
     }
 
+    // ---- The healer's way back across levels and the silver thread (#959) ----
+
+    private RoomSave remembered() { return RoomSave.levelStart("", 0, 0, List.of(), memory); }
+
+    /** Sets {@link #metHealerLevel} from the level in play and the levels left behind. */
+    private void rememberHealer() {
+        RoomSave known = remembered();
+        for (String name : LEVEL_NAMES) if (known.healerPrice(name) > 0) { metHealerLevel = name; metHealerPrice = known.healerPrice(name); }
+        if (level != null && level.healerMet() && level.coinPrice() > 0) { metHealerLevel = level.name; metHealerPrice = level.coinPrice(); }
+    }
+
+    /** Writes what the level about to be left has to say into the run's memory: its coins taken, and that its healer was met. Its pickups are secured. */
+    private void remember() {
+        String prefix = level.name + ":";
+        memory.removeIf(token -> token.startsWith(prefix));
+        memory.add(prefix + RoomSave.RECORDED);
+        for (int id : level.keptCoinIds()) memory.add(prefix + id);
+        if (level.healerMet() && level.coinPrice() > 0) memory.add(prefix + RoomSave.HEALER + level.coinPrice());
+    }
+
+    /**
+     * The healer's way back when no room of this level will do (D6, the author 2026-12-11): the coins that still lie in it do not make up the
+     * price, so the hero goes to the last room of the nearest earlier level from which they do, with the coins and ingredients he holds and
+     * every coin he took there before still taken. Returns false when this level's own way back serves (or no earlier level can help).
+     */
+    private boolean goBackAcrossLevels() {
+        if (level.wayBackWithinLevel() >= 0) return false;
+        int wanted = Math.max(0, level.coinPrice() - coinsCollected) - level.untakenCoins();
+        if (wanted <= 0) return false;
+        RoomSave known = remembered();
+        for (int index = currentLevelIndex - 1; index >= 0; index--) {
+            String name = LEVEL_NAMES.get(index);
+            if (!known.recorded(name)) continue; // a save from before the record: which coins were taken there is not known
+            Map<String, Integer> rooms = Level.untakenCoinRooms(assets, name, known.coinsOf(name));
+            List<String> names = new ArrayList<>(rooms.keySet());
+            for (int at = names.size() - 1; at >= 0; at--) {
+                wanted -= rooms.get(names.get(at));
+                if (wanted <= 0) { level.keepPickups(); remember(); travelTo(index, names.get(at), false); return true; } // the run remembers this level only once it is left
+            }
+        }
+        return false;
+    }
+
+    /** Leaves the level for room {@code room} of the level {@code index}, behind the loading screen, holding what the hero holds. */
+    private void travelTo(int index, String room, boolean toHealer) {
+        currentLevelIndex = index;
+        healerOnArrival = toHealer;
+        player = new Player(assets, this, 0, 0);
+        RoomSave at = remembered();
+        continueRoom = new RoomSave(LEVEL_NAMES.get(index), room, coinsCollected, coinsCollected, rangedStock.count(), rangedStock.count(), false, false,
+            Set.of(), Set.of(), artifacts.secured(), at.earlier());
+        continueSide = "";
+        tripLongStartCoins = tripSideEntryCoins = 0;
+        healer = null;
+        gamepad.suppressJumpUntilRelease();
+        startLoadingLevel();
+    }
+
+    /** Runs once per room entry under {@code threadPending}, not per frame, so its stream and sets may allocate. True when the hero has met the healer, holds the price and every ingredient, and is not at the healer, in the boss's room, in a cave or under the elixir. */
+    private boolean threadDue() {
+        if (metHealerLevel == null || level.inSideRoom() || level.healerAhead() || level.inBossRoom()) return false;
+        if (coinsCollected < metHealerPrice || artifacts.bossElixirActive(metHealerLevel)) return false;
+        Set<ItemType> required = artifacts.requiredForLevel(metHealerLevel);
+        if (required.isEmpty()) return false;
+        for (ItemType type : required) if (!artifacts.hasIngredient(type)) return false;
+        return true;
+    }
+
+    /** At the black of the pull: to the healer's room, and the healer opens (D6, the author 2026-12-11). */
+    private void pullToHealer() {
+        threadPull = false;
+        flights.clear();
+        roomResetPending = false;
+        timeScale = 1f;
+        if (level.name.equals(metHealerLevel)) {
+            player = new Player(assets, this, 0, 0);
+            level.pullToHealer(player);
+            level.prepareHealer();
+            roomStartCoins = coinsCollected;
+            player.arriveUnderThread();
+            cameraTarget.set(player.roomCameraTarget());
+            cameraPanning = false;
+            saveRoom();
+            openHealer(false, level.beginPreBossHealerMeeting());
+            return;
+        }
+        level.keepPickups();
+        remember();
+        travelTo(LEVEL_NAMES.indexOf(metHealerLevel), Level.healerRoomName(assets, metHealerLevel), true);
+    }
+
     private void openHealer(boolean paid, boolean returning) {
+        metHealerLevel = level.name;
+        metHealerPrice = level.coinPrice();
         healer = new HealerDialogue(artifacts.hasIngredient(ItemType.BAT),
             artifacts.hasIngredient(ItemType.MUSHROOM),
             level.priceMet(),
@@ -1179,6 +1301,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     private void chooseHealer(HealerDialogue.Choice choice) {
         switch (choice) {
             case RETURN -> {
+                if (goBackAcrossLevels()) return;
                 player = new Player(assets, this, 0, 0);
                 level.returnForCollection(player);
                 roomStartCoins = coinsCollected;
@@ -1193,6 +1316,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
             }
             case GATHER -> {
                 if (healer == null || healer.kind() != HealerDialogue.Kind.BOSS_RETRY) return;
+                if (goBackAcrossLevels()) return;
                 // #763, D183: the fight lock is lifted and the level is rebuilt as authored, loot and kills kept. The room was
                 // rebuilt under the black of the death fade (or after a pit, with none); the hero lands in the first room alike.
                 player = new Player(assets, this, 0, 0);
@@ -1460,6 +1584,10 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         if (roomResetPending && uiState == UiState.PLAYING) {
             rebuildRoom(false);
         }
+        if (threadPending && uiState == UiState.PLAYING && level != null && gameStarted && !roomFade.active() && !deathFade.active()) {
+            threadPending = false;
+            if (threadDue()) { threadPull = true; flights.clear(); deathFade.start(); } // the pull: the black of a death, no blow
+        }
         if (levelVisible && level != null && gameStarted && stateAtFrameStart != UiState.HEALER) {
             if (deathFade.dark()) {
                 // After black the rebuilt room waits, as in a room transition, while the hero lands.
@@ -1470,7 +1598,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
                 }
             } else if (deathFade.active()) {
                 // Before black the world keeps its slow motion, so the cause of death and the thread stay live.
-                level.update(dt * timeScale);
+                if (!threadPull) level.update(dt * timeScale); // the thread's pull is no blow: the world waits while the black comes
                 if (gameStarted) deathFade.update(dt, rebuildUnderBlack);
             } else if (roomFade.active()) {
                 if (escapePressed() || gamepad.pausePressed() || touchControls.pausePressed()) togglePause();
@@ -2253,7 +2381,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
     }
 
     private void completeLevel() {
-        if (level != null) level.keepPickups();
+        if (level != null) { level.keepPickups(); remember(); }
         if (currentLevelIndex == LEVEL_NAMES.size() - 1) {
             releaseGame();
             openEnding();

@@ -27,12 +27,15 @@ import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.items.Bomb;
 import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
 import com.jlogicsoftware.kimeria.entity.objects.Bramble;
+import com.jlogicsoftware.kimeria.entity.objects.BrambleChase;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
+import com.jlogicsoftware.kimeria.entity.objects.Snare;
+import com.jlogicsoftware.kimeria.entity.enemy.Owl;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
@@ -74,11 +77,13 @@ class FirstMeetingPocketTest {
     private static void signals(Entity e, float startX, float startY, Set<String> out) {
         if (e instanceof Actor<?> a) out.add(String.valueOf(a.getState()));
         if (e instanceof Bramble b) out.add(String.valueOf(b.currentPhase()));
+        if (e instanceof BrambleChase c) { out.add(c.phase().name()); for (int n = 0; n < c.lashes(); n++) if (c.lashReach(n) > 3f) out.add("LASH"); } // the wall at rest heaves and throws its canes out and back
         if (e instanceof HangingHive b) out.add(String.valueOf(b.currentPhase()));
         if (e instanceof Puffball b) out.add(String.valueOf(b.currentPhase())); // the puffball neither moves nor acts: its phase is the signal
         if (e instanceof DeadfallTrap b) out.add(b.phase().name());
         if (e instanceof EmberFissure b) out.add(String.valueOf(b.currentPhase()));
         if (e instanceof LegHold b) out.add(b.phase().name());
+        if (e instanceof Snare b) out.add(b.phase().name());
         if (e instanceof FungusTrap b) out.add(b.state().name());
         if (e instanceof ThornTrap b) out.add(b.phase().name());
         if (e instanceof ExplosiveTrap b) out.add(b.phase().name());
@@ -312,6 +317,21 @@ class FirstMeetingPocketTest {
             assertFalse(seen.contains(never.name()), "the beetle never commits to a hero under the ledge: it showed " + seen);
         assertTrue(seen.contains(FlyingBeetle.State.CHASE.name()), "the pocket shows it coming over the ledge: " + seen);
     }
+
+    /** #958: from the entrance, beyond the 256 px it sees, the owl shuts and opens its eyes on its bough and never dives. */
+    @Test void forest4HushTheOwl() {
+        Set<String> seen = pocket("forest-4", "forest-hush", "owl", Owl.class, 3264, "OPEN");
+        assertFalse(seen.contains(Owl.State.DIVE.name()), "it never dives at a hero out of its sight: " + seen);
+    }
+
+    /** #958: short of its start line the wall heaves and throws its canes out and back, never past its 48 px of torn earth, and does not come (D252). */
+    @Test void forest4FlightTheBrambleChase() {
+        Set<String> seen = pocket("forest-4", "forest-flight", "bramble-chase", BrambleChase.class, 25146, "LASH");
+        assertFalse(seen.contains(BrambleChase.Phase.CHASE.name()) || seen.contains(BrambleChase.Phase.WARNING.name()), "it does not come short of its line: " + seen);
+    }
+
+    /** #958: he stands in the first loop on safe floor: the tree whips up and holds him, harmless, and lets him down at 3 s (D251). */
+    @Test void forest4NooseTheSnare() { pocket("forest-4", "forest-noose", "snare", Snare.class, 6132, "HELD"); }
 
     /** #954: from the entrance, beyond the 224 px it sees, the magpie plays with its cone and never throws it. */
     @Test void forestNestTheMagpie() {

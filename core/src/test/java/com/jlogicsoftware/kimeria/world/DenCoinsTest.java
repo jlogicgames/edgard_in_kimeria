@@ -53,7 +53,7 @@ class DenCoinsTest {
 
     /** Where each coin lies in the map, by its object id. */
     private static final java.util.Map<Integer, Vector2> PLACES = java.util.Map.of(37, new Vector2(9512, 288), 39, new Vector2(9840, 288),
-        57, new Vector2(9964, 288), 63, new Vector2(12312, 288), 87, new Vector2(12440, 232));
+        57, new Vector2(9964, 288), 63, new Vector2(12312, 288), 95, new Vector2(12376, 96));
 
     /** The routes were found by a search against the real level, which is not part of the game. */
     private static final List<Way> WAYS = List.of(
@@ -61,7 +61,7 @@ class DenCoinsTest {
         new Way(39, COPSE, 12, 0, 9, 0, new int[][]{{3, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {9, R}, {1, R | J}, {167, R}, {1, R | J}, {53, R}, {1, R | J}, {42, R}}),
         new Way(57, COPSE, 12, 0, 7, 0, new int[][]{{3, R}, {1, PICK}, {10, R}, {1, THROW}, {7, R}, {1, R | J}, {151, R}, {1, R | J}, {57, R}, {1, R | J}, {69, R}, {1, PICK}, {8, R}, {1, THROW}, {9, R}, {1, R | J}, {152, R}, {1, R | J}, {81, R}}),
         new Way(63, FORK, 17, 5, 80, 60, new int[][]{{15, R | J}, {46, R}, {31, R | J}, {44, R}, {55, 0}, {9, J}, {58, R}}),
-        new Way(87, FORK, 27, 3, 80, 60, new int[][]{{8, R | J}, {70, R}, {6, R | J}, {25, R}, {43, 0}, {65, R}, {6, R | J}}));
+        new Way(95, FORK, 55, 43, 80, 60, ForkDenRoute.DETOUR));
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -120,7 +120,7 @@ class DenCoinsTest {
 
     @Test void theSideRoomsHoldFiveCoinsEachInItsOwnPlace() {
         assertEquals(List.of(37, 39, 57), coins(den(COPSE)).stream().map(DenCoinsTest::id).sorted().toList());
-        assertEquals(List.of(63, 87), coins(den(FORK)).stream().map(DenCoinsTest::id).sorted().toList());
+        assertEquals(List.of(63, 95), coins(den(FORK)).stream().map(DenCoinsTest::id).sorted().toList());
         for (String room : new String[]{COPSE, FORK}) {
             List<Collectable> all = coins(den(room));
             for (Collectable a : all) for (Collectable b : all)
@@ -223,7 +223,7 @@ class DenCoinsTest {
                 List<Collectable> all = coins(level);
                 if (play(level, keys, delay) < 0) continue;
                 out++;
-                assertTrue(all.stream().noneMatch(Collectable::isCollected), "start " + delay);
+                assertTrue(all.stream().noneMatch(Collectable::isCollected), "start " + delay + ": " + all.stream().filter(Collectable::isCollected).map(c -> c.position).toList());
             }
             assertTrue(out >= 40, "the escape works from most starts: " + out + " of 60");
         }

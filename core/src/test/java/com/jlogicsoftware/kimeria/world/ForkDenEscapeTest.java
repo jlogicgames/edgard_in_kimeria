@@ -56,7 +56,7 @@ class ForkDenEscapeTest {
     }
 
     private static Collectable mushroom(Level level) {
-        return level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.MUSHROOM).findFirst().orElseThrow();
+        return level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.COIN && c.position.y < 128).findFirst().orElseThrow(); // the detour's coin: the den's treasure since the Mushroom left for forest-4 (#959)
     }
 
     /** How a run ended, and the frames the hero played (the entrance wait included). */
@@ -221,11 +221,11 @@ class ForkDenEscapeTest {
             Outcome o = run(level, hero, true);
             if (!(o.died() && o.tookMushroom())) continue;
             found = true;
-            assertTrue(harness.game().artifacts().items().stream().anyMatch(p -> p.type() == ItemType.MUSHROOM), "the Mushroom was taken, provisionally");
-            assertFalse(harness.game().artifacts().hasIngredient(ItemType.MUSHROOM), "and is not secured: it counts only after the portal back");
+            int securedBefore = level.forestCoinsSecured();
+            assertTrue(level.objects.stream().noneMatch(c -> c instanceof Collectable item && item.type() == ItemType.COIN && item.position.y < 128), "the coin was taken (a taken coin leaves the room's objects), provisionally");
             level.resetCurrentRoom(fresh());
             assertTrue(level.inSideRoom(), "the death replays the side room (D3), the hero stays in it");
-            assertFalse(harness.game().artifacts().items().stream().anyMatch(p -> p.type() == ItemType.MUSHROOM), "the Mushroom is rolled back with the room");
+            assertEquals(securedBefore, level.forestCoinsSecured(), "the coin is rolled back with the room");
             assertFalse(mushroom(level).isCollected(), "and lies on its ledge again");
             assertEquals(crowd, level.objects.stream().filter(Enemy.class::isInstance).count(), "the whole crowd stands again, calm");
         }
@@ -238,11 +238,11 @@ class ForkDenEscapeTest {
         for (int i = 0; i < SAMPLE; i++) {
             Outcome o = run(level, new ForkDenRoute(ForkDenRoute.DETOUR, rnd.nextInt(DELAYS), shifts(rnd, ForkDenRoute.DETOUR)), true);
             if (!o.exited()) continue;
-            assertFalse(harness.game().artifacts().hasIngredient(ItemType.MUSHROOM), "still provisional at the portal");
+            int securedBefore = level.forestCoinsSecured();
             level.beginLeaving();
             level.enterNextRoom(fresh());
             assertFalse(level.inSideRoom(), "back in forest-fork");
-            assertTrue(harness.game().artifacts().hasIngredient(ItemType.MUSHROOM), "the return secures what the den gave (D205)");
+            assertEquals(securedBefore + 1, level.forestCoinsSecured(), "the return secures what the den gave (D205)");
             return;
         }
         fail("no imprecise detour got out with the Mushroom");

@@ -79,8 +79,7 @@ class ForkRoomTest {
         Level level = fork();
         RoomLayout layout = level.roomLayout;
         assertEquals("forest-fork", layout.rooms.get(FORK).id());
-        assertEquals("forest-brow", layout.rooms.get(layout.linearCount - 2).id(), "the room before the boss");
-        assertEquals("forest-boss", layout.rooms.get(layout.linearCount - 1).id());
+        assertEquals("forest-brow", layout.rooms.get(layout.linearCount - 1).id(), "the last room of forest-3: the boss left for forest-4 (#959)");
         assertEquals("forest-fork-den", layout.rooms.get(layout.linearCount + 1).id());
         assertTrue(layout.isSide(layout.linearCount + 1));
         assertEquals(1792f, level.currentRoomBounds().width, "about three screens (640 px each)");
@@ -147,9 +146,9 @@ class ForkRoomTest {
         Level level = fork();
         enterTheDen(level);
         float roomX = level.currentRoomBounds().x;
-        Collectable mushroom = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.MUSHROOM).findFirst().orElseThrow();
-        assertEquals(456f, mushroom.position.x - roomX, 0.01f, "over the detour ledge (x 432-496, top y 128), which stands over the second spider's platform");
-        assertTrue(mushroom.position.y < 128, "above the ledge");
+        Collectable denCoin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.COIN && c.position.y < 128).findFirst().orElseThrow();
+        assertEquals(408f, denCoin.position.x - roomX, 0.01f, "hanging in the air just left of the detour ledge (x 432-496, top y 128), clear of the practised escape (the den's coin since #959)");
+        assertTrue(denCoin.position.y < 128, "above the ledge");
         Rectangle exit = level.roomLayout.rooms.get(level.roomLayout.linearCount + 1).exit();
         assertTrue(exit.x - roomX > 560, "the portal back is at the room's far end, in view from the entrance (640 px)");
     }

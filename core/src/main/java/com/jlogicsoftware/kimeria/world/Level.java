@@ -104,6 +104,7 @@ import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.ArrayList;
@@ -920,7 +921,7 @@ public class Level implements WorldObject {
             if (save.defeated().contains(o.id)) dead.computeIfAbsent(roomLayout.owner(o), r -> new HashSet<>()).add(o.id);
         }
         dead.forEach((r, ids) -> visits.put(r, new Visit(Map.of(), Set.copyOf(ids), Map.of(), Map.of())));
-        healerMet = save.healerMet();
+        healerMet |= save.healerMet(); // a meeting seeded from an earlier visit (the thread, #959) survives the continue room
         brewed = save.elixir();
         currentRoom = room;
         fightCommitted = map.propBool("healerBeforeBoss", false) && hasBossIn(room); // the boss's room is entered only from the healer
@@ -1379,13 +1380,114 @@ public class Level implements WorldObject {
     public void returnForCollection(Player nextPlayer) {
         if (!healerAhead()) throw new IllegalStateException("Collection return unavailable");
         prepareHealer();
-        currentRoom = 0;
+        currentRoom = wayBackRoom();
         activateRoom(nextPlayer, true);
     }
 
     /**
+     * The healer's way back (#959): the last room of this level from which the elixir can still be gathered. Going back room by room from
+     * the one before the boss, the first where every ingredient Edgard lacks lies from there on, untaken, and the coins that lie from there
+     * on (untaken, a cave counting for the room that holds its portal) make up what the price still wants of the coins he holds. With nothing to
+     * gather in this level it is the first room, as before. Level load and room change only: it allocates.
+     */
+    public int wayBackRoom() { return Math.max(0, wayBackWithinLevel()); }
+
+    /**
+     * {@link #wayBackRoom} without its fallback: -1 when no room of this level will do, because the coins that still lie here do not make up the
+     * price (the way back then crosses into an earlier level, #959). With nothing lacking at all it is the healer's own room, where the elixir is
+     * brewed at once (the first room in a level that sells no elixir).
+     */
+    public int wayBackWithinLevel() {
+        Set<ItemType> lacking = EnumSet.noneOf(ItemType.class);
+        for (ItemType type : game.artifacts().requiredForLevel(name)) if (!game.artifacts().hasIngredient(type)) lacking.add(type);
+        int coinsWanted = Math.max(0, coinPrice - coinsHeld());
+        if (lacking.isEmpty() && coinsWanted == 0) return game.artifacts().requiredForLevel(name).isEmpty() ? 0 : healerRoom(); // a level that sells nothing sends him to its start, as before
+        Set<ItemType> found = EnumSet.noneOf(ItemType.class);
+        int coinsFound = 0;
+        for (int room = roomLayout.linearCount - 1; room >= 0; room--) {
+            for (TiledObject o : map.layer("SpawnPoints")) {
+                if (!"Collectable".equals(o.type) || keptPickups.contains(o.id)) continue;
+                ItemType type = ItemType.fromMapName(o.name);
+                if (type == ItemType.PAGE) continue;
+                int owner = roomLayout.owner(o);
+                if (roomLayout.isSide(owner)) owner = roomLayout.decoyTo(owner).longRoom();
+                if (owner != room) continue;
+                if (type == ItemType.COIN) coinsFound++; else if (lacking.contains(type)) found.add(type);
+            }
+            if (found.containsAll(lacking) && coinsFound >= coinsWanted) return room;
+        }
+        return -1;
+    }
+
+    /** The coins of this level not taken yet, those in caves too. */
+    public int untakenCoins() { return (int) authoredCoins.stream().filter(id -> !keptPickups.contains(id)).count(); }
+
+    /** The room before the boss's, where the healer waits at its exit; 0 in a level with none. */
+    public int healerRoom() {
+        for (int room = 0; room < roomLayout.linearCount; room++) if (hasBossIn(room + 1)) return room;
+        return 0;
+    }
+
+    public String roomName(int room) { return roomLayout.rooms.get(room).id(); }
+
+    /** The level holds the boss in the room the hero is in. */
+    public boolean inBossRoom() { return !inSideRoom() && hasBossIn(currentRoom); }
+
+    /** The silver thread pulls the hero to the healer's room (#959): this room's gains are secured as a way out of it secures them. */
+    public void pullToHealer(Player nextPlayer) {
+        keepPickups();
+        secureVisit();
+        currentRoom = healerRoom();
+        activateRoom(nextPlayer, true);
+    }
+
+    /** The name of the room before the boss's in the level {@code levelName}, where its healer waits; "" if it has none. Loads the map and drops it. */
+    public static String healerRoomName(Assets assets, String levelName) {
+        TiledMapData data = TiledMapData.load("tiles/" + levelName + ".tmx", assets);
+        if (!data.propBool("healerBeforeBoss", false)) return "";
+        RoomLayout layout = new RoomLayout(data);
+        for (TiledObject o : data.layer("SpawnPoints")) {
+            if (!"Boss".equals(o.type)) continue;
+            int room = layout.owner(o);
+            return room > 0 ? layout.rooms.get(room - 1).id() : "";
+        }
+        return "";
+    }
+
+    /** The coins taken so far in this level, secured or not: what a way out of it must remember. */
+    public Set<Integer> keptCoinIds() {
+        Set<Integer> out = new HashSet<>();
+        for (int id : keptPickups) if (authoredCoins.contains(id)) out.add(id);
+        return out;
+    }
+
+    /** A visit to a level that was left before (#959): its coins are taken already, and the healer, if any, has been met. */
+    public void seedEarlier(Set<Integer> coins, boolean healerWasMet) {
+        for (int id : coins) if (authoredCoins.contains(id)) keptPickups.add(id);
+        healerMet |= healerWasMet;
+    }
+
+    /**
+     * The coins of the level {@code levelName} not in {@code taken}, by main-route room in route order (a cave's coin counts for the room that
+     * holds its portal), for the way back across levels. Loads the map and drops it again: room change only.
+     */
+    public static LinkedHashMap<String, Integer> untakenCoinRooms(Assets assets, String levelName, Set<Integer> taken) {
+        TiledMapData data = TiledMapData.load("tiles/" + levelName + ".tmx", assets);
+        RoomLayout layout = new RoomLayout(data);
+        LinkedHashMap<String, Integer> out = new LinkedHashMap<>();
+        for (int room = 0; room < layout.linearCount; room++) out.put(layout.rooms.get(room).id(), 0);
+        for (TiledObject o : data.layer("SpawnPoints")) {
+            if (!"Collectable".equals(o.type) || ItemType.fromMapName(o.name) != ItemType.COIN || taken.contains(o.id)) continue;
+            int owner = layout.owner(o);
+            if (layout.isSide(owner)) owner = layout.decoyTo(owner).longRoom();
+            out.merge(layout.rooms.get(owner).id(), 1, Integer::sum);
+        }
+        return out;
+    }
+
+    /**
      * The healer's offer after repeated deaths in the boss fight, accepted (#763, D183): the fight lock is lifted and the hero
-     * goes back to the first room like {@link #returnForCollection}, but every room's mutable world is rebuilt as authored
+     * goes back like {@link #returnForCollection}, but every room's mutable world is rebuilt as authored
      * (platforms, traps, levers, doors, carried objects, surviving monsters), keeping only the loot already secured and the
      * monsters already killed. The boss and its room reset as on any retry. The death counter and the schedule start again.
      */
@@ -1394,7 +1496,7 @@ public class Level implements WorldObject {
         fightCommitted = false;
         retryOffers.reset();
         visits.replaceAll((room, visit) -> new Visit(Map.of(), visit.defeated(), Map.of(), Map.of()));
-        currentRoom = 0;
+        currentRoom = wayBackRoom(); // the same rule as the healer's own way back (#959)
         activateRoom(nextPlayer, true);
     }
 

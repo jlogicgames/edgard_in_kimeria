@@ -72,10 +72,9 @@ class LevelFindsTest {
         LevelFinds tutorial = level("forest-0").finds();
         assertEquals(new LevelFinds(0, 0, 0, 0), tutorial);
         assertFalse(tutorial.any(), "forest-0 has nothing to count, so the salute shows nothing");
-        LevelFinds boss = level("forest-3").finds();
-        assertEquals(1, boss.pagesTotal(), "page 4 lies in the tumble cave (#960); the level has no salute and shows no count");
-        assertEquals(5, boss.coinsTotal(), "its five coins lie in the two dens (D243); the level has no salute and shows no count");
-        assertTrue(level("forest-3").hasBossEncounter());
+        LevelFinds boss = level("forest-4").finds();
+        assertEquals(new LevelFinds(0, 0, 0, 0), boss, "forest-4 holds no page and no coin of its own (D230) and its caves are not built (#960); the level has no salute and shows no count");
+        assertTrue(level("forest-4").hasBossEncounter());
     }
 
     @Test void theTotalsAreWhatTheMapsHold() {
