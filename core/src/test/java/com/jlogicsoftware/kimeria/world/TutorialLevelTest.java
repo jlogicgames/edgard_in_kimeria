@@ -210,8 +210,9 @@ class TutorialLevelTest {
 
     @Test void onlyForestZeroAndTheForest1LeverRoomAuthorHints() {
         var lever = map("forest-1").layer("Hints");
-        assertEquals(1, lever.size(), "forest-1 authors one hint: the lever room's (#554, D131)");
-        assertEquals("HINT_LEVER_BOTH", lever.get(0).properties.get("message"));
+        assertEquals(2, lever.size(), "forest-1 authors two hints: the lever room's (#554, D131) and the sword's key prompt (#979, D282)");
+        assertEquals(1, lever.stream().filter(o -> "HINT_LEVER_BOTH".equals(o.properties.get("message"))).count());
+        assertEquals(1, lever.stream().filter(o -> "key-sword".equals(o.properties.get("coach"))).count(), "the sword prompt has no message: it names a key, not a zone text (D97)");
         assertTrue(map("forest-1").properties.get("tutorialRoom") == null);
         TiledMapData two = map("forest-2");
         assertNull(two.properties.get("tutorialRoom"), "The hardcoded room property is gone");

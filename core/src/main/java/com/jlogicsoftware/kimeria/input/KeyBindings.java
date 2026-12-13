@@ -18,6 +18,7 @@ public enum KeyBindings {
     private final int[] left, right;
     private final int jump, action, shoot;
     private final int up, down;
+    private final String moveName;
 
     KeyBindings(int[] left, int[] right, int up, int down, int jump, int action, int shoot) {
         this.left = left;
@@ -27,6 +28,7 @@ public enum KeyBindings {
         this.shoot = shoot;
         this.up = up;
         this.down = down;
+        this.moveName = Keys.toString(left[0]) + " / " + Keys.toString(right[0]);
     }
 
     public static KeyBindings of(boolean leftHanded) {
@@ -52,6 +54,9 @@ public enum KeyBindings {
     public boolean downJustPressed() { return Gdx.input.isKeyJustPressed(down); }
     public boolean actionHeld() { return Gdx.input.isKeyPressed(action); }
     public boolean shootHeld() { return Gdx.input.isKeyPressed(shoot); }
+    public String jumpName() { return Keys.toString(jump); }
+    /** Both walking keys as one label, "A / D" or "Left / Right". */
+    public String moveName() { return moveName; }
     public String actionName() { return Keys.toString(action); }
     public String rangedName() { return Keys.toString(shoot); }
     public String upName() { return Keys.toString(up); }

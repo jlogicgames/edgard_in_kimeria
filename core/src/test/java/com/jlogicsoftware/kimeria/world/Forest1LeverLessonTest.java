@@ -254,7 +254,7 @@ class Forest1LeverLessonTest {
     /** #554: one message-only zone over the whole room says the lever works the ladder and the platform; no contextual labels turn on. */
     @Test void aZoneMessageOverTheWholeRoomSaysTheLeverMovesTheLadderAndThePlatform() {
         Level level = room();
-        var zones = level.hintZones();
+        var zones = level.hintZones().stream().filter(z -> z.keyCoach() == null).toList(); // the sword's key prompt is another zone (#979)
         assertEquals(1, zones.size(), "one zone in the room");
         var zone = zones.get(0);
         assertEquals(Msg.HINT_LEVER_BOTH, zone.message());

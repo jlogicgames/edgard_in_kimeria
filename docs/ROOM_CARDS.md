@@ -173,7 +173,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | First learning | not measured (#135) |
 | Retry cost | none: the room has no hazard |
 | D26 | the exit is reachable with the lift stopped, running or stopped mid-air, or the lever never touched (D34, D127). Since D166 a jump reaches the resting lift (64 px over the floor), which gates nothing; the ledge 160 px up still needs the running lift (`LeverLessonTest.theLedgeStillNeedsTheRunningLift`) |
-| Hints | walk (`coach` stick-drag, touch text `HINT_TUTORIAL_WALK_TOUCH`, D139), lever, exit, live controls label (`coach` stick-up, D139) |
+| Hints | walk (`coach` stick-drag, touch text `HINT_TUTORIAL_WALK_TOUCH`, D139), key prompt "A / D: Move" (`coach` key-move, D282), lever, exit, live controls label (`coach` stick-up, D139) |
 | Status | D72 audit 2026-11-16: keep |
 | Decisions | D33, D34, D63, D127 |
 
@@ -193,7 +193,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | First learning | not measured (#135) |
 | Retry cost | the thorn root hit comes about 2.6 s in. **Since [D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-several-answers-stop-working-617-2026-11-30-amends-d7-d11-d102-d115-d157-d169) (accepted by the author, 2026-11-30):** the root rises about 0.3 s before a straight walker reaches it (about 0.1 s after, before), so he walks into raised thorns; jumping it works (89 take-off pixels, 95 with the assist). With the assist, walking through an 80 px thorn zone is a hit too. |
 | D26 | toggle ladder; the exit is reachable from every state (D35). The raised ladder hangs with its foot 176 px over the floor, out of the 77 px jump's reach (D166); the exit ledge is 128 px high (top y 176), so the floor jump stays 51 px under it (`LadderLessonTest` asks more than 40) |
-| Hints | root, lever, climb, exit |
+| Hints | root, key prompt "J: Jump" over the root's span (`coach` key-jump, D282), lever, climb, exit |
 | Status | D72 audit 2026-11-16: keep |
 | Decisions | D35, D48 |
 
@@ -253,7 +253,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | First learning | not measured (#135) |
 | Retry cost | about 7.3 s at worst |
 | D26 | the stone comes home when it falls or hits the lever (D39); the stump has a floor bypass (D47). The chasm is 112 px; the 64 px platform parks on the near floor, then moves across the gap. Neither a floor jump nor a running or coyote jump from the parked platform reaches the far floor. The stone uses the standard throw and reaches the lever from the floor edge; the lever catches it 8 px in front (`throwReach`). A hero on a stopped platform can jump to the nearer lip ([#714](https://github.com/jlogicgames/edgard_in_kimeria/issues/714), `StoneLessonTest`). |
-| Hints | throw, stump, exit, across, live controls label (`coach` ranged, D139) |
+| Hints | throw, stump, exit, across, live controls label (`coach` ranged, D139), key prompt "L: Throw" while the stone is carried (`coach` key-throw, D282) |
 | Status | D72 audit 2026-11-16: keep |
 | Decisions | D39, D47, D48 |
 
@@ -298,7 +298,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 | First meeting | redmob: beat 1, pocket at x 10756, on the floor behind the log inside its range (x 10752-10912), where it notices him, runs at him and is stopped by the log (x 10768-10800), its whip short of him, the branch's column 456 px away (`FirstMeetingPocketTest.forest1MobTheRedMob`, acting `RUN`) |
 | Jumps | 5 (`Forest1MobTest`) |
 | D26 | no lever, support or one-shot state; the log is plain geometry the mob cannot climb, so the hero can always step back behind it; the sword or a stomp needs no charge, pit one (48 px) is jumped from a take-off strip of at least 60 px (`Forest1PitRoomsTest`), pit two (64 px) from the 176 px of floor after it, the ledge (32 px) from the 64 px of floor after pit two, and the stump is jumped (outrun only with the assist, D172) |
-| Hints | none (forest-1 has none, D33) |
+| Hints | key prompt "K: Sword" over the whole room (`coach` key-sword, D282); no zone message (forest-1 has none, D33) |
 | Status | #973 (D271, the author's decision 2026-12-12: rooms may grow 2 to 4 s when the added stretch holds work): the room grew from 800 to 1184 px and from 5.23 to 8.20 s (a second pit, a ledge, the branch moved over the second pit's landing, the stump and the refill 320 px farther on) and moved to the end of the map, so that no other room's x, tile layer or test moved; its old stretch (x 3520-4320) is empty soil no room owns. Before that: new, [#375](https://github.com/jlogicgames/edgard_in_kimeria/issues/375) (cards approved by the author 2026-11-17); `Forest1MobTest` checks the mob and the refill are met one at a time. Role `variation`, not `lesson`: lesson rooms follow the tutorial rules D33-D40 and D48 (hint zones, one lesson element plus at most one trap), and this room has two elements, neither a trap, and no hints (forest-1 has none, D33); it is held to the two-introduction cap instead, which it meets. [#946](https://github.com/jlogicgames/edgard_in_kimeria/issues/946) (approved by the author 2026-12-11): a pit past the branch and the stump 32 px farther right, since a hero who ran blind passed 57 of 100 tries (`BlindRunnerTest`; 18 now). A hero who jumps the stump as late as he can flies over the refill; a jump from farther off, or a step back, takes it |
 | Decisions | D85, D72, D105 |
 
