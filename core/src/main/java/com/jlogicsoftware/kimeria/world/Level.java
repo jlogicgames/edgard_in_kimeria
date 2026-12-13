@@ -915,7 +915,7 @@ public class Level implements WorldObject {
             if (save.defeated().contains(o.id)) dead.computeIfAbsent(roomLayout.owner(o), r -> new HashSet<>()).add(o.id);
         }
         dead.forEach((r, ids) -> visits.put(r, new Visit(Map.of(), Set.copyOf(ids), Map.of(), Map.of())));
-        healerMet = save.healerMet();
+        healerMet |= save.healerMet(); // a meeting seeded from an earlier visit (the thread, #959) survives the continue room
         brewed = save.elixir();
         currentRoom = room;
         fightCommitted = map.propBool("healerBeforeBoss", false) && hasBossIn(room); // the boss's room is entered only from the healer

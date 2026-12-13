@@ -54,7 +54,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * die, from every fourth of those starts ({@link #SAMPLE}); running back from a rolling trunk dies from every one. Scripted measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
 class Forest4RoomsTest {
-    private static final float STEP = HeadlessLevelHarness.STEP, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f;
+    private static final float STEP = HeadlessLevelHarness.STEP, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f, COLLECTION_LIMIT = 30f; // COLLECTION_LIMIT: the limit of RoomReplayTest for a trip that fetches an item
     private static final int STARTS = 1200, STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -449,12 +449,15 @@ class Forest4RoomsTest {
             for (int f = 0; f < d; f++) level.update(STEP);
             Hero script = rootsHero(level, true, true, true, true, 0, true);
             boolean got = false;
+            int taken = 0;
             for (int f = 0; f < RUN_FRAMES && !got && !dead(level); f++) {
                 h.held.clear(); h.pressed.clear();
                 script.act(level, level.player.hitboxBounds());
                 level.update(STEP);
                 got = item.isCollected();
+                if (got) taken = f;
             }
+            assertTrue(taken * STEP <= COLLECTION_LIMIT, "the Mushroom is taken within the collection limit (L4, as RoomReplayTest's limit): " + taken * STEP + " s from start " + d);
             Rectangle at = level.player.hitboxBounds();
             assertTrue(got && !dead(level), "the Mushroom is reached from start " + d + ": dead " + dead(level) + " right " + (int) (right(at) - level.currentRoomBounds().x) + " feet " + (int) feet(at));
         }
@@ -570,12 +573,15 @@ class Forest4RoomsTest {
             for (int f = 0; f < d; f++) level.update(STEP);
             Hero script = gorgeHero(level, true, true, true);
             boolean got = false;
+            int taken = 0;
             for (int f = 0; f < RUN_FRAMES && !got && !dead(level); f++) {
                 h.held.clear(); h.pressed.clear();
                 script.act(level, level.player.hitboxBounds());
                 level.update(STEP);
                 got = item.isCollected();
+                if (got) taken = f;
             }
+            assertTrue(taken * STEP <= COLLECTION_LIMIT, "the Bat is taken within the collection limit (L4): " + taken * STEP + " s from start " + d);
             Rectangle at = level.player.hitboxBounds();
             assertTrue(got && !dead(level), "the Bat is reached from start " + d + ": dead " + dead(level) + " right " + (int) (right(at) - level.currentRoomBounds().x) + " feet " + (int) feet(at));
         }

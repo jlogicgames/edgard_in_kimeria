@@ -50,8 +50,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class KimeriaGameTaleTest {
     /** forest-1: no tutorial tale opens on a run there. */
     private static final int LEVEL = 1;
-    /** forest-3: the level whose exit opens the chapter spread (the seam), before forest-4. */
-    private static final int SEAM_LEVEL = 3;
     private static final int SETTLE_FRAMES = 60;
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** One update longer than any fade, reveal or input lock of the story. */
@@ -739,9 +737,9 @@ class KimeriaGameTaleTest {
         story.invoke(game, LONG_ENOUGH);
     }
 
-    /** A New Game run in forest-3 (flag false, nothing told) whose exit has just been reached: the chapter spread is on screen. */
+    /** A New Game run in forest-1 (flag false, nothing told) whose exit has just been reached: the chapter spread is on screen. */
     private void reachTheForestSeam() throws Exception {
-        load(SEAM_LEVEL, true);
+        load(LEVEL, true);
         finishLoading();
         frames(SETTLE_FRAMES);
         assertFalse(progress.forestChapterTold(), "a New Game run has not told it");
@@ -852,7 +850,7 @@ class KimeriaGameTaleTest {
         assertFalse(prefs.contains(Settings.KEY_TALE_UNLOCKED));
         reachTheForestSeam();
         assertEquals(CHAPTER_BIT, progress.taleMask() & CHAPTER_BIT, "the level save written at the exit carries the chapter's bit");
-        assertEquals(SEAM_LEVEL + 1, progress.nextLevelIndex());
+        assertEquals(2, progress.nextLevelIndex());
         leaveStory();
         call("exitToMainMenu");
         set("taleMask", 0);

@@ -507,6 +507,56 @@ class KimeriaGameRoomSaveTest {
         assertEquals("HEALER", String.valueOf(get("uiState")));
         assertTrue(level().healerAhead(), "the healer's room, at whose exit he stands");
         assertTrue(level().canBrew());
+        HealerDialogue greeting = (HealerDialogue) get("healer");
+        assertEquals("HEALER_RETURN_GREETING", greeting.currentLine().name(), "he has been met: the thread brings Edgard back to a friend, not a stranger");
+        assertFalse(greeting.tiesThread());
+    }
+
+    @Test void theSilverThreadsGreetingSurvivesAQuitDuringTheMeeting() throws Exception {
+        toTheHealerShortOfThreeCoins();
+        choose(HealerDialogue.Choice.RETURN);
+        call("loadLevel");
+        call("beginLevelPlay");
+        copseTrip(COPSE_COINS);
+        call("pullToHealer");
+        call("loadLevel"); // the level is saved here, before the meeting begins
+        quitAndContinue();
+        walkToTheHealersRoom();
+        assertTrue(level().beginPreBossHealerMeeting(), "a return visit");
+    }
+
+    @Test void theThreadPullsOnEnteringARoomNeverBesideACavesPortal() throws Exception {
+        toTheHealerShortOfThreeCoins();
+        choose(HealerDialogue.Choice.RETURN);
+        call("loadLevel");
+        call("beginLevelPlay");
+        set("threadPending", false);
+        copseTrip(COPSE_COINS);
+        assertFalse((boolean) get("threadPending"), "the way out of a cave is mid-room: the thread waits for the next room");
+        call("enterNextRoom");
+        assertTrue((boolean) get("threadPending"));
+        assertTrue(threadDue());
+    }
+
+    @Test void restartLevelForgetsAHealerMetInTheRestartedLevel() throws Exception {
+        startForestFourWithCoins(PRICE);
+        walkTo("forest-roots");
+        take(ItemType.MUSHROOM);
+        toTheHealer();
+        choose(HealerDialogue.Choice.RETURN);
+        assertEquals("forest-4", get("metHealerLevel"));
+        call("restartLevel");
+        play();
+        assertNull(get("metHealerLevel"), "the rebuilt level has not met him: no thread, as after a quit and Continue");
+        assertFalse(threadDue());
+    }
+
+    @Test void aWayBackThatFindsNoLevelWritesNothingIntoTheRunsMemory() throws Exception {
+        startForestFourWithCoins(2);
+        Method back = KimeriaGame.class.getDeclaredMethod("goBackAcrossLevels");
+        back.setAccessible(true);
+        assertFalse((boolean) back.invoke(game), "no earlier level was recorded");
+        assertTrue(((Set<?>) get("memory")).isEmpty());
     }
 
     @Test void theSilverThreadWorksInsideTheHealersLevelToo() throws Exception {
@@ -713,6 +763,51 @@ class KimeriaGameRoomSaveTest {
     }
 
     /** A save of the build before the split of forest-3: the level index is forest-3, the room its boss's. */
+    /** An old save in forest-3's boss room, short of coins, can still gather them: the move records forest-3 for the healer's way back (#959). */
+    @Test void anOldSaveInTheBossRoomShortOfCoinsCanStillGoBackForThem() throws Exception {
+        oldSave("forest-boss", 2, false, Set.of(39, 96), Set.of(), List.of(OLD_BAT, OLD_MUSHROOM));
+        quitAndContinue();
+        assertEquals("forest-4", level().name);
+        Method back = KimeriaGame.class.getDeclaredMethod("goBackAcrossLevels");
+        back.setAccessible(true);
+        assertTrue((boolean) back.invoke(game), "forest-4 holds no coin: the way back leads into forest-3");
+        assertEquals(FOREST_3, get("currentLevelIndex"));
+        play();
+        assertEquals("forest-3", level().name);
+        assertEquals(2, game.coinsCollected());
+        assertTrue(level().keptPickups().contains(39), "what he took stays taken: never twice");
+    }
+
+    /** An old save made in forest-2's boss room: the way back counts forest-3's coins and the coin still lying in forest-2 (id 64). */
+    @Test void anOldSaveInForestTwosBossRoomShortOfCoinsReachesForestTwosUntakenCoin() throws Exception {
+        for (boolean tookTheCoin : new boolean[]{false, true}) {
+            oldSave("forest-boss", 2, false, tookTheCoin ? Set.of(39, 63, 64, 96) : Set.of(39, 63, 96), Set.of(), List.of(OLD_BAT, OLD_MUSHROOM));
+            quitAndContinue();
+            assertEquals("forest-4", level().name);
+            Method back = KimeriaGame.class.getDeclaredMethod("goBackAcrossLevels");
+            back.setAccessible(true);
+            // forest-3 still holds 37, 57 and 95 (3 coins); the price needs 4 more: only forest-2's coin 64 makes it, and only when untaken
+            assertEquals(!tookTheCoin, (boolean) back.invoke(game), "taken coin 64: " + tookTheCoin);
+            if (!tookTheCoin) {
+                assertEquals(FOREST_2, get("currentLevelIndex"));
+                play();
+                assertEquals("forest-2", level().name);
+                assertEquals(1, level().untakenCoins(), "coin 64 lies there");
+            }
+            prefs.clear(); prefs.flush(); boot();
+        }
+    }
+
+    /** The old Mushroom was object 95 of the den: its id is not a coin taken, and today's den coin of that id is still there. */
+    @Test void anOldSaveThatTookTheMushroomStillFindsTheForkDensCoinOf95() throws Exception {
+        oldSave("forest-fork", 5, false, Set.of(39, 87, 95, 96), Set.of(), List.of(OLD_BAT, OLD_MUSHROOM));
+        quitAndContinue();
+        assertEquals("forest-3", level().name);
+        assertFalse(level().keptPickups().contains(95), "the Mushroom's id is not a coin");
+        enterDen(FORK_DEN);
+        assertEquals(FORK_DEN_COINS, collectables(ItemType.COIN).size(), "both coins of the den lie there");
+    }
+
     private void forestThreeSave(String room, int coins, boolean elixir, List<ArtifactInventory.Pickup> pickups) {
         progress.save(FOREST_3, 0, 0, new RoomSave("forest-3", room, 1, coins, 2, 1, true, elixir, Set.of(37, 39, 57, 63, 87, 96), Set.of(), pickups));
         assertEquals(FOREST_3, prefs.getInteger(Settings.KEY_NEXT_LEVEL));

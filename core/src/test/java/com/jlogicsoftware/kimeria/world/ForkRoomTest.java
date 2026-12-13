@@ -146,9 +146,9 @@ class ForkRoomTest {
         Level level = fork();
         enterTheDen(level);
         float roomX = level.currentRoomBounds().x;
-        Collectable mushroom = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.COIN && c.position.y < 128).findFirst().orElseThrow();
-        assertEquals(408f, mushroom.position.x - roomX, 0.01f, "hanging in the air just left of the detour ledge (x 432-496, top y 128), clear of the practised escape (the den's coin since #959)");
-        assertTrue(mushroom.position.y < 128, "above the ledge");
+        Collectable denCoin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).filter(c -> c.type() == ItemType.COIN && c.position.y < 128).findFirst().orElseThrow();
+        assertEquals(408f, denCoin.position.x - roomX, 0.01f, "hanging in the air just left of the detour ledge (x 432-496, top y 128), clear of the practised escape (the den's coin since #959)");
+        assertTrue(denCoin.position.y < 128, "above the ledge");
         Rectangle exit = level.roomLayout.rooms.get(level.roomLayout.linearCount + 1).exit();
         assertTrue(exit.x - roomX > 560, "the portal back is at the room's far end, in view from the entrance (640 px)");
     }

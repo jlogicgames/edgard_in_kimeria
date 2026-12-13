@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria;
 
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -40,7 +41,7 @@ final class MovedRooms {
             int from = KimeriaGame.levelNames().indexOf(move.from()), to = KimeriaGame.levelNames().indexOf(move.to());
             boolean moved = at != null && move.from().equals(at.level()) && move.rooms().contains(at.room());
             if (result == from && (moved || move.sideRooms().contains(sideTrip))) result = to;
-            at = apply(move, at);
+            at = apply(move, at, room == null ? null : room.level());
         }
         return result;
     }
@@ -52,21 +53,61 @@ final class MovedRooms {
      */
     static RoomSave room(RoomSave save) {
         RoomSave result = save;
-        for (Move move : MOVES) result = apply(move, result);
+        String origin = save == null ? null : save.level();
+        for (Move move : MOVES) result = apply(move, result, origin);
         return result;
     }
 
-    private static RoomSave apply(Move move, RoomSave save) {
+    private static RoomSave apply(Move move, RoomSave save, String origin) {
         if (save == null) return null;
         List<ArtifactInventory.Pickup> pickups = save.pickups().stream().map(MovedRooms::homed).toList();
-        if (!move.from().equals(save.level())) return pickups.equals(save.pickups()) ? save : with(save, save.level(), save.levelCoins(), pickups);
+        Set<Integer> taken = takenWithoutIngredients(save);
+        if (!move.from().equals(save.level())) return pickups.equals(save.pickups()) && taken.equals(save.taken()) ? save : with(save, save.level(), save.levelCoins(), taken, pickups, save.earlier());
         boolean moved = move.rooms().contains(save.room());
         int levelCoins = save.levelCoins();
+        Set<String> earlier = save.earlier();
         if (moved) {
-            int taken = (int) save.taken().stream().filter(move.coins()::contains).count();
-            levelCoins = Math.max(levelCoins, save.coins() + (save.elixir() ? PAID : 0) - taken);
+            int took = (int) taken.stream().filter(move.coins()::contains).count();
+            levelCoins = Math.max(levelCoins, save.coins() + (save.elixir() ? PAID : 0) - took);
+            if (!earlier.contains(move.from() + ":" + RoomSave.RECORDED)) earlier = merged(earlier, recordOfLeft(move, taken, origin));
         }
-        return with(save, moved ? move.to() : move.from(), levelCoins, pickups);
+        return with(save, moved ? move.to() : move.from(), levelCoins, taken, pickups, earlier);
+    }
+
+    private static Set<String> merged(Set<String> a, Set<String> b) {
+        Set<String> out = new HashSet<>(a);
+        out.addAll(b);
+        return out;
+    }
+
+    /**
+     * What the run remembers of the level a move left (#959), for a save from before the record: the level was recorded, and its coins taken
+     * are the save's {@code taken} less what is not that level's. Without it the healer's way back could not lead into the level and would
+     * send the hero round forest-4, which holds no coin, for ever. forest-2's record leaves out the ids of the coins that moved to forest-3 (they
+     * are forest-3's now); forest-3's, for a save that began in forest-2, holds only those. Levels before these (forest-0, forest-1) were never
+     * written down by the old build: which of their coins were taken is not known, so they stay unrecorded and the way back skips them.
+     */
+    private static Set<String> recordOfLeft(Move move, Set<Integer> taken, String origin) {
+        Set<String> out = new HashSet<>();
+        out.add(move.from() + ":" + RoomSave.RECORDED);
+        boolean first = move == MOVES.get(0);
+        for (int id : taken) {
+            boolean ours = first ? !move.coins().contains(id) : !FROM.equals(origin) || MOVES.get(0).coins().contains(id);
+            if (ours) out.add(move.from() + ":" + id);
+        }
+        return out;
+    }
+
+    /**
+     * The ids of the old ingredients (94, 95) in {@code taken} are not coins: today's forest-3 den holds a coin with id 95, and a save that took the
+     * Mushroom from the old den (told by the ingredient it holds, or by the elixir it paid) must not hide it. A save of today never matches.
+     */
+    private static Set<Integer> takenWithoutIngredients(RoomSave save) {
+        if (!"forest-2".equals(save.level()) && !"forest-3".equals(save.level())) return save.taken();
+        Set<Integer> out = new HashSet<>(save.taken());
+        for (ArtifactInventory.Pickup p : save.pickups()) if (homed(p) != p) out.remove(p.objectId());
+        if (save.elixir()) out.removeAll(INGREDIENTS);
+        return out.equals(save.taken()) ? save.taken() : out;
     }
 
     private static ArtifactInventory.Pickup homed(ArtifactInventory.Pickup p) {
@@ -74,7 +115,7 @@ final class MovedRooms {
         return old ? new ArtifactInventory.Pickup(INGREDIENTS_HOME, p.objectId(), p.type(), p.page()) : p;
     }
 
-    private static RoomSave with(RoomSave save, String level, int levelCoins, List<ArtifactInventory.Pickup> pickups) {
-        return new RoomSave(level, save.room(), levelCoins, save.coins(), save.levelAmmo(), save.ammo(), save.healerMet(), save.elixir(), save.taken(), save.defeated(), pickups, save.earlier());
+    private static RoomSave with(RoomSave save, String level, int levelCoins, Set<Integer> taken, List<ArtifactInventory.Pickup> pickups, Set<String> earlier) {
+        return new RoomSave(level, save.room(), levelCoins, save.coins(), save.levelAmmo(), save.ammo(), save.healerMet(), save.elixir(), taken, save.defeated(), pickups, earlier);
     }
 }
