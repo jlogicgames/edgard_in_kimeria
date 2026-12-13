@@ -3,7 +3,7 @@
  <properties>
   <property name="background" type="color" value="#ff2c3f66"/>
   <property name="wind" type="bool" value="true"/>
-  <property name="fireflies" type="int" value="24"/>
+  <property name="fireflies" type="int" value="72"/>
  </properties>
  <tileset firstgid="1" source="ForestTerrain.tsx"/>
  <tileset firstgid="141" source="parallax/forest-sky.tsx"/>
@@ -1363,7 +1363,7 @@
  <objectgroup id="4" name="Rooms">
   <object id="88" name="forest-entry" type="Room" x="0" y="0" width="736" height="368">
     <properties>
-     <property name="leaves" type="int" value="10"/>
+     <property name="leaves" type="int" value="30"/>
     </properties>
    </object>
   <object id="89" name="forest-entry" type="RoomStart" x="34" y="256">
@@ -1377,7 +1377,7 @@
   <object id="147" name="forest-walls" type="RoomExit" x="1248" y="256" width="32" height="48"/>
   <object id="148" name="forest-fissure" type="Room" x="14976" y="0" width="832" height="368">
     <properties>
-     <property name="leaves" type="int" value="10"/>
+     <property name="leaves" type="int" value="30"/>
     </properties>
    </object>
   <object id="149" name="forest-fissure" type="RoomStart" x="15008" y="256">
@@ -1386,7 +1386,7 @@
   <object id="150" name="forest-fissure" type="RoomExit" x="15760" y="144" width="32" height="48"/>
   <object id="6117" name="forest-scree" type="Room" x="5952" y="0" width="960" height="368">
     <properties>
-    <property name="leaves" type="int" value="10"/>
+    <property name="leaves" type="int" value="30"/>
    </properties>
   </object>
   <object id="6118" name="forest-scree" type="RoomStart" x="5960" y="256">
@@ -1395,7 +1395,7 @@
   <object id="6119" name="forest-scree" type="RoomExit" x="6880" y="256" width="16" height="48"/>
   <object id="425" name="forest-roost" type="Room" x="4480" y="0" width="736" height="368">
     <properties>
-     <property name="leaves" type="int" value="10"/>
+     <property name="leaves" type="int" value="30"/>
     </properties>
    </object>
   <object id="426" name="forest-roost" type="RoomStart" x="4488" y="256">
@@ -1404,7 +1404,7 @@
   <object id="427" name="forest-roost" type="RoomExit" x="5184" y="256" width="16" height="48"/>
   <object id="6133" name="forest-ditch" type="Room" x="6912" y="0" width="880" height="368">
     <properties>
-    <property name="leaves" type="int" value="10"/>
+    <property name="leaves" type="int" value="30"/>
    </properties>
   </object>
   <object id="6134" name="forest-ditch" type="RoomStart" x="6920" y="256">
@@ -1413,7 +1413,7 @@
   <object id="6135" name="forest-ditch" type="RoomExit" x="7760" y="256" width="16" height="48"/>
   <object id="605" name="forest-hollow" type="Room" x="16960" y="0" width="928" height="368">
     <properties>
-     <property name="leaves" type="int" value="10"/>
+     <property name="leaves" type="int" value="30"/>
     </properties>
    </object>
   <object id="606" name="forest-hollow" type="RoomStart" x="16992" y="256">
@@ -1422,7 +1422,7 @@
   <object id="607" name="forest-hollow" type="RoomExit" x="17856" y="256" width="16" height="48"/>
   <object id="6151" name="forest-weir" type="Room" x="7792" y="0" width="880" height="368">
     <properties>
-    <property name="leaves" type="int" value="10"/>
+    <property name="leaves" type="int" value="30"/>
    </properties>
   </object>
   <object id="6152" name="forest-weir" type="RoomStart" x="7800" y="256">
@@ -1431,12 +1431,12 @@
   <object id="6153" name="forest-weir" type="RoomExit" x="8640" y="264" width="16" height="8"/>
   <object id="91" name="forest-canopy" type="Room" x="1296" y="0" width="1184" height="368">
     <properties>
-     <property name="leaves" type="int" value="10"/>
+     <property name="leaves" type="int" value="30"/>
     </properties>
    </object>
   <object id="6167" name="forest-sieve" type="Room" x="10176" y="0" width="928" height="368">
     <properties>
-    <property name="leaves" type="int" value="10"/>
+    <property name="leaves" type="int" value="30"/>
    </properties>
   </object>
   <object id="6168" name="forest-sieve" type="RoomStart" x="10184" y="208">
@@ -1445,7 +1445,7 @@
   <object id="6169" name="forest-sieve" type="RoomExit" x="11072" y="256" width="16" height="48"/>
   <object id="6430" name="forest-burrow" type="Room" x="15808" y="0" width="1152" height="368">
    <properties>
-    <property name="leaves" type="int" value="10"/>
+    <property name="leaves" type="int" value="30"/>
    </properties>
   </object>
   <object id="6431" name="forest-burrow" type="RoomStart" x="15816" y="256">
@@ -1454,7 +1454,7 @@
   <object id="6432" name="forest-burrow" type="RoomExit" x="16928" y="256" width="16" height="48"/>
   <object id="3592" name="forest-gate" type="Room" x="9376" y="0" width="800" height="368">
    <properties>
-    <property name="leaves" type="int" value="10"/>
+    <property name="leaves" type="int" value="30"/>
    </properties>
   </object>
   <object id="3593" name="forest-gate" type="RoomStart" x="9408" y="240">
@@ -1471,7 +1471,7 @@
   <object id="113" name="forest-canopy" type="RoomExit" x="2400" y="256" width="32" height="48"/>
   <object id="6448" name="forest-swing" type="Room" x="3648" y="0" width="832" height="368">
    <properties>
-    <property name="leaves" type="int" value="10"/>
+    <property name="leaves" type="int" value="30"/>
    </properties>
   </object>
   <object id="6449" name="forest-swing" type="RoomStart" x="3656" y="208">
@@ -1480,7 +1480,7 @@
   <object id="6450" name="forest-swing" type="RoomExit" x="4448" y="256" width="16" height="48"/>
   <object id="6468" name="forest-verge" type="Room" x="12032" y="0" width="928" height="368">
    <properties>
-    <property name="leaves" type="int" value="10"/>
+    <property name="leaves" type="int" value="30"/>
    </properties>
   </object>
   <object id="6469" name="forest-verge" type="RoomStart" x="12040" y="256">
