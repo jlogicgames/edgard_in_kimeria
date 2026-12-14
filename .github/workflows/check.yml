@@ -1,10 +1,13 @@
 name: Check
 
-# Runs the gates of docs/STYLE_SYSTEM.md on every pull request to main, as three jobs side by side:
-# - java-tests: :core:test (allocationTest runs after it; the sweeps run nightly, nightly.yml, D285);
+# Runs the gates of docs/STYLE_SYSTEM.md on every pull request to main, as jobs side by side:
+# - java-tests: :core:test in 4 shards (-PtestShard=i/4, balanced by core/test-times.txt), one job each;
+#   the sweeps run nightly (nightly.yml, D285);
+# - allocation-tests: :core:allocationTest alone, in one JVM with nothing beside it;
 # - gates: every other task of :core:check, the validate* gates;
 # - tool-tests: every Python tool test, once.
-# Together they are :core:check plus the tool tests. The gates job leaves out the Java tests and the gate-test tasks
+# Together they are :core:check plus the tool tests (the gates job also runs validateTestShards, which fails if a test
+# class is in no shard or in two). The gates job leaves out the Java tests and the gate-test tasks
 # (test*Gate*, test files of tools/ that tool-tests runs), so nothing runs twice. No deploy, no secrets.
 
 on:
@@ -19,7 +22,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Test shards (begin). The shard count is the list below and the /4 of the run line: change both together
+  # (docs/DEVELOPMENT.md, "Tests in CI: shards").
   java-tests:
+    name: java-tests (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :core:test -PtestShard=${{ matrix.shard }}/4 -x :core:allocationTest
+      # Always: the XML results hold the class times that refresh core/test-times.txt; the HTML report is for failures.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: java-test-results-${{ matrix.shard }}
+          path: |
+            core/build/test-results/test
+            core/build/reports/tests/test
+          if-no-files-found: ignore
+
+  allocation-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +58,16 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :core:test
+      - run: ./gradlew :core:allocationTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allocation-test-results
+          path: |
+            core/build/test-results/allocationTest
+            core/build/reports/tests/allocationTest
+          if-no-files-found: ignore
+  # Test shards (end)
 
   gates:
     runs-on: ubuntu-latest

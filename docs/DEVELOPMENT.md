@@ -605,6 +605,38 @@ uncommitted edits only.
 The PostToolUse/Stop hooks also run this changed-code gate. Run
 `python3 tools/test_named_parameters.py` to verify rejection and recovery behavior.
 
+## Tests in CI: shards
+
+`.github/workflows/check.yml` runs the Java tests as four parallel jobs, `java-tests (i/4)`, each `./gradlew :core:test -PtestShard=i/4
+-x :core:allocationTest`, plus one `allocation-tests` job that runs `:core:allocationTest` alone (the allocation classes need a JVM with
+nothing beside it, so they are in no shard). The gates and tool-tests jobs are unchanged. Every job uploads its XML results and HTML report
+as an artifact, pass or fail (the XML holds the class times for the table below). `fail-fast` is off, so one red shard does not hide the others.
+
+- **The mechanism** (`core/build.gradle.kts`, the block marked "Test shards"): `-PtestShard=i/N` (1-based) restricts the `test` task to the
+  classes of shard `i`. Without the property all classes run. It is for `test` only: another task, such as the nightly sweeps, takes its own
+  property, because Gradle ORs include patterns and two shard options on one task would run a union.
+- **The assignment** balances by measured time: `core/test-times.txt` lists seconds per class; classes are dealt longest first to the
+  least-loaded shard. A class missing from the table (a new test) goes to shard `hash(name) mod N`, so nothing is skipped; the table
+  is only a balance hint.
+- **The guard**: `validateTestShards` (part of `:core:check`, run by the gates job) compiles the tests and then asks Gradle's own include
+  patterns, for every N from 1 to 8, which shard each compiled test class file (nested classes too) falls in: it fails if one is in no shard or
+  in two, if the compiled classes differ from the `*Test.java` sources, or if a file that does not end in `Test.java` holds test methods. It
+  warns about table rows for classes that no longer exist.
+- **Run one shard locally**: `./gradlew :core:test -PtestShard=2/4 -x :core:allocationTest` (add `-PtestForks=2` to mimic a CI runner).
+  `./gradlew :core:validateTestShards` runs the guard alone.
+- **Refresh the table** when tests have moved or a new class takes more than a few seconds: run the suite on a quiet machine (or download the
+  `java-test-results-*` artifacts of a CI run into one folder per shard), then
+  `./gradlew :core:test -x :core:allocationTest && python3 tools/test_times.py [DIR ...]` (default: `core/build/test-results/test`, the `test`
+  task only; reports of several runs are averaged), and commit `core/test-times.txt`. `python3 tools/test_times.py --simulate 4` prints the
+  load each shard gets from the table. The tool's test: `python -m unittest discover -s tools -p 'test_test_times.py'`.
+- **What is and is not checked**: the Python `assign` in `tools/test_times.py` repeats the Kotlin deal for `--simulate` only; nothing compares the
+  two, so `--simulate` can differ from the real deal.
+- **Choosing N and the wall clock**: a shard cannot finish before its longest class. With the sweeps out of `:core:test` (D285) the
+  table sums to about 234 s of class time on a quiet local machine (2026-12-14) and the longest class, `Forest4RoomsTest`, is about 15 s, so
+  four shards get about 58 s each and compiling and setting up a runner weighs more than the tests; more shards buy little. The CI wall clock
+  is not measured; CI ran about twice as slow as a local run before sharding. If you change N, change it in the matrix and in the run line of
+  the workflow.
+
 ## Particles and the allocation guard
 
 Built under [#285](https://github.com/jlogicgames/edgard_in_kimeria/issues/285) (steps 0 to 5, 2026-11-11 and 2026-11-12) so that
