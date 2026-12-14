@@ -163,15 +163,6 @@ class TextMinimumSizeTest {
         }
     }
 
-    /** The measurement D185 records, printed: the glyph the face gives at each reference window, and what QuestSquare gave there. */
-    @Test void printTheOnScreenGlyphsBeforeAndAfter() {
-        for (Window window : REFERENCE) {
-            float css = cssPerUnit(window);
-            System.out.printf("TEXT %s scale %.3f: capital %.1f CSS px (QuestSquare 18: %.1f), stroke %.2f (QuestSquare: %.2f)%n", window.name(), css,
-                FontSizes.capOnScreen(FontSizes.TEXT, css), QUEST_SQUARE_18_CAP * css, FontSizes.strokeOnScreen(FontSizes.TEXT, css), QUEST_SQUARE_STROKE * css);
-        }
-    }
-
     /** QuestSquare 18, the body size of a small picture before D185: capital 8 px, strokes 1 px (measured in #771). */
     private static final int QUEST_SQUARE_18_CAP = 8, QUEST_SQUARE_STROKE = 1;
 
