@@ -359,7 +359,7 @@ It carries its factors, `offsetx`/`offsety`, `opacity`, the cloud properties `dr
 resolved to `TextureRegion`s; its width and height are its own. A **foreground group** (`ForegroundGroup`) is an object group whose name
 starts with `foreground`: tile objects (`gid`, flips; Tiled stores the bottom edge, the parser keeps the top) positioned relative to one
 room, the group property `roomx` that room's x in the map and `parallaxx`/`parallaxy` the factor (1.6; a room's second group
-`foreground-near-<room name>`, the blurred giant leaves, 2.2, D143). A map may list several tilesets
+`foreground-near-<room name>`, the giant leaves, 2.2, D143). A map may list several tilesets
 (sheets and collections of images, `region(gid)`); the first one is the play layer's.
 
 `world.ParallaxRenderer` draws them from `Level.render`: `renderBack` (the scenery layers in file order) before `renderBackground`,

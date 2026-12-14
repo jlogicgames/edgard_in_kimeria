@@ -412,8 +412,7 @@ with an ordered 4x4 pattern, so the gradients are smooth with no visible band; t
 - **Pixel defocus is a new category, argued on its merits.** The foreground carries depth of field and the moon's glow
   carries light, not objects: no outline, no tier to be loud in, nothing to interact with. They and the cave sheet (below) are the art
   allowed partial alpha, drawn by hand in the grid as flat stepped tones and an ordered-dither fringe (no Gaussian blur: the author found blurred smudges clash with
-  the pixel art, third pass; the one exception since 2026-11-25 is the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25): the author asked for them out of
-  focus, so the exporter blurs those pieces into the sheet), never computed at run time (no shader, no render target). The background strips carry gradients and mist and may use as
+  the pixel art, third pass; the one exception from 2026-11-25 to 2026-12-14 was the giant leaves, [D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), blurred into the sheet by the exporter; the author took it back, #970, so nothing is blurred), never computed at run time (no shader, no render target). The background strips carry gradients and mist and may use as
   many colours as the dither needs. `tools/sprite_layouts.py` registers the two categories and `check_sprite_art.py` (`validateSpriteArt`)
   checks every PNG in `assets/images/parallax/`: `PARALLAX_LAYER_SHEETS` (sky, far, grove, mid, floor, stars, clouds: indexed, binary alpha, native
   size) and `PARALLAX_SOFT_SHEETS` (`forest-fg`, the moon and `forest-cave`: 8-bit RGBA, native size, alpha not limited; the gate reads the PNG
@@ -484,12 +483,12 @@ These are the only limits on the layers.
   gate is `python3 tools/parallax_mock.py --check --game` (`validateParallax`). The excluded rects decide where the big pieces go: in the
   busy mock room every column crosses a floor trap or a mechanism at some camera, so the big shapes hang from the top (each strand
   as deep as its place allows) and the low clumps stay on the floor line.
-- **Giant leaves ([D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), author 2026-11-25).** The nearest layer: very large dark leaves on thick stems, **out of focus**, so
-  the hero is the thing in focus. Only they are blurred; every other foreground piece stays sharp, and no room loses a piece for them.
+- **Giant leaves ([D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25), author 2026-11-25).** The nearest layer: very large dark leaves on thick stems, **sharp** like every other piece (they were baked out of focus from D143 until the author chose
+  them sharp on before and after frames, 2026-12-14, [#970](https://github.com/jlogicgames/edgard_in_kimeria/issues/970): the blur fell out of the pixel style). Nothing in the foreground is blurred, and no room loses a piece for them.
   Six pieces (`edge-giant-left` 208x352, `edge-giant-right` 240x288, `edge-giant-low-a` to `-d` 112 px tall) from two typed leaves
   (`leaf-giant-a.txt`, `leaf-giant-b.txt`, 85x112 and 88x89, front tones, the back ones a tone darker by palette swap) and typed
   stem lengths (`stem.txt`) in `art/parallax/forest/near/`, stamped by `stamp.py` from the `giant-*.spec` placement lists;
-  `blur=2.6` on each piece line is applied by `tools/parallax_sprites.py` (Gaussian on premultiplied alpha). **Factor 2.2:** they lie
+  the `blur=` option is gone from the exporter and the stamp tool; a piece line with options is an error. **Factor 2.2:** they lie
   in the room's own group `foreground-near-<room>`, drawn after `foreground-<room>`, and cross the screen 1.375 times as fast as the
   sharp pieces (1.6). A side mass stands on the screen's left edge at the first camera or the right edge at the last one (23 of 24
   rooms have the left one, 12 the right one), the 122 clumps along the bottom, mostly under the floor line; **43 of them, in 23
@@ -923,8 +922,8 @@ Recorded here; sections 1 to 5 carry them. Nothing is still open except what the
     as the three `near-*` pieces of D113 (section 2, Foreground).
 12. **Giant leaves (2026-11-25, [#597](https://github.com/jlogicgames/edgard_in_kimeria/issues/597)).** The big leaves are approved,
     "but should be blurred like not in focus, because a player is in focus"; a first sketch with only leaves was boring: the stems
-    and the earlier pieces stay. Final: soft blur on the big leaves only, the rest stays as it was ([D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25)). This amends the
-    third pass's "no Gaussian blur" for these pieces.
+    and the earlier pieces stay. Final: soft blur on the big leaves only, the rest stays as it was ([D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25)). This amended the
+    third pass's "no Gaussian blur" for these pieces. **Withdrawn 2026-12-14 (#970):** player 5 of playtest 8 asked for the blur to go; the author chose sharp leaves on frames of `forest-1-mob`, and "no Gaussian blur" holds again.
 13. **HUD (2026-11-25, [#597](https://github.com/jlogicgames/edgard_in_kimeria/issues/597)).** "HUD must be on the foreground and cover all the elements, so no layer should cover HUD, so there
     should be no need to move anything below it." The game already draws the HUD after the world, so this drops the issue's
     "clear of the HUD" aim ([D143](DECISIONS.md#d143-giant-out-of-focus-leaves-frame-the-forest-rooms-597-2026-11-25)).

@@ -34,4 +34,4 @@ put b 56 134
 put B 104 72
 put A 86 130
 put B 60 176
-piece edge-giant-right 15 18 plain blur=2.6
+piece edge-giant-right 15 18 plain
