@@ -92,7 +92,7 @@ class TiledMapParallaxTest {
             assertEquals(sharp.name.replace("foreground-", "foreground-near-"), near.name, "drawn after every sharp group, so over its room's");
             assertEquals(sharp.roomX, near.roomX);
             assertEquals(NEAR_FACTOR, near.factorX); assertEquals(NEAR_FACTOR, near.factorY);
-            assertTrue(near.factorX > sharp.factorX, "the blurred leaves are the nearest layer");
+            assertTrue(near.factorX > sharp.factorX, "the giant leaves are the nearest layer");
             assertTrue(near.count > 0, near.name);
             for (int p = 0; p < near.count; p++) assertTrue(near.names[p].startsWith("edge-giant-"), near.names[p]);
             for (int p = 0; p < sharp.count; p++) assertFalse(sharp.names[p].startsWith("edge-giant-"), sharp.names[p]);

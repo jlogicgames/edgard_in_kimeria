@@ -4,7 +4,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /**
  * One group of a room's foreground: tile objects drawn in front of the world at parallax factor {@link #factorX} (in the forest 1.6
- * for the sharp group {@code foreground-<room name>} and 2.2 for the nearer, blurred {@code foreground-near-<room name>}, D143; a
+ * for the sharp group {@code foreground-<room name>} and 2.2 for the nearer {@code foreground-near-<room name>}, D143; a
  * room's groups are drawn in file order). Its required property {@code roomx} is that room's x (name and x checked at load). {@code x} is
  * relative to the room's left edge; {@code y} is the object's top edge in <b>map coordinates</b>, not room-relative (Tiled stores the
  * bottom of a tile object, the parser converts): it lines up with the room's floor camera top, which is in map coordinates too, so it is

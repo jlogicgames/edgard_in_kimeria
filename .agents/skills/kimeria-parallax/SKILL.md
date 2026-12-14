@@ -1,6 +1,6 @@
 ---
 name: kimeria-parallax
-description: Adds, changes or reviews an Edgard in Kimeria parallax layer or foreground piece - the scenery tile layers behind the play layer, the per-room foreground groups, the giant blurred leaves, their depth colours, the installer tools/parallax_game.py and the gate tools/parallax_mock.py --check --game. Use for any change to forest scenery behind or in front of the play, to a room's foreground, or when a new object in a room ends up under a foreground piece.
+description: Adds, changes or reviews an Edgard in Kimeria parallax layer or foreground piece - the scenery tile layers behind the play layer, the per-room foreground groups, the giant leaves, their depth colours, the installer tools/parallax_game.py and the gate tools/parallax_mock.py --check --game. Use for any change to forest scenery behind or in front of the play, to a room's foreground, or when a new object in a room ends up under a foreground piece.
 ---
 
 # Kimeria parallax
@@ -21,7 +21,7 @@ Draw art with [kimeria-art-direction](../kimeria-art-direction/SKILL.md); move g
 | 3 | `floor-decor` (still mushrooms and sticks, D177), `play-above`, `play-below` | 1 | scenery tile layers, no collision |
 | 4 | play layer, objects, hero | 1 | the one tile layer that is not scenery, and the object groups |
 | 5 | `foreground-<room>`: sharp pieces | 1.6 | object group per room |
-| 6 | `foreground-near-<room>`: giant blurred leaves | 2.2 | object group per room, after 5 |
+| 6 | `foreground-near-<room>`: giant leaves, sharp | 2.2 | object group per room, after 5 |
 | 7 | HUD | screen space | not in the map |
 
 A tile layer is scenery when it has `parallaxx` or `parallaxy` or the property `scenery=true`. Each layer's vertical factor
@@ -37,8 +37,8 @@ equals its horizontal one. World Y grows downward.
 - **Colours (D120):** the foreground and the decor tier take a neutral dark palette with real hues (leaf green, bark brown,
   moss), never black or grey ghosts; mid, grove and far turn bluer, lighter and greyer with depth; the sky, the moon and the
   gameplay objects keep theirs.
-- **Giant leaves (D143):** `edge-giant-*` are the only blurred art (`blur=` on the grid's piece line, baked at export, nothing
-  at run time). They lie only in `foreground-near-<room>`, every forest room but a cave side room (D209: rock layers from
+- **Giant leaves (D143):** `edge-giant-*` are sharp like every other piece (the blur was dropped on the author's choice, #970; nothing is
+  blurred). They lie only in `foreground-near-<room>`, every forest room but a cave side room (D209: rock layers from
   `tools/cave_rooms.py`, no foreground) has at least one, they stay clear of open pits,
   and they hide at most 35 % of a sharp piece over the room's cameras (50 % at the first or last camera).
 - **The middle of a long room (D153):** a room 736 px wide or wider has no stretch of foreground over 320 px without a hanging

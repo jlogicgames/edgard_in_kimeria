@@ -7,4 +7,4 @@ recolour b B akldec baaefb
 # leaves, the later in front; a and b are the back leaves, a tone darker
 put A 4 30
 put b 82 38
-piece edge-giant-low-c 12 7 plain blur=2.6
+piece edge-giant-low-c 12 7 plain

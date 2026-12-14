@@ -162,7 +162,7 @@ FOREST_3 = {
     'forest-brow': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
     'forest-fork': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113), and no hanging piece right of it in this list (it would sweep over the stone's column; MIDDLE's are measured)
 }
-# The giant near leaves of every room (#597, D143): blurred, in the room's own nearer group `foreground-near-<room>` at
+# The giant near leaves of every room (#597, D143; sharp since #970): in the room's own nearer group `foreground-near-<room>` at
 # `parallax_mock.NEAR_FACTOR`. `edge-giant-left` and `-right` are tall masses on the screen's side edges at the first and the last
 # camera; `edge-giant-low-*` are clumps under the floor line. A room takes a side mass only where it passes rule B, the cover time,
 # the pit rule and the hidden share.
