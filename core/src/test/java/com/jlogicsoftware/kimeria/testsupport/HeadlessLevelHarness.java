@@ -16,6 +16,7 @@ import com.jlogicsoftware.kimeria.ArtifactInventory;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.TrapWarnings;
+import com.jlogicsoftware.kimeria.effects.VisualFx;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.world.Level;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
@@ -128,6 +129,7 @@ public final class HeadlessLevelHarness {
     private GL20 previousGl, previousGl20;
 
     public void setUp() {
+        VisualFx.enabled = false; // gameplay tests do not simulate the ambient effects; a test that reads one calls visualEffects(true)
         previousApp = Gdx.app; previousGraphics = Gdx.graphics; previousInput = Gdx.input; previousFiles = Gdx.files;
         previousGl = Gdx.gl; previousGl20 = Gdx.gl20;
         GdxNativesLoader.load();
@@ -166,7 +168,11 @@ public final class HeadlessLevelHarness {
         touch = actionTouch(false);
     }
 
+    /** Turns the ambient effects (portal particles, leaves, fireflies, wind glints) on or off for this test; {@link #setUp} turns them off, {@link #restoreGlobals} on. Call it before the level is built: leaves and wind start on room start and reset. */
+    public void visualEffects(boolean on) { VisualFx.enabled = on; }
+
     public void restoreGlobals() {
+        VisualFx.enabled = true;
         Gdx.app = previousApp; Gdx.graphics = previousGraphics; Gdx.input = previousInput; Gdx.files = previousFiles;
         Gdx.gl = previousGl; Gdx.gl20 = previousGl20;
     }

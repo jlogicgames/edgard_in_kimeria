@@ -38,6 +38,7 @@ import com.jlogicsoftware.kimeria.effects.LeafFx;
 import com.jlogicsoftware.kimeria.effects.RippleEffect;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.effects.Torch;
+import com.jlogicsoftware.kimeria.effects.VisualFx;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.ui.FairyGuide;
@@ -514,7 +515,7 @@ public class Level implements WorldObject {
     private static final float LEAF_AVOID_MARGIN_PX = 24;
     private void startLeaves() {
         RoomLayout.Room room = roomLayout.rooms.get(currentRoom);
-        if (room.leaves() <= 0) { leafFx.start(room.bounds(), 0); return; }
+        if (!VisualFx.enabled || room.leaves() <= 0) { leafFx.start(room.bounds(), 0); return; }
         leafFx.start(room.bounds(), room.leaves(), trapColumns());
     }
 
@@ -553,7 +554,7 @@ public class Level implements WorldObject {
     /** Room start, death, retry and revisit: the same gusts from the beginning (the seed is the room's id). */
     private void startWind() {
         glints.clear();
-        windy = map.propBool(WIND_PROPERTY, false) && !roomLayout.rooms.get(currentRoom).cave(); // a cave has no leaf and no wind (#873)
+        windy = VisualFx.enabled && map.propBool(WIND_PROPERTY, false) && !roomLayout.rooms.get(currentRoom).cave(); // a cave has no leaf and no wind (#873)
         if (!windy) return;
         if (windSpots == null) windSpots = WindSpots.load();
         midLayer = WindSpots.layerIndex(map, CrownGlintFx.MID);
@@ -2936,7 +2937,7 @@ public class Level implements WorldObject {
 
     /** The world keeps moving during victory; only the hero uses a protected scripted walk. */
     private void updateWorld(float dt) {
-        for (int i = 0; i < ambience.size(); i++) ambience.get(i).update(dt);
+        if (VisualFx.enabled) for (int i = 0; i < ambience.size(); i++) ambience.get(i).update(dt);
         // Before the objects: a hit this frame sprays after this point, so its drops first move next frame, as queued objects did.
         blood.update(dt);
         fireballFx.update(dt);
@@ -2957,7 +2958,7 @@ public class Level implements WorldObject {
         wolfFx.update(dt);
         owlFx.update(dt);
         remainsFx.update(dt);
-        leafFx.update(dt);
+        if (VisualFx.enabled) leafFx.update(dt);
         if (windy) updateWind(dt);
         for (int i = 0; i < escalators.size(); i++) escalators.get(i).update(dt);
         for (int i = 0; i < fallingPlatforms.size(); i++) fallingPlatforms.get(i).update(dt);

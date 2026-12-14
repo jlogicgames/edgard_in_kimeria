@@ -67,7 +67,7 @@ class VideoRenderTest {
     }
 
     @BeforeEach void setUp() {
-        harness.setUp();
+        harness.setUp(); harness.visualEffects(true);
         previousAudio = Gdx.audio;
         Gdx.audio = silent(Audio.class);
         Gdx.app = (Application) Proxy.newProxyInstance(Application.class.getClassLoader(), new Class<?>[]{Application.class},

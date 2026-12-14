@@ -612,6 +612,8 @@ the particle code of the game allocates nothing per frame and the dust and grit 
 [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239) are instances of one shared system. This section describes
 what is on `main`; the numbers are read from the code and the tests named next to them.
 
+Headless tests run with the ambient effects off (`effects.VisualFx.enabled`, set by `HeadlessLevelHarness.setUp`): the exit portals' particles, leaves, fireflies and wind glints are not simulated. A new ambient-only effect checks `VisualFx.enabled`, and a test that asserts on one calls `harness.visualEffects(true)` before building the level.
+
 ### The rule and the two guards
 
 `AGENTS.md` ("No allocation in `update` and `render`") is the rule; "Per-frame allocation" under "Architecture" summarises it. Two checks

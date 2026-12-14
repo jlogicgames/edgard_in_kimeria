@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ForestFirefliesTest {
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { h.setUp(); }
+    @BeforeEach void setUp() { h.setUp(); h.visualEffects(true); }
     @AfterEach void restoreGlobals() { h.restoreGlobals(); }
 
     /** Every gameplay firefly in forest-2 is the Forest light: after its first flight its glow is about 4 px across. */

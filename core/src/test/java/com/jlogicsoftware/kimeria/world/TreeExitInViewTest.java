@@ -24,7 +24,7 @@ class TreeExitInViewTest {
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { h.setUp(); }
+    @BeforeEach void setUp() { h.setUp(); h.visualEffects(true); }
     @AfterEach void restoreGlobals() { h.restoreGlobals(); }
 
     private Player player() { return new Player(h.assets(), h.game(), 0, 0); }

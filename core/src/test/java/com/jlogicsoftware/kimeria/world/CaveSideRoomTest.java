@@ -34,7 +34,7 @@ class CaveSideRoomTest {
     private static final String[][] CAVES = {{"forest-1", "forest-1-guard-cave"}, {"forest-3", "forest-copse-den"}, {"forest-3", "forest-fork-den"}, {"forest-2", "forest-burrow-cave"}, {"forest-2", "forest-verge-den"}};
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { h.setUp(); }
+    @BeforeEach void setUp() { h.setUp(); h.visualEffects(true); }
     @AfterEach void tearDown() { h.restoreGlobals(); }
 
     private TiledMapData map(String name) { return TiledMapData.load("tiles/" + name + ".tmx", h.assets()); }
