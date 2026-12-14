@@ -960,7 +960,7 @@ setting, D11), and no effect may hide a trap warning.
 
 **Fireflies (#472, approved by the author).** A Forest room's gameplay fireflies are small lime lights, not black dots:
 `Firefly.smallGlow` in `b8f23a` (the menu backdrop's lime), a glow of 1.75 to 2.25 px radius (about 4 px across), alpha
-0.65 at the peak with flights of 3 to 7 s, drawn additively (`Level.render` sets the blend around them). forest-2, forest-3 and forest-4 have 240 each (ten times the first 24, 2026-12-13, #1017).
+0.65 at the peak with flights of 3 to 7 s, drawn additively (`Level.render` sets the blend around them). every Forest map (forest-0 to forest-4) has 240 (ten times the first 24, which only forest-2, forest-3 and forest-4 had; the author set 3x then 10x by playing, 2026-12-13, #1017, #1018, #1021, #1023).
 The menu backdrop keeps its larger `Firefly.glowing` (4 to 6 px). Lime is not a reserved hue: aqua is the healer's own
 light, warm white is the pickup halo and fire orange the fireball and torches. A firefly is one small dot that drifts;
 a lime spore burst (`SporeCloud`, D152) is a lethal area, so the two must stay apart in size and motion. A firefly is
@@ -1609,7 +1609,7 @@ code, no exported asset and no constant was copied, so no notice file is needed 
 choice after a capture: a tiny authored leaf stays the fallback). `effects.LeafFx`, one per `Level`, owns one `KimeriaParticleSystem` of
 `KIND_LEAF`; pixelfx's `weather/falling-leaves` was a motion reference only (no code or constant copied).
 - **Where.** A `Room` marker's property `leaves` (int, default 0) is how many leaves drift down that room; the author's list (2026-11-18)
-  is every Forest room with trees or branches, 10 each: `forest-0-wall`, `forest-1-deadfall`, `-hive`, `-tree`, `forest-2`'s
+  is every Forest room with trees or branches, 10 each (100 each since #1017, 2026-12-13, and every room of forest-0 and forest-1 but the bare guard cave, D209, #1023): `forest-0-wall`, `forest-1-deadfall`, `-hive`, `-tree`, `forest-2`'s
   `forest-entry`, `-fissure`, `-canopy`, `-boss`. The list may shrink after the author plays: the rooms whose trap warns by falling specks or
   a shaking branch (tree, wall, deadfall, hive, canopy) are the ones to judge. The leaves start part-way down when the room is entered and
   are cleared on every room change, death and retry (`Level.activateRoom`); they react to nothing (#239: no idle or event-driven sway of decor).
