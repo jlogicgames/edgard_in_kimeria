@@ -128,10 +128,7 @@ class ForkDenEscapeTest {
 
     @Test void theLearnedRouteIsEscapedByAboutOneImpreciseRunInTen() {
         Level level = den();
-        int ok = sweep(level, ForkDenRoute.ESCAPE, false);
-        double share = ok / (double) SAMPLE;
-        System.out.printf(Locale.ROOT, "DEN sweep, learned route, no Mushroom: %d of %d runs escape = %.2f %%%n", ok, SAMPLE, 100 * share);
-        assertTrue(share >= BAND_LOW && share <= BAND_HIGH, "the author-accepted band for 'about 1 in 10' (7 % to 13 %, 2026-12-07) but measured " + share);
+        // the seed-77 share in the band (7 % to 13 %, 2026-12-07) is asserted as `twelve` in theShareOfTheFastestRouteDependsOnTheSizeOfTheShift (same sweep, same band)
         // the share is a measurement, not a number tuned to one seed: other draws of the same imprecise hero land in the band too (9.18, 8.17 and 8.20 % when measured; the sampling error of 6,000 runs is about 0.4 points)
         for (long other : new long[]{4242, 9001, 31337}) {
             double otherShare = sweep(level, ForkDenRoute.ESCAPE, false, JITTER, other) / (double) SAMPLE;
@@ -151,9 +148,10 @@ class ForkDenEscapeTest {
         double three = sweep(level, ForkDenRoute.ESCAPE, false, 3) / (double) SAMPLE, six = sweep(level, ForkDenRoute.ESCAPE, false, 6) / (double) SAMPLE;
         double twelve = sweep(level, ForkDenRoute.ESCAPE, false, JITTER) / (double) SAMPLE;
         System.out.printf(Locale.ROOT, "DEN sweep, learned route, shifts of 3 / 6 / 12 frames: %.2f %% / %.2f %% / %.2f %%%n", 100 * three, 100 * six, 100 * twelve);
-        assertTrue(three > 0.28 && three < 0.39, "shifts of 3 frames: measured " + three);
-        assertTrue(six > 0.09 && six < 0.16, "shifts of 6 frames: measured " + six);
-        assertTrue(twelve >= BAND_LOW && twelve <= BAND_HIGH, "shifts of 12 frames: measured " + twelve);
+        assertAll(
+            () -> assertTrue(three > 0.28 && three < 0.39, "shifts of 3 frames: measured " + three),
+            () -> assertTrue(six > 0.09 && six < 0.16, "shifts of 6 frames: measured " + six),
+            () -> assertTrue(twelve >= BAND_LOW && twelve <= BAND_HIGH, "the author-accepted band for 'about 1 in 10' (7 % to 13 %, 2026-12-07), shifts of 12 frames: measured " + twelve));
     }
 
     /**

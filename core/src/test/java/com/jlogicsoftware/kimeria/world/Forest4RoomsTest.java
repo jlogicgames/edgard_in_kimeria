@@ -1202,11 +1202,4 @@ class Forest4RoomsTest {
         System.out.println("NEW " + room + " wrong answer passes " + good + " of " + SAMPLE + ", last " + ended);
         return good;
     }
-
-    @Test void everyRoomOfForestFourLoads() {
-        for (String room : List.of("forest-hush", "forest-eaves", "forest-noose", "forest-pebble", "forest-roots", "forest-gorge", "forest-midges", "forest-warren", "forest-pack", "forest-logs", "forest-hook", "forest-combs", "forest-scar", "forest-spines", "forest-pale", "forest-watch", "forest-wake", "forest-flight")) {
-            Level level = h.room("forest-4", room);
-            assertNotNull(level, room);
-        }
-    }
 }

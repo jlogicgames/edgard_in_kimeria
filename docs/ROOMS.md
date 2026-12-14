@@ -1678,7 +1678,7 @@ Object positions are on the room card.
   x 17194 and 17164), walk on, jump the thorn root (take-off at frame x 17318), wait short of the second root (x 17580) and jump it and the
   second swarm in one leap while the swarm hangs low, land on the first of the two steps (x 17664, 176 px wide, wider than a running jump carries from its foot), jump the
   thorn tuft on it (x 17728) and then the second step (x 17840), so each jump lands on its own step (`ForestHollowRoute`; [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), before it he walked under the swarm while it was high).
-  The room asks for 4 required jumps and a chain of 2 beside the second swarm (D271, `RoomReplayTest.forestHollowAsksForItsJumps`).
+  The room asks for 4 required jumps and a chain of 2 beside the second swarm (D271, `RoomReplayTest.forestHollowRequiredRouteFitsTwentySecondsAndAsksForItsJumps`).
 - Foreground: `tools/parallax_game.py` (`forest-hollow` entries): fewer low pieces than the other rooms, and no clump or fern over
   either swarm's line, because they would cover it (rule B); the second clump stands at room offset 443 and the right fern at 884. The start corner takes a `near-fern` instead of the
   canopy (a thrown stone, D113), the middle a sprig at x 464 with a `rise-fern` at x 1001 (the reeds at x 853 covered the tuft), and a `rise-fern` stands partly out of view at the
