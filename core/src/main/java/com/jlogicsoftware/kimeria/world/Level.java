@@ -976,6 +976,7 @@ public class Level implements WorldObject {
     }
 
     private void activateRoom(Player nextPlayer, boolean revisit) {
+        if (game.keyCoach() != null) game.keyCoach().restart(); // a room starts, is retried or is entered again: its key prompts are open again (#979, D282)
         if (revisit) roomStartAmmo = rangedStock.count();
         else rangedStock.restore(roomStartAmmo);
         revisiting = revisit;

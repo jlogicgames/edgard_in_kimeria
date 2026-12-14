@@ -790,6 +790,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         jumpBuffer.update(Gdx.graphics.getDeltaTime(), keys.jumpHeld(), gamepad.jumpHeld(), touch.jumpHeld());
 
         gameplayInput.update(game.leftHanded(), gamepad, touch);
+        tickKeyCoach();
         // D126: Up and Down interact on a fresh press, so a press that did something is spent until the key is released.
         if (gameplayInput.upPressed() && !gameplayInput.down() && ladder == null && snare == null) {
             InteractionTarget target = selectedInteraction();
@@ -1207,13 +1208,27 @@ public class Player extends Actor<Player.State> implements CollideBody {
      * a tutorial zone of the map holds him and the action is not yet done. Only on a keyboard or a gamepad: a touch player has the touch coach.
      * The text is rebuilt only when the step, the device, the handedness or the language changes, so a frame allocates nothing.
      */
+    /** Once a frame: the keyboard tutorial's hold runs down, and a keyboard in use is remembered (the gamepad is the first guess until it is). */
+    private void tickKeyCoach() {
+        KeyCoach coach = game.keyCoach();
+        if (coach == null) return;
+        coach.tick(Gdx.graphics.getDeltaTime());
+        if (gameplayInput.device() == GameplayInput.Device.KEYBOARD && gameplayInput.nonTouchMoved()) coach.keyboardSeen();
+    }
+
+    /** The device the prompt speaks for: before any key is used, a connected gamepad is the better guess than the keyboard's default (the player skipped the book with it). */
+    private GameplayInput.Device promptDevice(KeyCoach coach) {
+        GameplayInput.Device device = gameplayInput.device();
+        return device == GameplayInput.Device.KEYBOARD && !coach.wasKeyboardSeen() && game.gamepad().isConnected() ? GameplayInput.Device.GAMEPAD : device;
+    }
+
     private String keyCoachHint() {
         KeyCoach coach = game.keyCoach();
         if (coach == null || level == null) return "";
         if (gameplayInput.device() == GameplayInput.Device.TOUCH || (game.touch() != null && game.touch().touchGuided())) return "";
         KeyCoach.Step step = coach.update(level.keyCoachZones(), centerX(), carried != null);
         if (step == null) return "";
-        GameplayInput.Device device = gameplayInput.device();
+        GameplayInput.Device device = promptDevice(coach);
         if (step != keyPromptStep || device != keyPromptDevice || game.leftHanded() != keyPromptLeft || game.language() != keyPromptLanguage) {
             keyPromptStep = step; keyPromptDevice = device; keyPromptLeft = game.leftHanded(); keyPromptLanguage = game.language();
             Language l = keyPromptLanguage;
@@ -1222,8 +1237,8 @@ public class Player extends Actor<Player.State> implements CollideBody {
             String binding = switch (step) {
                 case MOVE -> pad ? (keyPromptLeft ? Msg.RIGHT_STICK : Msg.LEFT_STICK).t(l) + (keyPromptLeft ? "" : " / " + Msg.PAD_DPAD.t(l)) : keys.moveName();
                 case JUMP -> pad ? (keyPromptLeft ? Msg.PAD_DPAD.t(l) + " " + Msg.DOWN.t(l) : "A") : keys.jumpName();
-                case THROW -> actionBinding(true);
-                case SWORD -> actionBinding(false);
+                case THROW -> actionBinding(true, device);
+                case SWORD -> actionBinding(false, device);
             };
             Msg label = switch (step) { case MOVE -> Msg.MOVE; case JUMP -> Msg.JUMP; case THROW -> Msg.THROW; case SWORD -> Msg.ATTACK; };
             keyPromptText = binding + ": " + label.t(l);
@@ -1303,10 +1318,12 @@ public class Player extends Actor<Player.State> implements CollideBody {
         };
     }
 
-    private String actionBinding(boolean ranged) {
+    private String actionBinding(boolean ranged) { return actionBinding(ranged, gameplayInput.device()); }
+
+    private String actionBinding(boolean ranged, GameplayInput.Device device) {
         var keys = KeyBindings.of(game.leftHanded());
         var lang = game.language();
-        return switch (gameplayInput.device()) {
+        return switch (device) {
             case KEYBOARD -> ranged ? keys.rangedName() : keys.actionName();
             case GAMEPAD -> game.leftHanded() ? (ranged ? Msg.DPAD_UP : Msg.DPAD_ACTION).t(lang) : ranged ? "Y" : "X/B";
             case TOUCH -> ""; // never shown: prompt() drops the binding on touch (D138)
