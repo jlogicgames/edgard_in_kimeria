@@ -12,7 +12,7 @@ import com.badlogic.gdx.utils.TimeUtils;
  * One {@link KimeriaParticleSystem} of {@link KimeriaParticleSystem#KIND_LEAF}. World Y grows downward.
  */
 public final class LeafFx {
-    public static final int CAPACITY = 72;
+    public static final int CAPACITY = 240;
     private static final float FALL_MIN = 12, FALL_MAX = 20, DRIFT_MAX = 8, SWAY_MIN = 4, SWAY_MAX = 9;
     private static final float LIFE_MIN = 9, LIFE_MAX = 14, SIZE_MIN = 5, SIZE_MAX = 6, TOP_BAND = 48, SPAWN_MARGIN = 8;
     private static final float MEAN_LIFE = (LIFE_MIN + LIFE_MAX) / 2f;

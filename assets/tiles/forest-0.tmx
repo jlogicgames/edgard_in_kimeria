@@ -601,7 +601,7 @@
   <object id="15" name="forest-0-ladder" type="RoomExit" x="1584" y="128" width="32" height="48"/>
   <object id="19" name="forest-0-wall" type="Room" x="1680" y="0" width="944" height="368">
    <properties>
-    <property name="leaves" type="int" value="30"/>
+    <property name="leaves" type="int" value="100"/>
     <property name="lesson" value="wall"/>
    </properties>
   </object>
