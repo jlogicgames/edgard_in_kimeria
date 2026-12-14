@@ -45,6 +45,31 @@ class LeafFxTest {
         }
     }
 
+    /** Flake behind LeafRoomsTest.aRoomStartsWithItsLeaves: with 8 random tries a wide trap column sometimes dropped a leaf, so the count depended on the clock seed. */
+    @Test void aRoomAlwaysStartsWithItsFullCountWhateverTheSeedAndNeverOverATrap() {
+        float[] bands = {1008, 1700, 1750, 1790}; // 732 of the room's 784 px of usable width (93 %) is avoided: share^8 is about 58 % per leaf
+        int count = 100;
+        for (long seed = 0; seed < 1000; seed++) {
+            LeafFx fx = new LeafFx(seed);
+            fx.start(ROOM, count, bands);
+            KimeriaParticleSystem p = fx.particles();
+            assertEquals(count, p.count(), "seed " + seed);
+            for (int i = 0; i < p.count(); i++)
+                for (int b = 0; b < bands.length; b += 2)
+                    assertFalse(p.x(i) >= bands[b] && p.x(i) <= bands[b + 1], "seed " + seed + ": a leaf at x " + p.x(i) + " over a trap column");
+        }
+        float[] right = {1100, 1800}; // the column reaches the right margin: free x is only 1008 to 1100, so leaves must wrap round
+        for (long seed = 0; seed < 1000; seed++) {
+            LeafFx fx = new LeafFx(seed);
+            fx.start(ROOM, count, right);
+            assertEquals(count, fx.particles().count(), "wrap, seed " + seed);
+            for (int i = 0; i < count; i++) assertFalse(fx.particles().x(i) >= right[0] && fx.particles().x(i) <= right[1], "wrap, seed " + seed);
+        }
+        LeafFx covered = new LeafFx(1);
+        covered.start(ROOM, count, new float[] {0, 5000});
+        assertEquals(0, covered.particles().count(), "a room that is all trap has no free x: it starts empty and the call ends");
+    }
+
     @Test void leavesStartInTheTopOfTheRoomAndFallSlowly() {
         LeafFx fx = new LeafFx(3);
         fx.start(ROOM, LEAVES);
