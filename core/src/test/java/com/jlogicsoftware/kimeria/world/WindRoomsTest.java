@@ -79,7 +79,7 @@ class WindRoomsTest {
     private static final int NEAR_PER_GUST = 11, ANY_PER_GUST = 10;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { harness.setUp(); }
+    @BeforeEach void setUp() { harness.setUp(); harness.visualEffects(true); }
     @AfterEach void tearDown() { harness.restoreGlobals(); }
 
     private Player player() { return new Player(harness.assets(), harness.game(), 0, 0); }

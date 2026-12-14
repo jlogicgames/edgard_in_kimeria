@@ -19,7 +19,7 @@ class WindTest {
     private static final int SEED = "forest-1-mob".hashCode(), SEEDS = 50, GUSTS = 12;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { harness.setUp(); }
+    @BeforeEach void setUp() { harness.setUp(); harness.visualEffects(true); }
     @AfterEach void tearDown() { harness.restoreGlobals(); }
 
     private static Wind wind(int seed, float left, float right) {

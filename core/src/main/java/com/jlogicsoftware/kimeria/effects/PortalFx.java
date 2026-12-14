@@ -164,6 +164,7 @@ public final class PortalFx {
         if (!placed || dormant) return;
         clock += dt;
         if (scale < 1f) grow(dt);
+        if (!VisualFx.enabled) return; // headless gameplay tests: the grow above is state, the particles below are only looks
         RandomXS128 m = motes.random(), l = light.random();
         for (rimDue += RIM_RATE * dt; rimDue >= 1; rimDue--) {
             float life = RIM_LIFE_MIN + m.nextFloat() * (RIM_LIFE_MAX - RIM_LIFE_MIN);

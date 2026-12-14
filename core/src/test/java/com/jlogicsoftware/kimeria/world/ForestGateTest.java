@@ -24,7 +24,7 @@ class ForestGateTest {
     private static final int GROW_FRAMES = Math.round(PortalFx.GROW_SECONDS / STEP);
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { harness.setUp(); }
+    @BeforeEach void setUp() { harness.setUp(); harness.visualEffects(true); }
     @AfterEach void tearDown() { Shaders.dispose(); SoftDot.dispose(); harness.restoreGlobals(); }
 
     private Level gate() { return harness.room(MAP, ROOM); }

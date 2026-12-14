@@ -17,7 +17,7 @@ class LeafRoomsTest {
     private static final int LEAVES = 100, MOB_ROOM = 0, DEADFALL_ROOM = 1, ESCALATORS_ROOM = 2, TRAPS_ROOM = 3;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { harness.setUp(); }
+    @BeforeEach void setUp() { harness.setUp(); harness.visualEffects(true); }
     @AfterEach void tearDown() { harness.restoreGlobals(); }
 
     private Player player() { return new Player(harness.assets(), harness.game(), 0, 0); }

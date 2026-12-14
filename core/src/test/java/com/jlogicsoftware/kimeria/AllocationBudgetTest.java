@@ -548,7 +548,7 @@ class AllocationBudgetTest {
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private final NoopBatch batch = new NoopBatch();
 
-    @BeforeEach void setUp() { harness.setUp(); }
+    @BeforeEach void setUp() { harness.setUp(); harness.visualEffects(true); }
     @AfterEach void tearDown() {
         // The cached GPU textures were made under the stubbed GL; drop them so no other test inherits them.
         SoftDot.dispose();

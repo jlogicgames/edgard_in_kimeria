@@ -100,6 +100,7 @@ model for the next (`EnvironmentFxTest` holds its capacity tests): it added a co
   changed lines of `update*`, `render*`, `draw*` and `HOT_METHODS`; a spawn helper called from `update` is added to
   `HOT_METHODS`. An `ALLOWED` entry must say what the excluded code carries.
 - AGENTS.md "No allocation in `update` and `render`" is the rule behind both.
+- Headless tests run with ambient effects off (`VisualFx.enabled`): a new ambient-only effect checks it, and a test that asserts on it calls `harness.visualEffects(true)` before building the level.
 - Also run `./gradlew buildWeb` (TeaVM) for any change under `effects/`.
 
 ## Pitfalls
