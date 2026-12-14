@@ -2995,8 +2995,8 @@ piece near-sprig-top 12 2
 ..........................................................................ihhggaaaaaaaaaaaakkkkkkllllllmmeej....................................................................................
 ..........................................................................hhggaaaaaaaaaaaakkkkkkllllllmmee......................................................................................
 # Giant leaves (#597, author 2026-11-25): out of focus in front of the camera, so the hero is the thing in focus. Typed leaves
-# and stems in art/parallax/forest/near/ (leaf-giant-*.txt, stem.txt, giant-*.spec), stamped like the near pieces; `blur=` is
-# applied by tools/parallax_sprites.py. They stand on the screen's bottom edge or run off it (`edge-*`, no -foot). Rerun
+# and stems in art/parallax/forest/near/ (leaf-giant-*.txt, stem.txt, giant-*.spec), stamped like the near pieces; they are sharp
+# (the blur was dropped, #970). They stand on the screen's bottom edge or run off it (`edge-*`, no -foot). Rerun
 # stamp.py giant-left.spec giant-right.spec giant-low-{a,b,c,d}.spec and replace everything after this comment.
 piece edge-giant-left 13 22
 ................................................................................................................................................................................................................

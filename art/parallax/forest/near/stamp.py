@@ -15,8 +15,8 @@ SPEC lines (file names relative to the spec):
     glyph NAME FILE [BLOCK]     the typed rows of FILE (only those under '# BLOCK' when given)
     recolour NAME FROM OLD NEW  NAME is glyph FROM with the characters OLD swapped for NEW (a palette swap)
     put NAME X Y                copy glyph NAME with its top-left at piece x X, y Y
-    piece NAME WT HT KIND [OPT] the piece, WT x HT tiles; KIND hang (with a -top), stand (with a -foot), both or plain (neither:
-                                the art runs off the piece's bottom itself); OPT is passed to the grid's piece line (blur=R)
+    piece NAME WT HT KIND     the piece, WT x HT tiles; KIND hang (with a -top), stand (with a -foot), both or plain (neither:
+                                the art runs off the piece's bottom itself)
 """
 import sys
 from pathlib import Path
@@ -52,8 +52,8 @@ def read_spec(spec):
             name, x, y = args
             puts.append((name, int(x), int(y)))
         elif kind == 'piece':
-            name, wtiles, htiles, shape, *options = args
-            piece = (name, int(wtiles), int(htiles), shape, options)
+            name, wtiles, htiles, shape = args
+            piece = (name, int(wtiles), int(htiles), shape)
         else:
             raise ValueError(f'{spec}: unknown line {line!r}')
     return canvas, glyphs, puts, piece
@@ -79,7 +79,7 @@ def unpack(row):
 
 
 def stamp(spec):
-    (width, height, x0, y0), glyphs, puts, (name, wtiles, htiles, kind, options) = read_spec(spec)
+    (width, height, x0, y0), glyphs, puts, (name, wtiles, htiles, kind) = read_spec(spec)
     canvas = [['.'] * width for _ in range(height)]
     for glyph, x, y in puts:
         for dy, row in enumerate(glyphs[glyph]):
@@ -96,7 +96,7 @@ def stamp(spec):
     body = [row[px:px + w] for row in rows[py:py + h]]
     if kind in ('hang', 'both'):
         body = ['.' * w if i < EMPTY_TOP else row for i, row in enumerate(body)]
-    out = [' '.join(['piece', name, str(wtiles), str(htiles), *options])] + body
+    out = [' '.join(['piece', name, str(wtiles), str(htiles)])] + body
     wide = lambda r: r[px - BLEED_X:px + w + BLEED_X]
     if kind in ('hang', 'both'):
         out += [f'piece {name}-top {wtiles + BLEED_TILES} {TOP_TILES}'] + [wide(r) for r in rows[py - TOP_ROWS:py + EMPTY_TOP]]

@@ -488,7 +488,7 @@ These are the only limits on the layers.
   Six pieces (`edge-giant-left` 208x352, `edge-giant-right` 240x288, `edge-giant-low-a` to `-d` 112 px tall) from two typed leaves
   (`leaf-giant-a.txt`, `leaf-giant-b.txt`, 85x112 and 88x89, front tones, the back ones a tone darker by palette swap) and typed
   stem lengths (`stem.txt`) in `art/parallax/forest/near/`, stamped by `stamp.py` from the `giant-*.spec` placement lists;
-  no piece line carries `blur=` any more (the exporter keeps the option, unused). **Factor 2.2:** they lie
+  the `blur=` option is gone from the exporter and the stamp tool; a piece line with options is an error. **Factor 2.2:** they lie
   in the room's own group `foreground-near-<room>`, drawn after `foreground-<room>`, and cross the screen 1.375 times as fast as the
   sharp pieces (1.6). A side mass stands on the screen's left edge at the first camera or the right edge at the last one (23 of 24
   rooms have the left one, 12 the right one), the 122 clumps along the bottom, mostly under the floor line; **43 of them, in 23
