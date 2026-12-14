@@ -3,7 +3,7 @@
  <properties>
   <property name="background" type="color" value="#ff2c3f66"/>
   <property name="wind" type="bool" value="true"/>
-  <property name="fireflies" type="int" value="72"/>
+  <property name="fireflies" type="int" value="240"/>
  </properties>
  <tileset firstgid="1" source="ForestTerrain.tsx"/>
  <tileset firstgid="141" source="parallax/forest-sky.tsx"/>
@@ -1337,7 +1337,7 @@
  <objectgroup id="4" name="Rooms">
   <object id="7015" name="forest-nest" type="Room" x="0" y="0" width="1152" height="368">
    <properties>
-    <property name="leaves" type="int" value="30"/>
+    <property name="leaves" type="int" value="100"/>
    </properties>
   </object>
   <object id="7016" name="forest-nest" type="RoomStart" x="8" y="256">
@@ -1346,7 +1346,7 @@
   <object id="7017" name="forest-nest" type="RoomExit" x="1120" y="256" width="16" height="48"/>
   <object id="194" name="forest-glade" type="Room" x="3424" y="0" width="1056" height="368">
     <properties>
-     <property name="leaves" type="int" value="30"/>
+     <property name="leaves" type="int" value="100"/>
     </properties>
    </object>
   <object id="195" name="forest-glade" type="RoomStart" x="3424" y="256">
@@ -1355,7 +1355,7 @@
   <object id="196" name="forest-glade" type="RoomExit" x="4448" y="256" width="16" height="48"/>
   <object id="7033" name="forest-perch" type="Room" x="21632" y="0" width="1216" height="368">
    <properties>
-    <property name="leaves" type="int" value="30"/>
+    <property name="leaves" type="int" value="100"/>
    </properties>
   </object>
   <object id="7034" name="forest-perch" type="RoomStart" x="21640" y="256">
@@ -1364,7 +1364,7 @@
   <object id="7035" name="forest-perch" type="RoomExit" x="22808" y="64" width="16" height="48"/>
   <object id="7051" name="forest-burr" type="Room" x="4480" y="0" width="1064" height="368">
    <properties>
-    <property name="leaves" type="int" value="30"/>
+    <property name="leaves" type="int" value="100"/>
    </properties>
   </object>
   <object id="7052" name="forest-burr" type="RoomStart" x="4488" y="256">
@@ -1378,14 +1378,14 @@
   <object id="1046" name="forest-ridge" type="RoomExit" x="6784" y="256" width="16" height="48"/>
   <object id="7066" name="forest-quill" type="Room" x="22912" y="0" width="1072" height="368">
    <properties>
-    <property name="leaves" type="int" value="30"/>
+    <property name="leaves" type="int" value="100"/>
    </properties>
   </object>
   <object id="7067" name="forest-quill" type="RoomStart" x="22920" y="256">
    <point/>
   </object>
   <object id="7068" name="forest-quill" type="RoomExit" x="23936" y="64" width="16" height="48"/>
-  <object id="7272" name="forest-tumble" type="Room" x="13568" y="0" width="1024" height="368"><properties><property name="leaves" type="int" value="30"/></properties></object>
+  <object id="7272" name="forest-tumble" type="Room" x="13568" y="0" width="1024" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="7273" name="forest-tumble" type="RoomStart" x="13576" y="176">
    <point/>
   </object>
@@ -1408,46 +1408,46 @@
    <point/>
   </object>
   <object id="3045" name="forest-copse-den" type="ReturnPortal" x="8752" y="256" width="8" height="48"/>
-  <object id="7296" name="forest-ruts" type="Room" x="14592" y="0" width="960" height="368"><properties><property name="leaves" type="int" value="30"/></properties></object>
+  <object id="7296" name="forest-ruts" type="Room" x="14592" y="0" width="960" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="7297" name="forest-ruts" type="RoomStart" x="14600" y="176">
    <point/>
   </object>
   <object id="7298" name="forest-ruts" type="RoomExit" x="15520" y="256" width="16" height="48"/>
-  <object id="7313" name="forest-cones" type="Room" x="24064" y="0" width="1296" height="368"><properties><property name="leaves" type="int" value="30"/></properties></object>
+  <object id="7313" name="forest-cones" type="Room" x="24064" y="0" width="1296" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="7314" name="forest-cones" type="RoomStart" x="24072" y="256">
    <point/>
   </object>
   <object id="7315" name="forest-cones" type="RoomExit" x="25312" y="256" width="16" height="48"/>
-  <object id="7581" name="forest-teeth" type="Room" x="25408" y="0" width="1360" height="368"><properties><property name="leaves" type="int" value="30"/></properties></object>
+  <object id="7581" name="forest-teeth" type="Room" x="25408" y="0" width="1360" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="7582" name="forest-teeth" type="RoomStart" x="25416" y="256">
    <point/>
   </object>
   <object id="7583" name="forest-teeth" type="RoomExit" x="26728" y="256" width="16" height="48"/>
   <object id="3911" name="forest-fork" type="Room" x="10176" y="0" width="1792" height="368">
    <properties>
-    <property name="leaves" type="int" value="30"/>
+    <property name="leaves" type="int" value="100"/>
    </properties>
   </object>
   <object id="3912" name="forest-fork" type="RoomStart" x="10184" y="256">
    <point/>
   </object>
   <object id="3913" name="forest-fork" type="RoomExit" x="11936" y="256" width="16" height="48"/>
-  <object id="7610" name="forest-chimes" type="Room" x="17808" y="0" width="864" height="368"><properties><property name="leaves" type="int" value="30"/></properties></object>
+  <object id="7610" name="forest-chimes" type="Room" x="17808" y="0" width="864" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="7611" name="forest-chimes" type="RoomStart" x="17816" y="176">
    <point/>
   </object>
   <object id="7612" name="forest-chimes" type="RoomExit" x="18640" y="208" width="16" height="48"/>
-  <object id="7630" name="forest-wolfrun" type="Room" x="18672" y="0" width="1040" height="368"><properties><property name="leaves" type="int" value="30"/></properties></object>
+  <object id="7630" name="forest-wolfrun" type="Room" x="18672" y="0" width="1040" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="7631" name="forest-wolfrun" type="RoomStart" x="18680" y="256">
    <point/>
   </object>
   <object id="7632" name="forest-wolfrun" type="RoomExit" x="19680" y="192" width="16" height="48"/>
-  <object id="7944" name="forest-thicket" type="Room" x="19712" y="0" width="992" height="368"><properties><property name="leaves" type="int" value="30"/></properties></object>
+  <object id="7944" name="forest-thicket" type="Room" x="19712" y="0" width="992" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="7945" name="forest-thicket" type="RoomStart" x="19720" y="256">
    <point/>
   </object>
   <object id="7946" name="forest-thicket" type="RoomExit" x="20672" y="256" width="16" height="48"/>
-  <object id="7970" name="forest-brow" type="Room" x="20704" y="0" width="880" height="368"><properties><property name="leaves" type="int" value="30"/></properties></object>
+  <object id="7970" name="forest-brow" type="Room" x="20704" y="0" width="880" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="7971" name="forest-brow" type="RoomStart" x="20712" y="176">
    <point/>
   </object>

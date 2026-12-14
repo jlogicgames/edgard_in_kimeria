@@ -960,12 +960,12 @@ setting, D11), and no effect may hide a trap warning.
 
 **Fireflies (#472, approved by the author).** A Forest room's gameplay fireflies are small lime lights, not black dots:
 `Firefly.smallGlow` in `b8f23a` (the menu backdrop's lime), a glow of 1.75 to 2.25 px radius (about 4 px across), alpha
-0.65 at the peak with flights of 3 to 7 s, drawn additively (`Level.render` sets the blend around them). forest-2, forest-3 and forest-4 have 72 each (three times the first 24, 2026-12-13, #1017).
+0.65 at the peak with flights of 3 to 7 s, drawn additively (`Level.render` sets the blend around them). forest-2, forest-3 and forest-4 have 240 each (ten times the first 24, 2026-12-13, #1017).
 The menu backdrop keeps its larger `Firefly.glowing` (4 to 6 px). Lime is not a reserved hue: aqua is the healer's own
 light, warm white is the pickup halo and fire orange the fireball and torches. A firefly is one small dot that drifts;
 a lime spore burst (`SporeCloud`, D152) is a lethal area, so the two must stay apart in size and motion. A firefly is
 never a pickup, a trap cue or a warning. Allocation is pinned on the whole room, fireflies included:
-`AllocationBudgetTest.forest2RoomWithFireflies`, 400.0 B/frame in isolation with 72 (568 with 24; #1017).
+`AllocationBudgetTest.forest2RoomWithFireflies`, 400.0 B/frame in isolation with 240 (568 with 24, 400.0 with 72; the count does not change it; #1017).
 
 ### Environment effects plan (#239)
 
@@ -1631,7 +1631,7 @@ choice after a capture: a tiny authored leaf stays the fallback). `effects.LeafF
   0.36, C 0.024 to 0.036, hue 130 to 150.
   What tells a leaf from those cues: grit is grey-violet, 1 to 2 px, 70 to 110 px/s for 0.5 to 0.9 s from a trap lip; bark chips are brown,
   1 to 2 px, about 60 px/s for 0.35 to 0.6 s; leaves are green, 5 to 6 px, 12 to 20 px/s for 9 to 14 s, from the room's top.
-- **Cost.** 72 slots (24 before #1017; `leaves` 30 per room, was 10), 0.0 B/frame (`AllocationBudgetTest.fallingLeavesThroughTheRealLevel`); tests `LeafFxTest`, `LeafRoomsTest`.
+- **Cost.** 240 slots (24 before #1017; `leaves` 100 per room, was 10), 0.0 B/frame (`AllocationBudgetTest.fallingLeavesThroughTheRealLevel`); tests `LeafFxTest`, `LeafRoomsTest`.
 
 **Forest beetle, built (#327, #398, D100, approved by the author 2026-11-18 as a concept, and in the game in `forest-1-guard` and `forest-1-tree` the same day; it left `forest-1-tree` under #500).**
 The body is an authored sprite; every effect is a particle on `KimeriaParticleSystem` (`effects.BeetleFx`, one per `Level`). pixelfx's
