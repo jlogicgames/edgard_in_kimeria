@@ -1,0 +1,102 @@
+name: Release Windows installer
+
+# A pushed tag windows-v0.0.0-yyyy-mm-dd (optionally .N, N 2 to 99) on a commit of main builds the Windows installer with
+# jpackage (a bundled JRE, nothing else to install) and publishes it as a pre-release for testers. The installer is not
+# code-signed, so SmartScreen shows "Unknown publisher" (More info, then Run anyway). Same tag rules as release-android.yml.
+
+on:
+  push:
+    tags: ["windows-v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the tag
+        run: |
+          python - <<'PY'
+          import datetime, os, re, sys
+
+          PATTERN = re.compile(r"windows-v0\.0\.0-(\d{4})-(\d{2})-(\d{2})(?:\.([2-9]|[1-9]\d))?")
+
+          def fail(message):
+              print(f"::error::{message}")
+              sys.exit(1)
+
+          tag = os.environ["TAG"]
+          match = PATTERN.fullmatch(tag)
+          if not match:
+              fail(f"Tag '{tag}' must be windows-v0.0.0-yyyy-mm-dd, optionally followed by .2 to .99")
+          try:
+              date = datetime.date(*(int(g) for g in match.groups()[:3]))
+          except ValueError:
+              fail(f"Tag '{tag}' has no such calendar date")
+          latest = datetime.datetime.now(datetime.timezone.utc).date() + datetime.timedelta(days=1)
+          if date > latest:
+              fail(f"Tag '{tag}' is dated {date}, later than tomorrow UTC ({latest})")
+          PY
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag '$TAG' is on commit $GITHUB_SHA, which is not on main. Tag a commit of main."
+            exit 1
+          fi
+          echo "VERSION=${TAG#windows-v}" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The build runs the gates; the same pins as check.yml and deploy-desktop.yml.
+      - run: python -m pip install "Pillow==12.3.0" "numpy==2.5.1"
+      - name: Build the installer
+        run: ./gradlew packageDesktop
+      - name: Name the installer and write the checksum
+        run: |
+          shopt -s nullglob
+          found=(lwjgl3/build/jpackage/*.exe lwjgl3/build/jpackage/*.msi)
+          if [ "${#found[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one .exe or .msi in lwjgl3/build/jpackage, found ${#found[@]}: ${found[*]}"
+            exit 1
+          fi
+          OUT="edgard-in-kimeria-$VERSION.${found[0]##*.}"
+          cp "${found[0]}" "$OUT"
+          sha256sum "$OUT" > "$OUT.sha256"
+          {
+            echo "OUT=$OUT"
+            echo "EXE_SHA256=$(cut -d' ' -f1 "$OUT.sha256")"
+          } >> "$GITHUB_ENV"
+      - name: Publish the pre-release
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          Windows installer $VERSION, for testers (pre-release).
+
+          - Installer SHA-256: \`$EXE_SHA256\`
+
+          Install: download the installer and run it; no Java is needed. The installer is not code-signed, so Windows
+          SmartScreen may say "Windows protected your PC": choose More info, then Run anyway.
+          NOTES
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT" "$OUT.sha256" --clobber
+          else
+            gh release create "$TAG" "$OUT" "$OUT.sha256" --prerelease --verify-tag \
+              --title "Windows $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
