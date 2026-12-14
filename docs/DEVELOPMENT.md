@@ -609,7 +609,7 @@ The PostToolUse/Stop hooks also run this changed-code gate. Run
 
 `.github/workflows/check.yml` runs the Java tests as four parallel jobs, `java-tests (i/4)`, each `./gradlew :core:test -PtestShard=i/4
 -x :core:allocationTest`, plus one `allocation-tests` job that runs `:core:allocationTest` alone (the allocation classes need a JVM with
-nothing beside it, so they are in no shard). The gates and tool-tests jobs are unchanged. Every job uploads its XML results and HTML report
+nothing beside it, so they are in no shard). The `gates` job leaves out the Java tests, the allocation tests and the sweeps; `tool-tests` is unchanged. Every job uploads its XML results and HTML report
 as an artifact, pass or fail (the XML holds the class times for the table below). `fail-fast` is off, so one red shard does not hide the others.
 
 - **The Gradle cache** (`.github/workflows/gradle-cache.yml`): `gradle/actions/setup-gradle@v4` saves its cache only from the default branch,
@@ -641,8 +641,12 @@ as an artifact, pass or fail (the XML holds the class times for the table below)
   two, so `--simulate` can differ from the real deal.
 - **Choosing N and the wall clock**: a shard cannot finish before its longest class. With the sweeps out of `:core:test` (D285) the
   table sums to about 234 s of class time on a quiet local machine (2026-12-14) and the longest class, `Forest4RoomsTest`, is about 15 s, so
-  four shards get about 58 s each and compiling and setting up a runner weighs more than the tests; more shards buy little. The CI wall clock
-  is not measured; CI ran about twice as slow as a local run before sharding. If you change N, change it in the matrix and in the run line of
+  four shards get about 58 s each and compiling and setting up a runner weighs more than the tests; more shards buy little. Measured on
+  GitHub Actions (ubuntu-latest, 2026-12-14, job start to end with checkout and setup): on PR #1032 (run 49381074886) the four shard jobs
+  took 2 min 35 s to 2 min 47 s each, and 1 min 14 s to 1 min 59 s in run 49383434977 (after the cache key fix, before it reached `main`);
+  `allocation-tests` took 1 min 3 s. Before, one `java-tests` job took 50 to 65 min (sweeps in), and 22 min on #1029 (effects off, sweeps
+  still in). The two Python jobs are now the longest of a pull request: `gates` took 7 min 34 s (run 49381074886) and `tool-tests` 7 to 21 min
+  in earlier runs (it had not completed in these two). If you change N, change it in the matrix and in the run line of
   the workflow.
 
 ## Particles and the allocation guard
@@ -815,21 +819,22 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
 - `tools/check_doc_gaps.py` (`validateDocGaps`): a gap marker on a changed doc line needs an issue reference
   (AGENTS.md). It judges the whole branch (changes since the merge-base with `origin/main`, plus the working tree), or
   only uncommitted changes when `origin/main` is absent, and says so. `-PdocGapBase=<ref>` picks another base.
-- CI: [`.github/workflows/check.yml`](../.github/workflows/check.yml) runs on every pull request to `main` as three jobs
-  side by side, JDK 17 as in the deploy workflows. `java-tests` runs `./gradlew :core:test` (`allocationTest` follows
-  it; the sweeps are left out, see "Sweeps run nightly" below). `gates` runs `./gradlew :core:check` without the Java tests, the sweeps and the gate-test tasks, on a full-history checkout
+- CI: [`.github/workflows/check.yml`](../.github/workflows/check.yml) runs on every pull request to `main` as seven jobs
+  side by side, JDK 17 as in the deploy workflows. The Java tests are four shard jobs `java-tests (i/4)` (`:core:test`, sweeps out, see
+  "Sweeps run nightly" below) and `allocation-tests` (`:core:allocationTest` alone); the shards, the cache and the timings are in
+  "Tests in CI: shards". `gates` runs `./gradlew :core:check` without the Java tests, the allocation tests, the sweeps and the gate-test tasks, on a full-history checkout
   (`fetch-depth: 0`, so `origin/main` and the merge-base exist). `tool-tests` runs
   `python -m unittest discover -s tools -p 'test_*.py'`, so every tool test runs once; a new `test*Gate` task joins
   the `-x` list of `gates`. Both Python jobs install Pillow (which `test_forest_trap_sprites.py` needs) and numpy (the
   contrast and parallax gates); `tool-tests` also installs `glslang-tools`, the GLSL compiler of `test_shaders.py`, which
   compiles every shader as GLSL ES 1.00 (skipped where `glslangValidator` is missing, but a failure in CI). No deploy and no secrets; the two deploy workflows still build the releases on a push
   to `main`.
-- **Sweeps run nightly ([D285](DECISIONS.md#d285-the-statistical-sweeps-run-nightly-not-on-a-pull-request-2026-12-14)).** A test method that is a
+- **Sweeps run nightly ([D285](DECISIONS.md#d285-the-statistical-sweeps-run-nightly-not-on-a-pull-request-2026-12-14-details-d205-d228)).** A test method that is a
   statistical or exhaustive sweep and takes over 5 s (a room passed from each of 1200 start delays, a wrong-answer sample, an escape or
   imprecision share over several seeds) carries `@Sweep` (`testsupport.Sweep`, JUnit tag `sweep`). `:core:test` excludes the tag, so a pull
   request still checks that every room passes from start 0 with its pinned times, and every other test. `:core:sweepTest` runs only the tag
   (`-PsweepShard=K/N` runs the K-th of N slices of its classes, dealt out by the measured seconds in `core/sweep-shards.txt`; N may not exceed the number of sweep classes); `:core:check` depends on it, so `./gradlew :core:check` still runs everything
-  locally. [`nightly.yml`](../.github/workflows/nightly.yml) runs it on `main` at 02:17 UTC and on "Run workflow", in four parallel slices;
+  locally. [`nightly.yml`](../.github/workflows/nightly.yml) runs it on `main` at 02:17 UTC and on "Run workflow", in four parallel slices (6 min 35 s to 8 min 20 s each in run 49376873887, 2026-12-14; one slice rerun after a Maven Central 429 took 4 min 33 s);
   a failed slice turns the run red and opens, or comments on, the issue labelled `nightly-failure`. A new sweep over 5 s gets `@Sweep` on its method, and its room keeps an untagged `...PassesFromStartZero` test (the mastered route at start 0 in both settings, its seconds pinned) so a pull request still checks it. GitHub switches scheduled workflows off after 60 days without repository activity; then "Run workflow" (`workflow_dispatch`) on `nightly.yml` is the fallback, and enabling the workflow again restarts the schedule.
   Commands: `./gradlew :core:test` (pull request path), `./gradlew :core:sweepTest` (the sweeps), `./gradlew :core:sweepTest --tests '*Forest4RoomsTest'` (one class).
 - `org.gradle.parallel=true` runs the Python gates (root project) beside `:core:test`; `allocationTest` waits for them,
