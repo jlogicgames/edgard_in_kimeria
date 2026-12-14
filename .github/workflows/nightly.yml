@@ -20,6 +20,11 @@ concurrency:
 jobs:
   sweep:
     runs-on: ubuntu-latest
+    # setup-gradle@v4 names its cache after the job id and falls back to the newest entry of any job on the OS; this
+    # variable replaces the job id in the key, so the test jobs share one key with gradle-cache.yml's warm job.
+    # It is read by setup-gradle's cache-key.ts and is undocumented: recheck it before moving off @v4.
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: core-tests
     timeout-minutes: 180
     strategy:
       fail-fast: false

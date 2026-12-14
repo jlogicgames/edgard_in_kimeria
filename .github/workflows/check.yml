@@ -27,6 +27,11 @@ jobs:
   java-tests:
     name: java-tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
+    # setup-gradle@v4 names its cache after the job id and falls back to the newest entry of any job on the OS; this
+    # variable replaces the job id in the key, so the test jobs share one key with gradle-cache.yml's warm job.
+    # It is read by setup-gradle's cache-key.ts and is undocumented: recheck it before moving off @v4.
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: core-tests
     strategy:
       fail-fast: false
       matrix:
@@ -51,6 +56,11 @@ jobs:
 
   allocation-tests:
     runs-on: ubuntu-latest
+    # setup-gradle@v4 names its cache after the job id and falls back to the newest entry of any job on the OS; this
+    # variable replaces the job id in the key, so the test jobs share one key with gradle-cache.yml's warm job.
+    # It is read by setup-gradle's cache-key.ts and is undocumented: recheck it before moving off @v4.
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: core-tests
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -71,6 +81,11 @@ jobs:
 
   gates:
     runs-on: ubuntu-latest
+    # setup-gradle@v4 names its cache after the job id and falls back to the newest entry of any job on the OS; this
+    # variable replaces the job id in the key, so the test jobs share one key with gradle-cache.yml's warm job.
+    # It is read by setup-gradle's cache-key.ts and is undocumented: recheck it before moving off @v4.
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: core-tests
     steps:
       - uses: actions/checkout@v4
         with:

@@ -612,6 +612,14 @@ The PostToolUse/Stop hooks also run this changed-code gate. Run
 nothing beside it, so they are in no shard). The gates and tool-tests jobs are unchanged. Every job uploads its XML results and HTML report
 as an artifact, pass or fail (the XML holds the class times for the table below). `fail-fast` is off, so one red shard does not hide the others.
 
+- **The Gradle cache** (`.github/workflows/gradle-cache.yml`): `gradle/actions/setup-gradle@v4` saves its cache only from the default branch,
+  and `check.yml` runs only on pull requests. The only entries on `main` were the deploy workflows', which resolve no test dependencies; the PR
+  jobs restored the newest of those (setup-gradle falls back from same job id to any job on the OS), lacked JUnit, and the six Gradle jobs of
+  `check.yml` downloaded it from Maven Central at once (one got a 429). `gradle-cache.yml` runs on each push to `main` (and by hand) and resolves
+  what the test jobs use. `GRADLE_BUILD_ACTION_CACHE_KEY_JOB: core-tests` on that job, on the Gradle jobs of `check.yml` and on the nightly
+  `sweep` job gives them one job id in the cache key, so they restore each other's entries, not a deploy workflow's. The variable is read by
+  setup-gradle's `cache-key.ts` and is undocumented: recheck it before moving off `@v4`. If a test job downloads a dependency, add the task
+  that resolves it to the warm job.
 - **The mechanism** (`core/build.gradle.kts`, the block marked "Test shards"): `-PtestShard=i/N` (1-based) restricts the `test` task to the
   classes of shard `i`. Without the property all classes run. It is for `test` only: another task, such as the nightly sweeps, takes its own
   property, because Gradle ORs include patterns and two shard options on one task would run a union.
