@@ -22,29 +22,30 @@ class LeafRoomsTest {
 
     private Player player() { return new Player(harness.assets(), harness.game(), 0, 0); }
 
-    @Test void theLeavesPropertyIsReadPerRoomAndDefaultsToNone() {
-        Level level = harness.roomOf("forest-1", MOB_ROOM);
-        assertEquals(0, level.roomLayout.rooms.get(MOB_ROOM).leaves(), "a room without the property has none");
-        assertEquals(LEAVES, level.roomLayout.rooms.get(DEADFALL_ROOM).leaves());
-        assertEquals("forest-1-escalators", level.roomLayout.rooms.get(ESCALATORS_ROOM).id());
-        assertEquals(0, level.roomLayout.rooms.get(ESCALATORS_ROOM).leaves());
-        assertEquals("forest-1-traps", level.roomLayout.rooms.get(TRAPS_ROOM).id());
-        assertEquals(0, level.roomLayout.rooms.get(TRAPS_ROOM).leaves());
+    @Test void everyRoomOfForest0AndForest1AuthorsLeaves() {
+        for (String map : new String[] {"forest-0", "forest-1"}) {
+            Level level = harness.roomOf(map, 0);
+            for (int i = 0; i < level.roomLayout.rooms.size(); i++) {
+                String id = level.roomLayout.rooms.get(i).id();
+                // A cave side room (D209) has no tree or crown, so no leaves fall in it.
+                assertEquals(id.endsWith("-cave") ? 0 : LEAVES, level.roomLayout.rooms.get(i).leaves(), map + " room " + id);
+            }
+        }
+        assertEquals("forest-1-escalators", harness.roomOf("forest-1", ESCALATORS_ROOM).roomLayout.rooms.get(ESCALATORS_ROOM).id());
+        assertEquals("forest-1-traps", harness.roomOf("forest-1", TRAPS_ROOM).roomLayout.rooms.get(TRAPS_ROOM).id());
     }
 
-    @Test void aRoomWithLeavesHasThemAndOneWithoutHasNone() {
-        assertEquals(0, harness.roomOf("forest-1", MOB_ROOM).leafFx().particles().count());
+    @Test void aRoomStartsWithItsLeaves() {
+        assertEquals(LEAVES, harness.roomOf("forest-1", MOB_ROOM).leafFx().particles().count());
         assertEquals(LEAVES, harness.roomOf("forest-1", DEADFALL_ROOM).leafFx().particles().count());
     }
 
-    @Test void leavesAreClearedWhenTheRoomChanges() {
+    @Test void leavesRestartWhenTheRoomChangesInsteadOfAddingToThem() {
         Level level = harness.roomOf("forest-1", DEADFALL_ROOM);
         for (int f = 0; f < 120; f++) level.update(STEP);
         assertTrue(level.leafFx().particles().count() > 0);
         level.enterNextRoom(player());
-        assertEquals(0, level.leafFx().particles().count());
-        for (int f = 0; f < 600; f++) level.update(STEP);
-        assertEquals(0, level.leafFx().particles().count(), "none appear in a room without leaves");
+        assertEquals(LEAVES, level.leafFx().particles().count(), "the next room's own set, not the old one plus new");
     }
 
     @Test void deathAndRetryRestartTheLeavesInsteadOfAddingToThem() {

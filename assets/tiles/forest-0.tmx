@@ -3,6 +3,7 @@
  <properties>
   <property name="background" type="color" value="#ff2c3f66"/>
   <property name="wind" type="bool" value="true"/>
+  <property name="fireflies" type="int" value="240"/>
  </properties>
  <tileset firstgid="1" source="ForestTerrain.tsx"/>
  <tileset firstgid="141" source="parallax/forest-sky.tsx"/>
@@ -583,6 +584,7 @@
  <objectgroup id="4" name="Rooms">
   <object id="7" name="forest-0-lever" type="Room" x="0" y="0" width="656" height="368">
    <properties>
+    <property name="leaves" type="int" value="100"/>
     <property name="lesson" value="lever"/>
    </properties>
   </object>
@@ -592,6 +594,7 @@
   <object id="9" name="forest-0-lever" type="RoomExit" x="592" y="256" width="32" height="48"/>
   <object id="13" name="forest-0-ladder" type="Room" x="656" y="0" width="1024" height="368">
    <properties>
+    <property name="leaves" type="int" value="100"/>
     <property name="lesson" value="ladder-bridge"/>
    </properties>
   </object>
@@ -611,6 +614,7 @@
   <object id="21" name="forest-0-wall" type="RoomExit" x="2560" y="256" width="32" height="48"/>
   <object id="25" name="forest-0-platform" type="Room" x="2624" y="0" width="960" height="368">
    <properties>
+    <property name="leaves" type="int" value="100"/>
     <property name="lesson" value="moving-platform"/>
    </properties>
   </object>
@@ -620,6 +624,7 @@
   <object id="27" name="forest-0-platform" type="RoomExit" x="3520" y="144" width="32" height="48"/>
   <object id="31" name="forest-0-stone" type="Room" x="3584" y="0" width="848" height="368">
    <properties>
+    <property name="leaves" type="int" value="100"/>
     <property name="lesson" value="thrown-stone"/>
    </properties>
   </object>
@@ -629,6 +634,7 @@
   <object id="33" name="forest-0-stone" type="RoomExit" x="4376" y="256" width="32" height="48"/>
   <object id="37" name="forest-0-traps" type="Room" x="4432" y="0" width="800" height="368">
    <properties>
+    <property name="leaves" type="int" value="100"/>
     <property name="lesson" value="falling-platform"/>
    </properties>
   </object>

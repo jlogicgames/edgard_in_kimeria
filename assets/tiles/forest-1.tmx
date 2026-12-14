@@ -3,6 +3,7 @@
  <properties>
   <property name="background" type="color" value="#ff2c3f66"/>
   <property name="wind" type="bool" value="true"/>
+  <property name="fireflies" type="int" value="240"/>
  </properties>
  <tileset firstgid="1" source="ForestTerrain.tsx"/>
  <tileset firstgid="141" source="parallax/forest-sky.tsx"/>
@@ -1107,7 +1108,7 @@
   <object id="3211" name="Portal Ledge" type="Platform" x="2596" y="128" width="64" height="16"/>
  </objectgroup>
  <objectgroup id="4" name="Rooms">
-  <object id="98" name="forest-1-mob" type="Room" x="10560" y="0" width="1184" height="368"/>
+  <object id="98" name="forest-1-mob" type="Room" x="10560" y="0" width="1184" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="99" name="forest-1-mob" type="RoomStart" x="10592" y="256">
    <point/>
   </object>
@@ -1121,13 +1122,14 @@
    <point/>
   </object>
   <object id="122" name="forest-1-deadfall" type="RoomExit" x="10360" y="256" width="32" height="48"/>
-  <object id="220" name="forest-1-escalators" type="Room" x="12928" y="0" width="1072" height="368"/>
+  <object id="220" name="forest-1-escalators" type="Room" x="12928" y="0" width="1072" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="221" name="forest-1-escalators" type="RoomStart" x="12928" y="256">
    <point/>
   </object>
   <object id="222" name="forest-1-escalators" type="RoomExit" x="13974" y="256" width="10" height="48"/>
   <object id="43" name="forest-1-traps" type="Room" x="640" y="0" width="1120" height="368">
    <properties>
+    <property name="leaves" type="int" value="100"/>
     <property name="tale" value="witch"/>
    </properties>
   </object>
@@ -1135,28 +1137,29 @@
    <point/>
   </object>
   <object id="45" name="forest-1-traps" type="RoomExit" x="1728" y="256" width="16" height="48"/>
-  <object id="112" name="forest-1-lever" type="Room" x="4320" y="0" width="640" height="368"/>
+  <object id="112" name="forest-1-lever" type="Room" x="4320" y="0" width="640" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="113" name="forest-1-lever" type="RoomStart" x="4352" y="256">
    <point/>
   </object>
   <object id="114" name="forest-1-lever" type="RoomExit" x="4864" y="160" width="48" height="32"/>
-  <object id="160" name="forest-1-spider" type="Room" x="15120" y="0" width="1504" height="368"/>
+  <object id="160" name="forest-1-spider" type="Room" x="15120" y="0" width="1504" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="161" name="forest-1-spider" type="RoomStart" x="15152" y="256">
    <point/>
   </object>
   <object id="162" name="forest-1-spider" type="RoomExit" x="16576" y="256" width="32" height="48"/>
-  <object id="123" name="forest-1-bramble" type="Room" x="5600" y="0" width="640" height="368"/>
+  <object id="123" name="forest-1-bramble" type="Room" x="5600" y="0" width="640" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="124" name="forest-1-bramble" type="RoomStart" x="5632" y="256">
    <point/>
   </object>
   <object id="125" name="forest-1-bramble" type="RoomExit" x="5632" y="160" width="32" height="32"/>
-  <object id="163" name="forest-1-climb" type="Room" x="6240" y="0" width="880" height="368"/>
+  <object id="163" name="forest-1-climb" type="Room" x="6240" y="0" width="880" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="164" name="forest-1-climb" type="RoomStart" x="6272" y="256">
    <point/>
   </object>
   <object id="165" name="forest-1-climb" type="RoomExit" x="7072" y="80" width="32" height="32"/>
   <object id="46" name="forest-1-route" type="Room" x="11744" y="0" width="1184" height="368">
    <properties>
+    <property name="leaves" type="int" value="100"/>
     <property name="tale" value="fire"/>
    </properties>
   </object>
@@ -1164,7 +1167,7 @@
    <point/>
   </object>
   <object id="75" name="forest-1-route" type="RoomExit" x="12864" y="96" width="48" height="32"/>
-  <object id="60" name="forest-1-guard" type="Room" x="2112" y="0" width="1248" height="368"/>
+  <object id="60" name="forest-1-guard" type="Room" x="2112" y="0" width="1248" height="368"><properties><property name="leaves" type="int" value="100"/></properties></object>
   <object id="61" name="forest-1-guard" type="RoomStart" x="2208" y="256">
    <point/>
   </object>
