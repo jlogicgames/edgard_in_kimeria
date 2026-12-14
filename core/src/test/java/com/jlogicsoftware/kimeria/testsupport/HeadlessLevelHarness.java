@@ -40,8 +40,15 @@ public final class HeadlessLevelHarness {
     private TouchControls touch;
     /** The Action button of the gamepad and of the touch controls, held by a test (the input-intent layer, GameplayInput, reads both devices' held state). */
     public boolean padAction, touchAction;
+    /** The gamepad's Down held by a test: it makes the gamepad the device in use without moving the hero sideways (#979, D282). */
+    public boolean padDown;
+    /** What {@code GameContext.leftHanded} answers: the right-handed set unless a test turns it on. */
+    public boolean leftHanded;
+    /** The keyboard tutorial's state, one per harness as one per game (#979, D282). */
+    public final com.jlogicsoftware.kimeria.ui.KeyCoach keyCoach = new com.jlogicsoftware.kimeria.ui.KeyCoach();
     private final GamepadInput pad = new GamepadInput() {
         @Override public boolean actionHeld() { return padAction || super.actionHeld(); }
+        @Override public boolean downHeld() { return padDown || super.downHeld(); }
     };
     private final TrapWarnings warnings = new TrapWarnings();
     private final ArtifactInventory artifacts = new ArtifactInventory();
@@ -94,6 +101,8 @@ public final class HeadlessLevelHarness {
             case "language" -> Language.ENGLISH;
             case "isGameStarted" -> true;
             case "isCameraPanning" -> cameraPanning;
+            case "keyCoach" -> keyCoach;
+            case "leftHanded" -> leftHanded;
             case "actionGlyph" -> TouchGlyph.SWORD;
             case "rangedGlyph" -> rangedGlyph;
             case "coachSignals" -> { if (coachSignals != null) coachSignals.accept((com.jlogicsoftware.kimeria.ui.TouchCoach.Signals) args[0]); yield null; }
