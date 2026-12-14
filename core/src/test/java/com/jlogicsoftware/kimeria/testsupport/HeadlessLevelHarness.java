@@ -42,12 +42,15 @@ public final class HeadlessLevelHarness {
     public boolean padAction, touchAction;
     /** The gamepad's Down held by a test: it makes the gamepad the device in use without moving the hero sideways (#979, D282). */
     public boolean padDown;
+    /** What {@code GamepadInput.isConnected} answers: a gamepad is the first guess for the key prompts until a key is used (#979). */
+    public boolean padConnected;
     /** What {@code GameContext.leftHanded} answers: the right-handed set unless a test turns it on. */
     public boolean leftHanded;
     /** The keyboard tutorial's state, one per harness as one per game (#979, D282). */
     public final com.jlogicsoftware.kimeria.ui.KeyCoach keyCoach = new com.jlogicsoftware.kimeria.ui.KeyCoach();
     private final GamepadInput pad = new GamepadInput() {
         @Override public boolean actionHeld() { return padAction || super.actionHeld(); }
+        @Override public boolean isConnected() { return padConnected; }
         @Override public boolean downHeld() { return padDown || super.downHeld(); }
     };
     private final TrapWarnings warnings = new TrapWarnings();

@@ -1,9 +1,10 @@
 package com.jlogicsoftware.kimeria.ui;
 
 /**
- * The keyboard and gamepad tutorial (#979, D282): each control is named once, at its first use, then never again. Pure state, no drawing
- * and no libGDX; {@code Player} feeds it once a frame ({@link #update}) and shows the key in the label above the hero, the channel of
- * the lever's "W: ..." label. The touch tutorial ({@link TouchCoach}) is the counterpart for a touch player and this one stays silent for them.
+ * The keyboard and gamepad tutorial (#979, D282, D283 of the playtest follow-up): each control is named at the place where it is first used,
+ * until its action is done, and long enough to be read. Pure state, no drawing and no libGDX; {@code Player} feeds it once a frame
+ * ({@link #update}) and shows the key in the label above the hero, the channel of the lever's "W: ..." label. The touch tutorial
+ * ({@link TouchCoach}) is the counterpart for a touch player and this one stays silent for them.
  *
  * <p>Four steps, authored by the {@code coach} property of a {@code Hint} zone in the map (the same property as D139; a value that
  * names a {@link Step} arms this coach, any other names a touch step):
@@ -13,8 +14,9 @@ package com.jlogicsoftware.kimeria.ui;
  * <li>{@link Step#THROW}: while the hero carries the stone, until the first throw.</li>
  * <li>{@link Step#SWORD}: before the first monster, until the first swing.</li>
  * </ul>
- * A step that has ended never returns in the same session (this object lives as long as the game does). The action ends a step
- * wherever it is done ({@link #done}), so a player who jumped long before the obstacle is not told how. Nothing here allocates.
+ * A step that has been shown stays on for at least {@value #MIN_SHOW_SECONDS} s, even if the action is done at once or the hero runs out of its
+ * zone, so a player who rushes in can still read it. The steps start again whenever a room starts, is retried or is entered again
+ * ({@link #restart}): a player who forgot a key sees it again until the action is done. Nothing here allocates.
  */
 public final class KeyCoach {
     /** What the coach can show; {@link #property()} is the value of a Hint's {@code coach} property. */
@@ -39,11 +41,27 @@ public final class KeyCoach {
     /** Walked this far from where the first step began and it is over. */
     public static final float WALKED_UNITS = 24f;
 
+    /** A step stays on screen at least this long once it has been shown. */
+    public static final float MIN_SHOW_SECONDS = 3f;
+
     private static final Step[] STEPS = Step.values();
 
     private int over;
-    private boolean anchored;
-    private float anchorX;
+    private boolean anchored, keyboardSeen;
+    private float anchorX, holdLeft;
+    private Step shown;
+
+    /** A room starts, is retried or is entered again: every step is open again and nothing is on screen. */
+    public void restart() { over = 0; anchored = false; holdLeft = 0f; shown = null; }
+
+    /** One frame passes: the time a shown step is still held runs down. Call once a frame, however often {@link #update} is asked. */
+    public void tick(float dt) { if (holdLeft > 0f) holdLeft = Math.max(0f, holdLeft - dt); }
+
+    /** A key of the keyboard moved the hero or was pressed in play: from now on the keyboard is the device before any other input says otherwise. */
+    public void keyboardSeen() { keyboardSeen = true; }
+
+    /** True once the keyboard has been used in this game. */
+    public boolean wasKeyboardSeen() { return keyboardSeen; }
 
     /** Records that the action of {@code step} was done, anywhere: the step has ended for the session. */
     public void done(Step step) { over |= step.bit(); }
@@ -67,8 +85,12 @@ public final class KeyCoach {
             Step step = STEPS[i];
             if ((zones & step.bit()) == 0 || over(step)) continue;
             if (step == Step.THROW && !carrying) continue;
+            if (step != shown) { shown = step; holdLeft = MIN_SHOW_SECONDS; }
             return step;
         }
+        // Nothing is armed now (the action is done or the hero has left the zone): the last step is held until it has been readable long enough.
+        if (shown != null && holdLeft > 0f) return shown;
+        shown = null;
         return null;
     }
 

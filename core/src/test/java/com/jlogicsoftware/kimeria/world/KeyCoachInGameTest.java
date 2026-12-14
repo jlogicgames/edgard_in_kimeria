@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The keyboard and gamepad tutorial through the real hero and the real maps (#979, D282): each key is named in the label above the hero at its
  * first use, for the device in use, and is gone for good once the action is done. {@code KeyCoachTest} pins the state machine alone; this
- * pins the wiring: the zones authored in {@code forest-0.tmx} and {@code forest-1.tmx}, the label text and the actions that end each step.
+ * pins the wiring: how long a prompt stays, that a retried room shows it again, the zones authored in {@code forest-0.tmx} and {@code forest-1.tmx}, the label text and the actions that end each step.
  */
 class KeyCoachInGameTest {
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -42,15 +42,39 @@ class KeyCoachInGameTest {
         return level.player.contextHint();
     }
 
-    @Test void walkIsNamedAtTheStartAndGoneAfterTheHeroHasWalked() {
+    private void seconds(Level level, float s) { for (int i = 0; i < Math.round(s * 60); i++) { frame(level, 1); level.player.contextHint(); } } // the HUD asks every frame
+
+    @Test void walkIsNamedAtTheStartStaysReadableAfterTheFirstStepsAndGoesAfterTheHold() {
         Level level = h.room("forest-0", "forest-0-lever");
         assertEquals("A / D: Move", labelOnKeyboard(level, 64));
         h.held.add(Input.Keys.D);
-        for (int i = 0; i < 60; i++) { frame(level, 1); level.player.contextHint(); } // the HUD asks every frame
+        seconds(level, 1f);
         h.held.clear();
-        assertTrue(h.keyCoach.over(KeyCoach.Step.MOVE));
+        assertTrue(h.keyCoach.over(KeyCoach.Step.MOVE), "walked");
+        assertEquals("A / D: Move", level.player.contextHint(), "walking off at once still leaves it to be read");
+        seconds(level, KeyCoach.MIN_SHOW_SECONDS);
         assertEquals("", level.player.contextHint());
-        assertEquals("", labelOnKeyboard(level, 64), "back at the start it never returns");
+        assertEquals("", labelOnKeyboard(level, 64), "back at the start, in the same visit, it does not return");
+    }
+
+    @Test void aRetriedRoomNamesItsKeyAgain() {
+        Level level = h.room("forest-0", "forest-0-lever");
+        labelOnKeyboard(level, 64);
+        h.held.add(Input.Keys.D); seconds(level, 1f); h.held.clear();
+        seconds(level, KeyCoach.MIN_SHOW_SECONDS);
+        assertEquals("", level.player.contextHint());
+        level.resetCurrentRoom(level.player); // the death retry, a restart or entering the room again
+        assertEquals("A / D: Move", labelOnKeyboard(level, 64));
+    }
+
+    @Test void beforeAnyKeyIsUsedAConnectedGamepadIsTheGuess() {
+        h.padConnected = true;
+        Level level = h.room("forest-0", "forest-0-lever");
+        level.player.position.set(64, 272);
+        frame(level, 3);
+        assertEquals("Left stick / D-pad: Move", level.player.contextHint(), "the player skipped the book with the pad: no keyboard text");
+        labelOnKeyboard(level, 64);
+        assertEquals("A / D: Move", level.player.contextHint(), "a key in use wins");
     }
 
     @Test void walkIsNamedInTheLeftHandedSet() {
@@ -72,7 +96,9 @@ class KeyCoachInGameTest {
         frame(level, 2);
         h.held.clear();
         assertTrue(h.keyCoach.over(KeyCoach.Step.JUMP));
-        assertEquals("", labelOnKeyboard(level, 760), "never back");
+        assertEquals("J: Jump", level.player.contextHint(), "jumped at once: still readable");
+        seconds(level, KeyCoach.MIN_SHOW_SECONDS);
+        assertEquals("", labelOnKeyboard(level, 760), "done and read: it does not return in the same visit");
     }
 
     @Test void jumpOnTheGamepadNamesItsButton() {
@@ -101,7 +127,8 @@ class KeyCoachInGameTest {
         h.held.clear();
         assertNull(level.player.carriedObject(), "thrown");
         assertTrue(h.keyCoach.over(KeyCoach.Step.THROW));
-        assertFalse(level.player.contextHint().contains("Throw"), "nothing named once the stone is thrown");
+        seconds(level, KeyCoach.MIN_SHOW_SECONDS);
+        assertFalse(level.player.contextHint().contains("Throw"), "nothing named once the stone is thrown and the hold is over");
     }
 
     @Test void swordIsNamedInTheFirstMonstersRoomAndEndsOnTheFirstSwing() {
@@ -112,7 +139,8 @@ class KeyCoachInGameTest {
         frame(level, 2);
         h.held.clear();
         assertTrue(h.keyCoach.over(KeyCoach.Step.SWORD));
-        assertEquals("", labelOnKeyboard(level, 10700), "never back");
+        seconds(level, KeyCoach.MIN_SHOW_SECONDS);
+        assertEquals("", labelOnKeyboard(level, 10700), "done and read: it does not return in the same visit");
     }
 
     @Test void aTouchPlayerGetsNoKeyLabel() {
