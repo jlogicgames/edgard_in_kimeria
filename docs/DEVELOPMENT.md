@@ -777,13 +777,21 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
   only uncommitted changes when `origin/main` is absent, and says so. `-PdocGapBase=<ref>` picks another base.
 - CI: [`.github/workflows/check.yml`](../.github/workflows/check.yml) runs on every pull request to `main` as three jobs
   side by side, JDK 17 as in the deploy workflows. `java-tests` runs `./gradlew :core:test` (`allocationTest` follows
-  it). `gates` runs `./gradlew :core:check` without the Java tests and the gate-test tasks, on a full-history checkout
+  it; the sweeps are left out, see "Sweeps run nightly" below). `gates` runs `./gradlew :core:check` without the Java tests, the sweeps and the gate-test tasks, on a full-history checkout
   (`fetch-depth: 0`, so `origin/main` and the merge-base exist). `tool-tests` runs
   `python -m unittest discover -s tools -p 'test_*.py'`, so every tool test runs once; a new `test*Gate` task joins
   the `-x` list of `gates`. Both Python jobs install Pillow (which `test_forest_trap_sprites.py` needs) and numpy (the
   contrast and parallax gates); `tool-tests` also installs `glslang-tools`, the GLSL compiler of `test_shaders.py`, which
   compiles every shader as GLSL ES 1.00 (skipped where `glslangValidator` is missing, but a failure in CI). No deploy and no secrets; the two deploy workflows still build the releases on a push
   to `main`.
+- **Sweeps run nightly ([D285](DECISIONS.md#d285-the-statistical-sweeps-run-nightly-not-on-a-pull-request-2026-12-14)).** A test method that is a
+  statistical or exhaustive sweep and takes over 5 s (a room passed from each of 1200 start delays, a wrong-answer sample, an escape or
+  imprecision share over several seeds) carries `@Sweep` (`testsupport.Sweep`, JUnit tag `sweep`). `:core:test` excludes the tag, so a pull
+  request still checks that every room passes from start 0 with its pinned times, and every other test. `:core:sweepTest` runs only the tag
+  (`-PsweepShard=K/N` runs the K-th of N slices of its classes, dealt out by the measured seconds in `core/sweep-shards.txt`; N may not exceed the number of sweep classes); `:core:check` depends on it, so `./gradlew :core:check` still runs everything
+  locally. [`nightly.yml`](../.github/workflows/nightly.yml) runs it on `main` at 02:17 UTC and on "Run workflow", in four parallel slices;
+  a failed slice turns the run red and opens, or comments on, the issue labelled `nightly-failure`. A new sweep over 5 s gets `@Sweep` on its method, and its room keeps an untagged `...PassesFromStartZero` test (the mastered route at start 0 in both settings, its seconds pinned) so a pull request still checks it. GitHub switches scheduled workflows off after 60 days without repository activity; then "Run workflow" (`workflow_dispatch`) on `nightly.yml` is the fallback, and enabling the workflow again restarts the schedule.
+  Commands: `./gradlew :core:test` (pull request path), `./gradlew :core:sweepTest` (the sweeps), `./gradlew :core:sweepTest --tests '*Forest4RoomsTest'` (one class).
 - `org.gradle.parallel=true` runs the Python gates (root project) beside `:core:test`; `allocationTest` waits for them,
   since its numbers move when the machine is busy.
 - `tools/check_skills.py` (`validateSkills`): shared skills, [their index](../.agents/skills/README.md) and the Claude

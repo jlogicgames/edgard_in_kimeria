@@ -69,7 +69,7 @@ Work from the repository root. The substance is in the docs; this skill is the o
   first-learning time without an observed player (#135).
 - A room stops a blind runner ([D228](../../../docs/ROOMS.md#a-room-stops-a-blind-runner-d228)): run `./gradlew :core:test --tests '*BlindRunnerTest'`
   and read `core/build/reports/blind-runner.txt`; add a threat where the runs get through, never raise a number.
-- Run `./gradlew :core:test --tests '*RoomCardsTest' --tests '*RoomRulesTest'`, then the full `:core:test`. Fix the card or the room; never
+- Run `./gradlew :core:test --tests '*RoomCardsTest' --tests '*RoomRulesTest'`, then the full `:core:test`, then the room's sweeps (the every-start and wrong-answer tests are `@Sweep`, nightly and not in `:core:test`, D285): `./gradlew :core:sweepTest --tests '*<RoomClass>'`. Fix the card or the room; never
   loosen the gate (AGENTS.md: gate exemptions must be argued).
 - For an audit, fill the card's `Status` with the verdict (keep, change, merge, cut) and the reason; a change becomes a
   proposed issue, one per level.

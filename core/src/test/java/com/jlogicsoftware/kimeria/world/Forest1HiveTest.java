@@ -12,6 +12,7 @@ import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -175,6 +176,7 @@ class Forest1HiveTest {
     /** The mastered route from a fresh start: the room card's beat time (D105). */
     static final float MASTERED_S = 10.70f;
 
+    @Sweep
     @Test void theMasteredRouteIsMeasuredAndEveryStartOffsetReachesTheExitWithAndWithoutTheAssist() throws Exception {
         float first = route(room(), 0f);
         assertTrue(first > 0, "the mastered route from the entrance");

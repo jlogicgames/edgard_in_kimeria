@@ -9,6 +9,7 @@ import com.jlogicsoftware.kimeria.entity.items.FireballRefill;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.GuardStretch;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -243,6 +244,7 @@ class ForestGuardCaveTest {
 
     // ---- the card's figure ----
 
+    @Sweep
     @Test void aboutThreeImpreciseTriesInFourGetOut() {
         Level level = cave(0);
         double share = share(level, SEED, SAMPLE, JITTER);

@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -250,6 +251,7 @@ class Forest4PaleCaveTest {
         assertEquals(End.HIT, end, "a hedgehog or the snail's gob catches him in the low passage: " + end);
     }
 
+    @Sweep
     @Test void aboutAQuarterOfImpreciseTriesLeaveThePaleCave() {
         Level level = cave("forest-pale", PALE);
         assertShareNear(25, level, Forest4PaleCaveRoute::out, Forest4PaleCaveRoute.TIMED, "pale");

@@ -45,8 +45,51 @@ val allocationTest = tasks.register<Test>("allocationTest") {
     include(allocationTestClasses)
 }
 
+// --- sweepTest (D285): the statistical sweeps (@Sweep, tag "sweep"), run nightly and by :core:check, not on a pull request.
+val sweepTest = tasks.register<Test>("sweepTest") {
+    group = "verification"
+    description = "Runs the tests tagged sweep (every-start, wrong-answer and escape sweeps). Nightly in CI; :core:check runs it too."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("sweep") }
+    maxParallelForks = testForks
+    dependsOn(unpackTestNatives)
+    exclude(allocationTestClasses)
+    // -PsweepShard=K/N (K from 1) runs the K-th of N slices of the classes that hold a @Sweep method, for the nightly matrix.
+    // Classes are dealt out by their measured sweep seconds (sweep-shards.txt), longest first to the least loaded slice; a class
+    // missing from the table goes to slice (hash of its name mod N). Nested classes go with their outer class.
+    providers.gradleProperty("sweepShard").orNull?.let { spec ->
+        val (k, n) = spec.split("/").map { it.toInt() }
+        val sweepClasses = fileTree("src/test/java") { include("**/*Test.java") }
+            .filter { it.readText().contains("@Sweep") }.map { it.nameWithoutExtension }.sorted()
+        if (n < 1 || k < 1 || k > n || n > sweepClasses.size) throw GradleException("-PsweepShard=$spec: K/N needs 1 <= K <= N <= ${sweepClasses.size} (the classes with a @Sweep method)")
+        val seconds = file("sweep-shards.txt").readLines().filter { it.isNotBlank() && !it.startsWith("#") }
+            .associate { it.split(" ").let { p -> p[0] to p[1].toDouble() } }
+        val load = DoubleArray(n)
+        val mine = mutableListOf<String>()
+        sweepClasses.filter { it in seconds }.sortedByDescending { seconds[it] }.forEach { c ->
+            val slice = load.indices.minByOrNull { load[it] }!!
+            load[slice] += seconds[c]!!
+            if (slice == k - 1) mine += c
+        }
+        sweepClasses.filter { it !in seconds && Math.floorMod(it.hashCode(), n) == k - 1 }.forEach { mine += it }
+        if (mine.isEmpty()) throw GradleException("-PsweepShard=$spec: slice $k holds no class")
+        include(mine.flatMap { listOf("**/$it.class", "**/$it\$*.class") })
+    }
+    inputs.file("../docs/ROOM_CARDS.md").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("../docs/TRAPS.md").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("../tools/text_style.json").withPathSensitivity(PathSensitivity.RELATIVE)
+    // Not in parallel with :core:test: the same test JVMs would fight for the cores, and allocationTest wants a quiet machine.
+    mustRunAfter(tasks.test)
+}
+tasks.named("check") { dependsOn(sweepTest) }
+allocationTest { mustRunAfter(sweepTest) }
+// --- end sweepTest
+
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags("sweep") // sweep tests run in sweepTest (D285)
+    }
     maxParallelForks = testForks
     dependsOn(unpackTestNatives)
     finalizedBy(allocationTest)

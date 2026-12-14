@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,6 +68,7 @@ class ForestCopseTest {
         assertTrue(level.portal().placed() && !level.portal().decoy());
     }
 
+    @Sweep
     @Test void theMasteredRoutePassesFromEveryStartMomentWithAndWithoutTheAssistAndNeverTouchesTheDecoy() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
@@ -86,6 +88,7 @@ class ForestCopseTest {
      * The combination the room teaches (D72): the nook under the one-way platform is where the burl is waited out. A hero who waits in
      * the open short of it is dived on by the flying beetle in some of the start moments; the sheltered one never is.
      */
+    @Sweep
     @Test void theNookIsWhatKeepsTheFlyingBeetleOffAHeroWaitingForTheBurl() {
         int hitSheltered = 0, hitOpen = 0;
         for (int delay = 0; delay <= 720; delay += 5) {

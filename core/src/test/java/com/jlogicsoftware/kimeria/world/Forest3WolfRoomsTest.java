@@ -29,6 +29,7 @@ import com.jlogicsoftware.kimeria.testsupport.JumpChains;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -207,6 +208,7 @@ class Forest3WolfRoomsTest {
 
     private Hero walker(WolfPerchRoute route) { return (l, me) -> route.drive(l, h.held, h.pressed); }
 
+    @Sweep
     @Test void gladeIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(10.62f, everyStart("forest-glade", l -> walker(new ForestGladeRoute(l)), false, 16.42f), PIN_MARGIN), () -> assertEquals(10.55f, everyStart("forest-glade", l -> walker(new ForestGladeRoute(l)), true, 16.35f), PIN_MARGIN));
     }
@@ -236,6 +238,7 @@ class Forest3WolfRoomsTest {
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
+    @Sweep
     @Test void theGladeKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.unhurdled(l, true, false))), "no jump over the leg-hold"),
@@ -245,6 +248,7 @@ class Forest3WolfRoomsTest {
             () -> assertEquals(GLADE_PAST_THE_WOLF, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.careless(l, 0))), 3, "the wolf run past alive: about a quarter of the starts find it trotting away"));
     }
 
+    @Sweep
     @Test void ridgeIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(10.02f, everyStart("forest-ridge", l -> walker(new ForestRidgeRoute(l)), false, 15.33f), PIN_MARGIN), () -> assertEquals(9.52f, everyStart("forest-ridge", l -> walker(new ForestRidgeRoute(l)), true, 14.85f), PIN_MARGIN));
     }
@@ -255,6 +259,7 @@ class Forest3WolfRoomsTest {
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
+    @Sweep
     @Test void theRidgeKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-ridge", l -> walker(ForestRidgeRoute.unhurdled(l, 0))), "no jump over the first log: he stands against it"),

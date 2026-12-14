@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -204,6 +205,7 @@ class Forest3CavesTest {
         assertTrue(end == End.FELL || end == End.HIT, "the logs, the bats or the stones catch him: " + end);
     }
 
+    @Sweep
     @Test void aboutSevenInTenImpreciseTriesLeaveTheTumble() {
         Level level = cave("forest-tumble", TUMBLE);
         assertShareNear(70, level, ForestTumbleCaveRoute::out, ForestTumbleCaveRoute.TIMED, "tumble");
@@ -316,6 +318,7 @@ class Forest3CavesTest {
         assertEquals(End.HIT, end, "a bat or a cloud catches him: " + end);
     }
 
+    @Sweep
     @Test void aboutSixInTenImpreciseTriesLeaveTheRuts() {
         Level level = cave("forest-ruts", RUTS);
         assertShareNear(65, level, ForestRutsCaveRoute::out, ForestRutsCaveRoute.TIMED, "ruts");
@@ -399,6 +402,7 @@ class Forest3CavesTest {
         assertEquals(End.HIT, end, "an arm, a swarm or a stone catches him: " + end);
     }
 
+    @Sweep
     @Test void aboutFourInTenImpreciseTriesLeaveTheThicket() {
         Level level = cave("forest-thicket", THICKET);
         assertShareNear(40, level, ForestThicketCaveRoute::out, ForestThicketCaveRoute.TIMED, "thicket");

@@ -17,6 +17,7 @@ import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -445,6 +446,7 @@ class Forest1RouteTest {
         }
     }
 
+    @Sweep
     @Test void withTheLiftStoppedAtAnyHeightTheExitLedgeIsNotReachableWithoutTheLever() {
         for (int step = 0; step <= 52; step++) {
             float delay = step * 0.1f;

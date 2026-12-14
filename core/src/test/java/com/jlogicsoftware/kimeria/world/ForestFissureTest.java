@@ -8,6 +8,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.StaticPlatform;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -164,6 +165,7 @@ class ForestFissureTest {
      * #705: the 77 px jump must not clear the branch fissure's column. Every take-off along the branch, running right with a full
      * jump, that ends on the exit ledge has passed through the column, so the ledge is never reached without reading the jet.
      */
+    @Sweep
     @Test void noJumpFromTheBranchReachesTheLedgeWithoutPassingThroughTheSecondColumn() {
         Rectangle column = new Rectangle();
         int landed = 0;

@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -128,6 +129,7 @@ class DenCoinsTest {
         }
     }
 
+    @Sweep
     @Test void everyCoinIsCarriedOutAliveByItsOwnWayWithNoCharge() {
         for (Way way : WAYS) {
             int wins = 0;
@@ -170,6 +172,7 @@ class DenCoinsTest {
      * best start; and, as in {@code ForkDenEscapeTest}, his presses by up to 12 frames from any start of the first second. No single change of keys is
      * tighter than 50 ms. A measurement of scripted runs, not of a player.
      */
+    @Sweep
     @Test void everyCoinsWayForgivesAnImpreciseHand() {
         for (Way way : WAYS) {
             Level level = den(way.room);
@@ -215,6 +218,7 @@ class DenCoinsTest {
     }
 
     /** The learned ways out take no coin: one has to leave them. */
+    @Sweep
     @Test void theLearnedEscapesTakeNoCoin() {
         for (int[][] keys : new int[][][]{ForkDenRoute.ESCAPE, ForkDenRoute.PATIENT}) {
             int out = 0;

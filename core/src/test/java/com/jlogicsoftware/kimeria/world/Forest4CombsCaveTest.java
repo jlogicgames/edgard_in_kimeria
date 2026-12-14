@@ -16,6 +16,7 @@ import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -226,6 +227,7 @@ class Forest4CombsCaveTest {
         assertEquals(End.HIT, play(level, hero, 60 * 40), "a root or a beetle catches him");
     }
 
+    @Sweep
     @Test void aboutThreeInTenImpreciseTriesLeaveTheCombsCave() {
         Level level = cave();
         double sum = 0;
@@ -285,6 +287,7 @@ class Forest4CombsCaveTest {
         assertTrue(all <= CHEAT_LIMIT, cheat + " at all three lets " + all + " % through");
     }
 
+    @Sweep
     @Test void aHeroWhoBaitsABeetleToWaitCloserGetsOutNoMoreOftenThanTheLearnedRoute() {
         holdsCheat(Forest4CombsCaveRoute.Cheat.BAIT, 0, TRIES / 4);
     }
@@ -293,15 +296,18 @@ class Forest4CombsCaveTest {
         holdsCheat(Forest4CombsCaveRoute.Cheat.CAREFUL_BAIT, 0, TRIES / 10);
     }
 
+    @Sweep
     @Test void aHeroWhoRunsThroughWithoutWaitingGetsOutNoMoreOftenThanTheLearnedRoute() {
         holdsCheat(Forest4CombsCaveRoute.Cheat.RUN, 0, TRIES / 4);
     }
 
+    @Sweep
     @Test void aHeroWhoClimbsTheShelvesToWaitCloserGetsOutNoMoreOftenThanTheLearnedRoute() {
         holdsCheat(Forest4CombsCaveRoute.Cheat.PERCH, 0, TRIES);
     }
 
     /** Hops the beetle and waits where he lands, for every landing from just past the beetle to past the last root in steps of 20 px, at each station and at all three. */
+    @Sweep
     @Test void aHeroWhoHopsTheBeetleAndWaitsWhereHeLandsGetsOutNoMoreOftenThanTheLearnedRoute() {
         Level level = cave();
         double worst = 0;

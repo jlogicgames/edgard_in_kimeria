@@ -29,6 +29,7 @@ import com.jlogicsoftware.kimeria.testsupport.JumpChains;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -284,10 +285,12 @@ class Forest3CopseForkRoomsTest {
         assertAll(() -> assertEquals(17.25f, mastered("forest-copse", l -> copseHero(l, true), false), 0.02f), () -> assertEquals(17.25f, mastered("forest-copse", l -> copseHero(l, true), true), 0.02f));
     }
 
+    @Sweep
     @Test void copseIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(15.17f, everyStart("forest-copse", l -> copseHero(l, true), false, 19.42f), PIN_MARGIN), () -> assertEquals(16.08f, everyStart("forest-copse", l -> copseHero(l, true), true, 19.65f), PIN_MARGIN));
     }
 
+    @Sweep
     @Test void theCopseKillsAHeroWhoRunsIntoTheShards() { assertEquals(0, goodOfSample("forest-copse", l -> copseHero(l, false))); }
 
     // -- forest-fork --
@@ -311,12 +314,14 @@ class Forest3CopseForkRoomsTest {
         assertAll(() -> assertEquals(16.50f, mastered("forest-fork", this::forkHero, false), 0.02f), () -> assertEquals(17.08f, mastered("forest-fork", this::forkHero, true), 0.02f));
     }
 
+    @Sweep
     @Test void forkIsPassedFromEveryStart() {
         assertAll(
             () -> assertEquals(16.10f, everyStart("forest-fork", this::forkHero, false, 18.98f), PIN_MARGIN),
             () -> assertEquals(16.67f, everyStart("forest-fork", this::forkHero, true, 19.18f), PIN_MARGIN));
     }
 
+    @Sweep
     @Test void theForkKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-fork", l -> forkHero(l, false, false, true)), "an eye for neither"),

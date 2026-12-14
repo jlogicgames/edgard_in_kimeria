@@ -12,6 +12,7 @@ import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -154,6 +155,7 @@ class Forest2KnotRoomsTest {
         };
     }
 
+    @Sweep
     @Test void theEntryRoomIsPassedFromEveryStart() { everyStart("forest-entry", 5.95f, 6.37f, 600, TEETH_RIGHT, 1f, this::entryHero); }
 
     /** A running jump over the last pit from the body's left edge at {@code x}: true when he lives to reach the exit. */
@@ -199,6 +201,7 @@ class Forest2KnotRoomsTest {
         return (level, me) -> { route.drive(level, h.held, h.pressed); sword.answer(level, me); };
     }
 
+    @Sweep
     @Test void theWallsRoomIsPassedFromEveryStart() { everyStart("forest-walls", 8.70f, 8.70f, STARTS, 976, 3f, level -> wallsHero()); }
 
     private static Bat bat(Level level) {
@@ -272,6 +275,7 @@ class Forest2KnotRoomsTest {
         return (level, me) -> route.drive(level, h.held, h.pressed);
     }
 
+    @Sweep
     @Test void theFissureRoomIsPassedFromEveryStart() { everyStart("forest-fissure", 8.97f, 9.38f, STARTS, 15516, 6f, this::fissureHero); }
 
     /** One unbroken run from beside the first root, setting off {@code wait} frames after it has sunk: lives on to the ledge. */
@@ -327,6 +331,7 @@ class Forest2KnotRoomsTest {
         };
     }
 
+    @Sweep
     @Test void theRoostRoomIsPassedFromEveryStart() { everyStart("forest-roost", 5.45f, 5.87f, STARTS, STONE_RIGHT, 1.5f, level -> roostHero(true)); }
 
     private static FallingStone stone(Level level) {
@@ -397,6 +402,7 @@ class Forest2KnotRoomsTest {
         return (level, me) -> route.drive(level, h.held, h.pressed);
     }
 
+    @Sweep
     @Test void theHollowRoomIsPassedFromEveryStart() { everyStart("forest-hollow", 13.57f, 13.57f, STARTS, SWARM_RIGHT, 2.9f, this::hollowHero); }
 
     /** The jump over the second root, standing before it, {@code wait} frames in: 'o' he lives to the exit, 'x' he does not; {@code walk}: he runs at the root without a jump. */
@@ -439,9 +445,11 @@ class Forest2KnotRoomsTest {
         return (level, me) -> route.drive(level, h.held, h.pressed);
     }
 
+    @Sweep
     @Test void theCanopyRoomIsPassedFromEveryStart() { everyStart("forest-canopy", 9.62f, 10.03f, 360, CANOPY_STONE_RIGHT, 1f, level -> canopyHero(false)); }
 
     /** The optional climb to the coin (#947): from every start, and back down and out alive. */
+    @Sweep
     @Test void theCanopysCoinIsReachedFromEveryStart() { everyStart("forest-canopy", 12.40f, 12.82f, STARTS, CANOPY_STONE_RIGHT, 1.5f, level -> canopyHero(true)); }
 
     /** The same hero without looking: the stone comes down on him, on the floor or in a jump. */
@@ -495,6 +503,7 @@ class Forest2KnotRoomsTest {
         };
     }
 
+    @Sweep
     @Test void theGateRoomIsPassedFromEveryStart() { everyStart("forest-gate", 8.40f, 9.23f, STARTS, GATE_STONE_RIGHT, 3f, level -> gateHero(true)); }
 
     @Test void anEvenRunOverTheGatesShutJawsIsHitByTheStone() {
