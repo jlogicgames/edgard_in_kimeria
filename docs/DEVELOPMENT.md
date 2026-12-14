@@ -109,6 +109,19 @@ A tester build is a signed APK on a GitHub pre-release ([D178](DECISIONS.md#d178
 4. **A tester** downloads the APK on the phone, allows installing from unknown sources for the app that opens it, and opens it
    (or runs `adb install -r edgard-in-kimeria-<version>.apk`). A later release installs over it and keeps the save.
 
+#### Releasing the Windows installer
+
+A tester build is the jpackage installer (`.exe`, a bundled JRE, no Java to install) on a GitHub pre-release. It needs no secrets.
+
+1. **Each release:** tag a commit of `main` and push the tag, with today's date (`.2`, `.3` for a later one the same day):
+   `git tag windows-v0.0.0-2026-12-14 <commit> && git push origin windows-v0.0.0-2026-12-14`. The date must be real and no
+   later than tomorrow UTC.
+2. **The workflow** (`.github/workflows/release-windows.yml`, on `windows-latest`) checks the tag, the date and that the commit is
+   on `main`, runs `./gradlew packageDesktop` with the gates, and publishes `edgard-in-kimeria-<version>.exe` and its `.sha256` as a
+   pre-release. If the release of that tag already exists (a rerun), it adds the files to it instead.
+3. **A tester** downloads the installer and runs it. It is not code-signed, so SmartScreen shows "Windows protected your PC":
+   More info, then Run anyway.
+
 A signed APK on your own machine, with a key of your own (a throwaway one is enough to try the build). The keystore path
 must be absolute. Every task that compiles the release variant (`build`, `check`, lint, the release unit tests) needs the key,
 by design: a release APK is never unsigned or debug-signed.
