@@ -13,6 +13,7 @@ import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -200,6 +201,7 @@ class Forest4NooseDenTest {
         assertTrue(end == End.HIT || end == End.FELL, "a pit, the wolf, a stone or the thorn root takes him: " + end);
     }
 
+    @Sweep
     @Test void aboutOneInTwelveImpreciseTriesLeaveTheDen() {
         Level level = cave(ROOM, DEN);
         assertShareNear(8, level, Forest4NooseDenRoute::out, Forest4NooseDenRoute.TIMED, "noose den");

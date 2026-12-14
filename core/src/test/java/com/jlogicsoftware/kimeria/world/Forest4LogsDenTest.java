@@ -18,6 +18,7 @@ import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -231,6 +232,7 @@ class Forest4LogsDenTest {
         assertNotEquals(End.OUT, end, "a trunk or a hedgehog stops him: " + end);
     }
 
+    @Sweep
     @Test void aboutOneInFourteenImpreciseTriesLeaveTheDen() {
         Level level = cave();
         double sum = 0;

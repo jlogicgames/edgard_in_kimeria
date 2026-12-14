@@ -9,6 +9,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -96,6 +97,7 @@ class ForestRidgeTest {
 
     private static final int START_STEP = 6, LAST_START = 720;
 
+    @Sweep
     @Test void theMasteredRoutePassesFromEveryStartMomentThroughTwoPatrolsWithAndWithoutTheAssist() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
@@ -126,6 +128,7 @@ class ForestRidgeTest {
      * The ledge's back (left) end, walked off after 0 to 8 s on it: forward at once ({@code backWay(pause, 0)}), or off at once and
      * a stand on the floor for 0 to 8 s ({@code backWay(0, wait)}).
      */
+    @Sweep
     @Test void aHeroWhoLeavesTheLedgeByItsBackEndIsBittenAsMeasured() throws Exception {
         int[][] walks = {{28, 13, 25, 15}, {17, 24, 27, 13}}, stands = {{41, 0, 40, 0}, {17, 24, 28, 12}};
         for (int assist = 0; assist < 2; assist++) {
@@ -155,6 +158,7 @@ class ForestRidgeTest {
      * The same walk begun at any moment, without a stop: 92 of 121 are bitten without the assist and 30 with it (96 before #719
      * moved the entrance; 88 and none before D170; 69 before D167).
      */
+    @Sweep
     @Test void aHeroWhoDoesNotWaitIsMostlyBittenAndNeverStompsItOutsideItsRecovery() throws Exception {
         int[][] pins = {{79, 42}, {40, 81}};   // {bitten, out}: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
@@ -175,6 +179,7 @@ class ForestRidgeTest {
      * He watches until it bays under the ledge, then walks on within a second. Without the assist all 610 such walks over two
      * patrols are bitten; with it, whose wolf does not leap at him, none.
      */
+    @Sweep
     @Test void aHeroWhoWalksOnAsSoonAsItBaysIsMostlyBitten() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
@@ -234,6 +239,7 @@ class ForestRidgeTest {
      * The back end's answers (D165): the hero who has let go is the spot the leap locks, so staying there is bitten; walking on away
      * from it or jumping, begun 0 to 0.25 s after it gathers, gets him out of every such leap.
      */
+    @Sweep
     @Test void offTheBackEndWalkingOnOrJumpingEscapesTheBaysBiteAndStayingDoesNot() {
         int gathers = 0;
         for (int ledgeWait = -1; ledgeWait <= WolfRoomRuns.WAIT_CAP; ledgeWait = ledgeWait < 0 ? 0 : ledgeWait + WolfRoomRuns.WAIT_STEP) {
@@ -248,6 +254,7 @@ class ForestRidgeTest {
         assertEquals(14, gathers, "as it bays, and the ledge waits from which it gathers (18 before D167)");
     }
 
+    @Sweep
     @Test void aHeroWhoJumpsOnTheLedgeAndLandsBackOnItIsNeverBitten() {
         WolfRoomRuns.assertAJumpingPerchedHeroIsNeverBitten(h, "forest-ridge", ForestRidgeRoute.LEDGE_LEFT, ForestRidgeRoute.LEDGE_RIGHT,
             ForestRidgeRoute.LEDGE_TOP);

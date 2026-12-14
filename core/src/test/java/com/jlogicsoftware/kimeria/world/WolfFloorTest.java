@@ -5,6 +5,7 @@ import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -169,6 +170,7 @@ class WolfFloorTest {
         assertTrue(falling > 0 && landed > 0, "it recovered both while falling and on the floor: " + falling + " " + landed);
     }
 
+    @Sweep
     @Test void inBothRoomsItNeverRestsAnywhereButItsFloorAfterJumpBitesOffAndOntoThePerch() {
         for (String room : new String[]{"forest-glade", "forest-ridge"}) {
             float from = room.equals("forest-glade") ? GLADE_FROM : RIDGE_FROM;
@@ -211,6 +213,7 @@ class WolfFloorTest {
     }
 
     /** Killed at any quarter of its jump bite or after it, or anywhere along a route leap, the body comes down to a floor of its route. */
+    @Sweep
     @Test void aBodyKilledInTheAirComesDownToItsFloorInBothRooms() {
         for (String room : new String[]{"forest-glade", "forest-ridge"}) {
             int killed = 0;

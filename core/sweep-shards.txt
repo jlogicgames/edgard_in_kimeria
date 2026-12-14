@@ -1,0 +1,38 @@
+# Seconds of @Sweep time per test class, from :core:sweepTest on 2026-12-14 (4 forks). Read by -PsweepShard in
+# core/build.gradle.kts to deal the classes out longest first to the least loaded slice. A class that is not listed goes
+# to slice (name hash mod N). Refresh by hand when a sweep class changes a lot; a stale table only unbalances the slices.
+Forest4RoomsTest 559
+Forest3NewRoomsTest 344
+Forest3TrunkARoomsTest 270
+Forest3TrunkBRoomsTest 197
+Forest2NewRoomsTest 197
+ForkDenEscapeTest 146
+Forest4CombsCaveTest 132
+Forest3CopseForkRoomsTest 95
+WolfFloorTest 74
+Forest3WolfRoomsTest 58
+ForestRidgeTest 58
+Forest3CavesTest 52
+Forest2CavesTest 46
+Forest2KnotRoomsTest 41
+DenCoinsTest 39
+StoneLessonTest 32
+ForestGuardCaveTest 28
+Forest2TrapsTest 27
+ForestGladeTest 25
+Forest1PitRoomsTest 25
+Forest4PaleCaveTest 21
+Forest1TrapsTest 20
+ForestWallsTest 19
+ForestCopseTest 19
+Forest4LogsDenTest 17
+Forest1CombatTest 17
+Forest4ScarDenTest 15
+ForestFissureTest 15
+ForestHollowTest 13
+Forest4NooseDenTest 10
+Forest4RootsCaveTest 8
+Forest1ClimbTest 6
+Forest1LeverLessonTest 5
+Forest1HiveTest 4
+Forest1RouteTest 3

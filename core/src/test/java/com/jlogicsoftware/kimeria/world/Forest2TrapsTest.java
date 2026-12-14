@@ -26,6 +26,7 @@ import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -200,6 +201,7 @@ class Forest2TrapsTest {
      * (x 1504-1536) lands on the last (x 1664-1696) past the falling platform, at any moment and every frame rate (with the last at
      * y 192, 79 of 1,584 such jumps did).
      */
+    @Sweep
     @Test void noJumpSkipsTheFallingPlatformOfTheAscent() {
         int jumps = 0;
         for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f, .05f})
@@ -416,6 +418,7 @@ class Forest2TrapsTest {
         assertTrue(frames < 60 * (vine(l).period() + 0.1f));
     }
 
+    @Sweep
     @Test void aWalkerAtEveryStartOffsetEitherPassesTheVineOrDiesAndBothHappen() {
         int passed = 0, killed = 0, run = 0, longest = 0;
         for (int offset = 0; offset < 60 * 9; offset += 3) {

@@ -8,6 +8,7 @@ import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -126,6 +127,7 @@ class ForkDenEscapeTest {
 
     // ---- the sweeps (the card's figures) ----
 
+    @Sweep
     @Test void theLearnedRouteIsEscapedByAboutOneImpreciseRunInTen() {
         Level level = den();
         // the seed-77 share in the band (7 % to 13 %, 2026-12-07) is asserted as `twelve` in theShareOfTheFastestRouteDependsOnTheSizeOfTheShift (same sweep, same band)
@@ -143,6 +145,7 @@ class ForkDenEscapeTest {
      * bands, so a change of the model or of the den that moves any of them fails here and reopens the author's call (the share is a measurement, never a
      * constant to re-tune: {@link #JITTER} is not to be moved to make {@link #theLearnedRouteIsEscapedByAboutOneImpreciseRunInTen} pass).
      */
+    @Sweep
     @Test void theShareOfTheFastestRouteDependsOnTheSizeOfTheShift() {
         Level level = den();
         double three = sweep(level, ForkDenRoute.ESCAPE, false, 3) / (double) SAMPLE, six = sweep(level, ForkDenRoute.ESCAPE, false, 6) / (double) SAMPLE;
@@ -161,6 +164,7 @@ class ForkDenEscapeTest {
      * honest one. Either way the room's escape rate for a practised player is unknown and may be far above one in ten; only the fastest learned route is
      * about one in ten (about one in twenty before the den's ceiling: the author's calls, #856 and #873).
      */
+    @Sweep
     @Test void aSearchedRouteThatForgivesImprecisionExistsAndIsNotTheLearnedOne() {
         Level level = den();
         int ok = sweep(level, ForkDenRoute.PATIENT, false);
@@ -174,6 +178,7 @@ class ForkDenEscapeTest {
         }
     }
 
+    @Sweep
     @Test void theDetourCostsTheMushroomRunsOnTheSameSweep() {
         Level level = den();
         int ok = sweep(level, ForkDenRoute.DETOUR, true);
@@ -186,6 +191,7 @@ class ForkDenEscapeTest {
     }
 
     /** The Mushroom stays within reach under the low ceiling: half the imprecise runs of this route bring it out (5,018 of 6,000 before #873, 3,009 with the ceiling). */
+    @Sweep
     @Test void aSearchedDetourThatForgivesImprecisionExistsToo() {
         int ok = sweep(den(), ForkDenRoute.DETOUR_PATIENT, true);
         double share = ok / (double) SAMPLE;

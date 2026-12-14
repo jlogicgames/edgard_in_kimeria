@@ -18,6 +18,7 @@ import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -452,8 +453,15 @@ class Forest2NewRoomsTest {
         return good;
     }
 
+    @Sweep
     @Test void screeIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(9.47f, everyStart("forest-scree", l -> screeHero(true, true), false, 9.97f), PIN_MARGIN), () -> assertEquals(9.88f, everyStart("forest-scree", l -> screeHero(true, true), true, 10.38f), PIN_MARGIN));
+    }
+
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void screePassesFromStartZero() {
+        assertAll(() -> assertEquals(9.47f, startZero("forest-scree", l -> screeHero(true, true), false), PIN_MARGIN),
+            () -> assertEquals(9.88f, startZero("forest-scree", l -> screeHero(true, true), true), PIN_MARGIN));
     }
 
     /** Neither stone may be run under: a hero who stops for the first only, for the second only, or for neither dies at every start. */
@@ -463,10 +471,18 @@ class Forest2NewRoomsTest {
         assertEquals(0, goodOfSample("forest-scree", l -> screeHero(false, true)), "a stop for the second stone only");
     }
 
+    @Sweep
     @Test void ditchIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(8.40f, everyStart("forest-ditch", l -> ditchHero(l, true, true, true), false, 10.50f), PIN_MARGIN), () -> assertEquals(8.82f, everyStart("forest-ditch", l -> ditchHero(l, true, true, true), true, 10.92f), PIN_MARGIN));
     }
 
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void ditchPassesFromStartZero() {
+        assertAll(() -> assertEquals(8.73f, startZero("forest-ditch", l -> ditchHero(l, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(8.83f, startZero("forest-ditch", l -> ditchHero(l, true, true, true), true), PIN_MARGIN));
+    }
+
+    @Sweep
     @Test void theDitchKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-ditch", l -> ditchHero(l, false, true, true)), "the gob not hopped"),
@@ -475,10 +491,18 @@ class Forest2NewRoomsTest {
             () -> assertTrue(goodOfSample("forest-ditch", l -> ditchHero(l, true, true, false)) < SAMPLE / 3, "the bat not watched"));
     }
 
+    @Sweep
     @Test void weirIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(8.40f, everyStart("forest-weir", l -> weirHero(l, true, true), false, 11.43f), PIN_MARGIN), () -> assertEquals(8.82f, everyStart("forest-weir", l -> weirHero(l, true, true), true, 11.85f), PIN_MARGIN));
     }
 
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void weirPassesFromStartZero() {
+        assertAll(() -> assertEquals(8.42f, startZero("forest-weir", l -> weirHero(l, true, true), false), PIN_MARGIN),
+            () -> assertEquals(8.83f, startZero("forest-weir", l -> weirHero(l, true, true), true), PIN_MARGIN));
+    }
+
+    @Sweep
     @Test void theWeirKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-weir", l -> weirHero(l, true, false)), "no stop for the stone"),
@@ -486,8 +510,15 @@ class Forest2NewRoomsTest {
             () -> assertEquals(0, goodOfSample("forest-weir", l -> script(hop(WEIR + 92, WEIR + 116), walkTo(WEIR + 880, level -> shards(level, WEIR, WEIR + 1000)))), "the stone waited out on foot: the swarm crawls on to the one who stands"));
     }
 
+    @Sweep
     @Test void sieveIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(7.33f, everyStart("forest-sieve", l -> sieveHero(l, true, true), false, 12.02f), PIN_MARGIN), () -> assertEquals(7.73f, everyStart("forest-sieve", l -> sieveHero(l, true, true), true, 12.42f), PIN_MARGIN));
+    }
+
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void sievePassesFromStartZero() {
+        assertAll(() -> assertEquals(10.00f, startZero("forest-sieve", l -> sieveHero(l, true, true), false), PIN_MARGIN),
+            () -> assertEquals(10.40f, startZero("forest-sieve", l -> sieveHero(l, true, true), true), PIN_MARGIN));
     }
 
     @Test void theSieveKillsAHeroWhoLeavesOutAnyAnswer() {
@@ -505,18 +536,33 @@ class Forest2NewRoomsTest {
         }
     }
 
+    @Sweep
     @Test void burrowIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(13.08f, everyStart("forest-burrow", l -> burrowHero(l, 0, true), false, 13.08f), PIN_MARGIN), () -> assertEquals(13.92f, everyStart("forest-burrow", l -> burrowHero(l, 0, true), true, 13.92f), PIN_MARGIN));
     }
 
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void burrowPassesFromStartZero() {
+        assertAll(() -> assertEquals(13.08f, startZero("forest-burrow", l -> burrowHero(l, 0, true), false), PIN_MARGIN),
+            () -> assertEquals(13.92f, startZero("forest-burrow", l -> burrowHero(l, 0, true), true), PIN_MARGIN));
+    }
+
+    @Sweep
     @Test void theBurrowKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> { for (int before = 4; before <= 36; before += 4) { float off = before; assertEquals(0, goodOfSample("forest-burrow", l -> burrowHero(l, off, true)), "the vine jumped from " + off + " px short of it: down on the beetle"); } },
             () -> assertEquals(0, goodOfSample("forest-burrow", l -> burrowHero(l, 0, false)), "the vine tripped and run on"));
     }
 
+    @Sweep
     @Test void swingIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(8.00f, everyStart("forest-swing", l -> swingHero(l, true, true), false, 15.70f), PIN_MARGIN), () -> assertEquals(8.00f, everyStart("forest-swing", l -> swingHero(l, true, true), true, 15.70f), PIN_MARGIN));
+    }
+
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void swingPassesFromStartZero() {
+        assertAll(() -> assertEquals(14.65f, startZero("forest-swing", l -> swingHero(l, true, true), false), PIN_MARGIN),
+            () -> assertEquals(14.65f, startZero("forest-swing", l -> swingHero(l, true, true), true), PIN_MARGIN));
     }
 
     @Test void theSwingKillsAHeroWhoLeavesOutAnyAnswer() {
@@ -525,15 +571,35 @@ class Forest2NewRoomsTest {
             () -> assertEquals(0, goodOfSample("forest-swing", l -> swingHero(l, true, false)), "a jump through the rain"));
     }
 
+    @Sweep
     @Test void vergeIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(10.67f, everyStart("forest-verge", l -> vergeHero(l, true, true, true, true), false, 14.25f), PIN_MARGIN), () -> assertEquals(11.50f, everyStart("forest-verge", l -> vergeHero(l, true, true, true, true), true, 15.08f), PIN_MARGIN));
     }
 
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void vergePassesFromStartZero() {
+        assertAll(() -> assertEquals(12.02f, startZero("forest-verge", l -> vergeHero(l, true, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(12.43f, startZero("forest-verge", l -> vergeHero(l, true, true, true, true), true), PIN_MARGIN));
+    }
+
+    @Sweep
     @Test void theVergeKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-verge", l -> vergeHero(l, false, true, false, true)), "no stop for the first stone"),
             () -> assertEquals(0, goodOfSample("forest-verge", l -> vergeHero(l, true, false, true, true)), "the swarm not jumped"),
             () -> assertTrue(goodOfSample("forest-verge", l -> vergeHero(l, true, true, false, true)) < SAMPLE / 3, "no look at the root"),
             () -> assertEquals(0, goodOfSample("forest-verge", l -> vergeHero(l, true, true, true, false)), "no stop for the second stone"));
+    }
+
+    /** The seconds of the mastered route from start 0 (no wait at the entrance) in {@code longer}'s setting; it must pass. */
+    private float startZero(String room, Function<Level, Hero> hero, boolean longer) {
+        setLonger(longer);
+        Level level = h.room("forest-2", room);
+        level.rangedStock.restore(0);
+        int frames = run(level, 0, hero);
+        setLonger(false);
+        assertTrue(frames > 0, room + ": the mastered route passes from start 0, longer=" + longer + ": " + ended);
+        System.out.printf(Locale.ROOT, "START0 Forest2NewRoomsTest %s %s %.2f%n", room, longer, frames * STEP);
+        return frames * STEP;
     }
 }
