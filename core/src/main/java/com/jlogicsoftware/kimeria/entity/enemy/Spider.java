@@ -11,9 +11,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.RemainsFx;
 import com.jlogicsoftware.kimeria.effects.SpiderFx;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
-import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.ArrayList;
@@ -38,7 +36,7 @@ import java.util.Map;
  * tile) and the wall strip ({@link SpriteSheets#MONSTER_SPIDER_WALL}). World Y grows downward: the floor line is the body's
  * bottom edge.
  */
-public class Spider extends Enemy<Spider.State> implements CollideBody, Remains {
+public class Spider extends BodyEnemy<Spider.State> {
     /**
      * {@code CRAWL}, {@code NOTICE} and {@code CHASE} happen on floors and walls; {@code WINDUP} to {@code RECOVER} are the floor
      * pounce (D102); {@code SET} (the drop's wind-up at the lip), {@code DROP}, {@code DANGLE} (the bite at the thread's end),
@@ -128,23 +126,14 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
     private static final float LINE_X = 3, LINE_Y = 8;
     /** The bite frame holds this long with the fangs lethal; then the recovery, flat and harmless, not scaled by the assist. */
     public static final float BITE_SECONDS = .1f, RECOVER_SECONDS = .6f;
-    /** The death's poof starts this long after the hit, once a fireball's own flash is spent (as the beetle's, D101). */
-    public static final float POOF_DELAY = .08f;
     private static final float FLIP_LIFT = 4, FLIP_SECONDS = .2f;
     /** The poof's middle: this far above the floor line. */
     private static final float BODY_CENTRE_ABOVE_FLOOR = 7;
     /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101; the same live palette since D117). */
     public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
-    /** The body rocks when the hero's body enters its box grown this many px left and right (D101). */
-    public static final float NEAR_REACH = 6;
     public static final float KICK_DEGREES = RemainsSwing.KICK_DEGREES;
     /** The pivot, in the 32x16 frame facing right: the middle of the bottom of the upturned belly. */
     private static final float PIVOT_X = 11, PIVOT_Y = FRAME_HEIGHT;
-    /** The burn: the body darkens to this tint over the burn, with flames at this rate, then a wisp; it is gone at the end. */
-    public static final float BURN_SECONDS = .3f;
-    private static final float BURN_FLAMES_PER_SECOND = 70, CHAR_TINT = .15f;
-    /** A hero falls onto the body when its feet were this close above the body's top on the previous frame (as a stomp). */
-    private static final float LANDING_TOLERANCE = 2;
     /** The leap's reach is tested in steps of this many px, and floor under the body every {@code FLOOR_PROBE} px of it (#497). */
     private static final float REACH_STEP = 2, FLOOR_PROBE = 4;
     /** A position counts as the end of a leg within this many px. */
@@ -155,23 +144,18 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
     /** D103: the drop, the reel back up and a thread snapping when its spider is killed. */
     static final String DROP_SOUND = "spider_drop", REEL_SOUND = "spider_reel", SNAP_SOUND = "spider_snap";
     /** D101: shared by every monster's body; the rocking is silent. */
-    public static final String CRUMBLE_SOUND = "remains_crumble", BURN_SOUND = "remains_burn";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES], wallFrames = new TextureRegion[WALL_FRAMES];
     private final TextureRegion bodyFrame, silkTile, silkTexel;
     private final Route route;
-    private final Rectangle pounceScratch = new Rectangle(), fangScratch = new Rectangle(), heroScratch = new Rectangle(),
-        nearScratch = new Rectangle(), moverScratch = new Rectangle(), dropScratch = new Rectangle(), selfScratch = new Rectangle();
-    private final RemainsSwing swing = new RemainsSwing();
-    private Level level;
-    private boolean inQuickSand;
-    private Escalator currentEscalator;
-    private float stateClock, frameClock, outOfReach, silkDue, warningTotal, flameDue, deadClock;
+    private final Rectangle pounceScratch = new Rectangle(), fangScratch = new Rectangle(), nearScratch = new Rectangle(),
+        dropScratch = new Rectangle(), selfScratch = new Rectangle();
+    private float frameClock, outOfReach, silkDue, warningTotal;
     /** The leap: from here to there, on the floor line it took off from; the fangs' x last frame (the swept bite). */
     private float leapFromX, leapToX, leapFloorY, lastFangX, lineFlown;
     private boolean stoppedBySolid;
     private float solidStop;
-    private boolean crawlFrame, heroNear, moverNear, poofDone, bitePending;
+    private boolean crawlFrame, bitePending;
     /**
      * One bite per leap or drop: set when the fangs reach the hero, cleared when the next strike starts. A hero the bite cannot
      * kill (the developer's invulnerability, the victory walk) is not bitten again and again, and the spider always goes on.
@@ -200,7 +184,7 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
     }
 
     private Spider(Assets assets, GameContext game, float x, float y, float w, float h, Route route) {
-        super(assets, game, "spider", x, y, w, h, 0, 0, State.class);
+        super(assets, game, "spider", x, y, w, h, 0, 0, State.class, SpiderFx.SPIDER_CHIPS);
         this.route = route;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
         for (int i = 0; i < FRAMES; i++) frames[i] = SpriteSheets.MONSTER_SPIDER.frame(assets, i, 0);
@@ -224,8 +208,6 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
         current = State.CRAWL;
     }
 
-    public void setLevel(Level level) { this.level = level; }
-
     public float rangeNeg() { return rangeNeg; }
     public float rangePos() { return rangePos; }
     public State state() { return current; }
@@ -246,7 +228,6 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
     /** Where the leap will put {@code position.x} (the locked target), valid from the commit until it lands. */
     public float leapTarget() { return leapToX; }
     /** The body's swing now, in degrees (0 at rest; positive: its top leans right). */
-    public float rockAngle() { return swing.angle(); }
     /** The thread's x, and where its spinnerets are now (the thread's lower end), while it hangs on its thread. */
     public float threadX() { return route.threadX[dropSide]; }
     public float spinneretY() { return position.y; }
@@ -254,9 +235,7 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
     public boolean threadSnapping() { return snapClock >= 0 && snapClock < SNAP_SECONDS; }
 
     /** The floor line the spider stands on: the bottom of its body (on a floor). */
-    public float floorY() { return position.y + hitbox.offsetY + hitbox.height; }
     /** The middle of the body, horizontally, in whatever pose it is in. */
-    public float centreX() { Rectangle body = hitboxBoundsInto(bodyScratch); return body.x + body.width / 2f; }
     private float centreY() { Rectangle body = hitboxBoundsInto(bodyScratch); return body.y + body.height / 2f; }
     /** The fangs' middle, horizontally (on a floor). */
     public float fangX() { return position.x + (facingRight ? FANG_RIGHT : FANG_LEFT); }
@@ -318,12 +297,8 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
     public void update(float dt) {
         if (!game.isGameStarted() || isRemoved()) return;
         if (current == State.DEAD || current == State.BURN) {
-            deadClock += dt;
             if (snapClock >= 0) snapClock += dt;
-            if (!poofDone && deadClock >= POOF_DELAY) poof();
-            if (fall(dt)) return;
-            if (current == State.DEAD) lie(dt);
-            else burn(dt);
+            updateBody(dt, current == State.DEAD);
             return;
         }
         updateEnemy(dt);
@@ -362,8 +337,6 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
         checkVerticalCollisions(level, dt);
         if (heading != 0 && atEnd(heading) && hasNext(heading)) enterLeg(leg + heading, heading > 0); // round a corner onto a wall
     }
-
-    private boolean heroPresent() { return player != null && !player.isRemoved() && player.canLeaveRoom(); }
 
     // ---- the route ---------------------------------------------------------------------------------------------------
 
@@ -812,12 +785,8 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
             else x = Math.min(x, route.lipX[dropSide] - BODY_X - BODY_WIDTH);
             position.set(x, cy - BODY_Y - BODY_HEIGHT / 2f);
         }
-        pendingRemoval = true;
+        startBody();
         bitePending = false;
-        poofDone = heroNear = moverNear = false;
-        swing.reset();
-        deadClock = 0;
-        velocity.setZero();
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
 
@@ -838,91 +807,14 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
     @Override
     protected void setDefeated() { die(); }
 
-    private void poof() {
-        poofDone = true;
+    @Override
+    protected void drawPoof() {
         float floor = floorY();
-        if (level != null) level.spiderFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
+        level.spiderFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    /** A body falls and settles on the floor under it; one that falls below the room, over a pit, is gone (D101). */
-    private boolean fall(float dt) {
-        if (level == null) return false;
-        velocity.x = 0;
-        applyGravity(dt);
-        checkVerticalCollisions(level, dt);
-        Rectangle room = level.currentRoomBounds();
-        if (position.y <= room.y + room.height) return false;
-        removeFromParent();
-        return true;
-    }
-
-    /** The body lying (D101): a stomp, the hero's pushes, and the damped swing. */
-    private void lie(float dt) {
-        stateClock += dt;
-        if (heroPresent() && stompedOn()) { player.velocity.y = -BOUNCE_HEIGHT; crumble(); return; }
-        boolean near = heroPresent() && heroNear();
-        if (near && !heroNear) push();
-        heroNear = near;
-        // D119: anyone moving through the body rocks it, not only the hero (monsters, the boss).
-        Enemy<?> mover = Remains.moverNear(level, this, grownBox(), moverScratch);
-        if (mover != null && !moverNear) swing.push(Math.signum(mover.velocity.x));
-        moverNear = mover != null;
-        swing.update(dt);
-    }
-
-    /** The body's box grown {@link #NEAR_REACH} left and right, in {@code nearScratch}. */
-    private Rectangle grownBox() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        body.set(body.x - NEAR_REACH, body.y, body.width + SIDES * NEAR_REACH, body.height);
-        return body;
-    }
-
-    private boolean heroNear() {
-        return grownBox().overlaps(player.hitboxBoundsInto(heroScratch));
-    }
-
-    private boolean stompedOn() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        return body.overlaps(player.hitboxBoundsInto(heroScratch)) && player.velocity.y > 0
-            && player.previousFeetY() <= body.y + LANDING_TOLERANCE;
-    }
-
-    private void push() {
-        Rectangle hero = player.hitboxBoundsInto(heroScratch);
-        swing.push(player.velocity.x != 0 ? Math.signum(player.velocity.x) : hero.x + hero.width / 2f < centreX() ? 1 : -1);
-    }
-
-    private void burn(float dt) {
-        stateClock += dt;
-        float cx = centreX(), floor = floorY();
-        flameDue += BURN_FLAMES_PER_SECOND * dt;
-        while (flameDue >= 1) { flameDue -= 1; if (level != null) level.remainsFx().burnFlame(cx, floor); }
-        if (stateClock >= BURN_SECONDS) {
-            if (level != null) level.remainsFx().burnOut(cx, floor);
-            removeFromParent();
-        }
-    }
-
+    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
-    @Override public Rectangle remainsInto(Rectangle out) { return hitboxBoundsInto(out); }
-
-    @Override
-    public void crumble() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        if (level != null) level.remainsFx().crumble(centreX(), floorY(), SpiderFx.SPIDER_CHIPS);
-        if (game.playSounds()) game.playSound(CRUMBLE_SOUND);
-        removeFromParent();
-    }
-
-    @Override
-    public void burnUp() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        enter(State.BURN);
-        if (level != null) level.remainsFx().burnGlow(centreX(), floorY(), BURN_SECONDS);
-        if (game.playSounds()) game.playSound(BURN_SOUND);
-    }
 
     // ---- drawing -----------------------------------------------------------------------------------------------------
 
@@ -1006,7 +898,7 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
         float scaleX = facingRight ? 1 : -1;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? 1f - (1f - CHAR_TINT) * Math.min(1f, stateClock / BURN_SECONDS) : 1f;
+        float tint = current == State.BURN ? charTint() : 1f;
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
@@ -1272,9 +1164,4 @@ public class Spider extends Enemy<Spider.State> implements CollideBody, Remains 
         return null;
     }
 
-    @Override public Hitbox hitbox() { return hitbox; }
-    @Override public boolean isInQuickSand() { return inQuickSand; }
-    @Override public void setInQuickSand(boolean value) { inQuickSand = value; }
-    @Override public Escalator currentEscalator() { return currentEscalator; }
-    @Override public void setCurrentEscalator(Escalator escalator) { currentEscalator = escalator; }
 }
