@@ -1183,6 +1183,11 @@ class TrunkSoilTest(unittest.TestCase):
         self.assertEqual(set(distances), {'Decor:trunk', 'Decor:trunk-knot', 'Decor:snag'})
 
 
+FAIRY_SPRITE = 32
+FAIRY_LEVEL = (2000, 368)                              # the width and height of a level
+FAIRY_ROOMS = ((0, 640), (656, 736), (1392, 608))      # (start, width) of rooms in it, two of them off the 64 px grid
+
+
 class FairyTest(unittest.TestCase):
     """#338 (D82): the fairy has no placement; her frames and glints are swept over every map."""
     def test_the_fairy_constants_are_read_from_the_java(self):
@@ -1198,6 +1203,23 @@ class FairyTest(unittest.TestCase):
         lit = gate.swept_outline(gate.edge_pairs(sprite, light, -1, -1, 1.0), dark, *SWEEP, DOT_SPRITE)[0]
         self.assertLess(bare, INK_ON_DARK_MAX)
         self.assertGreater(lit, bare + LIGHT_LIFT_MIN)
+
+    def test_a_room_with_its_own_map_is_swept_at_the_places_it_had_in_the_level(self):
+        # #977: splitting a level must not move the grid, or the gate would judge other pixels than it did.
+        step, size = gate.FAIRY_SWEEP[0], FAIRY_SPRITE
+
+        def swept(start, width):
+            root = ET.fromstring(f'<map><properties><property name="backdropx" type="int" value="{start}"/></properties></map>')
+            scene = mock.Mock(root=root, size=(width, FAIRY_LEVEL[1]), strips={})
+            scene.windows.return_value = []
+            gate.swept_scene([], scene, *gate.FAIRY_SWEEP, size)
+            return [start + call.args[1] for call in scene.windows.call_args_list]
+
+        level = swept(0, FAIRY_LEVEL[0])
+        self.assertEqual(level, list(range(0, FAIRY_LEVEL[0] - size, step)))
+        for start, width in FAIRY_ROOMS:
+            with self.subTest(start=start):
+                self.assertEqual(swept(start, width), [x for x in level if start <= x < start + width - size])
 
     def test_the_fairy_without_her_light_would_fail_and_with_it_passes(self):
         # Over what the game draws behind her (#236: the scenery layers too). Her lit top edge (#236) carries her over the flat

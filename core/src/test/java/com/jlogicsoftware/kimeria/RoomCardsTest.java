@@ -5,6 +5,7 @@ import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.world.LevelPlan;
 import com.jlogicsoftware.kimeria.world.RoomMap;
+import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import com.jlogicsoftware.kimeria.world.RoomLayout;
 import org.junit.jupiter.api.Test;
@@ -667,10 +668,7 @@ class RoomCardsTest {
                 LevelPlan plan = LevelPlan.load(assets, level);
                 RoomLayout layout = plan.layout;
                 // the caves in the order of the rooms their portals stand in: the one order a long map and a list of room maps share (#977)
-                List<Integer> order = new ArrayList<>();
-                for (int i = 0; i < layout.linearCount; i++) order.add(i);
-                for (int i = 0; i < layout.linearCount; i++)
-                    for (int cave = layout.linearCount; cave < layout.rooms.size(); cave++) if (layout.decoyTo(cave).longRoom() == i) order.add(cave);
+                List<Integer> order = LevelMaps.order(layout);
                 assertEquals(layout.rooms.size(), order.size(), level + ": every cave has its portal");
                 for (int i : order) {
                     RoomMap room = plan.rooms.get(i);

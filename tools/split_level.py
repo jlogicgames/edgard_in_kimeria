@@ -10,7 +10,7 @@ go into `<world>/backdrop.tmx`, one period of each; when the backdrop is there a
 Nothing but the x changes: tiles and objects keep their ids, and so do the layers. What the cut decides:
 * a map starts at the tile column its room starts in; a room narrower than the view keeps the columns the camera shows beside it, so its `Room`
   does not start at x 0 then;
-* an object belongs to the room that holds the x of its middle;
+* an object belongs to the room that holds the x of its middle, and one that reaches over the room's edge is refused;
 * the properties in LEVEL_X, the groups' `roomx` and every object move with the room; `backdropx` is where a room's map started in the level;
 * every room has a `RoomExit`: the last room's is the level's `Checkpoint`, or the place of the portal that opens when the boss is dead;
 * the `Deadline` goes: the loader kills under every room;
@@ -18,8 +18,11 @@ Nothing but the x changes: tiles and objects keep their ids, and so do the layer
 """
 import argparse
 import copy
+import itertools
 import math
+import shutil
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -270,34 +273,66 @@ def cut(root, marker, fireflies, distant):
 
 
 def rooms_of(root):
+    """The Room and SideRoom markers, once nothing in the map makes the cut a guess."""
     markers = [o for o in root.iter('object') if o.get('type') in tmx.ROOM_KINDS]
+    spans = sorted((float(m.get('x')), float(m.get('x')) + float(m.get('width')), m.get('name')) for m in markers)
+    for (_, end, one), (start, _, other) in itertools.pairwise(spans):
+        if start < end:
+            raise SystemExit(f'the rooms {one} and {other} overlap')
+    names = [m.get('name') for m in markers]
+    for name in names:
+        if names.count(name) > 1:
+            raise SystemExit(f'two rooms are named {name}')
+    seen = set()
     for group in root.findall('objectgroup'):
+        for o in group.findall('object'):
+            if o.get('id') in seen:
+                raise SystemExit(f"{group.get('name')}: the object id {o.get('id')} is used twice")
+            seen.add(o.get('id'))
         if group.get('name').startswith('foreground'):
+            if group.get('name').removeprefix('foreground-near-').removeprefix('foreground-') not in names:
+                raise SystemExit(f"the foreground group {group.get('name')} is named after no room")
             continue
         for o in group.findall('object'):
-            at = middle(o, group)
-            if o.get('type') != 'Deadline' and not any(float(m.get('x')) <= at < float(m.get('x')) + float(m.get('width')) for m in markers):
-                raise SystemExit(f"{group.get('name')}: {o.get('type')} {o.get('id')} at x {o.get('x')} stands in no room")
+            if o.get('type') == 'Deadline':
+                continue
+            at, what = middle(o, group), f"{group.get('name')}: {o.get('type')} {o.get('id')} at x {o.get('x')}"
+            home = next((span for span in spans if span[0] <= at < span[1]), None)
+            if home is None:
+                raise SystemExit(f'{what} stands in no room')
+            left, right = extent(o, group)
+            if left < home[0] or right > home[1]:
+                raise SystemExit(f'{what} reaches over the edge of {home[2]}')
+    for child in root:
+        if child.tag not in ('properties', 'tileset', 'layer', 'objectgroup', 'editorsettings'):
+            raise SystemExit(f"the {child.tag} {child.get('name', '')} is nothing a room map keeps")
     return markers
 
 
+def extent(o, group):
+    """The left and right end of an object, its polyline or polygon included."""
+    x = float(o.get('x')) + float(group.get('offsetx', 0))
+    at = [0, float(o.get('width', 0))]
+    for line in (*o.findall('polyline'), *o.findall('polygon')):
+        at += [float(point.split(',')[0]) for point in line.get('points').split()]
+    return x + min(at), x + max(at)
+
+
 def split(level, tiles):
-    """Convert one level in `tiles`. Returns the files written."""
+    """Convert one level in `tiles`. Returns the files written. Everything is cut, written to a trial folder and read back as a
+    level there first: a map this tool or `tmx.level` refuses leaves `tiles` as it was."""
     source, folder = tiles / f'{level}.tmx', tiles / tmx.world(level)
     root = ET.parse(source).getroot()
     if any(int(c) & ~GID_MASK for layer in root.findall('layer') for row in cells(layer) for c in row):
         raise SystemExit(f'{level}: a flipped tile: the game draws no flipped tile of a tile layer')
     markers = rooms_of(root)
-    folder.mkdir(exist_ok=True)
     shared = folder / f'{tmx.BACKDROP}.tmx'
-    written = []
+    maps = {}
     if shared.exists():
         check_backdrop(root, ET.parse(shared).getroot(), level)
     else:
-        world = backdrop(root)
-        check_backdrop(root, world, level)
-        write(world, shared)
-        written.append(shared)
+        maps[shared] = backdrop(root)
+        check_backdrop(root, maps[shared], level)
     order = [m.get('name') for m in markers if m.get('type') == 'Room']
     fireflies, length = int(prop(root, 'fireflies', 0)), int(root.get('width')) * TILE
     check_deadline(root)
@@ -307,13 +342,25 @@ def split(level, tiles):
         path = folder / f"{marker.get('name')}.tmx"
         if path.exists():
             raise SystemExit(f'{path} exists already')
-        write(cut(root, marker, round(fireflies * float(marker.get('width')) / length), distant), path)
-        written.append(path)
+        maps[path] = cut(root, marker, round(fireflies * float(marker.get('width')) / length), distant)
+        for o in maps[path].iter('object'):
+            if o.get('type') == 'Checkpoint':
+                raise SystemExit(f"the Checkpoint {o.get('id')} in {marker.get('name')}: only the last room ends a level")
     own = [p for p in root.findall('properties/property') if p.get('name') not in (*BACKDROP_PROPERTIES, 'fireflies')]
     listed = tiles / f'{level}.level'
-    listed.write_text(''.join(f"property {p.get('name')} {p.get('value')}\n" for p in own) + ''.join(f'room {name}\n' for name in order), encoding='utf-8')
+    text = ''.join(f"property {p.get('name')} {p.get('value')}\n" for p in own) + ''.join(f'room {name}\n' for name in order)
+    with tempfile.TemporaryDirectory() as trial:
+        (Path(trial) / folder.name).mkdir()
+        for path, room in maps.items():
+            write(room, Path(trial) / folder.name / path.name)
+        (Path(trial) / listed.name).write_text(text, encoding='utf-8')
+        tmx.level(level, trial)
+        folder.mkdir(exist_ok=True)
+        for path in maps:
+            shutil.copyfile(Path(trial) / folder.name / path.name, path)
+    listed.write_text(text, encoding='utf-8')
     source.unlink()
-    return [*written, listed]
+    return [*maps, listed]
 
 
 def main(arguments=None):

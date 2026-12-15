@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.testsupport;
 import com.badlogic.gdx.Gdx;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import com.jlogicsoftware.kimeria.world.LevelPlan;
+import com.jlogicsoftware.kimeria.world.RoomLayout;
 import com.jlogicsoftware.kimeria.world.RoomMap;
 
 import java.util.ArrayList;
@@ -24,6 +25,15 @@ public final class LevelMaps {
         List<TiledObject> all = new ArrayList<>();
         for (RoomMap room : plan.rooms) all.addAll(room.layer(layer));
         return all;
+    }
+
+    /** The rooms' indices in play order, the caves after them in the order of the rooms their portals stand in: one order for a long map and a list. */
+    public static List<Integer> order(RoomLayout layout) {
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < layout.linearCount; i++) order.add(i);
+        for (int i = 0; i < layout.linearCount; i++)
+            for (int cave = layout.linearCount; cave < layout.rooms.size(); cave++) if (layout.decoyTo(cave).longRoom() == i) order.add(cave);
+        return order;
     }
 
     /** The text of every map file of the level, its rooms and their caves; the backdrop the levels share is not in it. */

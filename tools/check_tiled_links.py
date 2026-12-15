@@ -2511,21 +2511,26 @@ def check_decoys(maps, width=SIDE_ROOM_WIDTH):
     return errors
 
 
+# SpawnPoints objects a room with its own map must not hold, and what does their work there (#977).
+LONG_MAP_ONLY = {'Checkpoint': "the RoomExit of the list's last room ends the level", 'Deadline': 'the game kills 16 px under every room'}
+
+
 def check_level(name, tiles=tmx.TILES):
     """What a level of room maps must hold as a whole, and no single map shows: the decoys and their caves, how many look-alikes and flowers
     there are, and their order. A level that is one long map is read whole by check_map."""
     paths = tmx.level_maps(name, tiles)
     if not any(tmx.is_room_map(p, tiles) for p in paths):
         return []
-    maps = []
+    maps, left = [], []
     for path in paths:
         root = ET.parse(path).getroot()
         apply_layer_offsets(root)
         maps.append(layers(root))
+        left += [f'{path.name}: {kind(o)} {describe(o)} belongs to a long map: ' + LONG_MAP_ONLY[kind(o)] for o in maps[-1].get('SpawnPoints', []) if kind(o) in LONG_MAP_ONLY]
     caves = [m for m in maps if any(kind(r) == 'SideRoom' for r in m.get('Rooms', []))]
     maps = [m for m in maps if m not in caves] + caves
     problems = check_decoys(maps, SIDE_ROOM_WIDTHS.get(name, SIDE_ROOM_WIDTH)) + flower_order_problems(maps) + still_count_problems(maps)
-    return [f"{name}.level: {e}" for e in problems]
+    return [f"{name}.level: {e}" for e in problems + left]
 
 
 def check_deadline(path):

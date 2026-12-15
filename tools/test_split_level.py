@@ -31,15 +31,17 @@ def marker(ident, kind, name, x, width):
 
 SPAWNS = [obj(1, 'Player', 16, 256), obj(2, 'Trigger', 100, target=3), obj(3, 'FallingStone', 400, zoneX=380, zoneWidth=64),
           obj(4, 'RedMob', 840), obj(5, 'YellowMob', 860, rhythm=2), obj(6, 'Checkpoint', 1240, 256, 16, 32), obj(7, 'Deadline', 0, 400, 2240, 16),
-          obj(8, 'LanceRoot', 790, w=24), obj(9, 'Collectable', 1400, name='COIN')]
+          obj(8, 'LanceRoot', 800, w=24), obj(9, 'Collectable', 1400, name='COIN')]
 ROOMS = [marker(20, 'Room', 'r-one', 0, 800), marker(21, 'Room', 'r-two', 800, 480), marker(22, 'SideRoom', 'r-cave', 1280, 960),
-         obj(23, 'RoomExit', 760, 256, 16, 32, 'r-one'), obj(24, 'DecoyPortal', 300, 256, 16, 32, 'r-cave'), obj(25, 'RoomExit', 2200, 256, 16, 32, 'r-cave')]
+         obj(23, 'RoomExit', 760, 256, 16, 32, 'r-one'), obj(24, 'DecoyPortal', 300, 256, 16, 32, 'r-cave'), obj(25, 'RoomExit', 2200, 256, 16, 32, 'r-cave'),
+         obj(26, 'RoomStart', 16, 256, 0, 0, 'r-one'), obj(27, 'RoomStart', 816, 256, 0, 0, 'r-two'), obj(29, 'RoomStart', 1400, 256, 0, 0, 'r-cave'),
+         obj(31, 'ReturnPortal', 1296, 256, 32, 48, 'r-cave')]
 
 
 def long_map(spawns=SPAWNS, rooms=ROOMS, far=(10, 11), ground=None):
     """The level's map: a wrapping far layer, a still sky, a cave's rock and the play layer."""
     ground = ground or [[c + 1 if c < 9 else 1 for c in range(WIDTH)]]
-    return (f'<map width="{WIDTH}" height="23" tilewidth="16" tileheight="16" nextlayerid="9" nextobjectid="30"><properties>'
+    return (f'<map width="{WIDTH}" height="23" tilewidth="16" tileheight="16" nextlayerid="9" nextobjectid="32"><properties>'
             '<property name="background" type="color" value="#ff102030"/><property name="coinPrice" type="int" value="4"/>'
             '<property name="fireflies" type="int" value="28"/><property name="ingredients" value="BAT"/><property name="wind" type="bool" value="true"/></properties>'
             '<tileset firstgid="1" source="Play.tsx"/><tileset firstgid="10" source="parallax/far.tsx"/><tileset firstgid="20" source="parallax/rock.tsx"/>'
@@ -80,9 +82,9 @@ class SplitTest(unittest.TestCase):
     def test_objects_keep_their_id_and_move_with_every_x_of_the_level_they_hold(self):
         self.split()
         one, two, cave = self.objects('r-one'), self.objects('r-two'), self.objects('r-cave')
-        self.assertEqual({1, 2, 3, 20, 23, 24}, set(one))
-        self.assertEqual({4, 5, 6, 8, 21}, set(two), 'the root by its middle, and the checkpoint is the last room\'s exit now')
-        self.assertEqual({9, 22, 25}, set(cave))
+        self.assertEqual({1, 2, 3, 20, 23, 24, 26}, set(one))
+        self.assertEqual({4, 5, 6, 8, 21, 27}, set(two), 'the checkpoint is the last room\'s exit now')
+        self.assertEqual({9, 22, 25, 29, 31}, set(cave))
         self.assertEqual('380', split_level.prop(one[3], 'zoneX'))
         self.assertEqual('3', split_level.prop(one[2], 'target'))
         self.assertEqual(('RoomExit', 'r-two', '520', '240'), tuple(two[6].get(k) for k in ('type', 'name', 'x', 'y')), '1240 - 720, and the 16 px the group was drawn higher')
@@ -113,16 +115,16 @@ class SplitTest(unittest.TestCase):
 
     def test_ids_stay_free_fireflies_are_shared_and_a_mobs_rhythm_is_written_down(self):
         self.split()
-        self.assertEqual(('9', '30'), (self.room('r-one').get('nextlayerid'), self.room('r-one').get('nextobjectid')))
+        self.assertEqual(('9', '32'), (self.room('r-one').get('nextlayerid'), self.room('r-one').get('nextobjectid')))
         self.assertEqual(['10', '6', '12'], [split_level.prop(self.room(r), 'fireflies') for r in ('r-one', 'r-two', 'r-cave')])
         two = self.objects('r-two')
         self.assertEqual(('4', '2'), (split_level.prop(two[4], 'rhythm'), split_level.prop(two[5], 'rhythm')))
 
     def test_the_boss_room_ends_where_the_portal_opens(self):
         self.split(long_map([o for o in SPAWNS if 'Checkpoint' not in o] + [obj(11, 'Boss', 1100, 288)]))
-        end = self.objects('r-two')[30]
+        end = self.objects('r-two')[32]
         self.assertEqual(('RoomExit', '520', '256', '24', '48'), tuple(end.get(k) for k in ('type', 'x', 'y', 'width', 'height')))
-        self.assertEqual('31', self.room('r-two').get('nextobjectid'))
+        self.assertEqual('33', self.room('r-two').get('nextobjectid'))
 
     def test_a_second_level_uses_the_backdrop_that_is_there_if_it_is_the_same_picture(self):
         self.split()
@@ -138,12 +140,23 @@ class SplitTest(unittest.TestCase):
                 ('Collectable 12 at x 3000 stands in no room', long_map([*SPAWNS, obj(12, 'Collectable', 3000)])),
                 ('FallingStone 12 has laneX = 990, more than the room is wide', long_map([*SPAWNS, obj(12, 'FallingStone', 900, laneX=990)])),
                 ('the Deadline at y 500 is not 16 px under the rooms', long_map([o.replace('y="400"', 'y="500"') for o in SPAWNS])),
-                ('has no RoomExit, no Checkpoint and no Boss', long_map([o for o in SPAWNS if 'Checkpoint' not in o]))):
+                ('has no RoomExit, no Checkpoint and no Boss', long_map([o for o in SPAWNS if 'Checkpoint' not in o])),
+                ('SpawnPoints: LanceRoot 12 at x 790 reaches over the edge of r-two', long_map([*SPAWNS, obj(12, 'LanceRoot', 790, w=24)])),
+                ('SpawnPoints: Rail 12 at x 700 reaches over the edge of r-one', long_map([*SPAWNS, obj(12, 'Rail', 700).replace('</object>', '<polyline points="0,0 120,0"/></object>')])),
+                ('SpawnPoints: the object id 9 is used twice', long_map([*SPAWNS, obj(9, 'Collectable', 1500)])),
+                ('the rooms r-two and r-cave overlap', long_map(rooms=[o.replace('width="480"', 'width="496"') for o in ROOMS])),
+                ('two rooms are named r-one', long_map(rooms=[o.replace('name="r-two" type="Room"', 'name="r-one" type="Room"') for o in ROOMS]).replace('foreground-r-two', 'foreground-r-one')),
+                ('the foreground group foreground-r-tow is named after no room', long_map().replace('foreground-r-two', 'foreground-r-tow')),
+                ('the foreground group foreground-near-r-tow is named after no room', long_map().replace('foreground-r-two', 'foreground-near-r-tow')),
+                ('the Checkpoint 12 in r-one: only the last room ends a level', long_map([*SPAWNS, obj(12, 'Checkpoint', 300)])),
+                ('the imagelayer fog is nothing a room map keeps', long_map().replace('</map>', '<imagelayer name="fog"/></map>')),
+                ("room name 'r-cave' is used twice", long_map(rooms=[*ROOMS, obj(12, 'DecoyPortal', 900, 256, 16, 32, 'r-cave')])),
+                ("needs one RoomStart named 'r-two', found 0", long_map(rooms=[o for o in ROOMS if 'id="27"' not in o])),
+                ("coinPrice is a number of coins, not 'four'", long_map().replace('value="4"', 'value="four"')),
+                ('a level has no property music', long_map().replace('name="coinPrice" type="int"', 'name="music"'))):
             with self.subTest(message):
                 self.refused(message, text)
-                self.assertTrue((self.tiles / 'forest-1.tmx').exists())
-                for left in (self.tiles / 'forest').glob('*.tmx'):
-                    left.unlink()
+                self.assertEqual(['forest-1.tmx'], [p.name for p in self.tiles.rglob('*')], 'nothing is written, nothing is lost')
 
     def test_the_command_converts_and_checks_the_layout(self):
         (self.tiles / 'forest-1.tmx').write_text(long_map(), encoding='utf-8')

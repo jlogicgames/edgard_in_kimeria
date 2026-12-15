@@ -25,7 +25,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -43,7 +45,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class MonsterBodyScenesTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SETTLE = 90, SCENE = 120, STOMP_FROM = 3, WARM_UP = 60, BESIDE = 110;
-    private static final Path RECORD = Path.of("src/test/resources/baseline/monster-bodies.txt");
+    private static final Path DIR = Path.of("src/test/resources/baseline"), RECORD = DIR.resolve("monster-bodies.txt");
+    /** The side trips of one level, in the level's own folder: they change when its rooms move. */
+    private static final String SIDE_TRIPS = "side-trips.txt";
 
     /** A monster of the step: its test map and how to find it. */
     private record Mon(String name, String map, Class<? extends Enemy<?>> type) {
@@ -366,8 +370,10 @@ class MonsterBodyScenesTest {
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
-    private List<String> scenes() {
+    /** The lines of every record file: the scenes of the test maps, and each level's side trips. */
+    private Map<Path, List<String>> scenes() {
         List<String> lines = new ArrayList<>();
+        Map<Path, List<String>> files = new LinkedHashMap<>(Map.of(RECORD, lines));
         for (Mon mon : MONSTERS) {
             lines.add(stomp(mon, 0));
             lines.add(stomp(mon, SETTLE));
@@ -392,12 +398,12 @@ class MonsterBodyScenesTest {
         lines.add(lungeKilled("wolf-route", "killed in its lunge on the legs", false, 40, 3, 0));
         lines.add(lungeKilled("wolf-edge", "killed in its lunge, the floor gone at the line's end", true, 20, 3, 100));
         lines.add(lungeKilled("wolf-edge", "killed as it starts its lunge, the floor gone at the line's end", true, 20, 0, 40));
-        sideTrips(lines);
-        return lines;
+        sideTrips(files);
+        return files;
     }
 
     /** Every long room with a cave: its monsters act for 4 s, the hero goes into the cave and comes back, and they act on for 1.5 s. */
-    private void sideTrips(List<String> lines) {
+    private void sideTrips(Map<Path, List<String>> files) {
         harness.invulnerable = true;
         RoomTraces traces = new RoomTraces(harness);
         for (RoomTraces.Room room : traces.rooms()) {
@@ -420,22 +426,30 @@ class MonsterBodyScenesTest {
                 hash = mix(hash + sum);
                 level.update(STEP);
             }
-            lines.add(room.longRoom() + " after its cave: " + n + " monsters, " + String.format(Locale.ROOT, "%016x", hash));
+            files.computeIfAbsent(DIR.resolve(room.map()).resolve(SIDE_TRIPS), p -> new ArrayList<>()).add(room.longRoom() + " after its cave: " + n + " monsters, " + String.format(Locale.ROOT, "%016x", hash));
         }
         harness.invulnerable = false;
     }
 
     @Test void theBodiesAndTheRevisitsDoWhatTheyDidBefore() throws IOException {
-        String now = String.join("\n", scenes()) + "\n";
-        if (System.getenv("KIMERIA_BODIES_UPDATE") != null) { Files.createDirectories(RECORD.getParent()); Files.writeString(RECORD, now); return; }
-        assertTrue(Files.exists(RECORD), RECORD + " is missing: run once with KIMERIA_BODIES_UPDATE=1");
-        List<String> want = Files.readAllLines(RECORD), got = List.of(now.split("\n"));
-        List<String> moved = new ArrayList<>();
-        for (int i = 0; i < Math.max(want.size(), got.size()); i++) {
-            String w = i < want.size() ? want.get(i) : "(none)", g = i < got.size() ? got.get(i) : "(none)";
-            if (!w.equals(g)) moved.add("record: " + w + "\n   now: " + g);
+        Map<Path, List<String>> now = scenes();
+        if (System.getenv("KIMERIA_BODIES_UPDATE") != null) {
+            for (var file : now.entrySet()) { Files.createDirectories(file.getKey().getParent()); Files.writeString(file.getKey(), String.join("\n", file.getValue()) + "\n"); }
+            return;
         }
-        assertTrue(moved.isEmpty(), moved.size() + " scenes differ from " + RECORD + ":\n" + String.join("\n", moved));
+        List<String> moved = new ArrayList<>();
+        for (var file : now.entrySet()) {
+            assertTrue(Files.exists(file.getKey()), file.getKey() + " is missing: run once with KIMERIA_BODIES_UPDATE=1");
+            List<String> want = Files.readAllLines(file.getKey()), got = file.getValue();
+            for (int i = 0; i < Math.max(want.size(), got.size()); i++) {
+                String w = i < want.size() ? want.get(i) : "(none)", g = i < got.size() ? got.get(i) : "(none)";
+                if (!w.equals(g)) moved.add(file.getKey() + "\n record: " + w + "\n   now: " + g);
+            }
+        }
+        try (var recorded = Files.walk(DIR)) {
+            recorded.filter(p -> p.endsWith(SIDE_TRIPS) && !now.containsKey(p)).forEach(p -> moved.add(p + ": its level has no cave now"));
+        }
+        assertTrue(moved.isEmpty(), moved.size() + " scenes differ from the record:\n" + String.join("\n", moved));
     }
 
     @Test void theScenesAreTheSameTwice() {

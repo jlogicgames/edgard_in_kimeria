@@ -247,8 +247,12 @@ def game_scenes():
     """One GameScene per room of the forest maps that has a foreground group, in map order."""
     scenes = []
     for path in tmx.map_files():
-        for group in ET.parse(path).getroot().findall('objectgroup'):
+        root = ET.parse(path).getroot()
+        rooms = {o.get('name') for o in root.iter('object') if o.get('type') in ROOM_TYPES}
+        for group in root.findall('objectgroup'):
             name = group.get('name', '')
+            if name.startswith('foreground') and name.removeprefix(NEAR_PREFIX).removeprefix('foreground-') not in rooms:
+                sys.exit(f"{path}: the foreground group '{name}' is named after no room of its map ({', '.join(sorted(rooms))})")
             if name.startswith('foreground-') and not name.startswith(NEAR_PREFIX):   # one scene per room, not per group
                 scenes.append(GameScene(path, name.removeprefix('foreground-')))
     return scenes

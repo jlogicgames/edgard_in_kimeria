@@ -1,5 +1,6 @@
 """Tests of tools/tmx.py: which maps make a level, in both layouts, on small fixtures and on the maps the game ships (whatever mix of the
 two layouts the levels are in)."""
+import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -8,10 +9,12 @@ from pathlib import Path
 import tmx
 
 
-def room_map(name, cave=False, extra=''):
-    kind = 'SideRoom' if cave else 'Room'
+def room_map(name, cave=False, extra='', without=()):
+    """A room's own map. Its object ids follow its name, so no two rooms share one."""
+    kind, first = 'SideRoom' if cave else 'Room', sum(map(ord, name)) * 10
+    extra += ''.join(f'<object id="{first + i}" name="{name}" type="{m}" x="16" y="0"/>' for i, m in enumerate(tmx.ROOM_MARKERS[kind], 1) if m not in without)
     return (f'<map width="10" height="4" tilewidth="16" tileheight="16"><tileset firstgid="1" source="../T.tsx"/><objectgroup name="Rooms">'
-            f'<object id="1" name="{name}" type="{kind}" x="0" y="0" width="160" height="64"/>{extra}</objectgroup></map>')
+            f'<object id="{first}" name="{name}" type="{kind}" x="0" y="0" width="160" height="64"/>{extra}</objectgroup></map>')
 
 
 def long_map(rooms):
@@ -21,8 +24,8 @@ def long_map(rooms):
     return f'<map width="{10 * len(rooms)}" height="4" tilewidth="16" tileheight="16"><objectgroup name="Rooms">{markers}</objectgroup></map>'
 
 
-def portal(cave):
-    return f'<object id="5" name="{cave}" type="DecoyPortal" x="48" y="0" width="32" height="48"/>'
+def portal(cave, ident=5):
+    return f'<object id="{ident}" name="{cave}" type="DecoyPortal" x="48" y="0" width="32" height="48"/>'
 
 
 class Fixture(unittest.TestCase):
@@ -164,7 +167,7 @@ class LayoutErrorTest(Fixture):
         self.rooms_level(rooms=('r-one', 'r-two', 'r-one'))
         self.error("room name 'r-one' is used twice", tmx.level, 'forest-1')
         self.rooms_level()
-        self.put('forest/r-two.tmx', room_map('r-two', extra=portal('r-one-cave')))
+        self.put('forest/r-two.tmx', room_map('r-two', extra=portal('r-one-cave', 6)))
         self.error("room name 'r-one-cave' is used twice", tmx.level, 'forest-1')
 
     def test_a_room_name_used_in_two_levels(self):
@@ -179,7 +182,56 @@ class LayoutErrorTest(Fixture):
     def test_a_map_without_the_marker_of_its_name(self):
         self.put('forest-1.level', 'room r-one\n')
         self.put('forest/r-one.tmx', room_map('another'))
-        self.error("no Room or SideRoom named 'r-one'", tmx.level, 'forest-1')
+        self.error("r-one.tmx must hold one Room named 'r-one' and no other room", tmx.level, 'forest-1')
+
+    def test_a_cave_in_the_list_or_a_room_behind_a_portal(self):
+        self.rooms_level(cave=None)
+        self.put('forest/r-two.tmx', room_map('r-two', cave=True))
+        self.error("r-two.tmx must hold one Room named 'r-two'", tmx.level, 'forest-1')
+        self.rooms_level()
+        self.put('forest/r-one-cave.tmx', room_map('r-one-cave'))
+        self.error("r-one-cave.tmx must hold one SideRoom named 'r-one-cave'", tmx.level, 'forest-1')
+
+    def test_a_room_or_a_cave_without_one_of_its_markers(self):
+        for marker in tmx.ROOM_MARKERS['Room']:
+            self.rooms_level()
+            self.put('forest/r-two.tmx', room_map('r-two', without=(marker,)))
+            self.error(f"r-two.tmx needs one {marker} named 'r-two', found 0", tmx.level, 'forest-1')
+        for marker in tmx.ROOM_MARKERS['SideRoom']:
+            self.rooms_level()
+            self.put('forest/r-one-cave.tmx', room_map('r-one-cave', cave=True, without=(marker,)))
+            self.error(f"r-one-cave.tmx needs one {marker} named 'r-one-cave', found 0", tmx.level, 'forest-1')
+
+    def test_an_object_id_in_two_rooms_or_twice_in_one(self):
+        self.rooms_level()
+        self.put('forest/r-two.tmx', room_map('r-two', extra='<object id="5" type="Trigger" x="0" y="0"/>'))
+        self.error('the object id 5 of r-two.tmx is also in r-one.tmx', tmx.level, 'forest-1')
+        self.put('forest/r-two.tmx', room_map('r-two', extra='<object id="7" type="Trigger" x="0" y="0"/>' * 2))
+        self.error('the object id 7 of r-two.tmx is used twice in it', tmx.level, 'forest-1')
+
+    def test_a_list_without_a_room(self):
+        self.put('forest-1.level', '# nothing\n')
+        self.error(r'forest-1\.level lists no room', tmx.level, 'forest-1')
+
+    def test_a_property_the_game_refuses(self):
+        for line, message in (('coinPrice six', "coinPrice is a number of coins, not 'six'"), ('coinPrice -1', 'is a number of coins'), ('healerBeforeBoss yes', "is true or false, not 'yes'"),
+                              ('ingredients BAT,MUSHROM', 'ingredients names coin, bat, mushroom, page'), ('coinPrise 6', 'a level has no property coinPrise')):
+            with self.subTest(line):
+                self.put('forest-1.level', f'room r-one\nproperty {line}\n')
+                self.put('forest/r-one.tmx', room_map('r-one'))
+                self.error(r'forest-1\.level:2: .*' + message, tmx.level, 'forest-1')
+        self.put('forest-1.level', 'property coinPrice 6\nroom r-one\nproperty coinPrice 7\n')
+        self.error(r'forest-1\.level:3: the property coinPrice is set twice', tmx.level, 'forest-1')
+        self.put('forest-2.tmx', long_map([('a', False)]).replace('<objectgroup', '<properties><property name="healerBeforeBoss" value="ture"/></properties><objectgroup'))
+        self.error("forest-2.tmx: healerBeforeBoss is true or false, not 'ture'", tmx.level, 'forest-2')
+
+    def test_the_lists_properties_and_items_are_the_games(self):
+        java = tmx.ROOT / 'core/src/main/java/com/jlogicsoftware/kimeria'
+        facts = (java / 'world/LevelFacts.java').read_text(encoding='utf-8')
+        line = next(text for text in facts.splitlines() if 'static final String HEALER' in text)
+        self.assertEqual(set(re.findall(r'"(\w+)"', line)), set(tmx.PROPERTIES))
+        items = (java / 'entity/items/ItemType.java').read_text(encoding='utf-8')
+        self.assertEqual(re.findall(r'case "(\w+)" ->', items), list(tmx.COLLECTABLES))
 
 
 class ShippedMapsTest(unittest.TestCase):

@@ -175,6 +175,20 @@ class BossFxTest {
     }
 
     /** The soft blobs wear the burst's colours (white, the tints of {@code b8bc00}) or a neutral grey for smoke and dust, and nothing else. */
+    /** A chunk that lands on the zone's rim: near x 200, where the boss's room lies once it has its own map (#977), its share of the radius rounds to over 1. */
+    @Test void aChunkOnTheRimLandsSomewhereAtEveryPlaceOfTheBoss() {
+        for (int seed = 0; seed < SEEDS * 10; seed++) {
+            float centre = 200 + seed * .0137f;
+            BossFx fx = new BossFx(seed);
+            fx.stompBlast(centre, BODY_CENTRE_Y, FLOOR, centre - 200, centre + 200);
+            for (int frame = 0; frame < 10; frame++) {
+                for (int i = 0; i < fx.hard().count(); i++)
+                    assertTrue(Float.isFinite(fx.hard().x(i)) && Float.isFinite(fx.hard().y(i)), "seed " + seed + " frame " + frame + " particle " + i + ": " + fx.hard().x(i) + ", " + fx.hard().y(i));
+                fx.update(1 / 60f);
+            }
+        }
+    }
+
     private static boolean softInColours(BossFx fx, int i) {
         float r = fx.soft().red(i), g = fx.soft().green(i), b = fx.soft().blue(i);
         boolean white = r == 1f && g == 1f && b == 1f;

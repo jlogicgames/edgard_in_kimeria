@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Behavioral checks for the Tiled link validator."""
 from pathlib import Path
+import itertools
+import re
 import tempfile
 import unittest
 import unittest.mock
@@ -2030,13 +2032,16 @@ class LevelOfRoomMapsTest(unittest.TestCase):
     def problems(self, spawn=None, decoy=DECOY, cave=CAVE + BACK):
         """check_level of the rooms `one` and `two` and the cave of `one`; `spawn` is {map: objects}."""
         maps = {'one': self.ROOM.format('one') + ''.join(decoy), 'two': self.ROOM.format('two'), 'cave': cave}
+        ids = itertools.count(1)   # no two rooms of a level share an object id
+        numbered = {name: [re.sub(r'<object (?:id="\d+" )?', lambda _: f'<object id="{next(ids)}" ', part) for part in (markers, (spawn or {}).get(name, ''))]
+                    for name, markers in maps.items()}
         with tempfile.TemporaryDirectory() as folder:
             tiles = Path(folder)
             (tiles / 'forest').mkdir()
-            for name, markers in maps.items():
+            for name, (markers, spawns) in numbered.items():
                 (tiles / 'forest' / f'{name}.tmx').write_text(
                     f'<map width="60" height="23" tilewidth="16" tileheight="16"><objectgroup name="Rooms">{markers}</objectgroup>'
-                    f'<objectgroup name="SpawnPoints">{(spawn or {}).get(name, "")}</objectgroup></map>', encoding='utf-8')
+                    f'<objectgroup name="SpawnPoints">{spawns}</objectgroup></map>', encoding='utf-8')
             (tiles / 'forest-1.level').write_text('room one\nroom two\n', encoding='utf-8')
             return links.check_level('forest-1', tiles)
 
@@ -2049,7 +2054,8 @@ class LevelOfRoomMapsTest(unittest.TestCase):
 
     def test_the_decoy_and_its_cave_are_read_together(self):
         self.assertIn('expects exactly one DecoyStart', self.problems(decoy=self.DECOY[:1])[0])
-        self.assertIn('expects exactly one ReturnPortal', self.problems(cave=self.CAVE)[0])
+        with self.assertRaisesRegex(links.tmx.LayoutError, "cave.tmx needs one ReturnPortal named 'cave', found 0"):
+            self.problems(cave=self.CAVE)
         self.assertIn('its markers lie in the wrong map', self.problems(decoy=(self.DECOY[0],), cave=self.CAVE + self.BACK + self.DECOY[1])[0])
         self.assertIn('the hero at its DecoyStart stands', self.problems(decoy=(self.DECOY[0], self.DECOY[1].replace('400', '470')))[0])
 
@@ -2059,6 +2065,12 @@ class LevelOfRoomMapsTest(unittest.TestCase):
         self.assertIn('px of its DecoyStart', self.problems({'one': by_start})[0])
         self.assertIn('px of its ReturnPortal', self.problems({'cave': by_back})[0])
         self.assertEqual([], self.problems({'one': by_back, 'two': by_start + by_back, 'cave': by_start}), 'the same x and y in another map is another place')
+
+    def test_a_checkpoint_or_a_deadline_left_in_a_room_map_fails(self):
+        left = '<object type="{}" x="400" y="256" width="32" height="48"/>'
+        self.assertIn("two.tmx: Checkpoint", self.problems({'two': left.format('Checkpoint')})[0])
+        self.assertIn("the RoomExit of the list's last room ends the level", self.problems({'two': left.format('Checkpoint')})[0])
+        self.assertIn('cave.tmx: Deadline', self.problems({'cave': left.format('Deadline')})[0])
 
     def test_a_cave_wider_than_its_level_allows_fails(self):
         self.assertIn('640 px at most', self.problems(cave=self.CAVE.replace('width="640"', 'width="700"') + self.BACK)[0])

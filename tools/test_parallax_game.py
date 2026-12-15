@@ -11,6 +11,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 import numpy
 import cave_rooms
 import parallax_game as game
@@ -189,6 +190,16 @@ class InstalledMapTest(unittest.TestCase):
         scene = next(s for s in pm.game_scenes() if s.room == 'forest-boss')
         self.assertEqual([(448 - pm.VIEW[0]) // 2], list(scene.cameras))
         self.assertEqual(scene.cameras[0], pm.hero_camera(scene, 100))
+
+    def test_a_foreground_group_named_after_no_room_is_a_message(self):
+        path = tmx.room_file('forest-0-wall')
+        text = path.read_text(encoding='utf-8')
+        for prefix in ('foreground-', pm.NEAR_PREFIX):
+            with self.subTest(prefix), tempfile.TemporaryDirectory() as folder:
+                bad = Path(folder) / path.name
+                bad.write_text(re.sub('name="foreground-forest-0-wall"', f'name="{prefix}forest-0-wal"', text), encoding='utf-8')
+                with mock.patch.object(tmx, 'map_files', return_value=[bad]), self.assertRaisesRegex(SystemExit, f"'{prefix}forest-0-wal' is named after no room of its map"):
+                    pm.game_scenes()
 
     def test_every_foreground_room_is_found_in_the_map(self):
         scenes = pm.game_scenes()

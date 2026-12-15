@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import tmx
 from check_web_release_artifact import REQUIRED_RUNTIME_FILES, level_files, validate_release_artifact
 
 
@@ -53,13 +54,16 @@ class WebReleaseArtifactTest(unittest.TestCase):
         self.assertIn("missing required runtime file: assets/localization/uk.json", errors)
 
     def test_a_level_of_room_maps_needs_its_list_rooms_caves_and_backdrop(self) -> None:
+        def room(kind, name, first):
+            return "".join(f'<object id="{first + i}" type="{marker}" name="{name}"/>' for i, marker in enumerate((kind, *tmx.ROOM_MARKERS[kind])))
+
         with tempfile.TemporaryDirectory() as folder:
             tiles = Path(folder)
             (tiles / "wood").mkdir()
             (tiles / "wood-1.level").write_text("room glade\n", encoding="utf-8")
-            glade = '<map><objectgroup><object type="Room" name="glade"/><object type="DecoyPortal" name="den"/></objectgroup></map>'
+            glade = '<map><objectgroup name="Rooms">' + room("Room", "glade", 1) + '<object id="9" type="DecoyPortal" name="den"/></objectgroup></map>'
             (tiles / "wood/glade.tmx").write_text(glade, encoding="utf-8")
-            (tiles / "wood/den.tmx").write_text('<map><objectgroup><object type="SideRoom" name="den"/></objectgroup></map>', encoding="utf-8")
+            (tiles / "wood/den.tmx").write_text('<map><objectgroup name="Rooms">' + room("SideRoom", "den", 10) + "</objectgroup></map>", encoding="utf-8")
             (tiles / "wood/backdrop.tmx").write_text("<map/>", encoding="utf-8")
             found = level_files(tiles)
         self.assertEqual(tuple(f"assets/tiles/{name}" for name in ("wood-1.level", "wood/backdrop.tmx", "wood/den.tmx", "wood/glade.tmx")), found)

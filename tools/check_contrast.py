@@ -182,7 +182,7 @@ FAIRY_BODY_FRAMES = java_int(FAIRY_JAVA, 'BODY_FRAMES')
 FAIRY_SELF_RADIUS = java_float(FAIRY_JAVA, 'SELF_RADIUS')
 FAIRY_GLOW_PAD, FAIRY_GLINT_GROW = java_float(FAIRY_JAVA, 'GLOW_PAD'), java_float(FAIRY_JAVA, 'GLINT_GROW')
 FAIRY_GLINT_SIZE = java_int(FAIRY_JAVA, 'GLINT_SIZE')
-FAIRY_SWEEP = (64, 40, 328, 48)  # x step, y from, y to, y step: one in every 4 x 3 tiles of every map
+FAIRY_SWEEP = (64, 40, 328, 48)  # x step, y from, y to, y step: one in every 4 x 3 tiles of every level (its x: `fairy_start`)
 FAIRY_TARGET = 16  # the glints are measured on a lever-sized target's corners
 RGB = 3  # colour channels of a pixel, without alpha
 CHANNEL_MAX = 255
@@ -1711,11 +1711,17 @@ def fairy_cases():
     return cases
 
 
+def fairy_start(root, step):
+    """The first sweep x of a map. The grid is the level's, not the map's: a room with its own map (#977) starts `backdropx` into it, so
+    the points stay where they were in the long map and do not follow the room."""
+    return -tmx.backdrop_x(root) % step
+
+
 def swept_scene(pairs, scene, step_x, y_from, y_to, step_y, size):
     """swept_outline over a Scene: at every sweep x, every steady camera at which x is on screen (SWEEP_CAMERA_STEP apart) and
     every drift phase; the strip of background around x is composited as the game draws it. (outline, x, y, camera)."""
     worst = (1.0, 0, 0, None)
-    for x in range(0, scene.size[0] - size, step_x):
+    for x in range(fairy_start(scene.root, step_x), scene.size[0] - size, step_x):
         key = (x, size)
         if key not in scene.strips:
             box = (x - 1, 0, x + size + 1, scene.size[1])

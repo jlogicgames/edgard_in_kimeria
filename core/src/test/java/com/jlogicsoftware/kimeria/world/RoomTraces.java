@@ -29,7 +29,7 @@ import java.util.Random;
  * of its long room, {@code beginLeaving}, {@code enterNextRoom}. The harness begins each level as the game does (an empty pending inventory), so a record does not depend on the room that ran before. Seeds are keyed by room name alone (names are unique in the game), so they
  * do not move with the map a room stands in. The hash adds the objects up, so it does not depend on the order of the object list.
  * <p>
- * The record is {@code src/test/resources/baseline/traces.txt}; {@link RoomTracesTest} and the Gradle task {@code roomTraces} read and write it.
+ * The record is {@code src/test/resources/baseline/<level>/traces.txt}; {@link RoomTracesTest} and the Gradle task {@code roomTraces} read and write it.
  */
 final class RoomTraces {
     static final int BLIND = 100, ARMED = 20, RUNS = BLIND + ARMED;
