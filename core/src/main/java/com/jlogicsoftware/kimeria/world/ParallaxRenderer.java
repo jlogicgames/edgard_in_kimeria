@@ -77,7 +77,7 @@ public final class ParallaxRenderer {
     }
 
     /** The room to draw from now on. The clouds drift on across the change: the shared layers are one picture for the whole level. */
-    void enter(RoomMap next) {
+    public void enter(RoomMap next) {
         room = next.map;
         originX = -next.backdropX();
     }
@@ -138,7 +138,7 @@ public final class ParallaxRenderer {
     private static float layerBaseX(SceneryLayer layer, float camX, float originX) { return worldX(layer.offsetX, layer.parallaxX, camX, originX); }
 
     /** World x of the shared layer {@code index}'s origin in the current room. */
-    float sharedBaseX(int index, float camX) { return layerBaseX(map.sceneryLayers.get(index), camX, originX); }
+    public float sharedBaseX(int index, float camX) { return layerBaseX(map.sceneryLayers.get(index), camX, originX); }
 
     /** World y of a scenery layer's origin for the camera's true top edge (D154, not snapped) in the room whose floor camera top is {@code originY}. */
     public static float layerBaseY(SceneryLayer layer, float camTop, float originY) { return worldY(layer.offsetY, layer.parallaxY, camTop, originY); }

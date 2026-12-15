@@ -702,6 +702,7 @@ class AllocationBudgetTest {
         Wind wind = level.wind();
         CrownGlintFx glints = level.glints();
         ParallaxRenderer parallax = new ParallaxRenderer(level.worldMap());
+        parallax.enter(level.roomMaps().get(level.currentRoomIndex()));
         int mid = WindSpots.layerIndex(level.worldMap(), CrownGlintFx.MID), grove = WindSpots.layerIndex(level.worldMap(), CrownGlintFx.GROVE);
         ParallaxRenderer.LayerOverlay overlay = new ParallaxRenderer.LayerOverlay() {
             @Override public void afterLayer(com.badlogic.gdx.graphics.g2d.Batch b, int layer, float baseX, float baseY) {
@@ -717,9 +718,9 @@ class AllocationBudgetTest {
             view.x = room.x + Math.max(0, room.width - view.width) * sweep(t);
             wind.update(STEP);
             view.y = originY * sweep(t); // the camera eases between the room top and the floor camera top (D154), never snapped
-            glints.setLayerBase(CrownGlintFx.MID, ParallaxRenderer.layerBaseX(level.worldMap().sceneryLayers.get(mid), view.x),
+            glints.setLayerBase(CrownGlintFx.MID, parallax.sharedBaseX(mid, view.x),
                 ParallaxRenderer.layerBaseY(level.worldMap().sceneryLayers.get(mid), view.y, originY));
-            glints.setLayerBase(CrownGlintFx.GROVE, ParallaxRenderer.layerBaseX(level.worldMap().sceneryLayers.get(grove), view.x),
+            glints.setLayerBase(CrownGlintFx.GROVE, parallax.sharedBaseX(grove, view.x),
                 ParallaxRenderer.layerBaseY(level.worldMap().sceneryLayers.get(grove), view.y, originY));
             glints.update(STEP, wind, view);
             parallax.renderBack(batch, view, originY, overlay);
