@@ -143,7 +143,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     static final String DROP_SOUND = "spider_drop", REEL_SOUND = "spider_reel", SNAP_SOUND = "spider_snap";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES], wallFrames = new TextureRegion[WALL_FRAMES];
-    private final TextureRegion bodyFrame, silkTile, silkTexel;
+    private final TextureRegion silkTile, silkTexel;
     private final Route route;
     private final Rectangle pounceScratch = new Rectangle(), fangScratch = new Rectangle(), nearScratch = new Rectangle(),
         dropScratch = new Rectangle(), selfScratch = new Rectangle();
@@ -840,7 +840,7 @@ public class Spider extends BodyEnemy<Spider.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) { renderSnap(batch); renderBody(batch); return; }
+        if (current == State.DEAD || current == State.BURN) { renderSnap(batch); renderBody(batch, frames[DEAD_FRAME]); return; }
         if (isThreadPose()) {
             float y = position.y + bob();
             renderThread(batch, route.threadX[dropSide], route.anchorY[dropSide], y);
@@ -880,23 +880,8 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     /** The body: the flip, the cross-fade into the body sheet, the swing about the belly, and while burning a darkening tint. */
-    private void renderBody(Batch batch) {
-        float lift = deadClock < FLIP_SECONDS ? FLIP_LIFT * MathUtils.sin(MathUtils.PI * deadClock / FLIP_SECONDS) : 0;
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y - lift;
-        float scaleX = facingRight ? 1 : -1;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- authoring ----------------------------------------------------------------------------------------------------
 

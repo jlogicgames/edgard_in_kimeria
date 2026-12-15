@@ -178,7 +178,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         READ_SOUND = "wolf_read", POUNCE_SOUND = "wolf_pounce", FLINCH_SOUND = "wolf_flinch", LEAP_SOUND = "wolf_leap";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
-    private final TextureRegion bodyFrame;
     private final Route route;
     private final float spawnX;
     private final Rectangle boxScratch = new Rectangle(), nearScratch = new Rectangle(),
@@ -1159,7 +1158,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) { renderBody(batch); return; }
+        if (current == State.DEAD || current == State.BURN) { renderBody(batch, frames[DEAD_FRAME]); return; }
         float dx = current == State.WINDUP || current == State.HOLD ? (facingRight ? -DRAW_BACK : DRAW_BACK) : 0;
         TextureRegion frame = frames[frameIndex()];
         float lift = current == State.HOP ? HOP_LIFT * MathUtils.sin(MathUtils.PI * Math.min(1, stateClock / HOP_SECONDS)) : 0;
@@ -1169,23 +1168,11 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     }
 
     /** The body: the drop, the cross-fade into the body sheet, the twitch, and while burning a darkening tint. */
-    private void renderBody(Batch batch) {
-        float lift = deadClock < FLIP_SECONDS ? FLIP_LIFT * MathUtils.sin(MathUtils.PI * deadClock / FLIP_SECONDS) : 0;
-        float shift = twitch(), y = position.y - lift;
-        float drawX = facingRight ? position.x + shift : position.x + SIDES * PIVOT_X + shift;
-        float width = facingRight ? FRAME_WIDTH : -FRAME_WIDTH;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[DEAD_FRAME], drawX, y, width, FRAME_HEIGHT);
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, width, FRAME_HEIGHT);
-        }
-        batch.setPackedColor(saved);
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) {
+        float shift = twitch(), y = position.y - flipLift(FLIP_SECONDS, FLIP_LIFT);
+        if (facingRight) batch.draw(frame, position.x + shift, y, FRAME_WIDTH, FRAME_HEIGHT);
+        else batch.draw(frame, position.x + SIDES * PIVOT_X + shift, y, -FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     // ---- load-time checks (D115, D158) ---------------------------------------------------------------------------------

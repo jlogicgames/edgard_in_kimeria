@@ -129,7 +129,6 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         WINDUP_LONG_SOUND = "flying_beetle_windup_long", DIVE_SOUND = "flying_beetle_dive";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
-    private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
     /** What its line crosses and it flies over (D146); set once at load, empty on a clear line. */
     private Rectangle[] climbed = NOTHING;
@@ -629,7 +628,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) { renderBody(batch); return; }
+        if (current == State.DEAD || current == State.BURN) { renderBody(batch, frames[DEAD_FRAME]); return; }
         if (summon == null) draw(batch); // a live summoned one is drawn by its boss, in front of the treant
     }
 
@@ -647,24 +646,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
      * The body: the cross-fade from the active {@code dead} frame into the body sheet, the swing about the bottom of the shell,
      * and while burning a darkening tint. Nothing allocates; the batch colour is put back.
      */
-    private void renderBody(Batch batch) {
-        // Facing left the frame is mirrored about its origin by a negative scale; this x puts the mirrored frame where Actor's
-        // mirror about pivotX() puts it, so the pivot stays under the shell either way.
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y;
-        float scaleX = facingRight ? 1 : -1;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, FRAME_HEIGHT, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, PIVOT_X, FRAME_HEIGHT, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     /**
      * The load checks (D145, D146), on the 40x32 monster whatever the object's size, all along its route: its range inside the

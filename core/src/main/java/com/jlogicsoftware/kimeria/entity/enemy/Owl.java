@@ -91,7 +91,6 @@ public class Owl extends BodyEnemy<Owl.State> {
     private static final Hitbox STANDING_HITBOX = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT), LYING_HITBOX = Hitbox.rect(LYING_X, LYING_Y, LYING_WIDTH, LYING_HEIGHT);
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES + 1];
-    private final TextureRegion bodyFrame;
     private final float spawnX, spawnY, phase;
     private final boolean trunkLeft;
     private final Rectangle boxScratch = new Rectangle();
@@ -387,29 +386,15 @@ public class Owl extends BodyEnemy<Owl.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) { renderBody(batch); return; }
+        if (current == State.DEAD || current == State.BURN) { renderBody(batch, frames[frameIndex()]); return; }
         TextureRegion frame = frames[frameIndex()];
         float y = position.y + bob();
         if (facingRight) batch.draw(frame, position.x, y, FRAME_WIDTH, FRAME_HEIGHT);
         else batch.draw(frame, position.x + SIDES * pivotX(), y, -FRAME_WIDTH, FRAME_HEIGHT);
     }
 
-    private void renderBody(Batch batch) {
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y;
-        float scaleX = facingRight ? 1 : -1;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[frameIndex()], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     // ---- load-time checks (D250) ---------------------------------------------------------------------------------------------
 

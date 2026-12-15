@@ -2,7 +2,6 @@ package com.jlogicsoftware.kimeria.entity.enemy;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
@@ -90,7 +89,6 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         CLINK_SOUND = "hedgehog_clink", DEATH_SOUND = "bounce";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
-    private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
     private final Rectangle nearScratch = new Rectangle(), hearScratch = new Rectangle();
     private float frameClock, lostClock, speckDue, warningTotal;
@@ -319,7 +317,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) renderBody(batch);
+        if (current == State.DEAD || current == State.BURN) renderBody(batch, frames[DEAD_FRAME]);
         else {
             TextureRegion frame = frames[frameIndex()];
             if (facingRight) batch.draw(frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
@@ -327,23 +325,8 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         }
     }
 
-    private void renderBody(Batch batch) {
-        float lift = deadClock < FLIP_SECONDS ? FLIP_LIFT * MathUtils.sin(MathUtils.PI * deadClock / FLIP_SECONDS) : 0;
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y - lift;
-        float scaleX = facingRight ? 1 : -1;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- load-time checks (D221) -----------------------------------------------------------------------------------
 
