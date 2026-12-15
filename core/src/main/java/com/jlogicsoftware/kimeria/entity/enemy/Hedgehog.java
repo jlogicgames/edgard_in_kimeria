@@ -217,8 +217,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     private void startRoll() {
         facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
         enter(State.ROLL);
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? ROLL_LONG_SOUND : ROLL_SOUND);
     }
 

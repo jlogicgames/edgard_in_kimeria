@@ -151,14 +151,9 @@ public class Owl extends BodyEnemy<Owl.State> {
     private void startClock() {
         current = State.SHUT;
         stateClock = phase;
-        warningTotal = sampleWarning();
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (stateClock >= SHUT_SECONDS) { current = State.LIDS; stateClock -= SHUT_SECONDS; }
         if (current == State.LIDS && stateClock >= warningTotal) { current = State.OPEN; stateClock -= warningTotal; }
-    }
-
-    private float sampleWarning() {
-        TrapWarnings warnings = game.trapWarnings();
-        return warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
     }
 
     @Override protected void enter(State state) {
@@ -207,7 +202,7 @@ public class Owl extends BodyEnemy<Owl.State> {
         if (current == State.SHUT && stateClock >= SHUT_SECONDS) {
             stateClock -= SHUT_SECONDS;
             current = State.LIDS;
-            warningTotal = sampleWarning();
+            warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
             if (game.playSounds() && heroPresent() && Math.abs(heroCentreX() - eyeX()) <= HEARING_RANGE)
                 game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? LIDS_LONG_SOUND : LIDS_SOUND);
         }
@@ -316,7 +311,7 @@ public class Owl extends BodyEnemy<Owl.State> {
         if (u >= 1f) {
             position.set(spawnX, spawnY);
             enter(State.SHUT);
-            warningTotal = sampleWarning();
+            warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         }
     }
 

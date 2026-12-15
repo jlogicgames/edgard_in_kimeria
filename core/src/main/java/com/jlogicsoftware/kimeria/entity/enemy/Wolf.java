@@ -623,8 +623,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         lungeToX = reachableEnd();
         enter(State.WINDUP);
         if (level != null) level.wolfFx().skid(centreX(), floorY(), facingRight ? 1 : -1);
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.BITE_WARNING_SECONDS) : TrapWarnings.BITE_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.BITE_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.BITE_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
         bayClock = 0;
         bayed = false;
@@ -823,14 +822,9 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         float muzzleOffset = way > 0 ? MUZZLE_X : SIDES * PIVOT_X - MUZZLE_X;
         readX = MathUtils.clamp(muzzle - muzzleOffset, rangeNeg, rangePos);
         airAnswered = true;
-        tellTotal = tell(TrapWarnings.WOLF_READ_SECONDS);
+        tellTotal = warningSeconds(TrapWarnings.WOLF_READ_SECONDS);
         enter(State.READ);
         if (game.playSounds()) game.playSound(READ_SOUND);
-    }
-
-    private float tell(float base) {
-        TrapWarnings warnings = game.trapWarnings();
-        return warnings != null ? warnings.duration(base) : base;
     }
 
     /** It brakes and lifts its head after him, marks on the floor where he will land; then it runs there. */
@@ -853,7 +847,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
      * jaws, never its back, are toward him: for a spot behind it, it springs back to it still facing him.
      */
     private void startPounce(Rectangle hero) {
-        float total = tell(TrapWarnings.WOLF_POUNCE_SECONDS), t = total + POUNCE_SECONDS, g = player.gravityPerSecond(), floor = floorY();
+        float total = warningSeconds(TrapWarnings.WOLF_POUNCE_SECONDS), t = total + POUNCE_SECONDS, g = player.gravityPerSecond(), floor = floorY();
         float x = hero.x + hero.width / 2f + player.velocity.x * t;
         float feet = Math.min(floor, hero.y + hero.height + player.velocity.y * t + g * t * t / SIDES);
         float aim = MathUtils.clamp(feet - hero.height / 2f, floor - POUNCE_HIGH, floor - (FRAME_HEIGHT - JAW_CENTRE_Y));
@@ -962,7 +956,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         facingRight = !heroLeft;
         fromX = position.x;
         toX = end;
-        tellTotal = tell(TrapWarnings.WOLF_FLINCH_SECONDS);
+        tellTotal = warningSeconds(TrapWarnings.WOLF_FLINCH_SECONDS);
         enter(State.FLINCH);
         if (game.playSounds()) game.playSound(FLINCH_SOUND);
         return true;

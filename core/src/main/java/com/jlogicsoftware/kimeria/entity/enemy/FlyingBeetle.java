@@ -454,8 +454,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         enter(State.WINDUP);
         diveFromX = cx; diveFromY = cy; diveToX = heroX; diveToY = endY; diveSurface = surface;
         if (Math.abs(heroX - cx) >= 1) facingRight = heroX > cx;
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
         return true;
     }

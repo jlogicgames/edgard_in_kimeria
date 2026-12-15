@@ -558,8 +558,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     private void startWarning() {
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.BITE_WARNING_SECONDS) : TrapWarnings.BITE_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.BITE_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.BITE_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
     }
 

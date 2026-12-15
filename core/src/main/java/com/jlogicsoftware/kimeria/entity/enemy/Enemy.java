@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
+import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -209,6 +210,12 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
 
     /** Switches to the enemy's defeat animation; the enemy is removed once it finishes. */
     protected abstract void setDefeated();
+
+    /** The length of a warning of {@code base} seconds as the longer-warnings assist has it: the shared sample every monster's wind-up takes once. */
+    protected float warningSeconds(float base) {
+        TrapWarnings warnings = game.trapWarnings();
+        return warnings != null ? warnings.duration(base) : base;
+    }
 
     /** The sum of a timed sequence's step lengths. */
     protected static float totalOf(float[] seconds) {

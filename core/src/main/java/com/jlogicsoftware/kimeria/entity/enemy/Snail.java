@@ -274,8 +274,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     /** It commits: the shared warning, sampled once, its facing locked; the spit follows whatever the hero does. */
     private void commit() {
         enter(State.WINDUP);
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
     }
 

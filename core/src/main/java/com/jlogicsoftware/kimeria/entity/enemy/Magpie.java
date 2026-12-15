@@ -305,8 +305,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private void commit() {
         enter(State.WINDUP);
         faceHero();
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         chooseSpot();
         shadowOn = true;
         shadowClock = 0;
