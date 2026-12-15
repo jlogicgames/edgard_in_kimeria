@@ -3,8 +3,10 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.KimeriaGame;
+import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.entity.WorldObject;
+import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
@@ -17,22 +19,25 @@ import java.util.Random;
  * The trace of a seeded blind run (#977, D286): what a room does to a hero who holds right and jumps at random, kept exactly, so a change
  * that must not alter play (a refactor of {@code Level} or of the monsters) can be shown not to. One trace is the end of the run (passed,
  * died, timed out), the frame it ended on, the hero's last position from the room's left and top edge as float bits, and a hash over every
- * frame of the hero's and all the objects' positions from the room's edge. The hash notices a difference in the middle of a run that ends
- * alike. Everything is relative to the room, so the record holds whether or not the room lies at x 0 (a moved room only differs by rounding;
- * the report mode counts that).
+ * frame of the hero's and all the objects' positions from the room's edge, and of each monster's, escalator's and falling platform's state,
+ * facing and velocity. The hash notices a difference in the middle of a run that ends alike. Positions are taken from the room's edge, but a room moved to x 0 still differs by rounding
+ * (about 1.6 % of the frames), so after such a move only the end and the frame of a run can be compared (the report mode counts the rest).
  * <p>
- * Every Forest room is run {@link #RUNS} times, caves included. A cave is entered as the game enters it: the hero stands in the decoy portal
- * of its long room, {@code beginLeaving}, {@code enterNextRoom}. Each room opens on an empty inventory (the harness shares one between levels, and a
- * pickup left pending there by an earlier room would be missing from the next level that is built). Seeds are keyed by room name alone (names are unique in the game), so they
+ * Every Forest room is run {@link #RUNS} times, caves included: the first {@link #BLIND} runs are blind (the hero holds right and jumps at
+ * random and dies as the game has it), the others are armed: the hero cannot be hurt, turns back now and then, swings the sword and shoots, so
+ * monsters are killed by the blade, by fire and by a stomp, and their bodies are crumbled, burnt and passed. A cave is entered as the game enters it: the hero stands in the decoy portal
+ * of its long room, {@code beginLeaving}, {@code enterNextRoom}. The harness begins each level as the game does (an empty pending inventory), so a record does not depend on the room that ran before. Seeds are keyed by room name alone (names are unique in the game), so they
  * do not move with the map a room stands in. The hash adds the objects up, so it does not depend on the order of the object list.
  * <p>
  * The record is {@code src/test/resources/baseline/traces.txt}; {@link RoomTracesTest} and the Gradle task {@code roomTraces} read and write it.
  */
 final class RoomTraces {
-    static final int RUNS = 100;
+    static final int BLIND = 100, ARMED = 20, RUNS = BLIND + ARMED;
     private static final long SEED = 0x6B1D_529AL;
     private static final int MAX_FRAMES = 25 * 60;
     private static final int DELAY_FRAMES = 120, JUMP_MIN = 25, JUMP_SPAN = 60, JUMP_HOLD_FRAMES = 14;
+    /** The armed hero: how often he turns back (1 in so many frames) and for how long, swings, shoots, and when his fire is refilled. */
+    private static final int TURN_ODDS = 150, TURN_FRAMES = 60, SWING_ODDS = 25, SHOOT_ODDS = 60, REFILL_FRAMES = 300, AMMO = 3;
 
     /** A room to run: its map, its name, and for a cave the long room that holds its portal and the portal's name. */
     record Room(String map, String name, String longRoom, String side) {
@@ -76,7 +81,6 @@ final class RoomTraces {
 
     /** The room as the game opens it for a first visit: a straight room by walking to it, a cave through its portal. */
     Level open(Room room) {
-        harness.game().artifacts().clear(); // the harness's inventory is shared by every level it builds: a pickup left pending by an earlier room would be missing here
         if (!room.cave()) return harness.room(room.map(), room.name());
         Level level = harness.room(room.map(), room.longRoom());
         Rectangle portal = level.roomLayout.decoyNamed(room.side()).rect();
@@ -89,15 +93,21 @@ final class RoomTraces {
         return level;
     }
 
-    /** All {@link #RUNS} traces of a room on one level that is reset between runs, as {@code BlindRunnerTest} runs it. */
+    /**
+     * All {@link #RUNS} traces of a room on one level that is reset between runs, as {@code BlindRunnerTest} runs it, in the order of the record. The
+     * armed runs go first: a cave opens its way back after 15 deaths in a row in the stay (#872), a portal at the left that only a hero who turns
+     * back reaches, and the armed hero cannot die, so he must meet the cave as a fresh level has it. The blind runs, which only die or pass to the
+     * right, are not changed by the armed ones before them.
+     */
     List<Trace> record(Room room) {
         Level level = open(room);
-        List<Trace> traces = new ArrayList<>(RUNS);
-        for (int run = 0; run < RUNS; run++) {
+        Trace[] traces = new Trace[RUNS];
+        for (int i = 0; i < RUNS; i++) {
+            int run = (i + BLIND) % RUNS;
             level.resetCurrentRoom(fresh());
-            traces.add(run(level, room.name(), run));
+            traces[run] = run(level, room.name(), run);
         }
-        return traces;
+        return List.of(traces);
     }
 
     /** The same run on a level built for it alone, never reset. */
@@ -109,6 +119,14 @@ final class RoomTraces {
 
     private Trace run(Level level, String key, int index) {
         Random random = new Random(seed(key, index));
+        boolean armed = index >= BLIND;
+        harness.invulnerable = armed;
+        try { return run(level, random, armed); } finally { harness.invulnerable = false; harness.held.clear(); harness.pressed.clear(); }
+    }
+
+    private Trace run(Level level, Random random, boolean armed) {
+        int turnLeft = 0;
+        if (armed) level.rangedStock.restore(AMMO);
         int delay = random.nextInt(DELAY_FRAMES), k = JUMP_MIN + random.nextInt(JUMP_SPAN), jumpFramesLeft = 0;
         Player player = level.player;
         Rectangle room = level.currentRoomBounds(), flag = levelEnd(level, room);
@@ -120,6 +138,13 @@ final class RoomTraces {
                 if (jumpFramesLeft == 0 && player.isOnGround() && random.nextInt(k) == 0) jumpFramesLeft = JUMP_HOLD_FRAMES;
                 if (jumpFramesLeft > 0) { harness.held.add(Input.Keys.J); jumpFramesLeft--; }
                 if (player.canInteract()) harness.held.add(Input.Keys.W);
+            }
+            if (armed) {
+                if (turnLeft == 0 && random.nextInt(TURN_ODDS) == 0) turnLeft = TURN_FRAMES;
+                if (turnLeft > 0) { turnLeft--; harness.held.remove(Input.Keys.D); harness.held.add(Input.Keys.A); }
+                if (random.nextInt(SWING_ODDS) == 0) { harness.held.add(Input.Keys.K); harness.pressed.add(Input.Keys.K); }
+                if (random.nextInt(SHOOT_ODDS) == 0) { harness.held.add(Input.Keys.L); harness.pressed.add(Input.Keys.L); }
+                if (frame % REFILL_FRAMES == REFILL_FRAMES - 1) level.rangedStock.restore(AMMO);
             }
             level.update(HeadlessLevelHarness.STEP);
             hash = mix(hash + frameHash(level, room));
@@ -133,13 +158,24 @@ final class RoomTraces {
         return new Trace(end, frame, Float.floatToIntBits(player.position.x - room.x), Float.floatToIntBits(player.position.y - room.y), hash);
     }
 
-    /** The hero's place and the sum of every live object's place and kind, all from the room's left and top edge. */
+    /** One object's kind, place from the room's edge, facing and, for an actor, its state; for a monster also whether it is defeated and its velocity. */
+    private static long entity(Entity e, Rectangle room) {
+        long state = e.facingRight ? 1 : 2;
+        if (e instanceof Actor<?> a && a.getState() != null) state += 31L * a.getState().name().hashCode();
+        if (e instanceof Enemy<?> m) state = state * 31 + (m.isDefeated() ? 1 : 0) + Float.floatToIntBits(m.velocity.x) * 17L + Float.floatToIntBits(m.velocity.y) * 19L;
+        return mix(mix(state) + mix(e.getClass().getSimpleName().hashCode())
+            + mix(Float.floatToIntBits(e.position.x - room.x) * 0x9E3779B1L + Float.floatToIntBits(e.position.y - room.y)));
+    }
+
+    /** The hero's place and the sum of every live object's state (the escalators and falling platforms, which are lists of their own, too), all from the room's left and top edge. */
     private static long frameHash(Level level, Rectangle room) {
         long sum = 0;
+        for (int i = 0; i < level.escalators.size(); i++) sum += entity(level.escalators.get(i), room);
+        for (int i = 0; i < level.fallingPlatforms.size(); i++) sum += entity(level.fallingPlatforms.get(i), room);
         for (int i = 0; i < level.objects.size(); i++) {
             WorldObject o = level.objects.get(i);
             if (!(o instanceof Entity e) || e.isRemoved()) continue;
-            sum += mix(mix(o.getClass().getSimpleName().hashCode()) + mix(Float.floatToIntBits(e.position.x - room.x) * 0x9E3779B1L + Float.floatToIntBits(e.position.y - room.y)));
+            sum += entity(e, room);
         }
         Player p = level.player;
         return mix(mix(Float.floatToIntBits(p.position.x - room.x) * 0x9E3779B1L + Float.floatToIntBits(p.position.y - room.y)) + sum);

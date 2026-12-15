@@ -1,0 +1,62 @@
+Beetle stomp while falling: removed at 5, DEAD, box 296.000 304.000, rock 0.0000, hero vy -322.8, cea4ba3c43e3f99c
+Beetle stomp lying: removed at 92, DEAD, box 296.000 304.000, rock 0.0000, hero vy -322.8, 78932359005e289b
+Beetle sword on the body: removed at 91, DEAD, box 296.000 304.000, rock 0.0000, hero vy 0.0, 9789b45fd72587bc
+Beetle fire on the body: removed at 108, BURN, box 296.000 304.000, rock 0.0000, hero vy 0.0, 38a2433b4e7fb2a0
+Beetle crumble on the body: removed at 91, DEAD, box 296.000 304.000, rock 0.0000, hero vy 0.0, c2d36a24c6d908f6
+Beetle passed by a monster: removed never, DEAD, box 296.000 304.000, rock 7.4721, hero vy 0.0, f70362d103354594
+Beetle revisit: before CRAWL at 335.599 304.000 facing right; put back CRAWL at 320.000 304.000 facing left; 90 frames on CRAWL at 284.001 304.000 facing left, hash 2d72a12fbea36ece
+Hedgehog stomp while falling: removed at 5, DEAD, box 299.999 304.000, rock 0.0000, hero vy -322.8, 6de5815f4d27aafa
+Hedgehog stomp lying: removed at 92, DEAD, box 299.999 304.000, rock 0.0000, hero vy -322.8, 6e4b9ddcee2eac2a
+Hedgehog sword on the body: removed at 91, DEAD, box 299.999 304.000, rock 0.0000, hero vy 0.0, 8b3cce5b64149a56
+Hedgehog fire on the body: removed at 108, BURN, box 299.999 304.000, rock 0.0000, hero vy 0.0, 2a2f3b9daef4a2e6
+Hedgehog crumble on the body: removed at 91, DEAD, box 299.999 304.000, rock 0.0000, hero vy 0.0, 856f8aa5d3cd7ed1
+Hedgehog passed by a monster: removed never, DEAD, box 299.999 304.000, rock 7.4721, hero vy 0.0, 7b961be42fd969f2
+Hedgehog revisit: before SHUFFLE at 327.335 304.000 facing right; put back SHUFFLE at 320.000 304.000 facing left; 90 frames on SHUFFLE at 289.999 304.000 facing left, hash c4c11e34688a9f07
+Snail stomp while falling: removed at 5, DEAD, box 307.999 304.000, rock 0.0000, hero vy -322.8, cf674da65b1bee79
+Snail stomp lying: removed at 92, DEAD, box 307.999 304.000, rock 0.0000, hero vy -322.8, 4ebc89e99328dc2b
+Snail sword on the body: removed at 91, DEAD, box 307.999 304.000, rock 0.0000, hero vy 0.0, 2cae7b160da387e9
+Snail fire on the body: removed at 108, BURN, box 307.999 304.000, rock 0.0000, hero vy 0.0, 1a57ecbe11faa142
+Snail crumble on the body: removed at 91, DEAD, box 307.999 304.000, rock 0.0000, hero vy 0.0, ef5cf3ea2a24ac28
+Snail passed by a monster: removed never, DEAD, box 307.999 304.000, rock 7.4721, hero vy 0.0, 2f6b812885f6aeb9
+Snail revisit: before CRAWL at 286.001 304.000 facing right; put back CRAWL at 320.000 304.000 facing left; 90 frames on CRAWL at 301.999 304.000 facing left, hash ed598b7c00c0008b
+Owl stomp while falling: removed never, DEAD, box 496.000 288.000, rock 7.4721, hero vy 0.0, 2f42c4f019e25aec
+Owl stomp lying: removed at 92, DEAD, box 496.000 288.000, rock 0.0000, hero vy -322.8, 8a4f55b6c19f6c57
+Owl sword on the body: removed at 91, DEAD, box 496.000 288.000, rock 0.0000, hero vy 0.0, b7e76604501a8a65
+Owl fire on the body: removed at 108, BURN, box 496.000 288.000, rock 0.0000, hero vy 0.0, 6bd0b8b0e06c9961
+Owl crumble on the body: removed at 91, DEAD, box 496.000 288.000, rock 0.0000, hero vy 0.0, fdec7671c9cab79a
+Owl passed by a monster: removed never, DEAD, box 496.000 288.000, rock 7.4721, hero vy 0.0, 23406bad8d0e2149
+Owl revisit: before SHUT at 496.000 64.000 facing right; put back SHUT at 496.000 64.000 facing right; 90 frames on SHUT at 496.000 64.000 facing right, hash 81cbdacf4140d756
+Magpie stomp while falling: removed never, DEAD, box 512.000 296.000, rock 7.4721, hero vy 0.0, 715094e28952d600
+Magpie stomp lying: removed at 92, DEAD, box 512.000 296.000, rock 0.0000, hero vy -322.8, 760d0d4c95f85e3c
+Magpie sword on the body: removed at 91, DEAD, box 512.000 296.000, rock 0.0000, hero vy 0.0, 5c2789374b995134
+Magpie fire on the body: removed at 108, BURN, box 512.000 296.000, rock 0.0000, hero vy 0.0, 238adfcd4f33b2bb
+Magpie crumble on the body: removed at 91, DEAD, box 512.000 296.000, rock 0.0000, hero vy 0.0, 398863024711adaf
+Magpie passed by a monster: removed never, DEAD, box 512.000 296.000, rock 7.4721, hero vy 0.0, 9e545819df7ebff3
+Magpie revisit: before PLAY at 512.000 136.000 facing right; put back PLAY at 512.000 136.000 facing right; 90 frames on PLAY at 512.000 136.000 facing right, hash 3d24257b11528ede
+FlyingBeetle stomp while falling: removed at 6, DEAD, box 276.001 245.430, rock 0.0000, hero vy -322.8, d8865371315bf854
+FlyingBeetle stomp lying: removed at 92, DEAD, box 276.001 288.000, rock 0.0000, hero vy -322.8, d3fb6ba9dc0088a9
+FlyingBeetle sword on the body: removed at 91, DEAD, box 276.001 288.000, rock 0.0000, hero vy 0.0, 01eb08d89b673856
+FlyingBeetle fire on the body: removed at 108, BURN, box 276.001 288.000, rock 0.0000, hero vy 0.0, 0b373f06b9e9e14a
+FlyingBeetle crumble on the body: removed at 91, DEAD, box 276.001 288.000, rock 0.0000, hero vy 0.0, 2fb8886464067261
+FlyingBeetle passed by a monster: removed never, DEAD, box 276.001 288.000, rock 7.4721, hero vy 0.0, fccf531bb21b4b72
+FlyingBeetle revisit: before PATROL at 333.334 242.000 facing left; put back PATROL at 316.000 242.000 facing left; 90 frames on PATROL at 256.001 242.000 facing left, hash 1070a127fb9fcd21
+Spider stomp while falling: removed at 5, DEAD, box 291.200 304.000, rock 0.0000, hero vy -322.8, b493836cc3f8bdd2
+Spider stomp lying: removed at 92, DEAD, box 291.200 304.000, rock 0.0000, hero vy -322.8, 56a4fc4246c330dd
+Spider sword on the body: removed at 91, DEAD, box 291.200 304.000, rock 0.0000, hero vy 0.0, 2490b6a868ddfc9c
+Spider fire on the body: removed at 108, BURN, box 291.200 304.000, rock 0.0000, hero vy 0.0, 3a4cde41a137e89a
+Spider crumble on the body: removed at 91, DEAD, box 291.200 304.000, rock 0.0000, hero vy 0.0, dd7aba39d3e80c0c
+Spider passed by a monster: removed never, DEAD, box 291.200 304.000, rock 7.4721, hero vy 0.0, 034427d3d6811249
+Spider revisit: before CRAWL at 336.000 304.000 facing right; put back CRAWL at 320.000 304.000 facing left; 90 frames on CRAWL at 276.801 304.000 facing left, hash 60776b3b44a2bfaa
+Wolf stomp while falling: removed at 5, DEAD, box 599.999 296.000, rock 0.0000, hero vy -322.8, 03f5dec0a1443197
+Wolf stomp lying: removed at 92, DEAD, box 599.999 296.000, rock 0.0000, hero vy -322.8, 062c51ac8db6d81e
+Wolf sword on the body: removed at 91, DEAD, box 599.999 296.000, rock 0.0000, hero vy 0.0, 19978609f5bed88b
+Wolf fire on the body: removed at 108, BURN, box 599.999 296.000, rock 0.0000, hero vy 0.0, 8b6bb1a9516a88d9
+Wolf crumble on the body: removed at 91, DEAD, box 599.999 296.000, rock 0.0000, hero vy 0.0, 4d2377bf960b35cc
+Wolf passed by a monster: removed never, DEAD, box 599.999 296.000, rock 1.0000, hero vy 0.0, e94aeed9f5027eb5
+Wolf revisit: before TROT at 663.337 296.000 facing right; put back TROT at 640.000 296.000 facing left; 90 frames on TROT at 579.998 296.000 facing left, hash 41b15a82f54aa2ca
+Wolf killed in its lunge on the flat: removed never, DEAD, box 417.999 296.000, rock 1.0000, hero vy 0.0, e21d37c6e282af03
+Wolf killed late in its lunge on the flat: removed never, DEAD, box 417.999 296.000, rock 0.0000, hero vy 0.0, 2daa68a133b4bda0
+Wolf killed in its lunge at the steps: removed never, DEAD, box 577.998 296.000, rock 1.0000, hero vy 0.0, b18abc44dc4e902a
+Wolf killed in its lunge on the legs: removed never, DEAD, box 251.999 296.000, rock 0.0000, hero vy 0.0, d9923296a98e7d39
+Wolf killed in its lunge, the floor gone at the line's end: removed at 232, DEAD, box 850.001 371.950, rock 1.0000, hero vy 0.0, 21b68e68bbe134a9
+Wolf killed as it starts its lunge, the floor gone at the line's end: removed never, DEAD, box 790.001 296.000, rock 1.0000, hero vy 0.0, fe0a7ff16b5d4fcc

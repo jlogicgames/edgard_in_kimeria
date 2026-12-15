@@ -100,11 +100,11 @@ tasks.register<Test>("levelBaseline") {
 }
 // --- end levelBaseline
 
-// --- roomTraces (#977, D286): 100 seeded blind runs in each of the 81 Forest rooms against src/test/resources/baseline/traces.txt (RoomTracesTest).
+// --- roomTraces (#977, D286): 100 seeded blind and 20 armed runs in each of the 81 Forest rooms against src/test/resources/baseline/traces.txt (RoomTracesTest).
 // ./gradlew :core:roomTraces is the exact check; -Ptraces.report only counts the runs that differ per room (build/reports/room-traces.txt); -Ptraces.update rewrites the record.
 tasks.register<Test>("roomTraces") {
     group = "verification"
-    description = "Runs every Forest room 100 times with a seeded blind hero and compares with the committed traces; -Ptraces.report, -Ptraces.update."
+    description = "Runs every Forest room 120 times (100 blind, 20 armed) and compares with the committed traces; -Ptraces.report, -Ptraces.update."
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform()

@@ -20,12 +20,12 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The trace baseline of #977 (D286): {@link RoomTraces} runs every Forest room 100 times with a seeded blind hero and the result must equal the
+ * The trace baseline of #977 (D286): {@link RoomTraces} runs every Forest room 120 times, 100 with a seeded blind hero and 20 with an armed one, and the result must equal the
  * committed {@code src/test/resources/baseline/traces.txt}. Modes, by the system property {@code traces.mode} (Gradle: {@code ./gradlew :core:roomTraces}):
  * <ul>
  * <li>{@code exact} (default): every run equal in end, frame, position bits and hash. For steps that must not change play.</li>
  * <li>{@code report} ({@code -Ptraces.report}): never fails on a difference; counts per room the runs that differ in end, frame, position and hash, to
- * {@code build/reports/room-traces.txt}. For steps that move rooms to x 0, where a few runs differ by rounding.</li>
+ * {@code build/reports/room-traces.txt}. For steps that move rooms to x 0, where only the end and the frame of a run are comparable (rounding).</li>
  * <li>{@code update} ({@code -Ptraces.update}): rewrites the record.</li>
  * </ul>
  * {@code src/test/resources/baseline/README.md} says what the record holds. The other tests are the sample of {@code :core:test}: the record is the same
@@ -154,7 +154,10 @@ class RoomTracesTest {
     @Test void aFreshLevelGivesTheRunsOfAReusedOne() {
         for (Room room : sample()) {
             List<Trace> reused = traces.record(room);
-            for (int run = 0; run < 12; run++) assertNull(firstDifference(reused.get(run), traces.recordFresh(room, run)), room.name() + " run " + run + ": fresh against reused");
+            for (int run = 0; run < 12 + 12; run++) {
+                int n = run < 12 ? run : RoomTraces.BLIND + run - 12;   // twelve blind runs and the first twelve armed ones
+                assertNull(firstDifference(reused.get(n), traces.recordFresh(room, n)), room.name() + " run " + n + ": fresh against reused");
+            }
         }
     }
 
