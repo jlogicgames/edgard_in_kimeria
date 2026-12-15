@@ -118,9 +118,9 @@ class BeetleFxTest {
         assertTrue(top && leftFoot && rightFoot, "along the whole rim");
     }
 
-    /** D149: every particle of the ground beetle's burst stays inside the dome that kills, over the floor line, all its life. */
     private static final int BURST_FRAMES = 720;   // 3 s at 240 steps a second, over the longest life of a particle
 
+    /** D149: every particle of the ground beetle's burst stays inside the dome that kills, over the floor line, all its life. */
     @Test void everyParticleOfTheGroundBurstStaysInsideTheDome() {
         float centreX = 200, floor = 150, halfWidth = BeetleFx.BLAST_WIDTH / 2;
         for (long seed = 1; seed <= SEEDS; seed++) {

@@ -2,7 +2,6 @@ package com.jlogicsoftware.kimeria.entity.enemy;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
@@ -62,12 +61,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     /** The notice in body language: snout up, huff, up, huff (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {LOOK, HUFF, LOOK, HUFF};
     private static final float[] NOTICE_SECONDS = {.15f, .1f, .15f, .1f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** Rolled up (lethal), unrolling (soft), sniffing (soft): none of them is scaled by the assist. */
     public static final float ROLLED_SECONDS = 1.6f, UNROLL_SECONDS = .3f, SNIFF_SECONDS = 1.0f;
     /** The spines bristle between two frames this often while rolled up; the nose moves this often while it sniffs. */
@@ -90,12 +84,11 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         CLINK_SOUND = "hedgehog_clink", DEATH_SOUND = "bounce";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
-    private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
     private final Rectangle nearScratch = new Rectangle(), hearScratch = new Rectangle();
     private float frameClock, lostClock, speckDue, warningTotal;
     private boolean walkFrame, contactDue;
-    private int noticeStep, lastClink = NO_SWING;
+    private int lastClink = NO_SWING;
 
     public Hedgehog(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
         super(assets, game, "hedgehog", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.HedgehogFx.HEDGEHOG_CHIPS);
@@ -142,10 +135,8 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         enter(State.SHUFFLE);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = frameClock = speckDue = flameDue = 0;
-        noticeStep = 0;
+    @Override protected void entered() {
+        frameClock = speckDue = 0;
     }
 
     @Override
@@ -216,12 +207,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) startRoll();
     }
 
@@ -229,8 +215,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     private void startRoll() {
         facingRight = directionToPlayer(facingRight ? 1 : -1) > 0;
         enter(State.ROLL);
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? ROLL_LONG_SOUND : ROLL_SOUND);
     }
 
@@ -275,13 +260,12 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
 
     /**
      * The sword: soft, it kills it with the usual spray of blood ({@link Enemy#hitBySword}); rolled up, it clinks on the spines, once a
-     * swing, and kills nothing; on the body, it crumbles it.
+     * swing, and kills nothing.
      */
     @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) { crumble(); return; }
+    protected void strike(Level level) {
         if (isDefeated()) return;
-        if (current != State.ROLLED) { super.hitBySword(level); return; }
+        if (current != State.ROLLED) { super.strike(level); return; }
         int swingNumber = level.player.swingNumber();
         if (swingNumber == lastClink) return;
         lastClink = swingNumber;
@@ -319,7 +303,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) renderBody(batch);
+        if (current == State.DEAD || current == State.BURN) renderBody(batch, frames[DEAD_FRAME]);
         else {
             TextureRegion frame = frames[frameIndex()];
             if (facingRight) batch.draw(frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
@@ -327,23 +311,8 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         }
     }
 
-    private void renderBody(Batch batch) {
-        float lift = deadClock < FLIP_SECONDS ? FLIP_LIFT * MathUtils.sin(MathUtils.PI * deadClock / FLIP_SECONDS) : 0;
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y - lift;
-        float scaleX = facingRight ? 1 : -1;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- load-time checks (D221) -----------------------------------------------------------------------------------
 

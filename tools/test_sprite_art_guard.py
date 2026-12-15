@@ -253,6 +253,14 @@ class SpriteArtGuardTest(unittest.TestCase):
         self.assertFalse(guard.violations('effects/OwlFx.java', 'public final class OwlFx extends TwoPoolFx { }'))
         self.assertFalse(guard.violations('effects/RatFx.java', '// extends TwoPoolFx in a comment\nclass RatFx { }'))
 
+    def test_a_nested_qualified_or_anonymous_two_pool_subclass_fails(self):
+        owl = 'effects/OwlFx.java'
+        self.assertTrue(guard.violations(owl, 'public final class OwlFx extends TwoPoolFx { static class Inner extends TwoPoolFx { } }'))
+        self.assertTrue(guard.violations(owl, 'public final class OwlFx extends TwoPoolFx { static class Inner { } }'))
+        self.assertTrue(guard.violations('effects/RatFx.java', 'class RatFx extends com.jlogicsoftware.kimeria.effects.TwoPoolFx { }'))
+        self.assertTrue(guard.violations('effects/Other.java', 'class Other { Object o = new TwoPoolFx(1, 2, 3L, 4L) { }; }'))
+        self.assertTrue(guard.violations(owl, 'public final class OwlFx extends TwoPoolFx { Object o = new TwoPoolFx(1, 2, 3L, 4L) { }; }'))
+
     def test_the_shipped_two_pool_registry_is_true(self):
         self.assertEqual([], guard.two_pool_registry_issues(guard.ROOT))
         self.assertEqual(10, len(guard.TWO_POOL_SUBCLASSES))

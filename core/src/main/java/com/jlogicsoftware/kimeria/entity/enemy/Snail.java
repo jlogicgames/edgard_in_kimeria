@@ -2,7 +2,6 @@ package com.jlogicsoftware.kimeria.entity.enemy;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
@@ -64,12 +63,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     /** The notice in body language: stalks up, pulled in, up, pulled in (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {LOOK, BLINK, LOOK, BLINK};
     private static final float[] NOTICE_SECONDS = {.15f, .1f, .15f, .1f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** The spit frame holds this long; the reload runs from the spit, harmless and not scaled by the assist. */
     public static final float SPIT_SECONDS = .15f, RELOAD_SECONDS = 2.4f;
     /** While it reloads, the rest and blink frames alternate this often: a slow swallow. */
@@ -113,13 +107,11 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
     private final TextureRegion[] gobFrames = new TextureRegion[GOB_FRAMES];
-    private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
     private final Rectangle boxScratch = new Rectangle(), lineScratch = new Rectangle(), gobScratch = new Rectangle();
     private boolean gone;
     private float frameClock, lostClock, behindClock, reloadLeft, speckDue, swellDue, warningTotal;
     private boolean crawlFrame;
-    private int noticeStep;
 
     // The gob, one per snail (D106): plain fields, no allocation.
     private boolean gobActive, gobFalling, gobHitPending, gobRight;
@@ -172,10 +164,8 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         enter(State.CRAWL);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = frameClock = speckDue = swellDue = flameDue = 0;
-        noticeStep = 0;
+    @Override protected void entered() {
+        frameClock = speckDue = swellDue = 0;
     }
 
     @Override
@@ -239,12 +229,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.WATCH);
     }
 
@@ -286,8 +271,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     /** It commits: the shared warning, sampled once, its facing locked; the spit follows whatever the hero does. */
     private void commit() {
         enter(State.WINDUP);
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
     }
 
@@ -454,13 +438,6 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         die();
     }
 
-    /** The sword kills it in any state, with the light spray of D65 (through {@link Enemy#hitBySword}); on the body, it crumbles it. */
-    @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) { crumble(); return; }
-        super.hitBySword(level);
-    }
-
     /** Killed: it rolls onto its back and stays as the empty shell (D101). Killed winding up, its gob pops on its lips. */
     private void die() {
         if (current == State.WINDUP) {
@@ -493,7 +470,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     @Override
     public void render(Batch batch) {
         if (!gone) {
-            if (current == State.DEAD || current == State.BURN) renderBody(batch);
+            if (current == State.DEAD || current == State.BURN) renderBody(batch, frames[DEAD_FRAME]);
             else {
                 TextureRegion frame = frames[frameIndex()];
                 if (facingRight) batch.draw(frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
@@ -508,23 +485,8 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         }
     }
 
-    private void renderBody(Batch batch) {
-        float lift = deadClock < FLIP_SECONDS ? FLIP_LIFT * MathUtils.sin(MathUtils.PI * deadClock / FLIP_SECONDS) : 0;
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y - lift;
-        float scaleX = facingRight ? 1 : -1;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- load-time checks (D106) -----------------------------------------------------------------------------------
 
@@ -597,14 +559,8 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         return "its gob never reaches a floor";
     }
 
-    private static boolean hits(Rectangle box, List<Rectangle> rects) {
-        for (Rectangle r : rects) if (r.overlaps(box)) return true;
-        return false;
-    }
-
     private static String crosses(Rectangle path, Map<String, Rectangle> standing) {
         for (Map.Entry<String, Rectangle> place : standing.entrySet()) if (path.overlaps(place.getValue())) return place.getKey();
         return null;
     }
-
 }

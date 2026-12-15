@@ -88,9 +88,11 @@ GRID_CONSTRUCTORS = frozenset({'meshgrid', 'mgrid', 'ogrid', 'indices', 'fromfun
 RANGE_CONSTRUCTORS = frozenset({'arange', 'linspace'})
 PICTURE_LIBRARIES = ('PIL', 'imageio', 'cv2', 'skimage')
 # The classes that extend TwoPoolFx, whose render draws the soft and the hard pool (see the two entries above); one argued entry each.
+TWO_POOL_USE = re.compile(r'\bextends\s+(?:[\w.]+\.)?TwoPoolFx\b|\bnew\s+(?:[\w.]+\.)?TwoPoolFx\s*\(')
+NESTED_CLASS = re.compile(r'\bclass\b[^{;]*\{(?:.|\n)*\bclass\b')
 TWO_POOL_SUBCLASSES = {
     'effects/BeetleFx.java': "the beetle's burst flash, steam and death poof (#327, D100) as soft dots that live at most 0.6 s, and its wind-up specks, burst spray, embers and death shell chips as 1 to 4 px squares that live at most 0.45 s; none depicts an object, the beetle is the authored monster-beetle sprite",
-    'effects/BossFx.java': "the forest boss's blow and head-stomp blast (#625, D157, D204): soft flash, blobs and smoke that live at most 0.95 s, and specks, sparks, embers, bark chunks (at most 0.8 s), soil and bark flecks as 1 to 4 px squares; none depicts an object, the boss and its roots are authored sprites",
+    'effects/BossFx.java': "the forest boss's blow and head-stomp blast (#625, D157, D204): soft flash, blobs and smoke that live at most 0.95 s, and specks, sparks, embers, bark chunks (at most 0.8 s), soil and bark flecks as 1 to 5 px squares; none depicts an object, the boss and its roots are authored sprites",
     'effects/FireballFx.java': "the fireball's hit halos (soft additive, at most 0.3 s) and its trail flame and sparks as 1 to 3 px squares that shrink out (at most 0.44 s) (#397); none depicts an object, the ball is the authored fireball sprite and its impact ring is RingPool's",
     'effects/HedgehogFx.java': "the hedgehog's death poof as soft smoke dots that live at most 0.55 s, and its roll-up specks, the sword's clink sparks and death chips as 1 px squares that live at most 0.45 s (#950, D221); none depicts an object, the hedgehog is an authored sprite",
     'effects/MagpieFx.java': "the magpie's cone-burst dust, the steam of a burnt cone and its death poof as soft dots that live at most 0.55 s, and the cone's sparks, cut scales and feathers as 1 to 2.5 px squares that live at most 0.6 s (#949, D221); none depicts an object, the magpie and its cone are authored sprites",
@@ -134,8 +136,8 @@ def violations(path, source):
     spans = methods(code)
     declarations = {m.start(1) for m in METHOD.finditer(code)}
     result = []
-    if re.search(r'\bextends\s+TwoPoolFx\b', code) and path not in TWO_POOL_SUBCLASSES:
-        result.append(f'{path}: extends TwoPoolFx, whose render draws particles and squares; list it in TWO_POOL_SUBCLASSES with its own argued reason')
+    if TWO_POOL_USE.search(code) and not (path in TWO_POOL_SUBCLASSES and len(TWO_POOL_USE.findall(code)) == 1 and not NESTED_CLASS.search(code)):
+        result.append(f'{path}: extends TwoPoolFx, whose render draws particles and squares; list it in TWO_POOL_SUBCLASSES with its own argued reason (one top-level class, no nested, qualified or anonymous TwoPoolFx)')
     for kind, pattern in RULES.items():
         for match in pattern.finditer(code):
             if match.start() in declarations:

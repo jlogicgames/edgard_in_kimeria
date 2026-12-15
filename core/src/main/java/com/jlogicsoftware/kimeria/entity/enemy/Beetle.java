@@ -56,12 +56,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     /** The notice in body language: look, wiggle, look, wiggle, crouch, the hop, landing (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {LOOK, WIGGLE, LOOK, WIGGLE, CROUCH, AIR, CROUCH};
     private static final float[] NOTICE_SECONDS = {.1f, .1f, .1f, .1f, .06f, .1f, .04f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** The hop: the {@code air} frame is drawn this many px up (the hitbox stays). */
     private static final float HOP_LIFT = 2;
     /** It commits when the hero's body touches its body grown this many px left and right, at body height. */
@@ -85,12 +80,10 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         POP_SOUND = "beetle_pop", DEATH_SOUND = "bounce";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
-    private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
     private final Rectangle triggerScratch = new Rectangle();
     private float frameClock, outOfBand, blinkClock, speckDue, warningTotal;
     private boolean brightFrame, crawlFrame;
-    private int noticeStep;
 
     public Beetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
         super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS);
@@ -149,10 +142,8 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         enter(State.CRAWL);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = frameClock = blinkClock = speckDue = outOfBand = flameDue = 0;
-        noticeStep = 0;
+    @Override protected void entered() {
+        frameClock = blinkClock = speckDue = outOfBand = 0;
         brightFrame = false;
     }
 
@@ -205,12 +196,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     }
 
     private void notice(float dt) {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
     }
 
@@ -233,8 +219,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     /** The beetle commits on the spot: the shared warning, sampled once, then the burst whatever the hero does. */
     private void commit() {
         enter(State.WINDUP);
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
     }
 
@@ -300,12 +285,9 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         else burst(); // a stomp before it commits bursts it at once, with no wind-up
     }
 
-    /** The sword bursts it at once in every state, with no wind-up and no blood (D100); on the body, it crumbles it (D101). */
+    /** The sword bursts it at once in every state, with no wind-up and no blood (D100). */
     @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) crumble();
-        else burst();
-    }
+    protected void strike(Level level) { burst(); }
 
     /** Killed quietly: it flips onto its back and stays as a body (D101); the poof follows a moment later ({@link #POOF_DELAY}). */
     private void die() {
@@ -329,7 +311,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) { renderBody(batch); return; }
+        if (current == State.DEAD || current == State.BURN) { renderBody(batch, frames[DEAD_FRAME]); return; }
         int index = frameIndex();
         float dx = current == State.WINDUP ? ((int) (stateClock / SHAKE_STEP) % SIDES == 0 ? SHAKE_PX : -SHAKE_PX) : 0;
         float dy = index == AIR ? -HOP_LIFT : 0;
@@ -343,25 +325,8 @@ public class Beetle extends BodyEnemy<Beetle.State> {
      * The body: the flip (a small hop), the cross-fade from the active {@code dead} frame into the body sheet, the swing about
      * the bottom of the shell, and while burning a darkening tint. Nothing allocates; the batch colour is put back.
      */
-    private void renderBody(Batch batch) {
-        float lift = deadClock < FLIP_SECONDS ? FLIP_LIFT * MathUtils.sin(MathUtils.PI * deadClock / FLIP_SECONDS) : 0;
-        // Facing left the frame is mirrored about its origin (the pivot, in the unmirrored frame) by a negative scale; this x puts
-        // the mirrored frame where Actor's mirror about pivotX() puts it, so the pivot stays under the shell either way.
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y - lift;
-        float scaleX = facingRight ? 1 : -1, drawOrigin = PIVOT_X;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[DEAD_FRAME], drawX, y, drawOrigin, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, drawOrigin, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     /**
      * The load-time checks (D100): the range plus 40 px either side inside the room, on a floor without gaps under the body's
