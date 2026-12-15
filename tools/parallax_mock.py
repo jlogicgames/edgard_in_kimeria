@@ -54,6 +54,7 @@ import math
 from collections import namedtuple
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy
 from PIL import Image
@@ -207,10 +208,10 @@ class Scene:
     def __init__(self, source, room, mock, play_tsx, foreground, previews):
         self.source, self.room, self.mock, self.play_tsx, self.foreground, self.previews = \
             source, room, mock, play_tsx, foreground, previews
-        self.root = tmx.read(source)
+        self.root = ET.parse(source).getroot()
         self.game = False
         self.origin = 0   # GameScene: the room's x in the map, added to the room-relative camera for map-wide layers
-        box = tmx.marker_named(self.root, room, ROOM_TYPES)
+        box = next(o for o in self.root.iter('object') if o.get('type') in ROOM_TYPES and o.get('name') == room)
         self.x, self.width = int(float(box.get('x'))), int(float(box.get('width')))
         self.play_columns = self.width // TILE
         self.columns = self.play_columns + PAD_COLUMNS
@@ -241,17 +242,17 @@ def game_scenes():
     """One GameScene per room of the forest maps that has a foreground group, in map order."""
     scenes = []
     for path in tmx.map_files():
-        root = tmx.read(path)
-        rooms = {int(float(o.get('x'))): o.get('name') for o in tmx.markers(root, ROOM_TYPES)}
-        for group in tmx.foreground_groups(root):
+        for group in ET.parse(path).getroot().findall('objectgroup'):
             name = group.get('name', '')
-            if not name.startswith(NEAR_PREFIX):   # one scene per room, not per group
-                scenes.append(GameScene(path, rooms[int(prop(group, 'roomx'))]))
+            if name.startswith('foreground-') and not name.startswith(NEAR_PREFIX):   # one scene per room, not per group
+                scenes.append(GameScene(path, name.removeprefix('foreground-')))
     return scenes
 
 
 def play_rows(scene):
-    rows = tmx.rows(tmx.layer(scene.root, 'Background', data=True))
+    text = scene.source.read_text(encoding='utf-8')
+    data = re.search(r'<layer [^>]*name="Background"[^>]*>\s*<data encoding="csv">\s*(.*?)</data>', text, re.S).group(1)
+    rows = [[int(v) for v in line.strip().rstrip(',').split(',')] for line in data.strip().splitlines()]
     c0, c1 = scene.x // TILE, scene.x // TILE + scene.play_columns
     return [row[c0:c1] + [row[c1 - 1]] * PAD_COLUMNS for row in rows]
 
@@ -457,12 +458,12 @@ def relative(path):
 
 
 def build(scene):
-    play = tmx.read((scene.mock.parent / scene.play_tsx).resolve())
+    play = ET.parse((scene.mock.parent / scene.play_tsx).resolve()).getroot()
     tilesets, first = [(1, scene.play_tsx)], 1 + int(play.get('tilecount'))
     deep_first = 1
     if scene.play_tsx != TERRAIN_TSX:   # the deep soil tiles live in the terrain sketch
         tilesets.append((first, TERRAIN_TSX))
-        terrain = tmx.read((scene.mock.parent / TERRAIN_TSX).resolve())
+        terrain = ET.parse((scene.mock.parent / TERRAIN_TSX).resolve()).getroot()
         deep_first, first = first, first + int(terrain.get('tilecount'))
     info = {}
     for key in sprites.TILESETS:
@@ -519,16 +520,20 @@ def tile_images(mock=None):
     """Root of mock.tmx (or `mock`), [(firstgid, tileset image RGBA, columns)] highest firstgid first, and {gid: image} of the
     collection tilesets (the foreground pieces)."""
     mock = mock or MOCK
-    root = tmx.read(mock)
+    root = ET.parse(mock).getroot()
     sets, pieces = [], {}
-    for tileset in tmx.tilesets(root, mock.parent):
-        if tileset.sheet is None:
-            for gid, where in tmx.collection(tileset):   # a collection: the tile's image, or its sub-rectangle of a packed sheet
-                sheet = rgba(where.path)
-                pieces[gid] = sheet.crop((where.left, where.top, where.left + (sheet.width if where.width is None else where.width),
-                                          where.top + (sheet.height if where.height is None else where.height)))
+    for element in root.findall('tileset'):
+        source = (mock.parent / element.get('source')).resolve()
+        tsx = ET.parse(source).getroot()
+        if tsx.find('image') is None:
+            for tile in tsx.findall('tile'):   # a collection: the tile's image, or its sub-rectangle of a packed sheet
+                sheet = rgba(source.parent / tile.find('image').get('source'))
+                x, y = int(tile.get('x', 0)), int(tile.get('y', 0))
+                box = (x, y, x + int(tile.get('width', sheet.width)), y + int(tile.get('height', sheet.height)))
+                pieces[int(element.get('firstgid')) + int(tile.get('id'))] = sheet.crop(box)
             continue
-        sets.append((tileset.firstgid, rgba(tileset.sheet), tileset.columns))
+        image = source.parent / tsx.find('image').get('source')
+        sets.append((int(element.get('firstgid')), rgba(image), int(tsx.get('columns'))))
     return root, sorted(sets, key=lambda s: -s[0]), pieces
 
 
@@ -539,7 +544,7 @@ def render_layer(layer, sets):
     """The tile layer drawn from `sets`, once for the same cells over the same sheets (the bleed tests check one map hundreds
     of times). Shared between callers: crop or paste from it, never draw on it."""
     width, height = int(layer.get('width')), int(layer.get('height'))
-    data = tmx.data_text(layer)
+    data = layer.find('data').text
     key = (width, height, data, tuple((first, id(sheet), columns) for first, sheet, columns in sets))
     if key not in _LAYERS:
         _LAYERS[key] = (tuple(sets), draw_cells(width, height, data, sets))
@@ -548,7 +553,7 @@ def render_layer(layer, sets):
 
 def draw_cells(width, height, data, sets):
     image = Image.new('RGBA', (width * TILE, height * TILE))
-    values = tmx.csv_gids(data)
+    values = [int(v) for v in data.replace('\n', '').split(',') if v.strip()]
     for index, gid in enumerate(values):
         gid &= GID_MASK  # Tiled keeps flip and rotation flags in the top bits; the preview draws tiles unflipped
         if gid:
@@ -563,9 +568,9 @@ def render_objects(group, pieces, columns, top=0, height=ROWS * TILE):
     """The tile objects of a group on a canvas FG_PAD px wider to the left: canvas x = room-relative x + FG_PAD, canvas
     y = room y + `top` (the steady checks use the room, 0 to 368; the previews FG_TOP and FG_HEIGHT). The canvas reaches the
     group's rightmost object: a faster layer carries pieces from further right onto the screen."""
-    right = max((int(float(o.get('x'))) + pieces[int(o.get('gid')) & GID_MASK].width for o in tmx.objects(group)), default=0)
+    right = max((int(float(o.get('x'))) + pieces[int(o.get('gid')) & GID_MASK].width for o in group.findall('object')), default=0)
     image = Image.new('RGBA', (max(columns * TILE, right) + FG_PAD, height))
-    for obj in tmx.objects(group):
+    for obj in group.findall('object'):
         piece = pieces[int(obj.get('gid')) & GID_MASK]
         y = int(float(obj.get('y'))) - piece.height + top   # Tiled's y is the bottom edge of a tile object
         x = int(float(obj.get('x'))) + FG_PAD
@@ -576,8 +581,8 @@ def render_objects(group, pieces, columns, top=0, height=ROWS * TILE):
 
 
 def prop(layer, name, default=0.0):
-    value = tmx.prop(layer, name, None)
-    return float(value) if value is not None else default
+    element = layer.find(f"properties/property[@name='{name}']")
+    return float(element.get('value')) if element is not None else default
 
 
 def jround(value):
@@ -597,7 +602,7 @@ def reach(obj, props, x, w, line):
     if props.get('isVertical') != 'true':
         x0, x1 = x0 - float(props.get('offNeg', 0)) * TILE, x1 + float(props.get('offPos', 0)) * TILE
     if line is not None:
-        for point in line.split():
+        for point in line.get('points').split():
             px = float(point.split(',')[0])
             x0, x1 = min(x0, x + px), max(x1, x + px + w)
     return x0, x1
@@ -608,12 +613,12 @@ def room_objects(scene):
     spider route) reaches into it, x relative to the room (a group's offsetx and offsety applied, as the game does;
     RoomStart and RoomExit only those of this room)."""
     result = []
-    for group in tmx.groups(scene.root):
-        offset_x, offset_y = tmx.offset(group)
-        for obj in tmx.objects(group):
+    for group in scene.root.iter('objectgroup'):
+        offset_x, offset_y = float(group.get('offsetx', '0')), float(group.get('offsety', '0'))
+        for obj in group.findall('object'):
             x = float(obj.get('x', 0)) + offset_x - scene.x
-            props = tmx.props(obj)
-            line = tmx.polyline(obj)
+            props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+            line = obj.find('polyline')
             w = float(obj.get('width', 0))
             x0, x1 = reach(obj, props, x, w or HERO_BOX[0], line)
             if x1 <= 0 or x0 >= scene.width:
@@ -623,7 +628,7 @@ def room_objects(scene):
             if obj.get('type') in ('RoomStart', 'RoomExit') and obj.get('name') != scene.room:
                 continue
             result.append((obj.get('type'), props, x, float(obj.get('y', 0)) + offset_y, w,
-                           float(obj.get('height', 0)), line if line is not None else ''))
+                           float(obj.get('height', 0)), line.get('points') if line is not None else ''))
     return result
 
 
@@ -631,10 +636,10 @@ def ground_line(scene):
     """The room's ground line: the top of the solid that carries most of its width (a floor block under the room's start can stand
     higher than the rest, a terrace or a step, and the start's own line would then read the room's floor too high)."""
     width = {}
-    for group in tmx.groups(scene.root):
+    for group in scene.root.iter('objectgroup'):
         if group.get('name') != 'Collisions':
             continue
-        for o in tmx.objects(group):
+        for o in group.findall('object'):
             if o.get('type') in ('Platform', 'QuickSand', 'Wall') or float(o.get('y')) <= 0:   # a wall or a cave's ceiling hangs from the top
                 continue
             left, right = max(float(o.get('x')), scene.x), min(float(o.get('x')) + float(o.get('width', 0)), scene.x + scene.width)
@@ -651,9 +656,9 @@ def hero_boxes(scene):
     for kind, props, x, y, w, h, _ in room_objects(scene):
         if kind in ('RoomStart', 'RoomExit'):
             boxes[kind] = (x, y, w or HERO_BOX[0], h or HERO_BOX[1])
-    for group in tmx.groups(scene.root):
+    for group in scene.root.iter('objectgroup'):
         if group.get('name') == 'Collisions':
-            solids += [(float(o.get('x')) - scene.x, float(o.get('y')), float(o.get('width', 0))) for o in tmx.objects(group)
+            solids += [(float(o.get('x')) - scene.x, float(o.get('y')), float(o.get('width', 0))) for o in group.findall('object')
                        if o.get('type') not in ('Platform', 'QuickSand')]
     x, y, w, h = boxes['RoomStart']
     tops = [top for left, top, width in solids if y < top < y + h and left < x + w and x < left + width]
@@ -823,7 +828,7 @@ def paste_clipped(frame, image, x, y):
 
 def trunk_roll(scene, x, y, own):
     """(x0, y0, x1, y1), room-relative, of the whole roll of the RollingTrunk at room-relative (x, y) (`links.trunk_sweep`), or `own`."""
-    groups = tmx.by_layer(scene.root)
+    groups = {g.get('name'): g.findall('object') for g in scene.root.iter('objectgroup')}
     for obj in groups.get('SpawnPoints', []):
         if obj.get('type') == 'RollingTrunk' and float(obj.get('x', 0)) - scene.x == x and float(obj.get('y', 0)) == y:
             sx, sy, sw, sh = links.trunk_sweep(obj, groups.get('Collisions', []), groups.get('Rooms', []))
@@ -938,7 +943,7 @@ def check_bleed(scene, out=print):
     for d in layers.layers:
         if d.element.tag != 'objectgroup':
             continue
-        placed = {(o.get('name'), int(float(o.get('x'))), int(float(o.get('y')))) for o in tmx.objects(d.element)}
+        placed = {(o.get('name'), int(float(o.get('x'))), int(float(o.get('y')))) for o in d.element.findall('object')}
         for name, x, y in sorted(placed):
             if name.endswith(('-top', '-foot')):
                 continue
@@ -949,7 +954,7 @@ def check_bleed(scene, out=print):
                 want = (partner_name, partner_x, want_y)
                 if want not in placed:
                     fail(f'{name} at x {x}: its bleed piece {partner_name} is missing at x {partner_x}, y {want_y}')
-        for obj in tmx.objects(d.element):
+        for obj in d.element.findall('object'):
             name, piece = obj.get('name'), pieces[int(obj.get('gid')) & GID_MASK]
             rows = drawn_rows(piece)
             if rows:
@@ -974,7 +979,8 @@ def check(scene):
 
 def room_groups(scene, root):
     """The foreground groups of the scene's room, in draw order."""
-    return [g for g in tmx.foreground_groups(root) if not scene.game or prop(g, 'roomx') == scene.origin]
+    return [g for g in root.findall('objectgroup')
+            if g.get('name').startswith('foreground') and (not scene.game or prop(g, 'roomx') == scene.origin)]
 
 
 def protected(scene, unique=False):
@@ -1033,7 +1039,7 @@ def check_layer(scene, groups, pieces, out=print):
 def pits(scene):
     """(x, width) of every open pit of the room: columns where no collision covers the line just under the floor."""
     blocks = [(float(o.get('x')) - scene.x, float(o.get('y')), float(o.get('width', 0)), float(o.get('height', 0)))
-              for g in tmx.groups(scene.root, 'Collisions') for o in tmx.objects(g)]
+              for g in scene.root.findall('objectgroup') if g.get('name') == 'Collisions' for o in g.findall('object')]
     under = scene.floor + 1
     return runs([x for x in range(TILE, scene.width - TILE)   # the end walls' columns are never a pit
                  if not any(bx <= x < bx + w and by <= under < by + h for bx, by, w, h in blocks)])
@@ -1046,10 +1052,10 @@ def check_giant(scene, groups, pieces, out=print):
     name = f'{scene.mock.name} {groups[0].get("name")}'
     failures = set()
     near = [g for g in groups if g.get('name').startswith(NEAR_PREFIX)]
-    if not any(o.get('name', '').startswith(GIANT) for g in near for o in tmx.objects(g)):
+    if not any(o.get('name', '').startswith(GIANT) for g in near for o in g.findall('object')):
         failures.add(f'no {GIANT}* piece in a near group')
     for group in groups:
-        names = [o.get('name', '') for o in tmx.objects(group)]
+        names = [o.get('name', '') for o in group.findall('object')]
         if group in near:
             if float(group.get('parallaxx')) != NEAR_FACTOR or float(group.get('parallaxy')) != NEAR_FACTOR:
                 failures.add(f'{group.get("name")}: its factor is not {NEAR_FACTOR}')
@@ -1094,7 +1100,7 @@ def hidden_shares(scene, groups, pieces):
             continue
         factor = float(group.get('parallaxx'))
         room_x = prop(group, 'roomx') - scene.origin
-        for obj in tmx.objects(group):
+        for obj in group.findall('object'):
             piece_name = obj.get('name', '')
             if piece_name.endswith(('-top', '-foot')):
                 continue
@@ -1178,7 +1184,7 @@ def sharp_pieces(groups, pieces):
     for group in groups:
         if group.get('name').startswith(NEAR_PREFIX):
             continue
-        for obj in tmx.objects(group):
+        for obj in group.findall('object'):
             image = pieces[int(obj.get('gid')) & GID_MASK]
             yield obj.get('name'), int(float(obj.get('x'))), int(float(obj.get('y'))) - image.height, image.width
 
@@ -1214,9 +1220,7 @@ def clears(mask, image, x, y):
 
 def foreground_gids(root):
     """{piece name: its gid in this map} and {piece name: its sheet spot} of the foreground collection."""
-    first = tmx.firstgid(root, 'forest-fg.tsx', suffix=True)
-    if first is None:
-        raise ValueError('the map has no forest-fg.tsx tileset')
+    first = next(int(t.get('firstgid')) for t in root.findall('tileset') if t.get('source').endswith('forest-fg.tsx'))
     spots = sprites.layout('forest/fg')[0]
     return {name: first + spot[0] for name, spot in spots.items()}, spots
 
@@ -1224,12 +1228,12 @@ def foreground_gids(root):
 def placed_group(group, root, placed):
     """A copy of the foreground `group` holding only the pieces `placed` ((piece, x, top y)), each with its bleed pieces."""
     gids, spots = foreground_gids(root)
-    copy_of = tmx.copy(group)
-    for old in tmx.objects(copy_of):
+    copy_of = ET.fromstring(ET.tostring(group))
+    for old in copy_of.findall('object'):
         copy_of.remove(old)
     for piece, x, top in with_bleed(placed, spots):
         w, h = spots[piece][SPOT_W] * TILE, spots[piece][SPOT_H] * TILE
-        tmx.add(copy_of, 'object', name=piece, gid=gids[piece], x=x, y=top + h, width=w, height=h)
+        ET.SubElement(copy_of, 'object', name=piece, gid=str(gids[piece]), x=str(x), y=str(top + h), width=str(w), height=str(h))
     return copy_of
 
 
@@ -1414,8 +1418,8 @@ def scan():
     screen bottom to y TALL_TOP fits at every camera."""
     print(f'{"map":9} {"room":20} {"width":>5} {"rects":>5} {"/1000px":>7} {"longest gap":>11} {"tall free px":>12} {"widest run":>10}')
     for path in tmx.map_files():
-        root = tmx.read(path)
-        for room in [o.get('name') for o in tmx.markers(root, ROOM_TYPES)]:
+        root = ET.parse(path).getroot()
+        for room in [o.get('name') for o in root.iter('object') if o.get('type') in ROOM_TYPES]:
             scene = Scene(path, room, None, PLAY_TSX, (), {})
             rects = protected(scene, True)   # each object once: not with its sprite, not Player with RoomStart
             cover = numpy.zeros(scene.width, bool)
@@ -1430,7 +1434,7 @@ def scan():
 
 TERRAIN_DIR = ROOT / 'art/terrain/forest'
 TERRAIN_MOCK = TERRAIN_DIR / 'mock-terrain.tmx'
-SNIPPET = (ROOT / 'assets/tiles/forest-2.tmx', (0, 1120))   # forest-2 and the left edges of its snippets: the rock wall, the slope
+SNIPPET = ('forest-2', (0, 1120))   # a level and the left edges of its snippets: the rock wall, the slope; read from the level's first map
 
 
 def terrain_text(text):
@@ -1451,11 +1455,14 @@ def terrain():
     print(TERRAIN_MOCK.relative_to(ROOT))
     preview(FOREST_1, mock=TERRAIN_MOCK, out=TERRAIN_DIR)
     root, sets, _ = tile_images(TERRAIN_MOCK)
-    path, xs = SNIPPET
-    play = tmx.layer(tmx.read(path), None, data=True)   # the file's first tile layer
+    level, xs = SNIPPET
+    path = tmx.level_maps(level)[0]
+    data = re.search(r'<data encoding="csv">\s*(.*?)</data>', path.read_text(encoding='utf-8'), re.S).group(1)
+    rows = [[int(v) for v in line.strip().rstrip(',').split(',')] for line in data.strip().splitlines()]
+    play = ET.fromstring(f'<layer width="{len(rows[0])}" height="{len(rows)}"><data>{csv(rows)}</data></layer>')
     tiles = render_layer(play, [s for s in sets if s[0] == 1])
     back = Image.new('RGBA', VIEW, root.get('backgroundcolor'))
-    for layer in tmx.layers_of(root):
+    for layer in root.findall('layer'):
         if layer.get('name') not in ('Background', 'play-above'):
             top = -int(float(layer.get('offsety', 0)))   # rows 0 to 360 of the room
             back.alpha_composite(render_layer(layer, sets).crop((0, top, VIEW[0], top + VIEW[1])))
@@ -1467,9 +1474,9 @@ def terrain():
         print(target.relative_to(ROOT))
 
 
-FOREST_1 = Scene(ROOT / 'assets/tiles/forest-1.tmx', 'forest-1-traps', MOCK, PLAY_TSX, FOREGROUND,
+FOREST_1 = Scene(tmx.room_file('forest-1-traps'), 'forest-1-traps', MOCK, PLAY_TSX, FOREGROUND,
                  {0: ('preview-0.png', 'start'), 320: ('preview-320.png', 560), 640: ('preview-640.png', 'exit')})
-CALM = Scene(ROOT / 'assets/tiles/forest-1.tmx', 'forest-1-mob', DIR / 'mock-calm.tmx', TERRAIN_TSX, CALM_FOREGROUND,
+CALM = Scene(tmx.room_file('forest-1-mob'), 'forest-1-mob', DIR / 'mock-calm.tmx', TERRAIN_TSX, CALM_FOREGROUND,
              {0: ('preview-calm-a.png', 'start'), 80: ('preview-calm-b.png', 330), 160: ('preview-calm-c.png', 'exit')})
 SCENES = {'forest-1': FOREST_1, 'calm': CALM}
 

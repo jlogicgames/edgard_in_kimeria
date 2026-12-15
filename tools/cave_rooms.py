@@ -13,7 +13,7 @@ along its whole travel, at its highest), and FLIER_CLEAR px above the top
 of any flier's route there, sloping away from such a spot at SLOPE px per px. The mounds stand on the floor in the back plane, the
 hero walks in front of them.
 """
-import tmx
+import xml.etree.ElementTree as ET
 
 TILE = 16
 PROPERTY = 'cave'          # the SideRoom property, and the property of the five layers
@@ -180,13 +180,14 @@ ROOMS = {
 }
 
 
-_props = tmx.props
+def _props(obj):
+    return {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
 
 
 def caves(text):
     """[(name, x, y, width, height)] of every cave side room of the map, in px."""
     found = []
-    for obj in tmx.all_objects(tmx.parse(text)):
+    for obj in ET.fromstring(text).iter('object'):
         if obj.get('type') == 'SideRoom' and _props(obj).get(PROPERTY) == 'true':
             found.append((obj.get('name'),) + tuple(int(float(obj.get(k))) for k in ('x', 'y', 'width', 'height')))
     return found
@@ -200,7 +201,7 @@ def columns(text):
 def ceiling_blocks(text):
     """[(column, columns, rows)] of every solid block named CEILING, in tiles. Each hangs from the top of its map."""
     found = []
-    for obj in tmx.all_objects(tmx.parse(text)):
+    for obj in ET.fromstring(text).iter('object'):
         if obj.get('name') == CEILING:
             x, y, width, height = (int(float(obj.get(k))) for k in ('x', 'y', 'width', 'height'))
             if y or x % TILE or width % TILE or height % TILE:
@@ -228,11 +229,11 @@ def reach(text, room):
     Never higher than the solid ceiling: where the hero's head stops, the rock behind may reach."""
     _, room_x, room_y, width, _ = room
     bounds = []   # (x0, x1, lowest the rock may be), room px
-    for group in tmx.groups(tmx.parse(text)):
+    for group in ET.fromstring(text).findall('objectgroup'):
         if group.get('name', '').startswith('foreground'):
             continue
-        ox, oy = tmx.offset(group)
-        for obj in tmx.objects(group):
+        ox, oy = float(group.get('offsetx', 0)), float(group.get('offsety', 0))
+        for obj in group.findall('object'):
             x, y = float(obj.get('x', 0)) + ox - room_x, float(obj.get('y', 0)) + oy - room_y
             w, h = float(obj.get('width', 0)), float(obj.get('height', 0))
             kind = obj.get('type')
@@ -335,9 +336,9 @@ def lanes(text, room):
     flier's edge away (D76)."""
     _, room_x, room_y, width, _ = room
     cells = set()
-    for group in tmx.groups(tmx.parse(text)):
-        ox, oy = tmx.offset(group)
-        for obj in tmx.objects(group):
+    for group in ET.fromstring(text).findall('objectgroup'):
+        ox, oy = float(group.get('offsetx', 0)), float(group.get('offsety', 0))
+        for obj in group.findall('object'):
             x, y = float(obj.get('x', 0)) + ox - room_x, float(obj.get('y', 0)) + oy - room_y
             if obj.get('type') not in FLIERS or not 0 <= x < width:
                 continue
@@ -411,8 +412,8 @@ def scatter(room, count, taken, variant):
 def floor_row(text, room):
     """The room tile row whose top the hero walks on: the top of the room's lowest solid block."""
     _, room_x, room_y, width, _ = room
-    tops = [float(o.get('y')) - room_y for group in tmx.groups(tmx.parse(text), 'Collisions')
-            for o in tmx.objects(group) if o.get('type') is None and room_x <= float(o.get('x')) < room_x + width]
+    tops = [float(o.get('y')) - room_y for group in ET.fromstring(text).findall('objectgroup') if group.get('name') == 'Collisions'
+            for o in group.findall('object') if o.get('type') is None and room_x <= float(o.get('x')) < room_x + width]
     return int(max(tops)) // TILE
 
 

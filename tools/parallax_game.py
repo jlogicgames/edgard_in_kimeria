@@ -29,7 +29,6 @@ from types import SimpleNamespace
 from pathlib import Path
 import cave_rooms
 import floor_decor
-import tmx
 import parallax_mock as pm
 import parallax_sprites as sprites
 
@@ -574,10 +573,13 @@ def lay_ceiling(rows, cells):
 
 def solid_cells(text):
     """(row, column) of every cell a solid collision block covers (Platform and QuickSand are not ground to stand on)."""
+    import xml.etree.ElementTree as ET
     cells = set()
-    for group in tmx.groups(tmx.parse(text), 'Collisions'):
-        ox, oy = tmx.offset(group)
-        for o in tmx.objects(group):
+    for group in ET.fromstring(text).findall('objectgroup'):
+        if group.get('name') != 'Collisions':
+            continue
+        ox, oy = float(group.get('offsetx', 0)), float(group.get('offsety', 0))
+        for o in group.findall('object'):
             if o.get('type') in ('Platform', 'QuickSand'):
                 continue
             x, y = float(o.get('x')) + ox, float(o.get('y')) + oy
@@ -590,8 +592,9 @@ def solid_cells(text):
 
 def hanging_roots(text):
     """(column, rows) of every hanging root: the solid blocks named HANGING_ROOT."""
+    import xml.etree.ElementTree as ET
     return [(int(float(o.get('x'))) // pm.TILE, int(float(o.get('height'))) // pm.TILE)
-            for o in tmx.all_objects(tmx.parse(text)) if o.get('name') == HANGING_ROOT]
+            for o in ET.fromstring(text).iter('object') if o.get('name') == HANGING_ROOT]
 
 
 def lay_roots(rows, roots):
@@ -614,20 +617,24 @@ def lay_roots(rows, roots):
 
 def edge_columns(text):
     """{column: +1 or -1} for the first (+1, the room lies to its right) and last (-1) column of every Room of the map: the end walls, drawn as rock."""
+    import xml.etree.ElementTree as ET
     cols = {}
-    for o in tmx.markers(tmx.parse(text)):   # a side room is a room (D205)
-        first = int(float(o.get('x'))) // pm.TILE
-        cols[first] = 1
-        cols[first + int(float(o.get('width'))) // pm.TILE - 1] = -1
+    for o in ET.fromstring(text).iter('object'):
+        if o.get('type') in ('Room', 'SideRoom'):   # a side room is a room (D205)
+            first = int(float(o.get('x'))) // pm.TILE
+            cols[first] = 1
+            cols[first + int(float(o.get('width'))) // pm.TILE - 1] = -1
     return cols
 
 
 def outside_columns(text):
     """The columns no Room of the map covers: the stretches left free for rooms to come (none in a map without rooms)."""
-    root, inside = tmx.parse(text), set()
-    for o in tmx.markers(root):
-        first = int(float(o.get('x'))) // pm.TILE
-        inside.update(range(first, first + int(float(o.get('width'))) // pm.TILE))
+    import xml.etree.ElementTree as ET
+    root, inside = ET.fromstring(text), set()
+    for o in root.iter('object'):
+        if o.get('type') in ('Room', 'SideRoom'):
+            first = int(float(o.get('x'))) // pm.TILE
+            inside.update(range(first, first + int(float(o.get('width'))) // pm.TILE))
     return frozenset(range(int(root.get('width')))) - inside if inside else frozenset()
 
 
@@ -687,7 +694,7 @@ def build(text, map_name='forest-1'):
     # every room's sharp group first, then every room's near group: the game draws a room's groups in file order
     for prefix, factor, placed in (('foreground-', pm.FG_FACTOR, rooms), (pm.NEAR_PREFIX, pm.NEAR_FACTOR, {r: NEAR[r] for r in rooms})):
         for room, pieces in placed.items():
-            room_x = int(float(tmx.marker_named(tmx.parse(text), room).get('x')))
+            room_x = int(float(re.search(r'name="%s" type="(?:Room|SideRoom)" x="(\d+)"' % room, text).group(1)))
             objects, after = pm.foreground_xml(SimpleNamespace(foreground=pieces), first_info, next_object)
             next_object = after
             groups.append(f' <objectgroup id="{next_layer}" name="{prefix}{room}" parallaxx="{factor}" parallaxy="{factor}">\n'
@@ -708,7 +715,6 @@ def build(text, map_name='forest-1'):
 if __name__ == '__main__':
     install_assets()
     for name in MAPS:
-        level = tmx.level(name)
-        for path, _ in level.maps():
-            level.write(path, build(level.text(path), name))
-            print(path.relative_to(ROOT))
+        path = TILES / f'{name}.tmx'
+        path.write_text(build(path.read_text(encoding='utf-8'), name), encoding='utf-8')
+        print(path.relative_to(ROOT))

@@ -10,14 +10,14 @@ import math
 from pathlib import Path
 import re
 import sys
-
+import xml.etree.ElementTree as ET
 import tmx
-from tmx import box, kind, prop
-ROOT = tmx.ROOT
-MAPS = tmx.TILES
+
+ROOT = Path(__file__).resolve().parents[1]
+MAPS = ROOT / 'assets' / 'tiles'
 MECHANISMS = ('Actionable', 'Escalator', 'Ladder')
 # A room marker: a long room or, with the decoy portal (D205, #854), a side room; both own the objects inside them.
-ROOM_KINDS = tmx.ROOM_KINDS
+ROOM_KINDS = ('Room', 'SideRoom')
 BOSS_LIFT_RISE = 32.0  # BossLift.RISE_PX: how far the forest boss lifts its platforms (#699, D174)
 ACTIONABLE_KINDS = ('Torch', 'Wall')
 # Proximity traps (D44): mirror ThornTrap.problem for what a map can say; the game also checks the hero entrance.
@@ -59,6 +59,10 @@ def rhythm_number(o, key, default, errors):
         errors.append(f"{kind(o)} {describe(o)}: property {key} = '{raw}' is not finite")
         return None
     return value
+
+
+def box(o):
+    return (float(o.get('x', 0)), float(o.get('y', 0)), float(o.get('width', 0)), float(o.get('height', 0)))
 
 
 def overlaps(a, b):
@@ -141,7 +145,7 @@ def bramble_placement(root, o, right):
 
 def check_bramble(root, spawn, o):
     errors = []
-    unknown = [k for k in tmx.property_names(o) if k not in BRAMBLE_PROPERTIES]
+    unknown = [p.get('name') for p in o.findall('properties/property') if p.get('name') not in BRAMBLE_PROPERTIES]
     if unknown:
         return [f"Bramble {describe(o)}: unknown property {unknown[0]}"]
     if prop(o, 'root') not in ('left', 'right'):
@@ -485,12 +489,27 @@ def chase_problems(root, spawn, o):
     return []
 
 
-props_of = tmx.property_names
+def props_of(o):
+    return [p.get('name') for p in o.iter('property')]
+
+
 def describe(o):
     return f"'{o.get('name', '')}' [{o.get('id')}] at ({int(float(o.get('x', 0)))}, {int(float(o.get('y', 0)))})"
 
 
-layers = tmx.by_layer
+def kind(o):
+    return o.get('type') or o.get('class') or ''
+
+
+def prop(o, key):
+    for p in o.findall('properties/property'):
+        if p.get('name') == key:
+            return p.get('value', '')
+    return ''
+
+
+def layers(root):
+    return {g.get('name', ''): g.findall('object') for g in root.findall('objectgroup')}
 
 
 NUMBER = re.compile(r'[+-]?(\d+(\.\d*)?|\.\d+)')
@@ -504,6 +523,10 @@ def number(o, key, fallback):
     if not NUMBER.fullmatch(raw):
         raise ValueError(f"{key} '{raw}' is not a plain number")
     return float(raw)
+
+
+def box(o):
+    return [float(o.get(k, 0)) for k in ('x', 'y', 'width', 'height')]
 
 
 def overlaps(a, b):
@@ -1216,21 +1239,36 @@ def hedgehog_problems(o, collisions, room, standing):
 
 def thorn_room(root, o):
     """The (x, y, w, h) of the room holding the object's centre, or the whole map, or None when the map has no size."""
-    centre = tmx.centre(o)
+    cx, cy = float(o.get('x', 0)) + float(o.get('width', 0)) / 2, float(o.get('y', 0)) + float(o.get('height', 0)) / 2
     for r in layers(root).get('Rooms', []):
-        if kind(r) in ROOM_KINDS and tmx.contains(box(r), centre):
-            return box(r)
-    whole = tmx.size_px(root)
-    return None if whole is None else [0.0, 0.0, *whole]
+        if kind(r) in ROOM_KINDS:
+            rx, ry, rw, rh = box(r)
+            if rx <= cx < rx + rw and ry <= cy < ry + rh:
+                return [rx, ry, rw, rh]
+    if root.get('width') and root.get('tilewidth'):
+        return [0.0, 0.0, int(root.get('width')) * int(root.get('tilewidth')), int(root.get('height')) * int(root.get('tileheight'))]
+    return None
 
 
 def in_cave(root, o):
     """True when the object lies in a SideRoom marked cave (the property RoomLayout.CAVE)."""
-    centre = tmx.centre(o)
-    return any(kind(r) == 'SideRoom' and prop(r, 'cave') == 'true' and tmx.contains(box(r), centre) for r in layers(root).get('Rooms', []))
+    cx, cy = float(o.get('x', 0)) + float(o.get('width', 0)) / 2, float(o.get('y', 0)) + float(o.get('height', 0)) / 2
+    for r in layers(root).get('Rooms', []):
+        if kind(r) == 'SideRoom' and prop(r, 'cave') == 'true':
+            rx, ry, rw, rh = box(r)
+            if rx <= cx < rx + rw and ry <= cy < ry + rh:
+                return True
+    return False
 
 
-apply_layer_offsets = tmx.fold_offsets
+def apply_layer_offsets(root):
+    """Fold each object group's offsetx/offsety into its objects, as the game's loader does (forest-2's SpawnPoints is offset by -16)."""
+    for group in root.findall('objectgroup'):
+        dx, dy = float(group.get('offsetx', 0)), float(group.get('offsety', 0))
+        if not (dx or dy):
+            continue
+        for o in group.findall('object'):
+            o.set('x', repr(float(o.get('x', 0)) + dx)); o.set('y', repr(float(o.get('y', 0)) + dy))
 
 
 def check_gated_exits(groups):
@@ -1257,7 +1295,7 @@ def check_gated_exits(groups):
 
 
 def check_map(path):
-    root = tmx.read(path)
+    root = ET.parse(path).getroot()
     apply_layer_offsets(root)
     groups = layers(root)
     spawn, collisions = groups.get('SpawnPoints', []), groups.get('Collisions', [])
@@ -1344,7 +1382,7 @@ def check_map(path):
         errors += check_pits_have_deadline(groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
-    errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, path.stem,
+    errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, tmx.level_name(path),
                                  [r for r in groups.get('Rooms', []) if kind(r) == 'Room'], groups.get('Rooms', []))
     errors += check_hanging_vines(root, spawn, collisions)
     errors += check_branches(root, spawn, collisions)
@@ -1430,13 +1468,13 @@ def stone_lip_height(ahead=False):
 def background_grid(root):
     """The gids of the map's play layer as rows (FallingTrapLayout reads TiledMapData.backgroundGrid), or None without one. The
     play layer is the one named Background: a forest map's scenery layers (#236) come before it in the file."""
-    play = tmx.layer(root, 'Background', data=True)
-    if play is None:
-        play = tmx.layer(root, None, data=True)   # a test map's single, unnamed tile layer
-    if play is None or not (play.find('data').text or '').strip():
+    data = root.find("layer[@name='Background']/data")
+    if data is None:
+        data = root.find('layer/data')   # a test map's single, unnamed tile layer
+    if data is None or not (data.text or '').strip():
         return None
     width = int(root.get('width', 0))
-    cells = tmx.gids(play)
+    cells = [int(v) for v in data.text.replace('\n', '').split(',') if v.strip()]
     return [cells[i:i + width] for i in range(0, len(cells), width)]
 
 
@@ -1681,8 +1719,8 @@ def lethal_area(o):
     false fungus, `zoneX`, `zoneY`, `zoneWidth`, `zoneHeight` for the falling traps) and the blast square of an explosive."""
     x, y, w, h = _rect(o)
     area = (x, y, w, h)
-    for shape in tmx.shapes(o):
-        points = tmx.points(shape)
+    for shape in o.findall('polyline') + o.findall('polygon'):
+        points = [tuple(float(v) for v in p.split(',')) for p in shape.get('points', '').split()]
         if points:
             xs, ys = [x + px for px, _ in points], [y + py for _, py in points]
             area = _union(area, (min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)))
@@ -1789,7 +1827,7 @@ def _jump_floor_problem(collisions, box_):
     floor = box_[1] + box_[3]
     lane = [c for c in collisions if kind(c) not in ('QuickSand', 'Platform') and _num(c, 'y') < floor - FLOOR_TOLERANCE < _num(c, 'y') + _num(c, 'height') + HERO_BODY[3]]
     walls = [_rect(c) for c in lane if _num(c, 'y') <= floor - JUMP_RISE]
-    steps = [tmx.element('object', x=_num(c, 'x'), y=floor, width=_num(c, 'width'), height=1) for c in lane if _num(c, 'y') > floor - JUMP_RISE]
+    steps = [ET.Element('object', {'x': str(_num(c, 'x')), 'y': str(floor), 'width': str(_num(c, 'width')), 'height': '1'}) for c in lane if _num(c, 'y') > floor - JUMP_RISE]
     ground = list(collisions) + steps
     for side, edge in (('left', box_[0]), ('right', box_[0] + box_[2])):
         if side == 'right':
@@ -1988,9 +2026,9 @@ def check_falling_traps(root, groups):
     for o in traps:
         label = f"{kind(o)} {describe(o)}"
         stone = kind(o) == 'FallingStone'
-        if LIP_TOP in tmx.property_names(o):
+        if any(p.get('name') == LIP_TOP for p in o.findall('properties/property')):
             errors.append(f"{label}: {LIP_TOP} was removed (#792): the stone's y is where its lip hangs"); continue
-        unknown = sorted(k for k in tmx.property_names(o) if k not in FALLING_PROPERTIES)
+        unknown = sorted(p.get('name') for p in o.findall('properties/property') if p.get('name') not in FALLING_PROPERTIES)
         if unknown:
             errors.append(f"{label}: unknown propert{'y' if len(unknown) == 1 else 'ies'} {', '.join(unknown)} "
                           f"(a falling trap reads {', '.join(sorted(FALLING_PROPERTIES))})"); continue
@@ -2170,7 +2208,7 @@ def branch_root(o):
 
 def check_branch_roots(path):
     """D122: every branch's root lies at least MIN_ROOT_OVERLAP px over a trunk's bark at its joint row."""
-    root = tmx.read(path)
+    root = ET.parse(path).getroot()
     apply_layer_offsets(root)
     groups = layers(root)
     spawn, collisions = groups.get('SpawnPoints', []), groups.get('Collisions', [])
@@ -2271,7 +2309,7 @@ def check_passages(path):
     compared inside one room only, as the game loads them (RoomLayout.owner: the room holding the object's centre), so
     pieces of two rooms never meet.
     """
-    root = tmx.read(path)
+    root = ET.parse(path).getroot()
     apply_layer_offsets(root)
     rooms = [(r.get('name'), _rect(r)) for r in layers(root).get('Rooms', []) if kind(r) in ROOM_KINDS]
     if not rooms:
@@ -2365,7 +2403,7 @@ def _reach_rect(o, groups, markers):
 
 def side_room_width(path):
     """The widest side room a map may hold, in px (D261)."""
-    return SIDE_ROOM_WIDTHS.get(Path(str(path)).stem, SIDE_ROOM_WIDTH)
+    return SIDE_ROOM_WIDTHS.get(tmx.level_name(path), SIDE_ROOM_WIDTH)
 
 
 def check_decoys(root, groups, width=SIDE_ROOM_WIDTH):
@@ -2442,7 +2480,7 @@ def check_deadline(path):
     A room moved or a map widened past the end of the strip leaves its pits bottomless: the hero falls for ever and the
     room cannot be retried (#973: six forest-1 rooms moved to the map's end past a strip that stopped at x 9280).
     """
-    root = tmx.read(path)
+    root = ET.parse(path).getroot()
     apply_layer_offsets(root)
     edge = int(root.get('width', 0)) * int(root.get('tilewidth', 16))
     strips = [_rect(o) for objs in layers(root).values() for o in objs if o.get('type') == 'Deadline']
@@ -2458,11 +2496,21 @@ def check_deadline(path):
     return errors
 
 
+def layout_errors():
+    """What the levels' files get wrong together: both layouts for one level, a missing or unnamed room map, a room name used twice."""
+    try:
+        tmx.check_layout()
+    except tmx.LayoutError as e:
+        return [str(e)]
+    return []
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('maps', nargs='*', type=Path, help='maps to check (default: every map of assets/tiles, in both layouts)')
+    parser.add_argument('maps', nargs='*', type=Path, help='maps to check (default: every shipped map, beside the tilesets or in a world folder)')
     args = parser.parse_args(argv)
-    errors = [e for m in (args.maps or tmx.map_files()) for e in check_map(m) + check_branch_roots(m) + check_passages(m) + check_deadline(m)]
+    errors = [] if args.maps else layout_errors()
+    errors += [e for m in (args.maps or tmx.map_files()) for e in check_map(m) + check_branch_roots(m) + check_passages(m) + check_deadline(m)]
     for e in errors:
         print(e, file=sys.stderr)
     return 1 if errors else 0

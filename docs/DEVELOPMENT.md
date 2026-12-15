@@ -377,15 +377,14 @@ it also retiles each play layer: no seam where two rooms' floors meet, D112; a c
 (`validateParallax`), and the middle of every long room (D153). Every forest map has the layers; every room of the three forest maps
 has a foreground, except the cave side rooms.
 
-**One map reader for the tools ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).** `check_tiled_links.py`, `check_contrast.py`,
-`parallax_game.py`, `parallax_mock.py`, `floor_decor.py` and `cave_rooms.py` read a `.tmx` only through `tools/tmx.py` (standard library; `test_tmx.py`
-fails a tool that imports `xml`): objects with properties and polylines, tile layers, tilesets and gid to picture, the foreground groups, and
-`tmx.level(name)`, the rooms of a level. `level(name)` serves both layouts: one `assets/tiles/<level>.tmx` with `Room` and `SideRoom` markers
-(today), or a list `assets/tiles/<level>.level` (`property <name> <value>` and `room <name>` lines in play order) with one
-`assets/tiles/<world>/<room>.tmx` per room from x 0, a cave named by the `DecoyPortal` of its room and the distant layers in
-`<world>/backdrop.tmx`. Each room gives its name, bounds, objects and tile rows counted from the room's own edge, and `Level.write` puts changed
-text into the file the room lives in. `tmx.check_layout()` fails both layouts for one level, a listed map that is missing, a map no list or portal
-names and a room name used twice.
+**Which maps make a level, for the tools ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).** `tools/tmx.py` (standard library) is the one place that
+knows how a level is stored, so converting a level changes its maps and no tool. `tmx.level(name)` gives `[(room, map path)]` in play order in
+both layouts: one `assets/tiles/<level>.tmx` with `Room` and `SideRoom` markers (today), or a list `assets/tiles/<level>.level` (`property <name> <value>`
+and `room <name>` lines in play order) with one `assets/tiles/<world>/<room>.tmx` per room from x 0, a cave named by the `DecoyPortal` of its room and the
+distant layers in `<world>/backdrop.tmx`. Around it: `level_names`, `level_maps`, `room_file`, `level_name(path)` (the level a map belongs to), `map_files`,
+`is_shipped`, `read` (a root that remembers its folder, which its tileset sources are relative to) and `check_layout()`, which `check_tiled_links.py` runs
+and which fails both layouts for one level, a listed map that is missing, a map no list or portal names and a room name used twice. The tools read inside
+a map with `xml.etree` as before and ask `tmx` for the maps. `test_tmx.py` holds for any mix of converted and unconverted levels.
 
 ### Wind and leaf glints ([#593](https://github.com/jlogicgames/edgard_in_kimeria/issues/593))
 
