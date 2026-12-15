@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class WindRoomsTest {
     private static final float STEP = HeadlessLevelHarness.STEP, VIEW_W = 640, VIEW_H = 360;
-    private static final String[] MAPS = {"forest-0", "forest-1", "forest-2", "forest-3"};
+    private static final String[] MAPS = {"forest-0", "forest-1", "forest-2", "forest-3", "forest-4"};
     private static final int GUSTS = 4, SEEDS = 10, CAMERAS = 3;
     private static final float COLUMN_MARGIN = 24, PROTECTED_MARGIN = 16;
     private static final float[] DRIFT = {0, 32, 40};
@@ -70,13 +70,27 @@ class WindRoomsTest {
      * stretch right of the second bump takes no crown (every shape and trunk x from 1068 to 1612 measures a body over the 0.20 ceiling against the moon at some camera, check_contrast.py's measure_placement;
      * the accepted gap of D162 in {@code docs/ART_DIRECTION.md}, proposed to the author), so that camera's near glints are the mid leaves alone: 2 in the first gust, 2.8 a gust on average, the grove
      * lighting 17.8; the first and middle cameras keep the floor (33 and 20 crown glints a gust) and {@code ANY_PER_GUST} holds at all three. Only this camera is listed, not the room.
+     * The last camera of nine {@code forest-4} rooms (#1033, 2026-12-15): {@code eaves, roots, gorge, midges, warren, logs, wake, pale, watch}. In forest-4 the moon, fixed on the screen, lies behind every crown and trunk
+     * in the right of a room at some camera, so a crown passes the decor contrast limits only in the left 300 to 400 px of a room (and a few pockets where the mid layer hides the moon: the
+     * trees added at {@code hush} 1072, {@code noose} 888, {@code pebble} 984 and {@code flight} 664 stand in them); the last camera's view starts at room x 320 to 660, so no crown that passes reaches it. Every
+     * crown shape (six, mirrored or not) at every trunk x (step 8, {@code check_contrast.py}'s {@code measure_placement}, 4 px camera steps) was measured for each: see {@code docs/ART_DIRECTION.md}, "Trees and crowns", for the numbers. In {@code forest-pale} the trunks at map x 22744 to 22768 (room x 360 to 384) pass with round crowns but stand over the 272 block, so the trunk would have to be raised, and the crown's in-view part sits in Bramble and FallingPlatform columns (0 crown glints in a test run).
+     * The first and middle cameras of these rooms keep the floor (the first tree of the nine moved rooms stands at room x 184 to 304 since #1033; {@code forest-midges}, {@code -pack} and {@code -combs} keep theirs at 104 and {@code -spines} at 130), and the grove lights 2.8 to 19.8 a gust at the last. {@code ANY_PER_GUST} still
+     * holds at every camera listed here but one ({@code forest-logs} camera 2: D287 and {@link #NO_ANY_GLINT_AT}).
      */
-    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2", "forest-burrow camera 1", "forest-1-mob camera 2", "forest-1-traps camera 2");
+    private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2", "forest-burrow camera 1", "forest-1-mob camera 2", "forest-1-traps camera 2",
+        "forest-eaves camera 2", "forest-roots camera 2", "forest-gorge camera 2", "forest-midges camera 2", "forest-warren camera 2", "forest-logs camera 2", "forest-wake camera 2", "forest-pale camera 2", "forest-watch camera 2");
     /**
      * The fewest crown and mid glints any one gust lights at the first, middle or last camera of every other room, and the fewest of
      * all three depths at any view of any room (the first {@value #GUSTS} gusts of each room's own seed, 2026-11-28, leaf patches).
      */
     private static final int NEAR_PER_GUST = 11, ANY_PER_GUST = 10;
+    /**
+     * The one camera that stands under {@code ANY_PER_GUST} (#1033, 2026-12-15, D287): the last camera of {@code forest-logs} lights 3 to 6 glints a gust
+     * of all depths. No crown reaches it: a crown that passes the contrast limits on a valid floor lies at room x 272 or left, and a crown at the trunks
+     * of room x 320 to 392 (which pass at floor height) needs the trunk raised onto the hill step, where the trunk outline measures 0.253 at camera 15276 (over the limit). Four trap columns (the rolling trunk, the leg-hold, the thorn root and the falling stone)
+     * cover the last view, leaving with the test's margin and drift 94 px of its 640 px free for grove glints, 131 for mid and 350 for crown, where no crown can reach because of the moon. The author accepted it.
+     */
+    private static final Set<String> NO_ANY_GLINT_AT = Set.of("forest-logs camera 2");
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { harness.setUp(); harness.visualEffects(true); }
@@ -195,7 +209,7 @@ class WindRoomsTest {
                 if (before[CROWN] + before[MID] == 0) dark.add(level.currentRoomName() + " camera " + camera);
                 String where = level.currentRoomName() + " camera " + camera;
                 for (int gust = 0; gust < GUSTS; gust++) {
-                    assertTrue(anyByGust[gust] >= ANY_PER_GUST, where + " gust " + gust + " lights " + anyByGust[gust]);
+                    assertTrue(anyByGust[gust] >= ANY_PER_GUST || NO_ANY_GLINT_AT.contains(where), where + " gust " + gust + " lights " + anyByGust[gust]);
                     if (anyByGust[gust] < fewest[1]) { fewest[1] = anyByGust[gust]; fewestAt[1] = where; }
                     if (NO_NEAR_GLINT.contains(level.currentRoomName()) || NO_NEAR_GLINT_AT.contains(where)) continue;
                     assertTrue(nearByGust[gust] >= NEAR_PER_GUST, where + " gust " + gust + " lights " + nearByGust[gust] + " near");
