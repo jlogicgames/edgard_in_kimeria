@@ -127,6 +127,21 @@ def spans_cover(spans, start, end, tolerance):
     return covered >= end - tolerance
 
 
+FLOOR_COVER_TOLERANCE = 0.5
+
+
+def floor_cover(blocks, floor, start, end):
+    """FloorCover.covers (#977): boxes (x, y, w, h) with their top nearer than 0.5 to `floor`, side by side, cover `start`..`end` to the very end;
+    a block may start 0.5 past the covered end and counts only if it reaches more than 0.5 beyond it or the end of the stretch."""
+    covered, progress = start, True
+    while covered < end and progress:
+        progress = False
+        for bx, by, bw, bh in blocks:
+            if abs(by - floor) < FLOOR_COVER_TOLERANCE and bx <= covered + FLOOR_COVER_TOLERANCE and (bx + bw > covered + FLOOR_COVER_TOLERANCE or bx + bw >= end):
+                covered, progress = bx + bw, True
+    return covered >= end
+
+
 def bramble_placement(root, o, right):
     """Bramble.placementProblem: the root edge against a solid face over the band, floor under the tip end and beyond."""
     x, y, w, h = box(o)
@@ -137,8 +152,7 @@ def bramble_placement(root, o, right):
     if not spans_cover(face, floor - BRAMBLE_BAND_TOP, floor - BRAMBLE_BAND_BOTTOM, BRAMBLE_TOLERANCE):
         return f"its root edge (x {root_x}) is not against a solid face over the band"
     tip = x if right else x + w
-    run = [(box(c)[0], box(c)[0] + box(c)[2]) for c in collisions if abs(box(c)[1] - floor) < BRAMBLE_TOLERANCE]
-    if not spans_cover(run, tip - BRAMBLE_CLEAR, tip + BRAMBLE_CLEAR, BRAMBLE_TOLERANCE):
+    if not floor_cover([box(c) for c in collisions], floor, tip - BRAMBLE_CLEAR, tip + BRAMBLE_CLEAR):
         return f"needs floor at y {floor} under the tip end and {BRAMBLE_CLEAR} px beyond it"
     return None
 
@@ -332,13 +346,7 @@ def fissure_problems(root, spawn, o):
     if column_height < FISSURE_MIN_COLUMN:
         return [f"a solid block cuts its jet to {column_height} px, the minimum is {FISSURE_MIN_COLUMN}"]
     solids = [box(c) for c in collisions if kind(c) not in ('Platform', 'QuickSand')]
-    covered, progress = x, True
-    while covered < x + FISSURE_SIZE[0] - FISSURE_TOLERANCE and progress:
-        progress = False
-        for sx, sy, sw, sh in solids:
-            if abs(sy - floor) <= FISSURE_TOLERANCE and sx <= covered + FISSURE_TOLERANCE and sx + sw > covered + FISSURE_TOLERANCE:
-                covered, progress = sx + sw, True
-    if covered < x + FISSURE_SIZE[0] - FISSURE_TOLERANCE:
+    if not floor_cover(solids, floor, x, x + FISSURE_SIZE[0]):
         return [f"needs a solid floor whose top is its floor line (object top + {int(FISSURE_FLOOR_OFFSET)}) under all of its "
                 f"{int(FISSURE_SIZE[0])} px"]
     for m in spawn:
@@ -374,13 +382,7 @@ def leghold_problems(root, spawn, o):
     collisions = [c for c in layers(root).get('Collisions', [])
                   if room is None or not (box(c)[0] + box(c)[2] <= room[0] or box(c)[0] >= room[0] + room[2])]
     floors = [box(c) for c in collisions if kind(c) != 'QuickSand']
-    covered, progress = x, True
-    while covered < x + LEGHOLD_SIZE[0] - LEGHOLD_TOLERANCE and progress:
-        progress = False
-        for sx, sy, sw, sh in floors:
-            if abs(sy - floor) <= LEGHOLD_TOLERANCE and sx <= covered + LEGHOLD_TOLERANCE and sx + sw > covered + LEGHOLD_TOLERANCE:
-                covered, progress = sx + sw, True
-    if covered < x + LEGHOLD_SIZE[0] - LEGHOLD_TOLERANCE:
+    if not floor_cover(floors, floor, x, x + LEGHOLD_SIZE[0]):
         return [f"needs a floor whose top is its bottom edge under all of its {int(LEGHOLD_SIZE[0])} px"]
     for c in collisions:
         cx, cy, cw, ch = box(c)
@@ -412,21 +414,12 @@ def snare_problems(root, spawn, o):
                   if room is None or not (box(c)[0] + box(c)[2] <= room[0] or box(c)[0] >= room[0] + room[2])]
     floors = [box(c) for c in collisions if kind(c) != 'QuickSand']
 
-    def covered_span(start, end):
-        covered, progress = start, True
-        while covered < end - SNARE_TOLERANCE and progress:
-            progress = False
-            for sx, sy, sw, sh in floors:
-                if abs(sy - floor) <= SNARE_TOLERANCE and sx <= covered + SNARE_TOLERANCE and sx + sw > covered + SNARE_TOLERANCE:
-                    covered, progress = sx + sw, True
-        return covered >= end - SNARE_TOLERANCE
-
-    if not covered_span(x, x + SNARE_SIZE[0]):
+    if not floor_cover(floors, floor, x, x + SNARE_SIZE[0]):
         return [f"needs a floor whose top is its bottom edge under all of its {int(SNARE_SIZE[0])} px"]
     left = bend == 'left'
     root_from = x - SNARE_ROOT_FROM if left else x + SNARE_SIZE[0] + SNARE_ROOT_TO
     root_to = x - SNARE_ROOT_TO if left else x + SNARE_SIZE[0] + SNARE_ROOT_FROM
-    if not covered_span(root_from, root_to):
+    if not floor_cover(floors, floor, root_from, root_to):
         return [f"needs a floor under the root of its tree, on the {bend} ({int(SNARE_ROOT_FROM)} px out)"]
     for c in collisions:
         cx, cy, cw, ch = box(c)
@@ -479,7 +472,7 @@ def chase_problems(root, spawn, o):
         return ["the room entrance must stand before its start line"]
     solids = [box(c) for c in layers(root).get('Collisions', []) if kind(c) != 'QuickSand']
     feet = entrance[1] + entrance[3]
-    if not any(top >= feet - CHASE_TOLERANCE and spans_cover([(sx, sx + sw) for sx, sy, sw, sh in solids if abs(sy - top) <= CHASE_TOLERANCE], front, front + CHASE_LASH_REACH, CHASE_TOLERANCE)
+    if not any(top >= feet - CHASE_TOLERANCE and floor_cover(solids, top, front, front + CHASE_LASH_REACH)
                for top in {s[1] for s in solids}):
         return [f"needs flat floor under its {int(CHASE_LASH_REACH)} px of torn earth, at the entrance's height or lower"]
     for other in spawn:
@@ -577,13 +570,7 @@ def thorn_problems(o, collisions, spawn=(), room=None):
 
 def floor_covers(collisions, floor, left, right):
     """Whether solid floor with its top on `floor` runs without a gap over the whole span `left`..`right` (quicksand is no floor)."""
-    spans = sorted((float(c.get('x', 0)), float(c.get('x', 0)) + float(c.get('width', 0)))
-                   for c in collisions if kind(c) != 'QuickSand' and abs(float(c.get('y', 0)) - floor) < FLOOR_TOLERANCE)
-    covered = left
-    for start, end in spans:
-        if start <= covered + FLOOR_TOLERANCE:
-            covered = max(covered, end)
-    return covered >= right
+    return floor_cover([box(c) for c in collisions if kind(c) != 'QuickSand'], floor, left, right)
 
 
 def open_floor_problems(o, left, right, collisions, spawn, room):
@@ -777,13 +764,7 @@ def deadfall_problems(o, collisions, spawn, room, standing):
     if room and (run_left < room[0] or run_right > room[0] + room[2] or y < room[1] or approach[1] < room[1]
                  or floor > room[1] + room[3]):
         return [f'needs its bough, its swing and its floor run ({int(run_left)} to {int(run_right)}) inside its room']
-    spans = sorted((float(c.get('x', 0)), float(c.get('x', 0)) + float(c.get('width', 0)))
-                   for c in collisions if kind(c) != 'QuickSand' and abs(float(c.get('y', 0)) - floor) < FLOOR_TOLERANCE)
-    covered = run_left
-    for start, end in spans:
-        if start <= covered + FLOOR_TOLERANCE:
-            covered = max(covered, end)
-    if covered < run_right:
+    if not floor_cover([box(c) for c in collisions if kind(c) != 'QuickSand'], floor, run_left, run_right):
         return [f'needs solid floor at y {int(floor)} ({int(DEADFALL_FLOOR_BELOW_PIVOT)} px under the knots) from x {int(run_left)} '
                 f'to {int(run_right)}: room to stop before the swing and to land past the vine']
     things = [box(c) for c in collisions if kind(c) != 'QuickSand'] + [s for s in map(swept, spawn) if s]
@@ -918,13 +899,7 @@ def trunk_problems(o, collisions, spawn, room, standing):
                  or trigger < room[0] or trigger > room[0] + room[2]):
         return ['needs the trunk and its trigger line inside its room']
     solids = trunk_solids(collisions)
-    covered, progress = x, True
-    while covered < x + TRUNK_SIZE - TRUNK_EPS and progress:
-        progress = False
-        for r in solids:
-            if abs(r[1] - floor) <= TRUNK_EPS and r[0] <= covered + TRUNK_EPS and r[2] > covered + TRUNK_EPS:
-                covered, progress = r[2], True
-    if covered < x + TRUNK_SIZE - TRUNK_EPS:
+    if not floor_cover([(r[0], r[1], r[2] - r[0], 0) for r in solids], floor, x, x + TRUNK_SIZE):
         return [f'needs solid floor whose top is its bottom edge under all of its {int(TRUNK_SIZE)} px (a bump to stand on)']
     direction = -1 if trigger < cx else 1
     edge = (room[0] + room[2] if direction > 0 else room[0]) if room else (1e9 if direction > 0 else -1e9)

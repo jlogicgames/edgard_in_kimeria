@@ -112,19 +112,9 @@ public class LegHold extends Entity implements LethalHazard {
      * is none) stands within {@link #HEADROOM} px over the jaws. Null when both hold.
      */
     public static String problem(TiledObject o, List<TiledObject> collisions) {
-        float floorY = o.y + HEIGHT, covered = o.x;
-        boolean progress = true;
-        while (covered < o.x + WIDTH - SIZE_TOLERANCE && progress) {
-            progress = false;
-            for (TiledObject c : collisions) {
-                if ("QuickSand".equals(c.type)) continue;
-                if (Math.abs(c.y - floorY) <= SIZE_TOLERANCE && c.x <= covered + SIZE_TOLERANCE && c.x + c.width > covered + SIZE_TOLERANCE) {
-                    covered = c.x + c.width;
-                    progress = true;
-                }
-            }
-        }
-        if (covered < o.x + WIDTH - SIZE_TOLERANCE) return "needs a floor whose top is its bottom edge under all of its " + (int) WIDTH + " px";
+        float floorY = o.y + HEIGHT;
+        if (!FloorCover.covers(FloorCover.of(collisions, true), floorY, o.x, o.x + WIDTH))
+            return "needs a floor whose top is its bottom edge under all of its " + (int) WIDTH + " px";
         for (TiledObject c : collisions) {
             if ("Platform".equals(c.type) || "QuickSand".equals(c.type)) continue;
             if (c.x < o.x + WIDTH && c.x + c.width > o.x && c.y < floorY - SIZE_TOLERANCE && c.y + c.height > floorY - HEADROOM)

@@ -121,16 +121,11 @@ public class Bramble extends Entity implements LethalHazard {
             return "its root edge (x " + rootX + ") is not against a solid face over the band y " + (floor - BAND_TOP) + ".." + (floor - BAND_BOTTOM);
         float tipEnd = rootRight ? box.x : box.x + box.width;
         float from = tipEnd - CLEAR_STANDING, to = tipEnd + CLEAR_STANDING;
-        List<float[]> run = new java.util.ArrayList<>();
-        for (int i = 0; i < floors.size(); i++) {
-            Rectangle f = floors.get(i);
-            if (Math.abs(f.y - floor) < FLOOR_TOLERANCE) run.add(new float[]{f.x, f.x + f.width});
-        }
-        if (covers(run, from, to)) return null;
+        if (FloorCover.covers(floors, floor, from, to)) return null;
         return "needs floor at y " + floor + " under x " + from + ".." + to + " (the tip end and " + CLEAR_STANDING + " px beyond it)";
     }
 
-    /** True when the merged spans cover {@code from}..{@code to}, gaps up to the tolerance allowed (DeadfallTrap's floor rule). */
+    /** True when the merged spans cover {@code from}..{@code to}, gaps up to the tolerance allowed. */
     private static boolean covers(List<float[]> spans, float from, float to) {
         spans.sort((a, b) -> Float.compare(a[0], b[0]));
         float covered = from;

@@ -37,8 +37,6 @@ public class ThornTrap extends Entity {
     private static final int WOBBLE_FRAMES = 2;
     /** The zone starts this far above the footprint, so a hero on a ledge well above the trap does not trigger it. */
     private static final float ZONE_ABOVE = 32f;
-    /** Floor tolerance for "bottom edge on a block's top" when checking a map. */
-    private static final float FLOOR_TOLERANCE = 0.5f;
 
     public enum Kind {
         /** 16x24 stake: hidden, wobbling tip, rising, up. */
@@ -254,13 +252,7 @@ public class ThornTrap extends Entity {
             return "needs its whole jump envelope (" + (int) MIN_ZONE + " px of floor either side, " + (int) HEADROOM
                 + " px above) inside its room";
         // Floor: the union of non-sand blocks whose top is the floor line must cover the envelope's whole width.
-        List<float[]> spans = new java.util.ArrayList<>();
-        for (TiledObject c : collisions)
-            if (!"QuickSand".equals(c.type) && Math.abs(c.y - floor) < FLOOR_TOLERANCE) spans.add(new float[]{c.x, c.x + c.width});
-        spans.sort((a, b) -> Float.compare(a[0], b[0]));
-        float covered = envelope.x;
-        for (float[] span : spans) if (span[0] <= covered + FLOOR_TOLERANCE) covered = Math.max(covered, span[1]);
-        if (covered < envelope.x + envelope.width)
+        if (!FloorCover.covers(FloorCover.of(collisions, true), floor, envelope.x, envelope.x + envelope.width))
             return "must stand on open floor: floor under its whole footprint and " + (int) MIN_ZONE
                 + " px either side (no pit, pillar or ledge edge beside it)";
         Rectangle air = new Rectangle(envelope.x, envelope.y, envelope.width, HEADROOM - 1f);

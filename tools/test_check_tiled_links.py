@@ -251,6 +251,33 @@ STONE_BOX = 'x="400" y="0" width="16" height="16"'
 STONE_ZONE = 'zoneX=352 zoneY=16 zoneWidth=64 zoneHeight=304'
 
 
+class FloorCoverTest(unittest.TestCase):
+    """links.floor_cover mirrors FloorCover.covers (#977): one rule for the eight traps that stand on a floor."""
+
+    def covers(self, *blocks, floor=100.0, start=0.0, end=10.0):
+        return links.floor_cover([(x, y, w, 16.0) for x, y, w in blocks], floor, start, end)
+
+    def test_covers_to_the_very_end_with_a_top_nearer_than_half_a_pixel(self):
+        self.assertTrue(self.covers((0, 100, 10)))
+        self.assertTrue(self.covers((0.5, 100.25, 20)))
+        self.assertFalse(self.covers((0, 100, 9.5)))
+        self.assertFalse(self.covers((0, 100.5, 10)))
+        self.assertFalse(self.covers((0, 99.5, 10)))
+        self.assertFalse(self.covers((0.75, 100, 20)))
+
+    def test_a_floor_without_a_gap_is_accepted_in_every_order(self):
+        import itertools
+        for blocks, end, expected in (([(0, 100, 31.7), (0, 100, 32)], 32.0, True), ([(0, 100, 5), (5.5, 100, 5), (0, 100, 5.2)], 10.0, True),
+                                      ([(0, 100, 50), (49.9, 100, 0.5), (50.8, 100, 50)], 100.0, False), ([(0, 100, 9.5), (0, 100, 4)], 10.0, False)):
+            for order in itertools.permutations(blocks):
+                self.assertEqual(expected, self.covers(*order, end=end), order)
+
+    def test_blocks_merge_in_any_order_but_a_sliver_carries_nothing_on(self):
+        self.assertTrue(self.covers((5, 100, 5), (0, 100, 5.5)))
+        self.assertFalse(self.covers((0, 100, 5), (5.75, 100, 5)))
+        self.assertFalse(self.covers((0, 100, 50), (49.9, 100, 0.5), (50.8, 100, 50), end=100.0))
+
+
 class FallingTrapLinksTest(unittest.TestCase):
     def test_complete_traps_pass(self):
         self.assertEqual([], check(fmap(falling('FallingBranch'))))
@@ -467,6 +494,15 @@ class RollingTrunkLinksTest(unittest.TestCase):
         o = self.element('RollingTrunk', 584, 240, 48, 48, **({'trigger': trigger} if trigger is not None else {}), **kw)
         return links.trunk_problems(o, self.floor() if collisions is None else collisions, [], self.ROOM_BOX, [])
 
+    def test_a_platform_is_no_floor_and_the_48_px_are_covered_from_end_to_end(self):
+        """The trunk stands over x 584 to 632 on a block at y 288; floors elsewhere stay as the fixture has them."""
+        e = self.element
+        rest = [c for c in self.floor() if c.get('x') != '560']
+        self.assertEqual([], self.trunk(collisions=rest + [e('', 560, 288, 96, 16)]))
+        self.assertIn('solid floor', self.trunk(collisions=rest + [e('Platform', 560, 288, 96, 16)])[0])
+        self.assertIn('solid floor', self.trunk(collisions=rest + [e('', 560, 288, 60, 16)])[0])
+        self.assertIn('solid floor', self.trunk(collisions=rest + [e('', 590, 288, 66, 16)])[0])
+
     def test_every_rule_of_the_java_check_fires_here_too(self):
         self.assertEqual([], self.trunk())
         self.assertIn('at least 160', self.trunk('500')[0])
@@ -537,6 +573,15 @@ class DeadfallLinksTest(unittest.TestCase):
         self.assertIn('112x24', self.deadfall(self.TRAP.replace('width="112"', 'width="96"'))[0])
         up = self.TRAP.replace('/>', '><properties><property name="swing" value="up"/></properties></object>')
         self.assertIn("swing 'up'", self.deadfall(up)[0])
+
+    def test_a_platform_is_floor_and_the_run_is_covered_from_end_to_end(self):
+        """The run is x 132 to 392 here; a one-way platform counts as floor, a floor late by 4 px or short by 4 px does not."""
+        def floor(x, w, kind_=''):
+            return f'<object id="9" type="{kind_}" x="{x}" y="320" width="{w}" height="48"/>'
+        self.assertEqual([], self.deadfall(collisions=floor(132, 260, 'Platform')))
+        self.assertIn('solid floor', self.deadfall(collisions=floor(136, 256))[0])
+        self.assertIn('solid floor', self.deadfall(collisions=floor(132, 256))[0])
+        self.assertIn('solid floor', self.deadfall(collisions=floor(132, 260, 'QuickSand'))[0])
 
     def test_a_pit_a_pillar_in_the_swing_and_a_low_ceiling_over_the_vine_fail(self):
         pit = '<object id="9" x="0" y="320" width="300" height="48"/><object id="8" x="340" y="320" width="300" height="48"/>'
@@ -1694,6 +1739,11 @@ class EmberFissureLinksTest(unittest.TestCase):
         high = self.FLOOR + '<object id="12" x="280" y="200" width="32" height="40"/>'
         self.assertEqual([], self.run_map(self.fissure(), collisions=high))  # cut to 80 px, still a column
 
+    def test_only_a_solid_block_is_floor_not_a_platform_and_all_16_px_are_covered(self):
+        self.assertIn('needs a solid floor', self.run_map(self.fissure(), collisions='<object id="9" type="Platform" x="0" y="320" width="640" height="48"/>')[0])
+        self.assertIn('needs a solid floor', self.run_map(self.fissure(), collisions='<object id="9" x="300" y="320" width="340" height="48"/>')[0])
+        self.assertIn('needs a solid floor', self.run_map(self.fissure(), collisions='<object id="9" x="295" y="320" width="345" height="48"/>')[0])
+
     def test_never_over_a_standing_place_and_no_moving_solid_in_the_jet(self):
         self.assertIn('covers the room entrance', self.run_map(self.fissure(x=40))[0])
         self.assertIn('covers the room exit', self.run_map(self.fissure(x=604))[0])
@@ -1899,6 +1949,14 @@ class BrambleChaseLinksTest(unittest.TestCase):
         self.fails('needs an exit', self.chase(), room_exit='')
         self.fails('reach the room entrance', self.chase(), entrance=80)
         self.fails('before its start line', self.chase(), entrance=220)
+
+    def test_a_platform_is_floor_and_the_48_px_are_covered_from_end_to_end(self):
+        """The torn earth lies x 56 to 104."""
+        def floor(x, w, kind_=''):
+            return f'<object id="9" type="{kind_}" x="{x}" y="320" width="{w}" height="48"/>'
+        self.assertEqual([], self.run_map(self.chase(), collisions=floor(0, 640, 'Platform')))
+        self.fails('flat floor', self.chase(), collisions=floor(60, 580))
+        self.fails('flat floor', self.chase(), collisions=floor(0, 100) + floor(300, 340))
 
     def test_the_torn_earth_needs_floor(self):
         self.fails('flat floor', self.chase(), collisions='<object id="9" x="90" y="320" width="550" height="48"/>')

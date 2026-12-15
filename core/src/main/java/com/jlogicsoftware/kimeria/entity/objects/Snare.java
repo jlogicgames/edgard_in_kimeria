@@ -104,9 +104,10 @@ public class Snare extends Entity {
      */
     public static String problem(TiledObject o, boolean bendLeft, List<TiledObject> collisions, Rectangle room) {
         float floorY = o.y + HEIGHT;
-        if (!covered(collisions, floorY, o.x, o.x + WIDTH)) return "needs a floor whose top is its bottom edge under all of its " + (int) WIDTH + " px";
+        List<Rectangle> floors = FloorCover.of(collisions, true);
+        if (!FloorCover.covers(floors, floorY, o.x, o.x + WIDTH)) return "needs a floor whose top is its bottom edge under all of its " + (int) WIDTH + " px";
         float rootFrom = bendLeft ? o.x - ROOT_FROM : o.x + WIDTH + ROOT_TO, rootTo = bendLeft ? o.x - ROOT_TO : o.x + WIDTH + ROOT_FROM;
-        if (!covered(collisions, floorY, rootFrom, rootTo)) return "needs a floor under the root of its tree, on the " + (bendLeft ? BEND_LEFT : BEND_RIGHT) + " (" + (int) ROOT_FROM + " px out)";
+        if (!FloorCover.covers(floors, floorY, rootFrom, rootTo)) return "needs a floor under the root of its tree, on the " + (bendLeft ? BEND_LEFT : BEND_RIGHT) + " (" + (int) ROOT_FROM + " px out)";
         for (TiledObject c : collisions) {
             if ("Platform".equals(c.type) || "QuickSand".equals(c.type)) continue;
             if (c.x < o.x + WIDTH && c.x + c.width > o.x && c.y < floorY - SIZE_TOLERANCE && c.y + c.height > floorY - HEADROOM)
@@ -115,22 +116,6 @@ public class Snare extends Entity {
         float left = bendLeft ? o.x - PAD : o.x, right = bendLeft ? o.x + WIDTH : o.x + WIDTH + PAD;
         if (left < room.x || right > room.x + room.width) return "its tree must lie inside the room";
         return null;
-    }
-
-    private static boolean covered(List<TiledObject> collisions, float floorY, float from, float to) {
-        float covered = from;
-        boolean progress = true;
-        while (covered < to - SIZE_TOLERANCE && progress) {
-            progress = false;
-            for (TiledObject c : collisions) {
-                if ("QuickSand".equals(c.type)) continue;
-                if (Math.abs(c.y - floorY) <= SIZE_TOLERANCE && c.x <= covered + SIZE_TOLERANCE && c.x + c.width > covered + SIZE_TOLERANCE) {
-                    covered = c.x + c.width;
-                    progress = true;
-                }
-            }
-        }
-        return covered >= to - SIZE_TOLERANCE;
     }
 
     public void setPlayer(Player player) { this.player = player; }
