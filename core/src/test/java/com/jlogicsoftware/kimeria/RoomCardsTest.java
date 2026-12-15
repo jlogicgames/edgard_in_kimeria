@@ -3,6 +3,8 @@ package com.jlogicsoftware.kimeria;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.jlogicsoftware.kimeria.world.LevelPlan;
+import com.jlogicsoftware.kimeria.world.RoomMap;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import com.jlogicsoftware.kimeria.world.RoomLayout;
@@ -535,13 +537,6 @@ class RoomCardsTest {
      * D107: solid ground lies under the object's whole span, so the support lands the hero on it. A one-way {@code Platform} does not
      * count (a falling support passes through it, D69), nor does quicksand; the floor blocks together must cover the span without a gap.
      */
-    static boolean floorUnder(TiledMapData map, RoomLayout layout, TiledObject o) {
-        List<TiledObject> room = new ArrayList<>();
-        for (TiledObject c : map.layer("Collisions")) if (layout.owner(c) == layout.owner(o)) room.add(c);
-        return floorUnder(room, o);
-    }
-
-    /** {@link #floorUnder(TiledMapData, RoomLayout, TiledObject)} over the room's collision blocks. */
     static boolean floorUnder(List<TiledObject> collisions, TiledObject o) {
         List<float[]> floors = new ArrayList<>();
         for (TiledObject c : collisions)
@@ -572,32 +567,32 @@ class RoomCardsTest {
         try {
             List<Room> rooms = new ArrayList<>();
             for (String level : KimeriaGame.levelNames()) {
-                TiledMapData map = TiledMapData.load("tiles/" + level + ".tmx", assets);
-                RoomLayout layout = new RoomLayout(map);
-                boolean unmarked = map.layer("Rooms").isEmpty();
-                List<Set<String>> keys = new ArrayList<>();
-                List<List<Placed>> placed = new ArrayList<>();
-                for (int i = 0; i < layout.rooms.size(); i++) { keys.add(new TreeSet<>()); placed.add(new ArrayList<>()); }
-                for (String group : ELEMENT_GROUPS) {
-                    for (TiledObject o : map.layer(group)) {
-                        String geometry = geometryKey(group, o);
-                        if (geometry != null) placed.get(layout.owner(o)).add(placed(geometry, o));
-                        String key = key(group, o);
-                        if (key == null || "Deadline".equals(key)) continue; // a Deadline is level-wide and may lie outside rooms
-                        keys.get(layout.owner(o)).add(key);
-                        placed.get(layout.owner(o)).add(placed(key, o, "FallingPlatform".equals(o.type) && floorUnder(map, layout, o)));
-                    }
-                }
-                // the decoy portal is a Rooms-layer marker, not an element group: the long room it stands in shows it (#855, TrapTeachingRoomTest)
-                for (RoomLayout.Decoy d : layout.decoys) keys.get(d.longRoom()).add("DecoyPortal");
-                for (TiledObject o : map.layer("Rooms")) // a gated exit (#852): the way out is not drawn until a lever opens it
-                    if ("RoomExit".equals(o.type) && o.propBool("dormant", false)) {
-                        keys.get(layout.owner(o)).add("RoomExit:dormant");
-                        placed.get(layout.owner(o)).add(placed("RoomExit:dormant", o));
-                    }
+                LevelPlan plan = LevelPlan.load(assets, level);
+                RoomLayout layout = plan.layout;
                 for (int i = 0; i < layout.rooms.size(); i++) {
+                    RoomMap room = plan.rooms.get(i);
+                    Set<String> keys = new TreeSet<>();
+                    List<Placed> placed = new ArrayList<>();
+                    for (String group : ELEMENT_GROUPS) {
+                        for (TiledObject o : room.layer(group)) {
+                            String geometry = geometryKey(group, o);
+                            if (geometry != null) placed.add(placed(geometry, o));
+                            String key = key(group, o);
+                            if (key == null) continue;
+                            keys.add(key);
+                            placed.add(placed(key, o, "FallingPlatform".equals(o.type) && floorUnder(room.layer("Collisions"), o)));
+                        }
+                    }
+                    // the decoy portal is a Rooms-layer marker, not an element group: the long room it stands in shows it (#855, TrapTeachingRoomTest)
+                    if (layout.decoyIn(i) != null) keys.add("DecoyPortal");
+                    for (TiledObject o : room.layer("Rooms")) // a gated exit (#852): the way out is not drawn until a lever opens it
+                        if ("RoomExit".equals(o.type) && o.propBool("dormant", false)) {
+                            keys.add("RoomExit:dormant");
+                            placed.add(placed("RoomExit:dormant", o));
+                        }
                     RoomLayout.Decoy decoy = layout.decoyTo(i);
-                    rooms.add(new Room(unmarked ? level : layout.rooms.get(i).id(), keys.get(i), placed.get(i), decoy == null ? "" : layout.rooms.get(decoy.longRoom()).id()));
+                    boolean unmarked = room.map.layer("Rooms").isEmpty();
+                    rooms.add(new Room(unmarked ? level : room.room.id(), keys, placed, decoy == null ? "" : layout.rooms.get(decoy.longRoom()).id()));
                 }
             }
             return rooms;

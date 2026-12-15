@@ -61,7 +61,6 @@ class BossRetryOfferTest {
 
     private Level forest() {
         Gdx.files = new HeadlessFiles();
-        com.jlogicsoftware.kimeria.tiled.TiledMapData.load("tiles/forest-4.tmx", assets);
         return new Level(assets, game, player(), "forest-4", Rectangle::new);
     }
 

@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
@@ -607,18 +608,18 @@ class FallingTrapsTest {
     @Test void theFallingTrapsAreTheTutorialsTheForestTwoApproachsAndForestOnesFiveReworkedRoomsTraps() {
         // #500 (D105): forest-1 has two branches, one in forest-1-mob and one in forest-1-bramble, and three stones, one each in
         // forest-1-deadfall, forest-1-spider and forest-1-climb (before the rework, none); since #960 a fourth in the side room forest-1-guard-cave.
-        String one = Gdx.files.internal("tiles/forest-1.tmx").readString();
+        String one = LevelMaps.text("forest-1");
         assertEquals(2, one.split("type=\"FallingBranch\"", -1).length - 1, "forest-1: two branches (#500)");
         assertEquals(4, one.split("type=\"FallingStone\"", -1).length - 1, "forest-1: three stones (#500) and the guard cave's (#960)");
         // #261 (D59): forest-2 has no branch; its stones are in forest-canopy, forest-roost (#330) and forest-gate (#947);
         // forest-3 (D243) has one in forest-fork (#856), one in forest-copse, one each in forest-glade, forest-burr, forest-teeth and forest-wolfrun (#954) and nine in its two cave side rooms (#873).
-        String two = Gdx.files.internal("tiles/forest-2.tmx").readString();
+        String two = LevelMaps.text("forest-2");
         assertFalse(two.contains("FallingBranch"), "forest-2 has no branch");
         assertEquals(12, two.split("type=\"FallingStone\"", -1).length - 1, "forest-2: eight stones on the route (three, two in scree, one in weir and two in verge, #952) and four in its two side rooms (two in the burrow cave, two in the verge den, #960)");
-        String three = Gdx.files.internal("tiles/forest-3.tmx").readString();
+        String three = LevelMaps.text("forest-3");
         assertFalse(three.contains("FallingBranch"), "forest-3 has no branch");
         assertEquals(24, three.split("type=\"FallingStone\"", -1).length - 1, "forest-3: six stones on the route (four from #954), fourteen in its two dens (nine #873, five more on the copse den's second screen #960), two in the tumble cave and two in the thicket cave (#960)");
-        String text = Gdx.files.internal("tiles/forest-0.tmx").readString();
+        String text = LevelMaps.text("forest-0");
         assertEquals(1, text.split("type=\"FallingBranch\"", -1).length - 1, "D48: one branch");
         assertEquals(1, text.split("type=\"FallingStone\"", -1).length - 1, "D48: one stone");
     }

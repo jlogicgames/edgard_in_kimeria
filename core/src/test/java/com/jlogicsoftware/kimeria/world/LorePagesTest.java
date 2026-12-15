@@ -55,7 +55,6 @@ class LorePagesTest {
 
     private Level level(String map) {
         Gdx.files = new HeadlessFiles();
-        TiledMapData.load("tiles/" + map + ".tmx", assets);
         return new Level(assets, game, player(), map, Rectangle::new);
     }
 

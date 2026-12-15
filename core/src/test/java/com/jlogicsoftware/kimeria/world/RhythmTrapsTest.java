@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.backends.headless.HeadlessPreferences;
@@ -475,7 +476,7 @@ class RhythmTrapsTest {
 
     @Test void shippedLevelsUseOnlyAllowedRhythmTrapsAndEveryTrapTheyUseLoadsValidated() {
         for (String name : new String[]{"forest-0", "forest-1", "forest-2", "forest-3"}) {
-            String text = Gdx.files.internal("tiles/" + name + ".tmx").readString();
+            String text = LevelMaps.text(name);
             Set<String> used = new HashSet<>();
             if (text.contains("\"Puffball\"")) used.add("Puffball");
             if (text.contains("\"ThornVine\"")) used.add("ThornVine");

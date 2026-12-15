@@ -4,6 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
+import com.jlogicsoftware.kimeria.world.LevelPlan;
+import com.jlogicsoftware.kimeria.world.RoomMap;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps.Jump;
 import com.jlogicsoftware.kimeria.world.RoomLayout;
@@ -273,18 +276,17 @@ class RoomRulesTest {
         List<String> problems = new ArrayList<>();
         try {
             for (String levelName : KimeriaGame.levelNames()) {
-                TiledMapData map = TiledMapData.load("tiles/" + levelName + ".tmx", assets);
-                RoomLayout layout = new RoomLayout(map);
-                boolean unmarked = map.layer("Rooms").isEmpty();
+                LevelPlan plan = LevelPlan.load(assets, levelName);
                 float bottom = 0;
-                for (TiledObject o : map.layer("Collisions")) bottom = Math.max(bottom, o.y + o.height);
-                for (RoomLayout.Room room : layout.rooms) {
-                    String name = unmarked ? levelName : room.id();
+                for (TiledObject o : LevelMaps.objects(plan, "Collisions")) bottom = Math.max(bottom, o.y + o.height);
+                for (RoomMap roomMap : plan.rooms) {
+                    RoomLayout.Room room = roomMap.room;
+                    String name = roomMap.map.layer("Rooms").isEmpty() ? levelName : room.id();
                     Map<String, String> card = cards.get(name);
                     if (card == null) continue;
                     List<TiledObject> inside = new ArrayList<>();
                     int oneWay = 0;
-                    for (TiledObject o : map.layer("Collisions"))
+                    for (TiledObject o : roomMap.map.layer("Collisions"))
                         if (room.bounds().overlaps(new Rectangle(o.x, o.y, o.width, o.height))) {
                             inside.add(o);
                             if ("Platform".equals(o.type) && room.bounds().contains(o.x + 1, o.y + 1)) oneWay++;

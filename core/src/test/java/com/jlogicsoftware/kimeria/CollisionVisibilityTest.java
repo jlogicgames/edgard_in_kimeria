@@ -3,6 +3,8 @@ package com.jlogicsoftware.kimeria;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.jlogicsoftware.kimeria.world.LevelPlan;
+import com.jlogicsoftware.kimeria.world.RoomMap;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import org.junit.jupiter.api.Test;
@@ -31,13 +33,13 @@ class CollisionVisibilityTest {
         try {
             List<String> invisible = new ArrayList<>();
             for (String level : KimeriaGame.levelNames()) {
-            TiledMapData map = TiledMapData.load("tiles/" + level + ".tmx", assets);
-            for (TiledObject c : map.layer("Collisions")) {
+            for (RoomMap room : LevelPlan.load(assets, level).rooms) for (TiledObject c : room.layer("Collisions")) {
+                TiledMapData map = room.map;
                 if ("Platform".equals(c.type) || "QuickSand".equals(c.type)) continue;
                 for (int row = (int) (c.y / 16); row <= (int) ((c.y + c.height - 1) / 16); row++)
                     for (int col = (int) (c.x / 16); col <= (int) ((c.x + c.width - 1) / 16); col++)
                         if (row >= 0 && row < map.heightTiles && col >= 0 && col < map.widthTiles && map.backgroundGrid[row][col] == 0)
-                            invisible.add(level + " block " + c.id + " '" + c.name + "' at (" + (int) c.x + ", " + (int) c.y + "): no tile at col " + col + " row " + row);
+                            invisible.add(room.room.id() + " block " + c.id + " '" + c.name + "' at (" + (int) c.x + ", " + (int) c.y + "): no tile at col " + col + " row " + row);
             }
             }
             assertTrue(invisible.isEmpty(), "invisible solid blocks (paint the Background layer under them):\n  " + String.join("\n  ", invisible));

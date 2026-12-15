@@ -6,10 +6,13 @@ import com.jlogicsoftware.kimeria.tiled.ForegroundGroup;
 import com.jlogicsoftware.kimeria.tiled.SceneryLayer;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
+import com.jlogicsoftware.kimeria.world.LevelPlan;
+import com.jlogicsoftware.kimeria.world.RoomMap;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -19,7 +22,7 @@ import java.util.TreeMap;
  * so every later step of the split can be compared with what a level was before it. {@link #full} is the text (MBs, regenerated on
  * demand, never committed); {@link #digest} is the compact form that is committed: counts plus sha256 per room and per layer.
  *
- * <p>The text, in level coordinates: the map properties; per object group (sorted by name, objects in file order) one line per object
+ * <p>The text, in the coordinates of the map: the map properties; per object group (sorted by name, objects in file order) one line per object
  * (id, type, name, x, y, w, h, sorted properties, polyline); the play grid and each scenery layer (size, offset, parallax factors,
  * drift, opacity, sorted properties, the grid as gids); each foreground group ({@code roomx}, factors, every piece). A room is every
  * {@code Room} and {@code SideRoom} of the {@code Rooms} group; an object, or a column of a grid, belongs to the room holding its
@@ -33,12 +36,19 @@ public final class LevelBaselineDump {
 
     private LevelBaselineDump() { }
 
-    /** The loader's view of a shipped level, with no textures (a stub {@link Assets}); {@code Gdx.files} must be set. */
-    public static TiledMapData load(String level) {
+    /**
+     * The loader's view of a shipped level, with no textures (a stub {@link Assets}); {@code Gdx.files} must be set. A level that is one long map has one
+     * part, named as the level; a list of rooms has the world's backdrop first, then each room and cave under its own name, in room coordinates.
+     */
+    public static Map<String, TiledMapData> load(String level) {
         Assets assets = new Assets() {
             @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new Cell(path, x, y, w, h); }
         };
-        return TiledMapData.load("tiles/" + level + ".tmx", assets);
+        LevelPlan plan = LevelPlan.load(assets, level);
+        Map<String, TiledMapData> parts = new LinkedHashMap<>();
+        parts.put(plan.rooms.get(0).map == plan.world ? level : level + " backdrop", plan.world);
+        for (RoomMap room : plan.rooms) if (room.map != plan.world) parts.put(level + " " + room.room.id(), room.map);
+        return parts;
     }
 
     /** The empty region the stub gives, which remembers the image and the rectangle it was cut from. */
@@ -181,7 +191,7 @@ public final class LevelBaselineDump {
         return s.toString();
     }
 
-    /** The full canonical text of a level. */
+    /** The full canonical text of a level, or of one of its parts. */
     public static String full(String level, TiledMapData map) {
         StringBuilder s = new StringBuilder("level " + level + " size=" + map.widthTiles + "x" + map.heightTiles + " tile=" + map.tileWidth + "x" + map.tileHeight + NL);
         new TreeMap<>(map.properties).forEach((k, v) -> s.append("property ").append(k).append('=').append(v).append(NL));

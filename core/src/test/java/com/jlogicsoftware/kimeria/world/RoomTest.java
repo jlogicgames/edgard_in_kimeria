@@ -5,6 +5,7 @@ import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.ArtifactInventory;
 import com.jlogicsoftware.kimeria.GameContext;
@@ -59,18 +60,18 @@ class RoomTest {
     }
     private Player player() { return new Player(assets, game, 0, 0); }
     /** forest-3 as entered, in its first room (#954). */
-    private Level forestThreeStart() { map("forest-3"); return new Level(assets, game, player(), "forest-3", Rectangle::new); }
+    private Level forestThreeStart() { Gdx.files = new HeadlessFiles(); return new Level(assets, game, player(), "forest-3", Rectangle::new); }
     /** forest-3 in {@code forest-glade}, the second room: most of these tests work in it. */
     private Level forestThree() { Level level = forestThreeStart(); to(level, "forest-glade"); return level; }
     /** Through the rooms to {@code room}, securing each on the way; no step when the hero is in it. */
     private void to(Level level, String room) { while (!level.currentRoomName().equals(room)) level.enterNextRoom(player()); }
     /** forest-4 as entered, in its first room: the healer, the two ingredients and the boss (D243). */
-    private Level forestFour() { map("forest-4"); return new Level(assets, game, player(), "forest-4", Rectangle::new); }
+    private Level forestFour() { Gdx.files = new HeadlessFiles(); return new Level(assets, game, player(), "forest-4", Rectangle::new); }
     /** Through the rooms to the one before the boss, where the healer stands; returns how many rooms the hero has been in, the first one too. */
     private int toTheHealer(Level level) { int walked = 1; while (!level.healerAhead()) { level.enterNextRoom(player()); walked++; } return walked; }
     /** forest-4's ingredient rooms: the Mushroom on a high ledge of the roots, the Bat on one of the gorge. */
     private static final String MUSHROOM_ROOM = "forest-roots", BAT_ROOM = "forest-gorge";
-    private Level forest() { map("forest-2"); return new Level(assets, game, player(), "forest-2", Rectangle::new); }
+    private Level forest() { Gdx.files = new HeadlessFiles(); return new Level(assets, game, player(), "forest-2", Rectangle::new); }
     /**
      * Test resource {@code tiles/practice-test.tmx}: forest-2's D24 practice stone, carryable torch and lever-lit torch
      * (ids 116, 117, 119, same positions) in a first room, then a hall and a boss room so the healer return works. The
@@ -145,7 +146,7 @@ class RoomTest {
 
     /** No shipped map is unmarked since #187 (D67, #104) gave forest-1 several rooms, so the fallback is exercised with the Rooms layer stripped in memory. */
     @Test void aMapWithoutRoomMarkersIsOneRoomAtItsPlayerSpawn() {
-        TiledMapData map = map("forest-1");
+        TiledMapData map = map("bomb-rooms-test");
         map.objectGroups.get("Rooms").clear();
         RoomLayout layout = new RoomLayout(map);
         assertEquals(1, layout.rooms.size());
@@ -160,8 +161,8 @@ class RoomTest {
      * tree room is last and holds the Checkpoint at its top.
      */
     @Test void forestOneRunsFromTheMobRoomToTheTreeRoomWithTheCheckpointInPlayOrder() {
-        TiledMapData map = map("forest-1");
-        RoomLayout layout = new RoomLayout(map);
+        LevelPlan plan = plan("forest-1");
+        RoomLayout layout = plan.layout;
         List<String> order = List.of("forest-1-mob", "forest-1-deadfall", "forest-1-escalators", "forest-1-traps", "forest-1-lever", "forest-1-spider", "forest-1-bramble",
             "forest-1-climb", "forest-1-route", "forest-1-guard", "forest-1-hive", "forest-1-tree");
         assertEquals(order.size(), layout.linearCount);
@@ -171,85 +172,87 @@ class RoomTest {
         }
         assertEquals(order.size() + 1, layout.rooms.size(), "one side room after the linear ones, the guard room's cave (#960, D205)");
         assertEquals("forest-1-guard-cave", layout.rooms.get(order.size()).id());
-        var spawn = map.layer("SpawnPoints").stream().filter(o -> "Player".equals(o.type)).findFirst().orElseThrow();
+        var spawn = plan.rooms.get(0).layer("SpawnPoints").stream().filter(o -> "Player".equals(o.type)).findFirst().orElseThrow();
         assertEquals(new Vector2(spawn.x, spawn.y), layout.rooms.get(0).entrance());
         int last = order.size() - 1;
         assertNull(layout.rooms.get(last).exit());
-        var checkpoint = map.layer("SpawnPoints").stream().filter(o -> "Checkpoint".equals(o.type)).toList();
-        assertEquals(1, checkpoint.size());
-        assertEquals(last, layout.owner(checkpoint.get(0)));
+        assertEquals(List.of(last), roomsWith("forest-1", "Checkpoint"));
     }
     /** Fourteen linear rooms (D243: the wolf rooms and the boss moved to forest-3; #952: seven new ones); the verge is last, its Checkpoint the level's only one; then the two side rooms of the decoys (D205, #960), kept out of the linear list. */
     @Test void forestTwoRunsFromTheEntryToTheVergeWithTheCheckpointInPlayOrder() {
         RoomLayout layout = layout("forest-2", 14, "forest-entry", "forest-walls", "forest-fissure", "forest-scree", "forest-roost", "forest-ditch", "forest-hollow", "forest-weir", "forest-canopy", "forest-sieve", "forest-burrow", "forest-gate", "forest-swing", "forest-verge", "forest-burrow-cave", "forest-verge-den");
-        var spawns = map("forest-2").layer("SpawnPoints");
-        var checkpoints = spawns.stream().filter(o -> "Checkpoint".equals(o.type)).toList();
-        assertEquals(1, checkpoints.size());
-        assertEquals(13, layout.owner(checkpoints.get(0)));
+        var spawns = LevelMaps.objects(plan("forest-2"), "SpawnPoints");
+        assertEquals(List.of(13), roomsWith("forest-2", "Checkpoint"));
         assertTrue(spawns.stream().noneMatch(o -> "Boss".equals(o.type)));
     }
     /** The wolf rooms and the new rooms of #954, the boss last (D243), and the two side rooms of the decoys (D205), kept out of the linear list. */
     @Test void forestThreeRunsFromTheNestToTheBrowWithFiveSideRooms() {
         RoomLayout layout = layout("forest-3", 16, "forest-nest", "forest-glade", "forest-perch", "forest-burr", "forest-ridge", "forest-quill", "forest-tumble", "forest-copse", "forest-ruts", "forest-cones", "forest-teeth", "forest-fork", "forest-chimes", "forest-wolfrun", "forest-thicket", "forest-brow", "forest-copse-den", "forest-fork-den", "forest-tumble-cave", "forest-ruts-cave", "forest-thicket-cave");
-        var spawns = map("forest-3").layer("SpawnPoints");
-        assertTrue(spawns.stream().noneMatch(o -> "Boss".equals(o.type)), "the boss moved to forest-4");
-        var checkpoints = spawns.stream().filter(o -> "Checkpoint".equals(o.type)).toList();
-        assertEquals(1, checkpoints.size());
-        assertEquals(15, layout.owner(checkpoints.get(0)), "the brow ends the level");
+        assertEquals(List.of(), roomsWith("forest-3", "Boss"), "the boss moved to forest-4");
+        assertEquals(List.of(15), roomsWith("forest-3", "Checkpoint"), "the brow ends the level");
     }
     /** The new rooms before the boss, the boss last (D243); the healer stands before it. More rooms go in before the boss. */
     @Test void forestFourRunsFromTheHushToTheBossWithSixCaves() {
         RoomLayout layout = layout("forest-4", 19, "forest-hush", "forest-eaves", "forest-noose", "forest-pebble", "forest-roots", "forest-gorge", "forest-midges", "forest-warren", "forest-pack", "forest-logs",
             "forest-hook", "forest-combs", "forest-scar", "forest-spines", "forest-wake", "forest-pale", "forest-watch", "forest-flight", "forest-boss",
             "forest-noose-den", "forest-roots-cave", "forest-logs-den", "forest-combs-cave", "forest-scar-den", "forest-pale-cave");
-        var spawns = map("forest-4").layer("SpawnPoints");
-        assertTrue(spawns.stream().noneMatch(o -> "Checkpoint".equals(o.type)), "the boss ends the level");
-        assertEquals(layout.linearCount - 1, layout.owner(spawns.stream().filter(o -> "Boss".equals(o.type)).findFirst().orElseThrow()));
+        assertEquals(List.of(), roomsWith("forest-4", "Checkpoint"), "the boss ends the level");
+        assertEquals(List.of(layout.linearCount - 1), roomsWith("forest-4", "Boss"));
+    }
+    private LevelPlan plan(String level) {
+        Gdx.files = new HeadlessFiles();
+        return LevelPlan.load(assets, level);
+    }
+    /** The index of the room of every object of {@code type} in the level. */
+    private List<Integer> roomsWith(String level, String type) {
+        List<Integer> found = new java.util.ArrayList<>();
+        var rooms = plan(level).rooms;
+        for (int i = 0; i < rooms.size(); i++) for (var o : rooms.get(i).layer("SpawnPoints")) if (type.equals(o.type)) found.add(i);
+        return found;
     }
     /** {@code name} holds exactly {@code rooms}, the first {@code linear} of them in play order; all but the last of those lead on, and so does every side room. */
     private RoomLayout layout(String name, int linear, String... rooms) {
-        TiledMapData map = map(name);
-        RoomLayout layout = new RoomLayout(map);
+        LevelPlan plan = plan(name);
+        RoomLayout layout = plan.layout;
         assertEquals(List.of(rooms), layout.rooms.stream().map(RoomLayout.Room::id).toList());
         assertEquals(linear, layout.linearCount);
-        for (var o : map.layer("SpawnPoints")) if (!"Deadline".equals(o.type)) layout.owner(o);
-        for (var o : map.layer("Collisions")) layout.owner(o);
+        LevelMaps.objects(plan, "SpawnPoints"); // refuses an object in no room
+        LevelMaps.objects(plan, "Collisions");
         for (int i = 0; i < rooms.length; i++) assertEquals(i == linear - 1, layout.rooms.get(i).exit() == null, rooms[i]);
         return layout;
     }
     /** #773: the healer's witch and fire pieces open on entering the rooms whose {@code Room} object carries {@code tale}; no other room does. */
     @Test void onlyTheTrapCourseAndTheRouteRoomOfForestOneNameATale() {
-        RoomLayout layout = new RoomLayout(map("forest-1"));
+        RoomLayout layout = plan("forest-1").layout;
         for (RoomLayout.Room room : layout.rooms) {
             String expected = room.id().equals("forest-1-traps") ? RoomLayout.TALE_WITCH : room.id().equals("forest-1-route") ? RoomLayout.TALE_FIRE : "";
             assertEquals(expected, room.tale(), room.id());
         }
         assertEquals(3, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-traps"), "room 4 of 12 (0-based 3)");
         assertEquals(8, layout.rooms.stream().map(RoomLayout.Room::id).toList().indexOf("forest-1-route"), "room 9 of 12 (0-based 8)");
-        for (String level : List.of("forest-0", "forest-2", "forest-3", "forest-4")) for (RoomLayout.Room room : new RoomLayout(map(level)).rooms)
+        for (String level : List.of("forest-0", "forest-2", "forest-3", "forest-4")) for (RoomLayout.Room room : plan(level).layout.rooms)
             assertEquals("", room.tale(), level + " " + room.id() + ": only forest-1 tells in rooms");
     }
     @Test void anUnknownTaleNameFailsAtLoad() {
-        TiledMapData map = map("forest-1");
+        TiledMapData map = map("bomb-rooms-test");
         map.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).findFirst().orElseThrow().properties.put("tale", "dragon");
         assertThrows(IllegalArgumentException.class, () -> new RoomLayout(map));
     }
     @Test void aTaleOnTheFirstRoomOrOnTwoRoomsFailsAtLoad() {
-        TiledMapData first = map("forest-1");
+        TiledMapData first = map("bomb-rooms-test");
         first.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).findFirst().orElseThrow().properties.put("tale", "witch");
         assertThrows(IllegalArgumentException.class, () -> new RoomLayout(first), "room 0 plays no entry piece: the fairy starts it");
-        TiledMapData twice = map("forest-1");
-        twice.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).filter(o -> o.name.equals("forest-1-route")).findFirst().orElseThrow()
-            .properties.put("tale", "witch"); // the traps room already says witch
+        TiledMapData twice = map("bomb-rooms-test");
+        twice.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).skip(1).forEach(o -> o.properties.put("tale", "witch"));
         assertThrows(IllegalArgumentException.class, () -> new RoomLayout(twice), "one tale, one room");
     }
     @Test void malformedRoomsFailInsteadOfSilentlyBecomingWholeLevel() {
-        TiledMapData map = map("forest-2");
+        TiledMapData map = map("bomb-rooms-test");
         var markers = map.objectGroups.get("Rooms");
         markers.removeIf(o -> "RoomStart".equals(o.type));
         TiledMapData missingStart = map;
         assertThrows(IllegalArgumentException.class, () -> new RoomLayout(missingStart));
-        map = map("forest-2");
+        map = map("bomb-rooms-test");
         map.layer("Rooms").stream().filter(o -> "Room".equals(o.type)).skip(1).findFirst().orElseThrow().x = 0;
         TiledMapData overlapping = map;
         assertThrows(IllegalArgumentException.class, () -> new RoomLayout(overlapping));
@@ -473,7 +476,7 @@ class RoomTest {
     }
 
     @Test void retryRebuildsDestroyedWallsAndMovingTrapsWithoutStaleCollisionReferences() {
-        map("forest-2");
+        Gdx.files = new HeadlessFiles();
         Level level = new Level(assets, game, player(), "room-test", Rectangle::new);
         var wall = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Wall.class::isInstance)
             .map(com.jlogicsoftware.kimeria.entity.items.Wall.class::cast).findFirst().orElseThrow();
@@ -505,7 +508,7 @@ class RoomTest {
 
     /** The raised-sword salute at a level's end plays the exit fanfare, one music track, and no longer the "disappear" voice. */
     @Test void aCheckpointSaluteStartsTheFanfareOnceAndNoSoundEffect() {
-        map("forest-1"); // a level with no boss: its end is a checkpoint
+        Gdx.files = new HeadlessFiles(); // forest-1, a level with no boss: its end is a checkpoint
         Level level = new Level(assets, game, player(), "forest-1", Rectangle::new);
         level.player.debugTriggerCheckpoint();
         level.player.debugTriggerCheckpoint(); // already saluting: no second fanfare
@@ -1090,25 +1093,16 @@ class RoomTest {
     }
 
     @Test void aLevelWithNoCoinPriceSellsNoElixir() {
-        var previous = Gdx.files;
-        HeadlessFiles files = new HeadlessFiles();
-        Gdx.files = (com.badlogic.gdx.Files) Proxy.newProxyInstance(com.badlogic.gdx.Files.class.getClassLoader(),
-            new Class<?>[]{com.badlogic.gdx.Files.class}, (proxy, method, args) -> {
-                if (method.getName().equals("internal") && args[0].equals("tiles/forest-2.tmx"))
-                    return files.internal("tiles/healer-empty.tmx");
-                return method.invoke(files, args);
-            });
-        try {
-            coins.set(999);
-            Level level = new Level(assets, game, player(), "forest-2", Rectangle::new);
-            collect(level, ItemType.BAT, ItemType.MUSHROOM);
-            level.prepareHealer();
-            assertTrue(artifacts.hasFullSet("forest-2"));
-            assertEquals(0, level.coinPrice());
-            assertFalse(level.canBrew());
-            assertFalse(level.brewElixir());
-            assertEquals(999, coins.get());
-        } finally { Gdx.files = previous; }
+        Gdx.files = new HeadlessFiles();
+        coins.set(999);
+        Level level = new Level(assets, game, player(), "healer-empty", Rectangle::new);
+        collect(level, ItemType.BAT, ItemType.MUSHROOM);
+        level.prepareHealer();
+        assertTrue(artifacts.hasFullSet("healer-empty"));
+        assertEquals(0, level.coinPrice());
+        assertFalse(level.canBrew());
+        assertFalse(level.brewElixir());
+        assertEquals(999, coins.get());
     }
 
     @Test void fogIsAbsentFromGameplayButRetainedInTheMenu() throws Exception {

@@ -42,7 +42,7 @@ class CaveSideRoomTest {
     @Test void everySideRoomOfTheForestIsACaveAndNoRoomOfTheRoute() {
         int sides = 0;
         for (String name : new String[]{"forest-0", "forest-1", "forest-2", "forest-3", "forest-4"}) {
-            RoomLayout layout = new RoomLayout(map(name));
+            RoomLayout layout = LevelPlan.load(h.assets(), name).layout;
             for (int i = 0; i < layout.rooms.size(); i++) {
                 assertEquals(layout.isSide(i), layout.rooms.get(i).cave(), layout.rooms.get(i).id());
                 if (layout.isSide(i)) sides++;
@@ -52,29 +52,30 @@ class CaveSideRoomTest {
     }
 
     @Test void onlyASideRoomMayBeACave() {
-        TiledMapData map = map("forest-3");
+        TiledMapData map = map("bomb-rooms-test");
         for (TiledObject marker : map.layer("Rooms")) if ("Room".equals(marker.type)) {
             marker.properties.put(RoomLayout.CAVE, "true");
             IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new RoomLayout(map));
             assertTrue(refused.getMessage().startsWith("Only a side room can be a cave"), refused.getMessage());
             return;
         }
-        fail("forest-3 has rooms");
+        fail("the map has rooms");
     }
 
     @Test void aCaveInAMapWithoutItsRockLayersFailsTheLoad() {
-        TiledMapData map = map("forest-3");
+        LevelPlan plan = LevelPlan.load(h.assets(), "forest-3");
+        TiledMapData map = plan.rooms.get(plan.layout.decoyNamed("forest-copse-den").sideRoom()).map;
         map.sceneryLayers.removeIf(layer -> Boolean.parseBoolean(layer.properties.get(RoomLayout.CAVE)));
         IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> new ParallaxRenderer(map));
         assertTrue(refused.getMessage().contains("forest-copse-den"), refused.getMessage());
-        new ParallaxRenderer(map("forest-0")); // no cave and no rock layer: the other maps load as before
+        h.roomOf("forest-0", 0); // no cave and no rock layer: such a level loads as before
     }
 
     @Test void aCaveStartsNoGustAndLightsNoGlintAndTheRoomOutsideStillDoes() {
         for (String[] cave : CAVES) {
             String name = cave[0], side = cave[1];
             Rectangle view = new Rectangle(0, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
-            RoomLayout layout = new RoomLayout(map(name));
+            RoomLayout layout = LevelPlan.load(h.assets(), name).layout;
             RoomLayout.Decoy decoy = layout.decoyNamed(side);
             Level level = h.room(name, layout.rooms.get(decoy.longRoom()).id(), () -> view);
 
@@ -104,19 +105,24 @@ class CaveSideRoomTest {
     }
 
     private void drawsItsRockOnly(String mapName) {
-        TiledMapData map = map(mapName);
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
-        RoomLayout layout = new RoomLayout(map);
-        for (RoomLayout.Room room : layout.rooms) {
+        LevelPlan plan = LevelPlan.load(h.assets(), mapName);
+        for (RoomMap cavern : plan.rooms) {
+            RoomLayout.Room room = cavern.room;
             if (!room.cave()) continue;
+            TiledMapData map = cavern.map;
+            RoomMap outside = plan.rooms.get(cavern.decoyTo.longRoom());
+            ParallaxRenderer renderer = new ParallaxRenderer(plan.world);
+            renderer.enter(outside);
+            Set<TextureRegion> forest = drawn(renderer, new Rectangle(outside.room.bounds().x, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H), false);
+            renderer.enter(cavern);
             Rectangle view = new Rectangle(room.bounds().x, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
-            Set<TextureRegion> cave = drawn(renderer, view, true), forest = drawn(renderer, view, false);
+            Set<TextureRegion> cave = drawn(renderer, view, true);
             for (String name : ROCK_LAYERS) {
                 assertTrue(draws(cave, layer(map, name)), room.id() + " draws " + name);
                 assertFalse(draws(forest, layer(map, name)), "a room that is no cave skips " + name);
             }
-            for (String name : FOREST_LAYERS) assertFalse(draws(cave, layer(map, name)), room.id() + " draws no " + name);
-            for (String name : new String[]{"sky", "mid"}) assertTrue(draws(forest, layer(map, name)), "the control draws " + name);
+            for (String name : FOREST_LAYERS) assertFalse(draws(cave, layer(plan.world, name)), room.id() + " draws no " + name);
+            for (String name : new String[]{"sky", "mid"}) assertTrue(draws(forest, layer(plan.world, name)), "the control draws " + name);
             assertTrue(draws(cave, layer(map, "floor-decor")), room.id() + " keeps its mushrooms and sticks");
         }
     }

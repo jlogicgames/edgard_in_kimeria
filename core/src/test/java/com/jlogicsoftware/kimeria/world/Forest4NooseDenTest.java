@@ -263,58 +263,25 @@ class Forest4NooseDenTest {
 
     // ---- no tree grows in a cave (D209, D162, D122): the magpies sit on stone shelves rooted in far columns ----
 
-    private static java.nio.file.Path repositoryRoot() {
-        java.nio.file.Path p = java.nio.file.Paths.get("").toAbsolutePath();
-        while (p != null && !java.nio.file.Files.isRegularFile(p.resolve("docs/ROOM_CARDS.md"))) p = p.getParent();
-        assertTrue(p != null, "docs/ROOM_CARDS.md not found above the working directory");
-        return p;
-    }
-
-    private static String prop(org.w3c.dom.Element o, String name) {
-        org.w3c.dom.NodeList props = o.getElementsByTagName("property");
-        for (int k = 0; k < props.getLength(); k++) {
-            org.w3c.dom.Element p = (org.w3c.dom.Element) props.item(k);
-            if (name.equals(p.getAttribute("name"))) return p.getAttribute("value");
-        }
-        return "";
-    }
-
-    @Test void theDenHoldsNoTreeAndItsMagpiesSitOnRockShelvesRootedInFarColumns() throws Exception {
-        org.w3c.dom.Document doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
-            .parse(repositoryRoot().resolve("assets/tiles/forest-4.tmx").toFile());
-        org.w3c.dom.NodeList objects = doc.getElementsByTagName("object");
+    @Test void theDenHoldsNoTreeAndItsMagpiesSitOnRockShelvesRootedInFarColumns() {
+        LevelPlan plan = LevelPlan.load(h.assets(), "forest-4");
+        RoomMap den = plan.rooms.get(plan.layout.decoyNamed("forest-noose-den").sideRoom());
         int magpies = 0;
-        for (int i = 0; i < objects.getLength(); i++) {
-            org.w3c.dom.Element o = (org.w3c.dom.Element) objects.item(i);
-            int id = Integer.parseInt(o.getAttribute("id"));
-            if (id < 11000 || id > 11199) continue;
-            assertFalse("Decor".equals(o.getAttribute("type")), "no tree, snag or trunk in the den: object " + id);
-            if (!"Magpie".equals(o.getAttribute("type"))) continue;
+        for (var o : den.layer("SpawnPoints")) {
+            assertFalse("Decor".equals(o.type), "no tree, snag or trunk in the den: object " + o.id);
+            if (!"Magpie".equals(o.type)) continue;
             magpies++;
-            assertEquals("rock", prop(o, "perch"), "magpie " + id + " sits on a stone shelf");
-            assertEquals("left", prop(o, "trunk"), "magpie " + id + ": the shelf's root side");
+            assertEquals("rock", o.prop("perch", ""), "magpie " + o.id + " sits on a stone shelf");
+            assertEquals("left", o.prop("trunk", ""), "magpie " + o.id + ": the shelf's root side");
         }
         assertEquals(2, magpies, "the den's two magpies");
         // The shelf's root (16 px left of the bird) lies over a tile of the far layer, a column of the cave's rock, on the shelf's rows.
-        org.w3c.dom.NodeList layers = doc.getElementsByTagName("layer");
-        int[][] rows = null;
-        for (int i = 0; i < layers.getLength(); i++) {
-            org.w3c.dom.Element l = (org.w3c.dom.Element) layers.item(i);
-            if (!"cave-far".equals(l.getAttribute("name"))) continue;
-            String[] lines = l.getElementsByTagName("data").item(0).getTextContent().trim().split("\\R");
-            rows = new int[lines.length][];
-            for (int r = 0; r < lines.length; r++) {
-                String[] cells = lines[r].trim().replaceAll(",$", "").split(",");
-                rows[r] = new int[cells.length];
-                for (int c = 0; c < cells.length; c++) rows[r][c] = Integer.parseInt(cells[c].trim());
-            }
-        }
-        assertTrue(rows != null, "the map's cave-far layer");
+        var far = den.map.sceneryLayers.stream().filter(l -> "cave-far".equals(l.name)).findFirst().orElseThrow();
         for (float birdX : new float[] {NOOSE_DEN_X + 512, NOOSE_DEN_X + 1220}) {
             int col = (int) ((birdX - 16) / 16);
             int shelfTop = 119; // the bird's feet line less the bough's rise; the layer is shifted up 16 px (offsety)
             int row = (shelfTop + 16) / 16;
-            assertTrue(rows[row][col] != 0 && rows[row + 1][col] != 0, "a far column under the shelf's root at x " + (birdX - 16));
+            assertTrue(far.gids[row * far.columns + col] != 0 && far.gids[(row + 1) * far.columns + col] != 0, "a far column under the shelf's root at x " + (birdX - 16));
         }
     }
 

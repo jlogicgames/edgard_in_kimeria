@@ -60,9 +60,12 @@ class LevelBaselineTest {
     @Test void everyLevelMatchesTheBaselineDigest() throws IOException {
         StringBuilder digest = new StringBuilder();
         for (String level : KimeriaGame.levelNames()) {
-            TiledMapData map = LevelBaselineDump.load(level);
-            digest.append(LevelBaselineDump.digest(level, map));
-            if (UPDATE) { Files.createDirectories(FULL_DIR); Files.writeString(FULL_DIR.resolve(level + ".txt"), LevelBaselineDump.full(level, map)); }
+            StringBuilder full = new StringBuilder();
+            for (var part : LevelBaselineDump.load(level).entrySet()) {
+                digest.append(LevelBaselineDump.digest(part.getKey(), part.getValue()));
+                if (UPDATE) full.append(LevelBaselineDump.full(part.getKey(), part.getValue()));
+            }
+            if (UPDATE) { Files.createDirectories(FULL_DIR); Files.writeString(FULL_DIR.resolve(level + ".txt"), full); }
         }
         check("levels.digest", digest.toString());
     }
@@ -70,10 +73,9 @@ class LevelBaselineTest {
     /** A save names map objects by id and the split keeps every id (D286): an id used twice in a level would name two objects. */
     @Test void everyObjectIdIsUniqueInsideItsLevel() {
         for (String level : KimeriaGame.levelNames()) {
-            TiledMapData map = LevelBaselineDump.load(level);
             java.util.Map<Integer, String> seen = new java.util.HashMap<>();
             List<String> repeats = new ArrayList<>();
-            new TreeSet<>(map.objectGroups.keySet()).forEach(group -> {
+            for (TiledMapData map : LevelBaselineDump.load(level).values()) new TreeSet<>(map.objectGroups.keySet()).forEach(group -> {
                 for (TiledObject o : map.objectGroups.get(group)) {
                     String first = seen.putIfAbsent(o.id, group + " " + o.type + " '" + o.name + "' x=" + o.x);
                     if (first != null) repeats.add("id " + o.id + ": " + first + " and " + group + " " + o.type + " '" + o.name + "' x=" + o.x);
@@ -84,17 +86,18 @@ class LevelBaselineTest {
     }
 
     @Test void theDumpIsDeterministic() {
-        TiledMapData one = LevelBaselineDump.load("forest-0"), two = LevelBaselineDump.load("forest-0");
-        assertEquals(LevelBaselineDump.full("forest-0", one), LevelBaselineDump.full("forest-0", two));
+        var one = LevelBaselineDump.load("forest-0");
+        var two = LevelBaselineDump.load("forest-0");
+        one.forEach((part, map) -> assertEquals(LevelBaselineDump.full(part, map), LevelBaselineDump.full(part, two.get(part))));
     }
 
     @Test void everyRoomSaveOpensItsRoomAsItWas() throws IOException {
         StringBuilder fixtures = new StringBuilder();
         for (String level : KimeriaGame.levelNames()) {
-            TiledMapData map = LevelBaselineDump.load(level);
-            RoomLayout layout = new RoomLayout(map);
+            LevelPlan plan = LevelPlan.load(harness.assets(), level);
+            RoomLayout layout = plan.layout;
             for (int room = 0; room < layout.linearCount; room++) {
-                RoomSave save = fixture(level, map, layout, room);
+                RoomSave save = fixture(level, plan, room);
                 assertEquals(save, RoomSave.decode(save.encode()), level + " " + save.room());
                 Level opened = harness.roomOf(level, 0);
                 assertTrue(opened.hasRoom(save.room()), level + " has the room " + save.room());
@@ -111,16 +114,13 @@ class LevelBaselineTest {
     }
 
     /** The save of a death in {@code room}: the coins and the killed monsters of the rooms before it, and the room's name. */
-    private static RoomSave fixture(String level, TiledMapData map, RoomLayout layout, int room) {
+    private static RoomSave fixture(String level, LevelPlan plan, int room) {
         Set<Integer> taken = new TreeSet<>(), defeated = new TreeSet<>();
-        for (TiledObject o : map.layer("SpawnPoints")) {
-            if ("Deadline".equals(o.type)) continue;
-            int owner = layout.owner(o);
-            if (owner >= room || owner >= layout.linearCount) continue;
+        for (int before = 0; before < room; before++) for (TiledObject o : plan.rooms.get(before).layer("SpawnPoints")) {
             if ("Collectable".equals(o.type)) taken.add(o.id);
             else if (MONSTERS.contains(o.type)) defeated.add(o.id);
         }
-        String name = layout.rooms.get(room).id();
+        String name = plan.rooms.get(room).room.id();
         return new RoomSave(level, name, 0, 0, 3, 3, false, false, taken, defeated, List.of());
     }
 

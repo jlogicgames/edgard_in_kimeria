@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
+import com.jlogicsoftware.kimeria.testsupport.LevelMaps;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
@@ -590,15 +591,12 @@ class ExplosiveTrapsTest {
 
     @Test void onlyForestZeroAndTheMobAndDeadfallRoomsOfForestOneUseAnExplosiveStumpAndNoForestMapPlacesTheBomb() throws Exception {
         // Census of the shipped maps (D47): nothing else changed unexpectedly; forest-1 gained one stump in forest-1-mob (#500, D105) one in forest-1-deadfall (#973, D271) and one in forest-1-escalators (#973, on its middle ledge) and one in forest-1-hive (#973, 96 px past its first pit). forest-2 has no Bomb since D128 (it became a leg-hold, #561; the Bomb is kept for the Fortress) and gains one exploding root (#261, D59).
-        java.nio.file.Path tiles = java.nio.file.Path.of("..", "assets", "tiles");
         java.util.Map<String, Integer> expectedStumps = java.util.Map.of("forest-0", 2, "forest-1", 4), expectedBombs = java.util.Map.<String, Integer>of(), expectedRoots = java.util.Map.of("forest-2", 1);
-        try (var maps = java.nio.file.Files.list(tiles)) {
-            for (java.nio.file.Path map : maps.filter(m -> m.toString().endsWith(".tmx")).toList()) {
-                String name = map.getFileName().toString().replace(".tmx", ""), text = java.nio.file.Files.readString(map);
-                assertEquals(expectedStumps.getOrDefault(name, 0), text.split("type=\"ExplosiveStump\"", -1).length - 1, name + " stumps");
-                assertEquals(expectedRoots.getOrDefault(name, 0), text.split("type=\"ExplosiveRoot\"", -1).length - 1, name + " roots");
-                assertEquals(expectedBombs.getOrDefault(name, 0), text.split("type=\"Bomb\"", -1).length - 1, name + " bombs");
-            }
+        for (String name : com.jlogicsoftware.kimeria.KimeriaGame.levelNames()) {
+            String text = LevelMaps.text(name);
+            assertEquals(expectedStumps.getOrDefault(name, 0), text.split("type=\"ExplosiveStump\"", -1).length - 1, name + " stumps");
+            assertEquals(expectedRoots.getOrDefault(name, 0), text.split("type=\"ExplosiveRoot\"", -1).length - 1, name + " roots");
+            assertEquals(expectedBombs.getOrDefault(name, 0), text.split("type=\"Bomb\"", -1).length - 1, name + " bombs");
         }
     }
 
