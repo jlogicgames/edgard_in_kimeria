@@ -75,7 +75,7 @@ public class Owl extends BodyEnemy<Owl.State> {
     private static final float SIGHT_STEP = 4, HEAD_INSET = 3, FEET_INSET = 3, PROBE = 2, PROBE_HALF = 1;
 
     /** The pivot, in the 32x32 frame facing right: the middle of the bottom of the lying body. */
-    private static final float PIVOT_X = LYING_X + LYING_WIDTH / 2f, PIVOT_Y = FRAME_HEIGHT;
+    private static final float PIVOT_X = LYING_X + LYING_WIDTH / 2f;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 12;
 
     /** The load check: the floor under the perch lies at least this far below the bird's feet line, for its body to fall on. */
@@ -376,7 +376,7 @@ public class Owl extends BodyEnemy<Owl.State> {
         else batch.draw(frame, position.x + SIDES * pivotX(), y, -FRAME_WIDTH, FRAME_HEIGHT);
     }
 
-        @Override
+    @Override
     protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     // ---- load-time checks (D250) ---------------------------------------------------------------------------------------------

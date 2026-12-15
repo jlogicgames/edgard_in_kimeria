@@ -213,7 +213,7 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
     /** Switches to the enemy's defeat animation; the enemy is removed once it finishes. */
     protected abstract void setDefeated();
 
-    /** The length of a warning of {@code base} seconds as the longer-warnings assist has it: the shared sample every monster's wind-up takes once. */
+    /** The length of a warning of {@code base} seconds as the longer-warnings assist has it: the sample the monsters' wind-ups share (the red mob's whip and the boss's sweep take {@code unhalvedDuration} instead). */
     protected float warningSeconds(float base) {
         TrapWarnings warnings = game.trapWarnings();
         return warnings != null ? warnings.duration(base) : base;
