@@ -186,6 +186,28 @@ class RoomCardsTest {
         return problems;
     }
 
+    /** The rooms the index links, in the order it lists them. */
+    static List<String> indexOrder(String main) {
+        List<String> names = new ArrayList<>();
+        Matcher m = INDEX_LINK.matcher(main);
+        while (m.find()) names.add(m.group(1));
+        return names;
+    }
+
+    /** What is wrong with the order of the index: it is the order of the rooms in the maps, level by level, a side room after the linear rooms as the layout holds it. */
+    static List<String> indexOrderProblems(String main, List<String> expected) {
+        List<String> actual = indexOrder(main), problems = new ArrayList<>();
+        for (int i = 0; i < Math.max(actual.size(), expected.size()); i++) {
+            String have = i < actual.size() ? actual.get(i) : "(nothing)", want = i < expected.size() ? expected.get(i) : "(nothing)";
+            if (!have.equals(want)) {
+                problems.add("docs/ROOM_CARDS.md: the index of rooms is not in the order of the maps: place " + (i + 1) + " is " + have + ", the map has " + want
+                    + "; the whole order is " + String.join(", ", expected));
+                break;
+            }
+        }
+        return problems;
+    }
+
     /** The registry, the index and every card, as the rules read them; fails first if a card stands in the wrong place. */
     static String shippedCardText() throws IOException {
         Path root = root();
@@ -705,6 +727,14 @@ class RoomCardsTest {
         assertTrue(problems.isEmpty(), "docs/rooms/ breaks the room density (D105):\n  " + String.join("\n  ", problems));
     }
 
+    /** #977: the index lists the rooms in the order of the maps, so two people meet in it only when that order changes. */
+    @Test void theIndexListsTheRoomsInTheOrderOfTheMaps() throws IOException {
+        List<String> order = new ArrayList<>();
+        for (Room room : shippedRooms()) order.add(room.name());
+        String main = Files.readString(root().resolve("docs/ROOM_CARDS.md"));
+        assertEquals(List.of(), indexOrderProblems(main, order));
+    }
+
     /** The fixed lesson list names shipped rooms and only shrinks; no shipped room is exempt from the band (#500). */
     @Test void theLessonListOnlyShrinks() {
         Set<String> names = new HashSet<>();
@@ -725,7 +755,7 @@ class RoomCardsTest {
     // ---- where the cards stand (#977): each mistake fails ----
 
     /** The part of {@code docs/ROOM_CARDS.md} after the registry: the index of two rooms. */
-    private static final String MAIN = "# Room cards\n\n## Rooms in play order\n\n- [a](rooms/a.md): lesson\n- [b](rooms/b.md): variation\n";
+    private static final String MAIN = "# Room cards\n\n## Rooms in play order\n\n- [a](rooms/a.md)\n- [b](rooms/b.md)\n";
     private static Map<String, String> twoCards() {
         Map<String, String> files = new java.util.TreeMap<>();
         files.put("a.md", card("a", "lesson", "lever", "-", "").replaceFirst("### a", "# a"));
@@ -770,12 +800,21 @@ class RoomCardsTest {
 
     @Test void theIndexMustListEveryCardOnceAndNoOther() {
         Map<String, String> files = twoCards();
-        List<String> p = layoutProblems("- [a](rooms/a.md): lesson\n", files);
+        List<String> p = layoutProblems("- [a](rooms/a.md)\n", files);
         assertTrue(p.contains("docs/ROOM_CARDS.md: the index of rooms does not list the card docs/rooms/b.md"), p.toString());
-        p = layoutProblems(MAIN + "- [a](rooms/a.md): lesson\n", files);
+        p = layoutProblems(MAIN + "- [a](rooms/a.md)\n", files);
         assertTrue(p.contains("docs/ROOM_CARDS.md: the index lists a 2 times"), p.toString());
-        p = layoutProblems(MAIN + "- [z](rooms/z.md): lesson\n", files);
+        p = layoutProblems(MAIN + "- [z](rooms/z.md)\n", files);
         assertTrue(p.contains("docs/ROOM_CARDS.md: the index lists z, which has no card file in docs/rooms/"), p.toString());
+    }
+
+    @Test void anIndexOutOfTheOrderOfTheMapsFails() {
+        assertEquals(List.of(), indexOrderProblems(MAIN, List.of("a", "b")));
+        List<String> p = indexOrderProblems(MAIN, List.of("b", "a"));
+        assertEquals(1, p.size(), p.toString());
+        assertTrue(p.get(0).startsWith("docs/ROOM_CARDS.md: the index of rooms is not in the order of the maps: place 1 is a, the map has b"), p.toString());
+        assertEquals(1, indexOrderProblems(MAIN, List.of("a")).size());
+        assertEquals(1, indexOrderProblems(MAIN, List.of("a", "b", "c")).size());
     }
 
     @Test void aRoomWithoutACardAndACardWithoutARoomStillFailWhenTheCardsAreFiles() {

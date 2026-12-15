@@ -28,7 +28,7 @@
 Sketch (Y grows downward, floor top y 304, ledge top y 192; since #974 the room stands at the map's end and two 32 px blocks (x 128-160 and 240-272, the hero's first two required jumps) stand on the 192 px of start floor added before the first root, the sketch below shows the room before them, its positions already moved to the map's end; walls x 0-16 and 816-832):
 
 ```
-x    0 32          408-40           496      528-60 560     608        692-748            784-816 832
+x    0 32          408-464         496      528-584 560     608        692-748            784-816 832
      |wall|start        A   {pit 448-512} [ branch 496-560 ]   [ ledge 608-832, y 192 ]  b  >>  E |wall|
      |    | @           |||                      |||B         |                               |
 =====+===================      =========================================================+========  floor y 304

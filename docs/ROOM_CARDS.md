@@ -160,100 +160,100 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 
 ## Rooms in play order
 
-The room list of each level, in play order (a side room follows the room whose decoy portal leads to it). Each card is the file linked here; a new room's card is added here and in `docs/rooms/`, and `RoomCardsTest` fails a room or a card the index leaves out. The index goes when a level has its own room list ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).
+The room list of each level, in the order of the maps (the linear rooms in play order, then the side rooms, as the layout holds them). Each card is the file linked here; a new room's card is added here and in `docs/rooms/`, and `RoomCardsTest` fails a room or a card the index leaves out, repeats or invents, and an order that is not the maps' (so two people meet in this list only when the order of rooms changes). The index goes when a level has its own room list ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).
 
-**forest-0 (tutorial, play order 1)**
+**forest-0**
 
-- [forest-0-lever](rooms/forest-0-lever.md): lesson
-- [forest-0-ladder](rooms/forest-0-ladder.md): lesson
-- [forest-0-wall](rooms/forest-0-wall.md): lesson
-- [forest-0-platform](rooms/forest-0-platform.md): lesson
-- [forest-0-stone](rooms/forest-0-stone.md): lesson
-- [forest-0-traps](rooms/forest-0-traps.md): lesson
+- [forest-0-lever](rooms/forest-0-lever.md)
+- [forest-0-ladder](rooms/forest-0-ladder.md)
+- [forest-0-wall](rooms/forest-0-wall.md)
+- [forest-0-platform](rooms/forest-0-platform.md)
+- [forest-0-stone](rooms/forest-0-stone.md)
+- [forest-0-traps](rooms/forest-0-traps.md)
 
-**forest-1 (play order 2)**
+**forest-1**
 
-- [forest-1-mob](rooms/forest-1-mob.md): variation
-- [forest-1-deadfall](rooms/forest-1-deadfall.md): variation
-- [forest-1-escalators](rooms/forest-1-escalators.md): variation
-- [forest-1-traps](rooms/forest-1-traps.md): variation
-- [forest-1-lever](rooms/forest-1-lever.md): lesson
-- [forest-1-spider](rooms/forest-1-spider.md): variation
-- [forest-1-bramble](rooms/forest-1-bramble.md): variation
-- [forest-1-climb](rooms/forest-1-climb.md): combination
-- [forest-1-route](rooms/forest-1-route.md): variation
-- [forest-1-guard](rooms/forest-1-guard.md): combination
-- [forest-1-guard-cave](rooms/forest-1-guard-cave.md): challenge
-- [forest-1-hive](rooms/forest-1-hive.md): combination
-- [forest-1-tree](rooms/forest-1-tree.md): reward
+- [forest-1-mob](rooms/forest-1-mob.md)
+- [forest-1-deadfall](rooms/forest-1-deadfall.md)
+- [forest-1-escalators](rooms/forest-1-escalators.md)
+- [forest-1-traps](rooms/forest-1-traps.md)
+- [forest-1-lever](rooms/forest-1-lever.md)
+- [forest-1-spider](rooms/forest-1-spider.md)
+- [forest-1-bramble](rooms/forest-1-bramble.md)
+- [forest-1-climb](rooms/forest-1-climb.md)
+- [forest-1-route](rooms/forest-1-route.md)
+- [forest-1-guard](rooms/forest-1-guard.md)
+- [forest-1-hive](rooms/forest-1-hive.md)
+- [forest-1-tree](rooms/forest-1-tree.md)
+- [forest-1-guard-cave](rooms/forest-1-guard-cave.md)
 
-**forest-2 (play order 3)**
+**forest-2**
 
-- [forest-entry](rooms/forest-entry.md): variation
-- [forest-walls](rooms/forest-walls.md): variation
-- [forest-fissure](rooms/forest-fissure.md): variation
-- [forest-scree](rooms/forest-scree.md): variation
-- [forest-roost](rooms/forest-roost.md): variation
-- [forest-ditch](rooms/forest-ditch.md): combination
-- [forest-hollow](rooms/forest-hollow.md): variation
-- [forest-weir](rooms/forest-weir.md): combination
-- [forest-canopy](rooms/forest-canopy.md): approach
-- [forest-sieve](rooms/forest-sieve.md): combination
-- [forest-burrow](rooms/forest-burrow.md): combination
-- [forest-burrow-cave](rooms/forest-burrow-cave.md): challenge
-- [forest-gate](rooms/forest-gate.md): variation
-- [forest-swing](rooms/forest-swing.md): combination
-- [forest-verge](rooms/forest-verge.md): challenge
-- [forest-verge-den](rooms/forest-verge-den.md): challenge
+- [forest-entry](rooms/forest-entry.md)
+- [forest-walls](rooms/forest-walls.md)
+- [forest-fissure](rooms/forest-fissure.md)
+- [forest-scree](rooms/forest-scree.md)
+- [forest-roost](rooms/forest-roost.md)
+- [forest-ditch](rooms/forest-ditch.md)
+- [forest-hollow](rooms/forest-hollow.md)
+- [forest-weir](rooms/forest-weir.md)
+- [forest-canopy](rooms/forest-canopy.md)
+- [forest-sieve](rooms/forest-sieve.md)
+- [forest-burrow](rooms/forest-burrow.md)
+- [forest-gate](rooms/forest-gate.md)
+- [forest-swing](rooms/forest-swing.md)
+- [forest-verge](rooms/forest-verge.md)
+- [forest-burrow-cave](rooms/forest-burrow-cave.md)
+- [forest-verge-den](rooms/forest-verge-den.md)
 
-**forest-3 (play order 4)**
+**forest-3**
 
-- [forest-nest](rooms/forest-nest.md): variation
-- [forest-glade](rooms/forest-glade.md): variation
-- [forest-perch](rooms/forest-perch.md): combination
-- [forest-burr](rooms/forest-burr.md): variation
-- [forest-ridge](rooms/forest-ridge.md): variation
-- [forest-quill](rooms/forest-quill.md): combination
-- [forest-tumble](rooms/forest-tumble.md): variation
-- [forest-tumble-cave](rooms/forest-tumble-cave.md): challenge
-- [forest-ruts-cave](rooms/forest-ruts-cave.md): challenge
-- [forest-thicket-cave](rooms/forest-thicket-cave.md): challenge
-- [forest-copse](rooms/forest-copse.md): combination
-- [forest-copse-den](rooms/forest-copse-den.md): challenge
-- [forest-ruts](rooms/forest-ruts.md): combination
-- [forest-cones](rooms/forest-cones.md): combination
-- [forest-teeth](rooms/forest-teeth.md): challenge
-- [forest-fork](rooms/forest-fork.md): combination
-- [forest-fork-den](rooms/forest-fork-den.md): challenge
-- [forest-chimes](rooms/forest-chimes.md): combination
-- [forest-wolfrun](rooms/forest-wolfrun.md): combination
-- [forest-thicket](rooms/forest-thicket.md): combination
-- [forest-brow](rooms/forest-brow.md): challenge
+- [forest-nest](rooms/forest-nest.md)
+- [forest-glade](rooms/forest-glade.md)
+- [forest-perch](rooms/forest-perch.md)
+- [forest-burr](rooms/forest-burr.md)
+- [forest-ridge](rooms/forest-ridge.md)
+- [forest-quill](rooms/forest-quill.md)
+- [forest-tumble](rooms/forest-tumble.md)
+- [forest-copse](rooms/forest-copse.md)
+- [forest-ruts](rooms/forest-ruts.md)
+- [forest-cones](rooms/forest-cones.md)
+- [forest-teeth](rooms/forest-teeth.md)
+- [forest-fork](rooms/forest-fork.md)
+- [forest-chimes](rooms/forest-chimes.md)
+- [forest-wolfrun](rooms/forest-wolfrun.md)
+- [forest-thicket](rooms/forest-thicket.md)
+- [forest-brow](rooms/forest-brow.md)
+- [forest-copse-den](rooms/forest-copse-den.md)
+- [forest-fork-den](rooms/forest-fork-den.md)
+- [forest-tumble-cave](rooms/forest-tumble-cave.md)
+- [forest-ruts-cave](rooms/forest-ruts-cave.md)
+- [forest-thicket-cave](rooms/forest-thicket-cave.md)
 
-**forest-4 (play order 5)**
+**forest-4**
 
-- [forest-boss](rooms/forest-boss.md): boss
-- [forest-hush](rooms/forest-hush.md): combination
-- [forest-eaves](rooms/forest-eaves.md): combination
-- [forest-noose](rooms/forest-noose.md): combination
-- [forest-pebble](rooms/forest-pebble.md): combination
-- [forest-roots](rooms/forest-roots.md): combination
-- [forest-gorge](rooms/forest-gorge.md): combination
-- [forest-midges](rooms/forest-midges.md): combination
-- [forest-warren](rooms/forest-warren.md): combination
-- [forest-pack](rooms/forest-pack.md): combination
-- [forest-logs](rooms/forest-logs.md): combination
-- [forest-hook](rooms/forest-hook.md): combination
-- [forest-combs](rooms/forest-combs.md): combination
-- [forest-scar](rooms/forest-scar.md): combination
-- [forest-spines](rooms/forest-spines.md): combination
-- [forest-wake](rooms/forest-wake.md): combination
-- [forest-pale](rooms/forest-pale.md): combination
-- [forest-watch](rooms/forest-watch.md): combination
-- [forest-flight](rooms/forest-flight.md): challenge
-- [forest-noose-den](rooms/forest-noose-den.md): challenge
-- [forest-roots-cave](rooms/forest-roots-cave.md): challenge
-- [forest-logs-den](rooms/forest-logs-den.md): challenge
-- [forest-combs-cave](rooms/forest-combs-cave.md): challenge
-- [forest-scar-den](rooms/forest-scar-den.md): challenge
-- [forest-pale-cave](rooms/forest-pale-cave.md): challenge
+- [forest-hush](rooms/forest-hush.md)
+- [forest-eaves](rooms/forest-eaves.md)
+- [forest-noose](rooms/forest-noose.md)
+- [forest-pebble](rooms/forest-pebble.md)
+- [forest-roots](rooms/forest-roots.md)
+- [forest-gorge](rooms/forest-gorge.md)
+- [forest-midges](rooms/forest-midges.md)
+- [forest-warren](rooms/forest-warren.md)
+- [forest-pack](rooms/forest-pack.md)
+- [forest-logs](rooms/forest-logs.md)
+- [forest-hook](rooms/forest-hook.md)
+- [forest-combs](rooms/forest-combs.md)
+- [forest-scar](rooms/forest-scar.md)
+- [forest-spines](rooms/forest-spines.md)
+- [forest-wake](rooms/forest-wake.md)
+- [forest-pale](rooms/forest-pale.md)
+- [forest-watch](rooms/forest-watch.md)
+- [forest-flight](rooms/forest-flight.md)
+- [forest-boss](rooms/forest-boss.md)
+- [forest-noose-den](rooms/forest-noose-den.md)
+- [forest-roots-cave](rooms/forest-roots-cave.md)
+- [forest-logs-den](rooms/forest-logs-den.md)
+- [forest-combs-cave](rooms/forest-combs-cave.md)
+- [forest-scar-den](rooms/forest-scar-den.md)
+- [forest-pale-cave](rooms/forest-pale-cave.md)
