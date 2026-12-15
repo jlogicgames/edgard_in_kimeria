@@ -10,13 +10,14 @@ public interface Collidable {
 
     float getHeight();
 
-    boolean isQuickSand();
+    /** The answers most colliders give (not quicksand, not a wall, not a lift, active); a class overrides only where it differs. */
+    default boolean isQuickSand() { return false; }
 
     boolean isPlatform();
 
-    boolean isWall();
+    default boolean isWall() { return false; }
 
-    boolean isActive();
+    default boolean isActive() { return true; }
 
-    boolean isEscalator();
+    default boolean isEscalator() { return false; }
 }
