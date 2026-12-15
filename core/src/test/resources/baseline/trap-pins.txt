@@ -1,0 +1,213 @@
+clock bramble assist false: edges REST->WARNING@40766666 WARNING->GROW@40880000 GROW->HOLD@40900000 HOLD->RETRACT@40b00000
+clock bramble assist false phase 0.0: changes 0:REST 232:WARNING 255:GROW 270:HOLD 330:RETRACT 360:REST 591:WARNING 615:GROW 630:HOLD 691:RETRACT 721:REST events [warn@231, grow@254, warn@590, grow@614] c8ea547bc3233de4
+clock bramble assist false phase 1.3: changes 0:REST 154:WARNING 178:GROW 193:HOLD 253:RETRACT 282:REST 513:WARNING 537:GROW 552:HOLD 612:RETRACT 642:REST events [warn@153, grow@177, warn@512, grow@536] ca98adcd353a371c
+clock bramble assist false phase -0.7: changes 0:HOLD 12:RETRACT 42:REST 273:WARNING 297:GROW 312:HOLD 372:RETRACT 402:REST 633:WARNING 657:GROW 672:HOLD 733:RETRACT 763:REST events [warn@272, grow@296, warn@632, grow@656] e1014dd12cd26d77
+clock bramble assist false phase 2.3: changes 0:REST 94:WARNING 118:GROW 133:HOLD 193:RETRACT 223:REST 453:WARNING 477:GROW 492:HOLD 552:RETRACT 582:REST events [warn@93, grow@117, warn@452, grow@476] a0438c66a8f3acaa
+clock bramble assist true: edges REST->WARNING@405ccccd WARNING->GROW@40880000 GROW->HOLD@40900000 HOLD->RETRACT@40b00000
+clock bramble assist true phase 0.0: changes 0:REST 208:WARNING 255:GROW 270:HOLD 330:RETRACT 360:REST 567:WARNING 615:GROW 630:HOLD 691:RETRACT 721:REST events [warn@207, grow@254, warn@566, grow@614] 660fc3c594f48464
+clock bramble assist true phase 1.3: changes 0:REST 130:WARNING 178:GROW 193:HOLD 253:RETRACT 282:REST 489:WARNING 537:GROW 552:HOLD 612:RETRACT 642:REST events [warn@129, grow@177, warn@488, grow@536] 90178d94f36bb59c
+clock bramble assist true phase -0.7: changes 0:HOLD 12:RETRACT 42:REST 250:WARNING 297:GROW 312:HOLD 372:RETRACT 402:REST 609:WARNING 657:GROW 672:HOLD 733:RETRACT 763:REST events [warn@249, grow@296, warn@608, grow@656] 8b603d242007527f
+clock bramble assist true phase 2.3: changes 0:REST 70:WARNING 118:GROW 133:HOLD 193:RETRACT 223:REST 429:WARNING 477:GROW 492:HOLD 552:RETRACT 582:REST 790:WARNING events [warn@69, grow@117, warn@428, grow@476, warn@789] 03eeb972927f98da
+clock puffball assist false: edges CALM->SWELL@40266666 SWELL->CLOUD@40400000
+clock puffball assist false phase 0.0: changes 0:CALM 157:SWELL 181:CLOUD 241:CALM 396:SWELL 420:CLOUD 480:CALM events [release@180, release@419] c5ba8877ede4a446
+clock puffball assist false phase 1.3: changes 0:CALM 79:SWELL 103:CLOUD 163:CALM 318:SWELL 342:CLOUD 402:CALM events [release@102, release@341] 2de386a82b51e91d
+clock puffball assist false phase -0.7: changes 0:CLOUD 42:CALM 199:SWELL 223:CLOUD 282:CALM 438:SWELL 462:CLOUD 522:CALM events [release@222, release@461] 3f835ab11e6ff524
+clock puffball assist false phase 2.3: changes 0:CALM 18:SWELL 42:CLOUD 103:CALM 258:SWELL 282:CLOUD 342:CALM 498:SWELL 522:CLOUD events [release@41, release@281, release@521] 27fbde4814bce838
+clock puffball assist true: edges CALM->SWELL@400ccccd SWELL->CLOUD@40400000
+clock puffball assist true phase 0.0: changes 0:CALM 133:SWELL 181:CLOUD 241:CALM 372:SWELL 420:CLOUD 480:CALM events [release@180, release@419] 05aa95e016278e66
+clock puffball assist true phase 1.3: changes 0:CALM 55:SWELL 103:CLOUD 163:CALM 294:SWELL 342:CLOUD 402:CALM events [release@102, release@341] 39bb2b2f0fa8793d
+clock puffball assist true phase -0.7: changes 0:CLOUD 42:CALM 175:SWELL 223:CLOUD 282:CALM 414:SWELL 462:CLOUD 522:CALM events [release@222, release@461] 7130cb04b1706d44
+clock puffball assist true phase 2.3: changes 0:SWELL 42:CLOUD 103:CALM 235:SWELL 282:CLOUD 342:CALM 474:SWELL 522:CLOUD events [release@41, release@281, release@521] 386dd343f0fb3d7e
+clock fissure assist false: edges CALM->WARNING@40066666 WARNING->JET@40200000
+clock fissure assist false phase 0.0: changes 0:CALM 127:WARNING 151:JET 211:CALM 336:WARNING 360:JET 420:CALM events [warn@126, jet@150, warn@335, jet@359] abfacf99cb34386b
+clock fissure assist false phase 1.3: changes 0:CALM 48:WARNING 73:JET 133:CALM 258:WARNING 282:JET 342:CALM events [warn@47, jet@72, warn@257, jet@281] 878c04bd09fc7f99
+clock fissure assist false phase -0.7: changes 0:CALM 169:WARNING 193:JET 253:CALM 378:WARNING 402:JET events [warn@168, jet@192, warn@377, jet@401] 9d474c85fe3a6565
+clock fissure assist false phase 2.3: changes 0:CALM 199:WARNING 223:JET 282:CALM 408:WARNING 432:JET events [warn@198, jet@222, warn@407, jet@431] 7c9c39983c6d75d3
+clock fissure assist true: edges CALM->WARNING@3fd9999a WARNING->JET@40200000
+clock fissure assist true phase 0.0: changes 0:CALM 103:WARNING 151:JET 211:CALM 312:WARNING 360:JET 420:CALM events [warn@102, jet@150, warn@311, jet@359] 712575aee306d4bb
+clock fissure assist true phase 1.3: changes 0:CALM 24:WARNING 73:JET 133:CALM 235:WARNING 282:JET 342:CALM 444:WARNING events [warn@23, jet@72, warn@234, jet@281, warn@443] 81710a078154ddc0
+clock fissure assist true phase -0.7: changes 0:CALM 145:WARNING 193:JET 253:CALM 354:WARNING 402:JET events [warn@144, jet@192, warn@353, jet@401] c3ee0d262b6634b5
+clock fissure assist true phase 2.3: changes 0:CALM 175:WARNING 223:JET 282:CALM 384:WARNING 432:JET events [warn@174, jet@222, warn@383, jet@431] 83c2b37131aeee23
+clock lance assist false: edges CALM->WARNING@40066666 WARNING->JET@40200000
+clock lance assist false phase 0.0: changes 0:CALM 127:WARNING 151:JET 211:CALM 336:WARNING 360:JET 420:CALM events [warn@126, jet@150, warn@335, jet@359] abfacf99cb34386b
+clock lance assist false phase 1.3: changes 0:CALM 48:WARNING 73:JET 133:CALM 258:WARNING 282:JET 342:CALM events [warn@47, jet@72, warn@257, jet@281] 878c04bd09fc7f99
+clock lance assist false phase -0.7: changes 0:CALM 169:WARNING 193:JET 253:CALM 378:WARNING 402:JET events [warn@168, jet@192, warn@377, jet@401] 9d474c85fe3a6565
+clock lance assist false phase 2.3: changes 0:CALM 199:WARNING 223:JET 282:CALM 408:WARNING 432:JET events [warn@198, jet@222, warn@407, jet@431] 7c9c39983c6d75d3
+clock lance assist true: edges CALM->WARNING@3fd9999a WARNING->JET@40200000
+clock lance assist true phase 0.0: changes 0:CALM 103:WARNING 151:JET 211:CALM 312:WARNING 360:JET 420:CALM events [warn@102, jet@150, warn@311, jet@359] 712575aee306d4bb
+clock lance assist true phase 1.3: changes 0:CALM 24:WARNING 73:JET 133:CALM 235:WARNING 282:JET 342:CALM 444:WARNING events [warn@23, jet@72, warn@234, jet@281, warn@443] 81710a078154ddc0
+clock lance assist true phase -0.7: changes 0:CALM 145:WARNING 193:JET 253:CALM 354:WARNING 402:JET events [warn@144, jet@192, warn@353, jet@401] c3ee0d262b6634b5
+clock lance assist true phase 2.3: changes 0:CALM 175:WARNING 223:JET 282:CALM 384:WARNING 432:JET events [warn@174, jet@222, warn@383, jet@431] 83c2b37131aeee23
+clock hive assist false: edges CALM->WARNING@40266666 WARNING->RELEASE@40400000
+clock hive assist false phase 0.0: changes 0:CALM 157:WARNING 181:RELEASE 241:CALM 396:WARNING 420:RELEASE 480:CALM events [warn@156, release@180, warn@395, release@419] 46507eaf2dcaf5c6
+clock hive assist false phase 1.3: changes 0:CALM 79:WARNING 103:RELEASE 163:CALM 318:WARNING 342:RELEASE 402:CALM events [warn@78, release@102, warn@317, release@341] bc4961f06714829d
+clock hive assist false phase -0.7: changes 0:RELEASE 42:CALM 199:WARNING 223:RELEASE 282:CALM 438:WARNING 462:RELEASE 522:CALM events [release@0, warn@198, release@222, warn@437, release@461] e3d665fa909e8aca
+clock hive assist false phase 2.3: changes 0:CALM 18:WARNING 42:RELEASE 103:CALM 258:WARNING 282:RELEASE 342:CALM 498:WARNING 522:RELEASE events [warn@17, release@41, warn@257, release@281, warn@497, release@521] fcc2de3cb0388eaa
+clock hive assist true: edges CALM->WARNING@400ccccd WARNING->RELEASE@40400000
+clock hive assist true phase 0.0: changes 0:CALM 133:WARNING 181:RELEASE 241:CALM 372:WARNING 420:RELEASE 480:CALM events [warn@132, release@180, warn@371, release@419] 512585fd44c0a696
+clock hive assist true phase 1.3: changes 0:CALM 55:WARNING 103:RELEASE 163:CALM 294:WARNING 342:RELEASE 402:CALM events [warn@54, release@102, warn@293, release@341] 90ac78f05eafba6d
+clock hive assist true phase -0.7: changes 0:RELEASE 42:CALM 175:WARNING 223:RELEASE 282:CALM 414:WARNING 462:RELEASE 522:CALM events [release@0, warn@174, release@222, warn@413, release@461] 002a57ab276ee69a
+clock hive assist true phase 2.3: changes 0:WARNING 42:RELEASE 103:CALM 235:WARNING 282:RELEASE 342:CALM 474:WARNING 522:RELEASE events [warn@0, release@41, warn@234, release@281, warn@473, release@521] 977e66a8a947a1c1
+solids Actionable at 88.0,100.0: fissure null | hive null
+solids Actionable at 88.0,150.0: fissure null | hive null
+solids Actionable at 92.0,100.0: fissure null | hive null
+solids Actionable at 92.0,150.0: fissure null | hive null
+solids Actionable at 92.1,100.0: fissure a moving or switchable Actionable [7] stands in its jet | hive null
+solids Actionable at 92.1,150.0: fissure null | hive null
+solids Actionable at 96.0,100.0: fissure a moving or switchable Actionable [7] stands in its jet | hive null
+solids Actionable at 96.0,150.0: fissure null | hive null
+solids Actionable at 96.1,100.0: fissure a moving or switchable Actionable [7] stands in its jet | hive null
+solids Actionable at 96.1,150.0: fissure null | hive a moving or switchable Actionable [7] stands in its stinger band
+solids Actionable at 103.9,100.0: fissure a moving or switchable Actionable [7] stands in its jet | hive null
+solids Actionable at 103.9,150.0: fissure null | hive a moving or switchable Actionable [7] stands in its stinger band
+solids Actionable at 104.0,100.0: fissure a moving or switchable Actionable [7] stands in its jet | hive null
+solids Actionable at 104.0,150.0: fissure null | hive a moving or switchable Actionable [7] stands in its stinger band
+solids Actionable at 107.9,100.0: fissure a moving or switchable Actionable [7] stands in its jet | hive null
+solids Actionable at 107.9,150.0: fissure null | hive a moving or switchable Actionable [7] stands in its stinger band
+solids Actionable at 108.0,100.0: fissure null | hive null
+solids Actionable at 108.0,150.0: fissure null | hive a moving or switchable Actionable [7] stands in its stinger band
+solids Actionable at 111.9,100.0: fissure null | hive null
+solids Actionable at 111.9,150.0: fissure null | hive a moving or switchable Actionable [7] stands in its stinger band
+solids Actionable at 112.0,100.0: fissure null | hive null
+solids Actionable at 112.0,150.0: fissure null | hive null
+solids Actionable at 104.0,0.0: fissure null | hive null
+solids Actionable at 104.0,0.1: fissure a moving or switchable Actionable [7] stands in its jet | hive null
+solids Actionable at 104.0,103.9: fissure a moving or switchable Actionable [7] stands in its jet | hive null
+solids Actionable at 104.0,104.0: fissure null | hive null
+solids Actionable at 104.0,118.0: fissure null | hive null
+solids Actionable at 104.0,118.1: fissure null | hive a moving or switchable Actionable [7] stands in its stinger band
+solids Actionable at 104.0,199.9: fissure null | hive a moving or switchable Actionable [7] stands in its stinger band
+solids Actionable at 104.0,200.0: fissure null | hive null
+solids Escalator at 88.0,100.0: fissure null | hive null
+solids Escalator at 88.0,150.0: fissure null | hive null
+solids Escalator at 92.0,100.0: fissure null | hive null
+solids Escalator at 92.0,150.0: fissure null | hive null
+solids Escalator at 92.1,100.0: fissure a moving or switchable Escalator [7] stands in its jet | hive null
+solids Escalator at 92.1,150.0: fissure null | hive null
+solids Escalator at 96.0,100.0: fissure a moving or switchable Escalator [7] stands in its jet | hive null
+solids Escalator at 96.0,150.0: fissure null | hive null
+solids Escalator at 96.1,100.0: fissure a moving or switchable Escalator [7] stands in its jet | hive null
+solids Escalator at 96.1,150.0: fissure null | hive a moving or switchable Escalator [7] stands in its stinger band
+solids Escalator at 103.9,100.0: fissure a moving or switchable Escalator [7] stands in its jet | hive null
+solids Escalator at 103.9,150.0: fissure null | hive a moving or switchable Escalator [7] stands in its stinger band
+solids Escalator at 104.0,100.0: fissure a moving or switchable Escalator [7] stands in its jet | hive null
+solids Escalator at 104.0,150.0: fissure null | hive a moving or switchable Escalator [7] stands in its stinger band
+solids Escalator at 107.9,100.0: fissure a moving or switchable Escalator [7] stands in its jet | hive null
+solids Escalator at 107.9,150.0: fissure null | hive a moving or switchable Escalator [7] stands in its stinger band
+solids Escalator at 108.0,100.0: fissure null | hive null
+solids Escalator at 108.0,150.0: fissure null | hive a moving or switchable Escalator [7] stands in its stinger band
+solids Escalator at 111.9,100.0: fissure null | hive null
+solids Escalator at 111.9,150.0: fissure null | hive a moving or switchable Escalator [7] stands in its stinger band
+solids Escalator at 112.0,100.0: fissure null | hive null
+solids Escalator at 112.0,150.0: fissure null | hive null
+solids Escalator at 104.0,0.0: fissure null | hive null
+solids Escalator at 104.0,0.1: fissure a moving or switchable Escalator [7] stands in its jet | hive null
+solids Escalator at 104.0,103.9: fissure a moving or switchable Escalator [7] stands in its jet | hive null
+solids Escalator at 104.0,104.0: fissure null | hive null
+solids Escalator at 104.0,118.0: fissure null | hive null
+solids Escalator at 104.0,118.1: fissure null | hive a moving or switchable Escalator [7] stands in its stinger band
+solids Escalator at 104.0,199.9: fissure null | hive a moving or switchable Escalator [7] stands in its stinger band
+solids Escalator at 104.0,200.0: fissure null | hive null
+solids FallingPlatform at 88.0,100.0: fissure null | hive null
+solids FallingPlatform at 88.0,150.0: fissure null | hive null
+solids FallingPlatform at 92.0,100.0: fissure null | hive null
+solids FallingPlatform at 92.0,150.0: fissure null | hive null
+solids FallingPlatform at 92.1,100.0: fissure a moving or switchable FallingPlatform [7] stands in its jet | hive null
+solids FallingPlatform at 92.1,150.0: fissure null | hive null
+solids FallingPlatform at 96.0,100.0: fissure a moving or switchable FallingPlatform [7] stands in its jet | hive null
+solids FallingPlatform at 96.0,150.0: fissure null | hive null
+solids FallingPlatform at 96.1,100.0: fissure a moving or switchable FallingPlatform [7] stands in its jet | hive null
+solids FallingPlatform at 96.1,150.0: fissure null | hive a moving or switchable FallingPlatform [7] stands in its stinger band
+solids FallingPlatform at 103.9,100.0: fissure a moving or switchable FallingPlatform [7] stands in its jet | hive null
+solids FallingPlatform at 103.9,150.0: fissure null | hive a moving or switchable FallingPlatform [7] stands in its stinger band
+solids FallingPlatform at 104.0,100.0: fissure a moving or switchable FallingPlatform [7] stands in its jet | hive null
+solids FallingPlatform at 104.0,150.0: fissure null | hive a moving or switchable FallingPlatform [7] stands in its stinger band
+solids FallingPlatform at 107.9,100.0: fissure a moving or switchable FallingPlatform [7] stands in its jet | hive null
+solids FallingPlatform at 107.9,150.0: fissure null | hive a moving or switchable FallingPlatform [7] stands in its stinger band
+solids FallingPlatform at 108.0,100.0: fissure null | hive null
+solids FallingPlatform at 108.0,150.0: fissure null | hive a moving or switchable FallingPlatform [7] stands in its stinger band
+solids FallingPlatform at 111.9,100.0: fissure null | hive null
+solids FallingPlatform at 111.9,150.0: fissure null | hive a moving or switchable FallingPlatform [7] stands in its stinger band
+solids FallingPlatform at 112.0,100.0: fissure null | hive null
+solids FallingPlatform at 112.0,150.0: fissure null | hive null
+solids FallingPlatform at 104.0,0.0: fissure null | hive null
+solids FallingPlatform at 104.0,0.1: fissure a moving or switchable FallingPlatform [7] stands in its jet | hive null
+solids FallingPlatform at 104.0,103.9: fissure a moving or switchable FallingPlatform [7] stands in its jet | hive null
+solids FallingPlatform at 104.0,104.0: fissure null | hive null
+solids FallingPlatform at 104.0,118.0: fissure null | hive null
+solids FallingPlatform at 104.0,118.1: fissure null | hive a moving or switchable FallingPlatform [7] stands in its stinger band
+solids FallingPlatform at 104.0,199.9: fissure null | hive a moving or switchable FallingPlatform [7] stands in its stinger band
+solids FallingPlatform at 104.0,200.0: fissure null | hive null
+solids StaticPlatform at 88.0,100.0: fissure null | hive null
+solids StaticPlatform at 88.0,150.0: fissure null | hive null
+solids StaticPlatform at 92.0,100.0: fissure null | hive null
+solids StaticPlatform at 92.0,150.0: fissure null | hive null
+solids StaticPlatform at 92.1,100.0: fissure null | hive null
+solids StaticPlatform at 92.1,150.0: fissure null | hive null
+solids StaticPlatform at 96.0,100.0: fissure null | hive null
+solids StaticPlatform at 96.0,150.0: fissure null | hive null
+solids StaticPlatform at 96.1,100.0: fissure null | hive null
+solids StaticPlatform at 96.1,150.0: fissure null | hive null
+solids StaticPlatform at 103.9,100.0: fissure null | hive null
+solids StaticPlatform at 103.9,150.0: fissure null | hive null
+solids StaticPlatform at 104.0,100.0: fissure null | hive null
+solids StaticPlatform at 104.0,150.0: fissure null | hive null
+solids StaticPlatform at 107.9,100.0: fissure null | hive null
+solids StaticPlatform at 107.9,150.0: fissure null | hive null
+solids StaticPlatform at 108.0,100.0: fissure null | hive null
+solids StaticPlatform at 108.0,150.0: fissure null | hive null
+solids StaticPlatform at 111.9,100.0: fissure null | hive null
+solids StaticPlatform at 111.9,150.0: fissure null | hive null
+solids StaticPlatform at 112.0,100.0: fissure null | hive null
+solids StaticPlatform at 112.0,150.0: fissure null | hive null
+solids StaticPlatform at 104.0,0.0: fissure null | hive null
+solids StaticPlatform at 104.0,0.1: fissure null | hive null
+solids StaticPlatform at 104.0,103.9: fissure null | hive null
+solids StaticPlatform at 104.0,104.0: fissure null | hive null
+solids StaticPlatform at 104.0,118.0: fissure null | hive null
+solids StaticPlatform at 104.0,118.1: fissure null | hive null
+solids StaticPlatform at 104.0,199.9: fissure null | hive null
+solids StaticPlatform at 104.0,200.0: fissure null | hive null
+solids Decor at 88.0,100.0: fissure null | hive null
+solids Decor at 88.0,150.0: fissure null | hive null
+solids Decor at 92.0,100.0: fissure null | hive null
+solids Decor at 92.0,150.0: fissure null | hive null
+solids Decor at 92.1,100.0: fissure null | hive null
+solids Decor at 92.1,150.0: fissure null | hive null
+solids Decor at 96.0,100.0: fissure null | hive null
+solids Decor at 96.0,150.0: fissure null | hive null
+solids Decor at 96.1,100.0: fissure null | hive null
+solids Decor at 96.1,150.0: fissure null | hive null
+solids Decor at 103.9,100.0: fissure null | hive null
+solids Decor at 103.9,150.0: fissure null | hive null
+solids Decor at 104.0,100.0: fissure null | hive null
+solids Decor at 104.0,150.0: fissure null | hive null
+solids Decor at 107.9,100.0: fissure null | hive null
+solids Decor at 107.9,150.0: fissure null | hive null
+solids Decor at 108.0,100.0: fissure null | hive null
+solids Decor at 108.0,150.0: fissure null | hive null
+solids Decor at 111.9,100.0: fissure null | hive null
+solids Decor at 111.9,150.0: fissure null | hive null
+solids Decor at 112.0,100.0: fissure null | hive null
+solids Decor at 112.0,150.0: fissure null | hive null
+solids Decor at 104.0,0.0: fissure null | hive null
+solids Decor at 104.0,0.1: fissure null | hive null
+solids Decor at 104.0,103.9: fissure null | hive null
+solids Decor at 104.0,104.0: fissure null | hive null
+solids Decor at 104.0,118.0: fissure null | hive null
+solids Decor at 104.0,118.1: fissure null | hive null
+solids Decor at 104.0,199.9: fissure null | hive null
+solids Decor at 104.0,200.0: fissure null | hive null
+answers escalator vertical false idle: 320.0,224.0,32.0,16.0 quick false platform true wall false active true escalator true
+answers escalator vertical false running: 309.99988,224.0,32.0,16.0 quick false platform true wall false active true escalator true
+answers escalator vertical true idle: 320.0,224.0,32.0,16.0 quick false platform true wall false active true escalator true
+answers escalator vertical true running: 320.0,214.00008,32.0,16.0 quick false platform true wall false active true escalator true
+answers falling idle: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
+answers falling later IDLE: 64.0,32.0,32.0,16.0 quick false platform true wall false active true escalator false
+answers block: 8.0,16.0,32.0,48.0 quick false platform false wall false active true escalator false
+bough OwlBough trunkLeft true at 84.0,199.0 size 48.0x10.0 right true: [images/objects/trap-owl-bough.png@0.0,0.0 42a80000 43470000 42400000 41200000 colour feffffff] 00000000473abc66
+bough MagpieBough trunkLeft true at 84.0,199.0 size 48.0x10.0 right true: [images/objects/trap-magpie-bough.png@0.0,0.0 42a80000 43470000 42400000 41200000 colour feffffff] 000000001c46b8d7
+bough MagpieBough trunkLeft true at 84.0,199.0 size 48.0x10.0 right true: [images/objects/trap-magpie-rock.png@0.0,0.0 42a80000 43470000 42400000 41200000 colour feffffff] 00000000635d501f
+bough OwlBough trunkLeft false at 92.0,199.0 size 48.0x10.0 right false: [images/objects/trap-owl-bough.png@0.0,0.0 430c0000 43470000 c2400000 41200000 colour feffffff] 000000001f329cf8
+bough MagpieBough trunkLeft false at 92.0,199.0 size 48.0x10.0 right false: [images/objects/trap-magpie-bough.png@0.0,0.0 430c0000 43470000 c2400000 41200000 colour feffffff] fffffffff43e9969
+bough MagpieBough trunkLeft false at 92.0,199.0 size 48.0x10.0 right false: [images/objects/trap-magpie-rock.png@0.0,0.0 430c0000 43470000 c2400000 41200000 colour feffffff] 000000003b5530b1
