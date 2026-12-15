@@ -106,7 +106,6 @@ import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 import java.util.EnumSet;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.ArrayList;
@@ -298,6 +297,10 @@ public class Level implements WorldObject {
      */
     private final float[] background = new float[RGB];
     public final RoomLayout roomLayout;
+    /** The rooms of {@link #roomLayout}, each with its own objects, under the same indices. */
+    private final List<RoomMap> rooms;
+    /** What the level holds and what its healer asks. */
+    private final LevelFacts facts;
     private int currentRoom;
     /**
      * A map-authored hint zone (object type {@code Hint} in the {@code Hints} layer). The hero's body
@@ -418,13 +421,8 @@ public class Level implements WorldObject {
     /** Current-room owner registry retains identity even after an owner leaves a live list. */
     private final Map<Integer, WorldObject> roomStateOwners = new HashMap<>();
     private boolean revisiting, fightCommitted, brewed, healerMet;
-    private final Set<Integer> authoredCoins = new HashSet<>();
-    /** The ids of the lore pages the map holds, its cave side rooms' among them (D274). */
-    private final Set<Integer> authoredPages = new HashSet<>();
     /** Ids of mechanisms that some Trigger points at through its {@code target} object property. */
     private final Set<Integer> referencedMechanisms = new HashSet<>();
-    /** What the healer asks in coins, the map's {@code coinPrice} (D227); 0 in a level that sells no elixir. */
-    private final int coinPrice;
     private final Set<Integer> pendingPickups = new HashSet<>();
     private final Set<Integer> keptPickups = new HashSet<>();
 
@@ -522,8 +520,8 @@ public class Level implements WorldObject {
     /** The current room's trap columns as (min, max) x pairs, each trap's x range plus the margin: no leaf and no wind glint starts there. */
     private float[] trapColumns() {
         com.badlogic.gdx.utils.FloatArray columns = new com.badlogic.gdx.utils.FloatArray();
-        for (java.util.List<TiledObject> group : map.objectGroups.values()) for (TiledObject o : group) {
-            if (!LEAF_AVOIDED.contains(o.type) || roomLayout.owner(o) != currentRoom) continue;
+        for (TiledObject o : room().layer(RoomMap.SPAWN_POINTS)) {
+            if (!LEAF_AVOIDED.contains(o.type)) continue;
             columns.add(o.x - LEAF_AVOID_MARGIN_PX); columns.add(o.x + o.width + LEAF_AVOID_MARGIN_PX);
         }
         return columns.toArray();
@@ -571,8 +569,8 @@ public class Level implements WorldObject {
     /** x, y, width and height of every protected object of the current room; a polyline route counts by its bounds. */
     private com.badlogic.gdx.utils.FloatArray glintProtectedBoxes() {
         com.badlogic.gdx.utils.FloatArray boxes = new com.badlogic.gdx.utils.FloatArray();
-        for (TiledObject o : map.layer("SpawnPoints")) {
-            if (!GLINT_PROTECTED.contains(o.type) || roomLayout.owner(o) != currentRoom) continue;
+        for (TiledObject o : room().layer(RoomMap.SPAWN_POINTS)) {
+            if (!GLINT_PROTECTED.contains(o.type)) continue;
             float left = o.x, top = o.y, right = o.x + o.width, bottom = o.y + o.height;
             if (o.polyline != null) for (int i = 0; i + 1 < o.polyline.length; i += POLYLINE_XY) {
                 left = Math.min(left, o.polyline[i]); right = Math.max(right, o.polyline[i]);
@@ -613,9 +611,7 @@ public class Level implements WorldObject {
     public boolean victoryExitComplete() { return victory && completionSent; }
 
     /** Checkpoints, including the debug shortcut, cannot bypass an authored boss. */
-    public boolean hasBossEncounter() {
-        return map.layer("SpawnPoints").stream().anyMatch(o -> "Boss".equals(o.type));
-    }
+    public boolean hasBossEncounter() { return facts.bossRoom >= 0; }
 
     public void playerDied() {
         clearCameraEffects();
@@ -627,6 +623,7 @@ public class Level implements WorldObject {
             if (fightCommitted && !victory && !game.artifacts().bossElixirActive(name)) retryOffers.recordDeath();
         }
     }
+    private RoomMap room() { return rooms.get(currentRoom); }
 
     /** True once, after the death that brought the healer's offer due (#763): the game opens it as the room is rebuilt. */
     public boolean takeBossRetryOffer() { return retryOffers.takeDue(); }
@@ -928,17 +925,18 @@ public class Level implements WorldObject {
     public void restore(RoomSave save, Player nextPlayer) {
         int room = linearRoom(save.room());
         if (room < 0) throw new IllegalArgumentException("No room " + save.room());
-        Map<Integer, Set<Integer>> dead = new HashMap<>();
-        for (TiledObject o : map.layer("SpawnPoints")) {
-            if ("Deadline".equals(o.type)) continue; // the one object that belongs to no room
-            if (save.taken().contains(o.id)) keptPickups.add(o.id);
-            if (save.defeated().contains(o.id)) dead.computeIfAbsent(roomLayout.owner(o), r -> new HashSet<>()).add(o.id);
+        for (int r = 0; r < rooms.size(); r++) {
+            Set<Integer> dead = new HashSet<>();
+            for (TiledObject o : rooms.get(r).layer(RoomMap.SPAWN_POINTS)) {
+                if (save.taken().contains(o.id)) keptPickups.add(o.id);
+                if (save.defeated().contains(o.id)) dead.add(o.id);
+            }
+            if (!dead.isEmpty()) visits.put(r, new Visit(Map.of(), Set.copyOf(dead), Map.of(), Map.of()));
         }
-        dead.forEach((r, ids) -> visits.put(r, new Visit(Map.of(), Set.copyOf(ids), Map.of(), Map.of())));
         healerMet |= save.healerMet(); // a meeting seeded from an earlier visit (the thread, #959) survives the continue room
         brewed = save.elixir();
         currentRoom = room;
-        fightCommitted = map.propBool("healerBeforeBoss", false) && hasBossIn(room); // the boss's room is entered only from the healer
+        fightCommitted = facts.healerBeforeBoss && room == facts.bossRoom; // the boss's room is entered only from the healer
         activateRoom(nextPlayer, true);
     }
 
@@ -948,10 +946,6 @@ public class Level implements WorldObject {
     private int linearRoom(String name) {
         for (int i = 0; i < roomLayout.linearCount; i++) if (roomLayout.rooms.get(i).id().equals(name)) return i;
         return -1;
-    }
-
-    private boolean hasBossIn(int room) {
-        return map.layer("SpawnPoints").stream().anyMatch(o -> "Boss".equals(o.type) && roomLayout.owner(o) == room);
     }
 
     /** What the room save (D226) writes about this level beside {@link #keptPickups}: the killed monsters of the rooms left behind. */
@@ -1226,9 +1220,10 @@ public class Level implements WorldObject {
         this.name = levelName;
         this.map = TiledMapData.load("tiles/" + levelName + ".tmx", assets);
         this.parallax = new ParallaxRenderer(map);
-        this.coinPrice = map.propInt("coinPrice", 0);
 
         roomLayout = new RoomLayout(map);
+        rooms = RoomMap.of(map, roomLayout);
+        facts = new LevelFacts(map, rooms);
         for (RoomLayout.Decoy decoy : roomLayout.decoys) validateDecoy(decoy); // D205: every decoy, at load.
         // Fail early on ambiguous ownership and cross-room trigger links.
         for (TiledObject o : map.layer("SpawnPoints")) {
@@ -1279,12 +1274,6 @@ public class Level implements WorldObject {
         validateGatedExits(); // #852, D206: every room, at load.
         loadHintZones();
         for (TiledObject o : map.layer("Collisions")) roomLayout.owner(o);
-        for (TiledObject o : map.layer("SpawnPoints")) {
-            if ("Collectable".equals(o.type) && ItemType.fromMapName(o.name) == ItemType.COIN)
-                authoredCoins.add(o.id);
-            else if ("Collectable".equals(o.type) && ItemType.fromMapName(o.name) == ItemType.PAGE)
-                authoredPages.add(o.id);
-        }
         spawnObjects();
         addCollisions();
 
@@ -1293,13 +1282,7 @@ public class Level implements WorldObject {
         for (int i = 0, fireflies = map.propInt("fireflies", 0); i < fireflies; i++) {
             ambience.add(Firefly.smallGlow(new Vector2(map.widthPx(), map.heightPx()), FIREFLY_LIGHT));
         }
-        // The healer recipe's artifacts are level configuration read from the map, e.g. "BAT,MUSHROOM".
-        // A mistyped name throws IllegalArgumentException from ItemType.fromMapName: failing loudly is intended.
-        Set<ItemType> ingredients = EnumSet.noneOf(ItemType.class);
-        for (String token : map.prop("ingredients", "").split(",")) {
-            if (!token.isBlank()) ingredients.add(ItemType.fromMapName(token.trim()));
-        }
-        game.artifacts().requireForLevel(name, ingredients);
+        game.artifacts().requireForLevel(name, facts.ingredients);
         parseBackground(map.prop("background", DEFAULT_BACKGROUND), background);
 
         placePlayer();
@@ -1329,7 +1312,7 @@ public class Level implements WorldObject {
 
     public boolean healerAhead() {
         if (decoyLeave || inSideRoom()) return false; // a side trip never goes to the next room, so no healer waits at it (D205)
-        return map.propBool("healerBeforeBoss", false) && !fightCommitted && hasBossIn(currentRoom + 1);
+        return facts.healerBeforeBoss && !fightCommitted && currentRoom + 1 == facts.bossRoom;
     }
 
     /** True when the player's body has entered a map-authored out-of-play volume. */
@@ -1355,23 +1338,23 @@ public class Level implements WorldObject {
     }
 
     /** The healer's price in coins (D227). */
-    public int coinPrice() { return coinPrice; }
+    public int coinPrice() { return facts.coinPrice; }
     /** The coins Edgard can pay with: all he holds, from every level of the Forest (D227). */
     public int coinsHeld() { return game.coinsCollected(); }
     /** The level sells the elixir and Edgard's coins meet its price. */
-    public boolean priceMet() { return coinPrice > 0 && coinsHeld() >= coinPrice; }
+    public boolean priceMet() { return facts.coinPrice > 0 && coinsHeld() >= facts.coinPrice; }
     /** The coins this level's map holds and how many of them are secured, for tests; the healer counts {@link #coinsHeld} (D227). */
-    public int forestCoinTotal() { return authoredCoins.size(); }
+    public int forestCoinTotal() { return facts.coins.size(); }
     /**
      * The level-end count (D274, #980): the pages and the coins of this map, its cave side rooms included, and how many are secured. Call it after
      * {@link #keepPickups}, as the salute does, so that what was picked up on the way to the checkpoint counts. Coins come from the secured pickups, so
      * coins paid to the healer still count as found. Allocates once: the salute takes it once, never per frame.
      */
     public LevelFinds finds() {
-        return new LevelFinds(game.artifacts().pagesSecured(name, authoredPages), authoredPages.size(), forestCoinsSecured(), authoredCoins.size());
+        return new LevelFinds(game.artifacts().pagesSecured(name, facts.pages), facts.pages.size(), forestCoinsSecured(), facts.coins.size());
     }
     public int forestCoinsSecured() {
-        return (int) authoredCoins.stream().filter(keptPickups::contains).count();
+        return (int) facts.coins.stream().filter(keptPickups::contains).count();
     }
     public boolean canBrew() {
         return !brewed && healerAhead() && priceMet()
@@ -1382,7 +1365,7 @@ public class Level implements WorldObject {
     public boolean brewElixir() {
         if (!canBrew()) return false;
         if (!game.artifacts().consumeIngredients(name)) return false;
-        game.spendCoins(coinPrice);
+        game.spendCoins(facts.coinPrice);
         brewed = true;
         retryOffers.reset(); // the elixir is drunk: no counting, no offers (#763)
         return true;
@@ -1415,38 +1398,21 @@ public class Level implements WorldObject {
     public int wayBackWithinLevel() {
         Set<ItemType> lacking = EnumSet.noneOf(ItemType.class);
         for (ItemType type : game.artifacts().requiredForLevel(name)) if (!game.artifacts().hasIngredient(type)) lacking.add(type);
-        int coinsWanted = Math.max(0, coinPrice - coinsHeld());
-        if (lacking.isEmpty() && coinsWanted == 0) return game.artifacts().requiredForLevel(name).isEmpty() ? 0 : healerRoom(); // a level that sells nothing sends him to its start, as before
-        Set<ItemType> found = EnumSet.noneOf(ItemType.class);
-        int coinsFound = 0;
-        for (int room = roomLayout.linearCount - 1; room >= 0; room--) {
-            for (TiledObject o : map.layer("SpawnPoints")) {
-                if (!"Collectable".equals(o.type) || keptPickups.contains(o.id)) continue;
-                ItemType type = ItemType.fromMapName(o.name);
-                if (type == ItemType.PAGE) continue;
-                int owner = roomLayout.owner(o);
-                if (roomLayout.isSide(owner)) owner = roomLayout.decoyTo(owner).longRoom();
-                if (owner != room) continue;
-                if (type == ItemType.COIN) coinsFound++; else if (lacking.contains(type)) found.add(type);
-            }
-            if (found.containsAll(lacking) && coinsFound >= coinsWanted) return room;
-        }
-        return -1;
+        int coinsWanted = Math.max(0, facts.coinPrice - coinsHeld());
+        if (lacking.isEmpty() && coinsWanted == 0) return facts.ingredients.isEmpty() ? 0 : healerRoom(); // a level that sells nothing sends him to its start, as before
+        return facts.lastRoomWith(lacking, coinsWanted, keptPickups);
     }
 
     /** The coins of this level not taken yet, those in caves too. */
-    public int untakenCoins() { return (int) authoredCoins.stream().filter(id -> !keptPickups.contains(id)).count(); }
+    public int untakenCoins() { return (int) facts.coins.stream().filter(id -> !keptPickups.contains(id)).count(); }
 
-    /** The room before the boss's, where the healer waits at its exit; 0 in a level with none. */
-    public int healerRoom() {
-        for (int room = 0; room < roomLayout.linearCount; room++) if (hasBossIn(room + 1)) return room;
-        return 0;
-    }
+    /** The room where the healer waits ({@link LevelFacts#healerRoom}). */
+    public int healerRoom() { return facts.healerRoom(); }
 
     public String roomName(int room) { return roomLayout.rooms.get(room).id(); }
 
     /** The level holds the boss in the room the hero is in. */
-    public boolean inBossRoom() { return !inSideRoom() && hasBossIn(currentRoom); }
+    public boolean inBossRoom() { return currentRoom == facts.bossRoom; }
 
     /** The silver thread pulls the hero to the healer's room (#959): this room's gains are secured as a way out of it secures them. */
     public void pullToHealer(Player nextPlayer) {
@@ -1456,48 +1422,17 @@ public class Level implements WorldObject {
         activateRoom(nextPlayer, true);
     }
 
-    /** The name of the room before the boss's in the level {@code levelName}, where its healer waits; "" if it has none. Loads the map and drops it. */
-    public static String healerRoomName(Assets assets, String levelName) {
-        TiledMapData data = TiledMapData.load("tiles/" + levelName + ".tmx", assets);
-        if (!data.propBool("healerBeforeBoss", false)) return "";
-        RoomLayout layout = new RoomLayout(data);
-        for (TiledObject o : data.layer("SpawnPoints")) {
-            if (!"Boss".equals(o.type)) continue;
-            int room = layout.owner(o);
-            return room > 0 ? layout.rooms.get(room - 1).id() : "";
-        }
-        return "";
-    }
-
     /** The coins taken so far in this level, secured or not: what a way out of it must remember. */
     public Set<Integer> keptCoinIds() {
         Set<Integer> out = new HashSet<>();
-        for (int id : keptPickups) if (authoredCoins.contains(id)) out.add(id);
+        for (int id : keptPickups) if (facts.coins.contains(id)) out.add(id);
         return out;
     }
 
     /** A visit to a level that was left before (#959): its coins are taken already, and the healer, if any, has been met. */
     public void seedEarlier(Set<Integer> coins, boolean healerWasMet) {
-        for (int id : coins) if (authoredCoins.contains(id)) keptPickups.add(id);
+        for (int id : coins) if (facts.coins.contains(id)) keptPickups.add(id);
         healerMet |= healerWasMet;
-    }
-
-    /**
-     * The coins of the level {@code levelName} not in {@code taken}, by main-route room in route order (a cave's coin counts for the room that
-     * holds its portal), for the way back across levels. Loads the map and drops it again: room change only.
-     */
-    public static LinkedHashMap<String, Integer> untakenCoinRooms(Assets assets, String levelName, Set<Integer> taken) {
-        TiledMapData data = TiledMapData.load("tiles/" + levelName + ".tmx", assets);
-        RoomLayout layout = new RoomLayout(data);
-        LinkedHashMap<String, Integer> out = new LinkedHashMap<>();
-        for (int room = 0; room < layout.linearCount; room++) out.put(layout.rooms.get(room).id(), 0);
-        for (TiledObject o : data.layer("SpawnPoints")) {
-            if (!"Collectable".equals(o.type) || ItemType.fromMapName(o.name) != ItemType.COIN || taken.contains(o.id)) continue;
-            int owner = layout.owner(o);
-            if (layout.isSide(owner)) owner = layout.decoyTo(owner).longRoom();
-            out.merge(layout.rooms.get(owner).id(), 1, Integer::sum);
-        }
-        return out;
     }
 
     /**
