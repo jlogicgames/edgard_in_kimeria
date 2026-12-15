@@ -21,7 +21,7 @@ import com.badlogic.gdx.math.RandomXS128;
  * reads it, and nothing shakes or flashes the screen. Particles advance only in {@link #update}, so pause freezes them.
  * World Y grows downward: a rising particle ends at a smaller Y.
  */
-public final class FireballFx {
+public final class FireballFx extends TwoPoolFx {
     /**
      * Measured peaks (FireballFxTest: three balls, three boss bursts 0.1 s apart, 40 seeds): 3 soft, 185 hard; with at least
      * 25 % headroom. A full pool only drops the oldest particle.
@@ -102,25 +102,14 @@ public final class FireballFx {
      */
     private static final float[] RING_COLOR = {4f, 2.2f, .3f};
 
-    private final KimeriaParticleSystem soft, hard;
     private final RingPool rings = new RingPool(RING_CAPACITY, RING_COLOR);
 
-    public FireballFx(long seed) {
-        soft = new KimeriaParticleSystem(SOFT_CAPACITY, seed);
-        hard = new KimeriaParticleSystem(HARD_CAPACITY, seed ^ HARD_SEED_MIX);
-    }
+    public FireballFx(long seed) { super(SOFT_CAPACITY, HARD_CAPACITY, seed, HARD_SEED_MIX); }
 
-    /** Live impact rings, for tests. */
     public int ringCount() { return rings.count(); }
     /** The radius the {@code i}-th live ring grows to, oldest first, for tests ({@code i} below {@link #ringCount}). */
     public float ringRadius(int i) { return rings.radius(i); }
 
-    /** The warm halos of the hits, drawn additively with {@link SoftDot}. */
-    public KimeriaParticleSystem soft() { return soft; }
-    /** Flame and sparks: opaque squares that shrink out ({@code KIND_FLAME}). */
-    public KimeriaParticleSystem hard() { return hard; }
-
-    private static float range(RandomXS128 random, float min, float max) { return min + random.nextFloat() * (max - min); }
     private static float jitter(RandomXS128 random, float half) { return range(random, -half, half); }
 
     /**
@@ -218,23 +207,22 @@ public final class FireballFx {
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
     }
 
+    @Override
     public void update(float dt) {
-        soft.update(dt);
-        hard.update(dt);
+        super.update(dt);
         rings.update(dt);
     }
 
-    /** The halos, then the flame and sparks on top; the shared regions are fetched only when something is alive. */
+    /** The halos, then the flame and sparks on top, then the rings. */
+    @Override
     public void render(Batch batch) {
-        if (soft.count() > 0) soft.render(batch, SoftDot.region());
-        if (hard.count() > 0) hard.render(batch, Shaders.whiteQuad());
+        super.render(batch);
         rings.render(batch);
     }
 
-    /** Room change, retry and level restart: nothing carries over. */
+    @Override
     public void clear() {
-        soft.clear();
-        hard.clear();
+        super.clear();
         rings.clear();
     }
 }

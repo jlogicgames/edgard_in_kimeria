@@ -1,6 +1,5 @@
 package com.jlogicsoftware.kimeria.effects;
 
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
 
@@ -19,7 +18,7 @@ import com.badlogic.gdx.math.RandomXS128;
  * death's chips (the danger family, #236) and the empty shell's live palette for the body's crumble (D117) ({@link #SNAIL_CHIPS}). No reserved hue. Cosmetic: nothing reads it back. World Y grows downward: a falling particle ends
  * at a larger Y. Particles advance only in {@link #update}, so pause freezes them.
  */
-public final class SnailFx {
+public final class SnailFx extends TwoPoolFx {
     /**
      * Measured peaks (SnailFxTest: three snails winding up 0.1 s apart at the assist's 0.8 s warning, their gobs flying and
      * splatting, a fourth gob steamed and three others dying, 40 seeds, 30/60/144 fps): 51 soft, 84 hard; with at least 25 %
@@ -28,11 +27,7 @@ public final class SnailFx {
     public static final int SOFT_CAPACITY = 64, HARD_CAPACITY = 112;
     private static final long HARD_SEED_MIX = 0x9E3779B97F4A7C15L;
 
-    private static final float WHITE = 1f;
-    private static final int RED = 0, GREEN = 1, BLUE = 2;
-    private static final float[] WHITE_RGB = {WHITE, WHITE, WHITE};
     private static final float[] GOB_PALE = {.957f, .831f, .871f}, GOB_MID = {.784f, .471f, .588f}, GOB_DARK = {.525f, .063f, .122f};
-    private static final float[] PALE = {.847f, .839f, .910f}, GREY = {.604f, .592f, .678f};
     private static final float[] SHELL = {.525f, .063f, .122f}, SHELL_LIGHT = {.612f, .125f, .314f}, ROSE = {.784f, .471f, .588f};
     private static final float[] FOOT = {.604f, .376f, .439f};
     /** The death's shell chips: snail.grid's crimson whorls, rose highlight and foot. */
@@ -63,30 +58,12 @@ public final class SnailFx {
 
     // Fire takes the gob: a puff of steam rising, then the droplets of a splat.
     private static final int STEAM = 5;
-    private static final float STEAM_RISE_MIN = 6, STEAM_RISE_MAX = 12, STEAM_DRIFT = 4, STEAM_LIFE_MIN = .3f, STEAM_LIFE_MAX = .45f;
-    private static final float STEAM_SIZE_MIN = 3, STEAM_SIZE_MAX = 5;
-
     // Death (any weapon): a pale poof in a ring and a few shell chips to the floor.
-    private static final int POOF = 12, CHIPS = 4;
-    /** One puff in this many is grey, the rest pale: the poof reads lighter than the fireball's ring behind it. */
-    private static final int POOF_GREY_EVERY = 3;
-    private static final float POOF_DIST_MIN = 10, POOF_DIST_MAX = 16, POOF_LIFE_MIN = .4f, POOF_LIFE_MAX = .55f;
-    private static final float POOF_SIZE_MIN = 5, POOF_SIZE_MAX = 8, POOF_ANGLE_JITTER = 15, CIRCLE = 360, HALF_TURN = 180;
-    private static final float CHIP_SPREAD = 7, CHIP_DRIFT = 10, CHIP_LIFE = .45f, CHIP_SIZE = 1, CHIP_FLOOR_INSET = 1;
+    private static final Poof POOF = new Poof(12, 10, 16, 5, 8);
+    private static final float HALF_TURN = 180, CHIP_FLOOR_INSET = 1;
+    private static final Fall CHIPS = new Fall(4, 7, 10, .45f, 1, DEATH_CHIPS);
 
-    private final KimeriaParticleSystem soft, hard;
-
-    public SnailFx(long seed) {
-        soft = new KimeriaParticleSystem(SOFT_CAPACITY, seed);
-        hard = new KimeriaParticleSystem(HARD_CAPACITY, seed ^ HARD_SEED_MIX);
-    }
-
-    /** The swelling glow, the steam and the poof ({@link SoftDot}). */
-    public KimeriaParticleSystem soft() { return soft; }
-    /** Specks, drips, droplets, smear and chips ({@link Shaders#whiteQuad()}). */
-    public KimeriaParticleSystem hard() { return hard; }
-
-    private static float range(RandomXS128 random, float min, float max) { return min + random.nextFloat() * (max - min); }
+    public SnailFx(long seed) { super(SOFT_CAPACITY, HARD_CAPACITY, seed, HARD_SEED_MIX); }
 
     /**
      * One wind-up speck for a snail whose mouth is at {@code mouthX}, its line running to {@code farX}, at height {@code lineY}:
@@ -137,49 +114,13 @@ public final class SnailFx {
 
     /** Fire takes the gob at ({@code x}, {@code y}): a puff of steam rises, and it splats where it was. */
     public void steam(float x, float y, float away) {
-        RandomXS128 random = soft.random();
-        for (int i = 0; i < STEAM; i++) {
-            float[] c = (i & 1) == 0 ? PALE : GREY;
-            soft.spawn(KimeriaParticleSystem.KIND_SMOKE, x, y, x + range(random, -STEAM_DRIFT, STEAM_DRIFT), y - range(random, STEAM_RISE_MIN, STEAM_RISE_MAX),
-                range(random, STEAM_LIFE_MIN, STEAM_LIFE_MAX), range(random, STEAM_SIZE_MIN, STEAM_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
-        }
+        steamUp(STEAM, x, y);
         splat(x, y, away, false);
     }
 
     /** The death of a snail centred on ({@code centreX}, {@code centreY}) standing on {@code floorY}: a pale poof and shell chips. */
     public void poof(float centreX, float centreY, float floorY) {
-        RandomXS128 random = soft.random();
-        for (int i = 0; i < POOF; i++) {
-            float angle = i * (CIRCLE / (float) POOF) + range(random, -POOF_ANGLE_JITTER, POOF_ANGLE_JITTER);
-            float dist = range(random, POOF_DIST_MIN, POOF_DIST_MAX);
-            float[] c = i % POOF_GREY_EVERY == 0 ? GREY : PALE;
-            soft.spawn(KimeriaParticleSystem.KIND_SMOKE, centreX, centreY, centreX + MathUtils.cosDeg(angle) * dist,
-                centreY + MathUtils.sinDeg(angle) * dist, range(random, POOF_LIFE_MIN, POOF_LIFE_MAX),
-                range(random, POOF_SIZE_MIN, POOF_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
-        }
-        RandomXS128 chipRandom = hard.random();
-        for (int i = 0; i < CHIPS; i++) {
-            float x = centreX + range(chipRandom, -CHIP_SPREAD, CHIP_SPREAD);
-            float[] c = DEATH_CHIPS[i % DEATH_CHIPS.length];
-            hard.spawn(KimeriaParticleSystem.KIND_GRIT, x, centreY, x + range(chipRandom, -CHIP_DRIFT, CHIP_DRIFT), floorY - CHIP_FLOOR_INSET,
-                CHIP_LIFE, CHIP_SIZE, c[RED], c[GREEN], c[BLUE]);
-        }
-    }
-
-    public void update(float dt) {
-        soft.update(dt);
-        hard.update(dt);
-    }
-
-    /** Glow, steam and poof, then the specks, drips, droplets and chips on top; the shared regions are fetched only when something is alive. */
-    public void render(Batch batch) {
-        if (soft.count() > 0) soft.render(batch, SoftDot.region());
-        if (hard.count() > 0) hard.render(batch, Shaders.whiteQuad());
-    }
-
-    /** Room change, retry and level restart: nothing carries over. */
-    public void clear() {
-        soft.clear();
-        hard.clear();
+        poof(POOF, centreX, centreY);
+        fall(CHIPS, centreX, centreY, floorY - CHIP_FLOOR_INSET);
     }
 }
