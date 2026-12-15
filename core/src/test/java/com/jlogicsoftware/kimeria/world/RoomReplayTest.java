@@ -26,6 +26,7 @@ import com.jlogicsoftware.kimeria.ui.TouchControls;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import com.jlogicsoftware.kimeria.testsupport.EscalatorStretch;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
@@ -36,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Executable route measurements for #70; the protocol and routes live in docs/ROOMS.md. */
 class RoomReplayTest {
+    private static final float TRAPS_ROOM_X = RoomEdge.x("forest-1", "forest-1-traps");
     private static final float REAL_STEP = 1f / 60f;
     /** Hero x (frame position) of the take-off over the false honey fungus (D63, cloud x 1688..1712) for a route that walks the floor: body right edge 43 px short of the cloud. A route that flies over it on the falling platform (first pass) needs none. */
     private static final float FUNGUS_JUMP = 1616;
@@ -121,7 +123,7 @@ class RoomReplayTest {
      * bumps (body right 852, 972, 1212), 1473 leaves the pit lip for the log, 1585 leaves the log.
      */
     @Test void singleRoomSecondLevelRequiredRouteFitsTwentySeconds() {
-        assertEquals(TRAPS_S, measure("forest-1-traps", 3, new float[]{823, 943, 1183, 1473, 1585}), PIN_MARGIN, "the card's beat time (D105)");
+        assertEquals(TRAPS_S, measure("forest-1-traps", 3, new float[]{TRAPS_ROOM_X + 183, TRAPS_ROOM_X + 303, TRAPS_ROOM_X + 543, TRAPS_ROOM_X + 833, TRAPS_ROOM_X + 945}), PIN_MARGIN, "the card's beat time (D105)");
     }
     /** #500 (D110), widened to 1072 px at the end of the map under #973 (D271): the room's x 125 and 260 hop the falling platforms and the step block, then the three ledges and the stump's hop (`EscalatorStretch.JUMPS`, absolute x); the lever and the wall are worked by the shared route. */
     @Test void forestOneEscalatorsRoomRequiredRouteFitsTwentySeconds() {

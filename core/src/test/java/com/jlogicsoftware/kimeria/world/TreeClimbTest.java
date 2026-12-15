@@ -14,6 +14,7 @@ import com.jlogicsoftware.kimeria.entity.objects.StaticPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,12 +41,12 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class TreeClimbTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 3360, ROOM_W = 640, START_X = 3392, FLOOR = 304;
+    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-tree"), ROOM_W = 640, START_X = ROOM_X + 32, FLOOR = 304;
     /** The rotten column (right of trunk 3648) and the sound tree (trunk 3744): left branches x 3712, right ones x 3760. */
-    private static final float ROTTEN_X = 3664, SOUND_LEFT_X = 3712, SOUND_RIGHT_X = 3760, BRANCH_W = 32;
+    private static final float ROTTEN_X = ROOM_X + 304, SOUND_LEFT_X = ROOM_X + 352, SOUND_RIGHT_X = ROOM_X + 400, BRANCH_W = 32;
     private static final float[] TOPS = {240, 176, 112};
     /** The crown: the sound tree's top branch (left of its trunk), reached from the rotten column's top or the zig-zag's; the checkpoint stands on it. */
-    private static final float CROWN_X = 3712, CROWN = 64, CHECKPOINT_X = 3720;
+    private static final float CROWN_X = ROOM_X + 352, CROWN = 64, CHECKPOINT_X = ROOM_X + 360;
     /** D19: about 20 s for a mastered route. */
     private static final float BUDGET = 20f;
     /** The fast line by the rotten column: the room card's beat time (D105). */
@@ -179,7 +180,7 @@ class TreeClimbTest {
         List<Decor> crowns = level.decor.stream().filter(d -> d.kind().startsWith("crown")).toList();
         // The harmless flower decoys of forest-1 (#833, D202) stand here: the calm room, where doubting them costs nothing; the single flower came from forest-1-bramble (x 5648, #973: no standing place was left there, x 3904 is the first legal one). They are no crown, trunk or hazard.
         assertEquals(List.of("flowers", "flower-one"), level.decor.stream().filter(d -> !d.behindTiles() && !d.kind().startsWith("crown")).map(Decor::kind).toList());
-        assertEquals(List.of(3480f, 3648f, 3744f), trunks.stream().map(Decor::getX).sorted().toList());
+        assertEquals(List.of(ROOM_X + 120, ROOM_X + 288, ROOM_X + 384), trunks.stream().map(Decor::getX).sorted().toList());
         assertEquals(1, crowns.size());
         assertEquals("crown-broad-fine", crowns.get(0).kind());
         assertTrue(crowns.get(0).getX() + crowns.get(0).getWidth() < ROTTEN_X, "no leaf over the climb");
@@ -200,7 +201,7 @@ class TreeClimbTest {
         assertEquals(1, coins.size(), "#417 (D96): one first coin, nothing else to collect");
         assertEquals(com.jlogicsoftware.kimeria.entity.items.ItemType.COIN, coins.get(0).type());
         assertEquals(FLOOR, coins.get(0).getY() + coins.get(0).getHeight(), 0.01f, "on the floor line");
-        assertTrue(coins.get(0).getX() < 3648 - 16, "off the climb: left of the first trunk");
+        assertTrue(coins.get(0).getX() < ROOM_X + 288 - 16, "off the climb: left of the first trunk");
         assertEquals("", level.player.zoneHint(), "no hints");
     }
 

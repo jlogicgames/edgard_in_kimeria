@@ -12,7 +12,7 @@ import com.badlogic.gdx.math.Rectangle;
  * short of it). Positions are the body's right edge; every jump is a fresh press.
  */
 public final class RouteStretch {
-    public static final float ROOM_X = 11744, FLOOR = 304, TOP_1 = 272, TOP_2 = 240, TOP_3 = 208;
+    public static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-route"), FLOOR = 304, TOP_1 = 272, TOP_2 = 240, TOP_3 = 208;
     public static final float STEP_1 = ROOM_X + 688, STEP_2 = ROOM_X + 736, TUFT = ROOM_X + 832, STEP_3 = ROOM_X + 912, STEP_3_END = ROOM_X + 960;
     public static final float STEP_TAKE_OFF = 16, TUFT_FAR = 18, TUFT_NEAR = 6, STEP_1_FAR = 22, STEP_1_NEAR = 10;
 

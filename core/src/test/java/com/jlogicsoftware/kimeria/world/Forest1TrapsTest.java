@@ -18,6 +18,7 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.RangedStock;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
@@ -54,13 +55,13 @@ class Forest1TrapsTest {
     /** Pinned measurements (D105, #500): scripted hero, 60 frames per second, within 0.1 s. */
     private static final float PIN_MARGIN = 0.1f, COURSE_S = 8.58f, RETRY_AT_LOG_S = 8.83f;
     // Authored geometry (docs/ROOMS.md, "forest-1 trap placement plan").
-    static final float ROOM_X = 640, ROOM_W = 1120, START_X = 656, MOB_X = 1408, PUFF_X = 784, PUFF2_X = 1128, LIP = 1504, PIT_END = 1680, LOG_X = 1584, LOG_END = 1616;
-    static final float CHECKPOINT_X = 1728; // x of the room exit (16 px wide, 48 px clear of the pit)
+    static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-traps"), ROOM_W = 1120, START_X = ROOM_X + 16, MOB_X = ROOM_X + 768, PUFF_X = ROOM_X + 144, PUFF2_X = ROOM_X + 488, LIP = ROOM_X + 864, PIT_END = ROOM_X + 1040, LOG_X = ROOM_X + 944, LOG_END = ROOM_X + 976;
+    static final float CHECKPOINT_X = ROOM_X + 1088; // x of the room exit (16 px wide, 48 px clear of the pit)
     /** The three bumps (#973): x of the face, width and height over the floor (y 304); the hero takes off this far before each face (body right edge). */
-    static final float[][] BUMPS = {{864, 48, 16}, {992, 64, 32}, {1232, 64, 32}};
+    static final float[][] BUMPS = {{ROOM_X + 224, 48, 16}, {ROOM_X + 352, 64, 32}, {ROOM_X + 592, 64, 32}};
     static final float[] TAKE_OFF_BEFORE = {12, 20, 20};
     /** The escalator room lies at the end of the map since #973 (D271), 1072 px wide from x 12928; its lever wall (id 14) is at room x 480. */
-    private static final float ESC_X = 12928, WALL_X = ESC_X + 480;
+    private static final float ESC_X = RoomEdge.x("forest-1", "forest-1-escalators"), WALL_X = ESC_X + 480;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
     /** D271 (#973): watches the scripted route's jumps when a test sets it. */
@@ -196,8 +197,8 @@ class Forest1TrapsTest {
             float r = bodyRight(l);
             boolean right = true, doJump = false;
             // Wait in front of a cloud column (x 780-804, 1124-1148; body right <= 778, 1122) until the calm is long enough.
-            if (plan.waitForPuff && r > 768 && r <= 778 && !puffClear(l, puff(l))) { right = false; plan.waitedFrames++; }
-            if (plan.waitForPuff && r > 1112 && r <= 1122 && !puffClear(l, puff2(l))) { right = false; plan.waitedFrames++; }
+            if (plan.waitForPuff && r > ROOM_X + 128 && r <= ROOM_X + 138 && !puffClear(l, puff(l))) { right = false; plan.waitedFrames++; }
+            if (plan.waitForPuff && r > ROOM_X + 472 && r <= ROOM_X + 482 && !puffClear(l, puff2(l))) { right = false; plan.waitedFrames++; }
             if (plan.jumpBumps) for (int i = 0; i < BUMPS.length; i++) {
                 float takeOff = BUMPS[i][0] - TAKE_OFF_BEFORE[i];
                 if (r >= takeOff && r < takeOff + 6 && p.isOnGround() && f - lastJump > 1) doJump = true;
@@ -333,7 +334,7 @@ class Forest1TrapsTest {
     @Test void theSeamWallsAndTheFloorStandWhereTheCardSaysAndTheEntranceIsSafe() {
         Level l = level();
         Rectangle left = null;
-        for (var b : l.collisionBlocks) if (b.getX() == 640 && b.getWidth() == 16 && b.getY() == 0) left = new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight());
+        for (var b : l.collisionBlocks) if (b.getX() == ROOM_X && b.getWidth() == 16 && b.getY() == 0) left = new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight());
         assertNotNull(left, "the course's left wall (640, 0, 16 x 320)");
         assertEquals(304, left.height, .01f);
         assertEquals(START_X, l.player.position.x, .01f);
@@ -429,7 +430,7 @@ class Forest1TrapsTest {
      */
     @Test void eachBumpIsJumpedFromAWindowOfTheFloor() {
         int[] minimum = {20, 20, 20};
-        float[] startRight = {826, 928, 1120};
+        float[] startRight = {ROOM_X + 186, ROOM_X + 288, ROOM_X + 480};
         for (int i = 0; i < BUMPS.length; i++) {
             float face = BUMPS[i][0], far = face + BUMPS[i][1];
             int ok = 0; float lo = Float.NaN, hi = Float.NaN;

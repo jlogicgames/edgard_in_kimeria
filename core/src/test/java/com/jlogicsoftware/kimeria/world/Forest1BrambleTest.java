@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Bramble;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1BrambleTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String ROOM_NAME = "forest-1-bramble";
-    private static final float ROOM_X = 5600, START_X = 5632, SHELF_TOP = 192, FLOOR = 304, LADDER_X = 6192, VIEW_W = 640, VIEW_H = 360;
+    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-bramble"), START_X = ROOM_X + 32, SHELF_TOP = 192, FLOOR = 304, LADDER_X = ROOM_X + 592, VIEW_W = 640, VIEW_H = 360;
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
     @TempDir Path directory;
 
@@ -47,14 +48,14 @@ class Forest1BrambleTest {
      * The route's three jumps (#973, D271): the 48 px pit (x 5664-5712), taken from its lip; the new thorn root (x 5776) and the old one
      * (x 5896), each from {@link #ROOT_TAKE_OFF} px before it (its window is 7 to 63 px, ROOMS.md). Each take-off waits for the ground.
      */
-    private static final float PIT_X = 5664, ROOT_TWO_X = 5776, ROOT_ONE_X = 5896, ROOT_TAKE_OFF = 30;
+    private static final float PIT_X = ROOM_X + 64, ROOT_TWO_X = ROOM_X + 176, ROOT_ONE_X = ROOM_X + 296, ROOT_TAKE_OFF = 30;
     private final float[] TAKE_OFFS = {PIT_X, ROOT_TWO_X - ROOT_TAKE_OFF, ROOT_ONE_X - ROOT_TAKE_OFF};
     /**
      * The deck's three jumps (#973, D271): the thorn tuft on the shelf (x 6032-6048), then the two rocks on the one-way deck (x 5840-5872 and
      * x 5728-5760), each from {@link #DECK_TAKE_OFF} px short of the near edge, running left. The exit stands at the deck's far end (x 5632).
      */
     private static final float DECK_TAKE_OFF = 30;
-    private final float[] DECK_TAKE_OFFS = {6048 + DECK_TAKE_OFF, 5872 + DECK_TAKE_OFF, 5760 + DECK_TAKE_OFF};
+    private final float[] DECK_TAKE_OFFS = {ROOM_X + 448 + DECK_TAKE_OFF, ROOM_X + 272 + DECK_TAKE_OFF, ROOM_X + 160 + DECK_TAKE_OFF};
     private int jumped, deckJumped;
     /** When set, the scripted hero's jumps are counted by D271's rule (the route test below). */
     private RouteJumps watch;

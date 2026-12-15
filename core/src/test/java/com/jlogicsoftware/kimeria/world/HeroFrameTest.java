@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroArt;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * shipped PNGs.
  */
 class HeroFrameTest {
+    private static final float LADDER_ROOM_X = RoomEdge.x("forest-0", "forest-0-ladder");
     /**
      * Rows of hero-right/left.png: idle, run, jump, fall, attack, hit, disappear, then drawn over them: carry idle, carry
      * run, carry jump, carry fall, throw, land, pull.
@@ -46,7 +48,7 @@ class HeroFrameTest {
     private static final int LADDER_TOP_ROW = 18;
     private static final int STONE_ID = 9001, SKIN = 0xc27a45, BRACER = 0x7a4a26;
     private static final float STONE_DROP = 12, DROP = 80;
-    private static final float FLOOR = 304, LADDER_X = 1424, LADDER_CENTRE = LADDER_X + 8, STEP_X = 2;
+    private static final float FLOOR = 304, LADDER_X = LADDER_ROOM_X + 768, LADDER_CENTRE = LADDER_X + 8, STEP_X = 2;
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private final Set<Integer> held = harness.held, pressed = harness.pressed;

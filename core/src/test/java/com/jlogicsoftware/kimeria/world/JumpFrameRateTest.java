@@ -8,6 +8,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * frame, so the web jump on a 120 Hz display was about half as high and the forest-1-lever ledge could not be reached.
  */
 class JumpFrameRateTest {
-    private static final float ROOM_X = 4320, START_X = ROOM_X + 32, FLOOR = 304, LIFT_X = ROOM_X + 96, LIFT_RIGHT = ROOM_X + 128;
+    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-lever"), START_X = ROOM_X + 32, FLOOR = 304, LIFT_X = ROOM_X + 96, LIFT_RIGHT = ROOM_X + 128;
     private static final float A_X = ROOM_X + 128, A_END = ROOM_X + 240, LEDGE_TOP = 192;
     /** The apex of a standing jump at 60 Hz: feet rise this many px (59.67 before and after D98; ×1.29 since D166). */
     private static final float DESIGNED_APEX = 76.97f;

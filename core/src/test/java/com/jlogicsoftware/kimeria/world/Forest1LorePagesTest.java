@@ -6,6 +6,7 @@ import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,12 +24,13 @@ import static org.junit.jupiter.api.Assertions.*;
  * ({@code DeadfallTrapTest}); a page is a pickup, never a beat (D105).
  */
 class Forest1LorePagesTest {
+    private static final float DEADFALL_ROOM_X = RoomEdge.x("forest-1", "forest-1-deadfall");
     private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, A_TOP = 240, B_TOP = 176, MIN_CLEAR = 96;
     /** DeadfallTrap.SWEEP_HALF_WIDTH (private): the log's swept band either side of the knots. */
     private static final float DEADFALL_SWEEP_HALF = 68;
 
     /** Each room's chain: {take-off x, steered landing x (body centres), top of the step it ends on}. */
-    private static final float[][] DEADFALL_CHAIN = {{9347, 9344, A_TOP}, {9350, 9366, B_TOP}};
+    private static final float[][] DEADFALL_CHAIN = {{DEADFALL_ROOM_X + 35, DEADFALL_ROOM_X + 32, A_TOP}, {DEADFALL_ROOM_X + 38, DEADFALL_ROOM_X + 54, B_TOP}};
     /** The narrowest take-off strip a hop may have, in px: the hero's body is 14 wide and the walk 2.15 px a frame. */
     private static final float MIN_STRIP = 14;
 
@@ -146,7 +148,7 @@ class Forest1LorePagesTest {
     @Test void theDeadfallPageIsReachedByTwoHopsFromTheEntranceAndNothingLethalIsNear() {
         Level level = h.room("forest-1", "forest-1-deadfall");
         Collectable page = page(level);
-        assertEquals(new Rectangle(9360, 160, 16, 16), pageBox(page), "page 1 stands on step B (x 9352-9384, top y 176)");
+        assertEquals(new Rectangle(DEADFALL_ROOM_X + 48, 160, 16, 16), pageBox(page), "page 1 stands on step B (x 9352-9384, top y 176)");
         assertTrue(overlapsAnyStep(level, pageBox(page), B_TOP) && !page.isCollected());
         DeadfallTrap trap = level.objects.stream().filter(DeadfallTrap.class::isInstance).map(DeadfallTrap.class::cast).findFirst().orElseThrow();
         Rectangle lethal = new Rectangle(trap.pivotX() - DEADFALL_SWEEP_HALF, trap.pivotY(), 2 * DEADFALL_SWEEP_HALF, FLOOR - trap.pivotY());
@@ -159,7 +161,7 @@ class Forest1LorePagesTest {
         fallOffTo(level, true);
     }
 
-    private static final float DeadfallVineLeft = 9444;
+    private static final float DeadfallVineLeft = DEADFALL_ROOM_X + 132;
 
     @Test void theDeadfallPageIsLostWithTheRoomOnADeathAndComesBack() {
         Level level = h.room("forest-1", "forest-1-deadfall");
