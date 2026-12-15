@@ -1,9 +1,9 @@
 1|forest-0|forest-0-lever|0|0|3|3|0|0|||	70d3cfaceaf14a0dac9db0de59447edf12bf15db03750f8e18653ae78010e98b	forest-0-lever bounds=0.0,0.0,656.0,368.0 hero=64.0,256.0
-1|forest-0|forest-0-ladder|0|0|3|3|0|0|||	69c7c7ecbf13014b19b6db3eb8a2f3b43b6b6c36b4b4b5ce70c51031978b723c	forest-0-ladder bounds=656.0,0.0,1024.0,368.0 hero=704.0,256.0
-1|forest-0|forest-0-wall|0|0|3|3|0|0|||	6ef8bcd1482439cb5d25a19110c7ccc882676587c8b39caed98dad77788e22fe	forest-0-wall bounds=1680.0,0.0,944.0,368.0 hero=1728.0,256.0
-1|forest-0|forest-0-platform|0|0|3|3|0|0|||	f0f57a28ec3fecbdd6f77795f42c2294c80f813a9656682529935dc527102dcc	forest-0-platform bounds=2624.0,0.0,960.0,368.0 hero=2672.0,256.0
-1|forest-0|forest-0-stone|0|0|3|3|0|0|||	a8445938c2257fb4e784bab8d36d2a38388bc1e737d00b35df230f43955f6ace	forest-0-stone bounds=3584.0,0.0,848.0,368.0 hero=3648.0,256.0
-1|forest-0|forest-0-traps|0|0|3|3|0|0|||	4a624271e0dcbcf4042dd9228c1384407a6393edcd8ffff6511c9e3f88282275	forest-0-traps bounds=4432.0,0.0,800.0,368.0 hero=4464.0,256.0
+1|forest-0|forest-0-ladder|0|0|3|3|0|0|||	36780cb21d17c90cbf810118e8403a31d3770dda60c388b5e7a32d22851f4224	forest-0-ladder bounds=0.0,0.0,1024.0,368.0 hero=48.0,256.0
+1|forest-0|forest-0-wall|0|0|3|3|0|0|||	a6ce60fe5b8f75615f0031f1b1995ee2f8176ac79f4bced73b602994577f5e57	forest-0-wall bounds=0.0,0.0,944.0,368.0 hero=48.0,256.0
+1|forest-0|forest-0-platform|0|0|3|3|0|0|||	d116a751a72ac0d42ca5c14fd4d16a35cf9d6c312b480a429648a067c80630bf	forest-0-platform bounds=0.0,0.0,960.0,368.0 hero=48.0,256.0
+1|forest-0|forest-0-stone|0|0|3|3|0|0|||	35d180699b7fe85bc7c9f6e8f3504b84e83333e15aa8c7dafb50de9792192171	forest-0-stone bounds=0.0,0.0,848.0,368.0 hero=64.0,256.0
+1|forest-0|forest-0-traps|0|0|3|3|0|0|||	85af075740329f2cd4fcd9a8f1cbd094844528fece171ebb922e5b99d02f0314	forest-0-traps bounds=0.0,0.0,800.0,368.0 hero=32.0,256.0
 1|forest-1|forest-1-mob|0|0|3|3|0|0|||	1130fbc7a2821dad4cad8319319830da92bbadaaae38b31285739d45bce904f9	forest-1-mob bounds=10560.0,0.0,1184.0,368.0 hero=10592.0,256.0
 1|forest-1|forest-1-deadfall|0|0|3|3|0|0||11|	1df4e5e0eb952724b924bac87bcf658e4e025013216d5b7712c9087e82765313	forest-1-deadfall bounds=9312.0,0.0,1104.0,368.0 hero=9344.0,256.0
 1|forest-1|forest-1-escalators|0|0|3|3|0|0|1770|11,180|	6c5eb15bbc7b9dcd996f2e524c37664cdcce0fab3597a2a313878fcd3eaea8e6	forest-1-escalators bounds=12928.0,0.0,1072.0,368.0 hero=12928.0,256.0
