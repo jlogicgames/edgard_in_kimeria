@@ -4,6 +4,9 @@ import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
+import com.jlogicsoftware.kimeria.entity.enemy.BodyEnemy;
+import com.jlogicsoftware.kimeria.effects.KimeriaParticleSystem;
+import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.FallenEnemy;
@@ -268,6 +271,46 @@ class RemainsTest {
             assertFalse(b.isRemains(), "a burning body is out of reach");
             frames(burnt, BURN_FRAMES);
             assertTrue(((Enemy<?>) b).isRemoved(), "burnt: gone");
+        }
+    }
+
+    /** A burning body darkens from white to the char as it burns (D101): never lighter from one frame to the next, dark at the end. */
+    @Test void aBurningBodyDarkensToTheChar() {
+        for (Case c : CASES.values()) {
+            Level level = harness.roomOf(c.map(), 0);
+            Remains b = body(c, level);
+            if (!(b instanceof BodyEnemy<?>)) continue;   // the bat and the mobs have their own machine
+            NoopBatch batch = new NoopBatch();
+            b.burnUp();
+            float previous = 1, last = 1;
+            for (int f = 0; f < BURN_FRAMES && !((Enemy<?>) b).isRemoved(); f++) {
+                frames(level, 1);
+                batch.resetCounts();
+                ((Enemy<?>) b).render(batch);
+                last = batch.minDrawnRed();
+                assertTrue(last <= previous + 1e-6f, c.map() + ": the body never lightens while it burns");
+                previous = last;
+            }
+            assertTrue(last < .3f, c.map() + ": the body is dark at the end of the burn, red " + last);
+            assertTrue(last > 0 || ((Enemy<?>) b).isRemoved(), c.map());
+        }
+    }
+
+    /** The flames come at 70 a second while the body burns (D101): 21 in its 0.3 s. */
+    @Test void aBurningBodyThrowsSeventyFlamesASecond() {
+        for (Case c : CASES.values()) {
+            Level level = harness.roomOf(c.map(), 0);
+            Remains b = body(c, level);
+            if (!(b instanceof BodyEnemy<?>)) continue;
+            KimeriaParticleSystem hard = level.remainsFx().hard();
+            hard.clear();
+            b.burnUp();
+            int flames = 0;
+            for (int f = 0; f < BURN_FRAMES && !((Enemy<?>) b).isRemoved(); f++) {
+                frames(level, 1);
+                for (int i = 0; i < hard.count(); i++) if (hard.kind(i) == KimeriaParticleSystem.KIND_FLAME && hard.life(i) == hard.maxLife(i)) flames++;
+            }
+            assertEquals(Math.round(70 * BodyEnemy.BURN_SECONDS), flames, 1, c.map() + ": flames over the burn");
         }
     }
 

@@ -26,6 +26,8 @@ public final class NoopBatch implements Batch {
     private int rectCount;
     /** Counts of the rotated region draws (the nine-argument form) and of the text vertex draws, and the last rotated draw's region, size, scale X and rotation; free, no log. */
     private int rotatedCount, vertexCount;
+    /** The darkest red channel the batch held for a region draw since {@link #resetCounts()}: a body that burns draws darker. */
+    private float minDrawnRed = 1;
     private TextureRegion lastRotatedRegion;
     private float lastRotatedWidth, lastRotatedScaleX, lastRotatedRotation;
     private final float[] rotations = new float[8];
@@ -44,7 +46,8 @@ public final class NoopBatch implements Batch {
     public float lastRotatedScaleX() { return lastRotatedScaleX; }
     public float lastRotatedRotation() { return lastRotatedRotation; }
     /** Zeroes the rotated, vertex and cropped draw counts. */
-    public void resetCounts() { rotatedCount = 0; vertexCount = 0; croppedCount = 0; }
+    public void resetCounts() { rotatedCount = 0; vertexCount = 0; croppedCount = 0; minDrawnRed = 1; }
+    public float minDrawnRed() { return minDrawnRed; }
 
     /** Starts logging up to {@code capacity} region draws (the five-argument form the tile layers use); clears an earlier log. */
     public void record(int capacity) { drawnRegions = new TextureRegion[capacity]; drawnX = new float[capacity]; drawnY = new float[capacity]; drawnWidth = new float[capacity]; drawnHeight = new float[capacity]; drawnAlpha = new float[capacity]; drawnCount = 0; }
@@ -88,10 +91,12 @@ public final class NoopBatch implements Batch {
     @Override public void draw(Texture texture, float[] spriteVertices, int offset, int count) { vertexCount++; }
     @Override public void draw(TextureRegion region, float x, float y) { }
     @Override public void draw(TextureRegion region, float x, float y, float width, float height) {
+        minDrawnRed = Math.min(minDrawnRed, color.r);
         if (drawnRegions != null && drawnCount < drawnRegions.length) { drawnRegions[drawnCount] = region; drawnX[drawnCount] = x; drawnWidth[drawnCount] = width; drawnHeight[drawnCount] = height; drawnAlpha[drawnCount] = color.a; drawnY[drawnCount++] = y; }
     }
     @Override public void draw(TextureRegion region, float x, float y, float originX, float originY, float width, float height,
         float scaleX, float scaleY, float rotation) {
+        minDrawnRed = Math.min(minDrawnRed, color.r);
         if (rotatedCount < rotations.length) rotations[rotatedCount] = rotation;
         rotatedCount++; lastRotatedRegion = region; lastRotatedWidth = width; lastRotatedScaleX = scaleX; lastRotatedRotation = rotation;
     }
