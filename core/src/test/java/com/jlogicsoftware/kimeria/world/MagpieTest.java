@@ -761,6 +761,26 @@ class MagpieTest {
         assertTrue(alive(run.level));
     }
 
+    /** The same when the cone has landed and its burst still burns: the body that fell out of the room waits for the burst to end (D221). */
+    @Test void aBodyGoneWhileItsBurstStillBurnsLeavesTheBurstToEnd() {
+        Run run = new Run("magpie-test", 330, true, 60, -1);
+        Magpie m = run.magpie;
+        while (!m.coneActive()) run.step();
+        harness.held.clear();
+        for (int f = 0; f < 300 && !m.burstActive(); f++) { place(run.level, 100); run.step(); }
+        assertTrue(m.burstActive(), "the cone burst");
+        assertFalse(m.coneActive(), "the cone has landed");
+        m.collidedWithActor(true);
+        m.position.y = run.level.currentRoomBounds().y + run.level.currentRoomBounds().height + 40;   // the body is out of the room
+        place(run.level, 100);
+        run.step();
+        assertTrue(m.burstActive(), "the burst still burns");
+        assertFalse(m.isRemoved(), "not removed while its burst burns");
+        for (int f = 0; f < 120 && !m.isRemoved(); f++) { place(run.level, 100); run.step(); }
+        assertTrue(m.isRemoved(), "and then it is gone");
+        assertFalse(m.burstActive());
+    }
+
     /** magpie-fall.tmx: a log 32 px over the floor. It is a surface while it holds; once it has given way it is not, though it has not yet fallen away. */
     @Test void aFallingPlatformThatHasGivenWayIsNoSurfaceForTheSpot() {
         Level level = level("magpie-fall");

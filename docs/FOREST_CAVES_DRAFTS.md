@@ -40,10 +40,10 @@ on one screen.
 ## The first cave, in `forest-1`
 
 **Built, 2026-12-11:** `forest-1-guard-cave`, the ride, one screen. Its card, with the draft's changes and the measured share (77.0 % of imprecise tries get out, the aim
-about 75 %), is in [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-guard-cave); the draft it was built from is [draft-guard.png](references/soft-caves/draft-guard.png).
+about 75 %), is in [rooms/forest-1-guard-cave.md](rooms/forest-1-guard-cave.md); the draft it was built from is [draft-guard.png](references/soft-caves/draft-guard.png).
 
 **Built, 2026-12-11:** the two caves of `forest-2`, 960 px each, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960). Their cards, with the draft's changes, are in
-[ROOM_CARDS.md](ROOM_CARDS.md#forest-burrow-cave) and [ROOM_CARDS.md](ROOM_CARDS.md#forest-verge-den):
+[rooms/forest-burrow-cave.md](rooms/forest-burrow-cave.md) and [rooms/forest-verge-den.md](rooms/forest-verge-den.md):
 the snails' stair, 48.4 to 50.6 % of imprecise tries get out (aim about 50 %; [built frame](references/soft-caves/built-burrow-cave.png)), and the jaws,
 12.2 to 13.8 % (aim about 15 %; [built frame](references/soft-caves/built-verge-den.png)). Both were measured with scripted heroes (2000 tries on each of four seeds; `Forest2CavesTest` runs 1000 and holds 45 to 55 % and 11 to 17 %), not played by a person yet.
 **Pages (2026-12-13):** each page lies in one place: the old pages 3 to 6 (`forest-1-hive`, `forest-fissure`, `forest-canopy`, `forest-hollow`) and their ledges were taken out, 1 stays in `forest-1` and 2 in `forest-fissure`, and `ForestPagesOnceTest` pins it.

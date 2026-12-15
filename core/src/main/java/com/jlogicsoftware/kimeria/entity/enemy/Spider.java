@@ -129,8 +129,6 @@ public class Spider extends BodyEnemy<Spider.State> {
     private static final float FLIP_LIFT = 4, FLIP_SECONDS = .2f;
     /** The poof's middle: this far above the floor line. */
     private static final float BODY_CENTRE_ABOVE_FLOOR = 7;
-    /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101; the same live palette since D117). */
-    public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
     public static final float KICK_DEGREES = RemainsSwing.KICK_DEGREES;
     /** The pivot, in the 32x16 frame facing right: the middle of the bottom of the upturned belly. */
     private static final float PIVOT_X = 11, PIVOT_Y = FRAME_HEIGHT;
@@ -143,7 +141,6 @@ public class Spider extends BodyEnemy<Spider.State> {
         LEAP_SOUND = "spider_leap", BITE_SOUND = "spider_bite", DEATH_SOUND = "bounce";
     /** D103: the drop, the reel back up and a thread snapping when its spider is killed. */
     static final String DROP_SOUND = "spider_drop", REEL_SOUND = "spider_reel", SNAP_SOUND = "spider_snap";
-    /** D101: shared by every monster's body; the rocking is silent. */
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES], wallFrames = new TextureRegion[WALL_FRAMES];
     private final TextureRegion bodyFrame, silkTile, silkTexel;
@@ -184,7 +181,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     private Spider(Assets assets, GameContext game, float x, float y, float w, float h, Route route) {
-        super(assets, game, "spider", x, y, w, h, 0, 0, State.class, SpiderFx.SPIDER_CHIPS);
+        super(assets, game, "spider", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, SpiderFx.SPIDER_CHIPS);
         this.route = route;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
         for (int i = 0; i < FRAMES; i++) frames[i] = SpriteSheets.MONSTER_SPIDER.frame(assets, i, 0);
@@ -227,15 +224,13 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
     /** Where the leap will put {@code position.x} (the locked target), valid from the commit until it lands. */
     public float leapTarget() { return leapToX; }
-    /** The body's swing now, in degrees (0 at rest; positive: its top leans right). */
     /** The thread's x, and where its spinnerets are now (the thread's lower end), while it hangs on its thread. */
     public float threadX() { return route.threadX[dropSide]; }
     public float spinneretY() { return position.y; }
     /** True while a snapped thread is still fading (D103). */
     public boolean threadSnapping() { return snapClock >= 0 && snapClock < SNAP_SECONDS; }
 
-    /** The floor line the spider stands on: the bottom of its body (on a floor). */
-    /** The middle of the body, horizontally, in whatever pose it is in. */
+    /** The middle of the body, vertically. */
     private float centreY() { Rectangle body = hitboxBoundsInto(bodyScratch); return body.y + body.height / 2f; }
     /** The fangs' middle, horizontally (on a floor). */
     public float fangX() { return position.x + (facingRight ? FANG_RIGHT : FANG_LEFT); }
@@ -287,7 +282,7 @@ public class Spider extends BodyEnemy<Spider.State> {
         spawn();
     }
 
-    private void enter(State state) {
+    @Override protected void enter(State state) {
         current = state;
         stateClock = frameClock = outOfReach = silkDue = flameDue = 0;
         noticeStep = 0;
@@ -813,7 +808,6 @@ public class Spider extends BodyEnemy<Spider.State> {
         level.spiderFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
 
     // ---- drawing -----------------------------------------------------------------------------------------------------
@@ -835,12 +829,6 @@ public class Spider extends BodyEnemy<Spider.State> {
             case DANGLE, HANG, REEL -> HANG_FRAME;
             case DEAD, BURN -> DEAD_FRAME;
         };
-    }
-
-    /** How far the body has faded from the active {@code dead} frame into the body sheet: 0 at the kill, 1 once settled. */
-    public float bodyFade() {
-        if (current != State.DEAD && current != State.BURN) return 0;
-        return Math.min(1f, Math.max(0f, (deadClock - BODY_FADE_DELAY) / BODY_FADE_SECONDS));
     }
 
     /** The 3 px bob on the silk's stretch when it arrives at the thread's end (drawing only). */
@@ -898,7 +886,7 @@ public class Spider extends BodyEnemy<Spider.State> {
         float scaleX = facingRight ? 1 : -1;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? charTint() : 1f;
+        float tint = charTint();
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
