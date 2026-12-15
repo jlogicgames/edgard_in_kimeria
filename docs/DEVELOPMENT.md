@@ -609,7 +609,7 @@ The PostToolUse/Stop hooks also run this changed-code gate. Run
 
 `.github/workflows/check.yml` runs the Java tests as four parallel jobs, `java-tests (i/4)`, each `./gradlew :core:test -PtestShard=i/4
 -x :core:allocationTest`, plus one `allocation-tests` job that runs `:core:allocationTest` alone (the allocation classes need a JVM with
-nothing beside it, so they are in no shard). The `gates` job leaves out the Java tests, the allocation tests and the sweeps; `tool-tests` is unchanged. Every job uploads its XML results and HTML report
+nothing beside it, so they are in no shard). The `gates` job leaves out the Java tests, the allocation tests and the sweeps; `tool-tests` runs the Python tool tests. Every job uploads its XML results and HTML report
 as an artifact, pass or fail (the XML holds the class times for the table below). `fail-fast` is off, so one red shard does not hide the others.
 
 - **The Gradle cache** (`.github/workflows/gradle-cache.yml`): `gradle/actions/setup-gradle@v4` saves its cache only from the default branch,
@@ -645,9 +645,10 @@ as an artifact, pass or fail (the XML holds the class times for the table below)
   GitHub Actions (ubuntu-latest, 2026-12-14, job start to end with checkout and setup): on PR #1032 (run 49381074886) the four shard jobs
   took 2 min 35 s to 2 min 47 s each, and 1 min 14 s to 1 min 59 s in run 49383434977 (after the cache key fix, before it reached `main`);
   `allocation-tests` took 1 min 3 s. Before, one `java-tests` job took 50 to 65 min (sweeps in), and 22 min on #1029 (effects off, sweeps
-  still in). The two Python jobs are now the longest of a pull request: `gates` took 7 min 34 s (run 49381074886) and `tool-tests` 7 to 21 min
-  in earlier runs (it had not completed in these two). If you change N, change it in the matrix and in the run line of
-  the workflow.
+  still in). If you change N, change it in the matrix and in the run line of the workflow.
+- **The Python jobs**: `gates` is now the longest job of a pull request, 5 min 44 s, and `tool-tests` takes 2 min 51 s (run 49493116571,
+  2026-12-15, the first with #1038 and #1039 both in). Before them `gates` took 6 min 44 s to 12 min 51 s and `tool-tests` 7 min 52 s to
+  21 min 23 s (five runs of `gates`, four of `tool-tests`, 2026-12-14 and 2026-12-15): runner speed varies that much, so compare several runs.
 
 ## Particles and the allocation guard
 
