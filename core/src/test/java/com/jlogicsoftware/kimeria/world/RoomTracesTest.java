@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -89,7 +90,7 @@ class RoomTracesTest {
             return;
         }
         Map<String, List<Trace>> record = read();
-        assertEquals(List.copyOf(record.keySet()), names, "the rooms of the record and of the game differ");
+        assertEquals(new TreeSet<>(record.keySet()), new TreeSet<>(names), "the rooms of the record and of the game differ"); // not their order: a list of rooms puts its caves in the order of their portals (#977)
         if (MODE.equals("report")) { report(record, now); return; }
         assertEquals("exact", MODE, "traces.mode is exact, report or update");
         List<String> failures = new ArrayList<>();
@@ -112,13 +113,17 @@ class RoomTracesTest {
 
     private static void report(Map<String, List<Trace>> record, Map<String, List<Trace>> now) throws IOException {
         StringBuilder s = new StringBuilder("Runs that differ from the record, of " + RoomTraces.RUNS + " per room (end; frame, which an end implies; position; path hash)\n");
+        StringBuilder changed = new StringBuilder("\nEvery run whose end or frame differs: room, run, the record's, now\n");
         int[] total = new int[4];
         for (var e : record.entrySet()) {
             int[] n = new int[4];
             for (int run = 0; run < RoomTraces.RUNS; run++) {
                 Trace want = e.getValue().get(run), got = now.get(e.getKey()).get(run);
                 if (want.end() != got.end()) n[0]++;
-                if (want.end() != got.end() || want.frame() != got.frame()) n[1]++;
+                if (want.end() != got.end() || want.frame() != got.frame()) {
+                    n[1]++;
+                    changed.append(String.format("%s %d: %s %d, %s %d%n", e.getKey(), run, want.end(), want.frame(), got.end(), got.frame()));
+                }
                 if (want.xBits() != got.xBits() || want.yBits() != got.yBits()) n[2]++;
                 if (want.hash() != got.hash()) n[3]++;
             }
@@ -127,7 +132,7 @@ class RoomTracesTest {
         }
         s.append(String.format("%nTotal of %d runs: end %d, frame %d, position %d, hash %d%n", record.size() * RoomTraces.RUNS, total[0], total[1], total[2], total[3]));
         Files.createDirectories(REPORT.getParent());
-        Files.writeString(REPORT, s.toString());
+        Files.writeString(REPORT, s.append(changed).toString());
         System.out.println(s);
     }
 
