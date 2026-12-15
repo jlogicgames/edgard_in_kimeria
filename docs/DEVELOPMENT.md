@@ -859,8 +859,8 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
   pointers agree; English only.
 - Both run after `testStyleSystemGates` (their unit tests and the dispatcher's) in `:core:check`, not in the release
   builds: docs and skills ship nothing.
-- `TrapTeachingRoomTest` (`:core:test`) checks TRAPS.md's teaching rooms against ROOM_CARDS.md; TRAPS.md,
-  ROOM_CARDS.md and `tools/text_style.json` are declared inputs of the test task.
+- `TrapTeachingRoomTest` (`:core:test`) checks TRAPS.md's teaching rooms against the room cards (`docs/rooms/`); TRAPS.md,
+  ROOM_CARDS.md, `docs/rooms/` and `tools/text_style.json` are declared inputs of the test task.
 
 ### Player-facing text gate
 

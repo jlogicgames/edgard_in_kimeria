@@ -40,7 +40,7 @@ For every finding, before any opinion:
 - Name the rules the change must respect, so the decision is made knowing them: D71 traps visible, D72 and D105 rooms,
   D76 contrast tiers, D93 seen and heard, D100 to D102 monsters, D74 and D97 text, D9 input, the allocation rule. A
   removed mechanic lists every room, card, test and doc that uses it (grep the element registry in
-  [ROOMS.md](../../../docs/ROOMS.md) and [ROOM_CARDS.md](../../../docs/ROOM_CARDS.md)).
+  [ROOMS.md](../../../docs/ROOMS.md) and the room cards in [docs/rooms/](../../../docs/rooms/), format in [ROOM_CARDS.md](../../../docs/ROOM_CARDS.md)).
 
 ## 4. Get the author's decisions
 
