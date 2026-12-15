@@ -265,7 +265,7 @@ class FloorCoverTest(unittest.TestCase):
         self.assertFalse(self.covers((0, 99.5, 10)))
         self.assertFalse(self.covers((0.75, 100, 20)))
 
-    def test_the_order_of_the_blocks_never_matters(self):
+    def test_a_floor_without_a_gap_is_accepted_in_every_order(self):
         import itertools
         for blocks, end, expected in (([(0, 100, 31.7), (0, 100, 32)], 32.0, True), ([(0, 100, 5), (5.5, 100, 5), (0, 100, 5.2)], 10.0, True),
                                       ([(0, 100, 50), (49.9, 100, 0.5), (50.8, 100, 50)], 100.0, False), ([(0, 100, 9.5), (0, 100, 4)], 10.0, False)):

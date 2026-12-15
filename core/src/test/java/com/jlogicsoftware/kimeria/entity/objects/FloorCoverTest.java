@@ -92,7 +92,7 @@ class FloorCoverTest {
         return first;
     }
 
-    @Test void theOrderOfTheBlocksNeverMatters() {
+    @Test void aFloorWithoutAGapIsAcceptedInEveryOrder() {
         assertTrue(everyOrder(32f, 0, 100, 31.7f, 0, 100, 32));
         assertTrue(everyOrder(10f, 0, 100, 5, 5.5f, 100, 5, 0, 100, 5.2f));
         assertFalse(everyOrder(100f, 0, 100, 50, 49.9f, 100, 0.5f, 50.8f, 100, 50));
