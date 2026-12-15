@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LevelBaselineTest {
     private static final Path DIR = Path.of("src/test/resources/baseline"), FULL_DIR = Path.of("build/reports/baseline");
     private static final boolean UPDATE = System.getProperty("baseline.update") != null;
-    private static final Set<String> MONSTERS = Set.of("Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Hedgehog", "Magpie", "Wolf", "Owl", "YellowMob", "RedMob");
+    static final Set<String> MONSTERS = Set.of("Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Spider", "Snail", "Hedgehog", "Magpie", "Wolf", "Owl", "YellowMob", "RedMob");
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private com.badlogic.gdx.Files previousFiles;
 
@@ -111,7 +111,7 @@ class LevelBaselineTest {
     }
 
     /** The save of a death in {@code room}: the coins and the killed monsters of the rooms before it, and the room's name. */
-    private static RoomSave fixture(String level, TiledMapData map, RoomLayout layout, int room) {
+    static RoomSave fixture(String level, TiledMapData map, RoomLayout layout, int room) {
         Set<Integer> taken = new TreeSet<>(), defeated = new TreeSet<>();
         for (TiledObject o : map.layer("SpawnPoints")) {
             if ("Deadline".equals(o.type)) continue;
@@ -125,7 +125,7 @@ class LevelBaselineTest {
     }
 
     /** What an opened room shows: its name and bounds, where the hero stands, what is alive in it by kind, and what the level keeps. */
-    private static String state(Level level) {
+    static String state(Level level) {
         TreeMap<String, Integer> kinds = new TreeMap<>();
         for (var o : level.objects) kinds.merge(o.getClass().getSimpleName(), 1, Integer::sum);
         var b = level.currentRoomBounds();

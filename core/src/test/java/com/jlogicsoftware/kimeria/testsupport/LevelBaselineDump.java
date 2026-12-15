@@ -35,10 +35,15 @@ public final class LevelBaselineDump {
 
     /** The loader's view of a shipped level, with no textures (a stub {@link Assets}); {@code Gdx.files} must be set. */
     public static TiledMapData load(String level) {
+        return loadPath("tiles/" + level + ".tmx");
+    }
+
+    /** The same for any map or level path ({@code tiles/<name>.tmx}, which may stand for a level of room maps). */
+    public static TiledMapData loadPath(String tmxPath) {
         Assets assets = new Assets() {
             @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new Cell(path, x, y, w, h); }
         };
-        return TiledMapData.load("tiles/" + level + ".tmx", assets);
+        return TiledMapData.load(tmxPath, assets);
     }
 
     /** The empty region the stub gives, which remembers the image and the rectangle it was cut from. */

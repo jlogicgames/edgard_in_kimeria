@@ -59,27 +59,44 @@ public class TiledMapData {
     public static final String NEAR_FOREGROUND_PREFIX = FOREGROUND_PREFIX + "-near";
     /** Tiled keeps the flip flags in the top bits of a gid. */
     private static final long FLIP_H = 0x80000000L, FLIP_V = 0x40000000L, FLIP_D = 0x20000000L, FLIP_ROT = 0x10000000L;
-    private static final int GID_MASK = 0x0FFFFFFF;
+    static final int GID_MASK = 0x0FFFFFFF;
     /** How far a room's x and a foreground group's {@code roomx} may differ and still be the same room (both are whole pixels in a map). */
     private static final float SAME_ROOM_X = 0.5f;
     /** A collection tile's image: the whole file, or a sub-rectangle of a packed sheet (Tiled 1.9 tile {@code x}, {@code y}, {@code width}, {@code height}). */
-    private static final class TileImage {
+    static final class TileImage {
         String path = "";
         int x, y, width, height;
     }
 
     /** A loaded tileset: a sheet of equal tiles ({@code sheet} set) or a collection of images (one image per tile id). */
-    private static final class Tileset {
+    static final class Tileset {
         int firstGid, tileCount, columns, tileWidth, tileHeight;
         String sheet = "";
+        /** The tileset file's normalized path: what two room maps of a stitched level (#977) share when they use the same tileset. */
+        String source = "";
         final Map<Integer, TileImage> images = new HashMap<>(); // tile id -> its image
+
+        /** How many gids it owns: a sheet's tile count, a collection's highest tile id plus one. */
+        int span() {
+            int span = sheet.isEmpty() ? 0 : tileCount;
+            for (int id : images.keySet()) span = Math.max(span, id + 1);
+            return span;
+        }
     }
 
-    private final List<Tileset> tilesets = new ArrayList<>();
+    final List<Tileset> tilesets = new ArrayList<>();
     private final Map<Integer, TextureRegion> resolved = new HashMap<>();
-    private Assets assets;
+    Assets assets;
     private TextureRegion[] tileRegions; // the first tileset, index by (gid - firstgid)
     private int firstGid;
+
+    /** Makes the first tileset the play layer's (the per-frame fast path of {@link #tile}); {@code firstGid} is already set on it. */
+    void useFirstTileset() {
+        Tileset first = tilesets.get(0);
+        firstGid = first.firstGid;
+        tileRegions = new TextureRegion[first.tileCount];
+        for (int i = 0; i < first.tileCount; i++) tileRegions[i] = region(firstGid + i);
+    }
 
     public float widthPx() {
         return widthTiles * tileWidth;
@@ -145,7 +162,18 @@ public class TiledMapData {
         return null;
     }
 
+    /**
+     * Loads a level or a single map. {@code tmxPath} is {@code tiles/<level>.tmx}: when that file exists it is a single map (the layout of
+     * a small fixture and of a level not yet split); when {@code tiles/<level>/rooms.list} exists instead, the level is one map per room and
+     * the result is the rooms stitched back into level coordinates (#977, D286, {@link LevelStitcher}); both, or neither, is an error.
+     */
     public static TiledMapData load(String tmxPath, Assets assets) {
+        String list = LevelStitcher.listFor(tmxPath);
+        return list == null ? loadSingle(tmxPath, assets) : LevelStitcher.load(list, assets);
+    }
+
+    /** One {@code .tmx} file, read as it stands: its coordinates, its tilesets and its gids. */
+    static TiledMapData loadSingle(String tmxPath, Assets assets) {
         try {
             TiledMapData data = new TiledMapData();
             data.assets = assets;
@@ -170,12 +198,12 @@ public class TiledMapData {
                 String source = ts.attr("source", "");
                 if (source.isEmpty()) continue;
                 int firstGid = intAttr(ts, "firstgid", 1);
-                Tileset loaded = loadTileset(Gdx.files.internal(normalize(dir + "/" + source)), firstGid, data);
+                String tsxPath = normalize(dir + "/" + source);
+                Tileset loaded = loadTileset(Gdx.files.internal(tsxPath), firstGid, data);
+                loaded.source = tsxPath;
                 data.tilesets.add(loaded);
                 if (first) { // the first tileset is the play layer's: the per-frame fast path of tile()
-                    data.firstGid = firstGid;
-                    data.tileRegions = new TextureRegion[loaded.tileCount];
-                    for (int i = 0; i < loaded.tileCount; i++) data.tileRegions[i] = data.region(firstGid + i);
+                    data.useFirstTileset();
                     first = false;
                 }
             }
@@ -260,7 +288,7 @@ public class TiledMapData {
      * the room's nearer group) and its {@code roomx} is the x of a {@code Room} object of that name, so a moved or renamed room cannot
      * silently leave its foreground drawing against the wrong origin. A side room (D205) is a room here too.
      */
-    private void validateForegrounds() {
+    void validateForegrounds() {
         List<TiledObject> rooms = objectGroups.get("Rooms");
         for (ForegroundGroup group : foregroundGroups) {
             boolean found = false;
@@ -284,7 +312,7 @@ public class TiledMapData {
         return "true".equals(properties(layerEl).get("scenery"));
     }
 
-    private static Map<String, String> properties(XmlEl el) {
+    static Map<String, String> properties(XmlEl el) {
         Map<String, String> out = new HashMap<>();
         XmlEl propsEl = el.firstChild("properties");
         if (propsEl != null) for (XmlEl propEl : propsEl.children("property")) out.put(propEl.attr("name", ""), propEl.attr("value", ""));
@@ -329,6 +357,8 @@ public class TiledMapData {
         List<XmlEl> objects = groupEl.children("object");
         int n = objects.size();
         group.regions = new TextureRegion[n];
+        group.gids = new int[n];
+        if (props.containsKey(LevelStitcher.ORDER)) group.levelOrder = Integer.parseInt(props.get(LevelStitcher.ORDER).trim());
         group.names = new String[n];
         group.x = new float[n]; group.y = new float[n]; group.width = new float[n]; group.height = new float[n];
         group.flipX = new boolean[n]; group.flipY = new boolean[n];
@@ -337,7 +367,8 @@ public class TiledMapData {
             long raw = Long.parseLong(objEl.attr("gid", "0"));
             if ((raw & (FLIP_D | FLIP_ROT)) != 0) throw new IllegalArgumentException("foreground object " + objEl.attr("id", "?") + ": diagonal and rotated flips are not supported");
             int i = group.count++;
-            group.regions[i] = map.region((int) (raw & GID_MASK));
+            group.gids[i] = (int) (raw & GID_MASK);
+            group.regions[i] = map.region(group.gids[i]);
             if (group.regions[i] == null) throw new IllegalArgumentException("foreground object " + objEl.attr("id", "?") + ": unknown gid " + raw);
             group.names[i] = objEl.attr("name", "");
             group.width[i] = floatAttr(objEl, "width", group.regions[i].getRegionWidth());

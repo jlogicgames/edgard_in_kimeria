@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" orientation="orthogonal" renderorder="right-down" width="5" height="4" tilewidth="16" tileheight="16" infinite="0">
+ <tileset firstgid="1" source="../ForestTerrain.tsx"/>
+ <tileset firstgid="141" source="../parallax/forest-cave.tsx"/>
+ <layer id="1" name="cave" width="5" height="4"><properties><property name="scenery" value="true"/><property name="cave" value="true"/></properties><data encoding="csv">
+167,168,169,170,0,
+0,181,182,183,184,
+193,0,195,196,197,
+206,207,0,209,210
+</data></layer>
+ <layer id="2" name="Background" width="5" height="4"><data encoding="csv">
+0,8,0,0,0,
+0,0,12,0,0,
+0,0,0,16,0,
+8,11,14,17,20
+</data></layer>
+ <objectgroup name="Rooms">
+ <object id="5" name="stitch-c" type="SideRoom" x="0" y="0" width="80" height="64"/>
+ </objectgroup>
+ <objectgroup name="SpawnPoints">
+ <object id="14" name="Page" type="Collectable" x="14" y="40" width="8" height="8"><properties><property name="page" value="3"/><property name="level-order" value="4"/></properties></object>
+ </objectgroup>
+ <objectgroup name="Collisions">
+ <object id="23" x="0" y="48" width="80" height="16"/>
+ </objectgroup>
+ <objectgroup name="Paths">
+ </objectgroup>
+ <objectgroup name="Hints">
+ </objectgroup>
+</map>

@@ -350,6 +350,57 @@ The follow camera (`Player.updateCameraPosition`) is clamped to the current room
 widths (42 px) wide. Vertically the focus has slack upward only, and the camera eases to it (`VerticalCameraFollow`, [D154](DECISIONS.md#d154-the-camera-eases-up-and-down-with-slack-above-the-hero-678-2026-11-27-amends-d24-d111)).
 Room changes cut under black; a respawn pans (D3).
 
+### One map per room ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977), D286)
+
+A level is either one `tiles/<level>.tmx` or a folder `tiles/<level>/` with a list `rooms.list` and one map per room and per side cave
+(never both: the load fails). `TiledMapData.load("tiles/<level>.tmx")` takes either; for a folder it stitches the room maps back into one
+`TiledMapData` in level coordinates (`tiled.LevelStitcher`), so `Level`, `RoomLayout`, saves, effects and the tests see what a single map
+gives. The Python tools read single maps only until step B2 of [#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977) lands.
+
+`rooms.list` is a text file in play order, one directive per line; a line starting with `#` is a comment (a value may hold `#`):
+
+```
+# tiles/forest-1/rooms.list
+property fireflies 240            a level-wide map property; the room maps' own map properties are ignored
+property background #ff2c3f66
+layers sky far mid floor-decor    the draw order of the scenery layers (default: the order first seen)
+room  forest-1-start.tmx   0      a room map and its x offset in level px, a multiple of the tile width
+room  forest-1-pits.tmx    656
+gap   gap-1.tmx            624    content that lies in no room (below)
+side  forest-tumble-cave.tmx 9984 a side cave: its Rooms group holds a SideRoom
+```
+
+- **Coordinates.** A room map has its own coordinates from 0; the offset in the list is where its column 0 lies in the level. Objects,
+  polylines and a foreground group's `roomx` are shifted by it, tiles are pasted at offset / tile width. The map's `Room` (or `SideRoom`)
+  object, exactly one per `room` and `side` map, lies inside the map within one tile of its edges (a room 8 px into a tile column needs
+  that column), and rooms must not overlap in level x and y. All maps have the same height and tile size. Room names are unique and
+  object ids are unique inside the level (an id of 0 is "no id"). Object ids and room names never change in a split: a save (D226) names them.
+- **Tilesets.** Each map lists its own tilesets with its own `firstgid`s; the loader renumbers them into one table and keeps the flip bits.
+  The play layer's tileset (`ForestTerrain.tsx`) comes first in every map, because `TiledMapData.tile(gid)` knows only the first. Regions are
+  taken only through `TiledMapData.region(gid)` of the stitched level.
+- **Play grid.** Every map's non-scenery layer is pasted into the level grid; two maps filling one cell with different tiles is an error (two
+  rooms may both hold a straddled column, with the same tiles). A level is as wide as its widest map's end.
+- **Scenery layers** are matched by name over the maps. Their parallax, offset, opacity, drift, wrap, rows and properties must agree,
+  or the load fails. A map's layer is a window: its column 0 lands at the layer property `stitch-column` of the level layer, by default
+  offset / tile width for a layer of factor 1 and `round(factor * offset / tile width)` for a parallax layer. A level layer is as wide as its
+  furthest window; a map may leave a layer out (a cave has no sky). The `layers` line fixes their draw order.
+- **Foreground groups** (`foreground-<room>`, `foreground-near-<room>`) stay in the map of their room with `roomx` in that map's coordinates;
+  names are unique over the level.
+- **Order.** The baseline pins the order of objects inside a group and of the foreground groups, which the single map's file order gave.
+  An object, or a foreground group, may carry the property `level-order` (a whole number, removed by the loader): the objects of a group are
+  sorted by it, and one without it takes the value of the one before it in list order and file order, so a new object follows its
+  neighbour and a new room's objects follow the room before it. The split script writes it on everything it moves; in a new world nothing
+  needs it, and rooms in list order give play order (the `Rooms` group).
+- **Content in no room** (the gaps between rooms, the `(outside)` bucket of the baseline: objects such as the `Deadline`, hint zones, scenery
+  or tiles between two rooms) lives in `gap` maps: a gap map is loaded like a room map, has no `Room` object, may place objects anywhere
+  in its own coordinates (also outside its tiles) and is not checked for overlap.
+- **Errors** name the level, the room or map and the cause: `Level forest-1, room 'forest-1-pits' (forest-1-pits.tmx): the object id 9718 is used twice ...`.
+- **Web.** The list is an asset like a `.tmx` (the build copies `assets/` whole and the preloader reads its file list); the loader uses only
+  `Files.internal(...).exists()` and `readString`, no `java.nio` and no XML library.
+
+`LevelBaselineDump` (D286, `core/src/test/resources/baseline/README.md`) is the proof that both layouts are one level. A test helper,
+`testsupport.LevelSlicer`, cuts a shipped single map into this layout in a temp folder (`StitchedForestTest`); the production split script is step C.
+
 ### Scenery layers and the foreground (parallax, [#236](https://github.com/jlogicgames/edgard_in_kimeria/issues/236))
 
 `TiledMapData` keeps three things apart. The **play layer** is every tile layer that is not scenery: it fills `backgroundGrid`, nothing

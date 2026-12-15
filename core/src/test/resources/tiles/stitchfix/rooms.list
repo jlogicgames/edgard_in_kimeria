@@ -1,0 +1,9 @@
+# The synthetic level of the loader tests (#977): the same level as stitchfix-one.tmx.
+property fireflies 40
+property wind true
+property background #ff2c3f66
+layers far floor-decor cave
+room  stitch-a.tmx 0
+gap   gap.tmx 160
+room  stitch-b.tmx 192
+side  stitch-c.tmx 336
