@@ -36,7 +36,9 @@ effect with [kimeria-particles](../kimeria-particles/SKILL.md) and a sound with 
 [kimeria-libgdx-rules](../kimeria-libgdx-rules/SKILL.md): Y grows downward, no allocation per frame. A class in
 `entity/objects/`; the warning only through `game.trapWarnings().duration(...)`, sampled once at the trigger; the
 hero is seen only while `Player.canLeaveRoom()`; a placement check run for every room at load in `world/RoomChecks.java` (with a broken map in `RoomChecksTest`),
-mirrored in `tools/check_tiled_links.py`; reset by the room rebuild.
+mirrored in `tools/check_tiled_links.py`; reset by the room rebuild. The "stands on a floor" part of that check is never
+written again: `FloorCover.covers(FloorCover.of(collisions, platformsCount), floorY, from, to)` (#977), the trap keeping its own
+message; one rule for every trap (top nearer than 0.5 px, covered to the very end), changed only with a case in `FloorCoverTest`.
 A trap acts from where it is drawn (D194): its object position is where its at-rest cue hangs and where it acts from, with no second
 height property for the picture; the falling stone's y is its lip's top (`lipTop` is removed).
 

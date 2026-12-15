@@ -13,7 +13,6 @@ import com.jlogicsoftware.kimeria.effects.Shaders;
 import com.jlogicsoftware.kimeria.entity.Entity;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -160,20 +159,12 @@ public class BrambleChase extends Entity implements LethalHazard {
     /** The highest floor under the torn earth that one level of solids covers and that is not over the entrance's feet; NaN without one. */
     public static float tornFloor(float front, Rectangle entrance, List<TiledObject> collisions) {
         float best = Float.NaN, feet = entrance.y + entrance.height;
+        List<Rectangle> floors = FloorCover.of(collisions, true);
         for (TiledObject c : collisions) {
             if ("QuickSand".equals(c.type) || c.y < feet - TOLERANCE || best <= c.y) continue;
-            if (covered(collisions, c.y, front, front + LASH_REACH)) best = c.y;
+            if (FloorCover.covers(floors, c.y, front, front + LASH_REACH)) best = c.y;
         }
         return best;
-    }
-
-    private static boolean covered(List<TiledObject> collisions, float y, float from, float to) {
-        List<float[]> spans = new ArrayList<>();
-        for (TiledObject c : collisions) if (!"QuickSand".equals(c.type) && Math.abs(c.y - y) <= TOLERANCE) spans.add(new float[]{c.x, c.x + c.width});
-        spans.sort((a, b) -> Float.compare(a[0], b[0]));
-        float reached = from;
-        for (float[] span : spans) if (span[0] <= reached + TOLERANCE) reached = Math.max(reached, span[1]);
-        return reached >= to - TOLERANCE;
     }
 
     // ---- state ----

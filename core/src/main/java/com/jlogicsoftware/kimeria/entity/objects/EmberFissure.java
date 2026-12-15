@@ -210,17 +210,7 @@ public class EmberFissure extends Entity implements LethalHazard {
      * on its floor line within {@link #SIZE_TOLERANCE} cover all of its 16 px (split blocks merged); null when they do.
      */
     public static String floorProblem(TiledObject o, List<Rectangle> solids) {
-        float floorY = o.y + FLOOR_OFFSET, covered = o.x;
-        boolean progress = true;
-        while (covered < o.x + WIDTH - SIZE_TOLERANCE && progress) {
-            progress = false;
-            for (Rectangle r : solids)
-                if (Math.abs(r.y - floorY) <= SIZE_TOLERANCE && r.x <= covered + SIZE_TOLERANCE && r.x + r.width > covered + SIZE_TOLERANCE) {
-                    covered = r.x + r.width;
-                    progress = true;
-                }
-        }
-        return covered >= o.x + WIDTH - SIZE_TOLERANCE ? null
+        return FloorCover.covers(solids, o.y + FLOOR_OFFSET, o.x, o.x + WIDTH) ? null
             : "needs a solid floor whose top is its floor line (object top + " + (int) FLOOR_OFFSET + ") under all of its " + (int) WIDTH + " px";
     }
 

@@ -273,15 +273,9 @@ public class RollingTrunk extends Entity implements LethalHazard {
         if (Math.abs(trigger - cx) < MIN_TRUNK_PAST_LINE) return "needs its trigger line at least " + (int) MIN_TRUNK_PAST_LINE + " px from its centre (the line is at " + (int) trigger + ", the centre at " + (int) cx + ")";
         if (o.x < room.x || o.x + SIZE > room.x + room.width || o.y < room.y || floorY > room.y + room.height || trigger < room.x || trigger > room.x + room.width)
             return "needs the trunk and its trigger line inside its room";
-        float covered = o.x;
         List<float[]> solids = solidsOf(collisions);
-        boolean progress = true;
-        while (covered < o.x + SIZE - EPS && progress) {
-            progress = false;
-            for (float[] r : solids)
-                if (Math.abs(r[1] - floorY) <= EPS && r[0] <= covered + EPS && r[X1] > covered + EPS) { covered = r[X1]; progress = true; }
-        }
-        if (covered < o.x + SIZE - EPS) return "needs solid floor whose top is its bottom edge under all of its " + (int) SIZE + " px (a bump to stand on)";
+        if (!FloorCover.covers(FloorCover.of(collisions, false), floorY, o.x, o.x + SIZE))
+            return "needs solid floor whose top is its bottom edge under all of its " + (int) SIZE + " px (a bump to stand on)";
         int dir = trigger < cx ? -1 : 1;
         Course course = course(cx, floorY, dir, solids, dir > 0 ? room.x + room.width : room.x);
         if (course.openEnded) return "rolls to the room's edge: the floor must end in a wall or a pit inside the room";

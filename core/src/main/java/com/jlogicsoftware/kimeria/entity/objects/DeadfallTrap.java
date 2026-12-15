@@ -76,7 +76,7 @@ public class DeadfallTrap extends Entity {
     private static final float BAND_ABOVE_FLOOR = 33, BAND_HALF_WIDTH = 62;
     private static final float ROPE_HALF_SPAN = 7.5f, EYE_ABOVE_CENTRE = 5;
     private static final float FRAME_CENTRE_X = 16, FRAME_CENTRE_Y = 10, VINE_SPRITE_CENTRE = 130, VINE_SPRITE_DROP = 8;
-    private static final float SIZE_TOLERANCE = 0.5f, FLOOR_TOLERANCE = 0.5f, HALF = 0.5f;
+    private static final float SIZE_TOLERANCE = 0.5f, HALF = 0.5f;
     public static final int FRAME_TIED = 0, FRAME_STRAIN = 1, FRAME_SLIP = 2, FRAME_SWING = 3, FRAME_CAUGHT = 4;
     private static final int LOG_FRAMES = 5, VINE_TAUT = 0, VINE_TUGGED = 1, VINE_CUT = 2, VINE_FRAMES = 3, SHIVER_FRAMES = 2;
 
@@ -285,13 +285,7 @@ public class DeadfallTrap extends Entity {
             Math.abs(approachNear - runStart), HEADROOM - 1f);
         if (runLeft < room.x || runRight > room.x + room.width || o.y < room.y || approach.y < room.y || floorY > room.y + room.height)
             return "needs its bough, its swing and its floor run (" + (int) runLeft + " to " + (int) runRight + ") inside its room";
-        List<float[]> spans = new java.util.ArrayList<>();
-        for (TiledObject c : collisions)
-            if (!"QuickSand".equals(c.type) && Math.abs(c.y - floorY) < FLOOR_TOLERANCE) spans.add(new float[]{c.x, c.x + c.width});
-        spans.sort((a, b) -> Float.compare(a[0], b[0]));
-        float covered = runLeft;
-        for (float[] span : spans) if (span[0] <= covered + FLOOR_TOLERANCE) covered = Math.max(covered, span[1]);
-        if (covered < runRight)
+        if (!FloorCover.covers(FloorCover.of(collisions, true), floorY, runLeft, runRight))
             return "needs solid floor at y " + (int) floorY + " (" + (int) FLOOR_BELOW_PIVOT + " px under the knots) from x " + (int) runLeft
                 + " to " + (int) runRight + ": room to stop before the swing and to land past the vine";
         for (TiledObject c : collisions) {

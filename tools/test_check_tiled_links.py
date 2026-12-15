@@ -251,6 +251,26 @@ STONE_BOX = 'x="400" y="0" width="16" height="16"'
 STONE_ZONE = 'zoneX=352 zoneY=16 zoneWidth=64 zoneHeight=304'
 
 
+class FloorCoverTest(unittest.TestCase):
+    """links.floor_cover mirrors FloorCover.covers (#977): one rule for the eight traps that stand on a floor."""
+
+    def covers(self, *blocks, floor=100.0, start=0.0, end=10.0):
+        return links.floor_cover([(x, y, w, 16.0) for x, y, w in blocks], floor, start, end)
+
+    def test_covers_to_the_very_end_with_a_top_nearer_than_half_a_pixel(self):
+        self.assertTrue(self.covers((0, 100, 10)))
+        self.assertTrue(self.covers((0.5, 100.25, 20)))
+        self.assertFalse(self.covers((0, 100, 9.5)))
+        self.assertFalse(self.covers((0, 100.5, 10)))
+        self.assertFalse(self.covers((0, 99.5, 10)))
+        self.assertFalse(self.covers((0.75, 100, 20)))
+
+    def test_blocks_merge_in_any_order_but_a_sliver_carries_nothing_on(self):
+        self.assertTrue(self.covers((5, 100, 5), (0, 100, 5.5)))
+        self.assertFalse(self.covers((0, 100, 5), (5.75, 100, 5)))
+        self.assertFalse(self.covers((0, 100, 50), (49.9, 100, 0.5), (50.8, 100, 50), end=100.0))
+
+
 class FallingTrapLinksTest(unittest.TestCase):
     def test_complete_traps_pass(self):
         self.assertEqual([], check(fmap(falling('FallingBranch'))))
