@@ -1055,13 +1055,13 @@
    <object id="9708" name="Rotten Log" type="FallingPlatform" x="27048" y="304" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
   <object id="9709" name="Rotten Log" type="FallingPlatform" x="27112" y="296" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
   <object id="9710" name="Rotten Log" type="FallingPlatform" x="27272" y="304" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
-  <object id="9711" name="Rotten Log" type="FallingPlatform" x="27336" y="304" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
-  <object id="9712" name="Rotten Log" type="FallingPlatform" x="27288" y="224" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
-  <object id="9713" name="Rotten Log" type="FallingPlatform" x="27616" y="304" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
-  <object id="9714" name="Rotten Log" type="FallingPlatform" x="27688" y="296" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
-  <object id="9715" name="Rotten Log" type="FallingPlatform" x="27872" y="304" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
-  <object id="9716" name="Rotten Log" type="FallingPlatform" x="27944" y="304" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
-  <object id="9717" name="Rotten Log" type="FallingPlatform" x="27896" y="224" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
+  <object id="9777" name="Rotten Log" type="FallingPlatform" x="27336" y="304" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
+  <object id="9778" name="Rotten Log" type="FallingPlatform" x="27288" y="224" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
+  <object id="9779" name="Rotten Log" type="FallingPlatform" x="27616" y="304" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
+  <object id="9780" name="Rotten Log" type="FallingPlatform" x="27688" y="296" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
+  <object id="9781" name="Rotten Log" type="FallingPlatform" x="27872" y="304" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
+  <object id="9782" name="Rotten Log" type="FallingPlatform" x="27944" y="304" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
+  <object id="9783" name="Rotten Log" type="FallingPlatform" x="27896" y="224" width="32" height="16"><properties><property name="skin" value="log"/></properties></object>
   <object id="9718" name="Page" type="Collectable" x="27904" y="208" width="16" height="16"><properties><property name="page" type="int" value="4"/></properties></object>
   <object id="9719" name="Bat" type="Bat" x="27096" y="256" width="16" height="16"><properties><property name="isVertical" type="bool" value="true"/><property name="offNeg" type="float" value="2"/><property name="offPos" type="float" value="2"/></properties></object>
   <object id="9720" name="Bat" type="Bat" x="27320" y="256" width="16" height="16"><properties><property name="isVertical" type="bool" value="true"/><property name="offNeg" type="float" value="2"/><property name="offPos" type="float" value="2"/></properties></object>
@@ -1082,11 +1082,11 @@
   <object id="9765" name="Mosquito Swarm" type="MosquitoSwarm" x="30500" y="267" width="22" height="18"><properties><property name="isVertical" type="bool" value="true"/><property name="offNeg" type="float" value="0"/><property name="offPos" type="float" value="2.0625"/></properties></object>
   <object id="9766" name="Falling Stone" type="FallingStone" x="30132" y="64" width="16" height="16"><properties><property name="ahead" type="bool" value="true"/><property name="zoneX" type="float" value="30020"/><property name="zoneY" type="float" value="128"/><property name="zoneWidth" type="float" value="136"/><property name="zoneHeight" type="float" value="176"/></properties></object>
   <object id="9767" name="Falling Stone" type="FallingStone" x="30732" y="64" width="16" height="16"><properties><property name="ahead" type="bool" value="true"/><property name="zoneX" type="float" value="30620"/><property name="zoneY" type="float" value="128"/><property name="zoneWidth" type="float" value="136"/><property name="zoneHeight" type="float" value="176"/></properties></object>
-  <object id="9706" name="Stone" type="Stone" x="9448" y="308" width="12" height="12"/>
-  <object id="9707" name="Stone" type="Stone" x="9692" y="308" width="12" height="12"/>
-  <object id="9708" name="Thorn Root" type="ThornRoot" x="9536" y="296" width="16" height="24"><properties><property name="zoneLeft" type="float" value="88"/><property name="zoneRight" type="float" value="64"/></properties></object>
-  <object id="9709" name="Thorn Root" type="ThornRoot" x="9864" y="296" width="16" height="24"><properties><property name="zoneLeft" type="float" value="88"/><property name="zoneRight" type="float" value="64"/></properties></object>
-  <object id="9710" name="Thorn Root" type="ThornRoot" x="9920" y="296" width="16" height="24"><properties><property name="zoneLeft" type="float" value="88"/><property name="zoneRight" type="float" value="64"/></properties></object>
+  <object id="9784" name="Stone" type="Stone" x="9448" y="308" width="12" height="12"/>
+  <object id="9785" name="Stone" type="Stone" x="9692" y="308" width="12" height="12"/>
+  <object id="9786" name="Thorn Root" type="ThornRoot" x="9536" y="296" width="16" height="24"><properties><property name="zoneLeft" type="float" value="88"/><property name="zoneRight" type="float" value="64"/></properties></object>
+  <object id="9787" name="Thorn Root" type="ThornRoot" x="9864" y="296" width="16" height="24"><properties><property name="zoneLeft" type="float" value="88"/><property name="zoneRight" type="float" value="64"/></properties></object>
+  <object id="9788" name="Thorn Root" type="ThornRoot" x="9920" y="296" width="16" height="24"><properties><property name="zoneLeft" type="float" value="88"/><property name="zoneRight" type="float" value="64"/></properties></object>
   <object id="9711" name="Beetle" type="Beetle" x="9560" y="304" width="24" height="16"><properties><property name="offNeg" type="float" value="0"/><property name="offPos" type="float" value="0"/></properties></object>
   <object id="9712" name="Beetle" type="Beetle" x="9764" y="304" width="24" height="16"><properties><property name="offNeg" type="float" value="0"/><property name="offPos" type="float" value="0"/></properties></object>
   <object id="9713" name="Flying Beetle" type="FlyingBeetle" x="9656" y="224" width="40" height="32"><properties><property name="offNeg" type="float" value="0"/><property name="offPos" type="float" value="5"/></properties></object>
@@ -1094,12 +1094,12 @@
   <object id="9715" name="Spider" type="Spider" x="9616" y="240" width="32" height="16"><properties><property name="offNeg" type="float" value="0"/><property name="offPos" type="float" value="0.5"/></properties></object>
   <object id="9716" name="Spider" type="Spider" x="9712" y="240" width="32" height="16"><properties><property name="offNeg" type="float" value="0"/><property name="offPos" type="float" value="0.5"/></properties></object>
   <object id="9717" name="Bat" type="Bat" x="9676" y="160" width="16" height="16"><properties><property name="isVertical" type="bool" value="true"/><property name="offNeg" type="float" value="1"/><property name="offPos" type="float" value="2"/></properties></object>
-  <object id="9718" name="Bat" type="Bat" x="9696" y="176" width="16" height="16"><properties><property name="isVertical" type="bool" value="true"/><property name="offNeg" type="float" value="0"/><property name="offPos" type="float" value="2"/></properties></object>
-  <object id="9719" name="Falling Stone" type="FallingStone" x="9504" y="64" width="16" height="16"><properties><property name="zoneX" type="float" value="9488"/><property name="zoneY" type="float" value="272"/><property name="zoneWidth" type="float" value="32"/><property name="zoneHeight" type="float" value="32"/></properties></object>
-  <object id="9720" name="Falling Stone" type="FallingStone" x="9592" y="64" width="16" height="16"><properties><property name="zoneX" type="float" value="9576"/><property name="zoneY" type="float" value="272"/><property name="zoneWidth" type="float" value="32"/><property name="zoneHeight" type="float" value="32"/></properties></object>
-  <object id="9721" name="Falling Stone" type="FallingStone" x="9688" y="64" width="16" height="16"><properties><property name="zoneX" type="float" value="9672"/><property name="zoneY" type="float" value="272"/><property name="zoneWidth" type="float" value="32"/><property name="zoneHeight" type="float" value="32"/></properties></object>
-  <object id="9722" name="Falling Stone" type="FallingStone" x="9816" y="64" width="16" height="16"><properties><property name="ahead" type="bool" value="true"/><property name="zoneX" type="float" value="9680"/><property name="zoneY" type="float" value="272"/><property name="zoneWidth" type="float" value="152"/><property name="zoneHeight" type="float" value="32"/></properties></object>
-  <object id="9723" name="Falling Stone" type="FallingStone" x="9896" y="64" width="16" height="16"><properties><property name="ahead" type="bool" value="true"/><property name="zoneX" type="float" value="9760"/><property name="zoneY" type="float" value="272"/><property name="zoneWidth" type="float" value="152"/><property name="zoneHeight" type="float" value="32"/></properties></object>
+  <object id="9789" name="Bat" type="Bat" x="9696" y="176" width="16" height="16"><properties><property name="isVertical" type="bool" value="true"/><property name="offNeg" type="float" value="0"/><property name="offPos" type="float" value="2"/></properties></object>
+  <object id="9790" name="Falling Stone" type="FallingStone" x="9504" y="64" width="16" height="16"><properties><property name="zoneX" type="float" value="9488"/><property name="zoneY" type="float" value="272"/><property name="zoneWidth" type="float" value="32"/><property name="zoneHeight" type="float" value="32"/></properties></object>
+  <object id="9791" name="Falling Stone" type="FallingStone" x="9592" y="64" width="16" height="16"><properties><property name="zoneX" type="float" value="9576"/><property name="zoneY" type="float" value="272"/><property name="zoneWidth" type="float" value="32"/><property name="zoneHeight" type="float" value="32"/></properties></object>
+  <object id="9792" name="Falling Stone" type="FallingStone" x="9688" y="64" width="16" height="16"><properties><property name="zoneX" type="float" value="9672"/><property name="zoneY" type="float" value="272"/><property name="zoneWidth" type="float" value="32"/><property name="zoneHeight" type="float" value="32"/></properties></object>
+  <object id="9793" name="Falling Stone" type="FallingStone" x="9816" y="64" width="16" height="16"><properties><property name="ahead" type="bool" value="true"/><property name="zoneX" type="float" value="9680"/><property name="zoneY" type="float" value="272"/><property name="zoneWidth" type="float" value="152"/><property name="zoneHeight" type="float" value="32"/></properties></object>
+  <object id="9794" name="Falling Stone" type="FallingStone" x="9896" y="64" width="16" height="16"><properties><property name="ahead" type="bool" value="true"/><property name="zoneX" type="float" value="9760"/><property name="zoneY" type="float" value="272"/><property name="zoneWidth" type="float" value="152"/><property name="zoneHeight" type="float" value="32"/></properties></object>
   <object id="10114" name="Checkpoint" type="Checkpoint" x="21552" y="240" width="16" height="48"/>
 </objectgroup>
  <objectgroup id="3" name="Collisions">
@@ -1327,12 +1327,12 @@
   <object id="9774" name="Platform" type="Platform" x="19728" y="232" width="64" height="16"/>
   <object id="9775" name="Platform" type="Platform" x="19728" y="160" width="96" height="16"/>
   <object id="9776" name="Platform" type="Platform" x="19728" y="88" width="128" height="16"/>
-  <object id="9700" name="cave-ceiling" x="8736" y="0" width="1280" height="48"/>
-  <object id="9701" name="Wall" type="Wall" x="8736" y="48" width="16" height="256"/>
-  <object id="9702" name="Wall" type="Wall" x="10000" y="48" width="16" height="256"/>
-  <object id="9703" x="8736" y="304" width="1280" height="64"/>
-  <object id="9704" name="Platform" type="Platform" x="9616" y="240" width="64" height="16"/>
-  <object id="9705" name="Platform" type="Platform" x="9712" y="240" width="64" height="16"/>
+  <object id="9795" name="cave-ceiling" x="8736" y="0" width="1280" height="48"/>
+  <object id="9796" name="Wall" type="Wall" x="8736" y="48" width="16" height="256"/>
+  <object id="9797" name="Wall" type="Wall" x="10000" y="48" width="16" height="256"/>
+  <object id="9798" x="8736" y="304" width="1280" height="64"/>
+  <object id="9799" name="Platform" type="Platform" x="9616" y="240" width="64" height="16"/>
+  <object id="9800" name="Platform" type="Platform" x="9712" y="240" width="64" height="16"/>
 </objectgroup>
  <objectgroup id="4" name="Rooms">
   <object id="7015" name="forest-nest" type="Room" x="0" y="0" width="1152" height="368">
@@ -1483,7 +1483,7 @@
   <object id="9771" name="forest-thicket-cave" type="ReturnPortal" x="29648" y="256" width="8" height="48"/>
   <object id="9772" name="forest-thicket-cave" type="DecoyPortal" x="19728" y="40" width="32" height="48"/>
   <object id="9773" name="forest-thicket-cave" type="DecoyStart" x="19800" y="40"><point/></object>
-  <object id="9726" name="forest-copse-den" type="RoomExit" x="9984" y="256" width="16" height="48"/>
+  <object id="9801" name="forest-copse-den" type="RoomExit" x="9984" y="256" width="16" height="48"/>
 </objectgroup>
  <objectgroup id="37" name="Hints">
  </objectgroup>
