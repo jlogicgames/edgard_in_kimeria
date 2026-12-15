@@ -1203,7 +1203,7 @@ class BackgroundTest(unittest.TestCase):
 
     def test_every_shipped_map_sets_its_background(self):
         for name in gate.MAPS:
-            gate.map_background(ET.parse(gate.ROOT / f'assets/tiles/{name}.tmx').getroot(), name)
+            gate.map_background(gate.tmx.read(gate.ROOT / f"assets/tiles/{name}.tmx"), name)
 
     def test_the_composite_is_the_colour_under_the_tiles(self):
         layer = Image.new('RGBA', (LAYER, LAYER)); layer.paste(INK, INK_BOX)

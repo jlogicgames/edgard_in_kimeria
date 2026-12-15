@@ -44,11 +44,11 @@ import os
 import re
 from collections import namedtuple
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops
 import parallax_sprites as sprites
+import tmx
 from check_tiled_links import decor_trunk_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -508,11 +508,11 @@ def spider_thread_out(lip_on_right):
 def spider_solids(root):
     """The static solids a route's walls run along: untyped and Wall collision boxes, in world px."""
     out = []
-    for group in root.findall('objectgroup'):
+    for group in tmx.groups(root):
         if group.get('name') != 'Collisions':
             continue
         offset_y = float(group.get('offsety', '0'))
-        for obj in group.findall('object'):
+        for obj in tmx.objects(group):
             if obj.get('type') in (None, '', 'Wall'):
                 out.append((float(obj.get('x')), float(obj.get('y')) + offset_y, float(obj.get('width', TILE)),
                             float(obj.get('height', TILE))))
@@ -654,7 +654,7 @@ def summoned_beetle_parts(root, y, step=FLIGHT_STEP):
     places they come out of. Their dives and the flight between those places are not measured."""
     fw, fh = FLYING_FRAME
     floor = y + BOSS_FEET_BELOW_MARKER
-    boss = next(o for o in root.iter('object') if o.get('type') == 'Boss')
+    boss = next(o for o in tmx.all_objects(root) if o.get('type') == 'Boss')
     room_x, _, room_w, _ = room_of(root, float(boss.get('x')), float(boss.get('y')))
     middle = java_number(FLYING_JAVA, 'BODY_X') + java_number(FLYING_JAVA, 'BODY_WIDTH') / 2
     bottom = java_number(FLYING_JAVA, 'BODY_Y') + java_number(FLYING_JAVA, 'BODY_HEIGHT')
@@ -662,7 +662,7 @@ def summoned_beetle_parts(root, y, step=FLIGHT_STEP):
     rise = java_number(BOSS_LIFT_JAVA, 'RISE_PX')
     beside = java_number(BOSS_SUMMON_JAVA, 'HOVER_SPACING') + HERO_BODY_WIDTH / 2
     lifts = [(float(o.get('x')), float(o.get('y')) + float(g.get('offsety', '0')), float(o.get('width')))
-             for g in root.findall('objectgroup') for o in g.findall('object') if o.get('type') == 'BossLift']
+             for g in tmx.groups(root) for o in tmx.objects(g) if o.get('type') == 'BossLift']
     # (surface, leftmost and rightmost frame left over it)
     spans = [(floor, room_x, room_x + room_w - fw)]
     for x, rest, width in lifts:
@@ -670,11 +670,11 @@ def summoned_beetle_parts(root, y, step=FLIGHT_STEP):
     for surface, low, high in spans:
         for left in _steps_every(max(low, room_x), min(high, room_x + room_w - fw), step):
             yield 'FlyingBeetle', left, surface - height - bottom, fw, fh
-    ceiling = max(float(c.get('y')) + float(c.get('height')) for c in root.find("objectgroup[@name='Collisions']")
+    ceiling = max(float(c.get('y')) + float(c.get('height')) for c in tmx.objects(tmx.groups(root, 'Collisions')[0])
                   if room_x <= float(c.get('x')) < room_x + room_w
                   and float(c.get('y')) + float(c.get('height')) < min(rest for _, rest, _ in lifts) - rise)
     top = ceiling + java_number(BOSS_ARENA_JAVA, 'ENTRY_BELOW_CEILING') - java_number(FLYING_JAVA, 'BODY_Y')
-    start = next(o for o in root.iter('object') if o.get('type') == 'RoomStart'
+    start = next(o for o in tmx.all_objects(root) if o.get('type') == 'RoomStart'
                  and room_x <= float(o.get('x')) < room_x + room_w)
     # BossArena.middle: between the hero's spawn frame at the entrance and the exit portal's place (Level.bossArena).
     clear_middle = (float(start.get('x')) + HERO_FRAME_WIDTH + room_x + room_w - PORTAL_WIDTH - PORTAL_MARGIN) / 2
@@ -910,10 +910,10 @@ def hive_parts(root, x, y):
     width, height, band, mouth = n('WIDTH'), n('HEIGHT'), n('BAND_WIDTH'), y + n('MOUTH_OFFSET')
     left = x + (width - band) / 2
     floor = None
-    for group in root.findall('objectgroup'):
+    for group in tmx.groups(root):
         if group.get('name') != 'Collisions':
             continue
-        for c in group.findall('object'):
+        for c in tmx.objects(group):
             cx, cy, cw = float(c.get('x')), float(c.get('y')), float(c.get('width', 0))
             if c.get('type') == 'QuickSand' or cy < mouth - n('SIZE_TOLERANCE') or cx >= left + band or cx + cw <= left:
                 continue
@@ -934,7 +934,7 @@ def hive_parts(root, x, y):
 
 def shard_part(root, x, y, width, height):
     """[(key, left, top, width, height)] of the shards (#945) where the stone at (x, y) lands: the first solid below it."""
-    floors = [float(c.get('y')) for group in root.findall('objectgroup') if group.get('name') == 'Collisions' for c in group.findall('object')
+    floors = [float(c.get('y')) for group in tmx.groups(root) if group.get('name') == 'Collisions' for c in tmx.objects(group)
               if c.get('type') != 'QuickSand' and float(c.get('y')) >= y + height
               and float(c.get('x')) < x + width and float(c.get('x')) + float(c.get('width', 0)) > x]
     if not floors:
@@ -970,7 +970,7 @@ def chase_parts(root, x, y, width, height):
     for row in range(int((height - CHASE_CANE[1]) // CHASE_ROW_PITCH) + 1):
         for key in ('BrambleChase', 'BrambleChase:pale'):
             yield key, front - CHASE_CANE[0], y + row * CHASE_ROW_PITCH, *CHASE_CANE
-    tops = {float(c.get('y')) for g in root.findall('objectgroup') if g.get('name') == 'Collisions' for c in g.findall('object')
+    tops = {float(c.get('y')) for g in tmx.groups(root) if g.get('name') == 'Collisions' for c in tmx.objects(g)
             if float(c.get('x')) <= front < float(c.get('x')) + float(c.get('width')) and y < float(c.get('y')) < y + height}
     for top in tops:
         yield 'BrambleChase:earth', front, top - CHASE_EARTH_RISE, *CHASE_EARTH
@@ -995,13 +995,13 @@ def fissure_parts(root, obj, x, y, key='EmberFissure'):
     and the full jet (the tip on top, every whole 16 px tile up from the floor line), cut by a solid above as
     EmberFissure.ceilingAbove cuts it (a one-way Platform and quicksand do not)."""
     n = lambda name: java_number(FISSURE_JAVA, name)
-    props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+    props = tmx.props(obj)
     width, jet_width, floor = n('WIDTH'), n('JET_WIDTH'), y + n('FLOOR_OFFSET')
     height, left = float(props.get('height') or n('DEFAULT_HEIGHT')), x + (width - jet_width) / 2
-    for group in root.findall('objectgroup'):
+    for group in tmx.groups(root):
         if group.get('name') != 'Collisions':
             continue
-        for c in group.findall('object'):
+        for c in tmx.objects(group):
             cx, cy, cw, ch = (float(c.get(k, 0)) for k in ('x', 'y', 'width', 'height'))
             if c.get('type') in ('Platform', 'QuickSand') or cx >= left + jet_width or cx + cw <= left:
                 continue
@@ -1027,39 +1027,27 @@ def with_halo(background, halo, centre_x, centre_y, alpha):
     return Image.merge('RGBA', (*ImageChops.add(background.convert('RGB'), layer).split(), background.getchannel('A')))
 
 
-def tsx_of(first):
-    """The root element and the path of the `.tsx` a map's `<tileset>` points at (the shipped maps do not embed tilesets)."""
-    if not first.get('source'):
-        raise ValueError('a tileset without a source: the gate reads tilesets from their .tsx files')
-    path = (ROOT / 'assets/tiles' / first.get('source')).resolve()
-    return ET.parse(path).getroot(), path
-
-
 def play_tileset(root):
     """(sheet path, columns) of the map's first tileset, the play layer's (gid 1 on): forest-1 draws the terrain sketch through
     its own `ForestTerrain.tsx`, as forest-0 and forest-2 do since #236. Read from the `.tsx`."""
-    first = root.find('tileset')
-    if first is None:
+    first = tmx.tilesets(root, count=1)
+    if not first:
         raise ValueError('the map has no tileset')
-    tsx, path = tsx_of(first)
-    image = tsx.find('image')
-    if image is None:
-        raise ValueError(f'{path.name}: the play tileset must be a sheet')
-    return (path.parent / image.get('source')).resolve(), int(tsx.get('columns'))
+    if first[0].sheet is None:
+        raise ValueError(f'{first[0].path.name}: the play tileset must be a sheet')
+    return first[0].sheet, first[0].columns
 
 
 def sheet_tilesets(root):
     """[(firstgid, columns, sheet)] of every sheet tileset of the map, in file order; a collection of images (the foreground
     pieces) has no sheet and holds no layer tile."""
     sets = []
-    for first in root.findall('tileset'):
-        tsx, path = tsx_of(first)
-        image = tsx.find('image')
-        if image is None:
+    for t in tmx.tilesets(root):
+        if t.sheet is None:
             continue
-        if int(tsx.get('tilewidth')) != TILE or int(tsx.get('tileheight')) != TILE:
-            raise ValueError(f'{path.name}: tiles must be {TILE} px')
-        sets.append((int(first.get('firstgid')), int(tsx.get('columns')), sheet_image((path.parent / image.get('source')).resolve())))
+        if t.tilewidth != TILE or t.tileheight != TILE:
+            raise ValueError(f'{t.path.name}: tiles must be {TILE} px')
+        sets.append((t.firstgid, t.columns, sheet_image(t.sheet)))
     return sets
 
 
@@ -1075,7 +1063,7 @@ def sheet_image(path):
 def render_cells(layer, sets, name):
     """(image, gids, width) of a tile layer drawn from the map's tilesets; a flipped cell is refused (the game refuses it too)."""
     width, height = int(layer.get('width')), int(layer.get('height'))
-    gids = [int(v) for v in layer.find('data').text.replace('\n', '').split(',') if v.strip()]
+    gids = tmx.gids(layer)
     image = Image.new('RGBA', (width * TILE, height * TILE))
     for index, gid in enumerate(gids):
         if gid & ~GID_MASK:
@@ -1090,10 +1078,10 @@ def render_cells(layer, sets, name):
 
 def tile_layer(root, name='map'):
     """The map's play layer: the layer named Background. A map without it fails: the gate never guesses which layer is the play layer."""
-    flat = [l.get('name') for l in root.findall('layer') if not is_scenery(l)]
+    flat = [l.get('name') for l in tmx.layers_of(root) if not is_scenery(l)]
     if len(flat) > 1:  # TiledMapData overwrites every non-scenery tile layer into one play grid, last wins; this gate composites only one
         raise ValueError(f'{name}: more than one non-scenery tile layer {flat} (the game overwrites layer by layer, last wins; the gate composites only {PLAY_LAYER!r})')
-    play = next((l for l in root.findall('layer') if l.get('name') == PLAY_LAYER), None)
+    play = tmx.layer(root, PLAY_LAYER)
     if play is None:
         raise ValueError(f'{name}: no layer named {PLAY_LAYER!r} (the play layer; scenery layers come before it)')
     return render_cells(play, sheet_tilesets(root), name)
@@ -1114,23 +1102,20 @@ def draws_in(drawn, left, top, right, bottom):
     return drawn[max(0, top // TILE):max(0, -(-bottom // TILE)), max(0, left // TILE):max(0, -(-right // TILE))].any()
 
 
-def is_scenery(layer):
-    """TiledMapData.isScenery: a parallax attribute or the property scenery=true."""
-    props = {p.get('name'): p.get('value') for p in layer.findall('properties/property')}
-    return any(layer.get(a) is not None for a in SCENERY_ATTRIBUTES) or props.get(SCENERY_PROPERTY) == 'true'
+is_scenery = tmx.is_scenery   # TiledMapData.isScenery: a parallax attribute or the property scenery=true
 
 
 def scenery_layers(root, name='map'):
     """The map's scenery layers in file order (their draw order), each as its image and parallax data (opacity folded into alpha)."""
     sets, result = sheet_tilesets(root), []
-    for layer in root.findall('layer'):
+    for layer in tmx.layers_of(root):
         if not is_scenery(layer):
             continue
         image = render_cells(layer, sets, name)[0]
         opacity = float(layer.get('opacity', 1))
         if opacity != 1:
             image.putalpha(image.getchannel('A').point(lambda a: int(a * opacity)))
-        props = {p.get('name'): p.get('value') for p in layer.findall('properties/property')}
+        props = tmx.props(layer)
         result.append(Scenery(layer.get('name'), image, float(layer.get('parallaxx', 1)), int(float(layer.get('offsetx', 0))),
                               int(float(layer.get('offsety', 0))), int(float(props.get('wrapx', 0))), drawn_cells(image)))
     return result
@@ -1141,16 +1126,7 @@ def shift(factor, cam):
     return math.floor(factor * cam + HALF_UP)
 
 
-def room_of(root, x, y):
-    """(x, y, width, height) of the Room holding (x, y)."""
-    for group in root.findall('objectgroup'):
-        for obj in group.findall('object'):
-            if obj.get('type') not in ('Room', 'SideRoom'):   # a side room is a room (D205)
-                continue
-            rx, ry, rw, rh = (float(obj.get(k)) for k in ('x', 'y', 'width', 'height'))
-            if rx <= x < rx + rw and ry <= y < ry + rh:
-                return rx, ry, rw, rh
-    raise ValueError(f'no Room holds ({x}, {y})')
+room_of = tmx.room_box   # (x, y, width, height) of the Room or SideRoom holding (x, y)
 
 
 class Scene:
@@ -1246,9 +1222,9 @@ def parse_colour(value):
 
 def map_background(root, name='map'):
     """The map's flat background colour (D92). A shipped map without the property fails: the gate never guesses."""
-    for prop in root.findall('properties/property'):
-        if prop.get('name') == BACKGROUND_PROPERTY:
-            return parse_colour(prop.get('value', ''))
+    value = tmx.prop(root, BACKGROUND_PROPERTY, None)
+    if value is not None:
+        return parse_colour(value)
     raise ValueError(f'{name}: set the map property {BACKGROUND_PROPERTY!r} (D92), the colour behind the world')
 
 
@@ -1284,7 +1260,7 @@ def key_of(group, obj, props):
 
 
 def map_roots():
-    return {name: ET.parse(ROOT / f'assets/tiles/{name}.tmx').getroot() for name in MAPS}
+    return {path.stem: root for name in MAPS for path, root in tmx.level(name).maps()}
 
 
 def placements(errors, roots=None, flyers=True):
@@ -1292,12 +1268,12 @@ def placements(errors, roots=None, flyers=True):
     over its route and dive ends: the areas the parallax gate keeps the foreground off (parallax_mock, rule B). With `flyers`
     false it is left out, for `run`, which measures it at every pixel instead (`flight_routes`)."""
     for name, root in (roots or map_roots()).items():
-        for group in root.findall('objectgroup'):
+        for group in tmx.groups(root):
             if group.get('name') not in SPRITE_GROUPS:
                 continue
             offset_y = float(group.get('offsety', '0'))
-            for obj in group.findall('object'):
-                props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+            for obj in tmx.objects(group):
+                props = tmx.props(obj)
                 if group.get('name') == 'SpawnPoints' and obj.get('type') in FLIGHT_TYPES and not flyers:
                     continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'FlyingBeetle':
@@ -1312,9 +1288,7 @@ def placements(errors, roots=None, flyers=True):
                                                                       SWARM_STEP))
                     continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Wolf':
-                    polyline = obj.find('polyline')
-                    for part in wolf_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, props,
-                                           None if polyline is None else polyline.get('points', '')):
+                    for part in wolf_parts(float(obj.get('x')), float(obj.get('y')) + offset_y, props, tmx.polyline(obj)):
                         yield (name, *part)
                     continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') in ('EmberFissure', 'LanceRoot'):
@@ -1333,9 +1307,9 @@ def placements(errors, roots=None, flyers=True):
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'HangingHive':
                     yield from ((name, *part) for part in hive_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y))
                     continue
-                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Spider' and obj.find('polyline') is not None:
+                if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Spider' and tmx.polyline(obj) is not None:
                     for key, left, top, w, h in spider_parts(root, float(obj.get('x')), float(obj.get('y')) + offset_y,
-                                                             obj.find('polyline').get('points', '')):
+                                                             tmx.polyline(obj)):
                         yield name, key, left, top, w, h
                     continue
                 if group.get('name') == 'SpawnPoints' and obj.get('type') == 'Hedgehog':
@@ -1411,15 +1385,15 @@ def both_ways(parts):
 def flight_routes(roots):
     """(map, object id, [(key, left, top, w, h)]) of every flyer of the shipped maps: all the places it is drawn along its route."""
     for name, root in roots.items():
-        for group in root.findall('objectgroup'):
+        for group in tmx.groups(root):
             if group.get('name') != 'SpawnPoints':
                 continue
             offset_y = float(group.get('offsety', '0'))
-            for obj in group.findall('object'):
+            for obj in tmx.objects(group):
                 kind = obj.get('type')
                 if kind not in FLIGHT_TYPES and kind != 'Boss':
                     continue
-                props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+                props = tmx.props(obj)
                 x, y = float(obj.get('x')), float(obj.get('y')) + offset_y
                 if kind == 'Bat':
                     parts = bat_parts(x, y, props)
@@ -1742,11 +1716,11 @@ def check_boss_hud(scenes, roots):
     screen place (x centred, y BossHud.TOP) over the boss room, so the frame is measured over the background the game draws there at
     every steady camera x of that room and at the room's highest and lowest camera y; the segments' own contrast is the test of
     tools/test_boss_hud_sprites.py (a lit gem against a dark socket inside the frame's well)."""
-    name = next((n for n, root in roots.items() if any(o.get('type') == 'Boss' for o in root.iter('object'))), None)
+    name = next((n for n, root in roots.items() if any(o.get('type') == 'Boss' for o in tmx.all_objects(root))), None)
     if name is None:
         return [f'{BOSS_HUD_NAME}: no map places a Boss, so the frame was never measured'], {}
     root, scene = roots[name], scenes[name]
-    boss = next(o for o in root.iter('object') if o.get('type') == 'Boss')
+    boss = next(o for o in tmx.all_objects(root) if o.get('type') == 'Boss')
     room_x, room_y, room_w, room_h = room_of(root, float(boss.get('x')), float(boss.get('y')))
     frame = Image.open(ROOT / BOSS_HUD_FRAME).convert('RGBA')
     hud_x, hud_y = (VIEW_WIDTH - frame.width) // 2, int(float(re.search(r'\bTOP\s*=\s*([0-9.]+)', (ROOT / BOSS_HUD_JAVA).read_text(encoding='utf-8')).group(1)))
@@ -1838,11 +1812,11 @@ SPIDER_BODY_FLOOR = java_number(SPIDER_JAVA, 'BODY_Y') + java_number(SPIDER_JAVA
 def landings(root):
     """The collision boxes a falling body settles on, in world px."""
     out = []
-    for group in root.findall('objectgroup'):
+    for group in tmx.groups(root):
         if group.get('name') != 'Collisions':
             continue
         offset_y = float(group.get('offsety', '0'))
-        for obj in group.findall('object'):
+        for obj in tmx.objects(group):
             if obj.get('type') in LANDING_TYPES:
                 out.append((float(obj.get('x')), float(obj.get('y')) + offset_y, float(obj.get('width', TILE)),
                             float(obj.get('height', TILE))))
@@ -1855,10 +1829,10 @@ DYNAMIC_TYPES = ('FallingPlatform', 'Escalator', 'Deadfall', 'QuickSand')  # sol
 def dynamic_blocks(root):
     """(type, x, y, width, height) of every object whose collision changes in play, in world px (any object group)."""
     out = []
-    for group in root.findall('objectgroup'):
+    for group in tmx.groups(root):
         offset_y = float(group.get('offsety', '0'))
         out += [(o.get('type'), float(o.get('x')), float(o.get('y')) + offset_y, float(o.get('width', TILE)), float(o.get('height', TILE)))
-                for o in group.findall('object') if o.get('type') in DYNAMIC_TYPES]
+                for o in tmx.objects(group) if o.get('type') in DYNAMIC_TYPES]
     return out
 
 
@@ -1869,10 +1843,10 @@ def platform_travel(root):
     """(left, right, top) of every level running platform (a horizontal Escalator): the whole stretch it passes, in world px. A
     body that nothing static catches can lie on it (CollideBody.checkVerticalCollisions reads the escalators)."""
     out = []
-    for group in root.findall('objectgroup'):
+    for group in tmx.groups(root):
         offset_y = float(group.get('offsety', '0'))
-        for obj in group.findall('object'):
-            props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+        for obj in tmx.objects(group):
+            props = tmx.props(obj)
             if obj.get('type') != 'Escalator' or props.get('isVertical') == 'true':
                 continue
             x = float(obj.get('x'))
@@ -2140,8 +2114,8 @@ def mob_body_spots(root, boxes, kind, x, y, props, blocks=(), name='map'):
 def placed_body_placements(roots):
     """(BODY_SWEEP key, map, object index) of every monster placed in `roots`: each must yield a measured body, but a bat that falls out
     of the map (see `bodiless_bats`)."""
-    placed = {(obj.get('type') + ':body', name, index) for name, root in roots.items() for group in root.findall('objectgroup')
-              if group.get('name') == 'SpawnPoints' for index, obj in enumerate(group.findall('object')) if obj.get('type') + ':body' in BODY_SWEEP}
+    placed = {(obj.get('type') + ':body', name, index) for name, root in roots.items() for group in tmx.groups(root)
+              if group.get('name') == 'SpawnPoints' for index, obj in enumerate(tmx.objects(group)) if obj.get('type') + ':body' in BODY_SWEEP}
     return placed - bodiless_bats(roots)
 
 
@@ -2153,11 +2127,11 @@ def bodiless_bats(roots):
     placed = {(key, name, index) for key, name, index, _, _ in body_spot_placements(roots)}
     out = set()
     for name, root in roots.items():
-        if not any(o.get('type') == 'Deadline' for group in root.findall('objectgroup') for o in group.findall('object')):
+        if not any(o.get('type') == 'Deadline' for group in tmx.groups(root) for o in tmx.objects(group)):
             continue
-        for group in root.findall('objectgroup'):
+        for group in tmx.groups(root):
             if group.get('name') == 'SpawnPoints':
-                out |= {('Bat:body', name, index) for index, obj in enumerate(group.findall('object'))
+                out |= {('Bat:body', name, index) for index, obj in enumerate(tmx.objects(group))
                         if obj.get('type') == 'Bat' and ('Bat:body', name, index) not in placed}
     return out
 
@@ -2172,24 +2146,21 @@ def body_spot_placements(roots):
     """(key, map, object index, position.x, floor line): body_spots with the placement each spot belongs to."""
     for name, root in roots.items():
         boxes, blocks = landings(root), dynamic_blocks(root)
-        for group in root.findall('objectgroup'):
+        for group in tmx.groups(root):
             if group.get('name') != 'SpawnPoints':
                 continue
             offset_y = float(group.get('offsety', '0'))
-            for index, obj in enumerate(group.findall('object')):
+            for index, obj in enumerate(tmx.objects(group)):
                 kind = obj.get('type')
                 if kind + ':body' not in BODY_SWEEP:
                     continue
-                props = {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+                props = tmx.props(obj)
                 x, y = float(obj.get('x')), float(obj.get('y')) + offset_y
                 h = float(obj.get('height', TILE))
                 if kind == 'Spider':
-                    polyline = obj.find('polyline')
-                    spots = spider_body_spots(root, boxes, x, y, props, None if polyline is None else polyline.get('points', ''), blocks, name)
+                    spots = spider_body_spots(root, boxes, x, y, props, tmx.polyline(obj), blocks, name)
                 elif kind == 'Wolf':
-                    polyline = obj.find('polyline')
-                    spots = wolf_body_spots(boxes, spider_solids(root), x, y, props, blocks, name,
-                                            None if polyline is None else polyline.get('points', ''))
+                    spots = wolf_body_spots(boxes, spider_solids(root), x, y, props, blocks, name, tmx.polyline(obj))
                 elif kind == 'FlyingBeetle':
                     spots = flying_beetle_body_spots(boxes, x, y, props, blocks, name)
                 elif kind == 'Magpie':
@@ -2285,15 +2256,15 @@ FLOOR_PREFIX = 'Floor:'
 
 def floor_placements(root):
     """{(piece, x, y)} of every piece of the map's floor-decor layer, in world px (any one of its tiles places it)."""
-    tileset = next((e for e in root.findall('tileset') if e.get('source') == FLOOR_TSX), None)
-    layer = next((e for e in root.findall('layer') if e.get('name') == FLOOR_LAYER), None)
-    if tileset is None or layer is None:
+    first = tmx.firstgid(root, FLOOR_TSX)
+    layer = tmx.layer(root, FLOOR_LAYER)
+    if first is None or layer is None:
         return set()
     spots, _ = sprites.layout('forest/floor')
-    first, columns, width = int(tileset.get('firstgid')), sprites.SHEET_COLUMNS, int(layer.get('width'))
+    columns, width = sprites.SHEET_COLUMNS, int(layer.get('width'))
     cells = {row * columns + column: (piece, column - left, row - top) for piece, (left, top, wide, high) in spots.items()
              for column in range(left, left + wide) for row in range(top, top + high)}
-    gids = [int(v) for v in layer.find('data').text.replace('\n', '').split(',') if v.strip()]
+    gids = tmx.gids(layer)
     placed = set()
     for index, gid in enumerate(gids):
         if gid:

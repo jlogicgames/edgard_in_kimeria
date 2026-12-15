@@ -25,6 +25,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+import tmx
 
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable or 'python3'
@@ -71,7 +72,7 @@ def named_by_call(payload, candidates):
 
 def touched_by_call(payload, root):
     """Gradle inputs (trap and room gates) the tool call named, changed or not."""
-    maps = tuple(p.relative_to(root).as_posix() for p in (root / 'assets/tiles').glob('*.tmx'))
+    maps = tuple(p.relative_to(root).as_posix() for p in tmx.map_files(root / 'assets/tiles'))
     return named_by_call(payload, GRADLE_INPUTS + maps)
 
 

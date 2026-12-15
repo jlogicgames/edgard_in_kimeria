@@ -17,7 +17,7 @@ Inside a cave the walk lays CAVE_PATTERN instead, mostly mushrooms, closely: a p
 traps, pickups and portals, and nothing from the walls, the start mark or the monsters' spawn spots, which are nothing to read.
 It copies tile ids only; tools/parallax_game.py writes the layer into the maps.
 """
-import xml.etree.ElementTree as ET
+import tmx
 
 TILE = 16
 CLEAR = 16            # px between a piece and a gameplay object
@@ -65,20 +65,19 @@ def _box(obj, offset_x, offset_y):
     return x, y, float(obj.get('width', TILE)), float(obj.get('height', TILE))
 
 
-def _props(obj):
-    return {p.get('name'): p.get('value') for p in obj.findall('properties/property')}
+_props = tmx.props
 
 
 class Map:
     """What the placement reads of one map: its solid floors, rooms, and the boxes pieces keep away from."""
 
     def __init__(self, text, rows):
-        root = ET.fromstring(text)
+        root = tmx.parse(text)
         self.rows = rows
         self.solids, self.rooms, self.objects, self.caves = [], [], [], []
-        for group in root.findall('objectgroup'):
-            offset = float(group.get('offsetx', 0)), float(group.get('offsety', 0))
-            for obj in group.findall('object'):
+        for group in tmx.groups(root):
+            offset = tmx.offset(group)
+            for obj in tmx.objects(group):
                 kind, box = obj.get('type'), _box(obj, *offset)
                 if group.get('name') == 'Collisions' and kind is None:
                     self.solids.append(box)

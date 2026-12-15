@@ -224,7 +224,7 @@ class GameCheckTest(unittest.TestCase):
         group = next(g for g in root.findall('objectgroup') if g.get('name') == 'foreground-forest-1-mob')
         self.assertTrue(pm.check_layer(scene, group, pieces, silent))
         # the near canopy lowered over the red mob (room x 192) must be caught
-        broken = pm.ET.fromstring(pm.ET.tostring(group))
+        broken = ET.fromstring(ET.tostring(group))
         canopy = next(o for o in broken.findall('object') if o.get('name') == 'near-canopy')
         canopy.set('x', '150')
         canopy.set('y', '330')
@@ -238,7 +238,7 @@ class GameCheckTest(unittest.TestCase):
 
     @staticmethod
     def copy(groups):
-        return [pm.ET.fromstring(pm.ET.tostring(g)) for g in groups]
+        return [ET.fromstring(ET.tostring(g)) for g in groups]
 
     def test_a_giant_leaf_over_a_pit_or_a_room_without_one_fails_the_check(self):
         scene, groups, pieces = self.scene_groups('forest-0-traps')

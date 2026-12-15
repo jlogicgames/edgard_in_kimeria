@@ -2039,12 +2039,12 @@ class HeroBodyTest(unittest.TestCase):
         self.assertEqual(((box - w) / 2, box - h, w, h), links.HERO_BODY)
 
     def test_the_entrance_is_the_body_in_the_start_box(self):
-        root = links.ET.fromstring(
+        root = ET.fromstring(
             '<map><objectgroup name="Rooms">'
             '<object id="1" name="r" type="Room" x="0" y="0" width="640" height="360"/>'
             '<object id="2" name="r" type="RoomStart" x="100" y="200" width="48" height="48"/>'
             '</objectgroup><objectgroup name="SpawnPoints"/></map>')
-        thing = links.ET.fromstring('<object id="3" x="300" y="300" width="16" height="16"/>')
+        thing = ET.fromstring('<object id="3" x="300" y="300" width="16" height="16"/>')
         places = links.standing_places(root, [], thing)
         self.assertEqual([('entrance', (117.0, 220.0, 14.0, 28.0))], places)
         x, y, w, h = places[0][1]
