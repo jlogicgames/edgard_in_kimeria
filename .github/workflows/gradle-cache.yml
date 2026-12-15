@@ -1,0 +1,43 @@
+name: Gradle cache
+
+# Fills the Gradle cache that the pull-request and nightly jobs restore. gradle/actions/setup-gradle@v4 saves its cache
+# only from the default branch, and check.yml runs only on pull_request. Before this file the only entries on main came
+# from deploy-web.yml and deploy-desktop.yml, which resolve no test dependencies. setup-gradle looks for a cache of the
+# same job and matrix, then of the same job id, then of any job on the OS, so the PR jobs (java-tests, allocation-tests,
+# gates; ids that main never had) fell to the last tier, restored deploy-web's newest entry, which lacked JUnit and the
+# headless backend, and downloaded the rest from Maven Central, six Gradle jobs at once (one was answered 429).
+# Now `warm` and the test jobs of check.yml and nightly.yml all set GRADLE_BUILD_ACTION_CACHE_KEY_JOB=core-tests, so
+# they share one job id in the key and the same-job-id tier finds this entry, not a deploy one. `warm` resolves the
+# Gradle distribution, plugins, compile classpaths and the test runtime classpath; no tests run, no secrets.
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gradle-cache
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    # setup-gradle@v4 names its cache after the job id and falls back to the newest entry of any job on the OS; this
+    # variable replaces the job id in the key, so the test jobs share one key with gradle-cache.yml's warm job.
+    # It is read by setup-gradle's cache-key.ts and is undocumented: recheck it before moving off @v4.
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: core-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      # testClasses compiles main and test classes; unpackTestNatives needs the test runtime classpath, which
+      # resolves JUnit Jupiter, the platform launcher and the natives that :core:test, :core:allocationTest and
+      # :core:sweepTest run on.
+      - run: ./gradlew :core:testClasses :core:unpackTestNatives

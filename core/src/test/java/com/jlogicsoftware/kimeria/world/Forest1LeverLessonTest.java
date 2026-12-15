@@ -14,6 +14,7 @@ import com.jlogicsoftware.kimeria.entity.objects.LethalHazard;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -491,6 +492,7 @@ class Forest1LeverLessonTest {
 
     // ---- D26: every state, every moment, reaches the exit without Restart Level ----
 
+    @Sweep
     @Test void everyLiftMomentPullCountAndDropStillReachesTheExitWithoutRestartLevel() {
         // The hero waits 0-2.5 s on the ledge (the lift's whole 2.56 s cycle, 0.1 s apart), pulls the lever 1-4 times,
         // then drops to the floor to the right, to the left, or stays: from each state the solver reaches the exit. 26 x 4 x 3 = 312 runs.

@@ -131,20 +131,6 @@ class RoomReplayTest {
     @Test void forestOneMobRoomRequiredRouteFitsTwentySeconds() {
         assertEquals(MOB_S, measure("forest-1-mob", 0, Forest1MobTest.JUMPS), PIN_MARGIN, "the card's beat time (D105)");
     }
-    /** D128: the leg-hold is beat 3 and a death at its teeth replays about 3.3 s, well inside D105's 6 s for a first meeting that is not among the first two beats. */
-    @Test void theLegHoldRetryIsAboutThreeSeconds() {
-        legHoldArrival = -1;
-        measure("forest-entry", 0, ENTRY_JUMPS);
-        assertEquals(3.25f, legHoldArrival, 0.1f, "the card's retry (first reached at " + legHoldArrival + " s)");
-    }
-
-    /** #852: the leg-hold is beat 3 of the gate room, the most expensive death on its route: it replays from the room's start to where the mastered hero stands short of the teeth. */
-    @Test void theGateRoomLegHoldRetryIsPinned() {
-        legHoldArrival = -1;
-        measure("forest-gate", 11, GATE_JUMPS);
-        assertEquals(GATE_LEGHOLD_ARRIVAL_S, legHoldArrival, 0.1f, "the card's retry (first reached at " + legHoldArrival + " s)");
-    }
-
     /**
      * D180 (#716): no jump over pit 2 (x 560-608) can meet a monster. Bat 43 is gone, and over 40 s no monster of the room comes as far
      * as the last beat's side of the room: all of them stay short of x 496, where the leg-hold and then the pit begin.
@@ -161,40 +147,31 @@ class RoomReplayTest {
         }
     }
 
-    @Test void forestEntryAsksForItsJumps() {
-        measure("forest-entry", 0, ENTRY_JUMPS);
-        assertEquals(4, jumpCounts("forest-entry")[0], "jumps of the mastered route (D271)");
-        assertEquals(2, jumpCounts("forest-entry")[1], "the chain of required jumps beside a threat (D271)");
+    /** One replay of the entry room: its beat time, its jumps (D271) and, D128, the leg-hold (beat 3): a death at its teeth replays about 3.3 s, well inside D105's 6 s for a first meeting that is not among the first two beats. */
+    @Test void forestEntryRequiredRouteFitsTwentySecondsAndAsksForItsJumps() {
+        legHoldArrival = -1;
+        float t = measure("forest-entry", 0, ENTRY_JUMPS);
+        assertAll(
+            () -> assertEquals(ENTRY_S, t, PIN_MARGIN, "the card's beat time (D105)"),
+            () -> assertEquals(4, jumpCounts("forest-entry")[0], "jumps of the mastered route (D271)"),
+            () -> assertEquals(2, jumpCounts("forest-entry")[1], "the chain of required jumps beside a threat (D271)"),
+            () -> assertEquals(3.25f, legHoldArrival, 0.1f, "the card's retry (first reached at " + legHoldArrival + " s)"));
+    }
+    /** #376, #545 (D116): the wall room split off forest-entry at x 736; the route climbs the tree and leaps on to the second wall (ForestWallsRoute), no wall jump. #366: wait short of each fissure until a jet ends; jump on to the branch through the second jet and on to the ledge. */
+    @Test void forestWallsRequiredRouteFitsTwentySecondsAndAsksForItsJumps() {
+        float t = measure("forest-walls", 1, WALLS_JUMPS);
+        assertAll(
+            () -> assertEquals(WALLS_S, t, PIN_MARGIN, "the card's beat time (D105)"),
+            () -> assertEquals(4, jumpCounts("forest-walls")[0], "jumps of the mastered route (D271)"),
+            () -> assertEquals(4, jumpCounts("forest-walls")[1], "the chain of required jumps beside a threat (D271)"));
     }
 
-    @Test void forestEntryRequiredRouteFitsTwentySeconds() {
-        assertEquals(ENTRY_S, measure("forest-entry", 0, ENTRY_JUMPS), PIN_MARGIN, "the card's beat time (D105)");
-    }
-    /** #376, #545 (D116): the wall room split off forest-entry at x 736; the route climbs the tree and leaps on to the second wall (ForestWallsRoute), no wall jump. */
-    @Test void forestWallsRequiredRouteFitsTwentySeconds() {
-        assertEquals(WALLS_S, measure("forest-walls", 1, WALLS_JUMPS), PIN_MARGIN, "the card's beat time (D105)");
-    }
-    /** #366: wait short of each fissure until a jet ends; jump on to the branch through the second jet and on to the ledge. */
-    @Test void forestWallsAsksForItsJumps() {
-        measure("forest-walls", 1, WALLS_JUMPS);
-        assertEquals(4, jumpCounts("forest-walls")[0], "jumps of the mastered route (D271)");
-        assertEquals(4, jumpCounts("forest-walls")[1], "the chain of required jumps beside a threat (D271)");
-    }
-
-    @Test void forestFissureAsksForItsJumps() {
-        measure("forest-fissure", 2, new float[]{});
-        assertEquals(4, jumpCounts("forest-fissure")[0], "jumps of the mastered route (D271)");
-        assertEquals(2, jumpCounts("forest-fissure")[1], "the chain of required jumps beside a threat (D271)");
-    }
-
-    @Test void forestHollowAsksForItsJumps() {
-        measure("forest-hollow", 6, new float[]{});
-        assertEquals(4, jumpCounts("forest-hollow")[0], "jumps of the mastered route (D271)");
-        assertEquals(2, jumpCounts("forest-hollow")[1], "the chain of required jumps beside a threat (D271)");
-    }
-
-    @Test void forestFissureRequiredRouteFitsTwentySeconds() {
-        assertEquals(FISSURE_S, measure("forest-fissure", 2, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
+    @Test void forestFissureRequiredRouteFitsTwentySecondsAndAsksForItsJumps() {
+        float t = measure("forest-fissure", 2, new float[]{});
+        assertAll(
+            () -> assertEquals(FISSURE_S, t, PIN_MARGIN, "the card's beat time (D105)"),
+            () -> assertEquals(4, jumpCounts("forest-fissure")[0], "jumps of the mastered route (D271)"),
+            () -> assertEquals(2, jumpCounts("forest-fissure")[1], "the chain of required jumps beside a threat (D271)"));
     }
     /** #331 (D115, D165): jump the thorn root and the trunk, wait on the branch until the wolf bays, step off, dodge its bite, strike it, jump the second thorn root to the exit. */
     @Test void forestGladeRequiredRouteFitsTwentySeconds() {
@@ -204,8 +181,12 @@ class RoomReplayTest {
     @Test void forestRoostRequiredRouteFitsTwentySeconds() {
         assertEquals(ROOST_S, measure("forest-roost", 4, ROOST_JUMPS), PIN_MARGIN, "the card's beat time (D105)");
     }
-    @Test void forestHollowRequiredRouteFitsTwentySeconds() {
-        assertEquals(HOLLOW_S, measure("forest-hollow", 6, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
+    @Test void forestHollowRequiredRouteFitsTwentySecondsAndAsksForItsJumps() {
+        float t = measure("forest-hollow", 6, new float[]{});
+        assertAll(
+            () -> assertEquals(HOLLOW_S, t, PIN_MARGIN, "the card's beat time (D105)"),
+            () -> assertEquals(4, jumpCounts("forest-hollow")[0], "jumps of the mastered route (D271)"),
+            () -> assertEquals(2, jumpCounts("forest-hollow")[1], "the chain of required jumps beside a threat (D271)"));
     }
     /** #525 (D158, D165): watch the wolf leap its mounds from the ledge, step off as it bays, dodge and strike it, cross the mounds and both thorns. */
     @Test void forestRidgeRequiredRouteFitsTwentySeconds() {
@@ -216,24 +197,26 @@ class RoomReplayTest {
         assertEquals(COPSE_S, measure("forest-copse", 7, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");
     }
 
-    /** #852 (D206): jump the thorn root, beat the RedMob, stand short of the leg-hold until it snaps empty and walk over it shut, pull the lever (the shared route holds Up beside it) and walk to the portal, which is live a second after the pull. */
-    @Test void forestGateAsksForItsJumps() {
-        measure("forest-gate", 11, GATE_JUMPS);
-        assertEquals(4, jumpCounts("forest-gate")[0], "jumps of the mastered route (D271)");
-        assertEquals(2, jumpCounts("forest-gate")[1], "the chain of required jumps beside a threat (D271)");
+    /**
+     * #852 (D206): jump the thorn root, beat the RedMob, stand short of the leg-hold until it snaps empty and walk over it shut, pull the lever (the shared route holds Up beside it) and walk to the portal, which is live a second after the pull.
+     * The leg-hold is beat 3, the most expensive death on the route: it replays from the room's start to where the mastered hero stands short of the teeth.
+     */
+    @Test void forestGateRequiredRouteFitsTwentySecondsAndAsksForItsJumps() {
+        legHoldArrival = -1;
+        float t = measure("forest-gate", 11, GATE_JUMPS);
+        assertAll(
+            () -> assertEquals(GATE_S, t, PIN_MARGIN, "the card's beat time (D105)"),
+            () -> assertEquals(4, jumpCounts("forest-gate")[0], "jumps of the mastered route (D271)"),
+            () -> assertEquals(2, jumpCounts("forest-gate")[1], "the chain of required jumps beside a threat (D271)"),
+            () -> assertEquals(GATE_LEGHOLD_ARRIVAL_S, legHoldArrival, 0.1f, "the card's retry (first reached at " + legHoldArrival + " s)"));
     }
 
-    @Test void forestGateRequiredRouteFitsTwentySeconds() {
-        assertEquals(GATE_S, measure("forest-gate", 11, GATE_JUMPS), PIN_MARGIN, "the card's beat time (D105)");
-    }
-    @Test void forestCanopyAsksForItsJumps() {
-        measure("forest-canopy", 8, new float[]{1290, 1416, FUNGUS_JUMP, ROOT_JUMP});
-        assertEquals(4, jumpCounts("forest-canopy")[0], "jumps of the mastered route (D271)");
-        assertEquals(2, jumpCounts("forest-canopy")[1], "the chain of required jumps beside a threat (D271)");
-    }
-
-    @Test void forestCanopyRequiredRouteFitsTwentySeconds() {
-        assertEquals(CANOPY_S, measure("forest-canopy", 8, new float[]{1290, 1416, FUNGUS_JUMP, ROOT_JUMP}), PIN_MARGIN, "the card's beat time (D105)");
+    @Test void forestCanopyRequiredRouteFitsTwentySecondsAndAsksForItsJumps() {
+        float t = measure("forest-canopy", 8, new float[]{1290, 1416, FUNGUS_JUMP, ROOT_JUMP});
+        assertAll(
+            () -> assertEquals(CANOPY_S, t, PIN_MARGIN, "the card's beat time (D105)"),
+            () -> assertEquals(4, jumpCounts("forest-canopy")[0], "jumps of the mastered route (D271)"),
+            () -> assertEquals(2, jumpCounts("forest-canopy")[1], "the chain of required jumps beside a threat (D271)"));
     }
     @Test void forestForkRequiredRouteFitsTwentySeconds() {
         assertEquals(FORK_S, measure("forest-fork", 11, new float[]{}), PIN_MARGIN, "the card's beat time (D105)");

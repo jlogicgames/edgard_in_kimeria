@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.EscalatorStretch;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -140,6 +141,7 @@ class Forest1PitRoomsTest {
 
     // -- forest-1-mob (#973: room x 0 at Forest1MobTest.ROOM_X): the log, pit one (512-560), pit two (736-800), the ledge (864-912), the stump (1008) --
 
+    @Sweep
     @Test void theMobRoomIsPassedFromEveryStart() { everyStart("forest-1-mob", SLOWEST_MOB_S, SLOWEST_MOB_S, 690, level -> walker(Forest1MobTest.ROOM_X + 171, Forest1MobTest.ROOM_X + 471, Forest1MobTest.ROOM_X + 715, Forest1MobTest.ROOM_X + 834, Forest1MobTest.ROOM_X + 975)); }
 
     /** Pit one has a take-off strip (the mob's floor) and a landing strip of flat floor before pit two: both are at least 60 px. */
@@ -155,6 +157,7 @@ class Forest1PitRoomsTest {
 
     // -- forest-1-deadfall (x 9312-10416): the vine, the pit (x 9680-9728), the stump (9824), the shelves over the 256 px pit (9936-10192), the stone, the mob --
 
+    @Sweep
     @Test void theDeadfallRoomIsPassedFromEveryStart() { everyStart("forest-1-deadfall", SLOWEST_DEADFALL_S, SLOWEST_DEADFALL_S, 660, level -> deadfallWalker()); }
 
     // -- forest-1-escalators (#973: room x 0 at EscalatorStretch.ROOM_X): the lever, the step block, then the three ledges, the RedMob and the stump --
@@ -192,6 +195,7 @@ class Forest1PitRoomsTest {
         };
     }
 
+    @Sweep
     @Test void theEscalatorRoomIsPassedFromEveryStart() { everyStart("forest-1-escalators", SLOWEST_ESCALATORS_S, SLOWEST_ESCALATORS_S, STARTS, this::escalatorHero); }
 
     // -- forest-1-spider: the spider, the snail, the stone with the rock behind it (x 16000-16032), the tuft, then (#973) the third pit, a second rock and a second tuft --
@@ -220,6 +224,7 @@ class Forest1PitRoomsTest {
         };
     }
 
+    @Sweep
     @Test void theSpiderRoomIsPassedFromEveryStart() { everyStart("forest-1-spider", SLOWEST_SPIDER_S, SLOWEST_SPIDER_ASSIST_S, 690, this::spiderHero); }
 
 }

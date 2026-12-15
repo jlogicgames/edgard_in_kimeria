@@ -8,6 +8,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -86,6 +87,7 @@ class ForestHollowTest {
     }
 
     /** D7, D26: the route works whenever the hero sets out: every 5 frames through 12 s, both swarms' periods covered. */
+    @Sweep
     @Test void theRouteWorksAtEveryPhaseOfBothSwarmsWithAndWithoutTheAssist() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
@@ -125,6 +127,7 @@ class ForestHollowTest {
         return clearing;
     }
 
+    @Sweep
     @Test void theJumpOverTheLowSwarmHasAWideWindowCloseToItsLine() {
         int near = takeOffFrames(17134), farther = takeOffFrames(17116);
         System.out.printf("HOLLOW take-off frames of %d: %d at 18 px short of the line, %d at 36 px%n", LOW_PERIOD, near, farther);

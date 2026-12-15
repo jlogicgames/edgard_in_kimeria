@@ -75,7 +75,7 @@ class WindRoomsTest {
      * trees added at {@code hush} 1072, {@code noose} 888, {@code pebble} 984 and {@code flight} 664 stand in them); the last camera's view starts at room x 320 to 660, so no crown that passes reaches it. Every
      * crown shape (six, mirrored or not) at every trunk x (step 8, {@code check_contrast.py}'s {@code measure_placement}, 4 px camera steps) was measured for each: see {@code docs/ART_DIRECTION.md}, "Trees and crowns", for the numbers. In {@code forest-pale} the trunks at map x 22744 to 22768 (room x 360 to 384) pass with round crowns but stand over the 272 block, so the trunk would have to be raised, and the crown's in-view part sits in Bramble and FallingPlatform columns (0 crown glints in a test run).
      * The first and middle cameras of these rooms keep the floor (the first tree of the nine moved rooms stands at room x 184 to 304 since #1033; {@code forest-midges}, {@code -pack} and {@code -combs} keep theirs at 104 and {@code -spines} at 130), and the grove lights 2.8 to 19.8 a gust at the last. {@code ANY_PER_GUST} still
-     * holds at every camera listed here but one ({@code forest-logs} camera 2: D285 and {@link #NO_ANY_GLINT_AT}).
+     * holds at every camera listed here but one ({@code forest-logs} camera 2: D287 and {@link #NO_ANY_GLINT_AT}).
      */
     private static final Set<String> NO_NEAR_GLINT_AT = Set.of("forest-fork camera 1", "forest-nest camera 2", "forest-burrow camera 1", "forest-1-mob camera 2", "forest-1-traps camera 2",
         "forest-eaves camera 2", "forest-roots camera 2", "forest-gorge camera 2", "forest-midges camera 2", "forest-warren camera 2", "forest-logs camera 2", "forest-wake camera 2", "forest-pale camera 2", "forest-watch camera 2");
@@ -85,7 +85,7 @@ class WindRoomsTest {
      */
     private static final int NEAR_PER_GUST = 11, ANY_PER_GUST = 10;
     /**
-     * The one camera that stands under {@code ANY_PER_GUST} (#1033, 2026-12-15, D285): the last camera of {@code forest-logs} lights 3 to 6 glints a gust
+     * The one camera that stands under {@code ANY_PER_GUST} (#1033, 2026-12-15, D287): the last camera of {@code forest-logs} lights 3 to 6 glints a gust
      * of all depths. No crown reaches it: a crown that passes the contrast limits on a valid floor lies at room x 272 or left, and a crown at the trunks
      * of room x 320 to 392 (which pass at floor height) needs the trunk raised onto the hill step, where the trunk outline measures 0.253 at camera 15276 (over the limit). Four trap columns (the rolling trunk, the leg-hold, the thorn root and the falling stone)
      * cover the last view, leaving with the test's margin and drift 94 px of its 640 px free for grove glints, 131 for mid and 350 for crown, where no crown can reach because of the moon. The author accepted it.
@@ -93,7 +93,7 @@ class WindRoomsTest {
     private static final Set<String> NO_ANY_GLINT_AT = Set.of("forest-logs camera 2");
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
-    @BeforeEach void setUp() { harness.setUp(); }
+    @BeforeEach void setUp() { harness.setUp(); harness.visualEffects(true); }
     @AfterEach void tearDown() { harness.restoreGlobals(); }
 
     private Player player() { return new Player(harness.assets(), harness.game(), 0, 0); }

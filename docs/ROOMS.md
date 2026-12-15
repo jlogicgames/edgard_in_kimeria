@@ -187,7 +187,7 @@ The lever room is the sample. Later lessons (#196–#200; all five are built) co
    retry, and that the live label (`contextHint()`) shows beside it, never instead of it (#211); update `TutorialLevelTest` if new object types appear; measure the mastered route.
 6. **Record.** Mastered time (typically 5 to 10 s a room, D218; since D166 lever room about 3.9 s, ladder room about 8.4 s, wall room about 6.3 s, platform room about 11.6 s, stone room about 6.7 s (8.4 s setting the stump off from afar), traps room about 5.4 s) labelled an
    *author check, not a novice playtest* (external playtests: [PLAYTEST_1.md](PLAYTEST_1.md), later rounds #135, #140), plus findings and what was not verified.
-7. **Checklist:** `./gradlew :core:test --rerun-tasks`, `validateLocalization`, `validateNamedParameters`,
+7. **Checklist:** `./gradlew :core:test --rerun-tasks`, `./gradlew :core:sweepTest --tests '*<RoomClass>'` (the room's every-start and wrong-answer sweeps run nightly, not in `:core:test`, D285), `validateLocalization`, `validateNamedParameters`,
    `validateSpriteArt`, `python3 tools/test_*.py`, `check_tiled_links.py`, then look at the room in the game
    (`runDev`), and update ROADMAP, GAME_DESIGN (Forest status), DECISIONS and this section.
 
@@ -1678,7 +1678,7 @@ Object positions are on the room card.
   x 17194 and 17164), walk on, jump the thorn root (take-off at frame x 17318), wait short of the second root (x 17580) and jump it and the
   second swarm in one leap while the swarm hangs low, land on the first of the two steps (x 17664, 176 px wide, wider than a running jump carries from its foot), jump the
   thorn tuft on it (x 17728) and then the second step (x 17840), so each jump lands on its own step (`ForestHollowRoute`; [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947), before it he walked under the swarm while it was high).
-  The room asks for 4 required jumps and a chain of 2 beside the second swarm (D271, `RoomReplayTest.forestHollowAsksForItsJumps`).
+  The room asks for 4 required jumps and a chain of 2 beside the second swarm (D271, `RoomReplayTest.forestHollowRequiredRouteFitsTwentySecondsAndAsksForItsJumps`).
 - Foreground: `tools/parallax_game.py` (`forest-hollow` entries): fewer low pieces than the other rooms, and no clump or fern over
   either swarm's line, because they would cover it (rule B); the second clump stands at room offset 443 and the right fern at 884. The start corner takes a `near-fern` instead of the
   canopy (a thrown stone, D113), the middle a sprig at x 464 with a `rise-fern` at x 1001 (the reeds at x 853 covered the tuft), and a `rise-fern` stands partly out of view at the

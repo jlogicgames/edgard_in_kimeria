@@ -29,6 +29,7 @@ import com.jlogicsoftware.kimeria.testsupport.JumpChains;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -332,6 +333,7 @@ class Forest3TrunkARoomsTest {
         }
     }
 
+    @Sweep
     @Test void theTrunksLeaveNoPlaceBehindTheirHollows() {
         assertAll(
             () -> theRunBackFails("forest-tumble", 0, l -> tumbleHero(l, true, true, true), 81, 110, 144, 200),
@@ -404,11 +406,19 @@ class Forest3TrunkARoomsTest {
 
     // -- forest-tumble --
 
+    @Sweep
     @Test void tumbleIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(15.82f, everyStart("forest-tumble", l -> tumbleHero(l, true, true, true), false, 18.60f), PIN_MARGIN),
             () -> assertEquals(16.23f, everyStart("forest-tumble", l -> tumbleHero(l, true, true, true), true, 19.02f), PIN_MARGIN));
     }
 
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void tumblePassesFromStartZero() {
+        assertAll(() -> assertEquals(18.55f, startZero("forest-tumble", l -> tumbleHero(l, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(18.55f, startZero("forest-tumble", l -> tumbleHero(l, true, true, true), true), PIN_MARGIN));
+    }
+
+    @Sweep
     @Test void theTumbleKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-tumble", l -> tumbleHero(l, false, true, true)), "no hiding from the first trunk"),
@@ -424,11 +434,19 @@ class Forest3TrunkARoomsTest {
 
     // -- forest-ruts --
 
+    @Sweep
     @Test void rutsIsPassedFromEveryStart() {
         assertAll(() -> assertEquals(14.33f, everyStart("forest-ruts", l -> rutsHero(l, true, true, true), false, 17.60f), PIN_MARGIN),
             () -> assertEquals(15.17f, everyStart("forest-ruts", l -> rutsHero(l, true, true, true), true, 18.43f), PIN_MARGIN));
     }
 
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void rutsPassesFromStartZero() {
+        assertAll(() -> assertEquals(14.78f, startZero("forest-ruts", l -> rutsHero(l, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(15.20f, startZero("forest-ruts", l -> rutsHero(l, true, true, true), true), PIN_MARGIN));
+    }
+
+    @Sweep
     @Test void theRutsKillAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-ruts", l -> rutsHero(l, false, true, true)), "the near hollow"),
@@ -450,5 +468,17 @@ class Forest3TrunkARoomsTest {
             level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
             for (int f = 0; f < 60 * 25; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); assertFalse(dead(level), room + ": the hero standing at the entrance is hurt at frame " + f); }
         }
+    }
+
+    /** The seconds of the mastered route from start 0 (no wait at the entrance) in {@code longer}'s setting; it must pass. */
+    private float startZero(String room, Function<Level, Hero> hero, boolean longer) {
+        setLonger(longer);
+        Level level = h.room("forest-3", room);
+        level.rangedStock.restore(0);
+        int frames = run(level, 0, hero);
+        setLonger(false);
+        assertTrue(frames > 0, room + ": the mastered route passes from start 0, longer=" + longer + ": " + ended);
+        System.out.printf(Locale.ROOT, "START0 Forest3TrunkARoomsTest %s %s %.2f%n", room, longer, frames * STEP);
+        return frames * STEP;
     }
 }

@@ -27,6 +27,7 @@ import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.ui.HintGeometry;
 import com.jlogicsoftware.kimeria.ui.HintLayout;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -345,6 +346,7 @@ class StoneLessonTest {
      * D166: the longest jump runs off the near lip and jumps late, inside the coyote time. With the platform out of the way, no jump
      * frame from any run-up carries the hero over the chasm, at any frame rate the game steps at.
      */
+    @Sweep
     @Test void noRunningOrCoyoteJumpFromTheNearFloorCrossesTheChasm() {
         for (float step : new float[]{STEP, 1f / 30f, 1f / 144f, .05f}) for (float x = LIP - 80; x <= LIP; x += 4) {
             for (float jumpAt = 0; jumpAt <= 1f; jumpAt += step) {
@@ -364,6 +366,7 @@ class StoneLessonTest {
         }
     }
 
+    @Sweep
     @Test void noCoyoteJumpFromTheParkedPlatformReachesTheFarBank() {
         for (float step : new float[]{.05f, 1f / 30f, STEP, 1f / 144f})
             for (float start = LIP - 64; start <= LIP; start += 8)

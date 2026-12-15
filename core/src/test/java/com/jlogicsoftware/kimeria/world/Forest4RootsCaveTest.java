@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.effects.SoftDot;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -241,6 +242,7 @@ class Forest4RootsCaveTest {
         System.out.println("roots cave page route windows (frames):" + windows(cave(), Forest4RootsCaveRoute::withThePage, Forest4RootsCaveRoute.PAGE_TIMED, Forest4RootsCaveRoute.PAGE_JUMP));
     }
 
+    @Sweep
     @Test void aboutThreeInTenImpreciseTriesLeaveTheCave() {
         Level level = cave();
         double sum = 0;

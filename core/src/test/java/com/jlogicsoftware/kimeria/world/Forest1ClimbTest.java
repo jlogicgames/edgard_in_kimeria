@@ -10,6 +10,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -262,6 +263,7 @@ class Forest1ClimbTest {
      * D167: the step is required. No jump from the floor, standing or running at any frame and at every frame rate the game steps
      * at, lands on the block top (112 px up; the 77 px jump, with a one-way platform's 16 px catch, reaches 93).
      */
+    @Sweep
     @Test void noJumpFromTheFloorReachesTheBlock() {
         Level probe = room();
         assertEquals(STEP_TOP, probe.collisionBlocks.stream().filter(b -> b.isPlatform() && b.getX() == STEP_X).findFirst().orElseThrow().getY(), 0f);

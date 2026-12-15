@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Wolf;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -103,6 +104,7 @@ class ForestGladeTest {
         }
     }
 
+    @Sweep
     @Test void theMasteredRoutePassesFromEveryStartMomentThroughTwoPatrolsWithAndWithoutTheAssist() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
@@ -132,6 +134,7 @@ class ForestGladeTest {
      * the wolf for free). Without the assist 37 of those 41 and 30 of the 40 longer ones are bitten; with it 5 and 17 (28, 27, 13
      * and 4 before D167 raised the branch to 64 px and moved the trunk).
      */
+    @Sweep
     @Test void aHeroWhoWalksForwardAndPausesOnTheBranchStompsItOnlyInItsRecoveryAndIsBittenAsMeasured() throws Exception {
         int[][] pins = {{35, 6, 34, 6}, {20, 21, 18, 22}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
@@ -141,6 +144,7 @@ class ForestGladeTest {
     }
 
     /** The scene D165 answers: he watches until it bays, then walks on within a second. Without the assist he is always bitten. */
+    @Sweep
     @Test void aHeroWhoWalksOnAsSoonAsItBaysIsBittenWithoutTheAssistAndPassesWithIt() throws Exception {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
@@ -154,6 +158,7 @@ class ForestGladeTest {
         }
     }
 
+    @Sweep
     @Test void aHeroWhoJumpsOnTheBranchAndLandsBackOnItIsNeverBitten() {
         WolfRoomRuns.assertAJumpingPerchedHeroIsNeverBitten(h, "forest-glade", TRUNK_RIGHT, 4016, BRANCH_TOP);
     }

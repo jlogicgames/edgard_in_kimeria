@@ -5,6 +5,7 @@ import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -120,6 +121,7 @@ class ForestWallsTest {
      * late in the coyote time, with the key held or let go, never lands on wall 1's top or anywhere past it without standing on the
      * top branch first (wall 1's top is 80 px over the second branch, the jump 77). At every frame rate the game steps at.
      */
+    @Sweep
     @Test void noJumpFromTheSecondBranchSkipsTheTopBranch() {
         int jumps = 0;
         for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f, .05f})

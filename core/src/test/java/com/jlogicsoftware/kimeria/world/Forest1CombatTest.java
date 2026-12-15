@@ -18,6 +18,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -377,6 +378,7 @@ class Forest1CombatTest {
      * moments and at every frame rate the game steps at, never carry a living hero past the guard, never stomp it, and never cross
      * the cloud while it is out.
      */
+    @Sweep
     @Test void noJumpInTheTunnelPassesTheGuardStompsItOrClearsTheCloud() {
         int jumps = 0;
         for (float dt : new float[]{STEP, 1f / 30f, 1f / 144f, .05f}) {
@@ -1103,6 +1105,7 @@ class Forest1CombatTest {
      * {@link GuardStretch.BatWatch#clear} (the bat rising, or sinking while still high: a window of 3.0 s) and crosses at every phase of the bat: swept over a whole trip, he lands on
      * the far floor every time, never stomps the bat and never waits more than 2.3 s.
      */
+    @Sweep
     @Test void aHeroWhoWaitsOnTheSecondShelfForTheBatCrossesAtEveryPhaseOfItsTrip() {
         int longest = 0, stomps = 0;
         for (int phase = 0; phase < 320; phase++) {

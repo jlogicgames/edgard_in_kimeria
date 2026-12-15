@@ -13,6 +13,7 @@ import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -196,6 +197,7 @@ class Forest4ScarDenTest {
         assertEquals(End.STILL_THERE, play(level, new CaveHero(level, 0, null), 60 * 40), "standing at the start, in no one's sight, nothing touches him");
     }
 
+    @Sweep
     @Test void aboutOneInTwentyImpreciseTriesLeaveTheDen() {
         Level level = cave();
         double sum = 0;

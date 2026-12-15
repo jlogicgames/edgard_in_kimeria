@@ -13,6 +13,7 @@ import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -224,6 +225,7 @@ class Forest2CavesTest {
         }
     }
 
+    @Sweep
     @Test void aboutHalfOfTheImpreciseTriesLeaveTheBurrow() {
         Level level = cave("forest-burrow", BURROW);
         for (int seed : SEEDS) {
@@ -301,6 +303,7 @@ class Forest2CavesTest {
         }
     }
 
+    @Sweep
     @Test void aboutOneInEightImpreciseTriesLeaveTheDen() {
         Level level = cave("forest-verge", DEN);
         for (int seed : SEEDS) {

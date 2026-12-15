@@ -1,0 +1,310 @@
+Blind runner: 100 seeded runs per room, hold right, random jumps, 25 s; x is room-relative, columns of 32 px
+
+forest-1/forest-1-mob: passes 11, deaths 89, stuck 0 (threat objects in the room: 3)
+  deaths at x 544..575: 36, nearest pit
+  deaths at x 768..799: 22, nearest pit
+  deaths at x 224..255: 14, nearest RedMob#11 RedMob
+  deaths at x 256..287: 12, nearest RedMob#11 RedMob
+  deaths at x 1024..1055: 5, nearest ExplosiveStump#178 Exploding Stump
+forest-1/forest-1-deadfall: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 192..223: 35, nearest Deadfall#115 Deadfall
+  deaths at x 384..415: 34, nearest pit
+  deaths at x 672..703: 12, nearest pit
+  deaths at x 224..255: 7, nearest Deadfall#115 Deadfall
+  deaths at x 768..799: 5, nearest pit
+forest-1/forest-1-escalators: passes 2, deaths 55, stuck 43 (threat objects in the room: 2)
+  deaths at x 640..671: 28, nearest RedMob#3777 RedMob
+  deaths at x 608..639: 19, nearest RedMob#3777 RedMob
+  deaths at x 864..895: 8, nearest ExplosiveStump#3776 Exploding Stump
+  stuck at x 448..479: 43
+forest-1/forest-1-traps: passes 5, deaths 95, stuck 0 (threat objects in the room: 3)
+  deaths at x 480..511: 40, nearest Puffball#3489 Puffball
+  deaths at x 736..767: 25, nearest RedMob#38 RedMob
+  deaths at x 928..959: 13, nearest pit
+  deaths at x 1024..1055: 7, nearest pit
+  deaths at x 896..927: 3, nearest pit
+forest-1/forest-1-lever: passes 0, deaths 0, stuck 100 (threat objects in the room: 0)
+  stuck at x 416..447: 100
+forest-1/forest-1-spider: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 480..511: 31, nearest pit
+  deaths at x 256..287: 23, nearest Spider#148 Clearing Spider
+  deaths at x 224..255: 16, nearest Spider#148 Clearing Spider
+  deaths at x 672..703: 14, nearest pit
+  deaths at x 640..671: 4, nearest Snail#168 Clearing Snail
+forest-1/forest-1-bramble: passes 0, deaths 89, stuck 11 (threat objects in the room: 5)
+  deaths at x 96..127: 65, nearest pit
+  deaths at x 160..191: 15, nearest ThornRoot#2944 Thorn Root
+  deaths at x 288..319: 7, nearest ThornRoot#181 Thorn Root
+  deaths at x 192..223: 2, nearest ThornRoot#2944 Thorn Root
+  stuck at x 608..639: 11
+forest-1/forest-1-climb: passes 0, deaths 67, stuck 33 (threat objects in the room: 4)
+  deaths at x 96..127: 67, nearest pit
+  stuck at x 256..287: 31
+  stuck at x 832..863: 2
+forest-1/forest-1-route: passes 2, deaths 92, stuck 6 (threat objects in the room: 4)
+  deaths at x 224..255: 25, nearest Snail#174 Slab Snail
+  deaths at x 576..607: 23, nearest Bat#59 Bat
+  deaths at x 800..831: 19, nearest ThornTuft#2993 Thorn Tuft
+  deaths at x 256..287: 16, nearest Snail#174 Slab Snail
+  deaths at x 608..639: 6, nearest Bat#59 Bat
+  stuck at x 1024..1055: 6
+forest-1/forest-1-guard: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 256..287: 97, nearest Puffball#77 Puffball
+  deaths at x 224..255: 3, nearest Puffball#77 Puffball
+forest-1/forest-1-hive: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 192..223: 47, nearest pit
+  deaths at x 320..351: 27, nearest ExplosiveStump#4073 Exploding Stump
+  deaths at x 512..543: 9, nearest HangingHive#135 Floor Hive
+  deaths at x 800..831: 9, nearest HangingHive#136 Ladder Hive
+  deaths at x 736..767: 8, nearest pit
+forest-1/forest-1-tree: passes 0, deaths 0, stuck 100 (threat objects in the room: 0)
+  stuck at x 608..639: 100
+forest-2/forest-entry: passes 5, deaths 95, stuck 0 (threat objects in the room: 4)
+  deaths at x 288..319: 32, nearest pit
+  deaths at x 480..511: 32, nearest LegHold#54 Leg-hold
+  deaths at x 320..351: 14, nearest Bat#41 Bat
+  deaths at x 576..607: 7, nearest pit
+  deaths at x 512..543: 6, nearest LegHold#54 Leg-hold
+forest-2/forest-walls: passes 0, deaths 0, stuck 100 (threat objects in the room: 3)
+  stuck at x 128..159: 100
+forest-2/forest-fissure: passes 5, deaths 84, stuck 11 (threat objects in the room: 3)
+  deaths at x 480..511: 43, nearest pit
+  deaths at x 384..415: 16, nearest LanceRoot#151 Lance Root
+  deaths at x 512..543: 15, nearest LanceRoot#152 Lance Root
+  deaths at x 736..767: 5, nearest Beetle#159 Ledge Beetle
+  deaths at x 416..447: 2, nearest LanceRoot#151 Lance Root
+  stuck at x 576..607: 11
+forest-2/forest-scree: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 288..319: 55, nearest FallingStone#6107 Falling Stone
+  deaths at x 256..287: 45, nearest FallingStone#6107 Falling Stone
+forest-2/forest-roost: passes 0, deaths 100, stuck 0 (threat objects in the room: 3)
+  deaths at x 128..159: 58, nearest ThornRoot#418 Thorn Root
+  deaths at x 608..639: 42, nearest FlyingBeetle#419 Flying Beetle
+forest-2/forest-ditch: passes 0, deaths 100, stuck 0 (threat objects in the room: 3)
+  deaths at x 224..255: 52, nearest pit
+  deaths at x 352..383: 37, nearest LegHold#6126 Leg-hold
+  deaths at x 448..479: 8, nearest pit
+  deaths at x 416..447: 3, nearest pit
+forest-2/forest-hollow: passes 3, deaths 97, stuck 0 (threat objects in the room: 5)
+  deaths at x 224..255: 42, nearest MosquitoSwarm#596 Mosquito Swarm
+  deaths at x 256..287: 26, nearest MosquitoSwarm#596 Mosquito Swarm
+  deaths at x 384..415: 13, nearest ThornRoot#597 Thorn Root
+  deaths at x 608..639: 5, nearest ThornRoot#5491 Thorn Root
+  deaths at x 192..223: 3, nearest MosquitoSwarm#596 Mosquito Swarm
+forest-2/forest-weir: passes 0, deaths 100, stuck 0 (threat objects in the room: 3)
+  deaths at x 256..287: 33, nearest MosquitoSwarm#6145 Mosquito Swarm
+  deaths at x 288..319: 33, nearest MosquitoSwarm#6145 Mosquito Swarm
+  deaths at x 352..383: 31, nearest MosquitoSwarm#6145 Mosquito Swarm
+  deaths at x 320..351: 3, nearest MosquitoSwarm#6145 Mosquito Swarm
+forest-2/forest-canopy: passes 0, deaths 100, stuck 0 (threat objects in the room: 6)
+  deaths at x 160..191: 92, nearest RedMob#68 RedMob
+  deaths at x 544..575: 4, nearest ThornVine#127 Thorn Vine
+  deaths at x 416..447: 2, nearest FalseHoneyFungus#140 False Honey Fungus
+  deaths at x 384..415: 1, nearest FalseHoneyFungus#140 False Honey Fungus
+  deaths at x 864..895: 1, nearest ExplosiveRoot#128 Exploding Root
+forest-2/forest-sieve: passes 2, deaths 98, stuck 0 (threat objects in the room: 4)
+  deaths at x 288..319: 71, nearest pit
+  deaths at x 352..383: 11, nearest ThornRoot#6160 Thorn Root
+  deaths at x 320..351: 7, nearest MosquitoSwarm#6159 Mosquito Swarm
+  deaths at x 256..287: 5, nearest pit
+  deaths at x 416..447: 2, nearest Beetle#6161 Ledge Beetle
+forest-2/forest-burrow: passes 2, deaths 98, stuck 0 (threat objects in the room: 4)
+  deaths at x 256..287: 54, nearest Beetle#6423 Ledge Beetle
+  deaths at x 480..511: 18, nearest Snail#6424 Snail
+  deaths at x 512..543: 10, nearest Snail#6424 Snail
+  deaths at x 288..319: 8, nearest Beetle#6423 Ledge Beetle
+  deaths at x 640..671: 4, nearest pit
+forest-2/forest-gate: passes 5, deaths 93, stuck 2 (threat objects in the room: 3)
+  deaths at x 480..511: 36, nearest LegHold#3600 Leg-hold
+  deaths at x 320..351: 28, nearest RedMob#3599 RedMob
+  deaths at x 352..383: 20, nearest RedMob#3599 RedMob
+  deaths at x 608..639: 6, nearest LegHold#3600 Leg-hold
+  deaths at x 512..543: 2, nearest LegHold#3600 Leg-hold
+  stuck at x 768..799: 2
+forest-2/forest-swing: passes 0, deaths 100, stuck 0 (threat objects in the room: 3)
+  deaths at x 256..287: 53, nearest pit
+  deaths at x 352..383: 15, nearest pit
+  deaths at x 320..351: 13, nearest pit
+  deaths at x 288..319: 10, nearest pit
+  deaths at x 384..415: 8, nearest pit
+forest-2/forest-verge: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 256..287: 40, nearest LanceRoot#6461 Lance Root
+  deaths at x 192..223: 35, nearest MosquitoSwarm#6459 Mosquito Swarm
+  deaths at x 224..255: 15, nearest MosquitoSwarm#6459 Mosquito Swarm
+  deaths at x 160..191: 10, nearest MosquitoSwarm#6459 Mosquito Swarm
+forest-3/forest-nest: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 320..351: 76, nearest Magpie#7007 Magpie
+  deaths at x 288..319: 24, nearest Magpie#7007 Magpie
+forest-3/forest-glade: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 64..95: 54, nearest LegHold#9299 Leg-hold
+  deaths at x 352..383: 18, nearest ThornRoot#192 Thorn Root
+  deaths at x 320..351: 16, nearest ThornRoot#192 Thorn Root
+  deaths at x 736..767: 3, nearest Wolf#193 Wolf
+  deaths at x 928..959: 3, nearest ThornRoot#197 Thorn Root
+forest-3/forest-perch: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 384..415: 61, nearest pit
+  deaths at x 416..447: 19, nearest Bat#7026 Bat
+  deaths at x 448..479: 17, nearest Bat#7026 Bat
+  deaths at x 352..383: 3, nearest pit
+forest-3/forest-burr: passes 0, deaths 100, stuck 0 (threat objects in the room: 6)
+  deaths at x 96..127: 52, nearest pit
+  deaths at x 544..575: 15, nearest Puffball#7044 Puffball
+  deaths at x 384..415: 12, nearest Hedgehog#7043 Hedgehog
+  deaths at x 352..383: 9, nearest Hedgehog#7043 Hedgehog
+  deaths at x 512..543: 9, nearest Puffball#7044 Puffball
+forest-3/forest-ridge: passes 1, deaths 99, stuck 0 (threat objects in the room: 5)
+  deaths at x 160..191: 92, nearest LegHold#9302 Leg-hold
+  deaths at x 480..511: 2, nearest ThornRoot#1040 Thorn Root
+  deaths at x 992..1023: 2, nearest ThornTuft#1042 Thorn Tuft
+  deaths at x 768..799: 1, nearest Wolf#1041 Wolf
+  deaths at x 864..895: 1, nearest Wolf#1041 Wolf
+forest-3/forest-quill: passes 0, deaths 100, stuck 0 (threat objects in the room: 6)
+  deaths at x 192..223: 74, nearest ThornRoot#9264 Thorn Root
+  deaths at x 320..351: 26, nearest Hedgehog#7060 Hedgehog
+forest-3/forest-tumble: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 320..351: 37, nearest RollingTrunk#7268 Rolling Trunk
+  deaths at x 256..287: 36, nearest RollingTrunk#7268 Rolling Trunk
+  deaths at x 288..319: 19, nearest RollingTrunk#7268 Rolling Trunk
+  deaths at x 352..383: 8, nearest RollingTrunk#7268 Rolling Trunk
+forest-3/forest-copse: passes 0, deaths 100, stuck 0 (threat objects in the room: 11)
+  deaths at x 160..191: 66, nearest ThornRoot#3019 Thorn Root
+  deaths at x 608..639: 15, nearest Snail#4568 Snail
+  deaths at x 1056..1087: 5, nearest MosquitoSwarm#3022 Mosquito Swarm
+  deaths at x 416..447: 2, nearest FlyingBeetle#3021 Flying Beetle
+  deaths at x 640..671: 2, nearest Snail#4568 Snail
+forest-3/forest-ruts: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 352..383: 43, nearest RollingTrunk#7293 Rolling Trunk
+  deaths at x 256..287: 29, nearest Puffball#7292 Puffball
+  deaths at x 320..351: 12, nearest Puffball#7292 Puffball
+  deaths at x 384..415: 9, nearest RollingTrunk#7293 Rolling Trunk
+  deaths at x 288..319: 7, nearest Puffball#7292 Puffball
+forest-3/forest-cones: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 288..319: 68, nearest Deadfall#7308 Deadfall
+  deaths at x 256..287: 32, nearest Magpie#7306 Magpie
+forest-3/forest-teeth: passes 0, deaths 100, stuck 0 (threat objects in the room: 6)
+  deaths at x 224..255: 47, nearest pit
+  deaths at x 416..447: 10, nearest pit
+  deaths at x 256..287: 9, nearest Bat#7575 Bat
+  deaths at x 288..319: 9, nearest LegHold#7574 Leg-hold
+  deaths at x 320..351: 8, nearest LegHold#7574 Leg-hold
+forest-3/forest-fork: passes 0, deaths 100, stuck 0 (threat objects in the room: 11)
+  deaths at x 192..223: 32, nearest Bat#4572 Bat
+  deaths at x 160..191: 27, nearest Bat#4572 Bat
+  deaths at x 288..319: 17, nearest ThornRoot#3919 Thorn Root
+  deaths at x 256..287: 12, nearest ThornRoot#3919 Thorn Root
+  deaths at x 384..415: 7, nearest LegHold#4573 Leg-hold
+forest-3/forest-chimes: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 256..287: 51, nearest RollingTrunk#7606 Rolling Trunk
+  deaths at x 288..319: 37, nearest RollingTrunk#7606 Rolling Trunk
+  deaths at x 128..159: 12, nearest HangingHive#7605 Hive
+forest-3/forest-wolfrun: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 288..319: 67, nearest Magpie#7619 Magpie
+  deaths at x 256..287: 33, nearest Wolf#7621 Wolf
+forest-3/forest-thicket: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 160..191: 40, nearest Bramble#7936 Bramble
+  deaths at x 192..223: 40, nearest Bramble#7936 Bramble
+  deaths at x 256..287: 18, nearest Hedgehog#7937 Hedgehog
+  deaths at x 224..255: 2, nearest Bramble#7936 Bramble
+forest-3/forest-brow: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 416..447: 41, nearest RollingTrunk#7963 Rolling Trunk
+  deaths at x 288..319: 35, nearest RollingTrunk#7963 Rolling Trunk
+  deaths at x 384..415: 12, nearest RollingTrunk#7963 Rolling Trunk
+  deaths at x 320..351: 8, nearest RollingTrunk#7963 Rolling Trunk
+  deaths at x 352..383: 4, nearest RollingTrunk#7963 Rolling Trunk
+forest-4/forest-hush: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 288..319: 21, nearest Owl#9314 Owl
+  deaths at x 192..223: 18, nearest Owl#9314 Owl
+  deaths at x 256..287: 16, nearest Owl#9314 Owl
+  deaths at x 224..255: 12, nearest Owl#9314 Owl
+  deaths at x 320..351: 12, nearest Owl#9314 Owl
+forest-4/forest-eaves: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 320..351: 15, nearest Owl#9334 Owl
+  deaths at x 384..415: 15, nearest Owl#9334 Owl
+  deaths at x 192..223: 12, nearest Owl#9334 Owl
+  deaths at x 224..255: 12, nearest Owl#9334 Owl
+  deaths at x 352..383: 12, nearest Owl#9334 Owl
+forest-4/forest-noose: passes 0, deaths 100, stuck 0 (threat objects in the room: 8)
+  deaths at x 416..447: 52, nearest pit
+  deaths at x 480..511: 39, nearest Snare#9353 Snare
+  deaths at x 672..703: 6, nearest LegHold#9356 Leg-hold
+  deaths at x 800..831: 3, nearest LegHold#9358 Leg-hold
+forest-4/forest-pebble: passes 0, deaths 100, stuck 0 (threat objects in the room: 7)
+  deaths at x 288..319: 82, nearest pit
+  deaths at x 352..383: 7, nearest Owl#9372 Owl
+  deaths at x 320..351: 5, nearest Owl#9372 Owl
+  deaths at x 416..447: 2, nearest Owl#9372 Owl
+  deaths at x 384..415: 1, nearest Owl#9372 Owl
+forest-4/forest-roots: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 192..223: 40, nearest Owl#9395 Owl
+  deaths at x 256..287: 12, nearest Owl#9395 Owl
+  deaths at x 288..319: 12, nearest Owl#9395 Owl
+  deaths at x 320..351: 10, nearest Owl#9395 Owl
+  deaths at x 224..255: 9, nearest Owl#9395 Owl
+forest-4/forest-gorge: passes 0, deaths 100, stuck 0 (threat objects in the room: 3)
+  deaths at x 320..351: 54, nearest pit
+  deaths at x 352..383: 24, nearest ThornVine#9418 Thorn Vine
+  deaths at x 288..319: 13, nearest pit
+  deaths at x 416..447: 4, nearest pit
+  deaths at x 448..479: 4, nearest pit
+forest-4/forest-midges: passes 0, deaths 100, stuck 0 (threat objects in the room: 7)
+  deaths at x 288..319: 78, nearest Snare#9435 Snare
+  deaths at x 800..831: 5, nearest MosquitoSwarm#9439 Mosquito Swarm
+  deaths at x 640..671: 4, nearest Snail#9438 Snail
+  deaths at x 832..863: 3, nearest MosquitoSwarm#9439 Mosquito Swarm
+  deaths at x 320..351: 2, nearest MosquitoSwarm#9436 Mosquito Swarm
+forest-4/forest-warren: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 192..223: 67, nearest pit
+  deaths at x 288..319: 32, nearest LegHold#9458 Leg-hold
+  deaths at x 256..287: 1, nearest LegHold#9458 Leg-hold
+forest-4/forest-pack: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 128..159: 61, nearest ThornRoot#9476 Thorn Root
+  deaths at x 512..543: 21, nearest Wolf#9477 Wolf
+  deaths at x 160..191: 6, nearest ThornRoot#9476 Thorn Root
+  deaths at x 352..383: 4, nearest Wolf#9477 Wolf
+  deaths at x 416..447: 4, nearest Wolf#9477 Wolf
+forest-4/forest-logs: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 256..287: 96, nearest RollingTrunk#9498 Rolling Trunk
+  deaths at x 608..639: 2, nearest ThornRoot#9500 Thorn Root
+  deaths at x 512..543: 1, nearest LegHold#9499 Leg-hold
+  deaths at x 832..863: 1, nearest ThornRoot#9500 Thorn Root
+forest-4/forest-hook: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 288..319: 25, nearest Snare#9519 Snare
+  deaths at x 224..255: 14, nearest Snare#9519 Snare
+  deaths at x 512..543: 14, nearest Puffball#9520 Puffball
+  deaths at x 192..223: 12, nearest Snare#9519 Snare
+  deaths at x 256..287: 12, nearest Snare#9519 Snare
+forest-4/forest-combs: passes 0, deaths 100, stuck 0 (threat objects in the room: 5)
+  deaths at x 160..191: 73, nearest pit
+  deaths at x 800..831: 9, nearest RedMob#9544 RedMob
+  deaths at x 256..287: 7, nearest HangingHive#9539 Hive
+  deaths at x 640..671: 5, nearest LegHold#9542 Leg-hold
+  deaths at x 192..223: 4, nearest pit
+forest-4/forest-scar: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 256..287: 96, nearest RollingTrunk#9566 Rolling Trunk
+  deaths at x 448..479: 2, nearest RollingTrunk#9566 Rolling Trunk
+  deaths at x 480..511: 1, nearest RollingTrunk#9566 Rolling Trunk
+  deaths at x 576..607: 1, nearest ThornRoot#9567 Thorn Root
+forest-4/forest-spines: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 192..223: 66, nearest pit
+  deaths at x 320..351: 33, nearest Hedgehog#9584 Hedgehog
+  deaths at x 352..383: 1, nearest MosquitoSwarm#9585 Mosquito Swarm
+forest-4/forest-wake: passes 0, deaths 100, stuck 0 (threat objects in the room: 7)
+  deaths at x 160..191: 87, nearest LegHold#9601 Leg-hold
+  deaths at x 128..159: 13, nearest LegHold#9601 Leg-hold
+forest-4/forest-pale: passes 0, deaths 100, stuck 0 (threat objects in the room: 4)
+  deaths at x 224..255: 38, nearest Bramble#9622 Bramble
+  deaths at x 256..287: 29, nearest Bramble#9622 Bramble
+  deaths at x 512..543: 12, nearest pit
+  deaths at x 608..639: 7, nearest Bramble#9624 Bramble
+  deaths at x 288..319: 5, nearest Bramble#9622 Bramble
+forest-4/forest-watch: passes 0, deaths 100, stuck 0 (threat objects in the room: 6)
+  deaths at x 160..191: 81, nearest LegHold#9640 Leg-hold
+  deaths at x 128..159: 19, nearest LegHold#9640 Leg-hold
+forest-4/forest-flight: passes 0, deaths 100, stuck 0 (threat objects in the room: 3)
+  deaths at x 480..511: 49, nearest pit
+  deaths at x 608..639: 29, nearest ThornRoot#9660 Thorn Root
+  deaths at x 800..831: 11, nearest ThornRoot#9660 Thorn Root
+  deaths at x 832..863: 9, nearest ThornRoot#9660 Thorn Root
+  deaths at x 320..351: 2, nearest ThornRoot#9660 Thorn Root
+
+Rooms with no threat object: forest-1/forest-1-lever (passes 0) forest-1/forest-1-tree (passes 0) 

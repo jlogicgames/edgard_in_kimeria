@@ -126,6 +126,7 @@ fight evidence; traversal-only measurements do not prove the boss budget.
 Run the map/lifecycle and route suites relevant to the edit:
 ```sh
 ./gradlew :core:test --tests '*RoomTest' --tests '*RoomReplayTest'
+./gradlew :core:sweepTest --tests '*<RoomClass>'   # the room's every-start and wrong-answer sweeps (nightly in CI, D285)
 ```
 For new object behavior, run/add its focused test. Use the running game to check
 camera bounds, exits, hazard readability, collision alignment and traversal;

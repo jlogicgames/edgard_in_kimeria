@@ -29,6 +29,7 @@ import com.jlogicsoftware.kimeria.testsupport.JumpChains;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -453,12 +454,20 @@ class Forest3TrunkBRoomsTest {
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
+    @Sweep
     @Test void chimesIsPassedFromEveryStart() {
         assertAll(
             () -> assertEquals(13.40f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), false, 18.52f), PIN_MARGIN),
             () -> assertEquals(14.18f, everyStart("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), true, 18.52f), PIN_MARGIN));
     }
 
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void chimesPassesFromStartZero() {
+        assertAll(() -> assertEquals(17.97f, startZero("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), false), PIN_MARGIN),
+            () -> assertEquals(17.97f, startZero("forest-chimes", l -> chimesHero(l, .1f, 1.25f, true, true, true), true), PIN_MARGIN));
+    }
+
+    @Sweep
     @Test void theChimesKillAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-chimes", l -> chimesHero(l, 1.8f, 2.6f, true, true, true)), "the first trunk sent just before the rain"),
@@ -469,6 +478,7 @@ class Forest3TrunkBRoomsTest {
 
     // -- tests: both rooms --
 
+    @Sweep
     @Test void theTrunksLeaveNoPlaceBehindTheirHollows() {
         assertAll(
             () -> theRunBackFails("forest-chimes", 0, l -> chimesHero(l, .1f, 1.25f, true, true, true), 49, 70, 96, 160),
@@ -497,17 +507,37 @@ class Forest3TrunkBRoomsTest {
         assertEquals(3, jumpsAndChain[1], "chain");
     }
 
+    @Sweep
     @Test void browIsPassedFromEveryStart() {
         assertAll(
             () -> assertEquals(17.22f, everyStart("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), false, 17.22f), PIN_MARGIN),
             () -> assertEquals(15.73f, everyStart("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), true, 15.73f), PIN_MARGIN));
     }
 
+    /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
+    @Test void browPassesFromStartZero() {
+        assertAll(() -> assertEquals(17.22f, startZero("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), false), PIN_MARGIN),
+            () -> assertEquals(15.73f, startZero("forest-brow", l -> browHero(l, true, true, true, true, 0, 0), true), PIN_MARGIN));
+    }
+
+    @Sweep
     @Test void theBrowKillsAHeroWhoLeavesOutAnyAnswer() {
         assertAll(
             () -> { for (int px = 0; px <= 40; px += 8) { float over = px; assertEquals(0, goodOfSample("forest-brow", l -> browHero(l, false, true, true, true, over, 0)), "the cone not spent, the turn " + over + " px past the line"); } },
             () -> { for (int px = 0; px <= 40; px += 8) { float over = px; assertEquals(0, goodOfSample("forest-brow", l -> browHero(l, true, false, true, true, 0, over)), "the hedgehog not stomped, the turn " + over + " px past the line"); } },
             () -> assertEquals(0, goodOfSample("forest-brow", l -> browHero(l, true, true, false, true, 0, 0)), "no hiding from the first trunk"),
             () -> assertEquals(0, goodOfSample("forest-brow", l -> browHero(l, true, true, true, false, 0, 0)), "no hiding from the second trunk"));
+    }
+
+    /** The seconds of the mastered route from start 0 (no wait at the entrance) in {@code longer}'s setting; it must pass. */
+    private float startZero(String room, Function<Level, Hero> hero, boolean longer) {
+        setLonger(longer);
+        Level level = h.room("forest-3", room);
+        level.rangedStock.restore(0);
+        int frames = run(level, 0, hero);
+        setLonger(false);
+        assertTrue(frames > 0, room + ": the mastered route passes from start 0, longer=" + longer + ": " + ended);
+        System.out.printf(Locale.ROOT, "START0 Forest3TrunkBRoomsTest %s %s %.2f%n", room, longer, frames * STEP);
+        return frames * STEP;
     }
 }

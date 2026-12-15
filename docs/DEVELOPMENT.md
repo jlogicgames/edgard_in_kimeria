@@ -605,12 +605,59 @@ uncommitted edits only.
 The PostToolUse/Stop hooks also run this changed-code gate. Run
 `python3 tools/test_named_parameters.py` to verify rejection and recovery behavior.
 
+## Tests in CI: shards
+
+`.github/workflows/check.yml` runs the Java tests as four parallel jobs, `java-tests (i/4)`, each `./gradlew :core:test -PtestShard=i/4
+-x :core:allocationTest`, plus one `allocation-tests` job that runs `:core:allocationTest` alone (the allocation classes need a JVM with
+nothing beside it, so they are in no shard). The `gates` job leaves out the Java tests, the allocation tests and the sweeps; `tool-tests` runs the Python tool tests. Every job uploads its XML results and HTML report
+as an artifact, pass or fail (the XML holds the class times for the table below). `fail-fast` is off, so one red shard does not hide the others.
+
+- **The Gradle cache** (`.github/workflows/gradle-cache.yml`): `gradle/actions/setup-gradle@v4` saves its cache only from the default branch,
+  and `check.yml` runs only on pull requests. The only entries on `main` were the deploy workflows', which resolve no test dependencies; the PR
+  jobs restored the newest of those (setup-gradle falls back from same job id to any job on the OS), lacked JUnit, and the six Gradle jobs of
+  `check.yml` downloaded it from Maven Central at once (one got a 429). `gradle-cache.yml` runs on each push to `main` (and by hand) and resolves
+  what the test jobs use. `GRADLE_BUILD_ACTION_CACHE_KEY_JOB: core-tests` on that job, on the Gradle jobs of `check.yml` and on the nightly
+  `sweep` job gives them one job id in the cache key, so they restore each other's entries, not a deploy workflow's. The variable is read by
+  setup-gradle's `cache-key.ts` and is undocumented: recheck it before moving off `@v4`. If a test job downloads a dependency, add the task
+  that resolves it to the warm job.
+- **The mechanism** (`core/build.gradle.kts`, the block marked "Test shards"): `-PtestShard=i/N` (1-based) restricts the `test` task to the
+  classes of shard `i`. Without the property all classes run. It is for `test` only: another task, such as the nightly sweeps, takes its own
+  property, because Gradle ORs include patterns and two shard options on one task would run a union.
+- **The assignment** balances by measured time: `core/test-times.txt` lists seconds per class; classes are dealt longest first to the
+  least-loaded shard. A class missing from the table (a new test) goes to shard `hash(name) mod N`, so nothing is skipped; the table
+  is only a balance hint.
+- **The guard**: `validateTestShards` (part of `:core:check`, run by the gates job) compiles the tests and then asks Gradle's own include
+  patterns, for every N from 1 to 8, which shard each compiled test class file (nested classes too) falls in: it fails if one is in no shard or
+  in two, if the compiled classes differ from the `*Test.java` sources, or if a file that does not end in `Test.java` holds test methods. It
+  warns about table rows for classes that no longer exist.
+- **Run one shard locally**: `./gradlew :core:test -PtestShard=2/4 -x :core:allocationTest` (add `-PtestForks=2` to mimic a CI runner).
+  `./gradlew :core:validateTestShards` runs the guard alone.
+- **Refresh the table** when tests have moved or a new class takes more than a few seconds: run the suite on a quiet machine (or download the
+  `java-test-results-*` artifacts of a CI run into one folder per shard), then
+  `./gradlew :core:test -x :core:allocationTest && python3 tools/test_times.py [DIR ...]` (default: `core/build/test-results/test`, the `test`
+  task only; reports of several runs are averaged), and commit `core/test-times.txt`. `python3 tools/test_times.py --simulate 4` prints the
+  load each shard gets from the table. The tool's test: `python -m unittest discover -s tools -p 'test_test_times.py'`.
+- **What is and is not checked**: the Python `assign` in `tools/test_times.py` repeats the Kotlin deal for `--simulate` only; nothing compares the
+  two, so `--simulate` can differ from the real deal.
+- **Choosing N and the wall clock**: a shard cannot finish before its longest class. With the sweeps out of `:core:test` (D285) the
+  table sums to about 234 s of class time on a quiet local machine (2026-12-14) and the longest class, `Forest4RoomsTest`, is about 15 s, so
+  four shards get about 58 s each and compiling and setting up a runner weighs more than the tests; more shards buy little. Measured on
+  GitHub Actions (ubuntu-latest, 2026-12-14, job start to end with checkout and setup): on PR #1032 (run 49381074886) the four shard jobs
+  took 2 min 35 s to 2 min 47 s each, and 1 min 14 s to 1 min 59 s in run 49383434977 (after the cache key fix, before it reached `main`);
+  `allocation-tests` took 1 min 3 s. Before, one `java-tests` job took 50 to 65 min (sweeps in), and 22 min on #1029 (effects off, sweeps
+  still in). If you change N, change it in the matrix and in the run line of the workflow.
+- **The Python jobs**: `gates` is now the longest job of a pull request, 5 min 44 s, and `tool-tests` takes 2 min 51 s (run 49493116571,
+  2026-12-15, the first with #1038 and #1039 both in). Before them `gates` took 6 min 44 s to 12 min 51 s and `tool-tests` 7 min 52 s to
+  21 min 23 s (five runs of `gates`, four of `tool-tests`, 2026-12-14 and 2026-12-15): runner speed varies that much, so compare several runs.
+
 ## Particles and the allocation guard
 
 Built under [#285](https://github.com/jlogicgames/edgard_in_kimeria/issues/285) (steps 0 to 5, 2026-11-11 and 2026-11-12) so that
 the particle code of the game allocates nothing per frame and the dust and grit of
 [#239](https://github.com/jlogicgames/edgard_in_kimeria/issues/239) are instances of one shared system. This section describes
 what is on `main`; the numbers are read from the code and the tests named next to them.
+
+Headless tests run with the ambient effects off (`effects.VisualFx.enabled`, set by `HeadlessLevelHarness.setUp`): the exit portals' particles, leaves, fireflies and wind glints are not simulated. A new ambient-only effect checks `VisualFx.enabled`, and a test that asserts on one calls `harness.visualEffects(true)` before building the level.
 
 ### The rule and the two guards
 
@@ -770,18 +817,29 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
 - `tools/check_style_hook.py`: the hook dispatcher; from the changed files it runs the fast gates that apply (text
   style, map links, doc gaps, skills, and D76's contrast tiers for sprites and maps) and prints the Gradle command of the trap and room tests when their inputs change.
   `python3 tools/check_style_hook.py` shows what it would run now.
+- `tools/check_contrast.py` (`validateContrast`) measures the placements, flight routes, body spots, fairy sweeps and floor maps in a process pool,
+  one worker per core and the same output as a serial run; `--jobs N` or `CONTRAST_JOBS=N` sets the workers, `1` runs in this process.
 - `tools/check_doc_gaps.py` (`validateDocGaps`): a gap marker on a changed doc line needs an issue reference
   (AGENTS.md). It judges the whole branch (changes since the merge-base with `origin/main`, plus the working tree), or
   only uncommitted changes when `origin/main` is absent, and says so. `-PdocGapBase=<ref>` picks another base.
-- CI: [`.github/workflows/check.yml`](../.github/workflows/check.yml) runs on every pull request to `main` as three jobs
-  side by side, JDK 17 as in the deploy workflows. `java-tests` runs `./gradlew :core:test` (`allocationTest` follows
-  it). `gates` runs `./gradlew :core:check` without the Java tests and the gate-test tasks, on a full-history checkout
+- CI: [`.github/workflows/check.yml`](../.github/workflows/check.yml) runs on every pull request to `main` as seven jobs
+  side by side, JDK 17 as in the deploy workflows. The Java tests are four shard jobs `java-tests (i/4)` (`:core:test`, sweeps out, see
+  "Sweeps run nightly" below) and `allocation-tests` (`:core:allocationTest` alone); the shards, the cache and the timings are in
+  "Tests in CI: shards". `gates` runs `./gradlew :core:check` without the Java tests, the allocation tests, the sweeps and the gate-test tasks, on a full-history checkout
   (`fetch-depth: 0`, so `origin/main` and the merge-base exist). `tool-tests` runs
-  `python -m unittest discover -s tools -p 'test_*.py'`, so every tool test runs once; a new `test*Gate` task joins
+  `python -m unittest discover -s tools -p 'test_*.py'`, so every tool test runs once (`test_check_contrast.py` never re-runs the shipped-art measure of `validateContrast`: it reads the placements and the tier table, keeps the boss bar, trunk soil and tile report checks that run on the shipped files, stubs `run()` for its own loops, and proves the fairy's sensitivity on `forest-1` alone); a new `test*Gate` task joins
   the `-x` list of `gates`. Both Python jobs install Pillow (which `test_forest_trap_sprites.py` needs) and numpy (the
   contrast and parallax gates); `tool-tests` also installs `glslang-tools`, the GLSL compiler of `test_shaders.py`, which
   compiles every shader as GLSL ES 1.00 (skipped where `glslangValidator` is missing, but a failure in CI). No deploy and no secrets; the two deploy workflows still build the releases on a push
   to `main`.
+- **Sweeps run nightly ([D285](DECISIONS.md#d285-the-statistical-sweeps-run-nightly-not-on-a-pull-request-2026-12-14-details-d205-d228)).** A test method that is a
+  statistical or exhaustive sweep and takes over 5 s (a room passed from each of 1200 start delays, a wrong-answer sample, an escape or
+  imprecision share over several seeds) carries `@Sweep` (`testsupport.Sweep`, JUnit tag `sweep`). `:core:test` excludes the tag, so a pull
+  request still checks that every room passes from start 0 with its pinned times, and every other test. `:core:sweepTest` runs only the tag
+  (`-PsweepShard=K/N` runs the K-th of N slices of its classes, dealt out by the measured seconds in `core/sweep-shards.txt`; N may not exceed the number of sweep classes); `:core:check` depends on it, so `./gradlew :core:check` still runs everything
+  locally. [`nightly.yml`](../.github/workflows/nightly.yml) runs it on `main` at 02:17 UTC and on "Run workflow", in four parallel slices (6 min 35 s to 8 min 20 s each in run 49376873887, 2026-12-14; one slice rerun after a Maven Central 429 took 4 min 33 s);
+  a failed slice turns the run red and opens, or comments on, the issue labelled `nightly-failure`. A new sweep over 5 s gets `@Sweep` on its method, and its room keeps an untagged `...PassesFromStartZero` test (the mastered route at start 0 in both settings, its seconds pinned) so a pull request still checks it. GitHub switches scheduled workflows off after 60 days without repository activity; then "Run workflow" (`workflow_dispatch`) on `nightly.yml` is the fallback, and enabling the workflow again restarts the schedule.
+  Commands: `./gradlew :core:test` (pull request path), `./gradlew :core:sweepTest` (the sweeps), `./gradlew :core:sweepTest --tests '*Forest4RoomsTest'` (one class).
 - `org.gradle.parallel=true` runs the Python gates (root project) beside `:core:test`; `allocationTest` waits for them,
   since its numbers move when the machine is busy.
 - `tools/check_skills.py` (`validateSkills`): shared skills, [their index](../.agents/skills/README.md) and the Claude

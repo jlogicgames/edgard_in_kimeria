@@ -1,0 +1,73 @@
+name: Nightly sweeps
+
+# The statistical sweeps (@Sweep, tag "sweep", D285) are too slow for a pull request: every-start sweeps, wrong-answer
+# samples and escape shares over several seeds (D205). They run here once a night on main, in four parallel slices
+# (-PsweepShard=K/4), and by hand with "Run workflow". A failed slice turns the run red and opens, or comments on, one
+# issue labelled nightly-failure.
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-sweeps
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    # setup-gradle@v4 names its cache after the job id and falls back to the newest entry of any job on the OS; this
+    # variable replaces the job id in the key, so the test jobs share one key with gradle-cache.yml's warm job.
+    # It is read by setup-gradle's cache-key.ts and is undocumented: recheck it before moving off @v4.
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: core-tests
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :core:sweepTest -PsweepShard=${{ matrix.shard }}/4
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-report-${{ matrix.shard }}
+          path: core/build/reports/tests/sweepTest
+          if-no-files-found: ignore
+
+  report:
+    needs: sweep
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the nightly failure issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create nightly-failure --color B60205 --description "The nightly sweeps failed" 2>/dev/null || true
+          body="The nightly sweeps failed on main: $RUN_URL"
+          number=$(gh issue list --label nightly-failure --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --label nightly-failure --title "Nightly sweeps failed" \
+              --body "$body
+
+          Run \`./gradlew :core:sweepTest\` locally to reproduce. Close this issue once the sweeps are green again."
+          fi

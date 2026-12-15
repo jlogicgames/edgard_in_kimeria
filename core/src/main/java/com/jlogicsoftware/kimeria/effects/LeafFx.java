@@ -14,7 +14,7 @@ import com.badlogic.gdx.utils.TimeUtils;
 public final class LeafFx {
     public static final int CAPACITY = 240;
     private static final float FALL_MIN = 12, FALL_MAX = 20, DRIFT_MAX = 8, SWAY_MIN = 4, SWAY_MAX = 9;
-    private static final float LIFE_MIN = 9, LIFE_MAX = 14, SIZE_MIN = 5, SIZE_MAX = 6, TOP_BAND = 48, SPAWN_MARGIN = 8;
+    private static final float LIFE_MIN = 9, LIFE_MAX = 14, SIZE_MIN = 5, SIZE_MAX = 6, TOP_BAND = 48, SPAWN_MARGIN = 8, COLUMN_STEP = .5f;
     private static final float MEAN_LIFE = (LIFE_MIN + LIFE_MAX) / 2f;
     /**
      * Decor-tier leaves in D120's near palette (dark real leaf greens, OKLab L 0.32 to 0.34, C 0.034 to 0.036, hue 132 to 148):
@@ -52,11 +52,15 @@ public final class LeafFx {
         room.set(bounds);
         target = Math.min(count, CAPACITY);
         spawnClock = 0;
-        for (int i = 0; i < target; i++) spawn(leaves.random().nextFloat());
+        for (int i = 0; i < target; i++) spawn(leaves.random().nextFloat(), true);
     }
 
-    /** One leaf along a fresh path, entered {@code progress} (0 to 1) of the way through it. */
-    private void spawn(float progress) {
+    /**
+     * One leaf along a fresh path, entered {@code progress} (0 to 1) of the way through it. With {@code mustPlace} (the room's
+     * first fill) a leaf whose random tries all hit a trap column is moved to the nearest free x instead of dropped, so a room
+     * always starts with its full count; only a room whose width is all avoided starts short.
+     */
+    private void spawn(float progress, boolean mustPlace) {
         RandomXS128 random = leaves.random();
         float life = range(LIFE_MIN, LIFE_MAX);
         float startY = room.y + random.nextFloat() * TOP_BAND;
@@ -68,12 +72,32 @@ public final class LeafFx {
             startX = room.x + SPAWN_MARGIN + random.nextFloat() * (room.width - 2 * SPAWN_MARGIN);
             placed = !avoided(startX + drift * progress); // where the leaf first appears, not where its path began
         }
+        if (!placed && mustPlace) {
+            float shown = freeFrom(startX + drift * progress);
+            placed = shown >= 0;
+            startX = shown - drift * progress;
+        }
         if (!placed) return; // every try landed over a trap: no leaf this time, the next spawn tries again
         int c = random.nextInt(COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
         float endY = Math.min(startY + fall, room.y + room.height - SPAWN_MARGIN);
         leaves.spawnLeaf(startX + drift * progress, startY + (endY - startY) * progress, startX + drift, endY,
             life * (1 - progress), range(SIZE_MIN, SIZE_MAX), range(SWAY_MIN, SWAY_MAX), random.nextFloat(),
             COLORS[c], COLORS[c + GREEN], COLORS[c + BLUE]);
+    }
+
+    /** The first x at or after {@code x}, wrapping once round the room, that no column covers; -1 when the whole room is covered. */
+    private float freeFrom(float x) {
+        float left = room.x + SPAWN_MARGIN, right = room.x + room.width - SPAWN_MARGIN;
+        x = Math.max(left, Math.min(right, x));
+        boolean wrapped = false;
+        for (int guard = 0; guard <= avoid.size; guard++) {
+            float end = x;
+            for (int i = 0; i + 1 < avoid.size; i += PAIR) if (x >= avoid.items[i] && x <= avoid.items[i + 1]) end = Math.max(end, avoid.items[i + 1] + COLUMN_STEP);
+            if (end == x) return x;
+            x = end;
+            if (x > right) { if (wrapped) return -1; wrapped = true; x = left; }
+        }
+        return -1;
     }
 
     private boolean avoided(float x) {
@@ -85,7 +109,7 @@ public final class LeafFx {
         if (target > 0) {
             spawnClock += dt;
             float interval = MEAN_LIFE * SPAWN_PACE / target;
-            while (spawnClock >= interval) { spawnClock -= interval; if (leaves.count() < target) spawn(0); }
+            while (spawnClock >= interval) { spawnClock -= interval; if (leaves.count() < target) spawn(0, false); }
         }
         leaves.update(dt);
     }

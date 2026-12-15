@@ -27,6 +27,7 @@ import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
+import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -290,6 +291,7 @@ class Forest1TrapsTest {
      * #715: the lever wall cannot be jumped. A root hangs from the ceiling into the wall's top, so from either running
      * escalator, at every phase of its run, no jump to the right takes the body past the wall's near face while it is down.
      */
+    @Sweep
     @Test void noJumpFromARunningEscalatorPassesTheLoweredWall() {
         for (float step : new float[]{1f / 144f, STEP, 1f / 30f, 1f / 20f})
             for (boolean vertical : new boolean[]{true, false}) sweepJumps(vertical, step);
@@ -454,6 +456,7 @@ class Forest1TrapsTest {
      * edge to 14 px past it, or walking off and jumping up to 15 frames later, the coyote and the buffer) lands on the third bump or beyond: the first landing is
      * on the floor of the hollow, where the puffball stands.
      */
+    @Sweep
     @Test void noJumpFromTheSecondBumpCrossesTheHollowToTheThird() {
         float edge = BUMPS[1][0] + BUMPS[1][1], third = BUMPS[2][0];
         int tries = 0;
@@ -686,6 +689,7 @@ class Forest1TrapsTest {
      * the near lip, or walks off it and jumps 0 to 20 frames later (past the end of coyote time); every attempt ends in the pit.
      * The 144 px pit of #500 was crossed this way (a coyote jump), so the pit is 176 px now.
      */
+    @Sweep
     @Test void withTheLogGoneNoJumpFromTheLipCrossesThePit() {
         float lipGone = LIP; // the body's left edge here has left the floor
         for (float takeoff = LIP - 12; takeoff <= LIP + 14; takeoff += 2) for (int late = -1; late <= 20; late++) {
