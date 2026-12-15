@@ -50,3 +50,5 @@ Rooms are written as `# <room name>` followed by their 100 runs (run number = li
 `RoomTracesTest` also checks, on a sample of rooms in `:core:test`, that the record is the same twice in a row and in reverse order, and that a level built for a run gives the run of a reused one. `everyRunOnAFreshLevelEqualsTheRecord` (`@Sweep`, about 2 min, nightly and `:core:check`) does it for all 8,100 runs.
 
 The harness shares one `ArtifactInventory` between the levels it builds, and a pickup a run leaves pending there is missing from the next level built for the same map: `RoomTraces.open` clears it, so a record does not depend on which room ran before.
+
+The record was taken on an Apple Silicon Mac (arm64, macOS) and the exact check passes unchanged in CI on `ubuntu-latest` (Linux x86_64, PR #1043), so CI checks the exact mode too: nothing here depends on the processor.
