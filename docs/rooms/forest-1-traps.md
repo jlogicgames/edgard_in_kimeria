@@ -31,8 +31,8 @@ x  16     144        224-272  352-416     488          592-656   720-816    864-
           140-164                         cloud 484-508                       far floor from 1040, 16 px block
 ```
 
-- Walls x 624-640 (`forest-1-escalators`) and 640-656 (`forest-1-traps`) are drawn and solid; the floor is cut at the seam
-  (x 0-640 and 640-1504) so each room owns its floor; the right wall stands at x 1104-1120.
+- Walls x 624-640 (`forest-1-escalators`) and 0-16 (`forest-1-traps`) are drawn and solid; the floor is cut at the seam
+  (x 0-640 and 0-864) so each room owns its floor; the right wall stands at x 1104-1120.
 - The 96 px rule: the first puffball's box is 344 px from the second and the second 216 px from the RedMob's reach.
 - The scenery of the stretch: `tools/parallax_game.py` tables (far canopy 540 to 972, the reeds 168 to 330, the far clump 516 to 900, the low giant near the exit
   removed, a middle: two hanging pieces at 420 and 760, a stem at 416 and one at 1231, out of view); `parallax_mock --check --game` passes.
