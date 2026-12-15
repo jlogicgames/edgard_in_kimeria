@@ -61,6 +61,7 @@ from PIL import Image
 import check_contrast as contrast
 import check_tiled_links as links
 import parallax_sprites as sprites
+import tmx
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = sprites.DIR
@@ -240,13 +241,11 @@ class GameScene(Scene):
 def game_scenes():
     """One GameScene per room of the forest maps that has a foreground group, in map order."""
     scenes = []
-    for path in sorted((ROOT / 'assets/tiles').glob('forest-*.tmx')):
-        root = ET.parse(path).getroot()
-        rooms = {int(float(o.get('x'))): o.get('name') for o in root.iter('object') if o.get('type') in ROOM_TYPES}
-        for group in root.findall('objectgroup'):
+    for path in tmx.map_files():
+        for group in ET.parse(path).getroot().findall('objectgroup'):
             name = group.get('name', '')
-            if name.startswith('foreground') and not name.startswith(NEAR_PREFIX):   # one scene per room, not per group
-                scenes.append(GameScene(path, rooms[int(prop(group, 'roomx'))]))
+            if name.startswith('foreground-') and not name.startswith(NEAR_PREFIX):   # one scene per room, not per group
+                scenes.append(GameScene(path, name.removeprefix('foreground-')))
     return scenes
 
 
@@ -1418,7 +1417,7 @@ def scan():
     room-x stretch no protected rect touches, and the foreground px (and the widest run) where a column rising from the
     screen bottom to y TALL_TOP fits at every camera."""
     print(f'{"map":9} {"room":20} {"width":>5} {"rects":>5} {"/1000px":>7} {"longest gap":>11} {"tall free px":>12} {"widest run":>10}')
-    for path in sorted((ROOT / 'assets/tiles').glob('forest-*.tmx')):
+    for path in tmx.map_files():
         root = ET.parse(path).getroot()
         for room in [o.get('name') for o in root.iter('object') if o.get('type') in ROOM_TYPES]:
             scene = Scene(path, room, None, PLAY_TSX, (), {})
@@ -1435,7 +1434,7 @@ def scan():
 
 TERRAIN_DIR = ROOT / 'art/terrain/forest'
 TERRAIN_MOCK = TERRAIN_DIR / 'mock-terrain.tmx'
-SNIPPET = (ROOT / 'assets/tiles/forest-2.tmx', (0, 1120))   # forest-2 and the left edges of its snippets: the rock wall, the slope
+SNIPPET = ('forest-2', (0, 1120))   # a level and the left edges of its snippets: the rock wall, the slope; read from the level's first map
 
 
 def terrain_text(text):
@@ -1456,7 +1455,8 @@ def terrain():
     print(TERRAIN_MOCK.relative_to(ROOT))
     preview(FOREST_1, mock=TERRAIN_MOCK, out=TERRAIN_DIR)
     root, sets, _ = tile_images(TERRAIN_MOCK)
-    path, xs = SNIPPET
+    level, xs = SNIPPET
+    path = tmx.level_maps(level)[0]
     data = re.search(r'<data encoding="csv">\s*(.*?)</data>', path.read_text(encoding='utf-8'), re.S).group(1)
     rows = [[int(v) for v in line.strip().rstrip(',').split(',')] for line in data.strip().splitlines()]
     play = ET.fromstring(f'<layer width="{len(rows[0])}" height="{len(rows)}"><data>{csv(rows)}</data></layer>')
@@ -1474,9 +1474,9 @@ def terrain():
         print(target.relative_to(ROOT))
 
 
-FOREST_1 = Scene(ROOT / 'assets/tiles/forest-1.tmx', 'forest-1-traps', MOCK, PLAY_TSX, FOREGROUND,
+FOREST_1 = Scene(tmx.room_file('forest-1-traps'), 'forest-1-traps', MOCK, PLAY_TSX, FOREGROUND,
                  {0: ('preview-0.png', 'start'), 320: ('preview-320.png', 560), 640: ('preview-640.png', 'exit')})
-CALM = Scene(ROOT / 'assets/tiles/forest-1.tmx', 'forest-1-mob', DIR / 'mock-calm.tmx', TERRAIN_TSX, CALM_FOREGROUND,
+CALM = Scene(tmx.room_file('forest-1-mob'), 'forest-1-mob', DIR / 'mock-calm.tmx', TERRAIN_TSX, CALM_FOREGROUND,
              {0: ('preview-calm-a.png', 'start'), 80: ('preview-calm-b.png', 330), 160: ('preview-calm-c.png', 'exit')})
 SCENES = {'forest-1': FOREST_1, 'calm': CALM}
 

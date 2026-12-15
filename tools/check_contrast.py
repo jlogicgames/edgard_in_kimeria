@@ -49,6 +49,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops
 import parallax_sprites as sprites
+import tmx
 from check_tiled_links import decor_trunk_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1027,11 +1028,12 @@ def with_halo(background, halo, centre_x, centre_y, alpha):
     return Image.merge('RGBA', (*ImageChops.add(background.convert('RGB'), layer).split(), background.getchannel('A')))
 
 
-def tsx_of(first):
-    """The root element and the path of the `.tsx` a map's `<tileset>` points at (the shipped maps do not embed tilesets)."""
+def tsx_of(root, first):
+    """The root element and the path of the `.tsx` a map's `<tileset>` points at, relative to the map's own folder (a room map lies in a
+    world folder; the shipped maps do not embed tilesets)."""
     if not first.get('source'):
         raise ValueError('a tileset without a source: the gate reads tilesets from their .tsx files')
-    path = (ROOT / 'assets/tiles' / first.get('source')).resolve()
+    path = (tmx.folder(root) / first.get('source')).resolve()
     return ET.parse(path).getroot(), path
 
 
@@ -1041,7 +1043,7 @@ def play_tileset(root):
     first = root.find('tileset')
     if first is None:
         raise ValueError('the map has no tileset')
-    tsx, path = tsx_of(first)
+    tsx, path = tsx_of(root, first)
     image = tsx.find('image')
     if image is None:
         raise ValueError(f'{path.name}: the play tileset must be a sheet')
@@ -1053,7 +1055,7 @@ def sheet_tilesets(root):
     pieces) has no sheet and holds no layer tile."""
     sets = []
     for first in root.findall('tileset'):
-        tsx, path = tsx_of(first)
+        tsx, path = tsx_of(root, first)
         image = tsx.find('image')
         if image is None:
             continue
@@ -1284,7 +1286,20 @@ def key_of(group, obj, props):
 
 
 def map_roots():
-    return {name: ET.parse(ROOT / f'assets/tiles/{name}.tmx').getroot() for name in MAPS}
+    """{map name: root} of every map of the levels in MAPS: the level's one map today, each room and cave of a converted level."""
+    return {path.stem: tmx.read(path) for name in MAPS for path in tmx.level_maps(name)}
+
+
+@functools.lru_cache(maxsize=None)
+def level_of(map_name):
+    """The level a measured map belongs to: the map itself when it is a level, else the level that lists the room map (the name itself
+    when none does: a map of a test)."""
+    if map_name in tmx.level_names():
+        return map_name
+    try:
+        return tmx.level_name(tmx.room_file(map_name))
+    except tmx.LayoutError:
+        return map_name
 
 
 def placements(errors, roots=None, flyers=True):
@@ -1597,7 +1612,7 @@ def check_sprite(key, results):
     if tier == 'active':
         worst = {}  # every failing flyer route is named, everything else once
         for row in results:
-            if (key, row[0]) in OUTLINE_EXEMPT:
+            if (key, level_of(row[0])) in OUTLINE_EXEMPT:
                 continue
             route = (row[0], row[ROW_ROUTE]) if len(row) > ROW_ROUTE else None
             if row[ROW_OUTLINE] < ACTIVE_OUTLINE_MIN and (route not in worst or row[ROW_OUTLINE] < worst[route][ROW_OUTLINE]):
@@ -2285,9 +2300,13 @@ FLOOR_PREFIX = 'Floor:'
 
 def floor_placements(root):
     """{(piece, x, y)} of every piece of the map's floor-decor layer, in world px (any one of its tiles places it)."""
-    tileset = next((e for e in root.findall('tileset') if e.get('source') == FLOOR_TSX), None)
     layer = next((e for e in root.findall('layer') if e.get('name') == FLOOR_LAYER), None)
-    if tileset is None or layer is None:
+    if layer is None:
+        return set()
+    tileset = next((e for e in root.findall('tileset') if Path(e.get('source', '')).name == Path(FLOOR_TSX).name), None)   # a room map names it `../parallax/...`
+    if tileset is None:
+        if any(int(v) for v in layer.find('data').text.replace('\n', '').split(',') if v.strip()):
+            raise ValueError(f'the map has a {FLOOR_LAYER} layer with tiles but no tileset {FLOOR_TSX}: its pieces cannot be placed')
         return set()
     spots, _ = sprites.layout('forest/floor')
     first, columns, width = int(tileset.get('firstgid')), sprites.SHEET_COLUMNS, int(layer.get('width'))

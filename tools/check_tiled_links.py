@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import sys
 import xml.etree.ElementTree as ET
+import tmx
 
 ROOT = Path(__file__).resolve().parents[1]
 MAPS = ROOT / 'assets' / 'tiles'
@@ -1377,11 +1378,11 @@ def check_map(path):
     errors += check_falling_traps(root, groups)
     errors += check_decoys(root, groups, side_room_width(path))
     errors += check_caves(groups)
-    if Path(str(path)).resolve().parent == (ROOT / 'assets' / 'tiles').resolve():   # a shipped map; the fixtures of the tests are bare rooms
+    if tmx.is_shipped(path):   # a shipped map (beside the tilesets or in a world folder); the fixtures of the tests are bare rooms
         errors += check_pits_have_deadline(groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
-    errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, path.stem,
+    errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, tmx.level_name(path),
                                  [r for r in groups.get('Rooms', []) if kind(r) == 'Room'], groups.get('Rooms', []))
     errors += check_hanging_vines(root, spawn, collisions)
     errors += check_branches(root, spawn, collisions)
@@ -2402,7 +2403,7 @@ def _reach_rect(o, groups, markers):
 
 def side_room_width(path):
     """The widest side room a map may hold, in px (D261)."""
-    return SIDE_ROOM_WIDTHS.get(Path(str(path)).stem, SIDE_ROOM_WIDTH)
+    return SIDE_ROOM_WIDTHS.get(tmx.level_name(path), SIDE_ROOM_WIDTH)
 
 
 def check_decoys(root, groups, width=SIDE_ROOM_WIDTH):
@@ -2495,11 +2496,21 @@ def check_deadline(path):
     return errors
 
 
+def layout_errors():
+    """What the levels' files get wrong together: both layouts for one level, a missing or unnamed room map, a room name used twice."""
+    try:
+        tmx.check_layout()
+    except tmx.LayoutError as e:
+        return [str(e)]
+    return []
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('maps', nargs='*', type=Path, help='maps to check (default: assets/tiles/*.tmx)')
+    parser.add_argument('maps', nargs='*', type=Path, help='maps to check (default: every shipped map, beside the tilesets or in a world folder)')
     args = parser.parse_args(argv)
-    errors = [e for m in (args.maps or sorted(MAPS.glob('*.tmx'))) for e in check_map(m) + check_branch_roots(m) + check_passages(m) + check_deadline(m)]
+    errors = [] if args.maps else layout_errors()
+    errors += [e for m in (args.maps or tmx.map_files()) for e in check_map(m) + check_branch_roots(m) + check_passages(m) + check_deadline(m)]
     for e in errors:
         print(e, file=sys.stderr)
     return 1 if errors else 0

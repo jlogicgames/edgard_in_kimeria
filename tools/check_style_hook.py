@@ -71,7 +71,7 @@ def named_by_call(payload, candidates):
 
 def touched_by_call(payload, root):
     """Gradle inputs (trap and room gates) the tool call named, changed or not."""
-    maps = tuple(p.relative_to(root).as_posix() for p in (root / 'assets/tiles').glob('*.tmx'))
+    maps = tuple(p.relative_to(root).as_posix() for p in (root / 'assets/tiles').glob('**/*.tmx'))
     return named_by_call(payload, GRADLE_INPUTS + maps)
 
 
