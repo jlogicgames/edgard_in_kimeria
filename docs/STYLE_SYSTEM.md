@@ -51,10 +51,10 @@ skill that is the order of work, and one paragraph in AGENTS.md.**
 
 ## 3. Where systems meet
 
-- **Trap and room.** A trap's `Taught in` (TRAPS.md) and the room card's `Introduces` (ROOM_CARDS.md) name the same
+- **Trap and room.** A trap's `Taught in` (TRAPS.md) and the room card's `Introduces` (`docs/rooms/<room>.md`) name the same
   first meeting. `TrapTeachingRoomTest` holds them together: the teaching room is a shipped room with a card that shows
   the trap, no earlier room shows the type, and a DISGUISED or HIDDEN trap's room introduces its element. The registry
-  in ROOM_CARDS.md groups reskins under one element; a reskin is not novelty (D72) and shares the trap's card family.
+  in ROOM_CARDS.md (the cards themselves are the files of `docs/rooms/`) groups reskins under one element; a reskin is not novelty (D72) and shares the trap's card family.
 - **Room and scenery.** Every forest room but a cave side room (D209) has a foreground, and its lists in `tools/parallax_game.py` change with the room:
   rule B reads the room's objects, a long room is filled in the middle (D153) and a room with a stone takes no canopy (D113),
   all held by `validateParallax`.
@@ -83,7 +83,7 @@ skill that is the order of work, and one paragraph in AGENTS.md.**
 
 ## 4. Card first: the common workflow
 
-1. **Card.** Write the card in its reference document: a trap card (TRAPS.md), a room card (ROOM_CARDS.md), the English
+1. **Card.** Write the card in its reference document: a trap card (TRAPS.md), a room card (`docs/rooms/<room>.md`, format and registry in ROOM_CARDS.md), the English
    text (TEXT_STYLE §6), a sound's purpose (SOUND_DIRECTION).
 2. **Approval.** The author approves the card, and its D-number when it is a new rule, before anything is built.
 3. **Build** with the skill of each system.
@@ -99,7 +99,7 @@ trap card → art and sound (kimeria-art-direction, kimeria-sound, kimeria-parti
 | When | What runs |
 | --- | --- |
 | After every agent edit and at the end of a turn (hooks in `.codex/hooks.json` and `.claude/settings.json`) | `check_sprite_art.py`, `check_named_parameters.py` and `check_allocations.py` (with `--hook` the last two judge uncommitted edits only, base HEAD), and `check_style_hook.py`, which runs only the gates that apply: after an edit, to the changed files that call touched (the tree is shared, so another file's failure does not block it); at the end of a turn, to every changed file: `check_text_style.py` (catalogs, glossary data, TEXT_STYLE.md, `Msg.java`, maps), `check_tiled_links.py` (maps), `check_doc_gaps.py` (docs), `check_skills.py` (skills), `check_contrast.py` (sprites and maps, about 40 s since it composites the scenery layers behind every placement; the hook limit for the dispatcher is 120 s, and a hook that times out reports no failure). For TRAPS.md, ROOM_CARDS.md, `Level.java` and the maps it prints the Gradle command of the JUnit gates instead of running them. |
-| `./gradlew :core:test` | `TrapCatalogTest`, `TrapTeachingRoomTest`, `RoomCardsTest`, `BlindRunnerTest`, `FontSizesTest`, the layout and dialogue tests, `AllocationBudgetTest`. TRAPS.md, ROOM_CARDS.md and `tools/text_style.json` are declared test inputs, so an edit to them alone reruns the tests. |
+| `./gradlew :core:test` | `TrapCatalogTest`, `TrapTeachingRoomTest`, `RoomCardsTest`, `BlindRunnerTest`, `FontSizesTest`, the layout and dialogue tests, `AllocationBudgetTest`. TRAPS.md, ROOM_CARDS.md, the cards in `docs/rooms/` and `tools/text_style.json` are declared test inputs, so an edit to them alone reruns the tests. |
 | `./gradlew :core:check` | the tests plus `validateSpriteArt`, `validateContrast`, `validateParallax`, `validateWindSpots`, `validateNamedParameters`, `validateAllocations`, `validateTextStyle`, `validateDocGaps`, `validateSkills`. The three changed-line gates (`validateAllocations`, `validateNamedParameters`, `validateDocGaps`) judge the whole branch: every line changed since the merge-base with `origin/main`, plus uncommitted edits (`tools/git_base.py`, base `auto`); without `origin/main` they check uncommitted edits only and say so. `validateSpriteArt`, `validateContrast`, `validateTextStyle` and `validateSkills` read the whole tree. The art sources in `art/` are judged like those in `tools/` by `validateSpriteArt` and `validateNamedParameters` (every `art/` script, with or without PIL). |
 | Every pull request to `main` (CI, [`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Seven jobs side by side: `./gradlew :core:test` in four shards (`java-tests (i/4)`, sweeps out); `allocation-tests` (`:core:allocationTest` alone); the other tasks of `./gradlew :core:check` without the Java tests, the allocation tests, the sweeps and the gate-test tasks (`gates`), on a full-history checkout, so `origin/main` exists and the changed-line gates see every line of the pull request; and every Python tool test once (`python -m unittest discover -s tools -p 'test_*.py'`). The two Python jobs install Pillow and numpy first (the contrast and parallax gates and the sprite tool tests need them); the tool-test job also installs `glslang-tools`, with which `test_shaders.py` compiles every shader |
 | Every night on `main` ([`.github/workflows/nightly.yml`](../.github/workflows/nightly.yml)) | `./gradlew :core:sweepTest` in four slices (the `@Sweep` tests, D285); a failure opens or updates an issue labelled `nightly-failure` |

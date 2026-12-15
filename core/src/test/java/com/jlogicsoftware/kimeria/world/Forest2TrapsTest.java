@@ -389,15 +389,14 @@ class Forest2TrapsTest {
     static final float WHOLE_SWEEP_SEEN_S = 3.85f;
 
     /**
-     * The card's retry figures (ROOM_CARDS.md, `forest-canopy`: the thorn vine's first meeting and the retry cost) are the pinned death time,
+     * The card's retry figures (docs/rooms/forest-canopy.md: the thorn vine's first meeting and the retry cost) are the pinned death time,
      * so a stale card number fails.
      */
     @Test void theCardsVineRetryFiguresAreThePinnedValue() throws Exception {
         java.nio.file.Path root = java.nio.file.Paths.get("").toAbsolutePath();
         while (root != null && !java.nio.file.Files.isRegularFile(root.resolve("docs/ROOM_CARDS.md"))) root = root.getParent();
         assertNotNull(root);
-        String text = java.nio.file.Files.readString(root.resolve("docs/ROOM_CARDS.md"));
-        String card = text.substring(text.indexOf("### forest-canopy"), text.indexOf("### forest-boss"));
+        String card = java.nio.file.Files.readString(root.resolve("docs/rooms/forest-canopy.md"));
         var m1 = java.util.regex.Pattern.compile("thorn-vine: beat 3, retry (\\d+\\.\\d+) s").matcher(card);
         var m2 = java.util.regex.Pattern.compile("death at the vine (\\d+\\.\\d+) s at the soonest").matcher(card);
         assertTrue(m1.find() && m2.find(), "the card states the vine's retry twice");

@@ -87,6 +87,12 @@ class StyleHookTest(unittest.TestCase):
         _, _, edit, _ = hook.run(self.root, {'hook_event_name': 'PostToolUse',
                                              'tool_input': {'file_path': str(self.root / 'docs/ROOM_CARDS.md')}})
         self.assertIn('docs/ROOM_CARDS.md', edit)
+        self.write('docs/rooms/forest-0-lever.md')
+        _, _, card_edit, _ = hook.run(self.root, {'hook_event_name': 'PostToolUse',
+                                                 'tool_input': {'file_path': str(self.root / 'docs/rooms/forest-0-lever.md')}})
+        self.assertIn('docs/rooms/forest-0-lever.md', card_edit, 'a room card is an input of the room gates (#977)')
+        _, _, at_stop_card, _ = hook.run(self.root, {'hook_event_name': 'Stop'})
+        self.assertIn('RoomCardsTest', at_stop_card)
 
     def test_the_real_gate_table_routes_paths(self):
         routes = {name: applies for name, applies, _ in self.saved}
