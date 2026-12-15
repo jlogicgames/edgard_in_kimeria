@@ -47,6 +47,8 @@ public final class LevelBaselineDump {
         final float x, y, w, h;
         Cell(String path, float x, float y, float w, float h) { this.path = path; this.x = x; this.y = y; this.w = w; this.h = h; }
         String text() { return path + "@" + num(x) + "," + num(y) + "," + num(w) + "," + num(h); }
+        /** The picture's origin, written as {@code TiledMapData.tileSource} writes it. */
+        String source() { return path + "@" + (int) x + "," + (int) y; }
     }
 
     /** One room: its name, kind and bounds in level coordinates. */
@@ -92,35 +94,55 @@ public final class LevelBaselineDump {
     }
 
     /**
-     * A grid in row-major cell tokens with its size: the play layer is {@code backgroundGrid}, a scenery layer its {@code gids}. A cell is
-     * {@code 0} (empty), or the short sha256 of the picture its gid resolves to ({@code TiledMapData.tileSource}: image, x, y), with the
-     * flip bits after it, or {@code none} when the gid resolves to no picture. The gid number never enters the text: a room map that numbers
+     * A grid in row-major cell tokens with its size. A cell is {@code 0} (empty), or the short sha256 of the picture the game draws
+     * there (image, x, y): for the play layer ({@code backgroundGrid}) what {@code TiledMapData.tile} gives, for a scenery layer the
+     * region in {@code SceneryLayer.cells}, checked against {@code tileSource(gids[i])}; the flip bits come after it (play layer), or
+     * {@code none} when no picture is drawn. The gid number never enters the text: a room map that numbers
      * its tilesets differently reads the same when it draws the same pictures. {@code legend} maps each token to its source, sorted.
      */
     private record Grid(String name, int columns, int rows, String[] cells, String header, String legend) { }
 
-    /** Turns gids into tokens; collects the legend of the tokens it gave. */
+    /** Turns the pictures the game draws into tokens; collects the legend of the tokens it gave. */
     private static final class Tokens {
         private final TiledMapData map;
-        private final Map<Integer, String> byGid = new java.util.HashMap<>();
         private final TreeMap<String, String> legend = new TreeMap<>();
         Tokens(TiledMapData map) { this.map = map; }
 
-        String of(int gid) {
-            if (gid == 0) return "0";
-            return byGid.computeIfAbsent(gid, g -> {
-                int flags = g & ~0x0FFFFFFF;
-                TiledMapData.TileSource src = map.tileSource(g);
-                String text = src == null ? "none" : src.image() + "@" + src.x() + "," + src.y();
-                String token = src == null ? "none" : sha(text).substring(0, SHORT);
-                legend.put(token, text);
-                return flags == 0 ? token : token + "/f" + Integer.toHexString(flags >>> 28);
-            });
+        private String token(String text, int flags) {
+            String token = text == null ? "none" : sha(text).substring(0, SHORT);
+            legend.put(token, text == null ? "none" : text);
+            return flags == 0 ? token : token + "/f" + Integer.toHexString(flags >>> 28);
         }
 
-        String[] cells(int[] gids) {
+        /** The play grid, as the game draws it: {@link TiledMapData#tile} (the first tileset only), flip bits kept after the token. */
+        String[] play(int[] gids) {
             String[] out = new String[gids.length];
-            for (int i = 0; i < gids.length; i++) out[i] = of(gids[i]);
+            for (int i = 0; i < gids.length; i++) {
+                int gid = gids[i];
+                if (gid == 0) { out[i] = "0"; continue; }
+                TextureRegion r = map.tile(gid);
+                out[i] = token(r instanceof Cell c ? c.source() : null, gid & ~0x0FFFFFFF);
+            }
+            return out;
+        }
+
+        /**
+         * A scenery layer, as the game draws it: the region in {@code cells[i]} (the stub's image and rectangle). It must agree with
+         * {@code tileSource(gids[i])}, which {@code WindSpots} reads through {@code gids}; one present without the other, or two pictures, fails.
+         */
+        String[] scenery(SceneryLayer l) {
+            String[] out = new String[l.cells.length];
+            for (int i = 0; i < out.length; i++) {
+                TextureRegion r = l.cells[i];
+                int gid = l.gids[i];
+                TiledMapData.TileSource src = gid == 0 ? null : map.tileSource(gid);
+                String viaGid = src == null ? null : src.image() + "@" + src.x() + "," + src.y();
+                String viaCell = r == null ? null : r instanceof Cell c ? c.source() : "(not a stub region)";
+                String at = "layer " + l.name + " cell " + i + " (column " + i % l.columns + ", row " + i / l.columns + ")";
+                if (!java.util.Objects.equals(viaGid, viaCell))
+                    throw new IllegalStateException(at + ": cells[] holds " + viaCell + " but tileSource(gids[]=" + gid + ") is " + viaGid);
+                out[i] = viaCell == null ? "0" : token(viaCell, 0);
+            }
             return out;
         }
 
@@ -136,7 +158,7 @@ public final class LevelBaselineDump {
         Tokens play0 = new Tokens(map);
         int[] play = new int[map.widthTiles * map.heightTiles];
         for (int r = 0; r < map.heightTiles; r++) for (int c = 0; c < map.widthTiles; c++) play[r * map.widthTiles + c] = map.backgroundGrid[r][c];
-        String[] playCells = play0.cells(play);
+        String[] playCells = play0.play(play);
         out.add(new Grid(PLAY, map.widthTiles, map.heightTiles, playCells, "tilelayer " + PLAY + " size=" + map.widthTiles + "x" + map.heightTiles
             + " tile=" + map.tileWidth + "x" + map.tileHeight, play0.legendText()));
         for (SceneryLayer l : map.sceneryLayers) {
@@ -144,7 +166,7 @@ public final class LevelBaselineDump {
                 + " parallax=" + l.parallaxX + "," + l.parallaxY + " opacity=" + num(l.opacity) + " drift=" + num(l.driftX) + " wrap=" + num(l.wrapX) + " props={");
             new TreeMap<>(l.properties).forEach((k, v) -> h.append(k).append('=').append(v).append(';'));
             Tokens t = new Tokens(map);
-            String[] cells = t.cells(l.gids);
+            String[] cells = t.scenery(l);
             out.add(new Grid(l.name, l.columns, l.rows, cells, h.append('}').toString(), t.legendText()));
         }
         return out;
