@@ -67,6 +67,22 @@ class LevelBaselineTest {
         check("levels.digest", digest.toString());
     }
 
+    /** A save names map objects by id and the split keeps every id (D286): an id used twice in a level would name two objects. */
+    @Test void everyObjectIdIsUniqueInsideItsLevel() {
+        for (String level : KimeriaGame.levelNames()) {
+            TiledMapData map = LevelBaselineDump.load(level);
+            java.util.Map<Integer, String> seen = new java.util.HashMap<>();
+            List<String> repeats = new ArrayList<>();
+            new TreeSet<>(map.objectGroups.keySet()).forEach(group -> {
+                for (TiledObject o : map.objectGroups.get(group)) {
+                    String first = seen.putIfAbsent(o.id, group + " " + o.type + " '" + o.name + "' x=" + o.x);
+                    if (first != null) repeats.add("id " + o.id + ": " + first + " and " + group + " " + o.type + " '" + o.name + "' x=" + o.x);
+                }
+            });
+            assertTrue(repeats.isEmpty(), level + " repeats an object id (D286):\n" + String.join("\n", repeats));
+        }
+    }
+
     @Test void theDumpIsDeterministic() {
         TiledMapData one = LevelBaselineDump.load("forest-0"), two = LevelBaselineDump.load("forest-0");
         assertEquals(LevelBaselineDump.full("forest-0", one), LevelBaselineDump.full("forest-0", two));
