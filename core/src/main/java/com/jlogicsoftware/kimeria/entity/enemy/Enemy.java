@@ -4,12 +4,15 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
+import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.physics.CollisionUtils;
 import com.jlogicsoftware.kimeria.physics.GravityBody;
 import com.jlogicsoftware.kimeria.world.Level;
+
+import java.util.List;
 
 /** Port of Dart's {@code Enemy} base class. */
 public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements GravityBody {
@@ -209,6 +212,42 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
 
     /** Switches to the enemy's defeat animation; the enemy is removed once it finishes. */
     protected abstract void setDefeated();
+
+    /** The length of a warning of {@code base} seconds as the longer-warnings assist has it: the shared sample every monster's wind-up takes once. */
+    protected float warningSeconds(float base) {
+        TrapWarnings warnings = game.trapWarnings();
+        return warnings != null ? warnings.duration(base) : base;
+    }
+
+    /** True when {@code box} overlaps any of {@code rects} (the load-time checks). */
+    protected static boolean hits(Rectangle box, List<Rectangle> rects) {
+        for (Rectangle r : rects) if (r.overlaps(box)) return true;
+        return false;
+    }
+
+    /** It stays in its range, but one a leap or a lunge left past an end ({@code was} the x before the move) may come back in, and is never snapped back. */
+    protected void clampToRange(float was) {
+        float low = Math.min(rangeNeg, was), high = Math.max(rangePos, was);
+        if (position.x < low) position.x = low;
+        else if (position.x > high) position.x = high;
+    }
+
+    /** The sum of a timed sequence's step lengths. */
+    protected static float totalOf(float[] seconds) {
+        float total = 0;
+        for (float s : seconds) total += s;
+        return total;
+    }
+
+    /** The step of the timed sequence {@code seconds} that {@code clock} is in; the last once it is past the end (the notice's body language). */
+    protected static int stepAt(float clock, float[] seconds) {
+        float elapsed = 0;
+        for (int i = 0; i < seconds.length; i++) {
+            elapsed += seconds[i];
+            if (clock < elapsed) return i;
+        }
+        return seconds.length - 1;
+    }
 
     /** Subclasses implement their own AI/physics tick here. */
     public abstract void updateEnemy(float dt);

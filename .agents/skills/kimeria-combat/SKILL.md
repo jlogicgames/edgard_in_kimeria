@@ -75,8 +75,8 @@ does, a burst or blast does not (the mosquito swarm is the accepted exception: k
    mobs), which does all of this; its body is a cell of its own sheet, listed in `BODY_SWEEP`. A monster with its own death pose and a
    body sheet extends `BodyEnemy` (the beetle, hedgehog, snail, spider, wolf, owl, magpie and flying beetle, #977): it does the fall, the stomp,
    the rock or twitch when any actor moves through it (`Remains.moverNear`), the crumble, the burn and the death's puff timing, and the monster gives
-   only what differs: `drawPoof`, `beginBurn`, `isRemains`, its chips (the constructor), and a small hook where it truly differs (`answers`, `rocks`, `settle`, `slide`, `finish`,
-   `react`, `rest`); its own `update` calls `updateBody` once it is dead or burning, and `die()` calls `startBody()`. Copy none of that into a new monster. Otherwise implement `Remains` yourself:
+   only what differs: `drawPoof`, `drawBody` (`drawSwung` for most), `isRemains`, its chips and its dead and burn states (the constructor), and a small hook where it truly differs (`entered`, `strike`,
+   `answers`, `rocks`, `settle`, `slide`, `finish`, `react`, `rest`, `fadeClock`); its own `update` calls `updateBody` once it is dead or burning, and `die()` calls `startBody()`. Copy none of that into a new monster. Otherwise implement `Remains` yourself:
    stay in the level as a defeated enemy; react when any actor moves through it (`Remains.moverNear`) (a small body rocks with the shared `RemainsSwing`, a big body twitches); `crumble()` for the sword and a stomp (the stomp bounces the hero), `burnUp()` for a fireball or a thrown torch
    (both fly on, unspent); a stone and other thrown objects pass straight through a body, which they neither crumble nor burn (D119). The `Player`, `Carryable` and `Fireball` loops already call these (the swing that killed a
    monster skips its body); do not add a hurtbox.

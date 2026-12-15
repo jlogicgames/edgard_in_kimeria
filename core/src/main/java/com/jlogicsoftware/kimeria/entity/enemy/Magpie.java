@@ -72,12 +72,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     /** The notice in body language: head cocked, a rattling call, cocked, call, cocked (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {COCK, CALL, COCK, CALL, COCK};
     private static final float[] NOTICE_SECONDS = {.1f, .1f, .1f, .1f, .1f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** The throw frame holds this long; the reload runs from the throw, harmless and not scaled by the assist. */
     public static final float THROW_SECONDS = .15f, RELOAD_SECONDS = 2f;
     private static final float RELOAD_FRAME_SECONDS = .4f;
@@ -145,7 +140,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES + 1];
     private final TextureRegion[] coneFrames = new TextureRegion[CONE_FRAMES], shadowFrames = new TextureRegion[FallingStone.SHADOW_FRAMES];
-    private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
     private final boolean trunkLeft;
     private final float[] pathScratch = new float[SIDES];
@@ -153,7 +147,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private float landClock;
     private boolean gone, landed;
     private float playClock, lostClock, reloadLeft, warningTotal;
-    private int noticeStep;
 
     // The spot, fixed at the commit, and the shadow that grows there (D71: seen in time to stop; it is the warning).
     private boolean shadowOn;
@@ -220,12 +213,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         enter(State.PLAY);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = flameDue = 0;
-        noticeStep = 0;
-    }
-
     @Override
     public void update(float dt) {
         if (!game.isGameStarted() || isRemoved()) return;
@@ -271,12 +258,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.AIM);
     }
 
@@ -316,8 +298,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private void commit() {
         enter(State.WINDUP);
         faceHero();
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         chooseSpot();
         shadowOn = true;
         shadowClock = 0;
@@ -593,13 +574,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         die();
     }
 
-    /** The sword kills it in any state, with the light spray of D65 (through {@link Enemy#hitBySword}); on the body, it crumbles it. */
-    @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) { crumble(); return; }
-        super.hitBySword(level);
-    }
-
     /** Killed: it falls from its bough and lies with its wings open (D101). Killed winding up, it throws nothing; a cone in flight flies on. */
     private void die() {
         if (current == State.WINDUP) shadowOn = false;
@@ -644,7 +618,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     public void render(Batch batch) {
         if (shadowOn) renderShadow(batch);
         if (!gone) {
-            if (current == State.DEAD || current == State.BURN) renderBody(batch);
+            if (current == State.DEAD || current == State.BURN) renderBody(batch, frames[frameIndex()]);
             else {
                 TextureRegion frame = frames[frameIndex()];
                 if (facingRight) batch.draw(frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
@@ -681,22 +655,8 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         }
     }
 
-    private void renderBody(Batch batch) {
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y;
-        float scaleX = facingRight ? 1 : -1;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[frameIndex()], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     // ---- load-time checks (D221) -----------------------------------------------------------------------------------------
 
@@ -746,10 +706,4 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         }
         return null;
     }
-
-    private static boolean hits(Rectangle box, List<Rectangle> rects) {
-        for (Rectangle r : rects) if (r.overlaps(box)) return true;
-        return false;
-    }
-
 }

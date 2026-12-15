@@ -102,12 +102,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     /** The notice in body language: clap (dropped), open, clap (dropped), head tipped down (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {CLAP, FLY1, CLAP, TIP};
     private static final float[] NOTICE_SECONDS = {.15f, .1f, .1f, .15f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** A clap drops the drawn body this many px (the hitbox stays). */
     private static final float CLAP_DROP = 3;
     /** The wind-up's blink between its own colours and the bright frame quickens from the first period to the second. */
@@ -129,7 +124,6 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         WINDUP_LONG_SOUND = "flying_beetle_windup_long", DIVE_SOUND = "flying_beetle_dive";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
-    private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
     /** What its line crosses and it flies over (D146); set once at load, empty on a clear line. */
     private Rectangle[] climbed = NOTHING;
@@ -137,7 +131,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private float beatClock, outOfBand, blinkClock, speckDue, lineDue, warningTotal;
     /** The dive reached the locked spot (nothing stopped it): its burst is cut at the drawn surface, whatever happens to it. */
     private boolean brightFrame, burstDue, arrived;
-    private int beat, noticeStep;
+    private int beat;
     /** The dive, locked at the commit: from the body's middle where it hangs to its middle where it bursts, over a surface. */
     private float diveFromX, diveFromY, diveToX, diveToY, diveSurface;
 
@@ -337,10 +331,9 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         enter(State.PATROL);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = beatClock = blinkClock = speckDue = lineDue = outOfBand = flameDue = 0;
-        beat = noticeStep = 0;
+    @Override protected void entered() {
+        beatClock = blinkClock = speckDue = lineDue = outOfBand = 0;
+        beat = 0;
         brightFrame = burstDue = arrived = false;
     }
 
@@ -386,12 +379,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
     }
 
@@ -465,8 +453,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         enter(State.WINDUP);
         diveFromX = cx; diveFromY = cy; diveToX = heroX; diveToY = endY; diveSurface = surface;
         if (Math.abs(heroX - cx) >= 1) facingRight = heroX > cx;
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
         return true;
     }
@@ -549,14 +536,10 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
 
     /**
      * The sword bursts it at once in every state, and the swinging hero is always caught, also at the tip of his reach where
-     * the blast's shape would just miss him (D145, D148); on the body, it crumbles it (D101). A stomp that bursts it catches
-     * its hero the same way.
+     * the blast's shape would just miss him (D145, D148). A stomp that bursts it catches its hero the same way.
      */
     @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) crumble();
-        else burst(true);
-    }
+    protected void strike(Level level) { burst(true); }
 
     /** Killed quietly: it turns over and falls, to lie as a body (D101); the poof follows a moment later ({@link #POOF_DELAY}). */
     private void die() {
@@ -629,7 +612,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) { renderBody(batch); return; }
+        if (current == State.DEAD || current == State.BURN) { renderBody(batch, frames[DEAD_FRAME]); return; }
         if (summon == null) draw(batch); // a live summoned one is drawn by its boss, in front of the treant
     }
 
@@ -647,24 +630,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
      * The body: the cross-fade from the active {@code dead} frame into the body sheet, the swing about the bottom of the shell,
      * and while burning a darkening tint. Nothing allocates; the batch colour is put back.
      */
-    private void renderBody(Batch batch) {
-        // Facing left the frame is mirrored about its origin by a negative scale; this x puts the mirrored frame where Actor's
-        // mirror about pivotX() puts it, so the pivot stays under the shell either way.
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y;
-        float scaleX = facingRight ? 1 : -1;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, FRAME_HEIGHT, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, PIVOT_X, FRAME_HEIGHT, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     /**
      * The load checks (D145, D146), on the 40x32 monster whatever the object's size, all along its route: its range inside the
