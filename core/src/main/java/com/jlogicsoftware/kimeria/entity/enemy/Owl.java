@@ -9,10 +9,8 @@ import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.OwlFx;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
-import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.OwlBough;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.List;
@@ -44,7 +42,7 @@ import java.util.Map;
  * by the sword or a stomp and burnt by a fireball or a torch; a stone flies through it (D119). Its effects are {@link OwlFx}; its
  * sprites are one strip ({@link SpriteSheets#MONSTER_OWL}). World Y grows downward: the floor line is the body's bottom edge.
  */
-public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
+public class Owl extends BodyEnemy<Owl.State> {
     /** {@code SHUT}, {@code LIDS}, {@code OPEN}: the clock on the bough; {@code DIVE}, {@code RETURN}: the act; {@code DEAD}, {@code BURN}: the body. */
     public enum State { SHUT, LIDS, OPEN, DIVE, RETURN, DEAD, BURN }
 
@@ -76,16 +74,10 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
     /** Sight is traced from the eyes to the hero's head, chest or feet in steps this long (px); the 2 px probe is as the magpie's. */
     private static final float SIGHT_STEP = 4, HEAD_INSET = 3, FEET_INSET = 3, PROBE = 2, PROBE_HALF = 1;
 
-    /** The death: the poof starts this long after the hit. The active {@code dead} frame holds this long, then cross-fades into the body sheet (D101). */
-    public static final float POOF_DELAY = .08f;
+    /** The active {@code dead} frame holds this long, then cross-fades into the body sheet (D101). */
     public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
-    /** The body rocks when the hero's body enters its box grown this many px left and right (D101). */
-    public static final float NEAR_REACH = 6;
     /** The pivot, in the 32x32 frame facing right: the middle of the bottom of the lying body. */
     private static final float PIVOT_X = LYING_X + LYING_WIDTH / 2f, PIVOT_Y = FRAME_HEIGHT;
-    public static final float BURN_SECONDS = .3f;
-    private static final float BURN_FLAMES_PER_SECOND = 70, CHAR_TINT = .15f;
-    private static final float LANDING_TOLERANCE = 2;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 12;
 
     /** The load check: the floor under the perch lies at least this far below the bird's feet line, for its body to fall on. */
@@ -97,7 +89,6 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
 
     static final String NOTICE_SOUND = "owl_notice", LIDS_SOUND = "owl_lids", LIDS_LONG_SOUND = "owl_lids_long", DIVE_SOUND = "owl_dive",
         DEATH_SOUND = "bounce";
-    public static final String CRUMBLE_SOUND = "remains_crumble", BURN_SOUND = "remains_burn";
 
     private static final Hitbox STANDING_HITBOX = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT), LYING_HITBOX = Hitbox.rect(LYING_X, LYING_Y, LYING_WIDTH, LYING_HEIGHT);
 
@@ -105,21 +96,17 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
     private final TextureRegion bodyFrame;
     private final float spawnX, spawnY, phase;
     private final boolean trunkLeft;
-    private final RemainsSwing swing = new RemainsSwing();
-    private final Rectangle heroScratch = new Rectangle(), boxScratch = new Rectangle(), nearScratch = new Rectangle(), moverScratch = new Rectangle();
-    private Level level;
-    private boolean inQuickSand;
-    private Escalator currentEscalator;
-    private float flameDue, deadClock, landClock;
-    private boolean heroNear, moverNear, poofDone, landed;
+    private final Rectangle boxScratch = new Rectangle(), nearScratch = new Rectangle();
+    private float landClock;
+    private boolean landed;
 
     // The clock, the look and the dive.
-    private float stateClock, warningTotal, lookClock, flapClock, shedDue;
+    private float warningTotal, lookClock, flapClock, shedDue;
     private boolean noticed, looking, hitPending;
     private float diveX, diveY, targetX, targetY, fromX, fromY;
 
     public Owl(Assets assets, GameContext game, float x, float y, float w, float h, boolean trunkLeft, float phase) {
-        super(assets, game, "owl", x, y, w, h, 0, 0, State.class);
+        super(assets, game, "owl", x, y, w, h, 0, 0, State.class, OwlFx.OWL_CHIPS);
         spawnX = x;
         spawnY = y;
         this.trunkLeft = trunkLeft;
@@ -130,8 +117,6 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
         facingRight = trunkLeft;
         startClock();
     }
-
-    public void setLevel(Level level) { this.level = level; }
 
     public State state() { return current; }
     public boolean trunkLeft() { return trunkLeft; }
@@ -146,14 +131,11 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
     public boolean looking() { return looking; }
     /** Seconds of the first look and hoot left (0 outside it). */
     public float lookLeft() { return lookClock; }
-    public float rockAngle() { return swing.angle(); }
     /** The owl's eyes: where its sight starts. */
     public float eyeX() { return position.x + (facingRight ? EYE_X : SIDES * pivotX() - EYE_X); }
     public float eyeY() { return position.y + EYE_Y; }
 
     /** The floor line the bird stands on: the bottom of its frame. */
-    public float floorY() { return position.y + hitbox.offsetY + hitbox.height; }
-    public float centreX() { return hitboxBoundsInto(bodyScratch).x + hitbox.width / 2f; }
     private float centreY() { return hitboxBoundsInto(bodyScratch).y + hitbox.height / 2f; }
 
     @Override
@@ -192,11 +174,7 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
     public void update(float dt) {
         if (!game.isGameStarted() || isRemoved()) return;
         if (current == State.DEAD || current == State.BURN) {
-            deadClock += dt;
-            if (!poofDone && deadClock >= POOF_DELAY) poof();
-            if (fall(dt)) return;
-            if (current == State.DEAD) lie(dt);
-            else burn(dt);
+            updateBody(dt, current == State.DEAD);
             return;
         }
         updateEnemy(dt);
@@ -218,8 +196,6 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
             default -> { }
         }
     }
-
-    private boolean heroPresent() { return player != null && !player.isRemoved() && player.canLeaveRoom(); }
 
     // ---- the clock, the look and the strike -------------------------------------------------------------------------------
 
@@ -350,92 +326,20 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
 
     // ---- death and the body (D101) -------------------------------------------------------------------------------------------
 
-    private void poof() {
-        poofDone = true;
-        if (level != null) level.owlFx().poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR);
-    }
+    @Override
+    protected void drawPoof() { level.owlFx().poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR); }
 
-    /** The bird falls from where it was to the floor below and lies there; the body is Remains once it has landed. True when it left the room. */
-    private boolean fall(float dt) {
-        if (level == null) return false;
-        velocity.x = 0;
-        applyGravity(dt);
-        checkVerticalCollisions(level, dt);
+    @Override protected void beginBurn() { enter(State.BURN); }
+    @Override public boolean isRemains() { return current == State.DEAD && landed && !isRemoved(); }
+    /** Nothing about the body answers until the bird has landed: no clock, no stomp, no rock. */
+    @Override protected boolean answers() { return landed; }
+
+    /** The bird falls from where it was to the floor below and lies there; the body is Remains once it has landed. */
+    @Override
+    protected void settle(float dt) {
+        super.settle(dt);
         if (isOnGround() && !landed) { landed = true; hitbox = LYING_HITBOX; velocity.y = 0; landClock = 0; }
         if (landed) landClock += dt;
-        Rectangle room = level.currentRoomBounds();
-        if (position.y <= room.y + room.height) return false;
-        removeFromParent();
-        return true;
-    }
-
-    private void lie(float dt) {
-        if (!landed) return;
-        stateClock += dt;
-        if (heroPresent() && stompedOn()) { player.velocity.y = -BOUNCE_HEIGHT; crumble(); return; }
-        boolean near = heroPresent() && heroNear();
-        if (near && !heroNear) push();
-        heroNear = near;
-        // D119: anyone moving through the body rocks it, not only the hero (monsters, the boss).
-        Enemy<?> mover = Remains.moverNear(level, this, grownBox(), moverScratch);
-        if (mover != null && !moverNear) swing.push(Math.signum(mover.velocity.x));
-        moverNear = mover != null;
-        swing.update(dt);
-    }
-
-    /** The body's box grown {@link #NEAR_REACH} left and right, in {@code nearScratch}. */
-    private Rectangle grownBox() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        body.set(body.x - NEAR_REACH, body.y, body.width + SIDES * NEAR_REACH, body.height);
-        return body;
-    }
-
-    private boolean heroNear() {
-        return grownBox().overlaps(player.hitboxBoundsInto(heroScratch));
-    }
-
-    private boolean stompedOn() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        return body.overlaps(player.hitboxBoundsInto(heroScratch)) && player.velocity.y > 0
-            && player.previousFeetY() <= body.y + LANDING_TOLERANCE;
-    }
-
-    private void push() {
-        Rectangle hero = player.hitboxBoundsInto(heroScratch);
-        float direction = player.velocity.x != 0 ? Math.signum(player.velocity.x) : hero.x + hero.width / 2f < centreX() ? 1 : -1;
-        swing.push(direction);
-    }
-
-    private void burn(float dt) {
-        stateClock += dt;
-        float cx = centreX(), floor = floorY();
-        flameDue += BURN_FLAMES_PER_SECOND * dt;
-        while (flameDue >= 1) { flameDue -= 1; if (level != null) level.remainsFx().burnFlame(cx, floor); }
-        if (stateClock >= BURN_SECONDS) {
-            if (level != null) level.remainsFx().burnOut(cx, floor);
-            removeFromParent();
-        }
-    }
-
-    @Override public boolean isRemains() { return current == State.DEAD && landed && !isRemoved(); }
-    @Override public Rectangle remainsInto(Rectangle out) { return hitboxBoundsInto(out); }
-
-    @Override
-    public void crumble() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        if (level != null) level.remainsFx().crumble(centreX(), floorY(), OwlFx.OWL_CHIPS);
-        if (game.playSounds()) game.playSound(CRUMBLE_SOUND);
-        removeFromParent();
-    }
-
-    @Override
-    public void burnUp() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        enter(State.BURN);
-        if (level != null) level.remainsFx().burnGlow(centreX(), floorY(), BURN_SECONDS);
-        if (game.playSounds()) game.playSound(BURN_SOUND);
     }
 
     /** A fireball, a thrown stone or torch ({@code gotHit}) kills it in any state; a stomp only bounces the hero; touch is harmless (its touch is the dive's). */
@@ -456,12 +360,8 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
     /** Killed: it falls from where it is and lies with one wing spread (D101). A dive in the air ends with it: the touch it had found is void. */
     private void die() {
         enter(State.DEAD);
-        pendingRemoval = true;
-        hitPending = looking = false;
-        poofDone = heroNear = moverNear = landed = false;
-        swing.reset();
-        deadClock = 0;
-        velocity.setZero();
+        startBody();
+        hitPending = looking = landed = false;
         setOnGround(false);
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
@@ -507,7 +407,7 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
         float scaleX = facingRight ? 1 : -1;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? 1f - (1f - CHAR_TINT) * Math.min(1f, stateClock / BURN_SECONDS) : 1f;
+        float tint = current == State.BURN ? charTint() : 1f;
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[frameIndex()], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
@@ -610,9 +510,4 @@ public class Owl extends Enemy<Owl.State> implements CollideBody, Remains {
         return false;
     }
 
-    @Override public Hitbox hitbox() { return hitbox; }
-    @Override public boolean isInQuickSand() { return inQuickSand; }
-    @Override public void setInQuickSand(boolean value) { inQuickSand = value; }
-    @Override public Escalator currentEscalator() { return currentEscalator; }
-    @Override public void setCurrentEscalator(Escalator escalator) { currentEscalator = escalator; }
 }

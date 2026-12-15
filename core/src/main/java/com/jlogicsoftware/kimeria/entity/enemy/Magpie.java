@@ -13,7 +13,6 @@ import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.MagpieBough;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.physics.ProjectileStep;
 import com.jlogicsoftware.kimeria.world.Level;
 
@@ -51,7 +50,7 @@ import java.util.Map;
  * torch; a stone flies through it (D119). Its effects are {@link com.jlogicsoftware.kimeria.effects.MagpieFx}; its sprites are one
  * strip ({@link SpriteSheets#MONSTER_MAGPIE}). World Y grows downward: the floor line is the body's bottom edge, a smaller Y is higher.
  */
-public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains, Breakable {
+public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     /** {@code PLAY}: tosses its cone; {@code AIM}: aware, ready (it plays with the cone while the hero stands still); {@code DEAD}: the body. */
     public enum State { PLAY, NOTICE, AIM, WINDUP, THROW, RELOAD, DEAD, BURN }
 
@@ -127,16 +126,10 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     public static final float SHADOW_WIDTH = SpriteSheets.TRAP_SHADOW.width(), SHADOW_HEIGHT = SpriteSheets.TRAP_SHADOW.height();
     private static final float SHADOW_PROBE = .5f;
 
-    /** The death: the poof starts this long after the hit. The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101). */
-    public static final float POOF_DELAY = .08f;
+    /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101). */
     public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
-    /** The body rocks when the hero's body enters its box grown this many px left and right (D101). */
-    public static final float NEAR_REACH = 6;
     /** The pivot, in the 32x24 frame facing right: the middle of the bottom of the lying body. */
     private static final float PIVOT_X = BODY_X + BODY_WIDTH / 2f, PIVOT_Y = FRAME_HEIGHT;
-    public static final float BURN_SECONDS = .3f;
-    private static final float BURN_FLAMES_PER_SECOND = 70, CHAR_TINT = .15f;
-    private static final float LANDING_TOLERANCE = 2;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 10;
 
     /** The load check: the floor under the perch lies this far below the bird's feet line (about 160 px), the toss needs this much room above. */
@@ -158,15 +151,10 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     private final float spawnX, spawnY;
     private final boolean trunkLeft;
     private final float[] pathScratch = new float[SIDES];
-    private final Rectangle heroScratch = new Rectangle(), boxScratch = new Rectangle(), nearScratch = new Rectangle(), moverScratch = new Rectangle(),
-        coneScratch = new Rectangle();
-    private Level level;
-    private boolean inQuickSand;
-    private Escalator currentEscalator;
-    private final RemainsSwing swing = new RemainsSwing();
-    private float flameDue, deadClock, landClock;
-    private boolean heroNear, moverNear, poofDone, gone, landed;
-    private float stateClock, playClock, lostClock, reloadLeft, warningTotal;
+    private final Rectangle boxScratch = new Rectangle(), nearScratch = new Rectangle(), coneScratch = new Rectangle();
+    private float landClock;
+    private boolean gone, landed;
+    private float playClock, lostClock, reloadLeft, warningTotal;
     private int noticeStep;
 
     // The spot, fixed at the commit, and the shadow that grows there (D71: seen in time to stop; it is the warning).
@@ -181,7 +169,7 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     private boolean sparkTip;
 
     public Magpie(Assets assets, GameContext game, float x, float y, float w, float h, boolean trunkLeft) {
-        super(assets, game, "magpie", x, y, w, h, 0, 0, State.class);
+        super(assets, game, "magpie", x, y, w, h, 0, 0, State.class, com.jlogicsoftware.kimeria.effects.MagpieFx.MAGPIE_CHIPS);
         spawnX = x;
         spawnY = y;
         this.trunkLeft = trunkLeft;
@@ -195,8 +183,6 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
         current = State.PLAY;
     }
 
-    public void setLevel(Level level) { this.level = level; }
-
     public State state() { return current; }
     public boolean trunkLeft() { return trunkLeft; }
     public float warningTotal() { return warningTotal; }
@@ -204,7 +190,6 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     public float warningRemaining() { return current == State.WINDUP ? Math.max(0, warningTotal - stateClock) : 0; }
     /** Seconds of reload left (0 when it is ready to throw again). */
     public float reloadLeft() { return reloadLeft; }
-    public float rockAngle() { return swing.angle(); }
     public boolean coneActive() { return coneActive; }
     /** The cone's core centre (valid while {@link #coneActive()}). */
     public float coneX() { return coneX; }
@@ -221,8 +206,6 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     public boolean burstActive() { return burstLeft > 0; }
 
     /** The floor line the bird stands on: the bottom of its frame. */
-    public float floorY() { return position.y + hitbox.offsetY + hitbox.height; }
-    public float centreX() { return hitboxBoundsInto(bodyScratch).x + hitbox.width / 2f; }
     /** Where the cone is born: its beak, mirrored about the body's centre when it faces left. */
     public float beakX() { return facingRight ? position.x + BEAK_X : position.x + SIDES * pivotX() - BEAK_X; }
     public float beakY() { return position.y + BEAK_Y; }
@@ -253,11 +236,7 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
         if (isRemoved()) return;
         if (gone) { if (!coneActive && !hitPending && burstLeft <= 0) removeFromParent(); return; }
         if (current == State.DEAD || current == State.BURN) {
-            deadClock += dt;
-            if (!poofDone && deadClock >= POOF_DELAY) poof();
-            if (fall(dt)) return;
-            if (current == State.DEAD) lie(dt);
-            else burn(dt);
+            updateBody(dt, current == State.DEAD);
             return;
         }
         updateEnemy(dt);
@@ -278,8 +257,6 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
             default -> { }
         }
     }
-
-    private boolean heroPresent() { return player != null && !player.isRemoved() && player.canLeaveRoom(); }
 
     private boolean heroMoving() { return Math.abs(player.velocity.x) > MOVING_SPEED; }
 
@@ -586,98 +563,27 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
 
     // ---- death and the body (D101) -------------------------------------------------------------------------------------
 
-    private void poof() {
-        poofDone = true;
-        if (level != null) level.magpieFx().poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR);
-    }
+    @Override
+    protected void drawPoof() { level.magpieFx().poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR); }
 
-    /** The bird falls from its bough to the floor below and lies there; the body is Remains once it has landed. True when it left the room. */
-    private boolean fall(float dt) {
-        if (level == null) return false;
-        velocity.x = 0;
-        applyGravity(dt);
-        checkVerticalCollisions(level, dt);
+    @Override protected void beginBurn() { enter(State.BURN); }
+    @Override public boolean isRemains() { return current == State.DEAD && landed && !gone && !isRemoved(); }
+    /** Nothing about the body answers until the bird has landed: no clock, no stomp, no rock. */
+    @Override protected boolean answers() { return landed; }
+
+    /** The bird falls from its bough to the floor below and lies there; the body is Remains once it has landed. */
+    @Override
+    protected void settle(float dt) {
+        super.settle(dt);
         if (isOnGround() && !landed) { landed = true; hitbox = LYING_HITBOX; velocity.y = 0; landClock = 0; }
         if (landed) landClock += dt;
-        Rectangle room = level.currentRoomBounds();
-        if (position.y <= room.y + room.height) return false;
-        finish();
-        return true;
     }
 
     /** The body is gone: at once, or, while its cone still flies, once the cone has ended (the cone flies on, D221). */
-    private void finish() {
+    @Override
+    protected void finish() {
         if (coneActive || hitPending || burstLeft > 0) gone = true;
         else removeFromParent();
-    }
-
-    private void lie(float dt) {
-        if (!landed) return;
-        stateClock += dt;
-        if (heroPresent() && stompedOn()) { player.velocity.y = -BOUNCE_HEIGHT; crumble(); return; }
-        boolean near = heroPresent() && heroNear();
-        if (near && !heroNear) push();
-        heroNear = near;
-        // D119: anyone moving through the body rocks it, not only the hero (monsters, the boss).
-        Enemy<?> mover = Remains.moverNear(level, this, grownBox(), moverScratch);
-        if (mover != null && !moverNear) swing.push(Math.signum(mover.velocity.x));
-        moverNear = mover != null;
-        swing.update(dt);
-    }
-
-    /** The body's box grown {@link #NEAR_REACH} left and right, in {@code nearScratch}. */
-    private Rectangle grownBox() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        body.set(body.x - NEAR_REACH, body.y, body.width + SIDES * NEAR_REACH, body.height);
-        return body;
-    }
-
-    private boolean heroNear() {
-        return grownBox().overlaps(player.hitboxBoundsInto(heroScratch));
-    }
-
-    private boolean stompedOn() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        return body.overlaps(player.hitboxBoundsInto(heroScratch)) && player.velocity.y > 0
-            && player.previousFeetY() <= body.y + LANDING_TOLERANCE;
-    }
-
-    private void push() {
-        Rectangle hero = player.hitboxBoundsInto(heroScratch);
-        float direction = player.velocity.x != 0 ? Math.signum(player.velocity.x) : hero.x + hero.width / 2f < centreX() ? 1 : -1;
-        swing.push(direction);
-    }
-
-    private void burn(float dt) {
-        stateClock += dt;
-        float cx = centreX(), floor = floorY();
-        flameDue += BURN_FLAMES_PER_SECOND * dt;
-        while (flameDue >= 1) { flameDue -= 1; if (level != null) level.remainsFx().burnFlame(cx, floor); }
-        if (stateClock >= BURN_SECONDS) {
-            if (level != null) level.remainsFx().burnOut(cx, floor);
-            finish();
-        }
-    }
-
-    @Override public boolean isRemains() { return current == State.DEAD && landed && !gone && !isRemoved(); }
-    @Override public Rectangle remainsInto(Rectangle out) { return hitboxBoundsInto(out); }
-
-    @Override
-    public void crumble() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        if (level != null) level.remainsFx().crumble(centreX(), floorY(), com.jlogicsoftware.kimeria.effects.MagpieFx.MAGPIE_CHIPS);
-        if (game.playSounds()) game.playSound(CRUMBLE_SOUND);
-        finish();
-    }
-
-    @Override
-    public void burnUp() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        enter(State.BURN);
-        if (level != null) level.remainsFx().burnGlow(centreX(), floorY(), BURN_SECONDS);
-        if (game.playSounds()) game.playSound(BURN_SOUND);
     }
 
     /** A fireball, a thrown stone or torch ({@code gotHit}) kills it in any state; a stomp kills it with the bounce; touch is harmless. */
@@ -701,11 +607,8 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
     private void die() {
         if (current == State.WINDUP) shadowOn = false;
         enter(State.DEAD);
-        pendingRemoval = true;
-        poofDone = heroNear = moverNear = landed = false;
-        swing.reset();
-        deadClock = 0;
-        velocity.setZero();
+        startBody();
+        landed = false;
         setOnGround(false);
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
@@ -791,7 +694,7 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
         float scaleX = facingRight ? 1 : -1;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? 1f - (1f - CHAR_TINT) * Math.min(1f, stateClock / BURN_SECONDS) : 1f;
+        float tint = current == State.BURN ? charTint() : 1f;
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[frameIndex()], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
@@ -857,9 +760,4 @@ public class Magpie extends Enemy<Magpie.State> implements CollideBody, Remains,
         return false;
     }
 
-    @Override public Hitbox hitbox() { return hitbox; }
-    @Override public boolean isInQuickSand() { return inQuickSand; }
-    @Override public void setInQuickSand(boolean value) { inQuickSand = value; }
-    @Override public Escalator currentEscalator() { return currentEscalator; }
-    @Override public void setCurrentEscalator(Escalator escalator) { currentEscalator = escalator; }
 }

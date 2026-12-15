@@ -408,7 +408,7 @@ The card is [ART_DIRECTION.md](ART_DIRECTION.md#wind-in-the-crowns-d163-593) (D1
 
 Package layout:
 
-- `entity.player.Player`, `entity.enemy.{Enemy,FallenEnemy,Bat,YellowMob,RedMob}` — actors
+- `entity.player.Player`, `entity.enemy.{Enemy,BodyEnemy,FallenEnemy,Bat,YellowMob,RedMob}` — actors (`BodyEnemy` is the one body machine of the eight monsters that leave a body: Beetle, Hedgehog, Snail, Spider, Wolf, Owl, Magpie, FlyingBeetle)
 - `entity.items.*`, `entity.environment.*`, `entity.objects.*` — level objects
 - `physics.{GravityBody,CollideBody,CollisionUtils}` — gravity and AABB collision (which face a body leaves a solid block by: [D10](DECISIONS.md))
 - `effects.*` — particle/shader effects

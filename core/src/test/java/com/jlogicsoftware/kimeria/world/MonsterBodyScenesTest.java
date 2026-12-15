@@ -1,6 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.effects.KimeriaParticleSystem;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
@@ -65,7 +66,9 @@ class MonsterBodyScenesTest {
     /** What a scene saw, frame by frame. */
     private final class Log {
         final int firstSound = 0;
-        int chips;
+        int chips, poof, flames;
+        String chipAt = "-", flameAt = "-", wispAt = "-";
+        boolean burned;
         final Enemy<?> monster;
         int frames, removedAt = -1;
         float rock, heroVy = Float.MAX_VALUE;
@@ -77,6 +80,11 @@ class MonsterBodyScenesTest {
             frames++;
             var hard = level.remainsFx().hard();
             if (chips == 0 && !state(monster).equals("BURN")) for (int i = 0; i < hard.count(); i++) chips = chips * 31 + Float.floatToIntBits(hard.red(i)) + Float.floatToIntBits(hard.green(i)) * 7 + Float.floatToIntBits(hard.blue(i)) * 13;
+            if (poof == 0) poof = poofs(level);
+            if (chipAt.equals("-") && chips != 0) chipAt = where(hard, KimeriaParticleSystem.KIND_GRIT, monster);
+            if (state(monster).equals("BURN")) burned = true;
+            if (burned && monster.isRemoved() && wispAt.equals("-")) wispAt = where(level.remainsFx().soft(), KimeriaParticleSystem.KIND_SMOKE, monster);
+            if (flames == 0 && state(monster).equals("BURN")) { String f = where(hard, KimeriaParticleSystem.KIND_FLAME, monster); if (!f.equals("-")) { flames = 1; flameAt = f + " glow " + where(level.remainsFx().soft(), KimeriaParticleSystem.KIND_GLOW, monster); } }
             if (monster.isRemoved() && removedAt < 0) removedAt = frames;
             float r = reaction(monster);
             rock = Math.max(rock, Math.abs(r));
@@ -87,9 +95,30 @@ class MonsterBodyScenesTest {
         }
 
         String line(String name, String scene) {
-            return String.format(Locale.ROOT, "%s %s: removed %s, %s, box %.3f %.3f, rock %.4f, hero vy %s, %016x, chips %08x, sounds %s", name, scene, removedAt < 0 ? "never" : "at " + removedAt,
-                state(monster), monster.position.x, monster.position.y, rock, heroVy == Float.MAX_VALUE ? "-" : String.format(Locale.ROOT, "%.1f", heroVy), hash, chips, harness.sounds.subList(firstSound, harness.sounds.size()));
+            return String.format(Locale.ROOT, "%s %s: removed %s, %s, box %.3f %.3f, rock %.4f, hero vy %s, %016x, chips %08x at %s, flames %s, wisp %s, poof %08x, sounds %s", name, scene, removedAt < 0 ? "never" : "at " + removedAt,
+                state(monster), monster.position.x, monster.position.y, rock, heroVy == Float.MAX_VALUE ? "-" : String.format(Locale.ROOT, "%.1f", heroVy), hash, chips, chipAt, flameAt, wispAt, poof, harness.sounds.subList(firstSound, harness.sounds.size()));
         }
+    }
+
+    /**
+     * How many particles of one kind there are and where, against the body: the mean's offset from the body's middle and its floor line, in
+     * whole 16 px (the effects' random streams are seeded from the clock, so only what no draw can move is recorded: a count, a coarse place), or {@code -}.
+     */
+    private static String where(KimeriaParticleSystem ps, byte kind, Enemy<?> m) {
+        int n = 0;
+        float sx = 0, sy = 0;
+        for (int i = 0; i < ps.count(); i++) if (ps.kind(i) == kind) { n++; sx += ps.x(i); sy += ps.y(i); }
+        if (n == 0) return "-";
+        Rectangle box = ((Remains) m).remainsInto(new Rectangle());
+        return String.format(Locale.ROOT, "%d@%d,%d", n, Math.round((sx / n - (box.x + box.width / 2)) / 24), Math.round((sy / n - (box.y + box.height) + 7) / 16));
+    }
+
+    /** Which effects draw the death's poof, how many puffs and in what colours; 0 before it is due. */
+    private static int poofs(Level l) {
+        var fx = new KimeriaParticleSystem[]{l.beetleFx().soft(), l.hedgehogFx().soft(), l.snailFx().soft(), l.owlFx().soft(), l.magpieFx().soft(), l.spiderFx().soft(), l.wolfFx().soft()};
+        int h = 0;
+        for (int k = 0; k < fx.length; k++) for (int i = 0; i < fx[k].count(); i++) h += (k + 1) * 31 + Float.floatToIntBits(fx[k].red(i)) + Float.floatToIntBits(fx[k].green(i)) * 7 + Float.floatToIntBits(fx[k].blue(i)) * 13;
+        return h;
     }
 
     private static String state(Enemy<?> m) { return m.getState() == null ? "-" : m.getState().toString(); }
@@ -127,6 +156,7 @@ class MonsterBodyScenesTest {
         level.player.position.set(32, level.player.position.y);
         for (int f = 0; f < WARM_UP; f++) step(level, null, true);
         harness.sounds.clear();
+        level.beetleFx().clear(); level.hedgehogFx().clear(); level.snailFx().clear(); level.owlFx().clear(); level.magpieFx().clear(); level.spiderFx().clear(); level.wolfFx().clear();
         mon.find(level).collidedWithActor(true);
         return level;
     }
@@ -208,6 +238,30 @@ class MonsterBodyScenesTest {
             step(level, log, f == 0);
         }
         return log.line(mon.name(), settle == 0 ? "hero beside it while falling" : "hero walks to it, stands and leaves");
+    }
+
+    /** A spider killed high on its thread: the hero, beside the column, steps under the falling body (D103, D119). */
+    private String spiderOffItsThread(int act) {
+        harness.invulnerable = true;
+        Level level = harness.roomOf("spider-drop", 0);
+        Spider s = (Spider) new Mon("Spider", "spider-drop", Spider.class).find(level);
+        for (int f = 0; f < 600 && !(s.state() == Spider.State.REEL && s.position.y < 262); f++) {
+            float x = s.state() == Spider.State.SET || s.state() == Spider.State.DROP || s.state() == Spider.State.REEL ? 503 : 463;
+            level.player.position.set(x - HeroBody.CENTRE, 320 - 48);
+            level.player.velocity.setZero();
+            step(level, null, true);
+        }
+        assertEquals(Spider.State.REEL, s.state());
+        harness.sounds.clear();
+        s.collidedWithActor(true);
+        Log log = new Log(s);
+        for (int f = 0; f < SETTLE && !s.isRemoved(); f++) {
+            if (act == 0) { level.player.position.set(463 + Math.max(0, 40 - 2 * f) - HeroBody.CENTRE, 320 - 48); level.player.velocity.set(f < 20 ? -120 : 0, 0); }
+            else if (f == 2) s.hitBySword(level);
+            step(level, log, false);
+        }
+        harness.invulnerable = false;
+        return log.line("Spider", act == 0 ? "off its thread, the hero steps under it" : "off its thread, sword in the air");
     }
 
     /** A snail killed over a pit: its body has no floor, falls out of the room and is gone (nothing is left lying in the air). */
@@ -329,6 +383,8 @@ class MonsterBodyScenesTest {
             lines.add(revisit(mon));
             if (mon.type() == Owl.class || mon.type() == Magpie.class) lines.add(revisitActed(mon));
         }
+        lines.add(spiderOffItsThread(0));
+        lines.add(spiderOffItsThread(1));
         lines.add(snailOverPit());
         lines.add(lungeKilled("wolf-test", "killed in its lunge on the flat", false, 40, 3, 0));
         lines.add(lungeKilled("wolf-test", "killed late in its lunge on the flat", false, 40, 12, 0));

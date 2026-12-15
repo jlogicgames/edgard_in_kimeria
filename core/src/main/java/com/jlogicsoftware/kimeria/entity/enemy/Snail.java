@@ -9,9 +9,7 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
-import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.physics.ProjectileStep;
 import com.jlogicsoftware.kimeria.world.Level;
 
@@ -41,7 +39,7 @@ import java.util.Map;
  * {@link com.jlogicsoftware.kimeria.effects.SnailFx}; its sprite is one strip ({@link SpriteSheets#MONSTER_SNAIL}). World Y grows
  * downward: the floor line is the body's bottom edge, and the gob flies {@link #GOB_HEIGHT} px above it (a smaller Y).
  */
-public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, Breakable {
+public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     /** {@code PAUSE}: at a range end before it turns; {@code WATCH}: aware, ready; {@code DEAD}: the body; {@code BURN}: it burns. */
     public enum State { CRAWL, PAUSE, NOTICE, WATCH, WINDUP, SPIT, RELOAD, DEAD, BURN }
 
@@ -104,37 +102,24 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
     /** Wind-up specks per second, and the swelling glow's rate (one short glow each). */
     public static final float SPECKS_PER_SECOND = 40, SWELLS_PER_SECOND = 30;
 
-    /** The death: the poof starts this long after the hit; the empty shell rolls over in a hop this high and long. */
-    public static final float POOF_DELAY = .08f;
+    /** The death: the empty shell rolls over in a hop this high and long. */
     private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
     /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101; the same live palette since D117). */
     public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
-    /** The body rocks when the hero's body enters its box grown this many px left and right (D101). */
-    public static final float NEAR_REACH = 6;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom of the upturned shell. */
     private static final float PIVOT_X = 12, PIVOT_Y = FRAME_HEIGHT;
-    public static final float BURN_SECONDS = .3f;
-    private static final float BURN_FLAMES_PER_SECOND = 70, CHAR_TINT = .15f;
-    private static final float LANDING_TOLERANCE = 2;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 6;
 
     static final String NOTICE_SOUND = "snail_notice", WINDUP_SOUND = "snail_windup", WINDUP_LONG_SOUND = "snail_windup_long",
         SPIT_SOUND = "snail_spit", SPLAT_SOUND = "snail_splat", DEATH_SOUND = "bounce";
-    public static final String CRUMBLE_SOUND = "remains_crumble", BURN_SOUND = "remains_burn";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
     private final TextureRegion[] gobFrames = new TextureRegion[GOB_FRAMES];
     private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
-    private final Rectangle heroScratch = new Rectangle(), boxScratch = new Rectangle(), nearScratch = new Rectangle(), moverScratch = new Rectangle(),
-        lineScratch = new Rectangle(), gobScratch = new Rectangle();
-    private Level level;
-    private boolean inQuickSand;
-    private Escalator currentEscalator;
-    private final RemainsSwing swing = new RemainsSwing();
-    private float flameDue, deadClock;
-    private boolean heroNear, moverNear, poofDone, gone;
-    private float stateClock, frameClock, lostClock, behindClock, reloadLeft, speckDue, swellDue, warningTotal;
+    private final Rectangle boxScratch = new Rectangle(), lineScratch = new Rectangle(), gobScratch = new Rectangle();
+    private boolean gone;
+    private float frameClock, lostClock, behindClock, reloadLeft, speckDue, swellDue, warningTotal;
     private boolean crawlFrame;
     private int noticeStep;
 
@@ -143,7 +128,7 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
     private float gobX, gobY, gobVy, gobFlown, gobFloor, gobClock, gobDripDue;
 
     public Snail(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "snail", x, y, w, h, offNeg, offPos, State.class);
+        super(assets, game, "snail", x, y, w, h, offNeg, offPos, State.class, com.jlogicsoftware.kimeria.effects.SnailFx.SNAIL_CHIPS);
         spawnX = x;
         spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
@@ -158,8 +143,6 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
         current = State.CRAWL;
     }
 
-    public void setLevel(Level level) { this.level = level; }
-
     public float rangeNeg() { return rangeNeg; }
     public float rangePos() { return rangePos; }
     public State state() { return current; }
@@ -168,15 +151,12 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
     public float warningRemaining() { return current == State.WINDUP ? Math.max(0, warningTotal - stateClock) : 0; }
     /** Seconds of reload left (0 when it is ready to wind up again). */
     public float reloadLeft() { return reloadLeft; }
-    public float rockAngle() { return swing.angle(); }
     public boolean gobActive() { return gobActive; }
     /** The gob's core centre (valid while {@link #gobActive()}). */
     public float gobX() { return gobX; }
     public float gobY() { return gobY; }
 
     /** The floor line the snail stands on: the bottom of its body. */
-    public float floorY() { return position.y + hitbox.offsetY + hitbox.height; }
-    public float centreX() { return hitboxBoundsInto(bodyScratch).x + hitbox.width / 2f; }
     /** Where the gob is born: its mouth, mirrored about the body's centre when it faces left. */
     public float mouthX() { return facingRight ? position.x + MOUTH_X : position.x + SIDES * pivotX() - MOUTH_X; }
     /** The firing line's middle, {@link #GOB_HEIGHT} px above the floor line (Y down: a smaller Y). */
@@ -207,14 +187,7 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
         updateGob(dt);
         if (isRemoved()) return;
         if (gone) { if (!gobActive && !gobHitPending) removeFromParent(); return; }
-        if (current == State.DEAD || current == State.BURN) {
-            deadClock += dt;
-            if (!poofDone && deadClock >= POOF_DELAY) poof();
-            if (fall(dt)) return;
-            if (current == State.DEAD) lie(dt);
-            else burn(dt);
-            return;
-        }
+        if (current == State.DEAD || current == State.BURN) { updateBody(dt, current == State.DEAD); return; }
         updateEnemy(dt);
     }
 
@@ -241,8 +214,6 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
         applyGravity(dt);
         checkVerticalCollisions(level, dt);
     }
-
-    private boolean heroPresent() { return player != null && !player.isRemoved() && player.canLeaveRoom(); }
 
     private void crawl(float dt) {
         if (heroPresent() && sees()) { startNotice(); return; }
@@ -461,95 +432,20 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
 
     // ---- death and the body (D101) -------------------------------------------------------------------------------------
 
-    private void poof() {
-        poofDone = true;
+    @Override
+    protected void drawPoof() {
         float floor = floorY();
-        if (level != null) level.snailFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
+        level.snailFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    private boolean fall(float dt) {
-        if (level == null) return false;
-        velocity.x = 0;
-        applyGravity(dt);
-        checkVerticalCollisions(level, dt);
-        Rectangle room = level.currentRoomBounds();
-        if (position.y <= room.y + room.height) return false;
-        finish();
-        return true;
-    }
+    @Override protected void beginBurn() { enter(State.BURN); }
+    @Override public boolean isRemains() { return current == State.DEAD && !gone && !isRemoved(); }
 
     /** The body is gone: at once, or, while its gob still flies, once the gob has ended (the gob flies on, D106). */
-    private void finish() {
+    @Override
+    protected void finish() {
         if (gobActive || gobHitPending) gone = true;
         else removeFromParent();
-    }
-
-    private void lie(float dt) {
-        stateClock += dt;
-        if (heroPresent() && stompedOn()) { player.velocity.y = -BOUNCE_HEIGHT; crumble(); return; }
-        boolean near = heroPresent() && heroNear();
-        if (near && !heroNear) push();
-        heroNear = near;
-        // D119: anyone moving through the body rocks it, not only the hero (monsters, the boss).
-        Enemy<?> mover = Remains.moverNear(level, this, grownBox(), moverScratch);
-        if (mover != null && !moverNear) swing.push(Math.signum(mover.velocity.x));
-        moverNear = mover != null;
-        swing.update(dt);
-    }
-
-    /** The body's box grown {@link #NEAR_REACH} left and right, in {@code nearScratch}. */
-    private Rectangle grownBox() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        body.set(body.x - NEAR_REACH, body.y, body.width + SIDES * NEAR_REACH, body.height);
-        return body;
-    }
-
-    private boolean heroNear() {
-        return grownBox().overlaps(player.hitboxBoundsInto(heroScratch));
-    }
-
-    private boolean stompedOn() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        return body.overlaps(player.hitboxBoundsInto(heroScratch)) && player.velocity.y > 0
-            && player.previousFeetY() <= body.y + LANDING_TOLERANCE;
-    }
-
-    private void push() {
-        Rectangle hero = player.hitboxBoundsInto(heroScratch);
-        float direction = player.velocity.x != 0 ? Math.signum(player.velocity.x) : hero.x + hero.width / 2f < centreX() ? 1 : -1;
-        swing.push(direction);
-    }
-
-    private void burn(float dt) {
-        stateClock += dt;
-        float cx = centreX(), floor = floorY();
-        flameDue += BURN_FLAMES_PER_SECOND * dt;
-        while (flameDue >= 1) { flameDue -= 1; if (level != null) level.remainsFx().burnFlame(cx, floor); }
-        if (stateClock >= BURN_SECONDS) {
-            if (level != null) level.remainsFx().burnOut(cx, floor);
-            finish();
-        }
-    }
-
-    @Override public boolean isRemains() { return current == State.DEAD && !gone && !isRemoved(); }
-    @Override public Rectangle remainsInto(Rectangle out) { return hitboxBoundsInto(out); }
-
-    @Override
-    public void crumble() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        if (level != null) level.remainsFx().crumble(centreX(), floorY(), com.jlogicsoftware.kimeria.effects.SnailFx.SNAIL_CHIPS);
-        if (game.playSounds()) game.playSound(CRUMBLE_SOUND);
-        finish();
-    }
-
-    @Override
-    public void burnUp() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        enter(State.BURN);
-        if (level != null) level.remainsFx().burnGlow(centreX(), floorY(), BURN_SECONDS);
-        if (game.playSounds()) game.playSound(BURN_SOUND);
     }
 
     /** A fireball, a thrown stone or torch ({@code gotHit}) kills it in any state; a stomp kills it with the bounce; touch is harmless. */
@@ -576,11 +472,7 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
             if (game.playSounds()) game.playSound(SPLAT_SOUND);
         }
         enter(State.DEAD);
-        pendingRemoval = true;
-        poofDone = heroNear = moverNear = false;
-        swing.reset();
-        deadClock = 0;
-        velocity.setZero();
+        startBody();
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
 
@@ -631,7 +523,7 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
         float scaleX = facingRight ? 1 : -1;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? 1f - (1f - CHAR_TINT) * Math.min(1f, stateClock / BURN_SECONDS) : 1f;
+        float tint = current == State.BURN ? charTint() : 1f;
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
@@ -724,9 +616,4 @@ public class Snail extends Enemy<Snail.State> implements CollideBody, Remains, B
         return null;
     }
 
-    @Override public Hitbox hitbox() { return hitbox; }
-    @Override public boolean isInQuickSand() { return inQuickSand; }
-    @Override public void setInQuickSand(boolean value) { inQuickSand = value; }
-    @Override public Escalator currentEscalator() { return currentEscalator; }
-    @Override public void setCurrentEscalator(Escalator escalator) { currentEscalator = escalator; }
 }

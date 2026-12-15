@@ -19,7 +19,7 @@ are not a balance specification for every future enemy. Explicitly requested
 mechanic changes may revise these rules and their documentation.
 
 Implementation is under `core/src/main/java/com/jlogicsoftware/kimeria/`:
-`entity/Actor.java`, `entity/Hitbox.java`, `entity/enemy/{Enemy,FallenEnemy,RedMob,Bat,MosquitoSwarm,Boss}.java`,
+`entity/Actor.java`, `entity/Hitbox.java`, `entity/enemy/{Enemy,BodyEnemy,FallenEnemy,RedMob,Bat,MosquitoSwarm,Boss}.java`,
 `entity/player/Player.java`, `physics/{CollideBody,CollisionUtils}.java` and
 `world/Level.java`. Combat ordering lives across Player, enemy and Level updates.
 
@@ -72,8 +72,12 @@ does, a burst or blast does not (the mosquito swarm is the accepted exception: k
    (D117). For a `FallenEnemy` it is a cell of the monster's own sheet; otherwise a second grid (`art/objects/monster/<name>-body.grid`, pixel for pixel the `dead` frame, its sheet in `RIM_SHEETS`
    of `tools/forest_trap_sprites.py`), added to `BODY_SWEEP` in `tools/check_contrast.py` and measured as active.
 3. **Behaviour.** A monster whose one-shot death clip ends in the body extends `FallenEnemy` (the bat, the red and yellow
-   mobs), which does all of this; its body is a cell of its own sheet, listed in `BODY_SWEEP`. Otherwise implement `Remains`: stay in the level as a defeated enemy; react when any actor moves through it (`Remains.moverNear`) (the beetle and
-   the spider rock with the shared `RemainsSwing`, a big body twitches); `crumble()` for the sword and a stomp (the stomp bounces the hero), `burnUp()` for a fireball or a thrown torch
+   mobs), which does all of this; its body is a cell of its own sheet, listed in `BODY_SWEEP`. A monster with its own death pose and a
+   body sheet extends `BodyEnemy` (the beetle, hedgehog, snail, spider, wolf, owl, magpie and flying beetle, #977): it does the fall, the stomp,
+   the rock or twitch when any actor moves through it (`Remains.moverNear`), the crumble, the burn and the death's puff timing, and the monster gives
+   only what differs: `drawPoof`, `beginBurn`, `isRemains`, its chips (the constructor), and a small hook where it truly differs (`answers`, `rocks`, `settle`, `slide`, `finish`,
+   `react`, `rest`); its own `update` calls `updateBody` once it is dead or burning, and `die()` calls `startBody()`. Copy none of that into a new monster. Otherwise implement `Remains` yourself:
+   stay in the level as a defeated enemy; react when any actor moves through it (`Remains.moverNear`) (a small body rocks with the shared `RemainsSwing`, a big body twitches); `crumble()` for the sword and a stomp (the stomp bounces the hero), `burnUp()` for a fireball or a thrown torch
    (both fly on, unspent); a stone and other thrown objects pass straight through a body, which they neither crumble nor burn (D119). The `Player`, `Carryable` and `Fireball` loops already call these (the swing that killed a
    monster skips its body); do not add a hurtbox.
 4. **Effects and sound.** Crumble and burn go through the shared `effects.RemainsFx` (`Level.remainsFx()`), with the monster's
