@@ -816,6 +816,8 @@ sizes, effects, sound and art, and when each gate runs. The tooling it added:
 - `tools/check_style_hook.py`: the hook dispatcher; from the changed files it runs the fast gates that apply (text
   style, map links, doc gaps, skills, and D76's contrast tiers for sprites and maps) and prints the Gradle command of the trap and room tests when their inputs change.
   `python3 tools/check_style_hook.py` shows what it would run now.
+- `tools/check_contrast.py` (`validateContrast`) measures the placements, flight routes, body spots, fairy sweeps and floor maps in a process pool,
+  one worker per core and the same output as a serial run; `--jobs N` or `CONTRAST_JOBS=N` sets the workers, `1` runs in this process.
 - `tools/check_doc_gaps.py` (`validateDocGaps`): a gap marker on a changed doc line needs an issue reference
   (AGENTS.md). It judges the whole branch (changes since the merge-base with `origin/main`, plus the working tree), or
   only uncommitted changes when `origin/main` is absent, and says so. `-PdocGapBase=<ref>` picks another base.
