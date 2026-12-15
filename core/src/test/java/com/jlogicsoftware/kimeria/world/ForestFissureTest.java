@@ -8,6 +8,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.StaticPlatform;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class ForestFissureTest {
     private static final float STEP = 1f / 60f;
+    /** The room's left edge (#977): every x below is it plus the distance inside the room. */
+    private static final float ROOM = RoomEdge.x("forest-2", "forest-fissure");
     private static final int FISSURE_ROOM = 2;
     private static final float FLOOR = 304f, OFFSET_STEP = 0.05f, CYCLE = 3.5f, BRANCH_COLUMN = 112f;
     private static final int ROUTE_LIMIT_FRAMES = 60 * 30;
@@ -130,7 +133,7 @@ class ForestFissureTest {
         for (float delay = 0f; delay < CYCLE; delay += OFFSET_STEP) {
             Level level = room();
             float floorColumn = ForestFissureRoute.fissures(level).get(0).centerX() + EmberFissure.JET_WIDTH;
-            level.player.position.set(15300f - level.player.hitbox.offsetX, level.player.position.y); // past the two blocks (#974)
+            level.player.position.set(ROOM + 324f - level.player.hitbox.offsetX, level.player.position.y); // past the two blocks (#974)
             held.clear();
             settle(level, Math.round(delay * 60));
             int frames = 0;
@@ -171,7 +174,7 @@ class ForestFissureTest {
         int landed = 0;
         ForestFissureRoute.fissures(room()).get(1).columnInto(column);
         // Every take-off that has not yet passed the column: from the branch's left end to the body just short of it.
-        for (float x = 15460f; x <= column.x - 14f; x++) for (int walk = 0; walk <= 40; walk++) {
+        for (float x = ROOM + 484f; x <= column.x - 14f; x++) for (int walk = 0; walk <= 40; walk++) {
             Level level = room();
             level.player.position.set(x - level.player.hitbox.offsetX, ForestFissureRoute.BRANCH_TOP - 48);
             level.player.velocity().setZero();
@@ -201,8 +204,8 @@ class ForestFissureTest {
     // -- the beetle on the ledge (#327, D100, D101) --
 
     /** The beetle (24 x 16, map x 15668, offNeg 0, offPos 2): its centre crawls x 15680-15712, so its blast covers at most x 15640-15752. */
-    private static final float BEETLE_X = 15668, BEETLE_CENTRE_MIN = 15680, BEETLE_CENTRE_MAX = 15712;
-    private static final float LEDGE_LIP = 15584, EXIT_X = 15760, LIP_CENTRE = 15600;
+    private static final float BEETLE_X = ROOM + 692, BEETLE_CENTRE_MIN = ROOM + 704, BEETLE_CENTRE_MAX = ROOM + 736;
+    private static final float LEDGE_LIP = ROOM + 608, EXIT_X = ROOM + 784, LIP_CENTRE = ROOM + 624;
     /**
      * Pinned measurements (#327), scripted hero at 60 frames per second, held to {@link #PIN_MARGIN} (D68): the lure and the
      * fireball from the entrance; the death in the burst from the entrance at start offset 0 and at worst over the offsets

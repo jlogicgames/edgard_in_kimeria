@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.FlyingBeetle;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,17 +24,19 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class ForestRoostTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
+    /** The room's left edge (#977): every x below is it plus the distance inside the room. */
+    private static final float ROOM = RoomEdge.x("forest-2", "forest-roost");
     private static final float FLOOR = 304, LEDGE_TOP = 240, HERO_HEIGHT = 48;
-    private static final float LEDGE_LEFT = 4800, LEDGE_WIDTH = 64, LEDGE_HEIGHT = 16;
+    private static final float LEDGE_LEFT = ROOM + 320, LEDGE_WIDTH = 64, LEDGE_HEIGHT = 16;
     /** The hero's centres under the ledge that no dive reaches (measured: 4799 to 4846; the ledge is 16 px higher since D167). */
-    private static final float SAFE_LEFT = 4800, SAFE_RIGHT = 4844;
+    private static final float SAFE_LEFT = ROOM + 320, SAFE_RIGHT = ROOM + 364;
     /** A hero leaving a blast's reach runs this far from where he stood. */
     private static final float CLEAR_RUN = 90;
     private static final int SECOND = 60;
     /** The take-off for the thorn root (the hero's frame x), as in {@code RoomReplayTest.ROOST_JUMPS}. */
-    private static final float ROOT_JUMP = 4554;
+    private static final float ROOT_JUMP = ROOM + 74;
     /** Where a hero on the mastered pace who stops walking dies: in the beetle's reach, and under the stone. */
-    private static final float STOP_AT_BEETLE = 4870, STOP_AT_STONE = 5076;
+    private static final float STOP_AT_BEETLE = ROOM + 390, STOP_AT_STONE = ROOM + 596;
     /** Measured, pinned within 0.1 s: the mastered route and the two deaths (the card's times). */
     private static final float ROUTE_S = 5.45f, ROUTE_ASSIST_S = 5.87f, BEETLE_DEATH_S = 3.35f, STONE_DEATH_S = 4.62f; // #947: the stone strikes ahead of a runner (5.17 and 5.37 before)
     /** Past one whole patrol to and fro (224 px at 40 px/s each way, 11.2 s), so a start delayed this long meets every phase. */
@@ -92,7 +95,7 @@ class ForestRoostTest {
         h.held.add(Input.Keys.D);
         for (int f = 0; f < SECOND * 5 && !level.player.isGotHit(); f++) level.update(STEP);
         assertTrue(level.player.isGotHit(), "walked through the thorn root to " + level.player.position);
-        assertTrue(level.player.position.x < 4684, "hit at the root, not later: " + level.player.position);
+        assertTrue(level.player.position.x < ROOM + 204, "hit at the root, not later: " + level.player.position);
         h.held.clear();
     }
 
@@ -161,7 +164,7 @@ class ForestRoostTest {
             assertTrue(survivesAt(centre, FLOOR, 0, seen), "safe under the ledge at centre " + centre);
             assertFalse(seen.contains(FlyingBeetle.State.WINDUP), "never committed to at centre " + centre);
         }
-        for (float centre : new float[]{4704, 4736, 4772, 4792, 4856, 4888})
+        for (float centre : new float[]{ROOM + 224, ROOM + 256, ROOM + 292, ROOM + 312, ROOM + 376, ROOM + 408})
             assertFalse(survivesAt(centre, FLOOR, 0, EnumSet.noneOf(FlyingBeetle.State.class)), "beside the ledge it dives at him, centre " + centre);
     }
 
@@ -174,7 +177,7 @@ class ForestRoostTest {
     }
 
     @Test void aBlastBesideTheLedgeCanBeLeft() {
-        for (float centre : new float[]{4750, 4790, 4880})
+        for (float centre : new float[]{ROOM + 270, ROOM + 310, ROOM + 400})
             for (int way : new int[]{-1, 1})
                 assertTrue(survivesAt(centre, FLOOR, way, EnumSet.noneOf(FlyingBeetle.State.class)), "left from centre " + centre + ", way " + way);
     }

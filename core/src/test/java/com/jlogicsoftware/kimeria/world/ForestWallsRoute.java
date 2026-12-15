@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.util.Set;
 
@@ -16,10 +17,12 @@ import java.util.Set;
  * the body's centre x and its feet y (the body is 14 x 28 px).
  */
 final class ForestWallsRoute {
+    /** The left edge of the room (#977): every x below is it plus the distance inside the room. */
+    private static final float ROOM = RoomEdge.x("forest-2", "forest-walls");
     /** Where the hero leaves the floor for A1, A1 for A2, A2 for A3 (body centre x), and where the leap leaves A3. */
-    static final float FLOOR_JUMP = 813f, A1_JUMP = 852f, A2_JUMP = 826f, LEAP = 856f;
+    static final float FLOOR_JUMP = ROOM + 77f, A1_JUMP = ROOM + 116f, A2_JUMP = ROOM + 90f, LEAP = ROOM + 120f;
     /** Where he steers to in the air for A1, A2, A3 (body centre x). */
-    static final float A1_LAND = 864f, A2_LAND = 816f, A3_LAND = 864f;
+    static final float A1_LAND = ROOM + 128f, A2_LAND = ROOM + 80f, A3_LAND = ROOM + 128f;
     /** The platform tops: A1, A2, A3, wall 2, and B1. */
     static final float A1_TOP = 240f, A2_TOP = 208f, A3_TOP = 144f, WALL2_TOP = 192f, B1_TOP = 240f;
     private static final float SLACK = 0.5f, BAT_CLEAR_Y = 75f, BAT_CLEAR_LOW_Y = 135f;
@@ -56,11 +59,11 @@ final class ForestWallsRoute {
                 if (!airborne && ground && cx >= leap && !batSinks) return; // wait on the branch
                 go(held, pressed, ground, cx, feet, leap, Float.NaN, WALL2_TOP, true);
             }
-            case 10 -> go(held, pressed, ground, cx, feet, 912f, 936f, B1_TOP, false);
-            case 11 -> go(held, pressed, ground, cx, feet, 948f, 984f, WALL2_TOP, false);
+            case 10 -> go(held, pressed, ground, cx, feet, ROOM + 176f, ROOM + 200f, B1_TOP, false);
+            case 11 -> go(held, pressed, ground, cx, feet, ROOM + 212f, ROOM + 248f, WALL2_TOP, false);
             default -> held.add(Input.Keys.D);
         }
-        if (step == 3 && airborne && feet <= WALL2_TOP + SLACK && ground && cx >= 970 && cx <= 999) step = 4;
+        if (step == 3 && airborne && feet <= WALL2_TOP + SLACK && ground && cx >= ROOM + 234 && cx <= ROOM + 263) step = 4;
         if (step == 11 && airborne && ground && Math.abs(feet - WALL2_TOP) <= SLACK) step = 4;
     }
 

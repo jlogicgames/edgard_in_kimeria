@@ -4,6 +4,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.util.Comparator;
 import java.util.List;
@@ -19,10 +20,12 @@ import java.util.Set;
  * World Y grows downward.
  */
 final class ForestFissureRoute {
+    /** The left edge of the room (#977): every x below is it plus the distance inside the room. */
+    private static final float ROOM = RoomEdge.x("forest-2", "forest-fissure");
     /** The waiting places, in map x of the hero's body front (right edge), and the jump points: over the pit from its lip (x 3264), off the branch. */
-    static final float FLOOR_WAIT_GAP = 12f, BRANCH_WAIT = 15500f, PIT_JUMP = 15418f, LEDGE_JUMP = 15525f;
+    static final float FLOOR_WAIT_GAP = 12f, BRANCH_WAIT = ROOM + 524f, PIT_JUMP = ROOM + 442f, LEDGE_JUMP = ROOM + 549f;
     /** The two blocks before the first root (#974): the faces the hero jumps from, in map x of his front. */
-    static final float[] HOP_FACES = {15104f, 15216f};
+    static final float[] HOP_FACES = {ROOM + 128f, ROOM + 240f};
     static final float BRANCH_TOP = 240f, LEDGE_TOP = 192f;
     /** At the floor fissure go when the cycle is this young: a jet has just ended. */
     static final float FLOOR_CUE = 1f;

@@ -8,6 +8,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +27,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class ForestHollowTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float POCKET_X = 17094, STONE_X = 17060;
+    /** The room's left edge (#977): every x below is it plus the distance inside the room. */
+    private static final float ROOM = RoomEdge.x("forest-2", "forest-hollow");
+    private static final float POCKET_X = ROOM + 134, STONE_X = ROOM + 100;
     /** The hero's frame x from its middle, and its frame's y on the floor (top 304). */
     private static final float HERO_MIDDLE = HeroBody.CENTRE, FLOOR_Y = 256;
     private static final int LIMIT = 60 * 30;
@@ -75,15 +78,15 @@ class ForestHollowTest {
         List<MosquitoSwarm> swarms = swarms(level);
         assertEquals(2, swarms.size());
         assertFalse(swarms.get(0).isVertical);
-        assertEquals(new Vector2(17152, 282), swarms.get(0).position, "its bottom 4 px over the floor");
-        assertEquals(17232, swarms.get(0).rangePos(), 0);
+        assertEquals(new Vector2(ROOM + 192, 282), swarms.get(0).position, "its bottom 4 px over the floor");
+        assertEquals(ROOM + 272, swarms.get(0).rangePos(), 0);
         assertTrue(swarms.get(1).isVertical);
         assertEquals(228, swarms.get(1).rangeNeg(), 0, "its bottom 58 px up");
         assertEquals(276, swarms.get(1).rangePos(), 0, "and 10 px up");
         var roots = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.objects.ThornTrap.class::isInstance)
             .map(o -> ((com.jlogicsoftware.kimeria.entity.objects.ThornTrap) o).getX()).sorted().toList();
-        assertEquals(List.of(17376f, 17580f, 17728f), roots, "the second root stands just before the rising swarm (#947), the tuft on step A (the review of #974)");
-        assertEquals(new Vector2(16992, 256), level.player.position);
+        assertEquals(List.of(ROOM + 416, ROOM + 620, ROOM + 768), roots, "the second root stands just before the rising swarm (#947), the tuft on step A (the review of #974)");
+        assertEquals(new Vector2(ROOM + 32, 256), level.player.position);
     }
 
     /** D7, D26: the route works whenever the hero sets out: every 5 frames through 12 s, both swarms' periods covered. */
@@ -129,7 +132,7 @@ class ForestHollowTest {
 
     @Sweep
     @Test void theJumpOverTheLowSwarmHasAWideWindowCloseToItsLine() {
-        int near = takeOffFrames(17134), farther = takeOffFrames(17116);
+        int near = takeOffFrames(ROOM + 174), farther = takeOffFrames(ROOM + 156);
         System.out.printf("HOLLOW take-off frames of %d: %d at 18 px short of the line, %d at 36 px%n", LOW_PERIOD, near, farther);
         assertEquals(271, near, 8);
         assertEquals(184, farther, 8);
@@ -196,7 +199,7 @@ class ForestHollowTest {
         for (int f = 0; f < 120; f++) frame(level);
         assertFalse(stone.isRemoved());
         assertTrue(stone.available());
-        assertTrue(stone.getX() >= 16976 && stone.getX() < 17872, "still in the room");
+        assertTrue(stone.getX() >= ROOM + 16 && stone.getX() < ROOM + 912, "still in the room");
     }
 
     /** Seconds until a hero who only holds right from the entrance dies; fails if he lives. */
@@ -260,8 +263,8 @@ class ForestHollowTest {
     @Test void standingOnTheLineAndSwingingDoesNotClearTheWay() {
         Level level = level();
         MosquitoSwarm low = swarms(level).get(0);
-        for (int f = 0; f < 60 * 4 && low.position.x < 17214; f++) frame(level);
-        level.player.position.set(17159 - HERO_MIDDLE, FLOOR_Y);
+        for (int f = 0; f < 60 * 4 && low.position.x < ROOM + 254; f++) frame(level);
+        level.player.position.set(ROOM + 199 - HERO_MIDDLE, FLOOR_Y);
         for (int f = 0; f < 60 * 8 && alive(level); f++) {
             h.held.clear(); h.pressed.clear();
             if (f % 45 == 0) { h.held.add(Input.Keys.K); h.pressed.add(Input.Keys.K); }

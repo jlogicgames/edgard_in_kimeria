@@ -38,14 +38,15 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Executable route measurements for #70; the protocol and routes live in docs/ROOMS.md. */
 class RoomReplayTest {
     private static final float TRAPS_ROOM_X = RoomEdge.x("forest-1", "forest-1-traps");
+    private static final float CANOPY_ROOM_X = RoomEdge.x("forest-2", "forest-canopy"), ROOST_ROOM_X = RoomEdge.x("forest-2", "forest-roost"), GATE_ROOM_X = RoomEdge.x("forest-2", "forest-gate"), ENTRY_ROOM_X = RoomEdge.x("forest-2", "forest-entry");
     private static final float REAL_STEP = 1f / 60f;
     /** Hero x (frame position) of the take-off over the false honey fungus (D63, cloud x 1688..1712) for a route that walks the floor: body right edge 43 px short of the cloud. A route that flies over it on the falling platform (first pass) needs none. */
-    private static final float FUNGUS_JUMP = 1616;
+    private static final float FUNGUS_JUMP = CANOPY_ROOM_X + 320;
     /**
      * Hero x of the take-off over the exploding root (x 2144): body right edge about 31 px short of it. Since D170 (accepted by the
      * author on 2026-11-30) walking through the lit root is a death, so every canopy route jumps it.
      */
-    private static final float ROOT_JUMP = 2082;
+    private static final float ROOT_JUMP = CANOPY_ROOM_X + 786;
     private static final float REQUIRED_LIMIT = 20f;
     private static final float COLLECTION_LIMIT = 30f;
     /**
@@ -144,7 +145,7 @@ class RoomReplayTest {
             level.update(REAL_STEP);
             for (var object : level.objects) if (object instanceof Enemy<?> enemy) {
                 Rectangle b = enemy.hitboxBounds();
-                if (b.x < room.x + room.width) assertTrue(b.x + b.width <= 496f, enemy.getClass().getSimpleName() + " reaches x " + (b.x + b.width));
+                if (b.x < room.x + room.width) assertTrue(b.x + b.width <= ENTRY_ROOM_X + 496f, enemy.getClass().getSimpleName() + " reaches x " + (b.x + b.width));
             }
         }
     }
@@ -214,7 +215,7 @@ class RoomReplayTest {
     }
 
     @Test void forestCanopyRequiredRouteFitsTwentySecondsAndAsksForItsJumps() {
-        float t = measure("forest-canopy", 8, new float[]{1290, 1416, FUNGUS_JUMP, ROOT_JUMP});
+        float t = measure("forest-canopy", 8, new float[]{CANOPY_ROOM_X - 6, CANOPY_ROOM_X + 120, FUNGUS_JUMP, ROOT_JUMP});
         assertAll(
             () -> assertEquals(CANOPY_S, t, PIN_MARGIN, "the card's beat time (D105)"),
             () -> assertEquals(4, jumpCounts("forest-canopy")[0], "jumps of the mastered route (D271)"),
@@ -245,9 +246,9 @@ class RoomReplayTest {
     private static final float LEGHOLD_FLOOR_BELOW = 284;
     /** Seconds from the room's start at which the mastered route first stands short of the leg-hold's open teeth: the soonest a death at them can replay from (D105's retry), -1 before it. */
     private float legHoldArrival = -1;
-    private static final float[] ENTRY_JUMPS = {80, 225, 540, 645}, WALLS_JUMPS = {}, ROOST_JUMPS = {4554};
+    private static final float[] ENTRY_JUMPS = {ENTRY_ROOM_X + 80, ENTRY_ROOM_X + 225, ENTRY_ROOM_X + 540, ENTRY_ROOM_X + 645}, WALLS_JUMPS = {}, ROOST_JUMPS = {ROOST_ROOM_X + 74};
     /** #947: the gate room's thorn root is gone, so nothing in it is jumped. */
-    private static final float[] GATE_JUMPS = {9420, 9495, 9895, 10070};
+    private static final float[] GATE_JUMPS = {GATE_ROOM_X + 44, GATE_ROOM_X + 119, GATE_ROOM_X + 519, GATE_ROOM_X + 694};
     /** #852: seconds from the gate room's start at which the mastered route first stands short of the leg-hold (the card's most expensive retry). */
     private static final float GATE_LEGHOLD_ARRIVAL_S = 4.28f;
     /** Required routes with zero charges, pinned within {@link #PIN_MARGIN}: the room cards' beat times (D105). */

@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class FallingPlatformFloorTest {
     private static final float TRAPS_ROOM_X = RoomEdge.x("forest-1", "forest-1-traps");
+    private static final float CANOPY_ROOM_X = RoomEdge.x("forest-2", "forest-canopy");
     private static final float FOREST_0_TRAPS_ROOM_X = RoomEdge.x("forest-0", "forest-0-traps");
     private static final float STEP = 1f / 60f;
     private static final int HOLD_FRAMES = 20, SETTLE_FRAMES = 150;
@@ -226,8 +227,8 @@ class FallingPlatformFloorTest {
     @Test void forest1_144_ShortOfTheStepEveryKey() {
         for (int key : new int[]{RIGHT, LEFT, NONE}) ride("forest-1 (144,224) mounted at -16", this::forest1, ESC_X + 144, 224, -16, key, FLOOR1);
     }
-    @Test void forest2_Right() { rideAll("forest-2 (1584,224)", this::forest2, 1584, 224, ALL_FLOOR, RIGHT); }
-    @Test void forest2_Left() { rideAll("forest-2 (1584,224)", this::forest2, 1584, 224, ALL_FLOOR, LEFT); }
+    @Test void forest2_Right() { rideAll("forest-2 (1584,224)", this::forest2, CANOPY_ROOM_X + 288, 224, ALL_FLOOR, RIGHT); }
+    @Test void forest2_Left() { rideAll("forest-2 (1584,224)", this::forest2, CANOPY_ROOM_X + 288, 224, ALL_FLOOR, LEFT); }
 
     /** Over a pit nothing solid is beneath: the hero is carried with the platform exactly as before, until he leaves the room. */
     private void carriedDown(Level l, FallingPlatform p) {

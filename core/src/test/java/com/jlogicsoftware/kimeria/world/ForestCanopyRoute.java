@@ -4,6 +4,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.util.Set;
 
@@ -14,7 +15,7 @@ import java.util.Set;
  * below to fly off and steps off on the far side. World Y grows downward; x are room-relative, of the body's left edge.
  */
 final class ForestCanopyRoute {
-    static final float ROOM_X = 1296, FLOOR = 304;
+    static final float ROOM_X = RoomEdge.x("forest-2", "forest-canopy"), FLOOR = 304;
     /** The take-offs of the climb: the floor before the first branch (x 208, top 240), then the right ends of that branch, of the log (x 288, top 224), of the second branch (x 368, top 176), of the two new logs (x 456, top 160; x 544, top 144). */
     private static final float[] CLIMB = {138, 188, 228, 308, 388, 476, 564}, TOPS = {FLOOR, 288, 240, 224, 176, 160, 144};
     /** On the perch (its top y 128, its right end x 672) he waits until the bat under its far side (x 690 to 770, y 192) has flown right past this x, and steps off behind it. */
