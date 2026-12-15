@@ -8028,3 +8028,10 @@ points above are met where the text does not say, and what was added:
 - **Not changed:** the four steps, the zones in the maps, the labels, the lever's label winning the channel, the touch coach (D139), D97.
 - **Gates:** `KeyCoachTest` (hold, restart, no return within a visit), `KeyCoachInGameTest` (the real hero: readable after an instant walk, a retried room names the key again, a connected gamepad is the first guess, a key in use wins).
 - **Checked:** headless, then by the author with a gamepad on macOS (a local build), 2026-12-14: "all fine". [#979](https://github.com/jlogicgames/edgard_in_kimeria/issues/979) closed.
+
+## D285. One forest-4 camera lights fewer than the any-depth wind floor ([#1033](https://github.com/jlogicgames/edgard_in_kimeria/issues/1033), 2026-12-15, details D162, D163)
+
+- **Why:** the last camera of `forest-logs` lights 3 to 6 glints a gust of all depths, under `ANY_PER_GUST` (10). No crown reaches it: a crown that passes the contrast limits on a valid floor lies at room x 272 or left, and trunks at room x 320 to 392 pass at floor height but a crown there needs the trunk raised onto the hill step, where the trunk outline measures 0.253 at camera 15276 (over the 0.20 limit; a crown past the hill measures body 0.228 to 0.272). Four trap columns (the rolling trunk, the leg-hold, the thorn root and the falling stone) cover the last view, leaving with the test's margin and drift 94 px of its 640 px free for grove glints, 131 for mid and 350 for crown, where no crown can reach because of the moon.
+- **Rule:** that single camera, `forest-logs camera 2`, is listed in `WindRoomsTest.NO_ANY_GLINT_AT` (the author, 2026-12-15: "one exception is fine"). The floor stays 10 everywhere else; no number changed.
+- **Gate:** `WindRoomsTest` fails any other camera under it.
+
