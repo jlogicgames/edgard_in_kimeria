@@ -34,9 +34,13 @@ an unknown type fails, so a new sprite cannot skip the check. Tile-layer scenery
 props (bare trees, tuft; redrawn in #831, part of #189) that the terrain sheet carries at their tile ids; the report is made for the maps that draw that
 sheet and skips the others.
 """
+import argparse
+import concurrent.futures
+import contextlib
 import copy
 import functools
 import math
+import os
 import re
 from collections import namedtuple
 import sys
@@ -1690,19 +1694,35 @@ def swept_scene(pairs, scene, step_x, y_from, y_to, step_y, size):
     return worst
 
 
-def check_fairy(images):
-    """Errors for the fairy and her glints (active tier), and the worst outline of each case for the report. `images` maps a map
-    name to a Scene (the game's composite) or to one flat image."""
-    errors, report = [], {}
+SWEEP_FIELDS = 3  # (outline, x, y) of a sweep; a Scene sweep adds its camera
+
+
+def fairy_sweep(pairs, sprite, background):
+    """The worst (outline, x, y) of one fairy case over one map's Scene, or one flat image."""
     step_x, y_from, y_to, step_y = FAIRY_SWEEP
-    for name, sprite, light, lx, ly, alpha in fairy_cases():
-        pairs = edge_pairs(sprite, light, lx, ly, alpha)
+    if isinstance(background, Scene):
+        return swept_scene(pairs, background, step_x, y_from, y_to, step_y, sprite.width)[:SWEEP_FIELDS]
+    return swept_outline(pairs, background, step_x, y_from, y_to, step_y, sprite.width)
+
+
+def check_fairy(images, pmap=None):
+    """Errors for the fairy and her glints (active tier), and the worst outline of each case for the report. `images` maps a map
+    name to a Scene (the game's composite) or to one flat image. With `pmap` (see `workers`) every (case, map) sweep runs through it
+    over the worker state's scenes (`_fairy_task`); the worst is then picked in the serial order, so the result is the same."""
+    errors, report = [], {}
+    cases = fairy_cases()
+    names = list(images)
+    if pmap is None:
+        sweeps = []
+        for _, sprite, light, lx, ly, alpha in cases:
+            pairs = edge_pairs(sprite, light, lx, ly, alpha)
+            sweeps.append([fairy_sweep(pairs, sprite, images[n]) for n in names])
+    else:
+        per_map = pmap(_fairy_task, names)   # one task per map, all cases: the strips it composites are shared, then freed
+        sweeps = [[found[i] for found in per_map] for i in range(len(cases))]
+    for (name, *_), case_sweeps in zip(cases, sweeps):
         worst = (1.0, None, 0, 0)
-        for map_name, background in images.items():
-            if isinstance(background, Scene):
-                outline, x, y, _ = swept_scene(pairs, background, step_x, y_from, y_to, step_y, sprite.width)
-            else:
-                outline, x, y = swept_outline(pairs, background, step_x, y_from, y_to, step_y, sprite.width)
+        for map_name, (outline, x, y) in zip(names, case_sweeps):
             if outline < worst[0]:
                 worst = (outline, map_name, x, y)
         outline, place, x, y = worst
@@ -2192,17 +2212,29 @@ def body_spot_placements(roots):
                     yield kind + ':body', name, index, left, line
 
 
-def body_sweep(roots, scenes):
+def body_rows(scene, key, name, index, left, line):
+    """[(key, map, x, outline, body, camera, placement)] of one body spot: every frame over every steady camera at which it is on screen."""
+    rows = []
+    for frame in frames(key):
+        left_px, at_top = int(left), int(line) - frame.height
+        box = (left_px - 1, at_top - 1, left_px + frame.width + 1, at_top + frame.height + 1)
+        for cam, ox, oy, image in scene.windows(box, left_px, line, frame.width, SWEEP_CAMERA_STEP):
+            outline, body = measure(frame, image, left_px - ox, at_top - oy)
+            if outline is not None:
+                rows.append((key, name, left_px, outline, body, cam, index))
+    return rows
+
+
+def body_sweep(roots, scenes, pmap=None):
     """(key, map, x, outline, body, camera, placement) for every monster body at every spot of body_spots, over every steady
-    camera (SWEEP_CAMERA_STEP apart) at which it is on screen."""
-    for key, name, index, left, line in body_spot_placements(roots):
-        for frame in frames(key):
-            left_px, at_top = int(left), int(line) - frame.height
-            box = (left_px - 1, at_top - 1, left_px + frame.width + 1, at_top + frame.height + 1)
-            for cam, ox, oy, image in scenes[name].windows(box, left_px, line, frame.width, SWEEP_CAMERA_STEP):
-                outline, body = measure(frame, image, left_px - ox, at_top - oy)
-                if outline is not None:
-                    yield key, name, left_px, outline, body, cam, index
+    camera (SWEEP_CAMERA_STEP apart) at which it is on screen. With `pmap` (see `workers`) the spots are measured through it, in order."""
+    spots = list(body_spot_placements(roots))
+    if pmap is None:
+        for key, name, index, left, line in spots:
+            yield from body_rows(scenes[name], key, name, index, left, line)
+    else:
+        for rows in pmap(_body_task, spots):
+            yield from rows
 
 
 def sprite_spots(key, x, y, w, h, root):
@@ -2270,22 +2302,37 @@ def floor_placements(root):
     return placed
 
 
-def check_floor(scenes, roots):
-    """Errors and {key: results} of the floor decor: every placed piece over what the game draws behind it (its own layer left
-    out), at every steady camera, inside the decor tier. A piece and its mirrored twin share a key."""
+def floor_rows(scene, root, images):
+    """{key: [(map, x, outline, body, cam)]} of one map's floor decor, over what the game draws behind each piece (its own layer left out)."""
+    results = {}
+    under = copy.copy(scene)
+    under.layers = [layer for layer in under.layers if layer.name != FLOOR_LAYER]
+    for piece, x, y in sorted(floor_placements(root)):
+        image = images[piece]
+        box = (x - 1, y - 1, x + image.width + 1, y + image.height + 1)
+        for cam, ox, oy, window in under.windows(box, x, y, image.width):
+            outline, body = measure(image, window, x - ox, y - oy)
+            results.setdefault(FLOOR_PREFIX + piece.removesuffix('-m'), []).append((scene.name, x, outline, body, cam))
+    return results
+
+
+def floor_images():
     sheet = Image.open(ROOT / FLOOR_SHEET).convert('RGBA')
     spots, _ = sprites.layout('forest/floor')
-    images = {piece: sheet.crop((x * TILE, y * TILE, (x + w) * TILE, (y + h) * TILE)) for piece, (x, y, w, h) in spots.items()}
+    return {piece: sheet.crop((x * TILE, y * TILE, (x + w) * TILE, (y + h) * TILE)) for piece, (x, y, w, h) in spots.items()}
+
+
+def check_floor(scenes, roots, pmap=None):
+    """Errors and {key: results} of the floor decor: every placed piece over what the game draws behind it (its own layer left
+    out), at every steady camera, inside the decor tier. A piece and its mirrored twin share a key. With `pmap` (see `workers`) each
+    map is measured through it (`_floor_task`), merged in map order."""
+    images = floor_images()
+    names = list(roots)
+    per_map = [floor_rows(scenes[n], roots[n], images) for n in names] if pmap is None else pmap(_floor_task, names)
     results = {}
-    for name, root in roots.items():
-        under = copy.copy(scenes[name])
-        under.layers = [layer for layer in under.layers if layer.name != FLOOR_LAYER]
-        for piece, x, y in sorted(floor_placements(root)):
-            image = images[piece]
-            box = (x - 1, y - 1, x + image.width + 1, y + image.height + 1)
-            for cam, ox, oy, window in under.windows(box, x, y, image.width):
-                outline, body = measure(image, window, x - ox, y - oy)
-                results.setdefault(FLOOR_PREFIX + piece.removesuffix('-m'), []).append((name, x, outline, body, cam))
+    for rows in per_map:
+        for key, found in rows.items():
+            results.setdefault(key, []).extend(found)
     errors = []
     for key, rows in sorted(results.items()):
         high = max(rows, key=lambda r: r[ROW_OUTLINE])
@@ -2300,45 +2347,120 @@ def check_floor(scenes, roots):
     return errors, results
 
 
-def run():
-    errors = []
+# Parallel run. The placements, flight routes, body spots, fairy sweeps and floor maps are independent, so `run` hands them to
+# worker processes. Every worker builds the same state once (`_init_worker`: maps, scenes, halos); results come back in the order
+# the items were given (`Executor.map`), so the messages, the report and the exit code are the serial run's, byte for byte.
+JOBS_ENV = 'CONTRAST_JOBS'
+CHUNKS_PER_JOB = 16  # placement chunks per worker: small enough to balance uneven placements, big enough to keep the pickling cheap
+_STATE = {}
+
+
+def resolve_jobs(jobs=None):
+    """Worker count: `jobs`, else the environment variable CONTRAST_JOBS, else every core. 1 runs everything in this process."""
+    value = jobs if jobs is not None else os.environ.get(JOBS_ENV) or os.cpu_count() or 1
+    try:
+        count = int(value)
+    except ValueError:
+        raise SystemExit(f'{JOBS_ENV}/--jobs must be a whole number, got {value!r}') from None
+    if count < 1:
+        raise SystemExit(f'{JOBS_ENV}/--jobs must be at least 1, got {count}')
+    return count
+
+
+def _build_state():
     roots = map_roots()
-    scenes = {name: Scene(name, root) for name, root in roots.items()}
+    return {'roots': roots, 'scenes': {name: Scene(name, root) for name, root in roots.items()},
+            'halos': {level: glow_layer(java_look('PICKUP'), GLOW_RADIUS, GLOW_RADIUS, level) for level in GLOW_LEVELS}}
+
+
+def _init_worker():
+    _STATE.clear()
+    _STATE.update(_build_state())
+
+
+@contextlib.contextmanager
+def workers(jobs, initializer=None):
+    """Yields `pmap(func, items, chunksize=1)`: a list of func(item) in item order. jobs 1 runs it here; more, in that many processes
+    (default start method: fork on Linux, spawn on macOS), `initializer` run once in each. A worker's exception is raised here.
+    Module values patched in the parent reach forked workers but not spawned ones: patch worker-side values only with jobs=1."""
+    if jobs <= 1:
+        yield lambda func, items, chunksize=1: [func(item) for item in items]
+        return
+    with concurrent.futures.ProcessPoolExecutor(max_workers=jobs, initializer=initializer) as pool:
+        yield lambda func, items, chunksize=1: list(pool.map(func, items, chunksize=chunksize))
+
+
+def _placement_task(item):
+    name, key, x, y, w, h = item
+    return [(name, x, outline, body, cam) for outline, body, cam in
+            measure_placement(_STATE['scenes'][name], _STATE['roots'][name], key, x, y, w, h, _STATE['halos'])]
+
+
+def _flight_task(item):
+    name, parts = item
+    return measure_flight(_STATE['scenes'][name], parts)
+
+
+def _body_task(spot):
+    key, name, index, left, line = spot
+    return body_rows(_STATE['scenes'][name], key, name, index, left, line)
+
+
+def _fairy_task(name):
+    scene = _STATE['scenes'][name]
+    found = [fairy_sweep(edge_pairs(sprite, light, lx, ly, alpha), sprite, scene) for _, sprite, light, lx, ly, alpha in fairy_cases()]
+    scene.strips.clear()   # a worker keeps one scene's strips at a time, not those of every map it has swept
+    return found
+
+
+def _floor_task(name):
+    return floor_rows(_STATE['scenes'][name], _STATE['roots'][name], floor_images())
+
+
+def run(jobs=None):
+    jobs = resolve_jobs(jobs)
+    errors = []
+    _STATE.clear()
+    _STATE.update(_build_state())   # this process always holds it; the workers build their own copies
+    roots, scenes, halos = _STATE['roots'], _STATE['scenes'], _STATE['halos']
     results = {}
-    halos = {level: glow_layer(java_look('PICKUP'), GLOW_RADIUS, GLOW_RADIUS, level) for level in GLOW_LEVELS}
-    for name, key, x, y, w, h in placements(errors, roots, flyers=False):
-        for outline, body, cam in measure_placement(scenes[name], roots[name], key, x, y, w, h, halos):
+    with workers(jobs, _init_worker) as pmap:
+        items = list(placements(errors, roots, flyers=False))
+        for item, rows in zip(items, pmap(_placement_task, items, max(1, len(items) // (jobs * CHUNKS_PER_JOB)))):
+            results.setdefault(item[1], []).extend(rows)
+        routes = [(name, route, parts) for name, route, parts in flight_routes(roots)]
+        for (name, route, _), found in zip(routes, pmap(_flight_task, [(name, parts) for name, _, parts in routes])):
+            for key, rows in found.items():
+                results.setdefault(key, []).extend((name, x, outline, body, cam, y, route) for x, y, outline, body, cam in rows)
+        measured = set()
+        for key, name, x, outline, body, cam, index in body_sweep(roots, scenes, pmap):
             results.setdefault(key, []).append((name, x, outline, body, cam))
-    for name, route, parts in flight_routes(roots):
-        for key, rows in measure_flight(scenes[name], parts).items():
-            results.setdefault(key, []).extend((name, x, outline, body, cam, y, route) for x, y, outline, body, cam in rows)
-    measured = set()
-    for key, name, x, outline, body, cam, index in body_sweep(roots, scenes):
-        results.setdefault(key, []).append((name, x, outline, body, cam))
-        measured.add((key, name, index))
-    for key in SPRITES:
-        if key in results:
-            errors.extend(check_sprite(key, results[key]))
-    for key, name, index in sorted(placed_body_placements(roots) - measured):  # a placed monster never measured is a gap, not a pass
-        errors.append(f'{key}: no body was measured for the monster placed in {name} (object {index}; no spot, or never on screen)')
-    fairy_errors, fairy = check_fairy(scenes)
-    errors.extend(fairy_errors)
-    hud_errors, hud = check_boss_hud(scenes, roots)
-    errors.extend(hud_errors)
-    for name, outline in hud.items():
-        results[name] = [('boss room', 0, outline, 0.0, None)]
-    for name, outline in fairy.items():
-        results[name] = [('sweep', 0, outline, 0.0, None)]
-    trunk_errors, _ = check_trunk_soil()
-    errors.extend(trunk_errors)
-    floor_errors, floor = check_floor(scenes, roots)
-    errors.extend(floor_errors)
+            measured.add((key, name, index))
+        for key in SPRITES:
+            if key in results:
+                errors.extend(check_sprite(key, results[key]))
+        for key, name, index in sorted(placed_body_placements(roots) - measured):  # a placed monster never measured is a gap, not a pass
+            errors.append(f'{key}: no body was measured for the monster placed in {name} (object {index}; no spot, or never on screen)')
+        fairy_errors, fairy = check_fairy(scenes, pmap)
+        errors.extend(fairy_errors)
+        hud_errors, hud = check_boss_hud(scenes, roots)
+        errors.extend(hud_errors)
+        for name, outline in hud.items():
+            results[name] = [('boss room', 0, outline, 0.0, None)]
+        for name, outline in fairy.items():
+            results[name] = [('sweep', 0, outline, 0.0, None)]
+        trunk_errors, _ = check_trunk_soil()
+        errors.extend(trunk_errors)
+        floor_errors, floor = check_floor(scenes, roots, pmap)
+        errors.extend(floor_errors)
     results.update(floor)
     return results, errors, tile_report(roots)
 
 
-def main():
-    results, errors, (tiles, skipped) = run()
+def main(argv=None):
+    args = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    args.add_argument('--jobs', '-j', type=int, help=f'worker processes (default: ${JOBS_ENV}, else every core; 1 = in this process)')
+    results, errors, (tiles, skipped) = run(args.parse_args(argv).jobs)
     print(f'{"sprite":24} {"tier":7} {"outline min":>11} {"outline max":>11} {"body max":>8}')
     for key, rows in results.items():
         tier = 'decor' if key.startswith(FLOOR_PREFIX) else SPRITES[key][0] if key in SPRITES else 'active'  # the fairy rows (#338) are active

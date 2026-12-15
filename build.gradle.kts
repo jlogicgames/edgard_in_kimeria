@@ -130,7 +130,7 @@ val testContrastGate = tasks.register<Exec>("testContrastGate") {
     description = "Runs the unit tests of tools/check_contrast.py, so a broken gate fails the build."
     workingDir = rootDir
     commandLine(if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3",
-        "-m", "unittest", "discover", "-s", "tools", "-p", "test_check_contrast.py")
+        "-m", "unittest", "discover", "-s", "tools", "-p", "test_check_contrast*.py")
 }
 val validateContrast = tasks.register<Exec>("validateContrast") {
     group = "verification"
