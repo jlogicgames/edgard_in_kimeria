@@ -24,22 +24,22 @@ import java.util.Set;
  * downward; every x is a map x.
  */
 final class ForestCopseRoute {
-    /** The hero's frame x at the take-off over each thorn root (the roots stand at 6990 and 8200, 87 px short of their zones' fronts). */
-    static final float ROOT_A_JUMP = 6903f, ROOT_B_JUMP = 8113f;
+    /** The hero's frame x at the take-off over each thorn root (the roots stand at 6990 and 8200, 87 px short of their zones' fronts). Every x below is measured from the room's left edge (#977); the route adds it. */
+    static final float ROOT_A_JUMP = 87f, ROOT_B_JUMP = 1297f;
     /** The nook under the one-way platform (x 7200-7264): where the body's right edge stops to wait for the first burl. */
-    static final float NOOK_WAIT = 7248f;
+    static final float NOOK_WAIT = 432f;
     /** The open-ground waiting place of a hero who does not use the nook: 98 px short of it, inside the flying beetle's hearing and its dive's reach. */
-    static final float OPEN_WAIT = 7120f;
+    static final float OPEN_WAIT = 304f;
     /** A burl is crossed this early in its cycle (the jet starts at 2.5 s with either warning length, and the crossing takes 0.4 s): the cycle time at or under which he goes. */
     static final float CROSS_BY = 1.9f;
     /** Where he waits short of the swarm (its column's left edge is about 7880) and the swarm's top at or above which he walks under it. */
-    static final float SWARM_WAIT = 7860f, SWARM_HIGH_ENOUGH = 256f;
+    static final float SWARM_WAIT = 1044f, SWARM_HIGH_ENOUGH = 256f;
     /** The pit past the spider (x 8064-8112): where the body's right edge takes off, and where he lets go in the air to land short of the root. */
-    static final float PIT_JUMP = 8034f, PIT_LAND = 8128f;
+    static final float PIT_JUMP = 1218f, PIT_LAND = 1312f;
     /** The 16 px step under the decoy's ledge (its face at x 8288 since #975, D271: the pit, the second root and the step are one chain of jumps): where the body's right edge takes off. */
-    static final float STEP_JUMP = 8274f;
+    static final float STEP_JUMP = 1458f;
     /** The second burl: the body's right edge waits here, 28 px short of its column. */
-    static final float BURL_B_WAIT = 8512f;
+    static final float BURL_B_WAIT = 1696f;
 
     /** The gap (body edge to body edge) at which the committed spider and the passed snail are struck, and the wolf in its recovery. */
     static final float SPIDER_GAP = 30, SNAIL_GAP = 18, WOLF_GAP = 16;
@@ -68,7 +68,7 @@ final class ForestCopseRoute {
     /** {@code shards}: stop short of the shards of the stone that strikes ahead (the right answer), else run on. */
     ForestCopseRoute(Level level, boolean sheltered, boolean shards) {
         this.shards = shards;
-        nookWait = sheltered ? NOOK_WAIT : OPEN_WAIT;
+        nookWait = level.currentRoomBounds().x + (sheltered ? NOOK_WAIT : OPEN_WAIT);
         for (var o : level.objects) {
             if (o instanceof EmberFissure f) burls.add(f);
             if (o instanceof MosquitoSwarm s) swarm = s;
@@ -89,7 +89,7 @@ final class ForestCopseRoute {
     /** Adds this frame's keys to {@code held} (and {@code pressed} for a jump); the caller clears both every frame. */
     void drive(Level level, Set<Integer> held, Set<Integer> pressed) {
         Rectangle b = level.player.hitboxBounds();
-        float front = b.x + b.width, x = level.player.position.x;
+        float front = b.x + b.width, x = level.player.position.x, left = level.currentRoomBounds().x;
         boolean ground = level.player.isOnGround();
         boolean rising = alive(swarm) && swarm.position.y < swarmBefore;
         if (alive(swarm)) swarmBefore = swarm.position.y;
@@ -99,21 +99,21 @@ final class ForestCopseRoute {
             if (!calmEnough(burls.get(0))) return; // wait under the platform
             crossedA = true;
         }
-        if (alive(swarm) && !passingSwarm && front >= SWARM_WAIT) {
+        if (alive(swarm) && !passingSwarm && front >= left + SWARM_WAIT) {
             if (!(rising && swarm.position.y <= SWARM_HIGH_ENOUGH)) return; // wait until it is high and still going up
             passingSwarm = true;
         }
-        if (!crossedB && front >= BURL_B_WAIT && ground) {
+        if (!crossedB && front >= left + BURL_B_WAIT && ground) {
             if (!calmEnough(burls.get(1))) return;
             crossedB = true;
         }
         if (shards && ground && step && ScriptedAnswers.shardsAhead(level)) return; // the stone that strikes ahead: stop short of its shards until it lands
-        if (!ground && pit && !rootB && front >= PIT_LAND && front < PIT_LAND + 60) return; // come down short of the root's take-off
+        if (!ground && pit && !rootB && front >= left + PIT_LAND && front < left + PIT_LAND + 60) return; // come down short of the root's take-off
         held.add(Input.Keys.D);
-        if (!pit && ground && front >= PIT_JUMP) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); pit = true; }
-        if (!step && ground && front >= STEP_JUMP) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); step = true; }
-        if (!rootA && x >= ROOT_A_JUMP && ground) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); rootA = true; }
-        if (!rootB && x >= ROOT_B_JUMP && ground) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); rootB = true; }
+        if (!pit && ground && front >= left + PIT_JUMP) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); pit = true; }
+        if (!step && ground && front >= left + STEP_JUMP) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); step = true; }
+        if (!rootA && x >= left + ROOT_A_JUMP && ground) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); rootA = true; }
+        if (!rootB && x >= left + ROOT_B_JUMP && ground) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); rootB = true; }
         if (ground && !jumpedTeeth && legHold != null && legHold.openBoxInto(scratch).x - front <= TEETH_JUMP_GAP && crossedB) {
             held.add(Input.Keys.J); pressed.add(Input.Keys.J); jumpedTeeth = true;
         }
