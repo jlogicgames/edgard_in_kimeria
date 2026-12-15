@@ -36,9 +36,17 @@ public final class LevelBaselineDump {
     /** The loader's view of a shipped level, with no textures (a stub {@link Assets}); {@code Gdx.files} must be set. */
     public static TiledMapData load(String level) {
         Assets assets = new Assets() {
-            @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new TextureRegion(); }
+            @Override public TextureRegion region(String path, float x, float y, float w, float h) { return new Cell(path, x, y, w, h); }
         };
         return TiledMapData.load("tiles/" + level + ".tmx", assets);
+    }
+
+    /** The empty region the stub gives, which remembers the image and the rectangle it was cut from. */
+    private static final class Cell extends TextureRegion {
+        final String path;
+        final float x, y, w, h;
+        Cell(String path, float x, float y, float w, float h) { this.path = path; this.x = x; this.y = y; this.w = w; this.h = h; }
+        String text() { return path + "@" + num(x) + "," + num(y) + "," + num(w) + "," + num(h); }
     }
 
     /** One room: its name, kind and bounds in level coordinates. */
@@ -77,26 +85,67 @@ public final class LevelBaselineDump {
         return s.toString();
     }
 
-    private static String gridRow(int[] gids, int columns, int row, int from, int to) {
+    private static String gridRow(String[] cells, int columns, int row, int from, int to) {
         StringBuilder s = new StringBuilder();
-        for (int c = from; c < to; c++) s.append(c == from ? "" : ",").append(gids[row * columns + c]);
+        for (int c = from; c < to; c++) s.append(c == from ? "" : ",").append(cells[row * columns + c]);
         return s.toString();
     }
 
-    /** A grid in row-major gids with its size: the play layer is {@code backgroundGrid}, a scenery layer its {@code gids}. */
-    private record Grid(String name, int columns, int rows, int[] gids, String header) { }
+    /**
+     * A grid in row-major cell tokens with its size: the play layer is {@code backgroundGrid}, a scenery layer its {@code gids}. A cell is
+     * {@code 0} (empty), or the short sha256 of the picture its gid resolves to ({@code TiledMapData.tileSource}: image, x, y), with the
+     * flip bits after it, or {@code none} when the gid resolves to no picture. The gid number never enters the text: a room map that numbers
+     * its tilesets differently reads the same when it draws the same pictures. {@code legend} maps each token to its source, sorted.
+     */
+    private record Grid(String name, int columns, int rows, String[] cells, String header, String legend) { }
+
+    /** Turns gids into tokens; collects the legend of the tokens it gave. */
+    private static final class Tokens {
+        private final TiledMapData map;
+        private final Map<Integer, String> byGid = new java.util.HashMap<>();
+        private final TreeMap<String, String> legend = new TreeMap<>();
+        Tokens(TiledMapData map) { this.map = map; }
+
+        String of(int gid) {
+            if (gid == 0) return "0";
+            return byGid.computeIfAbsent(gid, g -> {
+                int flags = g & ~0x0FFFFFFF;
+                TiledMapData.TileSource src = map.tileSource(g);
+                String text = src == null ? "none" : src.image() + "@" + src.x() + "," + src.y();
+                String token = src == null ? "none" : sha(text).substring(0, SHORT);
+                legend.put(token, text);
+                return flags == 0 ? token : token + "/f" + Integer.toHexString(flags >>> 28);
+            });
+        }
+
+        String[] cells(int[] gids) {
+            String[] out = new String[gids.length];
+            for (int i = 0; i < gids.length; i++) out[i] = of(gids[i]);
+            return out;
+        }
+
+        String legendText() {
+            StringBuilder s = new StringBuilder();
+            legend.forEach((k, v) -> s.append("  source ").append(k).append(' ').append(v).append(NL));
+            return s.toString();
+        }
+    }
 
     private static List<Grid> grids(TiledMapData map) {
         List<Grid> out = new ArrayList<>();
+        Tokens play0 = new Tokens(map);
         int[] play = new int[map.widthTiles * map.heightTiles];
         for (int r = 0; r < map.heightTiles; r++) for (int c = 0; c < map.widthTiles; c++) play[r * map.widthTiles + c] = map.backgroundGrid[r][c];
-        out.add(new Grid(PLAY, map.widthTiles, map.heightTiles, play, "tilelayer " + PLAY + " size=" + map.widthTiles + "x" + map.heightTiles
-            + " tile=" + map.tileWidth + "x" + map.tileHeight));
+        String[] playCells = play0.cells(play);
+        out.add(new Grid(PLAY, map.widthTiles, map.heightTiles, playCells, "tilelayer " + PLAY + " size=" + map.widthTiles + "x" + map.heightTiles
+            + " tile=" + map.tileWidth + "x" + map.tileHeight, play0.legendText()));
         for (SceneryLayer l : map.sceneryLayers) {
             StringBuilder h = new StringBuilder("tilelayer " + l.name + " size=" + l.columns + "x" + l.rows + " offset=" + num(l.offsetX) + "," + num(l.offsetY)
                 + " parallax=" + l.parallaxX + "," + l.parallaxY + " opacity=" + num(l.opacity) + " drift=" + num(l.driftX) + " wrap=" + num(l.wrapX) + " props={");
             new TreeMap<>(l.properties).forEach((k, v) -> h.append(k).append('=').append(v).append(';'));
-            out.add(new Grid(l.name, l.columns, l.rows, l.gids, h.append('}').toString()));
+            Tokens t = new Tokens(map);
+            String[] cells = t.cells(l.gids);
+            out.add(new Grid(l.name, l.columns, l.rows, cells, h.append('}').toString(), t.legendText()));
         }
         return out;
     }
@@ -105,7 +154,8 @@ public final class LevelBaselineDump {
         StringBuilder s = new StringBuilder("foreground " + g.name + " roomx=" + num(g.roomX) + " factor=" + g.factorX + "," + g.factorY + " count=" + g.count);
         for (int i = 0; i < g.count; i++)
             s.append(NL).append("  piece ").append(g.names[i]).append(" x=").append(num(g.x[i])).append(" y=").append(num(g.y[i])).append(" w=").append(num(g.width[i]))
-                .append(" h=").append(num(g.height[i])).append(" flip=").append(g.flipX[i] ? 1 : 0).append(g.flipY[i] ? 1 : 0);
+                .append(" h=").append(num(g.height[i])).append(" flip=").append(g.flipX[i] ? 1 : 0).append(g.flipY[i] ? 1 : 0)
+                .append(" region=").append(g.regions[i] instanceof Cell c ? c.text() : "none");
         return s.toString();
     }
 
@@ -120,8 +170,8 @@ public final class LevelBaselineDump {
             for (TiledObject o : g.getValue()) s.append(objectLine(o)).append(NL);
         }
         for (Grid g : grids(map)) {
-            s.append(g.header).append(NL);
-            for (int r = 0; r < g.rows; r++) s.append("  row ").append(r).append(' ').append(gridRow(g.gids, g.columns, r, 0, g.columns)).append(NL);
+            s.append(g.header).append(NL).append(g.legend);
+            for (int r = 0; r < g.rows; r++) s.append("  row ").append(r).append(' ').append(gridRow(g.cells, g.columns, r, 0, g.columns)).append(NL);
         }
         for (ForegroundGroup g : map.foregroundGroups) s.append(foregroundLine(g)).append(NL);
         return s.toString();
@@ -145,10 +195,10 @@ public final class LevelBaselineDump {
         }
         List<Grid> grids = grids(map);
         for (Grid g : grids) {
-            StringBuilder t = new StringBuilder(g.header).append(NL);
-            for (int r = 0; r < g.rows; r++) t.append(gridRow(g.gids, g.columns, r, 0, g.columns)).append(NL);
+            StringBuilder t = new StringBuilder(g.header).append(NL).append(g.legend);
+            for (int r = 0; r < g.rows; r++) t.append(gridRow(g.cells, g.columns, r, 0, g.columns)).append(NL);
             int filled = 0;
-            for (int gid : g.gids) if (gid != 0) filled++;
+            for (String cell : g.cells) if (!cell.equals("0")) filled++;
             s.append("  ").append(g.header.replaceAll(" props=\\{.*", "")).append(" filled=").append(filled).append(" sha256=").append(sha(t.toString())).append(NL);
         }
         for (ForegroundGroup g : map.foregroundGroups) s.append("  ").append(g.name).append(" roomx=").append(num(g.roomX)).append(" n=").append(g.count).append(" sha256=").append(sha(foregroundLine(g))).append(NL);
@@ -167,7 +217,7 @@ public final class LevelBaselineDump {
                 for (int c = 0; c < g.columns; c++) {
                     if (!columnOwner(rooms, c, map.tileWidth).equals(name)) continue;
                     t.append(c).append(':');
-                    for (int r = 0; r < g.rows; r++) t.append(g.gids[r * g.columns + c]).append(r + 1 < g.rows ? "," : "");
+                    for (int r = 0; r < g.rows; r++) t.append(g.cells[r * g.columns + c]).append(r + 1 < g.rows ? "," : "");
                     t.append(NL);
                     cells += g.rows;
                 }
