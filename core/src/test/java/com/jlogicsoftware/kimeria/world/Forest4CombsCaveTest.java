@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
@@ -31,6 +32,7 @@ import org.junit.jupiter.api.Test;
  * to wait on between the stand and the last root.
  */
 class Forest4CombsCaveTest {
+    private static final float COMBS_X = RoomEdge.x("forest-4", "forest-combs");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String CAVE = "forest-combs-cave";
     private static final int[] SEEDS = {77, 4242, 9001, 31337};
@@ -147,19 +149,19 @@ class Forest4CombsCaveTest {
 
     @Test void noRunningJumpFromTheCombsEntranceFloorEntersItsPortal() {
         Level level = combsRoom();
-        for (float x = 17770; x <= 17830; x += 2) {
+        for (float x = COMBS_X + 10; x <= COMBS_X + 70; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(Enemy.class::isInstance);
-            assertFalse(entersThePortal(level, 17770, 304, x), "a jump from the start floor at " + x);
+            assertFalse(entersThePortal(level, COMBS_X + 10, 304, x), "a jump from the start floor at " + x);
         }
     }
 
     @Test void noRunningJumpFromTheStepEntersItsPortal() {
         Level level = combsRoom();
-        for (float x = 17830; x <= 17850; x += 2) {
+        for (float x = COMBS_X + 70; x <= COMBS_X + 90; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(Enemy.class::isInstance);
-            assertFalse(entersThePortal(level, 17830, 280, x), "a jump from the step at " + x);
+            assertFalse(entersThePortal(level, COMBS_X + 70, 280, x), "a jump from the step at " + x);
         }
     }
 
@@ -177,7 +179,7 @@ class Forest4CombsCaveTest {
         Level level = combsRoom();
         level.resetCurrentRoom(fresh());
         level.objects.removeIf(Enemy.class::isInstance);
-        assertTrue(climbsIntoThePortal(level, 17788, 304), "three hops up the stacked ledges from the floor");
+        assertTrue(climbsIntoThePortal(level, COMBS_X + 28, 304), "three hops up the stacked ledges from the floor");
     }
 
     // ---- the cave ----

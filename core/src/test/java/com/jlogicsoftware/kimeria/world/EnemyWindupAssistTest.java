@@ -13,6 +13,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.nio.file.Path;
 import java.util.Collections;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * halved the other warnings and doubles them with the assist; these three were excluded and keep 1.5.
  */
 class EnemyWindupAssistTest {
+    private static final float BOSS_ROOM_X = RoomEdge.x("forest-4", "forest-boss");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int[] RATES = {30, 60, 120};
     /** The lengths of D171, written out so a changed constant fails here: default and assisted wind-ups. */
@@ -199,7 +201,7 @@ class EnemyWindupAssistTest {
         placeHero(boss.getX() - 84, FLOOR);
         step(STEP);
         assertEquals(Boss.State.WALK, boss.getState());
-        boss.position.x = 2844;
+        boss.position.x = BOSS_ROOM_X + 284;
     }
 
     private void placeHero(float x, float feet) {

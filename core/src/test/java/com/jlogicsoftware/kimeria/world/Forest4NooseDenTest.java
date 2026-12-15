@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
@@ -25,6 +26,8 @@ import org.junit.jupiter.api.Test;
  * by -12 to +12 frames, from a seeded generator; four seeds of 1000 tries each; the mean must meet the aim of 8 % within D277's band (+-3 points). A missed hop is played on: only OUT counts.
  */
 class Forest4NooseDenTest {
+    private static final float NOOSE_DEN_X = RoomEdge.x("forest-4", "forest-noose-den");
+    private static final float NOOSE_X = RoomEdge.x("forest-4", "forest-noose");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String DEN = "forest-noose-den";
     private static final String ROOM = "forest-noose";
@@ -150,10 +153,10 @@ class Forest4NooseDenTest {
 
     @Test void noRunningJumpFromTheNoosesFloorEntersItsPortal() {
         Level level = nooseRoom();
-        for (float x = 5946; x <= 6060; x += 2) {
+        for (float x = NOOSE_X + 26; x <= NOOSE_X + 140; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-            assertFalse(entersThePortal(level, 5946, 304, x), "a jump from the start floor at " + x);
+            assertFalse(entersThePortal(level, NOOSE_X + 26, 304, x), "a jump from the start floor at " + x);
         }
     }
 
@@ -171,7 +174,7 @@ class Forest4NooseDenTest {
         Level level = nooseRoom();
         level.resetCurrentRoom(fresh());
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-        assertTrue(climbsIntoThePortal(level, 5960, 304), "three hops up the stacked ledges from the floor");
+        assertTrue(climbsIntoThePortal(level, NOOSE_X + 40, 304), "three hops up the stacked ledges from the floor");
     }
 
     // ---- the den ----
@@ -307,7 +310,7 @@ class Forest4NooseDenTest {
             }
         }
         assertTrue(rows != null, "the map's cave-far layer");
-        for (float birdX : new float[] {26848, 27556}) {
+        for (float birdX : new float[] {NOOSE_DEN_X + 512, NOOSE_DEN_X + 1220}) {
             int col = (int) ((birdX - 16) / 16);
             int shelfTop = 119; // the bird's feet line less the bough's rise; the layer is shifted up 16 px (offsety)
             int row = (shelfTop + 16) / 16;

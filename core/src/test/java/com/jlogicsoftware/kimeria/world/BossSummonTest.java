@@ -18,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -30,14 +31,15 @@ import static org.junit.jupiter.api.Assertions.*;
  * defeat. World Y grows downward: higher up is a smaller Y.
  */
 class BossSummonTest {
+    private static final float BOSS_ROOM_X = RoomEdge.x("forest-4", "forest-boss");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float FLOOR = 304;
     private static final float HERO_CENTRE = HeroBody.CENTRE, HERO_FEET = 48;
     private static final float BOSS_CENTRE = 37;
     /** The boss far right and the hero in open floor between two platforms: nothing is over his head there. */
-    private static final float BOSS_X = 2930, OPEN_X = 2810;
+    private static final float BOSS_X = BOSS_ROOM_X + 370, OPEN_X = BOSS_ROOM_X + 250;
     /** The lower left platform at rest (x 2688-2720, top 240). */
-    private static final float SHELTER_X = 2704;
+    private static final float SHELTER_X = BOSS_ROOM_X + 144;
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -133,25 +135,25 @@ class BossSummonTest {
     }
 
     @Test void everyThirdReadySpecialIsTheSummonWhereverTheHeroStands() {
-        fight(2880, 2760);
+        fight(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200);
         assertEquals(Boss.State.ROOTS, ready(0));
         frames(seconds(4));
-        back(2880, 2760);
+        back(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200);
         assertEquals(Boss.State.ROOTS, ready(1));
         frames(seconds(4));
-        back(2880, 2840); // near: place would choose the blow
+        back(BOSS_ROOM_X + 320, BOSS_ROOM_X + 280); // near: place would choose the blow
         assertEquals(Boss.State.SUMMON, ready(2));
         assertEquals(2, boss.placeSpecials(), "the summon is not one chosen by place");
     }
 
     @Test void theThirdSpecialOfARunningFightIsTheSummon() {
-        fight(2880, 2760);
+        fight(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200);
         StringBuilder order = new StringBuilder();
         Boss.State last = null;
         for (int frame = 0; frame < seconds(20) && order.indexOf("SUMMON") < 0; frame++) {
             field("liftClock", 0);
-            boss.position.x = 2880 - BOSS_CENTRE;
-            place(2770, FLOOR);
+            boss.position.x = BOSS_ROOM_X + 320 - BOSS_CENTRE;
+            place(BOSS_ROOM_X + 210, FLOOR);
             frames(1);
             Boss.State now = boss.getState();
             if (now != last && boss.isSpecial()) order.append(now).append(' ');
@@ -161,11 +163,11 @@ class BossSummonTest {
     }
 
     @Test void aDueLiftGoesFirstAndTheSummonStaysDue() {
-        fight(2880, 2760);
+        fight(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200);
         field("liftClock", Boss.LIFT_COOLDOWN);
         assertEquals(Boss.State.LIFT, ready(2));
         frames(seconds(2));
-        place(2760, FLOOR);
+        place(BOSS_ROOM_X + 200, FLOOR);
         assertEquals(Boss.State.SUMMON, ready(placeSinceSummon()), "still due, with the platforms up");
     }
 

@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
@@ -27,7 +28,7 @@ class Forest4PaleCaveTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String PALE = "forest-pale-cave";
     /** Where {@code forest-pale} begins in the map (x of its Room). */
-    private static final float R0 = 22384;
+    private static final float R0 = RoomEdge.x("forest-4", "forest-pale");
     /** The learned route's frames, escape and escape with the page (measured, +-60 frames, D173); the author asked for a replayable cave, 2026-12-13: the way out is under 17 s. */
     private static final int EXPECT_ESCAPE = 966, EXPECT_WITH_PAGE = 1080;
     private static final int[] SEEDS = {77, 4242, 9001, 31337};

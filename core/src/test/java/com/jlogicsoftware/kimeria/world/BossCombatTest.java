@@ -32,6 +32,7 @@ import com.jlogicsoftware.kimeria.ui.TouchControls;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.lang.reflect.Proxy;
 import java.util.HashSet;
@@ -44,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Full player/boss integration with the authored room and real movement/input. */
 class BossCombatTest {
+    private static final float BOSS_ROOM_X = RoomEdge.x("forest-4", "forest-boss");
     private static final float REAL_STEP = 1f / 60f;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
@@ -248,7 +250,7 @@ class BossCombatTest {
             try { enter.invoke(running); } catch (Exception e) { throw new RuntimeException(e); }
         });
         assertEquals(2560, level.currentRoomBounds().x); // #261 (D59): the boss room moved +448 px, nothing in it changed
-        assertEquals(new Vector2(2640, 256), level.player.position);
+        assertEquals(new Vector2(BOSS_ROOM_X + 80, 256), level.player.position);
         assertNotNull(level.boss());
         assertFalse(level.healerAhead());
         hotkeys.invoke(running);
@@ -467,7 +469,7 @@ class BossCombatTest {
             level.enterNextRoom(player());
         }
         assertNotNull(level.boss());
-        assertEquals(new Vector2(2640, 256), level.player.position);
+        assertEquals(new Vector2(BOSS_ROOM_X + 80, 256), level.player.position);
         assertFalse(level.hasNextRoom());
         assertEquals(0, completions, "Room skipping must not write level completion");
     }
@@ -550,7 +552,7 @@ class BossCombatTest {
         level.resetCurrentRoom(player());
         Boss retry = (Boss) level.objects.stream().filter(Boss.class::isInstance).findFirst().orElseThrow();
         assertEquals(12, retry.energy()); assertEquals(Boss.State.THRONE, retry.getState());
-        assertEquals(new Vector2(2640, 256), level.player.position);
+        assertEquals(new Vector2(BOSS_ROOM_X + 80, 256), level.player.position);
         assertEquals(5f, artifacts.bossWeaponDamageMultiplier("forest-4"));
         level.player.arriveAfterReset(); frames(30);
         assertEquals(Boss.State.THRONE, retry.getState());
@@ -1116,7 +1118,7 @@ class BossCombatTest {
         holdSpecials(); outsideSwing(); frames(30);
         float floor = level.player.previousFeetY();
         Rectangle body = level.player.hitboxBounds();
-        level.player.position.x += 2704 - (body.x + body.width / 2);
+        level.player.position.x += BOSS_ROOM_X + 144 - (body.x + body.width / 2);
         level.player.position.y -= floor - 256; // standing on the platform at y 256
         level.player.setOnGround(true);
         frames(2);

@@ -18,7 +18,6 @@ import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
-import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.FallingStone;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
@@ -30,6 +29,7 @@ import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RouteHero;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
@@ -54,34 +54,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * those starts must pass, in the room's own time, with both settings of the longer-warnings assist. The wrong answers to each knot
  * die, from every fourth of those starts ({@link #SAMPLE}); running back from a rolling trunk dies from every one. Scripted measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
-class Forest4RoomsTest {
-    private static final float STEP = HeadlessLevelHarness.STEP, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f, COLLECTION_LIMIT = 30f; // COLLECTION_LIMIT: the limit of RoomReplayTest for a trip that fetches an item
-    private static final int STARTS = 1200, STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
+class Forest4RoomsTest extends RouteHero {
+    Forest4RoomsTest() { super("forest-4"); }
+    private static final float COLLECTION_LIMIT = 30f; // COLLECTION_LIMIT: the limit of RoomReplayTest for a trip that fetches an item
 
-    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
-
-    @BeforeEach void setUp() { h.setUp(); }
-    @AfterEach void tearDown() { h.restoreGlobals(); }
-
-    /** What the hero presses in a frame: the keys go into {@code h.held} and {@code h.pressed}. */
-    private interface Hero { void act(Level level, Rectangle body); }
-
-    private void setLonger(boolean longer) {
-        try {
-            var field = TrapWarnings.class.getDeclaredField("longer");
-            field.setAccessible(true);
-            field.setBoolean(h.game().trapWarnings(), longer);
-        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
-    }
-
-    private static boolean dead(Level level) { return level.player.isGotHit() || level.touchesDeadline(level.player.hitboxBounds()); }
-    private static float right(Rectangle body) { return body.x + body.width; }
-    private static float feet(Rectangle body) { return body.y + body.height; }
-    private void walk(boolean right) { h.held.add(right ? Input.Keys.D : Input.Keys.A); }
-    private void jump() { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); }
-
-    /** Where the last run of {@link #run} ended, for a failure's message: the hero's right edge and his feet in the map, the frame. */
-    private String ended = "";
     private static final boolean TMPDBG2 = false, TMPDBG = false, DBG = false, GDBG = false, DBGPASS = false;
 
     /** D271: the jumps of the last {@link #run}, counted frame by frame. */
@@ -92,7 +68,7 @@ class Forest4RoomsTest {
 
     /** The required jumps and the longest chain beside a threat that {@code jumps} made in {@code room}, read off the map (D271). */
     private int[] jumpFacts(Level level, RouteJumps jumps) {
-        TiledMapData map = TiledMapData.load("tiles/forest-4.tmx", h.assets());
+        TiledMapData map = level.map;
         Rectangle bounds = level.currentRoomBounds();
         List<Rectangle> solids = new ArrayList<>();
         for (TiledObject o : map.layer("Collisions")) if (!"QuickSand".equals(o.type) && bounds.overlaps(new Rectangle(o.x, o.y, o.width, o.height))) solids.add(new Rectangle(o.x, o.y, o.width, o.height));
@@ -100,88 +76,9 @@ class Forest4RoomsTest {
         return new int[]{jumps.required(solids, traps), jumps.longestChain(solids, traps, threats)};
     }
 
-    /** Frames from setting off to the exit after {@code delay} frames at the entrance, or -1 for a death or a stuck hero. */
     /** The required jumps and the longest chain of the last {@link #everyStart}'s first start, for the cards' literal assertions (D271). */
     private int[] lastFacts = {0, 0};
     private int curDelay;
-    private int run(Level level, int delay, Function<Level, Hero> hero) {
-        curDelay = delay;
-        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-        h.held.clear(); h.pressed.clear();
-        for (int f = 0; f < delay; f++) { level.update(STEP); if (dead(level)) { ended = "at the entrance"; return -1; } }
-        Hero script = hero.apply(level);
-        tracker = new RouteJumps();
-        for (int f = 1; f <= RUN_FRAMES; f++) {
-            h.held.clear(); h.pressed.clear();
-            script.act(level, level.player.hitboxBounds());
-            level.update(STEP);
-            tracker.observe(level.player);
-            if (TMPDBG && delay == 0 && f >= 600 && f < 1500 && f % 20 == 0) { Bat bt = find(level, Bat.class); Owl ow = find(level, Owl.class); System.out.println("NEW  f" + f + " bat " + (int) (bt.getX() - level.currentRoomBounds().x) + " y " + (int) bt.getY() + " me " + (int) (right(level.player.hitboxBounds()) - level.currentRoomBounds().x) + " owl " + ow.state()); }
-            if (DBG && delay == 0 && f >= 440 && f < 560 && f % 4 == 0) { Owl ow = find(level, Owl.class); Bat bt = find(level, Bat.class); System.out.print("bat " + (int) bt.getY() + " " + (int) bt.getX() + " "); System.out.println("DBG f" + f + " right " + (int) (right(level.player.hitboxBounds()) - level.currentRoomBounds().x) + " feet " + (int) feet(level.player.hitboxBounds()) + " owl " + ow.state() + " " + ow.stateClock()); }
-            Rectangle me = level.player.hitboxBounds();
-            ended = String.format(Locale.ROOT, "%s right %.0f feet %.0f frame %d", dead(level) ? "dead" : "alive", right(me) - level.currentRoomBounds().x, feet(me), f);
-            if (dead(level)) { for (var o : level.objects) { if (o instanceof Owl ow) ended += " owl " + ow.state() + " " + ow.stateClock(); if (o instanceof Snail sn) ended += " snail " + (int) (sn.getX() - level.currentRoomBounds().x) + (sn.isDefeated() ? " dead" : ""); if (o instanceof MosquitoSwarm m) ended += " swarm " + (int) (m.getX() - level.currentRoomBounds().x) + "," + (int) m.position.y; } return -1; }
-            if (level.atRoomExit() || level.player.getState() == Player.State.DISAPPEARING) return f; // the last room ends the level on its Checkpoint
-        }
-        return -1;
-    }
-
-    // -- a tiny script language: steps are run in order, a step returns true when it has finished and issues no key --
-
-    private interface Step { boolean act(Level level, Rectangle me); }
-
-    private Hero script(Step... steps) {
-        int[] at = {0};
-        return (level, me) -> { while (at[0] < steps.length && steps[at[0]].act(level, me)) at[0]++; };
-    }
-
-    private Step walkTo(float rightEdge) { return walkTo(rightEdge, l -> false); }
-
-    /** Walks right until {@code rightEdge}, standing still while {@code halt} says so. */
-    private Step walkTo(float rightEdge, Predicate<Level> halt) {
-        return (l, me) -> { if (right(me) >= rightEdge) return true; if (!halt.test(l)) walk(true); return false; };
-    }
-
-    private Step waitFor(Predicate<Level> ready) { return (l, me) -> ready.test(l); }
-
-    private Step hop(float takeOff, float landRight) { return hop(takeOff, landRight, l -> true); }
-
-    /** Walks to {@code takeOff} (right edge), waits there while {@code ready} says no, jumps, holds right in the air until the right edge reaches {@code landRight}, then lets go; done on landing. */
-    private Step hop(float takeOff, float landRight, Predicate<Level> ready) {
-        int[] state = {0, 0};
-        return (l, me) -> {
-            if (state[0] == 0) {
-                if (!l.player.isOnGround()) return false;
-                if (right(me) < takeOff) { walk(true); return false; }
-                if (!ready.test(l)) return false;
-                state[0] = 1;
-            }
-            if (state[0] == 1) { jump(); walk(true); state[0] = 2; state[1] = 0; return false; }
-            state[1]++;
-            if (state[1] > 3 && l.player.isOnGround()) return true;
-            if (right(me) < landRight) walk(true);
-            return false;
-        };
-    }
-
-    private <T> T find(Level level, Class<T> type) {
-        for (int i = 0; i < level.objects.size(); i++) if (type.isInstance(level.objects.get(i))) return type.cast(level.objects.get(i));
-        return null;
-    }
-
-    /** One fresh press of the sword at a live monster just ahead of the grounded hero. */
-    private final class Sword {
-        private boolean swinging;
-        void answer(Level level, Rectangle me) {
-            boolean ahead = false;
-            for (var o : level.objects) if (o instanceof Enemy<?> e && !(o instanceof Beetle) && !(o instanceof MosquitoSwarm) && !e.isDefeated()) {
-                Rectangle b = e.hitboxBounds();
-                if (level.player.isOnGround() && b.x >= me.x && b.x - right(me) < 18 && b.y < feet(me) && b.y + b.height > me.y) ahead = true;
-            }
-            if (ahead && !swinging) h.pressed.add(Input.Keys.K);
-            swinging = ahead;
-        }
-    }
 
     /** True while a stone that strikes ahead still hangs or falls and the hero stands at the edge of its shards, which lie from {@code from} to {@code to}. */
     private static boolean shards(Level l, float from, float to) {
@@ -515,7 +412,6 @@ class Forest4RoomsTest {
             () -> { int passes = 0; for (int lag = 0; lag < 240; lag += 20) { int at = lag; passes += goodOfSample("forest-roots", l -> rootsHero(l, true, true, true, false, at)); } System.out.println("NEW forest-roots bat unseen passes " + passes + " of " + 12 * SAMPLE); assertTrue(passes < 12 * SAMPLE * 3 / 4, "no look at the bat: it kills about half of the jumps, it passes " + passes); });
     }
 
-
     // -- forest-gorge --
 
     /**
@@ -632,7 +528,6 @@ class Forest4RoomsTest {
             assertTrue(got && !dead(level), "the Bat is reached from start " + d + ": dead " + dead(level) + " right " + (int) (right(at) - level.currentRoomBounds().x) + " feet " + (int) feet(at));
         }
     }
-
 
     /** Kills a snail that sits ahead and fires at him: hops a gob only while the snail is 96 px or more away (a closer hop would carry him over it), steps in during the reload, one swing in reach; then walks to {@code rightEdge}. */
     private Step killSnail(Snail snail, float rightEdge) {
@@ -752,7 +647,6 @@ class Forest4RoomsTest {
         assertAll(() -> assertEquals(15.52f, startZero("forest-warren", l -> warrenHero(l, true, true, true), false, 6, 3), PIN_MARGIN),
             () -> assertEquals(17.18f, startZero("forest-warren", l -> warrenHero(l, true, true, true), true, 6, 3), PIN_MARGIN));
     }
-
 
     // -- forest-pack --
 
@@ -1267,7 +1161,7 @@ class Forest4RoomsTest {
             () -> assertEquals(6, lastFacts[0], "flight: required jumps"),
             () -> assertEquals(3, lastFacts[1], "flight: jump chain"),
             () -> assertTrue(flightGap > 200f && flightGap < 220f, "the hero keeps 2 s ahead of the wall at the closest: " + flightGap),
-            () -> assertEquals(10.72f, everyStart("forest-flight", l -> flightHero(l, true, true, 0), true, 10.73f), PIN_MARGIN));
+            () -> assertEquals(10.72f, everyStart("forest-flight", l -> flightHero(l, true, true, 0), true, 10.73f, -1, -1), PIN_MARGIN));
     }
 
     /** The mastered route passes from start 0 in both settings, in the pinned seconds (the pull request path; the sweep above pins its fastest start and its slowest). */
@@ -1310,39 +1204,22 @@ class Forest4RoomsTest {
 
     // -- everyStart / goodOfSample, as in Forest3NewRoomsTest, on forest-4 --
 
-    private float everyStart(String room, Function<Level, Hero> hero, boolean longer, float slowest) { return everyStart(room, hero, longer, slowest, -1, -1); }
-
     /** As above, and the first start's jumps (D271): {@code jumps} required ones, the longest chain {@code chain}; -1 leaves them unchecked. */
+    private int wantJumps = -1, wantChain = -1;
     private float everyStart(String room, Function<Level, Hero> hero, boolean longer, float slowest, int jumps, int chain) {
-        setLonger(longer);
-        Level level = h.room("forest-4", room);
-        level.rangedStock.restore(0);
-        int best = Integer.MAX_VALUE, worst = 0, worstStart = 0, failed = 0;
-        String first = "";
-        for (int d = 0; d < STARTS; d++) {
-            int frames = run(level, d, hero);
-            if (d == 0) { StringBuilder js = new StringBuilder(); for (var j : tracker.jumps()) js.append(" ").append((int) (j.fromX() - level.currentRoomBounds().x)).append(">").append((int) (j.toX() - level.currentRoomBounds().x)).append("@").append((int) j.toY()); System.out.println("NEW " + room + " start 0: frames " + frames + ", " + ended + ", jumps made " + tracker.jumps().size() + js); }
-            if (d == 0 && jumps >= 0) { lastFacts = jumpFacts(level, tracker); assertEquals(jumps, lastFacts[0], room + ": jumps"); assertEquals(chain, lastFacts[1], room + ": chain"); }
-            if (frames < 0) { if (failed++ < 40 && failed % 5 == 1) first += "\n  start " + d + ": " + ended; continue; }
-            best = Math.min(best, frames);
-            if (frames > worst) { worst = frames; worstStart = d; }
-        }
-        setLonger(false);
-        System.out.printf(Locale.ROOT, "NEW %s: fastest %.2f s, slowest %.2f s (start %d), %d of %d starts fail (longer=%s)%s%n", room, best * STEP, worst * STEP, worstStart, failed, STARTS, longer, first);
-        assertEquals(0, failed, room + ": a start the scripted hero does not pass, longer=" + longer + first);
-        assertEquals(slowest, worst * STEP, PIN_MARGIN, room + ": the slowest start, longer=" + longer);
-        assertTrue(worst * STEP <= LIMIT_SECONDS, room + ": the slowest start keeps to 20 s, longer=" + longer);
-        return best * STEP;
+        watching = tracker = new RouteJumps(); wantJumps = jumps; wantChain = chain;
+        return everyStart(room, hero, longer, slowest);
     }
-
-    /** How many of {@link #SAMPLE} starts, every fourth of {@link #STARTS}, a hero who answers wrongly still passes. */
-    private int goodOfSample(String room, Function<Level, Hero> hero) {
-        Level level = h.room("forest-4", room);
-        int good = 0;
-        String firstPass = ""; for (int d = 0; d < STARTS; d += STRIDE) if (run(level, d, hero) > 0) { good++; if (firstPass.isEmpty()) firstPass = d + " " + ended; }
-        if (DBGPASS) System.out.println("NEW " + room + " first pass at " + firstPass);
-        System.out.println("NEW " + room + " wrong answer passes " + good + " of " + SAMPLE + ", last " + ended);
-        return good;
+    @Override protected String deathNote(Level level) {
+        String note = "";
+        for (var o : level.objects) { if (o instanceof Owl ow) note += " owl " + ow.state() + " " + ow.stateClock(); if (o instanceof Snail sn) note += " snail " + (int) (sn.getX() - level.currentRoomBounds().x) + (sn.isDefeated() ? " dead" : ""); if (o instanceof MosquitoSwarm m) note += " swarm " + (int) (m.getX() - level.currentRoomBounds().x) + "," + (int) m.position.y; }
+        return note;
+    }
+    @Override protected void firstStart(String room, Level level, int frames) {
+        StringBuilder js = new StringBuilder(); for (var j : tracker.jumps()) js.append(" ").append((int) (j.fromX() - level.currentRoomBounds().x)).append(">").append((int) (j.toX() - level.currentRoomBounds().x)).append("@").append((int) j.toY());
+        System.out.println("NEW " + room + " start 0: frames " + frames + ", " + ended + ", jumps made " + tracker.jumps().size() + js);
+        if (wantJumps >= 0) { lastFacts = jumpFacts(level, tracker); assertEquals(wantJumps, lastFacts[0], room + ": jumps"); assertEquals(wantChain, lastFacts[1], room + ": chain"); }
+        watching = null; wantJumps = -1;
     }
 
     /** The seconds of the mastered route from start 0 (no wait at the entrance) in {@code longer}'s setting; it must pass, with its jumps and chain (D271). */
@@ -1350,7 +1227,8 @@ class Forest4RoomsTest {
         setLonger(longer);
         Level level = h.room("forest-4", room);
         level.rangedStock.restore(0);
-        int frames = run(level, 0, hero);
+        watching = tracker = new RouteJumps();
+        int frames = run(level, 0, hero); watching = null;
         setLonger(false);
         assertTrue(frames > 0, room + ": the mastered route passes from start 0, longer=" + longer + ": " + ended);
         if (jumps >= 0) { int[] facts = jumpFacts(level, tracker); assertEquals(jumps, facts[0], room + ": jumps"); assertEquals(chain, facts[1], room + ": chain"); }

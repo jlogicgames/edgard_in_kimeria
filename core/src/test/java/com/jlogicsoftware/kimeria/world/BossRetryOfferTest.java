@@ -20,6 +20,7 @@ import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import org.junit.jupiter.api.Test;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * mutable world as authored, keeping the loot already secured and the monsters already killed.
  */
 class BossRetryOfferTest {
+    private static final float HUSH_X = RoomEdge.x("forest-4", "forest-hush");
     /** The room before the boss's, so the pre-boss healer's stop is its exit, and the boss's room, by play order (0-based): the last two linear rooms of forest-4, more of which go in before them. */
     private static int lastRoom(Level level) { return level.roomLayout.linearCount - 2; }
     private static int bossRoom(Level level) { return level.roomLayout.linearCount - 1; }
@@ -205,7 +207,7 @@ class BossRetryOfferTest {
         assertFalse(fightCommitted(level), "the fight lock is lifted");
         assertNull(level.boss(), "the boss room is left");
         assertEquals(0, currentRoom(level), "the way back (#959): nothing is held, so the first room");
-        assertEquals(new Vector2(3208, 256), level.player.position, "the first entrance, like a collection return");
+        assertEquals(new Vector2(HUSH_X + 8, 256), level.player.position, "the first entrance, like a collection return");
         assertEquals(0, level.bossRetryOffers().deaths());
         assertEquals(0, level.bossRetryOffers().refusals());
         while (currentRoom(level) < lastRoom(level)) level.enterNextRoom(player());
@@ -227,7 +229,7 @@ class BossRetryOfferTest {
     @Test void acceptingRestoresACollapsedPlatform() throws Exception {
         Level level = toTheHush(forest());
         TiledObject authored = new TiledObject();
-        authored.id = 2010; authored.type = "FallingPlatform"; authored.x = 4064; authored.y = 256; authored.width = 32; authored.height = 16;
+        authored.id = 2010; authored.type = "FallingPlatform"; authored.x = HUSH_X + 864; authored.y = 256; authored.width = 32; authored.height = 16;
         level.map.layer("SpawnPoints").add(authored);
         level.resetCurrentRoom(player());
         var platform = (FallingPlatform) roomOwner(level, 2010);
@@ -256,24 +258,24 @@ class BossRetryOfferTest {
         Level level = toTheHush(forest());
         // A chain of mutable owners in the first room, as the room-state tests build it (ids 2000 to 2003).
         TiledObject falling = new TiledObject();
-        falling.id = 2000; falling.type = "FallingPlatform"; falling.x = 4064; falling.y = 256; falling.width = 32; falling.height = 16;
+        falling.id = 2000; falling.type = "FallingPlatform"; falling.x = HUSH_X + 864; falling.y = 256; falling.width = 32; falling.height = 16;
         level.map.layer("SpawnPoints").add(falling);
         TiledObject trigger = new TiledObject();
-        trigger.id = 2001; trigger.type = "Trigger"; trigger.name = "approach"; trigger.x = 3744; trigger.y = 288; trigger.width = 32; trigger.height = 32;
+        trigger.id = 2001; trigger.type = "Trigger"; trigger.name = "approach"; trigger.x = HUSH_X + 544; trigger.y = 288; trigger.width = 32; trigger.height = 32;
         level.map.layer("SpawnPoints").add(trigger);
         TiledObject door = new TiledObject();
-        door.id = 2002; door.type = "Actionable"; door.name = "approach"; door.x = 4064; door.y = 272; door.width = 32; door.height = 48;
+        door.id = 2002; door.type = "Actionable"; door.name = "approach"; door.x = HUSH_X + 864; door.y = 272; door.width = 32; door.height = 48;
         door.properties.put("type", "Wall");
         level.map.layer("SpawnPoints").add(door);
         TiledObject lift = new TiledObject();
-        lift.id = 2003; lift.type = "Escalator"; lift.name = "approach"; lift.x = 4088; lift.y = 272; lift.width = 32; lift.height = 16;
+        lift.id = 2003; lift.type = "Escalator"; lift.name = "approach"; lift.x = HUSH_X + 888; lift.y = 272; lift.width = 32; lift.height = 16;
         lift.properties.put("offPos", "2");
         level.map.layer("SpawnPoints").add(lift);
         TiledObject coin = new TiledObject(); // forest-4 authors no coin: one of its own kind, to be secured and never paid twice
-        coin.id = 2021; coin.type = "Collectable"; coin.name = "Coin"; coin.x = 3400; coin.y = 272; coin.width = 16; coin.height = 16;
+        coin.id = 2021; coin.type = "Collectable"; coin.name = "Coin"; coin.x = HUSH_X + 200; coin.y = 272; coin.width = 16; coin.height = 16;
         level.map.layer("SpawnPoints").add(coin);
         TiledObject survivor = new TiledObject(); // beside the room's own yellow mob, which dies
-        survivor.id = 2020; survivor.type = "Bat"; survivor.x = 4100; survivor.y = 160; survivor.width = 16; survivor.height = 16;
+        survivor.id = 2020; survivor.type = "Bat"; survivor.x = HUSH_X + 900; survivor.y = 160; survivor.width = 16; survivor.height = 16;
         survivor.properties.put("isVertical", "true"); survivor.properties.put("offNeg", "1"); survivor.properties.put("offPos", "1");
         level.map.layer("SpawnPoints").add(survivor);
         level.resetCurrentRoom(player());
