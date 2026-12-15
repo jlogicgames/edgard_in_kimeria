@@ -210,6 +210,23 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
     /** Switches to the enemy's defeat animation; the enemy is removed once it finishes. */
     protected abstract void setDefeated();
 
+    /** The sum of a timed sequence's step lengths. */
+    protected static float totalOf(float[] seconds) {
+        float total = 0;
+        for (float s : seconds) total += s;
+        return total;
+    }
+
+    /** The step of the timed sequence {@code seconds} that {@code clock} is in; the last once it is past the end (the notice's body language). */
+    protected static int stepAt(float clock, float[] seconds) {
+        float elapsed = 0;
+        for (int i = 0; i < seconds.length; i++) {
+            elapsed += seconds[i];
+            if (clock < elapsed) return i;
+        }
+        return seconds.length - 1;
+    }
+
     /** Subclasses implement their own AI/physics tick here. */
     public abstract void updateEnemy(float dt);
 

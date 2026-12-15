@@ -61,12 +61,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     /** The notice in body language: snout up, huff, up, huff (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {LOOK, HUFF, LOOK, HUFF};
     private static final float[] NOTICE_SECONDS = {.15f, .1f, .15f, .1f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** Rolled up (lethal), unrolling (soft), sniffing (soft): none of them is scaled by the assist. */
     public static final float ROLLED_SECONDS = 1.6f, UNROLL_SECONDS = .3f, SNIFF_SECONDS = 1.0f;
     /** The spines bristle between two frames this often while rolled up; the nose moves this often while it sniffs. */
@@ -214,12 +209,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) startRoll();
     }
 

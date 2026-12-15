@@ -102,12 +102,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     /** The notice in body language: clap (dropped), open, clap (dropped), head tipped down (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {CLAP, FLY1, CLAP, TIP};
     private static final float[] NOTICE_SECONDS = {.15f, .1f, .1f, .15f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** A clap drops the drawn body this many px (the hitbox stays). */
     private static final float CLAP_DROP = 3;
     /** The wind-up's blink between its own colours and the bright frame quickens from the first period to the second. */
@@ -385,12 +380,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
     }
 

@@ -72,12 +72,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     /** The notice in body language: head cocked, a rattling call, cocked, call, cocked (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {COCK, CALL, COCK, CALL, COCK};
     private static final float[] NOTICE_SECONDS = {.1f, .1f, .1f, .1f, .1f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** The throw frame holds this long; the reload runs from the throw, harmless and not scaled by the assist. */
     public static final float THROW_SECONDS = .15f, RELOAD_SECONDS = 2f;
     private static final float RELOAD_FRAME_SECONDS = .4f;
@@ -270,12 +265,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.AIM);
     }
 

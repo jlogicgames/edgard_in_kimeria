@@ -112,12 +112,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     /** The notice in body language: it rises, drums a raised foreleg twice and settles (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {RISE, TAP, RISE, TAP, RISE, CRAWL1};
     private static final float[] NOTICE_SECONDS = {.1f, .08f, .08f, .08f, .08f, .08f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** The wind-up: drawn this many px back, away from the hero (up, at the lip); silk glints per second, running to the spot. */
     private static final float DRAW_BACK = 1, SILK_PER_SECOND = 60;
     /** The leap: this long, on a low arc this high (the body really moves); one silk-line dot per {@code LINE_STEP} px flown. */
@@ -432,12 +427,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
     }
 

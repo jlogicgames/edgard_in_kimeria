@@ -93,12 +93,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     /** The notice in body language: ears up, bristled, a paw scraped, bristled again (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {ALERT, HACKLE, SCRAPE, HACKLE};
     private static final float[] NOTICE_SECONDS = {.15f, .15f, .1f, .1f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** The chase: top speed (px/s), reached in 0.25 s (the acceleration), and the braking of a stop or a turn (a skid of about 10 px). */
     public static final float CHASE_SPEED = 160, ACCELERATION = 640, BRAKING = 1280;
     /** The gallop's four frames each run this long at full speed (slower while it is still speeding up). */
@@ -424,12 +419,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     private void faceHero() { facingRight = directionToPlayer(facingRight ? 1 : -1) > 0; }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
     }
 

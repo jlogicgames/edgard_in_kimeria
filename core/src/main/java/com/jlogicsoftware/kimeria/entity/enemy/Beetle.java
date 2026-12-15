@@ -56,12 +56,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     /** The notice in body language: look, wiggle, look, wiggle, crouch, the hop, landing (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {LOOK, WIGGLE, LOOK, WIGGLE, CROUCH, AIR, CROUCH};
     private static final float[] NOTICE_SECONDS = {.1f, .1f, .1f, .1f, .06f, .1f, .04f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** The hop: the {@code air} frame is drawn this many px up (the hitbox stays). */
     private static final float HOP_LIFT = 2;
     /** It commits when the hero's body touches its body grown this many px left and right, at body height. */
@@ -204,12 +199,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     }
 
     private void notice(float dt) {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
     }
 
