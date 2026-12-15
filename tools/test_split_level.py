@@ -105,7 +105,7 @@ class SplitTest(unittest.TestCase):
         self.split()
         self.assertEqual(['Background'], [a.get('name') for a in self.room('r-one').findall('layer')])
         self.assertEqual(['cave', 'Background'], [a.get('name') for a in self.room('r-cave').findall('layer')])
-        self.assertEqual('1280', split_level.prop(self.room('r-cave'), 'backdropx'))
+        self.assertIsNone(split_level.prop(self.room('r-cave'), 'backdropx'))
         self.assertEqual({'../Play.tsx': '1', '../parallax/rock.tsx': '20'}, {t.get('source'): t.get('firstgid') for t in self.room('r-one').findall('tileset')})
         far = self.room('backdrop').find("layer[@name='far']")
         self.assertEqual(([[10, 11]], '32'), (split_level.cells(far), split_level.prop(far, 'wrapx')))

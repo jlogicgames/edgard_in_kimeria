@@ -4,8 +4,10 @@ import io
 import itertools
 import math
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -14,7 +16,9 @@ import cave_rooms
 import parallax_game as game
 import parallax_mock as pm
 import parallax_sprites as sprites
+import split_level
 import terrain_sprites
+import tmx
 
 
 def canonical(rows):
@@ -30,21 +34,21 @@ def silent(*_):
 
 class InstalledMapTest(unittest.TestCase):
     def test_the_installed_layers_are_what_the_installer_writes(self):
-        for name in game.MAPS:
-            with self.subTest(map=name):
-                text = (game.TILES / f'{name}.tmx').read_text(encoding='utf-8')
-                self.assertEqual(text, game.build(text, name), 'run python3 tools/parallax_game.py: the map differs from the sketch pieces')
+        for path in tmx.map_files():
+            with self.subTest(map=path.stem):
+                self.assertEqual(path.read_text(encoding='utf-8'), game.installed(path), 'run python3 tools/parallax_game.py: the map differs from the sketch pieces')
 
     def test_every_hanging_root_is_drawn_over_its_collision(self):
         """#727: a solid column over open air is a root from the room top to its foot, with its upper roots in `play-above`."""
-        text = (game.TILES / 'forest-1.tmx').read_text(encoding='utf-8')
-        _, rows = game.background_rows(text)
-        roots = game.hanging_roots(text)
-        self.assertEqual([(4688 // pm.TILE, 16), (6400 // pm.TILE, 12), (13408 // pm.TILE, 14)], sorted(roots),
-                         'forest-1-escalators, forest-1-lever and forest-1-climb')
-        above = [int(v) for v in ET.fromstring(text).find("layer[@name='play-above']/data").text.replace('\n', '').split(',')]
-        for c, height in roots:
-            with self.subTest(column=c):
+        for room, column, rows_down in (('forest-1-escalators', 30, 14), ('forest-1-lever', 23, 16), ('forest-1-climb', 10, 12)):
+            path = tmx.room_file(room)
+            text = path.read_text(encoding='utf-8')
+            _, rows = game.background_rows(text)
+            scene = pm.GameScene(path, room)
+            c, height = scene.x // pm.TILE + column, rows_down
+            above = [int(v) for v in ET.fromstring(text).find("layer[@name='play-above']/data").text.replace('\n', '').split(',')]
+            with self.subTest(room=room):
+                self.assertIn((c, height), game.hanging_roots(text))
                 for r, crown in enumerate(game.ROOT_CROWN):
                     self.assertEqual(list(crown), rows[r][c - 1:c + 2])
                 self.assertEqual([pm.ROOT_ABOVE[gid] for gid in game.ROOT_CROWN[0]], above[c - 1:c + 2])
@@ -52,6 +56,7 @@ class InstalledMapTest(unittest.TestCase):
                 self.assertTrue(all(rows[r][c] in body for r in range(len(game.ROOT_CROWN), height - 1)))
                 self.assertEqual(game.ROOT_FOOT, rows[height - 1][c])
                 self.assertEqual(0, rows[height][c], 'nothing hangs below the collision')
+        self.assertEqual(3, sum(len(game.hanging_roots(path.read_text(encoding='utf-8'))) for path in tmx.map_files()), 'a new root joins this test')
 
     def test_a_root_that_would_break_its_twist_is_refused(self):
         rows = [[0] * 3 for _ in range(16)]
@@ -60,16 +65,45 @@ class InstalledMapTest(unittest.TestCase):
                 game.lay_roots(rows, [(1, height)])
 
     def test_every_room_of_every_forest_map_has_a_foreground_unless_it_is_a_cave(self):
-        for name in game.MAPS:
-            text = (game.TILES / f'{name}.tmx').read_text(encoding='utf-8')
+        for path in tmx.map_files():
+            text = path.read_text(encoding='utf-8')
             root = ET.fromstring(text)
             rooms = {o.get('name') for o in root.iter('object') if o.get('type') in ('Room', 'SideRoom')}   # a side room is a room for the scenery (D205)
             caves = {cave[0] for cave in cave_rooms.caves(text)}   # a cave has no leaf, so no foreground (#873)
-            self.assertEqual(rooms - caves, set(game.MAPS[name]), name)
-            groups = {g.get('name') for g in root.findall('objectgroup')}
-            for cave in caves:
-                self.assertFalse({f'foreground-{cave}', f'{pm.NEAR_PREFIX}{cave}'} & groups, cave)
-        self.assertEqual({path.stem for path in game.TILES.glob('forest-*.tmx')}, set(game.MAPS), 'a new forest map joins the installer')
+            groups = {g.get('name') for g in root.findall('objectgroup') if g.get('name').startswith('foreground')}
+            self.assertEqual({prefix + room for room in rooms - caves for prefix in ('foreground-', pm.NEAR_PREFIX)}, groups, path.name)
+            if not tmx.is_room_map(path):
+                self.assertEqual(rooms - caves, set(game.MAPS[path.stem]), path.name)
+        self.assertEqual({path.stem for path in tmx.map_files() if not tmx.is_room_map(path)}, set(game.MAPS),
+                         'a long map has its foreground_<level>.py, a level of room maps has none')
+
+    def test_the_installer_lays_a_room_map_again_and_keeps_what_is_right(self):
+        """#977: a room's own map. A wrong tile is replaced, a valid variant stays, the foreground and the floor decor are the room's own."""
+        with tempfile.TemporaryDirectory() as folder:
+            tiles = Path(folder)
+            shutil.copytree(game.TILES, tiles, dirs_exist_ok=True)
+            if (tiles / 'forest-1.tmx').exists():
+                split_level.main(['forest-1', '--tiles', folder])
+            text = (tiles / 'forest/forest-1-traps.tmx').read_text(encoding='utf-8')
+            cave = (tiles / 'forest/forest-1-guard-cave.tmx').read_text(encoding='utf-8')
+        self.assertEqual(text, game.build_room(text))
+        self.assertEqual(cave, game.build_room(cave))
+        match, rows = game.background_rows(text)
+
+        def with_tile(row, column, gid):
+            changed = [list(r) for r in rows]
+            changed[row][column] = gid
+            return text[:match.start(2)] + pm.csv(changed) + '\n' + text[match.end(2):]
+        body = next((r, c) for r in range(1, len(rows) - 2) for c in range(1, len(rows[0]) - 1) if rows[r][c] in game.BODY_VARIANTS)
+        self.assertEqual(text, game.build_room(with_tile(*body, game.FACES[0][0])).replace(pm.csv(game.background_rows(game.build_room(with_tile(*body, game.FACES[0][0])))[1]), pm.csv(rows)),
+                         'only the play layer changes')
+        self.assertIn(game.background_rows(game.build_room(with_tile(*body, game.FACES[0][0])))[1][body[0]][body[1]], game.BODY_VARIANTS)
+        other = next(v for v in game.BODY_VARIANTS if v not in (rows[body[0]][body[1]], rows[body[0]][body[1] - 1], rows[body[0] - 1][body[1]],
+                                                               rows[body[0]][body[1] + 1], rows[body[0] + 1][body[1]]))
+        self.assertEqual(with_tile(*body, other), game.build_room(with_tile(*body, other)), 'a valid variant stays')
+        bare = re.sub(r'(<layer [^>]*name="floor-decor".*?<data encoding="csv">\s*)(.*?)(</data>)', lambda m: m[1] + re.sub(r'\d+', '0', m[2]) + m[3], text, flags=re.S)
+        self.assertEqual(bare, game.build_room(bare), 'the floor decor is laid only when asked for')
+        self.assertTrue(any(v for row in game.layer_rows(game.build_room(bare, floor=True), 'floor-decor')[1] for v in row))
 
     def test_retile_closes_the_seam_where_two_floors_meet(self):
         rows = [[43, 0, 0, 43], [43, 0, 0, 43], [23, 24, 22, 23], [43, 44, 42, 43]]
@@ -144,11 +178,11 @@ class InstalledMapTest(unittest.TestCase):
         self.assertEqual(out, game.retile([[game.BODY_VARIANTS[(r + c) % 4] for c in range(24)] for r in range(10)]), 'the place decides, not the tile')
 
     def test_retile_never_changes_which_cells_are_drawn(self):
-        for name in game.MAPS:
-            text = (game.TILES / f'{name}.tmx').read_text(encoding='utf-8')
+        for path in tmx.map_files():
+            text = path.read_text(encoding='utf-8')
             _, rows = game.background_rows(text)
             out = game.retile(rows, game.solid_cells(text))
-            with self.subTest(map=name):
+            with self.subTest(map=path.stem):
                 self.assertEqual([[bool(v) for v in row] for row in rows], [[bool(v) for v in row] for row in out])
 
     def test_a_narrow_room_has_the_one_centred_camera(self):
@@ -158,7 +192,9 @@ class InstalledMapTest(unittest.TestCase):
 
     def test_every_foreground_room_is_found_in_the_map(self):
         scenes = pm.game_scenes()
-        self.assertEqual(sorted(game.GAME_FOREGROUND), sorted(scene.room for scene in scenes))
+        rooms = [room for name in tmx.level_names() for room, _ in tmx.level(name)]
+        caves = {cave[0] for path in tmx.map_files() for cave in cave_rooms.caves(path.read_text(encoding='utf-8'))}
+        self.assertEqual(sorted(set(rooms) - caves), sorted(scene.room for scene in scenes))
         for scene in scenes:
             self.assertTrue(scene.game)
             self.assertEqual(scene.x, scene.origin)
@@ -342,7 +378,7 @@ class MiddleCheckTest(unittest.TestCase):
 
     def test_middle_pieces_stand_only_in_long_rooms_and_a_filled_room_passes(self):
         scenes = {scene.room: scene for scene in pm.game_scenes()}
-        for room in game.MIDDLE:
+        for room in [room for level in game.LEVELS.values() for room in level.MIDDLE]:
             with self.subTest(room=room):
                 self.assertGreaterEqual(scenes[room].width, pm.LONG_ROOM)
         passed, report = self.middle('forest-1-spider')   # validateParallax holds every other room to the same check

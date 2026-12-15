@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check_web_release_artifact import REQUIRED_RUNTIME_FILES, validate_release_artifact
+from check_web_release_artifact import REQUIRED_RUNTIME_FILES, level_files, validate_release_artifact
 
 
 MOBILE_HEAD = (
@@ -43,13 +43,26 @@ class WebReleaseArtifactTest(unittest.TestCase):
         self.assertEqual([], validate_release_artifact(self.root))
 
     def test_rejects_missing_runtime_map_or_localization(self) -> None:
-        (self.root / "assets/tiles/forest-2.tmx").unlink()
-        (self.root / "assets/tiles/forest-0.tmx").unlink()
+        maps = [file for file in REQUIRED_RUNTIME_FILES if file.endswith(".tmx")]
+        for file in (maps[0], maps[-1]):
+            (self.root / file).unlink()
         (self.root / "assets/localization/uk.json").unlink()
         errors = validate_release_artifact(self.root)
-        self.assertIn("missing required runtime file: assets/tiles/forest-2.tmx", errors)
-        self.assertIn("missing required runtime file: assets/tiles/forest-0.tmx", errors)
+        self.assertIn(f"missing required runtime file: {maps[0]}", errors)
+        self.assertIn(f"missing required runtime file: {maps[-1]}", errors)
         self.assertIn("missing required runtime file: assets/localization/uk.json", errors)
+
+    def test_a_level_of_room_maps_needs_its_list_rooms_caves_and_backdrop(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            tiles = Path(folder)
+            (tiles / "wood").mkdir()
+            (tiles / "wood-1.level").write_text("room glade\n", encoding="utf-8")
+            glade = '<map><objectgroup><object type="Room" name="glade"/><object type="DecoyPortal" name="den"/></objectgroup></map>'
+            (tiles / "wood/glade.tmx").write_text(glade, encoding="utf-8")
+            (tiles / "wood/den.tmx").write_text('<map><objectgroup><object type="SideRoom" name="den"/></objectgroup></map>', encoding="utf-8")
+            (tiles / "wood/backdrop.tmx").write_text("<map/>", encoding="utf-8")
+            found = level_files(tiles)
+        self.assertEqual(tuple(f"assets/tiles/{name}" for name in ("wood-1.level", "wood/backdrop.tmx", "wood/den.tmx", "wood/glade.tmx")), found)
 
     def test_rejects_debug_editor_os_and_server_payloads(self) -> None:
         forbidden = (

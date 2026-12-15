@@ -11,8 +11,7 @@ Nothing but the x changes: tiles and objects keep their ids, and so do the layer
 * a map starts at the tile column its room starts in; a room narrower than the view keeps the columns the camera shows beside it, so its `Room`
   does not start at x 0 then;
 * an object belongs to the room that holds the x of its middle;
-* the properties in LEVEL_X, the groups' `roomx` and every object move with the room; `backdropx` is where the map started in the level (the
-  installer keeps a cave's tile variants by it, the game reads it for the other rooms);
+* the properties in LEVEL_X, the groups' `roomx` and every object move with the room; `backdropx` is where a room's map started in the level;
 * every room has a `RoomExit`: the last room's is the level's `Checkpoint`, or the place of the portal that opens when the boss is dead;
 * the `Deadline` goes: the loader kills under every room;
 * the fireflies are shared out at today's density, and a mob that took its walking rhythm from its id has the id written down as `rhythm`.
@@ -242,7 +241,8 @@ def cut(root, marker, fireflies, distant):
     out.set('width', str(count))
     move_tilesets(out, {t.get('source') for t in out.findall('tileset')} - distant)
     drop_props(out, [p.get('name') for p in out.findall('properties/property')])
-    set_prop(out, 'backdropx', 'int', str(dx))
+    if marker.get('type') == 'Room':    # a cave sees no distant layer
+        set_prop(out, 'backdropx', 'int', str(dx))
     if fireflies:
         set_prop(out, 'fireflies', 'int', str(fireflies))
     for layer in out.findall('layer'):
@@ -316,11 +316,11 @@ def split(level, tiles):
     return [*written, listed]
 
 
-def main():
+def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('levels', nargs='+')
     parser.add_argument('--tiles', type=Path, default=tmx.TILES)
-    options = parser.parse_args()
+    options = parser.parse_args(arguments)
     for level in options.levels:
         written = split(level, options.tiles)
         print(f'{level}: {len(written)} files in {options.tiles}')

@@ -10,6 +10,19 @@ import re
 import sys
 from pathlib import Path
 
+import tmx
+
+
+def level_files(tiles: Path = tmx.TILES) -> tuple[str, ...]:
+    """Every file a level is loaded from (#977): its long map, or its list, its room maps and its world's backdrop."""
+    files = set()
+    for name in tmx.level_names(tiles):
+        maps = tmx.level_maps(name, tiles)
+        files.update(maps)
+        if (tiles / f"{name}.level").exists():
+            files.update((tiles / f"{name}.level", maps[0].with_name(f"{tmx.BACKDROP}.tmx")))
+    return tuple(sorted(f"assets/tiles/{path.relative_to(tiles).as_posix()}" for path in files))
+
 
 REQUIRED_RUNTIME_FILES = (
     "index.html",
@@ -36,13 +49,9 @@ REQUIRED_RUNTIME_FILES = (
     "assets/localization/pl.json",
     "assets/localization/uk.json",
     "assets/localization/be.json",
-    "assets/tiles/forest-0.tmx",
-    "assets/tiles/forest-2.tmx",
-    "assets/tiles/forest-3.tmx",
-    "assets/tiles/forest-4.tmx",
-    "assets/tiles/forest-1.tmx",
     "assets/tiles/ForestTerrain.tsx",
     "assets/wind/forest-spots.txt",
+    *level_files(),
 )
 
 FORBIDDEN_SUFFIXES = {

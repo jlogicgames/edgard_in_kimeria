@@ -211,6 +211,7 @@ class Scene:
         self.root = ET.parse(source).getroot()
         self.game = False
         self.origin = 0   # GameScene: the room's x in the map, added to the room-relative camera for map-wide layers
+        self.backdrop, self.backdrop_x = None, 0   # GameScene of a room with its own map: the world's distant layers and where in them it starts
         box = next(o for o in self.root.iter('object') if o.get('type') in ROOM_TYPES and o.get('name') == room)
         self.x, self.width = int(float(box.get('x'))), int(float(box.get('width')))
         self.play_columns = self.width // TILE
@@ -231,11 +232,15 @@ def room_cameras(width):
 class GameScene(Scene):
     """A room of the game map itself (`assets/tiles/forest-1.tmx`), checked over the layers the game draws: the map-wide scenery
     layers, the Background and the room's own foreground group (`foreground-<room>`, `roomx` the room's x, objects relative to
-    the room). The camera of the checks stays room-relative; map-wide layers are shifted by the room's x (`origin`)."""
+    the room). The camera of the checks stays room-relative; map-wide layers are shifted by the room's x (`origin`). A room with its own
+    map (#977) takes the distant layers from its world's `backdrop.tmx`."""
 
     def __init__(self, source, room):
         super().__init__(source, room, source, None, (), {})
         self.game, self.origin = True, self.x
+        self.root = tmx.read(source)
+        if tmx.backdrop(self.root) is not None:
+            self.backdrop, self.backdrop_x = source.with_name(f'{tmx.BACKDROP}.tmx'), tmx.backdrop_x(self.root)
 
 
 def game_scenes():
@@ -346,11 +351,11 @@ DEEP_STRIDE_K = 3
 PERIOD_ROWS = 9                         # play_above reads rows 1 to 8 of a column for its period
 
 
-def play_bleed(rows, deep_first, column=0):
+def play_bleed(rows, deep_first, below=None):
     """The room's play rows plus BLEED_ROWS of deep soil (Forest-new.tsx, `deep_first` its firstgid): deep-1 under a
     floor's bottom row, deep-3 under an open column (a pit falls into near black). The
     ground's bottom row on the room's last row becomes its buried variant (no nubs, graded into deep-1), since the
-    soil goes on under it. `column`: where the rows' column 0 lies in the repeat."""
+    soil goes on under it. A tile of `below`, the deep rows drawn now, stays where it is one of its cell's variants."""
     rows = [list(r) for r in rows]
     width = len(rows[0])
     for c, gid in enumerate(rows[ROWS - 1]):
@@ -362,7 +367,8 @@ def play_bleed(rows, deep_first, column=0):
             solid = rows[ROWS - 1][c] != 0
             kind = 'deep-3' if not solid or k >= len(GRADED) else GRADED[k]
             variants = DEEP[kind]
-            row.append(deep_first + variants[((c + column) * DEEP_STRIDE_C + k * DEEP_STRIDE_K) % len(variants)])
+            kept = below and below[k][c] - deep_first in variants
+            row.append(below[k][c] if kept else deep_first + variants[(c * DEEP_STRIDE_C + k * DEEP_STRIDE_K) % len(variants)])
         rows.append(row)
     return rows
 
@@ -706,49 +712,52 @@ def screen_y(y, factor, cam_top):
     return y - ORIGIN_Y - jround(factor * (cam_top - ORIGIN_Y))
 
 
-Drawing = namedtuple('Drawing', 'element image oy px py')   # element, image, room y of the image's row 0, parallaxx, parallaxy
+# element, image, room y of the image's row 0, parallaxx, parallaxy, where the room starts in the layer, px after which it repeats (0: never)
+Drawing = namedtuple('Drawing', 'element image oy px py origin wrap')
 
 
 class Layers:
-    """The mock's layers ready to draw: [(element, image, room y of the image's row 0, parallaxx, parallaxy)], the hero
+    """The mock's layers ready to draw (a list of Drawing), the hero
     stand-in sheet, the room's sprites and the hero boxes."""
 
     def __init__(self, scene, mock=None):
         root, sets, pieces = tile_images(mock or scene.mock)
-        self.root, self.layers, self.origin = root, [], scene.origin
+        self.root, self.layers = root, []
+        if scene.backdrop:
+            far, far_sets, _ = tile_images(scene.backdrop)
+            for layer in far.findall('layer'):
+                self.layers.append(Drawing(layer, render_layer(layer, far_sets), int(float(layer.get('offsety', 0))),
+                                           float(layer.get('parallaxx', 1)), float(layer.get('parallaxy', 1)), scene.backdrop_x + scene.origin, int(prop(layer, 'wrapx'))))
         for layer in root:
             px, py = float(layer.get('parallaxx', 1)), float(layer.get('parallaxy', 1))
             if layer.tag == 'layer' and layer.get('visible', '1') != '0':
-                self.layers.append(Drawing(layer, render_layer(layer, sets), int(float(layer.get('offsety', 0))), px, py))
+                self.layers.append(Drawing(layer, render_layer(layer, sets), int(float(layer.get('offsety', 0))), px, py, scene.origin, int(prop(layer, 'wrapx'))))
             elif layer.tag == 'objectgroup' and layer.get('name', '').startswith('foreground'):
                 if scene.game and prop(layer, 'roomx') != scene.origin:
                     continue   # another room's foreground of the game map
                 image = render_objects(layer, pieces, scene.columns, FG_TOP, FG_HEIGHT)
-                self.layers.append(Drawing(layer, image, -FG_TOP, px, py))
+                self.layers.append(Drawing(layer, image, -FG_TOP, px, py, 0, 0))
         self.hero = rgba(ROOT / 'assets/images/hero/hero-right.png')
         self.boxes = hero_boxes(scene)
         self.placed = [draw_sprite(first_frame(key), key, x, y, w, h) for key, x, y, w, h in sprite_placements(scene)]
 
-    def x_shift(self, layer, cam, time=0.0):
-        """Screen x of the image's column 0 (a wrapping layer: its drift instead)."""
-        element, image, _, px, _ = layer
-        if element.tag == 'objectgroup':
-            return screen_x(0, px, cam, 0) - FG_PAD   # room-relative camera and objects: the room is the group's origin
-        wrap = int(prop(element, 'wrapx'))
-        if wrap:
-            return jround(prop(element, 'driftx') * time) % wrap
-        return -jround(px * (cam + self.origin))
+    @staticmethod
+    def x_shift(layer, cam, time=0.0):
+        """Screen x of the image's column 0 (a repeating layer: of one of its copies)."""
+        if layer.element.tag == 'objectgroup':
+            return screen_x(0, layer.px, cam, 0) - FG_PAD   # room-relative camera and objects: the room is the group's origin
+        x = jround(prop(layer.element, 'driftx') * time) - jround(layer.px * (cam + layer.origin))
+        return x % layer.wrap if layer.wrap else x
 
     def frame(self, scene, cam, where, cam_top=ORIGIN_Y, time=0.0, hero=(0, 0)):
         """One frame: every layer at camera (cam, cam_top), the room's sprites, the hero (sheet cell `hero`: column, row)
         standing where the scene says (the start, the exit or a room x)."""
         frame = Image.new('RGBA', VIEW, self.root.get('backgroundcolor'))
         for layer in self.layers:
-            element, image, oy, _, py = layer
-            x, y = self.x_shift(layer, cam, time), screen_y(oy, py, cam_top)
-            if int(prop(element, 'wrapx')):
-                paste_clipped(frame, image, x - int(prop(element, 'wrapx')), y)
-            paste_clipped(frame, image, x, y)
+            element, image = layer.element, layer.image
+            x, y = self.x_shift(layer, cam, time), screen_y(layer.oy, layer.py, cam_top)
+            for left in range(x - layer.wrap, VIEW[0], layer.wrap) if layer.wrap else (x,):
+                paste_clipped(frame, image, left, y)
             if element.get('name') == 'Background':
                 for sprite, left, top in self.placed:
                     paste_clipped(frame, sprite, left - cam, top - cam_top)

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Installs the Forest parallax layers into the game (D108): assets and the layers of `assets/tiles/forest-{0,1,2,3}.tmx`.
+"""Installs the Forest parallax layers into the game (D108): assets and the layers of the forest maps.
 
-    python3 tools/parallax_game.py            # copy the assets and (re)write the parallax layers of every forest map
+    python3 tools/parallax_game.py                  # copy the assets and (re)write the parallax layers of every forest map
+    python3 tools/parallax_game.py --floor ROOM     # the same, and lay the floor decor of a room with its own map anew
 
-What it does, idempotently (a second run changes nothing):
+A level is one long map or a list of room maps (#977, tools/tmx.py). In a room's own map (`build_room`) only what is drawn over its
+collisions is laid again, and a tile that is right already stays; its foreground and floor decor are the room's, edited in Tiled, and
+the distant layers are the world's (`forest/backdrop.tmx`). What it does with a long map, idempotently (a second run changes nothing):
 - copies the exported parallax tilesets (`art/parallax/*/out`) to `assets/images/parallax/` and writes their `.tsx` files to
   `assets/tiles/parallax/` (image paths rewritten); the terrain sketch (`art/terrain/forest/out/ForestTerrain.png`, 140 tiles at the tile
   ids of the retired third-party sheet) becomes `assets/images/Tileset/ForestTerrain.png` with its own `ForestTerrain.tsx`, the play
@@ -19,9 +22,11 @@ What it does, idempotently (a second run changes nothing):
   Layers with a `parallaxx`/`parallaxy` attribute or the property `scenery` are scenery to the game parser (it keeps them out of the
   play layer and of collision); the foreground is every object group whose name starts with `foreground`.
 The game draws them with `world/ParallaxRenderer`; `python3 tools/parallax_mock.py --check --game` checks the foreground of every
-room that has one against the map's objects (rule B, cover time, the middle of long rooms). The pieces of each room are the lists
-below.
+room that has one against the map's objects (rule B, cover time, the middle of long rooms). The pieces of a long map's rooms are the
+lists of its `foreground_<level>.py`.
 """
+import argparse
+import importlib
 import re
 import shutil
 import sys
@@ -55,6 +60,7 @@ FACES = ((42, 15), (44, 16))                      # (left face, its variant), (r
 INNER_UL, INNER_UR, INNER_ULR = 17, 18, 19        # a body cell under a wall foot: moss against the face above, up-left, up-right or both
 ROCK_RIGHT, ROCK_LEFT, ROCK_FOOT = (2, 3, 4), (6, 7, 8), (10, 11)   # the rock edges of a room (#547, terrain.grid `Rock edges`): three variants for a face with air on its right, on its left, and the feet (right, left)
 PILLAR_TOP, PILLAR_BODY = 25, 29                  # a ground column one tile wide: both faces
+OPEN_LEFT, OPEN_RIGHT = (frozenset([row[side] for row in GROUND] + list(FACES[side // 2]) + [PILLAR_TOP, PILLAR_BODY]) for side in (0, 2))   # the tiles drawn beside air
 KIND = {gid: k for k, kind in enumerate(GROUND) for gid in kind}   # tile -> its row: 0 top, 1 body, 2 underside, 3 buried
 KIND.update({gid: 1 for gid in BODY_VARIANTS + FACES[0] + FACES[1] + (INNER_UL, INNER_UR, INNER_ULR, PILLAR_BODY)})
 KIND.update({gid: 1 for gid in ROCK_RIGHT + ROCK_LEFT + ROCK_FOOT})
@@ -86,86 +92,15 @@ TERRAIN_TSX_TEXT = ('<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1
 CAVE_LAYERS = ('cave', 'cave-grain', 'cave-far', 'cave-face', 'cave-rock')
 SCENERY = ('sky', 'stars', 'moon', 'clouds', 'far', 'grove', 'mid', *CAVE_LAYERS, 'floor-decor', 'play-above', 'play-below')
 EDGE_COLUMNS = 2                                  # spare columns past what a layer's factor needs (the camera is fractional)
-# The foreground of every room (#236, D113): room name -> pieces (piece, x, top y), x relative to the room. The near pieces (`near-*`,
+# The foreground of the levels that are still one long map (#977), each in its own file, which goes when the level becomes room maps.
+# ROOMS: The foreground of every room (#236, D113): room name -> pieces (piece, x, top y), x relative to the room. The near pieces (`near-*`,
 # drawn by hand in art/parallax/forest/near/) frame the view from the top edge: a big top mass in the start corner (the canopy and the
 # hanging fern in turn) and another in the end corner, right of the moon at the last camera (the sprig where only it fits). Rooms with a
 # falling or thrown stone take no canopy: its hanging leaves could read as stones. Each piece was kept only where the room still passes
 # rule B and the cover time with everything placed before it, with at least a fifth (canopy, fern) or 0.3 (sprig) of it on screen over
 # the room at the first or last camera; one earlier thin piece (a curtain, the reeds) stays where fewer than three near pieces fit, and
 # forest-0-lever keeps its broad-leaf clump (the bleed test needs a standing piece in the first room). The boss room keeps its reeds.
-FOREST_1 = {
-    # forest-1-escalators (#973): the room is 1072 px wide (three ledges, a RedMob and a stump after the wall, D271): the far-end fern moved +432
-    'forest-1-escalators': (('near-canopy', -88, 0), ('near-fern', 972, 0)),
-    # forest-1-traps (#973): the room is 1120 px wide (three bumps and a second puffball, D271): the far-end canopy moved +480
-    'forest-1-traps': (('near-fern', -88, 0), ('near-canopy', 1020, 0)),
-    # forest-1-mob (#973): the room grew to 1184 px (pits at room x 512 and 736, D271), so the far end carries the fern, the sprig and the curtain
-    'forest-1-mob': (('near-canopy', -88, 0), ('near-fern', 1180, 0), ('vine-curtain', 120, 0), ('near-sprig', 1201, 0), ('near-canopy', 700, 0)),
-    'forest-1-lever': (('near-fern', -88, 0), ('near-canopy', 540, 0), ('vine-curtain', 56, 0)),
-    'forest-1-spider': (('near-fern', -88, 0), ('near-sprig', 1922, 0), ('roots-curtain', 164, -16)),
-    # forest-1-bramble (#973): the entrance moved 128 px left (x 32 of the room), so the roots-curtain, the tall reeds and the clump of broad leaves left the start and the second thorn root clear
-    'forest-1-bramble': (('near-fern', -88, 0), ('near-canopy', 540, 0)),
-    'forest-1-climb': (('near-fern', -116, 0), ('near-sprig', 1060, 0)),
-    # forest-1-route (#973): the room is 1184 px wide since a 352 px stretch (three steps and a tuft) lies between the bat and the lift; a foreground piece moves 1.6 times
-    # the camera, so the pieces over the lift and the exit moved 1.6 x 352 = 563 px (the giants 2.2 x 352 = 774 px), which keeps them where the last camera saw them
-    'forest-1-route': (('near-fern', -88, 0), ('near-canopy', 1421, 0)),
-    # forest-1-guard (#973): the room is 1248 px wide (a 48 px pit, a floor and a 256 px pit crossed by two shelves after the beetle, D271): the far-end fern moved +480 (the fern moved a further +276, 1224 to 1500, and a hanging sprig stands at 1220: the pit bat's trip, room x 1123-1133 at y 140-283, is crossed by a piece of the 1.6 foreground whose extent meets x 1120 to 1485 and whose y meets that band, `parallax_mock.py` rule B)
-    'forest-1-guard': (('near-canopy', -88, 0), ('near-fern', 1500, 0), ('near-sprig', 344, 0)),
-    # forest-1-hive (#973): the room is 960 px wide (a pit, the stump and 320 px more floor before the rock): the end sprig moved 540 -> 1052 (1.6 x 320), the stem over the old floor is gone (it stood over the stump)
-    'forest-1-hive': (('near-fern', -88, 0), ('near-sprig', 1257, 0)),
-    'forest-1-tree': (('near-canopy', -88, 0), ('near-fern', 540, 0), ('roots-curtain', 40, -16)),
-    # forest-1-deadfall (#973): the room is 1104 px wide (the stump, a second 256 px pit and two shelves): the end sprig stands at x 900, clear of the stone, the mob and the exit on the far bank
-    'forest-1-deadfall': (('near-fern', -88, 0), ('near-sprig', 900, 0), ('vine-curtain', 120, 0)),
-}
-FOREST_0 = {
-    'forest-0-lever': (('near-canopy', -128, 0), ('near-fern', 616, 0), ('clump-leaves', 592, 304),
-                       ('vine-curtain', 76, 0)),
-    # the #597 sample room: more stems and clumps than the others, so the giant leaves are not the only shapes
-    'forest-0-ladder': (('near-fern', -88, 0), ('near-canopy', 1153, 0), ('roots-curtain', 172, 0),
-                        ('rise-reeds', -32, 130), ('rise-reeds', 310, 130), ('rise-fern', 1157, 112),
-                        ('clump-grass', 96, 294), ('clump-fern', 515, 304), ('clump-mixed', 820, 304),
-                        ('tuft', 820, 296), ('tuft', 150, 296)),
-    'forest-0-wall': (('near-canopy', -88, 0), ('near-fern', 1028, 0), ('vine-curtain', 76, 0)),
-    'forest-0-platform': (('near-fern', -88, 0), ('near-sprig', 1052, 0), ('rise-reeds', -50, 130)),
-    'forest-0-stone': (('near-fern', -88, 0), ('near-sprig', 871, 0), ('vine-curtain', 76, 0)),
-    'forest-0-traps': (('near-fern', -88, 0), ('near-canopy', 796, 0), ('roots-curtain', 172, 0)),
-}
-FOREST_2 = {
-    'forest-entry': (('near-canopy', -88, 0), ('near-fern', 692, 0), ('vine-curtain', 76, -16)),
-    'forest-walls': (('near-fern', -128, 0), ('near-canopy', 468, 0), ('roots-curtain', 306, -16)),
-    'forest-fissure': (('near-canopy', -88, 0), ('near-fern', 732, 0), ('vine-curtain', 76, 0), ('near-sprig', 484, 0)),
-    'forest-roost': (('near-fern', -88, 0), ('near-sprig', 694, 0), ('roots-curtain', -115, -16)),
-    'forest-hollow': (('near-fern', -88, 0), ('near-fern', 884, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113)
-    'forest-gate': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # #852: the lever-gated exit; since #947 a stone falls late in it: no canopy (D113) and no hanging piece by its column
-    'forest-canopy': (('near-fern', -88, 0), ('near-sprig', 1410, 0), ('rise-fern', 1378, 112)),
-    'forest-scree': (('near-fern', -88, 0), ('near-fern', 916, 0)),
-    'forest-ditch': (('near-fern', -88, 0), ('near-canopy', 836, 0)),
-    'forest-weir': (('near-fern', -88, 0), ('near-fern', 836, 0)),
-    'forest-sieve': (('near-fern', -88, 0), ('near-canopy', 884, 0)),
-    'forest-burrow': (('near-fern', -88, 0), ('near-canopy', 1124, 0)),
-    'forest-swing': (('near-fern', -88, 0), ('near-canopy', 788, 0)),
-    'forest-verge': (('near-fern', -88, 0),),   # two stones: no canopy (D113)
-}
-FOREST_3 = {
-    'forest-nest': (('near-fern', -88, 0),),   # a thrower, rotten logs or a stone: no canopy (D113)
-    'forest-perch': (('near-fern', -88, 0),),   # a thrower, rotten logs or a stone: no canopy (D113)
-    'forest-burr': (('near-fern', -88, 0),),   # a thrower, rotten logs or a stone: no canopy (D113)
-    'forest-quill': (('near-fern', -88, 0),),
-    'forest-tumble': (('near-fern', -200, 0),),
-    'forest-ruts': (('near-fern', -330, 0),),
-    'forest-cones': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
-    # a stone: no canopy (D113)
-    'forest-glade': (('near-fern', -88, 0), ('roots-curtain', 60, -16)),
-    # none over the Bat above the ledge (x 248 to 264, D243); a thrower: no canopy (D113)
-    'forest-ridge': (('near-fern', -88, 0), ('near-sprig', 1398, 0)),
-    'forest-copse': (('near-fern', -88, 0), ('near-sprig', 1878, 0)),
-    'forest-teeth': (('near-fern', -88, 0),),   # a stone or a thrower: no canopy (D113)
-    'forest-chimes': (('near-fern', -88, 0),),
-    'forest-wolfrun': (('near-fern', -88, 0),),   # a stone or a thrower: no canopy (D113)
-    'forest-thicket': (('near-fern', -200, 0),),
-    'forest-brow': (('near-fern', -88, 0),),   # a thrower: no canopy (D113)
-    'forest-fork': (('near-fern', -88, 0), ('vine-curtain', 76, 0)),   # a stone: no canopy (D113), and no hanging piece right of it in this list (it would sweep over the stone's column; MIDDLE's are measured)
-}
-# The giant near leaves of every room (#597, D143; sharp since #970): in the room's own nearer group `foreground-near-<room>` at
+# NEAR: The giant near leaves of every room (#597, D143; sharp since #970): in the room's own nearer group `foreground-near-<room>` at
 # `parallax_mock.NEAR_FACTOR`. `edge-giant-left` and `-right` are tall masses on the screen's side edges at the first and the last
 # camera; `edge-giant-low-*` are clumps under the floor line. A room takes a side mass only where it passes rule B, the cover time,
 # the pit rule and the hidden share.
@@ -184,234 +119,17 @@ FOREST_3 = {
 # The portals of the forest-3 caves (#960) stand on stacked one-way ledges over the entrance of forest-tumble, forest-ruts and forest-thicket, in the
 # room's left 150 px and up to 230 px down: the pieces that reached them moved left, the least that clears them (near-fern -88 to -200, and to -330 in
 # forest-ruts, whose ledges stand under it; forest-thicket's rise-reeds -58 to -160), so that no piece covers a ledge (rule B).
-NEAR = {
-    # forest-1-escalators (#973): the room is 1072 px wide; the low giant that stood at x 560 left (it hid 37 % of the stump's ledge, the gate allows 35 %)
-    'forest-1-escalators': (('edge-giant-left', -160, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
-    # forest-1-traps (#973): the room is 1120 px wide with a 176 px pit at room x 864 (D271): the low giant that stood at its far end is gone (validateParallax: no leaf over a pit, wherever it fits)
-    'forest-1-traps': (('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 180, 304), ('edge-giant-low-a', 64, 304)),
-    # forest-1-mob (#973): pits at room x 512 and 736 and a camera that runs 544 px, so a low giant sweeps 650 px: only the three left of the first pit stay, the two that stood near the exit are gone (validateParallax: no leaf over a pit)
-    'forest-1-mob': (('edge-giant-left', -128, 48), ('edge-giant-low-a', -56, 304), ('edge-giant-low-b', 170, 304)),
-    'forest-1-lever': (('edge-giant-left', -128, 48), ('edge-giant-right', 416, 176), ('edge-giant-low-a', -80, 280),
-                       ('edge-giant-low-b', 160, 304), ('edge-giant-low-c', 376, 272)),
-    # forest-1-spider (#973): two pits at room x 416 and 640 (D271); a low giant sweeps over a pit unless it stands left of x 400 or right of x 1296 in this list, so the mid-room clumps moved to those two sides
-    'forest-1-spider': (('edge-giant-left', -205, 48), ('edge-giant-right', 2445, 176), ('edge-giant-low-a', -56, 304),
-                        ('edge-giant-low-b', 204, 304), ('edge-giant-low-c', 120, 304), ('edge-giant-low-b', 2265, 304),
-                        ('edge-giant-low-a', 48, 304), ('edge-giant-low-c', 2461, 272), ('edge-giant-low-a', 2221, 304)),
-    # forest-1-bramble (#973): the left giant moved from -112 to -205 (the entrance is now at room x 32, as the hive's and the spider's)
-    'forest-1-bramble': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
-                         ('edge-giant-low-c', 352, 272)),
-    # forest-1-climb (#973): the room is 880 px wide (a deck of two rocks and a tuft after the lift), so the camera runs 240 px and a low giant sweeps 288 px: only the one left of the pit stays, the one at the far end moved 1.6 x 240 further
-    'forest-1-climb': (('edge-giant-left', -128, 48), ('edge-giant-low-a', -96, 280),
-                       ('edge-giant-low-d', 960, 272)),
-    'forest-1-route': (('edge-giant-left', -170, 48), ('edge-giant-right', 1676, 112), ('edge-giant-low-a', -80, 280),
-                       ('edge-giant-low-b', 1386, 304), ('edge-giant-low-c', 1647, 272), ('edge-giant-low-a', 64, 304)),
-    'forest-1-guard': (('edge-giant-left', -112, 48), ('edge-giant-low-a', -80, 280),
-                       ('edge-giant-low-b', 176, 304), ('edge-giant-low-c', 409, 288),
-                       ('edge-giant-low-a', 64, 304)),
-    # forest-1-hive (#973): the pit at room x 256-304 (D271); low-b moved left of it (160 -> 96), so no giant leaf sweeps over the pit
-    'forest-1-hive': (('edge-giant-left', -205, 48), ('edge-giant-right', 1386, 208), ('edge-giant-low-a', -80, 280)),
-    'forest-1-tree': (('edge-giant-left', -128, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
-                      ('edge-giant-low-c', 376, 288), ('edge-giant-low-d', 272, 272), ('edge-giant-low-d', 582, 272)),
-    # forest-1-deadfall (#973): no low giant fits in the wide room's middle (every x sweeps over one of its two pits), so low-c is gone
-    'forest-1-deadfall': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
-    'forest-0-lever': (('edge-giant-left', -179, 48), ('edge-giant-right', 602, 368), ('edge-giant-low-a', -128, 280),
-                       ('edge-giant-low-b', 136, 304), ('edge-giant-low-c', 489, 288), ('edge-giant-low-d', 352, 272)),
-    'forest-0-ladder': (('edge-giant-left', -128, 48), ('edge-giant-right', 1331, 112), ('edge-giant-low-a', 40, 280),
-                        ('edge-giant-low-b', 363, 304), ('edge-giant-low-c', 543, 304),
-                        ('edge-giant-low-d', 1134, 272), ('edge-giant-low-a', 731, 304),
-                        ('edge-giant-low-a', 926, 304), ('edge-giant-low-d', 1302, 272)),
-    'forest-0-wall': (('edge-giant-left', -112, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 161, 304),
-                      ('edge-giant-low-c', 578, 288), ('edge-giant-low-d', 1019, 304), ('edge-giant-low-a', 1104, 304),
-                      ('edge-giant-low-a', 1254, 280)),
-    'forest-0-platform': (('edge-giant-left', -144, 48), ('edge-giant-right', 1160, 176),
-                          ('edge-giant-low-a', -56, 304), ('edge-giant-low-b', 170, 304),
-                          ('edge-giant-low-c', 597, 288), ('edge-giant-low-d', 1046, 304),
-                          ('edge-giant-low-d', 487, 272), ('edge-giant-low-a', 1126, 304),
-                          ('edge-giant-low-d', 1276, 272)),
-    'forest-0-stone': (('edge-giant-left', -112, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 474, 304),
-                       ('edge-giant-low-a', 64, 304)),
-    'forest-0-traps': (('edge-giant-left', -128, 48), ('edge-giant-low-a', -56, 304), ('edge-giant-low-b', 652, 304),
-                       ('edge-giant-low-a', 96, 304), ('edge-giant-low-a', 758, 304), ('edge-giant-low-b', 928, 272)),
-    'forest-entry': (('edge-giant-left', -128, 48), ('edge-giant-low-a', -56, 304), ('edge-giant-low-b', 421, 320),
-                     ('edge-giant-low-a', 112, 320), ('edge-giant-low-a', 742, 304)),
-    'forest-walls': (('edge-giant-left', -205, 48), ('edge-giant-right', 432, 176), ('edge-giant-low-a', -152, 280),
-                     ('edge-giant-low-b', 207, 304), ('edge-giant-low-a', 0, 304), ('edge-giant-low-a', 454, 304)),
-    'forest-fissure': (('edge-giant-left', -150, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 104, 304)),
-    'forest-glade': (('edge-giant-left', -160, 48), ('edge-giant-low-a', -56, 304), ('edge-giant-low-b', 680, 304), ('edge-giant-low-c', 948, 288), ('edge-giant-low-d', 1215, 304), ('edge-giant-low-a', 48, 304), ('edge-giant-low-a', 819, 304), ('edge-giant-low-a', 1305, 304), ('edge-giant-low-d', 1485, 272)),
-    'forest-roost': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304),
-                     ('edge-giant-low-c', 584, 288), ('edge-giant-low-d', 784, 272)),
-    'forest-hollow': (('edge-giant-left', -200, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
-    'forest-ridge': (('edge-giant-left', -144, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 952, 304)),
-    'forest-gate': (('edge-giant-left', -144, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
-    'forest-canopy': (('edge-giant-left', -205, 48), ('edge-giant-right', 1709, 176), ('edge-giant-low-a', -80, 280),
-                      ('edge-giant-low-b', 204, 304), ('edge-giant-low-c', 488, 288), ('edge-giant-low-d', 772, 304),
-                      ('edge-giant-low-a', 1197, 304), ('edge-giant-low-b', 1481, 304), ('edge-giant-low-a', 64, 304),
-                      ('edge-giant-low-a', 310, 304), ('edge-giant-low-a', 860, 304), ('edge-giant-low-a', 1327, 304)),
-    'forest-scree': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
-    'forest-ditch': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-weir': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
-    'forest-sieve': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-burrow': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-swing': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-verge': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-nest': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-perch': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-burr': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -140, 280)),
-    'forest-quill': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-tumble': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-ruts': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-cones': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-copse': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
-    'forest-teeth': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-chimes': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -152, 280)),
-    'forest-wolfrun': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-thicket': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280)),
-    'forest-brow': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -152, 280)),
-    'forest-fork': (('edge-giant-left', -205, 48), ('edge-giant-low-a', -80, 280), ('edge-giant-low-b', 160, 304)),
-    'forest-boss': (('edge-giant-left', -323, 48), ('edge-giant-right', 269, 368), ('edge-giant-low-a', -80, 304),
-                    ('edge-giant-low-b', 138, 304), ('edge-giant-low-d', 368, 272)),
-}
-# More low pieces in every room (#597, D143, author 2026-11-25: "add more of the bottom pieces that were there before, then they
+# MORE_BOTTOM: More low pieces in every room (#597, D143, author 2026-11-25: "add more of the bottom pieces that were there before, then they
 # will be visible"): sharp reeds, ferns and clumps in the gaps between and beside the giant leaves, on top of the rooms' lists above.
-MORE_BOTTOM = {
-    # forest-1-escalators (#973): the tall rising pieces stand at both ends of the wide room (room x -58 and 1122); every spot between them covers a platform, the wall, the mob, the lever or the stump
-    'forest-1-escalators': (('rise-reeds', -58, 130), ('rise-reeds', 1122, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 296),
-                            ('tuft', 229, 296), ('clump-mixed', 443, 304)),
-    # forest-1-traps (#973): the reeds moved 168 -> 330 (at the wide room's cameras they covered the first puffball) and the far clump 516 -> 900 (it covered the log)
-    'forest-1-traps': (('rise-reeds', 330, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('tuft', 229, 296),
-                       ('clump-mixed', 900, 304)),
-    'forest-1-mob': (('rise-reeds', 569, 130), ('clump-fern', -96, 304), ('clump-leaves', 53, 304), ('tuft', 216, 296),
-                     ('clump-mixed', 1000, 304), ('rise-reeds', 1475, 130)),
-    'forest-1-lever': (('rise-reeds', 240, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 296), ('tuft', 229, 296),
-                       ('tuft', 324, 296), ('clump-grass', 539, 304)),
-    'forest-1-spider': (('rise-reeds', 172, 130), ('rise-fern', 1922, 112), ('clump-fern', -96, 304),
-                        ('clump-leaves', 53, 294), ('clump-grass', 216, 304), ('clump-mixed', 338, 304),
-                        ('clump-fern', 1809, 304)),
-    'forest-1-bramble': (('clump-fern', -48, 304), ('tuft', 264, 296), ('clump-mixed', 431, 304)),
-    'forest-1-climb': (('clump-mixed', -96, 304), ('clump-fern', 40, 296), ('tuft', 229, 296),
-                       ('clump-mixed', 800, 304)),
-    'forest-1-route': (('rise-fern', 1379, 112), ('clump-mixed', -96, 304), ('clump-fern', 1251, 304)),
-    'forest-1-guard': (('rise-reeds', 0, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 304),
-                       ('tuft', 229, 296), ('clump-fern', 444, 304), ('clump-leaves', 593, 304)),
-    'forest-1-hive': (('rise-fern', 1269, 112), ('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('tuft', 150, 284),
-                      ('clump-mixed', 1305, 304)),
-    'forest-1-tree': (('rise-reeds', 192, 130), ('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('tuft', 229, 284),
-                      ('tuft', 324, 296), ('clump-mixed', 443, 304)),
-    # forest-1-deadfall (#973): the tuft moved 229 -> 300 (at the wide room's cameras it covered the trip vine)
-    'forest-1-deadfall': (('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('tuft', 300, 284), ('clump-mixed', 443, 304)),
-    'forest-0-lever': (('rise-reeds', 192, 130), ('clump-fern', -48, 304), ('clump-leaves', 101, 304),
-                       ('tuft', 320, 284)),
-    'forest-0-ladder': (('clump-fern', -96, 304), ('clump-leaves', 323, 304), ('clump-mixed', 973, 304)),
-    'forest-0-wall': (('rise-reeds', 168, 130), ('rise-reeds', 1096, 130), ('clump-mixed', -96, 304),
-                      ('clump-fern', 80, 296), ('tuft', 327, 296), ('clump-fern', 595, 304),
-                      ('clump-leaves', 849, 304), ('tuft', 1012, 284)),
-    'forest-0-platform': (('rise-reeds', 168, 130), ('clump-fern', -96, 304),
-                          ('clump-leaves', 53, 294), ('tuft', 308, 296), ('clump-mixed', 608, 304),
-                          ('clump-fern', 887, 304)),
-    'forest-0-stone': (('rise-fern', 865, 112), ('clump-mixed', -96, 304), ('clump-fern', 80, 296),
-                       ('tuft', 329, 296), ('clump-leaves', 892, 294)),
-    'forest-0-traps': (('rise-reeds', 168, 130), ('clump-fern', -96, 304), ('tuft', 53, 284),
-                       ('clump-mixed', 540, 304), ('clump-fern', 716, 304)),
-    'forest-entry': (('clump-fern', -96, 304), ('tuft', 53, 296)),
-    'forest-walls': (('rise-fern', 440, 112), ('clump-fern', -48, 304), ('clump-leaves', 61, 294), ('clump-grass', 280, 304),
-                     ('clump-fern', 402, 304)),
-    'forest-fissure': (('clump-mixed', -96, 304), ('tuft', 80, 284), ('clump-fern', 175, 304),
-                       ('tuft', 516, 296), ('rise-reeds', 307, 130)),
-    'forest-glade': (('rise-fern', 1220, 112), ('clump-fern', -96, 304), ('clump-grass', 574, 304), ('clump-mixed', 888, 304), ('clump-fern', 1064, 304), ('tuft', 1213, 284)),
-    'forest-roost': (('clump-mixed', -96, 304), ('clump-fern', -24, 296), ('tuft', 383, 296), ('clump-mixed', 621, 304)),
-    'forest-hollow': (('clump-mixed', -96, 304), ('clump-mixed', 443, 304)),
-    'forest-ridge': (('clump-mixed', -96, 304), ('clump-fern', 736, 304), ('clump-mixed', 1197, 304)),
-    'forest-gate': (('clump-mixed', -96, 304), ('clump-fern', 160, 304), ('clump-mixed', 621, 304)),
-    'forest-canopy': (('clump-mixed', -96, 304), ('clump-fern', 80, 304), ('clump-fern', 229, 304),
-                      ('clump-fern', 450, 304), ('tuft', 599, 296), ('clump-fern', 694, 296), ('clump-leaves', 843, 304),
-                      ('tuft', 1116, 296), ('clump-grass', 1203, 304), ('clump-mixed', 1325, 304)),
-    'forest-scree': (('clump-mixed', -96, 304),),
-    'forest-ditch': (('clump-mixed', -96, 304),),
-    'forest-weir': (('clump-mixed', -96, 304),),
-    'forest-sieve': (('clump-mixed', -96, 304),),
-    'forest-burrow': (('clump-mixed', -96, 304),),
-    'forest-swing': (('clump-mixed', -96, 304),),
-    'forest-verge': (('clump-mixed', -96, 304),),
-    'forest-nest': (('clump-mixed', -96, 304),),
-    'forest-perch': (('clump-mixed', -96, 304),),
-    'forest-burr': (('clump-mixed', -96, 304),),
-    'forest-quill': (('clump-mixed', -96, 304),),
-    'forest-tumble': (('clump-mixed', -96, 304),),
-    'forest-ruts': (('clump-mixed', -96, 304),),
-    'forest-cones': (('clump-mixed', -96, 304),),
-    'forest-copse': (('clump-mixed', -96, 304),),   # a floor piece sweeps 768 px of objects to its left (factor 1.6), so only the start takes one
-    'forest-teeth': (('clump-mixed', -96, 304),),
-    'forest-chimes': (('clump-mixed', -200, 304),),
-    'forest-wolfrun': (('clump-mixed', -96, 304),),
-    'forest-thicket': (('clump-mixed', -96, 304),),
-    'forest-brow': (('clump-mixed', -96, 304),),
-    'forest-fork': (('clump-mixed', -96, 304), ('clump-fern', 80, 304)),
-    'forest-boss': (('clump-fern', -96, 304), ('clump-leaves', 53, 304), ('clump-mixed', 216, 304), ('clump-fern', 392, 296)),
-}
-# The middle of the long rooms (#664, D153, author 2026-11-27: sample A of forest-1-spider): now and then a hanging piece between
+# MIDDLE: The middle of the long rooms (#664, D153, author 2026-11-27: sample A of forest-1-spider): now and then a hanging piece between
 # the ones at the ends, spread along the room with open sky between them, and a tall stem rising from the bottom where one fits.
 # Where no stem fits further in, one stands partly out of view at an end of the room.
 # `parallax_mock.check_middle` (validateParallax) sets the limits for every room: a long room added later gets its pieces here.
-MIDDLE = {
-    'forest-0-ladder': (('near-sprig', 729, 0),),
-    'forest-0-wall': (('near-sprig', 498, 0), ('near-sprig', 760, 0)),
-    'forest-0-platform': (('near-sprig', 240, 0), ('near-fern', 557, 0), ('rise-fern', 1048, 112)),   # fronds, not leaf blobs or vines, by the falling stone and its swaying vines
-    'forest-0-stone': (('near-sprig', 643, 0), ('rise-reeds', 197, 130)),
-    'forest-0-traps': (('near-sprig', 540, 0), ('rise-reeds', 532, 130)),
-    'forest-1-mob': (('near-sprig', 536, 0), ('rise-reeds', -43, 130), ('rise-reeds', 804, 130)),
-    # forest-1-climb (#973): the 880 px room's middle: hanging pieces at 292 and 777, a tall stem at 758
-    'forest-1-climb': (('near-sprig', 292, 0), ('near-sprig', 534, 0), ('near-sprig', 700, 0), ('rise-reeds', -42, 130), ('rise-reeds', 600, 130)),
-    'forest-1-climb': (('rise-reeds', 758, 130), ('rise-reeds', -42, 130), ('near-sprig', 512, 0), ('near-sprig', 292, 0), ('near-sprig', 768, 0)),
-    'forest-1-spider': (('vine-curtain', 500, -16), ('near-sprig', 888, 0), ('near-sprig', 1405, 0), ('near-sprig', 1663, 0), ('rise-reeds', 1523, 130)),
-    # forest-1-route (#973): the 1184 px room's middle: hanging pieces at 160, 700 and 1108 (none fits between, over the snail, the ladder and the stretch's tuft); no stem fits but the one out of view at -58
-    'forest-1-route': (('near-sprig', 160, 0), ('near-canopy', 700, 0), ('near-sprig', 1108, 0), ('rise-reeds', -58, 130)),
-    'forest-entry': (('near-sprig', 464, 0), ('rise-reeds', -41, 130)),
-    'forest-glade': (('near-sprig', 810, 0), ('near-sprig', 1015, 0), ('rise-reeds', -73, 130), ('near-sprig', 491, 0), ('rise-reeds', 279, 130)),
-    'forest-roost': (('near-fern', 336, 0), ('rise-fern', -244, 112), ('rise-fern', 694, 112)),
-    'forest-hollow': (('near-sprig', 464, 0), ('rise-fern', 1001, 112)),   # review of #974: the reeds would cover the tuft on step A
-    'forest-scree': (('near-sprig', 606, 0), ('near-sprig', 460, 0), ('rise-reeds', 216, 130), ('rise-fern', 1052, 112)),
-    'forest-ditch': (('near-sprig', 422, 0), ('rise-reeds', 153, 130), ('rise-fern', 924, 112)),
-    'forest-weir': (('near-sprig', 354, 0), ('rise-reeds', 196, 130), ('rise-reeds', 610, 130), ('near-sprig', 675, 0)),   # review of #974: the RedMob walks on step A (x 736-816)
-    'forest-sieve': (('near-sprig', 354, 0), ('rise-reeds', 842, 130), ('near-sprig', 619, 0), ('rise-reeds', 207, 130)),
-    'forest-burrow': (('near-sprig', 416, 0), ('rise-reeds', 114, 130), ('near-sprig', 770, 0), ('near-sprig', 1247, 0), ('rise-fern', 1359, 112)),
-    'forest-swing': (('near-sprig', 398, 0), ('rise-reeds', 167, 130), ('rise-fern', 847, 112)),
-    'forest-verge': (('near-sprig', 446, 0), ('near-sprig', 673, 0), ('rise-reeds', 502, 130), ('rise-reeds', -58, 130), ('rise-fern', 1090, 112)),
-    'forest-ridge': (('near-sprig', 1016, 0), ('rise-fern', -231, 112), ('rise-fern', 1474, 112), ('near-sprig', 512, 0), ('near-sprig', 260, 0), ('near-sprig', 764, 0), ('rise-reeds', 375, 130)),
-    'forest-gate': (('near-sprig', 464, 0), ('rise-reeds', -130, 130), ('rise-reeds', 231, 130)),
-    'forest-canopy': (('near-sprig', 170, 0), ('near-sprig', 490, 0), ('rise-reeds', -75, 130), ('near-sprig', 720, 0), ('near-sprig', 950, 0)),   # #947: none over the coin of the climb (it hangs high, x 648 to 664)
-    'forest-nest': (('near-sprig', 644, 0), ('near-sprig', 326, 0), ('near-sprig', 962, 0), ('near-sprig', 1230, 0), ('near-sprig', 1524, 0), ('rise-reeds', -58, 130), ('rise-fern', 1359, 112)),
-    'forest-perch': (('near-sprig', 644, 0), ('near-sprig', 326, 0), ('near-sprig', 962, 0), ('near-sprig', 1262, 0), ('rise-reeds', 167, 130), ('rise-reeds', 1533, 130)),
-    'forest-burr': (('near-sprig', 671, 0), ('near-sprig', 440, 0), ('rise-reeds', 190, 130), ('near-sprig', 1116, 0), ('rise-fern', 1346, 112), ('rise-fern', 1218, 112)),
-    'forest-quill': (('near-sprig', 541, 0), ('near-sprig', 274, 0), ('near-sprig', 808, 0), ('near-sprig', 1069, 0), ('rise-reeds', 1015, 130), ('rise-reeds', 127, 130)),
-    'forest-tumble': (('near-sprig', 631, 0), ('near-sprig', 319, 0), ('near-sprig', 942, 0), ('rise-reeds', 200, 130), ('rise-reeds', 914, 130),),
-    'forest-ruts': (('near-sprig', 580, 0), ('near-sprig', 290, 0), ('near-sprig', 860, 0), ('rise-reeds', 177, 130), ('rise-reeds', 805, 130),),
-    'forest-cones': (('near-sprig', 772, 0), ('near-sprig', 450, 0), ('near-sprig', 1094, 0), ('rise-reeds', -58, 130), ('near-sprig', 1392, 0), ('rise-reeds', 1655, 130)),
-    'forest-copse': (('near-sprig', 517, 0), ('near-sprig', 985, 0), ('rise-reeds', -50, 130), ('near-sprig', 751, 0), ('near-sprig', 1548, 0), ('rise-fern', 2588, 112), ('near-sprig', 284, 0), ('near-sprig', 1219, 0), ('near-sprig', 2193, 0), ('near-sprig', 2440, 0)),
-    'forest-teeth': (('near-sprig', 664, 0), ('near-sprig', 336, 0), ('rise-reeds', 190, 130), ('near-sprig', 1471, 0), ('near-sprig', 1114, 0), ('rise-reeds', 1525, 130)),
-    'forest-chimes': (('near-sprig', 503, 0), ('near-sprig', 255, 0), ('near-sprig', 750, 0), ('rise-reeds', 610, 130)),
-    'forest-wolfrun': (('rise-reeds', -58, 130), ('near-sprig', 580, 0), ('near-sprig', 294, 0), ('near-sprig', 930, 0), ('near-sprig', 1169, 0)),
-    'forest-thicket': (('near-sprig', 605, 0), ('near-sprig', 306, 0), ('near-sprig', 904, 0), ('rise-reeds', -160, 130), ('rise-fern', 1103, 112)),
-    'forest-brow': (('near-sprig', 554, 0), ('near-sprig', 281, 0), ('near-sprig', 789, 0), ('rise-reeds', 184, 130)),
-    'forest-fork': (('near-sprig', 1359, 0), ('near-sprig', 797, 0), ('near-sprig', 516, 0), ('near-sprig', 1078, 0), ('near-sprig', 1921, 0), ('near-sprig', 1640, 0), ('near-sprig', 2202, 0), ('rise-reeds', 107, 130), ('rise-reeds', 2468, 130)),
-    # forest-1-deadfall (#973): the wide room's middle: a hanging piece at 640 and one out of view at 1166, a stem out of view at 1274 (none fits over the far bank)
-    # forest-1-guard (#973): the wide room's middle: two hanging pieces (640, 940) and a stem out of view at 1546; no stem or right giant fits (their sweep, 1.6 and 2.2 times the camera, covers the shelves, the beetle or the exit)
-    'forest-1-guard': (('near-sprig', 640, 0), ('near-sprig', 940, 0), ('near-sprig', 1220, 0), ('rise-reeds', 1546, 130)),
-    # forest-1-traps (#973): the wide room's middle: two hanging pieces (420, 760), a stem at 416 and one out of view at 1340 (none fits over the pit)
-    'forest-1-traps': (('near-sprig', 420, 0), ('near-sprig', 760, 0), ('rise-reeds', 416, 130), ('rise-fern', 1340, 112)),
-    'forest-1-deadfall': (('near-sprig', 640, 0), ('near-sprig', 1166, 0), ('rise-fern', 1274, 112)),
-    'forest-1-hive': (('near-sprig', 491, 0), ('near-sprig', 249, 0), ('near-sprig', 715, 0), ('near-sprig', 1056, 0), ('rise-reeds', 184, 130)),
-    # forest-1-escalators (#973): the wide room's middle
-    'forest-1-escalators': (('near-sprig', 360, 0), ('near-sprig', 770, 0), ('near-sprig', 820, 0)),
-}
-# forest-4's rooms (#958): written by hand from a first rule, in their own module
-from forest4_foreground import FOREST_4, MIDDLE_4, NEAR_4, MORE_BOTTOM_4
-MIDDLE.update(MIDDLE_4)
-NEAR.update({room: pieces for room, pieces in NEAR_4.items()})
-MORE_BOTTOM.update(MORE_BOTTOM_4)
-# every forest map and its rooms' sharp foreground
-MAPS = {name: {room: pieces + MIDDLE.get(room, ()) + MORE_BOTTOM[room] for room, pieces in rooms.items()}
-        for name, rooms in (('forest-0', FOREST_0), ('forest-1', FOREST_1), ('forest-2', FOREST_2), ('forest-3', FOREST_3), ('forest-4', FOREST_4))}
-GAME_FOREGROUND = {room: pieces for rooms in MAPS.values() for room, pieces in rooms.items()}
+LEVELS = {path.stem.removeprefix('foreground_').replace('_', '-'): importlib.import_module(path.stem)
+          for path in sorted(Path(__file__).parent.glob('foreground_*.py'))}
+# every long map and its rooms' sharp foreground
+MAPS = {name: {room: pieces + level.MIDDLE.get(room, ()) + level.MORE_BOTTOM[room] for room, pieces in level.ROOMS.items()}
+        for name, level in LEVELS.items()}
 
 
 def label(key):
@@ -439,9 +157,9 @@ def columns_for(factor, map_columns):
     return -(-int(reach) // pm.TILE) + EDGE_COLUMNS
 
 
-def variant_from(column):
-    """`variant` for a map whose column 0 was `column` of the level it was cut from, so its tiles stay the ones it came with."""
-    return lambda r, c, count: variant(r, c + column, count)
+def pick(r, c, options, drawn=None):
+    """One of `options` for the cell: the tile already `drawn` there when it is one of them, else the one `variant` fixes."""
+    return drawn[r][c] if drawn and drawn[r][c] in options else options[variant(r, c, len(options))]
 
 
 def background_rows(text):
@@ -458,7 +176,7 @@ def variant(r, c, count):
     return (x ^ x >> 16) % count
 
 
-def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset(), variant=variant):
+def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset(), keep=False):
     """The play rows with the room-edge seams gone (#236) and the blocks given faces (D114), every cell's emptiness
     unchanged (collision and `CollisionVisibilityTest` read it). A slab tile set into a floor (ground tops on both sides) becomes the
     floor's top. The lit walk edge is
@@ -470,8 +188,12 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
     top-right neighbour is air carries the inner corner; the faces take a variant from `variant`, and
     other body cells a soil body by `variant` among those unlike their left and upper neighbours. In the `edges` columns ({column: side of the room}) the faces and one-tile pillar cells above the floor (the first row whose inner neighbour is ground)
     become rock (#547): a variant by `variant` unlike the one above, facing the room, the last one a foot. The `bare` columns are
-    a cave's (`bare_cave`, last)."""
+    a cave's (`bare_cave`, last).
+    `keep` is for a room's own map (#977): a tile already drawn stays where it is one of the variants its cell may take, the ground
+    beyond the map's sides is open where the drawn edge tile shows an open side, and the `outside` columns (the neighbour's rock beside a
+    room narrower than the view) stay as they are."""
     edges = edges or {}
+    drawn = rows if keep else None
     rows = [list(r) for r in rows]
     height, width = len(rows), len(rows[0])
     for r, row in enumerate(rows):
@@ -488,9 +210,15 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
                 elif KIND.get(gid) == 0:
                     row[c] = GROUND[1][1]
     kinds = [[KIND.get(gid) for gid in row] for row in rows]
+    own = [c for c in range(width) if c not in outside]
+    inside = own[0], own[-1]   # the room's first and last column
 
     def ground(r, c):   # past the map's sides and bottom, and in a stretch no room owns, the soil goes on; above its top is open air
-        return r >= 0 and (not (r < height and 0 <= c < width) or c in outside or kinds[r][c] is not None)
+        if 0 <= r < height and 0 <= c < width and kinds[r][c] is not None:
+            return True
+        if keep and 0 <= r < height and not inside[0] <= c <= inside[1]:
+            return drawn[r][inside[c > inside[1]]] not in (OPEN_LEFT if c < inside[0] else OPEN_RIGHT)
+        return r >= 0 and (not (r < height and 0 <= c < width) or c in outside)
 
     for r, row in enumerate(rows):
         for c, kind in enumerate(kinds[r]):
@@ -506,41 +234,48 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
             elif kind == 1 and left and right:
                 row[c] = PILLAR_BODY
             elif kind == 1 and (left or right):
-                row[c] = FACES[0 if left else 1][variant(r, c, 2)]
+                row[c] = pick(r, c, FACES[0 if left else 1], drawn)
             elif kind == 1:
                 above = ground(r - 1, c)
                 inner_l, inner_r = above and not ground(r - 1, c - 1), above and not ground(r - 1, c + 1)
                 # a soil body unlike the cell on its left and the one above (both already final), so no two alike touch
                 bodies = [v for v in BODY_VARIANTS if v != (row[c - 1] if c else 0) and v != (rows[r - 1][c] if r else 0)]
                 row[c] = (INNER_ULR if inner_l and inner_r else INNER_UL if inner_l else INNER_UR if inner_r
-                          else bodies[variant(r, c, len(bodies))])
+                          else pick(r, c, bodies, drawn))
             else:
                 row[c] = GROUND[kind][1 if left == right else 0 if left else 2]
-    for c, inside in sorted(edges.items()):   # inside: +1 where the room lies to the right of the column (its first column), -1 to the left
-        faces = ROCK_RIGHT if inside > 0 else ROCK_LEFT
+    for c, inward in sorted(edges.items()):   # inward: +1 where the room lies to the right of the column (its first column), -1 to the left
+        faces = ROCK_RIGHT if inward > 0 else ROCK_LEFT
         run = []
         for r, row in enumerate(rows):
-            if 0 <= c + inside < width and kinds[r][c + inside] is not None:
+            if 0 <= c + inward < width and kinds[r][c + inward] is not None:
                 break   # the floor: from the first row whose inner neighbour is ground on, the column is soil, never rock or a foot
             if row[c] in FACES[0] + FACES[1] + (PILLAR_TOP, PILLAR_BODY):
                 run.append(r)
         for r in run:
+            if keep and drawn[r][c] in faces and (c in bare or drawn[r][c] != (drawn[r - 1][c] if r else 0)):
+                rows[r][c] = drawn[r][c]
+                continue
             above = rows[r - 1][c] if r else 0
             options = [v for v in faces if v != above]
-            rows[r][c] = options[variant(r, c, len(options))]
+            rows[r][c] = pick(r, c, options)
         if run:
-            rows[run[-1]][c] = ROCK_FOOT[inside < 0]
-    bare_cave(rows, bare, variant)
+            rows[run[-1]][c] = ROCK_FOOT[inward < 0]
+    bare_cave(rows, bare, drawn)
+    if keep:
+        for c in outside:
+            for r in range(height):
+                rows[r][c] = drawn[r][c]
     return rows
 
 
-def bare_cave(rows, columns, variant=variant):
+def bare_cave(rows, columns, drawn=None):
     """The grass and moss out of a cave's `columns`, in place (#873): no cell changes between empty and drawn."""
     for r, row in enumerate(rows):
         for c in columns:
             gid = row[c]
             if gid in GROUND[0]:
-                row[c] = CAVE_LIP[variant(r, c, len(CAVE_LIP))]
+                row[c] = pick(r, c, CAVE_LIP, drawn)
             elif gid in ROCK_FOOT:
                 row[c] = CAVE_FOOT[ROCK_FOOT.index(gid)]
             elif gid in MOSSY_ROCK:
@@ -549,13 +284,13 @@ def bare_cave(rows, columns, variant=variant):
                 row[c] = CAVE_STONE[0]
 
 
-def stone_floor(rows, columns, floors, variant=variant):
+def stone_floor(rows, columns, floors, drawn=None):
     """A cave's floor as bare stone, in place (#873): every drawn cell of `columns` from its floor row down that is not the lip,
     the room's bottom row and the bleed under it in the darker course. `floors` = {column: floor row}; nothing empty is filled."""
     for c in columns:
         for r in range(floors[c], len(rows)):
             if rows[r][c] and rows[r][c] not in CAVE_LIP:
-                rows[r][c] = CAVE_STONE[variant(r, c, len(CAVE_STONE))] if r < pm.ROWS - 1 else CAVE_DEEP
+                rows[r][c] = pick(r, c, CAVE_STONE, drawn) if r < pm.ROWS - 1 else CAVE_DEEP
 
 
 def ceiling_cells(text):
@@ -564,7 +299,7 @@ def ceiling_cells(text):
             for c in range(column, column + width) for r in range(rows)}
 
 
-def lay_ceiling(rows, cells, variant=variant):
+def lay_ceiling(rows, cells, drawn=None):
     """The ceiling's tiles over its cells, in place, after `retile` (which must not see them: a ceiling beside an end wall would
     turn the wall into soil): the dark course on top, bare stone, and the broken underside on its last row. The ceiling runs the
     whole width of the room, over the end walls, as the floor runs under them: a wall butts into it (`head`) and never crosses
@@ -574,9 +309,9 @@ def lay_ceiling(rows, cells, variant=variant):
         if under_wall:
             rows[depth][c] = CAVE_HEAD[rows[depth][c] in ROCK_LEFT + CAVE_HEAD[1:]]
         if r == depth - 1 and not under_wall:
-            rows[r][c] = CEILING_UNDER[variant(r, c, len(CEILING_UNDER))]
+            rows[r][c] = pick(r, c, CEILING_UNDER, drawn)
         else:
-            rows[r][c] = CAVE_STONE[variant(r, c, len(CAVE_STONE))] if r else CAVE_DEEP
+            rows[r][c] = pick(r, c, CAVE_STONE, drawn) if r else CAVE_DEEP
 
 
 def solid_cells(text):
@@ -642,16 +377,17 @@ def outside_columns(text):
     return frozenset(range(int(root.get('width')))) - inside if inside else frozenset()
 
 
-def play_layer(text, rows, column=0):
-    """The play rows as they are drawn (blocks with faces, the roots, a cave's ceiling and stone floor) and under them the deep soil. `column`
-    is where the map's column 0 was in its level (`variant_from`)."""
-    own, ceiling = variant_from(column), ceiling_cells(text)
+def play_layer(text, rows, below=None):
+    """The play rows as they are drawn (blocks with faces, the roots, a cave's ceiling and stone floor) and under them the deep soil.
+    `below`, the deep soil a room's own map has now, is given for such a map only: its valid tiles stay (`retile`, `keep`)."""
+    keep, ceiling = below is not None, ceiling_cells(text)
+    drawn = [list(r) for r in rows] if keep else None
     for c, r in ceiling:
         rows[r][c] = 0
-    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave_rooms.columns(text), outside_columns(text), own), hanging_roots(text))
-    lay_ceiling(rows, ceiling, own)
-    bled = pm.play_bleed(rows, FOREST_FIRST_GID, column)    # the Background's buried bottom row and the deep soil rows below
-    stone_floor(bled, cave_rooms.columns(text), cave_rooms.floors(text), own)
+    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave_rooms.columns(text), outside_columns(text), keep), hanging_roots(text))
+    lay_ceiling(rows, ceiling, drawn)
+    bled = pm.play_bleed(rows, FOREST_FIRST_GID, below)    # the Background's buried bottom row and the deep soil rows below
+    stone_floor(bled, cave_rooms.columns(text), cave_rooms.floors(text), drawn and drawn + below)
     return bled
 
 
@@ -671,8 +407,7 @@ def build_room(text, floor=False):
         end = first[label(key)] + sprites.layout(key)[1]
         if any(first[label(key)] < other < end for other in first.values()):
             raise ValueError(f'the tileset {label(key)} has outgrown its room between the first gids of the map')
-    column = tmx.backdrop_x(root) // pm.TILE
-    bled = play_layer(text, background_rows(text)[1], column)
+    bled = play_layer(text, background_rows(text)[1], layer_rows(text, 'play-below')[1])
     rows = bled[:pm.ROWS]
     drawn = {'Background': rows, 'play-above': pm.play_above(rows), 'play-below': bled[pm.ROWS:]}
     if cave_rooms.caves(text):
@@ -728,9 +463,10 @@ def build(text, map_name='forest-1'):
         cave = f'<property name="{cave_rooms.PROPERTY}" type="bool" value="true"/>'
         for name, grid in zip(CAVE_LAYERS, rock):
             layer(name, len(grid[0]), grid, f' offsety="{-cave_rooms.ROWS_ABOVE * pm.TILE}"', scenery + cave)
+    level = LEVELS[map_name]
     first_floor, floor_spots, floor_blank = info['forest/floor']   # mushrooms and sticks on the floors (D177)
     layer('floor-decor', map_columns, floor_decor.layer_grid(text, rows, first_floor, floor_spots, floor_blank,
-                                                             sprites.SHEET_COLUMNS, len(rows), floor_decor.OUT_OF_TIER.get(map_name, frozenset())), props=scenery)
+                                                             sprites.SHEET_COLUMNS, len(rows), getattr(level, 'OUT_OF_TIER', frozenset()), getattr(level, 'CAVE_TURNS', None)), props=scenery)
     layer('play-above', map_columns, pm.play_above(rows), f' offsety="{-pm.PLAY_ABOVE * pm.TILE}"', scenery)
     layer('play-below', map_columns, bled[pm.ROWS:], f' offsety="{pm.ROOM_H}"', scenery)
     text = text[:match.start(2)] + pm.csv(rows) + '\n' + text[match.end(2):]
@@ -738,7 +474,7 @@ def build(text, map_name='forest-1'):
     groups = []
     rooms = MAPS[map_name]   # a cave room is in neither list: it has no foreground (#873)
     # every room's sharp group first, then every room's near group: the game draws a room's groups in file order
-    for prefix, factor, placed in (('foreground-', pm.FG_FACTOR, rooms), (pm.NEAR_PREFIX, pm.NEAR_FACTOR, {r: NEAR[r] for r in rooms})):
+    for prefix, factor, placed in (('foreground-', pm.FG_FACTOR, rooms), (pm.NEAR_PREFIX, pm.NEAR_FACTOR, {r: LEVELS[map_name].NEAR[r] for r in rooms})):
         for room, pieces in placed.items():
             room_x = int(float(re.search(r'name="%s" type="(?:Room|SideRoom)" x="(\d+)"' % room, text).group(1)))
             objects, after = pm.foreground_xml(SimpleNamespace(foreground=pieces), first_info, next_object)
@@ -758,9 +494,21 @@ def build(text, map_name='forest-1'):
     return text
 
 
+def installed(path, floors=()):
+    """What the installer writes into a shipped map: a long map's layers anew, a room's own map with what is drawn over its collisions laid
+    again (`build_room`), its floor decor too when the room is in `floors`."""
+    text = path.read_text(encoding='utf-8')
+    return build_room(text, path.stem in floors) if tmx.is_room_map(path) else build(text, path.stem)
+
+
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Install the Forest parallax layers into the maps.')
+    parser.add_argument('--floor', nargs='+', default=(), metavar='ROOM', help='rooms with their own map whose floor decor is laid anew')
+    floors = parser.parse_args().floor
+    rooms = {path.stem for path in tmx.map_files() if tmx.is_room_map(path)}
+    if set(floors) - rooms:
+        parser.error(f'no room map named {", ".join(sorted(set(floors) - rooms))}')
     install_assets()
-    for name in MAPS:
-        path = TILES / f'{name}.tmx'
-        path.write_text(build(path.read_text(encoding='utf-8'), name), encoding='utf-8')
+    for path in tmx.map_files():
+        path.write_text(installed(path, floors), encoding='utf-8')
         print(path.relative_to(ROOT))
