@@ -25,12 +25,14 @@ below.
 import re
 import shutil
 import sys
+import xml.etree.ElementTree as ET
 from types import SimpleNamespace
 from pathlib import Path
 import cave_rooms
 import floor_decor
 import parallax_mock as pm
 import parallax_sprites as sprites
+import tmx
 
 ROOT = Path(__file__).resolve().parents[1]
 TILES = ROOT / 'assets/tiles'
@@ -81,7 +83,8 @@ ROOT_SIDES = {4: (-1, 30), 6: (1, 31), 8: (-1, 32), 10: (1, 104), 12: (-1, 30)} 
 TERRAIN_TSX_TEXT = ('<?xml version="1.0" encoding="UTF-8"?>\n<tileset version="1.10" tiledversion="1.11.2" name="ForestTerrain" '
                     'tilewidth="16" tileheight="16" tilecount="140" columns="20">\n'
                     ' <image source="../images/Tileset/ForestTerrain.png" width="320" height="112"/>\n</tileset>\n')
-SCENERY = ('sky', 'stars', 'moon', 'clouds', 'far', 'grove', 'mid', 'cave', 'cave-grain', 'cave-far', 'cave-face', 'cave-rock', 'floor-decor', 'play-above', 'play-below')
+CAVE_LAYERS = ('cave', 'cave-grain', 'cave-far', 'cave-face', 'cave-rock')
+SCENERY = ('sky', 'stars', 'moon', 'clouds', 'far', 'grove', 'mid', *CAVE_LAYERS, 'floor-decor', 'play-above', 'play-below')
 EDGE_COLUMNS = 2                                  # spare columns past what a layer's factor needs (the camera is fractional)
 # The foreground of every room (#236, D113): room name -> pieces (piece, x, top y), x relative to the room. The near pieces (`near-*`,
 # drawn by hand in art/parallax/forest/near/) frame the view from the top edge: a big top mass in the start corner (the canopy and the
@@ -436,6 +439,11 @@ def columns_for(factor, map_columns):
     return -(-int(reach) // pm.TILE) + EDGE_COLUMNS
 
 
+def variant_from(column):
+    """`variant` for a map whose column 0 was `column` of the level it was cut from, so its tiles stay the ones it came with."""
+    return lambda r, c, count: variant(r, c + column, count)
+
+
 def background_rows(text):
     match = re.search(r'(<layer [^>]*name="Background"[^>]*>\s*<data encoding="csv">\s*)(.*?)(</data>)', text, re.S)
     rows = [[int(v) for v in line.strip().rstrip(',').split(',')] for line in match.group(2).strip().splitlines()]
@@ -450,7 +458,7 @@ def variant(r, c, count):
     return (x ^ x >> 16) % count
 
 
-def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset()):
+def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozenset(), variant=variant):
     """The play rows with the room-edge seams gone (#236) and the blocks given faces (D114), every cell's emptiness
     unchanged (collision and `CollisionVisibilityTest` read it). A slab tile set into a floor (ground tops on both sides) becomes the
     floor's top. The lit walk edge is
@@ -522,11 +530,11 @@ def retile(rows, solid=frozenset(), edges=None, bare=frozenset(), outside=frozen
             rows[r][c] = options[variant(r, c, len(options))]
         if run:
             rows[run[-1]][c] = ROCK_FOOT[inside < 0]
-    bare_cave(rows, bare)
+    bare_cave(rows, bare, variant)
     return rows
 
 
-def bare_cave(rows, columns):
+def bare_cave(rows, columns, variant=variant):
     """The grass and moss out of a cave's `columns`, in place (#873): no cell changes between empty and drawn."""
     for r, row in enumerate(rows):
         for c in columns:
@@ -541,7 +549,7 @@ def bare_cave(rows, columns):
                 row[c] = CAVE_STONE[0]
 
 
-def stone_floor(rows, columns, floors):
+def stone_floor(rows, columns, floors, variant=variant):
     """A cave's floor as bare stone, in place (#873): every drawn cell of `columns` from its floor row down that is not the lip,
     the room's bottom row and the bleed under it in the darker course. `floors` = {column: floor row}; nothing empty is filled."""
     for c in columns:
@@ -556,7 +564,7 @@ def ceiling_cells(text):
             for c in range(column, column + width) for r in range(rows)}
 
 
-def lay_ceiling(rows, cells):
+def lay_ceiling(rows, cells, variant=variant):
     """The ceiling's tiles over its cells, in place, after `retile` (which must not see them: a ceiling beside an end wall would
     turn the wall into soil): the dark course on top, bare stone, and the broken underside on its last row. The ceiling runs the
     whole width of the room, over the end walls, as the floor runs under them: a wall butts into it (`head`) and never crosses
@@ -573,7 +581,6 @@ def lay_ceiling(rows, cells):
 
 def solid_cells(text):
     """(row, column) of every cell a solid collision block covers (Platform and QuickSand are not ground to stand on)."""
-    import xml.etree.ElementTree as ET
     cells = set()
     for group in ET.fromstring(text).findall('objectgroup'):
         if group.get('name') != 'Collisions':
@@ -592,7 +599,6 @@ def solid_cells(text):
 
 def hanging_roots(text):
     """(column, rows) of every hanging root: the solid blocks named HANGING_ROOT."""
-    import xml.etree.ElementTree as ET
     return [(int(float(o.get('x'))) // pm.TILE, int(float(o.get('height'))) // pm.TILE)
             for o in ET.fromstring(text).iter('object') if o.get('name') == HANGING_ROOT]
 
@@ -617,7 +623,6 @@ def lay_roots(rows, roots):
 
 def edge_columns(text):
     """{column: +1 or -1} for the first (+1, the room lies to its right) and last (-1) column of every Room of the map: the end walls, drawn as rock."""
-    import xml.etree.ElementTree as ET
     cols = {}
     for o in ET.fromstring(text).iter('object'):
         if o.get('type') in ('Room', 'SideRoom'):   # a side room is a room (D205)
@@ -629,13 +634,60 @@ def edge_columns(text):
 
 def outside_columns(text):
     """The columns no Room of the map covers: the stretches left free for rooms to come (none in a map without rooms)."""
-    import xml.etree.ElementTree as ET
     root, inside = ET.fromstring(text), set()
     for o in root.iter('object'):
         if o.get('type') in ('Room', 'SideRoom'):
             first = int(float(o.get('x'))) // pm.TILE
             inside.update(range(first, first + int(float(o.get('width'))) // pm.TILE))
     return frozenset(range(int(root.get('width')))) - inside if inside else frozenset()
+
+
+def play_layer(text, rows, column=0):
+    """The play rows as they are drawn (blocks with faces, the roots, a cave's ceiling and stone floor) and under them the deep soil. `column`
+    is where the map's column 0 was in its level (`variant_from`)."""
+    own, ceiling = variant_from(column), ceiling_cells(text)
+    for c, r in ceiling:
+        rows[r][c] = 0
+    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave_rooms.columns(text), outside_columns(text), own), hanging_roots(text))
+    lay_ceiling(rows, ceiling, own)
+    bled = pm.play_bleed(rows, FOREST_FIRST_GID, column)    # the Background's buried bottom row and the deep soil rows below
+    stone_floor(bled, cave_rooms.columns(text), cave_rooms.floors(text), own)
+    return bled
+
+
+def layer_rows(text, name):
+    """(match, rows) of one tile layer, the text of its cells as group 2; None when the map has no such layer."""
+    match = re.search(r'(<layer [^>]*name="%s"[^>]*>.*?<data encoding="csv">\s*)(.*?)(</data>)' % name, text, re.S)
+    return match and (match, [[int(v) for v in line.strip().rstrip(',').split(',')] for line in match.group(2).strip().splitlines()])
+
+
+def build_room(text, floor=False):
+    """The text of a room's own map (#977) with its drawn layers laid again over its collisions: the play layer, `play-above`, `play-below` and a
+    cave's rock. The room keeps what it owns as placed: its foreground, edited in Tiled, and its floor decor, which `floor` lays anew from the
+    room's left edge (the pattern's start). The tilesets keep their first gids."""
+    root = ET.fromstring(text)
+    first = {Path(s.get('source')).stem: int(s.get('firstgid')) for s in root.findall('tileset')}
+    for key in (k for k in sprites.TILESETS if label(k) in first):
+        end = first[label(key)] + sprites.layout(key)[1]
+        if any(first[label(key)] < other < end for other in first.values()):
+            raise ValueError(f'the tileset {label(key)} has outgrown its room between the first gids of the map')
+    column = tmx.backdrop_x(root) // pm.TILE
+    bled = play_layer(text, background_rows(text)[1], column)
+    rows = bled[:pm.ROWS]
+    drawn = {'Background': rows, 'play-above': pm.play_above(rows), 'play-below': bled[pm.ROWS:]}
+    if cave_rooms.caves(text):
+        key = 'forest/cave'
+        info = (first[label(key)], sprites.layout(key)[0], sprites.blank_ids(key))
+        drawn.update(zip(CAVE_LAYERS, cave_rooms.layers(text, lambda height: pm.Layer(info, len(rows[0]), height), variant)))
+    if floor:
+        key = 'forest/floor'
+        drawn['floor-decor'] = floor_decor.layer_grid(text, rows, first[label(key)], sprites.layout(key)[0], sprites.blank_ids(key), sprites.SHEET_COLUMNS, len(rows))
+    for name, grid in drawn.items():
+        found = layer_rows(text, name)
+        if found is None:
+            raise ValueError(f'the map has no layer {name}: copy it from another room of its kind')
+        text = text[:found[0].start(2)] + pm.csv(grid) + '\n' + text[found[0].end(2):]
+    return text
 
 
 def build(text, map_name='forest-1'):
@@ -653,13 +705,7 @@ def build(text, map_name='forest-1'):
         info[key] = (first, spots, sprites.blank_ids(key))
         sets.append(f' <tileset firstgid="{first}" source="parallax/{label(key)}.tsx"/>\n')
         first += count
-    ceiling = ceiling_cells(text)
-    for c, r in ceiling:
-        rows[r][c] = 0
-    rows = lay_roots(retile(rows, solid_cells(text), edge_columns(text), cave_rooms.columns(text), outside_columns(text)), hanging_roots(text))
-    lay_ceiling(rows, ceiling)
-    bled = pm.play_bleed(rows, FOREST_FIRST_GID)    # the Background's buried bottom row and the deep soil rows below
-    stone_floor(bled, cave_rooms.columns(text), cave_rooms.floors(text))
+    bled = play_layer(text, rows)
     rows = bled[:pm.ROWS]
     layers = []
     def layer(name, width, grid, attrs='', props=''):
@@ -680,7 +726,7 @@ def build(text, map_name='forest-1'):
     rock = cave_rooms.layers(text, lambda height: pm.Layer(info['forest/cave'], columns_for(1, map_columns), height), variant)
     if rock:   # over the forest layers, which stay in the file for the other rooms
         cave = f'<property name="{cave_rooms.PROPERTY}" type="bool" value="true"/>'
-        for name, grid in zip(('cave', 'cave-grain', 'cave-far', 'cave-face', 'cave-rock'), rock):
+        for name, grid in zip(CAVE_LAYERS, rock):
             layer(name, len(grid[0]), grid, f' offsety="{-cave_rooms.ROWS_ABOVE * pm.TILE}"', scenery + cave)
     first_floor, floor_spots, floor_blank = info['forest/floor']   # mushrooms and sticks on the floors (D177)
     layer('floor-decor', map_columns, floor_decor.layer_grid(text, rows, first_floor, floor_spots, floor_blank,

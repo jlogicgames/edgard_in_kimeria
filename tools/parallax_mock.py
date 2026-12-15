@@ -346,11 +346,11 @@ DEEP_STRIDE_K = 3
 PERIOD_ROWS = 9                         # play_above reads rows 1 to 8 of a column for its period
 
 
-def play_bleed(rows, deep_first):
+def play_bleed(rows, deep_first, column=0):
     """The room's play rows plus BLEED_ROWS of deep soil (Forest-new.tsx, `deep_first` its firstgid): deep-1 under a
     floor's bottom row, deep-3 under an open column (a pit falls into near black). The
     ground's bottom row on the room's last row becomes its buried variant (no nubs, graded into deep-1), since the
-    soil goes on under it."""
+    soil goes on under it. `column`: where the rows' column 0 lies in the repeat."""
     rows = [list(r) for r in rows]
     width = len(rows[0])
     for c, gid in enumerate(rows[ROWS - 1]):
@@ -362,7 +362,7 @@ def play_bleed(rows, deep_first):
             solid = rows[ROWS - 1][c] != 0
             kind = 'deep-3' if not solid or k >= len(GRADED) else GRADED[k]
             variants = DEEP[kind]
-            row.append(deep_first + variants[(c * DEEP_STRIDE_C + k * DEEP_STRIDE_K) % len(variants)])
+            row.append(deep_first + variants[((c + column) * DEEP_STRIDE_C + k * DEEP_STRIDE_K) % len(variants)])
         rows.append(row)
     return rows
 
