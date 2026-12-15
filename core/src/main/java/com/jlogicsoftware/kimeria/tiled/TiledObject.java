@@ -14,6 +14,9 @@ public class TiledObject {
     public float[] polyline;
     public final Map<String, String> properties = new HashMap<>();
 
+    /** "'Name' [id] at (x, y)": enough to find the object in Tiled without guessing. */
+    public String describe() { return "'" + name + "' [" + id + "] at (" + (int) x + ", " + (int) y + ")"; }
+
     public String prop(String key, String fallback) {
         return properties.getOrDefault(key, fallback);
     }

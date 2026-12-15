@@ -1321,7 +1321,7 @@ class FlowersDecorLinksTest(unittest.TestCase):
         self.assertIsNone(links.monster_reach(ET.fromstring('<object id="1" type="RedMob" x="0" y="0" width="48" height="32"/>')))
 
     def test_a_flower_is_not_in_the_travel_area_of_anything_that_moves(self):
-        # Level.movingAreas: a ladder's drop, an escalator's range, a vertical wall's raised stop and travel box, a falling platform's fall
+        # RoomChecks.movingAreas: a ladder's drop, an escalator's range, a vertical wall's raised stop and travel box, a falling platform's fall
         flower = self.one('flower-one', 800)  # x 800..812, y 304..320
         ladder = lambda x: self.trap('Ladder', x, y=100, w=16, h=128, extra='<property name="dropDistance" value="112"/>', id_=21)
         wall = lambda x: self.trap('Actionable', x, y=336, w=16, h=64, extra='<property name="type" value="Wall"/><property name="movement" value="vertical"/>', id_=22)
@@ -1657,7 +1657,7 @@ class HangingHiveLinksTest(unittest.TestCase):
 
 
 class EmberFissureLinksTest(unittest.TestCase):
-    """#366 (D91): mirror of EmberFissure.fromMap / validate / ceilingAbove / floorProblem / movingSolidProblem and Level.fissureFor."""
+    """#366 (D91): mirror of EmberFissure.fromMap / validate / ceilingAbove / floorProblem / movingSolidProblem and RoomChecks.fissure."""
     FLOOR = HangingHiveLinksTest.FLOOR
     ROOM = HoneyFungusLinksTest.ROOM
 
@@ -1706,7 +1706,7 @@ class EmberFissureLinksTest(unittest.TestCase):
 
 
 class MosquitoSwarmLinksTest(unittest.TestCase):
-    """#645 (D151): mirror of MosquitoSwarm.problem and Level.validateSwarm."""
+    """#645 (D151): mirror of MosquitoSwarm.problem and RoomChecks.swarm."""
     FLOOR = HangingHiveLinksTest.FLOOR
     ROOM = HoneyFungusLinksTest.ROOM
 
@@ -1759,7 +1759,7 @@ class MosquitoSwarmLinksTest(unittest.TestCase):
 
 
 class LegHoldLinksTest(unittest.TestCase):
-    """#561 (D128): mirror of LegHold.fromMap / validate / problem and Level.legHoldFor."""
+    """#561 (D128): mirror of LegHold.fromMap / validate / problem and RoomChecks.legHold."""
     FLOOR = HangingHiveLinksTest.FLOOR
     ROOM = HoneyFungusLinksTest.ROOM
 
@@ -1810,7 +1810,7 @@ class LegHoldLinksTest(unittest.TestCase):
 
 
 class SnareLinksTest(unittest.TestCase):
-    """#956 (D251): mirror of Snare.fromMap / problem and Level.snareFor."""
+    """#956 (D251): mirror of Snare.fromMap / problem and RoomChecks.snare."""
     FLOOR = HangingHiveLinksTest.FLOOR
     ROOM = HoneyFungusLinksTest.ROOM
 
@@ -1858,7 +1858,7 @@ class SnareLinksTest(unittest.TestCase):
 
 
 class BrambleChaseLinksTest(unittest.TestCase):
-    """#957 (D252): mirror of BrambleChase.startOf / problem and Level.chaseFor."""
+    """#957 (D252): mirror of BrambleChase.startOf / problem and RoomChecks.chase."""
     FLOOR = HangingHiveLinksTest.FLOOR
     START = '<property name="start" value="240"/>'
 
@@ -2085,7 +2085,7 @@ class HedgehogProblemsTest(unittest.TestCase):
 
     def test_a_one_way_platform_is_floor_but_no_solid_and_quicksand_is_neither(self):
         platform = [ET.fromstring('<object type="Platform" x="0" y="320" width="640" height="16"/>')]
-        self.assertEqual([], self.problems(self.hedgehog(), platform), 'Level.monsterFloors counts a one-way platform as floor')
+        self.assertEqual([], self.problems(self.hedgehog(), platform), 'RoomMap.floors counts a one-way platform as floor')
         sand = [ET.fromstring('<object type="QuickSand" x="0" y="320" width="640" height="48"/>')]
         self.assertIn('without gaps', self.problems(self.hedgehog(), sand)[0])
         shelf = ET.fromstring('<object type="Platform" x="330" y="296" width="32" height="16"/>')

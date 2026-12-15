@@ -161,7 +161,7 @@ public final class RoomLayout {
         }
         throw new IllegalArgumentException("Object outside rooms: " + object.id);
     }
-    private static Rectangle rect(TiledObject o) { return new Rectangle(o.x, o.y, o.width, o.height); }
+    static Rectangle rect(TiledObject o) { return new Rectangle(o.x, o.y, o.width, o.height); }
     private static TiledObject matching(List<TiledObject> markers, String type, String name, boolean required) {
         List<TiledObject> matches = markers.stream().filter(o -> type.equals(o.type) && name.equals(o.name)).toList();
         if (matches.size() > 1 || (required && matches.isEmpty()))
