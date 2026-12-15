@@ -377,6 +377,8 @@ class DecorTest {
             for (int room = 0; ; room++) {
                 Level level = harness.roomOf(map, room);
                 final int roomIndex = room;
+                placed.clear(); // each room has its own coordinates (#977), and a fungus met in an earlier room comes before all of this one
+                if (firstHarmlessFungusX != Float.MAX_VALUE) firstHarmlessFungusX = -Float.MAX_VALUE;
                 for (var o : level.objects) if (o instanceof HoneyFungus f) firstHarmlessFungusX = Math.min(firstHarmlessFungusX, f.getX() + f.getWidth());
                 List<Decor> inOrder = new ArrayList<>(level.decor);
                 inOrder.sort((a, b) -> Float.compare(a.getX(), b.getX()));

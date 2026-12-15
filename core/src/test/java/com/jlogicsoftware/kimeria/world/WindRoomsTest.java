@@ -130,7 +130,7 @@ class WindRoomsTest {
         wind.update(STEP);
         for (int d = MID; d < DEPTHS; d++) {
             var layer = level.worldMap().sceneryLayers.get(WindSpots.layerIndex(level.worldMap(), d));
-            glints.setLayerBase(d, ParallaxRenderer.layerBaseX(layer, view.x),
+            glints.setLayerBase(d, ParallaxRenderer.worldX(layer.offsetX, layer.parallaxX, view.x, -level.roomMaps().get(level.currentRoomIndex()).backdropX()),
                 ParallaxRenderer.layerBaseY(layer, view.y, ParallaxRenderer.originY(level.currentRoomBounds(), view.height)));
         }
         glints.update(STEP, wind, view);
@@ -138,8 +138,8 @@ class WindRoomsTest {
 
     private static List<TiledObject> objectsOfRoom(Level level, int room, Set<String> types) {
         List<TiledObject> found = new ArrayList<>();
-        for (List<TiledObject> group : level.map().objectGroups.values())
-            for (TiledObject o : group) if (types.contains(o.type) && level.roomLayout.owner(o) == room) found.add(o);
+        RoomMap own = level.roomMaps().get(room);
+        for (String group : own.map.objectGroups.keySet()) for (TiledObject o : own.layer(group)) if (types.contains(o.type)) found.add(o);
         return found;
     }
 
@@ -310,18 +310,17 @@ class WindRoomsTest {
             String kind = sheet.name().replace("decor-", "");
             if (sheet.depth() != CROWN || !Decor.kindNames().contains(kind)) continue;
             sheets++;
-            TiledObject crown = level.worldMap().layer("SpawnPoints").stream()
+            TiledObject crown = level.roomMaps().get(0).layer("SpawnPoints").stream()
                 .filter(o -> "Decor".equals(o.type) && o.prop("kind", "").startsWith("crown")).findFirst().orElseThrow();
             crown.properties.put("kind", kind);
             crown.width = sheet.width();
             crown.height = sheet.height();
-            int room = level.roomLayout.owner(crown);
             Pixmap image = new Pixmap(Gdx.files.internal("images/objects/" + sheet.name() + ".png"));
             Set<String> listed = new HashSet<>();
             for (WindSpots.Patch patch : sheet.patches()) listed.addAll(pixels(patch.x(), patch.y(), patch.runs()));
             for (String mirror : new String[]{"false", "true"}) {
                 crown.properties.put("mirror", mirror);
-                CrownGlintFx.Spots placed = spots.forRoom(level.worldMap(), level.roomMaps().get(room), VIEW_W)[CROWN];
+                CrownGlintFx.Spots placed = spots.forRoom(level.worldMap(), level.roomMaps().get(0), VIEW_W)[CROWN];
                 NoopBatch batch = new NoopBatch();
                 batch.record(1);
                 Decor.fromMap(harness.assets(), crown, "test").render(batch);
@@ -426,7 +425,7 @@ class WindRoomsTest {
                     for (String pixel : pixels(glints.spotX(d, spot), glints.spotY(d, spot), glints.spotRuns(d, spot))) {
                         String[] xy = pixel.split(",");
                         int x = Integer.parseInt(xy[0]), y = Integer.parseInt(xy[1]), tile = level.worldMap().tileWidth;
-                        var source = level.worldMap().tileSource(layer.gids[y / tile * layer.columns + x / tile]);
+                        var source = level.worldMap().tileSource(layer.gids[y / tile * layer.columns + Math.floorMod(x / tile, layer.columns)]);
                         String where = level.currentRoomName() + " depth " + d + " pixel " + pixel;
                         assertNotNull(source, where + " is in an empty cell");
                         Pixmap image = images.computeIfAbsent(source.image(), path -> new Pixmap(Gdx.files.internal(path)));

@@ -316,8 +316,10 @@ public class Level implements WorldObject {
         /** The world y of the message's top edge: the authored {@code textY}, or 45 % down the zone (D33) when none is set (#726). */
         public float anchorY(float defaultFraction) { return Float.isNaN(textY) ? bounds.y + bounds.height * defaultFraction : textY; }
     }
-    private final List<HintZone> hintZones = new ArrayList<>();
-    public List<HintZone> hintZones() { return List.copyOf(hintZones); }
+    /** The zones of every room, under the room's index: only the current room speaks, as rooms with their own map share their coordinates. */
+    private final List<List<HintZone>> hintZones = new ArrayList<>();
+    /** The zones of the current room. */
+    public List<HintZone> hintZones() { return hintZones.get(currentRoom); }
 
     private static boolean insideZone(HintZone zone, Rectangle body) {
         return zone.bounds.contains(body.x + body.width / 2, body.y + body.height / 2);
@@ -326,15 +328,17 @@ public class Level implements WorldObject {
     /** True while the hero stands in a zone that teaches the contextual controls. */
     public boolean controlHintsActive() {
         Rectangle body = player.hitboxBoundsInto(hintBodyScratch);
-        for (int i = 0; i < hintZones.size(); i++) if (hintZones.get(i).controls && insideZone(hintZones.get(i), body)) return true;
+        List<HintZone> zones = hintZones();
+        for (int i = 0; i < zones.size(); i++) if (zones.get(i).controls && insideZone(zones.get(i), body)) return true;
         return false;
     }
 
     /** The authored message zone holding the hero, or null. */
     public HintZone messageHint() {
         Rectangle body = player.hitboxBoundsInto(hintBodyScratch);
-        for (int i = 0; i < hintZones.size(); i++) {
-            HintZone zone = hintZones.get(i);
+        List<HintZone> zones = hintZones();
+        for (int i = 0; i < zones.size(); i++) {
+            HintZone zone = zones.get(i);
             if (zone.message != null && insideZone(zone, body)) return zone;
         }
         return null;
@@ -343,8 +347,9 @@ public class Level implements WorldObject {
     /** Sets the bit of every touch coach step whose zone holds the hero (D139); allocation free, so the touch controls can ask every frame. */
     public void coachZones(TouchCoach.Signals out) {
         Rectangle body = player.hitboxBoundsInto(hintBodyScratch);
-        for (int i = 0; i < hintZones.size(); i++) {
-            HintZone zone = hintZones.get(i);
+        List<HintZone> zones = hintZones();
+        for (int i = 0; i < zones.size(); i++) {
+            HintZone zone = zones.get(i);
             if (zone.coach != null && insideZone(zone, body)) out.zone(zone.coach);
         }
     }
@@ -352,16 +357,22 @@ public class Level implements WorldObject {
     /** One bit per keyboard tutorial step whose zone holds the hero (#979, D282); allocation free. */
     public int keyCoachZones() {
         Rectangle body = player.hitboxBoundsInto(hintBodyScratch);
-        int zones = 0;
-        for (int i = 0; i < hintZones.size(); i++) {
-            HintZone zone = hintZones.get(i);
-            if (zone.keyCoach != null && insideZone(zone, body)) zones |= KeyCoach.zoneBit(zone.keyCoach);
+        List<HintZone> zones = hintZones();
+        int steps = 0;
+        for (int i = 0; i < zones.size(); i++) {
+            HintZone zone = zones.get(i);
+            if (zone.keyCoach != null && insideZone(zone, body)) steps |= KeyCoach.zoneBit(zone.keyCoach);
         }
-        return zones;
+        return steps;
     }
 
     private void loadHintZones() {
-        for (RoomMap room : rooms) for (TiledObject o : room.layer(RoomMap.HINTS)) {
+        for (RoomMap room : rooms) hintZones.add(hintZones(room));
+    }
+
+    private static List<HintZone> hintZones(RoomMap room) {
+        List<HintZone> found = new ArrayList<>();
+        for (TiledObject o : room.layer(RoomMap.HINTS)) {
             if (!"Hint".equals(o.type))
                 throw new IllegalArgumentException("Hints layer holds only Hint objects: " + o.describe());
             if (o.width <= 0 || o.height <= 0)
@@ -379,9 +390,10 @@ public class Level implements WorldObject {
             KeyCoach.Step keyStep = KeyCoach.Step.find(coach); // key-move, key-jump, key-throw, key-sword (#979); other values are touch steps
             Msg msg = message.isEmpty() ? null : Msg.valueOf(message); // A mistyped key fails loudly.
             Msg touchMsg = touchMessage.isEmpty() ? null : Msg.valueOf(touchMessage);
-            hintZones.add(new HintZone(o.name, zone, msg, controls, touchMsg, keyStep != null || coach.isEmpty() ? null : TouchCoach.Step.parse(coach), keyStep,
+            found.add(new HintZone(o.name, zone, msg, controls, touchMsg, keyStep != null || coach.isEmpty() ? null : TouchCoach.Step.parse(coach), keyStep,
                 o.properties.containsKey("textY") ? o.propFloat("textY", Float.NaN) : Float.NaN));
         }
+        return List.copyOf(found);
     }
 
     private final List<WorldObject> ambience = new ArrayList<>();

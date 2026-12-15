@@ -146,6 +146,16 @@ class LevelPlanTest {
         return level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Collectable.class::isInstance).count();
     }
 
+    /** Two rooms' zones cover the same x: only the room the hero is in speaks. */
+    @Test void aRoomsHintIsSilentInTheOthers() throws IOException {
+        String hints = "<objectgroup name=\"Hints\">", zone = "<object id=\"30\" name=\"zone\" type=\"Hint\" x=\"0\" y=\"0\" width=\"400\" height=\"368\"><properties><property name=\"message\" value=\"HINT_LEVER_BOTH\"/></properties></object>";
+        write("plan/near.tmx", Files.readString(folder.resolve("tiles/plan/near.tmx")).replace(hints, hints + zone));
+        assertEquals("HINT_LEVER_BOTH", harness.roomOf("plan-1", 0).messageHint().message().name());
+        Level end = harness.roomOf("plan-1", 1);
+        assertEquals(0, end.hintZones().size());
+        assertNull(end.messageHint());
+    }
+
     @Test void aFallOutOfTheRoomKills() {
         Level level = harness.roomOf("plan-1", 1);
         for (int i = 0; i < 5; i++) level.update(HeadlessLevelHarness.STEP);
