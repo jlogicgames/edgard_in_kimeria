@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * A {@link Batch} that draws nothing and writes down every region draw, whatever its form: the picture (the sheet and the cell the stub
- * assets cut it from), the place, the size, the origin, the scale, the rotation and the packed colour in force. {@link #frame()} gives the
+ * assets cut it from), the place, the size, the origin, the scale, the rotation and the packed colour in force (each number as the hex of its bits). {@link #frame()} gives the
  * calls since {@link #clear()} as lines, {@link #hash()} a running hash of all of them; the batch colour is kept as the game reads it back.
  */
 public final class DrawLog implements Batch {
@@ -39,10 +39,13 @@ public final class DrawLog implements Batch {
         return r instanceof HeadlessLevelHarness.CellRegion c ? c.path + "@" + c.sheetX + "," + c.sheetY : "?";
     }
 
+    /** A float as the hex of its bits: {@code Float.toString} does not print the same digits on every JDK (17 against 25), the bits do. */
+    private static String bits(float f) { return Integer.toHexString(Float.floatToRawIntBits(f)); }
+
     private void note(TextureRegion r, float... v) {
         StringBuilder s = new StringBuilder(name(r));
-        for (float f : v) s.append(' ').append(f);
-        s.append(" colour ").append(color.toFloatBits());
+        for (float f : v) s.append(' ').append(bits(f));
+        s.append(" colour ").append(bits(color.toFloatBits()));
         lines.add(s.toString());
         hash = hash * 1000003L + s.toString().hashCode();
         darkest = Math.min(darkest, color.r);

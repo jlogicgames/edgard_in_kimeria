@@ -1,67 +1,67 @@
-Beetle live, hero from the left: states [CHASE, CRAWL, NOTICE, WINDUP], removed true, 520 frames, 751973b5960620ef
-Beetle live, hero from the right: states [CHASE, CRAWL, NOTICE, WINDUP], removed true, 520 frames, ec1ae4d54795556e
-Beetle body facing right lying: states [DEAD], removed false, 150 frames, 987bd57953daea2d
-Beetle body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 469bd4f8b55145c4
-Beetle body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, d59a31b4d001034a
-Beetle body facing left lying: states [DEAD], removed false, 150 frames, 786ab9a8fdc664ce
-Beetle body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 86af99eb95ccf76d
-Beetle body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 241494a3a583526f
-Hedgehog live, hero from the left: states [NOTICE, ROLL, ROLLED, SHUFFLE, SNIFF, UNROLL], removed false, 520 frames, 53ba11b2e9f77898
-Hedgehog live, hero from the right: states [NOTICE, ROLL, ROLLED, SHUFFLE, SNIFF, UNROLL], removed false, 520 frames, 0b4325972bb0af0e
-Hedgehog body facing right lying: states [DEAD], removed false, 150 frames, 2b8e699e47f76088
-Hedgehog body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 3508b778e255d497
-Hedgehog body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 1638f8eddd729d05
-Hedgehog body facing left lying: states [DEAD], removed false, 150 frames, a7aac122e66345ad
-Hedgehog body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, f23706ffaf3d51e4
-Hedgehog body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, e741cf059d06baf6
-Snail live, hero from the left: states [NOTICE, RELOAD, SPIT, WATCH, WINDUP], removed false, 520 frames, 60ec987af0acff37
-Snail live, hero from the right: states [CRAWL, NOTICE, PAUSE, RELOAD, SPIT, WATCH, WINDUP], removed false, 520 frames, 9b5c1cac545feeb0
-Snail body facing right lying: states [DEAD], removed false, 150 frames, d038e07806454d25
-Snail body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 2f2f29de92e6fefc
-Snail body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, b50bab88c68857b2
-Snail body facing left lying: states [DEAD], removed false, 150 frames, 31d89e9a483c12d6
-Snail body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 0d975f9b6d5e9ad5
-Snail body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 772fb7f907c06cd7
-Owl live, hero from the left: states [DIVE, LIDS, RETURN, SHUT], removed false, 520 frames, 1a61cf49912f7dab
-Owl live, hero from the right: states [DIVE, LIDS, RETURN, SHUT], removed false, 520 frames, 65e9f2b83c3732c5
-Owl body facing right lying: states [DEAD], removed false, 150 frames, 7157ff1e7d5d4fd1
-Owl body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 94f7abda8b6b566f
-Owl body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 17a0852909967ccb
-Owl body facing left lying: states [DEAD], removed false, 150 frames, 3cb61bdefffd48cc
-Owl body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 1cf4e0b8f2b8b315
-Owl body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, d146629640cb9e65
-Magpie live, hero from the left: states [AIM, NOTICE, RELOAD, THROW, WINDUP], removed false, 520 frames, ce07c3ff5d926974
-Magpie live, hero from the right: states [AIM, NOTICE, RELOAD, THROW, WINDUP], removed false, 520 frames, f394cf515185eedc
-Magpie body facing right lying: states [DEAD], removed false, 150 frames, d190ce4598888ba1
-Magpie body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, db3bf154baea89ac
-Magpie body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, d171f422cb15eb1e
-Magpie body facing left lying: states [DEAD], removed false, 150 frames, 24d7faa658644e6a
-Magpie body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 7f9aa6a12acc4cbb
-Magpie body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, a05bac9d7d2bf59d
-FlyingBeetle live, hero from the left: states [CHASE, DIVE, NOTICE, PATROL, WINDUP], removed true, 520 frames, aaf207c880a08b5d
-FlyingBeetle live, hero from the right: states [CHASE, DIVE, NOTICE, PATROL, WINDUP], removed true, 520 frames, 2181eca21e5f2cc6
-FlyingBeetle body facing right lying: states [DEAD], removed false, 150 frames, be2170926416bc37
-FlyingBeetle body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 4e0229da9e3a5a4a
-FlyingBeetle body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 95af6f172e350268
-FlyingBeetle body facing left lying: states [DEAD], removed false, 150 frames, 30bef03112d2907d
-FlyingBeetle body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, b3654019cba18944
-FlyingBeetle body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 40dff0430de3ca16
-Spider live, hero from the left: states [BITE, CHASE, CRAWL, LEAP, NOTICE, RECOVER, WINDUP], removed false, 520 frames, c83da1d8f2372d21
-Spider live, hero from the right: states [BITE, CHASE, CRAWL, LEAP, NOTICE, RECOVER, WINDUP], removed false, 520 frames, 521323d1f657d5a8
-Spider body facing right lying: states [DEAD], removed false, 150 frames, ae0430d7aff73523
-Spider body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 3b9c1f0975ed274a
-Spider body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, d23624edd2552dc8
-Spider body facing left lying: states [DEAD], removed false, 150 frames, 32f04d0d25337898
-Spider body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, b6fa2368e8ad46a7
-Spider body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 9bdc2d49edb477b1
-Wolf live, hero from the left: states [BITE, CHASE, LUNGE, NOTICE, RECOVER, WINDUP], removed false, 520 frames, 036cfd9379cbcfb2
-Wolf live, hero from the right: states [BITE, CHASE, LUNGE, NOTICE, RECOVER, SNIFF, TROT, WINDUP], removed false, 520 frames, 6045ebd028fdb1d2
-Wolf body facing right lying: states [DEAD], removed false, 150 frames, 36f1336b08268a85
-Wolf body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, db4a6daa891f988d
-Wolf body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, ea7a54cd2edd3f9f
-Wolf body facing left lying: states [DEAD], removed false, 150 frames, 80c4c187db987564
-Wolf body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, c06a331c98487e70
-Wolf body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 0284fccac132f0e6
+Beetle live, hero from the left: states [CHASE, CRAWL, NOTICE, WINDUP], removed true, 520 frames, f4327b1c7c6c4852
+Beetle live, hero from the right: states [CHASE, CRAWL, NOTICE, WINDUP], removed true, 520 frames, 779f9b9a5eed0be3
+Beetle body facing right lying: states [DEAD], removed false, 150 frames, 37ae7385a90a017a
+Beetle body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, bc8c85f9d55ab331
+Beetle body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 4cc6270b317770af
+Beetle body facing left lying: states [DEAD], removed false, 150 frames, 4ed96cc4033b1b00
+Beetle body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, d5b39f3546a91c4f
+Beetle body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 10116fcb8957b135
+Hedgehog live, hero from the left: states [NOTICE, ROLL, ROLLED, SHUFFLE, SNIFF, UNROLL], removed false, 520 frames, 3b07db7c0e3be7fd
+Hedgehog live, hero from the right: states [NOTICE, ROLL, ROLLED, SHUFFLE, SNIFF, UNROLL], removed false, 520 frames, e4155ab89f860738
+Hedgehog body facing right lying: states [DEAD], removed false, 150 frames, 6f0806959b22a059
+Hedgehog body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 8bb25ef319ef533c
+Hedgehog body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, c09a4c914a0582ee
+Hedgehog body facing left lying: states [DEAD], removed false, 150 frames, f1239812c3abcca4
+Hedgehog body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 5ed3fab7bf26e773
+Hedgehog body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, a7a39055b8fa36b9
+Snail live, hero from the left: states [NOTICE, RELOAD, SPIT, WATCH, WINDUP], removed false, 520 frames, fb8f46b5d480ba37
+Snail live, hero from the right: states [CRAWL, NOTICE, PAUSE, RELOAD, SPIT, WATCH, WINDUP], removed false, 520 frames, 704e2215f32883c4
+Snail body facing right lying: states [DEAD], removed false, 150 frames, 86d192e1e75a74d4
+Snail body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, e9d06adaa0417b4b
+Snail body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 1f97b98b02e59ca9
+Snail body facing left lying: states [DEAD], removed false, 150 frames, 191d45bfde3bb3e4
+Snail body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, a5e3849279623a9b
+Snail body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 37fc400188eec3b9
+Owl live, hero from the left: states [DIVE, LIDS, RETURN, SHUT], removed false, 520 frames, 18826467f2bdc6ec
+Owl live, hero from the right: states [DIVE, LIDS, RETURN, SHUT], removed false, 520 frames, 61c052976c347a2b
+Owl body facing right lying: states [DEAD], removed false, 150 frames, 428ff25844b6290e
+Owl body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 62d35bd731485197
+Owl body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 07ac7f96fb7bfd8d
+Owl body facing left lying: states [DEAD], removed false, 150 frames, 0e66bd39958ff94b
+Owl body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 54098f94a229274f
+Owl body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, d8a851bd46f67bd1
+Magpie live, hero from the left: states [AIM, NOTICE, RELOAD, THROW, WINDUP], removed false, 520 frames, dd074184095fcd04
+Magpie live, hero from the right: states [AIM, NOTICE, RELOAD, THROW, WINDUP], removed false, 520 frames, 23e62f4eb1b5d531
+Magpie body facing right lying: states [DEAD], removed false, 150 frames, 4e5448684d708bb1
+Magpie body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, a3c6c866896730c8
+Magpie body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 5c63a5b04b46c5b8
+Magpie body facing left lying: states [DEAD], removed false, 150 frames, 4a05d56c7505478c
+Magpie body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 7992a905b46ae4eb
+Magpie body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 42c2e93170a392cf
+FlyingBeetle live, hero from the left: states [CHASE, DIVE, NOTICE, PATROL, WINDUP], removed true, 520 frames, ce6d2cc661bffc4f
+FlyingBeetle live, hero from the right: states [CHASE, DIVE, NOTICE, PATROL, WINDUP], removed true, 520 frames, 88fe2407e5cba650
+FlyingBeetle body facing right lying: states [DEAD], removed false, 150 frames, 2b0665ddd6429898
+FlyingBeetle body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, cc53574c698733af
+FlyingBeetle body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 5f32c940ca6f71ed
+FlyingBeetle body facing left lying: states [DEAD], removed false, 150 frames, f4038b34621b9f59
+FlyingBeetle body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, c2e7ba2ea6ec71b4
+FlyingBeetle body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 7a8215480b3b3f2e
+Spider live, hero from the left: states [BITE, CHASE, CRAWL, LEAP, NOTICE, RECOVER, WINDUP], removed false, 520 frames, a9d98c319eb578fd
+Spider live, hero from the right: states [BITE, CHASE, CRAWL, LEAP, NOTICE, RECOVER, WINDUP], removed false, 520 frames, 74fe6cbbf9dfe586
+Spider body facing right lying: states [DEAD], removed false, 150 frames, 276c07e94bb07d0f
+Spider body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 18c4fa70ab1a9dda
+Spider body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 16e45e040ca988c4
+Spider body facing left lying: states [DEAD], removed false, 150 frames, 28a12ff8a5e19695
+Spider body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 83ec9b5c1c6906f8
+Spider body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 7171b4696489c94a
+Wolf live, hero from the left: states [BITE, CHASE, LUNGE, NOTICE, RECOVER, WINDUP], removed false, 520 frames, 421fd57b0149eb1c
+Wolf live, hero from the right: states [BITE, CHASE, LUNGE, NOTICE, RECOVER, SNIFF, TROT, WINDUP], removed false, 520 frames, 0abcadcd4c885863
+Wolf body facing right lying: states [DEAD], removed false, 150 frames, 7f625a9d62da4314
+Wolf body facing right burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 64574fe0aa9864fd
+Wolf body facing right burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 7a2ae4c99146fb53
+Wolf body facing left lying: states [DEAD], removed false, 150 frames, d2f498245139e74f
+Wolf body facing left burnt 8 frames after it lay: states [BURN, DEAD], removed true, 150 frames, 3d18ed3199f7935a
+Wolf body facing left burnt 40 frames after it lay: states [BURN, DEAD], removed true, 150 frames, d47b9352c484450c
 Beetle notice from home, hero on the floor line, by dx: -168..-120:- -112:42NOT -104:22NOT -96..96:1NOT 104..168:-
 Beetle notice from home, hero 56 above the floor line, by dx: -168..168:-
 Beetle notice from home, hero 56 below the floor line, by dx: -168..168:-
