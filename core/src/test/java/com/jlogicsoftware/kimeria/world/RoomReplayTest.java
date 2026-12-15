@@ -500,6 +500,7 @@ class RoomReplayTest {
         Level level = new Level(assets, game, player(), mapName, Rectangle::new, stock);
         // forest-1's escalator room is room 2 (0-based) since #375 put the first RedMob in a room of its own before it and #363 the deadfall room after it; the trap course (D110, #500) is room 3.
         for (int room = 0; room < roomIndex; room++) level.enterNextRoom(player());
+        lastLevel = level;
         float firstTime = 0;
         for (int attempt = 0; attempt < 3; attempt++) {
             coins = 0; timeScale = 1; held.clear(); pressed.clear();
@@ -614,14 +615,15 @@ class RoomReplayTest {
 
     /** The route test's jump meter of the last {@link #measure}. */
     private com.jlogicsoftware.kimeria.testsupport.RouteJumps lastMeter;
+    /** The level of the last {@link #measure}: its map is the one {@link #jumpCounts} reads. */
+    private Level lastLevel;
 
     /**
      * D271: {required jumps, longest chain} of the last measured route, by the definitions of {@code RouteJumps}: floor traps are the
      * hero's own ground hazards, threats every monster and falling hazard of the map (the chain needs one within 96 px).
      */
     private int[] jumpCounts(String route) {
-        String mapName = route.startsWith("forest-1") ? "forest-1" : Set.of("forest-glade", "forest-ridge", "forest-copse", "forest-fork").contains(route) ? "forest-3" : "forest-2";
-        var map = com.jlogicsoftware.kimeria.tiled.TiledMapData.load("tiles/" + mapName + ".tmx", assets);
+        var map = lastLevel.map;
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), traps = new java.util.ArrayList<>(), threats = new java.util.ArrayList<>();
         Set<String> trapTypes = Set.of("LegHold", "ThornRoot", "ThornTuft", "LanceRoot", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus", "Puffball", "Snare");
         Set<String> threatTypes = Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie");
