@@ -13,6 +13,7 @@ import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
@@ -30,6 +31,8 @@ import org.junit.jupiter.api.Test;
  */
 class Forest2CavesTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
+    /** The left edges of the two rooms the caves hang off (#977): the x of a jump below is one of them plus the distance inside the room. */
+    private static final float BURROW_ROOM = RoomEdge.x("forest-2", "forest-burrow"), VERGE_ROOM = RoomEdge.x("forest-2", "forest-verge");
     private static final String BURROW = "forest-burrow-cave";
     private static final String DEN = "forest-verge-den";
     private static final int[] SEEDS = {77, 4242, 9001, 31337};
@@ -149,13 +152,13 @@ class Forest2CavesTest {
     @Test void noJumpAcrossTheBurrowsPitEntersItsPortal() {
         Level level = room("forest-burrow");
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-        for (float x = 16264; x <= 16464; x += 2) {
+        for (float x = BURROW_ROOM + 456; x <= BURROW_ROOM + 656; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-            assertFalse(entersThePortal(level, 16244, 272, x, true), "a jump from the bank at " + x);
+            assertFalse(entersThePortal(level, BURROW_ROOM + 436, 272, x, true), "a jump from the bank at " + x);
         }
         level.resetCurrentRoom(fresh());
-        level.player.position.set(16824 - HeroBody.CENTRE, 240 - HeroBody.FEET);   // the control: standing on the ledge he is in it
+        level.player.position.set(BURROW_ROOM + 1016 - HeroBody.CENTRE, 240 - HeroBody.FEET);   // the control: standing on the ledge he is in it
         boolean in = false;
         for (int f = 0; f < 10; f++) { h.held.clear(); h.pressed.clear(); level.update(STEP); in |= level.atDecoy(); }
         assertTrue(in, level.currentRoomName() + " " + level.player.position + " " + level.player.canLeaveRoom() + " " + level.roomLayout.decoyNamed(BURROW).rect());
@@ -163,9 +166,9 @@ class Forest2CavesTest {
 
     @Test void noRunningJumpFromTheVergesRespawnEntersItsPortal() {
         Level level = room("forest-verge");
-        for (float x = 12060; x <= 12180; x += 2) {
+        for (float x = VERGE_ROOM + 28; x <= VERGE_ROOM + 148; x += 2) {
             level.resetCurrentRoom(fresh());
-            assertFalse(entersThePortal(level, 12064, 304, x, true), "a jump at " + x);
+            assertFalse(entersThePortal(level, VERGE_ROOM + 32, 304, x, true), "a jump at " + x);
         }
     }
 

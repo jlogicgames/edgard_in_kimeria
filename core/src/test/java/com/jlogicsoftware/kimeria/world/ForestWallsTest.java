@@ -5,6 +5,7 @@ import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,13 +20,15 @@ import static org.junit.jupiter.api.Assertions.*;
  * the second branch, out of its 77 px jump, #705; 144 before D167), wall 2 (x 976-992) top y 192. Positions are the body's centre x and feet y.
  */
 class ForestWallsTest {
+    /** The room's left edge (#977): every x below is it plus the distance inside the room. */
+    private static final float ROOM = RoomEdge.x("forest-2", "forest-walls");
     private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, WALL2_TOP = 192, A3_TOP = 144;
     /** The strip of A3's top (body centre x) from which the leap lands on the second wall's top, measured (the card). */
-    private static final float LEAP_FROM_MIN = 842, LEAP_FROM_MAX = 867;
+    private static final float LEAP_FROM_MIN = ROOM + 106, LEAP_FROM_MAX = ROOM + 131;
     /** Wall 1: its left face and its top (16 px over the top branch since the D166 review, 32 px under it before). */
-    private static final float WALL1_X = 880, WALL1_TOP = 128;
+    private static final float WALL1_X = ROOM + 144, WALL1_TOP = 128;
     /** A late take-off from the top branch (body centre x): it overshoots the second wall and lands in the YellowMob's range. */
-    private static final float LATE_LEAP = 873;
+    private static final float LATE_LEAP = ROOM + 137;
     /** Pinned: that leap's death for a hero who does not swing (3.90 s with the old wall, from a take-off at x 857 that came down on the bite; 3.83 s before the room was lengthened 16 px, #794, D193; 4.00 s before he waited on the branch for the bat, #947). */
     private static final float LATE_LEAP_DEATH_S = 4.83f;
     private float redMobAt;
@@ -73,9 +76,9 @@ class ForestWallsTest {
             level.update(STEP);
             for (int i = 0; i < level.objects.size(); i++) if (level.objects.get(i) instanceof Enemy<?> e && e.isDefeated() && dead.add(e))
                 killedBy.put(e.getClass().getSimpleName(), !level.player.isOnGround() && level.player.velocity().y < 0 ? "stomp" : "sword");
-            if (redMobAt < 0 && cx(level) >= 1152) redMobAt = (f + 1) * STEP;
+            if (redMobAt < 0 && cx(level) >= ROOM + 416) redMobAt = (f + 1) * STEP;
             if (level.player.isGotHit()) return -(f + 1) * STEP;
-            if (level.player.isOnGround() && feet(level) == WALL2_TOP && cx(level) > 973 && cx(level) < 998) out[1] = true;
+            if (level.player.isOnGround() && feet(level) == WALL2_TOP && cx(level) > ROOM + 237 && cx(level) < ROOM + 262) out[1] = true;
             if (level.atRoomExit()) return (f + 1) * STEP;
         }
         fail("never reached the exit at " + level.player.position + " step " + route.step());
@@ -114,7 +117,7 @@ class ForestWallsTest {
     }
 
     /** Tree A's second branch (A2, x 800-832) and its top: 80 px under wall 1's top (D166 review; the climb rose 16 px with D167). */
-    private static final float A2_X = 800, A2_TOP = 208;
+    private static final float A2_X = ROOM + 64, A2_TOP = 208;
 
     /**
      * D166 review: the top branch is required. From anywhere on the second branch, a standing or running jump at any frame, early or
@@ -143,7 +146,7 @@ class ForestWallsTest {
                             l.update(dt);
                             Rectangle me = l.player.hitboxBounds();
                             float feet = me.y + me.height;
-                            if (l.player.isOnGround() && Math.abs(feet - A3_TOP) < 1 && me.x < 880 && me.x + me.width > 848) top = true;
+                            if (l.player.isOnGround() && Math.abs(feet - A3_TOP) < 1 && me.x < ROOM + 144 && me.x + me.width > ROOM + 112) top = true;
                             assertFalse(!top && l.player.isOnGround() && (feet <= WALL1_TOP + 1 && me.x + me.width > WALL1_X || me.x >= WALL1_X + 16),
                                 "from the second branch at " + cx + " (release " + release + ", jump " + jumpAt + ", step " + dt + ") to " + me);
                             if (l.player.isOnGround() && t > .1f && feet >= FLOOR - 1) break;
@@ -153,7 +156,7 @@ class ForestWallsTest {
     }
 
     @Test void theLeapFromTheTopBranchLandsOnTheSecondWallFromA26PxStripOfTheBranch() {
-        for (float x = 842; x <= 886; x++) {
+        for (float x = ROOM + 106; x <= ROOM + 150; x++) {
             String r = leap(x);
             System.out.printf("leap from %.0f: %s%n", x, r);
             boolean onWall2 = r.endsWith("/" + (int) WALL2_TOP);
@@ -170,12 +173,12 @@ class ForestWallsTest {
      */
     @Test void aWalkerOnTheTopBranchStopsAtWallOneAndTheLatestLeapOvershootsToTheYellowMob() {
         Level onBranch = level();
-        place(onBranch, 866, A3_TOP);
+        place(onBranch, ROOM + 130, A3_TOP);
         for (int f = 0; f < 60; f++) { h.held.clear(); h.held.add(Input.Keys.D); onBranch.update(STEP); }
         assertEquals(A3_TOP, feet(onBranch), 0.6f, "the walker stays on the branch");
         assertEquals(WALL1_X - HeroBody.HALF, cx(onBranch), 0.6f, "stopped at wall 1's face");
         String late = leap(LATE_LEAP);
-        assertTrue(late.equals("hit") || late.endsWith("/" + (int) FLOOR) && Float.parseFloat(late.split("/")[0]) >= 1016,
+        assertTrue(late.equals("hit") || late.endsWith("/" + (int) FLOOR) && Float.parseFloat(late.split("/")[0]) >= ROOM + 280,
             "the latest leap overshoots the second wall into the YellowMob's range: " + late);
     }
 
@@ -209,10 +212,10 @@ class ForestWallsTest {
             h.held.clear(); h.held.add(Input.Keys.D);
             level.update(STEP);
             if (level.player.isGotHit()) return 'x';
-            if (feet(level) > 180 && level.player.isOnGround() || level.player.hitboxBounds().x > 1000) {
+            if (feet(level) > 180 && level.player.isOnGround() || level.player.hitboxBounds().x > ROOM + 264) {
                 if (level.objects.stream().noneMatch(o -> o instanceof com.jlogicsoftware.kimeria.entity.enemy.Bat bat && !bat.isDefeated())) return 's';
                 assertEquals(FLOOR, feet(level), 0.6f, "on the gap's floor");
-                assertTrue(cx(level) > 896 && cx(level) < 976, "between the walls");
+                assertTrue(cx(level) > ROOM + 160 && cx(level) < ROOM + 240, "between the walls");
                 return 'o';
             }
         }
@@ -237,7 +240,7 @@ class ForestWallsTest {
         StringBuilder moments = new StringBuilder();
         for (int wait = 0; wait < BAT_CYCLE; wait += BAT_STEP) {
             level.resetCurrentRoom(new com.jlogicsoftware.kimeria.entity.player.Player(h.assets(), h.game(), 0, 0));
-            place(level, 918, FLOOR);
+            place(level, ROOM + 182, FLOOR);
             for (int f = 0; f < wait; f++) { level.update(STEP); assertFalse(level.player.isGotHit(), "the gap's floor is out of the bat's reach"); }
             ForestWallsRoute route = new ForestWallsRoute(true);
             for (int f = 0; f < 60 * 10 && !route.onWall2() && !level.player.isGotHit(); f++) {

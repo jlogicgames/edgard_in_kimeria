@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,8 +37,10 @@ class Forest2LorePagesTest {
     private static final int PHASES = 13;
     private static final float CLEAR = 96;
     private static final String FISSURE = "forest-fissure";
+    /** The room's left edge (#977): every x below is it plus the distance inside the room. */
+    private static final float ROOM = RoomEdge.x("forest-2", FISSURE);
     /** The first lance column's left edge and the jump's envelope short of it. */
-    private static final float COLUMN_LEFT = 15384, JUMP_ENVELOPE = 64;
+    private static final float COLUMN_LEFT = ROOM + 408, JUMP_ENVELOPE = 64;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
@@ -49,7 +52,7 @@ class Forest2LorePagesTest {
     private record Leg(float takeoff, float target, float surface) { }
 
     /** The chain: the entrance's centre is the start (15032). */
-    private static final Leg[] FISSURE_CHAIN = {new Leg(15032, 15008, LOW_PLANK)};
+    private static final Leg[] FISSURE_CHAIN = {new Leg(ROOM + 56, ROOM + 32, LOW_PLANK)};
 
     private float centre(Level level) { return level.player.position.x + HeroBody.CENTRE; }
     private float feet(Level level) { return level.player.position.y + HeroBody.FEET; }
@@ -164,7 +167,7 @@ class Forest2LorePagesTest {
     /** The page sits where the card says: a 16 px box on the plank (its top is the box's bottom). */
     @Test void thePageLiesWhereTheCardSays() {
         Collectable page = page(room(FISSURE, 0));
-        assertEquals(15000f, page.getX(), 0, "page x");
+        assertEquals(ROOM + 24, page.getX(), 0, "page x");
         assertEquals(224f, page.getY(), 0, "page y (the top of its 16 px box)");
         assertEquals(16f, page.getWidth(), 0);
         assertEquals(16f, page.getHeight(), 0);
@@ -172,7 +175,7 @@ class Forest2LorePagesTest {
 
     /** The fissure's lethal reaches as its card draws them (map numbers, y grows downward; {@code x0, y0, x1, y1}): the two lance columns and the beetle's whole blast. No page lies within 96 px of any. */
     @Test void noLethalReachLiesWithin96PxOfThePage() {
-        float[][] fissure = {{15384, 208, 15400, 304}, {15504, 192, 15520, 304}, {15640, 160, 15752, 192}};
+        float[][] fissure = {{ROOM + 408, 208, ROOM + 424, 304}, {ROOM + 528, 192, ROOM + 544, 304}, {ROOM + 664, 160, ROOM + 776, 192}};
         Rectangle page = box(page(room(FISSURE, 0)));
         for (float[] reach : fissure) {
             float gap = gap(page, reach[0], reach[1], reach[2], reach[3]);
@@ -195,7 +198,7 @@ class Forest2LorePagesTest {
     }
 
     @Test void aStripOfTakeoffsReachesThePlank() {
-        takeoffStrip(FISSURE, FISSURE_CHAIN[0], 14999, 15088, 40);
+        takeoffStrip(FISSURE, FISSURE_CHAIN[0], ROOM + 23, ROOM + 112, 40);
     }
 
     /**
@@ -206,7 +209,7 @@ class Forest2LorePagesTest {
         for (int delay = 0; delay < PHASES * 60; delay += 45)
             for (int key : new int[]{Input.Keys.A, Input.Keys.D}) {
                 Level level = room(FISSURE, delay);
-                stand(level, 15008f, LOW_PLANK);
+                stand(level, ROOM + 32f, LOW_PLANK);
                 boolean fell = false;
                 for (int f = 0; f < 240 && !(fell && level.player.isOnGround()); f++) {
                     h.held.clear(); h.pressed.clear();
@@ -231,7 +234,7 @@ class Forest2LorePagesTest {
      */
     @Test void aWalkOffTheRightEndLandsAsFarShortOfTheNextReachAsTheJumpEnvelope() {
         Level level = room(FISSURE, 0);
-        stand(level, 15008f, LOW_PLANK);
+        stand(level, ROOM + 32f, LOW_PLANK);
         boolean fell = false;
         for (int f = 0; f < 240 && !(fell && level.player.isOnGround()); f++) {
             h.held.clear(); h.pressed.clear();
@@ -251,13 +254,13 @@ class Forest2LorePagesTest {
      */
     @Test void noJumpFromTheFissurePlankReachesTheFirstColumn() {
         float farthest = 0;
-        for (float x = 14994; x <= 15030; x++) {
+        for (float x = ROOM + 18; x <= ROOM + 54; x++) {
             Level level = room(FISSURE, 0);
             stand(level, x, LOW_PLANK);
             float landed = leap(level, Input.Keys.D);
             assertFalse(Float.isNaN(landed), "leap from " + x);
             farthest = Math.max(farthest, landed);
         }
-        assertTrue(farthest + HeroBody.W < 15384, "the farthest landing centre " + farthest + " keeps the body clear of the column at x 15384");
+        assertTrue(farthest + HeroBody.W < COLUMN_LEFT, "the farthest landing centre " + farthest + " keeps the body clear of the column at x 15384");
     }
 }

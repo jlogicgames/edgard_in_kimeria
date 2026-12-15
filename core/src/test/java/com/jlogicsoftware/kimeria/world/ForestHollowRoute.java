@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.util.Set;
 
@@ -14,18 +15,20 @@ import java.util.Set;
  * downward.
  */
 final class ForestHollowRoute {
+    /** The left edge of the room (#977): every x below is it plus the distance inside the room. */
+    private static final float ROOM = RoomEdge.x("forest-2", "forest-hollow");
     /** Hero frame x of the take-off over the thorn root (the body's left edge is 18 px right of it). */
-    static final float ROOT_JUMP = 17318f;
+    static final float ROOT_JUMP = ROOM + 358f;
     /**
      * Where the hero waits for the low swarm (his body's right edge, short of its line from x 17152), and where the swarm's left
      * edge is, coming towards him, when he jumps.
      */
-    static final float LOW_WAIT = 17130f, TAKE_OFF_FROM = 17164f, TAKE_OFF_TO = 17194f;
+    static final float LOW_WAIT = ROOM + 170f, TAKE_OFF_FROM = ROOM + 204f, TAKE_OFF_TO = ROOM + 234f;
     /** Hero frame x of the take-off over the second root (x 17580) and the swarm behind it (x 17616 to 17638): the middle of the jump lies over both. */
-    static final float KNOT_JUMP = 17526f;
+    static final float KNOT_JUMP = ROOM + 566f;
     /** The left edges of the two steps after them (#974, D271), 16 px and 32 px high, and of the thorn tuft on step A (the review of #974): he jumps
      * each from its foot. Step A is 176 px wide, wider than a jump carries from its foot, so no jump from the floor reaches step B. */
-    static final float STEP_A = 17664f, TUFT = 17728f, STEP_B = 17840f, ON_A = 288f;
+    static final float STEP_A = ROOM + 704f, TUFT = ROOM + 768f, STEP_B = ROOM + 880f, ON_A = 288f;
     /** The swarm's top from which he jumps it: sinking past the first (it turns at 276), or barely risen past the second. */
     static final float LOW_SINKING = 250f, LOW_RISING = 274f;
 

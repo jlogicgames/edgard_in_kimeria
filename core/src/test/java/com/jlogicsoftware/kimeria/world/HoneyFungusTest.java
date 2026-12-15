@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class HoneyFungusTest {
     private static final float WALL_ROOM_X = RoomEdge.x("forest-0", "forest-0-wall");
+    private static final float CANOPY_ROOM_X = RoomEdge.x("forest-2", "forest-canopy");
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** The floor line of the synthetic maps this class builds. */
     private static final float FLOOR = 320, FUNGUS_W = 24, FUNGUS_H = 16, CLOUD = 24;
@@ -35,12 +36,12 @@ class HoneyFungusTest {
     private static final float HALF_PIXEL = .5f, TINY = .1f, GLOW_EPS = 1e-4f, MAX_GLOW_STEP = 0.01f;
     private static final int SETTLE_FRAMES = 3, SECONDS_FRAMES = 60, LONG_WAIT_FRAMES = 60 * 6;
     /** forest-0 (room 0 and room 2) and forest-2 (forest-canopy) as built: footprint x, zone sides. */
-    private static final float LEVER_X = 150, LEVER_ZONE = 40, WALL_X = WALL_ROOM_X + 380, WALL_ZONE_LEFT = 24, WALL_ZONE_RIGHT = 48, CANOPY_X = 1688;
+    private static final float LEVER_X = 150, LEVER_ZONE = 40, WALL_X = WALL_ROOM_X + 380, WALL_ZONE_LEFT = 24, WALL_ZONE_RIGHT = 48, CANOPY_X = CANOPY_ROOM_X + 392;
     /** The nearest other hazards in forest-canopy, from the map: the RedMob at 1488 patrols to 1488 + 16 + 48; the vine at 1912 (Bat 65 left the room under #500, D105). */
-    private static final float BRANCH_ZONE_RIGHT = WALL_ROOM_X + 352, CANOPY_MOB_PATROL_RIGHT = 1552, CANOPY_VINE_X = 1912;
-    private static final float CANOPY_START_RIGHT = 1641, CANOPY_PASSED_LEFT = 1721, NO_JUMP_GAP = -1000;
+    private static final float BRANCH_ZONE_RIGHT = WALL_ROOM_X + 352, CANOPY_MOB_PATROL_RIGHT = CANOPY_ROOM_X + 256, CANOPY_VINE_X = CANOPY_ROOM_X + 616;
+    private static final float CANOPY_START_RIGHT = CANOPY_ROOM_X + 345, CANOPY_PASSED_LEFT = CANOPY_ROOM_X + 425, NO_JUMP_GAP = -1000;
     private static final int CANOPY_ROOM = 8; // after entry, walls, fissure, scree, roost, ditch, hollow and weir (D243, #952)
-    private static final float CANOPY_ENTRANCE_X = 1360;
+    private static final float CANOPY_ENTRANCE_X = CANOPY_ROOM_X + 64;
 
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 

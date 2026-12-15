@@ -1,11 +1,8 @@
 package com.jlogicsoftware.kimeria.world;
 
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
-import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
-import com.jlogicsoftware.kimeria.entity.enemy.Enemy;
 import com.jlogicsoftware.kimeria.entity.enemy.MosquitoSwarm;
 import com.jlogicsoftware.kimeria.entity.enemy.Snail;
 import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
@@ -17,13 +14,12 @@ import com.jlogicsoftware.kimeria.entity.objects.LegHold;
 import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ThornVine;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
+import com.jlogicsoftware.kimeria.testsupport.RouteHero;
+import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -35,67 +31,14 @@ import static org.junit.jupiter.api.Assertions.*;
  * pass, in the room's own time, with both settings of the longer-warnings assist. The wrong answers to each knot die. Scripted
  * measurements, not playtests. World Y grows downward: the floor top is y 304.
  */
-class Forest2NewRoomsTest {
-    private static final float STEP = HeadlessLevelHarness.STEP, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f;
-    private static final int STARTS = 1200, STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
-
-    private final HeadlessLevelHarness h = new HeadlessLevelHarness();
-
-    @BeforeEach void setUp() { h.setUp(); }
-    @AfterEach void tearDown() { h.restoreGlobals(); }
-
-    /** What the hero presses in a frame: the keys go into {@code h.held} and {@code h.pressed}. */
-    private interface Hero { void act(Level level, Rectangle body); }
-
-    private void setLonger(boolean longer) {
-        try {
-            var field = TrapWarnings.class.getDeclaredField("longer");
-            field.setAccessible(true);
-            field.setBoolean(h.game().trapWarnings(), longer);
-        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
-    }
-
-    private static boolean dead(Level level) { return level.player.isGotHit() || level.touchesDeadline(level.player.hitboxBounds()); }
-    private static float right(Rectangle body) { return body.x + body.width; }
-    private static float feet(Rectangle body) { return body.y + body.height; }
-    private void walk(boolean right) { h.held.add(right ? Input.Keys.D : Input.Keys.A); }
-    private void jump() { h.held.add(Input.Keys.J); h.pressed.add(Input.Keys.J); }
-
-    /** Where the last run of {@link #run} ended, for a failure's message: the hero's right edge and his feet in the map, the frame. */
-    private String ended = "";
-
-    /** Frames from setting off to the exit after {@code delay} frames at the entrance, or -1 for a death or a stuck hero. */
-    private int run(Level level, int delay, Function<Level, Hero> hero) {
-        level.resetCurrentRoom(new Player(h.assets(), h.game(), 0, 0));
-        h.held.clear(); h.pressed.clear();
-        for (int f = 0; f < delay; f++) { level.update(STEP); if (dead(level)) { ended = "at the entrance"; return -1; } }
-        Hero script = hero.apply(level);
-        var meter = new com.jlogicsoftware.kimeria.testsupport.RouteJumps();
-        lastMeter = meter;
-        for (int f = 1; f <= RUN_FRAMES; f++) {
-            h.held.clear(); h.pressed.clear();
-            script.act(level, level.player.hitboxBounds());
-            level.update(STEP);
-            Rectangle me = level.player.hitboxBounds();
-            ended = String.format(Locale.ROOT, "%s right %.0f feet %.0f frame %d", dead(level) ? "dead" : "alive", right(me) - level.currentRoomBounds().x, feet(me), f);
-            meter.observe(level.player);
-            if (dead(level)) return -1;
-            if (level.atRoomExit() || level.player.getState() == Player.State.DISAPPEARING) {
-                for (int settle = 0; settle < 120 && !level.player.isOnGround(); settle++) { h.held.clear(); h.pressed.clear(); level.update(STEP); meter.observe(level.player); }
-                return f; // the last room ends the level on its Checkpoint
-            }
-        }
-        return -1;
-    }
-
-    /** The jump meter of the last {@link #run}. */
-    private com.jlogicsoftware.kimeria.testsupport.RouteJumps lastMeter;
+class Forest2NewRoomsTest extends RouteHero {
+    Forest2NewRoomsTest() { super("forest-2"); settlesAfterExit = true; }
 
     /**
-     * D271: {required jumps, longest chain} of the last run, by the definitions of {@code RouteJumps}: floor traps are the hero's
+     * D271: {required jumps, longest chain} of the run, by the definitions of {@code RouteJumps}: floor traps are the hero's
      * ground hazards, threats every monster and falling hazard of the room's map (a chain needs one within 96 px).
      */
-    private int[] jumpCounts(Level level) {
+    private int[] jumpCounts(Level level, RouteJumps meter) {
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), traps = new java.util.ArrayList<>(), threats = new java.util.ArrayList<>();
         java.util.Set<String> trapTypes = java.util.Set.of("LegHold", "ThornRoot", "ThornTuft", "LanceRoot", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus", "Puffball", "Snare");
         java.util.Set<String> threatTypes = java.util.Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie");
@@ -104,14 +47,15 @@ class Forest2NewRoomsTest {
             if (trapTypes.contains(o.type)) traps.add(new Rectangle(o.x, o.y, o.width, o.height));
             if (threatTypes.contains(o.type)) threats.add(new Rectangle(o.x, o.y, o.width, o.height));
         }
-        return new int[]{lastMeter.required(solids, traps), lastMeter.longestChain(solids, traps, threats)};
+        return new int[]{meter.required(solids, traps), meter.longestChain(solids, traps, threats)};
     }
 
     /** One mastered run from the entrance of {@code room}, then its D271 counts. */
     private int[] jumpsOf(String room, Function<Level, Hero> hero) {
         Level level = h.room("forest-2", room);
-        assertTrue(run(level, 0, hero) > 0, room + ": the mastered run reaches the exit");
-        return jumpCounts(level);
+        RouteJumps meter = watching = new RouteJumps();
+        try { assertTrue(run(level, 0, hero) > 0, room + ": the mastered run reaches the exit"); } finally { watching = null; }
+        return jumpCounts(level, meter);
     }
 
     // -- D271: the jumps each room asks of the mastered route (#974) --
@@ -158,63 +102,6 @@ class Forest2NewRoomsTest {
         assertEquals(2, j[1], "the chain of required jumps beside a threat (D271)");
     }
 
-    // -- a tiny script language: steps are run in order, a step returns true when it has finished and issues no key --
-
-    private interface Step { boolean act(Level level, Rectangle me); }
-
-    private Hero script(Step... steps) {
-        int[] at = {0};
-        return (level, me) -> { while (at[0] < steps.length && steps[at[0]].act(level, me)) at[0]++; };
-    }
-
-    private Step walkTo(float rightEdge) { return walkTo(rightEdge, l -> false); }
-
-    /** Walks right until {@code rightEdge}, standing still while {@code halt} says so. */
-    private Step walkTo(float rightEdge, Predicate<Level> halt) {
-        return (l, me) -> { if (right(me) >= rightEdge) return true; if (!halt.test(l)) walk(true); return false; };
-    }
-
-    private Step waitFor(Predicate<Level> ready) { return (l, me) -> ready.test(l); }
-
-    private Step hop(float takeOff, float landRight) { return hop(takeOff, landRight, l -> true); }
-
-    /** Walks to {@code takeOff} (right edge), waits there while {@code ready} says no, jumps, holds right in the air until the right edge reaches {@code landRight}, then lets go; done on landing. */
-    private Step hop(float takeOff, float landRight, Predicate<Level> ready) {
-        int[] state = {0, 0};
-        return (l, me) -> {
-            if (state[0] == 0) {
-                if (!l.player.isOnGround()) return false;
-                if (right(me) < takeOff) { walk(true); return false; }
-                if (!ready.test(l)) return false;
-                state[0] = 1;
-            }
-            if (state[0] == 1) { jump(); walk(true); state[0] = 2; state[1] = 0; return false; }
-            state[1]++;
-            if (state[1] > 3 && l.player.isOnGround()) return true;
-            if (right(me) < landRight) walk(true);
-            return false;
-        };
-    }
-
-    private <T> T find(Level level, Class<T> type) {
-        for (int i = 0; i < level.objects.size(); i++) if (type.isInstance(level.objects.get(i))) return type.cast(level.objects.get(i));
-        return null;
-    }
-
-    /** One fresh press of the sword at a live monster just ahead of the grounded hero. */
-    private final class Sword {
-        private boolean swinging;
-        void answer(Level level, Rectangle me) {
-            boolean ahead = false;
-            for (var o : level.objects) if (o instanceof Enemy<?> e && !(o instanceof Beetle) && !(o instanceof MosquitoSwarm) && !e.isDefeated()) {
-                Rectangle b = e.hitboxBounds();
-                if (level.player.isOnGround() && b.x >= me.x && b.x - right(me) < 18 && b.y < feet(me) && b.y + b.height > me.y) ahead = true;
-            }
-            if (ahead && !swinging) h.pressed.add(Input.Keys.K);
-            swinging = ahead;
-        }
-    }
-
     /** True while a stone that strikes ahead still hangs or falls and the hero stands at the edge of its shards, which lie from {@code from} to {@code to}. */
     private static boolean shards(Level l, float from, float to) {
         Rectangle me = l.player.hitboxBounds();
@@ -240,7 +127,7 @@ class Forest2NewRoomsTest {
 
     // -- forest-scree --
 
-    private static final float SCREE = 5952;
+    private static final float SCREE = RoomEdge.x("forest-2", "forest-scree");
 
     /** The scree hero who stands still for the first stone when {@code first}, for the second, on the pit's lip, when {@code second}. */
     private Hero screeHero(boolean first, boolean second) {
@@ -255,7 +142,7 @@ class Forest2NewRoomsTest {
 
     // -- forest-ditch --
 
-    private static final float DITCH = 6912, TEETH = DITCH + 368, BAT_TOP = 152, BAT_LOW = 216;
+    private static final float DITCH = RoomEdge.x("forest-2", "forest-ditch"), TEETH = DITCH + 368, BAT_TOP = 152, BAT_LOW = 216;
 
     /** The ditch hero: {@code gob} he hops the gob, {@code jaws} he stands still for the jaws, {@code bat} he waits at the last pit for the bat to be high. */
     private Hero ditchHero(Level start, boolean gob, boolean jaws, boolean bat) {
@@ -280,7 +167,7 @@ class Forest2NewRoomsTest {
 
     // -- forest-weir --
 
-    private static final float WEIR = 7792, SWARM_LO = WEIR + 268, SWARM_HI = WEIR + 332, SHARDS = WEIR + 360;
+    private static final float WEIR = RoomEdge.x("forest-2", "forest-weir"), SWARM_LO = WEIR + 268, SWARM_HI = WEIR + 332, SHARDS = WEIR + 360;
 
     /** The weir hero: {@code swarm} he jumps off the step only when the swarm leaves him a place to land, {@code stone} he stops short of the shards. */
     private Hero weirHero(Level start, boolean swarm, boolean stone) {
@@ -297,7 +184,7 @@ class Forest2NewRoomsTest {
 
     // -- forest-sieve --
 
-    private static final float SIEVE = 10176, CLOUD_TOP = 176, CLOUD_LOW = 240;
+    private static final float SIEVE = RoomEdge.x("forest-2", "forest-sieve"), CLOUD_TOP = 176, CLOUD_LOW = 240;
 
     /** The sieve hero: {@code swarm} he takes off only when the swarm will be high, {@code stops} he lands short of the root and stands until it is up. */
     private Hero sieveHero(Level start, boolean swarm, boolean stops) {
@@ -322,7 +209,7 @@ class Forest2NewRoomsTest {
 
     // -- forest-burrow --
 
-    private static final float BURROW = 15808, VINE = BURROW + 188, BANK = BURROW + 416;
+    private static final float BURROW = RoomEdge.x("forest-2", "forest-burrow"), VINE = BURROW + 188, BANK = BURROW + 416;
 
     /** The burrow hero: {@code takeOff} 0 he trips the vine on foot, else he jumps it with his right edge there, {@code back} he steps back from the log and from a beetle that has committed. */
     private Hero burrowHero(Level start, float takeOff, boolean back) {
@@ -353,7 +240,7 @@ class Forest2NewRoomsTest {
 
     // -- forest-swing --
 
-    private static final float SWING = 3648;
+    private static final float SWING = RoomEdge.x("forest-2", "forest-swing");
 
     /** The swing hero: {@code against} he walks against the platform to its near end until the vine has passed, {@code calm} he lands on the islet's edge and waits for the rain to end. */
     private Hero swingHero(Level start, boolean against, boolean calm) {
@@ -394,7 +281,7 @@ class Forest2NewRoomsTest {
 
     // -- forest-verge --
 
-    private static final float VERGE = 12032, CLOUD_LO = VERGE + 172, CLOUD_HI = VERGE + 242;
+    private static final float VERGE = RoomEdge.x("forest-2", "forest-verge"), CLOUD_LO = VERGE + 172, CLOUD_HI = VERGE + 242;
 
     /** The verge hero: {@code draws} he draws the first stone from outside the swarm's line, {@code hops} he jumps the swarm, {@code calm} he waits for the lance root, {@code second} he draws the second stone from the lip. */
     private Hero vergeHero(Level start, boolean draws, boolean hops, boolean calm, boolean second) {
@@ -419,38 +306,6 @@ class Forest2NewRoomsTest {
             calm ? walkTo(VERGE + 288) : walkTo(VERGE + 272), clear,
             hop(VERGE + 344, VERGE + 440), walkTo(VERGE + 510), hop(VERGE + 676, VERGE + 780, l -> !second || stones[1].isSpent()), walkTo(VERGE + 928));
         return (l, me) -> { watch.see(cloud.position.x); route.act(l, me); sword.answer(l, me); };
-    }
-
-    // -- the assertions --
-
-    /** Every start of {@code room} passes in {@code longer}'s setting, the slowest in {@code slowest} s, waits inside the room included; returns the quickest one's seconds. */
-    private float everyStart(String room, Function<Level, Hero> hero, boolean longer, float slowest) {
-        setLonger(longer);
-        Level level = h.room("forest-2", room);
-        level.rangedStock.restore(0);
-        int best = Integer.MAX_VALUE, worst = 0, worstStart = 0, failed = 0;
-        String first = "";
-        for (int d = 0; d < STARTS; d++) {
-            int frames = run(level, d, hero);
-            if (frames < 0) { if (failed++ < 8) first += "\n  start " + d + ": " + ended; continue; }
-            best = Math.min(best, frames);
-            if (frames > worst) { worst = frames; worstStart = d; }
-        }
-        setLonger(false);
-        System.out.printf(Locale.ROOT, "NEW %s: fastest %.2f s, slowest %.2f s (start %d), %d of %d starts fail (longer=%s)%s%n", room, best * STEP, worst * STEP, worstStart, failed, STARTS, longer, first);
-        assertEquals(0, failed, room + ": a start the scripted hero does not pass, longer=" + longer + first);
-        assertEquals(slowest, worst * STEP, PIN_MARGIN, room + ": the slowest start, longer=" + longer);
-        assertTrue(worst * STEP <= LIMIT_SECONDS, room + ": the slowest start keeps to 20 s, longer=" + longer);
-        return best * STEP;
-    }
-
-    /** How many of {@link #SAMPLE} starts, every fourth of {@link #STARTS}, a hero who answers wrongly still passes. */
-    private int goodOfSample(String room, Function<Level, Hero> hero) {
-        Level level = h.room("forest-2", room);
-        int good = 0;
-        for (int d = 0; d < STARTS; d += STRIDE) if (run(level, d, hero) > 0) good++;
-        System.out.println("NEW " + room + " wrong answer passes " + good + " of " + SAMPLE + ", last " + ended);
-        return good;
     }
 
     @Sweep
@@ -589,17 +444,5 @@ class Forest2NewRoomsTest {
             () -> assertEquals(0, goodOfSample("forest-verge", l -> vergeHero(l, true, false, true, true)), "the swarm not jumped"),
             () -> assertTrue(goodOfSample("forest-verge", l -> vergeHero(l, true, true, false, true)) < SAMPLE / 3, "no look at the root"),
             () -> assertEquals(0, goodOfSample("forest-verge", l -> vergeHero(l, true, true, true, false)), "no stop for the second stone"));
-    }
-
-    /** The seconds of the mastered route from start 0 (no wait at the entrance) in {@code longer}'s setting; it must pass. */
-    private float startZero(String room, Function<Level, Hero> hero, boolean longer) {
-        setLonger(longer);
-        Level level = h.room("forest-2", room);
-        level.rangedStock.restore(0);
-        int frames = run(level, 0, hero);
-        setLonger(false);
-        assertTrue(frames > 0, room + ": the mastered route passes from start 0, longer=" + longer + ": " + ended);
-        System.out.printf(Locale.ROOT, "START0 Forest2NewRoomsTest %s %s %.2f%n", room, longer, frames * STEP);
-        return frames * STEP;
     }
 }

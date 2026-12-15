@@ -18,6 +18,7 @@ import com.jlogicsoftware.kimeria.entity.items.Bomb;
 import com.jlogicsoftware.kimeria.effects.BombExplosionEffect;
 import com.jlogicsoftware.kimeria.entity.environment.Checkpoint;
 import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import org.junit.jupiter.api.Test;
 import java.lang.reflect.Proxy;
@@ -303,24 +304,24 @@ class RoomTest {
         level.enterNextRoom(player());
         assertTrue(enemy.isRemoved());
         assertFalse(level.objects.contains(enemy));
-        assertEquals(new Vector2(752, 256), level.player.position, "forest-walls entrance (#376)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-walls") + 16, 256), level.player.position, "forest-walls entrance (#376)");
         level.enterNextRoom(player());
         Collectable page = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).findFirst().orElseThrow();
         page.collideWithPlayer();
         level.enterNextRoom(player());
         assertEquals(1, level.keptPickups().size());
         assertTrue(page.isCollected());
-        assertEquals(new Vector2(5960, 256), level.player.position, "forest-scree entrance (#952)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-scree") + 8, 256), level.player.position, "forest-scree entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(4488, 256), level.player.position, "forest-roost entrance (#330)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-roost") + 8, 256), level.player.position, "forest-roost entrance (#330)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(6920, 256), level.player.position, "forest-ditch entrance (#952)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-ditch") + 8, 256), level.player.position, "forest-ditch entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(16992, 256), level.player.position, "forest-hollow entrance (#645)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-hollow") + 32, 256), level.player.position, "forest-hollow entrance (#645)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(7800, 256), level.player.position, "forest-weir entrance (#952)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-weir") + 8, 256), level.player.position, "forest-weir entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(1312, 256), level.player.position, "forest-canopy entrance");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-canopy") + 16, 256), level.player.position, "forest-canopy entrance");
         var secondCoin = level.objects.stream().filter(Collectable.class::isInstance).map(Collectable.class::cast).findFirst().orElseThrow();
         secondCoin.collideWithPlayer();
         level.resetCurrentRoom(player());
@@ -328,15 +329,15 @@ class RoomTest {
         assertFalse(level.objects.stream().anyMatch(Checkpoint.class::isInstance));
         assertTrue(enemy.isRemoved());
         level.enterNextRoom(player());
-        assertEquals(new Vector2(10184, 208), level.player.position, "forest-sieve entrance (#952)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-sieve") + 8, 208), level.player.position, "forest-sieve entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(15816, 256), level.player.position, "forest-burrow entrance (#952)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-burrow") + 8, 256), level.player.position, "forest-burrow entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(9408, 240), level.player.position, "forest-gate entrance (#852)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-gate") + 32, 240), level.player.position, "forest-gate entrance (#852)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(3656, 208), level.player.position, "forest-swing entrance (#952)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-swing") + 8, 208), level.player.position, "forest-swing entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(12040, 256), level.player.position, "forest-verge entrance (#952)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-verge") + 8, 256), level.player.position, "forest-verge entrance (#952)");
         level = forestThreeStart();
         assertEquals(new Vector2(8, 256), level.player.position, "forest-nest entrance (#954)");
         level.enterNextRoom(player());
@@ -360,13 +361,14 @@ class RoomTest {
     }
     @Test void hotReloadInSecondRoomKeepsPositionAndCorrectRespawnEntrance() {
         Level level = forest();
-        level.reloadAt(new Vector2(1516, 256));
-        assertEquals(new Vector2(1516, 256), level.player.position);
-        assertEquals(1296, level.currentRoomBounds().x);
+        float canopy = RoomEdge.x("forest-2", "forest-canopy");
+        level.reloadAt(new Vector2(canopy + 220, 256));
+        assertEquals(new Vector2(canopy + 220, 256), level.player.position);
+        assertEquals(canopy, level.currentRoomBounds().x);
         level.resetCurrentRoom(player());
-        assertEquals(new Vector2(1312, 256), level.player.position);
+        assertEquals(new Vector2(canopy + 16, 256), level.player.position);
         assertEquals(Player.State.IDLE, level.player.getState());
-        assertEquals(1296, level.player.roomCameraTarget().x);
+        assertEquals(canopy, level.player.roomCameraTarget().x);
     }
 
     private Collectable artifact(Level level, ItemType type) {

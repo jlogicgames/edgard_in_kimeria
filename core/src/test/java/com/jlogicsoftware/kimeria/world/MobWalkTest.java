@@ -227,12 +227,13 @@ class MobWalkTest {
 
     @Test void theYellowMobNoticesThenRunsInItsOwnVoice() {
         level = h.room("forest-2", "forest-entry");
+        float entry = com.jlogicsoftware.kimeria.testsupport.RoomEdge.x("forest-2", "forest-entry");
         h.sounds.clear();
         YellowMob yellow = level.objects.stream().filter(YellowMob.class::isInstance).map(YellowMob.class::cast).findFirst().orElseThrow();
-        frame(100);
+        frame(entry + 100);
         assertEquals(WalkingMob.Mood.NOTICING, yellow.mood());
         assertEquals(YellowMob.State.NOTICE, yellow.getState());
-        for (int f = 0; f < 40; f++) frame(100);
+        for (int f = 0; f < 40; f++) frame(entry + 100);
         assertEquals(YellowMob.State.RUN, yellow.getState());
         assertEquals(1, cues("yellow_mob_notice"));
     }
