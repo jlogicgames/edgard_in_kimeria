@@ -104,6 +104,16 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
     /** The body's reaction goes on one step. */
     protected void rest(float dt) { swing.update(dt); }
 
+    /** The sword: on the body it crumbles it (D101); on the living it {@link #strike}s. */
+    @Override
+    public final void hitBySword(Level level) {
+        if (isRemains()) crumble();
+        else strike(level);
+    }
+
+    /** The sword on a monster that lives: the base class's kill with the light spray of D65, unless the monster answers it otherwise. */
+    protected void strike(Level level) { super.hitBySword(level); }
+
     // ---- the dead ----------------------------------------------------------------------------------------------------
 
     /** The dead monster's frame: the poof when due, the fall, then lying or burning. Called by the monster's {@code update}. */

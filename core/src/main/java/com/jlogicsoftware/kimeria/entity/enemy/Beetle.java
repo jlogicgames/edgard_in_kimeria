@@ -288,12 +288,9 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         else burst(); // a stomp before it commits bursts it at once, with no wind-up
     }
 
-    /** The sword bursts it at once in every state, with no wind-up and no blood (D100); on the body, it crumbles it (D101). */
+    /** The sword bursts it at once in every state, with no wind-up and no blood (D100). */
     @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) crumble();
-        else burst();
-    }
+    protected void strike(Level level) { burst(); }
 
     /** Killed quietly: it flips onto its back and stays as a body (D101); the poof follows a moment later ({@link #POOF_DELAY}). */
     private void die() {

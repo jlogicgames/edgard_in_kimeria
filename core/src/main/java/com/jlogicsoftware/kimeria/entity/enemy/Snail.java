@@ -441,13 +441,6 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         die();
     }
 
-    /** The sword kills it in any state, with the light spray of D65 (through {@link Enemy#hitBySword}); on the body, it crumbles it. */
-    @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) { crumble(); return; }
-        super.hitBySword(level);
-    }
-
     /** Killed: it rolls onto its back and stays as the empty shell (D101). Killed winding up, its gob pops on its lips. */
     private void die() {
         if (current == State.WINDUP) {

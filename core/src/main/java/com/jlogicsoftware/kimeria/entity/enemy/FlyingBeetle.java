@@ -537,14 +537,10 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
 
     /**
      * The sword bursts it at once in every state, and the swinging hero is always caught, also at the tip of his reach where
-     * the blast's shape would just miss him (D145, D148); on the body, it crumbles it (D101). A stomp that bursts it catches
-     * its hero the same way.
+     * the blast's shape would just miss him (D145, D148). A stomp that bursts it catches its hero the same way.
      */
     @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) crumble();
-        else burst(true);
-    }
+    protected void strike(Level level) { burst(true); }
 
     /** Killed quietly: it turns over and falls, to lie as a body (D101); the poof follows a moment later ({@link #POOF_DELAY}). */
     private void die() {

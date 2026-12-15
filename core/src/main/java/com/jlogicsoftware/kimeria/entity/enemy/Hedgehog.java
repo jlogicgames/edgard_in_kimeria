@@ -262,13 +262,12 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
 
     /**
      * The sword: soft, it kills it with the usual spray of blood ({@link Enemy#hitBySword}); rolled up, it clinks on the spines, once a
-     * swing, and kills nothing; on the body, it crumbles it.
+     * swing, and kills nothing.
      */
     @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) { crumble(); return; }
+    protected void strike(Level level) {
         if (isDefeated()) return;
-        if (current != State.ROLLED) { super.hitBySword(level); return; }
+        if (current != State.ROLLED) { super.strike(level); return; }
         int swingNumber = level.player.swingNumber();
         if (swingNumber == lastClink) return;
         lastClink = swingNumber;

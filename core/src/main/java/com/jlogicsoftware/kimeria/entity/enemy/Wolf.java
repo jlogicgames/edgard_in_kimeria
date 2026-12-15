@@ -1052,13 +1052,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
 
-    /** The sword kills it in any state with the light spray of D65 (the base class); on the body, it crumbles it (D101). */
-    @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) crumble();
-        else super.hitBySword(level);
-    }
-
     /** Killed: it drops onto its side and stays as a body (D101); killed in the lunge, the body slides on to the line's end. */
     private void die() {
         slideLeft = current == State.LUNGE ? Math.abs(lungeToX - position.x) : 0;

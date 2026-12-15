@@ -581,13 +581,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         die();
     }
 
-    /** The sword kills it in any state, with the light spray of D65 (through {@link Enemy#hitBySword}); on the body, it crumbles it. */
-    @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) { crumble(); return; }
-        super.hitBySword(level);
-    }
-
     /** Killed: it falls from its bough and lies with its wings open (D101). Killed winding up, it throws nothing; a cone in flight flies on. */
     private void die() {
         if (current == State.WINDUP) shadowOn = false;

@@ -745,13 +745,6 @@ public class Spider extends BodyEnemy<Spider.State> {
         die();
     }
 
-    /** The sword kills it in any state with the light blood of D65 (the base class); on the body, it crumbles it (D101). */
-    @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) crumble();
-        else super.hitBySword(level);
-    }
-
     /**
      * Killed (by anything): it flips onto its back and stays as a body (D101); the poof follows a moment later. Killed on a wall
      * or its thread, the body is set on the open side, where it was, and falls to the floor below; a thread snaps (D103).

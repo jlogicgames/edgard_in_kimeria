@@ -341,13 +341,6 @@ public class Owl extends BodyEnemy<Owl.State> {
         if (stompedByPlayer()) player.velocity.y = -BOUNCE_HEIGHT; // a stomp never kills it (D250)
     }
 
-    /** The sword kills it in any state it reaches, with the light spray of D65 (through {@link Enemy#hitBySword}); on the body, it crumbles it. */
-    @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) { crumble(); return; }
-        super.hitBySword(level);
-    }
-
     /** Killed: it falls from where it is and lies with one wing spread (D101). A dive in the air ends with it: the touch it had found is void. */
     private void die() {
         enter(State.DEAD);
