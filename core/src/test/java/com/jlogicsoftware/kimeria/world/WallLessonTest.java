@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics;
@@ -103,9 +104,9 @@ class WallLessonTest {
         pressed.clear();
     }
 
-    private static final float WALL_X = 2464, WALL_RIGHT = 2512, ROOM_X = 1680;
+    private static final float ROOM_X = RoomEdge.x("forest-0", "forest-0-wall"), WALL_X = ROOM_X + 784, WALL_RIGHT = ROOM_X + 832;
     /** The falling branch (D48): column x 2000-2032, trigger zone x 1984-2032. */
-    private static final float BRANCH_X = 2000, BRANCH_RIGHT = 2032, BRANCH_ZONE_X = 1984;
+    private static final float BRANCH_X = ROOM_X + 320, BRANCH_RIGHT = ROOM_X + 352, BRANCH_ZONE_X = ROOM_X + 304;
 
     private FallingBranch branch(Level level) {
         return level.objects.stream().filter(FallingBranch.class::isInstance).map(FallingBranch.class::cast).findFirst().orElseThrow();

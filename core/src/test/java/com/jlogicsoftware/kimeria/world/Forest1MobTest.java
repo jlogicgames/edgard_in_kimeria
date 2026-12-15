@@ -9,6 +9,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.items.FireballRefill;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest1MobTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    static final float ROOM_X = 10560, ROOM_END = ROOM_X + 1184, START_X = ROOM_X + 32, MOB_X = ROOM_X + 256, REFILL_X = ROOM_X + 1072, EXIT_X = ROOM_X + 1120, FLOOR = 304;
+    static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-mob"), ROOM_END = ROOM_X + 1184, START_X = ROOM_X + 32, MOB_X = ROOM_X + 256, REFILL_X = ROOM_X + 1072, EXIT_X = ROOM_X + 1120, FLOOR = 304;
     /** The hero's centre wakes the mob in x ROOM_X + 208..304 (offNeg/offPos 3 tiles around its x). */
     private static final float WAKE_LEFT = ROOM_X + 208, WAKE_RIGHT = ROOM_X + 304, VIEW_W = 640;
 

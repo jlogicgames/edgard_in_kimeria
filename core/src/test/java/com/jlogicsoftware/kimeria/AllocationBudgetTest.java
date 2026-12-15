@@ -28,6 +28,7 @@ import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.MetricsFont;
 import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.EmberFissure;
 import com.jlogicsoftware.kimeria.entity.objects.LanceRoot;
@@ -128,6 +129,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * HotSpot only: nothing here speaks for TeaVM, GC pauses or frame time, and escape analysis hides some allocations.
  */
 class AllocationBudgetTest {
+    private static final float GUARD_ROOM_X = RoomEdge.x("forest-1", "forest-1-guard");
+    private static final float LEVER_ROOM_X = RoomEdge.x("forest-1", "forest-1-lever");
+    private static final float ESCALATORS_ROOM_X = RoomEdge.x("forest-1", "forest-1-escalators");
+    private static final float PLATFORM_ROOM_X = RoomEdge.x("forest-0", "forest-0-platform");
+    private static final float STONE_ROOM_X = RoomEdge.x("forest-0", "forest-0-stone");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int BURST_CYCLE_FRAMES = 60;
     private static final float TORCH_X = 100, TORCH_Y = 100, TORCH_SIZE = 16;
@@ -962,7 +968,7 @@ class AllocationBudgetTest {
     /** The puffball cycles every 4 s (240 frames) from phase 2.52 s (since #500, D110): the swell has 29 frames left, cloud 29-89, calm 89-221, the next swell from 221; the attack starts at frame 120 and takes 48 frames, so it ends at 168, before that swell. */
     private static final int GUARD_CYCLE_FRAMES = 240, CALM_FRAME = 120;
     /** forest-1-guard: the hero's hitbox centre sits {@code HeroBody.CENTRE} px right of {@code position.x}; the guard's whip reaches x 2394-2400 on the floor, so a hero centred at x 2390 is in it; the entrance is (2208, 272) since #500 (D110). */
-    private static final float HERO_CENTRE_OFFSET_X = HeroBody.CENTRE, HERO_AT_WHIP_X = 2390, ENTRANCE_X = 2208, ENTRANCE_Y = 272;
+    private static final float HERO_CENTRE_OFFSET_X = HeroBody.CENTRE, HERO_AT_WHIP_X = GUARD_ROOM_X + 278, ENTRANCE_X = GUARD_ROOM_X + 96, ENTRANCE_Y = 272;
 
     /** The route room with the hero standing on the lift the whole time, so the rider path of {@code Player} runs every frame (it allocated a {@code Vector2} each frame before the #187 review). */
     @Test void forest1RouteRoomRidingTheLift() {
@@ -999,7 +1005,7 @@ class AllocationBudgetTest {
     @Test void forest1LeverRoomPullingTheLever() {
         Level level = harness.roomOf("forest-1", 4);
         Rectangle view = new Rectangle(level.currentRoomBounds());
-        level.player.position.set(4528 + 8 - HERO_CENTRE_OFFSET_X, 208 - HERO_FRAME_SIZE); // the lever's centre (x 4528 + 8), standing on the slab
+        level.player.position.set(LEVER_ROOM_X + 208 + 8 - HERO_CENTRE_OFFSET_X, 208 - HERO_FRAME_SIZE); // the lever's centre (x 4528 + 8), standing on the slab
         for (int i = 0; i < 5; i++) level.update(STEP);
         org.junit.jupiter.api.Assertions.assertTrue(level.player.canInteract(), "the scene must have the lever in reach");
         boolean[] changed = new boolean[1];
@@ -1027,7 +1033,7 @@ class AllocationBudgetTest {
      */
     @Test void fairyLightAndTargetMarksThroughTheRealLevel() {
         Level level = harness.roomOf("forest-1", 4);
-        level.player.position.set(4528 + 8 - HERO_CENTRE_OFFSET_X, 208 - HERO_FRAME_SIZE);
+        level.player.position.set(LEVER_ROOM_X + 208 + 8 - HERO_CENTRE_OFFSET_X, 208 - HERO_FRAME_SIZE);
         level.fairy().arrive();
         for (int i = 0; i < 5; i++) level.update(STEP);
         harness.held.add(com.badlogic.gdx.Input.Keys.W);
@@ -1062,7 +1068,7 @@ class AllocationBudgetTest {
             org.junit.jupiter.api.Assertions.assertSame(escalator, level.player.currentEscalator(), "the hero rides");
         };
         Runnable stand = () -> {
-            level.player.position.set(12928 + 600, 256); // plain floor between ledge 1 and the RedMob (the room lies at x 12928 since #973), no escalator
+            level.player.position.set(ESCALATORS_ROOM_X + 600, 256); // plain floor between ledge 1 and the RedMob (the room lies at x 12928 since #973), no escalator
             for (int i = 0; i < 5; i++) { escalator.update(STEP); level.player.update(STEP); }
             org.junit.jupiter.api.Assertions.assertNull(level.player.currentEscalator(), "the baseline stands on the floor");
         };
@@ -2782,7 +2788,7 @@ class AllocationBudgetTest {
         assertEquals(3, vines.size());
         boolean[] swayed = new boolean[1];
         double bytes = AllocationProbe.bytesPerFrame(i -> {
-            if (i % BURST_CYCLE_FRAMES == 0) for (int v = 0; v < vines.size(); v++) vines.get(v).shake(2968, 1f);
+            if (i % BURST_CYCLE_FRAMES == 0) for (int v = 0; v < vines.size(); v++) vines.get(v).shake(PLATFORM_ROOM_X + 344, 1f);
             for (int v = 0; v < vines.size(); v++) { vines.get(v).update(STEP); vines.get(v).render(batch); }
             swayed[0] |= vines.get(0).swaying();
         });
@@ -3302,7 +3308,7 @@ class AllocationBudgetTest {
     static final double VIDEO_MODES_CEILING = 8;
     /** The menu scene's cursor: down the middle of the screen over every button row, a new row each frame. */
     private static final int MENU_CURSOR_X = 320, MENU_CURSOR_TOP = 40, MENU_CURSOR_STEP = 41, MENU_CURSOR_STEPS = 7;
-    private static final float THROW_X = 3904, THROW_Y = 300, THROW_VX = 220, THROW_VY = -110;
+    private static final float THROW_X = STONE_ROOM_X + 320, THROW_Y = 300, THROW_VX = 220, THROW_VY = -110;
     private static final int STONE_ROOM = 4, THROW_CYCLES = 30;
     private static final float REACH_SCAN = 40, REACH_SCAN_STEP = 2;
     /** The throw's extra over the same room with no throw, B/frame (#505): pick up, throw, fly, first step on the release frame. Measured 3.5 B/frame (median of 9 paired windows, 100 cycles, all threw; 2026-11-20); 16 leaves headroom for JIT variation, as for the fireball cast. The 3.5 B includes the harness's own {@code snapshot()} record (the scene's proof that it threw); the cost inside {@code stepNewThrows} (an index loop and a flag test) is the same with or without a throw, so it cancels in the pair and is guarded by {@code HOT_METHODS}. */
@@ -3391,7 +3397,7 @@ class AllocationBudgetTest {
     }
 
     /** #973: the route room moved to x 11744, so its lever (x 1440) stands 10464 px on. */
-    private static final float ROUTE_LEVER_X = 1440 + 10464, ROUTE_FLOOR_Y = 272;
+    private static final float ROUTE_LEVER_X = RoomEdge.x("forest-1", "forest-1-route") + 160, ROUTE_FLOOR_Y = 272;
     private static final int PULL_CUE_FRAMES = 60, SELECT_FRAMES = 30;
 
     /**

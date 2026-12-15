@@ -18,6 +18,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.objects.Puffball;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,11 +43,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class Forest1CombatTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 2112, ROOM_END = 3360, START_X = 2208, FLOOR = 304, DECK = 192, TUNNEL_CEILING = 256;
-    private static final float LEVER_X = 2240, LADDER_X = 2288, LADDER_CENTRE = 2296, CHECKPOINT_X = 3280, SLAB_END = 2704;
+    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-guard"), ROOM_END = ROOM_X + 1248, START_X = ROOM_X + 96, FLOOR = 304, DECK = 192, TUNNEL_CEILING = 256;
+    private static final float LEVER_X = ROOM_X + 128, LADDER_X = ROOM_X + 176, LADDER_CENTRE = ROOM_X + 184, CHECKPOINT_X = ROOM_X + 1168, SLAB_END = ROOM_X + 592;
     /** The one-way ledge 64 px over the roof and the portal standing on it (32 x 48). */
-    private static final float LEDGE_X = 2596, LEDGE_Y = 128, LEDGE_WIDTH = 64, PORTAL_X = 2612, PORTAL_Y = 80;
-    private static final float ROOF_LEFT = 2304, ROOF_RIGHT = 2560;
+    private static final float LEDGE_X = ROOM_X + 484, LEDGE_Y = 128, LEDGE_WIDTH = 64, PORTAL_X = ROOM_X + 500, PORTAL_Y = 80;
+    private static final float ROOF_LEFT = ROOM_X + 192, ROOF_RIGHT = ROOM_X + 448;
     /**
      * The stretch past the beetle's blast (#973, D271): a 48 px pit (x 2816-2864), 80 px of floor, then a 256 px pit (x 2944-3200) crossed by two stacked
      * one-way shelves (tops y 240 and 176, 64 px apart; x 2984-3016 and 3056-3088) and the far floor with the exit. The scripted hero jumps the first pit
@@ -68,9 +69,9 @@ class Forest1CombatTest {
     /** The pit bat's direction and place, seen once per frame by {@link #answerStretch}. */
     private final GuardStretch.BatWatch batWatch = new GuardStretch.BatWatch();
     /** The guard's art x (its body is x + 6 .. x + 26); it never moves (range 0). The puffball (16 x 16 at x 2375) casts a cloud x 2373-2393. */
-    private static final float GUARD_X = 2394, PUFF_X = 2375, CLOUD_LEFT = 2373, CLOUD_RIGHT = 2393;
+    private static final float GUARD_X = ROOM_X + 282, PUFF_X = ROOM_X + 263, CLOUD_LEFT = ROOM_X + 261, CLOUD_RIGHT = ROOM_X + 281;
     /** The hero waits (patient policies) with his centre at or left of this x, outside the cloud (its left edge is 2373; his body is 11 px wide). */
-    private static final float WAIT_CENTRE = 2360;
+    private static final float WAIT_CENTRE = ROOM_X + 248;
     /** The puffball's authored phase and cycle (period 4 s: calm 2.2, swell 0.8, cloud 1.0). */
     private static final float PHASE = 2.82f, CALM_END = 2.2f;
     /** How much calm a patient hero wants left when he steps in: to walk in and swing (melee) or only to cross the cloud's width (a shot guard). */
@@ -343,7 +344,7 @@ class Forest1CombatTest {
 
     @Test void theGuardNeverMovesAndOnlyStrikesAHeroWhoComesWithin6PxOfIt() {
         Level level = room(0);
-        putHero(level, 2352, 256);                       // outside the cloud, 40 px short of the guard's body: stands for 10 s (2.5 cycles)
+        putHero(level, ROOM_X + 240, 256);                       // outside the cloud, 40 px short of the guard's body: stands for 10 s (2.5 cycles)
         for (int i = 0; i < 600; i++) { frame(level); alive(level); assertTrue(guardUntouched()); }
         // A hero at 7-17 px (the sword's reach beyond the whip's) is never touched by the whip: only by the cloud, which is what the room is about.
         float guardLeft = theMob.hitboxBounds().x;
@@ -362,7 +363,7 @@ class Forest1CombatTest {
             held.clear(); held.add(Input.Keys.D);
             if (i % 10 == 0) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
             if (centerX(level) >= WAIT_CENTRE && !calmFor(level, 0.6f) && centerX(level) < CLOUD_LEFT) held.remove(Input.Keys.D);
-            if (centerX(level) > 2395) break;
+            if (centerX(level) > ROOM_X + 283) break;
             frame(level);
             maxX = Math.max(maxX, centerX(level));
             Rectangle body = level.player.hitboxBounds();
@@ -454,7 +455,7 @@ class Forest1CombatTest {
     private Attempt meleeAfter(int idle, boolean patient) {
         Level level = room(0);
         settle(level, idle);
-        putHero(level, 2330, 256);
+        putHero(level, ROOM_X + 218, 256);
         settle(level, 1);
         int frames = floorRoute(level, patient);
         return new Attempt(!dead(level), theMob.isDefeated(), frames);
@@ -526,7 +527,7 @@ class Forest1CombatTest {
     @Test void aMistimedMeleeDiesInTheCloudAndRetryRestoresTheAuthoredRoomAndPhase() {
         Level level = room(0);
         settle(level, 10);                               // the swell is about to start (cycle time 2.2 s when he reaches the wait spot; the clock starts at phase 2.82, D68 and D166)
-        putHero(level, 2330, 256);
+        putHero(level, ROOM_X + 218, 256);
         floorRoute(level, false);
         assertTrue(dead(level), "an impatient hero who steps into the band while the swell runs out is killed by the cloud");
         level.resetCurrentRoom(player());
@@ -546,7 +547,7 @@ class Forest1CombatTest {
 
     @Test void aShotFromAfarKillsTheGuardOutsideTheCloudAndTheHeroStillCrossesInTheCalm() {
         Level level = room(1);
-        int frames = shotRoute(level, 2290);
+        int frames = shotRoute(level, ROOM_X + 178);
         float seconds = frames * STEP;
         System.out.printf(Locale.ROOT, "forest-1 guard room, fireball from the ladder's foot, then the patient crossing: %.2f s%n", seconds);
         assertTrue(won(level));
@@ -557,9 +558,9 @@ class Forest1CombatTest {
         for (int idle = 0; idle < 240; idle += 8) {
             Level l = room(1);
             settle(l, idle);
-            putHero(l, 2280, 256);
+            putHero(l, ROOM_X + 168, 256);
             settle(l, 1);
-            shotRoute(l, 2290);
+            shotRoute(l, ROOM_X + 178);
             tried++;
             if (won(l) && !dead(l)) ok++;
         }
@@ -602,7 +603,7 @@ class Forest1CombatTest {
         assertTrue(onSlab(level), "still on the roof, " + level.player.position);
         float first = -1, last = -1;
         int taken = 0;
-        for (float at = 2480; at <= 2668; at += 4) {
+        for (float at = ROOM_X + 368; at <= ROOM_X + 556; at += 4) {
             Level l = room(0);
             walkToLever(l); operate(l); walkToLadder(l); climbTo(l, DECK);
             boolean jumped = false, in = false;
@@ -627,7 +628,7 @@ class Forest1CombatTest {
         float meleeS = meleeRoute(melee) * STEP;
         int meleeCharges = stock.count(); boolean meleeDead = theMob.isDefeated(), meleeLadder = ladder(melee).isLowered();
         Level shot = room(1);
-        float shotS = shotRoute(shot, 2290) * STEP;
+        float shotS = shotRoute(shot, ROOM_X + 178) * STEP;
         int shotCharges = stock.count(); boolean shotDead = theMob.isDefeated();
         Level roof = room(1);
         float roofS = roofRoute(roof) * STEP;
@@ -762,7 +763,7 @@ class Forest1CombatTest {
                         if (guardDead) theMob.collidedWithActor(true);     // any kill goes through here: sword, fireball or stone
                         int initial = stock.count();
                         settle(level, phase);
-                        float[][] at = {{START_X + HeroBody.CENTRE, 256}, {LADDER_CENTRE, 256}, {2330, 256}, {LADDER_CENTRE, DECK - 48 - 1}, {2450, DECK - 48 - 1}, {2600, DECK - 48 - 1}, {2480, 256}};
+                        float[][] at = {{START_X + HeroBody.CENTRE, 256}, {LADDER_CENTRE, 256}, {ROOM_X + 218, 256}, {LADDER_CENTRE, DECK - 48 - 1}, {ROOM_X + 338, DECK - 48 - 1}, {ROOM_X + 488, DECK - 48 - 1}, {ROOM_X + 368, 256}};
                         putHero(level, at[where][0], at[where][1]);
                         settle(level, 2);
                         assertFalse(level.atDecoy(), ctx + ": the place itself is not in the portal");
@@ -878,9 +879,9 @@ class Forest1CombatTest {
     // ---- the beetle past the tunnel (#327, D100, D101) ----
 
     /** The beetle (24 x 16 at x 2632, offNeg 2, offPos 2 tiles): its centre crawls x 2612-2676, so its blast (80 px wide) covers at most x 2572-2716. */
-    private static final float BEETLE_X = 2632, BEETLE_CENTRE_MIN = 2612, BEETLE_CENTRE_MAX = 2676, BLAST_LEFT_MIN = 2572, BLAST_RIGHT_MAX = 2716;
+    private static final float BEETLE_X = ROOM_X + 520, BEETLE_CENTRE_MIN = ROOM_X + 500, BEETLE_CENTRE_MAX = ROOM_X + 564, BLAST_LEFT_MIN = ROOM_X + 460, BLAST_RIGHT_MAX = ROOM_X + 604;
     /** Where a hero stands in the tunnel's mouth: his centre, 2.5 px of hitbox short of the tunnel's end (x 2560). */
-    private static final float MOUTH_CENTRE = 2550;
+    private static final float MOUTH_CENTRE = ROOM_X + 438;
     /** Pinned measurements (#327), scripted hero at 60 frames per second, held to {@link #PIN_MARGIN} like the D68 routes. */
     private static final float BEETLE_FIREBALL_S = 7.62f, BEETLE_LURE_S = 7.62f, BEETLE_DEATH_S = 4.28f, PIT_DEATH_S = 6.72f, BAT_DEATH_S = 10.45f;
 
@@ -999,7 +1000,7 @@ class Forest1CombatTest {
         for (boolean shot : new boolean[]{false, true}) {
             Level level = room(shot ? 1 : 0);
             Beetle b = beetle(level);
-            if (shot) shotRoute(level, 2290); else meleeRoute(level);
+            if (shot) shotRoute(level, ROOM_X + 178); else meleeRoute(level);
             assertTrue(won(level));
             alive(level);
             assertTrue(b.isRemoved() || b.isCommitted(), "jumping on, he triggered it and left it to burst behind him (shot " + shot + "): " + b.state());
@@ -1111,7 +1112,7 @@ class Forest1CombatTest {
         for (int phase = 0; phase < 320; phase++) {
             Level level = room(0);
             Bat bat = level.objects.stream().filter(Bat.class::isInstance).map(Bat.class::cast).findFirst().orElseThrow();
-            putHero(level, 2900, 256);
+            putHero(level, ROOM_X + 788, 256);
             for (int f = 0; f < phase; f++) { held.clear(); frame(level); }
             int frames = 0;
             boolean landed = false;
@@ -1136,7 +1137,7 @@ class Forest1CombatTest {
         for (int phase = 0; phase < 320; phase += 4) {
             Level level = room(0);
             Bat bat = level.objects.stream().filter(Bat.class::isInstance).map(Bat.class::cast).findFirst().orElseThrow();
-            putHero(level, 2900, 256);
+            putHero(level, ROOM_X + 788, 256);
             for (int f = 0; f < phase; f++) { held.clear(); frame(level); }
             tried++;
             for (int f = 0; f < 60 * 8 && !dead(level); f++) {
@@ -1172,10 +1173,10 @@ class Forest1CombatTest {
      * second shelf. Swept over every take-off along the first shelf.
      */
     @Test void noJumpFromTheFirstShelfCrossesThePitWithoutTheSecond() {
-        for (float leave = 2988; leave <= 3012; leave += 2) {
+        for (float leave = ROOM_X + 876; leave <= ROOM_X + 900; leave += 2) {
             leaveFirst = leave;
             boolean[] onSecond = {false};
-            boolean crossed = crossesFrom(2900, onSecond);
+            boolean crossed = crossesFrom(ROOM_X + 788, onSecond);
             assertTrue(!crossed || onSecond[0], "crossed the pit without the second shelf, leaving the first at " + leave);
         }
         leaveFirst = Float.NaN;
@@ -1184,9 +1185,9 @@ class Forest1CombatTest {
     /** The first shelf is not a knife edge: a jump from the floor at any body-centre x of a window gets him over, and the pit's lip is a window too. */
     @Test void theFirstPitAndTheFirstShelfAreJumpedFromWindows() {
         float lo = Float.NaN, hi = Float.NaN;
-        for (float x = 2860; x <= 2944; x += 1) {
+        for (float x = ROOM_X + 748; x <= ROOM_X + 832; x += 1) {
             Level level = room(0);
-            putHero(level, 2880, 256);
+            putHero(level, ROOM_X + 768, 256);
             settle(level, 4);
             boolean ok = false;
             for (int f = 0; f < 60 * 10 && !dead(level) && !ok; f++) {
@@ -1205,7 +1206,7 @@ class Forest1CombatTest {
         float pitLo = Float.NaN, pitHi = Float.NaN;
         for (float t = 0; t <= 60; t += 1) {
             Level level = room(0);
-            putHero(level, 2740, 256);
+            putHero(level, ROOM_X + 628, 256);
             settle(level, 4);
             boolean ok = false;
             for (int f = 0; f < 60 * 10 && !dead(level) && !ok; f++) {
@@ -1270,7 +1271,7 @@ class Forest1CombatTest {
             assertTrue(++frames < 60 * 30, "never died at " + level.player.position);
         }
         unluckyLeap = false;
-        assertTrue(centerX(level) > 3080 && centerX(level) < 3260, "he was hit coming down over the far floor's edge: " + level.player.position);
+        assertTrue(centerX(level) > ROOM_X + 968 && centerX(level) < ROOM_X + 1148, "he was hit coming down over the far floor's edge: " + level.player.position);
         assertEquals(BAT_DEATH_S, frames * STEP, PIN_MARGIN, "from the entrance to the bat's hit");
     }
 }

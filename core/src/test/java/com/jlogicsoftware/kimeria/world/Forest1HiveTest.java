@@ -12,6 +12,7 @@ import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.objects.HangingHive;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,7 +40,7 @@ class Forest1HiveTest {
      * an exploding stump 96 px past it (x 14304, 16 px wide, floor y 304), a 32 px rock before the floor hive (x 14416-14448) and, after the hive's band, a second rock (x 14576-14608) and a second 48 px pit (x 14704-14752)
      * before the ladder hive's trunk.
      */
-    static final float ROOM_X = 14000, PIT1_X = 14160, PIT1_W = 48, STUMP_X = 14304, ROCK_X = 14416, ROCK2_X = 14576, PIT_X = 14704, PIT_W = 48;
+    static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-hive"), PIT1_X = ROOM_X + 160, PIT1_W = 48, STUMP_X = ROOM_X + 304, ROCK_X = ROOM_X + 416, ROCK2_X = ROOM_X + 576, PIT_X = ROOM_X + 704, PIT_W = 48;
     /** The body's right edge is at most this far short of the rock's or a pit's lip when the scripted hero takes off; the stump is jumped from a window (swept below). */
     static final float ROCK_TAKE_OFF = 2, PIT_TAKE_OFF = 2;
     private float stumpTakeOff = 24;
@@ -280,7 +281,7 @@ class Forest1HiveTest {
     @Test void theStoneByTheEntranceKnocksTheFloorHiveDownWithAJumpThrowAndThePassIsFreeAfterwards() {
         int hits = 0;
         float near = Float.MAX_VALUE, far = 0;
-        for (float from = 14410; from <= 14520; from += 4) {
+        for (float from = ROOM_X + 410; from <= ROOM_X + 520; from += 4) {
             Level level = room();
             HangingHive floor = hives(level).get(0);
             Carryable stone = level.objects.stream().filter(Carryable.class::isInstance).map(Carryable.class::cast).findFirst().orElseThrow();
@@ -313,7 +314,7 @@ class Forest1HiveTest {
         for (int lead = 6; lead <= 30; lead += 2) {
             Level level = room();
             HangingHive floor = hives(level).get(0);
-            level.player.position.set(14480 - HeroBody.RIGHT, 256);   // on the floor past the rock (x 14416-14448), 40 px short of the hive (#973)
+            level.player.position.set(ROOM_X + 480 - HeroBody.RIGHT, 256);   // on the floor past the rock (x 14416-14448), 40 px short of the hive (#973)
             level.player.velocity().setZero();
             level.player.facingRight = true;
             settle(level, 20);

@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.tiled;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,10 +15,12 @@ import static org.junit.jupiter.api.Assertions.*;
  * give one group per room of tile objects (top edge, size, flips). Checked on the real forest-1 map and on small XML.
  */
 class TiledMapParallaxTest {
+    private static final float ESCALATORS_ROOM_X = RoomEdge.x("forest-1", "forest-1-escalators");
+    private static final float TRAPS_ROOM_X = RoomEdge.x("forest-1", "forest-1-traps");
     private static final int FOREST_TILE_COUNT = 140;
     private static final int BURIED_GIDS_FIRST = 71, BURIED_GIDS_LAST = 73;
     private static final double FOREGROUND_FACTOR = 1.6, NEAR_FACTOR = 2.2;
-    private static final float MOB_ROOM_X = 10560;   // #973: the mob room lies at the end of the map
+    private static final float MOB_ROOM_X = RoomEdge.x("forest-1", "forest-1-mob");   // #973: the mob room lies at the end of the map
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
     private TiledMapData map;
 
@@ -72,7 +75,7 @@ class TiledMapParallaxTest {
     @Test void oneForegroundGroupPerRoomWithTopEdgesAndSizes() {
         assertEquals(24, map.foregroundGroups.size(), "every room of forest-1 has a sharp group and a near one (D143): all twelve sharp groups first, the escalators, the traps (split from the old course, #500, D110) and the mob room first (#236)");
         ForegroundGroup escalators = map.foregroundGroups.get(0), traps = map.foregroundGroups.get(1), mob = map.foregroundGroups.get(2);
-        assertEquals(12928f, escalators.roomX, "the escalators room lies at the end of the map since #973"); assertEquals(640f, traps.roomX); assertEquals(MOB_ROOM_X, mob.roomX);
+        assertEquals(ESCALATORS_ROOM_X, escalators.roomX, "the escalators room lies at the end of the map since #973"); assertEquals(TRAPS_ROOM_X, traps.roomX); assertEquals(MOB_ROOM_X, mob.roomX);
         assertEquals(FOREGROUND_FACTOR, mob.factorX); assertEquals(FOREGROUND_FACTOR, mob.factorY);
         int canopy = indexOf(mob, "near-canopy");
         assertEquals(-88f, mob.x[canopy]); assertEquals(0f, mob.y[canopy], "Tiled stores the bottom edge (112), the parser keeps the top (0)");
