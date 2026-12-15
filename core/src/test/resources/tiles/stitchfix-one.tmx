@@ -6,14 +6,14 @@
  <tileset firstgid="685" source="parallax/forest-fg.tsx"/>
  <tileset firstgid="723" source="parallax/forest-floor.tsx"/>
  <tileset firstgid="787" source="parallax/forest-cave.tsx"/>
- <layer id="1" name="far" width="14" height="5" parallaxx="0.5" parallaxy="0.5" offsety="-16"><data encoding="csv">
+ <layer id="1" name="far" opacity="0.5" width="14" height="5" parallaxx="0.5" parallaxy="0.5" offsety="-16"><data encoding="csv">
 0,149,0,159,164,0,174,0,184,189,0,199,0,209,
 155,0,165,0,175,180,0,190,0,200,205,0,215,0,
 166,171,0,181,0,191,196,0,206,0,216,221,0,231,
 0,182,187,0,197,0,207,212,0,222,0,232,237,0,
 188,0,198,203,0,213,0,223,228,0,238,0,248,253
 </data></layer>
- <layer id="2" name="floor-decor" width="20" height="4"><properties><property name="scenery" value="true"/></properties><data encoding="csv">
+ <layer id="2" name="floor-decor" opacity="0.75" width="20" height="4"><properties><property name="scenery" value="true"/></properties><data encoding="csv">
 724,0,726,0,0,729,0,731,0,0,734,0,736,0,0,739,0,741,0,0,
 0,726,0,728,0,0,731,0,733,0,0,736,0,738,0,0,741,0,743,0,
 0,0,728,0,730,0,0,733,0,735,0,0,738,0,740,0,0,743,0,745,
@@ -62,7 +62,7 @@
   <object id="901" name="stem" gid="2147484338" x="100" y="64" width="32" height="64"/>
  </objectgroup>
  <objectgroup name="foreground-stitch-b" parallaxx="1.6" parallaxy="1.6"><properties><property name="roomx" type="float" value="200"/></properties>
-  <object id="900" name="leaf" gid="692" x="20" y="50" width="64" height="48"/>
+  <object id="900" name="leaf" gid="1073742516" x="20" y="50" width="64" height="48"/>
  </objectgroup>
  <objectgroup name="foreground-near-stitch-a" parallaxx="2.2" parallaxy="2.2"><properties><property name="roomx" type="float" value="0"/></properties>
   <object id="900" name="big" gid="694" x="40" y="64" width="96" height="64"/>

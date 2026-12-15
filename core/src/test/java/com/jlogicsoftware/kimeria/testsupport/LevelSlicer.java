@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.IdentityHashMap;
 
 /**
  * Test helper of #977 (D286), not the production split script (step C): cuts a shipped single-map level ({@code tiles/<level>.tmx}, from
@@ -32,21 +33,22 @@ import java.util.TreeSet;
  * <li>a map per {@code Room} and {@code SideRoom}, covering the tile columns its box touches (a straddled column is in both neighbours),
  * its offset the first column's x, the Room object in the map's own coordinates; a {@code gap} map per run of columns in no room;</li>
  * <li>an object goes to the room whose box holds its centre, else to the first gap map (one named {@code gap-outside} is made when
- * there is none); every object keeps its place in its group in {@code level-order}, and every foreground group its place among the groups;</li>
- * <li>a scenery layer is cut into windows by the level column its centre belongs to at the layer's factor ({@code stitch-column} says
- * where a window lands); the gids are renumbered per map (the terrain tileset first, the others reversed) to prove the loader does not
- * rely on one numbering.</li>
+ * there is none); the list's order is the play order, and an object or foreground group the maps' order would put elsewhere carries
+ * {@code order-after}, naming the one before it in the single map;</li>
+ * <li>every layer with a parallax factor below 1 goes whole into the one {@code backdrop} map (offset 0); a factor 1 layer is cut into
+ * windows, one column of the layer per level column; the gids are renumbered per map (the terrain tileset first, the others reversed) to
+ * prove the loader does not rely on one numbering.</li>
  * </ul>
  */
 public final class LevelSlicer {
-    private static final String ORDER = "level-order", COLUMN = "stitch-column", GAP_OUTSIDE = "gap-outside";
+    private static final String ORDER_AFTER = "order-after", GAP_OUTSIDE = "gap-outside", BACKDROP = "backdrop";
     private static final long FLAGS = 0xF0000000L, MASK = 0x0FFFFFFFL;
 
     private LevelSlicer() { }
 
     /** One output map. */
     private static final class Part {
-        String name, kind; // kind: room, side or gap
+        String name, kind; // kind: room, side, gap or backdrop
         int c0, c1;        // the level columns it covers
         Element room;      // the source Room or SideRoom object, or null
         final List<Element> objects = new ArrayList<>();      // source objects with a group, in source order
@@ -121,13 +123,16 @@ public final class LevelSlicer {
         byColumn.removeIf(p -> p.name.equals(GAP_OUTSIDE));
         byColumn.sort((a, b) -> Integer.compare(a.c0, b.c0));
 
-        // Objects.
-        Map<Element, Integer> orderIn = new HashMap<>();
+        // Objects: the owner of each, then the order the list gives them, then what must say order-after.
+        Map<Element, Part> ownerOf = new IdentityHashMap<>();
+        Map<Element, Integer> posIn = new IdentityHashMap<>();
+        Map<Element, String> orderAfter = new IdentityHashMap<>();
         for (Element g : groups) {
             String name = g.getAttribute("name");
             if (name.startsWith("foreground")) continue;
             double offX = dblOr(g, "offsetx", 0), offY = dblOr(g, "offsety", 0);
-            int index = 0;
+            Map<Part, Integer> counts = new IdentityHashMap<>();
+            List<Element> sequence = new ArrayList<>();
             for (Element o : children(g, "object")) {
                 double cx = dbl(o, "x") + offX + dblOr(o, "width", 0) / 2, cy = dbl(o, "y") + offY + dblOr(o, "height", 0) / 2;
                 Part owner = outside;
@@ -138,13 +143,18 @@ public final class LevelSlicer {
                 }
                 owner.objects.add(o);
                 owner.objectGroups.add(name);
-                orderIn.put(o, index++);
+                ownerOf.put(o, owner);
+                posIn.put(o, counts.merge(owner, 1, Integer::sum));
+                sequence.add(o);
             }
+            anchors(sequence, parts, ownerOf, posIn, orderAfter, o -> o.getAttribute("id"), name);
         }
 
         // Foreground groups: to the room they are named for.
-        int fgIndex = 0;
-        Map<Element, Integer> fgOrder = new HashMap<>();
+        Map<Element, Part> fgOwner = new IdentityHashMap<>();
+        Map<Element, Integer> fgPos = new IdentityHashMap<>();
+        Map<Part, Integer> fgCount = new IdentityHashMap<>();
+        List<Element> fgSequence = new ArrayList<>();
         for (Element g : groups) {
             String name = g.getAttribute("name");
             if (!name.startsWith("foreground")) continue;
@@ -153,16 +163,27 @@ public final class LevelSlicer {
             for (int i = 0; i < rooms; i++) if (parts.get(i).name.equals(room)) owner = parts.get(i);
             if (owner == null) throw new IllegalStateException(level + ": the foreground group " + name + " has no room");
             owner.foreground.add(g);
-            fgOrder.put(g, fgIndex++);
+            fgOwner.put(g, owner);
+            fgPos.put(g, fgCount.merge(owner, 1, Integer::sum));
+            fgSequence.add(g);
         }
+        Map<Element, String> fgAfter = new IdentityHashMap<>();
+        anchors(fgSequence, parts, fgOwner, fgPos, fgAfter, g -> g.getAttribute("name"), "the foreground groups");
 
-        // Scenery windows.
+        // The distant layers: whole, into the backdrop map.
+        Part backdrop = new Part();
+        backdrop.name = BACKDROP;
+        backdrop.kind = BACKDROP;
+        backdrop.c0 = 0;
+        backdrop.c1 = width - 1;
+        for (Element l : scenery) if (distant(l)) backdrop.windows.put(l.getAttribute("name"), new int[] {0, intAttr(l, "width") - 1});
+
+        // Scenery windows of the factor 1 layers: one layer column per level column.
         for (Element l : scenery) {
+            if (distant(l)) continue;
             int lw = intAttr(l, "width");
-            double factor = l.hasAttribute("parallaxx") ? Double.parseDouble(l.getAttribute("parallaxx")) : 1;
             for (int j = 0; j < lw; j++) {
-                double p = factor == 0 ? 0 : (j * (double) tw + tw / 2.0) / factor;
-                int column = (int) Math.max(0, Math.min(width - 1, Math.floor(p / tw)));
+                int column = Math.min(width - 1, j);
                 Part owner = null;
                 for (Part cand : byColumn) if (cand.c0 <= column && column <= cand.c1) { owner = cand; break; }
                 if (owner == null) throw new IllegalStateException(level + ": layer column " + j + " belongs to no map");
@@ -184,15 +205,16 @@ public final class LevelSlicer {
         list.append(names).append('\n');
         List<Part> order = new ArrayList<>(parts.subList(0, rooms));
         order.addAll(parts.subList(rooms, parts.size()));
+        order.add(0, backdrop);
         for (Part p : order) {
-            writeMap(db, dir.resolve(p.name + ".tmx"), p, map, sets, play, scenery, height, tw, th, orderIn, fgOrder, groups);
-            list.append(String.format("%-5s %s.tmx %d%n", p.kind, p.name, p.offset()));
+            writeMap(db, dir.resolve(p.name + ".tmx"), p, map, sets, play, scenery, height, tw, th, orderAfter, fgAfter, groups);
+            list.append(p.kind.equals(BACKDROP) ? String.format("%-8s %s.tmx%n", p.kind, p.name) : String.format("%-8s %s.tmx %d%n", p.kind, p.name, p.offset()));
         }
         Files.writeString(dir.resolve("rooms.list"), list.toString(), StandardCharsets.UTF_8);
     }
 
     private static void writeMap(DocumentBuilder db, Path file, Part p, Element map, List<OrigSet> sets, Element play, List<Element> scenery, int height, int tw, int th,
-                                 Map<Element, Integer> orderIn, Map<Element, Integer> fgOrder, List<Element> groups) throws Exception {
+                                 Map<Element, String> orderAfter, Map<Element, String> fgAfter, List<Element> groups) throws Exception {
         Document out = db.newDocument();
         Element root = out.createElement("map");
         out.appendChild(root);
@@ -209,7 +231,7 @@ public final class LevelSlicer {
         String[] playCells = cells(play);
         int playWidth = intAttr(play, "width");
         long[] playSlice = new long[p.cols() * height];
-        for (int r = 0; r < height; r++) for (int c = 0; c < p.cols(); c++) playSlice[r * p.cols() + c] = p.kind.equals("gap") && p.name.equals(GAP_OUTSIDE) ? 0 : Long.parseLong(playCells[r * playWidth + p.c0 + c].trim());
+        for (int r = 0; r < height; r++) for (int c = 0; c < p.cols(); c++) playSlice[r * p.cols() + c] = (p.kind.equals("gap") && p.name.equals(GAP_OUTSIDE)) || p.kind.equals(BACKDROP) ? 0 : Long.parseLong(playCells[r * playWidth + p.c0 + c].trim());
         Map<String, long[]> windowCells = new LinkedHashMap<>();
         for (Element l : scenery) {
             int[] w = p.windows.get(l.getAttribute("name"));
@@ -247,8 +269,6 @@ public final class LevelSlicer {
             long[] cut = windowCells.get(l.getAttribute("name"));
             if (cut == null) continue;
             int[] w = p.windows.get(l.getAttribute("name"));
-            double factor = l.hasAttribute("parallaxx") ? Double.parseDouble(l.getAttribute("parallaxx")) : 1;
-            int natural = factor == 1 ? offset / tw : (int) Math.round(factor * offset / tw);
             Element e = out.createElement("layer");
             copyAttributes(l, e, "id", "width");
             e.setAttribute("id", Integer.toString(layerId++));
@@ -256,7 +276,6 @@ public final class LevelSlicer {
             Element lp = out.createElement("properties");
             Element old = firstChild(l, "properties");
             if (old != null) for (Element q : children(old, "property")) lp.appendChild(out.importNode(q, true));
-            if (w[0] != natural) { Element q = out.createElement("property"); q.setAttribute("name", COLUMN); q.setAttribute("value", Integer.toString(w[0])); lp.appendChild(q); }
             if (lp.hasChildNodes()) e.appendChild(lp);
             e.appendChild(data(out, renumber(cut, sets, newFirst), w[1] - w[0] + 1));
             root.appendChild(e);
@@ -278,7 +297,7 @@ public final class LevelSlicer {
                 if (!p.objectGroups.get(i).equals(name)) continue;
                 Element o = (Element) out.importNode(p.objects.get(i), true);
                 o.setAttribute("x", num(dbl(o, "x") - offset));
-                addProperty(out, o, ORDER, Integer.toString(orderIn.get(p.objects.get(i))));
+                if (orderAfter.containsKey(p.objects.get(i))) addProperty(out, o, ORDER_AFTER, orderAfter.get(p.objects.get(i)));
                 if (o.hasAttribute("gid")) o.setAttribute("gid", Long.toString(renumber(new long[] {Long.parseLong(o.getAttribute("gid"))}, sets, newFirst)[0]));
                 ge.appendChild(o);
             }
@@ -294,10 +313,12 @@ public final class LevelSlicer {
                 if (c.getAttribute("name").equals("roomx")) c.setAttribute("value", num(Double.parseDouble(c.getAttribute("value")) - offset));
                 gp.appendChild(c);
             }
-            Element q = out.createElement("property");
-            q.setAttribute("name", ORDER);
-            q.setAttribute("value", Integer.toString(fgOrder.get(g)));
-            gp.appendChild(q);
+            if (fgAfter.containsKey(g)) {
+                Element q = out.createElement("property");
+                q.setAttribute("name", ORDER_AFTER);
+                q.setAttribute("value", fgAfter.get(g));
+                gp.appendChild(q);
+            }
             ge.appendChild(gp);
             for (Element o : children(g, "object")) {
                 Element c = (Element) out.importNode(o, true);
@@ -311,6 +332,31 @@ public final class LevelSlicer {
         StringWriter w = new StringWriter();
         t.transform(new DOMSource(out), new StreamResult(w));
         Files.writeString(file, w.toString(), StandardCharsets.UTF_8);
+    }
+
+    /** A layer that moves slower than the camera in x or y: the distant background. */
+    private static boolean distant(Element layer) {
+        return (layer.hasAttribute("parallaxx") && Double.parseDouble(layer.getAttribute("parallaxx")) < 1)
+            || (layer.hasAttribute("parallaxy") && Double.parseDouble(layer.getAttribute("parallaxy")) < 1);
+    }
+
+    /**
+     * What the single map's order needs from the list's order: walking the things in their single-map order, one whose place in the list
+     * (its map's position, then its place in the map) does not come after the last one that stays gets {@code order-after} its predecessor.
+     */
+    private static void anchors(List<Element> sequence, List<Part> parts, Map<Element, Part> owner, Map<Element, Integer> pos, Map<Element, String> out,
+                                java.util.function.Function<Element, String> key, String group) {
+        long last = -1;
+        Element prev = null;
+        for (Element o : sequence) {
+            long natural = (long) parts.indexOf(owner.get(o)) * 1_000_000L + pos.get(o);
+            if (natural > last) last = natural;
+            else if (prev != null) out.put(o, key.apply(prev));
+            else throw new IllegalStateException(group + ": the first thing is out of order");
+            if (out.containsKey(o) && "Room".equals(typeOf(o)) || out.containsKey(o) && "SideRoom".equals(typeOf(o)))
+                throw new IllegalStateException(group + ": the room " + o.getAttribute("name") + " would need order-after");
+            prev = o;
+        }
     }
 
     /** A group that holds no object in any room still has to exist in the level (an empty Hints group is in the baseline). */

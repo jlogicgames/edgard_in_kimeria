@@ -18,7 +18,7 @@
  <object id="5" name="stitch-c" type="SideRoom" x="0" y="0" width="80" height="64"/>
  </objectgroup>
  <objectgroup name="SpawnPoints">
- <object id="14" name="Page" type="Collectable" x="14" y="40" width="8" height="8"><properties><property name="page" value="3"/><property name="level-order" value="4"/></properties></object>
+ <object id="14" name="Page" type="Collectable" x="14" y="40" width="8" height="8"><properties><property name="page" value="3"/></properties></object>
  </objectgroup>
  <objectgroup name="Collisions">
  <object id="23" x="0" y="48" width="80" height="16"/>

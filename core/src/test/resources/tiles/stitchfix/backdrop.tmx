@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" orientation="orthogonal" renderorder="right-down" width="26" height="4" tilewidth="16" tileheight="16" infinite="0">
+ <tileset firstgid="1" source="../ForestTerrain.tsx"/>
+ <tileset firstgid="141" source="../parallax/forest-far.tsx"/>
+ <layer id="1" name="far" opacity="0.5" width="14" height="5" parallaxx="0.5" parallaxy="0.5" offsety="-16"><data encoding="csv">
+0,149,0,159,164,0,174,0,184,189,0,199,0,209,
+155,0,165,0,175,180,0,190,0,200,205,0,215,0,
+166,171,0,181,0,191,196,0,206,0,216,221,0,231,
+0,182,187,0,197,0,207,212,0,222,0,232,237,0,
+188,0,198,203,0,213,0,223,228,0,238,0,248,253
+</data></layer>
+ <layer id="2" name="Background" width="26" height="4"><data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data></layer>
+</map>

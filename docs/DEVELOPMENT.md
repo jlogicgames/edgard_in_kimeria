@@ -364,6 +364,7 @@ gives. The Python tools read single maps only until step B2 of [#977](https://gi
 property fireflies 240            a level-wide map property; the room maps' own map properties are ignored
 property background #ff2c3f66
 layers sky far mid floor-decor    the draw order of the scenery layers (default: the order first seen)
+backdrop backdrop.tmx             the one shared map of the distant layers, at offset 0, at most one
 room  forest-1-start.tmx   0      a room map and its x offset in level px, a multiple of the tile width
 room  forest-1-pits.tmx    656
 gap   gap-1.tmx            624    content that lies in no room (below)
@@ -375,22 +376,34 @@ side  forest-tumble-cave.tmx 9984 a side cave: its Rooms group holds a SideRoom
   object, exactly one per `room` and `side` map, lies inside the map within one tile of its edges (a room 8 px into a tile column needs
   that column), and rooms must not overlap in level x and y. All maps have the same height and tile size. Room names are unique and
   object ids are unique inside the level (an id of 0 is "no id"). Object ids and room names never change in a split: a save (D226) names them.
-- **Tilesets.** Each map lists its own tilesets with its own `firstgid`s; the loader renumbers them into one table and keeps the flip bits.
-  The play layer's tileset (`ForestTerrain.tsx`) comes first in every map, because `TiledMapData.tile(gid)` knows only the first. Regions are
-  taken only through `TiledMapData.region(gid)` of the stitched level.
+  A map written by the split script keeps `nextobjectid` and `nextlayerid`: Tiled restarts ids at 1 in a map that lacks them, and a new
+  object would then repeat an id of another room. New ids come from a block per room that starts above the level's highest old id.
+- **Tilesets.** Each map lists its own tilesets with its own `firstgid`s; the loader renumbers them into one table. A tile layer cannot hold flip
+  bits (the single-map loader rejects them), a foreground piece keeps its flips in `flipX` and `flipY`. The play layer's tileset
+  (`ForestTerrain.tsx`) comes first in every map, because `TiledMapData.tile(gid)` knows only the first. Regions are taken only through
+  `TiledMapData.region(gid)` of the stitched level.
 - **Play grid.** Every map's non-scenery layer is pasted into the level grid; two maps filling one cell with different tiles is an error (two
-  rooms may both hold a straddled column, with the same tiles). A level is as wide as its widest map's end.
-- **Scenery layers** are matched by name over the maps. Their parallax, offset, opacity, drift, wrap, rows and properties must agree,
-  or the load fails. A map's layer is a window: its column 0 lands at the layer property `stitch-column` of the level layer, by default
-  offset / tile width for a layer of factor 1 and `round(factor * offset / tile width)` for a parallax layer. A level layer is as wide as its
-  furthest window; a map may leave a layer out (a cave has no sky). The `layers` line fixes their draw order.
+  rooms may both hold a straddled column, with the same tiles). A level is as wide as its widest room, side or gap map's end (the backdrop does not count).
+- **The distant background is one map (D286, amended).** Every layer with a parallax factor below 1 (`sky`, `stars`, `moon`, `clouds`, `far`, `grove`,
+  `mid`) is in the `backdrop` map, whole, at column 0, and the backdrop holds nothing else (no object, no foreground group, an empty play layer; every
+  one of its layers has a factor below 1). A layer with a factor below 1 in any other map is a load error naming level, map and layer. **Why:** a slice
+  of the distant layers per room, placed by a share of the room's offset, collided when a room was widened (the load failed on another room's file).
+  **Cost:** two sessions cannot change the distant background of one level at once, and a level that grows needs its backdrop extended (the
+  parallax installer, B2).
+- **Scenery layers at factor 1** (floor decor, cave rock, `play-above`, `play-below`) are matched by name over the room maps. Their parallax,
+  offset, opacity, drift, wrap, rows and properties must agree, or the load fails. A map's layer is a window: its column 0 lands at offset / tile
+  width. A level layer is as wide as its furthest window; a map may leave a layer out (a cave has no sky). The `layers` line fixes the draw order
+  of all layers, the backdrop's too.
 - **Foreground groups** (`foreground-<room>`, `foreground-near-<room>`) stay in the map of their room with `roomx` in that map's coordinates;
   names are unique over the level.
-- **Order.** The baseline pins the order of objects inside a group and of the foreground groups, which the single map's file order gave.
-  An object, or a foreground group, may carry the property `level-order` (a whole number, removed by the loader): the objects of a group are
-  sorted by it, and one without it takes the value of the one before it in list order and file order, so a new object follows its
-  neighbour and a new room's objects follow the room before it. The split script writes it on everything it moves; in a new world nothing
-  needs it, and rooms in list order give play order (the `Rooms` group).
+- **Order: the list decides.** The play order is the order of the `room` lines. The objects of a group come map by map in list order, each map's in file
+  order, and the foreground groups likewise; swapping two lines swaps their rooms, and a room listed in the middle is played in the middle.
+  A room listed after the boss fails `RoomLayout` ("Every room except the last needs RoomExit"). The baseline pins the order of the other objects of a
+  group (the exits and side rooms follow the rooms they belong to; an object that lies in another room than it belongs to, such as a decoy portal drawn
+  in a long room, stands with its side room), so a thing the maps' order would put elsewhere carries the property `order-after`: an object's value is the
+  id of another object of the group, a foreground group's the name of another group. It is placed right behind that one (several behind one: in list
+  order, and a chain behind a chain); the loader removes the property. A `Room` or `SideRoom` may not carry it, a name that matches nothing or a loop
+  fails. The split script writes it only where the single map's order differs from the list's; in a new world nothing needs it.
 - **Content in no room** (the gaps between rooms, the `(outside)` bucket of the baseline: objects such as the `Deadline`, hint zones, scenery
   or tiles between two rooms) lives in `gap` maps: a gap map is loaded like a room map, has no `Room` object, may place objects anywhere
   in its own coordinates (also outside its tiles) and is not checked for overlap.

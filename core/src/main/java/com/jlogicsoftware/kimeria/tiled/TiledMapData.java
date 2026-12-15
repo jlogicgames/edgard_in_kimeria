@@ -358,7 +358,7 @@ public class TiledMapData {
         int n = objects.size();
         group.regions = new TextureRegion[n];
         group.gids = new int[n];
-        if (props.containsKey(LevelStitcher.ORDER)) group.levelOrder = Integer.parseInt(props.get(LevelStitcher.ORDER).trim());
+        if (props.containsKey(LevelStitcher.ORDER_AFTER)) group.orderAfter = props.get(LevelStitcher.ORDER_AFTER).trim();
         group.names = new String[n];
         group.x = new float[n]; group.y = new float[n]; group.width = new float[n]; group.height = new float[n];
         group.flipX = new boolean[n]; group.flipY = new boolean[n];

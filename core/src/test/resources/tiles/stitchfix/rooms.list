@@ -3,6 +3,7 @@ property fireflies 40
 property wind true
 property background #ff2c3f66
 layers far floor-decor cave
+backdrop backdrop.tmx
 room  stitch-a.tmx 0
 gap   gap.tmx 160
 room  stitch-b.tmx 192

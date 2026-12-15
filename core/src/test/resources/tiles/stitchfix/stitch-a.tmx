@@ -2,22 +2,14 @@
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="10" height="4" tilewidth="16" tileheight="16" infinite="0">
  <tileset firstgid="1" source="../ForestTerrain.tsx"/>
  <tileset firstgid="141" source="../parallax/forest-fg.tsx"/>
- <tileset firstgid="179" source="../parallax/forest-far.tsx"/>
  <tileset firstgid="723" source="../parallax/forest-floor.tsx"/>
- <layer id="1" name="far" width="7" height="5" parallaxx="0.5" parallaxy="0.5" offsety="-16"><data encoding="csv">
-0,187,0,197,202,0,212,
-193,0,203,0,213,218,0,
-204,209,0,219,0,229,234,
-0,220,225,0,235,0,245,
-226,0,236,241,0,251,0
-</data></layer>
- <layer id="2" name="floor-decor" width="10" height="4"><properties><property name="scenery" value="true"/></properties><data encoding="csv">
+ <layer id="1" name="floor-decor" opacity="0.75" width="10" height="4"><properties><property name="scenery" value="true"/></properties><data encoding="csv">
 724,0,726,0,0,729,0,731,0,0,
 0,726,0,728,0,0,731,0,733,0,
 0,0,728,0,730,0,0,733,0,735,
 727,0,0,730,0,732,0,0,735,0
 </data></layer>
- <layer id="3" name="Background" width="10" height="4"><data encoding="csv">
+ <layer id="2" name="Background" width="10" height="4"><data encoding="csv">
 0,0,8,0,0,0,0,3,0,0,
 0,0,0,12,0,0,0,0,7,0,
 0,0,0,0,16,0,0,0,0,11,
@@ -28,8 +20,8 @@
  <object id="2" name="stitch-a" type="RoomStart" x="32" y="32"/>
  </objectgroup>
  <objectgroup name="SpawnPoints">
- <object id="10" name="Player" type="Player" x="24" y="16" width="48" height="48"><properties><property name="level-order" value="0"/></properties></object>
- <object id="12" name="Coin" type="Collectable" x="120" y="40" width="8" height="8"><properties><property name="level-order" value="2"/></properties></object>
+ <object id="10" name="Player" type="Player" x="24" y="16" width="48" height="48"></object>
+ <object id="12" name="Coin" type="Collectable" x="120" y="40" width="8" height="8"><properties><property name="order-after" value="11"/></properties></object>
  </objectgroup>
  <objectgroup name="Collisions">
  <object id="20" x="0" y="48" width="160" height="16"/>
@@ -38,11 +30,11 @@
  </objectgroup>
  <objectgroup name="Hints">
  </objectgroup>
- <objectgroup name="foreground-stitch-a" parallaxx="1.6" parallaxy="1.6"><properties><property name="roomx" type="float" value="0"/><property name="level-order" value="0"/></properties>
+ <objectgroup name="foreground-stitch-a" parallaxx="1.6" parallaxy="1.6"><properties><property name="roomx" type="float" value="0"/></properties>
   <object id="900" name="leaf" gid="144" x="-32" y="60" width="64" height="48"/>
   <object id="901" name="stem" gid="2147483794" x="100" y="64" width="32" height="64"/>
  </objectgroup>
- <objectgroup name="foreground-near-stitch-a" parallaxx="2.2" parallaxy="2.2"><properties><property name="roomx" type="float" value="0"/><property name="level-order" value="2"/></properties>
+ <objectgroup name="foreground-near-stitch-a" parallaxx="2.2" parallaxy="2.2"><properties><property name="roomx" type="float" value="0"/><property name="order-after" value="foreground-stitch-b"/></properties>
   <object id="900" name="big" gid="150" x="40" y="64" width="96" height="64"/>
  </objectgroup>
 </map>

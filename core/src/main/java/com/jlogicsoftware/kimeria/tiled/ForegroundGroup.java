@@ -19,8 +19,8 @@ public final class ForegroundGroup {
     public TextureRegion[] regions = new TextureRegion[0];
     /** Each piece's gid, flip bits removed; read by the stitcher of a level made of room maps (#977), which numbers tilesets afresh. */
     public int[] gids = new int[0];
-    /** The group property {@code level-order}: where the group stood among all of a level's groups before it was split into room maps; -1 for none. */
-    public int levelOrder = -1;
+    /** The group property {@code order-after}: the name of the group this one is placed right behind in a level of room maps (#977); empty for none. */
+    public String orderAfter = "";
     public String[] names = new String[0];
     public float[] x = new float[0], y = new float[0], width = new float[0], height = new float[0];
     public boolean[] flipX = new boolean[0], flipY = new boolean[0];

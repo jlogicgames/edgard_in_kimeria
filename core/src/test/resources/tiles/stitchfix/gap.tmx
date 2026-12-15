@@ -2,7 +2,7 @@
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="2" height="4" tilewidth="16" tileheight="16" infinite="0">
  <tileset firstgid="1" source="../ForestTerrain.tsx"/>
  <tileset firstgid="141" source="../parallax/forest-floor.tsx"/>
- <layer id="1" name="floor-decor" width="2" height="4"><properties><property name="scenery" value="true"/></properties><data encoding="csv">
+ <layer id="1" name="floor-decor" opacity="0.75" width="2" height="4"><properties><property name="scenery" value="true"/></properties><data encoding="csv">
 152,0,
 0,154,
 0,0,
@@ -17,7 +17,7 @@
  <objectgroup name="Rooms">
  </objectgroup>
  <objectgroup name="SpawnPoints">
- <object id="13" name="Deadline" type="Deadline" x="6" y="70" width="20" height="16"><properties><property name="level-order" value="3"/></properties></object>
+ <object id="13" name="Deadline" type="Deadline" x="6" y="70" width="20" height="16"><properties><property name="order-after" value="12"/></properties></object>
  </objectgroup>
  <objectgroup name="Collisions">
  <object id="21" x="0" y="48" width="32" height="16"/>

@@ -18,31 +18,35 @@ import java.util.Map;
  * <pre>
  * property fireflies 240          a level-wide map property (the room maps' own map properties are ignored)
  * layers sky far mid floor-decor  optional: the draw order of the scenery layers (default: first seen)
+ * backdrop backdrop.tmx            the one shared map of every layer with a parallax factor below 1, at offset 0 (at most one)
  * room   one.tmx   0              a room map and its x offset in level px (a multiple of the tile width)
  * side   cave.tmx  1712           a side cave (its Rooms group holds a SideRoom)
  * gap    gap-1.tmx 656            content that lies in no room: tiles, scenery, objects
  * </pre>
- * Rooms are in play order. Every map has its own coordinates from 0; the loader shifts objects, polylines, {@code roomx} and tiles by the
- * offset, renumbers the gids into one tileset table (the play layer's tileset must come first in every map), pastes the play grid and each
- * scenery layer into level-wide grids and keeps the order of objects and foreground groups through the property {@code level-order}.
+ * Rooms are in play order, and the list decides it: the objects of a group and the foreground groups come map by map in list order, each
+ * map's in file order; the property {@code order-after} moves one right behind another of its group. Every map has its own coordinates from
+ * 0; the loader shifts objects, polylines, {@code roomx} and tiles by the offset, renumbers the gids into one tileset table (the play
+ * layer's tileset must come first in every map) and pastes the play grid and each factor 1 scenery layer into level-wide grids. A layer with
+ * a factor below 1 lives in the backdrop map only, whole, so widening a room never touches it.
  */
 final class LevelStitcher {
     /** The file that makes a directory a level, next to which the level's room maps lie. */
     static final String LIST = "rooms.list";
-    /** An object or foreground group property (an int): its position among all of the level's objects of that group before the split. */
-    static final String ORDER = "level-order";
-    /** A scenery layer property (an int): the column of the level layer where this room's layer column 0 lands. */
-    static final String COLUMN = "stitch-column";
+    /**
+     * An object property (the id of another object of the group) or a foreground group property (the name of another group): the one
+     * is placed right behind that one, instead of where its map stands in the list. Never on a Room or SideRoom: the list orders those.
+     */
+    static final String ORDER_AFTER = "order-after";
     private static final String ROOMS = "Rooms", ROOM = "Room", SIDE_ROOM = "SideRoom";
     /** The words of a list line: the directive, then the name of a property, or a map file and its x offset. */
-    private static final int NAME_WORD = 1, FILE_WORD = 1, OFFSET_WORD = 2, MAP_LINE_WORDS = 3;
+    private static final int NAME_WORD = 1, FILE_WORD = 1, OFFSET_WORD = 2, MAP_LINE_WORDS = 3, BACKDROP_LINE_WORDS = 2;
     /** A polyline holds x, y pairs: its x values are the even entries. */
     private static final int XY = 2;
 
     private LevelStitcher() { }
 
     /** What a list line makes of its map. */
-    private enum Kind { ROOM, SIDE, GAP }
+    private enum Kind { ROOM, SIDE, GAP, BACKDROP }
 
     /** A map of the list, with the part it loaded as. */
     private static final class Entry {
@@ -54,7 +58,7 @@ final class LevelStitcher {
         /** The Room or SideRoom of the map (null for a gap), in the map's own coordinates. */
         TiledObject room;
 
-        String describe() { return (room != null ? kind.name().toLowerCase() + " '" + room.name + "' (" : "map (") + file + ")"; }
+        String describe() { return (room != null ? kind.name().toLowerCase() + " '" + room.name + "' (" : kind == Kind.BACKDROP ? "backdrop (" : "map (") + file + ")"; }
     }
 
     /** The list path of a level when {@code tmxPath} names a level that is split, null when it is a single map (or a missing one). */
@@ -99,6 +103,7 @@ final class LevelStitcher {
             if (p.heightTiles != rows) throw fail(level, "map " + e.file, "it is " + p.heightTiles + " tiles high, the level's maps are " + rows);
             if (e.offset % tw != 0) throw fail(level, "line " + e.line + " of the list", "the x offset " + e.offset + " of " + e.file + " is not a multiple of the tile width " + tw);
             findRoom(level, e);
+            checkLayers(level, e);
         }
 
         // 2. The rooms: named once, inside their map, not overlapping.
@@ -126,7 +131,7 @@ final class LevelStitcher {
         level0.tileHeight = th;
         level0.heightTiles = rows;
         int columns = 0;
-        for (Entry e : entries) columns = Math.max(columns, e.offset / tw + e.part.widthTiles);
+        for (Entry e : entries) if (e.kind != Kind.BACKDROP) columns = Math.max(columns, e.offset / tw + e.part.widthTiles);
         level0.widthTiles = columns;
         level0.backgroundGrid = new int[rows][columns];
         level0.properties.putAll(properties);
@@ -178,25 +183,30 @@ final class LevelStitcher {
                 case "layers":
                     for (int i = 1; i < t.length; i++) layerOrder.add(t[i]);
                     break;
-                case "room": case "side": case "gap": {
-                    if (t.length != MAP_LINE_WORDS) throw fail(level, where, t[0] + " needs a map file and an x offset");
+                case "room": case "side": case "gap": case "backdrop": {
+                    boolean backdrop = t[0].equals("backdrop");
+                    if (backdrop ? t.length != BACKDROP_LINE_WORDS : t.length != MAP_LINE_WORDS)
+                        throw fail(level, where, backdrop ? "backdrop needs a map file and no x offset (it lies at 0)" : t[0] + " needs a map file and an x offset");
                     Entry e = new Entry();
-                    e.kind = t[0].equals("room") ? Kind.ROOM : t[0].equals("side") ? Kind.SIDE : Kind.GAP;
+                    e.kind = backdrop ? Kind.BACKDROP : t[0].equals("room") ? Kind.ROOM : t[0].equals("side") ? Kind.SIDE : Kind.GAP;
+                    if (backdrop) for (Entry other : out) if (other.kind == Kind.BACKDROP) throw fail(level, where, "a level has one backdrop map, and " + other.file + " is one already");
                     e.file = t[FILE_WORD];
                     e.path = normalize(dir + "/" + t[FILE_WORD]);
                     e.line = n + 1;
-                    try {
-                        e.offset = Integer.parseInt(t[OFFSET_WORD]);
-                    } catch (NumberFormatException ex) {
-                        throw fail(level, where, "the x offset '" + t[OFFSET_WORD] + "' is not a whole number of px");
+                    if (!backdrop) {
+                        try {
+                            e.offset = Integer.parseInt(t[OFFSET_WORD]);
+                        } catch (NumberFormatException ex) {
+                            throw fail(level, where, "the x offset '" + t[OFFSET_WORD] + "' is not a whole number of px");
+                        }
+                        if (e.offset < 0) throw fail(level, where, "the x offset " + e.offset + " of " + t[FILE_WORD] + " is negative");
                     }
-                    if (e.offset < 0) throw fail(level, where, "the x offset " + e.offset + " of " + t[FILE_WORD] + " is negative");
                     for (Entry other : out) if (other.path.equals(e.path)) throw fail(level, where, "the map " + t[FILE_WORD] + " is listed twice");
                     out.add(e);
                     break;
                 }
                 default:
-                    throw fail(level, where, "unknown directive '" + t[0] + "' (property, layers, room, side or gap)");
+                    throw fail(level, where, "unknown directive '" + t[0] + "' (property, layers, backdrop, room, side or gap)");
             }
         }
         return out;
@@ -221,12 +231,13 @@ final class LevelStitcher {
         for (TiledObject o : p.layer(ROOMS)) {
             boolean room = ROOM.equals(o.type), side = SIDE_ROOM.equals(o.type);
             if (!room && !side) continue;
-            if (e.kind == Kind.GAP) throw fail(level, "map " + e.file, "it is listed as a gap but holds the " + o.type + " '" + o.name + "'");
+            if (e.kind == Kind.GAP || e.kind == Kind.BACKDROP)
+                throw fail(level, "map " + e.file, "it is listed as " + (e.kind == Kind.GAP ? "a gap" : "the backdrop") + " but holds the " + o.type + " '" + o.name + "'");
             if ((e.kind == Kind.ROOM) != room) throw fail(level, "map " + e.file, "it is listed as '" + e.kind.name().toLowerCase() + "' but holds the " + o.type + " '" + o.name + "'");
             if (found != null) throw fail(level, "map " + e.file, "it holds more than one " + o.type + " ('" + found.name + "' and '" + o.name + "')");
             found = o;
         }
-        if (e.kind == Kind.GAP) return;
+        if (e.kind == Kind.GAP || e.kind == Kind.BACKDROP) return;
         if (found == null) throw fail(level, "map " + e.file, "it is listed as '" + e.kind.name().toLowerCase() + "' but holds no " + (e.kind == Kind.ROOM ? ROOM : SIDE_ROOM) + " object in its Rooms group");
         e.room = found;
         float w = p.widthPx(), h = p.heightPx();
@@ -236,6 +247,25 @@ final class LevelStitcher {
         if (!inside || !snug)
             throw fail(level, e.describe(), "the map is " + fmt(w) + "x" + fmt(h) + " px but its " + found.type + " is " + fmt(found.width) + "x" + fmt(found.height) + " at " + fmt(found.x) + "," + fmt(found.y)
                 + " (the room must lie inside the map, within one tile of its edges)");
+    }
+
+    /** True for a layer that does not move with the camera one to one: the distant background. */
+    private static boolean distant(SceneryLayer l) { return l.parallaxX < 1 || l.parallaxY < 1; }
+
+    /** The backdrop holds distant scenery layers and nothing else; no other map holds a distant layer. */
+    private static void checkLayers(String level, Entry e) {
+        TiledMapData p = e.part;
+        for (SceneryLayer l : p.sceneryLayers) {
+            if (e.kind != Kind.BACKDROP && distant(l))
+                throw fail(level, e.describe(), "the layer '" + l.name + "' has a parallax factor of " + l.parallaxX + "," + l.parallaxY + " (below 1): a distant layer lives in the level's backdrop map, listed with 'backdrop'");
+            if (e.kind == Kind.BACKDROP && !distant(l))
+                throw fail(level, e.describe(), "the layer '" + l.name + "' has a parallax factor of 1: the backdrop holds only layers below 1, the rest stay in the room maps");
+        }
+        if (e.kind != Kind.BACKDROP) return;
+        for (Map.Entry<String, List<TiledObject>> g : p.objectGroups.entrySet())
+            if (!g.getValue().isEmpty()) throw fail(level, e.describe(), "it holds " + g.getValue().size() + " objects in the group " + g.getKey() + ": the backdrop holds scenery layers only");
+        if (!p.foregroundGroups.isEmpty()) throw fail(level, e.describe(), "it holds the foreground group " + p.foregroundGroups.get(0).name + ": the backdrop holds scenery layers only");
+        for (int[] row : p.backgroundGrid) for (int gid : row) if (gid != 0) throw fail(level, e.describe(), "its play layer holds tiles: the backdrop holds scenery layers only");
     }
 
     // ---- tilesets ----
@@ -277,10 +307,14 @@ final class LevelStitcher {
             if (!target.tilesets.isEmpty()) target.useFirstTileset();
         }
 
-        /** A map's gid (flip bits kept) as the level numbers it; 0 stays 0. */
+        /**
+         * A map's gid as the level numbers it; 0 stays 0. The gid is plain: a tile layer cannot hold flip bits (the single-map loader rejects
+         * them) and a foreground piece's flips are read apart, into its {@code flipX} and {@code flipY}, which the stitcher copies.
+         */
         int map(Entry e, int gid, String where) {
             if (gid == 0) return 0;
-            int flags = gid & ~TiledMapData.GID_MASK, plain = gid & TiledMapData.GID_MASK;
+            int plain = gid;
+            if (plain < 0 || (plain & ~TiledMapData.GID_MASK) != 0) throw fail(level, e.describe(), where + ": the gid " + Integer.toUnsignedLong(gid) + " carries flip bits, which a tile layer cannot hold");
             Map<Integer, Integer> memo = cache.computeIfAbsent(e.part, k -> new HashMap<>());
             Integer hit = memo.get(plain);
             if (hit == null) {
@@ -291,53 +325,71 @@ final class LevelStitcher {
                 hit = bySource.get(ts.source).firstGid + (plain - ts.firstGid);
                 memo.put(plain, hit);
             }
-            return flags | hit;
+            return hit;
         }
+    }
+
+    // ---- order ----
+
+    /** A thing of a group with where it stands and what it asks for. */
+    private record Placed<T>(Entry entry, T thing, String key, String after, String what) { }
+
+    /**
+     * The order of a group (#977, D286): the things come map by map in list order, each map's in file order; a thing with {@code order-after}
+     * stands right behind the one it names (several behind one: in that natural order, and a chain behind a chain). The list decides, so a
+     * new room's things land where the room is listed, and two swapped lines swap their rooms.
+     */
+    private static <T> List<T> arrange(String level, String group, List<Placed<T>> natural) {
+        Map<String, Placed<T>> byKey = new HashMap<>();
+        for (Placed<T> p : natural) if (p.key != null) byKey.put(p.key, p);
+        Map<Placed<T>, List<Placed<T>>> behind = new java.util.IdentityHashMap<>();
+        List<Placed<T>> roots = new ArrayList<>();
+        for (Placed<T> p : natural) {
+            if (p.after == null) { roots.add(p); continue; }
+            Placed<T> anchor = byKey.get(p.after);
+            if (anchor == null) throw fail(level, p.entry.describe(), p.what + ": " + ORDER_AFTER + " " + p.after + " names nothing in " + group);
+            behind.computeIfAbsent(anchor, k -> new ArrayList<>()).add(p);
+        }
+        List<T> out = new ArrayList<>(natural.size());
+        for (Placed<T> r : roots) emit(r, behind, out);
+        if (out.size() != natural.size()) {
+            for (Placed<T> p : natural) if (p.after != null && !out.contains(p.thing)) throw fail(level, p.entry.describe(), p.what + ": " + ORDER_AFTER + " " + p.after + " leads back to itself");
+        }
+        return out;
+    }
+
+    private static <T> void emit(Placed<T> p, Map<Placed<T>, List<Placed<T>>> behind, List<T> out) {
+        out.add(p.thing);
+        List<Placed<T>> next = behind.get(p);
+        if (next != null) for (Placed<T> n : next) emit(n, behind, out);
     }
 
     // ---- objects ----
 
-    private record Keyed(long key, int natural, TiledObject object) { }
-
     private static void pasteObjects(String level, TiledMapData out, List<Entry> entries) {
-        Map<String, List<Keyed>> groups = new HashMap<>();
-        Map<String, Long> carry = new HashMap<>();
+        Map<String, List<Placed<TiledObject>>> groups = new HashMap<>();
         Map<Integer, String> ids = new HashMap<>();
-        int natural = 0;
         for (Entry e : entries) {
             for (Map.Entry<String, List<TiledObject>> g : e.part.objectGroups.entrySet()) {
-                List<Keyed> into = groups.computeIfAbsent(g.getKey(), k -> new ArrayList<>());
-                long last = carry.getOrDefault(g.getKey(), -1L);
+                List<Placed<TiledObject>> into = groups.computeIfAbsent(g.getKey(), k -> new ArrayList<>());
                 for (TiledObject o : g.getValue()) {
                     String what = "group " + g.getKey() + ", " + (o.type.isEmpty() ? "object" : o.type) + " '" + o.name + "' x=" + fmt(o.x);
-                    String order = o.properties.remove(ORDER);
-                    long key = last;
-                    if (order != null) {
-                        try {
-                            key = Long.parseLong(order.trim());
-                        } catch (NumberFormatException ex) {
-                            throw fail(level, e.describe(), what + ": " + ORDER + " '" + order + "' is not a whole number");
-                        }
+                    String after = o.properties.remove(ORDER_AFTER);
+                    if (after != null) {
+                        after = after.trim();
+                        if (ROOM.equals(o.type) || SIDE_ROOM.equals(o.type)) throw fail(level, e.describe(), what + ": a " + o.type + " takes its place from the list, not from " + ORDER_AFTER);
                     }
-                    last = key;
                     if (o.id > 0) {
                         String twin = ids.put(o.id, e.file + " (" + what + ")");
                         if (twin != null) throw fail(level, e.describe(), "the object id " + o.id + " is used twice: in " + twin + " and in " + e.file + " (" + what + ")");
                     }
                     o.x += e.offset;
                     if (o.polyline != null) for (int i = 0; i < o.polyline.length; i += XY) o.polyline[i] += e.offset;
-                    into.add(new Keyed(key, natural++, o));
+                    into.add(new Placed<>(e, o, o.id > 0 ? Integer.toString(o.id) : null, after, what));
                 }
-                carry.put(g.getKey(), last);
             }
         }
-        for (Map.Entry<String, List<Keyed>> g : groups.entrySet()) {
-            List<Keyed> list = g.getValue();
-            list.sort((a, b) -> a.key != b.key ? Long.compare(a.key, b.key) : Integer.compare(a.natural, b.natural));
-            List<TiledObject> objects = new ArrayList<>(list.size());
-            for (Keyed k : list) objects.add(k.object);
-            out.objectGroups.put(g.getKey(), objects);
-        }
+        for (Map.Entry<String, List<Placed<TiledObject>>> g : groups.entrySet()) out.objectGroups.put(g.getKey(), arrange(level, g.getKey(), g.getValue()));
     }
 
     // ---- tiles ----
@@ -363,6 +415,10 @@ final class LevelStitcher {
     /** One map's part of a level scenery layer. */
     private record Piece(Entry entry, SceneryLayer layer, int column) { }
 
+    /**
+     * The scenery layers of the level: a distant layer (factor below 1) is the backdrop's, whole, at column 0; a factor 1 layer is matched by
+     * name over the room maps, each map's window landing at offset / tile width.
+     */
     private static void pasteScenery(String level, TiledMapData out, List<Entry> entries, Tilesets sets, List<String> order) {
         Map<String, List<Piece>> byName = new HashMap<>();
         List<String> names = new ArrayList<>();
@@ -370,18 +426,7 @@ final class LevelStitcher {
         for (Entry e : entries) {
             for (SceneryLayer l : e.part.sceneryLayers) {
                 if (!order.isEmpty() && !order.contains(l.name)) throw fail(level, e.describe(), "the scenery layer '" + l.name + "' is not in the list's layers line");
-                String column = l.properties.remove(COLUMN);
-                int at;
-                if (column != null) {
-                    try {
-                        at = Integer.parseInt(column.trim());
-                    } catch (NumberFormatException ex) {
-                        throw fail(level, e.describe(), "layer '" + l.name + "': " + COLUMN + " '" + column + "' is not a whole number");
-                    }
-                } else {
-                    at = l.parallaxX == 1 ? e.offset / tw : (int) Math.round(l.parallaxX * e.offset / tw);
-                }
-                if (at < 0) throw fail(level, e.describe(), "layer '" + l.name + "': " + COLUMN + " " + at + " is negative");
+                int at = e.offset / tw;
                 if (!byName.containsKey(l.name)) { byName.put(l.name, new ArrayList<>()); names.add(l.name); }
                 List<Piece> pieces = byName.get(l.name);
                 if (!pieces.isEmpty()) {
@@ -440,10 +485,8 @@ final class LevelStitcher {
     // ---- foreground ----
 
     private static void pasteForeground(String level, TiledMapData out, List<Entry> entries, Tilesets sets) {
-        List<ForegroundGroup> all = new ArrayList<>();
-        List<long[]> keys = new ArrayList<>();
+        List<Placed<ForegroundGroup>> all = new ArrayList<>();
         Map<String, Entry> seen = new HashMap<>();
-        long carry = -1;
         for (Entry e : entries) {
             for (ForegroundGroup g : e.part.foregroundGroups) {
                 Entry twin = seen.put(g.name, e);
@@ -463,14 +506,9 @@ final class LevelStitcher {
                 copy.names = g.names.clone();
                 copy.x = g.x.clone(); copy.y = g.y.clone(); copy.width = g.width.clone(); copy.height = g.height.clone();
                 copy.flipX = g.flipX.clone(); copy.flipY = g.flipY.clone();
-                long key = g.levelOrder >= 0 ? g.levelOrder : carry;
-                carry = key;
-                copy.levelOrder = -1;
-                all.add(copy);
-                keys.add(new long[] {key, all.size()});
+                all.add(new Placed<>(e, copy, g.name, g.orderAfter.isEmpty() ? null : g.orderAfter, "foreground group " + g.name));
             }
         }
-        keys.sort((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(a[1], b[1]));
-        for (long[] k : keys) out.foregroundGroups.add(all.get((int) k[1] - 1));
+        out.foregroundGroups.addAll(arrange(level, "the foreground groups", all));
     }
 }
