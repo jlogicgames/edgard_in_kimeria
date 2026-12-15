@@ -196,7 +196,7 @@ public abstract class RouteHero {
     /** The required jumps and the longest chain of the mastered route of {@code room}, from the first frame (D271): {jumps, chain}. Reads the level's own map. */
     protected final int[] jumpsAndChain(String room, Function<Level, Hero> hero) {
         Level level = h.room(levelName, room);
-        TiledMapData map = level.map;
+        TiledMapData map = level.map();
         level.rangedStock.restore(0);
         Rectangle bounds = level.currentRoomBounds();
         List<Rectangle> solids = new ArrayList<>();

@@ -191,13 +191,13 @@ class WindTest {
 
     private Level windy(String map, int room) {
         Level level = harness.roomOf(map, room);
-        assertTrue(level.map.propBool("wind", false), map + " carries the map property wind");
+        assertTrue(level.worldMap().propBool("wind", false), map + " carries the map property wind");
         return level;
     }
 
     @Test void aMapWithoutTheWindPropertyHasNoGustsAndNoGlints() {
         Level level = harness.roomOf("forest-1", 0);
-        level.map.properties.remove("wind");
+        level.worldMap().properties.remove("wind");
         level.resetCurrentRoom(player());
         for (int i = 0; i < 600; i++) level.update(STEP);
         assertEquals(-1, level.wind().gust());

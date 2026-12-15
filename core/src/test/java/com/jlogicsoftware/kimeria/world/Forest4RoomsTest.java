@@ -68,7 +68,7 @@ class Forest4RoomsTest extends RouteHero {
 
     /** The required jumps and the longest chain beside a threat that {@code jumps} made in {@code room}, read off the map (D271). */
     private int[] jumpFacts(Level level, RouteJumps jumps) {
-        TiledMapData map = level.map;
+        TiledMapData map = level.map();
         Rectangle bounds = level.currentRoomBounds();
         List<Rectangle> solids = new ArrayList<>();
         for (TiledObject o : map.layer("Collisions")) if (!"QuickSand".equals(o.type) && bounds.overlaps(new Rectangle(o.x, o.y, o.width, o.height))) solids.add(new Rectangle(o.x, o.y, o.width, o.height));

@@ -176,14 +176,14 @@ class BlindRunnerTest {
     }
 
     private static boolean holdsBoss(Level level, int room) {
-        for (TiledObject o : level.map.layer("SpawnPoints")) if ("Boss".equals(o.type) && level.roomLayout.owner(o) == room) return true;
+        for (TiledObject o : level.roomMaps().get(room).layer("SpawnPoints")) if ("Boss".equals(o.type)) return true;
         return false;
     }
 
     private static List<TiledObject> threatsOf(Level level, int room) {
         List<TiledObject> threats = new ArrayList<>();
-        for (TiledObject o : level.map.layer("SpawnPoints"))
-            if (!HARMLESS.contains(o.type) && level.roomLayout.owner(o) == room) threats.add(o);
+        for (TiledObject o : level.roomMaps().get(room).layer("SpawnPoints"))
+            if (!HARMLESS.contains(o.type)) threats.add(o);
         return threats;
     }
 
@@ -211,8 +211,8 @@ class BlindRunnerTest {
 
     /** The Checkpoint that ends the level when this room holds it: the last room has no exit to reach. */
     private static Rectangle levelEnd(Level level) {
-        for (TiledObject o : level.map.layer("SpawnPoints"))
-            if ("Checkpoint".equals(o.type) && level.roomLayout.owner(o) == level.currentRoomNumber() - 1) return new Rectangle(o.x, o.y, o.width, o.height);
+        for (TiledObject o : level.roomMaps().get(level.currentRoomNumber() - 1).layer("SpawnPoints"))
+            if ("Checkpoint".equals(o.type)) return new Rectangle(o.x, o.y, o.width, o.height);
         return null;
     }
 

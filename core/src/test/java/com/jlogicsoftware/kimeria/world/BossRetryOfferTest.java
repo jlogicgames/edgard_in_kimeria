@@ -230,7 +230,7 @@ class BossRetryOfferTest {
         Level level = toTheHush(forest());
         TiledObject authored = new TiledObject();
         authored.id = 2010; authored.type = "FallingPlatform"; authored.x = HUSH_X + 864; authored.y = 256; authored.width = 32; authored.height = 16;
-        level.map.layer("SpawnPoints").add(authored);
+        level.map().layer("SpawnPoints").add(authored);
         level.resetCurrentRoom(player());
         var platform = (FallingPlatform) roomOwner(level, 2010);
         platform.collideWithActor(); platform.update(8f); platform.update(2f);
@@ -259,25 +259,25 @@ class BossRetryOfferTest {
         // A chain of mutable owners in the first room, as the room-state tests build it (ids 2000 to 2003).
         TiledObject falling = new TiledObject();
         falling.id = 2000; falling.type = "FallingPlatform"; falling.x = HUSH_X + 864; falling.y = 256; falling.width = 32; falling.height = 16;
-        level.map.layer("SpawnPoints").add(falling);
+        level.map().layer("SpawnPoints").add(falling);
         TiledObject trigger = new TiledObject();
         trigger.id = 2001; trigger.type = "Trigger"; trigger.name = "approach"; trigger.x = HUSH_X + 544; trigger.y = 288; trigger.width = 32; trigger.height = 32;
-        level.map.layer("SpawnPoints").add(trigger);
+        level.map().layer("SpawnPoints").add(trigger);
         TiledObject door = new TiledObject();
         door.id = 2002; door.type = "Actionable"; door.name = "approach"; door.x = HUSH_X + 864; door.y = 272; door.width = 32; door.height = 48;
         door.properties.put("type", "Wall");
-        level.map.layer("SpawnPoints").add(door);
+        level.map().layer("SpawnPoints").add(door);
         TiledObject lift = new TiledObject();
         lift.id = 2003; lift.type = "Escalator"; lift.name = "approach"; lift.x = HUSH_X + 888; lift.y = 272; lift.width = 32; lift.height = 16;
         lift.properties.put("offPos", "2");
-        level.map.layer("SpawnPoints").add(lift);
+        level.map().layer("SpawnPoints").add(lift);
         TiledObject coin = new TiledObject(); // forest-4 authors no coin: one of its own kind, to be secured and never paid twice
         coin.id = 2021; coin.type = "Collectable"; coin.name = "Coin"; coin.x = HUSH_X + 200; coin.y = 272; coin.width = 16; coin.height = 16;
-        level.map.layer("SpawnPoints").add(coin);
+        level.map().layer("SpawnPoints").add(coin);
         TiledObject survivor = new TiledObject(); // beside the room's own yellow mob, which dies
         survivor.id = 2020; survivor.type = "Bat"; survivor.x = HUSH_X + 900; survivor.y = 160; survivor.width = 16; survivor.height = 16;
         survivor.properties.put("isVertical", "true"); survivor.properties.put("offNeg", "1"); survivor.properties.put("offPos", "1");
-        level.map.layer("SpawnPoints").add(survivor);
+        level.map().layer("SpawnPoints").add(survivor);
         level.resetCurrentRoom(player());
         float authoredBatX = bat(level).getX();
         long enemiesBefore = level.objects.stream().filter(Enemy.class::isInstance).count();

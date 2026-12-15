@@ -121,7 +121,8 @@ public class Level implements WorldObject {
     private static final float CARRYABLE_SUPPORT_OVERLAP = 0.1f;
     private static final float CARRYABLE_SEARCH_STEP = 1f;
     public final String name;
-    public final TiledMapData map;
+    /** What the level's files say (#977): its rooms, each with its map, its properties and the world's backdrop. */
+    private final LevelPlan plan;
     /** The scenery layers behind the play layer and the room's foreground in front of the world (#236); empty for a map without them. */
     private final ParallaxRenderer parallax;
     public Player player;
@@ -140,8 +141,8 @@ public class Level implements WorldObject {
     public final List<Trigger> triggers = new ArrayList<>();
     public final List<Ladder> ladders = new ArrayList<>();
     public final List<FallingPlatform> fallingPlatforms = new ArrayList<>();
-    /** Map-authored lethal volumes that bound play space across room ownership. */
-    private final List<Rectangle> deadlines = new ArrayList<>();
+    /** The lethal volumes under the current room ({@link RoomMap#deadlines}). */
+    private List<Rectangle> deadlines = List.of();
     private final List<StaticPlatform> staticPlatforms = new ArrayList<>();
     /** The static one-way platforms of the current room as drawn (their colliders are in {@link #collisionBlocks}). */
     public List<StaticPlatform> staticPlatforms() { return java.util.Collections.unmodifiableList(staticPlatforms); }
@@ -509,16 +510,16 @@ public class Level implements WorldObject {
     /** Room start, death, retry and revisit: the same gusts from the beginning (the seed is the room's id). */
     private void startWind() {
         glints.clear();
-        windy = VisualFx.enabled && map.propBool(WIND_PROPERTY, false) && !roomLayout.rooms.get(currentRoom).cave(); // a cave has no leaf and no wind (#873)
+        windy = VisualFx.enabled && plan.world.propBool(WIND_PROPERTY, false) && !roomLayout.rooms.get(currentRoom).cave(); // a cave has no leaf and no wind (#873)
         if (!windy) return;
         if (windSpots == null) windSpots = WindSpots.load();
-        midLayer = WindSpots.layerIndex(map, CrownGlintFx.MID);
-        groveLayer = WindSpots.layerIndex(map, CrownGlintFx.GROVE);
+        midLayer = WindSpots.layerIndex(plan.world, CrownGlintFx.MID);
+        groveLayer = WindSpots.layerIndex(plan.world, CrownGlintFx.GROVE);
         RoomLayout.Room room = roomLayout.rooms.get(currentRoom);
         Rectangle bounds = room.bounds();
         int seed = room.id().hashCode();
         wind.reset(seed, bounds.x, bounds.x + bounds.width);
-        glints.start(seed, windSpots.forRoom(map, roomLayout, currentRoom, game.logicalResolution().x), trapColumns(), glintProtectedBoxes());
+        glints.start(seed, windSpots.forRoom(plan.world, room(), game.logicalResolution().x), trapColumns(), glintProtectedBoxes());
     }
 
     private static final int POLYLINE_XY = 2;
@@ -552,8 +553,8 @@ public class Level implements WorldObject {
     /** Where {@code ParallaxRenderer.renderBack} will put the layer for this view. */
     private void placeGlintLayer(int depth, int layerIndex, Rectangle view) {
         if (layerIndex < 0) return;
-        com.jlogicsoftware.kimeria.tiled.SceneryLayer layer = map.sceneryLayers.get(layerIndex);
-        glints.setLayerBase(depth, ParallaxRenderer.layerBaseX(layer, view.x),
+        com.jlogicsoftware.kimeria.tiled.SceneryLayer layer = plan.world.sceneryLayers.get(layerIndex);
+        glints.setLayerBase(depth, parallax.sharedBaseX(layerIndex, view.x),
             ParallaxRenderer.layerBaseY(layer, view.y, ParallaxRenderer.originY(currentRoomBounds(), view.height)));
     }
     private final FairyGuide fairy;
@@ -625,6 +626,12 @@ public class Level implements WorldObject {
     public Vector2 cameraShakeOffset(Rectangle view) { return fx.shake().offset(currentRoomBounds(), view); }
 
     private RoomMap room() { return rooms.get(currentRoom); }
+    /** The map the current room stands in: its own, or the long one it shares with the level's other rooms. */
+    public TiledMapData map() { return room().map; }
+    /** The map with the distant layers, the colour behind them and the wind ({@link LevelPlan#world}). */
+    public TiledMapData worldMap() { return plan.world; }
+    /** Every room's own objects, under the indices of {@link #roomLayout}; read at load. */
+    public List<RoomMap> roomMaps() { return rooms; }
     public Rectangle currentRoomBounds() { return roomLayout.rooms.get(currentRoom).bounds(); }
     public String currentRoomName() { return roomLayout.rooms.get(currentRoom).id(); }
     /** The current room's place in the level's straight list, counted from 1 (the label of #869); in a side room, the number of the room it hangs off is not meaningful. */
@@ -797,10 +804,10 @@ public class Level implements WorldObject {
         roomRipple.enter(player.centerX(), player.centerY());
     }
 
-    /** Dev-only map reload: keep a valid position and activate its room without a transition. */
-    public void reloadAt(Vector2 savedPosition) {
+    /** Dev-only map reload: keep a valid position in the room of that name and activate the room without a transition. */
+    public void reloadAt(String room, Vector2 savedPosition) {
         for (int i = 0; i < roomLayout.rooms.size(); i++) {
-            if (roomLayout.rooms.get(i).bounds().contains(savedPosition.x + player.size.x / 2,
+            if (roomLayout.rooms.get(i).id().equals(room) && roomLayout.rooms.get(i).bounds().contains(savedPosition.x + player.size.x / 2,
                                                         savedPosition.y + player.size.y / 2)) {
                 currentRoom = i;
                 resetCurrentRoom(player);
@@ -937,6 +944,7 @@ public class Level implements WorldObject {
         objects.clear(); decor.clear(); vines.clear(); collisionBlocks.clear(); escalators.clear(); bossLifts.clear(); triggers.clear(); ladders.clear();
         fallingPlatforms.clear(); staticPlatforms.clear();
         pendingSpawns.clear(); if (!restoringTrip) pendingPickups.clear(); blood.clear(); fireballFx.clear(); pickupSparks.clear(); beetleFx.clear(); spiderFx.clear(); snailFx.clear(); hedgehogFx.clear(); magpieFx.clear(); wolfFx.clear(); remainsFx.clear(); bossFx.clear();
+        enterMap(revisit);
         startLeaves();
         owlFx.clear();
         startWind();
@@ -1139,38 +1147,39 @@ public class Level implements WorldObject {
         this.visibleWorldRect = visibleWorldRect;
         this.player = player;
         this.name = levelName;
-        this.map = TiledMapData.load("tiles/" + levelName + ".tmx", assets);
-        this.parallax = new ParallaxRenderer(map);
-
-        roomLayout = new RoomLayout(map);
-        rooms = RoomMap.of(map, roomLayout);
-        facts = new LevelFacts(map, rooms);
-        loadDeadlines();
+        plan = LevelPlan.load(assets, levelName);
+        parallax = new ParallaxRenderer(plan.world);
+        roomLayout = plan.layout;
+        rooms = plan.rooms;
+        facts = new LevelFacts(plan);
         for (RoomMap room : rooms) checks.add(new RoomChecks(room, assets, game));
         for (RoomChecks room : checks) room.run(); // every room, at load: a broken one never waits for the hero to reach it
         loadHintZones();
+        enterMap(true);
         spawnObjects();
         addCollisions();
 
         startLeaves();
         startWind();
-        for (int i = 0, fireflies = map.propInt("fireflies", 0); i < fireflies; i++) {
-            ambience.add(Firefly.smallGlow(new Vector2(map.widthPx(), map.heightPx()), FIREFLY_LIGHT));
-        }
         game.artifacts().requireForLevel(name, facts.ingredients);
-        parseBackground(map.prop("background", DEFAULT_BACKGROUND), background);
+        parseBackground(plan.world.prop("background", DEFAULT_BACKGROUND), background);
 
         placePlayer();
         placePortal();
     }
 
-    private void loadDeadlines() {
-        for (TiledObject o : map.layer(RoomMap.SPAWN_POINTS)) {
-            if (!RoomMap.DEADLINE.equals(o.type)) continue;
-            if (o.width <= 0 || o.height <= 0) throw new IllegalArgumentException("Deadline needs positive bounds: " + o.id);
-            deadlines.add(RoomLayout.rect(o));
-        }
-        if (deadlines.isEmpty()) throw new IllegalArgumentException("Level needs a Deadline SpawnPoint");
+    /** The map whose fireflies fly now: the rooms of a long map share one swarm. */
+    private TiledMapData firefliesOf;
+
+    /** Turns to the current room's map: what lies behind it, its lethal strip and, on an entry to another map, its own fireflies. */
+    private void enterMap(boolean entered) {
+        parallax.enter(room());
+        deadlines = room().deadlines();
+        if (!entered || firefliesOf == map()) return;
+        firefliesOf = map();
+        ambience.clear();
+        for (int i = 0, fireflies = map().propInt("fireflies", 0); i < fireflies; i++)
+            ambience.add(Firefly.smallGlow(new Vector2(map().widthPx(), map().heightPx()), FIREFLY_LIGHT));
     }
 
     /** The flat colour behind the world as RGB in 0..1 (D92); the level's own array, read every frame, never modified. */
@@ -2315,6 +2324,7 @@ public class Level implements WorldObject {
      * between ~4140 draw calls a frame and the ~40x23 actually on screen.
      */
     public void renderBackground(Batch batch, Rectangle visibleWorldRect) {
+        TiledMapData map = map();
         int colStart = Math.max(0, (int) Math.floor(visibleWorldRect.x / map.tileWidth) - 1);
         int colEnd = Math.min(map.widthTiles - 1, (int) Math.ceil((visibleWorldRect.x + visibleWorldRect.width) / map.tileWidth) + 1);
         int rowStart = Math.max(0, (int) Math.floor(visibleWorldRect.y / map.tileHeight) - 1);

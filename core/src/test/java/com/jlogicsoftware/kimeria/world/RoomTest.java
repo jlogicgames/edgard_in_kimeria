@@ -88,7 +88,7 @@ class RoomTest {
     private static com.jlogicsoftware.kimeria.tiled.TiledObject refillAt(Level level) {
         var refill = new com.jlogicsoftware.kimeria.tiled.TiledObject(); // forest-4 authors none: one of the level's own kind, in its second room
         refill.id = 2030; refill.type = "FireballRefill"; refill.name = "Fireball"; refill.x = EAVES_X + 440; refill.y = 204; // added after load: the layer offset is already in it refill.width = 16; refill.height = 16;
-        level.map.layer("SpawnPoints").add(refill);
+        level.map().layer("SpawnPoints").add(refill);
         return refill;
     }
 
@@ -365,7 +365,7 @@ class RoomTest {
     @Test void hotReloadInSecondRoomKeepsPositionAndCorrectRespawnEntrance() {
         Level level = forest();
         float canopy = RoomEdge.x("forest-2", "forest-canopy");
-        level.reloadAt(new Vector2(canopy + 220, 256));
+        level.reloadAt("forest-canopy", new Vector2(canopy + 220, 256));
         assertEquals(new Vector2(canopy + 220, 256), level.player.position);
         assertEquals(canopy, level.currentRoomBounds().x);
         level.resetCurrentRoom(player());
@@ -667,8 +667,8 @@ class RoomTest {
         brightTarget.id = 2012; brightTarget.type = "Actionable"; brightTarget.name = "shared-light";
         brightTarget.x = 192; brightTarget.y = 240; brightTarget.width = 12; brightTarget.height = 12;
         brightTarget.properties.put("type", "Torch"); brightTarget.properties.put("Intensity", "80");
-        level.map.layer("SpawnPoints").add(dimTarget);
-        level.map.layer("SpawnPoints").add(brightTarget);
+        level.map().layer("SpawnPoints").add(dimTarget);
+        level.map().layer("SpawnPoints").add(brightTarget);
         level.resetCurrentRoom(player());
         var torch = (Torch) roomOwner(level, 119);
         var firstShared = (Torch) roomOwner(level, 2011);
@@ -810,10 +810,10 @@ class RoomTest {
         var bat = new com.jlogicsoftware.kimeria.tiled.TiledObject(); // a survivor beside the shipped room's own monsters
         bat.id = 2020; bat.type = "Bat"; bat.x = HUSH_X + 900; bat.y = 160; bat.width = 16; bat.height = 16;
         bat.properties.put("isVertical", "true"); bat.properties.put("offNeg", "1"); bat.properties.put("offPos", "1");
-        level.map.layer("SpawnPoints").add(bat);
+        level.map().layer("SpawnPoints").add(bat);
         var coin = new com.jlogicsoftware.kimeria.tiled.TiledObject(); // the level authors no coin: one of its own kind in the first room
         coin.id = 2021; coin.type = "Collectable"; coin.name = "Coin"; coin.x = HUSH_X + 200; coin.y = 272; coin.width = 16; coin.height = 16;
-        level.map.layer("SpawnPoints").add(coin);
+        level.map().layer("SpawnPoints").add(coin);
         level.resetCurrentRoom(player());
         var enemies = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance)
             .map(o -> (com.jlogicsoftware.kimeria.entity.enemy.Enemy<?>) o).toList();
@@ -940,21 +940,21 @@ class RoomTest {
         var platform = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         platform.id = 2000; platform.type = "FallingPlatform";
         platform.x = HUSH_X + 864; platform.y = 256; platform.width = 32; platform.height = 16;
-        level.map.layer("SpawnPoints").add(platform);
+        level.map().layer("SpawnPoints").add(platform);
         var trigger = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         trigger.id = 2001; trigger.type = "Trigger"; trigger.name = "approach";
         trigger.x = HUSH_X + 544; trigger.y = 288; trigger.width = 32; trigger.height = 32;
-        level.map.layer("SpawnPoints").add(trigger);
+        level.map().layer("SpawnPoints").add(trigger);
         var wall = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         wall.id = 2002; wall.type = "Actionable"; wall.name = "approach";
         wall.x = HUSH_X + 864; wall.y = 272; wall.width = 32; wall.height = 48;
         wall.properties.put("type", "Wall");
-        level.map.layer("SpawnPoints").add(wall);
+        level.map().layer("SpawnPoints").add(wall);
         var lift = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         lift.id = 2003; lift.type = "Escalator"; lift.name = "approach";
         lift.x = HUSH_X + 888; lift.y = 272; lift.width = 32; lift.height = 16;
         lift.properties.put("offPos", "2");
-        level.map.layer("SpawnPoints").add(lift);
+        level.map().layer("SpawnPoints").add(lift);
         level.resetCurrentRoom(player());
         var initialFalling = level.fallingPlatforms.get(0);
         assertEquals(256, initialFalling.getY());
@@ -1017,7 +1017,7 @@ class RoomTest {
         var platformObject = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         platformObject.id = 2010; platformObject.type = "FallingPlatform";
         platformObject.x = HUSH_X + 864; platformObject.y = 256; platformObject.width = 32; platformObject.height = 16;
-        level.map.layer("SpawnPoints").add(platformObject);
+        level.map().layer("SpawnPoints").add(platformObject);
         level.resetCurrentRoom(player());
         var first = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2010);
         first.collideWithActor(); first.update(8f); first.update(2f);
@@ -1045,7 +1045,7 @@ class RoomTest {
         var platformObject = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         platformObject.id = 2011; platformObject.type = "FallingPlatform";
         platformObject.x = HUSH_X + 864; platformObject.y = 256; platformObject.width = 32; platformObject.height = 16;
-        level.map.layer("SpawnPoints").add(platformObject);
+        level.map().layer("SpawnPoints").add(platformObject);
         level.resetCurrentRoom(player());
         var first = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
         first.collideWithActor();

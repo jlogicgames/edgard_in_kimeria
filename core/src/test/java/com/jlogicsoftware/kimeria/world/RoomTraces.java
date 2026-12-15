@@ -190,8 +190,8 @@ final class RoomTraces {
 
     /** The Checkpoint that ends the level when this room holds it: the last room has no exit to reach. */
     private static Rectangle levelEnd(Level level, Rectangle room) {
-        for (TiledObject o : level.map.layer("SpawnPoints"))
-            if ("Checkpoint".equals(o.type) && room.contains(o.x + o.width / 2, o.y + o.height / 2)) return new Rectangle(o.x, o.y, o.width, o.height);
+        for (TiledObject o : level.roomMaps().get(level.currentRoomIndex()).layer("SpawnPoints"))
+            if ("Checkpoint".equals(o.type)) return new Rectangle(o.x, o.y, o.width, o.height);
         return null;
     }
 }

@@ -316,7 +316,7 @@ class ParallaxRendererTest {
     @Test void aLevelFrameDrawsSceneryThenPlayThenTheRoomsForeground() {
         Rectangle view = new Rectangle(MOB_X, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
         Level level = harness.room("forest-1", "forest-1-mob", () -> view);
-        TiledMapData map = level.map;
+        TiledMapData map = level.map();
         batch.record(DRAW_LOG);
         level.render(batch, view);
         int count = batch.drawnCount();

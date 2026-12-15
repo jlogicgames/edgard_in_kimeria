@@ -42,8 +42,8 @@ class Forest2NewRoomsTest extends RouteHero {
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), traps = new java.util.ArrayList<>(), threats = new java.util.ArrayList<>();
         java.util.Set<String> trapTypes = java.util.Set.of("LegHold", "ThornRoot", "ThornTuft", "LanceRoot", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus", "Puffball", "Snare");
         java.util.Set<String> threatTypes = java.util.Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie");
-        for (var o : level.map.layer("Collisions")) if (!"Wall".equals(o.type)) solids.add(new Rectangle(o.x, o.y, o.width, o.height));
-        for (var o : level.map.layer("SpawnPoints")) {
+        for (var o : level.map().layer("Collisions")) if (!"Wall".equals(o.type)) solids.add(new Rectangle(o.x, o.y, o.width, o.height));
+        for (var o : level.map().layer("SpawnPoints")) {
             if (trapTypes.contains(o.type)) traps.add(new Rectangle(o.x, o.y, o.width, o.height));
             if (threatTypes.contains(o.type)) threats.add(new Rectangle(o.x, o.y, o.width, o.height));
         }

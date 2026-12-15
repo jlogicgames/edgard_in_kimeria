@@ -104,7 +104,7 @@ class WindRoomsTest {
     private void everyRoom(RoomCheck check) {
         for (String map : MAPS) {
             Level level = harness.roomOf(map, 0);
-            assertTrue(level.map.propBool("wind", false), map + " carries the map property wind");
+            assertTrue(level.worldMap().propBool("wind", false), map + " carries the map property wind");
             for (int room = 0; ; room++) {
                 check.check(level, room);
                 if (!level.hasNextRoom()) break;
@@ -129,7 +129,7 @@ class WindRoomsTest {
         CrownGlintFx glints = level.glints();
         wind.update(STEP);
         for (int d = MID; d < DEPTHS; d++) {
-            var layer = level.map.sceneryLayers.get(WindSpots.layerIndex(level.map, d));
+            var layer = level.worldMap().sceneryLayers.get(WindSpots.layerIndex(level.worldMap(), d));
             glints.setLayerBase(d, ParallaxRenderer.layerBaseX(layer, view.x),
                 ParallaxRenderer.layerBaseY(layer, view.y, ParallaxRenderer.originY(level.currentRoomBounds(), view.height)));
         }
@@ -138,7 +138,7 @@ class WindRoomsTest {
 
     private static List<TiledObject> objectsOfRoom(Level level, int room, Set<String> types) {
         List<TiledObject> found = new ArrayList<>();
-        for (List<TiledObject> group : level.map.objectGroups.values())
+        for (List<TiledObject> group : level.map().objectGroups.values())
             for (TiledObject o : group) if (types.contains(o.type) && level.roomLayout.owner(o) == room) found.add(o);
         return found;
     }
@@ -239,7 +239,7 @@ class WindRoomsTest {
             for (int seed = 0; seed < SEEDS; seed++) {
                 for (int camera = 0; camera < CAMERAS; camera++) {
                     level.wind().reset(seed, bounds.x, bounds.x + bounds.width);
-                    level.glints().start(seed, spots.forRoom(level.map, level.roomLayout, room, VIEW_W), columns.toArray(), boxes);
+                    level.glints().start(seed, spots.forRoom(level.worldMap(), level.roomMaps().get(room), VIEW_W), columns.toArray(), boxes);
                     Rectangle view = view(level, camera);
                     while (level.wind().gust() < 2) frame(level, view);
                     spawned += level.glints().spawned();
@@ -310,7 +310,7 @@ class WindRoomsTest {
             String kind = sheet.name().replace("decor-", "");
             if (sheet.depth() != CROWN || !Decor.kindNames().contains(kind)) continue;
             sheets++;
-            TiledObject crown = level.map.layer("SpawnPoints").stream()
+            TiledObject crown = level.worldMap().layer("SpawnPoints").stream()
                 .filter(o -> "Decor".equals(o.type) && o.prop("kind", "").startsWith("crown")).findFirst().orElseThrow();
             crown.properties.put("kind", kind);
             crown.width = sheet.width();
@@ -321,7 +321,7 @@ class WindRoomsTest {
             for (WindSpots.Patch patch : sheet.patches()) listed.addAll(pixels(patch.x(), patch.y(), patch.runs()));
             for (String mirror : new String[]{"false", "true"}) {
                 crown.properties.put("mirror", mirror);
-                CrownGlintFx.Spots placed = spots.forRoom(level.map, level.roomLayout, room, VIEW_W)[CROWN];
+                CrownGlintFx.Spots placed = spots.forRoom(level.worldMap(), level.roomMaps().get(room), VIEW_W)[CROWN];
                 NoopBatch batch = new NoopBatch();
                 batch.record(1);
                 Decor.fromMap(harness.assets(), crown, "test").render(batch);
@@ -420,13 +420,13 @@ class WindRoomsTest {
         int[] pixels = {0};
         everyRoom((level, room) -> {
             for (int d = MID; d < DEPTHS; d++) {
-                var layer = level.map.sceneryLayers.get(WindSpots.layerIndex(level.map, d));
+                var layer = level.worldMap().sceneryLayers.get(WindSpots.layerIndex(level.worldMap(), d));
                 CrownGlintFx glints = level.glints();
                 for (int spot = 0; spot < glints.spotCount(d); spot++) {
                     for (String pixel : pixels(glints.spotX(d, spot), glints.spotY(d, spot), glints.spotRuns(d, spot))) {
                         String[] xy = pixel.split(",");
-                        int x = Integer.parseInt(xy[0]), y = Integer.parseInt(xy[1]), tile = level.map.tileWidth;
-                        var source = level.map.tileSource(layer.gids[y / tile * layer.columns + x / tile]);
+                        int x = Integer.parseInt(xy[0]), y = Integer.parseInt(xy[1]), tile = level.worldMap().tileWidth;
+                        var source = level.worldMap().tileSource(layer.gids[y / tile * layer.columns + x / tile]);
                         String where = level.currentRoomName() + " depth " + d + " pixel " + pixel;
                         assertNotNull(source, where + " is in an empty cell");
                         Pixmap image = images.computeIfAbsent(source.image(), path -> new Pixmap(Gdx.files.internal(path)));
@@ -447,7 +447,7 @@ class WindRoomsTest {
         Rectangle view = new Rectangle(0, 0, VIEW_W, VIEW_H);
         Level level = harness.room("forest-1", "forest-1-lever", () -> view);
         view.set(view(level, 0));
-        int grove = WindSpots.layerIndex(level.map, GROVE), mid = WindSpots.layerIndex(level.map, MID);
+        int grove = WindSpots.layerIndex(level.worldMap(), GROVE), mid = WindSpots.layerIndex(level.worldMap(), MID);
         assertTrue(grove >= 0 && mid > grove);
         int frames = 0;
         while (level.glints().particles(CROWN).count() == 0 || level.glints().particles(MID).count() == 0
@@ -480,7 +480,7 @@ class WindRoomsTest {
                 level.glints().layerBaseY(d) + p.y(0) + p.glintRuns(0)[1]);
             assertTrue(at > lastOfLayer(batch, level, d == MID ? mid : grove), "depth " + d + " over its own layer");
             int next = (d == MID ? mid : grove) + 1;
-            while (level.map.sceneryLayers.get(next).name.startsWith("cave")) next++; // a forest room does not draw the cave's rock (#873, #960)
+            while (level.worldMap().sceneryLayers.get(next).name.startsWith("cave")) next++; // a forest room does not draw the cave's rock (#873, #960)
             assertTrue(at < firstOfLayer(batch, level, next), "depth " + d + " under the next layer");
         }
     }
@@ -508,18 +508,18 @@ class WindRoomsTest {
                 batch.record(1 << 16);
                 level.render(batch, view);
                 for (int d = MID; d < DEPTHS; d++) {
-                    var layer = level.map.sceneryLayers.get(WindSpots.layerIndex(level.map, d));
+                    var layer = level.worldMap().sceneryLayers.get(WindSpots.layerIndex(level.worldMap(), d));
                     KimeriaParticleSystem p = level.glints().particles(d);
                     for (int i = 0; i < p.count(); i++) {
-                        int column = (int) p.x(i) / level.map.tileWidth, row = (int) p.y(i) / level.map.tileHeight;
+                        int column = (int) p.x(i) / level.worldMap().tileWidth, row = (int) p.y(i) / level.worldMap().tileHeight;
                         float[] run = p.glintRuns(i);
                         // where the cell must lie for the glint's first run to sit on its own pixel
                         TextureRegion cell = layer.cell(column, row);
                         boolean aligned = false;
                         for (int q = 0; q < batch.drawnCount() && !aligned; q++) {
                             if (batch.drawnRegion(q) != Shaders.whiteQuad()) continue;
-                            float left = batch.drawnX(q) - run[0] - (p.x(i) - column * level.map.tileWidth);
-                            float top = batch.drawnY(q) - run[1] - (p.y(i) - row * level.map.tileHeight);
+                            float left = batch.drawnX(q) - run[0] - (p.x(i) - column * level.worldMap().tileWidth);
+                            float top = batch.drawnY(q) - run[1] - (p.y(i) - row * level.worldMap().tileHeight);
                             for (int c = 0; c < batch.drawnCount() && !aligned; c++)
                                 aligned = batch.drawnRegion(c) == cell && Math.abs(batch.drawnX(c) - left) < .001f && Math.abs(batch.drawnY(c) - top) < .001f;
                         }
@@ -540,7 +540,7 @@ class WindRoomsTest {
 
     private static Set<TextureRegion> regions(Level level, int layer) {
         Set<TextureRegion> set = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        for (TextureRegion cell : level.map.sceneryLayers.get(layer).cells) if (cell != null) set.add(cell);
+        for (TextureRegion cell : level.worldMap().sceneryLayers.get(layer).cells) if (cell != null) set.add(cell);
         return set;
     }
 

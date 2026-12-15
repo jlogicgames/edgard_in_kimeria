@@ -2,7 +2,6 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
-import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 import java.util.ArrayList;
@@ -25,15 +24,16 @@ public final class LevelFacts {
     private final List<String> route = new ArrayList<>();
     /** The ids of the coins and of the lore pages (D274), the caves' among them. */
     public final Set<Integer> coins, pages;
-    /** The artifacts of the healer's recipe, the map's {@code ingredients}, e.g. "BAT,MUSHROOM"; a mistyped name fails the load. */
+    /** The artifacts of the healer's recipe, the level's {@code ingredients}, e.g. "BAT,MUSHROOM"; a mistyped name fails the load. */
     public final Set<ItemType> ingredients;
-    /** What the healer asks in coins, the map's {@code coinPrice} (D227); 0 in a level that sells no elixir. */
+    /** What the healer asks in coins, the level's {@code coinPrice} (D227); 0 in a level that sells no elixir. */
     public final int coinPrice;
     public final boolean healerBeforeBoss;
     /** The index of the boss's room, or -1. */
     public final int bossRoom;
 
-    LevelFacts(TiledMapData map, List<RoomMap> rooms) {
+    LevelFacts(LevelPlan plan) {
+        List<RoomMap> rooms = plan.rooms;
         int boss = -1;
         for (int i = 0; i < rooms.size(); i++) {
             RoomMap room = rooms.get(i);
@@ -48,17 +48,14 @@ public final class LevelFacts {
         coins = ids(ItemType.COIN);
         pages = ids(ItemType.PAGE);
         Set<ItemType> recipe = EnumSet.noneOf(ItemType.class);
-        for (String token : map.prop("ingredients", "").split(",")) if (!token.isBlank()) recipe.add(ItemType.fromMapName(token.trim()));
+        for (String token : plan.properties.getOrDefault("ingredients", "").split(",")) if (!token.isBlank()) recipe.add(ItemType.fromMapName(token.trim()));
         ingredients = Collections.unmodifiableSet(recipe);
-        coinPrice = map.propInt("coinPrice", 0);
-        healerBeforeBoss = map.propBool("healerBeforeBoss", false);
+        coinPrice = Integer.parseInt(plan.properties.getOrDefault("coinPrice", "0"));
+        healerBeforeBoss = Boolean.parseBoolean(plan.properties.get("healerBeforeBoss"));
     }
 
-    /** The facts of a level that is not being played; reads its map and drops it. */
-    public static LevelFacts load(Assets assets, String levelName) {
-        TiledMapData map = TiledMapData.load("tiles/" + levelName + ".tmx", assets);
-        return new LevelFacts(map, RoomMap.of(map, new RoomLayout(map)));
-    }
+    /** The facts of a level that is not being played; reads its maps and drops them. */
+    public static LevelFacts load(Assets assets, String levelName) { return new LevelFacts(LevelPlan.load(assets, levelName)); }
 
     private Set<Integer> ids(ItemType type) {
         Set<Integer> ids = new HashSet<>();
