@@ -2489,7 +2489,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Author play-through (2026-11-17):** the answer to (0) is no: the author did not notice that the lift stopped, and asked to keep the room as it is for now, so nothing in the room was changed. The questions as they were asked before the play-through: (0) **"did the player notice that the lift stopped?"**; if not, the stopped lift needs a use that does not create a timing puzzle (open for the author, no design proposed here). (a) the lift's stop is visible and reversible but not needed: nothing in the room makes the player wait for it to stop. A design where the stop
   is required was rejected as a timing puzzle in a teaching room; whether the lift's stop should matter is parked by the author ("leave it like this for now", 2026-11-17), not resolved. (b) The route room is not changed: after the pull a player there still has to notice the lift
   stopped; this room only teaches that the lever does both. Whether that is enough was left to the play-through; the author kept the room as it is. (c) No sound or visual cue was added beyond the existing lever picture (D82's fairy marks the selected target only; [#419](https://github.com/jlogicgames/edgard_in_kimeria/issues/419) extends it).
-- **Details:** [ROOMS.md](ROOMS.md#forest-1-lever-room-418-d86), [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-lever), `Forest1LeverLessonTest`.
+- **Details:** [ROOMS.md](ROOMS.md#forest-1-lever-room-418-d86), [rooms/forest-1-lever.md](rooms/forest-1-lever.md), `Forest1LeverLessonTest`.
 
 ## D87. The fairy points at a linked mechanism that is off screen, and the pulled lever's mechanisms stay marked (#419, 2026-11-17)
 
@@ -2745,7 +2745,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   0.450 at worst, falling 0.438, fallen 0.343 (drawn on the floor line, over the floor tiles), stingers 0.346 (active tier, D76). A first stinger draft with a darker bone tip measured 0.208
   on the mid-blue sky; ink tips are what make them read. Sounds `hive_buzz` (warning), `stinger_rain` (release), `hive_fall`
   (knock-down), generated ([SOUND_DIRECTION.md](SOUND_DIRECTION.md#hanging-hive-365-seeds-6501-6504-d90); seeds 6501-6504, since 3701 is the deadfall creak).
-- **The room** (`forest-1-hive`, card in [ROOM_CARDS.md](ROOM_CARDS.md#forest-1-hive), `Forest1HiveTest`): the floor hive
+- **The room** (`forest-1-hive`, card in [rooms/forest-1-hive.md](rooms/forest-1-hive.md), `Forest1HiveTest`): the floor hive
   first, alone over open floor with the stone by the entrance, then a hive over the static ladder up to the exit ledge
   (period 4.5 s, phase 2). Mastered route 7.12 s from a fresh start, 6.85 to 12.22 s over start offsets of 0 to 9 s with and
   without the assist; a hero who never waits dies in all 45 tested offsets, 3.1 to 7.5 s in (12 at the floor hive, 33 at the
@@ -2792,7 +2792,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Placement (D72).** A new room `forest-fissure` in forest-2 (x 3008-3648, appended at the map's end, which grows from
   188 to 228 tiles; listed after `forest-walls`, so it is played before `forest-canopy`; forest-1 already holds nine rooms,
   forest-2 had three before the boss): one screen, a fissure on open floor met alone, then a second, half a period out of
-  step, under a one-way branch on the step to the exit ledge. Card: [ROOM_CARDS.md, `forest-fissure`](ROOM_CARDS.md#forest-fissure).
+  step, under a one-way branch on the step to the exit ledge. Card: [ROOM_CARDS.md, `forest-fissure`](rooms/forest-fissure.md).
   Every forest-2 room after it moved one index on (canopy 3, boss 4); the tests that walk the level were updated to match,
   none of their thresholds changed.
 - **Measured.** `EmberFissureTest`: a walker who goes when a jet ends passes at every 0.05 s offset, with and without the
@@ -4064,7 +4064,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **Status:** Accepted and built (author, 2026-11-20: "the wolf must be faster and more dangerous than the other enemies";
   2026-11-21: the card and every recommendation of the proposal, the danger-family crimson, the first meeting in forest-2, the art
   with the author's edits to `dead` and `bay`, the sounds with the barks lowered). Placed in `forest-glade`, forest-2's fourth room (the author approved
-  its card on 2026-11-21: [ROOM_CARDS.md](ROOM_CARDS.md#forest-glade), [#331](https://github.com/jlogicgames/edgard_in_kimeria/issues/331)). The lunge is **160 px in 0.25 s**
+  its card on 2026-11-21: [rooms/forest-glade.md](rooms/forest-glade.md), [#331](https://github.com/jlogicgames/edgard_in_kimeria/issues/331)). The lunge is **160 px in 0.25 s**
   (author, 2026-11-21: "Yes, 160"; see Why). Card:
   [GAME_DESIGN.md, "Wolf card"](GAME_DESIGN.md#wolf-card-built-d115-331).
 - **Decision:**
@@ -4935,7 +4935,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   The thin line probe stays: a diving sprite can overlap a corner by a few px, which changes no kill.
 - **Placement (2026-11-26):** `forest-roost`, forest-2's fifth room (640 px, appended at the map's end, listed after
   `forest-glade`): a thorn root, the beetle, a falling stone; the first meeting is under a one-way ledge beside the end of its
-  line, at its height ([ROOM_CARDS.md](ROOM_CARDS.md#forest-roost)). The ledge's right end is within its commit reach and level
+  line, at its height ([rooms/forest-roost.md](rooms/forest-roost.md)). The ledge's right end is within its commit reach and level
   with it: a hero there is dived at along the ledge, and running off it clears the box. Measured with a scripted hero: the route
   5.48 s with and without the assist, safe at every start delay through a whole patrol; contrast along its line 0.315 to 0.826.
 - **Applies to:** the ground beetle shares its effects; D101's flying-beetle line is built as written there.
@@ -5125,7 +5125,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
   - **Art.** `art/objects/monster/mosquito.grid` (six 2×1 frames), outline 0.354 to 0.605 in `forest-hollow` against the
     floor of 0.28 (no threshold changed; the first version's 5×4 sprites measured 0.306 to 0.372).
   - **Sounds.** Seeds 7602 and 7603; the other generated files are unchanged.
-  - **Room.** `forest-hollow`, forest-2's sixth room ([ROOM_CARDS.md](ROOM_CARDS.md#forest-hollow)).
+  - **Room.** `forest-hollow`, forest-2's sixth room ([rooms/forest-hollow.md](rooms/forest-hollow.md)).
 - **Measured (2026-11-27, scripted hero):** a running jump towards the low swarm clears it over 0.55 s of take-offs, after
   it over 0.41 s, from standing never; a hero who stands swinging at an oncoming one dies 0.68 s after the blade first
   reaches it. Every drawn pixel, gathered over two minutes or scattered, lies inside the cloud (no tolerance); from the rim
@@ -5400,7 +5400,7 @@ Times are pinned within 0.1 s by the tests; every route is well inside the 20 s 
 - **D115 amended:** "a jump always works" holds for the lunge only (nothing new starts during a wind-up or a lunge). A jump over a
   chasing wolf is answered by the jump bite or the read. "Every weapon kills it in any state" now excludes the stomp.
 - **Room:** the route is first met in `forest-ridge`, forest-2's seventh room, with the first meeting on a high ledge
-  ([ROOM_CARDS.md](ROOM_CARDS.md#forest-ridge)). The reactions are not introduced one per room: they are every wolf's behaviour
+  ([rooms/forest-ridge.md](rooms/forest-ridge.md)). The reactions are not introduced one per room: they are every wolf's behaviour
   (the author's call, an exception to "one new ability per room" in [#525](https://github.com/jlogicgames/edgard_in_kimeria/issues/525)); `forest-glade` keeps its pocket and its mastered route.
 - **Measured:** `forest-glade`: a hop down in front of the wolf is bitten at 4.62 s (was 4.27 s); a hero who hurries over the branch
   no longer stomps the sprinting wolf and is bitten at 5.92 s. `forest-ridge`: the watched route 12.55 s from every start moment;
@@ -8052,6 +8052,7 @@ points above are met where the text does not say, and what was added:
   3. *`forest-noose-den`:* its scripted route has less than a frame to spare before the last magpie and fails at the new x. The change that converts `forest-4` times the script and the moved pins again. Condition: the cave then passes from every start with the room unchanged; if it does not, it goes back to the author ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).
 - **One exception to "ids never change" (author, 2026-12-15):** `forest-3` held 25 ids twice, in `forest-tumble-cave` and `forest-copse-den`; the second of each pair was renumbered to 9777 to 9801 before the loader came. Accepted cost: in an old save where the bat 9718 of `forest-copse-den` was killed, it is alive again once.
 - **Baseline:** `LevelBaselineTest` and `RoomTracesTest` hold every level, room save and 9,720 seeded runs against `core/src/test/resources/baseline/` (its `README.md`); `./gradlew :lwjgl3:roomPictures` and `tools/compare_pictures.py` compare the pictures.
+- **Room cards (the author's decision of 2026-12-15):** each card is its own file, `docs/rooms/<room>.md` (81 cards, side rooms and caves too), so two people editing two rooms never meet in one file; the card format, the element registry and an index of rooms in play order stay in `ROOM_CARDS.md`. Every x on a card (`Beats`, `pocket at x N`, the notes) is room x, counted from the room's left edge, so a card needs no edit when its level is converted; an old place named as history keeps its map x. `RoomCardsTest`, `RoomRulesTest` and `TrapTeachingRoomTest` read the files and fail a card that is missing, has no room, stands in two places or outside `docs/rooms/`, or is left out of the index; `FirstMeetingPocketTest` adds the room's edge (`RoomEdge.x`) to the card's number, and its two skill-pocket failure cases now fail for their own reason. No rule, number or tolerance changed.
 - **Where it is told:** `ROOMS.md` ("Rooms in Tiled", "Converting a level to one map per room"), `DEVELOPMENT.md` ("Architecture"), `AGENTS.md` ("One map per room"), `kimeria-level-authoring`.
 
 ## D287. One forest-4 camera lights fewer than the any-depth wind floor ([#1033](https://github.com/jlogicgames/edgard_in_kimeria/issues/1033), 2026-12-15, details D162, D163)

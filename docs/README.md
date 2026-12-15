@@ -31,9 +31,9 @@ different scopes; a design decision is not evidence that a feature is implemente
 | [Forest boss](BOSS.md) | The implemented forest encounter: attacks, balance, hit feedback, retry and completion rules. Its values do not automatically apply to future bosses. |
 | [Style system](STYLE_SYSTEM.md) | Entry point to keeping the game in one style (D75): the six design principles, which document, gate and skill own text, traps, rooms, sizes, effects, sound and art, the card-first order of work, and the gates and hooks. |
 | [Trap design system](TRAPS.md) | D71: the visibility rule, the card template, the catalogue the gate reads and every trap's card. |
-| [Room cards](ROOM_CARDS.md) | D72: one card per shipped room in play order, the element registry, the novelty audit. |
+| [Room cards](ROOM_CARDS.md) | D72: the card format, the element registry and the index of rooms in play order; each card is its own file in `docs/rooms/`; the novelty audit. |
 | [Cave drafts](FOREST_CAVES_DRAFTS.md) | The drafts of the Forest's caves (four with a page, four new hell dens, three empty), and the treasure table of the whole Forest, for the author's approval ([#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)). |
-| [Forest plan](FOREST_PLAN.md) | D219: the room-by-room plan of the longer Forest (`forest-2` to `forest-4`, all built), where rooms, coins, ingredients and pages go, and where the plan meets older rules. Approved by the author, 2026-12-11; [room cards](ROOM_CARDS.md) record what is shipped. |
+| [Forest plan](FOREST_PLAN.md) | D219: the room-by-room plan of the longer Forest (`forest-2` to `forest-4`, all built), where rooms, coins, ingredients and pages go, and where the plan meets older rules. Approved by the author, 2026-12-11; [room cards](ROOM_CARDS.md) (one file per room in `docs/rooms/`) record what is shipped. |
 | [Text style](TEXT_STYLE.md) | D74: voices, limits, glossary and the gate for player-facing strings; the findings behind it are in the [text audit](TEXT_AUDIT.md). |
 | [Sound direction](SOUND_DIRECTION.md) | How the crude voice-synth sound effects are generated, auditioned and wired. |
 | [Art direction](ART_DIRECTION.md) | Accepted remake/remaster direction: preserve the original artist's style while improving color, detail and naturalness; references for future artwork. |

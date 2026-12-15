@@ -793,8 +793,8 @@ metrics at the seven RedMob and YellowMob spawns of the three maps): outline 0.3
 above the active 0.28; the gate measures every placed `Beetle`. Code: `entity/enemy/Beetle.java`; tests: `BeetleTest`,
 `BeetleFxTest`, `RemainsTest` (D101), `AllocationBudgetTest.beetleThroughTheRealLevel`. The body keeps the live palette since D117 and is measured
 as active where a beetle can die (outline at least 0.501). Placed (#327, cards approved 2026-11-18): introduced in `forest-1-guard`
-past the tunnel (it crawled at the sound tree's foot in `forest-1-tree` until that room became a reward room, #500) ([ROOM_CARDS.md](ROOM_CARDS.md#forest-1-guard)); repeated in forest-2 on
-the exit ledge of `forest-fissure` ([ROOM_CARDS.md](ROOM_CARDS.md#forest-fissure), approved by the author 2026-11-18).
+past the tunnel (it crawled at the sound tree's foot in `forest-1-tree` until that room became a reward room, #500) ([rooms/forest-1-guard.md](rooms/forest-1-guard.md)); repeated in forest-2 on
+the exit ledge of `forest-fissure` ([rooms/forest-fissure.md](rooms/forest-fissure.md), approved by the author 2026-11-18).
 
 ### Spider card (built, [D102](DECISIONS.md#d102-the-forest-spider-it-hears-notices-and-pounces-at-where-the-hero-stood-make-it-miss-then-strike-328-240-398), [#328](https://github.com/jlogicgames/edgard_in_kimeria/issues/328); climbing and the silk drop, [D103](DECISIONS.md#d103-the-forest-spider-climbs-and-drops-a-route-of-floors-walls-and-a-silk-thread-two-strikes-one-tell-483-328), [#483](https://github.com/jlogicgames/edgard_in_kimeria/issues/483))
 
@@ -960,7 +960,7 @@ fixed reach and timings, so the same dodge works on every retry (D7); the assist
 This card is the wolf as first built (D115). The **develop** below (D158, [D165](DECISIONS.md#d165-the-wolf-is-not-stomped-for-free-a-stomp-only-in-its-recovery-and-a-bite-off-the-perch-525-amends-d158-d115-2026-11-28), [#525](https://github.com/jlogicgames/edgard_in_kimeria/issues/525)) changes it: the stomp kills only a recovering
 wolf, it answers jumps and swings, it bays standing back from a perch and bites a hero coming off it, and a routed wolf leaps steps
 and gaps; where a row here disagrees with it, the develop card holds. Its first
-meeting is a refuge pocket in `forest-glade`, forest-3's second room ([ROOM_CARDS.md](ROOM_CARDS.md#forest-glade); the author approved
+meeting is a refuge pocket in `forest-glade`, forest-3's second room ([rooms/forest-glade.md](rooms/forest-glade.md); the author approved
 the card on 2026-11-21): a one-way branch above its floor (32 px as built, 64 px since D167), at the near end of its range, out of its reach but in its sight, from
 which the hero watches it trot, notice him, sprint up, stand back and bay, give up and trot back (D105). The ledge of that pocket is a one-way
 platform: a solid block's face cuts its sight at eye height, so a hero standing on a block beyond its face is not seen (the room's
@@ -1032,12 +1032,12 @@ floor, nothing of the entrance, exit or checkpoints in its sight, 64 px of headr
 over every link. It does not see over a step it stands below (the face is at its eye height); it hears there.
 
 **Rooms.** The reactions are every wolf's. The route is first met in `forest-ridge`, forest-3's fifth room
-([ROOM_CARDS.md](ROOM_CARDS.md#forest-ridge)), from a one-way ledge 64 px up (32 before D167); the wolf comes down its route toward him, and the flat
+([rooms/forest-ridge.md](rooms/forest-ridge.md)), from a one-way ledge 64 px up (32 before D167); the wolf comes down its route toward him, and the flat
 floor between the ledge and the first mound is where a walk forward meets it (D165). `forest-glade` keeps its pocket (a hero standing on the
 branch). Both rooms' mastered route (D165): wait on the perch until it bays, step off, stop in the air as it leaps, strike it as it
 recovers. **Played by the author 2026-11-28** in the web build, both rooms: much better, fair and audible, to be kept as it is; long
 waits on the ridge ledge are accepted; noted, with no change asked, that beating it with a jump is still not hard. The walks that
-still pass it unharmed are measured in D165 (for the 14x28 hero, D166 and the 182 px lunge: [ROOM_CARDS.md](ROOM_CARDS.md#forest-ridge); played by the author 2026-12-01, #721). The build played predates the rule that it never rests off its floor, so that rule was
+still pass it unharmed are measured in D165 (for the 14x28 hero, D166 and the 182 px lunge: [rooms/forest-ridge.md](rooms/forest-ridge.md); played by the author 2026-12-01, #721). The build played predates the rule that it never rests off its floor, so that rule was
 not part of the verdict; on desktop it was checked only by the agent's scripted harness. Sounds (seeds 7312 to 7316, [SOUND_DIRECTION.md](SOUND_DIRECTION.md)). Code: `entity/enemy/Wolf.java` (`Wolf.Route`),
 `effects/WolfFx.java`; tests: `WolfDevelopTest`, `WolfFloorTest`, `ForestRidgeTest`, `ForestGladeTest`, `FirstMeetingPocketTest.forestRidgeTheWolfLeaps`,
 `AllocationBudgetTest`, `check_contrast.py` (the wolf along its legs, its leap and fall off the floor).
@@ -1096,7 +1096,7 @@ A one-way ledge stands across the beetle's line: it flies over it and sinks behi
 under that ledge: the hero stands there while it hears him, flies up and hangs over him, and cannot commit, because the ledge
 cuts its dive. Beside the ledge and on it he is dived at and can get out of the blast's reach. The author approved the room on
 2026-11-26 and the flight over the ledge on 2026-11-27. Card, sketch and measured times:
-[ROOM_CARDS.md](ROOM_CARDS.md#forest-roost).
+[rooms/forest-roost.md](rooms/forest-roost.md).
 
 ### Mosquito swarm card (built, [D151](DECISIONS.md#d151-the-forest-mosquito-swarm-it-flies-like-the-bat-the-sword-only-scatters-it-and-a-stomp-kills-the-hero-645-240), [#645](https://github.com/jlogicgames/edgard_in_kimeria/issues/645))
 
@@ -1150,7 +1150,7 @@ line, with a **stone** beside the hero: the swarm is seen flying and cannot reac
 jumped, and the second swarm is still off screen. A fireball works too; the route needs neither. Mastered route 11.38 s
 (scripted hero, `RoomReplayTest`, 2026-12-11). The author checked the room in the game and accepted it before the
 re-tune (2026-11-28, #645). Card, sketch and measured times:
-[ROOM_CARDS.md](ROOM_CARDS.md#forest-hollow).
+[rooms/forest-hollow.md](rooms/forest-hollow.md).
 
 ### Mob card: the RedMob and the YellowMob (built, [D173](DECISIONS.md#d173-walking-monsters-are-their-own-warning-the-forest-mobs-walk-their-ground-and-notice-the-hero-240-2026-11-30-amends-d58-d100), [#240](https://github.com/jlogicgames/edgard_in_kimeria/issues/240))
 
@@ -1190,7 +1190,7 @@ straight walker who never swings was hit with the rhythm of the object id, so th
 Tiled property `rhythm` (here 9) replaces the object id as the seed. With it the 5.23 s route passes again without a swing;
 a probe of start delays 0 to 10 s in 0.1 s steps passed 98 of 101 without a swing (a one-off measurement, 2026-11-30).
 Standing on the middle of the log is no longer a death: the walking mob is under that jump and is stomped
-([ROOM_CARDS.md](ROOM_CARDS.md#forest-1-mob)).
+([rooms/forest-1-mob.md](rooms/forest-1-mob.md)).
 
 Code: `entity/enemy/WalkingMob.java` (the walk, the notice, the chase and the alert), `RedMob.java`, `YellowMob.java`; the
 notice frames are in `art/objects/enemy/red-mob.grid` and `yellow-mob.grid` (sheet cells (0, 3) and (1, 3)). Tests:

@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The two room rules of the seventh playtest (D270): D271 (#971), every room asks for jumps, and D272 (#972), no two rooms in a row share a shape.
- * Both read {@code docs/ROOM_CARDS.md} like {@link RoomCardsTest}. The jump count of a card is pinned by the route test it names
+ * Both read the cards ({@code docs/rooms/<room>.md}) like {@link RoomCardsTest}. The jump count of a card is pinned by the route test it names
  * ({@link RouteJumps}); the shape is checked against the map where the map can show it. Rooms that were below a rule when it landed stand in
  * {@link #JUMP_RATCHET} and {@link #SHAPE_RATCHET}, which only shrink until the level reworks (#973, #974, #975) land.
  */
@@ -233,7 +233,7 @@ class RoomRulesTest {
     // ---- the shipped rooms ----
 
     private static Map<String, Map<String, String>> shippedCards() throws IOException {
-        return RoomCardsTest.cards(Files.readString(RoomCardsTest.root().resolve("docs/ROOM_CARDS.md")));
+        return RoomCardsTest.cards(RoomCardsTest.shippedCardText());
     }
 
     private static java.util.function.Function<String, String> shippedSources() throws IOException {
@@ -248,7 +248,7 @@ class RoomRulesTest {
 
     @Test void everyOrdinaryRoomAsksForItsJumps() throws IOException {
         List<String> problems = jumpProblems(shippedCards(), shippedSources(), JUMP_RATCHET);
-        assertTrue(problems.isEmpty(), "docs/ROOM_CARDS.md breaks the jump rule (D271):\n  " + String.join("\n  ", problems));
+        assertTrue(problems.isEmpty(), "docs/rooms/ breaks the jump rule (D271):\n  " + String.join("\n  ", problems));
     }
 
     @Test void theJumpRatchetOnlyShrinks() {
@@ -258,7 +258,7 @@ class RoomRulesTest {
     @Test void everyCardNamesAShapeAndNoLevelRepeatsOne() throws IOException {
         Map<String, Map<String, String>> cards = shippedCards();
         List<String> problems = shapeProblems(cards, roomsByLevel(cards), SHAPE_RATCHET);
-        assertTrue(problems.isEmpty(), "docs/ROOM_CARDS.md breaks the shape rule (D272):\n  " + String.join("\n  ", problems));
+        assertTrue(problems.isEmpty(), "docs/rooms/ breaks the shape rule (D272):\n  " + String.join("\n  ", problems));
     }
 
     @Test void theShapeRatchetOnlyShrinks() {

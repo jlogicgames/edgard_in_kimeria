@@ -77,6 +77,7 @@ val sweepTest = tasks.register<Test>("sweepTest") {
         include(mine.flatMap { listOf("**/$it.class", "**/$it\$*.class") })
     }
     inputs.file("../docs/ROOM_CARDS.md").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("../docs/rooms").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../docs/TRAPS.md").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../tools/text_style.json").withPathSensitivity(PathSensitivity.RELATIVE)
     // Not in parallel with :core:test: the same test JVMs would fight for the cores, and allocationTest wants a quiet machine.
@@ -124,8 +125,9 @@ tasks.test {
     finalizedBy(allocationTest)
     exclude(allocationTestClasses)
     // Tests that read a document or a data file outside the source sets (D75): an edit to that file alone must rerun
-    // them. RoomCardsTest (D72) and TrapCatalogTest (D71) read both docs; HealerDialogueTest reads the text-style data.
+    // them. RoomCardsTest (D72) and TrapCatalogTest (D71) read both docs (the cards are the files of docs/rooms); HealerDialogueTest reads the text-style data.
     inputs.file("../docs/ROOM_CARDS.md").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("../docs/rooms").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../docs/TRAPS.md").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file("../tools/text_style.json").withPathSensitivity(PathSensitivity.RELATIVE)
 }
