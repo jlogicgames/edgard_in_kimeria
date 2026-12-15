@@ -1,6 +1,5 @@
 package com.jlogicsoftware.kimeria.effects;
 
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
 
@@ -24,7 +23,7 @@ import com.badlogic.gdx.math.RandomXS128;
  * {@link #lineSpeck} runs down its dive line, and {@link #burstAt} is a half dome off the surface that cuts its blast, every
  * particle flying up and away from it, or an oval one in the air.
  */
-public final class BeetleFx {
+public final class BeetleFx extends TwoPoolFx {
     /**
      * Measured peaks (BeetleFxTest: three beetles winding up 0.1 s apart at the assist's 0.8 s warning and bursting while three
      * others die, 40 seeds, 30/60/144 fps): 69 soft, 319 hard since the burst of #559 (the halo, embers and chips; 67 and 192 before); three
@@ -57,15 +56,12 @@ public final class BeetleFx {
     /** An oval burst keeps its particles this far inside the blast's upper and lower edges. */
     private static final float AIR_INSET = 2;
 
-    private static final float WHITE = 1f;
-    private static final int RED = 0, GREEN = 1, BLUE = 2;
-    private static final float[] PALE = {.847f, .839f, .910f}, GREY = {.604f, .592f, .678f}, DARK = {.357f, .345f, .439f};
+    private static final float[] DARK = {.357f, .345f, .439f};
     private static final float[] SHELL = {.525f, .063f, .122f}, SHELL_LIT = {.612f, .125f, .314f};
     private static final float[] BODY_EDGE = {.043f, .031f, .078f}, BODY_SHELL = {.525f, .063f, .122f};
     private static final float[] BODY_LIT = {.612f, .125f, .314f}, BODY_GLINT = {.722f, .353f, .502f};
     /** The beetle body's crumble chips (D101, {@link RemainsFx#crumble}): beetle-body.grid's contour, shell, lit shell and glint. */
     public static final float[][] SHELL_CHIPS = {BODY_SHELL, BODY_EDGE, BODY_LIT, BODY_GLINT};
-    private static final float[] WHITE_RGB = {WHITE, WHITE, WHITE};
 
     // Wind-up specks: 2 px squares, the ground beetle's born on the rim of its dome (D149), drawn in to the body. Brighter
     // since the look check of 2026-11-18: a third white, most of the rest pale, few grey.
@@ -97,26 +93,11 @@ public final class BeetleFx {
 
     // Death (a fireball or a stone): a pale poof in a ring, larger and longer since the look check of 2026-11-18 so it outlasts the
     // fireball's ring (the beetle starts it a moment after the hit), and five shell chips knocked out to the floor.
-    private static final int POOF = 12, CHIPS = 5;
-    /** One puff in this many is grey, the rest pale: the poof reads lighter than the fireball's ring behind it. */
-    private static final int POOF_GREY_EVERY = 3;
-    private static final float POOF_DIST_MIN = 10, POOF_DIST_MAX = 16, POOF_LIFE_MIN = .4f, POOF_LIFE_MAX = .55f;
-    private static final float POOF_SIZE_MIN = 5, POOF_SIZE_MAX = 8, POOF_ANGLE_JITTER = 15, CIRCLE = 360;
+    private static final Poof POOF = new Poof(12, 10, 16, 5, 8);
+    private static final int CHIPS = 5;
     private static final float CHIP_SPREAD = 6, CHIP_DRIFT = 12, CHIP_LIFE = .45f, CHIP_SIZE_MIN = 1, CHIP_SIZE_MAX = 2, CHIP_FLOOR_INSET = 1;
 
-    private final KimeriaParticleSystem soft, hard;
-
-    public BeetleFx(long seed) {
-        soft = new KimeriaParticleSystem(SOFT_CAPACITY, seed);
-        hard = new KimeriaParticleSystem(HARD_CAPACITY, seed ^ HARD_SEED_MIX);
-    }
-
-    /** The flash, steam and poof ({@link SoftDot}). */
-    public KimeriaParticleSystem soft() { return soft; }
-    /** Specks, spray and chips ({@link Shaders#whiteQuad()}). */
-    public KimeriaParticleSystem hard() { return hard; }
-
-    private static float range(RandomXS128 random, float min, float max) { return min + random.nextFloat() * (max - min); }
+    public BeetleFx(long seed) { super(SOFT_CAPACITY, HARD_CAPACITY, seed, HARD_SEED_MIX); }
 
     /**
      * One wind-up speck for a beetle whose body is centred on {@code centreX} and stands on {@code floorY}: born on the rim of
@@ -355,15 +336,7 @@ public final class BeetleFx {
 
     /** The death of a beetle centred on ({@code centreX}, {@code centreY}) standing on {@code floorY}: a grey poof and chips. */
     public void poof(float centreX, float centreY, float floorY) {
-        RandomXS128 random = soft.random();
-        for (int i = 0; i < POOF; i++) {
-            float angle = i * (CIRCLE / (float) POOF) + range(random, -POOF_ANGLE_JITTER, POOF_ANGLE_JITTER);
-            float dist = range(random, POOF_DIST_MIN, POOF_DIST_MAX);
-            float[] c = i % POOF_GREY_EVERY == 0 ? GREY : PALE;
-            soft.spawn(KimeriaParticleSystem.KIND_SMOKE, centreX, centreY, centreX + MathUtils.cosDeg(angle) * dist,
-                centreY + MathUtils.sinDeg(angle) * dist, range(random, POOF_LIFE_MIN, POOF_LIFE_MAX),
-                range(random, POOF_SIZE_MIN, POOF_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
-        }
+        poof(POOF, centreX, centreY);
         RandomXS128 chipRandom = hard.random();
         for (int i = 0; i < CHIPS; i++) {
             float x = centreX + range(chipRandom, -CHIP_SPREAD, CHIP_SPREAD);
@@ -371,22 +344,5 @@ public final class BeetleFx {
             hard.spawn(KimeriaParticleSystem.KIND_GRIT, x, centreY, x + range(chipRandom, -CHIP_DRIFT, CHIP_DRIFT), floorY - CHIP_FLOOR_INSET,
                 CHIP_LIFE, range(chipRandom, CHIP_SIZE_MIN, CHIP_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
         }
-    }
-
-    public void update(float dt) {
-        soft.update(dt);
-        hard.update(dt);
-    }
-
-    /** Flash, steam and poof, then the specks, spray and chips on top; the shared regions are fetched only when something is alive. */
-    public void render(Batch batch) {
-        if (soft.count() > 0) soft.render(batch, SoftDot.region());
-        if (hard.count() > 0) hard.render(batch, Shaders.whiteQuad());
-    }
-
-    /** Room change, retry and level restart: nothing carries over. */
-    public void clear() {
-        soft.clear();
-        hard.clear();
     }
 }

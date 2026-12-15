@@ -1,7 +1,5 @@
 package com.jlogicsoftware.kimeria.effects;
 
-import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
 
 /**
@@ -18,7 +16,7 @@ import com.badlogic.gdx.math.RandomXS128;
  * death's flecks (the danger family, #236), and its body's live palette for the body's crumble (D117) ({@link #SPIDER_CHIPS}). No reserved hue. Cosmetic: nothing reads it back. World Y grows downward: a rising particle ends at
  * a smaller Y. Particles advance only in {@link #update}, so pause freezes them.
  */
-public final class SpiderFx {
+public final class SpiderFx extends TwoPoolFx {
     /**
      * Measured peaks (SpiderFxTest: three spiders winding up 0.1 s apart at the assist's 0.5 s warning, leaping and biting,
      * while three others die, 40 seeds, 30/60/144 fps): 50 soft, 83 hard; with at least 25 % headroom. A full pool only drops
@@ -27,10 +25,6 @@ public final class SpiderFx {
     public static final int SOFT_CAPACITY = 64, HARD_CAPACITY = 112;
     private static final long HARD_SEED_MIX = 0x9E3779B97F4A7C15L;
 
-    private static final float WHITE = 1f;
-    private static final int RED = 0, GREEN = 1, BLUE = 2;
-    private static final float[] WHITE_RGB = {WHITE, WHITE, WHITE};
-    private static final float[] PALE = {.847f, .839f, .910f}, GREY = {.604f, .592f, .678f}, DUST = {.420f, .353f, .227f};
     private static final float[] CRIMSON = {.525f, .063f, .122f}, LEG = {.690f, .486f, .549f};
     private static final float[] BODY_ABDOMEN = {.525f, .063f, .122f}, BODY_HEAD = {.416f, .055f, .118f};
     private static final float[] BODY_LEG = {.690f, .486f, .549f}, BODY_FANG = {.910f, .878f, .800f};
@@ -48,18 +42,14 @@ public final class SpiderFx {
     private static final float LINE_SIZE = 1, LINE_LIFE = .3f;
 
     // Bite (hit or miss, D93): two white fang glints and a puff of floor dust.
-    private static final int FANG_GLINTS = 2, BITE_DUST = 4;
+    private static final int FANG_GLINTS = 2;
     private static final float FANG_SIZE = 7, FANG_LIFE = .1f, FANG_SPREAD = 2, FANG_ABOVE_FLOOR = 4;
-    private static final float BITE_DUST_HALF_WIDTH = 6, BITE_DUST_LOW = 1, BITE_DUST_HIGH = 3, BITE_DUST_RISE_MIN = 3, BITE_DUST_RISE_MAX = 6;
-    private static final float BITE_DUST_LIFE_MIN = .25f, BITE_DUST_LIFE_MAX = .35f, BITE_DUST_SIZE_MIN = 3, BITE_DUST_SIZE_MAX = 5;
+    private static final Dust BITE_DUST = new Dust(4, 6, 1, 3, 3, 6, .25f, .35f, 3, 5);
 
     // Death (a fireball, a stone, the sword or a stomp): a pale poof in a ring and a few leg flecks to the floor.
-    private static final int POOF = 12, FLECKS = 4;
-    /** One puff in this many is grey, the rest pale: the poof reads lighter than the fireball's ring behind it. */
-    private static final int POOF_GREY_EVERY = 3;
-    private static final float POOF_DIST_MIN = 10, POOF_DIST_MAX = 16, POOF_LIFE_MIN = .4f, POOF_LIFE_MAX = .55f;
-    private static final float POOF_SIZE_MIN = 5, POOF_SIZE_MAX = 8, POOF_ANGLE_JITTER = 15, CIRCLE = 360;
-    private static final float FLECK_SPREAD = 8, FLECK_DRIFT = 10, FLECK_LIFE = .45f, FLECK_SIZE = 1, FLECK_FLOOR_INSET = 1;
+    private static final Poof POOF = new Poof(12, 10, 16, 5, 8);
+    private static final float FLECK_FLOOR_INSET = 1;
+    private static final Fall FLECKS = new Fall(4, 8, 10, .45f, 1, new float[][] {LEG, CRIMSON});
 
     // The silk drop (#483, D103): the wind-up glints run down the drop column to the thread's end; specks shed from the thread
     // as it pays out; a snapped thread sheds a few specks that drift down.
@@ -67,19 +57,7 @@ public final class SpiderFx {
     private static final int SNAP_SPECKS = 5;
     private static final float SNAP_FALL_MIN = 10, SNAP_FALL_MAX = 22, SNAP_LIFE_MIN = .35f, SNAP_LIFE_MAX = .55f, SNAP_DRIFT = 4;
 
-    private final KimeriaParticleSystem soft, hard;
-
-    public SpiderFx(long seed) {
-        soft = new KimeriaParticleSystem(SOFT_CAPACITY, seed);
-        hard = new KimeriaParticleSystem(HARD_CAPACITY, seed ^ HARD_SEED_MIX);
-    }
-
-    /** Fang glints, dust and poof ({@link SoftDot}). */
-    public KimeriaParticleSystem soft() { return soft; }
-    /** Silk glints, the silk line and flecks ({@link Shaders#whiteQuad()}). */
-    public KimeriaParticleSystem hard() { return hard; }
-
-    private static float range(RandomXS128 random, float min, float max) { return min + random.nextFloat() * (max - min); }
+    public SpiderFx(long seed) { super(SOFT_CAPACITY, HARD_CAPACITY, seed, HARD_SEED_MIX); }
 
     /**
      * One wind-up silk glint for a spider whose fangs are at {@code fangX}, its bite to land at {@code spotX}, standing on
@@ -135,49 +113,12 @@ public final class SpiderFx {
             float x = fangX + (i == 0 ? -FANG_SPREAD : FANG_SPREAD);
             soft.spawn(KimeriaParticleSystem.KIND_GLOW, x, y, x, y, FANG_LIFE, FANG_SIZE, WHITE, WHITE, WHITE);
         }
-        RandomXS128 random = soft.random();
-        for (int i = 0; i < BITE_DUST; i++) {
-            float x = fangX + range(random, -BITE_DUST_HALF_WIDTH, BITE_DUST_HALF_WIDTH), dy = floorY - range(random, BITE_DUST_LOW, BITE_DUST_HIGH);
-            float[] c = (i & 1) == 0 ? DUST : GREY;
-            soft.spawn(KimeriaParticleSystem.KIND_SMOKE, x, dy, x, dy - range(random, BITE_DUST_RISE_MIN, BITE_DUST_RISE_MAX),
-                range(random, BITE_DUST_LIFE_MIN, BITE_DUST_LIFE_MAX), range(random, BITE_DUST_SIZE_MIN, BITE_DUST_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
-        }
+        dust(BITE_DUST, fangX, floorY);
     }
 
     /** The death of a spider centred on ({@code centreX}, {@code centreY}) standing on {@code floorY}: a pale poof and flecks. */
     public void poof(float centreX, float centreY, float floorY) {
-        RandomXS128 random = soft.random();
-        for (int i = 0; i < POOF; i++) {
-            float angle = i * (CIRCLE / (float) POOF) + range(random, -POOF_ANGLE_JITTER, POOF_ANGLE_JITTER);
-            float dist = range(random, POOF_DIST_MIN, POOF_DIST_MAX);
-            float[] c = i % POOF_GREY_EVERY == 0 ? GREY : PALE;
-            soft.spawn(KimeriaParticleSystem.KIND_SMOKE, centreX, centreY, centreX + MathUtils.cosDeg(angle) * dist,
-                centreY + MathUtils.sinDeg(angle) * dist, range(random, POOF_LIFE_MIN, POOF_LIFE_MAX),
-                range(random, POOF_SIZE_MIN, POOF_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
-        }
-        RandomXS128 fleckRandom = hard.random();
-        for (int i = 0; i < FLECKS; i++) {
-            float x = centreX + range(fleckRandom, -FLECK_SPREAD, FLECK_SPREAD);
-            float[] c = (i & 1) == 0 ? LEG : CRIMSON;
-            hard.spawn(KimeriaParticleSystem.KIND_GRIT, x, centreY, x + range(fleckRandom, -FLECK_DRIFT, FLECK_DRIFT), floorY - FLECK_FLOOR_INSET,
-                FLECK_LIFE, FLECK_SIZE, c[RED], c[GREEN], c[BLUE]);
-        }
-    }
-
-    public void update(float dt) {
-        soft.update(dt);
-        hard.update(dt);
-    }
-
-    /** Glints, dust and poof, then the silk and flecks on top; the shared regions are fetched only when something is alive. */
-    public void render(Batch batch) {
-        if (soft.count() > 0) soft.render(batch, SoftDot.region());
-        if (hard.count() > 0) hard.render(batch, Shaders.whiteQuad());
-    }
-
-    /** Room change, retry and level restart: nothing carries over. */
-    public void clear() {
-        soft.clear();
-        hard.clear();
+        poof(POOF, centreX, centreY);
+        fall(FLECKS, centreX, centreY, floorY - FLECK_FLOOR_INSET);
     }
 }

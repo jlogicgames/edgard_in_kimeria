@@ -1,6 +1,5 @@
 package com.jlogicsoftware.kimeria.effects;
 
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
 
@@ -18,7 +17,7 @@ import com.badlogic.gdx.math.RandomXS128;
  * ({@link #MAGPIE_CHIPS}). No reserved hue. Cosmetic: nothing reads it back. World Y grows downward: a falling particle ends at a
  * larger Y. Particles advance only in {@link #update}, so pause freezes them.
  */
-public final class MagpieFx {
+public final class MagpieFx extends TwoPoolFx {
     /**
      * Measured peaks (MagpieFxTest: three magpies throwing 0.1 s apart at the assist's longest warning, their cones shedding sparks
      * and bursting, a fourth cone cut and a fifth steamed, and three magpies dying, 40 seeds, 30/60/144 fps), with at least 25 %
@@ -27,15 +26,13 @@ public final class MagpieFx {
     public static final int SOFT_CAPACITY = 72, HARD_CAPACITY = 128;
     private static final long HARD_SEED_MIX = 0x2545F4914F6CDD1DL;
 
-    private static final int RED = 0, GREEN = 1, BLUE = 2;
     private static final float[] CONE_DARK = {.353f, .118f, .078f}, CONE_MID = {.604f, .227f, .110f}, CONE_TIP = {1f, .420f, .341f},
         CONE_LIGHT = {1f, .690f, .541f};
-    private static final float[] PALE = {.847f, .839f, .910f}, GREY = {.604f, .592f, .678f}, DUST = {.420f, .353f, .227f};
-    private static final float[] VIOLET = {.165f, .133f, .314f}, VIOLET_LIGHT = {.251f, .216f, .486f}, WHITE = {.957f, .941f, 1f}, WHITE_SHADE = {.784f, .769f, .910f};
+    private static final float[] VIOLET = {.165f, .133f, .314f}, VIOLET_LIGHT = {.251f, .216f, .486f}, WHITE_PATCH = {.957f, .941f, 1f}, WHITE_SHADE = {.784f, .769f, .910f};
     /** The magpie body's crumble chips (D101, {@link RemainsFx#crumble}): magpie-body.grid's back, its lit back, the white patch and its shade. */
-    public static final float[][] MAGPIE_CHIPS = {VIOLET, WHITE, VIOLET_LIGHT, WHITE_SHADE};
+    public static final float[][] MAGPIE_CHIPS = {VIOLET, WHITE_PATCH, VIOLET_LIGHT, WHITE_SHADE};
     private static final float[][] CONE_CHIPS = {CONE_DARK, CONE_MID, CONE_TIP, CONE_LIGHT};
-    private static final float[][] DEATH_FEATHERS = {VIOLET, WHITE, VIOLET_LIGHT, WHITE_SHADE};
+    private static final float[][] DEATH_FEATHERS = {VIOLET, WHITE_PATCH, VIOLET_LIGHT, WHITE_SHADE};
 
     // The cone's sparks: 1 px, shed behind it as it flies, falling a few px and fading.
     private static final float SPARK_SIZE = 1, SPARK_LIFE = .22f, SPARK_DRIFT = 2.5f, SPARK_FALL = 5;
@@ -53,28 +50,13 @@ public final class MagpieFx {
 
     // Fire takes the cone: a puff of steam rising, then the pieces of a cut.
     private static final int STEAM = 4;
-    private static final float STEAM_RISE_MIN = 6, STEAM_RISE_MAX = 12, STEAM_DRIFT = 4, STEAM_LIFE_MIN = .3f, STEAM_LIFE_MAX = .45f;
-    private static final float STEAM_SIZE_MIN = 3, STEAM_SIZE_MAX = 5;
 
     // The magpie's death: a pale poof in a ring and a few feathers to the floor line.
-    private static final int POOF = 10, FEATHERS = 5;
-    private static final int POOF_GREY_EVERY = 3;
-    private static final float POOF_DIST_MIN = 8, POOF_DIST_MAX = 14, POOF_LIFE_MIN = .4f, POOF_LIFE_MAX = .55f, POOF_SIZE_MIN = 5, POOF_SIZE_MAX = 8;
-    private static final float POOF_ANGLE_JITTER = 15, FEATHER_SPREAD = 9, FEATHER_DRIFT = 10, FEATHER_FALL = 18, FEATHER_LIFE = .6f, FEATHER_SIZE = 1.5f;
+    private static final Poof POOF = new Poof(10, 8, 14, 5, 8);
+    private static final float FEATHER_FALL = 18;
+    private static final Fall FEATHERS = new Fall(5, 9, 10, .6f, 1.5f, DEATH_FEATHERS);
 
-    private final KimeriaParticleSystem soft, hard;
-
-    public MagpieFx(long seed) {
-        soft = new KimeriaParticleSystem(SOFT_CAPACITY, seed);
-        hard = new KimeriaParticleSystem(HARD_CAPACITY, seed ^ HARD_SEED_MIX);
-    }
-
-    /** The landing's dust, the steam and the poof ({@link SoftDot}). */
-    public KimeriaParticleSystem soft() { return soft; }
-    /** Sparks, scales, feathers and chips ({@link Shaders#whiteQuad()}). */
-    public KimeriaParticleSystem hard() { return hard; }
-
-    private static float range(RandomXS128 random, float min, float max) { return min + random.nextFloat() * (max - min); }
+    public MagpieFx(long seed) { super(SOFT_CAPACITY, HARD_CAPACITY, seed, HARD_SEED_MIX); }
 
     /** One spark shed by the cone in flight at ({@code x}, {@code y}): it falls a few px and fades. */
     public void spark(float x, float y, boolean tip) {
@@ -118,47 +100,13 @@ public final class MagpieFx {
 
     /** Fire takes the cone at ({@code x}, {@code y}): a puff of steam rises, and its pieces fly apart. */
     public void steam(float x, float y) {
-        RandomXS128 random = soft.random();
-        for (int i = 0; i < STEAM; i++) {
-            float[] c = (i & 1) == 0 ? PALE : GREY;
-            soft.spawn(KimeriaParticleSystem.KIND_SMOKE, x, y, x + range(random, -STEAM_DRIFT, STEAM_DRIFT), y - range(random, STEAM_RISE_MIN, STEAM_RISE_MAX),
-                range(random, STEAM_LIFE_MIN, STEAM_LIFE_MAX), range(random, STEAM_SIZE_MIN, STEAM_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
-        }
+        steamUp(STEAM, x, y);
         cut(x, y);
     }
 
     /** The death of a magpie centred on ({@code centreX}, {@code centreY}): a pale poof and feathers drifting down. */
     public void poof(float centreX, float centreY) {
-        RandomXS128 random = soft.random();
-        for (int i = 0; i < POOF; i++) {
-            float angle = i * (CIRCLE / (float) POOF) + range(random, -POOF_ANGLE_JITTER, POOF_ANGLE_JITTER), dist = range(random, POOF_DIST_MIN, POOF_DIST_MAX);
-            float[] c = i % POOF_GREY_EVERY == 0 ? GREY : PALE;
-            soft.spawn(KimeriaParticleSystem.KIND_SMOKE, centreX, centreY, centreX + MathUtils.cosDeg(angle) * dist, centreY + MathUtils.sinDeg(angle) * dist,
-                range(random, POOF_LIFE_MIN, POOF_LIFE_MAX), range(random, POOF_SIZE_MIN, POOF_SIZE_MAX), c[RED], c[GREEN], c[BLUE]);
-        }
-        RandomXS128 featherRandom = hard.random();
-        for (int i = 0; i < FEATHERS; i++) {
-            float x = centreX + range(featherRandom, -FEATHER_SPREAD, FEATHER_SPREAD);
-            float[] c = DEATH_FEATHERS[i % DEATH_FEATHERS.length];
-            hard.spawn(KimeriaParticleSystem.KIND_GRIT, x, centreY, x + range(featherRandom, -FEATHER_DRIFT, FEATHER_DRIFT), centreY + FEATHER_FALL, FEATHER_LIFE,
-                FEATHER_SIZE, c[RED], c[GREEN], c[BLUE]);
-        }
-    }
-
-    public void update(float dt) {
-        soft.update(dt);
-        hard.update(dt);
-    }
-
-    /** Dust, steam and poof, then the sparks, scales and feathers on top; the shared regions are fetched only when something is alive. */
-    public void render(Batch batch) {
-        if (soft.count() > 0) soft.render(batch, SoftDot.region());
-        if (hard.count() > 0) hard.render(batch, Shaders.whiteQuad());
-    }
-
-    /** Room change, retry and level restart: nothing carries over. */
-    public void clear() {
-        soft.clear();
-        hard.clear();
+        poof(POOF, centreX, centreY);
+        fall(FEATHERS, centreX, centreY, centreY + FEATHER_FALL);
     }
 }

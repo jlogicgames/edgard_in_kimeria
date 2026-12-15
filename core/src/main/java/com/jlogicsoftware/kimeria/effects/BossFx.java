@@ -1,6 +1,5 @@
 package com.jlogicsoftware.kimeria.effects;
 
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
 import com.jlogicsoftware.kimeria.entity.enemy.BossAttacks;
@@ -20,7 +19,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.BossAttacks;
  * ends inside the zone (a soft blob's drawn box lies in the zone's box while it is seen). Cosmetic: nothing reads it back. World
  * Y grows downward: a rising particle ends at a smaller Y.
  */
-public final class BossFx {
+public final class BossFx extends TwoPoolFx {
     /**
      * Measured peaks (BossFxTest, 40 seeds at 30/60/144 fps, both warning lengths): 27 soft and 288 hard, both from the head-stomp
      * blast (D204): its blobs, smoke and dust, and its sparks, chunks and ring (about 200 at the start, 36 more from the pops)
@@ -29,11 +28,9 @@ public final class BossFx {
      */
     public static final int SOFT_CAPACITY = 36, HARD_CAPACITY = 384;
     private static final long HARD_SEED_MIX = 0x632BE59BD9B4E019L;
-    private static final float HALF = .5f, WHITE = 1f, TWO = 2f;
-    private static final int RED = 0, GREEN = 1, BLUE = 2;
+    private static final float HALF = .5f, TWO = 2f;
     /** The blow's one hue, {@code b8bc00}. */
     public static final float BLOW_R = .722f, BLOW_G = .737f, BLOW_B = 0f;
-    private static final float[] PALE = {.847f, .839f, .910f};
     private static final float RADIUS_X = BossAttacks.BLOW_WIDTH * HALF, RADIUS_Y = BossAttacks.BLOW_HEIGHT;
     /** The blow's zone radii (the dome) and how high over the floor its fireball bursts. */
     private static final float BLOW_RX = RADIUS_X, BLOW_RY = RADIUS_Y, BLOW_CENTRE_LIFT = 14;
@@ -105,24 +102,13 @@ public final class BossFx {
     private static final float SOIL_LIFE = .35f, SOIL_MIN = 4, SOIL_MAX = 10, SOIL_SPREAD = 5;
     private static final float BARK_LIFE = .5f, BARK_DROP = 20, BARK_SPREAD = 10, BARK_FROM = .5f, BARK_PX = 1;
 
-    private final KimeriaParticleSystem soft, hard;
     private int emitted;
     /** The zone of the blast that went off last (its centre and radii, the burst's centre {@code originY}, the size and count factors), kept for its pops and the helpers; {@code zoneFrom} and {@code zoneTo} are the clear ground inset. */
     private float zoneX, zoneY, zoneFloor, zoneFrom, zoneTo, zoneRx, zoneRy, originY, scale = 1, density = 1, outX, outY;
     private final float[] popDelay = new float[POPS], popX = new float[POPS], popY = new float[POPS];
     private int pending;
 
-    public BossFx(long seed) {
-        soft = new KimeriaParticleSystem(SOFT_CAPACITY, seed);
-        hard = new KimeriaParticleSystem(HARD_CAPACITY, seed ^ HARD_SEED_MIX);
-    }
-
-    /** The flash ({@link SoftDot}). */
-    public KimeriaParticleSystem soft() { return soft; }
-    /** Specks, halo, spray, chips, soil and bark ({@link Shaders#whiteQuad()}). */
-    public KimeriaParticleSystem hard() { return hard; }
-
-    private static float range(RandomXS128 random, float min, float max) { return min + random.nextFloat() * (max - min); }
+    public BossFx(long seed) { super(SOFT_CAPACITY, HARD_CAPACITY, seed, HARD_SEED_MIX); }
 
     /** One wind-up speck: born on the dome's rim over the floor line and drawn in to the boss's middle. */
     public void speck(float centreX, float centreY, float floorY) {
@@ -407,22 +393,15 @@ public final class BossFx {
         hard.spawn(KimeriaParticleSystem.KIND_GRIT, x0, y0, x1, y1, life, BARK_PX, c[RED], c[GREEN], c[BLUE]);
     }
 
+    @Override
     public void update(float dt) {
         if (pending > 0) firePops(dt);
-        soft.update(dt);
-        hard.update(dt);
+        super.update(dt);
     }
 
-    /** The flash, then the specks and chips on top; the shared regions are fetched only when something is alive. */
-    public void render(Batch batch) {
-        if (soft.count() > 0) soft.render(batch, SoftDot.region());
-        if (hard.count() > 0) hard.render(batch, Shaders.whiteQuad());
-    }
-
-    /** Room change, retry and level restart: nothing carries over. */
+    @Override
     public void clear() {
         pending = 0;
-        soft.clear();
-        hard.clear();
+        super.clear();
     }
 }
