@@ -11,14 +11,15 @@ import java.util.Set;
  * there while the wolf comes down its mounds, leaping trench and step, notices him, stands back and bays; step off the ledge's far
  * end, stop in the air as it leaps, and finish it with the sword ({@link WolfPerchRoute}); then cross the two mounds and the
  * trench, jump the thorn tuft and the second root, and walk to the exit. World Y grows downward; the take-offs and windows below
- * are measured from the room's left edge.
+ * are measured from {@link #ORIGIN}, 360 px right of the room's left edge.
  */
 final class ForestRidgeRoute extends WolfPerchRoute {
-    static final float ROOM_X = 5952, LEDGE_TOP = 240, MOUND_TOP = 288;
-    /** The ledge, and the first mound's left edge. */
-    static final float LEDGE_LEFT = 6176, LEDGE_RIGHT = 6240, MOUND_LEFT = 6400;
+    /** The origin of the route's room x: ORIGIN px right of the room's left edge (#977). Every x below is measured from ORIGIN, not from the edge. */
+    static final float ORIGIN = 360, LEDGE_TOP = 240, MOUND_TOP = 288;
+    /** The ledge, and the first mound's left edge, from ORIGIN. */
+    static final float LEDGE_LEFT = 584, LEDGE_RIGHT = 648, MOUND_LEFT = 808;
     /** Take-offs: the first root, the ledge, the thorn tuft, the second root. */
-    /** Take-offs of the hurdle row #975 added at the entrance, room x from {@link #ROOM_X} (negative: the room starts 360 px left of it): a log, the leg-hold, a log. */
+    /** Take-offs of the hurdle row #975 added at the entrance, room x from {@link #ORIGIN} (negative: the room starts 360 px left of it): a log, the leg-hold, a log. */
     private static final float HURDLE1 = -352, HURDLE2 = -234, HURDLE3 = -108;
     private static final float ROOT_JUMP = 41, LEDGE_JUMP = 133, TUFT_JUMP = 558, ROOT2_JUMP = 697;
     /**
@@ -67,7 +68,7 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     @Override boolean stands(Level level) {
         if (bird == null || !stops || shown < REACT || !level.player.isOnGround()) return false;
         Rectangle me = level.player.hitboxBounds();
-        if (me.x - ROOM_X > stopsUntil) return false;
+        if (me.x - (level.currentRoomBounds().x + ORIGIN) > stopsUntil) return false;
         return bird.spotX() > me.x - ON_HIM && bird.spotX() < me.x + me.width + IN_HIS_WAY;
     }
 
@@ -92,7 +93,7 @@ final class ForestRidgeRoute extends WolfPerchRoute {
             if (backing) {
                 if (ledgeWait > 0) { ledgeWait--; return; }
                 Rectangle b = level.player.hitboxBounds();
-                if (b.x + b.width > LEDGE_LEFT) { held.add(Input.Keys.A); return; }
+                if (b.x + b.width > level.currentRoomBounds().x + LEDGE_LEFT) { held.add(Input.Keys.A); return; }
                 if (!onFeet(level, FLOOR)) return;
                 down = true;
             }
@@ -108,7 +109,7 @@ final class ForestRidgeRoute extends WolfPerchRoute {
     @Override boolean jumps(Level level) {
         if (!level.player.isOnGround()) return false;
         Rectangle b = level.player.hitboxBounds();
-        float x = level.player.position.x - ROOM_X, front = b.x + b.width - ROOM_X;
+        float origin = level.currentRoomBounds().x + ORIGIN, x = level.player.position.x - origin, front = b.x + b.width - origin;
         if (hurdles < 3) {
             if (x < (hurdles == 0 ? HURDLE1 : hurdles == 1 ? HURDLE2 : HURDLE3)) return false;
             int at = hurdles++;

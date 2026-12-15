@@ -13,7 +13,7 @@ package com.jlogicsoftware.kimeria.testsupport;
  * and is not the scripted route.
  */
 public final class EscalatorStretch {
-    public static final float ROOM_X = 12928, FLOOR = 304, LEDGE_TOP = 272;
+    public static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-escalators"), FLOOR = 304, LEDGE_TOP = 272;
     public static final float LEDGE_1 = ROOM_X + 544, LEDGE_2 = ROOM_X + 768, STUMP = ROOM_X + 848, LEDGE_3 = ROOM_X + 976, MOB = ROOM_X + 656, EXIT = ROOM_X + 1046;
     public static final float LEDGE_1_TAKE_OFF = 48, LEDGE_2_TAKE_OFF = 48, STUMP_TAKE_OFF = 16, LEDGE_3_TAKE_OFF = 4, BODY_RIGHT = 31;
     /** The box x at which each jump is pressed: the log (room x 125), the step block (260), ledge 1, ledge 2, the stump, ledge 3. */

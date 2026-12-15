@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 6480-6528) y 288, the ledge (x 6176-6240) y 240 (272 before D167).
  */
 class ForestRidgeTest {
+    private static final float RIDGE_X = RoomEdge.x("forest-3", "forest-ridge");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int SECOND = 60;
     /** Measured, pinned (D165): the mastered route without and with the assist, and the slowest of its start moments. */
@@ -68,7 +70,7 @@ class ForestRidgeTest {
         for (int f = 0; f < SECOND * 40; f++) {
             h.held.clear(); h.pressed.clear();
             route.drive(level, h.held, h.pressed);
-            if (level.player.position.x - ForestRidgeRoute.ROOM_X >= noJumpFrom) { h.held.remove(Input.Keys.J); h.pressed.remove(Input.Keys.J); }
+            if (level.player.position.x - (level.currentRoomBounds().x + ForestRidgeRoute.ORIGIN) >= noJumpFrom) { h.held.remove(Input.Keys.J); h.pressed.remove(Input.Keys.J); }
             level.update(STEP);
             if (states != null) states.add(w.state() + " " + w.leg());
             if (level.player.isGotHit()) return -(f + 1) * STEP;
@@ -228,9 +230,9 @@ class ForestRidgeTest {
     /** Where the two are when it gathers off the back end (D165): the hero just past the ledge, the wolf whole on the screen. */
     private void assertTheBackEndGather(Level level, Wolf w) {
         Rectangle hero = level.player.hitboxBounds(), body = w.hitboxBounds();
-        assertEquals(6161, hero.x, 1f);
+        assertEquals(RIDGE_X + 569, hero.x, 1f);
         assertTrue(hero.y + hero.height >= 276 && hero.y + hero.height <= 295, "his feet: " + (hero.y + hero.height));
-        assertEquals(6304, body.x, 1f);
+        assertEquals(RIDGE_X + 712, body.x, 1f);
         assertTrue(body.x >= h.camera.x && body.x + body.width <= h.camera.x + 640 && body.y >= h.camera.y && body.y + body.height <= h.camera.y + 360,
             "the wolf is on the screen: " + body + " in the view at " + h.camera);
     }
@@ -256,7 +258,7 @@ class ForestRidgeTest {
 
     @Sweep
     @Test void aHeroWhoJumpsOnTheLedgeAndLandsBackOnItIsNeverBitten() {
-        WolfRoomRuns.assertAJumpingPerchedHeroIsNeverBitten(h, "forest-ridge", ForestRidgeRoute.LEDGE_LEFT, ForestRidgeRoute.LEDGE_RIGHT,
+        WolfRoomRuns.assertAJumpingPerchedHeroIsNeverBitten(h, "forest-ridge", RIDGE_X + ForestRidgeRoute.LEDGE_LEFT, RIDGE_X + ForestRidgeRoute.LEDGE_RIGHT,
             ForestRidgeRoute.LEDGE_TOP);
     }
 
@@ -276,7 +278,7 @@ class ForestRidgeTest {
         setLonger(true);
         for (float dt : new float[]{1f / 60f, 1f / 30f, 1f / 144f, .05f}) {
             Level level = level();
-            level.player.position.x = 5961f;   // the entrance before #975 put a row of hurdles in front of it: he walks on from there
+            level.player.position.x = RIDGE_X + 369f;   // the entrance before #975 put a row of hurdles in front of it: he walks on from there
             ThornTrap root = firstRoot(level);
             float columnLeft = root.position.x + 5, columnRight = root.position.x + root.size.x - 5;
             float t = 0, entered = -1, risen = -1;
@@ -310,7 +312,7 @@ class ForestRidgeTest {
         Wolf w = wolf(level);
         boolean reached = false;
         for (int f = 0; f < SECOND * 20 && !level.player.isGotHit(); f++) {
-            level.player.position.set(ForestRidgeRoute.MOUND_LEFT + 32 - HeroBody.CENTRE, ForestRidgeRoute.MOUND_TOP - 48);
+            level.player.position.set(RIDGE_X + ForestRidgeRoute.MOUND_LEFT + 32 - HeroBody.CENTRE, ForestRidgeRoute.MOUND_TOP - 48);
             level.player.velocity().setZero();
             level.player.setOnGround(true);
             level.update(STEP);

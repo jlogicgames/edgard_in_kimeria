@@ -9,6 +9,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
@@ -39,17 +40,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1ClimbTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-climb";
-    private static final float ROOM_X = 6240, ROOM_END = 7120, START_X = 6272, FACE_X = 6672, BLOCK_X = 6528, BLOCK_TOP = 192, FLOOR = 304;
-    private static final float VIEW_W = 640, LIFT_X = 6624, LIFT_TOP = 63, LIFT_BOTTOM = 128, EXIT_X = 7072, STONE_X = 6360, SNAIL_X = 6576;
+    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-climb"), ROOM_END = ROOM_X + 880, START_X = ROOM_X + 32, FACE_X = ROOM_X + 432, BLOCK_X = ROOM_X + 288, BLOCK_TOP = 192, FLOOR = 304;
+    private static final float VIEW_W = 640, LIFT_X = ROOM_X + 384, LIFT_TOP = 63, LIFT_BOTTOM = 128, EXIT_X = ROOM_X + 832, STONE_X = ROOM_X + 120, SNAIL_X = ROOM_X + 336;
     /**
      * The exit deck (#973, the author's rule that a room grows 2 to 4 s when the added stretch is real work): a solid slab at top y 112 from the lift's right edge to the right wall
      * (x 6656-7104, 16 px thick), two rocks on it (x 6752 and x 6960, 32 px high), a thorn tuft between them (x 6864) and the exit at its far end (x 7072). The scripted hero takes off
      * 30 px before each, by his body's right edge.
      */
-    private static final float DECK_TOP = 112, ROCK_A_X = 6752, TUFT_X = 6864, ROCK_B_X = 6960, ROOM_WALL = 7104;
+    private static final float DECK_TOP = 112, ROCK_A_X = ROOM_X + 512, TUFT_X = ROOM_X + 624, ROCK_B_X = ROOM_X + 720, ROOM_WALL = ROOM_X + 864;
     private static final float[] DECK_TAKE_OFFS = {ROCK_A_X - 30, TUFT_X - 30, ROCK_B_X - 30};
     /** Where the scripted hero waits on the block: under the lift, at the block's left end (out of its reach), and in its reach to bait it. */
-    private static final float UNDER_LIFT = 6632, LEFT_END = 6529, BAIT_SPOT = 6560;
+    private static final float UNDER_LIFT = ROOM_X + 392, LEFT_END = ROOM_X + 289, BAIT_SPOT = ROOM_X + 320;
     /** Pinned (scripted, 60 fps, pause 0 on the step). */
     static final float BAIT_S = 12.52f, FIREBALL_S = 9.92f, NO_SPIDER_S = 9.92f;
     /**
@@ -253,11 +254,11 @@ class Forest1ClimbTest {
     }
 
     /** The step since D167: one-way, 64 px over the floor and 48 px under the block top. */
-    private static final float STEP_X = 6448, STEP_W = 64, STEP_TOP = 240;
+    private static final float STEP_X = ROOM_X + 208, STEP_W = 64, STEP_TOP = 240;
     /** The pit (x 8064-8112), the ledge beyond it (x 8112-8144, top y 272) under the stone's column (#973, D271) and the scripted hero's take-offs from them. */
-    private static final float PIT_X = 6304, LEDGE_X = 6352, LEDGE_TOP = 272, LEDGE_END = 6384;
+    private static final float PIT_X = ROOM_X + 64, LEDGE_X = ROOM_X + 112, LEDGE_TOP = 272, LEDGE_END = ROOM_X + 144;
     /** The scripted hero's take-offs, by his body's left edge: from the floor on to the step, and from the step on to the block. */
-    private static final float JUMP_ON = 6388, JUMP_OFF = 6490;
+    private static final float JUMP_ON = ROOM_X + 148, JUMP_OFF = ROOM_X + 250;
 
     /**
      * D167: the step is required. No jump from the floor, standing or running at any frame and at every frame rate the game steps

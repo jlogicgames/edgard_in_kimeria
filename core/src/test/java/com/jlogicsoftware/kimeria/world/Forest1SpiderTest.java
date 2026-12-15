@@ -10,6 +10,7 @@ import com.jlogicsoftware.kimeria.entity.objects.ThornTrap;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,11 +33,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class Forest1SpiderTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-spider";
-    private static final float ROOM_X = 15120, ROOM_END = 16624, START_X = 15152, SPIDER_X = 15424, EXIT_X = 16576, VIEW_W = 640;
-    private static final float SNAIL_X = 15840, SNAIL_LEFT = 15824, SNAIL_RIGHT = 15840, STEP_X = 15680, STEP_TOP = 288, STONE_X = 15984, TUFT_X = 16112, ROCK_X = 16000, ROCK_TAKE_OFF = 30;
+    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-spider"), ROOM_END = ROOM_X + 1504, START_X = ROOM_X + 32, SPIDER_X = ROOM_X + 304, EXIT_X = ROOM_X + 1456, VIEW_W = 640;
+    private static final float SNAIL_X = ROOM_X + 720, SNAIL_LEFT = ROOM_X + 704, SNAIL_RIGHT = ROOM_X + 720, STEP_X = ROOM_X + 560, STEP_TOP = 288, STONE_X = ROOM_X + 864, TUFT_X = ROOM_X + 992, ROCK_X = ROOM_X + 880, ROCK_TAKE_OFF = 30;
     /** #973 (D271): the stretch added to the room, 384 px: a third pit (48 px), a second rock and a second tuft. */
-    static final float PIT_THREE_X = 16256, PIT_THREE_W = 48, ROCK_TWO_X = 16384, TUFT_TWO_X = 16496;
-    private static final float RANGE_LEFT = 15376, RANGE_RIGHT = 15472;
+    static final float PIT_THREE_X = ROOM_X + 1136, PIT_THREE_W = 48, ROCK_TWO_X = ROOM_X + 1264, TUFT_TWO_X = ROOM_X + 1376;
+    private static final float RANGE_LEFT = ROOM_X + 256, RANGE_RIGHT = ROOM_X + 352;
     /** Gap from the hero's body to the spider's at which the scripted hero swings once (the blade reaches it from closer than 22 px). */
     private static final float SWORD_GAP = 8;
     private static final int RUSH_SWING_GAP = 30;
@@ -71,7 +72,7 @@ class Forest1SpiderTest {
      * take-off from the body's right edge 15763 or sooner lands on the snail's back, a stomp that kills it (a hero who jumps the pit before the
      * snail has spat); the standing wait is time the route spends only where the snail is slower than the walk (the rush routes).
      */
-    static final float PIT_ONE_X = 15584, PIT_ONE_W = 48, PIT_TWO_X = 15760, PIT_TWO_W = 64, PIT_ONE_TAKE_OFF = 4, PIT_TWO_STAND = -4;
+    static final float PIT_ONE_X = ROOM_X + 464, PIT_ONE_W = 48, PIT_TWO_X = ROOM_X + 640, PIT_TWO_W = 64, PIT_ONE_TAKE_OFF = 4, PIT_TWO_STAND = -4;
 
     /** When set, the scripted hero of {@link #baitAndStrike} and {@link #onToTheExit} is watched for the jumps he makes (D271). */
     private static RouteJumps watch;
@@ -88,7 +89,7 @@ class Forest1SpiderTest {
         return null;
     }
     static Snail snail(Level l) { return ScriptedAnswers.snail(l, ROOM_X, ROOM_END_X); }
-    private static final float ROOM_END_X = 16624;
+    private static final float ROOM_END_X = ROOM_X + 1504;
     static FallingStone stone(Level l) {
         for (int i = 0; i < l.objects.size(); i++) if (l.objects.get(i) instanceof FallingStone s) return s;
         return null;
@@ -235,7 +236,7 @@ class Forest1SpiderTest {
             assertTrue(++f < 60 * 30);
             held.clear(); pressed.clear();
             held.add(Input.Keys.D);
-            if (!shot && l.player.hitboxBounds().x >= 15240) { pressed.add(Input.Keys.L); shot = true; }
+            if (!shot && l.player.hitboxBounds().x >= ROOM_X + 120) { pressed.add(Input.Keys.L); shot = true; }
             l.update(STEP);
             assertFalse(l.player.isGotHit());
         }

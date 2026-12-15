@@ -14,7 +14,6 @@ import java.util.Set;
  * the second beetle, jump the last two roots; then the same on the second screen, and walk into the portal. World Y grows downward; x are map x.
  */
 final class ForestCopseDenRoute {
-    static final float ROOM_X = 8736;
     /** Take-offs over the six roots, as room-relative frame x: the first screen's root (at 160) and its pair (at 488 and 544), the second screen's three 640 px on. */
     static final float[] JUMPS = {73, 401, 524, 713, 1041, 1164};
     private final List<Beetle> beetles = new ArrayList<>();
@@ -45,7 +44,7 @@ final class ForestCopseDenRoute {
     /** Adds this frame's keys to {@code held} (and {@code pressed}); the caller clears both every frame. */
     void drive(Level level, Set<Integer> held, Set<Integer> pressed) {
         boolean ground = level.player.isOnGround();
-        float x = level.player.position.x - ROOM_X;
+        float x = level.player.position.x - level.currentRoomBounds().x;
         boolean carrying = level.player.carriedObject() != null;
         // pick up a stone when one is within reach and none is carried
         Object stone = level.player.selectedCarryable();

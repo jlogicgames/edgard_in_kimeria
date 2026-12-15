@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,6 +25,9 @@ import org.junit.jupiter.api.Test;
  * seeds; the share must meet the cave's aim within D277's band, the aim +-3 points on the mean of the four seeds (the noise of 1000 tries is about 1.5 points a seed). A missed hop is played on, as a player would: only OUT counts.
  */
 class Forest3CavesTest {
+    private static final float RUTS_X = RoomEdge.x("forest-3", "forest-ruts");
+    private static final float THICKET_X = RoomEdge.x("forest-3", "forest-thicket");
+    private static final float TUMBLE_X = RoomEdge.x("forest-3", "forest-tumble");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String TUMBLE = "forest-tumble-cave";
     private static final String RUTS = "forest-ruts-cave";
@@ -145,19 +149,19 @@ class Forest3CavesTest {
 
     @Test void noRunningJumpFromTheTumblesRespawnEntersItsPortal() {
         Level level = tumbleRoom();
-        for (float x = 13604; x <= 13660; x += 2) {
+        for (float x = TUMBLE_X + 36; x <= TUMBLE_X + 92; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-            assertFalse(entersThePortal(level, 13600, 224, x), "a jump from the respawn ledge at " + x);
+            assertFalse(entersThePortal(level, TUMBLE_X + 32, 224, x), "a jump from the respawn ledge at " + x);
         }
     }
 
     @Test void noJumpOverTheTumblesHollowEntersItsPortal() {
         Level level = tumbleRoom();
-        for (float x = 13650; x <= 13740; x += 2) {
+        for (float x = TUMBLE_X + 82; x <= TUMBLE_X + 172; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-            assertFalse(entersThePortal(level, 13656, 304, x), "a jump from the floor at " + x);
+            assertFalse(entersThePortal(level, TUMBLE_X + 88, 304, x), "a jump from the floor at " + x);
         }
     }
 
@@ -165,7 +169,7 @@ class Forest3CavesTest {
         Level level = tumbleRoom();
         level.resetCurrentRoom(fresh());
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-        assertTrue(climbsIntoThePortal(level, 13610, 224), "two hops up the stacked ledges from the entrance ledge");
+        assertTrue(climbsIntoThePortal(level, TUMBLE_X + 42, 224), "two hops up the stacked ledges from the entrance ledge");
     }
 
     @Test void theTumblesPortalIsOnTheHighLedgeAndTakesHimInOnlyThere() {
@@ -260,19 +264,19 @@ class Forest3CavesTest {
 
     @Test void noRunningJumpFromTheRutsRespawnLedgeEntersItsPortal() {
         Level level = rutsRoom();
-        for (float x = 14626; x <= 14656; x += 2) {
+        for (float x = RUTS_X + 34; x <= RUTS_X + 64; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-            assertFalse(entersThePortal(level, 14624, 224, x), "a jump from the respawn bank at " + x);
+            assertFalse(entersThePortal(level, RUTS_X + 32, 224, x), "a jump from the respawn bank at " + x);
         }
     }
 
     @Test void noJumpFromTheRutsFloorEntersItsPortal() {
         Level level = rutsRoom();
-        for (float x = 14664; x <= 14760; x += 2) {
+        for (float x = RUTS_X + 72; x <= RUTS_X + 168; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-            assertFalse(entersThePortal(level, 14664, 304, x), "a jump from the floor at " + x);
+            assertFalse(entersThePortal(level, RUTS_X + 72, 304, x), "a jump from the floor at " + x);
         }
     }
 
@@ -290,7 +294,7 @@ class Forest3CavesTest {
         Level level = rutsRoom();
         level.resetCurrentRoom(fresh());
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-        assertTrue(climbsIntoThePortal(level, 14630, 224), "three hops up the stacked ledges from the entrance bank");
+        assertTrue(climbsIntoThePortal(level, RUTS_X + 38, 224), "three hops up the stacked ledges from the entrance bank");
     }
 
     @Test void theRutsLearnedRouteLeavesFromAnyStartInTheFirstSecond() {
@@ -353,10 +357,10 @@ class Forest3CavesTest {
 
     @Test void noRunningJumpFromTheThicketsFloorEntersItsPortal() {
         Level level = thicketRoom();
-        for (float x = 19736; x <= 19860; x += 2) {
+        for (float x = THICKET_X + 24; x <= THICKET_X + 148; x += 2) {
             level.resetCurrentRoom(fresh());
             level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-            assertFalse(entersThePortal(level, 19736, 304, x), "a jump from the start floor at " + x);
+            assertFalse(entersThePortal(level, THICKET_X + 24, 304, x), "a jump from the start floor at " + x);
         }
     }
 
@@ -374,7 +378,7 @@ class Forest3CavesTest {
         Level level = thicketRoom();
         level.resetCurrentRoom(fresh());
         level.objects.removeIf(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance);
-        assertTrue(climbsIntoThePortal(level, 19745, 304), "three hops up the stacked ledges from the floor");
+        assertTrue(climbsIntoThePortal(level, THICKET_X + 33, 304), "three hops up the stacked ledges from the floor");
     }
 
     @Test void theThicketsLearnedRouteLeavesFromAnyStart() {

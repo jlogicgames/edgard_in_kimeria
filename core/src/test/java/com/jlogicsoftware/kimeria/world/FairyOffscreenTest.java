@@ -10,6 +10,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.ui.FairyGuide;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class FairyOffscreenTest {
     private static final float STEP = HeadlessLevelHarness.STEP, VIEW_W = 640, VIEW_H = 360, EDGE = FairyGuide.EDGE_MARGIN;
     /** #973: the route room moved to the end of the map (x 11744; a stretch of steps and a tuft between its bat and its lift is Forest1RouteTest's), so its lever (x 1440) stands 10464 px on. */
-    private static final float OLD_X = 11744, OFF = OLD_X - 1280, LEVER_X = 1440 + OFF, EPS = 1e-3f;
+    private static final float OLD_X = RoomEdge.x("forest-1", "forest-1-route"), OFF = OLD_X - 1280, LEVER_X = 1440 + OFF, EPS = 1e-3f;
     private static final int PULL_FRAMES = 90, SETTLE = 90;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();

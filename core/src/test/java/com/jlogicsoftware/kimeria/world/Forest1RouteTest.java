@@ -17,6 +17,7 @@ import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.objects.Ladder;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,7 +44,7 @@ class Forest1RouteTest {
      * lift. The numbers below are written as they were measured (room 2 at x 1280); {@link #SHIFT} is what the move added to everything left of the stretch
      * and {@link #SHIFT_R} what it added to the lift, the exit ledge and the exit on the other side of it.
      */
-    private static final float ROOM_X = 11744, STRETCH = 352, SHIFT = ROOM_X - 1280, SHIFT_R = SHIFT + STRETCH, ROOM_END = ROOM_X + 832 + STRETCH, START_X = ROOM_X + 8, FLOOR = 304;
+    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-route"), STRETCH = 352, SHIFT = ROOM_X - 1280, SHIFT_R = SHIFT + STRETCH, ROOM_END = ROOM_X + 832 + STRETCH, START_X = ROOM_X + 8, FLOOR = 304;
     /** The stretch (room x + 640): step 1 (x 688-736, top 272), step 2 (736-880, top 240) with the tuft in its middle (800-816: 64 px of level floor each side), step 3 (880-928, top 208). */
     private static final float STEP1_X = ROOM_X + 688, STEP2_X = ROOM_X + 736, STEP3_X = ROOM_X + 912, STEP3_END = ROOM_X + 960, TUFT_X = ROOM_X + 832;
     private static final float LEVER_X = 1440 + SHIFT, LADDER_X = 1536 + SHIFT, SLAB_X = 1552 + SHIFT, SLAB_END = 1632 + SHIFT, SLAB_TOP = 192;

@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.entity.items.Wall;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,9 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * downward.
  */
 class LowCeilingJumpTest {
+    private static final float GUARD_ROOM_X = RoomEdge.x("forest-1", "forest-1-guard");
     private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, ROOF_UNDERSIDE = 256;
     /** Body centres to start from, far enough inside that 30 frames of running stay under the roof. */
-    private static final float FIRST = 2392, LAST = 2472, SPACING = 8, SLACK = .01f;
+    private static final float FIRST = GUARD_ROOM_X + 280, LAST = GUARD_ROOM_X + 360, SPACING = 8, SLACK = .01f;
     private static final int FRAMES = 30, PRESS_EVERY = 10;
 
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
@@ -142,7 +144,7 @@ class LowCeilingJumpTest {
     }
 
     /** Open floor left of the roof, where the guard room's floor runs at y 304 with nothing overhead. */
-    private static final float OPEN_CENTRE = 2240;
+    private static final float OPEN_CENTRE = GUARD_ROOM_X + 128;
 
     /**
      * A lever wall (D86: walls move by lever) that already overlaps the body when he jumps (one coming down beside him that

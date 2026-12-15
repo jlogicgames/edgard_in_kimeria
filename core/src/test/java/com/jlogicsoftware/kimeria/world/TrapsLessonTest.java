@@ -17,6 +17,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -96,8 +97,8 @@ class TrapsLessonTest {
         pressed.clear();
     }
 
-    private static final float ROOM_X = 4432, LIP = 4720, PIT_END = 4896, PLAT_X = 4808, PLAT_END = 4840, ROOM_RIGHT = 5232;
-    private static final float STUMP_X = 5072, BLAST_LEFT = 5048, BLAST_RIGHT = 5112, CHECKPOINT_X = 5184;
+    private static final float ROOM_X = RoomEdge.x("forest-0", "forest-0-traps"), LIP = ROOM_X + 288, PIT_END = ROOM_X + 464, PLAT_X = ROOM_X + 376, PLAT_END = ROOM_X + 408, ROOM_RIGHT = ROOM_X + 800;
+    private static final float STUMP_X = ROOM_X + 640, BLAST_LEFT = ROOM_X + 616, BLAST_RIGHT = ROOM_X + 680, CHECKPOINT_X = ROOM_X + 752;
     private static final float WARNING = TrapWarnings.FALLING_PLATFORM_SECONDS, FUSE = TrapWarnings.DEFAULT_WARNING_SECONDS;
 
     /** A level whose hero stands in the traps room (index 5) at its safe entrance. */
