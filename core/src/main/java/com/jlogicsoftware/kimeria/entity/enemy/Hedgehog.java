@@ -9,9 +9,7 @@ import com.jlogicsoftware.kimeria.GameContext;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
-import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.ArrayList;
@@ -40,7 +38,7 @@ import java.util.Map;
  * or a torch; a stone flies through it (D119). Its effects are {@link com.jlogicsoftware.kimeria.effects.HedgehogFx}; its sprite
  * is one strip ({@link SpriteSheets#MONSTER_HEDGEHOG}). World Y grows downward: the floor line is the body's bottom edge.
  */
-public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Remains {
+public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     /** {@code PAUSE}: at a range end before it turns; {@code ROLL}: the roll-up (soft); {@code ROLLED}: the spines, lethal; {@code DEAD}: the body; {@code BURN}: it burns. */
     public enum State { SHUFFLE, PAUSE, NOTICE, ROLL, ROLLED, UNROLL, SNIFF, DEAD, BURN }
 
@@ -79,18 +77,12 @@ public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Rema
     /** Roll-up specks per second. */
     public static final float SPECKS_PER_SECOND = 40;
 
-    /** The death: the poof starts this long after the hit; the body rolls over in a hop this high and long. */
-    public static final float POOF_DELAY = .08f;
+    /** The death: the body rolls over in a hop this high and long. */
     private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
     /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101; the same live palette since D117). */
     public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
-    /** The body rocks when the hero's body enters its box grown this many px left and right (D101). */
-    public static final float NEAR_REACH = 6;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom of the body on its back. */
     private static final float PIVOT_X = 12, PIVOT_Y = FRAME_HEIGHT;
-    public static final float BURN_SECONDS = .3f;
-    private static final float BURN_FLAMES_PER_SECOND = 70, CHAR_TINT = .15f;
-    private static final float LANDING_TOLERANCE = 2;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 6;
     private static final int NO_SWING = -1;
     /** The load check walks the range in whole steps; this much float slack keeps its far end in. */
@@ -98,25 +90,17 @@ public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Rema
 
     static final String NOTICE_SOUND = "hedgehog_notice", ROLL_SOUND = "hedgehog_roll", ROLL_LONG_SOUND = "hedgehog_roll_long",
         CLINK_SOUND = "hedgehog_clink", DEATH_SOUND = "bounce";
-    public static final String CRUMBLE_SOUND = "remains_crumble", BURN_SOUND = "remains_burn";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
     private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
-    private final Rectangle heroScratch = new Rectangle(), nearScratch = new Rectangle(), moverScratch = new Rectangle(),
-        hearScratch = new Rectangle();
-    private Level level;
-    private boolean inQuickSand;
-    private Escalator currentEscalator;
-    private final RemainsSwing swing = new RemainsSwing();
-    private float flameDue, deadClock;
-    private boolean heroNear, moverNear, poofDone;
-    private float stateClock, frameClock, lostClock, speckDue, warningTotal;
+    private final Rectangle nearScratch = new Rectangle(), hearScratch = new Rectangle();
+    private float frameClock, lostClock, speckDue, warningTotal;
     private boolean walkFrame, contactDue;
     private int noticeStep, lastClink = NO_SWING;
 
     public Hedgehog(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "hedgehog", x, y, w, h, offNeg, offPos, State.class);
+        super(assets, game, "hedgehog", x, y, w, h, offNeg, offPos, State.class, com.jlogicsoftware.kimeria.effects.HedgehogFx.HEDGEHOG_CHIPS);
         spawnX = x;
         spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
@@ -129,8 +113,6 @@ public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Rema
         current = State.SHUFFLE;
     }
 
-    public void setLevel(Level level) { this.level = level; }
-
     public float rangeNeg() { return rangeNeg; }
     public float rangePos() { return rangePos; }
     public State state() { return current; }
@@ -139,11 +121,6 @@ public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Rema
     public float warningRemaining() { return current == State.ROLL ? Math.max(0, warningTotal - stateClock) : 0; }
     /** Seconds of being rolled up left (0 outside it). */
     public float rolledRemaining() { return current == State.ROLLED ? Math.max(0, ROLLED_SECONDS - stateClock) : 0; }
-    public float rockAngle() { return swing.angle(); }
-
-    /** The floor line the hedgehog stands on: the bottom of its body. */
-    public float floorY() { return position.y + hitbox.offsetY + hitbox.height; }
-    public float centreX() { return hitboxBoundsInto(bodyScratch).x + hitbox.width / 2f; }
 
     /** The hearing box: {@link #HEAR_RANGE} px either side of the body, from the floor line up {@link #HEAR_BAND} px, written into {@code out}. */
     public Rectangle hearingInto(Rectangle out) {
@@ -176,14 +153,7 @@ public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Rema
     @Override
     public void update(float dt) {
         if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) {
-            deadClock += dt;
-            if (!poofDone && deadClock >= POOF_DELAY) poof();
-            if (fall(dt)) return;
-            if (current == State.DEAD) lie(dt);
-            else burn(dt);
-            return;
-        }
+        if (current == State.DEAD || current == State.BURN) { updateBody(dt, current == State.DEAD); return; }
         updateEnemy(dt);
     }
 
@@ -215,8 +185,6 @@ public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Rema
         applyGravity(dt);
         checkVerticalCollisions(level, dt);
     }
-
-    private boolean heroPresent() { return player != null && !player.isRemoved() && player.canLeaveRoom(); }
 
     /** The hero's body is in the hearing box; solids do not cut it. */
     private boolean hears() { return hearingInto(hearScratch).overlaps(player.hitboxBoundsInto(heroScratch)); }
@@ -285,90 +253,14 @@ public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Rema
 
     // ---- death and the body (D101) -------------------------------------------------------------------------------------
 
-    private void poof() {
-        poofDone = true;
+    @Override
+    protected void drawPoof() {
         float floor = floorY();
-        if (level != null) level.hedgehogFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
+        level.hedgehogFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    private boolean fall(float dt) {
-        if (level == null) return false;
-        velocity.x = 0;
-        applyGravity(dt);
-        checkVerticalCollisions(level, dt);
-        Rectangle room = level.currentRoomBounds();
-        if (position.y <= room.y + room.height) return false;
-        removeFromParent();
-        return true;
-    }
-
-    private void lie(float dt) {
-        stateClock += dt;
-        if (heroPresent() && stompedOn()) { player.velocity.y = -BOUNCE_HEIGHT; crumble(); return; }
-        boolean near = heroPresent() && heroNear();
-        if (near && !heroNear) push();
-        heroNear = near;
-        // D119: anyone moving through the body rocks it, not only the hero (monsters, the boss).
-        Enemy<?> mover = Remains.moverNear(level, this, grownBox(), moverScratch);
-        if (mover != null && !moverNear) swing.push(Math.signum(mover.velocity.x));
-        moverNear = mover != null;
-        swing.update(dt);
-    }
-
-    /** The body's box grown {@link #NEAR_REACH} left and right, in {@code nearScratch}. */
-    private Rectangle grownBox() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        body.set(body.x - NEAR_REACH, body.y, body.width + SIDES * NEAR_REACH, body.height);
-        return body;
-    }
-
-    private boolean heroNear() {
-        return grownBox().overlaps(player.hitboxBoundsInto(heroScratch));
-    }
-
-    private boolean stompedOn() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        return body.overlaps(player.hitboxBoundsInto(heroScratch)) && player.velocity.y > 0
-            && player.previousFeetY() <= body.y + LANDING_TOLERANCE;
-    }
-
-    private void push() {
-        Rectangle hero = player.hitboxBoundsInto(heroScratch);
-        float direction = player.velocity.x != 0 ? Math.signum(player.velocity.x) : hero.x + hero.width / 2f < centreX() ? 1 : -1;
-        swing.push(direction);
-    }
-
-    private void burn(float dt) {
-        stateClock += dt;
-        float cx = centreX(), floor = floorY();
-        flameDue += BURN_FLAMES_PER_SECOND * dt;
-        while (flameDue >= 1) { flameDue -= 1; if (level != null) level.remainsFx().burnFlame(cx, floor); }
-        if (stateClock >= BURN_SECONDS) {
-            if (level != null) level.remainsFx().burnOut(cx, floor);
-            removeFromParent();
-        }
-    }
-
+    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
-    @Override public Rectangle remainsInto(Rectangle out) { return hitboxBoundsInto(out); }
-
-    @Override
-    public void crumble() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        if (level != null) level.remainsFx().crumble(centreX(), floorY(), com.jlogicsoftware.kimeria.effects.HedgehogFx.HEDGEHOG_CHIPS);
-        if (game.playSounds()) game.playSound(CRUMBLE_SOUND);
-        removeFromParent();
-    }
-
-    @Override
-    public void burnUp() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        enter(State.BURN);
-        if (level != null) level.remainsFx().burnGlow(centreX(), floorY(), BURN_SECONDS);
-        if (game.playSounds()) game.playSound(BURN_SOUND);
-    }
 
     /**
      * A fireball, a thrown stone or torch ({@code gotHit}) kills it in every state; a stomp kills it with the bounce while it is soft;
@@ -405,11 +297,8 @@ public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Rema
     /** Killed: it rolls onto its back and stays as the body (D101). */
     private void die() {
         enter(State.DEAD);
-        pendingRemoval = true;
-        poofDone = heroNear = moverNear = contactDue = false;
-        swing.reset();
-        deadClock = 0;
-        velocity.setZero();
+        startBody();
+        contactDue = false;
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
 
@@ -452,7 +341,7 @@ public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Rema
         float scaleX = facingRight ? 1 : -1;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? 1f - (1f - CHAR_TINT) * Math.min(1f, stateClock / BURN_SECONDS) : 1f;
+        float tint = current == State.BURN ? charTint() : 1f;
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
@@ -496,9 +385,4 @@ public class Hedgehog extends Enemy<Hedgehog.State> implements CollideBody, Rema
         return null;
     }
 
-    @Override public Hitbox hitbox() { return hitbox; }
-    @Override public boolean isInQuickSand() { return inQuickSand; }
-    @Override public void setInQuickSand(boolean value) { inQuickSand = value; }
-    @Override public Escalator currentEscalator() { return currentEscalator; }
-    @Override public void setCurrentEscalator(Escalator escalator) { currentEscalator = escalator; }
 }
