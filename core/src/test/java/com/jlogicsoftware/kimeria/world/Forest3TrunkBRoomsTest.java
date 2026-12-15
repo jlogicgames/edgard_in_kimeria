@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
@@ -175,7 +176,7 @@ class Forest3TrunkBRoomsTest extends RouteHero {
 
     // -- forest-chimes --
 
-    private static final float CHIMES = 17808, SWARM_TOP = 236, SWARM_LOW = 268;
+    private static final float CHIMES = RoomEdge.x("forest-3", "forest-chimes"), SWARM_TOP = 236, SWARM_LOW = 268;
 
     /** The chimes hero: he sends the first trunk while the hive's clock is between {@code from} and {@code to}, the second as the swarm rises ({@code rises}) or sinks; {@code hide1}, {@code hide2} he hides from each. */
     private Hero chimesHero(Level start, float from, float to, boolean hide1, boolean rises, boolean hide2) {
@@ -200,7 +201,7 @@ class Forest3TrunkBRoomsTest extends RouteHero {
 
     // -- forest-brow --
 
-    private static final float BROW = 20656;
+    private static final float BROW = RoomEdge.x("forest-3", "forest-brow") - 48;
 
     /** The brow hero: {@code spend} he spends the cone before he sends the first trunk, {@code stomp} he stomps the hedgehog before he sends the second; {@code first}, {@code second} he hides from each trunk; {@code over1}, {@code over2} px he runs on past each line before he turns. */
     private Hero browHero(Level start, boolean spend, boolean stomp, boolean first, boolean second, float over1, float over2) {

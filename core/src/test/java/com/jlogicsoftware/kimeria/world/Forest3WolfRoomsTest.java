@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
@@ -45,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * playtests. World Y grows downward: the floor top is y 304.
  */
 class Forest3WolfRoomsTest extends RouteHero {
+    private static final float GLADE_X = RoomEdge.x("forest-3", "forest-glade");
     Forest3WolfRoomsTest() { super("forest-3"); }
 
 
@@ -105,7 +107,7 @@ class Forest3WolfRoomsTest extends RouteHero {
         assertAll(
             () -> assertEquals(0, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.unhurdled(l, true, false))), "no jump over the leg-hold"),
             () -> assertEquals(0, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.unhurdled(l, false, true))), "no jump over the log: he stands against it"),
-            () -> { for (float at = 4198; at <= 4226; at += 4) { float off = at; assertEquals(0, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.hasty(l, off))), "the stake jumped at a run from " + off + ": on under the stone"); } },
+            () -> { for (float at = GLADE_X + 774; at <= GLADE_X + 802; at += 4) { float off = at; assertEquals(0, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.hasty(l, off))), "the stake jumped at a run from " + off + ": on under the stone"); } },
             () -> assertEquals(0, goodOfSample("forest-glade", l -> walker(new ForestGladeRoute(l, false))), "no jump over the stake"),
             () -> assertEquals(GLADE_PAST_THE_WOLF, goodOfSample("forest-glade", l -> walker(ForestGladeRoute.careless(l, 0))), 3, "the wolf run past alive: about a quarter of the starts find it trotting away"));
     }

@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * before the real exit, red from the room's first frame; the hero's route never touches it. World Y grows downward.
  */
 class ForestCopseTest {
+    private static final float COPSE_X = RoomEdge.x("forest-3", "forest-copse");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final int LIMIT = 60 * 40;
     /**
@@ -56,12 +58,12 @@ class ForestCopseTest {
     @Test void theRoomIsThreeScreensWithItsDecoyOnALedgeBesideTheRealExit() {
         Level level = level();
         Rectangle room = level.currentRoomBounds();
-        assertEquals(6816, room.x, 0.01f);
+        assertEquals(COPSE_X, room.x, 0.01f);
         assertEquals(1920, room.width, 0.01f);
         assertEquals(5, level.roomLayout.decoys.size(), "the copse, the fork (#856), the tumble, the ruts and the thicket (#960) each hold one decoy");
         var decoy = level.roomLayout.decoys.get(0);
         assertEquals("forest-copse-den", level.roomLayout.rooms.get(decoy.sideRoom()).id());
-        assertEquals(8392, decoy.rect().x, 0.01f);
+        assertEquals(COPSE_X + 1576, decoy.rect().x, 0.01f);
         var exit = level.roomLayout.rooms.get(decoy.longRoom()).exit();
         assertTrue(exit.x > decoy.rect().x + decoy.rect().width, "the real exit lies beyond the decoy");
         assertTrue(level.decoyPortal().placed() && level.decoyPortal().decoy(), "red from the first frame");

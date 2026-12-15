@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.jlogicsoftware.kimeria.testsupport.SideRoomEdge;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -52,9 +53,11 @@ class DenCoinsTest {
      */
     private record Way(int coin, String room, int wins, int start, int shaken, int any, int[][] keys) { }
 
+    private static final float COPSE_DEN_X = SideRoomEdge.x("forest-3", "forest-copse-den"), FORK_DEN_X = SideRoomEdge.x("forest-3", "forest-fork-den");
+
     /** Where each coin lies in the map, by its object id. */
-    private static final java.util.Map<Integer, Vector2> PLACES = java.util.Map.of(37, new Vector2(9512, 288), 39, new Vector2(9840, 288),
-        57, new Vector2(9964, 288), 63, new Vector2(12312, 288), 95, new Vector2(12376, 96));
+    private static final java.util.Map<Integer, Vector2> PLACES = java.util.Map.of(37, new Vector2(COPSE_DEN_X + 776, 288), 39, new Vector2(COPSE_DEN_X + 1104, 288),
+        57, new Vector2(COPSE_DEN_X + 1228, 288), 63, new Vector2(FORK_DEN_X + 344, 288), 95, new Vector2(FORK_DEN_X + 408, 96));
 
     /** The routes were found by a search against the real level, which is not part of the game. */
     private static final List<Way> WAYS = List.of(

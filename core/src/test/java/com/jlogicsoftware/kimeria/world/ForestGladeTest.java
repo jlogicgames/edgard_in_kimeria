@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
@@ -22,8 +23,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * body starts 17 px right of it, D166).
  */
 class ForestGladeTest {
+    private static final float GLADE_X = RoomEdge.x("forest-3", "forest-glade");
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float FLOOR = 304, BRANCH_TOP = 240, TRUNK_LEFT = 3856, TRUNK_RIGHT = 3888;
+    private static final float FLOOR = 304, BRANCH_TOP = 240, TRUNK_LEFT = GLADE_X + 432, TRUNK_RIGHT = GLADE_X + 464;
     private static final int SECOND = 60;
     /** Measured, pinned within 0.1 s: the death at the second thorn root on the mastered pace (the card's retry cost). */
     private static final float SECOND_ROOT_DEATH_S = 8.60f;
@@ -160,7 +162,7 @@ class ForestGladeTest {
 
     @Sweep
     @Test void aHeroWhoJumpsOnTheBranchAndLandsBackOnItIsNeverBitten() {
-        WolfRoomRuns.assertAJumpingPerchedHeroIsNeverBitten(h, "forest-glade", TRUNK_RIGHT, 4016, BRANCH_TOP);
+        WolfRoomRuns.assertAJumpingPerchedHeroIsNeverBitten(h, "forest-glade", TRUNK_RIGHT, GLADE_X + 592, BRANCH_TOP);
     }
 
     /**
@@ -168,7 +170,7 @@ class ForestGladeTest {
      * lands on the floor in front of the wolf and is bitten at 4.2 to 4.5 s, by where he hopped.
      */
     @Test void aHeroWhoHopsDownInFrontOfTheWolfIsBittenWithinSixSeconds() {
-        for (float hopAt : new float[]{3930, 3948, 3960}) {
+        for (float hopAt : new float[]{GLADE_X + 506, GLADE_X + 524, GLADE_X + 536}) {
             Level level = level();
             ForestGladeRoute route = ForestGladeRoute.careless(level, 0);
             boolean hopped = false;
@@ -359,7 +361,7 @@ class ForestGladeTest {
     }
 
     @Test void theBranchAndTheTrunkTopAreRefugesTheWolfNeverCommitsTo() {
-        float[][] spots = {{3896, BRANCH_TOP}, {3960, BRANCH_TOP}, {3992, BRANCH_TOP}, {4012, BRANCH_TOP}, {(TRUNK_LEFT + TRUNK_RIGHT) / 2, BRANCH_TOP}};
+        float[][] spots = {{GLADE_X + 472, BRANCH_TOP}, {GLADE_X + 536, BRANCH_TOP}, {GLADE_X + 568, BRANCH_TOP}, {GLADE_X + 588, BRANCH_TOP}, {(TRUNK_LEFT + TRUNK_RIGHT) / 2, BRANCH_TOP}};
         for (float[] spot : spots) {
             Level level = level();
             level.player.position.set(spot[0] - HeroBody.CENTRE, spot[1] - 48);
@@ -387,10 +389,10 @@ class ForestGladeTest {
 
     @Test void theFloorBeyondItsReachIsSafeAndTheFloorInItIsNot() {
         Level safe = level();
-        place(safe, 4264 + HeroBody.W + 2);   // the body's left edge at 4266, past the commit box of the wolf at its range end (x 4263)
+        place(safe, GLADE_X + 840 + HeroBody.W + 2);   // the body's left edge at 4266, past the commit box of the wolf at its range end (x 4263)
         assertFalse(everCommitted(safe, SECOND * 12), "x 4264 and on is out of its reach");
         Level inside = level();
-        place(inside, 4160 + 11);
+        place(inside, GLADE_X + 736 + 11);
         assertTrue(everCommitted(inside, SECOND * 12), "the floor from x 4160, past the branch, is in its reach");
     }
 
@@ -398,7 +400,7 @@ class ForestGladeTest {
 
     @Test void aHeroWhoWaitsOnTheBranchForTheWolfToGiveUpIsNeverStuckAndItTrotsOnItsPatrol() {
         Level level = level();
-        level.player.position.set(3976 - HeroBody.CENTRE, BRANCH_TOP - 48);
+        level.player.position.set(GLADE_X + 552 - HeroBody.CENTRE, BRANCH_TOP - 48);
         level.player.velocity().setZero();
         Wolf w = wolf(level);
         boolean bayed = false, gaveUp = false;

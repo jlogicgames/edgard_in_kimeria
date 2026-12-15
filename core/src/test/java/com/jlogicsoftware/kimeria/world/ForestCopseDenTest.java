@@ -1,5 +1,7 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
+import com.jlogicsoftware.kimeria.testsupport.SideRoomEdge;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
@@ -25,8 +27,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * the floor top is y 304. World Y grows downward.
  */
 class ForestCopseDenTest {
+    private static final float COPSE_X = RoomEdge.x("forest-3", "forest-copse");
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = ForestCopseDenRoute.ROOM_X;
+    private static final float ROOM_X = SideRoomEdge.x("forest-3", "forest-copse-den");
     private static final int START_STEP = 6, LAST_START = 720;
     /** Measured, pinned (2026-12-12, #960): the escapes of the 121 start moments 0-12 s, 0.1 s apart (9.9 %), and the band the card promises: D277's ±3 points around the measured 9.9 % (6.9 to 12.9 %) inside the aim's 9 to 15 %, 11 to 15 of 121. */
     private static final int ESCAPES = 12, SWEEP_RUNS = 121, BAND_LOW = 11, BAND_HIGH = 15;
@@ -149,7 +152,7 @@ class ForestCopseDenTest {
         Level level = h.roomOf("forest-3", 0);
         assertTrue(level.startAtDecoy("forest-copse-den", fresh()));
         assertEquals("forest-copse", level.currentRoomName());
-        assertEquals(8328f, level.player.position.x, 0.01f, "the DecoyStart marker of forest-2.tmx");
+        assertEquals(COPSE_X + 1512f, level.player.position.x, 0.01f, "the DecoyStart marker of forest-2.tmx");
         assertEquals(160f, level.player.position.y, 0.01f);
         assertFalse(level.atDecoy(), "he stands beside the decoy, not in it");
         assertFalse(level.inSideRoom(), "Continue never opens the den itself");
@@ -161,7 +164,7 @@ class ForestCopseDenTest {
         level.startAtDecoy("forest-copse-den", fresh());
         level.resetCurrentRoom(fresh());
         assertEquals("forest-copse", level.currentRoomName());
-        assertEquals(6840f, level.player.position.x, 0.01f, "the RoomStart of forest-copse");
+        assertEquals(COPSE_X + 24f, level.player.position.x, 0.01f, "the RoomStart of forest-copse");
         assertEquals(256f, level.player.position.y, 0.01f);
     }
 

@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.TrapWarnings;
@@ -124,7 +125,7 @@ class Forest3NewRoomsTest extends RouteHero {
 
     // -- forest-nest --
 
-    private static final float NEST = 0;
+    private static final float NEST = RoomEdge.x("forest-3", "forest-nest");
     /** The hero who jumps the pit from {@code takeOff} at a run, with no eye for the magpie. */
     private Hero nestLeap(float takeOff) { return script(hop(NEST + takeOff, NEST + 1000), walkTo(NEST + 486)); }
 
@@ -158,7 +159,7 @@ class Forest3NewRoomsTest extends RouteHero {
 
     // -- forest-perch --
 
-    private static final float PERCH = 21632, BAT_TOP = 240, BAT_LOW = 288;
+    private static final float PERCH = RoomEdge.x("forest-3", "forest-perch"), BAT_TOP = 240, BAT_LOW = 288;
 
     /** The second root, then the three shelves up to the exit: each jump lands within 32 px of the next take-off (D271). */
     private Step perchShelves() {
@@ -241,7 +242,7 @@ class Forest3NewRoomsTest extends RouteHero {
 
     // -- forest-burr --
 
-    private static final float BURR = 4480, CALM_LEFT = .7f;
+    private static final float BURR = RoomEdge.x("forest-3", "forest-burr"), CALM_LEFT = .7f;
 
     private Hero burrHero(Level start, boolean spores, boolean soft, boolean shardsStop, float leap) {
         Sword sword = new Sword();
@@ -265,7 +266,7 @@ class Forest3NewRoomsTest extends RouteHero {
 
     // -- forest-quill --
 
-    private static final float QUILL = 22912;
+    private static final float QUILL = RoomEdge.x("forest-3", "forest-quill");
 
     private Hero quillHero(Level start, boolean wait1, boolean draw, boolean wait2, float off1, float off2) {
         List<Hedgehog> pigs = all(start, Hedgehog.class);
@@ -292,7 +293,7 @@ class Forest3NewRoomsTest extends RouteHero {
 
     // -- forest-cones --
 
-    private static final float CONES = 24064;
+    private static final float CONES = RoomEdge.x("forest-3", "forest-cones");
 
     /** The hero who runs, and stands wherever he is when a shadow shows. */
     private Hero conesStops(Level start, boolean vine) {
@@ -352,7 +353,7 @@ class Forest3NewRoomsTest extends RouteHero {
 
     // -- forest-teeth --
 
-    private static final float TEETH = 25408, LOW_LEFT = 264, LOW_RIGHT = 304, HIGH_TOP = 196, HIGH_LOW = 256;
+    private static final float TEETH = RoomEdge.x("forest-3", "forest-teeth"), LOW_LEFT = 264, LOW_RIGHT = 304, HIGH_TOP = 196, HIGH_LOW = 256;
 
     /** Waits where he stands for the bat that comes from the right, and cuts it down. */
     private Step cutBat(Bat bat) {
@@ -388,7 +389,7 @@ class Forest3NewRoomsTest extends RouteHero {
 
     // -- forest-wolfrun --
 
-    private static final float WOLFRUN = 18672;
+    private static final float WOLFRUN = RoomEdge.x("forest-3", "forest-wolfrun");
 
     /** The wolf met standing, with the sword (as {@link ForestCopseRoute} does): true while it holds his keys. */
     private boolean fightsWolf(Wolf wolf, Level l, Rectangle me) {
@@ -431,7 +432,7 @@ class Forest3NewRoomsTest extends RouteHero {
 
     // -- forest-thicket --
 
-    private static final float THICKET = 19712, LIFT_LOW = 244, LIFT_HIGH = 192, LIFT_OFF = 232;
+    private static final float THICKET = RoomEdge.x("forest-3", "forest-thicket"), LIFT_LOW = 244, LIFT_HIGH = 192, LIFT_OFF = 232;
 
     /** The moving platform of the thicket, as a hero who watches it knows it: where it will be. */
     private static final class Lift {

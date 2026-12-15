@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Bat;
 import com.jlogicsoftware.kimeria.entity.enemy.Beetle;
@@ -138,7 +139,7 @@ class Forest3TrunkARoomsTest extends RouteHero {
 
     // -- forest-tumble --
 
-    private static final float TUMBLE = 13568, FLIT_TOP = 220, FLIT_LOW = 290;
+    private static final float TUMBLE = RoomEdge.x("forest-3", "forest-tumble"), FLIT_TOP = 220, FLIT_LOW = 290;
 
     /** The tumble hero: {@code first}, {@code second} he hides from each trunk; {@code bat} he looks at the bat before he goes under it. */
     private Hero tumbleHero(Level start, boolean first, boolean second, boolean bat) {
@@ -161,7 +162,7 @@ class Forest3TrunkARoomsTest extends RouteHero {
 
     // -- forest-ruts --
 
-    private static final float RUTS = 14592;
+    private static final float RUTS = RoomEdge.x("forest-3", "forest-ruts");
 
     /** The ruts hero: {@code far} he runs on past the near hollow, {@code watch} he sends the second trunk as the root sinks. */
     private Hero rutsHero(Level start, boolean far, boolean hideTwice, boolean watch) { return rutsHero(start, far, hideTwice, watch, 2.9f, 3.15f); }

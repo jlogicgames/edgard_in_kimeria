@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Rectangle;
@@ -18,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * y 304, the ridge's mounds y 288, both perches y 240 (272 before D167).
  */
 class WolfFloorTest {
+    private static final float GLADE_X = RoomEdge.x("forest-3", "forest-glade");
+    private static final float RIDGE_X = RoomEdge.x("forest-3", "forest-ridge");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float FLOOR = 304, MOUND = 288, PERCH = 240, SLACK = .5f;
     private static final int SECOND = 60;
@@ -26,7 +29,7 @@ class WolfFloorTest {
     /** The wolf sheet's recovery and leap frames. */
     private static final int SHAKE_FRAME = 14, LEAP_FRAME = 19;
     /** Each room's sweep starts him standing at these body x, left edge: from its perch to past the near end of it. */
-    private static final float GLADE_FROM = 3960, RIDGE_FROM = 6182, SPAN = 128, X_STEP = 4;
+    private static final float GLADE_FROM = GLADE_X + 536, RIDGE_FROM = RIDGE_X + 590, SPAN = 128, X_STEP = 4;
     /**
      * His jump back toward the perch, in frames into its recovery: early returns (18 to 30, the sweep before D166) and the late
      * ones that since D166 (a faster lunge and hero) set off most of the jump bites (54 to 72).
@@ -37,7 +40,7 @@ class WolfFloorTest {
      * stands, so on the ridge it also starts him on the ledge: once it bays he waits {@code HOP_WAITS} frames, then leaves it to
      * either side, walking or jumping. The glade needs no such start: its branch reaches far enough toward the trunk.
      */
-    private static final float RIDGE_PERCH_FROM = 6180, PERCH_SPAN = 48, PERCH_STEP = 8;
+    private static final float RIDGE_PERCH_FROM = RIDGE_X + 588, PERCH_SPAN = 48, PERCH_STEP = 8;
     private static final int[] HOP_WAITS = {0, 12, 30};
     /** The jumps back of the sweep that kills it; since D167 the glade's jump bites follow the 18-frame one. */
     private static final int[] KILL_BACKS = {18, 24, 60};
@@ -149,7 +152,7 @@ class WolfFloorTest {
         // Before D166 the case came from x 6220 at 22 frames (0.37 s) into the recovery, with D166 at 72; since D167 (the ledge 64 px
         // up) it comes from x 6250 at 18. The sweep below keeps the early returns (BACKS 18 to 30) under the floor rule. Since
         // D170 his first jump is 6 frames after the commit, not 18: the halved wind-up is over after 15.
-        Script s = new Script("forest-ridge", 6250, 6, 18);
+        Script s = new Script("forest-ridge", RIDGE_X + 658, 6, 18);
         boolean pounced = false, gaveUp = false;
         int onLedge = 0, falling = 0, landed = 0;
         while (s.frame < SECOND * 20 && !gaveUp) {
@@ -229,7 +232,7 @@ class WolfFloorTest {
         }
         for (int leap = 0; leap < 2; leap++)
             for (int after = 0; after < 18; after++) {
-                Script s = new Script("forest-ridge", 6208, -1, SECOND * 60);
+                Script s = new Script("forest-ridge", RIDGE_X + 616, -1, SECOND * 60);
                 s.level.player.position.y = PERCH - HERO_FRAME; // watching from the ledge while it comes down its two links
                 int seen = 0, into = -1;
                 while (s.frame < SECOND * 12 && !s.wolf.isDefeated()) {
