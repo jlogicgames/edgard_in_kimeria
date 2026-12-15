@@ -99,7 +99,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     /** The death: the empty shell rolls over in a hop this high and long. */
     private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom of the upturned shell. */
-    private static final float PIVOT_X = 12, PIVOT_Y = FRAME_HEIGHT;
+    private static final float PIVOT_X = 12;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 6;
 
     static final String NOTICE_SOUND = "snail_notice", WINDUP_SOUND = "snail_windup", WINDUP_LONG_SOUND = "snail_windup_long",
@@ -485,7 +485,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         }
     }
 
-        @Override
+    @Override
     protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- load-time checks (D106) -----------------------------------------------------------------------------------

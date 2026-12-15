@@ -122,7 +122,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private static final float SHADOW_PROBE = .5f;
 
     /** The pivot, in the 32x24 frame facing right: the middle of the bottom of the lying body. */
-    private static final float PIVOT_X = BODY_X + BODY_WIDTH / 2f, PIVOT_Y = FRAME_HEIGHT;
+    private static final float PIVOT_X = BODY_X + BODY_WIDTH / 2f;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 10;
 
     /** The load check: the floor under the perch lies this far below the bird's feet line (about 160 px), the toss needs this much room above. */
@@ -655,7 +655,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         }
     }
 
-        @Override
+    @Override
     protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     // ---- load-time checks (D221) -----------------------------------------------------------------------------------------

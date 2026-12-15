@@ -627,10 +627,10 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     }
 
     /**
-     * The body: the cross-fade from the active {@code dead} frame into the body sheet, the swing about the bottom of the shell,
-     * and while burning a darkening tint. Nothing allocates; the batch colour is put back.
+     * The body's draw: the swing about the bottom of the shell. The cross-fade into the body sheet, the tint of the burn and the
+     * batch colour put back are {@link BodyEnemy#renderBody}'s. Nothing allocates.
      */
-        @Override
+    @Override
     protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     /**

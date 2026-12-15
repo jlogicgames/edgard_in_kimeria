@@ -74,7 +74,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     /** A push: the swing's first peak, in degrees, for a hero passing (the shared {@link RemainsSwing}). */
     public static final float KICK_DEGREES = RemainsSwing.KICK_DEGREES;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom row of the upturned shell. */
-    private static final float PIVOT_X = 11, PIVOT_Y = FRAME_HEIGHT;
+    private static final float PIVOT_X = 11;
 
     static final String NOTICE_SOUND = "beetle_notice", WINDUP_SOUND = "beetle_windup", WINDUP_LONG_SOUND = "beetle_windup_long",
         POP_SOUND = "beetle_pop", DEATH_SOUND = "bounce";
@@ -322,10 +322,10 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     }
 
     /**
-     * The body: the flip (a small hop), the cross-fade from the active {@code dead} frame into the body sheet, the swing about
-     * the bottom of the shell, and while burning a darkening tint. Nothing allocates; the batch colour is put back.
+     * The body's draw: the flip (a small hop) and the swing about the bottom of the shell. The cross-fade into the body sheet, the
+     * tint of the burn and the batch colour put back are {@link BodyEnemy#renderBody}'s. Nothing allocates.
      */
-        @Override
+    @Override
     protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     /**

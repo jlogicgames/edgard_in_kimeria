@@ -1135,8 +1135,8 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         else batch.draw(frame, x + SIDES * PIVOT_X, y, -FRAME_WIDTH, FRAME_HEIGHT);
     }
 
-    /** The body: the drop, the cross-fade into the body sheet, the twitch, and while burning a darkening tint. */
-        @Override
+    /** The body's draw: the drop and the twitch (the fade into the body sheet and the burn's tint are {@link BodyEnemy#renderBody}'s). */
+    @Override
     protected void drawBody(Batch batch, TextureRegion frame) {
         float shift = twitch(), y = position.y - flipLift(FLIP_SECONDS, FLIP_LIFT);
         if (facingRight) batch.draw(frame, position.x + shift, y, FRAME_WIDTH, FRAME_HEIGHT);

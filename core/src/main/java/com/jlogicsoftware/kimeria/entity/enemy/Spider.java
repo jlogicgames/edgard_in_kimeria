@@ -126,7 +126,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     private static final float BODY_CENTRE_ABOVE_FLOOR = 7;
     public static final float KICK_DEGREES = RemainsSwing.KICK_DEGREES;
     /** The pivot, in the 32x16 frame facing right: the middle of the bottom of the upturned belly. */
-    private static final float PIVOT_X = 11, PIVOT_Y = FRAME_HEIGHT;
+    private static final float PIVOT_X = 11;
     /** The leap's reach is tested in steps of this many px, and floor under the body every {@code FLOOR_PROBE} px of it (#497). */
     private static final float REACH_STEP = 2, FLOOR_PROBE = 4;
     /** A position counts as the end of a leg within this many px. */
@@ -851,8 +851,8 @@ public class Spider extends BodyEnemy<Spider.State> {
         batch.setPackedColor(saved);
     }
 
-    /** The body: the flip, the cross-fade into the body sheet, the swing about the belly, and while burning a darkening tint. */
-        @Override
+    /** The body's draw: the flip and the swing about the belly (the fade into the body sheet and the burn's tint are {@link BodyEnemy#renderBody}'s). */
+    @Override
     protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- authoring ----------------------------------------------------------------------------------------------------
