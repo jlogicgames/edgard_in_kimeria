@@ -58,18 +58,31 @@ public final class RoomLayout {
     final TiledObject levelEnd;
 
     /** The rooms of one map that holds the whole level, or a single room (a map without markers is one). */
-    public RoomLayout(TiledMapData map) { this(List.of(map), false); }
+    public RoomLayout(TiledMapData map) { this(List.of(map), false, new TiledMapData[1]); }
 
-    /** The rooms of a level that gives each its own map, in play order, the caves after them. */
-    static RoomLayout listed(List<TiledMapData> maps) { return new RoomLayout(maps, true); }
+    /** The rooms of a level that gives each its own map, in play order, the caves after them; {@code places} says where the level names each map, for an error. */
+    static RoomLayout listed(List<TiledMapData> maps, List<String> places) {
+        TiledMapData[] reading = new TiledMapData[1];
+        try {
+            return new RoomLayout(maps, true, reading);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(places.get(maps.indexOf(reading[0])) + ": " + reading[0].path + ": " + e.getMessage(), e);
+        }
+    }
 
-    private RoomLayout(List<TiledMapData> sources, boolean listed) {
+    /** The markers of a map, which {@code reading} then holds: the one an error is about. */
+    private static List<TiledObject> markers(TiledMapData map, TiledMapData[] reading) {
+        reading[0] = map;
+        return map.layer(MARKERS);
+    }
+
+    private RoomLayout(List<TiledMapData> sources, boolean listed, TiledMapData[] reading) {
         List<Room> result = new ArrayList<>();
         List<TiledMapData> standsIn = new ArrayList<>();
         Set<String> ids = new HashSet<>(), tales = new HashSet<>();
         TiledObject lastExit = null;
         int total = 0;
-        for (TiledMapData map : sources) for (TiledObject marker : map.layer(MARKERS)) {
+        for (TiledMapData map : sources) for (TiledObject marker : markers(map, reading)) {
             total++;
             if (!TYPES.contains(marker.type)) throw new IllegalArgumentException("Unknown room marker: " + marker.type);
             if (!SIDE_ROOM.equals(marker.type) && marker.propBool(CAVE, false))
@@ -94,9 +107,9 @@ public final class RoomLayout {
             standsIn.add(map);
         }
         if (listed) {
-            if (result.isEmpty()) throw new IllegalArgumentException("The level lists no room");
             int last = result.size() - 1;
             Room end = result.get(last);
+            reading[0] = standsIn.get(last);
             if (end.dormantExit) throw new IllegalArgumentException("The last room's exit ends the level and cannot be dormant: " + end.id);
             result.set(last, new Room(end.id, end.bounds, end.entrance, null, end.leaves, end.tale));
         } else if (result.isEmpty()) {
@@ -116,7 +129,7 @@ public final class RoomLayout {
         linearCount = result.size();
         List<Decoy> found = new ArrayList<>();
         Set<String> sideNames = new HashSet<>();
-        for (TiledMapData map : sources) for (TiledObject marker : map.layer(MARKERS)) {
+        for (TiledMapData map : sources) for (TiledObject marker : markers(map, reading)) {
             if (!SIDE_ROOM.equals(marker.type)) continue;
             if (marker.name.isEmpty() || !ids.add(marker.name))
                 throw new IllegalArgumentException("A side room needs a name no other room has: " + marker.name);
@@ -146,7 +159,7 @@ public final class RoomLayout {
             standsIn.add(map);
             found.add(new Decoy(marker.name, rect(decoy), new Vector2(decoyStart.x, decoyStart.y), longRoom, result.size() - 1, back));
         }
-        for (TiledMapData map : sources) for (TiledObject marker : map.layer(MARKERS)) {
+        for (TiledMapData map : sources) for (TiledObject marker : markers(map, reading)) {
             if (!ids.contains(marker.name)) throw new IllegalArgumentException("Orphan room marker: " + marker.name);
             if ((DECOY_PORTAL.equals(marker.type) || DECOY_START.equals(marker.type) || RETURN_PORTAL.equals(marker.type)) && !sideNames.contains(marker.name))
                 throw new IllegalArgumentException(marker.type + " '" + marker.name + "' names no side room");
@@ -190,9 +203,6 @@ public final class RoomLayout {
         return null;
     }
     public boolean isSide(int index) { return index >= linearCount; }
-    /** The room of a map that holds the whole level in which an object of that map stands. */
-    public int owner(TiledObject object) { return owner(object, maps.get(0)); }
-
     /** The room of {@code map} that holds the middle of one of its objects; an object in no room fails the load. */
     int owner(TiledObject object, TiledMapData map) {
         float x = object.x + object.width / 2, y = object.y + object.height / 2;
@@ -201,7 +211,7 @@ public final class RoomLayout {
             Rectangle b = rooms.get(i).bounds;
             if (x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height) return i;
         }
-        throw new IllegalArgumentException("Object outside rooms: " + object.id);
+        throw new IllegalArgumentException("Object outside rooms: " + object.id + (map.path.isEmpty() ? "" : " in " + map.path));
     }
     static Rectangle rect(TiledObject o) { return new Rectangle(o.x, o.y, o.width, o.height); }
     private static TiledObject matching(TiledMapData map, String type, String name, boolean required) {

@@ -25,7 +25,7 @@ import java.util.Set;
 public final class LevelPlan {
     static final String TILES = "tiles/", MAP = ".tmx", LIST = ".level", BACKDROP = "backdrop";
     /** What a level may set, in its list or as map properties of a long map. */
-    static final Set<String> PROPERTIES = Set.of("healerBeforeBoss", "ingredients", "coinPrice");
+    static final Set<String> PROPERTIES = Set.of(LevelFacts.HEALER, LevelFacts.INGREDIENTS, LevelFacts.COIN_PRICE);
     private static final int NAME_WORD = 1, VALUE_WORD = 2;
 
     public final Map<String, String> properties;
@@ -53,6 +53,7 @@ public final class LevelPlan {
         String folder = TILES + (number < 0 ? level : level.substring(0, number)) + "/";
         Map<String, String> properties = new HashMap<>();
         List<TiledMapData> maps = new ArrayList<>(), caves = new ArrayList<>();
+        List<String> places = new ArrayList<>(), cavePlaces = new ArrayList<>();
         Set<String> names = new HashSet<>();
         String[] lines = list.readString("UTF-8").split("\n");
         for (int i = 0; i < lines.length; i++) {
@@ -60,21 +61,56 @@ public final class LevelPlan {
             if (line.isEmpty() || line.startsWith("#")) continue;
             String[] words = line.split("\\s+", VALUE_WORD + 1);
             if ("property".equals(words[0]) && words.length > VALUE_WORD) {
-                if (!PROPERTIES.contains(words[NAME_WORD])) throw new IllegalArgumentException(where + ": a level has no property " + words[NAME_WORD]);
-                properties.put(words[NAME_WORD], words[VALUE_WORD]);
+                check(words[NAME_WORD], words[VALUE_WORD], where);
+                if (properties.put(words[NAME_WORD], words[VALUE_WORD]) != null) throw new IllegalArgumentException(where + ": the property " + words[NAME_WORD] + " is set twice");
             } else if ("room".equals(words[0]) && words.length == VALUE_WORD) {
                 TiledMapData room = room(assets, folder, words[NAME_WORD], RoomLayout.ROOM, names, where);
                 maps.add(room);
-                for (TiledObject portal : room.layer(RoomLayout.MARKERS))
-                    if (RoomLayout.DECOY_PORTAL.equals(portal.type)) caves.add(room(assets, folder, portal.name, RoomLayout.SIDE_ROOM, names, "The decoy portal in " + words[NAME_WORD]));
+                places.add(where);
+                for (TiledObject portal : room.layer(RoomLayout.MARKERS)) {
+                    if (!RoomLayout.DECOY_PORTAL.equals(portal.type)) continue;
+                    String portalPlace = where + ", the decoy portal in " + words[NAME_WORD];
+                    caves.add(room(assets, folder, portal.name, RoomLayout.SIDE_ROOM, names, portalPlace));
+                    cavePlaces.add(portalPlace);
+                }
             } else throw new IllegalArgumentException(where + ": expected 'property <name> <value>' or 'room <name>', got '" + line + "'");
         }
+        if (maps.isEmpty()) throw new IllegalArgumentException(level + LIST + " lists no room");
         maps.addAll(caves);
-        return new LevelPlan(Map.copyOf(properties), TiledMapData.load(folder + BACKDROP + MAP, assets), RoomLayout.listed(maps));
+        places.addAll(cavePlaces);
+        refuseSharedIds(maps, places);
+        return new LevelPlan(Map.copyOf(properties), TiledMapData.load(folder + BACKDROP + MAP, assets), RoomLayout.listed(maps, places));
     }
 
     /** A level that is one map, its rooms side by side or a single one. */
-    public static LevelPlan of(TiledMapData map) { return new LevelPlan(Map.copyOf(map.properties), map, new RoomLayout(map)); }
+    private static LevelPlan of(TiledMapData map) {
+        for (String name : PROPERTIES) if (map.properties.containsKey(name)) check(name, map.properties.get(name), map.path);
+        return new LevelPlan(Map.copyOf(map.properties), map, new RoomLayout(map));
+    }
+
+    private static void check(String property, String value, String where) {
+        try {
+            LevelFacts.check(property, value);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(where + ": " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * A save and the pickups taken still name an object by its id alone (#977), so two rooms of a level may not use one id: their two coins would count as
+     * one. This goes when they name the room too.
+     */
+    private static void refuseSharedIds(List<TiledMapData> maps, List<String> places) {
+        Map<Integer, TiledMapData> owners = new HashMap<>();
+        for (int i = 0; i < maps.size(); i++) {
+            TiledMapData map = maps.get(i);
+            for (List<TiledObject> layer : map.objectGroups.values()) for (TiledObject o : layer) {
+                TiledMapData first = owners.putIfAbsent(o.id, map);
+                if (first != null) throw new IllegalArgumentException(places.get(i) + ": the object id " + o.id + " of " + map.path
+                    + (first == map ? " is used twice in it" : " is also in " + first.path) + "; give one of the two an id no room of the level uses");
+            }
+        }
+    }
 
     /** The map of one room or cave, named by {@code where}: it exists, is used once and holds that one room. */
     private static TiledMapData room(Assets assets, String folder, String name, String type, Set<String> names, String where) {

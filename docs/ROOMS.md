@@ -24,6 +24,9 @@ level's name without its number (`forest`). The list does not name a cave: the `
 colour and wind of the world are in `<world>/backdrop.tmx`, and a room's map property `backdropx` says which part of them it looks at (0 without it). `forest-0` is stored like this;
 `forest-1` to `forest-4` are still one long map each, with every room's marker in it, and follow one by one ("Converting a level to one map per room" below). **Every later world is
 authored one map per room from the start.** A `.tmx` without a list is a level of one room.
+**Object ids:** a save and the pickups taken still name an object by its id alone, so two rooms of one level must not share an id, and the level refuses to load if they do (the message
+names both maps). Tiled counts ids per map: before adding objects to a room, set its map's `nextobjectid` above every id of the level's other rooms and caves. Ids are unique only inside
+a room once the saves name the room too ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977), PR 8).
 
 `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (832 px),
 `forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (928 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
@@ -71,7 +74,7 @@ coordinates, including any layer offset. In that layer:
   player's top-left spawn position. Each room has exactly one entrance. Leave a
   safe 48-by-48 area for the hero and ground under its feet.
 - `RoomExit`: a rectangle with the same name as its `Room`. Every room with its own map
-  has exactly one; a side cave has a `ReturnPortal` instead. Overlapping it with the player's hitbox starts a forward
+  has exactly one, a side cave too (its portal back, beside its `ReturnPortal`). Overlapping it with the player's hitbox starts a forward
   transition to the next room, and in the last room of the list it ends the level (after a boss: the place where the dead boss's portal opens).
   In a long map the last room has no RoomExit; the `Checkpoint` in `SpawnPoints` ends a level without a boss there. A boss level
   completes only after its victory walk; Checkpoint contact and F5 are blocked throughout it.

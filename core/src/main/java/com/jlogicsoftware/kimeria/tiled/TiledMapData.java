@@ -23,6 +23,8 @@ import java.util.Map;
  * these coordinates can be used verbatim.
  */
 public class TiledMapData {
+    /** The file the map was read from; "" for one built in memory. */
+    public String path = "";
     public int widthTiles, heightTiles, tileWidth, tileHeight;
     /** [row][col] gid, row 0 = top row of the .tmx file, 0 = empty. */
     public int[][] backgroundGrid;
@@ -149,6 +151,7 @@ public class TiledMapData {
         try {
             TiledMapData data = new TiledMapData();
             data.assets = assets;
+            data.path = tmxPath;
             FileHandle tmxFile = Gdx.files.internal(tmxPath);
             XmlEl mapEl = MiniXml.parse(tmxFile.readString("UTF-8"));
             data.widthTiles = intAttr(mapEl, "width", 0);

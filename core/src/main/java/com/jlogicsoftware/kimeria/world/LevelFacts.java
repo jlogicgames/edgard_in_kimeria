@@ -17,6 +17,9 @@ import java.util.Set;
  * boss's room. What the run has taken of it is the {@link Level}'s. A pickup in a cave counts for the room that holds the cave's portal.
  */
 public final class LevelFacts {
+    /** What a level may set, in its list or as map properties of a long map. */
+    static final String HEALER = "healerBeforeBoss", INGREDIENTS = "ingredients", COIN_PRICE = "coinPrice";
+
     private record Pickup(int id, ItemType type, int room) { }
 
     private final List<Pickup> pickups = new ArrayList<>();
@@ -47,11 +50,42 @@ public final class LevelFacts {
         bossRoom = boss;
         coins = ids(ItemType.COIN);
         pages = ids(ItemType.PAGE);
+        ingredients = Collections.unmodifiableSet(recipe(plan.properties.getOrDefault(INGREDIENTS, "")));
+        coinPrice = price(plan.properties.getOrDefault(COIN_PRICE, "0"));
+        healerBeforeBoss = yes(plan.properties.getOrDefault(HEALER, "false"));
+    }
+
+    /** Refuses a value the level property {@code name} cannot have, so that {@link LevelPlan} can say where it stands. */
+    static void check(String name, String value) {
+        switch (name) {
+            case INGREDIENTS -> recipe(value);
+            case COIN_PRICE -> price(value);
+            case HEALER -> yes(value);
+            default -> throw new IllegalArgumentException("a level has no property " + name);
+        }
+    }
+
+    private static Set<ItemType> recipe(String value) {
         Set<ItemType> recipe = EnumSet.noneOf(ItemType.class);
-        for (String token : plan.properties.getOrDefault("ingredients", "").split(",")) if (!token.isBlank()) recipe.add(ItemType.fromMapName(token.trim()));
-        ingredients = Collections.unmodifiableSet(recipe);
-        coinPrice = Integer.parseInt(plan.properties.getOrDefault("coinPrice", "0"));
-        healerBeforeBoss = Boolean.parseBoolean(plan.properties.get("healerBeforeBoss"));
+        for (String token : value.split(",")) if (!token.isBlank()) recipe.add(ItemType.fromMapName(token.trim()));
+        return recipe;
+    }
+
+    private static int price(String value) {
+        int price;
+        try {
+            price = Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(COIN_PRICE + " is a number of coins, not '" + value + "'", e);
+        }
+        if (price < 0) throw new IllegalArgumentException(COIN_PRICE + " is a number of coins, not '" + value + "'");
+        return price;
+    }
+
+    /** {@code true} or {@code false} and nothing else: {@code Boolean.parseBoolean} reads a mistyped {@code true} as false. */
+    private static boolean yes(String value) {
+        if (!"true".equals(value) && !"false".equals(value)) throw new IllegalArgumentException(HEALER + " is true or false, not '" + value + "'");
+        return "true".equals(value);
     }
 
     /** The facts of a level that is not being played; reads its maps and drops them. */

@@ -956,7 +956,7 @@ public class Level implements WorldObject {
         objects.clear(); decor.clear(); vines.clear(); collisionBlocks.clear(); escalators.clear(); bossLifts.clear(); triggers.clear(); ladders.clear();
         fallingPlatforms.clear(); staticPlatforms.clear();
         pendingSpawns.clear(); if (!restoringTrip) pendingPickups.clear(); blood.clear(); fireballFx.clear(); pickupSparks.clear(); beetleFx.clear(); spiderFx.clear(); snailFx.clear(); hedgehogFx.clear(); magpieFx.clear(); wolfFx.clear(); remainsFx.clear(); bossFx.clear();
-        enterMap(revisit);
+        enterMap();
         startLeaves();
         owlFx.clear();
         startWind();
@@ -1167,7 +1167,7 @@ public class Level implements WorldObject {
         for (RoomMap room : rooms) checks.add(new RoomChecks(room, assets, game));
         for (RoomChecks room : checks) room.run(); // every room, at load: a broken one never waits for the hero to reach it
         loadHintZones();
-        enterMap(true);
+        enterMap();
         spawnObjects();
         addCollisions();
 
@@ -1183,11 +1183,11 @@ public class Level implements WorldObject {
     /** The map whose fireflies fly now: the rooms of a long map share one swarm. */
     private TiledMapData firefliesOf;
 
-    /** Turns to the current room's map: what lies behind it, its lethal strip and, on an entry to another map, its own fireflies. */
-    private void enterMap(boolean entered) {
+    /** Turns to the current room's map: what lies behind it, its lethal strip and its own fireflies; a retry in the same map keeps the swarm as it flies. */
+    private void enterMap() {
         parallax.enter(room());
         deadlines = room().deadlines();
-        if (!entered || firefliesOf == map()) return;
+        if (firefliesOf == map()) return;
         firefliesOf = map();
         ambience.clear();
         for (int i = 0, fireflies = map().propInt("fireflies", 0); i < fireflies; i++)
