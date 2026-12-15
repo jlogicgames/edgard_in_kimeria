@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 import org.junit.jupiter.api.AfterEach;
@@ -32,8 +33,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class DeadfallTrapTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
-    private static final float ROOM_X = 9312, ROOM_END = 10416, START_X = 9344, EXIT_X = 10360, FLOOR = 304;
-    private static final float P_X = 9584, P_Y = 230, VINE_LEFT = 9444, VINE_RIGHT = 9460;
+    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-deadfall"), ROOM_END = ROOM_X + 1104, START_X = ROOM_X + 32, EXIT_X = ROOM_X + 1048, FLOOR = 304;
+    private static final float P_X = ROOM_X + 272, P_Y = 230, VINE_LEFT = ROOM_X + 132, VINE_RIGHT = ROOM_X + 148;
     /** Player hitbox offset and size (Player.hitbox): body left = position.x + 18, body bottom = position.y + 48. */
     private static final float BODY_OFFSET_X = HeroBody.LEFT, BODY_W = HeroBody.W, BODY_H = HeroBody.H, BODY_BOTTOM = 48, VIEW_W = 640;
     private static final float HEAD = FLOOR - BODY_H;
@@ -57,21 +58,21 @@ class DeadfallTrapTest {
         frame(l);
     }
     /** The first pit past the trunk (#946), x 9680-9728: the hero jumps it from its lip. */
-    private static final float PIT_LEFT = 9680, PIT_RIGHT = 9728, PIT_TAKE_OFF = 12;
+    private static final float PIT_LEFT = ROOM_X + 368, PIT_RIGHT = ROOM_X + 416, PIT_TAKE_OFF = 12;
     private boolean atThePit(Level l) { return l.player.isOnGround() && bodyRight(l) >= PIT_LEFT - PIT_TAKE_OFF && l.player.hitboxBounds().x < PIT_LEFT; }
     /** The exploding stump (#973), 16 px wide at x 9824, 96 px past the pit: the hero jumps it from a few px before it (a window, swept below). */
-    private static final float STUMP_X = 9824;
+    private static final float STUMP_X = ROOM_X + 512;
     private float stumpTakeOff = 24;
     private boolean atTheStump(Level l) { return l.player.isOnGround() && bodyRight(l) >= STUMP_X - stumpTakeOff && l.player.hitboxBounds().x < STUMP_X; }
     /**
      * The second pit (x 9936-10112, 176 px, more than a jump, D166) is crossed by two stacked one-way shelves (#973, D271), 64 px apart: tops y 240 and 176,
      * x 9976-10008 and 10000-10032. The hero jumps from the floor to the first, from it to the second and from the second out to the far floor.
      */
-    private static final float PIT2_LEFT = 9936, PIT2_RIGHT = 10192, SHELF1_TOP = 240, SHELF2_TOP = 176;
+    private static final float PIT2_LEFT = ROOM_X + 624, PIT2_RIGHT = ROOM_X + 880, SHELF1_TOP = 240, SHELF2_TOP = 176;
     /** Body centre x from which the hero leaves the second shelf (a drop of 128 px to the far floor). */
-    private float shelf2LeaveTakeOff = 10070;
+    private float shelf2LeaveTakeOff = ROOM_X + 758;
     /** Body centre x from which the hero jumps from the floor to the first shelf, and from the first to the second (the sweep below moves the first). */
-    private float shelf1TakeOff = 9900, shelf2TakeOff = 9996, leaveFirst = Float.NaN;
+    private float shelf1TakeOff = ROOM_X + 588, shelf2TakeOff = ROOM_X + 684, leaveFirst = Float.NaN;
     private boolean atTheShelves(Level l) {
         if (!l.player.isOnGround()) return false;
         Rectangle b = l.player.hitboxBounds();
@@ -322,7 +323,7 @@ class DeadfallTrapTest {
      * second shelf. Swept over every take-off along the first shelf.
      */
     @Test void noJumpFromTheFirstShelfCrossesThePitWithoutTheSecond() {
-        for (float leave = 9980; leave <= 10020; leave += 2) {
+        for (float leave = ROOM_X + 668; leave <= ROOM_X + 708; leave += 2) {
             Level l = room();
             leaveFirst = leave;
             boolean crossed = false, onSecond = false;
@@ -344,7 +345,7 @@ class DeadfallTrapTest {
         for (boolean longer : new boolean[]{false, true}) {
             setLonger(longer);
             float lo = Float.NaN, hi = Float.NaN;
-            for (float x = 9840; x <= 9940; x += 1) {
+            for (float x = ROOM_X + 528; x <= ROOM_X + 628; x += 1) {
                 shelf1TakeOff = x;
                 if (jumpRun(room(), 30) > 0) { if (Float.isNaN(lo)) lo = x; hi = x; }
             }

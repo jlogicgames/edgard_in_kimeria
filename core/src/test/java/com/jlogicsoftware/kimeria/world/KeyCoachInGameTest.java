@@ -4,6 +4,7 @@ import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.entity.items.Carryable;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.ui.KeyCoach;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * pins the wiring: how long a prompt stays, that a retried room shows it again, the zones authored in {@code forest-0.tmx} and {@code forest-1.tmx}, the label text and the actions that end each step.
  */
 class KeyCoachInGameTest {
+    private static final float LADDER_ROOM_X = RoomEdge.x("forest-0", "forest-0-ladder");
+    private static final float STONE_ROOM_X = RoomEdge.x("forest-0", "forest-0-stone");
+    private static final float MOB_ROOM_X = RoomEdge.x("forest-1", "forest-1-mob");
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }
@@ -90,27 +94,27 @@ class KeyCoachInGameTest {
 
     @Test void jumpIsNamedAtTheThornRootsAndEndsOnTheFirstJump() {
         Level level = h.room("forest-0", "forest-0-ladder");
-        assertEquals("", labelOnKeyboard(level, 640), "not before the obstacle");
-        assertEquals("J: Jump", labelOnKeyboard(level, 760));
+        assertEquals("", labelOnKeyboard(level, LADDER_ROOM_X - 16), "not before the obstacle");
+        assertEquals("J: Jump", labelOnKeyboard(level, LADDER_ROOM_X + 104));
         h.pressed.add(Input.Keys.J); h.held.add(Input.Keys.J);
         frame(level, 2);
         h.held.clear();
         assertTrue(h.keyCoach.over(KeyCoach.Step.JUMP));
         assertEquals("J: Jump", level.player.contextHint(), "jumped at once: still readable");
         seconds(level, KeyCoach.MIN_SHOW_SECONDS);
-        assertEquals("", labelOnKeyboard(level, 760), "done and read: it does not return in the same visit");
+        assertEquals("", labelOnKeyboard(level, LADDER_ROOM_X + 104), "done and read: it does not return in the same visit");
     }
 
     @Test void jumpOnTheGamepadNamesItsButton() {
         Level level = h.room("forest-0", "forest-0-ladder");
-        assertEquals("A: Jump", labelOnPad(level, 760));
+        assertEquals("A: Jump", labelOnPad(level, LADDER_ROOM_X + 104));
     }
 
     @Test void throwIsNamedOnlyWhileTheStoneIsCarriedAndEndsOnTheThrow() {
         Level level = h.room("forest-0", "forest-0-stone");
-        assertEquals("", labelOnKeyboard(level, 3700), "no stone in hand, no prompt");
+        assertEquals("", labelOnKeyboard(level, STONE_ROOM_X + 116), "no stone in hand, no prompt");
         Carryable stone = level.objects.stream().filter(Carryable.class::isInstance).map(Carryable.class::cast).findFirst().orElseThrow();
-        float bodyRight = 3900; // as StoneLessonTest.giveStoneAt: the hero stands at the stone, faces it and picks it up (Up alone interacts, D126)
+        float bodyRight = STONE_ROOM_X + 316; // as StoneLessonTest.giveStoneAt: the hero stands at the stone, faces it and picks it up (Up alone interacts, D126)
         level.player.position.set(bodyRight - HeroBody.RIGHT, 256);
         frame(level, 2);
         stone.restore(new Carryable.Snapshot(bodyRight - 11, 292, 0, 0, false, false));
@@ -133,14 +137,14 @@ class KeyCoachInGameTest {
 
     @Test void swordIsNamedInTheFirstMonstersRoomAndEndsOnTheFirstSwing() {
         Level level = h.room("forest-1", "forest-1-mob");
-        assertEquals("K: Sword", labelOnKeyboard(level, 10700));
-        assertEquals("X/B: Sword", labelOnPad(level, 10700));
+        assertEquals("K: Sword", labelOnKeyboard(level, MOB_ROOM_X + 140));
+        assertEquals("X/B: Sword", labelOnPad(level, MOB_ROOM_X + 140));
         h.pressed.add(Input.Keys.K); h.held.add(Input.Keys.K);
         frame(level, 2);
         h.held.clear();
         assertTrue(h.keyCoach.over(KeyCoach.Step.SWORD));
         seconds(level, KeyCoach.MIN_SHOW_SECONDS);
-        assertEquals("", labelOnKeyboard(level, 10700), "done and read: it does not return in the same visit");
+        assertEquals("", labelOnKeyboard(level, MOB_ROOM_X + 140), "done and read: it does not return in the same visit");
     }
 
     @Test void aTouchPlayerGetsNoKeyLabel() {

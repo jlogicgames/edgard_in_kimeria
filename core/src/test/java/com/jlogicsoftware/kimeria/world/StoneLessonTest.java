@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.Application;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics;
@@ -98,12 +99,12 @@ class StoneLessonTest {
         pressed.clear();
     }
 
-    private static final float ROOM_X = 3584, LIP = 4224, FAR = 4336, PLATFORM_END = 4272, ROOM_RIGHT = 4432;
+    private static final float ROOM_X = RoomEdge.x("forest-0", "forest-0-stone"), LIP = ROOM_X + 640, FAR = ROOM_X + 752, PLATFORM_END = ROOM_X + 688, ROOM_RIGHT = ROOM_X + 848;
     /** The exploding stump (D48): x 4107-4123 on the near floor; its blast square is x 4083-4147. */
-    private static final float STUMP_X = 4107, THROW_ZONE_END = 3898, STUMP_ZONE_END = 4184;
-    private static final float STONE_X = 3904, STONE_Y = 292;
+    private static final float STUMP_X = ROOM_X + 523, THROW_ZONE_END = ROOM_X + 314, STUMP_ZONE_END = ROOM_X + 600;
+    private static final float STONE_X = ROOM_X + 320, STONE_Y = 292;
     /** The route throws with the body's right edge here, standing on the parked platform. */
-    private static final float THROW_FROM = 4224;
+    private static final float THROW_FROM = ROOM_X + 640;
 
     /** A level whose hero stands in the stone room (index 4) at its safe entrance. */
     private Level freshRoom() {
@@ -549,7 +550,7 @@ class StoneLessonTest {
 
     @Test void aMissLosesNothingBecauseTheStoneComesHomeOrLiesOnTheEntranceSide() {
         // Too short (it drops into the chasm), too long, away from the lever, in the air: always a stone to pick up again.
-        for (float from : new float[]{3772, 3872, 3942, LIP - 40, LIP - 25, THROW_FROM + 40, PLATFORM_END + 25}) {
+        for (float from : new float[]{ROOM_X + 188, ROOM_X + 288, ROOM_X + 358, LIP - 40, LIP - 25, THROW_FROM + 40, PLATFORM_END + 25}) {
             Level level = freshRoom();
             giveStoneAt(level, from);
             throwNow(level); rest(level);
@@ -569,7 +570,7 @@ class StoneLessonTest {
                 assertTrue(lever(level).isUp(), "Second try after a miss from " + from);
             }
         }
-        for (float from : new float[]{3772, 3912, LIP - 30, THROW_FROM}) {   // away from the lever (to the left)
+        for (float from : new float[]{ROOM_X + 188, ROOM_X + 328, LIP - 30, THROW_FROM}) {   // away from the lever (to the left)
             Level level = freshRoom();
             giveStoneAt(level, from);
             held.clear(); held.add(Input.Keys.A); frame(level); held.clear();
@@ -578,7 +579,7 @@ class StoneLessonTest {
             assertRetrievable(level, "throw left from " + from);
         }
         // Jump throws, both ways, at every phase of the jump.
-        for (boolean left : new boolean[]{true, false}) for (int phase = 0; phase <= 40; phase += 4) for (float from : new float[]{3872, LIP - 20, THROW_FROM}) {
+        for (boolean left : new boolean[]{true, false}) for (int phase = 0; phase <= 40; phase += 4) for (float from : new float[]{ROOM_X + 288, LIP - 20, THROW_FROM}) {
             Level level = freshRoom();
             giveStoneAt(level, from);
             held.clear(); held.add(left ? Input.Keys.A : Input.Keys.D); frame(level);

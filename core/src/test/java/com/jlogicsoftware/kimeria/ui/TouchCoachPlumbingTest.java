@@ -4,6 +4,7 @@ import com.badlogic.gdx.Input;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.world.Level;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +18,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * touch tutorial guides the player.
  */
 class TouchCoachPlumbingTest {
-    private static final float STEP = HeadlessLevelHarness.STEP, FLOOR_Y = 256, WALK_ZONE_X = 64, LEVER_X = 456, STONE_ZONE_X = 3628, STONE_X = 3904, STONE_REACH = 24;
+    private static final float STONE_ROOM_X = RoomEdge.x("forest-0", "forest-0-stone");
+    private static final float STEP = HeadlessLevelHarness.STEP, FLOOR_Y = 256, WALK_ZONE_X = 64, LEVER_X = 456, STONE_ZONE_X = STONE_ROOM_X + 44, STONE_X = STONE_ROOM_X + 320, STONE_REACH = 24;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { harness.setUp(); }

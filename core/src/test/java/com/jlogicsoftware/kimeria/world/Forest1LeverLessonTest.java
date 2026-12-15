@@ -14,6 +14,7 @@ import com.jlogicsoftware.kimeria.entity.objects.LethalHazard;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,9 +36,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * their top at y 208, 112 px above the floor, which a jump (about 77 px, D166) cannot reach; the lever ledge is a floating slab, so the floor runs beneath it. Everything below is a map coordinate (the room starts at x 4320).
  */
 class Forest1LeverLessonTest {
+    private static final float ROUTE_ROOM_X = RoomEdge.x("forest-1", "forest-1-route");
     private static final float STEP = HeadlessLevelHarness.STEP;
     /** The room is authored after the end of the map (x 4320-4960), like forest-1-mob (#375); the Rooms list puts it between the trap course and the route room. */
-    private static final float ROOM_X = 4320, ROOM_END = ROOM_X + 640, START_X = ROOM_X + 32, FLOOR = 304;
+    private static final float ROOM_X = RoomEdge.x("forest-1", "forest-1-lever"), ROOM_END = ROOM_X + 640, START_X = ROOM_X + 32, FLOOR = 304;
     private static final float LIFT_X = ROOM_X + 96, LIFT_RIGHT = ROOM_X + 128, LIFT_TOP = 224, LIFT_BOTTOM = 288;
     private static final float A_X = ROOM_X + 128, A_END = ROOM_X + 240, TOP = 192;
     private static final float LEVER_X = ROOM_X + 208, LADDER_X = ROOM_X + 416, E_X = ROOM_X + 432, EXIT_X = ROOM_X + 544;
@@ -642,8 +644,8 @@ class Forest1LeverLessonTest {
         level.enterNextRoom(player()); // the climb room's exit leads to the route room, back near the start of the map
         assertEquals("forest-1-route", level.currentRoomName());
         Rectangle route = level.currentRoomBounds();
-        assertEquals(11744, route.x, 0.01f, "the route room lies at the end of the map since #973");
-        assertEquals(11752, level.player.position.x, 0.01f, "the route room's RoomStart");
+        assertEquals(ROUTE_ROOM_X, route.x, 0.01f, "the route room lies at the end of the map since #973");
+        assertEquals(ROUTE_ROOM_X + 8, level.player.position.x, 0.01f, "the route room's RoomStart");
         Vector2 cam2 = level.player.roomCameraTarget();
         assertTrue(cam2.x >= route.x && cam2.x + VIEW_W <= route.x + route.width, "the camera lies inside the route room: " + cam2);
         settle(level, 60);

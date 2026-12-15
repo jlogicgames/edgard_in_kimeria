@@ -11,6 +11,7 @@ import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.EscalatorStretch;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * next good one, and that wait counts. World Y grows downward: the floor top is y 304. Scripted measurements, not playtests.
  */
 class Forest1PitRoomsTest {
+    private static final float DEADFALL_ROOM_X = RoomEdge.x("forest-1", "forest-1-deadfall");
     private static final float STEP = HeadlessLevelHarness.STEP, FLOOR = 304, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f;
     /** Frames of waiting at the entrance that are tried: longer than one cycle of the escalator (7.7 s) and of the mobs' rhythms. */
     private static final int STARTS = 720;
@@ -122,16 +124,16 @@ class Forest1PitRoomsTest {
      */
     private Hero deadfallWalker() {
         Sword sword = new Sword();
-        float[] takeOffs = {9414, 9670, 9800};
+        float[] takeOffs = {DEADFALL_ROOM_X + 102, DEADFALL_ROOM_X + 358, DEADFALL_ROOM_X + 488};
         int[] next = {0};
         return (level, me) -> {
             boolean ground = level.player.isOnGround(), jump = false;
             float c = me.x + me.width / 2f, f = feet(me);
             if (next[0] < takeOffs.length) { if (right(me) >= takeOffs[next[0]] && ground) { jump = true; next[0]++; } }
             else if (ground) {
-                if (f > FLOOR - 1) jump = c >= 9900 && c < 10192;
-                else if (Math.abs(f - 240) < 1) jump = c >= 9996;
-                else if (Math.abs(f - 176) < 1) jump = c >= 10070;
+                if (f > FLOOR - 1) jump = c >= DEADFALL_ROOM_X + 588 && c < DEADFALL_ROOM_X + 880;
+                else if (Math.abs(f - 240) < 1) jump = c >= DEADFALL_ROOM_X + 684;
+                else if (Math.abs(f - 176) < 1) jump = c >= DEADFALL_ROOM_X + 758;
             }
             walk(true);
             if (jump) jump();

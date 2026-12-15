@@ -12,8 +12,9 @@ import com.jlogicsoftware.kimeria.world.Level;
  * bobbing at x 3232 between y 140 and 270, over the landing of the leap) is crossed in its window: the hero waits on the second shelf until {@link BatWatch#clear}.
  */
 public final class GuardStretch {
-    public static final float FLOOR = 304, PIT1_LEFT = 2816, PIT1_TAKE_OFF = 12, PIT2_LEFT = 2944, PIT2_RIGHT = 3200, SHELF_A_TOP = 240, SHELF_B_TOP = 176;
-    public static final float SHELF_A_TAKE_OFF = 2908, SHELF_B_TAKE_OFF = 3004, LEAVE_TAKE_OFF = 3078;
+    private static final float GUARD_ROOM_X = RoomEdge.x("forest-1", "forest-1-guard");
+    public static final float FLOOR = 304, PIT1_LEFT = GUARD_ROOM_X + 704, PIT1_TAKE_OFF = 12, PIT2_LEFT = GUARD_ROOM_X + 832, PIT2_RIGHT = GUARD_ROOM_X + 1088, SHELF_A_TOP = 240, SHELF_B_TOP = 176;
+    public static final float SHELF_A_TAKE_OFF = GUARD_ROOM_X + 796, SHELF_B_TAKE_OFF = GUARD_ROOM_X + 892, LEAVE_TAKE_OFF = GUARD_ROOM_X + 966;
 
     /**
      * The bat's clear window for the leap from the second shelf (found by sweeping every phase, {@code Forest1CombatTest}): the hero comes down through the bat's

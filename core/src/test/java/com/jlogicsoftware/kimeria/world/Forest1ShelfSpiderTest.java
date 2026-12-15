@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,9 +23,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * (jump its gob, finish it with the sword) and hops the stump; the snail's own times are {@link Forest1RouteTest}'s.
  */
 class Forest1ShelfSpiderTest {
+    private static final float ROUTE_ROOM_X = RoomEdge.x("forest-1", "forest-1-route");
     private static final float STEP = HeadlessLevelHarness.STEP;
     static final String ROOM = "forest-1-route";
-    private static final float SHIFT = 11744 - 1280;
+    private static final float SHIFT = ROUTE_ROOM_X - 1280;
     private static final float SLAB_X = 1552 + SHIFT, LIP_X = 1632 + SHIFT, SLAB_TOP = 192, FLOOR = 304, THREAD_X = 1638 + SHIFT, THREAD_END = FLOOR - 4 - 16;
     /** The drop box: 8 px of fang column under the thread (D103). */
     private static final float BOX_LEFT = 1635 + SHIFT, BOX_RIGHT = 1643 + SHIFT;

@@ -21,6 +21,7 @@ import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.localization.Language;
 import com.jlogicsoftware.kimeria.localization.Msg;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * while before the hero can reach its object, and must still be on screen shortly after he passes it.
  */
 class HintLeadTest {
+    private static final float LADDER_ROOM_X = RoomEdge.x("forest-0", "forest-0-ladder");
+    private static final float WALL_ROOM_X = RoomEdge.x("forest-0", "forest-0-wall");
+    private static final float PLATFORM_ROOM_X = RoomEdge.x("forest-0", "forest-0-platform");
+    private static final float TRAPS_ROOM_X = RoomEdge.x("forest-0", "forest-0-traps");
+    private static final float STONE_ROOM_X = RoomEdge.x("forest-0", "forest-0-stone");
     private static final float STEP = 1f / 60f;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
@@ -153,7 +159,7 @@ class HintLeadTest {
             Rectangle b = level.player.hitboxBounds();
             float r = b.x + b.width;
             held.clear(); held.add(Input.Keys.D);
-            if (level.player.isOnGround() && r >= 1040 - 32 && r < 1040 - 8) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
+            if (level.player.isOnGround() && r >= LADDER_ROOM_X + 384 - 32 && r < LADDER_ROOM_X + 384 - 8) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
         };
     }
 
@@ -177,7 +183,7 @@ class HintLeadTest {
             .map(com.jlogicsoftware.kimeria.entity.items.Wall.class::cast).findFirst().orElseThrow().performAction();
         Lead lead = walk(level, Msg.HINT_WALL_PASS.t(Language.ENGLISH), 1.0f, () -> {
             Rectangle b = level.player.hitboxBounds();
-            return b.x + b.width >= 2464 - 2;
+            return b.x + b.width >= WALL_ROOM_X + 784 - 2;
         });
         assertTrue(lead.fullBefore >= .9f, "Wall message fully visible for at least 1 s before the body reaches the wall: " + lead.fullBefore);
         assertTrue(lead.longestGapAfter <= .7f, "and it stays up while the hero passes under the wall: " + lead.longestGapAfter);
@@ -202,7 +208,7 @@ class HintLeadTest {
         Level level = room(3);
         Lead lead = walk(level, Msg.HINT_PLATFORM_RIDE.t(Language.ENGLISH), 1.0f, () -> {
             Rectangle b = level.player.hitboxBounds();
-            return b.x + b.width >= 3408 - 2;
+            return b.x + b.width >= PLATFORM_ROOM_X + 784 - 2;
         });
         assertTrue(lead.fullBefore >= .9f, "Platform message fully visible for at least 1 s before the body reaches the platform: " + lead.fullBefore);
         assertTrue(lead.longestGapAfter <= .7f, "and it stays up while the hero jumps on: " + lead.longestGapAfter);
@@ -213,7 +219,7 @@ class HintLeadTest {
         return () -> {
             Rectangle b = level.player.hitboxBounds();
             float r = b.x + b.width;
-            boolean jump = level.player.isOnGround() && ((r >= 4718 && r < 4728) || (r >= 4838 && r < 4858));
+            boolean jump = level.player.isOnGround() && ((r >= TRAPS_ROOM_X + 286 && r < TRAPS_ROOM_X + 296) || (r >= TRAPS_ROOM_X + 406 && r < TRAPS_ROOM_X + 426));
             held.clear(); held.add(Input.Keys.D);
             if (jump) { held.add(Input.Keys.J); pressed.add(Input.Keys.J); }
         };
@@ -224,7 +230,7 @@ class HintLeadTest {
         Level level = room(5);
         Lead lead = walk(level, Msg.HINT_TRAP_PLATFORM.t(Language.ENGLISH), 0.5f, () -> {
             Rectangle b = level.player.hitboxBounds();
-            return b.x + b.width >= 4720;
+            return b.x + b.width >= TRAPS_ROOM_X + 288;
         }, trapsDriver(level));
         assertTrue(lead.fullBefore >= .9f, "Platform message fully visible for at least 1 s before the pit: " + lead.fullBefore);
     }
@@ -234,7 +240,7 @@ class HintLeadTest {
         Level level = room(5);
         Lead lead = walk(level, Msg.HINT_TRAP_STUMP.t(Language.ENGLISH), 1.5f, () -> {
             Rectangle b = level.player.hitboxBounds();
-            return b.x + b.width >= 5072 + 3;
+            return b.x + b.width >= TRAPS_ROOM_X + 640 + 3;
         }, trapsDriver(level));
         assertTrue(lead.fullBefore >= .9f, "Bomb message fully visible for at least 1 s before the bomb is touched: " + lead.fullBefore);
         assertTrue(lead.longestGapAfter <= .7f, "and it stays up while the hero runs clear: " + lead.longestGapAfter);
@@ -288,8 +294,8 @@ class HintLeadTest {
     /** #235 review: the trap's own text is still the one on the zone while the hero crosses the trap's whole column, so the next text never swaps in mid-crossing. */
     @Test void eachTrapHintStaysTheZoneTextAcrossTheTrapsWholeColumn() {
         immortal = true; // the zone's text is the subject: the stepped hero must not die in the column (the thorns rise sooner, D170)
-        Object[][] cases = {{1, Msg.HINT_LADDER_ROOT, 960f, 1056f}, {2, Msg.HINT_WALL_BRANCH, 1984f, 2032f},
-            {3, Msg.HINT_PLATFORM_STONE, 2928f, 2976f}, {4, Msg.HINT_STONE_STUMP, 4107f, 4123f}};
+        Object[][] cases = {{1, Msg.HINT_LADDER_ROOT, LADDER_ROOM_X + 304, LADDER_ROOM_X + 400}, {2, Msg.HINT_WALL_BRANCH, WALL_ROOM_X + 304, WALL_ROOM_X + 352},
+            {3, Msg.HINT_PLATFORM_STONE, PLATFORM_ROOM_X + 304, PLATFORM_ROOM_X + 352}, {4, Msg.HINT_STONE_STUMP, STONE_ROOM_X + 523, STONE_ROOM_X + 539}};
         for (Object[] c : cases) {
             Level level = room((Integer) c[0]);
             for (float x = (Float) c[2]; x <= (Float) c[3]; x += 4) {
