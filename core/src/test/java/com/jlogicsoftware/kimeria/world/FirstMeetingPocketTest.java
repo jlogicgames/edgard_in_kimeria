@@ -2,6 +2,7 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.badlogic.gdx.math.Vector2;
 import com.jlogicsoftware.kimeria.entity.Actor;
 import com.jlogicsoftware.kimeria.entity.Entity;
@@ -49,7 +50,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * D105 (#499): a new element's first meeting has a safe pocket. Each test stands the hero still, for
- * {@link #POCKET_SECONDS}, at the pocket its room card names (hero centre x, on the required route just before that beat)
+ * {@link #POCKET_SECONDS}, at the pocket its room card names (hero centre room x, on the required route just before that beat; the helpers add
+ * the room's left edge, {@code RoomEdge.x(map, room)}, so the literal in a test is the card's number, #977)
  * and checks, every frame: nothing harms him; the element is inside the game camera's view (the target the player hands
  * the camera, {@code Player.roomCameraTarget}, at the logical resolution); and over the wait the element is seen acting
  * (a named state or phase, or {@link #MOVES} for one that patrols). {@code RoomCardsTest} checks that each card's
@@ -105,9 +107,11 @@ class FirstMeetingPocketTest {
      * {@code standY} (world Y, growing downward) instead of the room's floor: a pocket raised out of a firing line (the snail, D106).
      */
     private Set<String> pocket(String map, String room, String element, Class<? extends Entity> type, float pocketX, float standY, String acting) {
+        float edge = RoomEdge.x(map, room);
         Rectangle view = new Rectangle();
         Level level = h.room(map, room, () -> view);
         Rectangle bounds = level.currentRoomBounds();
+        assertEquals(edge, bounds.x, 0.01f, room + ": the room's left edge");
         Entity target = null;
         for (var o : level.objects)
             if (type.isInstance(o) && ((Entity) o).getX() >= bounds.x && ((Entity) o).getX() < bounds.x + bounds.width
@@ -115,12 +119,12 @@ class FirstMeetingPocketTest {
         for (var o : level.escalators) // escalators are kept apart from the other objects
             if (type.isInstance(o) && o.getX() >= bounds.x && o.getX() < bounds.x + bounds.width && (target == null || o.getX() < target.getX())) target = o;
         assertNotNull(target, room + " holds no " + type.getSimpleName() + " (" + element + ")");
-        level.player.position.x = pocketX - level.player.getWidth() / 2;
+        level.player.position.x = edge + pocketX - level.player.getWidth() / 2;
         if (!Float.isNaN(standY)) {
             level.player.position.y = standY - level.player.getHeight();
             level.player.velocity.setZero();
         }
-        assertEquals(pocketX, level.player.centerX(), 0.01f);
+        assertEquals(edge + pocketX, level.player.centerX(), 0.01f);
         float startX = target.getX(), startY = target.getY();
         Vector2 resolution = h.game().logicalResolution();
         Set<String> seen = new TreeSet<>();
@@ -159,15 +163,16 @@ class FirstMeetingPocketTest {
      * room, as {@link #aSkillPocketTooFarFromTheWallFails} shows.
      */
     private void skillPocket(String map, String room, String element, float pocketX, float geometryX) {
+        float edge = RoomEdge.x(map, room);
         Rectangle view = new Rectangle();
         Level level = h.room(map, room, () -> view);
         Rectangle bounds = level.currentRoomBounds();
         CollisionBlock wall = null;
         for (CollisionBlock b : level.collisionBlocks)
-            if ((b.isWall() || b.isPlatform()) && b.getX() == geometryX && b.getX() >= bounds.x && b.getX() < bounds.x + bounds.width) wall = b;
-        assertNotNull(wall, room + " holds no wall or branch at x " + geometryX + " (" + element + ")");
-        level.player.position.x = pocketX - level.player.getWidth() / 2;
-        assertEquals(pocketX, level.player.centerX(), 0.01f);
+            if ((b.isWall() || b.isPlatform()) && b.getX() == edge + geometryX && b.getX() >= bounds.x && b.getX() < bounds.x + bounds.width) wall = b;
+        assertNotNull(wall, room + NO_OBSTACLE + geometryX + " (" + element + ")");
+        level.player.position.x = edge + pocketX - level.player.getWidth() / 2;
+        assertEquals(edge + pocketX, level.player.centerX(), 0.01f);
         java.util.List<Entity> watched = new java.util.ArrayList<>();
         java.util.List<String> rest = new java.util.ArrayList<>();
         for (var o : level.objects) if (lethal(o)) { watched.add((Entity) o); rest.add(stir((Entity) o)); }
@@ -185,11 +190,25 @@ class FirstMeetingPocketTest {
         }
     }
 
-    /** The two ways a skill pocket fails: the wall out of the view in a wide room, and a lethal object that stirs. */
+    /** What {@link #skillPocket} says when the wall or branch it was asked for is not at that room x: a wrong x is no way for a pocket to "fail". */
+    private static final String NO_OBSTACLE = " holds no wall or branch at x ";
+
+    /**
+     * The two ways a skill pocket fails: the wall out of the view in a wide room, and a lethal object that stirs. Each is asked for its own reason
+     * (the message), so a wall that is not where the call says fails these tests too: the pocket would otherwise "fail" for the wrong reason.
+     * Room x of {@code forest-walls} (its edge is x 736 on the map): the right wall at 544, the RedMob's wake at 390, the branch's wall at 240.
+     */
     @Test void aSkillPocketTooFarFromTheWallFails() {
-        assertThrows(AssertionError.class, () -> skillPocket("forest-2", "forest-walls", "skill", 896, 1280), "the room's right wall (x 1280) is beyond the view from x 896");
-        assertThrows(AssertionError.class, () -> skillPocket("forest-2", "forest-walls", "skill", 1126, 976), "the RedMob wakes for a hero at x 1126");
+        AssertionError far = assertThrows(AssertionError.class, () -> skillPocket("forest-2", "forest-walls", "skill", 160, 544), "the room's right wall (room x 544) is beyond the view from room x 160");
+        assertFalse(far.getMessage().contains(NO_OBSTACLE), "the wall must stand at room x 544: " + far.getMessage());
+        assertTrue(far.getMessage().contains("obstacle is not in the camera's view"), far.getMessage());
+        AssertionError stirred = assertThrows(AssertionError.class, () -> skillPocket("forest-2", "forest-walls", "skill", 390, 240), "the RedMob wakes for a hero at room x 390");
+        assertFalse(stirred.getMessage().contains(NO_OBSTACLE), "the wall must stand at room x 240: " + stirred.getMessage());
+        assertTrue(stirred.getMessage().contains("stirred"), stirred.getMessage());
     }
+
+    /** The map x of room x {@code x} in {@code room}: a card's number, as the room's left edge and that number add up (#977). */
+    private static float at(String map, String room, float x) { return RoomEdge.x(map, room) + x; }
 
     /** A hero's body width, the margin a trip-and-stand pocket needs (D109). */
     private static final float BODY = 16;
@@ -238,7 +257,7 @@ class FirstMeetingPocketTest {
      */
     private void tripAndStand(String map, String room, Class<? extends Entity> type, float pocketX) {
         Level level = h.room(map, room, Rectangle::new);
-        float[] m = tripAndStandMeasure(level, firstOf(level, type), pocketX);
+        float[] m = tripAndStandMeasure(level, firstOf(level, type), RoomEdge.x(map, room) + pocketX);
         assertTrue(m[0] >= BODY, room + ": the " + type.getSimpleName() + " trigger reaches only " + m[0] + " px past its lethal band");
         assertTrue(m[1] >= BODY, room + ": the pocket at x " + pocketX + " stands only " + m[1] + " px from the lethal band");
     }
@@ -276,43 +295,43 @@ class FirstMeetingPocketTest {
 
     /** The snail sees him on the one-way step (inside its sight, above its firing line): it notices and watches, never spits (D106). */
     @Test void forest1SpiderTheSnail() {
-        Set<String> seen = pocket("forest-1", "forest-1-spider", "snail", Snail.class, 15696, 240, "NOTICE");
+        Set<String> seen = pocket("forest-1", "forest-1-spider", "snail", Snail.class, 576, 240, "NOTICE");
         for (Snail.State never : new Snail.State[]{Snail.State.WINDUP, Snail.State.SPIT, Snail.State.RELOAD})
             assertFalse(seen.contains(never.name()), "the snail never spits at the hero on the step: it showed " + seen);
         assertTrue(seen.contains(Snail.State.WATCH.name()), "it watches him after the notice: " + seen);
     }
-    /** Behind the log (x 10768-10800, room x 208-240) inside the RedMob's range: it notices him, runs and is stopped by the log, its whip short of him (D105). */
-    @Test void forest1MobTheRedMob() { pocket("forest-1", "forest-1-mob", "redmob", RedMob.class, 10756, "RUN"); }
+    /** Behind the log (room x 208-240) inside the RedMob's range: it notices him, runs and is stopped by the log, its whip short of him (D105). */
+    @Test void forest1MobTheRedMob() { pocket("forest-1", "forest-1-mob", "redmob", RedMob.class, 196, "RUN"); }
     /**
-     * On the trip vine (x 9444-9460): he trips it and stands, 75 px short of the swing band (x 9534-9634), and sees the log slip and
+     * On the trip vine (x 132-148): he trips it and stands, 75 px short of the swing band (x 222-322), and sees the log slip and
      * swing past. Only for a touch trap whose trigger lies outside its lethal band, measured by {@link #tripAndStand} (D88, D105, D109); the
      * stump, the root and the Bomb, whose trigger lies inside their blast, fail it and have no such pocket.
      */
-    @Test void forest1DeadfallTheDeadfall() { tripAndStand("forest-1", "forest-1-deadfall", DeadfallTrap.class, 9452); pocket("forest-1", "forest-1-deadfall", "deadfall", DeadfallTrap.class, 9452, "SWING"); }
-    /** Between the falling platforms (x 96-224) and the first escalator's patrol (x 256-384), room x, the room lying at x 12928 since #973: the platform is seen running (D105, D107). */
-    @Test void forest1EscalatorsTheEscalator() { pocket("forest-1", "forest-1-escalators", "running-platform", Escalator.class, 13168, MOVES); }
-    /** Between the entrance and the cloud (x 766-786): the cloud is out at the entry and sinks, then swells (D110, #500); the RedMob (span x 896-1008) is far off and never wakes. */
-    @Test void forest1TrapsThePuffball() { pocket("forest-1", "forest-1-traps", "puffball", Puffball.class, 744, "CLOUD"); }
+    @Test void forest1DeadfallTheDeadfall() { tripAndStand("forest-1", "forest-1-deadfall", DeadfallTrap.class, 140); pocket("forest-1", "forest-1-deadfall", "deadfall", DeadfallTrap.class, 140, "SWING"); }
+    /** Between the falling platforms (room x 96-224) and the first escalator's patrol (room x 256-384): the platform is seen running (D105, D107). */
+    @Test void forest1EscalatorsTheEscalator() { pocket("forest-1", "forest-1-escalators", "running-platform", Escalator.class, 240, MOVES); }
+    /** Between the entrance and the cloud (x 126-146): the cloud is out at the entry and sinks, then swells (D110, #500); the RedMob (span x 256-368) is far off and never wakes. */
+    @Test void forest1TrapsThePuffball() { pocket("forest-1", "forest-1-traps", "puffball", Puffball.class, 104, "CLOUD"); }
     /** The tunnel's mouth under the roof: the beetle hears him, notices, chases and waits at its range end, never committing; its blast stops short of the tunnel (D105, #500). */
-    @Test void forest1GuardTheBeetle() { pocket("forest-1", "forest-1-guard", "beetle", Beetle.class, 2550, "NOTICE"); }
-    @Test void forest1SpiderTheSpider() { pocket("forest-1", "forest-1-spider", "spider", Spider.class, 15270, "NOTICE"); }
-    @Test void forest1BrambleTheBramble() { pocket("forest-1", "forest-1-bramble", "bramble", Bramble.class, 6170, "GROW"); }
-    @Test void forest1RouteTheBat() { pocket("forest-1", "forest-1-route", "bat-enemy", Bat.class, 12224, MOVES); }
-    @Test void forest1HiveTheFloorHive() { pocket("forest-1", "forest-1-hive", "hanging-hive", HangingHive.class, 14500, "RELEASE"); }
+    @Test void forest1GuardTheBeetle() { pocket("forest-1", "forest-1-guard", "beetle", Beetle.class, 438, "NOTICE"); }
+    @Test void forest1SpiderTheSpider() { pocket("forest-1", "forest-1-spider", "spider", Spider.class, 150, "NOTICE"); }
+    @Test void forest1BrambleTheBramble() { pocket("forest-1", "forest-1-bramble", "bramble", Bramble.class, 570, "GROW"); }
+    @Test void forest1RouteTheBat() { pocket("forest-1", "forest-1-route", "bat-enemy", Bat.class, 480, MOVES); }
+    @Test void forest1HiveTheFloorHive() { pocket("forest-1", "forest-1-hive", "hanging-hive", HangingHive.class, 500, "RELEASE"); }
     /** Behind the cover (x 112-144) inside the YellowMob's range: it wakes, runs at him and is stopped by the cover (D105). */
     @Test void forestEntryTheYellowMob() { pocket("forest-2", "forest-entry", "yellowmob", YellowMob.class, 100, "RUN"); }
     /** D128: the leg-hold's pocket is on the floor after the stair, in the zone and 16 px clear of the teeth; it rattles, snaps empty and shuts (#561). */
     @Test void forestEntryTheLegHold() { tripAndStand("forest-2", "forest-entry", LegHold.class, 476); pocket("forest-2", "forest-entry", "leg-hold", LegHold.class, 476, "SNAP"); }
-    /** In the trigger zone (from x 1624), 26 px short of the cloud: it swells and bursts in front of him and is spent (D105). */
-    @Test void forestCanopyTheFalseFungus() { tripAndStand("forest-2", "forest-canopy", FalseHoneyFungus.class, 1656); pocket("forest-2", "forest-canopy", "false-honey-fungus", FalseHoneyFungus.class, 1656, "BURST"); }
+    /** In the trigger zone (from x 328), 26 px short of the cloud: it swells and bursts in front of him and is spent (D105). */
+    @Test void forestCanopyTheFalseFungus() { tripAndStand("forest-2", "forest-canopy", FalseHoneyFungus.class, 360); pocket("forest-2", "forest-canopy", "false-honey-fungus", FalseHoneyFungus.class, 360, "BURST"); }
     /** 20 px short of the tip's sweep: the vine is seen swinging at him and back, never reaching (D46). */
-    @Test void forestCanopyTheThornVine() { pocket("forest-2", "forest-canopy", "thorn-vine", ThornVine.class, 1818, "SWING_LEFT"); }
+    @Test void forestCanopyTheThornVine() { pocket("forest-2", "forest-canopy", "thorn-vine", ThornVine.class, 522, "SWING_LEFT"); }
     /**
-     * Under the one-way ledge (x 4800-4864) the beetle's line crosses: it hears him, notices, flies up over the ledge and hangs
+     * Under the one-way ledge (x 320-384) the beetle's line crosses: it hears him, notices, flies up over the ledge and hangs
      * above him, and cannot commit, because the ledge cuts the line of its dive (D145, D146, #330).
      */
     @Test void forestRoostTheFlyingBeetle() {
-        Set<String> seen = pocket("forest-2", "forest-roost", "flying-beetle", FlyingBeetle.class, 4824, "NOTICE");
+        Set<String> seen = pocket("forest-2", "forest-roost", "flying-beetle", FlyingBeetle.class, 344, "NOTICE");
         for (FlyingBeetle.State never : new FlyingBeetle.State[]{FlyingBeetle.State.WINDUP, FlyingBeetle.State.DIVE})
             assertFalse(seen.contains(never.name()), "the beetle never commits to a hero under the ledge: it showed " + seen);
         assertTrue(seen.contains(FlyingBeetle.State.CHASE.name()), "the pocket shows it coming over the ledge: " + seen);
@@ -320,18 +339,18 @@ class FirstMeetingPocketTest {
 
     /** #958: from the entrance, beyond the 256 px it sees, the owl shuts and opens its eyes on its bough and never dives. */
     @Test void forest4HushTheOwl() {
-        Set<String> seen = pocket("forest-4", "forest-hush", "owl", Owl.class, 3264, "OPEN");
+        Set<String> seen = pocket("forest-4", "forest-hush", "owl", Owl.class, 64, "OPEN");
         assertFalse(seen.contains(Owl.State.DIVE.name()), "it never dives at a hero out of its sight: " + seen);
     }
 
     /** #958: short of its start line the wall heaves and throws its canes out and back, never past its 48 px of torn earth, and does not come (D252). */
     @Test void forest4FlightTheBrambleChase() {
-        Set<String> seen = pocket("forest-4", "forest-flight", "bramble-chase", BrambleChase.class, 25146, "LASH");
+        Set<String> seen = pocket("forest-4", "forest-flight", "bramble-chase", BrambleChase.class, 250, "LASH");
         assertFalse(seen.contains(BrambleChase.Phase.CHASE.name()) || seen.contains(BrambleChase.Phase.WARNING.name()), "it does not come short of its line: " + seen);
     }
 
     /** #958: he stands in the first loop on safe floor: the tree whips up and holds him, harmless, and lets him down at 3 s (D251). */
-    @Test void forest4NooseTheSnare() { pocket("forest-4", "forest-noose", "snare", Snare.class, 6132, "HELD"); }
+    @Test void forest4NooseTheSnare() { pocket("forest-4", "forest-noose", "snare", Snare.class, 212, "HELD"); }
 
     /** #954: from the entrance, beyond the 224 px it sees, the magpie plays with its cone and never throws it. */
     @Test void forestNestTheMagpie() {
@@ -341,7 +360,7 @@ class FirstMeetingPocketTest {
 
     /** #954: from the step it hears him, rolls up and unrolls below, and stays where it stands. */
     @Test void forestBurrTheHedgehog() {
-        Set<String> seen = pocket("forest-3", "forest-burr", "hedgehog", Hedgehog.class, 4720, 272, "ROLLED");
+        Set<String> seen = pocket("forest-3", "forest-burr", "hedgehog", Hedgehog.class, 240, 272, "ROLLED");
         assertTrue(seen.contains(Hedgehog.State.SNIFF.name()), "it unrolls again: " + seen);
     }
 
@@ -353,11 +372,11 @@ class FirstMeetingPocketTest {
         RollingTrunk trunk = null; // the rolling-trunk of the first beat
         for (var o : level.objects) if (o instanceof RollingTrunk t && (trunk == null || t.getX() < trunk.getX())) trunk = t;
         assertNotNull(trunk, "rolling-trunk");
-        level.player.position.set(13800 - level.player.getWidth() / 2, 304 - level.player.getHeight());
+        level.player.position.set(at("forest-3", "forest-tumble", 232) - level.player.getWidth() / 2, 304 - level.player.getHeight());
         for (int f = 0; f < 60 && trunk.phase() == RollingTrunk.Phase.REST; f++) { h.held.clear(); h.held.add(com.badlogic.gdx.Input.Keys.D); level.update(STEP); }
         h.held.clear();
         assertNotEquals(RollingTrunk.Phase.REST, trunk.phase(), "he sets it off at its line");
-        level.player.position.set(13744 - level.player.getWidth() / 2, floor - level.player.getHeight());
+        level.player.position.set(at("forest-3", "forest-tumble", 176) - level.player.getWidth() / 2, floor - level.player.getHeight());
         level.player.velocity.setZero();
         Vector2 resolution = h.game().logicalResolution();
         Rectangle box = new Rectangle();
@@ -375,18 +394,18 @@ class FirstMeetingPocketTest {
     }
 
     /**
-     * On open floor just short of the low swarm's sweep (x 17140), the stone beside him: the swarm flies to and fro in front of him
+     * On open floor just short of the low swarm's sweep (x 180), the stone beside him: the swarm flies to and fro in front of him
      * and cannot reach him; the second swarm is out of view (#645, D151; {@code ForestHollowTest.theSecondSwarmIsOutOfViewFromThePocket}).
      */
-    @Test void forestHollowTheSwarm() { pocket("forest-2", "forest-hollow", "mosquito-swarm", MosquitoSwarm.class, 17094, MOVES); }
-    @Test void forestFissureTheFirstFissure() { pocket("forest-2", "forest-fissure", "clocked-column", EmberFissure.class, 15360, "JET"); }
+    @Test void forestHollowTheSwarm() { pocket("forest-2", "forest-hollow", "mosquito-swarm", MosquitoSwarm.class, 134, MOVES); }
+    @Test void forestFissureTheFirstFissure() { pocket("forest-2", "forest-fissure", "clocked-column", EmberFissure.class, 384, "JET"); }
     /**
-     * On the one-way branch (x 3888-4016, 64 px above the wolf's floor, D167), where the trunk's face does not cut its sight (a platform is not a
+     * On the one-way branch (x 464-592, 64 px above the wolf's floor, D167), where the trunk's face does not cut its sight (a platform is not a
      * solid): it notices him, sprints up, stands back, bays and gives up, and he is never committed to or leapt at (D115, D165,
      * #331).
      */
     @Test void forestGladeTheWolf() {
-        Set<String> seen = pocket("forest-3", "forest-glade", "wolf", Wolf.class, 3976, 240, "BAY");
+        Set<String> seen = pocket("forest-3", "forest-glade", "wolf", Wolf.class, 552, 240, "BAY");
         for (Wolf.State never : new Wolf.State[]{Wolf.State.WINDUP, Wolf.State.LUNGE, Wolf.State.BITE, Wolf.State.POUNCE_COIL, Wolf.State.POUNCE})
             assertFalse(seen.contains(never.name()), "the wolf never commits to a hero 64 px up: it showed " + seen);
         for (Wolf.State shown : new Wolf.State[]{Wolf.State.NOTICE, Wolf.State.CHASE, Wolf.State.TROT})
@@ -394,11 +413,11 @@ class FirstMeetingPocketTest {
     }
 
     /**
-     * The wolf's develop (#525, D158, D165): on the one-way ledge (x 6176-6240, 64 px above the floor, D167), the hero watches it leap the
+     * The wolf's develop (#525, D158, D165): on the one-way ledge (x 584-648, 64 px above the floor, D167), the hero watches it leap the
      * step and the trench, notice him, leap down, stand back and bay; it never commits and nothing starts at him.
      */
     @Test void forestRidgeTheWolfLeaps() {
-        Set<String> seen = pocket("forest-3", "forest-ridge", "wolf", Wolf.class, 6208, 240, "LEAP");
+        Set<String> seen = pocket("forest-3", "forest-ridge", "wolf", Wolf.class, 616, 240, "LEAP");
         for (Wolf.State never : new Wolf.State[]{Wolf.State.WINDUP, Wolf.State.LUNGE, Wolf.State.BITE, Wolf.State.READ, Wolf.State.POUNCE_COIL, Wolf.State.POUNCE})
             assertFalse(seen.contains(never.name()), "a hero standing on the ledge is not attacked: it showed " + seen);
         for (Wolf.State shown : new Wolf.State[]{Wolf.State.LEAP_COIL, Wolf.State.NOTICE, Wolf.State.BAY})

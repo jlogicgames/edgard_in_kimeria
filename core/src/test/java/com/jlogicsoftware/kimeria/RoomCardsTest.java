@@ -27,7 +27,8 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * D72 (#351): every room gives the player something new. Checks {@code docs/ROOM_CARDS.md} against the shipped maps in
+ * D72 (#351): every room gives the player something new. Checks the room cards ({@code docs/rooms/<room>.md}, one file each, with the
+ * registry and the index in {@code docs/ROOM_CARDS.md}; every x on a card is room x, counted from the room's left edge, #977) against the shipped maps in
  * play order ({@link KimeriaGame#levelNames()}, then each map's room order from the production {@link RoomLayout}):
  * every room has a card with the required fields, every element id and Tiled type is in the registry, the room where an
  * element is first met introduces it, nothing is introduced twice, develops and combines name only elements already
@@ -121,7 +122,81 @@ class RoomCardsTest {
         };
     }
 
-    // ---- parsing ROOM_CARDS.md ----
+    // ---- the card files (#977) ----
+
+    /** Where the cards live: one file per room, {@code docs/rooms/<room>.md}, whose first line is {@code # <room>}. */
+    static final String CARDS_DIR = "docs/rooms";
+    private static final Pattern HEADING_LINE = Pattern.compile("^#{1,6} .*$", Pattern.MULTILINE);
+    private static final Pattern INDEX_LINK = Pattern.compile("\\]\\(rooms/([^)/]+)\\.md\\)");
+
+    /** Every file under {@code docs/rooms} by its path relative to it, in name order (a nested file keeps its folder, so it is reported, not hidden). */
+    static Map<String, String> cardFiles(Path root) throws IOException {
+        Map<String, String> files = new java.util.TreeMap<>();
+        Path dir = root.resolve(CARDS_DIR);
+        assertTrue(Files.isDirectory(dir), CARDS_DIR + " not found: the room cards live there, one file per room");
+        try (var walk = Files.walk(dir)) {
+            for (Path f : (Iterable<Path>) walk.filter(Files::isRegularFile).sorted()::iterator)
+                files.put(dir.relativize(f).toString().replace('\\', '/'), Files.readString(f));
+        }
+        return files;
+    }
+
+    private static String stem(String file) { return file.endsWith(".md") ? file.substring(file.lastIndexOf('/') + 1, file.length() - 3) : file; }
+
+    /**
+     * The text the rules read: {@code main} (the registry and the index) followed by every card file as a card, its {@code # <room>} heading
+     * read as the {@code ### <room>} of the card parser. A file is a card under the name of its file, so a misnamed one fails as an unknown room.
+     */
+    static String cardText(String main, Map<String, String> files) {
+        StringBuilder text = new StringBuilder(main).append('\n');
+        for (var e : files.entrySet()) {
+            String body = e.getValue(), first = body.contains("\n") ? body.substring(body.indexOf('\n')) : "";
+            text.append("### ").append(stem(e.getKey())).append(first).append(first.endsWith("\n") ? "" : "\n");
+        }
+        return text.toString();
+    }
+
+    /**
+     * What is wrong with where the cards stand: a card heading left in {@code docs/ROOM_CARDS.md} (a card in two places, or in the old place),
+     * a file that is not a card file of its own name, a second heading or card in a file, a file in a subfolder, and an index that leaves out,
+     * repeats or invents a card.
+     */
+    static List<String> layoutProblems(String main, Map<String, String> files) {
+        List<String> problems = new ArrayList<>();
+        for (String line : main.split("\n")) if (line.startsWith("### "))
+            problems.add("docs/ROOM_CARDS.md holds the card heading '" + line + "': cards are files in " + CARDS_DIR + "/, one per room");
+        for (var e : files.entrySet()) {
+            String file = e.getKey(), path = CARDS_DIR + "/" + file, body = e.getValue();
+            if (file.contains("/")) { problems.add(path + ": cards stand directly in " + CARDS_DIR + "/, not in a subfolder"); continue; }
+            if (!file.endsWith(".md")) { problems.add(path + ": only room card files (<room>.md) stand in " + CARDS_DIR + "/"); continue; }
+            String first = body.contains("\n") ? body.substring(0, body.indexOf('\n')) : body;
+            if (!first.equals("# " + stem(file))) problems.add(path + ": the first line must be '# " + stem(file) + "', the room's name, but is '" + first + "'");
+            Matcher headings = HEADING_LINE.matcher(body.contains("\n") ? body.substring(body.indexOf('\n')) : "");
+            while (headings.find()) problems.add(path + ": holds the heading '" + headings.group() + "' after its own: one card to a file");
+        }
+        Map<String, Integer> indexed = new java.util.TreeMap<>();
+        Matcher m = INDEX_LINK.matcher(main);
+        while (m.find()) indexed.merge(m.group(1), 1, Integer::sum);
+        for (String file : files.keySet()) if (file.endsWith(".md") && !file.contains("/") && !indexed.containsKey(stem(file)))
+            problems.add("docs/ROOM_CARDS.md: the index of rooms does not list the card " + CARDS_DIR + "/" + file);
+        for (var e : indexed.entrySet()) {
+            if (e.getValue() > 1) problems.add("docs/ROOM_CARDS.md: the index lists " + e.getKey() + " " + e.getValue() + " times");
+            if (!files.containsKey(e.getKey() + ".md")) problems.add("docs/ROOM_CARDS.md: the index lists " + e.getKey() + ", which has no card file in " + CARDS_DIR + "/");
+        }
+        return problems;
+    }
+
+    /** The registry, the index and every card, as the rules read them; fails first if a card stands in the wrong place. */
+    static String shippedCardText() throws IOException {
+        Path root = root();
+        String main = Files.readString(root.resolve("docs/ROOM_CARDS.md"));
+        Map<String, String> files = cardFiles(root);
+        List<String> layout = layoutProblems(main, files);
+        assertTrue(layout.isEmpty(), "the room cards are not where they belong (#977):\n  " + String.join("\n  ", layout));
+        return cardText(main, files);
+    }
+
+    // ---- parsing the cards ----
 
     static final class Registry {
         final Map<String, String> elementOfKey = new HashMap<>();
@@ -156,7 +231,7 @@ class RoomCardsTest {
 
     static String section(String text, String heading) {
         int start = text.indexOf("\n" + heading + "\n");
-        assertTrue(start >= 0, "ROOM_CARDS.md has no section " + heading);
+        assertTrue(start >= 0, "docs/ROOM_CARDS.md has no section " + heading);
         int end = text.indexOf("\n## ", start + heading.length() + 1);
         return text.substring(start + 1, end < 0 ? text.length() : end);
     }
@@ -210,7 +285,7 @@ class RoomCardsTest {
         Map<String, String> firstSeen = new HashMap<>();
         for (Room room : rooms) {
             Map<String, String> card = cards.get(room.name);
-            if (card == null) { problems.add(room.name + ": no card in docs/ROOM_CARDS.md"); continue; }
+            if (card == null) { problems.add(room.name + ": no card in docs/rooms/" + room.name + ".md"); continue; }
             for (String field : REQUIRED) if (empty(card.get(field))) problems.add(room.name + ": field '" + field + "' is empty");
             String role = card.getOrDefault("Role", "");
             if (!ROLES.contains(role)) problems.add(room.name + ": role '" + role + "' is not one of " + new TreeSet<>(ROLES));
@@ -519,13 +594,14 @@ class RoomCardsTest {
      * An object's horizontal span: its box, or a polyline's points (a spider's route, D103), widened by a horizontal patrol
      * ({@code offNeg}/{@code offPos} tiles, unless {@code isVertical}), with its map id so two alike objects stay two.
      */
-    static Placed placed(String key, TiledObject o) { return placed(key, o, false); }
+    static Placed placed(String key, TiledObject o) { return placed(key, o, false, 0); }
 
-    static Placed placed(String key, TiledObject o, boolean carriesNoDeath) {
-        float left = o.x, right = o.x + o.width;
+    /** {@code edge}: the room's left edge on the map, taken off every x, so a placed object (and a card's beat) is in room x (#977). */
+    static Placed placed(String key, TiledObject o, boolean carriesNoDeath, float edge) {
+        float left = o.x - edge, right = o.x + o.width - edge;
         if (o.polyline != null) {
             left = Float.MAX_VALUE; right = -Float.MAX_VALUE;
-            for (int i = 0; i < o.polyline.length; i += 2) { left = Math.min(left, o.polyline[i]); right = Math.max(right, o.polyline[i]); }
+            for (int i = 0; i < o.polyline.length; i += 2) { left = Math.min(left, o.polyline[i] - edge); right = Math.max(right, o.polyline[i] - edge); }
         }
         if (!o.propBool("isVertical", false)) { left -= o.propFloat("offNeg", 0) * TILE; right += o.propFloat("offPos", 0) * TILE; }
         return new Placed(o.id, key, left, right, carriesNoDeath);
@@ -578,14 +654,16 @@ class RoomCardsTest {
                 List<Set<String>> keys = new ArrayList<>();
                 List<List<Placed>> placed = new ArrayList<>();
                 for (int i = 0; i < layout.rooms.size(); i++) { keys.add(new TreeSet<>()); placed.add(new ArrayList<>()); }
+                float[] edge = new float[layout.rooms.size()]; // the room's left edge: a card counts x from it (#977)
+                for (int i = 0; i < edge.length; i++) edge[i] = layout.rooms.get(i).bounds().x;
                 for (String group : ELEMENT_GROUPS) {
                     for (TiledObject o : map.layer(group)) {
                         String geometry = geometryKey(group, o);
-                        if (geometry != null) placed.get(layout.owner(o)).add(placed(geometry, o));
+                        if (geometry != null) placed.get(layout.owner(o)).add(placed(geometry, o, false, edge[layout.owner(o)]));
                         String key = key(group, o);
                         if (key == null || "Deadline".equals(key)) continue; // a Deadline is level-wide and may lie outside rooms
                         keys.get(layout.owner(o)).add(key);
-                        placed.get(layout.owner(o)).add(placed(key, o, "FallingPlatform".equals(o.type) && floorUnder(map, layout, o)));
+                        placed.get(layout.owner(o)).add(placed(key, o, "FallingPlatform".equals(o.type) && floorUnder(map, layout, o), edge[layout.owner(o)]));
                     }
                 }
                 // the decoy portal is a Rooms-layer marker, not an element group: the long room it stands in shows it (#855, TrapTeachingRoomTest)
@@ -593,7 +671,7 @@ class RoomCardsTest {
                 for (TiledObject o : map.layer("Rooms")) // a gated exit (#852): the way out is not drawn until a lever opens it
                     if ("RoomExit".equals(o.type) && o.propBool("dormant", false)) {
                         keys.get(layout.owner(o)).add("RoomExit:dormant");
-                        placed.get(layout.owner(o)).add(placed("RoomExit:dormant", o));
+                        placed.get(layout.owner(o)).add(placed("RoomExit:dormant", o, false, edge[layout.owner(o)]));
                     }
                 for (int i = 0; i < layout.rooms.size(); i++) {
                     RoomLayout.Decoy decoy = layout.decoyTo(i);
@@ -606,13 +684,13 @@ class RoomCardsTest {
         }
     }
 
-    private static String shippedCards() throws IOException { return Files.readString(root().resolve("docs/ROOM_CARDS.md")); }
+    private static String shippedCards() throws IOException { return shippedCardText(); }
 
     @Test void everyShippedRoomHasACardThatGivesTheEnforcedNovelty() throws IOException {
         List<Room> rooms = shippedRooms();
         assertEquals(81, rooms.size(), "forest-0 has six rooms, forest-1 twelve and one side room, forest-2 fourteen and two side rooms, forest-3 sixteen and five side rooms, forest-4 eighteen, the boss's room and six caves (D243, #954, #958, #960): update this count with a new card");
         List<String> problems = problems(shippedCards(), rooms);
-        assertTrue(problems.isEmpty(), "docs/ROOM_CARDS.md is out of step with the maps (D72):\n  " + String.join("\n  ", problems));
+        assertTrue(problems.isEmpty(), "docs/rooms/ and docs/ROOM_CARDS.md are out of step with the maps (D72):\n  " + String.join("\n  ", problems));
     }
 
     /** D105: every shipped card is dense and meets its new elements in a pocket; no room shipped below D105 remains (#500). */
@@ -624,7 +702,7 @@ class RoomCardsTest {
         List<String> problems = densityProblems(shippedCards(), shippedRooms(), name -> {
             try { return tests.containsKey(name) ? Files.readString(tests.get(name)) : null; } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
         });
-        assertTrue(problems.isEmpty(), "docs/ROOM_CARDS.md breaks the room density (D105):\n  " + String.join("\n  ", problems));
+        assertTrue(problems.isEmpty(), "docs/rooms/ breaks the room density (D105):\n  " + String.join("\n  ", problems));
     }
 
     /** The fixed lesson list names shipped rooms and only shrinks; no shipped room is exempt from the band (#500). */
@@ -642,6 +720,69 @@ class RoomCardsTest {
         assertEquals("touch-explosive", registry.elementOfKey.get("Bomb"), "the Bomb is a reskin of the stump");
         assertEquals("proximity-thorn", registry.elementOfKey.get("ThornTuft"), "the tuft is a reskin of the root");
         assertTrue(registry.notElements.contains("Decor:bush"));
+    }
+
+    // ---- where the cards stand (#977): each mistake fails ----
+
+    /** The part of {@code docs/ROOM_CARDS.md} after the registry: the index of two rooms. */
+    private static final String MAIN = "# Room cards\n\n## Rooms in play order\n\n- [a](rooms/a.md): lesson\n- [b](rooms/b.md): variation\n";
+    private static Map<String, String> twoCards() {
+        Map<String, String> files = new java.util.TreeMap<>();
+        files.put("a.md", card("a", "lesson", "lever", "-", "").replaceFirst("### a", "# a"));
+        files.put("b.md", card("b", "variation", "thorn", "-", "").replaceFirst("### b", "# b"));
+        return files;
+    }
+
+    @Test void cardFilesOfTheirOwnNameAndAnIndexThatListsThemAreInOrder() {
+        assertEquals(List.of(), layoutProblems(MAIN, twoCards()));
+        String text = cardText(REGISTRY + MAIN, twoCards());
+        assertEquals(List.of("a", "b"), List.copyOf(cards(text).keySet()), "each file is one card under its file's name");
+        assertEquals(List.of(), problems(text, List.of(new Room("a", Set.of("Trigger")), new Room("b", Set.of("ThornRoot")))), "the rules read the files like the old single document");
+    }
+
+    @Test void aCardLeftInTheMainFileOrInTwoPlacesFails() {
+        List<String> p = layoutProblems(MAIN + "\n### a\n", twoCards());
+        assertTrue(p.stream().anyMatch(s -> s.contains("docs/ROOM_CARDS.md holds the card heading '### a'")), p.toString());
+        assertThrows(AssertionError.class, () -> cards(cardText(MAIN + "\n### a\n\n| Field | Value |\n| --- | --- |\n| Role | lesson |\n", twoCards())), "two cards for a");
+    }
+
+    @Test void aFileThatIsNotACardOfItsNameFails() {
+        Map<String, String> files = twoCards();
+        files.put("c.md", files.get("b.md"));
+        List<String> p = layoutProblems(MAIN + "- [c](rooms/c.md): variation\n", files);
+        assertTrue(p.stream().anyMatch(s -> s.equals("docs/rooms/c.md: the first line must be '# c', the room's name, but is '# b'")), p.toString());
+        files.remove("c.md");
+        files.put("notes.txt", "# notes\n");
+        files.put("sub/d.md", "# d\n");
+        p = layoutProblems(MAIN, files);
+        assertTrue(p.contains("docs/rooms/notes.txt: only room card files (<room>.md) stand in docs/rooms/"), p.toString());
+        assertTrue(p.contains("docs/rooms/sub/d.md: cards stand directly in docs/rooms/, not in a subfolder"), p.toString());
+    }
+
+    @Test void aSecondCardOrHeadingInAFileFails() {
+        Map<String, String> files = twoCards();
+        files.put("a.md", files.get("a.md") + "\n### b\n\n| Field | Value |\n| --- | --- |\n");
+        List<String> p = layoutProblems(MAIN, files);
+        assertTrue(p.contains("docs/rooms/a.md: holds the heading '### b' after its own: one card to a file"), p.toString());
+        files.put("a.md", twoCards().get("a.md") + "\n## Notes\n");
+        assertTrue(layoutProblems(MAIN, files).contains("docs/rooms/a.md: holds the heading '## Notes' after its own: one card to a file"));
+    }
+
+    @Test void theIndexMustListEveryCardOnceAndNoOther() {
+        Map<String, String> files = twoCards();
+        List<String> p = layoutProblems("- [a](rooms/a.md): lesson\n", files);
+        assertTrue(p.contains("docs/ROOM_CARDS.md: the index of rooms does not list the card docs/rooms/b.md"), p.toString());
+        p = layoutProblems(MAIN + "- [a](rooms/a.md): lesson\n", files);
+        assertTrue(p.contains("docs/ROOM_CARDS.md: the index lists a 2 times"), p.toString());
+        p = layoutProblems(MAIN + "- [z](rooms/z.md): lesson\n", files);
+        assertTrue(p.contains("docs/ROOM_CARDS.md: the index lists z, which has no card file in docs/rooms/"), p.toString());
+    }
+
+    @Test void aRoomWithoutACardAndACardWithoutARoomStillFailWhenTheCardsAreFiles() {
+        String text = cardText(REGISTRY + MAIN, twoCards());
+        List<String> p = problems(text, List.of(new Room("a", Set.of("Trigger")), new Room("c", Set.of("Trigger"))));
+        assertTrue(p.contains("c: no card in docs/rooms/c.md"), p.toString());
+        assertTrue(p.contains("card b: no shipped room has this name"), p.toString());
     }
 
     // ---- each rule fails when it should ----
@@ -702,7 +843,7 @@ class RoomCardsTest {
             new Room("a", Set.of("Mystery")), new Room("b", Set.of()));
         assertTrue(p.contains("a: Tiled key 'Mystery' is not in the element registry"), p.toString());
         assertTrue(p.contains("a: Introduces names unknown element 'ghost'"), p.toString());
-        assertTrue(p.contains("b: no card in docs/ROOM_CARDS.md"), p.toString());
+        assertTrue(p.contains("b: no card in docs/rooms/b.md"), p.toString());
         assertTrue(p.contains("card z: no shipped room has this name"), p.toString());
     }
 

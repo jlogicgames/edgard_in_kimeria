@@ -48,10 +48,14 @@ GATES = (
      ['tools/check_contrast.py']),
 )
 GRADLE_INPUTS = ('docs/TRAPS.md', 'docs/ROOM_CARDS.md', 'core/src/main/java/com/jlogicsoftware/kimeria/world/Level.java')
+GRADLE_INPUT_DIRS = ('docs/rooms/',)  # the room cards, one file each (#977)
 GRADLE_COMMAND = "./gradlew :core:test --tests '*TrapCatalogTest' --tests '*RoomCardsTest' --tests '*TrapTeachingRoomTest'"
 
 
-def needs_gradle(path): return path in GRADLE_INPUTS or (path.startswith('assets/tiles/') and path.endswith('.tmx'))
+def is_card(path): return path.startswith(GRADLE_INPUT_DIRS) and path.endswith('.md')
+
+
+def needs_gradle(path): return path in GRADLE_INPUTS or is_card(path) or (path.startswith('assets/tiles/') and path.endswith('.tmx'))
 
 
 def changed_paths(root):
@@ -72,7 +76,8 @@ def named_by_call(payload, candidates):
 def touched_by_call(payload, root):
     """Gradle inputs (trap and room gates) the tool call named, changed or not."""
     maps = tuple(p.relative_to(root).as_posix() for p in (root / 'assets/tiles').glob('**/*.tmx'))
-    return named_by_call(payload, GRADLE_INPUTS + maps)
+    cards = tuple(p.relative_to(root).as_posix() for p in (root / 'docs/rooms').glob('*.md'))
+    return named_by_call(payload, GRADLE_INPUTS + maps + cards)
 
 
 def run(root, payload):

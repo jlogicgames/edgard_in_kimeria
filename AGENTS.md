@@ -77,8 +77,9 @@ lands complete (D-number, reference doc, gate, skill with its Claude pointer, a 
 
 ## Rooms: every room gives something new (D72)
 
-Before building or changing a room, write or update its card in `docs/ROOM_CARDS.md` (role, purpose, what it
-introduces, develops or combines, D19 times, retry cost) and keep `RoomCardsTest` green. A new look on a known trap
+Before building or changing a room, write or update its card, the file `docs/rooms/<room>.md` (role, purpose, what it
+introduces, develops or combines, D19 times, retry cost), and keep `RoomCardsTest` green. Every x on a card (`Beats`, `pocket at x`, the notes)
+is room x, counted from the room's left edge; the card format, the element registry and the index of rooms stay in `docs/ROOM_CARDS.md`. A new look on a known trap
 (a reskin) is not novelty; outside the tutorial a room introduces at most two elements. A new Tiled object type gets
 a registry row in the same change. Rule and workflow: `docs/ROOMS.md`, "Every room gives something new (D72)".
 A trap's teaching room in `docs/TRAPS.md` must match the room cards (`TrapTeachingRoomTest`).
