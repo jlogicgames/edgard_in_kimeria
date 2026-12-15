@@ -39,11 +39,11 @@ OUTLINE = 2  # index of the outline in a gate.run() result row
 SPRITE_TIER = 0  # the columns of a gate.SPRITES row used below: tier
 SPRITE_FRAME_COUNT = 3  # and the frames to check
 BRUSH_FRAMES = 4  # idle, brush1, brush2, settle
-FLOWER_PLACEMENTS = {  # kind -> {(map, x)} of every flower of the shipped maps (#833 the clump, #840 the three single flowers)
-    'flowers': {('forest-0', 3296.0), ('forest-1', 3824.0)},
-    'flower-one': {('forest-1', 3904.0)},
-    'flower-tall': {('forest-0', 1312.0), ('forest-0', 2400.0)},
-    'flower-two': {('forest-0', 2216.0)},
+FLOWER_PLACEMENTS = {  # kind -> {(room, x in the room)} of every flower of the shipped maps (#833 the clump, #840 the three single flowers)
+    'flowers': {('forest-0-platform', 672.0), ('forest-1-tree', 464.0)},
+    'flower-one': {('forest-1-tree', 544.0)},
+    'flower-tall': {('forest-0-ladder', 656.0), ('forest-0-wall', 720.0)},
+    'flower-two': {('forest-0-wall', 536.0)},
 }
 SOIL_BROWN = (0x22, 0x18, 0x0f, 255)  # terrain.grid key 2, the soil body
 OLD_BARK = (0x25, 0x1a, 0x10, 255)  # the trunk's bark key m before D130: the soil's own brown
@@ -60,6 +60,25 @@ POOL_BOUNDS = (1.0, 2.0)  # SoftGlowFx.POOL_DIM and POOL_BRIGHT
 FAIRY_SELF_RADIUS = 4.0
 FAIRY_GLOW_PAD = 6.0
 FAIRY_BODY_FRAMES = 14
+
+
+def first_map(level):
+    """The root of the map that holds a shipped level's first room, in whichever layout the level is."""
+    return gate.tmx.read(gate.tmx.level_maps(level)[0])
+
+
+def map_with_the_boss():
+    """(name, root) of the shipped map the boss stands in."""
+    return next((name, root) for name, root in gate.map_roots().items() if any(o.get('type') == 'Boss' for o in root.iter('object')))
+
+
+def in_room(roots, name, x):
+    """A place of a shipped map as (room, x from the room's left edge), the same in both layouts."""
+    room = next(o for o in roots[name].iter('object') if o.get('type') in gate.tmx.ROOM_KINDS
+                and float(o.get('x')) <= x < float(o.get('x')) + float(o.get('width')))
+    return room.get('name'), x - float(room.get('x'))
+
+
 PLACED_MAP, PLACED_KEY = 'forest-0', 'Collectable:Coin'  # a stubbed placement of an active key
 PLACED_SIZE = 16.0  # px, the stubbed placement's box
 BODY_OBJECT_INDEX = 7  # the object id of the placed beetle in the stubbed run
@@ -672,7 +691,8 @@ class ClassificationTest(unittest.TestCase):
         import tempfile
         from pathlib import Path
         roots = gate.map_roots()
-        scenes = {name: gate.Scene(name, root) for name, root in roots.items() if name == 'forest-4'}
+        name = map_with_the_boss()[0]
+        scenes = {name: gate.Scene(name, roots[name])}
         errors, report = gate.check_boss_hud(scenes, roots)
         self.assertEqual([], errors)
         self.assertGreaterEqual(report[gate.BOSS_HUD_NAME], gate.ACTIVE_OUTLINE_MIN)
@@ -915,7 +935,7 @@ class ClassificationTest(unittest.TestCase):
     def test_a_spider_wall_on_a_dark_face_fails_the_placement(self):
         """#483 (D103): the placement rule. A wall face as light as the spider's body fails it: forest-2's left map wall (face x 16)
         stood against the third-party cliff (its mean colour `7e6339`, L 0.52) until #236 retired that sheet (D112)."""
-        root = gate.map_roots()['forest-2']
+        root = first_map('forest-2')
         image = gate.composite(gate.Image.new('RGBA', gate.tile_layer(root)[0].size), gate.map_background(root, 'forest-2'))
         image.paste(gate.Image.new('RGBA', (CLIFF_WIDTH, SPIDER_WALL_LAST), OLD_CLIFF), (DARK_FACE_X, 0))
         results = [('forest-2', DARK_FACE_X, *gate.measure(frame, image, DARK_FACE_X, top)) for frame in gate.frames('Spider:wall-left')
@@ -990,14 +1010,14 @@ class FlightTest(unittest.TestCase):
         self.assertEqual([left for _, left, _, _, _ in parts], list(range(low, high + 1)))
 
     def test_the_boss_summons_are_measured_at_every_pixel_where_they_hang_facing_either_way(self):
-        root = gate.map_roots()['forest-4']
+        name, root = map_with_the_boss()
         boss = next(o for o in root.iter('object') if o.get('type') == 'Boss')
         group = next(g for g in root.findall('objectgroup') if boss in g.findall('object'))
         floor = float(boss.get('y')) + float(group.get('offsety', '0')) + gate.BOSS_FEET_BELOW_MARKER
         top = floor - sum(gate.java_number(gate.FLYING_JAVA, name) for name in ('SUMMON_HEIGHT', 'BODY_Y', 'BODY_HEIGHT'))
         room_x, _, room_w, _ = gate.room_of(root, float(boss.get('x')), float(boss.get('y')))
         wall_to_wall = set(range(int(room_x), int(room_x + room_w - gate.FLYING_FRAME[0]) + 1))
-        parts = next(parts for _, ident, parts in gate.flight_routes({'forest-4': root}) if ident == boss.get('id'))
+        parts = next(parts for _, ident, parts in gate.flight_routes({name: root}) if ident == boss.get('id'))
         for facing, shift in (('FlyingBeetle', 0), ('FlyingBeetle-left', FLYING_MIRROR_SHIFT)):
             hanging = {left - shift for key, left, at, _, _ in parts if key == facing and at == top}
             self.assertLessEqual(wall_to_wall, hanging, facing)
@@ -1112,13 +1132,14 @@ class ShippedArtTest(unittest.TestCase):
     def test_the_flower_decoys_are_active_and_placed_at_every_shipped_spot_mirrored_too(self):
         # #833 (D202), #840: a deliberate look-alike of an active mushroom, so each of the four kinds is in the active tier (the gate then
         # fails one under ACTIVE_OUTLINE_MIN), not quiet.
+        roots = gate.map_roots()
         for kind, expected in FLOWER_PLACEMENTS.items():
             key = f'Decor:{kind}'
             with self.subTest(kind):
                 self.assertEqual('active', gate.SPRITES[key][SPRITE_TIER])
                 self.assertEqual(BRUSH_FRAMES, gate.SPRITES[key][SPRITE_FRAME_COUNT])  # all four frames, as the brush shows them
                 self.assertEqual(gate.SPRITES[key], gate.SPRITES[key + '-mirror'])  # a mirrored placement is measured as drawn
-                self.assertEqual(expected, {(name, x) for name, k, x, *_ in self.shipped if k == key})
+                self.assertEqual(expected, {in_room(roots, name, x) for name, k, x, *_ in self.shipped if k == key})
 
     def test_shipped_collectables_are_active(self):
         placed = {key for _, key, *_ in self.shipped}
@@ -1175,7 +1196,7 @@ class FairyTest(unittest.TestCase):
         # Over what the game draws behind her (#236: the scenery layers too). Her lit top edge (#236) carries her over the flat
         # colour and the tiles alone; over the layered forest-1 her ink half still needs her light (0.269 to 0.278 without it).
         # One map proves it: forest-1 is where her ink half needs her light. Every map with her light on is `validateContrast`'s.
-        images = {FAIRY_MAP: gate.Scene(FAIRY_MAP, ET.parse(gate.ROOT / f'assets/tiles/{FAIRY_MAP}.tmx').getroot())}
+        images = {path.stem: gate.Scene(path.stem, gate.tmx.read(path)) for path in gate.tmx.level_maps(FAIRY_MAP)}
         errors, report = gate.check_fairy(images)
         self.assertEqual(errors, [])
         self.assertEqual(len(report), gate.FAIRY_BODY_FRAMES + FAIRY_GLINTS)
@@ -1204,7 +1225,7 @@ class BackgroundTest(unittest.TestCase):
     def test_every_shipped_map_sets_its_background(self):
         for name in gate.MAPS:
             for path in gate.tmx.level_maps(name):
-                gate.map_background(ET.parse(path).getroot(), name)
+                gate.map_background(gate.tmx.read(path), name)
 
     def test_the_composite_is_the_colour_under_the_tiles(self):
         layer = Image.new('RGBA', (LAYER, LAYER)); layer.paste(INK, INK_BOX)
@@ -1214,7 +1235,6 @@ class BackgroundTest(unittest.TestCase):
 
 
 FOREST_1_MAP = 'forest-1'
-FOREST_2_MAP = 'forest-2'
 FAR_FACTOR = 0.15          # the far layer's parallaxx in forest-1
 HALF_SHIFT_CAMERA = 10     # 0.15 * 10 = 1.5: half up is 2
 LOW_SHIFT_CAMERA = 3       # 0.15 * 3 = 0.45 -> 0
@@ -1222,8 +1242,7 @@ EXPECTED_HIGH_SHIFT = 2
 VIEW_TOP = 8               # the steady camera top of a 368 px room
 VIEW_BOTTOM = 368
 VIEW_BOX = (0, VIEW_TOP, 640, VIEW_BOTTOM)
-FAR_ROOM_X = 9312          # forest-1-deadfall: a room that does not start at the map's left edge
-FAR_ROOM_WIDTH = 640
+FAR_ROOM = 'forest-1-deadfall'
 SAMPLE_Y = 100
 PLAY_TILES = 20
 SKIP_BOX = 40              # boxes across forest-1 for the empty-cell skip, off the tile grid
@@ -1239,37 +1258,68 @@ class SceneryCompositeTest(unittest.TestCase):
         self.assertEqual(gate.shift(FAR_FACTOR, LOW_SHIFT_CAMERA), 0)
 
     def test_a_map_without_scenery_is_flat_colour_and_play_layer_only(self):
-        root = gate.map_roots()[FOREST_2_MAP]
-        for layer in [l for l in root.findall('layer') if gate.is_scenery(l)]:   # every shipped map has scenery since #236
-            root.remove(layer)
-        scene = gate.Scene(FOREST_2_MAP, root)
+        root = ET.fromstring('<map width="40" height="23"><properties><property name="background" type="color" value="#ff4a92b8"/></properties>'
+                             '<tileset firstgid="1" source="ForestTerrain.tsx"/><layer name="Background" width="40" height="23"><data encoding="csv">'
+                             + ','.join(['23'] * 40 + ['0'] * 880) + '</data></layer></map>')   # a fixture: every shipped map has scenery since #236
+        scene = gate.Scene('bare', root)
         self.assertEqual(scene.layers, [])
         self.assertEqual(scene.cameras(0, 0, 1, gate.SCENERY_CAMERA_STEP), (None,))
-        flat = gate.composite(gate.tile_layer(root)[0], gate.map_background(root, FOREST_2_MAP))
+        flat = gate.composite(gate.tile_layer(root)[0], gate.map_background(root))
         self.assertEqual(scene.backgrounds(VIEW_BOX, None)[0].tobytes(), flat.crop(VIEW_BOX).tobytes())
 
     def test_the_camera_range_stays_inside_the_room_and_on_screen(self):
-        scene = gate.Scene(FOREST_1_MAP, gate.map_roots()[FOREST_1_MAP])
-        cameras = scene.cameras(FAR_ROOM_X + SAMPLE_Y, SAMPLE_Y, gate.TILE, gate.SCENERY_CAMERA_STEP)
-        self.assertGreaterEqual(min(cameras), FAR_ROOM_X)
-        self.assertLessEqual(max(cameras), FAR_ROOM_X + max(FAR_ROOM_WIDTH - gate.VIEW_WIDTH, 0) + PLAY_TILES * gate.TILE)
+        path = gate.tmx.room_file(FAR_ROOM)
+        scene = gate.Scene(path.stem, gate.tmx.read(path))
+        room = next(o for o in scene.root.iter('object') if o.get('type') == 'Room' and o.get('name') == FAR_ROOM)
+        left, width = float(room.get('x')), float(room.get('width'))
+        cameras = scene.cameras(left + SAMPLE_Y, SAMPLE_Y, gate.TILE, gate.SCENERY_CAMERA_STEP)
+        self.assertGreaterEqual(min(cameras), left)
+        self.assertLessEqual(max(cameras), left + max(width - gate.VIEW_WIDTH, 0))
         self.assertEqual(cameras, sorted(set(cameras)))
 
     def test_scenery_shows_through_the_play_layer_and_moves_with_the_camera(self):
-        scene = gate.Scene(FOREST_1_MAP, gate.map_roots()[FOREST_1_MAP])
+        scene = gate.Scene(FOREST_1_MAP, first_map(FOREST_1_MAP))
         flat = gate.composite(scene.play, gate.map_background(scene.root, FOREST_1_MAP))
         first, second = (scene.backgrounds((cam, VIEW_TOP, cam + gate.VIEW_WIDTH, VIEW_BOTTOM), cam)[0] for cam in (0, PLAY_TILES * gate.TILE))
         self.assertNotEqual(first.tobytes(), flat.crop(VIEW_BOX).tobytes())
         self.assertNotEqual(first.tobytes(), second.tobytes())
 
     def test_skipping_empty_layer_cells_draws_the_same_background(self):
-        scene = gate.Scene(FOREST_1_MAP, gate.map_roots()[FOREST_1_MAP])
+        scene = gate.Scene(FOREST_1_MAP, first_map(FOREST_1_MAP))
         boxes = [(x, y, x + SKIP_BOX, y + SKIP_BOX) for x in range(0, scene.size[0] - SKIP_BOX, SKIP_STEP_X)
                  for y in range(0, scene.size[1] - SKIP_BOX, SKIP_STEP_Y)]
         skipping = [image.tobytes() for box in boxes for image in scene.backgrounds(box, box[0])]
         with mock.patch.object(gate, 'draws_in', return_value=True):
             everything = [image.tobytes() for box in boxes for image in scene.backgrounds(box, box[0])]
         self.assertEqual(skipping, everything)
+
+    def test_a_room_with_its_own_map_is_drawn_over_the_shared_backdrop_from_its_place(self):
+        """#977: one period of each distant layer, seen from `backdropx`; a cave shows none of it, only the world's flat colour and its own rock."""
+        import tempfile
+        from pathlib import Path
+        far = '<layer name="far" width="2" height="23" parallaxx="{}" parallaxy="0.5">{}<data encoding="csv">' + ',\n'.join(['23,25'] * 23) + '</data></layer>'
+        empty = '<layer name="Background" width="60" height="23"><data encoding="csv">' + ','.join(['0'] * 1380) + '</data></layer>'
+        tileset = f'<tileset firstgid="1" source="{gate.ROOT}/assets/tiles/ForestTerrain.tsx"/>'
+        room = ('<map width="60" height="23"><properties><property name="backdropx" type="int" value="{}"/></properties>' + tileset + empty
+                + '<objectgroup name="Rooms"><object name="r" type="{}" x="0" y="0" width="960" height="368">{}</object></objectgroup></map>')
+        cave = '<properties><property name="cave" type="bool" value="true"/></properties>'
+        wrap = '<properties><property name="wrapx" type="float" value="32"/></properties>'
+        with tempfile.TemporaryDirectory() as folder:
+            def scene(name, text):
+                (Path(folder) / f'{name}.tmx').write_text(text, encoding='utf-8')
+                return gate.Scene(name, gate.tmx.read(Path(folder) / f'{name}.tmx'))
+            (Path(folder) / 'backdrop.tmx').write_text('<map width="2" height="23"><properties><property name="background" type="color" value="#ff4a92b8"/></properties>'
+                                                       + tileset + far.format(0.5, wrap) + '</map>', encoding='utf-8')
+            at_start, further, as_far = scene('a', room.format(0, 'Room', '')), scene('b', room.format(16, 'Room', '')), scene('c', room.format(320, 'Room', ''))
+            box = (0, 0, gate.VIEW_WIDTH, 368)
+            first = at_start.backgrounds(box, 0)
+            self.assertEqual(1, len(first), 'a layer that wraps and does not drift has one picture')
+            self.assertEqual(0, sum(first[0].getpixel((x, 100)) == FOREST_BLUE for x in range(gate.VIEW_WIDTH)), 'the copies fill the view')
+            self.assertNotEqual(first[0].tobytes(), further.backgrounds(box, 0)[0].tobytes())
+            moved = at_start.backgrounds((320, 0, 960, 368), 320)
+            self.assertEqual(moved[0].tobytes(), as_far.backgrounds(box, 0)[0].tobytes(), 'what a long map shows 320 px further on')
+            self.assertEqual([], scene('d', room.format(0, 'SideRoom', cave)).layers)
+            self.assertEqual(FOREST_BLUE, scene('d', room.format(0, 'SideRoom', cave)).flat)
 
     def test_only_a_box_touching_a_drawn_pixel_is_composited(self):
         image = Image.new('RGBA', (SKIP_CELLS * gate.TILE, SKIP_CELLS * gate.TILE))
@@ -1289,7 +1339,7 @@ class SceneryCompositeTest(unittest.TestCase):
             gate.tile_layer(root, 'broken')
 
     def test_the_sheet_columns_are_read_from_the_tileset(self):
-        sheet, columns = gate.play_tileset(gate.map_roots()[FOREST_1_MAP])
+        sheet, columns = gate.play_tileset(first_map(FOREST_1_MAP))
         self.assertEqual(sheet.name, 'ForestTerrain.png')
         self.assertEqual(columns, PLAY_TILES)
 

@@ -1101,7 +1101,8 @@ def tile_layer(root, name='map'):
     return render_cells(play, sheet_tilesets(root), name)
 
 
-Scenery = namedtuple('Scenery', 'name image factor offset_x offset_y wrap drawn')   # drawn: drawn_cells(image)
+# wrap: the length of one period, 0 for a layer drawn once; drifts: a clouds layer; drawn: drawn_cells(image); origin: where its x 0 lies in the map
+Scenery = namedtuple('Scenery', 'name image factor offset_x offset_y wrap drifts drawn origin')
 CELL_PIXEL_AXES = (1, 3)   # of (cell row, pixel row, cell column, pixel column)
 
 
@@ -1123,7 +1124,21 @@ def is_scenery(layer):
 
 
 def scenery_layers(root, name='map'):
-    """The map's scenery layers in file order (their draw order), each as its image and parallax data (opacity folded into alpha)."""
+    """What is drawn behind the play layer, in draw order: the map's own scenery layers, and before them, for a room with its own map that is
+    no cave, the world's distant layers from where the room sees them (#977)."""
+    world = None if tmx.is_cave(root) else tmx.backdrop(root)
+    behind = [] if world is None else [layer._replace(origin=-tmx.backdrop_x(root)) for layer in world_layers(world)]
+    return behind + own_layers(root, name)
+
+
+@functools.lru_cache(maxsize=None)
+def world_layers(world):
+    """The layers of a backdrop, rendered once for all its rooms."""
+    return own_layers(world, tmx.BACKDROP)
+
+
+def own_layers(root, name):
+    """The map's scenery layers in file order, each as its image and parallax data (opacity folded into alpha)."""
     sets, result = sheet_tilesets(root), []
     for layer in root.findall('layer'):
         if not is_scenery(layer):
@@ -1134,7 +1149,7 @@ def scenery_layers(root, name='map'):
             image.putalpha(image.getchannel('A').point(lambda a: int(a * opacity)))
         props = {p.get('name'): p.get('value') for p in layer.findall('properties/property')}
         result.append(Scenery(layer.get('name'), image, float(layer.get('parallaxx', 1)), int(float(layer.get('offsetx', 0))),
-                              int(float(layer.get('offsety', 0))), int(float(props.get('wrapx', 0))), drawn_cells(image)))
+                              int(float(layer.get('offsety', 0))), int(float(props.get('wrapx', 0))), float(props.get('driftx', 0)) != 0, drawn_cells(image), 0))
     return result
 
 
@@ -1192,10 +1207,12 @@ class Scene:
     def draw(self, canvas, layers, box, cam, phase):
         left, top, right, bottom = box
         for layer in layers:
-            base = layer.offset_x + cam - shift(layer.factor, cam)
-            if layer.wrap:   # a clouds layer: drifted by `phase` of its wrap length, drawn twice so the seam never shows
+            seen_from = cam - layer.origin   # the camera in the layer's own coordinates
+            base = layer.offset_x + cam - shift(layer.factor, seen_from)
+            if layer.drifts:   # a clouds layer: drifted by `phase` of its wrap length
                 base += layer.wrap * phase // DRIFT_PHASES
-            for origin in ((base - layer.wrap, base) if layer.wrap else (base,)):
+            # a layer that wraps is one period: as many copies as the box needs, so the seam never shows
+            for origin in (range(base + (left - base) // layer.wrap * layer.wrap, right, layer.wrap) if layer.wrap else (base,)):
                 part = (left - origin, top - layer.offset_y, right - origin, bottom - layer.offset_y)
                 if draws_in(layer.drawn, *part):   # compositing a transparent crop changes nothing, and most are
                     canvas.alpha_composite(layer.image.crop(part))
@@ -1205,7 +1222,7 @@ class Scene:
         scenery in file order, the play layer. One image, or one per drift phase when a clouds layer can show through."""
         left, top, right, bottom = box
         phases = (0,)
-        drifting = [i for i, layer in enumerate(self.layers) if layer.wrap]
+        drifting = [i for i, layer in enumerate(self.layers) if layer.drifts]
         if cam is not None and drifting:
             over = Image.new('RGBA', (right - left, bottom - top))   # everything drawn after the first clouds layer
             self.draw(over, self.layers[drifting[0] + 1:], box, cam, 0)
@@ -1247,8 +1264,9 @@ def parse_colour(value):
 
 
 def map_background(root, name='map'):
-    """The map's flat background colour (D92). A shipped map without the property fails: the gate never guesses."""
-    for prop in root.findall('properties/property'):
+    """The map's flat background colour (D92), or its world's for a room with its own map. A shipped map without one fails: the gate never guesses."""
+    world = tmx.backdrop(root)
+    for prop in (root if world is None else world).findall('properties/property'):
         if prop.get('name') == BACKGROUND_PROPERTY:
             return parse_colour(prop.get('value', ''))
     raise ValueError(f'{name}: set the map property {BACKGROUND_PROPERTY!r} (D92), the colour behind the world')
@@ -2162,13 +2180,13 @@ def placed_body_placements(roots):
 
 def bodiless_bats(roots):
     """(key, map, index) of every bat whose body has no place to lie in any column it can die in: each lies over an open pit with no solid,
-    running platform or rotten log under it, and the map has a Deadline (#960, the tumble cave's bats over its gaps). Its body falls out of
+    running platform or rotten log under it, and the map kills under its floor (#960, the tumble cave's bats over its gaps). Its body falls out of
     the room and is never at rest on the screen, so there is nothing to measure; it carries no pixels, which is what separates it from a
-    body the gate has merely not found a place for (a bat over a floor it cannot read still fails). A map with no Deadline gets no exemption."""
+    body the gate has merely not found a place for (a bat over a floor it cannot read still fails). A room with its own map always has that strip (the loader's); a long one needs its Deadline."""
     placed = {(key, name, index) for key, name, index, _, _ in body_spot_placements(roots)}
     out = set()
     for name, root in roots.items():
-        if not any(o.get('type') == 'Deadline' for group in root.findall('objectgroup') for o in group.findall('object')):
+        if tmx.backdrop(root) is None and not any(o.get('type') == 'Deadline' for group in root.findall('objectgroup') for o in group.findall('object')):
             continue
         for group in root.findall('objectgroup'):
             if group.get('name') == 'SpawnPoints':

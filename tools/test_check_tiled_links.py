@@ -3,6 +3,7 @@
 from pathlib import Path
 import tempfile
 import unittest
+import unittest.mock
 import xml.etree.ElementTree as ET
 import check_tiled_links as links
 
@@ -19,6 +20,11 @@ def check(text, name='m.tmx'):
         path = Path(d) / name
         path.write_text(text, encoding='utf-8')
         return links.check_map(path)
+
+
+def shipped_map_of(level, ident):
+    """The map of a shipped level that holds the object of that id, in whichever layout the level is."""
+    return next(p for p in links.tmx.level_maps(level) if ET.parse(p).getroot().find(f".//object[@id='{ident}']") is not None)
 
 
 def lever(target, id=1):
@@ -317,20 +323,22 @@ class FallingTrapLinksTest(unittest.TestCase):
         self.assertIn('removed (#792)', check(fmap(falling('FallingStone', STONE_ZONE, lip, STONE_BOX)))[0])
 
     def test_forest_2s_stone_would_float_under_a_canopy_instead_of_its_block(self):
-        """Mutation of the shipped map: the soil block over forest-2's stone (cols 142 to 145, rows 0 to 2) swapped for canopy, its collision block (id 5497, #947) gone, fails."""
+        """Mutation of the shipped map: the soil block over forest-2's stone (4 columns, rows 0 to 2) swapped for canopy, its collision block (id 5497, #947) gone, fails."""
         import re
-        text = (links.MAPS / 'forest-2.tmx').read_text(encoding='utf-8')
+        shipped = shipped_map_of('forest-2', 5497)
+        text = shipped.read_text(encoding='utf-8')
+        first = int(float(ET.fromstring(text.encode()).find(".//object[@id='5497']").get('x'))) // 16
         match = re.search(r'(<layer [^>]*name="Background"[^>]*>\s*<data encoding="csv">\s*)(.*?)(</data>)', text, re.S)
         rows = [line.rstrip(',').split(',') for line in match.group(2).strip().splitlines()]
         for r in range(3):
-            for c in range(142, 146):
+            for c in range(first, first + 4):
                 rows[r][c] = '61'
         mutated = text[:match.start(2)] + ',\n'.join(','.join(row) for row in rows) + '\n' + text[match.end(2):]
         mutated, removed = re.subn(r'<object id="5497"[^>]*/>', '', mutated)
         self.assertEqual(1, removed)
         import tempfile
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / 'forest-2.tmx'
+            path = Path(folder) / shipped.name
             path.write_text(mutated, encoding='utf-8')
             self.assertTrue(any('mid-air' in e for e in links.check_map(path)))
 
@@ -689,9 +697,9 @@ class HangingVineLinksTest(unittest.TestCase):
         self.assertEqual(160.0, links.vine_reach())
 
     def test_the_shipped_vines_pass_in_every_map(self):
-        shipped = sorted((links.ROOT / 'assets' / 'tiles').glob('forest-*.tmx'))
-        self.assertEqual(5, len(shipped))  # forest-0 to forest-4: the count of shipped maps, so a map that vanishes (or arrives unchecked) is seen
-        for path in shipped:
+        levels = links.tmx.level_names()
+        self.assertEqual(5, len(levels))  # forest-0 to forest-4: the count of shipped levels, so one that vanishes (or arrives unchecked) is seen
+        for path in (path for level in levels for path in links.tmx.level_maps(level)):
             self.assertEqual([], [e for e in links.check_map(path) if 'HangingVine' in e], path.name)
 
 
@@ -842,9 +850,7 @@ class PassageHeightTest(unittest.TestCase):
                          'its centre is in room b: the game never loads it with the floor of room a')
 
     def test_a_deadline_that_stops_short_of_the_map_fails(self):
-        text = (links.MAPS / 'forest-1.tmx').read_text(encoding='utf-8')
-        short = text.replace('type="Deadline" x="-1728" y="384" width="18384"', 'type="Deadline" x="-1728" y="384" width="11008"')
-        self.assertNotEqual(text, short)
+        short = '<map width="20" height="23" tilewidth="16" tileheight="16"><objectgroup name="SpawnPoints"><object id="1" type="Deadline" x="-8" y="384" width="200" height="16"/></objectgroup></map>'
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / 'm.tmx'
             path.write_text(short, encoding='utf-8')
@@ -952,7 +958,7 @@ class BranchRootLinksTest(unittest.TestCase):
         self.assertIn('lies 0 px', self.roots(self.trunk(100, 'bush', 296, 24), self.perch(116, y=300))[0])  # a bush is no trunk
 
     def test_the_shipped_maps_pass(self):
-        for path in sorted((links.ROOT / 'assets' / 'tiles').glob('forest-*.tmx')):
+        for path in links.tmx.map_files():
             self.assertEqual([], links.check_branch_roots(path), path.name)
 
 
@@ -1121,7 +1127,7 @@ class StillDecorLinksTest(unittest.TestCase):
 
     def test_more_than_two_lookalikes_are_named(self):
         three = ''.join(self.lookalike(f'x="{400 + 100 * i}" y="304" width="24" height="16"', 50 + i) for i in range(3))
-        self.assertTrue(any('at most 2 per map' in e for e in self.run_map(three)))
+        self.assertTrue(any('at most 2 per level' in e for e in self.run_map(three)))
         two = ''.join(self.lookalike(f'x="{400 + 100 * i}" y="304" width="24" height="16"', 50 + i) for i in range(2))
         self.assertEqual([], self.run_map(two))
 
@@ -1163,9 +1169,9 @@ class FlowersDecorLinksTest(unittest.TestCase):
     def test_more_than_eight_flowers_are_named(self):
         kinds = sorted(self.SIZES)
         make = lambda n: ''.join(self.one(kinds[i % 4], 200 + 150 * i, 50 + i) for i in range(n))
-        self.assertEqual(8, links.FLOWERS_MAX_PER_MAP)  # about six a map (6x the first three, D202 update)
+        self.assertEqual(8, links.FLOWERS_MAX_PER_LEVEL)  # about six a map (6x the first three, D202 update)
         self.assertEqual([], self.run_map(make(8)))
-        self.assertTrue(any('at most 8 per map' in e for e in self.run_map(make(9))))
+        self.assertTrue(any('at most 8 per level' in e for e in self.run_map(make(9))))
 
     def test_the_four_flower_kinds_are_all_held_to_the_rules(self):
         self.assertEqual({'flowers', 'flower-one', 'flower-tall', 'flower-two'}, set(links.FLOWER_KINDS))
@@ -1608,10 +1614,9 @@ class FlowersDecorLinksTest(unittest.TestCase):
         sizes = FlowersDecorLinksTest.SIZES
         found = {}
         for name in ('forest-0', 'forest-1', 'forest-2', 'forest-3'):
-            root = ET.parse(links.MAPS / f'{name}.tmx').getroot()
-            found[name] = [o for o in root.iter('object') if o.get('type') == 'Decor' and links.prop(o, 'kind') in links.FLOWER_KINDS]
+            found[name] = [o for path in links.tmx.level_maps(name) for o in ET.parse(path).getroot().iter('object') if o.get('type') == 'Decor' and links.prop(o, 'kind') in links.FLOWER_KINDS]
         self.assertEqual({'forest-0': 4, 'forest-1': 2, 'forest-2': 0, 'forest-3': 0}, {name: len(objs) for name, objs in found.items()})
-        self.assertTrue(all(len(objs) <= links.FLOWERS_MAX_PER_MAP for objs in found.values()))
+        self.assertTrue(all(len(objs) <= links.FLOWERS_MAX_PER_LEVEL for objs in found.values()))
         kinds = {links.prop(o, 'kind') for objs in found.values() for o in objs}
         self.assertEqual(set(links.FLOWER_KINDS), kinds)  # all four kinds are met in the shipped forest
         for objs in found.values():
@@ -2011,6 +2016,97 @@ class DecoyLinksTest(unittest.TestCase):
                   '<object name="two" type="ReturnPortal" x="656" y="640" width="16" height="48"/>')
         errors = check(decoy_map(second))
         self.assertTrue(any("already holds the decoy" in e for e in errors), errors)
+
+
+class LevelOfRoomMapsTest(unittest.TestCase):
+    """#977: what a level of one map per room must hold as a whole; no single map shows it. The same rules read a long map in one go."""
+
+    ROOM = '<object name="{0}" type="Room" x="0" y="0" width="960" height="368"/><object name="{0}" type="RoomStart" x="64" y="272"/><object name="{0}" type="RoomExit" x="880" y="272" width="32" height="48"/>'
+    DECOY = ('<object name="cave" type="DecoyPortal" x="480" y="208" width="32" height="48"/>', '<object name="cave" type="DecoyStart" x="400" y="208"/>')
+    CAVE = ('<object name="cave" type="SideRoom" x="0" y="0" width="640" height="368"/><object name="cave" type="RoomStart" x="64" y="272"/>'
+            '<object name="cave" type="RoomExit" x="544" y="272" width="32" height="48"/>')
+    BACK = '<object name="cave" type="ReturnPortal" x="16" y="272" width="16" height="48"/>'
+
+    def problems(self, spawn=None, decoy=DECOY, cave=CAVE + BACK):
+        """check_level of the rooms `one` and `two` and the cave of `one`; `spawn` is {map: objects}."""
+        maps = {'one': self.ROOM.format('one') + ''.join(decoy), 'two': self.ROOM.format('two'), 'cave': cave}
+        with tempfile.TemporaryDirectory() as folder:
+            tiles = Path(folder)
+            (tiles / 'forest').mkdir()
+            for name, markers in maps.items():
+                (tiles / 'forest' / f'{name}.tmx').write_text(
+                    f'<map width="60" height="23" tilewidth="16" tileheight="16"><objectgroup name="Rooms">{markers}</objectgroup>'
+                    f'<objectgroup name="SpawnPoints">{(spawn or {}).get(name, "")}</objectgroup></map>', encoding='utf-8')
+            (tiles / 'forest-1.level').write_text('room one\nroom two\n', encoding='utf-8')
+            return links.check_level('forest-1', tiles)
+
+    @staticmethod
+    def flowers(ident, kind_, x=500):
+        return f'<object id="{ident}" type="Decor" x="{x}" y="296" width="24" height="24"><properties><property name="kind" value="{kind_}"/></properties></object>'
+
+    def test_a_decoy_in_its_room_and_the_cave_in_another_map_pass(self):
+        self.assertEqual([], self.problems())
+
+    def test_the_decoy_and_its_cave_are_read_together(self):
+        self.assertIn('expects exactly one DecoyStart', self.problems(decoy=self.DECOY[:1])[0])
+        self.assertIn('expects exactly one ReturnPortal', self.problems(cave=self.CAVE)[0])
+        self.assertIn('its markers lie in the wrong map', self.problems(decoy=(self.DECOY[0],), cave=self.CAVE + self.BACK + self.DECOY[1])[0])
+        self.assertIn('the hero at its DecoyStart stands', self.problems(decoy=(self.DECOY[0], self.DECOY[1].replace('400', '470')))[0])
+
+    def test_a_thorn_counts_only_in_the_map_it_stands_in(self):
+        thorn = '<object id="5" name="spikes" type="ThornRoot" x="{}" y="{}" width="16" height="24"/>'
+        by_start, by_back = thorn.format(440, 232), thorn.format(100, 296)
+        self.assertIn('px of its DecoyStart', self.problems({'one': by_start})[0])
+        self.assertIn('px of its ReturnPortal', self.problems({'cave': by_back})[0])
+        self.assertEqual([], self.problems({'one': by_back, 'two': by_start + by_back, 'cave': by_start}), 'the same x and y in another map is another place')
+
+    def test_a_cave_wider_than_its_level_allows_fails(self):
+        self.assertIn('640 px at most', self.problems(cave=self.CAVE.replace('width="640"', 'width="700"') + self.BACK)[0])
+
+    def test_flowers_and_look_alikes_are_counted_over_the_level(self):
+        kinds = sorted(links.FLOWER_KINDS)
+        five = [self.flowers(10 + i, kinds[i % 2], 40 * i) for i in range(5)]
+        self.assertEqual([], self.problems({'one': ''.join(five[:4]), 'two': ''.join(five[:4])}))
+        self.assertIn('9 flowers decor objects, at most 8 per level', self.problems({'one': ''.join(five[:4]), 'two': ''.join(five)})[0])
+        still = self.flowers(30, sorted(links.decor_still_kinds())[0])
+        self.assertEqual([], self.problems({'one': still, 'cave': still}))
+        self.assertIn('3 static look-alike decor objects, at most 2 per level', self.problems({'one': still, 'two': still, 'cave': still})[0])
+
+    def test_the_last_flower_of_a_room_and_the_first_of_the_next_differ(self):
+        same, other = self.flowers(1, 'flowers'), self.flowers(2, 'flower-one', 100)
+        self.assertIn('meet back to back', self.problems({'one': same, 'two': same})[0])
+        self.assertEqual([], self.problems({'one': same, 'two': other + self.flowers(3, 'flowers')}))
+
+    def test_no_flower_comes_in_a_room_before_the_first_harmless_fungus(self):
+        fungus = '<object id="7" type="HoneyFungus" x="600" y="304" width="24" height="16"/>'
+        self.assertEqual([], self.problems({'one': fungus, 'two': self.flowers(1, 'flowers', 100)}), 'met a room earlier')
+        self.assertIn('come before the first harmless HoneyFungus', self.problems({'one': self.flowers(1, 'flowers', 900), 'two': fungus})[0])
+        self.assertIn('come before the first harmless HoneyFungus', self.problems({'two': self.flowers(1, 'flowers', 900), 'cave': fungus})[0],
+                      'a cave may be passed by, so its fungus comes last')
+
+    def test_a_deadline_is_no_object_of_a_room_map(self):
+        with tempfile.TemporaryDirectory() as folder, unittest.mock.patch.object(links.tmx, 'TILES', Path(folder)):
+            path = Path(folder) / 'forest' / 'one.tmx'
+            path.parent.mkdir()
+            strip = '<object id="9" type="Deadline" x="0" y="384" width="960" height="16"/>'
+            pit = f'<map width="60" height="23" tilewidth="16" tileheight="16"><objectgroup name="Rooms">{self.ROOM.format("one")}</objectgroup><objectgroup name="SpawnPoints">%s</objectgroup></map>'
+            path.write_text(pit % '', encoding='utf-8')
+            self.assertEqual([], [e for e in links.check_map(path) if 'Deadline' in e], 'the loader kills under every room, so its pits need none')
+            path.write_text(pit % strip, encoding='utf-8')
+            self.assertTrue(any('a room with its own map has none' in e for e in links.check_map(path)))
+
+
+class CaveStandingPlaceTest(unittest.TestCase):
+    """#872, #1053: where a cave's way back grows the hero must be able to stand, as at an entrance and an exit (RoomChecks.standingPlaces)."""
+
+    def test_a_fissure_under_the_return_portal_fails(self):
+        fissure = '<object id="5" type="EmberFissure" x="%d" y="684" width="16" height="12"/>'
+        floor = '<objectgroup name="Collisions"><object id="6" x="0" y="688" width="640" height="48"/>'
+
+        def covered(x):
+            return [e for e in check(decoy_map(spawn=fissure % x).replace('<objectgroup name="Collisions">', floor)) if 'covers the room return portal' in e]
+        self.assertEqual(1, len(covered(16)))
+        self.assertEqual([], covered(300))
 
 
 class CaveLinksTest(unittest.TestCase):
