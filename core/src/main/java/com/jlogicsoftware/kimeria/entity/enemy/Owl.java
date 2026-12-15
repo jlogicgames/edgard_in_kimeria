@@ -74,8 +74,6 @@ public class Owl extends BodyEnemy<Owl.State> {
     /** Sight is traced from the eyes to the hero's head, chest or feet in steps this long (px); the 2 px probe is as the magpie's. */
     private static final float SIGHT_STEP = 4, HEAD_INSET = 3, FEET_INSET = 3, PROBE = 2, PROBE_HALF = 1;
 
-    /** The active {@code dead} frame holds this long, then cross-fades into the body sheet (D101). */
-    public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
     /** The pivot, in the 32x32 frame facing right: the middle of the bottom of the lying body. */
     private static final float PIVOT_X = LYING_X + LYING_WIDTH / 2f, PIVOT_Y = FRAME_HEIGHT;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 12;
@@ -96,7 +94,7 @@ public class Owl extends BodyEnemy<Owl.State> {
     private final TextureRegion bodyFrame;
     private final float spawnX, spawnY, phase;
     private final boolean trunkLeft;
-    private final Rectangle boxScratch = new Rectangle(), nearScratch = new Rectangle();
+    private final Rectangle boxScratch = new Rectangle();
     private float landClock;
     private boolean landed;
 
@@ -106,7 +104,7 @@ public class Owl extends BodyEnemy<Owl.State> {
     private float diveX, diveY, targetX, targetY, fromX, fromY;
 
     public Owl(Assets assets, GameContext game, float x, float y, float w, float h, boolean trunkLeft, float phase) {
-        super(assets, game, "owl", x, y, w, h, 0, 0, State.class, OwlFx.OWL_CHIPS);
+        super(assets, game, "owl", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, OwlFx.OWL_CHIPS);
         spawnX = x;
         spawnY = y;
         this.trunkLeft = trunkLeft;
@@ -135,7 +133,6 @@ public class Owl extends BodyEnemy<Owl.State> {
     public float eyeX() { return position.x + (facingRight ? EYE_X : SIDES * pivotX() - EYE_X); }
     public float eyeY() { return position.y + EYE_Y; }
 
-    /** The floor line the bird stands on: the bottom of its frame. */
     private float centreY() { return hitboxBoundsInto(bodyScratch).y + hitbox.height / 2f; }
 
     @Override
@@ -165,7 +162,7 @@ public class Owl extends BodyEnemy<Owl.State> {
         return warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
     }
 
-    private void enter(State state) {
+    @Override protected void enter(State state) {
         current = state;
         stateClock = flameDue = 0;
     }
@@ -329,8 +326,8 @@ public class Owl extends BodyEnemy<Owl.State> {
     @Override
     protected void drawPoof() { level.owlFx().poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR); }
 
-    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && landed && !isRemoved(); }
+    @Override protected float fadeClock() { return landed ? landClock : 0; }
     /** Nothing about the body answers until the bird has landed: no clock, no stomp, no rock. */
     @Override protected boolean answers() { return landed; }
 
@@ -388,11 +385,6 @@ public class Owl extends BodyEnemy<Owl.State> {
         return elapsed >= HOOT1_FROM && elapsed < HOOT1_TO || elapsed >= HOOT2_FROM && elapsed < HOOT2_TO ? -1 : 0;
     }
 
-    public float bodyFade() {
-        if ((current != State.DEAD && current != State.BURN) || !landed) return 0;
-        return Math.min(1f, Math.max(0f, (landClock - BODY_FADE_DELAY) / BODY_FADE_SECONDS));
-    }
-
     @Override
     public void render(Batch batch) {
         if (current == State.DEAD || current == State.BURN) { renderBody(batch); return; }
@@ -407,7 +399,7 @@ public class Owl extends BodyEnemy<Owl.State> {
         float scaleX = facingRight ? 1 : -1;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? charTint() : 1f;
+        float tint = charTint();
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[frameIndex()], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());

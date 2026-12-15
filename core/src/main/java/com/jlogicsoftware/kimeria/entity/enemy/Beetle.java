@@ -76,8 +76,6 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     public static final float SPECKS_START = 50, SPECKS_END = 150;
     /** The death's body flips over in a small hop this high and this long (the poof is {@link #POOF_DELAY} after the hit, look check 2026-11-18). */
     private static final float FLIP_LIFT = 4, FLIP_SECONDS = .2f;
-    /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101; the same live palette since D117). */
-    public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
     /** A push: the swing's first peak, in degrees, for a hero passing (the shared {@link RemainsSwing}). */
     public static final float KICK_DEGREES = RemainsSwing.KICK_DEGREES;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom row of the upturned shell. */
@@ -95,7 +93,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     private int noticeStep;
 
     public Beetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class, BeetleFx.SHELL_CHIPS);
+        super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS);
         spawnX = x;
         spawnY = y;
         // The drawn body is x 1..22 (head and legs), y 2..15 of the 24x16 frame; the hitbox covers it (D10).
@@ -151,7 +149,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         enter(State.CRAWL);
     }
 
-    private void enter(State state) {
+    @Override protected void enter(State state) {
         current = state;
         stateClock = frameClock = blinkClock = speckDue = outOfBand = flameDue = 0;
         noticeStep = 0;
@@ -171,7 +169,6 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         level.beetleFx().poof(centreX(), floor - BeetleFx.BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
 
     @Override
@@ -330,15 +327,6 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         };
     }
 
-    /**
-     * How far the body has faded from the active {@code dead} frame into the body sheet: 0 at the kill, 1 once settled. It runs
-     * on through a burn, so a body burnt early keeps its fade and its flip.
-     */
-    public float bodyFade() {
-        if (current != State.DEAD && current != State.BURN) return 0;
-        return Math.min(1f, Math.max(0f, (deadClock - BODY_FADE_DELAY) / BODY_FADE_SECONDS));
-    }
-
     @Override
     public void render(Batch batch) {
         if (current == State.DEAD || current == State.BURN) { renderBody(batch); return; }
@@ -363,7 +351,7 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         float scaleX = facingRight ? 1 : -1, drawOrigin = PIVOT_X;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? charTint() : 1f;
+        float tint = charTint();
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[DEAD_FRAME], drawX, y, drawOrigin, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());

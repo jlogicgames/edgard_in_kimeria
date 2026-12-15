@@ -126,8 +126,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     public static final float SHADOW_WIDTH = SpriteSheets.TRAP_SHADOW.width(), SHADOW_HEIGHT = SpriteSheets.TRAP_SHADOW.height();
     private static final float SHADOW_PROBE = .5f;
 
-    /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101). */
-    public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
     /** The pivot, in the 32x24 frame facing right: the middle of the bottom of the lying body. */
     private static final float PIVOT_X = BODY_X + BODY_WIDTH / 2f, PIVOT_Y = FRAME_HEIGHT;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 10;
@@ -151,7 +149,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private final float spawnX, spawnY;
     private final boolean trunkLeft;
     private final float[] pathScratch = new float[SIDES];
-    private final Rectangle boxScratch = new Rectangle(), nearScratch = new Rectangle(), coneScratch = new Rectangle();
+    private final Rectangle boxScratch = new Rectangle(), coneScratch = new Rectangle();
     private float landClock;
     private boolean gone, landed;
     private float playClock, lostClock, reloadLeft, warningTotal;
@@ -169,7 +167,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private boolean sparkTip;
 
     public Magpie(Assets assets, GameContext game, float x, float y, float w, float h, boolean trunkLeft) {
-        super(assets, game, "magpie", x, y, w, h, 0, 0, State.class, com.jlogicsoftware.kimeria.effects.MagpieFx.MAGPIE_CHIPS);
+        super(assets, game, "magpie", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.MagpieFx.MAGPIE_CHIPS);
         spawnX = x;
         spawnY = y;
         this.trunkLeft = trunkLeft;
@@ -205,7 +203,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     /** True while the landing's burst is lethal. */
     public boolean burstActive() { return burstLeft > 0; }
 
-    /** The floor line the bird stands on: the bottom of its frame. */
     /** Where the cone is born: its beak, mirrored about the body's centre when it faces left. */
     public float beakX() { return facingRight ? position.x + BEAK_X : position.x + SIDES * pivotX() - BEAK_X; }
     public float beakY() { return position.y + BEAK_Y; }
@@ -223,7 +220,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         enter(State.PLAY);
     }
 
-    private void enter(State state) {
+    @Override protected void enter(State state) {
         current = state;
         stateClock = flameDue = 0;
         noticeStep = 0;
@@ -566,8 +563,8 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     @Override
     protected void drawPoof() { level.magpieFx().poof(centreX(), position.y + FRAME_HEIGHT - BODY_CENTRE_ABOVE_FLOOR); }
 
-    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && landed && !gone && !isRemoved(); }
+    @Override protected float fadeClock() { return landed ? landClock : 0; }
     /** Nothing about the body answers until the bird has landed: no clock, no stomp, no rock. */
     @Override protected boolean answers() { return landed; }
 
@@ -643,11 +640,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         };
     }
 
-    public float bodyFade() {
-        if ((current != State.DEAD && current != State.BURN) || !landed) return 0;
-        return Math.min(1f, Math.max(0f, (landClock - BODY_FADE_DELAY) / BODY_FADE_SECONDS));
-    }
-
     @Override
     public void render(Batch batch) {
         if (shadowOn) renderShadow(batch);
@@ -694,7 +686,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         float scaleX = facingRight ? 1 : -1;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? charTint() : 1f;
+        float tint = charTint();
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[frameIndex()], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
