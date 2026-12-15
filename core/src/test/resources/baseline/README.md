@@ -28,3 +28,46 @@ lists a sorted legend (`source <token> <image>@<x>,<y>`) before its rows. Each f
 its region as the stub `Assets` was asked for it (`region=<image>@x,y,w,h`), not the gid. A wrong `firstgid`, a swapped or missing tileset, a loader that
 fills `cells` one column off, or a play-grid tileset that is no longer first changes the digest or fails the dump; an equal picture under another gid
 number does not.
+
+## Traces of blind and armed runs (`traces.txt`)
+
+`traces.txt` holds 120 seeded runs in each of the 81 Forest rooms, caves included. A cave is entered as the game enters it: the hero stands in the decoy portal of its long room, `beginLeaving`, `enterNextRoom`. Seeds are keyed by room name, so they do not follow a room to another map.
+
+- Runs 0 to 99 are **blind**: the hero holds right and jumps at random, as `BlindRunnerTest` does, and dies as the game has it. Their meaning is the one the record had from the start.
+- Runs 100 to 119 are **armed**: the hero cannot be hurt, turns back now and then, swings the sword (K) and shoots (L), his fire refilled every 5 s. A blind hero never attacks, so no monster dies and no body crumbles or burns in a blind run; in the armed ones monsters are killed by the blade, by fire and by a stomp, their bodies are crumbled, burnt and passed, and the hero meets what he cannot outrun.
+
+The record is made on one level per room that is reset between runs, **the armed runs first**: a cave opens its way back, a portal at the left, after 15 deaths in a row in the stay (#872), and only an armed hero who turns back can reach it, so a level that had already seen 15 blind deaths would give another armed run than a fresh one (a leak found by `aFreshLevelGivesTheRunsOfAReusedOne`). The lines stay in run order, blind first.
+
+One line per run:
+
+    <end> <frame> <x bits> <y bits> <hash>      e.g.  D 523 43a1b000 41f00000 9f3c1d2e5a7b8c90
+
+- `end` is `P` (reached the exit or the level's `Checkpoint`), `D` (died) or `S` (still running after 25 s); `frame` is the frame it ended on;
+- `x bits`, `y bits` are the hero's last position from the room's left and top edge, as float bits;
+- `hash` covers every frame of the run: the hero's position, and the sum over every live object of its kind, position, facing and, for an actor, its state, and for a monster whether it is defeated and its velocity. The escalators and the falling platforms, which are lists of their own, are in it too. It notices a difference in the middle of a run that ends alike. The sum does not depend on the order of the object list.
+
+Rooms are written as `# <room name>` followed by their 120 runs (run number = line number in the block, from 0).
+
+| Mode | Command | What it does |
+|---|---|---|
+| exact | `./gradlew :core:roomTraces` | every run must equal the record in end, frame, position bits and hash. For steps that must not change play (`Level` and monster refactors). Part of `:core:test` too. A failure names the room, the run, its seed and the first field that differs. |
+| report | `./gradlew :core:roomTraces -Ptraces.report` | never fails on a difference; writes `core/build/reports/room-traces.txt`: per room the runs that differ in end, frame, position and hash. For steps that move rooms to x 0. |
+| update | `./gradlew :core:roomTraces -Ptraces.update` | rewrites the record, on purpose only. |
+
+`RoomTracesTest` also checks, on a sample of rooms in `:core:test`, that the record is the same twice in a row and in reverse order, and that a level built for a run gives the run of a reused one (blind and armed runs). `everyRunOnAFreshLevelEqualsTheRecord` (`@Sweep`, about 2.5 min, nightly and `:core:check`) does it for all 9,720 runs.
+
+The harness shares one `ArtifactInventory` between the levels it builds. `HeadlessLevelHarness.room` and `roomOf` call `artifacts.beginLevel()` before a level is built, as `KimeriaGame.loadLevel` does, so a pickup a run leaves pending is not carried into the next level built for the same map and a record does not depend on which room ran before.
+
+The record was taken on an Apple Silicon Mac (arm64, macOS) and the exact check passes unchanged in CI on `ubuntu-latest` (Linux x86_64), so CI checks the exact mode too: nothing here depends on the processor.
+
+### After rooms move to x 0
+
+Once a room lies at x 0, only the **end** and the **frame** of a run can be compared. About 1.6 % of the frames differ by rounding (positions are floats at another offset), so the last position and the hash prove nothing then: `-Ptraces.report` counts them, and the reviewer measured 7,600 of 7,900 hashes different after the move with end and frame equal. A step that moves rooms is judged on end and frame in report mode, not on position bits or the hash.
+
+Four rooms end at a `Checkpoint`, not at an exit: `forest-0-traps`, `forest-1-tree`, `forest-verge` and `forest-brow`, the last room of `forest-0` to `forest-3`. When every room gets an ordinary exit, the end and frame of their runs change **on purpose**: update the record in that change (`-Ptraces.update`) and say so in its description.
+
+## Monster bodies and revisits (`monster-bodies.txt`)
+
+The runs reach a stomp on a falling body, a body passed by another monster, a wolf killed in its lunge or a monster put back after the hero left only by chance. `MonsterBodyScenesTest` stages each through the real `Level` for the eight monsters that move onto one base class (Beetle, Hedgehog, Snail, Owl, Magpie, FlyingBeetle, Spider, Wolf), and `monster-bodies.txt` keeps one line per scene: the frame the monster was removed on (or `never`), its last state and place, the largest rock (the wolf's twitch), the hero's slowest vertical speed (a bounce is negative) and a hash of every frame. The differences between the monsters are the point: Owl and Magpie ignore a stomp until they have landed, the FlyingBeetle and the others crumble in the air. A change that must not alter play leaves the file as it is. To rewrite it on purpose: `KIMERIA_BODIES_UPDATE=1 ./gradlew :core:test --tests '*MonsterBodyScenesTest'`.
+
+One scene (`wolf-edge`, a floor that ends) lengthens the lunge line by reflection to stand for a support that has crumbled since the commit; without it the order of the slide and the fall cannot be told apart on a floor the load checks accept.
