@@ -155,6 +155,16 @@ class LevelPlanTest {
         assertFalse(level.player.canLeaveRoom(), "a strip lies under every room; no map has to place one");
     }
 
+    @Test void aCaveLoadsWithItsOwnRockAndIsRefusedWithoutIt() throws IOException {
+        String bare = room("den", "SideRoom", DEN, "", object(15, "den", "ReturnPortal", 320, 256, 32, 48))
+            .replaceFirst("(type=\"SideRoom\"[^>]*)/>", "$1><properties><property name=\"cave\" type=\"bool\" value=\"true\"/></properties></object>");
+        write("plan/den.tmx", bare);
+        assertTrue(refusal().startsWith("The cave room den has no rock layer"), refusal());
+        write("plan/den.tmx", bare.replace(MARKERS, "<layer name=\"cave\" width=\"2\" height=\"1\"><properties><property name=\"cave\" value=\"true\"/><property name=\"scenery\" value=\"true\"/></properties>"
+            + "<data encoding=\"csv\">0,0</data></layer>" + MARKERS));
+        assertTrue(plan().layout.rooms.get(2).cave());
+    }
+
     @Test void theDecoyLeadsToTheCavesOwnMapAndBack() {
         Level level = harness.roomOf("plan-1", 0);
         stand(level, level.roomLayout.decoyIn(0).rect());

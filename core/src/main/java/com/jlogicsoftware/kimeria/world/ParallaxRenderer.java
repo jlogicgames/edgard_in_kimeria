@@ -57,15 +57,18 @@ public final class ParallaxRenderer {
         rock = new boolean[drift.length];
         int first = -1;
         for (int i = drift.length - 1; i >= 0; i--) {
-            rock[i] = Boolean.parseBoolean(map.sceneryLayers.get(i).properties.get(RoomLayout.CAVE));
+            rock[i] = isRock(map.sceneryLayers.get(i));
             if (rock[i]) first = i;
         }
-        if (first < 0) refuseACaveWithoutRock(map);
+        refuseACaveWithoutRock(map);
         caveStart = Math.max(first, 0);
     }
 
+    private static boolean isRock(SceneryLayer layer) { return Boolean.parseBoolean(layer.properties.get(RoomLayout.CAVE)); }
+
     /** A cave room in a map with no rock layer would draw the whole forest behind it (#873): the load fails instead. */
     static void refuseACaveWithoutRock(TiledMapData map) {
+        for (SceneryLayer layer : map.sceneryLayers) if (isRock(layer)) return;
         for (TiledObject marker : map.layer("Rooms")) {
             if (Boolean.parseBoolean(marker.properties.get(RoomLayout.CAVE))) {
                 throw new IllegalArgumentException("The cave room " + marker.name + " has no rock layer to draw: run tools/parallax_game.py");
