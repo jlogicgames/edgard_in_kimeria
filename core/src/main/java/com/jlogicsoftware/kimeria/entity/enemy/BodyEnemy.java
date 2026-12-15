@@ -1,5 +1,8 @@
 package com.jlogicsoftware.kimeria.entity.enemy;
 
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.GameContext;
@@ -34,6 +37,8 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
     public static final String CRUMBLE_SOUND = "remains_crumble", BURN_SOUND = "remains_burn";
 
     protected Level level;
+    /** The body sheet's cell, the frame the active {@code dead} frame fades into; the monster loads it in its constructor. */
+    protected TextureRegion bodyFrame;
     /** The body's swing (D101). */
     protected final RemainsSwing swing = new RemainsSwing();
     protected final Rectangle heroScratch = new Rectangle();
@@ -45,6 +50,8 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
     /** Seconds since the kill: the poof and the fades run on it, through a burn too. */
     protected float deadClock;
     protected boolean heroNear, moverNear, poofDone;
+    /** The step of its notice's body language it is in (0 outside it; the Owl has none). */
+    protected int noticeStep;
     /** Flames due while it burns. */
     protected float flameDue;
     private boolean inQuickSand;
@@ -73,10 +80,19 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
 
     // ---- the hooks: where the eight differ ----------------------------------------------------------------------------
 
+    /** Draws {@code frame}, the dead frame or the body's, in the monster's own place and mirroring ({@link #drawSwung} for most). */
+    protected abstract void drawBody(Batch batch, TextureRegion frame);
     /** Draws the death's puff (called once, with a level). */
     protected abstract void drawPoof();
-    /** Enters a state (the monster resets what it keeps per state). */
-    protected abstract void enter(S state);
+    /** Enters a state: the state's clock and flames start again; the monster resets what else it keeps per state in {@link #entered}. */
+    protected final void enter(S state) {
+        current = state;
+        stateClock = flameDue = 0;
+        noticeStep = 0;
+        entered();
+    }
+    /** What the monster keeps per state besides the clock, the flames and the notice step, put back on entering a state. */
+    protected void entered() { }
     /** The seconds the fade runs on: since the kill, but the Owl and Magpie wait to land. */
     protected float fadeClock() { return deadClock; }
     /** False while nothing about the body answers yet (Owl, Magpie: until it has landed): no clock, no stomp, no rock. */
@@ -96,6 +112,16 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
     protected void react(float direction) { swing.push(direction); }
     /** The body's reaction goes on one step. */
     protected void rest(float dt) { swing.update(dt); }
+
+    /** The sword: on the body it crumbles it (D101); on the living it {@link #strike}s. */
+    @Override
+    public final void hitBySword(Level level) {
+        if (isRemains()) crumble();
+        else strike(level);
+    }
+
+    /** The sword on a monster that lives: the base class's kill with the light spray of D65, unless the monster answers it otherwise. */
+    protected void strike(Level level) { super.hitBySword(level); }
 
     // ---- the dead ----------------------------------------------------------------------------------------------------
 
@@ -182,6 +208,30 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
             finish();
         }
     }
+
+    /**
+     * The body drawn: the dead frame ({@code dead}, the active one) cross-fades into {@link #bodyFrame} ({@link #bodyFade}), both
+     * through {@link #drawBody}, tinted by {@link #charTint}; the batch colour is put back. Nothing allocates.
+     */
+    protected final void renderBody(Batch batch, TextureRegion dead) {
+        float saved = batch.getPackedColor(), fade = bodyFade(), tint = charTint();
+        if (fade < 1) { batch.setColor(tint, tint, tint, 1f - fade); drawBody(batch, dead); }
+        if (fade > 0) { batch.setColor(tint, tint, tint, fade); drawBody(batch, bodyFrame); }
+        batch.setPackedColor(saved);
+    }
+
+    /**
+     * One frame of a body swung about {@code pivot} at the bottom of the frame ({@link #swing}), {@code lift} px up. Facing left the
+     * frame is mirrored about its origin by a negative scale; this x puts it where Actor's mirror about {@link #pivotX()} puts it, so the
+     * pivot stays under the body either way.
+     */
+    protected final void drawSwung(Batch batch, TextureRegion frame, float width, float height, float pivot, float lift) {
+        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - pivot);
+        batch.draw(frame, drawX, position.y - lift, pivot, height, width, height, facingRight ? 1 : -1, 1, swing.angle());
+    }
+
+    /** The flip of a body falling onto its back: up and down over {@code seconds} from the kill, {@code lift} px at the top (D101). */
+    protected final float flipLift(float seconds, float lift) { return deadClock < seconds ? lift * MathUtils.sin(MathUtils.PI * deadClock / seconds) : 0; }
 
     /**
      * How far the body has faded from the active {@code dead} frame into the body sheet: 0 at the kill, 1 once settled. It runs
