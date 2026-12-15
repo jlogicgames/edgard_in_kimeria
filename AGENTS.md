@@ -167,7 +167,7 @@ wind-up takes its length from `TrapWarnings`. A monster that only walks or flies
 looks random is a fixed rhythm per monster, never rolled (D173, the mob card).
 New monsters are met in play: no teaching room, no hint text; their first room is a dense room with a pocket around the monster's whole reach (D105). Design the
 monster's card in `docs/GAME_DESIGN.md` ("Forest monster ideas") first; the beetle, the spider (D102) and the snail (D106) are
-the templates (`Beetle`, `BeetleFx`; `Spider`, `SpiderFx`; `Snail`, `SnailFx`). A ranged monster owns its projectile, one per
+the templates (`Beetle`, `BeetleFx`; `Spider`, `SpiderFx`; `Snail`, `SnailFx`). A monster's effect class extends `TwoPoolFx` (the two pools, the ring of a poof, the chips, the dust, the steam) and hands it its own numbers; every call of it has scenes in `EffectSpawnRecordingTest` (`kimeria-particles`). A ranged monster owns its projectile, one per
 monster with no allocation, and every weapon breaks it and flies on (`Breakable`, the snail's gob). A monster that leaves its floor (the spider's walls and silk thread, D103) moves
 on a route checked at load and strikes only along a line its wind-up has drawn; never from a wall. The mosquito swarm
 (D151) is the exception the sword cannot kill: it flies like the bat at half its speed and never reacts to the hero (no notice, no wind-up),

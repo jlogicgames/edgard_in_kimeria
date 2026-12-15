@@ -810,6 +810,23 @@ Owners:
 unchanged through the migration and must not be edited to pass. `KimeriaParticleSystemTest`, `KimeriaBloodSystemTest`,
 `EnvironmentFxTest` and `ScreenShakeTest` cover the classes themselves.
 
+### What the effect classes spawn: `TwoPoolFx` and `EffectSpawnRecordingTest` (#977)
+
+The tests of the `*Fx` classes check peaks of particle counts, so a wrong colour, speed, size, life or number of particles passes them.
+`EffectSpawnRecordingTest` records every public call of every effect class with a fixed seed: each live particle (kind, start, end, life,
+size, colour, arc, sway) and the state of the seeded streams afterwards, which pins the number and the order of the random draws. It is
+the baseline `core/src/test/resources/baseline/effect-spawns.txt` (see its README); a change that must not alter the picture leaves the file
+as it is, and a new effect call gets scenes in the test and a rewritten file in the same change (`KIMERIA_EFFECTS_UPDATE=1`).
+
+An effect class of a monster, a body or a weapon (`BeetleFx`, `BossFx`, `FireballFx`, `HedgehogFx`, `MagpieFx`, `OwlFx`, `RemainsFx`,
+`SnailFx`, `SpiderFx`, `WolfFx`) extends `TwoPoolFx`: one soft pool (drawn with `SoftDot`) and one hard pool (drawn with
+`Shaders.whiteQuad()`), the second seeded with its own `HARD_SEED_MIX`, updated, drawn and cleared together. It hands the base its pool
+sizes, and for what is the same in all of them it hands the recipes its own numbers as records, never copies the loop:
+`poof(Poof, x, y)` (the ring of puffs of a death), `fall(Fall, x, y, endY)` (its chips, flecks or feathers), `dust(Dust, x, floorY)` (floor
+dust of a bite or a crumble) and `steamUp(count, x, y)`. A look of its own (a monster's specks, its blast, its colours) stays in its own
+class. The recipes draw in the order the classes always did; a new recipe takes its place only when a second class would have to change
+with it, and its methods go in `HOT_METHODS` of `tools/check_allocations.py`.
+
 ### Why a custom system and not `ParticleEffect`
 
 Decision of 2026-11-11 (option B; option A kept in reserve for large authored effects such as explosions). A spike of libGDX
