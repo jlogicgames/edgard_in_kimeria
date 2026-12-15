@@ -29,7 +29,7 @@ class WebReleaseArtifactTest(unittest.TestCase):
             path = self.root / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"runtime")
-        app = '"i:b:/tiles/forest-2.tmx:1:1"'
+        app = "".join(f'"i:b:/{file.removeprefix("assets/")}:1:1"' for file in REQUIRED_RUNTIME_FILES if file.endswith(".tmx"))
         (self.root / "app.js").write_text(app, encoding="utf-8")
         digest = hashlib.sha256(app.encode()).hexdigest()
         (self.root / "index.html").write_text(
