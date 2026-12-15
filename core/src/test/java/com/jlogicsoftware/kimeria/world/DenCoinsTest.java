@@ -3,7 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.jlogicsoftware.kimeria.testsupport.SideRoomEdge;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.entity.items.Collectable;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
@@ -53,7 +53,7 @@ class DenCoinsTest {
      */
     private record Way(int coin, String room, int wins, int start, int shaken, int any, int[][] keys) { }
 
-    private static final float COPSE_DEN_X = SideRoomEdge.x("forest-3", "forest-copse-den"), FORK_DEN_X = SideRoomEdge.x("forest-3", "forest-fork-den");
+    private static final float COPSE_DEN_X = RoomEdge.x("forest-3", "forest-copse-den"), FORK_DEN_X = RoomEdge.x("forest-3", "forest-fork-den");
 
     /** Where each coin lies in the map, by its object id. */
     private static final java.util.Map<Integer, Vector2> PLACES = java.util.Map.of(37, new Vector2(COPSE_DEN_X + 776, 288), 39, new Vector2(COPSE_DEN_X + 1104, 288),

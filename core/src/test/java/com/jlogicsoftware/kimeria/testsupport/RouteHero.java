@@ -11,7 +11,13 @@ import com.jlogicsoftware.kimeria.world.Level;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
+import com.jlogicsoftware.kimeria.tiled.TiledMapData;
+import com.jlogicsoftware.kimeria.tiled.TiledObject;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -25,18 +31,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link Sword}, and pins its numbers; the hero's machinery is here and nowhere else. World Y grows downward: {@link #feet} is the
  * lower edge.
  *
- * <p>Covered: the nine copies of the route tests of forest-3 (five classes), forest-2 (the new rooms) and forest-4 ({@code
+ * <p>Covered: the seven copies of the route tests of forest-3 (five classes), forest-2 (the new rooms) and forest-4 ({@code
  * Forest4RoomsTest}), whose differences are the named hooks: {@link #watching} and {@link #settlesAfterExit} (the jump counter of
- * D271), {@link #deathNote} (what a failure message adds) and {@link #firstStart} (a check on the first start); {@link Sword} takes
- * {@code ignoresBeetlesAndSwarms}. Not covered, because the rule differs and is not a copy: the {@code everyStart} of
+ * D271; {@code watching} must be cleared for each run, {@link #jumpsAndChain} does), {@link #deathNote} (what a failure message adds) and {@link #firstStart} (a check on the first start). Not covered, because the rule differs and is not a copy: the {@code everyStart} of
  * {@code Forest1PitRoomsTest} and {@code Forest2KnotRoomsTest} (720 starts, 30 s runs, the slowest start counted by the wait for the
  * next good one, the knot of the room).
  */
 public abstract class RouteHero {
     public static final float STEP = HeadlessLevelHarness.STEP, LIMIT_SECONDS = 20f, PIN_MARGIN = 0.1f;
     public static final int STARTS = 1200, STRIDE = 4, SAMPLE = STARTS / STRIDE, RUN_FRAMES = 60 * 40;
-    /** Passed as {@code slowest} to {@link #everyStart}: measure and print, check nothing, return the quickest start's seconds. */
-    public static final float MEASURE_ONLY = -1f;
 
     protected final HeadlessLevelHarness h = new HeadlessLevelHarness();
     private final String levelName;
@@ -143,20 +146,15 @@ public abstract class RouteHero {
         return null;
     }
 
-    /** One fresh press of the sword at a live monster just ahead of the grounded hero. */
+    /** One fresh press of the sword at a live monster just ahead of the grounded hero; it leaves the beetle (stomped) and the mosquito swarm (never dies) alone. */
     protected final class Sword {
-        private final boolean ignoresBeetlesAndSwarms;
         private boolean swinging;
 
-        /** A sword that leaves the beetle and the mosquito swarm alone (the beetle is stomped, the swarm never dies): the forest-2 to forest-4 routes. */
-        public Sword() { this(true); }
-
-        /** @param ignoresBeetlesAndSwarms false: every live monster ahead is answered (the forest-1 and knot-room routes). */
-        public Sword(boolean ignoresBeetlesAndSwarms) { this.ignoresBeetlesAndSwarms = ignoresBeetlesAndSwarms; }
+        public Sword() { }
 
         public void answer(Level level, Rectangle me) {
             boolean ahead = false;
-            for (var o : level.objects) if (o instanceof Enemy<?> e && !(ignoresBeetlesAndSwarms && (o instanceof Beetle || o instanceof MosquitoSwarm)) && !e.isDefeated()) {
+            for (var o : level.objects) if (o instanceof Enemy<?> e && !(o instanceof Beetle || o instanceof MosquitoSwarm) && !e.isDefeated()) {
                 Rectangle b = e.hitboxBounds();
                 if (level.player.isOnGround() && b.x >= me.x && b.x - right(me) < 18 && b.y < feet(me) && b.y + b.height > me.y) ahead = true;
             }
@@ -169,7 +167,7 @@ public abstract class RouteHero {
 
     /**
      * Every start of {@code room} passes in {@code longer}'s setting, the slowest in {@code slowest} s, waits inside the room included;
-     * returns the quickest one's seconds. {@link #MEASURE_ONLY} as {@code slowest} prints and returns without a check.
+     * returns the quickest one's seconds.
      */
     protected final float everyStart(String room, Function<Level, Hero> hero, boolean longer, float slowest) {
         setLonger(longer);
@@ -186,11 +184,31 @@ public abstract class RouteHero {
         }
         setLonger(false);
         System.out.printf(Locale.ROOT, "NEW %s: fastest %.2f s, slowest %.2f s (start %d), %d of %d starts fail (longer=%s)%s%n", room, best * STEP, worst * STEP, worstStart, failed, STARTS, longer, first);
-        if (slowest < 0) return best * STEP;
         assertEquals(0, failed, room + ": a start the scripted hero does not pass, longer=" + longer + first);
         assertEquals(slowest, worst * STEP, PIN_MARGIN, room + ": the slowest start, longer=" + longer);
         assertTrue(worst * STEP <= LIMIT_SECONDS, room + ": the slowest start keeps to 20 s, longer=" + longer);
         return best * STEP;
+    }
+
+    private static final Set<String> FLOOR_TRAPS = Set.of("ThornRoot", "ThornTuft", "LegHold", "LanceRoot", "Puffball", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus");
+    private static final Set<String> THREATS = Set.of("Magpie", "Snail", "Wolf", "Spider", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Hedgehog", "RedMob", "YellowMob", "FallingStone", "HangingHive", "Bramble", "RollingTrunk");
+
+    /** The required jumps and the longest chain of the mastered route of {@code room}, from the first frame (D271): {jumps, chain}. Reads the level's own map. */
+    protected final int[] jumpsAndChain(String room, Function<Level, Hero> hero) {
+        Level level = h.room(levelName, room);
+        TiledMapData map = level.map;
+        level.rangedStock.restore(0);
+        Rectangle bounds = level.currentRoomBounds();
+        List<Rectangle> solids = new ArrayList<>();
+        for (TiledObject c : map.layer("Collisions")) if (!"Wall".equals(c.type) && c.x + c.width > bounds.x && c.x < bounds.x + bounds.width) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
+        List<Rectangle> traps = RouteJumps.boxes(map.layer("SpawnPoints"), FLOOR_TRAPS, bounds.x, bounds.x + bounds.width);
+        List<Rectangle> threats = RouteJumps.boxes(map.layer("SpawnPoints"), THREATS, bounds.x, bounds.x + bounds.width);
+        watching = new RouteJumps();
+        int frames = run(level, 0, hero);
+        RouteJumps counted = watching;
+        watching = null;
+        assertTrue(frames > 0, room + ": the mastered route passes: " + ended);
+        return new int[]{counted.required(solids, traps), JumpChains.longest(counted.jumps(), solids, traps, threats)};
     }
 
     /** How many of {@link #SAMPLE} starts, every fourth of {@link #STARTS}, a hero who answers wrongly still passes. */

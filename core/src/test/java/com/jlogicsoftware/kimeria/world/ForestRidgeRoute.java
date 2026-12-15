@@ -11,12 +11,12 @@ import java.util.Set;
  * there while the wolf comes down its mounds, leaping trench and step, notices him, stands back and bays; step off the ledge's far
  * end, stop in the air as it leaps, and finish it with the sword ({@link WolfPerchRoute}); then cross the two mounds and the
  * trench, jump the thorn tuft and the second root, and walk to the exit. World Y grows downward; the take-offs and windows below
- * are measured from the room's left edge.
+ * are measured from {@link #ORIGIN}, 360 px right of the room's left edge.
  */
 final class ForestRidgeRoute extends WolfPerchRoute {
-    /** The origin of the route's room x, ORIGIN px right of the room's left edge (#977: every x here is measured from that edge, which the route adds). */
+    /** The origin of the route's room x: ORIGIN px right of the room's left edge (#977). Every x below is measured from ORIGIN, not from the edge. */
     static final float ORIGIN = 360, LEDGE_TOP = 240, MOUND_TOP = 288;
-    /** The ledge, and the first mound's left edge, from the room's left edge. */
+    /** The ledge, and the first mound's left edge, from ORIGIN. */
     static final float LEDGE_LEFT = 584, LEDGE_RIGHT = 648, MOUND_LEFT = 808;
     /** Take-offs: the first root, the ledge, the thorn tuft, the second root. */
     /** Take-offs of the hurdle row #975 added at the entrance, room x from {@link #ORIGIN} (negative: the room starts 360 px left of it): a log, the leg-hold, a log. */

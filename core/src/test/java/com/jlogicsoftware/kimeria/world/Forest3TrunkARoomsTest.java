@@ -255,31 +255,6 @@ class Forest3TrunkARoomsTest extends RouteHero {
         assertAll(() -> neverClimbed("forest-tumble", 80), () -> neverClimbed("forest-tumble", 464), () -> neverClimbed("forest-ruts", 64), () -> neverClimbed("forest-ruts", 504));
     }
 
-    // -- the jumps a route asks for (D271) --
-
-    private static final Set<String> FLOOR_TRAPS = Set.of("ThornRoot", "ThornTuft", "LegHold", "LanceRoot", "Puffball", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus");
-    private static final Set<String> ALL_THREATS = new java.util.HashSet<>();
-    static { ALL_THREATS.addAll(FLOOR_TRAPS); ALL_THREATS.addAll(Set.of("Magpie", "Snail", "Wolf", "Spider", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Hedgehog", "RedMob", "YellowMob", "FallingStone", "HangingHive", "Bramble", "RollingTrunk")); }
-    private static final Set<String> THREATS = Set.of("Magpie", "Snail", "Wolf", "Spider", "Bat", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Hedgehog", "RedMob", "YellowMob", "FallingStone", "HangingHive", "Bramble", "RollingTrunk");
-
-    /** The required jumps and the longest chain of the mastered route of {@code room}, from the first frame (D271): {jumps, chain}. */
-    private int[] jumpsAndChain(String room, Function<Level, Hero> hero) {
-        TiledMapData map = TiledMapData.load("tiles/forest-3.tmx", h.assets());
-        Level level = h.room("forest-3", room);
-        level.rangedStock.restore(0);
-        Rectangle bounds = level.currentRoomBounds();
-        List<Rectangle> solids = new ArrayList<>();
-        for (TiledObject c : map.layer("Collisions")) if (!"Wall".equals(c.type) && c.x + c.width > bounds.x && c.x < bounds.x + bounds.width) solids.add(new Rectangle(c.x, c.y, c.width, c.height));
-        List<Rectangle> traps = RouteJumps.boxes(map.layer("SpawnPoints"), FLOOR_TRAPS, bounds.x, bounds.x + bounds.width);
-        List<Rectangle> threats = RouteJumps.boxes(map.layer("SpawnPoints"), THREATS, bounds.x, bounds.x + bounds.width);
-        watching = new RouteJumps();
-        int frames = run(level, 0, hero);
-        RouteJumps counted = watching;
-        watching = null;
-        assertTrue(frames > 0, room + ": the mastered route passes: " + ended);
-        return new int[]{counted.required(solids, traps), JumpChains.longest(counted.jumps(), solids, traps, threats)};
-    }
-
     // @@TESTS@@
 
     // -- forest-tumble --

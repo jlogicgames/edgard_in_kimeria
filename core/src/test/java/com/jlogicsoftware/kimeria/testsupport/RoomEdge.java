@@ -7,7 +7,6 @@ import com.badlogic.gdx.Graphics;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.GL20;
 import com.jlogicsoftware.kimeria.effects.VisualFx;
-import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.world.Level;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,8 +14,8 @@ import java.util.Map;
 /**
  * The left edge of a room as the level reports it ({@code currentRoomBounds().x}), for the constants of a test class that cannot hold a level (#977):
  * a test writes {@code RoomEdge.x("forest-1", "forest-1-spider") + 720}, so it holds on the long map and on a room that starts at x 0 alike.
- * Each map is walked once per JVM along its main route; a side room is not on it (read {@code currentRoomBounds()} once inside).
- * The walk leaves every global the harness touches ({@code VisualFx.enabled} and the {@code Gdx} stubs) as the caller had it, also when it throws:
+ * Each map is read once per JVM from the level's room layout, which holds the main rooms and the side rooms (dens, caves) alike.
+ * The read leaves every global the harness touches ({@code VisualFx.enabled} and the {@code Gdx} stubs) as the caller had it, also when it throws:
  * a test may read an edge in the middle of its body.
  */
 public final class RoomEdge {
@@ -26,7 +25,7 @@ public final class RoomEdge {
 
     public static synchronized float x(String map, String room) {
         Float x = EDGES.computeIfAbsent(map, RoomEdge::walk).get(room);
-        if (x == null) throw new AssertionError(map + " has no room named " + room + " on its main route");
+        if (x == null) throw new AssertionError(map + " has no room named " + room + "");
         return x;
     }
 
@@ -39,11 +38,7 @@ public final class RoomEdge {
             harness.setUp();
             Map<String, Float> edges = new HashMap<>();
             Level level = harness.roomOf(map, 0);
-            edges.put(level.currentRoomName(), level.currentRoomBounds().x);
-            while (level.hasNextRoom()) {
-                level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
-                edges.put(level.currentRoomName(), level.currentRoomBounds().x);
-            }
+            for (var room : level.roomLayout.rooms) edges.put(room.id(), room.bounds().x);
             return edges;
         } finally {
             harness.restoreGlobals();

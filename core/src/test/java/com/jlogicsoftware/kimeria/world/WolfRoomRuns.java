@@ -38,8 +38,9 @@ final class WolfRoomRuns {
      * tile (soil left there, as by a mound moved without repainting, fails). At least {@code atLeast} cells must have been seen.
      */
     static void assertOpenGroundHasTopTiles(HeadlessLevelHarness h, String room, int atLeast) {
-        Rectangle bounds = h.room("forest-3", room).currentRoomBounds();
-        TiledMapData map = TiledMapData.load("tiles/forest-3.tmx", h.assets());
+        Level level = h.room("forest-3", room);
+        Rectangle bounds = level.currentRoomBounds();
+        TiledMapData map = level.map;
         int tops = 0;
         for (TiledObject c : map.layer("Collisions")) {
             if ("Platform".equals(c.type) || "QuickSand".equals(c.type) || c.x < bounds.x || c.x >= bounds.x + bounds.width || c.y < TILE) continue;
