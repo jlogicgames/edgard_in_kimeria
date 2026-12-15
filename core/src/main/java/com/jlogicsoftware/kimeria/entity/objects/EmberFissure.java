@@ -217,12 +217,7 @@ public class EmberFissure extends Entity implements LethalHazard {
     /** A moving or switchable solid in the column would change the jet: the load fails with it named. */
     public static String movingSolidProblem(TiledObject o, Iterable<TiledObject> spawn, float height) {
         float floorY = o.y + FLOOR_OFFSET, left = o.x + (WIDTH - JET_WIDTH) / TWO;
-        for (TiledObject m : spawn) {
-            if (!("Actionable".equals(m.type) || "Escalator".equals(m.type) || "FallingPlatform".equals(m.type))) continue;
-            if (m.x < left + JET_WIDTH && m.x + m.width > left && m.y < floorY && m.y + m.height > floorY - height)
-                return "a moving or switchable " + m.type + " [" + m.id + "] stands in its jet";
-        }
-        return null;
+        return RhythmProps.movingSolid(spawn, left, left + JET_WIDTH, floorY - height, floorY, "its jet");
     }
 
     public void onWarning(Runnable listener) { onWarning = listener; }
@@ -239,10 +234,7 @@ public class EmberFissure extends Entity implements LethalHazard {
     public float warningSeconds() { return warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS); }
 
     /** Position in the cycle, in [0, period). */
-    public float cycleTime() {
-        float c = (elapsed + phase) % period;
-        return c < 0f ? c + period : c;
-    }
+    public float cycleTime() { return RhythmProps.cycle(elapsed, phase, period); }
 
     /** The phase now; a cycle whose warning began before the room started stays calm (no unannounced jet). */
     public Phase currentPhase() {
