@@ -55,6 +55,24 @@ val validateLocalization = tasks.register<JavaExec>("validateLocalization") {
     jvmArgs("--enable-native-access=ALL-UNNAMED")
 }
 
+// Pictures of every room at rest, to compare the maps before and after a change (#977). The assets come from the working folder.
+sourceSets {
+    create("roomPictures") {
+        compileClasspath += sourceSets["main"].compileClasspath
+        runtimeClasspath += sourceSets["main"].runtimeClasspath
+    }
+}
+tasks.register<JavaExec>("roomPictures") {
+    description = "Draws every room of -Plevels=<level>,<level> at its first, middle and last camera into -Pout=<folder>; compare two folders with tools/compare_pictures.py."
+    classpath = sourceSets["roomPictures"].runtimeClasspath
+    mainClass.set("com.jlogicsoftware.kimeria.tools.RoomPictures")
+    workingDir = rootProject.file("assets")
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+    if (System.getProperty("os.name").startsWith("Mac")) jvmArgs("-XstartOnFirstThread")
+    args(providers.gradleProperty("out").getOrElse(layout.buildDirectory.dir("room-pictures").get().asFile.path),
+        providers.gradleProperty("levels").getOrElse("forest-0,forest-1,forest-2,forest-3,forest-4"))
+}
+
 tasks.named("check") { dependsOn(validateLocalization) }
 tasks.named("jar") { dependsOn(validateLocalization) }
 
