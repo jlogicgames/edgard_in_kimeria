@@ -25,6 +25,8 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
     /** The burn: the body darkens to {@link #CHAR_TINT} over the burn, with flames at this rate, then a wisp; it is gone at the end. */
     public static final float BURN_SECONDS = .3f;
     private static final float BURN_FLAMES_PER_SECOND = 70, CHAR_TINT = .15f;
+    /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101; the same live palette since D117). */
+    public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
     /** A hero falls onto the body when its feet were this close above the body's top on the previous frame (as a stomp). */
     private static final float LANDING_TOLERANCE = 2;
     private static final int SIDES = 2;
@@ -37,6 +39,7 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
     protected final Rectangle heroScratch = new Rectangle();
     private final Rectangle nearScratch = new Rectangle(), moverScratch = new Rectangle();
     private final float[][] chips;
+    private final S deadState, burnState;
     /** Seconds in the state; the burn runs on it. */
     protected float stateClock;
     /** Seconds since the kill: the poof and the fades run on it, through a burn too. */
@@ -47,11 +50,13 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
     private boolean inQuickSand;
     private Escalator currentEscalator;
 
-    /** @param chips the crumble chips, rgb triples of the monster's live palette */
+    /** @param deadState the state of a body lying or falling, {@code burnState} that of a burning one; @param chips the crumble chips, rgb triples of the monster's live palette */
     protected BodyEnemy(Assets assets, GameContext game, String spriteName, float x, float y, float w, float h,
-                        float offNeg, float offPos, Class<S> stateType, float[][] chips) {
+                        float offNeg, float offPos, Class<S> stateType, S deadState, S burnState, float[][] chips) {
         super(assets, game, spriteName, x, y, w, h, offNeg, offPos, stateType);
         this.chips = chips;
+        this.deadState = deadState;
+        this.burnState = burnState;
     }
 
     public void setLevel(Level level) { this.level = level; }
@@ -70,8 +75,10 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
 
     /** Draws the death's puff (called once, with a level). */
     protected abstract void drawPoof();
-    /** Enters the burning state. */
-    protected abstract void beginBurn();
+    /** Enters a state (the monster resets what it keeps per state). */
+    protected abstract void enter(S state);
+    /** The seconds the fade runs on: since the kill, but the Owl and Magpie wait to land. */
+    protected float fadeClock() { return deadClock; }
     /** False while nothing about the body answers yet (Owl, Magpie: until it has landed): no clock, no stomp, no rock. */
     protected boolean answers() { return true; }
     /** False while the body only takes a stomp and a push does not rock it (FlyingBeetle: until it rests on a surface). */
@@ -176,8 +183,17 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
         }
     }
 
-    /** The tint of a body that burns: from white to {@link #CHAR_TINT} over the burn. */
-    protected final float charTint() { return 1f - (1f - CHAR_TINT) * Math.min(1f, stateClock / BURN_SECONDS); }
+    /**
+     * How far the body has faded from the active {@code dead} frame into the body sheet: 0 at the kill, 1 once settled. It runs
+     * on through a burn, so a body burnt early keeps its fade and its flip.
+     */
+    public final float bodyFade() {
+        if (current != deadState && current != burnState) return 0;
+        return Math.min(1f, Math.max(0f, (fadeClock() - BODY_FADE_DELAY) / BODY_FADE_SECONDS));
+    }
+
+    /** The tint of a body: white, and while it burns from white to {@link #CHAR_TINT} over the burn. */
+    protected final float charTint() { return current != burnState ? 1f : 1f - (1f - CHAR_TINT) * Math.min(1f, stateClock / BURN_SECONDS); }
 
     @Override public Rectangle remainsInto(Rectangle out) { return hitboxBoundsInto(out); }
 
@@ -194,7 +210,7 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
     public void burnUp() {
         if (!isRemains()) return;
         if (!poofDone) poof(); // burnt before the poof was due: the kill's poof still plays, under the flames
-        beginBurn();
+        enter(burnState);
         if (level != null) level.remainsFx().burnGlow(centreX(), floorY(), BURN_SECONDS);
         if (game.playSounds()) game.playSound(BURN_SOUND);
     }

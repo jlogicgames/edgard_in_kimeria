@@ -79,8 +79,6 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
 
     /** The death: the body rolls over in a hop this high and long. */
     private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
-    /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101; the same live palette since D117). */
-    public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom of the body on its back. */
     private static final float PIVOT_X = 12, PIVOT_Y = FRAME_HEIGHT;
     private static final float BODY_CENTRE_ABOVE_FLOOR = 6;
@@ -100,7 +98,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     private int noticeStep, lastClink = NO_SWING;
 
     public Hedgehog(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "hedgehog", x, y, w, h, offNeg, offPos, State.class, com.jlogicsoftware.kimeria.effects.HedgehogFx.HEDGEHOG_CHIPS);
+        super(assets, game, "hedgehog", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.HedgehogFx.HEDGEHOG_CHIPS);
         spawnX = x;
         spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
@@ -144,7 +142,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         enter(State.SHUFFLE);
     }
 
-    private void enter(State state) {
+    @Override protected void enter(State state) {
         current = state;
         stateClock = frameClock = speckDue = flameDue = 0;
         noticeStep = 0;
@@ -259,7 +257,6 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         level.hedgehogFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
 
     /**
@@ -320,11 +317,6 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         };
     }
 
-    public float bodyFade() {
-        if (current != State.DEAD && current != State.BURN) return 0;
-        return Math.min(1f, Math.max(0f, (deadClock - BODY_FADE_DELAY) / BODY_FADE_SECONDS));
-    }
-
     @Override
     public void render(Batch batch) {
         if (current == State.DEAD || current == State.BURN) renderBody(batch);
@@ -341,7 +333,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         float scaleX = facingRight ? 1 : -1;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? charTint() : 1f;
+        float tint = charTint();
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());

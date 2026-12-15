@@ -122,8 +122,6 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     public static final float DIVE_SECONDS = .25f;
     /** The poof's chips fall to the surface under it, or this far when there is none (over a pit). */
     private static final float PIT_CHIP_FALL = 64;
-    /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101, D117). */
-    public static final float BODY_FADE_DELAY = Beetle.BODY_FADE_DELAY, BODY_FADE_SECONDS = Beetle.BODY_FADE_SECONDS;
     /** The pivot, in the 40x32 frame facing right: the middle of the bottom row of the upturned body. */
     private static final float PIVOT_X = 19;
 
@@ -144,7 +142,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private float diveFromX, diveFromY, diveToX, diveToY, diveSurface;
 
     public FlyingBeetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "flying-beetle", x, y, w, h, offNeg, offPos, State.class, BeetleFx.SHELL_CHIPS);
+        super(assets, game, "flying-beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS);
         spawnX = x;
         spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
@@ -284,10 +282,8 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     public float targetX() { return diveToX; }
     public float targetY() { return diveToY; }
     public float targetSurface() { return diveSurface; }
-    /** The body's swing now, in degrees (0 at rest; positive: its top leans right). */
     public State state() { return current; }
 
-    /** The body's bottom edge; on a surface, that surface's line. */
     /** The middle of the body. */
     public float centreY() { return position.y + hitbox.offsetY + hitbox.height * HALF; }
 
@@ -341,7 +337,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         enter(State.PATROL);
     }
 
-    private void enter(State state) {
+    @Override protected void enter(State state) {
         current = state;
         stateClock = beatClock = blinkClock = speckDue = lineDue = outOfBand = flameDue = 0;
         beat = noticeStep = 0;
@@ -607,7 +603,6 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         level.beetleFx().poof(cx, cy, Float.isNaN(surface) ? cy + PIT_CHIP_FALL : surface);
     }
 
-    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
     /** Still falling: the body takes a stomp, but nothing rocks it in the air. */
     @Override protected boolean rocks() { return isOnGround(); }
@@ -630,12 +625,6 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private float drawnDrop(int index) {
         if (index == CLAP) return CLAP_DROP;
         return index == FLY1 && (current == State.PATROL || current == State.ARRIVE || current == State.CHASE) ? BOB_PX : 0;
-    }
-
-    /** How far the body has faded from the active {@code dead} frame into the body sheet: 0 at the kill, 1 once settled. */
-    public float bodyFade() {
-        if (current != State.DEAD && current != State.BURN) return 0;
-        return Math.min(1f, Math.max(0f, (deadClock - BODY_FADE_DELAY) / BODY_FADE_SECONDS));
     }
 
     @Override
@@ -665,7 +654,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         float scaleX = facingRight ? 1 : -1;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? charTint() : 1f;
+        float tint = charTint();
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, FRAME_HEIGHT, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
