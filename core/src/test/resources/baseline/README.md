@@ -2,6 +2,11 @@
 
 Taken at `origin/main` bcd6a6e9 (2026-12-15), before any Forest map was split. Every later step of #977 is compared with these files.
 
+**`forest-0` was split on 2026-12-15 and its lines were recorded again on purpose.** The digest now holds its backdrop and one block per room map. The room saves
+moved by the room's old x and nothing else. The blind-runner report and the pinned cards did not change. 18 of 9,720 traces end on another frame, all of them still deaths in
+`forest-0-stone` (run: old, new): 1: 376, 375; 23: 342, 341; 28: 357, 327; 33: 413, 414; 48: 399, 398; 50: 312, 311; 51: 298, 297; 53: 327, 326; 56: 403, 402; 61: 331, 330;
+62: 396, 395; 66: 339, 338; 69: 353, 352; 70: 401, 400; 73: 295, 294; 80: 297, 296; 86: 405, 406; 90: 334, 333.
+
 | File | What it holds | Checked by |
 |---|---|---|
 | `levels.digest` | per level: sha256 of the full canonical text, of each object group, of each tile layer (play grid and scenery layers: size, offset, parallax, and each cell as the picture its gid resolves to), of each foreground group; per room (and `(outside)`, the stretches in no room) the sha256 of its objects and of its tile columns, plus a short sha256 per layer | `LevelBaselineTest.everyLevelMatchesTheBaselineDigest` |
@@ -14,7 +19,7 @@ The full text (MBs) is not committed. Regenerate it, and rewrite the digest and 
     ./gradlew :core:levelBaseline -Pbaseline.update
 
 The full text of each level goes to `core/build/reports/baseline/<level>.txt`. Without `-Pbaseline.update` the same task only checks. `:core:test` runs the check too.
-The dump is in level coordinates through `TiledMapData.load`, so a stitched level (step B) must give the same digest.
+The dump reads each map of a level through `LevelPlan`, in that map's own coordinates.
 
 ## Tiles are written as pictures, not gid numbers
 

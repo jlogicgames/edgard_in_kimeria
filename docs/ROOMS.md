@@ -16,12 +16,16 @@ below belongs to its date. `forest-entry`'s entrance moved on the same day to ke
 moved for density (#617, D172)" below).
 
 The Forest levels are the tutorial `forest-0`, then `forest-1`, `forest-2`, `forest-3` and the boss level `forest-4`
-([D32](DECISIONS.md#d32-forest-level-order-and-identity), [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)). A level is one TMX map
-containing an ordered chain of rooms. This is the Forest's legacy shape: a long corridor
-is slow to open and edit, and two rooms of one level cannot be edited in parallel (widening one moves every object to its right). The Forest is to be split
-into one map per room, after the current room reworks ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)). **Every later world is authored one map per room from the start**
-(each room its own `.tmx` with its own coordinates from 0, side caves included, plus a small per-level list of the rooms in play order); never open a new
-world as one long map. `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (832 px),
+([D32](DECISIONS.md#d32-forest-level-order-and-identity), [D243](DECISIONS.md#d243-forest-3-opens-with-the-wolf-rooms-953-2026-12-11-details-d219-amends-d206)).
+
+**Where a room is ([D286](DECISIONS.md), [#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).** A level is a list, `assets/tiles/<level>.level`: the healer's properties (`property <name> <value>`) and the
+rooms in play order (`room <name>`). Each room and each side cave is its own map, `assets/tiles/<world>/<room>.tmx`, with its own coordinates from 0; the world is the
+level's name without its number (`forest`). The list does not name a cave: the `DecoyPortal` of its room does. To move a room, move its line. The distant layers (sky to `mid`) and the
+colour and wind of the world are in `<world>/backdrop.tmx`, and a room's map property `backdropx` says which part of them it looks at (0 without it). `forest-0` is stored like this;
+`forest-1` to `forest-4` are still one long map each, with every room's marker in it, and follow one by one ("Converting a level to one map per room" below). **Every later world is
+authored one map per room from the start.** A `.tmx` without a list is a level of one room.
+
+`forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (832 px),
 `forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (928 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
 optional climb to one coin), `forest-sieve` (928 px), `forest-burrow` (1152 px), `forest-gate` (800 px, with the lever-gated portal), `forest-swing` (832 px) and
 `forest-verge` (928 px), whose checkpoint ends the level. `forest-3` has sixteen: `forest-nest` (1152 px), `forest-glade` (1056 px), `forest-perch` (1216 px), `forest-burr` (1064 px), `forest-ridge` (1224 px), `forest-quill` (1072 px), `forest-tumble` (1024 px), `forest-copse` (1920 px), `forest-ruts` (960 px), `forest-cones` (1296 px), `forest-teeth` (1360 px), `forest-fork` (1792 px), `forest-chimes` (864 px), `forest-wolfrun` (1040 px), `forest-thicket` (992 px), `forest-brow` (880 px), whose checkpoint ends the level, and the side rooms `forest-copse-den` and `forest-fork-den` (640 px each), kept out of the list (D205). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
@@ -42,20 +46,34 @@ floor-measured y in them as 16 px higher (`y - 16`). What hangs from the ceiling
 [D144](DECISIONS.md#d144-the-forest-floor-is-one-tile-higher-64-px-of-soil-under-it-648-2026-11-26). The current coordinates are in
 [ROOM_CARDS.md](ROOM_CARDS.md) and the maps.
 
+## Converting a level to one map per room
+
+One level at a time, in one change ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977); the rule is [D286](DECISIONS.md)).
+
+1. Pictures before: `./gradlew :lwjgl3:roomPictures -Plevels=forest-1 -Pout=<folder>`, kept outside the repository.
+2. `python3 tools/split_level.py forest-1` writes the list and the room maps and deletes the long map. Delete the level's `tools/foreground_<level>.py`:
+   a room's foreground now lives in its map. Edit nothing by hand in the same change.
+3. `python3 tools/parallax_game.py` must change no file, and `check_tiled_links.py`, `check_contrast.py` and `parallax_mock.py --check --game` must pass.
+4. Pictures after, and `python3 tools/compare_pictures.py <before> <after>`: only the start frame of a loop animation may differ without a word from the author.
+5. Tests that still hold an x of the level, or read a layer of the whole level, take it from the room (`level.currentRoomBounds().x`, `level.roomMaps()`, `testsupport.LevelMaps`).
+   Two rooms now share coordinates: never compare places of two rooms.
+6. `./gradlew :core:roomTraces -Ptraces.report`, the blind-runner report and the pinned times: list every changed number beside the old one, then record them on purpose
+   (`core/src/test/resources/baseline/README.md`). A route that fails from any start, or a blind-runner limit that breaks, goes to the author.
+
 ## Authoring
 
 Add an object layer named `Rooms`. Coordinates are Tiled's top-left, Y-down
 coordinates, including any layer offset. In that layer:
 
-- `Room`: a rectangle with a unique, nonempty name. The order of **Room objects in
-  the layer's object list** is the traversal order; it is not sorted by X or ID.
+- `Room`: a rectangle with a unique, nonempty name. A room's own map holds
+  one, and the list gives the order. In a long map the order of **Room objects in the layer's object list** is the traversal order; it is not sorted by X or ID.
 - `RoomStart`: a point with the same name as its `Room`. Its position is the
   player's top-left spawn position. Each room has exactly one entrance. Leave a
   safe 48-by-48 area for the hero and ground under its feet.
-- `RoomExit`: a rectangle with the same name as its `Room`. Every room except the
-  last has exactly one. Overlapping it with the player's hitbox starts a forward
-  transition to the next room. The last room has no RoomExit; place the existing
-  `Checkpoint` in `SpawnPoints` there to finish a level without a boss. A boss level
+- `RoomExit`: a rectangle with the same name as its `Room`. Every room with its own map
+  has exactly one; a side cave has a `ReturnPortal` instead. Overlapping it with the player's hitbox starts a forward
+  transition to the next room, and in the last room of the list it ends the level (after a boss: the place where the dead boss's portal opens).
+  In a long map the last room has no RoomExit; the `Checkpoint` in `SpawnPoints` ends a level without a boss there. A boss level
   completes only after its victory walk; Checkpoint contact and F5 are blocked throughout it.
   A `RoomExit` with the bool property `dormant` = true is a **gated exit** ([D206](DECISIONS.md#d206-a-rooms-exit-can-be-shut-until-a-lever-opens-it-852-2026-12-06-amends-d123-d72-d105)): its portal is not drawn and the exit does nothing until the room's one `Trigger` whose `target` is the exit's object id is pulled; the portal then grows over 1 s and the exit goes live when it has grown. It is shut again on every entry of the room (a death, a restart, a collection return). Only a linear room may have one: a side room's dormant exit fails the load, and so does a dormant exit with no or with two lever `Trigger`s. `check_tiled_links.py` mirrors both checks (`check_gated_exits`).
 
@@ -144,7 +162,7 @@ An optional object layer `Hints` holds `Hint` rectangles (each inside one room).
 `controls` (bool, enables the pickup/lever/ladder instructions of D24), and two optional touch properties (D139, [#496](https://github.com/jlogicgames/edgard_in_kimeria/issues/496)): `touchMessage` (a `Msg` name that replaces `message` while the touch tutorial guides the player, see `TouchControls.touchGuided()`; only with a `message`) and `coach` (`stick-drag`, `stick-up` or `ranged`: arms a step of the touch tutorial `ui.TouchCoach` while the hero is in the zone; a `Hint` may carry only a `coach`). Neither is a new object type or an element of the room cards. The message text follows the plain voice and the
 limits of [TEXT_STYLE.md](TEXT_STYLE.md) (D74); a hint is never a trap's at-rest cue (D71). The hero's body centre
 inside the zone shows the hint; the `message` and the live `controls` label are separate channels drawn together, neither hiding the other (D33, #211); nothing is stored, so it repeats on every retry and return. No
-layer means no hints. `forest-0` (`assets/tiles/forest-0.tmx`) has six rooms (lever room 656 px; the ladder room 1024 px, wall room 944 px, platform room 960 px and stone room 848 px, each with one trap since #235/D48; traps room 800 px; lengths since D166, #705) named
+layer means no hints. `forest-0` (`assets/tiles/forest-0.level`) has six rooms (lever room 656 px; the ladder room 1024 px, wall room 944 px, platform room 960 px and stone room 848 px, each with one trap since #235/D48; traps room 800 px; lengths since D166, #705) named
 `forest-0-lever`, `-ladder`, `-wall`, `-platform`, `-stone`, `-traps` (room property `lesson`);
 each starts as a floor strip and two side walls (all six rooms now have their lessons, see the recipe below). Lessons add their objects, collisions and zones.
 
@@ -884,7 +902,7 @@ layer offset that this text already includes in the visible position).
 | 1152 | RedMob (id 60), range 1120-1232 | Sword or stomp (the mastered route swords it since #947); first met in `forest-1` |
 | 1248-1280 | RoomExit | |
 
-Foreground (#545): the room's `roots-curtain` moved from x 20 to x 290 in `tools/parallax_game.py` (`FOREST_2`). At x 20 it hung over branches A1 and A2 (room x 96-176) and `parallax_mock.py --check --game` failed rule B ("covers Platform"); at x 290 it covers nothing. The installer also renumbers every foreground object id after the map's highest object id (198-229 became 236-267): its output must equal the map byte for byte (`test_parallax_game`), and no test or doc names those ids.
+Foreground (#545): the room's `roots-curtain` moved from x 20 to x 290 in `tools/foreground_forest_2.py`. At x 20 it hung over branches A1 and A2 (room x 96-176) and `parallax_mock.py --check --game` failed rule B ("covers Platform"); at x 290 it covers nothing. The installer also renumbers every foreground object id after the map's highest object id (198-229 became 236-267): its output must equal the map byte for byte (`test_parallax_game`), and no test or doc names those ids.
 
 (Historical, #73.) The bomb used to sit 4 tiles from the start inside the first YellowMob's patrol, so stomp
 and bomb were the first two things met and overlapped. The bomb is now about 470 px

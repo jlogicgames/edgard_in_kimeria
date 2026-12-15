@@ -26,8 +26,10 @@ Read D3, D5, D7 and D10 in [design decisions](../../../docs/DECISIONS.md).
 For a boss chamber read [boss](../../../docs/BOSS.md); for collection-route
 changes read [healer](../../../docs/HEALER.md).
 
-Inspect the target `assets/tiles/*.tmx` and referenced TSX files before editing.
-The custom loader is `tiled/TiledMapData.java`; `world/RoomLayout.java` validates
+Inspect the target map and referenced TSX files before editing. A level is a list, `assets/tiles/<level>.level`, with one
+`assets/tiles/<world>/<room>.tmx` per room and cave, from x 0 (D286); a level that is not converted is one `assets/tiles/<level>.tmx`.
+Where a level is stored and how to convert one: [ROOMS.md](../../../docs/ROOMS.md).
+The custom loader is `tiled/TiledMapData.java`; `world/LevelPlan.java` reads the list or the long map, `world/RoomLayout.java` validates
 markers and ownership, `world/RoomChecks.java` checks each room's objects at load
 and `world/Level.java` maps object types to game entities,
 under `core/src/main/java/com/jlogicsoftware/kimeria/`. Check supported types and
@@ -40,9 +42,9 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
   the surface at its lower stop or leaves 48 px; `tools/check_tiled_links.py` (`check_passages`) fails a lower one.
 - Coordinates are top-left, Y-down, including object-layer offsets. Do not flip
   rows or convert maps to Y-up. Preserve unrelated author art and geometry.
-- The `Rooms` object layer orders rooms by its Room object list, not X or ID.
-  Each named Room rectangle has one same-named RoomStart point. Every non-final
-  room has one same-named RoomExit rectangle; the final room has none.
+- The list orders the rooms. A room's own map has one Room rectangle, named as its file, with one same-named RoomStart
+  point and one RoomExit rectangle, the last room too; it has no `Deadline` and no `Checkpoint`. It never names another room but its cave.
+- In a long map the `Rooms` object layer orders rooms by its Room object list, not X or ID, and the final room has no RoomExit.
 - RoomStart places the hero's top-left. Keep a safe 48-by-48 area and supporting
   ground. Bounds are positive, inside the map and non-overlapping; entrances
   and exits fit inside their own room.
@@ -69,7 +71,7 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
 - A side room is a cave (D209, [ART_DIRECTION.md](../../../docs/ART_DIRECTION.md), "Cave side rooms"): `cave` on its `SideRoom`, a
   `cave-ceiling` block, its typed entry in `tools/cave_rooms.py`, no tree and no foreground.
 - Every other forest room has a foreground ([kimeria-parallax](../kimeria-parallax/SKILL.md)): a new, widened or rearranged room
-  updates its lists in `tools/parallax_game.py` and runs `validateParallax`. From 736 px wide it also needs pieces in its middle
+  updates its foreground (in its own map, or in the lists of a long map's `tools/foreground_<level>.py`) and runs `validateParallax`. From 736 px wide it also needs pieces in its middle
   (D153), and a room with a falling or thrown stone takes no canopy (D113).
 - `HangingVine` (SpawnPoints, 8x40, no properties) is cosmetic scenery that sways when a falling stone lands within 160 px:
   place it with `y` = the room's top (add 16 in forest-2's and forest-3's offset SpawnPoints layer) and a `FallingStone` in the same room
@@ -88,7 +90,7 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
 - Keep existing object IDs stable when moving pickups: secured collection uses
   identity. Allocate unique IDs for additions and maintain TMX ID counters.
 - Seal boundaries so players reach the intended exit instead of entering an
-  inactive room. Non-boss levels finish at Checkpoint; boss maps complete through
+  inactive room. Non-boss levels finish at the last room's exit (a long map's Checkpoint); boss maps complete through
   their protected victory flow, not a bypass checkpoint.
 
 ## Demonstrate a route
