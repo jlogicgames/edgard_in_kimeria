@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * D75 (#386): the trap catalogue ({@code docs/TRAPS.md}, D71) and the room cards ({@code docs/ROOM_CARDS.md}, D72) name
+ * D75 (#386): the trap catalogue ({@code docs/TRAPS.md}, D71) and the room cards ({@code docs/rooms/<room>.md} and the registry in {@code docs/ROOM_CARDS.md}, D72) name
  * one teaching room per trap type, and they must agree. For each trap row the first backticked word of "Taught in" is
  * the teaching room, and:
  * <ul>
@@ -43,7 +43,7 @@ class TrapTeachingRoomTest {
             String taught = m.group(1);
             int index = indexOf(rooms, taught);
             if (index < 0 || !cards.containsKey(taught)) {
-                out.add(type + ": teaching room '" + taught + "' is not a shipped room with a card in docs/ROOM_CARDS.md");
+                out.add(type + ": teaching room '" + taught + "' is not a shipped room with a card in docs/rooms/" + taught + ".md");
                 continue;
             }
             String element = registry.elementOfKey.get(type);
@@ -82,9 +82,9 @@ class TrapTeachingRoomTest {
 
     @Test void everyTrapsTeachingRoomAgreesWithTheRoomCards() throws IOException {
         String traps = Files.readString(RoomCardsTest.root().resolve("docs/TRAPS.md"));
-        String cards = Files.readString(RoomCardsTest.root().resolve("docs/ROOM_CARDS.md"));
+        String cards = RoomCardsTest.shippedCardText();
         List<String> p = problems(traps, cards, RoomCardsTest.shippedRooms());
-        assertTrue(p.isEmpty(), "docs/TRAPS.md 'Taught in' and docs/ROOM_CARDS.md disagree (D71, D72, D75):\n  " + String.join("\n  ", p));
+        assertTrue(p.isEmpty(), "docs/TRAPS.md 'Taught in' and docs/rooms/ disagree (D71, D72, D75):\n  " + String.join("\n  ", p));
     }
 
     // ---- each rule fires ----

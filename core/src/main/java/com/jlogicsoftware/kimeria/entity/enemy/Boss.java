@@ -119,7 +119,7 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     /** The fall that would have been the next stomp met the armed boss this frame: the blast goes off in {@link #resolveCombat}. */
     private boolean stompBlastDue;
 
-    /** @param arena where the special attacks may reach ({@link Level#bossArena}) */
+    /** @param arena where the special attacks may reach ({@code RoomChecks.bossArena}) */
     public Boss(Assets assets, GameContext game, Level level, float x, float y, BossArena arena) {
         super(assets, game, "Boss", x + MARKER_SIZE * HALF - (BODY_BOX.offsetX + BODY_BOX.width * HALF),
             y + MARKER_SIZE - FRAME, FRAME, FRAME, 0, 0, State.class);

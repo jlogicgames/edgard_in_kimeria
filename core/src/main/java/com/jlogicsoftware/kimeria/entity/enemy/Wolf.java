@@ -166,12 +166,11 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     /** The death: the body drops in a hop this high and long. */
     private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
-    /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101; the same live palette since D117). */
-    public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
     /** The body twitches when the hero's body enters its box grown this many px left and right (D101): a 1 px shudder for this long. */
     public static final float TWITCH_SECONDS = .3f;
     private static final float TWITCH_STEP = .05f, TWITCH_PIXELS = 1;
-    private static final float LANDING_TOLERANCE = 2;
+    /** A wolf whose floor line is more than this many px above its leg's floor is in the air (a leap, not a stomp). */
+    private static final float OFF_FLOOR_TOLERANCE = 2;
     private static final float BODY_CENTRE_ABOVE_FLOOR = BODY_HEIGHT / 2f;
 
     static final String NOTICE_SOUND = "wolf_notice", WINDUP_SOUND = "wolf_windup", WINDUP_LONG_SOUND = "wolf_windup_long",
@@ -213,7 +212,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     }
 
     private Wolf(Assets assets, GameContext game, float x, float y, float w, float h, Route route, boolean startsRight) {
-        super(assets, game, "wolf", x, y, w, h, 0, 0, State.class, WolfFx.WOLF_CHIPS);
+        super(assets, game, "wolf", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, WolfFx.WOLF_CHIPS);
         this.route = route;
         spawnX = x;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
@@ -257,7 +256,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     /** The twitch of the body, in px: 0 at rest and outside its {@link #TWITCH_SECONDS}. */
     public float twitch() { return current == State.DEAD && twitchClock < TWITCH_SECONDS ? twitchOffset() : 0; }
 
-    /** The floor line the wolf stands on: the bottom of its body. */
     @Override public float centreX() { return position.x + PIVOT_X; }
     /** The jaw box's front edge, facing the way it faces: the muzzle. */
     public float jawFrontX() { return facingRight ? position.x + MUZZLE_X : position.x + SIDES * PIVOT_X - MUZZLE_X; }
@@ -296,7 +294,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         enter(State.TROT);
     }
 
-    private void enter(State state) {
+    @Override protected void enter(State state) {
         current = state;
         stateClock = frameClock = breathDue = dustDue = flameDue = markDue = arcDue = 0;
         noticeStep = 0;
@@ -724,7 +722,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         enter(State.BITE);
         recoverFor = RECOVER_SECONDS;
         if (level != null) {
-            if (floorY() < route.floorY(leg) - LANDING_TOLERANCE) level.wolfFx().snap(jawFrontX(), floorY()); // in the air: no dust
+            if (floorY() < route.floorY(leg) - OFF_FLOOR_TOLERANCE) level.wolfFx().snap(jawFrontX(), floorY()); // in the air: no dust
             else level.wolfFx().bite(jawFrontX(), floorY());
         }
         if (game.playSounds()) game.playSound(BITE_SOUND);
@@ -821,7 +819,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         if (airAnswered || !heroAirborne() || player.isGotHit() || !movesOn()) return;
         Rectangle hero = player.hitboxBoundsInto(heroScratch);
         float floor = floorY(), feetAbove = floor - (hero.y + hero.height);
-        if (feetAbove < COMMIT_HEIGHT || floor < route.floorY(leg) - LANDING_TOLERANCE) return;
+        if (feetAbove < COMMIT_HEIGHT || floor < route.floorY(leg) - OFF_FLOOR_TOLERANCE) return;
         pounceScratch.set(centreX() - POUNCE_HALF_WIDTH, floor - POUNCE_HIGH, SIDES * POUNCE_HALF_WIDTH, POUNCE_HIGH - COMMIT_HEIGHT);
         if (pounceScratch.overlaps(hero)) startPounce(hero);
         else startRead(hero, feetAbove);
@@ -1126,7 +1124,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         level.wolfFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
     /** A big body twitches; an actor's arrival starts it, and it runs its {@link #TWITCH_SECONDS} out. */
     @Override protected void react(float direction) { twitchClock = 0; }
@@ -1158,13 +1155,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         };
     }
 
-    private boolean inTheAir() { return floorY() < route.floorY(leg) - LANDING_TOLERANCE; }
-
-    /** How far the body has faded from the active {@code dead} frame into the body sheet: 0 at the kill, 1 once settled. */
-    public float bodyFade() {
-        if (current != State.DEAD && current != State.BURN) return 0;
-        return Math.min(1f, Math.max(0f, (deadClock - BODY_FADE_DELAY) / BODY_FADE_SECONDS));
-    }
+    private boolean inTheAir() { return floorY() < route.floorY(leg) - OFF_FLOOR_TOLERANCE; }
 
     @Override
     public void render(Batch batch) {
@@ -1185,7 +1176,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         float width = facingRight ? FRAME_WIDTH : -FRAME_WIDTH;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? charTint() : 1f;
+        float tint = charTint();
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[DEAD_FRAME], drawX, y, width, FRAME_HEIGHT);
