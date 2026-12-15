@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
@@ -36,7 +37,7 @@ class Forest4LogsDenTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String DEN = "forest-logs-den";
     private static final String ROOM = "forest-logs";
-    private static final float ROOM_X = 15360;
+    private static final float ROOM_X = RoomEdge.x("forest-4", "forest-logs");
     private static final int[] SEEDS = {77, 4242, 9001, 31337};
     /** The aim of the den, in percent of imprecise tries that leave, and D277's band around it (the aim +-3 points on the mean of four seeds). */
     private static final double AIM = 7, AIM_TOLERANCE = 3;

@@ -25,8 +25,11 @@ import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 class RoomTest {
+    private static final float EAVES_X = RoomEdge.x("forest-4", "forest-eaves");
+    private static final float HUSH_X = RoomEdge.x("forest-4", "forest-hush");
     private final Assets assets = new Assets() {
         @Override public TextureRegion region(String path, float x, float y, float w, float h) {
             return new TextureRegion();
@@ -84,7 +87,7 @@ class RoomTest {
 
     private static com.jlogicsoftware.kimeria.tiled.TiledObject refillAt(Level level) {
         var refill = new com.jlogicsoftware.kimeria.tiled.TiledObject(); // forest-4 authors none: one of the level's own kind, in its second room
-        refill.id = 2030; refill.type = "FireballRefill"; refill.name = "Fireball"; refill.x = 5000; refill.y = 204; // added after load: the layer offset is already in it refill.width = 16; refill.height = 16;
+        refill.id = 2030; refill.type = "FireballRefill"; refill.name = "Fireball"; refill.x = EAVES_X + 440; refill.y = 204; // added after load: the layer offset is already in it refill.width = 16; refill.height = 16;
         level.map.layer("SpawnPoints").add(refill);
         return refill;
     }
@@ -95,7 +98,7 @@ class RoomTest {
         level.rangedStock.restore(1);
         to(level, "forest-eaves");
         var first = refill(level);
-        assertEquals(5000, first.getX());
+        assertEquals(EAVES_X + 440, first.getX());
         assertEquals(204, first.getY(), "placed where its object says");
         first.collideWithPlayer(); first.collideWithPlayer();
         assertEquals(2, level.rangedStock.count(), "One authored refill grants exactly one charge");
@@ -355,7 +358,7 @@ class RoomTest {
         level.enterNextRoom(player());
         assertEquals(new Vector2(6840, 256), level.player.position, "forest-copse entrance (#855)");
         level = forestFour();
-        assertEquals(new Vector2(3208, 256), level.player.position, "forest-hush entrance");
+        assertEquals(new Vector2(HUSH_X + 8, 256), level.player.position, "forest-hush entrance");
         level.player.debugTriggerCheckpoint();
         assertEquals(Player.State.IDLE, level.player.getState(), "Debug checkpoint cannot bypass boss");
     }
@@ -805,11 +808,11 @@ class RoomTest {
     @Test void collectionTripsKeepKillsTrapsAndUniqueCoinsAndRollbackOnlyNewPickups() throws Exception {
         Level level = forestFour();
         var bat = new com.jlogicsoftware.kimeria.tiled.TiledObject(); // a survivor beside the shipped room's own monsters
-        bat.id = 2020; bat.type = "Bat"; bat.x = 4100; bat.y = 160; bat.width = 16; bat.height = 16;
+        bat.id = 2020; bat.type = "Bat"; bat.x = HUSH_X + 900; bat.y = 160; bat.width = 16; bat.height = 16;
         bat.properties.put("isVertical", "true"); bat.properties.put("offNeg", "1"); bat.properties.put("offPos", "1");
         level.map.layer("SpawnPoints").add(bat);
         var coin = new com.jlogicsoftware.kimeria.tiled.TiledObject(); // the level authors no coin: one of its own kind in the first room
-        coin.id = 2021; coin.type = "Collectable"; coin.name = "Coin"; coin.x = 3400; coin.y = 272; coin.width = 16; coin.height = 16;
+        coin.id = 2021; coin.type = "Collectable"; coin.name = "Coin"; coin.x = HUSH_X + 200; coin.y = 272; coin.width = 16; coin.height = 16;
         level.map.layer("SpawnPoints").add(coin);
         level.resetCurrentRoom(player());
         var enemies = level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.enemy.Enemy.class::isInstance)
@@ -830,7 +833,7 @@ class RoomTest {
         assertTrue(level.keptPickups().contains(2021));
         for (int trip = 0; trip < 3; trip++) {
             level.returnForCollection(player());
-            assertEquals(new Vector2(3208, 256), level.player.position, "the way back (#959): no coin or ingredient is held enough, so the first room");
+            assertEquals(new Vector2(HUSH_X + 8, 256), level.player.position, "the way back (#959): no coin or ingredient is held enough, so the first room");
             assertEquals(1, coins.get());
             assertFalse(level.objects.contains(killed));
             if (trip == 0) {
@@ -936,20 +939,20 @@ class RoomTest {
         // Exercise a linked chain in the first room, where the way back leads (#959), without exempting any state.
         var platform = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         platform.id = 2000; platform.type = "FallingPlatform";
-        platform.x = 4064; platform.y = 256; platform.width = 32; platform.height = 16;
+        platform.x = HUSH_X + 864; platform.y = 256; platform.width = 32; platform.height = 16;
         level.map.layer("SpawnPoints").add(platform);
         var trigger = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         trigger.id = 2001; trigger.type = "Trigger"; trigger.name = "approach";
-        trigger.x = 3744; trigger.y = 288; trigger.width = 32; trigger.height = 32;
+        trigger.x = HUSH_X + 544; trigger.y = 288; trigger.width = 32; trigger.height = 32;
         level.map.layer("SpawnPoints").add(trigger);
         var wall = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         wall.id = 2002; wall.type = "Actionable"; wall.name = "approach";
-        wall.x = 4064; wall.y = 272; wall.width = 32; wall.height = 48;
+        wall.x = HUSH_X + 864; wall.y = 272; wall.width = 32; wall.height = 48;
         wall.properties.put("type", "Wall");
         level.map.layer("SpawnPoints").add(wall);
         var lift = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         lift.id = 2003; lift.type = "Escalator"; lift.name = "approach";
-        lift.x = 4088; lift.y = 272; lift.width = 32; lift.height = 16;
+        lift.x = HUSH_X + 888; lift.y = 272; lift.width = 32; lift.height = 16;
         lift.properties.put("offPos", "2");
         level.map.layer("SpawnPoints").add(lift);
         level.resetCurrentRoom(player());
@@ -1013,7 +1016,7 @@ class RoomTest {
         Level level = forestFour();
         var platformObject = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         platformObject.id = 2010; platformObject.type = "FallingPlatform";
-        platformObject.x = 4064; platformObject.y = 256; platformObject.width = 32; platformObject.height = 16;
+        platformObject.x = HUSH_X + 864; platformObject.y = 256; platformObject.width = 32; platformObject.height = 16;
         level.map.layer("SpawnPoints").add(platformObject);
         level.resetCurrentRoom(player());
         var first = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2010);
@@ -1041,7 +1044,7 @@ class RoomTest {
         Level level = forestFour();
         var platformObject = new com.jlogicsoftware.kimeria.tiled.TiledObject();
         platformObject.id = 2011; platformObject.type = "FallingPlatform";
-        platformObject.x = 4064; platformObject.y = 256; platformObject.width = 32; platformObject.height = 16;
+        platformObject.x = HUSH_X + 864; platformObject.y = 256; platformObject.width = 32; platformObject.height = 16;
         level.map.layer("SpawnPoints").add(platformObject);
         level.resetCurrentRoom(player());
         var first = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
@@ -1059,7 +1062,7 @@ class RoomTest {
         assertEquals(securedWarning, warningResume.snapshot());
         level.update(.01f); // Flush the freshly reconstructed transient light into the live object list.
         assertTrue(level.objects.stream().anyMatch(o -> o instanceof Torch torch && !torch.isRemoved()
-                && Math.abs(torch.getX() - 4064) < .01f),
+                && Math.abs(torch.getX() - (HUSH_X + 864)) < .01f),
             "A restored warning gets a fresh transient light");
 
         warningResume.update(securedWarning.warningSeconds());
@@ -1071,7 +1074,7 @@ class RoomTest {
         var midFallResume = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);
         assertEquals(midFall, midFallResume.snapshot(), "Mid-fall progress resumes without old torch state");
         assertFalse(level.objects.stream().anyMatch(o -> o instanceof Torch torch && !torch.isRemoved()
-                && Math.abs(torch.getX() - 4064) < .01f),
+                && Math.abs(torch.getX() - (HUSH_X + 864)) < .01f),
             "A mid-fall restore does not recreate an obsolete warning light");
         level.resetCurrentRoom(player());
         var afterDeath = (com.jlogicsoftware.kimeria.entity.objects.FallingPlatform) roomOwner(level, 2011);

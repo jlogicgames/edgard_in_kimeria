@@ -19,6 +19,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** The forest boss's special attacks and poise (#625, D157) in the shipped arena. World Y grows downward. */
 class BossSpecialsTest {
+    private static final float BOSS_ROOM_X = RoomEdge.x("forest-4", "forest-boss");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float FLOOR = 304, PLATFORM = 240;
     /** The hero's body: 11x22, its centre this far right of the frame's left edge and its feet this far under the top. */
@@ -35,7 +37,7 @@ class BossSpecialsTest {
     /** The boss's body centre, right of its frame's left edge. */
     private static final float BOSS_CENTRE = 37; // the treant's body centre in its frame (D174)
     /** The centre of the lower left platform, x 2688-2720 at y 240. */
-    private static final float LOW_PLATFORM_X = 2704;
+    private static final float LOW_PLATFORM_X = BOSS_ROOM_X + 144;
 
     @TempDir Path directory;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -113,8 +115,8 @@ class BossSpecialsTest {
 
     @Test void aSpecialIsReadyThreeSecondsAfterTheWakeAndAfterTheLast() {
         harness.invulnerable = true;
-        fight(2880, 2760);
-        Runnable hold = () -> { boss.position.x = 2880 - BOSS_CENTRE; place(2780, FLOOR); }; // both held in place
+        fight(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200);
+        Runnable hold = () -> { boss.position.x = BOSS_ROOM_X + 320 - BOSS_CENTRE; place(BOSS_ROOM_X + 220, FLOOR); }; // both held in place
         int first = framesWhile(() -> { hold.run(); return !boss.isSpecial(); }, 400);
         assertEquals(Boss.SPECIAL_COOLDOWN, first * STEP, 3 * STEP);
         framesWhile(boss::isSpecial, 300);
@@ -123,10 +125,10 @@ class BossSpecialsTest {
     }
 
     @Test void theChoiceFollowsWhereTheHeroStands() {
-        assertEquals(Boss.State.BLOW, chosen(2860, 2860 - Boss.BLOW_DISTANCE + 1, FLOOR));
-        assertEquals(Boss.State.ROOTS, chosen(2900, 2900 - Boss.BLOW_DISTANCE - 2, FLOOR));
-        assertEquals(Boss.State.ROOTS, chosen(2900, 2900 - Boss.ROCKS_DISTANCE + 2, FLOOR));
-        assertEquals(Boss.State.ROCKS, chosen(2900, 2900 - Boss.ROCKS_DISTANCE - 2, FLOOR));
+        assertEquals(Boss.State.BLOW, chosen(BOSS_ROOM_X + 300, BOSS_ROOM_X + 300 - Boss.BLOW_DISTANCE + 1, FLOOR));
+        assertEquals(Boss.State.ROOTS, chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 340 - Boss.BLOW_DISTANCE - 2, FLOOR));
+        assertEquals(Boss.State.ROOTS, chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 340 - Boss.ROCKS_DISTANCE + 2, FLOOR));
+        assertEquals(Boss.State.ROCKS, chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 340 - Boss.ROCKS_DISTANCE - 2, FLOOR));
         assertEquals(Boss.State.ROCKS, chosen(LOW_PLATFORM_X + 40, LOW_PLATFORM_X, PLATFORM), "a platform calls rocks even when close");
     }
 
@@ -151,7 +153,7 @@ class BossSpecialsTest {
     }
 
     @Test void aHeroInTheAirDelaysTheChoiceUntilTheLanding() {
-        fight(2880, 2780);
+        fight(BOSS_ROOM_X + 320, BOSS_ROOM_X + 220);
         harness.pressed.add(Input.Keys.J);
         harness.held.add(Input.Keys.J);
         frames(1);
@@ -172,7 +174,7 @@ class BossSpecialsTest {
     private float secondsToAct(Boss.State state) {
         float distance = state == Boss.State.ROCKS ? 200 : state == Boss.State.ROOTS ? 100 : 30;
         harness.invulnerable = true;
-        assertEquals(state, chosen(2900, 2900 - distance, FLOOR));
+        assertEquals(state, chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 340 - distance, FLOOR));
         return framesWhile(() -> switch (state) {
             case ROCKS -> attacks().rockBounds(0).y == 96;
             case ROOTS -> attacks().rootTop() >= FLOOR;
@@ -199,7 +201,7 @@ class BossSpecialsTest {
         float[] distances = {200, 100, 30};
         harness.invulnerable = true;
         for (int i = 0; i < states.length; i++) {
-            assertEquals(states[i], chosen(2900, 2900 - distances[i], FLOOR));
+            assertEquals(states[i], chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 340 - distances[i], FLOOR));
             seconds[i] = framesWhile(boss::isSpecial, 300) * STEP;
             assertEquals(Boss.State.RECOVERY, boss.getState());
         }
@@ -215,17 +217,17 @@ class BossSpecialsTest {
         float[] distances = {200, 100, 30};
         int[] acts = {BossAttacks.ROCKS, 1, 1};
         for (int i = 0; i < cues.length; i++) {
-            fight(2900, 2900 - distances[i]);
+            fight(BOSS_ROOM_X + 340, BOSS_ROOM_X + 340 - distances[i]);
             specialClock(Boss.SPECIAL_COOLDOWN);
             harness.sounds.clear();
             frames(1);
             assertEquals(1, count(cues[i][0]), cues[i][0]);
-            place(2640 + HERO_CENTRE, FLOOR); // away from everything: a miss
+            place(BOSS_ROOM_X + 80 + HERO_CENTRE, FLOOR); // away from everything: a miss
             framesWhile(boss::isSpecial, 300);
             assertEquals(acts[i], count(cues[i][1]), cues[i][1]);
         }
         longerWarnings();
-        fight(2900, 2870);
+        fight(BOSS_ROOM_X + 340, BOSS_ROOM_X + 310);
         specialClock(Boss.SPECIAL_COOLDOWN);
         harness.sounds.clear();
         frames(1);
@@ -239,23 +241,23 @@ class BossSpecialsTest {
 
     @Test void eachRockIsAimedAtTheHeroAsItsShadowAppears() {
         harness.invulnerable = true;
-        chosen(2900, 2700, FLOOR);
+        chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 140, FLOOR);
         assertEquals(1, attacks().rocksLaunched());
-        assertEquals(2700, attacks().rockBounds(0).x + 8, .01f);
+        assertEquals(BOSS_ROOM_X + 140, attacks().rockBounds(0).x + 8, .01f);
         int interval = Math.round(BossAttacks.ROCK_INTERVAL / STEP);
-        place(2780, FLOOR);
+        place(BOSS_ROOM_X + 220, FLOOR);
         frames(interval + 1);
         assertEquals(2, attacks().rocksLaunched());
-        assertEquals(2780, attacks().rockBounds(1).x + 8, .01f);
-        place(2840, FLOOR);
+        assertEquals(BOSS_ROOM_X + 220, attacks().rockBounds(1).x + 8, .01f);
+        place(BOSS_ROOM_X + 280, FLOOR);
         frames(interval);
         assertEquals(3, attacks().rocksLaunched());
-        assertEquals(2840, attacks().rockBounds(2).x + 8, .01f);
-        assertEquals(2700, attacks().rockBounds(0).x + 8, .01f, "a launched rock never moves aside");
+        assertEquals(BOSS_ROOM_X + 280, attacks().rockBounds(2).x + 8, .01f);
+        assertEquals(BOSS_ROOM_X + 140, attacks().rockBounds(0).x + 8, .01f, "a launched rock never moves aside");
     }
 
     @Test void aHeroWhoStandsStillIsHitByTheFirstRock() {
-        chosen(2900, 2700, FLOOR);
+        chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 140, FLOOR);
         int frames = framesWhile(() -> !hit(), 200);
         float flight = (float) Math.sqrt(2 * (FLOOR - HERO_FEET / 2 - 96) / 900f);
         assertTrue(frames * STEP > TrapWarnings.BOSS_ROCKS_WARNING_SECONDS, "never before the warning ends");
@@ -263,34 +265,34 @@ class BossSpecialsTest {
     }
 
     @Test void aHeroWhoKeepsWalkingIsNeverHit() {
-        chosen(2920, 2740, FLOOR);
+        chosen(BOSS_ROOM_X + 360, BOSS_ROOM_X + 180, FLOOR);
         harness.held.add(Input.Keys.A);
         framesWhile(boss::isSpecial, 300);
         assertFalse(hit());
     }
 
     @Test void sixteenPixelsOffTheShadowAreSafe() {
-        chosen(2920, 2740, FLOOR);
+        chosen(BOSS_ROOM_X + 360, BOSS_ROOM_X + 180, FLOOR);
         int interval = Math.round(BossAttacks.ROCK_INTERVAL / STEP);
         frames(interval + 2);
         frames(interval);
         assertEquals(3, attacks().rocksLaunched());
         float last = attacks().rockBounds(2).x + 8;
-        assertEquals(2740, last, .01f, "the hero has not moved: all three share a column");
+        assertEquals(BOSS_ROOM_X + 180, last, .01f, "the hero has not moved: all three share a column");
         place(last - 16, FLOOR); // the 16 px rock and the 14 px body clear each other from 15 px (D166)
         framesWhile(boss::isSpecial, 300);
         assertFalse(hit());
     }
 
     @Test void aPlatformIsNoShelterFromARock() {
-        chosen(2900, LOW_PLATFORM_X, PLATFORM);
+        chosen(BOSS_ROOM_X + 340, LOW_PLATFORM_X, PLATFORM);
         framesWhile(() -> !hit(), 200);
         assertTrue(level.player.getY() + HERO_FEET <= PLATFORM + 1, "hit while on the platform");
     }
 
     @Test void aLandedRockIsHarmlessAndThenGone() {
         harness.invulnerable = true;
-        chosen(2900, 2700, FLOOR);
+        chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 140, FLOOR);
         framesWhile(() -> !attacks().rockLanded(0), 200);
         assertEquals(FLOOR, attacks().rockBounds(0).y + BossAttacks.ROCK_SIZE, .01f);
         framesWhile(boss::isSpecial, 300);
@@ -306,23 +308,23 @@ class BossSpecialsTest {
     private void rootsAt(float heroX) { assertEquals(Boss.State.ROOTS, chosen(heroX + 100, heroX, FLOOR)); }
 
     @Test void fiveRootsRiseRoundTheHeroAndAStandingHeroIsBitten() {
-        rootsAt(2780);
+        rootsAt(BOSS_ROOM_X + 220);
         for (int i = 0; i < BossAttacks.ROOTS; i++) {
             assertTrue(attacks().rootStands(i), "root " + i);
-            assertEquals(2780 + (i - 2) * BossAttacks.ROOT_SPACING, attacks().rootX(i), .01f);
+            assertEquals(BOSS_ROOM_X + 220 + (i - 2) * BossAttacks.ROOT_SPACING, attacks().rootX(i), .01f);
         }
         int frames = framesWhile(() -> !hit(), 120);
         assertEquals(TrapWarnings.BOSS_ROOTS_WARNING_SECONDS, frames * STEP, 5 * STEP);
     }
 
     @Test void theGapsTheOuterSideAndAPlatformAreSafeFromTheRoots() {
-        for (float safe : new float[]{2780 - 16, 2780 + 16, 2780 - 80}) {
-            rootsAt(2780);
+        for (float safe : new float[]{BOSS_ROOM_X + 220 - 16, BOSS_ROOM_X + 220 + 16, BOSS_ROOM_X + 220 - 80}) {
+            rootsAt(BOSS_ROOM_X + 220);
             place(safe, FLOOR);
             framesWhile(boss::isSpecial, 120);
             assertFalse(hit(), "x " + safe);
         }
-        rootsAt(2736);
+        rootsAt(BOSS_ROOM_X + 176);
         place(LOW_PLATFORM_X, PLATFORM);
         framesWhile(boss::isSpecial, 120);
         assertFalse(hit(), "the columns stop " + (FLOOR - PLATFORM - BossAttacks.ROOT_HEIGHT) + " px under the platform");
@@ -330,21 +332,21 @@ class BossSpecialsTest {
 
     @Test void aRootKillsExactlyItsDrawnColumn() {
         float beside = 4 + HERO_HALF;
-        rootsAt(2780);
-        place(2780 + beside + .5f, FLOOR);
+        rootsAt(BOSS_ROOM_X + 220);
+        place(BOSS_ROOM_X + 220 + beside + .5f, FLOOR);
         framesWhile(boss::isSpecial, 120);
         assertFalse(hit());
-        rootsAt(2780);
-        place(2780 + beside - .5f, FLOOR);
+        rootsAt(BOSS_ROOM_X + 220);
+        place(BOSS_ROOM_X + 220 + beside - .5f, FLOOR);
         framesWhile(() -> !hit(), 120);
     }
 
     // ---------------------------------------------------------------- the blow
 
     private void blowEnds(float heroX, float feet) {
-        assertEquals(Boss.State.BLOW, chosen(2860, 2830, FLOOR));
+        assertEquals(Boss.State.BLOW, chosen(BOSS_ROOM_X + 300, BOSS_ROOM_X + 270, FLOOR));
         int almost = (int) (attacks().warningSeconds() / STEP) - 2;
-        place(2860 - 80, FLOOR);
+        place(BOSS_ROOM_X + 300 - 80, FLOOR);
         frames(almost);
         assertEquals(Boss.State.BLOW, boss.getState());
         assertFalse(hit(), "the wind-up does not harm");
@@ -356,31 +358,31 @@ class BossSpecialsTest {
     }
 
     @Test void theBlowKillsInItsDomeAndNowhereElse() {
-        blowEnds(2860 - 30, FLOOR);
+        blowEnds(BOSS_ROOM_X + 300 - 30, FLOOR);
         assertTrue(hit());
-        blowEnds(2860 - 48 - HERO_HALF + 1, FLOOR);
+        blowEnds(BOSS_ROOM_X + 300 - 48 - HERO_HALF + 1, FLOOR);
         assertTrue(hit(), "along the floor it reaches 48 px (the 96 x 40 dome, D174)");
-        blowEnds(2860 - 48 - HERO_HALF - 1, FLOOR);
+        blowEnds(BOSS_ROOM_X + 300 - 48 - HERO_HALF - 1, FLOOR);
         assertFalse(hit());
-        blowEnds(2860 - 20, FLOOR - 42);
+        blowEnds(BOSS_ROOM_X + 300 - 20, FLOOR - 42);
         assertFalse(hit(), "a hero over its top is passed");
-        blowEnds(2860 - 48, FLOOR - 30);
+        blowEnds(BOSS_ROOM_X + 300 - 48, FLOOR - 30);
         assertFalse(hit(), "the box's upper corner is outside the dome");
     }
 
     @Test void aBlowThatMissesShakesTheScreen() {
-        blowEnds(2860 - 80, FLOOR);
+        blowEnds(BOSS_ROOM_X + 300 - 80, FLOOR);
         assertTrue(level.bossFx().soft().count() > 0, "the flash");
         frames(1);
-        Vector2 shake = level.cameraShakeOffset(new Rectangle(2464, 0, 640, 360));
+        Vector2 shake = level.cameraShakeOffset(new Rectangle(BOSS_ROOM_X - 96, 0, 640, 360));
         assertNotEquals(Vector2.Zero, shake);
     }
 
     // ---------------------------------------------------------------- poise
 
     private void startSweep() {
-        fight(2860, 2760);
-        place(2860 - HeroBody.RIGHT + 0.5f, FLOOR);
+        fight(BOSS_ROOM_X + 300, BOSS_ROOM_X + 200);
+        place(BOSS_ROOM_X + 300 - HeroBody.RIGHT + 0.5f, FLOOR);
         level.player.facingRight = true;
         framesWhile(() -> boss.getState() != Boss.State.NORMAL, 3);
     }
@@ -397,7 +399,7 @@ class BossSpecialsTest {
         assertEquals(0.1556f, Boss.POISE_FROM, .0001f);
         assertEquals(0.4667f, Boss.POISE_TO, .0001f);
         startSweep();
-        place(2760, FLOOR);
+        place(BOSS_ROOM_X + 200, FLOOR);
         framesWhile(() -> sweepElapsed() + STEP < Boss.POISE_FROM, 20);
         assertFalse(boss.isPoised());
         boss.collidedWithActor(true);
@@ -405,7 +407,7 @@ class BossSpecialsTest {
 
         for (float at : new float[]{Boss.POISE_FROM, (Boss.POISE_FROM + Boss.POISE_TO) / 2, Boss.POISE_TO - 1.5f * STEP}) {
             startSweep();
-            place(2760, FLOOR);
+            place(BOSS_ROOM_X + 200, FLOOR);
             framesWhile(() -> sweepElapsed() < at, 40);
             assertTrue(boss.isPoised(), "at " + sweepElapsed());
             boss.collidedWithActor(true);
@@ -418,7 +420,7 @@ class BossSpecialsTest {
         }
 
         startSweep();
-        place(2760, FLOOR);
+        place(BOSS_ROOM_X + 200, FLOOR);
         framesWhile(() -> sweepElapsed() < Boss.POISE_TO, 40);
         assertFalse(boss.isPoised());
         boss.collidedWithActor(true);
@@ -457,7 +459,7 @@ class BossSpecialsTest {
         Boss.State[] states = {Boss.State.ROCKS, Boss.State.ROOTS, Boss.State.BLOW};
         harness.invulnerable = true;
         for (int i = 0; i < states.length; i++) {
-            assertEquals(states[i], chosen(2900, 2900 - distances[i], FLOOR));
+            assertEquals(states[i], chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 340 - distances[i], FLOOR));
             assertTrue(boss.isPoised());
             boss.hitByFireball();
             assertEquals(10, boss.energy(), states[i].name());
@@ -471,7 +473,7 @@ class BossSpecialsTest {
     }
 
     @Test void aRejectedFireballShowsTheLightBurst() {
-        assertEquals(Boss.State.ROOTS, chosen(2900, 2800, FLOOR));
+        assertEquals(Boss.State.ROOTS, chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 240, FLOOR));
         boss.hitByFireball();
         Rectangle body = boss.hitboxBounds();
         Fireball second = new Fireball(level, body.x - Fireball.BODY_SIZE, body.y, true);
@@ -504,7 +506,7 @@ class BossSpecialsTest {
     @Test void theBossesDefeatRemovesEveryAttack() {
         float[] distances = {200, 100, 30};
         for (float distance : distances) {
-            chosen(2900, 2900 - distance, FLOOR);
+            chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 340 - distance, FLOOR);
             energy(1);
             boss.collidedWithActor(true);
             assertTrue(boss.isDefeated());
@@ -516,7 +518,7 @@ class BossSpecialsTest {
 
     /** A root bites with its first pixel: it then rises, so the death is seen to have a cause (D5), and nothing new comes. */
     @Test void theAttackThatKillsPlaysOnAndNoNewRockFollows() {
-        rootsAt(2780);
+        rootsAt(BOSS_ROOM_X + 220);
         framesWhile(() -> !hit(), 120);
         float biting = attacks().rootTop();
         float highest = biting;
@@ -528,7 +530,7 @@ class BossSpecialsTest {
         assertEquals(BossAttacks.Kind.NONE, attacks().kind());
 
         // Abandoned after the first shadow only: that rock still lands, and the other two never come.
-        chosen(2900, 2700, FLOOR);
+        chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 140, FLOOR);
         frames(12);
         assertEquals(1, attacks().rocksLaunched());
         boss.abandonAttack();
@@ -542,7 +544,7 @@ class BossSpecialsTest {
 
     @Test void aBlowUnderWayStillGoesOffHarmlesslyAfterTheHeroFalls() {
         harness.playSounds = true;
-        assertEquals(Boss.State.BLOW, chosen(2860, 2830, FLOOR));
+        assertEquals(Boss.State.BLOW, chosen(BOSS_ROOM_X + 300, BOSS_ROOM_X + 270, FLOOR));
         boss.abandonAttack();
         harness.sounds.clear();
         framesWhile(() -> attacks().kind() != BossAttacks.Kind.NONE, 120);
@@ -552,7 +554,7 @@ class BossSpecialsTest {
     }
 
     @Test void aDeathResetsTheBossAndItsAttacks() {
-        chosen(2900, 2700, FLOOR);
+        chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 140, FLOOR);
         framesWhile(() -> !hit(), 200);
         level.resetCurrentRoom(new Player(harness.assets(), harness.game(), 0, 0));
         Boss rebuilt = level.boss();
@@ -574,13 +576,13 @@ class BossSpecialsTest {
         enter();
         BossArena arena = attacks().arena();
         assertEquals(FLOOR, arena.floor());
-        assertEquals(2576, arena.left());
-        assertEquals(2992, arena.right());
-        assertEquals(2640, arena.entranceLeft());
-        assertEquals(2688, arena.entranceRight());
-        assertEquals(2968, arena.exitLeft());
-        assertEquals(2992, arena.exitRight());
-        assertEquals(96, arena.ceilingOver(2700, 2716));
+        assertEquals(BOSS_ROOM_X + 16, arena.left());
+        assertEquals(BOSS_ROOM_X + 432, arena.right());
+        assertEquals(BOSS_ROOM_X + 80, arena.entranceLeft());
+        assertEquals(BOSS_ROOM_X + 128, arena.entranceRight());
+        assertEquals(BOSS_ROOM_X + 408, arena.exitLeft());
+        assertEquals(BOSS_ROOM_X + 432, arena.exitRight());
+        assertEquals(96, arena.ceilingOver(BOSS_ROOM_X + 140, BOSS_ROOM_X + 156));
     }
 
     /** Every lethal area of rocks and roots, with the hero at every 4 px of the arena, on the floor. */
@@ -590,7 +592,7 @@ class BossSpecialsTest {
         BossArena arena = attacks().arena();
         for (float x = arena.left() + HERO_HALF; x <= arena.right() - HERO_HALF; x += 4) {
             for (BossAttacks.Kind kind : new BossAttacks.Kind[]{BossAttacks.Kind.ROCKS, BossAttacks.Kind.ROOTS}) {
-                if (!attacks().start(kind, x, 2900)) continue;
+                if (!attacks().start(kind, x, BOSS_ROOM_X + 340)) continue;
                 if (kind == BossAttacks.Kind.ROCKS) {
                     Rectangle rock = attacks().rockBounds(0);
                     assertOutside(arena, rock.x, rock.x + rock.width, "rock for a hero at " + x);
@@ -610,18 +612,18 @@ class BossSpecialsTest {
 
     @Test void aRockForAHeroAtTheEntranceFallsBesideIt() {
         harness.invulnerable = true;
-        chosen(2900, 2660, FLOOR);
-        assertEquals(2632, attacks().rockBounds(0).x + 8, .01f);
+        chosen(BOSS_ROOM_X + 340, BOSS_ROOM_X + 100, FLOOR);
+        assertEquals(BOSS_ROOM_X + 72, attacks().rockBounds(0).x + 8, .01f);
     }
 
     @Test void noBlowStartsOverAProtectedSpanAndTheSpecialStaysReady() {
-        for (float bossX : new float[]{2688 + 47, 2968 - 47}) {  // the dome is 96 px wide (D174)
-            float heroX = bossX < 2800 ? bossX + 30 : bossX - 30;
+        for (float bossX : new float[]{BOSS_ROOM_X + 128 + 47, BOSS_ROOM_X + 408 - 47}) {  // the dome is 96 px wide (D174)
+            float heroX = bossX < BOSS_ROOM_X + 240 ? bossX + 30 : bossX - 30;
             assertNotEquals(Boss.State.BLOW, chosen(bossX, heroX, FLOOR), "boss at " + bossX);
             assertTrue(boss.specialReady());
         }
-        assertEquals(Boss.State.BLOW, chosen(2688 + 48, 2688 + 78, FLOOR));
-        assertEquals(Boss.State.BLOW, chosen(2968 - 48, 2968 - 78, FLOOR));
+        assertEquals(Boss.State.BLOW, chosen(BOSS_ROOM_X + 128 + 48, BOSS_ROOM_X + 128 + 78, FLOOR));
+        assertEquals(Boss.State.BLOW, chosen(BOSS_ROOM_X + 408 - 48, BOSS_ROOM_X + 408 - 78, FLOOR));
     }
 
     @Test void aBadArenaFailsTheLoad() {

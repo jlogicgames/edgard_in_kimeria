@@ -17,6 +17,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.nio.file.Path;
 
@@ -28,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * spans and the states that never blast. World Y grows downward.
  */
 class BossStompBlastTest {
+    private static final float BOSS_ROOM_X = RoomEdge.x("forest-4", "forest-boss");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float FLOOR = 304;
     /** The body is 24 x 46: its head's top is this far over the floor, and its centre is at {@code BOSS_CENTRE} from the frame's left. */
@@ -38,7 +40,7 @@ class BossStompBlastTest {
      * hero can land on; {@code EDGE} is the gap right of the last one, where he can steer right onto open floor, and 12 px from the
      * exit's span.
      */
-    private static final float MIDDLE = 2880, EDGE = 2948, EXIT_SPAN = 2968;
+    private static final float MIDDLE = BOSS_ROOM_X + 320, EDGE = BOSS_ROOM_X + 388, EXIT_SPAN = BOSS_ROOM_X + 408;
     private static final float HERO_CENTRE = HeroBody.CENTRE, HERO_FEET = HeroBody.FEET;
     /** The hero starts a fall this far over the head's top. */
     private static final float DROP = 60;
@@ -153,12 +155,12 @@ class BossStompBlastTest {
         fight(MIDDLE);
         stompsTo(2);
         frames(10);
-        place(2704, 240); // the lower left platform
+        place(BOSS_ROOM_X + 144, 240); // the lower left platform
         frames(1);
         assertEquals(0, boss.stompCount(), "a platform");
         airborne(bossX(), DROP);
         stompsTo(2);
-        place(2780, FLOOR);
+        place(BOSS_ROOM_X + 220, FLOOR);
         frames(1);
         assertEquals(0, boss.stompCount(), "the floor");
     }
@@ -322,7 +324,7 @@ class BossStompBlastTest {
     }
 
     @Test void theZoneReachesEveryHeroTheTriggerCanSeeAndNoOneBeyondItsRim() {
-        float cx = MIDDLE, cy = HEAD + BODY_HEIGHT / 2f, from = 2688, to = 2968;
+        float cx = MIDDLE, cy = HEAD + BODY_HEIGHT / 2f, from = BOSS_ROOM_X + 128, to = BOSS_ROOM_X + 408;
         // Every place the trigger can set it off from: over the body, feet from the band down to a frame's fall under the head's top.
         for (float dx = -BODY_HALF - HeroBody.HALF + .1f; dx < BODY_HALF + HeroBody.HALF; dx += 1)
             for (float feet = HEAD - BossAttacks.STOMP_BLAST_BAND; feet <= HEAD + 24; feet += 1)
@@ -343,13 +345,13 @@ class BossStompBlastTest {
         float cy = HEAD + BODY_HEIGHT / 2f, from = arena.left(), to = arena.right();
         assertEquals(ROOM_LEFT, from, .01f);
         assertEquals(ROOM_RIGHT, to, .01f);
-        for (float cx : new float[]{2664, 2700, 2880, 2960, 2980}) {
+        for (float cx : new float[]{BOSS_ROOM_X + 104, BOSS_ROOM_X + 140, BOSS_ROOM_X + 320, BOSS_ROOM_X + 400, BOSS_ROOM_X + 420}) {
             assertTrue(BossAttacks.stompBlastReaches(hero(cx, HEAD), cx, cy, FLOOR, from, to), "on the head, " + cx);
             assertTrue(BossAttacks.stompBlastReaches(hero(cx + 60, FLOOR), cx, cy, FLOOR, from, to) == cx + 60 - HeroBody.HALF < to,
                 "along the floor to the side, up to the wall, " + cx);
         }
-        assertTrue(BossAttacks.stompBlastReaches(hero(2688 - HeroBody.HALF - .5f, FLOOR), 2700, cy, FLOOR, from, to), "the span does not cut it");
-        assertFalse(BossAttacks.stompBlastReaches(hero(to + HeroBody.HALF + .5f, FLOOR), 2980, cy, FLOOR, from, to), "nothing past the wall");
+        assertTrue(BossAttacks.stompBlastReaches(hero(BOSS_ROOM_X + 128 - HeroBody.HALF - .5f, FLOOR), BOSS_ROOM_X + 140, cy, FLOOR, from, to), "the span does not cut it");
+        assertFalse(BossAttacks.stompBlastReaches(hero(to + HeroBody.HALF + .5f, FLOOR), BOSS_ROOM_X + 420, cy, FLOOR, from, to), "nothing past the wall");
     }
 
     private BossAttacks attacksOfAFreshFight() {
@@ -383,13 +385,13 @@ class BossStompBlastTest {
     }
 
     /** The boss stands on the entrance's frame, the exit's place or against the wall: the hero on its head is answered all the same (#851). */
-    private static final float ON_ENTRANCE = 2664, ON_EXIT = 2980, AT_THE_LEFT_WALL = 2588;
+    private static final float ON_ENTRANCE = BOSS_ROOM_X + 104, ON_EXIT = BOSS_ROOM_X + 420, AT_THE_LEFT_WALL = BOSS_ROOM_X + 28;
     /**
      * The arena's walls are x 2576 on the left and 2992 on the right (the wall block that holds the exit's place): the boss's body,
      * 24 wide, stands against the right wall at 2980, so there the wall and the exit's span are one and the boss is on the span.
      * Left of the entrance's frame (2640) is 64 px of ground beside the left wall.
      */
-    private static final float ROOM_LEFT = 2576, ROOM_RIGHT = 2992;
+    private static final float ROOM_LEFT = BOSS_ROOM_X + 16, ROOM_RIGHT = BOSS_ROOM_X + 432;
 
     private void fight(float bossX, float heroX) {
         fight(MIDDLE);

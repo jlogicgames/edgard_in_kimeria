@@ -3,6 +3,7 @@ package com.jlogicsoftware.kimeria.world;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
@@ -28,7 +29,7 @@ class Forest4RootsCaveTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final String ROOTS = "forest-roots-cave";
     /** The room forest-roots starts at this x of the map. */
-    private static final float ROOM_X = 8608;
+    private static final float ROOM_X = RoomEdge.x("forest-4", "forest-roots");
     private static final int[] SEEDS = {77, 4242, 9001, 31337};
     private static final double AIM = 35, AIM_TOLERANCE = 3;
     private static final int TRIES = 1000;

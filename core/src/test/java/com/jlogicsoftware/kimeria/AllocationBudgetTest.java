@@ -129,6 +129,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * HotSpot only: nothing here speaks for TeaVM, GC pauses or frame time, and escape analysis hides some allocations.
  */
 class AllocationBudgetTest {
+    private static final float BOSS_ROOM_X = RoomEdge.x("forest-4", "forest-boss");
     private static final float GUARD_ROOM_X = RoomEdge.x("forest-1", "forest-1-guard");
     private static final float LEVER_ROOM_X = RoomEdge.x("forest-1", "forest-1-lever");
     private static final float ESCALATORS_ROOM_X = RoomEdge.x("forest-1", "forest-1-escalators");
@@ -310,8 +311,8 @@ class AllocationBudgetTest {
      * The boss's frame and the hero's, per kind of special, so that rocks, roots, the blow and the platform lift come in turn;
      * the treant's body centre (37 px into its frame, D174) stays at x 2900, where the old boss's stood.
      */
-    private static final float BOSS_PLACE_X = 2863, BOSS_HERO_Y = 256;
-    private static final float[] BOSS_HERO_X = {2650, 2770, 2830, 2770};
+    private static final float BOSS_PLACE_X = BOSS_ROOM_X + 303, BOSS_HERO_Y = 256;
+    private static final float[] BOSS_HERO_X = {BOSS_ROOM_X + 90, BOSS_ROOM_X + 210, BOSS_ROOM_X + 270, BOSS_ROOM_X + 210};
 
     /**
      * The boss's three special attacks in turn through the real {@code Level} (#625): every {@value #BOSS_CYCLE_FRAMES} frames
@@ -383,7 +384,7 @@ class AllocationBudgetTest {
     static final double BOSS_STOMP_BLAST_CEILING = 8;
     private static final int STOMP_CYCLE_FRAMES = 300, REFLECTION_INFLATION_CALLS = 20;
     /** Mid-arena, off the lifts at rest (x 2896 on), with all of the blast's zone on clear ground. */
-    private static final float STOMP_BOSS_CENTRE = 2880;
+    private static final float STOMP_BOSS_CENTRE = BOSS_ROOM_X + 320;
 
     /**
      * The boss's head-stomp blast through the real {@code Level} (D204): every {@value #STOMP_CYCLE_FRAMES} frames the boss is put back
@@ -448,7 +449,7 @@ class AllocationBudgetTest {
     /** Measured TODO_MEASURE (2026-12-01, #713, D175; the same 8 B ceiling as the monsters; the harness does not play sounds): see {@link #bossSummonThroughTheRealLevel}. */
     static final double BOSS_SUMMON_CEILING = 8;
     private static final int SUMMON_CYCLE_FRAMES = 480, SUMMON_KILL_FRAME = 90;
-    private static final float SUMMON_HERO_X = 2796;
+    private static final float SUMMON_HERO_X = BOSS_ROOM_X + 236;
 
     /**
      * The boss's beetle summon through the real {@code Level} (#713): every {@value #SUMMON_CYCLE_FRAMES} frames the summon is

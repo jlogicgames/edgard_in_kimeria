@@ -21,6 +21,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -42,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 58 frames (0.967 s) and keeps the pit at 25; neither may grow without a new decision.
  */
 class KimeriaGameDeathTimingTest {
+    private static final float HUSH_X = RoomEdge.x("forest-4", "forest-hush");
     private static final int HZ = 60, FAST_HZ = 144;
     private static final int HIT_CONTROL_FRAMES = 58, PIT_CONTROL_FRAMES = 25, BEFORE_HIT_CONTROL_FRAMES = 67;
     /** The fifth death of a run alone: 0.9 s longer than a blow, for the child's words to be read (D217, the author 2026-12-10). */
@@ -710,7 +712,7 @@ class KimeriaGameDeathTimingTest {
         assertNull(healer());
         assertNull(level().boss(), "the boss room is left");
         assertEquals("forest-hush", level().currentRoomName(), "the way back (#959): with no ingredient and no coin held, it reaches the first room");
-        assertEquals(3208f, player().position.x, 1f, "the first entrance (forest-hush starts at x 3208)");
+        assertEquals(HUSH_X + 8, player().position.x, 1f, "the first entrance (forest-hush starts at x 3208)");
         assertEquals(0, level().bossRetryOffers().deaths());
         assertEquals(0, level().bossRetryOffers().refusals());
         waitForTheFadeIn();
@@ -761,7 +763,7 @@ class KimeriaGameDeathTimingTest {
         assertNull(healer());
         assertNull(level().boss(), "the boss room is left");
         assertEquals("forest-hush", level().currentRoomName(), "the way back (#959): with no ingredient and no coin held, it reaches the first room");
-        assertEquals(3208f, player().position.x, 1f, "the first entrance (forest-hush starts at x 3208)");
+        assertEquals(HUSH_X + 8, player().position.x, 1f, "the first entrance (forest-hush starts at x 3208)");
         assertFalse(((RoomFade) get("deathFade")).dark());
         frames(HZ);
         Method enter = KimeriaGame.class.getDeclaredMethod("enterNextRoom"); enter.setAccessible(true);

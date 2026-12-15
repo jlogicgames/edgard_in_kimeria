@@ -15,6 +15,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 
 import java.nio.file.Path;
 
@@ -26,13 +27,14 @@ import static org.junit.jupiter.api.Assertions.*;
  * downward: a raised platform has a smaller Y.
  */
 class BossLiftTest {
+    private static final float BOSS_ROOM_X = RoomEdge.x("forest-4", "forest-boss");
     private static final float STEP = HeadlessLevelHarness.STEP;
     private static final float FLOOR = 304;
     private static final float HERO_CENTRE = HeroBody.CENTRE, HERO_FEET = 48;
     private static final float BOSS_CENTRE = 37;
     /** The four platforms' tops at rest (ids 100-103), left to right, and the lower left one's centre. */
     private static final float[] REST_TOPS = {240, 208, 208, 240};
-    private static final float LOW_PLATFORM_X = 2704;
+    private static final float LOW_PLATFORM_X = BOSS_ROOM_X + 144;
     /** A jump reaches about 72 px over the feet (D166); the lowest raised platform is 96 px over the floor. */
     private static final float JUMP_REACH = 72;
 
@@ -150,20 +152,20 @@ class BossLiftTest {
     private boolean sweeping() { return boss.getState() == Boss.State.NORMAL; }
 
     @Test void raisedTheSweepIsJumpedOverOrBackedOffFrom() {
-        sweepAt(2860);
+        sweepAt(BOSS_ROOM_X + 300);
         assertFalse(survives(this::sweeping), "a hero who stands is cut");
-        sweepAt(2860);
+        sweepAt(BOSS_ROOM_X + 300);
         harness.pressed.add(Input.Keys.J);
         harness.held.add(Input.Keys.J);
         assertTrue(survives(this::sweeping), "jumped over");
-        sweepAt(2860);
+        sweepAt(BOSS_ROOM_X + 300);
         harness.held.add(Input.Keys.A);
         assertTrue(survives(this::sweeping), "backed off");
     }
 
     /** A hit in the sweep's first pose starts the counter; the hero stays where he struck from, or backs off. */
     private boolean counter(boolean backOff) {
-        sweepAt(2860);
+        sweepAt(BOSS_ROOM_X + 300);
         boss.collidedWithActor(true);
         assertEquals(Boss.State.HURT, boss.getState());
         if (backOff) harness.held.add(Input.Keys.A);
@@ -176,29 +178,29 @@ class BossLiftTest {
     }
 
     @Test void raisedTheRocksAreAnsweredByMovingSixteenPixelsOffTheShadow() {
-        special(Boss.State.ROCKS, 2920, 2740);
+        special(Boss.State.ROCKS, BOSS_ROOM_X + 360, BOSS_ROOM_X + 180);
         assertFalse(survives(boss::isSpecial), "a hero who stands is hit");
-        special(Boss.State.ROCKS, 2920, 2740);
+        special(Boss.State.ROCKS, BOSS_ROOM_X + 360, BOSS_ROOM_X + 180);
         harness.held.add(Input.Keys.A);
         assertTrue(survives(boss::isSpecial), "keeps moving");
-        special(Boss.State.ROCKS, 2920, 2740);
+        special(Boss.State.ROCKS, BOSS_ROOM_X + 360, BOSS_ROOM_X + 180);
         frames(2 * Math.round(BossAttacks.ROCK_INTERVAL / STEP) + 2);
         place(boss.attacks().rockBounds(2).x + BossAttacks.ROCK_SIZE / 2 - 16, FLOOR);
         assertTrue(survives(boss::isSpecial), "16 px off the last shadow");
     }
 
     @Test void raisedTheRootsAreAnsweredInAGapOrBeyondTheOuterRoots() {
-        special(Boss.State.ROOTS, 2880, 2780);
+        special(Boss.State.ROOTS, BOSS_ROOM_X + 320, BOSS_ROOM_X + 220);
         assertFalse(survives(boss::isSpecial), "a hero who stands is bitten");
-        for (float safe : new float[]{2780 - 16, 2780 + 16, 2780 - 80}) {
-            special(Boss.State.ROOTS, 2880, 2780);
+        for (float safe : new float[]{BOSS_ROOM_X + 220 - 16, BOSS_ROOM_X + 220 + 16, BOSS_ROOM_X + 220 - 80}) {
+            special(Boss.State.ROOTS, BOSS_ROOM_X + 320, BOSS_ROOM_X + 220);
             place(safe, FLOOR);
             assertTrue(survives(boss::isSpecial), "x " + safe);
         }
     }
 
     @Test void raisedTheBlowIsAnsweredMoreThanFortyEightPixelsOut() {
-        float bossX = 2860, reach = BossAttacks.BLOW_WIDTH / 2;
+        float bossX = BOSS_ROOM_X + 300, reach = BossAttacks.BLOW_WIDTH / 2;
         special(Boss.State.BLOW, bossX, bossX - 40);
         assertFalse(survives(boss::isSpecial), "a hero inside the dome is caught");
         special(Boss.State.BLOW, bossX, bossX - 40);
@@ -207,9 +209,9 @@ class BossLiftTest {
     }
 
     @Test void theRoomHasFourLiftsAtTheOldPlatformsPlaces() {
-        fight(2880, 2760);
+        fight(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200);
         assertEquals(4, level.bossLifts().size());
-        float[] xs = {2688, 2752, 2832, 2896};
+        float[] xs = {BOSS_ROOM_X + 128, BOSS_ROOM_X + 192, BOSS_ROOM_X + 272, BOSS_ROOM_X + 336};
         for (int i = 0; i < 4; i++) assertEquals(xs[i], lift(i).getX(), .01f);
         assertTops(0);
         assertTrue(level.bossLiftsAtRest());
@@ -217,7 +219,7 @@ class BossLiftTest {
 
     @Test void aReadyLiftComesFirstWhenTheHeroStandsOnTheFloor() {
         harness.invulnerable = true;
-        assertEquals(Boss.State.LIFT, ready(2880, 2760, FLOOR), "before the roots that place would choose");
+        assertEquals(Boss.State.LIFT, ready(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200, FLOOR), "before the roots that place would choose");
         assertTrue(harness.sounds.contains("boss_lift_call"));
         assertEquals(0, boss.placeSpecials(), "the lift is not counted in the place-chosen cycle (#713)");
         assertTrue(boss.isSpecial() && boss.isPoised());
@@ -225,13 +227,13 @@ class BossLiftTest {
 
     @Test void aHeroOnAPlatformCallsTheRocksNotTheLift() {
         harness.invulnerable = true;
-        assertEquals(Boss.State.ROCKS, ready(2880, LOW_PLATFORM_X, REST_TOPS[0]));
+        assertEquals(Boss.State.ROCKS, ready(BOSS_ROOM_X + 320, LOW_PLATFORM_X, REST_TOPS[0]));
         assertEquals(1, boss.placeSpecials());
     }
 
     @Test void theLiftWaitsForItsOwnClock() {
         harness.invulnerable = true;
-        fight(2880, 2760);
+        fight(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200);
         clock("liftClock", Boss.LIFT_COOLDOWN - .5f);
         clock("specialClock", Boss.SPECIAL_COOLDOWN);
         frames(1);
@@ -240,7 +242,7 @@ class BossLiftTest {
 
     @Test void theWindUpThenTheRiseHoldAndDescentKeepTheCardsTimes() {
         harness.invulnerable = true;
-        assertEquals(Boss.State.LIFT, ready(2880, 2760, FLOOR));
+        assertEquals(Boss.State.LIFT, ready(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200, FLOOR));
         frames(seconds(TrapWarnings.BOSS_LIFT_WARNING_SECONDS) - 2);
         assertTops(0);
         assertTrue(harness.loops.isEmpty(), "nothing moves during the wind-up");
@@ -270,7 +272,7 @@ class BossLiftTest {
         harness.game().trapWarnings().toggle(new Settings(new HeadlessPreferences(
             new FileHandle(directory.resolve("prefs.xml").toFile()))));
         harness.invulnerable = true;
-        assertEquals(Boss.State.LIFT, ready(2880, 2760, FLOOR));
+        assertEquals(Boss.State.LIFT, ready(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200, FLOOR));
         frames(seconds(2 * TrapWarnings.BOSS_LIFT_WARNING_SECONDS) - 2);
         assertFalse(lift(0).isRaised());
         frames(3);
@@ -281,12 +283,12 @@ class BossLiftTest {
 
     @Test void noLiftStartsWhileThePlatformsAreUpAndItsClockRunsOnlyAtRest() {
         harness.invulnerable = true;
-        assertEquals(Boss.State.LIFT, ready(2880, 2760, FLOOR));
+        assertEquals(Boss.State.LIFT, ready(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200, FLOOR));
         frames(seconds(TrapWarnings.BOSS_LIFT_WARNING_SECONDS + BossLift.MOVE_SECONDS) + 2);
         assertFalse(boss.liftReady());
         clock("liftClock", Boss.LIFT_COOLDOWN);
         clock("specialClock", Boss.SPECIAL_COOLDOWN);
-        place(2760, FLOOR);
+        place(BOSS_ROOM_X + 200, FLOOR);
         frames(1);
         assertNotEquals(Boss.State.LIFT, boss.getState(), "never while they are up");
     }
@@ -294,7 +296,7 @@ class BossLiftTest {
     @Test void aRaisedPlatformIsOutOfReachFromTheFloorAndAtRestItIsNot() {
         harness.invulnerable = true;
         assertTrue(REST_TOPS[0] - BossLift.RISE_PX < FLOOR - JUMP_REACH, "the lowest raised top is higher than a jump");
-        assertEquals(Boss.State.LIFT, ready(2880, 2760, FLOOR));
+        assertEquals(Boss.State.LIFT, ready(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200, FLOOR));
         frames(seconds(TrapWarnings.BOSS_LIFT_WARNING_SECONDS + BossLift.MOVE_SECONDS) + 2);
         place(LOW_PLATFORM_X, FLOOR);
         float highest = FLOOR;
@@ -312,7 +314,7 @@ class BossLiftTest {
 
     @Test void aHeroOnARisingPlatformIsCarriedUp() {
         harness.invulnerable = true;
-        fight(2880, 2760);
+        fight(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200);
         clock("liftClock", Boss.LIFT_COOLDOWN);
         clock("specialClock", Boss.SPECIAL_COOLDOWN);
         frames(1);
@@ -325,7 +327,7 @@ class BossLiftTest {
 
     @Test void aRetryAfterADeathFindsThePlatformsAtRestAndTheRumbleStopped() {
         harness.invulnerable = true;
-        assertEquals(Boss.State.LIFT, ready(2880, 2760, FLOOR));
+        assertEquals(Boss.State.LIFT, ready(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200, FLOOR));
         frames(seconds(TrapWarnings.BOSS_LIFT_WARNING_SECONDS) + 5);
         assertTrue(harness.loops.contains("wall_rumble"));
         level.clearCameraEffects();
@@ -338,7 +340,7 @@ class BossLiftTest {
 
     @Test void theBossesDefeatBringsRaisedPlatformsDown() {
         harness.invulnerable = true;
-        assertEquals(Boss.State.LIFT, ready(2880, 2760, FLOOR));
+        assertEquals(Boss.State.LIFT, ready(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200, FLOOR));
         frames(seconds(TrapWarnings.BOSS_LIFT_WARNING_SECONDS + BossLift.MOVE_SECONDS) + 2);
         assertTrue(level.bossLiftsFullyRaised());
         try {
@@ -355,7 +357,7 @@ class BossLiftTest {
 
     @Test void theLiftTakesOneHitAndGoesOn() {
         harness.invulnerable = true;
-        assertEquals(Boss.State.LIFT, ready(2880, 2760, FLOOR));
+        assertEquals(Boss.State.LIFT, ready(BOSS_ROOM_X + 320, BOSS_ROOM_X + 200, FLOOR));
         boss.hitByFireball();
         assertEquals(Boss.MAX_ENERGY - 2, boss.energy());
         assertEquals(Boss.State.LIFT, boss.getState(), "no recoil, no counter");
