@@ -78,6 +78,18 @@ The false honey fungus's `effects.SporeCloud` (D152) is `KIND_SPARK` sparks plus
 7. **Pause by not updating** (no state changes while the game is paused). **Clear with the room**
    (`clear()` on room change, restore or switch-off, as `Torch.restoreState` and `Level` do) so nothing carries over.
 
+## A monster's, a body's or a weapon's effect class
+
+Extend `effects.TwoPoolFx` (#977): it owns the soft pool (`SoftDot`) and the hard pool (`Shaders.whiteQuad()`), the second seeded with
+the class's own `HARD_SEED_MIX`, and their `update`, `render` and `clear`; a class with more to update (`BossFx`, `FireballFx`) overrides
+and calls `super`. Its death is `poof(Poof, x, y)` plus `fall(Fall, x, y, endY)`, a bite or a crumble puffs `dust(Dust, x, floorY)`,
+fire takes it with `steamUp(count, x, y)`: hand them your own numbers and colours as records, never copy the loop, and keep what makes
+the monster itself (its specks, blast, colours) in its own class. Do not merge the two pools or the tables of constants. Every public
+call of the class needs scenes in `EffectSpawnRecordingTest` and a rewritten `baseline/effect-spawns.txt` in the same change; a change
+that must not alter the picture leaves that file byte for byte as it is. Name a base method so that it cannot be reached by a literal of
+another overload (a base `steam(int, float, float)` took the call `steam(100, 150, 1)` from the snail's `steam(float, float, float)`: it
+is `steamUp`). A recipe's methods go in `HOT_METHODS` of `tools/check_allocations.py`.
+
 ## Adding a new kind
 
 `KIND_GRIT` (the ceiling grit of #239, owned by `effects.EnvironmentFx` with the dust) is the

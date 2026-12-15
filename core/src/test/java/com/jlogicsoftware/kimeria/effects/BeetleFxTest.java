@@ -118,6 +118,8 @@ class BeetleFxTest {
         assertTrue(top && leftFoot && rightFoot, "along the whole rim");
     }
 
+    private static final int BURST_FRAMES = 720;   // 3 s at 240 steps a second, over the longest life of a particle
+
     /** D149: every particle of the ground beetle's burst stays inside the dome that kills, over the floor line, all its life. */
     @Test void everyParticleOfTheGroundBurstStaysInsideTheDome() {
         float centreX = 200, floor = 150, halfWidth = BeetleFx.BLAST_WIDTH / 2;
@@ -126,7 +128,8 @@ class BeetleFxTest {
             fx.burst(centreX, floor);
             assertEquals(2, count(fx.soft(), KimeriaParticleSystem.KIND_DOME), "the flash and its core lie on the floor");
             assertEquals(0, count(fx.soft(), KimeriaParticleSystem.KIND_GLOW), "no round flash reaching under it");
-            while (fx.soft().count() + fx.hard().count() > 0) {
+            for (int frame = 0; fx.soft().count() + fx.hard().count() > 0; frame++) {
+                assertTrue(frame < BURST_FRAMES, "the burst ends within 3 s: a pool that is never updated would never empty");
                 for (KimeriaParticleSystem system : new KimeriaParticleSystem[]{fx.soft(), fx.hard()})
                     for (int i = 0; i < system.count(); i++) {
                         float x = system.x(i), y = system.y(i);

@@ -112,12 +112,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     /** The notice in body language: it rises, drums a raised foreleg twice and settles (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {RISE, TAP, RISE, TAP, RISE, CRAWL1};
     private static final float[] NOTICE_SECONDS = {.1f, .08f, .08f, .08f, .08f, .08f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** The wind-up: drawn this many px back, away from the hero (up, at the lip); silk glints per second, running to the spot. */
     private static final float DRAW_BACK = 1, SILK_PER_SECOND = 60;
     /** The leap: this long, on a low arc this high (the body really moves); one silk-line dot per {@code LINE_STEP} px flown. */
@@ -143,7 +138,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     static final String DROP_SOUND = "spider_drop", REEL_SOUND = "spider_reel", SNAP_SOUND = "spider_snap";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES], wallFrames = new TextureRegion[WALL_FRAMES];
-    private final TextureRegion bodyFrame, silkTile, silkTexel;
+    private final TextureRegion silkTile, silkTexel;
     private final Route route;
     private final Rectangle pounceScratch = new Rectangle(), fangScratch = new Rectangle(), nearScratch = new Rectangle(),
         dropScratch = new Rectangle(), selfScratch = new Rectangle();
@@ -158,7 +153,6 @@ public class Spider extends BodyEnemy<Spider.State> {
      * kill (the developer's invulnerability, the victory walk) is not bitten again and again, and the spider always goes on.
      */
     private boolean bitThisLeap;
-    private int noticeStep;
     /** Where it is on its route: the leg, which way it patrols (+1 towards the route's end), and its head on a wall. */
     private int leg, patrolDir, heading;
     private boolean headUp;
@@ -282,10 +276,8 @@ public class Spider extends BodyEnemy<Spider.State> {
         spawn();
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = frameClock = outOfReach = silkDue = flameDue = 0;
-        noticeStep = 0;
+    @Override protected void entered() {
+        frameClock = outOfReach = silkDue = 0;
     }
 
     @Override
@@ -432,12 +424,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
     }
 
@@ -497,13 +484,6 @@ public class Spider extends BodyEnemy<Spider.State> {
     private boolean lostHero(float dt) {
         outOfReach = heroDistanceSquared() > LOSE_RADIUS * LOSE_RADIUS ? outOfReach + dt : 0;
         return outOfReach >= LOSE_SECONDS;
-    }
-
-    /** It stays in its range, but a spider the leap left past an end (#497) may crawl back in, and is never snapped back. */
-    private void clampToRange(float was) {
-        float low = Math.min(rangeNeg, was), high = Math.max(rangePos, was);
-        if (position.x < low) position.x = low;
-        else if (position.x > high) position.x = high;
     }
 
     // ---- the floor pounce (D102) --------------------------------------------------------------------------------------
@@ -568,8 +548,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     private void startWarning() {
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.BITE_WARNING_SECONDS) : TrapWarnings.BITE_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.BITE_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.BITE_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
     }
 
@@ -756,13 +735,6 @@ public class Spider extends BodyEnemy<Spider.State> {
         die();
     }
 
-    /** The sword kills it in any state with the light blood of D65 (the base class); on the body, it crumbles it (D101). */
-    @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) crumble();
-        else super.hitBySword(level);
-    }
-
     /**
      * Killed (by anything): it flips onto its back and stays as a body (D101); the poof follows a moment later. Killed on a wall
      * or its thread, the body is set on the open side, where it was, and falls to the floor below; a thread snaps (D103).
@@ -840,7 +812,7 @@ public class Spider extends BodyEnemy<Spider.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) { renderSnap(batch); renderBody(batch); return; }
+        if (current == State.DEAD || current == State.BURN) { renderSnap(batch); renderBody(batch, frames[DEAD_FRAME]); return; }
         if (isThreadPose()) {
             float y = position.y + bob();
             renderThread(batch, route.threadX[dropSide], route.anchorY[dropSide], y);
@@ -880,23 +852,8 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     /** The body: the flip, the cross-fade into the body sheet, the swing about the belly, and while burning a darkening tint. */
-    private void renderBody(Batch batch) {
-        float lift = deadClock < FLIP_SECONDS ? FLIP_LIFT * MathUtils.sin(MathUtils.PI * deadClock / FLIP_SECONDS) : 0;
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y - lift;
-        float scaleX = facingRight ? 1 : -1;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[DEAD_FRAME], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, flipLift(FLIP_SECONDS, FLIP_LIFT)); }
 
     // ---- authoring ----------------------------------------------------------------------------------------------------
 

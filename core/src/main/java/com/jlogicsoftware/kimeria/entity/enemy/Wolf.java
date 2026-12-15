@@ -93,12 +93,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     /** The notice in body language: ears up, bristled, a paw scraped, bristled again (0.5 s, not scaled by the assist). */
     private static final int[] NOTICE_FRAMES = {ALERT, HACKLE, SCRAPE, HACKLE};
     private static final float[] NOTICE_SECONDS = {.15f, .15f, .1f, .1f};
-    public static final float NOTICE_TOTAL;
-    static {
-        float total = 0;
-        for (float s : NOTICE_SECONDS) total += s;
-        NOTICE_TOTAL = total;
-    }
+    public static final float NOTICE_TOTAL = totalOf(NOTICE_SECONDS);
     /** The chase: top speed (px/s), reached in 0.25 s (the acceleration), and the braking of a stop or a turn (a skid of about 10 px). */
     public static final float CHASE_SPEED = 160, ACCELERATION = 640, BRAKING = 1280;
     /** The gallop's four frames each run this long at full speed (slower while it is still speeding up). */
@@ -178,7 +173,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         READ_SOUND = "wolf_read", POUNCE_SOUND = "wolf_pounce", FLINCH_SOUND = "wolf_flinch", LEAP_SOUND = "wolf_leap";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
-    private final TextureRegion bodyFrame;
     private final Route route;
     private final float spawnX;
     private final Rectangle boxScratch = new Rectangle(), nearScratch = new Rectangle(),
@@ -186,7 +180,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     private float frameClock, senseClock, bayClock, coolClock, breathDue, warningTotal, speed, gallopClock, dustDue, twitchClock = TWITCH_SECONDS;
     private final Rectangle strikeScratch = new Rectangle();
     private boolean trotFrame, cooling, bitePending, bitThisLunge, bayed;
-    private int noticeStep, lastGallopFrame;
+    private int lastGallopFrame;
     // The lunge: from where, to where (the line the wind-up drew), and the jaw box's place last frame, for the sweep.
     private float lungeFromX, lungeToX, lastJawX, lastJawY, slideLeft;
     // The develop (D158): the leg it stands on and the hero stood by, what this jump and this engagement have already had answered.
@@ -294,10 +288,8 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         enter(State.TROT);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = frameClock = breathDue = dustDue = flameDue = markDue = arcDue = 0;
-        noticeStep = 0;
+    @Override protected void entered() {
+        frameClock = breathDue = dustDue = markDue = arcDue = 0;
     }
 
     @Override
@@ -369,13 +361,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         checkVerticalCollisions(level, dt);
     }
 
-    /** It stays in its range, but a wolf the lunge left past an end may trot back in, and is never snapped back. */
-    private void clampToRange(float was) {
-        float low = Math.min(rangeNeg, was), high = Math.max(rangePos, was);
-        if (position.x < low) position.x = low;
-        else if (position.x > high) position.x = high;
-    }
-
     // ---- patrol ----------------------------------------------------------------------------------------------------
 
     private void trot(float dt) {
@@ -425,12 +410,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     private void faceHero() { facingRight = directionToPlayer(facingRight ? 1 : -1) > 0; }
 
     private void notice() {
-        float elapsed = 0;
-        noticeStep = NOTICE_FRAMES.length - 1;
-        for (int i = 0; i < NOTICE_SECONDS.length; i++) {
-            elapsed += NOTICE_SECONDS[i];
-            if (stateClock < elapsed) { noticeStep = i; break; }
-        }
+        noticeStep = stepAt(stateClock, NOTICE_SECONDS);
         if (stateClock >= NOTICE_TOTAL) enter(State.CHASE);
     }
 
@@ -634,8 +614,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         lungeToX = reachableEnd();
         enter(State.WINDUP);
         if (level != null) level.wolfFx().skid(centreX(), floorY(), facingRight ? 1 : -1);
-        TrapWarnings warnings = game.trapWarnings();
-        warningTotal = warnings != null ? warnings.duration(TrapWarnings.BITE_WARNING_SECONDS) : TrapWarnings.BITE_WARNING_SECONDS;
+        warningTotal = warningSeconds(TrapWarnings.BITE_WARNING_SECONDS);
         if (game.playSounds()) game.playSound(warningTotal > TrapWarnings.BITE_WARNING_SECONDS ? WINDUP_LONG_SOUND : WINDUP_SOUND);
         bayClock = 0;
         bayed = false;
@@ -834,14 +813,9 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         float muzzleOffset = way > 0 ? MUZZLE_X : SIDES * PIVOT_X - MUZZLE_X;
         readX = MathUtils.clamp(muzzle - muzzleOffset, rangeNeg, rangePos);
         airAnswered = true;
-        tellTotal = tell(TrapWarnings.WOLF_READ_SECONDS);
+        tellTotal = warningSeconds(TrapWarnings.WOLF_READ_SECONDS);
         enter(State.READ);
         if (game.playSounds()) game.playSound(READ_SOUND);
-    }
-
-    private float tell(float base) {
-        TrapWarnings warnings = game.trapWarnings();
-        return warnings != null ? warnings.duration(base) : base;
     }
 
     /** It brakes and lifts its head after him, marks on the floor where he will land; then it runs there. */
@@ -864,7 +838,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
      * jaws, never its back, are toward him: for a spot behind it, it springs back to it still facing him.
      */
     private void startPounce(Rectangle hero) {
-        float total = tell(TrapWarnings.WOLF_POUNCE_SECONDS), t = total + POUNCE_SECONDS, g = player.gravityPerSecond(), floor = floorY();
+        float total = warningSeconds(TrapWarnings.WOLF_POUNCE_SECONDS), t = total + POUNCE_SECONDS, g = player.gravityPerSecond(), floor = floorY();
         float x = hero.x + hero.width / 2f + player.velocity.x * t;
         float feet = Math.min(floor, hero.y + hero.height + player.velocity.y * t + g * t * t / SIDES);
         float aim = MathUtils.clamp(feet - hero.height / 2f, floor - POUNCE_HIGH, floor - (FRAME_HEIGHT - JAW_CENTRE_Y));
@@ -973,7 +947,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         facingRight = !heroLeft;
         fromX = position.x;
         toX = end;
-        tellTotal = tell(TrapWarnings.WOLF_FLINCH_SECONDS);
+        tellTotal = warningSeconds(TrapWarnings.WOLF_FLINCH_SECONDS);
         enter(State.FLINCH);
         if (game.playSounds()) game.playSound(FLINCH_SOUND);
         return true;
@@ -1069,13 +1043,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
 
-    /** The sword kills it in any state with the light spray of D65 (the base class); on the body, it crumbles it (D101). */
-    @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) crumble();
-        else super.hitBySword(level);
-    }
-
     /** Killed: it drops onto its side and stays as a body (D101); killed in the lunge, the body slides on to the line's end. */
     private void die() {
         slideLeft = current == State.LUNGE ? Math.abs(lungeToX - position.x) : 0;
@@ -1159,7 +1126,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) { renderBody(batch); return; }
+        if (current == State.DEAD || current == State.BURN) { renderBody(batch, frames[DEAD_FRAME]); return; }
         float dx = current == State.WINDUP || current == State.HOLD ? (facingRight ? -DRAW_BACK : DRAW_BACK) : 0;
         TextureRegion frame = frames[frameIndex()];
         float lift = current == State.HOP ? HOP_LIFT * MathUtils.sin(MathUtils.PI * Math.min(1, stateClock / HOP_SECONDS)) : 0;
@@ -1169,23 +1136,11 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     }
 
     /** The body: the drop, the cross-fade into the body sheet, the twitch, and while burning a darkening tint. */
-    private void renderBody(Batch batch) {
-        float lift = deadClock < FLIP_SECONDS ? FLIP_LIFT * MathUtils.sin(MathUtils.PI * deadClock / FLIP_SECONDS) : 0;
-        float shift = twitch(), y = position.y - lift;
-        float drawX = facingRight ? position.x + shift : position.x + SIDES * PIVOT_X + shift;
-        float width = facingRight ? FRAME_WIDTH : -FRAME_WIDTH;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[DEAD_FRAME], drawX, y, width, FRAME_HEIGHT);
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, width, FRAME_HEIGHT);
-        }
-        batch.setPackedColor(saved);
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) {
+        float shift = twitch(), y = position.y - flipLift(FLIP_SECONDS, FLIP_LIFT);
+        if (facingRight) batch.draw(frame, position.x + shift, y, FRAME_WIDTH, FRAME_HEIGHT);
+        else batch.draw(frame, position.x + SIDES * PIVOT_X + shift, y, -FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     // ---- load-time checks (D115, D158) ---------------------------------------------------------------------------------

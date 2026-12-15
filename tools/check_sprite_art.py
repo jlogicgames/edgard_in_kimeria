@@ -45,30 +45,12 @@ ALLOWED = {
     ('effects/Torch.java', 'render', 'particle'): 'live simulated flame/smoke particles around a separate torch sprite',
     ('effects/EnvironmentFx.java', 'render', 'particle'): 'simulated jump dust puff (#239, approved particle category): lives 0.4 s, depicts no object',
     ('effects/EnvironmentFx.java', 'render', 'quad'): 'simulated falling ceiling grit (#239, approved particle category): 1 to 2 px specks, depict no object',
-    ('effects/FireballFx.java', 'render', 'particle'): 'fireball hit halos (#397, approved particle category): one warm additive light per hit that lives at most 0.3 s, depicts no object',
-    ('effects/FireballFx.java', 'render', 'quad'): 'fireball trail flame and sparks as 1 to 3 px squares that shrink out (#397, approved particle category): live at most 0.38 s, depict no object; the ball is the authored fireball sprite',
+    ('effects/TwoPoolFx.java', 'render', 'particle'): "the soft pool (soft additive and smoke dots, no object) of the effect classes listed in TWO_POOL_SUBCLASSES and of no other: the gate fails a class that extends TwoPoolFx without an entry there, so what this base may draw is what those entries argue (#977)",
+    ('effects/TwoPoolFx.java', 'render', 'quad'): "the hard pool (1 to 4 px squares, no object) of the effect classes listed in TWO_POOL_SUBCLASSES and of no other: the gate fails a class that extends TwoPoolFx without an entry there, so what this base may draw is what those entries argue (#977)",
     ('effects/RingPool.java', 'render', 'quad'): 'the fireball impact ring (#397), the pickup ring (#402) and the false honey fungus burst ring (D152) through the existing shockwave.frag, like ShockwaveEffect: a time-varying shader ring that lives at most 0.5 s, depicts no object',
     ('effects/FireballFx.java', 'drawBallHalo', 'particle'): 'the warm light around the flying fireball (#397), like the torch glow: one additive light quad under the authored fireball sprite, depicts no object',
     ('effects/LeafFx.java', 'render', 'quad'): 'falling leaf ambience (#473, particles approved by the author on 2026-11-18; colours in the near leaf greens of D120, #602): 5 to 6 px thin plates that sway and flip, live 9 to 14 s, drift down a Forest room as scenery and depict no object the hero meets, hits or collects (the trees, branches and traps are authored sprites)',
     ('effects/CrownGlintFx.java', 'render', 'quad'): "the wind's gust glints (#593, D163, approved particle category): 1 px high runs of light covering a few dozen leaf pixels of the authored crown and parallax sprites as a gust passes, live at most 0.54 s, move nothing and depict no object; the leaf shape under it is the authored art",
-    ('effects/BeetleFx.java', 'render', 'particle'): "the beetle's burst flash, steam and death poof (#327, D100, particle category): soft additive and smoke dots that live at most 0.55 s, depict no object; the beetle is the authored monster-beetle sprite",
-    ('effects/BeetleFx.java', 'render', 'quad'): "the beetle's wind-up specks, burst spray and death shell chips as 1 to 3 px squares (#327, D100, particle category, like the fireball sparks): live at most 0.4 s, depict no object; the beetle is the authored monster-beetle sprite",
-    ('effects/SpiderFx.java', 'render', 'particle'): "the spider's fang glints, bite dust and death poof (#328, D102, particle category): soft additive and smoke dots that live at most 0.55 s, depict no object; the spider is the authored monster-spider sprite",
-    ('effects/SpiderFx.java', 'render', 'quad'): "the spider's wind-up silk glints, leap silk line and leg flecks as 1 px squares (#328, D102, particle category, like the beetle's specks): live at most 0.45 s, depict no object; the spider is the authored monster-spider sprite",
-    ('effects/SnailFx.java', 'render', 'particle'): "the snail's swelling gob glow, the steam of a burnt gob and its death poof (#329, D106, particle category): soft additive and smoke dots that live at most 0.55 s, depict no object; the snail and its gob are the authored monster-snail sprite",
-    ('effects/SnailFx.java', 'render', 'quad'): "the snail's wind-up specks, the gob's drips, splat droplets and smear, and its shell chips as 1 to 2 px squares (#329, D106, particle category, like the spider's glints): live at most 0.45 s, depict no object; the snail and its gob are the authored monster-snail sprite",
-    ('effects/HedgehogFx.java', 'render', 'particle'): "the hedgehog's death poof (#950, D221, particle category): soft smoke dots that live at most 0.55 s, depict no object; the hedgehog, soft and rolled up, is the authored monster-hedgehog sprite",
-    ('effects/HedgehogFx.java', 'render', 'quad'): "the hedgehog's roll-up specks, the sword's clink sparks and its death chips as 1 px squares (#950, D221, particle category, like the snail's specks): live at most 0.45 s, depict no object; the hedgehog is the authored monster-hedgehog sprite",
-    ('effects/MagpieFx.java', 'render', 'particle'): "the magpie's cone-burst dust, the steam of a burnt cone and its death poof (#949, D221, particle category): soft additive and smoke dots that live at most 0.55 s, depict no object; the magpie and its cone are the authored monster-magpie sprite",
-    ('effects/MagpieFx.java', 'render', 'quad'): "the magpie's cone sparks, cut scales and feather chips as 1 to 2 px squares (#949, D221, particle category, like the snail's shell chips): live at most 0.45 s, depict no object; the magpie and its cone are the authored monster-magpie sprite",
-    ('effects/OwlFx.java', 'render', 'particle'): "the owl's dive feather glow, its death poof and the burn smoke (#955, D250, particle category): soft additive and smoke dots that live at most 0.55 s, depict no object; the owl is the authored monster-owl sprite",
-    ('effects/OwlFx.java', 'render', 'quad'): "the owl's shed feather flecks and death feather chips as 1 to 2 px squares (#955, D250, particle category, like the magpie's feather chips): live at most 0.5 s, depict no object; the owl is the authored monster-owl sprite",
-    ('effects/WolfFx.java', 'render', 'particle'): "the wolf's bite jaw glints, skid and bite dust and death poof (#331, D115, particle category): soft additive and smoke dots that live at most 0.55 s, depict no object; the wolf is the authored monster-wolf sprite",
-    ('effects/WolfFx.java', 'render', 'quad'): "the wolf's wind-up breath streaks and death fur flecks as 1 px squares (#331, D115, particle category, like the spider's glints): live at most 0.45 s, depict no object; the wolf is the authored monster-wolf sprite",
-    ('effects/BossFx.java', 'render', 'particle'): "the white flash of the forest boss's blow (#625, D157, particle category, approved by the author on the card): soft additive half glows that live at most 0.12 s, depict no object; the boss is the authored Boss sprite",
-    ('effects/BossFx.java', 'render', 'quad'): "the blow's wind-up specks, yellow-green halo, spray and chips, and the soil and bark flecks of the boss's roots as 1 to 4 px squares (#625, D157, particle category, like the beetle's burst): live at most 0.5 s, depict no object; the boss and the roots are authored sprites",
-    ('effects/RemainsFx.java', 'render', 'particle'): "a monster body's crumble dust, burn glow and burnt wisp (D101, #478, particle category): soft additive and smoke dots that live at most 0.7 s, depict no object; the body is the monster's authored decor sprite",
-    ('effects/RemainsFx.java', 'render', 'quad'): "a monster body's crumble chips and burn flames as 1 to 3 px squares (D101, #478, particle category, like the fireball sparks): live at most 0.6 s, depict no object; the body is the monster's authored decor sprite",
     ('effects/FlightFx.java', 'render', 'quad'): 'the 2.5 to 3 px trail and landing sparks behind a flying sprite (D132, the same approved particle category as the pickup sparks): live at most 0.2 s, depict no object; the thing that flies is always an authored sprite region passed to start()',
     ('effects/PickupSparksFx.java', 'render', 'quad'): 'the pickup spark burst as 1 to 3 px squares that shrink out (#402, approved particle category, like the fireball sparks): live at most 0.6 s, depict no object; the item is the authored sprite',
     ('effects/PortalFx.java', 'render', 'particle'): 'the soft violet light of the room-exit portal (#552, D123, approved particle category, behaviour of the pixelfx portal): additive dots that live at most 2.4 s round the exit rectangle, depict no object the hero meets or collects; the exit itself is a Tiled trigger with no sprite',
@@ -105,6 +87,22 @@ ALLOWED = {
 GRID_CONSTRUCTORS = frozenset({'meshgrid', 'mgrid', 'ogrid', 'indices', 'fromfunction'})
 RANGE_CONSTRUCTORS = frozenset({'arange', 'linspace'})
 PICTURE_LIBRARIES = ('PIL', 'imageio', 'cv2', 'skimage')
+# The classes that extend TwoPoolFx, whose render draws the soft and the hard pool (see the two entries above); one argued entry each.
+TWO_POOL_USE = re.compile(r'\bextends\s+(?:[\w.]+\.)?TwoPoolFx\b|\bnew\s+(?:[\w.]+\.)?TwoPoolFx\s*\(')
+NESTED_CLASS = re.compile(r'\bclass\b[^{;]*\{(?:.|\n)*\bclass\b')
+TWO_POOL_SUBCLASSES = {
+    'effects/BeetleFx.java': "the beetle's burst flash, steam and death poof (#327, D100) as soft dots that live at most 0.6 s, and its wind-up specks, burst spray, embers and death shell chips as 1 to 4 px squares that live at most 0.45 s; none depicts an object, the beetle is the authored monster-beetle sprite",
+    'effects/BossFx.java': "the forest boss's blow and head-stomp blast (#625, D157, D204): soft flash, blobs and smoke that live at most 0.95 s, and specks, sparks, embers, bark chunks (at most 0.8 s), soil and bark flecks as 1 to 5 px squares; none depicts an object, the boss and its roots are authored sprites",
+    'effects/FireballFx.java': "the fireball's hit halos (soft additive, at most 0.3 s) and its trail flame and sparks as 1 to 3 px squares that shrink out (at most 0.44 s) (#397); none depicts an object, the ball is the authored fireball sprite and its impact ring is RingPool's",
+    'effects/HedgehogFx.java': "the hedgehog's death poof as soft smoke dots that live at most 0.55 s, and its roll-up specks, the sword's clink sparks and death chips as 1 px squares that live at most 0.45 s (#950, D221); none depicts an object, the hedgehog is an authored sprite",
+    'effects/MagpieFx.java': "the magpie's cone-burst dust, the steam of a burnt cone and its death poof as soft dots that live at most 0.55 s, and the cone's sparks, cut scales and feathers as 1 to 2.5 px squares that live at most 0.6 s (#949, D221); none depicts an object, the magpie and its cone are authored sprites",
+    'effects/OwlFx.java': "the owl's death poof as soft smoke dots that live at most 0.55 s, and its shed and launch feathers and death feathers as 1 to 2 px squares that live at most 0.65 s (#955, D250); none depicts an object, the owl is the authored monster-owl sprite",
+    'effects/RemainsFx.java': "a monster body's crumble dust, burn glow and burnt wisp as soft dots that live at most 0.7 s, and its crumble chips and burn flames as 1 to 3 px squares that live at most 0.6 s (D101, #478); none depicts an object, the body is the monster's authored decor sprite",
+    'effects/SnailFx.java': "the snail's swelling gob glow, the steam of a burnt gob and its death poof as soft dots that live at most 0.55 s, and its wind-up specks, drips, droplets, smear and shell chips as 1 to 2 px squares that live at most 0.45 s (#329, D106); none depicts an object, the snail and gob are authored sprites",
+    'effects/SpiderFx.java': "the spider's fang glints, bite dust and death poof as soft dots that live at most 0.55 s, and its silk glints, silk line, shed specks and leg flecks as 1 px squares that live at most 0.55 s (#328, D102); none depicts an object, the spider is an authored sprite",
+    'effects/WolfFx.java': "the wolf's jaw glints, skid and bite dust and death poof as soft dots that live at most 0.55 s, and its breath streaks, floor marks, arc glints and fur flecks as 1 to 2 px squares that live at most 0.45 s (#331, D115, D158); none depicts an object, the wolf is an authored sprite",
+}
+
 ART_SCRIPT_EXCEPTIONS = {}  # empty: no procedural art script is allowed today (the loading screen's arms are hand-typed pixel art now)
 # Pictures only the web build ships: the desktop and Android builds leave each out with an exclude(...) call. path -> what it is.
 WEB_ONLY_ASSETS = {}  # empty: since the closed book (#921) every build ships every picture
@@ -138,6 +136,8 @@ def violations(path, source):
     spans = methods(code)
     declarations = {m.start(1) for m in METHOD.finditer(code)}
     result = []
+    if TWO_POOL_USE.search(code) and not (path in TWO_POOL_SUBCLASSES and len(TWO_POOL_USE.findall(code)) == 1 and not NESTED_CLASS.search(code)):
+        result.append(f'{path}: extends TwoPoolFx, whose render draws particles and squares; list it in TWO_POOL_SUBCLASSES with its own argued reason (one top-level class, no nested, qualified or anonymous TwoPoolFx)')
     for kind, pattern in RULES.items():
         for match in pattern.finditer(code):
             if match.start() in declarations:
@@ -451,6 +451,19 @@ def image_contracts(root):
     return issues + parallax_contracts(root)
 
 
+def two_pool_registry_issues(root, registry=None):
+    """Each TWO_POOL_SUBCLASSES entry names a live class that still extends TwoPoolFx and argues itself in at least MIN_REASON_CHARS."""
+    registry = TWO_POOL_SUBCLASSES if registry is None else registry
+    issues = []
+    for path, reason in registry.items():
+        file = root / BASE / path
+        if not file.is_file() or not re.search(r'\bextends\s+TwoPoolFx\b', code_only(file.read_text(encoding='utf-8'))):
+            issues.append(f'{path}: listed in TWO_POOL_SUBCLASSES but does not extend TwoPoolFx')
+        if len(reason) < MIN_REASON_CHARS:
+            issues.append(f'{path}: its TWO_POOL_SUBCLASSES reason is under {MIN_REASON_CHARS} characters')
+    return issues
+
+
 def check(root):
     directory = root / BASE
     if not directory.is_dir():
@@ -458,6 +471,8 @@ def check(root):
     issues = []
     for path in sorted(directory.rglob('*.java')):
         issues.extend(violations(path.relative_to(directory).as_posix(), path.read_text(encoding='utf-8')))
+    if (root / BASE / 'effects/TwoPoolFx.java').is_file():
+        issues.extend(two_pool_registry_issues(root))
     for name in EXPORT_DIRS:
         for path in sorted((root / name).rglob('*.py')):
             relative, source = path.relative_to(root).as_posix(), path.read_text(encoding='utf-8')

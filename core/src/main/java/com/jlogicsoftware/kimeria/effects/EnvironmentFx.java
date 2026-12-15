@@ -22,40 +22,41 @@ public final class EnvironmentFx {
     public static final float GRIT_EMIT_SECONDS = .6f;
     private static final long GRIT_SEED_MIX = 0x9E3779B97F4A7C15L;
 
+    /** Dust that rises off the floor and drifts away from the middle: its life, drift speed, rise, size and how far over the floor it is born. */
+    private record Rise(float lifeMin, float lifeMax, float driftSpeed, float riseMin, float riseMax, float size, float lift) {}
+    /** Chips thrown out and down to the floor from the given height, in colours picked at random. */
+    private record Chips(float lifeMin, float lifeMax, float speed, float startRise, float sizeMin, float sizeMax, float[] colours) {}
+    /** Specks that lie on the floor, this far wider than what fell. */
+    private record Debris(float overhang, float sizeMin, float sizeMax, float lifeMin, float lifeMax, float[] colours) {}
+
     private static final float DUST_START_SPREAD_PX = 8, DUST_SIZE_PX = 3;
-    private static final float DUST_LIFE_MIN = .25f, DUST_LIFE_MAX = .4f;
-    private static final float DUST_RISE_MIN = 10, DUST_RISE_MAX = 22, DUST_DRIFT_SPEED = 25;
     private static final float[] DUST_COLORS = {.357f, .345f, .439f, .604f, .592f, .678f, .847f, .839f, .910f};
+    private static final Rise PUFF = new Rise(.25f, .4f, 25, 10, 22, DUST_SIZE_PX, 0);
 
     /** A falling stone's landing: dust puffs along its width, flying chips and debris that lingers on the floor, then fades. */
     public static final int STONE_DUST = 10, STONE_CHIPS = 8, STONE_DEBRIS = 6;
-    private static final float STONE_DUST_LIFE_MIN = .35f, STONE_DUST_LIFE_MAX = .6f, STONE_DUST_SIZE_PX = 4;
-    private static final float STONE_DUST_RISE_MIN = 14, STONE_DUST_RISE_MAX = 30, STONE_DUST_DRIFT_SPEED = 40;
-    private static final float STONE_CHIP_LIFE_MIN = .25f, STONE_CHIP_LIFE_MAX = .45f, STONE_CHIP_SPEED = 90;
-    private static final float STONE_CHIP_START_RISE_PX = 10, STONE_CHIP_SIZE_MIN = 1.5f, STONE_CHIP_SIZE_MAX = 2.5f;
-    private static final float STONE_DEBRIS_LIFE_MIN = 2f, STONE_DEBRIS_LIFE_MAX = 3f;
-    private static final float STONE_DEBRIS_SIZE_MIN = 1, STONE_DEBRIS_SIZE_MAX = 2;
+    private static final float STONE_DUST_SIZE_PX = 4, STONE_DEBRIS_OVERHANG_PX = 6;
+    private static final Rise STONE_RISE = new Rise(.35f, .6f, 40, 14, 30, STONE_DUST_SIZE_PX, STONE_DUST_SIZE_PX / 2f);
     /** Stone greys of the trap sprite: dark, mid, light. */
     private static final float[] CHIP_COLORS = {.357f, .345f, .439f, .478f, .467f, .553f, .604f, .592f, .678f};
+    private static final Chips STONE_CHIP = new Chips(.25f, .45f, 90, 10, 1.5f, 2.5f, CHIP_COLORS);
+    private static final Debris STONE_DEBRIS_LOOK = new Debris(STONE_DEBRIS_OVERHANG_PX, 1, 2, 2, 3, CHIP_COLORS);
 
     /**
      * A falling branch's landing (#443, D155), lighter than the stone's: dust puffs along its width, bark chips thrown out and
      * down, violet leaves that flutter to the floor and a few specks of debris that lie there, then fade.
      */
     public static final int BRANCH_DUST = 6, BRANCH_CHIPS = 6, BRANCH_LEAVES = 5, BRANCH_DEBRIS = 4;
-    private static final float BRANCH_DUST_LIFE_MIN = .3f, BRANCH_DUST_LIFE_MAX = .5f;
-    private static final float BRANCH_DUST_RISE_MIN = 10, BRANCH_DUST_RISE_MAX = 22, BRANCH_DUST_DRIFT_SPEED = 30;
-    private static final float BRANCH_CHIP_LIFE_MIN = .25f, BRANCH_CHIP_LIFE_MAX = .45f, BRANCH_CHIP_SPEED = 80;
-    private static final float BRANCH_CHIP_START_RISE_PX = 9, BRANCH_CHIP_SIZE_MIN = 1, BRANCH_CHIP_SIZE_MAX = 2;
+    private static final Rise BRANCH_RISE = new Rise(.3f, .5f, 30, 10, 22, DUST_SIZE_PX, DUST_SIZE_PX / 2f);
     private static final float BRANCH_LEAF_LIFE_MIN = .5f, BRANCH_LEAF_LIFE_MAX = .9f, BRANCH_LEAF_RISE_MIN = 12, BRANCH_LEAF_RISE_MAX = 22;
     private static final float BRANCH_LEAF_SIZE_MIN = 3, BRANCH_LEAF_SIZE_MAX = 4, BRANCH_LEAF_DRIFT_PX = 8;
     private static final float BRANCH_LEAF_SWAY_MIN = 2, BRANCH_LEAF_SWAY_MAX = 4;
     /** A leaf ends with its centre this fraction of its long side above the floor, so no tilt of it reaches below. */
     private static final float BRANCH_LEAF_REST_FRACTION = .6f;
-    private static final float BRANCH_DEBRIS_LIFE_MIN = 1.5f, BRANCH_DEBRIS_LIFE_MAX = 2.5f, BRANCH_DEBRIS_OVERHANG_PX = 4;
-    private static final float BRANCH_DEBRIS_SIZE_MIN = 1, BRANCH_DEBRIS_SIZE_MAX = 2;
     /** The falling branch's lighter barks (branch.grid {@code w a8703a}, {@code 5 937049}): its dark bark vanishes on the forest's `2c3f66`. */
     private static final float[] BRANCH_BARK_COLORS = {.659f, .439f, .227f, .576f, .439f, .286f};
+    private static final Chips BRANCH_CHIP = new Chips(.25f, .45f, 80, 9, 1, 2, BRANCH_BARK_COLORS);
+    private static final Debris BRANCH_DEBRIS_LOOK = new Debris(4, 1, 2, 1.5f, 2.5f, BRANCH_BARK_COLORS);
     /** Its leaves (branch.grid {@code V a98ae0}, {@code v 3b2a5c}), taken in turn so most read on the dark backdrop. */
     private static final float[] BRANCH_LEAF_COLORS = {.663f, .541f, .878f, .231f, .165f, .361f};
 
@@ -116,22 +117,49 @@ public final class EnvironmentFx {
     private static float range(RandomXS128 random, float min, float max) { return min + random.nextFloat() * (max - min); }
 
     /** Six smoke puffs rising from the hero's feet ({@code feetY} is the floor line, larger Y is lower). */
-    public void dustPuff(float feetX, float feetY) { puff(feetX, feetY, DUST_PER_PUFF); }
+    public void dustPuff(float feetX, float feetY) { rise(PUFF, DUST_PER_PUFF, feetX, DUST_START_SPREAD_PX, feetY); }
 
     /** {@value #DUST_PER_LANDING} puffs of the same dust where the hero lands (same floor-line rule as {@link #dustPuff}). */
-    public void landingPuff(float feetX, float feetY) { puff(feetX, feetY, DUST_PER_LANDING); }
+    public void landingPuff(float feetX, float feetY) { rise(PUFF, DUST_PER_LANDING, feetX, DUST_START_SPREAD_PX, feetY); }
 
-    private void puff(float feetX, float feetY, int count) {
+    /** {@code count} puffs of dust along {@code centreX} plus or minus {@code half}, rising off {@code floorY}. */
+    private void rise(Rise r, int count, float centreX, float half, float floorY) {
         RandomXS128 random = dust.random();
         for (int n = 0; n < count; n++) {
-            float startX = feetX + range(random, -DUST_START_SPREAD_PX, DUST_START_SPREAD_PX);
-            float life = range(random, DUST_LIFE_MIN, DUST_LIFE_MAX);
-            float away = startX < feetX ? -1 : 1;
-            float endX = startX + away * DUST_DRIFT_SPEED * life;
-            float endY = feetY - range(random, DUST_RISE_MIN, DUST_RISE_MAX) * life;
+            float startX = centreX + range(random, -half, half);
+            float life = range(random, r.lifeMin, r.lifeMax);
+            float away = startX < centreX ? -1 : 1;
+            float endX = startX + away * r.driftSpeed * life;
+            float endY = floorY - range(random, r.riseMin, r.riseMax) * life;
             int c = random.nextInt(DUST_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
-            dust.spawn(KimeriaParticleSystem.KIND_SMOKE, startX, feetY, endX, endY, life, DUST_SIZE_PX,
+            dust.spawn(KimeriaParticleSystem.KIND_SMOKE, startX, floorY - r.lift, endX, endY, life, r.size,
                 DUST_COLORS[c], DUST_COLORS[c + GREEN], DUST_COLORS[c + BLUE]);
+        }
+    }
+
+    /** {@code count} chips thrown out of the width {@code half} round {@code centreX} and down to land on {@code floorY}. */
+    private void chips(Chips k, int count, float centreX, float half, float floorY) {
+        RandomXS128 random = grit.random();
+        for (int n = 0; n < count; n++) {
+            float startX = centreX + range(random, -half, half);
+            float away = startX < centreX ? -1 : 1;
+            float life = range(random, k.lifeMin, k.lifeMax);
+            float size = range(random, k.sizeMin, k.sizeMax);
+            int c = random.nextInt(k.colours.length / COLOR_STRIDE) * COLOR_STRIDE;
+            grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, floorY - k.startRise, startX + away * k.speed * life * random.nextFloat(), floorY - size / 2f,
+                life, size, k.colours[c], k.colours[c + GREEN], k.colours[c + BLUE]);
+        }
+    }
+
+    /** {@code count} specks that lie on {@code floorY} under {@code centreX} plus or minus {@code half} and the look's overhang. */
+    private void debris(Debris d, int count, float centreX, float half, float floorY) {
+        RandomXS128 random = grit.random();
+        for (int n = 0; n < count; n++) {
+            float x = centreX + range(random, -half - d.overhang, half + d.overhang);
+            float size = range(random, d.sizeMin, d.sizeMax);
+            int c = random.nextInt(d.colours.length / COLOR_STRIDE) * COLOR_STRIDE;
+            grit.spawn(KimeriaParticleSystem.KIND_GRIT, x, floorY - size / 2f, x, floorY - size / 2f, range(random, d.lifeMin, d.lifeMax), size,
+                d.colours[c], d.colours[c + GREEN], d.colours[c + BLUE]);
         }
     }
 
@@ -141,36 +169,9 @@ public final class EnvironmentFx {
      */
     public void stoneImpact(float centerX, float floorY, float width) {
         float half = width / 2f;
-        RandomXS128 random = dust.random();
-        for (int n = 0; n < STONE_DUST; n++) {
-            float startX = centerX + range(random, -half, half);
-            float life = range(random, STONE_DUST_LIFE_MIN, STONE_DUST_LIFE_MAX);
-            float away = startX < centerX ? -1 : 1;
-            float endX = startX + away * STONE_DUST_DRIFT_SPEED * life;
-            float endY = floorY - range(random, STONE_DUST_RISE_MIN, STONE_DUST_RISE_MAX) * life;
-            int c = random.nextInt(DUST_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
-            dust.spawn(KimeriaParticleSystem.KIND_SMOKE, startX, floorY - STONE_DUST_SIZE_PX / 2f, endX, endY, life,
-                STONE_DUST_SIZE_PX, DUST_COLORS[c], DUST_COLORS[c + GREEN], DUST_COLORS[c + BLUE]);
-        }
-        random = grit.random();
-        for (int n = 0; n < STONE_CHIPS; n++) {
-            float startX = centerX + range(random, -half, half);
-            float away = startX < centerX ? -1 : 1;
-            float life = range(random, STONE_CHIP_LIFE_MIN, STONE_CHIP_LIFE_MAX);
-            float size = range(random, STONE_CHIP_SIZE_MIN, STONE_CHIP_SIZE_MAX);
-            int c = random.nextInt(CHIP_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, floorY - STONE_CHIP_START_RISE_PX,
-                startX + away * STONE_CHIP_SPEED * life * random.nextFloat(), floorY - size / 2f, life, size,
-                CHIP_COLORS[c], CHIP_COLORS[c + GREEN], CHIP_COLORS[c + BLUE]);
-        }
-        for (int n = 0; n < STONE_DEBRIS; n++) {
-            float x = centerX + range(random, -half - 6, half + 6);
-            float size = range(random, STONE_DEBRIS_SIZE_MIN, STONE_DEBRIS_SIZE_MAX);
-            int c = random.nextInt(CHIP_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, x, floorY - size / 2f, x, floorY - size / 2f,
-                range(random, STONE_DEBRIS_LIFE_MIN, STONE_DEBRIS_LIFE_MAX), size,
-                CHIP_COLORS[c], CHIP_COLORS[c + GREEN], CHIP_COLORS[c + BLUE]);
-        }
+        rise(STONE_RISE, STONE_DUST, centerX, half, floorY);
+        chips(STONE_CHIP, STONE_CHIPS, centerX, half, floorY);
+        debris(STONE_DEBRIS_LOOK, STONE_DEBRIS, centerX, half, floorY);
     }
 
     /**
@@ -179,28 +180,9 @@ public final class EnvironmentFx {
      */
     public void branchImpact(float centerX, float floorY, float width) {
         float half = width / 2f;
-        RandomXS128 random = dust.random();
-        for (int n = 0; n < BRANCH_DUST; n++) {
-            float startX = centerX + range(random, -half, half);
-            float life = range(random, BRANCH_DUST_LIFE_MIN, BRANCH_DUST_LIFE_MAX);
-            float away = startX < centerX ? -1 : 1;
-            float endX = startX + away * BRANCH_DUST_DRIFT_SPEED * life;
-            float endY = floorY - range(random, BRANCH_DUST_RISE_MIN, BRANCH_DUST_RISE_MAX) * life;
-            int c = random.nextInt(DUST_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
-            dust.spawn(KimeriaParticleSystem.KIND_SMOKE, startX, floorY - DUST_SIZE_PX / 2f, endX, endY, life,
-                DUST_SIZE_PX, DUST_COLORS[c], DUST_COLORS[c + GREEN], DUST_COLORS[c + BLUE]);
-        }
-        random = grit.random();
-        for (int n = 0; n < BRANCH_CHIPS; n++) {
-            float startX = centerX + range(random, -half, half);
-            float away = startX < centerX ? -1 : 1;
-            float life = range(random, BRANCH_CHIP_LIFE_MIN, BRANCH_CHIP_LIFE_MAX);
-            float size = range(random, BRANCH_CHIP_SIZE_MIN, BRANCH_CHIP_SIZE_MAX);
-            int c = random.nextInt(BRANCH_BARK_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, startX, floorY - BRANCH_CHIP_START_RISE_PX,
-                startX + away * BRANCH_CHIP_SPEED * life * random.nextFloat(), floorY - size / 2f, life, size,
-                BRANCH_BARK_COLORS[c], BRANCH_BARK_COLORS[c + GREEN], BRANCH_BARK_COLORS[c + BLUE]);
-        }
+        rise(BRANCH_RISE, BRANCH_DUST, centerX, half, floorY);
+        chips(BRANCH_CHIP, BRANCH_CHIPS, centerX, half, floorY);
+        RandomXS128 random = grit.random();
         for (int n = 0; n < BRANCH_LEAVES; n++) {
             float startX = centerX + range(random, -half, half);
             float away = startX < centerX ? -1 : 1;
@@ -212,14 +194,7 @@ public final class EnvironmentFx {
                 range(random, BRANCH_LEAF_SWAY_MIN, BRANCH_LEAF_SWAY_MAX), random.nextFloat(),
                 BRANCH_LEAF_COLORS[c], BRANCH_LEAF_COLORS[c + GREEN], BRANCH_LEAF_COLORS[c + BLUE]);
         }
-        for (int n = 0; n < BRANCH_DEBRIS; n++) {
-            float x = centerX + range(random, -half - BRANCH_DEBRIS_OVERHANG_PX, half + BRANCH_DEBRIS_OVERHANG_PX);
-            float size = range(random, BRANCH_DEBRIS_SIZE_MIN, BRANCH_DEBRIS_SIZE_MAX);
-            int c = random.nextInt(BRANCH_BARK_COLORS.length / COLOR_STRIDE) * COLOR_STRIDE;
-            grit.spawn(KimeriaParticleSystem.KIND_GRIT, x, floorY - size / 2f, x, floorY - size / 2f,
-                range(random, BRANCH_DEBRIS_LIFE_MIN, BRANCH_DEBRIS_LIFE_MAX), size,
-                BRANCH_BARK_COLORS[c], BRANCH_BARK_COLORS[c + GREEN], BRANCH_BARK_COLORS[c + BLUE]);
-        }
+        debris(BRANCH_DEBRIS_LOOK, BRANCH_DEBRIS, centerX, half, floorY);
     }
 
     /** {@value #BARK_CHIPS} bark chips from the snag at ({@code x}, {@code y}), falling (larger Y is lower) and drifting out. */

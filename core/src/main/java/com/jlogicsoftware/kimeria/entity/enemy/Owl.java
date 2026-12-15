@@ -91,7 +91,6 @@ public class Owl extends BodyEnemy<Owl.State> {
     private static final Hitbox STANDING_HITBOX = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT), LYING_HITBOX = Hitbox.rect(LYING_X, LYING_Y, LYING_WIDTH, LYING_HEIGHT);
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES + 1];
-    private final TextureRegion bodyFrame;
     private final float spawnX, spawnY, phase;
     private final boolean trunkLeft;
     private final Rectangle boxScratch = new Rectangle();
@@ -152,19 +151,9 @@ public class Owl extends BodyEnemy<Owl.State> {
     private void startClock() {
         current = State.SHUT;
         stateClock = phase;
-        warningTotal = sampleWarning();
+        warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (stateClock >= SHUT_SECONDS) { current = State.LIDS; stateClock -= SHUT_SECONDS; }
         if (current == State.LIDS && stateClock >= warningTotal) { current = State.OPEN; stateClock -= warningTotal; }
-    }
-
-    private float sampleWarning() {
-        TrapWarnings warnings = game.trapWarnings();
-        return warnings != null ? warnings.duration(TrapWarnings.DEFAULT_WARNING_SECONDS) : TrapWarnings.DEFAULT_WARNING_SECONDS;
-    }
-
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = flameDue = 0;
     }
 
     @Override
@@ -208,7 +197,7 @@ public class Owl extends BodyEnemy<Owl.State> {
         if (current == State.SHUT && stateClock >= SHUT_SECONDS) {
             stateClock -= SHUT_SECONDS;
             current = State.LIDS;
-            warningTotal = sampleWarning();
+            warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
             if (game.playSounds() && heroPresent() && Math.abs(heroCentreX() - eyeX()) <= HEARING_RANGE)
                 game.playSound(warningTotal > TrapWarnings.DEFAULT_WARNING_SECONDS ? LIDS_LONG_SOUND : LIDS_SOUND);
         }
@@ -317,7 +306,7 @@ public class Owl extends BodyEnemy<Owl.State> {
         if (u >= 1f) {
             position.set(spawnX, spawnY);
             enter(State.SHUT);
-            warningTotal = sampleWarning();
+            warningTotal = warningSeconds(TrapWarnings.DEFAULT_WARNING_SECONDS);
         }
     }
 
@@ -345,13 +334,6 @@ public class Owl extends BodyEnemy<Owl.State> {
         if (isDefeated()) return;
         if (gotHit) { die(); return; }
         if (stompedByPlayer()) player.velocity.y = -BOUNCE_HEIGHT; // a stomp never kills it (D250)
-    }
-
-    /** The sword kills it in any state it reaches, with the light spray of D65 (through {@link Enemy#hitBySword}); on the body, it crumbles it. */
-    @Override
-    public void hitBySword(Level level) {
-        if (isRemains()) { crumble(); return; }
-        super.hitBySword(level);
     }
 
     /** Killed: it falls from where it is and lies with one wing spread (D101). A dive in the air ends with it: the touch it had found is void. */
@@ -387,29 +369,15 @@ public class Owl extends BodyEnemy<Owl.State> {
 
     @Override
     public void render(Batch batch) {
-        if (current == State.DEAD || current == State.BURN) { renderBody(batch); return; }
+        if (current == State.DEAD || current == State.BURN) { renderBody(batch, frames[frameIndex()]); return; }
         TextureRegion frame = frames[frameIndex()];
         float y = position.y + bob();
         if (facingRight) batch.draw(frame, position.x, y, FRAME_WIDTH, FRAME_HEIGHT);
         else batch.draw(frame, position.x + SIDES * pivotX(), y, -FRAME_WIDTH, FRAME_HEIGHT);
     }
 
-    private void renderBody(Batch batch) {
-        float drawX = facingRight ? position.x : position.x + SIDES * (pivotX() - PIVOT_X), y = position.y;
-        float scaleX = facingRight ? 1 : -1;
-        float saved = batch.getPackedColor();
-        float fade = bodyFade();
-        float tint = charTint();
-        if (fade < 1) {
-            batch.setColor(tint, tint, tint, 1f - fade);
-            batch.draw(frames[frameIndex()], drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        if (fade > 0) {
-            batch.setColor(tint, tint, tint, fade);
-            batch.draw(bodyFrame, drawX, y, PIVOT_X, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
-        }
-        batch.setPackedColor(saved);
-    }
+        @Override
+    protected void drawBody(Batch batch, TextureRegion frame) { drawSwung(batch, frame, FRAME_WIDTH, FRAME_HEIGHT, PIVOT_X, 0); }
 
     // ---- load-time checks (D250) ---------------------------------------------------------------------------------------------
 
@@ -496,10 +464,4 @@ public class Owl extends BodyEnemy<Owl.State> {
         }
         return true;
     }
-
-    private static boolean hits(Rectangle box, List<Rectangle> rects) {
-        for (Rectangle r : rects) if (r.overlaps(box)) return true;
-        return false;
-    }
-
 }
