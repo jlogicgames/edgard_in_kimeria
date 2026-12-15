@@ -1,0 +1,382 @@
+forest-0/forest-0-lever
+  Shape: shelves
+forest-0/forest-0-ladder
+  Shape: rise
+forest-0/forest-0-wall
+  Shape: flat
+forest-0/forest-0-platform
+  Shape: rise
+forest-0/forest-0-stone
+  Shape: pits
+forest-0/forest-0-traps
+  Shape: pits
+forest-1/forest-1-mob
+  Shape: pits, two pits (48 and 64 px) and a 32 px ledge between the log and the stump
+  Beats: redmob@10816, falling-branch@11376, touch-explosive@11568
+  Beat time: 8.20 (`RoomReplayTest`)
+  Jumps: 5 (`Forest1MobTest`)
+forest-1/forest-1-deadfall
+  Shape: shelves, two one-way shelves 64 px apart over a 256 px pit, after a stump
+  Beats: deadfall@9536, touch-explosive@9824, falling-stone@10208, redmob@10288
+  Beat time: 8.15 (`DeadfallTrapTest`)
+  Jumps: 5 (`DeadfallTrapTest`)
+forest-1/forest-1-escalators
+  Shape: ledges, three 32 px ledges on a level floor after the lever's wall, no pit
+  Beats: crumble-support@13088, running-platform@13232, lever-wall@13408, redmob@13584, touch-explosive@13776
+  Beat time: 8.67 (`RoomReplayTest`)
+  Jumps: 6 (`Forest1EscalatorsTest`)
+forest-1/forest-1-traps
+  Shape: bumps, a rolling floor of three bumps (six steps in the ground) between the puffballs and the mob
+  Beats: puffball@784, puffball@1128, redmob@1408, crumble-support@1584
+  Beat time: 8.58 (`RoomReplayTest`)
+  Jumps: 5 (`Forest1TrapsTest`)
+forest-1/forest-1-lever
+  Shape: rise
+forest-1/forest-1-spider
+  Shape: pits, two pits (48 and 64 px) between the spider and the snail and a third (48 px) after the tuft
+  Beats: spider@15424, snail@15840, falling-stone@15984, proximity-thorn@16112, proximity-thorn@16496
+  Beat time: 12.27 (`Forest1SpiderTest`)
+  Jumps: 7 (`Forest1SpiderTest`)
+forest-1/forest-1-bramble
+  Shape: climb, the ladder up to the shelf; a 48 px pit and a second thorn root on the floor before it, a thorn tuft and two rocks on the shelf and the deck after it
+  Beats: proximity-thorn@5776, proximity-thorn@5896, falling-branch@6000, proximity-thorn@6032, bramble@6160
+  Beat time: 11.25 (`Forest1BrambleTest`)
+  Jumps: 7 (`Forest1BrambleTest`)
+forest-1/forest-1-climb
+  Shape: shaft, the block, the lift and the shelf are the way up; a 48 px pit and a 32 px ledge open the approach, two rocks and a thorn tuft on a deck lead to the exit
+  Beats: falling-stone@6360, snail@6584, running-platform@6624, spider@6672, proximity-thorn@6864
+  Beat time: 12.52 (`Forest1ClimbTest`)
+  Jumps: 7 (`Forest1ClimbTest`)
+forest-1/forest-1-route
+  Shape: rise
+  Beats: snail@12040, spider@12096, bat-enemy@12320, proximity-thorn@12576, running-platform@12752
+  Beat time: 13.27 (`Forest1RouteTest`)
+  Jumps: 5 (`Forest1RouteTest`)
+forest-1/forest-1-guard
+  Shape: shelves, a 48 px pit, then two one-way shelves 64 px apart over a 256 px pit, after the beetle
+  Beats: puffball@2375, redmob@2394, beetle@2632, bat-enemy@3232
+  Beat time: 8.77 (`Forest1CombatTest`)
+  Jumps: 4 (`Forest1CombatTest`)
+forest-1/forest-1-guard-cave
+  Shape: cave
+forest-1/forest-1-hive
+  Shape: climb, the ladder up to the exit ledge; two pits, an exploding stump and two rocks on the floor before it
+  Beats: touch-explosive@14304, hanging-hive@14520, hanging-hive@14812, spider@14960
+  Beat time: 10.70 (`Forest1HiveTest`)
+  Jumps: 6 (`Forest1HiveTest`)
+forest-1/forest-1-tree
+  Shape: shaft, the tree is the way up (no more than two rooms of the level share a shape)
+forest-2/forest-entry
+  Shape: rise, the ground ends 48 px higher on the exit terrace (D272)
+  Beats: yellowmob@192, bat-enemy@352, leg-hold@496
+  Beat time: 5.50 (`RoomReplayTest`)
+  Jumps: 4 (`RoomReplayTest`)
+  Jump chain: 2 beside leg-hold (`RoomReplayTest`)
+forest-2/forest-walls
+  Shape: climb
+  Beats: branch-climb@848, bat-enemy@932, yellowmob@1032, redmob@1152
+  Beat time: 6.90 (`RoomReplayTest`)
+  Jumps: 4 (`RoomReplayTest`)
+  Jump chain: 4 beside bat-enemy (`RoomReplayTest`)
+forest-2/forest-fissure
+  Shape: rise
+  Beats: clocked-column@15384, clocked-column@15504, beetle@15668
+  Beat time: 7.15 (`RoomReplayTest`)
+  Jumps: 4 (`RoomReplayTest`)
+  Jump chain: 2 beside beetle (`RoomReplayTest`)
+forest-2/forest-scree
+  Shape: pits
+  Beats: falling-stone@6240, falling-stone@6376, crumble-support@6456, proximity-thorn@6712, yellowmob@6824
+  Beat time: 9.47 (`Forest2NewRoomsTest`)
+  Jumps: 5 (`Forest2NewRoomsTest`)
+  Jump chain: 3 beside falling-stone (`Forest2NewRoomsTest`)
+forest-2/forest-roost
+  Shape: flat
+  Beats: proximity-thorn@4612, flying-beetle@4950, falling-stone@5096
+  Beat time: 5.45 (`RoomReplayTest`)
+forest-2/forest-ditch
+  Shape: pits
+  Beats: leg-hold@7276, snail@7396, bat-enemy@7588
+  Beat time: 8.40 (`Forest2NewRoomsTest`)
+  Jumps: 4 (`Forest2NewRoomsTest`)
+  Jump chain: 2 beside snail (`Forest2NewRoomsTest`)
+forest-2/forest-hollow
+  Shape: shelves
+  Beats: mosquito-swarm@17184, proximity-thorn@17376, proximity-thorn@17580, mosquito-swarm@17620, proximity-thorn@17728
+  Beat time: 13.52 (`RoomReplayTest`)
+  Jumps: 4 (`RoomReplayTest`)
+  Jump chain: 2 beside proximity-thorn (`RoomReplayTest`)
+forest-2/forest-weir
+  Shape: ledges
+  Beats: mosquito-swarm@8124, falling-stone@8160, redmob@8544
+  Beat time: 8.40 (`Forest2NewRoomsTest`)
+  Jumps: 4 (`Forest2NewRoomsTest`)
+  Jump chain: 2 beside redmob (`Forest2NewRoomsTest`)
+forest-2/forest-canopy
+  Shape: shelves
+  Beats: redmob@1488, false-honey-fungus@1688, thorn-vine@1866, touch-explosive@2144, falling-stone@2304
+  Beat time: 8.57 (`RoomReplayTest`)
+  Jumps: 4 (`RoomReplayTest`)
+  Jump chain: 2 beside redmob (`RoomReplayTest`)
+forest-2/forest-sieve
+  Shape: descent, a 48 px start terrace that steps down in three 16 px steps to the first threat (D272, D220)
+  Beats: mosquito-swarm@10492, proximity-thorn@10544, beetle@10604, proximity-thorn@10832
+  Beat time: 7.33 (`Forest2NewRoomsTest`)
+  Jumps: 4 (`Forest2NewRoomsTest`)
+  Jump chain: 2 beside mosquito-swarm (`Forest2NewRoomsTest`)
+forest-2/forest-burrow
+  Shape: bumps, a 16 px lead-in step (112 px wide) before the bank makes six steps in the ground (D272)
+  Beats: beetle@16066, deadfall@16088, snail@16358, yellowmob@16592
+  Beat time: 13.08 (`Forest2NewRoomsTest`)
+  Jumps: 5 (`Forest2NewRoomsTest`)
+  Jump chain: 2 beside yellowmob (`Forest2NewRoomsTest`)
+forest-2/forest-burrow-cave
+  Shape: cave
+forest-2/forest-gate
+  Shape: ledges, a 16 px start step, the blocks and the 48 px terrace; the ground ends 32 px above where it began (D272)
+  Beats: redmob@9712, leg-hold@9872, falling-stone@10004, lever@10048
+  Beat time: 7.50 (`RoomReplayTest`)
+  Jumps: 4 (`RoomReplayTest`)
+  Jump chain: 2 beside redmob (`RoomReplayTest`)
+forest-2/forest-swing
+  Shape: descent, a 48 px start terrace that steps down in three 16 px steps to the first threat (D272, D220)
+  Beats: running-platform@3888, thorn-vine@4042, hanging-hive@4192, proximity-thorn@4360
+  Beat time: 8.00 (`Forest2NewRoomsTest`)
+  Jumps: 4 (`Forest2NewRoomsTest`)
+  Jump chain: 2 beside hanging-hive (`Forest2NewRoomsTest`)
+forest-2/forest-verge
+  Shape: bumps, the entrance mound steps down again in 16 px, six steps in the ground (D272)
+  Beats: mosquito-swarm@12204, falling-stone@12308, clocked-column@12328, yellowmob@12632, falling-stone@12818
+  Beat time: 10.67 (`Forest2NewRoomsTest`)
+  Jumps: 4 (`Forest2NewRoomsTest`)
+  Jump chain: 2 beside mosquito-swarm (`Forest2NewRoomsTest`)
+forest-3/forest-verge-den
+  Shape: cave
+forest-3/forest-nest
+  Shape: bumps, six steps and two pits: a pit and two logs before the magpie, a log after the snail
+  Jumps: 6 (`Forest3NewRoomsTest`)
+  Jump chain: 3 beside magpie (`Forest3NewRoomsTest`)
+  Beats: magpie@350, proximity-thorn@518, magpie@890, snail@896
+  Beat time: 15.62 (`Forest3NewRoomsTest`)
+forest-3/forest-glade
+  Shape: ledges
+  Jumps: 5 (`Forest3WolfRoomsTest`)
+  Jump chain: 3 beside proximity-thorn (`Forest3WolfRoomsTest`)
+  Beats: leg-hold@3512, proximity-thorn@3776, wolf@4144, proximity-thorn@4288, falling-stone@4360
+  Beat time: 10.82 (`RoomReplayTest`)
+forest-3/forest-perch
+  Shape: climb, one-way platforms and falling supports up and over the thorn roots; the room is not a flat walk
+  Jumps: 7 (`Forest3NewRoomsTest`)
+  Jump chain: 3 beside proximity-thorn (`Forest3NewRoomsTest`)
+  Beats: crumble-support@21952, magpie@22108, bat-enemy@22168, crumble-support@22192, proximity-thorn@22424, proximity-thorn@22560
+  Beat time: 12.15 (`Forest3NewRoomsTest`)
+forest-3/forest-burr
+  Shape: tunnel, a stepped entrance and a low mouth: the hedgehog tunnel with a pit, a log, a step and a second pit in front of the hedgehog
+  Jumps: 5 (`Forest3NewRoomsTest`)
+  Jump chain: 4 beside hedgehog (`Forest3NewRoomsTest`)
+  Beats: hedgehog@4872, puffball@5020, hedgehog@5049, falling-stone@5256, hedgehog@5288, yellowmob@5444
+  Beat time: 13.62 (`Forest3NewRoomsTest`)
+forest-3/forest-ridge
+  Shape: flat
+  Jumps: 7 (`Forest3WolfRoomsTest`)
+  Jump chain: 3 beside proximity-thorn (`Forest3WolfRoomsTest`)
+  Beats: leg-hold@5770, proximity-thorn@6080, wolf@6520, proximity-thorn@6608
+  Beat time: 10.02 (`RoomReplayTest`)
+forest-3/forest-quill
+  Shape: rise, a thorn root, then four steps of 48 px up to a deck 192 px over the floor (the first step 16 px wide, x 832-848, so that no stick stands on it, D177)
+  Jumps: 6 (`Forest3NewRoomsTest`)
+  Jump chain: 4 beside hedgehog (`Forest3NewRoomsTest`)
+  Beats: proximity-thorn@23120, hedgehog@23244, mosquito-swarm@23254, beetle@23564, hedgehog@23644, mosquito-swarm@23645
+  Beat time: 13.32 (`Forest3NewRoomsTest`)
+forest-3/forest-tumble
+  Shape: bumps, the entrance bank, the first trunk's hill reached by a stair of four treads (the third one 16 px wide, so that no stick stands on it, D177), the second trunk's bump (15 steps in the ground, map-checked: at least 6)
+  Jumps: 7 (`Forest3TrunkARoomsTest`)
+  Jump chain: 3 beside rolling-trunk (`Forest3TrunkARoomsTest`)
+  Beats: rolling-trunk@14000, proximity-thorn@14128, bat-enemy@14240, rolling-trunk@14470
+  Beat time: 15.82 (`Forest3TrunkARoomsTest`)
+forest-3/forest-tumble-cave
+  Shape: cave
+forest-3/forest-ruts-cave
+  Shape: cave
+forest-3/forest-thicket-cave
+  Shape: cave
+forest-3/forest-copse
+  Shape: pits, one pit and then the second root and the 16 px step with no flat floor between them
+  Jumps: 5 (`Forest3CopseForkRoomsTest`)
+  Jump chain: 3 beside spider (`Forest3CopseForkRoomsTest`)
+  Beats: proximity-thorn@6990, flying-beetle@7152, clocked-column@7260, snail@7500, wolf@7600, mosquito-swarm@7880, spider@8000, proximity-thorn@8200, falling-stone@8496, clocked-column@8540, leg-hold@8576
+  Beat time: 17.25 (`RoomReplayTest`)
+forest-3/forest-copse-den
+  Shape: cave
+forest-3/forest-ruts
+  Shape: descent, the entrance bank 80 px above the floor, the ground ends 80 px lower than it starts (map-checked: at least 48); a stair of four 32 px treads up the first trunk's hill
+  Jumps: 6 (`Forest3TrunkARoomsTest`)
+  Jump chain: 4 beside rolling-trunk (`Forest3TrunkARoomsTest`)
+  Beats: puffball@14848, rolling-trunk@15040, clocked-column@15200, rolling-trunk@15440
+  Beat time: 14.33 (`Forest3TrunkARoomsTest`)
+forest-3/forest-cones
+  Shape: shelves, one-way platforms over a trench: two platforms at x 25112 and 25176 and the deadfall under the first
+  Jumps: 5 (`Forest3NewRoomsTest`)
+  Jump chain: 3 beside proximity-thorn (`Forest3NewRoomsTest`)
+  Beats: magpie@24372, deadfall@24452, spider@24672, magpie@24872, proximity-thorn@24972
+  Beat time: 14.50 (`Forest3NewRoomsTest`)
+forest-3/forest-teeth
+  Shape: pits, two pits and a row of stones in front of the exit
+  Jumps: 8 (`Forest3NewRoomsTest`)
+  Jump chain: 3 beside yellowmob (`Forest3NewRoomsTest`)
+  Beats: bat-enemy@25672, leg-hold@25712, leg-hold@26020, falling-stone@26124, bat-enemy@26307, yellowmob@26424
+  Beat time: 15.02 (`Forest3NewRoomsTest`)
+forest-3/forest-fork
+  Shape: shelves, a one-way shelf in front of the gate snail beside the decoy's ledge, with two pits and a run of floor traps between them
+  Jumps: 6 (`Forest3CopseForkRoomsTest`)
+  Jump chain: 4 beside bat-enemy (`Forest3CopseForkRoomsTest`)
+  Beats: bat-enemy@10356, proximity-thorn@10464, leg-hold@10576, proximity-thorn@10720, snail@10892, clocked-column@11104, magpie@11156, spider@11256, falling-stone@11392, redmob@11488, flying-beetle@11606
+  Beat time: 16.50 (`ForkRoomTest`)
+forest-3/forest-fork-den
+  Shape: cave
+forest-3/forest-chimes
+  Shape: ledges, a stair of three risers of 16 px a hop apart after the second hollow lifts the ground to a ledge at y 256, 32 px under the entrance bank, so the ground ends within 48 px of where it began and has no pit
+  Jumps: 5 (`Forest3TrunkBRoomsTest`)
+  Jump chain: 3 beside mosquito-swarm (`Forest3TrunkBRoomsTest`)
+  Beats: hanging-hive@17924, rolling-trunk@18152, mosquito-swarm@18261, rolling-trunk@18504, bat-enemy@18604
+  Beat time: 13.40 (`Forest3TrunkBRoomsTest`)
+forest-3/forest-wolfrun
+  Shape: rise, four steps of 16 px up to the exit, 64 px over the floor (the third tread 16 px wide, the hero hops from the second onto the fourth)
+  Jumps: 5 (`Forest3NewRoomsTest`)
+  Jump chain: 5 beside falling-stone (`Forest3NewRoomsTest`)
+  Beats: magpie@18984, wolf@19072, falling-stone@19336, proximity-thorn@19488
+  Beat time: 13.22 (`Forest3NewRoomsTest`)
+forest-3/forest-thicket
+  Shape: climb, a cliff top with a pit in it and a leg-hold before the exit
+  Jumps: 6 (`Forest3NewRoomsTest`)
+  Jump chain: 3 beside leg-hold (`Forest3NewRoomsTest`)
+  Beats: bramble@19900, hedgehog@19980, running-platform@20310, bramble@20350, leg-hold@20536, redmob@20600
+  Beat time: 11.73 (`Forest3NewRoomsTest`)
+forest-3/forest-brow
+  Shape: descent, the ground ends 48 px under the entrance bank (a ledge at y 272 after two risers of 16 px; it ended on the floor, y 304, behind a bump)
+  Jumps: 7 (`Forest3TrunkBRoomsTest`)
+  Jump chain: 3 beside hedgehog (`Forest3TrunkBRoomsTest`)
+  Beats: rolling-trunk@21140, magpie@21200, hedgehog@21260, leg-hold@21410, rolling-trunk@21500
+  Beat time: 17.22 (`Forest3TrunkBRoomsTest`)
+forest-3/forest-boss
+  Shape: arena
+forest-4/forest-hush
+  Shape: ledges, a ledge 32 px high in the owl's sight and a stair of three 16 px steps beside the snail
+  Beats: owl@3590, proximity-thorn@3718, snail@3900, falling-stone@4170, yellowmob@4330
+  Beat time: 14.98 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside snail (`Forest4RoomsTest`)
+forest-4/forest-eaves
+  Shape: pits, two pits crossed by a rotten log each, with an islet between
+  Beats: owl@4890, crumble-support@4968, mosquito-swarm@5140, crumble-support@5232, bat-enemy@5440, falling-stone@5680
+  Beat time: 12.70 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside mosquito-swarm (`Forest4RoomsTest`)
+forest-4/forest-noose
+  Shape: bumps, two stumps and a step 16 px up over the floor
+  Beats: snare@6120, snare@6402, hanging-hive@6402, leg-hold@6600, snare@6672, leg-hold@6750, bat-enemy@6920, snare@7000
+  Beat time: 13.35 (`Forest4RoomsTest`)
+  Jumps: 7 (`Forest4RoomsTest`)
+  Jump chain: 4 beside snare (`Forest4RoomsTest`)
+forest-4/forest-pebble
+  Shape: pits, two steps and a gap before a ledge
+  Beats: falling-stone@7694, owl@7860, proximity-thorn@7994, falling-stone@8194, proximity-thorn@8336
+  Beat time: 11.80 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside falling-stone (`Forest4RoomsTest`)
+forest-4/forest-roots
+  Shape: shelves, two one-way shelves above the floor for the Mushroom
+  Beats: owl@9020, clocked-column@9348, beetle@9428, bat-enemy@9528, proximity-thorn@9648
+  Beat time: 12.25 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside owl (`Forest4RoomsTest`)
+forest-4/forest-gorge
+  Shape: rise, three steps up from the floor after the platform, so the room ends 48 px higher than it began
+  Beats: running-platform@10220, thorn-vine@10304, crumble-support@10732, bat-enemy@10828, proximity-thorn@10976
+  Beat time: 14.40 (`Forest4RoomsTest`)
+  Jumps: 8 (`Forest4RoomsTest`)
+  Jump chain: 4 beside thorn-vine (`Forest4RoomsTest`)
+forest-4/forest-midges
+  Shape: descent, the floor steps down 32 px after the stump and ends 48 px lower than it began
+  Beats: snare@11560, mosquito-swarm@11564, snare@11764, snail@11994, mosquito-swarm@12084, snare@12254, leg-hold@12474
+  Beat time: 12.77 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside mosquito-swarm (`Forest4RoomsTest`)
+forest-4/forest-warren
+  Shape: tunnel, two ceilings 48 px over the floor (x 13096-13256 and x 13556-13716) with a hedgehog under each
+  Beats: leg-hold@13026, hedgehog@13186, flying-beetle@13436, hedgehog@13636, falling-stone@13846
+  Beat time: 15.50 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside flying-beetle (`Forest4RoomsTest`)
+forest-4/forest-pack
+  Shape: rise, the floor climbs 64 px in four 16 px steps at the end (y 304 to 240)
+  Beats: proximity-thorn@14342, wolf@14650, falling-stone@14712, yellowmob@15132
+  Beat time: 12.35 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 4 beside yellowmob (`Forest4RoomsTest`)
+forest-4/forest-logs
+  Shape: bumps, a bank at the start, a hollow, then a hill of three steps up and two down (y 304 to 256)
+  Beats: snare@15510, rolling-trunk@15686, leg-hold@15860, proximity-thorn@16000, falling-stone@16200
+  Beat time: 17.70 (`Forest4RoomsTest`)
+  Jumps: 7 (`Forest4RoomsTest`)
+  Jump chain: 3 beside rolling-trunk (`Forest4RoomsTest`)
+forest-4/forest-hook
+  Shape: ledges, a ledge 32 px high in the owl's sight, a stump after the leading stone and a stair of three 16 px rises (its two lower steps 32 px wide) to the yellow mob and a last drop of 16 px
+  Beats: snare@16780, puffball@16820, owl@16860, falling-stone@17240, yellowmob@17470
+  Beat time: 13.07 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 4 beside yellowmob (`Forest4RoomsTest`)
+forest-4/forest-combs
+  Shape: shaft, two lifts take the hero 56 and 56 px up by a route that is mostly vertical, and a drop of 112 px brings him back to the floor
+  Beats: running-platform@17928, hanging-hive@18014, running-platform@18120, leg-hold@18420, spider@18460, falling-stone@18570, redmob@18640
+  Beat time: 12.92 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 5 beside hanging-hive (`Forest4RoomsTest`)
+forest-4/forest-scar
+  Shape: descent, a bank 80 px high at the start, a hollow, a hill of three steps up and two down, the floor 80 px lower than the bank and a ledge of 16 px at the exit
+  Beats: rolling-trunk@19206, proximity-thorn@19520, owl@19540, yellowmob@19610
+  Beat time: 14.23 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside rolling-trunk (`Forest4RoomsTest`)
+forest-4/forest-spines
+  Shape: tunnel, one ceiling 48 px over the floor (x 20394-20554) with a hedgehog under it, and a stretch of open floor under a swarm before it
+  Beats: mosquito-swarm@20184, hedgehog@20218, hedgehog@20464, yellowmob@20874
+  Beat time: 13.45 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside yellowmob (`Forest4RoomsTest`)
+forest-4/forest-wake
+  Shape: flat, one floor from end to end with no pit and no step over 16 px (a 16 px stump at x 70 and x 802), and a ceiling 208 px long, 48 px over the floor, in the middle
+  Beats: leg-hold@21270, snare@21365, owl@21490, hedgehog@21680, proximity-thorn@21830, bat-enemy@21980, leg-hold@22090
+  Beat time: 12.95 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside owl (`Forest4RoomsTest`)
+forest-4/forest-pale
+  Shape: shelves, two one-way stones flush with the floor over the last pit (the room also has two pits and a 32 px and a 48 px step up)
+  Beats: bramble@22620, crumble-support@22828, bramble@22932, clocked-column@23252, bat-enemy@23368
+  Beat time: 11.47 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside bramble (`Forest4RoomsTest`)
+forest-4/forest-watch
+  Shape: flat, one floor from end to end with no pit and no step over 16 px (a 16 px stump at each end), and a slab 200 px long, 48 px over the floor, in the middle
+  Beats: leg-hold@23766, snare@23851, owl@23986, snare@24306, owl@24316, leg-hold@24386
+  Beat time: 12.43 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside owl (`Forest4RoomsTest`)
+forest-4/forest-flight
+  Shape: climb, the floor stays flat and the route gains its 192 px by a tree: two one-way branches (64 px apart) up to a stone ledge, with the exit on the ledge
+  Beats: bramble-chase@24896, proximity-thorn@25516, falling-stone@25726, branch-climb@25826
+  Beat time: 10.30 (`Forest4RoomsTest`)
+  Jumps: 6 (`Forest4RoomsTest`)
+  Jump chain: 3 beside falling-stone (`Forest4RoomsTest`)
+forest-4/forest-noose-den
+  Shape: cave
+forest-4/forest-roots-cave
+  Shape: cave
+forest-4/forest-logs-den
+  Shape: cave
+forest-4/forest-combs-cave
+  Shape: cave
+forest-4/forest-scar-den
+  Shape: cave
+forest-4/forest-pale-cave
+  Shape: cave
