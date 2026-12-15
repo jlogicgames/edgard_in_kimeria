@@ -11,6 +11,13 @@ import numpy as np
 from PIL import Image
 import check_contrast as gate
 
+MAP_ROWS = 23
+ROOM_HEIGHT = MAP_ROWS * gate.TILE
+BARE_COLUMNS = 40  # a fixture as wide as the view
+ROOM_COLUMNS = 60  # a fixture room 320 px wider than the view
+FURTHER_ON = 320  # its last camera
+FAR_LAYER_FACTOR = 0.5
+VIEW_MIDDLE_Y = 100  # a row the far layer fills
 FOREST_BLUE = (74, 146, 184, 255)  # the forest maps' background (D92), #4a92b8
 NIGHT_HEX = '#2c3f66'  # the night colour approved for #430's last part
 NIGHT = (0x2c, 0x3f, 0x66)
@@ -1260,7 +1267,7 @@ class SceneryCompositeTest(unittest.TestCase):
     def test_a_map_without_scenery_is_flat_colour_and_play_layer_only(self):
         root = ET.fromstring('<map width="40" height="23"><properties><property name="background" type="color" value="#ff4a92b8"/></properties>'
                              '<tileset firstgid="1" source="ForestTerrain.tsx"/><layer name="Background" width="40" height="23"><data encoding="csv">'
-                             + ','.join(['23'] * 40 + ['0'] * 880) + '</data></layer></map>')   # a fixture: every shipped map has scenery since #236
+                             + ','.join(['23'] * BARE_COLUMNS + ['0'] * BARE_COLUMNS * (MAP_ROWS - 1)) + '</data></layer></map>')   # a fixture: every shipped map has scenery since #236
         scene = gate.Scene('bare', root)
         self.assertEqual(scene.layers, [])
         self.assertEqual(scene.cameras(0, 0, 1, gate.SCENERY_CAMERA_STEP), (None,))
@@ -1297,8 +1304,8 @@ class SceneryCompositeTest(unittest.TestCase):
         """#977: one period of each distant layer, seen from `backdropx`; a cave shows none of it, only the world's flat colour and its own rock."""
         import tempfile
         from pathlib import Path
-        far = '<layer name="far" width="2" height="23" parallaxx="{}" parallaxy="0.5">{}<data encoding="csv">' + ',\n'.join(['23,25'] * 23) + '</data></layer>'
-        empty = '<layer name="Background" width="60" height="23"><data encoding="csv">' + ','.join(['0'] * 1380) + '</data></layer>'
+        far = '<layer name="far" width="2" height="23" parallaxx="{}" parallaxy="0.5">{}<data encoding="csv">' + ',\n'.join(['23,25'] * MAP_ROWS) + '</data></layer>'
+        empty = '<layer name="Background" width="60" height="23"><data encoding="csv">' + ','.join(['0'] * ROOM_COLUMNS * MAP_ROWS) + '</data></layer>'
         tileset = f'<tileset firstgid="1" source="{gate.ROOT}/assets/tiles/ForestTerrain.tsx"/>'
         room = ('<map width="60" height="23"><properties><property name="backdropx" type="int" value="{}"/></properties>' + tileset + empty
                 + '<objectgroup name="Rooms"><object name="r" type="{}" x="0" y="0" width="960" height="368">{}</object></objectgroup></map>')
@@ -1309,14 +1316,14 @@ class SceneryCompositeTest(unittest.TestCase):
                 (Path(folder) / f'{name}.tmx').write_text(text, encoding='utf-8')
                 return gate.Scene(name, gate.tmx.read(Path(folder) / f'{name}.tmx'))
             (Path(folder) / 'backdrop.tmx').write_text('<map width="2" height="23"><properties><property name="background" type="color" value="#ff4a92b8"/></properties>'
-                                                       + tileset + far.format(0.5, wrap) + '</map>', encoding='utf-8')
-            at_start, further, as_far = scene('a', room.format(0, 'Room', '')), scene('b', room.format(16, 'Room', '')), scene('c', room.format(320, 'Room', ''))
-            box = (0, 0, gate.VIEW_WIDTH, 368)
+                                                       + tileset + far.format(FAR_LAYER_FACTOR, wrap) + '</map>', encoding='utf-8')
+            at_start, further, as_far = scene('a', room.format(0, 'Room', '')), scene('b', room.format(gate.TILE, 'Room', '')), scene('c', room.format(FURTHER_ON, 'Room', ''))
+            box = (0, 0, gate.VIEW_WIDTH, ROOM_HEIGHT)
             first = at_start.backgrounds(box, 0)
             self.assertEqual(1, len(first), 'a layer that wraps and does not drift has one picture')
-            self.assertEqual(0, sum(first[0].getpixel((x, 100)) == FOREST_BLUE for x in range(gate.VIEW_WIDTH)), 'the copies fill the view')
+            self.assertEqual(0, sum(first[0].getpixel((x, VIEW_MIDDLE_Y)) == FOREST_BLUE for x in range(gate.VIEW_WIDTH)), 'the copies fill the view')
             self.assertNotEqual(first[0].tobytes(), further.backgrounds(box, 0)[0].tobytes())
-            moved = at_start.backgrounds((320, 0, 960, 368), 320)
+            moved = at_start.backgrounds((FURTHER_ON, 0, FURTHER_ON + gate.VIEW_WIDTH, ROOM_HEIGHT), FURTHER_ON)
             self.assertEqual(moved[0].tobytes(), as_far.backgrounds(box, 0)[0].tobytes(), 'what a long map shows 320 px further on')
             self.assertEqual([], scene('d', room.format(0, 'SideRoom', cave)).layers)
             self.assertEqual(FOREST_BLUE, scene('d', room.format(0, 'SideRoom', cave)).flat)

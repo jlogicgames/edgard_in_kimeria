@@ -6,7 +6,7 @@
 
 Prints each picture that differs (how many pixels, and the box round them) or exists on one side only, and exits with 1 if there is one.
 """
-import sys
+import argparse
 from pathlib import Path
 
 from PIL import Image, ImageChops
@@ -42,9 +42,11 @@ def compare(before, after):
 
 
 def main():
-    if len(sys.argv) != 3:
-        raise SystemExit(__doc__)
-    found, total = compare(sys.argv[1], sys.argv[2])
+    parser = argparse.ArgumentParser(description='Compare two folders of room pictures pixel by pixel.')
+    parser.add_argument('before')
+    parser.add_argument('after')
+    folders = parser.parse_args()
+    found, total = compare(folders.before, folders.after)
     for name, what in found:
         print(f'{name}: {what}')
     print(f'{total - len(found)} of {total} pictures are equal')
