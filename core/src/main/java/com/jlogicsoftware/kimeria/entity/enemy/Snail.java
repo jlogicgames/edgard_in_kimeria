@@ -562,14 +562,8 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         return "its gob never reaches a floor";
     }
 
-    private static boolean hits(Rectangle box, List<Rectangle> rects) {
-        for (Rectangle r : rects) if (r.overlaps(box)) return true;
-        return false;
-    }
-
     private static String crosses(Rectangle path, Map<String, Rectangle> standing) {
         for (Map.Entry<String, Rectangle> place : standing.entrySet()) if (path.overlaps(place.getValue())) return place.getKey();
         return null;
     }
-
 }

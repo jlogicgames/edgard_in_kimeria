@@ -26,6 +26,7 @@ HOT_NAME = re.compile(r'^(?:update|render|draw)')
 # Helpers called from a hot method that the name rule cannot find: (file, method) -> why it is per-frame.
 HOT_METHODS = {
     ('entity/enemy/Enemy.java', 'warningSeconds'): 'called from each monster\'s commit and notice-to-wind-up step, inside the per-frame updates (#977)',
+    ('entity/enemy/Enemy.java', 'clampToRange'): 'called from the Spider and Wolf updates every frame it moves (#977)',
     ('entity/enemy/Enemy.java', 'stepAt'): 'called from each monster\'s notice every frame of its notice (#977)',
     ('entity/enemy/FallenEnemy.java', 'fall'): 'called from FallenEnemy.update every frame once killed (D101, #478)',
     ('entity/enemy/FallenEnemy.java', 'lie'): 'called from FallenEnemy.update every frame the body lies',

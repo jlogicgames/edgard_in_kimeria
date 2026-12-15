@@ -489,13 +489,6 @@ public class Spider extends BodyEnemy<Spider.State> {
         return outOfReach >= LOSE_SECONDS;
     }
 
-    /** It stays in its range, but a spider the leap left past an end (#497) may crawl back in, and is never snapped back. */
-    private void clampToRange(float was) {
-        float low = Math.min(rangeNeg, was), high = Math.max(rangePos, was);
-        if (position.x < low) position.x = low;
-        else if (position.x > high) position.x = high;
-    }
-
     // ---- the floor pounce (D102) --------------------------------------------------------------------------------------
 
     /**

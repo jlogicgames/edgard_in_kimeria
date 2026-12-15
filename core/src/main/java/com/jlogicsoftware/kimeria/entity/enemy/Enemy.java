@@ -12,6 +12,8 @@ import com.jlogicsoftware.kimeria.physics.CollisionUtils;
 import com.jlogicsoftware.kimeria.physics.GravityBody;
 import com.jlogicsoftware.kimeria.world.Level;
 
+import java.util.List;
+
 /** Port of Dart's {@code Enemy} base class. */
 public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements GravityBody {
     protected static final float TILE_SIZE = 16f;
@@ -215,6 +217,19 @@ public abstract class Enemy<S extends Enum<S>> extends Actor<S> implements Gravi
     protected float warningSeconds(float base) {
         TrapWarnings warnings = game.trapWarnings();
         return warnings != null ? warnings.duration(base) : base;
+    }
+
+    /** True when {@code box} overlaps any of {@code rects} (the load-time checks). */
+    protected static boolean hits(Rectangle box, List<Rectangle> rects) {
+        for (Rectangle r : rects) if (r.overlaps(box)) return true;
+        return false;
+    }
+
+    /** It stays in its range, but one a leap or a lunge left past an end ({@code was} the x before the move) may come back in, and is never snapped back. */
+    protected void clampToRange(float was) {
+        float low = Math.min(rangeNeg, was), high = Math.max(rangePos, was);
+        if (position.x < low) position.x = low;
+        else if (position.x > high) position.x = high;
     }
 
     /** The sum of a timed sequence's step lengths. */

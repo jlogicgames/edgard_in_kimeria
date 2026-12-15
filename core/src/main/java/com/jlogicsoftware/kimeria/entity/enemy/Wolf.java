@@ -363,13 +363,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         checkVerticalCollisions(level, dt);
     }
 
-    /** It stays in its range, but a wolf the lunge left past an end may trot back in, and is never snapped back. */
-    private void clampToRange(float was) {
-        float low = Math.min(rangeNeg, was), high = Math.max(rangePos, was);
-        if (position.x < low) position.x = low;
-        else if (position.x > high) position.x = high;
-    }
-
     // ---- patrol ----------------------------------------------------------------------------------------------------
 
     private void trot(float dt) {

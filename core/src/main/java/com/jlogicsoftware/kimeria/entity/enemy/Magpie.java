@@ -713,10 +713,4 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         }
         return null;
     }
-
-    private static boolean hits(Rectangle box, List<Rectangle> rects) {
-        for (Rectangle r : rects) if (r.overlaps(box)) return true;
-        return false;
-    }
-
 }
