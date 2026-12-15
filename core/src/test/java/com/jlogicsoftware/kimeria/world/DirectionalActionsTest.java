@@ -28,6 +28,7 @@ import com.jlogicsoftware.kimeria.entity.items.ItemType;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Device polling through production Player/Level dispatch; no physical-device claims. */
 class DirectionalActionsTest {
+    private static final float TRAPS_ROOM_X = RoomEdge.x("forest-0", "forest-0-traps");
     private static final float REAL_STEP = 1f / 60f;
 
     private final Set<Integer> held = new HashSet<>(), pressed = new HashSet<>();
@@ -1629,7 +1631,7 @@ class DirectionalActionsTest {
                     var body = level.player.hitboxBounds();
                     float r = body.x + body.width;
                     held.clear(); held.add(Input.Keys.D);
-                    if (level.player.isOnGround() && ((r >= 4718 && r < 4728) || (r >= 4838 && r < 4858) || (r >= 5050 && r < 5058))) {
+                    if (level.player.isOnGround() && ((r >= TRAPS_ROOM_X + 286 && r < TRAPS_ROOM_X + 296) || (r >= TRAPS_ROOM_X + 406 && r < TRAPS_ROOM_X + 426) || (r >= TRAPS_ROOM_X + 618 && r < TRAPS_ROOM_X + 626))) {
                         held.add(jump()); pressed.add(jump());
                     }
                     frames(1);

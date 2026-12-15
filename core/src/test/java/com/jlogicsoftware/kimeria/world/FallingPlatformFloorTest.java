@@ -21,6 +21,7 @@ import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.input.GamepadInput;
 import com.jlogicsoftware.kimeria.ui.TouchControls;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * Real shipped maps, ordinary keys. Y grows downward: the floor line is the floor block's top.
  */
 class FallingPlatformFloorTest {
+    private static final float TRAPS_ROOM_X = RoomEdge.x("forest-1", "forest-1-traps");
+    private static final float FOREST_0_TRAPS_ROOM_X = RoomEdge.x("forest-0", "forest-0-traps");
     private static final float STEP = 1f / 60f;
     private static final int HOLD_FRAMES = 20, SETTLE_FRAMES = 150;
     private static final float WALK_BOUND = 60f; // 20 frames at about 100 px/s is 33 px; a shove is 900+ px
@@ -197,7 +200,7 @@ class FallingPlatformFloorTest {
     }
 
     /** #973 (D271): the escalator room lies at the end of the map, x 12928; the log x below are its own (room x 80 to 176). */
-    private static final float ESC_X = 12928;
+    private static final float ESC_X = RoomEdge.x("forest-1", "forest-1-escalators");
     private static final float FLOOR1 = 304, STEP1 = 288;
     private static final float[] DX = {-8, 0, 8};
     // Measured at mount (the logs since D167 at x 80, 112, 144 and 176): 80 and 112 are clear of the step block (x 160-208),
@@ -240,11 +243,11 @@ class FallingPlatformFloorTest {
 
     @Test void theRottenLogOverThePitStillCarriesTheHeroDown() {
         Level l = forest1Traps();
-        carriedDown(l, platformAt(l, 1584, 304));
+        carriedDown(l, platformAt(l, TRAPS_ROOM_X + 944, 304));
     }
 
     @Test void theForest0TrapsRoomPlatformOverThePitStillCarriesTheHeroDown() {
         Level l = forest0Traps();
-        carriedDown(l, platformAt(l, 4808, 304));
+        carriedDown(l, platformAt(l, FOREST_0_TRAPS_ROOM_X + 376, 304));
     }
 }
