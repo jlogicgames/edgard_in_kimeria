@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Behavioural checks for the contrast tiers gate (tools/check_contrast.py, D76)."""
+import contextlib
 import json
+import os
 import math
 import unittest
 import xml.etree.ElementTree as ET
@@ -58,6 +60,10 @@ POOL_BOUNDS = (1.0, 2.0)  # SoftGlowFx.POOL_DIM and POOL_BRIGHT
 FAIRY_SELF_RADIUS = 4.0
 FAIRY_GLOW_PAD = 6.0
 FAIRY_BODY_FRAMES = 14
+PLACED_MAP, PLACED_KEY = 'forest-0', 'Collectable:Coin'  # a stubbed placement of an active key
+PLACED_SIZE = 16.0  # px, the stubbed placement's box
+BODY_OBJECT_INDEX = 7  # the object id of the placed beetle in the stubbed run
+FAIRY_MAP = 'forest-1'  # the layered map where her ink contour needs her light
 FAIRY_GLINTS = 2  # big and small, each a row of the fairy report
 INK_ON_DARK_MAX = 0.1
 LIGHT_LIFT_MIN = 0.2
@@ -636,10 +642,30 @@ class ClassificationTest(unittest.TestCase):
 
     def test_a_placed_body_kind_with_no_result_fails_the_run(self):
         """A BODY_SWEEP monster with a placement and no measured body is a gap, not a pass."""
-        with mock.patch.object(gate, 'placements', return_value=[]), mock.patch.object(gate, 'body_sweep', return_value=iter(())), \
-                mock.patch.object(gate, 'check_fairy', return_value=([], {})), mock.patch.object(gate, 'tile_report', return_value=({}, [])):
+        # Only run()'s own gap check is under test, so every measuring step is stubbed and no map is read.
+        quiet = {'map_roots': {}, 'placements': [], 'flight_routes': [], 'body_sweep': iter(()), 'check_fairy': ([], {}),
+                 'check_boss_hud': ([], {}), 'check_trunk_soil': ([], {}), 'check_floor': ([], {}), 'tile_report': ({}, []),
+                 'placed_body_placements': {('Beetle:body', 'forest-0', BODY_OBJECT_INDEX)}}
+        with contextlib.ExitStack() as stack:
+            for name, value in quiet.items():
+                stack.enter_context(mock.patch.object(gate, name, return_value=value))
             _, errors, _ = gate.run()
         self.assertTrue(any(e.startswith('Beetle:body') and 'no body was measured' in e for e in errors), errors)
+
+    def test_run_records_each_placement_measurement_and_fails_a_row_under_the_floor(self):
+        """The run's own loop over placements: a measured row lands under its key and an active row under the floor is an error.
+        Stubbed so no map is read; serial (CONTRAST_JOBS=1) so the patches are seen where the measuring runs."""
+        quiet = {'map_roots': {PLACED_MAP: object()}, 'placements': [(PLACED_MAP, PLACED_KEY, 0.0, 0.0, PLACED_SIZE, PLACED_SIZE)],
+                 'measure_placement': [(0.0, 0.0, None)], 'flight_routes': [], 'body_sweep': iter(()), 'check_fairy': ([], {}),
+                 'check_boss_hud': ([], {}), 'check_trunk_soil': ([], {}), 'check_floor': ([], {}), 'tile_report': ({}, []),
+                 'placed_body_placements': set(), 'glow_layer': None, 'Scene': None}
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.dict(os.environ, {'CONTRAST_JOBS': '1'}))
+            for name, value in quiet.items():
+                stack.enter_context(mock.patch.object(gate, name, return_value=value))
+            results, errors, _ = gate.run()
+        self.assertEqual([(PLACED_MAP, 0.0, 0.0, 0.0, None)], results[PLACED_KEY])
+        self.assertTrue(any(e.startswith(f'{PLACED_KEY} (active): outline 0.000') for e in errors), errors)
 
     def test_the_boss_bar_frame_is_measured_over_the_boss_room_and_an_ink_frame_fails(self):
         """#543: the frame sits on the sky and the tree band alike; a near-black outline sank into the sky (0.101), the bone rim does not."""
@@ -1061,37 +1087,45 @@ class FlightTest(unittest.TestCase):
 
 
 class ShippedArtTest(unittest.TestCase):
+    """What the shipped maps must hold that the gate's own pass or fail does not say. The pass or fail itself (decor inside the decor
+    tier, every flower and collectable active over its halo, every outline at or over its floor) is `validateContrast`, which runs
+    the full measure once; these tests read the placements and the tier table only, and never run the measure again."""
+    shipped = None
+
     @classmethod
     def setUpClass(cls):
-        cls.shipped = gate.run()  # the unpatched run over the shipped files; the tests below only read it
+        errors = []
+        cls.shipped = list(gate.placements(errors, flyers=False))  # (map, key, x, y, w, h) of every sprite, nothing measured
+        cls.placement_errors = errors
 
-    def test_shipped_decor_is_inside_the_decor_tier(self):
-        results, errors, _ = self.shipped
-        decor = [e for e in errors if '(decor)' in e]
-        self.assertEqual(decor, [])
+    def test_every_shipped_object_is_classified(self):
+        self.assertEqual(self.placement_errors, [])
+
+    def test_shipped_decor_is_placed_inside_the_decor_tier(self):
+        # The measured outline, body and chroma limits of a decor key are the gate's (check_sprite); here only that the tier and the placements exist.
+        placed = {key for _, key, *_ in self.shipped}
         for key in ('Decor:bush', 'Decor:lookalike', 'HangingVine'):
-            self.assertIn(key, results)
+            with self.subTest(key):
+                self.assertEqual('decor', gate.SPRITES[key][SPRITE_TIER])
+                self.assertIn(key, placed)
 
-    def test_the_flower_decoys_are_measured_active_at_every_shipped_placement_mirrored_too(self):
-        # #833 (D202), #840: a deliberate look-alike of an active mushroom, so each of the four kinds is measured loud
-        # (outline >= ACTIVE_OUTLINE_MIN), not quiet.
-        results, errors, _ = self.shipped
+    def test_the_flower_decoys_are_active_and_placed_at_every_shipped_spot_mirrored_too(self):
+        # #833 (D202), #840: a deliberate look-alike of an active mushroom, so each of the four kinds is in the active tier (the gate then
+        # fails one under ACTIVE_OUTLINE_MIN), not quiet.
         for kind, expected in FLOWER_PLACEMENTS.items():
             key = f'Decor:{kind}'
             with self.subTest(kind):
                 self.assertEqual('active', gate.SPRITES[key][SPRITE_TIER])
                 self.assertEqual(BRUSH_FRAMES, gate.SPRITES[key][SPRITE_FRAME_COUNT])  # all four frames, as the brush shows them
                 self.assertEqual(gate.SPRITES[key], gate.SPRITES[key + '-mirror'])  # a mirrored placement is measured as drawn
-                self.assertEqual([e for e in errors if kind in e], [])
-                placed = {(r[0], r[1]) for r in results[key]}
-                self.assertEqual(expected, placed)
-                self.assertGreaterEqual(min(r[OUTLINE] for r in results[key]), gate.ACTIVE_OUTLINE_MIN)
+                self.assertEqual(expected, {(name, x) for name, k, x, *_ in self.shipped if k == key})
 
-    def test_shipped_collectables_stay_active_over_their_halo(self):
-        results, errors, _ = self.shipped
-        self.assertEqual([e for e in errors if 'Collectable' in e], [])
+    def test_shipped_collectables_are_active(self):
+        placed = {key for _, key, *_ in self.shipped}
         for key in ('Collectable:Coin', 'Collectable:Bat', 'Collectable:Mushroom'):
-            self.assertGreaterEqual(min(r[OUTLINE] for r in results[key]), gate.ACTIVE_OUTLINE_MIN)
+            with self.subTest(key):
+                self.assertEqual('active', gate.SPRITES[key][SPRITE_TIER])
+                self.assertIn(key, placed)
 
 
 class TrunkSoilTest(unittest.TestCase):
@@ -1140,8 +1174,8 @@ class FairyTest(unittest.TestCase):
     def test_the_fairy_without_her_light_would_fail_and_with_it_passes(self):
         # Over what the game draws behind her (#236: the scenery layers too). Her lit top edge (#236) carries her over the flat
         # colour and the tiles alone; over the layered forest-1 her ink half still needs her light (0.269 to 0.278 without it).
-        roots = {name: ET.parse(gate.ROOT / f'assets/tiles/{name}.tmx').getroot() for name in gate.MAPS}
-        images = {name: gate.Scene(name, root) for name, root in roots.items()}
+        # One map proves it: forest-1 is where her ink half needs her light. Every map with her light on is `validateContrast`'s.
+        images = {FAIRY_MAP: gate.Scene(FAIRY_MAP, ET.parse(gate.ROOT / f'assets/tiles/{FAIRY_MAP}.tmx').getroot())}
         errors, report = gate.check_fairy(images)
         self.assertEqual(errors, [])
         self.assertEqual(len(report), gate.FAIRY_BODY_FRAMES + FAIRY_GLINTS)
