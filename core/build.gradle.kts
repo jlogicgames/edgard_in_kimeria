@@ -86,6 +86,20 @@ tasks.named("check") { dependsOn(sweepTest) }
 allocationTest { mustRunAfter(sweepTest) }
 // --- end sweepTest
 
+// --- levelBaseline (#977, D286): the digest of every Forest level and the room-save fixtures, checked by LevelBaselineTest (part of :core:test).
+// ./gradlew :core:levelBaseline checks them alone; add -Pbaseline.update to rewrite src/test/resources/baseline/ and write the full text to build/reports/baseline/.
+tasks.register<Test>("levelBaseline") {
+    group = "verification"
+    description = "Checks the Forest maps against the committed baseline digest of #977; -Pbaseline.update rewrites it."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform()
+    filter { includeTestsMatching("*LevelBaselineTest") }
+    if (project.hasProperty("baseline.update")) systemProperty("baseline.update", "1")
+    outputs.upToDateWhen { false }
+}
+// --- end levelBaseline
+
 tasks.test {
     useJUnitPlatform {
         excludeTags("sweep") // sweep tests run in sweepTest (D285)
