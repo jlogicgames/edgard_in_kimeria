@@ -813,7 +813,7 @@ unchanged through the migration and must not be edited to pass. `KimeriaParticle
 ### What the effect classes spawn: `TwoPoolFx` and `EffectSpawnRecordingTest` (#977)
 
 The tests of the `*Fx` classes check peaks of particle counts, so a wrong colour, speed, size, life or number of particles passes them.
-`EffectSpawnRecordingTest` records every public call of every effect class with a fixed seed: each live particle (kind, start, end, life,
+`EffectSpawnRecordingTest` records every public spawning call of 16 effect classes with a fixed seed (not `FlightFx`, `PortalFx`, `RoomRippleFx` or `CrownGlintFx`, and not `render` or `clear`, which `TwoPoolFxDrawTest` checks): each live particle (kind, start, end, life,
 size, colour, arc, sway) and the state of the seeded streams afterwards, which pins the number and the order of the random draws. It is
 the baseline `core/src/test/resources/baseline/effect-spawns.txt` (see its README); a change that must not alter the picture leaves the file
 as it is, and a new effect call gets scenes in the test and a rewritten file in the same change (`KIMERIA_EFFECTS_UPDATE=1`).

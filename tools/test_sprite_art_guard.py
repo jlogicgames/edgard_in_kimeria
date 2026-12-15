@@ -247,6 +247,24 @@ class SpriteArtGuardTest(unittest.TestCase):
         self.assertEqual([], guard.exception_registry_issues(guard.ROOT))
         self.assertFalse((guard.ROOT / 'tools/loading_arms.py').exists(), 'the procedural loading arms script is retired')
 
+    def test_an_unlisted_two_pool_subclass_fails(self):
+        rat = 'public final class RatFx extends TwoPoolFx { }'
+        self.assertTrue(guard.violations('effects/RatFx.java', rat))
+        self.assertFalse(guard.violations('effects/OwlFx.java', 'public final class OwlFx extends TwoPoolFx { }'))
+        self.assertFalse(guard.violations('effects/RatFx.java', '// extends TwoPoolFx in a comment\nclass RatFx { }'))
+
+    def test_the_shipped_two_pool_registry_is_true(self):
+        self.assertEqual([], guard.two_pool_registry_issues(guard.ROOT))
+        self.assertEqual(10, len(guard.TWO_POOL_SUBCLASSES))
+
+    def test_a_stale_or_unargued_two_pool_entry_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / guard.BASE / 'effects').mkdir(parents=True)
+            (root / guard.BASE / 'effects/RatFx.java').write_text('class RatFx { }')
+            issues = guard.two_pool_registry_issues(root, {'effects/RatFx.java': 'short', 'effects/GoneFx.java': 'x' * guard.MIN_REASON_CHARS})
+            self.assertEqual(3, len(issues), issues)
+
     def test_a_stale_or_unargued_exception_entry_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
