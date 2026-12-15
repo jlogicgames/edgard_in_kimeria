@@ -68,7 +68,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     public enum RespawnPhase {NONE, DYING, RESETTING, ARRIVING, LANDING}
 
     /** The Entity box: position and size, the spawn and room geometry and every hitbox are measured in it (D79). */
-    private static final int BOX_SIZE = 48;
+    public static final int BOX_SIZE = 48;
     /**
      * The body (D166, #705): 14x28, centred in the box, its bottom on the box bottom, the floor line (world Y grows down).
      * The only copy in Java: the load checks read it from here, and the Python tools mirror it.

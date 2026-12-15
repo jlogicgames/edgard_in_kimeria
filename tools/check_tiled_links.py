@@ -42,7 +42,7 @@ HERO_BODY = (17.0, 20.0, 14.0, 28.0)
 
 
 def hero_body_at(x, y):
-    """The hero's body when his 48x48 box stands at (x, y), as Level.standingPlaces builds the entrance."""
+    """The hero's body when his 48x48 box stands at (x, y), as RoomChecks.standingPlaces builds the entrance."""
     return (x + HERO_BODY[0], y + HERO_BODY[1], HERO_BODY[2], HERO_BODY[3])
 
 
@@ -172,7 +172,7 @@ def check_bramble(root, spawn, o):
 
 
 def standing_places(root, spawn, o):
-    """Where the hero must be able to stand in the room owning o: entrance body, exit and checkpoints."""
+    """Where the hero must be able to stand in the room owning o: entrance body, exit, return portal and checkpoints (RoomChecks.standingPlaces)."""
     rooms = [r for r in layers(root).get('Rooms', []) if kind(r) in ROOM_KINDS]
     cx, cy = box(o)[0] + box(o)[2] / 2, box(o)[1] + box(o)[3] / 2
     places = []
@@ -195,6 +195,8 @@ def standing_places(root, spawn, o):
                 places.append(('entrance', hero_body_at(box(m)[0], box(m)[1])))
             elif kind(m) == 'RoomExit':
                 places.append(('exit', box(m)))
+            elif kind(m) == 'ReturnPortal':
+                places.append(('return portal', box(m)))
     for c in spawn:
         if kind(c) == 'Checkpoint':
             px, py = box(c)[0] + box(c)[2] / 2, box(c)[1] + box(c)[3] / 2
@@ -294,7 +296,7 @@ def hive_problems(root, spawn, o):
 
 def fissure_problems(root, spawn, o):
     """The fissure's load checks (EmberFissure.fromMap / validate / ceilingAbove / floorProblem / movingSolidProblem,
-    Level.fissureFor): properties, size, the rhythm rule, the column under a ceiling, the floor, moving solids, the room."""
+    RoomChecks.fissure): properties, size, the rhythm rule, the column under a ceiling, the floor, moving solids, the room."""
     errors = []
     unknown = sorted(k for k in props_of(o) if k not in FISSURE_PROPERTIES)
     if unknown:
@@ -351,7 +353,7 @@ def fissure_problems(root, spawn, o):
 
 
 def leghold_problems(root, spawn, o):
-    """The leg-hold's load checks (LegHold.fromMap / validate / problem, Level.legHoldFor): properties, size, zone and window
+    """The leg-hold's load checks (LegHold.fromMap / validate / problem, RoomChecks.legHold): properties, size, zone and window
     ranges, the floor under its width, the headroom, and its snapped arch inside the room and clear of the entrance, exit and checkpoints."""
     errors = []
     unknown = sorted(k for k in props_of(o) if k not in LEGHOLD_PROPERTIES)
@@ -393,7 +395,7 @@ def leghold_problems(root, spawn, o):
 
 
 def snare_problems(root, spawn, o):
-    """The snare's load checks (Snare.fromMap / problem, Level.snareFor): the `bend` property (left or right) and nothing else, the size, the
+    """The snare's load checks (Snare.fromMap / problem, RoomChecks.snare): the `bend` property (left or right) and nothing else, the size, the
     floor under the loop and under its tree's root, the headroom, the tree inside the room, the loop clear of the entrance, exit and checkpoints."""
     unknown = sorted(k for k in props_of(o) if k not in SNARE_PROPERTIES)
     if unknown:
@@ -440,7 +442,7 @@ def snare_problems(root, spawn, o):
 
 
 def chase_problems(root, spawn, o):
-    """The bramble chase's load checks (BrambleChase.startOf / problem, Level.chaseFor, D252): the `start` property and nothing else, the wall over its room's
+    """The bramble chase's load checks (BrambleChase.startOf / problem, RoomChecks.chase, D252): the `start` property and nothing else, the wall over its room's
     whole left end, the start line, the entrance between the torn earth and the line, its floor, and alone in its room with nothing on a clock."""
     unknown = sorted(k for k in props_of(o) if k not in CHASE_PROPERTIES)
     if unknown:
@@ -688,7 +690,7 @@ BRAMBLE_RETRACT = java_constant(BRAMBLE_JAVA, 'RETRACT_SECONDS')
 BRAMBLE_MIN_REST = java_constant(BRAMBLE_JAVA, 'MIN_REST_SECONDS')
 TRAP_WARNING_ASSISTED = (java_constant(TRAP_WARNINGS_JAVA, 'DEFAULT_WARNING_SECONDS')
                          * java_constant(TRAP_WARNINGS_JAVA, 'ASSIST_MULTIPLIER'))  # TrapWarnings.longestDuration
-# Hanging hive (#365, D90): mirror of HangingHive.fromMap / floorBelow / movingSolidProblem / validate and Level.hiveFor,
+# Hanging hive (#365, D90): mirror of HangingHive.fromMap / floorBelow / movingSolidProblem / validate and RoomChecks.hive,
 # its numbers read from HangingHive.java.
 HIVE_JAVA = OBJECTS_JAVA / 'HangingHive.java'
 HIVE_SIZE = (java_constant(HIVE_JAVA, 'WIDTH'), java_constant(HIVE_JAVA, 'HEIGHT'))
@@ -701,7 +703,7 @@ HIVE_PROPERTIES = tuple(re.findall(r'"(\w+)"', re.search(r'PROPERTIES = Set\.of\
                                                           HIVE_JAVA.read_text(encoding='utf-8')).group(1)))  # HangingHive.PROPERTIES
 HIVE_MOVING = ('Actionable', 'Escalator', 'FallingPlatform')  # HangingHive.movingSolidProblem
 # Ember fissure (#366, D91): mirror of EmberFissure.fromMap / validate / ceilingAbove / floorProblem / movingSolidProblem
-# and Level.fissureFor, its numbers read from EmberFissure.java.
+# and RoomChecks.fissure, its numbers read from EmberFissure.java.
 FISSURE_JAVA = OBJECTS_JAVA / 'EmberFissure.java'
 FISSURE_SIZE = (java_constant(FISSURE_JAVA, 'WIDTH'), java_constant(FISSURE_JAVA, 'HEIGHT'))
 FISSURE_FLOOR_OFFSET, FISSURE_JET_WIDTH = java_constant(FISSURE_JAVA, 'FLOOR_OFFSET'), java_constant(FISSURE_JAVA, 'JET_WIDTH')
@@ -713,7 +715,7 @@ FISSURE_HEIGHT_STEP, FISSURE_MIN_COLUMN = java_constant(FISSURE_JAVA, 'HEIGHT_ST
 FISSURE_MIN_CALM, FISSURE_TOLERANCE = java_constant(FISSURE_JAVA, 'MIN_CALM_SECONDS'), java_constant(FISSURE_JAVA, 'SIZE_TOLERANCE')
 FISSURE_PROPERTIES = tuple(re.findall(r'"(\w+)"', re.search(r'PROPERTIES = Set\.of\(([^)]*)\)',
                                                              FISSURE_JAVA.read_text(encoding='utf-8')).group(1)))  # EmberFissure.PROPERTIES
-# Snare (#956, D251): mirror of Snare.fromMap / problem and Level.snareFor, its numbers read from Snare.java.
+# Snare (#956, D251): mirror of Snare.fromMap / problem and RoomChecks.snare, its numbers read from Snare.java.
 SNARE_JAVA = OBJECTS_JAVA / 'Snare.java'
 SNARE_SIZE = (java_constant(SNARE_JAVA, 'WIDTH'), java_constant(SNARE_JAVA, 'HEIGHT'))
 SNARE_HEADROOM, SNARE_TOLERANCE, SNARE_PAD = (java_constant(SNARE_JAVA, name) for name in ('HEADROOM', 'SIZE_TOLERANCE', 'PAD'))
@@ -725,7 +727,7 @@ CHASE_MIN_WIDTH, CHASE_MIN_START_GAP, CHASE_LASH_REACH, CHASE_TOLERANCE = (
     java_constant(CHASE_JAVA, name) for name in ('MIN_WIDTH', 'MIN_START_GAP', 'LASH_REACH', 'TOLERANCE'))
 CHASE_PROPERTIES, CHASE_CLOCKED = (
     tuple(re.findall(r'"(\w+)"', re.search(name + r' = Set\.of\(([^)]*)\)', CHASE_JAVA.read_text(encoding='utf-8')).group(1))) for name in ('PROPERTIES', 'CLOCKED_TYPES'))
-# Leg-hold trap (#561, D128): mirror of LegHold.fromMap / validate / problem and Level.legHoldFor, its numbers read from LegHold.java.
+# Leg-hold trap (#561, D128): mirror of LegHold.fromMap / validate / problem and RoomChecks.legHold, its numbers read from LegHold.java.
 LEGHOLD_JAVA = OBJECTS_JAVA / 'LegHold.java'
 LEGHOLD_SIZE = (java_constant(LEGHOLD_JAVA, 'WIDTH'), java_constant(LEGHOLD_JAVA, 'HEIGHT'))
 LEGHOLD_INSET, LEGHOLD_OPEN_WIDTH = java_constant(LEGHOLD_JAVA, 'OPEN_INSET'), java_constant(LEGHOLD_JAVA, 'OPEN_WIDTH')
@@ -1108,13 +1110,13 @@ SWARM_UNDER, SWARM_OVER = java_constant(SWARM_JAVA, 'UNDER_CLEARANCE'), java_con
 SWARM_HEADROOM, SWARM_MIN_OPEN = java_constant(SWARM_JAVA, 'OVER_HEADROOM'), java_constant(SWARM_JAVA, 'MIN_OPEN_SECONDS')
 SWARM_TILE = 16.0  # Enemy.TILE_SIZE
 FALL_DISTANCE = java_constant(OBJECTS_JAVA / 'FallingPlatform.java', 'FALL_DISTANCE')
-# Level.SPIDER_BLOCKER_TYPES: hanging and moving objects a swarm may not meet, as they are placed.
+# RoomChecks.SPIDER_BLOCKER_TYPES: hanging and moving objects a swarm may not meet, as they are placed.
 SWARM_BLOCKER_TYPES = tuple(re.findall(r'"(\w+)"', re.search(r'SPIDER_BLOCKER_TYPES = Set\.of\(([^)]*)\)',
-                                                             (OBJECTS_JAVA.parent.parent / 'world' / 'Level.java').read_text(encoding='utf-8')).group(1)))
+                                                             (OBJECTS_JAVA.parent.parent / 'world' / 'RoomChecks.java').read_text(encoding='utf-8')).group(1)))
 
 
 def fall_columns(spawn, collisions, room):
-    """Level.fallColumns: the columns the room's falling branches and stones drop through, to the first solid below each."""
+    """RoomChecks.fallColumns: the columns the room's falling branches and stones drop through, to the first solid below each."""
     def in_room(o):
         x, y, w, h = box(o)
         return room is None or (room[0] <= x + w / 2 < room[0] + room[2] and room[1] <= y + h / 2 < room[1] + room[3])
@@ -1131,7 +1133,7 @@ def fall_columns(spawn, collisions, room):
 
 
 def swarm_blockers(spawn, collisions, room):
-    """Level.validateSwarm's blockers: solids and platforms, hanging objects, everything a moving one passes through or falls through."""
+    """RoomChecks.swarm's blockers: solids and platforms, hanging objects, everything a moving one passes through or falls through."""
     blockers = [box(c) for c in collisions if kind(c) != 'QuickSand'] + fall_columns(spawn, collisions, room)
     for o in spawn:
         x, y, w, h = box(o)
@@ -1219,7 +1221,7 @@ def hedgehog_problems(o, collisions, room, standing):
     if room and (low < room[0] or high + c['FRAME_WIDTH'] > room[0] + room[2] or floor - c['FRAME_HEIGHT'] < room[1] or floor > room[1] + room[3]):
         return ['has its range leaving the room']
     left, right = low + c['BODY_X'], high + c['BODY_X'] + c['BODY_WIDTH']
-    floors = [box(b) for b in collisions if kind(b) != 'QuickSand']   # Level.monsterFloors: a one-way platform is a floor
+    floors = [box(b) for b in collisions if kind(b) != 'QuickSand']   # RoomMap.floors: a one-way platform is a floor
     blocks = [box(b) for b in collisions if kind(b) not in ('Platform', 'QuickSand')]   # the solids
     covered = left
     for f in sorted((b for b in floors if abs(b[1] - floor) < 1.0), key=lambda b: b[0]):
@@ -1273,7 +1275,7 @@ def apply_layer_offsets(root):
 
 def check_gated_exits(groups):
     """#852, D206: a RoomExit with dormant = true is opened by exactly one Trigger of its room whose `target` is it, and is no side room's way back.
-    Mirrors Level.validateGatedExits and RoomLayout."""
+    Mirrors RoomChecks.gatedExit and RoomLayout."""
     errors = []
     spawn, rooms = groups.get('SpawnPoints', []), groups.get('Rooms', [])
     side_names = {r.get('name') for r in rooms if kind(r) == 'SideRoom'}
@@ -1418,7 +1420,7 @@ def check_hint_text(groups):
 
 
 # D126: Up picks up, uses and climbs, so nothing the hero operates by hand stands near a ladder. Mirrors
-# Level.validateLadderClearance; the ladder zone is the union of its raised and lowered spans.
+# RoomChecks.ladderClearance; the ladder zone is the union of its raised and lowered spans.
 LADDER_CLEARANCE = 32
 
 
@@ -1658,7 +1660,7 @@ FLOWERS_JUMP_BAND = JUMP_RISE + HERO_BODY[3]  # and the body fills this height a
 
 
 def moving_areas(o):
-    """Level.movingAreas for one spawn object: the whole area it passes through (escalator range, falling platform's fall, a vertical
+    """RoomChecks.movingAreas for one spawn object: the whole area it passes through (escalator range, falling platform's fall, a vertical
     wall from its lowered to its raised stop, a ladder's drop), or None for an object that stays."""
     x, y, w, h = _rect(o)
     t = kind(o)
@@ -1675,7 +1677,7 @@ def moving_areas(o):
 
 
 def fall_column(o, collisions):
-    """The column a FallingBranch or FallingStone drops through, from its top to the first solid below (Level.fallColumns), or None."""
+    """The column a FallingBranch or FallingStone drops through, from its top to the first solid below (RoomChecks.fallColumns), or None."""
     if kind(o) not in ('FallingBranch', 'FallingStone'):
         return None
     x, y, w, h = _rect(o)
@@ -1856,7 +1858,7 @@ def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=(), m
     from each other and two neighbours (in play order and in x order) are never of one kind; not on the zone of, or within
     FLOWERS_MUSHROOM_GAP px of, an active mushroom, a puffball or the healer's Mushroom pickup; FLOWERS_PICKUP_GAP px from every pickup;
     not over any trap, pickup or mechanism and FLOWERS_OBJECT_GAP px from each, nor within FLOWERS_MOVING_GAP px of the travel area of anything that moves
-    (`moving_areas`, Level.movingAreas); FLOWERS_DECOR_GAP px from other floor decor (a bush, a trunk); FLOWERS_STANDING_GAP px from a
+    (`moving_areas`, RoomChecks.movingAreas); FLOWERS_DECOR_GAP px from other floor decor (a bush, a trunk); FLOWERS_STANDING_GAP px from a
     checkpoint, a room's entrance (the hero's start body) and its exit (`markers`, the Rooms layer's RoomStart and RoomExit objects);
     not in a hint zone (except in FLOWERS_HINT_EXEMPT_MAPS); standing on solid floor that runs FLOWERS_LETHAL_GAP px either side of
     them, so no pit edge or floor end lies within a hesitant step; at least FLOWERS_LETHAL_GAP px from every lethal area (a trap's

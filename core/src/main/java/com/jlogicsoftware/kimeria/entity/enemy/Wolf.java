@@ -10,9 +10,7 @@ import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.WolfFx;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
-import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.ArrayList;
@@ -57,7 +55,7 @@ import java.util.Map;
  * turn. The longer-warnings assist turns the read, both jump bites, the jump back and the wait off. On a route (a Tiled polyline, {@link Route}) it leaps steps and gaps
  * between its floor legs ({@link State#LEAP_COIL}, {@link State#LEAP}); it never strikes across one.
  */
-public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
+public class Wolf extends BodyEnemy<Wolf.State> {
     /**
      * {@code SNIFF}: at a range end before it turns; {@code BAY}: standing back from a hero out of its reach, facing him;
      * {@code READ}: reading a jump; {@code POUNCE_COIL}, {@code POUNCE}: the jump bite; {@code FLINCH}, {@code HOP}: the jump back
@@ -166,37 +164,29 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
     /** Float slack so the reach's far end (a whole number of steps) is included, and a box hanging this far above the floor line is not on it. */
     private static final float REACH_SLACK = .001f, FLOOR_TOUCH = .5f;
 
-    /** The death: the poof starts this long after the hit; the body drops in a hop this high and long. */
-    public static final float POOF_DELAY = .08f;
+    /** The death: the body drops in a hop this high and long. */
     private static final float FLIP_LIFT = 3, FLIP_SECONDS = .2f;
     /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101; the same live palette since D117). */
     public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
     /** The body twitches when the hero's body enters its box grown this many px left and right (D101): a 1 px shudder for this long. */
-    public static final float NEAR_REACH = 6, TWITCH_SECONDS = .3f;
+    public static final float TWITCH_SECONDS = .3f;
     private static final float TWITCH_STEP = .05f, TWITCH_PIXELS = 1;
-    public static final float BURN_SECONDS = .3f;
-    private static final float BURN_FLAMES_PER_SECOND = 70, CHAR_TINT = .15f;
     private static final float LANDING_TOLERANCE = 2;
     private static final float BODY_CENTRE_ABOVE_FLOOR = BODY_HEIGHT / 2f;
 
     static final String NOTICE_SOUND = "wolf_notice", WINDUP_SOUND = "wolf_windup", WINDUP_LONG_SOUND = "wolf_windup_long",
         LUNGE_SOUND = "wolf_lunge", BITE_SOUND = "wolf_bite", BAY_SOUND = "wolf_bay", RUN_SOUND = "wolf_run", DEATH_SOUND = "bounce",
         READ_SOUND = "wolf_read", POUNCE_SOUND = "wolf_pounce", FLINCH_SOUND = "wolf_flinch", LEAP_SOUND = "wolf_leap";
-    public static final String CRUMBLE_SOUND = "remains_crumble", BURN_SOUND = "remains_burn";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
     private final TextureRegion bodyFrame;
     private final Route route;
     private final float spawnX;
-    private final Rectangle heroScratch = new Rectangle(), boxScratch = new Rectangle(), nearScratch = new Rectangle(), moverScratch = new Rectangle(),
+    private final Rectangle boxScratch = new Rectangle(), nearScratch = new Rectangle(),
         sightScratch = new Rectangle(), jawScratch = new Rectangle(), commitScratch = new Rectangle(), pounceScratch = new Rectangle();
-    private Level level;
-    private boolean inQuickSand;
-    private Escalator currentEscalator;
-    private float stateClock, frameClock, senseClock, bayClock, coolClock, breathDue, warningTotal, speed, gallopClock, dustDue, flameDue,
-        deadClock, twitchClock = TWITCH_SECONDS;
+    private float frameClock, senseClock, bayClock, coolClock, breathDue, warningTotal, speed, gallopClock, dustDue, twitchClock = TWITCH_SECONDS;
     private final Rectangle strikeScratch = new Rectangle();
-    private boolean trotFrame, cooling, heroNear, moverNear, poofDone, bitePending, bitThisLunge, bayed;
+    private boolean trotFrame, cooling, bitePending, bitThisLunge, bayed;
     private int noticeStep, lastGallopFrame;
     // The lunge: from where, to where (the line the wind-up drew), and the jaw box's place last frame, for the sweep.
     private float lungeFromX, lungeToX, lastJawX, lastJawY, slideLeft;
@@ -223,7 +213,7 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
     }
 
     private Wolf(Assets assets, GameContext game, float x, float y, float w, float h, Route route, boolean startsRight) {
-        super(assets, game, "wolf", x, y, w, h, 0, 0, State.class);
+        super(assets, game, "wolf", x, y, w, h, 0, 0, State.class, WolfFx.WOLF_CHIPS);
         this.route = route;
         spawnX = x;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
@@ -241,8 +231,6 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
         rangeNeg = route.lo[next];
         rangePos = route.hi[next];
     }
-
-    public void setLevel(Level level) { this.level = level; }
 
     public float rangeNeg() { return rangeNeg; }
     public float rangePos() { return rangePos; }
@@ -270,8 +258,7 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
     public float twitch() { return current == State.DEAD && twitchClock < TWITCH_SECONDS ? twitchOffset() : 0; }
 
     /** The floor line the wolf stands on: the bottom of its body. */
-    public float floorY() { return position.y + hitbox.offsetY + hitbox.height; }
-    public float centreX() { return position.x + PIVOT_X; }
+    @Override public float centreX() { return position.x + PIVOT_X; }
     /** The jaw box's front edge, facing the way it faces: the muzzle. */
     public float jawFrontX() { return facingRight ? position.x + MUZZLE_X : position.x + SIDES * PIVOT_X - MUZZLE_X; }
 
@@ -319,12 +306,7 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
     public void update(float dt) {
         if (!game.isGameStarted() || isRemoved()) return;
         if (current == State.DEAD || current == State.BURN) {
-            deadClock += dt;
-            if (!poofDone && deadClock >= POOF_DELAY) poof();
-            slide(dt);
-            if (fall(dt)) return;
-            if (current == State.DEAD) lie(dt);
-            else burn(dt);
+            updateBody(dt, current == State.DEAD);
             return;
         }
         updateEnemy(dt);
@@ -376,7 +358,8 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
      * nothing catches it: it passes down through a perch and lands on its own floor line, so it never comes to rest on one (D165).
      * With that floor gone it falls on by the ordinary collisions.
      */
-    private void settle(float dt) {
+    @Override
+    protected void settle(float dt) {
         float line = route.floorY(leg);
         boolean above = floorY() < line - FLOOR_TOUCH;
         applyGravity(dt);
@@ -387,8 +370,6 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
         }
         checkVerticalCollisions(level, dt);
     }
-
-    private boolean heroPresent() { return player != null && !player.isRemoved() && player.canLeaveRoom(); }
 
     /** It stays in its range, but a wolf the lunge left past an end may trot back in, and is never snapped back. */
     private void clampToRange(float was) {
@@ -1104,13 +1085,10 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
         enter(State.DEAD);
         readPending = false;
         velocity.y = 0;
-        pendingRemoval = true;
+        startBody();
         bitePending = false;
-        poofDone = heroNear = moverNear = false;
         twitchClock = TWITCH_SECONDS;
-        deadClock = 0;
         speed = 0;
-        velocity.setZero();
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
 
@@ -1130,14 +1108,9 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
         setLeg(overHigh ? high : low);
     }
 
-    private void poof() {
-        poofDone = true;
-        float floor = floorY();
-        if (level != null) level.wolfFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
-    }
-
     /** The body slides on to where the lunge would have ended, over the floor, stopping at a solid. */
-    private void slide(float dt) {
+    @Override
+    protected void slide(float dt) {
         if (slideLeft <= 0) return;
         float move = Math.min(slideLeft, LUNGE_SPEED * dt), was = position.x;
         position.x += facingRight ? move : -move;
@@ -1145,81 +1118,19 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
         if (level != null && solidAt(position.x)) { position.x = was; slideLeft = 0; }
     }
 
-    /** A body falls and settles on the floor under it; one that falls below the room, over a pit, is gone (D101). */
-    private boolean fall(float dt) {
-        if (level == null) return false;
-        velocity.x = 0;
-        settle(dt);
-        Rectangle room = level.currentRoomBounds();
-        if (position.y <= room.y + room.height) return false;
-        removeFromParent();
-        return true;
-    }
-
-    /** The body lying (D101): a stomp, the hero coming near (a twitch), and its clock. */
-    private void lie(float dt) {
-        stateClock += dt;
-        if (heroPresent() && stompedOn()) { player.velocity.y = -BOUNCE_HEIGHT; crumble(); return; }
-        boolean near = heroPresent() && heroNear();
-        if (near && !heroNear) twitchClock = 0;
-        heroNear = near;
-        // D119: anyone moving through the body makes it twitch, not only the hero.
-        Enemy<?> mover = Remains.moverNear(level, this, grownBox(), moverScratch);
-        if (mover != null && !moverNear) twitchClock = 0;
-        moverNear = mover != null;
-        if (twitchClock < TWITCH_SECONDS) twitchClock += dt;
-    }
-
     private float twitchOffset() { return (((int) (twitchClock / TWITCH_STEP)) & 1) == 0 ? TWITCH_PIXELS : -TWITCH_PIXELS; }
 
-    /** The body's box grown {@link #NEAR_REACH} left and right, in {@code nearScratch}. */
-    private Rectangle grownBox() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        body.set(body.x - NEAR_REACH, body.y, body.width + SIDES * NEAR_REACH, body.height);
-        return body;
+    @Override
+    protected void drawPoof() {
+        float floor = floorY();
+        level.wolfFx().poof(centreX(), floor - BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    private boolean heroNear() {
-        return grownBox().overlaps(player.hitboxBoundsInto(heroScratch));
-    }
-
-    private boolean stompedOn() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        return body.overlaps(player.hitboxBoundsInto(heroScratch)) && player.velocity.y > 0
-            && player.previousFeetY() <= body.y + LANDING_TOLERANCE;
-    }
-
-    private void burn(float dt) {
-        stateClock += dt;
-        float cx = centreX(), floor = floorY();
-        flameDue += BURN_FLAMES_PER_SECOND * dt;
-        while (flameDue >= 1) { flameDue -= 1; if (level != null) level.remainsFx().burnFlame(cx, floor); }
-        if (stateClock >= BURN_SECONDS) {
-            if (level != null) level.remainsFx().burnOut(cx, floor);
-            removeFromParent();
-        }
-    }
-
+    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
-    @Override public Rectangle remainsInto(Rectangle out) { return hitboxBoundsInto(out); }
-
-    @Override
-    public void crumble() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        if (level != null) level.remainsFx().crumble(centreX(), floorY(), WolfFx.WOLF_CHIPS);
-        if (game.playSounds()) game.playSound(CRUMBLE_SOUND);
-        removeFromParent();
-    }
-
-    @Override
-    public void burnUp() {
-        if (!isRemains()) return;
-        if (!poofDone) poof();
-        enter(State.BURN);
-        if (level != null) level.remainsFx().burnGlow(centreX(), floorY(), BURN_SECONDS);
-        if (game.playSounds()) game.playSound(BURN_SOUND);
-    }
+    /** A big body twitches; an actor's arrival starts it, and it runs its {@link #TWITCH_SECONDS} out. */
+    @Override protected void react(float direction) { twitchClock = 0; }
+    @Override protected void rest(float dt) { if (twitchClock < TWITCH_SECONDS) twitchClock += dt; }
 
     // ---- drawing -------------------------------------------------------------------------------------------------------
 
@@ -1274,7 +1185,7 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
         float width = facingRight ? FRAME_WIDTH : -FRAME_WIDTH;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? 1f - (1f - CHAR_TINT) * Math.min(1f, stateClock / BURN_SECONDS) : 1f;
+        float tint = current == State.BURN ? charTint() : 1f;
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[DEAD_FRAME], drawX, y, width, FRAME_HEIGHT);
@@ -1441,9 +1352,4 @@ public class Wolf extends Enemy<Wolf.State> implements CollideBody, Remains {
         boolean startsAtRight() { return startsAtRight; }
     }
 
-    @Override public Hitbox hitbox() { return hitbox; }
-    @Override public boolean isInQuickSand() { return inQuickSand; }
-    @Override public void setInQuickSand(boolean value) { inQuickSand = value; }
-    @Override public Escalator currentEscalator() { return currentEscalator; }
-    @Override public void setCurrentEscalator(Escalator escalator) { currentEscalator = escalator; }
 }

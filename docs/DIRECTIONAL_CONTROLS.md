@@ -64,7 +64,7 @@ ladder wins).
 
 **Placement rule.** No hand-operated object (a lever the hero pulls, a stone, a carryable torch) stands within 32 px
 of a ladder zone in either ladder state, so one key never means two things; a lever that is only thrown at
-(`throwActivated`) is exempt. Enforced at load by `Level.validateLadderClearance` and by
+(`throwActivated`) is exempt. Enforced at load by `RoomChecks.ladderClearance` and by
 `tools/check_tiled_links.py` (`check_ladder_clearance`).
 
 ## Standing look up/down (removed)

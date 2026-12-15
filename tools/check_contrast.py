@@ -605,7 +605,7 @@ FLYING_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/Flying
 BOSS_ARENA_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/BossArena.java'
 BOSS_LIFT_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/objects/BossLift.java'
 BOSS_SUMMON_JAVA = 'core/src/main/java/com/jlogicsoftware/kimeria/entity/enemy/BossSummon.java'
-BOSS_FEET_BELOW_MARKER = 32  # Level.BOSS_FEET_BELOW_MARKER
+BOSS_FEET_BELOW_MARKER = 32  # RoomChecks.BOSS_FEET_BELOW_MARKER
 HERO_FRAME_WIDTH = 48  # the Player's frame
 HERO_BODY_WIDTH = 14  # its body box
 PORTAL_WIDTH = 24  # Level.VICTORY_PORTAL_WIDTH
@@ -677,7 +677,7 @@ def summoned_beetle_parts(root, y, step=FLIGHT_STEP):
     top = ceiling + java_number(BOSS_ARENA_JAVA, 'ENTRY_BELOW_CEILING') - java_number(FLYING_JAVA, 'BODY_Y')
     start = next(o for o in root.iter('object') if o.get('type') == 'RoomStart'
                  and room_x <= float(o.get('x')) < room_x + room_w)
-    # BossArena.middle: between the hero's spawn frame at the entrance and the exit portal's place (Level.bossArena).
+    # BossArena.middle: between the hero's spawn frame at the entrance and the exit portal's place (RoomChecks.bossArena).
     clear_middle = (float(start.get('x')) + HERO_FRAME_WIDTH + room_x + room_w - PORTAL_WIDTH - PORTAL_MARGIN) / 2
     spacing = java_number(BOSS_ARENA_JAVA, 'ENTRY_SPACING')
     for step in (-spacing, 0, spacing):

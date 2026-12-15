@@ -65,6 +65,7 @@ import com.jlogicsoftware.kimeria.ui.MenuItem;
 import com.jlogicsoftware.kimeria.ui.Overlay;
 import com.jlogicsoftware.kimeria.ui.ValueLabel;
 import com.jlogicsoftware.kimeria.world.Level;
+import com.jlogicsoftware.kimeria.world.LevelFacts;
 import com.jlogicsoftware.kimeria.world.RoomFade;
 import com.jlogicsoftware.kimeria.world.RoomLayout;
 
@@ -1224,7 +1225,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         for (int index = currentLevelIndex - 1; index >= 0; index--) {
             String name = LEVEL_NAMES.get(index);
             if (!known.recorded(name)) continue; // a save from before the record: which coins were taken there is not known
-            Map<String, Integer> rooms = Level.untakenCoinRooms(assets, name, known.coinsOf(name));
+            Map<String, Integer> rooms = LevelFacts.load(assets, name).untakenCoinRooms(known.coinsOf(name));
             List<String> names = new ArrayList<>(rooms.keySet());
             for (int at = names.size() - 1; at >= 0; at--) {
                 wanted -= rooms.get(names.get(at));
@@ -1279,7 +1280,7 @@ public class KimeriaGame extends ApplicationAdapter implements GameContext {
         }
         level.keepPickups();
         remember();
-        travelTo(LEVEL_NAMES.indexOf(metHealerLevel), Level.healerRoomName(assets, metHealerLevel), true);
+        travelTo(LEVEL_NAMES.indexOf(metHealerLevel), LevelFacts.load(assets, metHealerLevel).healerRoomName(), true);
     }
 
     private void openHealer(boolean paid, boolean returning) {

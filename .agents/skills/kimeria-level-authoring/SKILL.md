@@ -28,7 +28,8 @@ changes read [healer](../../../docs/HEALER.md).
 
 Inspect the target `assets/tiles/*.tmx` and referenced TSX files before editing.
 The custom loader is `tiled/TiledMapData.java`; `world/RoomLayout.java` validates
-markers and ownership and `world/Level.java` maps object types to game entities,
+markers and ownership, `world/RoomChecks.java` checks each room's objects at load
+and `world/Level.java` maps object types to game entities,
 under `core/src/main/java/com/jlogicsoftware/kimeria/`. Check supported types and
 properties there rather than assuming libGDX's standard tiled loader behavior.
 

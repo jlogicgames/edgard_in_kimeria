@@ -11,9 +11,7 @@ import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.BeetleFx;
 import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.entity.Hitbox;
-import com.jlogicsoftware.kimeria.entity.objects.Escalator;
 import com.jlogicsoftware.kimeria.entity.player.Player;
-import com.jlogicsoftware.kimeria.physics.CollideBody;
 import com.jlogicsoftware.kimeria.world.Level;
 
 import java.util.ArrayList;
@@ -36,7 +34,7 @@ import java.util.Map;
  * crumbles it, as the sword does; a fireball or a thrown torch burns it and flies on; a stone flies through it (D119). A burst leaves nothing. The body is told from the
  * live beetle by its pose: it lies on its back (D101).
  */
-public class Beetle extends Enemy<Beetle.State> implements CollideBody, Remains {
+public class Beetle extends BodyEnemy<Beetle.State> {
     /** {@code DEAD}: killed, the body lying (D101); {@code BURN}: the body burning up. */
     public enum State { CRAWL, NOTICE, CHASE, WINDUP, DEAD, BURN }
 
@@ -76,51 +74,28 @@ public class Beetle extends Enemy<Beetle.State> implements CollideBody, Remains 
     private static final float SHAKE_PX = 1, SHAKE_STEP = .04f;
     /** Wind-up specks per second at the start and at the end (denser since the look check of 2026-11-18: 30 to 90 before). */
     public static final float SPECKS_START = 50, SPECKS_END = 150;
-    /**
-     * The death (a fireball or a stone): the poof starts this long after the hit, once the fireball's own flash is spent, so
-     * the death reads over the ring (look check, 2026-11-18). The body flips over in a small hop this high and this long.
-     */
-    public static final float POOF_DELAY = .08f;
+    /** The death's body flips over in a small hop this high and this long (the poof is {@link #POOF_DELAY} after the hit, look check 2026-11-18). */
     private static final float FLIP_LIFT = 4, FLIP_SECONDS = .2f;
     /** The active {@code dead} frame holds this long, then cross-fades into the body sheet over the second (D101; the same live palette since D117). */
     public static final float BODY_FADE_DELAY = .3f, BODY_FADE_SECONDS = .6f;
-    /** The body rocks when the hero's body enters its box grown this many px left and right (D101). */
-    public static final float NEAR_REACH = 6;
     /** A push: the swing's first peak, in degrees, for a hero passing (the shared {@link RemainsSwing}). */
     public static final float KICK_DEGREES = RemainsSwing.KICK_DEGREES;
     /** The pivot, in the 24x16 frame facing right: the middle of the bottom row of the upturned shell. */
     private static final float PIVOT_X = 11, PIVOT_Y = FRAME_HEIGHT;
-    /** The burn: the body darkens to this tint over the burn, with flames at this rate, then a wisp; it is gone at the end. */
-    public static final float BURN_SECONDS = .3f;
-    private static final float BURN_FLAMES_PER_SECOND = 70, CHAR_TINT = .15f;
-    /** A hero falls onto the body when its feet were this close above the body's top on the previous frame (as a stomp). */
-    private static final float LANDING_TOLERANCE = 2;
 
     static final String NOTICE_SOUND = "beetle_notice", WINDUP_SOUND = "beetle_windup", WINDUP_LONG_SOUND = "beetle_windup_long",
         POP_SOUND = "beetle_pop", DEATH_SOUND = "bounce";
-    /** D101: shared by every monster's body; the rocking is silent. */
-    public static final String CRUMBLE_SOUND = "remains_crumble", BURN_SOUND = "remains_burn";
 
     private final TextureRegion[] frames = new TextureRegion[FRAMES];
     private final TextureRegion bodyFrame;
     private final float spawnX, spawnY;
-    private final Rectangle triggerScratch = new Rectangle(), heroScratch = new Rectangle();
-    private Level level;
-    private boolean inQuickSand;
-    private Escalator currentEscalator;
-    private final Rectangle nearScratch = new Rectangle(), moverScratch = new Rectangle();
-    /** The body's swing (D101); flames due while it burns. */
-    private final RemainsSwing swing = new RemainsSwing();
-    private float flameDue;
-    /** Seconds since the kill: the flip, the poof and the cross-fade run on it, through a burn too. */
-    private float deadClock;
-    private boolean heroNear, moverNear, poofDone;
-    private float stateClock, frameClock, outOfBand, blinkClock, speckDue, warningTotal;
+    private final Rectangle triggerScratch = new Rectangle();
+    private float frameClock, outOfBand, blinkClock, speckDue, warningTotal;
     private boolean brightFrame, crawlFrame;
     private int noticeStep;
 
     public Beetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class);
+        super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class, BeetleFx.SHELL_CHIPS);
         spawnX = x;
         spawnY = y;
         // The drawn body is x 1..22 (head and legs), y 2..15 of the 24x16 frame; the hitbox covers it (D10).
@@ -134,8 +109,6 @@ public class Beetle extends Enemy<Beetle.State> implements CollideBody, Remains 
         current = State.CRAWL;
     }
 
-    public void setLevel(Level level) { this.level = level; }
-
     /** Left and right ends of the range the beetle's {@code position.x} stays in, for the load-time checks and tests. */
     public float rangeNeg() { return rangeNeg; }
     public float rangePos() { return rangePos; }
@@ -143,14 +116,7 @@ public class Beetle extends Enemy<Beetle.State> implements CollideBody, Remains 
     public float warningRemaining() { return current == State.WINDUP ? Math.max(0, warningTotal - stateClock) : 0; }
     public float warningTotal() { return warningTotal; }
     public boolean isCommitted() { return current == State.WINDUP; }
-    /** The body's swing now, in degrees (0 at rest; positive: its top leans right). */
-    public float rockAngle() { return swing.angle(); }
     public State state() { return current; }
-
-    /** The floor line the beetle stands on: the bottom of its body. */
-    public float floorY() { return position.y + hitbox.offsetY + hitbox.height; }
-    /** The middle of the body, horizontally. */
-    public float centreX() { return hitboxBoundsInto(bodyScratch).x + hitbox.width / 2f; }
 
     /**
      * Whether the burst of a beetle with its middle at {@code centreX}, standing on {@code floorY}, reaches {@code body}
@@ -195,114 +161,18 @@ public class Beetle extends Enemy<Beetle.State> implements CollideBody, Remains 
     @Override
     public void update(float dt) {
         if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) {
-            deadClock += dt;
-            if (!poofDone && deadClock >= POOF_DELAY) poof();
-            if (fall(dt)) return;
-            if (current == State.DEAD) lie(dt);
-            else burn(dt);
-            return;
-        }
+        if (current == State.DEAD || current == State.BURN) { updateBody(dt, current == State.DEAD); return; }
         updateEnemy(dt);
     }
 
-    /** The death's poof, once: {@link #POOF_DELAY} after the kill, or at once when the body is crumbled or burnt before that. */
-    private void poof() {
-        poofDone = true;
+    @Override
+    protected void drawPoof() {
         float floor = floorY();
-        if (level != null) level.beetleFx().poof(centreX(), floor - BeetleFx.BODY_CENTRE_ABOVE_FLOOR, floor);
+        level.beetleFx().poof(centreX(), floor - BeetleFx.BODY_CENTRE_ABOVE_FLOOR, floor);
     }
 
-    /**
-     * A body falls and settles on the floor under it, like any enemy (a kill on a moving or falling platform); one that falls
-     * below the room, over a pit, is gone (D101). True when it is gone.
-     */
-    private boolean fall(float dt) {
-        if (level == null) return false;
-        velocity.x = 0;
-        applyGravity(dt);
-        checkVerticalCollisions(level, dt);
-        Rectangle room = level.currentRoomBounds();
-        if (position.y <= room.y + room.height) return false;
-        removeFromParent();
-        return true;
-    }
-
-    /** The body lying (D101): a stomp, the hero's pushes, and the damped swing. */
-    private void lie(float dt) {
-        stateClock += dt;
-        if (heroPresent() && stompedOn()) { player.velocity.y = -BOUNCE_HEIGHT; crumble(); return; } // the normal bounce, and it crumbles
-        boolean near = heroPresent() && heroNear();
-        if (near && !heroNear) push();
-        heroNear = near;
-        // D119: anyone moving through the body rocks it, not only the hero (monsters, the boss).
-        Enemy<?> mover = Remains.moverNear(level, this, grownBox(), moverScratch);
-        if (mover != null && !moverNear) swing.push(Math.signum(mover.velocity.x));
-        moverNear = mover != null;
-        swing.update(dt);
-    }
-
-    /** The body's box grown {@link #NEAR_REACH} left and right, in {@code nearScratch}. */
-    private Rectangle grownBox() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        body.set(body.x - NEAR_REACH, body.y, body.width + SIDES * NEAR_REACH, body.height);
-        return body;
-    }
-
-    /** True when the hero's body touches the body grown {@link #NEAR_REACH} left and right. */
-    private boolean heroNear() {
-        return grownBox().overlaps(player.hitboxBoundsInto(heroScratch));
-    }
-
-    /**
-     * A stomp, checked every frame on its own: the hero's body touches the body while falling, its feet above the body's top on
-     * the previous frame (as {@link Enemy#isStomp}), wherever the hero was before (beside it already, or never away).
-     */
-    private boolean stompedOn() {
-        Rectangle body = hitboxBoundsInto(nearScratch);
-        return body.overlaps(player.hitboxBoundsInto(heroScratch)) && player.velocity.y > 0
-            && player.previousFeetY() <= body.y + LANDING_TOLERANCE;
-    }
-
-    /** The hero arrives beside it: a push the way it moves (or away from it when it stands still). */
-    private void push() {
-        Rectangle hero = player.hitboxBoundsInto(heroScratch);
-        float direction = player.velocity.x != 0 ? Math.signum(player.velocity.x) : hero.x + hero.width / 2f < centreX() ? 1 : -1;
-        swing.push(direction);
-    }
-
-    /** The body burning: flames at a steady rate while it darkens, then a wisp, then it is gone. */
-    private void burn(float dt) {
-        stateClock += dt;
-        float cx = centreX(), floor = floorY();
-        flameDue += BURN_FLAMES_PER_SECOND * dt;
-        while (flameDue >= 1) { flameDue -= 1; if (level != null) level.remainsFx().burnFlame(cx, floor); }
-        if (stateClock >= BURN_SECONDS) {
-            if (level != null) level.remainsFx().burnOut(cx, floor);
-            removeFromParent();
-        }
-    }
-
+    @Override protected void beginBurn() { enter(State.BURN); }
     @Override public boolean isRemains() { return current == State.DEAD && !isRemoved(); }
-    @Override public Rectangle remainsInto(Rectangle out) { return hitboxBoundsInto(out); }
-
-    @Override
-    public void crumble() {
-        if (!isRemains()) return;
-        if (!poofDone) poof(); // crumbled before the poof was due: the kill's poof still plays, with the crumble
-        if (level != null) level.remainsFx().crumble(centreX(), floorY(), BeetleFx.SHELL_CHIPS);
-        if (game.playSounds()) game.playSound(CRUMBLE_SOUND);
-        removeFromParent();
-    }
-
-    @Override
-    public void burnUp() {
-        if (!isRemains()) return;
-        if (!poofDone) poof(); // burnt before the poof was due: the kill's poof still plays, under the flames
-        enter(State.BURN);
-        if (level != null) level.remainsFx().burnGlow(centreX(), floorY(), BURN_SECONDS);
-        if (game.playSounds()) game.playSound(BURN_SOUND);
-    }
 
     @Override
     public void updateEnemy(float dt) {
@@ -322,8 +192,6 @@ public class Beetle extends Enemy<Beetle.State> implements CollideBody, Remains 
         applyGravity(dt);
         checkVerticalCollisions(level, dt);
     }
-
-    private boolean heroPresent() { return player != null && !player.isRemoved() && player.canLeaveRoom(); }
 
     private void crawl(float dt) {
         if (heroPresent() && hears()) {
@@ -445,11 +313,7 @@ public class Beetle extends Enemy<Beetle.State> implements CollideBody, Remains 
     /** Killed quietly: it flips onto its back and stays as a body (D101); the poof follows a moment later ({@link #POOF_DELAY}). */
     private void die() {
         enter(State.DEAD);
-        pendingRemoval = true;
-        poofDone = heroNear = moverNear = false;
-        swing.reset();
-        deadClock = 0;
-        velocity.setZero();
+        startBody();
         if (game.playSounds()) game.playSound(DEATH_SOUND);
     }
 
@@ -499,7 +363,7 @@ public class Beetle extends Enemy<Beetle.State> implements CollideBody, Remains 
         float scaleX = facingRight ? 1 : -1, drawOrigin = PIVOT_X;
         float saved = batch.getPackedColor();
         float fade = bodyFade();
-        float tint = current == State.BURN ? 1f - (1f - CHAR_TINT) * Math.min(1f, stateClock / BURN_SECONDS) : 1f;
+        float tint = current == State.BURN ? charTint() : 1f;
         if (fade < 1) {
             batch.setColor(tint, tint, tint, 1f - fade);
             batch.draw(frames[DEAD_FRAME], drawX, y, drawOrigin, PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT, scaleX, 1, swing.angle());
@@ -541,9 +405,4 @@ public class Beetle extends Enemy<Beetle.State> implements CollideBody, Remains 
         return null;
     }
 
-    @Override public Hitbox hitbox() { return hitbox; }
-    @Override public boolean isInQuickSand() { return inQuickSand; }
-    @Override public void setInQuickSand(boolean value) { inQuickSand = value; }
-    @Override public Escalator currentEscalator() { return currentEscalator; }
-    @Override public void setCurrentEscalator(Escalator escalator) { currentEscalator = escalator; }
 }
