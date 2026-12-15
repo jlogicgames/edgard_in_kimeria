@@ -105,17 +105,3 @@ Wolf killed in its lunge at the steps: removed never, DEAD, box 577.998 296.000,
 Wolf killed in its lunge on the legs: removed never, DEAD, box 251.999 296.000, rock 0.0000, hero vy 0.0, d9923296a98e7d39, chips 00000000 at -, flames -, wisp -, poof 4f25e4fb, sounds [wolf_notice, wolf_windup, wolf_lunge, hit, bounce, thread]
 Wolf killed in its lunge, the floor gone at the line's end: removed at 232, DEAD, box 850.001 371.950, rock 1.0000, hero vy 0.0, 21b68e68bbe134a9, chips 00000000 at -, flames -, wisp -, poof 4f25e4fb, sounds [wolf_notice, wolf_windup, wolf_lunge, bounce]
 Wolf killed as it starts its lunge, the floor gone at the line's end: removed never, DEAD, box 790.001 296.000, rock 1.0000, hero vy 0.0, fe0a7ff16b5d4fcc, chips 00000000 at -, flames -, wisp -, poof 4f25e4fb, sounds [wolf_notice, wolf_windup, wolf_lunge, bounce]
-forest-1-guard after its cave: 3 monsters, 26c2b91a947a5154
-forest-burrow after its cave: 3 monsters, 08da6a1a036f404c
-forest-verge after its cave: 2 monsters, ed31ae181751fce6
-forest-copse after its cave: 5 monsters, 79189bda49c1e699
-forest-fork after its cave: 6 monsters, 60a74173d763f270
-forest-tumble after its cave: 1 monsters, 8d0007ef01764bf8
-forest-ruts after its cave: 0 monsters, 0d4d71a7817d491e
-forest-thicket after its cave: 2 monsters, 81eda3aa5b85ec1a
-forest-noose after its cave: 1 monsters, cad4e42db8432a4a
-forest-roots after its cave: 3 monsters, d1e90db7543ff184
-forest-logs after its cave: 0 monsters, 0d4d71a7817d491e
-forest-combs after its cave: 2 monsters, 33ae455761a7688f
-forest-scar after its cave: 2 monsters, a51776243f945849
-forest-pale after its cave: 1 monsters, 2253fe3c43a4075d

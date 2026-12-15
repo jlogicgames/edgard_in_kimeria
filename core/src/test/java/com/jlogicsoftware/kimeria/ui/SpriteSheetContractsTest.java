@@ -3,6 +3,8 @@ package com.jlogicsoftware.kimeria.ui;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessFiles;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.jlogicsoftware.kimeria.world.LevelPlan;
+import com.jlogicsoftware.kimeria.world.RoomMap;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
@@ -115,15 +117,14 @@ class SpriteSheetContractsTest {
         };
         int levers = 0;
         for (String name : new String[] {"forest-0", "forest-1", "forest-2", "forest-3"}) {
-            TiledMapData map = TiledMapData.load("tiles/" + name + ".tmx", assets);
-            for (TiledObject trigger : map.layer("SpawnPoints")) {
+            for (RoomMap room : LevelPlan.load(assets, name).rooms) for (TiledObject trigger : room.layer("SpawnPoints")) {
                 if (!"Trigger".equals(trigger.type)) continue;
                 levers++;
                 float floor = trigger.y + trigger.height, frameLeft = trigger.x + trigger.width / 2 - w / 2f;
                 float left = frameLeft + baseLeft, right = frameLeft + baseRight + 1;
-                boolean supported = map.layer("Collisions").stream()
+                boolean supported = room.layer("Collisions").stream()
                     .anyMatch(s -> s.y == floor && s.x <= left && right <= s.x + s.width);
-                assertTrue(supported, name + ": the lever at x " + trigger.x + " has no floor at y " + floor + " under x " + left + ".." + right);
+                assertTrue(supported, room.room.id() + ": the lever at x " + trigger.x + " has no floor at y " + floor + " under x " + left + ".." + right);
             }
         }
         assertTrue(levers > 0, "the shipped maps hold no lever");

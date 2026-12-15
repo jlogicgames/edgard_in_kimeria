@@ -322,7 +322,7 @@ class Forest1CombatTest {
         assertEquals(LEDGE_Y, PORTAL_Y + 48, 0f, "standing on its ledge");
         assertTrue(level.collisionBlocks.stream().anyMatch(b -> b.isPlatform() && b.getX() == LEDGE_X && b.getY() == LEDGE_Y && b.getWidth() == LEDGE_WIDTH), "a one-way ledge");
         assertEquals(48, DECK - (LEDGE_Y + 16), 0f, "the roof walker's passage under it (D167)");
-        Rectangle exit = new RoomLayout(com.jlogicsoftware.kimeria.tiled.TiledMapData.load("tiles/forest-1.tmx", h.assets())).rooms.get(9).exit(); // room 10 since #500 (D110), #375, #418, #363, #364 and #484
+        Rectangle exit = LevelPlan.load(h.assets(), "forest-1").layout.rooms.get(9).exit(); // room 10 since #500 (D110), #375, #418, #363, #364 and #484
         assertEquals(CHECKPOINT_X, exit.x, 0.01f, "the exit stands 480 px right of where the checkpoint stood: the pit-and-shelves stretch of #973 lies before it");
         assertEquals(FLOOR, exit.y + exit.height, 0.01f, "it stands on the floor");
         assertEquals(START_X, level.player.position.x, 0.01f);

@@ -2,7 +2,6 @@ package com.jlogicsoftware.kimeria.world;
 
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.entity.items.ItemType;
-import com.jlogicsoftware.kimeria.tiled.TiledMapData;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 import java.util.ArrayList;
@@ -18,6 +17,9 @@ import java.util.Set;
  * boss's room. What the run has taken of it is the {@link Level}'s. A pickup in a cave counts for the room that holds the cave's portal.
  */
 public final class LevelFacts {
+    /** What a level may set, in its list or as map properties of a long map. */
+    static final String HEALER = "healerBeforeBoss", INGREDIENTS = "ingredients", COIN_PRICE = "coinPrice";
+
     private record Pickup(int id, ItemType type, int room) { }
 
     private final List<Pickup> pickups = new ArrayList<>();
@@ -25,15 +27,16 @@ public final class LevelFacts {
     private final List<String> route = new ArrayList<>();
     /** The ids of the coins and of the lore pages (D274), the caves' among them. */
     public final Set<Integer> coins, pages;
-    /** The artifacts of the healer's recipe, the map's {@code ingredients}, e.g. "BAT,MUSHROOM"; a mistyped name fails the load. */
+    /** The artifacts of the healer's recipe, the level's {@code ingredients}, e.g. "BAT,MUSHROOM"; a mistyped name fails the load. */
     public final Set<ItemType> ingredients;
-    /** What the healer asks in coins, the map's {@code coinPrice} (D227); 0 in a level that sells no elixir. */
+    /** What the healer asks in coins, the level's {@code coinPrice} (D227); 0 in a level that sells no elixir. */
     public final int coinPrice;
     public final boolean healerBeforeBoss;
     /** The index of the boss's room, or -1. */
     public final int bossRoom;
 
-    LevelFacts(TiledMapData map, List<RoomMap> rooms) {
+    LevelFacts(LevelPlan plan) {
+        List<RoomMap> rooms = plan.rooms;
         int boss = -1;
         for (int i = 0; i < rooms.size(); i++) {
             RoomMap room = rooms.get(i);
@@ -47,18 +50,46 @@ public final class LevelFacts {
         bossRoom = boss;
         coins = ids(ItemType.COIN);
         pages = ids(ItemType.PAGE);
-        Set<ItemType> recipe = EnumSet.noneOf(ItemType.class);
-        for (String token : map.prop("ingredients", "").split(",")) if (!token.isBlank()) recipe.add(ItemType.fromMapName(token.trim()));
-        ingredients = Collections.unmodifiableSet(recipe);
-        coinPrice = map.propInt("coinPrice", 0);
-        healerBeforeBoss = map.propBool("healerBeforeBoss", false);
+        ingredients = Collections.unmodifiableSet(recipe(plan.properties.getOrDefault(INGREDIENTS, "")));
+        coinPrice = price(plan.properties.getOrDefault(COIN_PRICE, "0"));
+        healerBeforeBoss = yes(plan.properties.getOrDefault(HEALER, "false"));
     }
 
-    /** The facts of a level that is not being played; reads its map and drops it. */
-    public static LevelFacts load(Assets assets, String levelName) {
-        TiledMapData map = TiledMapData.load("tiles/" + levelName + ".tmx", assets);
-        return new LevelFacts(map, RoomMap.of(map, new RoomLayout(map)));
+    /** Refuses a value the level property {@code name} cannot have, so that {@link LevelPlan} can say where it stands. */
+    static void check(String name, String value) {
+        switch (name) {
+            case INGREDIENTS -> recipe(value);
+            case COIN_PRICE -> price(value);
+            case HEALER -> yes(value);
+            default -> throw new IllegalArgumentException("a level has no property " + name);
+        }
     }
+
+    private static Set<ItemType> recipe(String value) {
+        Set<ItemType> recipe = EnumSet.noneOf(ItemType.class);
+        for (String token : value.split(",")) if (!token.isBlank()) recipe.add(ItemType.fromMapName(token.trim()));
+        return recipe;
+    }
+
+    private static int price(String value) {
+        int price;
+        try {
+            price = Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(COIN_PRICE + " is a number of coins, not '" + value + "'", e);
+        }
+        if (price < 0) throw new IllegalArgumentException(COIN_PRICE + " is a number of coins, not '" + value + "'");
+        return price;
+    }
+
+    /** {@code true} or {@code false} and nothing else: {@code Boolean.parseBoolean} reads a mistyped {@code true} as false. */
+    private static boolean yes(String value) {
+        if (!"true".equals(value) && !"false".equals(value)) throw new IllegalArgumentException(HEALER + " is true or false, not '" + value + "'");
+        return "true".equals(value);
+    }
+
+    /** The facts of a level that is not being played; reads its maps and drops them. */
+    public static LevelFacts load(Assets assets, String levelName) { return new LevelFacts(LevelPlan.load(assets, levelName)); }
 
     private Set<Integer> ids(ItemType type) {
         Set<Integer> ids = new HashSet<>();

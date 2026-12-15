@@ -1353,9 +1353,15 @@ def check_map(path):
                           "(set the 'target' property, or give it exactly one same-named mechanism)")
     errors += check_gated_exits(groups)
     errors += check_falling_traps(root, groups)
-    errors += check_decoys(root, groups, side_room_width(path))
+    room_map = tmx.is_room_map(path)
+    if not room_map:           # a level of room maps is checked as a whole: check_level
+        errors += check_decoys([groups], side_room_width(path))
+        errors += flower_order_problems([groups])
+        errors += still_count_problems([groups])
     errors += check_caves(groups)
-    if tmx.is_shipped(path):   # a shipped map (beside the tilesets or in a world folder); the fixtures of the tests are bare rooms
+    if room_map:
+        errors += [f"Deadline {describe(o)}: a room with its own map has none, the loader kills under every room" for o in spawn if kind(o) == 'Deadline']
+    elif tmx.is_shipped(path):   # the fixtures of the tests are bare rooms
         errors += check_pits_have_deadline(groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
@@ -1554,7 +1560,7 @@ def check_decor(root, spawn, collisions):
 FUNGI = ('HoneyFungus', 'FalseHoneyFungus')
 FUNGUS_ZONE_ABOVE = 32.0  # FungusTrap.ZONE_ABOVE: the trigger zone starts this far above the footprint (world Y grows downward)
 FUNGUS_DEFAULT_ZONE = 64.0  # FungusTrap.DEFAULT_ZONE
-STILL_MAX_PER_MAP = 2  # #299: one or two static look-alikes per level, or the player learns to ignore every mushroom
+STILL_MAX_PER_LEVEL = 2  # #299: one or two static look-alikes per level, or the player learns to ignore every mushroom
 SCENERY = ('Decor', 'HangingVine', 'Deadline', 'Player')  # spawn objects that are not traps, pickups or mechanisms
 
 
@@ -1577,14 +1583,22 @@ def fungus_zone(o):
     return (x - left, y - FUNGUS_ZONE_ABOVE, w + left + right, h + FUNGUS_ZONE_ABOVE)
 
 
+def decor_of(spawn, kinds):
+    """The Decor objects of one of these kinds."""
+    return [o for o in spawn if kind(o) == 'Decor' and (prop(o, 'kind') or '').lower() in kinds]
+
+
+def still_count_problems(maps):
+    """At most STILL_MAX_PER_LEVEL static look-alikes in a level; `maps` is the layers of each of its maps."""
+    count = sum(len(decor_of(groups.get('SpawnPoints', []), decor_still_kinds())) for groups in maps)
+    return [f"{count} static look-alike decor objects, at most {STILL_MAX_PER_LEVEL} per level"] if count > STILL_MAX_PER_LEVEL else []
+
+
 def check_still_decor(spawn, hints):
-    """Static look-alike mushrooms (#299): at most STILL_MAX_PER_MAP per map; never over an active mushroom's zone (which holds
-    its swell), a hint zone, or any trap, pickup or mechanism, so scenery can never hide a warning, a hint or a pickup."""
-    still = decor_still_kinds()
-    mine = [o for o in spawn if kind(o) == 'Decor' and (prop(o, 'kind') or '').lower() in still]
+    """Static look-alike mushrooms (#299): never over an active mushroom's zone (which holds its swell), a hint zone, or any trap,
+    pickup or mechanism, so scenery can never hide a warning, a hint or a pickup. How many a level holds: still_count_problems."""
+    mine = decor_of(spawn, decor_still_kinds())
     errors = []
-    if len(mine) > STILL_MAX_PER_MAP:
-        errors.append(f"{len(mine)} static look-alike decor objects, at most {STILL_MAX_PER_MAP} per map")
     others = [o for o in spawn if kind(o) not in SCENERY and kind(o) not in FUNGI]
     for o in mine:
         box, label = _rect(o), f"Decor {describe(o)}"
@@ -1598,7 +1612,7 @@ def check_still_decor(spawn, hints):
 
 
 FLOWER_KINDS = frozenset(('flowers', 'flower-one', 'flower-tall', 'flower-two'))  # #833 the clump, #840 the three single-flower kinds: one rule set for all four
-FLOWERS_MAX_PER_MAP = 8  # about six a map (6x the first three, D202 update): more would make the decoys noise
+FLOWERS_MAX_PER_LEVEL = 8  # about six a level (6x the first three, D202 update): more would make the decoys noise
 FLOWERS_APART = 32.0  # flowers keep this far from each other, edge to edge, so a room does not clump them (#840)
 FLOWERS_STANDING_GAP = 48.0  # and this far from a checkpoint, a room's entrance (the hero's start body) and its exit: nobody walks through a decoy to start, save or leave
 FLOWERS_MOVING_GAP = 16.0  # and this far from the travel area of anything that moves (an escalator's range, a ladder's drop, a vertical wall's stops, a falling platform's fall)
@@ -1826,11 +1840,39 @@ def _floor_under(collisions, floor, left, right):
                for c in collisions)
 
 
+def flower_order_problems(maps):
+    """What the flower decoys (#833, #840, D202) keep to over a whole level: at most FLOWERS_MAX_PER_LEVEL; two neighbours (in play order, and
+    in one map in x order too) are never of one kind; none comes before the level's first harmless honey fungus (a level with none has no
+    such rule). `maps` is the layers of each map of the level in play order: the one long map, or the rooms and after them the caves. Play
+    order is the map's place, then the `Room` objects of its Rooms layer, then x; a map without rooms is read by x alone."""
+    def place(at):
+        index, o = at
+        return (index, _room_index([m for m in maps[index].get('Rooms', []) if kind(m) == 'Room'], o), _num(o, 'x'))
+
+    def of(choose):
+        return sorted(((i, o) for i, groups in enumerate(maps) for o in choose(groups.get('SpawnPoints', []))), key=place)
+    mine = of(lambda spawn: decor_of(spawn, FLOWER_KINDS))
+    errors = []
+    if len(mine) > FLOWERS_MAX_PER_LEVEL:
+        errors.append(f"{len(mine)} flowers decor objects, at most {FLOWERS_MAX_PER_LEVEL} per level")
+    for order in (mine, sorted(mine, key=lambda at: (at[0], _num(at[1], 'x')))):
+        for (_, a), (_, b) in zip(order, order[1:]):
+            if prop(a, 'kind').lower() == prop(b, 'kind').lower():
+                errors.append(f"Decor {describe(b)}: flowers of the same kind '{prop(b, 'kind')}' meet back to back ({describe(a)}); give neighbours different kinds")
+    harmless = of(lambda spawn: [o for o in spawn if kind(o) == 'HoneyFungus'])
+    if harmless:
+        first = harmless[0]
+        edge = (*place(first)[:2], _num(first[1], 'x') + _num(first[1], 'width'))
+        errors += [f"Decor {describe(o)}: flowers come before the first harmless HoneyFungus {describe(first[1])}; the player meets a real one first"
+                   for i, o in mine if place((i, o)) < edge]
+    return errors
+
+
 def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=(), markers=()):
     """The flower decoys (#833, #840, D202): bright, harmless, brushing decor of the FLOWER_KINDS that may read for a moment as a trap
     mushroom, so it is rare and kept clear of what a player must read, and doubting it must never cost a life. Every rule holds for
-    each flower with its own rectangle (the kinds differ in size). At most FLOWERS_MAX_PER_MAP per map; flowers keep FLOWERS_APART px
-    from each other and two neighbours (in play order and in x order) are never of one kind; not on the zone of, or within
+    each flower with its own rectangle (the kinds differ in size); what they keep to over the whole level is flower_order_problems.
+    Flowers keep FLOWERS_APART px from each other; not on the zone of, or within
     FLOWERS_MUSHROOM_GAP px of, an active mushroom, a puffball or the healer's Mushroom pickup; FLOWERS_PICKUP_GAP px from every pickup;
     not over any trap, pickup or mechanism and FLOWERS_OBJECT_GAP px from each, nor within FLOWERS_MOVING_GAP px of the travel area of anything that moves
     (`moving_areas`, RoomChecks.movingAreas); FLOWERS_DECOR_GAP px from other floor decor (a bush, a trunk); FLOWERS_STANDING_GAP px from a
@@ -1840,22 +1882,13 @@ def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=(), m
     zone, a monster's patrol, a swarm's scatter reach, a falling trap's column) and from every monster's reach (`monster_reach`: the
     sight line, the spit, the hearing circle); no lethal area of the same room within one running jump of the flower in either
     direction (FLOWERS_JUMP_REACH, read from Player.java: a hero who jumps the flower must not land in danger) where there is floor of
-    the flower's own level to land on; and after the map's
-    first harmless honey fungus in play order (a map with none has no such rule). Play order is the order of the `Room` objects in the
-    Rooms layer (`rooms`), then x inside a room; a map without rooms is read by x alone."""
-    mine = [o for o in spawn if kind(o) == 'Decor' and (prop(o, 'kind') or '').lower() in FLOWER_KINDS]
+    the flower's own level to land on."""
+    mine = decor_of(spawn, FLOWER_KINDS)
     errors = []
-    if len(mine) > FLOWERS_MAX_PER_MAP:
-        errors.append(f"{len(mine)} flowers decor objects, at most {FLOWERS_MAX_PER_MAP} per map")
     for i, a in enumerate(mine):
         for b in mine[i + 1:]:
             if _overlaps(_grown(_rect(a), FLOWERS_APART / 2), _grown(_rect(b), FLOWERS_APART / 2)):
                 errors.append(f"Decor {describe(a)}: flowers lie within {FLOWERS_APART:g} px of the flowers {describe(b)}")
-    orders = (sorted(mine, key=lambda o: (_room_index(rooms, o), _num(o, 'x'))), sorted(mine, key=lambda o: _num(o, 'x')))
-    for order in orders:
-        for a, b in zip(order, order[1:]):
-            if (prop(a, 'kind') or '').lower() == (prop(b, 'kind') or '').lower():
-                errors.append(f"Decor {describe(b)}: flowers of the same kind '{prop(b, 'kind')}' meet back to back ({describe(a)}); give neighbours different kinds")
     mushrooms = [o for o in spawn if kind(o) in MUSHROOMS or (kind(o) == 'Collectable' and (prop(o, 'item') or o.get('name') or '').lower() == 'mushroom')]
     others = [o for o in spawn if kind(o) not in SCENERY and kind(o) not in FUNGI]
     pickups = [o for o in spawn if kind(o) in FLOWERS_PICKUPS]
@@ -1870,8 +1903,6 @@ def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=(), m
     lethal = [o for o in spawn if kind(o) in FLOWERS_LETHAL]
     areas = {id(t): [lethal_area(t)] + ([fall_column(t, collisions)] if fall_column(t, collisions) else [])
              + ([tuple(trunk_sweep(t, collisions, rooms))] if kind(t) == 'RollingTrunk' else []) for t in lethal}
-    harmless = [o for o in spawn if kind(o) == 'HoneyFungus']
-    first = min(harmless, key=lambda f: (_room_index(rooms, f), _num(f, 'x'))) if harmless else None
     for o in mine:
         box_, label = _rect(o), f"Decor {describe(o)}"
         for f in mushrooms:
@@ -1921,8 +1952,6 @@ def check_flowers_decor(spawn, hints=(), collisions=(), map_name='', rooms=(), m
                         break
         for t in (t for t in lethal if monster_reach(t, rooms) and _overlaps(_grown(box_, FLOWERS_LETHAL_GAP), monster_reach(t, rooms))):
             errors.append(f"{label}: flowers lie within {FLOWERS_LETHAL_GAP:g} px of the reach (sight, spit or hearing) of {kind(t)} {describe(t)}")
-        if first is not None and (_room_index(rooms, o), box_[0]) < (_room_index(rooms, first), _num(first, 'x') + _num(first, 'width')):
-            errors.append(f"{label}: flowers come before the first harmless HoneyFungus {describe(first)}; the player meets a real one first")
     return errors
 
 
@@ -2373,9 +2402,9 @@ def check_pits_have_deadline(groups):
     return errors
 
 
-def _reach_rect(o, groups, markers):
+def _reach_rect(o, groups):
     """The rectangle a lethal object keeps clear: its own box, or for a rolling trunk its whole roll."""
-    return tuple(trunk_sweep(o, groups.get('Collisions', []), markers)) if kind(o) == 'RollingTrunk' else _rect(o)
+    return tuple(trunk_sweep(o, groups.get('Collisions', []), groups.get('Rooms', []))) if kind(o) == 'RollingTrunk' else _rect(o)
 
 
 def side_room_width(path):
@@ -2383,16 +2412,16 @@ def side_room_width(path):
     return SIDE_ROOM_WIDTHS.get(tmx.level_name(path), SIDE_ROOM_WIDTH)
 
 
-def check_decoys(root, groups, width=SIDE_ROOM_WIDTH):
-    """Every SideRoom has a RoomStart, a RoomExit, one DecoyPortal, one DecoyStart and one ReturnPortal of its name; the decoy and its start lie in one long room."""
-    markers = groups.get('Rooms', [])
+def check_decoys(maps, width=SIDE_ROOM_WIDTH):
+    """Every SideRoom has a RoomStart, a RoomExit, one DecoyPortal, one DecoyStart and one ReturnPortal of its name; the decoy and its start lie in one long room.
+    `maps` is the layers of each map of the level: the one long map, or every room's and every cave's, where the decoy lies in one map and the rest in another."""
+    map_of = {id(m): groups for groups in maps for m in groups.get('Rooms', [])}
+    markers = [m for groups in maps for m in groups.get('Rooms', [])]
     sides = [m for m in markers if kind(m) == 'SideRoom']
     decoy_markers = [m for m in markers if kind(m) in ('DecoyPortal', 'DecoyStart', 'ReturnPortal')]
     if not sides and not decoy_markers:
         return []
-    longs = [(m.get('name'), _rect(m)) for m in markers if kind(m) == 'Room']
     names = [m.get('name') for m in markers if kind(m) in ('Room', 'SideRoom')]
-    spawn = groups.get('SpawnPoints', [])
     errors = []
     side_names = {m.get('name') for m in sides}
     for d in decoy_markers:
@@ -2427,10 +2456,16 @@ def check_decoys(root, groups, width=SIDE_ROOM_WIDTH):
             hero = hero_body_at(_num(start, 'x'), _num(start, 'y'))
             if _gap(hero, (bx, by, bw, bh)) < DECOY_START_CLEAR:
                 errors.append(f"{where}: its ReturnPortal stands {_gap(hero, (bx, by, bw, bh)):g} px from the hero's start, less than {DECOY_START_CLEAR:g}: it would send him back at once")
-            for o in spawn:
-                if kind(o) in LETHAL_KINDS and _gap((bx, by, bw, bh), _reach_rect(o, groups, markers)) < DECOY_LETHAL_CLEAR:
+            inside = map_of[id(back)]
+            for o in inside.get('SpawnPoints', []):
+                if kind(o) in LETHAL_KINDS and _gap((bx, by, bw, bh), _reach_rect(o, inside)) < DECOY_LETHAL_CLEAR:
                     errors.append(f"{where}: {kind(o)} {describe(o)} lies within {DECOY_LETHAL_CLEAR:g} px of its ReturnPortal")
         dx, dy, dw, dh = _rect(decoy)
+        outside = map_of[id(decoy)]
+        if map_of[id(decoy_start)] is not outside or any(map_of[id(m)] is not map_of[id(side)] for m in (start, exit_, back)):
+            errors.append(f"{where}: its markers lie in the wrong map: the DecoyPortal and DecoyStart in its room's, the others in its own")
+            continue
+        longs = [(m.get('name'), _rect(m)) for m in outside.get('Rooms', []) if kind(m) == 'Room']
         holder = next(((n, r) for n, r in longs if r[0] <= dx and r[1] <= dy and dx + dw <= r[0] + r[2] and dy + dh <= r[1] + r[3]), None)
         if dw <= 0 or dh <= 0 or holder is None:
             errors.append(f"{where}: its DecoyPortal must have a size and lie inside one long room")
@@ -2445,10 +2480,32 @@ def check_decoys(root, groups, width=SIDE_ROOM_WIDTH):
         body = hero_body_at(px, py)
         if _gap(body, _rect(decoy)) < DECOY_START_CLEAR:
             errors.append(f"{where}: the hero at its DecoyStart stands {_gap(body, _rect(decoy)):g} px from the decoy, less than {DECOY_START_CLEAR:g}: it would send him back at once")
-        for o in spawn:
-            if kind(o) in LETHAL_KINDS and _gap(body, _reach_rect(o, groups, markers)) < DECOY_LETHAL_CLEAR:
+        for o in outside.get('SpawnPoints', []):
+            if kind(o) in LETHAL_KINDS and _gap(body, _reach_rect(o, outside)) < DECOY_LETHAL_CLEAR:
                 errors.append(f"{where}: {kind(o)} {describe(o)} lies within {DECOY_LETHAL_CLEAR:g} px of its DecoyStart (the hero lands there on return and on Continue)")
     return errors
+
+
+# SpawnPoints objects a room with its own map must not hold, and what does their work there (#977).
+LONG_MAP_ONLY = {'Checkpoint': "the RoomExit of the list's last room ends the level", 'Deadline': 'the game kills 16 px under every room'}
+
+
+def check_level(name, tiles=tmx.TILES):
+    """What a level of room maps must hold as a whole, and no single map shows: the decoys and their caves, how many look-alikes and flowers
+    there are, and their order. A level that is one long map is read whole by check_map."""
+    paths = tmx.level_maps(name, tiles)
+    if not any(tmx.is_room_map(p, tiles) for p in paths):
+        return []
+    maps, left = [], []
+    for path in paths:
+        root = ET.parse(path).getroot()
+        apply_layer_offsets(root)
+        maps.append(layers(root))
+        left += [f'{path.name}: {kind(o)} {describe(o)} belongs to a long map: ' + LONG_MAP_ONLY[kind(o)] for o in maps[-1].get('SpawnPoints', []) if kind(o) in LONG_MAP_ONLY]
+    caves = [m for m in maps if any(kind(r) == 'SideRoom' for r in m.get('Rooms', []))]
+    maps = [m for m in maps if m not in caves] + caves
+    problems = check_decoys(maps, SIDE_ROOM_WIDTHS.get(name, SIDE_ROOM_WIDTH)) + flower_order_problems(maps) + still_count_problems(maps)
+    return [f"{name}.level: {e}" for e in problems + left]
 
 
 def check_deadline(path):
@@ -2487,6 +2544,7 @@ def main(argv=None):
     parser.add_argument('maps', nargs='*', type=Path, help='maps to check (default: every shipped map, beside the tilesets or in a world folder)')
     args = parser.parse_args(argv)
     errors = [] if args.maps else layout_errors()
+    errors += [e for name in ([] if args.maps or errors else tmx.level_names()) for e in check_level(name)]
     errors += [e for m in (args.maps or tmx.map_files()) for e in check_map(m) + check_branch_roots(m) + check_passages(m) + check_deadline(m)]
     for e in errors:
         print(e, file=sys.stderr)

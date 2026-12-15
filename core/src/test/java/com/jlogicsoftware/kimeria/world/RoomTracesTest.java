@@ -1,5 +1,6 @@
 package com.jlogicsoftware.kimeria.world;
 
+import com.jlogicsoftware.kimeria.KimeriaGame;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.Sweep;
 import com.jlogicsoftware.kimeria.world.RoomTraces.Room;
@@ -16,12 +17,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The trace baseline of #977 (D286): {@link RoomTraces} runs every Forest room 120 times, 100 with a seeded blind hero and 20 with an armed one, and the result must equal the
- * committed {@code src/test/resources/baseline/traces.txt}. Modes, by the system property {@code traces.mode} (Gradle: {@code ./gradlew :core:roomTraces}):
+ * committed {@code src/test/resources/baseline/<level>/traces.txt}. Modes, by the system property {@code traces.mode} (Gradle: {@code ./gradlew :core:roomTraces}):
  * <ul>
  * <li>{@code exact} (default): every run equal in end, frame, position bits and hash. For steps that must not change play.</li>
  * <li>{@code report} ({@code -Ptraces.report}): never fails on a difference; counts per room the runs that differ in end, frame, position and hash, to
@@ -33,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class RoomTracesTest {
-    private static final Path RECORD = Path.of("src/test/resources/baseline/traces.txt"), REPORT = Path.of("build/reports/room-traces.txt");
+    private static final Path DIR = Path.of("src/test/resources/baseline"), REPORT = Path.of("build/reports/room-traces.txt");
     private static final String MODE = System.getProperty("traces.mode", "exact");
     private static final int MAX_LISTED = 12;
     /** The sample: a mover room, a wolf room, the boss room and two caves; they stand for the different objects. */
@@ -45,6 +47,9 @@ class RoomTracesTest {
     @BeforeAll void setUp() { harness.setUp(); }
     @AfterAll void tearDown() { harness.restoreGlobals(); }
 
+    /** The record of one level, in a folder of its own, so two changes to two levels never meet in a file. */
+    private static Path record(String level) { return DIR.resolve(level).resolve("traces.txt"); }
+
     private static String text(Map<String, List<Trace>> record) {
         StringBuilder s = new StringBuilder();
         for (var e : record.entrySet()) {
@@ -55,13 +60,16 @@ class RoomTracesTest {
     }
 
     private static Map<String, List<Trace>> read() throws IOException {
-        assertTrue(Files.exists(RECORD), RECORD + " is missing: run ./gradlew :core:roomTraces -Ptraces.update");
         Map<String, List<Trace>> record = new LinkedHashMap<>();
-        List<Trace> current = null;
-        for (String line : Files.readAllLines(RECORD)) {
-            if (line.isEmpty()) continue;
-            if (line.startsWith("# ")) record.put(line.substring(2), current = new ArrayList<>());
-            else current.add(Trace.parse(line));
+        for (String level : KimeriaGame.levelNames()) {
+            Path file = record(level);
+            assertTrue(Files.exists(file), file + " is missing: run ./gradlew :core:roomTraces -Ptraces.update");
+            List<Trace> current = null;
+            for (String line : Files.readAllLines(file)) {
+                if (line.isEmpty()) continue;
+                if (line.startsWith("# ")) assertNull(record.put(line.substring(2), current = new ArrayList<>()), line + " is recorded twice");
+                else current.add(Trace.parse(line));
+            }
         }
         return record;
     }
@@ -78,18 +86,19 @@ class RoomTracesTest {
 
     @Test void everyRoomMatchesTheRecord() throws IOException {
         Map<String, List<Trace>> now = new LinkedHashMap<>();
+        Map<String, Map<String, List<Trace>>> levels = new LinkedHashMap<>();
         List<String> names = new ArrayList<>();
         for (Room room : traces.rooms()) {
             assertNull(now.put(room.name(), traces.record(room)), "room name " + room.name() + " is not unique");
+            levels.computeIfAbsent(room.map(), level -> new LinkedHashMap<>()).put(room.name(), now.get(room.name()));
             names.add(room.name());
         }
         if (MODE.equals("update")) {
-            Files.createDirectories(RECORD.getParent());
-            Files.writeString(RECORD, text(now));
+            for (var level : levels.entrySet()) { Files.createDirectories(record(level.getKey()).getParent()); Files.writeString(record(level.getKey()), text(level.getValue())); }
             return;
         }
         Map<String, List<Trace>> record = read();
-        assertEquals(List.copyOf(record.keySet()), names, "the rooms of the record and of the game differ");
+        assertEquals(new TreeSet<>(record.keySet()), new TreeSet<>(names), "the rooms of the record and of the game differ"); // not their order: a list of rooms puts its caves in the order of their portals (#977)
         if (MODE.equals("report")) { report(record, now); return; }
         assertEquals("exact", MODE, "traces.mode is exact, report or update");
         List<String> failures = new ArrayList<>();
@@ -106,19 +115,23 @@ class RoomTracesTest {
             differing += n;
             if (rooms++ < MAX_LISTED) failures.add("room " + e.getKey() + ": " + n + " of " + RoomTraces.RUNS + " runs differ; first is run " + first + " (seed " + traces.seed(e.getKey(), first) + "), " + why);
         }
-        if (differing > 0) fail(differing + " of " + names.size() * RoomTraces.RUNS + " runs in " + rooms + " rooms differ from " + RECORD + ":\n" + String.join("\n", failures)
+        if (differing > 0) fail(differing + " of " + names.size() * RoomTraces.RUNS + " runs in " + rooms + " rooms differ from the record in " + DIR + ":\n" + String.join("\n", failures)
             + (rooms > failures.size() ? "\n... and " + (rooms - failures.size()) + " more rooms" : ""));
     }
 
     private static void report(Map<String, List<Trace>> record, Map<String, List<Trace>> now) throws IOException {
         StringBuilder s = new StringBuilder("Runs that differ from the record, of " + RoomTraces.RUNS + " per room (end; frame, which an end implies; position; path hash)\n");
+        StringBuilder changed = new StringBuilder("\nEvery run whose end or frame differs: room, run, the record's, now\n");
         int[] total = new int[4];
         for (var e : record.entrySet()) {
             int[] n = new int[4];
             for (int run = 0; run < RoomTraces.RUNS; run++) {
                 Trace want = e.getValue().get(run), got = now.get(e.getKey()).get(run);
                 if (want.end() != got.end()) n[0]++;
-                if (want.end() != got.end() || want.frame() != got.frame()) n[1]++;
+                if (want.end() != got.end() || want.frame() != got.frame()) {
+                    n[1]++;
+                    changed.append(String.format("%s %d: %s %d, %s %d%n", e.getKey(), run, want.end(), want.frame(), got.end(), got.frame()));
+                }
                 if (want.xBits() != got.xBits() || want.yBits() != got.yBits()) n[2]++;
                 if (want.hash() != got.hash()) n[3]++;
             }
@@ -127,7 +140,7 @@ class RoomTracesTest {
         }
         s.append(String.format("%nTotal of %d runs: end %d, frame %d, position %d, hash %d%n", record.size() * RoomTraces.RUNS, total[0], total[1], total[2], total[3]));
         Files.createDirectories(REPORT.getParent());
-        Files.writeString(REPORT, s.toString());
+        Files.writeString(REPORT, s.append(changed).toString());
         System.out.println(s);
     }
 

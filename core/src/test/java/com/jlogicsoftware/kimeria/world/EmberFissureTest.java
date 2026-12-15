@@ -340,7 +340,7 @@ class EmberFissureTest {
 
     @Test void aRespawnBuildsFromTheLoadCheckWithoutParsingTheObjectAgain() {
         Level level = room(STEP_ROOM);
-        TiledObject o = level.map.layer("SpawnPoints").stream().filter(t -> "EmberFissure".equals(t.type) && t.x > 640).findFirst().orElseThrow();
+        TiledObject o = level.map().layer("SpawnPoints").stream().filter(t -> "EmberFissure".equals(t.type) && t.x > 640).findFirst().orElseThrow();
         o.properties.put("period", "1"); // would fail the timing rule if the spawn parsed and checked it again
         level.resetCurrentRoom(new Player(assets, game, 0, 0));
         EmberFissure f = fissure(level);

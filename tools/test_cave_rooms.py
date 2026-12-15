@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The cave side rooms as shipped (#873, docs/ART_DIRECTION.md "Cave side rooms"): the rock stays out of reach, the back wall is
 whole, no grass or moss is left on the floor and walls, and the map is what the installer builds."""
+import functools
 import re
 import unittest
 import xml.etree.ElementTree as ET
@@ -10,17 +11,33 @@ import floor_decor
 import parallax_game as game
 import parallax_mock as pm
 import parallax_sprites as sprites
-
-TEXT = (game.TILES / 'forest-3.tmx').read_text(encoding='utf-8')
-CAVES = cave_rooms.caves(TEXT)
-ROOT = ET.fromstring(TEXT)
+import tmx
 
 
 def cave_first_gid(root):
     return next(int(t.get('firstgid')) for t in root.findall('tileset') if t.get('source').endswith('forest-cave.tsx'))
 
 
-FIRST = cave_first_gid(ROOT)
+def on_every_map(test):
+    """Runs the test for each map of the class's LEVEL that has a cave: the one long map, or each cave's own (#977)."""
+    @functools.wraps(test)
+    def run(self):
+        paths = [path for path in tmx.level_maps(self.LEVEL) if cave_rooms.caves(path.read_text(encoding='utf-8'))]
+        self.assertTrue(paths, f'{self.LEVEL} has no cave')
+        for self.path in paths:
+            self.TEXT = self.path.read_text(encoding='utf-8')
+            self.CAVES, self.ROOT = cave_rooms.caves(self.TEXT), ET.fromstring(self.TEXT)
+            self.FIRST = cave_first_gid(self.ROOT)
+            self.PIT = {x // pm.TILE + c for name, x, *_ in self.CAVES for c in self.PITS.get(name, ())}
+            with self.subTest(map=self.path.name):
+                test(self)
+    return run
+
+
+def cave_names(level):
+    return sorted(cave[0] for path in tmx.level_maps(level) for cave in cave_rooms.caves(path.read_text(encoding='utf-8')))
+
+
 SPOTS = sprites.layout('forest/cave')[0]
 SHEET = sprites.sheet('forest/cave')[2].convert('RGBA')
 SHEET_COLUMNS = SHEET.width // pm.TILE
@@ -54,17 +71,16 @@ def lowest_opaque(tile_id):
 
 
 class CaveRoomsTest(unittest.TestCase):
-    TEXT, MAP = TEXT, 'forest-3'
-    # PIT: the columns of a cave with no floor: the tumble cave's two gaps (room x 128-288, 352-512, 704-880 and 960-1136 from column 1680)
-    PIT = frozenset(range(1688, 1698)) | frozenset(range(1702, 1712)) | frozenset(range(1724, 1735)) | frozenset(range(1740, 1751))
-    CAVES, ROOT, FIRST = CAVES, ROOT, FIRST
+    LEVEL = 'forest-3'
+    # the columns of a cave with no floor, from its left edge: the tumble cave's gaps (room x 128-288, 352-512, 704-880 and 960-1136)
+    PITS = {'forest-tumble-cave': (*range(8, 18), *range(22, 32), *range(44, 55), *range(60, 71))}
 
     def grid(self, name):
         return layer_of(self.TEXT, name)
 
     def test_both_dens_are_caves(self):
         """forest-3's caves (#960): the two dens and the new caves, one more with every step of the build."""
-        self.assertEqual(['forest-copse-den', 'forest-fork-den', 'forest-ruts-cave', 'forest-thicket-cave', 'forest-tumble-cave'], sorted(cave[0] for cave in self.CAVES))
+        self.assertEqual(['forest-copse-den', 'forest-fork-den', 'forest-ruts-cave', 'forest-thicket-cave', 'forest-tumble-cave'], cave_names(self.LEVEL))
 
     def test_no_two_caves_share_a_wall(self):
         """Each cave has a wall of its own: no four typed face or far pieces in common (#960)."""
@@ -76,11 +92,15 @@ class CaveRoomsTest(unittest.TestCase):
                     self.assertLess(len(walls[a][kind] & walls[b][kind]), 4, f'{a} and {b} share their {label} pieces')
 
     def test_the_binding_figures_of_the_card(self):
-        copse, fork = (cave_rooms.reach(self.TEXT, next(c for c in self.CAVES if c[0] == name)) for name in ('forest-copse-den', 'forest-fork-den'))
+        def reach(name):
+            text = tmx.room_file(name).read_text(encoding='utf-8')
+            return cave_rooms.reach(text, next(c for c in cave_rooms.caves(text) if c[0] == name))
+        copse, fork = reach('forest-copse-den'), reach('forest-fork-den')
         self.assertEqual(240 - 28 - 77 - 12, min(copse[240:304]), 'the copse platforms')
         self.assertEqual(48, min(fork[432:496]), "the fork's high ledge: the rock stops at the solid ceiling, where the hero's head does")
         self.assertEqual(192 - 28 - 77 - 12, min(fork[240:336]), 'a spider platform')
 
+    @on_every_map
     def test_no_roof_side_or_horn_pixel_comes_within_reach(self):
         rock, mounds = self.grid('cave-rock'), piece_ids('mound-')
         for cave in self.CAVES:
@@ -98,6 +118,7 @@ class CaveRoomsTest(unittest.TestCase):
                             self.assertLessEqual(bottom, limit[c * pm.TILE - x + dx], f'{name}: row {r} column {c} px {dx}')
             self.assertGreater(seen, 0, name)
 
+    @on_every_map
     def test_every_side_of_a_cave_has_rock(self):
         rock = self.grid('cave-rock')
         for name, x, _, width, _ in self.CAVES:
@@ -107,6 +128,7 @@ class CaveRoomsTest(unittest.TestCase):
             under = cave_rooms.ROWS_ABOVE + CEILING_ROWS   # the reach rule leaves the fork den's right side one row of it
             self.assertTrue(rock[under][first + 1] and rock[under][last - 1], f'{name}: both buttresses, under the ceiling')
 
+    @on_every_map
     def test_the_ceiling_is_solid_over_the_whole_width_and_the_walls_butt_into_it(self):
         rows = game.background_rows(self.TEXT)[1]
         floors = cave_rooms.floors(self.TEXT)
@@ -126,6 +148,7 @@ class CaveRoomsTest(unittest.TestCase):
                 self.assertEqual(wall, bool(rows[CEILING_ROWS][c]), f'{name}: open under the ceiling but for the walls, column {c}')
             self.assertEqual(game.CAVE_HEAD, (rows[CEILING_ROWS][first], rows[CEILING_ROWS][last]), f'{name}: each wall has its head')
 
+    @on_every_map
     def test_the_back_wall_is_whole_and_nothing_of_the_cave_is_elsewhere(self):
         wall, rock, face = self.grid('cave'), self.grid('cave-rock'), self.grid('cave-face') + self.grid('cave-far') + self.grid('cave-grain')
         columns = {c for _, x, _, width, _ in self.CAVES
@@ -140,12 +163,14 @@ class CaveRoomsTest(unittest.TestCase):
             left, top = tile % SHEET_COLUMNS * pm.TILE, tile // SHEET_COLUMNS * pm.TILE
             self.assertEqual((255, 255), opaque.crop((left, top, left + pm.TILE, top + pm.TILE)).getextrema(), f'tile {tile}')
 
+    @on_every_map
     def test_no_grass_or_moss_in_a_cave(self):
         rows = game.background_rows(self.TEXT)[1]
         mossy = set(game.GROUND[0]) | set(game.ROCK_FOOT) | set(game.MOSSY_ROCK) | {game.INNER_UL, game.INNER_UR, game.INNER_ULR}
         found = {(r, c, row[c]) for r, row in enumerate(rows) for c in cave_rooms.columns(self.TEXT) if row[c] in mossy}
         self.assertEqual(set(), found)
 
+    @on_every_map
     def test_the_floor_of_a_cave_is_bare_stone_all_the_way_down(self):
         rows = game.background_rows(self.TEXT)[1] + self.grid('play-below')
         floors = cave_rooms.floors(self.TEXT)
@@ -158,10 +183,14 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertIn(rows[floor][c], set(game.CAVE_LIP) | set(game.CAVE_STONE), f'column {c}: the walk edge')
             self.assertEqual(set(), {rows[r][c] for r in range(floor, len(rows))} - stone, f'column {c}')
 
+    @on_every_map
     def test_the_shipped_map_is_what_the_installer_builds(self):
-        self.assertEqual(self.TEXT, game.build(self.TEXT, self.MAP))
+        self.assertEqual(self.TEXT, game.installed(self.path))
 
+    @on_every_map
     def test_what_stands_in_a_cave_never_moves_the_floor_decor_beyond_it(self):
+        if tmx.is_room_map(self.path):
+            self.skipTest('every cave has its own map: nothing is beyond it')
         bare = re.sub(r'  <object id="\d+" name="Falling Stone" type="FallingStone" x="(?:8[7-9]|9[0-3])\d\d" .*?</object>\n', '', self.TEXT, flags=re.S)
         self.assertEqual(self.TEXT.count('type="FallingStone"') - 5, bare.count('type="FallingStone"'), "the copse den's five stones out")
         shipped, without = game.build(self.TEXT, 'forest-3'), game.build(bare, 'forest-3')
@@ -177,12 +206,14 @@ class CaveRoomsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             sprites.parse_text(head + 'piece one 1 1\n| 5a\n', 'runs')
 
+    @on_every_map
     def test_the_wall_has_no_step(self):
         wall = self.grid('cave')
         for name, x, _, width, _ in self.CAVES:
             for r, row in enumerate(wall):
                 self.assertEqual(1, len(set(row[x // pm.TILE:(x + width) // pm.TILE])), f'{name}: row {r} is one band across the room')
 
+    @on_every_map
     def test_the_wall_is_full_of_small_things_and_no_two_alike_stand_together(self):
         veins, pebbles = ({piece for piece, _ in pool} for pool in (cave_rooms.VEINS, cave_rooms.PEBBLES))
         for cave in self.CAVES:
@@ -214,6 +245,7 @@ class CaveRoomsTest(unittest.TestCase):
                     near = [1 for p, c, r in pieces if p == piece and abs(c - col) < apart[0] and abs(r - row) < apart[1]]
                     self.assertEqual(1, len(near), f'{name}: {piece} stands twice near column {col}, row {row}')
 
+    @on_every_map
     def test_the_rock_has_a_fine_grain_everywhere(self):
         grain = self.grid('cave-grain')
         for name, x, _, width, _ in self.CAVES:
@@ -221,10 +253,11 @@ class CaveRoomsTest(unittest.TestCase):
             for r, row in enumerate(grain):
                 for c in columns:
                     self.assertTrue(row[c], f'{name}: no grain at row {r} column {c}')
-                    self.assertNotEqual(row[c], row[c - 1], f'{name}: the same grain side by side at row {r} column {c}')
+                    self.assertFalse(c and row[c] == row[c - 1], f'{name}: the same grain side by side at row {r} column {c}')
                     if r:
                         self.assertNotEqual(row[c], grain[r - 1][c], f'{name}: the same grain one over the other at row {r} column {c}')
 
+    @on_every_map
     def test_a_cave_floor_is_thick_with_mushrooms(self):
         shrooms = {name for name, _ in floor_decor.CAVE_PATTERN if floor_decor.family(name) == 'mushroom'}
         sizes = {name: (spot[2], spot[3]) for name, spot in sprites.layout('forest/floor')[0].items()}
@@ -234,15 +267,16 @@ class CaveRoomsTest(unittest.TestCase):
             self.assertGreaterEqual(sum(piece in shrooms for piece in inside), 9, f'{name}: {inside}')
 
     def test_a_cave_nobody_typed_is_refused(self):
+        text = tmx.room_file('forest-copse-den').read_text(encoding='utf-8')
         with self.assertRaises(ValueError):
-            cave_rooms.layers(self.TEXT.replace('forest-copse-den', 'forest-new-den'), lambda rows: None, game.variant)
+            cave_rooms.layers(text.replace('forest-copse-den', 'forest-new-den'), lambda rows: None, game.variant)
 
     def test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave(self):
         # A blank cell of the sheet is not a free id: the bare tree picture's clear cells are drawn by forest-boss.
         taken = terrain_cave_gids()
         self.assertEqual({*game.CAVE_LIP, *game.CAVE_FOOT, *game.CAVE_STONE, game.CAVE_DEEP, *game.CEILING_UNDER, *game.CAVE_HEAD},
                          taken, 'the installer and terrain.grid name the same cave tiles')
-        for path in sorted(game.TILES.glob('*.tmx')):
+        for path in tmx.map_files():
             text = path.read_text(encoding='utf-8')
             inside = cave_rooms.columns(text)
             for layer in ET.fromstring(text).findall('layer'):
@@ -254,24 +288,19 @@ class CaveRoomsTest(unittest.TestCase):
                 self.assertNotIn(int(obj.get('gid', 0)) & pm.GID_MASK, taken, f'{path.name}: object {obj.get("id")}')
 
 
-FOREST2_TEXT = (game.TILES / 'forest-2.tmx').read_text(encoding='utf-8')
-GUARD_TEXT = (game.TILES / 'forest-1.tmx').read_text(encoding='utf-8')
-
-
 class GuardCaveRoomsTest(CaveRoomsTest):
     """forest-1-guard-cave (#960): every rule above, for the first cave with a pit and a running platform over it."""
-    TEXT, MAP = GUARD_TEXT, 'forest-1'
-    CAVES, ROOT = cave_rooms.caves(GUARD_TEXT), ET.fromstring(GUARD_TEXT)
-    FIRST = cave_first_gid(ROOT)
-    PIT = frozenset(range(550, 564))   # room x 160-384
+    LEVEL = 'forest-1'
+    PITS = {'forest-1-guard-cave': range(10, 24)}   # room x 160-384
     test_both_dens_are_caves = test_the_binding_figures_of_the_card = None   # the dens' own figures
     test_what_stands_in_a_cave_never_moves_the_floor_decor_beyond_it = None   # the copse den's stones
     test_a_cave_nobody_typed_is_refused = None
     test_the_grid_reader_only_copies_what_is_typed = test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave = None
 
     def test_forest_1_has_one_cave(self):
-        self.assertEqual(['forest-1-guard-cave'], [cave[0] for cave in self.CAVES])
+        self.assertEqual(['forest-1-guard-cave'], cave_names(self.LEVEL))
 
+    @on_every_map
     def test_no_mound_and_no_floor_decor_stands_over_the_pit(self):
         rock, decor, mounds = self.grid('cave-rock'), self.grid('floor-decor'), piece_ids('mound-')
         for c in self.PIT:
@@ -281,16 +310,14 @@ class GuardCaveRoomsTest(CaveRoomsTest):
 
 class Forest2CaveRoomsTest(CaveRoomsTest):
     """forest-burrow-cave and forest-verge-den (#960): every rule above, each cave with a wall of its own."""
-    TEXT, MAP = FOREST2_TEXT, 'forest-2'
-    CAVES, ROOT = cave_rooms.caves(FOREST2_TEXT), ET.fromstring(FOREST2_TEXT)
-    FIRST = cave_first_gid(ROOT)
+    LEVEL = 'forest-2'
     test_both_dens_are_caves = test_the_binding_figures_of_the_card = None   # the forest-3 dens' own figures
     test_what_stands_in_a_cave_never_moves_the_floor_decor_beyond_it = None   # the copse den's stones
     test_a_cave_nobody_typed_is_refused = None
     test_the_grid_reader_only_copies_what_is_typed = test_a_cave_terrain_piece_takes_an_id_no_map_draws_outside_a_cave = None
 
     def test_forest_2_has_two_caves(self):
-        self.assertEqual(['forest-burrow-cave', 'forest-verge-den'], sorted(cave[0] for cave in self.CAVES))
+        self.assertEqual(['forest-burrow-cave', 'forest-verge-den'], cave_names(self.LEVEL))
 
     def test_no_two_caves_share_a_wall(self):
         """The first 40 columns of the burrow's face and far pieces were once the guard cave's, and the den's the burrow's mirrored."""

@@ -2,10 +2,14 @@
 
 Taken at `origin/main` bcd6a6e9 (2026-12-15), before any Forest map was split. Every later step of #977 is compared with these files.
 
+**One folder per level.** What a conversion to room maps or a changed room moves lies in `<level>/`, so two levels can be worked on at once: `map.digest`, `room-saves.txt`, `traces.txt`
+and, for a level with a cave, `side-trips.txt`. What was recorded anew on purpose, and why, stands in `<level>/README.md`, never here. The files beside this one do not follow a
+level: `monster-bodies.txt` and `monster-pins.txt` are staged on test maps, and a conversion leaves `blind-runner.txt` and `pinned-cards.txt` as they are (a changed room edits its own block).
+
 | File | What it holds | Checked by |
 |---|---|---|
-| `levels.digest` | per level: sha256 of the full canonical text, of each object group, of each tile layer (play grid and scenery layers: size, offset, parallax, and each cell as the picture its gid resolves to), of each foreground group; per room (and `(outside)`, the stretches in no room) the sha256 of its objects and of its tile columns, plus a short sha256 per layer | `LevelBaselineTest.everyLevelMatchesTheBaselineDigest` |
-| `room-saves.txt` | one `RoomSave` (D226) per main-route room of every level (the room's name; the coins and killed monsters of the rooms before it), the sha256 of the state its room opens with, and that state | `LevelBaselineTest.everyRoomSaveOpensItsRoomAsItWas` |
+| `<level>/map.digest` | sha256 of the full canonical text, of each object group, of each tile layer (play grid and scenery layers: size, offset, parallax, and each cell as the picture its gid resolves to), of each foreground group; per room (and `(outside)`, the stretches in no room) the sha256 of its objects and of its tile columns, plus a short sha256 per layer | `LevelBaselineTest.everyLevelMatchesTheBaselineDigest` |
+| `<level>/room-saves.txt` | one `RoomSave` (D226) per main-route room of the level (the room's name; the coins and killed monsters of the rooms before it), the sha256 of the state its room opens with, and that state | `LevelBaselineTest.everyRoomSaveOpensItsRoomAsItWas` |
 | `blind-runner.txt` | a copy of `core/build/reports/blind-runner.txt` (`BlindRunnerTest`, D228) | **by hand, not by any test: each later step must run `BlindRunnerTest` and diff `core/build/reports/blind-runner.txt` against this copy** |
 | `pinned-cards.txt` | the pinned numbers the cards state per room (`Shape`, `Beats`, `Beat time`, `Jumps`, `Jump chain`), copied from the card files `docs/rooms/<room>.md`; `RouteJumps` results are asserted by each room's route test against the card's `Jumps` and `Jump chain`, so these are their record | **by hand, not by any test: each later step must diff it against `docs/rooms/`**: `Beat time`, `Jumps` and `Jump chain` must stay as they are; the `Beats` x values (and the x values in a `Shape`) are room x since the cards moved to their own files (step 4) |
 
@@ -14,7 +18,7 @@ The full text (MBs) is not committed. Regenerate it, and rewrite the digest and 
     ./gradlew :core:levelBaseline -Pbaseline.update
 
 The full text of each level goes to `core/build/reports/baseline/<level>.txt`. Without `-Pbaseline.update` the same task only checks. `:core:test` runs the check too.
-The dump is in level coordinates through `TiledMapData.load`, so a stitched level (step B) must give the same digest.
+The dump reads each map of a level through `LevelPlan`, in that map's own coordinates.
 
 ## Tiles are written as pictures, not gid numbers
 
@@ -29,9 +33,9 @@ its region as the stub `Assets` was asked for it (`region=<image>@x,y,w,h`), not
 fills `cells` one column off, or a play-grid tileset that is no longer first changes the digest or fails the dump; an equal picture under another gid
 number does not.
 
-## Traces of blind and armed runs (`traces.txt`)
+## Traces of blind and armed runs (`<level>/traces.txt`)
 
-`traces.txt` holds 120 seeded runs in each of the 81 Forest rooms, caves included. A cave is entered as the game enters it: the hero stands in the decoy portal of its long room, `beginLeaving`, `enterNextRoom`. Seeds are keyed by room name, so they do not follow a room to another map.
+The `traces.txt` of the levels hold 120 seeded runs in each of the 81 Forest rooms, caves included. A cave is entered as the game enters it: the hero stands in the decoy portal of its long room, `beginLeaving`, `enterNextRoom`. Seeds are keyed by room name, so they do not follow a room to another map.
 
 - Runs 0 to 99 are **blind**: the hero holds right and jumps at random, as `BlindRunnerTest` does, and dies as the game has it. Their meaning is the one the record had from the start.
 - Runs 100 to 119 are **armed**: the hero cannot be hurt, turns back now and then, swings the sword (K) and shoots (L), his fire refilled every 5 s. A blind hero never attacks, so no monster dies and no body crumbles or burns in a blind run; in the armed ones monsters are killed by the blade, by fire and by a stomp, their bodies are crumbled, burnt and passed, and the hero meets what he cannot outrun.
@@ -70,7 +74,7 @@ Four rooms end at a `Checkpoint`, not at an exit: `forest-0-traps`, `forest-1-tr
 
 The runs reach a stomp on a falling body, a body passed by another monster, a wolf killed in its lunge or a monster put back after the hero left only by chance. `MonsterBodyScenesTest` stages each through the real `Level` for the eight monsters that move onto one base class (Beetle, Hedgehog, Snail, Owl, Magpie, FlyingBeetle, Spider, Wolf), and `monster-bodies.txt` keeps one line per scene: the frame the monster was removed on (or `never`), its last state and place, the largest rock (the wolf's twitch), the hero's slowest vertical speed (a bounce is negative) and a hash of every frame. The differences between the monsters are the point: Owl and Magpie ignore a stomp until they have landed, the FlyingBeetle and the others crumble in the air. A change that must not alter play leaves the file as it is. To rewrite it on purpose: `KIMERIA_BODIES_UPDATE=1 ./gradlew :core:test --tests '*MonsterBodyScenesTest'`.
 
-Each line ends in what the effects drew, none of it moved by the clock-seeded random streams of the effects (a count and a coarse place, never a raw position): `chips <colours> at <n>@<dx>,<dy>` (the crumble's chips: the hash of their colours, then their number and the mean's place against the body, in whole 24 px across and 16 px up from the body's middle and floor line, or `-`), `flames <n>@<dx>,<dy> glow <n>@<dx>,<dy>` (the first flame and the glow of a burning body, any of the eight), `wisp <n>@<dx>,<dy>` (the smoke at the end of a burn) and `poof <hash>` (the colours and number of the death's puff in every monster's effects class at the frame it first shows, so a puff that is lost, or drawn by another monster's effects, changes it). `Spider off its thread, ...` are two scenes of a spider killed high on its thread: the hero steps under the falling body, and the sword on it in the air. The 14 lines `<room> after its cave: ...` hold the room's name and a hash of the monsters' places in **level** x, so they change on purpose when rooms move to x 0 (step 6 and later): update them in that change and say so.
+Each line ends in what the effects drew, none of it moved by the clock-seeded random streams of the effects (a count and a coarse place, never a raw position): `chips <colours> at <n>@<dx>,<dy>` (the crumble's chips: the hash of their colours, then their number and the mean's place against the body, in whole 24 px across and 16 px up from the body's middle and floor line, or `-`), `flames <n>@<dx>,<dy> glow <n>@<dx>,<dy>` (the first flame and the glow of a burning body, any of the eight), `wisp <n>@<dx>,<dy>` (the smoke at the end of a burn) and `poof <hash>` (the colours and number of the death's puff in every monster's effects class at the frame it first shows, so a puff that is lost, or drawn by another monster's effects, changes it). `Spider off its thread, ...` are two scenes of a spider killed high on its thread: the hero steps under the falling body, and the sword on it in the air. The 14 lines `<room> after its cave: ...`, each in its level's `<level>/side-trips.txt`, hold the room's name and a hash of the monsters' places in **level** x, so they change on purpose when rooms move to x 0 (step 6 and later): update them in that change and say so.
 
 One scene (`wolf-edge`, a floor that ends) lengthens the lunge line by reflection to stand for a support that has crumbled since the commit; without it the order of the slide and the fall cannot be told apart on a floor the load checks accept.
 

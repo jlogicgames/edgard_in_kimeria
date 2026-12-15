@@ -306,8 +306,8 @@ public final class BossFx extends TwoPoolFx {
         float startX = outX, startY = outY;
         float rim = zoneRx - SHAPE_INSET;
         float endX = MathUtils.clamp(startX + side * range(random, CHUNK_REACH_MIN * k, CHUNK_REACH_MAX * k), Math.max(zoneFrom, zoneX - rim), Math.min(zoneTo, zoneX + rim));
-        float share = Math.abs(endX - zoneX) / rim;
-        float ground = Math.min(zoneFloor - STOMP_FLOOR_GAP, zoneY + (zoneRy - SHAPE_INSET) * (float) Math.sqrt(1 - share * share));
+        float share = Math.abs(endX - zoneX) / rim; // a landing on the rim itself can round to a little over 1
+        float ground = Math.min(zoneFloor - STOMP_FLOOR_GAP, zoneY + (zoneRy - SHAPE_INSET) * (float) Math.sqrt(Math.max(0, 1 - share * share)));
         float endY = ground - random.nextFloat() * LANDING_SPREAD * k;
         float arc = range(random, CHUNK_LIFT_MIN * k, CHUNK_LIFT_MAX * k);
         for (int i = 0; i < LIFT_TRIES && !arcInside(startX, startY, endX, endY, arc); i++) arc *= LIFT_SHRINK;

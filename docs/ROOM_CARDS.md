@@ -160,7 +160,7 @@ The Tiled property `tale` on a `Room` object (`witch` on `forest-1-traps`, `fire
 
 ## Rooms in play order
 
-The room list of each level, in the order of the maps (the linear rooms in play order, then the side rooms, as the layout holds them). Each card is the file linked here; a new room's card is added here and in `docs/rooms/`, and `RoomCardsTest` fails a room or a card the index leaves out, repeats or invents, and an order that is not the maps' (so two people meet in this list only when the order of rooms changes). The index goes when a level has its own room list ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).
+The room list of each level, in the order of the maps (the linear rooms in play order, then the side rooms in the order of the rooms that lead to them). Each card is the file linked here; a new room's card is added here and in `docs/rooms/`, and `RoomCardsTest` fails a room or a card the index leaves out, repeats or invents, and an order that is not the maps' (so two people meet in this list only when the order of rooms changes). The index goes when a level has its own room list ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).
 
 **forest-0**
 
@@ -224,10 +224,10 @@ The room list of each level, in the order of the maps (the linear rooms in play 
 - [forest-wolfrun](rooms/forest-wolfrun.md)
 - [forest-thicket](rooms/forest-thicket.md)
 - [forest-brow](rooms/forest-brow.md)
-- [forest-copse-den](rooms/forest-copse-den.md)
-- [forest-fork-den](rooms/forest-fork-den.md)
 - [forest-tumble-cave](rooms/forest-tumble-cave.md)
+- [forest-copse-den](rooms/forest-copse-den.md)
 - [forest-ruts-cave](rooms/forest-ruts-cave.md)
+- [forest-fork-den](rooms/forest-fork-den.md)
 - [forest-thicket-cave](rooms/forest-thicket-cave.md)
 
 **forest-4**

@@ -42,10 +42,11 @@ class LevelBaselineTest {
     @BeforeAll void setUp() { harness.setUp(); previousFiles = Gdx.files; Gdx.files = new HeadlessFiles(); }
     @AfterAll void tearDown() { Gdx.files = previousFiles; harness.restoreGlobals(); }
 
-    private static void check(String file, String actual) throws IOException {
-        Path path = DIR.resolve(file);
-        if (UPDATE) { Files.createDirectories(DIR); Files.writeString(path, actual); return; }
-        assertTrue(Files.exists(path), path + " is missing: run ./gradlew :core:levelBaseline -Pbaseline.update");
+    /** The record of one level in a folder of its own, so two changes to two levels never meet in a file. Adds what differs to {@code failures}. */
+    private static void check(String level, String file, String actual, List<String> failures) throws IOException {
+        Path path = DIR.resolve(level).resolve(file);
+        if (UPDATE) { Files.createDirectories(path.getParent()); Files.writeString(path, actual); return; }
+        if (!Files.exists(path)) { failures.add(path + " is missing: run ./gradlew :core:levelBaseline -Pbaseline.update"); return; }
         String expected = Files.readString(path);
         if (expected.equals(actual)) return;
         String[] e = expected.split("\n", -1), a = actual.split("\n", -1);
@@ -54,26 +55,29 @@ class LevelBaselineTest {
             String el = i < e.length ? e[i] : "(none)", al = i < a.length ? a[i] : "(none)";
             if (!el.equals(al)) { diff.add("line " + (i + 1) + "\n  baseline: " + el + "\n  now:      " + al); }
         }
-        fail(file + " differs from the baseline of #977 (a map or the loader changed):\n" + String.join("\n", diff));
+        failures.add(path + " differs from the baseline of #977 (a map or the loader changed):\n" + String.join("\n", diff));
     }
 
     @Test void everyLevelMatchesTheBaselineDigest() throws IOException {
-        StringBuilder digest = new StringBuilder();
+        List<String> failures = new ArrayList<>();
         for (String level : KimeriaGame.levelNames()) {
-            TiledMapData map = LevelBaselineDump.load(level);
-            digest.append(LevelBaselineDump.digest(level, map));
-            if (UPDATE) { Files.createDirectories(FULL_DIR); Files.writeString(FULL_DIR.resolve(level + ".txt"), LevelBaselineDump.full(level, map)); }
+            StringBuilder digest = new StringBuilder(), full = new StringBuilder();
+            for (var part : LevelBaselineDump.load(level).entrySet()) {
+                digest.append(LevelBaselineDump.digest(part.getKey(), part.getValue()));
+                if (UPDATE) full.append(LevelBaselineDump.full(part.getKey(), part.getValue()));
+            }
+            if (UPDATE) { Files.createDirectories(FULL_DIR); Files.writeString(FULL_DIR.resolve(level + ".txt"), full); }
+            check(level, "map.digest", digest.toString(), failures);
         }
-        check("levels.digest", digest.toString());
+        assertTrue(failures.isEmpty(), String.join("\n", failures));
     }
 
     /** A save names map objects by id and the split keeps every id (D286): an id used twice in a level would name two objects. */
     @Test void everyObjectIdIsUniqueInsideItsLevel() {
         for (String level : KimeriaGame.levelNames()) {
-            TiledMapData map = LevelBaselineDump.load(level);
             java.util.Map<Integer, String> seen = new java.util.HashMap<>();
             List<String> repeats = new ArrayList<>();
-            new TreeSet<>(map.objectGroups.keySet()).forEach(group -> {
+            for (TiledMapData map : LevelBaselineDump.load(level).values()) new TreeSet<>(map.objectGroups.keySet()).forEach(group -> {
                 for (TiledObject o : map.objectGroups.get(group)) {
                     String first = seen.putIfAbsent(o.id, group + " " + o.type + " '" + o.name + "' x=" + o.x);
                     if (first != null) repeats.add("id " + o.id + ": " + first + " and " + group + " " + o.type + " '" + o.name + "' x=" + o.x);
@@ -83,18 +87,27 @@ class LevelBaselineTest {
         }
     }
 
+    /** A folder of a level that is gone would be a record nothing reads. */
+    @Test void everyLevelAndNothingElseHasARecord() throws IOException {
+        try (var entries = Files.list(DIR)) {
+            assertEquals(new TreeSet<>(KimeriaGame.levelNames()), entries.filter(Files::isDirectory).map(p -> p.getFileName().toString()).collect(java.util.stream.Collectors.toCollection(TreeSet::new)));
+        }
+    }
+
     @Test void theDumpIsDeterministic() {
-        TiledMapData one = LevelBaselineDump.load("forest-0"), two = LevelBaselineDump.load("forest-0");
-        assertEquals(LevelBaselineDump.full("forest-0", one), LevelBaselineDump.full("forest-0", two));
+        var one = LevelBaselineDump.load("forest-0");
+        var two = LevelBaselineDump.load("forest-0");
+        one.forEach((part, map) -> assertEquals(LevelBaselineDump.full(part, map), LevelBaselineDump.full(part, two.get(part))));
     }
 
     @Test void everyRoomSaveOpensItsRoomAsItWas() throws IOException {
-        StringBuilder fixtures = new StringBuilder();
+        List<String> failures = new ArrayList<>();
         for (String level : KimeriaGame.levelNames()) {
-            TiledMapData map = LevelBaselineDump.load(level);
-            RoomLayout layout = new RoomLayout(map);
+            StringBuilder fixtures = new StringBuilder();
+            LevelPlan plan = LevelPlan.load(harness.assets(), level);
+            RoomLayout layout = plan.layout;
             for (int room = 0; room < layout.linearCount; room++) {
-                RoomSave save = fixture(level, map, layout, room);
+                RoomSave save = fixture(level, plan, room);
                 assertEquals(save, RoomSave.decode(save.encode()), level + " " + save.room());
                 Level opened = harness.roomOf(level, 0);
                 assertTrue(opened.hasRoom(save.room()), level + " has the room " + save.room());
@@ -106,21 +119,19 @@ class LevelBaselineTest {
                 assertEquals(state, state(again), level + " " + save.room() + ": the same save opens the same room twice");
                 fixtures.append(save.encode()).append('\t').append(LevelBaselineDump.sha(state)).append('\t').append(state.lines().findFirst().orElse("")).append('\n');
             }
+            check(level, "room-saves.txt", fixtures.toString(), failures);
         }
-        check("room-saves.txt", fixtures.toString());
+        assertTrue(failures.isEmpty(), String.join("\n", failures));
     }
 
     /** The save of a death in {@code room}: the coins and the killed monsters of the rooms before it, and the room's name. */
-    private static RoomSave fixture(String level, TiledMapData map, RoomLayout layout, int room) {
+    private static RoomSave fixture(String level, LevelPlan plan, int room) {
         Set<Integer> taken = new TreeSet<>(), defeated = new TreeSet<>();
-        for (TiledObject o : map.layer("SpawnPoints")) {
-            if ("Deadline".equals(o.type)) continue;
-            int owner = layout.owner(o);
-            if (owner >= room || owner >= layout.linearCount) continue;
+        for (int before = 0; before < room; before++) for (TiledObject o : plan.rooms.get(before).layer("SpawnPoints")) {
             if ("Collectable".equals(o.type)) taken.add(o.id);
             else if (MONSTERS.contains(o.type)) defeated.add(o.id);
         }
-        String name = layout.rooms.get(room).id();
+        String name = plan.rooms.get(room).room.id();
         return new RoomSave(level, name, 0, 0, 3, 3, false, false, taken, defeated, List.of());
     }
 

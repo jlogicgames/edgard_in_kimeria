@@ -221,7 +221,7 @@ public class TrapCatalogTest {
     /** The Rooms-layer catalogue types that the tiles of {@code assets/tiles} place. */
     static Set<String> placedRoomsLayerTypes() throws IOException {
         Set<String> placed = new LinkedHashSet<>();
-        try (var files = Files.list(repositoryRoot().resolve("assets/tiles"))) {
+        try (var files = Files.walk(repositoryRoot().resolve("assets/tiles"))) {
             for (Path file : files.filter(f -> f.toString().endsWith(".tmx")).toList()) {
                 String text = Files.readString(file, StandardCharsets.UTF_8);
                 for (String type : ROOMS_LAYER_TYPES) if (text.contains("type=\"" + type + "\"")) placed.add(type);

@@ -15,8 +15,9 @@ import com.jlogicsoftware.kimeria.tiled.TiledObject;
  *
  * <p>The maths is the card's, in world coordinates (the camera is Y-down): with the camera's true left edge {@code camX} and top edge
  * {@code camTop}, a point of a layer of factor {@code f} sits on screen at {@code x - f * (camX - originX)} horizontally and
- * {@code (y - originY) - f * (camTop - originY)} vertically, so a factor of 1 is the play layer. Scenery layers cover the whole map,
- * their {@code originX} is 0; a foreground group's is its room's left edge ({@code roomx}) and its objects are positioned relative to
+ * {@code (y - originY) - f * (camTop - originY)} vertically, so a factor of 1 is the play layer. A map's scenery layers have
+ * {@code originX} 0. In a level whose rooms have their own maps (#977) the distant layers are the world's shared backdrop, which a room sees from
+ * its {@code backdropx}: their {@code originX} is minus that ({@link #enter}), and the room's own layers are drawn over them. A foreground group's is its room's left edge ({@code roomx}) and its objects are positioned relative to
  * that room. {@code originY} is the room's floor-camera top (see {@link #originY}), where every layer shows as authored. A clouds layer ({@code driftx}, {@code wrapx}) also moves by its drift,
  * accumulated over game time ({@code update} runs inside {@code Level.update}: it stops while the game is paused, during a room fade and
  * after black in a death fade, and slows with the death slow motion) and wrapped, independent of the camera.
@@ -38,7 +39,12 @@ public final class ParallaxRenderer {
     private static final float SAME_ROOM_X = 0.5f;
     /** Tiles drawn past each edge of the view: the camera's shake (up to 5 px) is applied after the view rectangle is taken. */
     private static final int CULL_TILES = 1;
+    /** The map of the layers every room shares: the backdrop, or the map that holds the whole level. */
     private final TiledMapData map;
+    /** The map of the current room's own layers and foreground; {@link #map} again when one map holds both. */
+    private TiledMapData room;
+    /** Where the shared layers' x 0 lies in the current room's coordinates. */
+    private float originX;
     /** Accumulated drift in px per scenery layer, kept below the layer's wrap length. */
     private final float[] drift;
     /** Which scenery layers are a cave's rock (property {@code cave}, #873), and the first of them: a cave room draws from there on. */
@@ -46,20 +52,23 @@ public final class ParallaxRenderer {
     private final int caveStart;
 
     public ParallaxRenderer(TiledMapData map) {
-        this.map = map;
+        this.map = room = map;
         drift = new float[map.sceneryLayers.size()];
         rock = new boolean[drift.length];
         int first = -1;
         for (int i = drift.length - 1; i >= 0; i--) {
-            rock[i] = Boolean.parseBoolean(map.sceneryLayers.get(i).properties.get(RoomLayout.CAVE));
+            rock[i] = isRock(map.sceneryLayers.get(i));
             if (rock[i]) first = i;
         }
-        if (first < 0) refuseACaveWithoutRock(map);
+        refuseACaveWithoutRock(map);
         caveStart = Math.max(first, 0);
     }
 
+    private static boolean isRock(SceneryLayer layer) { return Boolean.parseBoolean(layer.properties.get(RoomLayout.CAVE)); }
+
     /** A cave room in a map with no rock layer would draw the whole forest behind it (#873): the load fails instead. */
-    private static void refuseACaveWithoutRock(TiledMapData map) {
+    static void refuseACaveWithoutRock(TiledMapData map) {
+        for (SceneryLayer layer : map.sceneryLayers) if (isRock(layer)) return;
         for (TiledObject marker : map.layer("Rooms")) {
             if (Boolean.parseBoolean(marker.properties.get(RoomLayout.CAVE))) {
                 throw new IllegalArgumentException("The cave room " + marker.name + " has no rock layer to draw: run tools/parallax_game.py");
@@ -67,7 +76,13 @@ public final class ParallaxRenderer {
         }
     }
 
-    public boolean isEmpty() { return map.sceneryLayers.isEmpty() && map.foregroundGroups.isEmpty(); }
+    /** The room to draw from now on. The clouds drift on across the change: the shared layers are one picture for the whole level. */
+    public void enter(RoomMap next) {
+        room = next.map;
+        originX = -next.backdropX();
+    }
+
+    public boolean isEmpty() { return map.sceneryLayers.isEmpty() && room.sceneryLayers.isEmpty() && room.foregroundGroups.isEmpty(); }
 
     /**
      * World x of a layer point whose x from {@code originX} is {@code x}: screen x {@code x - factor * (camX - originX)} plus the
@@ -117,7 +132,13 @@ public final class ParallaxRenderer {
     }
 
     /** World x of a scenery layer's origin (its cell 0) for the camera's true left edge (D154, not snapped), before any cloud drift. */
-    public static float layerBaseX(SceneryLayer layer, float camX) { return worldX(layer.offsetX, layer.parallaxX, camX, 0); }
+    public static float layerBaseX(SceneryLayer layer, float camX) { return layerBaseX(layer, camX, 0); }
+
+    /** As {@link #layerBaseX(SceneryLayer, float)} for a layer whose x 0 lies at {@code originX}. */
+    private static float layerBaseX(SceneryLayer layer, float camX, float originX) { return worldX(layer.offsetX, layer.parallaxX, camX, originX); }
+
+    /** World x of the shared layer {@code index}'s origin in the current room. */
+    public float sharedBaseX(int index, float camX) { return layerBaseX(map.sceneryLayers.get(index), camX, originX); }
 
     /** World y of a scenery layer's origin for the camera's true top edge (D154, not snapped) in the room whose floor camera top is {@code originY}. */
     public static float layerBaseY(SceneryLayer layer, float camTop, float originY) { return worldY(layer.offsetY, layer.parallaxY, camTop, originY); }
@@ -135,29 +156,42 @@ public final class ParallaxRenderer {
 
     /**
      * As {@link #renderBack(Batch, Rectangle, float, LayerOverlay)} for a room that is a cave or not (#873). A cave starts at the
-     * map's first rock layer, so no sky or forest layer is drawn; any other room skips the rock layers.
+     * map's first rock layer, so no sky or forest layer is drawn; any other room skips the rock layers. A room with its own map has only its
+     * own layers there, all drawn, and a cave of that kind none of the shared ones.
      */
     public void renderBack(Batch batch, Rectangle view, float originY, LayerOverlay overlay, boolean cave) {
         float packed = batch.getPackedColor();
-        for (int i = cave ? caveStart : 0; i < drift.length; i++) {
+        boolean ownMap = room != map;
+        for (int i = cave ? caveStart : 0; i < drift.length && !(cave && ownMap); i++) {
             if (!cave && rock[i]) continue;
             SceneryLayer layer = map.sceneryLayers.get(i);
-            float baseX = layerBaseX(layer, view.x);
+            float baseX = sharedBaseX(i, view.x);
             float baseY = layerBaseY(layer, view.y, originY);
-            if (layer.opacity != 1f) batch.setColor(1f, 1f, 1f, layer.opacity);
-            if (layer.wrapX > 0) {
-                float shiftX = baseX + driftOffset(drift[i], layer.wrapX);
-                drawLayer(batch, layer, shiftX - layer.wrapX, baseY, view);
-                drawLayer(batch, layer, shiftX, baseY, view);
-            } else {
-                drawLayer(batch, layer, baseX, baseY, view);
-            }
+            drawWrapped(batch, layer, baseX + driftOffset(drift[i], layer.wrapX), baseY, view);
             if (layer.opacity != 1f) batch.setPackedColor(packed);
             if (overlay != null) {
                 overlay.afterLayer(batch, i, baseX, baseY);
                 batch.setPackedColor(packed);
             }
         }
+        if (!ownMap) return;
+        for (int i = 0; i < room.sceneryLayers.size(); i++) {
+            SceneryLayer layer = room.sceneryLayers.get(i);
+            drawWrapped(batch, layer, layerBaseX(layer, view.x), layerBaseY(layer, view.y, originY), view);
+            if (layer.opacity != 1f) batch.setPackedColor(packed);
+        }
+    }
+
+    /** One layer in its opacity; one with a wrap length is one period of a pattern, drawn in as many copies as the view (and a tile past it) needs. */
+    private void drawWrapped(Batch batch, SceneryLayer layer, float x, float y, Rectangle view) {
+        if (layer.opacity != 1f) batch.setColor(1f, 1f, 1f, layer.opacity);
+        if (layer.wrapX <= 0) {
+            drawLayer(batch, layer, x, y, view);
+            return;
+        }
+        float margin = CULL_TILES * map.tileWidth, right = view.x + view.width + margin;
+        int first = (int) Math.floor((view.x - margin - x) / layer.wrapX);
+        for (int copy = first; x + copy * layer.wrapX < right; copy++) drawLayer(batch, layer, x + copy * layer.wrapX, y, view);
     }
 
     private void drawLayer(Batch batch, SceneryLayer layer, float originX, float originY, Rectangle view) {
@@ -174,12 +208,12 @@ public final class ParallaxRenderer {
         }
     }
 
-    /** The foreground groups of the room whose left edge is {@code room.x}, over the world in file order, each at its own factor. */
-    public void renderFront(Batch batch, Rectangle view, Rectangle room, float originY) {
+    /** The foreground groups of the room whose left edge is {@code bounds.x}, over the world in file order, each at its own factor. */
+    public void renderFront(Batch batch, Rectangle view, Rectangle bounds, float originY) {
         float cullX = CULL_TILES * map.tileWidth, cullY = CULL_TILES * map.tileHeight;
-        for (int g = 0; g < map.foregroundGroups.size(); g++) {
-            ForegroundGroup group = map.foregroundGroups.get(g);
-            if (Math.abs(group.roomX - room.x) > SAME_ROOM_X) continue;
+        for (int g = 0; g < room.foregroundGroups.size(); g++) {
+            ForegroundGroup group = room.foregroundGroups.get(g);
+            if (Math.abs(group.roomX - bounds.x) > SAME_ROOM_X) continue;
             float baseX = worldX(0, group.factorX, view.x, group.roomX);   // the objects are relative to the room: screen x = x - f * (camX - roomX)
             float baseY = worldY(0, group.factorY, view.y, originY);
             for (int i = 0; i < group.count; i++) {

@@ -101,7 +101,7 @@ tasks.register<Test>("levelBaseline") {
 }
 // --- end levelBaseline
 
-// --- roomTraces (#977, D286): 100 seeded blind and 20 armed runs in each of the 81 Forest rooms against src/test/resources/baseline/traces.txt (RoomTracesTest).
+// --- roomTraces (#977, D286): 100 seeded blind and 20 armed runs in each of the 81 Forest rooms against src/test/resources/baseline/<level>/traces.txt (RoomTracesTest).
 // ./gradlew :core:roomTraces is the exact check; -Ptraces.report only counts the runs that differ per room (build/reports/room-traces.txt); -Ptraces.update rewrites the record.
 tasks.register<Test>("roomTraces") {
     group = "verification"

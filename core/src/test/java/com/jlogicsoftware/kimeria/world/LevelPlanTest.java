@@ -1,0 +1,258 @@
+package com.jlogicsoftware.kimeria.world;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.math.Rectangle;
+import com.jlogicsoftware.kimeria.effects.Shaders;
+import com.jlogicsoftware.kimeria.effects.SoftDot;
+import com.jlogicsoftware.kimeria.entity.player.Player;
+import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
+import com.jlogicsoftware.kimeria.testsupport.OverlayFiles;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * A level that is a list of room maps (#977): what {@link LevelPlan} reads, what it refuses and in which words, and that a room plays as if it were
+ * alone. The level {@code plan-1} is written into a folder laid over the assets: the rooms {@code near} (1000 px, with the decoy to the cave
+ * {@code den}) and {@code end} (800 px, its exit ends the level), every one from x 0.
+ */
+class LevelPlanTest {
+    private static final int FLOOR = 304, ROWS = 23, TILE = 16, NEAR = 1008, END = 800, DEN = 640;
+    private static final String LIST = "# the level\nproperty coinPrice 7\n\nroom near\nroom end\n";
+    private static final String MARKERS = "<objectgroup name=\"Rooms\">", SPAWNS = "<objectgroup name=\"SpawnPoints\">";
+
+    @TempDir Path folder;
+    private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
+
+    @BeforeEach void setUp() throws IOException {
+        harness.setUp();
+        Gdx.files = new OverlayFiles(Gdx.files, folder);
+        write("plan-1.level", LIST);
+        write("plan/backdrop.tmx", "<?xml version=\"1.0\"?><map width=\"40\" height=\"23\" tilewidth=\"16\" tileheight=\"16\"></map>");
+        write("plan/near.tmx", room("near", "Room", NEAR, object(1, "", "Player", 32, 256, 48, 48) + object(4, "Coin", "Collectable", 200, 288, 16, 16),
+            object(13, "den", "DecoyPortal", 500, 256, 32, 48) + object(14, "den", "DecoyStart", 440, 256, 0, 0)));
+        write("plan/end.tmx", room("end", "Room", END, object(5, "Coin", "Collectable", 200, 288, 16, 16) + object(6, "Coin", "Collectable", 300, 288, 16, 16), ""));
+        write("plan/den.tmx", room("den", "SideRoom", DEN, object(7, "Coin", "Collectable", 200, 288, 16, 16), object(15, "den", "ReturnPortal", 320, 256, 32, 48)));
+    }
+
+    @AfterEach void restoreGlobals() { Shaders.dispose(); SoftDot.dispose(); harness.restoreGlobals(); }
+
+    private void write(String name, String text) throws IOException {
+        Path file = folder.resolve("tiles").resolve(name);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text);
+    }
+
+    private static String object(int id, String name, String type, int x, int y, int width, int height) {
+        return "<object id=\"" + id + "\" name=\"" + name + "\" type=\"" + type + "\" x=\"" + x + "\" y=\"" + y + "\" width=\"" + width + "\" height=\"" + height + "\"/>";
+    }
+
+    /** A room's own map: a floor over its whole width, the entrance at x 64 and an exit 64 px before its right edge. */
+    private static String room(String name, String kind, int width, String spawns, String markers) {
+        int id = width; // the rooms differ in width, so no two of them share an object id
+        return "<?xml version=\"1.0\"?><map width=\"" + width / TILE + "\" height=\"" + ROWS + "\" tilewidth=\"16\" tileheight=\"16\"><properties><property name=\"backdropx\" type=\"int\" value=\"" + width + "\"/></properties>"
+            + MARKERS + object(id, name, kind, 0, 0, width, ROWS * TILE) + object(id + 1, name, "RoomStart", 64, 256, 0, 0) + object(id + 2, name, "RoomExit", width - 64, 256, 32, 48) + markers + "</objectgroup>"
+            + SPAWNS + spawns + "</objectgroup><objectgroup name=\"Collisions\">" + object(id + 3, "", "", 0, FLOOR, width, 64) + "</objectgroup><objectgroup name=\"Hints\"></objectgroup></map>";
+    }
+
+    private LevelPlan plan() { return LevelPlan.load(harness.assets(), "plan-1"); }
+
+    /** The message of the failed load. */
+    private String refusal() { return assertThrows(IllegalArgumentException.class, this::plan).getMessage(); }
+
+    @Test void theListGivesTheRoomsInPlayOrderTheCavesAfterThemAndTheLevelsProperties() {
+        LevelPlan plan = plan();
+        assertEquals(List.of("near", "end", "den"), plan.layout.rooms.stream().map(RoomLayout.Room::id).toList());
+        assertEquals(2, plan.layout.linearCount);
+        assertEquals(Map.of("coinPrice", "7"), plan.properties);
+        assertEquals(NEAR, plan.rooms.get(0).backdropX(), 0f);
+        assertNotSame(plan.rooms.get(0).map, plan.rooms.get(1).map);
+        assertNotSame(plan.world, plan.rooms.get(0).map, "the distant layers are the world's");
+    }
+
+    @Test void theLastListedRoomsExitEndsTheLevel() {
+        LevelPlan plan = plan();
+        assertNull(plan.layout.rooms.get(1).exit(), "no way to a next room");
+        assertEquals(new Rectangle(END - 64, 256, 32, 48), plan.rooms.get(1).levelEnd);
+        assertEquals("Checkpoint", plan.rooms.get(1).layer("SpawnPoints").get(0).type);
+        assertNull(plan.rooms.get(0).levelEnd);
+        assertTrue(plan.rooms.get(0).layer("SpawnPoints").stream().noneMatch(o -> "Checkpoint".equals(o.type)));
+    }
+
+    @Test void aBadListNamesItsLine() throws IOException {
+        write("plan-1.level", "room near\nrooms end\n");
+        assertEquals("plan-1.level, line 2: expected 'property <name> <value>' or 'room <name>', got 'rooms end'", refusal());
+        write("plan-1.level", "room near end\n");
+        assertEquals("plan-1.level, line 1: expected 'property <name> <value>' or 'room <name>', got 'room near end'", refusal());
+        write("plan-1.level", "property coinPrise 7\nroom near\n");
+        assertEquals("plan-1.level, line 1: a level has no property coinPrise", refusal());
+        write("plan-1.level", "room near\nroom near\n");
+        assertEquals("plan-1.level, line 2: the room near is named twice", refusal());
+        write("plan-1.level", "room far\n");
+        assertEquals("plan-1.level, line 1: there is no map tiles/plan/far.tmx", refusal());
+        write("plan-1.level", "# nothing\n");
+        assertEquals("plan-1.level lists no room", refusal());
+        write("plan-1.level", "");
+        assertEquals("plan-1.level lists no room", refusal());
+    }
+
+    @Test void aMapHoldsTheOneRoomItIsNamedAfter() throws IOException {
+        write("plan-1.level", "room near\nroom end\nroom den\n");
+        assertEquals("plan-1.level, line 3: the room den is named twice", refusal(), "a cave is named by its portal, never by the list");
+        write("plan-1.level", "room end\nroom den\n");
+        assertEquals("plan-1.level, line 2: tiles/plan/den.tmx holds the SideRoom den, not the Room den", refusal());
+        write("plan-1.level", LIST);
+        write("plan/end.tmx", room("near", "Room", END, "", ""));
+        assertEquals("plan-1.level, line 5: tiles/plan/end.tmx holds the Room near, not the Room end", refusal());
+        write("plan/end.tmx", room("end", "Room", END, "", "").replace(MARKERS, "<objectgroup name=\"Other\">"));
+        assertEquals("plan-1.level, line 5: tiles/plan/end.tmx needs one Room marker, found 0", refusal());
+        Files.delete(folder.resolve("tiles/plan/den.tmx"));
+        assertEquals("plan-1.level, line 4, the decoy portal in near: there is no map tiles/plan/den.tmx", refusal());
+    }
+
+    @Test void aBadPropertyNamesItsLine() throws IOException {
+        for (String price : List.of("six", "-1", "6 7")) {
+            write("plan-1.level", "room near\nproperty coinPrice " + price + "\n");
+            assertEquals("plan-1.level, line 2: coinPrice is a number of coins, not '" + price + "'", refusal());
+        }
+        for (String answer : List.of("yes", "True", "ture")) {
+            write("plan-1.level", "property healerBeforeBoss " + answer + "\nroom near\n");
+            assertEquals("plan-1.level, line 1: healerBeforeBoss is true or false, not '" + answer + "'", refusal());
+        }
+        write("plan-1.level", "property ingredients BAT,MUSHROM\nroom near\n");
+        assertEquals("plan-1.level, line 1: Unknown collectable: MUSHROM", refusal());
+        write("plan-1.level", "property coinPrice 6\nroom near\nproperty coinPrice 7\n");
+        assertEquals("plan-1.level, line 3: the property coinPrice is set twice", refusal());
+    }
+
+    @Test void aLongMapsBadPropertyNamesTheMap() throws IOException {
+        write("alone.tmx", room("alone", "Room", END, "", "").replaceAll("<object [^>]*type=\"RoomExit\"[^>]*/>", "")
+            .replace("<properties>", "<properties><property name=\"healerBeforeBoss\" value=\"ture\"/>"));
+        assertEquals("tiles/alone.tmx: healerBeforeBoss is true or false, not 'ture'",
+            assertThrows(IllegalArgumentException.class, () -> LevelPlan.load(harness.assets(), "alone")).getMessage());
+    }
+
+    @Test void aBrokenRoomIsNamedWithItsLineAndItsMap() throws IOException {
+        String end = Files.readString(folder.resolve("tiles/plan/end.tmx")), den = Files.readString(folder.resolve("tiles/plan/den.tmx"));
+        write("plan/end.tmx", end.replace("RoomStart", "RoomStrat"));
+        assertEquals("plan-1.level, line 5: tiles/plan/end.tmx: Expected one RoomStart for end", refusal());
+        write("plan/end.tmx", end.replace("RoomExit", "Other"));
+        assertEquals("plan-1.level, line 5: tiles/plan/end.tmx: Expected one RoomExit for end", refusal());
+        write("plan/end.tmx", end);
+        for (String marker : List.of("RoomStart", "RoomExit", "ReturnPortal")) {
+            write("plan/den.tmx", den.replaceAll("<object [^>]*type=\"" + marker + "\"[^>]*/>", ""));
+            assertEquals("plan-1.level, line 4, the decoy portal in near: tiles/plan/den.tmx: Expected one " + marker + " for den", refusal());
+        }
+        write("plan/den.tmx", den.replace("</map>", "<objectgroup name=\"Triggers\">" + object(40, "", "", 5000, 0, 16, 16) + "</objectgroup></map>"));
+        assertEquals("Object outside rooms: 40 in tiles/plan/den.tmx", assertThrows(IllegalArgumentException.class, () -> plan().rooms.get(2).layer("Triggers")).getMessage());
+    }
+
+    @Test void twoPortalsToOneCaveAreRefused() throws IOException {
+        write("plan/end.tmx", room("end", "Room", END, "", object(16, "den", "DecoyPortal", 500, 256, 32, 48) + object(17, "den", "DecoyStart", 440, 256, 0, 0)));
+        assertEquals("plan-1.level, line 5, the decoy portal in end: the room den is named twice", refusal());
+    }
+
+    /** The run counts a pickup by its id alone, so a coin of one room with the id of another room's would never be counted (#977). */
+    @Test void twoRoomsWithOneObjectIdAreRefused() throws IOException {
+        write("plan/end.tmx", room("end", "Room", END, object(4, "Coin", "Collectable", 200, 288, 16, 16), ""));
+        assertEquals("plan-1.level, line 5: the object id 4 of tiles/plan/end.tmx is also in tiles/plan/near.tmx; give one of the two an id no room of the level uses", refusal());
+        write("plan/end.tmx", room("end", "Room", END, object(5, "Coin", "Collectable", 200, 288, 16, 16) + object(5, "Coin", "Collectable", 300, 288, 16, 16), ""));
+        assertEquals("plan-1.level, line 5: the object id 5 of tiles/plan/end.tmx is used twice in it; give one of the two an id no room of the level uses", refusal());
+    }
+
+    @Test void theLevelCountsTheCoinsOfEveryRoomAndCave() {
+        LevelFacts facts = LevelFacts.load(harness.assets(), "plan-1");
+        assertEquals(Set.of(4, 5, 6, 7), facts.coins);
+        assertEquals(Map.of("near", 2, "end", 2), facts.untakenCoinRooms(Set.of()), "the cave's coin is found through its portal's room");
+        assertEquals(4, harness.roomOf("plan-1", 1).finds().coinsTotal());
+    }
+
+    @Test void aLevelIsAListOrALongMapNeverBoth() throws IOException {
+        write("plan-1.tmx", room("near", "Room", NEAR, "", ""));
+        assertEquals("Level plan-1 has both a list of rooms and one long map", refusal());
+    }
+
+    @Test void aMapWithoutAListIsALevelOfOneRoom() throws IOException {
+        write("alone.tmx", room("alone", "Room", END, object(1, "", "Player", 32, 256, 48, 48), "").replaceAll("<object [^>]*type=\"RoomExit\"[^>]*/>", ""));
+        LevelPlan plan = LevelPlan.load(harness.assets(), "alone");
+        assertEquals(List.of("alone"), plan.layout.rooms.stream().map(RoomLayout.Room::id).toList());
+        assertSame(plan.world, plan.rooms.get(0).map);
+    }
+
+    /** Every room starts at x 0, so the rooms lie over each other: what stands in one must not be seen, met or picked up in another. */
+    @Test void aRoomKnowsNothingOfTheOthers() {
+        Level level = harness.roomOf("plan-1", 0);
+        long own = coins(level);
+        assertEquals(1, own);
+        assertEquals(64, level.roomLayout.rooms.get(0).entrance().x, 0f);
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        assertEquals("end", level.currentRoomName());
+        assertEquals(2, coins(level), "only the room's own coins");
+        assertEquals(64, level.player.position.x, 0f, "at this room's entrance");
+        assertEquals(END, level.map().widthPx());
+        assertEquals(new Rectangle(0, 0, END, ROWS * TILE), level.currentRoomBounds());
+    }
+
+    private static long coins(Level level) {
+        return level.objects.stream().filter(com.jlogicsoftware.kimeria.entity.items.Collectable.class::isInstance).count();
+    }
+
+    /** Two rooms' zones cover the same x: only the room the hero is in speaks. */
+    @Test void aRoomsHintIsSilentInTheOthers() throws IOException {
+        String hints = "<objectgroup name=\"Hints\">", zone = "<object id=\"30\" name=\"zone\" type=\"Hint\" x=\"0\" y=\"0\" width=\"400\" height=\"368\"><properties><property name=\"message\" value=\"HINT_LEVER_BOTH\"/></properties></object>";
+        write("plan/near.tmx", Files.readString(folder.resolve("tiles/plan/near.tmx")).replace(hints, hints + zone));
+        assertEquals("HINT_LEVER_BOTH", harness.roomOf("plan-1", 0).messageHint().message().name());
+        Level end = harness.roomOf("plan-1", 1);
+        assertEquals(0, end.hintZones().size());
+        assertNull(end.messageHint());
+    }
+
+    @Test void aFallOutOfTheRoomKills() {
+        Level level = harness.roomOf("plan-1", 1);
+        for (int i = 0; i < 5; i++) level.update(HeadlessLevelHarness.STEP);
+        assertTrue(level.player.canLeaveRoom(), "alive on the floor");
+        level.player.position.y = ROWS * TILE + 8;
+        level.update(HeadlessLevelHarness.STEP);
+        assertFalse(level.player.canLeaveRoom(), "a strip lies under every room; no map has to place one");
+    }
+
+    @Test void aCaveLoadsWithItsOwnRockAndIsRefusedWithoutIt() throws IOException {
+        String bare = room("den", "SideRoom", DEN, "", object(15, "den", "ReturnPortal", 320, 256, 32, 48))
+            .replaceFirst("(type=\"SideRoom\"[^>]*)/>", "$1><properties><property name=\"cave\" type=\"bool\" value=\"true\"/></properties></object>");
+        write("plan/den.tmx", bare);
+        assertTrue(refusal().startsWith("The cave room den has no rock layer"), refusal());
+        write("plan/den.tmx", bare.replace(MARKERS, "<layer name=\"cave\" width=\"2\" height=\"1\"><properties><property name=\"cave\" value=\"true\"/><property name=\"scenery\" value=\"true\"/></properties>"
+            + "<data encoding=\"csv\">0,0</data></layer>" + MARKERS));
+        assertTrue(plan().layout.rooms.get(2).cave());
+    }
+
+    @Test void theDecoyLeadsToTheCavesOwnMapAndBack() {
+        Level level = harness.roomOf("plan-1", 0);
+        stand(level, level.roomLayout.decoyIn(0).rect());
+        assertTrue(level.atDecoy());
+        level.beginLeaving();
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        assertEquals("den", level.currentRoomName());
+        assertEquals(DEN, level.map().widthPx());
+        stand(level, level.roomLayout.rooms.get(2).exit());
+        level.beginLeaving();
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));
+        assertEquals("near", level.currentRoomName());
+        assertEquals(440, level.player.position.x, 0f);
+        assertEquals(NEAR, level.map().widthPx());
+    }
+
+    private static void stand(Level level, Rectangle r) {
+        level.player.position.set(r.x + r.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, r.y + r.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+    }
+}

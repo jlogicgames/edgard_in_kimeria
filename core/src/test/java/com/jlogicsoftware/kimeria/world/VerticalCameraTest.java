@@ -73,7 +73,7 @@ class VerticalCameraTest {
 
     @Test void aMapReloadSettlesTheFollowWhereTheHeroWasLeft() {
         Vector2 saved = new Vector2(level.player.position.x, HIGH_Y);
-        level.reloadAt(saved);
+        level.reloadAt(level.currentRoomName(), saved);
         assertEquals(HIGH_CAMERA, harness.camera.y, 0f, "the pan goes to the saved place");
         level.player.velocity.setZero();
         level.update(STEP);

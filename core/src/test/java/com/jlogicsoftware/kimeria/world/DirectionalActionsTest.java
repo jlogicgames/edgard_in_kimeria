@@ -1516,6 +1516,8 @@ class DirectionalActionsTest {
         forestZero();
         Vector2 anchor = new Vector2();
         int checked = 0;
+        for (int room = 0; room < level.linearRoomCount(); room++) {
+        if (room > 0) { level.enterNextRoom(player()); frames(2); }
         for (var zone : level.hintZones()) {
             if (zone.message() == null) continue;
             level.player.position.set(zone.bounds().x + zone.bounds().width / 2 - level.player.hitbox.offsetX - level.player.hitbox.width / 2,
@@ -1535,6 +1537,7 @@ class DirectionalActionsTest {
             if (zone.bounds().height <= 360.5f)
                 assertTrue(anchor.y - zone.bounds().y >= .40f * zone.bounds().height, "message at/below 40% from the top");
             checked++;
+        }
         }
         assertTrue(checked >= 3, "forest-0 authors several message zones: " + checked);
     }
@@ -1565,7 +1568,7 @@ class DirectionalActionsTest {
         assertEquals(com.jlogicsoftware.kimeria.localization.Msg.HINT_LEVER_TORCH.t(game.language()), level.player.zoneHint(), "The next zone speaks next");
         level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); level.enterNextRoom(player()); frames(2);
         assertEquals("A cracked platform falls soon after you land. Cross quickly", level.player.zoneHint(), "Hints belong to their room's zones, not the whole level: the traps room speaks its own");
-        level.resetCurrentRoom(player()); level.reloadAt(new Vector2(inside, 272)); frames(2);
+        level.resetCurrentRoom(player()); level.reloadAt("forest-0-lever", new Vector2(inside, 272)); frames(2);
         // Retry after death, restart, and a return to the room all rebuild the same authored hint.
         level.resetCurrentRoom(player()); frames(2);
         standAt(inside);
@@ -1592,7 +1595,14 @@ class DirectionalActionsTest {
         forestZero();
         level = new Level(assets, game, player(), "forest-2", Rectangle::new); frames(2);
         assertFalse(level.controlHintsActive(), "forest-2 has no control zone since #376: forest-0 teaches the controls");
-        assertEquals(1, level.hintZones().size(), "forest-2 has one zone, the gate room's (#852): a message-only zone, no control hint");
+        Level gate = new Level(assets, game, player(), "forest-2", Rectangle::new);
+        int zones = gate.hintZones().size();
+        while (gate.hasNextRoom()) {
+            gate.enterNextRoom(player());
+            zones += gate.hintZones().size();
+            if (gate.currentRoomName().equals("forest-gate")) assertEquals(1, gate.hintZones().size());
+        }
+        assertEquals(1, zones, "forest-2 has one zone, the gate room's (#852): a message-only zone, no control hint");
         level.enterNextRoom(player()); frames(2);
         assertFalse(level.controlHintsActive());
         assertNull(level.messageHint());

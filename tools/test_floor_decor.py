@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import floor_decor as decor
 import parallax_game as game
 import parallax_sprites as sprites
+import tmx
 
 TILE = decor.TILE
 ROWS = 23
@@ -90,9 +91,9 @@ class PlacementTest(unittest.TestCase):
 
 class ShippedMapsTest(unittest.TestCase):
     def test_every_forest_room_floor_decor_obeys_the_rules(self):
-        for name in game.MAPS:
-            with self.subTest(name):
-                text = (game.TILES / f'{name}.tmx').read_text(encoding='utf-8')
+        for path in tmx.map_files():
+            with self.subTest(path.stem):
+                text = path.read_text(encoding='utf-8')
                 _, rows = game.background_rows(text)
                 area, placed = decor.Map(text, rows), decor.places(text, rows, SIZES)
                 self.assertTrue(placed)

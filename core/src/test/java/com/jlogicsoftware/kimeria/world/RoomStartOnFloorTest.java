@@ -41,10 +41,11 @@ class RoomStartOnFloorTest {
     @Test void everyRoomEntranceStartsOnTheFloorNotInsideIt() {
         for (String map : new String[]{"forest-0", "forest-1", "forest-2", "forest-3", "forest-4"}) {
             Level level = new Level(harness.assets(), harness.game(), new Player(harness.assets(), harness.game(), 0, 0), map, () -> new Rectangle());
-            for (RoomLayout.Room room : new RoomLayout(level.map).rooms) {
+            for (RoomMap own : level.roomMaps()) {
+                RoomLayout.Room room = own.room;
                 Player probe = new Player(harness.assets(), harness.game(), room.entrance().x, room.entrance().y);
                 Rectangle hero = probe.hitboxBounds();
-                for (TiledObject c : level.map.layer("Collisions")) {
+                for (TiledObject c : own.map.layer("Collisions")) {
                     if ("Platform".equals(c.type) || "QuickSand".equals(c.type)) continue;
                     assertFalse(hero.overlaps(new Rectangle(c.x, c.y, c.width, c.height)),
                         map + "/" + room.id() + ": entrance body " + hero + " is inside solid collision " + c.id);

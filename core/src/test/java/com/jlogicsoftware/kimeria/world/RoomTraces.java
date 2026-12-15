@@ -29,7 +29,7 @@ import java.util.Random;
  * of its long room, {@code beginLeaving}, {@code enterNextRoom}. The harness begins each level as the game does (an empty pending inventory), so a record does not depend on the room that ran before. Seeds are keyed by room name alone (names are unique in the game), so they
  * do not move with the map a room stands in. The hash adds the objects up, so it does not depend on the order of the object list.
  * <p>
- * The record is {@code src/test/resources/baseline/traces.txt}; {@link RoomTracesTest} and the Gradle task {@code roomTraces} read and write it.
+ * The record is {@code src/test/resources/baseline/<level>/traces.txt}; {@link RoomTracesTest} and the Gradle task {@code roomTraces} read and write it.
  */
 final class RoomTraces {
     static final int BLIND = 100, ARMED = 20, RUNS = BLIND + ARMED;
@@ -190,8 +190,8 @@ final class RoomTraces {
 
     /** The Checkpoint that ends the level when this room holds it: the last room has no exit to reach. */
     private static Rectangle levelEnd(Level level, Rectangle room) {
-        for (TiledObject o : level.map.layer("SpawnPoints"))
-            if ("Checkpoint".equals(o.type) && room.contains(o.x + o.width / 2, o.y + o.height / 2)) return new Rectangle(o.x, o.y, o.width, o.height);
+        for (TiledObject o : level.roomMaps().get(level.currentRoomIndex()).layer("SpawnPoints"))
+            if ("Checkpoint".equals(o.type)) return new Rectangle(o.x, o.y, o.width, o.height);
         return null;
     }
 }

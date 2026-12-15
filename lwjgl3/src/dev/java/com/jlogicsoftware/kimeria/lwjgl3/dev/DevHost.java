@@ -303,11 +303,15 @@ final class DevHost implements ApplicationListener {
         Object player = get(game, "player");
         if (level == null || player == null) return; // not in a level: the next load reads the new file
         String name = get(level, "name");
-        boolean relevant = files.stream().anyMatch(f -> f.endsWith(".tsx") || f.equals("tiles/" + name + ".tmx"));
+        // A level is one map, or a list and its world's folder of rooms (forest-0.level, forest/): any file of that folder may be one of its rooms.
+        String rooms = "tiles/" + name.substring(0, Math.max(0, name.lastIndexOf('-'))) + "/";
+        boolean relevant = files.stream().anyMatch(f -> f.endsWith(".tsx") || f.equals("tiles/" + name + ".tmx") || f.equals("tiles/" + name + ".level")
+            || f.startsWith(rooms) && f.endsWith(".tmx"));
         if (!relevant) return;
 
         Vector2 position = (Vector2) player.getClass().getField("position").get(player);
         Vector2 saved = new Vector2(position);
+        String room = (String) level.getClass().getMethod("currentRoomName").invoke(level);
         Method loadLevel = game.getClass().getDeclaredMethod("loadLevel");
         loadLevel.setAccessible(true);
         try {
@@ -318,7 +322,7 @@ final class DevHost implements ApplicationListener {
             return;
         }
         Object reloadedLevel = get(game, "level");
-        reloadedLevel.getClass().getMethod("reloadAt", Vector2.class).invoke(reloadedLevel, saved);
+        reloadedLevel.getClass().getMethod("reloadAt", String.class, Vector2.class).invoke(reloadedLevel, room, saved);
         done.add("level " + name);
     }
 

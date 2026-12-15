@@ -623,7 +623,7 @@ class RoomReplayTest {
      * hero's own ground hazards, threats every monster and falling hazard of the map (the chain needs one within 96 px).
      */
     private int[] jumpCounts(String route) {
-        var map = lastLevel.map;
+        var map = lastLevel.map();
         java.util.List<Rectangle> solids = new java.util.ArrayList<>(), traps = new java.util.ArrayList<>(), threats = new java.util.ArrayList<>();
         Set<String> trapTypes = Set.of("LegHold", "ThornRoot", "ThornTuft", "LanceRoot", "Deadfall", "ExplosiveRoot", "ExplosiveStump", "FalseHoneyFungus", "Puffball", "Snare");
         Set<String> threatTypes = Set.of("Bat", "RedMob", "YellowMob", "Beetle", "FlyingBeetle", "MosquitoSwarm", "Snail", "Spider", "Wolf", "Hedgehog", "Owl", "FallingStone", "ThornVine", "HangingHive", "Magpie");

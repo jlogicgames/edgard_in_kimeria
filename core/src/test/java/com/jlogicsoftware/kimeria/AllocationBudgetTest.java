@@ -650,9 +650,9 @@ class AllocationBudgetTest {
     @Test void forest1ParallaxLayersAndForeground() {
         Rectangle view = new Rectangle(0, 0, 640, 360);
         Level level = harness.room("forest-1", "forest-1-mob", () -> view);
-        assertTrue(level.map.foregroundGroups.stream().anyMatch(g -> g.name.equals("foreground-near-forest-1-mob")), "the measured room draws its near group too (D143)");
+        assertTrue(level.worldMap().foregroundGroups.stream().anyMatch(g -> g.name.equals("foreground-near-forest-1-mob")), "the measured room draws its near group too (D143)");
         Rectangle room = new Rectangle(level.currentRoomBounds());
-        com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.map);
+        com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.worldMap());
         float originY = com.jlogicsoftware.kimeria.world.ParallaxRenderer.originY(room, view.height);
         batch.record(1 << 16); // the log is allocated once here, then only written: the probe sees no allocation
         double bytes = AllocationProbe.bytesPerFrame(i -> {
@@ -672,8 +672,8 @@ class AllocationBudgetTest {
     @Test void caveSideRoomLayers() {
         Rectangle view = new Rectangle(0, 8, 640, 360);
         Level level = harness.room("forest-3", "forest-copse", () -> view);
-        com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.map);
-        view.x = level.map.layer("Rooms").stream().filter(o -> "SideRoom".equals(o.type) && "forest-copse-den".equals(o.name)).findFirst().orElseThrow().x;
+        com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.worldMap());
+        view.x = level.worldMap().layer("Rooms").stream().filter(o -> "SideRoom".equals(o.type) && "forest-copse-den".equals(o.name)).findFirst().orElseThrow().x;
         batch.record(1 << 16); // the log is allocated once here, then only written: the probe sees no allocation
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             parallax.update(STEP);
@@ -701,8 +701,9 @@ class AllocationBudgetTest {
         Rectangle room = new Rectangle(level.currentRoomBounds());
         Wind wind = level.wind();
         CrownGlintFx glints = level.glints();
-        ParallaxRenderer parallax = new ParallaxRenderer(level.map);
-        int mid = WindSpots.layerIndex(level.map, CrownGlintFx.MID), grove = WindSpots.layerIndex(level.map, CrownGlintFx.GROVE);
+        ParallaxRenderer parallax = new ParallaxRenderer(level.worldMap());
+        parallax.enter(level.roomMaps().get(level.currentRoomIndex()));
+        int mid = WindSpots.layerIndex(level.worldMap(), CrownGlintFx.MID), grove = WindSpots.layerIndex(level.worldMap(), CrownGlintFx.GROVE);
         ParallaxRenderer.LayerOverlay overlay = new ParallaxRenderer.LayerOverlay() {
             @Override public void afterLayer(com.badlogic.gdx.graphics.g2d.Batch b, int layer, float baseX, float baseY) {
                 if (layer == grove) glints.render(b, CrownGlintFx.GROVE, baseX, baseY);
@@ -717,10 +718,10 @@ class AllocationBudgetTest {
             view.x = room.x + Math.max(0, room.width - view.width) * sweep(t);
             wind.update(STEP);
             view.y = originY * sweep(t); // the camera eases between the room top and the floor camera top (D154), never snapped
-            glints.setLayerBase(CrownGlintFx.MID, ParallaxRenderer.layerBaseX(level.map.sceneryLayers.get(mid), view.x),
-                ParallaxRenderer.layerBaseY(level.map.sceneryLayers.get(mid), view.y, originY));
-            glints.setLayerBase(CrownGlintFx.GROVE, ParallaxRenderer.layerBaseX(level.map.sceneryLayers.get(grove), view.x),
-                ParallaxRenderer.layerBaseY(level.map.sceneryLayers.get(grove), view.y, originY));
+            glints.setLayerBase(CrownGlintFx.MID, parallax.sharedBaseX(mid, view.x),
+                ParallaxRenderer.layerBaseY(level.worldMap().sceneryLayers.get(mid), view.y, originY));
+            glints.setLayerBase(CrownGlintFx.GROVE, parallax.sharedBaseX(grove, view.x),
+                ParallaxRenderer.layerBaseY(level.worldMap().sceneryLayers.get(grove), view.y, originY));
             glints.update(STEP, wind, view);
             parallax.renderBack(batch, view, originY, overlay);
             glints.render(batch, CrownGlintFx.CROWN, 0, 0);

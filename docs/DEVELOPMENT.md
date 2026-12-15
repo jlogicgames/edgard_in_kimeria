@@ -343,6 +343,12 @@ instead of libGDX's `gdx-tiled` extension, specifically to avoid that extension'
 row-flipping (which assumes the same Y-up convention) and keep tile/object coordinates
 identical to the source file.
 
+**How a level loads (D286, [#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).** `world.LevelPlan` reads `tiles/<level>.level` and the maps it names (a cave through its room's `DecoyPortal`), or one long
+`tiles/<level>.tmx` for a level that is not converted. `RoomLayout` holds the rooms with their bounds, entrances and exits, and `RoomMap` is one room with its own objects:
+checks, spawning and collisions read a room only through it. `Level` works in the current room's coordinates. Rooms with their own map overlap there, so never look for an object's
+room by its x across a level. All maps of a level load together; an unknown property, a missing map, a room named twice or a cave without rock fails the load and names the line.
+A room with its own map kills in a strip 16 px under its bottom edge, so it has no `Deadline`.
+
 The hero's body is 14x28 at offset (17, 20) in his 48x48 box, bottom on the floor line; its size, run speed, gravity and jump
 are constants of `Player` ([D166](DECISIONS.md#d166-the-heros-body-is-1428-and-he-runs-and-jumps-in-proportion-705-2026-11-28-amends-d79-d98-d151-d154)), mirrored by `tools/check_tiled_links.py` and `tools/parallax_mock.py`. The monsters keep `GravityBody`'s values.
 
@@ -364,14 +370,14 @@ room, the group property `roomx` that room's x in the map and `parallaxx`/`paral
 
 `world.ParallaxRenderer` draws them from `Level.render`: `renderBack` (the scenery layers in file order) before `renderBackground`,
 `renderFront` (the current room's foreground groups, in file order) after `fairy.renderFront`; the HUD stays its own later pass. The maths: a layer
-point sits at `x - f * (camX - originX)` on screen, with `originX` 0 for a map-wide scenery layer and the room's left edge for the
+point sits at `x - f * (camX - originX)` on screen, with `originX` 0 for a map-wide scenery layer (minus the room's `backdropx` for the layers of a world's `backdrop.tmx`, which repeat every `wrapx`) and the room's left edge for the
 foreground, and at `(y - originY) - f * (camTop - originY)`, with `originY` the room's floor camera top
 (`FallingTrapLayout.floorCameraTop`) and `camX`, `camTop` the camera's true edges; neither is snapped (D154, so the layers glide with the
 camera), and a factor of 1 draws exactly on the play layer. Clouds add an accumulated drift, fractional and never snapped so they glide (advanced in `Level.finishUpdate`, wrapped at `wrapx`), the moon is a
 factor-0 layer. A room change moves the foreground's origin: `RoomFade` hides the jump; map-wide layers hold their place while the rooms share a floor camera top (all forest rooms do). The clouds run on game time (`Level.update`), so they stop in the pause and the fades. A group's `y` is in map coordinates and the group must be named `foreground-<room name>` or `foreground-near-<room name>` with `roomx` = that room's x (checked at load). Nothing allocates per frame (index loops, regions
 resolved at load; `AllocationBudgetTest.forest1ParallaxLayersAndForeground`).
 
-`tools/parallax_game.py` installs the exported layers into `assets/` and the three forest maps (idempotent, tested by `test_parallax_game.py`;
+`tools/parallax_game.py` installs the exported layers into `assets/` and the forest maps; in a room's own map it keeps the foreground, the floor decor and every tile that is already right (`--floor <room>` lays the decor anew) (idempotent, tested by `test_parallax_game.py`;
 it also retiles each play layer: no seam where two rooms' floors meet, D112; a cave side room, D209, gets its rock layers, bare-stone floor and ceiling tiles instead of a foreground, `tools/cave_rooms.py`);
 `python3 tools/parallax_mock.py --check --game` checks the foreground of every room that has one against the map's objects
 (`validateParallax`), and the middle of every long room (D153). Every forest map has the layers; every room of the three forest maps
@@ -379,7 +385,7 @@ has a foreground, except the cave side rooms.
 
 **Which maps make a level, for the tools ([#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977)).** `tools/tmx.py` (standard library) is the one place that
 knows how a level is stored, so converting a level changes its maps and no tool. `tmx.level(name)` gives `[(room, map path)]` in play order in
-both layouts: one `assets/tiles/<level>.tmx` with `Room` and `SideRoom` markers (today), or a list `assets/tiles/<level>.level` (`property <name> <value>`
+both layouts: one `assets/tiles/<level>.tmx` with `Room` and `SideRoom` markers (`forest-1` to `forest-4`), or a list `assets/tiles/<level>.level` (`property <name> <value>`
 and `room <name>` lines in play order) with one `assets/tiles/<world>/<room>.tmx` per room from x 0, a cave named by the `DecoyPortal` of its room and the
 distant layers in `<world>/backdrop.tmx`. Around it: `level_names`, `level_maps`, `room_file`, `level_name(path)` (the level a map belongs to), `map_files`,
 `is_shipped`, `read` (a root that remembers its folder, which its tileset sources are relative to) and `check_layout()`, which `check_tiled_links.py` runs

@@ -256,9 +256,9 @@ class Forest2TrapsTest {
         assertEquals(stone(l).lipBounds().y, stone(l).bodyBounds().y, .01f, "where its lip is drawn");
         assertEquals(304, stone(l).landingBottom(), .01f);
         assertTrue(l.objects.stream().noneMatch(com.jlogicsoftware.kimeria.entity.items.Bomb.class::isInstance), "no Bomb shares the canopy");
-        assertEquals(0, l.map.objectGroups.values().stream().flatMap(java.util.List::stream).filter(o -> "Bomb".equals(o.type)).count(), "the Bomb left the forest for the Fortress (D128); its code and art stay");
+        assertEquals(0, l.map().objectGroups.values().stream().flatMap(java.util.List::stream).filter(o -> "Bomb".equals(o.type)).count(), "the Bomb left the forest for the Fortress (D128); its code and art stay");
         float entry = RoomEdge.x("forest-2", "forest-entry");
-        assertTrue(l.map.layer("SpawnPoints").stream().anyMatch(o -> o.id == 54 && "Leg-hold".equals(o.name) && "LegHold".equals(o.type) && o.x == entry + 496 && o.y == 304 - 16 && o.width == 32 && o.height == 16), "the leg-hold on the entry room's floor"); // the layer is drawn 16 px up (offsety -16); the file says y 304
+        assertTrue(l.map().layer("SpawnPoints").stream().anyMatch(o -> o.id == 54 && "Leg-hold".equals(o.name) && "LegHold".equals(o.type) && o.x == entry + 496 && o.y == 304 - 16 && o.width == 32 && o.height == 16), "the leg-hold on the entry room's floor"); // the layer is drawn 16 px up (offsety -16); the file says y 304
         assertEquals(0, l.objects.stream().filter(FallingTrap.class::isInstance).filter(o -> !(o instanceof FallingStone)).count());
         Rectangle room = l.currentRoomBounds();
         assertEquals(CANOPY, room.x); assertEquals(1184, room.width, "the canopy grew by 448 px, then 64 px (#705); it moved 16 px right with the longer walls room (#794)");

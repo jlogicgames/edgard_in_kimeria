@@ -175,6 +175,7 @@ class RoomChecksTest {
             spawn("a lift under the hive", "stands in its stinger band", object(2, "HangingHive", 240, 200, 24, 32), object(4, "Escalator", 230, 290, 48, 16)),
             spawn("hive over the checkpoint", "its danger area covers the room checkpoint", object(2, "HangingHive", 476, 200, 24, 32)),
             spawn("a lift in the jet", "stands in its jet", object(2, "EmberFissure", 240, 316, 16, 12), object(4, "Escalator", 230, 270, 48, 16)),
+            spawn("fissure under a cave's way back", "its danger area covers the room return portal", object(2, "EmberFissure", 1304, 316, 16, 12)),
             spawn("fissure under the checkpoint", "its danger area covers the room checkpoint", object(2, "EmberFissure", 480, 316, 16, 12)),
             spawn("leg-hold under the checkpoint", "its danger area covers the room checkpoint", object(2, "LegHold", 472, 304, 32, 16)),
             spawn("snare under the checkpoint", "its loop covers the room checkpoint", object(2, "Snare", 476, 314, 24, 6, "bend", "left")));
@@ -184,7 +185,7 @@ class RoomChecksTest {
         Level level = load(MAP);
         assertEquals(List.of("entry", "tested", "last", "side"), level.roomLayout.rooms.stream().map(RoomLayout.Room::id).toList());
         assertEquals(ROOM, level.roomLayout.rooms.get(1).bounds().x);
-        assertEquals(FLOOR, level.map.layer("Collisions").get(1).y);
+        assertEquals(FLOOR, level.map().layer("Collisions").get(1).y);
     }
 
     @ParameterizedTest(name = "{0}")

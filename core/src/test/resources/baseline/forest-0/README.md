@@ -1,0 +1,6 @@
+# What was recorded anew for `forest-0`
+
+**`forest-0` was split on 2026-12-15 and its lines were recorded again on purpose.** The digest now holds its backdrop and one block per room map. The room saves
+moved by the room's old x and nothing else. The blind-runner report and the pinned cards did not change. 18 of 9,720 traces end on another frame, all of them still deaths in
+`forest-0-stone` (run: old, new): 1: 376, 375; 23: 342, 341; 28: 357, 327; 33: 413, 414; 48: 399, 398; 50: 312, 311; 51: 298, 297; 53: 327, 326; 56: 403, 402; 61: 331, 330;
+62: 396, 395; 66: 339, 338; 69: 353, 352; 70: 401, 400; 73: 295, 294; 80: 297, 296; 86: 405, 406; 90: 334, 333.

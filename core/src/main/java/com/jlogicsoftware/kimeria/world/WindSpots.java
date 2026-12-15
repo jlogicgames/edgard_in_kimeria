@@ -81,29 +81,31 @@ public final class WindSpots {
     /**
      * The patches of one room, per depth: the crowns' in world px (every {@code Decor} of the room whose kind has a crown sheet, its
      * draw position and mirroring as {@code Decor.render} places it), the mid and grove layers' in layer px, over the columns of the
-     * layer the room's camera (a view {@code viewWidth} wide) can show.
+     * layer the room's camera (a view {@code viewWidth} wide) can show. {@code world} is the map with those layers; the copies of a layer
+     * that repeats (one period, {@code wrapx}) are counted on from its first.
      */
-    public CrownGlintFx.Spots[] forRoom(TiledMapData map, RoomLayout layout, int room, float viewWidth) {
+    public CrownGlintFx.Spots[] forRoom(TiledMapData world, RoomMap room, float viewWidth) {
         CrownGlintFx.Spots[] result = new CrownGlintFx.Spots[CrownGlintFx.DEPTHS];
         for (int d = 0; d < result.length; d++) result[d] = new CrownGlintFx.Spots();
-        addCrowns(map, layout, room, result[CrownGlintFx.CROWN]);
-        Rectangle bounds = layout.rooms.get(room).bounds();
+        addCrowns(room, result[CrownGlintFx.CROWN]);
+        Rectangle bounds = room.room.bounds();
         float spare = bounds.width - viewWidth;
-        float cameraMin = spare >= 0 ? bounds.x : bounds.x + spare / 2, cameraMax = spare >= 0 ? bounds.x + spare : cameraMin;
+        float left = room.backdropX() + bounds.x;
+        float cameraMin = spare >= 0 ? left : left + spare / 2, cameraMax = spare >= 0 ? left + spare : cameraMin;
         for (int d = CrownGlintFx.MID; d < CrownGlintFx.DEPTHS; d++) {
-            int index = layerIndex(map, d);
+            int index = layerIndex(world, d);
             if (index < 0) continue;
-            SceneryLayer layer = map.sceneryLayers.get(index);
-            float from = (float) (layer.parallaxX * cameraMin) - layer.offsetX - map.tileWidth;
-            float to = (float) (layer.parallaxX * cameraMax) - layer.offsetX + viewWidth + map.tileWidth;
-            addLayer(map, layer, d, from, to, result[d]);
+            SceneryLayer layer = world.sceneryLayers.get(index);
+            float from = (float) (layer.parallaxX * cameraMin) - layer.offsetX - world.tileWidth;
+            float to = (float) (layer.parallaxX * cameraMax) - layer.offsetX + viewWidth + world.tileWidth;
+            addLayer(world, layer, d, from, to, result[d]);
         }
         return result;
     }
 
-    private void addCrowns(TiledMapData map, RoomLayout layout, int room, CrownGlintFx.Spots out) {
-        for (TiledObject o : map.layer("SpawnPoints")) {
-            if (!"Decor".equals(o.type) || layout.owner(o) != room) continue;
+    private void addCrowns(RoomMap room, CrownGlintFx.Spots out) {
+        for (TiledObject o : room.layer(RoomMap.SPAWN_POINTS)) {
+            if (!"Decor".equals(o.type)) continue;
             Sheet sheet = sheets.get(DECOR_PREFIX + o.prop("kind", "").toLowerCase(Locale.ROOT));
             if (sheet == null || sheet.depth() != CrownGlintFx.CROWN) continue;
             float drawX = o.x + (o.width - sheet.width()) / 2f, drawY = o.y + o.height - sheet.height();
@@ -128,10 +130,11 @@ public final class WindSpots {
 
     private void addLayer(TiledMapData map, SceneryLayer layer, int depth, float from, float to, CrownGlintFx.Spots out) {
         Map<Integer, List<Patch>> byGid = new HashMap<>(); // gid -> its patches, relative to the tile
-        int first = Math.max(0, (int) Math.floor(from / map.tileWidth)), last = Math.min(layer.columns - 1, (int) Math.floor(to / map.tileWidth));
+        int first = Math.max(0, (int) Math.floor(from / map.tileWidth)), last = (int) Math.floor(to / map.tileWidth);
+        if (layer.wrapX <= 0) last = Math.min(layer.columns - 1, last);
         for (int r = 0; r < layer.rows; r++) {
             for (int c = first; c <= last; c++) {
-                int gid = layer.gids[r * layer.columns + c];
+                int gid = layer.gids[r * layer.columns + c % layer.columns];
                 if (gid == 0) continue;
                 for (Patch patch : byGid.computeIfAbsent(gid, g -> tilePatches(map, g, depth))) {
                     float x = c * map.tileWidth + patch.x();
