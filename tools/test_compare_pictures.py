@@ -8,7 +8,7 @@ from PIL import Image
 import compare_pictures
 
 SIZE = (8, 6)
-CHANGED_AT = (3, 2)
+CHANGED_BOX = (3, 2, 4, 3)
 NAVY_AND_ONE = (0, 0, 129)  # navy is (0, 0, 128)
 
 
@@ -26,7 +26,7 @@ class ComparePicturesTest(unittest.TestCase):
 
     def test_one_changed_pixel_is_found_and_placed(self):
         image = Image.new('RGB', SIZE, 'navy')
-        image.putpixel(CHANGED_AT, NAVY_AND_ONE)
+        image.paste(NAVY_AND_ONE, CHANGED_BOX)
         image.save(self.after / 'room.png')
         (found,), _ = compare_pictures.compare(self.before, self.after)
         self.assertEqual(('room.png', '1 pixels in (3, 2, 4, 3), by up to 1'), found)
