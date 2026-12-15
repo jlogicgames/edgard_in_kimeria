@@ -1142,7 +1142,7 @@ depends on it.
   so the real-or-false puzzle of D63 is never muddied; 48 px from every lethal area (route, patrol, zone, blast square, including the
   rising swarm's 12 px scatter, `SWARM_REACH`, and the drop columns of falling stones and branches) and from monster reach; 48 px from a
   checkpoint, the room's entrance (the start body) and its exits; 16 px from the travel area of a moving object (a ladder's drop, an
-  escalator's range, a vertical wall's stops, a falling platform's fall; mirrors `Level.movingAreas`) and from every other gameplay
+  escalator's range, a vertical wall's stops, a falling platform's fall; mirrors `RoomChecks.movingAreas`) and from every other gameplay
   object; no overlap with, and 16 px from, other floor decor (bush, trunk); 48 px of unbroken floor on either side; not over a trap,
   pickup, mechanism or solid block; right of the first harmless honey fungus in a map that has one (in the rooms' play order: the doubt
   comes after the lesson); not on a hint zone. **The running-jump rule:** no lethal area of the same room lies within
