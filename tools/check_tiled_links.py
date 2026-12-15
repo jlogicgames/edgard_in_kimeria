@@ -132,12 +132,12 @@ FLOOR_COVER_TOLERANCE = 0.5
 
 def floor_cover(blocks, floor, start, end):
     """FloorCover.covers (#977): boxes (x, y, w, h) with their top nearer than 0.5 to `floor`, side by side, cover `start`..`end` to the very end;
-    a block may start 0.5 past the covered end and counts only if it reaches more than 0.5 beyond it."""
+    a block may start 0.5 past the covered end and counts only if it reaches more than 0.5 beyond it or the end of the stretch."""
     covered, progress = start, True
     while covered < end and progress:
         progress = False
         for bx, by, bw, bh in blocks:
-            if abs(by - floor) < FLOOR_COVER_TOLERANCE and bx <= covered + FLOOR_COVER_TOLERANCE and bx + bw > covered + FLOOR_COVER_TOLERANCE:
+            if abs(by - floor) < FLOOR_COVER_TOLERANCE and bx <= covered + FLOOR_COVER_TOLERANCE and (bx + bw > covered + FLOOR_COVER_TOLERANCE or bx + bw >= end):
                 covered, progress = bx + bw, True
     return covered >= end
 

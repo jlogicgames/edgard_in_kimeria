@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * The floor check of the load rules (#977), written once for eight traps: blocks whose tops lie on one line (nearer than {@value #TOLERANCE} px), side by
  * side, cover a stretch to its very end. A block may start {@value #TOLERANCE} px past the covered end and counts only if it reaches more than that
- * beyond it, so a sliver carries nothing on. Each trap keeps its own message and its own choice of whether a one-way platform is a floor.
+ * beyond it (or reaches the end of the stretch), so a sliver carries nothing on and the order of the blocks does not matter. Each trap keeps its own message and its own choice of whether a one-way platform is a floor.
  */
 final class FloorCover {
     private static final float TOLERANCE = 0.5f;
@@ -30,7 +30,7 @@ final class FloorCover {
         while (covered < to && progress) {
             progress = false;
             for (Rectangle r : floors)
-                if (Math.abs(r.y - y) < TOLERANCE && r.x <= covered + TOLERANCE && r.x + r.width > covered + TOLERANCE) { covered = r.x + r.width; progress = true; }
+                if (Math.abs(r.y - y) < TOLERANCE && r.x <= covered + TOLERANCE && (r.x + r.width > covered + TOLERANCE || r.x + r.width >= to)) { covered = r.x + r.width; progress = true; }
         }
         return covered >= to;
     }
