@@ -153,7 +153,6 @@ public class Spider extends BodyEnemy<Spider.State> {
      * kill (the developer's invulnerability, the victory walk) is not bitten again and again, and the spider always goes on.
      */
     private boolean bitThisLeap;
-    private int noticeStep;
     /** Where it is on its route: the leg, which way it patrols (+1 towards the route's end), and its head on a wall. */
     private int leg, patrolDir, heading;
     private boolean headUp;
@@ -277,10 +276,8 @@ public class Spider extends BodyEnemy<Spider.State> {
         spawn();
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = frameClock = outOfReach = silkDue = flameDue = 0;
-        noticeStep = 0;
+    @Override protected void entered() {
+        frameClock = outOfReach = silkDue = 0;
     }
 
     @Override

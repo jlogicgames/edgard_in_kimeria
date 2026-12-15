@@ -131,7 +131,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private float beatClock, outOfBand, blinkClock, speckDue, lineDue, warningTotal;
     /** The dive reached the locked spot (nothing stopped it): its burst is cut at the drawn surface, whatever happens to it. */
     private boolean brightFrame, burstDue, arrived;
-    private int beat, noticeStep;
+    private int beat;
     /** The dive, locked at the commit: from the body's middle where it hangs to its middle where it bursts, over a surface. */
     private float diveFromX, diveFromY, diveToX, diveToY, diveSurface;
 
@@ -331,10 +331,9 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         enter(State.PATROL);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = beatClock = blinkClock = speckDue = lineDue = outOfBand = flameDue = 0;
-        beat = noticeStep = 0;
+    @Override protected void entered() {
+        beatClock = blinkClock = speckDue = lineDue = outOfBand = 0;
+        beat = 0;
         brightFrame = burstDue = arrived = false;
     }
 

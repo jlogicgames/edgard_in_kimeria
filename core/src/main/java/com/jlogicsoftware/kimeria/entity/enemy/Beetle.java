@@ -84,7 +84,6 @@ public class Beetle extends BodyEnemy<Beetle.State> {
     private final Rectangle triggerScratch = new Rectangle();
     private float frameClock, outOfBand, blinkClock, speckDue, warningTotal;
     private boolean brightFrame, crawlFrame;
-    private int noticeStep;
 
     public Beetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
         super(assets, game, "beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS);
@@ -143,10 +142,8 @@ public class Beetle extends BodyEnemy<Beetle.State> {
         enter(State.CRAWL);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = frameClock = blinkClock = speckDue = outOfBand = flameDue = 0;
-        noticeStep = 0;
+    @Override protected void entered() {
+        frameClock = blinkClock = speckDue = outOfBand = 0;
         brightFrame = false;
     }
 

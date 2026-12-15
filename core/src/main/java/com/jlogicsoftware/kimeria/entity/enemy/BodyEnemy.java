@@ -50,6 +50,8 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
     /** Seconds since the kill: the poof and the fades run on it, through a burn too. */
     protected float deadClock;
     protected boolean heroNear, moverNear, poofDone;
+    /** The step of its notice's body language it is in (0 outside it; the Owl has none). */
+    protected int noticeStep;
     /** Flames due while it burns. */
     protected float flameDue;
     private boolean inQuickSand;
@@ -82,8 +84,15 @@ public abstract class BodyEnemy<S extends Enum<S>> extends Enemy<S> implements C
     protected abstract void drawBody(Batch batch, TextureRegion frame);
     /** Draws the death's puff (called once, with a level). */
     protected abstract void drawPoof();
-    /** Enters a state (the monster resets what it keeps per state). */
-    protected abstract void enter(S state);
+    /** Enters a state: the state's clock and flames start again; the monster resets what else it keeps per state in {@link #entered}. */
+    protected final void enter(S state) {
+        current = state;
+        stateClock = flameDue = 0;
+        noticeStep = 0;
+        entered();
+    }
+    /** What the monster keeps per state besides the clock, the flames and the notice step, put back on entering a state. */
+    protected void entered() { }
     /** The seconds the fade runs on: since the kill, but the Owl and Magpie wait to land. */
     protected float fadeClock() { return deadClock; }
     /** False while nothing about the body answers yet (Owl, Magpie: until it has landed): no clock, no stomp, no rock. */

@@ -156,11 +156,6 @@ public class Owl extends BodyEnemy<Owl.State> {
         if (current == State.LIDS && stateClock >= warningTotal) { current = State.OPEN; stateClock -= warningTotal; }
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = flameDue = 0;
-    }
-
     @Override
     public void update(float dt) {
         if (!game.isGameStarted() || isRemoved()) return;

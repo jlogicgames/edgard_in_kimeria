@@ -180,7 +180,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     private float frameClock, senseClock, bayClock, coolClock, breathDue, warningTotal, speed, gallopClock, dustDue, twitchClock = TWITCH_SECONDS;
     private final Rectangle strikeScratch = new Rectangle();
     private boolean trotFrame, cooling, bitePending, bitThisLunge, bayed;
-    private int noticeStep, lastGallopFrame;
+    private int lastGallopFrame;
     // The lunge: from where, to where (the line the wind-up drew), and the jaw box's place last frame, for the sweep.
     private float lungeFromX, lungeToX, lastJawX, lastJawY, slideLeft;
     // The develop (D158): the leg it stands on and the hero stood by, what this jump and this engagement have already had answered.
@@ -288,10 +288,8 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         enter(State.TROT);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = frameClock = breathDue = dustDue = flameDue = markDue = arcDue = 0;
-        noticeStep = 0;
+    @Override protected void entered() {
+        frameClock = breathDue = dustDue = markDue = arcDue = 0;
     }
 
     @Override

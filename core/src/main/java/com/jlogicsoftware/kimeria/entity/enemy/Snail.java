@@ -112,7 +112,6 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     private boolean gone;
     private float frameClock, lostClock, behindClock, reloadLeft, speckDue, swellDue, warningTotal;
     private boolean crawlFrame;
-    private int noticeStep;
 
     // The gob, one per snail (D106): plain fields, no allocation.
     private boolean gobActive, gobFalling, gobHitPending, gobRight;
@@ -165,10 +164,8 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         enter(State.CRAWL);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = frameClock = speckDue = swellDue = flameDue = 0;
-        noticeStep = 0;
+    @Override protected void entered() {
+        frameClock = speckDue = swellDue = 0;
     }
 
     @Override

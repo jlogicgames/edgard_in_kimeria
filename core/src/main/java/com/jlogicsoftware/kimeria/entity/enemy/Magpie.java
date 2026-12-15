@@ -147,7 +147,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private float landClock;
     private boolean gone, landed;
     private float playClock, lostClock, reloadLeft, warningTotal;
-    private int noticeStep;
 
     // The spot, fixed at the commit, and the shadow that grows there (D71: seen in time to stop; it is the warning).
     private boolean shadowOn;
@@ -212,12 +211,6 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         hitbox = STANDING_HITBOX;
         burstLeft = reloadLeft = 0;
         enter(State.PLAY);
-    }
-
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = flameDue = 0;
-        noticeStep = 0;
     }
 
     @Override

@@ -88,7 +88,7 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
     private final Rectangle nearScratch = new Rectangle(), hearScratch = new Rectangle();
     private float frameClock, lostClock, speckDue, warningTotal;
     private boolean walkFrame, contactDue;
-    private int noticeStep, lastClink = NO_SWING;
+    private int lastClink = NO_SWING;
 
     public Hedgehog(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
         super(assets, game, "hedgehog", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.HedgehogFx.HEDGEHOG_CHIPS);
@@ -135,10 +135,8 @@ public class Hedgehog extends BodyEnemy<Hedgehog.State> {
         enter(State.SHUFFLE);
     }
 
-    @Override protected void enter(State state) {
-        current = state;
-        stateClock = frameClock = speckDue = flameDue = 0;
-        noticeStep = 0;
+    @Override protected void entered() {
+        frameClock = speckDue = 0;
     }
 
     @Override
