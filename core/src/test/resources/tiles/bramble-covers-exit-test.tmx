@@ -13,7 +13,8 @@
   <object id="9" name="Deadline" type="Deadline" x="-1000" y="368" width="2640" height="16"/>
  </objectgroup>
  <objectgroup name="Collisions">
-  <object id="7" x="0" y="320" width="640" height="48"/>
+  <object id="7" x="0" y="320" width="320" height="48"/>
+  <object id="19" x="320" y="320" width="320" height="48"/>
   <object id="8" name="Wall" type="Wall" x="0" y="0" width="16" height="320"/>
  </objectgroup>
 </map>

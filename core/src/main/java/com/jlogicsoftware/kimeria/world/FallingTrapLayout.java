@@ -8,7 +8,7 @@ import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 /**
  * Authoring checks and geometry of the {@code FallingBranch} / {@code FallingStone} Tiled objects (D45).
- * {@link Level} runs {@link #validate} for every such object of every room when the level is constructed, so
+ * {@link RoomChecks} runs {@link #validate} for every such object of every room when the level is constructed, so
  * a broken trap fails the load, never mid-play. Raw property strings are parsed here (NaN, infinity and
  * unparsable numbers are rejected); the shared {@code TiledObject.propFloat} silently falls back to 0.
  * tools/check_tiled_links.py mirrors these rules for maps.
@@ -40,12 +40,8 @@ final class FallingTrapLayout {
 
     static boolean isFallingTrap(String type) { return "FallingBranch".equals(type) || "FallingStone".equals(type); }
 
-    private static String describe(TiledObject o) {
-        return o.type + " '" + o.name + "' [" + o.id + "] at (" + (int) o.x + ", " + (int) o.y + ")";
-    }
-
     private static IllegalArgumentException bad(TiledObject o, String why) {
-        return new IllegalArgumentException(describe(o) + ": " + why);
+        return new IllegalArgumentException(o.type + " " + o.describe() + ": " + why);
     }
 
     private static float number(TiledObject o, String key) {
@@ -70,11 +66,8 @@ final class FallingTrapLayout {
     }
 
     /** A collision block (not a one-way platform or quicksand) of the room ends at {@code top} over the stone's column. */
-    private static boolean underCollision(float top, Rectangle body, RoomLayout layout, int roomIndex, TiledMapData map) {
-        for (TiledObject c : map.layer("Collisions")) {
-            if (layout.owner(c) != roomIndex || "QuickSand".equals(c.type) || "Platform".equals(c.type)) continue;
-            if (c.y + c.height == top && xOverlap(c.x, c.width, body.x, body.width)) return true;
-        }
+    private static boolean underCollision(float top, Rectangle body, RoomMap map) {
+        for (Rectangle c : map.solids()) if (c.y + c.height == top && xOverlap(c.x, c.width, body.x, body.width)) return true;
         return false;
     }
 
@@ -97,13 +90,12 @@ final class FallingTrapLayout {
     private static boolean xOverlap(float ax, float aw, float bx, float bw) { return ax < bx + bw && ax + aw > bx; }
 
     /** @param viewHeight the camera's height in world px (the stone's lip must be on screen while the hero stands on the floor) */
-    static Spec validate(TiledObject o, RoomLayout layout, int roomIndex, TiledMapData map, float viewHeight) {
+    static Spec validate(TiledObject o, RoomMap map, float viewHeight) {
         boolean stone = "FallingStone".equals(o.type);
         if (o.properties.containsKey(LIP_TOP)) throw bad(o, LIP_TOP + " was removed (#792): the stone's y is where its lip hangs");
         for (String key : o.properties.keySet())
             if (!PROPERTIES.contains(key)) throw bad(o, "unknown property '" + key + "' (a falling trap reads " + new java.util.TreeSet<>(PROPERTIES) + ")");
-        RoomLayout.Room roomData = layout.rooms.get(roomIndex);
-        Rectangle room = roomData.bounds();
+        Rectangle room = map.room.bounds();
         if (!(o.width > 0) || !(o.height > 0)) throw bad(o, "needs a positive size");
         Rectangle body = new Rectangle(o.x, o.y, o.width, o.height);
         if (body.x < room.x || body.y < room.y || body.x + body.width > room.x + room.width
@@ -129,16 +121,13 @@ final class FallingTrapLayout {
 
         float bottom = body.y + body.height;
         float landing = Float.MAX_VALUE;
-        for (TiledObject c : map.layer("Collisions")) {
-            if (layout.owner(c) != roomIndex || "QuickSand".equals(c.type)) continue;
-            if (xOverlap(c.x, c.width, body.x, body.width) && c.y >= bottom) landing = Math.min(landing, c.y);
-        }
+        for (Rectangle c : map.floors()) if (xOverlap(c.x, c.width, body.x, body.width) && c.y >= bottom) landing = Math.min(landing, c.y);
         if (landing == Float.MAX_VALUE) throw bad(o, "has no solid floor below it in its room");
         float flight = FallingTrap.flightSeconds(landing - bottom);
         if (flight < FallingTrap.MIN_FLIGHT_SECONDS)
             throw bad(o, "drop is too short (flight " + flight + " s, minimum " + FallingTrap.MIN_FLIGHT_SECONDS + " s)");
         // Mechanisms move or toggle (a lever-raised Wall, an Escalator, a FallingPlatform): the landing could not be fixed.
-        for (TiledObject m : map.layer("SpawnPoints")) {
+        for (TiledObject m : map.layer(RoomMap.SPAWN_POINTS)) {
             if (!("Actionable".equals(m.type) || "Escalator".equals(m.type) || "FallingPlatform".equals(m.type))) continue;
             if (xOverlap(m.x, m.width, body.x, body.width) && m.y < landing && m.y + m.height > bottom)
                 throw bad(o, "a moving or switchable " + m.type + " [" + m.id + "] stands in its fall; its landing could not be fixed");
@@ -150,15 +139,15 @@ final class FallingTrapLayout {
             throw bad(o, "zone must overlap the hero's body standing on the floor (the " + FallingTrap.HERO_BODY_HEIGHT
                 + " px above y " + landing + "), or a walking hero can never trigger it");
         // Entering the room must not arm the trap with the hero already in its lethal column.
-        Rectangle hero = new Rectangle(roomData.entrance().x + FallingTrap.HERO_BODY_OFFSET_X,
-            roomData.entrance().y + FallingTrap.HERO_BODY_OFFSET_Y, FallingTrap.HERO_BODY_WIDTH, FallingTrap.HERO_BODY_HEIGHT);
+        Rectangle hero = new Rectangle(map.room.entrance().x + FallingTrap.HERO_BODY_OFFSET_X,
+            map.room.entrance().y + FallingTrap.HERO_BODY_OFFSET_Y, FallingTrap.HERO_BODY_WIDTH, FallingTrap.HERO_BODY_HEIGHT);
         if (hero.overlaps(zone) && xOverlap(hero.x, hero.width, body.x, body.width))
             throw bad(o, "the room entrance starts the hero inside the zone and the lethal column");
         float lipTop = Float.NaN;
         if (stone) {
             // The stone leaves from where its trap is drawn (#792): its y is the lip's top, so it hangs from the room top (the
             // off-screen band, the lip then drawn at the camera's top edge), from a solid block or from a drawn tile row over it.
-            if (body.y != room.y && !underCollision(body.y, body, layout, roomIndex, map) && !underTiles(body.y, body, map))
+            if (body.y != room.y && !underCollision(body.y, body, map) && !underTiles(body.y, body, map.map))
                 throw bad(o, "a stone must start at the room top, directly under a solid block or under a drawn tile row, or it pops into view in mid-air");
             lipTop = Math.max(body.y, floorCameraTop(room, viewHeight));
             if (lipTop - body.y > MAX_START_ABOVE_LIP)
