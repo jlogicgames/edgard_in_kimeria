@@ -529,7 +529,7 @@ pinned within 0.1 s.
 ### Reworked under D105, batch 4 (#500, D109, cards approved by the author 2026-11-20)
 
 The three forest-2 rooms on the first-meeting list. No room added, widened or moved; no new element, monster or trap type; no hint
-text. Times are the zero-charge mastered routes of the room tests, pinned within 0.1 s. Map ids are in `forest-2.tmx`.
+text. Times are the zero-charge mastered routes of the room tests, pinned within 0.1 s. Map ids are in the room maps of `forest-2` (`assets/tiles/forest/<room>.tmx`, listed in `forest-2.level`; before #977 in `forest-2.tmx`).
 
 | Room | Beats (id@x) | Time | s/beat | What changed |
 | --- | --- | ---: | ---: | --- |

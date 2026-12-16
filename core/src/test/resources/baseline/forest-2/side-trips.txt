@@ -1,2 +1,2 @@
-forest-burrow after its cave: 3 monsters, 08da6a1a036f404c
-forest-verge after its cave: 2 monsters, ed31ae181751fce6
+forest-burrow after its cave: 3 monsters, 946346bc7cfa50c4
+forest-verge after its cave: 2 monsters, 58ec90a71f5f14bc

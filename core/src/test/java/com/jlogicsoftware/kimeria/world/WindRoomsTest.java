@@ -478,9 +478,9 @@ class WindRoomsTest {
             int at = indexOf(batch, quad, level.glints().layerBaseX(d) + p.x(0) + p.glintRuns(0)[0],
                 level.glints().layerBaseY(d) + p.y(0) + p.glintRuns(0)[1]);
             assertTrue(at > lastOfLayer(batch, level, d == MID ? mid : grove), "depth " + d + " over its own layer");
-            int next = (d == MID ? mid : grove) + 1;
-            while (level.worldMap().sceneryLayers.get(next).name.startsWith("cave")) next++; // a forest room does not draw the cave's rock (#873, #960)
-            assertTrue(at < firstOfLayer(batch, level, next), "depth " + d + " under the next layer");
+            // under the next layer drawn: the next of the backdrop, and after the backdrop's last (mid) the room's own first layer (#977; a forest room draws no cave rock, #873, #960)
+            var next = d == MID ? level.map().sceneryLayers.get(0) : level.worldMap().sceneryLayers.get(grove + 1);
+            assertTrue(at < firstOfLayer(batch, next), "depth " + d + " under the next layer");
         }
     }
 
@@ -510,14 +510,16 @@ class WindRoomsTest {
                     var layer = level.worldMap().sceneryLayers.get(WindSpots.layerIndex(level.worldMap(), d));
                     KimeriaParticleSystem p = level.glints().particles(d);
                     for (int i = 0; i < p.count(); i++) {
-                        int column = (int) p.x(i) / level.worldMap().tileWidth, row = (int) p.y(i) / level.worldMap().tileHeight;
+                        // a backdrop layer is one period of a pattern, drawn in copies: the spot is counted on from the first copy, its cell is the one of the period
+                        float spotX = layer.wrapX > 0 ? p.x(i) - layer.wrapX * (float) Math.floor(p.x(i) / layer.wrapX) : p.x(i);
+                        int column = (int) spotX / level.worldMap().tileWidth, row = (int) p.y(i) / level.worldMap().tileHeight;
                         float[] run = p.glintRuns(i);
                         // where the cell must lie for the glint's first run to sit on its own pixel
                         TextureRegion cell = layer.cell(column, row);
                         boolean aligned = false;
                         for (int q = 0; q < batch.drawnCount() && !aligned; q++) {
                             if (batch.drawnRegion(q) != Shaders.whiteQuad()) continue;
-                            float left = batch.drawnX(q) - run[0] - (p.x(i) - column * level.worldMap().tileWidth);
+                            float left = batch.drawnX(q) - run[0] - (spotX - column * level.worldMap().tileWidth);
                             float top = batch.drawnY(q) - run[1] - (p.y(i) - row * level.worldMap().tileHeight);
                             for (int c = 0; c < batch.drawnCount() && !aligned; c++)
                                 aligned = batch.drawnRegion(c) == cell && Math.abs(batch.drawnX(c) - left) < .001f && Math.abs(batch.drawnY(c) - top) < .001f;
@@ -537,23 +539,23 @@ class WindRoomsTest {
         throw new AssertionError("glint not drawn at " + x + "," + y);
     }
 
-    private static Set<TextureRegion> regions(Level level, int layer) {
+    private static Set<TextureRegion> regions(com.jlogicsoftware.kimeria.tiled.SceneryLayer layer) {
         Set<TextureRegion> set = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        for (TextureRegion cell : level.worldMap().sceneryLayers.get(layer).cells) if (cell != null) set.add(cell);
+        for (TextureRegion cell : layer.cells) if (cell != null) set.add(cell);
         return set;
     }
 
     private static int lastOfLayer(NoopBatch batch, Level level, int layer) {
-        Set<TextureRegion> set = regions(level, layer);
+        Set<TextureRegion> set = regions(level.worldMap().sceneryLayers.get(layer));
         int last = -1;
         for (int i = 0; i < batch.drawnCount(); i++) if (set.contains(batch.drawnRegion(i))) last = i;
         assertTrue(last >= 0);
         return last;
     }
 
-    private static int firstOfLayer(NoopBatch batch, Level level, int layer) {
-        Set<TextureRegion> set = regions(level, layer);
+    private static int firstOfLayer(NoopBatch batch, com.jlogicsoftware.kimeria.tiled.SceneryLayer layer) {
+        Set<TextureRegion> set = regions(layer);
         for (int i = 0; i < batch.drawnCount(); i++) if (set.contains(batch.drawnRegion(i))) return i;
-        throw new AssertionError("layer " + layer + " not drawn");
+        throw new AssertionError("layer " + layer.name + " not drawn");
     }
 }

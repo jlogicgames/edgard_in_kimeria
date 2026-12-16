@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Forest parallax mock and foreground gate (D108): writes `art/parallax/forest/mock.tmx`, renders previews and checks the foreground.
 
-The mock copies the first room of `assets/tiles/forest-1.tmx` (its `Background` layer, 80 tile columns) as the play layer
+The mock copies the first room of `forest-1` (once `assets/tiles/forest-1.tmx`, now `assets/tiles/forest/forest-1-traps.tmx`; its `Background` layer, 80 tile columns) as the play layer
 and assembles the sketch tilesets: the forest strips (far, grove, mid, each a seamless strip repeated), hand-placed
 foreground pieces (layer `foreground`, pixel defocus) and the shared stars, moon and clouds (`art/parallax/shared/`, used by every world). Run once to create the
 file; after that the author edits `mock.tmx` in Tiled and only `--preview` is re-run (it reads the file, so it shows
@@ -230,7 +230,7 @@ def room_cameras(width):
 
 
 class GameScene(Scene):
-    """A room of the game map itself (`assets/tiles/forest-1.tmx`), checked over the layers the game draws: the map-wide scenery
+    """A room of the game map itself (a room map such as `assets/tiles/forest/forest-1-traps.tmx`), checked over the layers the game draws: the map-wide scenery
     layers, the Background and the room's own foreground group (`foreground-<room>`, `roomx` the room's x, objects relative to
     the room). The camera of the checks stays room-relative; map-wide layers are shifted by the room's x (`origin`). A room with its own
     map (#977) takes the distant layers from its world's `backdrop.tmx`."""

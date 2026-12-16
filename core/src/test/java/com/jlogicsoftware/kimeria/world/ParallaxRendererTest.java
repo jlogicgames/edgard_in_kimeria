@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.NoopBatch;
+import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.tiled.ForegroundGroup;
 import com.jlogicsoftware.kimeria.tiled.SceneryLayer;
 import com.jlogicsoftware.kimeria.tiled.TiledMapData;
@@ -20,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** The parallax maths (docs/ART_DIRECTION.md, "Forest look and parallax layers") and the draw order of a real forest-1 frame (#236). */
 class ParallaxRendererTest {
-    private static final float VIEW_W = 640, VIEW_H = 360, FLOOR_CAMERA_TOP = 8, MOB_X = Forest1MobTest.ROOM_X, CAVE_X = 8640;
+    private static final String CAVE = "forest-1-guard-cave";
+    private static final float VIEW_W = 640, VIEW_H = 360, FLOOR_CAMERA_TOP = 8, MOB_X = Forest1MobTest.ROOM_X, CAVE_X = RoomEdge.x("forest-1", CAVE);
     private static final double FOREGROUND = 1.6, NEAR = 2.2, MID = 0.4, FAR = 0.15, GROVE = 0.25;
     private static final int DRAW_LOG = 200_000;
     private final HeadlessLevelHarness harness = new HeadlessLevelHarness();
@@ -94,7 +96,7 @@ class ParallaxRendererTest {
 
     @Test void theFractionalDriftReachesTheBatchDraw() {
         TiledMapData map = forest1();
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        ParallaxRenderer renderer = rendererIn("forest-1-mob");
         int clouds = indexOfLayer(map, "clouds");
         Set<TextureRegion> cells = regionsOf(map.sceneryLayers.get(clouds));
         Rectangle room = new Rectangle(MOB_X, 0, 800, 368), view = new Rectangle(MOB_X, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
@@ -105,7 +107,28 @@ class ParallaxRendererTest {
         assertEquals(0.15f, leftmostScreenX(cells, view.x) - before, 1e-3f, "3 px/s x 0.05 s = 0.15 px, not snapped");
     }
 
-    private TiledMapData forest1() { return TiledMapData.load("tiles/forest-1.tmx", harness.assets()); }
+    /** The level as the game loads it (#977): the shared backdrop is {@code world}, every room has its own map with its own layers and foreground. */
+    private LevelPlan plan;
+
+    private TiledMapData forest1() {
+        plan = LevelPlan.load(harness.assets(), "forest-1");
+        return plan.world;
+    }
+
+    private RoomMap room(String name) {
+        for (RoomMap r : plan.rooms) if (r.room.id().equals(name)) return r;
+        throw new AssertionError(name);
+    }
+
+    /** A renderer of the backdrop, standing in the room {@code name}. */
+    private ParallaxRenderer rendererIn(String name) {
+        ParallaxRenderer renderer = new ParallaxRenderer(plan.world);
+        renderer.enter(room(name));
+        return renderer;
+    }
+
+    /** Where the backdrop's x 0 lies from the room's x 0: the room's own layers have their origin at the room, so a camera x is read from there. */
+    private float backdropX() { return room("forest-1-mob").backdropX(); }
 
     private static SceneryLayer layer(TiledMapData map, String name) {
         for (SceneryLayer l : map.sceneryLayers) if (l.name.equals(name)) return l;
@@ -132,7 +155,7 @@ class ParallaxRendererTest {
 
     @Test void theMoonStaysAtTheSameScreenPositionAtEveryCamera() {
         TiledMapData map = forest1();
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        ParallaxRenderer renderer = rendererIn("forest-1-mob");
         Set<TextureRegion> moon = regionsOf(layer(map, "moon"));
         Rectangle room = new Rectangle(MOB_X, 0, 800, 368);
         float[] screen = new float[3];
@@ -148,16 +171,17 @@ class ParallaxRendererTest {
     /** The camera eases up and down slowly (D154): every layer glides with it, never in whole-pixel steps back and forth (#678). */
     @Test void everyLayerGlidesWhileTheCameraMovesVertically() {
         TiledMapData map = forest1();
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        ParallaxRenderer renderer = rendererIn("forest-1-mob");
         Rectangle room = new Rectangle(MOB_X, 0, 800, 368), view = new Rectangle(MOB_X, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
-        ForegroundGroup sharp = map.foregroundGroups.get(2), near = nearGroupOf(map, sharp);
+        TiledMapData own = room("forest-1-mob").map;
+        ForegroundGroup sharp = own.foregroundGroups.get(0), near = nearGroupOf(own, sharp);
         for (int tenth = 80; tenth >= 0; tenth--) { // the room's whole vertical travel, in steps far below a world pixel
             view.y = tenth / 10f;
             draw(renderer, view, room);
             float travel = view.y - FLOOR_CAMERA_TOP;
-            for (SceneryLayer layer : map.sceneryLayers) {
+            for (SceneryLayer layer : layersOf(map, own)) {
                 if (isCave(layer)) continue;
-                int cell = visibleCell(layer, view.x);
+                int cell = visibleCell(layer, view.x + originOf(layer, map));
                 float authored = layer.offsetY + cell / layer.columns * map.tileHeight - FLOOR_CAMERA_TOP;
                 assertDrawnAtScreenY(layer.cells[cell], view.y, authored - layer.parallaxY * travel, layer.name);
             }
@@ -172,17 +196,19 @@ class ParallaxRendererTest {
     /** The camera follows the hero sideways by fractions of a pixel: every layer glides with it, never stepping back and forth (#678). */
     @Test void everyLayerGlidesWhileTheCameraMovesSideways() {
         TiledMapData map = forest1();
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        ParallaxRenderer renderer = rendererIn("forest-1-mob");
         Rectangle room = new Rectangle(MOB_X, 0, 800, 368), view = new Rectangle(MOB_X, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
-        ForegroundGroup sharp = map.foregroundGroups.get(2), near = nearGroupOf(map, sharp);
+        TiledMapData own = room("forest-1-mob").map;
+        ForegroundGroup sharp = own.foregroundGroups.get(0), near = nearGroupOf(own, sharp);
         for (int tenth = 0; tenth <= 100; tenth++) { // ten world pixels, in steps far below one
             view.x = MOB_X + 4 + tenth / 10f;   // near the room's first camera, where its edge art (`play-above`) is on screen
             draw(renderer, view, room);
-            for (SceneryLayer layer : map.sceneryLayers) {
+            for (SceneryLayer layer : layersOf(map, own)) {
                 if (isCave(layer)) continue;
-                int cell = visibleCell(layer, view.x);
+                float camera = view.x + originOf(layer, map);
+                int cell = visibleCell(layer, camera);
                 double authored = layer.offsetX + cell % layer.columns * map.tileWidth;
-                assertDrawnAtScreenX(layer.cells[cell], view.x, authored - layer.parallaxX * view.x, layer.name);
+                assertDrawnAtScreenX(layer.cells[cell], view.x, wrapped(layer, authored - layer.parallaxX * camera), layer.name);
             }
             for (ForegroundGroup group : new ForegroundGroup[]{sharp, near}) {
                 int piece = onScreenPiece(group);
@@ -194,8 +220,9 @@ class ParallaxRendererTest {
 
     /** The cave's rock (#960) is drawn only in a cave room, here {@code forest-1-guard-cave}: the same gliding, measured there, both ways at once. */
     @Test void theCaveLayersGlideInTheCave() {
-        TiledMapData map = forest1();
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        forest1();
+        TiledMapData map = room(CAVE).map;   // its rock is a layer of the cave's own map
+        ParallaxRenderer renderer = rendererIn(CAVE);
         Rectangle room = new Rectangle(CAVE_X, 0, 640, 368), view = new Rectangle(CAVE_X, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
         int checked = 0;
         for (int tenth = 0; tenth <= 80; tenth++) {
@@ -217,6 +244,16 @@ class ParallaxRendererTest {
 
     private static boolean isCave(SceneryLayer layer) { return layer.name.startsWith("cave"); }
 
+    /** The backdrop's layers, then the room's own (#977): the order they are drawn in. */
+    private static java.util.List<SceneryLayer> layersOf(TiledMapData world, TiledMapData own) {
+        java.util.List<SceneryLayer> all = new java.util.ArrayList<>(world.sceneryLayers);
+        all.addAll(own.sceneryLayers);
+        return all;
+    }
+
+    /** What to add to the camera's x to read it from the layer's x 0: the backdrop's own x 0 lies {@code backdropx} left of the room's, a room's layer starts at the room. */
+    private float originOf(SceneryLayer layer, TiledMapData world) { return world.sceneryLayers.contains(layer) ? backdropX() : 0; }
+
     private void assertDrawnAtScreenX(TextureRegion region, float camLeft, double screenX, String what) {
         float closest = Float.POSITIVE_INFINITY;
         for (int i = 0; i < batch.drawnCount(); i++) {
@@ -227,11 +264,16 @@ class ParallaxRendererTest {
         assertEquals(0f, closest, 2e-3f, what + " at camera left " + camLeft + " is off its gliding place");
     }
 
+    /** A backdrop layer is one period of a pattern drawn in copies (#977): the screen x of the copy nearest the view's left edge. */
+    private static double wrapped(SceneryLayer layer, double screenX) {
+        return layer.wrapX <= 0 ? screenX : screenX - layer.wrapX * Math.floor((screenX + 16) / layer.wrapX);
+    }
+
     /** The index of a cell of the layer on screen at the camera x {@code camX}, in a row drawn at every vertical position (a one-row layer's only row). */
     private static int visibleCell(SceneryLayer layer, float camX) {
         for (int i = 0; i < layer.cells.length; i++) {
             int row = i / layer.columns;
-            double screenX = layer.offsetX + i % layer.columns * 16 - layer.parallaxX * camX;
+            double screenX = wrapped(layer, layer.offsetX + i % layer.columns * 16 - layer.parallaxX * camX);
             if (layer.cells[i] != null && (layer.rows == 1 || row >= 4 && row <= 18) && screenX > -16 && screenX < VIEW_W) return i;   // partly on screen counts
         }
         throw new AssertionError("nothing of " + layer.name + " is on screen at " + camX);
@@ -254,8 +296,9 @@ class ParallaxRendererTest {
 
     @Test void theNearGroupMovesFasterThanTheSharpForeground() {
         TiledMapData map = forest1();
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
-        ForegroundGroup sharp = map.foregroundGroups.get(2), near = nearGroupOf(map, sharp);
+        ParallaxRenderer renderer = rendererIn("forest-1-mob");
+        TiledMapData own = room("forest-1-mob").map;
+        ForegroundGroup sharp = own.foregroundGroups.get(0), near = nearGroupOf(own, sharp);
         Rectangle room = new Rectangle(MOB_X, 0, 800, 368);
         int camera = 100;
         // a piece of each group that stays on screen at both cameras, drawn at the group's own factor: screenX = x - f * (camX - roomX)
@@ -291,7 +334,7 @@ class ParallaxRendererTest {
 
     @Test void cloudsDriftWithTimeNotWithTheCamera() {
         TiledMapData map = forest1();
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        ParallaxRenderer renderer = rendererIn("forest-1-mob");
         int clouds = indexOfLayer(map, "clouds");
         Set<TextureRegion> cells = regionsOf(map.sceneryLayers.get(clouds));
         Rectangle room = new Rectangle(MOB_X, 0, 800, 368);
@@ -316,15 +359,15 @@ class ParallaxRendererTest {
     @Test void aLevelFrameDrawsSceneryThenPlayThenTheRoomsForeground() {
         Rectangle view = new Rectangle(MOB_X, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
         Level level = harness.room("forest-1", "forest-1-mob", () -> view);
-        TiledMapData map = level.map();
+        TiledMapData world = level.worldMap(), map = level.map();   // the backdrop's layers, and the room's own map (#977)
         batch.record(DRAW_LOG);
         level.render(batch, view);
         int count = batch.drawnCount();
         assertTrue(count > 0 && count < DRAW_LOG, "the log must hold the whole frame: " + count);
-        Set<TextureRegion> sky = regionsOf(layer(map, "sky")), mid = regionsOf(layer(map, "mid"));
+        Set<TextureRegion> sky = regionsOf(layer(world, "sky")), mid = regionsOf(layer(world, "mid"));
         assertTrue(sky.contains(batch.drawnRegion(0)), "the first thing drawn is the sky");
-        ForegroundGroup mob = map.foregroundGroups.get(2), escalators = map.foregroundGroups.get(0), traps = map.foregroundGroups.get(1); // the old traps group was split in two (#500, D110)
-        ForegroundGroup near = nearGroupOf(map, mob);
+        ForegroundGroup mob = map.foregroundGroups.get(0), near = nearGroupOf(map, mob);
+        ForegroundGroup escalators = roomMap(level, "forest-1-escalators").map.foregroundGroups.get(0), traps = roomMap(level, "forest-1-traps").map.foregroundGroups.get(0);
         Set<TextureRegion> front = Collections.newSetFromMap(new IdentityHashMap<>()), giants = Collections.newSetFromMap(new IdentityHashMap<>());
         for (int i = 0; i < mob.count; i++) front.add(mob.regions[i]);
         for (int i = 0; i < near.count; i++) { front.add(near.regions[i]); giants.add(near.regions[i]); }
@@ -351,23 +394,27 @@ class ParallaxRendererTest {
         assertTrue(firstPlay < firstFront, "the foreground comes after the play layer");
     }
 
+    private static RoomMap roomMap(Level level, String name) {
+        for (RoomMap r : level.roomMaps()) if (r.room.id().equals(name)) return r;
+        throw new AssertionError(name);
+    }
+
     @Test void everyForestRoomSharesOneFloorCameraTop() {
         // the claim "map-wide layers never jump at a room change" holds only while this does (ParallaxRenderer javadoc)
-        TiledMapData map = forest1();
+        forest1();
         float first = Float.NaN;
         int rooms = 0;
-        for (com.jlogicsoftware.kimeria.tiled.TiledObject o : map.objectGroups.get("Rooms")) {
-            if (!"Room".equals(o.type)) continue;
-            float origin = ParallaxRenderer.originY(new Rectangle(o.x, o.y, o.width, o.height), VIEW_H);
+        for (RoomLayout.Room room : plan.layout.rooms.subList(0, plan.layout.linearCount)) {   // the straight list, as the old map's Room objects
+            float origin = ParallaxRenderer.originY(room.bounds(), VIEW_H);
             if (rooms++ == 0) first = origin;
-            assertEquals(first, origin, "room " + o.name + " has another floor camera top: the scenery would shift on entering it");
+            assertEquals(first, origin, "room " + room.id() + " has another floor camera top: the scenery would shift on entering it");
         }
         assertTrue(rooms > 1);
     }
 
     @Test void theCullRectangleHasATileOfSlackSoAShakenCameraNeverShowsAGap() {
         TiledMapData map = forest1();
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        ParallaxRenderer renderer = rendererIn("forest-1-mob");
         Rectangle room = new Rectangle(MOB_X, 0, 800, 368);
         float shaken = ScreenShake.BLAST_AMPLITUDE_PX;   // the largest shake moves the camera after visibleWorldRect was taken: the view is stale by that much
         Rectangle view = new Rectangle(MOB_X + 100, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
@@ -385,7 +432,7 @@ class ParallaxRendererTest {
 
     @Test void aLayerWithOpacityRestoresTheBatchColourItFound() {
         TiledMapData map = forest1();
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        ParallaxRenderer renderer = rendererIn("forest-1-mob");
         map.sceneryLayers.get(0).opacity = 0.5f;
         com.badlogic.gdx.graphics.Color found = new com.badlogic.gdx.graphics.Color(0.25f, 0.5f, 0.75f, 0.9f);
         batch.setColor(found);
@@ -396,11 +443,11 @@ class ParallaxRendererTest {
 
     @Test void aRoomWithoutAForegroundDrawsNoForegroundButKeepsTheScenery() {
         TiledMapData map = forest1();
-        ParallaxRenderer renderer = new ParallaxRenderer(map);
+        ParallaxRenderer renderer = rendererIn("forest-1-mob");
         Rectangle room = new Rectangle(1700, 0, 640, 368), view = new Rectangle(1700, FLOOR_CAMERA_TOP, VIEW_W, VIEW_H);
         draw(renderer, view, room);
         Set<TextureRegion> front = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (ForegroundGroup g : map.foregroundGroups) for (int i = 0; i < g.count; i++) front.add(g.regions[i]);
+        for (RoomMap each : plan.rooms) for (ForegroundGroup g : each.map.foregroundGroups) for (int i = 0; i < g.count; i++) front.add(g.regions[i]);   // every room's pieces, as the old map held them all
         for (int i = 0; i < batch.drawnCount(); i++) assertFalse(front.contains(batch.drawnRegion(i)));
         assertTrue(batch.drawnCount() > 0);
     }
