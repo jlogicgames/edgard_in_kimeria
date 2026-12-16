@@ -1,17 +1,9 @@
 #!/usr/bin/env python3
 """Reject a change that adds copied code to core/src/main (docs/DEVELOPMENT.md, "The copy gate", D292).
 
-Counts TOKENS, not lines, so formatting cannot move the number, that stand in a run of WINDOW tokens found at least
-twice. Names are compared by their shape inside the run (a copy with other names still matches), numbers, strings and
-UPPER_CASE constants all look alike (a copy with other numbers still matches). Not counted: comments, annotations,
-package and import lines, `static final` fields, and rows that repeat back to back (a table counts as one row, so a new
-row is free).
-
-The limit is a count, not a share: removing other code raises a share but never this count, and moving or renaming a
-file changes nothing. A run fails when the count is over LIMIT, over the count of the same tree at --base (so code
-removed and not yet taken off LIMIT cannot be spent on a new copy), or when LIMIT itself was raised against --base.
-It does not see the same statements in another order, a copy shorter than WINDOW tokens or one edited every few
-tokens, and a change that removes as much copied code as it adds passes.
+Counts TOKENS, so formatting cannot move the number, that stand in a run of WINDOW tokens found at least twice; other
+names, numbers and constants still match. A run fails when the count is over the count at the merge-base with
+origin/main (--base), or when LIMIT was raised; only without origin/main is the count held against LIMIT.
 """
 import argparse
 import collections
@@ -28,10 +20,9 @@ SOURCE = 'core/src/main/java'
 SELF = 'tools/check_copies.py'
 
 WINDOW = 50
-# The count of this tool (`--list`) at origin/main 0ec6b09d (#1073, the last of the six packages of #977 that removed
-# copies), measured 2026-12-16. It only goes down: after a change that removes copied code, write the printed count here.
-LIMIT = 22118
-MEASURED_AT = '0ec6b09d'
+# What `python3 tools/check_copies.py --list 0` printed on the tree named on this line. It only goes down: after a change
+# that removes copied code, write the printed count and the tree it was measured on here.
+LIMIT = 21912  # tree: 13b7853c (#1074) with this gate, 2026-12-16
 # A copy that is kept: fingerprint (printed with the failure) -> (number of places, what each of them carries that one
 # place could not). The copy stops counting while it stands in no more places than that; one more place counts them all.
 ALLOWED = {}
@@ -96,6 +87,8 @@ def code_tokens(source):
         if token in ('static', 'final') and i + 1 < len(tokens) and tokens[i + 1][0] in ('static', 'final'):
             end = field_end(tokens, i)
             if end is not None:
+                while kept and kept[-1][0] in ('public', 'protected', 'private'):
+                    del kept[-1], shapes[-1]
                 i = end + 1
                 continue
         kept.append(tokens[i])
@@ -167,18 +160,15 @@ class Scan:
             if len(apart) > 1:
                 self.groups[key] = apart
         if allowed:
-            for key in [k for k, print_of in self.allowed_keys(allowed) if len(self.groups[k]) <= allowed[print_of][0]]:
-                self.groups.pop(key, None)
+            free = {key for _, print_of, place, _ in self.pairs() if print_of in allowed
+                    for key in self.keys_of(place) if len(self.groups[key]) <= allowed[print_of][0]}
+            for key in free:
+                del self.groups[key]
         self.count = sum(length for _, _, length in self.regions(self.groups))
 
-    def allowed_keys(self, allowed):
-        """(key, fingerprint) for every run of every pair whose fingerprint is allowed."""
-        found = {}
-        for _, print_of, (f, start, length), _ in self.pairs():
-            if print_of in allowed:
-                for key in self.files[f].keys[start:start + length - WINDOW + 1]:
-                    found[key] = print_of
-        return found.items()
+    def keys_of(self, place):
+        f, start, length = place
+        return self.files[f].keys[start:start + length - WINDOW + 1]
 
     def regions(self, keys):
         """Maximal stretches (file, first token, length) covered by the runs of these keys."""
@@ -196,8 +186,8 @@ class Scan:
         return {key for key, found in self.groups.items() if len(found) > len(base.groups.get(key, ()))}
 
     def pairs(self, changed=()):
-        """(tokens, fingerprint, place, other place) for every two places that match, longest first. A place is
-        (file, first token, length); the first of a pair is in a file of `changed` when one of them is."""
+        """(tokens, fingerprint, place, other place) of every two matching places, longest first. A place is (file,
+        first token, length); the first of a pair is in a file of `changed` when one of them is."""
         offsets = collections.defaultdict(list)
         for key in self.groups:
             found = sorted(self.groups[key], key=lambda p: (self.files[p[0]].path not in changed, p))
@@ -211,7 +201,7 @@ class Scan:
             for i in starts[1:] + [None]:
                 if i is None or i > previous + WINDOW:
                     length = previous + WINDOW - begin
-                    print_of = fingerprint(self.files[a].keys[begin:begin + length - WINDOW + 1])
+                    print_of = fingerprint(self.keys_of((a, begin, length)))
                     pairs.append((length, print_of, (a, begin, length), (b, begin + shift, length)))
                     begin = i
                 previous = i
@@ -249,36 +239,39 @@ def limit_at(root, commit):
         source = git_base.git(root, 'show', f'{commit}:{SELF}')
     except subprocess.CalledProcessError:
         return None
-    match = re.search(r'^LIMIT = (\d+)$', source, re.MULTILINE)
+    match = re.search(r'^LIMIT = (\d+)\b', source, re.MULTILINE)
     return int(match[1]) if match else None
 
 
-HOW_TO_FIX = ('Move what the two places share into one method or base class and call it from both. If they are only '
-              'alike in shape and one place could not carry both, add the fingerprint to ALLOWED in ' + SELF +
+HOW_TO_FIX = ('Call the shared helper or base class that one place already uses, or make one and call it from both. Only when '
+              'the two are alike in shape and one place could not carry both, add the fingerprint to ALLOWED in ' + SELF +
               ' with a reason that says what each place carries. Do not raise LIMIT.')
 
 
 def judge(sources, base_sources, limit, base_limit=None, allowed=None):
-    """(count, lines to print on failure). `base_sources` is None when there is no base to compare with."""
+    """(count, lines to print on failure). `base_sources` is None without origin/main."""
     allowed = ALLOWED if allowed is None else allowed
     scan = Scan(sources, allowed)
-    base = None
-    if base_sources is not None and base_sources != sources:
-        base = Scan(base_sources, allowed)
-    ceiling = limit if base is None else min(limit, base.count)
+    base = None if base_sources is None else scan if base_sources == sources else Scan(base_sources, allowed)
+    ceiling = limit if base is None else base.count
     problems = []
     if base_limit is not None and limit > base_limit:
         problems.append(f'LIMIT was raised from {base_limit} to {limit}: it only goes down.')
     if scan.count > ceiling:
-        was = f'{base.count} at the base, ' if base is not None else ''
-        problems.append(f'{scan.count} tokens stand in copied code ({was}LIMIT {limit}): '
-                        f'{scan.count - ceiling} more than allowed.')
-        keys = scan.added(base) if base is not None else set()
-        changed = {p for p, s in sources.items() if base_sources is None or base_sources.get(p) != s}
-        pairs = scan.pairs(changed)
-        new = [p for p in pairs if any(k in keys for k in scan.files[p[2][0]].keys[p[2][1]:p[2][1] + p[0] - WINDOW + 1])]
-        problems.append('New copies:' if new else 'The longest copies (no base to tell which are new):')
-        for length, print_of, first, second in (new or pairs)[:8]:
+        if base is None:
+            changed, keys = set(sources), set()
+            problems.append(f'{scan.count} tokens stand in copied code, over LIMIT {limit}. There is no origin/main to '
+                            'compare with, so these may not be yours: run `git fetch origin main`.')
+        else:
+            changed = {p for p, s in sources.items() if base_sources.get(p) != s}
+            keys = scan.added(base)
+            problems.append(f'{scan.count} tokens stand in copied code, {base.count} at the base: this change adds '
+                            f'{scan.count - base.count}.' + (f' The base is over LIMIT {limit} already; only what you '
+                                                            'add fails.' if base.count > limit else ''))
+        mine = [p for p in scan.pairs(changed) if scan.files[p[2][0]].path in changed]  # a changed place comes first
+        new = [p for p in mine if any(k in keys for k in scan.keys_of(p[2]))]
+        problems.append('New copies:' if new else 'The copies in these files:')
+        for length, print_of, first, second in (new or mine)[:8]:
             problems.append(f'  {scan.where(first)}\n  matches {scan.where(second)} '
                             f'({length} tokens, fingerprint {print_of})')
         problems.append(HOW_TO_FIX)
@@ -296,24 +289,31 @@ def main(argv=None):
         print(f'check_copies: no Java sources under {args.root / SOURCE}', file=sys.stderr)
         return 2
     if args.list is not None:
-        scan = Scan(sources, ALLOWED)
-        total = sum(len(f.tokens) for f in scan.files)
+        scan, total = Scan(sources, ALLOWED), sum(len(code_tokens(s)) for s in sources.values())
         print(f'{scan.count} of {total} tokens stand in copied code ({len(scan.files)} files)')
         for length, print_of, first, second in scan.pairs()[:args.list]:
             print(f'{length:5d} {print_of} {scan.where(first)} = {scan.where(second)}')
         return 0
+    base_sources, base_limit = None, None
     try:
         commit = git_base.resolve(args.root, args.base, 'check_copies')
-        base_sources, base_limit = sources_at(args.root, commit), limit_at(args.root, commit)
+        if args.base == git_base.AUTO and commit == 'HEAD':
+            print('check_copies: without origin/main the count is held against LIMIT alone.', file=sys.stderr)
+        else:
+            base_sources, base_limit = sources_at(args.root, commit), limit_at(args.root, commit)
     except (subprocess.CalledProcessError, OSError) as error:
-        print(f'check_copies: cannot read the base from git, only LIMIT is checked: {error}', file=sys.stderr)
-        base_sources, base_limit = None, None
+        print(f'check_copies: FAILED, cannot compare with --base {args.base}: {getattr(error, "stderr", None) or error}\n'
+              'Name a commit that exists, or fetch the history (`git fetch --unshallow origin main` in a shallow clone).',
+              file=sys.stderr)
+        return 2
     count, problems = judge(sources, base_sources, LIMIT, base_limit)
     if problems:
         print('check_copies: FAILED\n' + '\n'.join(problems), file=sys.stderr)
         return 1
-    lower = f'; LIMIT can go down to {count}' if count < LIMIT else ''
-    print(f'check_copies: {count} tokens in copied code, limit {LIMIT}{lower}')
+    note = f'; LIMIT can go down to {count}' if count < LIMIT else ''
+    if count > LIMIT:
+        note = '; NOTICE: over LIMIT, none of it added here: earlier changes added up. Remove a copy in its own change.'
+    print(f'check_copies: {count} tokens in copied code, limit {LIMIT}{note}')
     return 0
 
 
