@@ -200,31 +200,6 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
     }
 
     @Override
-    public float getX() {
-        return position.x;
-    }
-
-    @Override
-    public float getY() {
-        return position.y;
-    }
-
-    @Override
-    public float getWidth() {
-        return size.x;
-    }
-
-    @Override
-    public float getHeight() {
-        return size.y;
-    }
-
-    @Override
-    public boolean isQuickSand() {
-        return false;
-    }
-
-    @Override
     public boolean isPlatform() {
         // Deliberately not "false" like the original: that made
         // CollisionUtils.checkCollision test the rider's TOP edge against
@@ -236,11 +211,6 @@ public class Escalator extends Actor<Escalator.State> implements Collidable, Act
         // catch-up margin for a fast-moving surface) already proven to work
         // for FallingPlatform.
         return true;
-    }
-
-    @Override
-    public boolean isWall() {
-        return false;
     }
 
     @Override
