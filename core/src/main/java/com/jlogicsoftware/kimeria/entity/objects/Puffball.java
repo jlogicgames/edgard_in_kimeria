@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.LoadMargin;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.PuffballFx;
@@ -86,7 +87,7 @@ public class Puffball extends Entity implements LethalHazard {
             return "period, cloud and phase must be finite numbers";
         float swell = TrapWarnings.longestDuration(TrapWarnings.DEFAULT_WARNING_SECONDS);
         if (cloudSeconds <= 0f) return "cloud must be positive";
-        if (period < cloudSeconds + swell + MIN_CALM_SECONDS)
+        if (LoadMargin.shorter(period, cloudSeconds + swell + MIN_CALM_SECONDS))
             return "period " + period + " is shorter than cloud " + cloudSeconds + " + assisted swell " + swell
                 + " + minimum calm " + MIN_CALM_SECONDS;
         return null;

@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.LoadMargin;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.KimeriaParticleSystem;
@@ -173,7 +174,7 @@ public class EmberFissure extends Entity implements LethalHazard {
         if (height < MIN_HEIGHT || height > MAX_HEIGHT || height % HEIGHT_STEP != 0f)
             return "height " + height + " must be a multiple of " + (int) HEIGHT_STEP + " from " + (int) MIN_HEIGHT + " to " + (int) MAX_HEIGHT;
         float warning = TrapWarnings.longestDuration(TrapWarnings.DEFAULT_WARNING_SECONDS);
-        if (period < jet + warning + MIN_CALM_SECONDS)
+        if (LoadMargin.shorter(period, jet + warning + MIN_CALM_SECONDS))
             return "period " + period + " is shorter than jet " + jet + " + assisted warning " + warning + " + minimum calm " + MIN_CALM_SECONDS;
         return null;
     }

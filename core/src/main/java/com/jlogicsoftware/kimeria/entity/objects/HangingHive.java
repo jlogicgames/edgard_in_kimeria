@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
+import com.jlogicsoftware.kimeria.LoadMargin;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.KimeriaParticleSystem;
@@ -145,7 +146,7 @@ public class HangingHive extends Entity implements LethalHazard {
         if (curtain <= 0f) return "curtain must be positive";
         if (depth < MIN_DEPTH) return "its band is " + depth + " px deep, the minimum is " + MIN_DEPTH;
         float warning = TrapWarnings.longestDuration(TrapWarnings.DEFAULT_WARNING_SECONDS), drain = depth / FALL_SPEED;
-        if (period < curtain + drain + warning + MIN_CALM_SECONDS)
+        if (LoadMargin.shorter(period, curtain + drain + warning + MIN_CALM_SECONDS))
             return "period " + period + " is shorter than curtain " + curtain + " + fall " + drain + " + assisted warning " + warning
                 + " + minimum calm " + MIN_CALM_SECONDS;
         return null;

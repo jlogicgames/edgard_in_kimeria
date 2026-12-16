@@ -624,6 +624,14 @@ uncommitted edits only.
 The PostToolUse/Stop hooks also run this changed-code gate. Run
 `python3 tools/test_named_parameters.py` to verify rejection and recovery behavior.
 
+## Levels under the browser's arithmetic
+
+TeaVM compiles a Java `float` to a JavaScript number (a double) and never rounds a result back, so a load check can pass on the desktop and refuse
+the same map on the web ([D289](DECISIONS.md#d289-checks-that-add-up-times-allow-for-rounding-and-every-level-is-loaded-with-the-browsers-arithmetic-977-2026-12-16)).
+`BrowserArithmeticTest` (in `:core:test`, about 5 s) loads every shipped level and builds every room that way without a browser: the class loader
+`testsupport/BrowserFloats` rewrites the compiled classes with ASM (a test dependency only) so that floats are doubles, except constants, parsed numbers and
+the elements of a `float[]`. It covers arithmetic only, not missing TeaVM classes, WebGL or asset loading; those still need `buildWeb` and a browser.
+
 ## Tests in CI: shards
 
 `.github/workflows/check.yml` runs the Java tests as four parallel jobs, `java-tests (i/4)`, each `./gradlew :core:test -PtestShard=i/4

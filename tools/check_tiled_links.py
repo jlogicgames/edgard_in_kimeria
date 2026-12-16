@@ -176,7 +176,7 @@ def check_bramble(root, spawn, o):
         return [f"Bramble {describe(o)}: width (the reach) must be {BRAMBLE_REACH[0]} to {BRAMBLE_REACH[1]}"]
     if not BRAMBLE_HOLD[0] <= hold <= BRAMBLE_HOLD[1]:
         return [f"Bramble {describe(o)}: hold must be {BRAMBLE_HOLD[0]} to {BRAMBLE_HOLD[1]}"]
-    if period < needed - 1e-6:
+    if shorter(period, needed):
         return [f"Bramble {describe(o)}: period {period} is shorter than assisted warning + grow + hold + retract + minimum rest = {needed}"]
     problem = bramble_placement(root, o, prop(o, 'root') == 'right')
     if problem:
@@ -241,7 +241,7 @@ def check_rhythm_traps(root, spawn):
             period, cloud = rhythm_number(o, 'period', 4.0, errors), rhythm_number(o, 'cloud', 1.0, errors)
             phase = rhythm_number(o, 'phase', 0.0, errors)
             if period is not None and cloud is not None and (
-                    cloud <= 0 or period < cloud + TRAP_WARNING_ASSISTED + PUFFBALL_MIN_CALM):
+                    cloud <= 0 or shorter(period, cloud + TRAP_WARNING_ASSISTED + PUFFBALL_MIN_CALM)):
                 errors.append(f"Puffball {describe(o)}: period {period} must be at least cloud {cloud} + assisted swell "
                               f"{TRAP_WARNING_ASSISTED} + minimum calm {PUFFBALL_MIN_CALM}")
             elif None not in (period, cloud, phase):
@@ -294,7 +294,7 @@ def hive_problems(root, spawn, o):
         return ["curtain must be positive"]
     if depth < HIVE_MIN_DEPTH:
         return [f"its band is {depth} px deep, the minimum is {HIVE_MIN_DEPTH}"]
-    if period < curtain + depth / HIVE_FALL_SPEED + TRAP_WARNING_ASSISTED + HIVE_MIN_CALM:
+    if shorter(period, curtain + depth / HIVE_FALL_SPEED + TRAP_WARNING_ASSISTED + HIVE_MIN_CALM):
         return [f"period {period} is shorter than curtain {curtain} + fall {depth / HIVE_FALL_SPEED} + assisted warning "
                 f"{TRAP_WARNING_ASSISTED} + minimum calm {HIVE_MIN_CALM}"]
     for m in spawn:
@@ -327,7 +327,7 @@ def fissure_problems(root, spawn, o):
     if not FISSURE_HEIGHT_RANGE[0] <= height <= FISSURE_HEIGHT_RANGE[1] or height % FISSURE_HEIGHT_STEP:
         return [f"height {height} must be a multiple of {int(FISSURE_HEIGHT_STEP)} from {int(FISSURE_HEIGHT_RANGE[0])} "
                 f"to {int(FISSURE_HEIGHT_RANGE[1])}"]
-    if period < jet + TRAP_WARNING_ASSISTED + FISSURE_MIN_CALM:
+    if shorter(period, jet + TRAP_WARNING_ASSISTED + FISSURE_MIN_CALM):
         return [f"period {period} is shorter than jet {jet} + assisted warning {TRAP_WARNING_ASSISTED} + minimum calm {FISSURE_MIN_CALM}"]
     room = thorn_room(root, o)
     floor, left = y + FISSURE_FLOOR_OFFSET, x + (FISSURE_SIZE[0] - FISSURE_JET_WIDTH) / 2
@@ -662,9 +662,18 @@ def deadfall_constant(name):
     return java_constant(DEADFALL_JAVA, name)
 
 
+OBJECTS_JAVA = DEADFALL_JAVA.parent
+# LoadMargin.shorter: the one margin of every check that adds up times, so the tool, the desktop and the web build agree (#977).
+LOAD_MARGIN = java_constant(OBJECTS_JAVA.parent.parent / 'LoadMargin.java', 'SECONDS')
+
+
+def shorter(seconds, needed):
+    """True when `seconds` is less than the sum `needed` by more than rounding can make."""
+    return seconds < needed - LOAD_MARGIN
+
+
 # Creeping bramble (#364, D89): mirrors Bramble.fromMap and Bramble.placementProblem, its numbers read from Bramble.java and
 # TrapWarnings.java so the two cannot drift apart.
-OBJECTS_JAVA = DEADFALL_JAVA.parent
 BRAMBLE_JAVA = OBJECTS_JAVA / 'Bramble.java'
 TRAP_WARNINGS_JAVA = OBJECTS_JAVA.parent.parent / 'TrapWarnings.java'
 BRAMBLE_PROPERTIES = tuple(re.findall(r'"(\w+)"', re.search(r'PROPERTIES = List\.of\(([^)]*)\)',
@@ -2077,7 +2086,7 @@ def check_falling_traps(root, groups):
             errors.append(f"{label}: has no solid floor below it in its room"); continue
         landing = min(floors)
         flight = math.sqrt(2 * (landing - bottom) / GRAVITY)
-        if flight < MIN_FLIGHT:
+        if shorter(flight, MIN_FLIGHT):
             errors.append(f"{label}: drop is too short (flight {flight:.2f} s, minimum {MIN_FLIGHT} s)"); continue
         mover = next((m for m in spawn if kind(m) in ('Actionable', 'Escalator', 'FallingPlatform')
                       and _x_overlap(_rect(m), body) and _num(m, 'y') < landing and _num(m, 'y') + _num(m, 'height') > bottom), None)
