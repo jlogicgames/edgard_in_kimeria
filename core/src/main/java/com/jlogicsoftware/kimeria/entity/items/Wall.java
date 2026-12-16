@@ -4,10 +4,11 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
+import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 
 /** A trigger-linked wall that can either disappear or travel vertically between two stops. */
-public class Wall extends CollisionBlock implements Actionable {
+public class Wall extends CollisionBlock implements Actionable, Restorable<Wall.Snapshot> {
     public static final float DEFAULT_MOVE_DURATION_SECONDS = 1f;
 
     private final String targetId;
@@ -82,11 +83,15 @@ public class Wall extends CollisionBlock implements Actionable {
         removeFromParent();
     }
 
-    public void restoreState(boolean active, boolean removed, float y, boolean raised) {
-        setActive(active);
-        position.y = y;
-        targetRaised = raised;
-        targetY = raised ? raisedY : lowerY;
-        this.removed = removed;
+    public record Snapshot(boolean active, boolean removed, float y, boolean raised) { }
+
+    @Override public Snapshot snapshot() { return new Snapshot(isActive(), removed, position.y, targetRaised); }
+
+    @Override public void restore(Snapshot saved) {
+        setActive(saved.active());
+        position.y = saved.y();
+        targetRaised = saved.raised();
+        targetY = targetRaised ? raisedY : lowerY;
+        removed = saved.removed();
     }
 }

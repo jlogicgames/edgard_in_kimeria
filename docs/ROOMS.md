@@ -71,6 +71,7 @@ The room is `assets/tiles/<world>/<room>.tmx`; two people can work on two rooms 
    Remove the objects of the old room; add no `Deadline` and no `Checkpoint`.
 3. Set `backdropx`: the neighbour's `backdropx` plus its width carries the distant forest on from it.
 4. Add the line `room <room>` to `assets/tiles/<level>.level` where it is played. A cave gets no line: the `DecoyPortal` of its room names it.
+   A new cave needs its rock typed first, under its name in `ROOMS` of `tools/cave_rooms.py` (roof, horns, mounds, sides): without it the next step stops.
 5. Go on with step 2 of "change one room", with `--floor <room>`. The gates want a foreground (no cave has one), a tree or an accepted gap, and a row in the index of `ROOM_CARDS.md`.
    `RoomAloneTest` loads and plays every room with no other room on the disk, so a room that needs another one fails there.
 
@@ -1819,7 +1820,7 @@ y320        ========================================   floor under the whole roo
 | Room exit | `RoomExit` (id 114), room `forest-1-lever` | 4864 | 176 | 48 x 32 | none | on the ledge top, 112 px from the ladder, 32 px before the right wall; leads to the route room |
 | Floor, walls | collisions 107, 108, 109 | 4320 | 320 | 640 x 48; walls 16 x 320 at x 4320 and 4944 | | closed room; the invisible ceiling (D38) is added by the loader |
 
-The lever, ladder and lift share the name `Lesson` (the legacy name link of `Level.spawnLevers` and `tools/check_tiled_links.py`, as the route room's `Route`): the ladder is the lever's face. The authored state is the route room's: ladder raised, lift running. No code was needed. Tiles: the floor, the two end columns and the exit ledge copy the route room's art (ids 22-24, 42-44, 62-64, wall columns), the slab uses the platform block ids 26-28 that the other forest-1 slabs use. No new art, no hint, no monster, no hazard, no pickup, no one-shot object.
+The lever, ladder and lift share the name `Lesson` (the legacy name link of `RoomChecks.trigger` and `tools/check_tiled_links.py`, as the route room's `Route`): the ladder is the lever's face. The authored state is the route room's: ladder raised, lift running. No code was needed. Tiles: the floor, the two end columns and the exit ledge copy the route room's art (ids 22-24, 42-44, 62-64, wall columns), the slab uses the platform block ids 26-28 that the other forest-1 slabs use. No new art, no hint, no monster, no hazard, no pickup, no one-shot object.
 
 ### How it plays
 

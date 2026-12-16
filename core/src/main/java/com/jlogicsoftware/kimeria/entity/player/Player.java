@@ -1180,7 +1180,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
      */
     public String zoneHint() {
         if (level == null || !canFight()) return "";
-        var zone = level.messageHint();
+        var zone = level.hints().message(this);
         if (zone == null) return "";
         // A zone with a touch variant (D139) says it while the touch tutorial guides the player; a keyboard or a pad that moved the hero ends that.
         boolean touchText = zone.touchMessage() != null && game.touch() != null && game.touch().touchGuided();
@@ -1193,7 +1193,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
      */
     public void coachSignals(TouchCoach.Signals out) {
         if (level == null) return;
-        level.coachZones(out);
+        level.hints().coach(this, out);
         out.heroX = centerX();
         out.nonTouchMoved = gameplayInput.nonTouchMoved();
         out.leverInReach = selectedMechanism() != null;
@@ -1226,7 +1226,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
         KeyCoach coach = game.keyCoach();
         if (coach == null || level == null) return "";
         if (gameplayInput.device() == GameplayInput.Device.TOUCH || (game.touch() != null && game.touch().touchGuided())) return "";
-        KeyCoach.Step step = coach.update(level.keyCoachZones(), centerX(), carried != null);
+        KeyCoach.Step step = coach.update(level.hints().keyCoach(this), centerX(), carried != null);
         if (step == null) return "";
         GameplayInput.Device device = promptDevice(coach);
         if (step != keyPromptStep || device != keyPromptDevice || game.leftHanded() != keyPromptLeft || game.language() != keyPromptLanguage) {
@@ -1247,7 +1247,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
     }
 
     private String controlHint() {
-        if (level == null || !level.controlHintsActive()) return "";
+        if (level == null || !level.hints().controls(this)) return "";
         String interaction = interactionHint();
         return interaction.isEmpty() ? ladderHint() : interaction;
     }
@@ -1302,7 +1302,7 @@ public class Player extends Actor<Player.State> implements CollideBody {
 
     /** Where the zone message sits: centred on its zone, mid-screen above the standing hero's head. */
     public void zoneHintPosition(Vector2 out) {
-        var zone = level == null ? null : level.messageHint();
+        var zone = level == null ? null : level.hints().message(this);
         if (zone == null) return;
         out.set(zone.bounds().x + zone.bounds().width / 2, zone.anchorY(HINT_ZONE_HEIGHT_FRACTION));
     }

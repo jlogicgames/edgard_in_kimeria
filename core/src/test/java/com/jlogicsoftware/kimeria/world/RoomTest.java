@@ -582,11 +582,7 @@ class RoomTest {
             .filter(c -> wanted.contains(c.type())).forEach(Collectable::collideWithPlayer);
     }
 
-    private com.jlogicsoftware.kimeria.entity.WorldObject roomOwner(Level level, int id) throws Exception {
-        var owners = Level.class.getDeclaredField("roomStateOwners");
-        owners.setAccessible(true);
-        return ((java.util.Map<Integer, com.jlogicsoftware.kimeria.entity.WorldObject>) owners.get(level)).get(id);
-    }
+    private com.jlogicsoftware.kimeria.entity.WorldObject roomOwner(Level level, int id) { return level.memory.owners.get(id); }
 
     @Test void carryableHandoffUsesSupportedRoomPlacementAndClearsBothHolderReferences() throws Exception {
         Level level = practice();
@@ -869,9 +865,7 @@ class RoomTest {
             assertNotNull(artifact(level, ItemType.MUSHROOM));
             toTheHealer(level);
             level.prepareHealer();
-            var visitsField = Level.class.getDeclaredField("visits");
-            visitsField.setAccessible(true);
-            assertEquals(visited, ((java.util.Map<?, ?>) visitsField.get(level)).size(),
+            assertEquals(visited, level.memory.visits.size(),
                 "Secured snapshots remain bounded to the visited rooms (the boss's is not among them) across repeated returns");
         }
         level.returnForCollection(player()); to(level, MUSHROOM_ROOM);

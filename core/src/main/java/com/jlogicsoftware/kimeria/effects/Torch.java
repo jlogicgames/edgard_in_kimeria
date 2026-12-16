@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.utils.TimeUtils;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.entity.items.Actionable;
@@ -21,9 +22,11 @@ import com.jlogicsoftware.kimeria.entity.items.Actionable;
  * embers, drifting smoke, and green magic sparkles -- and the same
  * {@code toggleFire}/{@code performAction} behaviour used by triggers and falling platforms.
  */
-public class Torch extends Entity implements Actionable {
+public class Torch extends Entity implements Actionable, Restorable<Torch.Snapshot> {
     /** Measured peak live count (TorchParticleCapacityTest) plus headroom; a full pool only thins the flame. */
     static final int PARTICLE_CAPACITY = 96;
+    /** How far its light reaches when the map sets no {@code Intensity}. */
+    public static final int DEFAULT_INTENSITY = 80;
     // Particle tuning, unchanged from the pre-migration torch (pinned by ParticleGoldenTest).
     private static final float CORE_RISE = 12f, EMBER_RISE = 40f, SPARKLE_RISE = 30f, SMOKE_RISE = 50f;
     private static final float CORE_SIZE = 8f, EMBER_SIZE = 2.5f, SPARKLE_SIZE = 1.6f, SMOKE_SIZE = 20f;
@@ -101,10 +104,16 @@ public class Torch extends Entity implements Actionable {
 
     public int intensity() { return intensity; }
 
+    public record Snapshot(float x, float y, int intensity, boolean burning, boolean removed) { }
+
+    @Override public Snapshot snapshot() { return new Snapshot(getX(), getY(), intensity, burning, removed); }
+
     /** Rebuild logical fire/light state without carrying transient particles between room visits. */
-    public void restoreState(int intensity, boolean burning) {
-        this.intensity = Math.max(0, intensity);
-        this.burning = burning;
+    @Override public void restore(Snapshot saved) {
+        position.set(saved.x(), saved.y());
+        intensity = saved.intensity();
+        burning = saved.burning();
+        removed = saved.removed();
         computeLightBase();
         particles.clear();
         coreTimer = emberTimer = sparkleTimer = smokeTimer = flickerTimer = 0f;

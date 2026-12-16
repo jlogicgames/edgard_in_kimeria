@@ -379,11 +379,7 @@ class RoomReplayTest {
         }
     }
 
-    private com.jlogicsoftware.kimeria.entity.WorldObject roomOwner(Level level, int id) throws Exception {
-        var owners = Level.class.getDeclaredField("roomStateOwners");
-        owners.setAccessible(true);
-        return ((java.util.Map<Integer, com.jlogicsoftware.kimeria.entity.WorldObject>) owners.get(level)).get(id);
-    }
+    private com.jlogicsoftware.kimeria.entity.WorldObject roomOwner(Level level, int id) { return level.memory.owners.get(id); }
 
     private void to(Level level, String room) { while (!level.currentRoomName().equals(room)) level.enterNextRoom(player()); }
 

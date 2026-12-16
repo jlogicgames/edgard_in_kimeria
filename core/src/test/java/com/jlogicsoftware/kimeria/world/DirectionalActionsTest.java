@@ -743,7 +743,7 @@ class DirectionalActionsTest {
         level.player.position.set(refill.getX() - level.player.hitbox.offsetX,
             refill.getY() - level.player.hitbox.offsetY);
         frames(1);
-        assertFalse(level.controlHintsActive());
+        assertFalse(level.hints().controls(level.player));
         assertEquals("Fireball inventory full", level.player.contextHint());
         Vector2 anchor = new Vector2(); level.player.contextHintPosition(anchor);
         assertEquals(refill.centerX(), anchor.x);
@@ -935,7 +935,7 @@ class DirectionalActionsTest {
                 probe[1] - level.player.hitbox.offsetY - level.player.hitbox.height / 2);
             stone.position.set(probe[0] - 6, probe[1] - 6);
             assertSame(stone, level.player.selectedCarryable());
-            assertTrue(level.controlHintsActive(), "The entire first room teaches, including beyond the old rectangle");
+            assertTrue(level.hints().controls(level.player), "The entire first room teaches, including beyond the old rectangle");
             assertTrue(level.player.contextHint().contains("Pick up"));
         }
     }
@@ -943,13 +943,13 @@ class DirectionalActionsTest {
     @Test void trainingIsAbsentInLaterRoomsAndAvailableWhenReturningToTheFirstRoom() {
         scene(false);
         level = new Level(assets, game, player(), PRACTICE_MAP, Rectangle::new);
-        assertTrue(level.controlHintsActive());
+        assertTrue(level.hints().controls(level.player));
         level.enterNextRoom(player());
-        assertFalse(level.controlHintsActive());
+        assertFalse(level.hints().controls(level.player));
         level.returnForCollection(player());
         standByEntranceStone();
         assertNotNull(level.player.selectedCarryable());
-        assertTrue(level.controlHintsActive());
+        assertTrue(level.hints().controls(level.player));
         assertTrue(level.player.contextHint().contains("Pick up"));
     }
 
@@ -991,7 +991,7 @@ class DirectionalActionsTest {
         assertTrue(level.player.contextHint().contains("Turn on - Lever"), "Mechanism teaching remains repeatable after carrying reminders expire");
         assertFalse(level.player.contextHint().contains("Put down"));
         level.enterNextRoom(player());
-        assertFalse(level.controlHintsActive());
+        assertFalse(level.hints().controls(level.player));
         assertEquals("", level.player.contextHint());
     }
 
@@ -1519,7 +1519,7 @@ class DirectionalActionsTest {
         int checked = 0;
         for (int room = 0; room < level.linearRoomCount(); room++) {
         if (room > 0) { level.enterNextRoom(player()); frames(2); }
-        for (var zone : level.hintZones()) {
+        for (var zone : level.hints().zones()) {
             if (zone.message() == null) continue;
             level.player.position.set(zone.bounds().x + zone.bounds().width / 2 - level.player.hitbox.offsetX - level.player.hitbox.width / 2,
                 zone.bounds().y + zone.bounds().height - 80);
@@ -1545,7 +1545,7 @@ class DirectionalActionsTest {
 
     @Test void authoredMessageHintShowsAtItsZoneAndRepeatsAfterRetryAndReturn() {
         forestZero();
-        var zone = level.hintZones().get(0);
+        var zone = level.hints().zones().get(0);
         float inside = zone.bounds().x + zone.bounds().width / 2;
         standAt(inside);
         // This scene is a touch device whose hero no key has moved yet: the first room says its touch variant all through (D139, #496).
@@ -1581,32 +1581,32 @@ class DirectionalActionsTest {
 
     @Test void onlyTheForestZeroLessonRoomsTeachControls() {
         forestZero();
-        standAt(level.hintZones().get(0).bounds().x + 40);
-        assertTrue(level.controlHintsActive(), "The lever room (#186) teaches controls; later rooms' tickets add theirs");
+        standAt(level.hints().zones().get(0).bounds().x + 40);
+        assertTrue(level.hints().controls(level.player), "The lever room (#186) teaches controls; later rooms' tickets add theirs");
         level.enterNextRoom(player()); frames(2);
-        assertTrue(level.controlHintsActive(), "The ladder room (#196) teaches its own controls");
+        assertTrue(level.hints().controls(level.player), "The ladder room (#196) teaches its own controls");
         level.enterNextRoom(player()); frames(2);
-        assertTrue(level.controlHintsActive(), "The wall room (#197) teaches its own controls");
+        assertTrue(level.hints().controls(level.player), "The wall room (#197) teaches its own controls");
         level.enterNextRoom(player()); frames(2);
-        assertTrue(level.controlHintsActive(), "The platform room (#198) teaches its own controls");
+        assertTrue(level.hints().controls(level.player), "The platform room (#198) teaches its own controls");
         level.enterNextRoom(player()); frames(2);
-        assertTrue(level.controlHintsActive(), "The stone room (#199) teaches its own controls");
+        assertTrue(level.hints().controls(level.player), "The stone room (#199) teaches its own controls");
         level.enterNextRoom(player()); frames(2);
-        assertFalse(level.controlHintsActive(), "The traps room (#200) has no lever, so no control zone");
+        assertFalse(level.hints().controls(level.player), "The traps room (#200) has no lever, so no control zone");
         forestZero();
         level = new Level(assets, game, player(), "forest-2", Rectangle::new); frames(2);
-        assertFalse(level.controlHintsActive(), "forest-2 has no control zone since #376: forest-0 teaches the controls");
+        assertFalse(level.hints().controls(level.player), "forest-2 has no control zone since #376: forest-0 teaches the controls");
         Level gate = new Level(assets, game, player(), "forest-2", Rectangle::new);
-        int zones = gate.hintZones().size();
+        int zones = gate.hints().zones().size();
         while (gate.hasNextRoom()) {
             gate.enterNextRoom(player());
-            zones += gate.hintZones().size();
-            if (gate.currentRoomName().equals("forest-gate")) assertEquals(1, gate.hintZones().size());
+            zones += gate.hints().zones().size();
+            if (gate.currentRoomName().equals("forest-gate")) assertEquals(1, gate.hints().zones().size());
         }
         assertEquals(1, zones, "forest-2 has one zone, the gate room's (#852): a message-only zone, no control hint");
         level.enterNextRoom(player()); frames(2);
-        assertFalse(level.controlHintsActive());
-        assertNull(level.messageHint());
+        assertFalse(level.hints().controls(level.player));
+        assertNull(level.hints().message(level.player));
     }
 
     @Test void forestZeroIsWalkableRoomByRoomWithoutEnemiesAndEndsAtItsLevelExit() {

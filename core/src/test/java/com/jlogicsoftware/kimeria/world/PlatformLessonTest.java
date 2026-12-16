@@ -422,7 +422,7 @@ class PlatformLessonTest {
                     String where = "x=" + x + " running=" + running + ": " + hint + " / " + zone;
                     // #211: the zone message is never replaced by the live lever label; both show together.
                     // Message zones know only position, so each text must be true in both platform states.
-                    assertEquals(level.messageHint().message().t(Language.ENGLISH), zone, where);
+                    assertEquals(level.hints().message(level.player).message().t(Language.ENGLISH), zone, where);
                     messages.add(zone);
                     if (level.player.canInteract()) {
                         assertTrue(hint.contains(Msg.LEVER.t(Language.ENGLISH)), where);

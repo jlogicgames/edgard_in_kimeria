@@ -89,7 +89,6 @@ public final class Boss extends Enemy<Boss.State> implements CollideBody {
     private static final String NORMAL_SOUND = "boss_sweep", COUNTER_SOUND = "boss_sweep_counter";
     private static final String WINDUP_SOUND = "boss_sweep_windup", WINDUP_LONG_SOUND = "boss_sweep_windup_long";
     private static final String LIFT_SOUND = "boss_lift_call";
-    private final Level level;
     private int energy = MAX_ENERGY;
     private final BossFeedback feedback = new BossFeedback();
     private float elapsed;

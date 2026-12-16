@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
 
 import java.util.List;
@@ -42,7 +43,7 @@ import java.util.function.Supplier;
  * <p>Authoring (docs/ROOMS.md): every explosive needs a <em>bypass</em>, a way past that never touches it, see
  * {@link #problem}. tools/check_tiled_links.py mirrors the rules for maps.
  */
-public class ExplosiveTrap extends Entity {
+public class ExplosiveTrap extends Entity implements Restorable<ExplosiveTrap.Snapshot> {
     public enum Kind {
         /** 16x16 stump. */
         STUMP(SpriteSheets.TRAP_STUMP),
@@ -126,9 +127,9 @@ public class ExplosiveTrap extends Entity {
     /** State kept when the hero leaves the room alive and returns (like the old bomb): a spent trap stays spent. */
     public record Snapshot(Phase phase, float phaseTime, float warningTotal) { }
 
-    public Snapshot snapshot() { return new Snapshot(phase, phaseTime, warningTotal); }
+    @Override public Snapshot snapshot() { return new Snapshot(phase, phaseTime, warningTotal); }
 
-    public void restore(Snapshot saved) {
+    @Override public void restore(Snapshot saved) {
         phase = saved.phase();
         phaseTime = saved.phaseTime();
         warningTotal = saved.warningTotal();

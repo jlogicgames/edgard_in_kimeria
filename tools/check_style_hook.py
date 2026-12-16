@@ -47,7 +47,7 @@ GATES = (
     ('contrast', lambda p: p.startswith('assets/images/') or is_map(p) or p == 'tools/check_contrast.py',
      ['tools/check_contrast.py']),
 )
-GRADLE_INPUTS = ('docs/TRAPS.md', 'docs/ROOM_CARDS.md', 'core/src/main/java/com/jlogicsoftware/kimeria/world/Level.java')
+GRADLE_INPUTS = ('docs/TRAPS.md', 'docs/ROOM_CARDS.md', 'core/src/main/java/com/jlogicsoftware/kimeria/world/Spawner.java')
 GRADLE_INPUT_DIRS = ('docs/rooms/',)  # the room cards, one file each (#977)
 GRADLE_COMMAND = "./gradlew :core:test --tests '*TrapCatalogTest' --tests '*RoomCardsTest' --tests '*TrapTeachingRoomTest'"
 

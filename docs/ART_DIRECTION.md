@@ -1309,8 +1309,8 @@ depends on it.
   `Level.vines` (cleared with the room, updated in `updateWorld`, drawn right after the decor, so behind platforms, objects and the hero).
   No collision, not an `Actionable`, not saved; the room rebuild recreates it at rest. World Y grows downward: `y` is the **top**
   (anchor) edge and must be the room's ceiling line or the bottom of a solid block (`forest-0` hangs its vines at y 80 under two slabs, #550, D131); the vine hangs to `y + 40`.
-- **The stone link.** `FallingTrap.onImpact(Runnable)` is called once at the landing, for both falling traps; for a stone `Level.spawnFallingTrap`'s
-  callback runs `Level.groundShake(x, strength)`, which calls `HangingVine.shake(x, strength)` on every vine of the room. The vine sways only if
+- **The stone link.** `FallingTrap.onImpact(Runnable)` is called once at the landing, for both falling traps; for a stone
+  `Level.stoneLanded` runs `Level.groundShake(x, strength)`, which calls `HangingVine.shake(x, strength)` on every vine of the room. The vine sways only if
   its anchor is within `HangingVine.REACH` = 160 px of the stone's centre; there is no explicit id property, the link is
   geometric and `tools/check_tiled_links.py` requires a `FallingStone` of the same room within that reach (read from the Java
   constant) so a vine that nothing can move fails the check. The branch (`FallingBranch`) does not shake vines: its callback

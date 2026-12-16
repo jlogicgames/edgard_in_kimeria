@@ -10,12 +10,13 @@ import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.TrapWarnings;
 import com.jlogicsoftware.kimeria.effects.BombExplosionEffect;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.entity.WorldObject;
 
 import java.util.function.Consumer;
 
 /** One-shot contact bomb: a small trigger starts a warning, then a 64x64 blast. */
-public class Bomb extends Entity {
+public class Bomb extends Entity implements Restorable<Bomb.Snapshot> {
     private static final float STEP_TIME = 0.1f;
     private static final float BLAST_SIZE = 64f;
     private static final float WARNING_FLASH_INTERVAL_SECONDS = 0.15f;
@@ -42,12 +43,12 @@ public class Bomb extends Entity {
 
     public record Snapshot(boolean warning, boolean exploded, float remaining, float elapsed, float animationTime) { }
 
-    public Snapshot snapshot() {
+    @Override public Snapshot snapshot() {
         return new Snapshot(state == State.WARNING, state == State.EXPLODED || isRemoved(),
             warningRemaining, warningElapsed, stateTime);
     }
 
-    public void restore(Snapshot saved) {
+    @Override public void restore(Snapshot saved) {
         state = saved.exploded() ? State.EXPLODED : saved.warning() ? State.WARNING : State.IDLE;
         warningRemaining = saved.remaining();
         warningElapsed = saved.elapsed();

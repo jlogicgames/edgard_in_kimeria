@@ -22,7 +22,10 @@ may revise them. Update the affected rule alongside the implementation.
 
 Under `core/src/main/java/com/jlogicsoftware/kimeria/`:
 - `world/Level.java`: room activation, `keepPickups`, `secureVisit`,
-  `resetCurrentRoom`, `returnForCollection`, retained visits and queued objects.
+  `resetCurrentRoom`, `returnForCollection` and queued objects.
+- `world/RoomMemory.java`: pickups, the dead, each room as it was left and the side trip; an object
+  with a state to restore implements `entity/Restorable.java` and needs nothing else. `world/Spawner.java`
+  rebuilds the room.
 - `KimeriaGame.java`: room/level-entry coin snapshots, player replacement, fade,
   pause, restart and completion orchestration.
 - `ArtifactInventory.java`: provisional/secured inventory, level-entry snapshot

@@ -46,7 +46,8 @@ height property for the picture; the falling stone's y is its lip's top (`lipTop
 
 ## 5. Register
 
-Add the `case` to the spawn switch of `world/Level.java`, the row to the catalogue in TRAPS.md and the card.
+Add the type's line to `Spawner.TYPES` (`world/Spawner.java`): its name, its check in `RoomChecks` and its maker there (`add(o, trap)`);
+then the row to the catalogue in TRAPS.md and the card. A trap whose state outlives a secured visit implements `entity.Restorable`.
 `TrapCatalogTest` fails until all three agree, and until the card's "Art and sound" row has its one
 `Consequence (D93):` statement (the sound of the act in backticks, `none yet (#NNN)` or `intentionally none (Dxx)`). `Taught in` starts with the teaching room in backticks;
 `TrapTeachingRoomTest` checks it against that room's card in `docs/rooms/<room>.md` (a DISGUISED or HIDDEN trap's room must

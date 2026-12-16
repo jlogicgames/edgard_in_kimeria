@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.jlogicsoftware.kimeria.Assets;
 import com.jlogicsoftware.kimeria.SpriteSheets;
 import com.jlogicsoftware.kimeria.entity.Entity;
+import com.jlogicsoftware.kimeria.entity.Restorable;
 import com.jlogicsoftware.kimeria.entity.items.Actionable;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 
@@ -14,7 +15,7 @@ import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
  * the surface the hero steps onto and its bottom edge is where the hero steps off. The art is
  * stacked from the top, one registered frame per segment, so an authored height is a whole number of segments.
  */
-public final class Ladder extends Entity implements Actionable {
+public final class Ladder extends Entity implements Actionable, Restorable<Ladder.Snapshot> {
     private static final int TOP_FRAME = 0, MIDDLE_FRAME = 1;
     private static final float MOVE_SPEED = 160f;
     private final TextureRegion top, middle;
@@ -53,9 +54,9 @@ public final class Ladder extends Entity implements Actionable {
 
     public record Snapshot(float y, boolean lowered) { }
 
-    public Snapshot snapshot() { return new Snapshot(getY(), lowered); }
+    @Override public Snapshot snapshot() { return new Snapshot(getY(), lowered); }
 
-    public void restore(Snapshot snapshot) {
+    @Override public void restore(Snapshot snapshot) {
         position.y = snapshot.y();
         lowered = snapshot.lowered();
         bounds.y = snapshot.y();

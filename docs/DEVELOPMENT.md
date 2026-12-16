@@ -417,8 +417,11 @@ Package layout:
 - `entity.items.*`, `entity.environment.*`, `entity.objects.*` — level objects
 - `physics.{GravityBody,CollideBody,CollisionUtils}` — gravity and AABB collision (which face a body leaves a solid block by: [D10](DECISIONS.md))
 - `effects.*` — particle/shader effects
-- `world.Level` — loads a `.tmx`, spawns everything, owns the per-frame update/render pass; `world.ParallaxRenderer` — its scenery layers and foreground
+- `world.Level` — a level in play: the current room, the per-frame update/render pass; `world.ParallaxRenderer` — its scenery layers and foreground
 - `world.RoomMap` — one room with the map objects that stand in it, the view through which checks, spawning and collisions read a room (#977);
+  `world.Spawner` — makes a room's objects as it starts; its table `TYPES` gives every object type its load check and its maker, so a new monster or trap is one line there;
+  `world.RoomMemory` — what is remembered of the rooms (pickups, the dead, each room as it was left, the side trip); an object with a state to keep implements
+  `entity.Restorable`; `world.RoomHints` — a room's hint zones;
   `world.RoomChecks` — its load checks: every room is checked when the level loads and sees only its own objects, so a lever drives a mechanism of its own room
   (`RoomChecksTest` has a broken map for each check); `world.LevelFacts` — what a level holds and its healer asks (coins, pages, ingredients, price, the
   healer's and the boss's room), counted once from the room maps, also for a level that is not being played
@@ -806,7 +809,7 @@ Owners:
   (three balls, three boss bursts 0.1 s apart, 40 seeds) and requires 25 % headroom. Cleared with the room with the blood.
 - **`effects.PickupSparksFx`** (#402, owned by `Level`, `Level.pickupSparks()`) is what a pickup shows: 12 `KIND_FLAME` sparks of 1.5 to 3 px
   (the sparkle's white and `fff4aa`, 0.4 to 0.6 s, 60 slots, a full pool drops the oldest) and one faint warm ring (4 slots of the shared
-  `effects.RingPool`, 16 px radius, 2 px wide, 0.2 s, colour intensity 1.7, 1.3, 0.4), fired from `Level.spawnCollectable`'s pickup
+  `effects.RingPool`, 16 px radius, 2 px wide, 0.2 s, colour intensity 1.7, 1.3, 0.4), fired from `Spawner.collectable`'s pickup
   callback, so it is the same for the coin, the Bat and the Mushroom. Drawn after the hero (the item is at his hand when taken). Cleared
   with the room, so a pickup that returns after a death replays nothing. `RingPool` holds the ring slots, the eased progress and the
   `shockwave.frag` draw for it, `FireballFx` and `SporeCloud` (and the room ripple); per-pool values only (colour, size, life).
