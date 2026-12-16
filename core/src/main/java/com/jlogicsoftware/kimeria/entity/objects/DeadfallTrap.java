@@ -239,17 +239,11 @@ public class DeadfallTrap extends Entity {
             drawRope(batch, pivotX - ROPE_HALF_SPAN, pivotY, cx - ROPE_HALF_SPAN, eyeY);
             drawRope(batch, pivotX + ROPE_HALF_SPAN, pivotY, cx + ROPE_HALF_SPAN, eyeY);
         }
-        drawFlipped(batch, logFrames[frame], cx - FRAME_CENTRE_X, cy - FRAME_CENTRE_Y, SpriteSheets.TRAP_DEADFALL.width(),
-            SpriteSheets.TRAP_DEADFALL.height(), flip);
-        drawFlipped(batch, bough, position.x, position.y, BOUGH_WIDTH, BOUGH_HEIGHT, flip);
-        float vineW = SpriteSheets.TRAP_DEADFALL_VINE.width();
-        drawFlipped(batch, vineFrames[vineFrame()], pivotX + toward * VINE_SPRITE_CENTRE - vineW / 2f, floor - VINE_SPRITE_DROP,
-            vineW, SpriteSheets.TRAP_DEADFALL_VINE.height(), flip);
-    }
-
-    private static void drawFlipped(Batch batch, TextureRegion region, float x, float y, float w, float h, boolean flip) {
-        if (flip) batch.draw(region, x + w, y, -w, h);
-        else batch.draw(region, x, y, w, h);
+        float logW = SpriteSheets.TRAP_DEADFALL.width(), vineW = SpriteSheets.TRAP_DEADFALL_VINE.width();
+        drawTurned(batch, logFrames[frame], cx - FRAME_CENTRE_X, cy - FRAME_CENTRE_Y, logW, SpriteSheets.TRAP_DEADFALL.height(), flip, logW);
+        drawTurned(batch, bough, position.x, position.y, BOUGH_WIDTH, BOUGH_HEIGHT, flip, BOUGH_WIDTH);
+        drawTurned(batch, vineFrames[vineFrame()], pivotX + toward * VINE_SPRITE_CENTRE - vineW / 2f, floor - VINE_SPRITE_DROP,
+            vineW, SpriteSheets.TRAP_DEADFALL_VINE.height(), flip, vineW);
     }
 
     /** The 1 px rope strip stretched from (x0, y0) to (x1, y1); rotation as ThornVine's (clockwise for +x in this Y-down world). */

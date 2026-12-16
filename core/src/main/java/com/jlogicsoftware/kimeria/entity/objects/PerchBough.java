@@ -30,7 +30,6 @@ abstract class PerchBough extends Entity {
 
     @Override
     public void render(Batch batch) {
-        if (facingRight) batch.draw(region, position.x, position.y, WIDTH, HEIGHT);
-        else batch.draw(region, position.x + WIDTH, position.y, -WIDTH, HEIGHT);
+        drawTurned(batch, region, position.x, position.y, WIDTH, HEIGHT, !facingRight, WIDTH);
     }
 }

@@ -44,11 +44,7 @@ public class RedMob extends WalkingMob<RedMob.State> {
         // The whip as drawn in the strike frame: from the body's front edge to its tip at x=32.
         attackHitbox = Hitbox.rect(26, 4, 6, 28);
 
-        putAnimation(State.IDLE, spriteAnimation(4, STEP_TIME, 48, 32, 0, 32 * 5), true);
-        putAnimation(State.RUN, spriteAnimation(4, STEP_TIME, 48, 32, 0, 32), true);
-        putAnimation(State.HIT, spriteAnimation(4, STEP_TIME, 48, 32, 0, 32 * 4), false);
         putAnimation(State.ATTACK, spriteAnimation(4, STEP_TIME * 2, 48, 32, 0, 32 * 2), false);
-        setState(State.IDLE);
     }
 
     @Override

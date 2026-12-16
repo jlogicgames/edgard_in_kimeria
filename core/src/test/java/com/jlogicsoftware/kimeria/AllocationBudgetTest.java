@@ -1,6 +1,8 @@
 package com.jlogicsoftware.kimeria;
 
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
@@ -1951,6 +1953,31 @@ class AllocationBudgetTest {
         for (Owl.State state : Owl.State.values()) assertTrue(seen[state.ordinal()], "the scenario must reach " + state);
         assertTrue(peak[0] > 0, "the owls must actually throw particles");
         assertWithinBudget("owl clock, look, dive, return, death and body", OWL_CEILING, bytes);
+    }
+
+    /** Measured 0.0 B/frame in 3 runs (2026-12-16, #977). The look-up runs at a body's landing and at every push, so nothing in it may allocate. */
+    static final double FLOOR_LOOK_UP_CEILING = 4;
+
+    /** {@code RoomGround.floorInto} over a floor of a block, a wall, a stopped lift and a falling platform, several times a frame. */
+    @Test void theFloorUnderABodyIsLookedUp() {
+        Level level = harness.roomOf("beetle-test", 0);
+        level.ground.collisionBlocks.clear();
+        level.ground.escalators.clear();
+        level.ground.fallingPlatforms.clear();
+        level.ground.collisionBlocks.add(CollisionBlock.plain(0, OWL_Y, 100, 16));
+        level.ground.collisionBlocks.add(CollisionBlock.plain(100, OWL_Y - 32, 16, 64));
+        level.ground.escalators.add(new Escalator(harness.assets(), 116, OWL_Y, 32, 16, true, 2, 2, "", false));
+        level.ground.fallingPlatforms.add(new FallingPlatform(harness.assets(), 148, OWL_Y, 32, 16, o -> { }, null));
+        Rectangle floor = new Rectangle();
+        float[] width = new float[1];
+        double bytes = AllocationProbe.bytesPerFrame(i -> {
+            for (int k = 0; k < 8; k++) {
+                level.ground.floorInto(OWL_Y, 80 + k, 110 + k, floor);
+                width[0] = floor.width;
+            }
+        });
+        assertEquals(180, width[0], 0f, "all four join");
+        assertWithinBudget("the floor under a body", FLOOR_LOOK_UP_CEILING, bytes);
     }
 
     private static final int AIR_CYCLE_FRAMES = 60, AIR_KILL_FRAME = 1, AIR_PUSH_FRAME = 4, AIR_FINISH_FRAME = 20, AIR_ENDS = 3;

@@ -157,5 +157,17 @@ public final class SpriteSheets {
         public TextureRegion frame(Assets assets, int column, int row) {
             return assets.region(path, column * width, row * height, width, height);
         }
+        /** The first {@code count} frames of the top row. */
+        public TextureRegion[] row(Assets assets, int count) {
+            TextureRegion[] frames = new TextureRegion[count];
+            for (int i = 0; i < count; i++) frames[i] = frame(assets, i, 0);
+            return frames;
+        }
+        /** {@code count} square cells of {@code size} px side by side at the top of the frame in {@code column}: a thrown thing's frames. */
+        public TextureRegion[] cells(Assets assets, int column, int count, int size) {
+            TextureRegion[] cells = new TextureRegion[count];
+            for (int i = 0; i < count; i++) cells[i] = assets.region(path, column * width + i * size, 0, size, size);
+            return cells;
+        }
     }
 }

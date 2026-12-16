@@ -138,7 +138,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     /** D103: the drop, the reel back up and a thread snapping when its spider is killed. */
     static final String DROP_SOUND = "spider_drop", REEL_SOUND = "spider_reel", SNAP_SOUND = "spider_snap";
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES], wallFrames = new TextureRegion[WALL_FRAMES];
+    private final TextureRegion[] wallFrames;
     private final TextureRegion silkTile, silkTexel;
     private final Route route;
     private final Rectangle pounceScratch = new Rectangle(), fangScratch = new Rectangle(), nearScratch = new Rectangle(),
@@ -176,12 +176,11 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     private Spider(Assets assets, GameContext game, float x, float y, float w, float h, Route route) {
-        super(assets, game, "spider", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, SpiderFx.SPIDER_CHIPS, CORNERS);
+        super(assets, game, "spider", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, SpiderFx.SPIDER_CHIPS,
+            SpriteSheets.MONSTER_SPIDER, FRAMES, SpriteSheets.MONSTER_SPIDER_BODY, CORNERS);
         this.route = route;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
-        for (int i = 0; i < FRAMES; i++) frames[i] = SpriteSheets.MONSTER_SPIDER.frame(assets, i, 0);
-        for (int i = 0; i < WALL_FRAMES; i++) wallFrames[i] = SpriteSheets.MONSTER_SPIDER_WALL.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_SPIDER_BODY.frame(assets, 0, 0);
+        wallFrames = SpriteSheets.MONSTER_SPIDER_WALL.row(assets, WALL_FRAMES);
         float silkX = SILK_FRAME * FRAME_WIDTH;
         silkTile = assets.region(SpriteSheets.MONSTER_SPIDER.path(), silkX, 0, 1, Route.SILK_TILE);
         silkTexel = assets.region(SpriteSheets.MONSTER_SPIDER.path(), silkX, 0, 1, 1);
@@ -282,15 +281,7 @@ public class Spider extends BodyEnemy<Spider.State> {
     }
 
     @Override
-    public void update(float dt) {
-        if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) {
-            if (snapClock >= 0) snapClock += dt;
-            updateBody(dt, current == State.DEAD);
-            return;
-        }
-        updateEnemy(dt);
-    }
+    protected void beforeFall(float dt) { if (snapClock >= 0) snapClock += dt; }
 
     @Override
     public void updateEnemy(float dt) {
@@ -824,8 +815,7 @@ public class Spider extends BodyEnemy<Spider.State> {
         float dx = current == State.WINDUP ? (facingRight ? -DRAW_BACK : DRAW_BACK) : 0;
         TextureRegion frame = frames[frameIndex()];
         float x = position.x + dx, y = position.y;
-        if (facingRight) batch.draw(frame, x, y, FRAME_WIDTH, FRAME_HEIGHT);
-        else batch.draw(frame, x + SIDES * pivotX(), y, -FRAME_WIDTH, FRAME_HEIGHT);
+        drawFacing(batch, frame, x, y, FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     /** On a wall: the strip is drawn with the wall on its right; mirrored for a wall on its left, flipped for a head pointing down. */

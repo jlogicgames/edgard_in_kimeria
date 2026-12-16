@@ -137,8 +137,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
 
     private static final Hitbox STANDING_HITBOX = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT), LYING_HITBOX = Hitbox.rect(LYING_X, LYING_Y, LYING_WIDTH, LYING_HEIGHT);
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES + 1];
-    private final TextureRegion[] coneFrames = new TextureRegion[CONE_FRAMES], shadowFrames = new TextureRegion[FallingStone.SHADOW_FRAMES];
+    private final TextureRegion[] coneFrames, shadowFrames;
     private final float spawnX, spawnY;
     private final boolean trunkLeft;
     private final float[] pathScratch = new float[SIDES];
@@ -159,16 +158,14 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
     private boolean sparkTip;
 
     public Magpie(Assets assets, GameContext game, float x, float y, float w, float h, boolean trunkLeft) {
-        super(assets, game, "magpie", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.MagpieFx.MAGPIE_CHIPS);
+        super(assets, game, "magpie", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.MagpieFx.MAGPIE_CHIPS,
+            SpriteSheets.MONSTER_MAGPIE, FRAMES + 1, SpriteSheets.MONSTER_MAGPIE_BODY);
         spawnX = x;
         spawnY = y;
         this.trunkLeft = trunkLeft;
         hitbox = STANDING_HITBOX;
-        for (int i = 0; i <= FRAMES; i++) frames[i] = SpriteSheets.MONSTER_MAGPIE.frame(assets, i, 0);
-        for (int i = 0; i < CONE_FRAMES; i++)
-            coneFrames[i] = assets.region(SpriteSheets.MONSTER_MAGPIE.path(), (int) (CONE_CELL * FRAME_WIDTH + i * CONE_DRAW), 0, (int) CONE_DRAW, (int) CONE_DRAW);
-        for (int i = 0; i < FallingStone.SHADOW_FRAMES; i++) shadowFrames[i] = SpriteSheets.TRAP_SHADOW.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_MAGPIE_BODY.frame(assets, 0, 0);
+        coneFrames = SpriteSheets.MONSTER_MAGPIE.cells(assets, CONE_CELL, CONE_FRAMES, (int) CONE_DRAW);
+        shadowFrames = SpriteSheets.TRAP_SHADOW.row(assets, FallingStone.SHADOW_FRAMES);
         facingRight = trunkLeft;
         current = State.PLAY;
     }
@@ -218,11 +215,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
         updateCone(dt);
         if (isRemoved()) return;
         if (gone) { if (!coneActive && !hitPending && burstLeft <= 0) removeFromParent(); return; }
-        if (current == State.DEAD || current == State.BURN) {
-            updateBody(dt, current == State.DEAD);
-            return;
-        }
-        updateEnemy(dt);
+        updateBodyOrEnemy(dt);
     }
 
     @Override
@@ -618,8 +611,7 @@ public class Magpie extends BodyEnemy<Magpie.State> implements Breakable {
             if (current == State.DEAD || current == State.BURN) renderBody(batch, frames[frameIndex()]);
             else {
                 TextureRegion frame = frames[frameIndex()];
-                if (facingRight) batch.draw(frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
-                else batch.draw(frame, position.x + SIDES * pivotX(), position.y, -FRAME_WIDTH, FRAME_HEIGHT);
+                drawFacing(batch, frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
                 if (playConeUp()) renderPlayCone(batch);
             }
         }

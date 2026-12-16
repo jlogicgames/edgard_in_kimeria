@@ -26,6 +26,7 @@ import com.jlogicsoftware.kimeria.entity.enemy.Spider;
 import com.jlogicsoftware.kimeria.entity.enemy.YellowMob;
 import com.jlogicsoftware.kimeria.entity.environment.CollisionBlock;
 import com.jlogicsoftware.kimeria.entity.objects.Escalator;
+import com.jlogicsoftware.kimeria.entity.objects.FallingPlatform;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
@@ -739,6 +740,92 @@ class RemainsTest {
                 assertRests(c, body, lift[0].getX(), lift[0].getX() + lift[0].getWidth(), entry.getKey() + " on a lift, " + (vertical ? "up and down" : "sideways") + ", frame " + f);
             }
         }
+    }
+
+    /** A lift stopped at the ground it docks at holds the body together with that ground, not alone. */
+    @Test void aBodyOnADockedLiftRestsOnTheGroundBesideItToo() throws ReflectiveOperationException {
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) if (entry.getValue().rocks()) for (boolean liftRight : new boolean[]{true, false}) {
+            Case c = entry.getValue();
+            Level level = harness.roomOf(c.map(), 0);
+            Escalator[] lift = new Escalator[1];
+            RemainsEnemy<?> body = bodyOn(c, level, true, box -> {   // the lift is exactly as wide as the body's box: nothing else holds it
+                lift[0] = new Escalator(harness.assets(), box.x, LEDGE, box.width, 16, true, 2, 2, "", false);
+                level.ground.escalators.add(lift[0]);
+                level.objects.add(lift[0]);
+            });
+            Rectangle box = body.remainsInto(new Rectangle());
+            float edge = liftRight ? lift[0].getX() : lift[0].getX() + lift[0].getWidth();
+            level.ground.collisionBlocks.add(CollisionBlock.plain(liftRight ? edge - 160 : edge, LEDGE, 160, 32));
+            Bat passer = passer(level, box);
+            for (int f = 0; f < 30; f++) stepWith(level, body, passer, box.x + box.width / 2 - 8);
+            String label = entry.getKey() + " on a docked lift, " + (liftRight ? "right" : "left") + " of the ground";
+            assertNotNull(body.currentEscalator(), label + ": the lift still carries it");
+            float held = liftRight ? heldBy(body, "heldLeft") : heldBy(body, "heldRight");
+            assertTrue(liftRight ? held < edge - 1 : held > edge + 1, label + ": the ground holds it too, to " + held + " past " + edge);
+            assertRests(c, body, liftRight ? -10_000 : lift[0].getX(), liftRight ? lift[0].getX() + lift[0].getWidth() : 10_000, label);
+        }
+    }
+
+    /** Where (world x) the floor holding a body ends on one side, {@code heldLeft} or {@code heldRight}. */
+    private static float heldBy(RemainsEnemy<?> body, String side) throws ReflectiveOperationException {
+        var field = RemainsEnemy.class.getDeclaredField(side);
+        field.setAccessible(true);
+        return body.position.x + field.getFloat(body);
+    }
+
+    /** Before the game starts (the book, a healer scene) no monster with a body of its own moves or counts time; then it does. */
+    @Test void noMonsterActsBeforeTheGameStarts() throws ReflectiveOperationException {
+        var clock = BodyEnemy.class.getDeclaredField("stateClock");
+        clock.setAccessible(true);
+        for (Map.Entry<String, Case> entry : CASES.entrySet()) {
+            Level level = harness.roomOf(entry.getValue().map(), 0);
+            if (!(entry.getValue().find().apply(level) instanceof BodyEnemy<?> monster)) continue;
+            float x = monster.position.x, y = monster.position.y, was = clock.getFloat(monster);
+            harness.notStarted = true;
+            for (int f = 0; f < 30; f++) monster.update(STEP);
+            harness.notStarted = false;
+            assertEquals(was, clock.getFloat(monster), 0f, entry.getKey() + ": no time passes");
+            assertEquals(x, monster.position.x, 0f, entry.getKey());
+            assertEquals(y, monster.position.y, 0f, entry.getKey());
+            monster.collidedWithActor(true);
+            harness.notStarted = true;
+            for (int f = 0; f < 30; f++) monster.update(STEP);
+            harness.notStarted = false;
+            assertEquals(0, clock.getFloat(monster), 0f, entry.getKey() + ": nor over its body");
+        }
+    }
+
+    /** What counts as floor under a body: a wall on the line, a lift that stands and a platform that has not dropped; a dropped one no longer does. */
+    @Test void aWallAStoppedLiftAndAStandingPlatformAreFloorADroppedPlatformIsNot() {
+        Level level = harness.roomOf("beetle-test", 0);
+        level.ground.collisionBlocks.clear();
+        level.ground.escalators.clear();
+        level.ground.fallingPlatforms.clear();
+        level.ground.collisionBlocks.add(CollisionBlock.plain(0, LEDGE, 100, 16));
+        Rectangle floor = new Rectangle();
+
+        level.ground.collisionBlocks.add(CollisionBlock.plain(100, LEDGE - 32, 16, 64));
+        assertTrue(level.ground.floorInto(LEDGE, 80, 110, floor));
+        assertEquals(116, floor.x + floor.width, 0f, "the wall standing on the line");
+        level.ground.collisionBlocks.remove(1);
+
+        level.ground.escalators.add(new Escalator(harness.assets(), 100, LEDGE, 32, 16, true, 2, 2, "", false));
+        assertTrue(level.ground.floorInto(LEDGE, 80, 110, floor));
+        assertEquals(132, floor.x + floor.width, 0f, "the stopped lift");
+        level.ground.escalators.clear();
+        level.ground.escalators.add(new Escalator(harness.assets(), 100, LEDGE, 32, 16, true, 2, 2, "", true));
+        assertTrue(level.ground.floorInto(LEDGE, 80, 110, floor));
+        assertEquals(100, floor.x + floor.width, 0f, "a lift under way is not");
+        level.ground.escalators.clear();
+
+        FallingPlatform platform = new FallingPlatform(harness.assets(), 100, LEDGE, 32, 16, o -> { }, null);
+        level.ground.fallingPlatforms.add(platform);
+        assertTrue(level.ground.floorInto(LEDGE, 80, 110, floor));
+        assertEquals(132, floor.x + floor.width, 0f, "the platform before it drops");
+        platform.restore(new FallingPlatform.Snapshot(100, LEDGE, true, 0f, 1f, true, 0f, false));
+        assertTrue(platform.hasDropped());
+        assertTrue(level.ground.floorInto(LEDGE, 80, 110, floor));
+        assertEquals(100, floor.x + floor.width, 0f, "a dropped platform is not, though still at the line");
     }
 
     /** A floor that shrank under a lying body (a lift that left, a platform that broke off) counts at the next push. */

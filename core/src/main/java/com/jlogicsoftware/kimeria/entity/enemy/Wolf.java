@@ -168,7 +168,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         LUNGE_SOUND = "wolf_lunge", BITE_SOUND = "wolf_bite", BAY_SOUND = "wolf_bay", RUN_SOUND = "wolf_run", DEATH_SOUND = "bounce",
         READ_SOUND = "wolf_read", POUNCE_SOUND = "wolf_pounce", FLINCH_SOUND = "wolf_flinch", LEAP_SOUND = "wolf_leap";
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES];
     private final Route route;
     private final float spawnX;
     private final Rectangle boxScratch = new Rectangle(), nearScratch = new Rectangle(),
@@ -202,12 +201,11 @@ public class Wolf extends BodyEnemy<Wolf.State> {
     }
 
     private Wolf(Assets assets, GameContext game, float x, float y, float w, float h, Route route, boolean startsRight) {
-        super(assets, game, "wolf", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, WolfFx.WOLF_CHIPS);
+        super(assets, game, "wolf", x, y, w, h, 0, 0, State.class, State.DEAD, State.BURN, WolfFx.WOLF_CHIPS,
+            SpriteSheets.MONSTER_WOLF, FRAMES, SpriteSheets.MONSTER_WOLF_BODY);
         this.route = route;
         spawnX = x;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
-        for (int i = 0; i < FRAMES; i++) frames[i] = SpriteSheets.MONSTER_WOLF.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_WOLF_BODY.frame(assets, 0, 0);
         setLeg(route.startLeg());
         heroLeg = leg;
         moveDirection = startsRight ? 1 : -1;
@@ -283,16 +281,6 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     @Override protected void entered() {
         frameClock = breathDue = dustDue = markDue = arcDue = 0;
-    }
-
-    @Override
-    public void update(float dt) {
-        if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) {
-            updateBody(dt, current == State.DEAD);
-            return;
-        }
-        updateEnemy(dt);
     }
 
     @Override
@@ -1067,7 +1055,7 @@ public class Wolf extends BodyEnemy<Wolf.State> {
 
     /** The body slides on to where the lunge would have ended, over the floor, stopping at a solid. */
     @Override
-    protected void slide(float dt) {
+    protected void beforeFall(float dt) {
         if (slideLeft <= 0) return;
         float move = Math.min(slideLeft, LUNGE_SPEED * dt), was = position.x;
         position.x += facingRight ? move : -move;
@@ -1119,16 +1107,14 @@ public class Wolf extends BodyEnemy<Wolf.State> {
         TextureRegion frame = frames[frameIndex()];
         float lift = current == State.HOP ? HOP_LIFT * MathUtils.sin(MathUtils.PI * Math.min(1, stateClock / HOP_SECONDS)) : 0;
         float x = position.x + dx, y = position.y - lift;
-        if (facingRight) batch.draw(frame, x, y, FRAME_WIDTH, FRAME_HEIGHT);
-        else batch.draw(frame, x + SIDES * PIVOT_X, y, -FRAME_WIDTH, FRAME_HEIGHT);
+        drawFacing(batch, frame, x, y, FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     /** The body's draw: the drop (the fade into the body sheet and the burn's tint are {@link BodyEnemy#renderBody}'s). */
     @Override
     protected void drawBody(Batch batch, TextureRegion frame) {
         float y = position.y - flipLift(FLIP_SECONDS, FLIP_LIFT);
-        if (facingRight) batch.draw(frame, position.x, y, FRAME_WIDTH, FRAME_HEIGHT);
-        else batch.draw(frame, position.x + SIDES * PIVOT_X, y, -FRAME_WIDTH, FRAME_HEIGHT);
+        drawFacing(batch, frame, position.x, y, FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     // ---- load-time checks (D115, D158) ---------------------------------------------------------------------------------

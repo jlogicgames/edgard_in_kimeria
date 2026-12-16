@@ -106,8 +106,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     static final String NOTICE_SOUND = "snail_notice", WINDUP_SOUND = "snail_windup", WINDUP_LONG_SOUND = "snail_windup_long",
         SPIT_SOUND = "snail_spit", SPLAT_SOUND = "snail_splat", DEATH_SOUND = "bounce";
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES];
-    private final TextureRegion[] gobFrames = new TextureRegion[GOB_FRAMES];
+    private final TextureRegion[] gobFrames;
     private final float spawnX, spawnY;
     private final Rectangle boxScratch = new Rectangle(), lineScratch = new Rectangle(), gobScratch = new Rectangle();
     private boolean gone;
@@ -119,14 +118,12 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
     private float gobX, gobY, gobVy, gobFlown, gobFloor, gobClock, gobDripDue;
 
     public Snail(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "snail", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.SnailFx.SNAIL_CHIPS, CORNERS);
+        super(assets, game, "snail", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, com.jlogicsoftware.kimeria.effects.SnailFx.SNAIL_CHIPS,
+            SpriteSheets.MONSTER_SNAIL, FRAMES, SpriteSheets.MONSTER_SNAIL_BODY, CORNERS);
         spawnX = x;
         spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
-        for (int i = 0; i < FRAMES; i++) frames[i] = SpriteSheets.MONSTER_SNAIL.frame(assets, i, 0);
-        for (int i = 0; i < GOB_FRAMES; i++)
-            gobFrames[i] = assets.region(SpriteSheets.MONSTER_SNAIL.path(), (int) (GOB_CELL * FRAME_WIDTH + i * GOB_DRAW), 0, (int) GOB_DRAW, (int) GOB_DRAW);
-        bodyFrame = SpriteSheets.MONSTER_SNAIL_BODY.frame(assets, 0, 0);
+        gobFrames = SpriteSheets.MONSTER_SNAIL.cells(assets, GOB_CELL, GOB_FRAMES, (int) GOB_DRAW);
         rangeNeg = x - offNeg * TILE_SIZE;
         rangePos = x + offPos * TILE_SIZE;
         moveDirection = -1;
@@ -175,8 +172,7 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
         updateGob(dt);
         if (isRemoved()) return;
         if (gone) { if (!gobActive && !gobHitPending) removeFromParent(); return; }
-        if (current == State.DEAD || current == State.BURN) { updateBody(dt, current == State.DEAD); return; }
-        updateEnemy(dt);
+        updateBodyOrEnemy(dt);
     }
 
     @Override
@@ -474,15 +470,13 @@ public class Snail extends BodyEnemy<Snail.State> implements Breakable {
             if (current == State.DEAD || current == State.BURN) renderBody(batch, frames[DEAD_FRAME]);
             else {
                 TextureRegion frame = frames[frameIndex()];
-                if (facingRight) batch.draw(frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
-                else batch.draw(frame, position.x + SIDES * pivotX(), position.y, -FRAME_WIDTH, FRAME_HEIGHT);
+                drawFacing(batch, frame, position.x, position.y, FRAME_WIDTH, FRAME_HEIGHT);
             }
         }
         if (gobActive) {
             TextureRegion gob = gobFrames[((int) (gobClock / GOB_WOBBLE_SECONDS)) % GOB_FRAMES];
             float x = gobX - GOB_DRAW / 2f, y = gobY - GOB_DRAW / 2f;
-            if (gobRight) batch.draw(gob, x, y, GOB_DRAW, GOB_DRAW);
-            else batch.draw(gob, x + GOB_DRAW, y, -GOB_DRAW, GOB_DRAW);
+            drawTurned(batch, gob, x, y, GOB_DRAW, GOB_DRAW, !gobRight, GOB_DRAW);
         }
     }
 

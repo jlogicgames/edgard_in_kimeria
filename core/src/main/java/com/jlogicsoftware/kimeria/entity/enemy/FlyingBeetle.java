@@ -124,7 +124,6 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     static final String NOTICE_SOUND = "flying_beetle_notice", WINDUP_SOUND = "flying_beetle_windup",
         WINDUP_LONG_SOUND = "flying_beetle_windup_long", DIVE_SOUND = "flying_beetle_dive";
 
-    private final TextureRegion[] frames = new TextureRegion[FRAMES];
     private final float spawnX, spawnY;
     /** What its line crosses and it flies over (D146); set once at load, empty on a clear line. */
     private Rectangle[] climbed = NOTHING;
@@ -137,12 +136,11 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
     private float diveFromX, diveFromY, diveToX, diveToY, diveSurface;
 
     public FlyingBeetle(Assets assets, GameContext game, float x, float y, float w, float h, float offNeg, float offPos) {
-        super(assets, game, "flying-beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS, CORNERS);
+        super(assets, game, "flying-beetle", x, y, w, h, offNeg, offPos, State.class, State.DEAD, State.BURN, BeetleFx.SHELL_CHIPS,
+            SpriteSheets.MONSTER_FLYING_BEETLE, FRAMES, SpriteSheets.MONSTER_FLYING_BEETLE_BODY, CORNERS);
         spawnX = x;
         spawnY = y;
         hitbox = Hitbox.rect(BODY_X, BODY_Y, BODY_WIDTH, BODY_HEIGHT);
-        for (int i = 0; i < FRAMES; i++) frames[i] = SpriteSheets.MONSTER_FLYING_BEETLE.frame(assets, i, 0);
-        bodyFrame = SpriteSheets.MONSTER_FLYING_BEETLE_BODY.frame(assets, 0, 0);
         rangeNeg = x - offNeg * TILE_SIZE;
         rangePos = x + offPos * TILE_SIZE;
         moveDirection = -1;
@@ -336,16 +334,6 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         beatClock = blinkClock = speckDue = lineDue = outOfBand = 0;
         beat = 0;
         brightFrame = burstDue = arrived = false;
-    }
-
-    @Override
-    public void update(float dt) {
-        if (!game.isGameStarted() || isRemoved()) return;
-        if (current == State.DEAD || current == State.BURN) {
-            updateBody(dt, current == State.DEAD);
-            return;
-        }
-        updateEnemy(dt);
     }
 
     @Override
@@ -621,8 +609,7 @@ public class FlyingBeetle extends BodyEnemy<FlyingBeetle.State> {
         float dx = current == State.WINDUP ? ((int) (stateClock / SHAKE_STEP) % SIDES == 0 ? SHAKE_PX : -SHAKE_PX) : 0;
         TextureRegion frame = frames[index];
         float x = position.x + dx, y = position.y + drawnDrop(index);
-        if (facingRight) batch.draw(frame, x, y, FRAME_WIDTH, FRAME_HEIGHT);
-        else batch.draw(frame, x + SIDES * pivotX(), y, -FRAME_WIDTH, FRAME_HEIGHT);
+        drawFacing(batch, frame, x, y, FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     /**
