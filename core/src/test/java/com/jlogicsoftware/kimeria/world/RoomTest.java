@@ -339,7 +339,7 @@ class RoomTest {
         level.enterNextRoom(player());
         assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-burrow") + 8, 256), level.player.position, "forest-burrow entrance (#952)");
         level.enterNextRoom(player());
-        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-gate") + 32, 240), level.player.position, "forest-gate entrance (#852)");
+        assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-gate") + 32, 256), level.player.position, "forest-gate entrance (#852)");
         level.enterNextRoom(player());
         assertEquals(new Vector2(RoomEdge.x("forest-2", "forest-swing") + 8, 208), level.player.position, "forest-swing entrance (#952)");
         level.enterNextRoom(player());

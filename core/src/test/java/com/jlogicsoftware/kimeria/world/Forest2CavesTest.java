@@ -203,6 +203,65 @@ class Forest2CavesTest {
         assertFalse(level.atRoomExit(), "he does not come back into the level's end (the amber portal at the Checkpoint)");
     }
 
+    /** #1010: he came back inside the room's right wall, was pushed up over the view and fell to his death with the first step. */
+    private void standsOnTheVergesFloor(Level level, String how) {
+        Rectangle room = level.currentRoomBounds();
+        assertEquals("forest-verge", level.currentRoomName(), how);
+        for (int f = 0; f <= 60; f++) {
+            Rectangle body = level.player.hitboxBounds();
+            assertTrue(room.contains(body), how + ": in the room in frame " + f + ", body " + body);
+            assertTrue(level.collisionBlocks.stream().noneMatch(b -> !b.isPlatform() && b.isActive() && body.overlaps(new Rectangle(b.getX(), b.getY(), b.getWidth(), b.getHeight()))), how + ": in no solid in frame " + f + ", body " + body);
+            assertEquals(304, body.y + body.height, .01f, how + ": feet on the floor in frame " + f);
+            assertFalse(level.atDoor() || level.player.isGotHit(), how + ": in no door, unhurt in frame " + f);
+            level.update(STEP);
+        }
+        assertTrue(level.player.canFight(), how + ": the level's end has not caught him");
+    }
+
+    /** The cave left by its own exit and by the portal that grows after 15 deaths (#872), each time with a step left or right; then the same from a save made in it. */
+    @Test void theWayBackFromTheDenStandsOnTheVergesFloorByTheCheckpoint() {
+        for (boolean byReturnPortal : new boolean[]{false, true}) for (int key : new int[]{Input.Keys.A, Input.Keys.D}) {
+            String how = (byReturnPortal ? "return portal" : "exit") + ", then " + Input.Keys.toString(key);
+            Level level = cave("forest-verge", DEN);
+            if (byReturnPortal) {
+                for (int i = 0; i < SideRoomReturn.DEATHS; i++) { level.playerDied(); level.resetCurrentRoom(fresh()); }
+                for (int f = 0; f < 120; f++) level.update(STEP);
+                assertTrue(level.returnPortalLive(), how);
+            }
+            RoomLayout.Decoy den = level.roomLayout.decoyNamed(DEN);
+            Rectangle out = byReturnPortal ? den.back() : level.roomLayout.rooms.get(den.sideRoom()).exit();
+            level.player.position.set(out.x + 1 - HeroBody.LEFT, 304 - HeroBody.FEET);   // in the door, beside its wall
+            assertTrue(level.atRoomExit(), how);
+            level.beginLeaving();
+            level.enterNextRoom(fresh());
+            level.roomRipple().clear();
+            standsOnTheVergesFloor(level, how);
+            stepFromTheWayBack(level, key, how);
+        }
+        for (int key : new int[]{Input.Keys.A, Input.Keys.D}) {
+            Level level = h.roomOf("forest-2", 0);
+            assertTrue(level.startAtDecoy(DEN, fresh()));
+            level.roomRipple().clear();
+            standsOnTheVergesFloor(level, "Continue");
+            stepFromTheWayBack(level, key, "Continue, then " + Input.Keys.toString(key));
+        }
+    }
+
+    /** A third of a second of walking: left along the floor, right into the level's end. */
+    private void stepFromTheWayBack(Level level, int key, String how) {
+        float from = level.player.position.x;
+        h.held.add(key);
+        for (int f = 0; f < 20; f++) {
+            level.update(STEP);
+            Rectangle body = level.player.hitboxBounds();
+            assertFalse(level.player.isGotHit(), how + ": unhurt");
+            assertEquals(304, body.y + body.height, .01f, how + ": still on the floor");
+        }
+        h.held.clear();
+        assertEquals(key == Input.Keys.A, level.player.position.x < from - 8, how + ": x " + level.player.position.x);
+        assertEquals(key == Input.Keys.D, level.player.position.x > from + 4, how + ": x " + level.player.position.x);
+    }
+
     // ---- the burrow cave ----
 
     @Test void theBurrowsLearnedRouteLeavesFromAnyStartInTheFirstSecond() {

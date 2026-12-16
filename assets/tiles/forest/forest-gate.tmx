@@ -132,7 +132,7 @@
     <property name="leaves" type="int" value="100"/>
    </properties>
   </object>
-  <object id="3593" name="forest-gate" type="RoomStart" x="32" y="240">
+  <object id="3593" name="forest-gate" type="RoomStart" x="32" y="256">
    <point/>
   </object>
   <object id="3594" name="forest-gate" type="RoomExit" x="768" y="248" width="16" height="8">

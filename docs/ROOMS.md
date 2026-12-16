@@ -116,7 +116,7 @@ portal opens after the kill at the right end of the boss room, on the floor: its
 A decoy portal and its side room ([D205](DECISIONS.md#d205-the-decoy-portal-and-the-side-trip-854-853-2026-12-05-amends-d71-d72-d105-d123), card in [TRAPS.md](TRAPS.md#decoy-portal-decoyportal))
 are six more `Rooms`-layer markers, all named after the side room: `SideRoom` (a rectangle: the side room, at most 640 px wide in `forest-1`, 960 px in `forest-2` and 1280 px after it (D261), kept out of the linear order), its own
 `RoomStart` and `RoomExit`, `ReturnPortal` (a rectangle in the side room, see below), `DecoyPortal` (a rectangle in a long room, 32×48 like a `RoomExit`: the game draws a red portal with a red halo on it, the room exits' portal in red) and `DecoyStart` (a point in the same
-long room, clear of the decoy by 24 px and of every lethal object by 96 px: where the hero stands on return and when a Continue opens the level beside the decoy). A long room holds at most one
+long room, clear of the decoy by 24 px and of every lethal object by 96 px, standing as a `RoomStart` must (below, "Where the hero stands"): where the hero stands on return and when a Continue opens the level beside the decoy). A long room holds at most one
 decoy. A death after such a Continue respawns at the long room's `RoomStart`, never at `DecoyStart`. The side room's own `SpawnPoints` objects belong to it by position, like any room's. Place the decoy off the required route
 (on a ledge above it, or beside it) so that walking the route never overlaps it: the decoy is a choice. `tools/check_tiled_links.py` and the level's load (`RoomLayout`) fail a broken set of markers.
 
@@ -128,6 +128,11 @@ portal, Restart Level (a new `Level`) and a new visit clear it. Once open the po
 `ReturnPortal` (a load error otherwise), a rectangle inside the room, flush with the left wall, like a `RoomExit` (the oval is centred on it). Place it at least 24 px
 from the start body, so a respawn never sends the hero back at once, and at least 96 px from every lethal object (the start's rule). `RoomChecks` and `tools/check_tiled_links.py`
 (`check_decoys`) check the 24 px and the room; the script also checks the 96 px. It is a standing place like the entrance, the exit and a checkpoint: no trap's or monster's load check lets a danger area cover it. The card says where it stands (room x 16-24 in `forest-copse-den` and `forest-1-guard-cave`, 16-32 in `forest-fork-den`).
+
+**Where the hero stands ([D290](DECISIONS.md#d290-the-hero-stands-where-the-game-puts-him-1010-2026-12-16-details-d205-d209)).** `RoomStart` and `DecoyStart` are the top-left corner of his 48 px box; his body is 14 x 28 px inside it, from x + 17
+and y + 20. The body lies inside the room, in no solid, no raised wall and no door, and its feet (y + 48) are on the top of a block or a one-way platform. A point near a wall on its right needs 31 px, not 48 and not 0:
+the way back from `forest-verge-den` was set 4 px from the wall, so the wall pushed the hero out over the view ([#1010](https://github.com/jlogicgames/edgard_in_kimeria/issues/1010)). In every `RoomExit`, `ReturnPortal` and
+`Checkpoint` he can stand on some floor. `tools/check_tiled_links.py` (`check_standing_places`) and `StandingPlacesTest` check every shipped map.
 
 Bounds must be positive, inside the map, and must not overlap. Entrances and
 exit rectangles must fit inside their room. Duplicate, missing, orphaned, and

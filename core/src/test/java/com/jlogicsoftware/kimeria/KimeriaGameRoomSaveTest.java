@@ -922,6 +922,26 @@ class KimeriaGameRoomSaveTest {
         }
     }
 
+    /** #1010: quit inside the verge's den and continue. The hero stands on the floor of the verge, in no wall, and stays there. */
+    @Test void aSaveMadeInTheVergesDenContinuesOnTheVergesFloor() throws Exception {
+        startAt(FOREST_2);
+        walkTo("forest-verge");
+        enterDen("forest-verge-den");
+        assertEquals("forest-verge-den", progress.sideTrip());
+        quitAndContinue();
+        assertEquals("forest-verge", room());
+        set("touchControls", harness.game().touch()); // the hero reads it as he plays
+        Level level = level();
+        var bounds = level.currentRoomBounds();
+        for (int f = 0; f <= 60; f++) {
+            var body = level.player.hitboxBounds();
+            assertTrue(bounds.contains(body), "in the room in frame " + f + ": " + body);
+            assertEquals(304, body.y + body.height, .01f, "feet on the floor in frame " + f);
+            assertFalse(level.atDoor() || level.player.isGotHit(), "in no door, unhurt in frame " + f);
+            level.update(HeadlessLevelHarness.STEP);
+        }
+    }
+
     @Test void anOldSaveInARoomThatStayedContinuesThereAndItsBatIsTheOneOfForestFour() throws Exception {
         for (String room : List.of("forest-entry", "forest-walls", "forest-fissure", "forest-roost", "forest-hollow", "forest-canopy", "forest-gate")) {
             oldSave(room, 4, false, Set.of(39), Set.of(), List.of(OLD_BAT));

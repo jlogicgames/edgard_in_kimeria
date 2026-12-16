@@ -1372,6 +1372,8 @@ def check_map(path):
         errors += [f"Deadline {describe(o)}: a room with its own map has none, the loader kills under every room" for o in spawn if kind(o) == 'Deadline']
     elif tmx.is_shipped(path):   # the fixtures of the tests are bare rooms
         errors += check_pits_have_deadline(groups)
+    if tmx.is_shipped(path):
+        errors += check_standing_places(groups)
     errors += check_decor(root, spawn, collisions)
     errors += check_still_decor(spawn, groups.get('Hints', []))
     errors += check_flowers_decor(spawn, groups.get('Hints', []), collisions, tmx.level_name(path),
@@ -2492,6 +2494,54 @@ def check_decoys(maps, width=SIDE_ROOM_WIDTH):
         for o in outside.get('SpawnPoints', []):
             if kind(o) in LETHAL_KINDS and _gap(body, _reach_rect(o, outside)) < DECOY_LETHAL_CLEAR:
                 errors.append(f"{where}: {kind(o)} {describe(o)} lies within {DECOY_LETHAL_CLEAR:g} px of its DecoyStart (the hero lands there on return and on Continue)")
+    return errors
+
+
+def standing_problem(body, room, solids, floors, doors):
+    """Why the hero cannot stand with that body (x, y, w, h), or None (StandingPlacesTest.Ground.problem)."""
+    if not _inside(body, room):
+        return 'leaves the room'
+    solid = next((o for o in solids if _overlap(body, _rect(o))), None)
+    if solid is not None:
+        return f'stands in the solid {describe(solid)}'
+    if not any(abs(_num(o, 'y') - (body[1] + body[3])) < FLOOR_COVER_TOLERANCE and _x_overlap(_rect(o), body) for o in floors):
+        return 'has no floor under its feet'
+    door = next((o for o in doors if _overlap(body, _rect(o))), None)
+    return None if door is None else f'stands in the {kind(door)} {describe(door)}: he would leave at once'
+
+
+def check_standing_places(groups):
+    """#1010: where the game puts the hero (RoomStart, DecoyStart) his body lies in the room, in no solid and no door, with his feet on the top of a block or a
+    one-way platform; in a door (RoomExit, ReturnPortal, Checkpoint) he can stand on some floor. Reads one map, a long one or a room's. Mirrors StandingPlacesTest."""
+    markers, spawn, collisions = groups.get('Rooms', []), groups.get('SpawnPoints', []), groups.get('Collisions', [])
+    owners = [m for m in markers if kind(m) in ROOM_KINDS]
+
+    def holds(owner, o):
+        room, (x, y, w, h) = _rect(owner), _rect(o)
+        return room[0] <= x + w / 2 < room[0] + room[2] and room[1] <= y + h / 2 < room[1] + room[3]
+
+    errors = [f"{kind(m)} {describe(m)} lies in no room (#1010)" for m in markers if m not in owners and not any(holds(r, m) for r in owners)]
+    for owner in owners:
+        room = _rect(owner)
+
+        def mine(objects):
+            return [o for o in objects if holds(owner, o)]
+
+        floors = [o for o in mine(collisions) if kind(o) != 'QuickSand']
+        solids = [o for o in floors if kind(o) != 'Platform'] + [o for o in mine(spawn) if kind(o) == 'Actionable' and prop(o, 'type') == 'Wall']
+        doors = [o for o in mine(markers) + mine(spawn) if kind(o) in ('RoomExit', 'ReturnPortal', 'Checkpoint')]
+        decoys = [o for o in mine(markers) if kind(o) == 'DecoyPortal']
+        where = f"room '{owner.get('name')}'"
+        for start in (o for o in mine(markers) if kind(o) in ('RoomStart', 'DecoyStart')):
+            problem = standing_problem(hero_body_at(_num(start, 'x'), _num(start, 'y')), room, solids, floors, doors + decoys)
+            if problem:
+                errors.append(f"{where}: the hero at {kind(start)} {describe(start)} (x {_num(start, 'x'):g}, y {_num(start, 'y'):g}) {problem} (#1010)")
+        for door in doors:
+            x, _, w, _ = _rect(door)
+            bodies = ((x - HERO_BODY[2] + step, _num(f, 'y') - HERO_BODY[3], HERO_BODY[2], HERO_BODY[3])
+                      for f in floors for step in range(1, int(w + HERO_BODY[2])))
+            if not _inside(_rect(door), room) or not any(_overlap(b, _rect(door)) and standing_problem(b, room, solids, floors, ()) is None for b in bodies):
+                errors.append(f"{where}: no floor lets the hero stand in {kind(door)} {describe(door)} (#1010)")
     return errors
 
 

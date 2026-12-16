@@ -45,8 +45,8 @@ properties there rather than assuming libGDX's standard tiled loader behavior.
 - The list orders the rooms. A room's own map has one Room rectangle, named as its file, with one same-named RoomStart
   point and one RoomExit rectangle, the last room too; it has no `Deadline` and no `Checkpoint`. It never names another room but its cave.
 - In a long map the `Rooms` object layer orders rooms by its Room object list, not X or ID, and the final room has no RoomExit.
-- RoomStart places the hero's top-left. Keep a safe 48-by-48 area and supporting
-  ground. Bounds are positive, inside the map and non-overlapping; entrances
+- RoomStart and DecoyStart place the hero's 48 px box by its top-left; his body is x + 17 to x + 31, y + 20 to y + 48. The body stands on a floor, in no
+  solid and no door, inside the room (D290; `check_standing_places` and `StandingPlacesTest`). Keep a safe 48-by-48 area and supporting ground. Bounds are positive, inside the map and non-overlapping; entrances
   and exits fit inside their own room.
 - An absent/empty Rooms layer intentionally means one map-sized room. Keep
   diagnostics for duplicate, missing, orphaned and unknown markers.
