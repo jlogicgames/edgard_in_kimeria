@@ -1,0 +1,8 @@
+# What was recorded anew for `forest-2`
+
+**`forest-2` was split on 2026-12-16 (14 rooms and 2 caves, `assets/tiles/forest-2.level`) and its lines were recorded again on purpose.** The digest now holds its backdrop and one block per room map; the room saves moved by the room's old x and nothing else. The blind-runner report and the pinned cards did not change.
+
+- **Traces:** 357 of 9,720 runs end on another frame, 1,850 differ in hash or position (positions are room x now, and a float sum rounds differently there). 355 are deaths before and after, 2 passes before and after (`forest-verge-den` runs 100 and 115). Shifts of +1 to +3 frames: 350 runs (falls into a pit, which kills 16 px under the room, D286). Five large steps: `forest-sieve` 20: 380, 281; `forest-burrow` 38: 194, 348 and 46: 197, 313; `forest-verge-den` 100: 912, 973 and 115: 933, 875.
+- **Side trips:** `forest-burrow` after its cave and `forest-verge` after its cave hash differently: the hash mixes the monsters' positions, now room x (re-recorded with `KIMERIA_BODIES_UPDATE=1`).
+- **Pictures:** 44 of 48 equal. Four differ by loop start frames only: the stump's smoulder in `forest-canopy` (middle, last), the page glow in `forest-fissure-first` and `forest-burrow-cave-last`.
+- **Burrow beetle:** at x 15,808 a float step is about 0.001 px, so the old long map's beetle patrol drifted by up to about 1 px; in the room map it has none. `Forest2NewRoomsTest.theBurrowKillsAHeroWhoLeavesOutAnyAnswer` then lets 8 of 300 starts live (starts 40, 204, 368, ... every 164 frames) for a jump 4 px short of the vine, because the hero lands 0.76 px beside the beetle instead of on it.
