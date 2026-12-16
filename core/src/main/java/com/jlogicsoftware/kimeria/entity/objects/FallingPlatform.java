@@ -177,48 +177,8 @@ public class FallingPlatform extends Actor<FallingPlatform.State> implements Col
     }
 
     @Override
-    public float getX() {
-        return position.x;
-    }
-
-    @Override
-    public float getY() {
-        return position.y;
-    }
-
-    @Override
-    public float getWidth() {
-        return size.x;
-    }
-
-    @Override
-    public float getHeight() {
-        return size.y;
-    }
-
-    @Override
-    public boolean isQuickSand() {
-        return false;
-    }
-
-    @Override
     public boolean isPlatform() {
         return true;
-    }
-
-    @Override
-    public boolean isWall() {
-        return false;
-    }
-
-    @Override
-    public boolean isActive() {
-        return true;
-    }
-
-    @Override
-    public boolean isEscalator() {
-        return false;
     }
 
     // ---- Tree branches (#349, D80): the two load checks of a rotten branch, mirrored in tools/check_tiled_links.py ----
