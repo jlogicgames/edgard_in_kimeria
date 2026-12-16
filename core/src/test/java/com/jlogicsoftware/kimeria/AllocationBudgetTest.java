@@ -673,8 +673,14 @@ class AllocationBudgetTest {
     @Test void caveSideRoomLayers() {
         Rectangle view = new Rectangle(0, 8, 640, 360);
         Level level = harness.room("forest-3", "forest-copse", () -> view);
+        Rectangle decoy = level.roomLayout.decoyNamed("forest-copse-den").rect();
+        level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
+        level.beginLeaving();
+        level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0)); // the den has a map of its own (#977): its rock layers are the ones entered below
+        assertEquals("forest-copse-den", level.currentRoomName());
         com.jlogicsoftware.kimeria.world.ParallaxRenderer parallax = new com.jlogicsoftware.kimeria.world.ParallaxRenderer(level.worldMap());
-        view.x = level.worldMap().layer("Rooms").stream().filter(o -> "SideRoom".equals(o.type) && "forest-copse-den".equals(o.name)).findFirst().orElseThrow().x;
+        parallax.enter(level.roomMaps().get(level.currentRoomIndex())); // without it the renderer draws the shared backdrop (sky to mid), never the den's rock
+        view.x = level.currentRoomBounds().x;
         batch.record(1 << 16); // the log is allocated once here, then only written: the probe sees no allocation
         double bytes = AllocationProbe.bytesPerFrame(i -> {
             parallax.update(STEP);
@@ -2584,7 +2590,7 @@ class AllocationBudgetTest {
     /** The den of the first decoy room (#855), entered through its decoy. */
     private Level copseDen() {
         Level level = harness.room("forest-3", "forest-copse");
-        Rectangle decoy = level.roomLayout.decoys.get(0).rect();
+        Rectangle decoy = level.roomLayout.decoyNamed("forest-copse-den").rect();
         level.player.position.set(decoy.x + decoy.width / 2 - Player.BODY_OFFSET_X - Player.BODY_WIDTH / 2f, decoy.y + decoy.height / 2 - Player.BODY_OFFSET_Y - Player.BODY_HEIGHT / 2f);
         level.beginLeaving();
         level.enterNextRoom(new Player(harness.assets(), harness.game(), 0, 0));

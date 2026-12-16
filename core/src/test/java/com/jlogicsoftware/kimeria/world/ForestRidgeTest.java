@@ -119,7 +119,7 @@ class ForestRidgeTest {
      * D170).
      */
     @Test void aHeroWhoWalksForwardAndPausesOnTheLedgeStompsItOnlyInItsRecoveryAndIsMostlySafeAfterALongWait() throws Exception {
-        int[][] pins = {{24, 17, 17, 23}, {18, 23, 5, 35}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
+        int[][] pins = {{25, 16, 19, 21}, {18, 23, 4, 36}};   // {bitten, out} up to 4 s, then {bitten, out} past it: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.careless(alone(level), wait), -1), "assist " + (assist == 1));
@@ -132,7 +132,7 @@ class ForestRidgeTest {
      */
     @Sweep
     @Test void aHeroWhoLeavesTheLedgeByItsBackEndIsBittenAsMeasured() throws Exception {
-        int[][] walks = {{28, 13, 25, 15}, {17, 24, 27, 13}}, stands = {{41, 0, 40, 0}, {17, 24, 28, 12}};
+        int[][] walks = {{28, 13, 25, 15}, {18, 23, 28, 12}}, stands = {{41, 0, 40, 0}, {18, 23, 28, 12}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(walks[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(alone(level), wait, 0), -1),
@@ -148,7 +148,7 @@ class ForestRidgeTest {
      * 2026-11-30; none before it: its bite now arrives after the 0.5 s wind-up of before D170).
      */
     @Test void aHeroWhoLeavesTheBackEndAsItBaysAndWaitsOnTheFloorIsBittenAsMeasured() throws Exception {
-        int[][] pins = {{41, 0, 40, 0}, {17, 24, 28, 12}};
+        int[][] pins = {{41, 0, 40, 0}, {18, 23, 28, 12}};
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             assertArrayEquals(pins[assist], WolfRoomRuns.sweepWaits(h, "forest-ridge", (level, wait) -> ForestRidgeRoute.backWay(alone(level), 0, wait), 0),
@@ -162,7 +162,7 @@ class ForestRidgeTest {
      */
     @Sweep
     @Test void aHeroWhoDoesNotWaitIsMostlyBittenAndNeverStompsItOutsideItsRecovery() throws Exception {
-        int[][] pins = {{79, 42}, {40, 81}};   // {bitten, out}: without the assist, with it
+        int[][] pins = {{77, 44}, {38, 83}};   // {bitten, out}: without the assist, with it
         for (int assist = 0; assist < 2; assist++) {
             setLonger(assist == 1);
             int bitten = 0, out = 0;
@@ -253,7 +253,7 @@ class ForestRidgeTest {
                 assertEquals(Boolean.TRUE, escapesTheBackEndLeap(ledgeWait, delay, Answer.JUMP), "jumps: wait " + ledgeWait + ", delay " + delay);
             }
         }
-        assertEquals(14, gathers, "as it bays, and the ledge waits from which it gathers (18 before D167)");
+        assertEquals(15, gathers, "as it bays, and the ledge waits from which it gathers (18 before D167)");
     }
 
     @Sweep
