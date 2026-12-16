@@ -51,10 +51,10 @@ the desktop launcher must read settings before Gdx.app exists.
   [localization](../../../docs/LOCALIZATION.md) and run `validateLocalization`.
 - Saved progress is a zero-based level index and the room save (D226, [decisions](../../../docs/DECISIONS.md)). Validate the index against the
   current level count; missing, malformed or out-of-range data hides Continue
-  rather than clamping to an unrelated level. The order is `forest-0`, `forest-1`,
-  `forest-2`, `forest-3`: save index 1 after `forest-0`, 2 after `forest-1`, 3 after `forest-2`. Saves carry a `level-order` key (`Settings.LEVEL_ORDER`);
+  rather than clamping to an unrelated level. The order is `forest-0` to `forest-4`
+  (`KimeriaGame.levelNames()`): save index 1 after `forest-0`, 2 after `forest-1`, and so on up to 4 after `forest-3`. Saves carry a `level-order` key (`Settings.LEVEL_ORDER`);
   a save with another order or none is no save (D286): raise the number when the order of the levels changes. A room save names its room and every object by
-  room and id (`RoomObject`); a text of another `RoomSave.FORMAT` opens the level at its start. The final level (`forest-3`,
+  room and id (`RoomObject`); a text of another `RoomSave.FORMAT` opens the level at its start. The final level (`forest-4`,
   after the boss exit and final guide advance) opens the ending; clear only the run save after that scroll finishes/skips,
   then return to the menu without Continue. Never wrap/save index zero. See
   [MVP](../../../docs/MVP.md) for interruption and legacy-index behavior.

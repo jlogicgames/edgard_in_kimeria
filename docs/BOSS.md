@@ -7,14 +7,14 @@ test version by author decision. Remaining release acceptance checks are deferre
 until the planned gameplay mechanics have been added and are tracked only in
 [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md). Deferral does not mean those checks passed.
 
-Current MVP order: `forest-1` (seven rooms: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-4`
+Current MVP order: `forest-1` (twelve rooms, among them: the first-RedMob room `forest-1-mob`, D85, the deadfall room `forest-1-deadfall`, D88, the trap course, the lever lesson room, D86, the route room, D67, the guard room, D68, and the tree room, D80) is **level one**; the forest boss level `forest-4`
 (eighteen rooms, the boss's room after the healer, D262, #959) is the **last** level. After the boss's death, automatic exit and the healer guide dialogue, the
 ending returns to the menu and clears progress; the campaign no longer wraps. The intended
 order is `forest-0` → `forest-1` → `forest-2` → `forest-3` → `forest-4` (boss) ([D32](DECISIONS.md#d32-forest-level-order-and-identity)). See [MVP.md](MVP.md).
 Historical wrap references in the validation notes below describe earlier builds.
 
-`forest-boss` is the last room of `forest-4`, after the healer who opens at the exit of `forest-flight` (D262, #959; it was the third room of `forest-3` before, and its tiles and coordinates did not change in the move) (448 × 368, entrance 2640,256, hero feet on the 304 floor line (#572; raised from 320 by D144); the room was moved +448 px by #261/D59, nothing inside it changed).
-The author-owned Boss object is at (2912,288); the `SpawnPoints` group offset (-16) loads it at y 272, and the boss's
+`forest-boss` is the last room of `forest-4`, after the healer who opens at the exit of `forest-flight` (D262, #959; it was the third room of `forest-3` before, and its tiles and coordinates did not change in the move) (its map `forest-boss.tmx`, #977: 448 × 368 from map x 96, as every x here; entrance 176,256, hero feet on the 304 floor line (#572; raised from 320 by D144); the room was moved +448 px by #261/D59, nothing inside it changed).
+The author-owned Boss object is at (448,288); the `SpawnPoints` group offset (-16) loads it at y 272, and the boss's
 96 × 96 frame stands with its body centred on the marker and its feet on y=304 from the first frame. Since 2026-12-01 the boss
 is an ancient treant ([D174](DECISIONS.md#d174-the-forest-boss-becomes-an-ancient-treant-at-twice-the-size-with-drawn-attacks-and-a-platform-lift-699-2026-12-01-amends-d4-d13-d157),
 #699), drawn as the original hand-editable grid `art/objects/enemy/boss.grid` (redrawn from scratch in 2026-12, [D203](DECISIONS.md#d203-the-forest-boss-is-redrawn-from-scratch-829-2026-12-05-supersedes-d174-choice-3)), exported by `tools/enemy_sprites.py`;
@@ -198,7 +198,7 @@ with the assist ([D172](DECISIONS.md#d172-the-halved-warnings-are-built-and-seve
 
 ### Where no special reaches (D59)
 
-- The entrance (x 2640-2688, the hero's spawn frame) and the exit (x 2968-2992, where the portal opens): rocks are aimed at the
+- The entrance (x 176-224, the hero's spawn frame) and the exit (x 504-528, where the portal opens): rocks are aimed at the
   nearest place beside them, a root over them is left out, and a blow whose dome would touch them does not start. A hero
   standing there faces the sweep and the counter alone. One narrow exception, the head-stomp blast (D204): it goes off under the
   boss's trunk wherever it stands, so it can kill the hero pogoing on the head over a span, never one beside the boss ([below](#the-head-stomp-blast-d204)).

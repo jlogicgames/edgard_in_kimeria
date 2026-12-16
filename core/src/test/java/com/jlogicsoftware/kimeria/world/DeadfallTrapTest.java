@@ -10,6 +10,7 @@ import com.jlogicsoftware.kimeria.entity.objects.DeadfallTrap;
 import com.jlogicsoftware.kimeria.entity.objects.ExplosiveTrap;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
+import com.jlogicsoftware.kimeria.testsupport.DrawLog;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.RoomEdge;
 import com.jlogicsoftware.kimeria.testsupport.RouteJumps;
@@ -484,6 +485,22 @@ class DeadfallTrapTest {
         Rectangle tied = t.logBoxAt(DeadfallTrap.TIED_DEGREES, new Rectangle());
         assertTrue(tied.x + tied.width < p, "tied on the left, the far side for a hero coming from the right");
         assertEquals(p + DeadfallTrap.SNAG_REACH, t.snagX(), 0f);
+    }
+
+    /** No map has a log that swings right; the vine is drawn 24 px wide round its middle 130 px from P, mirrored on that side in its own width, not the log's. */
+    @Test void theVineIsDrawnOverItsBoxOnEitherSide() {
+        for (boolean right : new boolean[]{false, true}) {
+            DeadfallTrap t = new DeadfallTrap(h.assets(), h.game().trapWarnings(), 1000, 100, right, () -> null, () -> { }, quiet());
+            DrawLog log = new DrawLog();
+            t.render(log);
+            List<float[]> vine = log.drawsOf("trap-deadfall-vine");
+            assertEquals(1, vine.size());
+            float x = vine.get(0)[0], w = vine.get(0)[2];
+            assertEquals(right ? -24 : 24, w);
+            assertEquals(t.pivotX() + (right ? 130 : -130), x + w / 2);
+            Rectangle box = t.vineBox();
+            assertTrue(Math.min(x, x + w) <= box.x && Math.max(x, x + w) >= box.x + box.width, "the drawn vine covers its box");
+        }
     }
 
     // -- reset and pause --

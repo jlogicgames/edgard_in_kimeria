@@ -40,8 +40,13 @@ class Map(ET.Element):
 
 def read(path):
     """The root element of a `.tmx` file, remembering its folder (see `folder`)."""
-    root = ET.parse(path, ET.XMLParser(target=ET.TreeBuilder(element_factory=Map))).getroot()
-    root.folder = Path(path).resolve().parent
+    return parse(Path(path).read_bytes(), Path(path).resolve().parent)
+
+
+def parse(text, at):
+    """The root element of a map's text, as if its file lay in the folder `at`."""
+    root = ET.fromstring(text, ET.XMLParser(target=ET.TreeBuilder(element_factory=Map)))
+    root.folder = at
     return root
 
 

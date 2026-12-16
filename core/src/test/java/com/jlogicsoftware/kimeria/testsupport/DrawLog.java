@@ -31,6 +31,18 @@ public final class DrawLog implements Batch {
     public void clear() { lines.clear(); darkest = 1; }
     /** The draws since the last {@link #clear()}, one line each. */
     public List<String> frame() { return lines; }
+    /** The numbers of those draws whose sheet's path holds {@code sheet}: x, y, w, h first for a plain draw, w negative when it is mirrored. */
+    public List<float[]> drawsOf(String sheet) {
+        List<float[]> found = new ArrayList<>();
+        for (String line : lines) {
+            String[] words = line.split(" ");
+            if (!words[0].contains(sheet)) continue;
+            float[] numbers = new float[words.length - 3]; // without the picture and the colour
+            for (int i = 0; i < numbers.length; i++) numbers[i] = Float.intBitsToFloat(Integer.parseUnsignedInt(words[i + 1], 16));
+            found.add(numbers);
+        }
+        return found;
+    }
     /** A hash of every draw since the last {@link #reset()} (the order counts). */
     public long hash() { return hash; }
     /** The batch colour as it stands now. */

@@ -8,6 +8,7 @@ import com.jlogicsoftware.kimeria.Settings;
 import com.jlogicsoftware.kimeria.entity.enemy.RedMob;
 import com.jlogicsoftware.kimeria.entity.enemy.WalkingMob;
 import com.jlogicsoftware.kimeria.entity.enemy.YellowMob;
+import com.jlogicsoftware.kimeria.testsupport.DrawLog;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -223,6 +224,18 @@ class MobWalkTest {
         int calls = cues("red_mob_notice");
         for (int f = 0; f < 120; f++) frame(POCKET);
         assertEquals(calls, cues("red_mob_notice"), "a body calls no more");
+    }
+
+    /** Before its first frame a mob stands: a room is drawn once before it is updated. */
+    @Test void aMobStandsFromTheStart() {
+        RedMob red = new RedMob(h.assets(), h.game(), 0, 0, 48, 32, 0, 0);
+        YellowMob yellow = new YellowMob(h.assets(), h.game(), 0, 0, 48, 32, 0, 0);
+        assertEquals(RedMob.State.IDLE, red.getState());
+        assertEquals(YellowMob.State.IDLE, yellow.getState());
+        DrawLog log = new DrawLog();
+        red.render(log);
+        yellow.render(log);
+        assertEquals(2, log.frame().size(), "both are drawn");
     }
 
     @Test void theYellowMobNoticesThenRunsInItsOwnVoice() {

@@ -251,6 +251,13 @@ class RoomRulesTest {
         assertTrue(problems.isEmpty(), "docs/rooms/ breaks the jump rule (D271):\n  " + String.join("\n  ", problems));
     }
 
+    /** A level of a new world without its numbers would not be judged at all. */
+    @Test void everyLevelButTheTutorialAsksForJumps() {
+        Set<String> levels = new TreeSet<>(KimeriaGame.levelNames());
+        levels.remove("forest-0");
+        assertEquals(levels, new TreeSet<>(JUMP_MINIMUM.keySet()), "JUMP_MINIMUM holds every level but the tutorial (D271)");
+    }
+
     @Test void theJumpRatchetOnlyShrinks() {
         assertTrue(JUMP_RATCHET.size() <= JUMP_RATCHET_AT_D271, "JUMP_RATCHET only shrinks: a room reworked by #973, #974 or #975 leaves it, none joins (D271)");
     }

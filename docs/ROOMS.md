@@ -29,12 +29,12 @@ a map that uses one twice does not load. Tiled counts them per map, so nothing h
 `forest-2` has fourteen rooms, in play order `forest-entry` (736 px), `forest-walls` (560 px), `forest-fissure` (832 px),
 `forest-scree` (960 px), `forest-roost` (736 px), `forest-ditch` (880 px), `forest-hollow` (928 px), `forest-weir` (880 px), `forest-canopy` (1184 px, with an
 optional climb to one coin), `forest-sieve` (928 px), `forest-burrow` (1152 px), `forest-gate` (800 px, with the lever-gated portal), `forest-swing` (832 px) and
-`forest-verge` (928 px), whose checkpoint ends the level. `forest-3` has sixteen: `forest-nest` (1152 px), `forest-glade` (1056 px), `forest-perch` (1216 px), `forest-burr` (1064 px), `forest-ridge` (1224 px), `forest-quill` (1072 px), `forest-tumble` (1024 px), `forest-copse` (1920 px), `forest-ruts` (960 px), `forest-cones` (1296 px), `forest-teeth` (1360 px), `forest-fork` (1792 px), `forest-chimes` (864 px), `forest-wolfrun` (1040 px), `forest-thicket` (992 px), `forest-brow` (880 px), whose checkpoint ends the level, and the side rooms `forest-copse-den` and `forest-fork-den` (640 px each), kept out of the list (D205). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
-`forest-2` until D243 and kept their x, object ids and play; the dated sections below that name them were written then.  `forest-4` has eighteen rooms and the authored 448 px boss chamber, in play order `forest-hush`, `forest-eaves`, `forest-noose`, `forest-pebble`, `forest-roots`, `forest-gorge`, `forest-midges`, `forest-warren`,
-`forest-pack`, `forest-logs`, `forest-hook`, `forest-combs`, `forest-scar`, `forest-spines`, `forest-wake`, `forest-pale`, `forest-watch` and `forest-flight` (widths and times on the [cards](ROOM_CARDS.md)). The boss and the healer moved there with [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959) (D262); the `forest-flight` RoomExit
+`forest-verge` (928 px), whose `RoomExit` ends the level (the loader puts the level's `Checkpoint` on it, D286). Its caves, kept out of the list, are `forest-burrow-cave` and `forest-verge-den` (960 px each). `forest-3` has sixteen: `forest-nest` (1152 px), `forest-glade` (1056 px), `forest-perch` (1216 px), `forest-burr` (1064 px), `forest-ridge` (1224 px), `forest-quill` (1072 px), `forest-tumble` (1024 px), `forest-copse` (1920 px), `forest-ruts` (960 px), `forest-cones` (1296 px), `forest-teeth` (1360 px), `forest-fork` (1792 px), `forest-chimes` (864 px), `forest-wolfrun` (1040 px), `forest-thicket` (992 px), `forest-brow` (880 px), whose `RoomExit` ends the level. Its caves, which the `DecoyPortal` of a room names and the list does not (D205), are `forest-tumble-cave`, `forest-ruts-cave`, `forest-thicket-cave` and `forest-copse-den` (1280 px each) and `forest-fork-den` (640 px). The four wolf rooms (glade, ridge, copse, fork), the chamber and the two dens stood in
+`forest-2` until D243 (with the x of that level's map); the dated sections below that name them were written then.  `forest-4` has eighteen rooms and then `forest-boss`, the 448 px boss chamber, in play order `forest-hush`, `forest-eaves`, `forest-noose`, `forest-pebble`, `forest-roots`, `forest-gorge`, `forest-midges`, `forest-warren`,
+`forest-pack`, `forest-logs`, `forest-hook`, `forest-combs`, `forest-scar`, `forest-spines`, `forest-wake`, `forest-pale`, `forest-watch` and `forest-flight` (widths and times on the [cards](ROOM_CARDS.md)). Its caves are `forest-roots-cave`, `forest-combs-cave`, `forest-noose-den`, `forest-pale-cave`, `forest-scar-den` and `forest-logs-den` (1280 px each). The boss and the healer moved there with [#959](https://github.com/jlogicgames/edgard_in_kimeria/issues/959) (D262); the `forest-flight` RoomExit
 leads into forest-boss, and the healer stands at that exit. Boss death and the automatic victory walk lead to the post-boss healer dialogue (#86);
 its final advance completes the level; as the last level it opens the ending scroll and then the menu, with the save cleared.
-`forest-1` has twelve rooms since #500 batch 3 ([D110](DECISIONS.md#d110-forest-1s-trap-course-is-split-in-two-the-escalators-and-the-puffball-each-get-a-room-and-the-course-loses-a-tuft-and-a-lever-pair-500-499): the 1280 px trap course was split at x 640 into the 640 px `forest-1-escalators`, third in play order, and the 640 px `forest-1-traps`, fourth; see "Reworked under D105, batch 3" below), eleven since #484 (the `forest-1-spider`, fifth in play order after the lever lesson, 1120 px since #500, and the 640 px `forest-1-climb`, seventh after the bramble room: the forest spider and the snail met one at a time, then the spider climbing to a hero waiting for a lift, see "forest-1 spider rooms" below, both authored at the end of the map), nine since #365 (the 640 px `forest-1-hive`, [D90](DECISIONS.md#d90-the-hanging-hive-a-rhythm-trap-whose-stingers-fall-as-a-band-365-2026-11-17), eighth in play order after the guard room: the hanging hive over open floor, then over a ladder, see "forest-1 hive room" below, authored at the end of the map), eight since #364 (the 640 px `forest-1-bramble`, [D89](DECISIONS.md#d89-the-creeping-bramble-a-clocked-thorn-arm-across-a-lane-taught-at-a-ladder-exit-364-2026-11-17), fifth in play order after the lever lesson: the creeping bramble over a ladder top, see "forest-1 bramble room" below, authored at the end of the map), seven since #363 (the 640 px `forest-1-deadfall`, [D88](DECISIONS.md#d88-the-trip-line-deadfall-a-touch-trap-whose-trigger-is-drawn-on-the-floor-363-2026-11-17), second in play order: the trip-line deadfall met alone, authored after the end of the map like `forest-1-mob` and listed between it and the trap course), six since #418, five since #375 ([D85](DECISIONS.md#d85-forest-1-opens-with-the-first-redmob-alone-in-a-room-of-its-own-375-2026-11-17): the 800 px `forest-1-mob`, the first RedMob alone and then a refill, is played first although it lies after the tree room on the map, because the `Rooms` list sets the order), four since #349, three since #104 and two since #187 ([D67](DECISIONS.md#d67-forest-1-grows-a-route-room-one-lever-two-supports-in-opposite-states-and-a-one-shot-step-to-the-refill-187-2026-11-15)): the 1280 px trap course (`forest-1-traps`, [D58](DECISIONS.md#d58-forest-1-traps-and-a-second-redmob-three-traps-and-one-enemy-in-the-open-stretch)), the 640 px lever lesson room (`forest-1-lever`, [D86](DECISIONS.md#d86-forest-1-gets-a-lever-lesson-room-one-lever-a-ladder-and-a-lift-in-opposite-states-418-2026-11-17), see "forest-1 lever room" below, authored after the end of the map like `forest-1-mob` and listed between the trap course and the route room), the 832 px route room (`forest-1-route`, see "forest-1 route room" below) and the 768 px guard room (`forest-1-guard`, [D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15), see "forest-1 guard room" below) and the 640 px tree room (`forest-1-tree`, [D80](DECISIONS.md#d80-tree-branches-one-way-perches-and-rotten-branches-349-playtest-f13-2026-11-16), see "forest-1 tree room" below); the checkpoint on the tree room's crown leads to `forest-2`. It also has one side room, kept out of the play order (D205): `forest-1-guard-cave` (640 px, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), see "forest-1 guard cave" below). See [MVP.md](MVP.md). Replay budgets and measured
+`forest-1` has twelve rooms, in play order `forest-1-mob` (1184 px, [D85](DECISIONS.md#d85-forest-1-opens-with-the-first-redmob-alone-in-a-room-of-its-own-375-2026-11-17): the first RedMob alone, then a refill), `forest-1-deadfall` (1104 px, [D88](DECISIONS.md#d88-the-trip-line-deadfall-a-touch-trap-whose-trigger-is-drawn-on-the-floor-363-2026-11-17)), `forest-1-escalators` (1072 px) and `forest-1-traps` (1120 px; the trap course of [D58](DECISIONS.md#d58-forest-1-traps-and-a-second-redmob-three-traps-and-one-enemy-in-the-open-stretch) was split in two by #500, [D110](DECISIONS.md#d110-forest-1s-trap-course-is-split-in-two-the-escalators-and-the-puffball-each-get-a-room-and-the-course-loses-a-tuft-and-a-lever-pair-500-499); see "Reworked under D105, batch 3" below), `forest-1-lever` (640 px, [D86](DECISIONS.md#d86-forest-1-gets-a-lever-lesson-room-one-lever-a-ladder-and-a-lift-in-opposite-states-418-2026-11-17), see "forest-1 lever room" below), `forest-1-spider` (1504 px), `forest-1-bramble` (640 px, [D89](DECISIONS.md#d89-the-creeping-bramble-a-clocked-thorn-arm-across-a-lane-taught-at-a-ladder-exit-364-2026-11-17), see "forest-1 bramble room" below), `forest-1-climb` (880 px; the spider and the snail met one at a time, then the spider climbing to a hero waiting for a lift, #484, see "forest-1 spider rooms" below), `forest-1-route` (1184 px, [D67](DECISIONS.md#d67-forest-1-grows-a-route-room-one-lever-two-supports-in-opposite-states-and-a-one-shot-step-to-the-refill-187-2026-11-15), see "forest-1 route room" below), `forest-1-guard` (1248 px, [D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15), see "forest-1 guard room" below), `forest-1-hive` (1088 px, [D90](DECISIONS.md#d90-the-hanging-hive-a-rhythm-trap-whose-stingers-fall-as-a-band-365-2026-11-17), see "forest-1 hive room" below) and `forest-1-tree` (640 px, [D80](DECISIONS.md#d80-tree-branches-one-way-perches-and-rotten-branches-349-playtest-f13-2026-11-16), see "forest-1 tree room" below), whose `RoomExit` on the crown leads to `forest-2`. It also has one cave, kept out of the play order (D205): `forest-1-guard-cave` (640 px, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960), see "forest-1 guard cave" below). The level grew room by room, each a new map and a new line of the list; the dated sections below tell each step with the widths and the x of its day. See [MVP.md](MVP.md). Replay budgets and measured
 routes for #70 are recorded below.
 
 For the future stage → levels → rooms hierarchy, see the
@@ -47,39 +47,55 @@ floor-measured y in them as 16 px higher (`y - 16`). What hangs from the ceiling
 [D144](DECISIONS.md#d144-the-forest-floor-is-one-tile-higher-64-px-of-soil-under-it-648-2026-11-26). The current coordinates are on the cards in
 [docs/rooms/](rooms/) (room x, from the room's left edge) and in the maps.
 
+**x in the dated sections ([D286](DECISIONS.md#d286-one-tiled-map-per-room-977-2026-12-15-amends-the-d-numbers-that-cite-level-x)).** Until [#977](https://github.com/jlogicgames/edgard_in_kimeria/issues/977) each level was one long map. A dated section below (from "Audit of the Forest (#351)" on) gives the x of that map, unless it says room x: a room "at x 3520-4320", "appended" or "authored after the end of the map", "listed in `Rooms`", the SHA-256 of `forest-1.tmx`, `forest-2.tmx` or `forest-3.tmx`, the `Deadline` and the `Checkpoint` of a map. Those maps are gone: every room is its own map from x 0, its place in play is its line in the level's list, and its x are on its card in [docs/rooms/](rooms/). An old x less the `backdropx` of the room's map is its x on that map (for a room moved after the section was written, less its x of that time). A width or a time in a dated section is the one of its day.
+
 ## Recipe: change one room
 
 The room is `assets/tiles/<world>/<room>.tmx`; two people can work on two rooms at once.
 
 1. The card first: `docs/rooms/<room>.md` (D72), x from the room's left edge.
 2. In Tiled, edit `Collisions`, `SpawnPoints`, `Rooms` and `Hints`. An object that stays keeps its id: saves and the recorded runs name it.
-   Leave the tile layers alone: the next step draws them. If the width changes, change it on the map and every layer, and the `Room` rectangle with it, and keep `backdropx`.
+   In the rooms of `forest-2` to `forest-4` the `SpawnPoints` layer is drawn 16 px up: a y in it is 16 px more than on the card.
+   When a block is added, moved or removed, paint its cells in `Background` too: tile 23 on its top row, 43 below, nothing where there is air now. The next step gives them
+   their faces; it never fills or empties a cell. `CollisionVisibilityTest` fails a block without tiles. Leave the other tile layers alone. If the width changes, change it on the map and every layer, and the `Room` rectangle with it, and keep `backdropx`.
    A room narrower than the view (640 px) keeps the columns the camera shows beside it, so its `Room` rectangle starts at an x over 0.
 3. `python3 tools/parallax_game.py --floor <room>` lays the play layers and the still mushrooms and sticks again. Without `--floor` the floor decor stays as it
    is: use that when the floor and what stands on it did not change. No other map may change (`git status`).
 4. The foreground is edited in Tiled, in the groups `foreground-<room>` and `foreground-near-<room>`. A piece that has partners in `art/parallax/forest/fg.grid` moves with
    them, or a cut edge shows: `<piece>-foot` has its top at the piece's bottom edge, `<piece>-top` has its bottom edge 8 px under the piece's top, and both start 32 px left of the piece.
-   (In Tiled the y of a piece is its bottom edge.)
-5. `python3 tools/check_tiled_links.py`, `python3 tools/parallax_mock.py --check --game`, `python3 tools/check_contrast.py`, then
-   `./gradlew :core:test` with the room's own test, `RoomCardsTest`, `RoomRulesTest` and `BlindRunnerTest`, and the room in the running game.
-6. Record the new play on purpose: `./gradlew :core:levelBaseline -Pbaseline.update`, `./gradlew :core:roomTraces -Ptraces.update`. Only files of this level may change.
+   In Tiled the y of a piece is its bottom edge; the y that `parallax_mock.py` proposes is its top, so add its height.
+5. `python3 tools/check_tiled_links.py`, `python3 tools/parallax_mock.py --check --game`, `python3 tools/check_contrast.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`, then
+   `./gradlew :core:test --tests '*RoomCardsTest' --tests '*RoomRulesTest' --tests '*BlindRunnerTest' --tests '*CollisionVisibilityTest' --tests '*<the room's own test>'`, and the room in the running game.
+6. Record the new play on purpose: `./gradlew :core:levelBaseline -Pbaseline.update`, `./gradlew :core:roomTraces -Ptraces.update`, and for a level with a cave
+   `KIMERIA_BODIES_UPDATE=1 ./gradlew :core:test --tests '*MonsterBodyScenesTest'`. Only files of this level may change. Write in `core/src/test/resources/baseline/<level>/README.md` what moved and why, and correct
+   the room's block in `blind-runner.txt` and `pinned-cards.txt` beside it by hand. Then the whole `./gradlew :core:test`.
 
 ## Recipe: start a new room
 
 1. The card and its approval (D72, D105, D271, D272), then copy a map of the same kind (a room, a cave) in the same world to `<room>.tmx`. The name is used once in the whole game.
 2. Rename in the copy: the `Room` rectangle and its `RoomStart` and `RoomExit` (a cave: `SideRoom`, `RoomStart`, `RoomExit`, `ReturnPortal`) and the two foreground groups.
-   Remove the objects of the old room; add no `Deadline` and no `Checkpoint`.
-3. Set `backdropx`: the neighbour's `backdropx` plus its width carries the distant forest on from it.
+   Remove the objects of the old room, its coin and its page too (a page lies in one place in the game); add no `Deadline` and no `Checkpoint`.
+3. Set `backdropx`, where the room looks into the world's distant layers. A shipped room holds the x it stood at on the old level map; a new room may take the `backdropx` of the room before it in the list plus that room's width, less its own `Room` x, to carry the distant forest on.
+   A crown is measured against that part of the forest: when `check_contrast.py` refuses it, move it, take another shape or change `backdropx`, then run `WindRoomsTest`. A cave has no `backdropx`.
 4. Add the line `room <room>` to `assets/tiles/<level>.level` where it is played. A cave gets no line: the `DecoyPortal` of its room names it.
-   A new cave needs its rock typed first, under its name in `ROOMS` of `tools/cave_rooms.py` (roof, horns, mounds, sides): without it the next step stops.
-5. Go on with step 2 of "change one room", with `--floor <room>`. The gates want a foreground (no cave has one), a tree or an accepted gap, and a row in the index of `ROOM_CARDS.md`.
+   Put that `DecoyPortal` and a `DecoyStart`, both named as the cave, into the room's `Rooms` layer: the portal off the route, the start 24 px clear of it and 96 px of anything lethal
+   ("Authoring" below). The cave has a card of its own with `Side of`.
+   A new cave needs its rock typed first, under its name in `ROOMS` of `tools/cave_rooms.py` (roof with one number per 16 px column, horns, mounds, sides, face, far; its face is its own, not a copy of another cave's): without it the next step stops.
+5. Go on with step 2 of "change one room", with `--floor <room>`. The gates want a foreground (no cave has one), a tree or an accepted gap, and a row in the index of `ROOM_CARDS.md`, in play order, the caves after the last room of the level.
    `RoomAloneTest` loads and plays every room with no other room on the disk, so a room that needs another one fails there.
+6. Some tests hold how many rooms, caves, crowns, stones, finds or pages there are, or ask for a room by its place in the list (`RoomCardsTest`, `RoomTest`, `RoomReplayTest`, `DecorTest`, `CaveSideRoomTest`,
+   `StandingPlacesTest`, `LevelFindsTest`, `FallingTrapsTest`). After the first whole `:core:test` correct those numbers, each only when the change is the one you made. The list of rooms at the top of this document and
+   the "room N of M" on the cards of the level follow.
 
 ## Recipe: start a new world
 
 1. `assets/tiles/<world>/backdrop.tmx`: the distant layers (`parallaxx`, `parallaxy`, `wrapx`), and the map properties `background` and `wind`. Nothing else is read from it.
-2. The rooms beside it, as in "start a new room", and one list per level, `assets/tiles/<world>-<number>.level`: the number is cut off to find the folder, so `<world>` may hold hyphens itself.
-3. The level's place in the campaign is `KimeriaGame.LEVEL_NAMES`. When the order of levels changes, raise `Settings.LEVEL_ORDER`: a save of another order is no save.
+2. Its art. The tools lay the Forest's sheets by name (`forest-floor`, `forest-cave`, `forest-fg` in `tools/parallax_game.py`, `cave_rooms.py`, `parallax_mock.py`, `check_contrast.py`; the leaves in
+   `tools/wind_spots.py` and `WindSpots`). A world with the Forest's tilesets needs nothing; a world with sheets of its own gets their names into these places first.
+3. The rooms beside it, as in "start a new room", and one list per level, `assets/tiles/<world>-<number>.level`: the number is cut off to find the folder, so `<world>` may hold hyphens itself.
+4. The level's place in the campaign is `KimeriaGame.LEVEL_NAMES`. The last one there opens the ending. When the order of levels changes, raise `Settings.LEVEL_ORDER`: a save of another order is no save. A level added at the end moves no other, so old saves stay good.
+5. Give each level its numbers: `BlindRunnerTest.LIMITS`, `RoomRulesTest.JUMP_MINIMUM`, and `SIDE_ROOM_WIDTHS` in `tools/check_tiled_links.py` when its caves are wider than 640 px. `CampaignFlowTest` and
+   `KimeriaGameRoomSaveTest` hold the order of the levels. Record the level as in step 6 of "change one room".
 
 ## Authoring
 
@@ -96,7 +112,7 @@ coordinates, including any layer offset. In that layer:
   transition to the next room, and in the last room of the list it ends the level (after a boss: the place where the dead boss's portal opens).
   A boss level
   completes only after its victory walk; contact with the exit and F5 are blocked throughout it.
-  A `RoomExit` with the bool property `dormant` = true is a **gated exit** ([D206](DECISIONS.md#d206-a-rooms-exit-can-be-shut-until-a-lever-opens-it-852-2026-12-06-amends-d123-d72-d105)): its portal is not drawn and the exit does nothing until the room's one `Trigger` whose `target` is the exit's object id is pulled; the portal then grows over 1 s and the exit goes live when it has grown. It is shut again on every entry of the room (a death, a restart, a collection return). Only a linear room may have one: a side room's dormant exit fails the load, and so does a dormant exit with no or with two lever `Trigger`s. `check_tiled_links.py` mirrors both checks (`check_gated_exits`).
+  A `RoomExit` with the bool property `dormant` = true is a **gated exit** ([D206](DECISIONS.md#d206-a-rooms-exit-can-be-shut-until-a-lever-opens-it-852-2026-12-06-amends-d123-d72-d105)): its portal is not drawn and the exit does nothing until the room's one `Trigger` whose `target` is the exit's object id is pulled; the portal then grows over 1 s and the exit goes live when it has grown. It is shut again on every entry of the room (a death, a restart, a collection return). Only a linear room may have one: a side room's dormant exit fails the load, and so does the last room's (it ends the level) and a dormant exit with no or with two lever `Trigger`s. `check_tiled_links.py` mirrors both checks (`check_gated_exits`).
 
 The game draws a portal on both kinds of way out; the map authors none ([D123](DECISIONS.md#d123-a-portal-marks-every-room-exit-and-a-ripple-marks-the-room-change-552-553-2026-11-22)).
 A violet one is centred on every `RoomExit`. An amber one marks the level end ([#605](https://github.com/jlogicgames/edgard_in_kimeria/issues/605)): in a level without
@@ -121,7 +137,7 @@ from the start body, so a respawn never sends the hero back at once, and at leas
 (`check_decoys`) check the 24 px and the room; the script also checks the 96 px. It is a standing place like the entrance and the exit: no trap's or monster's load check lets a danger area cover it. The card says where it stands (room x 16-24 in `forest-copse-den` and `forest-1-guard-cave`, 16-32 in `forest-fork-den`).
 
 **Where the hero stands ([D290](DECISIONS.md#d290-the-hero-stands-where-the-game-puts-him-1010-2026-12-16-details-d205-d209)).** `RoomStart` and `DecoyStart` are the top-left corner of his 48 px box; his body is 14 x 28 px inside it, from x + 17
-and y + 20. The body lies inside the room, in no solid, no raised wall and no door, and its feet (y + 48) are on the top of a block or a one-way platform. A point near a wall on its right needs 31 px, not 48 and not 0:
+and y + 20. The body lies inside the room, in no solid, no raised wall and no door, and its feet (y + 48) are on the top of a block, a one-way platform, a lift where it stands at the start, or a falling platform. A point near a wall on its right needs 31 px, not 48 and not 0:
 the way back from `forest-verge-den` was set 4 px from the wall, so the wall pushed the hero out over the view ([#1010](https://github.com/jlogicgames/edgard_in_kimeria/issues/1010)). In every `RoomExit` and
 `ReturnPortal` he can stand on some floor. `tools/check_tiled_links.py` (`check_standing_places`) and `StandingPlacesTest` check every shipped map.
 
@@ -190,11 +206,11 @@ each starts as a floor strip and two side walls (all six rooms now have their le
 
 The lever room is the sample. Later lessons (#196–#200; all five are built) copy it:
 
-1. **Room.** Fill the existing `forest-0-<lesson>` room (the lever room is 656 px, the ladder room 1024 px, the wall room 944 px, the platform room 960 px, the stone room 848 px and the traps room 800 px; about 650–800 px suits one object, a trap and its hint leads add 190–270 px (D48, D166); every extra empty stretch is walking time with nothing to learn; floor strip y=320, side walls, RoomStart,
+1. **Room.** Fill the existing `forest-0-<lesson>` room (the lever room is 656 px, the ladder room 1024 px, the wall room 944 px, the platform room 960 px, the stone room 848 px and the traps room 800 px; about 650–800 px suits one object, a trap and its hint leads add 190–270 px (D48, D166); every extra empty stretch is walking time with nothing to learn; floor strip y=304 (D144), side walls, RoomStart,
    RoomExit; no enemies, and hazards only in the traps lesson (D40); the last room has a RoomExit like the others, which ends the level). Add only that lesson's objects/collisions. One new element per room, except the four middle rooms of `forest-0`, which also hold one forest trap each after the lever (author decision D42, [D48](DECISIONS.md#d48-traps-in-the-tutorial-rooms-one-new-trap-per-lesson-room)): put the trap first (entrance, trap, lever, object): its hint covers the whole crossing, the next text starts beyond the trap's column, each text has at least about 216 px from its zone start to what it warns about (~1 s of full text at 129 px/s, `HintLeadTest`), and the lesson's object stays within 316 px of the lever's reach (the lesson tests assert one screen), which only the trap-first order allows.
-   **Ceiling:** do not author one. `Level` closes every room from above with an invisible 64 px slab whose underside is the
+   **Ceiling:** do not author one. `RoomGround` closes every room from above with an invisible 64 px slab whose underside is the
    room's top edge (y=0), which was first made so the side walls could not be wall-jumped over the top ([D38](DECISIONS.md#d38-every-room-has-an-invisible-ceiling), #215); walls cannot be grabbed since [D121](DECISIONS.md#d121-the-wall-jump-is-removed-walls-are-solid-and-cannot-be-grabbed-546-2026-11-21), and the slab stays as a guard (it still closes the room from above).
-   Keep the side walls and any ledge walls inside the room (`RoomCeilingTest` checks every room of forest-0, forest-1 and forest-2).
+   Keep the side walls and any ledge walls inside the room (`RoomCeilingTest` checks every room of forest-0 to forest-3).
    The one exception is a cave side room ([D209](DECISIONS.md#d209-every-side-room-is-a-cave-873-2026-12-07-amends-d108-d153-d162-d163-d177-d205)), which authors a solid `cave-ceiling` block (48 px, full width) with the walls butting into it from y 48.
 2. **Object + link.** Put the mechanism in `SpawnPoints` as type `Actionable` with property `type` = `Torch` or
    `Wall` (`check_tiled_links.py` rejects anything else; a moving platform is instead a SpawnPoints `Escalator` with `isVertical`, `offNeg`/`offPos` in 32 px units and `running`=false, linked the same way (the optional bool `startNeg` = true makes it first move toward its `offNeg` end, left or up, instead of toward `offPos`, [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960)); a Torch starts dark with `Intensity` = 0, lit with a
@@ -205,7 +221,7 @@ The lever room is the sample. Later lessons (#196–#200; all five are built) co
    advanced. Stand mechanisms on the floor like the lever (torch y = 288 for a 16 px object over the y=304 floor)
    unless the lesson needs height. Run `python3 tools/check_tiled_links.py`.
 3. **Hint zones** (layer `Hints`, full room height 0–368, inside the room). Horizontally, a room's usable range is
-   between its side walls (x 16–640 for the 656 px lever room; add the room's x offset for later rooms).
+   between its side walls (x 16–640 for the 656 px lever room; every x is room x, from 0).
    One `controls` zone over that whole range gives the live "W: Turn on - Lever" label (D126) near the lever; and
    `message` zones tile the range so every standing position belongs to a hint zone (the text appears after the 0.35 s dwell, not instantly; the first message of a room needs the dwell plus a 0.45 s fade-in, so about 0.8 s). **Place each lesson zone so a continuous walk gives its message about 1 s fully visible before the object is in reach** (`HintLeadTest`; at 129 px/s (D166) that is about 216 px between the zone start and the object's reach, or about 225 px from the hero's start to the first thing the room's first message warns about, so lengthen the approach rather than the rest of the room), because the text needs the dwell and fade-in to be readable, and the HUD keeps it up for 2.5 s after the hero leaves and at least 0.7 s before another message replaces it (D33); a zone that starts at the object is read only after the hero has passed it. **Message zones are position-only:
    they know nothing about object state or whether the player already acted, so every lesson text must be true in every
@@ -231,7 +247,7 @@ The lever room is the sample. Later lessons (#196–#200; all five are built) co
 
 Authoring recipe for `FallingBranch` and `FallingStone` (rule: [D45](DECISIONS.md#d45-falling-traps-the-position-triggered-branch-and-stone)); placed in `forest-0` by #235 (D48): one branch in the wall room, one stone in the platform room.
 
-- **Objects (SpawnPoints):** the object rectangle is the hanging position and the lethal footprint (branch 32x16, stone 16x16). Properties `zoneX`, `zoneY`, `zoneWidth`, `zoneHeight` (absolute world px, inside the same room), stone only `skin` (default `forest`). **A stone's y is the top of its 24×8 loose-overhang lip** (#360, the stone's at-rest cue), because a trap acts from where it is drawn (D194, #792): the stone appears at the lip's top edge and falls from there, so put the object where the lip should hang: under a block over the stone (`forest-0-platform` y 112, `forest-2` y 48 and 96 in the world). A stone that starts in the off-screen top band (rooms are 8 px taller than the view) draws its lip at the camera's top edge, y 8. The stone must hang from something (D45, widened by D194): the room top, directly under a solid block, or directly under a drawn background tile row over its column (with open air in the row below), and its lip must end above the landing floor. The old property `lipTop` is gone: a map that carries it fails the load. A falling trap reads no other property: a misspelled key (`liptop`) fails the load. In a `forest-2` map the `SpawnPoints` layer is drawn 16 px up (`offsety` -16), so the file's y is 16 more than the world's. `tools/check_tiled_links.py` checks them.
+- **Objects (SpawnPoints):** the object rectangle is the hanging position and the lethal footprint (branch 32x16, stone 16x16). Properties `zoneX`, `zoneY`, `zoneWidth`, `zoneHeight` (absolute world px, inside the same room), stone only `skin` (default `forest`). **A stone's y is the top of its 24×8 loose-overhang lip** (#360, the stone's at-rest cue), because a trap acts from where it is drawn (D194, #792): the stone appears at the lip's top edge and falls from there, so put the object where the lip should hang: under a block over the stone (`forest-0-platform` y 112, `forest-roost` y 92 in the world and 108 in the file). A stone that starts in the off-screen top band (rooms are 8 px taller than the view) draws its lip at the camera's top edge, y 8. The stone must hang from something (D45, widened by D194): the room top, directly under a solid block, or directly under a drawn background tile row over its column (with open air in the row below), and its lip must end above the landing floor. The old property `lipTop` is gone: a map that carries it fails the load. A falling trap reads no other property: a misspelled key (`liptop`) fails the load. In every map of `forest-2` to `forest-4`, caves included, the `SpawnPoints` layer is drawn 16 px up (`offsety` -16), so the file's y is 16 more than the world's (`forest-0` and `forest-1` have no offset). `tools/check_tiled_links.py` checks them.
 - **Trigger zone vs lethal column:** the lethal column is the object's x-range from the object down to the floor. **Load checks (Java and `check_tiled_links.py`):** the zone must overlap the column's x-range and the 28 px above the floor (the hero's body, D166), must not arm the trap at the room entrance while the hero stands in the column, and a stone must start at the room top, under a solid block or under a drawn tile row (D194); no lever-raised `Wall`, `Escalator` or `FallingPlatform` may stand in the fall. Start the zone **up to 16 px before the column** and let it cover the first part of it ("under the foliage"): a hero who keeps walking is clear of the column about 0.3 s before the branch starts to fall (the tested fixture: zone x 144-192, column x 160-192, the 14 px body at 129 px/s, D166; with the assist 0.7 s; 0.2 and 0.6 s with the 11 px body at 100 px/s before D166). A zone that starts further before the column makes the pass tighter (at 32 px the margin is about 0.2 s; it was 0.05 s before D166) because the hero has farther to run after the trigger. The zone's top may start at the object's height and must reach the floor, because the hero's body box (28 px tall on the floor, D166) has to overlap it.
 - **Minimum margin:** a walker must not be hit at the branch: he clears the column after the branch starts to fall (0.08 s after, at the default 0.4 s warning) and is saved by the flight time, at least 0.3 s (the loader refuses a drop under about 41 px); pinned by `FallingTrapsTest.aNaturalWalkIsNeverHitAndClearsTheColumnJustAsTheBranchFallsByDefault`. The former rule, clear of the column 0.15 s before the fall, no longer holds (D172). Do not place a trap where the only way out of the column is blocked (a wall, a pit) within 0.4 s.
 - **Branch placement:** hang the bottom of the branch at least 24 px above the floor, but for readability 48 px or more (a standing hero's body is 28 px tall, D166); there must be a tree it grows from so the branch reads as part of it: a `Decor:trunk` behind the branch's root, topped by a `Decor:crown` hung from the room top (forest-0-wall, #421). A resting branch does not block or hurt.
@@ -250,7 +266,7 @@ Authoring recipe for `ExplosiveStump` (16x16) and `ExplosiveRoot` (16x24), which
 - **Choice rule (author, D42/D47):** on a required path an explosive offers *pay with ammunition from a distance (fireball, or a thrown stone for free)* or *the riskier bypass (jump over it)*; the required route never needs ammunition (D26). The validator guarantees the bypass; the author guarantees the player can see both answers. If you also want a higher ledge route, add it as an extra: the validator does not trace routes, so it never replaces the floor bypass.
 - **Fairness numbers to keep:** the blast square reaches 32 px either side of the centre, so a hero 33 px or more from the centre (body edge) is safe; since D172 a hero who walks on through a lit stump is caught (he is clear only with the assist), and turning back works only within 0.05 s of the touch; a jump passes. A hit from afar gives the full warning, so a hero standing within 32 px of the centre must still step away.
 - **Hint advice for #235:** a position-only zone that starts at least 216 px before the trap and says the rule of the trap (not its state), e.g. "A touched stump smokes, then explodes. Jump it or run clear" (`HINT_TRAP_STUMP`, D97 formula). Where the lesson teaches the choice (the stone room in the tutorial plan), add a second sentence that a thrown stone or a fireball sets it off from afar, in all five languages, at most two lines at 200 px. Do not say "the stump is dark/lit"; zones know nothing about the trap's state.
-- **Tests to copy:** `ExplosiveTrapsTest` (headless, fixtures `explosive-test.tmx`, `explosive-shield.tmx` and the `explosive-bad-*` maps: `corridor`, `pit`, `pillar`, `entrance`) and `TrapsLessonTest` for a real room. The `Bomb` type is separate (D51), has its own sprite (`trap-bomb`, D60) and shader blast, and still loads (`forest-2.tmx` has one) but is not used for new rooms.
+- **Tests to copy:** `ExplosiveTrapsTest` (headless, fixtures `explosive-test.tmx`, `explosive-shield.tmx` and the `explosive-bad-*` maps: `corridor`, `pit`, `pillar`, `entrance`) and `TrapsLessonTest` for a real room. The `Bomb` type is separate (D51), has its own sprite (`trap-bomb`, D60) and shader blast, and still loads (`Spawner.TYPES`; no shipped map has one since D128, the tests use `bomb-test.tmx`) but is not used for new rooms.
 
 ## Transition and retry
 
@@ -328,9 +344,9 @@ counter likewise rolls back to its room-entry value, preserving previous rooms'
 coins. Artifact sprites and rollback use this same bookkeeping; the optional healer bargain
 consumes the forest recipe once (#84), keeping collection identities separate from inventory.
 Restart Level resets all rooms and the level-entry coin count.
-Entering a room saves it: Continue opens it as a death in it would ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). A dev-mode TMX reload keeps the player
-in the room containing its position; if that position was removed from the map,
-it falls back to the first entrance.
+Entering a room saves it: Continue opens it as a death in it would ([D226](DECISIONS.md#d226-entering-a-room-saves-the-run-2026-12-11-amends-d6-d8-d205)). A dev-mode reload (an edited `.tmx`, `.tsx` or `.level`) keeps the player
+in the room of that name at the same position; if the room or the position is gone,
+the level opens at its first entrance.
 
 <a id="every-room-gives-something-new-d72"></a>
 
@@ -338,7 +354,7 @@ it falls back to the first entrance.
 
 Rule: [D72](DECISIONS.md#d72-every-room-gives-the-player-something-new), from playtest remark F20
 ([PLAYTEST_1.md](PLAYTEST_1.md)). Each room introduces, develops or combines at least one element the player has not
-met **in that form**, counted in play order (`KimeriaGame.LEVEL_NAMES`, then each map's room order):
+met **in that form**, counted in play order (`KimeriaGame.LEVEL_NAMES`, then each level's list):
 
 - **Introduce:** the first sighting of a mechanic, enemy, trap, pickup, interaction or view.
 - **Develop:** a known element under a condition that **changes the answer** (a crumbling support now over a lethal
@@ -360,7 +376,7 @@ new view or reward.
 what it introduces, develops or combines (element ids from the card file's registry), the mastered-route and
 first-learning targets of D19, the retry cost and the D26 notes. Then build the map with the recipes in this
 document, measure, and fill the measured times in. A forest room also gets its foreground
-([kimeria-parallax](../.agents/skills/kimeria-parallax/SKILL.md), the lists in `tools/parallax_game.py`) and passes
+([kimeria-parallax](../.agents/skills/kimeria-parallax/SKILL.md), placed in Tiled in the room's own groups) and passes
 `validateParallax`: from 736 px wide it is not left empty in the middle
 ([D153](DECISIONS.md#d153-the-middle-of-a-long-forest-room-is-not-left-empty-spread-hanging-pieces-and-rising-stems-664-2026-11-27-amends-d113)). The skill `kimeria-room-design` (`.agents/skills/`) is the
 checklist. A new Tiled object type gets a registry row in the same change.
@@ -528,7 +544,7 @@ text. Times are the zero-charge mastered routes of the room tests, pinned within
   trigger zone, acting `BURST`, D109) and `forestCanopyTheThornVine` (x 1848, acting `SWING_LEFT`).
 - `forest-entry`'s mastered route jumps the cover and stomps the YellowMob, which stands about 40 px short of the cover when the hero is
   airborne (it stops chasing a hero who is not at its height); the pocket test shows the mob charging a hero who stays behind the cover.
-  History: until [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947) moved its coins to `forest-copse-den`, the all-coins route (12.02 s since D128; 12.05 s before it, 10.40 s before that) waits on the ground while Bat 41 is within 40 px (`RoomReplayTest.batClose`): the coins at
+  History: until [#947](https://github.com/jlogicgames/edgard_in_kimeria/issues/947) moved its coins to `forest-copse-den`, the all-coins route (12.02 s since D128; 12.05 s before it, 10.40 s before that) waits on the ground while Bat 41 is within 40 px (a `RoomReplayTest` helper, `batClose`, since removed): the coins at
   x 336 (floor) and x 368 (platform 3) lie under and beside the Bat's column: a hero who wants them waits under the Bat, a risk-and-reward choice.
 - `forest-walls`' route swords the YellowMob rather than stomping it from wall 45 (7.45 s against the estimate of about 8.8 s). Since #545 (D116) the wall jump is gone: the route climbs a tree, leaps on to the second wall and stomps both mobs (5.55 s, `ForestWallsRoute`; `ForestWallsTest` asserts that both die to the stomp and bounce, never the sword), and the room has no first-meeting pocket.
 - **The thorn vine's retry (phase retimed).** The vine is now beat 3, so D105 asks a retry of at most 6 s. With `phase` 0 the cheapest death
@@ -539,14 +555,14 @@ text. Times are the zero-charge mastered routes of the room tests, pinned within
   hit (`Forest2TrapsTest.theCheapestDeathAtTheVineOnTheMasteredPaceIsPinned`, asserted at most 6 s). The vine swings all the time and is in view (any part of its sweep) for
   **4.90 s** before the mastered hero's body reaches its swept area, more than its 4.5 s period, swinging both ways to its full amplitude
   (`Forest2TrapsTest.theVineIsSeenSwingingForAFullPeriodBeforeTheMasteredHeroCanReachIt`); its whole sweep is in view for 2.27 s of that. The mastered route stays 9.48 s (1.90 s per beat); the
-  fungus pocket and every other pin are unchanged. `forest-canopy` left `FIRST_MEETING_GRANDFATHERED`, which is now empty (ceiling 0, with batch 3).
+  fungus pocket and every other pin are unchanged. `forest-canopy` left `FIRST_MEETING_GRANDFATHERED`, which was then empty (ceiling 0, with batch 3) and has since been deleted.
 
 ## forest-entry entrance moved for density (#617, D172)
 
 The halved warnings shortened `forest-entry`'s mastered route from 6.38 to 5.97 s: 1.49 s for each of its four beats, under
 D105's 1.5 s. On 2026-11-30 the author chose to fix the room and keep the rule. In `forest-2.tmx` the `RoomStart` (id 89) and
 the `Player` spawn (id 3) moved from x 40 to **x 34**. The foreground reed stem at the room's left edge (`rise-reeds`, id 1539,
-and its foot 1540; `MIDDLE` in `tools/parallax_game.py`) moved 1 px left, from x -40 to x -41, because it came within rule B's
+and its foot 1540) moved 1 px left, from x -40 to x -41, because it came within rule B's
 margin of the hero at the new start (`validateParallax`). No beat, hazard, solid, exit or pocket moved. Real input, hazards on,
 three identical attempts each (`RoomReplayTest`):
 
@@ -580,7 +596,7 @@ Evidence limit: scripted routes only.
 is not on the required route, which walks the floor under it). Bat 43 moved from x 512 to x 672 (`offNeg` 1, `offPos` 0: patrol x 656-688)
 so that the leg-hold's first meeting has 96 px of clearance. The mastered route stands at x 478 (hero centre, 16 px short of the teeth)
 until the jaws snap empty, then walks over them shut: **8.37 s** required (6.83 s before, `RoomReplayTest`, three identical attempts), 4 beats
-at 2.09 s per beat, 12.02 s all coins. The leg-hold is beat 3, reached at about 4.6 s (pinned by `RoomReplayTest.theLegHoldRetryIsAboutFourSeconds`) (the retry of a death at its teeth); its pocket is pinned by
+at 2.09 s per beat, 12.02 s all coins. The leg-hold is beat 3, reached at about 4.6 s (pinned in the route test of `RoomReplayTest` as the card's retry) (the retry of a death at its teeth); its pocket is pinned by
 `FirstMeetingPocketTest.forestEntryTheLegHold`. The `Bomb` is gone from the map; its two gameplay tests run on `bomb-test.tmx`.
 `forest-fissure`: both `EmberFissure` objects (ids 151, 152) became `LanceRoot` with the same properties, so every number of the room is unchanged
 (`ForestFissureTest`, `RoomReplayTest` 9.30 s at the time; #705 re-measured it). Cards: [ROOM_CARDS.md](ROOM_CARDS.md), [TRAPS.md](TRAPS.md).
@@ -640,7 +656,7 @@ The floor decor installer (`tools/floor_decor.py`) lays mushrooms and sticks on 
 on a tread at one of those heights can measure a body under the decor floor of 0.08 against the far scenery (`check_contrast.py`, `validateContrast`: 0.070 to 0.077 for
 a curled and a forked twig in `forest-tumble`, `forest-wolfrun` and `forest-quill`). Where a stair of the rework would carry one, that tread is **one column wide (16 px)**:
 the 14 px hero still stands on it and the installer lays nothing there. No gate is relaxed and no piece is exempted. Built this way: the third tread of the stairs of
-`forest-tumble` (x 13920) and `forest-wolfrun` (x 19632), and the first step of `forest-quill` (x 832 to 848 of the room); a hero may also hop over such a tread, as the scripted
+`forest-tumble` (room x 272) and `forest-wolfrun` (room x 944), and the first step of `forest-quill` (x 832 to 848 of the room); a hero may also hop over such a tread, as the scripted
 route of `forest-wolfrun` does. The installer's turn counter moves every later stick when one is placed or lost, so after any change of a floor run `python3 tools/floor_decor.py`
 and `validateContrast` again and read the floor pieces by name, not only the room that changed.
 
@@ -760,8 +776,8 @@ Reproduce all five measurements with:
 ```
 
 These are **headless gameplay measurements**, not a recorded human playtest.
-Texture/font rendering and camera drawing are omitted; the shipped `forest-1.tmx`
-is loaded as is (until #430 an alias skipped its decorative sky and rain).
+Texture/font rendering and camera drawing are omitted; the shipped level
+was loaded as is (then `forest-1.tmx`; until #430 an alias skipped its decorative sky and rain).
 Map contents and all gameplay objects are retained.
 This measures the replay cost at 60 fps. The author has since played the rooms by hand and
 accepted visual readability and input comfort for the test version (2026-10-20, #75);
@@ -872,7 +888,7 @@ Keep a rhythmic trap within one screen of its approach so the hero can watch it 
 **Hint zone advice for #235.** Put a `Hint` zone before the trap (a full crossing length back)
 whose text names the tell, not the answer: the cap swells before it bursts, wait for the cloud
 to clear; the vine is only dangerous low, pass while it is swung to the side. Add no text before
-the hero can see the trap move. No hint text exists yet; #235 adds it.
+the hero can see the trap move. The puffball and the vine have no hint text of their own; the tutorial's trap hints are `HINT_TRAP_PLATFORM` and `HINT_TRAP_STUMP` (#235, D48).
 
 ## Teaching order and walkthrough (#73/#75)
 
@@ -920,7 +936,7 @@ layer offset that this text already includes in the visible position).
 | 1152 | RedMob (id 60), range 1120-1232 | Sword or stomp (the mastered route swords it since #947); first met in `forest-1` |
 | 1248-1280 | RoomExit | |
 
-Foreground (#545): the room's `roots-curtain` moved from x 20 to x 290 in `tools/foreground_forest_2.py`. At x 20 it hung over branches A1 and A2 (room x 96-176) and `parallax_mock.py --check --game` failed rule B ("covers Platform"); at x 290 it covers nothing. The installer also renumbers every foreground object id after the map's highest object id (198-229 became 236-267): its output must equal the map byte for byte (`test_parallax_game`), and no test or doc names those ids.
+Foreground (#545): the room's `roots-curtain` moved from x 20 to x 290 in `tools/foreground_forest_2.py` (the installer is `tools/parallax_game.py` today). At x 20 it hung over branches A1 and A2 (room x 96-176) and `parallax_mock.py --check --game` failed rule B ("covers Platform"); at x 290 it covers nothing. The installer also renumbers every foreground object id after the map's highest object id (198-229 became 236-267): its output must equal the map byte for byte (`test_parallax_game`), and no test or doc names those ids.
 
 (Historical, #73.) The bomb used to sit 4 tiles from the start inside the first YellowMob's patrol, so stomp
 and bomb were the first two things met and overlapped. The bomb is now about 470 px
@@ -971,7 +987,7 @@ re-measured every route on this layout
 with real input and hazards on, three identical attempts each: `forest-entry` 16.27 s
 required / 20.00 s all coins, `forest-canopy` 5.00 s / 5.00 s, `forest-1` 11.58 s, and the
 collection returns 14.78 / 14.25 s, unchanged from the table above. The new test
-`forestIntroducesStompBombAndFallingPlatformOneAtATime` fails on the previous layout and
+`forestIntroducesStompTheLegHoldAndFallingPlatformOneAtATime` fails on the previous layout and
 guards the order (a YellowMob before the bomb), the 150 px gap between the bomb and any
 walking enemy, no falling platform in the entry room, and a lone falling platform
 without a bomb or walking enemy nearby in the canopy.
@@ -1081,8 +1097,8 @@ keeps this rule; no persistent lesson-completion flags are introduced.
 added optional entrance objects 116 (stone), 117 (portable torch), 118 (trigger)
 and 119 (linked light). Collision geometry, enemies and collection identities are
 unchanged. See [the control contract and dependencies](DIRECTIONAL_CONTROLS.md).
-`Stone` and `CarryableTorch` are supported SpawnPoints types; give each a unique
-ID and a 12 × 12 rectangle inside its owner room. Decorative `Torch` remains
+`Stone` and `CarryableTorch` are supported SpawnPoints types; give each an ID unique
+in its room and a 12 × 12 rectangle inside it. Decorative `Torch` remains
 stationary; portable torches use the explicit new type. Their secured position and state
 resume on collection return and roll back to the latest secured snapshot on death; they do
 not enter persistent inventory. This replaces the earlier reconstruction rule from D23.
@@ -1175,6 +1191,8 @@ the boss-room exit. This is not a human readability/balance playtest, an unassis
 complete run, or a desktop-renderer check. Manual pickup-hint/second-level readability
 acceptance remains in [PRE_RELEASE_TODO.md](PRE_RELEASE_TODO.md).
 
+<a id="ladder-practice-revision-99"></a>
+
 ## Ladder practice revision (#99, historical)
 
 **Removed from the shipped map (2026-11-17, [#376](https://github.com/jlogicgames/edgard_in_kimeria/issues/376)).** Ladder 123 and its lever 124 are gone from
@@ -1204,7 +1222,7 @@ ladder foot; it is not a taught mechanic here. This is a scripted check, not a h
 Current `forest-3.tmx` (now `forest-2.tmx`) SHA-256: `df609760fe2f15f8d34995117c579c99ab19052fee0819b4295a1b3af6827a2a`.
 Map update (#194, 2026-11-04): the file was `forest.tmx` before this rename. Map-level properties
 `fireflies`, `healerBeforeBoss`, `ingredients` and `tutorialRoom` now configure the level
-([D32](DECISIONS.md#d32-forest-level-order-and-identity)); no geometry changed. Current SHA-256:
+([D32](DECISIONS.md#d32-forest-level-order-and-identity); since D286 `healerBeforeBoss`, `ingredients` and `coinPrice` are `property` lines of the level's `.level` list and `fireflies` stays a property of each room's map); no geometry changed. Current SHA-256:
 `c973dfe7890fde3dad0afb063b729c59aadf03b12577fc01f9507a813cf5b01d` (earlier hashes in this file name the old `forest.tmx`).
 Hint update (#195, 2026-11-04): `tutorialRoom` was replaced by a `Hints` layer with one `controls` zone over room 0
 ([D33](DECISIONS.md#d33-the-forest-0-tutorial-level-and-map-authored-hints)); geometry unchanged. Current SHA-256: `1beda5c49f3f27d973a6ff918e50d886f36b840f59890dd25e05f10d4550f4fe`.
@@ -1304,7 +1322,7 @@ Times are scripted-hero measurements, not playtests.
 | `forest-1-lever` | one new solid, collision 12: a hanging post x 4688-4704, y 0-256 (from the ceiling, rows 0-15 of the play tiles), between the lever slab and the ladder; the room's tree and crown (ids 888, 889) 56 px left, clear of it; slab, lever, ladder and exit ledge unchanged | a coyote leap off the slab came 16 px from the raised ladder; it now stays 55 px short (48 asked). The post leaves 48 px of floor walk under it, reaches the ceiling so that it does not read as floating (seen in the web build), and no crown pixel lies on it; the ladder stays 192 px from the lever | 7.45 s (7.48; the room test measures it, 8.43 when built) |
 | `forest-1-spider` | snail 168 `offPos` 1 to 0; `RoomExit` 162 x 7920 to 7952 | a walker met the snail facing away; the stone landed after the exit | 9.57 s (11.53) |
 | `forest-1-bramble` | nothing | - | 9.02 s (9.47) |
-| `forest-1-climb` | lift 167 `offNeg` 0 to 0.25 (top y 72); after review the steps: one-way step 158 x 8176 y 256 (32 wide) to x 8208-8272 y 272 (64 wide, its right half under the second step), and step 159, a one-way platform x 8240 y 224, is now a solid block of the same size and place (tiles 26 and 28) | a hero waiting under the lift escaped at four pauses; a jump from the first step landed on the block (64 px up, the jump 77) and one from the floor caught the one-way second step (a one-way platform also catches feet that come within its 16 px at the apex, so its reach is 93 px), so either step could be skipped. Now the block is 80 px over the first step and the solid second step 80 px over the floor (`Forest1ClimbTest.noJumpSkipsAStep`, four frame rates) | 11.78 s (13.33); retry cost 7.05 s (6.65 before D166, 9.03 with the first re-tune), accepted by the author 2026-11-29; a post hangs from the ceiling at x 8160-8176 down to y 192 (collision 1184, tiles 29 and 63), where the snail's 227 px gob splats instead of falling on the entrance |
+| `forest-1-climb` | lift 167 `offNeg` 0 to 0.25 (top y 72); after review the steps: one-way step 158 x 8176 y 256 (32 wide) to x 8208-8272 y 272 (64 wide, its right half under the second step), and step 159, a one-way platform x 8240 y 224, is now a solid block of the same size and place (tiles 26 and 28) | a hero waiting under the lift escaped at four pauses; a jump from the first step landed on the block (64 px up, the jump 77) and one from the floor caught the one-way second step (a one-way platform also catches feet that come within its 16 px at the apex, so its reach is 93 px), so either step could be skipped. Now the block is 80 px over the first step and the solid second step 80 px over the floor (`Forest1ClimbTest`, then `noJumpSkipsAStep`, since #973 `noJumpFromTheFloorReachesTheBlock`; four frame rates) | 11.78 s (13.33); retry cost 7.05 s (6.65 before D166, 9.03 with the first re-tune), accepted by the author 2026-11-29; a post hangs from the ceiling at x 8160-8176 down to y 192 (collision 1184, tiles 29 and 63), where the snail's 227 px gob splats instead of falling on the entrance |
 | `forest-1-route` | shelf spider 150 slab leg 80 to 56 px; after review `RoomStart` 47 x 1344 to 1288 | the walker passed the drop column before the spider was back at the lip; the snail's 227 px line crossed the entrance body | 10.72 s (11.02) |
 | `forest-1-guard` | puffball 77 `phase` 2.52 to 2.82 | the faster walk meets the cloud at the same cycle point as before (D68) | 5.22 s (6.50) |
 | `forest-1-hive` | ledge spider 183 x 6736 `offPos` 1 to x 6752 `offNeg` 0.5 | a hero walking on was no longer bitten | 8.32 s (8.85) |
@@ -1383,7 +1401,7 @@ the map's: **world Y grows downward**, the floor top is y = 320, `y` of an objec
 (`y = 320 - height` for a trap standing on the floor), a larger y is lower on screen.
 Map hashes: before the change `forest-1.tmx` SHA-256 `4363b8d4cb3e80ef6990338aa8de03ab5166422e8b890463ef37ec88be5fe400`
 (`git hash-object` `fb591412b9de`); after `e4503a4c845355ddadc5d74b9d9b8b9176d1f611e5c502b632f3648bec035013`
-(`0b199000a3fe`) before the final PR; recompute with `shasum -a 256 assets/tiles/forest-1.tmx` if the map changes again.
+(`0b199000a3fe`) before the final PR; the file `forest-1.tmx` is gone (D286), so these hashes cannot be recomputed.
 Preview with the placed objects and zones: [forest-1-trap-placement.png](references/forest-1-trap-placement.png) (a schematic drawn from the map and tileset, not a game screenshot).
 
 ### What the level is
@@ -1760,6 +1778,8 @@ Object positions are on the room card.
 - D26: no lever, support or one-shot object on the route; a retry rebuilds the wolf calm at its start.
 
 
+<a id="forest-2-copse-rooms-855-d205"></a>
+
 ## forest-3 copse rooms (#855, D205)
 
 `forest-copse`, x 6816-8736 (1920 px, three screens), floor top y 304, side walls at x 6816-6832 and x 8720-8736; appended at the map's end after `forest-ridge`
@@ -1793,7 +1813,7 @@ tests `ForestCopseTest` and `ForestCopseDenTest`.
 
 Built by [#418](https://github.com/jlogicgames/edgard_in_kimeria/issues/418) after the D84 playtest of 2026-11-17: the author pulled the `Route` lever of the route room, saw only the ladder react, did not notice the lift stop and thought the room impassable. By the author's decision of the same day, a short teaching room stands between `forest-1-traps` (room 2 since #375) and `forest-1-route`: one lever, two mechanisms next to it, both in view at the moment of the pull, and a mistake that costs nothing. The card is written first ([rooms/forest-1-lever.md](rooms/forest-1-lever.md)); the rule and the split between the author's decisions and the agent's are in [D86](DECISIONS.md#d86-forest-1-gets-a-lever-lesson-room-one-lever-a-ladder-and-a-lift-in-opposite-states-418-2026-11-17). **Author check, not a novice playtest:** the numbers below are from a scripted hero with real keyboard input; the author played the room on desktop on 2026-11-17 and confirmed that everything is clearly visible (see D86).
 
-Coordinates are the map's: **world Y grows downward** (floor top y = 320, `y` is an object's top edge, a smaller y is higher on screen). **Placement:** the room is authored after the end of the map, at x 4320-4960 (the map grew from 270 to 310 tiles, `nextobjectid` 115, the level `Deadline` from 6176 to 6816 px), and is listed in the `Rooms` list between `forest-1-traps` and `forest-1-route`, which sets the play order (mob, traps, lever, route, guard, tree), exactly as #375 did for `forest-1-mob`: no existing object, collision or tile moved. SHA-256 before `c5acdc5a30bac873735246ccda12cdd5edbcf5ea1dc96a238d9cd0f7058ec9b8` (origin/main after #429), after `4b9ced293cad0e9c61bd770bbf4edddbce94ac166f57d23bff3f4ff42d9a3f64` (recompute with `shasum -a 256 assets/tiles/forest-1.tmx`; the hash moves with later edits). Checked by script: every object and tile column of the old map is unchanged (the first 270 columns are identical, every old object is identical except the `Deadline`'s width) and only the 11 new objects (ids 104-114), the 40 appended columns and the three `Rooms` entries are new.
+Coordinates are the map's: **world Y grows downward** (floor top y = 320, `y` is an object's top edge, a smaller y is higher on screen). **Placement:** the room is authored after the end of the map, at x 4320-4960 (the map grew from 270 to 310 tiles, `nextobjectid` 115, the level `Deadline` from 6176 to 6816 px), and is listed in the `Rooms` list between `forest-1-traps` and `forest-1-route`, which sets the play order (mob, traps, lever, route, guard, tree), exactly as #375 did for `forest-1-mob`: no existing object, collision or tile moved. SHA-256 before `c5acdc5a30bac873735246ccda12cdd5edbcf5ea1dc96a238d9cd0f7058ec9b8` (origin/main after #429), after `4b9ced293cad0e9c61bd770bbf4edddbce94ac166f57d23bff3f4ff42d9a3f64` (of the old `forest-1.tmx`, gone since D286). Checked by script: every object and tile column of the old map is unchanged (the first 270 columns are identical, every old object is identical except the `Deadline`'s width) and only the 11 new objects (ids 104-114), the 40 appended columns and the three `Rooms` entries are new.
 
 ```
 local x/16  0123456789012345678901234567890123456789   (room 3 only; x = 4320 + 16 * column)
@@ -1852,7 +1872,7 @@ First-learning time (the 60 s hypothesis) was not measured: that needs a person 
 
 Built by [#187](https://github.com/jlogicgames/edgard_in_kimeria/issues/187) (part of [#103](https://github.com/jlogicgames/edgard_in_kimeria/issues/103)) from the author's placement decision of 2026-11-15: the room is **appended** to `forest-1`, after the trap course, and the level `Checkpoint` moved to its end; the combination room ([#104](https://github.com/jlogicgames/edgard_in_kimeria/issues/104), "forest-1 guard room" below) was then appended after it: this room's checkpoint became a `RoomExit` (2048, 112, 48 x 32, the same x, so its times did not move). The author then decided that a **one-shot element** is needed, after which the reward is lost until Restart Level (2026-11-15); the room was revised in a second commit of the same PR. Rule and rationale: [D67](DECISIONS.md#d67-forest-1-grows-a-route-room-one-lever-two-supports-in-opposite-states-and-a-one-shot-step-to-the-refill-187-2026-11-15). **Author check, not a novice playtest:** the numbers below are from a scripted hero with real keyboard input; the author played the room on desktop on 2026-11-17 and confirmed that everything is clearly visible (see D67).
 
-Coordinates are the map's: **world Y grows downward** (floor top y = 320, `y` is an object's top edge, a smaller y is higher on screen, `y = 320 - height` for something standing on the floor). `forest-1.tmx` is now 132 x 23 tiles (2112 x 368 px), a `Rooms` layer was added, `nextobjectid` is 60. SHA-256 before `e5160f69b69e254e71497609835a8047a993732be202f836f3b6c626e22642c3`, after `4070e78bd247525efa8e6c6f68cbded20a71d3e024539ca24a59427f54607519` (recompute with `shasum -a 256 assets/tiles/forest-1.tmx`).
+Coordinates are the map's: **world Y grows downward** (floor top y = 320, `y` is an object's top edge, a smaller y is higher on screen, `y = 320 - height` for something standing on the floor). `forest-1.tmx` is now 132 x 23 tiles (2112 x 368 px), a `Rooms` layer was added, `nextobjectid` is 60. SHA-256 before `e5160f69b69e254e71497609835a8047a993732be202f836f3b6c626e22642c3`, after `4070e78bd247525efa8e6c6f68cbded20a71d3e024539ca24a59427f54607519` (of the old `forest-1.tmx`, gone since D286).
 
 ```
 local x/16  0123456789012345678901234567890123456789012345678901   (room 2 only; x = 1280 + 16 * column)
@@ -1929,7 +1949,7 @@ Since [#960](https://github.com/jlogicgames/edgard_in_kimeria/issues/960) (2026-
 
 Built by [#104](https://github.com/jlogicgames/edgard_in_kimeria/issues/104) (part of [#103](https://github.com/jlogicgames/edgard_in_kimeria/issues/103)) on top of the route room (#187, PR #334): the third room of `forest-1`, appended after `forest-1-route` by the author's decision of 2026-11-15; the level `Checkpoint` moved to its end, and since #349 (D80) it stands on the tree room's crown and this room ends at a `RoomExit` at the same x (the times below are unchanged). Rule, finding and rationale: [D68](DECISIONS.md#d68-forest-1-grows-a-guard-room-a-redmob-in-a-low-tunnel-under-a-spore-cloud-and-a-roof-route-with-a-refill-104-2026-11-15). **Author check, not a novice playtest:** the numbers below are from a scripted hero with real keyboard input; the author played the room on desktop on 2026-11-17 and accepted it as it is (see D68). The room was revised twice after review (see "Finding"); the final layout follows the author's request to add a second threat next to the RedMob.
 
-Coordinates are the map's: **world Y grows downward** (floor top y = 320, `y` is an object's top edge, a smaller y is higher on screen). `forest-1.tmx` is now 180 x 23 tiles (2880 x 368 px), `nextobjectid` 79. SHA-256 before (PR #334) `4070e78bd247525efa8e6c6f68cbded20a71d3e024539ca24a59427f54607519`, after `cefc011bd9448e234dbcb6db40151016d3d3aff03bdde435255859f728ee6c46` (recompute with `shasum -a 256 assets/tiles/forest-1.tmx`).
+Coordinates are the map's: **world Y grows downward** (floor top y = 320, `y` is an object's top edge, a smaller y is higher on screen). `forest-1.tmx` is now 180 x 23 tiles (2880 x 368 px), `nextobjectid` 79. SHA-256 before (PR #334) `4070e78bd247525efa8e6c6f68cbded20a71d3e024539ca24a59427f54607519`, after `cefc011bd9448e234dbcb6db40151016d3d3aff03bdde435255859f728ee6c46` (of the old `forest-1.tmx`, gone since D286).
 
 ```
 local x/16  012345678901234567890123456789012345678901234567   (room 3 only; x = 2112 + 16 * column)
@@ -1998,7 +2018,7 @@ The floor route (the support-free route: no lever, ladder or other support) runs
 - The floor route needs no support, no lever and no charge; the lever is a reversible toggle and is in reach only on the floor (swept over every x and two heights in both ladder states), so the ladder is never taken from under a hero.
 - **216 runs, 0 failures, no Restart Level:** lever pulled 0, 1 or 2 times, guard alive or dead, refill taken or not, the cloud at four points of its cycle (0, 1.2, 2.3, 3.5 s), hero at the entrance, the ladder's foot, the tunnel's mouth, the ladder's top, the roof, by the refill, or (guard dead) beyond the guard; zero charges.
 - Clearances (asserted, measured over a standing, a jumping and a climbing hero): the lever's reach (x 2246.5-2281.5, y 282.5-320 since #500; 2214.5-2249.5 before) is **91.5 px** from the danger (guard, whip and cloud, x 2373-2420, y 292-320); a climber (x 2290.5-2303.7) is **69.3 px** away (71.5 px before #500); the cloud lies wholly under the roof; a hero 40 px short of the guard stands for 10 s untouched.
-- State boundary: death (the cloud) and room retry on a first visit restore the authored room (guard alive in its place, the puffball's cycle back at its authored phase 2.52 s, ladder raised, lever down, refill back, the unsecured charge rolled back, hero at x 2208; the same route takes the same time twice). A secured room (a forward exit, a healer return; `keepPickups()` and `Level.secureVisit()` in the test) keeps a dead guard dead, a taken refill gone and the ladder as left, and the floor still finishes. Restart Level rebuilds the room from the map.
+- State boundary: death (the cloud) and room retry on a first visit restore the authored room (guard alive in its place, the puffball's cycle back at its authored phase 2.52 s, ladder raised, lever down, refill back, the unsecured charge rolled back, hero at x 2208; the same route takes the same time twice). A secured room (a forward exit, a healer return; `keepPickups()` and `RoomMemory.secure` in the test) keeps a dead guard dead, a taken refill gone and the ladder as left, and the floor still finishes. Restart Level rebuilds the room from the map.
 
 ### Measured (scripted hero, real input; author check, not a novice playtest)
 
@@ -2029,7 +2049,7 @@ The macOS desktop build was built and launched, but not played: screen-control a
 ## forest-1 guard cave (#960, D260)
 
 The side room of `forest-1-guard`, the first cave of the game: card, figures and object places in
-[rooms/forest-1-guard-cave.md](rooms/forest-1-guard-cave.md). Authored at the map's end (x 8640-9280; `forest-1.tmx` is 580 tiles wide), 640 px (D261).
+[rooms/forest-1-guard-cave.md](rooms/forest-1-guard-cave.md). Authored at the map's end (x 8640-9280; the old `forest-1.tmx` was 580 tiles wide), 640 px (D261).
 In the guard room, a one-way `Platform` ledge x 2596-2660 at y 128 (64 px over the roof, top y 192; `StaticPlatform` draws it)
 carries the `DecoyPortal`, x 2612-2644, y 80-128: the roof stays free to walk both ways and a jump up on to the ledge goes in.
 `DecoyStart` x 2671, y 144, is on the roof past the ledge, so that a hero who comes back or continues walks on to the exit.
@@ -2090,7 +2110,7 @@ A fallen branch stays fallen until death or a healer revisit; the branches never
 **Status: approved by the author and implemented** ([D59](DECISIONS.md#d59-forest-2-traps-in-the-approach-to-the-boss-a-thorn-vine-an-exploding-root-and-a-falling-stone)). The issue [#261](https://github.com/jlogicgames/edgard_in_kimeria/issues/261) stays open for the author's check in the running game. Issue:
 [#261](https://github.com/jlogicgames/edgard_in_kimeria/issues/261) (its checklist carries "update this section"). Coordinates are the map's:
 **world Y grows downward**, the floor top is y = 320, an object's `y` is its top edge (a trap standing on the floor has `y = 320 - height`), a larger y is lower on screen. `SpawnPoints` carries a -16 px layer offset: the values below are visible positions, so the Tiled `y` of a `SpawnPoints` object is the value here **plus 16** (the Bomb is Tiled y 320, visible y 304, footprint 304-320).
-Map hash: before the change `forest-2.tmx` SHA-256 `85fa8a48b89767c1b42f34b9f001304359794444460944269b636189785da915`; after `cead205d17bc511d5622e69ca34477c8f657cf6240fb20685041cf5a560acb92` (`git hash-object` `f6c44a6f58cd`); recompute with `shasum -a 256 assets/tiles/forest-2.tmx` if the map changes again.
+Map hash: before the change `forest-2.tmx` SHA-256 `85fa8a48b89767c1b42f34b9f001304359794444460944269b636189785da915`; after `cead205d17bc511d5622e69ca34477c8f657cf6240fb20685041cf5a560acb92` (`git hash-object` `f6c44a6f58cd`); the file is gone (D286), so these hashes cannot be recomputed.
 Preview (schematic drawn from the map, not a game screenshot): [forest-2-trap-placement.png](references/forest-2-trap-placement.png).
 
 ### What the level offered before the change
@@ -2145,7 +2165,7 @@ Walk the canopy as before; pass the vine in a lifted-vine window; **jump the roo
 
 ### Collection returns, boss route and post-boss validation
 
-The healer's collection returns re-enter the canopy and pass the new stretch (times above); since #856 they also pass `forest-fork` (then the room before the boss) and its side room `forest-fork-den`, where the Mushroom lies (`RoomReplayTest`, [rooms/forest-fork-den.md](rooms/forest-fork-den.md)). The boss rules and `POST_BOSS_VALIDATION.md` are unaffected: the boss room is translated by +448 and nothing inside it changes; the victory walk and the guide scene run in the boss room; the F4/F6 debug paths and the "no checkpoint or F5 on a boss map" rule are independent of x. `BOSS.md` carries the moved coordinates (entrance 2640,304; Boss object 2912,304).
+The healer's collection returns re-enter the canopy and pass the new stretch (times above); since #856 they also pass `forest-fork` (then the room before the boss) and its side room `forest-fork-den`, where the Mushroom lay until D262 moved it to `forest-roots` (`RoomReplayTest`, [rooms/forest-fork-den.md](rooms/forest-fork-den.md)). The boss rules and `POST_BOSS_VALIDATION.md` are unaffected: the boss room is translated by +448 and nothing inside it changes; the victory walk and the guide scene run in the boss room; the F4/F6 debug paths and the "no checkpoint or F5 on a boss map" rule are independent of x. `BOSS.md` carried the moved coordinates then (entrance 2640,304; Boss object 2912,304, in the long map's x).
 
 ### Deviations from the plan as approved
 
@@ -2169,6 +2189,8 @@ Lengthen the canopy by 448 px; three traps; both new families (vine and root); n
 
 `forest-0-lever` no longer lights a torch: the lever (id 41, x 376) starts and stops a lift (`Escalator` id 40, x 432, y 256, 32 x 16, vertical, `offNeg` 3, at rest until pulled), a one-way step (id 142, x 400, y 304) and a two-piece ledge (ids 143, 144, x 472-536, y 160) let the curious ride it. The lift's deck bottom is y 272 at rest, so no lift state touches the floor route: the exit stays ungated (D26, D34 amended). The recipe above still holds with `Escalator` as the mechanism: a platform lever is a plain `Trigger` with `target`; the tutorial recipe's "`Actionable` `Torch` or `Wall`" is the list of `Actionable` types only. Hints: `HINT_LEVER_TORCH` ("Use the lever to start the lift or stop it") and `HINT_LEVER_EXIT` keep their key names. Hand-operated objects stay 32 px from ladder zones in every room (D126, `check_ladder_clearance`); `forest-1-guard`'s lever moved from x 2256 to x 2240 for it.
 
+<a id="lore-pages-d194"></a>
+
 ## Lore pages (D199)
 
 A lore page ([D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-six-in-the-forest-777-2026-12-04-amends-d26-d132), [#777](https://github.com/jlogicgames/edgard_in_kimeria/issues/777)) is an optional pickup placed by one rule. The reward is seen from the floor and only the cost is hidden (D71).
@@ -2183,8 +2205,8 @@ A lore page ([D199](DECISIONS.md#d199-lore-pages-are-optional-pickups-on-ledges-
 
 ## forest-fork and forest-fork-den (#856, D205)
 
-The second decoy room (author's slot, 2026-12-05): `forest-fork` (x 10176-11968, 1792 px, about three screens; the last ordinary room of the Forest until [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) put four rooms after it; the exit of `forest-brow` is now the healer's door) and the side room
-`forest-fork-den` (x 11968-12608, one screen) reached through its decoy portal. Cards: [ROOM_CARDS.md](ROOM_CARDS.md). The numbers here are measured on the shipped map.
+The second decoy room (author's slot, 2026-12-05): `forest-fork` (x 10176-11968 of the old level map, 1792 px, about three screens; the last ordinary room of the Forest until [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954) put four rooms after it; the exit of `forest-brow` is now the healer's door) and the side room
+`forest-fork-den` (x 11968-12608 of the old map, one screen) reached through its decoy portal. Cards: [ROOM_CARDS.md](ROOM_CARDS.md). The numbers here are measured on the shipped map; from here they are room x.
 
 - **Long room.** Floor top y 304; `RoomStart` (8, 256); a low bat on x 180-220 (horizontal, y 272), two thorn roots at x 288 and 576, a leg-hold at 430, the snail at 716, a pit at 800-848, a lance root at 928 (phase 2.6 s) under a magpie at 980, the spider at 1080, a pit at 1136-1184, the falling stone at 1216 (a seven-tile dirt block, the lip at y 112), a RedMob at 1312 (x 1280-1344), the flying beetle at 1430 (patrol 1382-1430), the decoy on a one-way ledge
   at x 1600-1664 (top y 240) with `DecoyStart` (1576, 256), the real exit at x 1760-1776. The required route (`ForestForkRoute`, `ForkRoomTest`: ordinary controls, no ammunition, never the decoy) takes **16.53 s** (15.28 s before the pits and the magpie of [#954](https://github.com/jlogicgames/edgard_in_kimeria/issues/954)); it survives every entrance delay from 0 to 420 frames; the worst retry, a death at the

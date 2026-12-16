@@ -22,7 +22,8 @@ Implementation is under `core/src/main/java/com/jlogicsoftware/kimeria/`:
 `entity/Actor.java`, `entity/Hitbox.java`, `entity/enemy/{Enemy,RemainsEnemy,BodyEnemy,FallenEnemy,RedMob,Bat,MosquitoSwarm,Boss}.java`,
 `entity/player/Player.java`, `physics/{CollideBody,CollisionUtils}.java` and
 `world/{Level,RoomGround,RoomFx}.java`. A new monster is one line in `Spawner.TYPES` (`world/Spawner.java`): its check in `world/RoomChecks.java`
-and its maker, which hands it to `add`. A monster never takes the `Level`: `add` gives it `ground` (`RoomGround`: what is solid, the room's edges, its
+and its maker, which hands it to `add`; a broken map for the check in `RoomChecksTest`, a row under "Spawn types that are not traps" in [TRAPS.md](../../../docs/TRAPS.md), one in the
+element registry of [ROOM_CARDS.md](../../../docs/ROOM_CARDS.md) and the type in `Level.GLINT_PROTECTED` go with it (gates ask for these). A monster never takes the `Level`: `add` gives it `ground` (`RoomGround`: what is solid, the room's edges, its
 objects) and `fx` (`RoomFx`: every effect class, the shake, the camera's view); `LevelUsersTest` fails one that names `Level`. Combat ordering lives across Player, enemy and Level updates.
 
 ## A new monster (D100)
@@ -83,7 +84,8 @@ does, a burst or blast does not (the mosquito swarm is the accepted exception: k
    **Hard or soft (D291):** a body rocks only if it lies on something hard and round (a shell, a wing case, stiff spines, a curled chitin belly). Such a monster hands
    the constructor `CORNERS`, the underside of the drawing it rolls on, as its last argument; a soft one hands none and lies still when somebody passes. No flag or hook beside it.
    `update` is `BodyEnemy`'s (guard, then the body or `updateEnemy`); only a monster with a thing still flying (the snail's gob, the magpie's cone) overrides it,
-   moves that first and calls `updateBodyOrEnemy`. `die()` calls `startBody()`. Copy none of that into a new monster.
+   moves that first and calls `updateBodyOrEnemy`. `die()` calls `startBody()`. Copy none of that into a new monster. Its constructor, its notice and its range check still look like
+   another ground monster's to `tools/check_copies.py`: what it truly shares goes into `BodyEnemy` or `RoomChecks` first; only what is left is argued in `ALLOWED`.
    Drawing is shared too: `Actor.drawFacing` mirrors a frame about the pivot when the monster faces left, `Entity.drawTurned` turns a thing in its own box (never write the
    negative-width `batch.draw`); strips are cut with `Sheet.row` and a thrown thing's cells with `Sheet.cells`. A walker on the 48x32 layout (`WalkingMob`) has its idle, run,
    walk, notice and death clips loaded for it. Otherwise implement `Remains` yourself:
@@ -93,8 +95,9 @@ does, a burst or blast does not (the mosquito swarm is the accepted exception: k
 4. **Effects and sound.** Crumble and burn go through the shared `effects.RemainsFx` (`RoomFx.remains`), with the monster's
    own live chip colours as a static palette (`BeetleFx.SHELL_CHIPS`, `SpiderFx.SPIDER_CHIPS`, `SnailFx.SNAIL_CHIPS`, `WolfFx.WOLF_CHIPS`, the `CHIPS` of `Bat`, `RedMob` and `YellowMob`); re-measure its pools in
    `RemainsFxTest` if a body adds more particles. The shared sounds `remains_crumble` and `remains_burn`; the reaction is silent.
-5. **Gate.** Add a `Case` to `RemainsTest` (with whether its body rocks); extend the monster's `AllocationBudgetTest` scenario with the body; run
-   `./gradlew :core:check`.
+5. **Gate.** Add a `Case` to `RemainsTest` (with whether its body rocks); give the monster a scene in `AllocationBudgetTest`, the body in it, and add it
+   by hand to the tests that list the monsters, for no gate asks: `MonsterPinsTest`, `MonsterResetTest`, `MonsterBodyScenesTest`, `BodyFadeTest`, `MonsterStripTest`, and `BODY_SWEEP` (point 2). Record the new pins and scenes
+   on purpose (`KIMERIA_PINS_UPDATE=1`, `KIMERIA_BODIES_UPDATE=1` before `./gradlew :core:test --tests '*<test>'`), then run `./gradlew :core:check`.
 
 ## Keep visible contact consistent with geometry
 

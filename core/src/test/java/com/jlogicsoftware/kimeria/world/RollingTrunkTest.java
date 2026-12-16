@@ -7,6 +7,7 @@ import com.jlogicsoftware.kimeria.effects.ScreenShake;
 import com.jlogicsoftware.kimeria.entity.objects.RollingTrunk;
 import com.jlogicsoftware.kimeria.entity.player.Player;
 import com.jlogicsoftware.kimeria.testsupport.ExpectedWarnings;
+import com.jlogicsoftware.kimeria.testsupport.DrawLog;
 import com.jlogicsoftware.kimeria.testsupport.HeadlessLevelHarness;
 import com.jlogicsoftware.kimeria.testsupport.HeroBody;
 import com.jlogicsoftware.kimeria.tiled.TiledObject;
@@ -700,6 +701,21 @@ class RollingTrunkTest {
         TiledObject platform = box("FallingPlatform", 300, 250, 32, 16);
         assertTrue(RollingTrunk.problem(trunkAt("384"), floor(), List.of(platform), ROOM, standing()).contains("moving solid"));
         assertNull(RollingTrunk.problem(trunkAt("384"), floor(), List.of(box("Stone", 300, 250, 12, 12)), ROOM, standing()));
+    }
+
+    /** The stake stands on the side the trunk rolls to, drawn as it is for a trunk that rolls left and mirrored for one that rolls right. */
+    @Test void theStakeLeansOnTheTrunksSide() {
+        for (boolean left : new boolean[]{true, false}) {
+            Level l = room(left ? "rolling-trunk-test" : "rolling-trunk-mirror");
+            RollingTrunk t = trunk(l);
+            DrawLog log = new DrawLog();
+            t.render(log);
+            List<float[]> stake = log.drawsOf("rolling-trunk-stake");
+            assertEquals(1, stake.size());
+            float x = stake.get(0)[0], w = stake.get(0)[2];
+            assertEquals(left ? 8 : -8, w, left ? "rolls left" : "rolls right");
+            assertEquals(left ? t.getX() : t.getX() + t.getWidth(), x + w / 2, "its middle is on the trunk's edge");
+        }
     }
 
     @Test void aMapWithoutTheHollowFailsAtLoadAndAnUnknownPropertyToo() {

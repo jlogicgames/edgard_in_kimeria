@@ -2464,6 +2464,10 @@ def check_decoys(maps, width=SIDE_ROOM_WIDTH):
     return errors
 
 
+# SpawnPoints objects whose top carries the hero where they start: a lift or belt, the boss's lift, a falling platform (it warns before it gives way).
+CARRIERS = ('Escalator', 'BossLift', 'FallingPlatform')
+
+
 def standing_problem(body, room, solids, floors, doors):
     """Why the hero cannot stand with that body (x, y, w, h), or None (StandingPlacesTest.Ground.problem)."""
     if not _inside(body, room):
@@ -2478,8 +2482,8 @@ def standing_problem(body, room, solids, floors, doors):
 
 
 def check_standing_places(groups):
-    """#1010: where the game puts the hero (RoomStart, DecoyStart) his body lies in the room, in no solid and no door, with his feet on the top of a block or a
-    one-way platform; in a door (RoomExit, ReturnPortal) he can stand on some floor. Mirrors StandingPlacesTest."""
+    """#1010: where the game puts the hero (RoomStart, DecoyStart) his body lies in the room, in no solid and no door, with his feet on the top of a block, a
+    one-way platform, a lift where it starts or a falling platform; in a door (RoomExit, ReturnPortal) he can stand on some floor. Mirrors StandingPlacesTest."""
     markers = groups.get('Rooms', [])
     owner = next((m for m in markers if kind(m) in ROOM_KINDS), None)
     if owner is None:
@@ -2492,8 +2496,9 @@ def check_standing_places(groups):
 
     here = mine('Rooms')
     errors = [f"{kind(m)} {describe(m)} lies in no room (#1010)" for m in markers if m not in here]
-    floors = [o for o in mine('Collisions') if kind(o) != 'QuickSand']
-    solids = [o for o in floors if kind(o) != 'Platform'] + [o for o in mine('SpawnPoints') if kind(o) == 'Actionable' and prop(o, 'type') == 'Wall']
+    blocks, things = [o for o in mine('Collisions') if kind(o) != 'QuickSand'], mine('SpawnPoints')
+    floors = blocks + [o for o in things if kind(o) in CARRIERS]
+    solids = [o for o in blocks if kind(o) != 'Platform'] + [o for o in things if kind(o) == 'Actionable' and prop(o, 'type') == 'Wall']
     doors = [o for o in here if kind(o) in ('RoomExit', 'ReturnPortal')]
     for start in (o for o in here if kind(o) in ('RoomStart', 'DecoyStart')):
         problem = standing_problem(hero_body_at(_num(start, 'x'), _num(start, 'y')), room, solids, floors, doors + [o for o in here if kind(o) == 'DecoyPortal'])

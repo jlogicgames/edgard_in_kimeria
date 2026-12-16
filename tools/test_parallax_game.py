@@ -13,6 +13,8 @@ from pathlib import Path
 from unittest import mock
 import numpy
 import cave_rooms
+import check_contrast
+import floor_decor
 import parallax_game as game
 import parallax_mock as pm
 import parallax_sprites as sprites
@@ -93,6 +95,22 @@ class InstalledMapTest(unittest.TestCase):
         bare = re.sub(r'(<layer [^>]*name="floor-decor".*?<data encoding="csv">\s*)(.*?)(</data>)', lambda m: m[1] + re.sub(r'\d+', '0', m[2]) + m[3], text, flags=re.S)
         self.assertEqual(bare, game.build_room(bare), 'the floor decor is laid only when asked for')
         self.assertTrue(any(v for row in game.layer_rows(game.build_room(bare, floor=True), 'floor-decor')[1] for v in row))
+
+    def test_floor_decor_laid_anew_stays_in_the_decor_tier(self):
+        """#977: by its rule alone the walk lays twigs in the gorge that leave the tier; the installer tries the next piece there (D281)."""
+        path = tmx.room_file('forest-gorge')
+        text = path.read_text(encoding='utf-8')
+
+        def refused(text):
+            return check_contrast.floor_out_of_tier(path.stem, tmx.parse(text, path.parent))
+        rows = game.background_rows(text)[1]
+        sizes = {name: (spot[2], spot[3]) for name, spot in pm.sprites.layout('forest/floor')[0].items()}
+        ruled = {(piece, c * pm.TILE, r * pm.TILE) for piece, c, r in floor_decor.places(text, rows, sizes)}
+        laid = game.build_room(text, floor=True)
+        placed = check_contrast.floor_placements(tmx.parse(laid, path.parent))
+        self.assertTrue(ruled - placed, 'the rule alone lays what the gate refuses')
+        self.assertTrue(placed)
+        self.assertEqual(set(), refused(laid))
 
     def test_retile_closes_the_seam_where_two_floors_meet(self):
         rows = [[43, 0, 0, 43], [43, 0, 0, 43], [23, 24, 22, 23], [43, 44, 42, 43]]

@@ -16,17 +16,20 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Every place of every shipped room where the game puts the hero or he has to stand (#1010): the return point of {@code forest-verge-den} lay inside the
  * right wall of {@code forest-verge}, and the wall pushed him up over the view. A start ({@code RoomStart}, {@code DecoyStart}) holds his body inside the
- * room, in no solid and no door, his feet on the top of a block or a one-way platform; in a door (an exit, the level's end, a return portal) he can stand
- * on some floor. {@code check_standing_places} of {@code tools/check_tiled_links.py} reads the same rule off the maps.
+ * room, in no solid and no door, his feet on the top of a block, a one-way platform, a lift where it starts or a falling platform; in a door (an exit, the
+ * level's end, a return portal) he can stand on some floor. {@code check_standing_places} of {@code tools/check_tiled_links.py} reads the same rule off the maps.
  */
 class StandingPlacesTest {
     private static final float STEP = HeadlessLevelHarness.STEP;
+    /** What carries the hero besides the blocks of the collision layer. */
+    private static final Set<String> CARRIERS = Set.of("Escalator", "BossLift", "FallingPlatform");
     private final HeadlessLevelHarness h = new HeadlessLevelHarness();
 
     @BeforeEach void setUp() { h.setUp(); }
@@ -38,7 +41,7 @@ class StandingPlacesTest {
 
     private static boolean besideX(Rectangle a, Rectangle b) { return a.x < b.x + b.width && b.x < a.x + a.width; }
 
-    /** One room's floors and solids: blocks, one-way platforms (floors only) and the walls a lever moves, where they stand at the start. */
+    /** One room's floors and solids: blocks, one-way platforms, lifts and falling platforms (floors only) and the walls a lever moves, where they stand at the start. */
     private record Ground(Rectangle room, List<Rectangle> solids, List<Rectangle> floors) {
         static Ground of(RoomMap own) {
             List<Rectangle> solids = new ArrayList<>(), floors = new ArrayList<>();
@@ -47,8 +50,10 @@ class StandingPlacesTest {
                 floors.add(RoomLayout.rect(c));
                 if (!"Platform".equals(c.type)) solids.add(RoomLayout.rect(c));
             }
-            for (TiledObject o : own.layer(RoomMap.SPAWN_POINTS))
+            for (TiledObject o : own.layer(RoomMap.SPAWN_POINTS)) {
+                if (CARRIERS.contains(o.type)) floors.add(RoomLayout.rect(o));
                 if ("Actionable".equals(o.type) && "Wall".equals(o.prop("type", ""))) solids.add(RoomLayout.rect(o));
+            }
             return new Ground(own.room.bounds(), solids, floors);
         }
 
@@ -124,6 +129,23 @@ class StandingPlacesTest {
                 if (!level.hasNextRoom()) break;
                 level.enterNextRoom(fresh());
             }
+        }
+    }
+
+    /** No shipped room starts on one: a lift at rest holds him, a running one takes him along, a falling platform gives him its whole warning. */
+    @Test void aLiftOrAFallingPlatformCarriesAStart() {
+        for (String map : List.of("start-on-lift", "start-on-belt", "start-on-log")) {
+            Level level = h.roomOf(map, 0);
+            RoomMap own = level.roomMaps().get(0);
+            assertNull(Ground.of(own).problem(bodyAt(own.room.entrance()), List.of()), map);
+            if (map.equals("start-on-lift")) { standsStill(level, own.room.entrance(), map); continue; }
+            float left = level.player.position.x, feet = level.player.hitboxBounds().y + HeroBody.H;
+            for (int f = 0; f < 30; f++) {
+                level.update(STEP);
+                assertTrue(level.player.isOnGround(), map + ": in the air in frame " + f);
+                assertEquals(feet, level.player.hitboxBounds().y + HeroBody.H, .01f, map + ": his feet in frame " + f);
+            }
+            assertEquals(map.equals("start-on-belt") ? 25 : 0, level.player.position.x - left, 2, map + ": a belt runs at 50 px/s");
         }
     }
 
